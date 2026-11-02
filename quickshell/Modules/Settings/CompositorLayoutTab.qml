@@ -208,17 +208,17 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
         }
 
         SettingsDeferred {
-            when: CompositorService.isNiri
+            when: CompositorService.isNiri || CompositorService.isUmbriel
 
             SettingsCard {
                 width: parent.width
-                tags: ["niri", "overview", "window", "focus", "launch", "launcher", "dock", "settings"]
+                tags: ["niri", "umbriel", "overview", "window", "focus", "launch", "launcher", "dock", "settings"]
                 title: I18n.tr("Overview")
                 settingKey: "overview"
                 iconName: "overview"
 
                 SettingsToggleRow {
-                    tags: ["niri", "overview", "window", "focus", "launch", "launcher", "dock", "settings"]
+                    tags: ["niri", "umbriel", "overview", "window", "focus", "launch", "launcher", "dock", "settings"]
                     settingKey: "closeOverviewOnWindowFocus"
                     text: I18n.tr("Close on window focus")
                     description: I18n.tr("Leaves the overview when DMS launches an app or focuses a window", "niri overview close on window focus toggle description")

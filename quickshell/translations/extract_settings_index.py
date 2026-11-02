@@ -569,6 +569,10 @@ def visibility_condition(visible_raw):
         return "isHyprlandOrNiri"
     if all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isMango")):
         return "isNiriOrMango"
+    if all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isUmbriel")):
+        return "isNiriOrUmbriel"
+    if "CompositorService.isUmbriel" in visible_raw:
+        return "isUmbriel"
     if "CompositorService.isNiri" in visible_raw:
         return "isNiri"
     if "CompositorService.isHyprland" in visible_raw:

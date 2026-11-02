@@ -4667,7 +4667,8 @@
       "show",
       "statusbar",
       "taskbar",
-      "topbar"
+      "topbar",
+      "umbriel"
     ],
     "parentLabel": "Bar",
     "conditionKey": "nativeOverviewCapable"
@@ -4688,7 +4689,8 @@
       "show",
       "statusbar",
       "taskbar",
-      "topbar"
+      "topbar",
+      "umbriel"
     ],
     "parentLabel": "Bar",
     "conditionKey": "nativeOverviewCapable"
@@ -7512,6 +7514,30 @@
     "conditionKey": "isNiri"
   },
   {
+    "section": "umbrielOverviewLauncherStyle",
+    "label": "Opens",
+    "tabIndex": 9,
+    "category": "Launcher",
+    "keywords": [
+      "app drawer",
+      "app menu",
+      "applications",
+      "drawer",
+      "full",
+      "launcher",
+      "menu",
+      "opens",
+      "overlay",
+      "overview",
+      "spotlight",
+      "start",
+      "start menu",
+      "style",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "niriOverviewOverlayEnabled",
     "label": "Overlay",
     "tabIndex": 9,
@@ -7536,7 +7562,31 @@
     "conditionKey": "isNiri"
   },
   {
-    "section": "launcherNiriOverview",
+    "section": "umbrielOverviewOverlayEnabled",
+    "label": "Overlay",
+    "tabIndex": 9,
+    "category": "Launcher",
+    "keywords": [
+      "app drawer",
+      "app menu",
+      "applications",
+      "drawer",
+      "enable",
+      "launcher",
+      "menu",
+      "opens",
+      "overlay",
+      "overview",
+      "start",
+      "start menu",
+      "typing",
+      "umbriel"
+    ],
+    "description": "Typing in the overview opens the launcher",
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "launcherOverviewOverlay",
     "label": "Overview",
     "tabIndex": 9,
     "category": "Launcher",
@@ -7551,10 +7601,11 @@
       "overlay",
       "overview",
       "start",
-      "start menu"
+      "start menu",
+      "umbriel"
     ],
     "icon": "overview_key",
-    "conditionKey": "isNiri"
+    "conditionKey": "isNiriOrUmbriel"
   },
   {
     "section": "pluginVisibility",
@@ -14632,6 +14683,7 @@
       "overview",
       "settings",
       "system",
+      "umbriel",
       "window"
     ],
     "description": "Leaves the overview when DMS launches an app or focuses a window",
@@ -15289,10 +15341,11 @@
       "overview",
       "settings",
       "system",
+      "umbriel",
       "window"
     ],
     "icon": "overview",
-    "conditionKey": "isNiri"
+    "conditionKey": "isNiriOrUmbriel"
   },
   {
     "section": "hyprlandDwindlePreserveSplit",
@@ -19575,10 +19628,11 @@
       "overview",
       "panel",
       "show",
-      "taskbar"
+      "taskbar",
+      "umbriel"
     ],
     "parentLabel": "Dock",
-    "conditionKey": "isNiri"
+    "conditionKey": "nativeOverviewCapable"
   },
   {
     "section": "dockUseOverlayLayer",

@@ -20,11 +20,21 @@ Scope {
     required property string layerNamespace
     // A compositor that forwards typing to the search field handles its own keys in the overview.
     property bool typeInOverview: false
+    // The DMS layer takes the keyboard, so it opens the launcher on typed keys itself.
+    property bool captureOverviewTyping: false
+    property bool spreadMode: false
+    // An overview that takes the seat leaves a mapped launcher modal without keys.
+    property bool dismissModalOnOpen: false
+    // An overview that stays up when a window is focused hides the launched app.
+    property bool closeOnItemExecuted: false
+
     signal closeOverviewRequested
     signal focusLeftRequested
     signal focusRightRequested
     signal focusUpRequested
     signal focusDownRequested
+    signal nextWindowRequested
+    signal closeWindowRequested
     signal lastModeChosen(string mode)
 
     property bool searchActive: false
@@ -61,6 +71,8 @@ Scope {
 
     onOverviewOpenChanged: {
         if (overviewOpen) {
+            if (dismissModalOnOpen && spotlightModalOpen)
+                PopoutService.closeDankLauncherV2();
             resetState();
             return;
         }
@@ -116,22 +128,55 @@ Scope {
                     switch (event.key) {
                     case Qt.Key_Return:
                         overviewScope.closeOverviewRequested();
-                        break;
+                        event.accepted = true;
+                        return true;
                     case Qt.Key_Left:
                         overviewScope.focusLeftRequested();
-                        break;
+                        event.accepted = true;
+                        return true;
                     case Qt.Key_Right:
                         overviewScope.focusRightRequested();
-                        break;
+                        event.accepted = true;
+                        return true;
                     case Qt.Key_Up:
                         overviewScope.focusUpRequested();
-                        break;
+                        event.accepted = true;
+                        return true;
                     case Qt.Key_Down:
                         overviewScope.focusDownRequested();
-                        break;
-                    default:
+                        event.accepted = true;
+                        return true;
+                    }
+                    return false;
+                }
+
+                function handleCapturedKey(event) {
+                    switch (event.key) {
+                    case Qt.Key_Tab:
+                    case Qt.Key_Backtab:
+                        if (!(event.modifiers & Qt.ShiftModifier) && event.key !== Qt.Key_Backtab && overviewScope.spreadMode)
+                            overviewScope.nextWindowRequested();
+                        event.accepted = true;
+                        return;
+                    case Qt.Key_Delete:
+                        if (overviewScope.spreadMode)
+                            overviewScope.closeWindowRequested();
+                        event.accepted = true;
                         return;
                     }
+                    if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier) || [Qt.Key_Delete, Qt.Key_Backspace].includes(event.key))
+                        return;
+                    if (event.isAutoRepeat || !event.text)
+                        return;
+                    const trimmedText = event.text.trim();
+                    if (!trimmedText)
+                        return;
+                    if (!launcherContent?.searchField)
+                        return;
+                    launcherContent.searchField.text = trimmedText;
+                    launcherContent.controller.setSearchQuery(trimmedText);
+                    overviewScope.showSpotlight(screen.name);
+                    Qt.callLater(() => launcherContent.searchField.forceActiveFocus());
                     event.accepted = true;
                 }
 
@@ -374,10 +419,16 @@ Scope {
                         Keys.onReleased: overlayWindow.releaseIdleKeyboardFocus()
 
                         Keys.onPressed: event => {
-                            if (overlayWindow.spotlightShown)
+                            if (overlayWindow.spotlightShown) {
                                 overlayWindow.launcherContent?.activeContextMenu?.handleKey(event);
-                            else if (!overlayWindow.typeInOverview)
-                                overlayWindow.handleOverviewKey(event);
+                                return;
+                            }
+                            if (overlayWindow.typeInOverview)
+                                return;
+                            if (overlayWindow.handleOverviewKey(event))
+                                return;
+                            if (overviewScope.captureOverviewTyping)
+                                overlayWindow.handleCapturedKey(event);
                         }
 
                         Keys.onEscapePressed: event => {
@@ -416,6 +467,8 @@ Scope {
                             target: overlayWindow.launcherContent?.controller ?? null
                             function onItemExecuted() {
                                 overviewScope.releaseKeyboard = true;
+                                if (overviewScope.closeOnItemExecuted)
+                                    overviewScope.closeOverviewRequested();
                             }
                             function onModeChanged(mode) {
                                 if (overlayWindow.launcherContent.controller.autoSwitchedToFiles)

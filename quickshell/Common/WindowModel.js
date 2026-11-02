@@ -219,3 +219,23 @@ function mangoEdgeOverlap(windows, output, screenName, position, thickness, scre
 function mangoMaximizedOnScreen(windows, output, screenName) {
     return mangoVisibleWindows(windows, output, screenName).some(win => win.is_maximized || win.is_fullscreen);
 }
+
+function umbrielFocusedWindow(windows, focusedId) {
+    const list = windows || [];
+    const focused = focusedId ? list.find(win => win && win.id === focusedId) : null;
+    return focused ?? list.find(win => win && win.active === true) ?? null;
+}
+
+function umbrielToplevelFor(win, toplevels) {
+    if (!win)
+        return null;
+    const sameApp = (toplevels || []).filter(t => t && t.appId === win.app_id);
+    if (sameApp.length === 0)
+        return null;
+    if (win.title) {
+        const titled = sameApp.find(t => t.title === win.title);
+        if (titled)
+            return titled;
+    }
+    return sameApp.length === 1 ? sameApp[0] : null;
+}
