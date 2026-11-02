@@ -966,7 +966,7 @@ var LOCAL_SPEC = {
     appLauncherIconColumns: {
         def: 5
     },
-    closeNiriOverviewOnWindowFocus: {
+    closeOverviewOnWindowFocus: {
         def: true
     },
     rememberLastQuery: {

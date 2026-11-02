@@ -267,15 +267,15 @@ Singleton {
         return supportsMinimize && toplevel && toplevel.minimized !== undefined;
     }
 
-    function closeNiriOverviewOnWindowFocus() {
-        if (SettingsData.closeNiriOverviewOnWindowFocus && isNiri && NiriService.inOverview)
+    function closeOverviewOnWindowFocus() {
+        if (SettingsData.closeOverviewOnWindowFocus && isNiri && NiriService.inOverview)
             NiriService.closeOverview();
     }
 
     function activateToplevel(toplevel) {
         if (!toplevel)
             return;
-        closeNiriOverviewOnWindowFocus();
+        closeOverviewOnWindowFocus();
         if (isNiri && _niriShowParked(toplevel))
             return;
         if (canMinimize(toplevel) && toplevel.minimized)

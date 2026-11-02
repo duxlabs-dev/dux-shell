@@ -903,7 +903,19 @@ function migrateToVersion(obj, targetVersion) {
         settings.configVersion = 51;
     }
 
+    if (currentVersion < 52 && targetVersion >= 52) {
+        migrateOverviewCloseSetting(settings);
+        settings.configVersion = 52;
+    }
+
     return settings;
+}
+
+// v52: the overview close setting is shared by every overview-capable compositor, so it is no longer niri's
+function migrateOverviewCloseSetting(settings) {
+    if (settings.closeOverviewOnWindowFocus === undefined && settings.closeNiriOverviewOnWindowFocus !== undefined)
+        settings.closeOverviewOnWindowFocus = settings.closeNiriOverviewOnWindowFocus;
+    delete settings.closeNiriOverviewOnWindowFocus;
 }
 
 const isObject = value => !!value && typeof value === "object" && !Array.isArray(value);
