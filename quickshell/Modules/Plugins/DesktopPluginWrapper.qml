@@ -15,10 +15,12 @@ Item {
     property var instanceData: null
     property bool widgetEnabled: true
 
-    readonly property bool showOnOverlay: instanceData?.config?.showOnOverlay ?? false
+    readonly property string configuredLayer: DesktopWidgetRegistry.layerOf(instanceData?.config)
+    readonly property bool showOnOverlay: configuredLayer === "overlay"
     readonly property bool showOnOverview: instanceData?.config?.showOnOverview ?? false
     readonly property bool showOnOverviewOnly: instanceData?.config?.showOnOverviewOnly ?? false
     readonly property bool overviewActive: CompositorService.supportsNativeOverview && CompositorService.overviewActiveForScreen(screen?.name ?? "")
+    readonly property bool hiddenInOverview: (SettingsData.blurWallpaperOnOverview ?? false) && overviewActive && configuredLayer === "background" && !showOnOverview && !showOnOverviewOnly
     readonly property bool clickThrough: instanceData?.config?.clickThrough ?? false
 
     // Unmapping with the widget still in the last buffer leaves a stale image in
@@ -78,15 +80,21 @@ Item {
             id: emptyMask
         }
 
-        mask: root.clickThrough ? emptyMask : null
+        mask: (root.clickThrough || root.hiddenInOverview) ? emptyMask : null
 
         WlrLayershell.namespace: "dms:desktop-widget:" + root.pluginId + (root.instanceId ? ":" + root.instanceId : "")
         WlrLayershell.layer: {
-            if (root.showOnOverlay)
-                return WlrLayer.Overlay;
             if (root.overviewActive && (root.showOnOverview || root.showOnOverviewOnly))
                 return WlrLayer.Overlay;
-            return WlrLayer.Bottom;
+            switch (root.configuredLayer) {
+            case "background":
+                return WlrLayer.Background;
+            case "overlay":
+                return WlrLayer.Overlay;
+            case "bottom":
+            default:
+                return WlrLayer.Bottom;
+            }
         }
         WlrLayershell.exclusionMode: ExclusionMode.Ignore
         WlrLayershell.keyboardFocus: {
@@ -112,7 +120,7 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            enabled: CompositorService.desktopContextMenuEnabled
+            enabled: CompositorService.desktopContextMenuEnabled && !root.hiddenInOverview
             acceptedButtons: Qt.RightButton
             onClicked: mouse => PopoutService.desktopMenu()?.openForWidget(root.screen, geometry.widgetX + mouse.x, geometry.widgetY + mouse.y, root.instanceId)
         }
@@ -121,12 +129,21 @@ Item {
             id: content
             anchors.fill: parent
             active: root.widgetEnabled
-            visible: root.contentShowing
+            visible: root.contentShowing && opacity > 0
+            opacity: root.hiddenInOverview ? 0 : 1
             pluginId: root.pluginId
             instanceId: root.instanceId
             instanceData: root.instanceData
             screen: root.screen
             geometry: geometry
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Theme.expressiveDurations.expressiveEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
+                }
+            }
         }
 
         SurfaceFrameGate {

@@ -1764,6 +1764,31 @@ Item {
         target: "welcome"
     }
 
+    function applyDesktopWidgetOverlay(instanceId, instance, enabledBool) {
+        const currentLayer = DesktopWidgetRegistry.layerOf(instance.config);
+        const prev = instance.config?.layerBeforeOverlay;
+        const restoreLayer = (prev === "background" || prev === "bottom") ? prev : "bottom";
+        let newLayer = currentLayer;
+        let nextBeforeOverlay = prev;
+
+        if (enabledBool) {
+            if (currentLayer !== "overlay")
+                nextBeforeOverlay = currentLayer;
+            newLayer = "overlay";
+        } else {
+            if (currentLayer === "overlay")
+                newLayer = restoreLayer;
+            nextBeforeOverlay = undefined;
+        }
+
+        SettingsData.updateDesktopWidgetInstanceConfig(instanceId, {
+            layer: newLayer,
+            showOnOverlay: enabledBool,
+            layerBeforeOverlay: nextBeforeOverlay
+        });
+        return enabledBool ? `DESKTOP_WIDGET_OVERLAY_ENABLED: ${instanceId}` : `DESKTOP_WIDGET_OVERLAY_DISABLED: ${instanceId}`;
+    }
+
     IpcHandler {
         function toggleOverlay(instanceId: string): string {
             if (!instanceId)
@@ -1773,11 +1798,7 @@ Item {
             if (!instance)
                 return `DESKTOP_WIDGET_NOT_FOUND: ${instanceId}`;
 
-            const currentValue = instance.config?.showOnOverlay ?? false;
-            SettingsData.updateDesktopWidgetInstanceConfig(instanceId, {
-                showOnOverlay: !currentValue
-            });
-            return !currentValue ? `DESKTOP_WIDGET_OVERLAY_ENABLED: ${instanceId}` : `DESKTOP_WIDGET_OVERLAY_DISABLED: ${instanceId}`;
+            return root.applyDesktopWidgetOverlay(instanceId, instance, DesktopWidgetRegistry.layerOf(instance.config) !== "overlay");
         }
 
         function setOverlay(instanceId: string, enabled: string): string {
@@ -1788,11 +1809,27 @@ Item {
             if (!instance)
                 return `DESKTOP_WIDGET_NOT_FOUND: ${instanceId}`;
 
-            const enabledBool = enabled === "true" || enabled === "1";
+            return root.applyDesktopWidgetOverlay(instanceId, instance, enabled === "true" || enabled === "1");
+        }
+
+        function setLayer(instanceId: string, layer: string): string {
+            if (!instanceId)
+                return "ERROR: No instance ID specified";
+
+            const instance = SettingsData.getDesktopWidgetInstance(instanceId);
+            if (!instance)
+                return `DESKTOP_WIDGET_NOT_FOUND: ${instanceId}`;
+
+            const validLayers = ["background", "bottom", "overlay"];
+            if (!validLayers.includes(layer))
+                return `ERROR: Invalid layer '${layer}'. Must be one of: background, bottom, overlay`;
+
             SettingsData.updateDesktopWidgetInstanceConfig(instanceId, {
-                showOnOverlay: enabledBool
+                layer: layer,
+                showOnOverlay: layer === "overlay",
+                layerBeforeOverlay: undefined
             });
-            return enabledBool ? `DESKTOP_WIDGET_OVERLAY_ENABLED: ${instanceId}` : `DESKTOP_WIDGET_OVERLAY_DISABLED: ${instanceId}`;
+            return `DESKTOP_WIDGET_LAYER_SET: ${instanceId} -> ${layer}`;
         }
 
         function list(): string {
@@ -1811,11 +1848,12 @@ Item {
                 return `DESKTOP_WIDGET_NOT_FOUND: ${instanceId}`;
 
             const enabled = instance.enabled ?? true;
-            const overlay = instance.config?.showOnOverlay ?? false;
+            const layer = DesktopWidgetRegistry.layerOf(instance.config);
+            const overlay = layer === "overlay";
             const overview = instance.config?.showOnOverview ?? false;
             const clickThrough = instance.config?.clickThrough ?? false;
             const syncPosition = instance.config?.syncPositionAcrossScreens ?? false;
-            return `enabled: ${enabled}, overlay: ${overlay}, overview: ${overview}, clickThrough: ${clickThrough}, syncPosition: ${syncPosition}`;
+            return `enabled: ${enabled}, layer: ${layer}, overlay: ${overlay}, overview: ${overview}, clickThrough: ${clickThrough}, syncPosition: ${syncPosition}`;
         }
 
         function enable(instanceId: string): string {
