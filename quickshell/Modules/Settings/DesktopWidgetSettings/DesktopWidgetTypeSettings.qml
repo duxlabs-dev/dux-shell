@@ -28,7 +28,7 @@ Loader {
         case "lockPower":
             return lockPowerSettings;
         case "greeterSession":
-            return null;
+            return greeterSessionSettings;
         default:
             return pluginSettings;
         }
@@ -95,6 +95,18 @@ Loader {
         LWS.LockPowerSettings {
             instanceId: root.instanceId
             instanceData: root.instanceData
+        }
+    }
+
+    Component {
+        id: greeterSessionSettings
+
+        DesktopWidgetInstanceSettings {
+            instanceId: root.instanceId
+            instanceData: root.instanceData
+            showOptions: false
+            showAppearance: false
+            showPlacement: false
         }
     }
 

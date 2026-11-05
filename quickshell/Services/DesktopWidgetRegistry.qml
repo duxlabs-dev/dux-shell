@@ -202,6 +202,13 @@ Singleton {
         return JSON.parse(JSON.stringify(widget.defaultConfig ?? {}));
     }
 
+    function layerOf(config) {
+        const raw = config?.layer;
+        if (raw === "background" || raw === "bottom" || raw === "overlay")
+            return raw;
+        return (config?.showOnOverlay ?? false) ? "overlay" : "bottom";
+    }
+
     function showsOnScreen(prefs, screen) {
         if (!Array.isArray(prefs) || prefs.length === 0 || prefs.includes("all"))
             return true;
