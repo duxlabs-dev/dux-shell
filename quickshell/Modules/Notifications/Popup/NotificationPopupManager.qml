@@ -14,6 +14,7 @@ DIdleSurface {
     property var modelData
     property int topMargin: 0
     property DPopout _activePopout: null
+    readonly property real _shiftPad: Math.max(0, ...popupWindows.map(p => Math.abs(p?.stackShiftX ?? 0)))
     readonly property rect popoutAvoidRect: {
         const p = _activePopout;
         if (!p?.shouldBeVisible || !SettingsData.notificationPopupAvoidPopouts || !_stackAnchorsTop())
@@ -22,6 +23,7 @@ DIdleSurface {
     }
     readonly property bool popoutFrameOwned: _activePopout?.frameOwnsConnectedChrome ?? false
     readonly property real popoutAvoidOffset: _popoutAvoidance().offset
+    readonly property real popoutAvoidShiftX: _popoutAvoidance().dx
     readonly property bool overlayWanted: popupWindows.some(p => p?.wantsOverlay ?? false)
     readonly property list<var> blurRegions: popupWindows.map(p => p?.blurRegion ?? null).filter(r => r !== null)
     // A stack growing from the bottom would move the surface origin under visible cards, so it keeps the band.
@@ -49,7 +51,8 @@ DIdleSurface {
         return Qt.rect(bandOriginX, y, bandExtent, Math.ceil(bottom + Theme.spacingL) - y);
     }
     band: stackCentered ? "column" : stackLeft ? "left" : "right"
-    bandSize: stackCentered ? cardWidth + 2 * (shadowPad + NotificationMetrics.swipeAttachDistance) : cardWidth + 2 * shadowPad + stackEdgeMargin + NotificationMetrics.swipeAttachDistance
+    // Widened by the popout-avoid shift so a card moved beside the popout stays on the surface.
+    bandSize: stackCentered ? cardWidth + 2 * (shadowPad + NotificationMetrics.swipeAttachDistance + _shiftPad) : cardWidth + 2 * shadowPad + stackEdgeMargin + NotificationMetrics.swipeAttachDistance + _shiftPad
     WlrLayershell.namespace: "dms:notification-popup"
     WlrLayershell.layer: LayerShell.fromEnv("DMS_NOTIFICATION_LAYER", overlayWanted ? WlrLayer.Overlay : WlrLayer.Top)
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
@@ -287,6 +290,7 @@ DIdleSurface {
                 insertIndex = i + 1;
         }
         popupWindows.splice(insertIndex, 0, win);
+        win.stackShiftX = popoutAvoidShiftX;
         win.setStackPosition(_stackPositionFor(win));
         popupWindows = popupWindows.slice();
         _enterQueue.push(win);
@@ -364,7 +368,8 @@ DIdleSurface {
         const none = {
             offset: 0,
             seam: false,
-            edge: 0
+            edge: 0,
+            dx: 0
         };
         const r = popoutAvoidRect;
         if (r.height <= 0)
@@ -375,7 +380,7 @@ DIdleSurface {
         const p = stack[0];
         if (!p)
             return none;
-        const x = p.getContentX();
+        const x = p.getContentX() - p.stackShiftX;
         const base = p._topEdgeBase();
         const height = stack.reduce((sum, w) => sum + _popupHeight(w), 0) - popupSpacing;
         if (r.x >= x + p.alignedWidth || r.x + r.width <= x || r.y >= base + height)
@@ -384,12 +389,21 @@ DIdleSurface {
         // Connected chrome merges shapes closer than a fillet.
         const gap = seam ? 0 : Theme.popupDistance + (notificationConnectedMode ? Theme.px(Theme.connectedCornerRadius, dpr) : 0);
         const offset = Math.max(0, Math.round(r.y + r.height + gap - base));
-        if (base + offset + height > modelData.height - _frameEdgeInset("bottom"))
+        if (base + offset + height <= modelData.height - _frameEdgeInset("bottom"))
+            return {
+                offset: offset,
+                seam: seam,
+                edge: r.y + r.height,
+                dx: 0
+            };
+        const dx = stackLeft ? r.x + r.width + Theme.popupDistance - x : r.x - Theme.popupDistance - (x + p.alignedWidth);
+        if (x + dx < p.edgeMargin("left") || x + dx + p.alignedWidth > modelData.width - p.edgeMargin("right"))
             return none;
         return {
-            offset: offset,
-            seam: seam,
-            edge: r.y + r.height
+            offset: 0,
+            seam: false,
+            edge: 0,
+            dx: dx
         };
     }
 
@@ -416,6 +430,7 @@ DIdleSurface {
     function _repositionAll() {
         let currentY = _stackTop();
         for (const win of _layoutWindows()) {
+            win.stackShiftX = popoutAvoidShiftX;
             const gap = win.layoutPinned ? Math.max(0, win.stackTarget - currentY) : 0;
             const position = currentY + gap;
             win.setStackPosition(position);
@@ -734,6 +749,7 @@ DIdleSurface {
     onModelDataChanged: _scheduleNotificationChromeSync()
     onTopMarginChanged: _repositionAll()
     onPopoutAvoidOffsetChanged: _repositionAll()
+    onPopoutAvoidShiftXChanged: _repositionAll()
     onPopoutAvoidRectChanged: _scheduleNotificationChromeSync()
 
     onPopupWindowsChanged: {
