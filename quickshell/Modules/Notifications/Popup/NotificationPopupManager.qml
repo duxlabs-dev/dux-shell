@@ -14,7 +14,7 @@ DIdleSurface {
     property var modelData
     property int topMargin: 0
     property DPopout _activePopout: null
-    readonly property real _shiftPad: Math.max(0, ...popupWindows.map(p => Math.abs(p?.stackShiftX ?? 0)))
+    readonly property real _shiftPad: Math.max(0, ...popupWindows.map(p => Math.max(p?.shiftPad ?? 0, Math.abs(p?.screenShiftX ?? 0))))
     readonly property rect popoutAvoidRect: {
         const p = _activePopout;
         if (!p?.shouldBeVisible || !SettingsData.notificationPopupAvoidPopouts || !_stackAnchorsTop())
@@ -380,7 +380,7 @@ DIdleSurface {
         const p = stack[0];
         if (!p)
             return none;
-        const x = p.getContentX() - p.stackShiftX;
+        const x = p.getContentX() - p.screenShiftX;
         const base = p._topEdgeBase();
         const height = stack.reduce((sum, w) => sum + _popupHeight(w), 0) - popupSpacing;
         if (r.x >= x + p.alignedWidth || r.x + r.width <= x || r.y >= base + height)
