@@ -16855,6 +16855,22 @@
     ]
   },
   {
+    "section": "blockedApps",
+    "label": "Blocked apps",
+    "tabIndex": 55,
+    "category": "Rules",
+    "keywords": [
+      "block",
+      "ignore",
+      "unblock"
+    ],
+    "parentLabel": "Notifications",
+    "icon": "block",
+    "context": [
+      "notification"
+    ]
+  },
+  {
     "section": "mutedApps",
     "label": "Muted apps",
     "tabIndex": 55,
@@ -16863,7 +16879,7 @@
       "unmute"
     ],
     "parentLabel": "Notifications",
-    "icon": "volume_off",
+    "icon": "notifications_off",
     "context": [
       "mute",
       "notification",
@@ -16900,7 +16916,7 @@
     "icon": "rule_settings",
     "keywords": [],
     "parentLabel": "Notifications",
-    "description": "Mute, ignore and priority rules per app"
+    "description": "Mute, block and priority rules per app"
   },
   {
     "section": "weatherDisplay",
