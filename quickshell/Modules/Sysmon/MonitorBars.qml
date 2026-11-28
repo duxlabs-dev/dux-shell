@@ -30,7 +30,7 @@ Item {
     readonly property string idleText: I18n.tr("Idle", "device state")
     readonly property int count: rows.length
 
-    readonly property bool lineIcons: grouped || rows.some(r => MonitorMetrics.shownEntries(r).length > 1)
+    readonly property bool lineIcons: grouped || rows.some(r => MonitorMetrics.shownEntries(r).some((e, i) => showsLineIcon(r, e, i)))
     readonly property real lineIconSize: grouped ? zoomed.iconSizeSmall : zoomed.markerSize
     // Grouped puts the device icon (and name) at the start of the first line and indents the rest by as much.
     readonly property real leadWidth: lineIconSize + (barNames ? zoomed.spacingS + zoomed.barNameWidth : 0)
@@ -74,6 +74,11 @@ Item {
             s += Math.max(n * lineHeight + (n - 1) * gap, zoomed.iconSizeSmall) + pad * 2;
         }
         return s;
+    }
+
+    // The main line's bar takes its icon's room, except for a short clock, whose bare number needs the icon as its unit.
+    function showsLineIcon(row, entry, index) {
+        return index > 0 || (shortValues && entry?.kind === "clock" && row?.asleep !== true);
     }
 
     function largest(prop) {
@@ -123,11 +128,10 @@ Item {
         color: Theme.withAlpha(root.contentColor, Theme.stateLayerFocus)
     }
 
-    // The first line has no icon, so its bar runs into the room the later lines' icons take.
     component LineIcon: DeviceIcon {
         required property BarLine owner
 
-        visible: owner.index > 0
+        visible: root.showsLineIcon(owner.row, owner.entry, owner.index)
         name: owner.entry.icon ?? ""
         size: root.lineIconSize
         color: root.mutedColor
