@@ -365,7 +365,7 @@ Item {
                 required property var modelData
 
                 readonly property bool showDividerBefore: clipboardContent.hasSplitSections && index === clipboardContent.pinnedSectionCount
-                readonly property real dividerBandHeight: showDividerBefore ? Theme.spacingM + 2 : 0
+                readonly property real dividerBandHeight: showDividerBefore ? Theme.spacingM + Theme.dividerWidth : 0
 
                 visible: index >= 0
                 width: clipboardListView.width
@@ -374,15 +374,9 @@ Item {
                 ListView.onPooled: entryRow.resetInteractionState()
                 ListView.onReused: entryRow.resetInteractionState()
 
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.leftMargin: Theme.spacingM
-                    anchors.rightMargin: Theme.spacingM
+                DDivider {
+                    inset: Theme.spacingM
                     y: Math.floor((entryDelegate.dividerBandHeight - Theme.groupedListGap - height) / 2)
-                    height: 1
-                    color: Theme.outlineVariant
-                    opacity: 0.85
                     visible: entryDelegate.showDividerBefore
                 }
 

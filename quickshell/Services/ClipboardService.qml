@@ -47,6 +47,8 @@ Singleton {
     property bool _loadingMore: false
     property bool _fetchFromTop: false
     property bool _fetchPinned: false
+    property bool _fetchingPinned: false
+    property bool _fetchingUnpinned: false
 
     signal historyCopied
     signal historyCleared
@@ -133,7 +135,8 @@ Singleton {
     function fetchEntries() {
         const keepSelection = !_fetchFromTop;
         const limit = _fetchFromTop ? pageSize : Math.max(pageSize, unpinnedEntries.length);
-        if (_fetchPinned)
+        const fetchingAllPinned = _fetchPinned;
+        if (fetchingAllPinned)
             fetchAllPinned(keepSelection);
         _fetchFromTop = false;
         _fetchPinned = false;
@@ -141,23 +144,28 @@ Singleton {
 
         const pinnedSeq = ++_pinnedSeq;
         if (filterActive) {
+            _fetchingPinned = true;
             DMSService.sendRequest("clipboard.search", entryQuery(true, 0, 5000), function (response) {
                 if (pinnedSeq !== root._pinnedSeq)
                     return;
+                root._fetchingPinned = false;
                 if (response.error) {
                     log.warn("Failed to search pinned entries:", response.error);
                     return;
                 }
                 root.applyEntries(true, (response.result || {}).entries || [], keepSelection);
             });
-        } else {
+        } else if (!fetchingAllPinned) {
+            _fetchingPinned = false;
             applyEntries(true, allPinnedEntries, keepSelection);
         }
 
         const seq = ++_unpinnedSeq;
+        _fetchingUnpinned = true;
         DMSService.sendRequest("clipboard.search", entryQuery(false, 0, limit), function (response) {
             if (seq !== root._unpinnedSeq)
                 return;
+            root._fetchingUnpinned = false;
             if (response.error) {
                 log.warn("Failed to get history:", response.error);
                 return;
@@ -170,12 +178,14 @@ Singleton {
 
     function fetchAllPinned(keepSelection) {
         const seq = ++_allPinnedSeq;
+        _fetchingPinned = true;
         DMSService.sendRequest("clipboard.search", {
             "pinned": true,
             "limit": 5000
         }, function (response) {
             if (seq !== root._allPinnedSeq)
                 return;
+            root._fetchingPinned = false;
             if (response.error) {
                 log.warn("Failed to get pinned entries:", response.error);
                 return;
@@ -249,7 +259,8 @@ Singleton {
     function clampSelection() {
         const activeCount = displayedEntries.length;
         if (activeCount === 0) {
-            keyboardNavigationActive = false;
+            if (!_fetchingPinned && !_fetchingUnpinned)
+                keyboardNavigationActive = false;
             selectedIndex = 0;
             return;
         }

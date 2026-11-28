@@ -337,8 +337,7 @@ Item {
             },
             clipboard: {
                 loader: "clipboardHistoryPopoutLoader",
-                triggerSource: "clipboard",
-                prepare: popout => popout.activeTab = "recents"
+                triggerSource: "clipboard"
             },
             clock: {
                 loader: "dankDashPopoutLoader",

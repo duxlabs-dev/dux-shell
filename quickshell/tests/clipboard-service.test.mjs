@@ -20,6 +20,8 @@ function createClipboardService({ clipboardShowPinned = false, pinnedCount = 0, 
         unpinnedEntries,
         selectedIndex: 0,
         keyboardNavigationActive: false,
+        _fetchingPinned: false,
+        _fetchingUnpinned: false,
         get showPinned() {
             return this.SettingsData.clipboardShowPinned && this.pinnedCount > 0;
         },
@@ -103,5 +105,23 @@ test("clampSelection uses the combined displayedEntries length when pins are sho
     context.pinnedCount = 0;
     context.applyEntries(false, [], false);
     assert.equal(context.selectedIndex, 0);
+    assert.equal(context.keyboardNavigationActive, false);
+});
+
+test("clampSelection preserves keyboardNavigationActive while fetches are still in flight", () => {
+    const { context } = createClipboardService({
+        clipboardShowPinned: false,
+        pinnedCount: 0,
+        pinnedEntries: [],
+        unpinnedEntries: []
+    });
+    context.keyboardNavigationActive = true;
+    context._fetchingUnpinned = true;
+
+    context.clampSelection();
+    assert.equal(context.keyboardNavigationActive, true);
+
+    context._fetchingUnpinned = false;
+    context.clampSelection();
     assert.equal(context.keyboardNavigationActive, false);
 });
