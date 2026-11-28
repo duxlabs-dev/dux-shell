@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import qs.Common
 import qs.Widgets
 import qs.DCommon.Widgets
-import qs.DCommon.Common as DCommon
 import qs.Modules.ProcessList
 import qs.Modules.Sysmon
 
@@ -21,30 +20,32 @@ Item {
     property bool vertical: false
     property color tileColor: "transparent"
     property real tileRadius: Theme.cornerRadiusL
-    property bool tiled: false
+    // "tiles", "brackets" or "grouped"; anything else renders as tiles.
+    property string style: "tiles"
+    readonly property bool brackets: style === "brackets"
+    readonly property bool grouped: style === "grouped"
+    readonly property bool tiled: !brackets && !grouped
     required property MonitorZoom zoomed
     readonly property real tilePad: !tiled ? 0 : vertical ? zoomed.spacingS : zoomed.spacingM
     readonly property string idleText: I18n.tr("Idle", "device state")
     readonly property int count: rows.length
 
-    readonly property string readLetter: I18n.tr("R", "system monitor bars: short marker for disk read")
-    readonly property string writeLetter: I18n.tr("W", "system monitor bars: short marker for disk write", true)
-    readonly property bool letterMarkers: rows.some(r => MonitorMetrics.shownEntries(r).some(e => hasMarker(r, e) && (e?.id === "read" || e?.id === "write")))
-    // Letter markers are translated, so their column fits the wider one.
-    readonly property real markerWidth: letterMarkers ? Math.max(zoomed.markerSize, Math.ceil(DCommon.Fonts.textWidth(markerProbe.font, readLetter)), Math.ceil(DCommon.Fonts.textWidth(markerProbe.font, writeLetter))) : zoomed.markerSize
-    readonly property bool markers: rows.some(r => MonitorMetrics.shownEntries(r).some(e => hasMarker(r, e)))
-    readonly property real columnWidth: Math.max(shortProbe.reservedWidth, markers ? markerWidth : 0, zoomed.barWidth)
+    readonly property bool lineIcons: grouped || rows.some(r => MonitorMetrics.shownEntries(r).length > 1)
+    readonly property real lineIconSize: grouped ? zoomed.iconSizeSmall : zoomed.markerSize
+    // Grouped puts the device icon (and name) at the start of the first line and indents the rest by as much.
+    readonly property real leadWidth: lineIconSize + (barNames ? zoomed.spacingS + zoomed.barNameWidth : 0)
+    readonly property real columnWidth: Math.max(shortProbe.reservedWidth, lineIcons ? lineIconSize : 0, zoomed.barWidth)
     // Only the gaps follow the font scale, so larger values don't crowd while bars and icons keep their size.
     readonly property real columnGap: zoomed.spacingXS * Theme.fontScale
     readonly property real looseGap: zoomed.spacingS * Theme.fontScale
     property real availableHeight: Infinity
     // A single value's group is two lines tall, unless the stack then needs columns.
-    readonly property bool tight: !vertical && stackHeight(2, zoomed.spacingS, tilePad, looseGap) > availableHeight
-    readonly property int minLines: tight ? 1 : 2
+    readonly property bool tight: !grouped && !vertical && stackHeight(2, zoomed.spacingS, tilePad, looseGap) > availableHeight
+    readonly property int minLines: grouped || tight ? 1 : 2
     readonly property real lineGap: tight ? zoomed.spacingXS : zoomed.spacingS
-    readonly property bool shortValues: vertical || tiled
-    readonly property real lineHeight: Math.max(fullProbe.implicitHeight, markers ? zoomed.markerSize : 0)
-    readonly property real columnHeight: shortProbe.implicitHeight + zoomed.barThickness + zoomed.spacingXS + (markers ? zoomed.markerSize + zoomed.spacingXS : 0)
+    readonly property bool shortValues: vertical || !brackets
+    readonly property real lineHeight: Math.max(fullProbe.implicitHeight, lineIcons ? lineIconSize : 0)
+    readonly property real columnHeight: shortProbe.implicitHeight + zoomed.barThickness + zoomed.spacingXS + (lineIcons ? lineIconSize + zoomed.spacingXS : 0)
 
     property int columns: 1
     readonly property real minGap: tight && tiled ? columnGap : looseGap
@@ -83,32 +84,6 @@ Item {
         return v;
     }
 
-    // Markers tell apart values of one device that share a unit, and label the clock when its short value drops "GHz".
-    function hasMarker(row, entry) {
-        if (row?.asleep)
-            return false;
-        const id = entry?.id ?? "";
-        return id === "read" || id === "write" || (shortValues && entry?.kind === "clock") || MonitorMetrics.shownEntries(row).filter(e => e?.kind === entry?.kind).length > 1;
-    }
-
-    function markerFor(row, entry) {
-        if (!hasMarker(row, entry))
-            return {
-                "icon": "",
-                "text": ""
-            };
-        const id = entry?.id ?? "";
-        if (id === "read" || id === "write")
-            return {
-                "icon": "",
-                "text": id === "read" ? readLetter : writeLetter
-            };
-        return {
-            "icon": entry?.icon === row?.icon ? "percent" : (entry?.icon ?? ""),
-            "text": ""
-        };
-    }
-
     implicitWidth: vertical ? stackLength : columns * groupWidth + (columns - 1) * minGap
     implicitHeight: vertical ? groupHeight : mainLength
 
@@ -131,13 +106,6 @@ Item {
     }
 
     MonitorText {
-        id: markerProbe
-        visible: false
-        font.pixelSize: root.zoomed.fontSizeXSmall
-        font.weight: Theme.fontWeightMedium
-    }
-
-    MonitorText {
         id: idleProbe
         visible: false
         text: root.idleText
@@ -155,33 +123,14 @@ Item {
         color: Theme.withAlpha(root.contentColor, Theme.stateLayerFocus)
     }
 
-    component Marker: Item {
-        id: marker
-
+    // The first line has no icon, so its bar runs into the room the later lines' icons take.
+    component LineIcon: DeviceIcon {
         required property BarLine owner
-        readonly property var mark: root.markerFor(owner.row, owner.entry)
 
-        visible: root.markers
-        implicitWidth: root.markerWidth
-        implicitHeight: root.zoomed.markerSize
-
-        DIcon {
-            anchors.centerIn: parent
-            visible: marker.mark.icon !== ""
-            name: marker.mark.icon
-            size: root.zoomed.markerSize
-            color: root.mutedColor
-        }
-
-        MonitorText {
-            anchors.centerIn: parent
-            visible: marker.mark.text !== ""
-            halo: root.halo
-            text: marker.mark.text
-            color: root.mutedColor
-            font.pixelSize: markerProbe.font.pixelSize
-            font.weight: Theme.fontWeightMedium
-        }
+        visible: owner.index > 0
+        name: owner.entry.icon ?? ""
+        size: root.lineIconSize
+        color: root.mutedColor
     }
 
     component Value: NumericText {
@@ -231,7 +180,7 @@ Item {
                 Layout.minimumHeight: root.zoomed.barThickness
             }
 
-            Marker {
+            LineIcon {
                 owner: line
                 Layout.alignment: Qt.AlignHCenter
             }
@@ -243,7 +192,33 @@ Item {
             visible: !root.vertical
             spacing: root.zoomed.spacingS
 
-            Marker {
+            Item {
+                visible: root.grouped
+                Layout.fillHeight: true
+                Layout.preferredWidth: root.leadWidth
+
+                Row {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: line.index === 0
+                    spacing: root.zoomed.spacingS
+
+                    GroupIcon {
+                        row: line.row
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    GroupName {
+                        row: line.row
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: root.zoomed.barNameWidth
+                        color: root.contentColor
+                        font.weight: Theme.fontWeightMedium
+                    }
+                }
+            }
+
+            LineIcon {
                 owner: line
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -312,6 +287,8 @@ Item {
         readonly property real pad: root.tilePad
         readonly property real padY: root.vertical ? pad : root.tilePadY
         readonly property bool built: (root.vertical ? verticalLines : horizontalLines).built
+        // Upright Grouped centers the device icon, name and Idle on the first column.
+        readonly property real headWidth: Math.max(root.columnWidth, foot.implicitWidth, row.asleep ? idleProbe.implicitWidth : 0)
 
         implicitWidth: (root.vertical ? verticalGroup.implicitWidth : horizontalGroup.implicitWidth) + pad * 2
         implicitHeight: (root.vertical ? verticalGroup.implicitHeight : horizontalGroup.implicitHeight) + padY * 2
@@ -330,48 +307,65 @@ Item {
             visible: root.vertical
             spacing: root.zoomed.spacingXS
 
-            Item {
-                Layout.alignment: Qt.AlignHCenter
+            RowLayout {
+                Layout.alignment: root.grouped ? Qt.AlignLeft : Qt.AlignHCenter
                 Layout.fillHeight: true
-                implicitWidth: Math.max(columns.implicitWidth, group.row.asleep ? idleProbe.implicitWidth : 0)
-                implicitHeight: root.columnHeight
+                spacing: 0
 
-                Row {
-                    id: columns
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    height: parent.height
-                    spacing: root.columnGap
+                Item {
+                    visible: root.grouped
+                    Layout.preferredWidth: (group.headWidth - root.columnWidth) / 2
+                }
 
-                    MonitorRepeater {
-                        id: verticalLines
+                Item {
+                    Layout.fillHeight: true
+                    implicitWidth: Math.max(columns.implicitWidth, !root.grouped && group.row.asleep ? idleProbe.implicitWidth : 0)
+                    implicitHeight: root.columnHeight
 
-                        model: root.vertical ? group.entries.length : 0
+                    Row {
+                        id: columns
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        height: parent.height
+                        spacing: root.columnGap
 
-                        BarLine {
-                            height: columns.height
-                            row: group.row
-                            entry: group.entries[index] ?? ({})
+                        MonitorRepeater {
+                            id: verticalLines
+
+                            model: root.vertical ? group.entries.length : 0
+
+                            BarLine {
+                                height: columns.height
+                                row: group.row
+                                entry: group.entries[index] ?? ({})
+                            }
                         }
                     }
                 }
             }
 
             Bracket {
-                visible: !root.tiled && group.entries.length > 1
+                visible: root.brackets && group.entries.length > 1
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: columns.implicitWidth - root.zoomed.spacingXXS * 2
                 Layout.preferredHeight: root.zoomed.bracketDepth
             }
 
-            GroupIcon {
-                row: group.row
-                Layout.alignment: Qt.AlignHCenter
-            }
+            ColumnLayout {
+                id: foot
+                Layout.alignment: root.grouped ? Qt.AlignLeft : Qt.AlignHCenter
+                Layout.preferredWidth: root.grouped ? group.headWidth : -1
+                spacing: root.zoomed.spacingXS
 
-            GroupName {
-                row: group.row
-                Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: Math.min(implicitWidth, root.zoomed.barNameWidth)
+                GroupIcon {
+                    row: group.row
+                    Layout.alignment: Qt.AlignHCenter
+                }
+
+                GroupName {
+                    row: group.row
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: Math.min(implicitWidth, root.zoomed.barNameWidth)
+                }
             }
         }
 
@@ -387,11 +381,13 @@ Item {
 
             GroupIcon {
                 row: group.row
+                visible: !root.grouped
                 Layout.alignment: Qt.AlignVCenter
             }
 
             GroupName {
                 row: group.row
+                visible: !root.grouped && root.barNames
                 Layout.alignment: Qt.AlignVCenter
                 Layout.preferredWidth: root.zoomed.barNameWidth
                 color: root.contentColor
@@ -405,7 +401,7 @@ Item {
                 spacing: root.zoomed.spacingS
 
                 Bracket {
-                    visible: !root.tiled && group.entries.length > 1
+                    visible: root.brackets && group.entries.length > 1
                     Layout.fillHeight: true
                     Layout.preferredWidth: root.zoomed.bracketDepth
                 }
