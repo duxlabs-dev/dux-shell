@@ -890,6 +890,11 @@ function migrateToVersion(obj, targetVersion) {
         settings.configVersion = 50;
     }
 
+    if (currentVersion < 51 && targetVersion >= 51) {
+        delete settings.displayPreviousRefreshModes;
+        settings.configVersion = 51;
+    }
+
     return settings;
 }
 
