@@ -24,9 +24,9 @@ DFloatingWindow {
     }
 
     title: I18n.tr("Notepad")
-    minimumSize: Qt.size(360, 320)
-    implicitWidth: 640
-    implicitHeight: 760
+    minimumSize: fittedMinimumSize(360, 320)
+    implicitWidth: fittedWidth(640)
+    implicitHeight: fittedHeight(760)
     surfaceColor: Theme.notepadWindowSurface
     visible: false
 
