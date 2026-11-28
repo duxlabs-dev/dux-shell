@@ -454,8 +454,10 @@ Item {
                         return isNaN(date) ? "" : I18n.tr("Last commit %1", "git channel row, %1 is a localized date").arg(date.toLocaleDateString(Qt.locale(), Locale.ShortFormat));
                     }
                     iconName: "commit"
+                    clickable: true
+                    onClicked: Qt.openUrlExternally("https://github.com/duxlabs-dev/dux-shell/commits/master")
 
-                    // Drawn in the slot so it precedes the button; trailingBadge would land after it
+                    // Drawn in the slot so it precedes the icon; trailingBadge would land after it
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: SystemUpdateService.commitsBehind === 0 ? I18n.tr("Up to date") : I18n.tr("%1 behind", "git channel badge, %1 is the number of commits master is ahead").arg(SystemUpdateService.commitsBehind)
@@ -463,12 +465,11 @@ Item {
                         color: SystemUpdateService.commitsBehind === 0 ? Theme.surfaceVariantText : Theme.primary
                     }
 
-                    DIconButton {
+                    DIcon {
                         anchors.verticalCenter: parent.verticalCenter
-                        variant: "tonal"
-                        iconName: "open_in_browser"
-                        tooltipText: I18n.tr("View on GitHub", "link to the release on GitHub")
-                        onClicked: Qt.openUrlExternally("https://github.com/duxlabs-dev/dux-shell/commits/master")
+                        name: "open_in_browser"
+                        size: Theme.iconSize
+                        color: Theme.surfaceVariantText
                     }
                 }
 
@@ -494,18 +495,17 @@ Item {
                     subtitle: I18n.tr("Run %1 in a terminal.", "%1 is a shell command").arg(SystemUpdateService.migrateCommand)
                     iconName: "swap_horiz"
                     iconColor: Theme.warning
+                    clickable: true
+                    onClicked: {
+                        Quickshell.execDetached(["dms", "cl", "copy", SystemUpdateService.migrateCommand]);
+                        ToastService.showInfo(I18n.tr("Copied to clipboard"));
+                    }
 
-                    DActionButton {
+                    DIcon {
                         anchors.verticalCenter: parent.verticalCenter
-                        buttonSize: Theme.buttonHeightS
-                        iconName: "content_copy"
-                        iconColor: Theme.surfaceText
-                        backgroundColor: SettingsMetrics.controlSurface
-                        tooltipText: I18n.tr("Copy")
-                        onClicked: {
-                            Quickshell.execDetached(["dms", "cl", "copy", SystemUpdateService.migrateCommand]);
-                            ToastService.showInfo(I18n.tr("Copied to clipboard"));
-                        }
+                        name: "content_copy"
+                        size: Theme.iconSize
+                        color: Theme.surfaceVariantText
                     }
                 }
             }
@@ -681,139 +681,139 @@ Item {
             id: optionsGroup
             width: parent.width
 
-                    SettingsDropdownRow {
-                        settingKey: "systemUpdaterCheckInterval"
-                        resetKeys: ["updaterIntervalSeconds"]
-                        resetByKeys: false
-                        onResetRequested: {
-                            root.customIntervalSelected = false;
-                            SettingsData.resetToDefault(["updaterIntervalSeconds"]);
-                            SystemUpdateService.setInterval(SettingsData.updaterIntervalSeconds);
-                        }
-                        tags: ["interval", "poll", "frequency"]
-                        text: I18n.tr("Check interval")
-                        options: root.intervalOptions.map(o => o.label).concat([root.customIntervalLabel])
-                        currentValue: root.customIntervalSelected ? root.customIntervalLabel : root.intervalLabelFor(SettingsData.updaterIntervalSeconds)
-                        onValueChanged: label => {
-                            if (label === root.customIntervalLabel) {
-                                root.customIntervalSelected = true;
-                                return;
-                            }
-                            root.customIntervalSelected = false;
-                            const secs = root.intervalSecondsFor(label);
-                            SettingsData.set("updaterIntervalSeconds", secs);
-                            SystemUpdateService.setInterval(secs);
-                        }
+            SettingsDropdownRow {
+                settingKey: "systemUpdaterCheckInterval"
+                resetKeys: ["updaterIntervalSeconds"]
+                resetByKeys: false
+                onResetRequested: {
+                    root.customIntervalSelected = false;
+                    SettingsData.resetToDefault(["updaterIntervalSeconds"]);
+                    SystemUpdateService.setInterval(SettingsData.updaterIntervalSeconds);
+                }
+                tags: ["interval", "poll", "frequency"]
+                text: I18n.tr("Check interval")
+                options: root.intervalOptions.map(o => o.label).concat([root.customIntervalLabel])
+                currentValue: root.customIntervalSelected ? root.customIntervalLabel : root.intervalLabelFor(SettingsData.updaterIntervalSeconds)
+                onValueChanged: label => {
+                    if (label === root.customIntervalLabel) {
+                        root.customIntervalSelected = true;
+                        return;
                     }
+                    root.customIntervalSelected = false;
+                    const secs = root.intervalSecondsFor(label);
+                    SettingsData.set("updaterIntervalSeconds", secs);
+                    SystemUpdateService.setInterval(secs);
+                }
+            }
 
-                    SettingsTextFieldRow {
-                        id: customIntervalField
-                        leftIconName: "timer"
-                        visible: root.customIntervalSelected
-                        text: I18n.tr("Custom interval in minutes (minimum 5)")
-                        placeholderText: "1440"
-                        value: Math.round(SettingsData.updaterIntervalSeconds / 60).toString()
-                        validator: IntValidator {
-                            bottom: 5
-                        }
-                        onValueEdited: value => {
-                            const minutes = parseInt(value, 10);
-                            if (isNaN(minutes) || minutes < 5)
-                                return;
-                            const seconds = minutes * 60;
-                            SettingsData.set("updaterIntervalSeconds", seconds);
-                            SystemUpdateService.setInterval(seconds);
-                        }
-                    }
+            SettingsTextFieldRow {
+                id: customIntervalField
+                leftIconName: "timer"
+                visible: root.customIntervalSelected
+                text: I18n.tr("Custom interval in minutes (minimum 5)")
+                placeholderText: "1440"
+                value: Math.round(SettingsData.updaterIntervalSeconds / 60).toString()
+                validator: IntValidator {
+                    bottom: 5
+                }
+                onValueEdited: value => {
+                    const minutes = parseInt(value, 10);
+                    if (isNaN(minutes) || minutes < 5)
+                        return;
+                    const seconds = minutes * 60;
+                    SettingsData.set("updaterIntervalSeconds", seconds);
+                    SystemUpdateService.setInterval(seconds);
+                }
+            }
 
-                    SettingsToggleRow {
-                        settingKey: "systemUpdaterCheckOnStart"
-                        tags: ["startup", "check", "boot"]
-                        text: I18n.tr("Check on startup")
-                        checked: SettingsData.updaterCheckOnStart
-                        onToggled: checked => SettingsData.set("updaterCheckOnStart", checked)
-                    }
+            SettingsToggleRow {
+                settingKey: "systemUpdaterCheckOnStart"
+                tags: ["startup", "check", "boot"]
+                text: I18n.tr("Check on startup")
+                checked: SettingsData.updaterCheckOnStart
+                onToggled: checked => SettingsData.set("updaterCheckOnStart", checked)
+            }
 
-                    SettingsToggleRow {
-                        settingKey: "systemUpdaterPauseOnBattery"
-                        tags: ["battery", "power", "pause"]
-                        visible: BatteryService.batteryAvailable
-                        text: I18n.tr("Pause checks on battery", "software updates toggle, skip background checks on battery power")
-                        checked: SettingsData.updaterPauseOnBattery
-                        onToggled: checked => SettingsData.set("updaterPauseOnBattery", checked)
-                    }
+            SettingsToggleRow {
+                settingKey: "systemUpdaterPauseOnBattery"
+                tags: ["battery", "power", "pause"]
+                visible: BatteryService.batteryAvailable
+                text: I18n.tr("Pause checks on battery", "software updates toggle, skip background checks on battery power")
+                checked: SettingsData.updaterPauseOnBattery
+                onToggled: checked => SettingsData.set("updaterPauseOnBattery", checked)
+            }
 
-                    SettingsToggleRow {
-                        settingKey: "systemUpdaterNotify"
-                        tags: ["notify", "notification", "alert"]
-                        text: I18n.tr("Notify me on new updates", "software updates toggle")
-                        description: I18n.tr("Checks in the background at the check interval. Notifies only when the count grows.", "notify on new updates toggle description")
-                        checked: SettingsData.updaterNotify
-                        onToggled: checked => SettingsData.set("updaterNotify", checked)
-                    }
+            SettingsToggleRow {
+                settingKey: "systemUpdaterNotify"
+                tags: ["notify", "notification", "alert"]
+                text: I18n.tr("Notify me on new updates", "software updates toggle")
+                description: I18n.tr("Checks in the background at the check interval. Notifies only when the count grows.", "notify on new updates toggle description")
+                checked: SettingsData.updaterNotify
+                onToggled: checked => SettingsData.set("updaterNotify", checked)
+            }
 
-                    SettingsDropdownRow {
-                        settingKey: "systemUpdaterNotifyMin"
-                        tags: ["notify", "notification", "frequency", "throttle"]
-                        resetKeys: ["updaterNotifyMinSeconds"]
-                        visible: SettingsData.updaterNotify
-                        text: I18n.tr("Notify at most", "software updates dropdown label, how often update notifications may repeat")
-                        options: root.notifyOptions.map(o => o.label)
-                        currentValue: (root.notifyOptions.find(o => o.seconds === SettingsData.updaterNotifyMinSeconds) ?? root.notifyOptions[root.notifyOptions.length - 1]).label
-                        onValueChanged: label => {
-                            const opt = root.notifyOptions.find(o => o.label === label);
-                            if (opt)
-                                SettingsData.set("updaterNotifyMinSeconds", opt.seconds);
-                        }
-                    }
+            SettingsDropdownRow {
+                settingKey: "systemUpdaterNotifyMin"
+                tags: ["notify", "notification", "frequency", "throttle"]
+                resetKeys: ["updaterNotifyMinSeconds"]
+                visible: SettingsData.updaterNotify
+                text: I18n.tr("Notify at most", "software updates dropdown label, how often update notifications may repeat")
+                options: root.notifyOptions.map(o => o.label)
+                currentValue: (root.notifyOptions.find(o => o.seconds === SettingsData.updaterNotifyMinSeconds) ?? root.notifyOptions[root.notifyOptions.length - 1]).label
+                onValueChanged: label => {
+                    const opt = root.notifyOptions.find(o => o.label === label);
+                    if (opt)
+                        SettingsData.set("updaterNotifyMinSeconds", opt.seconds);
+                }
+            }
 
-                    SettingsToggleRow {
-                        settingKey: "systemUpdaterFlatpak"
-                        tags: ["flatpak", "include"]
-                        text: I18n.tr("Include Flatpak updates")
-                        visible: (SystemUpdateService.backends || []).some(b => b.repo === "flatpak")
-                        checked: SettingsData.updaterIncludeFlatpak
-                        onToggled: checked => SettingsData.set("updaterIncludeFlatpak", checked)
-                    }
+            SettingsToggleRow {
+                settingKey: "systemUpdaterFlatpak"
+                tags: ["flatpak", "include"]
+                text: I18n.tr("Include Flatpak updates")
+                visible: (SystemUpdateService.backends || []).some(b => b.repo === "flatpak")
+                checked: SettingsData.updaterIncludeFlatpak
+                onToggled: checked => SettingsData.set("updaterIncludeFlatpak", checked)
+            }
 
-                    SettingsToggleRow {
-                        settingKey: "systemUpdaterHomebrew"
-                        tags: ["homebrew", "brew", "include"]
-                        text: I18n.tr("Include Homebrew updates", "software updates setting, toggle to include homebrew packages in updates")
-                        visible: (SystemUpdateService.backends || []).some(b => b.repo === "homebrew")
-                        checked: SettingsData.updaterIncludeHomebrew
-                        onToggled: checked => SettingsData.set("updaterIncludeHomebrew", checked)
-                    }
+            SettingsToggleRow {
+                settingKey: "systemUpdaterHomebrew"
+                tags: ["homebrew", "brew", "include"]
+                text: I18n.tr("Include Homebrew updates", "software updates setting, toggle to include homebrew packages in updates")
+                visible: (SystemUpdateService.backends || []).some(b => b.repo === "homebrew")
+                checked: SettingsData.updaterIncludeHomebrew
+                onToggled: checked => SettingsData.set("updaterIncludeHomebrew", checked)
+            }
 
-                    SettingsToggleRow {
-                        settingKey: "systemUpdaterAUR"
-                        tags: ["aur", "paru", "yay", "shelly"]
-                        text: I18n.tr("Include AUR updates")
-                        visible: (SystemUpdateService.backends || []).some(b => ["paru", "yay", "shelly"].includes(b.id))
-                        checked: SettingsData.updaterAllowAUR
-                        onToggled: checked => SettingsData.set("updaterAllowAUR", checked)
-                    }
+            SettingsToggleRow {
+                settingKey: "systemUpdaterAUR"
+                tags: ["aur", "paru", "yay", "shelly"]
+                text: I18n.tr("Include AUR updates")
+                visible: (SystemUpdateService.backends || []).some(b => ["paru", "yay", "shelly"].includes(b.id))
+                checked: SettingsData.updaterAllowAUR
+                onToggled: checked => SettingsData.set("updaterAllowAUR", checked)
+            }
 
-                    SettingsToggleRow {
-                        settingKey: "systemUpdaterReopenAfterUpgrade"
-                        tags: ["reopen", "popout", "terminal", "upgrade"]
-                        text: I18n.tr("Reopen panel after update")
-                        visible: root.upgradeRunsInTerminal
-                        checked: SettingsData.updaterReopenAfterUpgrade
-                        onToggled: checked => SettingsData.set("updaterReopenAfterUpgrade", checked)
-                    }
+            SettingsToggleRow {
+                settingKey: "systemUpdaterReopenAfterUpgrade"
+                tags: ["reopen", "popout", "terminal", "upgrade"]
+                text: I18n.tr("Reopen panel after update")
+                visible: root.upgradeRunsInTerminal
+                checked: SettingsData.updaterReopenAfterUpgrade
+                onToggled: checked => SettingsData.set("updaterReopenAfterUpgrade", checked)
+            }
 
-                    SettingsToggleRow {
-                        settingKey: "systemUpdaterUpgradeInWindow"
-                        tags: ["window", "popout", "floating", "log", "output"]
-                        text: I18n.tr("Show upgrade in a window", "software updates toggle")
-                        description: I18n.tr("Opens a floating window with the live output", "show upgrade in a window toggle description")
-                        visible: !root.upgradeRunsInTerminal
-                        checked: SettingsData.updaterUpgradeInWindow
-                        onToggled: checked => SettingsData.set("updaterUpgradeInWindow", checked)
-                    }
+            SettingsToggleRow {
+                settingKey: "systemUpdaterUpgradeInWindow"
+                tags: ["window", "popout", "floating", "log", "output"]
+                text: I18n.tr("Show upgrade in a window", "software updates toggle")
+                description: I18n.tr("Opens a floating window with the live output", "show upgrade in a window toggle description")
+                visible: !root.upgradeRunsInTerminal
+                checked: SettingsData.updaterUpgradeInWindow
+                onToggled: checked => SettingsData.set("updaterUpgradeInWindow", checked)
+            }
 
-                    TerminalPickerRow {}
+            TerminalPickerRow {}
         }
 
         SheetFooter {

@@ -155,12 +155,14 @@ Item {
                 SettingsRow {
                     title: I18n.tr("Arrange dock items", "dock settings row title for entering dock edit mode")
                     subtitle: I18n.tr("Enter edit mode on the dock to rearrange or remove items", "dock settings row description for the edit mode button")
+                    clickable: true
+                    onClicked: BarWidgetService.dockEditRequested(dock.selectedDockId)
 
-                    DButton {
-                        text: I18n.tr("Edit widgets")
-                        iconName: "edit"
-                        buttonHeight: Theme.buttonHeightS
-                        onClicked: BarWidgetService.dockEditRequested(dock.selectedDockId)
+                    DIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "edit"
+                        size: Theme.iconSize
+                        color: Theme.surfaceVariantText
                     }
                 }
 
