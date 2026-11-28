@@ -169,8 +169,7 @@ BasePill {
 
     property bool editingBar: false
     readonly property bool editingPlaceholder: windowCount === 0 && editingBar
-
-    visible: windowCount > 0 || editingPlaceholder
+    readonly property bool surfaceHidden: !editingBar && windowCount === 0
 
     property real scrollAccumulator: 0
     property real touchpadThreshold: 500
@@ -209,8 +208,19 @@ BasePill {
 
     content: Component {
         Item {
-            implicitWidth: root.editingPlaceholder ? placeholderGrid.implicitWidth : (layoutLoader.item ? layoutLoader.item.implicitWidth : 0)
-            implicitHeight: root.editingPlaceholder ? placeholderGrid.implicitHeight : (layoutLoader.item ? layoutLoader.item.implicitHeight : 0)
+            // With no windows the pill shows an apps icon rather than going blank as the bar slides it out.
+            readonly property bool empty: root.windowCount === 0 && !root.editingPlaceholder
+            readonly property Item layoutItem: root.editingPlaceholder ? placeholderGrid : layoutLoader.item
+            implicitWidth: empty ? root.iconCellSize : (layoutItem?.implicitWidth ?? 0)
+            implicitHeight: empty ? root.iconCellSize : (layoutItem?.implicitHeight ?? 0)
+
+            DIcon {
+                anchors.centerIn: parent
+                visible: parent.empty
+                name: "apps"
+                size: root.appIconSize
+                color: root.contentColor
+            }
 
             Loader {
                 id: layoutLoader

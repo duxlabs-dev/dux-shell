@@ -20,7 +20,8 @@ BasePill {
     readonly property bool playerAvailable: activePlayer !== null
     property bool editingBar: false
     readonly property bool editingPlaceholder: editingBar && !playerAvailable
-    readonly property bool shown: playerAvailable || editingPlaceholder
+    // With no player the pill keeps its note, controls and last title width rather than collapsing as it slides out.
+    readonly property bool surfaceHidden: !editingBar && !playerAvailable
     readonly property bool _hoverPreview: MprisController.isFirefoxYoutubeHoverPreview(activePlayer)
     readonly property bool _isPlaying: !!activePlayer && activePlayer.playbackState === 1 && !_hoverPreview
 
@@ -35,15 +36,15 @@ BasePill {
     property var widgetData: null
     readonly property bool adaptiveWidthEnabled: SettingsData.widgetOption("music", widgetData, "mediaAdaptiveWidthEnabled")
     property real allottedPrimarySize: 0
-    readonly property real naturalPrimarySize: isVerticalOrientation ? height : !shown ? 0 : Theme.pxCeil((editingPlaceholder ? (contentItem?.implicitWidth ?? 0) : (contentItem?.naturalContentWidth ?? 0)) + horizontalPadding * 2, dpr)
-    readonly property real minimumPrimarySize: isVerticalOrientation ? height : !shown ? 0 : Theme.snap((editingPlaceholder ? (contentItem?.implicitWidth ?? 0) : (contentItem?.fixedContentWidth ?? 0)) + horizontalPadding * 2, dpr)
+    readonly property real naturalPrimarySize: isVerticalOrientation ? height : Theme.pxCeil((editingPlaceholder ? (contentItem?.implicitWidth ?? 0) : (contentItem?.naturalContentWidth ?? 0)) + horizontalPadding * 2, dpr)
+    readonly property real minimumPrimarySize: isVerticalOrientation ? height : Theme.snap((editingPlaceholder ? (contentItem?.implicitWidth ?? 0) : (contentItem?.fixedContentWidth ?? 0)) + horizontalPadding * 2, dpr)
     readonly property bool lyricsEnabled: SettingsData.widgetOption("music", widgetData, "mediaShowLyrics") && LyricsService.allowed
     readonly property bool coverArtEnabled: SettingsData.widgetOption("music", widgetData, "mediaShowCoverArt")
     readonly property string coverArtUrl: coverArtEnabled && activePlayer && TrackArtService.artReadyFor(activePlayer) ? TrackArtService.resolvedArtUrl : ""
     readonly property bool hasCoverArt: coverArtUrl !== ""
     readonly property bool visualizerEnabled: CavaService.cavaAvailable && SettingsData.audioVisualizerEnabled
     // With the visualizer the cover slot stays reserved while art loads, so skipping tracks never resizes the pill.
-    readonly property bool showCoverSlot: hasCoverArt || (coverArtEnabled && visualizerEnabled && playerAvailable)
+    readonly property bool showCoverSlot: hasCoverArt || (coverArtEnabled && visualizerEnabled)
     readonly property bool showIconSlot: visualizerEnabled || !hasCoverArt
     readonly property real badgeSize: BarMetrics.mediaControlSize * contentScale
     readonly property real badgeExtent: (showCoverSlot ? badgeSize + Theme.spacingXS : 0) + (showIconSlot ? badgeSize + Theme.spacingXS : 0)
@@ -207,7 +208,6 @@ BasePill {
     component PlayButton: Item {
         width: Theme.iconSize * root.contentScale
         height: width
-        visible: root.playerAvailable
 
         MediaTransportButton {
             anchors.centerIn: parent
@@ -235,7 +235,6 @@ BasePill {
         height: width
         buttonSize: width
         iconSize: 12 * root.contentScale
-        visible: root.playerAvailable
         iconColor: root.contentColor
     }
 
@@ -282,7 +281,7 @@ BasePill {
         Item {
             id: contentRoot
             readonly property real measuredNaturalTextWidth: {
-                if (!root.playerAvailable || root.maxTextWidth <= 0)
+                if (root.maxTextWidth <= 0)
                     return 0;
                 if (!root.adaptiveWidthEnabled || root.lyricActive)
                     return root.maxTextWidth;
@@ -300,7 +299,7 @@ BasePill {
                     heldTextWidth = measuredNaturalTextWidth;
             }
             readonly property real naturalTextWidth: {
-                if (!root.playerAvailable || root.maxTextWidth <= 0)
+                if (root.maxTextWidth <= 0)
                     return 0;
                 return measuredNaturalTextWidth > 0 ? measuredNaturalTextWidth : Math.min(root.maxTextWidth, heldTextWidth);
             }
@@ -310,33 +309,9 @@ BasePill {
             readonly property real naturalContentWidth: fixedContentWidth + (naturalTextWidth > 0 ? naturalTextWidth + Theme.spacingXS : 0)
             readonly property int horizontalContentWidth: fixedContentWidth + (measuredTextWidth > 0 ? measuredTextWidth + Theme.spacingXS : 0)
 
-            implicitWidth: root.editingPlaceholder ? (root.isVerticalOrientation ? verticalPlaceholder.implicitWidth : horizontalPlaceholder.implicitWidth) : (root.playerAvailable ? (root.isVerticalOrientation ? root.currentContentWidth : horizontalContentWidth) : 0)
-            implicitHeight: root.editingPlaceholder ? (root.isVerticalOrientation ? verticalPlaceholder.implicitHeight : horizontalPlaceholder.implicitHeight) : (root.playerAvailable ? root.currentContentHeight : 0)
-            opacity: root.shown ? 1 : 0
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Theme.expressiveDurations.expressiveFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
-                }
-            }
-
-            Behavior on implicitWidth {
-                NumberAnimation {
-                    duration: Theme.expressiveDurations.expressiveDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
-                }
-            }
-
-            Behavior on implicitHeight {
-                NumberAnimation {
-                    duration: Theme.expressiveDurations.expressiveDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
-                }
-            }
+            readonly property Item placeholder: root.isVerticalOrientation ? verticalPlaceholder : horizontalPlaceholder
+            implicitWidth: root.editingPlaceholder ? contentRoot.placeholder.implicitWidth : (root.isVerticalOrientation ? root.currentContentWidth : horizontalContentWidth)
+            implicitHeight: root.editingPlaceholder ? contentRoot.placeholder.implicitHeight : root.currentContentHeight
 
             Column {
                 id: verticalPlaceholder
@@ -494,14 +469,6 @@ BasePill {
                         visible: root.maxTextWidth > 0
                         clip: true
                         color: "transparent"
-
-                        Behavior on width {
-                            NumberAnimation {
-                                duration: Theme.expressiveDurations.expressiveDefaultSpatial
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
-                            }
-                        }
 
                         ScrollingText {
                             id: mediaText
