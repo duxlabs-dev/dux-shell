@@ -131,8 +131,8 @@ Item {
             const h = barsVertical ? bars.implicitHeight : c === 1 ? bars.stackLength : r * bars.groupHeight + (r - 1) * bars.minGap;
             for (const beside of placements)
                 candidates.push(Planner.measure(box, frame, w / zoom, h / zoom, beside, {
-                        "cols": c
-                    }));
+                    "cols": c
+                }));
         }
         return Planner.choose(candidates);
     }
@@ -169,6 +169,9 @@ Item {
     // Deferred: writing zoom while fit's bindings update is a binding loop.
     onFitChanged: Qt.callLater(settle)
     onBuiltChanged: settle()
+    // ensurePolished on a Shape outside a window dereferences a null window in Qt.
+    readonly property bool windowed: !!Window.window
+    onWindowedChanged: settle()
     Component.onCompleted: settle()
 
     function resetZoom() {
@@ -177,7 +180,7 @@ Item {
     }
 
     function settle() {
-        if (settling || idle || !built || width <= 0 || height <= 0)
+        if (settling || idle || !built || !windowed || width <= 0 || height <= 0)
             return;
         settling = true;
         try {
