@@ -517,13 +517,8 @@ Item {
                         title: name
                         subtitle: comment
                         navigable: configurable
-                        clickable: true
                         checked: addonEnabled
                         onNavigated: keyboard => {
-                            if (!configurable) {
-                                root.setAddonEnabled(index, !checked);
-                                return;
-                            }
                             SettingsUiState.selectedFcitx5Addon = uniqueName;
                             SettingsUiState.selectedFcitx5AddonTitle = name;
                             root.parentModal?.navigateTo("fcitx5_addon", keyboard);

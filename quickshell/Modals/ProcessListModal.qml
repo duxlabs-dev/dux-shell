@@ -95,9 +95,9 @@ DFloatingWindow {
 
     objectName: "processListModal"
     title: I18n.tr("System Monitor", "sysmon window title")
-    minimumSize: Qt.size(Math.min(Math.round(Theme.fontSizeMedium * 48), Screen.width), Math.min(Math.round(Theme.fontSizeMedium * 34), Screen.height))
-    implicitWidth: Math.round(Theme.fontSizeMedium * 91)
-    implicitHeight: ProcessListMetrics.windowHeight
+    minimumSize: fittedMinimumSize(Math.round(Theme.fontSizeMedium * 48), Math.round(Theme.fontSizeMedium * 34))
+    implicitWidth: fittedWidth(Math.round(Theme.fontSizeMedium * 91))
+    implicitHeight: fittedHeight(ProcessListMetrics.windowHeight)
     visible: false
 
     Ref {

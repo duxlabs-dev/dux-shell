@@ -165,9 +165,9 @@ Item {
                 });
             }
 
-            SettingsRow {
-                title: I18n.tr("Wi-Fi")
-                subtitle: {
+            SettingsToggleRow {
+                text: I18n.tr("Wi-Fi")
+                description: {
                     if (NetworkService.wifiToggling)
                         return I18n.tr("Toggling...", "wifi status while the radio is switching on or off");
                     if (!NetworkService.wifiEnabled)
@@ -176,13 +176,9 @@ Item {
                         return NetworkService.currentWifiSSID;
                     return I18n.tr("Not connected");
                 }
-
-                DToggle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    checked: NetworkService.wifiEnabled
-                    enabled: !NetworkService.wifiToggling
-                    onToggled: NetworkService.toggleWifiRadio()
-                }
+                checked: NetworkService.wifiEnabled
+                toggling: NetworkService.wifiToggling
+                onToggled: NetworkService.toggleWifiRadio()
             }
 
             SettingsDropdownRow {
