@@ -44,6 +44,7 @@ type Header struct {
 	Icon           string    `json:"icon,omitempty"`
 	DisableHistory bool      `json:"disableHistory,omitempty"`
 	FreqKey        string    `json:"freqKey,omitempty"`
+	FreqCap        int       `json:"freqCap,omitempty"`
 }
 
 type ItemMeta struct {
@@ -85,6 +86,7 @@ type envelope struct {
 	Icon           string        `json:"icon,omitempty"`
 	DisableHistory bool          `json:"disableHistory,omitempty"`
 	FreqKey        string        `json:"freqKey,omitempty"`
+	FreqCap        int           `json:"freqCap,omitempty"`
 	Text           string        `json:"text,omitempty"`
 	Row            *ItemMeta     `json:"row,omitempty"`
 	Kind           string        `json:"kind,omitempty"`
@@ -180,6 +182,7 @@ func (c *Conn) SendHeader(h Header) error {
 		Icon:           h.Icon,
 		DisableHistory: h.DisableHistory,
 		FreqKey:        h.FreqKey,
+		FreqCap:        h.FreqCap,
 	})
 }
 

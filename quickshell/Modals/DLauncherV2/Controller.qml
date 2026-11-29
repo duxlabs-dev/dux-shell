@@ -106,6 +106,7 @@ Item {
     property string dmenuIcon: ""
     property bool dmenuDisableHistory: false
     property string dmenuFreqKey: ""
+    property int dmenuFreqCap: 0
     property bool _dmenuSelectApplied: false
     property bool dmenuStreamEnded: false
 
@@ -866,6 +867,7 @@ Item {
         dmenuIcon = "";
         dmenuDisableHistory = false;
         dmenuFreqKey = "";
+        dmenuFreqCap = 0;
         _dmenuSelectApplied = false;
         dmenuStreamEnded = false;
         sections = [];
@@ -918,6 +920,7 @@ Item {
             dmenuIcon = msg.icon || "";
             dmenuDisableHistory = !!msg.disableHistory;
             dmenuFreqKey = msg.freqKey || "";
+            dmenuFreqCap = msg.freqCap || 0;
             dmenuView = msg.view || "";
             if (dmenuView)
                 viewModeVersion++;
@@ -987,11 +990,11 @@ Item {
     function _writeDmenuSelection(payload) {
         if (dmenuFreqKey) {
             if (payload.kind === "row") {
-                DmenuFrequencyData.recordUsage(dmenuFreqKey, payload.text);
+                DmenuFrequencyData.recordUsage(dmenuFreqKey, payload.text, dmenuFreqCap);
             } else if (payload.kind === "multi") {
                 DmenuFrequencyData.recordUsageBatch(dmenuFreqKey, payload.items.map(function (it) {
                     return it.text;
-                }));
+                }), dmenuFreqCap);
             }
         }
 

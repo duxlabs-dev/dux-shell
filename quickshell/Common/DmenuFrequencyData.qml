@@ -9,9 +9,10 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property int maxEntriesPerKey: 200
+    readonly property int defaultFreqCap: 200
 
     property var freqRanking: ({})
+    property var freqCaps: ({})
     property bool _saving: false
     property bool _hasLoaded: false
     property bool _parseError: false
@@ -30,6 +31,7 @@ Singleton {
             if (content && content.trim()) {
                 var settings = JSON.parse(content);
                 freqRanking = settings.freqRanking || {};
+                freqCaps = settings.freqCaps || {};
             }
             _hasLoaded = true;
         } catch (e) {
@@ -41,7 +43,8 @@ Singleton {
         if (_parseError || !_hasLoaded)
             return;
         settingsFile.setText(JSON.stringify({
-            "freqRanking": freqRanking
+            "freqRanking": freqRanking,
+            "freqCaps": freqCaps
         }, null, 2));
     }
 
@@ -57,9 +60,25 @@ Singleton {
         };
     }
 
-    function _evictOldest(bucket) {
+    function _effectiveCap(freqKey, cap) {
+        if (cap > 0)
+            return cap;
+        if (_hasEntry(freqCaps, freqKey))
+            return freqCaps[freqKey];
+        return defaultFreqCap;
+    }
+
+    function _rememberCap(freqKey, cap) {
+        if (cap <= 0 || freqCaps[freqKey] === cap)
+            return;
+        var caps = Object.assign({}, freqCaps);
+        caps[freqKey] = cap;
+        freqCaps = caps;
+    }
+
+    function _evictOldest(bucket, limit) {
         var keys = Object.keys(bucket);
-        while (keys.length > maxEntriesPerKey) {
+        while (keys.length > limit) {
             var oldestKey = keys[0];
             for (var i = 1; i < keys.length; i++) {
                 if (bucket[keys[i]].lastUsed < bucket[oldestKey].lastUsed)
@@ -70,14 +89,15 @@ Singleton {
         }
     }
 
-    function recordUsage(freqKey, itemText) {
+    function recordUsage(freqKey, itemText, cap) {
         if (!freqKey || !itemText || !SettingsData.launcherHistoryEnabled)
             return;
 
+        _rememberCap(freqKey, cap);
         var buckets = Object.assign({}, freqRanking);
         var bucket = Object.assign({}, buckets[freqKey] || {});
         _applyUsage(bucket, itemText);
-        _evictOldest(bucket);
+        _evictOldest(bucket, _effectiveCap(freqKey, cap));
         buckets[freqKey] = bucket;
 
         freqRanking = buckets;
@@ -86,15 +106,16 @@ Singleton {
         _saving = false;
     }
 
-    function recordUsageBatch(freqKey, itemTexts) {
+    function recordUsageBatch(freqKey, itemTexts, cap) {
         if (!freqKey || !itemTexts || itemTexts.length === 0 || !SettingsData.launcherHistoryEnabled)
             return;
 
+        _rememberCap(freqKey, cap);
         var buckets = Object.assign({}, freqRanking);
         var bucket = Object.assign({}, buckets[freqKey] || {});
         for (var i = 0; i < itemTexts.length; i++)
             _applyUsage(bucket, itemTexts[i]);
-        _evictOldest(bucket);
+        _evictOldest(bucket, _effectiveCap(freqKey, cap));
         buckets[freqKey] = bucket;
 
         freqRanking = buckets;
@@ -105,6 +126,7 @@ Singleton {
 
     function clear() {
         freqRanking = {};
+        freqCaps = {};
         saveSettings();
     }
 
