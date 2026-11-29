@@ -12305,14 +12305,6 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:RunningAppsOptions.qml:3",
-    "label": "Current workspace",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "RunningAppsOptions.qml"
-  },
-  {
     "section": "barWidgetOption:AppsDockOptions.qml:13",
     "label": "Custom",
     "tabIndex": 22,
@@ -13432,6 +13424,14 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:RunningAppsOptions.qml:3",
+    "label": "Workspaces",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "RunningAppsOptions.qml"
   },
   {
     "section": "clipboardRememberTypeFilter",
