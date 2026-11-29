@@ -318,9 +318,11 @@ func (m Model) runPostInstallTasks() {
 	if m.optionalDepSelected("dux-greeter") {
 		m.reportProgress(0.92, "Configuring DMS greeter...", "Starting automated greeter setup...")
 		logLine := func(line string) {
+			m.logChan <- "greeter: " + line
 			m.reportProgress(0.94, "Configuring DMS greeter...", line)
 		}
-		if err := utils.RunDmsGreeterInstall(m.sudoPassword, logLine); err != nil {
+		if err := utils.RunDmsGreeterInstall(m.sudoPassword, m.chosenWindowManager(), logLine); err != nil {
+			m.logChan <- "greeter setup failed: " + err.Error()
 			m.packageProgressChan <- packageInstallProgressMsg{
 				progress:      0.96,
 				step:          "Greeter setup failed",

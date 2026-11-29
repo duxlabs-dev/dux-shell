@@ -67,7 +67,7 @@ func (m Model) writeImmutableSystem(b *strings.Builder) {
 
 func (m Model) writeImmutableNotice(b *strings.Builder) {
 	title := m.styles.Warning.Bold(true).Render("Image-based system: " + m.osInfo.ImmutableReason)
-	msg := wrapText("duxinstall will not install packages or ask for a password here. It checks what is installed, lists anything missing with the command to layer it, and deploys configuration into your home directory.", 70)
+	msg := wrapText("duxinstall will not install packages here. It checks what is installed, lists anything missing with the command to layer it, and deploys configuration into your home directory. If you pick the greeter, it asks for your password to set up greetd.", 70)
 	b.WriteString(m.styles.InfoBox.Render(title + "\n" + m.styles.Normal.Render(msg)))
 	b.WriteString("\n\n")
 }

@@ -221,19 +221,16 @@ func (r *Runner) Run() error {
 
 	useSystemd := distros.HasSystemd()
 
-	// 9. Greeter setup. On images dms-greeter escalates itself, so it is left to the user.
-	if osInfo.Immutable && !disabledItems["dux-greeter"] && r.depExists(dependencies, "dux-greeter") {
-		fmt.Fprintln(os.Stdout, "Greeter: run 'dms-greeter install --yes' to configure greetd.")
-	}
-	if !osInfo.Immutable && !disabledItems["dux-greeter"] && r.depExists(dependencies, "dux-greeter") {
+	// 9. Greeter setup
+	if !disabledItems["dux-greeter"] && r.depExists(dependencies, "dux-greeter") {
 		fmt.Fprintln(os.Stdout, "Configuring DMS greeter...")
 		logFunc := func(line string) {
 			r.log(line)
 			fmt.Fprintf(os.Stdout, "  greeter: %s\n", line)
 		}
-		if err := utils.RunDmsGreeterInstall(sudoPassword, logFunc); err != nil {
-			// Non-fatal, matching TUI behavior
-			fmt.Fprintf(os.Stderr, "Warning: greeter setup issue (non-fatal): %v\n", err)
+		if err := utils.RunDmsGreeterInstall(sudoPassword, wm, logFunc); err != nil {
+			r.log("greeter setup failed: " + err.Error())
+			fmt.Fprintf(os.Stderr, "Warning: greeter setup failed, run 'dms-greeter install' before rebooting: %v\n", err)
 		}
 	}
 

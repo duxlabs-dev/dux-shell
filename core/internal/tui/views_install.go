@@ -265,9 +265,6 @@ func (m Model) viewInstallComplete() string {
 	if m.greeterSetupFailed {
 		b.WriteString(m.styles.Warning.Render("⚠ The greeter was installed but not set up. Finish it before rebooting:") + "\n")
 		b.WriteString(label.Render("  Configure greetd:  ") + cmd.Render("dms-greeter install") + "\n\n")
-	} else if m.isImmutable() && m.optionalDepSelected("dux-greeter") {
-		b.WriteString(label.Render("Greeter:") + "\n")
-		b.WriteString(label.Render("  Configure greetd:  ") + cmd.Render("dms-greeter install --yes") + "\n\n")
 	}
 
 	b.WriteString(label.Render("Troubleshooting:") + "\n")
@@ -360,8 +357,17 @@ func (m Model) updateInstallingPackagesState(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) updateInstallCompleteState(msg tea.Msg) (tea.Model, tea.Cmd) {
-	if keyMsg, ok := msg.(tea.KeyMsg); ok && keyMsg.String() == "enter" {
-		return m, tea.Quit
+	switch msg := msg.(type) {
+	case greeterSetupDoneMsg:
+		if msg.err != nil {
+			m.logChan <- "greeter setup failed: " + msg.err.Error()
+			m.greeterSetupFailed = true
+		}
+		return m, nil
+	case tea.KeyMsg:
+		if msg.String() == "enter" {
+			return m, tea.Quit
+		}
 	}
 	return m, m.listenForLogs()
 }
