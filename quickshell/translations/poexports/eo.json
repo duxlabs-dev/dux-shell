@@ -2,8 +2,23 @@
   " (%1 left)": {
     " (%1 left)": ""
   },
+  "%1 %2": {
+    "%1 %2": ""
+  },
+  "%1 (%2 %3)": {
+    "%1 (%2 %3)": ""
+  },
+  "%1 (%2)": {
+    "%1 (%2)": ""
+  },
   "%1 (+%2 more)": {
     "%1 (+%2 more)": "%1 (+%2 pli)"
+  },
+  "%1 (UI)": {
+    "%1 (UI)": ""
+  },
+  "%1 (recommended)": {
+    "%1 (recommended)": ""
   },
   "%1 DMS bind may be overridden by config binds that come after the include.": {
     "%1 DMS bind may be overridden by config binds that come after the include.": "%1 DMS-klavkombino eble estas superregata de agordaj ligoj post la inkludo."
@@ -23,6 +38,9 @@
   "%1 Startup Failed": {
     "%1 Startup Failed": "%1 Lanĉo malsukcesis"
   },
+  "%1 active": {
+    "%1 active": ""
+  },
   "%1 active session": {
     "%1 active session": "%1 aktiva seanco"
   },
@@ -38,6 +56,12 @@
   "%1 already holds this screen edge": {
     "%1 already holds this screen edge": "%1 jam okupas ĉi tiun ekranrandon"
   },
+  "%1 app": {
+    "%1 app": ""
+  },
+  "%1 apps": {
+    "%1 apps": ""
+  },
   "%1 before": {
     "%1 before": "%1 antaŭe"
   },
@@ -46,6 +70,9 @@
   },
   "%1 breaking": {
     "%1 breaking": "%1 rompa"
+  },
+  "%1 can use these shortcuts from any window. Change them later in Settings.": {
+    "%1 can use these shortcuts from any window. Change them later in Settings.": ""
   },
   "%1 character": {
     "%1 character": "%1 signo"
@@ -61,6 +88,12 @@
   },
   "%1 connected": {
     "%1 connected": "%1 konektita"
+  },
+  "%1 cores, %2 threads": {
+    "%1 cores, %2 threads": ""
+  },
+  "%1 could not be read": {
+    "%1 could not be read": ""
   },
   "%1 day": {
     "%1 day": "%1 tago"
@@ -80,6 +113,9 @@
   "%1 displays": {
     "%1 displays": "%1 ekranoj"
   },
+  "%1 errors, %2 warnings": {
+    "%1 errors, %2 warnings": ""
+  },
   "%1 features": {
     "%1 features": "%1 funkcioj"
   },
@@ -89,17 +125,14 @@
   "%1 fixes": {
     "%1 fixes": "%1 riparoj"
   },
-  "%1 h": {
-    "%1 h": ""
-  },
-  "%1 h %2 m": {
-    "%1 h %2 m": ""
-  },
   "%1 h %2 m left": {
     "%1 h %2 m left": "%1 h %2 m restas"
   },
   "%1 h left": {
     "%1 h left": "Restas %1 h"
+  },
+  "%1 has no folders that can be recolored": {
+    "%1 has no folders that can be recolored": ""
   },
   "%1 holds this edge, so the dock stays hidden there": {
     "%1 holds this edge, so the dock stays hidden there": "%1 okupas ĉi tiun randon, tial la doko restas kaŝita tie"
@@ -113,14 +146,26 @@
   "%1 is %2 and may use a lot of memory.": {
     "%1 is %2 and may use a lot of memory.": "%1 estas %2 kaj eble uzos multe da memoro."
   },
+  "%1 is already installed. Replace it?": {
+    "%1 is already installed. Replace it?": ""
+  },
+  "%1 is not installed": {
+    "%1 is not installed": ""
+  },
   "%1 is not installed. Install the package to manage the greeter.": {
     "%1 is not installed. Install the package to manage the greeter.": ""
+  },
+  "%1 is not supported": {
+    "%1 is not supported": ""
   },
   "%1 is now included in config": {
     "%1 is now included in config": "%1 nun inkluziviĝas en la agordo"
   },
   "%1 is running and will create duplicate Bluetooth players. Disable it with: %2": {
     "%1 is running and will create duplicate Bluetooth players. Disable it with: %2": ""
+  },
+  "%1 is still included": {
+    "%1 is still included": ""
   },
   "%1 issue found": {
     "%1 issue found": "%1 problemo trovita"
@@ -133,6 +178,9 @@
   },
   "%1 jobs": {
     "%1 jobs": "%1 taskoj"
+  },
+  "%1 keeps your desktop running. Ending it will likely break your session. If it misbehaves, restarting it is the safer fix.": {
+    "%1 keeps your desktop running. Ending it will likely break your session. If it misbehaves, restarting it is the safer fix.": ""
   },
   "%1 limit reached": {
     "%1 limit reached": "Limo de %1 atingita"
@@ -164,8 +212,14 @@
   "%1 not found": {
     "%1 not found": ""
   },
+  "%1 not removed": {
+    "%1 not removed": ""
+  },
   "%1 notifications": {
     "%1 notifications": "%1 sciigoj"
+  },
+  "%1 of %2 used": {
+    "%1 of %2 used": ""
   },
   "%1 online": {
     "%1 online": "%1 interrete"
@@ -191,14 +245,20 @@
   "%1 printers": {
     "%1 printers": "%1 presiloj"
   },
-  "%1 procs": {
-    "%1 procs": ""
+  "%1 process": {
+    "%1 process": ""
+  },
+  "%1 processes": {
+    "%1 processes": ""
   },
   "%1 second": {
     "%1 second": "%1 sekundo"
   },
   "%1 seconds": {
     "%1 seconds": "%1 sekundoj"
+  },
+  "%1 still uses it": {
+    "%1 still uses it": ""
   },
   "%1 tasks": {
     "%1 tasks": "%1 taskoj"
@@ -212,6 +272,9 @@
   "%1 updates": {
     "%1 updates": "%1 ĝisdatigoj"
   },
+  "%1 used": {
+    "%1 used": ""
+  },
   "%1 variants": {
     "%1 variants": "%1 variantoj"
   },
@@ -220,6 +283,9 @@
   },
   "%1 wallpapers  •  %2 / %3": {
     "%1 wallpapers  •  %2 / %3": "%1 fonbildoj  •  %2 / %3"
+  },
+  "%1 weeks ago": {
+    "%1 weeks ago": ""
   },
   "%1 will be downloaded and installed via %2.": {
     "%1 will be downloaded and installed via %2.": "%1 estos elŝutita kaj instalita per %2."
@@ -232,6 +298,9 @@
   },
   "%1 windows": {
     "%1 windows": "%1 fenestroj"
+  },
+  "%1 years": {
+    "%1 years": ""
   },
   "%1: %2": {
     "%1: %2": "%1: %2"
@@ -269,6 +338,9 @@
   "+%1 conditions": {
     "+%1 conditions": ""
   },
+  "0 stops the animation and saves GPU": {
+    "0 stops the animation and saves GPU": ""
+  },
   "1 hour before": {
     "1 hour before": ""
   },
@@ -281,17 +353,35 @@
   "10-bit color": {
     "10-bit color": "10-bita koloro"
   },
+  "12-sided cookie": {
+    "12-sided cookie": ""
+  },
   "2.4 GHz": {
     "2.4 GHz": "2,4 GHz"
   },
   "3rd party": {
     "3rd party": "tria partio"
   },
+  "4-leaf clover": {
+    "4-leaf clover": ""
+  },
+  "4-sided cookie": {
+    "4-sided cookie": ""
+  },
   "5 GHz": {
     "5 GHz": "5 GHz"
   },
   "50 uses Material shapes. Lower values reduce rounding; higher values increase it.": {
     "50 uses Material shapes. Lower values reduce rounding; higher values increase it.": "50 uzas formojn de Material. Pli malaltaj valoroj malpliigas rondecon; pli altaj valoroj pligrandigas ĝin."
+  },
+  "6 GHz": {
+    "6 GHz": ""
+  },
+  "7-sided cookie": {
+    "7-sided cookie": ""
+  },
+  "8-leaf clover": {
+    "8-leaf clover": ""
   },
   "A custom seed color overrides this": {
     "A custom seed color overrides this": "Propra sema koloro superregas ĉi tion"
@@ -308,6 +398,12 @@
   "A notification must match every condition": {
     "A notification must match every condition": ""
   },
+  "A plugin file was added or renamed while the shell was running. Restart DMS to load it. If the plugin was not updated, check that its imports match the file name capitalization.": {
+    "A plugin file was added or renamed while the shell was running. Restart DMS to load it. If the plugin was not updated, check that its imports match the file name capitalization.": ""
+  },
+  "A tiled or fullscreen window dragged into floating centers on the cursor": {
+    "A tiled or fullscreen window dragged into floating centers on the cursor": ""
+  },
   "A user with that name already exists.": {
     "A user with that name already exists.": "Uzanto kun tiu nomo jam ekzistas."
   },
@@ -316,9 +412,6 @@
   },
   "AC power": {
     "AC power": "Reta potenco"
-  },
-  "API": {
-    "API": "API"
   },
   "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": {
     "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": "AUR-helpantoj estas interagaj — vidu la terminalfenestron por invitoj. "
@@ -329,6 +422,9 @@
   "About": {
     "About": "Pri"
   },
+  "Absolute or ~/ path to a .xkb keymap file. Overrides layouts/variants above.": {
+    "Absolute or ~/ path to a .xkb keymap file. Overrides layouts/variants above.": ""
+  },
   "Acceleration profile": {
     "Acceleration profile": "Akcela profilo"
   },
@@ -337,9 +433,6 @@
   },
   "Accept jobs": {
     "Accept jobs": "Akcepti taskojn"
-  },
-  "Accept reviewed changes": {
-    "Accept reviewed changes": "Akcepti reviziitajn ŝanĝojn"
   },
   "Accepting": {
     "Accepting": "Akceptado"
@@ -352,6 +445,9 @@
   },
   "Access to system controls and settings": {
     "Access to system controls and settings": "Atingo de sistemaj regiloj kaj agordoj"
+  },
+  "Accessibility": {
+    "Accessibility": ""
   },
   "Accounts": {
     "Accounts": "Kontoj"
@@ -371,6 +467,9 @@
   "Activate Greeter": {
     "Activate Greeter": "Aktivigi salutekranon"
   },
+  "Activate input method": {
+    "Activate input method": ""
+  },
   "Activate the DMS greeter? A terminal will open for sudo authentication. Run Sync after activation to apply your settings.": {
     "Activate the DMS greeter? A terminal will open for sudo authentication. Run Sync after activation to apply your settings.": "Ĉu aktivigi la salutekranon de DMS? Terminalo malfermiĝos por sudo-aŭtentigo. Plenumu la sinkronigon post aktivigo por apliki viajn agordojn."
   },
@@ -382,6 +481,9 @@
   },
   "Active VPN": {
     "Active VPN": "Aktiva VPN"
+  },
+  "Active by default": {
+    "Active by default": ""
   },
   "Active color": {
     "Active color": "Aktivkoloro"
@@ -397,6 +499,21 @@
   },
   "Active: None": {
     "Active: None": "Aktiva: neniu"
+  },
+  "Activity colors": {
+    "Activity colors": ""
+  },
+  "Activity icon animation": {
+    "Activity icon animation": ""
+  },
+  "Activity position": {
+    "Activity position": ""
+  },
+  "Activity sources": {
+    "Activity sources": ""
+  },
+  "Ad-hoc": {
+    "Ad-hoc": ""
   },
   "Adapters": {
     "Adapters": "Adaptiloj"
@@ -425,8 +542,17 @@
   "Add Title": {
     "Add Title": "Aldoni titolon"
   },
+  "Add a profile in Settings": {
+    "Add a profile in Settings": ""
+  },
   "Add a task...": {
     "Add a task...": "Aldoni taskon..."
+  },
+  "Add a widget here": {
+    "Add a widget here": ""
+  },
+  "Add account": {
+    "Add account": ""
   },
   "Add by address": {
     "Add by address": "Aldoni per adreso"
@@ -434,8 +560,17 @@
   "Add condition": {
     "Add condition": ""
   },
+  "Add connection": {
+    "Add connection": ""
+  },
   "Add entry": {
     "Add entry": "Aldoni elementon"
+  },
+  "Add folder": {
+    "Add folder": ""
+  },
+  "Add input method": {
+    "Add input method": ""
   },
   "Add location": {
     "Add location": "Aldoni lokon"
@@ -452,6 +587,9 @@
   "Add printer": {
     "Add printer": "Aldoni presilon"
   },
+  "Add routes for allowed IPs": {
+    "Add routes for allowed IPs": ""
+  },
   "Add rule": {
     "Add rule": "Aldoni regulon"
   },
@@ -461,8 +599,14 @@
   "Add substitution": {
     "Add substitution": "Aldoni anstataŭigon"
   },
+  "Add to %1": {
+    "Add to %1": ""
+  },
   "Add to autostart": {
     "Add to autostart": "Aldoni al memlanĉo"
+  },
+  "Add to folder": {
+    "Add to folder": ""
   },
   "Add user": {
     "Add user": "Aldoni uzanton"
@@ -485,6 +629,9 @@
   "Added in front of every app launch command": {
     "Added in front of every app launch command": "Aldonita antaŭ ĉiu aplikaĵa lanĉkomando"
   },
+  "Address generation": {
+    "Address generation": ""
+  },
   "Adds a compositor window rule so DMS windows such as Settings open floating": {
     "Adds a compositor window rule so DMS windows such as Settings open floating": "Aldonas kunmetilan fenestroregulon por ke DMS-fenestroj kiel Agordoj malfermiĝu flosante"
   },
@@ -497,8 +644,14 @@
   "Adds them to the %1 group so they can use sudo": {
     "Adds them to the %1 group so they can use sudo": "Aldonas ilin al la grupo %1 por ke ili povu uzi sudo"
   },
+  "Adjustment": {
+    "Adjustment": ""
+  },
   "Administrator access is required. Press Apply changes in Settings → Greeter.": {
     "Administrator access is required. Press Apply changes in Settings → Greeter.": "Administranta aliro estas bezonata. Premu Apliki ŝanĝojn en Agordoj → Salutekrano."
+  },
+  "Advance when a video ends": {
+    "Advance when a video ends": ""
   },
   "Advanced": {
     "Advanced": "Progresinta"
@@ -509,11 +662,20 @@
   "Advanced comma-separated libxkbcommon options.": {
     "Advanced comma-separated libxkbcommon options.": "Progresintaj komo-apartigitaj opcioj de libxkbcommon."
   },
+  "Advanced options": {
+    "Advanced options": ""
+  },
   "After %1": {
     "After %1": "Post %1"
   },
+  "After capture": {
+    "After capture": ""
+  },
   "Afternoon": {
     "Afternoon": "Posttagmezo"
+  },
+  "Airplane mode": {
+    "Airplane mode": ""
   },
   "Album art backdrop": {
     "Album art backdrop": "Fono de albumkovrilo"
@@ -524,6 +686,9 @@
   "Alerts": {
     "Alerts": "Avertoj"
   },
+  "Alerts & suppression": {
+    "Alerts & suppression": ""
+  },
   "Alignment": {
     "Alignment": "Ĝisrandigo"
   },
@@ -532,6 +697,9 @@
   },
   "All checks passed": {
     "All checks passed": "Ĉiuj kontroloj sukcesis"
+  },
+  "All connections": {
+    "All connections": ""
   },
   "All day": {
     "All day": "Tuttage"
@@ -557,6 +725,9 @@
   "Allow LAN access": {
     "Allow LAN access": "Permesu LAN-aliron"
   },
+  "Allow TLS 1.0 and 1.1": {
+    "Allow TLS 1.0 and 1.1": ""
+  },
   "Allow critical": {
     "Allow critical": "Permesi kritikajn"
   },
@@ -568,6 +739,18 @@
   },
   "Allow in Do Not Disturb": {
     "Allow in Do Not Disturb": "Permesi en «Ne ĝenu»"
+  },
+  "Allow incoming connections": {
+    "Allow incoming connections": ""
+  },
+  "Allowed IPs": {
+    "Allowed IPs": ""
+  },
+  "Allowed cores": {
+    "Allowed cores": ""
+  },
+  "Already added": {
+    "Already added": ""
   },
   "Already on that session": {
     "Already on that session": "Jam en tiu sesio"
@@ -586,6 +769,9 @@
   },
   "Alt + Shift": {
     "Alt + Shift": "Alt + Majuskligo"
+  },
+  "Alt + Shift shortcuts in apps and keybinds stop working.": {
+    "Alt + Shift shortcuts in apps and keybinds stop working.": ""
   },
   "Alternative (OR)": {
     "Alternative (OR)": "Alternativa (AŬ)"
@@ -635,23 +821,26 @@
   "Anchor": {
     "Anchor": "ankro"
   },
-  "Animation duration": {
-    "Animation duration": "Animacidaŭro"
-  },
   "Animation style": {
     "Animation style": "Animacia Stilo"
   },
   "Animations": {
     "Animations": "Animacioj"
   },
+  "Animations and motion": {
+    "Animations and motion": ""
+  },
+  "Annotate region captures": {
+    "Annotate region captures": ""
+  },
+  "Anonymous": {
+    "Anonymous": ""
+  },
   "Anonymous Identity": {
     "Anonymous Identity": "Anonima identeco"
   },
   "Anonymous Identity (optional)": {
     "Anonymous Identity (optional)": "Anonima identeco (laŭvola)"
-  },
-  "Another Aqueous operation is in progress.": {
-    "Another Aqueous operation is in progress.": "Alia operacio de Aqueous estas plenumata."
   },
   "Any window": {
     "Any window": "Ajna fenestro"
@@ -677,8 +866,14 @@
   "App actions": {
     "App actions": "Aplikaĵaj agoj"
   },
+  "App color": {
+    "App color": ""
+  },
   "App customizations": {
     "App customizations": "Propraj agordoj de aplikaĵoj"
+  },
+  "App icon style": {
+    "App icon style": ""
   },
   "App launcher": {
     "App launcher": "Aplikaĵ-lanĉilo"
@@ -758,20 +953,20 @@
   "Apps that capture the keyboard can block it": {
     "Apps that capture the keyboard can block it": "Aplikaĵoj kiuj kaptas la klavaron povas bloki ĝin"
   },
+  "Apps that register global shortcuts appear here.": {
+    "Apps that register global shortcuts appear here.": ""
+  },
   "Apps with notification popups muted. Unmute or delete to remove.": {
     "Apps with notification popups muted. Unmute or delete to remove.": "Aplikaĵoj kun silentigitaj sciigaj ŝprucfenestroj. Malsilentigu aŭ forigu por restaŭri."
-  },
-  "Aqueous cursor": {
-    "Aqueous cursor": "Kursoro de Aqueous"
-  },
-  "Aqueous typography": {
-    "Aqueous typography": "Tipografio de Aqueous"
   },
   "Arc extender": {
     "Arc extender": "Arko-Etendilo"
   },
-  "Architecture": {
-    "Architecture": "Arkitekturo"
+  "Arch": {
+    "Arch": ""
+  },
+  "Archive": {
+    "Archive": ""
   },
   "Archive manager": {
     "Archive manager": "Arkivomastrumilo"
@@ -782,14 +977,26 @@
   "Arguments": {
     "Arguments": "Argumentoj"
   },
+  "Arrange dock items": {
+    "Arrange dock items": ""
+  },
   "Arrangement": {
     "Arrangement": "Aranĝo"
   },
   "Arrangement, resolution, scale, profiles": {
     "Arrangement, resolution, scale, profiles": "Aranĝo, distingivo, skalo, profiloj"
   },
+  "Arrow": {
+    "Arrow": ""
+  },
   "Artwork": {
     "Artwork": "Artaĵo"
+  },
+  "Asleep": {
+    "Asleep": ""
+  },
+  "At least one group must remain selected": {
+    "At least one group must remain selected": ""
   },
   "At least one output must remain enabled": {
     "At least one output must remain enabled": "Almenaŭ unu eligo devas resti ebligita"
@@ -805,6 +1012,9 @@
   },
   "Audio": {
     "Audio": "Sono"
+  },
+  "Audio & playback": {
+    "Audio & playback": ""
   },
   "Audio Codec": {
     "Audio Codec": "Sona kodeko"
@@ -896,6 +1106,9 @@
   "Auto follows bar spacing, Off keeps your %1 config": {
     "Auto follows bar spacing, Off keeps your %1 config": "Aŭtomata sekvas bretan interspacon, Malŝaltita konservas vian agordon de %1"
   },
+  "Auto height": {
+    "Auto height": ""
+  },
   "Auto location": {
     "Auto location": "Aŭtomata loko"
   },
@@ -956,6 +1169,9 @@
   "Autoconnect enabled": {
     "Autoconnect enabled": "Aŭtomata konekto estas ŝaltita"
   },
+  "Automatic DNS": {
+    "Automatic DNS": ""
+  },
   "Automatic control": {
     "Automatic control": "Aŭtomata regado"
   },
@@ -964,6 +1180,9 @@
   },
   "Automatic placement": {
     "Automatic placement": "Aŭtomata lokigo"
+  },
+  "Automatic routes": {
+    "Automatic routes": ""
   },
   "Automatically enable while screen sharing": {
     "Automatically enable while screen sharing": "Aŭtomate ebligi dum ekrana kunhavigo"
@@ -998,8 +1217,14 @@
   "Available networks": {
     "Available networks": "Disponeblaj retoj"
   },
+  "Available to all users": {
+    "Available to all users": ""
+  },
   "Avatar ring": {
     "Avatar ring": "Profilbilda ringo"
+  },
+  "Avoid open popouts": {
+    "Avoid open popouts": ""
   },
   "Backend": {
     "Backend": "Interna programo"
@@ -1030,6 +1255,9 @@
   },
   "Backlight device": {
     "Backlight device": "Retroluma aparato"
+  },
+  "Balance": {
+    "Balance": ""
   },
   "Balance power and performance": {
     "Balance power and performance": "Ekvilibri potencon kaj efikecon"
@@ -1073,6 +1301,9 @@
   "Bars": {
     "Bars": "Bretoj"
   },
+  "Base clock": {
+    "Base clock": ""
+  },
   "Battery": {
     "Battery": "Baterio"
   },
@@ -1099,6 +1330,15 @@
   },
   "Behavior": {
     "Behavior": "Konduto"
+  },
+  "Bento style only": {
+    "Bento style only": ""
+  },
+  "Best match": {
+    "Best match": ""
+  },
+  "Bind keys to region, screen, window and scroll captures": {
+    "Bind keys to region, screen, window and scroll captures": ""
   },
   "Bind the %1 IPC action in your compositor config.": {
     "Bind the %1 IPC action in your compositor config.": "Ligu la IPC-agon %1 en via kunmetila agordo."
@@ -1154,6 +1394,9 @@
   "Blur against the wallpaper even with xray off": {
     "Blur against the wallpaper even with xray off": "Malklarigi kontraŭ la fonbildo eĉ kun rentgeno malŝaltita"
   },
+  "Blur follows opacity": {
+    "Blur follows opacity": ""
+  },
   "Blur layer": {
     "Blur layer": "Malklara tavolo"
   },
@@ -1166,6 +1409,9 @@
   "Blurred surfaces show the wallpaper, not the windows beneath": {
     "Blurred surfaces show the wallpaper, not the windows beneath": "Malklarigitaj surfacoj montras la fonbildon, ne la fenestrojn sube"
   },
+  "Board": {
+    "Board": ""
+  },
   "Body": {
     "Body": "Korpo"
   },
@@ -1174,6 +1420,15 @@
   },
   "Body font size": {
     "Body font size": "Teksta tipara grando"
+  },
+  "Bold": {
+    "Bold": ""
+  },
+  "Bold Italic": {
+    "Bold Italic": ""
+  },
+  "Boot": {
+    "Boot": ""
   },
   "Boot entry changed. Remove it and add it again.": {
     "Boot entry changed. Remove it and add it again.": "Praŝarga elemento ŝanĝiĝis. Forigu ĝin kaj aldonu ĝin denove."
@@ -1196,6 +1451,9 @@
   "Both": {
     "Both": "Ambaŭ"
   },
+  "Both Shift keys": {
+    "Both Shift keys": ""
+  },
   "Bottom": {
     "Bottom": "Malsupre"
   },
@@ -1211,6 +1469,27 @@
   "Bottom section": {
     "Bottom section": "Malsupra sekcio"
   },
+  "Bounce": {
+    "Bounce": ""
+  },
+  "Brackets": {
+    "Brackets": ""
+  },
+  "Break history and previews": {
+    "Break history and previews": ""
+  },
+  "Break plan": {
+    "Break plan": ""
+  },
+  "Break plans and schedule": {
+    "Break plans and schedule": ""
+  },
+  "Break reminders": {
+    "Break reminders": ""
+  },
+  "Break schedule": {
+    "Break schedule": ""
+  },
   "Bright": {
     "Bright": "Hela"
   },
@@ -1222,6 +1501,9 @@
   },
   "Brightness control not available": {
     "Brightness control not available": "Brilecregado ne disponeblas"
+  },
+  "Brightness step": {
+    "Brightness step": ""
   },
   "Brightness style": {
     "Brightness style": "Brileca stilo"
@@ -1262,23 +1544,32 @@
   "Built-in plugins": {
     "Built-in plugins": "Enkonstruitaj kromprogramoj"
   },
+  "Busy": {
+    "Busy": ""
+  },
   "Button areas": {
     "Button areas": "Butonaj areoj"
   },
   "Button color": {
     "Button color": "Butonkoloro"
   },
+  "CA certificate": {
+    "CA certificate": ""
+  },
   "CPU": {
     "CPU": "ĉefprocesoro"
   },
-  "CPU graph": {
-    "CPU graph": "Ĉefprocesoro-grafikaĵo"
+  "CPU clock speed": {
+    "Clock": ""
   },
   "CPU temperature": {
     "CPU temperature": "Ĉefprocesoro-temperaturo"
   },
   "CPU temperature display": {
     "CPU temperature display": "ĉefprocesoro-temperaturo-vidigo"
+  },
+  "CPU time": {
+    "CPU time": ""
   },
   "CPU usage": {
     "CPU usage": "Ĉefprocesoro-uzado"
@@ -1304,6 +1595,12 @@
   "CUPS printers, jobs and classes": {
     "CUPS printers, jobs and classes": "CUPS-presiloj, taskoj kaj klasoj"
   },
+  "Cable errors": {
+    "Cable errors": ""
+  },
+  "Cached": {
+    "Cached": ""
+  },
   "Calendar": {
     "Calendar": "kalendaro"
   },
@@ -1321,6 +1618,15 @@
   },
   "Canceled": {
     "Canceled": "Nuligita"
+  },
+  "Candidate list": {
+    "Candidate list": ""
+  },
+  "Candidates per page": {
+    "Candidates per page": ""
+  },
+  "Cannot delete the active profile": {
+    "Cannot delete the active profile": ""
   },
   "Cannot delete the only administrator": {
     "Cannot delete the only administrator": "Ne povas forigi la solan administranton"
@@ -1355,6 +1661,15 @@
   "Caps lock": {
     "Caps lock": "Majuskla baskulo"
   },
+  "Capture": {
+    "Capture": ""
+  },
+  "Card": {
+    "Card": ""
+  },
+  "Card backgrounds": {
+    "Card backgrounds": ""
+  },
   "Cards": {
     "Cards": "Kartoj"
   },
@@ -1382,6 +1697,9 @@
   "Center Tiling": {
     "Center Tiling": "Centra kaheligo"
   },
+  "Center dragged windows": {
+    "Center dragged windows": ""
+  },
   "Center section": {
     "Center section": "Centra sekcio"
   },
@@ -1397,14 +1715,44 @@
   "Change Volume": {
     "Change Volume": "Ŝanĝi laŭtecon"
   },
+  "Change shape": {
+    "Change shape": ""
+  },
+  "Change where an activity sits, what it shows when collapsed and what a click opens": {
+    "Change where an activity sits, what it shows when collapsed and what a click opens": ""
+  },
+  "Changes display brightness": {
+    "Changes display brightness": ""
+  },
+  "Changes player volume": {
+    "Changes player volume": ""
+  },
   "Changes save to %1": {
     "Changes save to %1": "Ŝanĝoj konserviĝas al %1"
+  },
+  "Changes song": {
+    "Changes song": ""
+  },
+  "Changes volume": {
+    "Changes volume": ""
   },
   "Changes volume and audio devices": {
     "Changes volume and audio devices": ""
   },
+  "Changes volume, or brightness over its icon": {
+    "Changes volume, or brightness over its icon": ""
+  },
+  "Changes volume, or microphone and brightness over their icons": {
+    "Changes volume, or microphone and brightness over their icons": ""
+  },
+  "Changes volume, or microphone over its icon": {
+    "Changes volume, or microphone over its icon": ""
+  },
   "Channel": {
     "Channel": "Kanalo"
+  },
+  "Channels": {
+    "Channels": ""
   },
   "Charge Limit Reached": {
     "Charge Limit Reached": "Ŝarĝlimo Atingita"
@@ -1426,6 +1774,9 @@
   },
   "Chart": {
     "Chart": "Diagramo"
+  },
+  "Chassis": {
+    "Chassis": ""
   },
   "Cheatsheet": {
     "Cheatsheet": ""
@@ -1480,6 +1831,9 @@
   },
   "Choose colors from palette": {
     "Choose colors from palette": "Elekti kolorojn el paletro"
+  },
+  "Choose screenshot folder": {
+    "Choose screenshot folder": ""
   },
   "Choose wallpaper folder": {
     "Choose wallpaper folder": "Elekti dosierujon de fonbildoj"
@@ -1544,6 +1898,9 @@
   "Click Import to add a %1 or %2 file": {
     "Click Import to add a %1 or %2 file": ""
   },
+  "Click action": {
+    "Click action": ""
+  },
   "Click actions": {
     "Click actions": ""
   },
@@ -1555,6 +1912,9 @@
   },
   "Click through": {
     "Click through": "Klaki tra"
+  },
+  "Click to add, or drag into place": {
+    "Click to add, or drag into place": ""
   },
   "Click to capture": {
     "Click to capture": "Klaku por kapti"
@@ -1574,8 +1934,17 @@
   "Clicking a window in a special workspace opens that workspace": {
     "Clicking a window in a special workspace opens that workspace": "Alklako de fenestro en speciala laborspaco malfermas tiun laborspacon"
   },
+  "Clicking a workspace from another display moves it to the display of the bar you clicked": {
+    "Clicking a workspace from another display moves it to the display of the bar you clicked": ""
+  },
+  "Clicking or hovering the home face opens this tab": {
+    "Clicking or hovering the home face opens this tab": ""
+  },
   "Clicks on empty bar space reach the windows below": {
     "Clicks on empty bar space reach the windows below": "Alklakoj sur malplena breta spaco atingas la fenestrojn sube"
+  },
+  "Client certificate": {
+    "Client certificate": ""
   },
   "Client fullscreen state": {
     "Client fullscreen state": ""
@@ -1616,6 +1985,9 @@
   "Clocks, monitors, plugins": {
     "Clocks, monitors, plugins": "Horloĝoj, ekranoj, kromprogramoj"
   },
+  "Cloned MAC address": {
+    "Cloned MAC address": ""
+  },
   "Close Active Window": {
     "Close Active Window": ""
   },
@@ -1628,14 +2000,26 @@
   "Close on window focus": {
     "Close on window focus": "Fermi ĉe fenestra fokuso"
   },
+  "Clover": {
+    "Clover": ""
+  },
   "Codec switched successfully": {
     "Codec switched successfully": "Kodeko sukcese ŝanĝita"
   },
   "Codec switching is unavailable. WirePlumber wpexec was not found.": {
     "Codec switching is unavailable. WirePlumber wpexec was not found.": "Ŝanĝo de kodeko estas nedisponebla. WirePlumber wpexec ne estis trovita."
   },
+  "Codename": {
+    "Codename": ""
+  },
   "Collapse": {
     "Collapse": "Faldi"
+  },
+  "Collapsed background": {
+    "Collapsed background": ""
+  },
+  "Collapsed content": {
+    "Collapsed content": ""
   },
   "Color %1 copied": {
     "Color %1 copied": "Koloro %1 kopiita"
@@ -1703,6 +2087,9 @@
   "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": {
     "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": "Perkome disigita listo de seancnomoj kaŝendaj. Envolvu en oblikvoj por regula esprimo (ekz., /^_.*/)."
   },
+  "Comma-separated plugin or IPC source IDs that never show here": {
+    "Comma-separated plugin or IPC source IDs that never show here": ""
+  },
   "Command": {
     "Command": "Komando"
   },
@@ -1711,6 +2098,9 @@
   },
   "Commands": {
     "Commands": "Komandoj"
+  },
+  "Committed": {
+    "Committed": ""
   },
   "Community": {
     "Community": ""
@@ -1724,6 +2114,9 @@
   "Compact mode": {
     "Compact mode": "Kompakta reĝimo"
   },
+  "Compare": {
+    "Compare": ""
+  },
   "Completed": {
     "Completed": "Plenumita"
   },
@@ -1736,11 +2129,20 @@
   "Compositor and shell key bindings": {
     "Compositor and shell key bindings": "Kunmetilaj kaj ŝelaj klavkombinoj"
   },
+  "Compositor animations": {
+    "Compositor animations": ""
+  },
+  "Compression": {
+    "Compression": ""
+  },
   "Config Format": {
     "Config Format": "Agorda formato"
   },
   "Config action: %1": {
     "Config action: %1": "Agorda ago: %1"
+  },
+  "Config files DMS writes, stop managing": {
+    "Config files DMS writes, stop managing": ""
   },
   "Config validation failed": {
     "Config validation failed": "Kontrolo de agordo malsukcesis"
@@ -1750,9 +2152,6 @@
   },
   "Configuration activated": {
     "Configuration activated": "Agordo aktivigita"
-  },
-  "Configuration changed. Refresh to continue.": {
-    "Configuration changed. Refresh to continue.": "Agordo ŝanĝiĝis. Aktualigu por daŭrigi."
   },
   "Configuration will be preserved when this display reconnects": {
     "Configuration will be preserved when this display reconnects": "Agordo estos konservita kiam ĉi tiu ekrano rekonektiĝos"
@@ -1784,6 +2183,9 @@
   "Confirm password": {
     "Confirm password": "Konfirmi pasvorton"
   },
+  "Confirm region": {
+    "Confirm region": ""
+  },
   "Confirmation": {
     "Confirmation": "Konfirmo"
   },
@@ -1808,6 +2210,9 @@
   "Connected Device": {
     "Connected Device": "Konektita aparato"
   },
+  "Connected popouts": {
+    "Connected popouts": ""
+  },
   "Connected to %1": {
     "Connected to %1": "Konektita al %1"
   },
@@ -1820,17 +2225,29 @@
   "Connecting...": {
     "Connecting...": "Konektante..."
   },
+  "Connection": {
+    "Connection": ""
+  },
   "Connection failed": {
     "Connection failed": "Konekto malsukcesis"
   },
+  "Connections": {
+    "Connections": ""
+  },
   "Connections and autoconnect": {
     "Connections and autoconnect": "Konektoj kaj aŭtomata konektado"
+  },
+  "Connectivity checking": {
+    "Connectivity checking": ""
   },
   "Connects to the internet": {
     "Connects to the internet": ""
   },
   "Consumes the key only when a dispatcher runs": {
     "Consumes the key only when a dispatcher runs": ""
+  },
+  "Container": {
+    "Container": ""
   },
   "Container saturation": {
     "Container saturation": "Uja saturo"
@@ -1841,6 +2258,9 @@
   "Content": {
     "Content": "Enhavo"
   },
+  "Context switches": {
+    "Context switches": ""
+  },
   "Contrast": {
     "Contrast": "Kontrasto"
   },
@@ -1849,6 +2269,9 @@
   },
   "Control Center": {
     "Control Center": "Regcentro"
+  },
+  "Control group": {
+    "Control group": ""
   },
   "Controls": {
     "Controls": ""
@@ -1859,6 +2282,12 @@
   "Convert to DMS": {
     "Convert to DMS": "Konverti al DMS"
   },
+  "Convertible": {
+    "Convertible": ""
+  },
+  "Cookie": {
+    "Cookie": ""
+  },
   "Cooldown": {
     "Cooldown": "Malvarmiĝo"
   },
@@ -1868,6 +2297,9 @@
   "Copied!": {
     "Copied!": "Kopiite!"
   },
+  "Copies the saved file too, so terminals paste its path": {
+    "Copies the saved file too, so terminals paste its path": ""
+  },
   "Copies the screenshot to the clipboard": {
     "Copies the screenshot to the clipboard": "Kopias la ekrankopion al la tondujo"
   },
@@ -1876,6 +2308,9 @@
   },
   "Copy %1": {
     "Copy %1": ""
+  },
+  "Copy App ID": {
+    "Copy App ID": ""
   },
   "Copy Full Command": {
     "Copy Full Command": "Kopii tutan komandon"
@@ -1892,8 +2327,29 @@
   "Copy Text": {
     "Copy Text": "Kopii tekston"
   },
+  "Copy Title": {
+    "Copy Title": ""
+  },
+  "Copy as file": {
+    "Copy as file": ""
+  },
+  "Copy report": {
+    "Copy report": ""
+  },
+  "Copy summary": {
+    "Copy summary": ""
+  },
   "Copy target (%1)": {
     "Copy target (%1)": "Kopii celon (%1)"
+  },
+  "Copy to clipboard": {
+    "Copy to clipboard": ""
+  },
+  "Core clock": {
+    "Core clock": ""
+  },
+  "Cores": {
+    "Cores": ""
   },
   "Corner radius": {
     "Corner radius": "Angula radiuso"
@@ -1961,17 +2417,14 @@
   "Critical threshold": {
     "Critical threshold": "Kritika sojlo"
   },
-  "Ctrl + Shift": {
-    "Ctrl + Shift": "Stir + Majuskligo"
+  "Critical warning": {
+    "Critical warning": ""
   },
   "Ctrl+%1 is used for password editing": {
     "Ctrl+%1 is used for password editing": "Stir+%1 estas uzata por pasvorta redaktado"
   },
   "Current": {
     "Current": "Aktuala"
-  },
-  "Current (%1)": {
-    "Current (%1)": "Nuna (%1)"
   },
   "Current Items": {
     "Current Items": "Aktualaj eroj"
@@ -1984,6 +2437,9 @@
   },
   "Current display": {
     "Current display": "Nuna ekrano"
+  },
+  "Current pending sectors": {
+    "Current pending sectors": ""
   },
   "Current period": {
     "Current period": "Aktuala periodo"
@@ -2009,14 +2465,11 @@
   "Cursor": {
     "Cursor": "Kursoro"
   },
-  "Cursor Size": {
-    "Cursor Size": "Grando de kursoroj"
-  },
-  "Cursor Theme": {
-    "Cursor Theme": "Kursora etoso"
-  },
   "Cursor auto-hide timeout": {
     "Cursor auto-hide timeout": "Tempolimo por aŭtomata kaŝo de kursoro"
+  },
+  "Cursor theme not installed": {
+    "Cursor theme not installed": ""
   },
   "Curve": {
     "Curve": "kurbo"
@@ -2069,8 +2522,17 @@
   "Custom update command": {
     "Custom update command": "Propra ĝisdatiga komando"
   },
+  "Custom, based on %1": {
+    "Custom, based on %1": ""
+  },
   "Customizable empty space": {
     "Customizable empty space": "Agordebla malplena spaco"
+  },
+  "Cut": {
+    "Cut": ""
+  },
+  "Cycles open windows": {
+    "Cycles open windows": ""
   },
   "DDC/CI monitor": {
     "DDC/CI monitor": "DDC/CI-ekrano"
@@ -2114,14 +2576,20 @@
   "DMS stops drawing wallpapers on every display": {
     "DMS stops drawing wallpapers on every display": "DMS ĉesas desegni fonbildojn sur ĉiu ekrano"
   },
-  "DMS uses the font family, weight and scale. Exact face, slant, width and separately scaled bars may differ.": {
-    "DMS uses the font family, weight and scale. Exact face, slant, width and separately scaled bars may differ.": "DMS uzas la tiparan familion, pezon kaj skalon. Ekzaktaj tiparo, deklivo, larĝo kaj aparte skalitaj bretoj povas diferenci."
+  "DMS will then manage %1 animations and override animation settings in your config.": {
+    "DMS will then manage %1 animations and override animation settings in your config.": ""
+  },
+  "Daemon": {
+    "Daemon": ""
   },
   "Daily": {
     "Daily": "Ĉiutage"
   },
   "Daily limit": {
     "Daily limit": "Ĉiutaga limo"
+  },
+  "Daily limit, app limits, history": {
+    "Daily limit, app limits, history": ""
   },
   "Daily screen time limit reached": {
     "Daily screen time limit reached": "Ĉiutaga ekrantempa limo atingita"
@@ -2156,8 +2624,20 @@
   "Darkest": {
     "Darkest": "Plej malhela"
   },
+  "Dash card": {
+    "Dash card": ""
+  },
+  "Dash tab": {
+    "Dash tab": ""
+  },
   "Dashboard": {
     "Dashboard": "Stirpanelo"
+  },
+  "Dashboard opens to": {
+    "Dashboard opens to": ""
+  },
+  "Dashboard tabs": {
+    "Dashboard tabs": ""
   },
   "Date": {
     "Date": "Dato"
@@ -2195,11 +2675,17 @@
   "Daytime": {
     "Daytime": "Tagtempo"
   },
+  "Deactivate input method": {
+    "Deactivate input method": ""
+  },
   "Deck": {
     "Deck": "Ludkartaro (deck)"
   },
   "Declared by the author, not enforced": {
     "Declared by the author, not enforced": ""
+  },
+  "Decrease font size": {
+    "Decrease font size": ""
   },
   "Default": {
     "Default": "Defaŭlta"
@@ -2297,6 +2783,9 @@
   "Description": {
     "Description": "Priskribo"
   },
+  "Desktop": {
+    "Desktop": ""
+  },
   "Desktop Entry": {
     "Desktop Entry": "Labortabla ero"
   },
@@ -2308,6 +2797,9 @@
   },
   "Desktop widgets": {
     "Desktop widgets": "Labortablaj fenestraĵoj"
+  },
+  "Details": {
+    "Details": ""
   },
   "Details for \"%1": {
     "Details for \"%1\"": "Detaloj por \"%1\""
@@ -2336,6 +2828,9 @@
   "Did you mean": {
     "Did you mean": ""
   },
+  "Different length": {
+    "Different length": ""
+  },
   "Digital": {
     "Digital": "Cifereca"
   },
@@ -2344,9 +2839,6 @@
   },
   "Dim": {
     "Dim": "Malklara"
-  },
-  "Direct path to a .xkb keymap file. Overrides layouts/variants above.": {
-    "Direct path to a .xkb keymap file. Overrides layouts/variants above.": "Rekta vojo al klavarmapa dosiero .xkb. Superregas la suprajn aranĝojn/variantojn."
   },
   "Direction": {
     "Direction": "Direkto"
@@ -2360,8 +2852,23 @@
   "Directory": {
     "Directory": "Dosierujo"
   },
+  "Disable": {
+    "Disable": ""
+  },
+  "Disable %1?": {
+    "Disable %1?": ""
+  },
+  "Disable All": {
+    "Disable All": ""
+  },
+  "Disable TLS 1.3": {
+    "Disable TLS 1.3": ""
+  },
   "Disable autoconnect": {
     "Disable autoconnect": "Malŝalti aŭtomatan konekton"
+  },
+  "Disable card": {
+    "Disable card": ""
   },
   "Disable output": {
     "Disable output": "Malŝalti eligon"
@@ -2372,11 +2879,17 @@
   "Disable while typing": {
     "Disable while typing": "Malŝalti dum tajpado"
   },
+  "Disable wireless radios": {
+    "Disable wireless radios": ""
+  },
   "Disable with external mouse": {
     "Disable with external mouse": "Malebligi kun ekstera muso"
   },
   "Disabled": {
     "Disabled": "Malŝaltita"
+  },
+  "Disabled (%1)": {
+    "Disabled (%1)": ""
   },
   "Disabled by Auto": {
     "Disabled by Auto": ""
@@ -2384,11 +2897,14 @@
   "Disabled by Click through": {
     "Disabled by Click through": ""
   },
+  "Disabled by Connected popouts": {
+    "Disabled by Connected popouts": ""
+  },
   "Disabled by Frame Mode": {
     "Disabled by Frame Mode": "Malŝaltita de Kadra Reĝimo"
   },
-  "Disabling WiFi...": {
-    "Disabling WiFi...": "Malŝaltante WiFi-on..."
+  "Disabling Wi-Fi...": {
+    "Disabling Wi-Fi...": ""
   },
   "Disabling auto-login on startup...": {
     "Disabling auto-login on startup...": "Malŝaltante aŭtomatan ensaluti ĉe ekfunkciigo..."
@@ -2402,9 +2918,6 @@
   "Discard": {
     "Discard": "Forĵeti"
   },
-  "Discard draft and reload": {
-    "Discard draft and reload": "Forĵeti malneton kaj reŝargi"
-  },
   "Discharging": {
     "Discharging": "Malŝargante"
   },
@@ -2414,8 +2927,8 @@
   "Disconnected": {
     "Disconnected": "Malkonektita"
   },
-  "Disconnected from WiFi": {
-    "Disconnected from WiFi": "Malkonektita de WiFi"
+  "Disconnected from Wi-Fi": {
+    "Disconnected from Wi-Fi": ""
   },
   "Discover community plugins. Review their code before installing, and audit changes before updating.": {
     "Discover community plugins. Review their code before installing, and audit changes before updating.": "Malkovru komunumajn kromprogramojn. Reviziu ilian kodon antaŭ ol instali, kaj kontrolu ŝanĝojn antaŭ ol ĝisdatigi."
@@ -2426,14 +2939,17 @@
   "Disk": {
     "Disk": "Disko"
   },
-  "Disk I/O": {
-    "Disk I/O": "Diska eneligo (I/O)"
+  "Disk read": {
+    "Disk read": ""
   },
   "Disk usage": {
     "Disk usage": "Diska uzado"
   },
   "Disk usage format": {
     "Disk usage format": "Formato de diskuzado"
+  },
+  "Disk write": {
+    "Disk write": ""
   },
   "Disks": {
     "Disks": "Diskoj"
@@ -2504,6 +3020,9 @@
   "Displays, taskbar, auto-hide": {
     "Displays, taskbar, auto-hide": "Ekranoj, taskbreto, aŭtomata kaŝo"
   },
+  "Dissolve folder": {
+    "Dissolve folder": ""
+  },
   "Distribution": {
     "Distribution": "Distribuaĵo"
   },
@@ -2543,8 +3062,8 @@
   "Documents": {
     "Documents": "Dokumentoj"
   },
-  "Domain (optional)": {
-    "Domain (optional)": "Domajno (laŭvola)"
+  "Does not fit here. Drag to another spot.": {
+    "Does not fit here. Drag to another spot.": ""
   },
   "Dominant": {
     "Dominant": "Superreganta"
@@ -2570,6 +3089,9 @@
   "Down": {
     "Down": "Malsupren"
   },
+  "Download": {
+    "Download": ""
+  },
   "Drag": {
     "Drag": ""
   },
@@ -2591,8 +3113,14 @@
   "Drag to move, click to open activities": {
     "Drag to move, click to open activities": "Trenu por movi, alklaku por malfermi aktivecojn"
   },
+  "Drag widgets in, or click one to add it": {
+    "Drag widgets in, or click one to add it": ""
+  },
   "Dragged displays line up with neighboring edges without overlapping": {
     "Dragged displays line up with neighboring edges without overlapping": "Trenitaj ekranoj viciĝas kun najbaraj randoj sen interkovro"
+  },
+  "Draw, highlight and add text on a region before it is saved": {
+    "Draw, highlight and add text on a region before it is saved": ""
   },
   "Driver": {
     "Driver": "Pelilo"
@@ -2618,6 +3146,9 @@
   "Duo": {
     "Duo": "Duo"
   },
+  "Duplex": {
+    "Duplex": ""
+  },
   "Duplicate": {
     "Duplicate": "Duobligi"
   },
@@ -2627,8 +3158,8 @@
   "Dusk (Astronomical Twilight)": {
     "Dusk (Astronomical Twilight)": "Krepasko (astronomia krepasko)"
   },
-  "Dusk (Civil Twighlight)": {
-    "Dusk (Civil Twighlight)": "Krepasko (civila krepasko)"
+  "Dusk (Civil Twilight)": {
+    "Dusk (Civil Twilight)": ""
   },
   "Dusk (Nautical Twilight)": {
     "Dusk (Nautical Twilight)": "Krepasko (naŭtika krepasko)"
@@ -2644,6 +3175,12 @@
   },
   "Dux Greeter docs": {
     "Dux Greeter docs": ""
+  },
+  "Dux Icons tile style option, a near-gray tint of the app's color": {
+    "Muted": ""
+  },
+  "Dux app tone": {
+    "Dux app tone": ""
   },
   "Dwindle": {
     "Dwindle": "Dwindle"
@@ -2678,6 +3215,9 @@
   "Edge": {
     "Edge": "Rando"
   },
+  "Edge Match": {
+    "Edge Match": ""
+  },
   "Edge around popups and modals": {
     "Edge around popups and modals": ""
   },
@@ -2707,6 +3247,9 @@
   },
   "Edit event": {
     "Edit event": "Redaktu eventon"
+  },
+  "Edit layout": {
+    "Edit layout": ""
   },
   "Edit mode": {
     "Edit mode": "Redakta reĝimo"
@@ -2738,6 +3281,9 @@
   "Education": {
     "Education": "Edukado"
   },
+  "Elevated": {
+    "Elevated": ""
+  },
   "Empty": {
     "Empty": "Malplena"
   },
@@ -2750,11 +3296,14 @@
   "Empty placeholders fill the switcher up to the count": {
     "Empty placeholders fill the switcher up to the count": "Malplenaj lokokupiloj plenigas la ŝaltilon ĝis la nombro"
   },
-  "Enable Wi-Fi before starting the hotspot.": {
-    "Enable Wi-Fi before starting the hotspot.": "Ebligu Wi-Fi antaŭ ol startigi la retkaptejon."
+  "Empty space": {
+    "Empty space": ""
   },
   "Enable autoconnect": {
     "Enable autoconnect": "Ŝalti aŭtomatan konekton"
+  },
+  "Enable card": {
+    "Enable card": ""
   },
   "Enable plugin to access settings": {
     "Enable plugin to access settings": "Ebligu kromprogramon por atingi agordojn"
@@ -2765,8 +3314,8 @@
   "Enabled": {
     "Enabled": "Ŝaltita"
   },
-  "Enabling WiFi...": {
-    "Enabling WiFi...": "Ŝaltas WiFi-on..."
+  "Enabling Wi-Fi...": {
+    "Enabling Wi-Fi...": ""
   },
   "Enabling cellular...": {
     "Enabling cellular...": "Ebligante ĉelan reton..."
@@ -2776,6 +3325,12 @@
   },
   "End must be after start": {
     "End must be after start": "Fino devas esti post komenco"
+  },
+  "End process tree": {
+    "End process tree": ""
+  },
+  "Endpoint": {
+    "Endpoint": ""
   },
   "Enter 6-digit passkey": {
     "Enter 6-digit passkey": "Enigu 6-ciferan pasŝlosilon"
@@ -2800,6 +3355,9 @@
   },
   "Enter custom top bar format (e.g., ddd MMM d)": {
     "Enter custom top bar format (e.g., ddd MMM d)": "Enigu propran suprabretan formaton (ekz., ddd MMM d)"
+  },
+  "Enter edit mode on the dock to rearrange or remove items": {
+    "Enter edit mode on the dock to rearrange or remove items": ""
   },
   "Enter launch prefix (e.g., 'uwsm-app')": {
     "Enter launch prefix (e.g., 'uwsm-app')": "Enigu lanĉ-prefikson (ekz., 'uwsm-app')"
@@ -2837,6 +3395,9 @@
   "Environment Variables": {
     "Environment Variables": "Mediaj variabloj"
   },
+  "Eraser": {
+    "Eraser": ""
+  },
   "Error": {
     "Error": "Eraro"
   },
@@ -2867,6 +3428,9 @@
   "Every hour": {
     "Every hour": "ĉiuhore"
   },
+  "Every output and input of this sound card turns off until you enable it again": {
+    "Every output and input of this sound card turns off until you enable it again": ""
+  },
   "Exact": {
     "Exact": "Ekzakta"
   },
@@ -2879,6 +3443,9 @@
   "Exclusive zone offset": {
     "Exclusive zone offset": "Ekskluziva zona forŝovo"
   },
+  "Executable": {
+    "Executable": ""
+  },
   "Exit node": {
     "Exit node": "Eliro nodo"
   },
@@ -2887,6 +3454,12 @@
   },
   "Expand by default": {
     "Expand by default": "Malfaldi defaŭlte"
+  },
+  "Expanded background": {
+    "Expanded background": ""
+  },
+  "Expanded opacity": {
+    "Expanded opacity": ""
   },
   "Expansion mode": {
     "Expansion mode": "Malfalda reĝimo"
@@ -2903,6 +3476,9 @@
   "Exponential": {
     "Exponential": "Eksponenta"
   },
+  "Export": {
+    "Export": ""
+  },
   "Expose the arcs": {
     "Expose the arcs": "Malkovru la Arkojn"
   },
@@ -2914,6 +3490,9 @@
   },
   "Extend battery life": {
     "Extend battery life": "Plilongigi baterio-daŭron"
+  },
+  "Extend to screen edge": {
+    "Extend to screen edge": ""
   },
   "Extensible architecture": {
     "Extensible architecture": "Etendebla arkitekturo"
@@ -2938,6 +3517,9 @@
   },
   "Fade to lock screen": {
     "Fade to lock screen": "Dissolvi al ŝlosekrano"
+  },
+  "Fades content at the top and bottom of scrollable views": {
+    "Fades content at the top and bottom of scrollable views": ""
   },
   "Fades the screen out first. Input during the fade cancels it": {
     "Fades the screen out first. Input during the fade cancels it": "Fadas la ekranon unue. Enigo dum la fado nuligas ĝin"
@@ -2966,6 +3548,12 @@
   "Failed to change display power": {
     "Failed to change display power": "Malsukcesis ŝanĝi ekranan potencon"
   },
+  "Failed to change priority of %1": {
+    "Failed to change priority of %1": ""
+  },
+  "Failed to check connectivity": {
+    "Failed to check connectivity": ""
+  },
   "Failed to configure hotspot": {
     "Failed to configure hotspot": "Malsukcesis agordi retkaptejon"
   },
@@ -2990,6 +3578,9 @@
   "Failed to delete printer": {
     "Failed to delete printer": "Malsukcesis forigi presilon"
   },
+  "Failed to delete profile": {
+    "Failed to delete profile": ""
+  },
   "Failed to disable job acceptance": {
     "Failed to disable job acceptance": "Malsukcesis malŝalti task-akcepton"
   },
@@ -2999,14 +3590,11 @@
   "Failed to disable plugin: %1": {
     "Failed to disable plugin: %1": "Malsukcesis malŝalti kromprogramon: %1"
   },
-  "Failed to disconnect VPN": {
-    "Failed to disconnect VPN": "Malsukcesis malkonekti VPN"
+  "Failed to disconnect": {
+    "Failed to disconnect": ""
   },
-  "Failed to disconnect VPNs": {
-    "Failed to disconnect VPNs": "Malsukcesis malkonekti VPN-ojn"
-  },
-  "Failed to disconnect WiFi": {
-    "Failed to disconnect WiFi": "Malsukcesis malkonekti WiFi-on"
+  "Failed to duplicate %1": {
+    "Failed to duplicate %1": ""
   },
   "Failed to empty trash": {
     "Failed to empty trash": "Malsukcesis malplenigi rubujon"
@@ -3014,8 +3602,8 @@
   "Failed to enable IP location": {
     "Failed to enable IP location": "Malsukcesis ŝalti IP-lokon"
   },
-  "Failed to enable WiFi": {
-    "Failed to enable WiFi": "Malsukcesis ŝalti WiFi-on"
+  "Failed to enable Wi-Fi": {
+    "Failed to enable Wi-Fi": ""
   },
   "Failed to enable job acceptance": {
     "Failed to enable job acceptance": "Malsukcesis ŝalti task-akcepton"
@@ -3026,14 +3614,26 @@
   "Failed to enable plugin: %1": {
     "Failed to enable plugin: %1": "Malsukcesis ebligi kromprogramon: %1"
   },
+  "Failed to export": {
+    "Failed to export": ""
+  },
+  "Failed to export profile": {
+    "Failed to export profile": ""
+  },
   "Failed to extract theme": {
     "Failed to extract theme": "Malsukcesis eltiri etoson"
   },
   "Failed to fetch network QR code: %1": {
     "Failed to fetch network QR code: %1": "Malsukcesis alporti retan QR-kodon: %1"
   },
+  "Failed to forget %1": {
+    "Failed to forget %1": ""
+  },
   "Failed to generate QR code: %1": {
     "Failed to generate QR code: %1": "Malsukcesis generi QR-kodon: %1"
+  },
+  "Failed to generate key": {
+    "Failed to generate key": ""
   },
   "Failed to generate systemd override": {
     "Failed to generate systemd override": "Malsukcesis generi sisteman anstataŭigon"
@@ -3044,6 +3644,9 @@
   "Failed to import VPN": {
     "Failed to import VPN": "Malsukcesis importi VPN"
   },
+  "Failed to import profile": {
+    "Failed to import profile": ""
+  },
   "Failed to load VPN config": {
     "Failed to load VPN config": "Malsukcesis ŝargi VPN-agordon"
   },
@@ -3053,9 +3656,6 @@
   "Failed to load clipboard entry": {
     "Failed to load clipboard entry": "Malsukcesis ŝarĝi tondujan elementon"
   },
-  "Failed to load keybinds": {
-    "Failed to load keybinds": "Malsukcesis ŝarĝi klavkombinojn"
-  },
   "Failed to load settings": {
     "Failed to load settings": "Malsukcesis ŝarĝi agordojn"
   },
@@ -3064,6 +3664,9 @@
   },
   "Failed to parse %1": {
     "Failed to parse %1": "Malsukcesis analizi %1"
+  },
+  "Failed to pause %1": {
+    "Failed to pause %1": ""
   },
   "Failed to pause printer": {
     "Failed to pause printer": "Malsukcesis paŭzigi presilon"
@@ -3092,11 +3695,17 @@
   "Failed to remove keybind": {
     "Failed to remove keybind": "Malsukcesis forigi klavkombinon"
   },
+  "Failed to restart %1": {
+    "Failed to restart %1": ""
+  },
   "Failed to restart audio system": {
     "Failed to restart audio system": "Malsukcesis restartigi sonsistemon"
   },
   "Failed to restart job": {
     "Failed to restart job": "Malsukcesis restartigi taskon"
+  },
+  "Failed to resume %1": {
+    "Failed to resume %1": ""
   },
   "Failed to resume printer": {
     "Failed to resume printer": "Malsukcesis daŭrigi presilon"
@@ -3125,8 +3734,14 @@
   "Failed to save profile": {
     "Failed to save profile": "Malsukcesis konservi profilon"
   },
+  "Failed to save screenshot": {
+    "Failed to save screenshot": ""
+  },
   "Failed to set brightness": {
     "Failed to set brightness": "Malsukcesis agordi brilecon"
+  },
+  "Failed to set network preference": {
+    "Failed to set network preference": ""
   },
   "Failed to set next boot entry": {
     "Failed to set next boot entry": "Malsukcesis agordi sekvan praŝargan elementon"
@@ -3146,9 +3761,6 @@
   "Failed to set profile image": {
     "Failed to set profile image": "Malsukcesis agordi profilbildon"
   },
-  "Failed to set profile image: %1": {
-    "Failed to set profile image: %1": "Malsukcesis agordi profilbildon: %1"
-  },
   "Failed to start connection to %1": {
     "Failed to start connection to %1": "Malsukcesis lanĉi konekton al %1"
   },
@@ -3167,14 +3779,17 @@
   "Failed to switch port": {
     "Failed to switch port": "Malsukcesis ŝanĝi pordon"
   },
+  "Failed to toggle airplane mode": {
+    "Failed to toggle airplane mode": ""
+  },
   "Failed to toggle cellular": {
     "Failed to toggle cellular": "Malsukcesis baskuligi ĉelan reton"
   },
+  "Failed to unlock": {
+    "Failed to unlock": ""
+  },
   "Failed to unpin entry": {
     "Failed to unpin entry": "Malsukcesis malkonekti eron"
-  },
-  "Failed to update %1: %2": {
-    "Failed to update %1: %2": "Malsukcesis ĝisdatigi %1: %2"
   },
   "Failed to update VPN": {
     "Failed to update VPN": "Malsukcesis ĝisdatigi VPN"
@@ -3184,6 +3799,9 @@
   },
   "Failed to update clipboard": {
     "Failed to update clipboard": "Malsukcesis ĝisdatigi la tondujo"
+  },
+  "Failed to update connectivity checking": {
+    "Failed to update connectivity checking": ""
   },
   "Failed to write autostart entry": {
     "Failed to write autostart entry": "Malsukcesis skribi aŭtomatan enskribon"
@@ -3202,6 +3820,9 @@
   },
   "Family": {
     "Family": "Familio"
+  },
+  "Fan": {
+    "Fan": ""
   },
   "Featured plugin": {
     "Featured plugin": ""
@@ -3230,8 +3851,14 @@
   "File the command writes; leave empty to read stdout": {
     "File the command writes; leave empty to read stdout": "Dosiero kiun la komando skribas; lasu malplena por legi el ĉefeligujo"
   },
+  "File-backed": {
+    "File-backed": ""
+  },
   "Files": {
     "Files": "Dosieroj"
+  },
+  "Files & folders": {
+    "Files & folders": ""
   },
   "Filesystem usage monitoring": {
     "Filesystem usage monitoring": "Monitorado de dosiersistema uzado"
@@ -3287,6 +3914,12 @@
   "Fires with any modifiers held": {
     "Fires with any modifiers held": ""
   },
+  "Firewall zone": {
+    "Firewall zone": ""
+  },
+  "Firmware": {
+    "Firmware": ""
+  },
   "Firmware setup": {
     "Firmware setup": ""
   },
@@ -3308,8 +3941,14 @@
   "Fixed": {
     "Fixed": "Fiksita"
   },
+  "Fixed height": {
+    "Fixed height": ""
+  },
   "Flat": {
     "Flat": "Plata"
+  },
+  "Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.": {
+    "Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.": ""
   },
   "Flipped": {
     "Flipped": "Inversigita"
@@ -3404,6 +4043,9 @@
   "Fog": {
     "Fog": "Nebulo"
   },
+  "Folder already added": {
+    "Folder already added": ""
+  },
   "Folder, interval, daily time": {
     "Folder, interval, daily time": "Dosierujo, intervalo, ĉiutaga horo"
   },
@@ -3443,9 +4085,6 @@
   "Fonts & motion": {
     "Fonts & motion": "Tiparoj kaj movo"
   },
-  "Fonts, scale, animations": {
-    "Fonts, scale, animations": "Tiparoj, skalo, animacioj"
-  },
   "For %1": {
     "For %1": "Dum %1"
   },
@@ -3455,11 +4094,11 @@
   "For you": {
     "For you": ""
   },
+  "Force": {
+    "Force": ""
+  },
   "Force HDR": {
     "Force HDR": "Devigi HDR-on"
-  },
-  "Force Kill (SIGKILL)": {
-    "Force Kill (SIGKILL)": "Devige ĉesigi (SIGKILL)"
   },
   "Force RGBX": {
     "Force RGBX": "Forto RGBX"
@@ -3469,6 +4108,9 @@
   },
   "Force padding": {
     "Force padding": "Trudi marĝenon"
+  },
+  "Force quit": {
+    "Force quit": ""
   },
   "Force split": {
     "Force split": "Trudi dividon"
@@ -3503,6 +4145,9 @@
   "Forgot network %1": {
     "Forgot network %1": "Forgesis reton %1"
   },
+  "Form factor": {
+    "Form factor": ""
+  },
   "Format": {
     "Format": "Formato"
   },
@@ -3527,6 +4172,9 @@
   "From %1": {
     "From %1": "De %1"
   },
+  "From an archive or a folder. Nothing inside it is run.": {
+    "From an archive or a folder. Nothing inside it is run.": ""
+  },
   "From wallpaper": {
     "From wallpaper": "El fonbildo"
   },
@@ -3538,6 +4186,9 @@
   },
   "Full": {
     "Full": "plena"
+  },
+  "Full SMART report": {
+    "Full SMART report": ""
   },
   "Full content": {
     "Full content": "Tuta enhavo"
@@ -3575,6 +4226,9 @@
   "GPU Monitoring": {
     "GPU Monitoring": "Monitorado de GPU"
   },
+  "GPU hotspot temperature": {
+    "Hotspot": ""
+  },
   "GPU temperature": {
     "GPU temperature": "Temperaturo de GPU"
   },
@@ -3586,6 +4240,9 @@
   },
   "GTK colors applied successfully": {
     "GTK colors applied successfully": "GTK-koloroj aplikitaj sukcese"
+  },
+  "GTK theme": {
+    "GTK theme": ""
   },
   "GTK, Qt, portal, matugen templates": {
     "GTK, Qt, portal, matugen templates": "GTK, Qt, portalo, ŝablonoj de matugen"
@@ -3626,11 +4283,20 @@
   "Garden": {
     "Garden": "Ĝardeno"
   },
+  "Gateway": {
+    "Gateway": ""
+  },
   "Gaussian": {
     "Gaussian": "Gaŭsa"
   },
+  "Gem": {
+    "Gem": ""
+  },
   "General": {
     "General": "Ĝenerala"
+  },
+  "Generate": {
+    "Generate": ""
   },
   "Generate Theme at Startup": {
     "Generate Theme at Startup": "Generi etoson ĉe lanĉo"
@@ -3650,11 +4316,11 @@
   "Get Started": {
     "Get Started": "Komenci"
   },
-  "Git": {
-    "Git": "Git"
-  },
   "Global fonts can be configured in Settings → Personalization": {
     "Global fonts can be configured in Settings → Personalization": "Tutmondaj tiparoj povas esti agorditaj en Agordoj → Personigo"
+  },
+  "Global shortcuts": {
+    "Global shortcuts": ""
   },
   "Globally": {
     "Globally": "Ĉie"
@@ -3671,11 +4337,17 @@
   "Goth corners": {
     "Goth corners": "Gotaj anguloj"
   },
+  "Governor": {
+    "Governor": ""
+  },
   "Grant": {
     "Grant": "doni permeson"
   },
   "Grant administrator privileges": {
     "Grant administrator privileges": "Donu administrantajn privilegiojn"
+  },
+  "Grant permission": {
+    "Grant permission": ""
   },
   "Granted administrator privileges": {
     "Granted administrator privileges": "Koncedis privilegiojn de administranto"
@@ -3683,11 +4355,20 @@
   "Granted greeter login access": {
     "Granted greeter login access": "Koncedis salutan aliron"
   },
+  "Graph": {
+    "Graph": ""
+  },
   "Graph time range": {
     "Graph time range": "Tempa amplekso de grafikaĵo"
   },
   "Graphics": {
     "Graphics": "Grafiko"
+  },
+  "Graphics driver": {
+    "Graphics driver": ""
+  },
+  "Graphs": {
+    "Graphs": ""
   },
   "Green": {
     "Green": "Verda"
@@ -3749,17 +4430,26 @@
   "HDR tone mapping": {
     "HDR tone mapping": "HDR-tona mapado"
   },
-  "HTML copied to clipboard": {
-    "HTML copied to clipboard": "HTML-o kopiita al la tondujo"
+  "Half": {
+    "Half": ""
+  },
+  "Hardware": {
+    "Hardware": ""
   },
   "Haze": {
     "Haze": ""
+  },
+  "Head load cycles": {
+    "Head load cycles": ""
   },
   "Health": {
     "Health": "Sano"
   },
   "Health %1": {
     "Health %1": ""
+  },
+  "Healthy": {
+    "Healthy": ""
   },
   "Heat shimmer": {
     "Heat shimmer": ""
@@ -3785,6 +4475,9 @@
   "Hex": {
     "Hex": "Deksesuma"
   },
+  "Hexagon": {
+    "Hexagon": ""
+  },
   "Hibernate failed": {
     "Hibernate failed": "Hibernado malsukcesis"
   },
@@ -3793,6 +4486,9 @@
   },
   "Hidden (%1)": {
     "Hidden (%1)": "Kaŝita (%1)"
+  },
+  "Hidden activity sources": {
+    "Hidden activity sources": ""
   },
   "Hidden apps": {
     "Hidden apps": "Kaŝitaj aplikaĵoj"
@@ -3836,8 +4532,14 @@
   "Hide until typing": {
     "Hide until typing": "Kaŝi ĝis tajpado"
   },
+  "Hide wallpapers that don't fit the display": {
+    "Hide wallpapers that don't fit the display": ""
+  },
   "Hide when idle": {
     "Hide when idle": ""
+  },
+  "Hide when no notifications": {
+    "Hide when no notifications": ""
   },
   "Hide when no updates": {
     "Hide when no updates": "Kaŝi kiam mankas ĝisdatigoj"
@@ -3869,17 +4571,23 @@
   "Higher providers take priority. Turn all off to use local lyrics only.": {
     "Higher providers take priority. Turn all off to use local lyrics only.": "Pli altaj provizantoj havas prioritaton. Malŝaltu ĉiujn por uzi nur lokajn tekstojn."
   },
+  "Higher values flex more smoothly and cost more GPU": {
+    "Higher values flex more smoothly and cost more GPU": ""
+  },
+  "Highest": {
+    "Highest": ""
+  },
   "Highlight focused app": {
     "Highlight focused app": "Emfazi fokusitan aplikaĵon"
   },
   "Highlight weekends": {
     "Highlight weekends": "Emfazi semajnfinojn"
   },
+  "Highlighter": {
+    "Highlighter": ""
+  },
   "History": {
     "History": "Historio"
-  },
-  "History (%1)": {
-    "History (%1)": "Historio (%1)"
   },
   "History cleared. %1 pinned entries kept.": {
     "History cleared. %1 pinned entries kept.": "Historio estas viŝita. %1 fiksitaj eroj estas konservitaj."
@@ -3901,6 +4609,9 @@
   },
   "Horizontal": {
     "Horizontal": "Horizontala"
+  },
+  "Horizontal (Shift + scroll)": {
+    "Horizontal (Shift + scroll)": ""
   },
   "Horizontal offset": {
     "Horizontal offset": "Horizontala deŝovo"
@@ -3938,11 +4649,26 @@
   "Hourly": {
     "Hourly": "Hore"
   },
+  "Hours": {
+    "Hours": ""
+  },
   "Hover popouts": {
     "Hover popouts": "Ŝvebaj ŝprucaĵoj"
   },
+  "How far a wiggle tilts or a pulse grows": {
+    "How far a wiggle tilts or a pulse grows": ""
+  },
   "How far terminal colors shift toward the wallpaper color": {
     "How far terminal colors shift toward the wallpaper color": ""
+  },
+  "How long a new activity stays open before the island returns to its usual content": {
+    "How long a new activity stays open before the island returns to its usual content": ""
+  },
+  "How long before a break the heads-up appears": {
+    "How long before a break the heads-up appears": ""
+  },
+  "How long the title stays after a track change": {
+    "How long the title stays after a track change": ""
   },
   "Hue": {
     "Hue": "Nuanco"
@@ -3962,20 +4688,27 @@
   "Hyprland Options": {
     "Hyprland Options": "Opcioj de Hyprland"
   },
-  "Hyprland conf mode": {
-    "Hyprland conf mode": "Hyprland konf-reĝimo"
-  },
   "Hyprland conf mode is read-only in Settings": {
     "Hyprland conf mode is read-only in Settings": "Hyprland-konf-reĝimo estas nurlegebla en Agordoj"
   },
   "Hyprland config include missing": {
     "Hyprland config include missing": "Hyprland-agordo inkluzivas mankantajn"
   },
+  "Hyprland scrolling layout direction": {
+    "Down": "",
+    "Up": ""
+  },
   "Hyprland website": {
     "Hyprland website": "Retejo de Hyprland"
   },
   "I Understand": {
     "I Understand": "Mi komprenas"
+  },
+  "I/O priority": {
+    "I/O priority": ""
+  },
+  "I/O scheduler": {
+    "I/O scheduler": ""
   },
   "ICC Error": {
     "ICC Error": "ICC-eraro"
@@ -3992,6 +4725,9 @@
   "IP address or hostname": {
     "IP address or hostname": "IP-adreso aŭ gastigantnomo"
   },
+  "IP method: share this connection with other computers": {
+    "Shared": ""
+  },
   "IP sharing setup failed. Check that %1 is installed.": {
     "IP sharing setup failed. Check that %1 is installed.": ""
   },
@@ -4001,8 +4737,20 @@
   "Icon": {
     "Icon": "Piktogramo"
   },
+  "Icon animation intensity": {
+    "Icon animation intensity": ""
+  },
+  "Icon animation speed": {
+    "Icon animation speed": ""
+  },
+  "Icon columns": {
+    "Icon columns": ""
+  },
   "Icon scale": {
     "Icon scale": "Skalo de piktogramoj"
+  },
+  "Icon shape": {
+    "Icon shape": ""
   },
   "Icon size": {
     "Icon size": "Grando de piktogramoj"
@@ -4012,6 +4760,9 @@
   },
   "Icon theme changed outside DMS; switched to System Default": {
     "Icon theme changed outside DMS; switched to System Default": "Piktograma etoso ŝanĝiĝis ekster DMS; ŝanĝita al sistema defaŭlto"
+  },
+  "Icon theme not installed": {
+    "Icon theme not installed": ""
   },
   "Icons": {
     "Icons": "Piktogramoj"
@@ -4043,6 +4794,9 @@
   "If autostart app icons don't appear in the system tray, generate a systemd override to ensure DMS starts before autostart apps": {
     "If autostart app icons don't appear in the system tray, generate a systemd override to ensure DMS starts before autostart apps": "Se la piktogramoj de aŭtomata starta aplikaĵo ne aperas en la sistempleto, generu systemd-anstataŭigon por certigi ke DMS komenciĝas antaŭ aŭtomata lanĉado de aplikaĵoj."
   },
+  "Ignore": {
+    "Ignore": ""
+  },
   "Ignore Completely": {
     "Ignore Completely": "Tute malatenti"
   },
@@ -4073,9 +4827,6 @@
   "Image": {
     "Image": "Bildo"
   },
-  "Image copied to clipboard": {
-    "Image copied to clipboard": "Bildo kopiita al la tondujo"
-  },
   "Image viewer": {
     "Image viewer": "Bildmontrilo"
   },
@@ -4088,6 +4839,9 @@
   "Import VPN": {
     "Import VPN": "Importi VPN"
   },
+  "In use": {
+    "In use": ""
+  },
   "Inactive display color": {
     "Inactive display color": "Koloro de neaktiva ekrano"
   },
@@ -4096,6 +4850,9 @@
   },
   "Include Flatpak updates": {
     "Include Flatpak updates": "Inkluzivi ĝisdatigojn de Flatpak"
+  },
+  "Include cursor": {
+    "Include cursor": ""
   },
   "Include files in All tab": {
     "Include files in All tab": "Inkluzivi dosierojn en langeto 'Ĉio'"
@@ -4121,6 +4878,9 @@
   "Incorrect password - try again": {
     "Incorrect password - try again": "Nekorekta pasvorto - provu denove"
   },
+  "Increase font size": {
+    "Increase font size": ""
+  },
   "Index centering": {
     "Index centering": "Indeksa centrado"
   },
@@ -4139,6 +4899,9 @@
   "Info": {
     "Info": "Informoj"
   },
+  "Infrastructure": {
+    "Infrastructure": ""
+  },
   "Inherit": {
     "Inherit": "Heredi"
   },
@@ -4147,6 +4910,9 @@
   },
   "Inhibitable": {
     "Inhibitable": "Malhelpebla"
+  },
+  "Init": {
+    "Init": ""
   },
   "Initial class": {
     "Initial class": ""
@@ -4157,8 +4923,8 @@
   "Initial title": {
     "Initial title": ""
   },
-  "Initialised": {
-    "Initialised": "Iniciatigita"
+  "Initialized": {
+    "Initialized": ""
   },
   "Injected palettes": {
     "Injected palettes": "Injektitaj paletroj"
@@ -4175,6 +4941,9 @@
   "Input": {
     "Input": "Enigo"
   },
+  "Input Method Framework": {
+    "Input Method Framework": ""
+  },
   "Input Volume": {
     "Input Volume": "Eniga laŭteco"
   },
@@ -4186,6 +4955,9 @@
   },
   "Input devices": {
     "Input devices": "Enigaj aparatoj"
+  },
+  "Input method": {
+    "Input method": ""
   },
   "Insert your security key...": {
     "Insert your security key...": "Enmetu vian sekurŝlosilon..."
@@ -4202,23 +4974,32 @@
   "Install Plugin": {
     "Install Plugin": "Instali kromprogramon"
   },
-  "Install Theme": {
-    "Install Theme": "Instali etoson"
-  },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "Instali kolor-etosojn el la DMS-etosa registro"
+  },
+  "Install cursor theme": {
+    "Install cursor theme": ""
   },
   "Install failed: %1": {
     "Install failed: %1": "Instalado malsukcesis: %1"
   },
+  "Install icon theme": {
+    "Install icon theme": ""
+  },
   "Install plugin '%1' from the DMS registry?": {
     "Install plugin '%1' from the DMS registry?": "Ĉu instali kromprogramon '%1' el la DMS-registro?"
+  },
+  "Install smartmontools": {
+    "Install smartmontools": ""
   },
   "Install system updates?": {
     "Install system updates?": "Ĉu instali sistemajn ĝisdatigojn?"
   },
   "Install the %1 package for dynamic theming": {
     "Install the %1 package for dynamic theming": ""
+  },
+  "Install theme": {
+    "Install theme": ""
   },
   "Install theme '%1' from the DMS registry?": {
     "Install theme '%1' from the DMS registry?": "Ĉu instali etoson '%1' el la DMS-registro?"
@@ -4258,6 +5039,9 @@
   },
   "Intensity, color, light direction": {
     "Intensity, color, light direction": "Intenseco, koloro, lumdirekto"
+  },
+  "Interact with windows": {
+    "Interact with windows": ""
   },
   "Interface": {
     "Interface": "Interfaco"
@@ -4304,8 +5088,23 @@
   "Island": {
     "Island": "Insulo"
   },
+  "Island activities": {
+    "Island activities": ""
+  },
+  "Island summary": {
+    "Island summary": ""
+  },
+  "Island widgets": {
+    "Island widgets": ""
+  },
+  "Island widgets above the clock sit before it, the rest after it": {
+    "Island widgets above the clock sit before it, the rest after it": ""
+  },
   "Isolate displays": {
     "Isolate displays": "Izoli ekranojn"
+  },
+  "It runs in a terminal; restart it from there.": {
+    "It runs in a terminal; restart it from there.": ""
   },
   "Italic": {
     "Italic": "Kursiva"
@@ -4333,6 +5132,9 @@
   },
   "Keep clock with media": {
     "Keep clock with media": "Konservi horloĝon kun aŭdvidaĵo"
+  },
+  "Keep fullscreen on close": {
+    "Keep fullscreen on close": ""
   },
   "Keep in Bar": {
     "Keep in Bar": "Konservu en Trinkejo"
@@ -4364,8 +5166,8 @@
   "Key combination": {
     "Key combination": "Klavkombino"
   },
-  "Keybindings changed. Refresh and review your edit before saving.": {
-    "Keybindings changed. Refresh and review your edit before saving.": "Klavkombinoj ŝanĝiĝis. Aktualigu kaj reviziu vian redakton antaŭ ol konservi."
+  "Key style": {
+    "Key style": ""
   },
   "Keybinds": {
     "Keybinds": "Klavkombinoj"
@@ -4388,6 +5190,15 @@
   "Kill Session": {
     "Kill Session": "Ĉesigi seancon"
   },
+  "L1 cache": {
+    "L1 cache": ""
+  },
+  "L2 cache": {
+    "L2 cache": ""
+  },
+  "L3 cache": {
+    "L3 cache": ""
+  },
   "LED device": {
     "LED device": "LED-aparato"
   },
@@ -4396,6 +5207,9 @@
   },
   "LabWC website": {
     "LabWC website": "LabWC-retejo"
+  },
+  "Label": {
+    "Label": ""
   },
   "Label overrides": {
     "Label overrides": "Superregoj de etikedoj"
@@ -4409,6 +5223,9 @@
   "Lap detected": {
     "Lap detected": "Gremio detektita"
   },
+  "Laptop": {
+    "Laptop": ""
+  },
   "Large": {
     "Large": "Granda"
   },
@@ -4417,6 +5234,9 @@
   },
   "Last commit %1": {
     "Last commit %1": "Lasta enmeto %1"
+  },
+  "Last core": {
+    "Last core": ""
   },
   "Last hour": {
     "Last hour": "Lasta horo"
@@ -4448,14 +5268,23 @@
   "Last modified": {
     "Last modified": "Laste modifita"
   },
+  "Last self-test": {
+    "Last self-test": ""
+  },
   "Last used on this screen": {
     "Last used on this screen": "Laste uzita sur ĉi tiu ekrano"
+  },
+  "Last week": {
+    "Last week": ""
   },
   "Latitude": {
     "Latitude": "Latitudo"
   },
   "Launch": {
     "Launch": "Lanĉi"
+  },
+  "Launch new instance": {
+    "Launch new instance": ""
   },
   "Launch on dGPU": {
     "Launch on dGPU": "Lanĉi per dGPU"
@@ -4529,11 +5358,26 @@
   "Left-handed": {
     "Left-handed": "Maldekstramana"
   },
+  "Legend": {
+    "Legend": ""
+  },
+  "Length of one animation cycle": {
+    "Length of one animation cycle": ""
+  },
   "Length padding": {
     "Length padding": "Longeca marĝeno"
   },
+  "Let activities tint their slot and highlight warnings and errors": {
+    "Let activities tint their slot and highlight warnings and errors": ""
+  },
+  "Let plugins and IPC clients show progress, timers and other live updates in the island": {
+    "Let plugins and IPC clients show progress, timers and other live updates in the island": ""
+  },
   "Level": {
     "Level": "Nivelo"
+  },
+  "Library": {
+    "Library": ""
   },
   "Light": {
     "Light": "Hela"
@@ -4571,14 +5415,17 @@
   "Like your plugins": {
     "Like your plugins": ""
   },
-  "Limit": {
-    "Limit": "Limo"
-  },
   "Limit set to %1%": {
     "Limit set to %1%": "Limo agordita al %1%"
   },
+  "Limited connectivity": {
+    "Limited connectivity": ""
+  },
   "Line": {
     "Line": "Linio"
+  },
+  "Line synced": {
+    "Line synced": ""
   },
   "Line: %1": {
     "Line: %1": "Linio: %1"
@@ -4592,11 +5439,17 @@
   "Link copied": {
     "Link copied": ""
   },
+  "Link negotiation": {
+    "Link negotiation": ""
+  },
   "Link your DMS settings so the login screen follows them.": {
     "Link your DMS settings so the login screen follows them.": "Ligu viajn DMS-agordojn por ke la salutekrano sekvu ilin."
   },
   "Link your DMS settings so the login screen follows them. Administrator access is required.": {
     "Link your DMS settings so the login screen follows them. Administrator access is required.": "Ligu viajn DMS-agordojn por ke la salutekrano sekvu ilin. Administranta aliro estas bezonata."
+  },
+  "Link-local": {
+    "Link-local": ""
   },
   "Linked": {
     "Linked": "Ligita"
@@ -4604,8 +5457,17 @@
   "Linked as a snapshot": {
     "Linked as a snapshot": "Ligita kiel momentfoto"
   },
+  "Linux": {
+    "Linux": ""
+  },
   "List": {
     "List": "Listo"
+  },
+  "Listen port": {
+    "Listen port": ""
+  },
+  "Listening": {
+    "Listening": ""
   },
   "Listening from": {
     "Listening from": "Aŭskultante de"
@@ -4613,14 +5475,23 @@
   "Lists workspaces from whichever display has focus": {
     "Lists workspaces from whichever display has focus": "Listigas laborspacojn de tiu ekrano kiu havas fokuson"
   },
+  "Live activities": {
+    "Live activities": ""
+  },
   "Live activities that grow out of the bar": {
     "Live activities that grow out of the bar": "Vivaj aktivecoj kiuj kreskas el la breto"
+  },
+  "Live activity": {
+    "Live activity": ""
   },
   "Lively palette with saturated accents.": {
     "Lively palette with saturated accents.": "Viva paletro kun sataj akcentoj."
   },
   "Load Average": {
     "Load Average": "Mezuma ŝargo"
+  },
+  "Loading": {
+    "Loading": ""
   },
   "Loading codecs...": {
     "Loading codecs...": "Ŝargante kodekojn..."
@@ -4642,6 +5513,9 @@
   },
   "Local Weather": {
     "Local Weather": "Loka Vetero"
+  },
+  "Local network": {
+    "Local network": ""
   },
   "Locale": {
     "Locale": "Lokaĵaro"
@@ -4673,6 +5547,12 @@
   "Locked": {
     "Locked": "Ŝlosita"
   },
+  "Log in": {
+    "Log in": ""
+  },
+  "Log in to network": {
+    "Log in to network": ""
+  },
   "Log out": {
     "Log out": "Elsaluti"
   },
@@ -4688,8 +5568,23 @@
   "Long Text": {
     "Long Text": "Longa teksto"
   },
+  "Long break": {
+    "Long break": ""
+  },
+  "Long break duration": {
+    "Long break duration": ""
+  },
+  "Long break in %1": {
+    "Long break in %1": ""
+  },
   "Long press": {
     "Long press": "Longa premo"
+  },
+  "Longer": {
+    "Longer": ""
+  },
+  "Longer titles scroll inside this width": {
+    "Longer titles scroll inside this width": ""
   },
   "Longitude": {
     "Longitude": "Longitudo"
@@ -4712,14 +5607,38 @@
   "Lower display refresh rate on battery": {
     "Lower display refresh rate on battery": "Malpliigi ekranan refreŝigan rapidon ĉe baterio"
   },
+  "Lower keeps up with faster scrolling but uses more CPU": {
+    "Lower keeps up with faster scrolling but uses more CPU": ""
+  },
+  "Lower only if a mode fails for lack of bandwidth": {
+    "Lower only if a mode fails for lack of bandwidth": ""
+  },
+  "Lower priorities move into overflow first": {
+    "Lower priorities move into overflow first": ""
+  },
+  "Lowest": {
+    "Lowest": ""
+  },
   "Lyrics": {
     "Lyrics": "Teksto"
   },
   "Lyrics providers": {
     "Lyrics providers": "Tekstaj provizantoj"
   },
+  "M3 Expressive motion sized by surface": {
+    "M3 Expressive motion sized by surface": ""
+  },
+  "MAC address": {
+    "MAC address": ""
+  },
   "MIT License": {
     "MIT License": "Permesilo MIT"
+  },
+  "Mac": {
+    "Mac": ""
+  },
+  "Magic packet": {
+    "Magic packet": ""
   },
   "Magnification": {
     "Magnification": "Pligrandigo"
@@ -4727,11 +5646,26 @@
   "Mail": {
     "Mail": "retpoŝti"
   },
+  "Main value": {
+    "Main value": ""
+  },
+  "Major page faults": {
+    "Major page faults": ""
+  },
   "Make admin": {
     "Make admin": "Faru administranton"
   },
   "Manage Registries": {
     "Manage Registries": "Mastrumi registrojn"
+  },
+  "Manage all connections": {
+    "Manage all connections": ""
+  },
+  "Manage profiles": {
+    "Manage profiles": ""
+  },
+  "Manage themes": {
+    "Manage themes": ""
   },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "Administrita de Frame en Konektita Reĝimo"
@@ -4744,6 +5678,9 @@
   },
   "Managed by the primary PAM source": {
     "Managed by the primary PAM source": "Mastrumata de la ĉefa PAM-fonto"
+  },
+  "Managed files": {
+    "Managed files": ""
   },
   "Mango Options": {
     "Mango Options": "Mango-Ebloj"
@@ -4781,6 +5718,9 @@
   "Mark incomplete": {
     "Mark incomplete": "Marki neplenumita"
   },
+  "Mark urgent": {
+    "Mark urgent": ""
+  },
   "Marker Supply Empty": {
     "Marker Supply Empty": "Markilo-provizo malplena"
   },
@@ -4814,11 +5754,17 @@
   "Match Criteria": {
     "Match Criteria": "Kongruaj kriterioj"
   },
+  "Match folder colors to theme": {
+    "Match folder colors to theme": ""
+  },
   "Match type": {
     "Match type": "Kongrua tipo"
   },
   "Matches player identity or desktop file name, case-insensitive": {
     "Matches player identity or desktop file name, case-insensitive": "Kongruas kun ludila identeco aŭ labortabla dosiernomo, usklec-sendepende"
+  },
+  "Matches the current settings": {
+    "Matches the current settings": ""
   },
   "Material": {
     "Material": "ŝtofo"
@@ -4844,6 +5790,9 @@
   "Matugen templates": {
     "Matugen templates": "Ŝablonoj de Matugen"
   },
+  "Max %1": {
+    "Max %1": ""
+  },
   "Max H": {
     "Max H": "Maksimuma alto (H)"
   },
@@ -4852,6 +5801,12 @@
   },
   "Max apps to show": {
     "Max apps to show": "Maksimumaj aplikaĵoj por montri"
+  },
+  "Max bits per channel": {
+    "Max bits per channel": ""
+  },
+  "Max clock": {
+    "Max clock": ""
   },
   "Max edges": {
     "Max edges": "Maksimumaj bordoj"
@@ -4883,6 +5838,9 @@
   "Maximized and fullscreen": {
     "Maximized and fullscreen": ""
   },
+  "Maximum": {
+    "Maximum": ""
+  },
   "Maximum entries": {
     "Maximum entries": "Maksimumaj elementoj"
   },
@@ -4897,6 +5855,9 @@
   },
   "Maximum pinned entries reached": {
     "Maximum pinned entries reached": "Maksimumaj fiksitaj eroj atingitaj"
+  },
+  "Maximum title width": {
+    "Maximum title width": ""
   },
   "Media / Launcher": {
     "Media / Launcher": "Aŭdvidaĵo / Lanĉilo"
@@ -4913,6 +5874,9 @@
   "Media Needed": {
     "Media Needed": "Aŭdvidaĵo bezonata"
   },
+  "Media errors": {
+    "Media errors": ""
+  },
   "Media playback": {
     "Media playback": "Ludado de aŭdvidaĵo"
   },
@@ -4928,8 +5892,11 @@
   "Memory": {
     "Memory": "Memoro"
   },
-  "Memory graph": {
-    "Memory graph": "Memora grafikaĵo"
+  "Memory clock": {
+    "Memory clock": ""
+  },
+  "Memory controller": {
+    "Memory controller": ""
   },
   "Memory usage": {
     "Memory usage": "Memora uzado"
@@ -4939,6 +5906,21 @@
   },
   "Message Content": {
     "Message Content": "Mesaĝa enhavo"
+  },
+  "Meter": {
+    "Meter": ""
+  },
+  "Metered": {
+    "Metered": ""
+  },
+  "Method": {
+    "Method": ""
+  },
+  "Metric": {
+    "Metric": ""
+  },
+  "Metrics": {
+    "Metrics": ""
   },
   "Microphone": {
     "Microphone": "Mikrofono"
@@ -4967,11 +5949,17 @@
   "Middle section": {
     "Middle section": "Meza sekcio"
   },
+  "Middle-click action": {
+    "Middle-click action": ""
+  },
   "Min H": {
     "Min H": "Minimuma alto (H)"
   },
   "Min W": {
     "Min W": "Minimuma larĝo (W)"
+  },
+  "Mini PC": {
+    "Mini PC": ""
   },
   "Minimal": {
     "Minimal": "Minimuma"
@@ -4981,6 +5969,9 @@
   },
   "Minimum workspaces": {
     "Minimum workspaces": "Minimumaj laborspacoj"
+  },
+  "Minutes": {
+    "Minutes": ""
   },
   "Mirror display": {
     "Mirror display": "Speguli ekranon"
@@ -5021,6 +6012,12 @@
   "Monitor": {
     "Monitor": "Ekrano"
   },
+  "Monitoring can keep it from sleeping": {
+    "Monitoring can keep it from sleeping": ""
+  },
+  "Monitoring off": {
+    "Monitoring off": ""
+  },
   "Mono Audio": {
     "Mono Audio": "Monofonia sono"
   },
@@ -5032,6 +6029,9 @@
   },
   "Monospace family": {
     "Monospace family": "Espacospaca familio"
+  },
+  "Monospace font": {
+    "Monospace font": ""
   },
   "Month": {
     "Month": "Monato"
@@ -5057,6 +6057,9 @@
   "More samples look smoother and cost more GPU": {
     "More samples look smoother and cost more GPU": ""
   },
+  "More transparent areas get less blur": {
+    "More transparent areas get less blur": ""
+  },
   "More widgets": {
     "More widgets": "Pli da fenestraĵoj"
   },
@@ -5069,6 +6072,9 @@
   "Most Vivid": {
     "Most Vivid": "Plej viveca"
   },
+  "Most common": {
+    "Most common": ""
+  },
   "Most used apps": {
     "Most used apps": "Plej uzataj aplikaĵoj"
   },
@@ -5077,6 +6083,9 @@
   },
   "Motion blur": {
     "Motion blur": ""
+  },
+  "Motion, density, scrollbars": {
+    "Motion, density, scrollbars": ""
   },
   "Mount": {
     "Mount": "Munto"
@@ -5090,6 +6099,12 @@
   "Mouse & touchpad": {
     "Mouse & touchpad": "Muso kaj tuŝplato"
   },
+  "Mouse behavior": {
+    "Mouse behavior": ""
+  },
+  "Move notification popups below an open bar popout instead of covering it": {
+    "Move notification popups below an open bar popout instead of covering it": ""
+  },
   "Move out of scratchpad": {
     "Move out of scratchpad": "Movi el notbloko"
   },
@@ -5098,6 +6113,15 @@
   },
   "Move to scratchpad: %1": {
     "Move to scratchpad: %1": "Movi al notbloko: %1"
+  },
+  "Move workspace to this display": {
+    "Move workspace to this display": ""
+  },
+  "Movement": {
+    "Movement": ""
+  },
+  "Moves an activity's icon to draw attention to it": {
+    "Moves an activity's icon to draw attention to it": ""
   },
   "Moves focus along with the column": {
     "Moves focus along with the column": "Movas fokuson kune kun la kolumno"
@@ -5110,9 +6134,6 @@
   },
   "Multimedia": {
     "Multimedia": "plurmedio"
-  },
-  "Multiple bindings use the original shortcut. Resolve the duplicate bindings first.": {
-    "Multiple bindings use the original shortcut. Resolve the duplicate bindings first.": "Pluraj ligoj uzas la originan fulmklavon. Solvu la duoblajn ligojn unue."
   },
   "Multiplexers": {
     "Multiplexers": "Multipleksoroj"
@@ -5131,12 +6152,6 @@
   },
   "Mute popups for %1": {
     "Mute popups for %1": "Silentigi ŝprucfenestrojn por %1"
-  },
-  "Mute popups for %1 (1 hour)": {
-    "Mute popups for %1 (1 hour)": ""
-  },
-  "Mute popups for %1 (4 hours)": {
-    "Mute popups for %1 (4 hours)": ""
   },
   "Mute, ignore and priority rules per app": {
     "Mute, ignore and priority rules per app": "Silentigaj, malatentaj kaj priorittaj reguloj por ĉiu aplikaĵo"
@@ -5186,14 +6201,14 @@
   "Needs": {
     "Needs": ""
   },
+  "Needs Plugin activities on and the workspace source shown": {
+    "Needs Plugin activities on and the workspace source shown": ""
+  },
   "Nested chip": {
     "Nested chip": "Enmetita peco"
   },
   "Network": {
     "Network": "Reto"
-  },
-  "Network Info": {
-    "Network Info": "Retaj informoj"
   },
   "Network Information": {
     "Network Information": "Retaj informoj"
@@ -5204,14 +6219,8 @@
   "Network download and upload speed display": {
     "Network download and upload speed display": "Vidigo de reta elŝuta kaj alŝuta rapido"
   },
-  "Network graph": {
-    "Network graph": "Reta grafikaĵo"
-  },
   "Network speed monitor": {
     "Network speed monitor": "Monitorado de reta rapido"
-  },
-  "Networks, saved networks, hotspot": {
-    "Networks, saved networks, hotspot": "Retoj, konservitaj retoj, retpunkto"
   },
   "Neutral": {
     "Neutral": "Neŭtra"
@@ -5270,11 +6279,23 @@
   "Next Transition": {
     "Next Transition": "Sekva transiro"
   },
+  "Next candidate": {
+    "Next candidate": ""
+  },
   "Next category": {
     "Next category": ""
   },
+  "Next group": {
+    "Next group": ""
+  },
+  "Next input method": {
+    "Next input method": ""
+  },
   "Next page": {
     "Next page": "Sekva paĝo"
+  },
+  "Nice": {
+    "Nice": ""
   },
   "Night": {
     "Night": "Nokto"
@@ -5393,6 +6414,9 @@
   "No configurable settings": {
     "No configurable settings": "Neniuj agordeblaj agordoj"
   },
+  "No cursor theme found there": {
+    "No cursor theme found there": ""
+  },
   "No custom theme file": {
     "No custom theme file": "Neniu propra etosa dosiero"
   },
@@ -5449,6 +6473,9 @@
   },
   "No human user accounts found.": {
     "No human user accounts found.": "Neniuj homaj uzantkontoj trovitaj."
+  },
+  "No icon theme found there": {
+    "No icon theme found there": ""
   },
   "No info items": {
     "No info items": "Neniuj informaj eroj"
@@ -5549,6 +6576,9 @@
   "No results found": {
     "No results found": "Neniuj rezultoj estis trovitaj"
   },
+  "No room left on the dashboard": {
+    "No room left on the dashboard": ""
+  },
   "No round": {
     "No round": "Ne ronda"
   },
@@ -5624,6 +6654,9 @@
   "No window rules configured": {
     "No window rules configured": "Neniuj fenestraj reguloj estas agorditaj"
   },
+  "No wireless devices available": {
+    "No wireless devices available": ""
+  },
   "No wobble": {
     "No wobble": ""
   },
@@ -5647,9 +6680,6 @@
   },
   "Normal": {
     "Normal": "Normala"
-  },
-  "Normal Font": {
-    "Normal Font": "Normala tiparo"
   },
   "Normal Priority": {
     "Normal Priority": "Normala prioritato"
@@ -5693,14 +6723,23 @@
   "Not linked": {
     "Not linked": "Ne ligita"
   },
+  "Not managed, set up from its page": {
+    "Not managed, set up from its page": ""
+  },
+  "Not on click": {
+    "Not on click": ""
+  },
+  "Not readable without privileges": {
+    "Not readable without privileges": ""
+  },
   "Not set": {
     "Not set": "Ne agordita"
   },
   "Not shown on this bar, so its section widgets stay hidden": {
     "Not shown on this bar, so its section widgets stay hidden": ""
   },
-  "Not synchronized": {
-    "Not synchronized": "Ne sinkronigita"
+  "Not supported in Settings": {
+    "Not supported in Settings": ""
   },
   "Notch": {
     "Notch": ""
@@ -5762,6 +6801,9 @@
   "Num Lock at startup": {
     "Num Lock at startup": "Num Lock ĉe lanĉo"
   },
+  "Num lock": {
+    "Num lock": ""
+  },
   "Numeric (D/M)": {
     "Numeric (D/M)": "Numere (T/M)"
   },
@@ -5786,6 +6828,12 @@
   "Off lets the compositor decorate DMS windows. Open windows update when reopened.": {
     "Off lets the compositor decorate DMS windows. Open windows update when reopened.": ""
   },
+  "Off matches the bar's opacity": {
+    "Off matches the bar's opacity": ""
+  },
+  "Off switches show an X, on switches keep their check": {
+    "Off switches show an X, on switches keep their check": ""
+  },
   "Office": {
     "Office": "Oficejo"
   },
@@ -5795,14 +6843,26 @@
   "Offline Report": {
     "Offline Report": "Senreta raporto"
   },
+  "Offline uncorrectable": {
+    "Offline uncorrectable": ""
+  },
   "Older": {
     "Older": "Pli malnova"
   },
   "On": {
     "On": "Ŝaltita"
   },
+  "On activation": {
+    "On activation": ""
+  },
   "On button down": {
     "On button down": "Ĉe butonpremo"
+  },
+  "On change": {
+    "On change": ""
+  },
+  "On change shows the song title for a moment when the track changes": {
+    "On change shows the song title for a moment when the track changes": ""
   },
   "On indefinitely": {
     "On indefinitely": "Sur senfine"
@@ -5822,20 +6882,38 @@
   "Once a week": {
     "Once a week": "Unufoje semajne"
   },
+  "Ongoing activities kept as small icons beside the island content. 0 hides them": {
+    "Ongoing activities kept as small icons beside the island content. 0 hides them": ""
+  },
   "Online": {
     "Online": "rektlinee"
   },
   "Only continue if you recognize this server certificate fingerprint.": {
     "Only continue if you recognize this server certificate fingerprint.": "Daŭrigu nur se vi rekonas ĉi tiun fingrospuron de servila atestilo."
   },
+  "Only in groups": {
+    "Only in groups": ""
+  },
   "Only on battery": {
     "Only on battery": "Nur ĉe baterio"
+  },
+  "Only outside groups": {
+    "Only outside groups": ""
+  },
+  "Only the main process of a system service can be restarted.": {
+    "Only the main process of a system service can be restarted.": ""
+  },
+  "Only themes in your own icon folder can be removed": {
+    "Only themes in your own icon folder can be removed": ""
   },
   "Opacity": {
     "Opacity": "Opakeco"
   },
   "Opaque": {
     "Opaque": "Opaka"
+  },
+  "Open Appearance": {
+    "Open Appearance": ""
   },
   "Open Frame": {
     "Open Frame": "Malfermu Kadron"
@@ -5852,17 +6930,26 @@
   "Open a new note": {
     "Open a new note": "Malfermi novan noton"
   },
+  "Open and close": {
+    "Open and close": ""
+  },
   "Open as window": {
     "Open as window": "Malfermu kiel fenestron"
   },
   "Open delay": {
     "Open delay": "Malferma prokrasto"
   },
+  "Open files": {
+    "Open files": ""
+  },
   "Open floating": {
     "Open floating": "Malfermi flosante"
   },
   "Open folder": {
     "Open folder": "Malfermi dosierujon"
+  },
+  "Open in %1": {
+    "Open in %1": ""
   },
   "Open in terminal": {
     "Open in terminal": "Malfermi en terminalo"
@@ -5885,6 +6972,9 @@
   "Open with": {
     "Open with": "Malfermi per"
   },
+  "OpenSSL ciphers": {
+    "OpenSSL ciphers": ""
+  },
   "Opening GitHub to remove the upvote": {
     "Opening GitHub to remove the upvote": ""
   },
@@ -5906,6 +6996,12 @@
   "Opens without taking keyboard focus": {
     "Opens without taking keyboard focus": ""
   },
+  "Operating system": {
+    "Operating system": ""
+  },
+  "Operator permission needed": {
+    "Operator permission needed": ""
+  },
   "Optional description": {
     "Optional description": "Laŭvola priskribo"
   },
@@ -5920,6 +7016,9 @@
   },
   "Options": {
     "Options": "Opcioj"
+  },
+  "Options of a fcitx5 plugin": {
+    "Options of a fcitx5 plugin": ""
   },
   "Options of one widget instance": {
     "Options of one widget instance": "Opcioj de unu fenestraĵa apero"
@@ -5939,9 +7038,6 @@
   "Original: %1": {
     "Original: %1": "Originale: %1"
   },
-  "Original: %1\nCurrent: %2\nProposed: %3\nCurrent destination: %4": {
-    "Original: %1\nCurrent: %2\nProposed: %3\nCurrent destination: %4": "Origina: %1\nNuna: %2\nProponita: %3\nNuna celo: %4"
-  },
   "Other": {
     "Other": "Alia"
   },
@@ -5950,6 +7046,9 @@
   },
   "Other displays show a solid color for OLED burn-in protection": {
     "Other displays show a solid color for OLED burn-in protection": "Aliaj ekranoj montras solidan koloron por protekto kontraŭ ekrandifektiĝo de OLED"
+  },
+  "Out-of-memory score": {
+    "Out-of-memory score": ""
   },
   "Outer gap": {
     "Outer gap": "Ekstera interspaco"
@@ -5987,6 +7086,9 @@
   "Over fullscreen": {
     "Over fullscreen": "Super tutekrano"
   },
+  "Overall": {
+    "Overall": ""
+  },
   "Overcast": {
     "Overcast": "Nuba"
   },
@@ -5996,11 +7098,20 @@
   "Overflow button position": {
     "Overflow button position": "Pozicio de superflua butono"
   },
+  "Overflow moves to the next page": {
+    "Overflow moves to the next page": ""
+  },
+  "Overflow priority": {
+    "Overflow priority": ""
+  },
   "Overlapping": {
     "Overlapping": "Interkovriĝanta"
   },
   "Overlay": {
     "Overlay": "Supermetaĵo"
+  },
+  "Overlay placement passes empty strip input through to windows": {
+    "Overlay placement passes empty strip input through to windows": ""
   },
   "Overridden by config": {
     "Overridden by config": "Preterpasita de agordo"
@@ -6023,6 +7134,9 @@
   "Overview": {
     "Overview": "Superrigardo"
   },
+  "Own share": {
+    "Own share": ""
+  },
   "Owner: %1": {
     "Owner: %1": "Posedanto: %1"
   },
@@ -6034,6 +7148,9 @@
   },
   "PDF reader": {
     "PDF reader": "PDF-Leganto"
+  },
+  "PEAP version": {
+    "PEAP version": ""
   },
   "PID": {
     "PID": "PID"
@@ -6047,11 +7164,26 @@
   "Package name (e.g., docker)": {
     "Package name (e.g., docker)": "Pakaĵnomo (ekz., docker)"
   },
+  "Package repositories moved": {
+    "Package repositories moved": ""
+  },
+  "Packages": {
+    "Packages": ""
+  },
   "Pad": {
     "Pad": "Plenigi"
   },
   "Padding": {
     "Padding": "Interna marĝeno"
+  },
+  "Page %1 of %2": {
+    "Page %1 of %2": ""
+  },
+  "Page faults": {
+    "Page faults": ""
+  },
+  "Paged grid": {
+    "Paged grid": ""
   },
   "Pair": {
     "Pair": "Parigi"
@@ -6092,8 +7224,17 @@
   "Parabolic": {
     "Parabolic": "Parabola"
   },
-  "Partially synchronized": {
-    "Partially synchronized": "Parte sinkronigita"
+  "Parent": {
+    "Parent": ""
+  },
+  "Parents": {
+    "Parents": ""
+  },
+  "Partial apply": {
+    "Partial apply": ""
+  },
+  "Partition table": {
+    "Partition table": ""
   },
   "Partly Cloudy": {
     "Partly Cloudy": "Parte nuba"
@@ -6134,9 +7275,6 @@
   "Path": {
     "Path": "Vojo"
   },
-  "Path copied to clipboard": {
-    "Path copied to clipboard": "Vojo kopiita al tondujo"
-  },
   "Pattern": {
     "Pattern": "Modelo"
   },
@@ -6146,14 +7284,32 @@
   "Pause checks on battery": {
     "Pause checks on battery": "Paŭzi kontrolojn ĉe baterio"
   },
+  "Pause media during breaks": {
+    "Pause media during breaks": ""
+  },
   "Pause night mode while a fullscreen window has focus": {
     "Pause night mode while a fullscreen window has focus": "Paŭzi noktan reĝimon dum tutekrana fenestro havas fokuson"
   },
   "Pause night mode while one of these apps has focus": {
     "Pause night mode while one of these apps has focus": "Paŭzi noktan reĝimon dum unu el ĉi tiuj aplikaĵoj havas fokuson"
   },
+  "Pause video wallpaper on battery": {
+    "Pause video wallpaper on battery": ""
+  },
   "Paused": {
     "Paused": "Paŭzita"
+  },
+  "Pauses playing media when a break starts and resumes it after": {
+    "Pauses playing media when a break starts and resumes it after": ""
+  },
+  "Peak": {
+    "Peak": ""
+  },
+  "Peers": {
+    "Peers": ""
+  },
+  "Pen": {
+    "Pen": ""
   },
   "Pending": {
     "Pending": "Atendanta"
@@ -6163,6 +7319,15 @@
   },
   "Pending Discharge": {
     "Pending Discharge": "Atendanta malŝargon"
+  },
+  "Pentagon": {
+    "Pentagon": ""
+  },
+  "Per display": {
+    "Per display": ""
+  },
+  "Per thread": {
+    "Per thread": ""
   },
   "Per window": {
     "Per window": "Por ĉiu fenestro"
@@ -6176,11 +7341,20 @@
   "Performance": {
     "Performance": "Rendimento"
   },
+  "Permanent": {
+    "Permanent": ""
+  },
   "Permanently delete %1 item(s)? This cannot be undone.": {
     "Permanently delete %1 item(s)? This cannot be undone.": "Ĉu konstante forigi %1 elemento(j)n? "
   },
   "Permission denied to set profile image.": {
     "Permission denied to set profile image.": "Permeso malakceptita por agordi profilbildon."
+  },
+  "Persistent activity slots": {
+    "Persistent activity slots": ""
+  },
+  "Persistent keepalive": {
+    "Persistent keepalive": ""
   },
   "Petal": {
     "Petal": "Petalo"
@@ -6191,8 +7365,8 @@
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "Elektu alian dosieradministranton en Agordoj → Doko → Rubujo."
   },
-  "Pick an app from the list above or the dashboard tab": {
-    "Pick an app from the list above or the dashboard tab": "Elektu aplikaĵon el la supra listo aŭ el la instrumentpanela langeto"
+  "Pick an icon theme first": {
+    "Pick an icon theme first": ""
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "Elektu kiom longe paŭzi sciigojn"
@@ -6209,6 +7383,9 @@
   "Pill": {
     "Pill": "Pilolo"
   },
+  "Pill shape": {
+    "Pill shape": ""
+  },
   "Pills": {
     "Pills": "Piloloj"
   },
@@ -6217,6 +7394,12 @@
   },
   "Pin to Dock": {
     "Pin to Dock": "Fiksi al doko"
+  },
+  "Pinch": {
+    "Pinch": ""
+  },
+  "Pinch sensitivity": {
+    "Pinch sensitivity": ""
   },
   "Pink": {
     "Pink": "Rozkolora"
@@ -6248,6 +7431,9 @@
   "Playback": {
     "Playback": "Ludado"
   },
+  "Playback controls": {
+    "Playback controls": ""
+  },
   "Playback error: %1": {
     "Playback error: %1": ""
   },
@@ -6266,6 +7452,12 @@
   "Playing": {
     "Playing": "Ludante"
   },
+  "Playing audio": {
+    "Playing audio": ""
+  },
+  "Plays a sound when a break starts or ends": {
+    "Plays a sound when a break starts or ends": ""
+  },
   "Please wait...": {
     "Please wait...": "Bonvolu atendi..."
   },
@@ -6281,8 +7473,8 @@
   "Plugin Source Code": {
     "Plugin Source Code": "Fontkodo de kromprogramo"
   },
-  "Plugin authors": {
-    "Plugin authors": ""
+  "Plugin activities": {
+    "Plugin activities": ""
   },
   "Plugin dependency missing": {
     "Plugin dependency missing": "Mankas dependeco de kromprogramo"
@@ -6338,9 +7530,6 @@
   "Popouts": {
     "Popouts": "Ŝprucfenestroj"
   },
-  "Popouts and modals use the main animation duration": {
-    "Popouts and modals use the main animation duration": "Ŝprucaĵoj kaj modaloj uzas la ĉefan animacian daŭron"
-  },
   "Popular": {
     "Popular": ""
   },
@@ -6395,6 +7584,12 @@
   "Possible override conflicts": {
     "Possible override conflicts": "Eblaj konfliktoj de preterpaso"
   },
+  "Postpones breaks while an app is fullscreen": {
+    "Postpones breaks while an app is fullscreen": ""
+  },
+  "Postpones breaks while the microphone is in use": {
+    "Postpones breaks while the microphone is in use": ""
+  },
   "Power": {
     "Power": "Potenco"
   },
@@ -6412,6 +7607,9 @@
   },
   "Power Saver": {
     "Power Saver": "Energiŝparo"
+  },
+  "Power limit": {
+    "Power limit": ""
   },
   "Power menu": {
     "Power menu": "Energia menuo"
@@ -6431,14 +7629,29 @@
   "Power profiles": {
     "Power profiles": "Energiaj profiloj"
   },
+  "Power saving": {
+    "Power saving": ""
+  },
   "Power source": {
     "Power source": "Fonto de potenco"
+  },
+  "Power-on time": {
+    "Power-on time": ""
+  },
+  "Pre-break warning": {
+    "Pre-break warning": ""
   },
   "Pre-release": {
     "Pre-release": "Antaŭeldono"
   },
+  "Pre-shared key": {
+    "Pre-shared key": ""
+  },
   "Precipitation": {
     "Precipitation": "Precipitaĵo"
+  },
+  "Preempted": {
+    "Preempted": ""
   },
   "Preference": {
     "Preference": "Prefero"
@@ -6448,6 +7661,9 @@
   },
   "Presentation": {
     "Presentation": "Prezentaĵo"
+  },
+  "Preserve": {
+    "Preserve": ""
   },
   "Preserve split": {
     "Preserve split": "Konservi dividon"
@@ -6467,6 +7683,9 @@
   "Press Enter and the audio system will restart to apply the change": {
     "Press Enter and the audio system will restart to apply the change": "Premu Enigan klavon kaj la sonsistemo restartos por apliki la ŝanĝon"
   },
+  "Press Enter or Space to capture. Off captures when the mouse is released.": {
+    "Press Enter or Space to capture. Off captures when the mouse is released.": ""
+  },
   "Press key...": {
     "Press key...": "Premu klavon..."
   },
@@ -6479,20 +7698,41 @@
   "Preview": {
     "Preview": "Antaŭrigardo"
   },
+  "Preview duration": {
+    "Preview duration": ""
+  },
+  "Preview fullscreen break": {
+    "Preview fullscreen break": ""
+  },
+  "Preview pre-break warning": {
+    "Preview pre-break warning": ""
+  },
+  "Preview, install and remove cursor themes": {
+    "Preview, install and remove cursor themes": ""
+  },
+  "Preview, install and remove icon themes": {
+    "Preview, install and remove icon themes": ""
+  },
   "Preview: %1": {
     "Preview: %1": "Antaŭrigardo: %1"
   },
   "Previous": {
     "Previous": "Antaŭa"
   },
+  "Previous candidate": {
+    "Previous candidate": ""
+  },
   "Previous category": {
     "Previous category": ""
   },
+  "Previous group": {
+    "Previous group": ""
+  },
+  "Previous input method": {
+    "Previous input method": ""
+  },
   "Previous page": {
     "Previous page": "Antaŭa paĝo"
-  },
-  "Previous: %1\nCurrent: %2": {
-    "Previous: %1\nCurrent: %2": "Antaŭa: %1\nNuna: %2"
   },
   "Primary": {
     "Primary": "Ĉefa"
@@ -6545,6 +7785,12 @@
   "Private Key Password": {
     "Private Key Password": "Pasvorto de privata ŝlosilo"
   },
+  "Private key": {
+    "Private key": ""
+  },
+  "Process": {
+    "Process": ""
+  },
   "Process count": {
     "Process count": "Nombro de procesoj"
   },
@@ -6556,6 +7802,9 @@
   },
   "Processing": {
     "Processing": "Procezante"
+  },
+  "Processor": {
+    "Processor": ""
   },
   "Profile": {
     "Profile": "Profilo"
@@ -6593,6 +7842,9 @@
   "Profile on battery": {
     "Profile on battery": "Profilo ĉe baterio"
   },
+  "Profile picker": {
+    "Profile picker": ""
+  },
   "Profile saved: %1": {
     "Profile saved: %1": "Profilo konservita: %1"
   },
@@ -6607,6 +7859,12 @@
   },
   "Protocol": {
     "Protocol": "Protokolo"
+  },
+  "Public key": {
+    "Public key": ""
+  },
+  "Pulse": {
+    "Pulse": ""
   },
   "Pulse animation": {
     "Pulse animation": "Pulsa animacio"
@@ -6623,6 +7881,9 @@
   "Qt colors applied successfully": {
     "Qt colors applied successfully": "Qt-koloroj aplikitaj sukcese"
   },
+  "Qt theme": {
+    "Qt theme": ""
+  },
   "QtMultimedia is not available": {
     "QtMultimedia is not available": "QtMultimedia ne disponeblas"
   },
@@ -6631,6 +7892,9 @@
   },
   "Quality": {
     "Quality": "kvalito"
+  },
+  "Queue depth": {
+    "Queue depth": ""
   },
   "Quick access to application launcher": {
     "Quick access to application launcher": "Rapida aliro al la lanĉilo de aplikaĵoj"
@@ -6646,6 +7910,21 @@
   },
   "Quick tiles": {
     "Quick tiles": ""
+  },
+  "Quick with a slight bounce on movement": {
+    "Quick with a slight bounce on movement": ""
+  },
+  "Quit": {
+    "Quit": ""
+  },
+  "Quit or reload": {
+    "Quit or reload": ""
+  },
+  "Quit or restart": {
+    "Quit or restart": ""
+  },
+  "R": {
+    "R": ""
   },
   "Radius": {
     "Radius": "Radiuso"
@@ -6677,11 +7956,14 @@
   "Reach local network devices while using an exit node": {
     "Reach local network devices while using an exit node": "Atingu lokajn retajn aparatojn dum vi uzas elirnodon"
   },
+  "Read": {
+    "Read": ""
+  },
   "Read the blog post": {
     "Read the blog post": "Legi la blogaĵon"
   },
-  "Read:": {
-    "Read:": "Legado:"
+  "Read total": {
+    "Read total": ""
   },
   "Readings": {
     "Readings": ""
@@ -6707,6 +7989,9 @@
   "Ready": {
     "Ready": "Preta"
   },
+  "Reallocated sectors": {
+    "Reallocated sectors": ""
+  },
   "Reason": {
     "Reason": "Kialo"
   },
@@ -6724,6 +8009,9 @@
   },
   "Reboot to firmware setup": {
     "Reboot to firmware setup": ""
+  },
+  "Received since boot": {
+    "Received since boot": ""
   },
   "Recent": {
     "Recent": "lastaj"
@@ -6743,8 +8031,20 @@
   "Record app usage and past queries. Turning this off clears what is stored.": {
     "Record app usage and past queries. Turning this off clears what is stored.": ""
   },
+  "Rectangle": {
+    "Rectangle": ""
+  },
   "Red": {
     "Red": "Ruĝa"
+  },
+  "Redact": {
+    "Redact": ""
+  },
+  "Redo": {
+    "Redo": ""
+  },
+  "Redraws only what changed on screen": {
+    "Redraws only what changed on screen": ""
   },
   "Reduce motion": {
     "Reduce motion": "Redukti movon"
@@ -6767,6 +8067,9 @@
   "Registries": {
     "Registries": "Registroj"
   },
+  "Regular": {
+    "Regular": ""
+  },
   "Reject jobs": {
     "Reject jobs": "Malakcepti taskojn"
   },
@@ -6784,6 +8087,12 @@
   },
   "Release to confirm": {
     "Release to confirm": "Malfiksu por konfirmi"
+  },
+  "Reliability": {
+    "Reliability": ""
+  },
+  "Reload": {
+    "Reload": ""
   },
   "Reload From Disk": {
     "Reload From Disk": "Reŝargi De Disko"
@@ -6818,11 +8127,17 @@
   "Reminder": {
     "Reminder": "memorigo"
   },
+  "Removable": {
+    "Removable": ""
+  },
   "Remove": {
     "Remove": "Forigi"
   },
   "Remove \"%1\" from the %2 group?": {
     "Remove \"%1\" from the %2 group?": "Ĉu forigi \"%1\" el la grupo %2?"
+  },
+  "Remove '%1' from your icon folder?": {
+    "Remove '%1' from your icon folder?": ""
   },
   "Remove Shortcut?": {
     "Remove Shortcut?": "Ĉu forigi ŝparvojon?"
@@ -6830,8 +8145,20 @@
   "Remove admin": {
     "Remove admin": "Forigi administranton"
   },
+  "Remove all shortcuts": {
+    "Remove all shortcuts": ""
+  },
   "Remove condition": {
     "Remove condition": ""
+  },
+  "Remove cursor theme": {
+    "Remove cursor theme": ""
+  },
+  "Remove every global shortcut %1 has registered?": {
+    "Remove every global shortcut %1 has registered?": ""
+  },
+  "Remove from folder": {
+    "Remove from folder": ""
   },
   "Remove from recent colors": {
     "Remove from recent colors": ""
@@ -6841,6 +8168,12 @@
   },
   "Remove greeter login access": {
     "Remove greeter login access": "Forigi salutan aliron"
+  },
+  "Remove icon theme": {
+    "Remove icon theme": ""
+  },
+  "Remove its include from your compositor config by hand.": {
+    "Remove its include from your compositor config by hand.": ""
   },
   "Remove match": {
     "Remove match": "Forigi matĉon"
@@ -6869,6 +8202,9 @@
   "Rename Workspace": {
     "Rename Workspace": "Renomi laborspacon"
   },
+  "Render control": {
+    "Render control": ""
+  },
   "Renderer": {
     "Renderer": "Bildigilo"
   },
@@ -6893,14 +8229,29 @@
   "Repeats while the key is held": {
     "Repeats while the key is held": "Ripetiĝas dum la klavo estas tenata"
   },
+  "Replace": {
+    "Replace": ""
+  },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "Anstataŭigi montratan aranĝetikedon per propra teksto, ekz. \"am-phonetic-alt\" → \"am\""
+  },
+  "Replace cursor theme": {
+    "Replace cursor theme": ""
+  },
+  "Replace icon theme": {
+    "Replace icon theme": ""
+  },
+  "Replace settings of profile \"%1\"?": {
+    "Replace settings of profile \"%1\"?": ""
   },
   "Replacement": {
     "Replacement": "Anstataŭigo"
   },
   "Report": {
     "Report": "Raporti"
+  },
+  "Required": {
+    "Required": ""
   },
   "Required plugin: %1": {
     "Required plugin: %1": ""
@@ -6947,8 +8298,14 @@
   "Reset Size": {
     "Reset Size": "Rekomencigi grandon"
   },
+  "Reset to %1": {
+    "Reset to %1": ""
+  },
   "Reset to default": {
     "Reset to default": "Restarigi al defaŭlta"
+  },
+  "Resident": {
+    "Resident": ""
   },
   "Resize on border": {
     "Resize on border": "Regrandigi sur Limo"
@@ -6958,6 +8315,15 @@
   },
   "Resolution, position, scale": {
     "Resolution, position, scale": "Distingivo, pozicio, skalo"
+  },
+  "Resources": {
+    "Resources": ""
+  },
+  "Response time": {
+    "Response time": ""
+  },
+  "Restart": {
+    "Restart": ""
   },
   "Restart DMS": {
     "Restart DMS": "Restartigi DMS"
@@ -6971,11 +8337,17 @@
   "Resume": {
     "Resume": "Daŭrigi"
   },
+  "Resume drawing": {
+    "Resume drawing": ""
+  },
   "Retention": {
     "Retention": "Konservoperiodo"
   },
   "Retry": {
     "Retry": "Reprovi"
+  },
+  "Reuses the compiled interface from the last start": {
+    "Reuses the compiled interface from the last start": ""
   },
   "Reverse scroll direction": {
     "Reverse scroll direction": "Inversigi rulumdirekton"
@@ -6983,8 +8355,8 @@
   "Revert": {
     "Revert": "Malfari"
   },
-  "Review the current bindings before saving this edit.": {
-    "Review the current bindings before saving this edit.": "Reviziu la nunajn ligojn antaŭ ol konservi ĉi tiun redakton."
+  "Revision": {
+    "Revision": ""
   },
   "Right": {
     "Right": "Dekstre"
@@ -7037,8 +8409,17 @@
   "Rounded": {
     "Rounded": "Rondigita"
   },
+  "Rounded screen corners": {
+    "Rounded screen corners": ""
+  },
+  "Rounded square": {
+    "Rounded square": ""
+  },
   "Route Bluetooth headset controls to the active DMS media player": {
     "Route Bluetooth headset controls to the active DMS media player": "Direkti regilojn de Bluetooth-aŭdilo al la aktiva aŭdvidaĵa ludilo de DMS"
+  },
+  "Routes": {
+    "Routes": ""
   },
   "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": {
     "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": ""
@@ -7064,11 +8445,20 @@
   "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": {
     "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": "Reguloj trovitaj en via kompostista agordo. "
   },
+  "Run %1 in a terminal.": {
+    "Run %1 in a terminal.": ""
+  },
+  "Run %1 to create it before changing these settings.": {
+    "Run %1 to create it before changing these settings.": ""
+  },
   "Run Again": {
     "Run Again": "Lanĉi denove"
   },
   "Run DMS templates": {
     "Run DMS templates": "Lanĉi DMS-ŝablonojn"
+  },
+  "Run Tailscale SSH server": {
+    "Run Tailscale SSH server": ""
   },
   "Run a program (e.g., firefox, kitty)": {
     "Run a program (e.g., firefox, kitty)": "Lanĉi programon (ekz., firefox, kitty)"
@@ -7078,6 +8468,9 @@
   },
   "Run an external command on each wallpaper change and merge its JSON palette into %1 under a namespace, so templates can use e.g. %2. The command receives the wallpaper as %3 and the mode as %4.": {
     "Run an external command on each wallpaper change and merge its JSON palette into %1 under a namespace, so templates can use e.g. %2. The command receives the wallpaper as %3 and the mode as %4.": ""
+  },
+  "Run as exit node": {
+    "Run as exit node": ""
   },
   "Run full sync": {
     "Run full sync": "Ruli plenan sinkronigon"
@@ -7091,6 +8484,9 @@
   "Running apps": {
     "Running apps": "Lanĉitaj aplikaĵoj"
   },
+  "Running for": {
+    "Running for": ""
+  },
   "Running greeter sync...": {
     "Running greeter sync...": "Rulante sinkronigon de salutekrano…"
   },
@@ -7100,11 +8496,17 @@
   "Runs in a terminal.": {
     "Runs in a terminal.": "Ruliĝas en terminalo."
   },
+  "Runs past the end": {
+    "Runs past the end": ""
+  },
   "Runs programs on your computer": {
     "Runs programs on your computer": ""
   },
   "Runs shell commands": {
     "Runs shell commands": ""
+  },
+  "Runtime": {
+    "Runtime": ""
   },
   "S": {
     "S": "S"
@@ -7121,11 +8523,11 @@
   "SE": {
     "SE": "SO"
   },
-  "SSID": {
-    "SSID": "SSID"
-  },
   "SW": {
     "SW": "SU"
+  },
+  "Same as workspace change": {
+    "Same as workspace change": ""
   },
   "Satellites": {
     "Satellites": "Satelitoj"
@@ -7154,11 +8556,17 @@
   "Save credentials": {
     "Save credentials": "Konservi salutilojn"
   },
-  "Save or discard the current edit before editing another shortcut.": {
-    "Save or discard the current edit before editing another shortcut.": "Konservu aŭ forĵetu la nunan redakton antaŭ ol redakti alian fulmklavon."
+  "Save location, format, capture behavior": {
+    "Save location, format, capture behavior": ""
   },
   "Save password": {
     "Save password": "Konservi pasvorton"
+  },
+  "Save permanently": {
+    "Save permanently": ""
+  },
+  "Save to file": {
+    "Save to file": ""
   },
   "Save your work first. Open apps will close.": {
     "Save your work first. Open apps will close.": ""
@@ -7183,6 +8591,9 @@
   },
   "Saves its state": {
     "Saves its state": ""
+  },
+  "Saving": {
+    "Saving": ""
   },
   "Saving...": {
     "Saving...": "Konservante..."
@@ -7211,6 +8622,9 @@
   "Schedule, sunset, wallpaper brightness": {
     "Schedule, sunset, wallpaper brightness": "Horaro, sunsubiro, brileco de fonbildo"
   },
+  "Scheduling": {
+    "Scheduling": ""
+  },
   "Science": {
     "Science": "Scienco"
   },
@@ -7223,11 +8637,17 @@
   "Screen time": {
     "Screen time": "Ekrantempo"
   },
+  "Screen time & limits": {
+    "Screen time & limits": ""
+  },
   "Screen time and app limits": {
     "Screen time and app limits": "Ekrantempo kaj aplikaĵaj limoj"
   },
   "Screen time history": {
     "Screen time history": "Historio de ekrantempo"
+  },
+  "Screenshot": {
+    "Screenshot": ""
   },
   "Screenshot unavailable": {
     "Screenshot unavailable": "Ekrankopio nedisponebla"
@@ -7241,8 +8661,26 @@
   "Scroll GitHub": {
     "Scroll GitHub": "Ruli GitHub-on"
   },
+  "Scroll capture interval": {
+    "Scroll capture interval": ""
+  },
+  "Scroll in the empty space next to the island and satellite widgets": {
+    "Scroll in the empty space next to the island and satellite widgets": ""
+  },
+  "Scroll in the gap between the bar and the display edge": {
+    "Scroll in the gap between the bar and the display edge": ""
+  },
+  "Scroll lyrics": {
+    "Scroll lyrics": ""
+  },
   "Scroll method": {
     "Scroll method": "Ruluma metodo"
+  },
+  "Scroll on empty strip": {
+    "Scroll on empty strip": ""
+  },
+  "Scroll shadows": {
+    "Scroll shadows": ""
   },
   "Scroll song title": {
     "Scroll song title": "Ruli kantotitolon"
@@ -7270,6 +8708,9 @@
   },
   "Search devices...": {
     "Search devices...": "Serĉu aparatojn..."
+  },
+  "Search domains": {
+    "Search domains": ""
   },
   "Search or press a shortcut...": {
     "Search or press a shortcut...": ""
@@ -7310,6 +8751,12 @@
   "Sections": {
     "Sections": "Sekcioj"
   },
+  "Sector size": {
+    "Sector size": ""
+  },
+  "Secure Boot": {
+    "Secure Boot": ""
+  },
   "Secured": {
     "Secured": "Sekurigita"
   },
@@ -7346,14 +8793,14 @@
   "Select": {
     "Select": "Elekti"
   },
+  "Select All": {
+    "Select All": ""
+  },
   "Select Application": {
     "Select Application": "Elekti aplikaĵon"
   },
   "Select Custom Theme": {
     "Select Custom Theme": "Elekti propran etoson"
-  },
-  "Select Dock Launcher Logo": {
-    "Select Dock Launcher Logo": "Elekti emblemon de dok-lanĉilo"
   },
   "Select Dot Icon": {
     "Select Dot Icon": ""
@@ -7400,6 +8847,9 @@
   "Select network": {
     "Select network": "Elekti reton"
   },
+  "Select settings to import": {
+    "Select settings to import": ""
+  },
   "Selected image file not found.": {
     "Selected image file not found.": "Elektita bild-dosiero ne estis trovita."
   },
@@ -7408,6 +8858,12 @@
   },
   "Sends the playing track, artist and album name to enabled lyrics providers": {
     "Sends the playing track, artist and album name to enabled lyrics providers": "Sendas la ludatan trakon, artiston kaj albumnomon al ebligitaj tekstaj provizantoj"
+  },
+  "Sensors": {
+    "Sensors": ""
+  },
+  "Sent since boot": {
+    "Sent since boot": ""
   },
   "Separate": {
     "Separate": "apartigi"
@@ -7421,9 +8877,6 @@
   "Separate light and dark": {
     "Separate light and dark": "Apartigi helan kaj malhelan"
   },
-  "Separate light and dark themes": {
-    "Separate light and dark themes": "Apartaj helaj kaj malhelaj etosoj"
-  },
   "Separate per display": {
     "Separate per display": "Apartigi por ĉiu ekrano"
   },
@@ -7433,8 +8886,17 @@
   "Separator": {
     "Separator": "Dividilo"
   },
+  "Serial number": {
+    "Serial number": ""
+  },
   "Server": {
     "Server": "Servilo"
+  },
+  "Server is not verified without a CA certificate": {
+    "Server is not verified without a CA certificate": ""
+  },
+  "Service": {
+    "Service": ""
   },
   "Session": {
     "Session": "Seanco"
@@ -7444,6 +8906,9 @@
   },
   "Session switching requires loginctl/elogind": {
     "Session switching requires loginctl/elogind": ""
+  },
+  "Set by activity": {
+    "Set by activity": ""
   },
   "Set custom device name": {
     "Set custom device name": "Agordi propran aparat-nomon"
@@ -7456,9 +8921,6 @@
   },
   "Set custom names for your audio output devices": {
     "Set custom names for your audio output devices": "Agordi proprajn nomojn por viaj sonaj eligaj aparatoj"
-  },
-  "Set limit": {
-    "Set limit": "Agordi limon"
   },
   "Set notification rules": {
     "Set notification rules": "Agordi sciigajn regulojn"
@@ -7487,8 +8949,17 @@
   "Settings are read-only. Changes will not persist.": {
     "Settings are read-only. Changes will not persist.": "Agordoj estas nur-legeblaj. Ŝanĝoj ne persistos."
   },
+  "Settings version": {
+    "Settings version": ""
+  },
+  "Setuid": {
+    "Setuid": ""
+  },
   "Setup": {
     "Setup": "Agordo"
+  },
+  "Shaded icons": {
+    "Shaded icons": ""
   },
   "Shadow": {
     "Shadow": "Ombro"
@@ -7499,17 +8970,35 @@
   "Shadows": {
     "Shadows": "Ombroj"
   },
+  "Shape of the album cover in the pill": {
+    "Shape of the album cover in the pill": ""
+  },
   "Shapes use the %1 theme's colors": {
     "Shapes use the %1 theme's colors": "Formoj uzas la kolorojn de la etoso %1"
   },
   "Share gamma control settings": {
     "Share gamma control settings": "Dividi gama-regajn agordojn"
   },
+  "Share input state": {
+    "Share input state": ""
+  },
+  "Shared": {
+    "Shared": ""
+  },
+  "Shared memory": {
+    "Shared memory": ""
+  },
   "Shared shortcuts": {
     "Shared shortcuts": "Kunhavataj fulmklavoj"
   },
+  "Sheet": {
+    "Sheet": ""
+  },
   "Shell": {
     "Shell": "Ŝelo"
+  },
+  "Shell animations": {
+    "Shell animations": ""
   },
   "Shift+Enter to copy": {
     "Shift+Enter to copy": "Shift+Enter por kopii"
@@ -7520,11 +9009,29 @@
   "Short": {
     "Short": "Mallonga"
   },
+  "Short break": {
+    "Short break": ""
+  },
+  "Short break duration": {
+    "Short break duration": ""
+  },
+  "Short break in %1": {
+    "Short break in %1": ""
+  },
+  "Short break interval": {
+    "Short break interval": ""
+  },
+  "Short breaks before long break": {
+    "Short breaks before long break": ""
+  },
   "Shortcut": {
     "Shortcut": "Klavkombino"
   },
   "Shortcut (%1)": {
     "Shortcut (%1)": "Mallongigo (%1)"
+  },
+  "Shortcut hints": {
+    "Shortcut hints": ""
   },
   "Shortcuts": {
     "Shortcuts": "Mallongigoj"
@@ -7532,11 +9039,17 @@
   "Shortcuts (%1)": {
     "Shortcuts (%1)": "Mallongigoj (%1)"
   },
+  "Shortcuts apps use from any window": {
+    "Shortcuts apps use from any window": ""
+  },
   "Shortcuts, keyboard, mouse": {
     "Shortcuts, keyboard, mouse": "Fulmklavoj, klavaro, muso"
   },
   "Shortens the bar at both ends": {
     "Shortens the bar at both ends": "Mallongigas la breton ĉe ambaŭ finaĵoj"
+  },
+  "Shorter": {
+    "Shorter": ""
   },
   "Show": {
     "Show": "Montri"
@@ -7544,8 +9057,11 @@
   "Show \"config reloaded\" toast": {
     "Show \"config reloaded\" toast": "Montri sciigeton «agordo reŝargita»"
   },
-  "Show I/O": {
-    "Show I/O": "Montri eneligon"
+  "Show AM/PM": {
+    "Show AM/PM": ""
+  },
+  "Show Edit widgets in app context menu": {
+    "Show Edit widgets in app context menu": ""
   },
   "Show Line Numbers": {
     "Show Line Numbers": "Montri liniajn numerojn"
@@ -7558,6 +9074,18 @@
   },
   "Show all tags": {
     "Show all tags": "Montri ĉiujn etikedojn"
+  },
+  "Show an icon and title in the island; keep the original notification in the notification center": {
+    "Show an icon and title in the island; keep the original notification in the notification center": ""
+  },
+  "Show app descriptions": {
+    "Show app descriptions": ""
+  },
+  "Show app icons": {
+    "Show app icons": ""
+  },
+  "Show app name": {
+    "Show app name": ""
   },
   "Show apps": {
     "Show apps": "Montri aplikaĵojn"
@@ -7579,9 +9107,6 @@
   },
   "Show device": {
     "Show device": "Montri aparaton"
-  },
-  "Show device name": {
-    "Show device name": "Montri nomon de aparato"
   },
   "Show discharge rate": {
     "Show discharge rate": "Montri malŝargrapidon"
@@ -7628,6 +9153,9 @@
   "Show in dock": {
     "Show in dock": "Montri en doko"
   },
+  "Show input method info on switch": {
+    "Show input method info on switch": ""
+  },
   "Show lock": {
     "Show lock": "Montri ŝloson"
   },
@@ -7642,6 +9170,9 @@
   },
   "Show mount path": {
     "Show mount path": "Montru montovojon"
+  },
+  "Show notification": {
+    "Show notification": ""
   },
   "Show occupied only": {
     "Show occupied only": "Montri nur okupitajn"
@@ -7658,6 +9189,9 @@
   "Show on overview only": {
     "Show on overview only": "Montri nur sur superrigardo"
   },
+  "Show on/off indicators": {
+    "Show on/off indicators": ""
+  },
   "Show package source badges": {
     "Show package source badges": "Montri insignojn de pakaĵfontoj"
   },
@@ -7666,6 +9200,9 @@
   },
   "Show power off": {
     "Show power off": "Montri malŝalton"
+  },
+  "Show preedit in application": {
+    "Show preedit in application": ""
   },
   "Show readings": {
     "Show readings": "Montri mezurojn"
@@ -7678,6 +9215,9 @@
   },
   "Show restart DMS": {
     "Show restart DMS": "Montri restartigon de DMS"
+  },
+  "Show running apps": {
+    "Show running apps": ""
   },
   "Show scratchpads": {
     "Show scratchpads": "Montri notblokojn"
@@ -7700,14 +9240,14 @@
   "Show switch user": {
     "Show switch user": "Montru Ŝanĝi Uzanton"
   },
-  "Show temperature": {
-    "Show temperature": "Montri temperaturon"
-  },
   "Show the battery briefly when power is connected or removed": {
     "Show the battery briefly when power is connected or removed": "Montri la baterion mallonge kiam kurento estas konektita aŭ malkonektita"
   },
-  "Show trend": {
-    "Show trend": "Montri tendencon"
+  "Show the text being composed inside the app instead of the candidate window": {
+    "Show the text being composed inside the app instead of the candidate window": ""
+  },
+  "Show time zone": {
+    "Show time zone": ""
   },
   "Show upgrade in a window": {
     "Show upgrade in a window": "Montri ĝisdatigon en fenestro"
@@ -7727,6 +9267,12 @@
   "Show window": {
     "Show window": "Montri fenestron"
   },
+  "Show window title": {
+    "Show window title": ""
+  },
+  "Show workspace changes in the island instead of the regular OSD": {
+    "Show workspace changes in the island instead of the regular OSD": ""
+  },
   "Shown only while the microphone, camera or screen sharing is in use": {
     "Shown only while the microphone, camera or screen sharing is in use": "Montrata nur dum mikrofono, fotilo aŭ ekrana kunhavigo estas uzata"
   },
@@ -7741,6 +9287,9 @@
   },
   "Shows only windows from the dock's own display": {
     "Shows only windows from the dock's own display": "Montras nur fenestrojn de la propra ekrano de la doko"
+  },
+  "Shows the dashboard tab bar instead of the sheet handle": {
+    "Shows the dashboard tab bar instead of the sheet handle": ""
   },
   "Shows the line being sung instead of the title and artist while synced lyrics are available": {
     "Shows the line being sung instead of the title and artist while synced lyrics are available": "Montras la kantatan linion anstataŭ la titolon kaj artiston kiam sinkronigitaj tekstoj estas haveblaj"
@@ -7790,14 +9339,26 @@
   "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": {
     "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": "Preterpasu la salutan pasvorton post lanĉo ĝis vi elsaluti. "
   },
+  "Skipped": {
+    "Skipped": ""
+  },
   "Slanted": {
     "Slanted": "Oblikva"
+  },
+  "Sleeping": {
+    "Sleeping": ""
   },
   "Slide the bar away over fullscreen applications. Move the pointer to the screen edge to reveal it.": {
     "Slide the bar away over fullscreen applications. Move the pointer to the screen edge to reveal it.": ""
   },
   "Slideout": {
     "Slideout": "Glitilo"
+  },
+  "Slots used": {
+    "Slots used": ""
+  },
+  "Slowdown": {
+    "Slowdown": ""
   },
   "Small": {
     "Small": "Malgranda"
@@ -7811,6 +9372,12 @@
   "Smart split": {
     "Smart split": "Inteligenta divido"
   },
+  "Smart suppression": {
+    "Smart suppression": ""
+  },
+  "Smart suppression, sound and media": {
+    "Smart suppression, sound and media": ""
+  },
   "Smartcard Authentication": {
     "Smartcard Authentication": "Blat-karta aŭtentigo"
   },
@@ -7823,8 +9390,17 @@
   "Snap": {
     "Snap": "Alglui"
   },
+  "Snooze": {
+    "Snooze": ""
+  },
+  "Snoozed": {
+    "Snoozed": ""
+  },
   "Snow": {
     "Snow": "Neĝo"
+  },
+  "Sockets": {
+    "Sockets": ""
   },
   "Soft reboot": {
     "Soft reboot": "Milda restartigo"
@@ -7844,6 +9420,9 @@
   "Solid": {
     "Solid": "Solida"
   },
+  "Some options are only available in fcitx5-configtool: %1": {
+    "Some options are only available in fcitx5-configtool: %1": ""
+  },
   "Some plugins require a newer version of DMS:": {
     "Some plugins require a newer version of DMS:": "Iuj kromprogramoj postulas pli novan version de DMS:"
   },
@@ -7858,6 +9437,9 @@
   },
   "Sound & media": {
     "Sound & media": "Sono kaj aŭdvidaĵo"
+  },
+  "Sound alerts": {
+    "Sound alerts": ""
   },
   "Sound theme": {
     "Sound theme": "Son-etoso"
@@ -7874,6 +9456,12 @@
   "Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.": {
     "Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.": "Fontoj por kromprogramoj kaj etosoj. Registroj estas git-deponejoj kun dosierujo plugins/ aŭ themes/."
   },
+  "Space reserved for editing\nFinish to apply the selected height.": {
+    "Space reserved for editing\nFinish to apply the selected height.": ""
+  },
+  "Space reserved for stable page height": {
+    "Space reserved for stable page height": ""
+  },
   "Space-separated; {image} and {mode} are substituted": {
     "Space-separated; {image} and {mode} are substituted": "Spaco-apartigitaj; {image} kaj {mode} estas anstataŭigitaj"
   },
@@ -7886,6 +9474,9 @@
   "Spacious": {
     "Spacious": ""
   },
+  "Spare blocks left": {
+    "Spare blocks left": ""
+  },
   "Speaker settings": {
     "Speaker settings": "Laŭtparolilaj agordoj"
   },
@@ -7897,6 +9488,15 @@
   },
   "Speed, scrolling, tap to click": {
     "Speed, scrolling, tap to click": "Rapido, rulumado, frapeto por alklako"
+  },
+  "Spin": {
+    "Spin": ""
+  },
+  "Spin-up time": {
+    "Spin-up time": ""
+  },
+  "Spinning Record": {
+    "Spinning Record": ""
   },
   "Split direction follows the cursor position in the window": {
     "Split direction follows the cursor position in the window": "Divida direkto sekvas la kursoran pozicion en la fenestro"
@@ -7934,8 +9534,14 @@
   "Square": {
     "Square": "Kvadrata"
   },
+  "Squircle": {
+    "Squircle": ""
+  },
   "Stable": {
     "Stable": "Stabila"
+  },
+  "Stable privacy": {
+    "Stable privacy": ""
   },
   "Stack": {
     "Stack": "Stako"
@@ -7955,6 +9561,15 @@
   "Start typing your notes here...": {
     "Start typing your notes here...": "Ek-tajpu viajn notojn ĉi tie..."
   },
+  "Start with the input method on instead of the plain keyboard": {
+    "Start with the input method on instead of the plain keyboard": ""
+  },
+  "Start/stop count": {
+    "Start/stop count": ""
+  },
+  "Started": {
+    "Started": ""
+  },
   "Starting hotspot...": {
     "Starting hotspot...": "Startigante retkaptejon..."
   },
@@ -7967,8 +9582,20 @@
   "Startup Behavior": {
     "Startup Behavior": "Lanĉa konduto"
   },
+  "Startup cache": {
+    "Startup cache": ""
+  },
   "State": {
     "State": "Stato"
+  },
+  "Statistics": {
+    "Statistics": ""
+  },
+  "Statistics & testing": {
+    "Statistics & testing": ""
+  },
+  "Stay awake with the lid closed": {
+    "Stay awake with the lid closed": ""
   },
   "Stay focused": {
     "Stay focused": ""
@@ -7976,11 +9603,20 @@
   "Stays visible while the workspace has no windows": {
     "Stays visible while the workspace has no windows": "Restas videbla dum la laborspaco havas neniujn fenestrojn"
   },
+  "Stock %1 animations": {
+    "Stock %1 animations": ""
+  },
   "Stop": {
     "Stop": "Haltigi"
   },
   "Stop ignoring %1": {
     "Stop ignoring %1": "Ĉesi malatenti %1"
+  },
+  "Stop managing": {
+    "Stop managing": ""
+  },
+  "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": {
+    "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": ""
   },
   "Stopped": {
     "Stopped": "Haltigita"
@@ -7991,8 +9627,14 @@
   "Stopping": {
     "Stopping": "Haltigante"
   },
+  "Stopping...": {
+    "Stopping...": ""
+  },
   "Stops syncing your DMS settings to the greeter. Set up links them again.": {
     "Stops syncing your DMS settings to the greeter. Set up links them again.": "Ĉesas sinkronigi viajn DMS-agordojn al la salutekrano. Agordi ligos ilin denove."
+  },
+  "Storage": {
+    "Storage": ""
   },
   "Stretch": {
     "Stretch": "Streĉi"
@@ -8009,11 +9651,23 @@
   "Style, search, hidden apps": {
     "Style, search, hidden apps": "Stilo, serĉo, kaŝitaj aplikaĵoj"
   },
+  "Style, speed, bounce": {
+    "Style, speed, bounce": ""
+  },
   "Styles outside of Default use more GPU": {
     "Styles outside of Default use more GPU": ""
   },
+  "Subnet routes": {
+    "Subnet routes": ""
+  },
   "Success": {
     "Success": "Sukceso"
+  },
+  "Suffix": {
+    "Suffix": ""
+  },
+  "Summarize matching notifications": {
+    "Summarize matching notifications": ""
   },
   "Summary": {
     "Summary": "Resumo"
@@ -8027,14 +9681,14 @@
   "Sun": {
     "Sun": "Suno"
   },
+  "Sunny": {
+    "Sunny": ""
+  },
   "Sunrise": {
     "Sunrise": "Sunleviĝo"
   },
   "Sunset": {
     "Sunset": "Sunsubiro"
-  },
-  "Super + Space": {
-    "Super + Space": "Super + Spaco"
   },
   "Support DMS": {
     "Support DMS": ""
@@ -8042,8 +9696,14 @@
   "Suppress duplicates": {
     "Suppress duplicates": "Subpremi duoblaĵojn"
   },
+  "Suppress during meetings": {
+    "Suppress during meetings": ""
+  },
   "Suppress events": {
     "Suppress events": ""
+  },
+  "Suppress in fullscreen": {
+    "Suppress in fullscreen": ""
   },
   "Surface": {
     "Surface": "Surfaco"
@@ -8081,6 +9741,9 @@
   "Suspend then hibernate": {
     "Suspend then hibernate": "Dormeti poste pasivigi"
   },
+  "Swallow focus click": {
+    "Swallow focus click": ""
+  },
   "Swap": {
     "Swap": "Permuto"
   },
@@ -8090,8 +9753,17 @@
   "Sway website": {
     "Sway website": "Retejo de Sway"
   },
+  "Swaying Square": {
+    "Swaying Square": ""
+  },
   "Switch between display configurations": {
     "Switch between display configurations": "Ŝanĝu inter ekranaj agordoj"
+  },
+  "Switch between saved setups": {
+    "Switch between saved setups": ""
+  },
+  "Switch between the first input method and the active one": {
+    "Switch between the first input method and the active one": ""
   },
   "Switch layout shortcut": {
     "Switch layout shortcut": "Fulmklavo por ŝanĝi aranĝon"
@@ -8102,17 +9774,26 @@
   "Switches to power saver at the low battery threshold": {
     "Switches to power saver at the low battery threshold": "Ŝanĝas al energiŝparilo ĉe la sojlo de malalta baterio"
   },
+  "Switches workspaces": {
+    "Switches workspaces": ""
+  },
+  "Switches workspaces (reversed)": {
+    "Switches workspaces (reversed)": ""
+  },
+  "Switching to the current workspace returns to the previous one": {
+    "Switching to the current workspace returns to the previous one": ""
+  },
   "Symbol": {
     "Symbol": ""
   },
   "Sync": {
     "Sync": "Sinkronigi"
   },
+  "Sync changes to this profile": {
+    "Sync changes to this profile": ""
+  },
   "Sync completed successfully.": {
     "Sync completed successfully.": "Sinkronigo finiĝis sukcese."
-  },
-  "Sync failed": {
-    "Sync failed": "Sinkronigo malsukcesis"
   },
   "Sync failed in background mode. Trying terminal mode so you can authenticate interactively.": {
     "Sync failed in background mode. Trying terminal mode so you can authenticate interactively.": "Sinkronigo malsukcesis en fona reĝimo. Provante terminalan reĝimon por ke vi povu aŭtentigi interage."
@@ -8123,9 +9804,6 @@
   "Sync needs sudo authentication. Opening terminal so you can use password or fingerprint.": {
     "Sync needs sudo authentication. Opening terminal so you can use password or fingerprint.": "Sinkronigo bezonas sudo-aŭtentigon. Malfermas terminalon por ke vi povu uzi pasvorton aŭ fingrospuron."
   },
-  "Sync popouts and modals": {
-    "Sync popouts and modals": "Sinkronigi ŝprucaĵojn kaj modalojn"
-  },
   "Sync position across displays": {
     "Sync position across displays": "Sinkronigi pozicion trans ekranoj"
   },
@@ -8133,7 +9811,7 @@
     "Sync with portal": "Sinkronigi kun portalo"
   },
   "Synchronized": {
-    "Synchronized": "Sinkronigita"
+    "Synchronized": ""
   },
   "Syncing...": {
     "Syncing...": "Sinkronigante..."
@@ -8141,14 +9819,14 @@
   "System & integrations": {
     "System & integrations": "Sistemo kaj integriĝoj"
   },
-  "System Information": {
-    "System Information": "Sistem-informoj"
-  },
   "System Monitor": {
     "System Monitor": "Sistem-monitoro"
   },
   "System Monitor Unavailable": {
     "System Monitor Unavailable": "Sistem-monitoro ne disponeblas"
+  },
+  "System bell": {
+    "System bell": ""
   },
   "System check": {
     "System check": "Sistem-kontrolo"
@@ -8162,6 +9840,9 @@
   "System packages": {
     "System packages": "Sistemaj pakaĵoj"
   },
+  "System report": {
+    "System report": ""
+  },
   "System sound theme and events": {
     "System sound theme and events": "Sistema sonetoso kaj eventoj"
   },
@@ -8174,6 +9855,9 @@
   "System theme toggle": {
     "System theme toggle": "Sistemo-etosa ŝaltilo"
   },
+  "System time": {
+    "System time": ""
+  },
   "System tray": {
     "System tray": "Sistemo-pleto"
   },
@@ -8183,11 +9867,20 @@
   "Systemd override generated": {
     "Systemd override generated": "Systemd Override generita"
   },
+  "Systemd unit": {
+    "Systemd unit": ""
+  },
   "Tab": {
     "Tab": "Langeto"
   },
   "Table": {
     "Table": "Tabelo"
+  },
+  "Tablet": {
+    "Tablet": ""
+  },
+  "Tablet input": {
+    "Tablet input": ""
   },
   "Tabs": {
     "Tabs": "Langetoj"
@@ -8216,6 +9909,9 @@
   "Tailscale not available": {
     "Tailscale not available": "Vostoskalo ne havebla"
   },
+  "Take screenshot": {
+    "Take screenshot": ""
+  },
   "Tap and drag": {
     "Tap and drag": "Frapeti kaj treni"
   },
@@ -8231,6 +9927,9 @@
   "Teal": {
     "Teal": "Bluverda"
   },
+  "Temp": {
+    "Temp": ""
+  },
   "Temperature": {
     "Temperature": "Temperaturo"
   },
@@ -8243,20 +9942,23 @@
   "Terminal fallback failed. Install one of the supported terminal emulators or run '%1' manually.": {
     "Terminal fallback failed. Install one of the supported terminal emulators or run '%1' manually.": ""
   },
-  "Terminal fallback opened. Complete authentication there; it will close automatically when done.": {
-    "Terminal fallback opened. Complete authentication there; it will close automatically when done.": "Terminala retropaŝo malfermiĝis. Plenumu aŭtentigon tie; ĝi fermiĝos aŭtomate kiam finite."
-  },
   "Terminal opened. Complete authentication there; it will close automatically when done.": {
     "Terminal opened. Complete authentication there; it will close automatically when done.": "Terminalo malfermiĝis. Plenumu aŭtentigon tie; ĝi fermiĝos aŭtomate kiam finite."
   },
   "Terminals always dark": {
     "Terminals always dark": "Terminaloj ĉiam malhelaj"
   },
+  "Terminals and file managers paste the saved file": {
+    "Terminals and file managers paste the saved file": ""
+  },
   "Tertiary": {
     "Tertiary": "triaranga"
   },
   "Tertiary Container": {
     "Tertiary Container": "Terciara Ujo"
+  },
+  "Test alert sound": {
+    "Test alert sound": ""
   },
   "Test connection": {
     "Test connection": "Testi konekton"
@@ -8266,6 +9968,9 @@
   },
   "Test page sent to printer": {
     "Test page sent to printer": "Testpaĝo sendita al la presilo"
+  },
+  "Testing & preview": {
+    "Testing & preview": ""
   },
   "Testing...": {
     "Testing...": "Testante..."
@@ -8279,14 +9984,14 @@
   "Text editor": {
     "Text editor": "Tekstredaktilo"
   },
+  "Text rendering": {
+    "Text rendering": ""
+  },
   "Text style": {
     "Text style": "Teksta stilo"
   },
   "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": {
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": ""
-  },
-  "The Aqueous operation failed.": {
-    "The Aqueous operation failed.": "La operacio de Aqueous malsukcesis."
   },
   "The Control Center opens at the cursor instead of its widget": {
     "The Control Center opens at the cursor instead of its widget": ""
@@ -8300,8 +10005,8 @@
   "The Island takes its place on this bar": {
     "The Island takes its place on this bar": ""
   },
-  "The WiFi adapter could not start access point mode.": {
-    "The WiFi adapter could not start access point mode.": "La vifia adaptilo ne povis startigi alirpunktan reĝimon."
+  "The Wi-Fi adapter could not start access point mode.": {
+    "The Wi-Fi adapter could not start access point mode.": ""
   },
   "The arrow points in the direction the wind is blowing. The label shows where it comes from.": {
     "The arrow points in the direction the wind is blowing. The label shows where it comes from.": "La sago indikas la direkton en kiu la vento blovas. La etikedo montras de kie ĝi venas."
@@ -8309,14 +10014,17 @@
   "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": {
     "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": ""
   },
-  "The compositor session changed. Discard this edit before starting a new one.": {
-    "The compositor session changed. Discard this edit before starting a new one.": "La kunmetila seanco ŝanĝiĝis. Forĵetu ĉi tiun redakton antaŭ ol komenci novan."
+  "The click that focuses a window does not reach the app": {
+    "The click that focuses a window does not reach the app": ""
   },
   "The custom command used when attaching to sessions (receives the session name as the first argument)": {
     "The custom command used when attaching to sessions (receives the session name as the first argument)": "La propra komando uzata kiam oni aligas al seancoj (ricevas la seanc-nomon kiel la unuan argumenton)"
   },
   "The direction label shows where the wind comes from.": {
     "The direction label shows where the wind comes from.": "La direkta etikedo montras de kie la vento venas."
+  },
+  "The fcitx5 popup. The shell's OSD toggle is in the OSD settings.": {
+    "The fcitx5 popup. The shell's OSD toggle is in the OSD settings.": ""
   },
   "The fill shows relative humidity. The badge shows the dew point temperature.": {
     "The fill shows relative humidity. The badge shows the dew point temperature.": "La plenigo montras relativan humidecon. La insigno montras la rosopunktan temperaturon."
@@ -8342,14 +10050,11 @@
   "The login screen stops following your DMS theme, wallpaper, widgets and settings. greetd, authentication and other users are not affected.": {
     "The login screen stops following your DMS theme, wallpaper, widgets and settings. greetd, authentication and other users are not affected.": "La salutekrano ĉesas sekvi viajn DMS-etoson, fonbildon, fenestraĵojn kaj agordojn. greetd, aŭtentigo kaj aliaj uzantoj ne estas tuŝataj."
   },
-  "The new shortcut is already in use. Choose another shortcut.": {
-    "The new shortcut is already in use. Choose another shortcut.": "La nova fulmklavo jam estas uzata. Elektu alian fulmklavon."
+  "The new profile uses your current settings for the groups selected below": {
+    "The new profile uses your current settings for the groups selected below": ""
   },
-  "The original shortcut changed. Refresh and review your edit.": {
-    "The original shortcut changed. Refresh and review your edit.": "La origina fulmklavo ŝanĝiĝis. Aktualigu kaj reviziu vian redakton."
-  },
-  "The original shortcut was removed. Discard this edit or add a new shortcut.": {
-    "The original shortcut was removed. Discard this edit or add a new shortcut.": "La origina fulmklavo estis forigita. Forĵetu ĉi tiun redakton aŭ aldonu novan fulmklavon."
+  "The next enabled provider is used when one fails.": {
+    "The next enabled provider is used when one fails.": ""
   },
   "The quick brown fox jumps over the lazy dog": {
     "The quick brown fox jumps over the lazy dog": "La lerta bruna vulpo saltas super la lican hundon"
@@ -8360,17 +10065,8 @@
   "The rest open the bar's own popouts": {
     "The rest open the bar's own popouts": "La ceteraj malfermas la proprajn bretajn ŝprucaĵojn"
   },
-  "The result is unknown. Refresh before trying again.": {
-    "The result is unknown. Refresh before trying again.": "La rezulto estas nekonata. Aktualigu antaŭ ol reprovi."
-  },
   "The rule applies to any window matching one of these.": {
     "The rule applies to any window matching one of these.": "La regulo validas por iu ajn fenestro kongrua kun unu el ĉi tiuj."
-  },
-  "The save result is unknown. Refresh and check the current bindings.": {
-    "The save result is unknown. Refresh and check the current bindings.": "La konserva rezulto estas nekonata. Aktualigu kaj kontrolu la nunajn ligojn."
-  },
-  "The selected action is no longer available.": {
-    "The selected action is no longer available.": "La elektita ago ne plu estas havebla."
   },
   "The server certificate has changed since it was last trusted. Only continue if you recognize the new fingerprint.": {
     "The server certificate has changed since it was last trusted. Only continue if you recognize the new fingerprint.": "La servila atestilo ŝanĝiĝis ekde kiam ĝi estis laste fidita. Daŭrigu nur se vi rekonas la novan fingrospuron."
@@ -8390,6 +10086,12 @@
   "Theme color": {
     "Theme color": "Etosa koloro"
   },
+  "Theme color behind the collapsed island": {
+    "Theme color behind the collapsed island": ""
+  },
+  "Theme color behind the expanded island": {
+    "Theme color behind the expanded island": ""
+  },
   "Theme colors come from this display's wallpaper": {
     "Theme colors come from this display's wallpaper": "Etosaj koloroj venas de la fonbildo de ĉi tiu ekrano"
   },
@@ -8405,8 +10107,8 @@
   "Theme, light and dark, matugen": {
     "Theme, light and dark, matugen": "Etoso, hela kaj malhela, matugen"
   },
-  "Theme, palette, dark mode": {
-    "Theme, palette, dark mode": "Etoso, paletro, malhela reĝimo"
+  "Themed": {
+    "Themed": ""
   },
   "Themes": {
     "Themes": "Etosoj"
@@ -8429,11 +10131,20 @@
   "Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.": {
     "Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.": ""
   },
+  "This Wi-Fi adapter can't host a WPA3 hotspot. Use WPA2.": {
+    "This Wi-Fi adapter can't host a WPA3 hotspot. Use WPA2.": ""
+  },
   "This bar is the Island": {
     "This bar is the Island": "Ĉi tiu breto estas la Insulo"
   },
   "This bind is overridden by %1": {
     "This bind is overridden by %1": ""
+  },
+  "This command has options the editor doesn't manage, so edit them in your config file": {
+    "This command has options the editor doesn't manage, so edit them in your config file": ""
+  },
+  "This connection is temporary and is lost on reboot.": {
+    "This connection is temporary and is lost on reboot.": ""
   },
   "This device": {
     "This device": "Ĉi tiu aparato"
@@ -8444,14 +10155,8 @@
   "This display does not report VRR support": {
     "This display does not report VRR support": ""
   },
-  "This install is still using %1. Run %2 to migrate before changing these settings.": {
-    "This install is still using %1. Run %2 to migrate before changing these settings.": ""
-  },
   "This may take a few seconds": {
     "This may take a few seconds": "Ĉi tio eble prenos kelkajn sekundojn"
-  },
-  "This operation is not supported by the installed Aqueous version.": {
-    "This operation is not supported by the installed Aqueous version.": "Ĉi tiu operacio ne estas subtenata de la instalita versio de Aqueous."
   },
   "This output is disabled in the current profile": {
     "This output is disabled in the current profile": "Ĉi tiu eligo estas malŝaltita en la nuna profilo"
@@ -8464,6 +10169,9 @@
   },
   "This system was not started in UEFI mode": {
     "This system was not started in UEFI mode": "Ĉi tiu sistemo ne estis startigita en UEFI-reĝimo"
+  },
+  "This week": {
+    "This week": ""
   },
   "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": {
     "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": "Ĉi tiu fenestraĵo malhelpas malŝalt-statojn de GPU, kio povas signife influi baterio-daŭron en porteblaj komputiloj. Oni ne rekomendas uzi tion en porteblaj komputiloj kun hibridaj grafikoj."
@@ -8479,6 +10187,9 @@
   },
   "This will permanently remove this saved clipboard item. This action cannot be undone.": {
     "This will permanently remove this saved clipboard item. This action cannot be undone.": "Ĉi tio definitive forigos ĉi tiun konservitan tondujan eron. Ĉi tiu ago ne estas malfarebla."
+  },
+  "Threads": {
+    "Threads": ""
   },
   "Thunderstorm": {
     "Thunderstorm": "Fulmotondro"
@@ -8498,11 +10209,20 @@
   "Tile color": {
     "Tile color": "Kahela koloro"
   },
+  "Tile style": {
+    "Tile style": ""
+  },
+  "Tile tone": {
+    "Tile tone": ""
+  },
   "Tiled": {
     "Tiled": "Kaheligita"
   },
   "Tiled State": {
     "Tiled State": "Kaheligita stato"
+  },
+  "Tiles": {
+    "Tiles": ""
   },
   "Tiling": {
     "Tiling": "Kaheligado"
@@ -8537,6 +10257,9 @@
   "Tint strength": {
     "Tint strength": "Nuanco Forto"
   },
+  "Tinted": {
+    "Tinted": ""
+  },
   "Tinted cards and badges across the shell": {
     "Tinted cards and badges across the shell": "Nuancigitaj kartoj kaj insignoj tra la ŝelo"
   },
@@ -8560,6 +10283,9 @@
   },
   "Title regex (optional)": {
     "Title regex (optional)": "Titola regula esprimo (laŭvola)"
+  },
+  "Title template": {
+    "Title template": ""
   },
   "To Full": {
     "To Full": "Ĝis plena"
@@ -8591,14 +10317,26 @@
   "Toggle Launcher": {
     "Toggle Launcher": ""
   },
+  "Toggle Mute": {
+    "Toggle Mute": ""
+  },
   "Toggle Settings": {
     "Toggle Settings": ""
   },
   "Toggle fonts": {
     "Toggle fonts": "Ŝaltu tiparojn"
   },
+  "Toggle input method": {
+    "Toggle input method": ""
+  },
+  "Toggle preedit in application": {
+    "Toggle preedit in application": ""
+  },
   "Toggling...": {
     "Toggling...": "Baskuligante..."
+  },
+  "Tonal": {
+    "Tonal": ""
   },
   "Tonal Spot": {
     "Tonal Spot": "Tona punkto"
@@ -8641,6 +10379,9 @@
   },
   "Top Right": {
     "Top Right": "Supre dekstre"
+  },
+  "Top process": {
+    "Top process": ""
   },
   "Top processes": {
     "Top processes": "Ĉefaj procezoj"
@@ -8714,6 +10455,9 @@
   "Try a different search": {
     "Try a different search": "Provu alian serĉon"
   },
+  "Turn off a widget to use the bar scroll action over it": {
+    "Turn off a widget to use the bar scroll action over it": ""
+  },
   "Turn off displays after": {
     "Turn off displays after": "Malŝalti ekranojn post"
   },
@@ -8737,6 +10481,9 @@
   },
   "Typing reveals the field. Escape hides it again. The editor always shows it.": {
     "Typing reveals the field. Escape hides it again. The editor always shows it.": "Tajpado malkaŝas la kampon. Esk kaŝas ĝin denove. La redaktilo ĉiam montras ĝin."
+  },
+  "Typography": {
+    "Typography": ""
   },
   "URL": {
     "URL": "URL"
@@ -8786,14 +10533,8 @@
   "Unknown Artist": {
     "Unknown Artist": "Nekonata artisto"
   },
-  "Unknown Config": {
-    "Unknown Config": "Nekonata agordo"
-  },
   "Unknown Device": {
     "Unknown Device": "Nekonata aparato"
-  },
-  "Unknown GPU": {
-    "Unknown GPU": "Nekonata GPU"
   },
   "Unknown Model": {
     "Unknown Model": "Nekonata modelo"
@@ -8843,6 +10584,9 @@
   "Unpin from Dock": {
     "Unpin from Dock": "Malfiksi de la doko"
   },
+  "Unsafe shutdowns": {
+    "Unsafe shutdowns": ""
+  },
   "Unsaved changes": {
     "Unsaved changes": "Nekonservitaj ŝanĝoj"
   },
@@ -8876,6 +10620,9 @@
   "Up": {
     "Up": "Supren"
   },
+  "Up %1": {
+    "Up %1": ""
+  },
   "Up to date": {
     "Up to date": "Aktualigita"
   },
@@ -8888,11 +10635,17 @@
   "Update All": {
     "Update All": "Ĝisdatigi ĉion"
   },
+  "Update DMS to configure fcitx5 from here": {
+    "Update DMS to configure fcitx5 from here": ""
+  },
   "Update available": {
     "Update available": "Ĝisdatigo havebla"
   },
   "Update failed: %1": {
     "Update failed: %1": "Ĝisdatigo malsukcesis: %1"
+  },
+  "Update from current settings": {
+    "Update from current settings": ""
   },
   "Update plugin": {
     "Update plugin": "Ĝisdatigi kromprogramon"
@@ -8903,17 +10656,14 @@
   "Updates, clipboard, %1": {
     "Updates, clipboard, %1": "Ĝisdatigoj, tondujo, %1"
   },
-  "Updating %1...": {
-    "Updating %1...": "Ĝisdatigante %1..."
-  },
-  "Updating plugins...": {
-    "Updating plugins...": "Ĝisdatigante kromprogramojn..."
-  },
   "Updating...": {
     "Updating...": "Ĝisdatigante..."
   },
   "Upgrading...": {
     "Upgrading...": "Ĝisdatigante..."
+  },
+  "Upload": {
+    "Upload": ""
   },
   "Uptime": {
     "Uptime": "Lanĉtempo"
@@ -8933,6 +10683,9 @@
   "Urgent color": {
     "Urgent color": "Urĝa koloro"
   },
+  "Usage": {
+    "Usage": ""
+  },
   "Use Dynamic": {
     "Use Dynamic": "Uzi dinamikan"
   },
@@ -8941,6 +10694,12 @@
   },
   "Use Monospace Font": {
     "Use Monospace Font": "Uzi ekspaceta tiparon"
+  },
+  "Use Tailscale DNS settings": {
+    "Use Tailscale DNS settings": ""
+  },
+  "Use Tailscale subnets": {
+    "Use Tailscale subnets": ""
   },
   "Use a security key for lock screen authentication": {
     "Use a security key for lock screen authentication": "Uzi sekurecŝlosilon por aŭtentigo de ŝlosekrano"
@@ -8963,11 +10722,17 @@
   "Use fingerprint authentication for the lock screen": {
     "Use fingerprint authentication for the lock screen": "Uzi fingrospuran aŭtentigon por la ŝlosekrano"
   },
+  "Use fully rounded ends for the collapsed island": {
+    "Use fully rounded ends for the collapsed island": ""
+  },
   "Use inline expansion": {
     "Use inline expansion": "Uzi enlinian etendon"
   },
   "Use keys 1-3 or arrows, Enter/Space to select": {
     "Use keys 1-3 or arrows, Enter/Space to select": "Uzu klavojn 1-3 aŭ sagojn, Enigu/Spaco por elekti"
+  },
+  "Use only for resources on its network": {
+    "Use only for resources on its network": ""
   },
   "Use overlay layer": {
     "Use overlay layer": "Uzu Overlay Tavolo"
@@ -8981,8 +10746,17 @@
   "Use system PAM authentication": {
     "Use system PAM authentication": "Uzi sisteman PAM-aŭtentigon"
   },
+  "Use system certificates": {
+    "Use system certificates": ""
+  },
   "Use the scaled battery level for alert thresholds and percentages": {
     "Use the scaled battery level for alert thresholds and percentages": ""
+  },
+  "Use {summary}, {body}, or {appName} to insert notification text": {
+    "Use {summary}, {body}, or {appName} to insert notification text": ""
+  },
+  "Used": {
+    "Used": ""
   },
   "User": {
     "User": "Uzanto"
@@ -9007,6 +10781,9 @@
   },
   "User not found": {
     "User not found": "Uzanto ne trovita"
+  },
+  "User time": {
+    "User time": ""
   },
   "User window rules (%1)": {
     "User window rules (%1)": "Uzantaj Fenestraj Reguloj (%1)"
@@ -9062,6 +10839,12 @@
   "VPN status and quick connect": {
     "VPN status and quick connect": "VPN-stato kaj rapida konekto"
   },
+  "VRAM": {
+    "VRAM": ""
+  },
+  "VRR Fullscreen Only": {
+    "VRR Fullscreen Only": ""
+  },
   "VRR On-Demand": {
     "VRR On-Demand": "VRR laŭbezone"
   },
@@ -9107,8 +10890,17 @@
   "Vibrant palette with playful saturation.": {
     "Vibrant palette with playful saturation.": "Vibra paletro kun ludema sateco."
   },
+  "Video": {
+    "Video": ""
+  },
   "Video card gamma table": {
     "Video card gamma table": "Gama tabelo de vidkarto"
+  },
+  "Video decode": {
+    "Video decode": ""
+  },
+  "Video encode": {
+    "Video encode": ""
   },
   "Video player": {
     "Video player": "Filmetospektilo"
@@ -9116,11 +10908,20 @@
   "Video screensaver": {
     "Video screensaver": "Video-ekrankurteno"
   },
+  "Video wallpapers play once, then the next wallpaper is shown": {
+    "Video wallpapers play once, then the next wallpaper is shown": ""
+  },
   "View Changes": {
     "View Changes": "Vidi ŝanĝojn"
   },
   "View on GitHub": {
     "View on GitHub": "Vidi ĉe GitHub"
+  },
+  "Virtual": {
+    "Virtual": ""
+  },
+  "Virtualization": {
+    "Virtualization": ""
   },
   "Visibility": {
     "Visibility": "Videbleco"
@@ -9136,6 +10937,9 @@
   },
   "Visualizer, album art, excluded players": {
     "Visualizer, album art, excluded players": "Vidigilo, albumkovrilo, ekskluditaj ludiloj"
+  },
+  "Vivid": {
+    "Vivid": ""
   },
   "Volume": {
     "Volume": "Laŭteco"
@@ -9161,8 +10965,11 @@
   "W": {
     "W": "U"
   },
-  "WPA2 password": {
-    "WPA2 password": "WPA2-pasvorto"
+  "Waiting": {
+    "Waiting": ""
+  },
+  "Wake on LAN": {
+    "Wake on LAN": ""
   },
   "Wallpaper": {
     "Wallpaper": "Fonbildo"
@@ -9176,11 +10983,17 @@
   "Wallpaper fill mode": {
     "Wallpaper fill mode": "Fonbilda plenig-reĝimo"
   },
+  "Wallpaper layer": {
+    "Wallpaper layer": ""
+  },
   "Wallpaper processing failed": {
     "Wallpaper processing failed": "Malsukcesis procezi fonbildon"
   },
   "Wallpaper processing failed - check wallpaper path": {
     "Wallpaper processing failed - check wallpaper path": "Malsukcesis procezi fonbildon - kontrolu vojon de fonbildo"
+  },
+  "Wallpaper, colors, typography": {
+    "Wallpaper, colors, typography": ""
   },
   "Wallpapers": {
     "Wallpapers": "Fonbildoj"
@@ -9191,20 +11004,26 @@
   "Warnings": {
     "Warnings": "Avertoj"
   },
+  "Warp on display change": {
+    "Warp on display change": ""
+  },
   "Water": {
     "Water": ""
   },
   "Wave progress bars": {
     "Wave progress bars": "Ondaj progres-stangoj"
   },
+  "Wear": {
+    "Wear": ""
+  },
   "Weather": {
     "Weather": "Vetero"
   },
+  "Weather providers": {
+    "Weather providers": ""
+  },
   "Web browser": {
     "Web browser": "Retumilo"
-  },
-  "Week": {
-    "Week": "Semajno"
   },
   "Weekly screen time": {
     "Weekly screen time": "Semajna ekrantempo"
@@ -9227,6 +11046,9 @@
   "When locked": {
     "When locked": "Kiam ŝlosita"
   },
+  "Where the widget list sits while editing the Control Center": {
+    "Where the widget list sits while editing the Control Center": ""
+  },
   "Which PAM service the lock screen uses to authenticate": {
     "Which PAM service the lock screen uses to authenticate": "Kiun PAM-servon la ŝlosekrano uzas por aŭtentigi"
   },
@@ -9238,6 +11060,12 @@
   },
   "While download and upload are both under 1 KB/s": {
     "While download and upload are both under 1 KB/s": ""
+  },
+  "While playing": {
+    "While playing": ""
+  },
+  "While playing hides the meter when paused, so the pill narrows": {
+    "While playing hides the meter when paused, so the pill narrows": ""
   },
   "White": {
     "White": "Blanka"
@@ -9254,32 +11082,29 @@
   "Wi-Fi & Bluetooth": {
     "Wi-Fi & Bluetooth": "Wi-Fi kaj Bluetooth"
   },
+  "Wi-Fi QR code for %1": {
+    "Wi-Fi QR code for %1": ""
+  },
   "Wi-Fi and Ethernet connection": {
     "Wi-Fi and Ethernet connection": "Konektoj de Wi-Fi kaj Ethernet"
   },
-  "Wi-Fi is disabled": {
-    "Wi-Fi is disabled": "Wi-Fi estas malebligita"
+  "Wi-Fi disabled": {
+    "Wi-Fi disabled": ""
   },
-  "Wi-Fi is disabled. You can still edit and save hotspot settings, but starting the hotspot requires Wi-Fi to be enabled.": {
-    "Wi-Fi is disabled. You can still edit and save hotspot settings, but starting the hotspot requires Wi-Fi to be enabled.": "Wi-Fi estas malebligita. Vi ankoraŭ povas redakti kaj konservi agordojn de retkaptejo, sed startigo de la retkaptejo postulas ke Wi-Fi estu ebligita."
+  "Wi-Fi enabled": {
+    "Wi-Fi enabled": ""
+  },
+  "Wi-Fi is off": {
+    "Wi-Fi is off": ""
+  },
+  "Wi-Fi network": {
+    "Wi-Fi network": ""
   },
   "Wi-Fi not available": {
     "Wi-Fi not available": "Wi-Fi ne disponeblas"
   },
   "Wi-Fi, Ethernet, VPN": {
     "Wi-Fi, Ethernet, VPN": "Wi-Fi, Eterreto, VPN"
-  },
-  "WiFi QR code for %1": {
-    "WiFi QR code for %1": ""
-  },
-  "WiFi disabled": {
-    "WiFi disabled": "WiFi estas malŝaltita"
-  },
-  "WiFi enabled": {
-    "WiFi enabled": "WiFi estas ŝaltita"
-  },
-  "WiFi is off": {
-    "WiFi is off": "WiFi estas malŝaltita"
   },
   "Wide (BT2020)": {
     "Wide (BT2020)": "Larĝa (BT2020)"
@@ -9302,6 +11127,9 @@
   "Widget removed": {
     "Widget removed": "Fenestraĵo estas forigita"
   },
+  "Widget scroll": {
+    "Widget scroll": ""
+  },
   "Widget settings": {
     "Widget settings": "Fenestraĵaj agordoj"
   },
@@ -9319,6 +11147,9 @@
   },
   "Width": {
     "Width": "Larĝo"
+  },
+  "Wiggle": {
+    "Wiggle": ""
   },
   "Will disconnect \"%1": {
     "Will disconnect \"%1\"": "Malkonektos \"%1\""
@@ -9353,6 +11184,9 @@
   "Window rules": {
     "Window rules": "Fenestraj reguloj"
   },
+  "Windows": {
+    "Windows": ""
+  },
   "Wipe": {
     "Wipe": "Viŝo"
   },
@@ -9362,6 +11196,15 @@
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": ""
   },
+  "Wobble damping": {
+    "Wobble damping": ""
+  },
+  "Wobble mass": {
+    "Wobble mass": ""
+  },
+  "Wobble mesh": {
+    "Wobble mesh": ""
+  },
   "Wobble stiffness": {
     "Wobble stiffness": ""
   },
@@ -9370,6 +11213,12 @@
   },
   "Word processor": {
     "Word processor": "Tekstprilaborilo"
+  },
+  "Word synced": {
+    "Word synced": ""
+  },
+  "Working directory": {
+    "Working directory": ""
   },
   "Working...": {
     "Working...": "Laborante..."
@@ -9389,6 +11238,9 @@
   "Workspace Switch": {
     "Workspace Switch": "Ŝanĝo de laborspaco"
   },
+  "Workspace back and forth": {
+    "Workspace back and forth": ""
+  },
   "Workspace name": {
     "Workspace name": "Nomo de laborspaco"
   },
@@ -9401,14 +11253,17 @@
   "Wrap the app command. %command% is replaced with the actual executable": {
     "Wrap the app command. %command% is replaced with the actual executable": "Envolvu la aplikan komandon. "
   },
-  "Write:": {
-    "Write:": "Skribado:"
+  "Write": {
+    "Write": ""
+  },
+  "Write cache": {
+    "Write cache": ""
   },
   "Writes to your files": {
     "Writes to your files": ""
   },
-  "X axis": {
-    "X axis": "Akso X"
+  "Written total": {
+    "Written total": ""
   },
   "X-Ray": {
     "X-Ray": "x-rada"
@@ -9428,8 +11283,8 @@
   "Xray options are in Compositor → Layout": {
     "Xray options are in Compositor → Layout": "Opcioj de Xray troviĝas en Kunmetilo → Aranĝo"
   },
-  "Y axis": {
-    "Y axis": "Akso Y"
+  "Year": {
+    "Year": ""
   },
   "Yellow": {
     "Yellow": "Flava"
@@ -9439,6 +11294,9 @@
   },
   "Yesterday": {
     "Yesterday": "Hieraŭ"
+  },
+  "You don't have permission to change this connection.": {
+    "You don't have permission to change this connection.": ""
   },
   "You have unsaved changes. Save before continuing?": {
     "You have unsaved changes. Save before continuing?": "Vi havas nekonservitajn ŝanĝojn. Ĉu konservi antaŭ ol daŭrigi?"
@@ -9464,14 +11322,17 @@
   "Your hotspot is running.": {
     "Your hotspot is running.": "Via retkaptejo funkcias."
   },
-  "Your hotspot profile is saved and ready to start.": {
-    "Your hotspot profile is saved and ready to start.": "Via retkapteja profilo estas konservita kaj preta por starti."
-  },
   "Your keyboard layout puts %1 above the first level, so this bind will never fire. Pick a key the layout types without an extra layer.": {
     "Your keyboard layout puts %1 above the first level, so this bind will never fire. Pick a key the layout types without an extra layer.": "Via klavara aranĝo metas %1 super la unua nivelo, tial ĉi tiu ligo neniam aktiviĝos. Elektu klavon kiun la aranĝo tajpas sen ekstra tavolo."
   },
   "Your system is up to date!": {
     "Your system is up to date!": "Via sistemo estas ĝisdata!"
+  },
+  "Zombie": {
+    "Zombie": ""
+  },
+  "adjective, pointer acceleration profile option, constant speed": {
+    "Flat": ""
   },
   "adjective, printer state": {
     "Idle": "Senokupa"
@@ -9490,6 +11351,12 @@
   },
   "battery stat label, charge or discharge rate in watts": {
     "Power": "Potenco"
+  },
+  "break plan option, long stretches of work between breaks": {
+    "Focused": ""
+  },
+  "break plan option, short and frequent breaks": {
+    "Light": ""
   },
   "broken": {
     "broken": "rompita"
@@ -9511,6 +11378,10 @@
   },
   "checked just now": {
     "checked just now": "kontrolita ĵus"
+  },
+  "computer chassis type": {
+    "Desktop": "",
+    "Tablet": ""
   },
   "copy link": {
     "copy link": ""
@@ -9560,17 +11431,20 @@
   "e.g., scratch, /^tmp_.*/, build": {
     "e.g., scratch, /^tmp_.*/, build": "ekz., scratch, /^tmp_.*/, build"
   },
-  "efibootmgr failed": {
-    "efibootmgr failed": "efibootmgr malsukcesis"
-  },
   "expires in %1": {
     "expires in %1": ""
   },
   "ext": {
     "ext": "etendo"
   },
+  "fcitx5 input methods, keybinds, behavior": {
+    "fcitx5 input methods, keybinds, behavior": ""
+  },
   "featured": {
     "featured": "elstara"
+  },
+  "font weight, thinner than regular": {
+    "Light": ""
   },
   "greetd is not using the DMS greeter yet.": {
     "greetd is not using the DMS greeter yet.": "greetd ankoraŭ ne uzas la salutekranon de DMS."
@@ -9578,17 +11452,14 @@
   "keyboard tab key name": {
     "Tab": "Langeto"
   },
-  "khal": {
-    "khal": "khal"
-  },
   "last seen %1": {
     "last seen %1": "laste vidita %1"
   },
+  "launcher settings section title, noun": {
+    "Search": ""
+  },
   "leave empty for default": {
     "leave empty for default": "lasu malplena por defaŭlto"
-  },
-  "loginctl activate failed (exit %1)": {
-    "loginctl activate failed (exit %1)": "loginctl-aktivigo malsukcesis (eliro %1)"
   },
   "loginctl integration": {
     "loginctl integration": "Integriĝo kun loginctl"
@@ -9644,20 +11515,29 @@
   "noun, overflow button position before the first widget": {
     "Start": "Komenco"
   },
+  "noun, settings card title for idle timeout settings": {
+    "Idle": ""
+  },
+  "noun, start time of a schedule or event": {
+    "Start": ""
+  },
+  "noun, window rule editor group of keyboard focus options": {
+    "Focus": ""
+  },
   "now": {
     "now": "nun"
   },
   "official": {
     "official": "oficiala"
   },
+  "on %1": {
+    "on %1": ""
+  },
   "power-profiles-daemon not available": {
     "power-profiles-daemon not available": "power-profiles-daemon ne disponeblas"
   },
   "primary network connection label": {
     "Primary": "Ĉefa"
-  },
-  "pt": {
-    "pt": "pt"
   },
   "px": {
     "px": "px"
@@ -9677,11 +11557,20 @@
   "reviewed": {
     "reviewed": "reviziita"
   },
+  "screenshot draw tool, select and move annotations": {
+    "Select": ""
+  },
   "session %1": {
     "session %1": "sesio %1"
   },
   "source": {
     "source": "fonto"
+  },
+  "system monitor bars: short marker for disk write": {
+    "W": ""
+  },
+  "system monitor layout option: bar meters, not the shell bars": {
+    "Bars": ""
   },
   "the Qt 6 Multimedia QML module": {
     "the Qt 6 Multimedia QML module": "la QML-modulo de Qt 6 Multimedia"
@@ -9704,15 +11593,6 @@
   "updated": {
     "updated": ""
   },
-  "useradd failed (exit %1)": {
-    "useradd failed (exit %1)": "useradd malsukcesis (eliro %1)"
-  },
-  "userdel failed (exit %1)": {
-    "userdel failed (exit %1)": "userdel malsukcesis (eliro %1)"
-  },
-  "usermod failed (exit %1)": {
-    "usermod failed (exit %1)": "uzantmodo malsukcesis (eliro %1)"
-  },
   "verb, clipboard entry action button tooltip": {
     "Preview": "Antaŭrigardo"
   },
@@ -9724,35 +11604,5 @@
   },
   "wifi network status, network has a saved profile": {
     "Saved": "Konservita"
-  },
-  "• M - Month (1-12)": {
-    "• M - Month (1-12)": "• M - Monato (1-12)"
-  },
-  "• MM - Month (01-12)": {
-    "• MM - Month (01-12)": "• MM - Monato (01-12)"
-  },
-  "• MMM - Month (Jan)": {
-    "• MMM - Month (Jan)": "• MMM - Monato (Jan)"
-  },
-  "• MMMM - Month (January)": {
-    "• MMMM - Month (January)": "• MMMM - Monato (Januaro)"
-  },
-  "• d - Day (1-31)": {
-    "• d - Day (1-31)": "• d - Tago (1-31)"
-  },
-  "• dd - Day (01-31)": {
-    "• dd - Day (01-31)": "• dd - Tago (01-31)"
-  },
-  "• ddd - Day name (Mon)": {
-    "• ddd - Day name (Mon)": "• ddd - Tagnomo (Lun)"
-  },
-  "• dddd - Day name (Monday)": {
-    "• dddd - Day name (Monday)": "• dddd - Tagnomo (Lundo)"
-  },
-  "• yy - Year (24)": {
-    "• yy - Year (24)": "• yy - Jaro (24)"
-  },
-  "• yyyy - Year (2024)": {
-    "• yyyy - Year (2024)": "• yyyy - Jaro (2024)"
   }
 }

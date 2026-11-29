@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/duxlabs-dev/dux-go/syncmap"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
 	bolt "go.etcd.io/bbolt"
 )
 
@@ -40,6 +40,13 @@ type State struct {
 	Resync bool        `json:"resync,omitempty"`
 }
 
+type BreakCounts struct {
+	Date      string `json:"date"`
+	Completed int64  `json:"completed"`
+	Skipped   int64  `json:"skipped"`
+	Snoozed   int64  `json:"snoozed"`
+}
+
 type segment struct {
 	AppID  string `json:"appId"`
 	Active bool   `json:"active"`
@@ -61,7 +68,7 @@ type Manager struct {
 	limitsSet bool
 	alerted   alertRecord
 
-	subscribers syncmap.Map[string, chan State]
+	subscribers pubsub.Broker[State]
 	wake        chan struct{}
 	stopChan    chan struct{}
 	wg          sync.WaitGroup

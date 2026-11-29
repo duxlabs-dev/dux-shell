@@ -26,6 +26,8 @@ func HandleRequest(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
 		handleSetLockBeforeSuspend(conn, req, manager)
 	case "loginctl.setSleepInhibitorEnabled":
 		handleSetSleepInhibitorEnabled(conn, req, manager)
+	case "loginctl.setKeepAwake":
+		handleSetKeepAwake(conn, req, manager)
 	case "loginctl.lockerReady":
 		handleLockerReady(conn, req, manager)
 	case "loginctl.terminate":
@@ -121,6 +123,20 @@ func handleSetSleepInhibitorEnabled(conn *ipc.ConnWriter, req ipc.Request, manag
 	conn.Respond(req.ID, models.SuccessResult{Success: true, Message: "sleep inhibitor setting updated"})
 }
 
+func handleSetKeepAwake(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
+	enabled, err := params.Bool(req.Params, "enabled")
+	if err != nil {
+		conn.RespondError(req.ID, err.Error())
+		return
+	}
+
+	if err := manager.SetKeepAwake(enabled); err != nil {
+		conn.RespondError(req.ID, err.Error())
+		return
+	}
+	conn.Respond(req.ID, models.SuccessResult{Success: true, Message: "keep awake set"})
+}
+
 func handleLockerReady(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
 	manager.markLockerReady()
 	conn.Respond(req.ID, models.SuccessResult{Success: true, Message: "ok"})
@@ -135,31 +151,7 @@ func handleTerminate(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
 }
 
 func handleSubscribe(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
-	clientID := fmt.Sprintf("client-%p", conn)
-	stateChan := manager.Subscribe(clientID)
-	defer manager.Unsubscribe(clientID)
-
-	initialState := manager.GetState()
-	event := SessionEvent{
-		Type: EventStateChanged,
-		Data: initialState,
-	}
-	if err := conn.WriteResponse(ipc.Response[SessionEvent]{
-		ID:     req.ID,
-		Result: &event,
-	}); err != nil {
-		return
-	}
-
-	for state := range stateChan {
-		event := SessionEvent{
-			Type: EventStateChanged,
-			Data: state,
-		}
-		if err := conn.WriteResponse(ipc.Response[SessionEvent]{
-			Result: &event,
-		}); err != nil {
-			return
-		}
-	}
+	models.StreamMappedSubscription(conn, req, manager, fmt.Sprintf("client-%p", conn), false, func(s SessionState) SessionEvent {
+		return SessionEvent{Type: EventStateChanged, Data: s}
+	})
 }

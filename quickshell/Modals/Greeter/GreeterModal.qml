@@ -16,7 +16,7 @@ DFloatingWindow {
     property var cheatsheetData: ({})
     property bool cheatsheetLoaded: false
 
-    readonly property int modalWidth: 720
+    readonly property int modalWidth: widthWithin(720, 80)
     readonly property int modalHeight: heightWithin(760, 80)
 
     signal greeterCompleted
@@ -192,8 +192,7 @@ DFloatingWindow {
                     text: I18n.tr("Back", "greeter back button")
                     iconName: "arrow_back"
                     buttonHeight: Theme.buttonHeightM
-                    backgroundColor: Theme.secondaryContainer
-                    textColor: Theme.onSecondaryContainer
+                    variant: "tonal"
                     onClicked: root.prevPage()
                 }
 
@@ -201,8 +200,7 @@ DFloatingWindow {
                     visible: root.currentPage < root.totalPages - 1
                     text: I18n.tr("Skip", "greeter skip button")
                     buttonHeight: Theme.buttonHeightM
-                    backgroundColor: "transparent"
-                    textColor: Theme.primary
+                    variant: "text"
                     onClicked: root.currentPage === 1 ? root.nextPage() : root.skip()
                 }
             }
@@ -225,7 +223,6 @@ DFloatingWindow {
                         anchors.verticalCenter: parent.verticalCenter
 
                         Behavior on width {
-                            enabled: Theme.currentAnimationSpeed !== SettingsData.AnimationSpeed.None
                             NumberAnimation {
                                 duration: Theme.expressiveDurations.expressiveFastSpatial
                                 easing.type: Easing.BezierSpline
@@ -234,7 +231,6 @@ DFloatingWindow {
                         }
 
                         Behavior on color {
-                            enabled: Theme.currentAnimationSpeed !== SettingsData.AnimationSpeed.None
                             ColorAnimation {
                                 duration: Theme.expressiveDurations.expressiveEffects
                                 easing.type: Easing.BezierSpline
@@ -254,8 +250,6 @@ DFloatingWindow {
                 text: lastPage ? I18n.tr("Finish", "greeter finish button") : root.currentPage === 0 ? I18n.tr("Get Started", "greeter first page button") : I18n.tr("Next", "greeter next button")
                 iconName: lastPage ? "check" : "arrow_forward"
                 buttonHeight: Theme.buttonHeightM
-                backgroundColor: Theme.primary
-                textColor: Theme.onPrimary
                 onClicked: lastPage ? root.finish() : root.nextPage()
             }
         }

@@ -1,6 +1,7 @@
 package wellbeing
 
 import (
+	"fmt"
 	"maps"
 	"slices"
 	"time"
@@ -41,43 +42,26 @@ func newManager(path string, now func() time.Time) (*Manager, error) {
 func (m *Manager) Close() {
 	close(m.stopChan)
 	m.wg.Wait()
-	m.subscribers.Range(func(key string, ch chan State) bool {
-		close(ch)
-		m.subscribers.Delete(key)
-		return true
-	})
+	m.subscribers.Close()
 	m.db.Close()
 }
 
 func (m *Manager) Subscribe(id string) chan State {
-	ch := make(chan State, 64)
-	m.subscribers.Store(id, ch)
-	return ch
+	return m.subscribers.Subscribe(id)
 }
 
 // The shell is the only source of focus and idle state, so when its last
 // subscription drops the open segment ends instead of counting forever.
-func (m *Manager) Unsubscribe(id string) {
-	ch, ok := m.subscribers.LoadAndDelete(id)
-	if !ok {
+func (m *Manager) Unsubscribe(id string, ch chan State) {
+	if !m.subscribers.Unsubscribe(id, ch) {
 		return
 	}
-	close(ch)
-	if m.subscriberCount() > 0 {
+	if m.subscribers.Len() > 0 {
 		return
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.setSegmentLocked("", false)
-}
-
-func (m *Manager) subscriberCount() int {
-	count := 0
-	m.subscribers.Range(func(string, chan State) bool {
-		count++
-		return true
-	})
-	return count
 }
 
 // Snapshot opens every subscription; Resync asks the shell to push its state again.
@@ -173,6 +157,64 @@ func (m *Manager) Clear() {
 		log.Warnf("Wellbeing: clear failed: %v", err)
 	}
 	m.publish(State{Today: m.summaryLocked(1)[0]})
+}
+
+func (m *Manager) LogBreak(outcome string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	now := m.now()
+	return m.dbUpdate(func(tx *bolt.Tx) error {
+		bucket := tx.Bucket(bucketBreaks)
+		counts := readBreaks(bucket, now.Format(dateLayout))
+		switch outcome {
+		case "completed":
+			counts.Completed++
+		case "skipped":
+			counts.Skipped++
+		case "snoozed":
+			counts.Snoozed++
+		default:
+			return fmt.Errorf("unknown break outcome: %s", outcome)
+		}
+		if err := writeBreaks(bucket, counts); err != nil {
+			return err
+		}
+		return pruneDays(bucket, now.AddDate(0, 0, -retentionDays).Format(dateLayout))
+	})
+}
+
+func (m *Manager) BreakSummary(days int) []BreakCounts {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	now := m.now()
+	days = max(1, days)
+	result := make([]BreakCounts, days)
+	err := m.dbView(func(tx *bolt.Tx) error {
+		bucket := tx.Bucket(bucketBreaks)
+		for i := range days {
+			result[i] = readBreaks(bucket, now.AddDate(0, 0, i-days+1).Format(dateLayout))
+		}
+		return nil
+	})
+	if err != nil {
+		log.Warnf("Wellbeing: break summary read failed: %v", err)
+	}
+	return result
+}
+
+func (m *Manager) ClearBreaks() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	err := m.dbUpdate(func(tx *bolt.Tx) error {
+		if err := tx.DeleteBucket(bucketBreaks); err != nil {
+			return err
+		}
+		_, err := tx.CreateBucket(bucketBreaks)
+		return err
+	})
+	if err != nil {
+		log.Warnf("Wellbeing: break stats clear failed: %v", err)
+	}
 }
 
 func (m *Manager) Flush() {
@@ -340,12 +382,5 @@ func (m *Manager) summaryLocked(days int) []DayUsage {
 }
 
 func (m *Manager) publish(state State) {
-	m.subscribers.Range(func(key string, ch chan State) bool {
-		select {
-		case ch <- state:
-		default:
-			log.Warn("Wellbeing: subscriber channel full, dropping update")
-		}
-		return true
-	})
+	m.subscribers.Publish(state)
 }

@@ -15,6 +15,7 @@ DFloatingWindow {
     property int currentTab: 0
     property string searchText: ""
     property string expandedPid: ""
+    property string performanceKey: "cpu"
     property var processColumns: ProcessColumns.DEFAULT_COLUMNS
     property bool shouldHaveFocus: visible
     readonly property alias modalFocusScope: contentFocusScope
@@ -28,6 +29,23 @@ DFloatingWindow {
             return;
         }
         visible = true;
+    }
+
+    // target: "processes", "disk" (Disks tab) or a device key, which opens the Performance tab on it.
+    function showPage(target) {
+        const t = typeof target === "string" ? target : "";
+        const key = t === "net" ? (SysmonService.devices().find(e => e.type === "net")?.key ?? "cpu") : t;
+        if (t === "disk") {
+            currentTab = 2;
+        } else if (!SysmonService.device(key)) {
+            currentTab = 0;
+        } else {
+            performanceKey = key;
+            if (performanceTabLoader.item)
+                performanceTabLoader.item.currentKey = key;
+            currentTab = 1;
+        }
+        show();
     }
 
     function hide() {
@@ -77,9 +95,9 @@ DFloatingWindow {
 
     objectName: "processListModal"
     title: I18n.tr("System Monitor", "sysmon window title")
-    minimumSize: Qt.size(Math.min(Math.round(Theme.fontSizeMedium * 48), Screen.width), Math.min(Math.round(Theme.fontSizeMedium * 34), Screen.height))
-    implicitWidth: Math.round(Theme.fontSizeMedium * 91)
-    implicitHeight: ProcessListMetrics.windowHeight
+    minimumSize: fittedMinimumSize(Math.round(Theme.fontSizeMedium * 48), Math.round(Theme.fontSizeMedium * 34))
+    implicitWidth: fittedWidth(Math.round(Theme.fontSizeMedium * 91))
+    implicitHeight: fittedHeight(ProcessListMetrics.windowHeight)
     visible: false
 
     Ref {
@@ -98,6 +116,7 @@ DFloatingWindow {
     onClosed: hide()
 
     onCurrentTabChanged: {
+        [processesTabLoader, performanceTabLoader, disksTabLoader, systemTabLoader][currentTab].item?.scrollToTop();
         if (visible && currentTab === 0 && searchField.visible && !viewNavigation.activeFocus)
             searchField.forceActiveFocus();
     }
@@ -109,6 +128,7 @@ DFloatingWindow {
             closingModal();
             searchText = "";
             expandedPid = "";
+            performanceKey = "cpu";
             if (processesTabLoader.item)
                 processesTabLoader.item.reset();
         } else {
@@ -136,7 +156,7 @@ DFloatingWindow {
         focus: true
 
         Keys.onPressed: event => {
-            if (processContextMenu.visible || processContextMenu.confirmationOpen || columnPicker.shown)
+            if (processContextMenu.menuOpen || processContextMenu.confirmationOpen || columnPicker.shown)
                 return;
 
             switch (event.key) {
@@ -278,6 +298,10 @@ DFloatingWindow {
                             ignoreUpDownKeys: true
                             keyForwardTargets: [contentFocusScope]
                             KeyNavigation.backtab: viewNavigation
+                            onInputFocusedChanged: {
+                                if (inputFocused)
+                                    processesTabLoader.item?.clearSelection();
+                            }
                         }
 
                         ProcessFilterChips {
@@ -342,7 +366,9 @@ DFloatingWindow {
                             anchors.fill: parent
                             active: processListModal.visible
                             visible: currentTab === 1
-                            sourceComponent: PerformanceView {}
+                            sourceComponent: PerformanceView {
+                                currentKey: processListModal.performanceKey
+                            }
                         }
 
                         Loader {

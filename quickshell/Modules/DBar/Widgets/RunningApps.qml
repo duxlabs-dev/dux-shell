@@ -8,6 +8,8 @@ import qs.Modules.Plugins
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
+import "../../../DCommon/Common/WheelInput.js" as WheelInput
+import "../BarScroll.js" as BarScroll
 
 BasePill {
     id: root
@@ -169,24 +171,27 @@ BasePill {
     }
 
     onWheel: function (wheelEvent) {
-        wheelEvent.accepted = true;
-        const deltaY = wheelEvent.angleDelta.y;
-        const isMouseWheel = Math.abs(deltaY) >= 120 && (Math.abs(deltaY) % 120) === 0;
-
-        const windows = root.sortedToplevels.filter(w => !w.skipSwitcher);
-        if (windows.length < 2)
+        if (!SettingsData.widgetOption("runningApps", widgetData, "scrollEnabled") || WheelInput.isHorizontal(wheelEvent))
             return;
-
-        if (isMouseWheel) {
-            activateNeighbor(windows, deltaY);
+        const deltaY = wheelEvent.angleDelta.y;
+        if (deltaY === 0) {
+            if (wheelEvent.phase === Qt.ScrollEnd)
+                scrollAccumulator = 0;
             return;
         }
 
-        scrollAccumulator += deltaY;
-        if (Math.abs(scrollAccumulator) < touchpadThreshold)
+        wheelEvent.accepted = true;
+        const windows = root.sortedToplevels.filter(w => !w.skipSwitcher);
+        if (windows.length < 2)
             return;
-        activateNeighbor(windows, scrollAccumulator);
-        scrollAccumulator = 0;
+        const isTouchpad = WheelInput.isTouchpad(wheelEvent);
+        if (isTouchpad && wheelEvent.phase === Qt.ScrollBegin)
+            scrollAccumulator = 0;
+        const res = BarScroll.stepAccumulator(scrollAccumulator, deltaY, isTouchpad ? touchpadThreshold : 120);
+        scrollAccumulator = res.remainder;
+        if (res.units <= 0)
+            return;
+        activateNeighbor(windows, res.sign);
     }
 
     content: Component {
@@ -239,27 +244,28 @@ BasePill {
             id: delegateItem
 
             Component.onDestruction: {
-                if (root.hoveredItem === delegateItem)
+                if (root?.hoveredItem === delegateItem)
                     root.hoveredItem = null;
             }
 
-            property bool isGrouped: root._groupByApp
-            property var groupData: isGrouped ? modelData : null
-            property var toplevelData: isGrouped ? (modelData.windows.length > 0 ? modelData.windows[0].toplevel : null) : modelData
+            readonly property var groupWindows: modelData?.windows ?? null
+            readonly property bool isGrouped: groupWindows !== null
+            property var toplevelData: isGrouped ? (groupWindows[0]?.toplevel ?? null) : modelData
             property bool isFocused: isGrouped ? (root.focusedAppId === appId) : (toplevelData ? toplevelData.activated : false)
-            property string appId: isGrouped ? modelData.appId : (modelData.appId || "")
+            property string appId: modelData?.appId ?? ""
             readonly property string effectiveAppId: {
                 root._appIdSubstitutionsTrigger;
                 return Paths.moddedAppId(appId);
             }
+            readonly property string coreIcon: AppSearchService.windowIcon(appId, toplevelData)
             property string windowTitle: toplevelData ? (toplevelData.title || "(Unnamed)") : "(Unnamed)"
             property var toplevelObject: toplevelData
-            property int windowCount: isGrouped ? modelData.windows.length : 1
+            property int windowCount: isGrouped ? groupWindows.length : 1
             readonly property bool isMinimized: {
                 if (!CompositorService.supportsMinimize)
                     return false;
                 if (isGrouped)
-                    return groupData.windows.length > 0 && groupData.windows.every(w => w.toplevel.minimized);
+                    return groupWindows.length > 0 && groupWindows.every(w => w.toplevel.minimized);
                 return toplevelObject?.minimized === true;
             }
             property string tooltipText: {
@@ -302,17 +308,19 @@ BasePill {
                     source: {
                         root._desktopEntriesUpdateTrigger;
                         root._appIdSubstitutionsTrigger;
+                        if (coreIcon)
+                            return IconThemeService.bareIcon(coreIcon);
                         if (!effectiveAppId)
                             return "";
                         const desktopEntry = DesktopEntries.heuristicLookup(effectiveAppId);
-                        return Paths.getAppIcon(effectiveAppId, desktopEntry);
+                        return IconThemeService.bareIcon(Paths.getAppIcon(effectiveAppId, desktopEntry));
                     }
                     smooth: true
                     mipmap: true
                     asynchronous: true
                     visible: status === Image.Ready
                     opacity: delegateItem.isMinimized ? 0.4 : 1
-                    layer.enabled: Paths.isDmsAppId(appId)
+                    layer.enabled: !coreIcon && Paths.isDmsAppId(appId)
                     layer.smooth: true
                     layer.mipmap: true
                     layer.effect: MultiEffect {
@@ -408,14 +416,14 @@ BasePill {
                     if (mouse.button === Qt.LeftButton) {
                         if (isGrouped && windowCount > 1) {
                             let currentIndex = -1;
-                            for (var i = 0; i < groupData.windows.length; i++) {
-                                if (groupData.windows[i].toplevel.activated) {
+                            for (var i = 0; i < groupWindows.length; i++) {
+                                if (groupWindows[i].toplevel.activated) {
                                     currentIndex = i;
                                     break;
                                 }
                             }
-                            const nextIndex = (currentIndex + 1) % groupData.windows.length;
-                            CompositorService.activateToplevel(groupData.windows[nextIndex].toplevel);
+                            const nextIndex = (currentIndex + 1) % groupWindows.length;
+                            CompositorService.activateToplevel(groupWindows[nextIndex].toplevel);
                         } else if (toplevelObject) {
                             CompositorService.toggleToplevel(toplevelObject);
                         }
@@ -472,6 +480,7 @@ BasePill {
         id: windowContextMenu
 
         property var currentWindow: null
+        readonly property string scratchpadName: CompositorService.windowScratchpadName(currentWindow)
 
         layerNamespace: "dms:running-apps-context-menu"
         menuItems: {
@@ -491,7 +500,7 @@ BasePill {
                             targetWindow.minimized = true;
                     }
                 });
-            const scratchpad = CompositorService.windowScratchpadName(currentWindow);
+            const scratchpad = scratchpadName;
             if (scratchpad)
                 items.push({
                     type: "item",

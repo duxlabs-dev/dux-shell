@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Widgets
 import qs.Common
 import qs.Modules.ControlCenter
 import qs.Modules.ControlCenter.Details
@@ -28,8 +29,10 @@ FocusScope {
     signal closeRequested
     signal codecSelectorRequested(var device)
     signal portSelectorRequested(var node)
+    signal screenshotRequested(string mode, bool keepOpen)
 
     property string shownSection: ""
+    property real _heldHeight: 0
     readonly property var pageItem: pageLoader.item
     readonly property bool pluginPage: shownSection.startsWith("plugin_") || shownSection.startsWith("builtin_")
     // A page measures itself a tick after it loads; waiting for that keeps the first target the final one.
@@ -45,8 +48,15 @@ FocusScope {
     // The band's extent includes the gap above and below its card, so they grow and shrink with it.
     readonly property real chromeHeight: CcMetrics.gridGap * 2 + CcMetrics.detailHeaderHeight + CcMetrics.detailDialogPadding * 2
     readonly property real contentCap: Math.max(CcMetrics.detailHeightFloor(shownSection, pageItem?.preferredHeight ?? 0), maximumHeight - chromeHeight)
-    readonly property real targetHeight: section === "" || pageHeight <= 0 ? 0 : chromeHeight + Math.min(pageHeight, contentCap)
-    readonly property bool transitioning: heightAnimation.running
+    readonly property real _measuredHeight: section === "" || pageHeight <= 0 ? 0 : chromeHeight + Math.min(pageHeight, contentCap)
+    // Hold the previous band height across section switches until the new page measures itself, so switching tiles animates only the delta.
+    readonly property real targetHeight: section === "" ? 0 : (_measuredHeight > 0 ? _measuredHeight : _heldHeight)
+    on_MeasuredHeightChanged: {
+        if (section !== "" && _measuredHeight > 0)
+            _heldHeight = _measuredHeight;
+    }
+    readonly property bool transitioning: heightMotion.running
+    onTargetHeightChanged: heightMotion.retarget(targetHeight)
     // Only IPC can ask for a plugin section whose tile is not placed, so there is nothing to show.
     readonly property bool pageEmpty: pageItem?.empty === true
     readonly property string title: {
@@ -57,26 +67,33 @@ FocusScope {
         return model?.getWidgetForId(parsed.base)?.text ?? "";
     }
 
-    height: targetHeight
+    height: Math.round(heightMotion.value)
     visible: shownSection !== ""
     clip: true
     Accessible.role: Accessible.Grouping
     Accessible.name: title
 
-    // Same timing as the popout's own resize, so the surface and the content move as one.
-    Behavior on height {
+    // Same spring as the popout's own resize, so the surface and the content move as one.
+    SpringMotion {
+        id: heightMotion
+
+        readonly property var spring: Theme.springPreset("standardDefaultSpatial")
+
         enabled: CcMetrics.animationsEnabled
-        NumberAnimation {
-            id: heightAnimation
-            duration: CcMetrics.transitionDuration
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theme.expressiveCurves.standard
-        }
+        stiffness: spring.stiffness
+        damping: spring.damping
+        positionEpsilon: 0.25
+        velocityEpsilon: positionEpsilon * damping / (2 * mass)
+    }
+
+    function _collapseIfEmpty() {
+        if (pageEmpty && section !== "")
+            collapseRequested();
     }
 
     onPageEmptyChanged: {
         if (pageEmpty && section !== "")
-            Qt.callLater(collapseRequested);
+            Qt.callLater(_collapseIfEmpty);
     }
 
     function finishClose() {
@@ -84,6 +101,7 @@ FocusScope {
             return;
         pageLoader.sourceComponent = null;
         shownSection = "";
+        _heldHeight = 0;
         dismissed();
     }
 
@@ -118,6 +136,8 @@ FocusScope {
             return brightnessComponent;
         case "runningApps":
             return runningAppsComponent;
+        case "screenshot":
+            return screenshotComponent;
         }
         if (sectionId.startsWith("builtin_") || sectionId.startsWith("plugin_"))
             return pluginComponent;
@@ -130,6 +150,7 @@ FocusScope {
                 finishClose();
             return;
         }
+        pageLoader.sourceComponent = null;
         shownSection = section;
         pageLoader.sourceComponent = _componentFor(section);
         (pageItem ?? root).forceActiveFocus();
@@ -144,7 +165,7 @@ FocusScope {
         y: CcMetrics.gridGap
         width: parent.width
         height: Math.max(0, parent.height - CcMetrics.gridGap * 2)
-        radius: CcMetrics.tallTileRadius
+        radius: CcMetrics.detailBandRadius
         color: CcMetrics.dialogColor
         border.width: Theme.layerOutlineWidth
         border.color: Theme.outlineMedium
@@ -209,17 +230,23 @@ FocusScope {
                 }
             }
 
-            Loader {
-                id: pageLoader
+            ClippingRectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: header.bottom
                 anchors.bottom: parent.bottom
-                active: root.shownSection !== ""
-                onLoaded: {
-                    const actions = item.headerActions ?? null;
-                    if (actions)
-                        actions.parent = headerSlot;
+                radius: Theme.groupedListOuterRadius
+                color: "transparent"
+
+                Loader {
+                    id: pageLoader
+                    anchors.fill: parent
+                    active: root.shownSection !== ""
+                    onLoaded: {
+                        const actions = item.headerActions ?? null;
+                        if (actions)
+                            actions.parent = headerSlot;
+                    }
                 }
             }
         }
@@ -256,6 +283,10 @@ FocusScope {
 
         function onCloseRequested() {
             root.closeRequested();
+        }
+
+        function onScreenshotRequested(mode, keepOpen) {
+            root.screenshotRequested(mode, keepOpen);
         }
     }
 
@@ -323,6 +354,11 @@ FocusScope {
         RunningAppsDetail {
             toplevels: root.runningToplevels
         }
+    }
+
+    Component {
+        id: screenshotComponent
+        ScreenshotDetail {}
     }
 
     Component {

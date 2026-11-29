@@ -26,6 +26,10 @@ function followFocusMode(v) {
     return Number.isInteger(v) && v >= 0 && v <= 2 ? v : undefined;
 }
 
+function controlCenterEditLayout(v) {
+    return v === "docked" || v === "sheet" ? v : undefined;
+}
+
 var LOCAL_SPEC = {
     dockConfigs: {
         def: [DockConfig.create("dock", "Dock")]
@@ -150,6 +154,22 @@ var LOCAL_SPEC = {
         def: -1,
         onChange: "updateCompositorLayout"
     },
+    niriLayoutTransparentBackdrop: {
+        def: false,
+        onChange: "updateCompositorLayout"
+    },
+    compositorAnimationPreset: {
+        def: "dms",
+        onChange: "updateCompositorAnimations"
+    },
+    compositorAnimationSlowdown: {
+        def: 1.0,
+        onChange: "updateCompositorAnimations"
+    },
+    compositorAnimationOverrides: {
+        def: {},
+        onChange: "updateCompositorAnimations"
+    },
     hyprlandLayoutGapsOverride: {
         def: -1,
         onChange: "updateCompositorLayout"
@@ -244,6 +264,18 @@ var LOCAL_SPEC = {
     },
     hyprlandWobbleStiffness: {
         def: 200,
+        onChange: "updateCompositorLayout"
+    },
+    hyprlandWobbleDamping: {
+        def: 12,
+        onChange: "updateCompositorLayout"
+    },
+    hyprlandWobbleMass: {
+        def: 100,
+        onChange: "updateCompositorLayout"
+    },
+    hyprlandWobbleMesh: {
+        def: 12,
         onChange: "updateCompositorLayout"
     },
     hyprlandMotionBlurEnabled: {
@@ -355,6 +387,22 @@ var LOCAL_SPEC = {
         def: -1,
         onChange: "updateCompositorInput"
     },
+    niriFocusFollowsMouseOutputsOnly: {
+        def: false,
+        onChange: "updateCompositorInput"
+    },
+    niriTabletMapToFocusedWindow: {
+        def: false,
+        onChange: "updateCompositorInput"
+    },
+    niriTabletMapToOutput: {
+        def: "",
+        onChange: "updateCompositorInput"
+    },
+    niriTabletLeftHanded: {
+        def: false,
+        onChange: "updateCompositorInput"
+    },
     hyprlandSwallowFocusClick: {
         def: false,
         onChange: "updateCompositorInput"
@@ -427,6 +475,10 @@ var LOCAL_SPEC = {
         def: 1.0,
         onChange: "updateCompositorInput"
     },
+    touchpadPinchSensitivity: {
+        def: 1.0,
+        onChange: "updateCompositorInput"
+    },
     touchpadScrollMethod: {
         def: "default",
         onChange: "updateCompositorInput"
@@ -496,14 +548,11 @@ var LOCAL_SPEC = {
     windSpeedUnit: {
         def: "kmh"
     },
-    syncComponentAnimationSpeeds: {
+    qmlCacheEnabled: {
         def: true
     },
-    popoutAnimationDuration: {
-        def: 150
-    },
-    modalAnimationDuration: {
-        def: 150
+    renderControlEnabled: {
+        def: true
     },
     reduceMotion: {
         def: false
@@ -521,6 +570,15 @@ var LOCAL_SPEC = {
     interfaceStyle: {
         def: "expressive",
         onChange: "applyInterfaceStyle"
+    },
+    screenCornersEnabled: {
+        def: false
+    },
+    screenCornerRadius: {
+        def: 23
+    },
+    screenCornersOverFullscreen: {
+        def: false
     },
     m3ElevationEnabled: {
         def: true
@@ -586,6 +644,9 @@ var LOCAL_SPEC = {
     blurWallpaperOnOverview: {
         def: false
     },
+    pauseVideoWallpaperOnBattery: {
+        def: false
+    },
     systemTrayIconTintMode: {
         def: "none"
     },
@@ -596,17 +657,25 @@ var LOCAL_SPEC = {
         def: 135
     },
     controlCenterColumns: {
-        def: 8
+        def: 7
+    },
+    controlCenterRows: {
+        def: 0,
+        coerce: v => Number.isInteger(v) && v >= 0 ? v : undefined
     },
     controlCenterIconScale: {
         def: 1.0
+    },
+    controlCenterEditLayout: {
+        def: "docked",
+        coerce: controlCenterEditLayout
     },
     controlCenterWidgets: {
         def: [
             {
                 id: "user",
                 enabled: true,
-                w: 5,
+                w: 4,
                 h: 1
             },
             {
@@ -633,81 +702,88 @@ var LOCAL_SPEC = {
             {
                 id: "brightnessSlider",
                 enabled: true,
-                w: 4,
+                w: 3.5,
                 h: 1,
                 small: true
             },
             {
                 id: "volumeSlider",
                 enabled: true,
-                w: 4,
+                w: 3.5,
                 h: 1,
                 small: true
             },
             {
                 id: "wifi",
                 enabled: true,
-                w: 4,
+                w: 3.5,
                 h: 1
             },
             {
                 id: "bluetooth",
                 enabled: true,
-                w: 4,
+                w: 3.5,
                 h: 1
             },
             {
                 id: "audioOutput",
                 enabled: true,
-                w: 4,
+                w: 3.5,
                 h: 1
             },
             {
                 id: "audioInput",
                 enabled: true,
-                w: 4,
+                w: 3.5,
                 h: 1
             },
             {
-                id: "darkMode",
+                id: "airplaneMode",
                 enabled: true,
-                w: 2,
-                h: 1
-            },
-            {
-                id: "nightMode",
-                enabled: true,
-                w: 2,
-                h: 1
-            },
-            {
-                id: "doNotDisturb",
-                enabled: true,
-                w: 2,
-                h: 1
-            },
-            {
-                id: "idleInhibitor",
-                enabled: true,
-                w: 2,
-                h: 1
-            },
-            {
-                id: "battery",
-                enabled: true,
-                w: 4,
+                w: 3.5,
                 h: 1
             },
             {
                 id: "diskUsage",
                 enabled: true,
-                w: 4,
+                w: 3.5,
+                h: 1
+            },
+            {
+                id: "doNotDisturb",
+                enabled: true,
+                w: 3.5,
+                h: 1
+            },
+            {
+                id: "idleInhibitor",
+                enabled: true,
+                w: 3.5,
+                h: 1
+            },
+            {
+                id: "nightMode",
+                enabled: true,
+                w: 3.5,
+                h: 1
+            },
+            {
+                id: "darkMode",
+                enabled: true,
+                w: 3.5,
                 h: 1
             },
             {
                 id: "runningApps",
                 enabled: true,
-                w: 7,
+                w: 5,
+                h: 1,
+                small: true
+            },
+            {
+                id: "colorPicker",
+                enabled: true,
+                w: 1,
                 h: 1,
                 small: true
             },
@@ -766,6 +842,18 @@ var LOCAL_SPEC = {
             }
         ]
     },
+    weatherProviders: {
+        def: [
+            {
+                id: "openmeteo",
+                enabled: true
+            },
+            {
+                id: "metno",
+                enabled: false
+            }
+        ]
+    },
     appIdSubstitutions: {
         def: [
             {
@@ -815,6 +903,15 @@ var LOCAL_SPEC = {
     browserPickerViewMode: {
         def: "grid"
     },
+    configProfilePickerView: {
+        def: "carousel"
+    },
+    configProfileSwitchTransition: {
+        def: "wallpaper"
+    },
+    configProfileSwitchDuration: {
+        def: 1000
+    },
     appPickerViewMode: {
         def: "grid"
     },
@@ -823,6 +920,9 @@ var LOCAL_SPEC = {
     },
     appLauncherGridColumns: {
         def: 4
+    },
+    appLauncherIconColumns: {
+        def: 5
     },
     closeNiriOverviewOnWindowFocus: {
         def: true
@@ -856,6 +956,12 @@ var LOCAL_SPEC = {
         def: "compact"
     },
     dankLauncherV2ShowSourceBadges: {
+        def: true
+    },
+    dankLauncherV2ShowAppIcons: {
+        def: true
+    },
+    dankLauncherV2ShowAppDescriptions: {
         def: true
     },
     dankLauncherV2BorderEnabled: {
@@ -894,6 +1000,9 @@ var LOCAL_SPEC = {
     keybindsFloatingWindow: {
         def: false
     },
+    keybindsModifierStyle: {
+        def: "windows"
+    },
     dashTabPosition: {
         def: "auto"
     },
@@ -924,6 +1033,10 @@ var LOCAL_SPEC = {
             },
             {
                 id: "notifications",
+                enabled: false
+            },
+            {
+                id: "profiles",
                 enabled: false
             },
             {
@@ -973,6 +1086,36 @@ var LOCAL_SPEC = {
     wellbeingAppLimits: {
         def: {}
     },
+    wellbeingBreaksEnabled: {
+        def: false
+    },
+    wellbeingBreakInterval: {
+        def: 20
+    },
+    wellbeingBreakDuration: {
+        def: 20
+    },
+    wellbeingBreaksBeforeLong: {
+        def: 3
+    },
+    wellbeingLongBreakDuration: {
+        def: 5
+    },
+    wellbeingBreakWarning: {
+        def: 5
+    },
+    wellbeingBreakSuppressFullscreen: {
+        def: true
+    },
+    wellbeingBreakSuppressMeetings: {
+        def: true
+    },
+    wellbeingBreakPauseMedia: {
+        def: false
+    },
+    wellbeingBreakSound: {
+        def: true
+    },
     networkPreference: {
         def: "auto"
     },
@@ -986,6 +1129,46 @@ var LOCAL_SPEC = {
     },
     iconThemePerMode: {
         def: false,
+        onChange: "applyStoredIconTheme"
+    },
+    iconFolderRecolor: {
+        def: false,
+        onChange: "applyStoredIconTheme"
+    },
+    iconAppStyle: {
+        def: "themed",
+        onChange: "applyStoredIconTheme"
+    },
+    iconShape: {
+        def: "squircle",
+        onChange: "applyStoredIconTheme"
+    },
+    iconGradient: {
+        def: false,
+        onChange: "applyStoredIconTheme"
+    },
+    iconTileColor: {
+        def: "edge",
+        onChange: "applyStoredIconTheme"
+    },
+    iconColorSource: {
+        def: "common",
+        onChange: "applyStoredIconTheme"
+    },
+    iconTileStyle: {
+        def: "tonal",
+        onChange: "applyStoredIconTheme"
+    },
+    iconTileTone: {
+        def: -1,
+        onChange: "applyStoredIconTheme"
+    },
+    iconOwnTone: {
+        def: -1,
+        onChange: "applyStoredIconTheme"
+    },
+    iconFileStyle: {
+        def: "color",
         onChange: "applyStoredIconTheme"
     },
     availableIconThemes: {
@@ -1168,6 +1351,9 @@ var LOCAL_SPEC = {
     lockBeforeSuspend: {
         def: false
     },
+    keepAwakeBlocksSleep: {
+        def: false
+    },
     loginctlLockIntegration: {
         def: true
     },
@@ -1318,6 +1504,9 @@ var LOCAL_SPEC = {
     notificationPopupBodyInvokesAction: {
         def: false
     },
+    notificationPopupAvoidPopouts: {
+        def: true
+    },
     notificationForegroundLayers: {
         def: true
     },
@@ -1379,6 +1568,15 @@ var LOCAL_SPEC = {
     lockScreenInactiveColor: {
         def: "#000000"
     },
+    lockScreenBlurInactiveBackground: {
+        def: false
+    },
+    lockScreenBlurStrength: {
+        def: 80
+    },
+    lockScreenScrimOpacity: {
+        def: 40
+    },
     lockScreenVideoEnabled: {
         def: false
     },
@@ -1412,11 +1610,14 @@ var LOCAL_SPEC = {
     notificationPopupPosition: {
         def: 0
     },
-    notificationAnimationDuration: {
-        def: 200
-    },
     notificationHistoryEnabled: {
         def: true
+    },
+    notificationLeadingShortcut: {
+        def: "dnd"
+    },
+    notificationTrailingShortcut: {
+        def: "history"
     },
     notificationHistoryMaxCount: {
         def: 50
@@ -1441,6 +1642,10 @@ var LOCAL_SPEC = {
     },
     notificationDndWhileScreenSharing: {
         def: true
+    },
+    notificationHideFromScreenShare: {
+        def: true,
+        onChange: "updateCompositorLayout"
     },
     notificationFocusedMonitor: {
         def: false
@@ -1469,6 +1674,9 @@ var LOCAL_SPEC = {
     osdIdleInhibitorEnabled: {
         def: true
     },
+    osdDoNotDisturbEnabled: {
+        def: false
+    },
     osdMicMuteEnabled: {
         def: true
     },
@@ -1484,7 +1692,13 @@ var LOCAL_SPEC = {
     osdKeyboardLayoutEnabled: {
         def: false
     },
+    osdInputMethodEnabled: {
+        def: true
+    },
     osdTouchpadEnabled: {
+        def: true
+    },
+    osdAirplaneModeEnabled: {
         def: true
     },
     osdPowerProfileEnabled: {
@@ -1551,6 +1765,9 @@ var LOCAL_SPEC = {
     updaterIncludeFlatpak: {
         def: true
     },
+    updaterIncludeHomebrew: {
+        def: true
+    },
     updaterAllowAUR: {
         def: true
     },
@@ -1598,7 +1815,7 @@ var LOCAL_SPEC = {
                 showOnLastDisplay: true,
                 leftWidgets: ["launcherButton", "workspaceSwitcher", "focusedWindow"],
                 centerWidgets: ["music", "clock", "weather"],
-                rightWidgets: ["systemTray", "clipboard", "cpuUsage", "memUsage", "notificationButton", "battery", "controlCenterButton"],
+                rightWidgets: ["systemTray", "clipboard", { id: "sysmon", enabled: true, metrics: [{ device: "cpu", vals: ["usage"] }, { device: "memory", vals: ["used"] }], separator: "separate" }, "notificationButton", "battery", "controlCenterButton"],
                 spacing: 4,
                 innerPadding: 2,
                 barInsetPadding: -1,
@@ -1623,6 +1840,7 @@ var LOCAL_SPEC = {
                 gothCornersEnabled: false,
                 gothCornerRadiusOverride: false,
                 gothCornerRadiusValue: 12,
+                connectedPopouts: false,
                 borderEnabled: false,
                 borderColor: "surfaceText",
                 borderOpacity: 1.0,
@@ -1647,8 +1865,11 @@ var LOCAL_SPEC = {
                 scrollEnabled: true,
                 scrollXBehavior: "focusWindow",
                 scrollYBehavior: "workspace",
+                scrollBrightnessStep: 5,
+                scrollExtendToEdge: true,
+                avoidNotch: true,
                 middleClickAction: "none",
-                rightClickAction: "none",
+                rightClickAction: "edit-widgets",
                 clickActionFollowMouse: false,
                 shadowIntensity: 0,
                 shadowOpacity: 60,
@@ -1695,6 +1916,42 @@ var LOCAL_SPEC = {
     },
     clipboardVisibleEntryActions: {
         def: ["pin", "edit", "delete"]
+    },
+    screenshotDir: {
+        def: ""
+    },
+    screenshotFormat: {
+        def: "png"
+    },
+    screenshotQuality: {
+        def: 90
+    },
+    screenshotCursor: {
+        def: false
+    },
+    screenshotClipboard: {
+        def: true
+    },
+    screenshotClipboardFile: {
+        def: false
+    },
+    screenshotSaveFile: {
+        def: true
+    },
+    screenshotNotify: {
+        def: true
+    },
+    screenshotConfirmRegion: {
+        def: true
+    },
+    screenshotAnnotate: {
+        def: false
+    },
+    screenshotHud: {
+        def: "auto"
+    },
+    screenshotScrollInterval: {
+        def: 45
     },
     launcherPluginVisibility: {
         def: {}

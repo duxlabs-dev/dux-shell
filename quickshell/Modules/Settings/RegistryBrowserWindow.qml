@@ -90,9 +90,9 @@ DFloatingWindow {
         restoreParentFocus();
     }
 
-    minimumSize: Qt.size(SettingsMetrics.windowMinWidth, SettingsMetrics.windowMinHeight)
-    implicitWidth: SettingsMetrics.windowWidth
-    implicitHeight: SettingsMetrics.windowHeight
+    minimumSize: fittedMinimumSize(SettingsMetrics.windowMinWidth, SettingsMetrics.windowMinHeight)
+    implicitWidth: fittedWidth(SettingsMetrics.windowWidth)
+    implicitHeight: fittedHeight(SettingsMetrics.windowHeight)
     visible: false
 
     onClosed: hide()
@@ -175,7 +175,7 @@ DFloatingWindow {
                 iconSize: Theme.iconSizeSmall
                 iconColor: Theme.surfaceText
                 busy: root.isLoading
-                onClicked: root.refresh()
+                onClicked: root.refresh(true)
             }
         }
 

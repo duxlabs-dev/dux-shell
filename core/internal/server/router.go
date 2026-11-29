@@ -15,7 +15,9 @@ import (
 	serverDgop "github.com/duxlabs-dev/dux-shell/core/internal/server/dgop"
 	serverDrives "github.com/duxlabs-dev/dux-shell/core/internal/server/drives"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/evdev"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/fcitx5"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/freedesktop"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/globalshortcuts"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/location"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/loginctl"
 	serverLyrics "github.com/duxlabs-dev/dux-shell/core/internal/server/lyrics"
@@ -25,12 +27,14 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/notifyactions"
 	serverPlugins "github.com/duxlabs-dev/dux-shell/core/internal/server/plugins"
 	serverRegistries "github.com/duxlabs-dev/dux-shell/core/internal/server/registries"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/rfkill"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/sysupdate"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/tailscale"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/thememode"
 	serverThemes "github.com/duxlabs-dev/dux-shell/core/internal/server/themes"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wallpaper"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wayland"
+	serverWeather "github.com/duxlabs-dev/dux-shell/core/internal/server/weather"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wellbeing"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wlroutput"
 	"github.com/duxlabs-dev/dux-shell/core/internal/systemd"
@@ -99,13 +103,13 @@ func newRequestMux(readiness *systemd.Readiness) *ipc.Mux {
 		thememode.HandleRequest(conn, req, themeModeManager)
 	}))
 
-	mux.HandlePrefix("wallpaper.", requestHandler(func(conn *ipc.ConnWriter, req ipc.Request) {
+	mux.HandlePrefix("wallpaper.", func(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request, _ *ipc.Subscriber) {
 		if wallpaperManager == nil {
 			conn.RespondError(req.ID, "wallpaper manager not initialized")
 			return
 		}
-		wallpaper.HandleRequest(conn, req, wallpaperManager)
-	}))
+		wallpaper.HandleRequest(ctx, conn, req, wallpaperManager)
+	})
 
 	mux.HandlePrefix("loginctl.", requestHandler(func(conn *ipc.ConnWriter, req ipc.Request) {
 		if loginctlManager == nil {
@@ -141,6 +145,8 @@ func newRequestMux(readiness *systemd.Readiness) *ipc.Mux {
 
 	mux.HandlePrefix("mime.", requestHandler(mime.HandleRequest))
 
+	mux.HandlePrefix("fcitx5.", requestHandler(fcitx5.HandleRequest))
+
 	mux.HandlePrefix("files.", func(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request, _ *ipc.Subscriber) {
 		if filesService == nil {
 			conn.RespondError(req.ID, "files service not initialized")
@@ -154,6 +160,10 @@ func newRequestMux(readiness *systemd.Readiness) *ipc.Mux {
 	mux.HandlePrefix("drives.", requestHandler(serverDrives.HandleRequest))
 
 	mux.HandlePrefix("lyrics.", requestHandler(serverLyrics.HandleRequest))
+
+	mux.HandlePrefix("weather.", func(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request, _ *ipc.Subscriber) {
+		serverWeather.HandleRequest(ctx, conn, req)
+	})
 
 	appPickerHandler := requestHandler(func(conn *ipc.ConnWriter, req ipc.Request) {
 		if appPickerManager == nil {
@@ -206,6 +216,14 @@ func newRequestMux(readiness *systemd.Readiness) *ipc.Mux {
 		evdev.HandleRequest(conn, req, evdevManager)
 	}))
 
+	mux.HandlePrefix("rfkill.", requestHandler(func(conn *ipc.ConnWriter, req ipc.Request) {
+		if rfkillManager == nil {
+			conn.RespondError(req.ID, "rfkill manager not initialized")
+			return
+		}
+		rfkill.HandleRequest(conn, req, rfkillManager)
+	}))
+
 	mux.HandlePrefix("dbus.", func(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request, _ *ipc.Subscriber) {
 		if dbusManager == nil {
 			conn.RespondError(req.ID, "dbus manager not initialized")
@@ -236,6 +254,14 @@ func newRequestMux(readiness *systemd.Readiness) *ipc.Mux {
 			return
 		}
 		wellbeing.HandleRequest(conn, req, wellbeingManager)
+	}))
+
+	mux.HandlePrefix("globalshortcuts.", requestHandler(func(conn *ipc.ConnWriter, req ipc.Request) {
+		if globalShortcutsManager == nil {
+			conn.RespondError(req.ID, "global shortcuts manager not initialized")
+			return
+		}
+		globalshortcuts.HandleRequest(conn, req, globalShortcutsManager)
 	}))
 
 	mux.HandlePrefix("notify.", requestHandler(func(conn *ipc.ConnWriter, req ipc.Request) {

@@ -3,6 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Common
+import qs.Services
+import "../DCommon/Common/WindowFit.js" as WindowFit
 
 FloatingWindow {
     id: root
@@ -13,11 +15,26 @@ FloatingWindow {
 
     property color surfaceColor: Theme.floatingWindowSurface
     property bool contentVisible: true
+    readonly property var openingScreen: parentWindow ? null : CompositorService.getFocusedScreen()
 
-    // A placeholder screen (no outputs left) is 0x0; a size derived from it is a zero geometry and the compositor drops the connection.
+    function widthWithin(preferred, inset) {
+        return WindowFit.bounded(preferred, WindowFit.openingExtent(root, "width", openingScreen), inset);
+    }
+
     function heightWithin(preferred, inset) {
-        const available = (root.screen?.height ?? 0) - inset;
-        return available > 0 ? Math.min(preferred, available) : preferred;
+        return WindowFit.bounded(preferred, WindowFit.openingExtent(root, "height", openingScreen), inset);
+    }
+
+    function fittedWidth(preferred) {
+        return WindowFit.width(root, preferred, openingScreen);
+    }
+
+    function fittedHeight(preferred) {
+        return WindowFit.height(root, preferred, openingScreen);
+    }
+
+    function fittedMinimumSize(width, height) {
+        return WindowFit.minimumSize(root, width, height);
     }
 
     color: "transparent"

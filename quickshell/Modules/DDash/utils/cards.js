@@ -4,11 +4,15 @@ function stored() {
 
 function addCard(id, w, h) {
     const cards = stored();
-    cards.push({
+    const card = {
         "id": id,
         "w": w,
         "h": h
-    });
+    };
+    const spec = DashRegistry.entry(id)?.card;
+    if (spec?.settingsPage || (spec?.allowMultiple && cards.some(c => c.id === id)))
+        card.instanceId = DashRegistry.newInstanceId();
+    cards.push(card);
     SettingsData.set("dashCards", cards);
 }
 

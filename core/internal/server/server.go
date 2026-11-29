@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-go/ipc"
-	"github.com/duxlabs-dev/dux-go/syncmap"
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipolicy"
+	"github.com/duxlabs-dev/dux-shell/core/internal/config"
 	"github.com/duxlabs-dev/dux-shell/core/internal/geolocation"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/matugen"
@@ -24,10 +24,13 @@ import (
 	serverDgop "github.com/duxlabs-dev/dux-shell/core/internal/server/dgop"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/evdev"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/freedesktop"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/globalshortcuts"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/location"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/loginctl"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/network"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/notifyactions"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/rfkill"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/sysupdate"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/tailscale"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/thememode"
@@ -42,7 +45,7 @@ import (
 	"github.com/spf13/afero"
 )
 
-const APIVersion = 38
+const APIVersion = 46
 
 var CLIVersion = "dev"
 
@@ -54,6 +57,7 @@ type ServerInfo struct {
 	APIVersion   int      `json:"apiVersion"`
 	CLIVersion   string   `json:"cliVersion,omitempty"`
 	Capabilities []string `json:"capabilities"`
+	Compatible   []string `json:"compatible,omitempty"`
 }
 
 type ServiceEvent struct {
@@ -72,6 +76,7 @@ var tailscaleManager *tailscale.Manager
 var brightnessManager *brightness.Manager
 var wlrOutputManager *wlroutput.Manager
 var evdevManager *evdev.Manager
+var rfkillManager *rfkill.Manager
 var clipboardManager *clipboard.Manager
 var dbusManager *serverDbus.Manager
 var wlContext *wlcontext.SharedContext
@@ -82,11 +87,13 @@ var locationManager *location.Manager
 var sysUpdateManager *sysupdate.Manager
 var notifyActionsManager *notifyactions.Manager
 var wellbeingManager *wellbeing.Manager
+var globalShortcutsManager *globalshortcuts.Manager
+var globalShortcutsProvider *globalshortcuts.GnomeProvider
 var geoClientInstance geolocation.Client
 
 const dbusClientID = "dms-dbus-client"
 
-var capabilitySubscribers syncmap.Map[string, chan ServerInfo]
+var capabilitySubscribers pubsub.Broker[ServerInfo]
 var cupsMu sync.Mutex
 var cupsSubscriberCount int
 var cupsEverAvailable bool
@@ -303,6 +310,19 @@ func InitializeEvdevManager() error {
 	return nil
 }
 
+func InitializeRfkillManager() error {
+	manager, err := rfkill.InitializeManager()
+	if err != nil {
+		log.Warnf("Failed to initialize rfkill manager: %v", err)
+		return err
+	}
+
+	rfkillManager = manager
+
+	log.Info("Rfkill manager initialized")
+	return nil
+}
+
 func InitializeClipboardManager() error {
 	log.Info("Attempting to initialize clipboard manager...")
 
@@ -402,6 +422,22 @@ func InitializeNotifyActionsManager() error {
 	return nil
 }
 
+func InitializeGlobalShortcutsManager() error {
+	manager, err := globalshortcuts.NewManager()
+	if err != nil {
+		return err
+	}
+	provider, err := globalshortcuts.StartGnomeProvider(manager)
+	if err != nil {
+		manager.Close()
+		return err
+	}
+	globalShortcutsManager = manager
+	globalShortcutsProvider = provider
+	log.Info("Global shortcuts manager initialized")
+	return nil
+}
+
 func InitializeSysUpdateManager() error {
 	manager, err := sysupdate.NewManager(CLIVersion)
 	if err != nil {
@@ -442,7 +478,7 @@ func routeRequestRecovered(ctx context.Context, conn *ipc.ConnWriter, req ipc.Re
 }
 
 func getCapabilities() Capabilities {
-	caps := []string{"plugins", "dgop", "drives", "lyrics", "lyrics.plugins"}
+	caps := []string{"plugins", "dgop", "drives", "lyrics", "lyrics.plugins", "weather", "weather.plugins", "fcitx5"}
 
 	if networkManager != nil {
 		caps = append(caps, "network")
@@ -488,6 +524,10 @@ func getCapabilities() Capabilities {
 		caps = append(caps, "evdev")
 	}
 
+	if rfkillManager != nil {
+		caps = append(caps, "rfkill")
+	}
+
 	if clipboardManager != nil {
 		caps = append(caps, "clipboard")
 	}
@@ -516,30 +556,33 @@ func getCapabilities() Capabilities {
 		caps = append(caps, "sysupdate")
 	}
 
+	if globalShortcutsManager != nil {
+		caps = append(caps, "globalshortcuts")
+	}
+
 	if filesService != nil {
 		caps = append(caps, "files")
 	}
 
+	caps = append(caps, niriCapabilities()...)
+
 	return Capabilities{Capabilities: caps}
 }
+
+// Probed once per process, so these never change after the first getServerInfo.
+var niriCapabilities = config.NiriCapabilities
 
 func getServerInfo() ServerInfo {
 	return ServerInfo{
 		APIVersion:   APIVersion,
 		CLIVersion:   CLIVersion,
 		Capabilities: getCapabilities().Capabilities,
+		Compatible:   deviceCompatible(),
 	}
 }
 
 func notifyCapabilityChange() {
-	info := getServerInfo()
-	capabilitySubscribers.Range(func(key string, ch chan ServerInfo) bool {
-		select {
-		case ch <- info:
-		default:
-		}
-		return true
-	})
+	capabilitySubscribers.Publish(getServerInfo())
 }
 
 func serviceSubscribed(services []string, service string, includeAll bool) bool {
@@ -580,11 +623,11 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		wg.Wait()
 	}()
 
-	capChan := make(chan ServerInfo, 64)
-	capabilitySubscribers.Store(clientID+"-capabilities", capChan)
+	capID := clientID + "-capabilities"
+	capChan := capabilitySubscribers.Subscribe(capID)
 
 	forwardSubscription(&wg, eventChan, stopChan, "server", capChan, func() {
-		capabilitySubscribers.Delete(clientID + "-capabilities")
+		capabilitySubscribers.Unsubscribe(capID, capChan)
 	}, nil)
 
 	shouldSubscribe := func(service string) bool {
@@ -596,7 +639,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-network"
 		states := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "network", states, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, states)
 		}, mgr.GetState)
 	}
 
@@ -605,7 +648,13 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-credentials"
 		prompts := mgr.SubscribeCredentials(id)
 		forwardSubscription(&wg, eventChan, stopChan, "network.credentials", prompts, func() {
-			mgr.UnsubscribeCredentials(id)
+			mgr.UnsubscribeCredentials(id, prompts)
+		}, nil)
+
+		closedID := clientID + "-credentials-closed"
+		closed := mgr.SubscribeCredentialsClosed(closedID)
+		forwardSubscription(&wg, eventChan, stopChan, "network.credentials.closed", closed, func() {
+			mgr.UnsubscribeCredentialsClosed(closedID, closed)
 		}, nil)
 	}
 
@@ -614,7 +663,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-loginctl"
 		source := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "loginctl", source, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, source)
 		}, mgr.GetState)
 	}
 
@@ -623,7 +672,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-freedesktop"
 		source := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "freedesktop", source, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, source)
 		}, mgr.GetState)
 	}
 
@@ -632,7 +681,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-screensaver"
 		source := mgr.SubscribeScreensaver(id)
 		forwardSubscription(&wg, eventChan, stopChan, "freedesktop.screensaver", source, func() {
-			mgr.UnsubscribeScreensaver(id)
+			mgr.UnsubscribeScreensaver(id, source)
 		}, mgr.GetScreensaverState)
 	}
 
@@ -641,7 +690,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-gamma"
 		source := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "gamma", source, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, source)
 		}, mgr.GetState)
 	}
 
@@ -650,7 +699,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-theme-auto"
 		source := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "theme.auto", source, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, source)
 		}, mgr.GetState)
 	}
 
@@ -659,7 +708,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-wallpaper"
 		source := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "wallpaper", source, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, source)
 		}, mgr.GetState)
 	}
 
@@ -668,7 +717,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-bluetooth"
 		source := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "bluetooth", source, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, source)
 		}, mgr.GetState)
 	}
 
@@ -690,7 +739,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-pairing"
 		source := mgr.SubscribePairing(id)
 		forwardSubscription(&wg, eventChan, stopChan, "bluetooth.pairing", source, func() {
-			mgr.UnsubscribePairing(id)
+			mgr.UnsubscribePairing(id, source)
 		}, nil)
 	}
 
@@ -699,7 +748,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-browser"
 		source := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "browser.open_requested", source, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, source)
 		}, nil)
 	}
 
@@ -712,7 +761,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-tailscale"
 		source := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "tailscale", source, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, source)
 		}, mgr.GetState)
 	}
 
@@ -723,10 +772,10 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		states := mgr.Subscribe(stateID)
 		updates := mgr.SubscribeUpdates(updateID)
 		forwardSubscription(&wg, eventChan, stopChan, "brightness", states, func() {
-			mgr.Unsubscribe(stateID)
+			mgr.Unsubscribe(stateID, states)
 		}, mgr.GetState)
 		forwardSubscription(&wg, eventChan, stopChan, "brightness.update", updates, func() {
-			mgr.UnsubscribeUpdates(updateID)
+			mgr.UnsubscribeUpdates(updateID, updates)
 		}, nil)
 	}
 
@@ -735,7 +784,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-wlroutput"
 		source := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "wlroutput", source, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, source)
 		}, mgr.GetState)
 	}
 
@@ -744,7 +793,16 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-evdev"
 		source := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "evdev", source, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, source)
+		}, mgr.GetState)
+	}
+
+	if shouldSubscribe("rfkill") && rfkillManager != nil {
+		mgr := rfkillManager
+		id := clientID + "-rfkill"
+		source := mgr.Subscribe(id)
+		forwardSubscription(&wg, eventChan, stopChan, "rfkill", source, func() {
+			mgr.Unsubscribe(id, source)
 		}, mgr.GetState)
 	}
 
@@ -753,7 +811,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-clipboard"
 		source := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "clipboard", source, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, source)
 		}, mgr.GetState)
 	}
 
@@ -762,7 +820,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-location"
 		source := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "location", source, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, source)
 		}, mgr.GetState)
 	}
 
@@ -771,7 +829,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-wellbeing"
 		source := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "wellbeing", source, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, source)
 		}, mgr.Snapshot)
 	}
 
@@ -780,7 +838,16 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-sysupdate"
 		source := mgr.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "sysupdate", source, func() {
-			mgr.Unsubscribe(id)
+			mgr.Unsubscribe(id, source)
+		}, mgr.GetState)
+	}
+
+	if shouldSubscribe("globalshortcuts") && globalShortcutsManager != nil {
+		mgr := globalShortcutsManager
+		id := clientID + "-globalshortcuts"
+		source := mgr.Subscribe(id)
+		forwardSubscription(&wg, eventChan, stopChan, "globalshortcuts", source, func() {
+			mgr.Unsubscribe(id, source)
 		}, mgr.GetState)
 	}
 
@@ -788,7 +855,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		id := clientID + "-files"
 		source := filesEvents.Subscribe(id)
 		forwardSubscription(&wg, eventChan, stopChan, "files", source, func() {
-			filesEvents.Unsubscribe(id)
+			filesEvents.Unsubscribe(id, source)
 		}, nil)
 	}
 
@@ -852,7 +919,7 @@ func subscribeCups(wg *sync.WaitGroup, events chan<- ServiceEvent, stop <-chan s
 	id := clientID + "-cups"
 	states := mgr.Subscribe(id)
 	forwardSubscription(wg, events, stop, "cups", states, func() {
-		mgr.Unsubscribe(id)
+		mgr.Unsubscribe(id, states)
 		releaseCupsSubscriber()
 	}, mgr.GetState)
 }
@@ -891,6 +958,9 @@ func cleanupManagers() {
 	if evdevManager != nil {
 		evdevManager.Close()
 	}
+	if rfkillManager != nil {
+		rfkillManager.Close()
+	}
 	if clipboardManager != nil {
 		clipboardManager.Close()
 	}
@@ -920,6 +990,12 @@ func cleanupManagers() {
 	}
 	if wellbeingManager != nil {
 		wellbeingManager.Close()
+	}
+	if globalShortcutsProvider != nil {
+		globalShortcutsProvider.Close()
+	}
+	if globalShortcutsManager != nil {
+		globalShortcutsManager.Close()
 	}
 	if geoClientInstance != nil {
 		geoClientInstance.Close()
@@ -1005,7 +1081,8 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" network.getState            - Get current network state")
 		log.Info(" network.wifi.scan           - Scan for WiFi networks (params: device?)")
 		log.Info(" network.wifi.networks       - Get WiFi network list")
-		log.Info(" network.wifi.connect        - Connect to WiFi (params: ssid, password?, username?, device?, eapMethod?, phase2Auth?, caCertPath?, clientCertPath?, privateKeyPath?, useSystemCACerts?)")
+		log.Info(" network.wifi.connect        - Connect to WiFi (params: ssid, password?, device?, hidden?, interactive?, security?, enterprise?, saveOnly?)")
+		log.Info(" network.eapconfig.parse     - Parse an eduroam .eap-config file (params: file)")
 		log.Info(" network.wifi.disconnect     - Disconnect WiFi (params: device?)")
 		log.Info(" network.wifi.forget         - Forget network (params: ssid)")
 		log.Info(" network.wifi.toggle         - Toggle WiFi radio")
@@ -1015,6 +1092,21 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" network.ethernet.connect    - Connect Ethernet")
 		log.Info(" network.ethernet.connect.config - Connect Ethernet to a specific configuration")
 		log.Info(" network.ethernet.disconnect - Disconnect Ethernet")
+		log.Info(" network.connection.list     - List saved connection profiles")
+		log.Info(" network.connection.get      - Get a profile's settings (params: uuid, secrets?)")
+		log.Info(" network.connection.update   - Patch a profile's settings (params: uuid, settings, persist?, enterprise?)")
+		log.Info(" network.connection.add      - Create a profile (params: settings, persist?, enterprise?)")
+		log.Info(" network.connection.activate - Activate a saved profile (params: uuid, device?)")
+		log.Info(" network.connection.deactivate - Deactivate a profile (params: uuid)")
+		log.Info(" network.connection.getEnterprise - Get a profile's 802.1X config, without secrets (params: uuid)")
+		log.Info(" network.connection.firewallZones - List firewalld zones")
+		log.Info(" network.connection.delete   - Delete a saved profile (params: uuid)")
+		log.Info(" network.connection.duplicate - Duplicate a profile (params: uuid, name)")
+		log.Info(" network.connection.export   - Export a WireGuard or VPN profile to a file (params: uuid, file)")
+		log.Info(" network.wireguard.keys      - Generate a WireGuard key pair, or derive the public key (params: privateKey?)")
+		log.Info(" network.connectivity.check - Probe connectivity now (NetworkManager)")
+		log.Info(" network.connectivity.setCheckEnabled - Enable or disable connectivity checking (params: enabled)")
+		log.Info(" network.hotspot.configure - Configure the hotspot (params: ssid, password?, device?, band?, channel?, address?)")
 		log.Info(" network.cellular.connect    - Connect Cellular")
 		log.Info(" network.cellular.connect.config - Connect Cellular to a specific configuration (params: uuid)")
 		log.Info(" network.cellular.disconnect - Disconnect Cellular (params: device?)")
@@ -1024,7 +1116,7 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" network.vpn.profiles        - List VPN profiles")
 		log.Info(" network.vpn.active          - List active VPN connections")
 		log.Info(" network.vpn.connect         - Connect VPN (params: uuidOrName|name|uuid, singleActive?)")
-		log.Info(" network.vpn.disconnect      - Disconnect VPN (params: uuidOrName|name|uuid)")
+		log.Info(" network.vpn.disconnect      - Disconnect VPN or cancel its pending login (params: uuidOrName|name|uuid)")
 		log.Info(" network.vpn.disconnectAll   - Disconnect all VPNs")
 		log.Info(" network.vpn.clearCredentials - Clear saved VPN credentials (params: uuidOrName|name|uuid)")
 		log.Info(" network.vpn.plugins         - List available VPN plugins")
@@ -1107,6 +1199,19 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info("   Subscription events:")
 		log.Info("     - brightness       : Full device list (on rescan, DDC discovery, device changes)")
 		log.Info("     - brightness.update: Single device update (on brightness change for efficiency)")
+		log.Info("Fcitx5:")
+		log.Info(" fcitx5.currentIM                       - Get the active input method's unique name")
+		log.Info(" fcitx5.getGroups                       - List input method groups and the current one")
+		log.Info(" fcitx5.getGroup                        - Get a group's input methods (params: name)")
+		log.Info(" fcitx5.setGroup                        - Replace a group's input methods (params: name, defaultLayout, items)")
+		log.Info(" fcitx5.addGroup / removeGroup          - Manage groups (params: name)")
+		log.Info(" fcitx5.renameGroup                     - Rename a group (params: name, newName)")
+		log.Info(" fcitx5.availableIMs                    - List installable input methods")
+		log.Info(" fcitx5.availableLayouts                - List keyboard layouts and variants")
+		log.Info(" fcitx5.getAddons                       - List addons with category, settings and enabled state")
+		log.Info(" fcitx5.setAddonEnabled                 - Enable or disable an addon (params: name, enabled)")
+		log.Info(" fcitx5.getConfig                       - Get a config tree and schema (params: uri)")
+		log.Info(" fcitx5.setConfig                       - Apply a full config tree (params: uri, value)")
 		log.Info("WlrOutput:")
 		log.Info(" wlroutput.getState                    - Get current output configuration state")
 		log.Info(" wlroutput.applyConfiguration          - Apply output configuration (params: heads)")
@@ -1125,15 +1230,18 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" evdev.getState                        - Get current evdev state (caps lock)")
 		log.Info(" evdev.subscribe                       - Subscribe to evdev state changes (streaming)")
 		log.Info("Clipboard:")
-		log.Info(" clipboard.getState                    - Get clipboard state (enabled, history, current)")
+		log.Info(" clipboard.getState                    - Get clipboard state (enabled, revision, historyCount, pinnedCount, current)")
 		log.Info(" clipboard.getHistory                  - Get clipboard history with previews")
 		log.Info(" clipboard.getEntry                    - Get full entry by ID (params: id)")
 		log.Info(" clipboard.deleteEntry                 - Delete entry by ID (params: id)")
 		log.Info(" clipboard.deleteEntries               - Delete entries by ID, skipping pinned ones (params: ids)")
+		log.Info(" clipboard.deleteMatching              - Delete unpinned entries matching search params")
+		log.Info(" clipboard.getEntries                  - Get full entries by ID (params: ids)")
+		log.Info(" clipboard.import                      - Store entries in one transaction (params: entries [{data base64, mimeType, timestamp?, pinned?}])")
 		log.Info(" clipboard.clearHistory                - Clear all clipboard history")
 		log.Info(" clipboard.copy                        - Copy text to clipboard (params: text)")
 		log.Info(" clipboard.paste                       - Get current clipboard text")
-		log.Info(" clipboard.search                      - Search history (params: query?, mimeType?, isImage?, limit?, offset?, before?, after?)")
+		log.Info(" clipboard.search                      - Search history (params: query?, type?, pinned?, mimeType?, isImage?, limit?, offset?, before?, after?)")
 		log.Info(" clipboard.getConfig                   - Get clipboard configuration")
 		log.Info(" clipboard.setConfig                   - Set configuration (params: maxHistory?, maxEntrySize?, autoClearDays?, clearAtStartup?, disabled?, maxPinned?)")
 		log.Info(" clipboard.subscribe                   - Subscribe to clipboard state changes (streaming)")
@@ -1148,6 +1256,15 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" wellbeing.setLimits                    - Set daily and per-app limits in seconds (params: daily?, apps?)")
 		log.Info(" wellbeing.summary                      - Per-day screen time ending today (params: days?)")
 		log.Info(" wellbeing.clear                        - Delete the screen time history")
+		log.Info(" wellbeing.logBreak                     - Count one break reminder outcome for today (params: outcome = completed|skipped|snoozed)")
+		log.Info(" wellbeing.breaks                       - Per-day break reminder outcomes ending today (params: days?)")
+		log.Info(" wellbeing.clearBreaks                  - Delete the break reminder statistics")
+		log.Info("Global shortcuts:")
+		log.Info(" globalshortcuts.getState               - Apps with saved shortcuts and pending prompts")
+		log.Info(" globalshortcuts.submit                 - Answer a prompt (params: token, shortcuts [{id, triggers}])")
+		log.Info(" globalshortcuts.cancel                 - Deny a prompt (params: token)")
+		log.Info(" globalshortcuts.setTriggers            - Change one saved shortcut (params: appId, id, triggers)")
+		log.Info(" globalshortcuts.remove                 - Forget an app's shortcuts (params: appId)")
 		log.Info("")
 	}
 	log.Info("Initializing managers...")
@@ -1219,7 +1336,7 @@ func (s *Server) Serve(printDocs bool) error {
 		}
 
 		ch := loginctlManager.Subscribe("dms-lock-bridge")
-		defer loginctlManager.Unsubscribe("dms-lock-bridge")
+		defer loginctlManager.Unsubscribe("dms-lock-bridge", ch)
 
 		initial := loginctlManager.GetState()
 		lastLocked := initial.Locked
@@ -1357,6 +1474,14 @@ func (s *Server) Serve(printDocs bool) error {
 	}()
 
 	go func() {
+		if err := InitializeRfkillManager(); err != nil {
+			log.Debugf("Rfkill manager unavailable: %v", err)
+		} else {
+			notifyCapabilityChange()
+		}
+	}()
+
+	go func() {
 		if err := InitializeClipboardManager(); err != nil {
 			log.Warnf("Clipboard manager unavailable: %v", err)
 		}
@@ -1377,6 +1502,17 @@ func (s *Server) Serve(printDocs bool) error {
 	go func() {
 		if err := InitializeNotifyActionsManager(); err != nil {
 			log.Warnf("Notification action manager unavailable: %v", err)
+		}
+	}()
+
+	go func() {
+		switch err := InitializeGlobalShortcutsManager(); {
+		case err == nil:
+			notifyCapabilityChange()
+		case errors.Is(err, globalshortcuts.ErrNoGrabSupport):
+			log.Debugf("Global shortcuts manager unavailable: %v", err)
+		default:
+			log.Warnf("Global shortcuts manager unavailable: %v", err)
 		}
 	}()
 

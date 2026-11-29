@@ -44,165 +44,6 @@ Singleton {
 
     property bool validatingConfig: false
     property var _cancelOutputWrite: null
-    property var aqueousPreview: null
-
-    function outputFingerprint(outputs) {
-        return OutputModel.outputFingerprint(outputs);
-    }
-
-    function outputHeads(outputs) {
-        return OutputModel.outputHeads(outputs);
-    }
-
-    function outputHeadsMatch(candidate, actual, original) {
-        return OutputModel.outputHeadsMatch(candidate, actual, original);
-    }
-
-    function freshAqueousOutputs(callback) {
-        DMSService.sendRequest("wlroutput.getState", null, response => {
-            callback(response.result?.outputs || null, response.error || "");
-        }, 5000);
-    }
-
-    function aqueousDisplayError(message) {
-        validatingConfig = false;
-        validationError = AqueousService.errorMessage(message);
-        ToastService.showError(I18n.tr("Error"), validationError, message);
-    }
-
-    function discardAqueousPreview() {
-        if (validatingConfig)
-            return;
-        aqueousPreview = null;
-        restoreDisplayNameMode();
-        validationError = "";
-        clearPendingChanges();
-        WlrOutputService.requestState();
-    }
-
-    function previewAqueousOutputs(descriptions) {
-        if (validatingConfig)
-            return;
-        if (!AqueousService.available) {
-            aqueousDisplayError("unavailable: compositor state");
-            return;
-        }
-        if (aqueousPreview) {
-            observeAqueousPreview(aqueousPreview, descriptions, "");
-            return;
-        }
-        const session = AqueousService.session;
-        validatingConfig = true;
-        AqueousConfigService.load((snapshot, error) => {
-            if (!snapshot) {
-                aqueousDisplayError(error);
-                return;
-            }
-            freshAqueousOutputs((original, error) => {
-                if (AqueousService.session !== session) {
-                    aqueousDisplayError("conflict: compositor session changed");
-                    return;
-                }
-                if (!original) {
-                    aqueousDisplayError(error);
-                    return;
-                }
-                const candidate = WlrOutputService.outputsConfigHeads(buildOutputsWithPendingChanges(), outputs);
-                WlrOutputService.testConfiguration(candidate, (success, message) => {
-                    if (AqueousService.session !== session) {
-                        aqueousDisplayError("conflict: compositor session changed");
-                        return;
-                    }
-                    if (!success) {
-                        aqueousDisplayError(message);
-                        return;
-                    }
-                    const preview = {
-                        snapshot: snapshot,
-                        original: original,
-                        heads: candidate,
-                        fingerprint: null,
-                        session: session
-                    };
-                    aqueousPreview = preview;
-                    WlrOutputService.applyConfiguration(candidate, (success, message) => {
-                        observeAqueousPreview(preview, descriptions, success ? "" : message);
-                    });
-                });
-            });
-        });
-    }
-
-    function observeAqueousPreview(preview, descriptions, applyError) {
-        validatingConfig = true;
-        freshAqueousOutputs((actual, error) => {
-            if (aqueousPreview !== preview)
-                return;
-            if (!actual || AqueousService.session !== preview.session || !outputHeadsMatch(preview.heads, actual, preview.original)) {
-                if (actual && outputFingerprint(actual) === outputFingerprint(preview.original))
-                    aqueousPreview = null;
-                aqueousDisplayError(error || applyError || "conflict: display preview changed externally");
-                return;
-            }
-            preview.fingerprint = outputFingerprint(actual);
-            validatingConfig = false;
-            validationError = applyError ? AqueousService.errorMessage(applyError) : "";
-            changesApplied(descriptions);
-        });
-    }
-
-    function finishAqueousPreview(keep) {
-        if (validatingConfig || !aqueousPreview)
-            return;
-        const preview = aqueousPreview;
-        validatingConfig = true;
-        freshAqueousOutputs((actual, error) => {
-            if (!actual || AqueousService.session !== preview.session || outputFingerprint(actual) !== preview.fingerprint) {
-                aqueousDisplayError(error || "conflict: output configuration changed after preview");
-                return;
-            }
-            if (keep) {
-                let draft;
-                try {
-                    draft = AqueousConfigService.buildOutputsConfig(preview.snapshot, actual, preview.original);
-                } catch (e) {
-                    aqueousDisplayError(String(e));
-                    return;
-                }
-                AqueousConfigService.apply(draft, (snapshot, message) => {
-                    if (!snapshot) {
-                        aqueousDisplayError(message);
-                        return;
-                    }
-                    aqueousPreview = null;
-                    if (formatChanged)
-                        SettingsData.saveSettings();
-                    clearPendingChanges();
-                    freshAqueousOutputs((live, error) => {
-                        validatingConfig = false;
-                        if (!live || AqueousService.session !== preview.session || outputFingerprint(live) !== preview.fingerprint) {
-                            aqueousDisplayError("conflict: configuration saved but live display state changed");
-                            return;
-                        }
-                        changesConfirmed();
-                    });
-                });
-                return;
-            }
-            WlrOutputService.applyConfiguration(outputHeads(preview.original), (success, message) => {
-                if (!success) {
-                    aqueousDisplayError(message);
-                    return;
-                }
-                validatingConfig = false;
-                aqueousPreview = null;
-                restoreDisplayNameMode();
-                clearPendingChanges();
-                WlrOutputService.requestState();
-                changesReverted();
-            });
-        });
-    }
     property string validationError: ""
 
     property var currentOutputSet: []
@@ -646,6 +487,8 @@ Singleton {
                     entry.id = generateProfileId();
                     dirty = true;
                 }
+                if (CompositorService.isHyprland && OutputModel.migrateHyprlandProfileKeys(entry, outputs, SettingsData.displayNameMode))
+                    dirty = true;
                 if (ensureEnabledOutput(entry))
                     dirty = true;
                 validated[entry.id] = {
@@ -775,13 +618,13 @@ Singleton {
 
     Timer {
         id: manualActivationTimer
-        interval: 2000
+        interval: Timing.hold
         onTriggered: root.manualActivation = false
     }
 
     Timer {
         id: autoSelectDebounceTimer
-        interval: 400
+        interval: Timing.debounceSlow
         onTriggered: {
             if (root.hasPendingChanges)
                 return;
@@ -950,6 +793,9 @@ Singleton {
         if (hasPendingChanges)
             clearPendingChanges();
         currentOutputSet = newOutputSet;
+        // startup validates before the socket delivers outputs, so legacy hyprland keys can only migrate here
+        if (profilesReady && CompositorService.isHyprland)
+            validateProfiles();
         autoSelectDebounceTimer.restart();
     }
     onSavedOutputsChanged: allOutputs = buildAllOutputsMap()
@@ -1024,6 +870,8 @@ Singleton {
             if (CompositorService.isNiri) {
                 syncNiriVrrFromConfig(parsed);
                 syncNiriDisabledFromConfig(parsed);
+                syncNiriMaxBpcFromConfig(parsed);
+                syncNiriDrmLeaseFromConfig(parsed);
             }
         });
     }
@@ -1070,6 +918,25 @@ Singleton {
         }
     }
 
+    function syncNiriMaxBpcFromConfig(parsedOutputs) {
+        for (const outputName in parsedOutputs) {
+            const fromConfig = parsedOutputs[outputName].max_bpc;
+            // the dropdown stores null for Default
+            if ((SessionData.getNiriOutputSetting(outputName, "maxBpc", undefined) ?? undefined) === fromConfig)
+                continue;
+            SessionData.setNiriOutputSetting(outputName, "maxBpc", fromConfig);
+        }
+    }
+
+    function syncNiriDrmLeaseFromConfig(parsedOutputs) {
+        for (const outputName in parsedOutputs) {
+            const fromConfig = parsedOutputs[outputName].drm_lease ?? false;
+            if (SessionData.getNiriOutputSetting(outputName, "drmLease", false) === fromConfig)
+                continue;
+            SessionData.setNiriOutputSetting(outputName, "drmLease", fromConfig || undefined);
+        }
+    }
+
     function syncHyprlandDisabledFromConfig(parsedOutputs) {
         const current = JSON.parse(JSON.stringify(SessionData.hyprlandOutputSettings));
         let changed = false;
@@ -1105,7 +972,7 @@ Singleton {
     }
 
     function filterDisconnectedOnly(parsedOutputs) {
-        return OutputModel.filterDisconnectedOnly(parsedOutputs, outputs, SettingsData.displayNameMode, CompositorService.compositor);
+        return OutputModel.filterDisconnectedOnly(parsedOutputs, outputs, CompositorService.compositor);
     }
 
     function parseOutputsConfig(content) {
@@ -1439,6 +1306,11 @@ Singleton {
         return SessionData.getNiriOutputSetting(identifier, key, defaultValue);
     }
 
+    // niri 26.04 never gets drm-lease written, so the output stays a normal display
+    function isNiriOutputLeased(output, outputName) {
+        return NiriService.supports("output-drm-lease") && getNiriSetting(output, outputName, "drmLease", false);
+    }
+
     function setNiriSetting(output, outputName, key, value) {
         if (!CompositorService.isNiri)
             return;
@@ -1560,6 +1432,17 @@ Singleton {
         return pending !== undefined ? pending : originalValue;
     }
 
+    // niri keeps non-desktop heads (VR headsets) off on its own; only a head DMS turned off comes back when re-enabled
+    function niriOutputShowsDesktop(name) {
+        const output = outputs[name];
+        if (getNiriSetting(output, name, "disabled", false) || isNiriOutputLeased(output, name))
+            return false;
+        if (output.enabled !== false)
+            return true;
+        const id = getNiriOutputIdentifier(output, name);
+        return SessionData.getNiriOutputSetting(id, "disabled", false) || (NiriService.supports("output-drm-lease") && SessionData.getNiriOutputSetting(id, "drmLease", false));
+    }
+
     // Prevents disabling all outputs and prevents disabling the only output
     // in a single-display configuration.
     function canDisableOutput() {
@@ -1572,7 +1455,7 @@ Singleton {
         for (const name in outputs) {
             let disabled = false;
             if (CompositorService.isNiri)
-                disabled = getNiriSetting(outputs[name], name, "disabled", false);
+                disabled = !niriOutputShowsDesktop(name);
             else if (CompositorService.isHyprland)
                 disabled = getHyprlandSetting(outputs[name], name, "disabled", false);
             if (!disabled)
@@ -1640,6 +1523,8 @@ Singleton {
                 changeDescriptions.push(outputId + ": " + I18n.tr("VRR On-Demand") + " → " + (changes.vrrOnDemand ? I18n.tr("Enabled") : I18n.tr("Disabled")));
             if (changes.focusAtStartup !== undefined)
                 changeDescriptions.push(outputId + ": " + I18n.tr("Focus at startup") + " → " + (changes.focusAtStartup ? I18n.tr("Yes") : I18n.tr("No")));
+            if (changes.drmLease !== undefined)
+                changeDescriptions.push(outputId + ": " + I18n.tr("VR headset (DRM lease)", "niri output toggle, offer the connector for DRM leasing") + " → " + (changes.drmLease ? I18n.tr("Yes") : I18n.tr("No")));
             if (changes.hotCorners !== undefined)
                 changeDescriptions.push(outputId + ": " + I18n.tr("Hot corners") + " → " + I18n.tr("Modified"));
             if (changes.layout !== undefined)
@@ -1670,11 +1555,6 @@ Singleton {
 
         if (CompositorService.isNiri) {
             validateAndApplyNiriConfig(changeDescriptions);
-            return;
-        }
-
-        if (CompositorService.isAqueous) {
-            previewAqueousOutputs(changeDescriptions);
             return;
         }
 
@@ -1823,10 +1703,6 @@ Singleton {
     }
 
     function confirmChanges(profileId) {
-        if (CompositorService.isAqueous) {
-            finishAqueousPreview(true);
-            return;
-        }
         const outputConfigs = buildCurrentOutputConfigs();
         lastAppliedEntry = {
             outputs: outputConfigs
@@ -1858,10 +1734,6 @@ Singleton {
     }
 
     function revertChanges() {
-        if (CompositorService.isAqueous && aqueousPreview) {
-            finishAqueousPreview(false);
-            return;
-        }
         const hadFormatChange = originalDisplayNameMode !== "";
         const hadNiriChanges = originalNiriSettings !== null;
         const hadHyprlandChanges = originalHyprlandSettings !== null;
@@ -1919,7 +1791,7 @@ Singleton {
         if (CompositorService.isHyprland)
             return getHyprlandSetting(outputs[outputName], outputName, "disabled", false);
         if (CompositorService.isNiri)
-            return getNiriSetting(outputs[outputName], outputName, "disabled", false);
+            return getNiriSetting(outputs[outputName], outputName, "disabled", false) || isNiriOutputLeased(outputs[outputName], outputName);
         return false;
     }
 

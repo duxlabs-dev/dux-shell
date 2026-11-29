@@ -111,6 +111,11 @@ func (b *NetworkManagerBackend) startSignalPump() error {
 		return err
 	}
 
+	if err := conn.AddMatchSignal(nameOwnerMatchOptions()...); err != nil {
+		conn.RemoveSignal(signals)
+		return err
+	}
+
 	for _, info := range b.wifiDevicesSnapshot() {
 		if err := conn.AddMatchSignal(
 			dbus.WithMatchObjectPath(dbus.ObjectPath(info.device.GetPath())),
@@ -240,6 +245,7 @@ func (b *NetworkManagerBackend) stopSignalPump() {
 		dbus.WithMatchInterface(dbusNMInterface),
 		dbus.WithMatchMember("DeviceRemoved"),
 	)
+	b.dbusConn.RemoveMatchSignal(nameOwnerMatchOptions()...)
 	b.dbusConn.RemoveMatchSignal(
 		dbus.WithMatchPathNamespace(dbus.ObjectPath(dbusNMActiveConnPath)),
 		dbus.WithMatchInterface(dbusNMVPNConnInterface),
@@ -299,15 +305,14 @@ func (b *NetworkManagerBackend) handleDBusSignal(sig *dbus.Signal) {
 	if sig.Name == dbusNMSettingsInterface+".NewConnection" ||
 		sig.Name == dbusNMSettingsInterface+".ConnectionRemoved" ||
 		sig.Name == dbusNMSettingsConnectionInterface+".Updated" {
+		b.bumpProfilesRevision()
 		b.ListVPNProfiles()
 		if err := b.updateSavedWiFiNetworks(); err != nil {
 			b.updateWiFiNetworks()
 		}
 		b.updateHotspotState()
-		b.listCellularConnections()
-		// Device state does not change when an inactive wired profile is
-		// added or deleted, so the profile list must be refreshed here too.
 		b.listEthernetConnections()
+		b.listCellularConnections()
 		if b.onStateChange != nil {
 			b.onStateChange()
 		}
@@ -332,6 +337,17 @@ func (b *NetworkManagerBackend) handleDBusSignal(sig *dbus.Signal) {
 		if len(sig.Body) >= 1 {
 			if devicePath, ok := sig.Body[0].(dbus.ObjectPath); ok {
 				b.handleDeviceAdded(devicePath)
+			}
+		}
+		return
+	}
+
+	if sig.Name == "org.freedesktop.DBus.NameOwnerChanged" {
+		if len(sig.Body) >= 3 {
+			name, _ := sig.Body[0].(string)
+			newOwner, _ := sig.Body[2].(string)
+			if name == dbusNMInterface && newOwner != "" {
+				b.resyncDevices()
 			}
 		}
 		return
@@ -392,9 +408,13 @@ func (b *NetworkManagerBackend) handleDBusSignal(sig *dbus.Signal) {
 }
 
 func (b *NetworkManagerBackend) handleNetworkManagerChange(changes map[string]dbus.Variant) {
-	var needsUpdate bool
+	var needsUpdate, notify bool
 
-	for key := range changes {
+	for key, val := range changes {
+		if b.applyConnectivityProperty(key, val) {
+			notify = true
+			continue
+		}
 		switch key {
 		case "PrimaryConnection", "State", "ActiveConnections":
 			needsUpdate = true
@@ -424,17 +444,25 @@ func (b *NetworkManagerBackend) handleNetworkManagerChange(changes map[string]db
 			b.updateCellularState()
 		}
 		if _, exists := changes["ActiveConnections"]; exists {
+			b.bumpProfilesRevision()
 			b.updateVPNConnectionState()
 			b.ListActiveVPN()
 			b.updateHotspotState()
 		}
-		if b.onStateChange != nil {
-			b.onStateChange()
-		}
+	}
+	if (needsUpdate || notify) && b.onStateChange != nil {
+		b.onStateChange()
 	}
 }
 
+func (b *NetworkManagerBackend) bumpProfilesRevision() {
+	b.stateMutex.Lock()
+	b.state.ConnectionProfilesRevision++
+	b.stateMutex.Unlock()
+}
+
 func (b *NetworkManagerBackend) handleActiveConnectionStateChange() {
+	b.bumpProfilesRevision()
 	b.updateVPNConnectionState()
 	b.ListActiveVPN()
 	b.updateHotspotState()
@@ -447,7 +475,7 @@ func (b *NetworkManagerBackend) handleVPNStateChange(state, reason uint32) {
 	if state == nmVPNStateFailed {
 		b.stateMutex.Lock()
 		if uuid := b.state.ConnectingVPNUUID; uuid != "" {
-			b.state.VPNError = vpnFailureMessage(reason)
+			b.state.VPNError = vpnFailureMessage(reason, b.vpnUnaskedFields)
 			b.state.VPNErrorUuid = uuid
 		}
 		b.stateMutex.Unlock()
@@ -623,8 +651,60 @@ func (b *NetworkManagerBackend) handleAccessPointChange(changes map[string]dbus.
 	}
 }
 
+func nameOwnerMatchOptions() []dbus.MatchOption {
+	return []dbus.MatchOption{
+		dbus.WithMatchSender("org.freedesktop.DBus"),
+		dbus.WithMatchObjectPath("/org/freedesktop/DBus"),
+		dbus.WithMatchInterface("org.freedesktop.DBus"),
+		dbus.WithMatchMember("NameOwnerChanged"),
+		dbus.WithMatchArg(0, dbusNMInterface),
+	}
+}
+
+// resyncDevices reconciles tracked devices with the restarted NetworkManager.
+// DeviceAdded fires before the daemon owns its bus name, so those lookups fail;
+// the dead instance never emits DeviceRemoved, so its paths must be dropped here.
+func (b *NetworkManagerBackend) resyncDevices() {
+	devices, err := b.nmConn.(gonetworkmanager.NetworkManager).GetDevices()
+	if err != nil {
+		log.Warnf("Failed to list devices after NetworkManager restart: %v", err)
+		return
+	}
+	live := make(map[dbus.ObjectPath]struct{}, len(devices))
+	for _, dev := range devices {
+		live[dev.GetPath()] = struct{}{}
+	}
+	tracked := b.trackedDevicePaths()
+	for path := range tracked {
+		if _, ok := live[path]; !ok {
+			b.handleDeviceRemoved(path)
+		}
+	}
+	for path := range live {
+		if _, ok := tracked[path]; !ok {
+			b.handleDeviceAdded(path)
+		}
+	}
+}
+
+func (b *NetworkManagerBackend) trackedDevicePaths() map[dbus.ObjectPath]struct{} {
+	b.devMutex.RLock()
+	defer b.devMutex.RUnlock()
+	paths := make(map[dbus.ObjectPath]struct{})
+	for _, info := range b.ethernetDevices {
+		paths[info.device.GetPath()] = struct{}{}
+	}
+	for _, info := range b.wifiDevices {
+		paths[info.device.GetPath()] = struct{}{}
+	}
+	for _, info := range b.cellularDevices {
+		paths[info.device.GetPath()] = struct{}{}
+	}
+	return paths
+}
+
 func (b *NetworkManagerBackend) handleDeviceAdded(devicePath dbus.ObjectPath) {
-	dev, err := gonetworkmanager.NewDevice(devicePath)
+	dev, err := b.newDevice(devicePath)
 	if err != nil {
 		return
 	}
@@ -658,17 +738,19 @@ func (b *NetworkManagerBackend) handleDeviceAdded(devicePath dbus.ObjectPath) {
 
 	switch devType {
 	case gonetworkmanager.NmDeviceTypeEthernet:
-		w, err := gonetworkmanager.NewDeviceWired(devicePath)
+		w, err := b.newDeviceWired(devicePath)
 		if err != nil {
 			return
 		}
 		hwAddr, _ := w.GetPropertyHwAddress()
+		permHwAddr, _ := w.GetPropertyPermHwAddress()
 
 		b.setEthernetDeviceInfo(iface, &ethernetDeviceInfo{
-			device:    dev,
-			wired:     w,
-			name:      iface,
-			hwAddress: hwAddr,
+			device:        dev,
+			wired:         w,
+			name:          iface,
+			hwAddress:     hwAddr,
+			permHwAddress: permHwAddr,
 		})
 
 		if b.ethernetDevice == nil {

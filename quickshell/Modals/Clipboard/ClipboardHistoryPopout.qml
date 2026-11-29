@@ -67,21 +67,16 @@ DPopout {
             releaseTextInputFocus();
             return;
         }
-        if (clipboardAvailable) {
-            if (Theme.isConnectedEffect) {
-                Qt.callLater(() => {
-                    if (root.shouldBeVisible) {
-                        ClipboardService.refresh();
-                    }
-                });
-            } else {
-                ClipboardService.refresh();
-            }
-        }
         Qt.callLater(function () {
+            if (!root.shouldBeVisible) {
+                return;
+            }
             if (contentLoader.item) {
                 contentLoader.item.activeTab = activeTab;
                 contentLoader.item.resetState();
+            }
+            if (root.clipboardAvailable) {
+                ClipboardService.refresh();
             }
             if (contentLoader.item?.searchField) {
                 contentLoader.item.searchField.text = "";
@@ -104,13 +99,10 @@ DPopout {
     ConfirmModal {
         id: clearConfirmDialog
         confirmButtonText: I18n.tr("Clear All")
-        confirmButtonColor: Theme.primary
         useOverlayLayer: true
         onShouldBeVisibleChanged: {
             if (shouldBeVisible) {
                 root.customKeyboardFocus = WlrKeyboardFocus.None;
-                selectedButton = 0;
-                keyboardNavigation = true;
                 return;
             }
             root.customKeyboardFocus = null;
@@ -127,11 +119,13 @@ DPopout {
         Connections {
             target: clearConfirmDialog.modalFocusScope.Keys
             function onPressed(event) {
-                if (!clearConfirmDialog.shouldBeVisible || event.key !== Qt.Key_Backtab) {
+                const dialog = clearConfirmDialog.contentLoader.item?.dialog;
+                if (!clearConfirmDialog.shouldBeVisible || event.key !== Qt.Key_Backtab || !dialog) {
                     return;
                 }
-                clearConfirmDialog.selectedButton = clearConfirmDialog.selectedButton === -1 ? 1 : (clearConfirmDialog.selectedButton - 1 + 2) % 2;
-                clearConfirmDialog.keyboardNavigation = true;
+                dialog.selectedButton = 1 - dialog.selectedButton;
+                dialog.keyboardNavigation = true;
+                dialog.focusSelection();
                 event.accepted = true;
             }
         }

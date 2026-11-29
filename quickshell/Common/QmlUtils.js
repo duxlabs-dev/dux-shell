@@ -41,6 +41,19 @@ function screenPointOf(window, item, x, y) {
     };
 }
 
+function firstInvalid(item) {
+    for (const child of item.children) {
+        if (!child.visible)
+            continue;
+        if (child.isError === true)
+            return child;
+        const found = firstInvalid(child);
+        if (found)
+            return found;
+    }
+    return null;
+}
+
 function normalizePinList(value) {
     if (Array.isArray(value))
         return value.filter(v => v);
@@ -62,4 +75,18 @@ function togglePinEntry(pins, key, entry, maxPins) {
     else
         delete next[key];
     return next;
+}
+
+function comparePinOrder(pinnedList, aKey, bKey) {
+    if (!pinnedList || pinnedList.length === 0)
+        return 0;
+    const aPin = pinnedList.indexOf(aKey);
+    const bPin = pinnedList.indexOf(bKey);
+    if (aPin === bPin)
+        return 0;
+    if (aPin === -1)
+        return 1;
+    if (bPin === -1)
+        return -1;
+    return aPin - bPin;
 }

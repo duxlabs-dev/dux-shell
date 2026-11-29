@@ -235,8 +235,6 @@ Card {
                 visible: CalendarService.dankBinaryExists
                 text: I18n.tr("Launch")
                 buttonHeight: Theme.buttonHeightXS
-                backgroundColor: Theme.primary
-                textColor: Theme.onPrimary
                 onClicked: CalendarService.launchDankCalendar()
             }
         }
@@ -618,7 +616,7 @@ Card {
             NumberAnimation {
                 duration: Theme.expressiveDurations.expressiveFastSpatial
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.expressiveCurves.standard
+                easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
             }
         }
 

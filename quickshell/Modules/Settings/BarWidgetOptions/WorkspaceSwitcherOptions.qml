@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import qs.Common
 import qs.Services
 import qs.Modules.Settings
@@ -29,6 +28,10 @@ Column {
         {
             "key": "cards",
             "label": I18n.tr("Cards", "workspace indicator style")
+        },
+        {
+            "key": "expressive",
+            "label": I18n.tr("Expressive")
         }
     ]
     property real draftRoundness: -1
@@ -47,7 +50,7 @@ Column {
         SettingsRow {
             resetStore: root.page
             resetKeys: ["workspaceIndicatorStyle"]
-            tags: ["workspace", "style", "pills", "dots", "circles", "lines", "cards"]
+            tags: ["workspace", "style", "pills", "dots", "circles", "lines", "cards", "expressive", "shapes"]
             title: I18n.tr("Style")
 
             body: SettingsLayoutPicker {
@@ -71,6 +74,7 @@ Column {
             resetStore: root.page
             tags: ["workspace", "corner", "radius", "rounded", "square", "circle", "override", "roundness"]
             text: I18n.tr("Override", "verb, toggle to override the global setting for this item")
+            sliderText: I18n.tr("Radius")
             checked: root.page.value("workspaceIndicatorRoundness") >= 0
             value: root.indicatorRoundness
             minimum: 0
@@ -99,7 +103,6 @@ Column {
         SettingsToggleCard {
             title: I18n.tr("Show apps")
             visible: CompositorService.supportsWorkspaces
-            enabled: !CompositorService.isAqueous || (AqueousService.available && Quickshell.env("DMS_FORCE_EXTWS") !== "1")
             checked: root.showApps
             onToggled: checked => root.page.set("showWorkspaceApps", checked)
 
@@ -129,7 +132,6 @@ Column {
         SettingsToggleRow {
             text: I18n.tr("Show occupied only")
             visible: CompositorService.supportsWorkspaces
-            enabled: !CompositorService.isAqueous || (AqueousService.available && Quickshell.env("DMS_FORCE_EXTWS") !== "1")
             checked: root.page.value("showOccupiedWorkspacesOnly")
             onToggled: checked => root.page.set("showOccupiedWorkspacesOnly", checked)
         }
@@ -137,7 +139,7 @@ Column {
         SettingsToggleRow {
             text: I18n.tr("Show scratchpads", "workspace switcher toggle, special workspaces as entries")
             description: I18n.tr("Special workspaces appear last; click to show or hide", "workspace switcher show scratchpads toggle description")
-            visible: CompositorService.isHyprland
+            visible: CompositorService.isHyprland || CompositorService.isNiri
             checked: root.page.value("showSpecialWorkspaces")
             onToggled: checked => root.page.set("showSpecialWorkspaces", checked)
         }
@@ -147,81 +149,98 @@ Column {
         store: root.page.store
     }
 
-    SettingsCard {
-        title: I18n.tr("Advanced")
-        settingKey: "workspaceAdvanced"
-        collapsible: true
-        expanded: false
+    SettingsAdvancedSection {
+        SettingsCard {
+            title: I18n.tr("Advanced")
+            settingKey: "workspaceAdvanced"
 
-        SettingsToggleSliderRow {
-            resetStore: root.page
-            valueKeys: ["workspacePaddingCount"]
-            text: I18n.tr("Minimum workspaces", "workspace switcher slider label")
-            description: CompositorService.supportsPersistentWorkspaces ? I18n.tr("Workspaces up to the count are always shown and can be opened", "workspace switcher minimum workspaces description on compositors with persistent workspaces") : I18n.tr("Empty placeholders fill the switcher up to the count", "workspace switcher minimum workspaces description")
-            checked: root.page.value("showWorkspacePadding")
-            unit: ""
-            value: root.page.value("workspacePaddingCount")
-            minimum: 2
-            maximum: 10
-            onToggled: checked => root.page.set("showWorkspacePadding", checked)
-            onSliderValueChanged: newValue => root.page.set("workspacePaddingCount", newValue)
-        }
+            SettingsToggleSliderRow {
+                resetStore: root.page
+                valueKeys: ["workspacePaddingCount"]
+                text: I18n.tr("Minimum workspaces", "workspace switcher slider label")
+                sliderText: I18n.tr("Amount")
+                description: CompositorService.supportsPersistentWorkspaces ? I18n.tr("Workspaces up to the count are always shown and can be opened", "workspace switcher minimum workspaces description on compositors with persistent workspaces") : I18n.tr("Empty placeholders fill the switcher up to the count", "workspace switcher minimum workspaces description")
+                checked: root.page.value("showWorkspacePadding")
+                unit: ""
+                value: root.page.value("workspacePaddingCount")
+                minimum: 2
+                maximum: 10
+                onToggled: checked => root.page.set("showWorkspacePadding", checked)
+                onSliderValueChanged: newValue => root.page.set("workspacePaddingCount", newValue)
+            }
 
-        SettingsToggleRow {
-            enabled: root.showApps
-            text: I18n.tr("Group apps")
-            checked: root.page.value("groupWorkspaceApps")
-            onToggled: checked => root.page.set("groupWorkspaceApps", checked)
-        }
+            SettingsToggleRow {
+                enabled: root.showApps
+                text: I18n.tr("Group apps")
+                checked: root.page.value("groupWorkspaceApps")
+                onToggled: checked => root.page.set("groupWorkspaceApps", checked)
+            }
 
-        SettingsToggleRow {
-            enabled: root.showApps && root.page.value("groupWorkspaceApps")
-            text: I18n.tr("Group on active workspace")
-            checked: root.page.value("groupActiveWorkspaceApps")
-            onToggled: checked => root.page.set("groupActiveWorkspaceApps", checked)
-        }
+            SettingsToggleRow {
+                enabled: root.showApps && root.page.value("groupWorkspaceApps")
+                text: I18n.tr("Group on active workspace")
+                checked: root.page.value("groupActiveWorkspaceApps")
+                onToggled: checked => root.page.set("groupActiveWorkspaceApps", checked)
+            }
 
-        SettingsToggleRow {
-            enabled: root.showApps
-            text: I18n.tr("Highlight focused app")
-            checked: root.page.value("workspaceActiveAppHighlightEnabled")
-            onToggled: checked => root.page.set("workspaceActiveAppHighlightEnabled", checked)
-        }
+            SettingsToggleRow {
+                enabled: root.showApps
+                text: I18n.tr("Highlight focused app")
+                checked: root.page.value("workspaceActiveAppHighlightEnabled")
+                onToggled: checked => root.page.set("workspaceActiveAppHighlightEnabled", checked)
+            }
 
-        SettingsToggleRow {
-            enabled: root.showApps
-            text: I18n.tr("Don't dim unfocused apps", "workspace switcher toggle: show icons of unfocused apps at full opacity")
-            checked: root.page.value("workspaceUnfocusedAppsFullOpacity")
-            onToggled: checked => root.page.set("workspaceUnfocusedAppsFullOpacity", checked)
-        }
+            SettingsToggleRow {
+                enabled: root.showApps
+                text: I18n.tr("Don't dim unfocused apps", "workspace switcher toggle: show icons of unfocused apps at full opacity")
+                checked: root.page.value("workspaceUnfocusedAppsFullOpacity")
+                onToggled: checked => root.page.set("workspaceUnfocusedAppsFullOpacity", checked)
+            }
 
-        SettingsToggleRow {
-            text: I18n.tr("Follow display focus")
-            description: I18n.tr("Lists workspaces from whichever display has focus", "workspace switcher follow display focus toggle description")
-            visible: CompositorService.supportsWorkspaceFollowFocus
-            checked: root.page.value("workspaceFollowFocus")
-            onToggled: checked => root.page.set("workspaceFollowFocus", checked)
-        }
+            SettingsToggleRow {
+                text: I18n.tr("Follow display focus")
+                description: I18n.tr("Lists workspaces from whichever display has focus", "workspace switcher follow display focus toggle description")
+                visible: CompositorService.supportsWorkspaceFollowFocus
+                checked: root.page.value("workspaceFollowFocus")
+                onToggled: checked => root.page.set("workspaceFollowFocus", checked)
+            }
 
-        SettingsToggleRow {
-            text: I18n.tr("Reverse scroll direction")
-            visible: CompositorService.supportsWorkspaces
-            checked: root.page.value("reverseScrolling")
-            onToggled: checked => root.page.set("reverseScrolling", checked)
-        }
+            SettingsToggleRow {
+                text: I18n.tr("Move workspace to this display")
+                description: I18n.tr("Clicking a workspace from another display moves it to the display of the bar you clicked", "workspace switcher move to this display toggle description")
+                visible: CompositorService.isHyprland
+                checked: root.page.value("workspaceMoveToOutput")
+                onToggled: checked => root.page.set("workspaceMoveToOutput", checked)
+            }
 
-        SettingsToggleRow {
-            text: I18n.tr("Drag to reorder")
-            visible: CompositorService.isNiri
-            checked: root.page.value("workspaceDragReorder")
-            onToggled: checked => root.page.set("workspaceDragReorder", checked)
-        }
+            SettingsToggleRow {
+                text: I18n.tr("Scroll wheel")
+                visible: CompositorService.supportsWorkspaces
+                checked: root.page.value("scrollEnabled")
+                onToggled: checked => root.page.set("scrollEnabled", checked)
+            }
 
-        SettingsToggleRow {
-            text: I18n.tr("Show all tags")
-            visible: CompositorService.isMango
-            checked: root.page.value("dwlShowAllTags")
-            onToggled: checked => root.page.set("dwlShowAllTags", checked)
+            SettingsToggleRow {
+                enabled: root.page.value("scrollEnabled")
+                text: I18n.tr("Reverse scroll direction")
+                visible: CompositorService.supportsWorkspaces
+                checked: root.page.value("reverseScrolling")
+                onToggled: checked => root.page.set("reverseScrolling", checked)
+            }
+
+            SettingsToggleRow {
+                text: I18n.tr("Drag to reorder")
+                visible: CompositorService.isNiri
+                checked: root.page.value("workspaceDragReorder")
+                onToggled: checked => root.page.set("workspaceDragReorder", checked)
+            }
+
+            SettingsToggleRow {
+                text: I18n.tr("Show all tags")
+                visible: CompositorService.isMango
+                checked: root.page.value("dwlShowAllTags")
+                onToggled: checked => root.page.set("dwlShowAllTags", checked)
+            }
         }
     }
 }

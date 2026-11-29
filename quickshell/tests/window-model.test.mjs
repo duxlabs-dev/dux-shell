@@ -16,7 +16,6 @@ function lift(text, name, context) {
 }
 
 const compositorService = source("../Services/CompositorService.qml");
-const aqueousService = source("../Services/AqueousService.qml");
 const model = vm.createContext({});
 vm.runInContext(source("../Common/WindowModel.js").replace(/^\.pragma.*$/m, ""), model);
 
@@ -32,7 +31,7 @@ function niriState(scenario) {
     const s = fixture("niri")[scenario];
     const toplevels = s.toplevels.map(t => ({ ...t }));
     const window = id => s.windows.find(w => w.id === id);
-    const sorted = s.sortedToplevels.map(st => ({ niriWindowId: st.niriWindowId, niriWorkspaceId: st.niriWorkspaceId, appId: window(st.niriWindowId).app_id, title: window(st.niriWindowId).title, sourceToplevel: st.toplevel === undefined ? undefined : toplevels[st.toplevel] }));
+    const sorted = s.sortedToplevels.map(st => ({ niriWindowId: st.niriWindowId, niriWorkspaceId: st.niriWorkspaceId, appId: window(st.niriWindowId).app_id, title: window(st.niriWindowId).title, maximized: toplevels[st.toplevel]?.maximized, sourceToplevel: st.toplevel === undefined ? undefined : toplevels[st.toplevel] }));
     return { ...s, toplevels, sorted, screens: fixture("niri").screens };
 }
 
@@ -50,7 +49,6 @@ function facade(compositor, globals) {
         NiriService: {},
         Hyprland: {},
         MangoService: {},
-        AqueousService: {},
         filterCurrentDisplay,
         ...globals
     });
@@ -116,15 +114,14 @@ function mangoMaximized(s, screenName) {
     return facade("mango", { MangoService: { windows: s.windows, outputs: s.outputs } }).maximizedWindowOnScreen(screenName);
 }
 
-function aqueousActiveWindow(focusedWindow, screenName) {
-    const activeWindow = facade("aqueous", { AqueousService: { available: true, focusedWindow } }).activeWindowForScreen(screenName, null, false);
-    return activeWindow === null ? null : activeWindow.id;
-}
-
-function aqueousOverlap(s, screenName, position) {
-    const context = vm.createContext({ outputs: s.outputs, windows: s.windows, SettingsData: { Position } });
-    lift(aqueousService, "overlapsDock", context);
-    return context.overlapsDock(screenName, Position[position], 60, 1920, 1080);
+function niriMaximized(s, activeWindowId) {
+    const allWorkspaces = s.allWorkspaces.map(ws => ({ ...ws, active_window_id: activeWindowId }));
+    const context = facade("niri", {
+        sortedToplevels: s.sorted,
+        NiriService: { windows: s.windows, allWorkspaces },
+        filterCurrentWorkspace: (list, screenName) => list.filter(t => allWorkspaces.some(ws => ws.id === t.niriWorkspaceId && ws.output === screenName && ws.is_active))
+    });
+    return context.maximizedWindowOnScreen("DP-1");
 }
 
 test("niri active window: focused window on the bar's screen wins, foreign active toplevels keep an alive previous window", () => {
@@ -217,14 +214,9 @@ test("mango: pid by window id, overlap and maximized only count visible windows 
     assert.deepEqual(positions.map(p => mangoOverlap(m.maximizedActive, "DP-1", p)), [true, true, true, true]);
 });
 
-test("aqueous: focused window must sit on the bar's screen, overlap ignores hidden and minimized windows", () => {
-    const a = fixture("aqueous");
-    assert.equal(aqueousActiveWindow(a.focusedWindow, "DP-1"), "a1");
-    assert.equal(aqueousActiveWindow(a.focusedWindow, "HDMI-A-1"), null);
-    assert.equal(aqueousActiveWindow(a.focusedWindow, null), "a1");
-    assert.equal(aqueousActiveWindow(a.focusedWindow, ""), null);
-    assert.equal(aqueousActiveWindow(null, "DP-1"), null);
-    assert.deepEqual(positions.map(p => aqueousOverlap(a, "DP-1", p)), [false, true, false, false]);
-    assert.deepEqual(positions.map(p => aqueousOverlap(a, "HDMI-A-1", p)), [true, false, true, false]);
-    assert.equal(aqueousOverlap(a, "DP-9", "Top"), false);
+test("niri maximized: counts while its column is viewed or a floating window is focused over it", () => {
+    const s = niriState("maximized");
+    assert.equal(niriMaximized(s, 10), true);
+    assert.equal(niriMaximized(s, 11), false);
+    assert.equal(niriMaximized(s, 12), true);
 });

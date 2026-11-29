@@ -54,7 +54,7 @@ Item {
             "shape": "sunny",
             "hoverShape": "softBurst",
             "accent": "pink",
-            "heading": I18n.tr("Display Control", "greeter feature card title"),
+            "heading": I18n.tr("Display Control", "greeter feature card title, noun: controlling the displays"),
             "description": I18n.tr("Night mode & gamma", "greeter feature card description"),
             "target": "display_gamma"
         },
@@ -112,14 +112,14 @@ Item {
 
                             anchors.centerIn: parent
                             height: parent.height
-                            width: height * (506.50931 / 569.94629)
-                            // 2x raster plus mipmap keeps the thin rings smooth at fractional scales
+                            width: height
+                            // 2x raster plus mipmap keeps the thin ring smooth at fractional scales
                             sourceSize.height: Math.ceil(height * dpr * 2)
                             fillMode: Image.PreserveAspectFit
                             smooth: true
                             mipmap: true
                             asynchronous: true
-                            source: "file://" + Theme.shellDir + "/assets/danklogonormal.svg"
+                            source: "file://" + Theme.shellDir + "/assets/duxlogo.svg"
                             layer.enabled: true
                             layer.smooth: true
                             layer.textureSize: Qt.size(Math.ceil(width * dpr), Math.ceil(height * dpr))
@@ -133,7 +133,7 @@ Item {
 
                     StyledText {
                         width: parent.width
-                        text: I18n.tr("Welcome to %1", "greeter welcome page title, %1 is the product name").arg("Dux Shell")
+                        text: I18n.tr("Welcome to %1", "greeter welcome page title, %1 is the product name").arg("Dux Modular Shell")
                         font.pixelSize: Theme.fontSizeXXLarge
                         font.weight: Theme.fontWeightBold
                         color: hero.contentColor

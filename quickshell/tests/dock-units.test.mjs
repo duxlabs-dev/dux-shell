@@ -7,7 +7,7 @@ const config = vm.createContext({});
 vm.runInContext(readFileSync(new URL("../Common/settings/DockConfig.js", import.meta.url), "utf8").replace(/^\.pragma.*$/m, ""), config);
 const plain = value => JSON.parse(JSON.stringify(value));
 
-const widgets = [{ id: "clock", widgetId: "clock" }, { id: "apps", widgetId: "appsDock" }, { id: "hidden", widgetId: "cpuUsage", enabled: false }, { id: "launcher", widgetId: "dockLauncher" }, { id: "trash", widgetId: "dockTrash" }];
+const widgets = [{ id: "clock", widgetId: "clock" }, { id: "apps", widgetId: "appsDock" }, { id: "hidden", widgetId: "sysmon", enabled: false }, { id: "launcher", widgetId: "dockLauncher" }, { id: "trash", widgetId: "dockTrash" }];
 const apps = [
     { uniqueKey: "launcher_button", type: "launcher", appId: "__LAUNCHER__", isPinned: true },
     { uniqueKey: "pinned_a", type: "pinned", appId: "a", isPinned: true },
@@ -90,9 +90,42 @@ test("drop target follows the leading edge so a wide unit can pass a narrow one 
 
 test("a dock shown only in the overview resolves onto an edge no enabled dock holds", () => {
     const screen = { name: "eDP-1" };
-    const overviewOnly = { ...config.create("dock", "Dock"), openOnOverview: true };
+    const overviewOnly = { ...config.create("dock", "Dock"), enabled: false, openOnOverview: true };
     assert.equal(config.resolveEdge([overviewOnly], screen, [screen], "bottom"), overviewOnly);
-    assert.equal(config.resolveEdge([config.create("dock", "Dock")], screen, [screen], "bottom"), null);
+    assert.equal(config.resolveEdge([{ ...config.create("dock", "Dock"), enabled: false }], screen, [screen], "bottom"), null);
     const enabled = { ...config.create("second", "Second"), enabled: true };
     assert.equal(config.resolveEdge([overviewOnly, enabled], screen, [screen], "bottom"), enabled);
+});
+
+test("default dock places launcher before pins and respects explicit auto-hide", () => {
+    const dock = config.create("dock", "Dock");
+    const [normalizedAutoHide] = plain(config.normalize([{ id: "d", autoHide: true }]));
+    assert.equal(normalizedAutoHide.autoHide, true);
+    assert.equal(normalizedAutoHide.smartAutoHide, false);
+    const defaultApps = [
+        { uniqueKey: "launcher_button", type: "launcher", appId: "__LAUNCHER__", isPinned: true },
+        { uniqueKey: "pinned_dms_notepad", type: "pinned", appId: "dms_notepad", isPinned: true },
+        { uniqueKey: "pinned_dms_settings", type: "pinned", appId: "dms_settings", isPinned: true }
+    ];
+    const items = config.surfaceItems(dock.widgets, defaultApps, dock.order);
+    assert.deepEqual(plain(config.units(items)), ["dock_launcher", "pin:dms_notepad", "pin:dms_settings"]);
+});
+
+test("settings reorder follows the saved dock order and pins travel with the widget after them", () => {
+    const list = [{ id: "launcher", widgetId: "dockLauncher" }, { id: "apps", widgetId: "appsDock" }, { id: "trash", widgetId: "dockTrash" }, { id: "spacer", widgetId: "spacer" }, { id: "desk", widgetId: "showDesktop" }];
+    const saved = ["launcher", "pin:a", "pin:b", "apps", "trash", "desk", "spacer"];
+    assert.deepEqual(plain(config.widgetOrder(list, saved)), ["launcher", "apps", "trash", "desk", "spacer"]);
+    assert.deepEqual(plain(config.widgetOrder(list, [])), ["launcher", "apps", "trash", "spacer", "desk"]);
+    const cases = [
+        { order: saved, ids: ["launcher", "trash", "desk", "spacer", "apps"], expected: ["launcher", "trash", "desk", "spacer", "pin:a", "pin:b", "apps"] },
+        { order: ["pin:a", "launcher", "apps", "pin:b"], ids: ["apps", "launcher", "trash", "spacer", "desk"], expected: ["apps", "pin:a", "launcher", "pin:b", "trash", "spacer", "desk"] },
+        { order: [], ids: ["desk", "launcher", "apps", "trash", "spacer"], expected: ["desk", "launcher", "apps", "trash", "spacer"] },
+        { order: saved, ids: ["trash", "launcher"], expected: ["trash", "launcher", "pin:a", "pin:b", "apps", "spacer", "desk"] }
+    ];
+    for (const { order, ids: next, expected } of cases) {
+        const result = plain(config.reorderWidgets(list, order, next));
+        assert.deepEqual(result.order, expected);
+        assert.deepEqual(result.widgets.map(widget => widget.id), expected.filter(id => !id.startsWith("pin:")));
+        assert.deepEqual(plain(config.widgetOrder(result.widgets, result.order)), result.widgets.map(widget => widget.id));
+    }
 });

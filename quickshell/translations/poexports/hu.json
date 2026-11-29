@@ -2,8 +2,23 @@
   " (%1 left)": {
     " (%1 left)": " (%1 van hátra)"
   },
+  "%1 %2": {
+    "%1 %2": ""
+  },
+  "%1 (%2 %3)": {
+    "%1 (%2 %3)": ""
+  },
+  "%1 (%2)": {
+    "%1 (%2)": ""
+  },
   "%1 (+%2 more)": {
     "%1 (+%2 more)": "%1 (+%2 további)"
+  },
+  "%1 (UI)": {
+    "%1 (UI)": ""
+  },
+  "%1 (recommended)": {
+    "%1 (recommended)": ""
   },
   "%1 DMS bind may be overridden by config binds that come after the include.": {
     "%1 DMS bind may be overridden by config binds that come after the include.": "%1 DMS társítást felülírhatnak a beágyazást követő konfigurációs társítások."
@@ -23,6 +38,9 @@
   "%1 Startup Failed": {
     "%1 Startup Failed": "A(z) %1 indítása sikertelen"
   },
+  "%1 active": {
+    "%1 active": "%1 aktív"
+  },
   "%1 active session": {
     "%1 active session": "%1 aktív munkamenet"
   },
@@ -38,6 +56,12 @@
   "%1 already holds this screen edge": {
     "%1 already holds this screen edge": "%1 már lefoglalja ezt a képernyőszélt"
   },
+  "%1 app": {
+    "%1 app": ""
+  },
+  "%1 apps": {
+    "%1 apps": ""
+  },
   "%1 before": {
     "%1 before": "%1 előtt"
   },
@@ -46,6 +70,9 @@
   },
   "%1 breaking": {
     "%1 breaking": "%1 inkompatibilis változás"
+  },
+  "%1 can use these shortcuts from any window. Change them later in Settings.": {
+    "%1 can use these shortcuts from any window. Change them later in Settings.": ""
   },
   "%1 character": {
     "%1 character": "%1 karakter"
@@ -61,6 +88,12 @@
   },
   "%1 connected": {
     "%1 connected": "%1 csatlakoztatva"
+  },
+  "%1 cores, %2 threads": {
+    "%1 cores, %2 threads": "%1 mag, %2 szál"
+  },
+  "%1 could not be read": {
+    "%1 could not be read": ""
   },
   "%1 day": {
     "%1 day": "%1 nap"
@@ -80,6 +113,9 @@
   "%1 displays": {
     "%1 displays": "%1 kijelző"
   },
+  "%1 errors, %2 warnings": {
+    "%1 errors, %2 warnings": "%1 hiba, %2 figyelmeztetés"
+  },
   "%1 features": {
     "%1 features": "%1 új funkció"
   },
@@ -89,17 +125,14 @@
   "%1 fixes": {
     "%1 fixes": "%1 javítás"
   },
-  "%1 h": {
-    "%1 h": "%1 ó"
-  },
-  "%1 h %2 m": {
-    "%1 h %2 m": "%1 ó %2 p"
-  },
   "%1 h %2 m left": {
     "%1 h %2 m left": "%1 ó %2 p van hátra"
   },
   "%1 h left": {
     "%1 h left": "%1 óra van hátra"
+  },
+  "%1 has no folders that can be recolored": {
+    "%1 has no folders that can be recolored": ""
   },
   "%1 holds this edge, so the dock stays hidden there": {
     "%1 holds this edge, so the dock stays hidden there": "%1 foglalja le ezt a szélt, így a dokkoló rejtve marad ott"
@@ -113,14 +146,26 @@
   "%1 is %2 and may use a lot of memory.": {
     "%1 is %2 and may use a lot of memory.": "A(z) %1 értéke %2, és előfordulhat, hogy sok memóriát igényel."
   },
+  "%1 is already installed. Replace it?": {
+    "%1 is already installed. Replace it?": ""
+  },
+  "%1 is not installed": {
+    "%1 is not installed": ""
+  },
   "%1 is not installed. Install the package to manage the greeter.": {
     "%1 is not installed. Install the package to manage the greeter.": "A(z) %1 nincs telepítve. Telepítsd a csomagot az üdvözlőképernyő kezeléséhez."
+  },
+  "%1 is not supported": {
+    "%1 is not supported": ""
   },
   "%1 is now included in config": {
     "%1 is now included in config": "A(z) %1 mostantól szerepel a konfigurációban"
   },
   "%1 is running and will create duplicate Bluetooth players. Disable it with: %2": {
     "%1 is running and will create duplicate Bluetooth players. Disable it with: %2": "A(z) %1 fut, és duplikált Bluetooth-lejátszókat fog létrehozni. Letiltás ezzel: %2"
+  },
+  "%1 is still included": {
+    "%1 is still included": ""
   },
   "%1 issue found": {
     "%1 issue found": "%1 hiba található"
@@ -133,6 +178,9 @@
   },
   "%1 jobs": {
     "%1 jobs": "%1 feladat"
+  },
+  "%1 keeps your desktop running. Ending it will likely break your session. If it misbehaves, restarting it is the safer fix.": {
+    "%1 keeps your desktop running. Ending it will likely break your session. If it misbehaves, restarting it is the safer fix.": "A(z) %1 működteti az asztali környezetet. A leállítása valószínűleg megszakítja a munkamenetet. Helytelen működés esetén az újraindítása a biztonságosabb megoldás."
   },
   "%1 limit reached": {
     "%1 limit reached": "%1 korlát elérve"
@@ -164,8 +212,14 @@
   "%1 not found": {
     "%1 not found": "%1 nem található"
   },
+  "%1 not removed": {
+    "%1 not removed": ""
+  },
   "%1 notifications": {
     "%1 notifications": "%1 értesítés"
+  },
+  "%1 of %2 used": {
+    "%1 of %2 used": "%1 / %2 használatban"
   },
   "%1 online": {
     "%1 online": "%1 online"
@@ -191,14 +245,20 @@
   "%1 printers": {
     "%1 printers": "%1 nyomtató"
   },
-  "%1 procs": {
-    "%1 procs": "%1 folyamat"
+  "%1 process": {
+    "%1 process": "%1 folyamat"
+  },
+  "%1 processes": {
+    "%1 processes": "%1 folyamat"
   },
   "%1 second": {
     "%1 second": "%1 másodperc"
   },
   "%1 seconds": {
     "%1 seconds": "%1 másodperc"
+  },
+  "%1 still uses it": {
+    "%1 still uses it": ""
   },
   "%1 tasks": {
     "%1 tasks": "%1 feladat"
@@ -212,6 +272,9 @@
   "%1 updates": {
     "%1 updates": "%1 frissítés"
   },
+  "%1 used": {
+    "%1 used": "%1 felhasznált"
+  },
   "%1 variants": {
     "%1 variants": "%1 variáns"
   },
@@ -220,6 +283,9 @@
   },
   "%1 wallpapers  •  %2 / %3": {
     "%1 wallpapers  •  %2 / %3": "%1 háttérkép  •  %2 / %3"
+  },
+  "%1 weeks ago": {
+    "%1 weeks ago": ""
   },
   "%1 will be downloaded and installed via %2.": {
     "%1 will be downloaded and installed via %2.": "A(z) %1 letöltésre és telepítésre kerül a(z) %2 által."
@@ -232,6 +298,9 @@
   },
   "%1 windows": {
     "%1 windows": "%1 ablak"
+  },
+  "%1 years": {
+    "%1 years": "%1 év"
   },
   "%1: %2": {
     "%1: %2": "%1: %2"
@@ -269,6 +338,9 @@
   "+%1 conditions": {
     "+%1 conditions": "+%1 feltétel"
   },
+  "0 stops the animation and saves GPU": {
+    "0 stops the animation and saves GPU": "A 0 leállítja az animációt és GPU-t takarít meg"
+  },
   "1 hour before": {
     "1 hour before": "1 órával előtte"
   },
@@ -281,17 +353,35 @@
   "10-bit color": {
     "10-bit color": "10 bites szín"
   },
+  "12-sided cookie": {
+    "12-sided cookie": ""
+  },
   "2.4 GHz": {
     "2.4 GHz": "2,4 GHz"
   },
   "3rd party": {
     "3rd party": "Külső"
   },
+  "4-leaf clover": {
+    "4-leaf clover": ""
+  },
+  "4-sided cookie": {
+    "4-sided cookie": ""
+  },
   "5 GHz": {
     "5 GHz": "5 GHz"
   },
   "50 uses Material shapes. Lower values reduce rounding; higher values increase it.": {
     "50 uses Material shapes. Lower values reduce rounding; higher values increase it.": "Az 50-es érték Material-alakzatokat használ. Az alacsonyabb értékek csökkentik, a magasabbak növelik a kerekítést."
+  },
+  "6 GHz": {
+    "6 GHz": ""
+  },
+  "7-sided cookie": {
+    "7-sided cookie": ""
+  },
+  "8-leaf clover": {
+    "8-leaf clover": ""
   },
   "A custom seed color overrides this": {
     "A custom seed color overrides this": "Egy egyéni alapszín felülbírálja ezt"
@@ -308,6 +398,12 @@
   "A notification must match every condition": {
     "A notification must match every condition": "Az értesítésnek minden feltételnek meg kell felelnie"
   },
+  "A plugin file was added or renamed while the shell was running. Restart DMS to load it. If the plugin was not updated, check that its imports match the file name capitalization.": {
+    "A plugin file was added or renamed while the shell was running. Restart DMS to load it. If the plugin was not updated, check that its imports match the file name capitalization.": "Egy bővítményfájl hozzáadva vagy átnevezve lett a felület futása közben. A betöltéséhez indítsd újra a DMS-t. Ha a bővítmény nem frissült, ellenőrizd, hogy az importálásaid egyeznek-e a fájlnév kis- és nagybetűivel."
+  },
+  "A tiled or fullscreen window dragged into floating centers on the cursor": {
+    "A tiled or fullscreen window dragged into floating centers on the cursor": "A lebegővé húzott csempézett vagy teljes képernyős ablak a kurzorhoz igazodik középre"
+  },
   "A user with that name already exists.": {
     "A user with that name already exists.": "Már létezik ilyen nevű felhasználó."
   },
@@ -316,9 +412,6 @@
   },
   "AC power": {
     "AC power": "Hálózati tápellátás"
-  },
-  "API": {
-    "API": "API"
   },
   "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": {
     "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": "Az AUR-segédprogramok interaktívak – a kérésekért nézd meg a terminálablakot. Ez a felugró ablak visszatér üresjáratba, amikor a frissítés befejeződik."
@@ -329,6 +422,9 @@
   "About": {
     "About": "Névjegy"
   },
+  "Absolute or ~/ path to a .xkb keymap file. Overrides layouts/variants above.": {
+    "Absolute or ~/ path to a .xkb keymap file. Overrides layouts/variants above.": "Abszolút vagy ~/ elérési út egy .xkb billentyűzetkiosztás-fájlhoz. Felülbírálja a fenti kiosztásokat/változatokat."
+  },
   "Acceleration profile": {
     "Acceleration profile": "Gyorsítási profil"
   },
@@ -337,9 +433,6 @@
   },
   "Accept jobs": {
     "Accept jobs": "Feladatok elfogadása"
-  },
-  "Accept reviewed changes": {
-    "Accept reviewed changes": "Átnézett módosítások elfogadása"
   },
   "Accepting": {
     "Accepting": "Elfogadva"
@@ -352,6 +445,9 @@
   },
   "Access to system controls and settings": {
     "Access to system controls and settings": "Hozzáférés a rendszervezérlőkhöz és beállításokhoz"
+  },
+  "Accessibility": {
+    "Accessibility": ""
   },
   "Accounts": {
     "Accounts": "Fiókok"
@@ -371,6 +467,9 @@
   "Activate Greeter": {
     "Activate Greeter": "Üdvözlőképernyő aktiválása"
   },
+  "Activate input method": {
+    "Activate input method": "Beviteli mód aktiválása"
+  },
   "Activate the DMS greeter? A terminal will open for sudo authentication. Run Sync after activation to apply your settings.": {
     "Activate the DMS greeter? A terminal will open for sudo authentication. Run Sync after activation to apply your settings.": "Aktiválod a DMS-üdvözlőképernyőt? Egy terminál fog megnyílni a sudo-hitelesítéshez. Az aktiválás után futtasd a szinkronizálást a beállítások alkalmazásához."
   },
@@ -382,6 +481,9 @@
   },
   "Active VPN": {
     "Active VPN": "Aktív VPN"
+  },
+  "Active by default": {
+    "Active by default": "Alapértelmezés szerint aktív"
   },
   "Active color": {
     "Active color": "Aktív szín"
@@ -397,6 +499,21 @@
   },
   "Active: None": {
     "Active: None": "Aktív: Nincs"
+  },
+  "Activity colors": {
+    "Activity colors": ""
+  },
+  "Activity icon animation": {
+    "Activity icon animation": ""
+  },
+  "Activity position": {
+    "Activity position": ""
+  },
+  "Activity sources": {
+    "Activity sources": ""
+  },
+  "Ad-hoc": {
+    "Ad-hoc": ""
   },
   "Adapters": {
     "Adapters": "Adapterek"
@@ -425,8 +542,17 @@
   "Add Title": {
     "Add Title": "Cím hozzáadása"
   },
+  "Add a profile in Settings": {
+    "Add a profile in Settings": ""
+  },
   "Add a task...": {
     "Add a task...": "Feladat hozzáadása…"
+  },
+  "Add a widget here": {
+    "Add a widget here": ""
+  },
+  "Add account": {
+    "Add account": ""
   },
   "Add by address": {
     "Add by address": "Hozzáadás cím alapján"
@@ -434,8 +560,17 @@
   "Add condition": {
     "Add condition": "Feltétel hozzáadása"
   },
+  "Add connection": {
+    "Add connection": ""
+  },
   "Add entry": {
     "Add entry": "Bejegyzés hozzáadása"
+  },
+  "Add folder": {
+    "Add folder": ""
+  },
+  "Add input method": {
+    "Add input method": "Beviteli mód hozzáadása"
   },
   "Add location": {
     "Add location": "Helyszín hozzáadása"
@@ -452,6 +587,9 @@
   "Add printer": {
     "Add printer": "Nyomtató hozzáadása"
   },
+  "Add routes for allowed IPs": {
+    "Add routes for allowed IPs": ""
+  },
   "Add rule": {
     "Add rule": "Szabály hozzáadása"
   },
@@ -461,8 +599,14 @@
   "Add substitution": {
     "Add substitution": "Helyettesítés hozzáadása"
   },
+  "Add to %1": {
+    "Add to %1": ""
+  },
   "Add to autostart": {
     "Add to autostart": "Hozzáadás az automatikus indításhoz"
+  },
+  "Add to folder": {
+    "Add to folder": ""
   },
   "Add user": {
     "Add user": "Felhasználó hozzáadása"
@@ -480,10 +624,13 @@
     "Add, remove and configure dock items": "Dokkelemek hozzáadása, eltávolítása és beállítása"
   },
   "Add, reorder, configure": {
-    "Add, reorder, configure": "Hozzáadás, átrendezés, konfigurálás"
+    "Add, reorder, configure": "Hozzáadás, átrendezés, beállítás"
   },
   "Added in front of every app launch command": {
     "Added in front of every app launch command": "Minden alkalmazásindító parancs elé beillesztve"
+  },
+  "Address generation": {
+    "Address generation": ""
   },
   "Adds a compositor window rule so DMS windows such as Settings open floating": {
     "Adds a compositor window rule so DMS windows such as Settings open floating": "Kompozitorablak-szabályt ad hozzá, így a DMS-ablakok (például Beállítások) lebegve nyílnak meg"
@@ -497,8 +644,14 @@
   "Adds them to the %1 group so they can use sudo": {
     "Adds them to the %1 group so they can use sudo": "Hozzáadja őket a(z) %1 csoporthoz, így használhatják a sudo parancsot"
   },
+  "Adjustment": {
+    "Adjustment": "Beállítás"
+  },
   "Administrator access is required. Press Apply changes in Settings → Greeter.": {
     "Administrator access is required. Press Apply changes in Settings → Greeter.": "Rendszergazdai hozzáférés szükséges. Nyomd meg a Módosítások alkalmazása gombot a Beállítások → Üdvözlőképernyő menüben."
+  },
+  "Advance when a video ends": {
+    "Advance when a video ends": "Továbblépés a videó végén"
   },
   "Advanced": {
     "Advanced": "Speciális"
@@ -509,11 +662,20 @@
   "Advanced comma-separated libxkbcommon options.": {
     "Advanced comma-separated libxkbcommon options.": "Haladó vesszővel elválasztott libxkbcommon opciók."
   },
+  "Advanced options": {
+    "Advanced options": ""
+  },
   "After %1": {
     "After %1": "%1 után"
   },
+  "After capture": {
+    "After capture": ""
+  },
   "Afternoon": {
     "Afternoon": "Délután"
+  },
+  "Airplane mode": {
+    "Airplane mode": ""
   },
   "Album art backdrop": {
     "Album art backdrop": "Albumborító háttér"
@@ -524,6 +686,9 @@
   "Alerts": {
     "Alerts": "Riasztások"
   },
+  "Alerts & suppression": {
+    "Alerts & suppression": ""
+  },
   "Alignment": {
     "Alignment": "Igazítás"
   },
@@ -532,6 +697,9 @@
   },
   "All checks passed": {
     "All checks passed": "Minden ellenőrzés sikeres"
+  },
+  "All connections": {
+    "All connections": ""
   },
   "All day": {
     "All day": "Egész nap"
@@ -557,6 +725,9 @@
   "Allow LAN access": {
     "Allow LAN access": "LAN-hozzáférés engedélyezése"
   },
+  "Allow TLS 1.0 and 1.1": {
+    "Allow TLS 1.0 and 1.1": ""
+  },
   "Allow critical": {
     "Allow critical": "Kritikusak engedélyezése"
   },
@@ -568,6 +739,18 @@
   },
   "Allow in Do Not Disturb": {
     "Allow in Do Not Disturb": "Engedélyezés Ne zavarjanak módban"
+  },
+  "Allow incoming connections": {
+    "Allow incoming connections": ""
+  },
+  "Allowed IPs": {
+    "Allowed IPs": ""
+  },
+  "Allowed cores": {
+    "Allowed cores": "Engedélyezett magok"
+  },
+  "Already added": {
+    "Already added": ""
   },
   "Already on that session": {
     "Already on that session": "Már ebben a munkamenetben vagy"
@@ -586,6 +769,9 @@
   },
   "Alt + Shift": {
     "Alt + Shift": "Alt + Shift"
+  },
+  "Alt + Shift shortcuts in apps and keybinds stop working.": {
+    "Alt + Shift shortcuts in apps and keybinds stop working.": "Az alkalmazások Alt + Shift gyorsbillentyűi nem fognak működni."
   },
   "Alternative (OR)": {
     "Alternative (OR)": "Alternatív (VAGY)"
@@ -635,23 +821,26 @@
   "Anchor": {
     "Anchor": "Horgony"
   },
-  "Animation duration": {
-    "Animation duration": "Animáció időtartama"
-  },
   "Animation style": {
     "Animation style": "Animációs stílus"
   },
   "Animations": {
     "Animations": "Animációk"
   },
+  "Animations and motion": {
+    "Animations and motion": ""
+  },
+  "Annotate region captures": {
+    "Annotate region captures": ""
+  },
+  "Anonymous": {
+    "Anonymous": "Névtelen"
+  },
   "Anonymous Identity": {
     "Anonymous Identity": "Névtelen azonosító"
   },
   "Anonymous Identity (optional)": {
     "Anonymous Identity (optional)": "Névtelen azonosító (nem kötelező)"
-  },
-  "Another Aqueous operation is in progress.": {
-    "Another Aqueous operation is in progress.": "Egy másik Aqueous-művelet már folyamatban van."
   },
   "Any window": {
     "Any window": "Bármely ablak"
@@ -677,8 +866,14 @@
   "App actions": {
     "App actions": "Alkalmazásműveletek"
   },
+  "App color": {
+    "App color": ""
+  },
   "App customizations": {
     "App customizations": "Alkalmazás-testreszabások"
+  },
+  "App icon style": {
+    "App icon style": ""
   },
   "App launcher": {
     "App launcher": "Alkalmazásindító"
@@ -758,20 +953,20 @@
   "Apps that capture the keyboard can block it": {
     "Apps that capture the keyboard can block it": "A billentyűzetet lefoglaló alkalmazások blokkolhatják"
   },
+  "Apps that register global shortcuts appear here.": {
+    "Apps that register global shortcuts appear here.": ""
+  },
   "Apps with notification popups muted. Unmute or delete to remove.": {
     "Apps with notification popups muted. Unmute or delete to remove.": "Alkalmazások elnémított értesítési felugrókkal. A visszakapcsoláshoz hangosíts vissza vagy töröld őket."
-  },
-  "Aqueous cursor": {
-    "Aqueous cursor": "Aqueous-mutató"
-  },
-  "Aqueous typography": {
-    "Aqueous typography": "Aqueous-tipográfia"
   },
   "Arc extender": {
     "Arc extender": "Ívhosszabbító"
   },
-  "Architecture": {
-    "Architecture": "Architektúra"
+  "Arch": {
+    "Arch": ""
+  },
+  "Archive": {
+    "Archive": ""
   },
   "Archive manager": {
     "Archive manager": "Archívumkezelő"
@@ -782,14 +977,26 @@
   "Arguments": {
     "Arguments": "Argumentumok"
   },
+  "Arrange dock items": {
+    "Arrange dock items": ""
+  },
   "Arrangement": {
     "Arrangement": "Elrendezés"
   },
   "Arrangement, resolution, scale, profiles": {
     "Arrangement, resolution, scale, profiles": "Elrendezés, felbontás, méretezés, profilok"
   },
+  "Arrow": {
+    "Arrow": ""
+  },
   "Artwork": {
     "Artwork": "Borítókép"
+  },
+  "Asleep": {
+    "Asleep": "Alvó"
+  },
+  "At least one group must remain selected": {
+    "At least one group must remain selected": ""
   },
   "At least one output must remain enabled": {
     "At least one output must remain enabled": "Legalább egy kimenetnek engedélyezve kell maradnia"
@@ -805,6 +1012,9 @@
   },
   "Audio": {
     "Audio": "Hang"
+  },
+  "Audio & playback": {
+    "Audio & playback": ""
   },
   "Audio Codec": {
     "Audio Codec": "Hangkodek"
@@ -896,6 +1106,9 @@
   "Auto follows bar spacing, Off keeps your %1 config": {
     "Auto follows bar spacing, Off keeps your %1 config": "Automatikusan követi a sáv térközét, a Ki megtartja a(z) %1 konfigurációt"
   },
+  "Auto height": {
+    "Auto height": ""
+  },
   "Auto location": {
     "Auto location": "Automatikus helymeghatározás"
   },
@@ -956,6 +1169,9 @@
   "Autoconnect enabled": {
     "Autoconnect enabled": "Automatikus csatlakozás engedélyezve"
   },
+  "Automatic DNS": {
+    "Automatic DNS": ""
+  },
   "Automatic control": {
     "Automatic control": "Automatikus vezérlés"
   },
@@ -964,6 +1180,9 @@
   },
   "Automatic placement": {
     "Automatic placement": "Automatikus elhelyezés"
+  },
+  "Automatic routes": {
+    "Automatic routes": ""
   },
   "Automatically enable while screen sharing": {
     "Automatically enable while screen sharing": "Automatikus engedélyezés képernyőmegosztás közben"
@@ -998,8 +1217,14 @@
   "Available networks": {
     "Available networks": "Elérhető hálózatok"
   },
+  "Available to all users": {
+    "Available to all users": ""
+  },
   "Avatar ring": {
     "Avatar ring": "Profilképgyűrű"
+  },
+  "Avoid open popouts": {
+    "Avoid open popouts": ""
   },
   "Backend": {
     "Backend": "Háttérrendszer"
@@ -1030,6 +1255,9 @@
   },
   "Backlight device": {
     "Backlight device": "Háttérvilágítás eszköz"
+  },
+  "Balance": {
+    "Balance": ""
   },
   "Balance power and performance": {
     "Balance power and performance": "Energiafogyasztás és teljesítmény egyensúlya"
@@ -1073,6 +1301,9 @@
   "Bars": {
     "Bars": "Sávok"
   },
+  "Base clock": {
+    "Base clock": "Alap órajel"
+  },
   "Battery": {
     "Battery": "Akkumulátor"
   },
@@ -1099,6 +1330,15 @@
   },
   "Behavior": {
     "Behavior": "Viselkedés"
+  },
+  "Bento style only": {
+    "Bento style only": "Csak Bento stílus"
+  },
+  "Best match": {
+    "Best match": ""
+  },
+  "Bind keys to region, screen, window and scroll captures": {
+    "Bind keys to region, screen, window and scroll captures": ""
   },
   "Bind the %1 IPC action in your compositor config.": {
     "Bind the %1 IPC action in your compositor config.": "Kösd be a %1 IPC-műveletet a kompozitor konfigurációjában."
@@ -1154,6 +1394,9 @@
   "Blur against the wallpaper even with xray off": {
     "Blur against the wallpaper even with xray off": "Elmosás a háttérképhez képest még kikapcsolt röntgennél is"
   },
+  "Blur follows opacity": {
+    "Blur follows opacity": "Az elmosás követi az átlátszatlanságot"
+  },
   "Blur layer": {
     "Blur layer": "Elmosási réteg"
   },
@@ -1166,6 +1409,9 @@
   "Blurred surfaces show the wallpaper, not the windows beneath": {
     "Blurred surfaces show the wallpaper, not the windows beneath": "Az elmosott felületek a háttérképet mutatják, nem az alatta lévő ablakokat"
   },
+  "Board": {
+    "Board": "Alaplap"
+  },
   "Body": {
     "Body": "Szövegtörzs"
   },
@@ -1174,6 +1420,15 @@
   },
   "Body font size": {
     "Body font size": "Törzsszöveg betűmérete"
+  },
+  "Bold": {
+    "Bold": "Félkövér"
+  },
+  "Bold Italic": {
+    "Bold Italic": "Félkövér dőlt"
+  },
+  "Boot": {
+    "Boot": "Rendszerindítás"
   },
   "Boot entry changed. Remove it and add it again.": {
     "Boot entry changed. Remove it and add it again.": "A rendszerindítási bejegyzés megváltozott. Távolítsd el, majd add hozzá újra."
@@ -1196,6 +1451,9 @@
   "Both": {
     "Both": "Mindkettő"
   },
+  "Both Shift keys": {
+    "Both Shift keys": "Mindkét Shift billentyű"
+  },
   "Bottom": {
     "Bottom": "Alul"
   },
@@ -1211,6 +1469,27 @@
   "Bottom section": {
     "Bottom section": "Alsó rész"
   },
+  "Bounce": {
+    "Bounce": ""
+  },
+  "Brackets": {
+    "Brackets": ""
+  },
+  "Break history and previews": {
+    "Break history and previews": ""
+  },
+  "Break plan": {
+    "Break plan": ""
+  },
+  "Break plans and schedule": {
+    "Break plans and schedule": ""
+  },
+  "Break reminders": {
+    "Break reminders": ""
+  },
+  "Break schedule": {
+    "Break schedule": ""
+  },
   "Bright": {
     "Bright": "Fényes"
   },
@@ -1222,6 +1501,9 @@
   },
   "Brightness control not available": {
     "Brightness control not available": "A fényerőszabályozás nem érhető el"
+  },
+  "Brightness step": {
+    "Brightness step": ""
   },
   "Brightness style": {
     "Brightness style": "Fényerő stílusa"
@@ -1262,23 +1544,32 @@
   "Built-in plugins": {
     "Built-in plugins": "Beépített bővítmények"
   },
+  "Busy": {
+    "Busy": "Foglalt"
+  },
   "Button areas": {
     "Button areas": "Gombterületek"
   },
   "Button color": {
     "Button color": "Gomb színe"
   },
+  "CA certificate": {
+    "CA certificate": ""
+  },
   "CPU": {
     "CPU": "CPU"
   },
-  "CPU graph": {
-    "CPU graph": "CPU-grafikon"
+  "CPU clock speed": {
+    "Clock": ""
   },
   "CPU temperature": {
     "CPU temperature": "CPU-hőmérséklet"
   },
   "CPU temperature display": {
     "CPU temperature display": "CPU-hőmérséklet kijelző"
+  },
+  "CPU time": {
+    "CPU time": "CPU-idő"
   },
   "CPU usage": {
     "CPU usage": "CPU-használat"
@@ -1304,6 +1595,12 @@
   "CUPS printers, jobs and classes": {
     "CUPS printers, jobs and classes": "CUPS-nyomtatók, -feladatok és -osztályok"
   },
+  "Cable errors": {
+    "Cable errors": "Kábelhibák"
+  },
+  "Cached": {
+    "Cached": "Gyorsítótárazva"
+  },
   "Calendar": {
     "Calendar": "Naptár"
   },
@@ -1321,6 +1618,15 @@
   },
   "Canceled": {
     "Canceled": "Törölve"
+  },
+  "Candidate list": {
+    "Candidate list": "Jelöltlista"
+  },
+  "Candidates per page": {
+    "Candidates per page": "Jelöltek oldalanként"
+  },
+  "Cannot delete the active profile": {
+    "Cannot delete the active profile": ""
   },
   "Cannot delete the only administrator": {
     "Cannot delete the only administrator": "Az egyetlen rendszergazda nem törölhető"
@@ -1355,6 +1661,15 @@
   "Caps lock": {
     "Caps lock": "Caps Lock"
   },
+  "Capture": {
+    "Capture": ""
+  },
+  "Card": {
+    "Card": ""
+  },
+  "Card backgrounds": {
+    "Card backgrounds": "Kártyahátterek"
+  },
   "Cards": {
     "Cards": "Kártyák"
   },
@@ -1382,6 +1697,9 @@
   "Center Tiling": {
     "Center Tiling": "Központi csempézés"
   },
+  "Center dragged windows": {
+    "Center dragged windows": "Húzott ablakok középre igazítása"
+  },
   "Center section": {
     "Center section": "Középső rész"
   },
@@ -1397,14 +1715,44 @@
   "Change Volume": {
     "Change Volume": "Hangerő módosítása"
   },
+  "Change shape": {
+    "Change shape": ""
+  },
+  "Change where an activity sits, what it shows when collapsed and what a click opens": {
+    "Change where an activity sits, what it shows when collapsed and what a click opens": ""
+  },
+  "Changes display brightness": {
+    "Changes display brightness": ""
+  },
+  "Changes player volume": {
+    "Changes player volume": ""
+  },
   "Changes save to %1": {
     "Changes save to %1": "A változtatások mentése ide: %1"
+  },
+  "Changes song": {
+    "Changes song": ""
+  },
+  "Changes volume": {
+    "Changes volume": ""
   },
   "Changes volume and audio devices": {
     "Changes volume and audio devices": "Módosítja a hangerőt és a hangeszközöket"
   },
+  "Changes volume, or brightness over its icon": {
+    "Changes volume, or brightness over its icon": ""
+  },
+  "Changes volume, or microphone and brightness over their icons": {
+    "Changes volume, or microphone and brightness over their icons": ""
+  },
+  "Changes volume, or microphone over its icon": {
+    "Changes volume, or microphone over its icon": ""
+  },
   "Channel": {
     "Channel": "Csatorna"
+  },
+  "Channels": {
+    "Channels": "Csatornák"
   },
   "Charge Limit Reached": {
     "Charge Limit Reached": "Töltési korlát elérve"
@@ -1426,6 +1774,9 @@
   },
   "Chart": {
     "Chart": "Diagram"
+  },
+  "Chassis": {
+    "Chassis": "Ház"
   },
   "Cheatsheet": {
     "Cheatsheet": "Puskák"
@@ -1480,6 +1831,9 @@
   },
   "Choose colors from palette": {
     "Choose colors from palette": "Színek választása a palettáról"
+  },
+  "Choose screenshot folder": {
+    "Choose screenshot folder": ""
   },
   "Choose wallpaper folder": {
     "Choose wallpaper folder": "Háttérképmappa kiválasztása"
@@ -1544,6 +1898,9 @@
   "Click Import to add a %1 or %2 file": {
     "Click Import to add a %1 or %2 file": "Kattints az „Importálás” gombra egy %1 vagy %2 fájl hozzáadásához"
   },
+  "Click action": {
+    "Click action": "Kattintási művelet"
+  },
   "Click actions": {
     "Click actions": "Kattintási műveletek"
   },
@@ -1555,6 +1912,9 @@
   },
   "Click through": {
     "Click through": "Átkattintás"
+  },
+  "Click to add, or drag into place": {
+    "Click to add, or drag into place": ""
   },
   "Click to capture": {
     "Click to capture": "Kattints a rögzítéshez"
@@ -1574,8 +1934,17 @@
   "Clicking a window in a special workspace opens that workspace": {
     "Clicking a window in a special workspace opens that workspace": "Ha egy speciális munkaterületen egy ablakra kattintasz, az a munkaterület megnyílik"
   },
+  "Clicking a workspace from another display moves it to the display of the bar you clicked": {
+    "Clicking a workspace from another display moves it to the display of the bar you clicked": "Egy másik kijelzőn lévő munkaterületre kattintva az átkerül a kattintott sáv kijelzőjére"
+  },
+  "Clicking or hovering the home face opens this tab": {
+    "Clicking or hovering the home face opens this tab": ""
+  },
   "Clicks on empty bar space reach the windows below": {
     "Clicks on empty bar space reach the windows below": "Az üres sávterületre kattintva az alatta lévő ablakok nyílnak meg"
+  },
+  "Client certificate": {
+    "Client certificate": ""
   },
   "Client fullscreen state": {
     "Client fullscreen state": "Kliens teljes képernyős állapota"
@@ -1616,6 +1985,9 @@
   "Clocks, monitors, plugins": {
     "Clocks, monitors, plugins": "Órák, monitorok, bővítmények"
   },
+  "Cloned MAC address": {
+    "Cloned MAC address": ""
+  },
   "Close Active Window": {
     "Close Active Window": "Aktív ablak bezárása"
   },
@@ -1628,14 +2000,26 @@
   "Close on window focus": {
     "Close on window focus": "Bezárás ablakfókuszkor"
   },
+  "Clover": {
+    "Clover": ""
+  },
   "Codec switched successfully": {
     "Codec switched successfully": "Kodek sikeresen átváltva"
   },
   "Codec switching is unavailable. WirePlumber wpexec was not found.": {
     "Codec switching is unavailable. WirePlumber wpexec was not found.": "A kodekváltás nem érhető el. A WirePlumber wpexec nem található."
   },
+  "Codename": {
+    "Codename": "Kódnév"
+  },
   "Collapse": {
     "Collapse": "Összecsukás"
+  },
+  "Collapsed background": {
+    "Collapsed background": ""
+  },
+  "Collapsed content": {
+    "Collapsed content": ""
   },
   "Color %1 copied": {
     "Color %1 copied": "%1 szín másolva"
@@ -1703,6 +2087,9 @@
   "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": {
     "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": "Vesszővel elválasztott lista az elrejtendő munkamenet-nevekről. Reguláris kifejezésekhez (regex) tedd perjelek közé (például /^_.*/)."
   },
+  "Comma-separated plugin or IPC source IDs that never show here": {
+    "Comma-separated plugin or IPC source IDs that never show here": ""
+  },
   "Command": {
     "Command": "Parancs"
   },
@@ -1711,6 +2098,9 @@
   },
   "Commands": {
     "Commands": "Parancsok"
+  },
+  "Committed": {
+    "Committed": "Lefoglalt"
   },
   "Community": {
     "Community": "Közösség"
@@ -1724,6 +2114,9 @@
   "Compact mode": {
     "Compact mode": "Kompakt mód"
   },
+  "Compare": {
+    "Compare": ""
+  },
   "Completed": {
     "Completed": "Befejezve"
   },
@@ -1734,13 +2127,22 @@
     "Compositor actions (focus, move, etc.)": "Kompozitorműveletek (fókusz, mozgatás, stb.)"
   },
   "Compositor and shell key bindings": {
-    "Compositor and shell key bindings": "Ablakkezelő és héj billentyűkombinációk"
+    "Compositor and shell key bindings": "Ablakkezelő és shell-billentyűkombinációk"
+  },
+  "Compositor animations": {
+    "Compositor animations": ""
+  },
+  "Compression": {
+    "Compression": "Tömörítés"
   },
   "Config Format": {
     "Config Format": "Konfigurációformátum"
   },
   "Config action: %1": {
     "Config action: %1": "Konfigurációs művelet: %1"
+  },
+  "Config files DMS writes, stop managing": {
+    "Config files DMS writes, stop managing": ""
   },
   "Config validation failed": {
     "Config validation failed": "A konfiguráció-ellenőrzés sikertelen"
@@ -1750,9 +2152,6 @@
   },
   "Configuration activated": {
     "Configuration activated": "Konfiguráció aktiválva"
-  },
-  "Configuration changed. Refresh to continue.": {
-    "Configuration changed. Refresh to continue.": "A konfiguráció megváltozott. Frissíts a folytatáshoz."
   },
   "Configuration will be preserved when this display reconnects": {
     "Configuration will be preserved when this display reconnects": "A konfiguráció megmarad, amikor ez a kijelző újra csatlakozik"
@@ -1784,6 +2183,9 @@
   "Confirm password": {
     "Confirm password": "Jelszó megerősítése"
   },
+  "Confirm region": {
+    "Confirm region": ""
+  },
   "Confirmation": {
     "Confirmation": "Megerősítés"
   },
@@ -1808,6 +2210,9 @@
   "Connected Device": {
     "Connected Device": "Csatlakoztatott eszköz"
   },
+  "Connected popouts": {
+    "Connected popouts": ""
+  },
   "Connected to %1": {
     "Connected to %1": "Csatlakozva ehhez: %1"
   },
@@ -1820,17 +2225,29 @@
   "Connecting...": {
     "Connecting...": "Csatlakozás…"
   },
+  "Connection": {
+    "Connection": "Kapcsolat"
+  },
   "Connection failed": {
     "Connection failed": "Kapcsolódás sikertelen"
   },
+  "Connections": {
+    "Connections": "Kapcsolatok"
+  },
   "Connections and autoconnect": {
     "Connections and autoconnect": "Kapcsolatok és automatikus csatlakozás"
+  },
+  "Connectivity checking": {
+    "Connectivity checking": ""
   },
   "Connects to the internet": {
     "Connects to the internet": "Csatlakozik az internethez"
   },
   "Consumes the key only when a dispatcher runs": {
     "Consumes the key only when a dispatcher runs": "Csak akkor nyeli el a billentyűt, ha egy kézbesítő lefut"
+  },
+  "Container": {
+    "Container": "Konténer"
   },
   "Container saturation": {
     "Container saturation": "Konténer telítettsége"
@@ -1841,6 +2258,9 @@
   "Content": {
     "Content": "Tartalom"
   },
+  "Context switches": {
+    "Context switches": "Kontextusváltások"
+  },
   "Contrast": {
     "Contrast": "Kontraszt"
   },
@@ -1849,6 +2269,9 @@
   },
   "Control Center": {
     "Control Center": "Vezérlőközpont"
+  },
+  "Control group": {
+    "Control group": "Vezérlőcsoport"
   },
   "Controls": {
     "Controls": "Vezérlők"
@@ -1859,6 +2282,12 @@
   "Convert to DMS": {
     "Convert to DMS": "Konvertálás DMS-formátumba"
   },
+  "Convertible": {
+    "Convertible": "Átalakítható"
+  },
+  "Cookie": {
+    "Cookie": ""
+  },
   "Cooldown": {
     "Cooldown": "Várakozási idő"
   },
@@ -1868,6 +2297,9 @@
   "Copied!": {
     "Copied!": "Másolva!"
   },
+  "Copies the saved file too, so terminals paste its path": {
+    "Copies the saved file too, so terminals paste its path": ""
+  },
   "Copies the screenshot to the clipboard": {
     "Copies the screenshot to the clipboard": "A képernyőképet a vágólapra másolja"
   },
@@ -1876,6 +2308,9 @@
   },
   "Copy %1": {
     "Copy %1": "%1 másolása"
+  },
+  "Copy App ID": {
+    "Copy App ID": ""
   },
   "Copy Full Command": {
     "Copy Full Command": "Teljes parancs másolása"
@@ -1892,8 +2327,29 @@
   "Copy Text": {
     "Copy Text": "Szöveg másolása"
   },
+  "Copy Title": {
+    "Copy Title": ""
+  },
+  "Copy as file": {
+    "Copy as file": ""
+  },
+  "Copy report": {
+    "Copy report": "Jelentés másolása"
+  },
+  "Copy summary": {
+    "Copy summary": "Összegzés másolása"
+  },
   "Copy target (%1)": {
     "Copy target (%1)": "Cél másolása (%1)"
+  },
+  "Copy to clipboard": {
+    "Copy to clipboard": ""
+  },
+  "Core clock": {
+    "Core clock": "Mag órajele"
+  },
+  "Cores": {
+    "Cores": "Magok"
   },
   "Corner radius": {
     "Corner radius": "Saroklekerekítés"
@@ -1961,17 +2417,14 @@
   "Critical threshold": {
     "Critical threshold": "Kritikus küszöbérték"
   },
-  "Ctrl + Shift": {
-    "Ctrl + Shift": "Ctrl + Shift"
+  "Critical warning": {
+    "Critical warning": "Kritikus figyelmeztetés"
   },
   "Ctrl+%1 is used for password editing": {
     "Ctrl+%1 is used for password editing": "A Ctrl+%1 jelszószerkesztésre szolgál"
   },
   "Current": {
     "Current": "Jelenlegi"
-  },
-  "Current (%1)": {
-    "Current (%1)": "Jelenlegi (%1)"
   },
   "Current Items": {
     "Current Items": "Jelenlegi elemek"
@@ -1984,6 +2437,9 @@
   },
   "Current display": {
     "Current display": "Jelenlegi kijelző"
+  },
+  "Current pending sectors": {
+    "Current pending sectors": "Jelenlegi függőben lévő szektorok"
   },
   "Current period": {
     "Current period": "Jelenlegi időszak"
@@ -2009,14 +2465,11 @@
   "Cursor": {
     "Cursor": "Mutató"
   },
-  "Cursor Size": {
-    "Cursor Size": "Mutató mérete"
-  },
-  "Cursor Theme": {
-    "Cursor Theme": "Mutatótéma"
-  },
   "Cursor auto-hide timeout": {
     "Cursor auto-hide timeout": "Mutató automatikus elrejtésének időtúllépése"
+  },
+  "Cursor theme not installed": {
+    "Cursor theme not installed": ""
   },
   "Curve": {
     "Curve": "Görbe"
@@ -2069,8 +2522,17 @@
   "Custom update command": {
     "Custom update command": "Egyéni frissítési parancs"
   },
+  "Custom, based on %1": {
+    "Custom, based on %1": ""
+  },
   "Customizable empty space": {
     "Customizable empty space": "Testreszabható üres terület"
+  },
+  "Cut": {
+    "Cut": ""
+  },
+  "Cycles open windows": {
+    "Cycles open windows": ""
   },
   "DDC/CI monitor": {
     "DDC/CI monitor": "DDC/CI monitor"
@@ -2114,14 +2576,20 @@
   "DMS stops drawing wallpapers on every display": {
     "DMS stops drawing wallpapers on every display": "A DMS nem jeleníti meg többé a háttérképeket minden kijelzőn"
   },
-  "DMS uses the font family, weight and scale. Exact face, slant, width and separately scaled bars may differ.": {
-    "DMS uses the font family, weight and scale. Exact face, slant, width and separately scaled bars may differ.": "A DMS a betűcsaládot, a vastagságot és a skálát használja. A pontos megjelenés, dőlés, szélesség és külön skálázott sávok eltérhetnek."
+  "DMS will then manage %1 animations and override animation settings in your config.": {
+    "DMS will then manage %1 animations and override animation settings in your config.": ""
+  },
+  "Daemon": {
+    "Daemon": "Démon"
   },
   "Daily": {
     "Daily": "Napi"
   },
   "Daily limit": {
     "Daily limit": "Napi korlát"
+  },
+  "Daily limit, app limits, history": {
+    "Daily limit, app limits, history": ""
   },
   "Daily screen time limit reached": {
     "Daily screen time limit reached": "A napi képernyőidő-korlát elérve"
@@ -2156,8 +2624,20 @@
   "Darkest": {
     "Darkest": "Legsötétebb"
   },
+  "Dash card": {
+    "Dash card": "Irányítópult-kártya"
+  },
+  "Dash tab": {
+    "Dash tab": "Irányítópult-fül"
+  },
   "Dashboard": {
     "Dashboard": "Irányítópult"
+  },
+  "Dashboard opens to": {
+    "Dashboard opens to": ""
+  },
+  "Dashboard tabs": {
+    "Dashboard tabs": "Irányítópult fülei"
   },
   "Date": {
     "Date": "Dátum"
@@ -2195,11 +2675,17 @@
   "Daytime": {
     "Daytime": "Nappal"
   },
+  "Deactivate input method": {
+    "Deactivate input method": "Beviteli mód kikapcsolása"
+  },
   "Deck": {
     "Deck": "Köteg"
   },
   "Declared by the author, not enforced": {
     "Declared by the author, not enforced": "A szerző által megadott, nem kötelező érvényű"
+  },
+  "Decrease font size": {
+    "Decrease font size": ""
   },
   "Default": {
     "Default": "Alapértelmezett"
@@ -2297,6 +2783,9 @@
   "Description": {
     "Description": "Leírás"
   },
+  "Desktop": {
+    "Desktop": "Asztal"
+  },
   "Desktop Entry": {
     "Desktop Entry": "Asztali bejegyzés"
   },
@@ -2308,6 +2797,9 @@
   },
   "Desktop widgets": {
     "Desktop widgets": "Asztali widgetek"
+  },
+  "Details": {
+    "Details": "Részletek"
   },
   "Details for \"%1": {
     "Details for \"%1\"": "„%1” részletei"
@@ -2336,6 +2828,9 @@
   "Did you mean": {
     "Did you mean": "Erre gondoltál?"
   },
+  "Different length": {
+    "Different length": ""
+  },
   "Digital": {
     "Digital": "Digitális"
   },
@@ -2344,9 +2839,6 @@
   },
   "Dim": {
     "Dim": "Halvány"
-  },
-  "Direct path to a .xkb keymap file. Overrides layouts/variants above.": {
-    "Direct path to a .xkb keymap file. Overrides layouts/variants above.": "Közvetlen elérési út egy .xkb billentyűkiosztás-fájlhoz. Felülírja a fenti kiosztásokat/változatokat."
   },
   "Direction": {
     "Direction": "Irány"
@@ -2360,8 +2852,23 @@
   "Directory": {
     "Directory": "Könyvtár"
   },
+  "Disable": {
+    "Disable": "Letiltás"
+  },
+  "Disable %1?": {
+    "Disable %1?": "Letiltod a következőt: %1?"
+  },
+  "Disable All": {
+    "Disable All": ""
+  },
+  "Disable TLS 1.3": {
+    "Disable TLS 1.3": ""
+  },
   "Disable autoconnect": {
     "Disable autoconnect": "Automatikus csatlakozás tiltása"
+  },
+  "Disable card": {
+    "Disable card": "Kártya letiltása"
   },
   "Disable output": {
     "Disable output": "Kimenet letiltása"
@@ -2372,11 +2879,17 @@
   "Disable while typing": {
     "Disable while typing": "Letiltás gépelés közben"
   },
+  "Disable wireless radios": {
+    "Disable wireless radios": ""
+  },
   "Disable with external mouse": {
     "Disable with external mouse": "Letiltás külső egér használatakor"
   },
   "Disabled": {
     "Disabled": "Letiltva"
+  },
+  "Disabled (%1)": {
+    "Disabled (%1)": "Letiltva (%1)"
   },
   "Disabled by Auto": {
     "Disabled by Auto": "Az „Automatikus” beállítás letiltotta"
@@ -2384,11 +2897,14 @@
   "Disabled by Click through": {
     "Disabled by Click through": "Az Átkattintás letiltotta"
   },
+  "Disabled by Connected popouts": {
+    "Disabled by Connected popouts": ""
+  },
   "Disabled by Frame Mode": {
     "Disabled by Frame Mode": "Keret mód miatt letiltva"
   },
-  "Disabling WiFi...": {
-    "Disabling WiFi...": "Wi-Fi letiltása…"
+  "Disabling Wi-Fi...": {
+    "Disabling Wi-Fi...": ""
   },
   "Disabling auto-login on startup...": {
     "Disabling auto-login on startup...": "Automatikus bejelentkezés letiltása indításkor…"
@@ -2402,9 +2918,6 @@
   "Discard": {
     "Discard": "Elvetés"
   },
-  "Discard draft and reload": {
-    "Discard draft and reload": "Vázlat elvetése és újratöltés"
-  },
   "Discharging": {
     "Discharging": "Merülés"
   },
@@ -2414,8 +2927,8 @@
   "Disconnected": {
     "Disconnected": "Leválasztva"
   },
-  "Disconnected from WiFi": {
-    "Disconnected from WiFi": "Lecsatlakozva a Wi-Fi-ről"
+  "Disconnected from Wi-Fi": {
+    "Disconnected from Wi-Fi": ""
   },
   "Discover community plugins. Review their code before installing, and audit changes before updating.": {
     "Discover community plugins. Review their code before installing, and audit changes before updating.": "Fedezd fel a közösségi bővítményeket. Telepítés előtt ellenőrizd a kódjukat, és frissítés előtt vizsgáld felül a változtatásokat."
@@ -2426,14 +2939,17 @@
   "Disk": {
     "Disk": "Lemez"
   },
-  "Disk I/O": {
-    "Disk I/O": "Lemez I/O"
+  "Disk read": {
+    "Disk read": "Lemezolvasás"
   },
   "Disk usage": {
     "Disk usage": "Lemephasználat"
   },
   "Disk usage format": {
     "Disk usage format": "Lemephasználat formátuma"
+  },
+  "Disk write": {
+    "Disk write": "Lemezírás"
   },
   "Disks": {
     "Disks": "Lemezek"
@@ -2504,6 +3020,9 @@
   "Displays, taskbar, auto-hide": {
     "Displays, taskbar, auto-hide": "Kijelzők, tálca, automatikus elrejtés"
   },
+  "Dissolve folder": {
+    "Dissolve folder": ""
+  },
   "Distribution": {
     "Distribution": "Disztribúció"
   },
@@ -2543,8 +3062,8 @@
   "Documents": {
     "Documents": "Dokumentumok"
   },
-  "Domain (optional)": {
-    "Domain (optional)": "Tartomány (nem kötelező)"
+  "Does not fit here. Drag to another spot.": {
+    "Does not fit here. Drag to another spot.": ""
   },
   "Dominant": {
     "Dominant": "Domináns"
@@ -2570,6 +3089,9 @@
   "Down": {
     "Down": "Le"
   },
+  "Download": {
+    "Download": "Letöltés"
+  },
   "Drag": {
     "Drag": "Húzás"
   },
@@ -2591,8 +3113,14 @@
   "Drag to move, click to open activities": {
     "Drag to move, click to open activities": "Húzd a mozgatáshoz, kattints a tevékenységek megnyitásához"
   },
+  "Drag widgets in, or click one to add it": {
+    "Drag widgets in, or click one to add it": ""
+  },
   "Dragged displays line up with neighboring edges without overlapping": {
     "Dragged displays line up with neighboring edges without overlapping": "A húzott elemek átfedés nélkül igazodnak a szomszédos élekhez"
+  },
+  "Draw, highlight and add text on a region before it is saved": {
+    "Draw, highlight and add text on a region before it is saved": ""
   },
   "Driver": {
     "Driver": "Illesztőprogram"
@@ -2618,6 +3146,9 @@
   "Duo": {
     "Duo": "Duó"
   },
+  "Duplex": {
+    "Duplex": ""
+  },
   "Duplicate": {
     "Duplicate": "Kettőzés"
   },
@@ -2627,8 +3158,8 @@
   "Dusk (Astronomical Twilight)": {
     "Dusk (Astronomical Twilight)": "Csillagászati alkony"
   },
-  "Dusk (Civil Twighlight)": {
-    "Dusk (Civil Twighlight)": "Polgári alkony"
+  "Dusk (Civil Twilight)": {
+    "Dusk (Civil Twilight)": ""
   },
   "Dusk (Nautical Twilight)": {
     "Dusk (Nautical Twilight)": "Tengeri alkony"
@@ -2644,6 +3175,12 @@
   },
   "Dux Greeter docs": {
     "Dux Greeter docs": "A Dux Greeter dokumentációja"
+  },
+  "Dux Icons tile style option, a near-gray tint of the app's color": {
+    "Muted": ""
+  },
+  "Dux app tone": {
+    "Dux app tone": ""
   },
   "Dwindle": {
     "Dwindle": "Dwindle"
@@ -2678,6 +3215,9 @@
   "Edge": {
     "Edge": "Szél"
   },
+  "Edge Match": {
+    "Edge Match": ""
+  },
   "Edge around popups and modals": {
     "Edge around popups and modals": "Szegély a felugró és modális ablakok körül"
   },
@@ -2707,6 +3247,9 @@
   },
   "Edit event": {
     "Edit event": "Esemény szerkesztése"
+  },
+  "Edit layout": {
+    "Edit layout": ""
   },
   "Edit mode": {
     "Edit mode": "Szerkesztési mód"
@@ -2738,6 +3281,9 @@
   "Education": {
     "Education": "Oktatás"
   },
+  "Elevated": {
+    "Elevated": "Emelt szintű"
+  },
   "Empty": {
     "Empty": "Üres"
   },
@@ -2750,11 +3296,14 @@
   "Empty placeholders fill the switcher up to the count": {
     "Empty placeholders fill the switcher up to the count": "Az üres helyőrzők a megadott számig feltöltik a váltót"
   },
-  "Enable Wi-Fi before starting the hotspot.": {
-    "Enable Wi-Fi before starting the hotspot.": "Engedélyezd a Wi-Fi-t a hotspot indítása előtt."
+  "Empty space": {
+    "Empty space": ""
   },
   "Enable autoconnect": {
     "Enable autoconnect": "Automatikus csatlakozás engedélyezése"
+  },
+  "Enable card": {
+    "Enable card": "Kártya engedélyezése"
   },
   "Enable plugin to access settings": {
     "Enable plugin to access settings": "Bővítmény engedélyezése a beállítások eléréséhez"
@@ -2765,8 +3314,8 @@
   "Enabled": {
     "Enabled": "Engedélyezve"
   },
-  "Enabling WiFi...": {
-    "Enabling WiFi...": "Wi-Fi engedélyezése…"
+  "Enabling Wi-Fi...": {
+    "Enabling Wi-Fi...": ""
   },
   "Enabling cellular...": {
     "Enabling cellular...": "Mobilhálózat engedélyezése…"
@@ -2776,6 +3325,12 @@
   },
   "End must be after start": {
     "End must be after start": "A befejezésnek a kezdés után kell lennie"
+  },
+  "End process tree": {
+    "End process tree": "Folyamatfa befejezése"
+  },
+  "Endpoint": {
+    "Endpoint": ""
   },
   "Enter 6-digit passkey": {
     "Enter 6-digit passkey": "Add meg a 6 számjegyű párosítási kódot"
@@ -2800,6 +3355,9 @@
   },
   "Enter custom top bar format (e.g., ddd MMM d)": {
     "Enter custom top bar format (e.g., ddd MMM d)": "Egyéni felsősáv-formátum megadása (például ddd MMM d)"
+  },
+  "Enter edit mode on the dock to rearrange or remove items": {
+    "Enter edit mode on the dock to rearrange or remove items": ""
   },
   "Enter launch prefix (e.g., 'uwsm-app')": {
     "Enter launch prefix (e.g., 'uwsm-app')": "Írd be az indítási előtagot (például „uwsm-app”)"
@@ -2837,6 +3395,9 @@
   "Environment Variables": {
     "Environment Variables": "Környezeti változók"
   },
+  "Eraser": {
+    "Eraser": ""
+  },
   "Error": {
     "Error": "Hiba"
   },
@@ -2867,6 +3428,9 @@
   "Every hour": {
     "Every hour": "Óránként"
   },
+  "Every output and input of this sound card turns off until you enable it again": {
+    "Every output and input of this sound card turns off until you enable it again": "A hangkártya összes kimenete és bemenete kikapcsol, amíg újra nem engedélyezed"
+  },
   "Exact": {
     "Exact": "Pontos egyezés"
   },
@@ -2879,6 +3443,9 @@
   "Exclusive zone offset": {
     "Exclusive zone offset": "Exkluzív zóna eltolása"
   },
+  "Executable": {
+    "Executable": "Futtatható fájl"
+  },
   "Exit node": {
     "Exit node": "Kilépési csomópont"
   },
@@ -2887,6 +3454,12 @@
   },
   "Expand by default": {
     "Expand by default": "Kibontás alapértelmezés szerint"
+  },
+  "Expanded background": {
+    "Expanded background": ""
+  },
+  "Expanded opacity": {
+    "Expanded opacity": ""
   },
   "Expansion mode": {
     "Expansion mode": "Kibontási mód"
@@ -2903,6 +3476,9 @@
   "Exponential": {
     "Exponential": "Exponenciális"
   },
+  "Export": {
+    "Export": ""
+  },
   "Expose the arcs": {
     "Expose the arcs": "Ívek megjelenítése"
   },
@@ -2914,6 +3490,9 @@
   },
   "Extend battery life": {
     "Extend battery life": "Akkumulátor-üzemidő növelése"
+  },
+  "Extend to screen edge": {
+    "Extend to screen edge": ""
   },
   "Extensible architecture": {
     "Extensible architecture": "Bővíthető architektúra"
@@ -2938,6 +3517,9 @@
   },
   "Fade to lock screen": {
     "Fade to lock screen": "Halványítás a zárolási képernyőre"
+  },
+  "Fades content at the top and bottom of scrollable views": {
+    "Fades content at the top and bottom of scrollable views": ""
   },
   "Fades the screen out first. Input during the fade cancels it": {
     "Fades the screen out first. Input during the fade cancels it": "Először elhalványítja a képernyőt. A halványítás közbeni bevitel megszakítja azt"
@@ -2966,8 +3548,14 @@
   "Failed to change display power": {
     "Failed to change display power": "Nem sikerült módosítani a kijelző tápellátását"
   },
+  "Failed to change priority of %1": {
+    "Failed to change priority of %1": "Nem sikerült megváltoztatni a(z) %1 prioritását"
+  },
+  "Failed to check connectivity": {
+    "Failed to check connectivity": ""
+  },
   "Failed to configure hotspot": {
-    "Failed to configure hotspot": "Nem sikerült a hotspot konfigurálása"
+    "Failed to configure hotspot": "Nem sikerült a hotspot beállítása"
   },
   "Failed to connect VPN": {
     "Failed to connect VPN": "Nem sikerült csatlakozni a VPN-hez"
@@ -2990,6 +3578,9 @@
   "Failed to delete printer": {
     "Failed to delete printer": "Nem sikerült törölni a nyomtatót"
   },
+  "Failed to delete profile": {
+    "Failed to delete profile": ""
+  },
   "Failed to disable job acceptance": {
     "Failed to disable job acceptance": "Nem sikerült a feladatok elfogadásának letiltása"
   },
@@ -2999,14 +3590,11 @@
   "Failed to disable plugin: %1": {
     "Failed to disable plugin: %1": "Nem sikerült letiltani a bővítményt: %1"
   },
-  "Failed to disconnect VPN": {
-    "Failed to disconnect VPN": "Nem sikerült lecsatlakozni a VPN-ről"
+  "Failed to disconnect": {
+    "Failed to disconnect": ""
   },
-  "Failed to disconnect VPNs": {
-    "Failed to disconnect VPNs": "Nem sikerült lecsatlakoztatni a VPN-eket"
-  },
-  "Failed to disconnect WiFi": {
-    "Failed to disconnect WiFi": "Nem sikerült lecsatlakozni a Wi-Fi-ről"
+  "Failed to duplicate %1": {
+    "Failed to duplicate %1": ""
   },
   "Failed to empty trash": {
     "Failed to empty trash": "Nem sikerült kiüríteni a kukát"
@@ -3014,8 +3602,8 @@
   "Failed to enable IP location": {
     "Failed to enable IP location": "Nem sikerült engedélyezni az IP-helymeghatározást"
   },
-  "Failed to enable WiFi": {
-    "Failed to enable WiFi": "Nem sikerült engedélyezni a Wi-Fi-t"
+  "Failed to enable Wi-Fi": {
+    "Failed to enable Wi-Fi": ""
   },
   "Failed to enable job acceptance": {
     "Failed to enable job acceptance": "Nem sikerült a feladatok elfogadásának engedélyezése"
@@ -3026,14 +3614,26 @@
   "Failed to enable plugin: %1": {
     "Failed to enable plugin: %1": "Nem sikerült engedélyezni a bővítményt: %1"
   },
+  "Failed to export": {
+    "Failed to export": ""
+  },
+  "Failed to export profile": {
+    "Failed to export profile": ""
+  },
   "Failed to extract theme": {
     "Failed to extract theme": "Nem sikerült a téma exportálása"
   },
   "Failed to fetch network QR code: %1": {
     "Failed to fetch network QR code: %1": "Nem sikerült lekérni a hálózati QR-kódot: %1"
   },
+  "Failed to forget %1": {
+    "Failed to forget %1": ""
+  },
   "Failed to generate QR code: %1": {
     "Failed to generate QR code: %1": "Nem sikerült a QR-kód előállítása: %1"
+  },
+  "Failed to generate key": {
+    "Failed to generate key": ""
   },
   "Failed to generate systemd override": {
     "Failed to generate systemd override": "Sikertelen a systemd felülbírálás létrehozása"
@@ -3044,6 +3644,9 @@
   "Failed to import VPN": {
     "Failed to import VPN": "Nem sikerült importálni a VPN-konfigurációt"
   },
+  "Failed to import profile": {
+    "Failed to import profile": ""
+  },
   "Failed to load VPN config": {
     "Failed to load VPN config": "Nem sikerült betölteni a VPN-konfigurációt"
   },
@@ -3053,9 +3656,6 @@
   "Failed to load clipboard entry": {
     "Failed to load clipboard entry": "Nem sikerült betölteni a vágólapbejegyzést"
   },
-  "Failed to load keybinds": {
-    "Failed to load keybinds": "Nem sikerült betölteni a billentyűtársításokat"
-  },
   "Failed to load settings": {
     "Failed to load settings": "A beállítások betöltése sikertelen"
   },
@@ -3064,6 +3664,9 @@
   },
   "Failed to parse %1": {
     "Failed to parse %1": "Nem sikerült értelmezni a következőt: %1"
+  },
+  "Failed to pause %1": {
+    "Failed to pause %1": "Nem sikerült felfüggeszteni a(z) %1 elemet"
   },
   "Failed to pause printer": {
     "Failed to pause printer": "Nem sikerült a nyomtatót szüneteltetni"
@@ -3092,11 +3695,17 @@
   "Failed to remove keybind": {
     "Failed to remove keybind": "Nem sikerült eltávolítani a gyorsbillentyűt"
   },
+  "Failed to restart %1": {
+    "Failed to restart %1": "Nem sikerült újraindítani: %1"
+  },
   "Failed to restart audio system": {
     "Failed to restart audio system": "Nem sikerült újraindítani a hangrendszert"
   },
   "Failed to restart job": {
     "Failed to restart job": "Nem sikerült újraindítani a feladatot"
+  },
+  "Failed to resume %1": {
+    "Failed to resume %1": "Nem sikerült folytatni a(z) %1 elemet"
   },
   "Failed to resume printer": {
     "Failed to resume printer": "Nem sikerült folytatni a nyomtatót"
@@ -3125,8 +3734,14 @@
   "Failed to save profile": {
     "Failed to save profile": "A profil mentése sikertelen"
   },
+  "Failed to save screenshot": {
+    "Failed to save screenshot": ""
+  },
   "Failed to set brightness": {
     "Failed to set brightness": "Nem sikerült beállítani a fényerőt"
+  },
+  "Failed to set network preference": {
+    "Failed to set network preference": ""
   },
   "Failed to set next boot entry": {
     "Failed to set next boot entry": "Nem sikerült beállítani a következő indítási bejegyzést"
@@ -3146,9 +3761,6 @@
   "Failed to set profile image": {
     "Failed to set profile image": "Nem sikerült beállítani a profilképet"
   },
-  "Failed to set profile image: %1": {
-    "Failed to set profile image: %1": "Nem sikerült beállítani a profilképet: %1"
-  },
   "Failed to start connection to %1": {
     "Failed to start connection to %1": "Nem sikerült elindítani a csatlakozást ehhez: %1"
   },
@@ -3167,14 +3779,17 @@
   "Failed to switch port": {
     "Failed to switch port": "Nem sikerült portot váltani"
   },
+  "Failed to toggle airplane mode": {
+    "Failed to toggle airplane mode": ""
+  },
   "Failed to toggle cellular": {
     "Failed to toggle cellular": "Nem sikerült átváltani a mobilhálózatot"
   },
+  "Failed to unlock": {
+    "Failed to unlock": "Nem sikerült feloldani"
+  },
   "Failed to unpin entry": {
     "Failed to unpin entry": "Nem sikerült a bejegyzés rögzítésének feloldása"
-  },
-  "Failed to update %1: %2": {
-    "Failed to update %1: %2": "Nem sikerült frissíteni a(z) %1 elemet: %2"
   },
   "Failed to update VPN": {
     "Failed to update VPN": "Nem sikerült frissíteni a VPN-t"
@@ -3184,6 +3799,9 @@
   },
   "Failed to update clipboard": {
     "Failed to update clipboard": "Nem sikerült frissíteni a vágólapot"
+  },
+  "Failed to update connectivity checking": {
+    "Failed to update connectivity checking": ""
   },
   "Failed to write autostart entry": {
     "Failed to write autostart entry": "Nem sikerült írni az automatikus indítási bejegyzést"
@@ -3202,6 +3820,9 @@
   },
   "Family": {
     "Family": "Betűcsalád"
+  },
+  "Fan": {
+    "Fan": "Ventilátor"
   },
   "Featured plugin": {
     "Featured plugin": "Kiemelt bővítmény"
@@ -3230,8 +3851,14 @@
   "File the command writes; leave empty to read stdout": {
     "File the command writes; leave empty to read stdout": "Fájl, amibe a parancs ír; hagyd üresen az stdout olvasásához"
   },
+  "File-backed": {
+    "File-backed": "Fájl alapú"
+  },
   "Files": {
     "Files": "Fájlok"
+  },
+  "Files & folders": {
+    "Files & folders": ""
   },
   "Filesystem usage monitoring": {
     "Filesystem usage monitoring": "Fájlrendszer-használat figyelése"
@@ -3287,6 +3914,12 @@
   "Fires with any modifiers held": {
     "Fires with any modifiers held": "Bármilyen módosítóbillentyű lenyomva tartása mellett aktiválódik"
   },
+  "Firewall zone": {
+    "Firewall zone": ""
+  },
+  "Firmware": {
+    "Firmware": "Firmware"
+  },
   "Firmware setup": {
     "Firmware setup": "Firmware-beállítások"
   },
@@ -3308,8 +3941,14 @@
   "Fixed": {
     "Fixed": "Rögzített"
   },
+  "Fixed height": {
+    "Fixed height": ""
+  },
   "Flat": {
     "Flat": "Lapos"
+  },
+  "Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.": {
+    "Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.": "A Lineáris kikapcsolja a gyorsítást. Az Adaptív felgyorsítja a mutatót, ha gyorsabban mozgatja."
   },
   "Flipped": {
     "Flipped": "Tükrözött"
@@ -3404,6 +4043,9 @@
   "Fog": {
     "Fog": "Köd"
   },
+  "Folder already added": {
+    "Folder already added": ""
+  },
   "Folder, interval, daily time": {
     "Folder, interval, daily time": "Mappa, időköz, napi időpont"
   },
@@ -3443,9 +4085,6 @@
   "Fonts & motion": {
     "Fonts & motion": "Betűkészletek és mozgás"
   },
-  "Fonts, scale, animations": {
-    "Fonts, scale, animations": "Betűtípusok, méretezés, animációk"
-  },
   "For %1": {
     "For %1": "Itt: %1"
   },
@@ -3455,11 +4094,11 @@
   "For you": {
     "For you": "Neked ajánlott"
   },
+  "Force": {
+    "Force": "Kényszerítés"
+  },
   "Force HDR": {
     "Force HDR": "HDR kényszerítése"
-  },
-  "Force Kill (SIGKILL)": {
-    "Force Kill (SIGKILL)": "Kényszerített megszakítás (SIGKILL)"
   },
   "Force RGBX": {
     "Force RGBX": "RGBX kényszerítése"
@@ -3469,6 +4108,9 @@
   },
   "Force padding": {
     "Force padding": "Kiterjedés kikényszerítése"
+  },
+  "Force quit": {
+    "Force quit": "Kényszerített kilépés"
   },
   "Force split": {
     "Force split": "Kényszerített felosztás"
@@ -3503,6 +4145,9 @@
   "Forgot network %1": {
     "Forgot network %1": "Elfelejtett hálózat: %1"
   },
+  "Form factor": {
+    "Form factor": "Formatényező"
+  },
   "Format": {
     "Format": "Formátum"
   },
@@ -3527,6 +4172,9 @@
   "From %1": {
     "From %1": "Szélirány: %1"
   },
+  "From an archive or a folder. Nothing inside it is run.": {
+    "From an archive or a folder. Nothing inside it is run.": ""
+  },
   "From wallpaper": {
     "From wallpaper": "Háttérképből"
   },
@@ -3538,6 +4186,9 @@
   },
   "Full": {
     "Full": "Teljes"
+  },
+  "Full SMART report": {
+    "Full SMART report": "Teljes SMART-jelentés"
   },
   "Full content": {
     "Full content": "Teljes tartalom"
@@ -3575,6 +4226,9 @@
   "GPU Monitoring": {
     "GPU Monitoring": "GPU-figyelés"
   },
+  "GPU hotspot temperature": {
+    "Hotspot": "Hotspot"
+  },
   "GPU temperature": {
     "GPU temperature": "GPU hőmérséklet"
   },
@@ -3586,6 +4240,9 @@
   },
   "GTK colors applied successfully": {
     "GTK colors applied successfully": "A GTK-színek alkalmazása sikeres"
+  },
+  "GTK theme": {
+    "GTK theme": "GTK-téma"
   },
   "GTK, Qt, portal, matugen templates": {
     "GTK, Qt, portal, matugen templates": "GTK, Qt, portal, matugen sablonok"
@@ -3626,17 +4283,26 @@
   "Garden": {
     "Garden": "Kert"
   },
+  "Gateway": {
+    "Gateway": ""
+  },
   "Gaussian": {
     "Gaussian": "Gauss"
   },
+  "Gem": {
+    "Gem": ""
+  },
   "General": {
     "General": "Általános"
+  },
+  "Generate": {
+    "Generate": ""
   },
   "Generate Theme at Startup": {
     "Generate Theme at Startup": "Téma létrehozása indításkor"
   },
   "Generate baseline GTK3/4, QT5/QT6, or qtengine configurations to follow DMS colors (only qt6ct requires qt6ct-kde). Only needed once.<br /><br />It is recommended to configure %1 prior to applying GTK themes.": {
-    "Generate baseline GTK3/4, QT5/QT6, or qtengine configurations to follow DMS colors (only qt6ct requires qt6ct-kde). Only needed once.<br /><br />It is recommended to configure %1 prior to applying GTK themes.": "Alapszintű GTK3/4-, QT5/QT6- vagy qtengine-konfigurációk létrehozása a DMS színeinek követéséhez (csak a qt6ct-hez szükséges a qt6ct-kde). Csak egyszer szükséges.<br /><br />Javasoljuk a(z) %1 konfigurálását a GTK témák alkalmazása előtt."
+    "Generate baseline GTK3/4, QT5/QT6, or qtengine configurations to follow DMS colors (only qt6ct requires qt6ct-kde). Only needed once.<br /><br />It is recommended to configure %1 prior to applying GTK themes.": "Alapszintű GTK3/4-, QT5/QT6- vagy qtengine-beállítások létrehozása a DMS színeinek követéséhez (csak a qt6ct-hez szükséges a qt6ct-kde). Csak egyszer szükséges.<br /><br />Javasoljuk a(z) %1 beállítását a GTK témák alkalmazása előtt."
   },
   "Generate override": {
     "Generate override": "Felülbírálás generálása"
@@ -3650,11 +4316,11 @@
   "Get Started": {
     "Get Started": "Kezdés"
   },
-  "Git": {
-    "Git": "Git"
-  },
   "Global fonts can be configured in Settings → Personalization": {
     "Global fonts can be configured in Settings → Personalization": "A globális betűkészletek a Beállítások → Személyre szabás menüpontban beállíthatók"
+  },
+  "Global shortcuts": {
+    "Global shortcuts": ""
   },
   "Globally": {
     "Globally": "Globálisan"
@@ -3671,11 +4337,17 @@
   "Goth corners": {
     "Goth corners": "Gótikus sarkok"
   },
+  "Governor": {
+    "Governor": "Kormányzó"
+  },
   "Grant": {
     "Grant": "Megadás"
   },
   "Grant administrator privileges": {
     "Grant administrator privileges": "Rendszergazdai jogosultságok megadása"
+  },
+  "Grant permission": {
+    "Grant permission": ""
   },
   "Granted administrator privileges": {
     "Granted administrator privileges": "Rendszergazdai jogosultságok megadva"
@@ -3683,11 +4355,20 @@
   "Granted greeter login access": {
     "Granted greeter login access": "Üdvözlőképernyő bejelentkezési hozzáférés megadva"
   },
+  "Graph": {
+    "Graph": ""
+  },
   "Graph time range": {
     "Graph time range": "Grafikon időtartománya"
   },
   "Graphics": {
     "Graphics": "Grafika"
+  },
+  "Graphics driver": {
+    "Graphics driver": "Grafikus illesztőprogram"
+  },
+  "Graphs": {
+    "Graphs": ""
   },
   "Green": {
     "Green": "Zöld"
@@ -3749,17 +4430,26 @@
   "HDR tone mapping": {
     "HDR tone mapping": "HDR-tónusleképezés"
   },
-  "HTML copied to clipboard": {
-    "HTML copied to clipboard": "HTML a vágólapra másolva"
+  "Half": {
+    "Half": ""
+  },
+  "Hardware": {
+    "Hardware": "Hardver"
   },
   "Haze": {
     "Haze": "Köd"
+  },
+  "Head load cycles": {
+    "Head load cycles": "Fejbetöltési ciklusok"
   },
   "Health": {
     "Health": "Állapot"
   },
   "Health %1": {
     "Health %1": "Állapot: %1"
+  },
+  "Healthy": {
+    "Healthy": "Megfelelő"
   },
   "Heat shimmer": {
     "Heat shimmer": "Hőhullám"
@@ -3785,6 +4475,9 @@
   "Hex": {
     "Hex": "Hex"
   },
+  "Hexagon": {
+    "Hexagon": ""
+  },
   "Hibernate failed": {
     "Hibernate failed": "Hibernálás sikertelen"
   },
@@ -3793,6 +4486,9 @@
   },
   "Hidden (%1)": {
     "Hidden (%1)": "Rejtett (%1)"
+  },
+  "Hidden activity sources": {
+    "Hidden activity sources": ""
   },
   "Hidden apps": {
     "Hidden apps": "Rejtett alkalmazások"
@@ -3813,7 +4509,7 @@
     "Hide App": "Alkalmazás elrejtése"
   },
   "Hide bar on fullscreen": {
-    "Hide bar on fullscreen": ""
+    "Hide bar on fullscreen": "Sáv elrejtése teljes képernyőn"
   },
   "Hide cursor on touch": {
     "Hide cursor on touch": "Mutató elrejtése érintéskor"
@@ -3836,8 +4532,14 @@
   "Hide until typing": {
     "Hide until typing": "Elrejtés gépelésig"
   },
+  "Hide wallpapers that don't fit the display": {
+    "Hide wallpapers that don't fit the display": ""
+  },
   "Hide when idle": {
     "Hide when idle": "Elrejtés tétlenség esetén"
+  },
+  "Hide when no notifications": {
+    "Hide when no notifications": ""
   },
   "Hide when no updates": {
     "Hide when no updates": "Elrejtés, ha nincs frissítés"
@@ -3869,17 +4571,23 @@
   "Higher providers take priority. Turn all off to use local lyrics only.": {
     "Higher providers take priority. Turn all off to use local lyrics only.": "A magasabb szolgáltatók élveznek elsőbbséget. Kapcsold ki mindet, ha csak helyi dalszövegeket szeretnél használni."
   },
+  "Higher values flex more smoothly and cost more GPU": {
+    "Higher values flex more smoothly and cost more GPU": "A magasabb értékek simábban hajlanak, és több GPU-t igényelnek"
+  },
+  "Highest": {
+    "Highest": "Legmagasabb"
+  },
   "Highlight focused app": {
     "Highlight focused app": "Fókuszált alkalmazás kiemelése"
   },
   "Highlight weekends": {
     "Highlight weekends": "Hétvégék kiemelése"
   },
+  "Highlighter": {
+    "Highlighter": ""
+  },
   "History": {
     "History": "Előzmények"
-  },
-  "History (%1)": {
-    "History (%1)": "Előzmények (%1)"
   },
   "History cleared. %1 pinned entries kept.": {
     "History cleared. %1 pinned entries kept.": "Előzmények törölve. %1 rögzített bejegyzés megtartva."
@@ -3901,6 +4609,9 @@
   },
   "Horizontal": {
     "Horizontal": "Vízszintes"
+  },
+  "Horizontal (Shift + scroll)": {
+    "Horizontal (Shift + scroll)": ""
   },
   "Horizontal offset": {
     "Horizontal offset": "Vízszintes eltolás"
@@ -3938,11 +4649,26 @@
   "Hourly": {
     "Hourly": "Óránkénti"
   },
+  "Hours": {
+    "Hours": ""
+  },
   "Hover popouts": {
     "Hover popouts": "Rámutatásra megjelenő ablakok"
   },
+  "How far a wiggle tilts or a pulse grows": {
+    "How far a wiggle tilts or a pulse grows": ""
+  },
   "How far terminal colors shift toward the wallpaper color": {
     "How far terminal colors shift toward the wallpaper color": "Mennyire tolódjanak el a terminál színei a háttérkép színe felé"
+  },
+  "How long a new activity stays open before the island returns to its usual content": {
+    "How long a new activity stays open before the island returns to its usual content": ""
+  },
+  "How long before a break the heads-up appears": {
+    "How long before a break the heads-up appears": ""
+  },
+  "How long the title stays after a track change": {
+    "How long the title stays after a track change": ""
   },
   "Hue": {
     "Hue": "Színárnyalat"
@@ -3962,20 +4688,27 @@
   "Hyprland Options": {
     "Hyprland Options": "Hyprland beállítások"
   },
-  "Hyprland conf mode": {
-    "Hyprland conf mode": "Hyprland konfigurációs mód"
-  },
   "Hyprland conf mode is read-only in Settings": {
     "Hyprland conf mode is read-only in Settings": "A Hyprland konfigurációs mód csak olvasható a Beállításokban"
   },
   "Hyprland config include missing": {
     "Hyprland config include missing": "A Hyprland konfigurációból hiányzik az include"
   },
+  "Hyprland scrolling layout direction": {
+    "Down": "",
+    "Up": ""
+  },
   "Hyprland website": {
     "Hyprland website": "Hyprland weboldala"
   },
   "I Understand": {
     "I Understand": "Megértettem"
+  },
+  "I/O priority": {
+    "I/O priority": "I/O prioritás"
+  },
+  "I/O scheduler": {
+    "I/O scheduler": "I/O ütemező"
   },
   "ICC Error": {
     "ICC Error": "ICC-hiba"
@@ -3992,6 +4725,9 @@
   "IP address or hostname": {
     "IP address or hostname": "IP-cím vagy gépnév"
   },
+  "IP method: share this connection with other computers": {
+    "Shared": ""
+  },
   "IP sharing setup failed. Check that %1 is installed.": {
     "IP sharing setup failed. Check that %1 is installed.": "Az IP-megosztás beállítása sikertelen. Ellenőrizd, hogy a(z) %1 telepítve van-e."
   },
@@ -4001,8 +4737,20 @@
   "Icon": {
     "Icon": "Ikon"
   },
+  "Icon animation intensity": {
+    "Icon animation intensity": ""
+  },
+  "Icon animation speed": {
+    "Icon animation speed": ""
+  },
+  "Icon columns": {
+    "Icon columns": ""
+  },
   "Icon scale": {
     "Icon scale": "Ikon skálázása"
+  },
+  "Icon shape": {
+    "Icon shape": ""
   },
   "Icon size": {
     "Icon size": "Ikonméret"
@@ -4012,6 +4760,9 @@
   },
   "Icon theme changed outside DMS; switched to System Default": {
     "Icon theme changed outside DMS; switched to System Default": "Az ikontéma a DMS-en kívül megváltozott; átváltva a Rendszer alapértelmezettre"
+  },
+  "Icon theme not installed": {
+    "Icon theme not installed": ""
   },
   "Icons": {
     "Icons": "Ikonok"
@@ -4043,6 +4794,9 @@
   "If autostart app icons don't appear in the system tray, generate a systemd override to ensure DMS starts before autostart apps": {
     "If autostart app icons don't appear in the system tray, generate a systemd override to ensure DMS starts before autostart apps": "Ha az automatikusan induló alkalmazások ikonjai nem jelennek meg a tálcán, hozz létre egy systemd felülbírálást, hogy a DMS az automatikusan induló alkalmazások előtt induljon el"
   },
+  "Ignore": {
+    "Ignore": "Mellőzés"
+  },
   "Ignore Completely": {
     "Ignore Completely": "Teljes mellőzés"
   },
@@ -4073,9 +4827,6 @@
   "Image": {
     "Image": "Kép"
   },
-  "Image copied to clipboard": {
-    "Image copied to clipboard": "Kép másolva a vágólapra"
-  },
   "Image viewer": {
     "Image viewer": "Képmegjelenítő"
   },
@@ -4088,6 +4839,9 @@
   "Import VPN": {
     "Import VPN": "VPN-kapcsolat importálása"
   },
+  "In use": {
+    "In use": ""
+  },
   "Inactive display color": {
     "Inactive display color": "Inaktív kijelző színe"
   },
@@ -4096,6 +4850,9 @@
   },
   "Include Flatpak updates": {
     "Include Flatpak updates": "Flatpak-frissítések belefoglalása"
+  },
+  "Include cursor": {
+    "Include cursor": ""
   },
   "Include files in All tab": {
     "Include files in All tab": "Fájlok bevétele az Összes lapra"
@@ -4121,6 +4878,9 @@
   "Incorrect password - try again": {
     "Incorrect password - try again": "Helytelen jelszó - próbáld újra"
   },
+  "Increase font size": {
+    "Increase font size": ""
+  },
   "Index centering": {
     "Index centering": "Index középre igazítása"
   },
@@ -4139,6 +4899,9 @@
   "Info": {
     "Info": "Információ"
   },
+  "Infrastructure": {
+    "Infrastructure": ""
+  },
   "Inherit": {
     "Inherit": "Öröklés"
   },
@@ -4147,6 +4910,9 @@
   },
   "Inhibitable": {
     "Inhibitable": "Gátolható"
+  },
+  "Init": {
+    "Init": "Init"
   },
   "Initial class": {
     "Initial class": "Kezdeti osztály"
@@ -4157,8 +4923,8 @@
   "Initial title": {
     "Initial title": "Kezdeti cím"
   },
-  "Initialised": {
-    "Initialised": "Inicializálva"
+  "Initialized": {
+    "Initialized": ""
   },
   "Injected palettes": {
     "Injected palettes": "Beillesztett paletták"
@@ -4175,6 +4941,9 @@
   "Input": {
     "Input": "Bemenet"
   },
+  "Input Method Framework": {
+    "Input Method Framework": "Bevitelimód-keretrendszer"
+  },
   "Input Volume": {
     "Input Volume": "Bemeneti hangerő"
   },
@@ -4186,6 +4955,9 @@
   },
   "Input devices": {
     "Input devices": "Bemeneti eszközök"
+  },
+  "Input method": {
+    "Input method": "Beviteli mód"
   },
   "Insert your security key...": {
     "Insert your security key...": "Helyezd be a biztonsági kulcsodat…"
@@ -4202,23 +4974,32 @@
   "Install Plugin": {
     "Install Plugin": "Bővítmény telepítése"
   },
-  "Install Theme": {
-    "Install Theme": "Téma telepítése"
-  },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "Színtémák telepítése a DMS-témaregiszterből"
+  },
+  "Install cursor theme": {
+    "Install cursor theme": ""
   },
   "Install failed: %1": {
     "Install failed: %1": "A telepítés sikertelen: %1"
   },
+  "Install icon theme": {
+    "Install icon theme": ""
+  },
   "Install plugin '%1' from the DMS registry?": {
     "Install plugin '%1' from the DMS registry?": "Telepíted a(z) „%1” bővítményt a DMS-regiszterből?"
+  },
+  "Install smartmontools": {
+    "Install smartmontools": "A smartmontools telepítése"
   },
   "Install system updates?": {
     "Install system updates?": "Telepíted a rendszerfrissítéseket?"
   },
   "Install the %1 package for dynamic theming": {
     "Install the %1 package for dynamic theming": "Telepítsd a(z) %1 csomagot a dinamikus témázáshoz"
+  },
+  "Install theme": {
+    "Install theme": ""
   },
   "Install theme '%1' from the DMS registry?": {
     "Install theme '%1' from the DMS registry?": "Telepíted a(z) „%1” témát a DMS-regiszterből?"
@@ -4258,6 +5039,9 @@
   },
   "Intensity, color, light direction": {
     "Intensity, color, light direction": "Intenzitás, szín, fényirány"
+  },
+  "Interact with windows": {
+    "Interact with windows": ""
   },
   "Interface": {
     "Interface": "Felület"
@@ -4304,8 +5088,23 @@
   "Island": {
     "Island": "Sziget"
   },
+  "Island activities": {
+    "Island activities": ""
+  },
+  "Island summary": {
+    "Island summary": ""
+  },
+  "Island widgets": {
+    "Island widgets": ""
+  },
+  "Island widgets above the clock sit before it, the rest after it": {
+    "Island widgets above the clock sit before it, the rest after it": ""
+  },
   "Isolate displays": {
     "Isolate displays": "Kijelzők elszigetelése"
+  },
+  "It runs in a terminal; restart it from there.": {
+    "It runs in a terminal; restart it from there.": "Terminálban fut; onnan indítsa újra."
   },
   "Italic": {
     "Italic": "Dőlt"
@@ -4333,6 +5132,9 @@
   },
   "Keep clock with media": {
     "Keep clock with media": "Óra szinkronizálása a médiával"
+  },
+  "Keep fullscreen on close": {
+    "Keep fullscreen on close": "Teljes képernyő megtartása bezáráskor"
   },
   "Keep in Bar": {
     "Keep in Bar": "Megtartás a sávban"
@@ -4364,8 +5166,8 @@
   "Key combination": {
     "Key combination": "Billentyűkombináció"
   },
-  "Keybindings changed. Refresh and review your edit before saving.": {
-    "Keybindings changed. Refresh and review your edit before saving.": "A billentyűtársítások megváltoztak. Frissítsd, majd ellenőrizd a szerkesztést mentés előtt."
+  "Key style": {
+    "Key style": ""
   },
   "Keybinds": {
     "Keybinds": "Billentyűkombinációk"
@@ -4388,6 +5190,15 @@
   "Kill Session": {
     "Kill Session": "Munkamenet megszakítása"
   },
+  "L1 cache": {
+    "L1 cache": "L1 gyorsítótár"
+  },
+  "L2 cache": {
+    "L2 cache": "L2 gyorsítótár"
+  },
+  "L3 cache": {
+    "L3 cache": "L3 gyorsítótár"
+  },
   "LED device": {
     "LED device": "LED-eszköz"
   },
@@ -4396,6 +5207,9 @@
   },
   "LabWC website": {
     "LabWC website": "LabWC weboldala"
+  },
+  "Label": {
+    "Label": ""
   },
   "Label overrides": {
     "Label overrides": "Címke felülírások"
@@ -4409,6 +5223,9 @@
   "Lap detected": {
     "Lap detected": "Kör észlelve"
   },
+  "Laptop": {
+    "Laptop": "Laptop"
+  },
   "Large": {
     "Large": "Nagy"
   },
@@ -4417,6 +5234,9 @@
   },
   "Last commit %1": {
     "Last commit %1": "Utolsó commit: %1"
+  },
+  "Last core": {
+    "Last core": "Utolsó mag"
   },
   "Last hour": {
     "Last hour": "Utolsó óra"
@@ -4448,14 +5268,23 @@
   "Last modified": {
     "Last modified": "Utoljára módosítva"
   },
+  "Last self-test": {
+    "Last self-test": "Utolsó önteszt"
+  },
   "Last used on this screen": {
     "Last used on this screen": "Legutóbb ezen a képernyőn használt"
+  },
+  "Last week": {
+    "Last week": ""
   },
   "Latitude": {
     "Latitude": "Szélesség"
   },
   "Launch": {
     "Launch": "Indítás"
+  },
+  "Launch new instance": {
+    "Launch new instance": "Új példány indítása"
   },
   "Launch on dGPU": {
     "Launch on dGPU": "Indítás dGPU-n"
@@ -4529,11 +5358,26 @@
   "Left-handed": {
     "Left-handed": "Balkezes"
   },
+  "Legend": {
+    "Legend": ""
+  },
+  "Length of one animation cycle": {
+    "Length of one animation cycle": ""
+  },
   "Length padding": {
     "Length padding": "Hosszkitöltés"
   },
+  "Let activities tint their slot and highlight warnings and errors": {
+    "Let activities tint their slot and highlight warnings and errors": ""
+  },
+  "Let plugins and IPC clients show progress, timers and other live updates in the island": {
+    "Let plugins and IPC clients show progress, timers and other live updates in the island": ""
+  },
   "Level": {
     "Level": "Szint"
+  },
+  "Library": {
+    "Library": ""
   },
   "Light": {
     "Light": "Világos"
@@ -4571,14 +5415,17 @@
   "Like your plugins": {
     "Like your plugins": "A bővítményeihez hasonló"
   },
-  "Limit": {
-    "Limit": "Korlát"
-  },
   "Limit set to %1%": {
     "Limit set to %1%": "Korlát beállítva: %1%"
   },
+  "Limited connectivity": {
+    "Limited connectivity": ""
+  },
   "Line": {
     "Line": "Vonal"
+  },
+  "Line synced": {
+    "Line synced": ""
   },
   "Line: %1": {
     "Line: %1": "Sor: %1"
@@ -4592,11 +5439,17 @@
   "Link copied": {
     "Link copied": "Hivatkozás másolva"
   },
+  "Link negotiation": {
+    "Link negotiation": ""
+  },
   "Link your DMS settings so the login screen follows them.": {
     "Link your DMS settings so the login screen follows them.": "Kapcsold össze a DMS-beállításaidat, hogy a bejelentkezési képernyő kövesse azokat."
   },
   "Link your DMS settings so the login screen follows them. Administrator access is required.": {
     "Link your DMS settings so the login screen follows them. Administrator access is required.": "Kapcsold össze a DMS-beállításaidat, hogy a bejelentkezési képernyő kövesse azokat. Rendszergazdai hozzáférés szükséges."
+  },
+  "Link-local": {
+    "Link-local": ""
   },
   "Linked": {
     "Linked": "Összekapcsolva"
@@ -4604,8 +5457,17 @@
   "Linked as a snapshot": {
     "Linked as a snapshot": "Pillanatképként összekapcsolva"
   },
+  "Linux": {
+    "Linux": ""
+  },
   "List": {
     "List": "Lista"
+  },
+  "Listen port": {
+    "Listen port": ""
+  },
+  "Listening": {
+    "Listening": "Figyelés"
   },
   "Listening from": {
     "Listening from": "Hallgatás innen:"
@@ -4613,14 +5475,23 @@
   "Lists workspaces from whichever display has focus": {
     "Lists workspaces from whichever display has focus": "Felsorolja azokat a munkaterületeket, amelyeknek éppen az adott kijelzőn van a fókusz"
   },
+  "Live activities": {
+    "Live activities": ""
+  },
   "Live activities that grow out of the bar": {
     "Live activities that grow out of the bar": "Élő tevékenységek, amelyek a sávból nőnek ki"
+  },
+  "Live activity": {
+    "Live activity": ""
   },
   "Lively palette with saturated accents.": {
     "Lively palette with saturated accents.": "Élénk paletta telített kiemelésekkel."
   },
   "Load Average": {
     "Load Average": "Átlagos terhelés"
+  },
+  "Loading": {
+    "Loading": ""
   },
   "Loading codecs...": {
     "Loading codecs...": "Kodekek betöltése…"
@@ -4642,6 +5513,9 @@
   },
   "Local Weather": {
     "Local Weather": "Helyi időjárás"
+  },
+  "Local network": {
+    "Local network": "Helyi hálózat"
   },
   "Locale": {
     "Locale": "Területi beállítás"
@@ -4673,6 +5547,12 @@
   "Locked": {
     "Locked": "Zárolva"
   },
+  "Log in": {
+    "Log in": ""
+  },
+  "Log in to network": {
+    "Log in to network": ""
+  },
   "Log out": {
     "Log out": "Kijelentkezés"
   },
@@ -4688,8 +5568,23 @@
   "Long Text": {
     "Long Text": "Hosszú szöveg"
   },
+  "Long break": {
+    "Long break": ""
+  },
+  "Long break duration": {
+    "Long break duration": ""
+  },
+  "Long break in %1": {
+    "Long break in %1": ""
+  },
   "Long press": {
     "Long press": "Hosszú gombnyomás"
+  },
+  "Longer": {
+    "Longer": ""
+  },
+  "Longer titles scroll inside this width": {
+    "Longer titles scroll inside this width": ""
   },
   "Longitude": {
     "Longitude": "Hosszúság"
@@ -4712,14 +5607,38 @@
   "Lower display refresh rate on battery": {
     "Lower display refresh rate on battery": "Kijelző frissítési gyakoriságának csökkentése akkumulátoros használat esetén"
   },
+  "Lower keeps up with faster scrolling but uses more CPU": {
+    "Lower keeps up with faster scrolling but uses more CPU": ""
+  },
+  "Lower only if a mode fails for lack of bandwidth": {
+    "Lower only if a mode fails for lack of bandwidth": "Csak akkor csökkentse, ha egy mód sávszélesség hiánya miatt sikertelen"
+  },
+  "Lower priorities move into overflow first": {
+    "Lower priorities move into overflow first": "Az alacsonyabb prioritások kerülnek először a túlcsordulásba"
+  },
+  "Lowest": {
+    "Lowest": "Legalacsonyabb"
+  },
   "Lyrics": {
     "Lyrics": "Dalszöveg"
   },
   "Lyrics providers": {
     "Lyrics providers": "Dalszöveg-szolgáltatók"
   },
+  "M3 Expressive motion sized by surface": {
+    "M3 Expressive motion sized by surface": ""
+  },
+  "MAC address": {
+    "MAC address": "MAC-cím"
+  },
   "MIT License": {
     "MIT License": "MIT licenc"
+  },
+  "Mac": {
+    "Mac": ""
+  },
+  "Magic packet": {
+    "Magic packet": ""
   },
   "Magnification": {
     "Magnification": "Nagyítás"
@@ -4727,11 +5646,26 @@
   "Mail": {
     "Mail": "Levelezés"
   },
+  "Main value": {
+    "Main value": ""
+  },
+  "Major page faults": {
+    "Major page faults": "Nagy laphibák"
+  },
   "Make admin": {
     "Make admin": "Legyen rendszergazda"
   },
   "Manage Registries": {
     "Manage Registries": "Regiszterek kezelése"
+  },
+  "Manage all connections": {
+    "Manage all connections": ""
+  },
+  "Manage profiles": {
+    "Manage profiles": ""
+  },
+  "Manage themes": {
+    "Manage themes": ""
   },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "Keret által kezelve Csatlakoztatott módban"
@@ -4744,6 +5678,9 @@
   },
   "Managed by the primary PAM source": {
     "Managed by the primary PAM source": "Az elsődleges PAM-forrás által felügyelt"
+  },
+  "Managed files": {
+    "Managed files": ""
   },
   "Mango Options": {
     "Mango Options": "Mango beállítások"
@@ -4781,6 +5718,9 @@
   "Mark incomplete": {
     "Mark incomplete": "Megjelölés befejezetlennek"
   },
+  "Mark urgent": {
+    "Mark urgent": "Megjelölés sürgősként"
+  },
   "Marker Supply Empty": {
     "Marker Supply Empty": "A festék kifogyott"
   },
@@ -4814,11 +5754,17 @@
   "Match Criteria": {
     "Match Criteria": "Egyezési feltételek"
   },
+  "Match folder colors to theme": {
+    "Match folder colors to theme": ""
+  },
   "Match type": {
     "Match type": "Egyezés típusa"
   },
   "Matches player identity or desktop file name, case-insensitive": {
     "Matches player identity or desktop file name, case-insensitive": "Megegyezik a lejátszó azonosítójával vagy a desktop fájl nevével (kis- és nagybetű független)"
+  },
+  "Matches the current settings": {
+    "Matches the current settings": ""
   },
   "Material": {
     "Material": "Material"
@@ -4844,6 +5790,9 @@
   "Matugen templates": {
     "Matugen templates": "Matugen sablonok"
   },
+  "Max %1": {
+    "Max %1": "Max %1"
+  },
   "Max H": {
     "Max H": "Max. mag."
   },
@@ -4852,6 +5801,12 @@
   },
   "Max apps to show": {
     "Max apps to show": "Megjelenítendő alkalmazások maximális száma"
+  },
+  "Max bits per channel": {
+    "Max bits per channel": "Max bit/csatorna"
+  },
+  "Max clock": {
+    "Max clock": "Maximális órajel"
   },
   "Max edges": {
     "Max edges": "Max. élek"
@@ -4883,6 +5838,9 @@
   "Maximized and fullscreen": {
     "Maximized and fullscreen": "Maximalizálva és teljes képernyőn"
   },
+  "Maximum": {
+    "Maximum": ""
+  },
   "Maximum entries": {
     "Maximum entries": "Bejegyzések maximális száma"
   },
@@ -4897,6 +5855,9 @@
   },
   "Maximum pinned entries reached": {
     "Maximum pinned entries reached": "Elérted a rögzített bejegyzések maximális számát"
+  },
+  "Maximum title width": {
+    "Maximum title width": ""
   },
   "Media / Launcher": {
     "Media / Launcher": "Média / Indító"
@@ -4913,6 +5874,9 @@
   "Media Needed": {
     "Media Needed": "Adathordozó szükséges"
   },
+  "Media errors": {
+    "Media errors": "Médiahibák"
+  },
   "Media playback": {
     "Media playback": "Médialejátszás"
   },
@@ -4928,8 +5892,11 @@
   "Memory": {
     "Memory": "Memória"
   },
-  "Memory graph": {
-    "Memory graph": "Memóriagrafikon"
+  "Memory clock": {
+    "Memory clock": "Memória órajele"
+  },
+  "Memory controller": {
+    "Memory controller": "Memóriavezérlő"
   },
   "Memory usage": {
     "Memory usage": "Memóriahasználat"
@@ -4939,6 +5906,21 @@
   },
   "Message Content": {
     "Message Content": "Üzenet tartalma"
+  },
+  "Meter": {
+    "Meter": ""
+  },
+  "Metered": {
+    "Metered": ""
+  },
+  "Method": {
+    "Method": ""
+  },
+  "Metric": {
+    "Metric": ""
+  },
+  "Metrics": {
+    "Metrics": ""
   },
   "Microphone": {
     "Microphone": "Mikrofon"
@@ -4967,11 +5949,17 @@
   "Middle section": {
     "Middle section": "Középső rész"
   },
+  "Middle-click action": {
+    "Middle-click action": "Középső kattintás művelete"
+  },
   "Min H": {
     "Min H": "Min. mag."
   },
   "Min W": {
     "Min W": "Min. szél."
+  },
+  "Mini PC": {
+    "Mini PC": "Mini PC"
   },
   "Minimal": {
     "Minimal": "Minimális"
@@ -4981,6 +5969,9 @@
   },
   "Minimum workspaces": {
     "Minimum workspaces": "Minimális munkaterületek"
+  },
+  "Minutes": {
+    "Minutes": ""
   },
   "Mirror display": {
     "Mirror display": "Kijelző tükrözése"
@@ -5021,6 +6012,12 @@
   "Monitor": {
     "Monitor": "Monitor"
   },
+  "Monitoring can keep it from sleeping": {
+    "Monitoring can keep it from sleeping": ""
+  },
+  "Monitoring off": {
+    "Monitoring off": "Figyelés kikapcsolva"
+  },
   "Mono Audio": {
     "Mono Audio": "Monó hang"
   },
@@ -5032,6 +6029,9 @@
   },
   "Monospace family": {
     "Monospace family": "Rögzített szélességű betűcsalád"
+  },
+  "Monospace font": {
+    "Monospace font": "Rögzített szélességű betűkészlet"
   },
   "Month": {
     "Month": "Hónap"
@@ -5057,6 +6057,9 @@
   "More samples look smoother and cost more GPU": {
     "More samples look smoother and cost more GPU": "A több mintavétel simább eredményt ad, de több GPU-teljesítményt igényel"
   },
+  "More transparent areas get less blur": {
+    "More transparent areas get less blur": "Az átlátszóbb területek kevesebb elmosást kapnak"
+  },
   "More widgets": {
     "More widgets": "További widgetek"
   },
@@ -5069,6 +6072,9 @@
   "Most Vivid": {
     "Most Vivid": "Legélénkebb"
   },
+  "Most common": {
+    "Most common": ""
+  },
   "Most used apps": {
     "Most used apps": "Legtöbbet használt alkalmazások"
   },
@@ -5077,6 +6083,9 @@
   },
   "Motion blur": {
     "Motion blur": "Mozgási elmosódás"
+  },
+  "Motion, density, scrollbars": {
+    "Motion, density, scrollbars": ""
   },
   "Mount": {
     "Mount": "Csatolás"
@@ -5090,6 +6099,12 @@
   "Mouse & touchpad": {
     "Mouse & touchpad": "Egér és érintőpárna"
   },
+  "Mouse behavior": {
+    "Mouse behavior": "Egér viselkedése"
+  },
+  "Move notification popups below an open bar popout instead of covering it": {
+    "Move notification popups below an open bar popout instead of covering it": ""
+  },
   "Move out of scratchpad": {
     "Move out of scratchpad": "Eltávolítás a jegyzettömbből"
   },
@@ -5098,6 +6113,15 @@
   },
   "Move to scratchpad: %1": {
     "Move to scratchpad: %1": "Áthelyezés a jegyzettömbbe: %1"
+  },
+  "Move workspace to this display": {
+    "Move workspace to this display": "Munkaterület áthelyezése erre a kijelzőre"
+  },
+  "Movement": {
+    "Movement": ""
+  },
+  "Moves an activity's icon to draw attention to it": {
+    "Moves an activity's icon to draw attention to it": ""
   },
   "Moves focus along with the column": {
     "Moves focus along with the column": "A fókusz együtt mozog az oszloppal"
@@ -5110,9 +6134,6 @@
   },
   "Multimedia": {
     "Multimedia": "Multimédia"
-  },
-  "Multiple bindings use the original shortcut. Resolve the duplicate bindings first.": {
-    "Multiple bindings use the original shortcut. Resolve the duplicate bindings first.": "Több társítás is az eredeti gyorsbillentyűt használja. Először oldd meg a duplikált társításokat."
   },
   "Multiplexers": {
     "Multiplexers": "Multiplexerek"
@@ -5131,12 +6152,6 @@
   },
   "Mute popups for %1": {
     "Mute popups for %1": "Felugró ablakok némítása ehhez: %1"
-  },
-  "Mute popups for %1 (1 hour)": {
-    "Mute popups for %1 (1 hour)": "Értesítések némítása ennél: %1 (1 óra)"
-  },
-  "Mute popups for %1 (4 hours)": {
-    "Mute popups for %1 (4 hours)": "Értesítések némítása ennél: %1 (4 óra)"
   },
   "Mute, ignore and priority rules per app": {
     "Mute, ignore and priority rules per app": "Némítási, figyelmen kívül hagyási és prioritási szabályok alkalmazásonként"
@@ -5186,14 +6201,14 @@
   "Needs": {
     "Needs": "Szükséges"
   },
+  "Needs Plugin activities on and the workspace source shown": {
+    "Needs Plugin activities on and the workspace source shown": ""
+  },
   "Nested chip": {
     "Nested chip": "Beágyazott chip"
   },
   "Network": {
     "Network": "Hálózat"
-  },
-  "Network Info": {
-    "Network Info": "Hálózati információ"
   },
   "Network Information": {
     "Network Information": "Hálózati információ"
@@ -5204,14 +6219,8 @@
   "Network download and upload speed display": {
     "Network download and upload speed display": "Hálózati le- és feltöltési sebesség kijelzése"
   },
-  "Network graph": {
-    "Network graph": "Hálózati grafikon"
-  },
   "Network speed monitor": {
     "Network speed monitor": "Hálózati sebességfigyelő"
-  },
-  "Networks, saved networks, hotspot": {
-    "Networks, saved networks, hotspot": "Hálózatok, elmentett hálózatok, hotspot"
   },
   "Neutral": {
     "Neutral": "Semleges"
@@ -5270,11 +6279,23 @@
   "Next Transition": {
     "Next Transition": "Következő átmenet"
   },
+  "Next candidate": {
+    "Next candidate": "Következő jelölt"
+  },
   "Next category": {
     "Next category": "Következő kategória"
   },
+  "Next group": {
+    "Next group": "Következő csoport"
+  },
+  "Next input method": {
+    "Next input method": "Következő beviteli mód"
+  },
   "Next page": {
     "Next page": "Következő oldal"
+  },
+  "Nice": {
+    "Nice": "Nice érték"
   },
   "Night": {
     "Night": "Éjszaka"
@@ -5393,6 +6414,9 @@
   "No configurable settings": {
     "No configurable settings": "Nincsenek konfigurálható beállítások"
   },
+  "No cursor theme found there": {
+    "No cursor theme found there": ""
+  },
   "No custom theme file": {
     "No custom theme file": "Nincs egyéni témafájl"
   },
@@ -5449,6 +6473,9 @@
   },
   "No human user accounts found.": {
     "No human user accounts found.": "Nem találhatók emberi felhasználói fiókok."
+  },
+  "No icon theme found there": {
+    "No icon theme found there": ""
   },
   "No info items": {
     "No info items": "Nincsenek információs elemek"
@@ -5549,6 +6576,9 @@
   "No results found": {
     "No results found": "Nincsenek találatok"
   },
+  "No room left on the dashboard": {
+    "No room left on the dashboard": ""
+  },
   "No round": {
     "No round": "Nincs lekerekítés"
   },
@@ -5624,6 +6654,9 @@
   "No window rules configured": {
     "No window rules configured": "Nincsenek ablakszabályok beállítva"
   },
+  "No wireless devices available": {
+    "No wireless devices available": ""
+  },
   "No wobble": {
     "No wobble": "Nincs hullámzás"
   },
@@ -5647,9 +6680,6 @@
   },
   "Normal": {
     "Normal": "Normál"
-  },
-  "Normal Font": {
-    "Normal Font": "Normál betűkészlet"
   },
   "Normal Priority": {
     "Normal Priority": "Normál prioritás"
@@ -5693,14 +6723,23 @@
   "Not linked": {
     "Not linked": "Nincs összekapcsolva"
   },
+  "Not managed, set up from its page": {
+    "Not managed, set up from its page": ""
+  },
+  "Not on click": {
+    "Not on click": "Kattintásra ne"
+  },
+  "Not readable without privileges": {
+    "Not readable without privileges": "Jogosultságok nélkül nem olvasható"
+  },
   "Not set": {
     "Not set": "Nincs beállítva"
   },
   "Not shown on this bar, so its section widgets stay hidden": {
     "Not shown on this bar, so its section widgets stay hidden": "Nem jelenik meg ezen a sávon, így a szakasz widgetjei rejtve maradnak"
   },
-  "Not synchronized": {
-    "Not synchronized": "Nincs szinkronizálva"
+  "Not supported in Settings": {
+    "Not supported in Settings": ""
   },
   "Notch": {
     "Notch": "Kivágás"
@@ -5762,6 +6801,9 @@
   "Num Lock at startup": {
     "Num Lock at startup": "Num Lock állapota indításkor"
   },
+  "Num lock": {
+    "Num lock": "Num Lock"
+  },
   "Numeric (D/M)": {
     "Numeric (D/M)": "Numerikus (N/H)"
   },
@@ -5786,6 +6828,12 @@
   "Off lets the compositor decorate DMS windows. Open windows update when reopened.": {
     "Off lets the compositor decorate DMS windows. Open windows update when reopened.": "A „Ki” lehetőség lehetővé teszi, hogy a kompozitor díszítse a DMS-ablakokat. A nyitott ablakok újranyitáskor frissülnek."
   },
+  "Off matches the bar's opacity": {
+    "Off matches the bar's opacity": ""
+  },
+  "Off switches show an X, on switches keep their check": {
+    "Off switches show an X, on switches keep their check": ""
+  },
   "Office": {
     "Office": "Iroda"
   },
@@ -5795,14 +6843,26 @@
   "Offline Report": {
     "Offline Report": "Offline jelentés"
   },
+  "Offline uncorrectable": {
+    "Offline uncorrectable": "Offline javíthatatlan"
+  },
   "Older": {
     "Older": "Régebbi"
   },
   "On": {
     "On": "Be"
   },
+  "On activation": {
+    "On activation": "Aktiváláskor"
+  },
   "On button down": {
     "On button down": "Gomb megnyomásakor"
+  },
+  "On change": {
+    "On change": ""
+  },
+  "On change shows the song title for a moment when the track changes": {
+    "On change shows the song title for a moment when the track changes": ""
   },
   "On indefinitely": {
     "On indefinitely": "Határozatlan ideig bekapcsolva"
@@ -5822,20 +6882,38 @@
   "Once a week": {
     "Once a week": "Hetente egyszer"
   },
+  "Ongoing activities kept as small icons beside the island content. 0 hides them": {
+    "Ongoing activities kept as small icons beside the island content. 0 hides them": ""
+  },
   "Online": {
     "Online": "Online"
   },
   "Only continue if you recognize this server certificate fingerprint.": {
     "Only continue if you recognize this server certificate fingerprint.": "Csak akkor folytasd, ha felismered ezt a kiszolgálói tanúsítvány-ujjlenyomatot."
   },
+  "Only in groups": {
+    "Only in groups": "Csak csoportokban"
+  },
   "Only on battery": {
     "Only on battery": "Csak akkumulátorról"
+  },
+  "Only outside groups": {
+    "Only outside groups": "Csak csoportokon kívül"
+  },
+  "Only the main process of a system service can be restarted.": {
+    "Only the main process of a system service can be restarted.": "Csak egy rendszerszolgáltatás fő folyamata indítható újra."
+  },
+  "Only themes in your own icon folder can be removed": {
+    "Only themes in your own icon folder can be removed": ""
   },
   "Opacity": {
     "Opacity": "Átlátszatlanság"
   },
   "Opaque": {
     "Opaque": "Átlátszatlan"
+  },
+  "Open Appearance": {
+    "Open Appearance": ""
   },
   "Open Frame": {
     "Open Frame": "Nyitott keret"
@@ -5852,17 +6930,26 @@
   "Open a new note": {
     "Open a new note": "Új jegyzet megnyitása"
   },
+  "Open and close": {
+    "Open and close": ""
+  },
   "Open as window": {
     "Open as window": "Megnyitás ablakként"
   },
   "Open delay": {
     "Open delay": "Megnyitási késleltetés"
   },
+  "Open files": {
+    "Open files": "Nyitott fájlok"
+  },
   "Open floating": {
     "Open floating": "Megnyitás lebegőként"
   },
   "Open folder": {
     "Open folder": "Mappa megnyitása"
+  },
+  "Open in %1": {
+    "Open in %1": ""
   },
   "Open in terminal": {
     "Open in terminal": "Megnyitás terminálban"
@@ -5885,6 +6972,9 @@
   "Open with": {
     "Open with": "Megnyitás ezzel"
   },
+  "OpenSSL ciphers": {
+    "OpenSSL ciphers": ""
+  },
   "Opening GitHub to remove the upvote": {
     "Opening GitHub to remove the upvote": "GitHub megnyitása a szavazat visszavonásához"
   },
@@ -5906,6 +6996,12 @@
   "Opens without taking keyboard focus": {
     "Opens without taking keyboard focus": "Megnyitás a billentyűzet fókuszának elvétele nélkül"
   },
+  "Operating system": {
+    "Operating system": "Operációs rendszer"
+  },
+  "Operator permission needed": {
+    "Operator permission needed": ""
+  },
   "Optional description": {
     "Optional description": "Nem kötelező leírás"
   },
@@ -5920,6 +7016,9 @@
   },
   "Options": {
     "Options": "Opciók"
+  },
+  "Options of a fcitx5 plugin": {
+    "Options of a fcitx5 plugin": "Egy fcitx5-bővítmény beállításai"
   },
   "Options of one widget instance": {
     "Options of one widget instance": "Egy widget-példány beállításai"
@@ -5939,9 +7038,6 @@
   "Original: %1": {
     "Original: %1": "Eredeti: %1"
   },
-  "Original: %1\nCurrent: %2\nProposed: %3\nCurrent destination: %4": {
-    "Original: %1\nCurrent: %2\nProposed: %3\nCurrent destination: %4": "Eredeti: %1\nJelenlegi: %2\nJavasolt: %3\nJelenlegi cél: %4"
-  },
   "Other": {
     "Other": "Egyéb"
   },
@@ -5950,6 +7046,9 @@
   },
   "Other displays show a solid color for OLED burn-in protection": {
     "Other displays show a solid color for OLED burn-in protection": "A többi kijelző egyszínű képet jelenít meg az OLED beégés elleni védelem miatt"
+  },
+  "Out-of-memory score": {
+    "Out-of-memory score": "OOM-pontszám"
   },
   "Outer gap": {
     "Outer gap": "Külső hézag"
@@ -5987,6 +7086,9 @@
   "Over fullscreen": {
     "Over fullscreen": "Teljes képernyő felett"
   },
+  "Overall": {
+    "Overall": "Összesített"
+  },
   "Overcast": {
     "Overcast": "Borult"
   },
@@ -5996,11 +7098,20 @@
   "Overflow button position": {
     "Overflow button position": "Túlcsordulás gomb pozíciója"
   },
+  "Overflow moves to the next page": {
+    "Overflow moves to the next page": ""
+  },
+  "Overflow priority": {
+    "Overflow priority": "Túlcsordulási prioritás"
+  },
   "Overlapping": {
     "Overlapping": "Átfedő"
   },
   "Overlay": {
     "Overlay": "Átfedés"
+  },
+  "Overlay placement passes empty strip input through to windows": {
+    "Overlay placement passes empty strip input through to windows": ""
   },
   "Overridden by config": {
     "Overridden by config": "Felülírta a konfiguráció"
@@ -6023,6 +7134,9 @@
   "Overview": {
     "Overview": "Áttekintés"
   },
+  "Own share": {
+    "Own share": "Saját részesedés"
+  },
   "Owner: %1": {
     "Owner: %1": "Tulajdonos: %1"
   },
@@ -6034,6 +7148,9 @@
   },
   "PDF reader": {
     "PDF reader": "PDF-olvasó"
+  },
+  "PEAP version": {
+    "PEAP version": ""
   },
   "PID": {
     "PID": "PID"
@@ -6047,11 +7164,26 @@
   "Package name (e.g., docker)": {
     "Package name (e.g., docker)": "Csomagnév (például „docker”)"
   },
+  "Package repositories moved": {
+    "Package repositories moved": "A csomagtárolók áthelyezve"
+  },
+  "Packages": {
+    "Packages": "Csomagok"
+  },
   "Pad": {
     "Pad": "Keretezés"
   },
   "Padding": {
     "Padding": "Belső margó"
+  },
+  "Page %1 of %2": {
+    "Page %1 of %2": ""
+  },
+  "Page faults": {
+    "Page faults": "Laphibák"
+  },
+  "Paged grid": {
+    "Paged grid": "Oldalakra osztott rács"
   },
   "Pair": {
     "Pair": "Párosítás"
@@ -6092,8 +7224,17 @@
   "Parabolic": {
     "Parabolic": "Parabolikus"
   },
-  "Partially synchronized": {
-    "Partially synchronized": "Részben szinkronizálva"
+  "Parent": {
+    "Parent": "Szülő"
+  },
+  "Parents": {
+    "Parents": "Szülők"
+  },
+  "Partial apply": {
+    "Partial apply": ""
+  },
+  "Partition table": {
+    "Partition table": "Partíciós tábla"
   },
   "Partly Cloudy": {
     "Partly Cloudy": "Részben felhős"
@@ -6134,9 +7275,6 @@
   "Path": {
     "Path": "Útvonal"
   },
-  "Path copied to clipboard": {
-    "Path copied to clipboard": "Útvonal a vágólapra másolva"
-  },
   "Pattern": {
     "Pattern": "Minta"
   },
@@ -6146,14 +7284,32 @@
   "Pause checks on battery": {
     "Pause checks on battery": "Ellenőrzések szüneteltetése akkumulátorról"
   },
+  "Pause media during breaks": {
+    "Pause media during breaks": ""
+  },
   "Pause night mode while a fullscreen window has focus": {
     "Pause night mode while a fullscreen window has focus": "Éjszakai mód szüneteltetése, amíg egy teljes képernyős ablak van fókuszban"
   },
   "Pause night mode while one of these apps has focus": {
     "Pause night mode while one of these apps has focus": "Éjszakai mód szüneteltetése, amíg ezen alkalmazások egyike fókuszban van"
   },
+  "Pause video wallpaper on battery": {
+    "Pause video wallpaper on battery": ""
+  },
   "Paused": {
     "Paused": "Szüneteltetve"
+  },
+  "Pauses playing media when a break starts and resumes it after": {
+    "Pauses playing media when a break starts and resumes it after": ""
+  },
+  "Peak": {
+    "Peak": "Csúcs"
+  },
+  "Peers": {
+    "Peers": ""
+  },
+  "Pen": {
+    "Pen": ""
   },
   "Pending": {
     "Pending": "Függőben"
@@ -6163,6 +7319,15 @@
   },
   "Pending Discharge": {
     "Pending Discharge": "Függőben lévő merülés"
+  },
+  "Pentagon": {
+    "Pentagon": ""
+  },
+  "Per display": {
+    "Per display": "Kijelzőnként"
+  },
+  "Per thread": {
+    "Per thread": "Szálanként"
   },
   "Per window": {
     "Per window": "Ablakonként"
@@ -6176,11 +7341,20 @@
   "Performance": {
     "Performance": "Teljesítmény"
   },
+  "Permanent": {
+    "Permanent": ""
+  },
   "Permanently delete %1 item(s)? This cannot be undone.": {
     "Permanently delete %1 item(s)? This cannot be undone.": "Véglegesen törlöd a(z) %1 elemet? Ez a művelet nem vonható vissza."
   },
   "Permission denied to set profile image.": {
     "Permission denied to set profile image.": "Engedély megtagadva a profilkép beállításához."
+  },
+  "Persistent activity slots": {
+    "Persistent activity slots": ""
+  },
+  "Persistent keepalive": {
+    "Persistent keepalive": ""
   },
   "Petal": {
     "Petal": "Szirom"
@@ -6191,8 +7365,8 @@
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "Válassz egy másik fájlkezelőt a Beállítások → Dokk → Kuka útvonalon."
   },
-  "Pick an app from the list above or the dashboard tab": {
-    "Pick an app from the list above or the dashboard tab": "Válassz egy alkalmazást a fenti listából vagy az Irányítópult lapról"
+  "Pick an icon theme first": {
+    "Pick an icon theme first": ""
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "Mennyi ideig legyenek szüneteltetve az értesítések"
@@ -6209,6 +7383,9 @@
   "Pill": {
     "Pill": "Kapszula"
   },
+  "Pill shape": {
+    "Pill shape": ""
+  },
   "Pills": {
     "Pills": "Kapszulák"
   },
@@ -6217,6 +7394,12 @@
   },
   "Pin to Dock": {
     "Pin to Dock": "Rögzítés a dokkra"
+  },
+  "Pinch": {
+    "Pinch": "Csippentés"
+  },
+  "Pinch sensitivity": {
+    "Pinch sensitivity": "Csippentés érzékenysége"
   },
   "Pink": {
     "Pink": "Rózsaszín"
@@ -6248,6 +7431,9 @@
   "Playback": {
     "Playback": "Lejátszás"
   },
+  "Playback controls": {
+    "Playback controls": ""
+  },
   "Playback error: %1": {
     "Playback error: %1": "Lejátszási hiba: %1"
   },
@@ -6266,6 +7452,12 @@
   "Playing": {
     "Playing": "Lejátszás alatt"
   },
+  "Playing audio": {
+    "Playing audio": "Hang lejátszása"
+  },
+  "Plays a sound when a break starts or ends": {
+    "Plays a sound when a break starts or ends": ""
+  },
   "Please wait...": {
     "Please wait...": "Kis türelmet…"
   },
@@ -6281,8 +7473,8 @@
   "Plugin Source Code": {
     "Plugin Source Code": "Bővítmény forráskódja"
   },
-  "Plugin authors": {
-    "Plugin authors": "Bővítményszerzők"
+  "Plugin activities": {
+    "Plugin activities": ""
   },
   "Plugin dependency missing": {
     "Plugin dependency missing": "Hiányzó bővítményfüggőség"
@@ -6338,9 +7530,6 @@
   "Popouts": {
     "Popouts": "Felugró ablakok"
   },
-  "Popouts and modals use the main animation duration": {
-    "Popouts and modals use the main animation duration": "A felugró ablakok és a modális ablakok a fő animáció időtartamát veszik alapul"
-  },
   "Popular": {
     "Popular": "Népszerű"
   },
@@ -6395,6 +7584,12 @@
   "Possible override conflicts": {
     "Possible override conflicts": "Lehetséges felülbírálási ütközések"
   },
+  "Postpones breaks while an app is fullscreen": {
+    "Postpones breaks while an app is fullscreen": ""
+  },
+  "Postpones breaks while the microphone is in use": {
+    "Postpones breaks while the microphone is in use": ""
+  },
   "Power": {
     "Power": "Energia"
   },
@@ -6412,6 +7607,9 @@
   },
   "Power Saver": {
     "Power Saver": "Energiatakarékos mód"
+  },
+  "Power limit": {
+    "Power limit": "Teljesítménykorlát"
   },
   "Power menu": {
     "Power menu": "Főkapcsolómenü"
@@ -6431,14 +7629,29 @@
   "Power profiles": {
     "Power profiles": "Energiagazdálkodási profilok"
   },
+  "Power saving": {
+    "Power saving": ""
+  },
   "Power source": {
     "Power source": "Áramforrás"
+  },
+  "Power-on time": {
+    "Power-on time": "Bekapcsolva töltött idő"
+  },
+  "Pre-break warning": {
+    "Pre-break warning": ""
   },
   "Pre-release": {
     "Pre-release": "Előzetes kiadás"
   },
+  "Pre-shared key": {
+    "Pre-shared key": ""
+  },
   "Precipitation": {
     "Precipitation": "Csapadék"
+  },
+  "Preempted": {
+    "Preempted": "Megszakítva"
   },
   "Preference": {
     "Preference": "Beállítás"
@@ -6448,6 +7661,9 @@
   },
   "Presentation": {
     "Presentation": "Prezentáció"
+  },
+  "Preserve": {
+    "Preserve": ""
   },
   "Preserve split": {
     "Preserve split": "Felosztás megőrzése"
@@ -6467,6 +7683,9 @@
   "Press Enter and the audio system will restart to apply the change": {
     "Press Enter and the audio system will restart to apply the change": "Nyomd meg az Enter gombot a hangrendszer újraindulásához és a módosítások alkalmazásához"
   },
+  "Press Enter or Space to capture. Off captures when the mouse is released.": {
+    "Press Enter or Space to capture. Off captures when the mouse is released.": ""
+  },
   "Press key...": {
     "Press key...": "Nyomj meg egy billentyűt…"
   },
@@ -6479,20 +7698,41 @@
   "Preview": {
     "Preview": "Előnézet"
   },
+  "Preview duration": {
+    "Preview duration": ""
+  },
+  "Preview fullscreen break": {
+    "Preview fullscreen break": ""
+  },
+  "Preview pre-break warning": {
+    "Preview pre-break warning": ""
+  },
+  "Preview, install and remove cursor themes": {
+    "Preview, install and remove cursor themes": ""
+  },
+  "Preview, install and remove icon themes": {
+    "Preview, install and remove icon themes": ""
+  },
   "Preview: %1": {
     "Preview: %1": "Előnézet: %1"
   },
   "Previous": {
     "Previous": "Előző"
   },
+  "Previous candidate": {
+    "Previous candidate": "Előző jelölt"
+  },
   "Previous category": {
     "Previous category": "Előző kategória"
   },
+  "Previous group": {
+    "Previous group": "Előző csoport"
+  },
+  "Previous input method": {
+    "Previous input method": "Előző beviteli mód"
+  },
   "Previous page": {
     "Previous page": "Előző oldal"
-  },
-  "Previous: %1\nCurrent: %2": {
-    "Previous: %1\nCurrent: %2": "Előző: %1\nJelenlegi: %2"
   },
   "Primary": {
     "Primary": "Elsődleges"
@@ -6545,6 +7785,12 @@
   "Private Key Password": {
     "Private Key Password": "Titkos kulcs jelszava"
   },
+  "Private key": {
+    "Private key": ""
+  },
+  "Process": {
+    "Process": "Folyamat"
+  },
   "Process count": {
     "Process count": "Folyamatok száma"
   },
@@ -6556,6 +7802,9 @@
   },
   "Processing": {
     "Processing": "Feldolgozás"
+  },
+  "Processor": {
+    "Processor": "Processzor"
   },
   "Profile": {
     "Profile": "Profil"
@@ -6593,6 +7842,9 @@
   "Profile on battery": {
     "Profile on battery": "Profil akkumulátoros tápellátáskor"
   },
+  "Profile picker": {
+    "Profile picker": ""
+  },
   "Profile saved: %1": {
     "Profile saved: %1": "Profil mentve: %1"
   },
@@ -6607,6 +7859,12 @@
   },
   "Protocol": {
     "Protocol": "Protokoll"
+  },
+  "Public key": {
+    "Public key": ""
+  },
+  "Pulse": {
+    "Pulse": ""
   },
   "Pulse animation": {
     "Pulse animation": "Pulzáló animáció"
@@ -6623,6 +7881,9 @@
   "Qt colors applied successfully": {
     "Qt colors applied successfully": "A Qt-színek alkalmazása sikeres"
   },
+  "Qt theme": {
+    "Qt theme": "Qt-téma"
+  },
   "QtMultimedia is not available": {
     "QtMultimedia is not available": "A QtMultimedia nem érhető el"
   },
@@ -6631,6 +7892,9 @@
   },
   "Quality": {
     "Quality": "Minőség"
+  },
+  "Queue depth": {
+    "Queue depth": "Várakozási sor mélysége"
   },
   "Quick access to application launcher": {
     "Quick access to application launcher": "Gyors hozzáférés az alkalmazásindítóhoz"
@@ -6646,6 +7910,21 @@
   },
   "Quick tiles": {
     "Quick tiles": "Gyors csempék"
+  },
+  "Quick with a slight bounce on movement": {
+    "Quick with a slight bounce on movement": ""
+  },
+  "Quit": {
+    "Quit": "Kilépés"
+  },
+  "Quit or reload": {
+    "Quit or reload": "Kilépés vagy újratöltés"
+  },
+  "Quit or restart": {
+    "Quit or restart": "Kilépés vagy újraindítás"
+  },
+  "R": {
+    "R": ""
   },
   "Radius": {
     "Radius": "Sugár"
@@ -6677,11 +7956,14 @@
   "Reach local network devices while using an exit node": {
     "Reach local network devices while using an exit node": "Helyi hálózati eszközök elérése kilépési csomópont használata közben"
   },
+  "Read": {
+    "Read": ""
+  },
   "Read the blog post": {
     "Read the blog post": "Blogbejegyzés elolvasása"
   },
-  "Read:": {
-    "Read:": "Olvasás:"
+  "Read total": {
+    "Read total": "Összes olvasás"
   },
   "Readings": {
     "Readings": "Mérések"
@@ -6707,6 +7989,9 @@
   "Ready": {
     "Ready": "Kész"
   },
+  "Reallocated sectors": {
+    "Reallocated sectors": "Átcsoportosított szektorok"
+  },
   "Reason": {
     "Reason": "Ok"
   },
@@ -6724,6 +8009,9 @@
   },
   "Reboot to firmware setup": {
     "Reboot to firmware setup": "Újraindítás a firmware-beállításokba"
+  },
+  "Received since boot": {
+    "Received since boot": "Rendszerindítás óta fogadva"
   },
   "Recent": {
     "Recent": "Legutóbbi"
@@ -6743,8 +8031,20 @@
   "Record app usage and past queries. Turning this off clears what is stored.": {
     "Record app usage and past queries. Turning this off clears what is stored.": "Alkalmazáshasználat és korábbi keresések rögzítése. Kikapcsolása törli a tárolt adatokat."
   },
+  "Rectangle": {
+    "Rectangle": ""
+  },
   "Red": {
     "Red": "Piros"
+  },
+  "Redact": {
+    "Redact": ""
+  },
+  "Redo": {
+    "Redo": ""
+  },
+  "Redraws only what changed on screen": {
+    "Redraws only what changed on screen": ""
   },
   "Reduce motion": {
     "Reduce motion": "Animációk csökkentése"
@@ -6767,6 +8067,9 @@
   "Registries": {
     "Registries": "Regiszterek"
   },
+  "Regular": {
+    "Regular": "Normál"
+  },
   "Reject jobs": {
     "Reject jobs": "Feladatok visszautasítása"
   },
@@ -6784,6 +8087,12 @@
   },
   "Release to confirm": {
     "Release to confirm": "Engedd el a megerősítéshez"
+  },
+  "Reliability": {
+    "Reliability": "Megbízhatóság"
+  },
+  "Reload": {
+    "Reload": "Újratöltés"
   },
   "Reload From Disk": {
     "Reload From Disk": "Újratöltés a lemezről"
@@ -6818,11 +8127,17 @@
   "Reminder": {
     "Reminder": "Emlékeztető"
   },
+  "Removable": {
+    "Removable": "Cserélhető"
+  },
   "Remove": {
     "Remove": "Eltávolítás"
   },
   "Remove \"%1\" from the %2 group?": {
     "Remove \"%1\" from the %2 group?": "Eltávolítod a(z) „%1” elemet a(z) %2 csoportból?"
+  },
+  "Remove '%1' from your icon folder?": {
+    "Remove '%1' from your icon folder?": ""
   },
   "Remove Shortcut?": {
     "Remove Shortcut?": "Eltávolítod a gyorsbillentyűt?"
@@ -6830,8 +8145,20 @@
   "Remove admin": {
     "Remove admin": "Rendszergazda eltávolítása"
   },
+  "Remove all shortcuts": {
+    "Remove all shortcuts": ""
+  },
   "Remove condition": {
     "Remove condition": "Feltétel eltávolítása"
+  },
+  "Remove cursor theme": {
+    "Remove cursor theme": ""
+  },
+  "Remove every global shortcut %1 has registered?": {
+    "Remove every global shortcut %1 has registered?": ""
+  },
+  "Remove from folder": {
+    "Remove from folder": ""
   },
   "Remove from recent colors": {
     "Remove from recent colors": "Eltávolítás a legutóbbi színek közül"
@@ -6841,6 +8168,12 @@
   },
   "Remove greeter login access": {
     "Remove greeter login access": "Üdvözlőképernyő-hozzáférés eltávolítása"
+  },
+  "Remove icon theme": {
+    "Remove icon theme": ""
+  },
+  "Remove its include from your compositor config by hand.": {
+    "Remove its include from your compositor config by hand.": ""
   },
   "Remove match": {
     "Remove match": "Egyezés eltávolítása"
@@ -6869,6 +8202,9 @@
   "Rename Workspace": {
     "Rename Workspace": "Munkaterület átnevezése"
   },
+  "Render control": {
+    "Render control": ""
+  },
   "Renderer": {
     "Renderer": "Renderelő"
   },
@@ -6893,14 +8229,29 @@
   "Repeats while the key is held": {
     "Repeats while the key is held": "Ismétlődik a billentyű nyomva tartása közben"
   },
+  "Replace": {
+    "Replace": ""
+  },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "Megjelenített elrendezési címke cseréje egyéni szövegre, például „am-phonetic-alt” → „am”"
+  },
+  "Replace cursor theme": {
+    "Replace cursor theme": ""
+  },
+  "Replace icon theme": {
+    "Replace icon theme": ""
+  },
+  "Replace settings of profile \"%1\"?": {
+    "Replace settings of profile \"%1\"?": ""
   },
   "Replacement": {
     "Replacement": "Helyettesítés"
   },
   "Report": {
     "Report": "Jelentés"
+  },
+  "Required": {
+    "Required": ""
   },
   "Required plugin: %1": {
     "Required plugin: %1": "Szükséges bővítmény: %1"
@@ -6947,8 +8298,14 @@
   "Reset Size": {
     "Reset Size": "Méret visszaállítása"
   },
+  "Reset to %1": {
+    "Reset to %1": ""
+  },
   "Reset to default": {
     "Reset to default": "Alapértelmezés visszaállítása"
+  },
+  "Resident": {
+    "Resident": "Rezidens"
   },
   "Resize on border": {
     "Resize on border": "Átméretezés a szegélynél"
@@ -6958,6 +8315,15 @@
   },
   "Resolution, position, scale": {
     "Resolution, position, scale": "Felbontás, pozíció, méretezés"
+  },
+  "Resources": {
+    "Resources": "Erőforrások"
+  },
+  "Response time": {
+    "Response time": "Válaszidő"
+  },
+  "Restart": {
+    "Restart": "Újraindítás"
   },
   "Restart DMS": {
     "Restart DMS": "DMS újraindítása"
@@ -6971,11 +8337,17 @@
   "Resume": {
     "Resume": "Folytatás"
   },
+  "Resume drawing": {
+    "Resume drawing": ""
+  },
   "Retention": {
     "Retention": "Megőrzés"
   },
   "Retry": {
     "Retry": "Újra"
+  },
+  "Reuses the compiled interface from the last start": {
+    "Reuses the compiled interface from the last start": ""
   },
   "Reverse scroll direction": {
     "Reverse scroll direction": "Görgetési irány megfordítása"
@@ -6983,8 +8355,8 @@
   "Revert": {
     "Revert": "Visszaállítás"
   },
-  "Review the current bindings before saving this edit.": {
-    "Review the current bindings before saving this edit.": "Ellenőrizd a jelenlegi társításokat, mielőtt mentenéd ezt a szerkesztést."
+  "Revision": {
+    "Revision": ""
   },
   "Right": {
     "Right": "Jobb"
@@ -7037,8 +8409,17 @@
   "Rounded": {
     "Rounded": "Lekerekített"
   },
+  "Rounded screen corners": {
+    "Rounded screen corners": ""
+  },
+  "Rounded square": {
+    "Rounded square": ""
+  },
   "Route Bluetooth headset controls to the active DMS media player": {
     "Route Bluetooth headset controls to the active DMS media player": "Bluetooth-fejhallgató vezérlőinek irányítása az aktív DMS-médialejátszóhoz"
+  },
+  "Routes": {
+    "Routes": ""
   },
   "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": {
     "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": "Irányítja az indító, az áttekintő, a vezérlőközpont és az értesítések gyorsbillentyűit. A sáv widgetjeire kattintva mindig a saját felugró ablakuk nyílik meg"
@@ -7064,11 +8445,20 @@
   "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": {
     "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": "A kompozitor konfigurációjában talált szabályok. Ezek itt írásvédettek, a szerkeszthető másolathoz használd a „Konvertálás DMS-formátumba” lehetőséget."
   },
+  "Run %1 in a terminal.": {
+    "Run %1 in a terminal.": "Futtasd a következőt egy terminálban: %1."
+  },
+  "Run %1 to create it before changing these settings.": {
+    "Run %1 to create it before changing these settings.": "Futtasd a következőt a létrehozásához ezen beállítások módosítása előtt: %1."
+  },
   "Run Again": {
     "Run Again": "Futtatás újra"
   },
   "Run DMS templates": {
     "Run DMS templates": "DMS-sablonok futtatása"
+  },
+  "Run Tailscale SSH server": {
+    "Run Tailscale SSH server": ""
   },
   "Run a program (e.g., firefox, kitty)": {
     "Run a program (e.g., firefox, kitty)": "Program futtatása (például firefox, kitty)"
@@ -7078,6 +8468,9 @@
   },
   "Run an external command on each wallpaper change and merge its JSON palette into %1 under a namespace, so templates can use e.g. %2. The command receives the wallpaper as %3 and the mode as %4.": {
     "Run an external command on each wallpaper change and merge its JSON palette into %1 under a namespace, so templates can use e.g. %2. The command receives the wallpaper as %3 and the mode as %4.": "Futtat egy külső parancsot minden háttérképváltáskor, és egyesíti annak JSON-palettáját a(z) %1 alá egy névtérben, így a sablonok használhatják azt, példa: %2. A parancs megkapja a háttérképet mint %3 és a módot mint %4."
+  },
+  "Run as exit node": {
+    "Run as exit node": ""
   },
   "Run full sync": {
     "Run full sync": "Teljes szinkronizálás futtatása"
@@ -7091,6 +8484,9 @@
   "Running apps": {
     "Running apps": "Futó alkalmazások"
   },
+  "Running for": {
+    "Running for": "Futási idő"
+  },
   "Running greeter sync...": {
     "Running greeter sync...": "Üdvözlőképernyő-szinkronizáció futtatása…"
   },
@@ -7100,11 +8496,17 @@
   "Runs in a terminal.": {
     "Runs in a terminal.": "Terminálban fut."
   },
+  "Runs past the end": {
+    "Runs past the end": ""
+  },
   "Runs programs on your computer": {
     "Runs programs on your computer": "Programokat futtat a számítógépén"
   },
   "Runs shell commands": {
     "Runs shell commands": "Parancsértelmező parancsokat futtat"
+  },
+  "Runtime": {
+    "Runtime": ""
   },
   "S": {
     "S": "D"
@@ -7121,11 +8523,11 @@
   "SE": {
     "SE": "DK"
   },
-  "SSID": {
-    "SSID": "SSID"
-  },
   "SW": {
     "SW": "DNY"
+  },
+  "Same as workspace change": {
+    "Same as workspace change": "Ugyanaz, mint a munkaterület-váltás"
   },
   "Satellites": {
     "Satellites": "Műholdak"
@@ -7154,11 +8556,17 @@
   "Save credentials": {
     "Save credentials": "Hitelesítési adatok mentése"
   },
-  "Save or discard the current edit before editing another shortcut.": {
-    "Save or discard the current edit before editing another shortcut.": "Mentsd vagy vesd el a jelenlegi szerkesztést, mielőtt egy másik gyorsbillentyűt szerkesztenél."
+  "Save location, format, capture behavior": {
+    "Save location, format, capture behavior": ""
   },
   "Save password": {
     "Save password": "Jelszó mentése"
+  },
+  "Save permanently": {
+    "Save permanently": ""
+  },
+  "Save to file": {
+    "Save to file": ""
   },
   "Save your work first. Open apps will close.": {
     "Save your work first. Open apps will close.": "Először mentsd el a munkádat. A megnyitott alkalmazások bezáródnak."
@@ -7184,6 +8592,9 @@
   "Saves its state": {
     "Saves its state": "Menti az állapotát"
   },
+  "Saving": {
+    "Saving": ""
+  },
   "Saving...": {
     "Saving...": "Mentés…"
   },
@@ -7191,13 +8602,13 @@
     "Scale": "Skála"
   },
   "Scale battery level to charge limit": {
-    "Scale battery level to charge limit": ""
+    "Scale battery level to charge limit": "Akkumulátorszint skálázása a töltési korláthoz"
   },
   "Scale low and critical alert thresholds": {
-    "Scale low and critical alert thresholds": ""
+    "Scale low and critical alert thresholds": "Alacsony és kritikus szintű riasztási küszöbértékek skálázása"
   },
   "Scale the displayed battery level to the configured charge limit": {
-    "Scale the displayed battery level to the configured charge limit": ""
+    "Scale the displayed battery level to the configured charge limit": "A megjelenített akkumulátorszint skálázása a beállított töltési korláthoz"
   },
   "Scan": {
     "Scan": "Szkennelés"
@@ -7211,6 +8622,9 @@
   "Schedule, sunset, wallpaper brightness": {
     "Schedule, sunset, wallpaper brightness": "Ütemezés, naplemente, háttérkép fényereje"
   },
+  "Scheduling": {
+    "Scheduling": "Ütemezés"
+  },
   "Science": {
     "Science": "Tudomány"
   },
@@ -7223,11 +8637,17 @@
   "Screen time": {
     "Screen time": "Képernyőidő"
   },
+  "Screen time & limits": {
+    "Screen time & limits": ""
+  },
   "Screen time and app limits": {
     "Screen time and app limits": "Képernyőidő és alkalmazáskorlátok"
   },
   "Screen time history": {
     "Screen time history": "Képernyőidő-előzmények"
+  },
+  "Screenshot": {
+    "Screenshot": ""
   },
   "Screenshot unavailable": {
     "Screenshot unavailable": "A képernyőkép nem érhető el"
@@ -7241,8 +8661,26 @@
   "Scroll GitHub": {
     "Scroll GitHub": "Scroll GitHub"
   },
+  "Scroll capture interval": {
+    "Scroll capture interval": ""
+  },
+  "Scroll in the empty space next to the island and satellite widgets": {
+    "Scroll in the empty space next to the island and satellite widgets": ""
+  },
+  "Scroll in the gap between the bar and the display edge": {
+    "Scroll in the gap between the bar and the display edge": ""
+  },
+  "Scroll lyrics": {
+    "Scroll lyrics": ""
+  },
   "Scroll method": {
     "Scroll method": "Görgetési mód"
+  },
+  "Scroll on empty strip": {
+    "Scroll on empty strip": ""
+  },
+  "Scroll shadows": {
+    "Scroll shadows": ""
   },
   "Scroll song title": {
     "Scroll song title": "Zeneszám címének görgetése"
@@ -7270,6 +8708,9 @@
   },
   "Search devices...": {
     "Search devices...": "Eszközök keresése…"
+  },
+  "Search domains": {
+    "Search domains": ""
   },
   "Search or press a shortcut...": {
     "Search or press a shortcut...": "Keress vagy nyomj meg egy gyorsbillentyűt…"
@@ -7310,6 +8751,12 @@
   "Sections": {
     "Sections": "Szakaszok"
   },
+  "Sector size": {
+    "Sector size": "Szektorméret"
+  },
+  "Secure Boot": {
+    "Secure Boot": "Biztonságos rendszerindítás"
+  },
   "Secured": {
     "Secured": "Védett"
   },
@@ -7346,14 +8793,14 @@
   "Select": {
     "Select": "Kiválasztás"
   },
+  "Select All": {
+    "Select All": ""
+  },
   "Select Application": {
     "Select Application": "Alkalmazás kiválasztása"
   },
   "Select Custom Theme": {
     "Select Custom Theme": "Egyéni téma kiválasztása"
-  },
-  "Select Dock Launcher Logo": {
-    "Select Dock Launcher Logo": "Dokkindító logó kiválasztása"
   },
   "Select Dot Icon": {
     "Select Dot Icon": "Pont ikon kiválasztása"
@@ -7400,6 +8847,9 @@
   "Select network": {
     "Select network": "Hálózat kiválasztása"
   },
+  "Select settings to import": {
+    "Select settings to import": ""
+  },
   "Selected image file not found.": {
     "Selected image file not found.": "A kiválasztott képfájl nem található."
   },
@@ -7408,6 +8858,12 @@
   },
   "Sends the playing track, artist and album name to enabled lyrics providers": {
     "Sends the playing track, artist and album name to enabled lyrics providers": "Elküldi a lejátszott szám, előadó és album nevét az engedélyezett dalszöveg-szolgáltatóknak"
+  },
+  "Sensors": {
+    "Sensors": "Érzékelők"
+  },
+  "Sent since boot": {
+    "Sent since boot": "Rendszerindítás óta elküldve"
   },
   "Separate": {
     "Separate": "Különálló"
@@ -7421,9 +8877,6 @@
   "Separate light and dark": {
     "Separate light and dark": "Külön világos és sötét téma"
   },
-  "Separate light and dark themes": {
-    "Separate light and dark themes": "Külön világos és sötét témák"
-  },
   "Separate per display": {
     "Separate per display": "Külön beállítás kijelzőnként"
   },
@@ -7433,8 +8886,17 @@
   "Separator": {
     "Separator": "Elválasztó"
   },
+  "Serial number": {
+    "Serial number": "Sorozatszám"
+  },
   "Server": {
     "Server": "Kiszolgáló"
+  },
+  "Server is not verified without a CA certificate": {
+    "Server is not verified without a CA certificate": ""
+  },
+  "Service": {
+    "Service": "Szolgáltatás"
   },
   "Session": {
     "Session": "Munkamenet"
@@ -7444,6 +8906,9 @@
   },
   "Session switching requires loginctl/elogind": {
     "Session switching requires loginctl/elogind": "A munkamenet-váltáshoz loginctl/elogind szükséges"
+  },
+  "Set by activity": {
+    "Set by activity": ""
   },
   "Set custom device name": {
     "Set custom device name": "Egyéni eszköznév beállítása"
@@ -7456,9 +8921,6 @@
   },
   "Set custom names for your audio output devices": {
     "Set custom names for your audio output devices": "Egyéni nevek beállítása a hangkimeneti eszközökhöz"
-  },
-  "Set limit": {
-    "Set limit": "Korlát beállítása"
   },
   "Set notification rules": {
     "Set notification rules": "Értesítési szabályok beállítása"
@@ -7487,8 +8949,17 @@
   "Settings are read-only. Changes will not persist.": {
     "Settings are read-only. Changes will not persist.": "A beállítások csak olvashatók. A módosítások nem fognak megmaradni."
   },
+  "Settings version": {
+    "Settings version": "Beállítások verziója"
+  },
+  "Setuid": {
+    "Setuid": "Setuid"
+  },
   "Setup": {
     "Setup": "Beállítás"
+  },
+  "Shaded icons": {
+    "Shaded icons": ""
   },
   "Shadow": {
     "Shadow": "Árnyék"
@@ -7499,17 +8970,35 @@
   "Shadows": {
     "Shadows": "Árnyékok"
   },
+  "Shape of the album cover in the pill": {
+    "Shape of the album cover in the pill": ""
+  },
   "Shapes use the %1 theme's colors": {
     "Shapes use the %1 theme's colors": "Az alakzatok a(z) %1 téma színeit használják"
   },
   "Share gamma control settings": {
     "Share gamma control settings": "Gamma-vezérlési beállítások megosztása"
   },
+  "Share input state": {
+    "Share input state": "Beviteli állapot megosztása"
+  },
+  "Shared": {
+    "Shared": "Megosztott"
+  },
+  "Shared memory": {
+    "Shared memory": "Megosztott memória"
+  },
   "Shared shortcuts": {
     "Shared shortcuts": "Megosztott gyorsbillentyűk"
   },
+  "Sheet": {
+    "Sheet": ""
+  },
   "Shell": {
-    "Shell": "Héj"
+    "Shell": "Shell"
+  },
+  "Shell animations": {
+    "Shell animations": ""
   },
   "Shift+Enter to copy": {
     "Shift+Enter to copy": "Shift+Enter a másoláshoz"
@@ -7520,11 +9009,29 @@
   "Short": {
     "Short": "Rövid"
   },
+  "Short break": {
+    "Short break": ""
+  },
+  "Short break duration": {
+    "Short break duration": ""
+  },
+  "Short break in %1": {
+    "Short break in %1": ""
+  },
+  "Short break interval": {
+    "Short break interval": ""
+  },
+  "Short breaks before long break": {
+    "Short breaks before long break": ""
+  },
   "Shortcut": {
     "Shortcut": "Billentyűparancs"
   },
   "Shortcut (%1)": {
     "Shortcut (%1)": "Gyorsbillentyű (%1)"
+  },
+  "Shortcut hints": {
+    "Shortcut hints": ""
   },
   "Shortcuts": {
     "Shortcuts": "Gyorsbillentyűk"
@@ -7532,11 +9039,17 @@
   "Shortcuts (%1)": {
     "Shortcuts (%1)": "Gyorsbillentyűk (%1)"
   },
+  "Shortcuts apps use from any window": {
+    "Shortcuts apps use from any window": ""
+  },
   "Shortcuts, keyboard, mouse": {
     "Shortcuts, keyboard, mouse": "Gyorsbillentyűk, billentyűzet, egér"
   },
   "Shortens the bar at both ends": {
     "Shortens the bar at both ends": "Mindkét végén lerövidíti a sávot"
+  },
+  "Shorter": {
+    "Shorter": ""
   },
   "Show": {
     "Show": "Megjelenítés"
@@ -7544,8 +9057,11 @@
   "Show \"config reloaded\" toast": {
     "Show \"config reloaded\" toast": "„Beállítások újratöltve” értesítés megjelenítése"
   },
-  "Show I/O": {
-    "Show I/O": "I/O megjelenítése"
+  "Show AM/PM": {
+    "Show AM/PM": "de./du. megjelenítése"
+  },
+  "Show Edit widgets in app context menu": {
+    "Show Edit widgets in app context menu": ""
   },
   "Show Line Numbers": {
     "Show Line Numbers": "Sorok számának megjelenítése"
@@ -7558,6 +9074,18 @@
   },
   "Show all tags": {
     "Show all tags": "Összes címke megjelenítése"
+  },
+  "Show an icon and title in the island; keep the original notification in the notification center": {
+    "Show an icon and title in the island; keep the original notification in the notification center": ""
+  },
+  "Show app descriptions": {
+    "Show app descriptions": ""
+  },
+  "Show app icons": {
+    "Show app icons": ""
+  },
+  "Show app name": {
+    "Show app name": ""
   },
   "Show apps": {
     "Show apps": "Alkalmazások megjelenítése"
@@ -7579,9 +9107,6 @@
   },
   "Show device": {
     "Show device": "Eszköz megjelenítése"
-  },
-  "Show device name": {
-    "Show device name": "Eszköznév megjelenítése"
   },
   "Show discharge rate": {
     "Show discharge rate": "Merülési sebesség megjelenítése"
@@ -7628,6 +9153,9 @@
   "Show in dock": {
     "Show in dock": "Megjelenítés a dokkon"
   },
+  "Show input method info on switch": {
+    "Show input method info on switch": "Beviteli mód információinak megjelenítése váltáskor"
+  },
   "Show lock": {
     "Show lock": "Zárolás megjelenítése"
   },
@@ -7642,6 +9170,9 @@
   },
   "Show mount path": {
     "Show mount path": "Csatolási útvonal megjelenítése"
+  },
+  "Show notification": {
+    "Show notification": ""
   },
   "Show occupied only": {
     "Show occupied only": "Csak a foglaltak megjelenítése"
@@ -7658,6 +9189,9 @@
   "Show on overview only": {
     "Show on overview only": "Megjelenítés csak az áttekintésen"
   },
+  "Show on/off indicators": {
+    "Show on/off indicators": ""
+  },
   "Show package source badges": {
     "Show package source badges": "Csomagforrás-jelvények megjelenítése"
   },
@@ -7666,6 +9200,9 @@
   },
   "Show power off": {
     "Show power off": "Kikapcsolás megjelenítése"
+  },
+  "Show preedit in application": {
+    "Show preedit in application": "Előszerkesztés megjelenítése az alkalmazásban"
   },
   "Show readings": {
     "Show readings": "Mérések megjelenítése"
@@ -7678,6 +9215,9 @@
   },
   "Show restart DMS": {
     "Show restart DMS": "„DMS újraindítása” opció megjelenítése"
+  },
+  "Show running apps": {
+    "Show running apps": ""
   },
   "Show scratchpads": {
     "Show scratchpads": "Jegyzettömbök megjelenítése"
@@ -7700,14 +9240,14 @@
   "Show switch user": {
     "Show switch user": "Felhasználóváltás megjelenítése"
   },
-  "Show temperature": {
-    "Show temperature": "Hőmérséklet megjelenítése"
-  },
   "Show the battery briefly when power is connected or removed": {
     "Show the battery briefly when power is connected or removed": "Az akkumulátor rövid megjelenítése tápellátás csatlakoztatásakor vagy eltávolításakor"
   },
-  "Show trend": {
-    "Show trend": "Trend megjelenítése"
+  "Show the text being composed inside the app instead of the candidate window": {
+    "Show the text being composed inside the app instead of the candidate window": "A szerkesztett szöveg megjelenítése az alkalmazáson belül a jelöltablak helyett"
+  },
+  "Show time zone": {
+    "Show time zone": ""
   },
   "Show upgrade in a window": {
     "Show upgrade in a window": "Frissítés megjelenítése ablakban"
@@ -7727,6 +9267,12 @@
   "Show window": {
     "Show window": "Ablak megjelenítése"
   },
+  "Show window title": {
+    "Show window title": ""
+  },
+  "Show workspace changes in the island instead of the regular OSD": {
+    "Show workspace changes in the island instead of the regular OSD": ""
+  },
   "Shown only while the microphone, camera or screen sharing is in use": {
     "Shown only while the microphone, camera or screen sharing is in use": "Csak akkor jelenik meg, ha a mikrofon, a kamera vagy a képernyőmegosztás használatban van"
   },
@@ -7741,6 +9287,9 @@
   },
   "Shows only windows from the dock's own display": {
     "Shows only windows from the dock's own display": "Csak a dokkoló saját kijelzőjén megjelenő ablakokat jeleníti meg"
+  },
+  "Shows the dashboard tab bar instead of the sheet handle": {
+    "Shows the dashboard tab bar instead of the sheet handle": "Megjeleníti az irányítópult lapfülsávját a vezérlősáv helyett"
   },
   "Shows the line being sung instead of the title and artist while synced lyrics are available": {
     "Shows the line being sung instead of the title and artist while synced lyrics are available": "A cím és az előadó helyett az énekelt sort mutatja, ha elérhető a szinkronizált dalszöveg"
@@ -7790,14 +9339,26 @@
   "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": {
     "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": "Kihagyja a rendszerindítás után az üdvözlőképernyő jelszavát a kijelentkezésig. A zárolási képernyő feloldása változatlan marad. A szinkronizálás utáni következő újraindításkor lép életbe."
   },
+  "Skipped": {
+    "Skipped": ""
+  },
   "Slanted": {
     "Slanted": "Ferde"
   },
+  "Sleeping": {
+    "Sleeping": "Alvó"
+  },
   "Slide the bar away over fullscreen applications. Move the pointer to the screen edge to reveal it.": {
-    "Slide the bar away over fullscreen applications. Move the pointer to the screen edge to reveal it.": ""
+    "Slide the bar away over fullscreen applications. Move the pointer to the screen edge to reveal it.": "A sáv elcsúsztatása a teljes képernyős alkalmazások felett. Vidd a mutatót a képernyő szélére a megjelenítéséhez."
   },
   "Slideout": {
     "Slideout": "Kicsúszó panel"
+  },
+  "Slots used": {
+    "Slots used": "Használt foglalatok"
+  },
+  "Slowdown": {
+    "Slowdown": ""
   },
   "Small": {
     "Small": "Kicsi"
@@ -7811,6 +9372,12 @@
   "Smart split": {
     "Smart split": "Okos felosztás"
   },
+  "Smart suppression": {
+    "Smart suppression": ""
+  },
+  "Smart suppression, sound and media": {
+    "Smart suppression, sound and media": ""
+  },
   "Smartcard Authentication": {
     "Smartcard Authentication": "Intelligens kártyás hitelesítés"
   },
@@ -7823,8 +9390,17 @@
   "Snap": {
     "Snap": "Illesztés"
   },
+  "Snooze": {
+    "Snooze": ""
+  },
+  "Snoozed": {
+    "Snoozed": ""
+  },
   "Snow": {
     "Snow": "Hó"
+  },
+  "Sockets": {
+    "Sockets": "Foglalatok"
   },
   "Soft reboot": {
     "Soft reboot": "Szoftveres újraindítás"
@@ -7844,6 +9420,9 @@
   "Solid": {
     "Solid": "Szilárd"
   },
+  "Some options are only available in fcitx5-configtool: %1": {
+    "Some options are only available in fcitx5-configtool: %1": "Néhány beállítás csak az fcitx5-configtool eszközben érhető el: %1"
+  },
   "Some plugins require a newer version of DMS:": {
     "Some plugins require a newer version of DMS:": "Néhány bővítmény a DMS újabb verzióját igényli:"
   },
@@ -7858,6 +9437,9 @@
   },
   "Sound & media": {
     "Sound & media": "Hang és média"
+  },
+  "Sound alerts": {
+    "Sound alerts": ""
   },
   "Sound theme": {
     "Sound theme": "Hangtéma"
@@ -7874,6 +9456,12 @@
   "Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.": {
     "Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.": "Bővítmények és témák forrásai. A regiszterek olyan git tárolók, amelyek rendelkeznek plugins/ vagy themes/ könyvtárral."
   },
+  "Space reserved for editing\nFinish to apply the selected height.": {
+    "Space reserved for editing\nFinish to apply the selected height.": ""
+  },
+  "Space reserved for stable page height": {
+    "Space reserved for stable page height": ""
+  },
   "Space-separated; {image} and {mode} are substituted": {
     "Space-separated; {image} and {mode} are substituted": "Szóközzel elválasztva; a {image} és a {mode} helyettesítésre kerülnek"
   },
@@ -7886,6 +9474,9 @@
   "Spacious": {
     "Spacious": "Tágas"
   },
+  "Spare blocks left": {
+    "Spare blocks left": "Fennmaradó tartalék blokkok"
+  },
   "Speaker settings": {
     "Speaker settings": "Hangszóró-beállítások"
   },
@@ -7897,6 +9488,15 @@
   },
   "Speed, scrolling, tap to click": {
     "Speed, scrolling, tap to click": "Sebesség, görgetés, koppintás a kattintáshoz"
+  },
+  "Spin": {
+    "Spin": ""
+  },
+  "Spin-up time": {
+    "Spin-up time": "Felpörgési idő"
+  },
+  "Spinning Record": {
+    "Spinning Record": "Forgó lemez"
   },
   "Split direction follows the cursor position in the window": {
     "Split direction follows the cursor position in the window": "A felosztás iránya követi a kurzor pozícióját az ablakban"
@@ -7934,8 +9534,14 @@
   "Square": {
     "Square": "Szögletes"
   },
+  "Squircle": {
+    "Squircle": ""
+  },
   "Stable": {
     "Stable": "Stabil"
+  },
+  "Stable privacy": {
+    "Stable privacy": ""
   },
   "Stack": {
     "Stack": "Verem"
@@ -7955,6 +9561,15 @@
   "Start typing your notes here...": {
     "Start typing your notes here...": "Írd ide a jegyzeteidet…"
   },
+  "Start with the input method on instead of the plain keyboard": {
+    "Start with the input method on instead of the plain keyboard": "Indítás bekapcsolt beviteli móddal az egyszerű billentyűzet helyett"
+  },
+  "Start/stop count": {
+    "Start/stop count": "Indítások/leállítások száma"
+  },
+  "Started": {
+    "Started": "Elindítva"
+  },
   "Starting hotspot...": {
     "Starting hotspot...": "Hotspot indítása…"
   },
@@ -7967,8 +9582,20 @@
   "Startup Behavior": {
     "Startup Behavior": "Indítási viselkedés"
   },
+  "Startup cache": {
+    "Startup cache": ""
+  },
   "State": {
     "State": "Állapot"
+  },
+  "Statistics": {
+    "Statistics": ""
+  },
+  "Statistics & testing": {
+    "Statistics & testing": ""
+  },
+  "Stay awake with the lid closed": {
+    "Stay awake with the lid closed": "Ébren maradás lecsukott fedéllel"
   },
   "Stay focused": {
     "Stay focused": "Fókuszban maradás"
@@ -7976,11 +9603,20 @@
   "Stays visible while the workspace has no windows": {
     "Stays visible while the workspace has no windows": "Látható marad, amíg a munkaterületen nincs megnyitva ablak"
   },
+  "Stock %1 animations": {
+    "Stock %1 animations": ""
+  },
   "Stop": {
     "Stop": "Leállítás"
   },
   "Stop ignoring %1": {
     "Stop ignoring %1": "%1 mellőzésének leállítása"
+  },
+  "Stop managing": {
+    "Stop managing": ""
+  },
+  "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": {
+    "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": ""
   },
   "Stopped": {
     "Stopped": "Megállítva"
@@ -7991,8 +9627,14 @@
   "Stopping": {
     "Stopping": "Megállítás"
   },
+  "Stopping...": {
+    "Stopping...": ""
+  },
   "Stops syncing your DMS settings to the greeter. Set up links them again.": {
     "Stops syncing your DMS settings to the greeter. Set up links them again.": "Leállítja a DMS-beállítások szinkronizálását az üdvözlőképernyővel. A beállítás gombbal újra összekapcsolhatod őket."
+  },
+  "Storage": {
+    "Storage": "Tárhely"
   },
   "Stretch": {
     "Stretch": "Nyújtás"
@@ -8009,11 +9651,23 @@
   "Style, search, hidden apps": {
     "Style, search, hidden apps": "Stílus, keresés, rejtett alkalmazások"
   },
+  "Style, speed, bounce": {
+    "Style, speed, bounce": ""
+  },
   "Styles outside of Default use more GPU": {
     "Styles outside of Default use more GPU": "Az alapértelmezetttől eltérő stílusok több GPU-teljesítményt használnak"
   },
+  "Subnet routes": {
+    "Subnet routes": ""
+  },
   "Success": {
     "Success": "Siker"
+  },
+  "Suffix": {
+    "Suffix": ""
+  },
+  "Summarize matching notifications": {
+    "Summarize matching notifications": ""
   },
   "Summary": {
     "Summary": "Összegzés"
@@ -8027,14 +9681,14 @@
   "Sun": {
     "Sun": "Napállás"
   },
+  "Sunny": {
+    "Sunny": ""
+  },
   "Sunrise": {
     "Sunrise": "Napkelte"
   },
   "Sunset": {
     "Sunset": "Napnyugta"
-  },
-  "Super + Space": {
-    "Super + Space": "Super + Szóköz"
   },
   "Support DMS": {
     "Support DMS": "A DMS támogatása"
@@ -8042,8 +9696,14 @@
   "Suppress duplicates": {
     "Suppress duplicates": "Duplikátumok elnyomása"
   },
+  "Suppress during meetings": {
+    "Suppress during meetings": ""
+  },
   "Suppress events": {
     "Suppress events": "Események elnyomása"
+  },
+  "Suppress in fullscreen": {
+    "Suppress in fullscreen": ""
   },
   "Surface": {
     "Surface": "Felület"
@@ -8081,6 +9741,9 @@
   "Suspend then hibernate": {
     "Suspend then hibernate": "Felfüggesztés, majd hibernálás"
   },
+  "Swallow focus click": {
+    "Swallow focus click": "Fókuszkattintás elnyelése"
+  },
   "Swap": {
     "Swap": "Cserehely"
   },
@@ -8090,8 +9753,17 @@
   "Sway website": {
     "Sway website": "Sway weboldala"
   },
+  "Swaying Square": {
+    "Swaying Square": "Imbolygó négyzet"
+  },
   "Switch between display configurations": {
     "Switch between display configurations": "Váltás a kijelzőkonfigurációk között"
+  },
+  "Switch between saved setups": {
+    "Switch between saved setups": ""
+  },
+  "Switch between the first input method and the active one": {
+    "Switch between the first input method and the active one": "Váltás az első beviteli mód és az aktív mód között"
   },
   "Switch layout shortcut": {
     "Switch layout shortcut": "Kiosztásváltás gyorsbillentyűje"
@@ -8102,17 +9774,26 @@
   "Switches to power saver at the low battery threshold": {
     "Switches to power saver at the low battery threshold": "Az akkumulátor töltöttségi szintjének alacsony küszöbértékének elérésekor energiatakarékos üzemmódba vált"
   },
+  "Switches workspaces": {
+    "Switches workspaces": ""
+  },
+  "Switches workspaces (reversed)": {
+    "Switches workspaces (reversed)": ""
+  },
+  "Switching to the current workspace returns to the previous one": {
+    "Switching to the current workspace returns to the previous one": "A jelenlegi munkaterületre váltás visszatér az előzőre"
+  },
   "Symbol": {
     "Symbol": "Szimbólum"
   },
   "Sync": {
     "Sync": "Szinkronizálás"
   },
+  "Sync changes to this profile": {
+    "Sync changes to this profile": ""
+  },
   "Sync completed successfully.": {
     "Sync completed successfully.": "Szinkronizálás sikeresen befejeződött."
-  },
-  "Sync failed": {
-    "Sync failed": "Szinkronizálás sikertelen"
   },
   "Sync failed in background mode. Trying terminal mode so you can authenticate interactively.": {
     "Sync failed in background mode. Trying terminal mode so you can authenticate interactively.": "A szinkronizálás sikertelen lett háttér módban. Terminál mód megkísérlése az interaktív hitelesítéshez."
@@ -8123,9 +9804,6 @@
   "Sync needs sudo authentication. Opening terminal so you can use password or fingerprint.": {
     "Sync needs sudo authentication. Opening terminal so you can use password or fingerprint.": "A szinkronizáláshoz sudo hitelesítés szükséges. Terminál megnyitása a jelszó vagy ujjlenyomat használatához."
   },
-  "Sync popouts and modals": {
-    "Sync popouts and modals": "Felbukkanó és modális ablakok szinkronizálása"
-  },
   "Sync position across displays": {
     "Sync position across displays": "Pozíció szinkronizálása a kijelzők között"
   },
@@ -8133,7 +9811,7 @@
     "Sync with portal": "Szinkronizálás a portállal"
   },
   "Synchronized": {
-    "Synchronized": "Szinkronizálva"
+    "Synchronized": ""
   },
   "Syncing...": {
     "Syncing...": "Szinkronizálás…"
@@ -8141,14 +9819,14 @@
   "System & integrations": {
     "System & integrations": "Rendszer és integrációk"
   },
-  "System Information": {
-    "System Information": "Rendszerinformáció"
-  },
   "System Monitor": {
     "System Monitor": "Rendszerfigyelő"
   },
   "System Monitor Unavailable": {
     "System Monitor Unavailable": "A rendszerfigyelő nem érhető el"
+  },
+  "System bell": {
+    "System bell": "Rendszerhangjelzés"
   },
   "System check": {
     "System check": "Rendszerellenőrzés"
@@ -8162,6 +9840,9 @@
   "System packages": {
     "System packages": "Rendszercsomagok"
   },
+  "System report": {
+    "System report": "Rendszerjelentés"
+  },
   "System sound theme and events": {
     "System sound theme and events": "Rendszerhang-téma és események"
   },
@@ -8174,6 +9855,9 @@
   "System theme toggle": {
     "System theme toggle": "Rendszertémaváltó"
   },
+  "System time": {
+    "System time": "Rendszeridő"
+  },
   "System tray": {
     "System tray": "Rendszertálca"
   },
@@ -8183,11 +9867,20 @@
   "Systemd override generated": {
     "Systemd override generated": "Systemd-felülbírálás legenerálva"
   },
+  "Systemd unit": {
+    "Systemd unit": "Systemd-egység"
+  },
   "Tab": {
     "Tab": "Lap"
   },
   "Table": {
     "Table": "Táblázat"
+  },
+  "Tablet": {
+    "Tablet": "Tablet"
+  },
+  "Tablet input": {
+    "Tablet input": "Tablet-bevitel"
   },
   "Tabs": {
     "Tabs": "Lapok"
@@ -8216,6 +9909,9 @@
   "Tailscale not available": {
     "Tailscale not available": "A Tailscale nem érhető el"
   },
+  "Take screenshot": {
+    "Take screenshot": ""
+  },
   "Tap and drag": {
     "Tap and drag": "Koppintás és húzás"
   },
@@ -8231,6 +9927,9 @@
   "Teal": {
     "Teal": "Kékeszöld"
   },
+  "Temp": {
+    "Temp": ""
+  },
   "Temperature": {
     "Temperature": "Hőmérséklet"
   },
@@ -8243,20 +9942,23 @@
   "Terminal fallback failed. Install one of the supported terminal emulators or run '%1' manually.": {
     "Terminal fallback failed. Install one of the supported terminal emulators or run '%1' manually.": "A tartalék terminál indítása sikertelen. Telepítsd a támogatott terminálemulátorok egyikét, vagy futtasd a(z) „%1” parancsot kézzel."
   },
-  "Terminal fallback opened. Complete authentication there; it will close automatically when done.": {
-    "Terminal fallback opened. Complete authentication there; it will close automatically when done.": "A tartalék terminál megnyitva. Végezd el ott a hitelesítést; befejezés után automatikusan bezárul."
-  },
   "Terminal opened. Complete authentication there; it will close automatically when done.": {
     "Terminal opened. Complete authentication there; it will close automatically when done.": "Terminál megnyitva. Végezd el ott a hitelesítést; befejezés után automatikusan bezárul."
   },
   "Terminals always dark": {
     "Terminals always dark": "A terminálok mindig sötétek"
   },
+  "Terminals and file managers paste the saved file": {
+    "Terminals and file managers paste the saved file": ""
+  },
   "Tertiary": {
     "Tertiary": "Harmadlagos"
   },
   "Tertiary Container": {
     "Tertiary Container": "Harmadlagos tároló"
+  },
+  "Test alert sound": {
+    "Test alert sound": ""
   },
   "Test connection": {
     "Test connection": "Kapcsolat tesztelése"
@@ -8266,6 +9968,9 @@
   },
   "Test page sent to printer": {
     "Test page sent to printer": "Tesztoldal elküldve a nyomtatónak"
+  },
+  "Testing & preview": {
+    "Testing & preview": ""
   },
   "Testing...": {
     "Testing...": "Tesztelés…"
@@ -8279,14 +9984,14 @@
   "Text editor": {
     "Text editor": "Szövegszerkesztő"
   },
+  "Text rendering": {
+    "Text rendering": ""
+  },
   "Text style": {
     "Text style": "Szövegstílus"
   },
   "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": {
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": "A(z) %1 környezeti változó nincs beállítva, vagy a socket nem érhető el. Az automatizált bővítménykezeléshez szükséges."
-  },
-  "The Aqueous operation failed.": {
-    "The Aqueous operation failed.": "Az Aqueous-művelet nem sikerült."
   },
   "The Control Center opens at the cursor instead of its widget": {
     "The Control Center opens at the cursor instead of its widget": "A Vezérlőközpont a mutatónál nyílik meg a widgetje helyett"
@@ -8300,8 +10005,8 @@
   "The Island takes its place on this bar": {
     "The Island takes its place on this bar": "A Sziget ezen a sávon kap helyet"
   },
-  "The WiFi adapter could not start access point mode.": {
-    "The WiFi adapter could not start access point mode.": "A Wi-Fi kártya nem tudott hozzáférési pont módba lépni."
+  "The Wi-Fi adapter could not start access point mode.": {
+    "The Wi-Fi adapter could not start access point mode.": ""
   },
   "The arrow points in the direction the wind is blowing. The label shows where it comes from.": {
     "The arrow points in the direction the wind is blowing. The label shows where it comes from.": "A nyíl abba az irányba mutat, amerre a szél fúj. A címke azt mutatja, honnan fúj."
@@ -8309,14 +10014,17 @@
   "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": {
     "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": "Az alábbi beállítások módosítani fogják a GTK- és Qt-beállításaidat. Ha meg szeretnéd tartani a jelenlegi konfigurációt, készíts róluk biztonsági mentést (%1 és %2)."
   },
-  "The compositor session changed. Discard this edit before starting a new one.": {
-    "The compositor session changed. Discard this edit before starting a new one.": "A kompozitor munkamenet megváltozott. Vesd el ezt a szerkesztést, mielőtt újat kezdenél."
+  "The click that focuses a window does not reach the app": {
+    "The click that focuses a window does not reach the app": "Az ablakot fókuszáló kattintás nem jut el az alkalmazáshoz"
   },
   "The custom command used when attaching to sessions (receives the session name as the first argument)": {
     "The custom command used when attaching to sessions (receives the session name as the first argument)": "A munkamenetekhez való csatlakozáskor használt egyéni parancs (első argumentumként a munkamenet nevét kapja)"
   },
   "The direction label shows where the wind comes from.": {
     "The direction label shows where the wind comes from.": "Az irányjelző címke azt mutatja, honnan fúj a szél."
+  },
+  "The fcitx5 popup. The shell's OSD toggle is in the OSD settings.": {
+    "The fcitx5 popup. The shell's OSD toggle is in the OSD settings.": "Az fcitx5 felugró ablak. A felület képernyőmenüjének (OSD) kapcsolója az OSD beállításaiban található."
   },
   "The fill shows relative humidity. The badge shows the dew point temperature.": {
     "The fill shows relative humidity. The badge shows the dew point temperature.": "A kitöltés a relatív páratartalmat mutatja. A jelvény a harmatponti hőmérsékletet mutatja."
@@ -8342,14 +10050,11 @@
   "The login screen stops following your DMS theme, wallpaper, widgets and settings. greetd, authentication and other users are not affected.": {
     "The login screen stops following your DMS theme, wallpaper, widgets and settings. greetd, authentication and other users are not affected.": "A bejelentkezési képernyő már nem fogja követi a DMS témáját, háttérképét, widgetjeit és beállításait. A greetd, a hitelesítés és a többi felhasználó nem érintett."
   },
-  "The new shortcut is already in use. Choose another shortcut.": {
-    "The new shortcut is already in use. Choose another shortcut.": "Az új gyorsbillentyű már használatban van. Válassz egy másikat."
+  "The new profile uses your current settings for the groups selected below": {
+    "The new profile uses your current settings for the groups selected below": ""
   },
-  "The original shortcut changed. Refresh and review your edit.": {
-    "The original shortcut changed. Refresh and review your edit.": "Az eredeti gyorsbillentyű megváltozott. Frissíts, majd ellenőrizd a szerkesztést."
-  },
-  "The original shortcut was removed. Discard this edit or add a new shortcut.": {
-    "The original shortcut was removed. Discard this edit or add a new shortcut.": "Az eredeti gyorsbillentyűt eltávolították. Vesd el ezt a szerkesztést, vagy adj hozzá új gyorsbillentyűt."
+  "The next enabled provider is used when one fails.": {
+    "The next enabled provider is used when one fails.": "Hiba esetén a következő engedélyezett szolgáltató kerül felhasználásra."
   },
   "The quick brown fox jumps over the lazy dog": {
     "The quick brown fox jumps over the lazy dog": "Árvíztűrő tükörfúrógép"
@@ -8360,17 +10065,8 @@
   "The rest open the bar's own popouts": {
     "The rest open the bar's own popouts": "A többi a sáv saját felugró ablakait nyitja meg"
   },
-  "The result is unknown. Refresh before trying again.": {
-    "The result is unknown. Refresh before trying again.": "A eredmény ismeretlen. Frissíts, mielőtt újra próbálkoznál."
-  },
   "The rule applies to any window matching one of these.": {
     "The rule applies to any window matching one of these.": "A szabály minden olyan ablakra vonatkozik, amely megegyezik ezek valamelyikével."
-  },
-  "The save result is unknown. Refresh and check the current bindings.": {
-    "The save result is unknown. Refresh and check the current bindings.": "A mentés eredménye ismeretlen. Frissíts, majd ellenőrizd a jelenlegi társításokat."
-  },
-  "The selected action is no longer available.": {
-    "The selected action is no longer available.": "A kiválasztott művelet már nem érhető el."
   },
   "The server certificate has changed since it was last trusted. Only continue if you recognize the new fingerprint.": {
     "The server certificate has changed since it was last trusted. Only continue if you recognize the new fingerprint.": "A szervertanúsítvány megváltozott a legutóbbi megbízás óta. Csak akkor folytasd, ha felismered az új ujjlenyomatot."
@@ -8390,6 +10086,12 @@
   "Theme color": {
     "Theme color": "Témaszín"
   },
+  "Theme color behind the collapsed island": {
+    "Theme color behind the collapsed island": ""
+  },
+  "Theme color behind the expanded island": {
+    "Theme color behind the expanded island": ""
+  },
   "Theme colors come from this display's wallpaper": {
     "Theme colors come from this display's wallpaper": "A téma színei a kijelző háttérképéből származnak"
   },
@@ -8405,8 +10107,8 @@
   "Theme, light and dark, matugen": {
     "Theme, light and dark, matugen": "Téma, világos és sötét, matugen"
   },
-  "Theme, palette, dark mode": {
-    "Theme, palette, dark mode": "Téma, paletta, sötét mód"
+  "Themed": {
+    "Themed": ""
   },
   "Themes": {
     "Themes": "Témák"
@@ -8429,11 +10131,20 @@
   "Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.": {
     "Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.": "A külső bővítményeket a közösség készíti, és a(z) %1 hivatalosan nem támogatja őket.\\n\\nEzek a bővítmények biztonsági és adatvédelmi kockázatot jelenthetnek – a telepítésük csak saját felelősségre ajánlott."
   },
+  "This Wi-Fi adapter can't host a WPA3 hotspot. Use WPA2.": {
+    "This Wi-Fi adapter can't host a WPA3 hotspot. Use WPA2.": ""
+  },
   "This bar is the Island": {
     "This bar is the Island": "Ez a sáv a Sziget"
   },
   "This bind is overridden by %1": {
     "This bind is overridden by %1": "Ezt a hozzárendelést felülbírálja: %1"
+  },
+  "This command has options the editor doesn't manage, so edit them in your config file": {
+    "This command has options the editor doesn't manage, so edit them in your config file": ""
+  },
+  "This connection is temporary and is lost on reboot.": {
+    "This connection is temporary and is lost on reboot.": ""
   },
   "This device": {
     "This device": "Ez az eszköz"
@@ -8444,14 +10155,8 @@
   "This display does not report VRR support": {
     "This display does not report VRR support": "Ez a kijelző nem jelez VRR-támogatást"
   },
-  "This install is still using %1. Run %2 to migrate before changing these settings.": {
-    "This install is still using %1. Run %2 to migrate before changing these settings.": "Ez a telepítés még a(z) %1 elemet használja. A beállítások módosítása előtt futtasd a(z) %2 parancsot a migráláshoz."
-  },
   "This may take a few seconds": {
     "This may take a few seconds": "Ez eltarthat néhány másodpercig"
-  },
-  "This operation is not supported by the installed Aqueous version.": {
-    "This operation is not supported by the installed Aqueous version.": "Ezt a műveletet a telepített Aqueous-verzió nem támogatja."
   },
   "This output is disabled in the current profile": {
     "This output is disabled in the current profile": "Ez a kimenet le van tiltva a jelenlegi profilban"
@@ -8464,6 +10169,9 @@
   },
   "This system was not started in UEFI mode": {
     "This system was not started in UEFI mode": "Ez a rendszer nem UEFI módban indult el"
+  },
+  "This week": {
+    "This week": ""
   },
   "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": {
     "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": "Ez a widget megakadályozza a GPU kikapcsolt állapotát, ami jelentősen befolyásolhatja a laptopok akkumulátor-élettartamát. Nem ajánlott hibrid grafikus kártyával rendelkező laptopokon használni."
@@ -8479,6 +10187,9 @@
   },
   "This will permanently remove this saved clipboard item. This action cannot be undone.": {
     "This will permanently remove this saved clipboard item. This action cannot be undone.": "Ez véglegesen eltávolítja ezt a mentett vágólapelemet. A művelet nem vonható vissza."
+  },
+  "Threads": {
+    "Threads": "Szálak"
   },
   "Thunderstorm": {
     "Thunderstorm": "Zivatar"
@@ -8498,11 +10209,20 @@
   "Tile color": {
     "Tile color": "Csempe színe"
   },
+  "Tile style": {
+    "Tile style": ""
+  },
+  "Tile tone": {
+    "Tile tone": ""
+  },
   "Tiled": {
     "Tiled": "Csempézett"
   },
   "Tiled State": {
     "Tiled State": "Csempézett állapot"
+  },
+  "Tiles": {
+    "Tiles": ""
   },
   "Tiling": {
     "Tiling": "Csempézés"
@@ -8537,6 +10257,9 @@
   "Tint strength": {
     "Tint strength": "Árnyalat erőssége"
   },
+  "Tinted": {
+    "Tinted": ""
+  },
   "Tinted cards and badges across the shell": {
     "Tinted cards and badges across the shell": "Színezett kártyák és jelvények a felületen"
   },
@@ -8560,6 +10283,9 @@
   },
   "Title regex (optional)": {
     "Title regex (optional)": "Cím reguláris kifejezése (nem kötelező)"
+  },
+  "Title template": {
+    "Title template": ""
   },
   "To Full": {
     "To Full": "A teljes töltöttségig"
@@ -8591,20 +10317,32 @@
   "Toggle Launcher": {
     "Toggle Launcher": "Alkalmazásindító be/ki"
   },
+  "Toggle Mute": {
+    "Toggle Mute": ""
+  },
   "Toggle Settings": {
     "Toggle Settings": "Beállítások be/ki"
   },
   "Toggle fonts": {
     "Toggle fonts": "Betűkészletek átváltása"
   },
+  "Toggle input method": {
+    "Toggle input method": "Beviteli mód váltása"
+  },
+  "Toggle preedit in application": {
+    "Toggle preedit in application": "Alkalmazáson belüli előszerkesztés ki-/bekapcsolása"
+  },
   "Toggling...": {
     "Toggling...": "Váltás…"
+  },
+  "Tonal": {
+    "Tonal": ""
   },
   "Tonal Spot": {
     "Tonal Spot": "Tónusos pont"
   },
   "Tone": {
-    "Tone": "Hangszín"
+    "Tone": "Színárnyalat"
   },
   "Tone curve": {
     "Tone curve": "Tónusgörbe"
@@ -8641,6 +10379,9 @@
   },
   "Top Right": {
     "Top Right": "Jobb felül"
+  },
+  "Top process": {
+    "Top process": "Legfelső folyamat"
   },
   "Top processes": {
     "Top processes": "Legfontosabb folyamatok"
@@ -8714,6 +10455,9 @@
   "Try a different search": {
     "Try a different search": "Próbálkozz más kereséssel"
   },
+  "Turn off a widget to use the bar scroll action over it": {
+    "Turn off a widget to use the bar scroll action over it": ""
+  },
   "Turn off displays after": {
     "Turn off displays after": "Képernyők kikapcsolása ennyi idő után:"
   },
@@ -8737,6 +10481,9 @@
   },
   "Typing reveals the field. Escape hides it again. The editor always shows it.": {
     "Typing reveals the field. Escape hides it again. The editor always shows it.": "Gépeléskor megjelenik a mező. Az Escape gombbal újra elrejthető. A szerkesztő mindig megjeleníti."
+  },
+  "Typography": {
+    "Typography": ""
   },
   "URL": {
     "URL": "URL"
@@ -8786,14 +10533,8 @@
   "Unknown Artist": {
     "Unknown Artist": "Ismeretlen előadó"
   },
-  "Unknown Config": {
-    "Unknown Config": "Ismeretlen konfiguráció"
-  },
   "Unknown Device": {
     "Unknown Device": "Ismeretlen eszköz"
-  },
-  "Unknown GPU": {
-    "Unknown GPU": "Ismeretlen GPU"
   },
   "Unknown Model": {
     "Unknown Model": "Ismeretlen modell"
@@ -8843,6 +10584,9 @@
   "Unpin from Dock": {
     "Unpin from Dock": "Rögzítés feloldása a Dokkról"
   },
+  "Unsafe shutdowns": {
+    "Unsafe shutdowns": "Nem biztonságos leállások"
+  },
   "Unsaved changes": {
     "Unsaved changes": "Nem mentett változtatások"
   },
@@ -8876,6 +10620,9 @@
   "Up": {
     "Up": "Fel"
   },
+  "Up %1": {
+    "Up %1": "Működési idő: %1"
+  },
   "Up to date": {
     "Up to date": "Naprakész"
   },
@@ -8888,11 +10635,17 @@
   "Update All": {
     "Update All": "Összes frissítése"
   },
+  "Update DMS to configure fcitx5 from here": {
+    "Update DMS to configure fcitx5 from here": "Frissítsd a DMS-t az fcitx5 innen történő beállításához"
+  },
   "Update available": {
     "Update available": "Frissítés elérhető"
   },
   "Update failed: %1": {
     "Update failed: %1": "Frissítés sikertelen: %1"
+  },
+  "Update from current settings": {
+    "Update from current settings": ""
   },
   "Update plugin": {
     "Update plugin": "Bővítmény frissítése"
@@ -8903,17 +10656,14 @@
   "Updates, clipboard, %1": {
     "Updates, clipboard, %1": "Frissítések, vágólap, %1"
   },
-  "Updating %1...": {
-    "Updating %1...": "A(z) %1 frissítése…"
-  },
-  "Updating plugins...": {
-    "Updating plugins...": "Bővítmények frissítése…"
-  },
   "Updating...": {
     "Updating...": "Frissítés…"
   },
   "Upgrading...": {
     "Upgrading...": "Frissítés…"
+  },
+  "Upload": {
+    "Upload": "Feltöltés"
   },
   "Uptime": {
     "Uptime": "Működési idő"
@@ -8933,6 +10683,9 @@
   "Urgent color": {
     "Urgent color": "Sürgős szín"
   },
+  "Usage": {
+    "Usage": "Használat"
+  },
   "Use Dynamic": {
     "Use Dynamic": "Dinamikus használata"
   },
@@ -8941,6 +10694,12 @@
   },
   "Use Monospace Font": {
     "Use Monospace Font": "Rögzített szélességű betűkészlet használata"
+  },
+  "Use Tailscale DNS settings": {
+    "Use Tailscale DNS settings": ""
+  },
+  "Use Tailscale subnets": {
+    "Use Tailscale subnets": ""
   },
   "Use a security key for lock screen authentication": {
     "Use a security key for lock screen authentication": "Biztonsági kulcs használata a képernyőzár feloldásához"
@@ -8963,11 +10722,17 @@
   "Use fingerprint authentication for the lock screen": {
     "Use fingerprint authentication for the lock screen": "Ujjlenyomatos azonosítás használata a képernyőzár feloldásához"
   },
+  "Use fully rounded ends for the collapsed island": {
+    "Use fully rounded ends for the collapsed island": ""
+  },
   "Use inline expansion": {
     "Use inline expansion": "Beágyazott kibontás használata"
   },
   "Use keys 1-3 or arrows, Enter/Space to select": {
     "Use keys 1-3 or arrows, Enter/Space to select": "Használd az 1-3 billentyűket vagy a nyilakat, a kiválasztáshoz pedig az Enter/Szóköz billentyűt"
+  },
+  "Use only for resources on its network": {
+    "Use only for resources on its network": ""
   },
   "Use overlay layer": {
     "Use overlay layer": "Átfedő réteg használata"
@@ -8981,8 +10746,17 @@
   "Use system PAM authentication": {
     "Use system PAM authentication": "A rendszer PAM-hitelesítésének használata"
   },
+  "Use system certificates": {
+    "Use system certificates": ""
+  },
   "Use the scaled battery level for alert thresholds and percentages": {
-    "Use the scaled battery level for alert thresholds and percentages": ""
+    "Use the scaled battery level for alert thresholds and percentages": "A skálázott akkumulátorszint használata a riasztási küszöbértékekhez és a százalékokhoz"
+  },
+  "Use {summary}, {body}, or {appName} to insert notification text": {
+    "Use {summary}, {body}, or {appName} to insert notification text": ""
+  },
+  "Used": {
+    "Used": "Használt"
   },
   "User": {
     "User": "Felhasználó"
@@ -9007,6 +10781,9 @@
   },
   "User not found": {
     "User not found": "A felhasználó nem található"
+  },
+  "User time": {
+    "User time": "Felhasználói idő"
   },
   "User window rules (%1)": {
     "User window rules (%1)": "Felhasználói ablakszabályok (%1)"
@@ -9062,6 +10839,12 @@
   "VPN status and quick connect": {
     "VPN status and quick connect": "VPN-állapot és gyors csatlakozás"
   },
+  "VRAM": {
+    "VRAM": "VRAM"
+  },
+  "VRR Fullscreen Only": {
+    "VRR Fullscreen Only": "VRR csak teljes képernyőn"
+  },
   "VRR On-Demand": {
     "VRR On-Demand": "VRR igény szerint"
   },
@@ -9107,8 +10890,17 @@
   "Vibrant palette with playful saturation.": {
     "Vibrant palette with playful saturation.": "Élénk paletta játékos telítettséggel."
   },
+  "Video": {
+    "Video": "Videó"
+  },
   "Video card gamma table": {
     "Video card gamma table": "Videokártya gamma táblázat"
+  },
+  "Video decode": {
+    "Video decode": "Videódekódolás"
+  },
+  "Video encode": {
+    "Video encode": "Videókódolás"
   },
   "Video player": {
     "Video player": "Videolejátszó"
@@ -9116,11 +10908,20 @@
   "Video screensaver": {
     "Video screensaver": "Videós képernyővédő"
   },
+  "Video wallpapers play once, then the next wallpaper is shown": {
+    "Video wallpapers play once, then the next wallpaper is shown": "A videós háttérképek egyszer futnak le, majd a következő háttérkép jelenik meg"
+  },
   "View Changes": {
     "View Changes": "Változtatások megtekintése"
   },
   "View on GitHub": {
     "View on GitHub": "Megtekintés a GitHubon"
+  },
+  "Virtual": {
+    "Virtual": "Virtuális"
+  },
+  "Virtualization": {
+    "Virtualization": "Virtualizáció"
   },
   "Visibility": {
     "Visibility": "Láthatóság"
@@ -9136,6 +10937,9 @@
   },
   "Visualizer, album art, excluded players": {
     "Visualizer, album art, excluded players": "Vizualizáció, albumborító, kizárt lejátszók"
+  },
+  "Vivid": {
+    "Vivid": ""
   },
   "Volume": {
     "Volume": "Hangerő"
@@ -9161,8 +10965,11 @@
   "W": {
     "W": "H"
   },
-  "WPA2 password": {
-    "WPA2 password": "WPA2 jelszó"
+  "Waiting": {
+    "Waiting": "Várakozás"
+  },
+  "Wake on LAN": {
+    "Wake on LAN": ""
   },
   "Wallpaper": {
     "Wallpaper": "Háttérkép"
@@ -9176,11 +10983,17 @@
   "Wallpaper fill mode": {
     "Wallpaper fill mode": "Háttérkép kitöltési módja"
   },
+  "Wallpaper layer": {
+    "Wallpaper layer": ""
+  },
   "Wallpaper processing failed": {
     "Wallpaper processing failed": "A háttérkép feldolgozása sikertelen"
   },
   "Wallpaper processing failed - check wallpaper path": {
     "Wallpaper processing failed - check wallpaper path": "A háttérkép feldolgozása sikertelen - ellenőrizd a háttérkép útvonalát"
+  },
+  "Wallpaper, colors, typography": {
+    "Wallpaper, colors, typography": ""
   },
   "Wallpapers": {
     "Wallpapers": "Háttérképek"
@@ -9191,20 +11004,26 @@
   "Warnings": {
     "Warnings": "Figyelmeztetések"
   },
+  "Warp on display change": {
+    "Warp on display change": "Mutató áthelyezése kijelzőváltáskor"
+  },
   "Water": {
     "Water": "Víz"
   },
   "Wave progress bars": {
     "Wave progress bars": "Hullám folyamatjelzők"
   },
+  "Wear": {
+    "Wear": "Elhasználódás"
+  },
   "Weather": {
     "Weather": "Időjárás"
   },
+  "Weather providers": {
+    "Weather providers": "Időjárás-szolgáltatók"
+  },
   "Web browser": {
     "Web browser": "Webböngésző"
-  },
-  "Week": {
-    "Week": "Hét"
   },
   "Weekly screen time": {
     "Weekly screen time": "Heti képernyőidő"
@@ -9227,6 +11046,9 @@
   "When locked": {
     "When locked": "Zároláskor"
   },
+  "Where the widget list sits while editing the Control Center": {
+    "Where the widget list sits while editing the Control Center": ""
+  },
   "Which PAM service the lock screen uses to authenticate": {
     "Which PAM service the lock screen uses to authenticate": "Melyik PAM-szolgáltatást használja a zárolási képernyő a hitelesítéshez"
   },
@@ -9238,6 +11060,12 @@
   },
   "While download and upload are both under 1 KB/s": {
     "While download and upload are both under 1 KB/s": "Amíg a letöltés és a feltöltés egyaránt 1 KB/s alatt van"
+  },
+  "While playing": {
+    "While playing": ""
+  },
+  "While playing hides the meter when paused, so the pill narrows": {
+    "While playing hides the meter when paused, so the pill narrows": ""
   },
   "White": {
     "White": "Fehér"
@@ -9254,32 +11082,29 @@
   "Wi-Fi & Bluetooth": {
     "Wi-Fi & Bluetooth": "Wi-Fi és Bluetooth"
   },
+  "Wi-Fi QR code for %1": {
+    "Wi-Fi QR code for %1": ""
+  },
   "Wi-Fi and Ethernet connection": {
     "Wi-Fi and Ethernet connection": "Wi-Fi- és Ethernet-kapcsolatok"
   },
-  "Wi-Fi is disabled": {
-    "Wi-Fi is disabled": "Wi-Fi letiltva"
+  "Wi-Fi disabled": {
+    "Wi-Fi disabled": ""
   },
-  "Wi-Fi is disabled. You can still edit and save hotspot settings, but starting the hotspot requires Wi-Fi to be enabled.": {
-    "Wi-Fi is disabled. You can still edit and save hotspot settings, but starting the hotspot requires Wi-Fi to be enabled.": "A Wi-Fi le van tiltva. Továbbra is szerkesztheted és mentheted a hotspot beállításait, de a hotspot indításához engedélyezni kell a Wi-Fi-t."
+  "Wi-Fi enabled": {
+    "Wi-Fi enabled": ""
+  },
+  "Wi-Fi is off": {
+    "Wi-Fi is off": ""
+  },
+  "Wi-Fi network": {
+    "Wi-Fi network": "Wi-Fi hálózat"
   },
   "Wi-Fi not available": {
     "Wi-Fi not available": "A Wi-Fi nem érhető el"
   },
   "Wi-Fi, Ethernet, VPN": {
     "Wi-Fi, Ethernet, VPN": "Wi-Fi, Ethernet, VPN"
-  },
-  "WiFi QR code for %1": {
-    "WiFi QR code for %1": "Wi-Fi-QR-kód ehhez: %1"
-  },
-  "WiFi disabled": {
-    "WiFi disabled": "Wi-Fi letiltva"
-  },
-  "WiFi enabled": {
-    "WiFi enabled": "Wi-Fi engedélyezve"
-  },
-  "WiFi is off": {
-    "WiFi is off": "A Wi-Fi ki van kapcsolva"
   },
   "Wide (BT2020)": {
     "Wide (BT2020)": "Széles (BT2020)"
@@ -9302,6 +11127,9 @@
   "Widget removed": {
     "Widget removed": "Widget eltávolítva"
   },
+  "Widget scroll": {
+    "Widget scroll": ""
+  },
   "Widget settings": {
     "Widget settings": "Widget-beállítások"
   },
@@ -9319,6 +11147,9 @@
   },
   "Width": {
     "Width": "Szélesség"
+  },
+  "Wiggle": {
+    "Wiggle": ""
   },
   "Will disconnect \"%1": {
     "Will disconnect \"%1\"": "Lecsatlakozik a következő hálózatról: „%1”"
@@ -9353,6 +11184,9 @@
   "Window rules": {
     "Window rules": "Ablakszabályok"
   },
+  "Windows": {
+    "Windows": "Ablakok"
+  },
   "Wipe": {
     "Wipe": "Törlés"
   },
@@ -9362,6 +11196,15 @@
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": "Sáv, Pont vagy dokkindító nélkül csak gyorsbillentyűkkel lehet visszatérni a beállításokhoz"
   },
+  "Wobble damping": {
+    "Wobble damping": "Rezgéscsillapítás"
+  },
+  "Wobble mass": {
+    "Wobble mass": "Rezgéstömeg"
+  },
+  "Wobble mesh": {
+    "Wobble mesh": "Rezgésháló"
+  },
   "Wobble stiffness": {
     "Wobble stiffness": "Rezgés merevsége"
   },
@@ -9370,6 +11213,12 @@
   },
   "Word processor": {
     "Word processor": "Szövegszerkesztő"
+  },
+  "Word synced": {
+    "Word synced": ""
+  },
+  "Working directory": {
+    "Working directory": "Munkakönyvtár"
   },
   "Working...": {
     "Working...": "Folyamatban…"
@@ -9389,6 +11238,9 @@
   "Workspace Switch": {
     "Workspace Switch": "Munkaterület-váltó"
   },
+  "Workspace back and forth": {
+    "Workspace back and forth": "Munkaterület oda-vissza"
+  },
   "Workspace name": {
     "Workspace name": "Munkaterület neve"
   },
@@ -9401,14 +11253,17 @@
   "Wrap the app command. %command% is replaced with the actual executable": {
     "Wrap the app command. %command% is replaced with the actual executable": "Csomagold be az alkalmazás parancsát. A %command% helyére a tényleges végrehajtható fájl kerül."
   },
-  "Write:": {
-    "Write:": "Írás:"
+  "Write": {
+    "Write": ""
+  },
+  "Write cache": {
+    "Write cache": "Írási gyorsítótár"
   },
   "Writes to your files": {
     "Writes to your files": "Írja a fájljaidat"
   },
-  "X axis": {
-    "X axis": "X tengely"
+  "Written total": {
+    "Written total": "Összesen írva"
   },
   "X-Ray": {
     "X-Ray": "Röntgen mód"
@@ -9428,8 +11283,8 @@
   "Xray options are in Compositor → Layout": {
     "Xray options are in Compositor → Layout": "A Röntgen opciók a Kompozitor → Elrendezés menüpontban találhatók"
   },
-  "Y axis": {
-    "Y axis": "Y tengely"
+  "Year": {
+    "Year": ""
   },
   "Yellow": {
     "Yellow": "Sárga"
@@ -9439,6 +11294,9 @@
   },
   "Yesterday": {
     "Yesterday": "Tegnap"
+  },
+  "You don't have permission to change this connection.": {
+    "You don't have permission to change this connection.": ""
   },
   "You have unsaved changes. Save before continuing?": {
     "You have unsaved changes. Save before continuing?": "Nem mentett változtatásaid vannak. Szeretnél menteni a folytatás előtt?"
@@ -9464,14 +11322,17 @@
   "Your hotspot is running.": {
     "Your hotspot is running.": "A hotspot fut."
   },
-  "Your hotspot profile is saved and ready to start.": {
-    "Your hotspot profile is saved and ready to start.": "A hotspotprofil mentve és indításra kész."
-  },
   "Your keyboard layout puts %1 above the first level, so this bind will never fire. Pick a key the layout types without an extra layer.": {
     "Your keyboard layout puts %1 above the first level, so this bind will never fire. Pick a key the layout types without an extra layer.": "A billentyűzetkiosztása a(z) %1 karaktert az első szint fölé helyezi, így ez a billentyűtársítás soha nem fog aktiválódni. Válassz olyan billentyűt, amelyet a kiosztás extra réteg nélkül gépel be."
   },
   "Your system is up to date!": {
     "Your system is up to date!": "A rendszer naprakész!"
+  },
+  "Zombie": {
+    "Zombie": "Zombi"
+  },
+  "adjective, pointer acceleration profile option, constant speed": {
+    "Flat": ""
   },
   "adjective, printer state": {
     "Idle": "Tétlen"
@@ -9490,6 +11351,12 @@
   },
   "battery stat label, charge or discharge rate in watts": {
     "Power": "Energia"
+  },
+  "break plan option, long stretches of work between breaks": {
+    "Focused": ""
+  },
+  "break plan option, short and frequent breaks": {
+    "Light": ""
   },
   "broken": {
     "broken": "hibás"
@@ -9511,6 +11378,10 @@
   },
   "checked just now": {
     "checked just now": "ellenőrizve épp most"
+  },
+  "computer chassis type": {
+    "Desktop": "",
+    "Tablet": ""
   },
   "copy link": {
     "copy link": "hivatkozás másolása"
@@ -9560,17 +11431,20 @@
   "e.g., scratch, /^tmp_.*/, build": {
     "e.g., scratch, /^tmp_.*/, build": "Például „scratch”, /^tmp_.*/, „build”"
   },
-  "efibootmgr failed": {
-    "efibootmgr failed": "Az efibootmgr sikertelen"
-  },
   "expires in %1": {
     "expires in %1": "lejárata: %1"
   },
   "ext": {
     "ext": "kiterj."
   },
+  "fcitx5 input methods, keybinds, behavior": {
+    "fcitx5 input methods, keybinds, behavior": "fcitx5 beviteli módok, gyorsbillentyűk, viselkedés"
+  },
   "featured": {
     "featured": "kiemelt"
+  },
+  "font weight, thinner than regular": {
+    "Light": ""
   },
   "greetd is not using the DMS greeter yet.": {
     "greetd is not using the DMS greeter yet.": "A greetd még nem használja a DMS üdvözlőképernyőjét."
@@ -9578,17 +11452,14 @@
   "keyboard tab key name": {
     "Tab": "Lap"
   },
-  "khal": {
-    "khal": "khal"
-  },
   "last seen %1": {
     "last seen %1": "utoljára látva: %1"
   },
+  "launcher settings section title, noun": {
+    "Search": ""
+  },
   "leave empty for default": {
     "leave empty for default": "hagyd üresen az alapértelmezéshez"
-  },
-  "loginctl activate failed (exit %1)": {
-    "loginctl activate failed (exit %1)": "„loginctl activate” sikertelen (kilépési kód: %1)"
   },
   "loginctl integration": {
     "loginctl integration": "Loginctl-integráció"
@@ -9644,20 +11515,29 @@
   "noun, overflow button position before the first widget": {
     "Start": "Kezdés"
   },
+  "noun, settings card title for idle timeout settings": {
+    "Idle": ""
+  },
+  "noun, start time of a schedule or event": {
+    "Start": ""
+  },
+  "noun, window rule editor group of keyboard focus options": {
+    "Focus": ""
+  },
   "now": {
     "now": "most"
   },
   "official": {
     "official": "hivatalos"
   },
+  "on %1": {
+    "on %1": "itt: %1"
+  },
   "power-profiles-daemon not available": {
     "power-profiles-daemon not available": "A power-profiles-daemon nem érhető el"
   },
   "primary network connection label": {
     "Primary": "Elsődleges"
-  },
-  "pt": {
-    "pt": "pt"
   },
   "px": {
     "px": "px"
@@ -9677,11 +11557,20 @@
   "reviewed": {
     "reviewed": "ellenőrizve"
   },
+  "screenshot draw tool, select and move annotations": {
+    "Select": ""
+  },
   "session %1": {
     "session %1": "%1. munkamenet"
   },
   "source": {
     "source": "forrás"
+  },
+  "system monitor bars: short marker for disk write": {
+    "W": ""
+  },
+  "system monitor layout option: bar meters, not the shell bars": {
+    "Bars": ""
   },
   "the Qt 6 Multimedia QML module": {
     "the Qt 6 Multimedia QML module": "a Qt 6 Multimedia QML modul"
@@ -9704,15 +11593,6 @@
   "updated": {
     "updated": "frissítve"
   },
-  "useradd failed (exit %1)": {
-    "useradd failed (exit %1)": "„useradd” sikertelen (kilépési kód: %1)"
-  },
-  "userdel failed (exit %1)": {
-    "userdel failed (exit %1)": "„userdel” sikertelen (kilépési kód: %1)"
-  },
-  "usermod failed (exit %1)": {
-    "usermod failed (exit %1)": "„usermod” sikertelen (kilépési kód: %1)"
-  },
   "verb, clipboard entry action button tooltip": {
     "Preview": "Előnézet"
   },
@@ -9724,35 +11604,5 @@
   },
   "wifi network status, network has a saved profile": {
     "Saved": "Mentve"
-  },
-  "• M - Month (1-12)": {
-    "• M - Month (1-12)": "• M - Hónap (1-12)"
-  },
-  "• MM - Month (01-12)": {
-    "• MM - Month (01-12)": "• MM - Hónap (01-12)"
-  },
-  "• MMM - Month (Jan)": {
-    "• MMM - Month (Jan)": "• MMM - Hónap (Jan)"
-  },
-  "• MMMM - Month (January)": {
-    "• MMMM - Month (January)": "• MMMM - Hónap (Január)"
-  },
-  "• d - Day (1-31)": {
-    "• d - Day (1-31)": "• d - Nap (1-31)"
-  },
-  "• dd - Day (01-31)": {
-    "• dd - Day (01-31)": "• dd - Nap (01-31)"
-  },
-  "• ddd - Day name (Mon)": {
-    "• ddd - Day name (Mon)": "• ddd - Nap neve (H)"
-  },
-  "• dddd - Day name (Monday)": {
-    "• dddd - Day name (Monday)": "• dddd - Nap neve (Hétfő)"
-  },
-  "• yy - Year (24)": {
-    "• yy - Year (24)": "• yy - Év (24)"
-  },
-  "• yyyy - Year (2024)": {
-    "• yyyy - Year (2024)": "• yyyy - Év (2024)"
   }
 }

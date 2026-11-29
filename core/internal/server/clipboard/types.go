@@ -12,6 +12,7 @@ import (
 	bolt "go.etcd.io/bbolt"
 
 	wlclient "github.com/duxlabs-dev/dux-go/wayland/client"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wlcontext"
 )
 
@@ -95,8 +96,17 @@ type SearchParams struct {
 	IsImage  *bool  `json:"isImage"`
 	Limit    int    `json:"limit"`
 	Offset   int    `json:"offset"`
+	Type     string `json:"type"`
+	Pinned   *bool  `json:"pinned"`
 	Before   *int64 `json:"before"`
 	After    *int64 `json:"after"`
+}
+
+type ImportEntry struct {
+	Data      []byte    `json:"data"`
+	MimeType  string    `json:"mimeType"`
+	Timestamp time.Time `json:"timestamp"`
+	Pinned    bool      `json:"pinned"`
 }
 
 type SearchResult struct {
@@ -120,9 +130,11 @@ type Entry struct {
 }
 
 type State struct {
-	Enabled bool    `json:"enabled"`
-	History []Entry `json:"history"`
-	Current *Entry  `json:"current,omitempty"`
+	Enabled      bool   `json:"enabled"`
+	Revision     uint64 `json:"revision"`
+	HistoryCount int    `json:"historyCount"`
+	PinnedCount  int    `json:"pinnedCount"`
+	Current      *Entry `json:"current,omitempty"`
 }
 
 type Manager struct {
@@ -154,14 +166,17 @@ type Manager struct {
 	alive    bool
 	stopChan chan struct{}
 
-	db     *bolt.DB
-	dbPath string
+	db      *bolt.DB
+	dbPath  string
+	history historyIndex
 
 	state      *State
 	stateMutex sync.RWMutex
 
-	subscribers map[string]chan State
-	subMutex    sync.RWMutex
+	portalMu  sync.Mutex
+	portalKey string
+
+	subscribers pubsub.Broker[State]
 	dirty       chan struct{}
 	notifierWg  sync.WaitGroup
 	lastState   *State
@@ -181,20 +196,11 @@ func (m *Manager) GetState() State {
 }
 
 func (m *Manager) Subscribe(id string) chan State {
-	ch := make(chan State, 64)
-	m.subMutex.Lock()
-	m.subscribers[id] = ch
-	m.subMutex.Unlock()
-	return ch
+	return m.subscribers.Subscribe(id)
 }
 
-func (m *Manager) Unsubscribe(id string) {
-	m.subMutex.Lock()
-	if ch, ok := m.subscribers[id]; ok {
-		close(ch)
-		delete(m.subscribers, id)
-	}
-	m.subMutex.Unlock()
+func (m *Manager) Unsubscribe(id string, ch chan State) {
+	m.subscribers.Unsubscribe(id, ch)
 }
 
 func (m *Manager) notifySubscribers() {

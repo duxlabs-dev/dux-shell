@@ -11,8 +11,8 @@ in {
 
   options.programs.dank-material-shell = {
     niri = {
-      enableKeybinds = lib.mkEnableOption "Dux Shell niri keybinds";
-      enableSpawn = lib.mkEnableOption "Dux Shell niri spawn-at-startup";
+      enableKeybinds = lib.mkEnableOption "Dux Modular Shell niri keybinds";
+      enableSpawn = lib.mkEnableOption "Dux Modular Shell niri spawn-at-startup";
       includes = {
         enable =
           (lib.mkEnableOption "includes for niri-flake")
@@ -42,6 +42,7 @@ in {
           '';
           default = [
             "alttab"
+            "animations"
             "binds"
             "colors"
             "cursor"
@@ -168,6 +169,18 @@ in {
             "Mod+V" = {
               action = dms-ipc "clipboard" "toggle";
               hotkey-overlay.title = "Toggle Clipboard Manager";
+            };
+            "Mod+S" = {
+              action = dms-ipc "scratchpad" "toggle" "";
+              hotkey-overlay.title = "Toggle Scratchpad";
+            };
+            "Mod+Shift+S" = {
+              action = dms-ipc "scratchpad" "move" "";
+              hotkey-overlay.title = "Move Window to Scratchpad";
+            };
+            "Mod+Ctrl+S" = {
+              action = dms-ipc "scratchpad" "restore";
+              hotkey-overlay.title = "Restore Window from Scratchpad";
             };
           }
           // lib.attrsets.optionalAttrs cfg.enableSystemMonitoring {

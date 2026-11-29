@@ -3,6 +3,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import qs.Common
+import qs.Services
+import "../Services/SysmonCatalog.js" as SysmonCatalog
 
 Singleton {
     id: root
@@ -88,38 +90,10 @@ Singleton {
             "section": "right"
         },
         {
-            "id": "cpuUsage",
-            "text": I18n.tr("CPU usage"),
-            "description": I18n.tr("CPU usage indicator"),
-            "icon": "memory",
-            "section": "right"
-        },
-        {
-            "id": "memUsage",
-            "text": I18n.tr("Memory usage"),
-            "description": I18n.tr("Memory usage indicator"),
-            "icon": "developer_board",
-            "section": "right"
-        },
-        {
-            "id": "diskUsage",
-            "text": I18n.tr("Disk usage"),
-            "description": I18n.tr("Percentage"),
-            "icon": "storage",
-            "section": "right"
-        },
-        {
-            "id": "cpuTemp",
-            "text": I18n.tr("CPU temperature"),
-            "description": I18n.tr("CPU temperature display"),
-            "icon": "device_thermostat",
-            "section": "right"
-        },
-        {
-            "id": "gpuTemp",
-            "text": I18n.tr("GPU temperature"),
-            "description": I18n.tr("GPU temperature display"),
-            "icon": "auto_awesome_mosaic",
+            "id": "sysmon",
+            "text": I18n.tr("System Monitor", "system monitor widget name"),
+            "description": I18n.tr("CPU, memory, network, and disk monitoring", "system monitor widget description"),
+            "icon": "monitoring",
             "section": "right"
         },
         {
@@ -193,13 +167,6 @@ Singleton {
             "section": "right"
         },
         {
-            "id": "network_speed_monitor",
-            "text": I18n.tr("Network speed monitor"),
-            "description": I18n.tr("Network download and upload speed display"),
-            "icon": "network_check",
-            "section": "right"
-        },
-        {
             "id": "keyboard_layout_name",
             "text": I18n.tr("Keyboard layout"),
             "description": I18n.tr("Displays the active keyboard layout and allows switching"),
@@ -247,14 +214,10 @@ Singleton {
             "systemTray": "SystemTrayOptions.qml",
             "battery": "BatteryOptions.qml",
             "controlCenterButton": "ControlCenterOptions.qml",
+            "notificationButton": "NotificationButtonOptions.qml",
             "privacyIndicator": "PrivacyOptions.qml",
             "keyboard_layout_name": "KeyboardLayoutOptions.qml",
-            "cpuUsage": "SystemMonitorOptions.qml",
-            "cpuTemp": "SystemMonitorOptions.qml",
-            "memUsage": "SystemMonitorOptions.qml",
-            "gpuTemp": "SystemMonitorOptions.qml",
-            "diskUsage": "SystemMonitorOptions.qml",
-            "network_speed_monitor": "NetworkMonitorOptions.qml",
+            "sysmon": "SystemMonitorOptions.qml",
             "systemUpdate": "SystemUpdateOptions.qml",
             "island": "IslandOptions.qml"
         })
@@ -267,12 +230,200 @@ Singleton {
         return optionFiles[id] ?? "";
     }
 
+    // Title and subtitle that tell two system monitor widgets apart; null for every other widget.
+    function entryInfo(entry) {
+        if (entry?.id !== "sysmon" && entry?.widgetId !== "sysmon")
+            return null;
+        const shown = SysmonService.widgetMetrics(entry).filter(m => m.on);
+        if (shown.length === 0)
+            return null;
+        if (shown.length === 1) {
+            const m = shown[0];
+            const type = SysmonCatalog.typeOf(m.device);
+            return {
+                "text": m.mount ?? SysmonService.displayName(m.device),
+                "description": m.vals.map(v => SysmonService.valueLabel(type, v)).join(", ")
+            };
+        }
+        const names = [];
+        for (const m of shown) {
+            const name = m.mount ?? SysmonService.displayName(m.device);
+            if (name && names.indexOf(name) < 0)
+                names.push(name);
+        }
+        return {
+            "text": names.join(", "),
+            "description": get("sysmon")?.description ?? ""
+        };
+    }
+
+    function displayInfo(item, base = item) {
+        return Object.assign({}, base, entryInfo(item));
+    }
+
     function hasOptions(id) {
         return optionFiles[id] !== undefined;
     }
 
+    function availability() {
+        const dgop = {
+            "enabled": DgopService.dgopAvailable,
+            "warning": DgopService.dgopAvailable ? undefined : I18n.tr("Requires %1", "missing program").arg("dgop")
+        };
+        return {
+            "layout": {
+                "enabled": CompositorService.isMango && MangoService.available,
+                "warning": !CompositorService.isMango ? I18n.tr("Requires MangoWC compositor") : (!MangoService.available ? I18n.tr("Mango service not available") : undefined)
+            },
+            "sysmon": dgop,
+            "systemUpdate": {
+                "enabled": SystemUpdateService.sysupdateAvailable,
+                "warning": SystemUpdateService.sysupdateAvailable ? undefined : I18n.tr("Requires DMS server with sysupdate capability")
+            }
+        };
+    }
+
+    function definitions() {
+        const available = availability();
+        const core = widgets.map(widget => Object.assign({
+                "enabled": true
+            }, widget, available[widget.id] ?? {}));
+        const plugins = PluginService.getAllPluginVariants().map(variant => ({
+                    "id": variant.fullId,
+                    "pluginId": variant.pluginId,
+                    "text": variant.name,
+                    "description": variant.description,
+                    "icon": variant.icon,
+                    "enabled": variant.loaded,
+                    "warning": !variant.loaded ? I18n.tr("Plugin is disabled - enable in Plugins settings to use") : undefined
+                }));
+        return core.concat(plugins);
+    }
+
+    function addable(config, all) {
+        return (all ?? definitions()).filter(widget => widget.enabled !== false && !(widget.single && SettingsData.barWidgetEntry(config, widget.id))).map(widget => {
+            if (widget.id !== "island")
+                return widget;
+            if (SettingsData.isIslandBarConfig(config))
+                return Object.assign({}, widget, {
+                    "disabled": true,
+                    "description": I18n.tr("This bar is the Island", "bar widget picker: island widget unavailable on an island-layout bar")
+                });
+            if (!SettingsData.islandWidgetBlocked(config))
+                return widget;
+            return Object.assign({}, widget, {
+                "disabled": true,
+                "description": I18n.tr("An Island bar already covers a display this bar is on", "bar widget picker: island widget blocked by an island-layout bar sharing a display")
+            });
+        });
+    }
+
     // Every widget reaches the general options page (placement); spacers and separators configure inline on their row.
+    readonly property var islandGroups: [
+        {
+            "id": "workspaces",
+            "icon": "view_module",
+            "text": I18n.tr("Workspace switcher"),
+            "description": ""
+        },
+        {
+            "id": "media",
+            "icon": "music_note",
+            "text": I18n.tr("Media / Launcher", "island settings: media or launcher slot row"),
+            "description": "",
+            "settings": {
+                "tab": "dankbar_settings",
+                "section": "islandMediaLyrics"
+            }
+        },
+        {
+            "id": "clock",
+            "icon": "schedule",
+            "text": I18n.tr("Clock", "island settings: pinned clock row in the home layout"),
+            "description": I18n.tr("Current time and date display"),
+            "locked": true,
+            "settings": {
+                "tab": "dankbar_appearance",
+                "section": "islandHomeClockDisplay"
+            }
+        },
+        {
+            "id": "weather",
+            "icon": "wb_sunny",
+            "text": I18n.tr("Weather", "island settings: weather slot row"),
+            "description": SettingsData.weatherEnabled ? "" : I18n.tr("Enable weather in Time & Weather to show this shortcut", "island settings: weather slot disabled hint"),
+            "settings": {
+                "tab": "time_weather",
+                "section": "weatherEnabled"
+            }
+        },
+        {
+            "id": "status",
+            "icon": "settings",
+            "text": I18n.tr("Control Center", "island settings: battery or control center slot row"),
+            "description": "",
+            "settings": {
+                "tab": "dankbar_appearance",
+                "section": "islandHomeStatusContent"
+            }
+        },
+        {
+            "id": "volume",
+            "icon": "volume_up",
+            "text": I18n.tr("Volume", "island settings: volume slot row"),
+            "description": "",
+            "settings": {
+                "tab": "dankbar_appearance",
+                "section": "islandHomeVolumeDisplay"
+            }
+        },
+        {
+            "id": "brightness",
+            "icon": "brightness_6",
+            "text": I18n.tr("Brightness", "island settings: brightness slot row"),
+            "description": "",
+            "settings": {
+                "tab": "dankbar_appearance",
+                "section": "islandHomeBrightnessDisplay"
+            }
+        },
+        {
+            "id": "notifications",
+            "icon": "notifications",
+            "text": I18n.tr("Notifications", "island settings: notification badge slot row"),
+            "description": "",
+            "settings": {
+                "tab": "dankbar_settings",
+                "section": "islandNotifications"
+            }
+        },
+        {
+            "id": "privacy",
+            "icon": "privacy_tip",
+            "text": I18n.tr("Privacy", "island settings: microphone, camera and screen share indicator slot row"),
+            "description": I18n.tr("Shown only while the microphone, camera or screen sharing is in use", "island settings: privacy slot hint")
+        },
+        {
+            "id": "keyboardLayout",
+            "icon": "keyboard",
+            "text": I18n.tr("Keyboard layout"),
+            "description": I18n.tr("Displays the active keyboard layout and allows switching")
+        },
+        {
+            "id": "tray",
+            "icon": "density_medium",
+            "text": I18n.tr("System tray"),
+            "description": ""
+        }
+    ]
+
+    function islandGroup(id) {
+        return root.islandGroups.find(group => group.id === id) ?? null;
+    }
+
     function configurable(item) {
+        if (item?.islandGroup)
+            return !!item.settings;
         return !!item?.pluginId || !["spacer", "separator"].includes(item?.id);
     }
 }

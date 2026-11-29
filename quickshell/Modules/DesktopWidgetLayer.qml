@@ -6,7 +6,7 @@ import qs.Modules.Plugins
 
 Variants {
     id: root
-    model: Quickshell.screens
+    model: ShellLayout.realScreens
 
     Component.onCompleted: Qt.callLater(autoEnablePluginsForInstances)
 
@@ -26,6 +26,8 @@ Variants {
             if (PluginService.isPluginLoaded(pluginId))
                 continue;
             if (!PluginService.availablePlugins[pluginId])
+                continue;
+            if ((CacheData.disabledPluginsSnapshot || []).includes(pluginId))
                 continue;
             PluginService.enablePlugin(pluginId);
         }
@@ -78,7 +80,7 @@ Variants {
         onPluginReadyKeyChanged: rebuildDebounce.restart()
 
         property Timer rebuildDebounce: Timer {
-            interval: 150
+            interval: Timing.debounce
             repeat: false
             onTriggered: {
                 screenDelegate.rebuilding = true;
@@ -87,7 +89,7 @@ Variants {
         }
 
         property Timer rebuildApply: Timer {
-            interval: 32
+            interval: Timing.settleShort
             repeat: false
             onTriggered: screenDelegate.rebuilding = false
         }

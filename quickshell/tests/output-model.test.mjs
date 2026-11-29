@@ -30,7 +30,7 @@ test("transform lookups fall back to Normal and only our spelling counts as rota
     assert.equal(model.isRotated("flipped-90"), false);
 });
 
-test("identifier rules: niri appends the serial or Unknown, hyprland uses desc: without commas, the profile rule drops the serial off niri", () => {
+test("identifier rules: niri appends the serial or Unknown, hyprland uses desc: without commas, hyprland profile keys keep the serial without Unknown", () => {
     assert.equal(model.niriIdentifier(dell, "DP-1", "system"), "DP-1");
     assert.equal(model.niriIdentifier(dell, "DP-1", "model"), "Dell Inc. DELL U2720Q ABC123");
     assert.equal(model.niriIdentifier(boe, "DP-1", "model"), "BOE 0x0A1B Unknown");
@@ -39,20 +39,31 @@ test("identifier rules: niri appends the serial or Unknown, hyprland uses desc: 
     assert.equal(model.hyprlandIdentifier(boe, "DP-1", "model"), "desc:BOE 0x0A1B");
     assert.equal(model.hyprlandIdentifier(dell, "DP-1", "system"), "DP-1");
     assert.equal(model.profileIdentifier(dell, "DP-1", "model", "niri"), "Dell Inc. DELL U2720Q ABC123");
-    assert.equal(model.profileIdentifier(dell, "DP-1", "model", "hyprland"), "Dell Inc. DELL U2720Q");
+    assert.equal(model.profileIdentifier(dell, "DP-1", "model", "hyprland"), "Dell Inc. DELL U2720Q ABC123");
+    assert.equal(model.profileIdentifier(boe, "DP-1", "model", "hyprland"), "BOE 0x0A1B");
     assert.equal(model.profileIdentifier(boe, "DP-1", "model", "mango"), "BOE 0x0A1B");
     assert.equal(model.profileIdentifier({ make: "", model: "X", serial: "1" }, "DP-1", "model", "niri"), "DP-1");
     assert.equal(model.profileIdentifier(dell, "DP-1", "system", "niri"), "DP-1");
 });
 
-test("niri kdl parser: top-level off disables, nested off does not, on-demand vrr, raw transform spelling", () => {
+test("niri kdl parser: top-level off disables, nested off does not, on-demand vrr, raw transform spelling, max-bpc kept", () => {
     const parsed = plain(model.parseNiriOutputs(text("niri-outputs.kdl")));
     assert.deepEqual(Object.keys(parsed), ["DP-1", "HDMI-A-1", "eDP-1", "Dell Inc. DELL U2720Q ABC123"]);
-    assert.deepEqual(parsed["DP-1"], { name: "DP-1", disabled: false, logical: { x: 0, y: 0, scale: 1.25, transform: "90" }, modes: [{ width: 2560, height: 1440, refresh_rate: 143998 }], current_mode: 0, vrr_enabled: true, vrr_on_demand: true, vrr_supported: true });
+    assert.deepEqual(parsed["DP-1"], { name: "DP-1", disabled: false, logical: { x: 0, y: 0, scale: 1.25, transform: "90" }, modes: [{ width: 2560, height: 1440, refresh_rate: 143998 }], current_mode: 0, vrr_enabled: true, vrr_on_demand: true, vrr_supported: true, drm_lease: false });
     assert.equal(parsed["HDMI-A-1"].disabled, true);
     assert.equal(parsed["eDP-1"].disabled, false);
-    assert.deepEqual([parsed["eDP-1"].vrr_enabled, parsed["eDP-1"].vrr_on_demand], [true, false]);
+    assert.deepEqual([parsed["eDP-1"].vrr_enabled, parsed["eDP-1"].vrr_on_demand, parsed["eDP-1"].max_bpc], [true, false, 10]);
     assert.deepEqual(parsed["Dell Inc. DELL U2720Q ABC123"].logical, { x: -2560, y: 0, scale: 1.5, transform: "flipped-90" });
+    assert.deepEqual([parsed["HDMI-A-1"].max_bpc, parsed["Dell Inc. DELL U2720Q ABC123"].max_bpc, model.parseNiriOutputs('output "X" {\n max-bpc 6 /* x */\n}')["X"].max_bpc], [8, 12, 6]);
+});
+
+test("niri kdl parser: commented-out headers, braces in comments and strings, nested block comments and slashdash nodes are not outputs", () => {
+    const parse = src => plain(model.parseNiriOutputs(src));
+    const scales = src => Object.fromEntries(Object.entries(parse(src)).map(([name, output]) => [name, output.logical.scale]));
+    assert.deepEqual(scales('// output "DP-9" {\noutput "DP-1" {\n    // }\n    scale 1.5\n}'), { "DP-1": 1.5 });
+    assert.deepEqual(scales('/-output "DP-9" {\n    scale 3\n}\noutput "DP-1" {\n    /* a /* b */ scale 3 */\n    scale 1.25\n}'), { "DP-1": 1.25 });
+    assert.deepEqual(scales('spawn-at-startup "sh" "-c" r#"printf \'"\' /*"#\nspawn-at-startup #"x" }"#\noutput "DP-1" {\n    scale 1.5\n}'), { "DP-1": 1.5 });
+    assert.deepEqual(scales('output "Odd {name}" {\n    mode "1920x1080@60" // }\n    scale 2\n}\noutput "DP-1" {\n    scale 1\n}'), { "Odd {name}": 2, "DP-1": 1 });
 });
 
 test("hyprland conf lines only parse for 1.x profile migration: extras, disable line, desc name, trailing space, mirror, bare line skipped", () => {
@@ -100,7 +111,7 @@ test("wlr snapshot normalizes modes and vrr, disabled heads keep a 1920x1080 vie
 test("current output set and fingerprints follow the naming mode", () => {
     assert.deepEqual(model.currentOutputSet(live, "system", "niri"), ["DP-1", "HDMI-A-1", "eDP-1"]);
     assert.deepEqual(model.currentOutputSet(live, "model", "niri"), ["BOE 0x0A1B Unknown", "Dell Inc. DELL U2720Q ABC123", "LG Electronics LG ULTRAGEAR 0x0001"]);
-    assert.deepEqual(model.currentOutputSet(live, "model", "hyprland"), ["BOE 0x0A1B", "Dell Inc. DELL U2720Q", "LG Electronics LG ULTRAGEAR"]);
+    assert.deepEqual(model.currentOutputSet(live, "model", "hyprland"), ["BOE 0x0A1B", "Dell Inc. DELL U2720Q ABC123", "LG Electronics LG ULTRAGEAR 0x0001"]);
     assert.deepEqual(monitors.configurations.map(c => model.configFingerprint(c)), ["DP-1+eDP-1", "BOE 0x0A1B Unknown+Dell Inc. DELL U2720Q ABC123", "desc:Dell Inc. DELL U2720Q", "DP-1+DP-9", "DP-1+eDP-1"]);
     assert.equal(model.outputSetFingerprint(["b", "a", "c"]), "a+b+c");
 });
@@ -117,16 +128,59 @@ test("profile lookup: named profiles win over auto ones, autoOnly skips named, o
     assert.equal(model.findConfigEntryByFingerprint(monitors, ["nope"], false), null);
 });
 
-test("profile keys match live outputs by name, desc prefix and model without serial", () => {
+test("profile keys match live outputs by name, desc prefix and make, model and serial", () => {
     const matches = key => Object.keys(live).filter(name => model.profileKeyMatchesOutput(key, live[name], name, "model", "hyprland"));
     assert.deepEqual(matches("DP-1"), ["DP-1"]);
     assert.deepEqual(matches("desc:Dell Inc. DELL U2720Q ABC123"), ["DP-1"]);
     assert.deepEqual(matches("desc:Dell Inc. DELL U2720Q"), ["DP-1"]);
     assert.deepEqual(matches("desc:Dell"), ["DP-1"]);
-    assert.deepEqual(matches("Dell Inc. DELL U2720Q"), ["DP-1"]);
-    assert.deepEqual(matches("Dell Inc. DELL U2720Q ABC123"), []);
+    assert.deepEqual(matches("Dell Inc. DELL U2720Q ABC123"), ["DP-1"]);
+    assert.deepEqual(matches("Dell Inc. DELL U2720Q"), []);
     assert.deepEqual(matches("desc:BOE 0x0A1B"), ["eDP-1"]);
     assert.deepEqual(matches("desc:DELL U2720Q"), []);
+});
+
+test("hyprland profiles keep identical monitors apart and still match after the connectors renumber", () => {
+    const philips = (name, serial, x) => ({ name, make: "Philips Consumer Electronics Company", model: "PHL 243V7", serial, logical: { x, y: 0 } });
+    const docked = { "eDP-1": { name: "eDP-1", make: "BOE", model: "0x0A1B", serial: "" }, "DP-3": philips("DP-3", "0x000027A0", 0), "DP-5": philips("DP-5", "0x00002791", 1920) };
+    const set = model.currentOutputSet(docked, "model", "hyprland");
+    assert.equal(new Set(set).size, 3);
+    const entry = { id: "auto_x", name: "", outputs: Object.fromEntries(set.map(id => [id, {}])) };
+    const redocked = { "eDP-1": docked["eDP-1"], "DP-4": { ...docked["DP-5"], name: "DP-4" }, "DP-7": { ...docked["DP-3"], name: "DP-7" } };
+    assert.equal(model.findConfigEntryByFingerprint({ configurations: [entry] }, model.currentOutputSet(redocked, "model", "hyprland"), false).entry.id, "auto_x");
+    const owners = Object.keys(entry.outputs).map(key => Object.keys(redocked).filter(name => model.profileKeyMatchesOutput(key, redocked[name], name, "model", "hyprland")));
+    assert.deepEqual(owners.map(o => o.length), [1, 1, 1]);
+});
+
+test("units sharing make, model and serial are keyed by connector, and a stale key they all answer to is not applied", () => {
+    const tv = name => ({ name, make: "LG Electronics", model: "LG TV SSCR2", serialNumber: "0x01010101", modes: [] });
+    const twins = model.outputsFromWlr([tv("HDMI-A-1"), tv("HDMI-A-2"), wlr.outputs[0]], {});
+    for (const compositor of ["hyprland", "niri", "sway"])
+        assert.deepEqual(model.currentOutputSet(twins, "model", compositor).filter(id => id.startsWith("HDMI")), ["HDMI-A-1", "HDMI-A-2"]);
+    assert.deepEqual([model.hyprlandIdentifier(twins["HDMI-A-2"], "HDMI-A-2", "model"), model.niriIdentifier(twins["HDMI-A-2"], "HDMI-A-2", "model")], ["HDMI-A-2", "HDMI-A-2"]);
+    assert.equal(model.hyprlandIdentifier(twins["DP-1"], "DP-1", "model"), "desc:Dell Inc. DELL U2720Q ABC123");
+    const stale = { outputs: { "desc:LG Electronics LG TV SSCR2 0x01010101": { disabled: true }, "LG Electronics LG TV SSCR2 0x01010101": {}, "HDMI-A-2": { disabled: true }, "Dell Inc. DELL U2720Q ABC123": {} } };
+    const applied = mode => Object.keys(model.outputsDataFromConfigEntry(stale, twins, mode, "hyprland"));
+    assert.deepEqual(applied("model"), ["HDMI-A-2", "Dell Inc. DELL U2720Q ABC123"]);
+    assert.equal(applied("system").includes("desc:LG Electronics LG TV SSCR2 0x01010101"), false);
+});
+
+test("legacy hyprland profile keys gain the serial only when the profile is exactly the connected models", () => {
+    const legacy = { "Dell Inc. DELL U2720Q": { mode: "a" }, "BOE 0x0A1B": { mode: "b" }, "LG Electronics LG ULTRAGEAR": { mode: "c" } };
+    const migrate = (outputs, keys = legacy, mode = "model") => {
+        const entry = { outputs: clone(keys) };
+        return [model.migrateHyprlandProfileKeys(entry, outputs, mode), entry.outputs];
+    };
+    const [changed, migrated] = migrate(live);
+    assert.equal(changed, true);
+    assert.deepEqual(migrated["Dell Inc. DELL U2720Q ABC123"], { mode: "a" });
+    assert.equal("Dell Inc. DELL U2720Q" in migrated, false);
+    assert.deepEqual(migrated["BOE 0x0A1B"], { mode: "b" });
+
+    const untouched = (outputs, keys, mode) => assert.deepEqual(migrate(outputs, keys, mode), [false, keys ?? legacy]);
+    untouched({ "DP-1": live["DP-1"], "eDP-1": live["eDP-1"] }, { "Dell Inc. DELL U2720Q": {}, "BOE 0x0A1B": {}, "Acme Other": {} });
+    untouched({ a: live["DP-1"], b: { ...live["DP-1"], serial: "XYZ" } }, { "Dell Inc. DELL U2720Q": {} });
+    untouched(live, legacy, "system");
 });
 
 test("ensureEnabledOutput re-enables the first real live output of an all-disabled profile and leaves virtual-only profiles alone", () => {
@@ -173,32 +227,10 @@ test("neutral config carries the backend settings for the compositor and hoists 
 
 test("filterDisconnectedOnly keeps saved outputs no live head matches, desc: keys resolve only on hyprland, names are trimmed", () => {
     const hyprParsed = plain(model.parseHyprlandOutputs(text("hyprland-monitors.lua")));
-    assert.deepEqual(Object.keys(model.filterDisconnectedOnly(hyprParsed, live, "model", "hyprland")), ["DP-2", "DP-3", "it's"]);
-    assert.deepEqual(Object.keys(model.filterDisconnectedOnly(hyprParsed, live, "system", "niri")), ["desc:Dell Inc. DELL U2720Q ABC123", "DP-2", "DP-3", "it's"]);
-    assert.deepEqual(model.filterDisconnectedOnly(plain(model.parseNiriOutputs(text("niri-outputs.kdl"))), live, "model", "niri"), {});
-    assert.deepEqual(Object.keys(model.filterDisconnectedOnly({ " DP-1 ": { name: "DP-1" }, "DP-7 ": { name: "DP-7" } }, live, "system", "niri")), ["DP-7 "]);
-});
-
-test("aqueous heads: fingerprint, head list and comparison tolerate scale noise and equivalent custom modes", () => {
-    assert.deepEqual(JSON.parse(model.outputFingerprint(wlr.outputs))[0], { name: "DP-1", id: 1, enabled: true, x: 0, y: 0, scale: 1.5, transform: 0, mode: [3840, 2160, 59997], adaptiveSync: 1 });
-    const heads = plain(model.outputHeads(wlr.outputs));
-    assert.deepEqual(heads[0], { name: "DP-1", enabled: true, modeId: 1, position: { x: 0, y: 0 }, scale: 1.5, transform: 0, adaptiveSync: 1 });
-    assert.deepEqual(heads[2], { name: "HDMI-A-1", enabled: false, position: { x: 0, y: 0 }, scale: 0, transform: 0, adaptiveSync: 0 });
-    assert.equal(model.outputHeadsMatch(heads, wlr.outputs, wlr.outputs), true);
-    const moved = clone(wlr.outputs);
-    moved[0].x = 10;
-    assert.equal(model.outputHeadsMatch(heads, moved, wlr.outputs), false);
-    assert.equal(model.outputHeadsMatch(heads.slice(1), wlr.outputs, wlr.outputs), false);
-    const renumbered = clone(wlr.outputs);
-    renumbered[0].id = 99;
-    assert.equal(model.outputHeadsMatch(heads, wlr.outputs, renumbered), false);
-    const scaled = clone(heads);
-    scaled[1].scale = 1.30001;
-    assert.equal(model.outputHeadsMatch(scaled, wlr.outputs, wlr.outputs), true);
-    const customMode = clone(heads);
-    customMode[0].modeId = 77;
-    customMode[0].customMode = { width: 3840, height: 2160, refresh: 59997 };
-    assert.equal(model.outputHeadsMatch(customMode, wlr.outputs, wlr.outputs), true);
+    assert.deepEqual(Object.keys(model.filterDisconnectedOnly(hyprParsed, live, "hyprland")), ["DP-2", "DP-3", "it's"]);
+    assert.deepEqual(Object.keys(model.filterDisconnectedOnly(hyprParsed, live, "niri")), ["desc:Dell Inc. DELL U2720Q ABC123", "DP-2", "DP-3", "it's"]);
+    assert.deepEqual(model.filterDisconnectedOnly(plain(model.parseNiriOutputs(text("niri-outputs.kdl"))), live, "niri"), {});
+    assert.deepEqual(Object.keys(model.filterDisconnectedOnly({ " DP-1 ": { name: "DP-1" }, "DP-7 ": { name: "DP-7" } }, live, "niri")), ["DP-7 "]);
 });
 
 test("sizes: rotation swaps, niri ceils and hyprland rounds logical sizes, bounds default to 1920x1080", () => {

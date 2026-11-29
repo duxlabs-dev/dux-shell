@@ -98,6 +98,11 @@ function gpuSlot(gpu) {
     return gpu.busId || gpu.pciId || "";
 }
 
+// A card bound to one of these belongs to a VM, so the host has nothing to show for it.
+function hostGpus(gpus) {
+    return (gpus || []).filter(g => g.driver !== "vfio-pci" && g.driver !== "pci-stub");
+}
+
 function deviceKey(type, id) {
     return type + ":" + id;
 }
@@ -141,4 +146,11 @@ function memoryChannelCount(modules) {
         channels.add(key);
     }
     return channels.size;
+}
+
+// Drops the vendor and brand words GPU names carry ("AMD Radeon RX 7900 XTX" -> "RX 7900 XTX") for tight captions.
+function shortGpuName(name) {
+    const full = String(name ?? "");
+    const short = full.replace(/[[\]]/g, "").replace(/\b(Advanced Micro Devices|AMD|ATI|NVIDIA|Intel|Corporation|Radeon|GeForce|Graphics)\b/gi, "").replace(/\s+/g, " ").trim();
+    return short || full;
 }

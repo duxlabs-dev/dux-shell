@@ -7,7 +7,7 @@ import qs.Common
 Variants {
     id: root
 
-    model: Quickshell.screens
+    model: ShellLayout.realScreens
 
     delegate: Loader {
         id: instanceLoader
@@ -18,8 +18,8 @@ Variants {
         active: (SettingsData.frameEnabled || FrameTransitionState.effectiveFrameEnabled) && SettingsData.isScreenInPreferences(instanceLoader.modelData, SettingsData.frameScreenPreferences)
         asynchronous: false
 
-        sourceComponent: FrameInstance {
+        Component.onCompleted: setSource("FrameInstance.qml", {
             screen: instanceLoader.modelData
-        }
+        })
     }
 }

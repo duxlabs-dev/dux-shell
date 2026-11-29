@@ -10,7 +10,15 @@ function formatRate(bytesPerSec, gbDecimals) {
     return (bytesPerSec / (1024 * 1024 * 1024)).toFixed(gbDecimals ?? 2) + " GB/s";
 }
 
-function formatRateCompact(bytesPerSec, abbreviated) {
+function formatRateOr(bytesPerSec, fallback) {
+    return bytesPerSec === null || bytesPerSec === undefined ? fallback : formatRate(bytesPerSec, 1);
+}
+
+function formatRateSumOr(a, b, fallback) {
+    return a === null || a === undefined || b === null || b === undefined ? fallback : formatRate(a + b, 1);
+}
+
+function formatRateCompact(bytesPerSec, abbreviated, oneDecimal) {
     const units = ["K", "M", "G", "T"];
     let value = bytesPerSec / 1024;
     let unit = 0;
@@ -18,7 +26,9 @@ function formatRateCompact(bytesPerSec, abbreviated) {
         value /= 1024;
         unit++;
     }
-    const shown = bytesPerSec > 0 ? Math.max(1, Math.round(value)) : 0;
+    let shown = bytesPerSec > 0 ? Math.max(1, Math.round(value)) : 0;
+    if (oneDecimal && bytesPerSec > 0 && value < 9.95)
+        shown = Math.max(0.1, value).toFixed(1);
     return abbreviated ? shown + units[unit] : shown + " " + units[unit] + "B/s";
 }
 
@@ -40,6 +50,10 @@ function formatBytes(bytes, iec) {
     if (bytes < 1024 * 1024 * 1024)
         return (bytes / (1024 * 1024)).toFixed(1) + "M";
     return (bytes / (1024 * 1024 * 1024)).toFixed(1) + "G";
+}
+
+function formatBytesOr(bytes, fallback) {
+    return bytes === null || bytes === undefined ? fallback : formatBytes(bytes, true);
 }
 
 function formatIsoTime(isoString) {
@@ -95,12 +109,10 @@ function formatUntil(ts, use24h) {
     return h12 + ":" + pad2(minutes) + " " + suffix;
 }
 
-function addToHistory(arr, val, max) {
-    const newArr = arr.slice();
-    newArr.push(val);
-    if (newArr.length > max)
-        newArr.shift();
-    return newArr;
+function minutesUntilTomorrowMorning(now) {
+    const current = now instanceof Date ? now : new Date();
+    const target = new Date(current.getFullYear(), current.getMonth(), current.getDate() + 1, 8, 0, 0, 0);
+    return Math.max(1, Math.round((target.getTime() - current.getTime()) / 60000));
 }
 
 function escapeHtml(text) {

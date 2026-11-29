@@ -97,6 +97,11 @@ test("outputs: a monitors.json profile key is written as desc: so Hyprland match
     const names = content.split("\n").map(line => line.match(/output = "([^"]*)"/)?.[1]).filter(name => name);
     assert.deepEqual(names, ["desc:Dell Inc. DELL U2720Q ABC123", "desc:LG Electronics LG ULTRAGEAR", "eDP-1"]);
     assert.ok(monitorLine(content, "desc:Dell Inc. DELL U2720Q ABC123").includes("bitdepth = 10"), content);
+
+    const twin = name => profile(name, "LG Electronics", "LG TV SSCR2", "0x01010101");
+    const twins = scope.buildOutputsLua({ "HDMI-A-1": twin("HDMI-A-1"), "HDMI-A-2": twin("HDMI-A-2") }, { "HDMI-A-2": { disabled: true } }, saved);
+    assert.ok(twins.includes('hl.monitor({ output = "HDMI-A-2", disabled = true })'), twins);
+    assert.ok(!twins.includes("desc:"), twins);
 });
 
 test("outputs: vrr is written only for a chosen mode, so untouched monitors inherit misc:vrr", () => {
@@ -151,6 +156,16 @@ test("layout: effects the running Hyprland does not know are not written even wh
     withOptions({ "decoration:glow:enabled": true }, () => {
         assert.deepEqual(decorationLines(enabled, 12).filter(line => line.endsWith("= {")), ["glow = {"]);
         assert.deepEqual(groupbarLines(enabled), []);
+    });
+});
+
+test("layout: wobble writes spring tuning only off Hyprland's defaults", () => {
+    const def = table(decorationLines(layout({ hyprlandWobbleEnabled: true }), 0), "wobble");
+    assert.deepEqual(def, ["enabled = true,", "intensity = 0.2,", "stiffness = 200,"]);
+    const tuned = layout({ hyprlandWobbleEnabled: true, hyprlandWobbleDamping: 8, hyprlandWobbleMass: 150, hyprlandWobbleMesh: 24 });
+    assert.deepEqual(table(decorationLines(tuned, 0), "wobble"), ["enabled = true,", "intensity = 0.2,", "stiffness = 200,", "damping = 8,", "mass = 1.5,", "mesh = 24,"]);
+    withOptions({ "decoration:wobble:enabled": true, "decoration:wobble:mass": true }, () => {
+        assert.deepEqual(table(decorationLines(tuned, 0), "wobble").filter(line => /damping|mesh/.test(line)), []);
     });
 });
 

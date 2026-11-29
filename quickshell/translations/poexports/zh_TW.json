@@ -2,8 +2,23 @@
   " (%1 left)": {
     " (%1 left)": ""
   },
+  "%1 %2": {
+    "%1 %2": ""
+  },
+  "%1 (%2 %3)": {
+    "%1 (%2 %3)": ""
+  },
+  "%1 (%2)": {
+    "%1 (%2)": ""
+  },
   "%1 (+%2 more)": {
     "%1 (+%2 more)": "%1（另有 %2 項）"
+  },
+  "%1 (UI)": {
+    "%1 (UI)": ""
+  },
+  "%1 (recommended)": {
+    "%1 (recommended)": ""
   },
   "%1 DMS bind may be overridden by config binds that come after the include.": {
     "%1 DMS bind may be overridden by config binds that come after the include.": ""
@@ -23,6 +38,9 @@
   "%1 Startup Failed": {
     "%1 Startup Failed": ""
   },
+  "%1 active": {
+    "%1 active": ""
+  },
   "%1 active session": {
     "%1 active session": "%1 個活躍會話"
   },
@@ -38,6 +56,12 @@
   "%1 already holds this screen edge": {
     "%1 already holds this screen edge": ""
   },
+  "%1 app": {
+    "%1 app": ""
+  },
+  "%1 apps": {
+    "%1 apps": ""
+  },
   "%1 before": {
     "%1 before": ""
   },
@@ -46,6 +70,9 @@
   },
   "%1 breaking": {
     "%1 breaking": ""
+  },
+  "%1 can use these shortcuts from any window. Change them later in Settings.": {
+    "%1 can use these shortcuts from any window. Change them later in Settings.": ""
   },
   "%1 character": {
     "%1 character": "%1 個字元"
@@ -61,6 +88,12 @@
   },
   "%1 connected": {
     "%1 connected": "%1 已連接"
+  },
+  "%1 cores, %2 threads": {
+    "%1 cores, %2 threads": ""
+  },
+  "%1 could not be read": {
+    "%1 could not be read": ""
   },
   "%1 day": {
     "%1 day": ""
@@ -80,6 +113,9 @@
   "%1 displays": {
     "%1 displays": "%1 個顯示器"
   },
+  "%1 errors, %2 warnings": {
+    "%1 errors, %2 warnings": ""
+  },
   "%1 features": {
     "%1 features": ""
   },
@@ -89,17 +125,14 @@
   "%1 fixes": {
     "%1 fixes": ""
   },
-  "%1 h": {
-    "%1 h": ""
-  },
-  "%1 h %2 m": {
-    "%1 h %2 m": ""
-  },
   "%1 h %2 m left": {
     "%1 h %2 m left": "剩餘 %1 小時 %2 分鐘"
   },
   "%1 h left": {
     "%1 h left": "剩餘 %1 小時"
+  },
+  "%1 has no folders that can be recolored": {
+    "%1 has no folders that can be recolored": ""
   },
   "%1 holds this edge, so the dock stays hidden there": {
     "%1 holds this edge, so the dock stays hidden there": ""
@@ -113,14 +146,26 @@
   "%1 is %2 and may use a lot of memory.": {
     "%1 is %2 and may use a lot of memory.": ""
   },
+  "%1 is already installed. Replace it?": {
+    "%1 is already installed. Replace it?": ""
+  },
+  "%1 is not installed": {
+    "%1 is not installed": ""
+  },
   "%1 is not installed. Install the package to manage the greeter.": {
     "%1 is not installed. Install the package to manage the greeter.": ""
+  },
+  "%1 is not supported": {
+    "%1 is not supported": ""
   },
   "%1 is now included in config": {
     "%1 is now included in config": "%1 現已包含在設定中"
   },
   "%1 is running and will create duplicate Bluetooth players. Disable it with: %2": {
     "%1 is running and will create duplicate Bluetooth players. Disable it with: %2": ""
+  },
+  "%1 is still included": {
+    "%1 is still included": ""
   },
   "%1 issue found": {
     "%1 issue found": "發現 %1 個問題"
@@ -133,6 +178,9 @@
   },
   "%1 jobs": {
     "%1 jobs": ""
+  },
+  "%1 keeps your desktop running. Ending it will likely break your session. If it misbehaves, restarting it is the safer fix.": {
+    "%1 keeps your desktop running. Ending it will likely break your session. If it misbehaves, restarting it is the safer fix.": ""
   },
   "%1 limit reached": {
     "%1 limit reached": ""
@@ -164,8 +212,14 @@
   "%1 not found": {
     "%1 not found": ""
   },
+  "%1 not removed": {
+    "%1 not removed": ""
+  },
   "%1 notifications": {
     "%1 notifications": "%1 則通知"
+  },
+  "%1 of %2 used": {
+    "%1 of %2 used": ""
   },
   "%1 online": {
     "%1 online": "%1 在線"
@@ -191,14 +245,20 @@
   "%1 printers": {
     "%1 printers": ""
   },
-  "%1 procs": {
-    "%1 procs": ""
+  "%1 process": {
+    "%1 process": ""
+  },
+  "%1 processes": {
+    "%1 processes": ""
   },
   "%1 second": {
     "%1 second": ""
   },
   "%1 seconds": {
     "%1 seconds": ""
+  },
+  "%1 still uses it": {
+    "%1 still uses it": ""
   },
   "%1 tasks": {
     "%1 tasks": ""
@@ -212,6 +272,9 @@
   "%1 updates": {
     "%1 updates": "%1 個更新"
   },
+  "%1 used": {
+    "%1 used": ""
+  },
   "%1 variants": {
     "%1 variants": "%1 種變體"
   },
@@ -220,6 +283,9 @@
   },
   "%1 wallpapers  •  %2 / %3": {
     "%1 wallpapers  •  %2 / %3": "%1 張桌布 • %2 / %3"
+  },
+  "%1 weeks ago": {
+    "%1 weeks ago": ""
   },
   "%1 will be downloaded and installed via %2.": {
     "%1 will be downloaded and installed via %2.": ""
@@ -232,6 +298,9 @@
   },
   "%1 windows": {
     "%1 windows": "%1 個視窗"
+  },
+  "%1 years": {
+    "%1 years": ""
   },
   "%1: %2": {
     "%1: %2": ""
@@ -269,6 +338,9 @@
   "+%1 conditions": {
     "+%1 conditions": ""
   },
+  "0 stops the animation and saves GPU": {
+    "0 stops the animation and saves GPU": ""
+  },
   "1 hour before": {
     "1 hour before": ""
   },
@@ -281,17 +353,35 @@
   "10-bit color": {
     "10-bit color": ""
   },
+  "12-sided cookie": {
+    "12-sided cookie": ""
+  },
   "2.4 GHz": {
     "2.4 GHz": ""
   },
   "3rd party": {
     "3rd party": "第三方"
   },
+  "4-leaf clover": {
+    "4-leaf clover": ""
+  },
+  "4-sided cookie": {
+    "4-sided cookie": ""
+  },
   "5 GHz": {
     "5 GHz": ""
   },
   "50 uses Material shapes. Lower values reduce rounding; higher values increase it.": {
     "50 uses Material shapes. Lower values reduce rounding; higher values increase it.": ""
+  },
+  "6 GHz": {
+    "6 GHz": ""
+  },
+  "7-sided cookie": {
+    "7-sided cookie": ""
+  },
+  "8-leaf clover": {
+    "8-leaf clover": ""
   },
   "A custom seed color overrides this": {
     "A custom seed color overrides this": ""
@@ -308,6 +398,12 @@
   "A notification must match every condition": {
     "A notification must match every condition": ""
   },
+  "A plugin file was added or renamed while the shell was running. Restart DMS to load it. If the plugin was not updated, check that its imports match the file name capitalization.": {
+    "A plugin file was added or renamed while the shell was running. Restart DMS to load it. If the plugin was not updated, check that its imports match the file name capitalization.": ""
+  },
+  "A tiled or fullscreen window dragged into floating centers on the cursor": {
+    "A tiled or fullscreen window dragged into floating centers on the cursor": ""
+  },
   "A user with that name already exists.": {
     "A user with that name already exists.": "該名稱的使用者已存在。"
   },
@@ -316,9 +412,6 @@
   },
   "AC power": {
     "AC power": ""
-  },
-  "API": {
-    "API": "API"
   },
   "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": {
     "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": "AUR 助手是互動式的 — 請參閱終端機視窗以獲取提示。當升級退出時，此彈出視窗將返回閒置狀態。"
@@ -329,6 +422,9 @@
   "About": {
     "About": "關於"
   },
+  "Absolute or ~/ path to a .xkb keymap file. Overrides layouts/variants above.": {
+    "Absolute or ~/ path to a .xkb keymap file. Overrides layouts/variants above.": ""
+  },
   "Acceleration profile": {
     "Acceleration profile": ""
   },
@@ -337,9 +433,6 @@
   },
   "Accept jobs": {
     "Accept jobs": ""
-  },
-  "Accept reviewed changes": {
-    "Accept reviewed changes": ""
   },
   "Accepting": {
     "Accepting": "接受中"
@@ -352,6 +445,9 @@
   },
   "Access to system controls and settings": {
     "Access to system controls and settings": "系統控制和設定"
+  },
+  "Accessibility": {
+    "Accessibility": ""
   },
   "Accounts": {
     "Accounts": ""
@@ -371,6 +467,9 @@
   "Activate Greeter": {
     "Activate Greeter": "啟用歡迎畫面"
   },
+  "Activate input method": {
+    "Activate input method": ""
+  },
   "Activate the DMS greeter? A terminal will open for sudo authentication. Run Sync after activation to apply your settings.": {
     "Activate the DMS greeter? A terminal will open for sudo authentication. Run Sync after activation to apply your settings.": "啟用 DMS 歡迎畫面？將開啟終端機以進行 sudo 驗證。啟用後執行「同步」以套用您的設定。"
   },
@@ -382,6 +481,9 @@
   },
   "Active VPN": {
     "Active VPN": "啟用中的 VPN"
+  },
+  "Active by default": {
+    "Active by default": ""
   },
   "Active color": {
     "Active color": ""
@@ -397,6 +499,21 @@
   },
   "Active: None": {
     "Active: None": "啟用：無"
+  },
+  "Activity colors": {
+    "Activity colors": ""
+  },
+  "Activity icon animation": {
+    "Activity icon animation": ""
+  },
+  "Activity position": {
+    "Activity position": ""
+  },
+  "Activity sources": {
+    "Activity sources": ""
+  },
+  "Ad-hoc": {
+    "Ad-hoc": ""
   },
   "Adapters": {
     "Adapters": "轉接器"
@@ -425,8 +542,17 @@
   "Add Title": {
     "Add Title": "新增標題"
   },
+  "Add a profile in Settings": {
+    "Add a profile in Settings": ""
+  },
   "Add a task...": {
     "Add a task...": ""
+  },
+  "Add a widget here": {
+    "Add a widget here": ""
+  },
+  "Add account": {
+    "Add account": ""
   },
   "Add by address": {
     "Add by address": ""
@@ -434,8 +560,17 @@
   "Add condition": {
     "Add condition": ""
   },
+  "Add connection": {
+    "Add connection": ""
+  },
   "Add entry": {
     "Add entry": ""
+  },
+  "Add folder": {
+    "Add folder": ""
+  },
+  "Add input method": {
+    "Add input method": ""
   },
   "Add location": {
     "Add location": ""
@@ -452,6 +587,9 @@
   "Add printer": {
     "Add printer": ""
   },
+  "Add routes for allowed IPs": {
+    "Add routes for allowed IPs": ""
+  },
   "Add rule": {
     "Add rule": ""
   },
@@ -461,8 +599,14 @@
   "Add substitution": {
     "Add substitution": ""
   },
+  "Add to %1": {
+    "Add to %1": ""
+  },
   "Add to autostart": {
     "Add to autostart": ""
+  },
+  "Add to folder": {
+    "Add to folder": ""
   },
   "Add user": {
     "Add user": ""
@@ -485,6 +629,9 @@
   "Added in front of every app launch command": {
     "Added in front of every app launch command": ""
   },
+  "Address generation": {
+    "Address generation": ""
+  },
   "Adds a compositor window rule so DMS windows such as Settings open floating": {
     "Adds a compositor window rule so DMS windows such as Settings open floating": ""
   },
@@ -497,8 +644,14 @@
   "Adds them to the %1 group so they can use sudo": {
     "Adds them to the %1 group so they can use sudo": ""
   },
+  "Adjustment": {
+    "Adjustment": ""
+  },
   "Administrator access is required. Press Apply changes in Settings → Greeter.": {
     "Administrator access is required. Press Apply changes in Settings → Greeter.": ""
+  },
+  "Advance when a video ends": {
+    "Advance when a video ends": ""
   },
   "Advanced": {
     "Advanced": "進階"
@@ -509,11 +662,20 @@
   "Advanced comma-separated libxkbcommon options.": {
     "Advanced comma-separated libxkbcommon options.": ""
   },
+  "Advanced options": {
+    "Advanced options": ""
+  },
   "After %1": {
     "After %1": ""
   },
+  "After capture": {
+    "After capture": ""
+  },
   "Afternoon": {
     "Afternoon": "下午"
+  },
+  "Airplane mode": {
+    "Airplane mode": ""
   },
   "Album art backdrop": {
     "Album art backdrop": ""
@@ -524,6 +686,9 @@
   "Alerts": {
     "Alerts": ""
   },
+  "Alerts & suppression": {
+    "Alerts & suppression": ""
+  },
   "Alignment": {
     "Alignment": ""
   },
@@ -532,6 +697,9 @@
   },
   "All checks passed": {
     "All checks passed": "所有檢查皆通過"
+  },
+  "All connections": {
+    "All connections": ""
   },
   "All day": {
     "All day": "全天"
@@ -557,6 +725,9 @@
   "Allow LAN access": {
     "Allow LAN access": ""
   },
+  "Allow TLS 1.0 and 1.1": {
+    "Allow TLS 1.0 and 1.1": ""
+  },
   "Allow critical": {
     "Allow critical": ""
   },
@@ -568,6 +739,18 @@
   },
   "Allow in Do Not Disturb": {
     "Allow in Do Not Disturb": ""
+  },
+  "Allow incoming connections": {
+    "Allow incoming connections": ""
+  },
+  "Allowed IPs": {
+    "Allowed IPs": ""
+  },
+  "Allowed cores": {
+    "Allowed cores": ""
+  },
+  "Already added": {
+    "Already added": ""
   },
   "Already on that session": {
     "Already on that session": "已在該工作階段中"
@@ -586,6 +769,9 @@
   },
   "Alt + Shift": {
     "Alt + Shift": ""
+  },
+  "Alt + Shift shortcuts in apps and keybinds stop working.": {
+    "Alt + Shift shortcuts in apps and keybinds stop working.": ""
   },
   "Alternative (OR)": {
     "Alternative (OR)": "替代 (OR)"
@@ -635,23 +821,26 @@
   "Anchor": {
     "Anchor": ""
   },
-  "Animation duration": {
-    "Animation duration": ""
-  },
   "Animation style": {
     "Animation style": ""
   },
   "Animations": {
     "Animations": ""
   },
+  "Animations and motion": {
+    "Animations and motion": ""
+  },
+  "Annotate region captures": {
+    "Annotate region captures": ""
+  },
+  "Anonymous": {
+    "Anonymous": ""
+  },
   "Anonymous Identity": {
     "Anonymous Identity": "匿名身份"
   },
   "Anonymous Identity (optional)": {
     "Anonymous Identity (optional)": "匿名身分 (可選)"
-  },
-  "Another Aqueous operation is in progress.": {
-    "Another Aqueous operation is in progress.": ""
   },
   "Any window": {
     "Any window": "任意視窗"
@@ -677,8 +866,14 @@
   "App actions": {
     "App actions": ""
   },
+  "App color": {
+    "App color": ""
+  },
   "App customizations": {
     "App customizations": ""
+  },
+  "App icon style": {
+    "App icon style": ""
   },
   "App launcher": {
     "App launcher": ""
@@ -758,20 +953,20 @@
   "Apps that capture the keyboard can block it": {
     "Apps that capture the keyboard can block it": ""
   },
+  "Apps that register global shortcuts appear here.": {
+    "Apps that register global shortcuts appear here.": ""
+  },
   "Apps with notification popups muted. Unmute or delete to remove.": {
     "Apps with notification popups muted. Unmute or delete to remove.": "已靜音通知彈出視窗的應用程式。解除靜音或刪除以移除。"
-  },
-  "Aqueous cursor": {
-    "Aqueous cursor": ""
-  },
-  "Aqueous typography": {
-    "Aqueous typography": ""
   },
   "Arc extender": {
     "Arc extender": ""
   },
-  "Architecture": {
-    "Architecture": "架構"
+  "Arch": {
+    "Arch": ""
+  },
+  "Archive": {
+    "Archive": ""
   },
   "Archive manager": {
     "Archive manager": ""
@@ -782,14 +977,26 @@
   "Arguments": {
     "Arguments": ""
   },
+  "Arrange dock items": {
+    "Arrange dock items": ""
+  },
   "Arrangement": {
     "Arrangement": ""
   },
   "Arrangement, resolution, scale, profiles": {
     "Arrangement, resolution, scale, profiles": ""
   },
+  "Arrow": {
+    "Arrow": ""
+  },
   "Artwork": {
     "Artwork": ""
+  },
+  "Asleep": {
+    "Asleep": ""
+  },
+  "At least one group must remain selected": {
+    "At least one group must remain selected": ""
   },
   "At least one output must remain enabled": {
     "At least one output must remain enabled": "至少一個輸出必須保持啟用"
@@ -805,6 +1012,9 @@
   },
   "Audio": {
     "Audio": "音訊"
+  },
+  "Audio & playback": {
+    "Audio & playback": ""
   },
   "Audio Codec": {
     "Audio Codec": "音訊編解碼器"
@@ -896,6 +1106,9 @@
   "Auto follows bar spacing, Off keeps your %1 config": {
     "Auto follows bar spacing, Off keeps your %1 config": ""
   },
+  "Auto height": {
+    "Auto height": ""
+  },
   "Auto location": {
     "Auto location": ""
   },
@@ -956,6 +1169,9 @@
   "Autoconnect enabled": {
     "Autoconnect enabled": "自動連線啟用"
   },
+  "Automatic DNS": {
+    "Automatic DNS": ""
+  },
   "Automatic control": {
     "Automatic control": ""
   },
@@ -964,6 +1180,9 @@
   },
   "Automatic placement": {
     "Automatic placement": ""
+  },
+  "Automatic routes": {
+    "Automatic routes": ""
   },
   "Automatically enable while screen sharing": {
     "Automatically enable while screen sharing": ""
@@ -998,8 +1217,14 @@
   "Available networks": {
     "Available networks": ""
   },
+  "Available to all users": {
+    "Available to all users": ""
+  },
   "Avatar ring": {
     "Avatar ring": ""
+  },
+  "Avoid open popouts": {
+    "Avoid open popouts": ""
   },
   "Backend": {
     "Backend": "後端"
@@ -1030,6 +1255,9 @@
   },
   "Backlight device": {
     "Backlight device": "背光裝置"
+  },
+  "Balance": {
+    "Balance": ""
   },
   "Balance power and performance": {
     "Balance power and performance": "平衡電源與效能"
@@ -1073,6 +1301,9 @@
   "Bars": {
     "Bars": ""
   },
+  "Base clock": {
+    "Base clock": ""
+  },
   "Battery": {
     "Battery": "電池"
   },
@@ -1099,6 +1330,15 @@
   },
   "Behavior": {
     "Behavior": "行為"
+  },
+  "Bento style only": {
+    "Bento style only": ""
+  },
+  "Best match": {
+    "Best match": ""
+  },
+  "Bind keys to region, screen, window and scroll captures": {
+    "Bind keys to region, screen, window and scroll captures": ""
   },
   "Bind the %1 IPC action in your compositor config.": {
     "Bind the %1 IPC action in your compositor config.": ""
@@ -1154,6 +1394,9 @@
   "Blur against the wallpaper even with xray off": {
     "Blur against the wallpaper even with xray off": ""
   },
+  "Blur follows opacity": {
+    "Blur follows opacity": ""
+  },
   "Blur layer": {
     "Blur layer": ""
   },
@@ -1166,6 +1409,9 @@
   "Blurred surfaces show the wallpaper, not the windows beneath": {
     "Blurred surfaces show the wallpaper, not the windows beneath": ""
   },
+  "Board": {
+    "Board": ""
+  },
   "Body": {
     "Body": "主體"
   },
@@ -1174,6 +1420,15 @@
   },
   "Body font size": {
     "Body font size": ""
+  },
+  "Bold": {
+    "Bold": ""
+  },
+  "Bold Italic": {
+    "Bold Italic": ""
+  },
+  "Boot": {
+    "Boot": ""
   },
   "Boot entry changed. Remove it and add it again.": {
     "Boot entry changed. Remove it and add it again.": ""
@@ -1196,6 +1451,9 @@
   "Both": {
     "Both": ""
   },
+  "Both Shift keys": {
+    "Both Shift keys": ""
+  },
   "Bottom": {
     "Bottom": "下方"
   },
@@ -1211,6 +1469,27 @@
   "Bottom section": {
     "Bottom section": ""
   },
+  "Bounce": {
+    "Bounce": ""
+  },
+  "Brackets": {
+    "Brackets": ""
+  },
+  "Break history and previews": {
+    "Break history and previews": ""
+  },
+  "Break plan": {
+    "Break plan": ""
+  },
+  "Break plans and schedule": {
+    "Break plans and schedule": ""
+  },
+  "Break reminders": {
+    "Break reminders": ""
+  },
+  "Break schedule": {
+    "Break schedule": ""
+  },
   "Bright": {
     "Bright": ""
   },
@@ -1222,6 +1501,9 @@
   },
   "Brightness control not available": {
     "Brightness control not available": "亮度控制不可用"
+  },
+  "Brightness step": {
+    "Brightness step": ""
   },
   "Brightness style": {
     "Brightness style": ""
@@ -1262,23 +1544,32 @@
   "Built-in plugins": {
     "Built-in plugins": ""
   },
+  "Busy": {
+    "Busy": ""
+  },
   "Button areas": {
     "Button areas": ""
   },
   "Button color": {
     "Button color": ""
   },
+  "CA certificate": {
+    "CA certificate": ""
+  },
   "CPU": {
     "CPU": "CPU"
   },
-  "CPU graph": {
-    "CPU graph": ""
+  "CPU clock speed": {
+    "Clock": ""
   },
   "CPU temperature": {
     "CPU temperature": ""
   },
   "CPU temperature display": {
     "CPU temperature display": "CPU 溫度顯示"
+  },
+  "CPU time": {
+    "CPU time": ""
   },
   "CPU usage": {
     "CPU usage": ""
@@ -1304,6 +1595,12 @@
   "CUPS printers, jobs and classes": {
     "CUPS printers, jobs and classes": ""
   },
+  "Cable errors": {
+    "Cable errors": ""
+  },
+  "Cached": {
+    "Cached": ""
+  },
   "Calendar": {
     "Calendar": "日曆"
   },
@@ -1321,6 +1618,15 @@
   },
   "Canceled": {
     "Canceled": "已取消"
+  },
+  "Candidate list": {
+    "Candidate list": ""
+  },
+  "Candidates per page": {
+    "Candidates per page": ""
+  },
+  "Cannot delete the active profile": {
+    "Cannot delete the active profile": ""
   },
   "Cannot delete the only administrator": {
     "Cannot delete the only administrator": "無法刪除唯一的管理員"
@@ -1355,6 +1661,15 @@
   "Caps lock": {
     "Caps lock": ""
   },
+  "Capture": {
+    "Capture": ""
+  },
+  "Card": {
+    "Card": ""
+  },
+  "Card backgrounds": {
+    "Card backgrounds": ""
+  },
   "Cards": {
     "Cards": ""
   },
@@ -1382,6 +1697,9 @@
   "Center Tiling": {
     "Center Tiling": "居中平鋪"
   },
+  "Center dragged windows": {
+    "Center dragged windows": ""
+  },
   "Center section": {
     "Center section": ""
   },
@@ -1397,14 +1715,44 @@
   "Change Volume": {
     "Change Volume": "調整音量"
   },
+  "Change shape": {
+    "Change shape": ""
+  },
+  "Change where an activity sits, what it shows when collapsed and what a click opens": {
+    "Change where an activity sits, what it shows when collapsed and what a click opens": ""
+  },
+  "Changes display brightness": {
+    "Changes display brightness": ""
+  },
+  "Changes player volume": {
+    "Changes player volume": ""
+  },
   "Changes save to %1": {
     "Changes save to %1": ""
+  },
+  "Changes song": {
+    "Changes song": ""
+  },
+  "Changes volume": {
+    "Changes volume": ""
   },
   "Changes volume and audio devices": {
     "Changes volume and audio devices": ""
   },
+  "Changes volume, or brightness over its icon": {
+    "Changes volume, or brightness over its icon": ""
+  },
+  "Changes volume, or microphone and brightness over their icons": {
+    "Changes volume, or microphone and brightness over their icons": ""
+  },
+  "Changes volume, or microphone over its icon": {
+    "Changes volume, or microphone over its icon": ""
+  },
   "Channel": {
     "Channel": "頻道"
+  },
+  "Channels": {
+    "Channels": ""
   },
   "Charge Limit Reached": {
     "Charge Limit Reached": ""
@@ -1426,6 +1774,9 @@
   },
   "Chart": {
     "Chart": ""
+  },
+  "Chassis": {
+    "Chassis": ""
   },
   "Cheatsheet": {
     "Cheatsheet": ""
@@ -1480,6 +1831,9 @@
   },
   "Choose colors from palette": {
     "Choose colors from palette": "從調色盤選擇顏色"
+  },
+  "Choose screenshot folder": {
+    "Choose screenshot folder": ""
   },
   "Choose wallpaper folder": {
     "Choose wallpaper folder": ""
@@ -1544,6 +1898,9 @@
   "Click Import to add a %1 or %2 file": {
     "Click Import to add a %1 or %2 file": ""
   },
+  "Click action": {
+    "Click action": ""
+  },
   "Click actions": {
     "Click actions": ""
   },
@@ -1555,6 +1912,9 @@
   },
   "Click through": {
     "Click through": ""
+  },
+  "Click to add, or drag into place": {
+    "Click to add, or drag into place": ""
   },
   "Click to capture": {
     "Click to capture": "點擊擷取"
@@ -1574,8 +1934,17 @@
   "Clicking a window in a special workspace opens that workspace": {
     "Clicking a window in a special workspace opens that workspace": ""
   },
+  "Clicking a workspace from another display moves it to the display of the bar you clicked": {
+    "Clicking a workspace from another display moves it to the display of the bar you clicked": ""
+  },
+  "Clicking or hovering the home face opens this tab": {
+    "Clicking or hovering the home face opens this tab": ""
+  },
   "Clicks on empty bar space reach the windows below": {
     "Clicks on empty bar space reach the windows below": ""
+  },
+  "Client certificate": {
+    "Client certificate": ""
   },
   "Client fullscreen state": {
     "Client fullscreen state": ""
@@ -1616,6 +1985,9 @@
   "Clocks, monitors, plugins": {
     "Clocks, monitors, plugins": ""
   },
+  "Cloned MAC address": {
+    "Cloned MAC address": ""
+  },
   "Close Active Window": {
     "Close Active Window": ""
   },
@@ -1628,14 +2000,26 @@
   "Close on window focus": {
     "Close on window focus": ""
   },
+  "Clover": {
+    "Clover": ""
+  },
   "Codec switched successfully": {
     "Codec switched successfully": ""
   },
   "Codec switching is unavailable. WirePlumber wpexec was not found.": {
     "Codec switching is unavailable. WirePlumber wpexec was not found.": ""
   },
+  "Codename": {
+    "Codename": ""
+  },
   "Collapse": {
     "Collapse": ""
+  },
+  "Collapsed background": {
+    "Collapsed background": ""
+  },
+  "Collapsed content": {
+    "Collapsed content": ""
   },
   "Color %1 copied": {
     "Color %1 copied": "顏色 %1 已複製"
@@ -1703,6 +2087,9 @@
   "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": {
     "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": "以逗號分隔要隱藏的會話名稱列表。用斜線括起來表示正規表達式（例如，/^_.*/）。"
   },
+  "Comma-separated plugin or IPC source IDs that never show here": {
+    "Comma-separated plugin or IPC source IDs that never show here": ""
+  },
   "Command": {
     "Command": "指令"
   },
@@ -1711,6 +2098,9 @@
   },
   "Commands": {
     "Commands": "指令"
+  },
+  "Committed": {
+    "Committed": ""
   },
   "Community": {
     "Community": ""
@@ -1724,6 +2114,9 @@
   "Compact mode": {
     "Compact mode": ""
   },
+  "Compare": {
+    "Compare": ""
+  },
   "Completed": {
     "Completed": "已完成"
   },
@@ -1736,11 +2129,20 @@
   "Compositor and shell key bindings": {
     "Compositor and shell key bindings": ""
   },
+  "Compositor animations": {
+    "Compositor animations": ""
+  },
+  "Compression": {
+    "Compression": ""
+  },
   "Config Format": {
     "Config Format": "配置格式"
   },
   "Config action: %1": {
     "Config action: %1": "組態動作：%1"
+  },
+  "Config files DMS writes, stop managing": {
+    "Config files DMS writes, stop managing": ""
   },
   "Config validation failed": {
     "Config validation failed": "配置驗證失敗"
@@ -1750,9 +2152,6 @@
   },
   "Configuration activated": {
     "Configuration activated": "配置已啟動"
-  },
-  "Configuration changed. Refresh to continue.": {
-    "Configuration changed. Refresh to continue.": ""
   },
   "Configuration will be preserved when this display reconnects": {
     "Configuration will be preserved when this display reconnects": "此顯示器重新連線時將保留配置"
@@ -1784,6 +2183,9 @@
   "Confirm password": {
     "Confirm password": "確認密碼"
   },
+  "Confirm region": {
+    "Confirm region": ""
+  },
   "Confirmation": {
     "Confirmation": ""
   },
@@ -1808,6 +2210,9 @@
   "Connected Device": {
     "Connected Device": "已連線裝置"
   },
+  "Connected popouts": {
+    "Connected popouts": ""
+  },
   "Connected to %1": {
     "Connected to %1": "已連接至 %1"
   },
@@ -1820,17 +2225,29 @@
   "Connecting...": {
     "Connecting...": "連線中..."
   },
+  "Connection": {
+    "Connection": ""
+  },
   "Connection failed": {
     "Connection failed": "連線失敗"
   },
+  "Connections": {
+    "Connections": ""
+  },
   "Connections and autoconnect": {
     "Connections and autoconnect": ""
+  },
+  "Connectivity checking": {
+    "Connectivity checking": ""
   },
   "Connects to the internet": {
     "Connects to the internet": ""
   },
   "Consumes the key only when a dispatcher runs": {
     "Consumes the key only when a dispatcher runs": ""
+  },
+  "Container": {
+    "Container": ""
   },
   "Container saturation": {
     "Container saturation": ""
@@ -1841,6 +2258,9 @@
   "Content": {
     "Content": "內容"
   },
+  "Context switches": {
+    "Context switches": ""
+  },
   "Contrast": {
     "Contrast": "對比"
   },
@@ -1849,6 +2269,9 @@
   },
   "Control Center": {
     "Control Center": "控制台"
+  },
+  "Control group": {
+    "Control group": ""
   },
   "Controls": {
     "Controls": ""
@@ -1859,6 +2282,12 @@
   "Convert to DMS": {
     "Convert to DMS": "轉換為 DMS"
   },
+  "Convertible": {
+    "Convertible": ""
+  },
+  "Cookie": {
+    "Cookie": ""
+  },
   "Cooldown": {
     "Cooldown": "冷卻時間"
   },
@@ -1868,6 +2297,9 @@
   "Copied!": {
     "Copied!": "已複製!"
   },
+  "Copies the saved file too, so terminals paste its path": {
+    "Copies the saved file too, so terminals paste its path": ""
+  },
   "Copies the screenshot to the clipboard": {
     "Copies the screenshot to the clipboard": ""
   },
@@ -1876,6 +2308,9 @@
   },
   "Copy %1": {
     "Copy %1": ""
+  },
+  "Copy App ID": {
+    "Copy App ID": ""
   },
   "Copy Full Command": {
     "Copy Full Command": "複製完整指令"
@@ -1892,8 +2327,29 @@
   "Copy Text": {
     "Copy Text": "複製文字"
   },
+  "Copy Title": {
+    "Copy Title": ""
+  },
+  "Copy as file": {
+    "Copy as file": ""
+  },
+  "Copy report": {
+    "Copy report": ""
+  },
+  "Copy summary": {
+    "Copy summary": ""
+  },
   "Copy target (%1)": {
     "Copy target (%1)": ""
+  },
+  "Copy to clipboard": {
+    "Copy to clipboard": ""
+  },
+  "Core clock": {
+    "Core clock": ""
+  },
+  "Cores": {
+    "Cores": ""
   },
   "Corner radius": {
     "Corner radius": ""
@@ -1961,17 +2417,14 @@
   "Critical threshold": {
     "Critical threshold": ""
   },
-  "Ctrl + Shift": {
-    "Ctrl + Shift": ""
+  "Critical warning": {
+    "Critical warning": ""
   },
   "Ctrl+%1 is used for password editing": {
     "Ctrl+%1 is used for password editing": ""
   },
   "Current": {
     "Current": "目前"
-  },
-  "Current (%1)": {
-    "Current (%1)": ""
   },
   "Current Items": {
     "Current Items": "目前項目"
@@ -1984,6 +2437,9 @@
   },
   "Current display": {
     "Current display": ""
+  },
+  "Current pending sectors": {
+    "Current pending sectors": ""
   },
   "Current period": {
     "Current period": ""
@@ -2009,14 +2465,11 @@
   "Cursor": {
     "Cursor": ""
   },
-  "Cursor Size": {
-    "Cursor Size": "游標大小"
-  },
-  "Cursor Theme": {
-    "Cursor Theme": "游標主題"
-  },
   "Cursor auto-hide timeout": {
     "Cursor auto-hide timeout": ""
+  },
+  "Cursor theme not installed": {
+    "Cursor theme not installed": ""
   },
   "Curve": {
     "Curve": "曲線"
@@ -2069,8 +2522,17 @@
   "Custom update command": {
     "Custom update command": "自訂更新指令"
   },
+  "Custom, based on %1": {
+    "Custom, based on %1": ""
+  },
   "Customizable empty space": {
     "Customizable empty space": "可自訂空白空間"
+  },
+  "Cut": {
+    "Cut": ""
+  },
+  "Cycles open windows": {
+    "Cycles open windows": ""
   },
   "DDC/CI monitor": {
     "DDC/CI monitor": "DDC/CI 顯示器"
@@ -2114,14 +2576,20 @@
   "DMS stops drawing wallpapers on every display": {
     "DMS stops drawing wallpapers on every display": ""
   },
-  "DMS uses the font family, weight and scale. Exact face, slant, width and separately scaled bars may differ.": {
-    "DMS uses the font family, weight and scale. Exact face, slant, width and separately scaled bars may differ.": ""
+  "DMS will then manage %1 animations and override animation settings in your config.": {
+    "DMS will then manage %1 animations and override animation settings in your config.": ""
+  },
+  "Daemon": {
+    "Daemon": ""
   },
   "Daily": {
     "Daily": "每日"
   },
   "Daily limit": {
     "Daily limit": ""
+  },
+  "Daily limit, app limits, history": {
+    "Daily limit, app limits, history": ""
   },
   "Daily screen time limit reached": {
     "Daily screen time limit reached": ""
@@ -2156,8 +2624,20 @@
   "Darkest": {
     "Darkest": ""
   },
+  "Dash card": {
+    "Dash card": ""
+  },
+  "Dash tab": {
+    "Dash tab": ""
+  },
   "Dashboard": {
     "Dashboard": ""
+  },
+  "Dashboard opens to": {
+    "Dashboard opens to": ""
+  },
+  "Dashboard tabs": {
+    "Dashboard tabs": ""
   },
   "Date": {
     "Date": ""
@@ -2195,11 +2675,17 @@
   "Daytime": {
     "Daytime": "白天"
   },
+  "Deactivate input method": {
+    "Deactivate input method": ""
+  },
   "Deck": {
     "Deck": "Deck"
   },
   "Declared by the author, not enforced": {
     "Declared by the author, not enforced": ""
+  },
+  "Decrease font size": {
+    "Decrease font size": ""
   },
   "Default": {
     "Default": "預設"
@@ -2297,6 +2783,9 @@
   "Description": {
     "Description": "描述"
   },
+  "Desktop": {
+    "Desktop": ""
+  },
   "Desktop Entry": {
     "Desktop Entry": "桌面項目"
   },
@@ -2308,6 +2797,9 @@
   },
   "Desktop widgets": {
     "Desktop widgets": ""
+  },
+  "Details": {
+    "Details": ""
   },
   "Details for \"%1": {
     "Details for \"%1\"": "「%1」的詳細資訊"
@@ -2336,6 +2828,9 @@
   "Did you mean": {
     "Did you mean": ""
   },
+  "Different length": {
+    "Different length": ""
+  },
   "Digital": {
     "Digital": "數位"
   },
@@ -2344,9 +2839,6 @@
   },
   "Dim": {
     "Dim": ""
-  },
-  "Direct path to a .xkb keymap file. Overrides layouts/variants above.": {
-    "Direct path to a .xkb keymap file. Overrides layouts/variants above.": ""
   },
   "Direction": {
     "Direction": ""
@@ -2360,8 +2852,23 @@
   "Directory": {
     "Directory": ""
   },
+  "Disable": {
+    "Disable": ""
+  },
+  "Disable %1?": {
+    "Disable %1?": ""
+  },
+  "Disable All": {
+    "Disable All": ""
+  },
+  "Disable TLS 1.3": {
+    "Disable TLS 1.3": ""
+  },
   "Disable autoconnect": {
     "Disable autoconnect": ""
+  },
+  "Disable card": {
+    "Disable card": ""
   },
   "Disable output": {
     "Disable output": ""
@@ -2372,11 +2879,17 @@
   "Disable while typing": {
     "Disable while typing": ""
   },
+  "Disable wireless radios": {
+    "Disable wireless radios": ""
+  },
   "Disable with external mouse": {
     "Disable with external mouse": ""
   },
   "Disabled": {
     "Disabled": "已停用"
+  },
+  "Disabled (%1)": {
+    "Disabled (%1)": ""
   },
   "Disabled by Auto": {
     "Disabled by Auto": ""
@@ -2384,11 +2897,14 @@
   "Disabled by Click through": {
     "Disabled by Click through": ""
   },
+  "Disabled by Connected popouts": {
+    "Disabled by Connected popouts": ""
+  },
   "Disabled by Frame Mode": {
     "Disabled by Frame Mode": "已由框架模式停用"
   },
-  "Disabling WiFi...": {
-    "Disabling WiFi...": "正在停用 Wi-Fi..."
+  "Disabling Wi-Fi...": {
+    "Disabling Wi-Fi...": ""
   },
   "Disabling auto-login on startup...": {
     "Disabling auto-login on startup...": ""
@@ -2402,9 +2918,6 @@
   "Discard": {
     "Discard": "捨棄"
   },
-  "Discard draft and reload": {
-    "Discard draft and reload": ""
-  },
   "Discharging": {
     "Discharging": "放電中"
   },
@@ -2414,8 +2927,8 @@
   "Disconnected": {
     "Disconnected": "已斷開連接"
   },
-  "Disconnected from WiFi": {
-    "Disconnected from WiFi": "已中斷 WiFi 連線"
+  "Disconnected from Wi-Fi": {
+    "Disconnected from Wi-Fi": ""
   },
   "Discover community plugins. Review their code before installing, and audit changes before updating.": {
     "Discover community plugins. Review their code before installing, and audit changes before updating.": ""
@@ -2426,14 +2939,17 @@
   "Disk": {
     "Disk": "硬碟"
   },
-  "Disk I/O": {
-    "Disk I/O": "磁碟I/O"
+  "Disk read": {
+    "Disk read": ""
   },
   "Disk usage": {
     "Disk usage": ""
   },
   "Disk usage format": {
     "Disk usage format": ""
+  },
+  "Disk write": {
+    "Disk write": ""
   },
   "Disks": {
     "Disks": "磁碟"
@@ -2504,6 +3020,9 @@
   "Displays, taskbar, auto-hide": {
     "Displays, taskbar, auto-hide": ""
   },
+  "Dissolve folder": {
+    "Dissolve folder": ""
+  },
   "Distribution": {
     "Distribution": "發行版"
   },
@@ -2543,8 +3062,8 @@
   "Documents": {
     "Documents": "文件"
   },
-  "Domain (optional)": {
-    "Domain (optional)": "網域 (可選)"
+  "Does not fit here. Drag to another spot.": {
+    "Does not fit here. Drag to another spot.": ""
   },
   "Dominant": {
     "Dominant": ""
@@ -2570,6 +3089,9 @@
   "Down": {
     "Down": ""
   },
+  "Download": {
+    "Download": ""
+  },
   "Drag": {
     "Drag": ""
   },
@@ -2591,8 +3113,14 @@
   "Drag to move, click to open activities": {
     "Drag to move, click to open activities": ""
   },
+  "Drag widgets in, or click one to add it": {
+    "Drag widgets in, or click one to add it": ""
+  },
   "Dragged displays line up with neighboring edges without overlapping": {
     "Dragged displays line up with neighboring edges without overlapping": ""
+  },
+  "Draw, highlight and add text on a region before it is saved": {
+    "Draw, highlight and add text on a region before it is saved": ""
   },
   "Driver": {
     "Driver": "驅動程式"
@@ -2618,6 +3146,9 @@
   "Duo": {
     "Duo": ""
   },
+  "Duplex": {
+    "Duplex": ""
+  },
   "Duplicate": {
     "Duplicate": "複製"
   },
@@ -2627,8 +3158,8 @@
   "Dusk (Astronomical Twilight)": {
     "Dusk (Astronomical Twilight)": "黃昏 (天文暮光)"
   },
-  "Dusk (Civil Twighlight)": {
-    "Dusk (Civil Twighlight)": "黃昏 (民用暮光)"
+  "Dusk (Civil Twilight)": {
+    "Dusk (Civil Twilight)": ""
   },
   "Dusk (Nautical Twilight)": {
     "Dusk (Nautical Twilight)": "黃昏 (航海暮光)"
@@ -2644,6 +3175,12 @@
   },
   "Dux Greeter docs": {
     "Dux Greeter docs": ""
+  },
+  "Dux Icons tile style option, a near-gray tint of the app's color": {
+    "Muted": ""
+  },
+  "Dux app tone": {
+    "Dux app tone": ""
   },
   "Dwindle": {
     "Dwindle": ""
@@ -2678,6 +3215,9 @@
   "Edge": {
     "Edge": ""
   },
+  "Edge Match": {
+    "Edge Match": ""
+  },
   "Edge around popups and modals": {
     "Edge around popups and modals": ""
   },
@@ -2707,6 +3247,9 @@
   },
   "Edit event": {
     "Edit event": ""
+  },
+  "Edit layout": {
+    "Edit layout": ""
   },
   "Edit mode": {
     "Edit mode": ""
@@ -2738,6 +3281,9 @@
   "Education": {
     "Education": "教育"
   },
+  "Elevated": {
+    "Elevated": ""
+  },
   "Empty": {
     "Empty": "空白"
   },
@@ -2750,11 +3296,14 @@
   "Empty placeholders fill the switcher up to the count": {
     "Empty placeholders fill the switcher up to the count": ""
   },
-  "Enable Wi-Fi before starting the hotspot.": {
-    "Enable Wi-Fi before starting the hotspot.": ""
+  "Empty space": {
+    "Empty space": ""
   },
   "Enable autoconnect": {
     "Enable autoconnect": ""
+  },
+  "Enable card": {
+    "Enable card": ""
   },
   "Enable plugin to access settings": {
     "Enable plugin to access settings": ""
@@ -2765,8 +3314,8 @@
   "Enabled": {
     "Enabled": "已啟用"
   },
-  "Enabling WiFi...": {
-    "Enabling WiFi...": "正在啟用 Wi-Fi..."
+  "Enabling Wi-Fi...": {
+    "Enabling Wi-Fi...": ""
   },
   "Enabling cellular...": {
     "Enabling cellular...": ""
@@ -2776,6 +3325,12 @@
   },
   "End must be after start": {
     "End must be after start": ""
+  },
+  "End process tree": {
+    "End process tree": ""
+  },
+  "Endpoint": {
+    "Endpoint": ""
   },
   "Enter 6-digit passkey": {
     "Enter 6-digit passkey": "輸入 6 位密碼"
@@ -2800,6 +3355,9 @@
   },
   "Enter custom top bar format (e.g., ddd MMM d)": {
     "Enter custom top bar format (e.g., ddd MMM d)": "自訂頂部欄的日期格式 (例: ddd, MMM d)"
+  },
+  "Enter edit mode on the dock to rearrange or remove items": {
+    "Enter edit mode on the dock to rearrange or remove items": ""
   },
   "Enter launch prefix (e.g., 'uwsm-app')": {
     "Enter launch prefix (e.g., 'uwsm-app')": "輸入啟動前綴（例如：「uwsm-app」）"
@@ -2837,6 +3395,9 @@
   "Environment Variables": {
     "Environment Variables": "環境變數"
   },
+  "Eraser": {
+    "Eraser": ""
+  },
   "Error": {
     "Error": "錯誤"
   },
@@ -2867,6 +3428,9 @@
   "Every hour": {
     "Every hour": "每小時"
   },
+  "Every output and input of this sound card turns off until you enable it again": {
+    "Every output and input of this sound card turns off until you enable it again": ""
+  },
   "Exact": {
     "Exact": "精確"
   },
@@ -2879,6 +3443,9 @@
   "Exclusive zone offset": {
     "Exclusive zone offset": ""
   },
+  "Executable": {
+    "Executable": ""
+  },
   "Exit node": {
     "Exit node": ""
   },
@@ -2887,6 +3454,12 @@
   },
   "Expand by default": {
     "Expand by default": ""
+  },
+  "Expanded background": {
+    "Expanded background": ""
+  },
+  "Expanded opacity": {
+    "Expanded opacity": ""
   },
   "Expansion mode": {
     "Expansion mode": ""
@@ -2903,6 +3476,9 @@
   "Exponential": {
     "Exponential": "指數"
   },
+  "Export": {
+    "Export": ""
+  },
   "Expose the arcs": {
     "Expose the arcs": ""
   },
@@ -2914,6 +3490,9 @@
   },
   "Extend battery life": {
     "Extend battery life": "延長電池續航力"
+  },
+  "Extend to screen edge": {
+    "Extend to screen edge": ""
   },
   "Extensible architecture": {
     "Extensible architecture": "可擴充架構"
@@ -2938,6 +3517,9 @@
   },
   "Fade to lock screen": {
     "Fade to lock screen": "淡出至鎖定螢幕"
+  },
+  "Fades content at the top and bottom of scrollable views": {
+    "Fades content at the top and bottom of scrollable views": ""
   },
   "Fades the screen out first. Input during the fade cancels it": {
     "Fades the screen out first. Input during the fade cancels it": ""
@@ -2966,6 +3548,12 @@
   "Failed to change display power": {
     "Failed to change display power": ""
   },
+  "Failed to change priority of %1": {
+    "Failed to change priority of %1": ""
+  },
+  "Failed to check connectivity": {
+    "Failed to check connectivity": ""
+  },
   "Failed to configure hotspot": {
     "Failed to configure hotspot": ""
   },
@@ -2990,6 +3578,9 @@
   "Failed to delete printer": {
     "Failed to delete printer": "無法刪除印表機"
   },
+  "Failed to delete profile": {
+    "Failed to delete profile": ""
+  },
   "Failed to disable job acceptance": {
     "Failed to disable job acceptance": "無法停用工作接受"
   },
@@ -2999,14 +3590,11 @@
   "Failed to disable plugin: %1": {
     "Failed to disable plugin: %1": "停用外掛程式失敗：%1"
   },
-  "Failed to disconnect VPN": {
-    "Failed to disconnect VPN": "無法斷開 VPN"
+  "Failed to disconnect": {
+    "Failed to disconnect": ""
   },
-  "Failed to disconnect VPNs": {
-    "Failed to disconnect VPNs": "無法斷開 VPN"
-  },
-  "Failed to disconnect WiFi": {
-    "Failed to disconnect WiFi": "無法斷開 WiFi"
+  "Failed to duplicate %1": {
+    "Failed to duplicate %1": ""
   },
   "Failed to empty trash": {
     "Failed to empty trash": "清空垃圾桶失敗"
@@ -3014,8 +3602,8 @@
   "Failed to enable IP location": {
     "Failed to enable IP location": "無法啟用 IP 位置"
   },
-  "Failed to enable WiFi": {
-    "Failed to enable WiFi": "無法啟用 WiFi"
+  "Failed to enable Wi-Fi": {
+    "Failed to enable Wi-Fi": ""
   },
   "Failed to enable job acceptance": {
     "Failed to enable job acceptance": "無法啟用工作接受"
@@ -3026,14 +3614,26 @@
   "Failed to enable plugin: %1": {
     "Failed to enable plugin: %1": ""
   },
+  "Failed to export": {
+    "Failed to export": ""
+  },
+  "Failed to export profile": {
+    "Failed to export profile": ""
+  },
   "Failed to extract theme": {
     "Failed to extract theme": ""
   },
   "Failed to fetch network QR code: %1": {
     "Failed to fetch network QR code: %1": "擷取網路 QR 碼失敗：%1"
   },
+  "Failed to forget %1": {
+    "Failed to forget %1": ""
+  },
   "Failed to generate QR code: %1": {
     "Failed to generate QR code: %1": ""
+  },
+  "Failed to generate key": {
+    "Failed to generate key": ""
   },
   "Failed to generate systemd override": {
     "Failed to generate systemd override": "產生 systemd 覆蓋檔失敗"
@@ -3044,6 +3644,9 @@
   "Failed to import VPN": {
     "Failed to import VPN": "匯入 VPN 失敗"
   },
+  "Failed to import profile": {
+    "Failed to import profile": ""
+  },
   "Failed to load VPN config": {
     "Failed to load VPN config": "載入 VPN 設定失敗"
   },
@@ -3053,9 +3656,6 @@
   "Failed to load clipboard entry": {
     "Failed to load clipboard entry": ""
   },
-  "Failed to load keybinds": {
-    "Failed to load keybinds": ""
-  },
   "Failed to load settings": {
     "Failed to load settings": ""
   },
@@ -3064,6 +3664,9 @@
   },
   "Failed to parse %1": {
     "Failed to parse %1": ""
+  },
+  "Failed to pause %1": {
+    "Failed to pause %1": ""
   },
   "Failed to pause printer": {
     "Failed to pause printer": "無法暫停印表機"
@@ -3092,11 +3695,17 @@
   "Failed to remove keybind": {
     "Failed to remove keybind": "移除按鍵綁定失敗"
   },
+  "Failed to restart %1": {
+    "Failed to restart %1": ""
+  },
   "Failed to restart audio system": {
     "Failed to restart audio system": "無法重新啟動音訊系統"
   },
   "Failed to restart job": {
     "Failed to restart job": "無法重新啟動工作"
+  },
+  "Failed to resume %1": {
+    "Failed to resume %1": ""
   },
   "Failed to resume printer": {
     "Failed to resume printer": "印表機恢復失敗"
@@ -3125,8 +3734,14 @@
   "Failed to save profile": {
     "Failed to save profile": "儲存設定檔失敗"
   },
+  "Failed to save screenshot": {
+    "Failed to save screenshot": ""
+  },
   "Failed to set brightness": {
     "Failed to set brightness": "無法設定亮度"
+  },
+  "Failed to set network preference": {
+    "Failed to set network preference": ""
   },
   "Failed to set next boot entry": {
     "Failed to set next boot entry": ""
@@ -3146,9 +3761,6 @@
   "Failed to set profile image": {
     "Failed to set profile image": "無法設定個人資料圖片"
   },
-  "Failed to set profile image: %1": {
-    "Failed to set profile image: %1": "無法設定個人檔案圖片：%1"
-  },
   "Failed to start connection to %1": {
     "Failed to start connection to %1": "無法啟動連線至 %1"
   },
@@ -3167,14 +3779,17 @@
   "Failed to switch port": {
     "Failed to switch port": ""
   },
+  "Failed to toggle airplane mode": {
+    "Failed to toggle airplane mode": ""
+  },
   "Failed to toggle cellular": {
     "Failed to toggle cellular": ""
   },
+  "Failed to unlock": {
+    "Failed to unlock": ""
+  },
   "Failed to unpin entry": {
     "Failed to unpin entry": "無法解除釘選項目"
-  },
-  "Failed to update %1: %2": {
-    "Failed to update %1: %2": ""
   },
   "Failed to update VPN": {
     "Failed to update VPN": "更新 VPN 失敗"
@@ -3184,6 +3799,9 @@
   },
   "Failed to update clipboard": {
     "Failed to update clipboard": "更新剪貼簿失敗"
+  },
+  "Failed to update connectivity checking": {
+    "Failed to update connectivity checking": ""
   },
   "Failed to write autostart entry": {
     "Failed to write autostart entry": "寫入自動啟動項目失敗"
@@ -3202,6 +3820,9 @@
   },
   "Family": {
     "Family": ""
+  },
+  "Fan": {
+    "Fan": ""
   },
   "Featured plugin": {
     "Featured plugin": ""
@@ -3230,8 +3851,14 @@
   "File the command writes; leave empty to read stdout": {
     "File the command writes; leave empty to read stdout": ""
   },
+  "File-backed": {
+    "File-backed": ""
+  },
   "Files": {
     "Files": "檔案"
+  },
+  "Files & folders": {
+    "Files & folders": ""
   },
   "Filesystem usage monitoring": {
     "Filesystem usage monitoring": "檔案系統使用量監控"
@@ -3287,6 +3914,12 @@
   "Fires with any modifiers held": {
     "Fires with any modifiers held": ""
   },
+  "Firewall zone": {
+    "Firewall zone": ""
+  },
+  "Firmware": {
+    "Firmware": ""
+  },
   "Firmware setup": {
     "Firmware setup": ""
   },
@@ -3308,8 +3941,14 @@
   "Fixed": {
     "Fixed": ""
   },
+  "Fixed height": {
+    "Fixed height": ""
+  },
   "Flat": {
     "Flat": ""
+  },
+  "Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.": {
+    "Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.": ""
   },
   "Flipped": {
     "Flipped": "翻轉"
@@ -3404,6 +4043,9 @@
   "Fog": {
     "Fog": "霧"
   },
+  "Folder already added": {
+    "Folder already added": ""
+  },
   "Folder, interval, daily time": {
     "Folder, interval, daily time": ""
   },
@@ -3443,9 +4085,6 @@
   "Fonts & motion": {
     "Fonts & motion": ""
   },
-  "Fonts, scale, animations": {
-    "Fonts, scale, animations": ""
-  },
   "For %1": {
     "For %1": ""
   },
@@ -3455,11 +4094,11 @@
   "For you": {
     "For you": ""
   },
+  "Force": {
+    "Force": ""
+  },
   "Force HDR": {
     "Force HDR": "強制 HDR"
-  },
-  "Force Kill (SIGKILL)": {
-    "Force Kill (SIGKILL)": "強制終止 (SIGKILL)"
   },
   "Force RGBX": {
     "Force RGBX": "強制 RGBX"
@@ -3469,6 +4108,9 @@
   },
   "Force padding": {
     "Force padding": ""
+  },
+  "Force quit": {
+    "Force quit": ""
   },
   "Force split": {
     "Force split": ""
@@ -3503,6 +4145,9 @@
   "Forgot network %1": {
     "Forgot network %1": "忘記網路 %1"
   },
+  "Form factor": {
+    "Form factor": ""
+  },
   "Format": {
     "Format": ""
   },
@@ -3527,6 +4172,9 @@
   "From %1": {
     "From %1": ""
   },
+  "From an archive or a folder. Nothing inside it is run.": {
+    "From an archive or a folder. Nothing inside it is run.": ""
+  },
   "From wallpaper": {
     "From wallpaper": ""
   },
@@ -3538,6 +4186,9 @@
   },
   "Full": {
     "Full": "全"
+  },
+  "Full SMART report": {
+    "Full SMART report": ""
   },
   "Full content": {
     "Full content": ""
@@ -3575,6 +4226,9 @@
   "GPU Monitoring": {
     "GPU Monitoring": "GPU 監控"
   },
+  "GPU hotspot temperature": {
+    "Hotspot": ""
+  },
   "GPU temperature": {
     "GPU temperature": ""
   },
@@ -3586,6 +4240,9 @@
   },
   "GTK colors applied successfully": {
     "GTK colors applied successfully": "GTK 顏色已成功套用"
+  },
+  "GTK theme": {
+    "GTK theme": ""
   },
   "GTK, Qt, portal, matugen templates": {
     "GTK, Qt, portal, matugen templates": ""
@@ -3626,11 +4283,20 @@
   "Garden": {
     "Garden": ""
   },
+  "Gateway": {
+    "Gateway": ""
+  },
   "Gaussian": {
     "Gaussian": ""
   },
+  "Gem": {
+    "Gem": ""
+  },
   "General": {
     "General": ""
+  },
+  "Generate": {
+    "Generate": ""
   },
   "Generate Theme at Startup": {
     "Generate Theme at Startup": ""
@@ -3650,11 +4316,11 @@
   "Get Started": {
     "Get Started": "開始使用"
   },
-  "Git": {
-    "Git": ""
-  },
   "Global fonts can be configured in Settings → Personalization": {
     "Global fonts can be configured in Settings → Personalization": "全域字體可在「設定 → 個人化」中配置"
+  },
+  "Global shortcuts": {
+    "Global shortcuts": ""
   },
   "Globally": {
     "Globally": ""
@@ -3671,11 +4337,17 @@
   "Goth corners": {
     "Goth corners": ""
   },
+  "Governor": {
+    "Governor": ""
+  },
   "Grant": {
     "Grant": "授與"
   },
   "Grant administrator privileges": {
     "Grant administrator privileges": "授與管理員權限"
+  },
+  "Grant permission": {
+    "Grant permission": ""
   },
   "Granted administrator privileges": {
     "Granted administrator privileges": "已授與管理員權限"
@@ -3683,11 +4355,20 @@
   "Granted greeter login access": {
     "Granted greeter login access": "已授與歡迎畫面登入存取權限"
   },
+  "Graph": {
+    "Graph": ""
+  },
   "Graph time range": {
     "Graph time range": ""
   },
   "Graphics": {
     "Graphics": "圖形"
+  },
+  "Graphics driver": {
+    "Graphics driver": ""
+  },
+  "Graphs": {
+    "Graphs": ""
   },
   "Green": {
     "Green": ""
@@ -3749,17 +4430,26 @@
   "HDR tone mapping": {
     "HDR tone mapping": ""
   },
-  "HTML copied to clipboard": {
-    "HTML copied to clipboard": "HTML 已複製到剪貼簿"
+  "Half": {
+    "Half": ""
+  },
+  "Hardware": {
+    "Hardware": ""
   },
   "Haze": {
     "Haze": ""
+  },
+  "Head load cycles": {
+    "Head load cycles": ""
   },
   "Health": {
     "Health": "健康狀態"
   },
   "Health %1": {
     "Health %1": ""
+  },
+  "Healthy": {
+    "Healthy": ""
   },
   "Heat shimmer": {
     "Heat shimmer": ""
@@ -3785,6 +4475,9 @@
   "Hex": {
     "Hex": "Hex"
   },
+  "Hexagon": {
+    "Hexagon": ""
+  },
   "Hibernate failed": {
     "Hibernate failed": "休眠失敗"
   },
@@ -3793,6 +4486,9 @@
   },
   "Hidden (%1)": {
     "Hidden (%1)": "隱藏 (%1)"
+  },
+  "Hidden activity sources": {
+    "Hidden activity sources": ""
   },
   "Hidden apps": {
     "Hidden apps": ""
@@ -3836,8 +4532,14 @@
   "Hide until typing": {
     "Hide until typing": ""
   },
+  "Hide wallpapers that don't fit the display": {
+    "Hide wallpapers that don't fit the display": ""
+  },
   "Hide when idle": {
     "Hide when idle": ""
+  },
+  "Hide when no notifications": {
+    "Hide when no notifications": ""
   },
   "Hide when no updates": {
     "Hide when no updates": ""
@@ -3869,17 +4571,23 @@
   "Higher providers take priority. Turn all off to use local lyrics only.": {
     "Higher providers take priority. Turn all off to use local lyrics only.": ""
   },
+  "Higher values flex more smoothly and cost more GPU": {
+    "Higher values flex more smoothly and cost more GPU": ""
+  },
+  "Highest": {
+    "Highest": ""
+  },
   "Highlight focused app": {
     "Highlight focused app": ""
   },
   "Highlight weekends": {
     "Highlight weekends": ""
   },
+  "Highlighter": {
+    "Highlighter": ""
+  },
   "History": {
     "History": "歷史記錄"
-  },
-  "History (%1)": {
-    "History (%1)": ""
   },
   "History cleared. %1 pinned entries kept.": {
     "History cleared. %1 pinned entries kept.": "歷史記錄已清除。保留 %1 個釘選項目。"
@@ -3901,6 +4609,9 @@
   },
   "Horizontal": {
     "Horizontal": ""
+  },
+  "Horizontal (Shift + scroll)": {
+    "Horizontal (Shift + scroll)": ""
   },
   "Horizontal offset": {
     "Horizontal offset": ""
@@ -3938,11 +4649,26 @@
   "Hourly": {
     "Hourly": "每小時"
   },
+  "Hours": {
+    "Hours": ""
+  },
   "Hover popouts": {
     "Hover popouts": ""
   },
+  "How far a wiggle tilts or a pulse grows": {
+    "How far a wiggle tilts or a pulse grows": ""
+  },
   "How far terminal colors shift toward the wallpaper color": {
     "How far terminal colors shift toward the wallpaper color": ""
+  },
+  "How long a new activity stays open before the island returns to its usual content": {
+    "How long a new activity stays open before the island returns to its usual content": ""
+  },
+  "How long before a break the heads-up appears": {
+    "How long before a break the heads-up appears": ""
+  },
+  "How long the title stays after a track change": {
+    "How long the title stays after a track change": ""
   },
   "Hue": {
     "Hue": ""
@@ -3962,20 +4688,27 @@
   "Hyprland Options": {
     "Hyprland Options": "Hyprland 選項"
   },
-  "Hyprland conf mode": {
-    "Hyprland conf mode": "Hyprland 設定模式"
-  },
   "Hyprland conf mode is read-only in Settings": {
     "Hyprland conf mode is read-only in Settings": "Hyprland 設定模式在「設定」中為唯讀"
   },
   "Hyprland config include missing": {
     "Hyprland config include missing": "遺失 Hyprland 設定包含項目"
   },
+  "Hyprland scrolling layout direction": {
+    "Down": "",
+    "Up": ""
+  },
   "Hyprland website": {
     "Hyprland website": ""
   },
   "I Understand": {
     "I Understand": "我了解"
+  },
+  "I/O priority": {
+    "I/O priority": ""
+  },
+  "I/O scheduler": {
+    "I/O scheduler": ""
   },
   "ICC Error": {
     "ICC Error": ""
@@ -3992,6 +4725,9 @@
   "IP address or hostname": {
     "IP address or hostname": "IP 位址或主機名稱"
   },
+  "IP method: share this connection with other computers": {
+    "Shared": ""
+  },
   "IP sharing setup failed. Check that %1 is installed.": {
     "IP sharing setup failed. Check that %1 is installed.": ""
   },
@@ -4001,8 +4737,20 @@
   "Icon": {
     "Icon": "圖示"
   },
+  "Icon animation intensity": {
+    "Icon animation intensity": ""
+  },
+  "Icon animation speed": {
+    "Icon animation speed": ""
+  },
+  "Icon columns": {
+    "Icon columns": ""
+  },
   "Icon scale": {
     "Icon scale": ""
+  },
+  "Icon shape": {
+    "Icon shape": ""
   },
   "Icon size": {
     "Icon size": ""
@@ -4012,6 +4760,9 @@
   },
   "Icon theme changed outside DMS; switched to System Default": {
     "Icon theme changed outside DMS; switched to System Default": ""
+  },
+  "Icon theme not installed": {
+    "Icon theme not installed": ""
   },
   "Icons": {
     "Icons": ""
@@ -4043,6 +4794,9 @@
   "If autostart app icons don't appear in the system tray, generate a systemd override to ensure DMS starts before autostart apps": {
     "If autostart app icons don't appear in the system tray, generate a systemd override to ensure DMS starts before autostart apps": "如果自動啟動的應用程式圖示未出現在系統匣中，請產生 systemd 覆蓋檔以確保 DMS 在自動啟動應用程式前執行"
   },
+  "Ignore": {
+    "Ignore": ""
+  },
   "Ignore Completely": {
     "Ignore Completely": "完全忽略"
   },
@@ -4073,9 +4827,6 @@
   "Image": {
     "Image": "圖片"
   },
-  "Image copied to clipboard": {
-    "Image copied to clipboard": "影像已複製到剪貼簿"
-  },
   "Image viewer": {
     "Image viewer": ""
   },
@@ -4088,6 +4839,9 @@
   "Import VPN": {
     "Import VPN": "匯入 VPN"
   },
+  "In use": {
+    "In use": ""
+  },
   "Inactive display color": {
     "Inactive display color": ""
   },
@@ -4096,6 +4850,9 @@
   },
   "Include Flatpak updates": {
     "Include Flatpak updates": "包括Flatpak更新"
+  },
+  "Include cursor": {
+    "Include cursor": ""
   },
   "Include files in All tab": {
     "Include files in All tab": ""
@@ -4121,6 +4878,9 @@
   "Incorrect password - try again": {
     "Incorrect password - try again": "密碼不正確 - 請再試一次"
   },
+  "Increase font size": {
+    "Increase font size": ""
+  },
   "Index centering": {
     "Index centering": ""
   },
@@ -4139,6 +4899,9 @@
   "Info": {
     "Info": "資訊"
   },
+  "Infrastructure": {
+    "Infrastructure": ""
+  },
   "Inherit": {
     "Inherit": "繼承"
   },
@@ -4147,6 +4910,9 @@
   },
   "Inhibitable": {
     "Inhibitable": "可抑制"
+  },
+  "Init": {
+    "Init": ""
   },
   "Initial class": {
     "Initial class": ""
@@ -4157,8 +4923,8 @@
   "Initial title": {
     "Initial title": ""
   },
-  "Initialised": {
-    "Initialised": "已初始化"
+  "Initialized": {
+    "Initialized": ""
   },
   "Injected palettes": {
     "Injected palettes": ""
@@ -4175,6 +4941,9 @@
   "Input": {
     "Input": ""
   },
+  "Input Method Framework": {
+    "Input Method Framework": ""
+  },
   "Input Volume": {
     "Input Volume": ""
   },
@@ -4186,6 +4955,9 @@
   },
   "Input devices": {
     "Input devices": ""
+  },
+  "Input method": {
+    "Input method": ""
   },
   "Insert your security key...": {
     "Insert your security key...": "插入您的安全金鑰..."
@@ -4202,23 +4974,32 @@
   "Install Plugin": {
     "Install Plugin": "安裝外掛"
   },
-  "Install Theme": {
-    "Install Theme": "安裝主題"
-  },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "從 DMS 主題登錄檔安裝色彩主題"
+  },
+  "Install cursor theme": {
+    "Install cursor theme": ""
   },
   "Install failed: %1": {
     "Install failed: %1": "安裝失敗：%1"
   },
+  "Install icon theme": {
+    "Install icon theme": ""
+  },
   "Install plugin '%1' from the DMS registry?": {
     "Install plugin '%1' from the DMS registry?": "要從 DMS 登錄檔安裝外掛「%1」嗎？"
+  },
+  "Install smartmontools": {
+    "Install smartmontools": ""
   },
   "Install system updates?": {
     "Install system updates?": ""
   },
   "Install the %1 package for dynamic theming": {
     "Install the %1 package for dynamic theming": ""
+  },
+  "Install theme": {
+    "Install theme": ""
   },
   "Install theme '%1' from the DMS registry?": {
     "Install theme '%1' from the DMS registry?": "要從 DMS 登錄檔安裝主題「%1」嗎？"
@@ -4258,6 +5039,9 @@
   },
   "Intensity, color, light direction": {
     "Intensity, color, light direction": ""
+  },
+  "Interact with windows": {
+    "Interact with windows": ""
   },
   "Interface": {
     "Interface": ""
@@ -4304,8 +5088,23 @@
   "Island": {
     "Island": ""
   },
+  "Island activities": {
+    "Island activities": ""
+  },
+  "Island summary": {
+    "Island summary": ""
+  },
+  "Island widgets": {
+    "Island widgets": ""
+  },
+  "Island widgets above the clock sit before it, the rest after it": {
+    "Island widgets above the clock sit before it, the rest after it": ""
+  },
   "Isolate displays": {
     "Isolate displays": ""
+  },
+  "It runs in a terminal; restart it from there.": {
+    "It runs in a terminal; restart it from there.": ""
   },
   "Italic": {
     "Italic": ""
@@ -4333,6 +5132,9 @@
   },
   "Keep clock with media": {
     "Keep clock with media": ""
+  },
+  "Keep fullscreen on close": {
+    "Keep fullscreen on close": ""
   },
   "Keep in Bar": {
     "Keep in Bar": ""
@@ -4364,8 +5166,8 @@
   "Key combination": {
     "Key combination": ""
   },
-  "Keybindings changed. Refresh and review your edit before saving.": {
-    "Keybindings changed. Refresh and review your edit before saving.": ""
+  "Key style": {
+    "Key style": ""
   },
   "Keybinds": {
     "Keybinds": "按鍵綁定"
@@ -4388,6 +5190,15 @@
   "Kill Session": {
     "Kill Session": "終止會話"
   },
+  "L1 cache": {
+    "L1 cache": ""
+  },
+  "L2 cache": {
+    "L2 cache": ""
+  },
+  "L3 cache": {
+    "L3 cache": ""
+  },
   "LED device": {
     "LED device": "LED 裝置"
   },
@@ -4396,6 +5207,9 @@
   },
   "LabWC website": {
     "LabWC website": ""
+  },
+  "Label": {
+    "Label": ""
   },
   "Label overrides": {
     "Label overrides": ""
@@ -4409,6 +5223,9 @@
   "Lap detected": {
     "Lap detected": ""
   },
+  "Laptop": {
+    "Laptop": ""
+  },
   "Large": {
     "Large": "大"
   },
@@ -4417,6 +5234,9 @@
   },
   "Last commit %1": {
     "Last commit %1": ""
+  },
+  "Last core": {
+    "Last core": ""
   },
   "Last hour": {
     "Last hour": "最近一小時"
@@ -4448,14 +5268,23 @@
   "Last modified": {
     "Last modified": ""
   },
+  "Last self-test": {
+    "Last self-test": ""
+  },
   "Last used on this screen": {
     "Last used on this screen": ""
+  },
+  "Last week": {
+    "Last week": ""
   },
   "Latitude": {
     "Latitude": "緯度"
   },
   "Launch": {
     "Launch": "啟動"
+  },
+  "Launch new instance": {
+    "Launch new instance": ""
   },
   "Launch on dGPU": {
     "Launch on dGPU": "在 dGPU 上啟動"
@@ -4529,11 +5358,26 @@
   "Left-handed": {
     "Left-handed": ""
   },
+  "Legend": {
+    "Legend": ""
+  },
+  "Length of one animation cycle": {
+    "Length of one animation cycle": ""
+  },
   "Length padding": {
     "Length padding": ""
   },
+  "Let activities tint their slot and highlight warnings and errors": {
+    "Let activities tint their slot and highlight warnings and errors": ""
+  },
+  "Let plugins and IPC clients show progress, timers and other live updates in the island": {
+    "Let plugins and IPC clients show progress, timers and other live updates in the island": ""
+  },
   "Level": {
     "Level": ""
+  },
+  "Library": {
+    "Library": ""
   },
   "Light": {
     "Light": "細"
@@ -4571,14 +5415,17 @@
   "Like your plugins": {
     "Like your plugins": ""
   },
-  "Limit": {
-    "Limit": ""
-  },
   "Limit set to %1%": {
     "Limit set to %1%": ""
   },
+  "Limited connectivity": {
+    "Limited connectivity": ""
+  },
   "Line": {
     "Line": "線"
+  },
+  "Line synced": {
+    "Line synced": ""
   },
   "Line: %1": {
     "Line: %1": "行：%1"
@@ -4592,11 +5439,17 @@
   "Link copied": {
     "Link copied": ""
   },
+  "Link negotiation": {
+    "Link negotiation": ""
+  },
   "Link your DMS settings so the login screen follows them.": {
     "Link your DMS settings so the login screen follows them.": ""
   },
   "Link your DMS settings so the login screen follows them. Administrator access is required.": {
     "Link your DMS settings so the login screen follows them. Administrator access is required.": ""
+  },
+  "Link-local": {
+    "Link-local": ""
   },
   "Linked": {
     "Linked": ""
@@ -4604,8 +5457,17 @@
   "Linked as a snapshot": {
     "Linked as a snapshot": ""
   },
+  "Linux": {
+    "Linux": ""
+  },
   "List": {
     "List": "清單"
+  },
+  "Listen port": {
+    "Listen port": ""
+  },
+  "Listening": {
+    "Listening": ""
   },
   "Listening from": {
     "Listening from": ""
@@ -4613,14 +5475,23 @@
   "Lists workspaces from whichever display has focus": {
     "Lists workspaces from whichever display has focus": ""
   },
+  "Live activities": {
+    "Live activities": ""
+  },
   "Live activities that grow out of the bar": {
     "Live activities that grow out of the bar": ""
+  },
+  "Live activity": {
+    "Live activity": ""
   },
   "Lively palette with saturated accents.": {
     "Lively palette with saturated accents.": "活潑的色調，帶有飽和的色調。"
   },
   "Load Average": {
     "Load Average": "平均負載"
+  },
+  "Loading": {
+    "Loading": ""
   },
   "Loading codecs...": {
     "Loading codecs...": "正在載入編解碼器..."
@@ -4642,6 +5513,9 @@
   },
   "Local Weather": {
     "Local Weather": ""
+  },
+  "Local network": {
+    "Local network": ""
   },
   "Locale": {
     "Locale": "地區設定"
@@ -4673,6 +5547,12 @@
   "Locked": {
     "Locked": "已鎖定"
   },
+  "Log in": {
+    "Log in": ""
+  },
+  "Log in to network": {
+    "Log in to network": ""
+  },
   "Log out": {
     "Log out": ""
   },
@@ -4688,8 +5568,23 @@
   "Long Text": {
     "Long Text": "長文字"
   },
+  "Long break": {
+    "Long break": ""
+  },
+  "Long break duration": {
+    "Long break duration": ""
+  },
+  "Long break in %1": {
+    "Long break in %1": ""
+  },
   "Long press": {
     "Long press": "長按"
+  },
+  "Longer": {
+    "Longer": ""
+  },
+  "Longer titles scroll inside this width": {
+    "Longer titles scroll inside this width": ""
   },
   "Longitude": {
     "Longitude": "經度"
@@ -4712,14 +5607,38 @@
   "Lower display refresh rate on battery": {
     "Lower display refresh rate on battery": ""
   },
+  "Lower keeps up with faster scrolling but uses more CPU": {
+    "Lower keeps up with faster scrolling but uses more CPU": ""
+  },
+  "Lower only if a mode fails for lack of bandwidth": {
+    "Lower only if a mode fails for lack of bandwidth": ""
+  },
+  "Lower priorities move into overflow first": {
+    "Lower priorities move into overflow first": ""
+  },
+  "Lowest": {
+    "Lowest": ""
+  },
   "Lyrics": {
     "Lyrics": ""
   },
   "Lyrics providers": {
     "Lyrics providers": ""
   },
+  "M3 Expressive motion sized by surface": {
+    "M3 Expressive motion sized by surface": ""
+  },
+  "MAC address": {
+    "MAC address": ""
+  },
   "MIT License": {
     "MIT License": ""
+  },
+  "Mac": {
+    "Mac": ""
+  },
+  "Magic packet": {
+    "Magic packet": ""
   },
   "Magnification": {
     "Magnification": ""
@@ -4727,11 +5646,26 @@
   "Mail": {
     "Mail": "郵件"
   },
+  "Main value": {
+    "Main value": ""
+  },
+  "Major page faults": {
+    "Major page faults": ""
+  },
   "Make admin": {
     "Make admin": "設為管理員"
   },
   "Manage Registries": {
     "Manage Registries": ""
+  },
+  "Manage all connections": {
+    "Manage all connections": ""
+  },
+  "Manage profiles": {
+    "Manage profiles": ""
+  },
+  "Manage themes": {
+    "Manage themes": ""
   },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "在連接模式下由框架管理"
@@ -4744,6 +5678,9 @@
   },
   "Managed by the primary PAM source": {
     "Managed by the primary PAM source": ""
+  },
+  "Managed files": {
+    "Managed files": ""
   },
   "Mango Options": {
     "Mango Options": ""
@@ -4781,6 +5718,9 @@
   "Mark incomplete": {
     "Mark incomplete": ""
   },
+  "Mark urgent": {
+    "Mark urgent": ""
+  },
   "Marker Supply Empty": {
     "Marker Supply Empty": "標記耗材用盡"
   },
@@ -4814,11 +5754,17 @@
   "Match Criteria": {
     "Match Criteria": "符合條件"
   },
+  "Match folder colors to theme": {
+    "Match folder colors to theme": ""
+  },
   "Match type": {
     "Match type": ""
   },
   "Matches player identity or desktop file name, case-insensitive": {
     "Matches player identity or desktop file name, case-insensitive": ""
+  },
+  "Matches the current settings": {
+    "Matches the current settings": ""
   },
   "Material": {
     "Material": ""
@@ -4844,6 +5790,9 @@
   "Matugen templates": {
     "Matugen templates": ""
   },
+  "Max %1": {
+    "Max %1": ""
+  },
   "Max H": {
     "Max H": "最大高度"
   },
@@ -4852,6 +5801,12 @@
   },
   "Max apps to show": {
     "Max apps to show": "最多顯示App"
+  },
+  "Max bits per channel": {
+    "Max bits per channel": ""
+  },
+  "Max clock": {
+    "Max clock": ""
   },
   "Max edges": {
     "Max edges": ""
@@ -4883,6 +5838,9 @@
   "Maximized and fullscreen": {
     "Maximized and fullscreen": ""
   },
+  "Maximum": {
+    "Maximum": ""
+  },
   "Maximum entries": {
     "Maximum entries": ""
   },
@@ -4897,6 +5855,9 @@
   },
   "Maximum pinned entries reached": {
     "Maximum pinned entries reached": "已達最大釘選項目數量"
+  },
+  "Maximum title width": {
+    "Maximum title width": ""
   },
   "Media / Launcher": {
     "Media / Launcher": ""
@@ -4913,6 +5874,9 @@
   "Media Needed": {
     "Media Needed": "需要媒體"
   },
+  "Media errors": {
+    "Media errors": ""
+  },
   "Media playback": {
     "Media playback": ""
   },
@@ -4928,8 +5892,11 @@
   "Memory": {
     "Memory": "記憶體"
   },
-  "Memory graph": {
-    "Memory graph": ""
+  "Memory clock": {
+    "Memory clock": ""
+  },
+  "Memory controller": {
+    "Memory controller": ""
   },
   "Memory usage": {
     "Memory usage": ""
@@ -4939,6 +5906,21 @@
   },
   "Message Content": {
     "Message Content": "訊息內容"
+  },
+  "Meter": {
+    "Meter": ""
+  },
+  "Metered": {
+    "Metered": ""
+  },
+  "Method": {
+    "Method": ""
+  },
+  "Metric": {
+    "Metric": ""
+  },
+  "Metrics": {
+    "Metrics": ""
   },
   "Microphone": {
     "Microphone": "麥克風"
@@ -4967,11 +5949,17 @@
   "Middle section": {
     "Middle section": ""
   },
+  "Middle-click action": {
+    "Middle-click action": ""
+  },
   "Min H": {
     "Min H": "最小高度"
   },
   "Min W": {
     "Min W": "最小寬度"
+  },
+  "Mini PC": {
+    "Mini PC": ""
   },
   "Minimal": {
     "Minimal": ""
@@ -4981,6 +5969,9 @@
   },
   "Minimum workspaces": {
     "Minimum workspaces": ""
+  },
+  "Minutes": {
+    "Minutes": ""
   },
   "Mirror display": {
     "Mirror display": ""
@@ -5021,6 +6012,12 @@
   "Monitor": {
     "Monitor": "顯示器"
   },
+  "Monitoring can keep it from sleeping": {
+    "Monitoring can keep it from sleeping": ""
+  },
+  "Monitoring off": {
+    "Monitoring off": ""
+  },
   "Mono Audio": {
     "Mono Audio": ""
   },
@@ -5032,6 +6029,9 @@
   },
   "Monospace family": {
     "Monospace family": ""
+  },
+  "Monospace font": {
+    "Monospace font": ""
   },
   "Month": {
     "Month": ""
@@ -5057,6 +6057,9 @@
   "More samples look smoother and cost more GPU": {
     "More samples look smoother and cost more GPU": ""
   },
+  "More transparent areas get less blur": {
+    "More transparent areas get less blur": ""
+  },
   "More widgets": {
     "More widgets": ""
   },
@@ -5069,6 +6072,9 @@
   "Most Vivid": {
     "Most Vivid": ""
   },
+  "Most common": {
+    "Most common": ""
+  },
   "Most used apps": {
     "Most used apps": ""
   },
@@ -5077,6 +6083,9 @@
   },
   "Motion blur": {
     "Motion blur": ""
+  },
+  "Motion, density, scrollbars": {
+    "Motion, density, scrollbars": ""
   },
   "Mount": {
     "Mount": ""
@@ -5090,6 +6099,12 @@
   "Mouse & touchpad": {
     "Mouse & touchpad": ""
   },
+  "Mouse behavior": {
+    "Mouse behavior": ""
+  },
+  "Move notification popups below an open bar popout instead of covering it": {
+    "Move notification popups below an open bar popout instead of covering it": ""
+  },
   "Move out of scratchpad": {
     "Move out of scratchpad": ""
   },
@@ -5098,6 +6113,15 @@
   },
   "Move to scratchpad: %1": {
     "Move to scratchpad: %1": ""
+  },
+  "Move workspace to this display": {
+    "Move workspace to this display": ""
+  },
+  "Movement": {
+    "Movement": ""
+  },
+  "Moves an activity's icon to draw attention to it": {
+    "Moves an activity's icon to draw attention to it": ""
   },
   "Moves focus along with the column": {
     "Moves focus along with the column": ""
@@ -5110,9 +6134,6 @@
   },
   "Multimedia": {
     "Multimedia": "多媒體"
-  },
-  "Multiple bindings use the original shortcut. Resolve the duplicate bindings first.": {
-    "Multiple bindings use the original shortcut. Resolve the duplicate bindings first.": ""
   },
   "Multiplexers": {
     "Multiplexers": "多工器"
@@ -5131,12 +6152,6 @@
   },
   "Mute popups for %1": {
     "Mute popups for %1": "靜音 %1 的彈出視窗"
-  },
-  "Mute popups for %1 (1 hour)": {
-    "Mute popups for %1 (1 hour)": ""
-  },
-  "Mute popups for %1 (4 hours)": {
-    "Mute popups for %1 (4 hours)": ""
   },
   "Mute, ignore and priority rules per app": {
     "Mute, ignore and priority rules per app": ""
@@ -5186,14 +6201,14 @@
   "Needs": {
     "Needs": ""
   },
+  "Needs Plugin activities on and the workspace source shown": {
+    "Needs Plugin activities on and the workspace source shown": ""
+  },
   "Nested chip": {
     "Nested chip": ""
   },
   "Network": {
     "Network": "網路"
-  },
-  "Network Info": {
-    "Network Info": "網路資訊"
   },
   "Network Information": {
     "Network Information": "網路資訊"
@@ -5204,14 +6219,8 @@
   "Network download and upload speed display": {
     "Network download and upload speed display": "顯示網路下載跟上傳速度"
   },
-  "Network graph": {
-    "Network graph": ""
-  },
   "Network speed monitor": {
     "Network speed monitor": ""
-  },
-  "Networks, saved networks, hotspot": {
-    "Networks, saved networks, hotspot": ""
   },
   "Neutral": {
     "Neutral": "中性"
@@ -5270,11 +6279,23 @@
   "Next Transition": {
     "Next Transition": "下一個轉場"
   },
+  "Next candidate": {
+    "Next candidate": ""
+  },
   "Next category": {
     "Next category": ""
   },
+  "Next group": {
+    "Next group": ""
+  },
+  "Next input method": {
+    "Next input method": ""
+  },
   "Next page": {
     "Next page": ""
+  },
+  "Nice": {
+    "Nice": ""
   },
   "Night": {
     "Night": "夜晚"
@@ -5393,6 +6414,9 @@
   "No configurable settings": {
     "No configurable settings": ""
   },
+  "No cursor theme found there": {
+    "No cursor theme found there": ""
+  },
   "No custom theme file": {
     "No custom theme file": "無自訂主題檔案"
   },
@@ -5449,6 +6473,9 @@
   },
   "No human user accounts found.": {
     "No human user accounts found.": "找不到任何真實使用者帳戶。"
+  },
+  "No icon theme found there": {
+    "No icon theme found there": ""
   },
   "No info items": {
     "No info items": "無資訊項目"
@@ -5549,6 +6576,9 @@
   "No results found": {
     "No results found": "未找到結果"
   },
+  "No room left on the dashboard": {
+    "No room left on the dashboard": ""
+  },
   "No round": {
     "No round": ""
   },
@@ -5624,6 +6654,9 @@
   "No window rules configured": {
     "No window rules configured": "未設定任何視窗規則"
   },
+  "No wireless devices available": {
+    "No wireless devices available": ""
+  },
   "No wobble": {
     "No wobble": ""
   },
@@ -5647,9 +6680,6 @@
   },
   "Normal": {
     "Normal": "一般"
-  },
-  "Normal Font": {
-    "Normal Font": "一般字體"
   },
   "Normal Priority": {
     "Normal Priority": "普通優先級"
@@ -5693,14 +6723,23 @@
   "Not linked": {
     "Not linked": ""
   },
+  "Not managed, set up from its page": {
+    "Not managed, set up from its page": ""
+  },
+  "Not on click": {
+    "Not on click": ""
+  },
+  "Not readable without privileges": {
+    "Not readable without privileges": ""
+  },
   "Not set": {
     "Not set": "未設定"
   },
   "Not shown on this bar, so its section widgets stay hidden": {
     "Not shown on this bar, so its section widgets stay hidden": ""
   },
-  "Not synchronized": {
-    "Not synchronized": ""
+  "Not supported in Settings": {
+    "Not supported in Settings": ""
   },
   "Notch": {
     "Notch": ""
@@ -5762,6 +6801,9 @@
   "Num Lock at startup": {
     "Num Lock at startup": ""
   },
+  "Num lock": {
+    "Num lock": ""
+  },
   "Numeric (D/M)": {
     "Numeric (D/M)": "數字 (日/月)"
   },
@@ -5786,6 +6828,12 @@
   "Off lets the compositor decorate DMS windows. Open windows update when reopened.": {
     "Off lets the compositor decorate DMS windows. Open windows update when reopened.": ""
   },
+  "Off matches the bar's opacity": {
+    "Off matches the bar's opacity": ""
+  },
+  "Off switches show an X, on switches keep their check": {
+    "Off switches show an X, on switches keep their check": ""
+  },
   "Office": {
     "Office": "辦公"
   },
@@ -5795,14 +6843,26 @@
   "Offline Report": {
     "Offline Report": "離線報告"
   },
+  "Offline uncorrectable": {
+    "Offline uncorrectable": ""
+  },
   "Older": {
     "Older": "舊有"
   },
   "On": {
     "On": "開啟"
   },
+  "On activation": {
+    "On activation": ""
+  },
   "On button down": {
     "On button down": ""
+  },
+  "On change": {
+    "On change": ""
+  },
+  "On change shows the song title for a moment when the track changes": {
+    "On change shows the song title for a moment when the track changes": ""
   },
   "On indefinitely": {
     "On indefinitely": "無限期"
@@ -5822,20 +6882,38 @@
   "Once a week": {
     "Once a week": ""
   },
+  "Ongoing activities kept as small icons beside the island content. 0 hides them": {
+    "Ongoing activities kept as small icons beside the island content. 0 hides them": ""
+  },
   "Online": {
     "Online": "線上"
   },
   "Only continue if you recognize this server certificate fingerprint.": {
     "Only continue if you recognize this server certificate fingerprint.": ""
   },
+  "Only in groups": {
+    "Only in groups": ""
+  },
   "Only on battery": {
     "Only on battery": ""
+  },
+  "Only outside groups": {
+    "Only outside groups": ""
+  },
+  "Only the main process of a system service can be restarted.": {
+    "Only the main process of a system service can be restarted.": ""
+  },
+  "Only themes in your own icon folder can be removed": {
+    "Only themes in your own icon folder can be removed": ""
   },
   "Opacity": {
     "Opacity": "不透明度"
   },
   "Opaque": {
     "Opaque": "不透明"
+  },
+  "Open Appearance": {
+    "Open Appearance": ""
   },
   "Open Frame": {
     "Open Frame": "打開框架"
@@ -5852,17 +6930,26 @@
   "Open a new note": {
     "Open a new note": "開啟新筆記"
   },
+  "Open and close": {
+    "Open and close": ""
+  },
   "Open as window": {
     "Open as window": ""
   },
   "Open delay": {
     "Open delay": ""
   },
+  "Open files": {
+    "Open files": ""
+  },
   "Open floating": {
     "Open floating": ""
   },
   "Open folder": {
     "Open folder": "開啟資料夾"
+  },
+  "Open in %1": {
+    "Open in %1": ""
   },
   "Open in terminal": {
     "Open in terminal": "在終端中打開"
@@ -5885,6 +6972,9 @@
   "Open with": {
     "Open with": ""
   },
+  "OpenSSL ciphers": {
+    "OpenSSL ciphers": ""
+  },
   "Opening GitHub to remove the upvote": {
     "Opening GitHub to remove the upvote": ""
   },
@@ -5906,6 +6996,12 @@
   "Opens without taking keyboard focus": {
     "Opens without taking keyboard focus": ""
   },
+  "Operating system": {
+    "Operating system": ""
+  },
+  "Operator permission needed": {
+    "Operator permission needed": ""
+  },
   "Optional description": {
     "Optional description": "選填描述"
   },
@@ -5920,6 +7016,9 @@
   },
   "Options": {
     "Options": "選項"
+  },
+  "Options of a fcitx5 plugin": {
+    "Options of a fcitx5 plugin": ""
   },
   "Options of one widget instance": {
     "Options of one widget instance": ""
@@ -5939,9 +7038,6 @@
   "Original: %1": {
     "Original: %1": "原始：%1"
   },
-  "Original: %1\nCurrent: %2\nProposed: %3\nCurrent destination: %4": {
-    "Original: %1\nCurrent: %2\nProposed: %3\nCurrent destination: %4": ""
-  },
   "Other": {
     "Other": "其他"
   },
@@ -5950,6 +7046,9 @@
   },
   "Other displays show a solid color for OLED burn-in protection": {
     "Other displays show a solid color for OLED burn-in protection": ""
+  },
+  "Out-of-memory score": {
+    "Out-of-memory score": ""
   },
   "Outer gap": {
     "Outer gap": ""
@@ -5987,6 +7086,9 @@
   "Over fullscreen": {
     "Over fullscreen": ""
   },
+  "Overall": {
+    "Overall": ""
+  },
   "Overcast": {
     "Overcast": "陰"
   },
@@ -5996,11 +7098,20 @@
   "Overflow button position": {
     "Overflow button position": ""
   },
+  "Overflow moves to the next page": {
+    "Overflow moves to the next page": ""
+  },
+  "Overflow priority": {
+    "Overflow priority": ""
+  },
   "Overlapping": {
     "Overlapping": ""
   },
   "Overlay": {
     "Overlay": ""
+  },
+  "Overlay placement passes empty strip input through to windows": {
+    "Overlay placement passes empty strip input through to windows": ""
   },
   "Overridden by config": {
     "Overridden by config": "被組態覆蓋"
@@ -6023,6 +7134,9 @@
   "Overview": {
     "Overview": "概覽"
   },
+  "Own share": {
+    "Own share": ""
+  },
   "Owner: %1": {
     "Owner: %1": "擁有者：%1"
   },
@@ -6034,6 +7148,9 @@
   },
   "PDF reader": {
     "PDF reader": ""
+  },
+  "PEAP version": {
+    "PEAP version": ""
   },
   "PID": {
     "PID": ""
@@ -6047,11 +7164,26 @@
   "Package name (e.g., docker)": {
     "Package name (e.g., docker)": ""
   },
+  "Package repositories moved": {
+    "Package repositories moved": ""
+  },
+  "Packages": {
+    "Packages": ""
+  },
   "Pad": {
     "Pad": "填補"
   },
   "Padding": {
     "Padding": "內距"
+  },
+  "Page %1 of %2": {
+    "Page %1 of %2": ""
+  },
+  "Page faults": {
+    "Page faults": ""
+  },
+  "Paged grid": {
+    "Paged grid": ""
   },
   "Pair": {
     "Pair": "配對"
@@ -6092,8 +7224,17 @@
   "Parabolic": {
     "Parabolic": ""
   },
-  "Partially synchronized": {
-    "Partially synchronized": ""
+  "Parent": {
+    "Parent": ""
+  },
+  "Parents": {
+    "Parents": ""
+  },
+  "Partial apply": {
+    "Partial apply": ""
+  },
+  "Partition table": {
+    "Partition table": ""
   },
   "Partly Cloudy": {
     "Partly Cloudy": "多雲"
@@ -6134,9 +7275,6 @@
   "Path": {
     "Path": ""
   },
-  "Path copied to clipboard": {
-    "Path copied to clipboard": ""
-  },
   "Pattern": {
     "Pattern": "樣式"
   },
@@ -6146,14 +7284,32 @@
   "Pause checks on battery": {
     "Pause checks on battery": ""
   },
+  "Pause media during breaks": {
+    "Pause media during breaks": ""
+  },
   "Pause night mode while a fullscreen window has focus": {
     "Pause night mode while a fullscreen window has focus": ""
   },
   "Pause night mode while one of these apps has focus": {
     "Pause night mode while one of these apps has focus": ""
   },
+  "Pause video wallpaper on battery": {
+    "Pause video wallpaper on battery": ""
+  },
   "Paused": {
     "Paused": "暫停"
+  },
+  "Pauses playing media when a break starts and resumes it after": {
+    "Pauses playing media when a break starts and resumes it after": ""
+  },
+  "Peak": {
+    "Peak": ""
+  },
+  "Peers": {
+    "Peers": ""
+  },
+  "Pen": {
+    "Pen": ""
   },
   "Pending": {
     "Pending": "待處理"
@@ -6163,6 +7319,15 @@
   },
   "Pending Discharge": {
     "Pending Discharge": "待解除"
+  },
+  "Pentagon": {
+    "Pentagon": ""
+  },
+  "Per display": {
+    "Per display": ""
+  },
+  "Per thread": {
+    "Per thread": ""
   },
   "Per window": {
     "Per window": ""
@@ -6176,11 +7341,20 @@
   "Performance": {
     "Performance": "效能"
   },
+  "Permanent": {
+    "Permanent": ""
+  },
   "Permanently delete %1 item(s)? This cannot be undone.": {
     "Permanently delete %1 item(s)? This cannot be undone.": "永久刪除 %1 個項目？此操作無法撤銷。"
   },
   "Permission denied to set profile image.": {
     "Permission denied to set profile image.": "權限不足，無法設定個人資料圖片。"
+  },
+  "Persistent activity slots": {
+    "Persistent activity slots": ""
+  },
+  "Persistent keepalive": {
+    "Persistent keepalive": ""
   },
   "Petal": {
     "Petal": ""
@@ -6191,8 +7365,8 @@
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "請在「設定」→「Dock」→「垃圾桶」中選擇不同的檔案管理器。"
   },
-  "Pick an app from the list above or the dashboard tab": {
-    "Pick an app from the list above or the dashboard tab": ""
+  "Pick an icon theme first": {
+    "Pick an icon theme first": ""
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "選擇暫停通知的時間長度"
@@ -6209,6 +7383,9 @@
   "Pill": {
     "Pill": ""
   },
+  "Pill shape": {
+    "Pill shape": ""
+  },
   "Pills": {
     "Pills": ""
   },
@@ -6217,6 +7394,12 @@
   },
   "Pin to Dock": {
     "Pin to Dock": "釘選到 Dock"
+  },
+  "Pinch": {
+    "Pinch": ""
+  },
+  "Pinch sensitivity": {
+    "Pinch sensitivity": ""
   },
   "Pink": {
     "Pink": ""
@@ -6248,6 +7431,9 @@
   "Playback": {
     "Playback": "播放"
   },
+  "Playback controls": {
+    "Playback controls": ""
+  },
   "Playback error: %1": {
     "Playback error: %1": ""
   },
@@ -6266,6 +7452,12 @@
   "Playing": {
     "Playing": ""
   },
+  "Playing audio": {
+    "Playing audio": ""
+  },
+  "Plays a sound when a break starts or ends": {
+    "Plays a sound when a break starts or ends": ""
+  },
   "Please wait...": {
     "Please wait...": "請稍候..."
   },
@@ -6281,8 +7473,8 @@
   "Plugin Source Code": {
     "Plugin Source Code": ""
   },
-  "Plugin authors": {
-    "Plugin authors": ""
+  "Plugin activities": {
+    "Plugin activities": ""
   },
   "Plugin dependency missing": {
     "Plugin dependency missing": ""
@@ -6338,9 +7530,6 @@
   "Popouts": {
     "Popouts": "彈出視窗"
   },
-  "Popouts and modals use the main animation duration": {
-    "Popouts and modals use the main animation duration": ""
-  },
   "Popular": {
     "Popular": ""
   },
@@ -6395,6 +7584,12 @@
   "Possible override conflicts": {
     "Possible override conflicts": ""
   },
+  "Postpones breaks while an app is fullscreen": {
+    "Postpones breaks while an app is fullscreen": ""
+  },
+  "Postpones breaks while the microphone is in use": {
+    "Postpones breaks while the microphone is in use": ""
+  },
   "Power": {
     "Power": "電源"
   },
@@ -6412,6 +7607,9 @@
   },
   "Power Saver": {
     "Power Saver": "省電模式"
+  },
+  "Power limit": {
+    "Power limit": ""
   },
   "Power menu": {
     "Power menu": ""
@@ -6431,14 +7629,29 @@
   "Power profiles": {
     "Power profiles": ""
   },
+  "Power saving": {
+    "Power saving": ""
+  },
   "Power source": {
     "Power source": "電源"
+  },
+  "Power-on time": {
+    "Power-on time": ""
+  },
+  "Pre-break warning": {
+    "Pre-break warning": ""
   },
   "Pre-release": {
     "Pre-release": ""
   },
+  "Pre-shared key": {
+    "Pre-shared key": ""
+  },
   "Precipitation": {
     "Precipitation": "降水"
+  },
+  "Preempted": {
+    "Preempted": ""
   },
   "Preference": {
     "Preference": "偏好設定"
@@ -6448,6 +7661,9 @@
   },
   "Presentation": {
     "Presentation": ""
+  },
+  "Preserve": {
+    "Preserve": ""
   },
   "Preserve split": {
     "Preserve split": ""
@@ -6467,6 +7683,9 @@
   "Press Enter and the audio system will restart to apply the change": {
     "Press Enter and the audio system will restart to apply the change": "按下 Enter 鍵，音訊系統將重新啟動以應用變更"
   },
+  "Press Enter or Space to capture. Off captures when the mouse is released.": {
+    "Press Enter or Space to capture. Off captures when the mouse is released.": ""
+  },
   "Press key...": {
     "Press key...": "按下按鍵..."
   },
@@ -6479,20 +7698,41 @@
   "Preview": {
     "Preview": "預覽"
   },
+  "Preview duration": {
+    "Preview duration": ""
+  },
+  "Preview fullscreen break": {
+    "Preview fullscreen break": ""
+  },
+  "Preview pre-break warning": {
+    "Preview pre-break warning": ""
+  },
+  "Preview, install and remove cursor themes": {
+    "Preview, install and remove cursor themes": ""
+  },
+  "Preview, install and remove icon themes": {
+    "Preview, install and remove icon themes": ""
+  },
   "Preview: %1": {
     "Preview: %1": ""
   },
   "Previous": {
     "Previous": ""
   },
+  "Previous candidate": {
+    "Previous candidate": ""
+  },
   "Previous category": {
     "Previous category": ""
   },
+  "Previous group": {
+    "Previous group": ""
+  },
+  "Previous input method": {
+    "Previous input method": ""
+  },
   "Previous page": {
     "Previous page": ""
-  },
-  "Previous: %1\nCurrent: %2": {
-    "Previous: %1\nCurrent: %2": ""
   },
   "Primary": {
     "Primary": "主要"
@@ -6545,6 +7785,12 @@
   "Private Key Password": {
     "Private Key Password": "私鑰密碼"
   },
+  "Private key": {
+    "Private key": ""
+  },
+  "Process": {
+    "Process": ""
+  },
   "Process count": {
     "Process count": ""
   },
@@ -6556,6 +7802,9 @@
   },
   "Processing": {
     "Processing": "正在處理"
+  },
+  "Processor": {
+    "Processor": ""
   },
   "Profile": {
     "Profile": ""
@@ -6593,6 +7842,9 @@
   "Profile on battery": {
     "Profile on battery": ""
   },
+  "Profile picker": {
+    "Profile picker": ""
+  },
   "Profile saved: %1": {
     "Profile saved: %1": "設定檔已儲存：%1"
   },
@@ -6607,6 +7859,12 @@
   },
   "Protocol": {
     "Protocol": "協定"
+  },
+  "Public key": {
+    "Public key": ""
+  },
+  "Pulse": {
+    "Pulse": ""
   },
   "Pulse animation": {
     "Pulse animation": ""
@@ -6623,6 +7881,9 @@
   "Qt colors applied successfully": {
     "Qt colors applied successfully": "Qt 顏色已成功套用"
   },
+  "Qt theme": {
+    "Qt theme": ""
+  },
   "QtMultimedia is not available": {
     "QtMultimedia is not available": "QtMultimedia 不可用"
   },
@@ -6631,6 +7892,9 @@
   },
   "Quality": {
     "Quality": "品質"
+  },
+  "Queue depth": {
+    "Queue depth": ""
   },
   "Quick access to application launcher": {
     "Quick access to application launcher": "快速存取應用程式啟動器"
@@ -6646,6 +7910,21 @@
   },
   "Quick tiles": {
     "Quick tiles": ""
+  },
+  "Quick with a slight bounce on movement": {
+    "Quick with a slight bounce on movement": ""
+  },
+  "Quit": {
+    "Quit": ""
+  },
+  "Quit or reload": {
+    "Quit or reload": ""
+  },
+  "Quit or restart": {
+    "Quit or restart": ""
+  },
+  "R": {
+    "R": ""
   },
   "Radius": {
     "Radius": "半徑"
@@ -6677,11 +7956,14 @@
   "Reach local network devices while using an exit node": {
     "Reach local network devices while using an exit node": ""
   },
+  "Read": {
+    "Read": ""
+  },
   "Read the blog post": {
     "Read the blog post": ""
   },
-  "Read:": {
-    "Read:": "讀取："
+  "Read total": {
+    "Read total": ""
   },
   "Readings": {
     "Readings": ""
@@ -6707,6 +7989,9 @@
   "Ready": {
     "Ready": ""
   },
+  "Reallocated sectors": {
+    "Reallocated sectors": ""
+  },
   "Reason": {
     "Reason": "原因"
   },
@@ -6724,6 +8009,9 @@
   },
   "Reboot to firmware setup": {
     "Reboot to firmware setup": ""
+  },
+  "Received since boot": {
+    "Received since boot": ""
   },
   "Recent": {
     "Recent": "最近"
@@ -6743,8 +8031,20 @@
   "Record app usage and past queries. Turning this off clears what is stored.": {
     "Record app usage and past queries. Turning this off clears what is stored.": ""
   },
+  "Rectangle": {
+    "Rectangle": ""
+  },
   "Red": {
     "Red": ""
+  },
+  "Redact": {
+    "Redact": ""
+  },
+  "Redo": {
+    "Redo": ""
+  },
+  "Redraws only what changed on screen": {
+    "Redraws only what changed on screen": ""
   },
   "Reduce motion": {
     "Reduce motion": ""
@@ -6767,6 +8067,9 @@
   "Registries": {
     "Registries": ""
   },
+  "Regular": {
+    "Regular": ""
+  },
   "Reject jobs": {
     "Reject jobs": ""
   },
@@ -6784,6 +8087,12 @@
   },
   "Release to confirm": {
     "Release to confirm": ""
+  },
+  "Reliability": {
+    "Reliability": ""
+  },
+  "Reload": {
+    "Reload": ""
   },
   "Reload From Disk": {
     "Reload From Disk": ""
@@ -6818,11 +8127,17 @@
   "Reminder": {
     "Reminder": ""
   },
+  "Removable": {
+    "Removable": ""
+  },
   "Remove": {
     "Remove": "刪除"
   },
   "Remove \"%1\" from the %2 group?": {
     "Remove \"%1\" from the %2 group?": "是否從 %2 群組中移除 \"%1\"？"
+  },
+  "Remove '%1' from your icon folder?": {
+    "Remove '%1' from your icon folder?": ""
   },
   "Remove Shortcut?": {
     "Remove Shortcut?": "移除捷徑？"
@@ -6830,8 +8145,20 @@
   "Remove admin": {
     "Remove admin": "移除管理員"
   },
+  "Remove all shortcuts": {
+    "Remove all shortcuts": ""
+  },
   "Remove condition": {
     "Remove condition": ""
+  },
+  "Remove cursor theme": {
+    "Remove cursor theme": ""
+  },
+  "Remove every global shortcut %1 has registered?": {
+    "Remove every global shortcut %1 has registered?": ""
+  },
+  "Remove from folder": {
+    "Remove from folder": ""
   },
   "Remove from recent colors": {
     "Remove from recent colors": ""
@@ -6841,6 +8168,12 @@
   },
   "Remove greeter login access": {
     "Remove greeter login access": "移除登入畫面存取權"
+  },
+  "Remove icon theme": {
+    "Remove icon theme": ""
+  },
+  "Remove its include from your compositor config by hand.": {
+    "Remove its include from your compositor config by hand.": ""
   },
   "Remove match": {
     "Remove match": "移除匹配"
@@ -6869,6 +8202,9 @@
   "Rename Workspace": {
     "Rename Workspace": "重新命名工作區"
   },
+  "Render control": {
+    "Render control": ""
+  },
   "Renderer": {
     "Renderer": ""
   },
@@ -6893,14 +8229,29 @@
   "Repeats while the key is held": {
     "Repeats while the key is held": ""
   },
+  "Replace": {
+    "Replace": ""
+  },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": ""
+  },
+  "Replace cursor theme": {
+    "Replace cursor theme": ""
+  },
+  "Replace icon theme": {
+    "Replace icon theme": ""
+  },
+  "Replace settings of profile \"%1\"?": {
+    "Replace settings of profile \"%1\"?": ""
   },
   "Replacement": {
     "Replacement": "替換"
   },
   "Report": {
     "Report": "報告"
+  },
+  "Required": {
+    "Required": ""
   },
   "Required plugin: %1": {
     "Required plugin: %1": ""
@@ -6947,8 +8298,14 @@
   "Reset Size": {
     "Reset Size": "重設大小"
   },
+  "Reset to %1": {
+    "Reset to %1": ""
+  },
   "Reset to default": {
     "Reset to default": "重設為預設值"
+  },
+  "Resident": {
+    "Resident": ""
   },
   "Resize on border": {
     "Resize on border": ""
@@ -6958,6 +8315,15 @@
   },
   "Resolution, position, scale": {
     "Resolution, position, scale": "解析度、位置、比例"
+  },
+  "Resources": {
+    "Resources": ""
+  },
+  "Response time": {
+    "Response time": ""
+  },
+  "Restart": {
+    "Restart": ""
   },
   "Restart DMS": {
     "Restart DMS": "重新啟動 DMS"
@@ -6971,11 +8337,17 @@
   "Resume": {
     "Resume": "恢復"
   },
+  "Resume drawing": {
+    "Resume drawing": ""
+  },
   "Retention": {
     "Retention": ""
   },
   "Retry": {
     "Retry": ""
+  },
+  "Reuses the compiled interface from the last start": {
+    "Reuses the compiled interface from the last start": ""
   },
   "Reverse scroll direction": {
     "Reverse scroll direction": ""
@@ -6983,8 +8355,8 @@
   "Revert": {
     "Revert": "還原"
   },
-  "Review the current bindings before saving this edit.": {
-    "Review the current bindings before saving this edit.": ""
+  "Revision": {
+    "Revision": ""
   },
   "Right": {
     "Right": "右方"
@@ -7037,8 +8409,17 @@
   "Rounded": {
     "Rounded": ""
   },
+  "Rounded screen corners": {
+    "Rounded screen corners": ""
+  },
+  "Rounded square": {
+    "Rounded square": ""
+  },
   "Route Bluetooth headset controls to the active DMS media player": {
     "Route Bluetooth headset controls to the active DMS media player": ""
+  },
+  "Routes": {
+    "Routes": ""
   },
   "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": {
     "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": ""
@@ -7064,11 +8445,20 @@
   "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": {
     "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": "在您的合成器設定中找到的規則。此處為唯讀，請使用「轉換為 DMS」建立可編輯副本。"
   },
+  "Run %1 in a terminal.": {
+    "Run %1 in a terminal.": ""
+  },
+  "Run %1 to create it before changing these settings.": {
+    "Run %1 to create it before changing these settings.": ""
+  },
   "Run Again": {
     "Run Again": "重新執行"
   },
   "Run DMS templates": {
     "Run DMS templates": ""
+  },
+  "Run Tailscale SSH server": {
+    "Run Tailscale SSH server": ""
   },
   "Run a program (e.g., firefox, kitty)": {
     "Run a program (e.g., firefox, kitty)": "執行程式 (例如，firefox, kitty)"
@@ -7078,6 +8468,9 @@
   },
   "Run an external command on each wallpaper change and merge its JSON palette into %1 under a namespace, so templates can use e.g. %2. The command receives the wallpaper as %3 and the mode as %4.": {
     "Run an external command on each wallpaper change and merge its JSON palette into %1 under a namespace, so templates can use e.g. %2. The command receives the wallpaper as %3 and the mode as %4.": ""
+  },
+  "Run as exit node": {
+    "Run as exit node": ""
   },
   "Run full sync": {
     "Run full sync": ""
@@ -7091,6 +8484,9 @@
   "Running apps": {
     "Running apps": ""
   },
+  "Running for": {
+    "Running for": ""
+  },
   "Running greeter sync...": {
     "Running greeter sync...": ""
   },
@@ -7100,11 +8496,17 @@
   "Runs in a terminal.": {
     "Runs in a terminal.": ""
   },
+  "Runs past the end": {
+    "Runs past the end": ""
+  },
   "Runs programs on your computer": {
     "Runs programs on your computer": ""
   },
   "Runs shell commands": {
     "Runs shell commands": ""
+  },
+  "Runtime": {
+    "Runtime": ""
   },
   "S": {
     "S": ""
@@ -7121,11 +8523,11 @@
   "SE": {
     "SE": ""
   },
-  "SSID": {
-    "SSID": ""
-  },
   "SW": {
     "SW": ""
+  },
+  "Same as workspace change": {
+    "Same as workspace change": ""
   },
   "Satellites": {
     "Satellites": ""
@@ -7154,11 +8556,17 @@
   "Save credentials": {
     "Save credentials": ""
   },
-  "Save or discard the current edit before editing another shortcut.": {
-    "Save or discard the current edit before editing another shortcut.": ""
+  "Save location, format, capture behavior": {
+    "Save location, format, capture behavior": ""
   },
   "Save password": {
     "Save password": "儲存密碼"
+  },
+  "Save permanently": {
+    "Save permanently": ""
+  },
+  "Save to file": {
+    "Save to file": ""
   },
   "Save your work first. Open apps will close.": {
     "Save your work first. Open apps will close.": ""
@@ -7183,6 +8591,9 @@
   },
   "Saves its state": {
     "Saves its state": ""
+  },
+  "Saving": {
+    "Saving": ""
   },
   "Saving...": {
     "Saving...": "儲存中..."
@@ -7211,6 +8622,9 @@
   "Schedule, sunset, wallpaper brightness": {
     "Schedule, sunset, wallpaper brightness": ""
   },
+  "Scheduling": {
+    "Scheduling": ""
+  },
   "Science": {
     "Science": "科學"
   },
@@ -7223,11 +8637,17 @@
   "Screen time": {
     "Screen time": ""
   },
+  "Screen time & limits": {
+    "Screen time & limits": ""
+  },
   "Screen time and app limits": {
     "Screen time and app limits": ""
   },
   "Screen time history": {
     "Screen time history": ""
+  },
+  "Screenshot": {
+    "Screenshot": ""
   },
   "Screenshot unavailable": {
     "Screenshot unavailable": ""
@@ -7241,8 +8661,26 @@
   "Scroll GitHub": {
     "Scroll GitHub": "捲動 GitHub"
   },
+  "Scroll capture interval": {
+    "Scroll capture interval": ""
+  },
+  "Scroll in the empty space next to the island and satellite widgets": {
+    "Scroll in the empty space next to the island and satellite widgets": ""
+  },
+  "Scroll in the gap between the bar and the display edge": {
+    "Scroll in the gap between the bar and the display edge": ""
+  },
+  "Scroll lyrics": {
+    "Scroll lyrics": ""
+  },
   "Scroll method": {
     "Scroll method": ""
+  },
+  "Scroll on empty strip": {
+    "Scroll on empty strip": ""
+  },
+  "Scroll shadows": {
+    "Scroll shadows": ""
   },
   "Scroll song title": {
     "Scroll song title": "滾動歌曲標題"
@@ -7270,6 +8708,9 @@
   },
   "Search devices...": {
     "Search devices...": "搜尋裝置..."
+  },
+  "Search domains": {
+    "Search domains": ""
   },
   "Search or press a shortcut...": {
     "Search or press a shortcut...": ""
@@ -7310,6 +8751,12 @@
   "Sections": {
     "Sections": ""
   },
+  "Sector size": {
+    "Sector size": ""
+  },
+  "Secure Boot": {
+    "Secure Boot": ""
+  },
   "Secured": {
     "Secured": "已保護"
   },
@@ -7346,14 +8793,14 @@
   "Select": {
     "Select": "選取"
   },
+  "Select All": {
+    "Select All": ""
+  },
   "Select Application": {
     "Select Application": "選擇應用程式"
   },
   "Select Custom Theme": {
     "Select Custom Theme": "選擇自訂主題"
-  },
-  "Select Dock Launcher Logo": {
-    "Select Dock Launcher Logo": "選擇 Dock 啟動器標誌"
   },
   "Select Dot Icon": {
     "Select Dot Icon": ""
@@ -7400,6 +8847,9 @@
   "Select network": {
     "Select network": "選取網路"
   },
+  "Select settings to import": {
+    "Select settings to import": ""
+  },
   "Selected image file not found.": {
     "Selected image file not found.": "未找到選定的圖片。"
   },
@@ -7408,6 +8858,12 @@
   },
   "Sends the playing track, artist and album name to enabled lyrics providers": {
     "Sends the playing track, artist and album name to enabled lyrics providers": ""
+  },
+  "Sensors": {
+    "Sensors": ""
+  },
+  "Sent since boot": {
+    "Sent since boot": ""
   },
   "Separate": {
     "Separate": "分離"
@@ -7421,9 +8877,6 @@
   "Separate light and dark": {
     "Separate light and dark": ""
   },
-  "Separate light and dark themes": {
-    "Separate light and dark themes": ""
-  },
   "Separate per display": {
     "Separate per display": ""
   },
@@ -7433,8 +8886,17 @@
   "Separator": {
     "Separator": "分隔符"
   },
+  "Serial number": {
+    "Serial number": ""
+  },
   "Server": {
     "Server": "伺服器"
+  },
+  "Server is not verified without a CA certificate": {
+    "Server is not verified without a CA certificate": ""
+  },
+  "Service": {
+    "Service": ""
   },
   "Session": {
     "Session": ""
@@ -7444,6 +8906,9 @@
   },
   "Session switching requires loginctl/elogind": {
     "Session switching requires loginctl/elogind": ""
+  },
+  "Set by activity": {
+    "Set by activity": ""
   },
   "Set custom device name": {
     "Set custom device name": ""
@@ -7456,9 +8921,6 @@
   },
   "Set custom names for your audio output devices": {
     "Set custom names for your audio output devices": "為您的音訊輸出裝置設定自訂名稱"
-  },
-  "Set limit": {
-    "Set limit": ""
   },
   "Set notification rules": {
     "Set notification rules": "設定通知規則"
@@ -7487,8 +8949,17 @@
   "Settings are read-only. Changes will not persist.": {
     "Settings are read-only. Changes will not persist.": "設定為唯讀。變更將不會保留。"
   },
+  "Settings version": {
+    "Settings version": ""
+  },
+  "Setuid": {
+    "Setuid": ""
+  },
   "Setup": {
     "Setup": "設定"
+  },
+  "Shaded icons": {
+    "Shaded icons": ""
   },
   "Shadow": {
     "Shadow": ""
@@ -7499,17 +8970,35 @@
   "Shadows": {
     "Shadows": "陰影"
   },
+  "Shape of the album cover in the pill": {
+    "Shape of the album cover in the pill": ""
+  },
   "Shapes use the %1 theme's colors": {
     "Shapes use the %1 theme's colors": ""
   },
   "Share gamma control settings": {
     "Share gamma control settings": ""
   },
+  "Share input state": {
+    "Share input state": ""
+  },
+  "Shared": {
+    "Shared": ""
+  },
+  "Shared memory": {
+    "Shared memory": ""
+  },
   "Shared shortcuts": {
     "Shared shortcuts": ""
   },
+  "Sheet": {
+    "Sheet": ""
+  },
   "Shell": {
     "Shell": "Shell"
+  },
+  "Shell animations": {
+    "Shell animations": ""
   },
   "Shift+Enter to copy": {
     "Shift+Enter to copy": "Shift+Enter 複製"
@@ -7520,11 +9009,29 @@
   "Short": {
     "Short": ""
   },
+  "Short break": {
+    "Short break": ""
+  },
+  "Short break duration": {
+    "Short break duration": ""
+  },
+  "Short break in %1": {
+    "Short break in %1": ""
+  },
+  "Short break interval": {
+    "Short break interval": ""
+  },
+  "Short breaks before long break": {
+    "Short breaks before long break": ""
+  },
   "Shortcut": {
     "Shortcut": ""
   },
   "Shortcut (%1)": {
     "Shortcut (%1)": "快捷鍵 (%1)"
+  },
+  "Shortcut hints": {
+    "Shortcut hints": ""
   },
   "Shortcuts": {
     "Shortcuts": "快捷方式"
@@ -7532,11 +9039,17 @@
   "Shortcuts (%1)": {
     "Shortcuts (%1)": "快速鍵 (%1)"
   },
+  "Shortcuts apps use from any window": {
+    "Shortcuts apps use from any window": ""
+  },
   "Shortcuts, keyboard, mouse": {
     "Shortcuts, keyboard, mouse": ""
   },
   "Shortens the bar at both ends": {
     "Shortens the bar at both ends": ""
+  },
+  "Shorter": {
+    "Shorter": ""
   },
   "Show": {
     "Show": "顯示"
@@ -7544,8 +9057,11 @@
   "Show \"config reloaded\" toast": {
     "Show \"config reloaded\" toast": ""
   },
-  "Show I/O": {
-    "Show I/O": ""
+  "Show AM/PM": {
+    "Show AM/PM": ""
+  },
+  "Show Edit widgets in app context menu": {
+    "Show Edit widgets in app context menu": ""
   },
   "Show Line Numbers": {
     "Show Line Numbers": "顯示行數"
@@ -7558,6 +9074,18 @@
   },
   "Show all tags": {
     "Show all tags": ""
+  },
+  "Show an icon and title in the island; keep the original notification in the notification center": {
+    "Show an icon and title in the island; keep the original notification in the notification center": ""
+  },
+  "Show app descriptions": {
+    "Show app descriptions": ""
+  },
+  "Show app icons": {
+    "Show app icons": ""
+  },
+  "Show app name": {
+    "Show app name": ""
   },
   "Show apps": {
     "Show apps": ""
@@ -7579,9 +9107,6 @@
   },
   "Show device": {
     "Show device": "顯示裝置"
-  },
-  "Show device name": {
-    "Show device name": ""
   },
   "Show discharge rate": {
     "Show discharge rate": ""
@@ -7628,6 +9153,9 @@
   "Show in dock": {
     "Show in dock": ""
   },
+  "Show input method info on switch": {
+    "Show input method info on switch": ""
+  },
   "Show lock": {
     "Show lock": ""
   },
@@ -7642,6 +9170,9 @@
   },
   "Show mount path": {
     "Show mount path": "顯示掛載路徑"
+  },
+  "Show notification": {
+    "Show notification": ""
   },
   "Show occupied only": {
     "Show occupied only": ""
@@ -7658,6 +9189,9 @@
   "Show on overview only": {
     "Show on overview only": ""
   },
+  "Show on/off indicators": {
+    "Show on/off indicators": ""
+  },
   "Show package source badges": {
     "Show package source badges": ""
   },
@@ -7666,6 +9200,9 @@
   },
   "Show power off": {
     "Show power off": ""
+  },
+  "Show preedit in application": {
+    "Show preedit in application": ""
   },
   "Show readings": {
     "Show readings": ""
@@ -7678,6 +9215,9 @@
   },
   "Show restart DMS": {
     "Show restart DMS": ""
+  },
+  "Show running apps": {
+    "Show running apps": ""
   },
   "Show scratchpads": {
     "Show scratchpads": ""
@@ -7700,14 +9240,14 @@
   "Show switch user": {
     "Show switch user": ""
   },
-  "Show temperature": {
-    "Show temperature": ""
-  },
   "Show the battery briefly when power is connected or removed": {
     "Show the battery briefly when power is connected or removed": ""
   },
-  "Show trend": {
-    "Show trend": ""
+  "Show the text being composed inside the app instead of the candidate window": {
+    "Show the text being composed inside the app instead of the candidate window": ""
+  },
+  "Show time zone": {
+    "Show time zone": ""
   },
   "Show upgrade in a window": {
     "Show upgrade in a window": ""
@@ -7727,6 +9267,12 @@
   "Show window": {
     "Show window": ""
   },
+  "Show window title": {
+    "Show window title": ""
+  },
+  "Show workspace changes in the island instead of the regular OSD": {
+    "Show workspace changes in the island instead of the regular OSD": ""
+  },
   "Shown only while the microphone, camera or screen sharing is in use": {
     "Shown only while the microphone, camera or screen sharing is in use": ""
   },
@@ -7741,6 +9287,9 @@
   },
   "Shows only windows from the dock's own display": {
     "Shows only windows from the dock's own display": ""
+  },
+  "Shows the dashboard tab bar instead of the sheet handle": {
+    "Shows the dashboard tab bar instead of the sheet handle": ""
   },
   "Shows the line being sung instead of the title and artist while synced lyrics are available": {
     "Shows the line being sung instead of the title and artist while synced lyrics are available": ""
@@ -7790,14 +9339,26 @@
   "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": {
     "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": "開機後跳過歡迎介面密碼，直到您登出為止。鎖定螢幕解鎖不受影響。同步後於下次重新開機時生效。"
   },
+  "Skipped": {
+    "Skipped": ""
+  },
   "Slanted": {
     "Slanted": ""
+  },
+  "Sleeping": {
+    "Sleeping": ""
   },
   "Slide the bar away over fullscreen applications. Move the pointer to the screen edge to reveal it.": {
     "Slide the bar away over fullscreen applications. Move the pointer to the screen edge to reveal it.": ""
   },
   "Slideout": {
     "Slideout": ""
+  },
+  "Slots used": {
+    "Slots used": ""
+  },
+  "Slowdown": {
+    "Slowdown": ""
   },
   "Small": {
     "Small": "小"
@@ -7811,6 +9372,12 @@
   "Smart split": {
     "Smart split": ""
   },
+  "Smart suppression": {
+    "Smart suppression": ""
+  },
+  "Smart suppression, sound and media": {
+    "Smart suppression, sound and media": ""
+  },
   "Smartcard Authentication": {
     "Smartcard Authentication": "智慧卡驗證"
   },
@@ -7823,8 +9390,17 @@
   "Snap": {
     "Snap": "貼齊"
   },
+  "Snooze": {
+    "Snooze": ""
+  },
+  "Snoozed": {
+    "Snoozed": ""
+  },
   "Snow": {
     "Snow": "雪"
+  },
+  "Sockets": {
+    "Sockets": ""
   },
   "Soft reboot": {
     "Soft reboot": ""
@@ -7844,6 +9420,9 @@
   "Solid": {
     "Solid": ""
   },
+  "Some options are only available in fcitx5-configtool: %1": {
+    "Some options are only available in fcitx5-configtool: %1": ""
+  },
   "Some plugins require a newer version of DMS:": {
     "Some plugins require a newer version of DMS:": "部分外掛程式需要較新版 DMS："
   },
@@ -7858,6 +9437,9 @@
   },
   "Sound & media": {
     "Sound & media": ""
+  },
+  "Sound alerts": {
+    "Sound alerts": ""
   },
   "Sound theme": {
     "Sound theme": ""
@@ -7874,6 +9456,12 @@
   "Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.": {
     "Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.": ""
   },
+  "Space reserved for editing\nFinish to apply the selected height.": {
+    "Space reserved for editing\nFinish to apply the selected height.": ""
+  },
+  "Space reserved for stable page height": {
+    "Space reserved for stable page height": ""
+  },
   "Space-separated; {image} and {mode} are substituted": {
     "Space-separated; {image} and {mode} are substituted": ""
   },
@@ -7886,6 +9474,9 @@
   "Spacious": {
     "Spacious": ""
   },
+  "Spare blocks left": {
+    "Spare blocks left": ""
+  },
   "Speaker settings": {
     "Speaker settings": "喇叭設定"
   },
@@ -7897,6 +9488,15 @@
   },
   "Speed, scrolling, tap to click": {
     "Speed, scrolling, tap to click": ""
+  },
+  "Spin": {
+    "Spin": ""
+  },
+  "Spin-up time": {
+    "Spin-up time": ""
+  },
+  "Spinning Record": {
+    "Spinning Record": ""
   },
   "Split direction follows the cursor position in the window": {
     "Split direction follows the cursor position in the window": ""
@@ -7934,8 +9534,14 @@
   "Square": {
     "Square": ""
   },
+  "Squircle": {
+    "Squircle": ""
+  },
   "Stable": {
     "Stable": ""
+  },
+  "Stable privacy": {
+    "Stable privacy": ""
   },
   "Stack": {
     "Stack": ""
@@ -7955,6 +9561,15 @@
   "Start typing your notes here...": {
     "Start typing your notes here...": "從這裡開始輸入您的筆記..."
   },
+  "Start with the input method on instead of the plain keyboard": {
+    "Start with the input method on instead of the plain keyboard": ""
+  },
+  "Start/stop count": {
+    "Start/stop count": ""
+  },
+  "Started": {
+    "Started": ""
+  },
   "Starting hotspot...": {
     "Starting hotspot...": ""
   },
@@ -7967,8 +9582,20 @@
   "Startup Behavior": {
     "Startup Behavior": ""
   },
+  "Startup cache": {
+    "Startup cache": ""
+  },
   "State": {
     "State": "狀態"
+  },
+  "Statistics": {
+    "Statistics": ""
+  },
+  "Statistics & testing": {
+    "Statistics & testing": ""
+  },
+  "Stay awake with the lid closed": {
+    "Stay awake with the lid closed": ""
   },
   "Stay focused": {
     "Stay focused": ""
@@ -7976,11 +9603,20 @@
   "Stays visible while the workspace has no windows": {
     "Stays visible while the workspace has no windows": ""
   },
+  "Stock %1 animations": {
+    "Stock %1 animations": ""
+  },
   "Stop": {
     "Stop": ""
   },
   "Stop ignoring %1": {
     "Stop ignoring %1": ""
+  },
+  "Stop managing": {
+    "Stop managing": ""
+  },
+  "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": {
+    "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": ""
   },
   "Stopped": {
     "Stopped": "已停止"
@@ -7991,8 +9627,14 @@
   "Stopping": {
     "Stopping": "正在停止"
   },
+  "Stopping...": {
+    "Stopping...": ""
+  },
   "Stops syncing your DMS settings to the greeter. Set up links them again.": {
     "Stops syncing your DMS settings to the greeter. Set up links them again.": ""
+  },
+  "Storage": {
+    "Storage": ""
   },
   "Stretch": {
     "Stretch": "延展"
@@ -8009,11 +9651,23 @@
   "Style, search, hidden apps": {
     "Style, search, hidden apps": ""
   },
+  "Style, speed, bounce": {
+    "Style, speed, bounce": ""
+  },
   "Styles outside of Default use more GPU": {
     "Styles outside of Default use more GPU": ""
   },
+  "Subnet routes": {
+    "Subnet routes": ""
+  },
   "Success": {
     "Success": ""
+  },
+  "Suffix": {
+    "Suffix": ""
+  },
+  "Summarize matching notifications": {
+    "Summarize matching notifications": ""
   },
   "Summary": {
     "Summary": "摘要"
@@ -8027,14 +9681,14 @@
   "Sun": {
     "Sun": ""
   },
+  "Sunny": {
+    "Sunny": ""
+  },
   "Sunrise": {
     "Sunrise": "日出"
   },
   "Sunset": {
     "Sunset": "日落"
-  },
-  "Super + Space": {
-    "Super + Space": ""
   },
   "Support DMS": {
     "Support DMS": ""
@@ -8042,8 +9696,14 @@
   "Suppress duplicates": {
     "Suppress duplicates": ""
   },
+  "Suppress during meetings": {
+    "Suppress during meetings": ""
+  },
   "Suppress events": {
     "Suppress events": ""
+  },
+  "Suppress in fullscreen": {
+    "Suppress in fullscreen": ""
   },
   "Surface": {
     "Surface": "表面"
@@ -8081,6 +9741,9 @@
   "Suspend then hibernate": {
     "Suspend then hibernate": ""
   },
+  "Swallow focus click": {
+    "Swallow focus click": ""
+  },
   "Swap": {
     "Swap": ""
   },
@@ -8090,8 +9753,17 @@
   "Sway website": {
     "Sway website": ""
   },
+  "Swaying Square": {
+    "Swaying Square": ""
+  },
   "Switch between display configurations": {
     "Switch between display configurations": "切換顯示配置"
+  },
+  "Switch between saved setups": {
+    "Switch between saved setups": ""
+  },
+  "Switch between the first input method and the active one": {
+    "Switch between the first input method and the active one": ""
   },
   "Switch layout shortcut": {
     "Switch layout shortcut": ""
@@ -8102,17 +9774,26 @@
   "Switches to power saver at the low battery threshold": {
     "Switches to power saver at the low battery threshold": ""
   },
+  "Switches workspaces": {
+    "Switches workspaces": ""
+  },
+  "Switches workspaces (reversed)": {
+    "Switches workspaces (reversed)": ""
+  },
+  "Switching to the current workspace returns to the previous one": {
+    "Switching to the current workspace returns to the previous one": ""
+  },
   "Symbol": {
     "Symbol": ""
   },
   "Sync": {
     "Sync": "同步"
   },
+  "Sync changes to this profile": {
+    "Sync changes to this profile": ""
+  },
   "Sync completed successfully.": {
     "Sync completed successfully.": "同步成功完成。"
-  },
-  "Sync failed": {
-    "Sync failed": ""
   },
   "Sync failed in background mode. Trying terminal mode so you can authenticate interactively.": {
     "Sync failed in background mode. Trying terminal mode so you can authenticate interactively.": "後台模式同步失敗。正在嘗試終端模式，以便您可以互動式驗證。"
@@ -8122,9 +9803,6 @@
   },
   "Sync needs sudo authentication. Opening terminal so you can use password or fingerprint.": {
     "Sync needs sudo authentication. Opening terminal so you can use password or fingerprint.": "同步需要 sudo 驗證。正在開啟終端機，以便您可以使用密碼或指紋。"
-  },
-  "Sync popouts and modals": {
-    "Sync popouts and modals": ""
   },
   "Sync position across displays": {
     "Sync position across displays": ""
@@ -8141,14 +9819,14 @@
   "System & integrations": {
     "System & integrations": ""
   },
-  "System Information": {
-    "System Information": "系統資訊"
-  },
   "System Monitor": {
     "System Monitor": "系統監視器"
   },
   "System Monitor Unavailable": {
     "System Monitor Unavailable": "系統監視器不可用"
+  },
+  "System bell": {
+    "System bell": ""
   },
   "System check": {
     "System check": ""
@@ -8162,6 +9840,9 @@
   "System packages": {
     "System packages": ""
   },
+  "System report": {
+    "System report": ""
+  },
   "System sound theme and events": {
     "System sound theme and events": ""
   },
@@ -8174,6 +9855,9 @@
   "System theme toggle": {
     "System theme toggle": "系統佈景主題切換"
   },
+  "System time": {
+    "System time": ""
+  },
   "System tray": {
     "System tray": ""
   },
@@ -8183,11 +9867,20 @@
   "Systemd override generated": {
     "Systemd override generated": ""
   },
+  "Systemd unit": {
+    "Systemd unit": ""
+  },
   "Tab": {
     "Tab": "分頁"
   },
   "Table": {
     "Table": ""
+  },
+  "Tablet": {
+    "Tablet": ""
+  },
+  "Tablet input": {
+    "Tablet input": ""
   },
   "Tabs": {
     "Tabs": ""
@@ -8216,6 +9909,9 @@
   "Tailscale not available": {
     "Tailscale not available": "Tailscale 不可用"
   },
+  "Take screenshot": {
+    "Take screenshot": ""
+  },
   "Tap and drag": {
     "Tap and drag": ""
   },
@@ -8231,6 +9927,9 @@
   "Teal": {
     "Teal": ""
   },
+  "Temp": {
+    "Temp": ""
+  },
   "Temperature": {
     "Temperature": ""
   },
@@ -8243,20 +9942,23 @@
   "Terminal fallback failed. Install one of the supported terminal emulators or run '%1' manually.": {
     "Terminal fallback failed. Install one of the supported terminal emulators or run '%1' manually.": ""
   },
-  "Terminal fallback opened. Complete authentication there; it will close automatically when done.": {
-    "Terminal fallback opened. Complete authentication there; it will close automatically when done.": ""
-  },
   "Terminal opened. Complete authentication there; it will close automatically when done.": {
     "Terminal opened. Complete authentication there; it will close automatically when done.": ""
   },
   "Terminals always dark": {
     "Terminals always dark": ""
   },
+  "Terminals and file managers paste the saved file": {
+    "Terminals and file managers paste the saved file": ""
+  },
   "Tertiary": {
     "Tertiary": ""
   },
   "Tertiary Container": {
     "Tertiary Container": ""
+  },
+  "Test alert sound": {
+    "Test alert sound": ""
   },
   "Test connection": {
     "Test connection": ""
@@ -8266,6 +9968,9 @@
   },
   "Test page sent to printer": {
     "Test page sent to printer": "測試頁已傳送至印表機"
+  },
+  "Testing & preview": {
+    "Testing & preview": ""
   },
   "Testing...": {
     "Testing...": "正在測試..."
@@ -8279,14 +9984,14 @@
   "Text editor": {
     "Text editor": ""
   },
+  "Text rendering": {
+    "Text rendering": ""
+  },
   "Text style": {
     "Text style": ""
   },
   "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": {
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": ""
-  },
-  "The Aqueous operation failed.": {
-    "The Aqueous operation failed.": ""
   },
   "The Control Center opens at the cursor instead of its widget": {
     "The Control Center opens at the cursor instead of its widget": ""
@@ -8300,8 +10005,8 @@
   "The Island takes its place on this bar": {
     "The Island takes its place on this bar": ""
   },
-  "The WiFi adapter could not start access point mode.": {
-    "The WiFi adapter could not start access point mode.": ""
+  "The Wi-Fi adapter could not start access point mode.": {
+    "The Wi-Fi adapter could not start access point mode.": ""
   },
   "The arrow points in the direction the wind is blowing. The label shows where it comes from.": {
     "The arrow points in the direction the wind is blowing. The label shows where it comes from.": ""
@@ -8309,14 +10014,17 @@
   "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": {
     "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": ""
   },
-  "The compositor session changed. Discard this edit before starting a new one.": {
-    "The compositor session changed. Discard this edit before starting a new one.": ""
+  "The click that focuses a window does not reach the app": {
+    "The click that focuses a window does not reach the app": ""
   },
   "The custom command used when attaching to sessions (receives the session name as the first argument)": {
     "The custom command used when attaching to sessions (receives the session name as the first argument)": "附加到會話時使用的自訂命令（將會話名稱作為第一個參數接收）"
   },
   "The direction label shows where the wind comes from.": {
     "The direction label shows where the wind comes from.": ""
+  },
+  "The fcitx5 popup. The shell's OSD toggle is in the OSD settings.": {
+    "The fcitx5 popup. The shell's OSD toggle is in the OSD settings.": ""
   },
   "The fill shows relative humidity. The badge shows the dew point temperature.": {
     "The fill shows relative humidity. The badge shows the dew point temperature.": ""
@@ -8342,14 +10050,11 @@
   "The login screen stops following your DMS theme, wallpaper, widgets and settings. greetd, authentication and other users are not affected.": {
     "The login screen stops following your DMS theme, wallpaper, widgets and settings. greetd, authentication and other users are not affected.": ""
   },
-  "The new shortcut is already in use. Choose another shortcut.": {
-    "The new shortcut is already in use. Choose another shortcut.": ""
+  "The new profile uses your current settings for the groups selected below": {
+    "The new profile uses your current settings for the groups selected below": ""
   },
-  "The original shortcut changed. Refresh and review your edit.": {
-    "The original shortcut changed. Refresh and review your edit.": ""
-  },
-  "The original shortcut was removed. Discard this edit or add a new shortcut.": {
-    "The original shortcut was removed. Discard this edit or add a new shortcut.": ""
+  "The next enabled provider is used when one fails.": {
+    "The next enabled provider is used when one fails.": ""
   },
   "The quick brown fox jumps over the lazy dog": {
     "The quick brown fox jumps over the lazy dog": ""
@@ -8360,17 +10065,8 @@
   "The rest open the bar's own popouts": {
     "The rest open the bar's own popouts": ""
   },
-  "The result is unknown. Refresh before trying again.": {
-    "The result is unknown. Refresh before trying again.": ""
-  },
   "The rule applies to any window matching one of these.": {
     "The rule applies to any window matching one of these.": "該規則適用於任何符合其中一項條件的視窗。"
-  },
-  "The save result is unknown. Refresh and check the current bindings.": {
-    "The save result is unknown. Refresh and check the current bindings.": ""
-  },
-  "The selected action is no longer available.": {
-    "The selected action is no longer available.": ""
   },
   "The server certificate has changed since it was last trusted. Only continue if you recognize the new fingerprint.": {
     "The server certificate has changed since it was last trusted. Only continue if you recognize the new fingerprint.": ""
@@ -8390,6 +10086,12 @@
   "Theme color": {
     "Theme color": ""
   },
+  "Theme color behind the collapsed island": {
+    "Theme color behind the collapsed island": ""
+  },
+  "Theme color behind the expanded island": {
+    "Theme color behind the expanded island": ""
+  },
   "Theme colors come from this display's wallpaper": {
     "Theme colors come from this display's wallpaper": ""
   },
@@ -8405,8 +10107,8 @@
   "Theme, light and dark, matugen": {
     "Theme, light and dark, matugen": ""
   },
-  "Theme, palette, dark mode": {
-    "Theme, palette, dark mode": ""
+  "Themed": {
+    "Themed": ""
   },
   "Themes": {
     "Themes": "主題"
@@ -8429,11 +10131,20 @@
   "Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.": {
     "Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.": ""
   },
+  "This Wi-Fi adapter can't host a WPA3 hotspot. Use WPA2.": {
+    "This Wi-Fi adapter can't host a WPA3 hotspot. Use WPA2.": ""
+  },
   "This bar is the Island": {
     "This bar is the Island": ""
   },
   "This bind is overridden by %1": {
     "This bind is overridden by %1": ""
+  },
+  "This command has options the editor doesn't manage, so edit them in your config file": {
+    "This command has options the editor doesn't manage, so edit them in your config file": ""
+  },
+  "This connection is temporary and is lost on reboot.": {
+    "This connection is temporary and is lost on reboot.": ""
   },
   "This device": {
     "This device": "此裝置"
@@ -8444,14 +10155,8 @@
   "This display does not report VRR support": {
     "This display does not report VRR support": ""
   },
-  "This install is still using %1. Run %2 to migrate before changing these settings.": {
-    "This install is still using %1. Run %2 to migrate before changing these settings.": ""
-  },
   "This may take a few seconds": {
     "This may take a few seconds": "這可能需要幾秒鐘"
-  },
-  "This operation is not supported by the installed Aqueous version.": {
-    "This operation is not supported by the installed Aqueous version.": ""
   },
   "This output is disabled in the current profile": {
     "This output is disabled in the current profile": "此輸出在當前設定檔中已停用"
@@ -8464,6 +10169,9 @@
   },
   "This system was not started in UEFI mode": {
     "This system was not started in UEFI mode": ""
+  },
+  "This week": {
+    "This week": ""
   },
   "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": {
     "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": "此部件可防止 GPU 電源關閉，這會嚴重影響筆記型電腦的電池續航時間。不建議在配備混合顯示卡的筆記型電腦上使用此功能。"
@@ -8479,6 +10187,9 @@
   },
   "This will permanently remove this saved clipboard item. This action cannot be undone.": {
     "This will permanently remove this saved clipboard item. This action cannot be undone.": "這將永久移除此儲存的剪貼簿項目。此動作無法復原。"
+  },
+  "Threads": {
+    "Threads": ""
   },
   "Thunderstorm": {
     "Thunderstorm": "雷暴"
@@ -8498,11 +10209,20 @@
   "Tile color": {
     "Tile color": ""
   },
+  "Tile style": {
+    "Tile style": ""
+  },
+  "Tile tone": {
+    "Tile tone": ""
+  },
   "Tiled": {
     "Tiled": "並排"
   },
   "Tiled State": {
     "Tiled State": "並排狀態"
+  },
+  "Tiles": {
+    "Tiles": ""
   },
   "Tiling": {
     "Tiling": "平鋪"
@@ -8537,6 +10257,9 @@
   "Tint strength": {
     "Tint strength": ""
   },
+  "Tinted": {
+    "Tinted": ""
+  },
   "Tinted cards and badges across the shell": {
     "Tinted cards and badges across the shell": ""
   },
@@ -8560,6 +10283,9 @@
   },
   "Title regex (optional)": {
     "Title regex (optional)": "標題正規表達式 (選用)"
+  },
+  "Title template": {
+    "Title template": ""
   },
   "To Full": {
     "To Full": "全部"
@@ -8591,14 +10317,26 @@
   "Toggle Launcher": {
     "Toggle Launcher": ""
   },
+  "Toggle Mute": {
+    "Toggle Mute": ""
+  },
   "Toggle Settings": {
     "Toggle Settings": ""
   },
   "Toggle fonts": {
     "Toggle fonts": "切換字體"
   },
+  "Toggle input method": {
+    "Toggle input method": ""
+  },
+  "Toggle preedit in application": {
+    "Toggle preedit in application": ""
+  },
   "Toggling...": {
     "Toggling...": "切換中..."
+  },
+  "Tonal": {
+    "Tonal": ""
   },
   "Tonal Spot": {
     "Tonal Spot": "色調斑點"
@@ -8641,6 +10379,9 @@
   },
   "Top Right": {
     "Top Right": "右上角"
+  },
+  "Top process": {
+    "Top process": ""
   },
   "Top processes": {
     "Top processes": ""
@@ -8714,6 +10455,9 @@
   "Try a different search": {
     "Try a different search": "嘗試不同的搜尋"
   },
+  "Turn off a widget to use the bar scroll action over it": {
+    "Turn off a widget to use the bar scroll action over it": ""
+  },
   "Turn off displays after": {
     "Turn off displays after": ""
   },
@@ -8737,6 +10481,9 @@
   },
   "Typing reveals the field. Escape hides it again. The editor always shows it.": {
     "Typing reveals the field. Escape hides it again. The editor always shows it.": ""
+  },
+  "Typography": {
+    "Typography": ""
   },
   "URL": {
     "URL": ""
@@ -8786,14 +10533,8 @@
   "Unknown Artist": {
     "Unknown Artist": "未知藝人"
   },
-  "Unknown Config": {
-    "Unknown Config": "未知組態"
-  },
   "Unknown Device": {
     "Unknown Device": "未知裝置"
-  },
-  "Unknown GPU": {
-    "Unknown GPU": "未知 GPU"
   },
   "Unknown Model": {
     "Unknown Model": ""
@@ -8843,6 +10584,9 @@
   "Unpin from Dock": {
     "Unpin from Dock": "取消 Dock 釘選"
   },
+  "Unsafe shutdowns": {
+    "Unsafe shutdowns": ""
+  },
   "Unsaved changes": {
     "Unsaved changes": "未儲存變更"
   },
@@ -8876,6 +10620,9 @@
   "Up": {
     "Up": ""
   },
+  "Up %1": {
+    "Up %1": ""
+  },
   "Up to date": {
     "Up to date": "最新"
   },
@@ -8888,11 +10635,17 @@
   "Update All": {
     "Update All": "更新全部"
   },
+  "Update DMS to configure fcitx5 from here": {
+    "Update DMS to configure fcitx5 from here": ""
+  },
   "Update available": {
     "Update available": ""
   },
   "Update failed: %1": {
     "Update failed: %1": "更新失敗：%1"
+  },
+  "Update from current settings": {
+    "Update from current settings": ""
   },
   "Update plugin": {
     "Update plugin": ""
@@ -8903,17 +10656,14 @@
   "Updates, clipboard, %1": {
     "Updates, clipboard, %1": ""
   },
-  "Updating %1...": {
-    "Updating %1...": ""
-  },
-  "Updating plugins...": {
-    "Updating plugins...": ""
-  },
   "Updating...": {
     "Updating...": ""
   },
   "Upgrading...": {
     "Upgrading...": "正在升級..."
+  },
+  "Upload": {
+    "Upload": ""
   },
   "Uptime": {
     "Uptime": "開機時間"
@@ -8933,6 +10683,9 @@
   "Urgent color": {
     "Urgent color": ""
   },
+  "Usage": {
+    "Usage": ""
+  },
   "Use Dynamic": {
     "Use Dynamic": ""
   },
@@ -8941,6 +10694,12 @@
   },
   "Use Monospace Font": {
     "Use Monospace Font": "使用等寬字體"
+  },
+  "Use Tailscale DNS settings": {
+    "Use Tailscale DNS settings": ""
+  },
+  "Use Tailscale subnets": {
+    "Use Tailscale subnets": ""
   },
   "Use a security key for lock screen authentication": {
     "Use a security key for lock screen authentication": ""
@@ -8963,11 +10722,17 @@
   "Use fingerprint authentication for the lock screen": {
     "Use fingerprint authentication for the lock screen": ""
   },
+  "Use fully rounded ends for the collapsed island": {
+    "Use fully rounded ends for the collapsed island": ""
+  },
   "Use inline expansion": {
     "Use inline expansion": ""
   },
   "Use keys 1-3 or arrows, Enter/Space to select": {
     "Use keys 1-3 or arrows, Enter/Space to select": "使用鍵盤 1-3 或方向鍵，按 Enter/Space 進行選擇"
+  },
+  "Use only for resources on its network": {
+    "Use only for resources on its network": ""
   },
   "Use overlay layer": {
     "Use overlay layer": ""
@@ -8981,8 +10746,17 @@
   "Use system PAM authentication": {
     "Use system PAM authentication": ""
   },
+  "Use system certificates": {
+    "Use system certificates": ""
+  },
   "Use the scaled battery level for alert thresholds and percentages": {
     "Use the scaled battery level for alert thresholds and percentages": ""
+  },
+  "Use {summary}, {body}, or {appName} to insert notification text": {
+    "Use {summary}, {body}, or {appName} to insert notification text": ""
+  },
+  "Used": {
+    "Used": ""
   },
   "User": {
     "User": "使用者"
@@ -9007,6 +10781,9 @@
   },
   "User not found": {
     "User not found": "找不到使用者"
+  },
+  "User time": {
+    "User time": ""
   },
   "User window rules (%1)": {
     "User window rules (%1)": ""
@@ -9062,6 +10839,12 @@
   "VPN status and quick connect": {
     "VPN status and quick connect": "VPN 狀態和快速連線"
   },
+  "VRAM": {
+    "VRAM": ""
+  },
+  "VRR Fullscreen Only": {
+    "VRR Fullscreen Only": ""
+  },
   "VRR On-Demand": {
     "VRR On-Demand": "VRR 隨選啟用"
   },
@@ -9107,8 +10890,17 @@
   "Vibrant palette with playful saturation.": {
     "Vibrant palette with playful saturation.": "色彩鮮明且飽和度活潑的調色板。"
   },
+  "Video": {
+    "Video": ""
+  },
   "Video card gamma table": {
     "Video card gamma table": ""
+  },
+  "Video decode": {
+    "Video decode": ""
+  },
+  "Video encode": {
+    "Video encode": ""
   },
   "Video player": {
     "Video player": ""
@@ -9116,11 +10908,20 @@
   "Video screensaver": {
     "Video screensaver": ""
   },
+  "Video wallpapers play once, then the next wallpaper is shown": {
+    "Video wallpapers play once, then the next wallpaper is shown": ""
+  },
   "View Changes": {
     "View Changes": ""
   },
   "View on GitHub": {
     "View on GitHub": ""
+  },
+  "Virtual": {
+    "Virtual": ""
+  },
+  "Virtualization": {
+    "Virtualization": ""
   },
   "Visibility": {
     "Visibility": "能見度"
@@ -9136,6 +10937,9 @@
   },
   "Visualizer, album art, excluded players": {
     "Visualizer, album art, excluded players": ""
+  },
+  "Vivid": {
+    "Vivid": ""
   },
   "Volume": {
     "Volume": "音量"
@@ -9161,8 +10965,11 @@
   "W": {
     "W": ""
   },
-  "WPA2 password": {
-    "WPA2 password": ""
+  "Waiting": {
+    "Waiting": ""
+  },
+  "Wake on LAN": {
+    "Wake on LAN": ""
   },
   "Wallpaper": {
     "Wallpaper": "桌布"
@@ -9176,11 +10983,17 @@
   "Wallpaper fill mode": {
     "Wallpaper fill mode": "背景圖片填充模式"
   },
+  "Wallpaper layer": {
+    "Wallpaper layer": ""
+  },
   "Wallpaper processing failed": {
     "Wallpaper processing failed": "桌布處理失敗"
   },
   "Wallpaper processing failed - check wallpaper path": {
     "Wallpaper processing failed - check wallpaper path": "桌布處理失敗 - 請檢查桌布路徑"
+  },
+  "Wallpaper, colors, typography": {
+    "Wallpaper, colors, typography": ""
   },
   "Wallpapers": {
     "Wallpapers": "桌布"
@@ -9191,20 +11004,26 @@
   "Warnings": {
     "Warnings": "警告"
   },
+  "Warp on display change": {
+    "Warp on display change": ""
+  },
   "Water": {
     "Water": ""
   },
   "Wave progress bars": {
     "Wave progress bars": ""
   },
+  "Wear": {
+    "Wear": ""
+  },
   "Weather": {
     "Weather": "天氣"
   },
+  "Weather providers": {
+    "Weather providers": ""
+  },
   "Web browser": {
     "Web browser": ""
-  },
-  "Week": {
-    "Week": ""
   },
   "Weekly screen time": {
     "Weekly screen time": ""
@@ -9227,6 +11046,9 @@
   "When locked": {
     "When locked": "鎖定時"
   },
+  "Where the widget list sits while editing the Control Center": {
+    "Where the widget list sits while editing the Control Center": ""
+  },
   "Which PAM service the lock screen uses to authenticate": {
     "Which PAM service the lock screen uses to authenticate": ""
   },
@@ -9238,6 +11060,12 @@
   },
   "While download and upload are both under 1 KB/s": {
     "While download and upload are both under 1 KB/s": ""
+  },
+  "While playing": {
+    "While playing": ""
+  },
+  "While playing hides the meter when paused, so the pill narrows": {
+    "While playing hides the meter when paused, so the pill narrows": ""
   },
   "White": {
     "White": ""
@@ -9254,32 +11082,29 @@
   "Wi-Fi & Bluetooth": {
     "Wi-Fi & Bluetooth": ""
   },
+  "Wi-Fi QR code for %1": {
+    "Wi-Fi QR code for %1": ""
+  },
   "Wi-Fi and Ethernet connection": {
     "Wi-Fi and Ethernet connection": "Wi-Fi 與乙太網路連線"
   },
-  "Wi-Fi is disabled": {
-    "Wi-Fi is disabled": ""
+  "Wi-Fi disabled": {
+    "Wi-Fi disabled": ""
   },
-  "Wi-Fi is disabled. You can still edit and save hotspot settings, but starting the hotspot requires Wi-Fi to be enabled.": {
-    "Wi-Fi is disabled. You can still edit and save hotspot settings, but starting the hotspot requires Wi-Fi to be enabled.": ""
+  "Wi-Fi enabled": {
+    "Wi-Fi enabled": ""
+  },
+  "Wi-Fi is off": {
+    "Wi-Fi is off": ""
+  },
+  "Wi-Fi network": {
+    "Wi-Fi network": ""
   },
   "Wi-Fi not available": {
     "Wi-Fi not available": "Wi-Fi 無法使用"
   },
   "Wi-Fi, Ethernet, VPN": {
     "Wi-Fi, Ethernet, VPN": ""
-  },
-  "WiFi QR code for %1": {
-    "WiFi QR code for %1": ""
-  },
-  "WiFi disabled": {
-    "WiFi disabled": "關閉 WiFi"
-  },
-  "WiFi enabled": {
-    "WiFi enabled": "開啟 WiFi"
-  },
-  "WiFi is off": {
-    "WiFi is off": "WiFi 關閉"
   },
   "Wide (BT2020)": {
     "Wide (BT2020)": "寬廣 (BT2020)"
@@ -9302,6 +11127,9 @@
   "Widget removed": {
     "Widget removed": "小工具已移除"
   },
+  "Widget scroll": {
+    "Widget scroll": ""
+  },
   "Widget settings": {
     "Widget settings": ""
   },
@@ -9319,6 +11147,9 @@
   },
   "Width": {
     "Width": "寬度"
+  },
+  "Wiggle": {
+    "Wiggle": ""
   },
   "Will disconnect \"%1": {
     "Will disconnect \"%1\"": ""
@@ -9353,6 +11184,9 @@
   "Window rules": {
     "Window rules": ""
   },
+  "Windows": {
+    "Windows": ""
+  },
   "Wipe": {
     "Wipe": "清除"
   },
@@ -9362,6 +11196,15 @@
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": ""
   },
+  "Wobble damping": {
+    "Wobble damping": ""
+  },
+  "Wobble mass": {
+    "Wobble mass": ""
+  },
+  "Wobble mesh": {
+    "Wobble mesh": ""
+  },
   "Wobble stiffness": {
     "Wobble stiffness": ""
   },
@@ -9370,6 +11213,12 @@
   },
   "Word processor": {
     "Word processor": ""
+  },
+  "Word synced": {
+    "Word synced": ""
+  },
+  "Working directory": {
+    "Working directory": ""
   },
   "Working...": {
     "Working...": ""
@@ -9389,6 +11238,9 @@
   "Workspace Switch": {
     "Workspace Switch": ""
   },
+  "Workspace back and forth": {
+    "Workspace back and forth": ""
+  },
   "Workspace name": {
     "Workspace name": "工作區名稱"
   },
@@ -9401,14 +11253,17 @@
   "Wrap the app command. %command% is replaced with the actual executable": {
     "Wrap the app command. %command% is replaced with the actual executable": "包裹應用程式指令。%command% 會被替換為實際的可執行檔"
   },
-  "Write:": {
-    "Write:": "寫入："
+  "Write": {
+    "Write": ""
+  },
+  "Write cache": {
+    "Write cache": ""
   },
   "Writes to your files": {
     "Writes to your files": ""
   },
-  "X axis": {
-    "X axis": ""
+  "Written total": {
+    "Written total": ""
   },
   "X-Ray": {
     "X-Ray": "X-Ray"
@@ -9428,8 +11283,8 @@
   "Xray options are in Compositor → Layout": {
     "Xray options are in Compositor → Layout": ""
   },
-  "Y axis": {
-    "Y axis": ""
+  "Year": {
+    "Year": ""
   },
   "Yellow": {
     "Yellow": ""
@@ -9439,6 +11294,9 @@
   },
   "Yesterday": {
     "Yesterday": "昨天"
+  },
+  "You don't have permission to change this connection.": {
+    "You don't have permission to change this connection.": ""
   },
   "You have unsaved changes. Save before continuing?": {
     "You have unsaved changes. Save before continuing?": "您有未儲存的變更。是否先保存再繼續？"
@@ -9464,14 +11322,17 @@
   "Your hotspot is running.": {
     "Your hotspot is running.": ""
   },
-  "Your hotspot profile is saved and ready to start.": {
-    "Your hotspot profile is saved and ready to start.": ""
-  },
   "Your keyboard layout puts %1 above the first level, so this bind will never fire. Pick a key the layout types without an extra layer.": {
     "Your keyboard layout puts %1 above the first level, so this bind will never fire. Pick a key the layout types without an extra layer.": ""
   },
   "Your system is up to date!": {
     "Your system is up to date!": "您的系統是最新版本！"
+  },
+  "Zombie": {
+    "Zombie": ""
+  },
+  "adjective, pointer acceleration profile option, constant speed": {
+    "Flat": ""
   },
   "adjective, printer state": {
     "Idle": ""
@@ -9490,6 +11351,12 @@
   },
   "battery stat label, charge or discharge rate in watts": {
     "Power": ""
+  },
+  "break plan option, long stretches of work between breaks": {
+    "Focused": ""
+  },
+  "break plan option, short and frequent breaks": {
+    "Light": ""
   },
   "broken": {
     "broken": ""
@@ -9511,6 +11378,10 @@
   },
   "checked just now": {
     "checked just now": ""
+  },
+  "computer chassis type": {
+    "Desktop": "",
+    "Tablet": ""
   },
   "copy link": {
     "copy link": ""
@@ -9560,17 +11431,20 @@
   "e.g., scratch, /^tmp_.*/, build": {
     "e.g., scratch, /^tmp_.*/, build": "例如：scratch, /^tmp_.*/, build"
   },
-  "efibootmgr failed": {
-    "efibootmgr failed": ""
-  },
   "expires in %1": {
     "expires in %1": ""
   },
   "ext": {
     "ext": "外部"
   },
+  "fcitx5 input methods, keybinds, behavior": {
+    "fcitx5 input methods, keybinds, behavior": ""
+  },
   "featured": {
     "featured": "精選"
+  },
+  "font weight, thinner than regular": {
+    "Light": ""
   },
   "greetd is not using the DMS greeter yet.": {
     "greetd is not using the DMS greeter yet.": ""
@@ -9578,17 +11452,14 @@
   "keyboard tab key name": {
     "Tab": ""
   },
-  "khal": {
-    "khal": ""
-  },
   "last seen %1": {
     "last seen %1": "上次看到 %1"
   },
+  "launcher settings section title, noun": {
+    "Search": ""
+  },
   "leave empty for default": {
     "leave empty for default": "留空以使用預設值"
-  },
-  "loginctl activate failed (exit %1)": {
-    "loginctl activate failed (exit %1)": "loginctl 啟動失敗（結束代碼 %1）"
   },
   "loginctl integration": {
     "loginctl integration": ""
@@ -9644,20 +11515,29 @@
   "noun, overflow button position before the first widget": {
     "Start": ""
   },
+  "noun, settings card title for idle timeout settings": {
+    "Idle": ""
+  },
+  "noun, start time of a schedule or event": {
+    "Start": ""
+  },
+  "noun, window rule editor group of keyboard focus options": {
+    "Focus": ""
+  },
   "now": {
     "now": "現在"
   },
   "official": {
     "official": "官方"
   },
+  "on %1": {
+    "on %1": ""
+  },
   "power-profiles-daemon not available": {
     "power-profiles-daemon not available": "power-profiles-daemon 不可用"
   },
   "primary network connection label": {
     "Primary": ""
-  },
-  "pt": {
-    "pt": ""
   },
   "px": {
     "px": ""
@@ -9677,11 +11557,20 @@
   "reviewed": {
     "reviewed": ""
   },
+  "screenshot draw tool, select and move annotations": {
+    "Select": ""
+  },
   "session %1": {
     "session %1": "工作階段 %1"
   },
   "source": {
     "source": "來源"
+  },
+  "system monitor bars: short marker for disk write": {
+    "W": ""
+  },
+  "system monitor layout option: bar meters, not the shell bars": {
+    "Bars": ""
   },
   "the Qt 6 Multimedia QML module": {
     "the Qt 6 Multimedia QML module": ""
@@ -9704,15 +11593,6 @@
   "updated": {
     "updated": ""
   },
-  "useradd failed (exit %1)": {
-    "useradd failed (exit %1)": "useradd 失敗（結束代碼 %1）"
-  },
-  "userdel failed (exit %1)": {
-    "userdel failed (exit %1)": "userdel 失敗（結束代碼 %1）"
-  },
-  "usermod failed (exit %1)": {
-    "usermod failed (exit %1)": "usermod 失敗（結束代碼 %1）"
-  },
   "verb, clipboard entry action button tooltip": {
     "Preview": ""
   },
@@ -9724,35 +11604,5 @@
   },
   "wifi network status, network has a saved profile": {
     "Saved": ""
-  },
-  "• M - Month (1-12)": {
-    "• M - Month (1-12)": "• M - 月 (1-12)"
-  },
-  "• MM - Month (01-12)": {
-    "• MM - Month (01-12)": "• MM - 月 (01-12)"
-  },
-  "• MMM - Month (Jan)": {
-    "• MMM - Month (Jan)": "• MMM - 月 (一)"
-  },
-  "• MMMM - Month (January)": {
-    "• MMMM - Month (January)": "• MMMM - 月 (一月)"
-  },
-  "• d - Day (1-31)": {
-    "• d - Day (1-31)": "• d - 日 (1-31)"
-  },
-  "• dd - Day (01-31)": {
-    "• dd - Day (01-31)": "• dd - 日 (01-31)"
-  },
-  "• ddd - Day name (Mon)": {
-    "• ddd - Day name (Mon)": "• ddd - 星期 (一)"
-  },
-  "• dddd - Day name (Monday)": {
-    "• dddd - Day name (Monday)": "• dddd - 星期 (周一)"
-  },
-  "• yy - Year (24)": {
-    "• yy - Year (24)": "• yy - 年 (24)"
-  },
-  "• yyyy - Year (2024)": {
-    "• yyyy - Year (2024)": "• yyyy - 年 (2024)"
   }
 }

@@ -4,15 +4,16 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/config"
 	"github.com/duxlabs-dev/dux-shell/core/internal/keybinds"
 	"github.com/sblinch/kdl-go/document"
 )
@@ -157,7 +158,7 @@ func (n *NiriProvider) categorizeByAction(action string) string {
 }
 
 func (n *NiriProvider) convertKeybind(kb *NiriKeyBinding, subcategory string, conflicts map[string]*NiriKeyBinding) keybinds.Keybind {
-	rawAction := n.formatRawAction(kb.Action, kb.Args)
+	rawAction := n.formatRawAction(kb.Action, kb.Args, kb.QuotedArgs)
 	keyStr := n.formatKey(kb)
 
 	source := "config"
@@ -176,6 +177,12 @@ func (n *NiriProvider) convertKeybind(kb *NiriKeyBinding, subcategory string, co
 		AllowWhenLocked: kb.AllowWhenLocked,
 		AllowInhibiting: kb.AllowInhibiting,
 		Repeat:          kb.Repeat,
+		Trigger:         kb.Trigger,
+		PassThrough:     kb.PassThrough,
+	}
+	// Sent back verbatim as --release-action, so argument boundaries must survive.
+	if kb.ReleaseAction != "" {
+		bind.ReleaseAction = formatNiriAction(kb.ReleaseAction, kb.ReleaseArgs, kb.ReleaseQuotedArgs)
 	}
 
 	if source == "dms-default" && conflicts != nil {
@@ -183,7 +190,7 @@ func (n *NiriProvider) convertKeybind(kb *NiriKeyBinding, subcategory string, co
 			bind.Conflict = &keybinds.Keybind{
 				Key:         keyStr,
 				Description: conflictKb.Description,
-				Action:      n.formatRawAction(conflictKb.Action, conflictKb.Args),
+				Action:      n.formatRawAction(conflictKb.Action, conflictKb.Args, conflictKb.QuotedArgs),
 				Source:      "config",
 			}
 		}
@@ -192,28 +199,13 @@ func (n *NiriProvider) convertKeybind(kb *NiriKeyBinding, subcategory string, co
 	return bind
 }
 
-func (n *NiriProvider) formatRawAction(action string, args []string) string {
-	if len(args) == 0 {
-		return action
+// Sent back verbatim to SetBind, so argument boundaries must survive.
+func (n *NiriProvider) formatRawAction(action string, args []string, quoted []bool) string {
+	// The shell field rebuilds this quoted, so a bare one-word command would read as edited.
+	if action == "spawn" && len(args) == 3 && args[1] == "-c" && (args[0] == "sh" || args[0] == "bash") {
+		return "spawn " + args[0] + ` -c "` + niriActionArgEscaper.Replace(args[2]) + `"`
 	}
-
-	if action == "spawn" && len(args) >= 3 && args[1] == "-c" {
-		switch args[0] {
-		case "sh", "bash":
-			cmd := strings.Join(args[2:], " ")
-			return fmt.Sprintf("spawn %s -c \"%s\"", args[0], strings.ReplaceAll(cmd, "\"", "\\\""))
-		}
-	}
-
-	quotedArgs := make([]string, len(args))
-	for i, arg := range args {
-		if arg == "" {
-			quotedArgs[i] = `""`
-		} else {
-			quotedArgs[i] = arg
-		}
-	}
-	return action + " " + strings.Join(quotedArgs, " ")
+	return formatNiriAction(action, args, quoted)
 }
 
 func (n *NiriProvider) formatKey(kb *NiriKeyBinding) string {
@@ -319,14 +311,63 @@ func (n *NiriProvider) SetBind(key, action, description string, options map[stri
 		existingBinds = make(map[string]*overrideBind)
 	}
 
-	existingBinds[normalizeNiriBindKey(key)] = &overrideBind{
+	normalizedKey := normalizeNiriBindKey(key)
+	opts := maps.Clone(options)
+	if opts == nil {
+		opts = make(map[string]any)
+	}
+	// A trigger-unaware edit must not make a release-only Mod bind swallow every Mod chord.
+	if old, ok := existingBinds[normalizedKey]; ok {
+		if _, set := opts["trigger"]; !set {
+			for _, name := range []string{"trigger", "release-action", "pass-through"} {
+				if _, set := opts[name]; set {
+					continue
+				}
+				if v, ok := old.Options[name]; ok {
+					opts[name] = v
+				}
+			}
+		}
+	}
+	if err := n.validateBindOptions(key, opts); err != nil {
+		return err
+	}
+
+	existingBinds[normalizedKey] = &overrideBind{
 		Key:         key,
 		Action:      action,
 		Description: description,
-		Options:     options,
+		Options:     opts,
 	}
 
 	return n.writeOverrideBinds(existingBinds)
+}
+
+func (n *NiriProvider) validateBindOptions(key string, opts map[string]any) error {
+	trigger, _ := opts["trigger"].(string)
+	releaseAction, _ := opts["release-action"].(string)
+	switch trigger {
+	case "", "press", niriTriggerRelease:
+		if releaseAction != "" {
+			return fmt.Errorf("a release action requires trigger %q", niriTriggerBoth)
+		}
+	case niriTriggerBoth:
+		if releaseAction == "" {
+			return fmt.Errorf("trigger %q requires a release action", niriTriggerBoth)
+		}
+		if err := n.validateAction(releaseAction); err != nil {
+			return fmt.Errorf("release action: %w", err)
+		}
+	default:
+		return fmt.Errorf("unknown trigger %q (want press, release or both)", trigger)
+	}
+	if (trigger == niriTriggerRelease || trigger == niriTriggerBoth) && isNiriScrollTrigger(key) {
+		return fmt.Errorf("release actions are not supported for scroll binds")
+	}
+	if _, ok := opts["pass-through"]; ok && !isNiriKeyboardTrigger(key) {
+		return fmt.Errorf("pass-through is only supported for keyboard binds")
+	}
+	return nil
 }
 
 func (n *NiriProvider) RemoveBind(key string) error {
@@ -381,9 +422,13 @@ func (n *NiriProvider) loadOverrideBinds() (map[string]*overrideBind, error) {
 			}
 			keyStr := parser.formatBindKey(kb)
 
-			action := n.buildActionFromNode(child)
+			pressNode, releaseNode := niriBoundActions(child)
+			if pressNode == nil {
+				pressNode = releaseNode
+			}
+			action := n.buildActionFromNode(pressNode)
 			if action == "" {
-				action = n.formatRawAction(kb.Action, kb.Args)
+				action = n.formatRawAction(kb.Action, kb.Args, kb.QuotedArgs)
 			}
 
 			binds[normalizeNiriBindKey(keyStr)] = &overrideBind{
@@ -398,48 +443,65 @@ func (n *NiriProvider) loadOverrideBinds() (map[string]*overrideBind, error) {
 	return binds, nil
 }
 
-func (n *NiriProvider) buildActionFromNode(bindNode *document.Node) string {
-	if len(bindNode.Children) == 0 {
+func (n *NiriProvider) buildActionFromNode(actionNode *document.Node) string {
+	if actionNode == nil {
 		return ""
 	}
 
-	actionNode := bindNode.Children[0]
-	actionName := actionNode.Name.String()
+	actionName, args, quoted := niriActionNameArgs(actionNode)
 	if actionName == "" {
 		return ""
 	}
+	return formatNiriAction(actionName, args, quoted)
+}
 
-	parts := []string{actionName}
-	for _, arg := range actionNode.Arguments {
-		val := arg.ValueString()
-		if val == "" {
-			parts = append(parts, `""`)
-		} else if strings.ContainsAny(val, " \t") {
-			parts = append(parts, `"`+strings.ReplaceAll(val, `"`, `\"`)+`"`)
-		} else {
-			parts = append(parts, val)
+// Inverse of parseActionParts: positional args are quoted so they split back exactly.
+func formatNiriAction(action string, args []string, quoted []bool) string {
+	parts := []string{action}
+	for i, arg := range args {
+		if i < len(quoted) && quoted[i] {
+			parts = append(parts, `"`+arg+`"`)
+			continue
 		}
-	}
-
-	if actionNode.Properties != nil {
-		for _, propName := range niriActionPropertyOrder {
-			if val, ok := actionNode.Properties.Get(propName); ok {
-				parts = append(parts, propName+"="+val.String())
+		if name, _, ok := strings.Cut(arg, "="); ok {
+			if _, isProp := niriActionProperties[name]; isProp {
+				parts = append(parts, arg)
+				continue
 			}
 		}
+		parts = append(parts, quoteNiriActionArg(arg))
 	}
-
 	return strings.Join(parts, " ")
 }
 
+var niriActionArgEscaper = strings.NewReplacer(`\`, `\\`, `"`, `\"`)
+
+func quoteNiriActionArg(arg string) string {
+	if arg != "" && !strings.ContainsAny(arg, " \t\"\\") {
+		return arg
+	}
+	return `"` + niriActionArgEscaper.Replace(arg) + `"`
+}
+
 func (n *NiriProvider) extractOptions(node *document.Node) map[string]any {
-	if node.Properties == nil {
-		return make(map[string]any)
+	opts := make(map[string]any)
+	switch pressNode, releaseNode := niriBoundActions(node); {
+	case pressNode != nil && releaseNode != nil:
+		opts["trigger"] = niriTriggerBoth
+		opts["release-action"] = n.buildActionFromNode(releaseNode)
+	case releaseNode != nil:
+		opts["trigger"] = niriTriggerRelease
 	}
 
-	opts := make(map[string]any)
+	if node.Properties == nil {
+		return opts
+	}
+
 	if val, ok := node.Properties.Get("repeat"); ok {
 		opts["repeat"] = val.String() == "true"
+	}
+	if val, ok := node.Properties.Get("pass-through"); ok {
+		opts["pass-through"] = val.String() == "true"
 	}
 	if val, ok := node.Properties.Get("cooldown-ms"); ok {
 		if ms, err := strconv.Atoi(val.String()); err == nil {
@@ -468,9 +530,21 @@ func (n *NiriProvider) buildBindNode(bind *overrideBind) *document.Node {
 	node := document.NewNode()
 	node.SetName(bind.Key)
 
+	trigger, _ := bind.Options["trigger"].(string)
+	releaseAction, _ := bind.Options["release-action"].(string)
+	if isNiriScrollTrigger(bind.Key) || (trigger == niriTriggerBoth && releaseAction == "") {
+		trigger = ""
+	}
+
 	if bind.Options != nil {
-		if v, ok := bind.Options["repeat"]; ok && v == false {
+		switch v, ok := bind.Options["repeat"]; {
+		case ok && v == false:
 			node.AddProperty("repeat", false, "")
+		case ok && v == true && trigger != niriTriggerRelease:
+			node.AddProperty("repeat", true, "")
+		}
+		if v, ok := bind.Options["pass-through"].(bool); ok {
+			node.AddProperty("pass-through", v, "")
 		}
 		if v, ok := bind.Options["cooldown-ms"]; ok {
 			switch val := v.(type) {
@@ -494,9 +568,23 @@ func (n *NiriProvider) buildBindNode(bind *overrideBind) *document.Node {
 		node.AddProperty("hotkey-overlay-title", bind.Description, "")
 	}
 
-	actionNode := n.buildActionNode(bind.Action)
-	node.AddNode(actionNode)
+	switch trigger {
+	case niriTriggerRelease:
+		node.AddNode(n.wrapActionNode("release", bind.Action))
+	case niriTriggerBoth:
+		node.AddNode(n.wrapActionNode("press", bind.Action))
+		node.AddNode(n.wrapActionNode("release", releaseAction))
+	default:
+		node.AddNode(n.buildActionNode(bind.Action))
+	}
 
+	return node
+}
+
+func (n *NiriProvider) wrapActionNode(section, action string) *document.Node {
+	node := document.NewNode()
+	node.SetName(section)
+	node.AddNode(n.buildActionNode(action))
 	return node
 }
 
@@ -520,11 +608,17 @@ func (n *NiriProvider) buildActionNode(action string) *document.Node {
 			case "false":
 				node.AddProperty(kv[0], false, "")
 			default:
+				if num, err := strconv.Atoi(kv[1]); err == nil {
+					node.AddProperty(kv[0], num, "")
+					break
+				}
 				node.AddProperty(kv[0], kv[1], "")
 			}
 			continue
 		}
-		node.AddArgument(arg.value, "")
+		if v := node.AddArgument(arg.value, ""); arg.quoted {
+			v.Flag = document.FlagQuoted
+		}
 	}
 	return node
 }
@@ -665,35 +759,71 @@ func (n *NiriProvider) writeBindNode(sb *strings.Builder, bind *overrideBind, in
 		sb.WriteString(strings.TrimLeft(node.Properties.String(), " "))
 	}
 
-	sb.WriteString(" { ")
-	if len(node.Children) > 0 {
-		child := node.Children[0]
-		actionName := child.Name.String()
-		sb.WriteString(actionName)
-		forceQuote := actionName == "spawn"
-		for _, arg := range child.Arguments {
-			sb.WriteString(" ")
-			n.writeArg(sb, arg.ValueString(), forceQuote)
-		}
-		if child.Properties.Exist() {
-			sb.WriteString(" ")
-			sb.WriteString(strings.TrimLeft(child.Properties.String(), " "))
-		}
+	pressNode, releaseNode := niriBoundActions(node)
+	if releaseNode == nil {
+		sb.WriteString(" { ")
+		n.writeActionNode(sb, pressNode)
+		sb.WriteString("; }\n")
+		return
 	}
+
+	// niri rejects the one-line `Mod { release { x; } }`; the section must close on its own line.
+	sb.WriteString(" {\n")
+	if pressNode != nil {
+		sb.WriteString(indent + "    press { ")
+		n.writeActionNode(sb, pressNode)
+		sb.WriteString("; }\n")
+	}
+	sb.WriteString(indent + "    release { ")
+	n.writeActionNode(sb, releaseNode)
 	sb.WriteString("; }\n")
+	sb.WriteString(indent + "}\n")
+}
+
+// The only niri actions with integer positional args; niri rejects a bare number anywhere else.
+var niriIntArgActions = map[string]struct{}{
+	"change-vt":                          {},
+	"focus-window-in-column":             {},
+	"focus-column":                       {},
+	"move-column-to-index":               {},
+	"move-workspace-to-index":            {},
+	"focus-workspace":                    {},
+	"move-window-to-workspace":           {},
+	"move-column-to-workspace":           {},
+	"move-window-to-new-workspace-below": {},
+	"move-window-to-new-workspace-above": {},
+	"move-column-to-new-workspace-below": {},
+	"move-column-to-new-workspace-above": {},
+}
+
+func (n *NiriProvider) writeActionNode(sb *strings.Builder, actionNode *document.Node) {
+	if actionNode == nil {
+		return
+	}
+	actionName := actionNode.Name.String()
+	sb.WriteString(actionName)
+	_, intArgs := niriIntArgActions[actionName]
+	for _, arg := range actionNode.Arguments {
+		sb.WriteString(" ")
+		n.writeArg(sb, arg.ValueString(), !intArgs || arg.Flag == document.FlagQuoted)
+	}
+	if actionNode.Properties.Exist() {
+		sb.WriteString(" ")
+		sb.WriteString(strings.TrimLeft(actionNode.Properties.String(), " "))
+	}
 }
 
 func (n *NiriProvider) writeArg(sb *strings.Builder, val string, forceQuote bool) {
-	if !forceQuote && n.isNumericArg(val) {
+	if !forceQuote && isNumericArg(val) {
 		sb.WriteString(val)
 		return
 	}
 	sb.WriteString("\"")
-	sb.WriteString(strings.ReplaceAll(val, "\"", "\\\""))
+	sb.WriteString(niriActionArgEscaper.Replace(val))
 	sb.WriteString("\"")
 }
 
-func (n *NiriProvider) isNumericArg(val string) bool {
+func isNumericArg(val string) bool {
 	if val == "" {
 		return false
 	}
@@ -725,11 +855,11 @@ func (n *NiriProvider) validateBindsContent(content string) error {
 	}
 	tmpFile.Close()
 
-	cmd := exec.Command("niri", "validate", "-c", tmpFile.Name())
-	output, err := cmd.CombinedOutput()
-	if err != nil {
+	if output, err := niriValidate(tmpFile.Name()); err != nil {
 		return fmt.Errorf("invalid config: %s", strings.TrimSpace(string(output)))
 	}
 
 	return nil
 }
+
+var niriValidate = config.NiriValidateFile

@@ -46,7 +46,7 @@ Column {
     FileBrowserModal {
         id: logoFileBrowser
 
-        browserTitle: I18n.tr("Select Dock Launcher Logo")
+        browserTitle: I18n.tr("Select Launcher Logo")
         bucket: "logo"
         filters: ["*.svg", "*.png", "*.jpg", "*.jpeg", "*.webp"]
         onAccepted: paths => root.apps.set("launcherLogoCustomPath", paths[0])
@@ -69,6 +69,13 @@ Column {
         }
 
         SettingsToggleRow {
+            text: I18n.tr("Show running apps", "Dock setting: also show open apps that are not pinned")
+            visible: root.dockHosted
+            checked: root.apps.get("showRunningApps")
+            onToggled: checked => root.apps.set("showRunningApps", checked)
+        }
+
+        SettingsToggleRow {
             text: I18n.tr("Group by app")
             visible: root.dockHosted
             checked: root.apps.get("groupByApp")
@@ -77,7 +84,7 @@ Column {
 
         SettingsToggleRow {
             text: I18n.tr("Separate pinned and running apps")
-            visible: root.dockHosted
+            visible: root.dockHosted && root.apps.get("showRunningApps")
             checked: root.apps.get("separatePinnedAndRunningApps")
             onToggled: checked => root.apps.set("separatePinnedAndRunningApps", checked)
         }
@@ -136,7 +143,7 @@ Column {
             buttonPadding: Theme.spacingS
             minButtonWidth: 44
             textSize: Theme.fontSizeSmall
-            model: [I18n.tr("Apps Icon"), I18n.tr("OS Logo"), "Dank", root.compositorLabel, I18n.tr("Custom")]
+            model: [I18n.tr("Apps Icon"), I18n.tr("OS Logo"), "Dux", root.compositorLabel, I18n.tr("Custom")]
             currentIndex: Math.max(0, modes.indexOf(root.apps.get("launcherLogoMode")))
             onSelectionChanged: (index, selected) => {
                 if (!selected)
@@ -156,7 +163,7 @@ Column {
 
             actions: DActionButton {
                 iconName: "folder_open"
-                Accessible.name: I18n.tr("Select Dock Launcher Logo")
+                Accessible.name: I18n.tr("Select Launcher Logo")
                 onClicked: logoFileBrowser.open()
             }
         }
@@ -295,6 +302,7 @@ Column {
             resetStore: root.page
             valueKeys: ["appsDockEnlargePercentage"]
             text: I18n.tr("Magnification", "dock setting: enlarge icons near the cursor")
+            sliderText: I18n.tr("Scale")
             checked: root.page.value("appsDockEnlargeOnHover")
             value: root.page.value("appsDockEnlargePercentage")
             minimum: 100

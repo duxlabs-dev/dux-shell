@@ -3,8 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Widgets
 import qs.Common
+import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.DDash
+import "../../DCommon/Common/WheelInput.js" as WheelInput
 
 Item {
     id: root
@@ -21,8 +23,10 @@ Item {
     readonly property real pitch: itemWidth + list.spacing
 
     function syncList() {
-        if (list.currentIndex !== root.currentIndex)
-            list.currentIndex = root.currentIndex;
+        if (list.currentIndex === root.currentIndex)
+            return;
+        list.instantMove = Math.abs(list.currentIndex - root.currentIndex) > 1;
+        list.currentIndex = root.currentIndex;
     }
 
     function requestStep(step) {
@@ -44,7 +48,7 @@ Item {
 
             CachingImage {
                 anchors.fill: parent
-                imagePath: root.paths[root.currentIndex] ?? ""
+                imagePath: VideoWallpaperService.imageFor(root.paths[root.currentIndex] ?? "")
                 maxCacheSize: DashMetrics.wallpaperThumbCache * 2
                 animate: false
                 opacity: DashMetrics.carouselBackdropAlpha
@@ -75,6 +79,8 @@ Item {
     ListView {
         id: list
 
+        property bool instantMove: false
+
         anchors.fill: parent
         orientation: ListView.Horizontal
         model: root.paths
@@ -82,7 +88,7 @@ Item {
         highlightRangeMode: ListView.StrictlyEnforceRange
         preferredHighlightBegin: (width - root.itemWidth) / 2
         preferredHighlightEnd: preferredHighlightBegin + root.itemWidth
-        highlightMoveDuration: root.animate && DashMetrics.animationsEnabled ? DashMetrics.transitionDuration : 0
+        highlightMoveDuration: root.animate && !instantMove && DashMetrics.animationsEnabled ? DashMetrics.transitionDuration : 0
         interactive: false
         clip: true
         keyNavigationEnabled: false
@@ -133,7 +139,7 @@ Item {
 
                     CachingImage {
                         anchors.fill: parent
-                        imagePath: slide.modelData
+                        imagePath: VideoWallpaperService.imageFor(slide.modelData)
                         maxCacheSize: DashMetrics.wallpaperThumbCache * 2
                         animate: false
                         opacity: status === Image.Ready ? 1 : 0
@@ -202,15 +208,26 @@ Item {
         }
     }
 
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.NoButton
-        onWheel: wheel => {
-            const delta = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
+    // High-res wheels and touchpads send many small events per notch; step once per notch or slide width.
+    WheelHandler {
+        property real distance: 0
+
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: event => {
+            const touchpad = WheelInput.isTouchpad(event);
+            const delta = WheelInput.dominantDelta(touchpad ? event.pixelDelta : event.angleDelta);
             if (delta === 0)
                 return;
-            root.requestStep(-Math.sign(delta));
-            wheel.accepted = true;
+            event.accepted = true;
+            if (Math.sign(delta) !== Math.sign(distance))
+                distance = 0;
+            distance += delta;
+            const notch = touchpad ? Math.max(1, root.pitch) : DashMetrics.wheelNotch;
+            const steps = Math.trunc(distance / notch);
+            if (steps === 0)
+                return;
+            distance -= steps * notch;
+            root.requestStep(-steps);
         }
     }
 }

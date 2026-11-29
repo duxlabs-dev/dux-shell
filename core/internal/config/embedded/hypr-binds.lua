@@ -1,4 +1,25 @@
 -- DMS default keybinds (Hyprland 0.55+ Lua)
+-- dms setup replaces this file with the stock set; a changed copy is kept in ../.dms-backups/.
+-- Put your own binds and overrides in binds-user.lua, which setup never touches.
+
+-- Hyprland emits no socket2 event when a window moves or resizes, so these
+-- dispatchers announce one for the shell (dock smart auto-hide, #3168)
+if hl.dsp.event then
+	for _, name in ipairs({ "move", "resize", "center" }) do
+		local raw = hl.dsp.window[name]
+		hl.dsp.window[name] = function(...)
+			-- argless resize is the mouse drag bind, which needs the native dispatcher
+			if name == "resize" and select("#", ...) == 0 then
+				return raw()
+			end
+			local dispatcher = raw(...)
+			return function()
+				hl.dispatch(dispatcher)
+				hl.dispatch(hl.dsp.event("dms:geometry"))
+			end
+		end
+	end
+end
 
 -- === Application Launchers ===
 hl.bind("SUPER + T", hl.dsp.exec_cmd("{{TERMINAL_COMMAND}}"))
@@ -100,12 +121,12 @@ hl.bind("SUPER + SHIFT + CTRL + L", hl.dsp.window.move({ monitor = "r" }))
 -- === Workspace Navigation ===
 hl.bind("SUPER + Page_Down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind("SUPER + Page_Up", hl.dsp.focus({ workspace = "e-1" }))
-hl.bind("SUPER + U", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind("SUPER + I", hl.dsp.focus({ workspace = "e-1" }))
+hl.bind("SUPER + U", hl.dsp.focus({ workspace = "r+1" }))
+hl.bind("SUPER + I", hl.dsp.focus({ workspace = "r-1" }))
 hl.bind("SUPER + CTRL + down", hl.dsp.window.move({ workspace = "e+1" }))
 hl.bind("SUPER + CTRL + up", hl.dsp.window.move({ workspace = "e-1" }))
-hl.bind("SUPER + CTRL + U", hl.dsp.window.move({ workspace = "e+1" }))
-hl.bind("SUPER + CTRL + I", hl.dsp.window.move({ workspace = "e-1" }))
+hl.bind("SUPER + CTRL + U", hl.dsp.window.move({ workspace = "r+1" }))
+hl.bind("SUPER + CTRL + I", hl.dsp.window.move({ workspace = "r-1" }))
 
 -- === Workspace Management ===
 hl.bind("SUPER + ALT + R", hl.dsp.exec_cmd("dms ipc call workspace-rename open"))
@@ -118,8 +139,8 @@ hl.bind("SUPER + CTRL + S", hl.dsp.window.move({ workspace = "+0" }))
 -- === Move Workspaces ===
 hl.bind("SUPER + SHIFT + Page_Down", hl.dsp.window.move({ workspace = "e+1" }))
 hl.bind("SUPER + SHIFT + Page_Up", hl.dsp.window.move({ workspace = "e-1" }))
-hl.bind("SUPER + SHIFT + U", hl.dsp.window.move({ workspace = "e+1" }))
-hl.bind("SUPER + SHIFT + I", hl.dsp.window.move({ workspace = "e-1" }))
+hl.bind("SUPER + SHIFT + U", hl.dsp.window.move({ workspace = "r+1" }))
+hl.bind("SUPER + SHIFT + I", hl.dsp.window.move({ workspace = "r-1" }))
 
 -- === Mouse Wheel Navigation ===
 hl.bind("SUPER + mouse_down", hl.dsp.focus({ workspace = "e+1" }))

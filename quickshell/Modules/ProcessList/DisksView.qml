@@ -6,7 +6,7 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
-import "Drives.js" as Drives
+import "../../Services/Drives.js" as Drives
 
 Item {
     id: root
@@ -16,6 +16,10 @@ Item {
     readonly property var mounts: DgopService.diskMounts ?? []
     // With drive data, only mounts outside every drive; without it (old core, no UDisks), all of them
     readonly property var looseMounts: hasDrives ? mounts.filter(m => !Drives.driveByMount(m.mount, drives)) : mounts
+
+    function scrollToTop() {
+        scroll.contentY = 0;
+    }
 
     Ref {
         service: DgopService
@@ -125,7 +129,7 @@ Item {
                                 Layout.preferredWidth: Theme.fontSizeMedium * 10
                                 Layout.preferredHeight: Theme.spacingS
                                 radius: height / 2
-                                color: Theme.surfaceContainerHighest
+                                color: Theme.chipSurfaceNested
 
                                 Rectangle {
                                     width: parent.width * Math.min(1, mountRow.usedRatio)

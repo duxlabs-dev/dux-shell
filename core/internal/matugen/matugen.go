@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/dank16"
+	"github.com/duxlabs-dev/dux-shell/core/internal/iconfolders"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/godbus/dbus/v5"
@@ -83,28 +84,6 @@ var templateRegistry = []TemplateDef{
 	{ID: "zed", Commands: []string{"zed", "zeditor", "zedit"}, ConfigFile: "zed.toml"},
 }
 
-func (c *ColorMode) GTKTheme() string {
-	switch *c {
-	case ColorModeDark:
-		return "adw-gtk3-dark"
-	default:
-		return "adw-gtk3"
-	}
-}
-
-// GTKRefreshTheme is the built-in theme the gtk-theme round trip passes through
-// to make GTK3 reload gtk.css. It must match the mode's polarity: an empty or
-// light name resolves to Adwaita, and toolkit-following apps (Chromium/Electron
-// without a settings portal) latch light when the restore lands mid-repaint.
-func (c *ColorMode) GTKRefreshTheme() string {
-	switch *c {
-	case ColorModeDark:
-		return "HighContrastInverse"
-	default:
-		return "Adwaita"
-	}
-}
-
 var (
 	matugenVersionMu      sync.Mutex
 	matugenVersionOK      bool
@@ -136,6 +115,16 @@ type Options struct {
 	TerminalOpacity     int
 	TerminalPalette     string
 	SkipTemplates       string
+	IconFolders         bool
+	IconAppStyle        string // color, tinted, themed or monochrome
+	IconShape           string
+	IconGradient        bool
+	IconTileColor       string // theme, app, edge or ring
+	IconColorSource     string
+	IconTileStyle       string
+	IconTileTone        int    // HCT tone 0–100; -1 keeps the theme's own
+	IconOwnTone         int    // HCT tone 0–100; -1 keeps the pack's default
+	IconFileStyle       string // standard or color
 	AppChecker          utils.AppChecker
 }
 
@@ -539,7 +528,22 @@ func buildOnce(opts *Options) (bool, error) {
 		return false, err
 	}
 	signalTerminals(opts)
+
+	// Before the gate: a newly picked icon theme needs its overlay even when the colors did not move.
+	iconTheme, regenerated := syncIconFolders(opts)
+	syncQtengine := func() {
+		// qtengine points at the .colors file kcolorscheme writes, so it is skipped along with it.
+		if opts.ShouldSkipTemplate("qtengine") || opts.ShouldSkipTemplate("kcolorscheme") || !QtengineActive() {
+			return
+		}
+		if err := SyncQtengineConfigAt(opts.ConfigDir, iconTheme); err != nil {
+			log.Warnf("Failed to sync qtengine config: %v", err)
+		}
+	}
 	if !changed {
+		if regenerated {
+			syncQtengine()
+		}
 		return false, nil
 	}
 
@@ -550,7 +554,12 @@ func buildOnce(opts *Options) (bool, error) {
 		default:
 			syncAccentColor(primaryDark)
 		}
-		refreshGTKTheme(opts.Mode)
+		// Switch the mode before pulsing so apps following it never show the new
+		// colors in the old mode; the pulse reaches apps that pin their own scheme
+		if opts.SyncModeWithPortal {
+			syncColorScheme(opts.Mode)
+		}
+		pulseReducedMotion()
 		refreshGTKColorScheme()
 	}
 
@@ -562,20 +571,90 @@ func buildOnce(opts *Options) (bool, error) {
 		refreshQt6ct()
 	}
 
-	// kcolorscheme writes the .colors file qtengine is pointed at, so with that
-	// template off there is nothing to point to and the config would name a
-	// scheme DMS no longer generates.
-	if !opts.ShouldSkipTemplate("qtengine") && !opts.ShouldSkipTemplate("kcolorscheme") && QtengineActive() {
-		if err := SyncQtengineConfigAt(opts.ConfigDir, opts.IconTheme); err != nil {
-			log.Warnf("Failed to sync qtengine config: %v", err)
-		}
-	}
+	syncQtengine()
 
 	if !opts.ShouldSkipTemplate("fcitx5") && appExists(opts.AppChecker, []string{"fcitx5"}, nil) {
 		refreshFcitx5()
 	}
 
 	return true, nil
+}
+
+// RunIconFolders takes the run lock so it lands after a run in flight, whose options may be stale.
+func RunIconFolders(opts iconfolders.Options, clearAll bool) (iconfolders.State, error) {
+	if opts.StateDir == "" {
+		return iconfolders.State{}, fmt.Errorf("state-dir is required")
+	}
+	if err := os.MkdirAll(opts.StateDir, 0o755); err != nil {
+		return iconfolders.State{}, fmt.Errorf("failed to create state dir: %w", err)
+	}
+	lock, err := acquireMatugenLock(opts.StateDir)
+	if err != nil {
+		return iconfolders.State{}, err
+	}
+	defer releaseMatugenLock(lock)
+
+	if clearAll {
+		return iconfolders.State{}, iconfolders.Clear(opts)
+	}
+	return iconfolders.Apply(opts)
+}
+
+func syncIconFolders(opts *Options) (string, bool) {
+	// Without folder colors, leave any overlay alone: a script may run while the shell has it applied.
+	if !opts.IconFolders {
+		return opts.IconTheme, false
+	}
+
+	before := iconfolders.ReadState(opts.StateDir).Applied
+	state, err := iconfolders.Apply(opts.iconFolderOptions())
+	if err != nil {
+		log.Warnf("Failed to recolor folder icons: %v", err)
+	}
+	if state.Applied == "" {
+		return opts.IconTheme, false
+	}
+	if state.Applied != before {
+		log.Infof("Folder icons recolored: %s", state.Applied)
+	}
+	return state.Applied, state.Applied != before
+}
+
+func (opts *Options) iconFolderOptions() iconfolders.Options {
+	return iconfolders.Options{
+		StateDir:    opts.StateDir,
+		IconTheme:   opts.IconTheme,
+		Mode:        string(opts.Mode),
+		AppStyle:    opts.IconAppStyle,
+		Shape:       opts.IconShape,
+		Gradient:    opts.IconGradient,
+		TileColor:   opts.IconTileColor,
+		ColorSource: opts.IconColorSource,
+		TileStyle:   opts.IconTileStyle,
+		TileTone:    opts.IconTileTone,
+		OwnTone:     opts.IconOwnTone,
+		FileStyle:   opts.IconFileStyle,
+	}
+}
+
+// persistColorsStateCopy writes the committed colors file to the XDG state dir
+// as a durable copy for greeters, which read it before any user session exists
+// (see dux-greeter issue #48: user caches can be volatile, e.g. tmpfs mounts).
+func persistColorsStateCopy(data []byte) {
+	stateDir := filepath.Join(utils.XDGStateHome(), "dms")
+	if err := os.MkdirAll(stateDir, 0o755); err != nil {
+		log.Warnf("matugen: failed to create state dir for colors copy: %v", err)
+		return
+	}
+	target := filepath.Join(stateDir, "dms-colors.json")
+	tmp := target + ".tmp"
+	if err := os.WriteFile(tmp, data, 0o644); err != nil {
+		log.Warnf("matugen: failed to write colors state copy: %v", err)
+		return
+	}
+	if err := os.Rename(tmp, target); err != nil {
+		log.Warnf("matugen: failed to commit colors state copy: %v", err)
+	}
 }
 
 // The shell only needs dms-colors.json, so it is rendered and committed on its own before the template pass.
@@ -599,6 +678,7 @@ func renderColors(opts *Options, args []string, tmpDir string, oldColors []byte)
 	if err := os.Rename(opts.colorsStaging(), opts.ColorsOutput()); err != nil {
 		return false, fmt.Errorf("failed to commit colors output: %w", err)
 	}
+	persistColorsStateCopy(newColors)
 	return true, nil
 }
 
@@ -710,12 +790,7 @@ output_path = '%s'
 
 		switch tmpl.Kind {
 		case TemplateKindGTK:
-			switch opts.Mode {
-			case ColorModeLight:
-				appendConfig(opts, cfgFile, nil, nil, nil, "gtk3-light.toml")
-			default:
-				appendConfig(opts, cfgFile, nil, nil, nil, "gtk3-dark.toml")
-			}
+			appendConfig(opts, cfgFile, nil, nil, nil, "gtk.toml")
 		case TemplateKindTerminal:
 			appendTerminalConfig(opts, cfgFile, tmpDir, tmpl.Commands, tmpl.Flatpaks, tmpl.ConfigFile)
 		case TemplateKindVSCode:
@@ -952,7 +1027,9 @@ type vscodeEditor struct {
 
 var vscodeEditors = []vscodeEditor{
 	{"vscode", ".vscode"},
+	{"vscode-flatpak", filepath.Join(".var", "app", "com.visualstudio.code", "data", "vscode")},
 	{"codium", ".vscode-oss"},
+	{"codium-flatpak", filepath.Join(".var", "app", "com.vscodium.codium", "data", "codium")},
 	{"cursor", ".cursor"},
 	{"windsurf", ".windsurf"},
 	{"positron", ".positron"},
@@ -1381,20 +1458,22 @@ func generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight
 	return dank16.GenerateVariantJSON(variantColors)
 }
 
+// Must match dank_colors_active in quickshell/scripts/gtk.sh.
 func isDMSGTKActive(configDir string) bool {
-	gtkCSS := filepath.Join(configDir, "gtk-4.0", "gtk.css")
-
-	info, err := os.Lstat(gtkCSS)
-	if err != nil {
-		return false
+	for _, dir := range []string{"gtk-4.0", "gtk-3.0"} {
+		if cssUsesDankColors(filepath.Join(configDir, dir, "gtk.css")) {
+			return true
+		}
 	}
+	return false
+}
 
-	if info.Mode()&os.ModeSymlink != 0 {
-		target, err := os.Readlink(gtkCSS)
-		return err == nil && strings.Contains(target, "dank-colors.css")
+// A user-managed symlink (home-manager) points elsewhere but can still import us.
+func cssUsesDankColors(path string) bool {
+	if target, err := os.Readlink(path); err == nil && strings.Contains(target, "dank-colors.css") {
+		return true
 	}
-
-	data, err := os.ReadFile(gtkCSS)
+	data, err := os.ReadFile(path)
 	return err == nil && strings.Contains(string(data), "dank-colors.css")
 }
 
@@ -1439,36 +1518,6 @@ func applyKDEColorScheme(mode ColorMode) {
 	}
 }
 
-func gtkThemeInstalled(theme string) bool {
-	home, _ := os.UserHomeDir()
-	candidates := []string{
-		filepath.Join(home, ".local/share/themes", theme),
-		filepath.Join(home, ".themes", theme),
-		filepath.Join("/usr/share/themes", theme),
-		filepath.Join("/usr/local/share/themes", theme),
-	}
-	for _, dir := range candidates {
-		if info, err := os.Stat(dir); err == nil && info.IsDir() {
-			return true
-		}
-	}
-	return false
-}
-
-func refreshGTKTheme(mode ColorMode) {
-	theme := mode.GTKTheme()
-	if !gtkThemeInstalled(theme) {
-		log.Infof("Skipping gtk-theme refresh: %s is not installed", theme)
-		return
-	}
-	if err := utils.GsettingsSet("org.gnome.desktop.interface", "gtk-theme", mode.GTKRefreshTheme()); err != nil {
-		log.Warnf("Failed to reset gtk-theme: %v", err)
-	}
-	if err := utils.GsettingsSet("org.gnome.desktop.interface", "gtk-theme", theme); err != nil {
-		log.Warnf("Failed to set gtk-theme: %v", err)
-	}
-}
-
 var colorSchemeEchoHook func(scheme string)
 
 func SetColorSchemeEchoHook(hook func(scheme string)) {
@@ -1485,6 +1534,30 @@ func expectColorSchemeEcho(scheme string) {
 // apps reload ~/.config/gtk-4.0 CSS (a gtk-theme flip does not). But apps
 // following the portal color-scheme (Chromium) can drop the restore signal
 // mid-repaint and latch the wrong mode, so this is opt-in.
+// GTK 4.22+ re-reads gtk.css imports when prefers-reduced-motion changes, so a
+// round trip refreshes open apps without the flash of a color-scheme flip.
+func pulseReducedMotion() {
+	const schema, key = "org.gnome.desktop.a11y.interface", "reduced-motion"
+	output, err := utils.GsettingsGet(schema, key)
+	if err != nil {
+		return
+	}
+	current := strings.Trim(output, "'")
+	toggle := "reduce"
+	if current == "reduce" {
+		toggle = "no-preference"
+	}
+	if err := utils.GsettingsSet(schema, key, toggle); err != nil {
+		log.Debugf("Failed to toggle reduced-motion for GTK4 refresh: %v", err)
+		return
+	}
+	// Let the portal emit the first change before restoring.
+	time.Sleep(100 * time.Millisecond)
+	if err := utils.GsettingsSet(schema, key, current); err != nil {
+		log.Warnf("Failed to restore reduced-motion after GTK4 refresh: %v", err)
+	}
+}
+
 func refreshGTKColorScheme() {
 	if os.Getenv("DMS_ENABLE_GTK_REFRESH") != "1" {
 		return
@@ -1547,17 +1620,29 @@ func signalTerminals(opts *Options) {
 	}
 }
 
-func syncColorScheme(mode ColorMode) {
+func colorSchemeTarget(mode ColorMode, current string) (string, bool) {
 	scheme := "prefer-dark"
 	if mode == ColorModeLight {
 		scheme = "default"
 	}
+	if current == scheme || (mode == ColorModeLight && current == "prefer-light") {
+		return scheme, false
+	}
+	return scheme, true
+}
 
-	if cur, err := utils.GsettingsGet("org.gnome.desktop.interface", "color-scheme"); err == nil {
-		cur = strings.Trim(cur, "'")
-		if cur == scheme || (mode == ColorModeLight && cur == "prefer-light") {
-			return
-		}
+func currentColorScheme() string {
+	cur, err := utils.GsettingsGet("org.gnome.desktop.interface", "color-scheme")
+	if err != nil {
+		return ""
+	}
+	return strings.Trim(cur, "'")
+}
+
+func syncColorScheme(mode ColorMode) {
+	scheme, needed := colorSchemeTarget(mode, currentColorScheme())
+	if !needed {
+		return
 	}
 
 	if err := utils.GsettingsSet("org.gnome.desktop.interface", "color-scheme", scheme); err != nil {

@@ -1,5 +1,17 @@
 .pragma library
 
+// Bar widget ids that settings v49 merged into one sysmon widget.
+var SYSMON_LEGACY_IDS = ["cpuUsage", "memUsage", "diskUsage", "cpuTemp", "gpuTemp", "network_speed_monitor"];
+
+var SYSMON_LEGACY_TYPES = {
+    cpuUsage: "cpu",
+    cpuTemp: "cpu",
+    memUsage: "memory",
+    diskUsage: "disk",
+    gpuTemp: "gpu",
+    network_speed_monitor: "net"
+};
+
 var CONTROL_CENTER_GROUP_ORDER = ["network", "vpn", "bluetooth", "audio", "microphone", "brightness", "battery", "printer", "screenSharing", "idleInhibitor", "doNotDisturb"];
 
 // Island-layout bars and dots keep these keys on the bar config; the island widget carries them on its entry.
@@ -37,13 +49,30 @@ var ISLAND_DEFAULTS = {
     islandPalette: "default",
     islandHighContrast: false,
     islandDashTabs: false,
+    islandDashDefaultTab: "overview",
     islandMediaClockVisible: true,
+    islandMediaControls: true,
     islandMediaLyrics: false,
+    islandMediaScrollLyrics: false,
     islandMediaAutoSwitch: false,
+    islandActivityDuration: 5000,
+    islandActivityIconMotion: "activity",
+    islandActivityIconMotionDuration: 650,
+    islandActivityIconMotionIntensity: 65,
+    islandActivitiesEnabled: true,
+    islandExcludedSources: [],
+    islandActivitySlotLimit: 3,
+    islandActivitySourceOverrides: {},
+    islandPillShape: false,
+    islandExpandedOpacity: -1,
+    islandCompactColor: "",
+    islandExpandedColor: "",
+    islandActivityColors: false,
     islandNotificationBadgeClearOnOpen: false,
     islandNotificationExpand: false,
     islandNotificationPopups: false,
     islandSystemOsd: true,
+    islandWorkspaceOsd: false,
     islandChargingPulse: true,
     islandHomeCompactTight: false,
     islandHomeClockDisplay: "both",
@@ -58,8 +87,9 @@ var ISLAND_DEFAULTS = {
     islandSatelliteGothCorners: true,
     islandSatelliteFollowInterfaceStyle: true,
     islandSatelliteTransparency: 1,
-    islandSpringStiffness: 560,
-    islandSpringDamping: 37,
+    islandScrollEmptyStrip: true,
+    islandSpringStiffness: 600,
+    islandSpringDamping: 49,
     islandSpringMass: 1
 };
 
@@ -97,8 +127,10 @@ var DEFAULTS = {
         groupWorkspaceApps: true,
         groupActiveWorkspaceApps: false,
         workspaceFollowFocus: false,
+        workspaceMoveToOutput: false,
         showOccupiedWorkspacesOnly: false,
         showSpecialWorkspaces: false,
+        scrollEnabled: true,
         reverseScrolling: false,
         dwlShowAllTags: false,
         workspaceActiveAppHighlightEnabled: false,
@@ -132,6 +164,7 @@ var DEFAULTS = {
     clock: {
         clockCompactMode: false,
         clockDateOrder: "timeFirst",
+        clockShowTimezone: false,
         clockNotificationBadge: false,
         clockClickAction: "dash",
         clockClickCommand: ""
@@ -142,11 +175,18 @@ var DEFAULTS = {
         mediaAdaptiveWidthEnabled: true,
         mediaShowLyrics: true,
         mediaSmoothLyrics: false,
+        mediaScrollLyrics: false,
         mediaShowCoverArt: true,
-        audioScrollMode: "volume"
+        mediaArtworkShape: "rounded",
+        mediaVisualizerMode: "always",
+        mediaTitleMode: "always",
+        mediaTitleDuration: 2400,
+        mediaTitleMaxWidth: 0,
+        audioScrollMode: "nothing"
     },
     focusedWindow: {
-        focusedWindowCompactMode: false,
+        focusedWindowShowAppName: true,
+        focusedWindowShowWindowTitle: true,
         focusedWindowShowIcon: true,
         focusedWindowSize: 1
     },
@@ -154,7 +194,8 @@ var DEFAULTS = {
         runningAppsCompactMode: true,
         runningAppsGroupByApp: false,
         runningAppsCurrentWorkspace: true,
-        runningAppsCurrentMonitor: false
+        runningAppsCurrentMonitor: false,
+        scrollEnabled: true
     },
     appsDock: {
         barMaxVisibleApps: 0,
@@ -191,7 +232,8 @@ var DEFAULTS = {
         showBatteryTimeOnlyOnBattery: false,
         showBatteryPowerCharging: false,
         showBatteryPowerDischarging: false,
-        batteryStyle: "icon"
+        batteryStyle: "icon",
+        scrollEnabled: true
     },
     controlCenterButton: {
         showNetworkIcon: true,
@@ -208,6 +250,7 @@ var DEFAULTS = {
         showScreenSharingIcon: true,
         showIdleInhibitorIcon: false,
         showDoNotDisturbIcon: false,
+        scrollEnabled: true,
         controlCenterGroupOrder: CONTROL_CENTER_GROUP_ORDER
     },
     privacyIndicator: {
@@ -220,41 +263,27 @@ var DEFAULTS = {
         keyboardLayoutNameShowIcon: false,
         keyboardLayoutNameLabelOverrides: {}
     },
-    cpuUsage: {
-        minimumWidth: true
-    },
-    cpuTemp: {
-        minimumWidth: true
-    },
-    memUsage: {
-        minimumWidth: true,
-        showSwap: false,
-        showInGb: false
-    },
-    gpuTemp: {
-        minimumWidth: true,
-        selectedGpuIndex: 0,
-        pciId: ""
-    },
-    diskUsage: {
-        minimumWidth: true,
-        mountPath: "/",
-        diskUsageMode: 0,
-        showMountPath: true
-    },
-    network_speed_monitor: {
-        hideWhenIdle: false,
-        compactMode: false
+    sysmon: {
+        metrics: [{ device: "cpu", vals: ["usage"], graph: false, on: true }],
+        separator: "gap",
+        popout: "compact",
+        style: "icon",
+        label: "icon",
+        colorMode: "default",
+        customColor: "#ffffff"
     },
     systemUpdate: {
         hideWhenIdle: false
+    },
+    notificationButton: {
+        hideWhenEmpty: false
     }
 };
 
 // entry key -> settings.json key that held the value before config version 19 (launcherButton: 29)
 var MIGRATED_GLOBALS = {
     launcherButton: sameNames(["launcherLogoMode", "launcherLogoCustomPath", "launcherLogoColorOverride", "launcherLogoBrightness", "launcherLogoContrast", "launcherLogoSizeOffset"]),
-    workspaceSwitcher: sameNames(["showWorkspaceIndex", "showWorkspaceName", "showWorkspacePadding", "workspacePaddingCount", "showWorkspaceApps", "workspaceDragReorder", "maxWorkspaceIcons", "workspaceAppIconSizeOffset", "groupWorkspaceApps", "groupActiveWorkspaceApps", "workspaceFollowFocus", "showOccupiedWorkspacesOnly", "reverseScrolling", "dwlShowAllTags", "workspaceActiveAppHighlightEnabled", "workspaceColorMode", "workspaceFocusedCustomColor", "workspaceOccupiedColorMode", "workspaceOccupiedCustomColor", "workspaceUnfocusedColorMode", "workspaceUnfocusedCustomColor", "workspaceUrgentColorMode", "workspaceUrgentCustomColor", "workspaceFocusedBorderEnabled", "workspaceFocusedBorderColor", "workspaceFocusedBorderCustomColor", "workspaceFocusedBorderThickness", "workspaceUnfocusedMonitorSeparateAppearance", "workspaceUnfocusedMonitorColorMode", "workspaceUnfocusedMonitorFocusedCustomColor", "workspaceUnfocusedMonitorOccupiedColorMode", "workspaceUnfocusedMonitorOccupiedCustomColor", "workspaceUnfocusedMonitorUnfocusedColorMode", "workspaceUnfocusedMonitorUnfocusedCustomColor", "workspaceUnfocusedMonitorUrgentColorMode", "workspaceUnfocusedMonitorUrgentCustomColor", "workspaceUnfocusedMonitorBorderEnabled", "workspaceUnfocusedMonitorBorderColor", "workspaceUnfocusedMonitorBorderCustomColor", "workspaceUnfocusedMonitorBorderThickness"]),
+    workspaceSwitcher: sameNames(["showWorkspaceIndex", "showWorkspaceName", "showWorkspacePadding", "workspacePaddingCount", "showWorkspaceApps", "workspaceDragReorder", "maxWorkspaceIcons", "workspaceAppIconSizeOffset", "groupWorkspaceApps", "groupActiveWorkspaceApps", "workspaceFollowFocus", "workspaceMoveToOutput", "showOccupiedWorkspacesOnly", "reverseScrolling", "dwlShowAllTags", "workspaceActiveAppHighlightEnabled", "workspaceColorMode", "workspaceFocusedCustomColor", "workspaceOccupiedColorMode", "workspaceOccupiedCustomColor", "workspaceUnfocusedColorMode", "workspaceUnfocusedCustomColor", "workspaceUrgentColorMode", "workspaceUrgentCustomColor", "workspaceFocusedBorderEnabled", "workspaceFocusedBorderColor", "workspaceFocusedBorderCustomColor", "workspaceFocusedBorderThickness", "workspaceUnfocusedMonitorSeparateAppearance", "workspaceUnfocusedMonitorColorMode", "workspaceUnfocusedMonitorFocusedCustomColor", "workspaceUnfocusedMonitorOccupiedColorMode", "workspaceUnfocusedMonitorOccupiedCustomColor", "workspaceUnfocusedMonitorUnfocusedColorMode", "workspaceUnfocusedMonitorUnfocusedCustomColor", "workspaceUnfocusedMonitorUrgentColorMode", "workspaceUnfocusedMonitorUrgentCustomColor", "workspaceUnfocusedMonitorBorderEnabled", "workspaceUnfocusedMonitorBorderColor", "workspaceUnfocusedMonitorBorderCustomColor", "workspaceUnfocusedMonitorBorderThickness"]),
     clock: sameNames(["clockCompactMode"]),
     music: sameNames(["mediaSize", "mediaAdaptiveWidthEnabled", "audioScrollMode"]),
     focusedWindow: sameNames(["focusedWindowCompactMode", "focusedWindowShowIcon", "focusedWindowSize"]),

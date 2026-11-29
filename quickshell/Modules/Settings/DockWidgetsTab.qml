@@ -1,10 +1,12 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 import qs.Modules.Settings.BarWidgetOptions
+import "../../Common/settings/DockConfig.js" as DockConfig
 
 Item {
     id: root
@@ -90,6 +92,10 @@ Item {
         }
     }
 
+    function itemTitle(item) {
+        return BarWidgetCatalog.entryInfo(item)?.text ?? widgetName(item.widgetId);
+    }
+
     function widgetIcon(id) {
         switch (id) {
         case "dockLauncher":
@@ -99,6 +105,21 @@ Item {
         default:
             return widgetEntry(id)?.icon ?? "widgets";
         }
+    }
+
+    property var expandedSpacers: ({})
+    readonly property bool hasFillSpacer: dock.config?.mode === "taskbar" && (dock.config?.widgets ?? []).some(DockConfig.isFillSpacer)
+    readonly property var centerGroup: hasFillSpacer ? DockConfig.centerGroup(orderedWidgets.map(item => item.id), dock.config.widgets) : []
+    readonly property var orderedWidgets: {
+        const widgets = dock.config?.widgets ?? [];
+        const byId = new Map(widgets.map(item => [item.id, item]));
+        return DockConfig.widgetOrder(widgets, dock.config?.order).map(id => byId.get(id));
+    }
+
+    function reorderWidgets(indices) {
+        if (!dock.hasConfig)
+            return;
+        SettingsData.updateDockConfig(dock.selectedDockId, DockConfig.reorderWidgets(dock.config.widgets, dock.config.order, indices.map(i => root.orderedWidgets[i].id)));
     }
 
     function updateWidgets(widgets) {
@@ -112,101 +133,164 @@ Item {
     function configureWidget(item) {
         SettingsUiState.selectedDockId = dock.selectedDockId;
         SettingsUiState.selectedDockWidgetId = item.id;
-        SettingsUiState.selectedWidgetTitle = root.widgetName(item.widgetId);
-        SettingsUiState.selectedWidgetDescription = "";
+        SettingsUiState.selectedWidgetTitle = root.itemTitle(item);
+        SettingsUiState.selectedWidgetDescription = BarWidgetCatalog.entryInfo(item)?.description ?? "";
         SettingsUiState.selectedWidgetIcon = root.widgetIcon(item.widgetId);
         root.parentModal?.navigateTo("bar_widget");
     }
 
     SettingsPage {
-        SettingsCard {
-            width: parent.width
-            visible: dock.hasConfig
-            iconName: "widgets"
-            settingKey: "dockWidgets"
-            tags: ["dock", "widgets", "apps", "add", "remove", "order"]
+        SettingsDeferred {
+            when: dock.hasConfig
 
-            SettingsButtonGroupRow {
-                resetStore: dock
-                resetKeys: ["widgetExpansion"]
-                readonly property var modes: ["popout", "inline"]
+            SettingsCard {
+                width: parent.width
+                iconName: "widgets"
+                settingKey: "dockWidgets"
+                tags: ["dock", "widgets", "apps", "add", "remove", "order"]
 
-                text: I18n.tr("Open widgets")
-                model: [I18n.tr("Popout"), I18n.tr("Inline", "adjective, dock widgets open inside the dock instead of a popout")]
-                currentIndex: Math.max(0, modes.indexOf(dock.config?.widgetExpansion ?? "popout"))
-                onSelectionChanged: (index, selected) => {
-                    if (!selected)
-                        return;
-                    dock.setOption("widgetExpansion", modes[index]);
-                }
-            }
+                SettingsButtonGroupRow {
+                    resetStore: dock
+                    resetKeys: ["widgetExpansion"]
+                    readonly property var modes: ["popout", "inline"]
 
-            Repeater {
-                model: dock.config?.widgets ?? []
-
-                delegate: SettingsRow {
-                    id: widgetRow
-
-                    required property var modelData
-                    readonly property string slotOption: root.slotOptions[modelData.widgetId] ?? ""
-                    readonly property bool shown: slotOption ? dock.config[slotOption] === true : modelData.enabled !== false
-
-                    title: root.widgetName(modelData.widgetId)
-                    iconName: root.widgetIcon(modelData.widgetId)
-                    subtitle: removeButton.confirming ? I18n.tr("Confirm Delete") : ""
-                    subtitleColor: Theme.error
-                    body: SettingsSliderRow {
-                        width: parent.width
-                        visible: widgetRow.modelData.widgetId === "spacer"
-                        height: visible ? implicitHeight : 0
-                        text: I18n.tr("Size")
-                        minimum: 0
-                        maximum: 200
-                        value: widgetRow.modelData.size ?? 20
-                        onSliderValueChanged: value => SettingsData.updateDockWidget(dock.selectedDockId, widgetRow.modelData.id, {
-                                size: value
-                            })
+                    text: I18n.tr("Open widgets")
+                    model: [I18n.tr("Popout"), I18n.tr("Inline", "adjective, dock widgets open inside the dock instead of a popout")]
+                    currentIndex: Math.max(0, modes.indexOf(dock.config?.widgetExpansion ?? "popout"))
+                    onSelectionChanged: (index, selected) => {
+                        if (!selected)
+                            return;
+                        dock.setOption("widgetExpansion", modes[index]);
                     }
+                }
 
-                    Row {
-                        spacing: Theme.spacingXS
+                SettingsReorderList {
+                    id: widgetList
 
-                        DActionButton {
-                            iconName: "settings"
-                            visible: widgetRow.modelData.widgetId !== "appsDock" && !!BarWidgetCatalog.optionsFile(widgetRow.modelData.widgetId)
-                            Accessible.name: I18n.tr("Settings")
-                            onClicked: root.configureWidget(widgetRow.modelData)
-                        }
+                    model: root.orderedWidgets
+                    onReordered: indices => root.reorderWidgets(indices)
 
-                        DActionButton {
-                            iconName: widgetRow.shown ? "visibility" : "visibility_off"
-                            Accessible.name: widgetRow.shown ? I18n.tr("Hide") : I18n.tr("Show")
-                            onClicked: {
-                                if (widgetRow.slotOption) {
-                                    dock.setOption(widgetRow.slotOption, !widgetRow.shown);
-                                    return;
-                                }
-                                SettingsData.updateDockWidget(dock.selectedDockId, widgetRow.modelData.id, {
-                                    enabled: !widgetRow.shown
-                                });
+                    delegate: SettingsReorderRow {
+                        id: widgetRow
+
+                        required property var modelData
+
+                        reorderList: widgetList
+                        readonly property string slotOption: root.slotOptions[modelData.widgetId] ?? ""
+                        readonly property var info: BarWidgetCatalog.entryInfo(modelData)
+                        readonly property bool shown: slotOption ? dock.config[slotOption] === true : modelData.enabled !== false
+
+                        title: info?.text ?? root.widgetName(modelData.widgetId)
+                        iconName: root.widgetIcon(modelData.widgetId)
+                        subtitle: removeButton.confirming ? I18n.tr("Confirm Delete", "delete button confirmation text") : (info?.description ?? "")
+                        subtitleColor: removeButton.confirming ? Theme.error : Theme.surfaceVariantText
+                        readonly property bool expanded: root.expandedSpacers[modelData.id] === true
+                        clickable: modelData.widgetId === "spacer"
+                        Accessible.checkable: clickable
+                        Accessible.checked: expanded
+                        onClicked: root.expandedSpacers = Object.assign({}, root.expandedSpacers, {
+                            [modelData.id]: !expanded
+                        })
+
+                        body: Column {
+                            width: parent.width
+                            visible: widgetRow.modelData.widgetId === "spacer" && widgetRow.expanded
+                            height: visible ? implicitHeight : 0
+
+                            SettingsToggleRow {
+                                width: parent.width
+                                visible: dock.config.mode === "taskbar"
+                                text: I18n.tr("Fill", "dock spacer option: take up all free space in the taskbar")
+                                checked: widgetRow.modelData.fill === true
+                                onToggled: checked => SettingsData.updateDockWidget(dock.selectedDockId, widgetRow.modelData.id, checked ? {
+                                        fill: true,
+                                        center: false
+                                    } : {
+                                        fill: false
+                                    })
+                            }
+
+                            SettingsSliderRow {
+                                width: parent.width
+                                text: widgetRow.modelData.fill === true && dock.config.mode === "taskbar" ? I18n.tr("Minimum size", "dock spacer option: least space a filling spacer keeps") : I18n.tr("Size")
+                                minimum: 0
+                                maximum: 1000
+                                value: widgetRow.modelData.size ?? 20
+                                onSliderDragFinished: value => SettingsData.updateDockWidget(dock.selectedDockId, widgetRow.modelData.id, {
+                                        size: value
+                                    })
                             }
                         }
 
-                        SettingsDeleteButton {
-                            id: removeButton
-                            visible: !widgetRow.slotOption
-                            onDeleteRequested: root.updateWidgets(dock.config.widgets.filter(item => item.id !== widgetRow.modelData.id))
+                        Row {
+                            spacing: Theme.spacingXS
+
+                            DActionButton {
+                                iconName: "settings"
+                                visible: widgetRow.modelData.widgetId !== "appsDock" && !!BarWidgetCatalog.optionsFile(widgetRow.modelData.widgetId)
+                                Accessible.name: I18n.tr("Settings")
+                                onClicked: root.configureWidget(widgetRow.modelData)
+                            }
+
+                            DActionButton {
+                                readonly property bool centered: root.centerGroup.includes(widgetRow.modelData.id)
+                                iconName: [SettingsData.Position.Left, SettingsData.Position.Right].includes(dock.config.position) ? "align_vertical_center" : "align_horizontal_center"
+                                visible: root.hasFillSpacer && !DockConfig.isFillSpacer(widgetRow.modelData)
+                                iconColor: centered ? Theme.primary : Theme.surfaceVariantText
+                                tooltipText: I18n.tr("Center", "dock widget option: keep this widget's group in the middle of the taskbar")
+                                Accessible.name: tooltipText
+                                Accessible.checkable: true
+                                Accessible.checked: centered
+                                onClicked: root.updateWidgets(dock.config.widgets.map(item => {
+                                    if (item.id === widgetRow.modelData.id)
+                                        return Object.assign({}, item, {
+                                            center: !centered
+                                        });
+                                    if (item.center !== true)
+                                        return item;
+                                    const cleared = Object.assign({}, item);
+                                    delete cleared.center;
+                                    return cleared;
+                                }))
+                            }
+
+                            DActionButton {
+                                iconName: widgetRow.shown ? "visibility" : "visibility_off"
+                                Accessible.name: widgetRow.shown ? I18n.tr("Hide") : I18n.tr("Show")
+                                onClicked: {
+                                    if (widgetRow.slotOption) {
+                                        dock.setOption(widgetRow.slotOption, !widgetRow.shown);
+                                        return;
+                                    }
+                                    SettingsData.updateDockWidget(dock.selectedDockId, widgetRow.modelData.id, {
+                                        enabled: !widgetRow.shown
+                                    });
+                                }
+                            }
+
+                            SettingsDeleteButton {
+                                id: removeButton
+                                visible: !widgetRow.slotOption
+                                onDeleteRequested: root.updateWidgets(dock.config.widgets.filter(item => item.id !== widgetRow.modelData.id))
+                            }
+
+                            DIcon {
+                                name: widgetRow.expanded ? "expand_less" : "expand_more"
+                                size: Theme.iconSize
+                                color: Theme.onSurfaceVariant
+                                visible: widgetRow.modelData.widgetId === "spacer"
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
                         }
                     }
                 }
             }
         }
 
-        Loader {
-            width: parent.width
-            active: root.appsEntry !== null
-            visible: active
-            sourceComponent: AppsDockOptions {
+        SettingsDeferred {
+            when: root.appsEntry !== null
+
+            AppsDockOptions {
                 page: root
             }
         }
@@ -218,23 +302,27 @@ Item {
                 text: I18n.tr("Add widget")
                 iconName: "add"
                 onClicked: {
-                    picker.widgets = root.widgetChoices.filter(widget => widget.id !== "appsDock" || !dock.config.widgets.some(item => item.widgetId === "appsDock"));
-                    picker.show();
+                    pickerLoader.active = true;
+                    pickerLoader.item.widgets = root.widgetChoices.filter(widget => widget.id !== "appsDock" || !dock.config.widgets.some(item => item.widgetId === "appsDock"));
+                    pickerLoader.item.show();
                 }
             }
         }
     }
 
-    WidgetSelectionPopup {
-        id: picker
+    LazyLoader {
+        id: pickerLoader
+        active: false
 
-        parentModal: root.parentModal
-        onWidgetSelected: widgetId => root.updateWidgets(dock.config.widgets.concat([
-                {
-                    id: dock.selectedDockId + "_" + Date.now(),
-                    widgetId,
-                    enabled: true
-                }
-            ]))
+        WidgetSelectionPopup {
+            parentModal: root.parentModal
+            onWidgetSelected: widgetId => root.updateWidgets(dock.config.widgets.concat([
+                    {
+                        id: dock.selectedDockId + "_" + Date.now(),
+                        widgetId,
+                        enabled: true
+                    }
+                ]))
+        }
     }
 }

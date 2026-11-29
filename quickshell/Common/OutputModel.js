@@ -13,6 +13,7 @@ const GAP_FILL_CLEARANCE = 4;
 const LOGICAL_PIXEL_TOLERANCE = 0.01;
 const FALLBACK_SCALE_PRESETS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 const NIRI_TRANSFORMS = ["normal", "90", "180", "270", "flipped", "flipped-90", "flipped-180", "flipped-270"];
+const NIRI_MAX_BPC = [6, 8, 10, 12, 14, 16];
 
 function transformName(index) {
     if (!Number.isInteger(index))
@@ -34,43 +35,135 @@ function isRotated(name) {
     return ["90", "270", "Flipped90", "Flipped270"].includes(name);
 }
 
-function niriIdentifier(output, name, displayNameMode) {
-    if (displayNameMode !== "model" || !output?.make || !output?.model)
-        return name;
+function hasModelIdentity(output, displayNameMode) {
+    return displayNameMode === "model" && !!output?.make && !!output?.model;
+}
+
+// units reporting the same make, model and serial can only be told apart by connector
+function identifiesByModel(output, displayNameMode) {
+    return hasModelIdentity(output, displayNameMode) && !output.identityShared;
+}
+
+function markSharedIdentities(outputs) {
+    const owners = {};
+    for (const name in outputs) {
+        const output = outputs[name];
+        if (!output.make || !output.model)
+            continue;
+        const identity = niriModelName(output);
+        owners[identity] = (owners[identity] || []).concat(output);
+    }
+    for (const identity in owners) {
+        if (owners[identity].length < 2)
+            continue;
+        for (const output of owners[identity])
+            output.identityShared = true;
+    }
+}
+
+function niriModelName(output) {
     return output.make + " " + output.model + " " + (output.serial || "Unknown");
 }
 
-function hyprlandIdentifier(output, name, displayNameMode) {
-    if (displayNameMode !== "model" || !output?.make || !output?.model)
+function niriIdentifier(output, name, displayNameMode) {
+    if (!identifiesByModel(output, displayNameMode))
         return name;
+    return niriModelName(output);
+}
+
+function hyprlandDescription(output) {
     return ("desc:" + [output.make, output.model, output.serial].filter(p => p).join(" ")).replace(/,/g, "");
 }
 
-// monitors.json keys Hyprland profiles by bare "Make Model", which hl.monitor ignores; only a connector or desc: matches
-function hyprlandProfileOutputIdentifier(output, key, isConnector) {
-    if (isConnector || key.startsWith("desc:") || !output?.make || !output?.model)
+function hyprlandIdentifier(output, name, displayNameMode) {
+    if (!identifiesByModel(output, displayNameMode))
+        return name;
+    return hyprlandDescription(output);
+}
+
+// monitors.json keys Hyprland profiles by bare "Make Model Serial", which hl.monitor ignores; only a connector or desc: matches
+function hyprlandProfileOutputIdentifier(output, key) {
+    if (!isHyprlandModelKey(output, key))
         return key;
-    return hyprlandIdentifier(output, key, "model");
+    return hyprlandDescription(output);
+}
+
+function isHyprlandModelKey(output, key) {
+    if (!output?.make || !output?.model)
+        return false;
+    return key === modelProfileKey(output, "hyprland") || key === modelIdentifier(output);
 }
 
 function modelIdentifier(output) {
     return output.make + " " + output.model;
 }
 
-function profileIdentifier(output, name, displayNameMode, compositor) {
-    if (displayNameMode !== "model" || !output?.make || !output?.model)
-        return name;
+function modelProfileKey(output, compositor) {
     switch (compositor) {
     case "niri":
-        return niriIdentifier(output, name, displayNameMode);
+        return niriModelName(output);
+    case "hyprland":
+        return [output.make, output.model, output.serial].filter(p => p).join(" ");
     default:
         return modelIdentifier(output);
     }
 }
 
+function profileIdentifier(output, name, displayNameMode, compositor) {
+    if (!identifiesByModel(output, displayNameMode))
+        return name;
+    return modelProfileKey(output, compositor);
+}
+
+// Hyprland profiles were keyed by bare "Make Model" before the serial was added; only a profile of exactly the connected models says which unit a key meant
+function migrateHyprlandProfileKeys(configEntry, outputs, displayNameMode) {
+    const cfgOutputs = configEntry.outputs;
+    if (displayNameMode !== "model" || !cfgOutputs)
+        return false;
+    if (configFingerprint(configEntry) !== outputSetFingerprint(currentOutputSet(outputs || {}, displayNameMode, "")))
+        return false;
+    let changed = false;
+    for (const key of Object.keys(cfgOutputs)) {
+        const claimed = Object.values(outputs || {}).filter(o => o?.make && o?.model && modelIdentifier(o) === key);
+        if (claimed.length !== 1)
+            continue;
+        const newKey = profileIdentifier(claimed[0], key, displayNameMode, "hyprland");
+        if (newKey === key || newKey in cfgOutputs)
+            continue;
+        cfgOutputs[newKey] = cfgOutputs[key];
+        delete cfgOutputs[key];
+        changed = true;
+    }
+    return changed;
+}
+
+// index just past the string starting at i, or -1; raw strings (r#"…"#, #"…"#) have no escapes
+function kdlStringEnd(text, i) {
+    const ch = text[i];
+    if (ch !== '"' && ch !== "r" && ch !== "#")
+        return -1;
+    // a raw string only starts a value, never mid-identifier
+    if (ch !== '"' && i > 0 && !/[\s=(){};]/.test(text[i - 1]))
+        return -1;
+    const opener = /(r?)(#*)"/y;
+    opener.lastIndex = i;
+    const raw = opener.exec(text);
+    if (!raw)
+        return -1;
+    if (raw[1] || raw[2]) {
+        const close = text.indexOf('"' + raw[2], i + raw[0].length);
+        return close < 0 ? text.length : close + 1 + raw[2].length;
+    }
+    let j = i + 1;
+    while (j < text.length && text[j] !== '"')
+        j += text[j] === "\\" ? 2 : 1;
+    return j + 1;
+}
+
+// a /- slashdash comments out the whole output node, so its body is skipped but not kept
 function extractNiriOutputBlocks(content) {
     const blocks = [];
-    const headerRegex = /output\s+"([^"]+)"\s*\{/g;
+    const headerRegex = /(\/-\s*)?\boutput\s+"([^"]+)"\s*\{/g;
     let match;
     while ((match = headerRegex.exec(content)) !== null) {
         const start = headerRegex.lastIndex;
@@ -78,19 +171,70 @@ function extractNiriOutputBlocks(content) {
         let i = start;
         while (i < content.length && depth > 0) {
             const ch = content[i];
+            const stringEnd = kdlStringEnd(content, i);
+            if (stringEnd > 0) {
+                i = stringEnd;
+                continue;
+            }
             if (ch === '{')
                 depth++;
             else if (ch === '}')
                 depth--;
             i++;
         }
-        blocks.push({
-            "name": match[1],
-            "body": content.slice(start, i - 1)
-        });
+        if (!match[1])
+            blocks.push({
+                "name": match[2],
+                "body": content.slice(start, i - 1)
+            });
         headerRegex.lastIndex = i;
     }
     return blocks;
+}
+
+// blanks comments in place, keeping strings and line breaks; KDL block comments nest
+function stripKdlComments(text) {
+    let out = "";
+    let i = 0;
+    while (i < text.length) {
+        let end = kdlStringEnd(text, i);
+        if (end > 0) {
+            out += text.slice(i, end);
+            i = end;
+            continue;
+        }
+        if (text.startsWith("//", i)) {
+            end = text.indexOf("\n", i);
+            if (end < 0)
+                end = text.length;
+        } else if (text.startsWith("/*", i)) {
+            let depth = 0;
+            end = i;
+            do {
+                if (text.startsWith("/*", end)) {
+                    depth++;
+                    end += 2;
+                } else if (text.startsWith("*/", end)) {
+                    depth--;
+                    end += 2;
+                } else {
+                    end++;
+                }
+            } while (depth > 0 && end < text.length)
+        } else {
+            out += text[i];
+            i++;
+            continue;
+        }
+        out += text.slice(i, end).replace(/[^\n]/g, " ");
+        i = end;
+    }
+    return out;
+}
+
+// KDL also ends a node at ';', which the anchored matches need on its own line
+function niriTopLevelNodes(body) {
+    return stripNestedBlocks(body).replace(/;/g, "\n");
 }
 
 function stripNestedBlocks(body) {
@@ -138,18 +282,21 @@ function parsedMode(width, height, refresh) {
 
 function parseNiriOutputs(content) {
     const result = {};
-    for (const block of extractNiriOutputBlocks(content)) {
+    for (const block of extractNiriOutputBlocks(stripKdlComments(content))) {
         const name = block.name;
         const body = block.body;
+        const topLevel = niriTopLevelNodes(body);
 
         // top-level off only, nested hot-corners { off } must not count (#2966)
-        const disabled = /^\s*off\s*$/m.test(stripNestedBlocks(body));
+        const disabled = /^\s*off\s*$/m.test(topLevel);
         const modeMatch = body.match(/mode\s+"(\d+)x(\d+)@([\d.]+)"/);
         const posMatch = body.match(/position\s+x=(-?\d+)\s+y=(-?\d+)/);
         const scaleMatch = body.match(/scale\s+([\d.]+)/);
         const transformMatch = body.match(/transform\s+"([^"]+)"/);
         const vrrMatch = body.match(/variable-refresh-rate/);
         const vrrOnDemandMatch = body.match(/variable-refresh-rate\s+on-demand=true/);
+        const maxBpcMatch = topLevel.match(/^\s*max-bpc\s+(\d+)\s*$/m);
+        const drmLease = /^\s*drm-lease\s*$/m.test(topLevel);
 
         result[name] = {
             "name": name,
@@ -164,10 +311,16 @@ function parseNiriOutputs(content) {
             "current_mode": 0,
             "vrr_enabled": !!vrrMatch,
             "vrr_on_demand": !!vrrOnDemandMatch,
-            "vrr_supported": true
+            "vrr_supported": true,
+            "max_bpc": maxBpcMatch ? niriMaxBpc(parseInt(maxBpcMatch[1])) : undefined,
+            "drm_lease": drmLease
         };
     }
     return result;
+}
+
+function niriMaxBpc(value) {
+    return NIRI_MAX_BPC.includes(value) ? value : undefined;
 }
 
 function hyprLuaSettings(line, disabled, vrrMode) {
@@ -532,6 +685,7 @@ function outputsFromWlr(wlrOutputs, liveMonitors) {
         map[output.name].logical.scale = live.scale || 1.0;
         map[output.name].logical.transform = transformName(live.transformIndex ?? 0);
     }
+    markSharedIdentities(map);
     return map;
 }
 
@@ -572,7 +726,9 @@ function outputNeutralConfig(outputName, outputData, niriSettings, hyprlandSetti
 }
 
 function profileKeyMatchesOutput(outputId, output, name, displayNameMode, compositor) {
-    if (name === outputId || profileIdentifier(output, name, displayNameMode, compositor) === outputId)
+    if (name === outputId)
+        return true;
+    if (hasModelIdentity(output, displayNameMode) && modelProfileKey(output, compositor) === outputId)
         return true;
     if (!outputId.startsWith("desc:") || !output?.make)
         return false;
@@ -582,12 +738,13 @@ function profileKeyMatchesOutput(outputId, output, name, displayNameMode, compos
     return want === full || want === noSerial || full.startsWith(want + " ");
 }
 
+function liveOutputsForKey(outputId, outputs, displayNameMode, compositor) {
+    return Object.keys(outputs).filter(name => profileKeyMatchesOutput(outputId, outputs[name], name, displayNameMode, compositor)).map(name => outputs[name]);
+}
+
 function liveOutputForKey(outputId, outputs, displayNameMode, compositor) {
-    for (const name in outputs) {
-        if (profileKeyMatchesOutput(outputId, outputs[name], name, displayNameMode, compositor))
-            return outputs[name];
-    }
-    return null;
+    const claimants = liveOutputsForKey(outputId, outputs, displayNameMode, compositor);
+    return claimants.length === 1 ? claimants[0] : null;
 }
 
 function outputsDataFromConfigEntry(configEntry, outputs, displayNameMode, compositor) {
@@ -595,7 +752,11 @@ function outputsDataFromConfigEntry(configEntry, outputs, displayNameMode, compo
     const cfgOutputs = configEntry.outputs || {};
     for (const outputId in cfgOutputs) {
         const cfg = cfgOutputs[outputId];
-        const liveOutput = liveOutputForKey(outputId, outputs, displayNameMode, compositor);
+        const claimants = liveOutputsForKey(outputId, outputs, displayNameMode, compositor);
+        // a rule under a key several connected outputs answer to would configure all of them
+        if (claimants.length > 1)
+            continue;
+        const liveOutput = claimants[0] ?? null;
         const liveModes = liveOutput?.modes || [];
         const currentMode = liveModes.findIndex(m => {
             const s = m.width + "x" + m.height + "@" + (m.refresh_rate / 1000).toFixed(3);
@@ -691,49 +852,6 @@ function ensureEnabledOutput(configEntry, outputs, displayNameMode, compositor) 
     return true;
 }
 
-function outputFingerprint(outputs) {
-    return JSON.stringify(outputs.map(o => ({
-                name: o.name,
-                id: o.id,
-                enabled: o.enabled,
-                x: o.x,
-                y: o.y,
-                scale: o.scale,
-                transform: o.transform,
-                mode: o.currentMode ? [o.currentMode.width, o.currentMode.height, o.currentMode.refresh] : null,
-                adaptiveSync: o.adaptiveSync
-            })).sort((a, b) => a.name.localeCompare(b.name)));
-}
-
-function outputHeads(outputs) {
-    return outputs.map(o => ({
-                name: o.name,
-                enabled: o.enabled,
-                modeId: o.currentMode?.id,
-                position: {
-                    x: o.x,
-                    y: o.y
-                },
-                scale: o.scale,
-                transform: o.transform,
-                adaptiveSync: o.adaptiveSync
-            }));
-}
-
-function outputHeadsMatch(candidate, actual, original) {
-    if (candidate.length !== actual.length || original.length !== actual.length || original.some(o => !actual.some(a => a.id === o.id && a.name === o.name)))
-        return false;
-    return candidate.every(h => {
-        const output = actual.find(o => o.name === h.name);
-        if (!output || output.enabled !== h.enabled)
-            return false;
-        if (!h.enabled)
-            return true;
-        const mode = h.customMode || original.find(o => o.name === h.name)?.modes?.find(m => m.id === h.modeId);
-        return output.x === h.position.x && output.y === h.position.y && Math.abs(output.scale - h.scale) < 0.0001 && output.transform === h.transform && (h.adaptiveSync === undefined || output.adaptiveSync === h.adaptiveSync) && !!mode && output.currentMode?.width === mode.width && output.currentMode?.height === mode.height && output.currentMode?.refresh === mode.refresh;
-    });
-}
-
 function configEntryMatchesLiveLayout(configEntry, outputs, displayNameMode, compositor) {
     const cfgOutputs = configEntry.outputs || {};
     for (const outputId in cfgOutputs) {
@@ -766,27 +884,27 @@ function currentOutputSet(outputs, displayNameMode, compositor) {
     return connected.sort();
 }
 
-function liveIdentifiers(outputs, displayNameMode, compositor) {
+function liveIdentifiers(outputs, compositor) {
     const identifiers = {};
     for (const name in outputs) {
         const o = outputs[name];
         identifiers[name] = true;
         if (!o?.make || !o?.model)
             continue;
-        identifiers[(o.make + " " + o.model + " " + (o.serial || "Unknown")).trim()] = true;
-        identifiers[(o.make + " " + o.model).trim()] = true;
+        identifiers[niriModelName(o).trim()] = true;
+        identifiers[modelIdentifier(o).trim()] = true;
         switch (compositor) {
         case "hyprland":
-            identifiers[hyprlandIdentifier(o, name, displayNameMode).trim()] = true;
+            identifiers[hyprlandDescription(o).trim()] = true;
             break;
         }
     }
     return identifiers;
 }
 
-function filterDisconnectedOnly(parsedOutputs, outputs, displayNameMode, compositor) {
+function filterDisconnectedOnly(parsedOutputs, outputs, compositor) {
     const result = {};
-    const live = liveIdentifiers(outputs, displayNameMode, compositor);
+    const live = liveIdentifiers(outputs, compositor);
     for (const savedName in parsedOutputs) {
         if (!live[savedName.trim()])
             result[savedName] = parsedOutputs[savedName];

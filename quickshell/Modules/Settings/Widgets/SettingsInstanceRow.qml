@@ -6,6 +6,7 @@ SettingsRow {
     id: root
 
     property bool selected: false
+    property bool selectable: true
     property string summary: ""
     property bool checked: false
     property bool toggleVisible: true
@@ -16,6 +17,11 @@ SettingsRow {
     signal deleteRequested
 
     clickable: true
+    onClicked: {
+        if (selectable || !toggleVisible || !toggleEnabled)
+            return;
+        toggled(!checked);
+    }
     iconName: selected ? "radio_button_checked" : "radio_button_unchecked"
     iconColor: selected ? Theme.primary : Theme.surfaceVariantText
     subtitle: deleteButton.confirming ? I18n.tr("Confirm Delete") : summary

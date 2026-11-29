@@ -73,7 +73,7 @@ DModal {
 
     Timer {
         id: genTimer
-        interval: 200
+        interval: Timing.debounceLong
         repeat: false
         onTriggered: root.generateQR(root._pendingPayload)
     }
@@ -196,8 +196,9 @@ DModal {
 
                     Behavior on opacity {
                         NumberAnimation {
-                            duration: 80
-                            easing.type: Easing.OutCubic
+                            duration: Theme.expressiveDurations.expressiveFastEffects
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
                         }
                     }
 
@@ -250,12 +251,11 @@ DModal {
                     DButton {
                         text: I18n.tr("Copy")
                         iconName: "content_copy"
-                        backgroundColor: Theme.primary
-                        textColor: Theme.onPrimary
                         onClicked: {
                             if (root.normalQrCodePath.length > 0)
-                                DMSService.sendRequest("clipboard.copyFile", {
-                                    filePath: root.normalQrCodePath
+                                DMSService.sendRequest("clipboard.copyFileContents", {
+                                    filePath: root.normalQrCodePath,
+                                    mimeType: "image/png"
                                 });
                         }
                     }

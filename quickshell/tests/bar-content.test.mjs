@@ -34,15 +34,15 @@ test("widget normalization preserves metadata, defaults and positional occurrenc
 test("focus discovery keeps compositor names separate from first-screen fallback", () => {
     const source = read("Services/CompositorService.qml");
     const context = vm.createContext({
-        isAqueous: false, isHyprland: false, isNiri: false, isSway: false, isScroll: false, isMiracle: false, isMango: false, isUmbriel: false,
-        AqueousService: { available: true, focusedOutput: "second" }, Hyprland: { focusedMonitor: { name: "second" } },
+        isHyprland: false, isNiri: false, isSway: false, isScroll: false, isMiracle: false, isMango: false, isUmbriel: false,
+        Hyprland: { focusedMonitor: { name: "second" } },
         NiriService: { currentOutput: "second" }, I3: { workspaces: { values: [{ focused: true, monitor: { name: "second" } }] } },
         MangoService: { activeOutput: "second" }, Quickshell: { screens: [{ name: "first" }, { name: "second" }] }
     });
     vm.runInContext(method(source, "getFocusedScreenName") + method(source, "getFocusedScreen"), context);
     assert.equal(context.getFocusedScreenName(), "");
     assert.equal(context.getFocusedScreen().name, "first");
-    for (const compositor of ["isAqueous", "isHyprland", "isNiri", "isSway", "isScroll", "isMiracle", "isMango"]) {
+    for (const compositor of ["isHyprland", "isNiri", "isSway", "isScroll", "isMiracle", "isMango"]) {
         context[compositor] = true;
         assert.equal(context.getFocusedScreenName(), "second", compositor);
         assert.equal(context.getFocusedScreen().name, "second", compositor);
@@ -85,4 +85,18 @@ test("center placement yields to side sections without overlapping them", () => 
     ];
     for (const [bounds, positions] of cases)
         assert.deepEqual(plain(layout.resolve([30, 80, 60], 600, 4, "geometric", bounds)), { positions, totalSize: 178 });
+});
+
+test("moving a bar widget lands on the slot that was pointed at", () => {
+    const config = { id: "bar", leftWidgets: ["a", "b", "c", "d"], centerWidgets: ["x"] };
+    const settings = vm.createContext({
+        getBarConfig: () => config,
+        barSectionWidgets: (cfg, section) => cfg[section + "Widgets"],
+        updateBarConfig: (id, updates) => Object.assign(config, updates)
+    });
+    vm.runInContext(method(read("Common/SettingsData.qml"), "moveBarWidget"), settings);
+    settings.moveBarWidget("bar", "left", 1, "left", 3);
+    assert.deepEqual(plain(config.leftWidgets), ["a", "c", "b", "d"], "a later slot in the same section shifts once the widget is lifted");
+    settings.moveBarWidget("bar", "left", 2, "center", 0);
+    assert.deepEqual(plain([config.leftWidgets, config.centerWidgets]), [["a", "c", "d"], ["b", "x"]]);
 });
