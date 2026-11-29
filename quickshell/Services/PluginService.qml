@@ -1146,6 +1146,16 @@ Singleton {
         return SettingsData.getPluginSetting(pluginId, key, defaultValue);
     }
 
+    function resetPluginData(pluginId) {
+        if (!pluginId)
+            return false;
+        SettingsData.clearPluginSettings(pluginId);
+        pluginDataChanged(pluginId);
+        if (loadedPlugins[pluginId])
+            return reloadPlugin(pluginId);
+        return true;
+    }
+
     function getPluginPath(pluginId) {
         const plugin = availablePlugins[pluginId];
         if (!plugin)

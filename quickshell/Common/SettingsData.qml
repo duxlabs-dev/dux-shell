@@ -4268,6 +4268,33 @@ Singleton {
         return settings ? JSON.parse(JSON.stringify(settings)) : {};
     }
 
+    function hasPluginSettings(pluginId) {
+        const settings = pluginSettings[pluginId];
+        if (!settings)
+            return false;
+        return Object.keys(settings).some(key => key !== "enabled");
+    }
+
+    function clearPluginSettings(pluginId) {
+        const settings = pluginSettings[pluginId];
+        if (!settings)
+            return false;
+        const hasCustom = Object.keys(settings).some(key => key !== "enabled");
+        if (!hasCustom)
+            return false;
+        const updated = JSON.parse(JSON.stringify(pluginSettings));
+        if ("enabled" in updated[pluginId]) {
+            updated[pluginId] = {
+                "enabled": updated[pluginId].enabled
+            };
+        } else {
+            delete updated[pluginId];
+        }
+        pluginSettings = updated;
+        savePluginSettings();
+        return true;
+    }
+
     function removeDisplayProfile(compositor, profileId) {
         if (!displayProfiles[compositor] || !displayProfiles[compositor][profileId])
             return;

@@ -7,17 +7,25 @@ FocusScope {
     property string settingsPath: ""
     property bool active: true
     property var pluginService: PluginService
+    property bool _reloading: false
 
     readonly property int status: loader.status
     readonly property bool loaded: loader.status === Loader.Ready && loader.item !== null
 
     implicitHeight: loader.item ? loader.item.implicitHeight : 0
 
+    function reload() {
+        if (!root.active || root.settingsPath === "")
+            return;
+        _reloading = true;
+        _reloading = false;
+    }
+
     Loader {
         id: loader
         anchors.fill: parent
         asynchronous: false
-        active: root.active && root.settingsPath !== ""
+        active: !root._reloading && root.active && root.settingsPath !== ""
         source: {
             if (!active)
                 return "";
