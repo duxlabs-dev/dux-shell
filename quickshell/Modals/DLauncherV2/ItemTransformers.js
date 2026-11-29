@@ -39,7 +39,7 @@ function transformDmenuItem(text, index, opts) {
             urgent: false,
             checked: false
         },
-        keywords: (row && row.meta) ? [row.meta, text] : [text],
+        keywords: (row && row.meta) ? (text !== display ? [row.meta, text] : [row.meta]) : (text !== display ? [text] : []),
         actions: [],
         primaryAction: {
             name: "Select",

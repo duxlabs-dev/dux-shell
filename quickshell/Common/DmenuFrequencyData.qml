@@ -9,6 +9,8 @@ import Quickshell.Io
 Singleton {
     id: root
 
+    readonly property int maxEntriesPerKey: 200
+
     property var freqRanking: ({})
     property bool _saving: false
     property bool _hasLoaded: false
@@ -43,18 +45,56 @@ Singleton {
         }, null, 2));
     }
 
+    function _hasEntry(bucket, itemText) {
+        return Object.prototype.hasOwnProperty.call(bucket, itemText);
+    }
+
+    function _applyUsage(bucket, itemText) {
+        var entry = _hasEntry(bucket, itemText) ? bucket[itemText] : null;
+        bucket[itemText] = {
+            "usageCount": (entry ? entry.usageCount : 0) + 1,
+            "lastUsed": Date.now()
+        };
+    }
+
+    function _evictOldest(bucket) {
+        var keys = Object.keys(bucket);
+        while (keys.length > maxEntriesPerKey) {
+            var oldestKey = keys[0];
+            for (var i = 1; i < keys.length; i++) {
+                if (bucket[keys[i]].lastUsed < bucket[oldestKey].lastUsed)
+                    oldestKey = keys[i];
+            }
+            delete bucket[oldestKey];
+            keys.splice(keys.indexOf(oldestKey), 1);
+        }
+    }
+
     function recordUsage(freqKey, itemText) {
         if (!freqKey || !itemText || !SettingsData.launcherHistoryEnabled)
             return;
 
         var buckets = Object.assign({}, freqRanking);
         var bucket = Object.assign({}, buckets[freqKey] || {});
-        var entry = bucket[itemText];
+        _applyUsage(bucket, itemText);
+        _evictOldest(bucket);
+        buckets[freqKey] = bucket;
 
-        bucket[itemText] = {
-            "usageCount": (entry ? entry.usageCount : 0) + 1,
-            "lastUsed": Date.now()
-        };
+        freqRanking = buckets;
+        _saving = true;
+        saveSettings();
+        _saving = false;
+    }
+
+    function recordUsageBatch(freqKey, itemTexts) {
+        if (!freqKey || !itemTexts || itemTexts.length === 0 || !SettingsData.launcherHistoryEnabled)
+            return;
+
+        var buckets = Object.assign({}, freqRanking);
+        var bucket = Object.assign({}, buckets[freqKey] || {});
+        for (var i = 0; i < itemTexts.length; i++)
+            _applyUsage(bucket, itemTexts[i]);
+        _evictOldest(bucket);
         buckets[freqKey] = bucket;
 
         freqRanking = buckets;
@@ -70,7 +110,7 @@ Singleton {
 
     function getUsage(freqKey, itemText) {
         var bucket = (freqRanking || {})[freqKey];
-        if (!bucket || !bucket[itemText])
+        if (!bucket || !_hasEntry(bucket, itemText))
             return null;
         return {
             "usageCount": bucket[itemText].usageCount || 0

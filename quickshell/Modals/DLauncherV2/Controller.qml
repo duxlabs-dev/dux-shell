@@ -65,6 +65,7 @@ Item {
     property bool dmenuDisableHistory: false
     property string dmenuFreqKey: ""
     property bool _dmenuSelectApplied: false
+    property bool dmenuStreamEnded: false
 
     readonly property var _dmenuKeyNameMap: (function () {
             var m = ({});
@@ -789,6 +790,7 @@ Item {
         dmenuDisableHistory = false;
         dmenuFreqKey = "";
         _dmenuSelectApplied = false;
+        dmenuStreamEnded = false;
         sections = [];
         flatModel = [];
         dmenuSocketPath = socketPath;
@@ -850,6 +852,7 @@ Item {
             Qt.callLater(performSearch);
             break;
         case "end":
+            dmenuStreamEnded = true;
             performSearch();
             _applyDmenuSelect();
             break;
@@ -906,8 +909,9 @@ Item {
             if (payload.kind === "row") {
                 DmenuFrequencyData.recordUsage(dmenuFreqKey, payload.text);
             } else if (payload.kind === "multi") {
-                for (var mi = 0; mi < payload.items.length; mi++)
-                    DmenuFrequencyData.recordUsage(dmenuFreqKey, payload.items[mi].text);
+                DmenuFrequencyData.recordUsageBatch(dmenuFreqKey, payload.items.map(function (it) {
+                    return it.text;
+                }));
             }
         }
 
@@ -997,7 +1001,7 @@ Item {
             itemExecuted();
             return;
         }
-        if (!dmenuOnlyMatch && !dmenuNoCustom) {
+        if ((searchQuery || dmenuStreamEnded) && !dmenuOnlyMatch && !dmenuNoCustom) {
             _sendDmenuFreeText(searchQuery);
             itemExecuted();
         }
@@ -1011,7 +1015,7 @@ Item {
             itemExecuted();
             return;
         }
-        if (!dmenuOnlyMatch && !dmenuNoCustom) {
+        if ((searchQuery || dmenuStreamEnded) && !dmenuOnlyMatch && !dmenuNoCustom) {
             _sendDmenuFreeText(searchQuery, n);
             itemExecuted();
         }
@@ -1309,9 +1313,7 @@ Item {
                         var active = !!activeSet[s.item.data.index] || s.item.data.rowActive;
                         var urgent = !!urgentSet[s.item.data.index] || s.item.data.rowUrgent;
                         var checked = !!checkedSet[s.item.data.index];
-                        // Bindings on `item` only re-fire when the reference changes, not on
-                        // in-place mutation (QML skips same-reference writes as no-ops) - so
-                        // give the item a fresh identity whenever its rendered state changes.
+                        // Give the item a fresh identity on state change - QML skips same-reference writes.
                         if (s.item.data.active !== active || s.item.data.urgent !== urgent || s.item.data.checked !== checked) {
                             s.item = Object.assign({}, s.item, {
                                 data: Object.assign({}, s.item.data, {
@@ -2687,7 +2689,7 @@ Item {
             return;
         }
         if (!selectedItem) {
-            if (searchMode === "dmenu") {
+            if (searchMode === "dmenu" && (searchQuery || dmenuStreamEnded)) {
                 if (dmenuOnlyMatch || dmenuNoCustom)
                     return;
                 _sendDmenuFreeText(searchQuery);

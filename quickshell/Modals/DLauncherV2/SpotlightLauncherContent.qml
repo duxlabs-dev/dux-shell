@@ -256,7 +256,8 @@ FocusScope {
             } else if (actionPanel.expanded && actionPanel.selectedActionIndex > 0) {
                 actionPanel.executeSelectedAction();
             } else if (root.controller.searchMode === "dmenu" && hasCtrl) {
-                root.controller.acceptDmenuCustomText();
+                if (!root.controller.acceptDmenuCustomText())
+                    root.controller.executeSelected(hasCtrl);
             } else {
                 root.controller.executeSelected(hasCtrl);
             }
