@@ -932,6 +932,7 @@ Item {
             break;
         case "end":
             dmenuStreamSearch.stop();
+            dmenuStreamEnded = true;
             performSearch();
             _applyDmenuSelect();
             break;
