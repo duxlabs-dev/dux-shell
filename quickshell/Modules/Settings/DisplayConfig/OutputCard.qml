@@ -77,6 +77,7 @@ Column {
 
         SettingsDropdownRow {
             visible: root.isActive
+            settingKey: "displayOutputMode"
             text: I18n.tr("Resolution & refresh")
             currentValue: {
                 const pendingMode = DisplayConfigState.getPendingValue(root.outputName, "mode");
@@ -156,6 +157,7 @@ Column {
             }
 
             visible: root.isActive
+            settingKey: "displayOutputScale"
             title: I18n.tr("Scale")
             onCurrentLabelChanged: scaleDropdown.currentValue = currentLabel
 
@@ -196,6 +198,7 @@ Column {
 
         SettingsDropdownRow {
             visible: root.isActive
+            settingKey: "displayOutputTransform"
             text: I18n.tr("Transform", "noun, display rotation and flip dropdown label")
             currentValue: {
                 const pendingTransform = DisplayConfigState.getPendingValue(root.outputName, "transform");

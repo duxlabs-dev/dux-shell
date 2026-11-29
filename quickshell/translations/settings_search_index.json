@@ -4351,8 +4351,35 @@
     "icon": "schedule"
   },
   {
-    "section": "weather",
+    "section": "_tab_1",
     "label": "Time & weather",
+    "tabIndex": 1,
+    "category": "Time & weather",
+    "keywords": [
+      "calendar",
+      "climate",
+      "clock",
+      "date",
+      "date,",
+      "day",
+      "forecast",
+      "format",
+      "location",
+      "month",
+      "region",
+      "temperature",
+      "time",
+      "watch",
+      "weather",
+      "year"
+    ],
+    "icon": "schedule",
+    "parentLabel": "Date, time & region",
+    "description": "Clock format, calendar, weather location"
+  },
+  {
+    "section": "weather",
+    "label": "Weather",
     "tabIndex": 1,
     "category": "Time & weather",
     "keywords": [
@@ -4368,7 +4395,8 @@
       "units",
       "weather"
     ],
-    "parentLabel": "Date, time & region"
+    "parentLabel": "Date, time & region",
+    "icon": "partly_cloudy_day"
   },
   {
     "section": "_tab_2",
@@ -13434,7 +13462,7 @@
     "optionFile": "RunningAppsOptions.qml"
   },
   {
-    "section": "clipboardRememberTypeFilter",
+    "section": "clipboardAdvanced",
     "label": "Advanced",
     "tabIndex": 23,
     "category": "Clipboard",
@@ -13495,7 +13523,7 @@
     "conditionKey": "dmsConnected"
   },
   {
-    "section": "clipboardClickToPaste",
+    "section": "clipboardBehavior",
     "label": "Behavior",
     "tabIndex": 23,
     "category": "Clipboard",
@@ -13533,6 +13561,25 @@
     "conditionKey": "dmsConnected"
   },
   {
+    "section": "clipboardClickToPaste",
+    "label": "Click to paste",
+    "tabIndex": 23,
+    "category": "Clipboard",
+    "keywords": [
+      "behavior",
+      "click",
+      "clipboard",
+      "cliphist",
+      "copy",
+      "history",
+      "integrations",
+      "paste",
+      "system"
+    ],
+    "parentLabel": "System & integrations",
+    "conditionKey": "dmsConnected"
+  },
+  {
     "section": "_tab_23",
     "label": "Clipboard",
     "tabIndex": 23,
@@ -13555,6 +13602,28 @@
     "conditionKey": "dmsConnected"
   },
   {
+    "section": "disabled",
+    "label": "Enabled",
+    "tabIndex": 23,
+    "category": "Clipboard",
+    "keywords": [
+      "clipboard",
+      "cliphist",
+      "copy",
+      "disable",
+      "disk",
+      "enable",
+      "enabled",
+      "history",
+      "integrations",
+      "paste",
+      "persistence",
+      "system"
+    ],
+    "parentLabel": "System & integrations",
+    "conditionKey": "dmsConnected"
+  },
+  {
     "section": "clipboardEnterToPaste",
     "label": "Enter to paste",
     "tabIndex": 23,
@@ -13574,7 +13643,7 @@
     "conditionKey": "dmsConnected"
   },
   {
-    "section": "disabled",
+    "section": "clipboardHistory",
     "label": "History",
     "tabIndex": 23,
     "category": "Clipboard",
@@ -13657,6 +13726,27 @@
     "conditionKey": "dmsConnected"
   },
   {
+    "section": "clipboardRememberTypeFilter",
+    "label": "Remember type filter",
+    "tabIndex": 23,
+    "category": "Clipboard",
+    "keywords": [
+      "behavior",
+      "clipboard",
+      "cliphist",
+      "copy",
+      "filter",
+      "history",
+      "integrations",
+      "paste",
+      "remember",
+      "system",
+      "type"
+    ],
+    "parentLabel": "System & integrations",
+    "conditionKey": "dmsConnected"
+  },
+  {
     "section": "clipboardSize",
     "label": "Size",
     "tabIndex": 23,
@@ -13726,7 +13816,34 @@
     "conditionKey": "dmsConnected"
   },
   {
-    "section": "displaySnapToEdge",
+    "section": "displayHyprland10Bit",
+    "label": "10-bit color",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "bit",
+      "color",
+      "colour",
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "hue",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "resolution",
+      "screen",
+      "screens",
+      "setup",
+      "tint"
+    ],
+    "parentLabel": "Displays",
+    "conditionKey": "isHyprland"
+  },
+  {
+    "section": "displayArrangement",
     "label": "Arrangement",
     "tabIndex": 24,
     "category": "Configuration",
@@ -13736,24 +13853,70 @@
       "configuration",
       "configure",
       "displays",
-      "dragged",
-      "edges",
-      "line",
       "monitor",
       "monitors",
-      "neighboring",
       "output",
       "outputs",
-      "overlapping",
+      "resolution",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays",
+    "icon": "monitor"
+  },
+  {
+    "section": "displayProfileAutoSelect",
+    "label": "Auto",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "applies",
+      "auto",
+      "config",
+      "configuration",
+      "configure",
+      "connected",
+      "displays",
+      "matches",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "profile",
+      "resolution",
+      "saved",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays",
+    "description": "Applies the saved profile that matches the connected displays"
+  },
+  {
+    "section": "displayNiriCenterColumn",
+    "label": "Center single column",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "center",
+      "column",
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
       "resolution",
       "screen",
       "screens",
       "setup",
-      "without"
+      "single"
     ],
     "parentLabel": "Displays",
-    "icon": "monitor",
-    "description": "Dragged displays line up with neighboring edges without overlapping"
+    "conditionKey": "isNiri"
   },
   {
     "section": "_tab_24",
@@ -13782,6 +13945,151 @@
     "description": "Arrangement, resolution, scale, profiles"
   },
   {
+    "section": "displayHyprlandDisabled",
+    "label": "Disable output",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "disable",
+      "displays",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "resolution",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays",
+    "conditionKey": "isHyprland"
+  },
+  {
+    "section": "displayNiriDisabled",
+    "label": "Disable output",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "disable",
+      "displays",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "resolution",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays",
+    "conditionKey": "isNiri"
+  },
+  {
+    "section": "displayNiriFocusAtStartup",
+    "label": "Focus at startup",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "focus",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "resolution",
+      "screen",
+      "screens",
+      "setup",
+      "startup"
+    ],
+    "parentLabel": "Displays",
+    "conditionKey": "isNiri"
+  },
+  {
+    "section": "displayNiriHotCorners",
+    "label": "Hot corners",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "corners",
+      "displays",
+      "hot",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "radius",
+      "resolution",
+      "round",
+      "rounded",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays",
+    "conditionKey": "isNiri"
+  },
+  {
+    "section": "displayNiriLayout",
+    "label": "Layout overrides",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "layout",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "overrides",
+      "resolution",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays",
+    "conditionKey": "isNiri"
+  },
+  {
+    "section": "displayHyprlandMirror",
+    "label": "Mirror display",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "display",
+      "displays",
+      "mirror",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "resolution",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays",
+    "conditionKey": "isHyprland"
+  },
+  {
     "section": "displayNameMode",
     "label": "Name format",
     "tabIndex": 24,
@@ -13806,33 +14114,124 @@
     "conditionKey": "isMango"
   },
   {
-    "section": "displayProfileAutoSelect",
+    "section": "displayProfileList",
     "label": "Profiles",
     "tabIndex": 24,
     "category": "Configuration",
     "keywords": [
-      "applies",
       "config",
       "configuration",
       "configure",
       "connected",
       "displays",
-      "matches",
       "monitor",
       "monitors",
       "output",
       "outputs",
-      "profile",
       "profiles",
       "resolution",
-      "saved",
       "screen",
       "screens",
       "setup"
     ],
     "parentLabel": "Displays",
     "icon": "tune",
-    "description": "Applies the saved profile that matches the connected displays"
+    "description": "Connected"
+  },
+  {
+    "section": "displayOutputMode",
+    "label": "Resolution & refresh",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "refresh",
+      "resolution",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays"
+  },
+  {
+    "section": "displayOutputScale",
+    "label": "Scale",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "resolution",
+      "scale",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays"
+  },
+  {
+    "section": "displaySnapToEdge",
+    "label": "Snap",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "dragged",
+      "edges",
+      "line",
+      "monitor",
+      "monitors",
+      "neighboring",
+      "output",
+      "outputs",
+      "overlapping",
+      "resolution",
+      "screen",
+      "screens",
+      "setup",
+      "snap",
+      "without"
+    ],
+    "parentLabel": "Displays",
+    "description": "Dragged displays line up with neighboring edges without overlapping"
+  },
+  {
+    "section": "displayOutputTransform",
+    "label": "Transform",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "resolution",
+      "screen",
+      "screens",
+      "setup",
+      "transform"
+    ],
+    "parentLabel": "Displays"
   },
   {
     "section": "displayContrast",
@@ -13925,7 +14324,7 @@
   },
   {
     "section": "displayGamma",
-    "label": "Gamma control",
+    "label": "Gamma",
     "tabIndex": 25,
     "category": "Gamma control",
     "keywords": [
@@ -13951,18 +14350,18 @@
     "parentLabel": "Displays"
   },
   {
-    "section": "nightModeTemperature",
+    "section": "_tab_25",
     "label": "Gamma control",
     "tabIndex": 25,
     "category": "Gamma control",
     "keywords": [
       "blue light",
-      "color",
       "color temperature",
+      "contrast",
       "control",
       "displays",
       "gamma",
-      "kelvin",
+      "mode",
       "monitor",
       "monitors",
       "night",
@@ -13972,38 +14371,11 @@
       "redshift",
       "resolution",
       "screen",
-      "screens",
-      "temperature",
-      "warm"
+      "screens"
     ],
-    "parentLabel": "Displays"
-  },
-  {
-    "section": "nightModeTransitionMinutes",
-    "label": "Gamma control",
-    "tabIndex": 25,
-    "category": "Gamma control",
-    "keywords": [
-      "blue light",
-      "color temperature",
-      "control",
-      "displays",
-      "duration",
-      "fade",
-      "gamma",
-      "monitor",
-      "monitors",
-      "night",
-      "night light",
-      "output",
-      "outputs",
-      "redshift",
-      "resolution",
-      "screen",
-      "screens",
-      "transition"
-    ],
-    "parentLabel": "Displays"
+    "icon": "brightness_6",
+    "parentLabel": "Displays",
+    "description": "Night mode, gamma, contrast"
   },
   {
     "section": "nightModeExceptions",
@@ -14041,6 +14413,64 @@
     "parentLabel": "Displays",
     "icon": "settings_night_sight",
     "description": "Pause night mode while one of these apps has focus"
+  },
+  {
+    "section": "nightModeTemperature",
+    "label": "Night temperature",
+    "tabIndex": 25,
+    "category": "Gamma control",
+    "keywords": [
+      "blue light",
+      "celsius",
+      "color",
+      "color temperature",
+      "control",
+      "displays",
+      "fahrenheit",
+      "gamma",
+      "kelvin",
+      "monitor",
+      "monitors",
+      "night",
+      "night light",
+      "output",
+      "outputs",
+      "redshift",
+      "resolution",
+      "screen",
+      "screens",
+      "temp",
+      "temperature",
+      "warm"
+    ],
+    "parentLabel": "Displays"
+  },
+  {
+    "section": "nightModeTransitionMinutes",
+    "label": "Transition duration",
+    "tabIndex": 25,
+    "category": "Gamma control",
+    "keywords": [
+      "blue light",
+      "color temperature",
+      "control",
+      "displays",
+      "duration",
+      "fade",
+      "gamma",
+      "monitor",
+      "monitors",
+      "night",
+      "night light",
+      "output",
+      "outputs",
+      "redshift",
+      "resolution",
+      "screen",
+      "screens",
+      "transition"
+    ],
+    "parentLabel": "Displays"
   },
   {
     "section": "_tab_26",
@@ -14343,7 +14773,7 @@
     "parentLabel": "Sound & media"
   },
   {
-    "section": "locale",
+    "section": "localeGeneral",
     "label": "General",
     "tabIndex": 30,
     "category": "Locale",
@@ -14358,6 +14788,21 @@
     ],
     "parentLabel": "Date, time & region",
     "icon": "language"
+  },
+  {
+    "section": "locale",
+    "label": "Language",
+    "tabIndex": 30,
+    "category": "Locale",
+    "keywords": [
+      "country",
+      "date,",
+      "language",
+      "locale",
+      "region",
+      "time"
+    ],
+    "parentLabel": "Date, time & region"
   },
   {
     "section": "_tab_30",
@@ -14635,7 +15080,7 @@
     "conditionKey": "greeterAvailable"
   },
   {
-    "section": "muxType",
+    "section": "muxGeneral",
     "label": "General",
     "tabIndex": 32,
     "category": "Multiplexers",
@@ -14704,7 +15149,7 @@
     "description": "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/)."
   },
   {
-    "section": "muxUseCustomCommand",
+    "section": "muxTerminal",
     "label": "Terminal",
     "tabIndex": 32,
     "category": "Multiplexers",
@@ -14728,6 +15173,45 @@
     "parentLabel": "System & integrations",
     "icon": "desktop_windows",
     "description": "The custom command used when attaching to sessions (receives the session name as the first argument)"
+  },
+  {
+    "section": "muxType",
+    "label": "Type",
+    "tabIndex": 32,
+    "category": "Multiplexers",
+    "keywords": [
+      "backend",
+      "herdr",
+      "integrations",
+      "multiplexer",
+      "multiplexers",
+      "mux",
+      "system",
+      "terminal",
+      "tmux",
+      "type",
+      "zellij"
+    ],
+    "parentLabel": "System & integrations"
+  },
+  {
+    "section": "muxUseCustomCommand",
+    "label": "Use custom command",
+    "tabIndex": 32,
+    "category": "Multiplexers",
+    "keywords": [
+      "command",
+      "custom",
+      "integrations",
+      "multiplexers",
+      "mux",
+      "override",
+      "system",
+      "terminal",
+      "tmux",
+      "zellij"
+    ],
+    "parentLabel": "System & integrations"
   },
   {
     "section": "_tab_34",
@@ -17025,7 +17509,8 @@
       "topbar",
       "wellbeing"
     ],
-    "parentLabel": "Bar"
+    "parentLabel": "Bar",
+    "icon": "digital_wellbeing"
   },
   {
     "section": "dashTabsEvenlySpaced",
@@ -17066,7 +17551,8 @@
       "taskbar",
       "topbar"
     ],
-    "parentLabel": "Bar"
+    "parentLabel": "Bar",
+    "icon": "music_note"
   },
   {
     "section": "dashTabPosition",
@@ -17139,7 +17625,8 @@
       "topbar",
       "weather"
     ],
-    "parentLabel": "Bar"
+    "parentLabel": "Bar",
+    "icon": "partly_cloudy_day"
   },
   {
     "section": "mouseAccelProfile",

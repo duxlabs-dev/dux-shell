@@ -101,6 +101,7 @@ Item {
             SettingsCard {
                 width: parent.width
                 iconName: "tune"
+                settingKey: "displayProfileList"
                 title: I18n.tr("Profiles", "card title for display configuration profiles")
 
                 SettingsToggleRow {
@@ -306,6 +307,7 @@ Item {
         SettingsCard {
             width: parent.width
             iconName: "monitor"
+            settingKey: "displayArrangement"
             title: I18n.tr("Arrangement", "card title for monitor arrangement")
             visible: DisplayConfigState.hasOutputBackend
 
