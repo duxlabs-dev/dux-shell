@@ -702,6 +702,32 @@ Item {
                         subtitle: modelData.trigger ? I18n.tr("Trigger: %1", "launcher plugin subtitle, %1 is the trigger prefix text").arg(modelData.trigger) : I18n.tr("No trigger")
                         iconName: modelData.iconType !== "unicode" ? modelData.icon : ""
                         textIcon: modelData.iconType === "unicode" ? modelData.icon : ""
+                        clickable: true
+                        onClicked: setShownInAll(!shownInAll)
+
+                        readonly property bool shownInAll: {
+                            switch (modelData.id) {
+                            case "__files":
+                                return SettingsData.dankLauncherV2IncludeFilesInAll;
+                            case "__folders":
+                                return SettingsData.dankLauncherV2IncludeFoldersInAll;
+                            default:
+                                return SettingsData.getPluginAllowWithoutTrigger(modelData.id);
+                            }
+                        }
+
+                        function setShownInAll(shown) {
+                            switch (modelData.id) {
+                            case "__files":
+                                SettingsData.set("dankLauncherV2IncludeFilesInAll", shown);
+                                return;
+                            case "__folders":
+                                SettingsData.set("dankLauncherV2IncludeFoldersInAll", shown);
+                                return;
+                            default:
+                                SettingsData.setPluginAllowWithoutTrigger(modelData.id, shown);
+                            }
+                        }
 
                         DBadge {
                             anchors.verticalCenter: parent.verticalCenter
@@ -714,28 +740,8 @@ Item {
                         DToggle {
                             anchors.verticalCenter: parent.verticalCenter
                             hideText: true
-                            checked: {
-                                switch (pluginRow.modelData.id) {
-                                case "__files":
-                                    return SettingsData.dankLauncherV2IncludeFilesInAll;
-                                case "__folders":
-                                    return SettingsData.dankLauncherV2IncludeFoldersInAll;
-                                default:
-                                    return SettingsData.getPluginAllowWithoutTrigger(pluginRow.modelData.id);
-                                }
-                            }
-                            onToggled: isChecked => {
-                                switch (pluginRow.modelData.id) {
-                                case "__files":
-                                    SettingsData.set("dankLauncherV2IncludeFilesInAll", isChecked);
-                                    return;
-                                case "__folders":
-                                    SettingsData.set("dankLauncherV2IncludeFoldersInAll", isChecked);
-                                    return;
-                                default:
-                                    SettingsData.setPluginAllowWithoutTrigger(pluginRow.modelData.id, isChecked);
-                                }
-                            }
+                            checked: pluginRow.shownInAll
+                            onToggled: shown => pluginRow.setShownInAll(shown)
                         }
                     }
                 }

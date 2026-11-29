@@ -45,7 +45,7 @@ import (
 	"github.com/spf13/afero"
 )
 
-const APIVersion = 45
+const APIVersion = 46
 
 var CLIVersion = "dev"
 
@@ -57,6 +57,7 @@ type ServerInfo struct {
 	APIVersion   int      `json:"apiVersion"`
 	CLIVersion   string   `json:"cliVersion,omitempty"`
 	Capabilities []string `json:"capabilities"`
+	Compatible   []string `json:"compatible,omitempty"`
 }
 
 type ServiceEvent struct {
@@ -576,6 +577,7 @@ func getServerInfo() ServerInfo {
 		APIVersion:   APIVersion,
 		CLIVersion:   CLIVersion,
 		Capabilities: getCapabilities().Capabilities,
+		Compatible:   deviceCompatible(),
 	}
 }
 
@@ -647,6 +649,12 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		prompts := mgr.SubscribeCredentials(id)
 		forwardSubscription(&wg, eventChan, stopChan, "network.credentials", prompts, func() {
 			mgr.UnsubscribeCredentials(id, prompts)
+		}, nil)
+
+		closedID := clientID + "-credentials-closed"
+		closed := mgr.SubscribeCredentialsClosed(closedID)
+		forwardSubscription(&wg, eventChan, stopChan, "network.credentials.closed", closed, func() {
+			mgr.UnsubscribeCredentialsClosed(closedID, closed)
 		}, nil)
 	}
 
@@ -1108,7 +1116,7 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" network.vpn.profiles        - List VPN profiles")
 		log.Info(" network.vpn.active          - List active VPN connections")
 		log.Info(" network.vpn.connect         - Connect VPN (params: uuidOrName|name|uuid, singleActive?)")
-		log.Info(" network.vpn.disconnect      - Disconnect VPN (params: uuidOrName|name|uuid)")
+		log.Info(" network.vpn.disconnect      - Disconnect VPN or cancel its pending login (params: uuidOrName|name|uuid)")
 		log.Info(" network.vpn.disconnectAll   - Disconnect all VPNs")
 		log.Info(" network.vpn.clearCredentials - Clear saved VPN credentials (params: uuidOrName|name|uuid)")
 		log.Info(" network.vpn.plugins         - List available VPN plugins")

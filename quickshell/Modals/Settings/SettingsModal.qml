@@ -198,9 +198,9 @@ DFloatingWindow {
 
     objectName: "settingsModal"
     title: I18n.tr("Settings", "settings window title")
-    minimumSize: Qt.size(SettingsMetrics.windowMinWidth, SettingsMetrics.windowMinHeight)
-    implicitWidth: SettingsMetrics.windowWidth
-    implicitHeight: heightWithin(SettingsMetrics.windowHeight, SettingsMetrics.pagePaddingH * 2 + Theme.spacingL)
+    minimumSize: fittedMinimumSize(SettingsMetrics.windowMinWidth, SettingsMetrics.windowMinHeight)
+    implicitWidth: fittedWidth(SettingsMetrics.windowWidth)
+    implicitHeight: fittedHeight(SettingsMetrics.windowHeight)
     visible: false
 
     onClosed: hide()

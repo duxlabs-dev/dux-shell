@@ -16,6 +16,7 @@ Singleton {
     property var capabilities: []
     property int apiVersion: 0
     property string cliVersion: ""
+    property var deviceCompatible: []
     readonly property int expectedApiVersion: 1
     property var availablePlugins: []
     property var installedPlugins: []
@@ -58,6 +59,7 @@ Singleton {
     signal loginctlStateUpdate(var data)
     signal capabilitiesReceived
     signal credentialsRequest(var data)
+    signal credentialsClosedEvent(var data)
     signal bluetoothPairingRequest(var data)
     signal mprisCommandReceived(string command)
     signal brightnessStateUpdate(var data)
@@ -283,6 +285,7 @@ Singleton {
             apiVersion = data.apiVersion || 0;
             cliVersion = data.cliVersion || "";
             capabilities = data.capabilities || [];
+            deviceCompatible = data.compatible || [];
 
             log.info("Connected (API v" + apiVersion + ", CLI " + cliVersion + ") -", JSON.stringify(capabilities));
 
@@ -304,6 +307,8 @@ Singleton {
             networkStateUpdate(data);
         } else if (service === "network.credentials") {
             credentialsRequest(data);
+        } else if (service === "network.credentials.closed") {
+            credentialsClosedEvent(data);
         } else if (service === "loginctl") {
             loginctlStateUpdate(data);
         } else if (service === "bluetooth.pairing") {

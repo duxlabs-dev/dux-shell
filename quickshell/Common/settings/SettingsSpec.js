@@ -1571,6 +1571,12 @@ var LOCAL_SPEC = {
     lockScreenBlurInactiveBackground: {
         def: false
     },
+    lockScreenBlurStrength: {
+        def: 80
+    },
+    lockScreenScrimOpacity: {
+        def: 40
+    },
     lockScreenVideoEnabled: {
         def: false
     },
@@ -1861,6 +1867,7 @@ var LOCAL_SPEC = {
                 scrollYBehavior: "workspace",
                 scrollBrightnessStep: 5,
                 scrollExtendToEdge: true,
+                avoidNotch: true,
                 middleClickAction: "none",
                 rightClickAction: "edit-widgets",
                 clickActionFollowMouse: false,

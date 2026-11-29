@@ -4635,6 +4635,31 @@
     "conditionKey": "islandEnabled"
   },
   {
+    "section": "barAvoidNotch",
+    "label": "Clear camera notch",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [
+      "apple",
+      "asahi",
+      "bar",
+      "camera",
+      "center",
+      "clear",
+      "cutout",
+      "exclusive",
+      "general",
+      "macbook",
+      "notch",
+      "panel",
+      "statusbar",
+      "taskbar",
+      "topbar"
+    ],
+    "parentLabel": "Bar",
+    "conditionKey": "notchDisplay"
+  },
+  {
     "section": "barMouseClickAction",
     "label": "Click actions",
     "tabIndex": 3,
@@ -7616,8 +7641,30 @@
     "parentLabel": "Bar"
   },
   {
+    "section": "barOpacity",
+    "label": "Override",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [
+      "appearance",
+      "bar",
+      "interface",
+      "island",
+      "opacity",
+      "override",
+      "panel",
+      "statusbar",
+      "style",
+      "taskbar",
+      "topbar",
+      "transparency"
+    ],
+    "parentLabel": "Bar",
+    "description": "Opacity"
+  },
+  {
     "section": "frameSurfaceOpacity",
-    "label": "Opacity",
+    "label": "Override",
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
@@ -7635,7 +7682,7 @@
       "transparency"
     ],
     "parentLabel": "Bar",
-    "description": "Override",
+    "description": "Opacity",
     "conditionKey": "frameEnabled"
   },
   {
@@ -9548,6 +9595,46 @@
     "parentLabel": "Security"
   },
   {
+    "section": "lockScreenBlurStrength",
+    "label": "Background blur",
+    "tabIndex": 11,
+    "category": "Lock screen",
+    "keywords": [
+      "background",
+      "blur",
+      "lock",
+      "lockscreen",
+      "login",
+      "password",
+      "screen",
+      "security",
+      "strength",
+      "wallpaper"
+    ],
+    "parentLabel": "Security"
+  },
+  {
+    "section": "lockScreenScrimOpacity",
+    "label": "Background dim",
+    "tabIndex": 11,
+    "category": "Lock screen",
+    "keywords": [
+      "background",
+      "darken",
+      "dim",
+      "lock",
+      "lockscreen",
+      "login",
+      "opacity",
+      "password",
+      "screen",
+      "scrim",
+      "security",
+      "wallpaper"
+    ],
+    "parentLabel": "Security"
+  },
+  {
     "section": "lockBehavior",
     "label": "Behavior",
     "tabIndex": 11,
@@ -11168,24 +11255,6 @@
     "description": "Checks in the background at the check interval. Notifies only when the count grows."
   },
   {
-    "section": "systemUpdater",
-    "label": "Options",
-    "tabIndex": 20,
-    "category": "Software updates",
-    "keywords": [
-      "frequency",
-      "integrations",
-      "interval",
-      "options",
-      "poll",
-      "software",
-      "system",
-      "updates"
-    ],
-    "parentLabel": "System & integrations",
-    "icon": "tune"
-  },
-  {
     "section": "systemUpdaterPauseOnBattery",
     "label": "Pause checks on battery",
     "tabIndex": 20,
@@ -11261,24 +11330,6 @@
     "icon": "system_update_alt",
     "parentLabel": "System & integrations",
     "description": "DMS and system updates"
-  },
-  {
-    "section": "softwareUpdatesSystem",
-    "label": "System packages",
-    "tabIndex": 20,
-    "category": "Software updates",
-    "keywords": [
-      "aur",
-      "flatpak",
-      "homebrew",
-      "integrations",
-      "packages",
-      "software",
-      "system",
-      "updates"
-    ],
-    "parentLabel": "System & integrations",
-    "icon": "inventory_2"
   },
   {
     "section": "systemUpdaterCustomCommand",
@@ -19445,6 +19496,26 @@
     "parentLabel": "Dock"
   },
   {
+    "section": "dockOpacity",
+    "label": "Override",
+    "tabIndex": 58,
+    "category": "Appearance",
+    "keywords": [
+      "appearance",
+      "dock",
+      "interface",
+      "launcher bar",
+      "opacity",
+      "override",
+      "panel",
+      "style",
+      "taskbar",
+      "transparency"
+    ],
+    "parentLabel": "Dock",
+    "description": "Opacity"
+  },
+  {
     "section": "dockSpacing",
     "label": "Padding",
     "tabIndex": 58,
@@ -19541,6 +19612,26 @@
       "widget"
     ],
     "parentLabel": "Dock"
+  },
+  {
+    "section": "dockSurface",
+    "label": "Surface",
+    "tabIndex": 58,
+    "category": "Appearance",
+    "keywords": [
+      "appearance",
+      "background",
+      "dock",
+      "launcher bar",
+      "opacity",
+      "override",
+      "panel",
+      "surface",
+      "taskbar",
+      "transparency"
+    ],
+    "parentLabel": "Dock",
+    "icon": "opacity"
   },
   {
     "section": "dockVisualEffects",

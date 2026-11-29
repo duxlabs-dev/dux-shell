@@ -66,19 +66,14 @@ DPopout {
             return;
         }
         Qt.callLater(function () {
+            if (!root.shouldBeVisible) {
+                return;
+            }
             if (contentLoader.item) {
                 contentLoader.item.resetState();
             }
             if (root.clipboardAvailable) {
-                if (Theme.isConnectedEffect) {
-                    Qt.callLater(() => {
-                        if (root.shouldBeVisible) {
-                            ClipboardService.refresh();
-                        }
-                    });
-                } else {
-                    ClipboardService.refresh();
-                }
+                ClipboardService.refresh();
             }
             if (contentLoader.item?.searchField) {
                 contentLoader.item.searchField.text = "";
