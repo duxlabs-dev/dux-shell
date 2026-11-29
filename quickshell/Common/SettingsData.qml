@@ -4272,24 +4272,22 @@ Singleton {
         const settings = pluginSettings[pluginId];
         if (!settings)
             return false;
-        return Object.keys(settings).some(key => key !== "enabled");
+        return Object.keys(settings).some(key => key !== "enabled" && key !== "variants");
     }
 
     function clearPluginSettings(pluginId) {
-        const settings = pluginSettings[pluginId];
-        if (!settings)
-            return false;
-        const hasCustom = Object.keys(settings).some(key => key !== "enabled");
-        if (!hasCustom)
+        if (!hasPluginSettings(pluginId))
             return false;
         const updated = JSON.parse(JSON.stringify(pluginSettings));
-        if ("enabled" in updated[pluginId]) {
-            updated[pluginId] = {
-                "enabled": updated[pluginId].enabled
-            };
-        } else {
-            delete updated[pluginId];
+        const kept = {};
+        for (const key of ["enabled", "variants"]) {
+            if (key in updated[pluginId])
+                kept[key] = updated[pluginId][key];
         }
+        if (Object.keys(kept).length > 0)
+            updated[pluginId] = kept;
+        else
+            delete updated[pluginId];
         pluginSettings = updated;
         savePluginSettings();
         return true;

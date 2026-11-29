@@ -120,7 +120,6 @@ FocusScope {
             isReloading = false;
             return;
         }
-        settingsHost.reload();
     }
 
     function requestUpdate() {
