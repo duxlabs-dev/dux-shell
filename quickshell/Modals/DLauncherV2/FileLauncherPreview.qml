@@ -65,8 +65,8 @@ Rectangle {
         asynchronous: true
         cache: false
         smooth: true
-        sourceSize.width: LauncherMetrics.previewWidth * 2
-        sourceSize.height: LauncherMetrics.previewHeight * 2
+        sourceSize.width: Math.max(root.width, LauncherMetrics.iconSize) * 2
+        sourceSize.height: Math.max(root.height, LauncherMetrics.iconSize) * 2
         fillMode: Image.PreserveAspectCrop
         visible: status === Image.Ready
     }
