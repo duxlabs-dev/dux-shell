@@ -24,17 +24,6 @@ DPopout {
 
     function show() {
         open();
-
-        Qt.callLater(function () {
-            if (contentLoader.item) {
-                contentLoader.item.activeTab = activeTab;
-                contentLoader.item.resetState();
-            }
-            if (contentLoader.item?.searchField) {
-                contentLoader.item.searchField.text = "";
-                contentLoader.item.searchField.forceActiveFocus();
-            }
-        });
     }
 
     function releaseTextInputFocus() {
