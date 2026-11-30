@@ -30,6 +30,21 @@ function controlCenterEditLayout(v) {
     return v === "docked" || v === "sheet" ? v : undefined;
 }
 
+function oneOf(values) {
+    return v => values.indexOf(v) >= 0 ? v : undefined;
+}
+
+function subsetOf(values) {
+    return v => Array.isArray(v) ? v.filter(x => values.indexOf(x) >= 0) : undefined;
+}
+
+var BATTERY_POPOUT_DETAILS = ["health", "temperature", "capacity", "power"];
+var BATTERY_POPOUT_LAYOUTS = ["grid", "compact", "chips", "list"];
+var BATTERY_POPOUT_DEVICE_LAYOUTS = ["grid", "compact", "chips", "list", "bars"];
+var BATTERY_COLORS = ["primary", "theme", "lowcharging", "level"];
+var BATTERY_POPOUT_STYLES = ["line", "ring", "card"];
+var BATTERY_POPOUT_POWER_STYLES = ["circle", "segments", "buttons", "slider"];
+
 var LOCAL_SPEC = {
     dockConfigs: {
         def: [DockConfig.create("dock", "Dock")]
@@ -1330,6 +1345,45 @@ var LOCAL_SPEC = {
     batteryLowThreshold: {
         def: 20
     },
+    batteryPopoutColor: {
+        def: "primary",
+        coerce: oneOf(BATTERY_COLORS)
+    },
+    batteryPopoutStyle: {
+        def: "ring",
+        coerce: oneOf(BATTERY_POPOUT_STYLES)
+    },
+    batteryPopoutCompact: {
+        def: false
+    },
+    batteryPopoutBattery: {
+        def: true
+    },
+    batteryPopoutStats: {
+        def: true
+    },
+    batteryPopoutDetailsLayout: {
+        def: "compact",
+        coerce: oneOf(BATTERY_POPOUT_LAYOUTS)
+    },
+    batteryPopoutDetails: {
+        def: ["health", "capacity", "power"],
+        coerce: subsetOf(BATTERY_POPOUT_DETAILS)
+    },
+    batteryPopoutPower: {
+        def: true
+    },
+    batteryPopoutPowerStyle: {
+        def: "slider",
+        coerce: oneOf(BATTERY_POPOUT_POWER_STYLES)
+    },
+    batteryPopoutDevices: {
+        def: true
+    },
+    batteryPopoutDevicesLayout: {
+        def: "bars",
+        coerce: oneOf(BATTERY_POPOUT_DEVICE_LAYOUTS)
+    },
     batteryNotifyLow: {
         def: false
     },
@@ -1836,7 +1890,7 @@ var LOCAL_SPEC = {
                 maximizeWidgetIcons: false,
                 maximizeWidgetText: false,
                 widgetPadding: 8,
-                batteryColorMode: "theme",
+                batteryColorMode: "lowcharging",
                 gothCornersEnabled: false,
                 gothCornerRadiusOverride: false,
                 gothCornerRadiusValue: 12,
