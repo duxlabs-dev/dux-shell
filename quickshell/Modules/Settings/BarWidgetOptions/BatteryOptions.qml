@@ -185,8 +185,8 @@ Column {
                         resetStore: root.page
                         resetKeys: ["batteryStyle"]
                         text: I18n.tr("Battery style")
-                        model: [I18n.tr("Icon", "battery widget: system battery glyph"), I18n.tr("Solid", "island settings: filled battery meter style"), I18n.tr("Circle", "island settings: circular battery meter style")]
-                        values: ["icon", "solid", "circle"]
+                        model: [I18n.tr("Icon", "battery widget: system battery glyph"), I18n.tr("Solid", "island settings: filled battery meter style"), I18n.tr("Circle", "island settings: circular battery meter style"), I18n.tr("Duo", "battery meter style: open battery arc around the network glyph")]
+                        values: ["icon", "solid", "circle", "duo"]
                         value: root.page.value("batteryStyle")
                         fallbackValue: SettingsData.widgetDefaults("battery").batteryStyle
                         onValueSelected: selected => root.page.set("batteryStyle", selected)
@@ -194,6 +194,7 @@ Column {
 
                     SettingsButtonGroupRow {
                         width: parent.width
+                        visible: root.page.value("batteryStyle") !== "duo"
                         paintBackground: false
                         resetStore: root.page
                         resetKeys: ["batteryDirection"]

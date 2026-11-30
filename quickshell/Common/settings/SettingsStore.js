@@ -84,9 +84,14 @@ function migrateBatteryPillStyle(target) {
         target.batteryStyle = "solid";
 }
 
-// Migration: can be removed after a few releases. v50: battery widget styles fold into icon/solid/circle with an own
+// Migration: can be removed after a few releases. v50: battery widget styles fold into icon/solid/circle/duo with an own
 // direction, and the plain "theme" color became "lowcharging".
-var BATTERY_STYLE_FOLDS = { solid: "solid", outline: "solid", ring: "circle", duo: "circle" };
+var BATTERY_STYLE_FOLDS = {
+    solid: "solid",
+    outline: "solid",
+    ring: "circle",
+    duo: "duo"
+};
 
 function isVerticalPosition(position) {
     return position === 2 || position === 3;
@@ -107,7 +112,10 @@ function migrateBatteryWidgetList(widgets, idKeys, vertical) {
     for (var w = 0; w < widgets.length; w++) {
         var entry = widgets[w];
         if (entry === "battery" && vertical) {
-            entry = widgets[w] = { id: "battery", enabled: true };
+            entry = widgets[w] = {
+                id: "battery",
+                enabled: true
+            };
         }
         if (!entry || typeof entry !== "object")
             continue;
@@ -903,22 +911,33 @@ function migrateBarSystemMonitors(settings) {
         const id = typeof raw === "string" ? raw : isObject(raw) ? (typeof raw[idKey] === "string" ? raw[idKey] : raw.id) : "";
         if (OLD_IDS.indexOf(id) === -1)
             return raw;
-        const old = typeof raw === "string" ? { enabled: true } : raw;
+        const old = typeof raw === "string" ? {
+            enabled: true
+        } : raw;
         const entry = Object.assign({}, old);
         entry[typeof raw === "string" || typeof old[idKey] === "string" ? idKey : "id"] = "sysmon";
         for (const key of DROPPED)
             delete entry[key];
         entry.popout = "processes";
-        const one = (device, vals, extra) => [Object.assign({ device: device, vals: vals }, extra)];
+        const one = (device, vals, extra) => [Object.assign({
+                    device: device,
+                    vals: vals
+                }, extra)];
         switch (id) {
         case "cpuUsage":
             entry.metrics = one("cpu", ["usage"]);
             break;
         case "memUsage":
-            entry.metrics = one("memory", old.showSwap === true ? ["used", "swap"] : ["used"], old.showInGb === true ? { percent: false } : {});
+            entry.metrics = one("memory", old.showSwap === true ? ["used", "swap"] : ["used"], old.showInGb === true ? {
+                percent: false
+            } : {});
             break;
         case "diskUsage":
-            entry.metrics = one("disk", ["space"], Object.assign({ mount: typeof old.mountPath === "string" && old.mountPath[0] === "/" && !/[\u0000-\u001f\u007f]/.test(old.mountPath) ? old.mountPath : "/" }, Number.isInteger(old.diskUsageMode) && old.diskUsageMode > 0 ? { diskMode: old.diskUsageMode } : {}));
+            entry.metrics = one("disk", ["space"], Object.assign({
+                mount: typeof old.mountPath === "string" && old.mountPath[0] === "/" && !/[\u0000-\u001f\u007f]/.test(old.mountPath) ? old.mountPath : "/"
+            }, Number.isInteger(old.diskUsageMode) && old.diskUsageMode > 0 ? {
+                diskMode: old.diskUsageMode
+            } : {}));
             entry.label = old.showMountPath !== false ? "both" : "icon";
             break;
         case "cpuTemp":
@@ -930,7 +949,11 @@ function migrateBarSystemMonitors(settings) {
                 entry.pciId = old.pciId;
             break;
         case "network_speed_monitor":
-            entry.metrics = one("net", ["down", "up"], Object.assign(old.compactMode === true ? { compact: true } : {}, old.hideWhenIdle === true ? { hideIdle: true } : {}));
+            entry.metrics = one("net", ["down", "up"], Object.assign(old.compactMode === true ? {
+                compact: true
+            } : {}, old.hideWhenIdle === true ? {
+                hideIdle: true
+            } : {}));
             break;
         }
         return entry;
@@ -985,7 +1008,12 @@ function resolveSysmonGpus(settings, gpus) {
             const key = SysmonCatalog.legacyGpuKey(entry, gpus);
             if (!key)
                 continue;
-            entry.metrics = [{ device: key, vals: ["temp"] }];
+            entry.metrics = [
+                {
+                    device: key,
+                    vals: ["temp"]
+                }
+            ];
             delete entry.selectedGpuIndex;
             delete entry.pciId;
             changed = true;
@@ -1002,19 +1030,49 @@ function migrateDashSystemMonitorCards(settings) {
         const opts = optionsFor(id);
         metric.graph = opts.trend !== false;
         metric.on = true;
-        return { layout: "tiles", style: "icon", graphInterval: 300, metrics: [metric] };
+        return {
+            layout: "tiles",
+            style: "icon",
+            graphInterval: 300,
+            metrics: [metric]
+        };
     };
     const builders = {
-        cpu: () => tiles("cpu", { device: "cpu", vals: optionsFor("cpu").temperature !== false ? ["usage", "temp"] : ["usage"] }),
-        memory: () => tiles("memory", { device: "memory", vals: optionsFor("memory").swap === true ? ["used", "swap"] : ["used"] }),
-        network: () => tiles("network", { device: "net", vals: ["down", "up"] }),
-        disk: () => tiles("disk", { device: "disk", vals: optionsFor("disk").io === true ? ["space", "read"] : ["space"], mount: "/" }),
+        cpu: () => tiles("cpu", {
+                device: "cpu",
+                vals: optionsFor("cpu").temperature !== false ? ["usage", "temp"] : ["usage"]
+            }),
+        memory: () => tiles("memory", {
+                device: "memory",
+                vals: optionsFor("memory").swap === true ? ["used", "swap"] : ["used"]
+            }),
+        network: () => tiles("network", {
+                device: "net",
+                vals: ["down", "up"]
+            }),
+        disk: () => tiles("disk", {
+                device: "disk",
+                vals: optionsFor("disk").io === true ? ["space", "read"] : ["space"],
+                mount: "/"
+            }),
         sysmon: () => ({
-            layout: "bars", style: "icon", metrics: [
-                { device: "cpu", vals: optionsFor("sysmon").temperature !== false ? ["usage", "temp"] : ["usage"], graph: false, on: true },
-                { device: "memory", vals: ["used"], graph: false, on: true }
-            ]
-        })
+                    layout: "bars",
+                    style: "icon",
+                    metrics: [
+                        {
+                            device: "cpu",
+                            vals: optionsFor("sysmon").temperature !== false ? ["usage", "temp"] : ["usage"],
+                            graph: false,
+                            on: true
+                        },
+                        {
+                            device: "memory",
+                            vals: ["used"],
+                            graph: false,
+                            on: true
+                        }
+                    ]
+                })
     };
     if (Array.isArray(settings.dashCards)) {
         settings.dashCards = settings.dashCards.map((card, index) => {
@@ -1026,7 +1084,11 @@ function migrateDashSystemMonitorCards(settings) {
             const tone = optionsFor(card.id).tone;
             if (tone === "primary" || tone === "secondary" || tone === "tertiary")
                 config.tone = tone;
-            return Object.assign({}, card, { id: "sysmon", instanceId: card.id + "-" + index, config: config });
+            return Object.assign({}, card, {
+                id: "sysmon",
+                instanceId: card.id + "-" + index,
+                config: config
+            });
         });
     }
     for (const id of Object.keys(builders))
@@ -1058,14 +1120,43 @@ function migrateDesktopSystemMonitor(settings) {
             if (Array.isArray(old.metrics))
                 continue;
             const metrics = [
-                { device: "cpu", vals: old.showCpuTemp !== false ? ["usage", "temp"] : ["usage"], graph: old.showCpuGraph !== false, on: old.showCpu !== false },
-                { device: "memory", vals: ["used"], graph: old.showMemoryGraph !== false, on: old.showMemory !== false },
-                { device: "net", vals: ["down", "up"], graph: old.showNetworkGraph !== false, on: old.showNetwork !== false },
-                { device: "disk", vals: ["read", "write", "space"], graph: true, on: old.showDisk !== false }
+                {
+                    device: "cpu",
+                    vals: old.showCpuTemp !== false ? ["usage", "temp"] : ["usage"],
+                    graph: old.showCpuGraph !== false,
+                    on: old.showCpu !== false
+                },
+                {
+                    device: "memory",
+                    vals: ["used"],
+                    graph: old.showMemoryGraph !== false,
+                    on: old.showMemory !== false
+                },
+                {
+                    device: "net",
+                    vals: ["down", "up"],
+                    graph: old.showNetworkGraph !== false,
+                    on: old.showNetwork !== false
+                },
+                {
+                    device: "disk",
+                    vals: ["read", "write", "space"],
+                    graph: true,
+                    on: old.showDisk !== false
+                }
             ];
             if (typeof old.gpuPciId === "string" && old.gpuPciId)
-                metrics.push({ device: "gpu:" + old.gpuPciId, vals: ["temp"], graph: false, on: old.showGpuTemp === true });
-            const config = Object.assign({}, old, { metrics: metrics, layout: old.layoutMode === "list" ? "list" : "tiles", style: "icon" });
+                metrics.push({
+                    device: "gpu:" + old.gpuPciId,
+                    vals: ["temp"],
+                    graph: false,
+                    on: old.showGpuTemp === true
+                });
+            const config = Object.assign({}, old, {
+                metrics: metrics,
+                layout: old.layoutMode === "list" ? "list" : "tiles",
+                style: "icon"
+            });
             for (const key of SYSTEM_MONITOR_LEGACY_KEYS)
                 delete config[key];
             inst.config = config;

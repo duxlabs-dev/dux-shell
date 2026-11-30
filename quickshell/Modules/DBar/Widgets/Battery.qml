@@ -30,6 +30,16 @@ BasePill {
     readonly property bool showTimeOnlyOnBattery: SettingsData.widgetOption("battery", widgetData, "showBatteryTimeOnlyOnBattery")
     readonly property string batteryStyle: SettingsData.widgetOption("battery", widgetData, "batteryStyle")
     readonly property bool pillStyle: battery.batteryStyle !== "icon"
+    readonly property string meterStyle: {
+        switch (batteryStyle) {
+        case "circle":
+            return "arc";
+        case "duo":
+            return "duo";
+        default:
+            return "solid";
+        }
+    }
     readonly property string colorMode: barConfig?.batteryColorMode ?? SettingsData.barConfigDefault("batteryColorMode")
     readonly property string batteryDirection: SettingsData.widgetOption("battery", widgetData, "batteryDirection")
     readonly property string batterySeparator: SettingsData.widgetOption("battery", widgetData, "batterySeparator")
@@ -287,7 +297,7 @@ BasePill {
                                 active: slot.systemMeter
                                 visible: active
                                 sourceComponent: BatteryMeter {
-                                    meterStyle: battery.batteryStyle === "circle" ? "arc" : "solid"
+                                    meterStyle: battery.meterStyle
                                     vertical: battery.batteryDirection === "vertical"
                                     singleTextColor: true
                                     showNumber: battery.percentVisible && battery.percentInMeter

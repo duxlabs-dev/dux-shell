@@ -16,10 +16,10 @@ test("a saved theme color becomes low and charging, level and a missing key stay
     assert.equal(result.configVersion, 50);
 });
 
-test("old styles fold into solid and circle and keep the meter orientation of the bar", () => {
+test("old styles fold into solid, circle and duo and keep the meter orientation of the bar", () => {
     const styles = ["solid", "outline", "ring", "duo", "icon", "circle", "future"].map(batteryStyle => ({ id: "battery", batteryStyle }));
     const horizontal = migrate({ barConfigs: [bar(1, styles)] }).barConfigs[0].rightWidgets;
-    assert.deepEqual(horizontal.map(w => w.batteryStyle), ["solid", "solid", "circle", "circle", "icon", "circle", "future"]);
+    assert.deepEqual(horizontal.map(w => w.batteryStyle), ["solid", "solid", "circle", "duo", "icon", "circle", "future"]);
     assert.deepEqual(horizontal.map(w => w.batteryDirection), ["horizontal", "horizontal", "horizontal", "horizontal", "vertical", undefined, undefined]);
     for (const position of [2, 3]) {
         const vertical = migrate({ barConfigs: [bar(position, styles)] }).barConfigs[0].rightWidgets;
