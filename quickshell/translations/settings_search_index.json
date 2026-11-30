@@ -966,6 +966,7 @@
     "keywords": [
       "climate",
       "clock",
+      "date",
       "date,",
       "forecast",
       "locale",
@@ -4052,7 +4053,7 @@
     "section": "clockDateFormat",
     "label": "Bar format",
     "tabIndex": 1,
-    "category": "Time",
+    "category": "Date & time",
     "keywords": [
       "bar",
       "clock",
@@ -4073,7 +4074,7 @@
     "section": "calendarSettings",
     "label": "Calendar",
     "tabIndex": 1,
-    "category": "Time",
+    "category": "Date & time",
     "keywords": [
       "backend",
       "calendar",
@@ -4095,7 +4096,7 @@
     "section": "calendarBackend",
     "label": "Calendar backend",
     "tabIndex": 1,
-    "category": "Time",
+    "category": "Date & time",
     "keywords": [
       "backend",
       "calendar",
@@ -4118,7 +4119,7 @@
     "section": "dateFormat",
     "label": "Date",
     "tabIndex": 1,
-    "category": "Time",
+    "category": "Date & time",
     "keywords": [
       "calendar",
       "clock",
@@ -4132,10 +4133,32 @@
     "icon": "calendar_today"
   },
   {
+    "section": "_tab_1",
+    "label": "Date & time",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "calendar",
+      "clock",
+      "date",
+      "date,",
+      "day",
+      "format",
+      "month",
+      "region",
+      "time",
+      "watch",
+      "year"
+    ],
+    "icon": "schedule",
+    "parentLabel": "Date, time & region",
+    "description": "Clock format, calendar"
+  },
+  {
     "section": "defaultTaskCalendarId",
     "label": "Default task list",
     "tabIndex": 1,
-    "category": "Time",
+    "category": "Date & time",
     "keywords": [
       "caldav",
       "calendar",
@@ -4156,7 +4179,7 @@
     "section": "firstDayOfWeek",
     "label": "First day of week",
     "tabIndex": 1,
-    "category": "Time",
+    "category": "Date & time",
     "keywords": [
       "clock",
       "date",
@@ -4173,7 +4196,7 @@
     "section": "clockFormat",
     "label": "Format",
     "tabIndex": 1,
-    "category": "Time",
+    "category": "Date & time",
     "keywords": [
       "12hour",
       "24hour",
@@ -4191,7 +4214,7 @@
     "section": "padHours12Hour",
     "label": "Leading zero on hours",
     "tabIndex": 1,
-    "category": "Time",
+    "category": "Date & time",
     "keywords": [
       "12hour",
       "clock",
@@ -4211,7 +4234,7 @@
     "section": "lockDateFormat",
     "label": "Lock screen format",
     "tabIndex": 1,
-    "category": "Time",
+    "category": "Date & time",
     "keywords": [
       "clock",
       "date",
@@ -4232,7 +4255,7 @@
     "section": "showAmPm",
     "label": "Show AM/PM",
     "tabIndex": 1,
-    "category": "Time",
+    "category": "Date & time",
     "keywords": [
       "12hour",
       "am",
@@ -4252,7 +4275,7 @@
     "section": "showSeconds",
     "label": "Show seconds",
     "tabIndex": 1,
-    "category": "Time",
+    "category": "Date & time",
     "keywords": [
       "clock",
       "date",
@@ -4268,7 +4291,7 @@
     "section": "showWeekNumber",
     "label": "Show week number",
     "tabIndex": 1,
-    "category": "Time",
+    "category": "Date & time",
     "keywords": [
       "clock",
       "date",
@@ -4285,7 +4308,7 @@
     "section": "timeFormat",
     "label": "Time",
     "tabIndex": 1,
-    "category": "Time",
+    "category": "Date & time",
     "keywords": [
       "24hour",
       "clock",
@@ -12293,6 +12316,14 @@
     "optionFile": "IslandOptions.qml"
   },
   {
+    "section": "barWidgetOption:ClockOptions.qml:7",
+    "label": "Date & time",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
+  },
+  {
     "section": "barWidgetOption:BatteryOptions.qml:12",
     "label": "Direction",
     "tabIndex": 22,
@@ -13284,14 +13315,6 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:ClockOptions.qml:7",
-    "label": "Time",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
   },
   {
     "section": "barWidgetOption:SystemTrayOptions.qml:7",

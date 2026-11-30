@@ -63,7 +63,7 @@ ABBREVIATIONS = {
 
 CATEGORY_KEYWORDS = {
     "Personalization": ["customize", "custom", "personal", "appearance"],
-    "Time": ["clock", "date"],
+    "Date & time": ["clock", "date"],
     "Weather": ["forecast"],
     "Keyboard shortcuts": ["keys", "bindings", "hotkey"],
     "Bar": ["panel", "topbar", "statusbar"],
@@ -99,7 +99,7 @@ CATEGORY_KEYWORDS = {
 }
 
 TAB_INDEX_MAP = {
-    "TimeTab.qml": 1,
+    "DateTimeTab.qml": 1,
     "WeatherSettingsTab.qml": 56,
     "KeybindsTab.qml": 2,
     "DBarTab.qml": 3,
