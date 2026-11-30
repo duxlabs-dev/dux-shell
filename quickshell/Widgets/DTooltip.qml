@@ -73,7 +73,7 @@ Item {
             font.pixelSize: Theme.fontSizeSmall
             color: Theme.tooltipText
             wrapMode: root.multiline ? Text.Wrap : Text.NoWrap
-            maximumLineCount: root.multiline ? 2147483647 : 1
+            maximumLineCount: root.multiline ? undefined : 1
             elide: root.multiline ? Text.ElideNone : Text.ElideRight
             width: Math.min(implicitWidth, Theme.tooltipMaxWidth)
         }
