@@ -227,13 +227,16 @@ var DEFAULTS = {
         trayIconSpacing: 0
     },
     battery: {
+        batteryDirection: "horizontal",
+        batterySeparator: "gap",
+        batteryDevices: [{ id: "system", on: true }],
         showBatteryPercent: true,
         showBatteryPercentOnlyOnBattery: false,
         showBatteryTime: false,
         showBatteryTimeOnlyOnBattery: false,
         showBatteryPowerCharging: false,
         showBatteryPowerDischarging: false,
-        batteryStyle: "icon",
+        batteryStyle: "solid",
         scrollEnabled: true
     },
     controlCenterButton: {
