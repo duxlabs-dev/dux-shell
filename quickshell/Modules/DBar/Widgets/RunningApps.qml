@@ -228,9 +228,9 @@ BasePill {
 
                 Repeater {
                     model: [
-                        { icon: "terminal", label: I18n.tr("Terminal") },
-                        { icon: "language", label: I18n.tr("Browser") },
-                        { icon: "folder", label: I18n.tr("Files") }
+                        { icon: "terminal", label: I18n.tr("Terminal", "Placeholder running app label while editing the bar") },
+                        { icon: "language", label: I18n.tr("Web browser", "Placeholder running app label while editing the bar") },
+                        { icon: "folder", label: I18n.tr("Files", "Placeholder running app label while editing the bar") }
                     ]
 
                     Item {
