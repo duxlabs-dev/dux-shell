@@ -21,9 +21,13 @@ BasePill {
     readonly property bool hasActivePrivacy: showMicIcon || showCameraIcon || showScreenSharingIcon || PrivacyService.anyPrivacyActive
     readonly property bool editingPlaceholder: editingBar && !hasActivePrivacy
     readonly property bool shown: hasActivePrivacy || editingBar
+    function slotSpan(count) {
+        return count > 0 ? count * BarMetrics.iconSlot + (count - 1) * Theme.spacingXS : 0;
+    }
+
     readonly property int activeCount: (showMicIcon ? 1 : PrivacyService.microphoneActive) + (showCameraIcon ? 1 : PrivacyService.cameraActive) + (showScreenSharingIcon ? 1 : PrivacyService.screensharingActive)
-    readonly property real contentWidth: hasActivePrivacy ? (activeCount * 18 + (activeCount - 1) * Theme.spacingXS) : (editingPlaceholder ? Theme.iconSizeSmall : 0)
-    readonly property real contentHeight: hasActivePrivacy ? (activeCount * 18 + (activeCount - 1) * Theme.spacingXS) : (editingPlaceholder ? Theme.iconSizeSmall : 0)
+    readonly property real contentWidth: hasActivePrivacy ? slotSpan(activeCount) : (editingPlaceholder ? slotSpan(isVerticalOrientation ? 1 : 2) : 0)
+    readonly property real contentHeight: hasActivePrivacy ? slotSpan(activeCount) : (editingPlaceholder ? slotSpan(isVerticalOrientation ? 2 : 1) : 0)
 
     opacity: shown ? 1 : 0
 
@@ -74,12 +78,28 @@ BasePill {
             implicitWidth: root.shown ? root.contentWidth : 0
             implicitHeight: root.shown ? root.contentHeight : 0
 
-            DIcon {
+            Grid {
                 anchors.centerIn: parent
                 visible: root.editingPlaceholder
-                name: "privacy_tip"
-                size: Theme.iconSizeSmall
-                color: Theme.widgetIconColor
+                columns: root.isVerticalOrientation ? 1 : 2
+                spacing: Theme.spacingXS
+
+                Repeater {
+                    model: ["mic", "camera_video"]
+
+                    Item {
+                        required property string modelData
+                        width: BarMetrics.iconSlot
+                        height: BarMetrics.iconSlot
+
+                        DIcon {
+                            anchors.centerIn: parent
+                            name: modelData
+                            size: Theme.iconSizeSmall
+                            color: Theme.surfaceText
+                        }
+                    }
+                }
             }
 
             Column {

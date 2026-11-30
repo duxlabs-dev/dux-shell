@@ -154,6 +154,8 @@ BasePill {
     readonly property bool compactMode: SettingsData.widgetOption("runningApps", widgetData, "runningAppsCompactMode")
     readonly property real appIconSize: Theme.barIconSize(barThickness, undefined, barConfig?.maximizeWidgetIcons, barConfig?.iconScale)
     readonly property real iconCellSize: appIconSize + 6
+    readonly property real itemVisualWidth: compactMode ? iconCellSize : (iconCellSize + Theme.spacingXS + 120)
+    readonly property real labelFontSize: Theme.barTextSize(barThickness, barConfig?.fontScale, barConfig?.maximizeWidgetText)
 
     readonly property string focusedAppId: {
         if (!sortedToplevels || sortedToplevels.length === 0)
@@ -207,8 +209,8 @@ BasePill {
 
     content: Component {
         Item {
-            implicitWidth: root.editingPlaceholder ? placeholderIcon.width : (layoutLoader.item ? layoutLoader.item.implicitWidth : 0)
-            implicitHeight: root.editingPlaceholder ? placeholderIcon.height : (layoutLoader.item ? layoutLoader.item.implicitHeight : 0)
+            implicitWidth: root.editingPlaceholder ? placeholderGrid.implicitWidth : (layoutLoader.item ? layoutLoader.item.implicitWidth : 0)
+            implicitHeight: root.editingPlaceholder ? placeholderGrid.implicitHeight : (layoutLoader.item ? layoutLoader.item.implicitHeight : 0)
 
             Loader {
                 id: layoutLoader
@@ -217,13 +219,62 @@ BasePill {
                 sourceComponent: root.isVerticalOrientation ? columnLayout : rowLayout
             }
 
-            DIcon {
-                id: placeholderIcon
+            Grid {
+                id: placeholderGrid
                 anchors.centerIn: parent
                 visible: root.editingPlaceholder
-                name: "apps"
-                size: root.appIconSize
-                color: root.contentColor
+                columns: root.isVerticalOrientation ? 1 : 3
+                spacing: Theme.spacingXS
+
+                Repeater {
+                    model: [
+                        { icon: "terminal", label: I18n.tr("Terminal", "Placeholder running app label while editing the bar") },
+                        { icon: "language", label: I18n.tr("Web browser", "Placeholder running app label while editing the bar") },
+                        { icon: "folder", label: I18n.tr("Files", "Placeholder running app label while editing the bar") }
+                    ]
+
+                    Item {
+                        id: placeholderItem
+                        required property var modelData
+                        required property int index
+                        readonly property bool isFocused: index === 0
+
+                        width: root.isVerticalOrientation ? root.barThickness : root.itemVisualWidth
+                        height: root.isVerticalOrientation ? root.iconCellSize : root.barThickness
+
+                        BarPillSurface {
+                            width: root.itemVisualWidth
+                            height: root.iconCellSize
+                            anchors.centerIn: parent
+                            style: BarMetrics.widgetStyle(root.barConfig)
+                            color: placeholderItem.isFocused ? Theme.selectedContainer : "transparent"
+
+                            DIcon {
+                                id: placeholderIcon
+                                anchors.left: parent.left
+                                anchors.leftMargin: root.compactMode ? Math.round((parent.width - root.appIconSize) / 2) : Theme.spacingXS
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: placeholderItem.modelData.icon
+                                size: root.appIconSize
+                                color: placeholderItem.isFocused ? Theme.onSelectedContainer : Theme.widgetTextColor
+                            }
+
+                            StyledText {
+                                anchors.left: placeholderIcon.right
+                                anchors.leftMargin: Theme.spacingXS
+                                anchors.right: parent.right
+                                anchors.rightMargin: Theme.spacingS
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: !root.compactMode
+                                text: placeholderItem.modelData.label
+                                font.pixelSize: root.labelFontSize
+                                color: placeholderItem.isFocused ? Theme.onSelectedContainer : Theme.widgetTextColor
+                                elide: Text.ElideRight
+                                maximumLineCount: 1
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -299,7 +350,7 @@ BasePill {
                 }
                 return appName + (windowTitle ? " • " + windowTitle : "");
             }
-            readonly property real visualWidth: root.compactMode ? root.iconCellSize : (root.iconCellSize + Theme.spacingXS + 120)
+            readonly property real visualWidth: root.itemVisualWidth
 
             width: root.isVerticalOrientation ? root.barThickness : visualWidth
             height: root.isVerticalOrientation ? root.iconCellSize : root.barThickness
@@ -407,7 +458,7 @@ BasePill {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !root.compactMode
                     text: windowTitle
-                    font.pixelSize: Theme.barTextSize(barThickness, barConfig?.fontScale, barConfig?.maximizeWidgetText)
+                    font.pixelSize: root.labelFontSize
                     color: isFocused ? Theme.onSelectedContainer : Theme.widgetTextColor
                     elide: Text.ElideRight
                     maximumLineCount: 1

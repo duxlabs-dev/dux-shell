@@ -40,6 +40,61 @@ BasePill {
         }
     }
 
+    component WorkspaceItemMetrics: QtObject {
+        required property bool isActive
+        required property bool hasLabel
+        required property real contentImplicitWidth
+        required property real contentImplicitHeight
+        property real iconsExtraWidth: 0
+        property real iconsExtraHeight: 0
+        property bool contained: false
+
+        readonly property real lineThickness: Math.max(Theme.spacingXXS, root.widgetThickness * (isActive ? root.activeSlimRatio : root.slimRatio))
+        // a label scales the whole shape with the bar font, up to the widget thickness, so every style keeps its proportions
+        readonly property bool labeled: !root.linesStyle && !root.opt("showWorkspaceApps") && hasLabel
+        readonly property real slimBase: root.widgetThickness * (isActive ? root.activeSlimRatio : root.slimRatio)
+        readonly property real labelScale: labeled ? Math.min(root.widgetThickness / slimBase, Math.max(root.expressiveStyle ? 1 : BarMetrics.indicatorLabelScale, Math.max(root.labelSize, BarMetrics.indicatorLabelMin) / BarMetrics.indicatorLabelRatio / slimBase)) : 1
+        readonly property real crossBase: root.opt("showWorkspaceApps") ? Math.max(root.widgetThickness * root.compactRatio, root.appIconSize + Theme.spacingXS * 2) : slimBase * labelScale
+        readonly property real primaryBase: root.dotsStyle ? crossBase : labelScale * (isActive ? Math.max(root.widgetThickness * root.activeRatio, root.appIconSize * root.activeIconRatio) : Math.max(root.widgetThickness * root.compactRatio, root.appIconSize * root.iconRatio))
+        readonly property real baseWidth: root.isVertical ? (root.linesStyle ? lineThickness : crossBase) : primaryBase
+        readonly property real baseHeight: root.isVertical ? primaryBase : (root.linesStyle ? lineThickness : crossBase)
+        // the shape's margins stay whole pixels so it shares a center with its label
+        readonly property real expressiveCross: {
+            const wanted = Math.min(root.widgetThickness, Math.max(slimBase * labelScale, root.opt("showWorkspaceApps") ? root.appIconSize + Theme.spacingXS * 2 : 0));
+            return root.widgetThickness - 2 * Math.round((root.widgetThickness - wanted) / 2);
+        }
+        readonly property real contentAlong: root.isVertical ? contentImplicitHeight : contentImplicitWidth
+        readonly property real expressiveAlong: {
+            const needed = Math.ceil(Math.max(contained ? expressiveCross : root.widgetThickness * root.compactRatio, contentAlong + Theme.spacingXS * 2));
+            return contained ? needed : needed + Math.abs(expressiveCross - needed) % 2;
+        }
+        // lines can't hold content, so it sits beside the line as an M3 tab underline facing the screen
+        readonly property bool underline: root.linesStyle && contentImplicitWidth > 0 && contentImplicitHeight > 0
+        readonly property bool lineAfterContent: root.axis?.edge !== "bottom" && root.axis?.edge !== "right"
+        readonly property real underlineContentShift: underline ? (lineThickness + Theme.spacingXXS) / 2 * (lineAfterContent ? -1 : 1) : 0
+        readonly property real underlineLineShift: underline ? ((root.isVertical ? contentImplicitWidth : contentImplicitHeight) + Theme.spacingXXS) / 2 * (lineAfterContent ? 1 : -1) : 0
+        readonly property real visualWidth: {
+            if (root.expressiveStyle)
+                return root.isVertical ? expressiveCross : expressiveAlong;
+            if (contentImplicitWidth <= 0 || (underline && root.isVertical))
+                return baseWidth + iconsExtraWidth;
+            if (root.isVertical)
+                return Math.min(root.widgetThickness, Math.max(baseWidth, contentImplicitWidth + Theme.spacingXS));
+            return Math.max(baseWidth + iconsExtraWidth, contentImplicitWidth + Theme.spacingL);
+        }
+        // the row reserves icon height for each label, so a horizontal label must not set the thickness
+        readonly property real visualHeight: {
+            if (root.expressiveStyle)
+                return root.isVertical ? expressiveAlong : expressiveCross;
+            if (labeled && !root.isVertical)
+                return baseHeight;
+            if (contentImplicitHeight <= 0 || (underline && !root.isVertical))
+                return baseHeight + iconsExtraHeight;
+            const padding = root.isVertical && !labeled ? Theme.spacingS : Theme.spacingXS;
+            return Math.max(baseHeight + iconsExtraHeight, contentImplicitHeight + padding);
+        }
+    }
+
     enableBackgroundHover: false
 
     property bool isVertical: axis?.isVertical ?? false
@@ -259,16 +314,77 @@ BasePill {
 
     content: Component {
         Item {
-            implicitWidth: root.editingPlaceholder ? placeholderIcon.width : workspaceRow.implicitWidth
-            implicitHeight: root.editingPlaceholder ? placeholderIcon.height : workspaceRow.implicitHeight
+            implicitWidth: root.editingPlaceholder ? placeholderGrid.implicitWidth : workspaceRow.implicitWidth
+            implicitHeight: root.editingPlaceholder ? placeholderGrid.implicitHeight : workspaceRow.implicitHeight
 
-            DIcon {
-                id: placeholderIcon
+            Grid {
+                id: placeholderGrid
                 anchors.centerIn: parent
                 visible: root.editingPlaceholder
-                name: "view_module"
-                size: Theme.barIconSize(root.barThickness, undefined, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
-                color: root.contentColor
+                columns: root.isVertical ? 1 : 3
+                spacing: root.segmented ? BarMetrics.segmentGap : Theme.spacingS
+
+                Repeater {
+                    model: 3
+
+                    Item {
+                        id: placeholderDelegate
+                        required property int index
+                        readonly property bool isActive: index === 0
+                        readonly property bool hasLabel: root.opt("showWorkspaceIndex")
+
+                        WorkspaceItemMetrics {
+                            id: placeholderMetrics
+                            isActive: placeholderDelegate.isActive
+                            hasLabel: placeholderDelegate.hasLabel
+                            contentImplicitWidth: placeholderLabel.visible ? placeholderLabel.implicitWidth : (!placeholderDelegate.isActive && root.expressiveStyle && !placeholderDelegate.hasLabel ? root.indicatorDotSize : 0)
+                            contentImplicitHeight: placeholderLabel.visible ? placeholderLabel.implicitHeight : (!placeholderDelegate.isActive && root.expressiveStyle && !placeholderDelegate.hasLabel ? root.indicatorDotSize : 0)
+                        }
+
+                        width: root.isVertical ? root.widgetThickness : placeholderMetrics.visualWidth
+                        height: root.isVertical ? placeholderMetrics.visualHeight : root.widgetThickness
+
+                        BarPillSurface {
+                            width: placeholderMetrics.visualWidth
+                            height: placeholderMetrics.visualHeight
+                            x: root.isVertical ? (root.widgetThickness - width) / 2 + placeholderMetrics.underlineLineShift : (parent.width - width) / 2
+                            y: root.isVertical ? (parent.height - height) / 2 : (root.widgetThickness - height) / 2 + placeholderMetrics.underlineLineShift
+                            thickness: Math.min(width, height)
+                            style: BarMetrics.widgetStyle(root.barConfig)
+                            vertical: root.isVertical
+                            joinedStart: root.segmented && placeholderDelegate.index > 0 && !placeholderDelegate.isActive
+                            joinedEnd: root.segmented && placeholderDelegate.index < 2 && !placeholderDelegate.isActive
+                            color: (root.cardsStyle && !placeholderDelegate.isActive) || (root.expressiveStyle && !placeholderDelegate.isActive) ? "transparent" : (placeholderDelegate.isActive ? Theme.primary : Theme.surfaceTextAlpha)
+                            radiusOverride: BarMetrics.indicatorRadius(root.indicatorStyle, thickness, root.roundness)
+                            border.width: root.cardsStyle && !placeholderDelegate.isActive ? Theme.outlineWidth : 0
+                            border.color: placeholderDelegate.isActive ? Theme.primary : Theme.surfaceTextAlpha
+                        }
+
+                        StyledText {
+                            id: placeholderLabel
+                            visible: placeholderDelegate.hasLabel
+                            anchors.centerIn: parent
+                            anchors.horizontalCenterOffset: root.isVertical ? placeholderMetrics.underlineContentShift : 0
+                            anchors.verticalCenterOffset: root.isVertical ? 0 : placeholderMetrics.underlineContentShift
+                            transform: Translate {
+                                y: root.labelDigitShift
+                            }
+                            text: String(placeholderDelegate.index + 1)
+                            font.pixelSize: root.labelSize
+                            font.weight: placeholderDelegate.isActive ? Theme.fontWeightMedium : Theme.fontWeight
+                            color: (root.linesStyle || (root.cardsStyle && !placeholderDelegate.isActive) || (root.expressiveStyle && !placeholderDelegate.isActive)) ? (placeholderDelegate.isActive ? Theme.primary : Theme.surfaceTextMedium) : (placeholderDelegate.isActive ? Theme.onPrimary : Theme.surfaceText)
+                        }
+
+                        Rectangle {
+                            visible: root.expressiveStyle && !placeholderDelegate.isActive && !placeholderLabel.visible
+                            anchors.centerIn: parent
+                            width: root.indicatorDotSize
+                            height: root.indicatorDotSize
+                            radius: width / 2
+                            color: Theme.surfaceTextMedium
+                        }
+                    }
+                }
             }
         }
     }
@@ -306,7 +422,7 @@ BasePill {
     Loader {
         x: workspaceRow.x
         y: workspaceRow.y
-        active: root.expressiveStyle
+        active: root.expressiveStyle && !root.editingPlaceholder
         sourceComponent: WorkspaceActiveShape {
             target: root.activeDelegate
             vertical: root.isVertical
@@ -318,6 +434,7 @@ BasePill {
     BarSegment {
         id: workspaceRow
 
+        visible: !root.editingPlaceholder
         anchors.centerIn: root.visualContent
         spacing: root.segmented ? BarMetrics.segmentGap : Theme.spacingS
         vertical: root.isVertical
@@ -488,16 +605,7 @@ BasePill {
                     return (root.opt("groupWorkspaceApps") && (!isActive || root.opt("groupActiveWorkspaceApps"))) ? groupedCount : wins.length;
                 }
 
-                readonly property real lineThickness: Math.max(Theme.spacingXXS, root.widgetThickness * (isActive ? root.activeSlimRatio : root.slimRatio))
-                // a label scales the whole shape with the bar font, up to the widget thickness, so every style keeps its proportions
                 readonly property bool hasLabel: root.opt("showWorkspaceIndex") || root.opt("showWorkspaceName") || loadedHasIcon
-                readonly property bool labeled: !root.linesStyle && !root.opt("showWorkspaceApps") && hasLabel
-                readonly property real slimBase: widgetThickness * (isActive ? root.activeSlimRatio : root.slimRatio)
-                readonly property real labelScale: labeled ? Math.min(root.widgetThickness / slimBase, Math.max(root.expressiveStyle ? 1 : BarMetrics.indicatorLabelScale, Math.max(root.labelSize, BarMetrics.indicatorLabelMin) / BarMetrics.indicatorLabelRatio / slimBase)) : 1
-                readonly property real crossBase: root.opt("showWorkspaceApps") ? Math.max(widgetThickness * root.compactRatio, root.appIconSize + Theme.spacingXS * 2) : slimBase * labelScale
-                readonly property real primaryBase: root.dotsStyle ? crossBase : labelScale * (isActive ? Math.max(root.widgetThickness * root.activeRatio, root.appIconSize * root.activeIconRatio) : Math.max(root.widgetThickness * root.compactRatio, root.appIconSize * root.iconRatio))
-                readonly property real baseWidth: root.isVertical ? (root.linesStyle ? lineThickness : crossBase) : primaryBase
-                readonly property real baseHeight: root.isVertical ? primaryBase : (root.linesStyle ? lineThickness : crossBase)
                 readonly property bool iconic: root.opt("showWorkspaceApps") && isOccupied
                 readonly property bool contained: root.expressiveStyle && (iconic || isUrgent || (isOccupied && occupiedColor.a > 0))
                 readonly property int trailingDots: {
@@ -509,16 +617,29 @@ BasePill {
                     const windowCount = loadedIcons.reduce((total, icon) => total + icon.count, 0);
                     return Math.min(BarMetrics.indicatorDotLimit, windowCount - shownIcons);
                 }
-                // the shape's margins stay whole pixels so it shares a center with its label
-                readonly property real expressiveCross: {
-                    const wanted = Math.min(root.widgetThickness, Math.max(slimBase * labelScale, root.opt("showWorkspaceApps") ? root.appIconSize + Theme.spacingXS * 2 : 0));
-                    return root.widgetThickness - 2 * Math.round((root.widgetThickness - wanted) / 2);
+
+                WorkspaceItemMetrics {
+                    id: itemMetrics
+                    isActive: delegateRoot.isActive
+                    hasLabel: delegateRoot.hasLabel
+                    contentImplicitWidth: delegateRoot.contentImplicitWidth
+                    contentImplicitHeight: delegateRoot.contentImplicitHeight
+                    iconsExtraWidth: delegateRoot.iconsExtraWidth
+                    iconsExtraHeight: delegateRoot.iconsExtraHeight
+                    contained: delegateRoot.contained
                 }
-                readonly property real contentAlong: root.isVertical ? contentImplicitHeight : contentImplicitWidth
-                readonly property real expressiveAlong: {
-                    const needed = Math.ceil(Math.max(contained ? expressiveCross : root.widgetThickness * root.compactRatio, contentAlong + Theme.spacingXS * 2));
-                    return contained ? needed : needed + Math.abs(expressiveCross - needed) % 2;
-                }
+
+                readonly property real lineThickness: itemMetrics.lineThickness
+                readonly property bool labeled: itemMetrics.labeled
+                readonly property real slimBase: itemMetrics.slimBase
+                readonly property real labelScale: itemMetrics.labelScale
+                readonly property real crossBase: itemMetrics.crossBase
+                readonly property real primaryBase: itemMetrics.primaryBase
+                readonly property real baseWidth: itemMetrics.baseWidth
+                readonly property real baseHeight: itemMetrics.baseHeight
+                readonly property real expressiveCross: itemMetrics.expressiveCross
+                readonly property real contentAlong: itemMetrics.contentAlong
+                readonly property real expressiveAlong: itemMetrics.expressiveAlong
                 readonly property bool indicatorShaped: root.expressiveStyle && !iconic && contentAlong <= expressiveCross
                 readonly property string indicatorShape: BarMetrics.indicatorShapes[Math.max(0, index) % BarMetrics.indicatorShapes.length]
                 readonly property real indicatorWidth: Math.max(visualContent.width, expressiveCross)
@@ -528,11 +649,10 @@ BasePill {
                 readonly property real contentImplicitWidth: appIconsLoader.item?.contentWidth ?? 0
                 readonly property real contentImplicitHeight: appIconsLoader.item?.contentHeight ?? 0
 
-                // lines can't hold content, so it sits beside the line as an M3 tab underline facing the screen
-                readonly property bool underline: root.linesStyle && contentImplicitWidth > 0 && contentImplicitHeight > 0
-                readonly property bool lineAfterContent: root.axis?.edge !== "bottom" && root.axis?.edge !== "right"
-                readonly property real underlineContentShift: underline ? (lineThickness + Theme.spacingXXS) / 2 * (lineAfterContent ? -1 : 1) : 0
-                readonly property real underlineLineShift: underline ? ((root.isVertical ? contentImplicitWidth : contentImplicitHeight) + Theme.spacingXXS) / 2 * (lineAfterContent ? 1 : -1) : 0
+                readonly property bool underline: itemMetrics.underline
+                readonly property bool lineAfterContent: itemMetrics.lineAfterContent
+                readonly property real underlineContentShift: itemMetrics.underlineContentShift
+                readonly property real underlineLineShift: itemMetrics.underlineLineShift
 
                 readonly property real iconsExtraWidth: {
                     if (!root.isVertical && root.opt("showWorkspaceApps") && stableIconCount > 0) {
@@ -549,26 +669,8 @@ BasePill {
                     return 0;
                 }
 
-                readonly property real visualWidth: {
-                    if (root.expressiveStyle)
-                        return root.isVertical ? expressiveCross : expressiveAlong;
-                    if (contentImplicitWidth <= 0 || (underline && root.isVertical))
-                        return baseWidth + iconsExtraWidth;
-                    if (root.isVertical)
-                        return Math.min(root.widgetThickness, Math.max(baseWidth, contentImplicitWidth + Theme.spacingXS));
-                    return Math.max(baseWidth + iconsExtraWidth, contentImplicitWidth + Theme.spacingL);
-                }
-                // the row reserves icon height for each label, so a horizontal label must not set the thickness
-                readonly property real visualHeight: {
-                    if (root.expressiveStyle)
-                        return root.isVertical ? expressiveAlong : expressiveCross;
-                    if (labeled && !root.isVertical)
-                        return baseHeight;
-                    if (contentImplicitHeight <= 0 || (underline && !root.isVertical))
-                        return baseHeight + iconsExtraHeight;
-                    const padding = root.isVertical && !labeled ? Theme.spacingS : Theme.spacingXS;
-                    return Math.max(baseHeight + iconsExtraHeight, contentImplicitHeight + padding);
-                }
+                readonly property real visualWidth: itemMetrics.visualWidth
+                readonly property real visualHeight: itemMetrics.visualHeight
 
                 function colorFromMode(mode, fallbackColor, customColor, customFallbackColor) {
                     switch (mode) {
