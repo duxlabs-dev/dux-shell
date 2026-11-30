@@ -420,16 +420,44 @@ BasePill {
 
     content: Component {
         Item {
-            implicitWidth: root.isVerticalOrientation ? root.contentThickness : (root.editingPlaceholder ? placeholderIcon.width : layout.implicitWidth)
-            implicitHeight: root.isVerticalOrientation ? (root.editingPlaceholder ? placeholderIcon.height : layout.implicitHeight) : root.contentThickness
+            implicitWidth: root.isVerticalOrientation ? root.contentThickness : (root.editingPlaceholder ? placeholderGrid.implicitWidth : layout.implicitWidth)
+            implicitHeight: root.isVerticalOrientation ? (root.editingPlaceholder ? placeholderGrid.implicitHeight : layout.implicitHeight) : root.contentThickness
 
-            DIcon {
-                id: placeholderIcon
+            Grid {
+                id: placeholderGrid
                 anchors.centerIn: parent
                 visible: root.editingPlaceholder
-                name: "monitoring"
-                size: root.iconSize
-                color: root.contentColor
+                columns: root.isVerticalOrientation ? 1 : 2
+                spacing: BarMetrics.pillEntryGap
+                horizontalItemAlignment: Grid.AlignHCenter
+                verticalItemAlignment: Grid.AlignVCenter
+
+                Repeater {
+                    model: ["memory", "developer_board"]
+
+                    Grid {
+                        required property string modelData
+                        columns: root.isVerticalOrientation ? 1 : 2
+                        spacing: root.isVerticalOrientation ? Theme.hairline(root.dpr) : Theme.spacingXS
+                        horizontalItemAlignment: Grid.AlignHCenter
+                        verticalItemAlignment: Grid.AlignVCenter
+
+                        DIcon {
+                            name: parent.modelData
+                            size: root.iconSize
+                            color: root.accent
+                        }
+
+                        NumericText {
+                            width: root.isVerticalOrientation ? root.widgetThickness : reservedWidth
+                            text: "0%"
+                            reserveText: root.isVerticalOrientation ? "" : "100%"
+                            horizontalAlignment: Text.AlignHCenter
+                            font.pixelSize: root.numberSize
+                            color: root.contentColor
+                        }
+                    }
+                }
             }
 
             Binding {
@@ -447,6 +475,7 @@ BasePill {
             Grid {
                 id: layout
                 anchors.centerIn: parent
+                visible: !root.editingPlaceholder
                 columns: root.isVerticalOrientation ? 1 : Math.max(1, groupRepeater.count)
                 spacing: root.splitActive ? 2 * root.horizontalPadding + root.splitGap : BarMetrics.pillEntryGap
                 horizontalItemAlignment: Grid.AlignHCenter

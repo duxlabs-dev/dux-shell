@@ -479,8 +479,8 @@ BasePill {
                 return Math.max(primaryAxis ? root._basePrimarySize : 0, measured ?? 0);
             }
 
-            implicitWidth: root.editingPlaceholder ? placeholderIcon.width : resolvedImplicitSize(!root.isVerticalOrientation, layoutItem?.implicitWidth)
-            implicitHeight: root.editingPlaceholder ? placeholderIcon.height : resolvedImplicitSize(root.isVerticalOrientation, layoutItem?.implicitHeight)
+            implicitWidth: root.editingPlaceholder ? placeholderGrid.implicitWidth : resolvedImplicitSize(!root.isVerticalOrientation, layoutItem?.implicitWidth)
+            implicitHeight: root.editingPlaceholder ? placeholderGrid.implicitHeight : resolvedImplicitSize(root.isVerticalOrientation, layoutItem?.implicitHeight)
 
             Loader {
                 id: layoutLoader
@@ -489,13 +489,41 @@ BasePill {
                 sourceComponent: root.isVerticalOrientation ? columnComp : rowComp
             }
 
-            DIcon {
-                id: placeholderIcon
+            Grid {
+                id: placeholderGrid
                 anchors.centerIn: parent
                 visible: root.editingPlaceholder
-                name: "apps"
-                size: root.trayIconSize
-                color: Theme.widgetIconColor
+                columns: root.isVerticalOrientation ? 1 : 3
+                spacing: root.configuredIconSpacing
+
+                Repeater {
+                    model: ["forum", "translate", "cloud_sync"]
+
+                    Item {
+                        required property string modelData
+                        required property int index
+                        width: root.isVerticalOrientation ? root.barThickness : root.trayItemSize
+                        height: root.isVerticalOrientation ? root.trayItemSize : root.barThickness
+
+                        BarPillSurface {
+                            width: root.trayItemSize
+                            height: root.trayItemSize
+                            anchors.centerIn: parent
+                            style: BarMetrics.widgetStyle(root.barConfig)
+                            vertical: root.isVerticalOrientation
+                            joinedStart: style === "segments" && index > 0
+                            joinedEnd: style === "segments" && index < 2
+                            color: "transparent"
+
+                            DIcon {
+                                anchors.centerIn: parent
+                                name: modelData
+                                size: root.trayIconSize
+                                color: Theme.widgetIconColor
+                            }
+                        }
+                    }
+                }
             }
         }
     }
