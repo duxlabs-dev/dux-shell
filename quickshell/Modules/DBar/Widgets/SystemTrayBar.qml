@@ -37,6 +37,7 @@ BasePill {
     property bool useAutomaticOverflow: SettingsData.widgetOption("systemTray", widgetData, "trayAutoOverflow")
     property int configuredMaxVisibleItems: SettingsData.widgetOption("systemTray", widgetData, "trayMaxVisibleItems")
     property real configuredIconSpacing: Math.max(0, SettingsData.widgetOption("systemTray", widgetData, "trayIconSpacing"))
+    property bool showTooltips: SettingsData.widgetOption("systemTray", widgetData, "trayShowTooltips")
     property real sectionAvailablePrimarySize: 0
     readonly property var hiddenTrayIds: TrayMenuManager.envHiddenTrayIds
     readonly property var allTrayItems: TrayMenuManager.filterEnvHidden(SystemTray.items.values)
@@ -398,7 +399,7 @@ BasePill {
     property Item trayTooltipOwner: null
 
     function showTrayTooltip(item, area) {
-        if (!root.parentScreen || !area || root.menuOpen)
+        if (!root.showTooltips || !root.parentScreen || !area || root.menuOpen)
             return;
         const text = root.trayTooltipText(item);
         if (!text) {
