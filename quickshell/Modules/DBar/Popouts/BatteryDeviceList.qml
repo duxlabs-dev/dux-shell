@@ -286,14 +286,12 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: Theme.spacingXS
 
-                            StyledText {
+                            BatteryLabel {
                                 width: parent.width
                                 text: row.modelData.name
                                 font.pixelSize: BatteryPopoutMetrics.labelFont
                                 font.weight: Theme.fontWeightMedium
                                 color: Theme.surfaceText
-                                wrapMode: Text.NoWrap
-                                elide: Text.ElideRight
                             }
 
                             M3WaveProgress {
@@ -526,14 +524,12 @@ Item {
                             size: BatteryPopoutMetrics.icon
                         }
 
-                        StyledText {
+                        BatteryLabel {
                             Layout.fillWidth: true
                             text: bar.modelData.name
                             font.pixelSize: BatteryPopoutMetrics.labelFont
                             font.weight: Theme.fontWeightMedium
                             color: bar.ink
-                            wrapMode: Text.NoWrap
-                            elide: Text.ElideRight
                         }
 
                         StyledText {

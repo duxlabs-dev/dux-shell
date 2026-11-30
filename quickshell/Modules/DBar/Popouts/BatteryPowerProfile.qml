@@ -357,6 +357,13 @@ BatteryCard {
                             radius: width / 2
                             color: "transparent"
 
+                            StateLayer {
+                                control: stop
+                                disabled: stop.checked
+                                tooltipText: Theme.getPowerProfileLabel(stop.modelData)
+                                tooltipSide: "top"
+                            }
+
                             FocusRing {
                                 visible: stop.visualFocus && stop.index !== slider.current
                             }

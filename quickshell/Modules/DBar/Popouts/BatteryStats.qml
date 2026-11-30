@@ -261,17 +261,15 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, room)
 
-                StyledText {
+                BatteryLabel {
                     id: labelText
                     width: Math.min(implicitWidth, parent.room)
                     text: entry.label
                     font.pixelSize: BatteryPopoutMetrics.fontSmall
                     color: Theme.onSurfaceVariant
-                    wrapMode: Text.NoWrap
-                    elide: Text.ElideRight
                 }
 
-                StyledText {
+                BatteryLabel {
                     id: valueText
                     width: Math.min(implicitWidth, parent.room)
                     text: entry.value
@@ -281,8 +279,6 @@ Item {
                         "tnum": 1
                     }
                     color: root.tone(entry.bad, Theme.onSurface)
-                    wrapMode: Text.NoWrap
-                    elide: Text.ElideRight
                 }
             }
         }
@@ -320,14 +316,12 @@ Item {
                 bad: row.bad
             }
 
-            StyledText {
+            BatteryLabel {
                 Layout.fillWidth: true
                 text: row.label
                 font.pixelSize: BatteryPopoutMetrics.fontMedium
                 font.weight: Theme.fontWeightMedium
                 color: Theme.onSurface
-                wrapMode: Text.NoWrap
-                elide: Text.ElideRight
             }
 
             StyledText {

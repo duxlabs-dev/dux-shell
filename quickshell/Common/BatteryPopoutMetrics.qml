@@ -29,7 +29,7 @@ Singleton {
 
     readonly property real tile: Theme.spacingM + stepS - (compact ? Theme.spacingXXS : 0)
     readonly property real button: Theme.iconButtonSize + Math.round(shellOffset * Theme.spacingS) - sectionCut
-    readonly property real powerButton: Theme.buttonHeightM + stepM - sectionCut
+    readonly property real powerButton: Theme.buttonHeightS + stepM - sectionCut
     readonly property real row: Theme.buttonHeightM - Theme.spacingXS + stepS - sectionCut
     readonly property real chip: Theme.buttonHeightXS + Math.round(shellOffset * Theme.spacingXS) - smallCut
     readonly property real innerGap: compact ? Theme.spacingS : Theme.spacingM
@@ -45,9 +45,9 @@ Singleton {
     readonly property real labelFont: Appearance.fontSize.normal - fontCut
 
     readonly property real heroSmall: Theme.buttonHeightM + Theme.spacingL
-    readonly property real heroRing: 184 + Math.round(shellOffset * Theme.spacingXL)
-    readonly property real heroRingBeside: heroRing - Theme.iconButtonSize
-    readonly property real cardFill: compact ? heroSmall : 136 + Math.round(shellOffset * Theme.spacingXL)
+    readonly property real heroRing: Theme.iconButtonSize * 4 + Math.round(shellOffset * Theme.spacingXL)
+    readonly property real heroRingBeside: heroRing - Theme.spacingL
+    readonly property real cardFill: compact ? heroSmall : Theme.iconButtonSize * 3 + Theme.spacingL + Math.round(shellOffset * Theme.spacingXL)
     readonly property real smallNumberSize: Theme.fontSizeDisplay
 
     readonly property real gaugeStroke: Theme.spacingXS

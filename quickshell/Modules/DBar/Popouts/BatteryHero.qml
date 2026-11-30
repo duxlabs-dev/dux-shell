@@ -500,11 +500,10 @@ Item {
                                     color: root.accent
                                 }
 
-                                StyledText {
+                                BatteryLabel {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: parent.width - Theme.iconSizeMedium - parent.spacing
                                     text: fact.modelData.value
-                                    elide: Text.ElideRight
                                     font.pixelSize: Theme.fontSizeMedium
                                     font.weight: Theme.fontWeightMedium
                                     color: Theme.surfaceText
