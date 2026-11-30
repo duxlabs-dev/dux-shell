@@ -47,7 +47,8 @@ Grid {
         return textColor;
     }
 
-    columns: vertical ? 1 : children.length
+    // Grid reserves spacing for empty columns, so count only what is shown.
+    columns: vertical ? 1 : Math.max(1, visibleChildren.length)
     spacing: vertical ? Theme.hairline(dpr) : Theme.spacingXS
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter

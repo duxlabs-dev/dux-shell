@@ -252,14 +252,6 @@ BasePill {
                             return battery.isVerticalOrientation ? battery.verticalDisplayText : battery.horizontalSideText;
                         }
 
-                        readonly property string reserveText: {
-                            if (battery.isVerticalOrientation)
-                                return "";
-                            if (!isSystem)
-                                return deviceText === "" ? "" : "100%";
-                            return battery.sidePercentShown ? shownText.replace(/^[^%]*%/, "100%") : "";
-                        }
-
                         readonly property int partColumns: Math.max(1, (isSystem || modelData.entry.icon ? 1 : 0) + (shownText !== "" ? 1 : 0))
 
                         // A Grid counts spacing for every column, so columns follow what is actually shown.
@@ -298,7 +290,6 @@ BasePill {
                                     meterStyle: battery.batteryStyle === "circle" ? "arc" : "solid"
                                     vertical: battery.batteryDirection === "vertical"
                                     singleTextColor: true
-                                    balanceEnds: battery.batteryDirection === "horizontal" && !battery.isVerticalOrientation && slot.shownText === "" && (battery.renderEntries.length === 1 || battery.splitActive)
                                     showNumber: battery.percentVisible && battery.percentInMeter
                                     colorMode: battery.colorMode
                                     neutralColor: Theme.widgetIconColor
@@ -329,7 +320,6 @@ BasePill {
                                 sourceComponent: NumericText {
                                     width: battery.isVerticalOrientation ? implicitWidth : reservedWidth
                                     text: slot.shownText
-                                    reserveText: slot.reserveText
                                     font.pixelSize: battery.textSize
                                     color: slot.textColor
                                 }

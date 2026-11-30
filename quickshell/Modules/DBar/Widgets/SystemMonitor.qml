@@ -108,18 +108,22 @@ BasePill {
     function rebuildGroups() {
         if (shownMetrics.length === 0) {
             const dash = "—";
-            groups = [{
+            groups = [
+                {
                     index: 0,
-                    items: [{
+                    items: [
+                        {
                             main: true,
                             plain: true,
                             icon: "monitoring",
                             text: dash,
                             vtext: dash
-                        }],
+                        }
+                    ],
                     name: "",
                     tooltip: I18n.tr("System Monitor", "sysmon bar widget without entries")
-                }];
+                }
+            ];
             return;
         }
         const out = [];
@@ -266,6 +270,15 @@ BasePill {
         return v.shortText;
     }
 
+    readonly property var twoDigitSamples: ({
+            "pct": "88%",
+            "temp": "88°"
+        })
+
+    function twoDigitReserve(m, kind) {
+        return kind === "temp" || (kind === "pct" && typeOf(m) === "memory");
+    }
+
     // The widest text a value formats to, so the pill keeps its width as numbers change. The narrow form is the vertical text.
     function reserveText(m, id, narrow) {
         const kind = SysmonCatalog.valueDef(typeOf(m), id)?.kind ?? "";
@@ -280,14 +293,15 @@ BasePill {
         }
         const sample = MonitorMetrics.reserveFor(kind, narrow);
         if (!narrow)
-            return sample;
+            return twoDigitReserve(m, kind) ? twoDigitSamples[kind] : sample;
         return kind === "pct" ? sample.replace("%", "") : kind === "power" ? sample.replace(/\s+/g, "") : sample;
     }
 
     function buildItems(m, r) {
         const idle = idleText;
         if (r?.asleep)
-            return [{
+            return [
+                {
                     main: true,
                     plain: true,
                     muted: true,
@@ -296,16 +310,19 @@ BasePill {
                     vtext: idle,
                     vsize: Math.min(numberSize, idleSize),
                     reserve: reserveText(m, m.vals?.[0], false)
-                }];
+                }
+            ];
         if (!r || r.missing)
-            return [{
+            return [
+                {
                     main: true,
                     plain: true,
                     icon: r?.icon ?? SysmonService.valueIcon(typeOf(m), ""),
                     text: "—",
                     vtext: "—",
                     reserve: reserveText(m, m.vals?.[0], false)
-                }];
+                }
+            ];
         const showIcon = labelMode === "icon" || labelMode === "both";
         const out = [];
         r.values.forEach((v, i) => {
