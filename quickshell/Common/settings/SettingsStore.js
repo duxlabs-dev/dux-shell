@@ -125,8 +125,18 @@ function migrateBatteryWidget(settings) {
                 continue;
             if (bar.batteryColorMode === "theme")
                 bar.batteryColorMode = "lowcharging";
-            for (var k = 0; k < BAR_WIDGET_LIST_KEYS.length; k++)
-                migrateBatteryWidgetList(bar[BAR_WIDGET_LIST_KEYS[k]], ["id", "widgetId"], isVerticalPosition(bar.position));
+            var vertical = isVerticalPosition(bar.position);
+            migrateBatteryWidgetList(bar.islandHomeLayout, ["id", "widgetId"], vertical);
+            for (var k = 0; k < BAR_WIDGET_LIST_KEYS.length; k++) {
+                var widgets = bar[BAR_WIDGET_LIST_KEYS[k]];
+                migrateBatteryWidgetList(widgets, ["id", "widgetId"], vertical);
+                if (!Array.isArray(widgets))
+                    continue;
+                for (var i = 0; i < widgets.length; i++) {
+                    if (widgets[i] && widgets[i].id === "island")
+                        migrateBatteryWidgetList(widgets[i].islandHomeLayout, ["id", "widgetId"], vertical);
+                }
+            }
         }
     }
     if (Array.isArray(settings.dockConfigs)) {

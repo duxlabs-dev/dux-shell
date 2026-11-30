@@ -643,7 +643,7 @@ Singleton {
             openSettingsWithTab("bar_widget");
             return;
         }
-        const slotted = origin?.barId === barId && !origin.surface?.islandController;
+        const slotted = !!origin && origin.barId === barId && !origin.surface?.islandController;
         const list = slotted ? SettingsData.barSectionWidgets(SettingsData.getBarConfig(barId), origin.section) : [];
         const entry = list[origin?.occurrenceOrder];
         const exact = entry && (typeof entry === "string" ? entry : entry.id) === widgetId;
