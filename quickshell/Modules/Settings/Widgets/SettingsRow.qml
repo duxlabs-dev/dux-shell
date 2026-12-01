@@ -74,6 +74,10 @@ T.Control {
     // Keyboard focus on the row or any control inside it tints the row, so navigation reads without a focus ring
     readonly property Item activeItem: Window.activeFocusItem
     readonly property bool focusWithin: (activeItem?.visualFocus ?? false) && _contains(activeItem)
+    readonly property real leadingExtent: leadingArea.visible ? leadingArea.width + Theme.spacingL : 0
+    readonly property real titleNeed: titleText.visible ? titleText.implicitWidth + (titleText.resettable ? titleText.chipTrailing : 0) : 0
+    readonly property real textRoom: headerLine.width - leadingExtent - SettingsMetrics.rowContentSpacing - trailingArea.width
+    readonly property bool trailingFolded: hasText && trailingArea.visible && trailingArea.width > 0 && textRoom < Math.min(SettingsMetrics.rowTextMinWidth, titleNeed)
     readonly property real headerBand: paddingV * 2 + headerLine.height
     readonly property real bodyGap: clickable ? paddingV : Theme.spacingM
     readonly property bool headerHovered: rowHover.hovered && (!hasBody || rowHover.point.position.y < headerBand)
@@ -284,15 +288,19 @@ T.Control {
 
         Item {
             id: headerLine
+
+            readonly property real textBand: Math.max(textColumn.implicitHeight, leadingArea.visible ? leadingArea.implicitHeight : 0)
+            readonly property real bandHeight: root.trailingFolded ? textBand : height
+
             visible: height > 0
             width: parent.width
-            implicitHeight: Math.max(textColumn.implicitHeight, trailingArea.implicitHeight, leadingArea.visible ? leadingArea.implicitHeight : 0)
+            implicitHeight: root.trailingFolded ? textBand + root.bodyGap + trailingArea.implicitHeight : Math.max(textBand, trailingArea.implicitHeight)
             height: Math.max(implicitHeight, (root.hasText || trailingSlot.children.length > 0 ? root.minHeight : 0) - root.paddingV * 2)
 
             Row {
                 id: leadingArea
                 anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
+                y: (parent.bandHeight - height) / 2
                 spacing: Theme.spacingL
                 visible: leadingSlot.children.length > 0 || root.iconName !== ""
                 opacity: root.enabled ? 1 : SettingsMetrics.disabledOpacity
@@ -329,9 +337,9 @@ T.Control {
                 id: textColumn
                 anchors.left: leadingArea.visible ? leadingArea.right : parent.left
                 anchors.leftMargin: leadingArea.visible ? Theme.spacingL : 0
-                anchors.right: trailingArea.visible ? trailingArea.left : parent.right
-                anchors.rightMargin: trailingArea.visible ? SettingsMetrics.rowContentSpacing : 0
-                anchors.verticalCenter: parent.verticalCenter
+                anchors.right: parent.right
+                anchors.rightMargin: trailingArea.visible && !root.trailingFolded ? trailingArea.width + SettingsMetrics.rowContentSpacing : 0
+                y: (parent.bandHeight - height) / 2
                 spacing: Theme.spacingXXS
                 opacity: root.enabled ? 1 : SettingsMetrics.disabledOpacity
                 visible: root.hasText
@@ -424,8 +432,13 @@ T.Control {
             Row {
                 id: trailingArea
                 anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: root.trailingOnTitleLine && titleText.visible ? textColumn.y + titleText.firstLineHeight / 2 - parent.height / 2 : 0
+                y: {
+                    if (root.trailingFolded)
+                        return parent.textBand + root.bodyGap;
+                    if (root.trailingOnTitleLine && titleText.visible)
+                        return textColumn.y + (titleText.firstLineHeight - height) / 2;
+                    return (parent.height - height) / 2;
+                }
                 spacing: Theme.spacingS
                 visible: trailingSlot.children.length > 0 || root.showChevron || root.trailingBadge !== ""
 

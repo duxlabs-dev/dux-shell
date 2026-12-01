@@ -7,6 +7,7 @@ import qs.Common
 Singleton {
     readonly property real sidebarWidth: 336
     readonly property real compactBreakpoint: 700
+    readonly property real splitBreakpoint: sidebarWidth + windowMinWidth
     readonly property real contentMaxWidth: 920
     readonly property real mediaMaxWidth: 720
     readonly property real windowWidth: 1100
@@ -31,6 +32,7 @@ Singleton {
     readonly property real rowMinHeightTwoLine: Theme.listItemTwoLineHeight + Theme.densityStepM
     readonly property real cardGap: Theme.spacingL + Theme.densityStepS
     readonly property real rowContentSpacing: Theme.spacingL
+    readonly property real rowTextMinWidth: 140
     readonly property real sliderButtonBleed: (Theme.iconButtonSize - Theme.iconSizeMedium) / 2
     readonly property real resetChipPaddingH: Theme.spacingM
     readonly property real resetChipPaddingV: Theme.spacingXS

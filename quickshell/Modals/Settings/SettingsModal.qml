@@ -47,8 +47,9 @@ DFloatingWindow {
     property bool shouldBeVisible: false
     readonly property bool readyToMap: shouldBeVisible && content.currentPageSettled
     readonly property bool searchFocused: sidebar.searchFocused
-    property bool isCompactMode: width < SettingsMetrics.compactBreakpoint
-    property bool menuVisible: !isCompactMode
+    property bool isCompactMode: width < SettingsMetrics.splitBreakpoint
+    property bool menuVisible: false
+    property real menuReveal: 0
     property string keybindSearchQuery: ""
 
     signal closingModal
@@ -211,8 +212,21 @@ DFloatingWindow {
     }
 
     onIsCompactModeChanged: {
-        if (!isCompactMode)
-            menuVisible = true;
+        if (isCompactMode)
+            menuVisible = contentFocusScope.activePane === "sidebar";
+        menuRevealAnimation.stop();
+        menuReveal = isCompactMode && menuVisible ? 1 : 0;
+    }
+
+    onMenuVisibleChanged: {
+        const target = menuVisible ? 1 : 0;
+        menuRevealAnimation.stop();
+        if (!isCompactMode || !visible || Theme.reduceMotion) {
+            menuReveal = target;
+            return;
+        }
+        menuRevealAnimation.to = target;
+        menuRevealAnimation.start();
     }
 
     onCurrentPageChanged: {
@@ -445,10 +459,11 @@ DFloatingWindow {
                     id: sidebar
 
                     anchors.left: parent.left
+                    anchors.leftMargin: settingsModal.isCompactMode ? (settingsModal.menuReveal - 1) * body.width : 0
                     width: settingsModal.isCompactMode ? parent.width : sidebar.implicitWidth
                     parentModal: settingsModal
                     topInset: titleBar.integrated ? SettingsMetrics.paneMargin : 0
-                    visible: !settingsModal.isCompactMode || settingsModal.menuVisible
+                    visible: !settingsModal.isCompactMode || settingsModal.menuReveal > 0
                     currentPage: settingsModal.currentPage
                     activeCategoryId: settingsModal.activeCategoryId
                     onPageAnticipated: pageId => content.anticipate(pageId)
@@ -466,20 +481,19 @@ DFloatingWindow {
                     x: {
                         if (!settingsModal.isCompactMode)
                             return I18n.isRtl ? 0 : sidebar.width;
-                        if (!settingsModal.menuVisible)
-                            return 0;
-                        return I18n.isRtl ? -body.width : body.width;
+                        const offset = settingsModal.menuReveal * body.width;
+                        return I18n.isRtl ? -offset : offset;
                     }
                     width: settingsModal.isCompactMode ? body.width : body.width - sidebar.width
                     height: body.height
 
-                    Behavior on x {
-                        enabled: settingsModal.isCompactMode && !Theme.reduceMotion
-                        NumberAnimation {
-                            duration: Theme.expressiveDurations.expressiveDefaultSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
-                        }
+                    NumberAnimation {
+                        id: menuRevealAnimation
+                        target: settingsModal
+                        property: "menuReveal"
+                        duration: SettingsMetrics.pageTransitionDuration
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: SettingsMetrics.pageTransitionCurve
                     }
 
                     SettingsContent {
