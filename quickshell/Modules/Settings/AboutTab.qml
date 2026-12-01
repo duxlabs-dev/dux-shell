@@ -18,6 +18,7 @@ Item {
     readonly property string githubUrl: "https://github.com/duxlabs-dev/dux-shell"
     readonly property string kofiUrl: "https://ko-fi.com/duxlabs"
     readonly property string discordUrl: "https://discord.gg/ppWTpKmPgT"
+    readonly property string redditUrl: "https://reddit.com/r/duxlabs"
 
     readonly property var compositor: {
         switch (true) {
@@ -186,6 +187,15 @@ Item {
                     url: root.discordUrl
                     leading: LogoImage {
                         source: root.assetsDir + "discord.svg"
+                    }
+                }
+
+                SettingsLinkRow {
+                    title: "r/duxlabs"
+                    subtitle: root.host(root.redditUrl)
+                    url: root.redditUrl
+                    leading: LogoImage {
+                        source: root.assetsDir + "reddit.svg"
                     }
                 }
 
