@@ -22,7 +22,7 @@ Item {
 
                 SettingsRow {
                     visible: SettingsData.reduceMotion
-                    title: I18n.tr("Shell animations are disabled while Reduce motion is enabled.", "motion settings note when reduce motion is active")
+                    title: I18n.tr("Spring and ripple effects are disabled while Reduce motion is enabled.", "motion settings note when reduce motion is active")
                     titleColor: Theme.surfaceVariantText
                 }
 
@@ -111,7 +111,6 @@ Item {
                     tab: "motion"
                     tags: ["animation", "duration", "speed", "motion", "shorter", "longer", "fast", "slow", "off", "disable", "none"]
                     settingKey: "motionDuration"
-                    visible: !SettingsData.reduceMotion
                     text: I18n.tr("Duration", "animation duration slider label, also idle inhibitor duration dropdown")
                     options: steps
                     currentValue: steps[SettingsData.motionDuration + 1]

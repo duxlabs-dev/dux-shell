@@ -27,7 +27,7 @@ Singleton {
     property bool reducedMotionPushQueued: false
     // core revision as of our last push, -1 until a push has landed on this connection
     property int reducedMotionRevision: -1
-    readonly property bool shellReducedMotion: typeof SettingsData !== "undefined" && SettingsData.reduceMotion
+    readonly property bool shellReducedMotion: SettingsData.reduceMotion
     readonly property bool reducedMotionSyncReady: freedeskAvailable && SettingsData._hasLoaded
 
     onShellReducedMotionChanged: pushReducedMotion()
