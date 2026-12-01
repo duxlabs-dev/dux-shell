@@ -254,14 +254,7 @@ Item {
                 SettingsRow {
                     visible: ShellVersionService.runtimeLibrary !== ""
                     title: I18n.tr("Library", "noun, software library version row")
-                    body: StyledText {
-                        width: parent.width
-                        text: ShellVersionService.runtimeLibrary
-                        textFormat: Text.PlainText
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WrapAnywhere
-                    }
+                    subtitle: ShellVersionService.runtimeLibrary
                 }
             }
         }
