@@ -408,7 +408,7 @@ T.Control {
                     text: root.subtitle
                     font.pixelSize: Theme.fontSizeSmall
                     color: root.subtitleColor
-                    wrapMode: Text.WordWrap
+                    wrapMode: Text.Wrap
                     visible: root.subtitle !== ""
                     horizontalAlignment: Text.AlignLeft
                 }
