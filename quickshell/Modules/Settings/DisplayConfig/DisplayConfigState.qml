@@ -193,8 +193,7 @@ Singleton {
             data.configurations = (data.configurations || []).concat(migrated);
             writeMonitorsJson(data, success => {
                 if (success) {
-                    SettingsData.displayProfiles = {};
-                    SettingsData.saveSettings();
+                    SettingsData.set("displayProfiles", {});
                     log.info("Migrated", migrated.length, "of", tasks.length, "legacy profiles");
                 } else {
                     log.warn("Failed to write migrated monitors.json");
@@ -1477,8 +1476,7 @@ Singleton {
     function restoreDisplayNameMode() {
         if (originalDisplayNameMode === "")
             return;
-        SettingsData.displayNameMode = originalDisplayNameMode;
-        SettingsData.saveSettings();
+        SettingsData.set("displayNameMode", originalDisplayNameMode);
     }
 
     function discardChanges() {

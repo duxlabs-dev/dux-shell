@@ -140,8 +140,7 @@ Item {
                     onSelectionChanged: (index, selected) => {
                         if (!selected)
                             return;
-                        SettingsData.displayNameMode = index === 1 ? "model" : "system";
-                        SettingsData.saveSettings();
+                        SettingsData.set("displayNameMode", index === 1 ? "model" : "system");
                     }
                 }
 
