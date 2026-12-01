@@ -133,7 +133,7 @@ FocusScope {
 
     function closeKeyboardHints() {
         hideKeyboardHints();
-        SessionData.set("notificationKeyHintsHidden", true);
+        SessionData.set("notificationKeyHintsShown", false);
     }
 
     function focusNextControl(backwards) {

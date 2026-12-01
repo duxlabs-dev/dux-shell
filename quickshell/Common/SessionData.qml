@@ -42,7 +42,7 @@ Singleton {
     property real doNotDisturbUntil: 0
     property bool doNotDisturbHeldByScreenShare: false
     property bool screenShareDndDismissed: false
-    property bool notificationKeyHintsHidden: false
+    property bool notificationKeyHintsShown: false
     property var screenShareDismissedIds: []
     property bool idleInhibited: false
     property real idleInhibitedUntil: 0

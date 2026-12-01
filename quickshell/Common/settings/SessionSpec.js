@@ -30,7 +30,7 @@ var LOCAL_SPEC = {
     screenShareDndDismissed: {
         def: false
     },
-    notificationKeyHintsHidden: {
+    notificationKeyHintsShown: {
         def: false
     },
     screenShareDismissedIds: {

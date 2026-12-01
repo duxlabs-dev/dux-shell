@@ -23,11 +23,11 @@ QtObject {
     property bool isTogglingGroup: false
     property bool isRebuilding: false
 
-    onKeyboardNavigationActiveChanged: showKeyboardHints = keyboardNavigationActive && !SessionData.notificationKeyHintsHidden
+    onKeyboardNavigationActiveChanged: showKeyboardHints = keyboardNavigationActive && SessionData.notificationKeyHintsShown
 
     function toggleKeyboardHints() {
         showKeyboardHints = !showKeyboardHints;
-        SessionData.set("notificationKeyHintsHidden", !showKeyboardHints);
+        SessionData.set("notificationKeyHintsShown", showKeyboardHints);
     }
 
     function rebuildFlatNavigation() {

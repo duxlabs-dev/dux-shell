@@ -18,11 +18,11 @@ Item {
     property real swipeBleed: 0
     property alias showScrollBar: historyListView.showScrollBar
 
-    onKeyboardActiveChanged: showKeyboardHints = keyboardActive && !SessionData.notificationKeyHintsHidden
+    onKeyboardActiveChanged: showKeyboardHints = keyboardActive && SessionData.notificationKeyHintsShown
 
     function toggleKeyboardHints() {
         showKeyboardHints = !showKeyboardHints;
-        SessionData.set("notificationKeyHintsHidden", !showKeyboardHints);
+        SessionData.set("notificationKeyHintsShown", showKeyboardHints);
     }
 
     function getStartOfDay(date) {
