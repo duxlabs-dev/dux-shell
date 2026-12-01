@@ -811,7 +811,7 @@ func TestFileURIRoundTrip(t *testing.T) {
 }
 
 // Oversized files are stored as a URI with no body. Storing that URI
-// unencoded makes EntryToFile decode a path that was never encoded, so a
+// unencoded makes EntryToFiles decode a path that was never encoded, so a
 // literal "%20" in the name resolves to a different, missing file.
 func TestCopyFile_OversizedEntryRoundTrips(t *testing.T) {
 	m := newTestManagerWithDB(t)
@@ -820,7 +820,7 @@ func TestCopyFile_OversizedEntryRoundTrips(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "report%20final.fbx")
 	require.NoError(t, os.WriteFile(path, []byte("fbx-bytes"), 0o644))
 
-	require.NoError(t, m.CopyFile(t.Context(), path))
+	require.NoError(t, m.CopyFile(t.Context(), []string{path}, false))
 
 	history := m.GetHistory()
 	require.Len(t, history, 1)
@@ -828,7 +828,7 @@ func TestCopyFile_OversizedEntryRoundTrips(t *testing.T) {
 	// GetHistory only carries metadata; the stored body lives in GetEntry.
 	entry, err := m.GetEntry(history[0].ID)
 	require.NoError(t, err)
-	assert.Equal(t, path, m.EntryToFile(entry))
+	assert.Equal(t, []string{path}, m.EntryToFiles(entry))
 }
 
 // A directory's stat size is tiny, so it passes the MaxEntrySize check and
@@ -839,14 +839,14 @@ func TestCopyFile_DirectoryStoresURI(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "My Folder")
 	require.NoError(t, os.Mkdir(dir, 0o755))
 
-	require.NoError(t, m.CopyFile(t.Context(), dir))
+	require.NoError(t, m.CopyFile(t.Context(), []string{dir}, false))
 
 	history := m.GetHistory()
 	require.Len(t, history, 1)
 	require.Equal(t, "text/uri-list", history[0].MimeType)
 	entry, err := m.GetEntry(history[0].ID)
 	require.NoError(t, err)
-	assert.Equal(t, dir, m.EntryToFile(entry))
+	assert.Equal(t, []string{dir}, m.EntryToFiles(entry))
 }
 
 // CopyFile hands the image probe a URI the probe then decodes; it must be an
@@ -860,7 +860,7 @@ func TestCopyFile_EncodedImageNameStaysImage(t *testing.T) {
 	require.NoError(t, png.Encode(&buf, image.NewRGBA(image.Rect(0, 0, 4, 4))))
 	require.NoError(t, os.WriteFile(path, buf.Bytes(), 0o644))
 
-	require.NoError(t, m.CopyFile(t.Context(), path))
+	require.NoError(t, m.CopyFile(t.Context(), []string{path}, false))
 
 	history := m.GetHistory()
 	require.Len(t, history, 1)
@@ -881,7 +881,7 @@ func TestURIListPreview_DecodesEncodedURI(t *testing.T) {
 	assert.False(t, isImage)
 }
 
-// History restore runs handleCopyEntry -> EntryToFile -> CopyFile; the exact
+// History restore runs handleCopyEntry -> EntryToFiles -> CopyFile; the exact
 // path must survive the whole chain, literal %20 included.
 func TestHandleCopyEntry_OversizedFileEntryRestoresExactPath(t *testing.T) {
 	m := newTestManagerWithDB(t)
@@ -889,7 +889,7 @@ func TestHandleCopyEntry_OversizedFileEntryRestoresExactPath(t *testing.T) {
 
 	path := filepath.Join(t.TempDir(), "report%20final.fbx")
 	require.NoError(t, os.WriteFile(path, []byte("0123456789abcdef"), 0o644))
-	require.NoError(t, m.CopyFile(t.Context(), path))
+	require.NoError(t, m.CopyFile(t.Context(), []string{path}, false))
 
 	history := m.GetHistory()
 	require.Len(t, history, 1)
@@ -927,7 +927,7 @@ func TestCopyFile_DisabledTrackingRefusesCopy(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "shot.png")
 	require.NoError(t, os.WriteFile(path, []byte("png-bytes"), 0o644))
 
-	require.ErrorIs(t, m.CopyFile(t.Context(), path), errSelectionUnavailable)
+	require.ErrorIs(t, m.CopyFile(t.Context(), []string{path}, false), errSelectionUnavailable)
 	assert.Empty(t, m.GetHistory())
 }
 
@@ -1236,7 +1236,7 @@ func TestHandleCopyEntry_TextOnlyFileEntrySkipsFileCopy(t *testing.T) {
 
 	path := filepath.Join(t.TempDir(), "notes.txt")
 	require.NoError(t, os.WriteFile(path, []byte("body"), 0o644))
-	require.NoError(t, m.CopyFile(t.Context(), path))
+	require.NoError(t, m.CopyFile(t.Context(), []string{path}, false))
 
 	history := m.GetHistory()
 	require.Len(t, history, 1)
@@ -1252,4 +1252,53 @@ func TestHandleCopyEntry_TextOnlyFileEntrySkipsFileCopy(t *testing.T) {
 	require.Empty(t, resp.Error)
 	require.NotNil(t, resp.Result)
 	assert.NotContains(t, *resp.Result, "filePath")
+}
+
+func TestCopyFile_Several(t *testing.T) {
+	m := newTestManagerWithDB(t)
+	dir := t.TempDir()
+	paths := []string{filepath.Join(dir, "a.txt"), filepath.Join(dir, "my notes#2.txt"), filepath.Join(dir, "c.txt")}
+	for _, p := range paths {
+		require.NoError(t, os.WriteFile(p, []byte("x"), 0o644))
+	}
+
+	require.ErrorContains(t, m.CopyFile(t.Context(), nil, true), "no files")
+	missing := filepath.Join(dir, "gone.txt")
+	require.ErrorContains(t, m.CopyFile(t.Context(), []string{paths[0], missing}, true), missing)
+	assert.Empty(t, m.GetHistory())
+
+	require.NoError(t, m.CopyFile(t.Context(), paths, true))
+	history := m.GetHistory()
+	require.Len(t, history, 1)
+	assert.Equal(t, "[[ 3 files ]]", history[0].Preview)
+	entry, err := m.GetEntry(history[0].ID)
+	require.NoError(t, err)
+	assert.Equal(t, "text/uri-list", entry.MimeType)
+	assert.Equal(t, encodeFileURI(paths[0])+"\r\n"+encodeFileURI(paths[1])+"\r\n"+encodeFileURI(paths[2])+"\r\n", string(entry.Data))
+	assert.Equal(t, paths, m.EntryToFiles(entry))
+}
+
+func TestHandleCopyFile_FilePaths(t *testing.T) {
+	m := newTestManagerWithDB(t)
+	dir := t.TempDir()
+	a, b := filepath.Join(dir, "a.txt"), filepath.Join(dir, "b.txt")
+	require.NoError(t, os.WriteFile(a, []byte("a"), 0o644))
+	require.NoError(t, os.WriteFile(b, []byte("b"), 0o644))
+
+	call := func(p map[string]any) ipc.Response[map[string]any] {
+		mc := newClipboardTestConn()
+		handleCopyFile(ipc.NewConnWriter(mc), ipc.Request{ID: 1, Params: p}, m)
+		var resp ipc.Response[map[string]any]
+		require.NoError(t, json.NewDecoder(mc.writeBuf).Decode(&resp))
+		return resp
+	}
+
+	assert.Contains(t, call(map[string]any{"filePath": a, "filePaths": []any{}}).Error, "filePaths")
+	assert.Contains(t, call(map[string]any{"filePaths": []any{a, 3.0}}).Error, "filePaths")
+	assert.Empty(t, m.GetHistory())
+
+	require.Empty(t, call(map[string]any{"filePath": a, "filePaths": []any{a, b}}).Error)
+	history := m.GetHistory()
+	require.Len(t, history, 1)
+	assert.Equal(t, "[[ 2 files ]]", history[0].Preview)
 }
