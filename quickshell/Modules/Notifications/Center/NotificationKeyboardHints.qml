@@ -3,82 +3,90 @@ import qs.Common
 import qs.Modules.Notifications
 import qs.Widgets
 
-Rectangle {
+Item {
     id: root
 
     property bool showHints: false
     property bool historyTab: false
+    readonly property real targetHeight: showHints ? card.height + Theme.spacingM : 0
 
-    implicitHeight: hintsLoader.height + Theme.spacingM * 2
-    radius: NotificationMetrics.menuRadius
-    color: Theme.foregroundColor(Theme.cardSurface, Theme.isFloatingWindow(root))
-    border.color: Theme.primary
-    border.width: Theme.outlineWidthFocused
-    opacity: showHints ? 1 : 0
-    visible: opacity > 0
-    z: 100
+    implicitHeight: heightMotion.value
+    visible: implicitHeight > 0
+    clip: true
 
-    Loader {
-        id: hintsLoader
+    onTargetHeightChanged: heightMotion.retarget(targetHeight)
 
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.margins: Theme.spacingM
-        active: root.visible
-
-        sourceComponent: DKeyHints {
-            hints: {
-                const listHints = root.historyTab ? [] : [
-                    {
-                        keys: ["Space"],
-                        label: I18n.tr("Expand")
-                    },
-                    {
-                        keys: ["Return"],
-                        label: I18n.tr("Open")
-                    },
-                    {
-                        keys: ["E"],
-                        label: I18n.tr("Text")
-                    },
-                    {
-                        keys: ["1-9"],
-                        label: I18n.tr("Actions")
-                    }
-                ];
-                return [
-                    {
-                        keys: ["Up", "Down"],
-                        label: I18n.tr("Navigate", "verb, keyboard shortcut hint for arrow keys")
-                    }
-                ].concat(listHints, [
-                    {
-                        keys: ["Delete"],
-                        label: I18n.tr("Clear")
-                    },
-                    {
-                        keys: ["Shift+Delete"],
-                        label: I18n.tr("Clear All")
-                    },
-                    {
-                        keys: ["F10"],
-                        label: I18n.tr("Help")
-                    },
-                    {
-                        keys: ["Escape"],
-                        label: I18n.tr("Close")
-                    }
-                ]);
-            }
-        }
+    NotificationHeightMotion {
+        id: heightMotion
     }
 
-    Behavior on opacity {
-        NumberAnimation {
-            duration: Theme.expressiveDurations.expressiveFastEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
+    Rectangle {
+        id: card
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.topMargin: Theme.spacingM
+        height: hintsLoader.height + Theme.spacingM * 2
+        radius: NotificationMetrics.menuRadius
+        color: Theme.foregroundColor(Theme.cardSurface, Theme.isFloatingWindow(root))
+        border.color: Theme.primary
+        border.width: Theme.outlineWidthFocused
+
+        Loader {
+            id: hintsLoader
+
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: Theme.spacingM
+            active: root.showHints || root.visible
+
+            sourceComponent: DKeyHints {
+                hints: {
+                    const listHints = root.historyTab ? [] : [
+                        {
+                            keys: ["Space"],
+                            label: I18n.tr("Expand")
+                        },
+                        {
+                            keys: ["Return"],
+                            label: I18n.tr("Open")
+                        },
+                        {
+                            keys: ["E"],
+                            label: I18n.tr("Text")
+                        },
+                        {
+                            keys: ["1-9"],
+                            label: I18n.tr("Actions")
+                        }
+                    ];
+                    return [
+                        {
+                            keys: ["Up", "Down"],
+                            label: I18n.tr("Navigate", "verb, keyboard shortcut hint for arrow keys")
+                        }
+                    ].concat(listHints, [
+                        {
+                            keys: ["Delete"],
+                            label: I18n.tr("Clear")
+                        },
+                        {
+                            keys: ["Shift+Delete"],
+                            label: I18n.tr("Clear All")
+                        },
+                        {
+                            keys: ["F10"],
+                            label: I18n.tr("Help")
+                        },
+                        {
+                            keys: ["Escape"],
+                            label: I18n.tr("Close")
+                        }
+                    ]);
+                }
+            }
         }
     }
 }
