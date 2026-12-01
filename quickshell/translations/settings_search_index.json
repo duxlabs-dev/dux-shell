@@ -10208,7 +10208,8 @@
       "physics",
       "slide",
       "spring"
-    ]
+    ],
+    "conditionKey": "shellMotionEnabled"
   },
   {
     "section": "enableRippleEffects",
@@ -10223,7 +10224,8 @@
       "material",
       "motion",
       "ripple"
-    ]
+    ],
+    "conditionKey": "shellMotionEnabled"
   },
   {
     "section": "animations",
@@ -10259,7 +10261,8 @@
       "overshoot",
       "physics",
       "spring"
-    ]
+    ],
+    "conditionKey": "shellMotionEnabled"
   },
   {
     "section": "soundLogin",

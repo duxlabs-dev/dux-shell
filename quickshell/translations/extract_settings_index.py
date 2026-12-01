@@ -653,6 +653,8 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                     condition_key = "islandDocked"
                 elif "selectedIslandFree" in visible_raw and "!dankBarTab.selectedIslandFree" not in visible_raw:
                     condition_key = "islandFree"
+                elif "!Theme.reduceMotion" in visible_raw:
+                    condition_key = "shellMotionEnabled"
             if filename in BAR_TAB_FILES and not condition_key:
                 if setting_key.startswith("frame"):
                     condition_key = "frameEnabled"

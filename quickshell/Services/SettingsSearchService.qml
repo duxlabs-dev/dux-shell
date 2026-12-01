@@ -138,7 +138,8 @@ Singleton {
             "tailscaleAvailable": () => TailscaleService.available,
             "fcitx5Available": () => Fcitx5Service.available,
             "dockEnabled": () => (SettingsData.dockConfigs ?? []).some(dock => dock.enabled),
-            "notchDisplay": () => root.conditionBarFor("notchDisplay") !== null
+            "notchDisplay": () => root.conditionBarFor("notchDisplay") !== null,
+            "shellMotionEnabled": () => !Theme.reduceMotion
         })
 
     readonly property var islandBarFilters: ({

@@ -15,10 +15,8 @@ Item {
                     tab: "accessibility"
                     tags: ["animation", "spring", "physics", "accessibility", "reduce", "motion"]
                     settingKey: "reduceMotion"
-                    enabled: !Theme.motionOff
                     text: I18n.tr("Reduce motion")
-                    description: Theme.motionOff ? I18n.tr("Enabled automatically while Motion duration is Off", "reduce motion setting description when motion duration is off") : ""
-                    checked: Theme.reduceMotion
+                    checked: SettingsData.reduceMotion
                     onToggled: checked => SettingsData.set("reduceMotion", checked)
                 }
 
