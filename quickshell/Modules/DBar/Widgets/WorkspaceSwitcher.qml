@@ -149,6 +149,7 @@ BasePill {
         showPadding: root.opt("showWorkspacePadding")
         paddingCount: root.opt("workspacePaddingCount")
         showSpecial: root.opt("showSpecialWorkspaces")
+        showEmpty: root.opt("showEmptyWorkspaces")
         reverseScrolling: root.opt("reverseScrolling")
     }
 

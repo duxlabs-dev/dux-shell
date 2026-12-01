@@ -399,9 +399,9 @@ function hyprlandSpecialWorkspaces(raw, screenName, followFocus, occupiedOnly) {
     return specials;
 }
 
-function hyprlandWorkspacesForScreen(raw, screenName, followFocus, occupiedOnly, minCount, showSpecial) {
+function hyprlandWorkspacesForScreen(raw, screenName, followFocus, occupiedOnly, minCount, showSpecial, showEmpty) {
     const listed = hyprlandListedWorkspaces(raw, screenName, followFocus, occupiedOnly);
-    const highest = occupiedOnly ? 0 : Math.max(0, ...listed.map(ws => ws.id));
+    const highest = showEmpty && !occupiedOnly ? Math.max(0, ...listed.map(ws => ws.id)) : 0;
     const regular = hyprlandPersistentWorkspaces(raw, listed, screenName, followFocus, Math.max(minCount ?? 0, highest));
     if (!showSpecial)
         return regular;

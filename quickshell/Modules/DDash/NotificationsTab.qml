@@ -131,6 +131,11 @@ FocusScope {
             historyLoader.item.showKeyboardHints = false;
     }
 
+    function closeKeyboardHints() {
+        hideKeyboardHints();
+        SessionData.set("notificationKeyHintsHidden", true);
+    }
+
     function focusNextControl(backwards) {
         const current = root.Window.window?.activeFocusItem ?? root;
         let next = current.nextItemInFocusChain(!backwards);
@@ -224,8 +229,11 @@ FocusScope {
         onPressedChanged: {
             if (!pressed)
                 return;
-            root.hideKeyboardHints();
             root.forceActiveFocus(Qt.MouseFocusReason);
+            const inHints = root.mapToItem(keyboardHints, point.position.x, point.position.y);
+            if (keyboardHints.contains(inHints))
+                return;
+            root.hideKeyboardHints();
         }
     }
 
@@ -353,6 +361,7 @@ FocusScope {
         anchors.bottomMargin: Theme.spacingM
         showHints: root.showKeyboardHints
         historyTab: root.currentTab === 1
+        onCloseRequested: root.closeKeyboardHints()
     }
 
     Loader {

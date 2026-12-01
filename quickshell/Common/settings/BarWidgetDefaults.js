@@ -130,6 +130,7 @@ var DEFAULTS = {
         workspaceMoveToOutput: false,
         showOccupiedWorkspacesOnly: false,
         showSpecialWorkspaces: false,
+        showEmptyWorkspaces: false,
         scrollEnabled: true,
         reverseScrolling: false,
         dwlShowAllTags: false,
@@ -229,7 +230,12 @@ var DEFAULTS = {
     battery: {
         batteryDirection: "horizontal",
         batterySeparator: "gap",
-        batteryDevices: [{ id: "system", on: true }],
+        batteryDevices: [
+            {
+                id: "system",
+                on: true
+            }
+        ],
         showBatteryPercent: true,
         showBatteryPercentOnlyOnBattery: false,
         showBatteryTime: false,
@@ -268,7 +274,14 @@ var DEFAULTS = {
         keyboardLayoutNameLabelOverrides: {}
     },
     sysmon: {
-        metrics: [{ device: "cpu", vals: ["usage"], graph: false, on: true }],
+        metrics: [
+            {
+                device: "cpu",
+                vals: ["usage"],
+                graph: false,
+                on: true
+            }
+        ],
         separator: "gap",
         popout: "compact",
         style: "icon",

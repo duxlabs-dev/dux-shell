@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.DCommon.Widgets
 import qs.Modules.Notifications
 import qs.Widgets
 
@@ -9,6 +10,8 @@ Item {
     property bool showHints: false
     property bool historyTab: false
     readonly property real targetHeight: showHints ? card.height + Theme.spacingM : 0
+
+    signal closeRequested
 
     implicitHeight: heightMotion.value
     visible: implicitHeight > 0
@@ -27,7 +30,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.topMargin: Theme.spacingM
-        height: hintsLoader.height + Theme.spacingM * 2
+        height: Math.max(hintsLoader.height, closeButton.height) + Theme.spacingM * 2
         radius: NotificationMetrics.menuRadius
         color: Theme.foregroundColor(Theme.cardSurface, Theme.isFloatingWindow(root))
         border.color: Theme.primary
@@ -38,7 +41,7 @@ Item {
 
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            anchors.right: parent.right
+            anchors.right: closeButton.left
             anchors.margins: Theme.spacingM
             active: root.showHints || root.visible
 
@@ -77,7 +80,7 @@ Item {
                             label: I18n.tr("Clear All")
                         },
                         {
-                            keys: ["F10"],
+                            keys: ["F10", "?"],
                             label: I18n.tr("Help")
                         },
                         {
@@ -87,6 +90,17 @@ Item {
                     ]);
                 }
             }
+        }
+
+        DIconButton {
+            id: closeButton
+
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.margins: Theme.spacingS
+            iconName: "close"
+            Accessible.name: I18n.tr("Close")
+            onClicked: root.closeRequested()
         }
     }
 }

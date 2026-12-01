@@ -499,7 +499,7 @@ QtObject {
         } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
             executeAction(event.key - Qt.Key_1);
             event.accepted = true;
-        } else if (event.key === Qt.Key_F10) {
+        } else if (event.key === Qt.Key_F10 || event.key === Qt.Key_Question) {
             toggleKeyboardHints();
             event.accepted = true;
         }

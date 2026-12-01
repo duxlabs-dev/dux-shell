@@ -137,6 +137,14 @@ Column {
         }
 
         SettingsToggleRow {
+            text: I18n.tr("Show empty workspaces", "workspace switcher toggle, hyprland")
+            description: I18n.tr("Fill gaps up to the highest workspace in use", "workspace switcher show empty workspaces toggle description")
+            visible: CompositorService.isHyprland && !root.page.value("showOccupiedWorkspacesOnly")
+            checked: root.page.value("showEmptyWorkspaces")
+            onToggled: checked => root.page.set("showEmptyWorkspaces", checked)
+        }
+
+        SettingsToggleRow {
             text: I18n.tr("Show scratchpads", "workspace switcher toggle, special workspaces as entries")
             description: I18n.tr("Special workspaces appear last; click to show or hide", "workspace switcher show scratchpads toggle description")
             visible: CompositorService.isHyprland || CompositorService.isNiri
