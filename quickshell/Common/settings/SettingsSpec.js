@@ -1350,7 +1350,7 @@ var LOCAL_SPEC = {
         coerce: oneOf(BATTERY_COLORS)
     },
     batteryPopoutStyle: {
-        def: "ring",
+        def: "card",
         coerce: oneOf(BATTERY_POPOUT_STYLES)
     },
     batteryPopoutCompact: {
@@ -1363,18 +1363,18 @@ var LOCAL_SPEC = {
         def: true
     },
     batteryPopoutDetailsLayout: {
-        def: "list",
+        def: "grid",
         coerce: oneOf(BATTERY_POPOUT_LAYOUTS)
     },
     batteryPopoutDetails: {
-        def: ["health", "capacity", "power"],
+        def: ["health", "capacity"],
         coerce: subsetOf(BATTERY_POPOUT_DETAILS)
     },
     batteryPopoutPower: {
         def: true
     },
     batteryPopoutPowerStyle: {
-        def: "slider",
+        def: "segments",
         coerce: oneOf(BATTERY_POPOUT_POWER_STYLES)
     },
     batteryPopoutDevices: {
