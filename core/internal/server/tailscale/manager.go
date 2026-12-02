@@ -15,9 +15,9 @@ import (
 	"sync/atomic"
 	"time"
 
+	tsapi "github.com/duxlabs-dev/dux-go/tailscale"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
-	"tailscale.com/ipn/ipnstate"
 )
 
 const (
@@ -27,8 +27,8 @@ const (
 
 // tailscaleClient abstracts the Tailscale local API for testing.
 type tailscaleClient interface {
-	WatchIPNBus(ctx context.Context, mask watchOpt) (ipnBusWatcher, error)
-	Status(ctx context.Context) (*ipnstate.Status, error)
+	WatchIPNBus(ctx context.Context, mask tsapi.NotifyWatchOpt) (ipnBusWatcher, error)
+	Status(ctx context.Context) (*tsapi.Status, error)
 	GetPrefs(ctx context.Context) (*prefs, error)
 	EditPrefs(ctx context.Context, mp *maskedPrefs) error
 	StartLoginInteractive(ctx context.Context) error
@@ -42,7 +42,7 @@ type tailscaleClient interface {
 
 // ipnBusWatcher abstracts the IPN bus watcher for testing.
 type ipnBusWatcher interface {
-	Next() (busNotify, error)
+	Next() (tsapi.Notify, error)
 	Close() error
 }
 
@@ -88,7 +88,7 @@ func newManager(client tailscaleClient) *Manager {
 func (m *Manager) watchLoop(ctx context.Context) {
 	defer m.watchWG.Done()
 
-	mask := notifyInitialState | notifyInitialPrefs | notifyPeerChanges | notifyPeerPatches
+	mask := tsapi.NotifyInitialState | tsapi.NotifyInitialPrefs | tsapi.NotifyPeerChanges | tsapi.NotifyPeerPatches
 	backoff := time.Second
 	unreachableSent := false
 
@@ -133,7 +133,7 @@ func (m *Manager) watchLoop(ctx context.Context) {
 			switch {
 			case n.BrowseToURL != nil:
 				m.setAuthURL(n.BrowseToURL)
-			case n.LoginFinished != nil, n.State != nil && *n.State == ipnStateRunning:
+			case n.LoginFinished != nil, n.State != nil && *n.State == tsapi.StateRunning:
 				m.setAuthURL(nil)
 			}
 
@@ -565,7 +565,7 @@ func (m *Manager) Logout() error {
 // access, so an access-denied error means DMS cannot change Tailscale.
 func (m *Manager) Profiles() (ProfilesResult, error) {
 	current, all, err := m.profileStatus()
-	if errors.Is(err, errAccessDenied) {
+	if errors.Is(err, tsapi.ErrAccessDenied) {
 		return ProfilesResult{}, nil
 	}
 	if err != nil {

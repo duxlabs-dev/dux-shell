@@ -5,12 +5,11 @@ import (
 	"strings"
 	"time"
 
-	"tailscale.com/ipn/ipnstate"
-	"tailscale.com/tailcfg"
+	tsapi "github.com/duxlabs-dev/dux-go/tailscale"
 )
 
-// convertStatus converts an ipnstate.Status into our TailscaleState IPC type.
-func convertStatus(status *ipnstate.Status) *TailscaleState {
+// convertStatus converts a LocalAPI status into our TailscaleState IPC type.
+func convertStatus(status *tsapi.Status) *TailscaleState {
 	connected := status.BackendState == "Running"
 
 	state := &TailscaleState{
@@ -52,8 +51,8 @@ func convertStatus(status *ipnstate.Status) *TailscaleState {
 	return state
 }
 
-// convertPeerStatus converts an ipnstate.PeerStatus into our Peer IPC type.
-func convertPeerStatus(ps *ipnstate.PeerStatus, users map[tailcfg.UserID]tailcfg.UserProfile) Peer {
+// convertPeerStatus converts a LocalAPI peer status into our Peer IPC type.
+func convertPeerStatus(ps *tsapi.PeerStatus, users map[tsapi.UserID]tsapi.UserProfile) Peer {
 	dnsName := strings.TrimSuffix(ps.DNSName, ".")
 
 	// DNSName first label is unique per node; OS HostName is not.
@@ -66,7 +65,7 @@ func convertPeerStatus(ps *ipnstate.PeerStatus, users map[tailcfg.UserID]tailcfg
 	}
 
 	peer := Peer{
-		ID:             string(ps.ID),
+		ID:             ps.ID,
 		Hostname:       hostname,
 		DNSName:        dnsName,
 		OS:             ps.OS,
@@ -88,9 +87,7 @@ func convertPeerStatus(ps *ipnstate.PeerStatus, users map[tailcfg.UserID]tailcfg
 		}
 	}
 
-	if ps.Tags != nil {
-		peer.Tags = ps.Tags.AsSlice()
-	}
+	peer.Tags = ps.Tags
 
 	if ps.UserID > 0 {
 		if user, ok := users[ps.UserID]; ok {
