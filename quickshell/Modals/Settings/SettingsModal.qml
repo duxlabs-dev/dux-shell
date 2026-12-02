@@ -38,6 +38,7 @@ DFloatingWindow {
     property string currentPage: "personalization"
     property var pageHistory: []
     property var tabHistory: []
+    property var forwardHistory: []
     readonly property int currentTabIndex: SettingsTabs.tabIndexForPage(currentPage)
     readonly property string currentParentId: SettingsTabs.parentOf(currentPage)
     readonly property string activeCategoryId: currentParentId || currentPage
@@ -89,6 +90,7 @@ DFloatingWindow {
         if (!resolved)
             return false;
         const backPage = SettingsTabs.page(resolved)?.backPage;
+        forwardHistory = [];
         pageHistory = backPage ? [backPage] : [];
         currentPage = resolved;
         return true;
@@ -100,6 +102,7 @@ DFloatingWindow {
         if (!resolved || resolved === currentPage)
             return false;
         content.rememberFocus();
+        forwardHistory = [];
         pageHistory = pageHistory.concat([currentPage]);
         currentPage = resolved;
         focusCurrentPage(keyboard);
@@ -115,6 +118,9 @@ DFloatingWindow {
     }
 
     function goBack(keyboard = contentFocusScope.keyboardDriven()) {
+        if (pageHistory.length === 0 && tabHistory.length === 0 && !currentParentId)
+            return;
+        forwardHistory = forwardHistory.concat([{"page": currentPage, "history": pageHistory, "tabs": tabHistory}]);
         if (pageHistory.length > 0) {
             const history = pageHistory.slice();
             const target = history.pop();
@@ -129,9 +135,18 @@ DFloatingWindow {
             focusCurrentPage(keyboard);
             return;
         }
-        if (!currentParentId)
-            return;
         currentPage = currentParentId;
+        focusCurrentPage(keyboard);
+    }
+
+    function goForward(keyboard = contentFocusScope.keyboardDriven()) {
+        const state = forwardHistory[forwardHistory.length - 1];
+        if (!state)
+            return;
+        forwardHistory = forwardHistory.slice(0, -1);
+        pageHistory = state.history;
+        tabHistory = state.tabs;
+        currentPage = state.page;
         focusCurrentPage(keyboard);
     }
 
@@ -246,6 +261,7 @@ DFloatingWindow {
         if (!visible) {
             pageHistory = [];
             tabHistory = [];
+            forwardHistory = [];
             closingModal();
         } else {
             const revision = contentFocusScope.focusRevision;
