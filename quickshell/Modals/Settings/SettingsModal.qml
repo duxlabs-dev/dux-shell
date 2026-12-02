@@ -37,11 +37,13 @@ DFloatingWindow {
     readonly property alias focusPane: contentFocusScope.activePane
     property string currentPage: "personalization"
     property var pageHistory: []
+    property var tabHistory: []
     readonly property int currentTabIndex: SettingsTabs.tabIndexForPage(currentPage)
     readonly property string currentParentId: SettingsTabs.parentOf(currentPage)
     readonly property string activeCategoryId: currentParentId || currentPage
     readonly property bool isPluginPage: SettingsTabs.isPluginPage(currentPage)
-    readonly property bool canGoBack: pageHistory.length > 0 || (currentParentId !== "" && (isPluginPage || SettingsTabs.visibleLeaves(currentParentId).length > 1 || !!SettingsTabs.page(currentParentId)?.hubHeader))
+    readonly property bool canGoUp: currentParentId !== "" && (isPluginPage || SettingsTabs.visibleLeaves(currentParentId).length > 1 || !!SettingsTabs.page(currentParentId)?.hubHeader)
+    readonly property bool canGoBack: pageHistory.length > 0 || canGoUp || tabHistory.length > 0
     property bool shouldHaveFocus: visible
     property bool allowFocusOverride: false
     property bool shouldBeVisible: false
@@ -118,6 +120,12 @@ DFloatingWindow {
             const target = history.pop();
             pageHistory = history;
             currentPage = target;
+            focusCurrentPage(keyboard);
+            return;
+        }
+        if (!canGoUp && tabHistory.length > 0) {
+            currentPage = tabHistory[tabHistory.length - 1];
+            tabHistory = tabHistory.slice(0, -1);
             focusCurrentPage(keyboard);
             return;
         }
@@ -237,6 +245,7 @@ DFloatingWindow {
     onVisibleChanged: {
         if (!visible) {
             pageHistory = [];
+            tabHistory = [];
             closingModal();
         } else {
             const revision = contentFocusScope.focusRevision;
@@ -468,7 +477,10 @@ DFloatingWindow {
                     activeCategoryId: settingsModal.activeCategoryId
                     onPageAnticipated: pageId => content.anticipate(pageId)
                     onPageRequested: pageId => {
+                        const from = settingsModal.currentPage;
                         settingsModal.setPage(pageId);
+                        if (settingsModal.currentPage !== from)
+                            settingsModal.tabHistory = settingsModal.tabHistory.concat([from]);
                         if (settingsModal.isCompactMode)
                             settingsModal.menuVisible = false;
                     }
