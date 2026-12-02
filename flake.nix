@@ -126,7 +126,7 @@
               inherit version;
               pname = "dms-shell";
               src = ./core;
-              vendorHash = "sha256-zr5yM+DnIrVSV86wpm/RGtDnhF0zXq/qowzQV79JKD0=";
+              vendorHash = "sha256-l1fC4KeGCJFNsFToZn8rvDrnuBFN85XSZ89UGNK2m14=";
 
               subPackages = [ "cmd/dms" ];
 
