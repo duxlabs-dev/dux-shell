@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"syscall"
 
 	"github.com/duxlabs-dev/dux-go/wayland/ext_data_control"
@@ -88,14 +89,26 @@ func CopyMulti(offers []wlclipboard.Offer, foreground, pasteOnce bool) error {
 	return copyMultiFork(offers, pasteOnce)
 }
 
-// FileOffers builds the offers for copying a file; uriPath may differ from path when the file was exported for flatpak.
-func FileOffers(uriPath, path string, data []byte) []wlclipboard.Offer {
-	fileURI := (&url.URL{Scheme: "file", Path: uriPath}).String()
-	offers := []wlclipboard.Offer{
-		{MimeType: "x-special/gnome-copied-files", Data: []byte("copy\n" + fileURI)},
-		{MimeType: "text/uri-list", Data: []byte(fileURI + "\r\n")},
+// FileOffers builds the offers for copying or cutting files; uriPaths may
+// differ from paths when files were exported for flatpak. An image offer is
+// added only if data decodes, so callers pass nil data for several files.
+func FileOffers(uriPaths, paths []string, data []byte, cut bool) []wlclipboard.Offer {
+	uris := make([]string, len(uriPaths))
+	for i, p := range uriPaths {
+		uris[i] = (&url.URL{Scheme: "file", Path: p}).String()
 	}
-	offers = append(offers, wlclipboard.TextOffers(path)...)
+	op := "copy"
+	if cut {
+		op = "cut"
+	}
+	offers := []wlclipboard.Offer{
+		{MimeType: "x-special/gnome-copied-files", Data: []byte(op + "\n" + strings.Join(uris, "\n"))},
+		{MimeType: "text/uri-list", Data: []byte(strings.Join(uris, "\r\n") + "\r\n")},
+	}
+	if cut {
+		offers = append(offers, wlclipboard.Offer{MimeType: "application/x-kde-cutselection", Data: []byte("1")})
+	}
+	offers = append(offers, wlclipboard.TextOffers(strings.Join(paths, "\n"))...)
 	if _, imgFormat, err := image.DecodeConfig(bytes.NewReader(data)); err == nil {
 		offers = append(offers, wlclipboard.Offer{MimeType: "image/" + imgFormat, Data: data})
 	}
