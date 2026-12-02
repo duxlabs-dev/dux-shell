@@ -18,7 +18,7 @@ Item {
     property var origin: null
     property bool batteryRefHeld: false
     property bool temperatureRefHeld: false
-    property real contentPadding: BatteryPopoutMetrics.pad
+    property real contentPadding: PopoutMetrics.contentPadding
     readonly property var detailKeys: Array.from(SettingsData.batteryPopoutDetails ?? [])
     readonly property bool multipleBatteries: !BatteryService.usePreferred && BatteryService.batteries.length > 1
     readonly property bool showBattery: SettingsData.batteryPopoutBattery && BatteryService.batteryAvailable
