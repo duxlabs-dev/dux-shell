@@ -884,9 +884,9 @@ Singleton {
 
     readonly property var peripheralDevices: {
         const keys = BatteryDevices.deviceKeys(_peripheralSource.map(dev => ({
-                        "type": dev.type,
-                        "model": dev.model
-                    })));
+                    "type": dev.type,
+                    "model": dev.model
+                })));
         return _peripheralSource.map((dev, index) => {
             const percentage = Math.round(dev.percentage * 100);
             const charging = dev.state === UPowerDeviceState.Charging;
@@ -909,9 +909,6 @@ Singleton {
             return lowest;
         return !lowest || dev.percentage < lowest.percentage ? dev : lowest;
     }, null) ?? peripheralDevices[0] ?? null
-
-    // Without a battery the popout leads with the lowest peripheral instead.
-    readonly property bool popoutHasHero: SettingsData.batteryPopoutBattery && (batteryAvailable || (SettingsData.batteryPopoutDevices && hasPeripherals))
 
     readonly property var bluetoothDevices: {
         if (refCount === 0)

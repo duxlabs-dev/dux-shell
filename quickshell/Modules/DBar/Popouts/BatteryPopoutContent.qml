@@ -19,56 +19,29 @@ Item {
     property bool batteryRefHeld: false
     property bool temperatureRefHeld: false
     property real contentPadding: PopoutMetrics.contentPadding
-    readonly property var detailKeys: Array.from(SettingsData.batteryPopoutDetails ?? [])
     readonly property bool multipleBatteries: !BatteryService.usePreferred && BatteryService.batteries.length > 1
-    readonly property bool showBattery: SettingsData.batteryPopoutBattery && BatteryService.batteryAvailable
+    readonly property bool showBattery: BatteryService.batteryAvailable
     readonly property var stats: {
+        if (!root.showBattery || !BatteryService.hasBatteryReading)
+            return [];
         const values = [];
         const health = parseInt(BatteryService.batteryHealth);
         if (isFinite(health) && health > 0)
             values.push({
-                key: "health",
                 label: I18n.tr("Health"),
                 value: root.formatPercent(health),
+                tooltip: BatteryService.batteryCapacity > 0 ? I18n.tr("Capacity", "battery energy capacity stat label") + ": " + root.formatCapacity(BatteryService.batteryCapacity) : "",
                 icon: "ecg_heart",
-                ratio: health / 100,
                 bad: health < 80
             });
         if (BatteryService.batteryTemperature > 0)
             values.push({
-                key: "temperature",
                 label: I18n.tr("Temperature", "battery temperature"),
                 value: Math.round(BatteryService.batteryTemperature) + "°C",
                 icon: "device_thermostat",
-                ratio: -1,
-                bad: false
-            });
-        if (BatteryService.batteryCapacity > 0)
-            values.push({
-                key: "capacity",
-                label: I18n.tr("Capacity", "battery energy capacity stat label"),
-                value: root.formatCapacity(BatteryService.batteryCapacity),
-                icon: "battery_full",
-                ratio: -1,
-                bad: false
-            });
-        if (root.powerRate(true) !== "")
-            values.push({
-                key: "power",
-                label: I18n.tr("Power", "battery stat label, charge or discharge rate in watts", true),
-                value: root.powerRate(true),
-                reserve: "+88.8 W",
-                icon: "electrical_services",
-                ratio: -1,
                 bad: false
             });
         return values;
-    }
-    readonly property var shownStats: {
-        const keys = root.detailKeys;
-        if (!root.statsEnabled || !root.showBattery || !BatteryService.hasBatteryReading)
-            return [];
-        return root.stats.filter(stat => keys.indexOf(stat.key) >= 0);
     }
     readonly property bool levelLow: BatteryService.isLowBattery && !BatteryService.isCharging
     readonly property string timeInfo: {
@@ -82,21 +55,14 @@ Item {
         const limit = SettingsData.batteryChargeLimit;
         return !SettingsData.batteryScaleToChargeLimit && limit > 0 && limit < 100 ? limit : 100;
     }
-    readonly property var deviceList: SettingsData.batteryPopoutDevices ? BatteryService.peripheralDevices : []
-    readonly property var heroDevice: root.hasHero && !BatteryService.batteryAvailable ? BatteryService.lowestPeripheral : null
+    readonly property var deviceList: BatteryService.peripheralDevices
+    readonly property bool hasHero: BatteryService.batteryAvailable || BatteryService.hasPeripherals
+    readonly property var heroDevice: !BatteryService.batteryAvailable ? BatteryService.lowestPeripheral : null
     readonly property var listedDevices: root.heroDevice ? root.deviceList.filter(device => device.key !== root.heroDevice.key) : root.deviceList
-    readonly property bool hasHero: BatteryService.popoutHasHero
-    readonly property bool showPower: SettingsData.batteryPopoutPower && PowerProfileWatcher.available
-    readonly property string style: SettingsData.batteryPopoutStyle
-    readonly property bool plainHero: root.style === "line" && BatteryPopoutMetrics.compact
-    readonly property bool heroCard: root.hasHero && !root.plainHero
+    readonly property bool showPower: PowerProfileWatcher.available
     // Hidden until a device is listed during this open, so a laptop without peripherals gets no empty section
     property bool devicesSeen: false
-    readonly property bool showDevices: root.devicesSeen && SettingsData.batteryPopoutDevices
-    readonly property bool statsEnabled: SettingsData.batteryPopoutStats
-    readonly property bool factsBeside: root.showBattery && root.statsEnabled && root.style === "ring" && SettingsData.batteryPopoutDetailsLayout === "list" && !BatteryPopoutMetrics.compact
-    readonly property var statsModel: root.factsBeside ? [] : root.shownStats
-    readonly property bool hasStats: root.statsModel.length > 0
+    readonly property bool hasStats: root.stats.length > 0
     readonly property bool showGroup: root.showPower || root.hasStats
     readonly property var heroSource: {
         if (root.showBattery) {
@@ -111,7 +77,7 @@ Item {
                 pluggedIn: BatteryService.isPluggedIn,
                 limit: root.chargeLimit,
                 icon: unknown ? "battery_unknown" : BatteryService.isCharging ? "bolt" : root.levelLow ? "battery_alert" : BatteryService.getBatteryIcon(),
-                rate: root.powerRate(false)
+                rate: root.powerRate()
             };
         }
         const device = root.heroDevice;
@@ -128,21 +94,6 @@ Item {
             rate: ""
         };
     }
-    readonly property var heroFacts: {
-        const facts = [];
-        if ((root.heroSource.time ?? "") !== "")
-            facts.push({
-                icon: root.showBattery ? "schedule" : root.heroSource.charging ? "bolt" : "battery_alert",
-                value: root.heroSource.time
-            });
-        if (root.showBattery)
-            root.shownStats.forEach(stat => facts.push({
-                    icon: stat.icon,
-                    value: stat.value
-                }));
-        return facts;
-    }
-
     signal dismissRequested
     signal settingsOpening
 
@@ -161,7 +112,7 @@ Item {
         BatteryService.removeRef();
     }
 
-    readonly property bool wantsTemperature: root.active && root.showBattery && root.statsEnabled && root.detailKeys.indexOf("temperature") >= 0
+    readonly property bool wantsTemperature: root.active && root.showBattery
 
     function syncTemperatureRef(wanted) {
         if (wanted === temperatureRefHeld)
@@ -215,11 +166,11 @@ Item {
         return Math.round(value) + "%";
     }
 
-    function powerRate(signed) {
-        const rate = BatteryService.signedChangeRate;
-        if (Math.abs(rate) <= 0.05)
+    function powerRate() {
+        const rate = Math.abs(BatteryService.signedChangeRate);
+        if (rate <= 0.05)
             return "";
-        return (signed && rate > 0 ? "+" : "") + (signed ? rate : Math.abs(rate)).toFixed(1) + " W";
+        return rate.toFixed(1) + " W";
     }
 
     function formatCapacity(value) {
@@ -343,12 +294,7 @@ Item {
                         width: parent.width
                         visible: root.hasHero
                         source: root.heroSource
-                        facts: root.heroFacts
-                        factsBeside: root.factsBeside
-                        active: root.active
                         showEdit: root.showEdit
-                        topRadius: Theme.groupedListOuterRadius
-                        bottomRadius: root.showGroup ? Theme.groupedListInnerRadius : Theme.groupedListOuterRadius
                         onSettingsRequested: root.openSettings()
                         onEditRequested: root.openWidgetSettings()
                     }
@@ -361,9 +307,8 @@ Item {
 
                         BatteryPowerProfile {
                             visible: root.showPower
-                            showHeading: SettingsData.batteryPopoutPowerStyle === "slider" || !root.hasHero
                             active: root.active
-                            topLeftRadius: root.heroCard ? Theme.groupedListInnerRadius : Theme.groupedListOuterRadius
+                            topLeftRadius: root.hasHero ? Theme.groupedListInnerRadius : Theme.groupedListOuterRadius
                             topRightRadius: topLeftRadius
                             bottomLeftRadius: root.hasStats ? Theme.groupedListInnerRadius : Theme.groupedListOuterRadius
                             bottomRightRadius: bottomLeftRadius
@@ -371,11 +316,7 @@ Item {
 
                         BatteryStats {
                             width: parent.width
-                            model: root.statsModel
-                            active: root.active
-                            spread: !root.plainHero
-                            topRadius: root.showPower || root.heroCard ? Theme.groupedListInnerRadius : Theme.groupedListOuterRadius
-                            bottomRadius: Theme.groupedListOuterRadius
+                            model: root.stats
                         }
                     }
                 }
@@ -480,13 +421,13 @@ Item {
 
             BatteryDeviceList {
                 width: parent.width
-                visible: root.showDevices
+                visible: root.devicesSeen
                 devices: root.listedDevices
             }
 
             StyledText {
                 width: parent.width
-                visible: !root.hasHero && !PowerProfileWatcher.available && !root.showDevices
+                visible: !root.hasHero && !PowerProfileWatcher.available && !root.devicesSeen
                 text: I18n.tr("power-profiles-daemon not available")
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.onSurfaceVariant

@@ -12,6 +12,7 @@ DCard {
     property int count: 1
     property real topRadius: Theme.groupedListOuterRadius
     property real bottomRadius: Theme.groupedListOuterRadius
+    property string tooltip: ""
     property alias leading: leadingBox.data
 
     property int columns: Math.max(1, Math.min(count, BatteryPopoutMetrics.tileColumns))
@@ -29,6 +30,21 @@ DCard {
     bottomRightRadius: radii.bottomRight
     Accessible.role: Accessible.StaticText
     Accessible.name: label + ": " + value
+    Accessible.description: tooltip
+
+    MouseArea {
+        id: hover
+        anchors.fill: parent
+        enabled: tile.tooltip !== ""
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
+    }
+
+    DTooltipHost {
+        target: tile
+        hoverArea: hover
+        text: tile.tooltip !== "" ? tile.tooltip : null
+    }
 
     Row {
         id: tileRow
