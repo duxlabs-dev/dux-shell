@@ -64,6 +64,10 @@ QtObject {
             return I18n.tr("Brightness", "island system face: brightness title");
         case "capslock":
             return I18n.tr("Caps lock", "island system face: caps lock title");
+        case "numlock":
+            return I18n.tr("Num lock", "island system face: num lock title");
+        case "touchpad":
+            return I18n.tr("Touchpad", "island system face: touchpad title");
         case "airplanemode":
             return I18n.tr("Airplane mode", "island system face: airplane mode title");
         case "powerprofile":
@@ -82,6 +86,10 @@ QtObject {
         switch (kind) {
         case "capslock":
             return DMSService.capsLockState ? I18n.tr("On") : I18n.tr("Off");
+        case "numlock":
+            return DMSService.numLockState ? I18n.tr("On") : I18n.tr("Off");
+        case "touchpad":
+            return NiriService.touchpadEnabled ? I18n.tr("On") : I18n.tr("Off");
         case "airplanemode":
             return DMSService.airplaneMode ? I18n.tr("On") : I18n.tr("Off");
         case "powerprofile":
@@ -105,6 +113,10 @@ QtObject {
             return BrightnessService.brightnessIconName(brightnessDevice, value);
         case "capslock":
             return DMSService.capsLockState ? "shift_lock" : "shift_lock_off";
+        case "numlock":
+            return "dialpad";
+        case "touchpad":
+            return NiriService.touchpadEnabled ? "touchpad_mouse" : "touchpad_mouse_off";
         case "airplanemode":
             return DMSService.airplaneMode ? "airplanemode_active" : "airplanemode_inactive";
         case "powerprofile":
@@ -232,6 +244,26 @@ QtObject {
         function onCapsLockStateChanged() {
             if (SettingsData.osdCapsLockEnabled)
                 root.show("capslock");
+        }
+    }
+
+    property Connections numLockConnection: Connections {
+        target: DMSService
+        enabled: root.enabled
+
+        function onNumLockStateChanged() {
+            if (SettingsData.osdNumLockEnabled && DMSService.evdevStateInitialized)
+                root.show("numlock");
+        }
+    }
+
+    property Connections touchpadConnection: Connections {
+        target: NiriService
+        enabled: root.enabled && CompositorService.isNiri
+
+        function onTouchpadToggled() {
+            if (SettingsData.osdTouchpadEnabled)
+                root.show("touchpad");
         }
     }
 
