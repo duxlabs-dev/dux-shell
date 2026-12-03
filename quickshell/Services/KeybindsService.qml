@@ -660,7 +660,11 @@ Singleton {
         if (!dmsStatus.exists || dmsStatus.included)
             return;
         _hyprlandLegacyWarnShown = true;
-        ToastService.showWarning(I18n.tr("Hyprland config include missing"), I18n.tr("DMS Settings writes Lua keybinds. Add the DMS include so edits apply."), "dms setup", "hyprland-migration");
+        // A commented-out include means the user stopped managing binds, so there is nothing to nag about
+        Proc.runCommand("keybinds-opted-out", ["sh", "-c", ConfigIncludeResolve.optedOutScriptFor("binds", "hyprland", configDir)], (output, exitCode) => {
+            if (exitCode !== 0)
+                ToastService.showWarning(I18n.tr("Hyprland config include missing"), I18n.tr("DMS Settings writes Lua keybinds. Add the DMS include so edits apply."), "dms setup", "hyprland-migration");
+        });
     }
 
     function showHyprlandReadOnlyWarning() {
@@ -693,12 +697,16 @@ Singleton {
         bindRemoved(key);
     }
 
+    function supportsNext(feature) {
+        return currentProvider === "niri" && NiriService.supports(feature);
+    }
+
     function getActionLabel(action) {
         return Actions.getActionLabel(action, currentProvider);
     }
 
     function isKnownCompositorAction(action) {
-        return Actions.isKnownCompositorAction(currentProvider, action);
+        return Actions.isKnownCompositorAction(currentProvider, action, supportsNext);
     }
 
     function getCompositorCategories() {
@@ -706,7 +714,7 @@ Singleton {
     }
 
     function getCompositorActions(category) {
-        return Actions.getCompositorActions(currentProvider, category);
+        return Actions.getCompositorActions(currentProvider, category, supportsNext);
     }
 
     function getDmsActions() {

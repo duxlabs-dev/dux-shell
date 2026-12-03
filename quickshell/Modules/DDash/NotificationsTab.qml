@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.DCommon.Common as DCommon
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
@@ -27,19 +28,20 @@ FocusScope {
         let listHeight = NotificationMetrics.emptyHeight;
         if (currentTab === 0) {
             if (NotificationService.groupedNotifications.length > 0)
-                listHeight = live && list.stableContentHeight > 0 ? list.stableContentHeight : list.listContentHeight;
+                listHeight = sizeToContent && list.stableContentHeight > 0 ? list.stableContentHeight : list.listContentHeight;
         } else if (NotificationService.historyList.length > 0) {
             listHeight = Math.max(NotificationMetrics.emptyHeight, NotificationService.historyList.length * NotificationMetrics.estimatedCardHeight);
         }
-        return listHeight + footer.height + Theme.spacingM;
+        return listHeight + keyboardHints.targetHeight + footer.height + Theme.spacingM;
     }
-    readonly property bool blocksTabNavigation: shortcutSheet.opened
+    readonly property bool shortcutSheetOpened: shortcutSheet.item?.opened ?? false
+    readonly property bool blocksTabNavigation: shortcutSheetOpened
     activeFocusOnTab: interactive
 
     signal settingsRequested
 
     function forceLayout() {
-        list.forceLayout();
+        list.forceContentLayout();
     }
 
     function slotAction(action) {
@@ -49,19 +51,19 @@ FocusScope {
     function triggerShortcut(slot) {
         switch (slot.shortcut) {
         case "dnd":
-            duration.popupAnchorItem = slot;
-            duration.showDropdownMenu();
+            duration.active = true;
+            duration.item.popupAnchorItem = slot;
+            duration.item.showDropdownMenu();
             return;
         case "history":
             currentTab = currentTab === 0 ? 1 : 0;
             return;
         case "hints":
             if (currentTab === 1) {
-                if (historyLoader.item)
-                    historyLoader.item.showKeyboardHints = !historyLoader.item.showKeyboardHints;
+                historyLoader.item?.toggleKeyboardHints();
                 return;
             }
-            keyboard.showKeyboardHints = !keyboard.showKeyboardHints;
+            keyboard.toggleKeyboardHints();
             return;
         case "settings":
             if (settingsAction) {
@@ -77,12 +79,20 @@ FocusScope {
     function editShortcut(slot, keyboardOpened) {
         const other = slot === leadingSlot ? trailingSlot : leadingSlot;
         const choices = Shortcuts.choices(slot.shortcut, other.shortcut, SettingsData.notificationHistoryEnabled);
-        shortcutSheet.open(slot, choices, !slot.empty, slot === trailingSlot, keyboardOpened);
+        shortcutSheet.active = true;
+        shortcutSheet.item.open(slot, choices, !slot.empty, slot === trailingSlot, keyboardOpened);
+    }
+
+    function releaseShortcutSheet() {
+        Qt.callLater(() => {
+            if (shortcutSheet.item && !shortcutSheet.item.opened)
+                shortcutSheet.active = false;
+        });
     }
 
     function assignShortcut(action) {
-        const slot = shortcutSheet.slot;
-        shortcutSheet.close();
+        const slot = shortcutSheet.item?.slot ?? null;
+        shortcutSheet.item?.close();
         if (slot)
             SettingsData.set(slot.settingKey, action === "remove" ? "" : action);
         if (leadingSlot.shortcut !== "history" && trailingSlot.shortcut !== "history")
@@ -91,8 +101,8 @@ FocusScope {
 
     function handleKeyEvent(event) {
         event.accepted = false;
-        if (shortcutSheet.opened)
-            return shortcutSheet.handleKeyEvent(event);
+        if (shortcutSheetOpened)
+            return shortcutSheet.item.handleKeyEvent(event);
         if (!interactive || !enabled || !activeFocus)
             return false;
         if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
@@ -113,6 +123,17 @@ FocusScope {
         }
         keyboard.handleKey(event);
         return event.accepted;
+    }
+
+    function hideKeyboardHints() {
+        keyboard.showKeyboardHints = false;
+        if (historyLoader.item)
+            historyLoader.item.showKeyboardHints = false;
+    }
+
+    function closeKeyboardHints() {
+        hideKeyboardHints();
+        SessionData.set("notificationKeyHintsShown", false);
     }
 
     function focusNextControl(backwards) {
@@ -172,7 +193,7 @@ FocusScope {
         if (!live) {
             keyboard.reset();
             surfaces.closeAll();
-            shortcutSheet.close();
+            shortcutSheet.item?.close();
             return;
         }
         NotificationService.markNotificationsSeen();
@@ -181,7 +202,7 @@ FocusScope {
 
     onVisibleChanged: {
         if (!visible)
-            shortcutSheet.close();
+            shortcutSheet.item?.close();
     }
 
     readonly property bool settingsNotificationHistoryEnabled: SettingsData.notificationHistoryEnabled
@@ -204,20 +225,27 @@ FocusScope {
     Keys.onPressed: event => event.accepted = handleKeyEvent(event)
 
     TapHandler {
-        enabled: !shortcutSheet.opened
+        enabled: !root.shortcutSheetOpened
         onPressedChanged: {
-            if (pressed)
-                root.forceActiveFocus(Qt.MouseFocusReason);
+            if (!pressed)
+                return;
+            root.forceActiveFocus(Qt.MouseFocusReason);
+            const inHints = root.mapToItem(keyboardHints, point.position.x, point.position.y);
+            if (keyboardHints.contains(inHints))
+                return;
+            root.hideKeyboardHints();
         }
     }
 
     KeyboardNavigatedNotificationList {
         id: list
-        anchors.fill: parent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
         anchors.leftMargin: -root.swipeBleed
         anchors.rightMargin: -root.swipeBleed
+        anchors.bottom: keyboardHints.top
         nested: root.nested
-        anchors.bottomMargin: footer.height + Theme.spacingM
         swipeBleed: root.swipeBleed
         visible: root.currentTab === 0
         showScrollBar: false
@@ -225,12 +253,15 @@ FocusScope {
         focusAllowed: root.activeFocus
         transientSurfaceTracker: root.surfaces
         trackStableContentHeight: root.sizeToContent
+        cardAnimateExpansion: root.live
     }
 
     Loader {
         id: historyLoader
-        anchors.fill: parent
-        anchors.bottomMargin: footer.height + Theme.spacingM
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: keyboardHints.top
         active: root.currentTab === 1
         visible: active
         sourceComponent: HistoryNotificationList {
@@ -241,23 +272,52 @@ FocusScope {
         }
     }
 
+    DCommon.PressBounce {
+        id: footerBounce
+
+        readonly property real side: NotificationMetrics.shortcutWidth
+
+        // Clear All takes the space the side buttons leave; only widths follow the press.
+        slots: [
+            {
+                "x": 0,
+                "y": 0,
+                "w": side,
+                "h": 1
+            },
+            {
+                "x": side + footer.spacing,
+                "y": 0,
+                "w": footer.width - (side + footer.spacing) * 2,
+                "h": 1
+            },
+            {
+                "x": footer.width - side,
+                "y": 0,
+                "w": side,
+                "h": 1
+            }
+        ]
+        animated: root.live
+    }
+
     Row {
         id: footer
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         spacing: Theme.spacingS
-        height: Theme.iconButtonSize
+        height: NotificationMetrics.footerHeight
 
         NotificationShortcutSlot {
             id: leadingSlot
             settingKey: "notificationLeadingShortcut"
+            width: NotificationMetrics.shortcutWidth + footerBounce.dw(0)
             shortcut: root.slotAction(SettingsData.notificationLeadingShortcut)
-            live: root.live
-            squeezed: clearButton.pressed
             historyActive: root.currentTab === 1
             hintsActive: root.showKeyboardHints
             restColor: Theme.foregroundColor(root.nested ? Theme.chipSurface : Theme.cardSurface, Theme.isFloatingWindow(root))
+            onPressedChanged: footerBounce.press(0, pressed)
             onClicked: root.triggerShortcut(leadingSlot)
             onEditRequested: root.editShortcut(leadingSlot, leadingSlot.visualFocus)
         }
@@ -266,9 +326,10 @@ FocusScope {
             id: clearButton
             width: Math.max(0, footer.width - leadingSlot.width - trailingSlot.width - footer.spacing * 2)
             text: I18n.tr("Clear All")
-            buttonHeight: Theme.iconButtonSize
+            buttonHeight: NotificationMetrics.footerHeight
             variant: "tonal"
             enabled: root.currentTab === 0 ? NotificationService.notifications.length > 0 : NotificationService.historyList.length > 0
+            onPressedChanged: footerBounce.press(1, pressed)
             onClicked: {
                 if (root.currentTab === 0) {
                     NotificationService.clearAllNotifications();
@@ -281,49 +342,63 @@ FocusScope {
         NotificationShortcutSlot {
             id: trailingSlot
             settingKey: "notificationTrailingShortcut"
+            width: NotificationMetrics.shortcutWidth + footerBounce.dw(2)
             shortcut: root.slotAction(SettingsData.notificationTrailingShortcut)
-            live: root.live
-            squeezed: clearButton.pressed
             historyActive: root.currentTab === 1
             hintsActive: root.showKeyboardHints
             restColor: Theme.foregroundColor(root.nested ? Theme.chipSurface : Theme.cardSurface, Theme.isFloatingWindow(root))
+            onPressedChanged: footerBounce.press(2, pressed)
             onClicked: root.triggerShortcut(trailingSlot)
             onEditRequested: root.editShortcut(trailingSlot, trailingSlot.visualFocus)
         }
     }
 
     NotificationKeyboardHints {
+        id: keyboardHints
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: footer.top
         anchors.bottomMargin: Theme.spacingM
         showHints: root.showKeyboardHints
         historyTab: root.currentTab === 1
+        onCloseRequested: root.closeKeyboardHints()
     }
 
-    NotificationShortcutSheet {
+    Loader {
         id: shortcutSheet
         anchors.fill: parent
-        bottomInset: footer.height + Theme.spacingS
-        onChosen: action => root.assignShortcut(action)
+        active: false
+
+        sourceComponent: NotificationShortcutSheet {
+            bottomInset: footer.height + Theme.spacingS
+            onChosen: action => root.assignShortcut(action)
+            onVisibleChanged: {
+                if (!visible)
+                    root.releaseShortcutSheet();
+            }
+        }
     }
 
-    DDropdown {
+    Loader {
         id: duration
-        showTrigger: false
-        popupAnchorItem: leadingSlot
-        popupWidth: NotificationMetrics.menuWidth
-        openUpwards: true
-        transientSurfaceTracker: root.surfaces
-        options: [I18n.tr("Off")].concat(DndPresets.presetOptions.map(option => option.label))
-        onValueChanged: value => {
-            if (value === I18n.tr("Off")) {
-                SessionData.setDoNotDisturb(false);
-                return;
+        active: false
+
+        sourceComponent: DDropdown {
+            showTrigger: false
+            popupAnchorItem: leadingSlot
+            popupWidth: NotificationMetrics.menuWidth
+            openUpwards: true
+            transientSurfaceTracker: root.surfaces
+            options: [I18n.tr("Off")].concat(DndPresets.presetOptions.map(option => option.label))
+            onValueChanged: value => {
+                if (value === I18n.tr("Off")) {
+                    SessionData.setDoNotDisturb(false);
+                    return;
+                }
+                const option = DndPresets.presetOptions.find(option => option.label === value);
+                if (option)
+                    DndPresets.selectPreset(option);
             }
-            const option = DndPresets.presetOptions.find(option => option.label === value);
-            if (option)
-                DndPresets.selectPreset(option);
         }
     }
 }

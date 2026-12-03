@@ -146,6 +146,10 @@ func (s *Screenshoter) Run() (*CaptureResult, error) {
 		return nil, fmt.Errorf("roundtrip: %w", err)
 	}
 
+	s.outputsMu.Lock()
+	applyOutputLayout(s.outputs)
+	s.outputsMu.Unlock()
+
 	switch s.config.Mode {
 	case ModeLastRegion:
 		return s.captureLastRegion()
@@ -1222,6 +1226,7 @@ func ListOutputs() ([]Output, error) {
 
 	sc.outputsMu.Lock()
 	defer sc.outputsMu.Unlock()
+	applyOutputLayout(sc.outputs)
 
 	compositor := DetectCompositor()
 	result := make([]Output, 0, len(sc.outputs))

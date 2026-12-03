@@ -70,6 +70,7 @@ FocusScope {
         anchors.margins: Theme.spacingM
         parentModal: hostContract
         resultsInset: 0
+        resultsBottomInset: 0
         controllerOverride: root.launcherController
         transientSurfaceTracker: root.transientSurfaceTracker
         showResultsWithoutQuery: true
@@ -80,6 +81,7 @@ FocusScope {
     }
 
     onActiveFocusChanged: root.controller.launcherInputFocused = activeFocus
+    Keys.onPressed: event => launcherContent.activeContextMenu.handleKey(event)
 
     Connections {
         target: root.controller

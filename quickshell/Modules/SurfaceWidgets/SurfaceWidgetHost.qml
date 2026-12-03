@@ -1,5 +1,4 @@
 import QtQuick
-import QtQml.Models
 import qs.Services
 import qs.Common
 
@@ -59,11 +58,13 @@ Loader {
 
     readonly property bool orientationMatches: (axis?.isVertical ?? false) === isInColumn
 
-    readonly property bool widgetEnabled: widgetData?.enabled !== false
+    property bool revealDisabled: false
+    property bool editingBar: false
+    readonly property bool widgetEnabled: revealDisabled || widgetData?.enabled !== false
     readonly property bool loadedOnDemand: BarWidgetService.onDemandWidgetIds.includes(widgetId)
     readonly property string componentKey: widgetId === "music" && SettingsData.widgetOption("music", widgetData, "mediaStyle") === "activity" ? "music:activity" : widgetId
 
-    active: (widgetEnabled || loadedOnDemand) && orientationMatches && getWidgetVisible(widgetId, DgopService.dgopAvailable) && (widgetId !== "music" || MprisController.activePlayer !== null)
+    active: (widgetEnabled || loadedOnDemand) && orientationMatches && getWidgetVisible(widgetId, DgopService.dgopAvailable) && (widgetId !== "music" || MprisController.activePlayer !== null || editingBar)
     sourceComponent: getWidgetComponent(componentKey, components)
 
     signal contentItemReady(var item)
@@ -84,16 +85,17 @@ Loader {
         restoreMode: Binding.RestoreBinding
     }
 
-    Instantiator {
-        model: ["parentScreen", "section", "widgetThickness", "barThickness", "barSpacing", "barConfig", "blurBarWindow", "axis", "widgetData", "isFirst", "isLast", "sectionSpacing", "sectionAvailablePrimarySize", "isLeftBarEdge", "isRightBarEdge", "isTopBarEdge", "isBottomBarEdge", "crossEdgeExtension", "segmentRole", "surfaceContext", "hostContext", "allottedPrimarySize"]
-        delegate: Binding {
-            required property string modelData
-            target: root.item
-            when: root.item && modelData in root.item
-            property: modelData
-            value: root[modelData]
-            restoreMode: Binding.RestoreNone
-        }
+    readonly property var forwardedProperties: ["parentScreen", "section", "widgetThickness", "barThickness", "barSpacing", "barConfig", "blurBarWindow", "axis", "widgetData", "isFirst", "isLast", "sectionSpacing", "sectionAvailablePrimarySize", "isLeftBarEdge", "isRightBarEdge", "isTopBarEdge", "isBottomBarEdge", "crossEdgeExtension", "segmentRole", "surfaceContext", "hostContext", "allottedPrimarySize", "editingBar"]
+
+    function forwardProperty(name) {
+        if (!item || !(name in item))
+            return;
+        item[name] = root[name];
+    }
+
+    function forwardProperties() {
+        for (const name of forwardedProperties)
+            forwardProperty(name);
     }
 
     Binding {
@@ -148,11 +150,41 @@ Loader {
         unregisterWidget();
     }
 
-    onParentScreenChanged: registerWidgetIfEligible()
+    onParentScreenChanged: {
+        forwardProperty("parentScreen");
+        registerWidgetIfEligible();
+    }
+    onSectionChanged: forwardProperty("section")
+    onWidgetThicknessChanged: forwardProperty("widgetThickness")
+    onBarThicknessChanged: forwardProperty("barThickness")
+    onBarSpacingChanged: forwardProperty("barSpacing")
+    onBarConfigChanged: forwardProperty("barConfig")
+    onBlurBarWindowChanged: forwardProperty("blurBarWindow")
+    onAxisChanged: forwardProperty("axis")
+    onWidgetDataChanged: forwardProperty("widgetData")
+    onIsFirstChanged: forwardProperty("isFirst")
+    onIsLastChanged: forwardProperty("isLast")
+    onSectionSpacingChanged: forwardProperty("sectionSpacing")
+    onSectionAvailablePrimarySizeChanged: forwardProperty("sectionAvailablePrimarySize")
+    onIsLeftBarEdgeChanged: forwardProperty("isLeftBarEdge")
+    onIsRightBarEdgeChanged: forwardProperty("isRightBarEdge")
+    onIsTopBarEdgeChanged: forwardProperty("isTopBarEdge")
+    onIsBottomBarEdgeChanged: forwardProperty("isBottomBarEdge")
+    onCrossEdgeExtensionChanged: forwardProperty("crossEdgeExtension")
+    onSegmentRoleChanged: forwardProperty("segmentRole")
+    onSurfaceContextChanged: {
+        forwardProperty("surfaceContext");
+        registerWidgetIfEligible();
+    }
+    onHostContextChanged: forwardProperty("hostContext")
+    onAllottedPrimarySizeChanged: forwardProperty("allottedPrimarySize")
+    onEditingBarChanged: forwardProperty("editingBar")
     onRegistrationIdChanged: registerWidgetIfEligible()
-    onSurfaceContextChanged: registerWidgetIfEligible()
     onWidgetIdChanged: registerWidgetIfEligible()
-    onItemChanged: registerWidgetIfEligible()
+    onItemChanged: {
+        forwardProperties();
+        registerWidgetIfEligible();
+    }
 
     function registerWidgetIfEligible() {
         unregisterWidget();
@@ -172,11 +204,7 @@ Loader {
 
     function getWidgetVisible(widgetId, dgopAvailable) {
         const widgetVisibility = {
-            "cpuUsage": dgopAvailable,
-            "memUsage": dgopAvailable,
-            "cpuTemp": dgopAvailable,
-            "gpuTemp": dgopAvailable,
-            "network_speed_monitor": dgopAvailable,
+            "sysmon": dgopAvailable,
             "layout": CompositorService.isMango && MangoService.available
         };
 

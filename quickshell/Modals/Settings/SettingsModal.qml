@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.Common
 import qs.Modals.FileBrowser
+import qs.Modules.ColorPicker
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
@@ -36,18 +37,22 @@ DFloatingWindow {
     readonly property alias focusPane: contentFocusScope.activePane
     property string currentPage: "personalization"
     property var pageHistory: []
+    property var tabHistory: []
+    property var forwardHistory: []
     readonly property int currentTabIndex: SettingsTabs.tabIndexForPage(currentPage)
     readonly property string currentParentId: SettingsTabs.parentOf(currentPage)
     readonly property string activeCategoryId: currentParentId || currentPage
     readonly property bool isPluginPage: SettingsTabs.isPluginPage(currentPage)
-    readonly property bool canGoBack: pageHistory.length > 0 || (currentParentId !== "" && (isPluginPage || SettingsTabs.visibleLeaves(currentParentId).length > 1 || !!SettingsTabs.page(currentParentId)?.hubHeader))
+    readonly property bool canGoUp: currentParentId !== "" && (isPluginPage || SettingsTabs.visibleLeaves(currentParentId).length > 1 || !!SettingsTabs.page(currentParentId)?.hubHeader)
+    readonly property bool canGoBack: pageHistory.length > 0 || canGoUp || tabHistory.length > 0
     property bool shouldHaveFocus: visible
     property bool allowFocusOverride: false
     property bool shouldBeVisible: false
     readonly property bool readyToMap: shouldBeVisible && content.currentPageSettled
     readonly property bool searchFocused: sidebar.searchFocused
-    property bool isCompactMode: width < SettingsMetrics.compactBreakpoint
-    property bool menuVisible: !isCompactMode
+    property bool isCompactMode: width < SettingsMetrics.splitBreakpoint
+    property bool menuVisible: false
+    property real menuReveal: 0
     property string keybindSearchQuery: ""
 
     signal closingModal
@@ -84,7 +89,9 @@ DFloatingWindow {
         const resolved = SettingsTabs.resolvePage(pageId);
         if (!resolved)
             return false;
-        pageHistory = [];
+        const backPage = SettingsTabs.page(resolved)?.backPage;
+        forwardHistory = [];
+        pageHistory = backPage ? [backPage] : [];
         currentPage = resolved;
         return true;
     }
@@ -95,6 +102,7 @@ DFloatingWindow {
         if (!resolved || resolved === currentPage)
             return false;
         content.rememberFocus();
+        forwardHistory = [];
         pageHistory = pageHistory.concat([currentPage]);
         currentPage = resolved;
         focusCurrentPage(keyboard);
@@ -105,7 +113,14 @@ DFloatingWindow {
         return setPage(name);
     }
 
+    function revealItem(item) {
+        content.reveal(item);
+    }
+
     function goBack(keyboard = contentFocusScope.keyboardDriven()) {
+        if (pageHistory.length === 0 && tabHistory.length === 0 && !currentParentId)
+            return;
+        forwardHistory = forwardHistory.concat([{"page": currentPage, "history": pageHistory, "tabs": tabHistory}]);
         if (pageHistory.length > 0) {
             const history = pageHistory.slice();
             const target = history.pop();
@@ -114,9 +129,24 @@ DFloatingWindow {
             focusCurrentPage(keyboard);
             return;
         }
-        if (!currentParentId)
+        if (!canGoUp && tabHistory.length > 0) {
+            currentPage = tabHistory[tabHistory.length - 1];
+            tabHistory = tabHistory.slice(0, -1);
+            focusCurrentPage(keyboard);
             return;
+        }
         currentPage = currentParentId;
+        focusCurrentPage(keyboard);
+    }
+
+    function goForward(keyboard = contentFocusScope.keyboardDriven()) {
+        const state = forwardHistory[forwardHistory.length - 1];
+        if (!state)
+            return;
+        forwardHistory = forwardHistory.slice(0, -1);
+        pageHistory = state.history;
+        tabHistory = state.tabs;
+        currentPage = state.page;
         focusCurrentPage(keyboard);
     }
 
@@ -175,11 +205,26 @@ DFloatingWindow {
             focusSearch();
     }
 
+    // Color pickers opened from a settings page show inside the content pane like every other settings dialog
+    readonly property bool hostsColorPicker: visible && (contentFocusScope.Window.window?.active ?? false)
+
+    function pickColor(source) {
+        colorDialog.present(source);
+    }
+
+    function dialogHostFor(item): Item {
+        for (let p = item; p; p = p.parent) {
+            if (p.dialogLayer)
+                return p.dialogLayer;
+        }
+        return null;
+    }
+
     objectName: "settingsModal"
     title: I18n.tr("Settings", "settings window title")
-    minimumSize: Qt.size(SettingsMetrics.windowMinWidth, SettingsMetrics.windowMinHeight)
-    implicitWidth: SettingsMetrics.windowWidth
-    implicitHeight: heightWithin(SettingsMetrics.windowHeight, SettingsMetrics.pagePaddingH * 2 + Theme.spacingL)
+    minimumSize: fittedMinimumSize(SettingsMetrics.windowMinWidth, SettingsMetrics.windowMinHeight)
+    implicitWidth: fittedWidth(SettingsMetrics.windowWidth)
+    implicitHeight: fittedHeight(SettingsMetrics.windowHeight)
     visible: false
 
     onClosed: hide()
@@ -190,8 +235,21 @@ DFloatingWindow {
     }
 
     onIsCompactModeChanged: {
-        if (!isCompactMode)
-            menuVisible = true;
+        if (isCompactMode)
+            menuVisible = contentFocusScope.activePane === "sidebar";
+        menuRevealAnimation.stop();
+        menuReveal = isCompactMode && menuVisible ? 1 : 0;
+    }
+
+    onMenuVisibleChanged: {
+        const target = menuVisible ? 1 : 0;
+        menuRevealAnimation.stop();
+        if (!isCompactMode || !visible || Theme.reduceMotion) {
+            menuReveal = target;
+            return;
+        }
+        menuRevealAnimation.to = target;
+        menuRevealAnimation.start();
     }
 
     onCurrentPageChanged: {
@@ -202,6 +260,8 @@ DFloatingWindow {
     onVisibleChanged: {
         if (!visible) {
             pageHistory = [];
+            tabHistory = [];
+            forwardHistory = [];
             closingModal();
         } else {
             const revision = contentFocusScope.focusRevision;
@@ -267,9 +327,7 @@ DFloatingWindow {
             showHiddenFiles: true
             filters: WallpaperFormats.nameFilters(true)
             onAccepted: paths => {
-                SessionData.setWallpaper(paths[0]);
-                SessionData.wallpaperCyclingFolderPath = "";
-                SessionData.saveSettings();
+                SessionData.applyWallpaperPick("", paths[0]);
             }
             onDialogClosed: () => {
                 allowStacking = true;
@@ -296,18 +354,35 @@ DFloatingWindow {
             event.accepted = true;
         }
 
+        Rectangle {
+            x: sidebar.x
+            width: sidebar.width
+            height: parent.height
+            color: SettingsMetrics.sidebarColor
+            visible: sidebar.visible && color.a > 0
+        }
+
+        Rectangle {
+            id: contentBackdrop
+
+            x: contentPane.x
+            width: contentPane.width
+            height: parent.height
+            color: SettingsMetrics.paneColor
+
+            Rectangle {
+                anchors.left: parent.left
+                width: Theme.layerOutlineWidth
+                height: parent.height
+                color: Theme.outlineMedium
+                visible: width > 0 && !settingsModal.isCompactMode
+            }
+        }
+
         Column {
             anchors.fill: parent
+            topPadding: titleBar.integrated ? 0 : titleBar.height
             spacing: 0
-
-            DWindowHeader {
-                id: titleBar
-                width: parent.width
-                z: 10
-                controls: windowControls
-                title: I18n.tr("Settings")
-                onCloseRequested: settingsModal.hide()
-            }
 
             Item {
                 id: readOnlyBanner
@@ -321,10 +396,10 @@ DFloatingWindow {
 
                 Rectangle {
                     anchors.fill: parent
-                    anchors.leftMargin: body.paneInset
-                    anchors.rightMargin: body.paneInset
+                    anchors.leftMargin: SettingsMetrics.paneMargin
+                    anchors.rightMargin: SettingsMetrics.paneMargin
                     radius: SettingsMetrics.paneRadius
-                    color: SettingsMetrics.paneColor
+                    color: SettingsMetrics.rowColor
                     border.width: Theme.layerOutlineWidth
                     border.color: Theme.outlineMedium
                 }
@@ -344,8 +419,8 @@ DFloatingWindow {
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: Theme.spacingM
-                    anchors.leftMargin: body.paneInset + SettingsMetrics.panePadding
-                    anchors.rightMargin: body.paneInset + SettingsMetrics.panePadding
+                    anchors.leftMargin: SettingsMetrics.paneMargin + SettingsMetrics.panePadding
+                    anchors.rightMargin: SettingsMetrics.paneMargin + SettingsMetrics.panePadding
                     spacing: Theme.spacingM
 
                     DIcon {
@@ -401,55 +476,52 @@ DFloatingWindow {
             Item {
                 id: body
 
-                readonly property real paneInset: SettingsMetrics.paneMargin
-                readonly property real paneSpace: width - sidebar.width - paneInset
-
                 width: parent.width
-                height: parent.height - titleBar.height - readOnlyBanner.height
+                height: parent.height - parent.topPadding - readOnlyBanner.height
                 clip: true
 
                 SettingsSidebar {
                     id: sidebar
 
                     anchors.left: parent.left
+                    anchors.leftMargin: settingsModal.isCompactMode ? (settingsModal.menuReveal - 1) * body.width : 0
                     width: settingsModal.isCompactMode ? parent.width : sidebar.implicitWidth
                     parentModal: settingsModal
-                    visible: !settingsModal.isCompactMode || settingsModal.menuVisible
+                    topInset: titleBar.integrated ? SettingsMetrics.paneMargin : 0
+                    visible: !settingsModal.isCompactMode || settingsModal.menuReveal > 0
                     currentPage: settingsModal.currentPage
                     activeCategoryId: settingsModal.activeCategoryId
+                    onPageAnticipated: pageId => content.anticipate(pageId)
                     onPageRequested: pageId => {
+                        const from = settingsModal.currentPage;
                         settingsModal.setPage(pageId);
+                        if (settingsModal.currentPage !== from)
+                            settingsModal.tabHistory = settingsModal.tabHistory.concat([from]);
                         if (settingsModal.isCompactMode)
                             settingsModal.menuVisible = false;
                     }
                 }
 
-                Rectangle {
+                Item {
                     id: contentPane
                     enabled: !settingsModal.isCompactMode || !settingsModal.menuVisible
 
                     x: {
-                        const flip = I18n.isRtl ? -1 : 1;
-                        if (settingsModal.isCompactMode)
-                            return (settingsModal.menuVisible ? body.width * flip : 0) + body.paneInset;
-                        const slack = (body.paneSpace - width) / 2;
-                        return (I18n.isRtl ? body.paneInset : sidebar.width) + slack;
+                        if (!settingsModal.isCompactMode)
+                            return I18n.isRtl ? 0 : sidebar.width;
+                        const offset = settingsModal.menuReveal * body.width;
+                        return I18n.isRtl ? -offset : offset;
                     }
-                    width: settingsModal.isCompactMode ? body.width - body.paneInset * 2 : Math.min(body.paneSpace, SettingsMetrics.paneMaxWidth)
-                    height: body.height - body.paneInset
-                    radius: SettingsMetrics.paneRadius
-                    color: SettingsMetrics.paneColor
-                    border.width: Theme.layerOutlineWidth
-                    border.color: Theme.outlineMedium
-                    clip: true
+                    width: settingsModal.isCompactMode ? body.width : body.width - sidebar.width
+                    height: body.height
 
-                    Behavior on x {
-                        enabled: settingsModal.isCompactMode && !SettingsData.reduceMotion && Theme.currentAnimationSpeed !== SettingsData.AnimationSpeed.None
-                        NumberAnimation {
-                            duration: SettingsMetrics.transitionDuration
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theme.expressiveCurves.standard
-                        }
+                    NumberAnimation {
+                        id: menuRevealAnimation
+                        target: settingsModal
+                        property: "menuReveal"
+                        duration: SettingsMetrics.pageTransitionDuration
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: SettingsMetrics.pageTransitionCurve
                     }
 
                     SettingsContent {
@@ -458,6 +530,91 @@ DFloatingWindow {
                         anchors.fill: parent
                         parentModal: settingsModal
                         currentPage: settingsModal.currentPage
+                        dialogHost: dialogOverlay
+                        windowButtonsReserve: titleBar.ownsPageHeader ? titleBar.buttonsReserve : 0
+                        windowDragControls: titleBar.ownsPageHeader ? windowControls : null
+                    }
+                }
+            }
+        }
+
+        DWindowHeader {
+            id: titleBar
+
+            readonly property bool integrated: !settingsModal.isCompactMode
+            readonly property bool ownsPageHeader: integrated && !compositorDecorated
+
+            anchors.right: parent.right
+            y: integrated ? readOnlyBanner.height : 0
+            width: integrated ? buttonsReserve : parent.width
+            visible: !integrated || ownsPageHeader
+            controls: windowControls
+            onCloseRequested: settingsModal.hide()
+        }
+
+        Item {
+            id: dialogOverlay
+            anchors.fill: contentBackdrop
+
+            Loader {
+                id: colorDialog
+
+                property var source: null
+                property bool shown: false
+                property Item returnFocusTo: null
+
+                function present(source) {
+                    colorDialog.source = source;
+                    returnFocusTo = Window.window?.activeFocusItem ?? null;
+                    shown = true;
+                    if (item)
+                        item.present();
+                    else
+                        active = true;
+                }
+
+                function dismiss() {
+                    if (!shown)
+                        return;
+                    shown = false;
+                    item.opened = false;
+                    source.onColorSelectedCallback = null;
+                    const focusItem = returnFocusTo;
+                    returnFocusTo = null;
+                    if (focusItem?.visible && focusItem.enabled)
+                        focusItem.forceActiveFocus(Qt.OtherFocusReason);
+                }
+
+                anchors.fill: parent
+                z: 1000
+                active: false
+                onLoaded: item.present()
+
+                sourceComponent: ColorPickerContent {
+                    popout: false
+                    embedded: false
+                    opened: false
+                    maximumWidth: Theme.dialogMaxWidth
+                    surfaceColor: Theme.hostSurface
+                    pickerTitle: colorDialog.source.pickerTitle
+                    showSaveButton: typeof colorDialog.source.onColorSelectedCallback === "function"
+                    onColorSelected: color => colorDialog.source.colorSelected(color)
+                    onCloseRequested: colorDialog.dismiss()
+                    onHideRequested: {
+                        opened = false;
+                        startScreenPick();
+                    }
+                    onShowRequested: opened = true
+                    onActiveChanged: {
+                        if (!active && !colorDialog.shown)
+                            colorDialog.active = false;
+                    }
+
+                    function present() {
+                        setColor(colorDialog.source.selectedColor);
+                        opened = true;
+                        forceActiveFocus();
+                        focusInitial();
                     }
                 }
             }

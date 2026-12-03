@@ -9,6 +9,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
 import "../../../DCommon/Common/WheelInput.js" as WheelInput
+import "../BarScroll.js" as BarScroll
 
 BasePill {
     id: root
@@ -74,6 +75,7 @@ BasePill {
     property int _appIdSubstitutionsTrigger: 0
 
     readonly property bool _currentWorkspace: SettingsData.widgetOption("runningApps", widgetData, "runningAppsCurrentWorkspace")
+    readonly property bool _otherWorkspaces: SettingsData.widgetOption("runningApps", widgetData, "runningAppsOtherWorkspaces")
     readonly property bool _currentMonitor: SettingsData.widgetOption("runningApps", widgetData, "runningAppsCurrentMonitor")
     readonly property bool _groupByApp: SettingsData.widgetOption("runningApps", widgetData, "runningAppsGroupByApp")
     readonly property string windowModelKey: _groupByApp ? "appId" : CompositorService.toplevelKey
@@ -84,8 +86,15 @@ BasePill {
         if (!toplevels || toplevels.length === 0)
             return [];
 
-        if (_currentWorkspace)
+        if (_currentWorkspace) {
             toplevels = CompositorService.filterCurrentWorkspace(toplevels, parentScreen?.name) || [];
+        } else if (_otherWorkspaces) {
+            const current = CompositorService.filterCurrentWorkspace(toplevels, parentScreen?.name);
+            if (current && current !== toplevels) {
+                const currentSet = new Set(current);
+                toplevels = toplevels.filter(t => !currentSet.has(t));
+            }
+        }
         if (_currentMonitor)
             toplevels = CompositorService.filterCurrentDisplay(toplevels, parentScreen?.name) || [];
         return toplevels;
@@ -145,6 +154,8 @@ BasePill {
     readonly property bool compactMode: SettingsData.widgetOption("runningApps", widgetData, "runningAppsCompactMode")
     readonly property real appIconSize: Theme.barIconSize(barThickness, undefined, barConfig?.maximizeWidgetIcons, barConfig?.iconScale)
     readonly property real iconCellSize: appIconSize + 6
+    readonly property real itemVisualWidth: compactMode ? iconCellSize : (iconCellSize + Theme.spacingXS + 120)
+    readonly property real labelFontSize: Theme.barTextSize(barThickness, barConfig?.fontScale, barConfig?.maximizeWidgetText)
 
     readonly property string focusedAppId: {
         if (!sortedToplevels || sortedToplevels.length === 0)
@@ -156,7 +167,10 @@ BasePill {
         return "";
     }
 
-    visible: windowCount > 0
+    property bool editingBar: false
+    readonly property bool editingPlaceholder: windowCount === 0 && editingBar
+
+    visible: windowCount > 0 || editingPlaceholder
 
     property real scrollAccumulator: 0
     property real touchpadThreshold: 500
@@ -170,37 +184,97 @@ BasePill {
     }
 
     onWheel: function (wheelEvent) {
-        if (WheelInput.isHorizontal(wheelEvent))
+        if (!SettingsData.widgetOption("runningApps", widgetData, "scrollEnabled") || WheelInput.isHorizontal(wheelEvent))
             return;
-        wheelEvent.accepted = true;
         const deltaY = wheelEvent.angleDelta.y;
-        const isMouseWheel = Math.abs(deltaY) >= 120 && (Math.abs(deltaY) % 120) === 0;
-
-        const windows = root.sortedToplevels.filter(w => !w.skipSwitcher);
-        if (windows.length < 2)
-            return;
-
-        if (isMouseWheel) {
-            activateNeighbor(windows, deltaY);
+        if (deltaY === 0) {
+            if (wheelEvent.phase === Qt.ScrollEnd)
+                scrollAccumulator = 0;
             return;
         }
 
-        scrollAccumulator += deltaY;
-        if (Math.abs(scrollAccumulator) < touchpadThreshold)
+        wheelEvent.accepted = true;
+        const windows = root.sortedToplevels.filter(w => !w.skipSwitcher);
+        if (windows.length < 2)
             return;
-        activateNeighbor(windows, scrollAccumulator);
-        scrollAccumulator = 0;
+        const isTouchpad = WheelInput.isTouchpad(wheelEvent);
+        if (isTouchpad && wheelEvent.phase === Qt.ScrollBegin)
+            scrollAccumulator = 0;
+        const res = BarScroll.stepAccumulator(scrollAccumulator, deltaY, isTouchpad ? touchpadThreshold : 120);
+        scrollAccumulator = res.remainder;
+        if (res.units <= 0)
+            return;
+        activateNeighbor(windows, res.sign);
     }
 
     content: Component {
         Item {
-            implicitWidth: layoutLoader.item ? layoutLoader.item.implicitWidth : 0
-            implicitHeight: layoutLoader.item ? layoutLoader.item.implicitHeight : 0
+            implicitWidth: root.editingPlaceholder ? placeholderGrid.implicitWidth : (layoutLoader.item ? layoutLoader.item.implicitWidth : 0)
+            implicitHeight: root.editingPlaceholder ? placeholderGrid.implicitHeight : (layoutLoader.item ? layoutLoader.item.implicitHeight : 0)
 
             Loader {
                 id: layoutLoader
                 anchors.centerIn: parent
+                visible: !root.editingPlaceholder
                 sourceComponent: root.isVerticalOrientation ? columnLayout : rowLayout
+            }
+
+            Grid {
+                id: placeholderGrid
+                anchors.centerIn: parent
+                visible: root.editingPlaceholder
+                columns: root.isVerticalOrientation ? 1 : 3
+                spacing: Theme.spacingXS
+
+                Repeater {
+                    model: [
+                        { icon: "terminal", label: I18n.tr("Terminal", "Placeholder running app label while editing the bar") },
+                        { icon: "language", label: I18n.tr("Web browser", "Placeholder running app label while editing the bar") },
+                        { icon: "folder", label: I18n.tr("Files", "Placeholder running app label while editing the bar") }
+                    ]
+
+                    Item {
+                        id: placeholderItem
+                        required property var modelData
+                        required property int index
+                        readonly property bool isFocused: index === 0
+
+                        width: root.isVerticalOrientation ? root.barThickness : root.itemVisualWidth
+                        height: root.isVerticalOrientation ? root.iconCellSize : root.barThickness
+
+                        BarPillSurface {
+                            width: root.itemVisualWidth
+                            height: root.iconCellSize
+                            anchors.centerIn: parent
+                            style: BarMetrics.widgetStyle(root.barConfig)
+                            color: placeholderItem.isFocused ? Theme.selectedContainer : "transparent"
+
+                            DIcon {
+                                id: placeholderIcon
+                                anchors.left: parent.left
+                                anchors.leftMargin: root.compactMode ? Math.round((parent.width - root.appIconSize) / 2) : Theme.spacingXS
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: placeholderItem.modelData.icon
+                                size: root.appIconSize
+                                color: placeholderItem.isFocused ? Theme.onSelectedContainer : Theme.widgetTextColor
+                            }
+
+                            StyledText {
+                                anchors.left: placeholderIcon.right
+                                anchors.leftMargin: Theme.spacingXS
+                                anchors.right: parent.right
+                                anchors.rightMargin: Theme.spacingS
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: !root.compactMode
+                                text: placeholderItem.modelData.label
+                                font.pixelSize: root.labelFontSize
+                                color: placeholderItem.isFocused ? Theme.onSelectedContainer : Theme.widgetTextColor
+                                elide: Text.ElideRight
+                                maximumLineCount: 1
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -242,27 +316,28 @@ BasePill {
             id: delegateItem
 
             Component.onDestruction: {
-                if (root.hoveredItem === delegateItem)
+                if (root?.hoveredItem === delegateItem)
                     root.hoveredItem = null;
             }
 
-            property bool isGrouped: root._groupByApp
-            property var groupData: isGrouped ? modelData : null
-            property var toplevelData: isGrouped ? (modelData.windows.length > 0 ? modelData.windows[0].toplevel : null) : modelData
+            readonly property var groupWindows: modelData?.windows ?? null
+            readonly property bool isGrouped: groupWindows !== null
+            property var toplevelData: isGrouped ? (groupWindows[0]?.toplevel ?? null) : modelData
             property bool isFocused: isGrouped ? (root.focusedAppId === appId) : (toplevelData ? toplevelData.activated : false)
-            property string appId: isGrouped ? modelData.appId : (modelData.appId || "")
+            property string appId: modelData?.appId ?? ""
             readonly property string effectiveAppId: {
                 root._appIdSubstitutionsTrigger;
                 return Paths.moddedAppId(appId);
             }
+            readonly property string coreIcon: AppSearchService.windowIcon(appId, toplevelData)
             property string windowTitle: toplevelData ? (toplevelData.title || "(Unnamed)") : "(Unnamed)"
             property var toplevelObject: toplevelData
-            property int windowCount: isGrouped ? modelData.windows.length : 1
+            property int windowCount: isGrouped ? groupWindows.length : 1
             readonly property bool isMinimized: {
                 if (!CompositorService.supportsMinimize)
                     return false;
                 if (isGrouped)
-                    return groupData.windows.length > 0 && groupData.windows.every(w => w.toplevel.minimized);
+                    return groupWindows.length > 0 && groupWindows.every(w => w.toplevel.minimized);
                 return toplevelObject?.minimized === true;
             }
             property string tooltipText: {
@@ -275,7 +350,7 @@ BasePill {
                 }
                 return appName + (windowTitle ? " • " + windowTitle : "");
             }
-            readonly property real visualWidth: root.compactMode ? root.iconCellSize : (root.iconCellSize + Theme.spacingXS + 120)
+            readonly property real visualWidth: root.itemVisualWidth
 
             width: root.isVerticalOrientation ? root.barThickness : visualWidth
             height: root.isVerticalOrientation ? root.iconCellSize : root.barThickness
@@ -305,17 +380,19 @@ BasePill {
                     source: {
                         root._desktopEntriesUpdateTrigger;
                         root._appIdSubstitutionsTrigger;
+                        if (coreIcon)
+                            return IconThemeService.bareIcon(coreIcon);
                         if (!effectiveAppId)
                             return "";
                         const desktopEntry = DesktopEntries.heuristicLookup(effectiveAppId);
-                        return Paths.getAppIcon(effectiveAppId, desktopEntry);
+                        return IconThemeService.bareIcon(Paths.getAppIcon(effectiveAppId, desktopEntry));
                     }
                     smooth: true
                     mipmap: true
                     asynchronous: true
                     visible: status === Image.Ready
                     opacity: delegateItem.isMinimized ? 0.4 : 1
-                    layer.enabled: Paths.isDmsAppId(appId)
+                    layer.enabled: !coreIcon && Paths.isDmsAppId(appId)
                     layer.smooth: true
                     layer.mipmap: true
                     layer.effect: MultiEffect {
@@ -381,7 +458,7 @@ BasePill {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !root.compactMode
                     text: windowTitle
-                    font.pixelSize: Theme.barTextSize(barThickness, barConfig?.fontScale, barConfig?.maximizeWidgetText)
+                    font.pixelSize: root.labelFontSize
                     color: isFocused ? Theme.onSelectedContainer : Theme.widgetTextColor
                     elide: Text.ElideRight
                     maximumLineCount: 1
@@ -411,14 +488,14 @@ BasePill {
                     if (mouse.button === Qt.LeftButton) {
                         if (isGrouped && windowCount > 1) {
                             let currentIndex = -1;
-                            for (var i = 0; i < groupData.windows.length; i++) {
-                                if (groupData.windows[i].toplevel.activated) {
+                            for (var i = 0; i < groupWindows.length; i++) {
+                                if (groupWindows[i].toplevel.activated) {
                                     currentIndex = i;
                                     break;
                                 }
                             }
-                            const nextIndex = (currentIndex + 1) % groupData.windows.length;
-                            CompositorService.activateToplevel(groupData.windows[nextIndex].toplevel);
+                            const nextIndex = (currentIndex + 1) % groupWindows.length;
+                            CompositorService.activateToplevel(groupWindows[nextIndex].toplevel);
                         } else if (toplevelObject) {
                             CompositorService.toggleToplevel(toplevelObject);
                         }
@@ -475,6 +552,7 @@ BasePill {
         id: windowContextMenu
 
         property var currentWindow: null
+        readonly property string scratchpadName: CompositorService.windowScratchpadName(currentWindow)
 
         layerNamespace: "dms:running-apps-context-menu"
         menuItems: {
@@ -494,7 +572,7 @@ BasePill {
                             targetWindow.minimized = true;
                     }
                 });
-            const scratchpad = CompositorService.windowScratchpadName(currentWindow);
+            const scratchpad = scratchpadName;
             if (scratchpad)
                 items.push({
                     type: "item",

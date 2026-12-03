@@ -67,6 +67,7 @@ FocusScope {
         }
         const opts = {
             includeFlatpak: SettingsData.updaterIncludeFlatpak,
+            includeHomebrew: SettingsData.updaterIncludeHomebrew,
             includeAUR: SettingsData.updaterAllowAUR,
             terminal: SessionData.terminalOverride
         };
@@ -132,7 +133,7 @@ FocusScope {
                     text: {
                         const kinds = [];
                         for (const backend of SystemUpdateService.backends || []) {
-                            const label = backend.repo === "flatpak" ? "Flatpak" : I18n.tr("System");
+                            const label = backend.repo === "flatpak" ? "Flatpak" : backend.repo === "homebrew" ? "Homebrew" : I18n.tr("System");
                             if (!kinds.includes(label))
                                 kinds.push(label);
                         }
@@ -153,7 +154,7 @@ FocusScope {
                 buttonSize: Theme.buttonHeightXS
                 iconSize: Theme.iconSizeSmall
                 iconColor: Theme.surfaceText
-                backgroundColor: Theme.foregroundColor(Theme.chipSurface)
+                backgroundColor: Theme.foregroundColor(Theme.hostChipSurface)
                 busy: SystemUpdateService.isChecking
                 enabled: !busy && !SystemUpdateService.isUpgrading
                 onClicked: SystemUpdateService.checkForUpdates()
@@ -346,7 +347,7 @@ FocusScope {
             visible: updaterPanel.showIgnored
             text: I18n.tr("Ignored (%1)").arg(updaterPanel.ignoredNames.length)
             iconName: updaterPanel.ignoredExpanded ? "expand_less" : "expand_more"
-            backgroundColor: Theme.foregroundColor(Theme.chipSurface)
+            backgroundColor: Theme.foregroundColor(Theme.hostChipSurface)
             textColor: Theme.onSurface
             maximumWidth: parent.width
             wrapText: true

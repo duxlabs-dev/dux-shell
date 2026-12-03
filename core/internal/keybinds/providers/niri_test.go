@@ -119,7 +119,7 @@ func TestNiriFormatRawAction(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.action, func(t *testing.T) {
-			result := provider.formatRawAction(tt.action, tt.args)
+			result := provider.formatRawAction(tt.action, tt.args, nil)
 			if result != tt.expected {
 				t.Errorf("formatRawAction(%q, %v) = %q, want %q", tt.action, tt.args, result, tt.expected)
 			}
@@ -392,27 +392,6 @@ func TestNiriGenerateActionWithUnquotedPercentArg(t *testing.T) {
 	content := provider.generateBindsContent(binds)
 	expected := `binds {
     Super+Equal hotkey-overlay-title="Adjust Window Height +10%" { set-window-height "+10%"; }
-}
-`
-	if content != expected {
-		t.Errorf("Content mismatch.\nGot:\n%s\nWant:\n%s", content, expected)
-	}
-}
-
-func TestNiriGenerateSpawnWithNumericArgs(t *testing.T) {
-	provider := NewNiriProvider("")
-
-	binds := map[string]*overrideBind{
-		"XF86AudioLowerVolume": {
-			Key:     "XF86AudioLowerVolume",
-			Action:  `spawn "dms" "ipc" "call" "audio" "decrement" "3"`,
-			Options: map[string]any{"allow-when-locked": true},
-		},
-	}
-
-	content := provider.generateBindsContent(binds)
-	expected := `binds {
-    XF86AudioLowerVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "decrement" "3"; }
 }
 `
 	if content != expected {

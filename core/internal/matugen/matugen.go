@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/dank16"
+	"github.com/duxlabs-dev/dux-shell/core/internal/iconfolders"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/godbus/dbus/v5"
@@ -114,6 +115,16 @@ type Options struct {
 	TerminalOpacity     int
 	TerminalPalette     string
 	SkipTemplates       string
+	IconFolders         bool
+	IconAppStyle        string // color, tinted, themed or monochrome
+	IconShape           string
+	IconGradient        bool
+	IconTileColor       string // theme, app, edge or ring
+	IconColorSource     string
+	IconTileStyle       string
+	IconTileTone        int    // HCT tone 0–100; -1 keeps the theme's own
+	IconOwnTone         int    // HCT tone 0–100; -1 keeps the pack's default
+	IconFileStyle       string // standard or color
 	AppChecker          utils.AppChecker
 }
 
@@ -517,7 +528,22 @@ func buildOnce(opts *Options) (bool, error) {
 		return false, err
 	}
 	signalTerminals(opts)
+
+	// Before the gate: a newly picked icon theme needs its overlay even when the colors did not move.
+	iconTheme, regenerated := syncIconFolders(opts)
+	syncQtengine := func() {
+		// qtengine points at the .colors file kcolorscheme writes, so it is skipped along with it.
+		if opts.ShouldSkipTemplate("qtengine") || opts.ShouldSkipTemplate("kcolorscheme") || !QtengineActive() {
+			return
+		}
+		if err := SyncQtengineConfigAt(opts.ConfigDir, iconTheme); err != nil {
+			log.Warnf("Failed to sync qtengine config: %v", err)
+		}
+	}
 	if !changed {
+		if regenerated {
+			syncQtengine()
+		}
 		return false, nil
 	}
 
@@ -545,20 +571,90 @@ func buildOnce(opts *Options) (bool, error) {
 		refreshQt6ct()
 	}
 
-	// kcolorscheme writes the .colors file qtengine is pointed at, so with that
-	// template off there is nothing to point to and the config would name a
-	// scheme DMS no longer generates.
-	if !opts.ShouldSkipTemplate("qtengine") && !opts.ShouldSkipTemplate("kcolorscheme") && QtengineActive() {
-		if err := SyncQtengineConfigAt(opts.ConfigDir, opts.IconTheme); err != nil {
-			log.Warnf("Failed to sync qtengine config: %v", err)
-		}
-	}
+	syncQtengine()
 
 	if !opts.ShouldSkipTemplate("fcitx5") && appExists(opts.AppChecker, []string{"fcitx5"}, nil) {
 		refreshFcitx5()
 	}
 
 	return true, nil
+}
+
+// RunIconFolders takes the run lock so it lands after a run in flight, whose options may be stale.
+func RunIconFolders(opts iconfolders.Options, clearAll bool) (iconfolders.State, error) {
+	if opts.StateDir == "" {
+		return iconfolders.State{}, fmt.Errorf("state-dir is required")
+	}
+	if err := os.MkdirAll(opts.StateDir, 0o755); err != nil {
+		return iconfolders.State{}, fmt.Errorf("failed to create state dir: %w", err)
+	}
+	lock, err := acquireMatugenLock(opts.StateDir)
+	if err != nil {
+		return iconfolders.State{}, err
+	}
+	defer releaseMatugenLock(lock)
+
+	if clearAll {
+		return iconfolders.State{}, iconfolders.Clear(opts)
+	}
+	return iconfolders.Apply(opts)
+}
+
+func syncIconFolders(opts *Options) (string, bool) {
+	// Without folder colors, leave any overlay alone: a script may run while the shell has it applied.
+	if !opts.IconFolders {
+		return opts.IconTheme, false
+	}
+
+	before := iconfolders.ReadState(opts.StateDir).Applied
+	state, err := iconfolders.Apply(opts.iconFolderOptions())
+	if err != nil {
+		log.Warnf("Failed to recolor folder icons: %v", err)
+	}
+	if state.Applied == "" {
+		return opts.IconTheme, false
+	}
+	if state.Applied != before {
+		log.Infof("Folder icons recolored: %s", state.Applied)
+	}
+	return state.Applied, state.Applied != before
+}
+
+func (opts *Options) iconFolderOptions() iconfolders.Options {
+	return iconfolders.Options{
+		StateDir:    opts.StateDir,
+		IconTheme:   opts.IconTheme,
+		Mode:        string(opts.Mode),
+		AppStyle:    opts.IconAppStyle,
+		Shape:       opts.IconShape,
+		Gradient:    opts.IconGradient,
+		TileColor:   opts.IconTileColor,
+		ColorSource: opts.IconColorSource,
+		TileStyle:   opts.IconTileStyle,
+		TileTone:    opts.IconTileTone,
+		OwnTone:     opts.IconOwnTone,
+		FileStyle:   opts.IconFileStyle,
+	}
+}
+
+// persistColorsStateCopy writes the committed colors file to the XDG state dir
+// as a durable copy for greeters, which read it before any user session exists
+// (see dux-greeter issue #48: user caches can be volatile, e.g. tmpfs mounts).
+func persistColorsStateCopy(data []byte) {
+	stateDir := filepath.Join(utils.XDGStateHome(), "dms")
+	if err := os.MkdirAll(stateDir, 0o755); err != nil {
+		log.Warnf("matugen: failed to create state dir for colors copy: %v", err)
+		return
+	}
+	target := filepath.Join(stateDir, "dms-colors.json")
+	tmp := target + ".tmp"
+	if err := os.WriteFile(tmp, data, 0o644); err != nil {
+		log.Warnf("matugen: failed to write colors state copy: %v", err)
+		return
+	}
+	if err := os.Rename(tmp, target); err != nil {
+		log.Warnf("matugen: failed to commit colors state copy: %v", err)
+	}
 }
 
 // The shell only needs dms-colors.json, so it is rendered and committed on its own before the template pass.
@@ -582,6 +678,7 @@ func renderColors(opts *Options, args []string, tmpDir string, oldColors []byte)
 	if err := os.Rename(opts.colorsStaging(), opts.ColorsOutput()); err != nil {
 		return false, fmt.Errorf("failed to commit colors output: %w", err)
 	}
+	persistColorsStateCopy(newColors)
 	return true, nil
 }
 
@@ -930,7 +1027,9 @@ type vscodeEditor struct {
 
 var vscodeEditors = []vscodeEditor{
 	{"vscode", ".vscode"},
+	{"vscode-flatpak", filepath.Join(".var", "app", "com.visualstudio.code", "data", "vscode")},
 	{"codium", ".vscode-oss"},
+	{"codium-flatpak", filepath.Join(".var", "app", "com.vscodium.codium", "data", "codium")},
 	{"cursor", ".cursor"},
 	{"windsurf", ".windsurf"},
 	{"positron", ".positron"},

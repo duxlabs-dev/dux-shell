@@ -26,9 +26,9 @@ DFloatingWindow {
 
     objectName: "keybindsModalWindow"
     title: I18n.tr("Keybinds")
-    minimumSize: Qt.size(Math.min(560, Screen.width), Math.min(400, Screen.height))
-    implicitWidth: 1000
-    implicitHeight: heightWithin(820, 100)
+    minimumSize: fittedMinimumSize(560, 400)
+    implicitWidth: fittedWidth(1000)
+    implicitHeight: fittedHeight(820)
     visible: false
 
     onVisibleChanged: {

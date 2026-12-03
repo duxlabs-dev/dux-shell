@@ -99,10 +99,6 @@ Singleton {
     }
 
     function _commit(url, artKey, srcUrl) {
-        if (url !== "" && url === resolvedArtUrl && artKey !== _committedArtKey && srcUrl === _committedSrcUrl) {
-            loading = false;
-            return;
-        }
         const candidate = {
             url: url,
             key: artKey,
@@ -359,7 +355,7 @@ Singleton {
 
     Timer {
         id: reusedSourceDelay
-        interval: 150
+        interval: Timing.settle
         onTriggered: root.loadArtwork(root._pendingSrcUrl, root._pendingArtKey, root._requestSerial)
     }
 

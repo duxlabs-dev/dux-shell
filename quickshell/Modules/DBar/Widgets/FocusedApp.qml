@@ -13,29 +13,22 @@ BasePill {
     id: root
 
     property var widgetData: null
-    property bool compactMode: SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowCompactMode")
+    property bool showAppName: SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowShowAppName")
+    property bool showWindowTitle: SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowShowWindowTitle")
     property bool showIcon: SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowShowIcon")
-    readonly property int maxWidth: {
-        const size = SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowSize");
-        switch (size) {
-        case 0:
-            return 288;
-        case 2:
-            return 656;
-        case 3:
-            return 856;
-        default:
-            return 456;
-        }
-    }
+    readonly property real textSize: Theme.barTextSize(barThickness, barConfig?.fontScale, barConfig?.maximizeWidgetText)
+    readonly property int sizeIndex: Math.max(0, Math.min(3, SettingsData.widgetOption("focusedWindow", widgetData, "focusedWindowSize") ?? 1))
+    readonly property real maxWidth: textSize * 18 * (sizeIndex + 1)
+    readonly property real appNameMaxWidth: maxWidth / 3
     property real allottedPrimarySize: 0
-    property int availableWidth: allottedPrimarySize > 0 ? allottedPrimarySize : maxWidth
-    readonly property real naturalPrimarySize: isVerticalOrientation ? height : !hasWindowsOnCurrentWorkspace ? 0 : Theme.pxCeil(Math.min(contentItem?.naturalWidth ?? 0, maxWidth - horizontalPadding * 2) + horizontalPadding * 2, dpr)
+    property real availableWidth: allottedPrimarySize > 0 ? allottedPrimarySize : maxWidth
+    readonly property real naturalPrimarySize: isVerticalOrientation ? height : !shown ? 0 : Theme.pxCeil(Math.min(contentItem?.naturalWidth ?? 0, maxWidth - horizontalPadding * 2) + horizontalPadding * 2, dpr)
     readonly property real minimumPrimarySize: isVerticalOrientation ? height : Math.min(naturalPrimarySize, Theme.snap((contentItem?.minimumWidth ?? 0) + horizontalPadding * 2, dpr))
     readonly property real effectiveHorizontalWidth: Math.max(0, Math.min(maxWidth, availableWidth))
     readonly property real effectiveHorizontalInnerWidth: Math.max(0, effectiveHorizontalWidth - horizontalPadding * 2)
     property var activeWindow: null
     property var activeDesktopEntry: null
+    readonly property string coreIcon: AppSearchService.windowIcon(activeWindow?.appId, activeWindow)
     property bool isHovered: mouseArea.containsMouse
 
     readonly property string screenName: parentScreen?.name ?? ""
@@ -110,15 +103,18 @@ BasePill {
             return false;
         return CompositorService.windowOnActiveWorkspace(screenName, activeWindow, popoutVisible);
     }
+    property bool editingBar: false
+    readonly property bool editingPlaceholder: editingBar
+    readonly property bool shown: hasWindowsOnCurrentWorkspace || editingPlaceholder
 
-    width: hasWindowsOnCurrentWorkspace ? (isVerticalOrientation ? barThickness : (effectiveHorizontalInnerWidth > 0 ? visualWidth : 0)) : 0
-    height: hasWindowsOnCurrentWorkspace ? (isVerticalOrientation ? visualHeight : barThickness) : 0
-    visible: hasWindowsOnCurrentWorkspace && (isVerticalOrientation || effectiveHorizontalInnerWidth > 0)
+    width: shown ? (isVerticalOrientation ? barThickness : (effectiveHorizontalInnerWidth > 0 ? visualWidth : 0)) : 0
+    height: shown ? (isVerticalOrientation ? visualHeight : barThickness) : 0
+    visible: shown && (isVerticalOrientation || effectiveHorizontalInnerWidth > 0)
 
     content: Component {
         Item {
-            readonly property bool iconShown: horizontalAppIcon.visible || horizontalSteamIcon.visible
-            readonly property real appTextNatural: appText.visible ? Math.min(appText.implicitWidth, root.compactMode ? 80 : 180) : 0
+            readonly property bool iconShown: horizontalAppIcon.visible || horizontalFallbackIcon.visible
+            readonly property real appTextNatural: appText.visible ? (root.editingPlaceholder ? appText.implicitWidth : Math.min(appText.implicitWidth, root.appNameMaxWidth)) : 0
             readonly property real naturalWidth: {
                 const parts = [];
                 if (iconShown)
@@ -131,9 +127,9 @@ BasePill {
                     parts.push(titleText.implicitWidth);
                 return parts.reduce((sum, part) => sum + part, 0) + Math.max(0, parts.length - 1) * contentRow.spacing;
             }
-            readonly property real minimumWidth: (iconShown ? contentRow.iconSize + contentRow.spacing : 0) + Math.min(48, appText.visible ? appTextNatural : titleText.visible ? titleText.implicitWidth : 0)
+            readonly property real minimumWidth: (iconShown ? contentRow.iconSize + contentRow.spacing : 0) + Math.min(root.textSize * 4, appText.visible ? appTextNatural : titleText.visible ? titleText.implicitWidth : 0)
             implicitWidth: {
-                if (!root.hasWindowsOnCurrentWorkspace)
+                if (!root.shown)
                     return 0;
                 if (root.isVerticalOrientation)
                     return root.contentThickness;
@@ -148,16 +144,16 @@ BasePill {
                 anchors.centerIn: parent
                 width: 18
                 height: 18
-                visible: root.isVerticalOrientation && activeWindow && status === Image.Ready
+                visible: root.isVerticalOrientation && !root.editingPlaceholder && activeWindow && status === Image.Ready
                 source: {
                     if (!activeWindow || !activeWindow.appId)
                         return "";
-                    return Paths.getAppIcon(activeWindow.appId, activeDesktopEntry);
+                    return IconThemeService.bareIcon(root.coreIcon || Paths.getAppIcon(activeWindow.appId, activeDesktopEntry));
                 }
                 smooth: true
                 mipmap: true
                 asynchronous: true
-                layer.enabled: activeWindow && Paths.isDmsAppId(activeWindow.appId)
+                layer.enabled: activeWindow && !root.coreIcon && Paths.isDmsAppId(activeWindow.appId)
                 layer.smooth: true
                 layer.mipmap: true
                 layer.effect: MultiEffect {
@@ -170,14 +166,14 @@ BasePill {
             DIcon {
                 anchors.centerIn: parent
                 size: 18
-                name: "sports_esports"
+                name: root.editingPlaceholder ? "window" : "sports_esports"
                 color: root.contentColor
-                visible: root.isVerticalOrientation && activeWindow && activeWindow.appId && appIcon.status !== Image.Ready && Paths.isSteamApp(activeWindow.appId)
+                visible: root.isVerticalOrientation && (root.editingPlaceholder || (activeWindow && activeWindow.appId && appIcon.status !== Image.Ready && Paths.isSteamApp(activeWindow.appId)))
             }
 
             StyledText {
                 anchors.centerIn: parent
-                visible: root.isVerticalOrientation && activeWindow && activeWindow.appId && appIcon.status !== Image.Ready && !Paths.isSteamApp(activeWindow.appId)
+                visible: root.isVerticalOrientation && !root.editingPlaceholder && activeWindow && activeWindow.appId && appIcon.status !== Image.Ready && !Paths.isSteamApp(activeWindow.appId)
                 text: {
                     if (!activeWindow || !activeWindow.appId)
                         return "?";
@@ -208,16 +204,16 @@ BasePill {
                         width: contentRow.iconSize
                         height: contentRow.iconSize
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: root.showIcon && activeWindow && status === Image.Ready
+                        visible: !root.editingPlaceholder && root.showIcon && activeWindow && status === Image.Ready
                         source: {
                             if (!activeWindow || !activeWindow.appId)
                                 return "";
-                            return Paths.getAppIcon(activeWindow.appId, activeDesktopEntry);
+                            return IconThemeService.bareIcon(root.coreIcon || Paths.getAppIcon(activeWindow.appId, activeDesktopEntry));
                         }
                         smooth: true
                         mipmap: true
                         asynchronous: true
-                        layer.enabled: activeWindow && Paths.isDmsAppId(activeWindow.appId)
+                        layer.enabled: activeWindow && !root.coreIcon && Paths.isDmsAppId(activeWindow.appId)
                         layer.smooth: true
                         layer.mipmap: true
                         layer.effect: MultiEffect {
@@ -228,23 +224,25 @@ BasePill {
                     }
 
                     DIcon {
-                        id: horizontalSteamIcon
+                        id: horizontalFallbackIcon
                         width: contentRow.iconSize
                         size: contentRow.iconSize
                         anchors.verticalCenter: parent.verticalCenter
-                        name: "sports_esports"
+                        name: root.editingPlaceholder ? "window" : "sports_esports"
                         color: root.contentColor
-                        visible: root.showIcon && activeWindow && activeWindow.appId && horizontalAppIcon.status !== Image.Ready && Paths.isSteamApp(activeWindow.appId)
+                        visible: root.showIcon && (root.editingPlaceholder || (activeWindow && activeWindow.appId && horizontalAppIcon.status !== Image.Ready && Paths.isSteamApp(activeWindow.appId)))
                     }
 
                     StyledText {
                         id: appText
                         text: {
-                            if (compactMode || !activeWindow || !activeWindow.appId)
+                            if (root.editingPlaceholder)
+                                return I18n.tr("Focused window", "Placeholder label for the focused window bar widget while editing the bar");
+                            if (!root.showAppName || !activeWindow || !activeWindow.appId)
                                 return "";
                             return Paths.getAppName(activeWindow.appId, activeDesktopEntry);
                         }
-                        font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
+                        font.pixelSize: root.textSize
                         color: root.contentColor
                         anchors.verticalCenter: parent.verticalCenter
                         wrapMode: Text.NoWrap
@@ -252,49 +250,33 @@ BasePill {
                         maximumLineCount: 1
                         width: {
                             const sp = contentRow.spacing;
-                            let used = 0;
-                            if (horizontalAppIcon.visible)
-                                used += horizontalAppIcon.width + sp;
-                            else if (horizontalSteamIcon.visible)
-                                used += horizontalSteamIcon.width + sp;
+                            const used = iconShown ? contentRow.iconSize + sp : 0;
                             const budget = Math.max(0, root.effectiveHorizontalInnerWidth - used);
-                            return Math.min(implicitWidth, compactMode ? 80 : 180, budget);
+                            return root.editingPlaceholder ? Math.min(implicitWidth, budget) : Math.min(implicitWidth, root.appNameMaxWidth, budget);
                         }
                         visible: text.length > 0
                     }
 
                     StyledText {
                         id: appSeparator
-                        text: compactMode ? "" : "•"
-                        font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
+                        text: "•"
+                        font.pixelSize: root.textSize
                         color: Theme.outlineButton
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: !compactMode && appText.text && titleText.text
+                        visible: appText.visible && titleText.visible
                     }
 
                     StyledText {
                         id: titleText
                         text: {
-                            const title = activeWindow && activeWindow.title ? activeWindow.title : "";
-                            const appName = appText.text;
-
-                            if (compactMode) {
-                                if (!title || title === appName)
-                                    return title || appName;
-                                if (title.endsWith(appName))
-                                    return title.substring(0, title.length - appName.length).replace(/ (-|—) $/, "") || appName;
-                                return title;
-                            }
-
-                            if (!title || !appName)
-                                return title;
-
-                            if (title.endsWith(appName))
-                                return title.substring(0, title.length - appName.length).replace(/ (-|—) $/, "");
-
-                            return title;
+                            const title = activeWindow?.title ?? "";
+                            const appName = activeWindow?.appId ? Paths.getAppName(activeWindow.appId, activeDesktopEntry) : "";
+                            if (!root.showWindowTitle)
+                                return appName ? "" : title;
+                            const stripped = appName && title.endsWith(appName) ? title.substring(0, title.length - appName.length).replace(/ (-|—) $/, "") : title;
+                            return stripped || (root.showAppName ? "" : appName);
                         }
-                        font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
+                        font.pixelSize: root.textSize
                         color: root.contentColor
                         anchors.verticalCenter: parent.verticalCenter
                         wrapMode: Text.NoWrap
@@ -302,11 +284,7 @@ BasePill {
                         maximumLineCount: 1
                         width: {
                             const sp = contentRow.spacing;
-                            let used = 0;
-                            if (horizontalAppIcon.visible)
-                                used += horizontalAppIcon.width + sp;
-                            else if (horizontalSteamIcon.visible)
-                                used += horizontalSteamIcon.width + sp;
+                            let used = iconShown ? contentRow.iconSize + sp : 0;
                             if (appText.visible)
                                 used += appText.width + sp;
                             if (appSeparator.visible)
@@ -314,7 +292,7 @@ BasePill {
                             const budget = root.effectiveHorizontalInnerWidth - used;
                             return Math.min(implicitWidth, Math.max(0, budget));
                         }
-                        visible: text.length > 0
+                        visible: !root.editingPlaceholder && text.length > 0
                     }
                 }
             }
@@ -388,8 +366,13 @@ BasePill {
     Loader {
         id: focusedWindowPopoutLoader
         active: false
-        sourceComponent: FocusedWindowContextMenu {
-            onPopoutClosed: root.updateActiveWindow()
+        source: "FocusedWindowContextMenu.qml"
+    }
+
+    Connections {
+        target: focusedWindowPopoutLoader.item
+        function onPopoutClosed() {
+            root.updateActiveWindow();
         }
     }
 

@@ -53,7 +53,6 @@ Item {
 
     readonly property string customIntervalLabel: I18n.tr("Custom")
     property bool customIntervalSelected: false
-    property bool packagesExpanded: false
     property int nowUnix: Math.floor(Date.now() / 1000)
 
     readonly property int packageListCap: 60
@@ -63,6 +62,7 @@ Item {
     readonly property bool upgradeInWindow: SettingsData.updaterUpgradeInWindow && !upgradeRunsInTerminal
     readonly property int systemCount: SystemUpdateService.systemUpdates.length
     readonly property int flatpakCount: SystemUpdateService.systemUpdates.filter(p => p.repo === "flatpak").length
+    readonly property int homebrewCount: SystemUpdateService.systemUpdates.filter(p => p.repo === "homebrew").length
     readonly property bool busy: SystemUpdateService.isChecking || SystemUpdateService.isUpgrading
     // A refresh clears the log, so a log next to an error means the upgrade itself failed.
     readonly property bool upgradeFailed: SystemUpdateService.hasError && !busy && (SystemUpdateService.recentLog || []).length > 0
@@ -154,7 +154,7 @@ Item {
         case "stable":
             return I18n.tr("Stable", "release channel");
         case "git":
-            return I18n.tr("Git", "release channel that follows the master branch");
+            return "Git";
         default:
             return I18n.tr("Unknown");
         }
@@ -185,6 +185,8 @@ Item {
     }
 
     function statusSubtitle() {
+        if (SystemUpdateService.hasError && !root.busy && SystemUpdateService.errorHint)
+            return SystemUpdateService.errorHint;
         if (SystemUpdateService.rebootRecommended)
             return I18n.tr("Reboot recommended", "chip shown after a kernel or systemd upgrade") + " · " + SystemUpdateService.rebootPackages.join(", ");
         if (SystemUpdateService.restartPending)
@@ -274,11 +276,11 @@ Item {
     function runUpdateAll(interactive) {
         SystemUpdateService.runUpdates({
             includeFlatpak: SettingsData.updaterIncludeFlatpak,
+            includeHomebrew: SettingsData.updaterIncludeHomebrew,
             includeAUR: SettingsData.updaterAllowAUR,
             terminal: SessionData.terminalOverride,
             interactive: interactive === true
         });
-        packagesExpanded = false;
         followUpgradeLog = true;
         if (upgradeInWindow && interactive !== true)
             PopoutService.showSystemUpdateModal();
@@ -304,24 +306,17 @@ Item {
 
         onContentHeightChanged: root.revealUpgradeLog()
 
-        ReleaseHero {
-            M3WaveProgress {
-                width: parent.width
-                height: Theme.spacingM
-                visible: SystemUpdateService.isUpgrading
-                isPlaying: visible
-                value: 1
-                trackColor: "transparent"
-                playheadColor: "transparent"
-            }
+        ReleaseHero {}
+
+        DLinearProgress {
+            width: parent.width
+            visible: root.busy
+            indeterminate: true
+            Accessible.name: root.statusTitle()
         }
 
-        SettingsCard {
+        SettingsGroup {
             width: parent.width
-            title: "Dux Modular Shell"
-            iconName: "deployed_code"
-            settingKey: "softwareUpdatesShell"
-            tags: ["dms", "shell", "version", "channel", "restart"]
 
             SettingsRow {
                 readonly property bool failed: SystemUpdateService.hasError && !root.busy
@@ -332,14 +327,23 @@ Item {
                 iconName: failed ? "error_outline" : root.needsRestart ? "restart_alt" : "system_update_alt"
                 iconColor: failed ? Theme.error : root.needsRestart ? Theme.warning : Theme.primary
 
-                DActionButton {
+                DIconButton {
+                    id: optionsButton
+                    anchors.verticalCenter: parent.verticalCenter
+                    variant: "tonal"
+                    widthMode: "wide"
+                    iconName: "build"
+                    tooltipText: I18n.tr("Options")
+                    onClicked: optionsSheet.opened = true
+                }
+
+                DIconButton {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: SystemUpdateService.sysupdateAvailable && !root.primaryIsCheck
                     enabled: !root.busy
-                    buttonSize: Theme.buttonHeightS
+                    variant: "tonal"
+                    widthMode: "wide"
                     iconName: "refresh"
-                    iconColor: Theme.surfaceText
-                    backgroundColor: SettingsMetrics.controlSurface
                     tooltipText: I18n.tr("Check for updates")
                     onClicked: SystemUpdateService.checkForUpdates()
                 }
@@ -356,175 +360,16 @@ Item {
                 }
             }
 
-            SettingsRow {
-                title: I18n.tr("Version")
-                iconName: "tag"
-                subtitle: {
-                    const running = SystemUpdateService.shellRunning || ShellVersionService.shellVersion;
-                    const to = SystemUpdateService.shellUpdateVersion;
-                    if (to)
-                        return running + " → " + to;
-                    return running;
-                }
-                trailingBadge: root.installMethodLabel()
-            }
-
-            SettingsRow {
-                title: I18n.tr("Channel")
-                iconName: "alt_route"
-                subtitle: root.channelLabel()
-                trailingBadge: SystemUpdateService.shellManagedExternally ? I18n.tr("Managed by Nix", "badge on the DMS update row when the shell is installed through Nix") : ""
-            }
-
-            SettingsRow {
-                readonly property var master: SystemUpdateService.releases?.master ?? null
-
-                visible: SystemUpdateService.shellChannel === "git" && SystemUpdateService.commitsBehind >= 0
-                title: I18n.tr("Master branch", "git channel row, the branch the build tracks")
-                subtitle: {
-                    const date = new Date(master?.date ?? NaN);
-                    return isNaN(date) ? "" : I18n.tr("Last commit %1", "git channel row, %1 is a localized date").arg(date.toLocaleDateString(Qt.locale(), Locale.ShortFormat));
-                }
-                iconName: "commit"
-
-                // Drawn in the slot so it precedes the button; trailingBadge would land after it
-                StyledText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: SystemUpdateService.commitsBehind === 0 ? I18n.tr("Up to date") : I18n.tr("%1 behind", "git channel badge, %1 is the number of commits master is ahead").arg(SystemUpdateService.commitsBehind)
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: SystemUpdateService.commitsBehind === 0 ? Theme.surfaceVariantText : Theme.primary
-                }
-
-                DActionButton {
-                    anchors.verticalCenter: parent.verticalCenter
-                    buttonSize: Theme.buttonHeightS
-                    iconName: "open_in_browser"
-                    iconColor: Theme.primary
-                    backgroundColor: SettingsMetrics.controlSurface
-                    tooltipText: I18n.tr("View on GitHub", "link to the release on GitHub")
-                    onClicked: Qt.openUrlExternally("https://github.com/duxlabs-dev/dux-shell/commits/master")
-                }
-            }
-
             SettingsNavRow {
-                visible: root.notesRelease !== null
-                title: I18n.tr("Release notes", "settings page and card title, notes for a DMS release")
-                iconName: "article"
-                hint: root.notesRelease?.codename ? "v" + root.notesRelease.version + " · " + root.notesRelease.codename : "v" + (root.notesRelease?.version ?? "")
-                onClicked: keyboard => root.parentModal?.navigateTo("updater_changelog", keyboard)
-            }
-
-            SettingsRow {
-                visible: SystemUpdateService.restartPending
-                title: I18n.tr("Requires restart")
-                iconName: "restart_alt"
-                iconColor: Theme.warning
-                subtitle: SystemUpdateService.shellInstalled ? I18n.tr("Installed %1, still running %2", "%1 is the installed version, %2 the running one").arg(SystemUpdateService.shellInstalled).arg(SystemUpdateService.shellRunning) : I18n.tr("A newer dms binary is installed.", "software updates row subtitle, the running shell is older than the installed binary")
-            }
-
-            SettingsRow {
-                visible: SystemUpdateService.legacyRepos.length > 0
-                title: I18n.tr("Package repositories moved", "notification title, the DMS package repositories moved to a new owner")
-                subtitle: I18n.tr("Run %1 in a terminal.", "%1 is a shell command").arg(SystemUpdateService.migrateCommand)
-                iconName: "swap_horiz"
-                iconColor: Theme.warning
-
-                DActionButton {
-                    anchors.verticalCenter: parent.verticalCenter
-                    buttonSize: Theme.buttonHeightS
-                    iconName: "content_copy"
-                    iconColor: Theme.surfaceText
-                    backgroundColor: SettingsMetrics.controlSurface
-                    tooltipText: I18n.tr("Copy")
-                    onClicked: {
-                        Quickshell.execDetached(["dms", "cl", "copy", SystemUpdateService.migrateCommand]);
-                        ToastService.showInfo(I18n.tr("Copied to clipboard"));
-                    }
+                id: packagesRow
+                visible: root.systemCount > 0 && !SystemUpdateService.isUpgrading
+                title: I18n.tr("System packages", "software updates card title, package manager updates")
+                iconName: "deployed_code"
+                hint: {
+                    const names = (SystemUpdateService.backends || []).filter(b => SystemUpdateService.systemUpdates.some(p => p.backend === b.id)).map(b => b.displayName).join(", ");
+                    return names ? root.countText(root.systemCount) + " · " + names : root.countText(root.systemCount);
                 }
-            }
-        }
-
-        SettingsCard {
-            width: parent.width
-            visible: SystemUpdateService.sysupdateAvailable
-            title: I18n.tr("System packages", "software updates card title, package manager updates")
-            iconName: "inventory_2"
-            settingKey: "softwareUpdatesSystem"
-            tags: ["system", "packages", "flatpak", "aur"]
-
-            SettingsRow {
-                title: {
-                    if (!SystemUpdateService.helperAvailable)
-                        return I18n.tr("No supported package manager found.");
-                    if (root.systemCount === 0)
-                        return I18n.tr("Up to date");
-                    const base = root.countText(root.systemCount);
-                    return root.flatpakCount > 0 ? base + " · " + I18n.tr("%1 Flatpak", "count of flatpak updates, %1 is a number").arg(root.flatpakCount) : base;
-                }
-                subtitle: {
-                    const distro = SystemUpdateService.distributionPretty || SystemUpdateService.distribution;
-                    const names = (SystemUpdateService.backends || []).map(b => b.displayName).join(", ");
-                    return distro && names ? distro + " · " + names : distro || names;
-                }
-                iconName: !SystemUpdateService.helperAvailable ? "error_outline" : root.systemCount === 0 ? "check_circle" : "package_2"
-                iconColor: SystemUpdateService.helperAvailable ? Theme.primary : Theme.error
-                clickable: root.systemCount > 0
-                onClicked: root.packagesExpanded = !root.packagesExpanded
-
-                DIcon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: root.systemCount > 0
-                    name: "expand_more"
-                    size: Theme.iconSize
-                    color: Theme.surfaceVariantText
-                    rotation: root.packagesExpanded ? 180 : 0
-
-                    Behavior on rotation {
-                        enabled: Theme.currentAnimationSpeed !== SettingsData.AnimationSpeed.None
-                        NumberAnimation {
-                            duration: Theme.expressiveDurations.expressiveFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
-                        }
-                    }
-                }
-            }
-
-            Column {
-                width: parent?.width ?? 0
-                spacing: SettingsMetrics.groupGap
-
-                Repeater {
-                    model: root.packagesExpanded && !SystemUpdateService.isUpgrading ? SystemUpdateService.systemUpdates.slice(0, root.packageListCap) : []
-
-                    delegate: SettingsRow {
-                        id: packageRow
-                        required property var modelData
-
-                        title: modelData.name || ""
-                        subtitle: {
-                            const from = modelData.fromVersion || "";
-                            const to = modelData.toVersion || "";
-                            const version = from && to ? from + " → " + to : to || from;
-                            const repo = modelData.repo || "";
-                            return repo && version ? repo + " · " + version : repo || version;
-                        }
-
-                        DActionButton {
-                            anchors.verticalCenter: parent.verticalCenter
-                            iconName: "visibility_off"
-                            visible: SystemUpdateService.canIgnorePackage(packageRow.modelData)
-                            tooltipText: I18n.tr("Ignore package", "tooltip, exclude a package from system updates")
-                            onClicked: SystemUpdateService.ignorePackage(packageRow.modelData.name)
-                        }
-                    }
-                }
-            }
-
-            SettingsRow {
-                visible: root.packagesExpanded && !SystemUpdateService.isUpgrading && root.systemCount > root.packageListCap
-                title: I18n.tr("and %1 more", "%1 is the number of update rows not shown").arg(root.systemCount - root.packageListCap)
-                titleColor: Theme.surfaceVariantText
+                onClicked: packagesSheet.opened = true
             }
 
             SettingsRow {
@@ -563,33 +408,278 @@ Item {
                 }
             }
 
-            SettingsRow {
-                visible: SystemUpdateService.hasError && !root.busy
-                title: I18n.tr("Failed: %1", "system update error status, %1 is the error message").arg(SystemUpdateService.errorMessage)
-                titleColor: Theme.error
-                subtitle: SystemUpdateService.errorHint
-                iconName: "error_outline"
-                iconColor: Theme.error
+            SettingsNavRow {
+                visible: root.upgradeFailed && !root.upgradeRunsInTerminal
+                title: I18n.tr("Open in terminal")
+                iconName: "terminal"
+                onClicked: root.runUpdateAll(true)
+            }
+        }
 
-                DButton {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: root.upgradeFailed && !root.upgradeRunsInTerminal
-                    text: I18n.tr("Open in terminal")
-                    iconName: "terminal"
-                    backgroundColor: SettingsMetrics.controlSurface
-                    textColor: Theme.surfaceText
-                    onClicked: root.runUpdateAll(true)
+        SettingsDeferred {
+            SettingsCard {
+                width: parent.width
+                title: "Dux Modular Shell"
+                iconName: "deployed_code"
+                settingKey: "softwareUpdatesShell"
+                tags: ["dms", "shell", "version", "channel", "restart"]
+
+                SettingsRow {
+                    title: I18n.tr("Version")
+                    iconName: "tag"
+                    subtitle: {
+                        const running = SystemUpdateService.shellRunning || ShellVersionService.shellVersion;
+                        const to = SystemUpdateService.shellUpdateVersion;
+                        if (to)
+                            return running + " → " + to;
+                        return running;
+                    }
+                    trailingBadge: root.installMethodLabel()
+                }
+
+                SettingsRow {
+                    title: I18n.tr("Channel")
+                    iconName: "alt_route"
+                    subtitle: root.channelLabel()
+                    trailingBadge: SystemUpdateService.shellManagedExternally ? I18n.tr("Managed by Nix", "badge on the DMS update row when the shell is installed through Nix") : ""
+                }
+
+                SettingsRow {
+                    readonly property var master: SystemUpdateService.releases?.master ?? null
+
+                    visible: SystemUpdateService.shellChannel === "git" && SystemUpdateService.commitsBehind >= 0
+                    title: I18n.tr("Master branch", "git channel row, the branch the build tracks")
+                    subtitle: {
+                        const date = new Date(master?.date ?? NaN);
+                        return isNaN(date) ? "" : I18n.tr("Last commit %1", "git channel row, %1 is a localized date").arg(date.toLocaleDateString(Qt.locale(), Locale.ShortFormat));
+                    }
+                    iconName: "commit"
+                    clickable: true
+                    onClicked: Qt.openUrlExternally("https://github.com/duxlabs-dev/dux-shell/commits/master")
+
+                    // Drawn in the slot so it precedes the icon; trailingBadge would land after it
+                    StyledText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: SystemUpdateService.commitsBehind === 0 ? I18n.tr("Up to date") : I18n.tr("%1 behind", "git channel badge, %1 is the number of commits master is ahead").arg(SystemUpdateService.commitsBehind)
+                        font.pixelSize: Theme.fontSizeSmall
+                        color: SystemUpdateService.commitsBehind === 0 ? Theme.surfaceVariantText : Theme.primary
+                    }
+
+                    DIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "open_in_browser"
+                        size: Theme.iconSize
+                        color: Theme.surfaceVariantText
+                    }
+                }
+
+                SettingsNavRow {
+                    visible: root.notesRelease !== null
+                    title: I18n.tr("Release notes", "settings page and card title, notes for a DMS release")
+                    iconName: "article"
+                    hint: root.notesRelease?.codename ? "v" + root.notesRelease.version + " · " + root.notesRelease.codename : "v" + (root.notesRelease?.version ?? "")
+                    onClicked: keyboard => root.parentModal?.navigateTo("updater_changelog", keyboard)
+                }
+
+                SettingsRow {
+                    visible: SystemUpdateService.restartPending
+                    title: I18n.tr("Requires restart")
+                    iconName: "restart_alt"
+                    iconColor: Theme.warning
+                    subtitle: SystemUpdateService.shellInstalled ? I18n.tr("Installed %1, still running %2", "%1 is the installed version, %2 the running one").arg(SystemUpdateService.shellInstalled).arg(SystemUpdateService.shellRunning) : I18n.tr("A newer dms binary is installed.", "software updates row subtitle, the running shell is older than the installed binary")
+                }
+
+                SettingsRow {
+                    visible: SystemUpdateService.legacyRepos.length > 0
+                    title: I18n.tr("Package repositories moved", "notification title, the DMS package repositories moved to a new owner")
+                    subtitle: I18n.tr("Run %1 in a terminal.", "%1 is a shell command").arg(SystemUpdateService.migrateCommand)
+                    iconName: "swap_horiz"
+                    iconColor: Theme.warning
+                    clickable: true
+                    onClicked: {
+                        Quickshell.execDetached(["dms", "cl", "copy", SystemUpdateService.migrateCommand]);
+                        ToastService.showInfo(I18n.tr("Copied to clipboard"));
+                    }
+
+                    DIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "content_copy"
+                        size: Theme.iconSize
+                        color: Theme.surfaceVariantText
+                    }
                 }
             }
         }
 
-        SettingsCard {
+        SettingsDeferred {
+            SettingsCard {
+                id: ignoredPackagesCard
+                width: parent.width
+                iconName: "visibility_off"
+                title: I18n.tr("Ignored packages")
+                settingKey: "systemUpdaterIgnoredPackages"
+                tags: ["system", "update", "package", "ignore"]
+                collapsible: true
+                expanded: false
+
+                property bool errorIsInvalidName: false
+
+                function addIgnoredPackage() {
+                    const name = newIgnoredPackageField.value.trim();
+                    if (name === "")
+                        return;
+                    errorIsInvalidName = !SystemUpdateService.isValidIgnoredName(name);
+                    if (errorIsInvalidName) {
+                        ignoredPackageError.visible = true;
+                        return;
+                    }
+                    ignoredPackageError.visible = !SystemUpdateService.ignorePackage(name);
+                    if (ignoredPackageError.visible)
+                        return;
+                    newIgnoredPackageField.value = "";
+                }
+
+                SettingsTextFieldRow {
+                    id: newIgnoredPackageField
+                    leftIconName: "inventory_2"
+                    text: I18n.tr("Name")
+                    description: {
+                        if (SettingsData.updaterUseCustomCommand)
+                            return I18n.tr("Ignored packages only apply to the built-in updater. Your custom command controls its own exclusions.");
+                        if (SystemUpdateService.pkgManager === "shelly")
+                            return I18n.tr("With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.", "ignored packages hint, Shelly holds only overlay packages");
+                        return (SettingsData.updaterIgnoredPackages || []).length > 0 ? I18n.tr("Ignored packages are hidden from the updater and skipped by 'Update All'.") : I18n.tr("No packages ignored. Add one here or hover an update in the popout and click the hide button.");
+                    }
+                    placeholderText: I18n.tr("Package name (e.g., docker)")
+                    onAccepted: ignoredPackagesCard.addIgnoredPackage()
+                    onValueEdited: ignoredPackageError.visible = false
+
+                    actions: DIconButton {
+                        variant: "filled"
+                        iconName: "add"
+                        tooltipText: I18n.tr("Ignore package", "tooltip, exclude a package from system updates")
+                        enabled: newIgnoredPackageField.value.trim() !== ""
+                        onClicked: ignoredPackagesCard.addIgnoredPackage()
+                    }
+                }
+
+                SettingsRow {
+                    id: ignoredPackageError
+                    visible: false
+                    title: ignoredPackagesCard.errorIsInvalidName ? I18n.tr("Invalid package name — letters, digits and @._+:/- only.", "ignored packages validation error") : I18n.tr("With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.", "ignored packages hint, Shelly holds only overlay packages")
+                    titleColor: Theme.error
+                }
+
+                Repeater {
+                    model: SettingsData.updaterIgnoredPackages
+
+                    delegate: SettingsRow {
+                        id: ignoredRow
+                        required property string modelData
+                        required property int index
+
+                        title: modelData
+                        iconName: "visibility_off"
+
+                        DActionButton {
+                            anchors.verticalCenter: parent.verticalCenter
+                            iconName: "visibility"
+                            tooltipText: I18n.tr("Stop ignoring %1", "system updater button tooltip, %1 is the package name").arg(ignoredRow.modelData)
+                            onClicked: SystemUpdateService.unignorePackage(ignoredRow.modelData)
+                        }
+                    }
+                }
+            }
+        }
+
+        SettingsAdvancedSection {
+            SettingsDeferred {
+                SettingsCard {
+                    width: parent.width
+                    iconName: "terminal"
+                    title: I18n.tr("Advanced")
+                    settingKey: "systemUpdaterAdvanced"
+
+                    SettingsToggleRow {
+                        settingKey: "systemUpdaterCustomCommand"
+                        tags: ["custom", "command", "terminal"]
+                        text: I18n.tr("Use custom command")
+                        checked: SettingsData.updaterUseCustomCommand
+                        onToggled: checked => {
+                            if (!checked) {
+                                updaterCustomCommand.value = "";
+                                updaterTerminalCustomClass.value = "";
+                                SettingsData.set("updaterCustomCommand", "");
+                                SettingsData.set("updaterTerminalAdditionalParams", "");
+                            }
+                            SettingsData.set("updaterUseCustomCommand", checked);
+                        }
+                    }
+
+                    SettingsNoteRow {
+                        enabled: SettingsData.updaterUseCustomCommand
+                        text: I18n.tr("Custom command and terminal params are split on whitespace; paths with spaces will break.")
+                    }
+
+                    SettingsTextFieldRow {
+                        id: updaterCustomCommand
+                        leftIconName: "terminal"
+                        visible: SettingsData.updaterUseCustomCommand
+                        resetKeys: ["updaterCustomCommand"]
+                        text: I18n.tr("Custom update command")
+                        placeholderText: "topgrade --no-retry"
+                        value: SettingsData.updaterCustomCommand
+                        onValueEdited: value => SettingsData.set("updaterCustomCommand", value.trim())
+                    }
+
+                    SettingsTextFieldRow {
+                        id: updaterTerminalCustomClass
+                        leftIconName: "terminal"
+                        visible: SettingsData.updaterUseCustomCommand
+                        resetKeys: ["updaterTerminalAdditionalParams"]
+                        text: I18n.tr("Terminal additional parameters")
+                        placeholderText: "-T updater"
+                        value: SettingsData.updaterTerminalAdditionalParams
+                        onValueEdited: value => SettingsData.set("updaterTerminalAdditionalParams", value.trim())
+                    }
+                }
+            }
+        }
+    }
+
+    ConfirmDialogOverlay {
+        id: installConfirm
+        parent: root.parentModal?.dialogHostFor(root) ?? root
+    }
+
+    DBottomSheet {
+        id: optionsSheet
+
+        readonly property string searchTarget: SettingsSearchService.targetSection
+
+        // Settings search lands on rows that only register while the sheet is open
+        function openForSearch() {
+            if (opened || searchTarget === "" || !root.visible)
+                return;
+            for (let i = 0; i < optionsGroup.content.length; i++) {
+                if (optionsGroup.content[i].settingKey === searchTarget) {
+                    opened = true;
+                    return;
+                }
+            }
+        }
+
+        parent: root.parentModal?.dialogHostFor(root) ?? root
+        title: I18n.tr("Options")
+        maximumWidth: mainColumn.columnWidth
+        returnFocusItem: optionsButton
+        onDismissRequested: opened = false
+        onSearchTargetChanged: openForSearch()
+        Component.onCompleted: openForSearch()
+
+        SettingsGroup {
+            id: optionsGroup
             width: parent.width
-            title: I18n.tr("Options")
-            iconName: "tune"
-            settingKey: "systemUpdater"
-            collapsible: true
-            expanded: false
 
             SettingsDropdownRow {
                 settingKey: "systemUpdaterCheckInterval"
@@ -687,6 +777,15 @@ Item {
             }
 
             SettingsToggleRow {
+                settingKey: "systemUpdaterHomebrew"
+                tags: ["homebrew", "brew", "include"]
+                text: I18n.tr("Include Homebrew updates", "software updates setting, toggle to include homebrew packages in updates")
+                visible: (SystemUpdateService.backends || []).some(b => b.repo === "homebrew")
+                checked: SettingsData.updaterIncludeHomebrew
+                onToggled: checked => SettingsData.set("updaterIncludeHomebrew", checked)
+            }
+
+            SettingsToggleRow {
                 settingKey: "systemUpdaterAUR"
                 tags: ["aur", "paru", "yay", "shelly"]
                 text: I18n.tr("Include AUR updates")
@@ -717,141 +816,85 @@ Item {
             TerminalPickerRow {}
         }
 
-        SettingsCard {
-            id: ignoredPackagesCard
+        SheetFooter {
+            sheet: optionsSheet
+        }
+    }
+
+    DBottomSheet {
+        id: packagesSheet
+
+        parent: root.parentModal?.dialogHostFor(root) ?? root
+        title: I18n.tr("System packages", "software updates card title, package manager updates")
+        maximumWidth: mainColumn.columnWidth
+        returnFocusItem: packagesRow
+        onDismissRequested: opened = false
+
+        SettingsGroup {
             width: parent.width
-            iconName: "visibility_off"
-            title: I18n.tr("Ignored packages")
-            settingKey: "systemUpdaterIgnoredPackages"
-            tags: ["system", "update", "package", "ignore"]
-            collapsible: true
-            expanded: false
 
-            property bool errorIsInvalidName: false
+            Repeater {
+                model: packagesSheet.active ? SystemUpdateService.systemUpdates.slice(0, root.packageListCap) : []
 
-            function addIgnoredPackage() {
-                const name = newIgnoredPackageField.value.trim();
-                if (name === "")
-                    return;
-                errorIsInvalidName = !SystemUpdateService.isValidIgnoredName(name);
-                if (errorIsInvalidName) {
-                    ignoredPackageError.visible = true;
-                    return;
-                }
-                ignoredPackageError.visible = !SystemUpdateService.ignorePackage(name);
-                if (ignoredPackageError.visible)
-                    return;
-                newIgnoredPackageField.value = "";
-            }
+                delegate: SettingsRow {
+                    id: packageRow
+                    required property var modelData
 
-            SettingsTextFieldRow {
-                id: newIgnoredPackageField
-                leftIconName: "inventory_2"
-                text: I18n.tr("Name")
-                description: {
-                    if (SettingsData.updaterUseCustomCommand)
-                        return I18n.tr("Ignored packages only apply to the built-in updater. Your custom command controls its own exclusions.");
-                    if (SystemUpdateService.pkgManager === "shelly")
-                        return I18n.tr("With Shelly, only Flatpak packages in the current update list can be ignored.");
-                    return (SettingsData.updaterIgnoredPackages || []).length > 0 ? I18n.tr("Ignored packages are hidden from the updater and skipped by 'Update All'.") : I18n.tr("No packages ignored. Add one here or hover an update in the popout and click the hide button.");
-                }
-                placeholderText: I18n.tr("Package name (e.g., docker)")
-                onAccepted: ignoredPackagesCard.addIgnoredPackage()
-                onValueEdited: ignoredPackageError.visible = false
+                    title: modelData.name || ""
+                    titleColor: modelData.needsReboot ? Theme.error : contentColor
+                    subtitle: {
+                        const from = modelData.fromVersion || "";
+                        const to = modelData.toVersion || "";
+                        const version = from && to ? from + " → " + to : to || from;
+                        const repo = modelData.repo || "";
+                        return repo && version ? repo + " · " + version : repo || version;
+                    }
+                    iconName: modelData.needsReboot ? "error" : "widgets"
+                    iconColor: modelData.needsReboot ? Theme.error : Theme.primary
 
-                actions: DIconButton {
-                    variant: "filled"
-                    iconName: "add"
-                    tooltipText: I18n.tr("Ignore package", "tooltip, exclude a package from system updates")
-                    enabled: newIgnoredPackageField.value.trim() !== ""
-                    onClicked: ignoredPackagesCard.addIgnoredPackage()
+                    DActionButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        iconName: "visibility_off"
+                        visible: SystemUpdateService.canIgnorePackage(packageRow.modelData)
+                        tooltipText: I18n.tr("Ignore package", "tooltip, exclude a package from system updates")
+                        onClicked: SystemUpdateService.ignorePackage(packageRow.modelData.name)
+                    }
                 }
             }
 
             SettingsRow {
-                id: ignoredPackageError
-                visible: false
-                title: ignoredPackagesCard.errorIsInvalidName ? I18n.tr("Invalid package name — letters, digits and @._+:/- only.", "ignored packages validation error") : I18n.tr("With Shelly, only Flatpak packages in the current update list can be ignored.")
-                titleColor: Theme.error
+                visible: root.systemCount > root.packageListCap
+                title: I18n.tr("and %1 more", "%1 is the number of update rows not shown").arg(root.systemCount - root.packageListCap)
+                titleColor: Theme.surfaceVariantText
             }
 
-            Repeater {
-                model: SettingsData.updaterIgnoredPackages
-
-                delegate: SettingsRow {
-                    id: ignoredRow
-                    required property string modelData
-                    required property int index
-
-                    title: modelData
-                    iconName: "visibility_off"
-
-                    DActionButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        iconName: "delete"
-                        iconColor: Theme.error
-                        tooltipText: I18n.tr("Stop ignoring %1", "system updater button tooltip, %1 is the package name").arg(ignoredRow.modelData)
-                        onClicked: SystemUpdateService.unignorePackage(ignoredRow.modelData)
-                    }
-                }
+            SettingsRow {
+                visible: root.systemCount === 0
+                title: I18n.tr("Up to date")
+                iconName: "check_circle"
             }
         }
 
-        SettingsCard {
-            width: parent.width
-            iconName: "terminal"
-            title: I18n.tr("Advanced")
-            settingKey: "systemUpdaterAdvanced"
-            collapsible: true
-            expanded: false
-
-            SettingsToggleRow {
-                settingKey: "systemUpdaterCustomCommand"
-                tags: ["custom", "command", "terminal"]
-                text: I18n.tr("Use custom command")
-                checked: SettingsData.updaterUseCustomCommand
-                onToggled: checked => {
-                    if (!checked) {
-                        updaterCustomCommand.value = "";
-                        updaterTerminalCustomClass.value = "";
-                        SettingsData.set("updaterCustomCommand", "");
-                        SettingsData.set("updaterTerminalAdditionalParams", "");
-                    }
-                    SettingsData.set("updaterUseCustomCommand", checked);
-                }
-            }
-
-            SettingsNoteRow {
-                enabled: SettingsData.updaterUseCustomCommand
-                text: I18n.tr("Custom command and terminal params are split on whitespace; paths with spaces will break.")
-            }
-
-            SettingsTextFieldRow {
-                id: updaterCustomCommand
-                leftIconName: "terminal"
-                visible: SettingsData.updaterUseCustomCommand
-                resetKeys: ["updaterCustomCommand"]
-                text: I18n.tr("Custom update command")
-                placeholderText: "topgrade --no-retry"
-                value: SettingsData.updaterCustomCommand
-                onValueEdited: value => SettingsData.set("updaterCustomCommand", value.trim())
-            }
-
-            SettingsTextFieldRow {
-                id: updaterTerminalCustomClass
-                leftIconName: "terminal"
-                visible: SettingsData.updaterUseCustomCommand
-                resetKeys: ["updaterTerminalAdditionalParams"]
-                text: I18n.tr("Terminal additional parameters")
-                placeholderText: "-T updater"
-                value: SettingsData.updaterTerminalAdditionalParams
-                onValueEdited: value => SettingsData.set("updaterTerminalAdditionalParams", value.trim())
-            }
+        SheetFooter {
+            sheet: packagesSheet
         }
     }
 
-    ConfirmDialogOverlay {
-        id: installConfirm
-        parent: root.parentModal?.modalFocusScope ?? root
+    component SheetFooter: Item {
+        id: footer
+
+        required property DBottomSheet sheet
+
+        width: parent?.width ?? 0
+        height: closeButton.height + Theme.spacingS
+
+        DButton {
+            id: closeButton
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            variant: "text"
+            text: I18n.tr("Close")
+            onClicked: footer.sheet.opened = false
+        }
     }
 }

@@ -16,6 +16,7 @@ Singleton {
     property var capabilities: []
     property int apiVersion: 0
     property string cliVersion: ""
+    property var deviceCompatible: []
     readonly property int expectedApiVersion: 1
     property var availablePlugins: []
     property var installedPlugins: []
@@ -58,12 +59,14 @@ Singleton {
     signal loginctlStateUpdate(var data)
     signal capabilitiesReceived
     signal credentialsRequest(var data)
+    signal credentialsClosedEvent(var data)
     signal bluetoothPairingRequest(var data)
     signal mprisCommandReceived(string command)
     signal brightnessStateUpdate(var data)
     signal brightnessDeviceUpdate(var device)
     signal wlrOutputStateUpdate(var data)
     signal evdevStateUpdate(var data)
+    signal rfkillStateUpdate(var data)
     signal gammaStateUpdate(var data)
     signal themeAutoStateUpdate(var data)
     signal wallpaperCycleUpdate(var data)
@@ -77,15 +80,19 @@ Singleton {
     signal tailscaleStateUpdate(var data)
     signal firewallStateUpdate(var data)
     signal wellbeingStateUpdate(var data)
+    signal globalShortcutsStateUpdate(var data)
     signal filesEvent(var data)
 
     property bool capsLockState: false
     property bool numLockState: false
     property bool evdevStateInitialized: false
+    property bool airplaneMode: false
+    property bool rfkillAvailable: false
+    property bool rfkillStateInitialized: false
     property bool screensaverInhibited: false
     property var screensaverInhibitors: []
 
-    property var activeSubscriptions: ["network", "network.credentials", "loginctl", "freedesktop", "freedesktop.screensaver", "gamma", "wallpaper", "bluetooth", "bluetooth.pairing", "brightness", "wlroutput", "evdev", "browser", "dbus"]
+    property var activeSubscriptions: ["network", "network.credentials", "loginctl", "freedesktop", "freedesktop.screensaver", "gamma", "wallpaper", "bluetooth", "bluetooth.pairing", "brightness", "wlroutput", "evdev", "rfkill", "browser", "dbus", "globalshortcuts"]
     property var connectionCapabilities: null
 
     Component.onCompleted: {
@@ -279,6 +286,7 @@ Singleton {
             apiVersion = data.apiVersion || 0;
             cliVersion = data.cliVersion || "";
             capabilities = data.capabilities || [];
+            deviceCompatible = data.compatible || [];
 
             log.info("Connected (API v" + apiVersion + ", CLI " + cliVersion + ") -", JSON.stringify(capabilities));
 
@@ -300,6 +308,8 @@ Singleton {
             networkStateUpdate(data);
         } else if (service === "network.credentials") {
             credentialsRequest(data);
+        } else if (service === "network.credentials.closed") {
+            credentialsClosedEvent(data);
         } else if (service === "loginctl") {
             loginctlStateUpdate(data);
         } else if (service === "bluetooth.pairing") {
@@ -328,6 +338,15 @@ Singleton {
             }
             evdevStateInitialized = true;
             evdevStateUpdate(data);
+        } else if (service === "rfkill") {
+            if (data.available !== undefined) {
+                rfkillAvailable = data.available;
+            }
+            if (data.airplaneMode !== undefined) {
+                airplaneMode = data.airplaneMode;
+            }
+            rfkillStateInitialized = true;
+            rfkillStateUpdate(data);
         } else if (service === "gamma") {
             gammaStateUpdate(data);
         } else if (service === "theme.auto") {
@@ -364,6 +383,8 @@ Singleton {
             firewallStateUpdate(data);
         } else if (service === "wellbeing") {
             wellbeingStateUpdate(data);
+        } else if (service === "globalshortcuts") {
+            globalShortcutsStateUpdate(data);
         } else if (service === "files") {
             filesEvent(data);
         }
@@ -795,10 +816,19 @@ Singleton {
         sendRequest("sysupdate.getState", null, callback);
     }
 
-    function sysupdateRefresh(force, callback, background) {
-        sendRequest("sysupdate.refresh", {
+    function sysupdateRefresh(force, callback, background, excluded) {
+        const params = {
             "force": force === true,
             "background": background === true
+        };
+        if (Array.isArray(excluded))
+            params.excluded = excluded;
+        sendRequest("sysupdate.refresh", params, callback);
+    }
+
+    function sysupdateSetExcluded(excluded, callback) {
+        sendRequest("sysupdate.setExcluded", {
+            "excluded": excluded
         }, callback);
     }
 
@@ -837,5 +867,15 @@ Singleton {
 
     function sysupdateRepoStatus(callback) {
         sendRequest("sysupdate.repoStatus", null, callback);
+    }
+
+    function setAirplaneMode(enabled, callback) {
+        sendRequest("rfkill.setAirplaneMode", {
+            "enabled": enabled
+        }, callback);
+    }
+
+    function toggleAirplaneMode(callback) {
+        setAirplaneMode(!airplaneMode, callback);
     }
 }

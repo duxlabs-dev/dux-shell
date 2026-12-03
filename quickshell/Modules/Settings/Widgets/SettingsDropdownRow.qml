@@ -30,13 +30,12 @@ SettingsRow {
 
     signal valueChanged(string value)
 
-    // The dropdown moves itself on selection, so a change that didn't apply must undo that.
-    function resync() {
-        dropdown.currentValue = currentValue;
-    }
-
     function openDropdownMenu() {
         dropdown.openDropdownMenu();
+    }
+
+    function resync() {
+        dropdown.currentValue = currentValue;
     }
 
     function closeDropdownMenu() {
@@ -53,7 +52,7 @@ SettingsRow {
         backgroundColor: SettingsMetrics.controlSurface
         enabled: root.enabled
         Accessible.name: root.text
-        Accessible.description: root.description + (root.description ? " · " : "") + currentValue
+        Accessible.description: root.description + (root.description ? " · " : "") + labelOf(currentValue)
         width: Math.min(dropdownWidth, root.width - SettingsMetrics.rowPaddingH * 2)
         Component.onCompleted: currentValue = root.currentValue
         onValueChanged: value => root.valueChanged(value)

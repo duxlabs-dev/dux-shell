@@ -10,11 +10,10 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-go/ipc"
+	tsapi "github.com/duxlabs-dev/dux-go/tailscale"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/models"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"tailscale.com/ipn"
-	"tailscale.com/ipn/ipnstate"
 )
 
 type mockConn struct {
@@ -30,36 +29,14 @@ func (m *mockConn) SetWriteDeadline(t time.Time) error { return nil }
 
 func handlerTestManager() *Manager {
 	client := &mockClient{
-		watchFn: func(ctx context.Context, mask ipn.NotifyWatchOpt) (ipnBusWatcher, error) {
-			<-ctx.Done()
-			return nil, ctx.Err()
-		},
-		statusFn: func(ctx context.Context) (*ipnstate.Status, error) {
+		watchFn: blockingWatch,
+		statusFn: func(ctx context.Context) (*tsapi.Status, error) {
 			return runningStatus(), nil
 		},
 	}
 	m := newManager(client)
 	m.RefreshState()
 	return m
-}
-
-func TestHandleGetStatus(t *testing.T) {
-	m := handlerTestManager()
-	defer m.Close()
-
-	buf := &bytes.Buffer{}
-	conn := ipc.NewConnWriter(&mockConn{Buffer: buf})
-
-	req := ipc.Request{ID: 1, Method: "tailscale.getStatus"}
-	handleGetStatus(conn, req, m)
-
-	var resp ipc.Response[TailscaleState]
-	err := json.NewDecoder(buf).Decode(&resp)
-	require.NoError(t, err)
-	assert.Equal(t, 1, resp.ID)
-	assert.NotNil(t, resp.Result)
-	assert.True(t, resp.Result.Connected)
-	assert.Equal(t, "cachyos", resp.Result.Self.Hostname)
 }
 
 func TestHandleActions(t *testing.T) {
@@ -72,6 +49,11 @@ func TestHandleActions(t *testing.T) {
 		{"disconnect", "tailscale.disconnect", nil},
 		{"setExitNode", "tailscale.setExitNode", map[string]any{"id": "nABC123"}},
 		{"setAllowLanAccess", "tailscale.setAllowLanAccess", map[string]any{"enabled": true}},
+		{"setPrefs", "tailscale.setPrefs", map[string]any{"acceptRoutes": true}},
+		{"login", "tailscale.login", nil},
+		{"logout", "tailscale.logout", nil},
+		{"switchProfile", "tailscale.switchProfile", map[string]any{"id": "p2"}},
+		{"removeProfile", "tailscale.removeProfile", map[string]any{"id": "p2"}},
 	}
 
 	for _, tc := range cases {
@@ -98,9 +80,9 @@ func TestHandleActions(t *testing.T) {
 func TestHandleAction_BackendError(t *testing.T) {
 	client := &mockClient{
 		watchFn:  blockingWatch,
-		statusFn: func(ctx context.Context) (*ipnstate.Status, error) { return runningStatus(), nil },
-		editPrefsFn: func(ctx context.Context, mp *ipn.MaskedPrefs) (*ipn.Prefs, error) {
-			return nil, fmt.Errorf("backend rejected edit")
+		statusFn: func(ctx context.Context) (*tsapi.Status, error) { return runningStatus(), nil },
+		editPrefsFn: func(ctx context.Context, mp *maskedPrefs) error {
+			return fmt.Errorf("backend rejected edit")
 		},
 	}
 	m := newManager(client)

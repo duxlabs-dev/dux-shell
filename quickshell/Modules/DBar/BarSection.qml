@@ -11,7 +11,8 @@ Item {
 
     property var barContent: null
     property var surfaceContext: barContent?.surfaceContext ?? null
-    property var widgetsModel: barContent?.[section + "WidgetsModel"] ?? null
+    property bool live: true
+    property var widgetsModel: live ? (barContent?.[section + "WidgetsModel"] ?? null) : null
     property var components: barContent?.allComponents ?? null
     property bool noBackground: barConfig?.noBackground ?? false
     required property var axis
@@ -21,6 +22,7 @@ Item {
     property real barThickness: barContent?.barWindow?.effectiveBarThickness ?? 48
     property real barSpacing: barConfig?.spacing ?? 4
     property var barConfig: barContent?.barConfig ?? null
+    readonly property bool editing: barContent?.barWindow?.editingWidgets ?? false
     property var blurBarWindow: barContent?.blurBarWindow ?? null
     property real sectionAvailablePrimarySize: 0
     property bool overrideAxisLayout: false
@@ -179,7 +181,8 @@ Item {
         return !!item && "segmentRole" in item;
     }
 
-    function applyRoles(entries, participating) {
+    // breakAt counts the overflow holder.
+    function applyRoles(entries, participating, breakAt = -1) {
         const allEntries = entries.slice();
         const allStates = participating.slice();
         if (overflowCount > 0) {
@@ -188,7 +191,15 @@ Item {
             });
             allStates.splice(overflowPosition, 0, true);
         }
+        if (breakAt >= 0) {
+            allEntries.splice(breakAt, 0, {
+                widgetId: "separator"
+            });
+            allStates.splice(breakAt, 0, true);
+        }
         const next = SegmentRoles.resolve(allEntries, allStates);
+        if (breakAt >= 0)
+            next.splice(breakAt, 1);
         const buttonRole = overflowCount > 0 ? next.splice(overflowPosition, 1)[0] : "solo";
         overflowSegmentRole = segmented ? buttonRole : "solo";
         if (next.join() !== roles.join())

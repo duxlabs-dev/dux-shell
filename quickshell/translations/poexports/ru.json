@@ -2,8 +2,23 @@
   " (%1 left)": {
     " (%1 left)": " (осталось %1)"
   },
+  "%1 %2": {
+    "%1 %2": ""
+  },
+  "%1 (%2 %3)": {
+    "%1 (%2 %3)": ""
+  },
+  "%1 (%2)": {
+    "%1 (%2)": ""
+  },
   "%1 (+%2 more)": {
     "%1 (+%2 more)": "%1 (+ ещё %2)"
+  },
+  "%1 (UI)": {
+    "%1 (UI)": ""
+  },
+  "%1 (recommended)": {
+    "%1 (recommended)": ""
   },
   "%1 DMS bind may be overridden by config binds that come after the include.": {
     "%1 DMS bind may be overridden by config binds that come after the include.": "Сочетаний DMS, которые могут заменяться настройками после строки подключения файла: %1."
@@ -41,6 +56,12 @@
   "%1 already holds this screen edge": {
     "%1 already holds this screen edge": "Этот край экрана уже занят: %1"
   },
+  "%1 app": {
+    "%1 app": ""
+  },
+  "%1 apps": {
+    "%1 apps": ""
+  },
   "%1 before": {
     "%1 before": "За %1"
   },
@@ -49,6 +70,9 @@
   },
   "%1 breaking": {
     "%1 breaking": "Несовместимых изменений: %1"
+  },
+  "%1 can use these shortcuts from any window. Change them later in Settings.": {
+    "%1 can use these shortcuts from any window. Change them later in Settings.": ""
   },
   "%1 character": {
     "%1 character": "%1 символ"
@@ -67,6 +91,9 @@
   },
   "%1 cores, %2 threads": {
     "%1 cores, %2 threads": ""
+  },
+  "%1 could not be read": {
+    "%1 could not be read": ""
   },
   "%1 day": {
     "%1 day": "%1 дн."
@@ -98,17 +125,14 @@
   "%1 fixes": {
     "%1 fixes": "Исправлений: %1"
   },
-  "%1 h": {
-    "%1 h": "%1 ч"
-  },
-  "%1 h %2 m": {
-    "%1 h %2 m": "%1 ч %2 мин"
-  },
   "%1 h %2 m left": {
     "%1 h %2 m left": "Осталось %1 ч %2 мин"
   },
   "%1 h left": {
     "%1 h left": "Осталось %1 ч"
+  },
+  "%1 has no folders that can be recolored": {
+    "%1 has no folders that can be recolored": ""
   },
   "%1 holds this edge, so the dock stays hidden there": {
     "%1 holds this edge, so the dock stays hidden there": "Этот край занят: %1. Док здесь скрыт."
@@ -122,14 +146,26 @@
   "%1 is %2 and may use a lot of memory.": {
     "%1 is %2 and may use a lot of memory.": "Размер файла %1 — %2. Для его открытия может потребоваться много памяти."
   },
+  "%1 is already installed. Replace it?": {
+    "%1 is already installed. Replace it?": ""
+  },
+  "%1 is not installed": {
+    "%1 is not installed": ""
+  },
   "%1 is not installed. Install the package to manage the greeter.": {
     "%1 is not installed. Install the package to manage the greeter.": "%1 не установлен. Установите этот пакет для управления экраном входа."
+  },
+  "%1 is not supported": {
+    "%1 is not supported": ""
   },
   "%1 is now included in config": {
     "%1 is now included in config": "%1 теперь включен в конфигурацию"
   },
   "%1 is running and will create duplicate Bluetooth players. Disable it with: %2": {
     "%1 is running and will create duplicate Bluetooth players. Disable it with: %2": "Служба %1 запущена и будет создавать дубликаты Bluetooth-плееров. Чтобы отключить её, выполните: %2"
+  },
+  "%1 is still included": {
+    "%1 is still included": ""
   },
   "%1 issue found": {
     "%1 issue found": "Найдено проблем: %1"
@@ -176,6 +212,9 @@
   "%1 not found": {
     "%1 not found": "Не найдено: %1"
   },
+  "%1 not removed": {
+    "%1 not removed": ""
+  },
   "%1 notifications": {
     "%1 notifications": "Уведомлений: %1"
   },
@@ -212,14 +251,14 @@
   "%1 processes": {
     "%1 processes": ""
   },
-  "%1 procs": {
-    "%1 procs": "Процессов: %1"
-  },
   "%1 second": {
     "%1 second": "%1 с"
   },
   "%1 seconds": {
     "%1 seconds": "%1 с"
+  },
+  "%1 still uses it": {
+    "%1 still uses it": ""
   },
   "%1 tasks": {
     "%1 tasks": "Задач: %1"
@@ -244,6 +283,9 @@
   },
   "%1 wallpapers  •  %2 / %3": {
     "%1 wallpapers  •  %2 / %3": "Обои: %1  •  %2 / %3"
+  },
+  "%1 weeks ago": {
+    "%1 weeks ago": ""
   },
   "%1 will be downloaded and installed via %2.": {
     "%1 will be downloaded and installed via %2.": "Будут скачаны и установлены обновления объёмом %1 с помощью %2."
@@ -311,17 +353,35 @@
   "10-bit color": {
     "10-bit color": "10-битный цвет"
   },
+  "12-sided cookie": {
+    "12-sided cookie": ""
+  },
   "2.4 GHz": {
     "2.4 GHz": "2,4 ГГц"
   },
   "3rd party": {
     "3rd party": "Сторонние"
   },
+  "4-leaf clover": {
+    "4-leaf clover": ""
+  },
+  "4-sided cookie": {
+    "4-sided cookie": ""
+  },
   "5 GHz": {
     "5 GHz": "5 ГГц"
   },
   "50 uses Material shapes. Lower values reduce rounding; higher values increase it.": {
     "50 uses Material shapes. Lower values reduce rounding; higher values increase it.": "Значение 50 соответствует формам Material. Меньшие значения уменьшают скругление, большие — увеличивают."
+  },
+  "6 GHz": {
+    "6 GHz": ""
+  },
+  "7-sided cookie": {
+    "7-sided cookie": ""
+  },
+  "8-leaf clover": {
+    "8-leaf clover": ""
   },
   "A custom seed color overrides this": {
     "A custom seed color overrides this": "Свой исходный цвет имеет приоритет"
@@ -352,9 +412,6 @@
   },
   "AC power": {
     "AC power": "От сети"
-  },
-  "API": {
-    "API": "API"
   },
   "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": {
     "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": "AUR-помощники интерактивны — следите за запросами в окне терминала. Это окно вернётся в режим ожидания после завершения обновления."
@@ -388,6 +445,9 @@
   },
   "Access to system controls and settings": {
     "Access to system controls and settings": "Системные функции и настройки"
+  },
+  "Accessibility": {
+    "Accessibility": ""
   },
   "Accounts": {
     "Accounts": "Учётные записи"
@@ -440,6 +500,21 @@
   "Active: None": {
     "Active: None": "Активных подключений нет"
   },
+  "Activity colors": {
+    "Activity colors": ""
+  },
+  "Activity icon animation": {
+    "Activity icon animation": ""
+  },
+  "Activity position": {
+    "Activity position": ""
+  },
+  "Activity sources": {
+    "Activity sources": ""
+  },
+  "Ad-hoc": {
+    "Ad-hoc": ""
+  },
   "Adapters": {
     "Adapters": "Адаптеры"
   },
@@ -467,8 +542,17 @@
   "Add Title": {
     "Add Title": "Добавить заголовок"
   },
+  "Add a profile in Settings": {
+    "Add a profile in Settings": ""
+  },
   "Add a task...": {
     "Add a task...": "Добавить задачу…"
+  },
+  "Add a widget here": {
+    "Add a widget here": ""
+  },
+  "Add account": {
+    "Add account": ""
   },
   "Add by address": {
     "Add by address": "Добавить по адресу"
@@ -476,8 +560,14 @@
   "Add condition": {
     "Add condition": "Добавить условие"
   },
+  "Add connection": {
+    "Add connection": ""
+  },
   "Add entry": {
     "Add entry": "Добавить запись"
+  },
+  "Add folder": {
+    "Add folder": ""
   },
   "Add input method": {
     "Add input method": ""
@@ -497,6 +587,9 @@
   "Add printer": {
     "Add printer": "Добавить принтер"
   },
+  "Add routes for allowed IPs": {
+    "Add routes for allowed IPs": ""
+  },
   "Add rule": {
     "Add rule": "Добавить правило"
   },
@@ -506,8 +599,14 @@
   "Add substitution": {
     "Add substitution": "Добавить подстановку"
   },
+  "Add to %1": {
+    "Add to %1": ""
+  },
   "Add to autostart": {
     "Add to autostart": "Добавить в автозапуск"
+  },
+  "Add to folder": {
+    "Add to folder": ""
   },
   "Add user": {
     "Add user": "Добавить пользователя"
@@ -529,6 +628,9 @@
   },
   "Added in front of every app launch command": {
     "Added in front of every app launch command": "Добавляется перед каждой командой запуска приложения"
+  },
+  "Address generation": {
+    "Address generation": ""
   },
   "Adds a compositor window rule so DMS windows such as Settings open floating": {
     "Adds a compositor window rule so DMS windows such as Settings open floating": "Добавляет правило композитора, чтобы окна DMS, например «Настройки», открывались в плавающем режиме."
@@ -560,11 +662,20 @@
   "Advanced comma-separated libxkbcommon options.": {
     "Advanced comma-separated libxkbcommon options.": "Дополнительные параметры libxkbcommon, разделённые запятыми."
   },
+  "Advanced options": {
+    "Advanced options": ""
+  },
   "After %1": {
     "After %1": "После «%1»"
   },
+  "After capture": {
+    "After capture": ""
+  },
   "Afternoon": {
     "Afternoon": "День"
+  },
+  "Airplane mode": {
+    "Airplane mode": ""
   },
   "Album art backdrop": {
     "Album art backdrop": "Обложка альбома на фоне"
@@ -575,6 +686,9 @@
   "Alerts": {
     "Alerts": "Предупреждения"
   },
+  "Alerts & suppression": {
+    "Alerts & suppression": ""
+  },
   "Alignment": {
     "Alignment": "Выравнивание"
   },
@@ -583,6 +697,9 @@
   },
   "All checks passed": {
     "All checks passed": "Все проверки пройдены"
+  },
+  "All connections": {
+    "All connections": ""
   },
   "All day": {
     "All day": "Весь день"
@@ -608,6 +725,9 @@
   "Allow LAN access": {
     "Allow LAN access": "Разрешить доступ к локальной сети"
   },
+  "Allow TLS 1.0 and 1.1": {
+    "Allow TLS 1.0 and 1.1": ""
+  },
   "Allow critical": {
     "Allow critical": "Разрешать критические уведомления"
   },
@@ -620,8 +740,17 @@
   "Allow in Do Not Disturb": {
     "Allow in Do Not Disturb": "Разрешить в режиме «Не беспокоить»"
   },
+  "Allow incoming connections": {
+    "Allow incoming connections": ""
+  },
+  "Allowed IPs": {
+    "Allowed IPs": ""
+  },
   "Allowed cores": {
     "Allowed cores": ""
+  },
+  "Already added": {
+    "Already added": ""
   },
   "Already on that session": {
     "Already on that session": "Уже в этой сессии"
@@ -692,14 +821,17 @@
   "Anchor": {
     "Anchor": "Привязка"
   },
-  "Animation duration": {
-    "Animation duration": "Длительность анимации"
-  },
   "Animation style": {
     "Animation style": "Кривая увеличения"
   },
   "Animations": {
     "Animations": "Анимация"
+  },
+  "Animations and motion": {
+    "Animations and motion": ""
+  },
+  "Annotate region captures": {
+    "Annotate region captures": ""
   },
   "Anonymous": {
     "Anonymous": ""
@@ -734,8 +866,14 @@
   "App actions": {
     "App actions": "Действия приложений"
   },
+  "App color": {
+    "App color": ""
+  },
   "App customizations": {
     "App customizations": "Свои настройки приложений"
+  },
+  "App icon style": {
+    "App icon style": ""
   },
   "App launcher": {
     "App launcher": "Лаунчер"
@@ -815,11 +953,20 @@
   "Apps that capture the keyboard can block it": {
     "Apps that capture the keyboard can block it": "Приложения с захватом клавиатуры могут блокировать это сочетание."
   },
+  "Apps that register global shortcuts appear here.": {
+    "Apps that register global shortcuts appear here.": ""
+  },
   "Apps with notification popups muted. Unmute or delete to remove.": {
     "Apps with notification popups muted. Unmute or delete to remove.": "Приложения с отключёнными всплывающими уведомлениями. Разрешите их снова или удалите правило, чтобы убрать приложение из списка."
   },
   "Arc extender": {
     "Arc extender": "Продлевать рамку до лаунчера"
+  },
+  "Arch": {
+    "Arch": ""
+  },
+  "Archive": {
+    "Archive": ""
   },
   "Archive manager": {
     "Archive manager": "Архиватор"
@@ -830,17 +977,26 @@
   "Arguments": {
     "Arguments": "Аргументы"
   },
+  "Arrange dock items": {
+    "Arrange dock items": ""
+  },
   "Arrangement": {
     "Arrangement": "Расположение мониторов"
   },
   "Arrangement, resolution, scale, profiles": {
     "Arrangement, resolution, scale, profiles": "Расположение, разрешение, масштаб, профили"
   },
+  "Arrow": {
+    "Arrow": ""
+  },
   "Artwork": {
     "Artwork": "Обложка"
   },
   "Asleep": {
     "Asleep": ""
+  },
+  "At least one group must remain selected": {
+    "At least one group must remain selected": ""
   },
   "At least one output must remain enabled": {
     "At least one output must remain enabled": "Хотя бы один монитор должен оставаться включённым"
@@ -856,6 +1012,9 @@
   },
   "Audio": {
     "Audio": "Аудио"
+  },
+  "Audio & playback": {
+    "Audio & playback": ""
   },
   "Audio Codec": {
     "Audio Codec": "Аудиокодек"
@@ -947,6 +1106,9 @@
   "Auto follows bar spacing, Off keeps your %1 config": {
     "Auto follows bar spacing, Off keeps your %1 config": "«Авто» использует отступы панели, «Выкл» — настройки %1."
   },
+  "Auto height": {
+    "Auto height": ""
+  },
   "Auto location": {
     "Auto location": "Определять местоположение автоматически"
   },
@@ -1007,6 +1169,9 @@
   "Autoconnect enabled": {
     "Autoconnect enabled": "Автоподключение включено"
   },
+  "Automatic DNS": {
+    "Automatic DNS": ""
+  },
   "Automatic control": {
     "Automatic control": "Автоматическое управление"
   },
@@ -1015,6 +1180,9 @@
   },
   "Automatic placement": {
     "Automatic placement": "Автоматическое размещение"
+  },
+  "Automatic routes": {
+    "Automatic routes": ""
   },
   "Automatically enable while screen sharing": {
     "Automatically enable while screen sharing": "Включать при демонстрации экрана"
@@ -1049,11 +1217,14 @@
   "Available networks": {
     "Available networks": "Доступные сети"
   },
+  "Available to all users": {
+    "Available to all users": ""
+  },
   "Avatar ring": {
     "Avatar ring": "Кольцо вокруг аватара"
   },
-  "BIOS": {
-    "BIOS": ""
+  "Avoid open popouts": {
+    "Avoid open popouts": ""
   },
   "Backend": {
     "Backend": "Бэкенд"
@@ -1084,6 +1255,9 @@
   },
   "Backlight device": {
     "Backlight device": "Устройство подсветки"
+  },
+  "Balance": {
+    "Balance": ""
   },
   "Balance power and performance": {
     "Balance power and performance": "Баланс энергопотребления и производительности"
@@ -1159,6 +1333,12 @@
   },
   "Bento style only": {
     "Bento style only": ""
+  },
+  "Best match": {
+    "Best match": ""
+  },
+  "Bind keys to region, screen, window and scroll captures": {
+    "Bind keys to region, screen, window and scroll captures": ""
   },
   "Bind the %1 IPC action in your compositor config.": {
     "Bind the %1 IPC action in your compositor config.": "Назначьте сочетание клавиш для IPC-действия %1 в конфигурации композитора."
@@ -1289,6 +1469,27 @@
   "Bottom section": {
     "Bottom section": "Нижняя секция"
   },
+  "Bounce": {
+    "Bounce": ""
+  },
+  "Brackets": {
+    "Brackets": ""
+  },
+  "Break history and previews": {
+    "Break history and previews": ""
+  },
+  "Break plan": {
+    "Break plan": ""
+  },
+  "Break plans and schedule": {
+    "Break plans and schedule": ""
+  },
+  "Break reminders": {
+    "Break reminders": ""
+  },
+  "Break schedule": {
+    "Break schedule": ""
+  },
   "Bright": {
     "Bright": "Яркая"
   },
@@ -1300,6 +1501,9 @@
   },
   "Brightness control not available": {
     "Brightness control not available": "Управление яркостью недоступно"
+  },
+  "Brightness step": {
+    "Brightness step": ""
   },
   "Brightness style": {
     "Brightness style": "Вид индикатора яркости"
@@ -1349,11 +1553,14 @@
   "Button color": {
     "Button color": "Цвет кнопок"
   },
+  "CA certificate": {
+    "CA certificate": ""
+  },
   "CPU": {
     "CPU": "ЦП"
   },
-  "CPU graph": {
-    "CPU graph": "График загрузки ЦП"
+  "CPU clock speed": {
+    "Clock": ""
   },
   "CPU temperature": {
     "CPU temperature": "Температура ЦП"
@@ -1418,6 +1625,9 @@
   "Candidates per page": {
     "Candidates per page": ""
   },
+  "Cannot delete the active profile": {
+    "Cannot delete the active profile": ""
+  },
   "Cannot delete the only administrator": {
     "Cannot delete the only administrator": "Невозможно удалить единственного администратора"
   },
@@ -1450,6 +1660,12 @@
   },
   "Caps lock": {
     "Caps lock": "Caps Lock"
+  },
+  "Capture": {
+    "Capture": ""
+  },
+  "Card": {
+    "Card": ""
   },
   "Card backgrounds": {
     "Card backgrounds": ""
@@ -1499,11 +1715,38 @@
   "Change Volume": {
     "Change Volume": "Менять громкость"
   },
+  "Change shape": {
+    "Change shape": ""
+  },
+  "Change where an activity sits, what it shows when collapsed and what a click opens": {
+    "Change where an activity sits, what it shows when collapsed and what a click opens": ""
+  },
+  "Changes display brightness": {
+    "Changes display brightness": ""
+  },
+  "Changes player volume": {
+    "Changes player volume": ""
+  },
   "Changes save to %1": {
     "Changes save to %1": "Изменения сохраняются в %1"
   },
+  "Changes song": {
+    "Changes song": ""
+  },
+  "Changes volume": {
+    "Changes volume": ""
+  },
   "Changes volume and audio devices": {
     "Changes volume and audio devices": "Меняет громкость и звуковые устройства"
+  },
+  "Changes volume, or brightness over its icon": {
+    "Changes volume, or brightness over its icon": ""
+  },
+  "Changes volume, or microphone and brightness over their icons": {
+    "Changes volume, or microphone and brightness over their icons": ""
+  },
+  "Changes volume, or microphone over its icon": {
+    "Changes volume, or microphone over its icon": ""
   },
   "Channel": {
     "Channel": "Канал"
@@ -1589,6 +1832,9 @@
   "Choose colors from palette": {
     "Choose colors from palette": "Выбрать цвета из палитры"
   },
+  "Choose screenshot folder": {
+    "Choose screenshot folder": ""
+  },
   "Choose wallpaper folder": {
     "Choose wallpaper folder": "Выберите папку с обоями"
   },
@@ -1667,6 +1913,9 @@
   "Click through": {
     "Click through": "Пропускать клики"
   },
+  "Click to add, or drag into place": {
+    "Click to add, or drag into place": ""
+  },
   "Click to capture": {
     "Click to capture": "Нажмите, чтобы задать сочетание"
   },
@@ -1688,8 +1937,14 @@
   "Clicking a workspace from another display moves it to the display of the bar you clicked": {
     "Clicking a workspace from another display moves it to the display of the bar you clicked": ""
   },
+  "Clicking or hovering the home face opens this tab": {
+    "Clicking or hovering the home face opens this tab": ""
+  },
   "Clicks on empty bar space reach the windows below": {
     "Clicks on empty bar space reach the windows below": "Клики по пустому месту на панели передаются окнам под ней."
+  },
+  "Client certificate": {
+    "Client certificate": ""
   },
   "Client fullscreen state": {
     "Client fullscreen state": "Полноэкранное состояние для приложения"
@@ -1730,6 +1985,9 @@
   "Clocks, monitors, plugins": {
     "Clocks, monitors, plugins": "Часы, системные мониторы, дополнения"
   },
+  "Cloned MAC address": {
+    "Cloned MAC address": ""
+  },
   "Close Active Window": {
     "Close Active Window": "Закрыть активное окно"
   },
@@ -1742,6 +2000,9 @@
   "Close on window focus": {
     "Close on window focus": "Закрывать обзор при активации окна"
   },
+  "Clover": {
+    "Clover": ""
+  },
   "Codec switched successfully": {
     "Codec switched successfully": "Кодек успешно переключён"
   },
@@ -1753,6 +2014,12 @@
   },
   "Collapse": {
     "Collapse": "Свернуть"
+  },
+  "Collapsed background": {
+    "Collapsed background": ""
+  },
+  "Collapsed content": {
+    "Collapsed content": ""
   },
   "Color %1 copied": {
     "Color %1 copied": "Цвет %1 скопирован"
@@ -1820,6 +2087,9 @@
   "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": {
     "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": "Имена скрываемых сеансов через запятую. Регулярные выражения заключайте в косые черты (например, /^_.*/)."
   },
+  "Comma-separated plugin or IPC source IDs that never show here": {
+    "Comma-separated plugin or IPC source IDs that never show here": ""
+  },
   "Command": {
     "Command": "Команда"
   },
@@ -1844,6 +2114,9 @@
   "Compact mode": {
     "Compact mode": "Компактный режим"
   },
+  "Compare": {
+    "Compare": ""
+  },
   "Completed": {
     "Completed": "Завершено"
   },
@@ -1856,6 +2129,9 @@
   "Compositor and shell key bindings": {
     "Compositor and shell key bindings": "Сочетания клавиш композитора и оболочки"
   },
+  "Compositor animations": {
+    "Compositor animations": ""
+  },
   "Compression": {
     "Compression": ""
   },
@@ -1864,6 +2140,9 @@
   },
   "Config action: %1": {
     "Config action: %1": "Действие из конфигурации: %1"
+  },
+  "Config files DMS writes, stop managing": {
+    "Config files DMS writes, stop managing": ""
   },
   "Config validation failed": {
     "Config validation failed": "Конфигурация не прошла проверку"
@@ -1904,6 +2183,9 @@
   "Confirm password": {
     "Confirm password": "Повторите пароль"
   },
+  "Confirm region": {
+    "Confirm region": ""
+  },
   "Confirmation": {
     "Confirmation": "Подтверждение"
   },
@@ -1928,6 +2210,9 @@
   "Connected Device": {
     "Connected Device": "Устройство подключено"
   },
+  "Connected popouts": {
+    "Connected popouts": ""
+  },
   "Connected to %1": {
     "Connected to %1": "Подключено к %1"
   },
@@ -1951,6 +2236,9 @@
   },
   "Connections and autoconnect": {
     "Connections and autoconnect": "Подключения и автоподключение"
+  },
+  "Connectivity checking": {
+    "Connectivity checking": ""
   },
   "Connects to the internet": {
     "Connects to the internet": "Подключается к интернету"
@@ -1997,6 +2285,9 @@
   "Convertible": {
     "Convertible": ""
   },
+  "Cookie": {
+    "Cookie": ""
+  },
   "Cooldown": {
     "Cooldown": "Пауза между срабатываниями"
   },
@@ -2006,6 +2297,9 @@
   "Copied!": {
     "Copied!": "Скопировано!"
   },
+  "Copies the saved file too, so terminals paste its path": {
+    "Copies the saved file too, so terminals paste its path": ""
+  },
   "Copies the screenshot to the clipboard": {
     "Copies the screenshot to the clipboard": "Копирует снимок экрана в буфер обмена."
   },
@@ -2014,6 +2308,9 @@
   },
   "Copy %1": {
     "Copy %1": "Скопировать %1"
+  },
+  "Copy App ID": {
+    "Copy App ID": ""
   },
   "Copy Full Command": {
     "Copy Full Command": "Скопировать полную команду"
@@ -2030,6 +2327,12 @@
   "Copy Text": {
     "Copy Text": "Копировать текст"
   },
+  "Copy Title": {
+    "Copy Title": ""
+  },
+  "Copy as file": {
+    "Copy as file": ""
+  },
   "Copy report": {
     "Copy report": ""
   },
@@ -2038,6 +2341,9 @@
   },
   "Copy target (%1)": {
     "Copy target (%1)": "Скопировать данные (%1)"
+  },
+  "Copy to clipboard": {
+    "Copy to clipboard": ""
   },
   "Core clock": {
     "Core clock": ""
@@ -2162,6 +2468,9 @@
   "Cursor auto-hide timeout": {
     "Cursor auto-hide timeout": "Скрывать курсор через"
   },
+  "Cursor theme not installed": {
+    "Cursor theme not installed": ""
+  },
   "Curve": {
     "Curve": "Кривая"
   },
@@ -2213,8 +2522,17 @@
   "Custom update command": {
     "Custom update command": "Пользовательская команда обновления"
   },
+  "Custom, based on %1": {
+    "Custom, based on %1": ""
+  },
   "Customizable empty space": {
     "Customizable empty space": "Настраиваемое пустое пространство"
+  },
+  "Cut": {
+    "Cut": ""
+  },
+  "Cycles open windows": {
+    "Cycles open windows": ""
   },
   "DDC/CI monitor": {
     "DDC/CI monitor": "Монитор DDC/CI"
@@ -2258,6 +2576,9 @@
   "DMS stops drawing wallpapers on every display": {
     "DMS stops drawing wallpapers on every display": "DMS перестанет показывать обои на всех экранах."
   },
+  "DMS will then manage %1 animations and override animation settings in your config.": {
+    "DMS will then manage %1 animations and override animation settings in your config.": ""
+  },
   "Daemon": {
     "Daemon": ""
   },
@@ -2266,6 +2587,9 @@
   },
   "Daily limit": {
     "Daily limit": "Дневной лимит"
+  },
+  "Daily limit, app limits, history": {
+    "Daily limit, app limits, history": ""
   },
   "Daily screen time limit reached": {
     "Daily screen time limit reached": "Достигнут дневной лимит экранного времени"
@@ -2308,6 +2632,9 @@
   },
   "Dashboard": {
     "Dashboard": "Сводка"
+  },
+  "Dashboard opens to": {
+    "Dashboard opens to": ""
   },
   "Dashboard tabs": {
     "Dashboard tabs": ""
@@ -2356,6 +2683,9 @@
   },
   "Declared by the author, not enforced": {
     "Declared by the author, not enforced": "Заявлено автором, ограничения не обеспечиваются"
+  },
+  "Decrease font size": {
+    "Decrease font size": ""
   },
   "Default": {
     "Default": "По умолчанию"
@@ -2498,6 +2828,9 @@
   "Did you mean": {
     "Did you mean": "Возможно, вы искали"
   },
+  "Different length": {
+    "Different length": ""
+  },
   "Digital": {
     "Digital": "Цифровой"
   },
@@ -2525,6 +2858,12 @@
   "Disable %1?": {
     "Disable %1?": ""
   },
+  "Disable All": {
+    "Disable All": ""
+  },
+  "Disable TLS 1.3": {
+    "Disable TLS 1.3": ""
+  },
   "Disable autoconnect": {
     "Disable autoconnect": "Отключить автоподключение"
   },
@@ -2539,6 +2878,9 @@
   },
   "Disable while typing": {
     "Disable while typing": "Отключать при наборе текста"
+  },
+  "Disable wireless radios": {
+    "Disable wireless radios": ""
   },
   "Disable with external mouse": {
     "Disable with external mouse": "Отключать при подключении мыши"
@@ -2555,11 +2897,14 @@
   "Disabled by Click through": {
     "Disabled by Click through": "Недоступно при включённом параметре «Пропускать клики»"
   },
+  "Disabled by Connected popouts": {
+    "Disabled by Connected popouts": ""
+  },
   "Disabled by Frame Mode": {
     "Disabled by Frame Mode": "Недоступно в режиме рамки"
   },
-  "Disabling WiFi...": {
-    "Disabling WiFi...": "Отключение Wi-Fi…"
+  "Disabling Wi-Fi...": {
+    "Disabling Wi-Fi...": ""
   },
   "Disabling auto-login on startup...": {
     "Disabling auto-login on startup...": "Отключение автоматического входа при запуске..."
@@ -2582,8 +2927,8 @@
   "Disconnected": {
     "Disconnected": "Отключено"
   },
-  "Disconnected from WiFi": {
-    "Disconnected from WiFi": "Соединение с Wi-Fi разорвано"
+  "Disconnected from Wi-Fi": {
+    "Disconnected from Wi-Fi": ""
   },
   "Discover community plugins. Review their code before installing, and audit changes before updating.": {
     "Discover community plugins. Review their code before installing, and audit changes before updating.": "Дополнения сообщества. Изучите код перед установкой и изменения перед обновлением."
@@ -2675,6 +3020,9 @@
   "Displays, taskbar, auto-hide": {
     "Displays, taskbar, auto-hide": "Мониторы, панель задач, автоскрытие"
   },
+  "Dissolve folder": {
+    "Dissolve folder": ""
+  },
   "Distribution": {
     "Distribution": "Дистрибутив"
   },
@@ -2714,8 +3062,8 @@
   "Documents": {
     "Documents": "Документы"
   },
-  "Domain (optional)": {
-    "Domain (optional)": "Домен (необязательно)"
+  "Does not fit here. Drag to another spot.": {
+    "Does not fit here. Drag to another spot.": ""
   },
   "Dominant": {
     "Dominant": "Преобладающий"
@@ -2765,8 +3113,14 @@
   "Drag to move, click to open activities": {
     "Drag to move, click to open activities": "Перетаскивайте для перемещения, нажимайте для открытия разделов."
   },
+  "Drag widgets in, or click one to add it": {
+    "Drag widgets in, or click one to add it": ""
+  },
   "Dragged displays line up with neighboring edges without overlapping": {
     "Dragged displays line up with neighboring edges without overlapping": "При перетаскивании мониторы выравниваются по соседним краям и не перекрываются."
+  },
+  "Draw, highlight and add text on a region before it is saved": {
+    "Draw, highlight and add text on a region before it is saved": ""
   },
   "Driver": {
     "Driver": "Драйвер"
@@ -2792,6 +3146,9 @@
   "Duo": {
     "Duo": "Дуэт"
   },
+  "Duplex": {
+    "Duplex": ""
+  },
   "Duplicate": {
     "Duplicate": "Дублировать"
   },
@@ -2801,8 +3158,8 @@
   "Dusk (Astronomical Twilight)": {
     "Dusk (Astronomical Twilight)": "Вечерние астрономические сумерки"
   },
-  "Dusk (Civil Twighlight)": {
-    "Dusk (Civil Twighlight)": "Вечерние гражданские сумерки"
+  "Dusk (Civil Twilight)": {
+    "Dusk (Civil Twilight)": ""
   },
   "Dusk (Nautical Twilight)": {
     "Dusk (Nautical Twilight)": "Вечерние навигационные сумерки"
@@ -2818,6 +3175,12 @@
   },
   "Dux Greeter docs": {
     "Dux Greeter docs": "Документация Dux Greeter"
+  },
+  "Dux Icons tile style option, a near-gray tint of the app's color": {
+    "Muted": ""
+  },
+  "Dux app tone": {
+    "Dux app tone": ""
   },
   "Dwindle": {
     "Dwindle": "Dwindle"
@@ -2852,6 +3215,9 @@
   "Edge": {
     "Edge": "По краю"
   },
+  "Edge Match": {
+    "Edge Match": ""
+  },
   "Edge around popups and modals": {
     "Edge around popups and modals": "Рамка вокруг всплывающих панелей и модальных окон"
   },
@@ -2881,6 +3247,9 @@
   },
   "Edit event": {
     "Edit event": "Редактировать событие"
+  },
+  "Edit layout": {
+    "Edit layout": ""
   },
   "Edit mode": {
     "Edit mode": "Режим редактирования"
@@ -2927,8 +3296,8 @@
   "Empty placeholders fill the switcher up to the count": {
     "Empty placeholders fill the switcher up to the count": "Дополняет список пустыми ячейками до указанного количества."
   },
-  "Enable Wi-Fi before starting the hotspot.": {
-    "Enable Wi-Fi before starting the hotspot.": "Включите Wi-Fi перед запуском точки доступа."
+  "Empty space": {
+    "Empty space": ""
   },
   "Enable autoconnect": {
     "Enable autoconnect": "Включить автоподключение"
@@ -2945,8 +3314,8 @@
   "Enabled": {
     "Enabled": "Включено"
   },
-  "Enabling WiFi...": {
-    "Enabling WiFi...": "Включение Wi-Fi…"
+  "Enabling Wi-Fi...": {
+    "Enabling Wi-Fi...": ""
   },
   "Enabling cellular...": {
     "Enabling cellular...": "Включение мобильной сети…"
@@ -2959,6 +3328,9 @@
   },
   "End process tree": {
     "End process tree": ""
+  },
+  "Endpoint": {
+    "Endpoint": ""
   },
   "Enter 6-digit passkey": {
     "Enter 6-digit passkey": "Введите 6-значный код сопряжения"
@@ -2983,6 +3355,9 @@
   },
   "Enter custom top bar format (e.g., ddd MMM d)": {
     "Enter custom top bar format (e.g., ddd MMM d)": "Введите пользовательский формат верхней панели (например, ddd MMM d)"
+  },
+  "Enter edit mode on the dock to rearrange or remove items": {
+    "Enter edit mode on the dock to rearrange or remove items": ""
   },
   "Enter launch prefix (e.g., 'uwsm-app')": {
     "Enter launch prefix (e.g., 'uwsm-app')": "Введите префикс запуска (например, 'uwsm-app')"
@@ -3019,6 +3394,9 @@
   },
   "Environment Variables": {
     "Environment Variables": "Переменные окружения"
+  },
+  "Eraser": {
+    "Eraser": ""
   },
   "Error": {
     "Error": "Ошибка"
@@ -3077,6 +3455,12 @@
   "Expand by default": {
     "Expand by default": "Разворачивать по умолчанию"
   },
+  "Expanded background": {
+    "Expanded background": ""
+  },
+  "Expanded opacity": {
+    "Expanded opacity": ""
+  },
   "Expansion mode": {
     "Expansion mode": "Способ раскрытия"
   },
@@ -3092,6 +3476,9 @@
   "Exponential": {
     "Exponential": "Экспоненциальный"
   },
+  "Export": {
+    "Export": ""
+  },
   "Expose the arcs": {
     "Expose the arcs": "Показывать изгибы рамки"
   },
@@ -3103,6 +3490,9 @@
   },
   "Extend battery life": {
     "Extend battery life": "Продлить работу от батареи"
+  },
+  "Extend to screen edge": {
+    "Extend to screen edge": ""
   },
   "Extensible architecture": {
     "Extensible architecture": "Расширяемая архитектура"
@@ -3127,6 +3517,9 @@
   },
   "Fade to lock screen": {
     "Fade to lock screen": "Затемнять экран перед блокировкой"
+  },
+  "Fades content at the top and bottom of scrollable views": {
+    "Fades content at the top and bottom of scrollable views": ""
   },
   "Fades the screen out first. Input during the fade cancels it": {
     "Fades the screen out first. Input during the fade cancels it": "Сначала экран плавно затемняется. Действия пользователя во время затемнения отменяют его."
@@ -3158,6 +3551,9 @@
   "Failed to change priority of %1": {
     "Failed to change priority of %1": ""
   },
+  "Failed to check connectivity": {
+    "Failed to check connectivity": ""
+  },
   "Failed to configure hotspot": {
     "Failed to configure hotspot": "Не удалось настроить точку доступа"
   },
@@ -3182,6 +3578,9 @@
   "Failed to delete printer": {
     "Failed to delete printer": "Не удалось удалить принтер"
   },
+  "Failed to delete profile": {
+    "Failed to delete profile": ""
+  },
   "Failed to disable job acceptance": {
     "Failed to disable job acceptance": "Не удалось отключить принятие заданий"
   },
@@ -3191,14 +3590,11 @@
   "Failed to disable plugin: %1": {
     "Failed to disable plugin: %1": "Не удалось отключить дополнение: %1"
   },
-  "Failed to disconnect VPN": {
-    "Failed to disconnect VPN": "Не удалось отключить VPN"
+  "Failed to disconnect": {
+    "Failed to disconnect": ""
   },
-  "Failed to disconnect VPNs": {
-    "Failed to disconnect VPNs": "Не удалось отключить VPN"
-  },
-  "Failed to disconnect WiFi": {
-    "Failed to disconnect WiFi": "Не удалось отключить Wi-Fi"
+  "Failed to duplicate %1": {
+    "Failed to duplicate %1": ""
   },
   "Failed to empty trash": {
     "Failed to empty trash": "Не удалось очистить корзину"
@@ -3206,8 +3602,8 @@
   "Failed to enable IP location": {
     "Failed to enable IP location": "Не удалось включить определение местоположения по IP"
   },
-  "Failed to enable WiFi": {
-    "Failed to enable WiFi": "Не удалось включить Wi-Fi"
+  "Failed to enable Wi-Fi": {
+    "Failed to enable Wi-Fi": ""
   },
   "Failed to enable job acceptance": {
     "Failed to enable job acceptance": "Не удалось включить принятие заданий"
@@ -3218,14 +3614,26 @@
   "Failed to enable plugin: %1": {
     "Failed to enable plugin: %1": "Не удалось включить дополнение: %1"
   },
+  "Failed to export": {
+    "Failed to export": ""
+  },
+  "Failed to export profile": {
+    "Failed to export profile": ""
+  },
   "Failed to extract theme": {
     "Failed to extract theme": "Не удалось экспортировать тему"
   },
   "Failed to fetch network QR code: %1": {
     "Failed to fetch network QR code: %1": "Не удалось получить QR-код сети: %1"
   },
+  "Failed to forget %1": {
+    "Failed to forget %1": ""
+  },
   "Failed to generate QR code: %1": {
     "Failed to generate QR code: %1": "Не удалось создать QR-код: %1"
+  },
+  "Failed to generate key": {
+    "Failed to generate key": ""
   },
   "Failed to generate systemd override": {
     "Failed to generate systemd override": "Не удалось создать файл переопределения systemd"
@@ -3235,6 +3643,9 @@
   },
   "Failed to import VPN": {
     "Failed to import VPN": "Не удалось импортировать VPN"
+  },
+  "Failed to import profile": {
+    "Failed to import profile": ""
   },
   "Failed to load VPN config": {
     "Failed to load VPN config": "Не удалось загрузить конфигурацию VPN"
@@ -3323,8 +3734,14 @@
   "Failed to save profile": {
     "Failed to save profile": "Не удалось сохранить профиль"
   },
+  "Failed to save screenshot": {
+    "Failed to save screenshot": ""
+  },
   "Failed to set brightness": {
     "Failed to set brightness": "Не удалось установить яркость"
+  },
+  "Failed to set network preference": {
+    "Failed to set network preference": ""
   },
   "Failed to set next boot entry": {
     "Failed to set next boot entry": "Не удалось выбрать запись для следующей загрузки"
@@ -3344,9 +3761,6 @@
   "Failed to set profile image": {
     "Failed to set profile image": "Не удалось установить изображение профиля"
   },
-  "Failed to set profile image: %1": {
-    "Failed to set profile image: %1": "Не удалось установить изображение профиля: %1"
-  },
   "Failed to start connection to %1": {
     "Failed to start connection to %1": "Не удалось начать подключение к %1"
   },
@@ -3365,6 +3779,9 @@
   "Failed to switch port": {
     "Failed to switch port": "Не удалось переключить порт"
   },
+  "Failed to toggle airplane mode": {
+    "Failed to toggle airplane mode": ""
+  },
   "Failed to toggle cellular": {
     "Failed to toggle cellular": "Не удалось переключить мобильную сеть"
   },
@@ -3374,9 +3791,6 @@
   "Failed to unpin entry": {
     "Failed to unpin entry": "Не удалось открепить запись"
   },
-  "Failed to update %1: %2": {
-    "Failed to update %1: %2": "Не удалось обновить %1: %2"
-  },
   "Failed to update VPN": {
     "Failed to update VPN": "Не удалось обновить VPN"
   },
@@ -3385,6 +3799,9 @@
   },
   "Failed to update clipboard": {
     "Failed to update clipboard": "Не удалось обновить буфер обмена"
+  },
+  "Failed to update connectivity checking": {
+    "Failed to update connectivity checking": ""
   },
   "Failed to write autostart entry": {
     "Failed to write autostart entry": "Не удалось сохранить запись автозапуска"
@@ -3440,6 +3857,9 @@
   "Files": {
     "Files": "Файлы"
   },
+  "Files & folders": {
+    "Files & folders": ""
+  },
   "Filesystem usage monitoring": {
     "Filesystem usage monitoring": "Мониторинг использования файловой системы"
   },
@@ -3494,6 +3914,9 @@
   "Fires with any modifiers held": {
     "Fires with any modifiers held": "Срабатывает независимо от нажатых модификаторов."
   },
+  "Firewall zone": {
+    "Firewall zone": ""
+  },
   "Firmware": {
     "Firmware": ""
   },
@@ -3517,6 +3940,9 @@
   },
   "Fixed": {
     "Fixed": "Единый радиус"
+  },
+  "Fixed height": {
+    "Fixed height": ""
   },
   "Flat": {
     "Flat": "Линейный"
@@ -3617,6 +4043,9 @@
   "Fog": {
     "Fog": "Туман"
   },
+  "Folder already added": {
+    "Folder already added": ""
+  },
   "Folder, interval, daily time": {
     "Folder, interval, daily time": "Папка, интервал, время смены"
   },
@@ -3655,9 +4084,6 @@
   },
   "Fonts & motion": {
     "Fonts & motion": "Шрифты и анимация"
-  },
-  "Fonts, scale, animations": {
-    "Fonts, scale, animations": "Шрифты, масштаб, анимация"
   },
   "For %1": {
     "For %1": "На %1"
@@ -3745,6 +4171,9 @@
   },
   "From %1": {
     "From %1": "Направление: %1"
+  },
+  "From an archive or a folder. Nothing inside it is run.": {
+    "From an archive or a folder. Nothing inside it is run.": ""
   },
   "From wallpaper": {
     "From wallpaper": "Из обоев"
@@ -3854,11 +4283,20 @@
   "Garden": {
     "Garden": "Сад"
   },
+  "Gateway": {
+    "Gateway": ""
+  },
   "Gaussian": {
     "Gaussian": "Гауссова"
   },
+  "Gem": {
+    "Gem": ""
+  },
   "General": {
     "General": "Общие"
+  },
+  "Generate": {
+    "Generate": ""
   },
   "Generate Theme at Startup": {
     "Generate Theme at Startup": "Создавать тему при запуске"
@@ -3878,11 +4316,11 @@
   "Get Started": {
     "Get Started": "Начать"
   },
-  "Git": {
-    "Git": "Git"
-  },
   "Global fonts can be configured in Settings → Personalization": {
     "Global fonts can be configured in Settings → Personalization": "Общие шрифты можно настроить в разделе «Настройки → Персонализация»."
+  },
+  "Global shortcuts": {
+    "Global shortcuts": ""
   },
   "Globally": {
     "Globally": "Для всех окон"
@@ -3908,11 +4346,17 @@
   "Grant administrator privileges": {
     "Grant administrator privileges": "Предоставить права администратора"
   },
+  "Grant permission": {
+    "Grant permission": ""
+  },
   "Granted administrator privileges": {
     "Granted administrator privileges": "Права администратора предоставлены"
   },
   "Granted greeter login access": {
     "Granted greeter login access": "Доступ к экрану входа предоставлен"
+  },
+  "Graph": {
+    "Graph": ""
   },
   "Graph time range": {
     "Graph time range": "Период графика"
@@ -3922,6 +4366,9 @@
   },
   "Graphics driver": {
     "Graphics driver": ""
+  },
+  "Graphs": {
+    "Graphs": ""
   },
   "Green": {
     "Green": "Зелёный"
@@ -3983,8 +4430,8 @@
   "HDR tone mapping": {
     "HDR tone mapping": "Тональное преобразование HDR"
   },
-  "HTML copied to clipboard": {
-    "HTML copied to clipboard": "HTML скопирован в буфер обмена"
+  "Half": {
+    "Half": ""
   },
   "Hardware": {
     "Hardware": ""
@@ -4028,6 +4475,9 @@
   "Hex": {
     "Hex": "Hex"
   },
+  "Hexagon": {
+    "Hexagon": ""
+  },
   "Hibernate failed": {
     "Hibernate failed": "Сбой гибернации"
   },
@@ -4036,6 +4486,9 @@
   },
   "Hidden (%1)": {
     "Hidden (%1)": "Скрыто (%1)"
+  },
+  "Hidden activity sources": {
+    "Hidden activity sources": ""
   },
   "Hidden apps": {
     "Hidden apps": "Скрытые приложения"
@@ -4079,8 +4532,14 @@
   "Hide until typing": {
     "Hide until typing": "Показывать при вводе"
   },
+  "Hide wallpapers that don't fit the display": {
+    "Hide wallpapers that don't fit the display": ""
+  },
   "Hide when idle": {
     "Hide when idle": "Скрывать при низкой скорости"
+  },
+  "Hide when no notifications": {
+    "Hide when no notifications": ""
   },
   "Hide when no updates": {
     "Hide when no updates": "Скрывать, если нет обновлений"
@@ -4124,6 +4583,9 @@
   "Highlight weekends": {
     "Highlight weekends": "Выделять выходные"
   },
+  "Highlighter": {
+    "Highlighter": ""
+  },
   "History": {
     "History": "История"
   },
@@ -4147,6 +4609,9 @@
   },
   "Horizontal": {
     "Horizontal": "Горизонтально"
+  },
+  "Horizontal (Shift + scroll)": {
+    "Horizontal (Shift + scroll)": ""
   },
   "Horizontal offset": {
     "Horizontal offset": "Смещение по горизонтали"
@@ -4184,11 +4649,26 @@
   "Hourly": {
     "Hourly": "По часам"
   },
+  "Hours": {
+    "Hours": ""
+  },
   "Hover popouts": {
     "Hover popouts": "Открывать всплывающие панели при наведении"
   },
+  "How far a wiggle tilts or a pulse grows": {
+    "How far a wiggle tilts or a pulse grows": ""
+  },
   "How far terminal colors shift toward the wallpaper color": {
     "How far terminal colors shift toward the wallpaper color": "Насколько цвета терминала приближаются к цветам обоев"
+  },
+  "How long a new activity stays open before the island returns to its usual content": {
+    "How long a new activity stays open before the island returns to its usual content": ""
+  },
+  "How long before a break the heads-up appears": {
+    "How long before a break the heads-up appears": ""
+  },
+  "How long the title stays after a track change": {
+    "How long the title stays after a track change": ""
   },
   "Hue": {
     "Hue": "Цветовой тон"
@@ -4213,6 +4693,10 @@
   },
   "Hyprland config include missing": {
     "Hyprland config include missing": "Отсутствует include конфигурации Hyprland"
+  },
+  "Hyprland scrolling layout direction": {
+    "Down": "",
+    "Up": ""
   },
   "Hyprland website": {
     "Hyprland website": "Сайт Hyprland"
@@ -4241,11 +4725,11 @@
   "IP address or hostname": {
     "IP address or hostname": "IP-адрес или имя хоста"
   },
+  "IP method: share this connection with other computers": {
+    "Shared": ""
+  },
   "IP sharing setup failed. Check that %1 is installed.": {
     "IP sharing setup failed. Check that %1 is installed.": "Не удалось настроить общий доступ к интернету. Проверьте, установлен ли %1."
-  },
-  "IPv6": {
-    "IPv6": ""
   },
   "ISO date": {
     "ISO date": "Дата ISO"
@@ -4253,8 +4737,20 @@
   "Icon": {
     "Icon": "Значок"
   },
+  "Icon animation intensity": {
+    "Icon animation intensity": ""
+  },
+  "Icon animation speed": {
+    "Icon animation speed": ""
+  },
+  "Icon columns": {
+    "Icon columns": ""
+  },
   "Icon scale": {
     "Icon scale": "Масштаб значков"
+  },
+  "Icon shape": {
+    "Icon shape": ""
   },
   "Icon size": {
     "Icon size": "Размер значков"
@@ -4264,6 +4760,9 @@
   },
   "Icon theme changed outside DMS; switched to System Default": {
     "Icon theme changed outside DMS; switched to System Default": "Тема значков изменена вне DMS; переключено на системную по умолчанию"
+  },
+  "Icon theme not installed": {
+    "Icon theme not installed": ""
   },
   "Icons": {
     "Icons": "Значки"
@@ -4328,9 +4827,6 @@
   "Image": {
     "Image": "Изображение"
   },
-  "Image copied to clipboard": {
-    "Image copied to clipboard": "Изображение скопировано в буфер обмена"
-  },
   "Image viewer": {
     "Image viewer": "Просмотр изображений"
   },
@@ -4343,6 +4839,9 @@
   "Import VPN": {
     "Import VPN": "Импортировать VPN"
   },
+  "In use": {
+    "In use": ""
+  },
   "Inactive display color": {
     "Inactive display color": "Цвет неактивных мониторов"
   },
@@ -4351,6 +4850,9 @@
   },
   "Include Flatpak updates": {
     "Include Flatpak updates": "Включить обновления Flatpak"
+  },
+  "Include cursor": {
+    "Include cursor": ""
   },
   "Include files in All tab": {
     "Include files in All tab": "Показывать файлы на вкладке «Все»"
@@ -4376,6 +4878,9 @@
   "Incorrect password - try again": {
     "Incorrect password - try again": "Неверный пароль — попробуйте снова"
   },
+  "Increase font size": {
+    "Increase font size": ""
+  },
   "Index centering": {
     "Index centering": "По среднему виджету"
   },
@@ -4393,6 +4898,9 @@
   },
   "Info": {
     "Info": "Информация"
+  },
+  "Infrastructure": {
+    "Infrastructure": ""
   },
   "Inherit": {
     "Inherit": "Наследовать"
@@ -4415,8 +4923,8 @@
   "Initial title": {
     "Initial title": "Исходный заголовок"
   },
-  "Initialised": {
-    "Initialised": "Инициализировано"
+  "Initialized": {
+    "Initialized": ""
   },
   "Injected palettes": {
     "Injected palettes": "Внешние палитры"
@@ -4466,14 +4974,17 @@
   "Install Plugin": {
     "Install Plugin": "Установить дополнение"
   },
-  "Install Theme": {
-    "Install Theme": "Установить тему"
-  },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "Установить цветовые темы из реестра тем DMS"
   },
+  "Install cursor theme": {
+    "Install cursor theme": ""
+  },
   "Install failed: %1": {
     "Install failed: %1": "Ошибка установки: %1"
+  },
+  "Install icon theme": {
+    "Install icon theme": ""
   },
   "Install plugin '%1' from the DMS registry?": {
     "Install plugin '%1' from the DMS registry?": "Установить дополнение «%1» из реестра DMS?"
@@ -4486,6 +4997,9 @@
   },
   "Install the %1 package for dynamic theming": {
     "Install the %1 package for dynamic theming": "Установите пакет %1 для динамического оформления"
+  },
+  "Install theme": {
+    "Install theme": ""
   },
   "Install theme '%1' from the DMS registry?": {
     "Install theme '%1' from the DMS registry?": "Установить тему «%1» из реестра DMS?"
@@ -4525,6 +5039,9 @@
   },
   "Intensity, color, light direction": {
     "Intensity, color, light direction": "Интенсивность, цвет, направление света"
+  },
+  "Interact with windows": {
+    "Interact with windows": ""
   },
   "Interface": {
     "Interface": "Интерфейс"
@@ -4570,6 +5087,18 @@
   },
   "Island": {
     "Island": "Остров"
+  },
+  "Island activities": {
+    "Island activities": ""
+  },
+  "Island summary": {
+    "Island summary": ""
+  },
+  "Island widgets": {
+    "Island widgets": ""
+  },
+  "Island widgets above the clock sit before it, the rest after it": {
+    "Island widgets above the clock sit before it, the rest after it": ""
   },
   "Isolate displays": {
     "Isolate displays": "Только окна с монитора дока"
@@ -4637,6 +5166,9 @@
   "Key combination": {
     "Key combination": "Сочетание клавиш"
   },
+  "Key style": {
+    "Key style": ""
+  },
   "Keybinds": {
     "Keybinds": "Сочетания клавиш"
   },
@@ -4675,6 +5207,9 @@
   },
   "LabWC website": {
     "LabWC website": "Сайт LabWC"
+  },
+  "Label": {
+    "Label": ""
   },
   "Label overrides": {
     "Label overrides": "Свои подписи раскладок"
@@ -4738,6 +5273,9 @@
   },
   "Last used on this screen": {
     "Last used on this screen": "Последний использованный на этом экране"
+  },
+  "Last week": {
+    "Last week": ""
   },
   "Latitude": {
     "Latitude": "Широта"
@@ -4820,11 +5358,26 @@
   "Left-handed": {
     "Left-handed": "Для левшей"
   },
+  "Legend": {
+    "Legend": ""
+  },
+  "Length of one animation cycle": {
+    "Length of one animation cycle": ""
+  },
   "Length padding": {
     "Length padding": "Отступы по концам панели"
   },
+  "Let activities tint their slot and highlight warnings and errors": {
+    "Let activities tint their slot and highlight warnings and errors": ""
+  },
+  "Let plugins and IPC clients show progress, timers and other live updates in the island": {
+    "Let plugins and IPC clients show progress, timers and other live updates in the island": ""
+  },
   "Level": {
     "Level": "Уровень заряда"
+  },
+  "Library": {
+    "Library": ""
   },
   "Light": {
     "Light": "Светлый"
@@ -4862,14 +5415,17 @@
   "Like your plugins": {
     "Like your plugins": "Похоже на ваши дополнения"
   },
-  "Limit": {
-    "Limit": "Лимит"
-  },
   "Limit set to %1%": {
     "Limit set to %1%": "Лимит установлен на %1%"
   },
+  "Limited connectivity": {
+    "Limited connectivity": ""
+  },
   "Line": {
     "Line": "Линия"
+  },
+  "Line synced": {
+    "Line synced": ""
   },
   "Line: %1": {
     "Line: %1": "Строка: %1"
@@ -4883,11 +5439,17 @@
   "Link copied": {
     "Link copied": "Ссылка скопирована"
   },
+  "Link negotiation": {
+    "Link negotiation": ""
+  },
   "Link your DMS settings so the login screen follows them.": {
     "Link your DMS settings so the login screen follows them.": "Свяжите настройки DMS с экраном входа, чтобы он использовал их."
   },
   "Link your DMS settings so the login screen follows them. Administrator access is required.": {
     "Link your DMS settings so the login screen follows them. Administrator access is required.": "Свяжите настройки DMS с экраном входа, чтобы он использовал их. Нужны права администратора."
+  },
+  "Link-local": {
+    "Link-local": ""
   },
   "Linked": {
     "Linked": "Настройки связаны"
@@ -4895,8 +5457,14 @@
   "Linked as a snapshot": {
     "Linked as a snapshot": "Используется копия настроек"
   },
+  "Linux": {
+    "Linux": ""
+  },
   "List": {
     "List": "Список"
+  },
+  "Listen port": {
+    "Listen port": ""
   },
   "Listening": {
     "Listening": ""
@@ -4907,14 +5475,23 @@
   "Lists workspaces from whichever display has focus": {
     "Lists workspaces from whichever display has focus": "Показывает рабочие пространства активного экрана."
   },
+  "Live activities": {
+    "Live activities": ""
+  },
   "Live activities that grow out of the bar": {
     "Live activities that grow out of the bar": "Интерактивные элементы, которые раскрываются на панели"
+  },
+  "Live activity": {
+    "Live activity": ""
   },
   "Lively palette with saturated accents.": {
     "Lively palette with saturated accents.": "Живая палитра с насыщенными акцентами."
   },
   "Load Average": {
     "Load Average": "Средняя загрузка"
+  },
+  "Loading": {
+    "Loading": ""
   },
   "Loading codecs...": {
     "Loading codecs...": "Загрузка кодеков..."
@@ -4970,6 +5547,12 @@
   "Locked": {
     "Locked": "На экране блокировки"
   },
+  "Log in": {
+    "Log in": ""
+  },
+  "Log in to network": {
+    "Log in to network": ""
+  },
   "Log out": {
     "Log out": "Выйти из системы"
   },
@@ -4985,8 +5568,23 @@
   "Long Text": {
     "Long Text": "Длинный текст"
   },
+  "Long break": {
+    "Long break": ""
+  },
+  "Long break duration": {
+    "Long break duration": ""
+  },
+  "Long break in %1": {
+    "Long break in %1": ""
+  },
   "Long press": {
     "Long press": "Долгое нажатие"
+  },
+  "Longer": {
+    "Longer": ""
+  },
+  "Longer titles scroll inside this width": {
+    "Longer titles scroll inside this width": ""
   },
   "Longitude": {
     "Longitude": "Долгота"
@@ -5009,6 +5607,9 @@
   "Lower display refresh rate on battery": {
     "Lower display refresh rate on battery": "Снижать частоту обновления экрана при работе от батареи"
   },
+  "Lower keeps up with faster scrolling but uses more CPU": {
+    "Lower keeps up with faster scrolling but uses more CPU": ""
+  },
   "Lower only if a mode fails for lack of bandwidth": {
     "Lower only if a mode fails for lack of bandwidth": ""
   },
@@ -5024,20 +5625,29 @@
   "Lyrics providers": {
     "Lyrics providers": "Источники текстов песен"
   },
+  "M3 Expressive motion sized by surface": {
+    "M3 Expressive motion sized by surface": ""
+  },
   "MAC address": {
     "MAC address": ""
   },
   "MIT License": {
     "MIT License": "Лицензия MIT"
   },
-  "MTU": {
-    "MTU": ""
+  "Mac": {
+    "Mac": ""
+  },
+  "Magic packet": {
+    "Magic packet": ""
   },
   "Magnification": {
     "Magnification": "Увеличение при наведении"
   },
   "Mail": {
     "Mail": "Почта"
+  },
+  "Main value": {
+    "Main value": ""
   },
   "Major page faults": {
     "Major page faults": ""
@@ -5047,6 +5657,15 @@
   },
   "Manage Registries": {
     "Manage Registries": "Управление реестрами"
+  },
+  "Manage all connections": {
+    "Manage all connections": ""
+  },
+  "Manage profiles": {
+    "Manage profiles": ""
+  },
+  "Manage themes": {
+    "Manage themes": ""
   },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "В соединённом режиме управляется рамкой"
@@ -5059,6 +5678,9 @@
   },
   "Managed by the primary PAM source": {
     "Managed by the primary PAM source": "Управляется основным источником PAM"
+  },
+  "Managed files": {
+    "Managed files": ""
   },
   "Mango Options": {
     "Mango Options": "Параметры Mango"
@@ -5132,11 +5754,17 @@
   "Match Criteria": {
     "Match Criteria": "Условия применения"
   },
+  "Match folder colors to theme": {
+    "Match folder colors to theme": ""
+  },
   "Match type": {
     "Match type": "Способ сравнения"
   },
   "Matches player identity or desktop file name, case-insensitive": {
     "Matches player identity or desktop file name, case-insensitive": "Сопоставляет с идентификатором плеера или именем desktop-файла без учёта регистра."
+  },
+  "Matches the current settings": {
+    "Matches the current settings": ""
   },
   "Material": {
     "Material": "Material"
@@ -5210,6 +5838,9 @@
   "Maximized and fullscreen": {
     "Maximized and fullscreen": "Развёрнутое и полноэкранное"
   },
+  "Maximum": {
+    "Maximum": ""
+  },
   "Maximum entries": {
     "Maximum entries": "Максимум записей"
   },
@@ -5224,6 +5855,9 @@
   },
   "Maximum pinned entries reached": {
     "Maximum pinned entries reached": "Достигнут лимит закреплённых записей"
+  },
+  "Maximum title width": {
+    "Maximum title width": ""
   },
   "Media / Launcher": {
     "Media / Launcher": "Плеер / запуск приложений"
@@ -5264,9 +5898,6 @@
   "Memory controller": {
     "Memory controller": ""
   },
-  "Memory graph": {
-    "Memory graph": "График использования памяти"
-  },
   "Memory usage": {
     "Memory usage": "Использование памяти"
   },
@@ -5275,6 +5906,21 @@
   },
   "Message Content": {
     "Message Content": "Содержимое сообщения"
+  },
+  "Meter": {
+    "Meter": ""
+  },
+  "Metered": {
+    "Metered": ""
+  },
+  "Method": {
+    "Method": ""
+  },
+  "Metric": {
+    "Metric": ""
+  },
+  "Metrics": {
+    "Metrics": ""
   },
   "Microphone": {
     "Microphone": "Микрофон"
@@ -5324,6 +5970,9 @@
   "Minimum workspaces": {
     "Minimum workspaces": "Минимум рабочих пространств"
   },
+  "Minutes": {
+    "Minutes": ""
+  },
   "Mirror display": {
     "Mirror display": "Дублировать экран"
   },
@@ -5362,6 +6011,9 @@
   },
   "Monitor": {
     "Monitor": "Монитор"
+  },
+  "Monitoring can keep it from sleeping": {
+    "Monitoring can keep it from sleeping": ""
   },
   "Monitoring off": {
     "Monitoring off": ""
@@ -5420,6 +6072,9 @@
   "Most Vivid": {
     "Most Vivid": "Самый яркий"
   },
+  "Most common": {
+    "Most common": ""
+  },
   "Most used apps": {
     "Most used apps": "Приложения по времени использования"
   },
@@ -5428,6 +6083,9 @@
   },
   "Motion blur": {
     "Motion blur": "Размытие в движении"
+  },
+  "Motion, density, scrollbars": {
+    "Motion, density, scrollbars": ""
   },
   "Mount": {
     "Mount": "Точка монтирования"
@@ -5444,6 +6102,9 @@
   "Mouse behavior": {
     "Mouse behavior": ""
   },
+  "Move notification popups below an open bar popout instead of covering it": {
+    "Move notification popups below an open bar popout instead of covering it": ""
+  },
   "Move out of scratchpad": {
     "Move out of scratchpad": "Вернуть из специального рабочего пространства"
   },
@@ -5455,6 +6116,12 @@
   },
   "Move workspace to this display": {
     "Move workspace to this display": ""
+  },
+  "Movement": {
+    "Movement": ""
+  },
+  "Moves an activity's icon to draw attention to it": {
+    "Moves an activity's icon to draw attention to it": ""
   },
   "Moves focus along with the column": {
     "Moves focus along with the column": "Переключается на рабочее пространство вместе с перемещаемой колонкой."
@@ -5485,12 +6152,6 @@
   },
   "Mute popups for %1": {
     "Mute popups for %1": "Отключить всплывающие уведомления: %1"
-  },
-  "Mute popups for %1 (1 hour)": {
-    "Mute popups for %1 (1 hour)": "Отключить всплывающие уведомления на 1 ч: %1"
-  },
-  "Mute popups for %1 (4 hours)": {
-    "Mute popups for %1 (4 hours)": "Отключить всплывающие уведомления на 4 ч: %1"
   },
   "Mute, ignore and priority rules per app": {
     "Mute, ignore and priority rules per app": "Отключение, игнорирование и приоритет уведомлений приложений"
@@ -5540,14 +6201,14 @@
   "Needs": {
     "Needs": "Зависимости"
   },
+  "Needs Plugin activities on and the workspace source shown": {
+    "Needs Plugin activities on and the workspace source shown": ""
+  },
   "Nested chip": {
     "Nested chip": "Вложенная плашка"
   },
   "Network": {
     "Network": "Сеть"
-  },
-  "Network Info": {
-    "Network Info": "Сведения о сети"
   },
   "Network Information": {
     "Network Information": "Сведения о сети"
@@ -5558,14 +6219,8 @@
   "Network download and upload speed display": {
     "Network download and upload speed display": "Скорость приёма и передачи данных по сети"
   },
-  "Network graph": {
-    "Network graph": "График сетевой активности"
-  },
   "Network speed monitor": {
     "Network speed monitor": "Скорость сети"
-  },
-  "Networks, saved networks, hotspot": {
-    "Networks, saved networks, hotspot": "Доступные и сохранённые сети, точка доступа"
   },
   "Neutral": {
     "Neutral": "Нейтральный"
@@ -5759,6 +6414,9 @@
   "No configurable settings": {
     "No configurable settings": "Нет доступных настроек"
   },
+  "No cursor theme found there": {
+    "No cursor theme found there": ""
+  },
   "No custom theme file": {
     "No custom theme file": "Файл темы не выбран"
   },
@@ -5815,6 +6473,9 @@
   },
   "No human user accounts found.": {
     "No human user accounts found.": "Учётные записи пользователей не найдены."
+  },
+  "No icon theme found there": {
+    "No icon theme found there": ""
   },
   "No info items": {
     "No info items": "Нет информационных сообщений"
@@ -5915,6 +6576,9 @@
   "No results found": {
     "No results found": "Ничего не найдено"
   },
+  "No room left on the dashboard": {
+    "No room left on the dashboard": ""
+  },
   "No round": {
     "No round": "Без скругления"
   },
@@ -5990,6 +6654,9 @@
   "No window rules configured": {
     "No window rules configured": "Правила окон не настроены"
   },
+  "No wireless devices available": {
+    "No wireless devices available": ""
+  },
   "No wobble": {
     "No wobble": "Без колебаний"
   },
@@ -6056,6 +6723,9 @@
   "Not linked": {
     "Not linked": "Настройки не связаны"
   },
+  "Not managed, set up from its page": {
+    "Not managed, set up from its page": ""
+  },
   "Not on click": {
     "Not on click": ""
   },
@@ -6067,6 +6737,9 @@
   },
   "Not shown on this bar, so its section widgets stay hidden": {
     "Not shown on this bar, so its section widgets stay hidden": "Боковые виджеты на этой панели не отображаются, поэтому виджеты секций остаются скрытыми"
+  },
+  "Not supported in Settings": {
+    "Not supported in Settings": ""
   },
   "Notch": {
     "Notch": "Вырез"
@@ -6155,6 +6828,12 @@
   "Off lets the compositor decorate DMS windows. Open windows update when reopened.": {
     "Off lets the compositor decorate DMS windows. Open windows update when reopened.": "Если выключено, окна DMS оформляет композитор. Изменения появятся после повторного открытия окон."
   },
+  "Off matches the bar's opacity": {
+    "Off matches the bar's opacity": ""
+  },
+  "Off switches show an X, on switches keep their check": {
+    "Off switches show an X, on switches keep their check": ""
+  },
   "Office": {
     "Office": "Офис"
   },
@@ -6179,6 +6858,12 @@
   "On button down": {
     "On button down": "Удерживая кнопку"
   },
+  "On change": {
+    "On change": ""
+  },
+  "On change shows the song title for a moment when the track changes": {
+    "On change shows the song title for a moment when the track changes": ""
+  },
   "On indefinitely": {
     "On indefinitely": "Включено бессрочно"
   },
@@ -6196,6 +6881,9 @@
   },
   "Once a week": {
     "Once a week": "Раз в неделю"
+  },
+  "Ongoing activities kept as small icons beside the island content. 0 hides them": {
+    "Ongoing activities kept as small icons beside the island content. 0 hides them": ""
   },
   "Online": {
     "Online": "В сети"
@@ -6215,11 +6903,17 @@
   "Only the main process of a system service can be restarted.": {
     "Only the main process of a system service can be restarted.": ""
   },
+  "Only themes in your own icon folder can be removed": {
+    "Only themes in your own icon folder can be removed": ""
+  },
   "Opacity": {
     "Opacity": "Непрозрачность"
   },
   "Opaque": {
     "Opaque": "Непрозрачный"
+  },
+  "Open Appearance": {
+    "Open Appearance": ""
   },
   "Open Frame": {
     "Open Frame": "Разомкнутая рамка"
@@ -6236,6 +6930,9 @@
   "Open a new note": {
     "Open a new note": "Открыть новую заметку"
   },
+  "Open and close": {
+    "Open and close": ""
+  },
   "Open as window": {
     "Open as window": "Открыть как окно"
   },
@@ -6250,6 +6947,9 @@
   },
   "Open folder": {
     "Open folder": "Открыть папку"
+  },
+  "Open in %1": {
+    "Open in %1": ""
   },
   "Open in terminal": {
     "Open in terminal": "Открыть в терминале"
@@ -6271,6 +6971,9 @@
   },
   "Open with": {
     "Open with": "Открыть с помощью"
+  },
+  "OpenSSL ciphers": {
+    "OpenSSL ciphers": ""
   },
   "Opening GitHub to remove the upvote": {
     "Opening GitHub to remove the upvote": "Открываем GitHub, чтобы отозвать голос"
@@ -6295,6 +6998,9 @@
   },
   "Operating system": {
     "Operating system": ""
+  },
+  "Operator permission needed": {
+    "Operator permission needed": ""
   },
   "Optional description": {
     "Optional description": "Необязательное описание"
@@ -6392,6 +7098,9 @@
   "Overflow button position": {
     "Overflow button position": "Расположение кнопки меню"
   },
+  "Overflow moves to the next page": {
+    "Overflow moves to the next page": ""
+  },
   "Overflow priority": {
     "Overflow priority": ""
   },
@@ -6400,6 +7109,9 @@
   },
   "Overlay": {
     "Overlay": "Оверлей"
+  },
+  "Overlay placement passes empty strip input through to windows": {
+    "Overlay placement passes empty strip input through to windows": ""
   },
   "Overridden by config": {
     "Overridden by config": "Переопределено конфигурацией"
@@ -6437,6 +7149,9 @@
   "PDF reader": {
     "PDF reader": "Просмотр PDF"
   },
+  "PEAP version": {
+    "PEAP version": ""
+  },
   "PID": {
     "PID": "PID"
   },
@@ -6460,6 +7175,9 @@
   },
   "Padding": {
     "Padding": "Внутренние отступы"
+  },
+  "Page %1 of %2": {
+    "Page %1 of %2": ""
   },
   "Page faults": {
     "Page faults": ""
@@ -6512,6 +7230,9 @@
   "Parents": {
     "Parents": ""
   },
+  "Partial apply": {
+    "Partial apply": ""
+  },
   "Partition table": {
     "Partition table": ""
   },
@@ -6554,9 +7275,6 @@
   "Path": {
     "Path": "Путь"
   },
-  "Path copied to clipboard": {
-    "Path copied to clipboard": "Путь скопирован в буфер обмена"
-  },
   "Pattern": {
     "Pattern": "Шаблон"
   },
@@ -6566,17 +7284,32 @@
   "Pause checks on battery": {
     "Pause checks on battery": "Не проверять обновления при питании от батареи"
   },
+  "Pause media during breaks": {
+    "Pause media during breaks": ""
+  },
   "Pause night mode while a fullscreen window has focus": {
     "Pause night mode while a fullscreen window has focus": "Приостанавливать ночной режим, пока активно полноэкранное окно."
   },
   "Pause night mode while one of these apps has focus": {
     "Pause night mode while one of these apps has focus": "Приостанавливать ночной режим, пока активно одно из этих приложений."
   },
+  "Pause video wallpaper on battery": {
+    "Pause video wallpaper on battery": ""
+  },
   "Paused": {
     "Paused": "Приостановлено"
   },
+  "Pauses playing media when a break starts and resumes it after": {
+    "Pauses playing media when a break starts and resumes it after": ""
+  },
   "Peak": {
     "Peak": ""
+  },
+  "Peers": {
+    "Peers": ""
+  },
+  "Pen": {
+    "Pen": ""
   },
   "Pending": {
     "Pending": "Ожидание"
@@ -6586,6 +7319,9 @@
   },
   "Pending Discharge": {
     "Pending Discharge": "Ожидает разрядки"
+  },
+  "Pentagon": {
+    "Pentagon": ""
   },
   "Per display": {
     "Per display": ""
@@ -6605,11 +7341,20 @@
   "Performance": {
     "Performance": "Производительность"
   },
+  "Permanent": {
+    "Permanent": ""
+  },
   "Permanently delete %1 item(s)? This cannot be undone.": {
     "Permanently delete %1 item(s)? This cannot be undone.": "Безвозвратно удалить содержимое корзины (элементов: %1)? Это действие нельзя отменить."
   },
   "Permission denied to set profile image.": {
     "Permission denied to set profile image.": "Недостаточно прав для установки изображения профиля."
+  },
+  "Persistent activity slots": {
+    "Persistent activity slots": ""
+  },
+  "Persistent keepalive": {
+    "Persistent keepalive": ""
   },
   "Petal": {
     "Petal": "Лепесток"
@@ -6620,8 +7365,8 @@
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "Выберите другой файловый менеджер в Настройки → Док → Корзина."
   },
-  "Pick an app from the list above or the dashboard tab": {
-    "Pick an app from the list above or the dashboard tab": "Выберите приложение в списке выше или на вкладке сводки."
+  "Pick an icon theme first": {
+    "Pick an icon theme first": ""
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "Выберите, на сколько приостановить уведомления"
@@ -6637,6 +7382,9 @@
   },
   "Pill": {
     "Pill": "Плашка"
+  },
+  "Pill shape": {
+    "Pill shape": ""
   },
   "Pills": {
     "Pills": "Плашки"
@@ -6683,6 +7431,9 @@
   "Playback": {
     "Playback": "Воспроизведение"
   },
+  "Playback controls": {
+    "Playback controls": ""
+  },
   "Playback error: %1": {
     "Playback error: %1": "Ошибка воспроизведения: %1"
   },
@@ -6704,6 +7455,9 @@
   "Playing audio": {
     "Playing audio": ""
   },
+  "Plays a sound when a break starts or ends": {
+    "Plays a sound when a break starts or ends": ""
+  },
   "Please wait...": {
     "Please wait...": "Пожалуйста, подождите…"
   },
@@ -6718,6 +7472,9 @@
   },
   "Plugin Source Code": {
     "Plugin Source Code": "Исходный код дополнения"
+  },
+  "Plugin activities": {
+    "Plugin activities": ""
   },
   "Plugin dependency missing": {
     "Plugin dependency missing": "Отсутствует зависимость дополнения"
@@ -6773,9 +7530,6 @@
   "Popouts": {
     "Popouts": "Всплывающие панели"
   },
-  "Popouts and modals use the main animation duration": {
-    "Popouts and modals use the main animation duration": "Для всплывающих панелей и модальных окон используется основная длительность анимации."
-  },
   "Popular": {
     "Popular": "Популярные"
   },
@@ -6830,6 +7584,12 @@
   "Possible override conflicts": {
     "Possible override conflicts": "Возможные конфликты назначений"
   },
+  "Postpones breaks while an app is fullscreen": {
+    "Postpones breaks while an app is fullscreen": ""
+  },
+  "Postpones breaks while the microphone is in use": {
+    "Postpones breaks while the microphone is in use": ""
+  },
   "Power": {
     "Power": "Питание"
   },
@@ -6869,14 +7629,23 @@
   "Power profiles": {
     "Power profiles": "Профили питания"
   },
+  "Power saving": {
+    "Power saving": ""
+  },
   "Power source": {
     "Power source": "Источник питания"
   },
   "Power-on time": {
     "Power-on time": ""
   },
+  "Pre-break warning": {
+    "Pre-break warning": ""
+  },
   "Pre-release": {
     "Pre-release": "Предварительный выпуск"
+  },
+  "Pre-shared key": {
+    "Pre-shared key": ""
   },
   "Precipitation": {
     "Precipitation": "Осадки"
@@ -6892,6 +7661,9 @@
   },
   "Presentation": {
     "Presentation": "Презентации"
+  },
+  "Preserve": {
+    "Preserve": ""
   },
   "Preserve split": {
     "Preserve split": "Сохранять направление разделения"
@@ -6911,6 +7683,9 @@
   "Press Enter and the audio system will restart to apply the change": {
     "Press Enter and the audio system will restart to apply the change": "Нажмите Enter, и аудиосистема перезапустится для применения изменений"
   },
+  "Press Enter or Space to capture. Off captures when the mouse is released.": {
+    "Press Enter or Space to capture. Off captures when the mouse is released.": ""
+  },
   "Press key...": {
     "Press key...": "Нажмите нужные клавиши…"
   },
@@ -6922,6 +7697,21 @@
   },
   "Preview": {
     "Preview": "Предпросмотр"
+  },
+  "Preview duration": {
+    "Preview duration": ""
+  },
+  "Preview fullscreen break": {
+    "Preview fullscreen break": ""
+  },
+  "Preview pre-break warning": {
+    "Preview pre-break warning": ""
+  },
+  "Preview, install and remove cursor themes": {
+    "Preview, install and remove cursor themes": ""
+  },
+  "Preview, install and remove icon themes": {
+    "Preview, install and remove icon themes": ""
   },
   "Preview: %1": {
     "Preview: %1": "Предпросмотр: %1"
@@ -6995,6 +7785,9 @@
   "Private Key Password": {
     "Private Key Password": "Пароль приватного ключа"
   },
+  "Private key": {
+    "Private key": ""
+  },
   "Process": {
     "Process": ""
   },
@@ -7049,6 +7842,9 @@
   "Profile on battery": {
     "Profile on battery": "Профиль при работе от батареи"
   },
+  "Profile picker": {
+    "Profile picker": ""
+  },
   "Profile saved: %1": {
     "Profile saved: %1": "Профиль сохранён: %1"
   },
@@ -7063,6 +7859,12 @@
   },
   "Protocol": {
     "Protocol": "Протокол"
+  },
+  "Public key": {
+    "Public key": ""
+  },
+  "Pulse": {
+    "Pulse": ""
   },
   "Pulse animation": {
     "Pulse animation": "Пульсация индикатора"
@@ -7109,6 +7911,9 @@
   "Quick tiles": {
     "Quick tiles": "Группа плиток"
   },
+  "Quick with a slight bounce on movement": {
+    "Quick with a slight bounce on movement": ""
+  },
   "Quit": {
     "Quit": ""
   },
@@ -7117,6 +7922,9 @@
   },
   "Quit or restart": {
     "Quit or restart": ""
+  },
+  "R": {
+    "R": ""
   },
   "Radius": {
     "Radius": "Радиус"
@@ -7147,6 +7955,9 @@
   },
   "Reach local network devices while using an exit node": {
     "Reach local network devices while using an exit node": "Доступ к устройствам локальной сети при использовании выходного узла"
+  },
+  "Read": {
+    "Read": ""
   },
   "Read the blog post": {
     "Read the blog post": "Прочитать запись в блоге"
@@ -7220,8 +8031,20 @@
   "Record app usage and past queries. Turning this off clears what is stored.": {
     "Record app usage and past queries. Turning this off clears what is stored.": "Сохраняет историю запуска приложений и поисковых запросов. При отключении удаляет сохранённую историю."
   },
+  "Rectangle": {
+    "Rectangle": ""
+  },
   "Red": {
     "Red": "Красный"
+  },
+  "Redact": {
+    "Redact": ""
+  },
+  "Redo": {
+    "Redo": ""
+  },
+  "Redraws only what changed on screen": {
+    "Redraws only what changed on screen": ""
   },
   "Reduce motion": {
     "Reduce motion": "Уменьшить анимацию"
@@ -7313,14 +8136,29 @@
   "Remove \"%1\" from the %2 group?": {
     "Remove \"%1\" from the %2 group?": "Удалить «%1» из группы %2?"
   },
+  "Remove '%1' from your icon folder?": {
+    "Remove '%1' from your icon folder?": ""
+  },
   "Remove Shortcut?": {
     "Remove Shortcut?": "Удалить сочетание клавиш?"
   },
   "Remove admin": {
     "Remove admin": "Убрать права администратора"
   },
+  "Remove all shortcuts": {
+    "Remove all shortcuts": ""
+  },
   "Remove condition": {
     "Remove condition": "Удалить условие"
+  },
+  "Remove cursor theme": {
+    "Remove cursor theme": ""
+  },
+  "Remove every global shortcut %1 has registered?": {
+    "Remove every global shortcut %1 has registered?": ""
+  },
+  "Remove from folder": {
+    "Remove from folder": ""
   },
   "Remove from recent colors": {
     "Remove from recent colors": "Удалить из недавних цветов"
@@ -7330,6 +8168,12 @@
   },
   "Remove greeter login access": {
     "Remove greeter login access": "Отозвать доступ к экрану входа"
+  },
+  "Remove icon theme": {
+    "Remove icon theme": ""
+  },
+  "Remove its include from your compositor config by hand.": {
+    "Remove its include from your compositor config by hand.": ""
   },
   "Remove match": {
     "Remove match": "Удалить условие"
@@ -7358,6 +8202,9 @@
   "Rename Workspace": {
     "Rename Workspace": "Переименовать рабочее пространство"
   },
+  "Render control": {
+    "Render control": ""
+  },
   "Renderer": {
     "Renderer": "Отрисовка текста"
   },
@@ -7382,14 +8229,29 @@
   "Repeats while the key is held": {
     "Repeats while the key is held": "Действие повторяется, пока клавиша удерживается."
   },
+  "Replace": {
+    "Replace": ""
+  },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "Заменяет подпись раскладки своим текстом, например «am-phonetic-alt» → «am»."
+  },
+  "Replace cursor theme": {
+    "Replace cursor theme": ""
+  },
+  "Replace icon theme": {
+    "Replace icon theme": ""
+  },
+  "Replace settings of profile \"%1\"?": {
+    "Replace settings of profile \"%1\"?": ""
   },
   "Replacement": {
     "Replacement": "Замена"
   },
   "Report": {
     "Report": "Отчёт"
+  },
+  "Required": {
+    "Required": ""
   },
   "Required plugin: %1": {
     "Required plugin: %1": "Требуется плагин: %1"
@@ -7436,6 +8298,9 @@
   "Reset Size": {
     "Reset Size": "Сбросить размер"
   },
+  "Reset to %1": {
+    "Reset to %1": ""
+  },
   "Reset to default": {
     "Reset to default": "Восстановить значения по умолчанию"
   },
@@ -7472,17 +8337,26 @@
   "Resume": {
     "Resume": "Продолжить"
   },
+  "Resume drawing": {
+    "Resume drawing": ""
+  },
   "Retention": {
     "Retention": "Срок хранения"
   },
   "Retry": {
     "Retry": "Повторить"
   },
+  "Reuses the compiled interface from the last start": {
+    "Reuses the compiled interface from the last start": ""
+  },
   "Reverse scroll direction": {
     "Reverse scroll direction": "Обратное направление прокрутки"
   },
   "Revert": {
     "Revert": "Отменить изменения"
+  },
+  "Revision": {
+    "Revision": ""
   },
   "Right": {
     "Right": "Справа"
@@ -7535,8 +8409,17 @@
   "Rounded": {
     "Rounded": "Скруглённые"
   },
+  "Rounded screen corners": {
+    "Rounded screen corners": ""
+  },
+  "Rounded square": {
+    "Rounded square": ""
+  },
   "Route Bluetooth headset controls to the active DMS media player": {
     "Route Bluetooth headset controls to the active DMS media player": "Кнопки Bluetooth-гарнитуры управляют активным плеером DMS."
+  },
+  "Routes": {
+    "Routes": ""
   },
   "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": {
     "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": ""
@@ -7574,6 +8457,9 @@
   "Run DMS templates": {
     "Run DMS templates": "Применять шаблоны DMS"
   },
+  "Run Tailscale SSH server": {
+    "Run Tailscale SSH server": ""
+  },
   "Run a program (e.g., firefox, kitty)": {
     "Run a program (e.g., firefox, kitty)": "Запустить программу (например, firefox, kitty)"
   },
@@ -7582,6 +8468,9 @@
   },
   "Run an external command on each wallpaper change and merge its JSON palette into %1 under a namespace, so templates can use e.g. %2. The command receives the wallpaper as %3 and the mode as %4.": {
     "Run an external command on each wallpaper change and merge its JSON palette into %1 under a namespace, so templates can use e.g. %2. The command receives the wallpaper as %3 and the mode as %4.": "При каждой смене обоев запускается внешняя команда. Её палитра в формате JSON добавляется в %1 в указанном пространстве имён, чтобы шаблоны могли обращаться к цветам, например через %2. Команда получает путь к обоям через %3 и режим оформления через %4."
+  },
+  "Run as exit node": {
+    "Run as exit node": ""
   },
   "Run full sync": {
     "Run full sync": "Выполнить полную синхронизацию"
@@ -7607,11 +8496,17 @@
   "Runs in a terminal.": {
     "Runs in a terminal.": "Обновление выполняется в терминале."
   },
+  "Runs past the end": {
+    "Runs past the end": ""
+  },
   "Runs programs on your computer": {
     "Runs programs on your computer": "Запускает программы на компьютере"
   },
   "Runs shell commands": {
     "Runs shell commands": "Выполняет команды оболочки"
+  },
+  "Runtime": {
+    "Runtime": ""
   },
   "S": {
     "S": "Ю"
@@ -7627,9 +8522,6 @@
   },
   "SE": {
     "SE": "ЮВ"
-  },
-  "SSID": {
-    "SSID": "SSID"
   },
   "SW": {
     "SW": "ЮЗ"
@@ -7664,8 +8556,17 @@
   "Save credentials": {
     "Save credentials": "Сохранить учётные данные"
   },
+  "Save location, format, capture behavior": {
+    "Save location, format, capture behavior": ""
+  },
   "Save password": {
     "Save password": "Сохранить пароль"
+  },
+  "Save permanently": {
+    "Save permanently": ""
+  },
+  "Save to file": {
+    "Save to file": ""
   },
   "Save your work first. Open apps will close.": {
     "Save your work first. Open apps will close.": "Сначала сохраните работу. Открытые приложения будут закрыты."
@@ -7690,6 +8591,9 @@
   },
   "Saves its state": {
     "Saves its state": "Сохраняет своё состояние"
+  },
+  "Saving": {
+    "Saving": ""
   },
   "Saving...": {
     "Saving...": "Сохранение..."
@@ -7733,11 +8637,17 @@
   "Screen time": {
     "Screen time": "Экранное время"
   },
+  "Screen time & limits": {
+    "Screen time & limits": ""
+  },
   "Screen time and app limits": {
     "Screen time and app limits": "Экранное время и ограничения приложений"
   },
   "Screen time history": {
     "Screen time history": "История экранного времени"
+  },
+  "Screenshot": {
+    "Screenshot": ""
   },
   "Screenshot unavailable": {
     "Screenshot unavailable": "Скриншот недоступен"
@@ -7751,8 +8661,26 @@
   "Scroll GitHub": {
     "Scroll GitHub": "GitHub Scroll"
   },
+  "Scroll capture interval": {
+    "Scroll capture interval": ""
+  },
+  "Scroll in the empty space next to the island and satellite widgets": {
+    "Scroll in the empty space next to the island and satellite widgets": ""
+  },
+  "Scroll in the gap between the bar and the display edge": {
+    "Scroll in the gap between the bar and the display edge": ""
+  },
+  "Scroll lyrics": {
+    "Scroll lyrics": ""
+  },
   "Scroll method": {
     "Scroll method": "Способ прокрутки"
+  },
+  "Scroll on empty strip": {
+    "Scroll on empty strip": ""
+  },
+  "Scroll shadows": {
+    "Scroll shadows": ""
   },
   "Scroll song title": {
     "Scroll song title": "Прокручивать название песни"
@@ -7780,6 +8708,9 @@
   },
   "Search devices...": {
     "Search devices...": "Поиск устройств..."
+  },
+  "Search domains": {
+    "Search domains": ""
   },
   "Search or press a shortcut...": {
     "Search or press a shortcut...": "Введите запрос или нажмите сочетание клавиш…"
@@ -7862,14 +8793,14 @@
   "Select": {
     "Select": "Выбрать"
   },
+  "Select All": {
+    "Select All": ""
+  },
   "Select Application": {
     "Select Application": "Выбор приложения"
   },
   "Select Custom Theme": {
     "Select Custom Theme": "Выбор пользовательской темы"
-  },
-  "Select Dock Launcher Logo": {
-    "Select Dock Launcher Logo": "Выбрать логотип лаунчера дока"
   },
   "Select Dot Icon": {
     "Select Dot Icon": ""
@@ -7916,6 +8847,9 @@
   "Select network": {
     "Select network": "Выберите сеть"
   },
+  "Select settings to import": {
+    "Select settings to import": ""
+  },
   "Selected image file not found.": {
     "Selected image file not found.": "Выбранный файл изображения не найден."
   },
@@ -7943,9 +8877,6 @@
   "Separate light and dark": {
     "Separate light and dark": "Разные обои для светлой и тёмной тем"
   },
-  "Separate light and dark themes": {
-    "Separate light and dark themes": "Разные наборы значков для светлой и тёмной тем"
-  },
   "Separate per display": {
     "Separate per display": "Свои обои для каждого экрана"
   },
@@ -7961,6 +8892,9 @@
   "Server": {
     "Server": "Сервер"
   },
+  "Server is not verified without a CA certificate": {
+    "Server is not verified without a CA certificate": ""
+  },
   "Service": {
     "Service": ""
   },
@@ -7973,6 +8907,9 @@
   "Session switching requires loginctl/elogind": {
     "Session switching requires loginctl/elogind": "Для переключения сеансов требуется loginctl/elogind"
   },
+  "Set by activity": {
+    "Set by activity": ""
+  },
   "Set custom device name": {
     "Set custom device name": "Задать название устройства"
   },
@@ -7984,9 +8921,6 @@
   },
   "Set custom names for your audio output devices": {
     "Set custom names for your audio output devices": "Задайте свои названия устройствам вывода звука"
-  },
-  "Set limit": {
-    "Set limit": "Задать лимит"
   },
   "Set notification rules": {
     "Set notification rules": "Настроить правила уведомлений"
@@ -8024,6 +8958,9 @@
   "Setup": {
     "Setup": "Настроить"
   },
+  "Shaded icons": {
+    "Shaded icons": ""
+  },
   "Shadow": {
     "Shadow": "Тень"
   },
@@ -8032,6 +8969,9 @@
   },
   "Shadows": {
     "Shadows": "Тени"
+  },
+  "Shape of the album cover in the pill": {
+    "Shape of the album cover in the pill": ""
   },
   "Shapes use the %1 theme's colors": {
     "Shapes use the %1 theme's colors": "Фигуры используют цвета темы «%1»"
@@ -8051,8 +8991,14 @@
   "Shared shortcuts": {
     "Shared shortcuts": "Общие сочетания клавиш"
   },
+  "Sheet": {
+    "Sheet": ""
+  },
   "Shell": {
     "Shell": "Оболочка"
+  },
+  "Shell animations": {
+    "Shell animations": ""
   },
   "Shift+Enter to copy": {
     "Shift+Enter to copy": "Shift+Enter для копирования"
@@ -8063,11 +9009,29 @@
   "Short": {
     "Short": "Краткий"
   },
+  "Short break": {
+    "Short break": ""
+  },
+  "Short break duration": {
+    "Short break duration": ""
+  },
+  "Short break in %1": {
+    "Short break in %1": ""
+  },
+  "Short break interval": {
+    "Short break interval": ""
+  },
+  "Short breaks before long break": {
+    "Short breaks before long break": ""
+  },
   "Shortcut": {
     "Shortcut": "Сочетание клавиш"
   },
   "Shortcut (%1)": {
     "Shortcut (%1)": "Сочетание клавиш (%1)"
+  },
+  "Shortcut hints": {
+    "Shortcut hints": ""
   },
   "Shortcuts": {
     "Shortcuts": "Сочетания клавиш"
@@ -8075,11 +9039,17 @@
   "Shortcuts (%1)": {
     "Shortcuts (%1)": "Сочетания клавиш (%1)"
   },
+  "Shortcuts apps use from any window": {
+    "Shortcuts apps use from any window": ""
+  },
   "Shortcuts, keyboard, mouse": {
     "Shortcuts, keyboard, mouse": "Сочетания клавиш, клавиатура, мышь"
   },
   "Shortens the bar at both ends": {
     "Shortens the bar at both ends": "Уменьшает длину панели с обоих концов."
+  },
+  "Shorter": {
+    "Shorter": ""
   },
   "Show": {
     "Show": "Показать"
@@ -8090,8 +9060,8 @@
   "Show AM/PM": {
     "Show AM/PM": ""
   },
-  "Show I/O": {
-    "Show I/O": "Показывать чтение и запись"
+  "Show Edit widgets in app context menu": {
+    "Show Edit widgets in app context menu": ""
   },
   "Show Line Numbers": {
     "Show Line Numbers": "Показывать номера строк"
@@ -8104,6 +9074,18 @@
   },
   "Show all tags": {
     "Show all tags": "Показывать все теги"
+  },
+  "Show an icon and title in the island; keep the original notification in the notification center": {
+    "Show an icon and title in the island; keep the original notification in the notification center": ""
+  },
+  "Show app descriptions": {
+    "Show app descriptions": ""
+  },
+  "Show app icons": {
+    "Show app icons": ""
+  },
+  "Show app name": {
+    "Show app name": ""
   },
   "Show apps": {
     "Show apps": "Показывать приложения"
@@ -8189,6 +9171,9 @@
   "Show mount path": {
     "Show mount path": "Показывать путь монтирования"
   },
+  "Show notification": {
+    "Show notification": ""
+  },
   "Show occupied only": {
     "Show occupied only": "Только занятые пространства"
   },
@@ -8203,6 +9188,9 @@
   },
   "Show on overview only": {
     "Show on overview only": "Показывать только в обзоре"
+  },
+  "Show on/off indicators": {
+    "Show on/off indicators": ""
   },
   "Show package source badges": {
     "Show package source badges": "Показывать источник установки"
@@ -8228,6 +9216,9 @@
   "Show restart DMS": {
     "Show restart DMS": "Показывать перезапуск DMS"
   },
+  "Show running apps": {
+    "Show running apps": ""
+  },
   "Show scratchpads": {
     "Show scratchpads": "Показывать специальные пространства"
   },
@@ -8249,17 +9240,14 @@
   "Show switch user": {
     "Show switch user": "Показывать смену пользователя"
   },
-  "Show temperature": {
-    "Show temperature": "Показывать температуру"
-  },
   "Show the battery briefly when power is connected or removed": {
     "Show the battery briefly when power is connected or removed": "Ненадолго показывать батарею при подключении или отключении питания"
   },
   "Show the text being composed inside the app instead of the candidate window": {
     "Show the text being composed inside the app instead of the candidate window": ""
   },
-  "Show trend": {
-    "Show trend": "Показывать график"
+  "Show time zone": {
+    "Show time zone": ""
   },
   "Show upgrade in a window": {
     "Show upgrade in a window": "Показывать обновление в окне"
@@ -8278,6 +9266,12 @@
   },
   "Show window": {
     "Show window": "Показать окно"
+  },
+  "Show window title": {
+    "Show window title": ""
+  },
+  "Show workspace changes in the island instead of the regular OSD": {
+    "Show workspace changes in the island instead of the regular OSD": ""
   },
   "Shown only while the microphone, camera or screen sharing is in use": {
     "Shown only while the microphone, camera or screen sharing is in use": "Показывается только при использовании микрофона, камеры или демонстрации экрана"
@@ -8345,6 +9339,9 @@
   "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": {
     "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": "Не запрашивать пароль на экране входа после загрузки, пока вы не выйдете из системы. Пароль на экране блокировки запрашивается как обычно. Начнёт действовать после синхронизации и следующей перезагрузки."
   },
+  "Skipped": {
+    "Skipped": ""
+  },
   "Slanted": {
     "Slanted": "Наклонная"
   },
@@ -8360,6 +9357,9 @@
   "Slots used": {
     "Slots used": ""
   },
+  "Slowdown": {
+    "Slowdown": ""
+  },
   "Small": {
     "Small": "Маленький"
   },
@@ -8372,6 +9372,12 @@
   "Smart split": {
     "Smart split": "Разделение по указателю"
   },
+  "Smart suppression": {
+    "Smart suppression": ""
+  },
+  "Smart suppression, sound and media": {
+    "Smart suppression, sound and media": ""
+  },
   "Smartcard Authentication": {
     "Smartcard Authentication": "Аутентификация по смарт-карте"
   },
@@ -8383,6 +9389,12 @@
   },
   "Snap": {
     "Snap": "Привязывать к краям"
+  },
+  "Snooze": {
+    "Snooze": ""
+  },
+  "Snoozed": {
+    "Snoozed": ""
   },
   "Snow": {
     "Snow": "Снег"
@@ -8426,6 +9438,9 @@
   "Sound & media": {
     "Sound & media": "Звук и медиа"
   },
+  "Sound alerts": {
+    "Sound alerts": ""
+  },
   "Sound theme": {
     "Sound theme": "Звуковая тема"
   },
@@ -8440,6 +9455,12 @@
   },
   "Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.": {
     "Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.": "Источники плагинов и тем. Реестры представляют собой git-репозитории с каталогом plugins/ или themes/."
+  },
+  "Space reserved for editing\nFinish to apply the selected height.": {
+    "Space reserved for editing\nFinish to apply the selected height.": ""
+  },
+  "Space reserved for stable page height": {
+    "Space reserved for stable page height": ""
   },
   "Space-separated; {image} and {mode} are substituted": {
     "Space-separated; {image} and {mode} are substituted": "Разделяйте пробелами; вместо {image} и {mode} подставляются путь к обоям и режим оформления."
@@ -8467,6 +9488,9 @@
   },
   "Speed, scrolling, tap to click": {
     "Speed, scrolling, tap to click": "Скорость, прокрутка, клик касанием"
+  },
+  "Spin": {
+    "Spin": ""
   },
   "Spin-up time": {
     "Spin-up time": ""
@@ -8510,8 +9534,14 @@
   "Square": {
     "Square": "Прямые"
   },
+  "Squircle": {
+    "Squircle": ""
+  },
   "Stable": {
     "Stable": "Стабильный"
+  },
+  "Stable privacy": {
+    "Stable privacy": ""
   },
   "Stack": {
     "Stack": "Стек"
@@ -8552,8 +9582,17 @@
   "Startup Behavior": {
     "Startup Behavior": "При запуске"
   },
+  "Startup cache": {
+    "Startup cache": ""
+  },
   "State": {
     "State": "Состояние"
+  },
+  "Statistics": {
+    "Statistics": ""
+  },
+  "Statistics & testing": {
+    "Statistics & testing": ""
   },
   "Stay awake with the lid closed": {
     "Stay awake with the lid closed": ""
@@ -8564,11 +9603,20 @@
   "Stays visible while the workspace has no windows": {
     "Stays visible while the workspace has no windows": "Панель остаётся видимой, пока в рабочем пространстве нет окон."
   },
+  "Stock %1 animations": {
+    "Stock %1 animations": ""
+  },
   "Stop": {
     "Stop": "Остановить"
   },
   "Stop ignoring %1": {
     "Stop ignoring %1": "Прекратить игнорирование %1"
+  },
+  "Stop managing": {
+    "Stop managing": ""
+  },
+  "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": {
+    "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": ""
   },
   "Stopped": {
     "Stopped": "Остановлено"
@@ -8578,6 +9626,9 @@
   },
   "Stopping": {
     "Stopping": "Останавливается"
+  },
+  "Stopping...": {
+    "Stopping...": ""
   },
   "Stops syncing your DMS settings to the greeter. Set up links them again.": {
     "Stops syncing your DMS settings to the greeter. Set up links them again.": "Прекращает синхронизацию настроек DMS с экраном входа. Чтобы возобновить её, нажмите «Настроить»."
@@ -8600,11 +9651,23 @@
   "Style, search, hidden apps": {
     "Style, search, hidden apps": "Внешний вид, поиск, скрытые приложения"
   },
+  "Style, speed, bounce": {
+    "Style, speed, bounce": ""
+  },
   "Styles outside of Default use more GPU": {
     "Styles outside of Default use more GPU": "Стили, кроме стандартного, сильнее нагружают ГП."
   },
+  "Subnet routes": {
+    "Subnet routes": ""
+  },
   "Success": {
     "Success": "Успех"
+  },
+  "Suffix": {
+    "Suffix": ""
+  },
+  "Summarize matching notifications": {
+    "Summarize matching notifications": ""
   },
   "Summary": {
     "Summary": "Заголовок"
@@ -8618,6 +9681,9 @@
   "Sun": {
     "Sun": "Солнце"
   },
+  "Sunny": {
+    "Sunny": ""
+  },
   "Sunrise": {
     "Sunrise": "Восход"
   },
@@ -8630,8 +9696,14 @@
   "Suppress duplicates": {
     "Suppress duplicates": "Не показывать повторы"
   },
+  "Suppress during meetings": {
+    "Suppress during meetings": ""
+  },
   "Suppress events": {
     "Suppress events": "Подавление событий"
+  },
+  "Suppress in fullscreen": {
+    "Suppress in fullscreen": ""
   },
   "Surface": {
     "Surface": "Поверхность"
@@ -8687,6 +9759,9 @@
   "Switch between display configurations": {
     "Switch between display configurations": "Переключение между конфигурациями дисплеев"
   },
+  "Switch between saved setups": {
+    "Switch between saved setups": ""
+  },
   "Switch between the first input method and the active one": {
     "Switch between the first input method and the active one": ""
   },
@@ -8699,6 +9774,12 @@
   "Switches to power saver at the low battery threshold": {
     "Switches to power saver at the low battery threshold": "Включает экономию энергии при достижении порога низкого заряда"
   },
+  "Switches workspaces": {
+    "Switches workspaces": ""
+  },
+  "Switches workspaces (reversed)": {
+    "Switches workspaces (reversed)": ""
+  },
   "Switching to the current workspace returns to the previous one": {
     "Switching to the current workspace returns to the previous one": ""
   },
@@ -8707,6 +9788,9 @@
   },
   "Sync": {
     "Sync": "Синхронизировать"
+  },
+  "Sync changes to this profile": {
+    "Sync changes to this profile": ""
   },
   "Sync completed successfully.": {
     "Sync completed successfully.": "Синхронизация завершена успешно."
@@ -8720,14 +9804,14 @@
   "Sync needs sudo authentication. Opening terminal so you can use password or fingerprint.": {
     "Sync needs sudo authentication. Opening terminal so you can use password or fingerprint.": "Для синхронизации нужно подтвердить права через sudo. Открывается терминал для ввода пароля или сканирования отпечатка пальца."
   },
-  "Sync popouts and modals": {
-    "Sync popouts and modals": "Общая длительность анимации"
-  },
   "Sync position across displays": {
     "Sync position across displays": "Одинаковое положение на всех мониторах"
   },
   "Sync with portal": {
     "Sync with portal": "Синхронизировать с порталом"
+  },
+  "Synchronized": {
+    "Synchronized": ""
   },
   "Syncing...": {
     "Syncing...": "Синхронизация..."
@@ -8786,9 +9870,6 @@
   "Systemd unit": {
     "Systemd unit": ""
   },
-  "TRIM": {
-    "TRIM": ""
-  },
   "Tab": {
     "Tab": "Вкладка"
   },
@@ -8828,6 +9909,9 @@
   "Tailscale not available": {
     "Tailscale not available": "Tailscale недоступен"
   },
+  "Take screenshot": {
+    "Take screenshot": ""
+  },
   "Tap and drag": {
     "Tap and drag": "Перетаскивание касанием"
   },
@@ -8843,6 +9927,9 @@
   "Teal": {
     "Teal": "Бирюзовый"
   },
+  "Temp": {
+    "Temp": ""
+  },
   "Temperature": {
     "Temperature": "Температура"
   },
@@ -8855,20 +9942,23 @@
   "Terminal fallback failed. Install one of the supported terminal emulators or run '%1' manually.": {
     "Terminal fallback failed. Install one of the supported terminal emulators or run '%1' manually.": "Не удалось открыть резервный терминал. Установите один из поддерживаемых эмуляторов терминала или выполните «%1» вручную."
   },
-  "Terminal fallback opened. Complete authentication there; it will close automatically when done.": {
-    "Terminal fallback opened. Complete authentication there; it will close automatically when done.": "Открыт резервный терминал. Подтвердите права в нём; после завершения он закроется автоматически."
-  },
   "Terminal opened. Complete authentication there; it will close automatically when done.": {
     "Terminal opened. Complete authentication there; it will close automatically when done.": "Открыт терминал. Подтвердите права в нём; после завершения он закроется автоматически."
   },
   "Terminals always dark": {
     "Terminals always dark": "Всегда тёмная тема в терминалах"
   },
+  "Terminals and file managers paste the saved file": {
+    "Terminals and file managers paste the saved file": ""
+  },
   "Tertiary": {
     "Tertiary": "Третичный"
   },
   "Tertiary Container": {
     "Tertiary Container": "Контейнер третичного цвета"
+  },
+  "Test alert sound": {
+    "Test alert sound": ""
   },
   "Test connection": {
     "Test connection": "Проверить подключение"
@@ -8878,6 +9968,9 @@
   },
   "Test page sent to printer": {
     "Test page sent to printer": "Тестовая страница отправлена на принтер"
+  },
+  "Testing & preview": {
+    "Testing & preview": ""
   },
   "Testing...": {
     "Testing...": "Проверка..."
@@ -8890,6 +9983,9 @@
   },
   "Text editor": {
     "Text editor": "Текстовый редактор"
+  },
+  "Text rendering": {
+    "Text rendering": ""
   },
   "Text style": {
     "Text style": "Стиль текста"
@@ -8909,8 +10005,8 @@
   "The Island takes its place on this bar": {
     "The Island takes its place on this bar": "На этой панели место секции занимает «Остров»"
   },
-  "The WiFi adapter could not start access point mode.": {
-    "The WiFi adapter could not start access point mode.": "Адаптер Wi-Fi не смог запустить режим точки доступа."
+  "The Wi-Fi adapter could not start access point mode.": {
+    "The Wi-Fi adapter could not start access point mode.": ""
   },
   "The arrow points in the direction the wind is blowing. The label shows where it comes from.": {
     "The arrow points in the direction the wind is blowing. The label shows where it comes from.": "Стрелка указывает, куда дует ветер. Подпись показывает, откуда он дует."
@@ -8954,6 +10050,9 @@
   "The login screen stops following your DMS theme, wallpaper, widgets and settings. greetd, authentication and other users are not affected.": {
     "The login screen stops following your DMS theme, wallpaper, widgets and settings. greetd, authentication and other users are not affected.": "Экран входа перестанет использовать вашу тему, обои, виджеты и настройки DMS. Это не затронет greetd, аутентификацию и других пользователей."
   },
+  "The new profile uses your current settings for the groups selected below": {
+    "The new profile uses your current settings for the groups selected below": ""
+  },
   "The next enabled provider is used when one fails.": {
     "The next enabled provider is used when one fails.": ""
   },
@@ -8987,6 +10086,12 @@
   "Theme color": {
     "Theme color": "Цвет темы"
   },
+  "Theme color behind the collapsed island": {
+    "Theme color behind the collapsed island": ""
+  },
+  "Theme color behind the expanded island": {
+    "Theme color behind the expanded island": ""
+  },
   "Theme colors come from this display's wallpaper": {
     "Theme colors come from this display's wallpaper": "Цвета темы берутся из обоев этого экрана."
   },
@@ -9002,8 +10107,8 @@
   "Theme, light and dark, matugen": {
     "Theme, light and dark, matugen": "Темы, светлый и тёмный режимы, matugen"
   },
-  "Theme, palette, dark mode": {
-    "Theme, palette, dark mode": "Оформление, палитра, тёмная тема"
+  "Themed": {
+    "Themed": ""
   },
   "Themes": {
     "Themes": "Темы"
@@ -9026,11 +10131,20 @@
   "Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.": {
     "Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.": "Сторонние дополнения созданы сообществом и не имеют официальной поддержки %1.\n\nЭти дополнения могут угрожать безопасности и конфиденциальности. Устанавливайте их на свой страх и риск."
   },
+  "This Wi-Fi adapter can't host a WPA3 hotspot. Use WPA2.": {
+    "This Wi-Fi adapter can't host a WPA3 hotspot. Use WPA2.": ""
+  },
   "This bar is the Island": {
     "This bar is the Island": "Эта панель уже использует макет «Остров»"
   },
   "This bind is overridden by %1": {
     "This bind is overridden by %1": "Это сочетание заменено настройками из %1"
+  },
+  "This command has options the editor doesn't manage, so edit them in your config file": {
+    "This command has options the editor doesn't manage, so edit them in your config file": ""
+  },
+  "This connection is temporary and is lost on reboot.": {
+    "This connection is temporary and is lost on reboot.": ""
   },
   "This device": {
     "This device": "Это устройство"
@@ -9055,6 +10169,9 @@
   },
   "This system was not started in UEFI mode": {
     "This system was not started in UEFI mode": "Система загружена в режиме без UEFI"
+  },
+  "This week": {
+    "This week": ""
   },
   "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": {
     "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": "Этот виджет не даёт графическому процессору отключаться, что может заметно сократить время работы ноутбука от батареи. Не рекомендуется использовать его на ноутбуках с гибридной графикой."
@@ -9092,11 +10209,20 @@
   "Tile color": {
     "Tile color": "Цвет плиток"
   },
+  "Tile style": {
+    "Tile style": ""
+  },
+  "Tile tone": {
+    "Tile tone": ""
+  },
   "Tiled": {
     "Tiled": "Признак плиточного окна"
   },
   "Tiled State": {
     "Tiled State": "Признак плиточного окна"
+  },
+  "Tiles": {
+    "Tiles": ""
   },
   "Tiling": {
     "Tiling": "Тайлинг"
@@ -9131,6 +10257,9 @@
   "Tint strength": {
     "Tint strength": "Интенсивность окраски"
   },
+  "Tinted": {
+    "Tinted": ""
+  },
   "Tinted cards and badges across the shell": {
     "Tinted cards and badges across the shell": "Цветные карточки и метки во всей оболочке"
   },
@@ -9154,6 +10283,9 @@
   },
   "Title regex (optional)": {
     "Title regex (optional)": "Регулярное выражение для заголовка (необязательно)"
+  },
+  "Title template": {
+    "Title template": ""
   },
   "To Full": {
     "To Full": "До полного заряда"
@@ -9185,6 +10317,9 @@
   "Toggle Launcher": {
     "Toggle Launcher": "Лаунчер"
   },
+  "Toggle Mute": {
+    "Toggle Mute": ""
+  },
   "Toggle Settings": {
     "Toggle Settings": "Настройки"
   },
@@ -9199,6 +10334,9 @@
   },
   "Toggling...": {
     "Toggling...": "Переключение..."
+  },
+  "Tonal": {
+    "Tonal": ""
   },
   "Tonal Spot": {
     "Tonal Spot": "Тональный"
@@ -9317,6 +10455,9 @@
   "Try a different search": {
     "Try a different search": "Измените поисковый запрос"
   },
+  "Turn off a widget to use the bar scroll action over it": {
+    "Turn off a widget to use the bar scroll action over it": ""
+  },
   "Turn off displays after": {
     "Turn off displays after": "Выключать экраны через"
   },
@@ -9340,6 +10481,9 @@
   },
   "Typing reveals the field. Escape hides it again. The editor always shows it.": {
     "Typing reveals the field. Escape hides it again. The editor always shows it.": "Поле появляется при вводе и скрывается по Escape. В редакторе оно видно всегда."
+  },
+  "Typography": {
+    "Typography": ""
   },
   "URL": {
     "URL": "URL"
@@ -9388,9 +10532,6 @@
   },
   "Unknown Artist": {
     "Unknown Artist": "Неизвестный исполнитель"
-  },
-  "Unknown Config": {
-    "Unknown Config": "Неизвестная конфигурация"
   },
   "Unknown Device": {
     "Unknown Device": "Неизвестное устройство"
@@ -9503,6 +10644,9 @@
   "Update failed: %1": {
     "Update failed: %1": "Сбой обновления: %1"
   },
+  "Update from current settings": {
+    "Update from current settings": ""
+  },
   "Update plugin": {
     "Update plugin": "Обновить дополнение"
   },
@@ -9511,12 +10655,6 @@
   },
   "Updates, clipboard, %1": {
     "Updates, clipboard, %1": "Обновления, буфер обмена, %1"
-  },
-  "Updating %1...": {
-    "Updating %1...": "Обновление %1..."
-  },
-  "Updating plugins...": {
-    "Updating plugins...": "Обновление дополнений…"
   },
   "Updating...": {
     "Updating...": "Обновление…"
@@ -9557,6 +10695,12 @@
   "Use Monospace Font": {
     "Use Monospace Font": "Использовать моноширинный шрифт"
   },
+  "Use Tailscale DNS settings": {
+    "Use Tailscale DNS settings": ""
+  },
+  "Use Tailscale subnets": {
+    "Use Tailscale subnets": ""
+  },
   "Use a security key for lock screen authentication": {
     "Use a security key for lock screen authentication": "Использовать ключ безопасности для аутентификации на экране блокировки"
   },
@@ -9578,11 +10722,17 @@
   "Use fingerprint authentication for the lock screen": {
     "Use fingerprint authentication for the lock screen": "Использовать аутентификацию по отпечатку пальца для экрана блокировки"
   },
+  "Use fully rounded ends for the collapsed island": {
+    "Use fully rounded ends for the collapsed island": ""
+  },
   "Use inline expansion": {
     "Use inline expansion": "Раскрывать внутри панели"
   },
   "Use keys 1-3 or arrows, Enter/Space to select": {
     "Use keys 1-3 or arrows, Enter/Space to select": "Используйте клавиши 1-3 или стрелки, Enter/Пробел для выбора"
+  },
+  "Use only for resources on its network": {
+    "Use only for resources on its network": ""
   },
   "Use overlay layer": {
     "Use overlay layer": "Использовать слой оверлея"
@@ -9596,8 +10746,14 @@
   "Use system PAM authentication": {
     "Use system PAM authentication": "Использовать системную аутентификацию PAM"
   },
+  "Use system certificates": {
+    "Use system certificates": ""
+  },
   "Use the scaled battery level for alert thresholds and percentages": {
     "Use the scaled battery level for alert thresholds and percentages": ""
+  },
+  "Use {summary}, {body}, or {appName} to insert notification text": {
+    "Use {summary}, {body}, or {appName} to insert notification text": ""
   },
   "Used": {
     "Used": ""
@@ -9782,6 +10938,9 @@
   "Visualizer, album art, excluded players": {
     "Visualizer, album art, excluded players": "Визуализатор, обложки, исключённые плееры"
   },
+  "Vivid": {
+    "Vivid": ""
+  },
   "Volume": {
     "Volume": "Громкость"
   },
@@ -9806,14 +10965,11 @@
   "W": {
     "W": "W"
   },
-  "WPA2 password": {
-    "WPA2 password": "Пароль WPA2"
-  },
-  "WWN": {
-    "WWN": ""
-  },
   "Waiting": {
     "Waiting": ""
+  },
+  "Wake on LAN": {
+    "Wake on LAN": ""
   },
   "Wallpaper": {
     "Wallpaper": "Обои"
@@ -9827,11 +10983,17 @@
   "Wallpaper fill mode": {
     "Wallpaper fill mode": "Режим заполнения обоев"
   },
+  "Wallpaper layer": {
+    "Wallpaper layer": ""
+  },
   "Wallpaper processing failed": {
     "Wallpaper processing failed": "Не удалось обработать обои"
   },
   "Wallpaper processing failed - check wallpaper path": {
     "Wallpaper processing failed - check wallpaper path": "Не удалось обработать обои. Проверьте путь к файлу обоев."
+  },
+  "Wallpaper, colors, typography": {
+    "Wallpaper, colors, typography": ""
   },
   "Wallpapers": {
     "Wallpapers": "Обои"
@@ -9863,9 +11025,6 @@
   "Web browser": {
     "Web browser": "Веб-браузер"
   },
-  "Week": {
-    "Week": "Неделя"
-  },
   "Weekly screen time": {
     "Weekly screen time": "Экранное время за неделю"
   },
@@ -9887,6 +11046,9 @@
   "When locked": {
     "When locked": "На экране блокировки"
   },
+  "Where the widget list sits while editing the Control Center": {
+    "Where the widget list sits while editing the Control Center": ""
+  },
   "Which PAM service the lock screen uses to authenticate": {
     "Which PAM service the lock screen uses to authenticate": "Какую службу PAM использует экран блокировки для аутентификации"
   },
@@ -9898,6 +11060,12 @@
   },
   "While download and upload are both under 1 KB/s": {
     "While download and upload are both under 1 KB/s": "Пока скорость и приёма, и передачи данных ниже 1 КБ/с"
+  },
+  "While playing": {
+    "While playing": ""
+  },
+  "While playing hides the meter when paused, so the pill narrows": {
+    "While playing hides the meter when paused, so the pill narrows": ""
   },
   "White": {
     "White": "Белый"
@@ -9914,14 +11082,20 @@
   "Wi-Fi & Bluetooth": {
     "Wi-Fi & Bluetooth": "Wi-Fi и Bluetooth"
   },
+  "Wi-Fi QR code for %1": {
+    "Wi-Fi QR code for %1": ""
+  },
   "Wi-Fi and Ethernet connection": {
     "Wi-Fi and Ethernet connection": "Подключение Wi-Fi и Ethernet"
   },
-  "Wi-Fi is disabled": {
-    "Wi-Fi is disabled": "Wi-Fi выключен"
+  "Wi-Fi disabled": {
+    "Wi-Fi disabled": ""
   },
-  "Wi-Fi is disabled. You can still edit and save hotspot settings, but starting the hotspot requires Wi-Fi to be enabled.": {
-    "Wi-Fi is disabled. You can still edit and save hotspot settings, but starting the hotspot requires Wi-Fi to be enabled.": "Wi-Fi выключен. Можно изменить и сохранить настройки точки доступа, но для её запуска нужно включить Wi-Fi."
+  "Wi-Fi enabled": {
+    "Wi-Fi enabled": ""
+  },
+  "Wi-Fi is off": {
+    "Wi-Fi is off": ""
   },
   "Wi-Fi network": {
     "Wi-Fi network": ""
@@ -9931,18 +11105,6 @@
   },
   "Wi-Fi, Ethernet, VPN": {
     "Wi-Fi, Ethernet, VPN": "Wi-Fi, Ethernet, VPN"
-  },
-  "WiFi QR code for %1": {
-    "WiFi QR code for %1": "QR-код Wi-Fi для %1"
-  },
-  "WiFi disabled": {
-    "WiFi disabled": "Wi-Fi выключен"
-  },
-  "WiFi enabled": {
-    "WiFi enabled": "Wi-Fi включён"
-  },
-  "WiFi is off": {
-    "WiFi is off": "Wi-Fi выключен"
   },
   "Wide (BT2020)": {
     "Wide (BT2020)": "Расширенный (BT2020)"
@@ -9965,6 +11127,9 @@
   "Widget removed": {
     "Widget removed": "Виджет удалён"
   },
+  "Widget scroll": {
+    "Widget scroll": ""
+  },
   "Widget settings": {
     "Widget settings": "Настройки виджета"
   },
@@ -9982,6 +11147,9 @@
   },
   "Width": {
     "Width": "Ширина"
+  },
+  "Wiggle": {
+    "Wiggle": ""
   },
   "Will disconnect \"%1": {
     "Will disconnect \"%1\"": "Отключит «%1»"
@@ -10046,6 +11214,9 @@
   "Word processor": {
     "Word processor": "Текстовый процессор"
   },
+  "Word synced": {
+    "Word synced": ""
+  },
   "Working directory": {
     "Working directory": ""
   },
@@ -10082,6 +11253,9 @@
   "Wrap the app command. %command% is replaced with the actual executable": {
     "Wrap the app command. %command% is replaced with the actual executable": "Команда-обёртка для приложения. Вместо %command% подставляется исполняемый файл приложения."
   },
+  "Write": {
+    "Write": ""
+  },
   "Write cache": {
     "Write cache": ""
   },
@@ -10090,9 +11264,6 @@
   },
   "Written total": {
     "Written total": ""
-  },
-  "X axis": {
-    "X axis": "Ось X"
   },
   "X-Ray": {
     "X-Ray": "X-Ray"
@@ -10112,8 +11283,8 @@
   "Xray options are in Compositor → Layout": {
     "Xray options are in Compositor → Layout": "Параметры Xray — в разделе «Макет» настроек композитора"
   },
-  "Y axis": {
-    "Y axis": "Ось Y"
+  "Year": {
+    "Year": ""
   },
   "Yellow": {
     "Yellow": "Жёлтый"
@@ -10123,6 +11294,9 @@
   },
   "Yesterday": {
     "Yesterday": "Вчера"
+  },
+  "You don't have permission to change this connection.": {
+    "You don't have permission to change this connection.": ""
   },
   "You have unsaved changes. Save before continuing?": {
     "You have unsaved changes. Save before continuing?": "У вас есть несохранённые изменения. Сохранить перед продолжением?"
@@ -10148,9 +11322,6 @@
   "Your hotspot is running.": {
     "Your hotspot is running.": "Ваша точка доступа работает."
   },
-  "Your hotspot profile is saved and ready to start.": {
-    "Your hotspot profile is saved and ready to start.": "Профиль вашей точки доступа сохранён и готов к запуску."
-  },
   "Your keyboard layout puts %1 above the first level, so this bind will never fire. Pick a key the layout types without an extra layer.": {
     "Your keyboard layout puts %1 above the first level, so this bind will never fire. Pick a key the layout types without an extra layer.": "В вашей раскладке символ %1 недоступен на основном уровне, поэтому это сочетание не сработает. Выберите клавишу, доступную без переключения уровня раскладки."
   },
@@ -10159,6 +11330,9 @@
   },
   "Zombie": {
     "Zombie": ""
+  },
+  "adjective, pointer acceleration profile option, constant speed": {
+    "Flat": ""
   },
   "adjective, printer state": {
     "Idle": "Готов"
@@ -10177,6 +11351,12 @@
   },
   "battery stat label, charge or discharge rate in watts": {
     "Power": "Мощность"
+  },
+  "break plan option, long stretches of work between breaks": {
+    "Focused": ""
+  },
+  "break plan option, short and frequent breaks": {
+    "Light": ""
   },
   "broken": {
     "broken": "не работает"
@@ -10198,6 +11378,10 @@
   },
   "checked just now": {
     "checked just now": "проверено только что"
+  },
+  "computer chassis type": {
+    "Desktop": "",
+    "Tablet": ""
   },
   "copy link": {
     "copy link": "скопировать ссылку"
@@ -10247,9 +11431,6 @@
   "e.g., scratch, /^tmp_.*/, build": {
     "e.g., scratch, /^tmp_.*/, build": "например: scratch, /^tmp_.*/, build"
   },
-  "efibootmgr failed": {
-    "efibootmgr failed": "Ошибка efibootmgr"
-  },
   "expires in %1": {
     "expires in %1": "Истекает через %1"
   },
@@ -10262,23 +11443,23 @@
   "featured": {
     "featured": "рекомендуемое"
   },
+  "font weight, thinner than regular": {
+    "Light": ""
+  },
   "greetd is not using the DMS greeter yet.": {
     "greetd is not using the DMS greeter yet.": "greetd пока не использует экран входа DMS."
   },
   "keyboard tab key name": {
     "Tab": "Tab"
   },
-  "khal": {
-    "khal": "khal"
-  },
   "last seen %1": {
     "last seen %1": "последний раз в сети %1"
   },
+  "launcher settings section title, noun": {
+    "Search": ""
+  },
   "leave empty for default": {
     "leave empty for default": "оставьте пустым для значения по умолчанию"
-  },
-  "loginctl activate failed (exit %1)": {
-    "loginctl activate failed (exit %1)": "Сбой loginctl activate (код выхода %1)"
   },
   "loginctl integration": {
     "loginctl integration": "Интеграция с loginctl"
@@ -10334,6 +11515,15 @@
   "noun, overflow button position before the first widget": {
     "Start": "В начале"
   },
+  "noun, settings card title for idle timeout settings": {
+    "Idle": ""
+  },
+  "noun, start time of a schedule or event": {
+    "Start": ""
+  },
+  "noun, window rule editor group of keyboard focus options": {
+    "Focus": ""
+  },
   "now": {
     "now": "сейчас"
   },
@@ -10367,11 +11557,20 @@
   "reviewed": {
     "reviewed": "проверено"
   },
+  "screenshot draw tool, select and move annotations": {
+    "Select": ""
+  },
   "session %1": {
     "session %1": "сессия %1"
   },
   "source": {
     "source": "исходный код"
+  },
+  "system monitor bars: short marker for disk write": {
+    "W": ""
+  },
+  "system monitor layout option: bar meters, not the shell bars": {
+    "Bars": ""
   },
   "the Qt 6 Multimedia QML module": {
     "the Qt 6 Multimedia QML module": "модуль Qt 6 Multimedia QML"
@@ -10394,15 +11593,6 @@
   "updated": {
     "updated": "обновлено"
   },
-  "useradd failed (exit %1)": {
-    "useradd failed (exit %1)": "Сбой useradd (код выхода %1)"
-  },
-  "userdel failed (exit %1)": {
-    "userdel failed (exit %1)": "Сбой userdel (код выхода %1)"
-  },
-  "usermod failed (exit %1)": {
-    "usermod failed (exit %1)": "Сбой usermod (код выхода %1)"
-  },
   "verb, clipboard entry action button tooltip": {
     "Preview": "Просмотреть"
   },
@@ -10414,35 +11604,5 @@
   },
   "wifi network status, network has a saved profile": {
     "Saved": "Сохранённые"
-  },
-  "• M - Month (1-12)": {
-    "• M - Month (1-12)": "• M — месяц (1-12)"
-  },
-  "• MM - Month (01-12)": {
-    "• MM - Month (01-12)": "• MM — месяц (01-12)"
-  },
-  "• MMM - Month (Jan)": {
-    "• MMM - Month (Jan)": "• MMM — месяц (янв.)"
-  },
-  "• MMMM - Month (January)": {
-    "• MMMM - Month (January)": "• MMMM — месяц (январь)"
-  },
-  "• d - Day (1-31)": {
-    "• d - Day (1-31)": "• d — день (1-31)"
-  },
-  "• dd - Day (01-31)": {
-    "• dd - Day (01-31)": "• dd — день (01-31)"
-  },
-  "• ddd - Day name (Mon)": {
-    "• ddd - Day name (Mon)": "• ddd — день недели (пн)"
-  },
-  "• dddd - Day name (Monday)": {
-    "• dddd - Day name (Monday)": "• dddd — день недели (понедельник)"
-  },
-  "• yy - Year (24)": {
-    "• yy - Year (24)": "• yy — год (24)"
-  },
-  "• yyyy - Year (2024)": {
-    "• yyyy - Year (2024)": "• yyyy — год (2024)"
   }
 }

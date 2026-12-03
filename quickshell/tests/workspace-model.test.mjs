@@ -116,6 +116,41 @@ test("niri active workspace, windows, occupancy and urgency", () => {
     assert.equal(model.niriWorkspaceActive(raw.allWorkspaces, { id: 6 }), false);
 });
 
+test("niri hides scratchpad workspaces from lists and the active workspace", () => {
+    const raw = niri("scratchpad");
+    assert.deepEqual(pick(model.niriWorkspacesForScreen(raw, "DP-1", false, false, {}), "id"), [1, 4]);
+    assert.deepEqual(pick(model.niriWorkspacesForScreen(raw, "HDMI-A-1", true, false, {}), "id"), [1, 4]);
+    assert.deepEqual(pick(model.niriWorkspacesForScreen(raw, "HDMI-A-1", false, false, {}), "id"), [5, 7]);
+    assert.deepEqual(pick(model.niriWorkspacesForScreen(raw, "HDMI-A-1", false, true, {}), "id"), []);
+    assert.equal(model.niriActiveWorkspace(raw, "HDMI-A-1"), null);
+});
+
+test("niri scratchpad pills list each pad once, active while shown", () => {
+    const raw = { ...niri("scratchpad"), shownScratchpads: { 20: "scratchpad:MUSIC", 99: "Scratchpad" } };
+    const pads = model.niriWorkspacesForScreen(raw, "DP-1", false, false, {}, true).filter(ws => ws.special);
+    assert.deepEqual(pads.map(ws => [ws.name, ws.active]), [["music", true], ["notes", false], ["special", false]]);
+});
+
+test("niri scratchpad names map IPC names to workspaces and back", () => {
+    for (const [ipc, ws] of [["", "scratchpad"], ["special", "scratchpad"], ["Scratchpad", "scratchpad"], ["special:Foo", "scratchpad:Foo"], ["Foo", "scratchpad:Foo"]])
+        assert.equal(model.niriScratchpadWorkspaceName(ipc), ws, ipc);
+    for (const [ws, name] of [["SCRATCHPAD", "special"], ["Scratchpad:Foo", "Foo"], ["scratchpads", ""], ["web", ""], [null, ""]])
+        assert.equal(model.niriScratchpadName(ws), name, String(ws));
+});
+
+test("niri scratchpad toggle leaves the pad, hides shown windows on the focused workspace, else shows the pad", () => {
+    const raw = niri("scratchpad");
+    const plan = (windows, shown, pad, focused = 1) => plain(model.niriScratchpadToggle(windows, raw.allWorkspaces, shown, pad, focused));
+    const at = (id, workspace) => raw.windows.map(win => win.id === id ? { ...win, workspace_id: workspace } : win);
+    assert.deepEqual(plan(raw.windows, {}, "scratchpad"), { action: "show", ids: [21] });
+    assert.deepEqual(plan(at(21, 1), { 21: "scratchpad" }, "scratchpad"), { action: "hide", ids: [21] });
+    assert.deepEqual(plan(at(21, 5), { 21: "scratchpad" }, "scratchpad"), { action: "show", ids: [21] });
+    assert.deepEqual(plan(at(22, 1), { 22: "scratchpad:notes" }, "scratchpad"), { action: "show", ids: [21] });
+    assert.deepEqual(plan(raw.windows, {}, "scratchpad:none"), { action: "empty", ids: [] });
+    assert.deepEqual(plan(raw.windows, {}, "SCRATCHPAD", 2), { action: "leave", ids: [] });
+    assert.equal(model.niriScratchpadExit(raw.allWorkspaces, raw.allWorkspaces[2]).id, 4);
+});
+
 test("hyprland lists skip special workspaces and fall back per monitor", () => {
     const raw = hyprland("twoScreens");
     const screen = model.hyprlandWorkspacesForScreen(raw, "HDMI-A-1", false, false);
@@ -126,6 +161,7 @@ test("hyprland lists skip special workspaces and fall back per monitor", () => {
     assert.deepEqual(pick(model.hyprlandWorkspacesForScreen(raw, "HDMI-A-1", false, true), "id"), [2, 4]);
     assert.deepEqual(pick(model.hyprlandWorkspacesForScreen(raw, "HDMI-A-1", true, false), "id"), [1, 2, 3, 4, -1337]);
     assert.deepEqual(pick(model.hyprlandWorkspacesForScreen(hyprland("staleMonitor"), "DP-2", false, false), "id"), [5]);
+    assert.deepEqual(pick(model.hyprlandWorkspacesForScreen(hyprland("staleMonitor"), "DP-2", false, false, 0, false, true), "id"), [2, 3, 4, 5]);
     assert.deepEqual(pick(model.hyprlandWorkspacesForScreen(hyprland("onlySpecial"), "DP-1", false, false), "name"), ["1"]);
     assert.deepEqual(pick(model.hyprlandWorkspacesForScreen(hyprland("empty"), "DP-1", false, true), "id"), [1]);
     assert.equal(model.hyprlandCurrentId(raw, "HDMI-A-1", false), 2);
@@ -199,6 +235,22 @@ test("hyprland special workspaces are opt-in, listed last on their monitor and a
     assert.deepEqual(plain(model.hyprlandActiveWorkspace(raw, "DP-1")), { id: -98, idx: null, name: "scratch", output: "DP-1", active: true, placeholder: false, special: true });
 });
 
+test("hyprland visible specials trust the native monitor property, then the latest event, over a stale query", () => {
+    const closed = { specialWorkspace: { address: "", type: "", name: "" } };
+    const open = { specialWorkspace: { name: "special:foo" } };
+    assert.deepEqual(plain(model.hyprlandVisibleSpecials([
+        { name: "DP-1", specialWorkspace: null, lastIpcObject: open },
+        { name: "DP-2", specialWorkspace: { name: "special:foo" }, lastIpcObject: closed }
+    ], { "DP-1": "special:foo" })), { "DP-2": "special:foo" });
+    assert.deepEqual(plain(model.hyprlandVisibleSpecials([
+        { name: "DP-1", lastIpcObject: open },
+        { name: "DP-2", lastIpcObject: closed },
+        { name: "DP-3", lastIpcObject: closed },
+        { name: "DP-4", lastIpcObject: { specialWorkspace: { id: -98, name: "special" } } },
+        { name: "constructor", lastIpcObject: closed }
+    ], { "DP-1": "", "DP-2": "special:foo" })), { "DP-2": "special:foo", "DP-4": "special:special" });
+});
+
 test("hyprland specials without ids match windows by name", () => {
     const raw = hyprland("twoScreens");
     const scratch = raw.workspaces.find(ws => ws.name === "special:scratch");
@@ -251,6 +303,7 @@ test("hyprland main: named workspaces all report id -1, so identity and targets 
     const raw = { workspaces, monitors: [monitor], focusedWorkspace: chat, toplevels, visibleSpecials: {} };
     assert.equal(model.hyprlandCurrentId(raw, "DP-1", false), "chat");
     assert.deepEqual(pick(model.hyprlandWorkspacesForScreen(raw, "DP-1", false, true), "name"), ["1", "chat", "Tunes"]);
+    assert.deepEqual(Array.from(model.hyprlandWorkspacesForScreen(raw, "DP-1", false, false), model.slotKey), [1, "name:chat", "name:notes", "name:music"]);
     const chatRecord = model.hyprlandWorkspacesForScreen(raw, "DP-1", false, false).find(record => record.name === "chat");
     assert.equal(model.hyprlandWorkspaceOccupied(toplevels, chatRecord), false);
     assert.deepEqual(model.hyprlandWindowsOnWorkspace([win], chatRecord, toplevels), []);

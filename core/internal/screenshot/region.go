@@ -226,6 +226,10 @@ func (r *RegionSelector) Run() (*CaptureResult, bool, error) {
 		return nil, false, fmt.Errorf("roundtrip after protocol check: %w", err)
 	}
 
+	r.outputsMu.Lock()
+	applyOutputLayout(r.outputs)
+	r.outputsMu.Unlock()
+
 	// unmapped until their first buffer, so the configure round trip overlaps the captures
 	if err := r.createSurfaces(); err != nil {
 		return nil, false, fmt.Errorf("create surfaces: %w", err)
@@ -790,7 +794,7 @@ func (r *RegionSelector) createOutputSurface(output *WaylandOutput) (*OutputSurf
 		surface,
 		output.wlOutput,
 		uint32(wlr_layer_shell.ZwlrLayerShellV1LayerOverlay),
-		"dms-screenshot",
+		"dms:screenshot",
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get layer surface: %w", err)

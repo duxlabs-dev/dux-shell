@@ -67,7 +67,7 @@ func (m Model) writeImmutableSystem(b *strings.Builder) {
 
 func (m Model) writeImmutableNotice(b *strings.Builder) {
 	title := m.styles.Warning.Bold(true).Render("Image-based system: " + m.osInfo.ImmutableReason)
-	msg := wrapText("duxinstall will not install packages or ask for a password here. It checks what is installed, lists anything missing with the command to layer it, and deploys configuration into your home directory.", 70)
+	msg := wrapText("duxinstall will not install packages here. It checks what is installed, lists anything missing with the command to layer it, and deploys configuration into your home directory. If you pick the greeter, it asks for your password to set up greetd.", 70)
 	b.WriteString(m.styles.InfoBox.Render(title + "\n" + m.styles.Normal.Render(msg)))
 	b.WriteString("\n\n")
 }
@@ -103,6 +103,8 @@ func unsupportedDistroMessage(info *distros.OSInfo) string {
 		return fmt.Sprintf("Ubuntu %s is not supported.\n\nOnly Ubuntu 25.04+ is supported.\n\nPlease upgrade to Ubuntu 25.04 or later.", info.VersionID)
 	case "debian":
 		return fmt.Sprintf("Debian %s is not supported.\n\nOnly Debian 13+ (Trixie) is supported.\n\nPlease upgrade to Debian 13 or later.", info.VersionID)
+	case "lmde":
+		return fmt.Sprintf("LMDE %s is not supported.\n\nOnly LMDE 7+ is supported.\n\nPlease upgrade to LMDE 7 or later.", info.VersionID)
 	case "nixos":
 		return "See the NixOS documentation for installation instructions: " + site.Docs + "/dms/nixos."
 	case "rhel", "centos", "rocky", "almalinux":

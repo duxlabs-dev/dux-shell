@@ -48,6 +48,7 @@ ABBREVIATIONS = {
     "gamma": ["color temperature", "night light", "blue light", "redshift"],
     "media player": ["mpris", "music", "audio", "playback"],
     "clipboard": ["copy", "paste", "cliphist", "history"],
+    "screenshot": ["capture", "screen capture", "snip", "print screen"],
     "updater": ["updates", "upgrade", "packages"],
     "plugins": ["extensions", "addons", "widgets"],
     "spacing": ["gap", "gaps", "margin", "margins", "padding"],
@@ -62,7 +63,8 @@ ABBREVIATIONS = {
 
 CATEGORY_KEYWORDS = {
     "Personalization": ["customize", "custom", "personal", "appearance"],
-    "Time & weather": ["clock", "forecast", "date"],
+    "Date & time": ["clock", "date"],
+    "Weather": ["forecast"],
     "Keyboard shortcuts": ["keys", "bindings", "hotkey"],
     "Bar": ["panel", "topbar", "statusbar"],
     "Applications": ["apps", "programs", "window", "rules", "matching", "floating"],
@@ -74,7 +76,7 @@ CATEGORY_KEYWORDS = {
     "Lock screen": ["security", "login", "password"],
     "Plugins": ["extend", "addon"],
     "About": ["info", "version", "credits", "help"],
-    "Fonts & motion": ["fonts", "animation", "text"],
+    "Motion": ["animation"],
     "Sounds": ["audio", "sfx", "effects"],
     "Media player": ["music", "spotify", "mpris"],
     "Notifications": ["alerts", "messages", "toast"],
@@ -93,16 +95,23 @@ CATEGORY_KEYWORDS = {
     "Default apps": ["browser", "terminal", "handlers", "mime"],
     "Users": ["accounts", "user", "profile"],
     "Autostart": ["startup", "launch", "boot"],
+    "Profiles": ["setup", "preset", "snapshot"],
 }
 
 TAB_INDEX_MAP = {
-    "TimeWeatherTab.qml": 1,
+    "DateTimeTab.qml": 1,
     "WeatherSettingsTab.qml": 56,
     "KeybindsTab.qml": 2,
     "DBarTab.qml": 3,
+    "WidgetsTab.qml": 22,
     "DDashTab.qml": 43,
-    "DigitalWellbeingTab.qml": 67,
+    "WellbeingLimitsTab.qml": 87,
+    "WellbeingBreaksTab.qml": 88,
+    "WellbeingAlertsTab.qml": 89,
+    "WellbeingStatsTab.qml": 90,
     "CompositorLayoutTab.qml": 37,
+    "CompositorAnimationsTab.qml": 73,
+    "CompositorIncludesTab.qml": 74,
     "WindowRulesTab.qml": 38,
     "DockGeneralTab.qml": 5,
     "DockWidgetsTab.qml": 57,
@@ -113,22 +122,30 @@ TAB_INDEX_MAP = {
     "NetworkStatusTab.qml": 7,
     "NetworkEthernetTab.qml": 39,
     "NetworkWifiTab.qml": 40,
+    "NetworkHotspotTab.qml": 82,
     "NetworkVpnTab.qml": 41,
+    "NetworkTailscaleTab.qml": 80,
     "NetworkCellularTab.qml": 47,
-    "NetworkFirewallTab.qml": 71,
-    "NetworkFirewallRuleTab.qml": 72,
+    "NetworkFirewallTab.qml": 92,
+    "NetworkFirewallRuleTab.qml": 93,
     "PrinterTab.qml": 8,
     "LauncherTab.qml": 9,
     "ThemeColorsTab.qml": 10,
     "ThemeAppsTab.qml": 50,
     "ThemeScheduleTab.qml": 51,
     "WallpaperCyclingTab.qml": 52,
+    "WallpaperFoldersTab.qml": 71,
+    "WallpaperFolderTab.qml": 72,
     "ShadowsTab.qml": 53,
     "BarWidgetTab.qml": 54,
     "LockScreenTab.qml": 11,
     "PluginsManageTab.qml": 28,
+    "ProfilesTab.qml": 75,
+    "ProfileEditTab.qml": 76,
+    "ProfileInspectTab.qml": 77,
     "AboutTab.qml": 13,
-    "TypographyMotionTab.qml": 14,
+    "MotionTab.qml": 14,
+    "AccessibilityTab.qml": 86,
     "SoundsTab.qml": 15,
     "MediaPlayerTab.qml": 16,
     "NotificationRulesTab.qml": 55,
@@ -136,13 +153,19 @@ TAB_INDEX_MAP = {
     "RunningAppsTab.qml": 19,
     "SoftwareUpdatesTab.qml": 20,
     "ChangelogTab.qml": 66,
+    "NetworkConnectionsTab.qml": 84,
+    "NetworkConnectionTab.qml": 85,
+    "NetworkWifiConnectTab.qml": 81,
+    "NetworkTailscaleAddTab.qml": 83,
     "PowerSleepTab.qml": 21,
     "ClipboardTab.qml": 23,
+    "ScreenshotTab.qml": 79,
     "DisplayConfigTab.qml": 24,
     "GammaControlTab.qml": 25,
     "DisplayWidgetsTab.qml": 26,
     "DesktopWidgetsTab.qml": 27,
     "DesktopWidgetTab.qml": 63,
+    "DashSysmonCardTab.qml": 91,
     "AudioTab.qml": 29,
     "LocaleTab.qml": 30,
     "GreeterTab.qml": 31,
@@ -159,13 +182,25 @@ TAB_INDEX_MAP = {
     "KeyboardTab.qml": 45,
     "Fcitx5Tab.qml": 68,
     "Fcitx5AddonTab.qml": 69,
+    "GlobalShortcutsTab.qml": 78,
+}
+
+# Per-instance row files, indexed under the host page; the condition overrides their `visible:`.
+PAGE_PART_FILES = {
+    "DisplayConfig/OutputCard.qml": ("DisplayConfigTab.qml", None),
+    "DisplayConfig/NiriOutputSettings.qml": ("DisplayConfigTab.qml", "isNiri"),
+    "DisplayConfig/HyprlandOutputSettings.qml": ("DisplayConfigTab.qml", "isHyprland"),
 }
 
 # Extra sidebar tabIndexes that reuse a file already in TAB_INDEX_MAP.
 TAB_INDEX_ALIASES = {70}
 
+# Pages that only work for a profile picked on the Profiles page, so search never opens them directly.
+UNSEARCHABLE_TABS = {76, 77}
+
 SIDEBAR_GATE_CONDITIONS = [
     ("shortcutsOnly", "keybindsAvailable"),
+    ("globalShortcutsOnly", "globalShortcutsAvailable"),
     ("soundsOnly", "soundsAvailable"),
     ("cupsOnly", "cupsAvailable"),
     ("greeterOnly", "greeterAvailable"),
@@ -176,7 +211,12 @@ SIDEBAR_GATE_CONDITIONS = [
     ("pointerCapable", "pointerCapable"),
     ("windowRulesCapable", "windowRulesCapable"),
     ("layoutCapable", "layoutCapable"),
+    ("animationsCapable", "animationsCapable"),
     ("cellularOnly", "cellularAvailable"),
+    ("connectionEditorOnly", "connectionEditorAvailable"),
+    ("wifiOnly", "wifiDeviceAvailable"),
+    ("hotspotOnly", "hotspotAvailable"),
+    ("tailscaleOnly", "tailscaleAvailable"),
     ("fcitx5Only", "fcitx5Available"),
     ("firewallOnly", "firewallAvailable"),
 ]
@@ -184,13 +224,16 @@ SIDEBAR_GATE_CONDITIONS = [
 FILE_PAGE_MAP = {
     "WallpaperColorsTab.qml": "personalization",
     "ThemeSurfacesTab.qml": "theme_surfaces",
-    "WidgetsTab.qml": "dankbar_widgets",
     "NotificationsTab.qml": "notifications",
+    "DigitalWellbeingTab.qml": "wellbeing",
     "UserAccountsTab.qml": "user_accounts",
     "BarHubHeader.qml": "dankbar",
     "DockHubHeader.qml": "dock",
     "PluginsHubHeader.qml": "plugins",
 }
+
+# The Appearance page's rows stay findable by what the page holds, which its name no longer says
+PAGE_TAGS = {"personalization": "wallpaper colors"}
 
 TAB_META_DEFAULT = ("Settings", None, None)
 
@@ -360,6 +403,18 @@ def extract_property(block, prop_name):
     return None
 
 
+DEFERRED_WHEN = re.compile(r"SettingsDeferred\s*\{\s*\n\s*when:\s*([^\n]+)\n\s*$")
+
+
+def own_visible(content, start, own):
+    """A component's own visible binding, or the `when` of the SettingsDeferred wrapped directly around it."""
+    visible = extract_property(own, "visible")
+    if visible:
+        return visible
+    wrapper = DEFERRED_WHEN.search(content[:start])
+    return wrapper.group(1).strip() if wrapper else None
+
+
 def own_scope(block):
     """The block with every nested component body removed, so a card without a title does not borrow one from its rows."""
     depth = 0
@@ -429,8 +484,9 @@ def load_wrapper_components(root_dir):
         if not root_match or root_match.group(1) not in SEARCHABLE_COMPONENTS:
             continue
 
+        own = own_scope(content[root_match.start():])
         wrappers[qml_file.stem] = {
-            prop: extract_property(content, prop)
+            prop: extract_property(own, prop)
             for prop in ("settingKey", "title", "text", "description", "iconName", "tags")
         }
 
@@ -471,8 +527,20 @@ def inline_shared_cards(root_dir, content):
     return content
 
 
+def local_components(content):
+    """File-local `component Name: SettingsRow { ... }` declarations, indexed like wrapper files."""
+    local = {}
+    for match in re.finditer(r"^\s*component\s+(\w+)\s*:\s*(\w+)\s*\{", content, re.MULTILINE):
+        if match.group(2) not in SEARCHABLE_COMPONENTS:
+            continue
+        own = own_scope(parse_component_block(content, match.start(), match.group(1)))
+        local[match.group(1)] = {prop: extract_property(own, prop) for prop in ("settingKey", "title", "text", "description", "iconName", "tags")}
+    return local
+
+
 def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
     results = []
+    wrappers = {**wrappers, **local_components(content)}
     file_tab_index = TAB_INDEX_MAP.get(filename, -1)
     file_page = FILE_PAGE_MAP.get(filename)
 
@@ -490,7 +558,7 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                 continue
             block_end = content.index(block, match.start()) + len(block)
 
-            setting_key = extract_property(block, "settingKey") or defaults.get("settingKey")
+            setting_key = extract_property(own_scope(block), "settingKey") or defaults.get("settingKey")
             if setting_key:
                 setting_key = setting_key.strip("\"'")
 
@@ -514,7 +582,7 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
             if not label:
                 continue
 
-            icon_raw = extract_property(block, "iconName") or defaults.get("iconName")
+            icon_raw = extract_property(own, "iconName") or defaults.get("iconName")
             icon = None
             if icon_raw:
                 icon = icon_raw.strip("\"'")
@@ -533,7 +601,7 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                 description = extract_i18n_string(desc_raw)
                 description_args = literal_args(desc_raw)
 
-            visible_raw = extract_property(own_scope(block), "visible")
+            visible_raw = own_visible(content, match.start(), own)
             page_meta = hub_meta.get(file_page) if file_page else None
             condition_key = page_meta[2] if page_meta else tab_meta.get(tab_index, TAB_META_DEFAULT)[2]
             if visible_raw:
@@ -549,6 +617,8 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                     condition_key = "windowRulesCapable"
                 elif "CompositorService.supportsLayoutConfig" in visible_raw:
                     condition_key = "layoutCapable"
+                elif "CompositorService.supportsAnimationsConfig" in visible_raw:
+                    condition_key = "animationsCapable"
                 elif "CompositorService.supportsPointerConfig" in visible_raw:
                     condition_key = "pointerCapable"
                 elif "CompositorService.supportsInputConfig" in visible_raw:
@@ -575,28 +645,39 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                     condition_key = "networkAvailable"
                 elif "DMSService.isConnected" in visible_raw:
                     condition_key = "dmsConnected"
+                elif "SessionData.wallpaperFolders" in visible_raw:
+                    condition_key = "wallpaperFoldersAdded"
                 elif "Theme.matugenAvailable" in visible_raw:
                     condition_key = "matugenAvailable"
                 elif "dock.config.enabled" in visible_raw:
                     condition_key = "dockEnabled"
+                elif "selectedBarHasNotch" in visible_raw:
+                    condition_key = "notchDisplay"
                 elif "selectedIslandDocked" in visible_raw or "!root.selectedIslandFree" in visible_raw:
                     condition_key = "islandDocked"
                 elif "selectedIslandFree" in visible_raw and "!dankBarTab.selectedIslandFree" not in visible_raw:
                     condition_key = "islandFree"
+                elif "!Theme.reduceMotion" in visible_raw:
+                    condition_key = "shellMotionEnabled"
             if filename in BAR_TAB_FILES and not condition_key:
                 if setting_key.startswith("frame"):
                     condition_key = "frameEnabled"
                 elif setting_key.startswith("island"):
                     condition_key = "islandEnabled"
+            # Mango has no Popups row
+            if filename == "CompositorAnimationsTab.qml" and setting_key == "compositorAnimationPopups":
+                condition_key = "animationsPopupsCapable"
             if filename == "DDotTab.qml" and not condition_key and setting_key != "dotEnabled":
                 condition_key = "dotEnabled"
             if component == "SettingsCard":
-                card_conditions.append((match.start(), block_end, condition_key if extract_property(own, "visible") else None))
+                card_conditions.append((match.start(), block_end, condition_key if visible_raw else None))
             elif not condition_key:
                 condition_key = next((cond for start, end, cond in card_conditions if start < match.start() < end), None)
 
             category, parent_label, _ = page_meta if page_meta else tab_meta.get(tab_index, TAB_META_DEFAULT)
-            enriched_keywords = enrich_keywords(label, apply_args(description, description_args) if description else description, category, tags, parent_label)
+            page_phrase = PAGE_TAGS.get(file_page, "")
+            page_tags = page_phrase.split() + sorted(alias_keywords(page_phrase))
+            enriched_keywords = enrich_keywords(label, apply_args(description, description_args) if description else description, category, tags + page_tags, parent_label)
 
             entry = {
                 "section": setting_key,
@@ -740,7 +821,12 @@ def build_hub_meta(hubs):
 def generate_hub_entries(hubs):
     entries = []
     for hub in hubs:
-        child_labels = [child["label"] for child in hub["children"] if child["label"]]
+        # Connection-editor pages may not exist at runtime, so they don't feed the hub's keywords.
+        child_labels = [
+            child["label"]
+            for child in hub["children"]
+            if child["label"] and child["conditionKey"] != "connectionEditorAvailable" and '"searchable": false' not in child["own"]
+        ]
         keywords = set(enrich_keywords(hub["label"], " ".join(child_labels + [hub["hint"] or ""]), hub["label"], []))
         for child_label in child_labels:
             keywords.update(w for w in re.split(r"[\s\-_&/]+", child_label.lower()) if len(w) > 2)
@@ -767,12 +853,14 @@ def generate_tab_entries(leaves, settings_entries):
         for entry in settings_entries
         if not str(entry["section"]).startswith("_tab_")
     }
-    label_counts = Counter(leaf["label"] for leaf in leaves if leaf["label"])
+    label_counts = Counter(leaf["label"] for leaf in leaves if leaf["label"] and '"searchable": false' not in leaf["own"])
 
     entries = []
     for leaf in leaves:
         base_label = leaf["label"] or ""
-        if leaf["children"] or leaf["dynamicTitle"] or not (base_label or leaf["runtimeLabel"]):
+        if leaf["children"] or leaf["dynamicTitle"] or not (base_label or leaf["runtimeLabel"]) or leaf["tabIndex"] in UNSEARCHABLE_TABS:
+            continue
+        if '"searchable": false' in leaf["own"]:
             continue
         label = (
             f"{leaf['parentLabel']}: {base_label}"
@@ -824,6 +912,17 @@ def extract_settings_index(root_dir, tab_meta, hub_meta):
                 seen_keys.add(key)
                 all_entries.append(entry)
 
+    for part_file, (host_file, condition_key) in PAGE_PART_FILES.items():
+        content = (settings_dir / part_file).read_text(encoding="utf-8")
+        for entry in find_settings_components(content, host_file, wrappers, tab_meta, hub_meta):
+            if entry["section"] in seen_keys:
+                continue
+            seen_keys.add(entry["section"])
+            entry.pop("conditionKey", None)
+            if condition_key:
+                entry["conditionKey"] = condition_key
+            all_entries.append(entry)
+
     if "windowRules" not in seen_keys:
         category, parent_label, _ = tab_meta.get(38, TAB_META_DEFAULT)
         all_entries.append(
@@ -846,24 +945,21 @@ def extract_settings_index(root_dir, tab_meta, hub_meta):
             }
         )
 
+    # The island bar's widget list is a section on the Bar widgets page, not a card.
     if "islandHomeLayout" not in seen_keys:
-        category, parent_label, _ = tab_meta.get(3, TAB_META_DEFAULT)
         all_entries.append(
             {
                 "section": "islandHomeLayout",
-                "label": "Home Layout",
-                "tabIndex": 3,
-                "category": category,
-                "parentLabel": parent_label,
+                "label": "Island widgets",
+                "tabIndex": 22,
+                "category": "Bar widgets",
                 "keywords": enrich_keywords(
-                    "Home Layout",
-                    "Order and hide the groups around the island clock",
-                    category,
-                    ["media", "launcher", "weather", "battery", "volume", "brightness", "notifications", "badge", "left", "right", "hidden", "reorder"],
-                    parent_label,
+                    "Island widgets",
+                    "",
+                    "Bar widgets",
+                    ["home", "compact", "layout", "groups", "order", "activities", "media", "launcher", "weather", "battery", "volume", "brightness", "notifications", "clock"],
                 ),
-                "icon": "home",
-                "description": "Order and hide the groups around the island clock",
+                "icon": "view_in_ar",
                 "conditionKey": "islandEnabled",
             }
         )
@@ -923,6 +1019,9 @@ def validate(all_entries, leaves, hubs, sidebar_file, root_dir):
     for page_id, count in seen_ids.items():
         if count > 1:
             errors.append(f"page id '{page_id}' is declared {count} times")
+    for tab_index, count in Counter(leaf["tabIndex"] for leaf in leaves).items():
+        if count > 1:
+            errors.append(f"tabIndex {tab_index} is used by {count} pages")
     for tab_file in sorted(settings_dir.glob("*Tab.qml")):
         if tab_file.name not in TAB_INDEX_MAP and tab_file.name not in FILE_PAGE_MAP:
             errors.append(f"{tab_file.name} missing from TAB_INDEX_MAP")

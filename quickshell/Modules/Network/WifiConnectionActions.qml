@@ -3,9 +3,36 @@ pragma ComponentBehavior: Bound
 
 import Quickshell
 import qs.Services
+import "../../Common/QmlUtils.js" as QmlUtils
 
 Singleton {
     id: root
+
+    readonly property int signalBucket: 25
+
+    // Signal is compared in steps of signalBucket so small changes between scans don't reorder rows.
+    function sortNetworks(networks, currentSsid, pinnedList, rank) {
+        const sorted = [...(networks || [])];
+        sorted.sort((a, b) => {
+            const pinOrder = QmlUtils.comparePinOrder(pinnedList, a.ssid, b.ssid);
+            if (pinOrder !== 0)
+                return pinOrder;
+            if (a.ssid === currentSsid)
+                return -1;
+            if (b.ssid === currentSsid)
+                return 1;
+            const aRank = rank(a);
+            const bRank = rank(b);
+            if (aRank !== bRank)
+                return aRank - bRank;
+            const aBucket = Math.floor((a.signal || 0) / root.signalBucket);
+            const bBucket = Math.floor((b.signal || 0) / root.signalBucket);
+            if (aBucket !== bBucket)
+                return bBucket - aBucket;
+            return (a.ssid || "").localeCompare(b.ssid || "");
+        });
+        return sorted;
+    }
 
     function connectToNetwork(network, options) {
         if (!network)
@@ -24,7 +51,10 @@ Singleton {
         }
 
         if (shouldPromptForCredentials(network)) {
-            PopoutService.showWifiPasswordModal(ssid);
+            if (typeof actionOptions.promptCredentials === "function")
+                actionOptions.promptCredentials(ssid);
+            else
+                PopoutService.showWifiPasswordModal(ssid);
             return;
         }
 

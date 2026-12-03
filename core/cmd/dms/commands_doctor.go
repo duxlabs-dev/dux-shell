@@ -2,10 +2,13 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"debug/elf"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/duxlabs-dev/dux-go/qtbase"
+	"github.com/duxlabs-dev/dux-shell/core/internal/qtbaseembed"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -15,6 +18,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/duxlabs-dev/dux-shell/core/internal/blur"
@@ -25,6 +29,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/matugen"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/brightness"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/firewall"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/globalshortcuts"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/network"
 	"github.com/duxlabs-dev/dux-shell/core/internal/site"
 	"github.com/duxlabs-dev/dux-shell/core/internal/tui"
@@ -229,6 +234,7 @@ func runDoctor(cmd *cobra.Command, args []string) {
 		checkConfigurationFiles(),
 		checkSystemdServices(),
 		checkSettingsPortal(),
+		checkNiriGlobalShortcuts(),
 		checkEnvironmentVars(),
 		checkFonts(),
 	)
@@ -762,20 +768,21 @@ func getDMSShellVersion() (version, path string) {
 }
 
 func getQuickshellVersionInfo(missingFeatures bool) (display string, st status, path, details, semver string) {
-	if !utils.CommandExists("qs") {
-		return "Not installed", statusError, "", "", ""
+	qsPath, err := qtbaseembed.Resolve()
+	if err != nil {
+		return "Not installed", statusError, "", "Install the dux-qt-base package", ""
 	}
 
-	qsPath, _ := exec.LookPath("qs")
-
-	output, err := exec.Command("qs", "--version").Output()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	output, err := qtbase.Command(ctx, "--version").Output()
 	if err != nil {
-		details := "Run 'qs --version' to inspect the failure."
+		details := "Run 'dms qs --version' to inspect the failure."
 		var exitErr *exec.ExitError
 		if errors.As(err, &exitErr) {
 			details = quickshellVersionFailureDetails(string(exitErr.Stderr))
 		}
-		return "Installed (version check failed)", statusWarn, qsPath, details, ""
+		return "Unavailable (version check failed)", statusError, qsPath, details, ""
 	}
 
 	fullVersion := strings.TrimSpace(string(output))
@@ -794,10 +801,10 @@ func getQuickshellVersionInfo(missingFeatures bool) (display string, st status, 
 
 func quickshellVersionFailureDetails(stderr string) string {
 	if strings.Contains(stderr, "undefined symbol:") && strings.Contains(stderr, "Qt_6_PRIVATE_API") {
-		return "Quickshell is incompatible with the installed Qt libraries. Rebuild or reinstall Quickshell against the current Qt version."
+		return "dux-qt-base is incompatible with the installed Qt libraries. Update or rebuild dux-qt-base against the current Qt version."
 	}
 
-	return "Run 'qs --version' to inspect the failure."
+	return "Run 'dms qs --version' to inspect the failure."
 }
 
 func checkDMSInstallation() []checkResult {
@@ -1290,7 +1297,9 @@ func detectRunningWM() string {
 }
 
 func checkQuickshellFeatures() ([]checkResult, bool) {
-	if !utils.CommandExists("qs") {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := qtbase.Command(ctx, "--version").Run(); err != nil {
 		return nil, false
 	}
 
@@ -1360,7 +1369,7 @@ ShellRoot {
 		return nil, false
 	}
 
-	cmd := exec.Command("qs", "-p", testScript)
+	cmd := qtbase.Command(context.Background(), "-p", testScript)
 	cmd.Env = append(os.Environ(), "NO_COLOR=1")
 	output, _ := cmd.CombinedOutput()
 	outputStr := string(output)
@@ -1934,6 +1943,65 @@ func checkSettingsPortal() []checkResult {
 	return []checkResult{{catServices, "xdg-desktop-portal", statusWarn, "Settings portal unreachable", hint, doctorDocsURL + "#services"}}
 }
 
+// niri global shortcuts need xdg-desktop-portal-gnome, niri's GrabAccelerators and a GlobalShortcutsProvider.
+func checkNiriGlobalShortcuts() []checkResult {
+	if os.Getenv("NIRI_SOCKET") == "" {
+		return nil
+	}
+	conn, err := dbus.SessionBus()
+	if err != nil {
+		return nil
+	}
+	const name, provider = "Global shortcuts", "org.gnome.Settings.GlobalShortcutsProvider"
+	url := doctorDocsURL + "#services"
+	warn := func(message, hint string) []checkResult {
+		return []checkResult{{catServices, name, statusWarn, message, hint, url}}
+	}
+
+	var activatable []string
+	_ = conn.BusObject().Call("org.freedesktop.DBus.ListActivatableNames", 0).Store(&activatable)
+	hasName := func(bus string) bool {
+		var owned bool
+		_ = conn.BusObject().Call("org.freedesktop.DBus.NameHasOwner", 0, bus).Store(&owned)
+		return owned || slices.Contains(activatable, bus)
+	}
+
+	if !hasName("org.freedesktop.impl.portal.desktop.gnome") {
+		return warn("xdg-desktop-portal-gnome not found", "Apps cannot register global shortcuts. Install xdg-desktop-portal-gnome; niri routes the GlobalShortcuts portal to it.")
+	}
+	if !globalshortcuts.CompositorGrabsAccelerators(conn) {
+		return warn("niri lacks GrabAccelerators", "Apps cannot register global shortcuts. Update niri past 26.04, which does not implement the org.gnome.Shell accelerator methods the portal needs.")
+	}
+
+	switch owner := sessionNameOwner(conn, provider); {
+	case owner == "dms":
+		return []checkResult{{catServices, name, statusOK, "Provided by DMS", "", url}}
+	case owner != "":
+		return []checkResult{{catServices, name, statusInfo, "Provided by " + owner, "gnome-control-center exits when idle; a running DMS shell then takes over shortcut prompts.", url}}
+	case slices.Contains(activatable, provider):
+		return []checkResult{{catServices, name, statusInfo, "Provided by gnome-control-center", "DMS is not serving shortcut prompts; start the DMS shell to use its dialogs.", url}}
+	}
+	return warn("No shortcuts provider", "Start the DMS shell, which provides it, or install gnome-control-center.")
+}
+
+func sessionNameOwner(conn *dbus.Conn, bus string) string {
+	var pid uint32
+	if err := conn.BusObject().Call("org.freedesktop.DBus.GetConnectionUnixProcessID", 0, bus).Store(&pid); err != nil {
+		return ""
+	}
+	cmdline, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid))
+	if err != nil {
+		return ""
+	}
+	argv0, _, _ := strings.Cut(string(cmdline), "\x00")
+	return processName(argv0)
+}
+
+// comm is cut to 15 bytes, and Nix wrappers rename the binary to .<name>-wrapped.
+func processName(argv0 string) string {
+	return strings.TrimSuffix(strings.TrimPrefix(filepath.Base(argv0), "."), "-wrapped")
+}
+
 func checkFirewall() []checkResult {
 	url := doctorDocsURL + "#optional-features"
 	installed := firewall.Installed()
@@ -2091,7 +2159,7 @@ func printSummary(results []checkResult, qsMissingFeatures bool) {
 
 		if qsMissingFeatures {
 			fmt.Println()
-			fmt.Printf("  %s\n", styles.Subtle.Render("→ Consider using quickshell-git for full feature support"))
+			fmt.Printf("  %s\n", styles.Subtle.Render("→ Update dux-qt-base for full feature support"))
 		}
 	}
 	fmt.Println()

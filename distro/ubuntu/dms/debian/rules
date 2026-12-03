@@ -29,7 +29,7 @@ override_dh_auto_build:
 	gunzip -c dms-distropkg-$(DEB_HOST_ARCH).gz > dms
 	chmod +x dms
 
-	# Extract source tarball for QML files
+	# Extract source tarball for the systemd unit, desktop files and icon
 	tar -xzf dms-source.tar.gz
 	# Find the extracted directory (it might have various names)
 	# and rename it to the expected BASE_VERSION name for consistent install
@@ -47,7 +47,7 @@ override_dh_auto_install:
 	# Install binary
 	install -Dm755 dms debian/dms/usr/bin/dms
 
-	# Install systemd user service (before copying everything else)
+	# Install systemd user service
 	install -Dm644 DankMaterialShell-$(BASE_VERSION)/assets/systemd/dms.service \
 		debian/dms/usr/lib/systemd/user/dms.service
 
@@ -60,19 +60,6 @@ override_dh_auto_install:
 		debian/dms/usr/share/applications/dev.duxlabs.shell.notepad.desktop
 	install -Dm644 DankMaterialShell-$(BASE_VERSION)/assets/dev.duxlabs.shell.svg \
 		debian/dms/usr/share/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
-
-	# Install QML files from source tarball
-	mkdir -p debian/dms/usr/share/quickshell/dms
-	cp -rL DankMaterialShell-$(BASE_VERSION)/* debian/dms/usr/share/quickshell/dms/
-
-	# Remove unnecessary directories
-	rm -rf debian/dms/usr/share/quickshell/dms/core
-	rm -rf debian/dms/usr/share/quickshell/dms/distro
-	rm -rf debian/dms/usr/share/quickshell/dms/assets
-	rm -rf debian/dms/usr/share/quickshell/dms/tests
-
-	# Create VERSION file for Quickshell (stable release format)
-	echo "$(BASE_VERSION)" > debian/dms/usr/share/quickshell/dms/VERSION
 
 	# Generate and install shell completions (if applicable)
 	# Uncomment if dms supports completion generation

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -23,12 +24,17 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/icc"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/proto/wlr_gamma_control"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
 	"github.com/duxlabs-dev/dux-shell/core/internal/wayland/shm"
 )
 
 const animKelvinStep = 25
 
-const neutralTemp = 6500
+const (
+	neutralTemp = 6500
+	minTemp     = 1000
+	maxTemp     = 10000
+)
 
 // noTempTarget marks "the night light has no temperature target". Plain outputs
 // then get the neutral ramp, while outputs with an ICC profile stay at the
@@ -953,19 +959,23 @@ func (m *Manager) applyScheduledTemp() {
 	m.updateStateFromSchedule()
 }
 
-// effectiveTempTarget returns the temperature to render an output at: a
-// per-output override wins over the night light schedule, so each display can
-// keep its own temperature (0 = no override). Without either, the output keeps
-// whatever its profile describes.
+// A per-output temperature is that display's white point, the schedule shifts
+// it by the mired distance it shifts a neutral display.
 func effectiveTempTarget(out *outputState, scheduleTemp int) int {
-	if out.outputTemp != 0 {
+	switch {
+	case out.outputTemp <= 0 && scheduleTemp <= 0:
+		return noTempTarget
+	case out.outputTemp <= 0:
+		return scheduleTemp
+	case scheduleTemp <= 0:
 		return out.outputTemp
 	}
-	if scheduleTemp > 0 {
-		return scheduleTemp
-	}
-	return noTempTarget
+	composed := mired(scheduleTemp) + mired(out.outputTemp) - mired(neutralTemp)
+	composed = min(max(composed, mired(maxTemp)), mired(minTemp))
+	return int(math.Round(1e6 / composed))
 }
+
+func mired(temp int) float64 { return 1e6 / float64(temp) }
 
 func (m *Manager) applyGamma(temp int) {
 	m.configMutex.RLock()
@@ -1069,8 +1079,6 @@ func (m *Manager) applyGamma(temp int) {
 	}
 }
 
-// rampCurrent compares against the output's effective target, not the schedule
-// temperature, so an overridden output is not resent on every schedule step.
 // lastTemp 0 never matches a target and marks a forced resend.
 func (out *outputState) rampCurrent(targetTemp int, gamma, contrast float64) bool {
 	return out.lastTemp == targetTemp && out.lastGamma == gamma && out.lastContrast == contrast
@@ -1162,43 +1170,14 @@ func (m *Manager) updateStateFromSchedule() {
 
 func (m *Manager) notifier() {
 	defer m.notifierWg.Done()
-	const minGap = 100 * time.Millisecond
-	timer := time.NewTimer(minGap)
-	timer.Stop()
-	var pending bool
-
-	for {
-		select {
-		case <-m.stopChan:
-			timer.Stop()
-			return
-		case <-m.dirty:
-			if pending {
-				continue
-			}
-			pending = true
-			timer.Reset(minGap)
-		case <-timer.C:
-			if !pending {
-				continue
-			}
-			currentState := m.GetState()
-			if m.lastNotified != nil && !stateChanged(m.lastNotified, &currentState) {
-				pending = false
-				continue
-			}
-			m.subscribers.Range(func(_ string, ch chan State) bool {
-				select {
-				case ch <- currentState:
-				default:
-				}
-				return true
-			})
-			stateCopy := currentState
-			m.lastNotified = &stateCopy
-			pending = false
-		}
-	}
+	pubsub.RunDebouncedNotifier(pubsub.DebouncedConfig[State]{
+		MinGap:   100 * time.Millisecond,
+		Stop:     m.stopChan,
+		Dirty:    m.dirty,
+		Snapshot: m.GetState,
+		Changed:  stateChanged,
+		Broker:   &m.subscribers,
+	})
 }
 
 func (m *Manager) dbusMonitor() {
@@ -1856,8 +1835,8 @@ func (m *Manager) SetOutputTemp(outputName string, temp int) error {
 	if err := validateOutputName(outputName); err != nil {
 		return err
 	}
-	if temp != 0 && (temp < 1000 || temp > 10000) {
-		return fmt.Errorf("temperature %d out of range (1000-10000)", temp)
+	if temp != 0 && (temp < minTemp || temp > maxTemp) {
+		return fmt.Errorf("temperature %d out of range (%d-%d)", temp, minTemp, maxTemp)
 	}
 
 	// Persist first: on a default install (night light off, no profile) no
@@ -2004,11 +1983,7 @@ func (m *Manager) Close() {
 	m.wg.Wait()
 	m.notifierWg.Wait()
 
-	m.subscribers.Range(func(key string, ch chan State) bool {
-		close(ch)
-		m.subscribers.Delete(key)
-		return true
-	})
+	m.subscribers.Close()
 
 	m.outputs.Range(func(_ uint32, out *outputState) bool {
 		if ctrl, ok := out.gammaControl.(*wlr_gamma_control.ZwlrGammaControlV1); ok {

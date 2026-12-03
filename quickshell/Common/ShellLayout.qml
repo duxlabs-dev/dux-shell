@@ -5,6 +5,8 @@ import QtQuick
 import Quickshell
 import qs.Services
 import "LayoutResolver.js" as Resolver
+import "CornerClearance.js" as CornerClearance
+import "NotchGeometry.js" as NotchGeometry
 
 Singleton {
     id: root
@@ -44,9 +46,12 @@ Singleton {
             effectiveFrameEnabled: FrameTransitionState.effectiveFrameEnabled,
             effectiveConnected: FrameTransitionState.effectiveConnectedFrameModeActive,
             frameThickness: SettingsData.frameThickness,
-            frameBarSize: SettingsData.frameBarSize
+            frameBarSize: SettingsData.frameBarSize,
+            notchHeight: NotchGeometry.cutout(DMSService.deviceCompatible, screen.width, screen.height, screen.scale)?.height ?? 0
         });
     })
+    // Largest screen-corner radius that clears window corners and floating bars on every screen.
+    readonly property real screenCornerLimit: CornerClearance.screenLimit(layouts, Theme.windowCornerLimit, Theme.windowRadius, config => root.barSpansEdge(config))
     readonly property var islandKeys: layouts.reduce((keys, layout) => keys.concat(layout.instances.filter(instance => instance.hostsIsland && !instance.free).map(instance => instance.key)), [])
     readonly property var freeIslandKeys: layouts.reduce((keys, layout) => keys.concat(layout.instances.filter(instance => instance.free).map(instance => instance.key)), [])
 

@@ -1,14 +1,12 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
-import QtCore
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Common
 import qs.Services
-import "../Common/WallpaperFormats.js" as WallpaperFormats
 
 Singleton {
     id: root
@@ -148,27 +146,20 @@ Singleton {
         }, null);
     }
 
-    function listWallpapers(folder, recursive, currentPath, screenName, goToPrevious) {
+    function listWallpapers(folders, currentPath, screenName, goToPrevious, keep) {
         const revision = SessionData.wallpaperRequestRevision(screenName);
-        DMSService.sendRequest("wallpaper.list", {
-            "folders": [
-                {
-                    "path": folder,
-                    "recursive": recursive
-                }
-            ],
-            "extensions": WallpaperFormats.extensions(true)
-        }, response => {
-            if (response.error) {
-                log.warn("Failed to list wallpapers:", response.error);
+        WallpaperLibraryService.list(folders, result => {
+            if (!result)
                 return;
-            }
-            const result = response.result;
-            if (result.missing.length > 0)
-                log.warn("Wallpaper folder not available:", result.missing.join(", "));
-            if (result.truncated)
-                log.warn("Wallpaper list cut short:", folder);
-            applyCycledWallpaper(result.items, currentPath, screenName, goToPrevious, revision);
+            const list = keep ? keep(result.items) : WallpaperLibraryService.fitting(result.items, screenName);
+            applyCycledWallpaper(list, currentPath, screenName, goToPrevious, revision);
+        });
+    }
+
+    function cyclePool(currentWallpaper, screenName, goToPrevious, fallback = true) {
+        listWallpapers(WallpaperLibraryService.requestFolders(), currentWallpaper, screenName || "", goToPrevious, items => {
+            const fitted = WallpaperLibraryService.fitting(WallpaperLibraryService.selectedForMode(items), screenName);
+            return fitted.length > 0 || !fallback ? fitted : WallpaperLibraryService.fitting(WallpaperLibraryService.selected(items), screenName);
         });
     }
 
@@ -176,6 +167,25 @@ Singleton {
         const currentWallpaper = wallpaperPath || (screenName ? SessionData.getMonitorWallpaper(screenName) : SessionData.wallpaperPath);
         if (!currentWallpaper || currentWallpaper.startsWith("#"))
             return;
+
+        const explicit = screenName ? SessionData.getMonitorCyclingSettings(screenName).folderPath : SessionData.wallpaperCyclingFolderPath;
+        const explicitHolds = explicit && currentWallpaper.startsWith(explicit + "/");
+        if (explicitHolds || !WallpaperLibraryService.enabled) {
+            cycleDirectory(currentWallpaper, screenName, goToPrevious);
+            return;
+        }
+        const revision = SessionData.wallpaperRequestRevision(screenName || "");
+        WallpaperLibraryService.folderOf(currentWallpaper, owner => {
+            if (revision !== SessionData.wallpaperRequestRevision(screenName || ""))
+                return;
+            if (WallpaperLibraryService.inPool(owner))
+                cyclePool(currentWallpaper, screenName, goToPrevious);
+            else
+                cycleDirectory(currentWallpaper, screenName, goToPrevious);
+        });
+    }
+
+    function cycleDirectory(currentWallpaper, screenName, goToPrevious) {
         let wallpaperDir;
         let recursive = false;
 
@@ -202,7 +212,12 @@ Singleton {
             }
         }
 
-        listWallpapers(wallpaperDir, recursive, currentWallpaper, screenName || "", goToPrevious);
+        listWallpapers([
+            {
+                "path": wallpaperDir,
+                "recursive": recursive
+            }
+        ], currentWallpaper, screenName || "", goToPrevious);
     }
 
     function cycleToNextWallpaper(screenName, wallpaperPath) {
@@ -227,7 +242,12 @@ Singleton {
             recursive = !!SessionData.wallpaperCyclingRecursive;
         }
 
-        listWallpapers(folderPath, recursive, "", screenName || "", false);
+        listWallpapers([
+            {
+                "path": folderPath,
+                "recursive": recursive
+            }
+        ], "", screenName || "", false);
     }
 
     function resetScheduleAfterManual() {
@@ -298,12 +318,17 @@ Singleton {
         }
     }
 
-    function variantFor(item, screenName) {
-        const screen = SessionData._screenByName(screenName) || Quickshell.screens[0];
-        if (!item.variants || !screen)
-            return item.path;
-        const distance = variant => Math.abs(Math.log(variant.width / variant.height * screen.height / screen.width));
-        return item.variants.reduce((best, variant) => distance(variant) < distance(best) ? variant : best).path;
+    function updateFolderFromIpc(path, change, doneMessage) {
+        if (!path) {
+            return "ERROR: No path provided";
+        }
+        if (!path.startsWith("/")) {
+            return "ERROR: Path must be absolute";
+        }
+        if (!change(WallpaperLibraryService.normalizeFolder(path))) {
+            return "ERROR: Folder not found: " + path;
+        }
+        return "SUCCESS: " + doneMessage + ": " + path;
     }
 
     function applyCycledWallpaper(wallpaperList, currentPath, targetScreenName, goToPrevious, revision) {
@@ -342,7 +367,7 @@ Singleton {
                 targetIndex = (currentIndex + 1) % wallpaperList.length;
             }
         }
-        const targetWallpaper = variantFor(wallpaperList[targetIndex], targetScreenName);
+        const targetWallpaper = WallpaperLibraryService.variantFor(wallpaperList[targetIndex], targetScreenName);
         if (targetWallpaper === currentPath)
             return;
 
@@ -353,11 +378,70 @@ Singleton {
         }
     }
 
+    function forEachPoolTarget(fn) {
+        if (SessionData.perModeWallpaper || !WallpaperLibraryService.enabled)
+            return;
+        const targets = SessionData.perMonitorWallpaper ? Quickshell.screens.map(s => s.name) : [""];
+        for (const screenName of targets) {
+            const currentWallpaper = screenName ? SessionData.getMonitorWallpaper(screenName) : SessionData.wallpaperPath;
+            if (!currentWallpaper || currentWallpaper.startsWith("#"))
+                continue;
+            const explicit = screenName ? SessionData.getMonitorCyclingSettings(screenName).folderPath : SessionData.wallpaperCyclingFolderPath;
+            if (explicit && currentWallpaper.startsWith(explicit + "/"))
+                continue;
+            fn(screenName, currentWallpaper);
+        }
+    }
+
+    function syncAppearanceOnModeChange() {
+        if (SettingsData.matugenSmartMode && Theme.currentTheme === Theme.dynamic)
+            return;
+        const hasClassified = (WallpaperLibraryService.folders ?? []).some(f => f && !f.hidden && (f.appearance === "light" || f.appearance === "dark"));
+        if (!hasClassified)
+            return;
+        forEachPoolTarget((screenName, currentWallpaper) => {
+            const revision = SessionData.wallpaperRequestRevision(screenName);
+            WallpaperLibraryService.folderOf(currentWallpaper, owner => {
+                if (revision !== SessionData.wallpaperRequestRevision(screenName))
+                    return;
+                if (!WallpaperLibraryService.inPool(owner))
+                    return;
+                const entry = (WallpaperLibraryService.folders ?? []).find(f => f?.path === owner);
+                if (!entry || WallpaperLibraryService.folderMatchesMode(entry, SessionData.isLightMode))
+                    return;
+                root.cyclePool(currentWallpaper, screenName, false, false);
+            });
+        });
+    }
+
+    Connections {
+        target: WallpaperLibraryService
+
+        function onFolderRemoved(removedPath) {
+            const prefix = removedPath.endsWith("/") ? removedPath : removedPath + "/";
+            root.forEachPoolTarget((screenName, currentWallpaper) => {
+                if (!WallpaperLibraryService.listedPath(currentWallpaper).startsWith(prefix))
+                    return;
+                const revision = SessionData.wallpaperRequestRevision(screenName);
+                WallpaperLibraryService.folderOf(currentWallpaper, owner => {
+                    if (revision !== SessionData.wallpaperRequestRevision(screenName))
+                        return;
+                    if (!WallpaperLibraryService.inPool(owner))
+                        root.cyclePool(currentWallpaper, screenName, false);
+                });
+            });
+        }
+    }
+
     Connections {
         target: SessionData
 
         function onLoaded() {
             root.updateCyclingState();
+        }
+
+        function onIsLightModeChanged() {
+            root.syncAppearanceOnModeChange();
         }
     }
 
@@ -380,7 +464,7 @@ Singleton {
                 return "ERROR: No path provided";
             }
 
-            var absolutePath = path.startsWith("/") ? path : StandardPaths.writableLocation(StandardPaths.HomeLocation) + "/" + path;
+            var absolutePath = path.startsWith("/") ? path : Paths.strip(Paths.home) + "/" + path;
 
             try {
                 SessionData.setWallpaper(absolutePath);
@@ -451,7 +535,7 @@ Singleton {
                 return "ERROR: No path provided";
             }
 
-            var absolutePath = path.startsWith("/") ? path : StandardPaths.writableLocation(StandardPaths.HomeLocation) + "/" + path;
+            var absolutePath = path.startsWith("/") ? path : Paths.strip(Paths.home) + "/" + path;
 
             try {
                 if (!SessionData.perMonitorWallpaper) {
@@ -499,6 +583,43 @@ Singleton {
             } catch (e) {
                 return "ERROR: Failed to cycle wallpaper for " + screenName + ": " + e.toString();
             }
+        }
+
+        function folders(): string {
+            return WallpaperLibraryService.folders.map(folder => folder.path + (folder.hidden ? " (hidden)" : "")).join("\n");
+        }
+
+        function folderAdd(path: string): string {
+            if (!path) {
+                return "ERROR: No path provided";
+            }
+            if (!WallpaperLibraryService.connected) {
+                return "ERROR: DMS service is not connected";
+            }
+
+            if (!path.startsWith("/")) {
+                return "ERROR: Path must be absolute";
+            }
+
+            const normalized = WallpaperLibraryService.normalizeFolder(path);
+            if (WallpaperLibraryService.isListed(normalized)) {
+                return "ERROR: Folder already added";
+            }
+
+            WallpaperLibraryService.addFolder(normalized);
+            return "SUCCESS: Adding folder " + normalized + "...";
+        }
+
+        function folderRemove(path: string): string {
+            return root.updateFolderFromIpc(path, folder => WallpaperLibraryService.removeFolder(folder), "Folder removed");
+        }
+
+        function folderHide(path: string): string {
+            return root.updateFolderFromIpc(path, folder => WallpaperLibraryService.setFolderHidden(folder, true), "Folder hidden");
+        }
+
+        function folderShow(path: string): string {
+            return root.updateFolderFromIpc(path, folder => WallpaperLibraryService.setFolderHidden(folder, false), "Folder shown");
         }
     }
 }

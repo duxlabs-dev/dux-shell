@@ -16,7 +16,7 @@ DFloatingWindow {
     property var cheatsheetData: ({})
     property bool cheatsheetLoaded: false
 
-    readonly property int modalWidth: 720
+    readonly property int modalWidth: widthWithin(720, 80)
     readonly property int modalHeight: heightWithin(760, 80)
 
     signal greeterCompleted
@@ -223,7 +223,6 @@ DFloatingWindow {
                         anchors.verticalCenter: parent.verticalCenter
 
                         Behavior on width {
-                            enabled: Theme.currentAnimationSpeed !== SettingsData.AnimationSpeed.None
                             NumberAnimation {
                                 duration: Theme.expressiveDurations.expressiveFastSpatial
                                 easing.type: Easing.BezierSpline
@@ -232,7 +231,6 @@ DFloatingWindow {
                         }
 
                         Behavior on color {
-                            enabled: Theme.currentAnimationSpeed !== SettingsData.AnimationSpeed.None
                             ColorAnimation {
                                 duration: Theme.expressiveDurations.expressiveEffects
                                 easing.type: Easing.BezierSpline

@@ -13,6 +13,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/errdefs"
 	"github.com/duxlabs-dev/dux-shell/core/internal/geolocation"
 	"github.com/duxlabs-dev/dux-shell/core/internal/icc"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -147,10 +148,9 @@ type Manager struct {
 	cachedIPLon   *float64
 	locationMutex sync.RWMutex
 
-	subscribers  syncmap.Map[string, chan State]
-	dirty        chan struct{}
-	notifierWg   sync.WaitGroup
-	lastNotified *State
+	subscribers pubsub.Broker[State]
+	dirty       chan struct{}
+	notifierWg  sync.WaitGroup
 
 	dbusConn   *dbus.Conn
 	dbusSignal chan *dbus.Signal
@@ -173,7 +173,7 @@ type outputState struct {
 	lastContrast float64
 	iccPath      string       // path to ICC profile file, empty if not set
 	iccProfile   *icc.Profile // cached parsed ICC profile (nil if not loaded)
-	outputTemp   int          // per-output color temperature (K), 0 = use global temp
+	outputTemp   int          // per-output white point (K), 0 = neutral
 	dimScale     float64      // software brightness ramp scale, 0 = full
 	gammaRefused bool         // the latest control failed before reporting gamma_size
 }
@@ -203,10 +203,10 @@ func DefaultConfig() Config {
 }
 
 func (c *Config) Validate() error {
-	if c.LowTemp < 1000 || c.LowTemp > 10000 {
+	if c.LowTemp < minTemp || c.LowTemp > maxTemp {
 		return errdefs.ErrInvalidTemperature
 	}
-	if c.HighTemp < 1000 || c.HighTemp > 10000 {
+	if c.HighTemp < minTemp || c.HighTemp > maxTemp {
 		return errdefs.ErrInvalidTemperature
 	}
 	if c.LowTemp > c.HighTemp {
@@ -246,15 +246,11 @@ func (m *Manager) GetState() State {
 }
 
 func (m *Manager) Subscribe(id string) chan State {
-	ch := make(chan State, 64)
-	m.subscribers.Store(id, ch)
-	return ch
+	return m.subscribers.Subscribe(id)
 }
 
-func (m *Manager) Unsubscribe(id string) {
-	if val, ok := m.subscribers.LoadAndDelete(id); ok {
-		close(val)
-	}
+func (m *Manager) Unsubscribe(id string, ch chan State) {
+	m.subscribers.Unsubscribe(id, ch)
 }
 
 func (m *Manager) notifySubscribers() {

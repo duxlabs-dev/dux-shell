@@ -10,6 +10,7 @@ CcSheetDialog {
     id: root
 
     property string entryId: ""
+    property string instanceId: ""
     property bool tabScope: false
 
     readonly property var entry: DashRegistry.entry(entryId)
@@ -18,10 +19,12 @@ CcSheetDialog {
             "media": "media_player",
             "wellbeing": "wellbeing"
         })
+    readonly property bool cardEditor: !!entry?.card?.settingsPage
     readonly property var specs: DashRegistry.sheetOptionSpecs(entryId, tabScope)
 
-    function presentFor(id) {
+    function presentFor(id, instance = "") {
         entryId = id;
+        instanceId = instance;
         present();
     }
 
@@ -31,7 +34,20 @@ CcSheetDialog {
     subtitle: I18n.tr("Options")
     showScrollBar: false
 
+    Repeater {
+        model: root.cardEditor && root.visible ? [root.instanceId] : []
+
+        DashSysmonOptions {
+            required property string modelData
+
+            instanceId: modelData
+            slotColor: Theme.chipSurface
+            dense: true
+        }
+    }
+
     SettingsGroup {
+        visible: !root.cardEditor
         width: parent.width
         slotColor: Theme.chipSurface
 
@@ -42,8 +58,8 @@ CcSheetDialog {
                 required property var modelData
 
                 spec: modelData
-                value: DashRegistry.option(root.entryId, modelData.key)
-                onCommitted: next => DashRegistry.setOption(root.entryId, modelData.key, next)
+                value: DashRegistry.option(root.entryId, modelData.key, root.instanceId)
+                onCommitted: next => DashRegistry.setOption(root.entryId, modelData.key, next, root.instanceId)
             }
         }
     }
@@ -66,7 +82,7 @@ CcSheetDialog {
         iconName: "restart_alt"
         buttonHeight: Theme.buttonHeightXS
         variant: "text"
-        enabled: DashRegistry.hasStoredOptions(root.entryId)
-        onClicked: DashRegistry.resetOptions(root.entryId)
+        enabled: root.cardEditor ? DashRegistry.hasCardConfig(root.entryId, root.instanceId) : DashRegistry.hasStoredOptions(root.entryId, root.instanceId)
+        onClicked: root.cardEditor ? DashRegistry.resetCardConfig(root.entryId, root.instanceId) : DashRegistry.resetOptions(root.entryId, root.instanceId)
     }
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/deps"
 	"github.com/duxlabs-dev/dux-shell/core/internal/distros"
 	"github.com/duxlabs-dev/dux-shell/core/internal/mangoconf"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
 
 type configDeploymentResult struct {
@@ -73,12 +74,29 @@ func (m Model) updateDeployingConfigsState(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.installationLogs = append(m.installationLogs, logLine)
 	}
 
-	if m.isImmutable() {
-		clearLayerResume()
-	}
 	m.state = StateInstallComplete
 	m.isLoading = false
-	return m, nil
+	if !m.isImmutable() {
+		return m, nil
+	}
+	clearLayerResume()
+	if !m.optionalDepSelected("dux-greeter") {
+		return m, nil
+	}
+	return m.runGreeterSetupInTerminal()
+}
+
+// No password is collected on images, so dms-greeter takes the terminal to ask for one itself.
+func (m Model) runGreeterSetupInTerminal() (tea.Model, tea.Cmd) {
+	cmd, err := utils.GreeterInstallCommand(m.chosenWindowManager())
+	if err != nil {
+		m.logChan <- "greeter setup failed: " + err.Error()
+		m.greeterSetupFailed = true
+		return m, nil
+	}
+	return m, tea.ExecProcess(cmd, func(err error) tea.Msg {
+		return greeterSetupDoneMsg{err: err}
+	})
 }
 
 func (m Model) deployConfigurations() tea.Cmd {
