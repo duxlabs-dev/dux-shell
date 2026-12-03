@@ -7,6 +7,7 @@ import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.Modules.DDash
+import qs.DCommon.Common as DC
 import "../Common/CompositorAnimations.js" as CompositorAnimations
 import "../Common/NotchGeometry.js" as NotchGeometry
 
@@ -88,7 +89,10 @@ Singleton {
     }
 
     // Settings creates this service, so its first open lands here rather than in onSettingsModalChanged.
-    Component.onCompleted: _prepareIndex()
+    Component.onCompleted: {
+        DC.Host.settingsSearch = root;
+        _prepareIndex();
+    }
 
     // The index reads as settings opens, and its cache builds in short slices between events.
     function _buildStep() {
