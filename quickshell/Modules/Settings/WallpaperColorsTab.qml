@@ -52,6 +52,11 @@ Column {
     property bool cursorInstallFolder: false
     readonly property var cursorThemeImages: (cachedCursorThemes || []).map(name => cursorLibrary[name]?.pointer ? "svg:" + cursorLibrary[name].pointer : "")
     readonly property var cursorThemeGlyphs: cursorThemeImages.map(image => image ? "" : "arrow_selector_tool")
+    // The sizes the selected cursor theme comes in, empty when it scales freely or is unknown.
+    readonly property var cursorSizes: {
+        const theme = SettingsData.cursorSettings.theme === "System Default" ? SettingsData.systemDefaultCursorTheme : SettingsData.cursorSettings.theme;
+        return cursorLibrary[theme]?.sizes ?? [];
+    }
     // A generation of Dux Icons is a new directory, so its preview files move with every rebuild.
     readonly property string iconGeneration: SettingsData.iconFolderState?.applied ?? ""
     onIconGenerationChanged: loadIconLibrary()
@@ -1484,13 +1489,14 @@ Column {
                 tags: ["cursor", "mouse", "pointer", "size"]
                 settingKey: "cursorSize"
                 text: I18n.tr("Size")
+                description: root.cursorSizes.length > 1 ? I18n.tr("This theme comes in %1 px", "cursor size description, %1 is a list of sizes").arg(root.cursorSizes.join(", ")) : ""
                 value: SettingsData.cursorSettings.size
                 minimum: 12
                 maximum: 128
                 unit: "px"
                 modified: SettingsData.cursorSettings.size !== SettingsData.specDefault("cursorSettings").size
                 onResetRequested: SettingsData.setCursorSize(SettingsData.specDefault("cursorSettings").size)
-                onSliderValueChanged: newValue => SettingsData.setCursorSize(newValue)
+                onSliderValueChanged: newValue => SettingsData.setCursorSize(IconFolders.nearestCursorSize(root.cursorSizes, newValue))
             }
 
             SettingsToggleSliderRow {

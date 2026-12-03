@@ -680,15 +680,26 @@ test("a folder's previews sit on a grid inside every outline, in reading order",
 test("cursor library keeps removable flags and PNG data URL pointers", () => {
     const png = "data:image/png;base64,iVBORw0KGgo=";
     const hand = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==";
-    const text = JSON.stringify({ themes: [], cursors: [{ name: "Adwaita", removable: true, pointer: png, cursors: [png, hand, "/bad.png"] }, { name: "Hypr", removable: false, pointer: "" }, { name: "File", pointer: "/usr/share/x.png" }, { pointer: png }, { name: "Bad", pointer: 3 }, null] });
+    const text = JSON.stringify({ themes: [], cursors: [{ name: "Adwaita", removable: true, pointer: png, cursors: [png, hand, "/bad.png"], sizes: [24, 32, "48", 0, 1.5, 64] }, { name: "Hypr", removable: false, pointer: "" }, { name: "File", pointer: "/usr/share/x.png" }, { pointer: png }, { name: "Bad", pointer: 3 }, null] });
     assert.deepEqual(plain(IconFolders.parseCursorLibrary(text)), {
-        Adwaita: { removable: true, pointer: png, cursors: [png, hand] },
-        Hypr: { removable: false, pointer: "", cursors: [] },
-        File: { removable: false, pointer: "", cursors: [] },
-        Bad: { removable: false, pointer: "", cursors: [] },
+        Adwaita: { removable: true, pointer: png, cursors: [png, hand], sizes: [24, 32, 64] },
+        Hypr: { removable: false, pointer: "", cursors: [], sizes: [] },
+        File: { removable: false, pointer: "", cursors: [], sizes: [] },
+        Bad: { removable: false, pointer: "", cursors: [], sizes: [] },
     });
     for (const broken of ["", "{", "null", '{"cursors":3}', '{"themes":[]}'])
         assert.deepEqual(plain(IconFolders.parseCursorLibrary(broken)), {});
+});
+
+test("a cursor size moves to the nearest size the theme has", () => {
+    const sizes = [24, 28, 32, 48];
+    assert.equal(IconFolders.nearestCursorSize(sizes, 29), 28);
+    assert.equal(IconFolders.nearestCursorSize(sizes, 31), 32);
+    assert.equal(IconFolders.nearestCursorSize(sizes, 30), 32, "the larger on a tie");
+    assert.equal(IconFolders.nearestCursorSize(sizes, 12), 24);
+    assert.equal(IconFolders.nearestCursorSize(sizes, 128), 48);
+    assert.equal(IconFolders.nearestCursorSize([], 29), 29, "a theme without known sizes keeps any size");
+    assert.equal(IconFolders.nearestCursorSize(undefined, 29), 29);
 });
 
 test("an install or remove reply carries its themes, and a refusal its code", () => {
