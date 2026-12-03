@@ -256,6 +256,7 @@ Singleton {
             throw new Error("missing name");
         if (!Array.isArray(data.groups))
             throw new Error("missing groups");
+        data.groups = Profiles.renamed(data.groups);
         data.id = id;
         return data;
     }

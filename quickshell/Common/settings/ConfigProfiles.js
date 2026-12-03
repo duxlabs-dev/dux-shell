@@ -68,6 +68,11 @@ var SESSION_MAP = {
     never: ["repoMoveNoticeVersion", "wallpaperFolders", "wallpaperFolderSelection", "weatherLocation", "weatherCoordinates", "greeterAutoPositions", "doNotDisturb", "doNotDisturbUntil", "doNotDisturbHeldByScreenShare", "screenShareDndDismissed", "screenShareDismissedIds", "idleInhibited", "idleInhibitedUntil", "updaterNotifiedUnix", "updaterNotifiedCount", "terminalOverride", "nightModeEnabled", "nightModeTemperature", "nightModeHighTemperature", "nightModeAutoEnabled", "nightModeAutoMode", "nightModeStartHour", "nightModeStartMinute", "nightModeEndHour", "nightModeEndMinute", "nightModeTransitionMinutes", "displayGamma", "displayContrast", "latitude", "longitude", "nightModeUseIPLocation", "nightModeLocationName", "recentColors", "showThirdPartyPlugins", "pluginBrowserInstalledFirst", "pluginBrowserSortMode", "lastBrightnessDevice", "brightnessExponentialDevices", "brightnessUserSetValues", "brightnessExponentValues", "nvidiaGpuTempEnabled", "nonNvidiaGpuTempEnabled", "enabledGpuPciIds", "wifiDeviceOverride", "hiddenApps", "appOverrides", "launcherFolders", "searchAppActions", "vpnLastConnected", "bluetoothAdapterOverride", "lastPlayerIdentity", "pinnedPlayerIdentity", "deviceMaxVolumes", "deviceBalances", "hiddenOutputDeviceNames", "hiddenInputDeviceNames", "locale", "timeLocale", "notepadLastMode", "niriOutputSettings", "hyprlandOutputSettings", "activeConfigProfile", "activeDisplayProfile", "activeDisplayProfileModes", "builtInPluginState", "greeterSyncPending", "greeterSyncBaseline", "lastAppliedIconTheme", "iconFoldersPresent", "launcherLastMode", "launcherLastFileSearchType", "launcherLastQuery", "launcherQueryHistory", "appDrawerLastMode", "niriOverviewLastMode", "showConfigReloadToast", "notificationKeyHintsShown"]
 };
 
+// !TODO: drop once profiles saved with the time_weather group are gone.
+function renamed(groups) {
+    return groups.reduce((all, g) => all.concat(g === "time_weather" ? ["date_time", "weather"] : [g]), []);
+}
+
 function normalize(groups) {
     return GROUPS.filter(g => (groups || []).includes(g));
 }
