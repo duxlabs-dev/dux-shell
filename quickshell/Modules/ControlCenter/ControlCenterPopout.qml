@@ -98,6 +98,7 @@ DPopout {
     readonly property int gridColumns: Math.min(CcMetrics.gridColumns, gridColumnCap)
     readonly property real sheetContentWidth: CcMetrics.sheetWidthFor(gridColumns)
     readonly property real availableHeight: _maxPopupHeight(0)
+    readonly property real maxPopupHeight: _maxPopupHeight(_stripEdit ? CcMetrics.editOverflow : 0)
 
     function resizeYFor(height) {
         const overhang = dockFits ? Math.max(0, _dockMinHeight - height) : 0;
@@ -199,7 +200,7 @@ DPopout {
     popupWidth: sheetContentWidth
     // With the popover up, removing tiles stops shrinking the body at its minimum.
     readonly property real _editFloor: !dockFits && (contentLoader.item?.widgetPopoverOpen ?? false) ? CcMetrics.widgetPopoverMinHeight + CcMetrics.sheetPadding * 2 : CcMetrics.minHeight
-    popupHeight: Math.min(_maxPopupHeight(_stripEdit ? CcMetrics.editOverflow : 0), Math.max(_editFloor, contentLoader.item?.targetImplicitHeight ?? CcMetrics.minHeight))
+    popupHeight: Math.min(maxPopupHeight, Math.max(_editFloor, contentLoader.item?.targetImplicitHeight ?? CcMetrics.minHeight))
     triggerWidth: CcMetrics.triggerWidth
     positioning: ""
     screen: triggerScreen

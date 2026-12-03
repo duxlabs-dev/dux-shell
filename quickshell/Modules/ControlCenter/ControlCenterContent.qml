@@ -158,8 +158,8 @@ FocusScope {
     // Held during a drag so the trash never moves under the pointer.
     readonly property real heldGridHeight: gridDragging ? restingGridHeight + dragRoom : gridHeight
     // The popout sizes to where the band is going; the content inside follows the band frame by frame.
-    readonly property real targetImplicitHeight: CcMetrics.gridVerticalPadding + (fixedHeight ? Math.max(fixedGridHeight, gridDragging ? heldGridHeight : gridTargetHeight) : gridDragging ? heldGridHeight : gridTargetHeight)
-    readonly property bool contentOverflows: targetImplicitHeight > (host.availableHeight ?? Infinity)
+    readonly property real targetImplicitHeight: CcMetrics.gridVerticalPadding + (fixedHeight ? Math.max(fixedGridHeight, gridDragging ? Math.max(heldGridHeight, gridTargetHeight) : gridTargetHeight) : gridDragging ? Math.max(heldGridHeight, gridTargetHeight) : gridTargetHeight)
+    readonly property bool contentOverflows: targetImplicitHeight > (host.maxPopupHeight ?? host.availableHeight ?? Infinity)
     property Item detailReturnFocus: null
     readonly property var editKeys: ["controlCenterWidgets", "controlCenterColumns", "controlCenterRows"]
     readonly property string editState: EditHistory.snapshot(SettingsData, editKeys)
@@ -941,10 +941,19 @@ FocusScope {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root.chromeHeight + CcMetrics.pageFooterHeight
+        readonly property bool bandCollapsing: detailBand.height > detailBand.targetHeight
+        readonly property bool overflowActive: root.contentOverflows || bandCollapsing
+
         clip: contentHeight > height
+        fadeEdges: root.contentOverflows
         contentWidth: width
-        contentHeight: Math.max(height, mainColumn.y + mainColumn.implicitHeight)
-        interactive: contentHeight > height
+        contentHeight: overflowActive ? Math.max(height, mainColumn.y + mainColumn.implicitHeight) : height
+        interactive: overflowActive && contentHeight > height
+        wheelEnabled: interactive
+        onInteractiveChanged: {
+            if (!interactive && contentY !== 0)
+                contentY = 0;
+        }
 
         MouseArea {
             width: root.sheetContentWidth
