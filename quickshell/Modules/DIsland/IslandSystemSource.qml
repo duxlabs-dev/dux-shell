@@ -24,17 +24,21 @@ QtObject {
     readonly property bool volumeActivity: kind === "volume"
     readonly property bool micActivity: kind === "mic"
     readonly property bool brightnessActivity: kind === "brightness"
-    readonly property bool levelActivity: volumeActivity || micActivity || brightnessActivity
+    readonly property bool mediaVolumeActivity: kind === "mediavolume"
+    readonly property bool levelActivity: volumeActivity || micActivity || brightnessActivity || mediaVolumeActivity
+    readonly property var mediaPlayer: MprisController.activePlayer
     readonly property var audio: volumeActivity ? AudioService.sink?.audio : (micActivity ? AudioService.source?.audio : null)
-    readonly property bool available: levelActivity ? (brightnessActivity ? BrightnessService.brightnessAvailable : !!audio) : true
-    readonly property bool muted: !!audio && (audio.muted ?? false)
-    readonly property bool mutable: volumeActivity || micActivity
+    readonly property bool available: levelActivity ? (brightnessActivity ? BrightnessService.brightnessAvailable : (mediaVolumeActivity ? (mediaPlayer?.volumeSupported ?? false) : !!audio)) : true
+    readonly property bool muted: mediaVolumeActivity ? (!!mediaPlayer && (mediaPlayer.volume ?? 0) === 0) : (!!audio && (audio.muted ?? false))
+    readonly property bool mutable: volumeActivity || micActivity || mediaVolumeActivity
     readonly property real value: {
         switch (kind) {
         case "volume":
             return AudioService.sinkVolumePercent;
         case "mic":
             return AudioService.sourceVolumePercent;
+        case "mediavolume":
+            return Math.min(100, Math.round((mediaPlayer?.volume ?? 0) * 100));
         case "brightness":
             BrightnessService.brightnessVersion;
             return BrightnessService.getDeviceBrightness(brightnessDeviceId);
@@ -60,6 +64,14 @@ QtObject {
             return I18n.tr("Volume", "island system face: volume title");
         case "mic":
             return I18n.tr("Microphone", "island system face: microphone title");
+        case "mediavolume":
+            return I18n.tr("Media volume", "island system face: media player volume title");
+        case "keyboardlayout":
+            return I18n.tr("Keyboard layout", "island system face: keyboard layout title");
+        case "inputmethod":
+            return I18n.tr("Input method", "island system face: input method title");
+        case "audiooutput":
+            return I18n.tr("Audio Output", "island system face: audio output title");
         case "brightness":
             return I18n.tr("Brightness", "island system face: brightness title");
         case "capslock":
@@ -86,6 +98,12 @@ QtObject {
         switch (kind) {
         case "capslock":
             return DMSService.capsLockState ? I18n.tr("On") : I18n.tr("Off");
+        case "keyboardlayout":
+            return KeyboardLayoutService.currentLayout;
+        case "inputmethod":
+            return Fcitx5Service.currentIMLabel;
+        case "audiooutput":
+            return _audioOutputName;
         case "numlock":
             return DMSService.numLockState ? I18n.tr("On") : I18n.tr("Off");
         case "touchpad":
@@ -109,6 +127,14 @@ QtObject {
             return AudioService.sinkVolumeIconName;
         case "mic":
             return muted ? "mic_off" : "mic";
+        case "mediavolume":
+            return muted ? "music_off" : "music_note";
+        case "keyboardlayout":
+            return "keyboard";
+        case "inputmethod":
+            return "language";
+        case "audiooutput":
+            return _audioOutputIcon;
         case "brightness":
             return BrightnessService.brightnessIconName(brightnessDevice, value);
         case "capslock":
@@ -146,6 +172,9 @@ QtObject {
         return "";
     }
 
+    property string _audioOutputName: ""
+    property string _audioOutputIcon: "speaker"
+
     function chargingValue() {
         const level = Math.round(BatteryService.displayBatteryLevel) + "%";
         const seconds = BatteryService.estimatedSeconds();
@@ -175,6 +204,10 @@ QtObject {
         case "mic":
             AudioService.setMicVolume(Math.round(clampedRatio * maximum));
             return;
+        case "mediavolume":
+            if (mediaPlayer)
+                mediaPlayer.volume = clampedRatio;
+            return;
         case "brightness":
             BrightnessService.setGroupBrightness(Math.round(clampedRatio * maximum), BrightnessService.screenTargets(controller.screen), true);
             return;
@@ -185,6 +218,15 @@ QtObject {
         if (!mutable || !available)
             return;
         SessionData.suppressOSDTemporarily();
+        if (mediaVolumeActivity) {
+            if (mediaPlayer.volume > 0) {
+                _mediaUnmuteVolume = mediaPlayer.volume;
+                mediaPlayer.volume = 0;
+                return;
+            }
+            mediaPlayer.volume = _mediaUnmuteVolume;
+            return;
+        }
         if (micActivity) {
             AudioService.toggleMicMute();
             return;
@@ -224,6 +266,88 @@ QtObject {
         function onMicVolumeChanged() {
             if (SettingsData.osdMicVolumeEnabled)
                 root.show("mic");
+        }
+    }
+
+    property bool _mediaPlayerSettling: false
+    property real _mediaUnmuteVolume: 1
+
+    onMediaPlayerChanged: {
+        _mediaUnmuteVolume = 1;
+        if (!enabled)
+            return;
+        _mediaPlayerSettling = true;
+        mediaPlayerSettleTimer.restart();
+    }
+
+    property Timer mediaPlayerSettleTimer: Timer {
+        interval: Timing.hold
+        onTriggered: root._mediaPlayerSettling = false
+    }
+
+    property Connections mediaVolumeConnection: Connections {
+        target: root.mediaPlayer
+        enabled: root.enabled && SettingsData.osdMediaVolumeEnabled
+
+        function onVolumeChanged() {
+            if (root.mediaPlayer?.volumeSupported && !root._mediaPlayerSettling)
+                root.show("mediavolume");
+        }
+    }
+
+    readonly property string watchedLayout: enabled && SettingsData.osdKeyboardLayoutEnabled && KeyboardLayoutService.layoutKnown ? KeyboardLayoutService.currentLayout : ""
+    property string _seenLayout: ""
+
+    onWatchedLayoutChanged: {
+        if (_seenLayout !== "" && watchedLayout !== "")
+            show("keyboardlayout");
+        _seenLayout = watchedLayout;
+    }
+
+    readonly property string watchedInputMethod: enabled && SettingsData.osdInputMethodEnabled && Fcitx5Service.currentIMLabel !== "" ? Fcitx5Service.currentIM : ""
+    property string _seenInputMethod: ""
+
+    onWatchedInputMethodChanged: {
+        if (_seenInputMethod !== "" && watchedInputMethod !== "")
+            show("inputmethod");
+        _seenInputMethod = watchedInputMethod;
+    }
+
+    readonly property bool consumesLayout: enabled && SettingsData.osdKeyboardLayoutEnabled && KeyboardLayoutService.available
+    readonly property bool consumesInputMethod: enabled && SettingsData.osdInputMethodEnabled && Fcitx5Service.available
+    property bool _layoutConsumed: false
+    property bool _inputMethodConsumed: false
+
+    function syncLayoutRef(wanted) {
+        if (wanted === _layoutConsumed)
+            return;
+        _layoutConsumed = wanted;
+        KeyboardLayoutService.consumers += wanted ? 1 : -1;
+    }
+
+    function syncInputMethodRef(wanted) {
+        if (wanted === _inputMethodConsumed)
+            return;
+        _inputMethodConsumed = wanted;
+        Fcitx5Service.consumers += wanted ? 1 : -1;
+    }
+
+    onConsumesLayoutChanged: syncLayoutRef(consumesLayout)
+    onConsumesInputMethodChanged: syncInputMethodRef(consumesInputMethod)
+
+    Component.onDestruction: {
+        syncLayoutRef(false);
+        syncInputMethodRef(false);
+    }
+
+    property Connections audioOutputConnection: Connections {
+        target: AudioService
+        enabled: root.enabled && SettingsData.osdAudioOutputEnabled
+
+        function onAudioOutputCycled(deviceName, deviceIcon) {
+            root._audioOutputName = deviceName;
+            root._audioOutputIcon = deviceIcon;
+            root.show("audiooutput");
         }
     }
 
@@ -307,5 +431,11 @@ QtObject {
         }
     }
 
-    Component.onCompleted: _airplaneModeInitialized = true
+    Component.onCompleted: {
+        _airplaneModeInitialized = true;
+        _seenLayout = watchedLayout;
+        _seenInputMethod = watchedInputMethod;
+        syncLayoutRef(consumesLayout);
+        syncInputMethodRef(consumesInputMethod);
+    }
 }

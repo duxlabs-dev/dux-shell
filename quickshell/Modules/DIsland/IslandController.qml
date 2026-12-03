@@ -671,8 +671,8 @@ QtObject {
             "bottomLeftRadius": root.dotSize / 2,
             "bottomRightRadius": root.dotSize / 2
         })
-    readonly property var systemLevelActivities: ["volume", "brightness", "mic"]
-    readonly property var systemStateActivities: ["capslock", "numlock", "touchpad", "powerprofile", "idleinhibitor", "dnd", "charging", "airplanemode"]
+    readonly property var systemLevelActivities: ["volume", "brightness", "mic", "mediavolume"]
+    readonly property var systemStateActivities: ["capslock", "numlock", "touchpad", "keyboardlayout", "inputmethod", "audiooutput", "powerprofile", "idleinhibitor", "dnd", "charging", "airplanemode"]
     readonly property var systemActivities: systemLevelActivities.concat(systemStateActivities)
     readonly property var dotTransientActivities: ["notification", "live"].concat(systemActivities)
     function isSystemActivity(activityId) {
