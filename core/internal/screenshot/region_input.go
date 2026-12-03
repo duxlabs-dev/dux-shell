@@ -37,9 +37,6 @@ func (r *RegionSelector) setupInput() {
 func (r *RegionSelector) setupPointerHandlers() {
 	r.pointer.SetEnterHandler(func(e client.PointerEnterEvent) {
 		r.cursorSerial = e.Serial
-		if r.cursorShape == nil && r.cursorSurface != nil {
-			_ = r.pointer.SetCursor(e.Serial, r.cursorSurface, 12, 12)
-		}
 
 		r.activeSurface = nil
 		for _, os := range r.surfaces {

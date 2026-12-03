@@ -678,32 +678,25 @@ func (r *RegionSelector) createCursor() error {
 	}
 	r.cursorBuffer = buf
 
-	// Draw crosshair
+	// Wayland cursors cannot XOR-invert, so a white cross with a black outline stays visible on any background.
+	cross := func(x, y, grow int) bool {
+		lo, hi := hotspot-1-grow, hotspot+grow
+		start, end := 2-grow, size-2+grow
+		return (x >= lo && x <= hi && y >= start && y < end) ||
+			(y >= lo && y <= hi && x >= start && x < end)
+	}
 	data := buf.Data()
 	for y := range size {
 		for x := range size {
+			px := [4]byte{}
+			switch {
+			case cross(x, y, 0):
+				px = [4]byte{255, 255, 255, 255}
+			case cross(x, y, 1):
+				px = [4]byte{0, 0, 0, 255}
+			}
 			off := (y*size + x) * 4
-			// Vertical line
-			if x >= hotspot-1 && x <= hotspot && y >= 2 && y < size-2 {
-				data[off+0] = 255 // B
-				data[off+1] = 255 // G
-				data[off+2] = 255 // R
-				data[off+3] = 255 // A
-				continue
-			}
-			// Horizontal line
-			if y >= hotspot-1 && y <= hotspot && x >= 2 && x < size-2 {
-				data[off+0] = 255
-				data[off+1] = 255
-				data[off+2] = 255
-				data[off+3] = 255
-				continue
-			}
-			// Transparent
-			data[off+0] = 0
-			data[off+1] = 0
-			data[off+2] = 0
-			data[off+3] = 0
+			copy(data[off:off+4], px[:])
 		}
 	}
 
@@ -748,7 +741,7 @@ func cursorShapeForHandle(handle resizeHandle) uint32 {
 }
 
 func (r *RegionSelector) setNativeCursor(serial uint32) {
-	if r.cursorShape == nil || r.pointer == nil || serial == 0 {
+	if r.pointer == nil || serial == 0 {
 		return
 	}
 	shape := uint32(wp_cursor_shape.WpCursorShapeDeviceV1ShapeCrosshair)
@@ -773,6 +766,14 @@ func (r *RegionSelector) setNativeCursor(serial uint32) {
 		}
 	} else if r.ctrlHeld && !r.selection.dragging {
 		shape = uint32(wp_cursor_shape.WpCursorShapeDeviceV1ShapeGrab)
+	}
+	// Theme crosshairs are often solid black and vanish on dark screens.
+	if shape == uint32(wp_cursor_shape.WpCursorShapeDeviceV1ShapeCrosshair) && r.cursorSurface != nil {
+		_ = r.pointer.SetCursor(serial, r.cursorSurface, 12, 12)
+		return
+	}
+	if r.cursorShape == nil {
+		return
 	}
 	if r.cursorDevice == nil {
 		device, err := r.cursorShape.GetPointer(r.pointer)
