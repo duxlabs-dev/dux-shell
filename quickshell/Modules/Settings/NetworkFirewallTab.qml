@@ -17,7 +17,7 @@ Item {
 
     readonly property bool isFirewalld: FirewallService.isFirewalld
     readonly property bool canUnlock: FirewallService.locked && (!isFirewalld || FirewallService.active)
-    readonly property bool showRules: !FirewallService.locked && (!isFirewalld || FirewallService.active) && FirewallService.stateError === ""
+    readonly property bool showRules: FirewallService.backend !== "" && !FirewallService.locked && (!isFirewalld || FirewallService.active) && FirewallService.stateError === ""
     readonly property bool showZones: isFirewalld && showRules
     readonly property color statusColor: {
         if (FirewallService.stateError !== "" || FirewallService.conflict || (FirewallService.active && FirewallService.locked && !isFirewalld))
@@ -272,7 +272,7 @@ Item {
                 onValueChanged: value => {
                     if (value === FirewallService.defaults?.incoming)
                         return;
-                    root.confirmDefaults(I18n.tr("Apply this to all incoming traffic that no rule matches?"), {
+                    root.confirmDefaults(I18n.tr("Apply this to all incoming traffic that no rule matches?", "popup when setting the default incoming rule for the firewall"), {
                         "incoming": value
                     }, root.restoreDropdowns);
                 }
@@ -288,7 +288,7 @@ Item {
                 onValueChanged: value => {
                     if (value === FirewallService.defaults?.outgoing)
                         return;
-                    root.confirmDefaults(I18n.tr("Apply this to all outgoing traffic that no rule matches?"), {
+                    root.confirmDefaults(I18n.tr("Apply this to all outgoing traffic that no rule matches?", "popup when setting the default outgoing rule for the firewall"), {
                         "outgoing": value
                     }, root.restoreDropdowns);
                 }

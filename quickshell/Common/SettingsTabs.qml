@@ -593,17 +593,17 @@ Singleton {
                 },
                 {
                     "id": "network_firewall",
-                    "text": I18n.tr("Firewall"),
+                    "text": I18n.tr("Firewall", "settings submenu for firewall config"),
                     "icon": "shield",
                     "tabIndex": 92,
                     "firewallOnly": true,
-                    "hint": I18n.tr("Status, zones and rules")
+                    "hint": I18n.tr("Status, zones and rules", "settings hint for firewall submenu")
                 },
                 {
                     "id": "network_firewall_rule",
                     "hidden": true,
                     "titleFrom": "selectedFirewallRuleTitle",
-                    "text": I18n.tr("Rule"),
+                    "text": I18n.tr("Rule", "name of tab when editing a firewall rule"),
                     "icon": "shield",
                     "tabIndex": 93,
                     "firewallOnly": true,
