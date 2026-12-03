@@ -104,6 +104,8 @@ func dispatch(req ipc.Request) (any, error) {
 		return getAddons()
 	case "fcitx5.setAddonEnabled":
 		return setAddonEnabled(req)
+	case "fcitx5.restart":
+		return ok(call("Restart"))
 	case "fcitx5.getConfig":
 		return getConfig(req)
 	case "fcitx5.setConfig":

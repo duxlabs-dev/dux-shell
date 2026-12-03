@@ -30,6 +30,7 @@ Item {
     property var layoutChoices: null
     property var globalSchema: null
     property var globalValue: ({})
+    property bool restartPending: false
 
     readonly property var items: group?.items ?? []
     readonly property bool needsLayouts: items.some(item => !Fcitx5Schema.isKeyboardIM(item.name))
@@ -197,12 +198,14 @@ Item {
                     if (fresh)
                         addonModel.setProperty(i, "addonEnabled", fresh.enabled);
                 }
+                root.updateRestartPending();
                 return;
             }
             const shown = result.addons.filter(addon => root.addonIcons[addon.category] !== undefined);
             shown.sort((a, b) => a.category !== b.category ? a.category - b.category : a.name.localeCompare(b.name));
             shown.forEach(addon => addonModel.append(Object.assign({}, addon, {
-                    "addonEnabled": addon.enabled
+                    "addonEnabled": addon.enabled,
+                    "loadedEnabled": addon.enabled
                 })));
         });
     }
@@ -213,6 +216,28 @@ Item {
             "name": addonModel.get(index).uniqueName,
             "enabled": enabled
         }, () => root.loadAddons());
+        updateRestartPending();
+    }
+
+    function updateRestartPending() {
+        for (let i = 0; i < addonModel.count; i++) {
+            const addon = addonModel.get(i);
+            if (addon.addonEnabled !== addon.loadedEnabled) {
+                restartPending = true;
+                return;
+            }
+        }
+        restartPending = false;
+    }
+
+    function restartFcitx5() {
+        Fcitx5Service.request("restart", null, (result, error) => {
+            if (error)
+                return;
+            for (let i = 0; i < addonModel.count; i++)
+                addonModel.setProperty(i, "loadedEnabled", addonModel.get(i).addonEnabled);
+            root.updateRestartPending();
+        });
     }
 
     function loadLayouts() {
@@ -526,6 +551,16 @@ Item {
                         onToggled: value => root.setAddonEnabled(index, value)
                     }
                 }
+            }
+        }
+
+        SettingsFabBar {
+            shown: root.restartPending
+
+            DFab {
+                text: I18n.tr("Restart")
+                iconName: "restart_alt"
+                onClicked: root.restartFcitx5()
             }
         }
     }
