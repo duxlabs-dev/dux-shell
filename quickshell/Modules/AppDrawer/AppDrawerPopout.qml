@@ -129,7 +129,13 @@ DPopout {
                     transientSurfaceTracker: appDrawerPopout.transientSurfaceTracker
                 }
 
+                Keys.onPressed: event => launcherContent.activeContextMenu.handleKey(event)
+
                 Keys.onEscapePressed: event => {
+                    if (launcherContent.activeContextMenu.openState) {
+                        launcherContent.activeContextMenu.hide();
+                        return;
+                    }
                     if (launcherContent.editMode) {
                         launcherContent.closeEditMode();
                         event.accepted = true;

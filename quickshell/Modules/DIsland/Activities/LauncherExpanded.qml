@@ -81,6 +81,7 @@ FocusScope {
     }
 
     onActiveFocusChanged: root.controller.launcherInputFocused = activeFocus
+    Keys.onPressed: event => launcherContent.activeContextMenu.handleKey(event)
 
     Connections {
         target: root.controller

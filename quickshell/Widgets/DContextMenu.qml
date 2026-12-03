@@ -264,6 +264,31 @@ Item {
         return false;
     }
 
+    function handleKey(event) {
+        if (!openState || handleKeyEvent(event))
+            return;
+        switch (event.key) {
+        case Qt.Key_Down:
+            selectNext();
+            event.accepted = true;
+            return;
+        case Qt.Key_Up:
+            selectPrevious();
+            event.accepted = true;
+            return;
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+            activateSelected();
+            event.accepted = true;
+            return;
+        case Qt.Key_Escape:
+        case Qt.Key_Left:
+            hide();
+            event.accepted = true;
+            return;
+        }
+    }
+
     onRenderActiveChanged: transientSurfaceTracker?.setActive(root, renderActive, contextWindow)
     // contextWindow can update after renderActive's handler has run.
     onContextWindowChanged: transientSurfaceTracker?.setActive(root, renderActive, contextWindow)
@@ -341,30 +366,7 @@ Item {
             anchors.fill: parent
             focus: root.keyboardNavigable && root.openState
 
-            Keys.onPressed: event => {
-                if (root.handleKeyEvent(event))
-                    return;
-                switch (event.key) {
-                case Qt.Key_Down:
-                    root.selectNext();
-                    event.accepted = true;
-                    return;
-                case Qt.Key_Up:
-                    root.selectPrevious();
-                    event.accepted = true;
-                    return;
-                case Qt.Key_Return:
-                case Qt.Key_Enter:
-                    root.activateSelected();
-                    event.accepted = true;
-                    return;
-                case Qt.Key_Escape:
-                case Qt.Key_Left:
-                    root.hide();
-                    event.accepted = true;
-                    return;
-                }
-            }
+            Keys.onPressed: event => root.handleKey(event)
 
             Rectangle {
                 id: menuContainer
