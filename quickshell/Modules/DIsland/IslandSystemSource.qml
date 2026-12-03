@@ -69,7 +69,7 @@ QtObject {
         case "keyboardlayout":
             return I18n.tr("Keyboard layout", "island system face: keyboard layout title");
         case "inputmethod":
-            return I18n.tr("Input method", "island system face: input method title");
+            return I18n.tr("IM", "island system face: input method title, short for input method");
         case "audiooutput":
             return I18n.tr("Audio Output", "island system face: audio output title");
         case "brightness":
