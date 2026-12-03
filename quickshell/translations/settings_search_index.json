@@ -966,6 +966,7 @@
     "keywords": [
       "climate",
       "clock",
+      "date",
       "date,",
       "forecast",
       "locale",
@@ -4052,23 +4053,19 @@
     "section": "clockDateFormat",
     "label": "Bar format",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "bar",
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "format",
       "panel",
       "region",
       "statusbar",
       "taskbar",
-      "temperature",
       "time",
-      "topbar",
-      "weather"
+      "topbar"
     ],
     "parentLabel": "Date, time & region",
     "description": "Preview: %1"
@@ -4077,23 +4074,19 @@
     "section": "calendarSettings",
     "label": "Calendar",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "backend",
       "calendar",
-      "climate",
       "clock",
       "date",
       "date,",
       "day",
       "events",
-      "forecast",
       "month",
       "region",
       "tasks",
-      "temperature",
       "time",
-      "weather",
       "year"
     ],
     "parentLabel": "Date, time & region",
@@ -4103,11 +4096,10 @@
     "section": "calendarBackend",
     "label": "Calendar backend",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "backend",
       "calendar",
-      "climate",
       "clock",
       "daemon",
       "dankcalendar",
@@ -4115,13 +4107,10 @@
       "date,",
       "day",
       "events",
-      "forecast",
       "khal",
       "month",
       "region",
-      "temperature",
       "time",
-      "weather",
       "year"
     ],
     "parentLabel": "Date, time & region"
@@ -4130,45 +4119,59 @@
     "section": "dateFormat",
     "label": "Date",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "calendar",
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "format",
       "region",
-      "temperature",
-      "time",
-      "weather"
+      "time"
     ],
     "parentLabel": "Date, time & region",
     "icon": "calendar_today"
   },
   {
+    "section": "_tab_1",
+    "label": "Date & time",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "calendar",
+      "clock",
+      "date",
+      "date,",
+      "day",
+      "format",
+      "month",
+      "region",
+      "time",
+      "watch",
+      "year"
+    ],
+    "icon": "schedule",
+    "parentLabel": "Date, time & region",
+    "description": "Clock format, calendar"
+  },
+  {
     "section": "defaultTaskCalendarId",
     "label": "Default task list",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "caldav",
       "calendar",
-      "climate",
       "clock",
       "date",
       "date,",
       "default",
-      "forecast",
       "list",
       "region",
       "task",
       "tasks",
-      "temperature",
       "time",
-      "todo",
-      "weather"
+      "todo"
     ],
     "parentLabel": "Date, time & region"
   },
@@ -4176,19 +4179,15 @@
     "section": "firstDayOfWeek",
     "label": "First day of week",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
-      "climate",
       "clock",
       "date",
       "date,",
       "day",
       "first",
-      "forecast",
       "region",
-      "temperature",
       "time",
-      "weather",
       "week"
     ],
     "parentLabel": "Date, time & region"
@@ -4197,21 +4196,17 @@
     "section": "clockFormat",
     "label": "Format",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "12hour",
       "24hour",
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "format",
       "locale",
       "region",
-      "temperature",
-      "time",
-      "weather"
+      "time"
     ],
     "parentLabel": "Date, time & region"
   },
@@ -4219,22 +4214,18 @@
     "section": "padHours12Hour",
     "label": "Leading zero on hours",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "12hour",
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "format",
       "hours",
       "leading",
       "padding",
       "region",
-      "temperature",
       "time",
-      "weather",
       "zero"
     ],
     "parentLabel": "Date, time & region"
@@ -4243,13 +4234,11 @@
     "section": "lockDateFormat",
     "label": "Lock screen format",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "format",
       "lock",
       "lockscreen",
@@ -4257,9 +4246,7 @@
       "region",
       "screen",
       "security",
-      "temperature",
-      "time",
-      "weather"
+      "time"
     ],
     "parentLabel": "Date, time & region",
     "description": "Preview: %1"
@@ -4268,23 +4255,19 @@
     "section": "showAmPm",
     "label": "Show AM/PM",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "12hour",
       "am",
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "format",
       "meridiem",
       "pm",
       "region",
       "show",
-      "temperature",
-      "time",
-      "weather"
+      "time"
     ],
     "parentLabel": "Date, time & region"
   },
@@ -4292,19 +4275,15 @@
     "section": "showSeconds",
     "label": "Show seconds",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "region",
       "seconds",
       "show",
-      "temperature",
-      "time",
-      "weather"
+      "time"
     ],
     "parentLabel": "Date, time & region"
   },
@@ -4312,19 +4291,15 @@
     "section": "showWeekNumber",
     "label": "Show week number",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "number",
       "region",
       "show",
-      "temperature",
       "time",
-      "weather",
       "week"
     ],
     "parentLabel": "Date, time & region"
@@ -4333,70 +4308,18 @@
     "section": "timeFormat",
     "label": "Time",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "24hour",
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "format",
       "region",
-      "temperature",
-      "time",
-      "weather"
+      "time"
     ],
     "parentLabel": "Date, time & region",
     "icon": "schedule"
-  },
-  {
-    "section": "_tab_1",
-    "label": "Time & weather",
-    "tabIndex": 1,
-    "category": "Time & weather",
-    "keywords": [
-      "calendar",
-      "climate",
-      "clock",
-      "date",
-      "date,",
-      "day",
-      "forecast",
-      "format",
-      "location",
-      "month",
-      "region",
-      "temperature",
-      "time",
-      "watch",
-      "weather",
-      "year"
-    ],
-    "icon": "schedule",
-    "parentLabel": "Date, time & region",
-    "description": "Clock format, calendar, weather location"
-  },
-  {
-    "section": "weather",
-    "label": "Weather",
-    "tabIndex": 1,
-    "category": "Time & weather",
-    "keywords": [
-      "climate",
-      "clock",
-      "date",
-      "date,",
-      "forecast",
-      "location",
-      "region",
-      "temperature",
-      "time",
-      "units",
-      "weather"
-    ],
-    "parentLabel": "Date, time & region",
-    "icon": "partly_cloudy_day"
   },
   {
     "section": "_tab_2",
@@ -12393,6 +12316,14 @@
     "optionFile": "IslandOptions.qml"
   },
   {
+    "section": "barWidgetOption:ClockOptions.qml:7",
+    "label": "Date & time",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
+  },
+  {
     "section": "barWidgetOption:BatteryOptions.qml:12",
     "label": "Direction",
     "tabIndex": 22,
@@ -13384,14 +13315,6 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:ClockOptions.qml:7",
-    "label": "Time & weather",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
   },
   {
     "section": "barWidgetOption:SystemTrayOptions.qml:7",
@@ -19762,6 +19685,24 @@
       "output",
       "region",
       "screen",
+      "temperature",
+      "time",
+      "weather"
+    ],
+    "parentLabel": "Date, time & region"
+  },
+  {
+    "section": "weather",
+    "label": "General",
+    "tabIndex": 56,
+    "category": "Weather",
+    "keywords": [
+      "climate",
+      "date,",
+      "enable",
+      "forecast",
+      "general",
+      "region",
       "temperature",
       "time",
       "weather"

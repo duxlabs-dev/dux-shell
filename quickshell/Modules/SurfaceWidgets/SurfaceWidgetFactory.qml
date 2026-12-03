@@ -405,7 +405,7 @@ Item {
                 if (action === "none")
                     return;
                 if (action === "settings") {
-                    PopoutService.focusOrToggleSettingsWithTab("time_weather");
+                    PopoutService.focusOrToggleSettingsWithTab("date_time");
                     return;
                 }
                 if (action === "command") {
