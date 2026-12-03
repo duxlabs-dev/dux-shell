@@ -176,7 +176,6 @@ Item {
             }
             root.clicked();
         }
-        onWheel: wheel => wheel.accepted = true
     }
 
     DragHandler {
