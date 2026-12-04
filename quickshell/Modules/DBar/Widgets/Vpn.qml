@@ -56,6 +56,7 @@ BasePill {
         id: tooltip
         pill: root
         anchorItem: clickArea
+        blocked: root.barConfig?.hoverPopouts ?? false
         text: root.tooltipText
     }
 

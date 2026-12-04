@@ -19,9 +19,10 @@ BasePill {
     readonly property int notificationCount: surfaceContext?.notificationCount ?? 0
     readonly property var tooltipTimezones: SettingsData.widgetOption("clock", widgetData, "clockTooltipTimezones") || []
     property var tzOffsets: ({})
-    property int _lastOffsetMinute: -1
+    property int _lastOffsetHour: -1
+    property string _lastOffsetZones: ""
     readonly property string _tzProcId: "clock-tz-" + Math.random().toString(36).slice(2, 8)
-    readonly property bool tooltipBlocked: CompositorService.overviewActiveOnScreen(parentScreen?.name ?? "") || (PopoutService.dankDashPopoutLoader?.item?.shouldBeVisible ?? false)
+    readonly property bool tooltipBlocked: (barConfig?.hoverPopouts ?? false) || CompositorService.overviewActiveOnScreen(parentScreen?.name ?? "") || (PopoutService.dankDashPopoutLoader?.item?.shouldBeVisible ?? false)
     readonly property var tooltipEntries: buildTooltipEntries(systemClock.date, tooltipTimezones, tzOffsets, SettingsData.getEffectiveTimeFormat())
     signal clockClicked
 
@@ -43,8 +44,14 @@ BasePill {
         if (zones.length === 0) {
             if (Object.keys(tzOffsets).length > 0)
                 tzOffsets = ({});
+            _lastOffsetZones = "";
+            _lastOffsetHour = -1;
             return;
         }
+        const zoneKey = zones.join("\n");
+        const currentHour = Math.floor((systemClock.date?.getTime() ?? Date.now()) / 3600000);
+        if (zoneKey === _lastOffsetZones && currentHour === _lastOffsetHour)
+            return;
         Proc.runCommand(root._tzProcId, ["sh", "-c", "for tz in \"$@\"; do printf '%s\\t%s\\n' \"$tz\" \"$(TZ=\"$tz\" date +%z 2>/dev/null)\"; done", "sh"].concat(zones), (output, exitCode) => {
             if (exitCode !== 0)
                 return;
@@ -59,6 +66,8 @@ BasePill {
                 if (mins !== null)
                     next[tz] = mins;
             }
+            root._lastOffsetZones = zoneKey;
+            root._lastOffsetHour = currentHour;
             root.tzOffsets = next;
         }, 50, 5000, root);
     }
@@ -101,13 +110,7 @@ BasePill {
         id: systemClock
         enabled: root.visible && tooltip.shown && !root.tooltipBlocked && root.tooltipTimezones.length > 0
         precision: SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
-        onDateChanged: {
-            const currentMinute = Math.floor(date.getTime() / 60000);
-            if (currentMinute !== root._lastOffsetMinute) {
-                root._lastOffsetMinute = currentMinute;
-                root.refreshTimezoneOffsets();
-            }
-        }
+        onDateChanged: root.refreshTimezoneOffsets()
     }
 
     PillTooltip {

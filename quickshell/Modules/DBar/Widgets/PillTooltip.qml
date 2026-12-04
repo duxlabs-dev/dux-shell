@@ -16,7 +16,7 @@ Item {
     property bool suppressOnPress: true
     property bool suppressed: false
     readonly property bool pillVisible: pill?.visible ?? false
-    readonly property bool effectiveBlocked: blocked || !pill?.parentScreen || (pill?.barConfig?.hoverPopouts ?? false) || (pill?.popoutTarget?.shouldBeVisible ?? false)
+    readonly property bool effectiveBlocked: blocked || !pill?.parentScreen || (pill?.popoutTarget?.shouldBeVisible ?? false)
     readonly property bool shown: tip?.shown ?? false
     readonly property DTooltip tip: loader.item as DTooltip
 

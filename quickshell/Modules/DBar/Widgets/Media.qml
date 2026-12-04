@@ -94,6 +94,7 @@ BasePill {
     PillTooltip {
         id: tooltip
         pill: root
+        blocked: root.barConfig?.hoverPopouts ?? false
         text: root.lyricActive ? root.trackSummary : ""
     }
 
