@@ -672,7 +672,7 @@ QtObject {
             "bottomRightRadius": root.dotSize / 2
         })
     readonly property var systemLevelActivities: ["volume", "brightness", "mic", "mediavolume"]
-    readonly property var systemStateActivities: ["capslock", "numlock", "touchpad", "keyboardlayout", "inputmethod", "audiooutput", "powerprofile", "idleinhibitor", "dnd", "charging", "airplanemode"]
+    readonly property var systemStateActivities: ["capslock", "numlock", "touchpad", "keyboardlayout", "inputmethod", "audiooutput", "powerprofile", "idleinhibitor", "dnd", "charging", "airplanemode", "breakreminder"]
     readonly property var systemActivities: systemLevelActivities.concat(systemStateActivities)
     readonly property var dotTransientActivities: ["notification", "live"].concat(systemActivities)
     function isSystemActivity(activityId) {
@@ -1134,6 +1134,11 @@ QtObject {
         activeActivity = returnActivity;
     }
 
+    function releaseSystemActivity(activityId) {
+        if (activeActivity === activityId)
+            finishTransient();
+    }
+
     function setSystemStateContentLength(length) {
         const next = Math.ceil(length);
         if (!isFinite(next) || next <= 0 || Math.abs(next - systemStateContentLength) < 2)
@@ -1354,7 +1359,8 @@ QtObject {
     property Timer transientTimer: Timer {
         interval: root.transientTimeout
         onTriggered: {
-            if (!root.transientActive || root.expanded)
+            // The break warning ends with its countdown, not on the pulse timeout.
+            if (!root.transientActive || root.expanded || root.activeActivity === "breakreminder")
                 return;
             root.finishTransient();
         }

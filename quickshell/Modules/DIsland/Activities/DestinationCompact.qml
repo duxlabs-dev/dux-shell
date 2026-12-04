@@ -14,6 +14,7 @@ Item {
     property string iconName: ""
     property color iconColor: Theme.primary
     property Component leading: null
+    property Component trailing: null
 
     readonly property bool isVertical: root.controller.isVertical
 
@@ -63,6 +64,13 @@ Item {
             color: Theme.surfaceTextSecondary
             font.pixelSize: Theme.fontSizeMedium
         }
+
+        Loader {
+            anchors.verticalCenter: parent.verticalCenter
+            active: !root.isVertical && root.trailing !== null
+            visible: active
+            sourceComponent: root.trailing
+        }
     }
 
     // The pill is only as wide as the strip on a side edge, so the label is dropped.
@@ -96,6 +104,13 @@ Item {
             text: root.value
             color: Theme.surfaceTextSecondary
             font.pixelSize: Theme.fontSizeSmall
+        }
+
+        Loader {
+            anchors.horizontalCenter: parent.horizontalCenter
+            active: root.isVertical && root.trailing !== null
+            visible: active
+            sourceComponent: root.trailing
         }
     }
 }

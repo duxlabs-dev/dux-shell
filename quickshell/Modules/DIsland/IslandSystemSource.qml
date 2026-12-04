@@ -90,6 +90,8 @@ QtObject {
             return I18n.tr("Do not disturb");
         case "charging":
             return BatteryService.isPluggedIn ? I18n.tr("Plugged in", "island system face: power connected title") : I18n.tr("Discharging", "island system face: power disconnected title");
+        case "breakreminder":
+            return breakLabel(breakRemaining);
         }
         return "";
     }
@@ -152,6 +154,8 @@ QtObject {
             return SessionData.doNotDisturb ? "notifications_off" : "notifications";
         case "charging":
             return BatteryService.getBatteryIcon();
+        case "breakreminder":
+            return BreakReminderService.kind === "long" ? "spa" : "self_improvement";
         }
         return "";
     }
@@ -180,6 +184,60 @@ QtObject {
         if (!seconds)
             return level;
         return level + " · " + BatteryService.formatTimeRemaining();
+    }
+
+    readonly property bool breakActive: controller.activeActivity === "breakreminder"
+    property int breakRemaining: 1
+
+    function breakLabel(seconds) {
+        const lead = I18n.duration(seconds);
+        if (BreakReminderService.kind === "long")
+            return I18n.tr("Long break in %1", "break reminder heads-up, %1 is a duration like 5 seconds").arg(lead);
+        return I18n.tr("Short break in %1", "break reminder heads-up, %1 is a duration like 5 seconds").arg(lead);
+    }
+
+    function updateBreakRemaining() {
+        const left = BreakReminderService.warningEndsAt - Date.now();
+        if (left <= 0) {
+            releaseBreak();
+            return;
+        }
+        breakRemaining = Math.ceil(left / 1000);
+    }
+
+    function releaseBreak() {
+        controller.releaseSystemActivity("breakreminder");
+    }
+
+    function snoozeBreak() {
+        BreakReminderService.snooze();
+        releaseBreak();
+    }
+
+    function skipBreak() {
+        BreakReminderService.skip();
+        releaseBreak();
+    }
+
+    property Timer breakCountdown: Timer {
+        interval: 250
+        repeat: true
+        running: root.breakActive
+        onTriggered: root.updateBreakRemaining()
+    }
+
+    property Connections breakConnection: Connections {
+        target: BreakReminderService
+        enabled: root.enabled
+
+        function onWarningShown() {
+            root.updateBreakRemaining();
+            root.show("breakreminder");
+        }
+
+        function onWarningDismissed() {
+            root.releaseBreak();
+        }
     }
 
     function show(activityKind) {

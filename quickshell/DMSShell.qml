@@ -1450,7 +1450,7 @@ Item {
                 }
 
                 Variants {
-                    model: SettingsData.wellbeingBreaksEnabled ? SettingsData.getFilteredScreens("osd") : []
+                    model: SettingsData.wellbeingBreaksEnabled ? root.legacySystemLevelOsdScreens : []
 
                     delegate: BreakWarningOSD {}
                 }

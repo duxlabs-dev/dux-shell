@@ -893,7 +893,16 @@ Item {
         id: compactSystemComponent
 
         Loader {
-            sourceComponent: root.systemModel.levelActivity ? compactSystemLevelComponent : compactSystemStateComponent
+            sourceComponent: root.systemModel.levelActivity ? compactSystemLevelComponent : root.systemModel.kind === "breakreminder" ? compactBreakReminderComponent : compactSystemStateComponent
+        }
+    }
+
+    Component {
+        id: compactBreakReminderComponent
+
+        BreakReminderCompact {
+            systemModel: root.systemModel
+            controller: root.controller
         }
     }
 
