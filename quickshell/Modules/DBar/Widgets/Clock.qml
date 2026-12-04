@@ -85,7 +85,8 @@ BasePill {
             if (offsetMins === undefined)
                 continue;
             const label = rawLabel || timeZone;
-            const targetDate = new Date(date.getTime() + (offsetMins - localOffsetMins) * 60000);
+            const shifted = new Date(date.getTime() + (offsetMins - localOffsetMins) * 60000);
+            const targetDate = new Date(shifted.getTime() + (shifted.getTimezoneOffset() + localOffsetMins) * 60000);
             const formatted = targetDate.toLocaleTimeString(I18n.locale(), timeFormat);
             entries.push({
                 "label": label,
