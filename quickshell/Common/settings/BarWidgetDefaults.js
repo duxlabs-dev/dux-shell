@@ -168,7 +168,8 @@ var DEFAULTS = {
         clockShowTimezone: false,
         clockNotificationBadge: false,
         clockClickAction: "dash",
-        clockClickCommand: ""
+        clockClickCommand: "",
+        clockTooltipTimezones: []
     },
     music: {
         mediaStyle: "controls",

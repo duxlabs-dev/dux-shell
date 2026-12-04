@@ -20,30 +20,6 @@ BasePill {
 
     property var widgetData: null
     property var hoveredItem: null
-
-    onHoveredItemChanged: {
-        if (hoveredItem)
-            return;
-        hideTooltip();
-    }
-
-    function hideTooltip() {
-        if (tooltipLoader.item)
-            tooltipLoader.item.hide();
-        tooltipLoader.active = false;
-    }
-
-    function edgeAnchor(item, popupHeight) {
-        if (isVerticalOrientation) {
-            const center = item.mapToItem(null, item.width / 2, item.height / 2);
-            const x = axis?.edge === "left" ? (barThickness + barSpacing + Theme.spacingXS) : (parentScreen.width - barThickness - barSpacing - Theme.spacingXS);
-            return Qt.point(x, center.y + minTooltipY);
-        }
-        const top = item.mapToItem(null, item.width / 2, 0);
-        const screenHeight = parentScreen ? parentScreen.height : Screen.height;
-        const y = axis?.edge === "bottom" ? (screenHeight - barThickness - barSpacing - Theme.spacingXS - popupHeight) : (barThickness + barSpacing + Theme.spacingXS);
-        return Qt.point(top.x, y);
-    }
     property var topBar: null
     property Item windowRoot: (Window.window ? Window.window.contentItem : null)
 
@@ -506,16 +482,7 @@ BasePill {
                             toplevelObject.close();
                     }
                 }
-                onEntered: {
-                    root.hoveredItem = delegateItem;
-                    tooltipLoader.active = true;
-                    if (!tooltipLoader.item)
-                        return;
-                    const anchor = root.edgeAnchor(delegateItem, 35);
-                    const alignLeft = root.isVerticalOrientation && root.axis?.edge === "left";
-                    const alignRight = root.isVerticalOrientation && root.axis?.edge !== "left";
-                    tooltipLoader.item.show(delegateItem.tooltipText, anchor.x, anchor.y, root.parentScreen, alignLeft, alignRight);
-                }
+                onEntered: root.hoveredItem = delegateItem
                 onExited: {
                     if (root.hoveredItem === delegateItem)
                         root.hoveredItem = null;
@@ -524,12 +491,12 @@ BasePill {
         }
     }
 
-    Loader {
-        id: tooltipLoader
-
-        active: false
-
-        sourceComponent: DTooltip {}
+    PillTooltip {
+        id: tooltip
+        pill: root
+        anchorItem: root.hoveredItem
+        hovered: root.hoveredItem !== null
+        text: root.hoveredItem?.tooltipText ?? ""
     }
 
     function menuAnchorFor(item) {
@@ -543,7 +510,7 @@ BasePill {
     }
 
     function openContextMenu(toplevelObject, item) {
-        root.hideTooltip();
+        tooltip.suppress();
         windowContextMenu.currentWindow = toplevelObject ?? null;
         windowContextMenu.openFromBar(item ? root.menuAnchorFor(item) : root.contextMenuAnchor());
     }

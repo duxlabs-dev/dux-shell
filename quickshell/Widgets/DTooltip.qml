@@ -14,12 +14,13 @@ Item {
     property bool alignRight: false
     property bool persistent: false
     property bool shown: false
+    property Component customContent: null
 
     readonly property var surface: IdleSurfaces.surfaceFor("tooltip", targetScreen?.name ?? "")
     readonly property bool attached: shown && !!surface
     readonly property Item hostItem: attached ? surface.hostItem : null
-    readonly property real tooltipWidth: Math.min(Theme.tooltipMaxWidth, textContent.implicitWidth) + Theme.spacingM * 2
-    readonly property real tooltipHeight: textContent.implicitHeight + Theme.spacingS * 2
+    readonly property real tooltipWidth: Math.min(Theme.tooltipMaxWidth, customLoader.item ? customLoader.item.implicitWidth : textContent.implicitWidth) + Theme.spacingM * 2
+    readonly property real tooltipHeight: (customLoader.item ? customLoader.item.implicitHeight : textContent.implicitHeight) + Theme.spacingS * 2
 
     function show(text, x, y, screen, leftAlign, rightAlign) {
         root.text = text;
@@ -62,13 +63,25 @@ Item {
                 return Math.round(Math.max(Theme.spacingS, Math.min(screenHeight - height - Theme.spacingS, root.targetY - height / 2)));
             return Math.round(Math.max(Theme.spacingS, Math.min(screenHeight - height - Theme.spacingS, root.targetY)));
         }
+        clip: true
         color: Theme.tooltipSurface
         radius: Theme.cornerRadiusXS
+
+        Loader {
+            id: customLoader
+
+            anchors.centerIn: parent
+            width: Math.min(Theme.tooltipMaxWidth, item?.implicitWidth ?? 0)
+            active: root.customContent !== null
+            visible: active
+            sourceComponent: root.customContent
+        }
 
         StyledText {
             id: textContent
 
             anchors.centerIn: parent
+            visible: !customLoader.active
             text: root.text
             font.pixelSize: Theme.fontSizeSmall
             color: Theme.tooltipText
