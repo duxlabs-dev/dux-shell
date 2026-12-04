@@ -8,6 +8,7 @@ import qs.Modals.Common
 import qs.Modals.FileBrowser
 import qs.Services
 import qs.DCommon.Widgets
+import qs.DCommon.Settings as DSettings
 import qs.Modules.Settings.Widgets
 import "../../Common/Format.js" as Format
 import "../../Common/IconFolders.js" as IconFolders
@@ -1074,7 +1075,7 @@ Column {
 
             SettingsRow {
                 settingKey: "surfaceRolesPreview"
-                body: SettingsSurfacePreview {
+                body: DSettings.SettingsSurfacePreview {
                     width: parent.width
                 }
             }
