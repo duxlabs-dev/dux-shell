@@ -770,6 +770,7 @@ func getCommonCommands() []*cobra.Command {
 		ipcCmd,
 		debugSrvCmd,
 		sysmonHelperCmd,
+		firewallHelperCmd,
 		pluginsCmd,
 		registryCmd,
 		profileCmd,
