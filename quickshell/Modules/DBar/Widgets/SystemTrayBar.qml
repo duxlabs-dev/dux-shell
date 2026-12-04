@@ -1088,12 +1088,16 @@ BasePill {
         if (!screen)
             return;
 
+        const point = Qt.point(gx - (screen.x || 0), gy - (screen.y || 0));
+        showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover);
+    }
+
+    function showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover) {
         trayMenuState.close();
 
         const barPosition = (axisObj?.edge === "left") ? 2 : ((axisObj?.edge === "right") ? 3 : ((axisObj?.edge === "top") ? 0 : 1));
-        const localPos = Qt.point(gx - (screen.x || 0), gy - (screen.y || 0));
         const tw = triggerWidth || root.width;
-        const pos = SettingsData.getPopupTriggerPosition(localPos, screen, root.barThickness, tw, root.barSpacing, barPosition, root.barConfig);
+        const pos = SettingsData.getPopupTriggerPosition(point, screen, root.barThickness, tw, root.barSpacing, barPosition, root.barConfig);
 
         const registration = BarWidgetService.registrationForItem(root);
         if (registration?.context?.owner?.overflowAnchor)
@@ -1124,10 +1128,11 @@ BasePill {
         if (!screen)
             return;
 
-        const anchorY = (vertical && anchor) ? (anchor.height / 2 + root.minTooltipY) : 0;
-        const globalPos = anchor ? anchor.mapToGlobal(0, anchorY) : Qt.point(0, 0);
+        const anchorY = (vertical && anchor) ? anchor.height / 2 : 0;
+        const surface = BarWidgetService.registrationForItem(root)?.context?.surface;
+        const point = anchor ? (surface?.screenPoint(anchor, 0, anchorY) ?? anchor.mapToItem(null, 0, anchorY)) : Qt.point(0, 0);
         const triggerWidth = anchor ? anchor.width : root.width;
-        showForTrayItemAtGlobalPoint(item, globalPos.x, globalPos.y, triggerWidth, screen, atBottom, vertical, axisObj, byHover);
+        showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover);
     }
 
     function _trayLayoutRoot() {
