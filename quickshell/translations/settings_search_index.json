@@ -11935,7 +11935,7 @@
     "optionFile": "MusicOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:9",
+    "section": "barWidgetOption:ClockOptions.qml:11",
     "label": "Add",
     "tabIndex": 22,
     "keywords": [],
@@ -11949,14 +11949,6 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "KeyboardLayoutOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:ClockOptions.qml:11",
-    "label": "Add time zone",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:13",
@@ -12108,7 +12100,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:5",
+    "section": "barWidgetOption:ClockOptions.qml:7",
     "label": "Click action",
     "tabIndex": 22,
     "keywords": [],
@@ -12300,7 +12292,7 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:6",
+    "section": "barWidgetOption:ClockOptions.qml:8",
     "label": "Custom command",
     "tabIndex": 22,
     "keywords": [],
@@ -12332,7 +12324,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:7",
+    "section": "barWidgetOption:ClockOptions.qml:9",
     "label": "Date & time",
     "tabIndex": 22,
     "keywords": [],
@@ -12653,6 +12645,14 @@
     "optionFile": "SystemMonitorOptions.qml"
   },
   {
+    "section": "barWidgetOption:ClockOptions.qml:5",
+    "label": "Label (optional)",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
+  },
+  {
     "section": "barWidgetOption:KeyboardLayoutOptions.qml:3",
     "label": "Label overrides",
     "tabIndex": 22,
@@ -12821,7 +12821,7 @@
     "optionFile": "KeyboardLayoutOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:10",
+    "section": "barWidgetOption:ClockOptions.qml:12",
     "label": "No tooltip time zones",
     "tabIndex": 22,
     "keywords": [],
@@ -12837,7 +12837,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:4",
+    "section": "barWidgetOption:ClockOptions.qml:6",
     "label": "Notification badge",
     "tabIndex": 22,
     "keywords": [],
@@ -13051,6 +13051,14 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:ClockOptions.qml:4",
+    "label": "Secondary time zone",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:5",
@@ -13389,7 +13397,7 @@
     "optionFile": "MusicOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:8",
+    "section": "barWidgetOption:ClockOptions.qml:10",
     "label": "Tooltip time zones",
     "tabIndex": 22,
     "keywords": [],

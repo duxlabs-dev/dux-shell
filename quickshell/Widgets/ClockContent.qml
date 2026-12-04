@@ -3,6 +3,7 @@ import Quickshell
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
+import "../Common/TimezoneData.js" as TimezoneData
 
 Item {
     id: root
@@ -12,6 +13,9 @@ Item {
     property string displayMode: "both"
     property bool dateFirst: false
     property bool showTimezone: false
+    property bool showSecondaryTime: false
+    property int secondaryOffsetMins: 0
+    property string secondaryTimezoneText: ""
     property real fontSize: Theme.fontSizeMedium
     property real availableWidth: fontSize * 2
     property color textColor: Theme.surfaceText
@@ -21,15 +25,36 @@ Item {
     property var locale: I18n.locale()
     property date date: systemClock.date
 
+    readonly property var _timeFormatOptions: ({
+            "use24HourClock": SettingsData.use24HourClock,
+            "showSeconds": SettingsData.showSeconds,
+            "padHours12Hour": SettingsData.padHours12Hour,
+            "showAmPm": SettingsData.showAmPm,
+            "amText": locale?.amText ?? "AM",
+            "pmText": locale?.pmText ?? "PM"
+        })
     readonly property string timeText: date.toLocaleTimeString(locale, SettingsData.getEffectiveTimeFormat())
     readonly property string timezoneText: showTimezone ? timeZoneText() : ""
+    readonly property string secondaryTimeText: showSecondary ? TimezoneData.formatTimeAtOffset(date, secondaryOffsetMins, _timeFormatOptions) : ""
     readonly property string dateText: date.toLocaleDateString(locale, SettingsData.getEffectiveDateFormat())
     readonly property var timeLines: vertical ? stackedTime() : [timeText]
+    readonly property var secondaryTimeLines: showSecondary ? (vertical ? TimezoneData.stackedTimeAtOffset(date, secondaryOffsetMins, _timeFormatOptions) : [secondaryTimeText]) : []
     readonly property var dateLines: vertical ? stackedDate() : [dateText]
     readonly property bool showTime: displayMode !== "date"
+    readonly property bool showSecondary: showTime && showSecondaryTime
     readonly property bool showDate: displayMode !== "time"
-    readonly property bool split: segmented && !vertical && showTime && showDate
-    readonly property real splitOffset: split ? layout.x + separator.x + separator.width / 2 : 0
+    readonly property bool showSlot2: showTime && (showSecondary || showDate)
+    readonly property bool showSlot3: showTime && showSecondary && showDate
+    readonly property bool split: segmented && !vertical && showSlot2
+    readonly property var splitOffsets: {
+        if (!split)
+            return [];
+        const offsets = [layout.x + separator1.x + separator1.width / 2];
+        if (showSlot3)
+            offsets.push(layout.x + separator2.x + separator2.width / 2);
+        return offsets.sort((a, b) => a - b);
+    }
+    readonly property real splitOffset: splitOffsets.length > 0 ? splitOffsets[0] : 0
 
     implicitWidth: vertical ? availableWidth : layout.implicitWidth
     implicitHeight: layout.implicitHeight
@@ -94,6 +119,53 @@ Item {
         }
     }
 
+    component ClockSeparator: Item {
+        width: root.vertical ? root.availableWidth : (root.split ? Theme.groupedListGap : dot.implicitWidth)
+        height: root.vertical ? Theme.spacingM : root.fontSize
+
+        DDivider {
+            visible: root.vertical
+            anchors.centerIn: parent
+            width: parent.width * 0.6
+            color: root.separatorColor
+        }
+
+        StyledText {
+            id: dot
+            visible: !root.vertical && !root.split
+            anchors.centerIn: parent
+            text: "•"
+            color: root.separatorColor
+            font.pixelSize: Theme.fontSizeSmall
+        }
+    }
+
+    component TimeBlock: Grid {
+        id: timeBlock
+
+        property var lines: []
+        property string zoneText: ""
+
+        columns: root.vertical ? 1 : (zoneText.length > 0 ? 2 : 1)
+        spacing: zoneText.length > 0 ? (root.vertical ? Theme.spacingXXS : Theme.spacingXS) : 0
+        verticalItemAlignment: Grid.AlignVCenter
+        horizontalItemAlignment: Grid.AlignHCenter
+
+        StackedLines {
+            lines: timeBlock.lines
+        }
+
+        StyledText {
+            visible: timeBlock.zoneText.length > 0
+            width: root.vertical ? root.availableWidth : implicitWidth
+            text: timeBlock.zoneText
+            color: Theme.surfaceVariantText
+            font.pixelSize: Math.round(root.fontSize * 0.75)
+            horizontalAlignment: root.vertical ? Text.AlignHCenter : Text.AlignLeft
+            elide: root.vertical ? Text.ElideRight : Text.ElideNone
+        }
+    }
+
     Grid {
         id: layout
 
@@ -106,55 +178,44 @@ Item {
             sourceComponent: root.dateFirst && root.showDate || !root.showTime ? dateComponent : timeComponent
         }
 
-        Item {
-            id: separator
-            visible: root.showTime && root.showDate
-            width: root.vertical ? root.availableWidth : (root.split ? Theme.groupedListGap : dot.implicitWidth)
-            height: root.vertical ? Theme.spacingM : root.fontSize
-
-            DDivider {
-                visible: root.vertical
-                anchors.centerIn: parent
-                width: parent.width * 0.6
-                color: root.separatorColor
-            }
-
-            StyledText {
-                id: dot
-                visible: !root.vertical && !root.split
-                anchors.centerIn: parent
-                text: "•"
-                color: root.separatorColor
-                font.pixelSize: Theme.fontSizeSmall
-            }
+        ClockSeparator {
+            id: separator1
+            visible: root.showSlot2
         }
 
         Loader {
-            active: root.showTime && root.showDate
+            active: root.showSlot2
             visible: active
-            sourceComponent: root.dateFirst ? timeComponent : dateComponent
+            sourceComponent: root.dateFirst && root.showDate ? timeComponent : (root.showSecondary ? secondaryTimeComponent : dateComponent)
+        }
+
+        ClockSeparator {
+            id: separator2
+            visible: root.showSlot3
+        }
+
+        Loader {
+            active: root.showSlot3
+            visible: active
+            sourceComponent: root.dateFirst ? secondaryTimeComponent : dateComponent
         }
     }
 
     Component {
         id: timeComponent
 
-        Grid {
-            columns: root.vertical ? 1 : (root.timezoneText.length > 0 ? 2 : 1)
-            spacing: root.timezoneText.length > 0 ? (root.vertical ? Theme.spacingXXS : Theme.spacingXS) : 0
-            verticalItemAlignment: Grid.AlignVCenter
-            horizontalItemAlignment: Grid.AlignHCenter
+        TimeBlock {
+            lines: root.timeLines
+            zoneText: root.timezoneText
+        }
+    }
 
-            StackedLines {
-                lines: root.timeLines
-            }
+    Component {
+        id: secondaryTimeComponent
 
-            StyledText {
-                visible: root.timezoneText.length > 0
-                text: root.timezoneText
-                color: Theme.surfaceVariantText
-                font.pixelSize: Math.round(root.fontSize * 0.75)
-            }
+        TimeBlock {
+            lines: root.secondaryTimeLines
+            zoneText: root.secondaryTimezoneText
         }
     }
 
