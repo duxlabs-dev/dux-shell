@@ -18,6 +18,5 @@ DashTabFace {
         }
     }
 
-    Component.onCompleted: root.controller.markVisualsReady("profiles")
     Component.onDestruction: root.controller.setVisualsReady("profiles", false)
 }

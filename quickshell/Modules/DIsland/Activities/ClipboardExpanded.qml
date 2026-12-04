@@ -75,7 +75,6 @@ FocusScope {
         }
     }
 
-    Component.onCompleted: root.controller.markVisualsReady("clipboard")
     Component.onDestruction: {
         root.controller.keyboardYielded = false;
         root.controller.setVisualsReady("clipboard", false);

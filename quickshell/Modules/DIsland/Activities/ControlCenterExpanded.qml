@@ -236,6 +236,4 @@ FocusScope {
                 root.resetState();
         }
     }
-
-    Component.onCompleted: root.controller.markVisualsReady("controlcenter")
 }

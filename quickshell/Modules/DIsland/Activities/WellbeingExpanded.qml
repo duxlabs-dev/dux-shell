@@ -14,6 +14,5 @@ DashTabFace {
         }
     }
 
-    Component.onCompleted: root.controller.markVisualsReady("wellbeing")
     Component.onDestruction: root.controller.setVisualsReady("wellbeing", false)
 }
