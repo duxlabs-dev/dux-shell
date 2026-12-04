@@ -12917,6 +12917,14 @@
     "optionFile": "IslandOptions.qml"
   },
   {
+    "section": "barWidgetOption:BatteryOptions.qml:13",
+    "label": "Popout",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BatteryOptions.qml"
+  },
+  {
     "section": "barWidgetOption:SystemMonitorOptions.qml:6",
     "label": "Popout",
     "tabIndex": 22,
@@ -12931,6 +12939,14 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:BatteryOptions.qml:15",
+    "label": "Power profile",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BatteryOptions.qml"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:40",
@@ -13283,6 +13299,14 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:BatteryOptions.qml:14",
+    "label": "Style",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BatteryOptions.qml"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:1",

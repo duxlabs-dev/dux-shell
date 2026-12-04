@@ -11,6 +11,7 @@ BatteryCard {
 
     property bool active: false
 
+    readonly property bool segments: SettingsData.batteryPopoutPowerStyle === "segments"
     readonly property var profiles: PowerProfileWatcher.availableProfiles
     readonly property int currentIndex: profiles.indexOf(PowerProfileWatcher.currentProfile)
     readonly property int focusIndex: Math.max(0, Math.min(currentIndex, profiles.length - 1))
@@ -25,7 +26,7 @@ BatteryCard {
         ToastService.showError(I18n.tr("Failed to set power profile"));
     }
 
-    function stepWithArrows(event) {
+    function stepWithArrows(event, repeater) {
         const count = profiles.length;
         if (!enabled || (event.modifiers & ~Qt.KeypadModifier) !== Qt.NoModifier || count === 0)
             return;
@@ -35,11 +36,11 @@ BatteryCard {
             return;
         let from = focusIndex;
         for (let i = 0; i < count; i++) {
-            if (circleRepeater.itemAt(i)?.activeFocus)
+            if (repeater.itemAt(i)?.activeFocus)
                 from = i;
         }
         const next = (from + (event.key === forward ? 1 : count - 1)) % count;
-        circleRepeater.itemAt(next)?.forceActiveFocus(Qt.TabFocusReason);
+        repeater.itemAt(next)?.forceActiveFocus(Qt.TabFocusReason);
         choose(next);
         event.accepted = true;
     }
@@ -66,6 +67,7 @@ BatteryCard {
 
         StyledText {
             width: parent.width
+            visible: !root.segments
             text: I18n.tr("Power profile")
             font.pixelSize: BatteryPopoutMetrics.fontMedium
             font.weight: Theme.fontWeightMedium
@@ -73,15 +75,49 @@ BatteryCard {
             elide: Text.ElideRight
         }
 
+        Loader {
+            width: parent.width
+            sourceComponent: root.segments ? segmentGroup : circleGroup
+        }
+    }
+
+    Component {
+        id: segmentGroup
+
+        DButtonGroup {
+            fillWidth: true
+            buttonHeight: BatteryPopoutMetrics.button
+            checkEnabled: false
+            selectedColor: Theme.primary
+            selectedContentColor: Theme.onPrimary
+            optionIconSize: BatteryPopoutMetrics.segmentIcon
+            textSize: BatteryPopoutMetrics.fontSmall
+            model: root.profiles.map(profile => ({
+                        "text": Theme.getPowerProfileLabel(profile),
+                        "icon": Theme.getPowerProfileIcon(profile),
+                        "filled": Theme.powerProfileIconFilled(profile)
+                    }))
+            currentIndex: root.currentIndex
+            Accessible.role: Accessible.Grouping
+            Accessible.name: I18n.tr("Power profile")
+            onSelectionChanged: (index, selected) => {
+                if (selected)
+                    root.choose(index);
+            }
+        }
+    }
+
+    Component {
+        id: circleGroup
+
         Row {
             id: circles
 
-            width: parent.width
             Accessible.role: Accessible.Grouping
             Accessible.name: I18n.tr("Power profile")
             LayoutMirroring.enabled: I18n.isRtl
             LayoutMirroring.childrenInherit: true
-            Keys.onPressed: event => root.stepWithArrows(event)
+            Keys.onPressed: event => root.stepWithArrows(event, circleRepeater)
 
             Repeater {
                 id: circleRepeater

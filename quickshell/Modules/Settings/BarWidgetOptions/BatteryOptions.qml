@@ -27,6 +27,8 @@ Column {
     width: parent?.width ?? 0
     spacing: Theme.spacingL
 
+    readonly property bool popoutHasGauge: BatteryService.batteryAvailable || BatteryService.hasPeripherals
+
     Component.onCompleted: BatteryService.addRef()
     Component.onDestruction: BatteryService.removeRef()
 
@@ -160,6 +162,36 @@ Column {
                     }
                 }
             }
+        }
+    }
+
+    SettingsCard {
+        iconName: "web_asset"
+        title: I18n.tr("Popout", "battery settings: card title for the battery popout appearance")
+        settingKey: "batteryPopout"
+        tags: ["battery", "popout", "appearance", "style", "gauge", "line", "ring", "card", "power", "profile", "circle", "segments", "buttons"]
+        visible: root.popoutHasGauge || PowerProfileWatcher.available
+
+        SettingsButtonGroupRow {
+            settingKey: "batteryPopoutStyle"
+            tags: ["battery", "popout", "style", "gauge", "line", "ring", "card"]
+            visible: root.popoutHasGauge
+            text: I18n.tr("Style", "battery settings: style of the battery popout gauge")
+            model: [I18n.tr("Line", "battery settings: popout gauge style option"), I18n.tr("Ring", "noun, battery widget ring gauge style option"), I18n.tr("Card", "battery settings: popout gauge style option, filled card")]
+            values: Spec.BATTERY_POPOUT_STYLES
+            value: SettingsData.batteryPopoutStyle
+            onValueSelected: value => SettingsData.set("batteryPopoutStyle", value)
+        }
+
+        SettingsButtonGroupRow {
+            settingKey: "batteryPopoutPowerStyle"
+            tags: ["battery", "popout", "power", "profile", "style", "circle", "segments", "buttons"]
+            visible: PowerProfileWatcher.available
+            text: I18n.tr("Power profile")
+            model: [I18n.tr("Circle", "battery settings: popout power profile style option"), I18n.tr("Segments", "battery settings: popout power profile style option")]
+            values: Spec.BATTERY_POPOUT_POWER_STYLES
+            value: SettingsData.batteryPopoutPowerStyle
+            onValueSelected: value => SettingsData.set("batteryPopoutPowerStyle", value)
         }
     }
 }

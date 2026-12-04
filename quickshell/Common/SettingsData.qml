@@ -851,6 +851,8 @@ Singleton {
     property int batteryChargeLimitNotificationType: Spec.SPEC.batteryChargeLimitNotificationType.def
     property int batteryLowNotificationType: Spec.SPEC.batteryLowNotificationType.def
     property int batteryCriticalNotificationType: Spec.SPEC.batteryCriticalNotificationType.def
+    property string batteryPopoutStyle: Spec.SPEC.batteryPopoutStyle.def
+    property string batteryPopoutPowerStyle: Spec.SPEC.batteryPopoutPowerStyle.def
     property bool batteryAutoPowerSaver: Spec.SPEC.batteryAutoPowerSaver.def
     property bool lowerDisplayRefreshRateOnBattery: Spec.SPEC.lowerDisplayRefreshRateOnBattery.def
     property bool lockBeforeSuspend: Spec.SPEC.lockBeforeSuspend.def
