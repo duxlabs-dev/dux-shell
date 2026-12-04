@@ -672,6 +672,7 @@ Item {
         parent: root.parentModal?.dialogHostFor(root) ?? root
         title: I18n.tr("Options")
         maximumWidth: mainColumn.columnWidth
+        surfaceColor: Theme.hostSurface
         returnFocusItem: optionsButton
         onDismissRequested: opened = false
         onSearchTargetChanged: openForSearch()
@@ -827,6 +828,7 @@ Item {
         parent: root.parentModal?.dialogHostFor(root) ?? root
         title: I18n.tr("System packages", "software updates card title, package manager updates")
         maximumWidth: mainColumn.columnWidth
+        surfaceColor: Theme.hostSurface
         returnFocusItem: packagesRow
         onDismissRequested: opened = false
 
