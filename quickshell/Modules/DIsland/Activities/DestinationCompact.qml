@@ -11,6 +11,7 @@ Item {
     required property string activityId
     required property string label
     property string value: ""
+    property real labelWidth: 0
     property string iconName: ""
     property color iconColor: Theme.primary
     property Component leading: null
@@ -51,6 +52,7 @@ Item {
 
         StyledText {
             anchors.verticalCenter: parent.verticalCenter
+            width: Math.max(implicitWidth, root.labelWidth)
             text: root.label
             color: Theme.surfaceText
             font.pixelSize: Theme.fontSizeMedium

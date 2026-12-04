@@ -200,6 +200,21 @@ QtObject {
 
     readonly property bool breakActive: controller.activeActivity === "breakreminder"
     property int breakRemaining: 1
+    property bool breakRunning: false
+    property bool _breakPending: false
+    readonly property bool islandExpanded: controller.expanded
+
+    onBreakActiveChanged: {
+        if (breakActive)
+            kind = "breakreminder";
+    }
+
+    onIslandExpandedChanged: {
+        if (islandExpanded || !_breakPending || !breakRunning)
+            return;
+        updateBreakRemaining();
+        _breakPending = !show("breakreminder");
+    }
 
     function breakLabel(seconds) {
         const lead = I18n.duration(seconds);
@@ -218,6 +233,8 @@ QtObject {
     }
 
     function releaseBreak() {
+        breakRunning = false;
+        _breakPending = false;
         controller.releaseSystemActivity("breakreminder");
     }
 
@@ -234,7 +251,7 @@ QtObject {
     property Timer breakCountdown: Timer {
         interval: 250
         repeat: true
-        running: root.breakActive
+        running: root.breakRunning
         onTriggered: root.updateBreakRemaining()
     }
 
@@ -243,8 +260,10 @@ QtObject {
         enabled: root.enabled
 
         function onWarningShown() {
+            root.breakRunning = true;
             root.updateBreakRemaining();
-            root.show("breakreminder");
+            if (root.breakRunning)
+                root._breakPending = !root.show("breakreminder");
         }
 
         function onWarningDismissed() {
@@ -254,13 +273,15 @@ QtObject {
 
     function show(activityKind) {
         if (!enabled || SessionData.suppressOSD)
-            return;
-        open(activityKind);
+            return false;
+        return open(activityKind);
     }
 
     function open(activityKind) {
-        if (controller.requestSystemActivity(activityKind))
-            kind = activityKind;
+        if (!controller.requestSystemActivity(activityKind))
+            return false;
+        kind = activityKind;
+        return true;
     }
 
     function setRatio(nextRatio) {

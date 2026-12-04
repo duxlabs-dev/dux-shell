@@ -200,6 +200,7 @@ QtObject {
     property int transientTimeout: 2200
     property int notificationTimeout: 5000
     property string transientReturnActivity: ""
+    property bool breakInterrupted: false
     property string suspendedActivity: ""
     property bool suspendedExpanded: false
     property bool suspendedKeyboardDismissRequested: false
@@ -1130,6 +1131,11 @@ QtObject {
             return;
 
         transientTimer.stop();
+        if (breakInterrupted) {
+            breakInterrupted = false;
+            activeActivity = "breakreminder";
+            return;
+        }
         const returnActivity = resolvedReturnActivity(transientReturnActivity);
         transientReturnActivity = "";
         if (returnActivity === "notification") {
@@ -1144,6 +1150,8 @@ QtObject {
     }
 
     function releaseSystemActivity(activityId) {
+        if (activityId === "breakreminder")
+            breakInterrupted = false;
         if (activeActivity === activityId)
             finishTransient();
     }
@@ -1187,6 +1195,8 @@ QtObject {
 
         if (!systemActivityActive)
             transientReturnActivity = activeActivity;
+        else if (activeActivity === "breakreminder" && activityId !== "breakreminder")
+            breakInterrupted = true;
         activeActivity = activityId;
         syncTransientTimeout(true);
         return true;
