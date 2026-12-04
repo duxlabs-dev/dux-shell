@@ -6,6 +6,7 @@ Item {
     id: root
 
     required property var pill
+    property Item anchorItem: null
     property Component customContent: null
     property bool autoHover: false
     property bool blocked: false
@@ -17,7 +18,7 @@ Item {
     readonly property bool shown: tip?.shown ?? false
     readonly property DTooltip tip: loader.item as DTooltip
 
-    function show(text, from = root.pill) {
+    function show(text, from = root.anchorItem || root.pill) {
         loader.active = true;
         if (!tip)
             return;
@@ -43,6 +44,11 @@ Item {
     function hide() {
         tip?.hide();
         loader.active = false;
+    }
+
+    function suppress() {
+        suppressed = true;
+        hide();
     }
 
     function syncAutoHover() {
@@ -79,15 +85,13 @@ Item {
         function onPressedAt() {
             if (!root.suppressOnPress)
                 return;
-            root.suppressed = true;
-            root.hide();
+            root.suppress();
         }
 
         function onClicked() {
             if (!root.suppressOnPress)
                 return;
-            root.suppressed = true;
-            root.hide();
+            root.suppress();
         }
     }
 
