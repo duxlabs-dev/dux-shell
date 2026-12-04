@@ -38,8 +38,9 @@ Rectangle {
     readonly property int cityCullMarginY: 12
     readonly property real overlayOpacity: 0.9
     readonly property real scaleOverlayOpacity: 0.85
-    readonly property real baseWidth: Math.max(1, width)
-    readonly property real baseHeight: Math.max(1, height)
+    // Preserve a uniform 2:1 (360° x 180°) projection regardless of container aspect ratio
+    readonly property real baseWidth: Math.max(1, width, height * 2)
+    readonly property real baseHeight: baseWidth / 2
     readonly property color oceanColor: Theme.surfaceContainerHigh
     readonly property color landFillColor: Theme.withAlpha(Theme.onSurface, 0.12)
     readonly property color landStrokeColor: Theme.withAlpha(Theme.onSurface, 0.28)
@@ -52,7 +53,7 @@ Rectangle {
     readonly property real pinY: latToScreenY(latitude)
 
     // Dynamic scale bar calculation (meridian km/px is constant across latitudes in equirectangular projection)
-    readonly property real kmPerPixel: height > 0 ? meridianKm / (height * zoom) : 0
+    readonly property real kmPerPixel: height > 0 ? meridianKm / (baseHeight * zoom) : 0
     readonly property var scaleBarInfo: {
         if (width <= 0 || height <= 0)
             return { "width": scaleBarFallbackPx, "label": "" };
@@ -84,7 +85,7 @@ Rectangle {
 
     function clampCenterLat(lat, targetZoom) {
         const z = targetZoom !== undefined ? targetZoom : zoom;
-        const halfVisibleLat = 90 / z;
+        const halfVisibleLat = (height / (baseHeight * z)) * 90;
         if (halfVisibleLat >= 90)
             return 0;
         return Math.max(-90 + halfVisibleLat, Math.min(90 - halfVisibleLat, lat));
