@@ -103,30 +103,33 @@ Item {
                 trailing: DButton {
                     iconName: "map"
                     text: root.mapOpen ? I18n.tr("Hide map", "button to collapse the location map picker") : I18n.tr("Pick on map", "button to open the location map picker")
-                    onClicked: {
-                        root.mapOpen = !root.mapOpen;
-                        if (root.mapOpen && root.validCoordinates)
-                            mapPicker.centerOn(Number(latitude.text), Number(longitude.text), mapPicker.defaultFocusZoom);
-                    }
+                    onClicked: root.mapOpen = !root.mapOpen
                 }
                 body: Column {
                     width: parent.width
                     spacing: Theme.spacingM
 
-                    LocationMapPicker {
-                        id: mapPicker
+                    Loader {
+                        id: mapPickerLoader
                         width: parent.width
-                        height: Math.max(220, Math.round(width / 2))
-                        visible: root.mapOpen
-                        hasCoordinate: root.validCoordinates
-                        latitude: root.validCoordinates ? Number(latitude.text) : 0
-                        longitude: root.validCoordinates ? Number(longitude.text) : 0
-                        hasSavedCoordinate: root.hasSavedCoordinates
-                        savedLatitude: root.hasSavedCoordinates ? Number(root.coordinates[0]) : 0
-                        savedLongitude: root.hasSavedCoordinates ? Number(root.coordinates[1]) : 0
-                        onCoordinatePicked: (lat, lon) => {
-                            latitude.text = lat.toFixed(4);
-                            longitude.text = lon.toFixed(4);
+                        height: active ? Math.max(220, Math.round(width / 2)) : 0
+                        active: root.mapOpen
+                        visible: active
+                        onLoaded: {
+                            if (root.validCoordinates)
+                                item.centerOn(item.latitude, item.longitude, item.defaultFocusZoom);
+                        }
+                        sourceComponent: LocationMapPicker {
+                            hasCoordinate: root.validCoordinates
+                            latitude: root.validCoordinates ? Number(latitude.text) : 0
+                            longitude: root.validCoordinates ? Number(longitude.text) : 0
+                            hasSavedCoordinate: root.hasSavedCoordinates
+                            savedLatitude: root.hasSavedCoordinates ? Number(root.coordinates[0]) : 0
+                            savedLongitude: root.hasSavedCoordinates ? Number(root.coordinates[1]) : 0
+                            onCoordinatePicked: (lat, lon) => {
+                                latitude.text = lat.toFixed(4);
+                                longitude.text = lon.toFixed(4);
+                            }
                         }
                     }
 
