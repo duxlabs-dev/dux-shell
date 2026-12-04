@@ -1370,8 +1370,6 @@ Singleton {
             return _retainedWindow(screenName, previous);
         if (!screenName || filterCurrentDisplay([active], screenName)?.length > 0)
             return active;
-        // previous can be the active window itself, taken while niri still reported the old
-        // output focused (toplevel and niri events race); it belongs to the other screen now.
         if (previous !== active && _windowAlive(previous))
             return previous;
         return _screenActiveWindow(screenName);

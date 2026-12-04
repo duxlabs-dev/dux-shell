@@ -135,7 +135,6 @@ test("niri active window: focused window on the bar's screen wins, foreign activ
     assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, null, s.toplevels[1]), { activeWindow: 1, onActiveWorkspace: true, pid: 102 });
     assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, null, { appId: "dead", title: "dead" }), { activeWindow: null, onActiveWorkspace: false, pid: 0 });
     assert.deepEqual(focusedAppNiri(s, "DP-3", false, s.toplevels[3], null), { activeWindow: 3, onActiveWorkspace: true, pid: 0 });
-    // Focus moved to DP-1 after this bar took the window: it shows its own workspace's window again.
     assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, s.toplevels[0], s.toplevels[0]), { activeWindow: 1, onActiveWorkspace: true, pid: 102 });
 });
 
