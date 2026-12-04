@@ -11,9 +11,11 @@ Item {
     required property string activityId
     required property string label
     property string value: ""
+    property real labelWidth: 0
     property string iconName: ""
     property color iconColor: Theme.primary
     property Component leading: null
+    property Component trailing: null
 
     readonly property bool isVertical: root.controller.isVertical
 
@@ -50,6 +52,7 @@ Item {
 
         StyledText {
             anchors.verticalCenter: parent.verticalCenter
+            width: Math.max(implicitWidth, root.labelWidth)
             text: root.label
             color: Theme.surfaceText
             font.pixelSize: Theme.fontSizeMedium
@@ -62,6 +65,13 @@ Item {
             text: root.value
             color: Theme.surfaceTextSecondary
             font.pixelSize: Theme.fontSizeMedium
+        }
+
+        Loader {
+            anchors.verticalCenter: parent.verticalCenter
+            active: !root.isVertical && root.trailing !== null
+            visible: active
+            sourceComponent: root.trailing
         }
     }
 
@@ -96,6 +106,13 @@ Item {
             text: root.value
             color: Theme.surfaceTextSecondary
             font.pixelSize: Theme.fontSizeSmall
+        }
+
+        Loader {
+            anchors.horizontalCenter: parent.horizontalCenter
+            active: root.isVertical && root.trailing !== null
+            visible: active
+            sourceComponent: root.trailing
         }
     }
 }

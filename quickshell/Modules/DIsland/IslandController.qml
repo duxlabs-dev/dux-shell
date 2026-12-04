@@ -200,6 +200,7 @@ QtObject {
     property int transientTimeout: 2200
     property int notificationTimeout: 5000
     property string transientReturnActivity: ""
+    property bool breakInterrupted: false
     property string suspendedActivity: ""
     property bool suspendedExpanded: false
     property bool suspendedKeyboardDismissRequested: false
@@ -671,8 +672,8 @@ QtObject {
             "bottomLeftRadius": root.dotSize / 2,
             "bottomRightRadius": root.dotSize / 2
         })
-    readonly property var systemLevelActivities: ["volume", "brightness", "mic"]
-    readonly property var systemStateActivities: ["capslock", "powerprofile", "idleinhibitor", "dnd", "charging", "airplanemode"]
+    readonly property var systemLevelActivities: ["volume", "brightness", "mic", "mediavolume"]
+    readonly property var systemStateActivities: ["capslock", "numlock", "touchpad", "keyboardlayout", "inputmethod", "audiooutput", "powerprofile", "idleinhibitor", "dnd", "charging", "airplanemode", "breakreminder", "mediaplayback"]
     readonly property var systemActivities: systemLevelActivities.concat(systemStateActivities)
     readonly property var dotTransientActivities: ["notification", "live"].concat(systemActivities)
     function isSystemActivity(activityId) {
@@ -701,6 +702,7 @@ QtObject {
     readonly property var controlCenterExpandedTarget: controlCenterTargetFor(controlCenterSheetWidth + controlCenterSheetInset)
     readonly property var systemCompactTarget: pillTarget(root.isVertical ? 240 : (SettingsData.osdAlwaysShowValue ? 330 : 282), compactFaceThickness)
     property real systemStateContentLength: 0
+    property real mediaPlaybackContentLength: mediaCompactMaxLength
     readonly property var systemStateCompactTarget: pillTarget(Math.ceil(Math.max(compactFaceThickness, systemStateContentLength + destinationCompactEndPad * 2)), compactFaceThickness)
     readonly property var systemExpandedTarget: sheetTarget(460, 176)
     readonly property var notificationCompactTarget: pillTarget(Math.ceil(Math.max(notificationCompactMinLength, Math.min(notificationCompactMaxLength, notificationContentLength))), compactFaceThickness)
@@ -727,6 +729,8 @@ QtObject {
             return notificationCompactTarget;
         case "media":
             return mediaCompactTarget;
+        case "mediaplayback":
+            return pillTarget(Math.ceil(Math.max(compactFaceThickness, Math.min(isVertical ? dashboardAvailableHeight : dashboardAvailableWidth, mediaCompactMaxLength, mediaPlaybackContentLength))), compactFaceThickness);
         case "home":
             return homeCompactTarget;
         }
@@ -794,7 +798,13 @@ QtObject {
             return;
         }
         if (restart === true || !transientTimer.running)
-            transientTimer.restart();
+            restartTransientTimer();
+    }
+
+    // Set only on restart: a Timer restarts itself when its interval changes while running.
+    function restartTransientTimer() {
+        transientTimer.interval = activeActivity === "mediaplayback" ? Timing.mediaPlaybackHold : transientTimeout;
+        transientTimer.restart();
     }
 
     function updateMediaAvailability(available) {
@@ -1121,6 +1131,11 @@ QtObject {
             return;
 
         transientTimer.stop();
+        if (breakInterrupted) {
+            breakInterrupted = false;
+            activeActivity = "breakreminder";
+            return;
+        }
         const returnActivity = resolvedReturnActivity(transientReturnActivity);
         transientReturnActivity = "";
         if (returnActivity === "notification") {
@@ -1134,11 +1149,25 @@ QtObject {
         activeActivity = returnActivity;
     }
 
+    function releaseSystemActivity(activityId) {
+        if (activityId === "breakreminder")
+            breakInterrupted = false;
+        if (activeActivity === activityId)
+            finishTransient();
+    }
+
     function setSystemStateContentLength(length) {
         const next = Math.ceil(length);
         if (!isFinite(next) || next <= 0 || Math.abs(next - systemStateContentLength) < 2)
             return;
         systemStateContentLength = next;
+    }
+
+    function setMediaPlaybackContentLength(length) {
+        const next = Math.ceil(length);
+        if (!isFinite(next) || next <= 0 || Math.abs(next - mediaPlaybackContentLength) < 2)
+            return;
+        mediaPlaybackContentLength = next;
     }
 
     function requestSystemActivity(activityId) {
@@ -1166,6 +1195,8 @@ QtObject {
 
         if (!systemActivityActive)
             transientReturnActivity = activeActivity;
+        else if (activeActivity === "breakreminder" && activityId !== "breakreminder")
+            breakInterrupted = true;
         activeActivity = activityId;
         syncTransientTimeout(true);
         return true;
@@ -1232,7 +1263,7 @@ QtObject {
         if (nextExpanded && isDestination(nextActivity))
             sessionStarted(nextActivity);
         if (systemActivityActive && !expanded)
-            transientTimer.restart();
+            restartTransientTimer();
     }
 
     function completeNotification() {
@@ -1354,7 +1385,8 @@ QtObject {
     property Timer transientTimer: Timer {
         interval: root.transientTimeout
         onTriggered: {
-            if (!root.transientActive || root.expanded)
+            // The break warning ends with its countdown, not on the pulse timeout.
+            if (!root.transientActive || root.expanded || root.activeActivity === "breakreminder")
                 return;
             root.finishTransient();
         }

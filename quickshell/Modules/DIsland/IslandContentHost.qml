@@ -452,7 +452,8 @@ Item {
 
     CompactFace {
         active: root.systemSurfaceActive
-        activity: "volume"
+        // Media playback sizes to its track; every other kind shares the fixed level pill.
+        activity: (root.controller.isSystemActivity(root.renderedActivity) ? root.renderedActivity : root.outgoingActivity) === "mediaplayback" ? "mediaplayback" : "volume"
         face: root.systemCompactComponent
     }
 
