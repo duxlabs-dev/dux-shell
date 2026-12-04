@@ -6,12 +6,23 @@ Item {
     id: root
 
     required property var pill
+    property Component customContent: null
+    property bool autoHover: false
+    property bool blocked: false
+    property bool hasContent: true
+    property string text: ""
+    property bool suppressOnPress: true
+    property bool suppressed: false
+    readonly property bool effectiveBlocked: blocked || !pill?.parentScreen || (pill?.barConfig?.hoverPopouts ?? false)
+    readonly property bool shown: tip?.shown ?? false
     readonly property DTooltip tip: loader.item as DTooltip
 
     function show(text, from = root.pill) {
         loader.active = true;
         if (!tip)
             return;
+        if (root.customContent === null)
+            tip.text = text;
         const screen = pill.parentScreen || Screen;
         if (pill.isVerticalOrientation) {
             const pos = from.mapToItem(null, from.width / 2, from.height / 2);
@@ -23,7 +34,7 @@ Item {
         const pos = from.mapToItem(null, from.width / 2, 0);
         let y = pill.barThickness + pill.barSpacing + Theme.spacingXS;
         if (pill.axis?.edge === "bottom") {
-            const tooltipHeight = Theme.fontSizeSmall * 1.5 + Theme.spacingS * 2;
+            const tooltipHeight = tip.tooltipHeight;
             y = screen.height - pill.barThickness - pill.barSpacing - Theme.spacingXS - tooltipHeight;
         }
         tip.show(text, pos.x, y, screen, false, false);
@@ -34,9 +45,57 @@ Item {
         loader.active = false;
     }
 
+    function syncAutoHover() {
+        if (!autoHover)
+            return;
+        if (!pill?.visible || effectiveBlocked || suppressed || !hasContent) {
+            hide();
+            return;
+        }
+        if (pill.isMouseHovered)
+            show(text);
+        else
+            hide();
+    }
+
+    onEffectiveBlockedChanged: syncAutoHover()
+    onHasContentChanged: syncAutoHover()
+    onTextChanged: if (autoHover && shown)
+        syncAutoHover()
+
+    Connections {
+        target: root.autoHover ? root.pill : null
+
+        function onIsMouseHoveredChanged() {
+            if (!root.pill.isMouseHovered)
+                root.suppressed = false;
+            root.syncAutoHover();
+        }
+
+        function onVisibleChanged() {
+            root.syncAutoHover();
+        }
+
+        function onPressedAt() {
+            if (!root.suppressOnPress)
+                return;
+            root.suppressed = true;
+            root.hide();
+        }
+
+        function onClicked() {
+            if (!root.suppressOnPress)
+                return;
+            root.suppressed = true;
+            root.hide();
+        }
+    }
+
     Loader {
         id: loader
         active: false
-        sourceComponent: DTooltip {}
+        sourceComponent: DTooltip {
+            customContent: root.customContent
+        }
     }
 }
