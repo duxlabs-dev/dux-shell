@@ -9,6 +9,9 @@ Rectangle {
     property real latitude: 0
     property real longitude: 0
     property bool hasCoordinate: false
+    property real savedLatitude: 0
+    property real savedLongitude: 0
+    property bool hasSavedCoordinate: false
     property real zoom: 1.0
     property real centerLat: 0
     property real centerLon: 0
@@ -51,6 +54,9 @@ Rectangle {
 
     readonly property real pinX: lonToScreenX(longitude)
     readonly property real pinY: latToScreenY(latitude)
+    readonly property real savedPinX: lonToScreenX(savedLongitude)
+    readonly property real savedPinY: latToScreenY(savedLatitude)
+    readonly property bool showSavedPin: hasSavedCoordinate && (!hasCoordinate || Math.abs(savedLatitude - latitude) > 0.0001 || Math.abs(savedLongitude - longitude) > 0.0001)
 
     // Dynamic scale bar calculation (meridian km/px is constant across latitudes in equirectangular projection)
     readonly property real kmPerPixel: height > 0 ? meridianKm / (baseHeight * zoom) : 0
@@ -370,6 +376,17 @@ Rectangle {
         height: 1
         color: root.crosshairColor
         visible: root.hasCoordinate && y >= 0 && y <= parent.height
+    }
+
+    DIcon {
+        x: Math.round(root.savedPinX - width / 2)
+        y: Math.round(root.savedPinY - height + root.pinTipOffsetY)
+        visible: root.showSavedPin && root.savedPinX >= -width && root.savedPinX <= root.width + width && root.savedPinY >= -height && root.savedPinY <= root.height + height
+        name: "location_on"
+        size: root.pinIconSize
+        filled: false
+        opacity: 0.7
+        color: Theme.surfaceVariantText
     }
 
     DIcon {

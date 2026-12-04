@@ -10,6 +10,7 @@ Item {
     property var parentModal: null
     property bool mapOpen: false
     readonly property var coordinates: SettingsData.weatherCoordinates.split(",")
+    readonly property bool hasSavedCoordinates: coordinates.length >= 2 && coordinates[0].trim() !== "" && coordinates[1].trim() !== "" && Number.isFinite(Number(coordinates[0])) && Number.isFinite(Number(coordinates[1]))
     readonly property bool validCoordinates: latitude.text.trim() !== "" && longitude.text.trim() !== "" && Number.isFinite(Number(latitude.text)) && Number.isFinite(Number(longitude.text)) && Math.abs(Number(latitude.text)) <= 90 && Math.abs(Number(longitude.text)) <= 180
     readonly property bool coordinatesEdited: Number(latitude.text) !== Number(coordinates[0]) || Number(longitude.text) !== Number(coordinates[1])
 
@@ -17,6 +18,11 @@ Item {
         if (!validCoordinates || !coordinatesEdited)
             return;
         SettingsData.setWeatherLocation("", Number(latitude.text) + "," + Number(longitude.text));
+    }
+
+    function resetCoordinates() {
+        latitude.text = coordinates[0]?.trim() ?? "";
+        longitude.text = coordinates[1]?.trim() ?? "";
     }
 
     Connections {
@@ -115,6 +121,9 @@ Item {
                         hasCoordinate: root.validCoordinates
                         latitude: root.validCoordinates ? Number(latitude.text) : 0
                         longitude: root.validCoordinates ? Number(longitude.text) : 0
+                        hasSavedCoordinate: root.hasSavedCoordinates
+                        savedLatitude: root.hasSavedCoordinates ? Number(root.coordinates[0]) : 0
+                        savedLongitude: root.hasSavedCoordinates ? Number(root.coordinates[1]) : 0
                         onCoordinatePicked: (lat, lon) => {
                             latitude.text = lat.toFixed(4);
                             longitude.text = lon.toFixed(4);
@@ -146,12 +155,6 @@ Item {
                             keyNavigationBacktab: latitude
                             onAccepted: root.saveCoordinates()
                         }
-                    }
-
-                    DButton {
-                        text: I18n.tr("Apply", "verb, button that saves custom weather coordinates")
-                        enabled: root.validCoordinates && root.coordinatesEdited
-                        onClicked: root.saveCoordinates()
                     }
                 }
             }
@@ -232,6 +235,25 @@ Item {
                     iconName: "widgets"
                     onClicked: keyboard => root.parentModal?.navigateTo("dankbar_widgets", keyboard)
                 }
+            }
+        }
+
+        SettingsFabBar {
+            shown: !SettingsData.useAutoLocation && root.coordinatesEdited
+
+            DFab {
+                text: I18n.tr("Cancel")
+                iconName: "close"
+                colorRole: "secondaryContainer"
+                onClicked: root.resetCoordinates()
+            }
+
+            DFab {
+                text: I18n.tr("Apply", "verb, button that saves custom weather coordinates")
+                iconName: "check"
+                colorRole: "primary"
+                enabled: root.validCoordinates
+                onClicked: root.saveCoordinates()
             }
         }
     }
