@@ -816,6 +816,9 @@ var LOCAL_SPEC = {
     mediaExcludePlayers: {
         def: []
     },
+    privacyIgnoredNodes: {
+        def: []
+    },
     mediaLyricsProviders: {
         def: [
             {

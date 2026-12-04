@@ -266,7 +266,8 @@ var DEFAULTS = {
     privacyIndicator: {
         privacyShowMicIcon: false,
         privacyShowCameraIcon: false,
-        privacyShowScreenShareIcon: false
+        privacyShowScreenShareIcon: false,
+        privacyShowRemoteIcon: false
     },
     keyboard_layout_name: {
         keyboardLayoutNameCompactMode: false,

@@ -101,6 +101,11 @@ func (m *Manager) handleDBusSignal(sig *dbus.Signal) {
 		m.stateMutex.Unlock()
 		m.notifySubscribers()
 
+	case dbusManagerInterface + ".SessionNew", dbusManagerInterface + ".SessionRemoved":
+		if m.updateRemoteSessions() == nil {
+			m.notifySubscribers()
+		}
+
 	case dbusPropsInterface + ".PropertiesChanged":
 		m.handlePropertiesChanged(sig)
 
@@ -111,6 +116,7 @@ func (m *Manager) handleDBusSignal(sig *dbus.Signal) {
 			newOwner, _ := sig.Body[2].(string)
 			if name == dbusDest && oldOwner != "" && newOwner != "" {
 				m.updateSessionState()
+				m.updateRemoteSessions()
 				if !m.inSleepCycle.Load() {
 					m.acquireSleepInhibitor()
 				}

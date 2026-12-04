@@ -78,6 +78,18 @@ func TestStateChangedMeaningfully(t *testing.T) {
 			expected: true,
 		},
 		{
+			name:     "remote session opened",
+			old:      &SessionState{Active: true},
+			new:      &SessionState{Active: true, RemoteSessions: []RemoteSession{{ID: "4", User: "alice", Host: "10.0.0.2", Service: "sshd"}}},
+			expected: true,
+		},
+		{
+			name:     "same remote sessions",
+			old:      &SessionState{RemoteSessions: []RemoteSession{{ID: "4", User: "alice", Host: "10.0.0.2", Service: "sshd"}}},
+			new:      &SessionState{RemoteSessions: []RemoteSession{{ID: "4", User: "alice", Host: "10.0.0.2", Service: "sshd"}}},
+			expected: false,
+		},
+		{
 			name:     "non-meaningful change (username)",
 			old:      &SessionState{Locked: false, Active: true, UserName: "user1"},
 			new:      &SessionState{Locked: false, Active: true, UserName: "user2"},

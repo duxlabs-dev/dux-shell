@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Common
 import qs.Services
 
@@ -20,47 +21,105 @@ Singleton {
         refCount = Math.max(0, refCount - 1);
     }
 
-    readonly property bool microphoneActive: {
-        if (!watching || !AudioService.pipewireReady) {
-            return false;
-        }
+    readonly property var microphoneApps: streamApps(node => node.properties?.["media.class"] === "Stream/Input/Audio" && !looksLikeSystemVirtualMic(node) && !node.audio?.muted)
+    readonly property var cameraApps: streamApps(node => node.ready && node.properties?.["media.role"] !== "Screen" && node.properties?.["media.class"] === "Stream/Input/Video" && node.properties["stream.is-live"] === "true")
+    readonly property bool microphoneActive: microphoneApps.length > 0
+    readonly property bool cameraActive: cameraApps.length > 0
 
-        for (let i = 0; i < AudioService.pipewireNodes.length; i++) {
-            const node = AudioService.pipewireNodes[i];
-            if (!node) {
-                continue;
-            }
+    property var remoteSessions: []
+    property var remoteDesktopPeers: []
+    readonly property var remoteAccess: watching ? [...new Set(remoteSessions.map(s => s.service + ": " + (s.host ? s.user + "@" + s.host : s.user)).concat(remoteDesktopPeers))] : []
+    readonly property bool remoteAccessActive: remoteAccess.length > 0
 
-            if (node.properties?.["media.class"] === "Stream/Input/Audio") {
-                if (!looksLikeSystemVirtualMic(node)) {
-                    if (node.audio && node.audio.muted) {
-                        return false;
-                    }
-                    return true;
-                }
-            }
-        }
-        return false;
+    function streamApps(isStream) {
+        if (!watching || !AudioService.pipewireReady)
+            return [];
+        const ignored = SettingsData.privacyIgnoredNodes;
+        const apps = AudioService.pipewireNodes.filter(node => node && isStream(node) && !isIgnoredNode(node, ignored)).map(node => node.properties?.["application.name"] || node.name);
+        return [...new Set(apps)];
     }
 
-    readonly property bool cameraActive: {
-        if (!watching || !AudioService.pipewireReady) {
-            return false;
-        }
+    function isIgnoredNode(node, ignored) {
+        const names = [node.name, node.properties?.["application.name"], node.properties?.["media.name"]].join(" ").toLowerCase();
+        return ignored.some(name => names.includes(name.toLowerCase()));
+    }
 
-        for (let i = 0; i < AudioService.pipewireNodes.length; i++) {
-            const node = AudioService.pipewireNodes[i];
-            if (!node || !node.ready || node.properties?.["media.role"] === "Screen") {
+    // Established sockets on the default VNC (5900-5909) and RDP (3389) ports of a /proc/net/tcp{,6} table.
+    // Loopback peers are left out: a viewer tunneled over SSH already shows as its SSH session.
+    function parseRemoteDesktopPeers(text) {
+        const peers = [];
+        for (const line of text.split("\n").slice(1)) {
+            const [, local, remote, state] = line.trim().split(/\s+/);
+            const port = parseInt(local?.split(":")[1], 16);
+            if (state !== "01" || (port !== 3389 && (port < 5900 || port > 5909)))
                 continue;
-            }
-
-            if (node.properties && node.properties["media.class"] === "Stream/Input/Video") {
-                if (node.properties["stream.is-live"] === "true") {
-                    return true;
-                }
-            }
+            const host = procNetAddress(remote.split(":")[0]);
+            if (host)
+                peers.push((port === 3389 ? "RDP: " : "VNC: ") + host);
         }
-        return false;
+        return peers;
+    }
+
+    // shortcut: assumes a little-endian host, the order /proc/net prints each 32-bit word in on x86 and arm
+    function procNetAddress(hex) {
+        const bytes = [];
+        for (let word = 0; word < hex.length; word += 8) {
+            for (let byte = 6; byte >= 0; byte -= 2)
+                bytes.push(parseInt(hex.substr(word + byte, 2), 16));
+        }
+        const mapped = bytes.length === 16 && bytes.slice(0, 10).every(byte => byte === 0) && bytes[10] === 255 && bytes[11] === 255;
+        const v4 = bytes.length === 4 ? bytes : (mapped ? bytes.slice(12) : null);
+        if (v4)
+            return v4[0] === 127 ? "" : v4.join(".");
+        const groups = [];
+        for (let i = 0; i < 16; i += 2)
+            groups.push(((bytes[i] << 8) | bytes[i + 1]).toString(16));
+        const address = groups.join(":");
+        return address === "0:0:0:0:0:0:0:1" ? "" : address;
+    }
+
+    function updateRemoteDesktopPeers() {
+        const peers = parseRemoteDesktopPeers(tcpTable.text()).concat(parseRemoteDesktopPeers(tcp6Table.text()));
+        if (peers.join() !== remoteDesktopPeers.join())
+            remoteDesktopPeers = peers;
+    }
+
+    // The subscription's first state may have gone by before this singleton was created.
+    Component.onCompleted: {
+        if (DMSService.isConnected)
+            DMSService.sendRequest("loginctl.getState", null, response => root.remoteSessions = response.result?.remoteSessions ?? []);
+    }
+
+    Connections {
+        target: DMSService
+
+        function onLoginctlStateUpdate(data) {
+            root.remoteSessions = data.remoteSessions ?? [];
+        }
+    }
+
+    readonly property bool pollRemoteDesktop: refCount > 0 && Qt.platform.os === "linux"
+
+    Timer {
+        interval: Timing.pollFast
+        repeat: true
+        running: root.pollRemoteDesktop
+        onTriggered: {
+            tcpTable.reload();
+            tcp6Table.reload();
+        }
+    }
+
+    FileView {
+        id: tcpTable
+        path: root.pollRemoteDesktop ? "/proc/net/tcp" : ""
+        onLoaded: root.updateRemoteDesktopPeers()
+    }
+
+    FileView {
+        id: tcp6Table
+        path: root.pollRemoteDesktop ? "/proc/net/tcp6" : ""
+        onLoaded: root.updateRemoteDesktopPeers()
     }
 
     readonly property bool screensharingActive: {
@@ -78,7 +137,7 @@ Singleton {
 
         for (let i = 0; i < AudioService.pipewireNodes.length; i++) {
             const node = AudioService.pipewireNodes[i];
-            if (!node || !node.ready) {
+            if (!node || !node.ready || isIgnoredNode(node, SettingsData.privacyIgnoredNodes)) {
                 continue;
             }
 
@@ -111,7 +170,7 @@ Singleton {
         return false;
     }
 
-    readonly property bool anyPrivacyActive: microphoneActive || cameraActive || screensharingActive
+    readonly property bool anyPrivacyActive: microphoneActive || cameraActive || screensharingActive || remoteAccessActive
 
     function looksLikeSystemVirtualMic(node) {
         if (!node) {
@@ -152,7 +211,7 @@ Singleton {
 
         for (let i = 0; i < AudioService.pipewireNodes.length; i++) {
             const node = AudioService.pipewireNodes[i];
-            if (!node || !node.ready) {
+            if (!node || !node.ready || isIgnoredNode(node, SettingsData.privacyIgnoredNodes)) {
                 continue;
             }
 
@@ -180,16 +239,12 @@ Singleton {
 
     function getPrivacySummary() {
         const active = [];
-        if (microphoneActive) {
-            active.push("microphone");
-        }
-        if (cameraActive) {
-            active.push("camera");
-        }
-        if (screensharingActive) {
-            active.push("screensharing");
-        }
-
-        return active.length > 0 ? `Privacy active: ${active.join(", ")}` : "No privacy concerns detected";
+        if (microphoneActive)
+            active.push(I18n.tr("Microphone") + ": " + microphoneApps.join(", "));
+        if (cameraActive)
+            active.push(I18n.tr("Camera") + ": " + cameraApps.join(", "));
+        if (screensharingActive)
+            active.push(I18n.tr("Screen sharing"));
+        return active.concat(remoteAccess).join(" • ");
     }
 }

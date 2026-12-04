@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -71,6 +73,10 @@ func (m *Manager) initialize() error {
 
 	if err := m.updateSessionState(); err != nil {
 		return err
+	}
+
+	if err := m.updateRemoteSessions(); err != nil {
+		fmt.Fprintf(os.Stderr, "remote sessions unavailable: %v\n", err)
 	}
 
 	return nil
@@ -359,6 +365,66 @@ func (m *Manager) updateSessionState() error {
 	return nil
 }
 
+func (m *Manager) updateRemoteSessions() error {
+	var sessions []struct {
+		ID   string
+		UID  uint32
+		User string
+		Seat string
+		Path dbus.ObjectPath
+	}
+	if err := m.managerObj.Call(dbusManagerInterface+".ListSessions", 0).Store(&sessions); err != nil {
+		return err
+	}
+
+	m.stateMutex.RLock()
+	ownPath := m.sessionPath
+	m.stateMutex.RUnlock()
+
+	var remote []RemoteSession
+	for _, s := range sessions {
+		var props map[string]dbus.Variant
+		// The session may have closed since ListSessions.
+		if err := m.conn.Object(dbusDest, s.Path).Call(dbusPropsInterface+".GetAll", 0, dbusSessionInterface).Store(&props); err != nil {
+			continue
+		}
+		// Skip the shell's own session, and closing ones: those linger after logout until leftover processes exit.
+		if s.Path == ownPath || !dbusutil.GetOr(props, "Remote", false) || dbusutil.GetOr(props, "State", "") == "closing" {
+			continue
+		}
+		remote = append(remote, RemoteSession{
+			ID:      s.ID,
+			User:    s.User,
+			Host:    dbusutil.GetOr(props, "RemoteHost", ""),
+			Service: dbusutil.GetOr(props, "Service", ""),
+		})
+	}
+
+	// ListSessions order is not stable, and stateChangedMeaningfully compares in order.
+	slices.SortFunc(remote, func(a, b RemoteSession) int { return strings.Compare(a.ID, b.ID) })
+
+	m.stateMutex.Lock()
+	m.state.RemoteSessions = remote
+	m.stateMutex.Unlock()
+
+	// logind signals nothing when a logout leaves processes behind and the
+	// session turns closing, so look again while any remote session is listed.
+	m.remoteRecheckMu.Lock()
+	defer m.remoteRecheckMu.Unlock()
+	if m.remoteRecheck != nil {
+		m.remoteRecheck.Stop()
+		m.remoteRecheck = nil
+	}
+	if len(remote) > 0 && !m.closed {
+		m.remoteRecheck = time.AfterFunc(remoteRecheckInterval, func() {
+			if m.updateRemoteSessions() == nil {
+				m.notifySubscribers()
+			}
+		})
+	}
+	return nil
+}
+
 func (m *Manager) getSessionProperties(ctx context.Context) (map[string]dbus.Variant, error) {
 	var props map[string]dbus.Variant
 	err := m.sessionObj.CallWithContext(ctx, dbusPropsInterface+".GetAll", 0, dbusSessionInterface).Store(&props)
@@ -484,7 +550,7 @@ func stateChangedMeaningfully(old, new *SessionState) bool {
 	if old.PreparingForSleep != new.PreparingForSleep {
 		return true
 	}
-	return false
+	return !slices.Equal(old.RemoteSessions, new.RemoteSessions)
 }
 
 func (m *Manager) GetState() SessionState {
@@ -563,7 +629,6 @@ func (m *Manager) startSignalPump() error {
 	if err := m.conn.AddMatchSignal(
 		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusPath)),
 		dbus.WithMatchInterface(dbusManagerInterface),
-		dbus.WithMatchMember("PrepareForSleep"),
 	); err != nil {
 		m.conn.RemoveMatchSignal(
 			dbus.WithMatchObjectPath(m.sessionPath),
@@ -607,7 +672,6 @@ func (m *Manager) startSignalPump() error {
 		m.conn.RemoveMatchSignal(
 			dbus.WithMatchObjectPath(dbus.ObjectPath(dbusPath)),
 			dbus.WithMatchInterface(dbusManagerInterface),
-			dbus.WithMatchMember("PrepareForSleep"),
 		)
 		m.conn.RemoveSignal(m.signals)
 		return err
@@ -654,7 +718,6 @@ func (m *Manager) stopSignalPump() {
 	m.conn.RemoveMatchSignal(
 		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusPath)),
 		dbus.WithMatchInterface(dbusManagerInterface),
-		dbus.WithMatchMember("PrepareForSleep"),
 	)
 	m.conn.RemoveMatchSignal(
 		dbus.WithMatchObjectPath("/org/freedesktop/DBus"),
@@ -669,6 +732,13 @@ func (m *Manager) stopSignalPump() {
 }
 
 func (m *Manager) Close() {
+	m.remoteRecheckMu.Lock()
+	m.closed = true
+	if m.remoteRecheck != nil {
+		m.remoteRecheck.Stop()
+	}
+	m.remoteRecheckMu.Unlock()
+
 	close(m.stopChan)
 	m.notifierWg.Wait()
 

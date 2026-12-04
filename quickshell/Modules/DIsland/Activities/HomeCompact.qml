@@ -666,7 +666,7 @@ Item {
 
             Grid {
                 visible: group.isPrivacy
-                columns: group.vertical ? 1 : 3
+                columns: group.vertical ? 1 : 4
                 spacing: Theme.spacingXXS
 
                 PrivacyIcon {
@@ -687,6 +687,11 @@ Item {
                 PrivacyIcon {
                     name: "screen_share"
                     active: PrivacyService.screensharingActive
+                }
+
+                PrivacyIcon {
+                    name: "connected_tv"
+                    active: PrivacyService.remoteAccessActive
                 }
             }
 

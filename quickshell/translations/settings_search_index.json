@@ -12564,6 +12564,14 @@
     "optionFile": "SystemTrayOptions.qml"
   },
   {
+    "section": "barWidgetOption:PrivacyOptions.qml:6",
+    "label": "Ignored streams",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "PrivacyOptions.qml"
+  },
+  {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:5",
     "label": "Index numbers",
     "tabIndex": 22,
@@ -12941,6 +12949,14 @@
     "optionFile": "IslandOptions.qml"
   },
   {
+    "section": "barWidgetOption:PrivacyOptions.qml:5",
+    "label": "Remote access",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "PrivacyOptions.qml"
+  },
+  {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:22",
     "label": "Reverse scroll direction",
     "tabIndex": 22,
@@ -13283,6 +13299,14 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:PrivacyOptions.qml:7",
+    "label": "Stream name",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "PrivacyOptions.qml"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:1",

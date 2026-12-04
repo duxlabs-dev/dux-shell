@@ -30,6 +30,15 @@ type SessionState struct {
 	Seat              string `json:"seat"`
 	VTNr              uint32 `json:"vtnr"`
 	PreparingForSleep bool   `json:"preparingForSleep"`
+	// Remote=yes sessions of every user, not only this one: SSH logins and the like.
+	RemoteSessions []RemoteSession `json:"remoteSessions"`
+}
+
+type RemoteSession struct {
+	ID      string `json:"id"`
+	User    string `json:"user"`
+	Host    string `json:"host"`
+	Service string `json:"service"`
 }
 
 type EventType string
@@ -70,6 +79,9 @@ type Manager struct {
 	lockTimer             *time.Timer
 	sleepInhibitorEnabled atomic.Bool
 	fallbackDelay         time.Duration
+	remoteRecheckMu       sync.Mutex
+	remoteRecheck         *time.Timer
+	closed                bool
 	keepLockOnUnlock      bool
 	lockPolicy            LockPolicy
 }
