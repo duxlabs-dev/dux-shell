@@ -322,7 +322,8 @@ func (b *IWDBackend) signalHandler(sigChan chan *dbus.Signal) {
 									}
 								}
 							}
-							if connPath == "" {
+							// A live lookup can return the next network while handling a disconnect.
+							if connPath == "" && state == "connected" {
 								station := b.conn.Object(iwdBusName, b.stationPath)
 								if cnVar, err := station.GetProperty(iwdStationInterface + ".ConnectedNetwork"); err == nil && cnVar.Value() != nil {
 									cnVar.Store(&connPath)
