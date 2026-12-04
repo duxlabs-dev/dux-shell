@@ -67,9 +67,9 @@ QtObject {
         case "mediavolume":
             return I18n.tr("Media volume", "island system face: media player volume title");
         case "keyboardlayout":
-            return I18n.tr("Keyboard layout", "island system face: keyboard layout title");
+            return KeyboardLayoutService.currentLayout;
         case "inputmethod":
-            return I18n.tr("IM", "island system face: input method title, short for input method");
+            return Fcitx5Service.currentIMLabel;
         case "audiooutput":
             return I18n.tr("Audio Output", "island system face: audio output title");
         case "brightness":
@@ -99,9 +99,8 @@ QtObject {
         case "capslock":
             return DMSService.capsLockState ? I18n.tr("On") : I18n.tr("Off");
         case "keyboardlayout":
-            return KeyboardLayoutService.currentLayout;
         case "inputmethod":
-            return Fcitx5Service.currentIMLabel;
+            return "";
         case "audiooutput":
             return _audioOutputName;
         case "numlock":
