@@ -3,12 +3,24 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Services
+import qs.Modules.OSD
 
 QtObject {
     id: root
 
     required property IslandController controller
 
+    readonly property MediaPlaybackWatcher mediaPlayback: MediaPlaybackWatcher {
+        active: root.enabled && SettingsData.osdMediaPlaybackEnabled
+        vertical: root.controller.isVertical
+        artDecodeSize: Math.max(1, Math.ceil(root.controller.mediaCompactMaxLength * (root.controller.screen?.devicePixelRatio ?? 1)))
+        // The media face already shows the track, so a pulse over it would only repeat it.
+        onPulse: {
+            if (root.controller.activeActivity !== "media")
+                root.show("mediaplayback");
+        }
+        onPlayerLost: root.controller.releaseSystemActivity("mediaplayback")
+    }
     property string kind: "volume"
     // Off: system levels and state changes keep their OSDs and only the face's own controls open this activity.
     property bool enabled: true

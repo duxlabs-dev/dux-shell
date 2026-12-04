@@ -1366,7 +1366,7 @@ Item {
                 }
 
                 Variants {
-                    model: SettingsData.osdMediaPlaybackEnabled ? SettingsData.getFilteredScreens("osd") : []
+                    model: SettingsData.osdMediaPlaybackEnabled ? root.legacySystemLevelOsdScreens : []
 
                     delegate: MediaPlaybackOSD {}
                 }
