@@ -702,6 +702,17 @@ test("a cursor size moves to the nearest size the theme has", () => {
     assert.equal(IconFolders.nearestCursorSize(undefined, 29), 29);
 });
 
+test("a cursor size step goes to the next size the theme has", () => {
+    const sizes = [48, 24, 32];
+    assert.equal(IconFolders.stepCursorSize(sizes, 32, 1), 48);
+    assert.equal(IconFolders.stepCursorSize(sizes, 32, -1), 24);
+    assert.equal(IconFolders.stepCursorSize(sizes, 29, 1), 32, "from a size between two");
+    assert.equal(IconFolders.stepCursorSize(sizes, 48, 1), 48, "the largest stays");
+    assert.equal(IconFolders.stepCursorSize(sizes, 24, -1), 24, "the smallest stays");
+    assert.equal(IconFolders.stepCursorSize([], 29, 1), 30, "a theme without known sizes steps by one");
+    assert.deepEqual(sizes, [48, 24, 32], "the theme's list is left as it was");
+});
+
 test("an install or remove reply carries its themes, and a refusal its code", () => {
     assert.deepEqual(plain(IconFolders.parseReply('{"themes":["Foo","Foo-Dark"]}')), { themes: ["Foo", "Foo-Dark"], code: "", reason: "" });
     assert.deepEqual(plain(IconFolders.parseReply('{"code":"exists","themes":["Foo",7],"error":"already installed"}')), { themes: ["Foo"], code: "exists", reason: "already installed" });

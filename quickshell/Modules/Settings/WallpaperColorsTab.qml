@@ -1485,6 +1485,7 @@ Column {
             }
 
             SettingsSliderRow {
+                id: cursorSizeRow
                 tab: "theme"
                 tags: ["cursor", "mouse", "pointer", "size"]
                 settingKey: "cursorSize"
@@ -1496,7 +1497,14 @@ Column {
                 unit: "px"
                 modified: SettingsData.cursorSettings.size !== SettingsData.specDefault("cursorSettings").size
                 onResetRequested: SettingsData.setCursorSize(SettingsData.specDefault("cursorSettings").size)
-                onSliderValueChanged: newValue => SettingsData.setCursorSize(IconFolders.nearestCursorSize(root.cursorSizes, newValue))
+                // A single step from the buttons or arrow keys goes to the next size the theme has, anything else to the nearest one.
+                onSliderValueChanged: newValue => {
+                    const current = SettingsData.cursorSettings.size;
+                    const single = !dragging && Math.abs(newValue - current) === 1;
+                    SettingsData.setCursorSize(single ? IconFolders.stepCursorSize(root.cursorSizes, current, newValue - current) : IconFolders.nearestCursorSize(root.cursorSizes, newValue));
+                }
+                // The saved size can be the one from before, so the slider is put back on it once the change is done.
+                onSliderDragFinished: cursorSizeRow.resync()
             }
 
             SettingsToggleSliderRow {

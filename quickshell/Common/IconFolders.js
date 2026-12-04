@@ -380,6 +380,15 @@ function nearestCursorSize(sizes, size) {
     return sizes.reduce((best, s) => Math.abs(s - size) < Math.abs(best - size) || (Math.abs(s - size) === Math.abs(best - size) && s > best) ? s : best);
 }
 
+// The next size up or down the theme has from the current one, the current one at either end.
+function stepCursorSize(sizes, size, direction) {
+    if (!Array.isArray(sizes) || sizes.length === 0)
+        return size + direction;
+    const sorted = sizes.slice().sort((a, b) => a - b);
+    const next = direction > 0 ? sorted.find(s => s > size) : sorted.reverse().find(s => s < size);
+    return next ?? size;
+}
+
 // `dms icon-theme install|remove`: the themes it touched, or a refusal's code with the themes in the way.
 function parseReply(text) {
     const reply = {
