@@ -38,8 +38,8 @@ Rectangle {
     readonly property int cityCullMarginY: 12
     readonly property real overlayOpacity: 0.9
     readonly property real scaleOverlayOpacity: 0.85
-    // Preserve a uniform 2:1 (360° x 180°) projection regardless of container aspect ratio
-    readonly property real baseWidth: Math.max(1, width, height * 2)
+    // Preserve a uniform 2:1 (360° x 180°) projection and fit the full world at zoom=1.0
+    readonly property real baseWidth: Math.max(1, Math.min(width, height * 2))
     readonly property real baseHeight: baseWidth / 2
     readonly property color oceanColor: Theme.surfaceContainerHigh
     readonly property color landFillColor: Theme.withAlpha(Theme.onSurface, 0.12)

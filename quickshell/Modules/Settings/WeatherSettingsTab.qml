@@ -110,7 +110,7 @@ Item {
                     LocationMapPicker {
                         id: mapPicker
                         width: parent.width
-                        height: 260
+                        height: Math.max(220, Math.round(width / 2))
                         visible: root.mapOpen
                         hasCoordinate: root.validCoordinates
                         latitude: root.validCoordinates ? Number(latitude.text) : 0
