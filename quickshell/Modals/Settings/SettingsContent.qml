@@ -77,7 +77,7 @@ FocusScope {
     }
 
     function goBack(keyboard) {
-        if (!showBack)
+        if (!showBack && !(parentModal?.tabHistory.length > 0))
             return false;
         if (menuHidden && !(parentModal?.canGoBack ?? false)) {
             parentModal.toggleMenu();
@@ -573,9 +573,7 @@ FocusScope {
             readonly property string pageTitle: root.titleFor(page)
             readonly property string crumbPage: pathIndex > 0 ? (root.pagePath[pathIndex - 1] ?? "") : (canGoBack ? parentId : "")
             readonly property string crumbTitle: root.titleFor(crumbPage)
-            readonly property bool showBack: canGoBack || SettingsTabs.isPluginPage(page) || root.menuHidden || tabBack
-            // Read on arrival only, so a page on its way out keeps its header
-            property bool tabBack: false
+            readonly property bool showBack: canGoBack || SettingsTabs.isPluginPage(page) || root.menuHidden
             readonly property string parentId: SettingsTabs.parentOf(page)
             readonly property bool canGoBack: pathIndex > 0 || (parentId !== "" && (SettingsTabs.isPluginPage(page) || SettingsTabs.visibleLeaves(parentId).length > 1 || !!SettingsTabs.page(parentId)?.hubHeader))
             property Item rememberedFocus: null
@@ -783,7 +781,6 @@ FocusScope {
             onPageActiveChanged: {
                 if (!pageActive)
                     return;
-                tabBack = root.parentModal?.tabHistory.length > 0;
                 root._focusPage();
             }
         }
