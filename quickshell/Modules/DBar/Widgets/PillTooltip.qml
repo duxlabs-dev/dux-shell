@@ -9,11 +9,13 @@ Item {
     property Item anchorItem: null
     property Component customContent: null
     property bool autoHover: false
+    property bool hovered: pill?.isMouseHovered ?? false
     property bool blocked: false
     property bool hasContent: true
     property string text: ""
     property bool suppressOnPress: true
     property bool suppressed: false
+    readonly property bool pillVisible: pill?.visible ?? false
     readonly property bool effectiveBlocked: blocked || !pill?.parentScreen || (pill?.barConfig?.hoverPopouts ?? false)
     readonly property bool shown: tip?.shown ?? false
     readonly property DTooltip tip: loader.item as DTooltip
@@ -54,11 +56,11 @@ Item {
     function syncAutoHover() {
         if (!autoHover)
             return;
-        if (!pill?.visible || effectiveBlocked || suppressed || !hasContent) {
+        if (!pillVisible || effectiveBlocked || suppressed || !hasContent) {
             hide();
             return;
         }
-        if (pill.isMouseHovered)
+        if (hovered)
             show(text);
         else
             hide();
@@ -66,21 +68,19 @@ Item {
 
     onEffectiveBlockedChanged: syncAutoHover()
     onHasContentChanged: syncAutoHover()
+    onPillVisibleChanged: syncAutoHover()
+    onHoveredChanged: {
+        if (!hovered)
+            suppressed = false;
+        syncAutoHover();
+    }
     onTextChanged: if (autoHover && shown)
+        syncAutoHover()
+    onAnchorItemChanged: if (autoHover && shown)
         syncAutoHover()
 
     Connections {
         target: root.autoHover ? root.pill : null
-
-        function onIsMouseHoveredChanged() {
-            if (!root.pill.isMouseHovered)
-                root.suppressed = false;
-            root.syncAutoHover();
-        }
-
-        function onVisibleChanged() {
-            root.syncAutoHover();
-        }
 
         function onPressedAt() {
             if (!root.suppressOnPress)
