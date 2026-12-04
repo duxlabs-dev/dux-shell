@@ -113,7 +113,6 @@ BasePill {
     PillTooltip {
         id: tooltip
         pill: root
-        autoHover: true
         blocked: root.tooltipBlocked
         hasContent: root.tooltipEntries.length > 0
         customContent: GridLayout {

@@ -553,9 +553,6 @@ BasePill {
         id: tooltip
         pill: root
         anchorItem: clickArea
-        autoHover: true
-        blocked: root.popoutTarget?.shouldBeVisible ?? false
-        hasContent: root.tooltipText !== ""
         text: root.tooltipText
     }
 

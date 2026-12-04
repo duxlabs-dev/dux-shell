@@ -94,9 +94,7 @@ BasePill {
     PillTooltip {
         id: tooltip
         pill: root
-        autoHover: true
-        hasContent: root.lyricActive
-        text: root.trackSummary
+        text: root.lyricActive ? root.trackSummary : ""
     }
 
     onWheel: function (wheelEvent) {

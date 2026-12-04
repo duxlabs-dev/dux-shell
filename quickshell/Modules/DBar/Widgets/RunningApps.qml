@@ -495,9 +495,7 @@ BasePill {
         id: tooltip
         pill: root
         anchorItem: root.hoveredItem
-        autoHover: true
         hovered: root.hoveredItem !== null
-        hasContent: (root.hoveredItem?.tooltipText ?? "") !== ""
         text: root.hoveredItem?.tooltipText ?? ""
     }
 

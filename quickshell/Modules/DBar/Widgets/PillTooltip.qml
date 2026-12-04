@@ -6,17 +6,17 @@ Item {
     id: root
 
     required property var pill
-    property Item anchorItem: null
+    property var anchorItem: null
     property Component customContent: null
-    property bool autoHover: false
-    property bool hovered: pill?.isMouseHovered ?? false
+    property bool autoHover: true
+    property bool hovered: (anchorItem?.hoverEnabled ?? false) ? anchorItem.containsMouse : (pill?.isMouseHovered ?? false)
     property bool blocked: false
-    property bool hasContent: true
+    property bool hasContent: customContent !== null || text !== ""
     property string text: ""
     property bool suppressOnPress: true
     property bool suppressed: false
     readonly property bool pillVisible: pill?.visible ?? false
-    readonly property bool effectiveBlocked: blocked || !pill?.parentScreen || (pill?.barConfig?.hoverPopouts ?? false)
+    readonly property bool effectiveBlocked: blocked || !pill?.parentScreen || (pill?.barConfig?.hoverPopouts ?? false) || (pill?.popoutTarget?.shouldBeVisible ?? false)
     readonly property bool shown: tip?.shown ?? false
     readonly property DTooltip tip: loader.item as DTooltip
 

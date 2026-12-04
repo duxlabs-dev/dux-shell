@@ -334,11 +334,8 @@ BasePill {
         id: tooltip
         pill: root
         anchorItem: mouseArea
-        autoHover: true
-        hovered: mouseArea.containsMouse
-        hasContent: root.isVerticalOrientation && Boolean(root.activeWindow?.appId)
         text: {
-            if (!root.activeWindow?.appId)
+            if (!root.isVerticalOrientation || !root.activeWindow?.appId)
                 return "";
             const appName = Paths.getAppName(root.activeWindow.appId, root.activeDesktopEntry);
             const title = root.activeWindow.title || "";
