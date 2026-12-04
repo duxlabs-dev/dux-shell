@@ -1358,13 +1358,23 @@ Singleton {
         }
     }
 
+    function _screenActiveWindow(screenName) {
+        if (compositor !== "niri")
+            return null;
+        return WindowModel.niriScreenActiveWindow(NiriService.windows, NiriService.allWorkspaces, sortedToplevels || [], Array.from(ToplevelManager.toplevels?.values || []), screenName);
+    }
+
     function activeWindowForScreen(screenName, previous, includeLastFocused) {
         const active = ToplevelManager.activeToplevel || _fallbackActiveWindow(screenName, includeLastFocused);
         if (!active)
             return _retainedWindow(screenName, previous);
         if (!screenName || filterCurrentDisplay([active], screenName)?.length > 0)
             return active;
-        return _windowAlive(previous) ? previous : null;
+        // previous can be the active window itself, taken while niri still reported the old
+        // output focused (toplevel and niri events race); it belongs to the other screen now.
+        if (previous !== active && _windowAlive(previous))
+            return previous;
+        return _screenActiveWindow(screenName);
     }
 
     function windowPid(toplevel) {

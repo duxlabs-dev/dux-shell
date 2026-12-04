@@ -62,12 +62,22 @@ function niriFocusedWindow(windows, lastFocusedWindowId, includeLastFocused) {
     return windows.find(w => w.id === lastFocusedWindowId) || null;
 }
 
+function niriToplevelFor(win, sortedToplevels, toplevels) {
+    const sortedMatch = sortedToplevels.find(st => st.niriWindowId === win.id);
+    return sortedMatch?.sourceToplevel || toplevels.find(t => t.appId === win.app_id && (!win.title || t.title === win.title)) || null;
+}
+
 function niriActiveWindow(windows, allWorkspaces, sortedToplevels, toplevels, screenName, lastFocusedWindowId, includeLastFocused) {
     const focused = niriFocusedWindow(windows, lastFocusedWindowId, includeLastFocused);
     if (!focused || !niriScreenWorkspaceIds(allWorkspaces, screenName).has(focused.workspace_id))
         return null;
-    const sortedMatch = sortedToplevels.find(st => st.niriWindowId === focused.id);
-    return sortedMatch?.sourceToplevel || toplevels.find(t => t.appId === focused.app_id && (!focused.title || t.title === focused.title)) || null;
+    return niriToplevelFor(focused, sortedToplevels, toplevels);
+}
+
+function niriScreenActiveWindow(windows, allWorkspaces, sortedToplevels, toplevels, screenName) {
+    const id = allWorkspaces.find(ws => ws.output === screenName && ws.is_active)?.active_window_id;
+    const win = id === null || id === undefined ? null : windows.find(w => w.id === id);
+    return win ? niriToplevelFor(win, sortedToplevels, toplevels) : null;
 }
 
 function niriActiveWorkspaceOccupied(windows, allWorkspaces, screenName) {
