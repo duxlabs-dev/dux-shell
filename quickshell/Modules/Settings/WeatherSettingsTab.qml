@@ -8,6 +8,7 @@ Item {
     id: root
 
     property var parentModal: null
+    property bool mapOpen: false
     readonly property var coordinates: SettingsData.weatherCoordinates.split(",")
     readonly property bool validCoordinates: latitude.text.trim() !== "" && longitude.text.trim() !== "" && Number.isFinite(Number(latitude.text)) && Number.isFinite(Number(longitude.text)) && Math.abs(Number(latitude.text)) <= 90 && Math.abs(Number(longitude.text)) <= 180
     readonly property bool coordinatesEdited: Number(latitude.text) !== Number(coordinates[0]) || Number(longitude.text) !== Number(coordinates[1])
@@ -16,6 +17,14 @@ Item {
         if (!validCoordinates || !coordinatesEdited)
             return;
         SettingsData.setWeatherLocation("", Number(latitude.text) + "," + Number(longitude.text));
+    }
+
+    Connections {
+        target: SettingsData
+        function onWeatherCoordinatesChanged() {
+            latitude.text = root.coordinates[0]?.trim() ?? "";
+            longitude.text = root.coordinates[1]?.trim() ?? "";
+        }
     }
 
     SettingsPage {
@@ -84,9 +93,33 @@ Item {
             SettingsRow {
                 enabled: !SettingsData.useAutoLocation
                 title: I18n.tr("Custom location")
+                trailingOnTitleLine: true
+                trailing: DButton {
+                    iconName: "map"
+                    text: root.mapOpen ? I18n.tr("Hide map", "button to collapse the location map picker") : I18n.tr("Pick on map", "button to open the location map picker")
+                    onClicked: {
+                        root.mapOpen = !root.mapOpen;
+                        if (root.mapOpen && root.validCoordinates)
+                            mapPicker.centerOn(Number(latitude.text), Number(longitude.text), mapPicker.defaultFocusZoom);
+                    }
+                }
                 body: Column {
                     width: parent.width
                     spacing: Theme.spacingM
+
+                    LocationMapPicker {
+                        id: mapPicker
+                        width: parent.width
+                        height: 260
+                        visible: root.mapOpen
+                        hasCoordinate: root.validCoordinates
+                        latitude: root.validCoordinates ? Number(latitude.text) : 0
+                        longitude: root.validCoordinates ? Number(longitude.text) : 0
+                        onCoordinatePicked: (lat, lon) => {
+                            latitude.text = lat.toFixed(4);
+                            longitude.text = lon.toFixed(4);
+                        }
+                    }
 
                     Row {
                         width: parent.width
