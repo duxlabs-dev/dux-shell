@@ -1639,7 +1639,7 @@ Item {
 
                         Binding {
                             target: edgeStrip.edgeItem
-                            property: "edgeHovered"
+                            property: edgeStrip.leading ? "edgeHovered" : "edgeHoveredTrailing"
                             value: edgeStrip.containsMouse
                             when: !!edgeStrip.edgeItem
                             restoreMode: Binding.RestoreBindingOrValue
