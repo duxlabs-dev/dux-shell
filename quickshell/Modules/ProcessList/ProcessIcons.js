@@ -46,6 +46,10 @@ const PROGRAM_ICONS = [
         icons: ["nodejs"]
     },
     {
+        programs: ["vivaldi-bin"],
+        icons: ["vivaldi"]
+    },
+    {
         programs: ["jetbrainsd"],
         icons: ["jetbrains-toolbox"]
     }
