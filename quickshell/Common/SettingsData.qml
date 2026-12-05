@@ -25,7 +25,8 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 50
+    readonly property int settingsConfigVersion: 51
+    property var _pendingRefreshModesMigration: null
 
     enum Position {
         Top,
@@ -1339,7 +1340,6 @@ Singleton {
     property var screenPreferences: Spec.SPEC.screenPreferences.def
     property var showOnLastDisplay: Spec.SPEC.showOnLastDisplay.def
     property var displayProfiles: Spec.SPEC.displayProfiles.def
-    property var displayPreviousRefreshModes: Spec.SPEC.displayPreviousRefreshModes.def
     property bool displayProfileAutoSelect: Spec.SPEC.displayProfileAutoSelect.def
     property bool displayShowDisconnected: Spec.SPEC.displayShowDisconnected.def
     property bool displaySnapToEdge: Spec.SPEC.displaySnapToEdge.def
@@ -2226,6 +2226,9 @@ Singleton {
             newerSettingsBackup.path = `${_configDir}/dms/settings.v${oldVersion}.json`;
             newerSettingsBackup.setText(JSON.stringify(obj, null, 2));
         }
+        _pendingRefreshModesMigration = null;
+        if (obj.displayPreviousRefreshModes && !RefreshRateService.migratePreviousRefreshModes(obj.displayPreviousRefreshModes))
+            _pendingRefreshModesMigration = obj.displayPreviousRefreshModes;
         const legacyPins = oldVersion < 13 ? Store.extractPins(obj) : null;
         const sessionPayload = oldVersion < 15 ? Store.extractSessionPayload(obj) : null;
         const cachePayload = oldVersion < 15 ? Store.extractCachePayload(obj) : null;
@@ -2354,7 +2357,11 @@ Singleton {
                 setKeys.add(key);
             }
         }
-        return Store.toJson(root, setKeys);
+        const settings = Store.toJson(root, setKeys);
+        // Keep the only durable copy if the state file could not be read or written.
+        if (_pendingRefreshModesMigration)
+            settings.displayPreviousRefreshModes = _pendingRefreshModesMigration;
+        return settings;
     }
     function getCurrentSettingsJson() {
         return JSON.stringify(_getCurrentSettings(), null, 2);
@@ -4301,18 +4308,6 @@ Singleton {
         const updated = JSON.parse(JSON.stringify(displayProfiles));
         delete updated[compositor][profileId];
         displayProfiles = updated;
-        saveSettings();
-    }
-
-    function setDisplayPreviousRefreshModes(compositor, modes) {
-        if (JSON.stringify(displayPreviousRefreshModes[compositor] || {}) === JSON.stringify(modes || {}))
-            return;
-        const updated = JSON.parse(JSON.stringify(displayPreviousRefreshModes));
-        if (Object.keys(modes || {}).length > 0)
-            updated[compositor] = modes;
-        else
-            delete updated[compositor];
-        displayPreviousRefreshModes = updated;
         saveSettings();
     }
 
