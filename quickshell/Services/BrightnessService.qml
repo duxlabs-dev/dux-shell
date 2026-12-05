@@ -386,28 +386,59 @@ Singleton {
         return screen ? pinnedDevices(SettingsData.getScreenDisplayName(screen)) : [];
     }
 
+    function screenMatchedDevice(screen) {
+        const resolvedScreen = typeof screen === "string" ? (Quickshell.screens || []).find(s => s.name === screen) ?? null : screen;
+        const screenName = resolvedScreen?.name ?? (typeof screen === "string" ? screen : "");
+        if (!screenName)
+            return "";
+        if (isInternalPanelName(screenName)) {
+            const internal = internalPanelDevice();
+            if (internal)
+                return internal.id;
+        }
+        const software = devices.find(d => d.class === "software" && d.id.split(":").pop() === screenName);
+        if (software)
+            return software.id;
+        if (!isInternalPanelName(screenName)) {
+            const externalScreens = (Quickshell.screens || []).filter(s => !isInternalPanelName(s.name));
+            const ddcDevices = devices.filter(d => d.class === "ddc");
+            if (externalScreens.length === 1 && ddcDevices.length === 1)
+                return ddcDevices[0].id;
+        }
+        return "";
+    }
+
     function screenBrightnessTargets(screen) {
         const resolvedScreen = typeof screen === "string" ? (Quickshell.screens || []).find(s => s.name === screen) ?? null : screen;
         const pinned = screenPinnedDevices(resolvedScreen);
         if (pinned.length > 0)
             return pinned;
-        const screenName = resolvedScreen?.name ?? (typeof screen === "string" ? screen : "");
-        if (screenName) {
-            if (isInternalPanelName(screenName)) {
-                const internal = internalPanelDevice();
-                if (internal)
-                    return [internal.id];
-            }
-            const software = devices.find(d => d.class === "software" && d.id.split(":").pop() === screenName);
-            if (software)
-                return [software.id];
-            if (!isInternalPanelName(screenName)) {
-                const externalScreens = (Quickshell.screens || []).filter(s => !isInternalPanelName(s.name));
-                const ddcDevices = devices.filter(d => d.class === "ddc");
-                if (externalScreens.length === 1 && ddcDevices.length === 1)
-                    return [ddcDevices[0].id];
-            }
-        }
+        const matched = screenMatchedDevice(resolvedScreen ?? screen);
+        if (matched)
+            return [matched];
+        const fallback = getDefaultDevice();
+        return fallback ? [fallback] : [];
+    }
+
+    function sliderBrightnessTargets(screen, widgetDeviceName, sessionOverride, multipleSliders) {
+        if (!brightnessAvailable || !devices || devices.length === 0)
+            return [];
+        const hasDevice = id => !!id && devices.some(d => d.id === id);
+        if (multipleSliders && hasDevice(widgetDeviceName))
+            return [widgetDeviceName];
+        if (hasDevice(sessionOverride))
+            return [sessionOverride];
+        const resolvedScreen = typeof screen === "string" ? (Quickshell.screens || []).find(s => s.name === screen) ?? null : screen;
+        const pinned = resolvedScreen ? screenPinnedDevices(resolvedScreen) : pinnedDevices(typeof screen === "string" ? screen : "");
+        if (pinned.length > 0)
+            return pinned;
+        const matched = screenMatchedDevice(resolvedScreen ?? screen);
+        if (matched)
+            return [matched];
+        if (hasDevice(widgetDeviceName))
+            return [widgetDeviceName];
+        if (hasDevice(currentDevice))
+            return [currentDevice];
         const fallback = getDefaultDevice();
         return fallback ? [fallback] : [];
     }
@@ -440,8 +471,7 @@ Singleton {
     }
 
     function getPreferredDevices() {
-        const pinned = screenPinnedDevices(CompositorService.getFocusedScreen());
-        return pinned.length > 0 ? pinned : [getDefaultDevice()];
+        return screenBrightnessTargets(CompositorService.getFocusedScreen());
     }
 
     function screenTargets(screen) {

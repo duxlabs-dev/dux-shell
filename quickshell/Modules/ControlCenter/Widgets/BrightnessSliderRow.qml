@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import qs.Common
 import qs.Services
 
@@ -8,32 +7,19 @@ CcSliderRow {
 
     property string deviceName: widgetData.deviceName || ""
     property string screenName: host?.screenName ?? ""
+    readonly property string sessionOverride: host?.brightnessSessionOverride ?? ""
+    readonly property bool multipleSliders: (SettingsData.controlCenterWidgets || []).filter(w => w.id === "brightnessSlider").length > 1
 
-    readonly property var pinnedDevices: {
-        if (!screenName)
+    readonly property var targetDevices: {
+        CacheData.brightnessDevicePins;
+        BrightnessService.devices;
+        BrightnessService.currentDevice;
+        if (!BrightnessService.brightnessAvailable)
             return [];
-        const screen = Quickshell.screens.find(s => s.name === screenName);
-        return BrightnessService.pinnedDevices(screen ? SettingsData.getScreenDisplayName(screen) : screenName);
+        return BrightnessService.sliderBrightnessTargets(screenName, deviceName, sessionOverride, multipleSliders);
     }
 
-    property string targetDeviceName: {
-        if (!BrightnessService.brightnessAvailable || !BrightnessService.devices || BrightnessService.devices.length === 0)
-            return "";
-        if (pinnedDevices.length > 0)
-            return pinnedDevices[0];
-        if (deviceName && BrightnessService.devices.find(dev => dev.name === deviceName))
-            return deviceName;
-        const currentDeviceName = BrightnessService.currentDevice;
-        if (currentDeviceName && BrightnessService.devices.find(dev => dev.name === currentDeviceName))
-            return currentDeviceName;
-        const backlight = BrightnessService.devices.find(d => d.class === "backlight");
-        if (backlight)
-            return backlight.name;
-        const ddc = BrightnessService.devices.find(d => d.class === "ddc");
-        if (ddc)
-            return ddc.name;
-        return BrightnessService.devices[0].name;
-    }
+    readonly property string targetDeviceName: targetDevices.length > 0 ? targetDevices[0] : ""
 
     readonly property var targetDevice: targetDeviceName && BrightnessService.devices ? (BrightnessService.devices.find(dev => dev.name === targetDeviceName) || null) : null
 
@@ -55,9 +41,9 @@ CcSliderRow {
     onIconClicked: expandClicked()
 
     onSliderValueChanged: newValue => {
-        if (!BrightnessService.brightnessAvailable || !targetDeviceName)
+        if (!BrightnessService.brightnessAvailable || targetDevices.length === 0)
             return;
-        BrightnessService.setGroupBrightness(newValue, pinnedDevices.length > 0 ? pinnedDevices : [targetDeviceName], true);
+        BrightnessService.setGroupBrightness(newValue, targetDevices, true);
     }
 
     Binding {

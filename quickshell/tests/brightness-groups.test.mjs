@@ -19,6 +19,7 @@ function service(globals) {
     const context = vm.createContext({
         QmlUtils: loadScript(new URL("../Common/QmlUtils.js", import.meta.url)),
         Quickshell: { screens: [] },
+        CompositorService: { getFocusedScreen: () => null },
         SettingsData: { getScreenDisplayName: screen => screen?.name ?? "" },
         SessionData: {
             getBrightnessExponential: () => false,
@@ -50,7 +51,10 @@ function service(globals) {
         "lastIpcTargets",
         "pinnedDevices",
         "screenPinnedDevices",
+        "screenMatchedDevice",
         "screenBrightnessTargets",
+        "sliderBrightnessTargets",
+        "getPreferredDevices",
         "adjustScreenBrightness",
         "screenTargets",
         "screenTargetsLastDevice",
@@ -225,4 +229,92 @@ test("adjustScreenBrightness steps groups, clamps bounds, and skips hardware wri
     assert.deepEqual(calls, []);
     assert.deepEqual(osdSignals, [true]);
     assert.deepEqual(plain(context.lastIpcTargets()), ["ddc:i2c-11", "ddc:i2c-12"]);
+});
+
+test("screenMatchedDevice matches unambiguous screens and returns empty when ambiguous", () => {
+    const context = service({
+        Quickshell: { screens: [{ name: "eDP-1" }, { name: "DP-1" }, { name: "HDMI-A-1" }] },
+        devices: [
+            { id: "backlight:intel_backlight", class: "backlight" },
+            { id: "ddc:i2c-7", class: "ddc" },
+            { id: "software:HDMI-A-1", class: "software" }
+        ]
+    });
+
+    assert.equal(context.screenMatchedDevice({ name: "eDP-1" }), "backlight:intel_backlight");
+    assert.equal(context.screenMatchedDevice("HDMI-A-1"), "software:HDMI-A-1");
+    assert.equal(context.screenMatchedDevice(""), "");
+    assert.equal(context.screenMatchedDevice(null), "");
+
+    // Multiple external screens + one DDC -> ambiguous
+    assert.equal(context.screenMatchedDevice("DP-1"), "");
+
+    // Single external screen + single DDC -> unambiguous
+    context.Quickshell.screens = [{ name: "eDP-1" }, { name: "DP-1" }];
+    assert.equal(context.screenMatchedDevice("DP-1"), "ddc:i2c-7");
+});
+
+test("sliderBrightnessTargets handles auto-match, session override, multi-slider isolation, and ambiguous DDC", () => {
+    const context = service({
+        Quickshell: { screens: [{ name: "DP-3" }, { name: "HDMI-A-1" }] },
+        devices: [
+            { id: "software:DP-3", class: "software" },
+            { id: "software:HDMI-A-1", class: "software" },
+            { id: "leds:kbd_backlight", class: "leds" }
+        ],
+        CacheData: { brightnessDevicePins: {} },
+        currentDevice: "software:HDMI-A-1"
+    });
+
+    // Dual software monitors ignore stale global widget deviceName when unpinned
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "software:HDMI-A-1", "", false)), ["software:DP-3"]);
+    assert.deepEqual(plain(context.sliderBrightnessTargets("HDMI-A-1", "software:HDMI-A-1", "", false)), ["software:HDMI-A-1"]);
+
+    // Temporary session override beats screen pins without mutating brightnessDevicePins
+    context.CacheData.brightnessDevicePins = { "DP-3": ["software:DP-3", "software:HDMI-A-1"] };
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "", "leds:kbd_backlight", false)), ["leds:kbd_backlight"]);
+    assert.deepEqual(plain(context.CacheData.brightnessDevicePins), { "DP-3": ["software:DP-3", "software:HDMI-A-1"] });
+
+    // Clearing session override restores the full pinned group
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "", "", false)), ["software:DP-3", "software:HDMI-A-1"]);
+
+    // Dedicated secondary slider stays bound to its explicit widgetDeviceName even when pins exist
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "leds:kbd_backlight", "", true)), ["leds:kbd_backlight"]);
+    // Unassigned slider in a multi-slider layout still follows screen pins
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "", "", true)), ["software:DP-3", "software:HDMI-A-1"]);
+
+    // Ambiguous 2x external DDC falls back to widgetDeviceName -> currentDevice -> getDefaultDevice()
+    context.CacheData.brightnessDevicePins = {};
+    context.devices = [
+        { id: "ddc:i2c-1", class: "ddc" },
+        { id: "ddc:i2c-2", class: "ddc" }
+    ];
+    context.currentDevice = "ddc:i2c-2";
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "ddc:i2c-1", "", false)), ["ddc:i2c-1"]);
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "", "", false)), ["ddc:i2c-2"]);
+    context.currentDevice = "";
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "", "", false)), ["ddc:i2c-1"]);
+});
+
+test("getPreferredDevices follows focused screen pins and auto-match", () => {
+    let focused = { name: "HDMI-A-1" };
+    const context = service({
+        Quickshell: { screens: [{ name: "DP-3" }, { name: "HDMI-A-1" }] },
+        CompositorService: { getFocusedScreen: () => focused },
+        devices: [
+            { id: "software:DP-3", class: "software" },
+            { id: "software:HDMI-A-1", class: "software" }
+        ],
+        CacheData: { brightnessDevicePins: {} }
+    });
+
+    assert.deepEqual(plain(context.getPreferredDevices()), ["software:HDMI-A-1"]);
+    focused = { name: "DP-3" };
+    assert.deepEqual(plain(context.getPreferredDevices()), ["software:DP-3"]);
+
+    context.CacheData.brightnessDevicePins = { "DP-3": ["software:DP-3", "software:HDMI-A-1"] };
+    assert.deepEqual(plain(context.getPreferredDevices()), ["software:DP-3", "software:HDMI-A-1"]);
+
+    focused = null;
+    assert.deepEqual(plain(context.getPreferredDevices()), ["software:DP-3"]);
 });

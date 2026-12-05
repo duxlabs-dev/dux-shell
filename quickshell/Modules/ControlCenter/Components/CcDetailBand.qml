@@ -18,6 +18,7 @@ FocusScope {
     property var model: null
     property string screenName: ""
     property string screenModel: ""
+    property string brightnessSessionOverride: ""
     property var transientSurfaceTracker: null
     property real maximumHeight: 0
     property real coverage: 0
@@ -30,6 +31,7 @@ FocusScope {
     signal codecSelectorRequested(var device)
     signal portSelectorRequested(var node)
     signal screenshotRequested(string mode, bool keepOpen)
+    signal brightnessSessionOverrideRequested(string deviceName)
 
     property string shownSection: ""
     property real _heldHeight: 0
@@ -269,6 +271,10 @@ FocusScope {
             });
         }
 
+        function onSessionOverrideRequested(deviceName) {
+            root.brightnessSessionOverrideRequested(deviceName);
+        }
+
         function onShowCodecSelector(device) {
             root.codecSelectorRequested(device);
         }
@@ -346,6 +352,8 @@ FocusScope {
             instanceId: widgetEntry?.instanceId || ""
             screenName: root.screenName
             screenModel: root.screenModel
+            sessionOverride: root.brightnessSessionOverride
+            managedOverride: true
         }
     }
 

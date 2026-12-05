@@ -20,6 +20,7 @@ DEditableGrid {
     // Latched the first time the page shows: a page nobody visits builds no tiles.
     property bool populated: false
     property string screenName: ""
+    property string brightnessSessionOverride: ""
     property Item overflowHost: null
     property real scrollOffset: 0
     property int columns: CcMetrics.gridColumns

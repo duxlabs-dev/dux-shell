@@ -49,6 +49,8 @@ FocusScope {
 
     property bool live: Window.window?.visible ?? false
     readonly property bool hostOpen: host.shouldBeVisible ?? false
+    property string brightnessSessionOverride: ""
+    readonly property string triggerScreenName: host.triggerScreen?.name || ""
     property bool audioRefHeld: false
     property bool batteryRefHeld: false
     property bool ready: false
@@ -264,9 +266,11 @@ FocusScope {
         syncAudioRef(live);
         syncBatteryRef(live);
     }
+    onTriggerScreenNameChanged: brightnessSessionOverride = ""
     onHostOpenChanged: {
         if (hostOpen)
             return;
+        brightnessSessionOverride = "";
         // an in-flight codec switch reports failure through the open selector
         if (!codecSelectorLoader.item?.isLoading)
             codecSelectorLoader.item?.dismiss();
@@ -281,6 +285,7 @@ FocusScope {
         ready = true;
     }
     Component.onDestruction: {
+        brightnessSessionOverride = "";
         syncAudioRef(false);
         syncBatteryRef(false);
     }
@@ -1147,6 +1152,7 @@ FocusScope {
                         bandTargetHeight: holdsBand ? detailBand.targetHeight : 0
                         bandMoving: holdsBand && detailBand.shownSection !== ""
                         screenName: root.host.triggerScreen?.name || ""
+                        brightnessSessionOverride: root.brightnessSessionOverride
                         tapToClose: root.host.headerTogglesClose ?? false
                         runningToplevels: root.runningToplevels
                         swallowPoint: {
@@ -1212,8 +1218,10 @@ FocusScope {
                     model: widgetModel
                     screenName: root.host.triggerScreen?.name || ""
                     screenModel: root.host.triggerScreen?.model || ""
+                    brightnessSessionOverride: root.brightnessSessionOverride
                     transientSurfaceTracker: root.host.transientSurfaceTracker
                     runningToplevels: root.runningToplevels
+                    onBrightnessSessionOverrideRequested: deviceName => root.brightnessSessionOverride = deviceName
                     onCodecSelectorRequested: device => root.showCodecSelector(device)
                     onPortSelectorRequested: node => root.showPortSelector(node)
                     onScreenshotRequested: (mode, keepOpen) => root.host.openScreenshot(mode, keepOpen)
