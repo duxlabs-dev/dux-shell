@@ -37,6 +37,13 @@ Column {
             onToggled: checked => root.page.set("trayAutoOverflow", checked)
         }
 
+        SettingsToggleRow {
+            text: I18n.tr("Show tooltips")
+            description: I18n.tr("Show the app's tooltip when hovering a tray icon", "system tray tooltip toggle description")
+            checked: root.page.value("trayShowTooltips")
+            onToggled: checked => root.page.set("trayShowTooltips", checked)
+        }
+
         SettingsSliderRow {
             resetStore: root.page
             resetKeys: ["trayMaxVisibleItems"]
