@@ -92,9 +92,11 @@ Item {
 
         SectionWidget {
             id: widgetLoader
-            // On the widget, not the slot: the bar editor sets the slot's opacity while dragging.
-            opacity: root.inOverflow ? 1 : root.presence
-            enabled: root.presentationLive
+            // On the widget, not the slot: the bar editor sets the slot's opacity while dragging. The overflow only
+            // lays out available entries, so a hidden one would draw at full size on top of the first. Hide it with
+            // opacity, not visible: a hidden parent makes the widget report itself invisible, and it could never return.
+            opacity: root.inOverflow ? (root.available ? 1 : 0) : root.presence
+            enabled: root.presentationLive && (!root.inOverflow || root.available)
             live: root.presentationLive
             sectionContext: root.sectionContext
             widgetData: root.itemData
