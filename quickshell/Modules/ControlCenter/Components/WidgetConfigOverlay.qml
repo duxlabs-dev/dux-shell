@@ -239,7 +239,7 @@ Item {
                         dropdownWidth: parent.width
                         transientSurfaceTracker: contextMenu.transientSurfaceTracker
                         currentValue: options[Math.max(0, names.indexOf(root.widgetData?.deviceName ?? ""))]
-                        options: [I18n.tr("Auto")].concat(devices.map(device => BrightnessService.deviceTitle(device)))
+                        options: [I18n.tr("Screen / Pinned", "brightness slider device option: follows the screen's pinned devices or matched monitor")].concat(devices.map(device => BrightnessService.deviceTitle(device)))
                         onValueChanged: value => {
                             const index = options.indexOf(value);
                             if (index >= 0)

@@ -382,13 +382,26 @@ Singleton {
         return pinned.filter(id => devices.some(d => d.id === id));
     }
 
+    function resolveScreen(screen) {
+        if (typeof screen !== "string")
+            return screen ?? null;
+        return (Quickshell.screens || []).find(s => s.name === screen) ?? null;
+    }
+
     function screenPinnedDevices(screen) {
-        return screen ? pinnedDevices(SettingsData.getScreenDisplayName(screen)) : [];
+        const resolved = resolveScreen(screen);
+        if (resolved)
+            return pinnedDevices(SettingsData.getScreenDisplayName(resolved));
+        return typeof screen === "string" ? pinnedDevices(screen) : [];
     }
 
     function screenMatchedDevice(screen) {
-        const resolvedScreen = typeof screen === "string" ? (Quickshell.screens || []).find(s => s.name === screen) ?? null : screen;
-        const screenName = resolvedScreen?.name ?? (typeof screen === "string" ? screen : "");
+        const resolved = resolveScreen(screen);
+        let screenName = "";
+        if (resolved)
+            screenName = resolved.name;
+        else if (typeof screen === "string")
+            screenName = screen;
         if (!screenName)
             return "";
         if (isInternalPanelName(screenName)) {
@@ -408,39 +421,40 @@ Singleton {
         return "";
     }
 
-    function screenBrightnessTargets(screen) {
-        const resolvedScreen = typeof screen === "string" ? (Quickshell.screens || []).find(s => s.name === screen) ?? null : screen;
-        const pinned = screenPinnedDevices(resolvedScreen);
+    function screenAutoTargets(screen) {
+        const pinned = screenPinnedDevices(screen);
         if (pinned.length > 0)
             return pinned;
-        const matched = screenMatchedDevice(resolvedScreen ?? screen);
-        if (matched)
-            return [matched];
+        const matched = screenMatchedDevice(screen);
+        return matched ? [matched] : [];
+    }
+
+    function screenBrightnessTargets(screen) {
+        const targets = screenAutoTargets(screen);
+        if (targets.length > 0)
+            return targets;
         const fallback = getDefaultDevice();
         return fallback ? [fallback] : [];
     }
 
-    function sliderBrightnessTargets(screen, widgetDeviceName, sessionOverride, multipleSliders) {
+    function sliderDefaultTargets(screen, widgetDeviceName) {
         if (!brightnessAvailable || !devices || devices.length === 0)
             return [];
-        const hasDevice = id => !!id && devices.some(d => d.id === id);
-        if (multipleSliders && hasDevice(widgetDeviceName))
+        if (widgetDeviceName && getCurrentDeviceInfoByName(widgetDeviceName))
             return [widgetDeviceName];
-        if (hasDevice(sessionOverride))
-            return [sessionOverride];
-        const resolvedScreen = typeof screen === "string" ? (Quickshell.screens || []).find(s => s.name === screen) ?? null : screen;
-        const pinned = resolvedScreen ? screenPinnedDevices(resolvedScreen) : pinnedDevices(typeof screen === "string" ? screen : "");
-        if (pinned.length > 0)
-            return pinned;
-        const matched = screenMatchedDevice(resolvedScreen ?? screen);
-        if (matched)
-            return [matched];
-        if (hasDevice(widgetDeviceName))
-            return [widgetDeviceName];
-        if (hasDevice(currentDevice))
+        const targets = screenAutoTargets(screen);
+        if (targets.length > 0)
+            return targets;
+        if (currentDevice && getCurrentDeviceInfoByName(currentDevice))
             return [currentDevice];
         const fallback = getDefaultDevice();
         return fallback ? [fallback] : [];
+    }
+
+    function sliderBrightnessTargets(screen, widgetDeviceName, sessionOverride) {
+        if (brightnessAvailable && sessionOverride && getCurrentDeviceInfoByName(sessionOverride))
+            return [sessionOverride];
+        return sliderDefaultTargets(screen, widgetDeviceName);
     }
 
     function adjustScreenBrightness(screen, step, direction) {

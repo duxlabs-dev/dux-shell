@@ -49,7 +49,7 @@ FocusScope {
 
     property bool live: Window.window?.visible ?? false
     readonly property bool hostOpen: host.shouldBeVisible ?? false
-    property string brightnessSessionOverride: ""
+    property var brightnessSessionOverrides: ({})
     readonly property string triggerScreenName: host.triggerScreen?.name || ""
     property bool audioRefHeld: false
     property bool batteryRefHeld: false
@@ -266,11 +266,20 @@ FocusScope {
         syncAudioRef(live);
         syncBatteryRef(live);
     }
-    onTriggerScreenNameChanged: brightnessSessionOverride = ""
+    function setBrightnessSessionOverride(section, deviceName) {
+        const next = Object.assign({}, brightnessSessionOverrides);
+        if (deviceName)
+            next[section] = deviceName;
+        else
+            delete next[section];
+        brightnessSessionOverrides = next;
+    }
+
+    onTriggerScreenNameChanged: brightnessSessionOverrides = ({})
     onHostOpenChanged: {
         if (hostOpen)
             return;
-        brightnessSessionOverride = "";
+        brightnessSessionOverrides = ({});
         // an in-flight codec switch reports failure through the open selector
         if (!codecSelectorLoader.item?.isLoading)
             codecSelectorLoader.item?.dismiss();
@@ -285,7 +294,7 @@ FocusScope {
         ready = true;
     }
     Component.onDestruction: {
-        brightnessSessionOverride = "";
+        brightnessSessionOverrides = ({});
         syncAudioRef(false);
         syncBatteryRef(false);
     }
@@ -839,6 +848,7 @@ FocusScope {
     readonly property bool editMode: host.editMode
 
     onEditModeChanged: {
+        brightnessSessionOverrides = ({});
         if (editMode) {
             host.collapseAll();
             editSnapshot = editState;
@@ -1152,7 +1162,7 @@ FocusScope {
                         bandTargetHeight: holdsBand ? detailBand.targetHeight : 0
                         bandMoving: holdsBand && detailBand.shownSection !== ""
                         screenName: root.host.triggerScreen?.name || ""
-                        brightnessSessionOverride: root.brightnessSessionOverride
+                        brightnessSessionOverrides: root.brightnessSessionOverrides
                         tapToClose: root.host.headerTogglesClose ?? false
                         runningToplevels: root.runningToplevels
                         swallowPoint: {
@@ -1218,10 +1228,10 @@ FocusScope {
                     model: widgetModel
                     screenName: root.host.triggerScreen?.name || ""
                     screenModel: root.host.triggerScreen?.model || ""
-                    brightnessSessionOverride: root.brightnessSessionOverride
+                    brightnessSessionOverrides: root.brightnessSessionOverrides
                     transientSurfaceTracker: root.host.transientSurfaceTracker
                     runningToplevels: root.runningToplevels
-                    onBrightnessSessionOverrideRequested: deviceName => root.brightnessSessionOverride = deviceName
+                    onBrightnessSessionOverrideRequested: (section, deviceName) => root.setBrightnessSessionOverride(section, deviceName)
                     onCodecSelectorRequested: device => root.showCodecSelector(device)
                     onPortSelectorRequested: node => root.showPortSelector(node)
                     onScreenshotRequested: (mode, keepOpen) => root.host.openScreenshot(mode, keepOpen)

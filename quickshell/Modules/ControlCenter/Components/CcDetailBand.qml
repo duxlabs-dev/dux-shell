@@ -18,7 +18,7 @@ FocusScope {
     property var model: null
     property string screenName: ""
     property string screenModel: ""
-    property string brightnessSessionOverride: ""
+    property var brightnessSessionOverrides: ({})
     property var transientSurfaceTracker: null
     property real maximumHeight: 0
     property real coverage: 0
@@ -31,7 +31,7 @@ FocusScope {
     signal codecSelectorRequested(var device)
     signal portSelectorRequested(var node)
     signal screenshotRequested(string mode, bool keepOpen)
-    signal brightnessSessionOverrideRequested(string deviceName)
+    signal brightnessSessionOverrideRequested(string section, string deviceName)
 
     property string shownSection: ""
     property real _heldHeight: 0
@@ -265,14 +265,8 @@ FocusScope {
             root.collapseRequested();
         }
 
-        function onDeviceNameChanged(newDeviceName) {
-            Sections.updateWidgetForSection(root.shownSection, {
-                "deviceName": newDeviceName
-            });
-        }
-
         function onSessionOverrideRequested(deviceName) {
-            root.brightnessSessionOverrideRequested(deviceName);
+            root.brightnessSessionOverrideRequested(root.shownSection, deviceName);
         }
 
         function onShowCodecSelector(device) {
@@ -348,11 +342,10 @@ FocusScope {
         id: brightnessComponent
         BrightnessDetail {
             readonly property var widgetEntry: Sections.widgetForSection(root.shownSection)
-            initialDeviceName: widgetEntry?.deviceName || ""
-            instanceId: widgetEntry?.instanceId || ""
+            widgetDeviceName: widgetEntry?.deviceName || ""
             screenName: root.screenName
             screenModel: root.screenModel
-            sessionOverride: root.brightnessSessionOverride
+            sessionOverride: root.brightnessSessionOverrides?.[root.shownSection] ?? ""
             managedOverride: true
         }
     }
