@@ -52,6 +52,7 @@ Item {
             return true;
         return conditionVisible;
     }
+    readonly property bool surfaceHidden: !effectiveVisible
 
     property Component horizontalBarPill: null
     property Component verticalBarPill: null
@@ -297,7 +298,6 @@ Item {
     BasePill {
         id: horizontalPill
         visible: !isVertical && hasHorizontalPill
-        opacity: root.effectiveVisible ? 1 : 0
         axis: root.axis
         section: root.section
         popoutTarget: hasPopout ? pluginPopout : null
@@ -319,25 +319,6 @@ Item {
         sectionSpacing: root.sectionSpacing
         crossEdgeExtension: root.crossEdgeExtension
 
-        states: State {
-            name: "hidden"
-            when: !root.effectiveVisible
-            PropertyChanges {
-                target: horizontalPill
-                width: 0
-            }
-        }
-
-        transitions: Transition {
-            enabled: !Theme.reduceMotion
-            NumberAnimation {
-                properties: "width,opacity"
-                duration: Theme.expressiveDurations.expressiveDefaultSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
-            }
-        }
-
         onClicked: root.triggerPopout()
         onRightClicked: root.runPillAction(root.pillRightClickAction)
         onMiddleClicked: root.runPillAction(root.pillMiddleClickAction)
@@ -352,7 +333,6 @@ Item {
     BasePill {
         id: verticalPill
         visible: isVertical && hasVerticalPill
-        opacity: root.effectiveVisible ? 1 : 0
         axis: root.axis
         section: root.section
         popoutTarget: hasPopout ? pluginPopout : null
@@ -374,25 +354,6 @@ Item {
         isBottomBarEdge: root.isBottomBarEdge
         sectionSpacing: root.sectionSpacing
         crossEdgeExtension: root.crossEdgeExtension
-
-        states: State {
-            name: "hidden"
-            when: !root.effectiveVisible
-            PropertyChanges {
-                target: verticalPill
-                height: 0
-            }
-        }
-
-        transitions: Transition {
-            enabled: !Theme.reduceMotion
-            NumberAnimation {
-                properties: "height,opacity"
-                duration: Theme.expressiveDurations.expressiveDefaultSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
-            }
-        }
 
         onClicked: root.triggerPopout()
         onRightClicked: root.runPillAction(root.pillRightClickAction)

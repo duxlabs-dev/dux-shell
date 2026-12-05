@@ -22,12 +22,15 @@ BasePill {
     readonly property real appNameMaxWidth: maxWidth / 3
     property real allottedPrimarySize: 0
     property real availableWidth: allottedPrimarySize > 0 ? allottedPrimarySize : maxWidth
-    readonly property real naturalPrimarySize: isVerticalOrientation ? height : !shown ? 0 : Theme.pxCeil(Math.min(contentItem?.naturalWidth ?? 0, maxWidth - horizontalPadding * 2) + horizontalPadding * 2, dpr)
+    readonly property real naturalPrimarySize: isVerticalOrientation ? height : Theme.pxCeil(Math.min(contentItem?.naturalWidth ?? 0, maxWidth - horizontalPadding * 2) + horizontalPadding * 2, dpr)
     readonly property real minimumPrimarySize: isVerticalOrientation ? height : Math.min(naturalPrimarySize, Theme.snap((contentItem?.minimumWidth ?? 0) + horizontalPadding * 2, dpr))
     readonly property real effectiveHorizontalWidth: Math.max(0, Math.min(maxWidth, availableWidth))
     readonly property real effectiveHorizontalInnerWidth: Math.max(0, effectiveHorizontalWidth - horizontalPadding * 2)
     property var activeWindow: null
     property var activeDesktopEntry: null
+    // Leaving an empty workspace the pill keeps the last focused window, which the compositor service retains; with no
+    // window at all it shows a desktop icon rather than going blank as the bar slides it out.
+    readonly property bool surfaceHidden: !shown
     readonly property string coreIcon: AppSearchService.windowIcon(activeWindow?.appId, activeWindow)
     property bool isHovered: mouseArea.containsMouse
 
@@ -107,15 +110,18 @@ BasePill {
     readonly property bool editingPlaceholder: editingBar
     readonly property bool shown: hasWindowsOnCurrentWorkspace || editingPlaceholder
 
-    width: shown ? (isVerticalOrientation ? barThickness : (effectiveHorizontalInnerWidth > 0 ? visualWidth : 0)) : 0
-    height: shown ? (isVerticalOrientation ? visualHeight : barThickness) : 0
-    visible: shown && (isVerticalOrientation || effectiveHorizontalInnerWidth > 0)
+    // From the widget's own state only, never from the length the bar gives it.
+    width: isVerticalOrientation ? barThickness : visualWidth
+    height: isVerticalOrientation ? visualHeight : barThickness
 
     content: Component {
         Item {
             readonly property bool iconShown: horizontalAppIcon.visible || horizontalFallbackIcon.visible
             readonly property real appTextNatural: appText.visible ? (root.editingPlaceholder ? appText.implicitWidth : Math.min(appText.implicitWidth, root.appNameMaxWidth)) : 0
+            readonly property bool desktopShown: !activeWindow && !root.editingPlaceholder
             readonly property real naturalWidth: {
+                if (desktopShown)
+                    return contentRow.iconSize;
                 const parts = [];
                 if (iconShown)
                     parts.push(contentRow.iconSize);
@@ -129,15 +135,23 @@ BasePill {
             }
             readonly property real minimumWidth: (iconShown ? contentRow.iconSize + contentRow.spacing : 0) + Math.min(root.textSize * 4, appText.visible ? appTextNatural : titleText.visible ? titleText.implicitWidth : 0)
             implicitWidth: {
-                if (!root.shown)
-                    return 0;
                 if (root.isVerticalOrientation)
                     return root.contentThickness;
+                if (desktopShown)
+                    return contentRow.iconSize;
                 return Math.min(contentRow.implicitWidth, root.effectiveHorizontalInnerWidth);
             }
             width: root.isVerticalOrientation ? root.contentThickness : Math.min(implicitWidth, root.effectiveHorizontalInnerWidth)
             implicitHeight: root.contentThickness
             clip: false
+
+            DIcon {
+                anchors.centerIn: parent
+                visible: parent.desktopShown
+                name: "desktop_windows"
+                size: contentRow.iconSize
+                color: root.contentColor
+            }
 
             IconImage {
                 id: appIcon

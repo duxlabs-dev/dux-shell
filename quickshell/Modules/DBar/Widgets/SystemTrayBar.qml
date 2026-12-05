@@ -336,16 +336,7 @@ BasePill {
     readonly property bool hasHiddenItems: hiddenBarItems.length > 0
     readonly property bool inlineExpanded: hasHiddenItems && !useOverflowPopup && menuOpen
     readonly property bool editingPlaceholder: editingBar && allTrayItems.length === 0
-    visible: allTrayItems.length > 0 || editingPlaceholder
-    opacity: visible ? 1 : 0
-
-    Behavior on opacity {
-        NumberAnimation {
-            duration: Theme.expressiveDurations.expressiveFastEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
-        }
-    }
+    readonly property bool surfaceHidden: !editingBar && allTrayItems.length === 0
 
     readonly property real trayIconSize: Theme.barIconSize(root.barThickness, undefined, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
     readonly property real trayItemSize: trayIconSize + Theme.spacingXS + Theme.spacingXXS

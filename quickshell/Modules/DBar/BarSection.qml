@@ -5,6 +5,8 @@ import qs.Common
 import qs.Services
 import "SegmentRoles.js" as SegmentRoles
 import "OverflowLayout.js" as OverflowLayout
+import "BarMotion.js" as BarMotion
+import qs.DCommon.Common as DCommon
 
 Item {
     id: root
@@ -53,15 +55,6 @@ Item {
         }
         return entries;
     }
-    readonly property var inlineEntries: {
-        root.entryRevision;
-        const entries = [];
-        for (let index = 0; index < (entryRepeater?.count ?? 0); index++)
-            entries.push({
-                size: entryRepeater.itemAt(index)?.primarySize ?? 0
-            });
-        return entries;
-    }
     readonly property var allottedSizes: barContent?.overflowPlan?.sizes?.[section] ?? []
     readonly property var hiddenEntries: {
         root.entryRevision;
@@ -96,28 +89,86 @@ Item {
         }
         return barePills === 0 && !noBackground;
     }
-    readonly property var inlineOrder: {
-        const layout = inlineLayout();
-        return layout.indices.filter((index, position) => layout.sizes[position] !== null);
-    }
+    // Set when the section is placed.
+    property var inlineOrder: []
     readonly property var leadingInlineItem: inlineItemAt(0)
     readonly property var trailingInlineItem: inlineItemAt(inlineOrder.length - 1)
+    // Widgets slide and resize like the rest of the shell's spatial motion.
+    readonly property var spring: Theme.reduceMotion ? null : Theme.springPreset("defaultSpatial")
+    property bool moving: false
+    property bool stepping: false
 
     signal layoutRequested
+    // Synchronous: the section places its widgets in the same step that moved them.
+    signal placeRequested
+
+    FrameAnimation {
+        running: root.moving
+        // The first frame after idling reports the whole idle gap; a frame never moves more than a few frames' worth.
+        onTriggered: root.step(Math.min(frameTime * 1000, 50))
+    }
+
+    function requestStep() {
+        Qt.callLater(root.step, 0);
+    }
+
+    // Advances every widget's presence and length, then places the section once.
+    function step(dt) {
+        // A widget that changes while the section is stepping is picked up by the next step.
+        if (stepping) {
+            requestStep();
+            return;
+        }
+        stepping = true;
+        const coefficients = !spring ? null : dt <= 0 ? [1, 0, 0, 1] : DCommon.SpringSolver.frameCoefficients(spring.stiffness, spring.damping, spring.mass, dt / 1000);
+        let still = true;
+        for (let index = 0; index < (entryRepeater?.count ?? 0); index++) {
+            const wrapper = entryRepeater.itemAt(index);
+            if (!wrapper)
+                continue;
+            const target = wrapper.motionTarget;
+            // A widget's state starts with its first report once loaded, so nothing slides in as the bar starts.
+            const state = wrapper.loaded || wrapper.motionState ? BarMotion.advance(wrapper.motionState, target, coefficients) : null;
+            wrapper.motionState = state;
+            const shown = BarMotion.reveal(state, wrapper.sized, wrapper.minimumOwnSize);
+            wrapper.presence = shown.presence;
+            wrapper.revealed = shown.revealed;
+            wrapper.given = shown.given;
+            wrapper.sliding = shown.sliding;
+            if (state && !BarMotion.settled(state, target))
+                still = false;
+        }
+        moving = !still;
+        placeRequested();
+        stepping = false;
+    }
+
+    function inlineEntries() {
+        const entries = [];
+        for (let index = 0; index < (entryRepeater?.count ?? 0); index++) {
+            const wrapper = entryRepeater.itemAt(index);
+            entries.push({
+                size: wrapper?.revealed ?? 0,
+                presence: wrapper?.presence ?? 1
+            });
+        }
+        return entries;
+    }
 
     Connections {
         target: root.entryRepeater
         function onItemAdded(index, item) {
             root.entryRevision++;
+            root.requestStep();
         }
         function onItemRemoved(index, item) {
             root.entryRevision++;
+            root.requestStep();
         }
     }
 
     onLayoutEntriesChanged: requestOverflowLayout()
-    onInlineEntriesChanged: layoutRequested()
-    onOverflowIndicesChanged: layoutRequested()
+    onOverflowIndicesChanged: requestStep()
     onOverflowPositionChanged: requestOverflowLayout()
     onOverflowTriggerSizeChanged: requestOverflowLayout()
     onWidgetSpacingChanged: requestOverflowLayout()
@@ -128,7 +179,33 @@ Item {
     }
 
     function inlineLayout() {
-        return OverflowLayout.section(inlineEntries, hiddenEntries.map(entry => entry.occurrenceOrder), widgetSpacing, overflowTriggerSize, overflowPosition);
+        return OverflowLayout.section(inlineEntries(), hiddenEntries.map(entry => entry.occurrenceOrder), widgetSpacing, overflowTriggerSize, overflowPosition);
+    }
+
+    // The gap between a widget and the neighbour it comes out from behind, so it is revealed from under that
+    // neighbour rather than cut off in the gap. Also records the order the widgets are placed in.
+    function assignHiddenRoom(entryIndices, starts, sizes) {
+        const placed = [];
+        for (let k = 0; k < entryIndices.length; k++) {
+            if (starts[k] !== null && sizes[k] !== null)
+                placed.push(k);
+        }
+        const leading = section === "left";
+        for (let p = 0; p < placed.length; p++) {
+            const k = placed[p];
+            const wrapper = entryIndices[k] >= 0 ? entryRepeater?.itemAt(entryIndices[k]) : null;
+            if (!wrapper)
+                continue;
+            const neighbour = leading ? placed[p - 1] : placed[p + 1];
+            const gap = neighbour === undefined ? 0 : leading ? starts[k] - starts[neighbour] - sizes[neighbour] : starts[neighbour] - starts[k] - sizes[k];
+            wrapper.hiddenRoom = Math.min(widgetSpacing, Math.max(0, gap));
+        }
+        const order = placed.map(k => entryIndices[k]).filter(index => {
+            const wrapper = index >= 0 ? entryRepeater?.itemAt(index) : null;
+            return index === -1 || (wrapper?.revealed ?? 0) > 0;
+        });
+        if (order.join() !== inlineOrder.join())
+            inlineOrder = order;
     }
 
     function inlineItemAt(position) {
