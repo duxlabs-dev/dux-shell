@@ -1210,6 +1210,7 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" fcitx5.availableLayouts                - List keyboard layouts and variants")
 		log.Info(" fcitx5.getAddons                       - List addons with category, settings and enabled state")
 		log.Info(" fcitx5.setAddonEnabled                 - Enable or disable an addon (params: name, enabled)")
+		log.Info(" fcitx5.restart                         - Restart fcitx5 so addon changes apply")
 		log.Info(" fcitx5.getConfig                       - Get a config tree and schema (params: uri)")
 		log.Info(" fcitx5.setConfig                       - Apply a full config tree (params: uri, value)")
 		log.Info("WlrOutput:")
