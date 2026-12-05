@@ -44,7 +44,8 @@ DFloatingWindow {
     readonly property string activeCategoryId: currentParentId || currentPage
     readonly property bool isPluginPage: SettingsTabs.isPluginPage(currentPage)
     readonly property bool canGoUp: currentParentId !== "" && (isPluginPage || SettingsTabs.visibleLeaves(currentParentId).length > 1 || !!SettingsTabs.page(currentParentId)?.hubHeader)
-    readonly property bool canGoBack: pageHistory.length > 0 || canGoUp || tabHistory.length > 0
+    // Tab history is for the mouse Back button only; the header arrow means there is a page above this one
+    readonly property bool canGoBack: pageHistory.length > 0 || canGoUp
     property bool shouldHaveFocus: visible
     property bool allowFocusOverride: false
     property bool shouldBeVisible: false

@@ -98,7 +98,6 @@ BasePill {
         return groupAt(hover.point.position.x, hover.point.position.y);
     }
     readonly property string tooltipText: groups[hoveredGroup]?.tooltip ?? ""
-    property bool tooltipShown: false
     // Set by the host; tells two pills of the same section apart.
     property string widgetInstanceId: widgetData?.id ?? ""
     // The host applies overflow and liveness after the widget is created, so data waits a turn.
@@ -368,18 +367,6 @@ BasePill {
         return groups[groupAt(x, y)]?.index ?? 0;
     }
 
-    function showTooltip() {
-        if (!parentScreen || barConfig?.hoverPopouts || popoutTarget?.shouldBeVisible)
-            return;
-        tooltipShown = true;
-        tooltip.show(tooltipText, clickArea);
-    }
-
-    function hideTooltip() {
-        tooltipShown = false;
-        tooltip.hide();
-    }
-
     Component.onCompleted: {
         rebuildGroups();
         Qt.callLater(() => root.settled = true);
@@ -394,9 +381,6 @@ BasePill {
     onHostDevicesChanged: Qt.callLater(rebuildGroups)
 
     onIdleTextChanged: Qt.callLater(rebuildGroups)
-    onIsMouseHoveredChanged: isMouseHovered ? showTooltip() : hideTooltip()
-    onTooltipTextChanged: if (tooltipShown)
-        tooltip.show(tooltipText, clickArea)
 
     splitOffsets: splitActive ? bounds : []
     splitJoined: BarMetrics.widgetStyle(barConfig) === "segments"
@@ -561,6 +545,9 @@ BasePill {
     PillTooltip {
         id: tooltip
         pill: root
+        anchorItem: clickArea
+        blocked: root.barConfig?.hoverPopouts ?? false
+        text: root.tooltipText
     }
 
     MouseArea {
@@ -573,7 +560,7 @@ BasePill {
         acceptedButtons: Qt.LeftButton
 
         onPressed: mouse => {
-            root.hideTooltip();
+            tooltip.suppress();
             root.triggerRipple(this, mouse.x, mouse.y);
             const p = mapToItem(root, mouse.x, mouse.y);
             root.activated(root.entryAt(p.x, p.y));

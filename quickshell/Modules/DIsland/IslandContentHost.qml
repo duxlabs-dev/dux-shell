@@ -269,6 +269,7 @@ Item {
             if (item && activity === root.activityId)
                 root.requestActivityFocus();
         }
+        onLoaded: root.controller.markVisualsReady(activity)
     }
 
     CompactFace {

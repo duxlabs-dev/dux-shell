@@ -60,7 +60,8 @@ Singleton {
             "fonts_motion": I18n.tr("Fonts & motion"),
             "icons": I18n.tr("Icons"),
             "cursor": I18n.tr("Cursor"),
-            "time_weather": I18n.tr("Time & weather"),
+            "date_time": I18n.tr("Date & time"),
+            "weather": I18n.tr("Weather"),
             "lock_screen": I18n.tr("Lock screen"),
             "launcher": I18n.tr("Launcher"),
             "notifications": I18n.tr("Notifications"),
@@ -255,6 +256,7 @@ Singleton {
             throw new Error("missing name");
         if (!Array.isArray(data.groups))
             throw new Error("missing groups");
+        data.groups = Profiles.renamed(data.groups);
         data.id = id;
         return data;
     }

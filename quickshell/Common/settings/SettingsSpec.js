@@ -30,7 +30,13 @@ function controlCenterEditLayout(v) {
     return v === "docked" || v === "sheet" ? v : undefined;
 }
 
+function oneOf(values) {
+    return v => values.indexOf(v) >= 0 ? v : undefined;
+}
+
 var BATTERY_COLORS = ["primary", "theme", "lowcharging", "level"];
+var BATTERY_POPOUT_STYLES = ["line", "ring", "card"];
+var BATTERY_POPOUT_POWER_STYLES = ["circle", "segments"];
 
 var LOCAL_SPEC = {
     dockConfigs: {
@@ -1331,6 +1337,14 @@ var LOCAL_SPEC = {
     },
     batteryLowThreshold: {
         def: 20
+    },
+    batteryPopoutStyle: {
+        def: "line",
+        coerce: oneOf(BATTERY_POPOUT_STYLES)
+    },
+    batteryPopoutPowerStyle: {
+        def: "circle",
+        coerce: oneOf(BATTERY_POPOUT_POWER_STYLES)
     },
     batteryNotifyLow: {
         def: false

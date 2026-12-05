@@ -45,7 +45,7 @@ Singleton {
         const hct = Hct.toHct(Theme.primary);
         return [96, 80, 32].map(tone => String(Hct.fromHct(hct.hue, hct.chroma, tone)));
     }
-    readonly property var duxApps: ["dev.duxlabs.calendar", "dev.duxlabs.files", "dev.duxlabs.edit"]
+    readonly property var duxApps: ["dev.duxlabs.calendar", "dev.duxlabs.files", "dev.duxlabs.edit", "dev.duxlabs.connect"]
     readonly property bool tintsDuxApps: !drawsShellEntries && (Theme.currentTheme === Theme.dynamic || Theme.availableThemeNames.includes(Theme.currentTheme))
     property var _duxAppSvgs: ({})
     readonly property var _tintedDuxApps: {

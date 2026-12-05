@@ -15,6 +15,5 @@ DashTabFace {
         }
     }
 
-    Component.onCompleted: root.controller.markVisualsReady("weather")
     Component.onDestruction: root.controller.setVisualsReady("weather", false)
 }

@@ -93,6 +93,5 @@ FocusScope {
         }
     }
 
-    Component.onCompleted: root.controller.markVisualsReady("launcher")
     Component.onDestruction: root.controller.launcherInputFocused = false
 }
