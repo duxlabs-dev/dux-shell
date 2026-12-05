@@ -44,6 +44,7 @@ Item {
     property real splitGap: BarMetrics.segmentGap
     property bool splitBlurPerSegment: false
     property int pressedSegment: 0
+    readonly property int hoveredSegment: visualContent.split && mouseArea.containsMouse ? segmentIndexAt(mouseArea, mouseArea.mouseX, mouseArea.mouseY) : -1
     readonly property color defaultContentColor: Theme.widgetTextColor
     property color contentColor: defaultContentColor
     readonly property real dpr: parentScreen ? CompositorService.getScreenScale(parentScreen) : 1
@@ -351,6 +352,7 @@ Item {
                     bottomLeftRadius: fill.bottomLeftRadius
                     bottomRightRadius: fill.bottomRightRadius
                     enableRipple: false
+                    hovered: containsMouse || (visualContent.split ? root.hoveredSegment === segment.index : root.isMouseHovered)
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | (root.acceptMiddleClick ? Qt.MiddleButton : Qt.NoButton)
                     disabled: !root.enableBackgroundHover || root.noBackground
                     cursorShape: root.enableCursor ? Qt.PointingHandCursor : Qt.ArrowCursor
