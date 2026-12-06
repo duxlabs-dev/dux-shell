@@ -2,7 +2,6 @@ package iconfolders
 
 import (
 	"bytes"
-	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -15,17 +14,16 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
-	"strings"
-	"time"
+
+	duxicons "github.com/duxlabs-dev/dux-icons"
 )
 
 const (
 	// SelfBuilt is the pack whose own command builds the whole theme in the DMS colors.
 	SelfBuilt = "dux-icons"
 
-	selfBuiltLabel   = "Dux Icons"
-	selfBuiltTimeout = 2 * time.Minute
-	indexHeader      = "[Icon Theme]\n"
+	selfBuiltLabel = "Dux Icons"
+	indexHeader    = "[Icon Theme]\n"
 	// pathsFile is written by the pack: each Icon= value that is a file path, by the icon built from it.
 	pathsFile = "icon-paths.json"
 	bareDir   = "bare/apps"
@@ -33,11 +31,55 @@ const (
 
 var shapeName = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
 
-// generator returns the pack's build command, or "" when it is not installed.
-func (o *Options) generator() string {
-	if o.Generator != "" {
-		return o.Generator
+type selfBuiltSession interface {
+	fingerprint() string
+	sources() (map[string]string, error)
+	build(tiles *duxicons.TilesConfig) (duxicons.BuildResult, error)
+}
+
+type selfBuiltEngine interface {
+	salt() string
+	capabilities() []string
+	fingerprint() (string, error)
+	open(opts duxicons.Options) (selfBuiltSession, error)
+}
+
+type duxIconsEngine struct{}
+
+func (duxIconsEngine) salt() string           { return "" }
+func (duxIconsEngine) capabilities() []string { return duxicons.Capabilities() }
+func (duxIconsEngine) fingerprint() (string, error) {
+	return duxicons.Fingerprint(nil)
+}
+func (duxIconsEngine) open(opts duxicons.Options) (selfBuiltSession, error) {
+	sess, err := duxicons.OpenSession(opts)
+	if err != nil {
+		return nil, err
 	}
+	return duxIconsSession{sess}, nil
+}
+
+type duxIconsSession struct {
+	*duxicons.Session
+}
+
+func (s duxIconsSession) fingerprint() string { return s.Fingerprint() }
+func (s duxIconsSession) sources() (map[string]string, error) {
+	return s.VendorSources()
+}
+func (s duxIconsSession) build(tiles *duxicons.TilesConfig) (duxicons.BuildResult, error) {
+	return s.Build(tiles)
+}
+
+func (o *Options) selfBuiltEngine() selfBuiltEngine {
+	if o.engine != nil {
+		return o.engine
+	}
+	return duxIconsEngine{}
+}
+
+// findInstalledGenerator locates the dux-icons binary on PATH or ~/.local/bin.
+func findInstalledGenerator() string {
 	if path, err := exec.LookPath(SelfBuilt); err == nil {
 		return path
 	}
@@ -53,19 +95,25 @@ func (o *Options) generator() string {
 	return ""
 }
 
-// applySelfBuilt names the theme after what was built: only the command knows its inputs.
+func (o *Options) hasSelfBuilt() bool {
+	return o.engine != nil || findInstalledGenerator() != ""
+}
+
+// applySelfBuilt names the theme after what was built via the in-process dux-icons session.
 func (o *Options) applySelfBuilt(prev State) (State, error) {
-	generator := o.generator()
-	if generator == "" {
+	if !o.hasSelfBuilt() {
 		return State{}, forget(o.StateDir)
 	}
-	// Runs on every theme apply, so with nothing changed neither the source listing nor the build runs. Taken
-	// before anything is read: a change that lands during the build only costs the next apply a rebuild.
-	own := o.ownKey(generator)
-	if o.unchangedSince(prev, own, generator) {
+	// Runs on every theme apply, so with nothing changed neither the source listing nor the build runs.
+	own := o.ownKey()
+	if o.unchangedSince(prev, own) {
 		return prev, nil
 	}
-	o.listedFingerprint = ""
+	if prev.Key != "" {
+		if cached := readPrevState(o.StateDir); cached.Key != "" && o.unchangedSince(cached, own) {
+			return o.commit(cached, prev)
+		}
+	}
 	primary, onPrimary, err := loadPrimary(filepath.Join(o.StateDir, "dms-colors.json"), o.Mode)
 	if err != nil {
 		return o.surviving(prev), err
@@ -74,34 +122,36 @@ func (o *Options) applySelfBuilt(prev State) (State, error) {
 	if err != nil {
 		return o.surviving(prev), err
 	}
-	if o.Shape != "" && !shapeName.MatchString(o.Shape) {
-		return o.surviving(prev), fmt.Errorf("bad icon shape %q", o.Shape)
+	// Named like a crashed run's leftover, so prune removes it if this run dies.
+	staging := filepath.Join(o.IconsDir, "."+SelfBuilt+"-dms-00000000.tmp-"+strconv.Itoa(os.Getpid()))
+	duxOpts, err := o.duxIconsOptions(staging, ramp)
+	if err != nil {
+		return o.surviving(prev), err
 	}
 	if err := os.MkdirAll(o.IconsDir, 0o755); err != nil {
 		return o.surviving(prev), err
 	}
 
-	// Named like a crashed run's leftover, so prune removes it if this run dies.
-	staging := filepath.Join(o.IconsDir, "."+SelfBuilt+"-dms-00000000.tmp-"+strconv.Itoa(os.Getpid()))
 	defer os.RemoveAll(staging)
 	if err := os.RemoveAll(staging); err != nil {
 		return o.surviving(prev), err
 	}
-	tiled := supportsTiles(generator)
-	tiles, cleanup := o.tiles(generator, primary, ramp, tiled)
-	defer cleanup()
-	output, err := o.runGenerator(generator, staging, ramp, tiled, tiles)
+
+	sess, err := o.selfBuiltEngine().open(duxOpts)
 	if err != nil {
 		return o.surviving(prev), err
 	}
-	// The source listing read the app icons first, so its fingerprint is the one the tiles were made from.
-	fingerprint := o.listedFingerprint
+	tiles, sourcesOK := o.buildTiles(sess, primary, ramp)
+	res, err := sess.build(tiles)
+	if err != nil {
+		return o.surviving(prev), err
+	}
+	fingerprint := sess.fingerprint()
 	if fingerprint == "" {
-		fingerprint = reportedFingerprint(output)
+		fingerprint = res.Fingerprint
 	}
 	key := builtKey(own, fingerprint)
-	// A pack that fingerprints lists --tiles, so here the probe failed, and the next apply must try again.
-	if !tiled {
+	if !sourcesOK {
 		key = ""
 	}
 	if err := markGenerated(staging); err != nil {
@@ -129,7 +179,65 @@ func (o *Options) applySelfBuilt(prev State) (State, error) {
 	return o.commit(State{Base: SelfBuilt, Applied: name, Inputs: inputs, Dir: dir, Icons: pathIcons(dir), Bare: bare, Key: key}, prev)
 }
 
-// hasBare reports whether the pack wrote tile-free app icons, which older versions do not.
+func boolPtr(v bool) *bool { return &v }
+
+func (o *Options) duxIconsOptions(out string, ramp Ramp) (duxicons.Options, error) {
+	if o.Shape != "" && !shapeName.MatchString(o.Shape) {
+		return duxicons.Options{}, fmt.Errorf("bad icon shape %q", o.Shape)
+	}
+	label := selfBuiltLabel
+	style := o.appStyle()
+	opts := duxicons.Options{
+		Out:      out,
+		Name:     &label,
+		Tile:     ramp.Front,
+		Glyph:    ramp.Glyph,
+		Back:     ramp.Back,
+		AppStyle: style,
+		Shape:    o.Shape,
+		Gradient: boolPtr(o.Gradient),
+	}
+	if tone := clampTone(o.OwnTone); tone != ToneAuto && style == AppColor {
+		f := float64(tone)
+		opts.OwnTone = &f
+	}
+	if o.fileStyle() == FilesColor {
+		opts.FilesStyle = FilesColor
+	}
+	if tile := o.ownTile(); tile != OwnTileAuto && style == AppColor {
+		opts.OwnTile = tile
+	}
+	if o.Shadow {
+		opts.Shadow = boolPtr(true)
+	}
+	if strength := clampTone(o.FinishStrength); strength != ToneAuto {
+		f := float64(strength)
+		opts.FinishStrength = &f
+	}
+	if o.MinRaster > 0 {
+		m := o.MinRaster
+		opts.MinRaster = &m
+	}
+	for _, off := range []struct {
+		flag bool
+		set  func()
+	}{
+		{o.NoHighlight, func() { opts.Highlight = boolPtr(false) }},
+		{o.NoInitials, func() { opts.Initials = boolPtr(false) }},
+		{o.NoOpticalSize, func() { opts.OpticalSize = boolPtr(false) }},
+		{o.NoPlateBleed, func() { opts.PlateBleed = boolPtr(false) }},
+		{o.NoSmallSizes, func() { opts.SmallSizes = boolPtr(false) }},
+		{o.NoSymbolic, func() { opts.Symbolic = boolPtr(false) }},
+		{o.NoFolderColors, func() { opts.FolderColors = boolPtr(false) }},
+	} {
+		if off.flag {
+			off.set()
+		}
+	}
+	return opts, nil
+}
+
+// hasBare reports whether the pack wrote tile-free app icons.
 func hasBare(dir string) bool {
 	info, err := os.Stat(filepath.Join(dir, bareDir))
 	return err == nil && info.IsDir()
@@ -155,75 +263,6 @@ func pathIcons(dir string) map[string]string {
 		}
 	}
 	return icons
-}
-
-func (o *Options) runGenerator(generator, out string, ramp Ramp, tiled bool, tiles string) ([]byte, error) {
-	args, err := o.generatorArgs(out, ramp, flagsOf(generator, tiled), tiles)
-	if err != nil {
-		return nil, err
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), selfBuiltTimeout)
-	defer cancel()
-
-	cmd := exec.CommandContext(ctx, generator, args...)
-	// A child that keeps the pipe open must not hold the theme run lock.
-	cmd.WaitDelay = time.Second
-	output, err := cmd.CombinedOutput()
-	if err != nil {
-		lines := strings.Split(strings.TrimSpace(string(output)), "\n")
-		return nil, fmt.Errorf("%s failed: %w: %s", generator, err, lines[len(lines)-1])
-	}
-	return output, nil
-}
-
-// generatorArgs builds the pack's command line; the defaults leave out every flag a newer pack adds.
-// flags is what the pack lists, as probeGenerator probes it.
-func (o *Options) generatorArgs(out string, ramp Ramp, flags generatorFlags, tiles string) ([]string, error) {
-	if o.Shape != "" && !shapeName.MatchString(o.Shape) {
-		return nil, fmt.Errorf("bad icon shape %q", o.Shape)
-	}
-	args := append([]string{"--out", out, "--name", selfBuiltLabel}, o.styleArgs(ramp, flags)...)
-	if flags.tiles && tiles != "" {
-		args = append(args, "--tiles", tiles)
-	}
-	return args, nil
-}
-
-// styleArgs are the colors and look every run of the pack shares. A pack that lists --tiles takes the
-// tile color as --tile; an older one only knows it as --badge. A pack without --app-style only knows the tinted style, as --mono. A pack without
-// --own-tone or --files-style builds with its own defaults for them.
-func (o *Options) styleArgs(ramp Ramp, flags generatorFlags) []string {
-	tile := "--badge"
-	if flags.tiles {
-		tile = "--tile"
-	}
-	args := []string{tile, ramp.Front, "--glyph", ramp.Glyph, "--back", ramp.Back}
-	style := o.appStyle()
-	if flags.appStyle {
-		args = append(args, "--app-style", style)
-	} else {
-		args = append(args, onOff("mono", style != AppColor))
-	}
-	args = append(args, onOff("gradient", o.Gradient))
-	if o.Shape != "" {
-		args = append(args, "--shape", o.Shape)
-	}
-	// Only the color style keeps the pack's own apps' tones; the others repaint them, so a tone would only rename the build.
-	if tone := clampTone(o.OwnTone); flags.ownTone && tone != ToneAuto && style == AppColor {
-		args = append(args, "--own-tone", strconv.Itoa(tone))
-	}
-	// Standard is the pack's default, so it is never passed and a build without the flag stays the same theme.
-	if flags.filesStyle && o.fileStyle() == FilesColor {
-		args = append(args, "--files-style", FilesColor)
-	}
-	return args
-}
-
-func onOff(flag string, on bool) string {
-	if on {
-		return "--" + flag
-	}
-	return "--no-" + flag
 }
 
 // markGenerated adds the key that lets prune delete the directory and nothing it did not write.

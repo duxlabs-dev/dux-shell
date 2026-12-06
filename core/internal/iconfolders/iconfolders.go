@@ -21,7 +21,8 @@ import (
 )
 
 const (
-	StateFile = "icon-folders.json"
+	StateFile     = "icon-folders.json"
+	prevStateFile = "icon-folders-prev.json"
 
 	noIconTheme = "System Default"
 	// Bump when the overlay layout changes for every recipe.
@@ -44,8 +45,8 @@ type Options struct {
 	IconsDir string
 	// BaseDirs are searched in order for the picked theme; empty means the XDG icon dirs.
 	BaseDirs []string
-	// AppStyle draws the self-built pack's app icons: AppThemed or AppMonochrome for one glyph on a shared tile,
-	// AppTinted for logos repainted in their tile's tones, anything else (AppColor) for logos in their own colors.
+	// AppStyle draws the self-built pack's app icons: AppThemed, AppMonochrome or AppGlass for one glyph on a shared
+	// tile, AppTinted for logos repainted in their tile's tones, anything else (AppColor) for logos in their own colors.
 	AppStyle string
 	// Shape is the self-built pack's tile shape; empty means the pack's own default.
 	Shape string
@@ -65,16 +66,33 @@ type Options struct {
 	// FileStyle draws the self-built pack's files and folders: FilesColor for colored folders and file types without
 	// the tile, or anything else, FilesStandard, for the theme tile.
 	FileStyle string
-	// Generator overrides the lookup of the self-built pack's command.
-	Generator string
+	// NoHighlight draws the self-built pack's tiles without the lit rim inside their edge.
+	NoHighlight bool
+	// OwnTile is the tile of the pack's own Dux apps in the color style: OwnTileAuto, OwnTileDeep, or anything
+	// else, OwnTileTheme, for the same tile every other app wears.
+	OwnTile string
+	// NoInitials leaves an app whose icon is found nowhere without its letter on a tile.
+	NoInitials bool
+	// Shadow draws the self-built pack's tiles in the 3D finish, a little smaller over a soft shadow.
+	Shadow bool
+	// FinishStrength 0–100 is how strong the tiles' shading, highlight and shadow are, and how frosted glass tiles
+	// are; ToneAuto (-1) leaves it to the pack.
+	FinishStrength int
+	// Pack options with no setting yet, each passed only away from the pack's default: art sized by its box
+	// rather than its weight, plates kept inside the tile, a scalable icon from an installed theme standing in
+	// for a raster under MinRaster pixels, and no small-panel, -symbolic or folder-color icons.
+	NoOpticalSize  bool
+	NoPlateBleed   bool
+	MinRaster      int
+	NoSmallSizes   bool
+	NoSymbolic     bool
+	NoFolderColors bool
 	// PluginDirs hold the plugins whose manifests may carry recipes; empty means the DMS plugin dirs.
 	PluginDirs []string
 	// PluginSettings is the file that says which plugins are enabled.
 	PluginSettings string
 
-	// listedFingerprint is what the self-built pack's source listing reported in this apply: "" when it did not
-	// run, "-" when it failed.
-	listedFingerprint string
+	engine selfBuiltEngine
 }
 
 type State struct {
@@ -111,12 +129,14 @@ type Probe struct {
 	Supported bool   `json:"supported"`
 	Code      string `json:"code"`
 	Reason    string `json:"reason"`
+	// Options lists the self-built pack's options its command takes, by their names in GeneratorOptions.
+	Options []string `json:"options,omitempty"`
 }
 
-// NewOptions is the zero Options with TileTone and OwnTone on ToneAuto. Build Options from it:
-// a tone left at 0 is HCT tone 0, pitch-black tiles and --own-tone 0, not the automatic tone.
+// NewOptions is the zero Options with TileTone, OwnTone and FinishStrength on ToneAuto. Build Options from it:
+// a tone left at 0 is HCT tone 0, pitch-black tiles and --own-tone 0, and a strength of 0 a flat finish.
 func NewOptions() Options {
-	return Options{TileTone: ToneAuto, OwnTone: ToneAuto}
+	return Options{TileTone: ToneAuto, OwnTone: ToneAuto, FinishStrength: ToneAuto}
 }
 
 func (o *Options) defaults() {
@@ -169,10 +189,10 @@ func (o *Options) candidate() (*candidate, Probe) {
 		return nil, Probe{Code: CodeSystemDefault, Reason: "No icon theme is selected"}
 	}
 	if o.IconTheme == SelfBuilt {
-		if o.generator() == "" {
+		if !o.hasSelfBuilt() {
 			return nil, Probe{Code: CodeNoGenerator, Reason: "The dux-icons command is not installed"}
 		}
-		return nil, Probe{Code: CodeSelfColored, Reason: "This icon theme already follows the theme colors"}
+		return nil, Probe{Code: CodeSelfColored, Reason: "This icon theme already follows the theme colors", Options: o.selfBuiltEngine().capabilities()}
 	}
 	r := o.recipeFor(o.IconTheme)
 	if r == nil {
@@ -256,6 +276,9 @@ func (o *Options) commit(state, prev State) (State, error) {
 	if err := atomicfile.WriteFileMkdir(o.statePath(), append(data, '\n'), 0o644, 0o755); err != nil {
 		return o.surviving(prev), fmt.Errorf("failed to write %s: %w", o.statePath(), err)
 	}
+	if state.Base == SelfBuilt && prev.Base == SelfBuilt && prev.Key != "" && prev.Applied != "" && prev.Applied != state.Applied {
+		writePrevState(o.StateDir, prev)
+	}
 
 	// Running apps may still read the previous overlay until they are told the new name.
 	o.prune(state.Applied, prev.Applied)
@@ -264,6 +287,7 @@ func (o *Options) commit(state, prev State) (State, error) {
 
 // forget keeps the overlays: the session still has one applied until its consumer calls Clear.
 func forget(stateDir string) error {
+	_ = os.Remove(filepath.Join(stateDir, prevStateFile))
 	err := os.Remove(filepath.Join(stateDir, StateFile))
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil

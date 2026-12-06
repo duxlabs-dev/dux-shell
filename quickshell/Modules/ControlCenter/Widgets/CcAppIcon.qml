@@ -12,7 +12,6 @@ Item {
     property string appId: ""
     property var window: null
     property real iconSize: Theme.iconSize
-    readonly property int iconRequestSize: DCommon.Style.iconRasterSize(iconSize * Screen.devicePixelRatio)
     property int _desktopEntriesRevision: 0
 
     implicitWidth: iconSize
@@ -38,7 +37,10 @@ Item {
             root._desktopEntriesRevision;
             return AppSearchService.windowIcon(root.appId, root.window) || (root.appId ? Paths.getAppIcon(root.appId, DesktopEntries.heuristicLookup(root.appId)) : "");
         }
-        backer.sourceSize: Qt.size(root.iconRequestSize, root.iconRequestSize)
+        backer.sourceSize: {
+            const size = DCommon.Paths.iconSourceSize(image.source, root.iconSize, Screen.devicePixelRatio, 1);
+            return Qt.size(size, size);
+        }
         backer.retainWhileLoading: true
         smooth: true
         mipmap: true

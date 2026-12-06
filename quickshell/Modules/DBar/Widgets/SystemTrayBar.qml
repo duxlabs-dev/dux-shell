@@ -8,6 +8,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
 import "../OverflowLayout.js" as OverflowLayout
+import "../../../Common/settings/DockConfig.js" as DockConfig
 
 BasePill {
     id: root
@@ -347,6 +348,7 @@ BasePill {
         }
     }
 
+    readonly property real trayIconLoadScale: DockConfig.iconLoadScale(root.barConfig, null)
     readonly property real trayIconSize: Theme.barIconSize(root.barThickness, undefined, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
     readonly property real trayItemSize: trayIconSize + Theme.spacingXS + Theme.spacingXXS
     readonly property int _baseSlotCount: displayedMainBarItems.length + (hasHiddenItems ? 1 : 0)
@@ -657,6 +659,7 @@ BasePill {
                     tray: root
                     trayItem: trayItem
                     source: iconSource
+                    loadScale: root.trayIconLoadScale
                 }
 
                 DRipple {
@@ -776,6 +779,7 @@ BasePill {
                     tray: root
                     trayItem: delegateRoot.trayItem
                     source: delegateRoot.iconSource
+                    loadScale: root.trayIconLoadScale
                 }
 
                 DRipple {

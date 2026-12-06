@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import qs.Common
 import qs.Modules.Notifications as Notifications
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.DCommon.Session
 
@@ -159,7 +160,10 @@ Item {
                                 asynchronous: true
                                 smooth: true
                                 fillMode: Image.PreserveAspectFit
-                                sourceSize: Qt.size(width * 2, height * 2)
+                                sourceSize: {
+                                    const size = DCommon.Paths.iconLoadSize(appImage.source, Theme.iconSizeSmall, Screen.devicePixelRatio);
+                                    return Qt.size(size, size);
+                                }
                                 source: NotificationService.notificationImageSource("", chip.appIcon)
                                 visible: status === Image.Ready
                             }

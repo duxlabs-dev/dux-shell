@@ -78,6 +78,7 @@ Singleton {
             "icons": new Map(),
             "iconIndex": null,
             "substitutions": null,
+            "overrides": null,
             "processes": null,
             "byPid": new Map(),
             "shells": new Map(),
@@ -232,6 +233,17 @@ Singleton {
         return row?.logo ? Qt.resolvedUrl("../../assets/" + row.logo) : "";
     }
 
+    function dropOverriddenIcons(before, after) {
+        const memo = _appMemo;
+        const ids = new Set([...Object.keys(before), ...Object.keys(after)].filter(id => before[id]?.icon !== after[id]?.icon));
+        if (ids.size === 0)
+            return;
+        for (const key of [...memo.icons.keys()]) {
+            if (ids.has(key.split("\n")[0]))
+                memo.icons.delete(key);
+        }
+    }
+
     function ownIcon(process, entry) {
         const memo = _appMemo;
         const iconIndex = IconThemeService.revision;
@@ -240,6 +252,11 @@ Singleton {
             memo.iconIndex = iconIndex;
             memo.substitutions = substitutions;
             memo.icons = new Map();
+        }
+        const overrides = SessionData.appOverrides;
+        if (memo.overrides !== overrides) {
+            dropOverriddenIcons(memo.overrides ?? {}, overrides);
+            memo.overrides = overrides;
         }
         const program = programName(process);
         const command = process?.command ?? "";

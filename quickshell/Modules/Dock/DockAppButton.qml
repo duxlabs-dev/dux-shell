@@ -2,8 +2,10 @@ import QtQuick
 import QtQuick.Effects
 import qs.Common
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.Widgets as Widgets
+import "../../Common/settings/DockConfig.js" as DockConfig
 
 Item {
     id: root
@@ -37,12 +39,7 @@ Item {
     property bool showTooltip: mouseArea.containsMouse && !dragging
     property var cachedDesktopEntry: dockApps?.desktopEntries[appData?.appId] ?? null
     property real actualIconSize: 40
-    readonly property real iconLoadScale: {
-        const config = dockApps?.surfaceContext?.config;
-        const magnified = config?.magnification ? config.magnificationScale / 100 : 1;
-        const enlarged = options?.enlargeOnHover ? (options?.enlargePercentage ?? 125) / 100 : 1;
-        return Math.max(1, magnified * enlarged);
-    }
+    readonly property real iconLoadScale: DockConfig.iconLoadScale(dockApps?.surfaceContext?.config, options)
     readonly property bool indicatorAtFarEdge: root.options.position === SettingsData.Position.Bottom || root.options.position === SettingsData.Position.Right
     readonly property bool indicatorInPadding: !(root.dockApps?.barHosted ?? false)
     readonly property real indicatorThickness: indicatorInPadding ? root.options.spacing : Math.max(0, ((isVertical ? width : height) - actualIconSize) / 2)
@@ -501,13 +498,20 @@ Item {
                     members: root.dockApps.folderMembers(root.appData.folder, maxPreviewItems)
                     materialIcon: root.appData.folder.icon || ""
                     receiving: root.receivingApp
+                    loadScale: root.iconLoadScale
                 }
             }
 
             Loader {
                 id: coreIcon
 
-                readonly property string iconValue: appData && appData.isCoreApp && appData.coreAppData ? (appData.coreAppData.icon || "") : ""
+                readonly property string iconValue: {
+                    if (!appData || root.isFolder || appData.appId === "__SEPARATOR__")
+                        return "";
+                    if (appData.isCoreApp && appData.coreAppData)
+                        return appData.coreAppData.icon || "";
+                    return Paths.appIconRendererValue(appData.appId, cachedDesktopEntry);
+                }
 
                 anchors.centerIn: parent
                 active: iconValue !== ""
@@ -518,6 +522,7 @@ Item {
                     iconSize: actualIconSize
                     iconValue: root.options.bareIcons ? IconThemeService.bareIconValue(coreIcon.iconValue) : coreIcon.iconValue
                     fallbackText: "?"
+                    loadScale: root.iconLoadScale
                 }
             }
 
@@ -537,12 +542,15 @@ Item {
                 width: displaySize
                 height: displaySize
                 fillMode: Image.PreserveAspectFit
-                sourceSize: Qt.size(displaySize * root.iconLoadScale, displaySize * root.iconLoadScale)
+                sourceSize: {
+                    const size = root.iconLoadScale > 1 ? DCommon.Paths.iconSourceSize(iconImg.source, displaySize, Screen.devicePixelRatio, root.iconLoadScale) : DCommon.Paths.iconLoadSize(iconImg.source, displaySize, Screen.devicePixelRatio);
+                    return Qt.size(size, size);
+                }
                 source: {
                     if (!appData || root.isFolder || appData.appId === "__SEPARATOR__") {
                         return "";
                     }
-                    if (appData.isCoreApp && appData.coreAppData) {
+                    if ((appData.isCoreApp && appData.coreAppData) || coreIcon.active) {
                         return "";
                     }
                     const icon = Paths.getAppIcon(appData.appId, cachedDesktopEntry);
@@ -554,6 +562,7 @@ Item {
                 visible: drawn && !coreIcon.active
                 opacity: root.isMinimized ? 0.4 : 1
                 layer.enabled: appData && Paths.isDmsAppId(appData.appId)
+                layer.textureSize: Qt.size(Math.ceil(width * root.iconLoadScale * Screen.devicePixelRatio), Math.ceil(height * root.iconLoadScale * Screen.devicePixelRatio))
                 layer.smooth: true
                 layer.mipmap: true
                 layer.effect: MultiEffect {
@@ -606,6 +615,7 @@ Item {
                     name: "sports_esports"
                     color: Theme.surfaceText
                     opacity: root.isMinimized ? 0.4 : 1
+                    smoothTransform: root.iconLoadScale > 1
                 }
             }
         }

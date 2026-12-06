@@ -3,6 +3,7 @@ import Quickshell.Widgets
 import Quickshell.Services.Notifications
 import qs.Common
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 
 Rectangle {
@@ -192,7 +193,10 @@ Rectangle {
             asynchronous: true
             smooth: true
             fillMode: Image.PreserveAspectFit
-            sourceSize: Qt.size(NotificationMetrics.appIconSize * 2, NotificationMetrics.appIconSize * 2)
+            sourceSize: {
+                const size = DCommon.Paths.iconLoadSize(appImage.source, NotificationMetrics.appIconSize, Screen.devicePixelRatio);
+                return Qt.size(size, size);
+            }
             source: NotificationService.notificationImageSource("", root.appIcon)
             visible: status === Image.Ready
         }

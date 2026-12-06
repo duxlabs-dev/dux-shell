@@ -26,14 +26,14 @@ var matugenCmd = &cobra.Command{
 var matugenGenerateCmd = &cobra.Command{
 	Use:     "generate",
 	Short:   "Generate theme synchronously",
-	PreRunE: checkStyleFlags("icon-file-style", "icon-app-style"),
+	PreRunE: checkStyleFlags("icon-file-style", "icon-app-style", "icon-own-tile"),
 	Run:     runMatugenGenerate,
 }
 
 var matugenQueueCmd = &cobra.Command{
 	Use:     "queue",
 	Short:   "Queue theme generation (uses socket if available)",
-	PreRunE: checkStyleFlags("icon-file-style", "icon-app-style"),
+	PreRunE: checkStyleFlags("icon-file-style", "icon-app-style", "icon-own-tile"),
 	Run:     runMatugenQueue,
 }
 
@@ -58,20 +58,24 @@ var matugenQtengineCmd = &cobra.Command{
 var matugenIconFoldersCmd = &cobra.Command{
 	Use:     "icon-folders",
 	Short:   "Recolor the icon theme's folders to the current DMS theme",
-	PreRunE: checkStyleFlags("file-style", "app-style"),
+	PreRunE: checkStyleFlags("file-style", "app-style", "own-tile"),
 	Run:     runMatugenIconFolders,
 }
 
-// checkStyleFlags refuses a file style other than standard or color, or an app style other than
-// color, tinted, themed or monochrome, before anything runs.
-func checkStyleFlags(fileStyle, appStyle string) func(*cobra.Command, []string) error {
+// checkStyleFlags refuses a file style other than standard or color, an app style other than
+// color, tinted, themed, monochrome or glass, or an own tile other than auto, deep or theme, before anything runs.
+func checkStyleFlags(fileStyle, appStyle, ownTile string) func(*cobra.Command, []string) error {
 	return func(cmd *cobra.Command, _ []string) error {
 		style, _ := cmd.Flags().GetString(fileStyle)
 		if _, err := iconfolders.ParseFileStyle(style); err != nil {
 			return err
 		}
 		style, _ = cmd.Flags().GetString(appStyle)
-		_, err := iconfolders.ParseAppStyle(style)
+		if _, err := iconfolders.ParseAppStyle(style); err != nil {
+			return err
+		}
+		tile, _ := cmd.Flags().GetString(ownTile)
+		_, err := iconfolders.ParseOwnTile(tile)
 		return err
 	}
 }
@@ -101,7 +105,7 @@ func init() {
 		cmd.Flags().String("terminal-palette", "", "Terminal palette: default, low, medium or high")
 		cmd.Flags().String("skip-templates", "", "Comma-separated list of templates to skip")
 		cmd.Flags().Bool("icon-folders", false, "Recolor the icon theme's folders to the theme colors")
-		cmd.Flags().String("icon-app-style", "color", "With --icon-folders and Dux Icons, app icons: color (each logo in its own colors), tinted (each logo repainted in its tile's tones), themed (a glyph on one theme-colored tile) or monochrome (a glyph on one neutral tile)")
+		cmd.Flags().String("icon-app-style", "color", "With --icon-folders and Dux Icons, app icons: color (each logo in its own colors), tinted (each logo repainted in its tile's tones), themed (a glyph on one theme-colored tile), monochrome (a glyph on one neutral tile) or glass (a glyph on one tile of tinted glass)")
 		cmd.Flags().String("icon-shape", "", "With --icon-folders and Dux Icons, the tile shape (default: the pack's own)")
 		cmd.Flags().Bool("icon-gradient", false, "With --icon-folders and Dux Icons, shade the tiles")
 		cmd.Flags().String("icon-tile-color", "theme", "With --icon-folders and Dux Icons, app icon tiles: theme, app (each from its own logo), edge (the plate the logo is drawn on) or ring (a neutral tile ringed in the app's color)")
@@ -110,6 +114,11 @@ func init() {
 		cmd.Flags().Int("icon-tile-tone", -1, "With --icon-folders and Dux Icons, the tile tone 0-100 (-1: the theme's own)")
 		cmd.Flags().Int("icon-own-tone", -1, "With --icon-folders and Dux Icons, the tone 0-100 of the pack's own icons (-1: the pack's default)")
 		cmd.Flags().String("icon-file-style", "standard", "With --icon-folders and Dux Icons, files and folders: standard (on the theme tile) or color (colored folders and file types)")
+		cmd.Flags().Bool("icon-no-highlight", false, "With --icon-folders and Dux Icons, draw the tiles without the lit rim inside their edge")
+		cmd.Flags().String("icon-own-tile", "theme", "With --icon-folders and Dux Icons in the color style, the Dux apps' tile: theme (the tile every app wears), deep (a deep tile under their light art) or auto (the pack's choice)")
+		cmd.Flags().Bool("icon-no-initials", false, "With --icon-folders and Dux Icons, leave an app whose icon is found nowhere without its letter on a tile")
+		cmd.Flags().Bool("icon-shadow", false, "With --icon-folders and Dux Icons, the 3D finish: tiles drawn a little smaller over a soft shadow")
+		cmd.Flags().Int("icon-finish-strength", -1, "With --icon-folders and Dux Icons, how strong the shading, highlight and shadow are and how frosted glass tiles are, 0-100 (-1: the pack's default)")
 		cmd.Flags().Float64("contrast", 0, "Contrast value from -1 to 1 (0 = standard)")
 		cmd.Flags().String("source-mode", "", "Source color selection: dominant, colorful, darkness, lightness, saturation, less-saturation, value")
 		cmd.Flags().String("seed-color", "", "Hex color to build the palette from instead of extracting one from the wallpaper")
@@ -127,7 +136,7 @@ func init() {
 	matugenIconFoldersCmd.Flags().String("icon-theme", "", "Icon theme the user picked")
 	matugenIconFoldersCmd.Flags().String("mode", "dark", "Color mode: dark or light")
 	matugenIconFoldersCmd.Flags().String("state-dir", "", "State directory holding dms-colors.json (default: $XDG_CACHE_HOME/dms)")
-	matugenIconFoldersCmd.Flags().String("app-style", "color", "With Dux Icons, app icons: color (each logo in its own colors), tinted (each logo repainted in its tile's tones), themed (a glyph on one theme-colored tile) or monochrome (a glyph on one neutral tile)")
+	matugenIconFoldersCmd.Flags().String("app-style", "color", "With Dux Icons, app icons: color (each logo in its own colors), tinted (each logo repainted in its tile's tones), themed (a glyph on one theme-colored tile), monochrome (a glyph on one neutral tile) or glass (a glyph on one tile of tinted glass)")
 	matugenIconFoldersCmd.Flags().String("shape", "", "With Dux Icons, the tile shape (default: the pack's own)")
 	matugenIconFoldersCmd.Flags().Bool("gradient", false, "With Dux Icons, shade the tiles")
 	matugenIconFoldersCmd.Flags().String("tile-color", "theme", "With Dux Icons, app icon tiles: theme, app (each from its own logo), edge (the plate the logo is drawn on) or ring (a neutral tile ringed in the app's color)")
@@ -136,6 +145,11 @@ func init() {
 	matugenIconFoldersCmd.Flags().Int("tile-tone", -1, "With Dux Icons, the tile tone 0-100 (-1: the theme's own)")
 	matugenIconFoldersCmd.Flags().Int("own-tone", -1, "With Dux Icons, the tone 0-100 of the pack's own icons (-1: the pack's default)")
 	matugenIconFoldersCmd.Flags().String("file-style", "standard", "With Dux Icons, files and folders: standard (on the theme tile) or color (colored folders and file types)")
+	matugenIconFoldersCmd.Flags().Bool("no-highlight", false, "With Dux Icons, draw the tiles without the lit rim inside their edge")
+	matugenIconFoldersCmd.Flags().String("own-tile", "theme", "With Dux Icons in the color style, the Dux apps' tile: theme (the tile every app wears), deep (a deep tile under their light art) or auto (the pack's choice)")
+	matugenIconFoldersCmd.Flags().Bool("no-initials", false, "With Dux Icons, leave an app whose icon is found nowhere without its letter on a tile")
+	matugenIconFoldersCmd.Flags().Bool("shadow", false, "With Dux Icons, the 3D finish: tiles drawn a little smaller over a soft shadow")
+	matugenIconFoldersCmd.Flags().Int("finish-strength", -1, "With Dux Icons, how strong the shading, highlight and shadow are and how frosted glass tiles are, 0-100 (-1: the pack's default)")
 	matugenIconFoldersCmd.Flags().Bool("clear", false, "Remove every generated overlay and the state")
 	matugenIconFoldersCmd.Flags().Bool("probe", false, "Report whether the icon theme can be recolored, without writing")
 }
@@ -166,6 +180,11 @@ func buildMatugenOptions(cmd *cobra.Command) matugen.Options {
 	iconTileTone, _ := cmd.Flags().GetInt("icon-tile-tone")
 	iconOwnTone, _ := cmd.Flags().GetInt("icon-own-tone")
 	iconFileStyle, _ := cmd.Flags().GetString("icon-file-style")
+	iconNoHighlight, _ := cmd.Flags().GetBool("icon-no-highlight")
+	iconOwnTile, _ := cmd.Flags().GetString("icon-own-tile")
+	iconNoInitials, _ := cmd.Flags().GetBool("icon-no-initials")
+	iconShadow, _ := cmd.Flags().GetBool("icon-shadow")
+	iconFinishStrength, _ := cmd.Flags().GetInt("icon-finish-strength")
 	contrast, _ := cmd.Flags().GetFloat64("contrast")
 	sourceMode, _ := cmd.Flags().GetString("source-mode")
 	seedColor, _ := cmd.Flags().GetString("seed-color")
@@ -198,6 +217,11 @@ func buildMatugenOptions(cmd *cobra.Command) matugen.Options {
 		IconTileTone:        iconTileTone,
 		IconOwnTone:         iconOwnTone,
 		IconFileStyle:       iconFileStyle,
+		IconNoHighlight:     iconNoHighlight,
+		IconOwnTile:         iconOwnTile,
+		IconNoInitials:      iconNoInitials,
+		IconShadow:          iconShadow,
+		IconFinishStrength:  iconFinishStrength,
 		SourceMode:          sourceMode,
 		SeedColor:           seedColor,
 		Spec:                spec,
@@ -249,6 +273,11 @@ func runMatugenQueue(cmd *cobra.Command, args []string) {
 			"iconTileTone":        opts.IconTileTone,
 			"iconOwnTone":         opts.IconOwnTone,
 			"iconFileStyle":       opts.IconFileStyle,
+			"iconNoHighlight":     opts.IconNoHighlight,
+			"iconOwnTile":         opts.IconOwnTile,
+			"iconNoInitials":      opts.IconNoInitials,
+			"iconShadow":          opts.IconShadow,
+			"iconFinishStrength":  opts.IconFinishStrength,
 			"contrast":            opts.Contrast,
 			"sourceMode":          opts.SourceMode,
 			"seedColor":           opts.SeedColor,
@@ -362,6 +391,11 @@ func runMatugenIconFolders(cmd *cobra.Command, args []string) {
 	tileTone, _ := cmd.Flags().GetInt("tile-tone")
 	ownTone, _ := cmd.Flags().GetInt("own-tone")
 	fileStyle, _ := cmd.Flags().GetString("file-style")
+	noHighlight, _ := cmd.Flags().GetBool("no-highlight")
+	ownTile, _ := cmd.Flags().GetString("own-tile")
+	noInitials, _ := cmd.Flags().GetBool("no-initials")
+	shadow, _ := cmd.Flags().GetBool("shadow")
+	finishStrength, _ := cmd.Flags().GetInt("finish-strength")
 
 	if stateDir == "" {
 		stateDir = filepath.Join(utils.XDGCacheHome(), "dms")
@@ -369,7 +403,8 @@ func runMatugenIconFolders(cmd *cobra.Command, args []string) {
 	opts := iconfolders.Options{
 		StateDir: stateDir, IconTheme: iconTheme, Mode: mode, AppStyle: appStyle, Shape: shape, Gradient: gradient,
 		TileColor: tileColor, ColorSource: colorSource, TileStyle: tileStyle, TileTone: tileTone, OwnTone: ownTone,
-		FileStyle: fileStyle,
+		FileStyle: fileStyle, NoHighlight: noHighlight, OwnTile: ownTile, NoInitials: noInitials,
+		Shadow: shadow, FinishStrength: finishStrength,
 	}
 	out, err := iconFoldersResult(opts, clearAll, probe)
 	if err != nil {

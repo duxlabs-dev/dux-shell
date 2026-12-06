@@ -1144,15 +1144,19 @@ var LOCAL_SPEC = {
         onChange: "applyStoredIconTheme"
     },
     iconAppStyle: {
-        def: "themed",
+        def: "color",
         onChange: "applyStoredIconTheme"
     },
     iconShape: {
         def: "squircle",
         onChange: "applyStoredIconTheme"
     },
-    iconGradient: {
-        def: false,
+    iconFinish: {
+        def: "highlight",
+        onChange: "applyStoredIconTheme"
+    },
+    iconFinishStrength: {
+        def: -1,
         onChange: "applyStoredIconTheme"
     },
     iconTileColor: {
@@ -1160,19 +1164,11 @@ var LOCAL_SPEC = {
         onChange: "applyStoredIconTheme"
     },
     iconColorSource: {
-        def: "common",
+        def: "score",
         onChange: "applyStoredIconTheme"
     },
     iconTileStyle: {
         def: "tonal",
-        onChange: "applyStoredIconTheme"
-    },
-    iconTileTone: {
-        def: -1,
-        onChange: "applyStoredIconTheme"
-    },
-    iconOwnTone: {
-        def: -1,
         onChange: "applyStoredIconTheme"
     },
     iconFileStyle: {

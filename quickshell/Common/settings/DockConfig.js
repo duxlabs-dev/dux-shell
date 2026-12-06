@@ -492,6 +492,13 @@ function effectiveThickness(config) {
     return config.iconSize + config.spacing * 2;
 }
 
+// Largest scale magnification and hover enlarge draw a dock icon at, clamped as SurfaceStrip clamps it.
+function iconLoadScale(config, options) {
+    const magnified = config?.magnification ? Math.max(1.05, Math.min(2.0, (config.magnificationScale ?? 130) / 100)) : 1;
+    const enlarged = options?.enlargeOnHover ? (options.enlargePercentage ?? 125) / 100 : 1;
+    return Math.max(1, magnified * enlarged);
+}
+
 // Proximity magnification influence radius per profile curve.
 function magnificationRadius(baseSize, profile) {
     const size = baseSize > 0 ? baseSize : 42;

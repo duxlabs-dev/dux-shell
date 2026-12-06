@@ -131,7 +131,7 @@ func handleGetUserIconFile(conn *ipc.ConnWriter, req ipc.Request, manager *Manag
 }
 
 func handleGetColorScheme(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
-	if err := manager.updateSettingsState(); err != nil {
+	if err := manager.updateSettingsState(false); err != nil {
 		conn.RespondError(req.ID, err.Error())
 		return
 	}
