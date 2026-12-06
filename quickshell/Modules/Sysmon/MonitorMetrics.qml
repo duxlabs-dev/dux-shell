@@ -45,6 +45,8 @@ Singleton {
     readonly property real bracketOpacity: 0.7
     readonly property real secondaryFillOpacity: 0.7
     readonly property real scaleFloor: 0.35
+    readonly property int scaleSteps: 100
+    readonly property int settlePasses: 8
     // Bars stand upright once their box is this much taller than wide.
     readonly property real verticalBarsRatio: 1.15
 
@@ -61,7 +63,15 @@ Singleton {
             "temp": "100°",
             "clock": "0.0",
             "power": "000 W",
-            "rate": "999K"
+            "rate": "999M"
+        })
+
+    // Widest sizes and compact rate the bar widget formats, for the width it reserves.
+    readonly property var sizeSamples: ({
+            "bytes": "1000.0 MiB",
+            "mount": "1000.0G",
+            "drive": "1000 GB",
+            "compactRate": "888 MB/s"
         })
 
     // Tile extras only pick how many fit, so they plan on two digits; a rare third one runs into the tile's padding.
@@ -85,6 +95,11 @@ Singleton {
 
     function reserveFor(kind, short, extra) {
         return (extra && short ? extraValueSamples[kind] : undefined) ?? (short ? shortValueSamples : valueSamples)[kind] ?? "";
+    }
+
+    function shownEntries(row) {
+        const values = row?.values ?? [];
+        return row?.asleep ? values.slice(0, 1) : values;
     }
 
     function levelColor(level, accent) {

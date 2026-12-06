@@ -225,6 +225,165 @@ func Score(population map[color.ARGB]int) (color.Hct, bool) {
 	return color.Hct{}, false
 }
 
+// ScoreIcon picks a representative brand color from an icon's quantized population and image.
+// Unlike wallpaper Score, it ignores neutral pixels in hue weighting, keeps dark primary colors,
+// and narrows balanced multi-hue icons to a dominant center color when present.
+func ScoreIcon(img image.Image, population map[color.ARGB]int, minChroma float64) (color.Hct, bool) {
+	keys := sortedKeys(population)
+
+	var huePopulation [360]int
+	total := 0
+	colors := make([]color.Hct, 0, len(keys))
+	for _, argb := range keys {
+		count := population[argb]
+		if count <= 0 {
+			continue
+		}
+		hct := argb.ToHct()
+		if hct.Chroma < minChroma {
+			continue
+		}
+		colors = append(colors, hct)
+		huePopulation[num.NormalizeDegreeInt(int(hct.Hue))] += count
+		total += count
+	}
+	if total == 0 {
+		return color.Hct{}, false
+	}
+
+	var excited [360]float64
+	for hue := range 360 {
+		proportion := float64(huePopulation[hue]) / float64(total)
+		for i := hue - 14; i < hue+16; i++ {
+			excited[num.NormalizeDegreeInt(i)] += proportion
+		}
+	}
+	maxExcited := 0.0
+	for _, v := range excited {
+		maxExcited = max(maxExcited, v)
+	}
+
+	type scoredColor struct {
+		hct   color.Hct
+		score float64
+	}
+	scored := make([]scoredColor, 0, len(colors))
+	for _, hct := range colors {
+		proportion := excited[num.NormalizeDegreeInt(int(math.Round(hct.Hue)))]
+		chromaWeight := scoreWeightChromaAbove
+		if hct.Chroma < scoreTargetChroma {
+			chromaWeight = scoreWeightChromaBelow
+		}
+		scored = append(scored, scoredColor{
+			hct:   hct,
+			score: proportion*100.0*scoreWeightProportion + (hct.Chroma-scoreTargetChroma)*chromaWeight,
+		})
+	}
+	slices.SortStableFunc(scored, func(a, b scoredColor) int { return cmp.Compare(b.score, a.score) })
+
+	pool := scored
+	if maxExcited < 0.45 {
+		if focalHue, ok := interiorFocalHue(img, minChroma); ok {
+			var focused []scoredColor
+			for _, s := range scored {
+				if num.DifferenceDegrees(s.hct.Hue, focalHue) <= 25.0 {
+					focused = append(focused, s)
+				}
+			}
+			if len(focused) > 0 {
+				pool = focused
+			}
+		}
+	}
+
+	best := pool[0].hct
+	for _, s := range pool {
+		if s.hct.Chroma >= 20.0 {
+			best = s.hct
+			break
+		}
+	}
+	return dislike.FixIfDisliked(best), true
+}
+
+// interiorFocalHue finds a dominant chromatic hue near the icon's center for multi-hue marks.
+func interiorFocalHue(img image.Image, minChroma float64) (float64, bool) {
+	if img == nil || img.Bounds().Empty() {
+		return 0, false
+	}
+	nrgba := nrgbaOf(img)
+	box := opaqueBounds(nrgba)
+	if box.Empty() {
+		return 0, false
+	}
+	cx, cy := float64(box.Min.X+box.Max.X-1)/2, float64(box.Min.Y+box.Max.Y-1)/2
+	rx, ry := float64(box.Dx()-1)/2, float64(box.Dy()-1)/2
+	if rx <= 0 || ry <= 0 {
+		return 0, false
+	}
+
+	var huePop [360]int
+	total := 0
+	for y := box.Min.Y; y < box.Max.Y; y++ {
+		for x := box.Min.X; x < box.Max.X; x++ {
+			ex, ey := (float64(x)-cx)/rx, (float64(y)-cy)/ry
+			if math.Hypot(ex, ey) >= 0.45 {
+				continue
+			}
+			px := nrgba.NRGBAAt(x, y)
+			if px.A < plateShapeAlpha {
+				continue
+			}
+			hct := color.NewARGB(255, px.R, px.G, px.B).ToHct()
+			if hct.Chroma < minChroma {
+				continue
+			}
+			huePop[num.NormalizeDegreeInt(int(hct.Hue))]++
+			total++
+		}
+	}
+	if total < 16 {
+		return 0, false
+	}
+
+	var windows [360]int
+	for hue := range 360 {
+		if huePop[hue] == 0 {
+			continue
+		}
+		for i := hue - 14; i < hue+16; i++ {
+			windows[num.NormalizeDegreeInt(i)] += huePop[hue]
+		}
+	}
+	bestCenter, bestCount := 0, 0
+	for c := range 360 {
+		if windows[c] > bestCount || (windows[c] == bestCount && huePop[c] > huePop[bestCenter]) {
+			bestCenter, bestCount = c, windows[c]
+		}
+	}
+	if bestCount < 16 || float64(bestCount)/float64(total) < 0.50 {
+		return 0, false
+	}
+
+	var sumSin, sumCos float64
+	for i := bestCenter - 15; i <= bestCenter+14; i++ {
+		h := num.NormalizeDegreeInt(i)
+		if n := huePop[h]; n > 0 {
+			rad := float64(h) * math.Pi / 180.0
+			sumSin += float64(n) * math.Sin(rad)
+			sumCos += float64(n) * math.Cos(rad)
+		}
+	}
+	if sumSin == 0 && sumCos == 0 {
+		return float64(bestCenter), true
+	}
+	deg := math.Atan2(sumSin, sumCos) * 180.0 / math.Pi
+	if deg < 0 {
+		deg += 360.0
+	}
+	return deg, true
+}
+
 // Common returns the most populous cluster with at least minChroma, the color that covers the most of the image.
 func Common(population map[color.ARGB]int, minChroma float64) (color.Hct, bool) {
 	var best color.Hct

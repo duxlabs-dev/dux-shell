@@ -32,6 +32,10 @@ type packageInstallProgressMsg struct {
 
 type packageProgressCompletedMsg struct{}
 
+type greeterSetupDoneMsg struct {
+	err error
+}
+
 type passwordValidMsg struct {
 	password string
 	valid    bool

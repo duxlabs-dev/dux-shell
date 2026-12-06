@@ -1,5 +1,17 @@
 .pragma library
 
+// Bar widget ids that settings v49 merged into one sysmon widget.
+var SYSMON_LEGACY_IDS = ["cpuUsage", "memUsage", "diskUsage", "cpuTemp", "gpuTemp", "network_speed_monitor"];
+
+var SYSMON_LEGACY_TYPES = {
+    cpuUsage: "cpu",
+    cpuTemp: "cpu",
+    memUsage: "memory",
+    diskUsage: "disk",
+    gpuTemp: "gpu",
+    network_speed_monitor: "net"
+};
+
 var CONTROL_CENTER_GROUP_ORDER = ["network", "vpn", "bluetooth", "audio", "microphone", "brightness", "battery", "printer", "screenSharing", "idleInhibitor", "doNotDisturb"];
 
 // Island-layout bars and dots keep these keys on the bar config; the island widget carries them on its entry.
@@ -118,6 +130,7 @@ var DEFAULTS = {
         workspaceMoveToOutput: false,
         showOccupiedWorkspacesOnly: false,
         showSpecialWorkspaces: false,
+        showEmptyWorkspaces: false,
         scrollEnabled: true,
         reverseScrolling: false,
         dwlShowAllTags: false,
@@ -155,7 +168,8 @@ var DEFAULTS = {
         clockShowTimezone: false,
         clockNotificationBadge: false,
         clockClickAction: "dash",
-        clockClickCommand: ""
+        clockClickCommand: "",
+        clockTooltipTimezones: []
     },
     music: {
         mediaStyle: "controls",
@@ -182,6 +196,7 @@ var DEFAULTS = {
         runningAppsCompactMode: true,
         runningAppsGroupByApp: false,
         runningAppsCurrentWorkspace: true,
+        runningAppsOtherWorkspaces: false,
         runningAppsCurrentMonitor: false,
         scrollEnabled: true
     },
@@ -214,13 +229,21 @@ var DEFAULTS = {
         trayIconSpacing: 0
     },
     battery: {
+        batteryDirection: "horizontal",
+        batterySeparator: "gap",
+        batteryDevices: [
+            {
+                id: "system",
+                on: true
+            }
+        ],
         showBatteryPercent: true,
         showBatteryPercentOnlyOnBattery: false,
         showBatteryTime: false,
         showBatteryTimeOnlyOnBattery: false,
         showBatteryPowerCharging: false,
         showBatteryPowerDischarging: false,
-        batteryStyle: "icon",
+        batteryStyle: "solid",
         scrollEnabled: true
     },
     controlCenterButton: {
@@ -251,31 +274,21 @@ var DEFAULTS = {
         keyboardLayoutNameShowIcon: false,
         keyboardLayoutNameLabelOverrides: {}
     },
-    cpuUsage: {
-        minimumWidth: true
-    },
-    cpuTemp: {
-        minimumWidth: true
-    },
-    memUsage: {
-        minimumWidth: true,
-        showSwap: false,
-        showInGb: false
-    },
-    gpuTemp: {
-        minimumWidth: true,
-        selectedGpuIndex: 0,
-        pciId: ""
-    },
-    diskUsage: {
-        minimumWidth: true,
-        mountPath: "/",
-        diskUsageMode: 0,
-        showMountPath: true
-    },
-    network_speed_monitor: {
-        hideWhenIdle: false,
-        compactMode: false
+    sysmon: {
+        metrics: [
+            {
+                device: "cpu",
+                vals: ["usage"],
+                graph: false,
+                on: true
+            }
+        ],
+        separator: "gap",
+        popout: "compact",
+        style: "icon",
+        label: "icon",
+        colorMode: "default",
+        customColor: "#ffffff"
     },
     systemUpdate: {
         hideWhenIdle: false

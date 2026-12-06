@@ -39,13 +39,13 @@ Item {
         cacheImages: false
     }
 
+    // Centred: a short notification still gets the pill's minimum length, so a row pinned to
+    // the left would leave the room all on its right
     Row {
         visible: !root.isVertical
-        anchors {
-            fill: parent
-            leftMargin: Theme.spacingS
-            rightMargin: Theme.spacingS
-        }
+        anchors.centerIn: parent
+        width: Math.min(parent.width, root.measuredWidth) - Theme.spacingS * 2
+        height: parent.height
         spacing: Theme.spacingS
 
         DCircularImage {

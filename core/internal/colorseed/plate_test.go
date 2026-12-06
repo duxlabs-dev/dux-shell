@@ -9,9 +9,9 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
-	"github.com/duxlabs-dev/dux-go/material/color"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -39,10 +39,20 @@ var (
 )
 
 func TestPlateAndReach(t *testing.T) {
+	quadrants := func(ex, ey float64) imgcolor.NRGBA {
+		return []imgcolor.NRGBA{red, green, blue, yellow}[btoi(ex > 0)+2*btoi(ey > 0)]
+	}
+	roundedSquare := func(ex, ey, side, radius float64) bool {
+		cx, cy := max(math.Abs(ex)-(side-radius), 0), max(math.Abs(ey)-(side-radius), 0)
+		return math.Hypot(cx, cy) <= radius
+	}
 	tests := []struct {
 		name  string
 		draw  func(ex, ey float64) (imgcolor.NRGBA, bool)
 		plate bool
+		// want is the plate's color, blue when unset; near allows that much per channel.
+		want  imgcolor.NRGBA
+		near  uint8
 		reach float64
 	}{
 		{
@@ -59,21 +69,79 @@ func TestPlateAndReach(t *testing.T) {
 		{
 			name: "a lone logo of many colors",
 			draw: func(ex, ey float64) (imgcolor.NRGBA, bool) {
-				quadrant := []imgcolor.NRGBA{red, green, blue, yellow}[btoi(ex > 0)+2*btoi(ey > 0)]
-				return quadrant, math.Hypot(ex, ey) <= 0.9
+				return quadrants(ex, ey), math.Hypot(ex, ey) <= 0.9
 			},
 			reach: 0.9,
 		},
 		{
-			name: "an outline around a body of another color covers too little",
+			name: "a thin outline around a body of many colors covers too little",
 			draw: func(ex, ey float64) (imgcolor.NRGBA, bool) {
 				r := math.Hypot(ex, ey)
-				if r > 0.8 && r < 0.94 {
-					return blue, true
+				if r > 0.94 {
+					return white, r <= 1
 				}
-				return red, r <= 1
+				return quadrants(ex, ey), true
 			},
 			reach: 1,
+		},
+		{
+			// GitHub: a light ring round the dark disc the mark sits on.
+			name: "an outline drawn round a plate reads the plate inside it",
+			draw: func(ex, ey float64) (imgcolor.NRGBA, bool) {
+				r := math.Hypot(ex, ey)
+				if r < 0.3 || r > 0.85 {
+					return white, r <= 1
+				}
+				return blue, true
+			},
+			plate: true, reach: 1,
+		},
+		{
+			// Ghostty: a shaded metal frame round a face of many colors.
+			name: "a frame round a face with no plate of its own is the plate",
+			draw: func(ex, ey float64) (imgcolor.NRGBA, bool) {
+				if max(math.Abs(ex), math.Abs(ey)) > 0.88 {
+					return gray(uint8(150 + 60*ey)), true
+				}
+				return quadrants(ex, ey), true
+			},
+			plate: true, want: gray(150), near: 12, reach: math.Sqrt2,
+		},
+		{
+			// Zed: a dark plate lit from one corner.
+			name: "a plate shaded in lightness is one plate, read by its middle",
+			draw: func(ex, ey float64) (imgcolor.NRGBA, bool) {
+				if math.Abs(ex) < 0.3 && math.Abs(ey) < 0.3 {
+					return white, true
+				}
+				return gray(uint8(0x23 - 29*(ex+ey)/2)), roundedSquare(ex, ey, 0.95, 0.3)
+			},
+			plate: true, want: gray(0x23), near: 6, reach: 0.65*math.Sqrt2 + 0.3,
+		},
+		{
+			name: "a plate shaded from white to a tint is one plate",
+			draw: func(ex, ey float64) (imgcolor.NRGBA, bool) {
+				if math.Hypot(ex, ey) < 0.45 {
+					return imgcolor.NRGBA{R: 0x38, G: 0x1e, B: 0x72, A: 255}, true
+				}
+				t := (ex + ey + 2) / 4
+				mix := func(a, b uint8) uint8 { return uint8(float64(a) + t*(float64(b)-float64(a))) }
+				return imgcolor.NRGBA{R: mix(0xf5, 0xd0), G: mix(0xef, 0xbc), B: mix(0xf7, 0xff), A: 255}, true
+			},
+			plate: true, want: imgcolor.NRGBA{R: 0xe3, G: 0xd5, B: 0xfb, A: 255}, near: 12, reach: math.Sqrt2,
+		},
+		{
+			name: "a soft shadow round a plate leaves its box alone",
+			draw: func(ex, ey float64) (imgcolor.NRGBA, bool) {
+				if math.Hypot(ex, ey) < 0.25 {
+					return white, true
+				}
+				if roundedSquare(ex, ey, 0.8, 0.2) {
+					return blue, true
+				}
+				return imgcolor.NRGBA{A: 60}, roundedSquare(ex, ey, 1, 0.3)
+			},
+			plate: true, reach: 0.6*math.Sqrt2 + 0.2,
 		},
 		{
 			name: "a full square",
@@ -98,8 +166,7 @@ func TestPlateAndReach(t *testing.T) {
 				if math.Abs(ex) < 0.35 && math.Abs(ey) < 0.35 {
 					return white, true
 				}
-				cx, cy := max(math.Abs(ex)-0.75, 0), max(math.Abs(ey)-0.75, 0)
-				return blue, math.Hypot(cx, cy) <= 0.25
+				return blue, roundedSquare(ex, ey, 1, 0.25)
 			},
 			plate: true, reach: 0.75*math.Sqrt2 + 0.25,
 		},
@@ -122,7 +189,13 @@ func TestPlateAndReach(t *testing.T) {
 			plate, ok := Plate(img)
 			assert.Equal(t, tc.plate, ok)
 			if tc.plate {
-				assert.Equal(t, color.NewARGB(255, blue.R, blue.G, blue.B), plate)
+				want := tc.want
+				if want == (imgcolor.NRGBA{}) {
+					want = blue
+				}
+				for _, ch := range [][2]uint8{{plate.Red(), want.R}, {plate.Green(), want.G}, {plate.Blue(), want.B}} {
+					assert.InDelta(t, float64(ch[1]), float64(ch[0]), float64(tc.near), "plate %s", plate.HexRGB())
+				}
 			}
 			assert.InDelta(t, tc.reach, Reach(img), 0.02)
 		})
@@ -131,6 +204,33 @@ func TestPlateAndReach(t *testing.T) {
 	assert.Zero(t, Reach(image.NewNRGBA(image.Rect(0, 0, testDim, testDim))))
 	_, ok := Plate(image.NewNRGBA(image.Rect(0, 0, testDim, testDim)))
 	assert.False(t, ok, "nothing drawn")
+}
+
+// Spread folds every direction into the eighth of a turn from an axis to a diagonal: a disc reaches as far
+// in each, a square farther toward its corners, and Reach is the farthest of them.
+func TestSpread(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		draw func(ex, ey float64) bool
+		at   func(phi float64) float64
+	}{
+		{"a disc", func(ex, ey float64) bool { return math.Hypot(ex, ey) <= 1 }, func(float64) float64 { return 1 }},
+		{"a square", func(float64, float64) bool { return true }, func(phi float64) float64 { return 1 / math.Cos(phi) }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			img := image.NewNRGBA(image.Rect(0, 0, testDim, testDim))
+			paint(img, func(ex, ey float64) (imgcolor.NRGBA, bool) { return blue, tc.draw(ex, ey) })
+			spread := Spread(img)
+			require.Len(t, spread, SpreadBuckets)
+			for i, got := range spread {
+				// Each slice reaches as far as the outline at its far side.
+				phi := float64(i+1) / SpreadBuckets * math.Pi / 4
+				assert.InDelta(t, tc.at(phi), got, 0.03, "slice %d", i)
+			}
+			assert.Equal(t, slices.Max(spread), Reach(img))
+		})
+	}
+	assert.Equal(t, make([]float64, SpreadBuckets), Spread(image.NewNRGBA(image.Rectangle{})))
 }
 
 func btoi(b bool) int {

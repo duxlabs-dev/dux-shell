@@ -7,18 +7,41 @@ import (
 	"os"
 	"os/exec"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/deps"
 	"github.com/duxlabs-dev/dux-shell/core/internal/privesc"
 )
 
 var validateSudoPassword = privesc.ValidatePassword
 
-// RunDmsGreeterInstall delegates greeter setup to the standalone dms-greeter
-// binary, which owns greetd configuration since the greeter moved out of DMS.
-// dms-greeter refuses sudo and escalates itself, so cache the credential first.
-func RunDmsGreeterInstall(sudoPassword string, logFunc func(string)) error {
+func GreeterCompositor(wm deps.WindowManager) string {
+	switch wm {
+	case deps.WindowManagerNiri:
+		return "niri"
+	case deps.WindowManagerMango:
+		return "mango"
+	default:
+		return "Hyprland"
+	}
+}
+
+// dms-greeter refuses sudo and escalates itself, so it runs as the user with the installer's tool pinned.
+func GreeterInstallCommand(wm deps.WindowManager) (*exec.Cmd, error) {
 	binary, err := exec.LookPath("dms-greeter")
 	if err != nil {
-		return fmt.Errorf("dms-greeter binary not found; install the dms-greeter package and run 'dms-greeter install'")
+		return nil, fmt.Errorf("dms-greeter binary not found; install the dux-greeter package and run 'dms-greeter install'")
+	}
+	cmd := exec.Command(binary, "install", "--yes", "--compositor", GreeterCompositor(wm))
+	cmd.Env = os.Environ()
+	if tool, err := privesc.Detect(); err == nil {
+		cmd.Env = append(cmd.Env, privesc.EnvVar+"="+tool.Name())
+	}
+	return cmd, nil
+}
+
+func RunDmsGreeterInstall(sudoPassword string, wm deps.WindowManager, logFunc func(string)) error {
+	cmd, err := GreeterInstallCommand(wm)
+	if err != nil {
+		return err
 	}
 
 	if sudoPassword != "" {
@@ -27,11 +50,6 @@ func RunDmsGreeterInstall(sudoPassword string, logFunc func(string)) error {
 		}
 	}
 
-	cmd := exec.Command(binary, "install", "--yes")
-	if sudoPassword != "" {
-		// Use the tool whose credential was just cached.
-		cmd.Env = append(os.Environ(), privesc.EnvVar+"=sudo")
-	}
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		return err

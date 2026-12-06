@@ -50,6 +50,7 @@ FocusScope {
     property bool live: Window.window?.visible ?? false
     readonly property bool hostOpen: host.shouldBeVisible ?? false
     property bool audioRefHeld: false
+    property bool batteryRefHeld: false
     property bool ready: false
 
     LayoutMirroring.enabled: I18n.isRtl
@@ -157,8 +158,8 @@ FocusScope {
     // Held during a drag so the trash never moves under the pointer.
     readonly property real heldGridHeight: gridDragging ? restingGridHeight + dragRoom : gridHeight
     // The popout sizes to where the band is going; the content inside follows the band frame by frame.
-    readonly property real targetImplicitHeight: CcMetrics.gridVerticalPadding + (fixedHeight ? Math.max(fixedGridHeight, gridDragging ? heldGridHeight : gridTargetHeight) : gridDragging ? heldGridHeight : gridTargetHeight)
-    readonly property bool contentOverflows: targetImplicitHeight > (host.availableHeight ?? Infinity)
+    readonly property real targetImplicitHeight: CcMetrics.gridVerticalPadding + (fixedHeight ? Math.max(fixedGridHeight, gridDragging ? Math.max(heldGridHeight, gridTargetHeight) : gridTargetHeight) : gridDragging ? Math.max(heldGridHeight, gridTargetHeight) : gridTargetHeight)
+    readonly property bool contentOverflows: targetImplicitHeight > (host.maxPopupHeight ?? host.availableHeight ?? Infinity)
     property Item detailReturnFocus: null
     readonly property var editKeys: ["controlCenterWidgets", "controlCenterColumns", "controlCenterRows"]
     readonly property string editState: EditHistory.snapshot(SettingsData, editKeys)
@@ -248,7 +249,21 @@ FocusScope {
         AudioService.removeRef();
     }
 
-    onLiveChanged: syncAudioRef(live)
+    function syncBatteryRef(wanted) {
+        if (wanted === batteryRefHeld)
+            return;
+        batteryRefHeld = wanted;
+        if (wanted) {
+            BatteryService.addRef();
+            return;
+        }
+        BatteryService.removeRef();
+    }
+
+    onLiveChanged: {
+        syncAudioRef(live);
+        syncBatteryRef(live);
+    }
     onHostOpenChanged: {
         if (hostOpen)
             return;
@@ -260,11 +275,15 @@ FocusScope {
     Component.onCompleted: {
         WidgetUtils.ensureEditButton();
         syncAudioRef(live);
+        syncBatteryRef(live);
         pager.goTo(host.currentPage ?? 0, false);
         showSectionPage(false);
         ready = true;
     }
-    Component.onDestruction: syncAudioRef(false)
+    Component.onDestruction: {
+        syncAudioRef(false);
+        syncBatteryRef(false);
+    }
     onPlacedWidgetIdsChanged: WidgetUtils.ensureEditButton()
 
     function navigateTo(section) {
@@ -922,10 +941,19 @@ FocusScope {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root.chromeHeight + CcMetrics.pageFooterHeight
+        readonly property bool bandCollapsing: detailBand.height > detailBand.targetHeight
+        readonly property bool overflowActive: root.contentOverflows || bandCollapsing
+
         clip: contentHeight > height
+        fadeEdges: root.contentOverflows
         contentWidth: width
-        contentHeight: Math.max(height, mainColumn.y + mainColumn.implicitHeight)
-        interactive: contentHeight > height
+        contentHeight: overflowActive ? Math.max(height, mainColumn.y + mainColumn.implicitHeight) : height
+        interactive: overflowActive && contentHeight > height
+        wheelEnabled: interactive
+        onInteractiveChanged: {
+            if (!interactive && contentY !== 0)
+                contentY = 0;
+        }
 
         MouseArea {
             width: root.sheetContentWidth
@@ -1134,6 +1162,7 @@ FocusScope {
                         onRemoveWidget: index => widgetModel.removeWidget(index)
                         onConfigRequested: (index, widgetData, anchor, boundsItem) => root.openConfigOverlay(index, widgetData, anchor, boundsItem)
                         onColorPickerRequested: root.host.openColorPicker()
+                        onScreenshotRequested: mode => root.host.openScreenshot(mode)
                         onCloseRequested: root.host.close()
                         onSettingsRequested: root.host.openSettings()
                         onEditRequested: root.host.editMode = !root.host.editMode
@@ -1187,6 +1216,7 @@ FocusScope {
                     runningToplevels: root.runningToplevels
                     onCodecSelectorRequested: device => root.showCodecSelector(device)
                     onPortSelectorRequested: node => root.showPortSelector(node)
+                    onScreenshotRequested: (mode, keepOpen) => root.host.openScreenshot(mode, keepOpen)
                     onBackRequested: root.goBack()
                     onCollapseRequested: root.host.collapseAll()
                     onCloseRequested: root.host.close()

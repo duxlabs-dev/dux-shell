@@ -66,6 +66,7 @@
       "appearance",
       "background",
       "bg",
+      "clear",
       "color",
       "colors",
       "colour",
@@ -74,6 +75,7 @@
       "duotone",
       "dux",
       "dynamic",
+      "glass",
       "gray",
       "grey",
       "hue",
@@ -87,6 +89,7 @@
       "themed",
       "tint",
       "tinted",
+      "translucent",
       "wallpaper"
     ],
     "page": "personalization"
@@ -160,8 +163,7 @@
       "tint",
       "wallpaper"
     ],
-    "page": "personalization",
-    "icon": "schedule"
+    "page": "personalization"
   },
   {
     "section": "_hub_applications",
@@ -718,8 +720,7 @@
       "shadows",
       "style"
     ],
-    "page": "theme_surfaces",
-    "icon": "center_focus_strong"
+    "page": "theme_surfaces"
   },
   {
     "section": "fixedRadius",
@@ -868,8 +869,7 @@
       "typing",
       "wallpaper"
     ],
-    "page": "personalization",
-    "icon": "delete"
+    "page": "personalization"
   },
   {
     "section": "cursorHideAfterInactive",
@@ -969,6 +969,7 @@
     "keywords": [
       "climate",
       "clock",
+      "date",
       "date,",
       "forecast",
       "locale",
@@ -1199,39 +1200,6 @@
     "icon": "blur_on"
   },
   {
-    "section": "iconOwnTone",
-    "label": "Dux app tone",
-    "tabIndex": -1,
-    "category": "Appearance",
-    "keywords": [
-      "app",
-      "appearance",
-      "art",
-      "background",
-      "badge",
-      "base",
-      "bg",
-      "colors",
-      "colour",
-      "colours",
-      "desktop",
-      "dux",
-      "hue",
-      "icon",
-      "image",
-      "labs",
-      "palette",
-      "picture",
-      "plate",
-      "shade",
-      "tile",
-      "tint",
-      "tone",
-      "wallpaper"
-    ],
-    "page": "personalization"
-  },
-  {
     "section": "controlCenterEditLayout",
     "label": "Edit layout",
     "tabIndex": -1,
@@ -1340,6 +1308,41 @@
       "stretch",
       "tile",
       "tint",
+      "wallpaper"
+    ],
+    "page": "personalization"
+  },
+  {
+    "section": "iconFinishStrength",
+    "label": "Finish strength",
+    "tabIndex": -1,
+    "category": "Appearance",
+    "keywords": [
+      "appearance",
+      "background",
+      "bg",
+      "clear",
+      "colors",
+      "colour",
+      "colours",
+      "desktop",
+      "dux",
+      "finish",
+      "frost",
+      "frosted",
+      "glass",
+      "highlight",
+      "hue",
+      "icon",
+      "image",
+      "liquid",
+      "opacity",
+      "palette",
+      "picture",
+      "shade",
+      "strength",
+      "tint",
+      "transparency",
       "wallpaper"
     ],
     "page": "personalization"
@@ -1527,6 +1530,38 @@
     ],
     "page": "personalization",
     "conditionKey": "isHyprlandOrNiri"
+  },
+  {
+    "section": "notificationHideFromScreenShare",
+    "label": "Hide popups from screen shares",
+    "tabIndex": -1,
+    "category": "Notifications",
+    "keywords": [
+      "alert",
+      "alerts",
+      "hide",
+      "left",
+      "messages",
+      "notif",
+      "notification",
+      "notifications",
+      "notifs",
+      "popup",
+      "popups",
+      "privacy",
+      "recording",
+      "recordings",
+      "screen",
+      "screencast",
+      "screenshare",
+      "shares",
+      "sharing",
+      "stay",
+      "toast"
+    ],
+    "page": "notifications",
+    "description": "Popups stay on your screen but are left out of screen shares and recordings",
+    "conditionKey": "isNiri"
   },
   {
     "section": "wallpaperHideMismatched",
@@ -1745,8 +1780,7 @@
       "tint",
       "wallpaper"
     ],
-    "page": "personalization",
-    "icon": "delete"
+    "page": "personalization"
   },
   {
     "section": "notificationIgnoreAppTimeout",
@@ -1954,8 +1988,7 @@
       "tint",
       "wallpaper"
     ],
-    "page": "personalization",
-    "icon": "delete"
+    "page": "personalization"
   },
   {
     "section": "iconThemeLibrary",
@@ -1988,8 +2021,7 @@
       "tint",
       "wallpaper"
     ],
-    "page": "personalization",
-    "icon": "delete"
+    "page": "personalization"
   },
   {
     "section": "iconFolderRecolor",
@@ -2052,8 +2084,7 @@
       "tint",
       "wallpaper"
     ],
-    "page": "personalization",
-    "icon": "restore"
+    "page": "personalization"
   },
   {
     "section": "matugenTargetMonitor",
@@ -2268,8 +2299,7 @@
       "notifs",
       "toast"
     ],
-    "page": "notifications",
-    "icon": "rule_settings"
+    "page": "notifications"
   },
   {
     "section": "floatingWindowTransparency",
@@ -2510,8 +2540,7 @@
       "plugins",
       "widgets"
     ],
-    "page": "plugins",
-    "icon": "warning"
+    "page": "plugins"
   },
   {
     "section": "pluginsIncompatible",
@@ -2526,8 +2555,7 @@
       "plugins",
       "widgets"
     ],
-    "page": "plugins",
-    "icon": "error"
+    "page": "plugins"
   },
   {
     "section": "notificationPopups",
@@ -2942,8 +2970,7 @@
       "tint",
       "wallpaper"
     ],
-    "page": "personalization",
-    "icon": "colorize"
+    "page": "personalization"
   },
   {
     "section": "iconThemePerMode",
@@ -3033,39 +3060,6 @@
       "picture",
       "screen",
       "separate",
-      "tint",
-      "wallpaper"
-    ],
-    "page": "personalization"
-  },
-  {
-    "section": "iconGradient",
-    "label": "Shaded icons",
-    "tabIndex": -1,
-    "category": "Appearance",
-    "keywords": [
-      "appearance",
-      "background",
-      "badge",
-      "base",
-      "bg",
-      "colors",
-      "colour",
-      "colours",
-      "desktop",
-      "dux",
-      "gradient",
-      "hue",
-      "icon",
-      "icons",
-      "image",
-      "palette",
-      "picture",
-      "plate",
-      "shade",
-      "shaded",
-      "shading",
-      "tile",
       "tint",
       "wallpaper"
     ],
@@ -3409,8 +3403,7 @@
       "tint",
       "wallpaper"
     ],
-    "page": "personalization",
-    "icon": "colorize"
+    "page": "personalization"
   },
   {
     "section": "focusRingWidth",
@@ -3482,6 +3475,44 @@
     "page": "personalization"
   },
   {
+    "section": "iconFinish",
+    "label": "Tile finish",
+    "tabIndex": -1,
+    "category": "Appearance",
+    "keywords": [
+      "appearance",
+      "background",
+      "badge",
+      "base",
+      "bg",
+      "colors",
+      "colour",
+      "colours",
+      "desktop",
+      "dux",
+      "edge",
+      "finish",
+      "flat",
+      "gradient",
+      "highlight",
+      "hue",
+      "icon",
+      "image",
+      "palette",
+      "picture",
+      "plate",
+      "rim",
+      "shade",
+      "shaded",
+      "shading",
+      "shine",
+      "tile",
+      "tint",
+      "wallpaper"
+    ],
+    "page": "personalization"
+  },
+  {
     "section": "iconTileStyle",
     "label": "Tile style",
     "tabIndex": -1,
@@ -3510,38 +3541,6 @@
       "tint",
       "tonal",
       "vivid",
-      "wallpaper"
-    ],
-    "page": "personalization"
-  },
-  {
-    "section": "iconTileTone",
-    "label": "Tile tone",
-    "tabIndex": -1,
-    "category": "Appearance",
-    "keywords": [
-      "appearance",
-      "background",
-      "badge",
-      "base",
-      "bg",
-      "brightness",
-      "colors",
-      "colour",
-      "colours",
-      "dark",
-      "desktop",
-      "dux",
-      "hue",
-      "icon",
-      "image",
-      "light",
-      "palette",
-      "picture",
-      "plate",
-      "tile",
-      "tint",
-      "tone",
       "wallpaper"
     ],
     "page": "personalization"
@@ -3706,6 +3705,33 @@
     "page": "personalization"
   },
   {
+    "section": "wallpaperTransitionDuration",
+    "label": "Transition duration",
+    "tabIndex": -1,
+    "category": "Appearance",
+    "keywords": [
+      "animation",
+      "appearance",
+      "background",
+      "bg",
+      "change",
+      "colors",
+      "colour",
+      "colours",
+      "desktop",
+      "duration",
+      "hue",
+      "image",
+      "palette",
+      "picture",
+      "speed",
+      "tint",
+      "transition",
+      "wallpaper"
+    ],
+    "page": "personalization"
+  },
+  {
     "section": "typography",
     "label": "Typography",
     "tabIndex": -1,
@@ -3798,8 +3824,7 @@
       "transition",
       "wallpaper"
     ],
-    "page": "personalization",
-    "icon": "restore"
+    "page": "personalization"
   },
   {
     "section": "wallpaperAdvanced",
@@ -4001,23 +4026,19 @@
     "section": "clockDateFormat",
     "label": "Bar format",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "bar",
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "format",
       "panel",
       "region",
       "statusbar",
       "taskbar",
-      "temperature",
       "time",
-      "topbar",
-      "weather"
+      "topbar"
     ],
     "parentLabel": "Date, time & region",
     "description": "Preview: %1"
@@ -4026,23 +4047,19 @@
     "section": "calendarSettings",
     "label": "Calendar",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "backend",
       "calendar",
-      "climate",
       "clock",
       "date",
       "date,",
       "day",
       "events",
-      "forecast",
       "month",
       "region",
       "tasks",
-      "temperature",
       "time",
-      "weather",
       "year"
     ],
     "parentLabel": "Date, time & region",
@@ -4052,11 +4069,10 @@
     "section": "calendarBackend",
     "label": "Calendar backend",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "backend",
       "calendar",
-      "climate",
       "clock",
       "daemon",
       "dankcalendar",
@@ -4064,13 +4080,10 @@
       "date,",
       "day",
       "events",
-      "forecast",
       "khal",
       "month",
       "region",
-      "temperature",
       "time",
-      "weather",
       "year"
     ],
     "parentLabel": "Date, time & region"
@@ -4079,45 +4092,59 @@
     "section": "dateFormat",
     "label": "Date",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "calendar",
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "format",
       "region",
-      "temperature",
-      "time",
-      "weather"
+      "time"
     ],
     "parentLabel": "Date, time & region",
     "icon": "calendar_today"
   },
   {
+    "section": "_tab_1",
+    "label": "Date & time",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "calendar",
+      "clock",
+      "date",
+      "date,",
+      "day",
+      "format",
+      "month",
+      "region",
+      "time",
+      "watch",
+      "year"
+    ],
+    "icon": "schedule",
+    "parentLabel": "Date, time & region",
+    "description": "Clock format, calendar"
+  },
+  {
     "section": "defaultTaskCalendarId",
     "label": "Default task list",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "caldav",
       "calendar",
-      "climate",
       "clock",
       "date",
       "date,",
       "default",
-      "forecast",
       "list",
       "region",
       "task",
       "tasks",
-      "temperature",
       "time",
-      "todo",
-      "weather"
+      "todo"
     ],
     "parentLabel": "Date, time & region"
   },
@@ -4125,19 +4152,15 @@
     "section": "firstDayOfWeek",
     "label": "First day of week",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
-      "climate",
       "clock",
       "date",
       "date,",
       "day",
       "first",
-      "forecast",
       "region",
-      "temperature",
       "time",
-      "weather",
       "week"
     ],
     "parentLabel": "Date, time & region"
@@ -4146,21 +4169,17 @@
     "section": "clockFormat",
     "label": "Format",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "12hour",
       "24hour",
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "format",
       "locale",
       "region",
-      "temperature",
-      "time",
-      "weather"
+      "time"
     ],
     "parentLabel": "Date, time & region"
   },
@@ -4168,22 +4187,18 @@
     "section": "padHours12Hour",
     "label": "Leading zero on hours",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "12hour",
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "format",
       "hours",
       "leading",
       "padding",
       "region",
-      "temperature",
       "time",
-      "weather",
       "zero"
     ],
     "parentLabel": "Date, time & region"
@@ -4192,13 +4207,11 @@
     "section": "lockDateFormat",
     "label": "Lock screen format",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "format",
       "lock",
       "lockscreen",
@@ -4206,9 +4219,7 @@
       "region",
       "screen",
       "security",
-      "temperature",
-      "time",
-      "weather"
+      "time"
     ],
     "parentLabel": "Date, time & region",
     "description": "Preview: %1"
@@ -4217,23 +4228,19 @@
     "section": "showAmPm",
     "label": "Show AM/PM",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "12hour",
       "am",
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "format",
       "meridiem",
       "pm",
       "region",
       "show",
-      "temperature",
-      "time",
-      "weather"
+      "time"
     ],
     "parentLabel": "Date, time & region"
   },
@@ -4241,19 +4248,15 @@
     "section": "showSeconds",
     "label": "Show seconds",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "region",
       "seconds",
       "show",
-      "temperature",
-      "time",
-      "weather"
+      "time"
     ],
     "parentLabel": "Date, time & region"
   },
@@ -4261,19 +4264,15 @@
     "section": "showWeekNumber",
     "label": "Show week number",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "number",
       "region",
       "show",
-      "temperature",
       "time",
-      "weather",
       "week"
     ],
     "parentLabel": "Date, time & region"
@@ -4282,43 +4281,18 @@
     "section": "timeFormat",
     "label": "Time",
     "tabIndex": 1,
-    "category": "Time & weather",
+    "category": "Date & time",
     "keywords": [
       "24hour",
-      "climate",
       "clock",
       "date",
       "date,",
-      "forecast",
       "format",
       "region",
-      "temperature",
-      "time",
-      "weather"
+      "time"
     ],
     "parentLabel": "Date, time & region",
     "icon": "schedule"
-  },
-  {
-    "section": "weather",
-    "label": "Time & weather",
-    "tabIndex": 1,
-    "category": "Time & weather",
-    "keywords": [
-      "climate",
-      "clock",
-      "date",
-      "date,",
-      "forecast",
-      "location",
-      "region",
-      "temperature",
-      "time",
-      "units",
-      "weather"
-    ],
-    "parentLabel": "Date, time & region",
-    "icon": "partly_cloudy_day"
   },
   {
     "section": "_tab_2",
@@ -4583,6 +4557,31 @@
     ],
     "parentLabel": "Bar",
     "conditionKey": "islandEnabled"
+  },
+  {
+    "section": "barAvoidNotch",
+    "label": "Clear camera notch",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [
+      "apple",
+      "asahi",
+      "bar",
+      "camera",
+      "center",
+      "clear",
+      "cutout",
+      "exclusive",
+      "general",
+      "macbook",
+      "notch",
+      "panel",
+      "statusbar",
+      "taskbar",
+      "topbar"
+    ],
+    "parentLabel": "Bar",
+    "conditionKey": "notchDisplay"
   },
   {
     "section": "barMouseClickAction",
@@ -5044,7 +5043,6 @@
       "topbar"
     ],
     "parentLabel": "Bar",
-    "icon": "restart_alt",
     "description": "Comma-separated plugin or IPC source IDs that never show here",
     "conditionKey": "islandEnabled"
   },
@@ -7055,22 +7053,23 @@
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
-      "accent",
       "appearance",
       "bar",
       "battery",
+      "charging",
       "color",
       "colour",
       "green",
       "hue",
       "island",
       "level",
+      "low",
       "meter",
       "panel",
+      "primary",
       "red",
       "statusbar",
       "taskbar",
-      "theme",
       "tint",
       "topbar"
     ],
@@ -7567,8 +7566,30 @@
     "parentLabel": "Bar"
   },
   {
+    "section": "barOpacity",
+    "label": "Override",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [
+      "appearance",
+      "bar",
+      "interface",
+      "island",
+      "opacity",
+      "override",
+      "panel",
+      "statusbar",
+      "style",
+      "taskbar",
+      "topbar",
+      "transparency"
+    ],
+    "parentLabel": "Bar",
+    "description": "Opacity"
+  },
+  {
     "section": "frameSurfaceOpacity",
-    "label": "Opacity",
+    "label": "Override",
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
@@ -7586,7 +7607,7 @@
       "transparency"
     ],
     "parentLabel": "Bar",
-    "description": "Override",
+    "description": "Opacity",
     "conditionKey": "frameEnabled"
   },
   {
@@ -8158,7 +8179,6 @@
       "wireless"
     ],
     "parentLabel": "Network",
-    "icon": "login",
     "conditionKey": "networkAvailable"
   },
   {
@@ -8617,7 +8637,6 @@
       "start menu",
       "uwsm"
     ],
-    "icon": "restart_alt",
     "description": "Added in front of every app launch command"
   },
   {
@@ -9501,6 +9520,46 @@
     "parentLabel": "Security"
   },
   {
+    "section": "lockScreenBlurStrength",
+    "label": "Background blur",
+    "tabIndex": 11,
+    "category": "Lock screen",
+    "keywords": [
+      "background",
+      "blur",
+      "lock",
+      "lockscreen",
+      "login",
+      "password",
+      "screen",
+      "security",
+      "strength",
+      "wallpaper"
+    ],
+    "parentLabel": "Security"
+  },
+  {
+    "section": "lockScreenScrimOpacity",
+    "label": "Background dim",
+    "tabIndex": 11,
+    "category": "Lock screen",
+    "keywords": [
+      "background",
+      "darken",
+      "dim",
+      "lock",
+      "lockscreen",
+      "login",
+      "opacity",
+      "password",
+      "screen",
+      "scrim",
+      "security",
+      "wallpaper"
+    ],
+    "parentLabel": "Security"
+  },
+  {
     "section": "lockBehavior",
     "label": "Behavior",
     "tabIndex": 11,
@@ -9522,12 +9581,45 @@
     "icon": "lock"
   },
   {
+    "section": "lockScreenBlurInactiveBackground",
+    "label": "Blur wallpaper on inactive monitors",
+    "tabIndex": 11,
+    "category": "Lock screen",
+    "keywords": [
+      "background",
+      "bg",
+      "blur",
+      "blurred",
+      "burn",
+      "desktop",
+      "disable",
+      "display",
+      "image",
+      "inactive",
+      "lock",
+      "lockscreen",
+      "login",
+      "monitors",
+      "oled",
+      "password",
+      "picture",
+      "protection",
+      "screen",
+      "security",
+      "show",
+      "solid",
+      "wallpaper"
+    ],
+    "parentLabel": "Security",
+    "description": "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection."
+  },
+  {
     "section": "lockDisplay",
     "label": "Displays",
     "tabIndex": 11,
     "category": "Lock screen",
     "keywords": [
-      "color",
+      "blur",
       "display",
       "displays",
       "inactive",
@@ -9536,13 +9628,13 @@
       "login",
       "monitor",
       "monitors",
-      "oled",
       "output",
       "outputs",
       "password",
       "screen",
       "screens",
-      "security"
+      "security",
+      "wallpaper"
     ],
     "parentLabel": "Security",
     "icon": "monitor"
@@ -10012,7 +10104,8 @@
       "physics",
       "slide",
       "spring"
-    ]
+    ],
+    "conditionKey": "shellMotionEnabled"
   },
   {
     "section": "enableRippleEffects",
@@ -10027,7 +10120,8 @@
       "material",
       "motion",
       "ripple"
-    ]
+    ],
+    "conditionKey": "shellMotionEnabled"
   },
   {
     "section": "animations",
@@ -10063,7 +10157,8 @@
       "overshoot",
       "physics",
       "spring"
-    ]
+    ],
+    "conditionKey": "shellMotionEnabled"
   },
   {
     "section": "soundLogin",
@@ -10410,8 +10505,7 @@
       "unison",
       "youtube music"
     ],
-    "parentLabel": "Sound & media",
-    "icon": "restart_alt"
+    "parentLabel": "Sound & media"
   },
   {
     "section": "_tab_16",
@@ -10787,8 +10881,7 @@
       "screen",
       "show",
       "wifi"
-    ],
-    "icon": "volume_up"
+    ]
   },
   {
     "section": "osdTouchpadEnabled",
@@ -11031,6 +11124,22 @@
     "parentLabel": "System & integrations"
   },
   {
+    "section": "systemUpdaterHomebrew",
+    "label": "Include Homebrew updates",
+    "tabIndex": 20,
+    "category": "Software updates",
+    "keywords": [
+      "brew",
+      "homebrew",
+      "include",
+      "integrations",
+      "software",
+      "system",
+      "updates"
+    ],
+    "parentLabel": "System & integrations"
+  },
+  {
     "section": "systemUpdaterNotifyMin",
     "label": "Notify at most",
     "tabIndex": 20,
@@ -11072,24 +11181,6 @@
     ],
     "parentLabel": "System & integrations",
     "description": "Checks in the background at the check interval. Notifies only when the count grows."
-  },
-  {
-    "section": "systemUpdater",
-    "label": "Options",
-    "tabIndex": 20,
-    "category": "Software updates",
-    "keywords": [
-      "frequency",
-      "integrations",
-      "interval",
-      "options",
-      "poll",
-      "software",
-      "system",
-      "updates"
-    ],
-    "parentLabel": "System & integrations",
-    "icon": "tune"
   },
   {
     "section": "systemUpdaterPauseOnBattery",
@@ -11167,23 +11258,6 @@
     "icon": "system_update_alt",
     "parentLabel": "System & integrations",
     "description": "DMS and system updates"
-  },
-  {
-    "section": "softwareUpdatesSystem",
-    "label": "System packages",
-    "tabIndex": 20,
-    "category": "Software updates",
-    "keywords": [
-      "aur",
-      "flatpak",
-      "integrations",
-      "packages",
-      "software",
-      "system",
-      "updates"
-    ],
-    "parentLabel": "System & integrations",
-    "icon": "inventory_2"
   },
   {
     "section": "systemUpdaterCustomCommand",
@@ -11834,6 +11908,14 @@
     "optionFile": "MusicOptions.qml"
   },
   {
+    "section": "barWidgetOption:ClockOptions.qml:9",
+    "label": "Add",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
+  },
+  {
     "section": "barWidgetOption:KeyboardLayoutOptions.qml:4",
     "label": "Add",
     "tabIndex": 22,
@@ -11842,7 +11924,15 @@
     "optionFile": "KeyboardLayoutOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:12",
+    "section": "barWidgetOption:ClockOptions.qml:11",
+    "label": "Add time zone",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:13",
     "label": "Advanced",
     "tabIndex": 22,
     "keywords": [],
@@ -11864,6 +11954,14 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:SystemMonitorOptions.qml:3",
+    "label": "Appearance",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "SystemMonitorOptions.qml"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:8",
@@ -11919,15 +12017,7 @@
     "description": "Add, reorder, configure"
   },
   {
-    "section": "barWidgetOption:BatteryOptions.qml:8",
-    "label": "Battery",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:BatteryOptions.qml:7",
+    "section": "barWidgetOption:BatteryOptions.qml:11",
     "label": "Battery style",
     "tabIndex": 22,
     "keywords": [],
@@ -12039,6 +12129,14 @@
     "optionFile": "IslandOptions.qml"
   },
   {
+    "section": "barWidgetOption:BatteryOptions.qml:1",
+    "label": "Color",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BatteryOptions.qml"
+  },
+  {
     "section": "barWidgetOption:AppsDockOptions.qml:14",
     "label": "Color override",
     "tabIndex": 22,
@@ -12093,14 +12191,6 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "KeyboardLayoutOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:NetworkMonitorOptions.qml:2",
-    "label": "Compact mode",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "NetworkMonitorOptions.qml"
   },
   {
     "section": "barWidgetOption:RunningAppsOptions.qml:1",
@@ -12159,14 +12249,6 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:RunningAppsOptions.qml:3",
-    "label": "Current workspace",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "RunningAppsOptions.qml"
-  },
-  {
     "section": "barWidgetOption:AppsDockOptions.qml:13",
     "label": "Custom",
     "tabIndex": 22,
@@ -12223,15 +12305,23 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:SystemMonitorOptions.qml:7",
-    "label": "Disk usage format",
+    "section": "barWidgetOption:ClockOptions.qml:7",
+    "label": "Date & time",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemMonitorOptions.qml"
+    "optionFile": "ClockOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:17",
+    "section": "barWidgetOption:BatteryOptions.qml:12",
+    "label": "Direction",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BatteryOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:18",
     "label": "Don't dim unfocused apps",
     "tabIndex": 22,
     "keywords": [],
@@ -12239,7 +12329,7 @@
     "optionFile": "WorkspaceSwitcherOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:22",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:23",
     "label": "Drag to reorder",
     "tabIndex": 22,
     "keywords": [],
@@ -12253,6 +12343,22 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "MusicOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:BatteryOptions.qml:5",
+    "label": "Entries",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BatteryOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:SystemMonitorOptions.qml:1",
+    "label": "Entries",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "SystemMonitorOptions.qml"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:53",
@@ -12287,28 +12393,12 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:18",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:19",
     "label": "Follow display focus",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:SystemMonitorOptions.qml:1",
-    "label": "Force padding",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "SystemMonitorOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:SystemMonitorOptions.qml:4",
-    "label": "GPU",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "SystemMonitorOptions.qml"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:1",
@@ -12319,7 +12409,7 @@
     "optionFile": "WorkspaceSwitcherOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:14",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:15",
     "label": "Group apps",
     "tabIndex": 22,
     "keywords": [],
@@ -12343,7 +12433,7 @@
     "optionFile": "RunningAppsOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:15",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:16",
     "label": "Group on active workspace",
     "tabIndex": 22,
     "keywords": [],
@@ -12367,14 +12457,6 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:NetworkMonitorOptions.qml:1",
-    "label": "Hide when idle",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "NetworkMonitorOptions.qml"
-  },
-  {
     "section": "barWidgetOption:NotificationButtonOptions.qml:1",
     "label": "Hide when no notifications",
     "tabIndex": 22,
@@ -12391,7 +12473,7 @@
     "optionFile": "SystemUpdateOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:16",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:17",
     "label": "Highlight focused app",
     "tabIndex": 22,
     "keywords": [],
@@ -12536,6 +12618,14 @@
     "optionFile": "IslandOptions.qml"
   },
   {
+    "section": "barWidgetOption:SystemMonitorOptions.qml:5",
+    "label": "Label",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "SystemMonitorOptions.qml"
+  },
+  {
     "section": "barWidgetOption:KeyboardLayoutOptions.qml:3",
     "label": "Label overrides",
     "tabIndex": 22,
@@ -12566,6 +12656,14 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:BatteryOptions.qml:4",
+    "label": "Low threshold",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BatteryOptions.qml"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:26",
@@ -12656,7 +12754,7 @@
     "optionFile": "PrivacyOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:13",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:14",
     "label": "Minimum workspaces",
     "tabIndex": 22,
     "keywords": [],
@@ -12672,15 +12770,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:SystemMonitorOptions.qml:5",
-    "label": "Mount",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "SystemMonitorOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:19",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:20",
     "label": "Move workspace to this display",
     "tabIndex": 22,
     "keywords": [],
@@ -12702,6 +12792,14 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "KeyboardLayoutOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:ClockOptions.qml:10",
+    "label": "No tooltip time zones",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:11",
@@ -12728,7 +12826,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:BatteryOptions.qml:2",
+    "section": "barWidgetOption:BatteryOptions.qml:7",
     "label": "Only on battery",
     "tabIndex": 22,
     "keywords": [],
@@ -12816,12 +12914,36 @@
     "optionFile": "IslandOptions.qml"
   },
   {
+    "section": "barWidgetOption:BatteryOptions.qml:13",
+    "label": "Popout",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BatteryOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:SystemMonitorOptions.qml:6",
+    "label": "Popout",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "SystemMonitorOptions.qml"
+  },
+  {
     "section": "barWidgetOption:IslandOptions.qml:13",
     "label": "Power menu",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:BatteryOptions.qml:15",
+    "label": "Power profile",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BatteryOptions.qml"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:40",
@@ -12832,7 +12954,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:21",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:22",
     "label": "Reverse scroll direction",
     "tabIndex": 22,
     "keywords": [],
@@ -12864,7 +12986,7 @@
     "optionFile": "MusicOptions.qml"
   },
   {
-    "section": "barWidgetOption:BatteryOptions.qml:6",
+    "section": "barWidgetOption:BatteryOptions.qml:2",
     "label": "Scroll wheel",
     "tabIndex": 22,
     "keywords": [],
@@ -12896,7 +13018,7 @@
     "optionFile": "RunningAppsOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:20",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:21",
     "label": "Scroll wheel",
     "tabIndex": 22,
     "keywords": [],
@@ -12912,6 +13034,22 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
+    "section": "barWidgetOption:BatteryOptions.qml:3",
+    "label": "Separator",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BatteryOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:SystemMonitorOptions.qml:2",
+    "label": "Separator",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "SystemMonitorOptions.qml"
+  },
+  {
     "section": "barWidgetOption:AppsDockOptions.qml:11",
     "label": "Show",
     "tabIndex": 22,
@@ -12920,7 +13058,7 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:23",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:24",
     "label": "Show all tags",
     "tabIndex": 22,
     "keywords": [],
@@ -12952,7 +13090,7 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:BatteryOptions.qml:4",
+    "section": "barWidgetOption:BatteryOptions.qml:9",
     "label": "Show charge rate",
     "tabIndex": 22,
     "keywords": [],
@@ -12960,12 +13098,20 @@
     "optionFile": "BatteryOptions.qml"
   },
   {
-    "section": "barWidgetOption:BatteryOptions.qml:5",
+    "section": "barWidgetOption:BatteryOptions.qml:10",
     "label": "Show discharge rate",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "BatteryOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:11",
+    "label": "Show empty workspaces",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "WorkspaceSwitcherOptions.qml"
   },
   {
     "section": "barWidgetOption:FocusedWindowOptions.qml:3",
@@ -12984,22 +13130,6 @@
     "optionFile": "KeyboardLayoutOptions.qml"
   },
   {
-    "section": "barWidgetOption:SystemMonitorOptions.qml:3",
-    "label": "Show in GB",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "SystemMonitorOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:SystemMonitorOptions.qml:6",
-    "label": "Show mount path",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "SystemMonitorOptions.qml"
-  },
-  {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:10",
     "label": "Show occupied only",
     "tabIndex": 22,
@@ -13008,7 +13138,7 @@
     "optionFile": "WorkspaceSwitcherOptions.qml"
   },
   {
-    "section": "barWidgetOption:BatteryOptions.qml:1",
+    "section": "barWidgetOption:BatteryOptions.qml:6",
     "label": "Show percentage",
     "tabIndex": 22,
     "keywords": [],
@@ -13016,7 +13146,7 @@
     "optionFile": "BatteryOptions.qml"
   },
   {
-    "section": "barWidgetOption:BatteryOptions.qml:3",
+    "section": "barWidgetOption:BatteryOptions.qml:8",
     "label": "Show remaining time",
     "tabIndex": 22,
     "keywords": [],
@@ -13032,20 +13162,12 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:11",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:12",
     "label": "Show scratchpads",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:SystemMonitorOptions.qml:2",
-    "label": "Show swap",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "SystemMonitorOptions.qml"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:3",
@@ -13176,12 +13298,28 @@
     "optionFile": "IslandOptions.qml"
   },
   {
+    "section": "barWidgetOption:BatteryOptions.qml:14",
+    "label": "Style",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BatteryOptions.qml"
+  },
+  {
     "section": "barWidgetOption:MusicOptions.qml:1",
     "label": "Style",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "MusicOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:SystemMonitorOptions.qml:4",
+    "label": "Style",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "SystemMonitorOptions.qml"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:2",
@@ -13198,14 +13336,6 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:ClockOptions.qml:7",
-    "label": "Time & weather",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
   },
   {
     "section": "barWidgetOption:SystemTrayOptions.qml:7",
@@ -13230,6 +13360,14 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "MusicOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:ClockOptions.qml:8",
+    "label": "Tooltip time zones",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:18",
@@ -13312,7 +13450,15 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "clipboardRememberTypeFilter",
+    "section": "barWidgetOption:RunningAppsOptions.qml:3",
+    "label": "Workspaces",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "RunningAppsOptions.qml"
+  },
+  {
+    "section": "clipboardAdvanced",
     "label": "Advanced",
     "tabIndex": 23,
     "category": "Clipboard",
@@ -13373,7 +13519,7 @@
     "conditionKey": "dmsConnected"
   },
   {
-    "section": "clipboardClickToPaste",
+    "section": "clipboardBehavior",
     "label": "Behavior",
     "tabIndex": 23,
     "category": "Clipboard",
@@ -13411,6 +13557,25 @@
     "conditionKey": "dmsConnected"
   },
   {
+    "section": "clipboardClickToPaste",
+    "label": "Click to paste",
+    "tabIndex": 23,
+    "category": "Clipboard",
+    "keywords": [
+      "behavior",
+      "click",
+      "clipboard",
+      "cliphist",
+      "copy",
+      "history",
+      "integrations",
+      "paste",
+      "system"
+    ],
+    "parentLabel": "System & integrations",
+    "conditionKey": "dmsConnected"
+  },
+  {
     "section": "_tab_23",
     "label": "Clipboard",
     "tabIndex": 23,
@@ -13433,6 +13598,28 @@
     "conditionKey": "dmsConnected"
   },
   {
+    "section": "disabled",
+    "label": "Enabled",
+    "tabIndex": 23,
+    "category": "Clipboard",
+    "keywords": [
+      "clipboard",
+      "cliphist",
+      "copy",
+      "disable",
+      "disk",
+      "enable",
+      "enabled",
+      "history",
+      "integrations",
+      "paste",
+      "persistence",
+      "system"
+    ],
+    "parentLabel": "System & integrations",
+    "conditionKey": "dmsConnected"
+  },
+  {
     "section": "clipboardEnterToPaste",
     "label": "Enter to paste",
     "tabIndex": 23,
@@ -13452,7 +13639,7 @@
     "conditionKey": "dmsConnected"
   },
   {
-    "section": "disabled",
+    "section": "clipboardHistory",
     "label": "History",
     "tabIndex": 23,
     "category": "Clipboard",
@@ -13535,6 +13722,27 @@
     "conditionKey": "dmsConnected"
   },
   {
+    "section": "clipboardRememberTypeFilter",
+    "label": "Remember type filter",
+    "tabIndex": 23,
+    "category": "Clipboard",
+    "keywords": [
+      "behavior",
+      "clipboard",
+      "cliphist",
+      "copy",
+      "filter",
+      "history",
+      "integrations",
+      "paste",
+      "remember",
+      "system",
+      "type"
+    ],
+    "parentLabel": "System & integrations",
+    "conditionKey": "dmsConnected"
+  },
+  {
     "section": "clipboardSize",
     "label": "Size",
     "tabIndex": 23,
@@ -13604,7 +13812,34 @@
     "conditionKey": "dmsConnected"
   },
   {
-    "section": "displaySnapToEdge",
+    "section": "displayHyprland10Bit",
+    "label": "10-bit color",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "bit",
+      "color",
+      "colour",
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "hue",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "resolution",
+      "screen",
+      "screens",
+      "setup",
+      "tint"
+    ],
+    "parentLabel": "Displays",
+    "conditionKey": "isHyprland"
+  },
+  {
+    "section": "displayArrangement",
     "label": "Arrangement",
     "tabIndex": 24,
     "category": "Configuration",
@@ -13614,24 +13849,70 @@
       "configuration",
       "configure",
       "displays",
-      "dragged",
-      "edges",
-      "line",
       "monitor",
       "monitors",
-      "neighboring",
       "output",
       "outputs",
-      "overlapping",
+      "resolution",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays",
+    "icon": "monitor"
+  },
+  {
+    "section": "displayProfileAutoSelect",
+    "label": "Auto",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "applies",
+      "auto",
+      "config",
+      "configuration",
+      "configure",
+      "connected",
+      "displays",
+      "matches",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "profile",
+      "resolution",
+      "saved",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays",
+    "description": "Applies the saved profile that matches the connected displays"
+  },
+  {
+    "section": "displayNiriCenterColumn",
+    "label": "Center single column",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "center",
+      "column",
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
       "resolution",
       "screen",
       "screens",
       "setup",
-      "without"
+      "single"
     ],
     "parentLabel": "Displays",
-    "icon": "monitor",
-    "description": "Dragged displays line up with neighboring edges without overlapping"
+    "conditionKey": "isNiri"
   },
   {
     "section": "_tab_24",
@@ -13660,6 +13941,151 @@
     "description": "Arrangement, resolution, scale, profiles"
   },
   {
+    "section": "displayHyprlandDisabled",
+    "label": "Disable output",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "disable",
+      "displays",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "resolution",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays",
+    "conditionKey": "isHyprland"
+  },
+  {
+    "section": "displayNiriDisabled",
+    "label": "Disable output",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "disable",
+      "displays",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "resolution",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays",
+    "conditionKey": "isNiri"
+  },
+  {
+    "section": "displayNiriFocusAtStartup",
+    "label": "Focus at startup",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "focus",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "resolution",
+      "screen",
+      "screens",
+      "setup",
+      "startup"
+    ],
+    "parentLabel": "Displays",
+    "conditionKey": "isNiri"
+  },
+  {
+    "section": "displayNiriHotCorners",
+    "label": "Hot corners",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "corners",
+      "displays",
+      "hot",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "radius",
+      "resolution",
+      "round",
+      "rounded",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays",
+    "conditionKey": "isNiri"
+  },
+  {
+    "section": "displayNiriLayout",
+    "label": "Layout overrides",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "layout",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "overrides",
+      "resolution",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays",
+    "conditionKey": "isNiri"
+  },
+  {
+    "section": "displayHyprlandMirror",
+    "label": "Mirror display",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "display",
+      "displays",
+      "mirror",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "resolution",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays",
+    "conditionKey": "isHyprland"
+  },
+  {
     "section": "displayNameMode",
     "label": "Name format",
     "tabIndex": 24,
@@ -13684,33 +14110,124 @@
     "conditionKey": "isMango"
   },
   {
-    "section": "displayProfileAutoSelect",
+    "section": "displayProfileList",
     "label": "Profiles",
     "tabIndex": 24,
     "category": "Configuration",
     "keywords": [
-      "applies",
       "config",
       "configuration",
       "configure",
       "connected",
       "displays",
-      "matches",
       "monitor",
       "monitors",
       "output",
       "outputs",
-      "profile",
       "profiles",
       "resolution",
-      "saved",
       "screen",
       "screens",
       "setup"
     ],
     "parentLabel": "Displays",
     "icon": "tune",
-    "description": "Applies the saved profile that matches the connected displays"
+    "description": "Connected"
+  },
+  {
+    "section": "displayOutputMode",
+    "label": "Resolution & refresh",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "refresh",
+      "resolution",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays"
+  },
+  {
+    "section": "displayOutputScale",
+    "label": "Scale",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "resolution",
+      "scale",
+      "screen",
+      "screens",
+      "setup"
+    ],
+    "parentLabel": "Displays"
+  },
+  {
+    "section": "displaySnapToEdge",
+    "label": "Snap",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "dragged",
+      "edges",
+      "line",
+      "monitor",
+      "monitors",
+      "neighboring",
+      "output",
+      "outputs",
+      "overlapping",
+      "resolution",
+      "screen",
+      "screens",
+      "setup",
+      "snap",
+      "without"
+    ],
+    "parentLabel": "Displays",
+    "description": "Dragged displays line up with neighboring edges without overlapping"
+  },
+  {
+    "section": "displayOutputTransform",
+    "label": "Transform",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "config",
+      "configuration",
+      "configure",
+      "displays",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "resolution",
+      "screen",
+      "screens",
+      "setup",
+      "transform"
+    ],
+    "parentLabel": "Displays"
   },
   {
     "section": "displayContrast",
@@ -13803,7 +14320,7 @@
   },
   {
     "section": "displayGamma",
-    "label": "Gamma control",
+    "label": "Gamma",
     "tabIndex": 25,
     "category": "Gamma control",
     "keywords": [
@@ -13829,18 +14346,18 @@
     "parentLabel": "Displays"
   },
   {
-    "section": "nightModeTemperature",
+    "section": "_tab_25",
     "label": "Gamma control",
     "tabIndex": 25,
     "category": "Gamma control",
     "keywords": [
       "blue light",
-      "color",
       "color temperature",
+      "contrast",
       "control",
       "displays",
       "gamma",
-      "kelvin",
+      "mode",
       "monitor",
       "monitors",
       "night",
@@ -13850,38 +14367,11 @@
       "redshift",
       "resolution",
       "screen",
-      "screens",
-      "temperature",
-      "warm"
+      "screens"
     ],
-    "parentLabel": "Displays"
-  },
-  {
-    "section": "nightModeTransitionMinutes",
-    "label": "Gamma control",
-    "tabIndex": 25,
-    "category": "Gamma control",
-    "keywords": [
-      "blue light",
-      "color temperature",
-      "control",
-      "displays",
-      "duration",
-      "fade",
-      "gamma",
-      "monitor",
-      "monitors",
-      "night",
-      "night light",
-      "output",
-      "outputs",
-      "redshift",
-      "resolution",
-      "screen",
-      "screens",
-      "transition"
-    ],
-    "parentLabel": "Displays"
+    "icon": "brightness_6",
+    "parentLabel": "Displays",
+    "description": "Night mode, gamma, contrast"
   },
   {
     "section": "nightModeExceptions",
@@ -13919,6 +14409,64 @@
     "parentLabel": "Displays",
     "icon": "settings_night_sight",
     "description": "Pause night mode while one of these apps has focus"
+  },
+  {
+    "section": "nightModeTemperature",
+    "label": "Night temperature",
+    "tabIndex": 25,
+    "category": "Gamma control",
+    "keywords": [
+      "blue light",
+      "celsius",
+      "color",
+      "color temperature",
+      "control",
+      "displays",
+      "fahrenheit",
+      "gamma",
+      "kelvin",
+      "monitor",
+      "monitors",
+      "night",
+      "night light",
+      "output",
+      "outputs",
+      "redshift",
+      "resolution",
+      "screen",
+      "screens",
+      "temp",
+      "temperature",
+      "warm"
+    ],
+    "parentLabel": "Displays"
+  },
+  {
+    "section": "nightModeTransitionMinutes",
+    "label": "Transition duration",
+    "tabIndex": 25,
+    "category": "Gamma control",
+    "keywords": [
+      "blue light",
+      "color temperature",
+      "control",
+      "displays",
+      "duration",
+      "fade",
+      "gamma",
+      "monitor",
+      "monitors",
+      "night",
+      "night light",
+      "output",
+      "outputs",
+      "redshift",
+      "resolution",
+      "screen",
+      "screens",
+      "transition"
+    ],
+    "parentLabel": "Displays"
   },
   {
     "section": "_tab_26",
@@ -14221,7 +14769,7 @@
     "parentLabel": "Sound & media"
   },
   {
-    "section": "locale",
+    "section": "localeGeneral",
     "label": "General",
     "tabIndex": 30,
     "category": "Locale",
@@ -14236,6 +14784,21 @@
     ],
     "parentLabel": "Date, time & region",
     "icon": "language"
+  },
+  {
+    "section": "locale",
+    "label": "Language",
+    "tabIndex": 30,
+    "category": "Locale",
+    "keywords": [
+      "country",
+      "date,",
+      "language",
+      "locale",
+      "region",
+      "time"
+    ],
+    "parentLabel": "Date, time & region"
   },
   {
     "section": "_tab_30",
@@ -14309,7 +14872,6 @@
       "wallpaper"
     ],
     "parentLabel": "Security",
-    "icon": "wallpaper",
     "conditionKey": "greeterAvailable"
   },
   {
@@ -14514,7 +15076,7 @@
     "conditionKey": "greeterAvailable"
   },
   {
-    "section": "muxType",
+    "section": "muxGeneral",
     "label": "General",
     "tabIndex": 32,
     "category": "Multiplexers",
@@ -14583,7 +15145,7 @@
     "description": "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/)."
   },
   {
-    "section": "muxUseCustomCommand",
+    "section": "muxTerminal",
     "label": "Terminal",
     "tabIndex": 32,
     "category": "Multiplexers",
@@ -14607,6 +15169,45 @@
     "parentLabel": "System & integrations",
     "icon": "desktop_windows",
     "description": "The custom command used when attaching to sessions (receives the session name as the first argument)"
+  },
+  {
+    "section": "muxType",
+    "label": "Type",
+    "tabIndex": 32,
+    "category": "Multiplexers",
+    "keywords": [
+      "backend",
+      "herdr",
+      "integrations",
+      "multiplexer",
+      "multiplexers",
+      "mux",
+      "system",
+      "terminal",
+      "tmux",
+      "type",
+      "zellij"
+    ],
+    "parentLabel": "System & integrations"
+  },
+  {
+    "section": "muxUseCustomCommand",
+    "label": "Use custom command",
+    "tabIndex": 32,
+    "category": "Multiplexers",
+    "keywords": [
+      "command",
+      "custom",
+      "integrations",
+      "multiplexers",
+      "mux",
+      "override",
+      "system",
+      "terminal",
+      "tmux",
+      "zellij"
+    ],
+    "parentLabel": "System & integrations"
   },
   {
     "section": "_tab_34",
@@ -15917,6 +16518,29 @@
     "conditionKey": "layoutCapable"
   },
   {
+    "section": "niriLayoutTransparentBackdrop",
+    "label": "Transparent fullscreen backdrop",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "backdrop",
+      "background",
+      "behind",
+      "fullscreen",
+      "integrations",
+      "niri",
+      "semi",
+      "show",
+      "system",
+      "transparency",
+      "transparent",
+      "what",
+      "windows"
+    ],
+    "description": "Semi-transparent fullscreen windows show what is behind them",
+    "conditionKey": "isNiri"
+  },
+  {
     "section": "hyprlandEffects",
     "label": "Visual effects",
     "tabIndex": 37,
@@ -16978,8 +17602,7 @@
       "taskbar",
       "topbar"
     ],
-    "parentLabel": "Bar",
-    "icon": "refresh"
+    "parentLabel": "Bar"
   },
   {
     "section": "dashWeatherSettings",
@@ -17146,6 +17769,68 @@
     "conditionKey": "pointerCapable"
   },
   {
+    "section": "niriTabletLeftHanded",
+    "label": "Left-handed",
+    "tabIndex": 44,
+    "category": "Mouse & touchpad",
+    "keywords": [
+      "drawing",
+      "handed",
+      "input",
+      "left",
+      "mouse",
+      "pen",
+      "rotate",
+      "stylus",
+      "tablet",
+      "touchpad"
+    ],
+    "parentLabel": "Input",
+    "conditionKey": "isNiri"
+  },
+  {
+    "section": "niriTabletMapToFocusedWindow",
+    "label": "Map to focused window",
+    "tabIndex": 44,
+    "category": "Mouse & touchpad",
+    "keywords": [
+      "drawing",
+      "focus",
+      "focused",
+      "input",
+      "map",
+      "mouse",
+      "pen",
+      "stylus",
+      "tablet",
+      "touchpad",
+      "window"
+    ],
+    "parentLabel": "Input",
+    "conditionKey": "isNiri"
+  },
+  {
+    "section": "niriTabletMapToOutput",
+    "label": "Map to output",
+    "tabIndex": 44,
+    "category": "Mouse & touchpad",
+    "keywords": [
+      "display",
+      "drawing",
+      "input",
+      "map",
+      "monitor",
+      "mouse",
+      "output",
+      "pen",
+      "stylus",
+      "tablet",
+      "touchpad"
+    ],
+    "parentLabel": "Input",
+    "conditionKey": "isNiri"
+  },
+  {
     "section": "mouseMiddleEmulation",
     "label": "Middle click emulation",
     "tabIndex": 44,
@@ -17176,6 +17861,30 @@
     ],
     "parentLabel": "Input",
     "conditionKey": "pointerCapable"
+  },
+  {
+    "section": "niriFocusFollowsMouseOutputsOnly",
+    "label": "Monitors only",
+    "tabIndex": 44,
+    "category": "Mouse & touchpad",
+    "keywords": [
+      "between",
+      "display",
+      "focus",
+      "follow",
+      "input",
+      "monitor",
+      "monitors",
+      "mouse",
+      "moves",
+      "output",
+      "pointer",
+      "touchpad",
+      "windows"
+    ],
+    "parentLabel": "Input",
+    "description": "Focus moves between monitors, not between windows",
+    "conditionKey": "isNiri"
   },
   {
     "section": "mouseSettings",
@@ -17397,7 +18106,7 @@
     ],
     "parentLabel": "Input",
     "icon": "stylus",
-    "conditionKey": "isHyprland"
+    "conditionKey": "isHyprlandOrNiri"
   },
   {
     "section": "hyprlandTabletEnabled",
@@ -17416,7 +18125,7 @@
       "touchpad"
     ],
     "parentLabel": "Input",
-    "conditionKey": "pointerCapable"
+    "conditionKey": "isHyprland"
   },
   {
     "section": "touchpadTapAndDrag",
@@ -18461,8 +19170,7 @@
       "sunset",
       "wallpaper"
     ],
-    "parentLabel": "Appearance",
-    "icon": "schedule"
+    "parentLabel": "Appearance"
   },
   {
     "section": "themeModeShareGammaSettings",
@@ -18534,8 +19242,7 @@
       "slideshow",
       "time"
     ],
-    "parentLabel": "Appearance",
-    "icon": "skip_previous"
+    "parentLabel": "Appearance"
   },
   {
     "section": "wallpaperCyclingFolder",
@@ -18900,8 +19607,7 @@
       "transparent",
       "widget"
     ],
-    "parentLabel": "Bar",
-    "icon": "SettingsUiState.selectedWidgetIcon"
+    "parentLabel": "Bar"
   },
   {
     "section": "mutedApps",
@@ -19012,8 +19718,25 @@
       "time",
       "weather"
     ],
-    "parentLabel": "Date, time & region",
-    "icon": "space_dashboard"
+    "parentLabel": "Date, time & region"
+  },
+  {
+    "section": "weather",
+    "label": "General",
+    "tabIndex": 56,
+    "category": "Weather",
+    "keywords": [
+      "climate",
+      "date,",
+      "enable",
+      "forecast",
+      "general",
+      "region",
+      "temperature",
+      "time",
+      "weather"
+    ],
+    "parentLabel": "Date, time & region"
   },
   {
     "section": "useFahrenheit",
@@ -19115,8 +19838,7 @@
       "time",
       "weather"
     ],
-    "parentLabel": "Date, time & region",
-    "icon": "restart_alt"
+    "parentLabel": "Date, time & region"
   },
   {
     "section": "windSpeedUnit",
@@ -19275,6 +19997,26 @@
     "parentLabel": "Dock"
   },
   {
+    "section": "dockOpacity",
+    "label": "Override",
+    "tabIndex": 58,
+    "category": "Appearance",
+    "keywords": [
+      "appearance",
+      "dock",
+      "interface",
+      "launcher bar",
+      "opacity",
+      "override",
+      "panel",
+      "style",
+      "taskbar",
+      "transparency"
+    ],
+    "parentLabel": "Dock",
+    "description": "Opacity"
+  },
+  {
     "section": "dockSpacing",
     "label": "Padding",
     "tabIndex": 58,
@@ -19371,6 +20113,26 @@
       "widget"
     ],
     "parentLabel": "Dock"
+  },
+  {
+    "section": "dockSurface",
+    "label": "Surface",
+    "tabIndex": 58,
+    "category": "Appearance",
+    "keywords": [
+      "appearance",
+      "background",
+      "dock",
+      "launcher bar",
+      "opacity",
+      "override",
+      "panel",
+      "surface",
+      "taskbar",
+      "transparency"
+    ],
+    "parentLabel": "Dock",
+    "icon": "opacity"
   },
   {
     "section": "dockVisualEffects",
@@ -19625,8 +20387,7 @@
       "user",
       "users"
     ],
-    "page": "user_accounts",
-    "icon": "edit"
+    "page": "user_accounts"
   },
   {
     "section": "_hub_user_accounts",
@@ -20158,7 +20919,6 @@
       "topbar"
     ],
     "parentLabel": "Bar",
-    "icon": "folder_open",
     "conditionKey": "dotEnabled"
   },
   {
@@ -20430,7 +21190,6 @@
       "topbar"
     ],
     "parentLabel": "Bar",
-    "icon": "restart_alt",
     "description": "Comma-separated plugin or IPC source IDs that never show here",
     "conditionKey": "dotEnabled"
   },
@@ -21310,8 +22069,7 @@
       "release",
       "system"
     ],
-    "parentLabel": "System & integrations",
-    "icon": "cloud_off"
+    "parentLabel": "System & integrations"
   },
   {
     "section": "_hub_wellbeing",
@@ -21765,6 +22523,44 @@
     "parentLabel": "Appearance"
   },
   {
+    "section": "configProfileSwitchTransition",
+    "label": "Transition",
+    "tabIndex": 75,
+    "category": "Profiles",
+    "keywords": [
+      "animation",
+      "appearance",
+      "effect",
+      "fade",
+      "preset",
+      "profiles",
+      "setup",
+      "snapshot",
+      "switch",
+      "transition"
+    ],
+    "parentLabel": "Appearance"
+  },
+  {
+    "section": "configProfileSwitchDuration",
+    "label": "Transition duration",
+    "tabIndex": 75,
+    "category": "Profiles",
+    "keywords": [
+      "animation",
+      "appearance",
+      "duration",
+      "preset",
+      "profiles",
+      "setup",
+      "snapshot",
+      "speed",
+      "switch",
+      "transition"
+    ],
+    "parentLabel": "Appearance"
+  },
+  {
     "section": "_tab_78",
     "label": "Global shortcuts",
     "tabIndex": 78,
@@ -21942,8 +22738,7 @@
       "snip",
       "system"
     ],
-    "parentLabel": "System & integrations",
-    "icon": "folder_open"
+    "parentLabel": "System & integrations"
   },
   {
     "section": "screenshotFormat",

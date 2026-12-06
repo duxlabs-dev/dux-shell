@@ -116,6 +116,9 @@ QtObject {
     readonly property Component colorPickerTile: Component {
         ColorPickerTile {}
     }
+    readonly property Component screenshotTile: Component {
+        ScreenshotTile {}
+    }
     readonly property Component userTile: Component {
         UserTile {}
     }
@@ -186,6 +189,8 @@ QtObject {
             return diskUsageTile;
         case "colorPicker":
             return colorPickerTile;
+        case "screenshot":
+            return screenshotTile;
         case "user":
             return userTile;
         case "lock":
@@ -407,13 +412,13 @@ QtObject {
         },
         {
             "id": "battery",
-            "text": BatteryService.batteryAvailable || !PowerProfileWatcher.available ? I18n.tr("Battery") : I18n.tr("Power profile"),
+            "text": BatteryService.batteryAvailable || BatteryService.hasPeripherals || !PowerProfileWatcher.available ? I18n.tr("Battery") : I18n.tr("Power profile"),
             "description": I18n.tr("Battery and power management"),
             "icon": "battery_std",
             "type": "action",
             "category": "system",
-            "enabled": BatteryService.batteryAvailable || PowerProfileWatcher.available,
-            "warning": !BatteryService.batteryAvailable && !PowerProfileWatcher.available ? I18n.tr("No battery") : undefined
+            "enabled": BatteryService.batteryAvailable || BatteryService.hasPeripherals || PowerProfileWatcher.available,
+            "warning": !BatteryService.batteryAvailable && !BatteryService.hasPeripherals && !PowerProfileWatcher.available ? I18n.tr("No battery") : undefined
         },
         {
             "id": "diskUsage",
@@ -431,6 +436,15 @@ QtObject {
             "text": I18n.tr("Color Picker"),
             "description": I18n.tr("Choose colors from palette"),
             "icon": "palette",
+            "type": "action",
+            "category": "display",
+            "enabled": true
+        },
+        {
+            "id": "screenshot",
+            "text": I18n.tr("Screenshot"),
+            "description": I18n.tr("Capture screen, window, or region"),
+            "icon": "screenshot_region",
             "type": "action",
             "category": "display",
             "enabled": true

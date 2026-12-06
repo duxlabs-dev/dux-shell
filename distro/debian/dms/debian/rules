@@ -55,7 +55,7 @@ override_dh_auto_build:
 override_dh_auto_install:
 	install -Dm755 dms debian/dms/usr/bin/dms
 
-	mkdir -p debian/dms/usr/share/quickshell/dms debian/dms/usr/lib/systemd/user
+	mkdir -p debian/dms/usr/lib/systemd/user
 	# Ensure directory has correct version name for install step
 	SOURCE_DIR=$$(find . -maxdepth 1 -type d -name "DankMaterialShell-*" ! -name "DankMaterialShell-$(UPSTREAM_VERSION)" | head -n1); \
 	if [ -n "$$SOURCE_DIR" ]; then \
@@ -63,7 +63,6 @@ override_dh_auto_install:
 		mv "$$SOURCE_DIR" DankMaterialShell-$(UPSTREAM_VERSION); \
 	fi
 	if [ -d DankMaterialShell-$(UPSTREAM_VERSION) ]; then \
-		cp -rL DankMaterialShell-$(UPSTREAM_VERSION)/quickshell/* debian/dms/usr/share/quickshell/dms/; \
 		install -Dm644 DankMaterialShell-$(UPSTREAM_VERSION)/assets/systemd/dms.service debian/dms/usr/lib/systemd/user/dms.service; \
 		install -Dm644 DankMaterialShell-$(UPSTREAM_VERSION)/assets/dms-open.desktop debian/dms/usr/share/applications/dms-open.desktop; \
 		install -Dm644 DankMaterialShell-$(UPSTREAM_VERSION)/assets/dev.duxlabs.shell.desktop debian/dms/usr/share/applications/dev.duxlabs.shell.desktop; \
@@ -74,10 +73,6 @@ override_dh_auto_install:
 		echo "Contents of current directory:" && ls -la && \
 		exit 1; \
 	fi
-
-	rm -rf debian/dms/usr/share/quickshell/dms/core \
-		debian/dms/usr/share/quickshell/dms/distro \
-		debian/dms/usr/share/quickshell/dms/tests
 
 override_dh_auto_clean:
 	rm -f dms

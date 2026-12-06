@@ -67,6 +67,7 @@ Item {
         showPadding: root.workspaceOption("showWorkspacePadding")
         paddingCount: root.workspaceOption("workspacePaddingCount")
         showSpecial: root.workspaceOption("showSpecialWorkspaces")
+        showEmpty: root.workspaceOption("showEmptyWorkspaces")
         reverseScrolling: root.workspaceOption("reverseScrolling")
     }
 
@@ -646,7 +647,7 @@ Item {
                 fontSize: root.textSize
                 hovered: groupArea.containsMouse
                 meterStyle: root.controller.batteryStyle
-                levelColors: (root.controller.barConfig?.batteryColorMode ?? "theme") === "level"
+                colorMode: root.controller.barConfig?.batteryColorMode ?? SettingsData.barConfigDefault("batteryColorMode")
             }
 
             Grid {
@@ -1084,6 +1085,8 @@ Item {
                     "background": false
                 }, barWidget.entry)
                 spacerSize: barWidget.entry.size ?? 20
+                // Layout entries keep the bare widget id; the slot keeps repeated widgets apart, as on a bar.
+                instanceId: barWidget.entry.id + "_" + barWidget.slotIndex
                 occurrenceOrder: barWidget.slotIndex
                 components: barWidget.support?.factory.componentMap ?? null
                 axis: barWidget.support?.axis ?? null

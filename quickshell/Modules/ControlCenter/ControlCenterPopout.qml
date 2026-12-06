@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Services
@@ -63,6 +64,7 @@ DPopout {
     readonly property int gridColumns: Math.min(CcMetrics.gridColumns, gridColumnCap)
     readonly property real sheetContentWidth: CcMetrics.sheetWidthFor(gridColumns)
     readonly property real availableHeight: _maxPopupHeight(0)
+    readonly property real maxPopupHeight: _maxPopupHeight(_stripEdit ? CcMetrics.editOverflow : 0)
 
     function resizeYFor(height) {
         const overhang = dock.overhangFor(height);
@@ -73,6 +75,7 @@ DPopout {
     property var powerMenuModalLoader: null
 
     property string requestedWindow: ""
+    property string requestedScreenshotMode: ""
 
     function openSettings() {
         requestedWindow = "settings";
@@ -89,6 +92,17 @@ DPopout {
             return;
         requestedWindow = "colorPicker";
         close();
+    }
+
+    function openScreenshot(mode, keepOpen = false) {
+        const targetMode = mode || "region";
+        if (keepOpen) {
+            Quickshell.execDetached([Proc.dmsBin, "screenshot", targetMode]);
+            return;
+        }
+        requestedScreenshotMode = targetMode;
+        requestedWindow = "screenshot";
+        instantClose();
     }
 
     function completeWindowClose() {
@@ -119,6 +133,13 @@ DPopout {
             case "colorPicker":
                 root.colorPickerModal?.show();
                 break;
+            case "screenshot":
+                if (root.requestedScreenshotMode) {
+                    const mode = root.requestedScreenshotMode;
+                    root.requestedScreenshotMode = "";
+                    Quickshell.execDetached([Proc.dmsBin, "screenshot", mode]);
+                }
+                break;
             }
         }
     }
@@ -145,7 +166,7 @@ DPopout {
     popupWidth: sheetContentWidth
     // With the popover up, removing tiles stops shrinking the body at its minimum.
     readonly property real _editFloor: !dockFits && (contentLoader.item?.widgetPopoverOpen ?? false) ? CcMetrics.widgetPopoverMinHeight + CcMetrics.sheetPadding * 2 : CcMetrics.minHeight
-    popupHeight: Math.min(_maxPopupHeight(_stripEdit ? CcMetrics.editOverflow : 0), Math.max(_editFloor, contentLoader.item?.targetImplicitHeight ?? CcMetrics.minHeight))
+    popupHeight: Math.min(maxPopupHeight, Math.max(_editFloor, contentLoader.item?.targetImplicitHeight ?? CcMetrics.minHeight))
     triggerWidth: CcMetrics.triggerWidth
     positioning: ""
     screen: triggerScreen
@@ -179,6 +200,7 @@ DPopout {
             finishClose.cancel();
             openWindow.cancel();
             requestedWindow = "";
+            requestedScreenshotMode = "";
             expandedSection = pendingSection;
             pendingSection = "";
             Qt.callLater(() => contentLoader.item?.forceActiveFocus());

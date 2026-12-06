@@ -24,17 +24,6 @@ DPopout {
 
     function show() {
         open();
-
-        Qt.callLater(function () {
-            if (contentLoader.item) {
-                contentLoader.item.activeTab = activeTab;
-                contentLoader.item.resetState();
-            }
-            if (contentLoader.item?.searchField) {
-                contentLoader.item.searchField.text = "";
-                contentLoader.item.searchField.forceActiveFocus();
-            }
-        });
     }
 
     function releaseTextInputFocus() {
@@ -67,21 +56,16 @@ DPopout {
             releaseTextInputFocus();
             return;
         }
-        if (clipboardAvailable) {
-            if (Theme.isConnectedEffect) {
-                Qt.callLater(() => {
-                    if (root.shouldBeVisible) {
-                        ClipboardService.refresh();
-                    }
-                });
-            } else {
-                ClipboardService.refresh();
-            }
-        }
         Qt.callLater(function () {
+            if (!root.shouldBeVisible) {
+                return;
+            }
             if (contentLoader.item) {
                 contentLoader.item.activeTab = activeTab;
                 contentLoader.item.resetState();
+            }
+            if (root.clipboardAvailable) {
+                ClipboardService.refresh();
             }
             if (contentLoader.item?.searchField) {
                 contentLoader.item.searchField.text = "";

@@ -76,7 +76,7 @@ DFloatingWindow {
 
     objectName: "globalShortcutsModal"
     title: I18n.tr("Keyboard shortcuts")
-    minimumSize: Qt.size(Theme.dialogMaxWidth, heightWithin(dialogHeight, Theme.spacingXL * 2))
+    minimumSize: Qt.size(widthWithin(Theme.dialogMaxWidth, Theme.spacingXL * 2), heightWithin(dialogHeight, Theme.spacingXL * 2))
     maximumSize: minimumSize
     implicitWidth: minimumSize.width
     implicitHeight: minimumSize.height

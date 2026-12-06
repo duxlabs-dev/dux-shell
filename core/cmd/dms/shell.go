@@ -318,17 +318,17 @@ func ensureFontCache() {
 		return
 	}
 
-	output, err := exec.Command("fc-list", ":", "family").Output()
+	output, err := exec.Command("fc-list", "--format", fcListQtFormat).Output()
 	if err != nil || len(strings.TrimSpace(string(output))) == 0 {
 		log.Warnf("Font cache appears empty or corrupt, rebuilding...")
 		rebuildFontCache()
 		return
 	}
 
-	cacheFonts := strings.ToLower(string(output))
+	families := fontconfigFamilies(string(output))
 	var missing []string
 	for _, font := range fontsToCheck {
-		if !fontInCache(strings.ToLower(font), cacheFonts) {
+		if !fontInFcList(font, families) {
 			missing = append(missing, font)
 		}
 	}
@@ -339,15 +339,19 @@ func ensureFontCache() {
 	}
 }
 
-func fontInCache(target, cache string) bool {
-	for line := range strings.SplitSeq(cache, "\n") {
-		for fam := range strings.SplitSeq(strings.TrimSpace(line), ",") {
-			if strings.TrimSpace(fam) == target {
-				return true
+// Qt resolves a font by any of its family names, not only the one it lists for the current locale.
+func fontconfigFamilies(fcOutput string) map[string]bool {
+	families := parseQtFontFamilies(fcOutput)
+	for line := range strings.SplitSeq(fcOutput, "\n") {
+		names, _, _ := strings.Cut(line, "\t")
+		for name := range strings.SplitSeq(names, ",") {
+			if name == "" {
+				continue
 			}
+			families[strings.ToLower(name)] = true
 		}
 	}
-	return false
+	return families
 }
 
 func rebuildFontCache() {

@@ -10,10 +10,10 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-go/ipc"
+	tsapi "github.com/duxlabs-dev/dux-go/tailscale"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/models"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"tailscale.com/ipn/ipnstate"
 )
 
 type mockConn struct {
@@ -30,7 +30,7 @@ func (m *mockConn) SetWriteDeadline(t time.Time) error { return nil }
 func handlerTestManager() *Manager {
 	client := &mockClient{
 		watchFn: blockingWatch,
-		statusFn: func(ctx context.Context) (*ipnstate.Status, error) {
+		statusFn: func(ctx context.Context) (*tsapi.Status, error) {
 			return runningStatus(), nil
 		},
 	}
@@ -80,7 +80,7 @@ func TestHandleActions(t *testing.T) {
 func TestHandleAction_BackendError(t *testing.T) {
 	client := &mockClient{
 		watchFn:  blockingWatch,
-		statusFn: func(ctx context.Context) (*ipnstate.Status, error) { return runningStatus(), nil },
+		statusFn: func(ctx context.Context) (*tsapi.Status, error) { return runningStatus(), nil },
 		editPrefsFn: func(ctx context.Context, mp *maskedPrefs) error {
 			return fmt.Errorf("backend rejected edit")
 		},

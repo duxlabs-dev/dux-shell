@@ -284,9 +284,18 @@ Singleton {
         }
     }
 
+    // An open popout keeps its style, so a toggle closes what is shown.
+    function _prepareProcessList(x, y, width, section, screen) {
+        if (!processListPopout.shouldBeVisible)
+            processListPopout.configure({
+                style: "processes"
+            });
+        setPosition(processListPopout, x, y, width, section, screen);
+    }
+
     function openProcessList(x, y, width, section, screen) {
         if (processListPopout) {
-            setPosition(processListPopout, x, y, width, section, screen);
+            _prepareProcessList(x, y, width, section, screen);
             processListPopout.open();
         }
     }
@@ -301,7 +310,7 @@ Singleton {
 
     function toggleProcessList(x, y, width, section, screen) {
         if (processListPopout) {
-            setPosition(processListPopout, x, y, width, section, screen);
+            _prepareProcessList(x, y, width, section, screen);
             processListPopout.toggle();
         }
     }
@@ -611,6 +620,44 @@ Singleton {
             _settingsWantsToggle = false;
             settingsModalLoader.activeAsync = true;
         }
+    }
+
+    // Without that widget in any bar there are no options to open, so land on the page that adds one.
+    // The origin (a widget registration context) picks the clicked instance when a surface holds several.
+    function openBarWidgetSettings(widgetId, barId, origin) {
+        const inBars = !barId && SettingsData.locateBarWidget(widgetId, barId);
+        const dock = SettingsData.getDockConfig(barId) ?? (!barId && !inBars ? SettingsData.dockConfigs.find(config => (config.widgets ?? []).some(entry => entry.widgetId === widgetId)) ?? null : null);
+        if (dock) {
+            const item = dock.widgets.find(entry => entry.widgetId === widgetId && entry.id === origin?.occurrenceId) ?? dock.widgets.find(entry => entry.widgetId === widgetId);
+            if (!item) {
+                openSettingsWithTab("dock_widgets");
+                return;
+            }
+            const widget = BarWidgetCatalog.get(widgetId);
+            SettingsUiState.dockHubSelection = dock.id;
+            SettingsUiState.selectedDockId = dock.id;
+            SettingsUiState.selectedDockWidgetId = item.id;
+            SettingsUiState.selectedWidgetTitle = widget?.text ?? widgetId;
+            SettingsUiState.selectedWidgetDescription = widget?.description ?? "";
+            SettingsUiState.selectedWidgetIcon = widget?.icon ?? "widgets";
+            openSettingsWithTab("bar_widget");
+            return;
+        }
+        const slotted = !!origin && origin.barId === barId && !origin.surface?.islandController;
+        const list = slotted ? SettingsData.barSectionWidgets(SettingsData.getBarConfig(barId), origin.section) : [];
+        const entry = list[origin?.occurrenceOrder];
+        const exact = entry && (typeof entry === "string" ? entry : entry.id) === widgetId;
+        const where = exact ? {
+            "barId": barId,
+            "section": origin.section,
+            "index": origin.occurrenceOrder
+        } : SettingsData.locateBarWidget(widgetId, barId);
+        if (!where) {
+            openSettingsWithTab("dankbar_widgets");
+            return;
+        }
+        SettingsUiState.selectBarWidget(widgetId, where);
+        openSettingsWithTab("bar_widget");
     }
 
     function closeSettings() {
@@ -1085,13 +1132,14 @@ Singleton {
         }
     }
 
-    function showProcessListModal() {
-        if (processListModal) {
-            processListModal.show();
-        } else if (processListModalLoader) {
+    function showProcessListModal(target) {
+        const open = () => target ? processListModal?.showPage(target) : processListModal?.show();
+        if (!processListModal && processListModalLoader)
             processListModalLoader.active = true;
-            Qt.callLater(() => processListModal?.show());
-        }
+        if (processListModal)
+            open();
+        else
+            Qt.callLater(open);
     }
 
     function hideProcessListModal() {

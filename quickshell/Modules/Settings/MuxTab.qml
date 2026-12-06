@@ -16,6 +16,7 @@ Item {
             SettingsCard {
                 tab: "mux"
                 tags: ["mux", "multiplexer", "tmux", "zellij", "herdr", "type"]
+                settingKey: "muxGeneral"
                 title: I18n.tr("General")
                 iconName: "terminal"
 
@@ -35,6 +36,7 @@ Item {
             SettingsCard {
                 tab: "mux"
                 tags: ["mux", "terminal", "custom", "command", "script"]
+                settingKey: "muxTerminal"
                 title: I18n.tr("Terminal")
                 iconName: "desktop_windows"
 

@@ -9,7 +9,6 @@ import (
 	"io"
 	"os"
 
-	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/godbus/dbus/v5"
 	"golang.org/x/image/draw"
 	_ "golang.org/x/image/webp"
@@ -176,11 +175,4 @@ func (m *Manager) GetUserIconFile(username string) (string, error) {
 	}
 
 	return iconFile, nil
-}
-
-func (m *Manager) SetIconTheme(iconTheme string) error {
-	if err := utils.GsettingsSet("org.gnome.desktop.interface", "icon-theme", iconTheme); err != nil {
-		return fmt.Errorf("failed to set icon theme: %w", err)
-	}
-	return nil
 }

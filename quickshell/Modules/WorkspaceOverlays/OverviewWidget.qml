@@ -16,6 +16,8 @@ Item {
     readonly property int workspacesShown: SettingsData.overviewRows * SettingsData.overviewColumns
     readonly property alias windowMenuWindow: windowMenu.contextWindow
 
+    signal closeRequested
+
     function openWindowMenu(item, x, y) {
         const address = item.windowData?.address;
         if (!address || CompositorService.specialWorkspaceNames.length === 0)
@@ -348,10 +350,10 @@ Item {
                         anchors.fill: parent
                         acceptedButtons: Qt.LeftButton
                         onClicked: {
-                            if (root.draggingTargetWorkspace === -1) {
-                                root.overviewOpen = false;
-                                HyprlandService.focusWorkspace(workspace.workspaceValue);
-                            }
+                            if (root.draggingTargetWorkspace !== -1)
+                                return;
+                            HyprlandService.focusWorkspace(workspace.workspaceValue);
+                            root.closeRequested();
                         }
                     }
 
@@ -482,9 +484,9 @@ Item {
                             if (!windowData || !windowData.address)
                                 return;
                             if (event.button === Qt.LeftButton) {
-                                root.overviewOpen = false;
                                 HyprlandService.focusWindow(windowData.address);
                                 event.accepted = true;
+                                root.closeRequested();
                             } else if (event.button === Qt.MiddleButton) {
                                 HyprlandService.closeWindow(windowData.address);
                                 event.accepted = true;

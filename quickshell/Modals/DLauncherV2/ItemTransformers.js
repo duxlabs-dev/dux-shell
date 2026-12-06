@@ -65,7 +65,8 @@ function transformApp(app, override, defaultActions, primaryActionLabel) {
         type: "app",
         name: override?.name || app.name || "",
         subtitle: override?.comment || app.comment || "",
-        icon: override?.icon || app.icon || "",
+        // Dux Icons draws an iconless entry's initials under its desktop ID.
+        icon: override?.icon || app.icon || app.id || "",
         iconType: "image",
         section: "apps",
         data: app,

@@ -69,22 +69,6 @@ install -Dm644 assets/dev.duxlabs.shell.desktop %{buildroot}%{_datadir}/applicat
 install -Dm644 assets/dev.duxlabs.shell.notepad.desktop %{buildroot}%{_datadir}/applications/dev.duxlabs.shell.notepad.desktop
 install -Dm644 assets/dev.duxlabs.shell.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
 
-install -dm755 %{buildroot}%{_datadir}/quickshell/dms
-cp -r quickshell/* %{buildroot}%{_datadir}/quickshell/dms/
-rm -rf %{buildroot}%{_datadir}/quickshell/dms/tests
-
-rm -rf %{buildroot}%{_datadir}/quickshell/dms/.git*
-rm -f %{buildroot}%{_datadir}/quickshell/dms/.gitignore
-rm -rf %{buildroot}%{_datadir}/quickshell/dms/.github
-rm -rf %{buildroot}%{_datadir}/quickshell/dms/distro
-rm -rf %{buildroot}%{_datadir}/quickshell/dms/core
-
-echo "%{version}" > %{buildroot}%{_datadir}/quickshell/dms/VERSION
-
-%posttrans
-# Signal running DMS instances to reload
-pkill -USR1 -x dms >/dev/null 2>&1 || :
-
 %files
 %license LICENSE
 %doc CONTRIBUTING.md
@@ -97,8 +81,6 @@ pkill -USR1 -x dms >/dev/null 2>&1 || :
 %dir %{_datadir}/zsh/site-functions
 %{_datadir}/zsh/site-functions/_dms
 %{_datadir}/bash-completion/completions/dms
-%dir %{_datadir}/quickshell
-%{_datadir}/quickshell/dms/
 %{_userunitdir}/dms.service
 %{_datadir}/applications/dms-open.desktop
 %{_datadir}/applications/dev.duxlabs.shell.desktop

@@ -187,10 +187,10 @@ Singleton {
                     "hidden": true,
                     "backPage": "dankbar_widgets",
                     "titleFrom": "selectedWidgetTitle",
-                    "text": I18n.tr("Widget settings"),
+                    "text": I18n.tr("Widget settings", "settings tab name for the options of one widget instance"),
                     "icon": "tune",
                     "tabIndex": 54,
-                    "hint": I18n.tr("Options of one widget instance")
+                    "hint": I18n.tr("Options of one widget instance", "settings tab description")
                 },
                 {
                     "id": "dank_dash",
@@ -205,10 +205,10 @@ Singleton {
                     "hidden": true,
                     "backPage": "dank_dash",
                     "titleFrom": "selectedWidgetTitle",
-                    "text": I18n.tr("Widget settings"),
+                    "text": I18n.tr("Widget settings", "settings tab name for the options of one widget instance"),
                     "icon": "tune",
                     "tabIndex": 91,
-                    "hint": I18n.tr("Options of one widget instance")
+                    "hint": I18n.tr("Options of one widget instance", "settings tab description")
                 }
             ]
         },
@@ -273,10 +273,10 @@ Singleton {
                     "id": "desktop_widget",
                     "hidden": true,
                     "titleFrom": "selectedWidgetTitle",
-                    "text": I18n.tr("Widget settings"),
+                    "text": I18n.tr("Widget settings", "settings tab name for the options of one widget instance"),
                     "icon": "tune",
                     "tabIndex": 63,
-                    "hint": I18n.tr("Options of one widget instance")
+                    "hint": I18n.tr("Options of one widget instance", "settings tab description")
                 }
             ]
         },
@@ -709,11 +709,11 @@ Singleton {
             "hint": I18n.tr("Clock, weather, locale", "settings sidebar hint for the date, time and region page"),
             "children": [
                 {
-                    "id": "time_weather",
-                    "text": I18n.tr("Time & weather"),
+                    "id": "date_time",
+                    "text": I18n.tr("Date & time"),
                     "icon": "schedule",
                     "tabIndex": 1,
-                    "hint": I18n.tr("Clock format, calendar, weather location")
+                    "hint": I18n.tr("Clock format, calendar")
                 },
                 {
                     "id": "weather",

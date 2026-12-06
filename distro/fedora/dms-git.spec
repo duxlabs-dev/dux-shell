@@ -127,10 +127,6 @@ install -Dm644 assets/dev.duxlabs.shell.desktop %{buildroot}%{_datadir}/applicat
 install -Dm644 assets/dev.duxlabs.shell.notepad.desktop %{buildroot}%{_datadir}/applications/dev.duxlabs.shell.notepad.desktop
 install -Dm644 assets/dev.duxlabs.shell.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
 
-%posttrans
-# Signal running DMS instances to reload
-pkill -USR1 -x dms >/dev/null 2>&1 || :
-
 %files
 %license LICENSE
 %doc CONTRIBUTING.md

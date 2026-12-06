@@ -1,32 +1,26 @@
 package iconfolders
 
 import (
-	"bytes"
-	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
 	"sync"
-	"time"
+
+	"github.com/duxlabs-dev/dux-go/atomicfile"
 )
 
 // buildKeyVersion changes whenever ownKey's inputs change, so no earlier key can match.
-const buildKeyVersion = 1
+const buildKeyVersion = 2
 
-var (
-	fingerprintHex = regexp.MustCompile(`^[0-9a-f]{64}$`)
-	// The last line of a build's summary, from a pack that fingerprints.
-	builtFingerprint = regexp.MustCompile(`(?m)^ *fingerprint: ([0-9a-f]{64})$`)
-)
+var fingerprintHex = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
-// executableState covers DMS itself: its tile, seed and cut-out code decides content as much as the pack does.
+// executableState covers DMS and its linked dux-icons engine.
 var executableState = sync.OnceValue(func() string {
 	path, err := os.Executable()
 	if err != nil {
@@ -43,10 +37,8 @@ func fileState(path string) string {
 	return strconv.FormatInt(info.Size(), 10) + ":" + strconv.FormatInt(info.ModTime().UnixNano(), 10)
 }
 
-// ownKey digests what DMS decides of the self-built pack: the options, the colors, DMS and the generator file.
-// The pack's State.Key is ownKey, "-" and its fingerprint of the code, apps and icons it reads; a pack that
-// reports none leaves the key empty, so it is always built.
-func (o *Options) ownKey(generator string) string {
+// ownKey digests DMS options, colors, and the running binary for the self-built pack.
+func (o *Options) ownKey() string {
 	colors, err := os.ReadFile(filepath.Join(o.StateDir, "dms-colors.json"))
 	if err != nil {
 		return ""
@@ -57,7 +49,7 @@ func (o *Options) ownKey(generator string) string {
 		return ""
 	}
 	sum := sha256.New()
-	for _, part := range []string{strconv.Itoa(buildKeyVersion), executableState(), generator, fileState(generator), string(opts), string(colors)} {
+	for _, part := range []string{strconv.Itoa(buildKeyVersion), executableState(), o.selfBuiltEngine().salt(), string(opts), string(colors)} {
 		fmt.Fprintf(sum, "%d\x00%s", len(part), part)
 	}
 	return hex.EncodeToString(sum.Sum(nil)[:16])
@@ -71,18 +63,13 @@ func builtKey(own, fingerprint string) string {
 	return own + "-" + fingerprint
 }
 
-// unchangedSince reports whether prev was built from today's inputs and is still in place. Only a pack
-// that reports a fingerprint is asked for one, so an older pack never is.
-func (o *Options) unchangedSince(prev State, own, generator string) bool {
+// unchangedSince reports whether prev matches today's inputs and is still on disk.
+func (o *Options) unchangedSince(prev State, own string) bool {
 	if own == "" || !strings.HasPrefix(prev.Key, own+"-") || !o.unchanged(prev) {
 		return false
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, generator, "--fingerprint")
-	cmd.WaitDelay = time.Second
-	output, err := cmd.Output()
-	return err == nil && prev.Key == builtKey(own, string(bytes.TrimSpace(output)))
+	fp, err := o.selfBuiltEngine().fingerprint()
+	return err == nil && prev.Key == builtKey(own, strings.TrimSpace(fp))
 }
 
 // unchanged reports whether prev is the self-built pack in this icons dir, still there as it was committed.
@@ -91,10 +78,28 @@ func (o *Options) unchanged(prev State) bool {
 		isGenerated(prev.Dir) && hasBare(prev.Dir) == prev.Bare
 }
 
-// reportedFingerprint is the fingerprint a build printed, or "".
-func reportedFingerprint(output []byte) string {
-	if m := builtFingerprint.FindSubmatch(output); m != nil {
-		return string(m[1])
+func readPrevState(stateDir string) State {
+	if stateDir == "" {
+		return State{}
 	}
-	return ""
+	var state State
+	data, err := os.ReadFile(filepath.Join(stateDir, prevStateFile))
+	if err != nil {
+		return State{}
+	}
+	if json.Unmarshal(data, &state) != nil || state.Base != SelfBuilt || state.Applied != appliedName(state.Base, state.Inputs) {
+		return State{}
+	}
+	return state
+}
+
+func writePrevState(stateDir string, state State) {
+	if stateDir == "" {
+		return
+	}
+	data, err := json.Marshal(state)
+	if err != nil {
+		return
+	}
+	_ = atomicfile.WriteFileMkdir(filepath.Join(stateDir, prevStateFile), append(data, '\n'), 0o644, 0o755)
 }

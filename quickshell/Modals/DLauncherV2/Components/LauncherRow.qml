@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Common
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.Modals.DLauncherV2
 import qs.Widgets as Widgets
@@ -86,7 +87,7 @@ DListItem {
         anchors.left: parent.left
         anchors.leftMargin: LauncherMetrics.rowPadding
         anchors.verticalCenter: parent.verticalCenter
-        visible: !root.isFolder && root.showLeadingIcon
+        visible: !root.isFolder && root.showLeadingIcon && !filePreviewLoader.visible
         iconValue: root.isFolder ? "" : root.iconValue
         iconMargins: root.iconMargins
         fallbackLeftMargin: root.iconFallbackLeftMargin
@@ -109,6 +110,16 @@ DListItem {
         sourceComponent: Widgets.AppFolderIcon {
             members: root.item?.data?.members ?? []
             materialIcon: root.item?.icon ?? ""
+        }
+    }
+
+    Loader {
+        id: filePreviewLoader
+        anchors.fill: iconRenderer
+        active: root.hasFilePreview && root.showLeadingIcon
+        visible: active && (item?.previewReady ?? false)
+        sourceComponent: FileLauncherPreview {
+            filePath: root.filePreviewPath
         }
     }
 
@@ -197,13 +208,13 @@ DListItem {
         }
 
         Image {
+            id: previewImage
             width: LauncherMetrics.previewWidth
             height: LauncherMetrics.previewHeight
             visible: root.previewSource.length > 0 && !root.hasClipboardPreview && !root.hasFilePreview
             source: visible ? root.previewSource : ""
             asynchronous: true
-            sourceSize.width: width * 2
-            sourceSize.height: height * 2
+            sourceSize: Qt.size(DCommon.Paths.iconLoadSize(previewImage.source, width, Screen.devicePixelRatio), DCommon.Paths.iconLoadSize(previewImage.source, height, Screen.devicePixelRatio))
             fillMode: Image.PreserveAspectFit
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -216,17 +227,6 @@ DListItem {
             anchors.verticalCenter: parent.verticalCenter
             sourceComponent: ClipboardLauncherPreview {
                 entry: root.item?.data ?? null
-            }
-        }
-
-        Loader {
-            active: root.hasFilePreview
-            visible: active && (item?.previewReady ?? false)
-            width: visible ? LauncherMetrics.previewWidth : 0
-            height: root.iconSize
-            anchors.verticalCenter: parent.verticalCenter
-            sourceComponent: FileLauncherPreview {
-                filePath: root.filePreviewPath
             }
         }
 

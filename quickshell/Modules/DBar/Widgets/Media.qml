@@ -18,6 +18,9 @@ BasePill {
 
     readonly property MprisPlayer activePlayer: MprisController.activePlayer
     readonly property bool playerAvailable: activePlayer !== null
+    property bool editingBar: false
+    readonly property bool editingPlaceholder: editingBar && !playerAvailable
+    readonly property bool shown: playerAvailable || editingPlaceholder
     readonly property bool _hoverPreview: MprisController.isFirefoxYoutubeHoverPreview(activePlayer)
     readonly property bool _isPlaying: !!activePlayer && activePlayer.playbackState === 1 && !_hoverPreview
 
@@ -32,8 +35,8 @@ BasePill {
     property var widgetData: null
     readonly property bool adaptiveWidthEnabled: SettingsData.widgetOption("music", widgetData, "mediaAdaptiveWidthEnabled")
     property real allottedPrimarySize: 0
-    readonly property real naturalPrimarySize: isVerticalOrientation ? height : !playerAvailable ? 0 : Theme.pxCeil((contentItem?.naturalContentWidth ?? 0) + horizontalPadding * 2, dpr)
-    readonly property real minimumPrimarySize: isVerticalOrientation ? height : !playerAvailable ? 0 : Theme.snap((contentItem?.fixedContentWidth ?? 0) + horizontalPadding * 2, dpr)
+    readonly property real naturalPrimarySize: isVerticalOrientation ? height : !shown ? 0 : Theme.pxCeil((editingPlaceholder ? (contentItem?.implicitWidth ?? 0) : (contentItem?.naturalContentWidth ?? 0)) + horizontalPadding * 2, dpr)
+    readonly property real minimumPrimarySize: isVerticalOrientation ? height : !shown ? 0 : Theme.snap((editingPlaceholder ? (contentItem?.implicitWidth ?? 0) : (contentItem?.fixedContentWidth ?? 0)) + horizontalPadding * 2, dpr)
     readonly property bool lyricsEnabled: SettingsData.widgetOption("music", widgetData, "mediaShowLyrics") && LyricsService.allowed
     readonly property bool coverArtEnabled: SettingsData.widgetOption("music", widgetData, "mediaShowCoverArt")
     readonly property string coverArtUrl: coverArtEnabled && activePlayer && TrackArtService.artReadyFor(activePlayer) ? TrackArtService.resolvedArtUrl : ""
@@ -88,31 +91,12 @@ BasePill {
         active: root.lyricsEnabled && root.playerAvailable
     }
 
-    Loader {
-        id: tooltipLoader
-        active: false
-        sourceComponent: DTooltip {}
+    PillTooltip {
+        id: tooltip
+        pill: root
+        blocked: root.barConfig?.hoverPopouts ?? false
+        text: root.lyricActive ? root.trackSummary : ""
     }
-
-    function showTrackTooltip() {
-        if (!root.lyricActive || !root.parentScreen)
-            return;
-        tooltipLoader.active = true;
-        const anchor = root.contextMenuAnchor();
-        tooltipLoader.item.show(root.trackSummary, anchor.x, anchor.y, anchor.screen, anchor.isVertical && anchor.edge === "left", anchor.isVertical && anchor.edge === "right");
-    }
-
-    function hideTrackTooltip() {
-        tooltipLoader.item?.hide();
-        tooltipLoader.active = false;
-    }
-
-    onIsMouseHoveredChanged: isMouseHovered ? showTrackTooltip() : hideTrackTooltip()
-    onLyricActiveChanged: {
-        if (!lyricActive)
-            hideTrackTooltip();
-    }
-    onClicked: hideTrackTooltip()
 
     onWheel: function (wheelEvent) {
         const scrollMode = SettingsData.widgetOption("music", widgetData, "audioScrollMode");
@@ -236,6 +220,45 @@ BasePill {
         iconColor: root.contentColor
     }
 
+    component PlaceholderBadge: Item {
+        width: root.badgeSize
+        height: root.badgeSize
+
+        DIcon {
+            anchors.fill: parent
+            name: "music_note"
+            size: parent.width
+            color: Theme.primary
+        }
+    }
+
+    component PlaceholderPlayButton: Rectangle {
+        width: Theme.iconSize * root.contentScale
+        height: width
+        radius: Theme.cornerRadiusS
+        color: Theme.primary
+
+        DIcon {
+            anchors.centerIn: parent
+            name: "play_arrow"
+            size: 14 * root.contentScale
+            color: Theme.onPrimary
+        }
+    }
+
+    component PlaceholderNavIcon: Item {
+        required property string iconName
+        width: BarMetrics.mediaControlSize * root.contentScale
+        height: width
+
+        DIcon {
+            anchors.centerIn: parent
+            name: parent.iconName
+            size: 12 * root.contentScale
+            color: root.contentColor
+        }
+    }
+
     content: Component {
         Item {
             id: contentRoot
@@ -268,9 +291,9 @@ BasePill {
             readonly property real naturalContentWidth: fixedContentWidth + (naturalTextWidth > 0 ? naturalTextWidth + Theme.spacingXS : 0)
             readonly property int horizontalContentWidth: fixedContentWidth + (measuredTextWidth > 0 ? measuredTextWidth + Theme.spacingXS : 0)
 
-            implicitWidth: root.playerAvailable ? (root.isVerticalOrientation ? root.currentContentWidth : horizontalContentWidth) : 0
-            implicitHeight: root.playerAvailable ? root.currentContentHeight : 0
-            opacity: root.playerAvailable ? 1 : 0
+            implicitWidth: root.editingPlaceholder ? (root.isVerticalOrientation ? verticalPlaceholder.implicitWidth : horizontalPlaceholder.implicitWidth) : (root.playerAvailable ? (root.isVerticalOrientation ? root.currentContentWidth : horizontalContentWidth) : 0)
+            implicitHeight: root.editingPlaceholder ? (root.isVerticalOrientation ? verticalPlaceholder.implicitHeight : horizontalPlaceholder.implicitHeight) : (root.playerAvailable ? root.currentContentHeight : 0)
+            opacity: root.shown ? 1 : 0
 
             Behavior on opacity {
                 NumberAnimation {
@@ -297,8 +320,77 @@ BasePill {
             }
 
             Column {
+                id: verticalPlaceholder
+                anchors.centerIn: parent
+                visible: root.editingPlaceholder && root.isVerticalOrientation
+                spacing: Theme.spacingXS
+
+                PlaceholderBadge {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                }
+
+                PlaceholderPlayButton {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                }
+            }
+
+            Row {
+                id: horizontalPlaceholder
+                anchors.centerIn: parent
+                visible: root.editingPlaceholder && !root.isVerticalOrientation
+                spacing: Theme.spacingXS
+
+                Row {
+                    spacing: Theme.spacingXS
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    PlaceholderBadge {
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Item {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(placeholderText.implicitWidth, root.maxTextWidth)
+                        height: root.widgetThickness
+                        visible: root.maxTextWidth > 0
+                        clip: true
+
+                        StyledText {
+                            id: placeholderText
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width
+                            text: I18n.tr("Media player", "Placeholder label for the media player bar widget while editing the bar")
+                            color: root.contentColor
+                            font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
+                            elide: Text.ElideRight
+                            maximumLineCount: 1
+                        }
+                    }
+                }
+
+                Row {
+                    spacing: Theme.spacingXS
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    PlaceholderNavIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        iconName: "skip_previous"
+                    }
+
+                    PlaceholderPlayButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    PlaceholderNavIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        iconName: "skip_next"
+                    }
+                }
+            }
+
+            Column {
                 id: verticalLayout
-                visible: root.isVerticalOrientation
+                visible: root.isVerticalOrientation && !root.editingPlaceholder
                 anchors.centerIn: parent
                 spacing: Theme.spacingXS
 
@@ -346,7 +438,7 @@ BasePill {
 
             Row {
                 id: mediaRow
-                visible: !root.isVerticalOrientation
+                visible: !root.isVerticalOrientation && !root.editingPlaceholder
                 anchors.centerIn: parent
                 spacing: Theme.spacingXS
 

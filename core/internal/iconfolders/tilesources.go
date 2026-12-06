@@ -1,24 +1,22 @@
 package iconfolders
 
 import (
-	"bytes"
-	"context"
 	"encoding/json"
-	"fmt"
 	"image"
 	"maps"
+	"math"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
 	"sync"
-	"time"
+	"sync/atomic"
 
 	"github.com/duxlabs-dev/dux-go/atomicfile"
 	"github.com/duxlabs-dev/dux-go/material/color"
 	"github.com/duxlabs-dev/dux-go/material/quantizer"
+	duxicons "github.com/duxlabs-dev/dux-icons"
 	"github.com/duxlabs-dev/dux-shell/core/internal/colorseed"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 )
@@ -27,10 +25,8 @@ const (
 	// PlateSeedsFile caches what each app logo was sampled to in the state dir, so rebuilds after every theme change stay cheap.
 	PlateSeedsFile = "icon-plate-seeds.json"
 	// plateSeedsVersion changes whenever an entry would sample differently; an older cache is dropped.
-	plateSeedsVersion = 3
+	plateSeedsVersion = 5
 
-	dumpTimeout  = 30 * time.Second
-	probeTimeout = 10 * time.Second
 	// The pack's own apps keep the theme tile.
 	ownAppPrefix = "dev.duxlabs."
 	// A logo is small; the quantizer sees at most this many pixels on a side.
@@ -45,118 +41,46 @@ const (
 
 var tileFormats = []string{".svg", ".svgz", ".png", ".jpg", ".jpeg"}
 
-// dumpWarned keeps the log to one line per generator while its source listing keeps failing.
-var dumpWarned sync.Map
+// dumpWarned keeps the log to one line while source listing keeps failing.
+var dumpWarned atomic.Bool
 
-// probedFlags holds the generatorFlags of each generator, as the file was when probed.
-var probedFlags sync.Map
+// GeneratorOptions names the pack options a settings page can offer, as Probe.Options lists them.
+var GeneratorOptions = duxicons.Capabilities()
 
-type generatorFile struct {
-	path    string
-	size    int64
-	modTime int64
-}
-
-// generatorFlags is what the generator's --help lists. A pack rejects a flag from after its time,
-// which would fail the whole build, so each is passed only when listed.
-type generatorFlags struct {
-	// tiles is --tiles, and with it --tile and --dump-sources.
-	tiles      bool
-	appStyle   bool
-	ownTone    bool
-	filesStyle bool
-}
-
-func parseGeneratorFlags(help []byte) generatorFlags {
-	has := func(flag string) bool { return bytes.Contains(help, []byte(flag)) }
-	return generatorFlags{
-		tiles: has("--tiles"), appStyle: has("--app-style"),
-		ownTone: has("--own-tone"), filesStyle: has("--files-style"),
-	}
-}
-
-// probeGenerator runs the generator's --help once per file; upgrading the pack changes the file,
-// so it is probed again. A probe that fails lists nothing.
-func probeGenerator(generator string) generatorFlags {
-	info, err := os.Stat(generator)
-	if err != nil {
-		return generatorFlags{}
-	}
-	key := generatorFile{path: generator, size: info.Size(), modTime: info.ModTime().UnixNano()}
-	if flags, ok := probedFlags.Load(key); ok {
-		return flags.(generatorFlags)
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, generator, "--help")
-	cmd.WaitDelay = time.Second
-	output, err := cmd.CombinedOutput()
-	if err != nil {
-		// Not cached: a probe that timed out says nothing about the pack.
-		log.Warnf("Icon tiles: %s --help failed, keeping the theme tiles: %v", generator, err)
-		return generatorFlags{}
-	}
-	flags := parseGeneratorFlags(output)
-	if _, seen := probedFlags.LoadOrStore(key, flags); !seen && !flags.tiles {
-		log.Infof("Icon tiles: %s is too old for tiles, keeping the theme tiles", generator)
-	}
-	return flags
-}
-
-// supportsTiles reports whether the generator lists --tiles, as probeGenerator probes it.
-func supportsTiles(generator string) bool {
-	return probeGenerator(generator).tiles
-}
-
-// flagsOf is what a generator lists once supportsTiles has answered: a tiled one's probe is cached,
-// and an untiled one, too old or not probed, is taken to list nothing.
-func flagsOf(generator string, tiled bool) generatorFlags {
-	if !tiled {
-		return generatorFlags{}
-	}
-	return probeGenerator(generator)
-}
-
-// tiles writes the generator's --tiles file, or returns "" when every icon keeps the theme tile;
-// tiled says the generator takes the file, as supportsTiles probes it.
-func (o *Options) tiles(generator, primary string, ramp Ramp, tiled bool) (string, func()) {
-	noop := func() {}
-	if !tiled {
-		return "", noop
-	}
+// buildTiles constructs in-memory tile overrides for the current style, returning whether source discovery succeeded.
+func (o *Options) buildTiles(sess selfBuiltSession, primary string, ramp Ramp) (*duxicons.TilesConfig, bool) {
 	spec, err := o.tileSpec(primary)
 	if err != nil {
 		log.Warnf("Icon tiles: %v", err)
-		return "", noop
+		return nil, false
 	}
-	flags := flagsOf(generator, tiled)
-	file := tilesFile{Apps: map[string]tileJSON{}}
+	cfg := duxicons.TilesConfig{Apps: map[string]duxicons.Tile{}}
+	sourcesOK := true
 	switch {
 	case spec.uniform():
-		file.Apps = o.uniformTiles(generator, spec, ramp, flags)
-		file.Shell, file.Dux = spec.uniformPalettes()
+		cfg.Apps, sourcesOK = o.uniformTiles(sess, spec)
+		cfg.Shell, cfg.Dux = spec.uniformPalettes()
 	default:
 		if spec.color != TileTheme {
-			maps.Copy(file.Apps, o.appTiles(generator, spec, ramp, flags))
+			var apps map[string]duxicons.Tile
+			apps, sourcesOK = o.appTiles(sess, spec)
+			if len(apps) > 0 {
+				maps.Copy(cfg.Apps, apps)
+			}
 		}
-		file.Shell, file.Dux = spec.ownPalettes(ramp, len(file.Apps) > 0)
+		cfg.Shell, cfg.Dux = spec.ownPalettes(ramp, len(cfg.Apps) > 0)
 	}
-	if file.empty() {
-		return "", noop
+	if tilesEmpty(cfg) {
+		return nil, sourcesOK
 	}
-	path, err := writeTiles(file)
-	if err != nil {
-		log.Warnf("Icon tiles: %v", err)
-		return "", noop
-	}
-	return path, func() { os.Remove(path) }
+	return &cfg, sourcesOK
 }
 
 // appTiles colors each app from its own logo, or returns none to keep the theme tiles.
-func (o *Options) appTiles(generator string, spec tileSpec, ramp Ramp, flags generatorFlags) map[string]tileJSON {
-	sources := o.listSources(generator, ramp, flags)
-	if sources == nil {
-		return nil
+func (o *Options) appTiles(sess selfBuiltSession, spec tileSpec) (map[string]duxicons.Tile, bool) {
+	sources, ok := o.listSources(sess)
+	if !ok {
+		return nil, false
 	}
 	// Only absolute paths in a format a logo can be sampled from; the rest take the fallback below.
 	sampled := sourcesIn(sources, tileFormats)
@@ -164,42 +88,47 @@ func (o *Options) appTiles(generator string, spec tileSpec, ramp Ramp, flags gen
 	logos := seeds.resolve(sampled, o.colorSource())
 	seeds.save(sampled)
 
-	apps := map[string]tileJSON{}
+	apps := make(map[string]duxicons.Tile, len(sources))
 	for name := range sources {
 		apps[name] = spec.tileFor(logos[name])
 	}
-	return apps
+	return apps, true
 }
 
 // uniformTiles puts every app on the themed styles' one tile, with the cut-out of its raster logo where
 // one was made. Apps the pack cannot list fall back to the pack's own uniform tile, as the shell icons wear.
-func (o *Options) uniformTiles(generator string, spec tileSpec, ramp Ramp, flags generatorFlags) map[string]tileJSON {
-	sources := o.listSources(generator, ramp, flags)
-	if sources == nil {
-		return map[string]tileJSON{}
+func (o *Options) uniformTiles(sess selfBuiltSession, spec tileSpec) (map[string]duxicons.Tile, bool) {
+	sources, ok := o.listSources(sess)
+	if !ok {
+		return map[string]duxicons.Tile{}, false
 	}
 	cutouts := o.cutouts(sourcesIn(sources, cutoutFormats))
 	tile := spec.uniformTile()
-	apps := make(map[string]tileJSON, len(sources))
+	apps := make(map[string]duxicons.Tile, len(sources))
 	for name, path := range sources {
 		t := tile
 		t.Cutout = cutouts[path]
 		apps[name] = t
 	}
-	return apps
+	return apps, true
 }
 
-// listSources is the pack's app icon sources, or nil when it cannot list them, logged once until it can again.
-func (o *Options) listSources(generator string, ramp Ramp, flags generatorFlags) map[string]string {
-	sources, err := o.dumpSources(generator, ramp, flags)
+func (o *Options) listSources(sess selfBuiltSession) (map[string]string, bool) {
+	raw, err := sess.sources()
 	if err != nil {
-		if _, seen := dumpWarned.LoadOrStore(generator, true); !seen {
-			log.Warnf("Icon tiles: %s cannot list its app icons, keeping the theme tiles: %v", generator, err)
+		if !dumpWarned.Swap(true) {
+			log.Warnf("Icon tiles: cannot list app icons, keeping the theme tiles: %v", err)
 		}
-		return nil
+		return nil, false
 	}
-	dumpWarned.Delete(generator)
-	return sources
+	dumpWarned.Store(false)
+	sources := make(map[string]string, len(raw))
+	for name, path := range raw {
+		if name != "" && !strings.HasPrefix(name, ownAppPrefix) {
+			sources[name] = path
+		}
+	}
+	return sources, true
 }
 
 // sourcesIn keeps the absolute paths in one of formats.
@@ -213,61 +142,14 @@ func sourcesIn(sources map[string]string, formats []string) map[string]string {
 	return kept
 }
 
-func writeTiles(file tilesFile) (string, error) {
-	data, err := json.Marshal(file)
-	if err != nil {
-		return "", err
-	}
-	f, err := os.CreateTemp("", SelfBuilt+"-tiles-*.json")
-	if err != nil {
-		return "", err
-	}
-	defer f.Close()
-	if _, err := f.Write(append(data, '\n')); err != nil {
-		os.Remove(f.Name())
-		return "", err
-	}
-	return f.Name(), nil
-}
-
-// dumpSources asks the pack which file each app icon is built from.
-func (o *Options) dumpSources(generator string, ramp Ramp, flags generatorFlags) (map[string]string, error) {
-	// No digest, so a listing that fails is not taken for one that found nothing.
-	o.listedFingerprint = "-"
-	ctx, cancel := context.WithTimeout(context.Background(), dumpTimeout)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, generator, append([]string{"--dump-sources"}, o.styleArgs(ramp, flags)...)...)
-	cmd.WaitDelay = time.Second
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	if err := cmd.Run(); err != nil {
-		lines := strings.Split(strings.TrimSpace(stderr.String()), "\n")
-		return nil, fmt.Errorf("%w: %s", err, lines[len(lines)-1])
-	}
-	var dump struct {
-		Apps        map[string]string `json:"apps"`
-		Fingerprint string            `json:"fingerprint"`
-	}
-	if err := json.Unmarshal(stdout.Bytes(), &dump); err != nil {
-		return nil, fmt.Errorf("bad --dump-sources output: %w", err)
-	}
-	o.listedFingerprint = dump.Fingerprint
-	sources := map[string]string{}
-	for name, path := range dump.Apps {
-		if name != "" && !strings.HasPrefix(name, ownAppPrefix) {
-			sources[name] = path
-		}
-	}
-	return sources, nil
-}
-
 // plateSeed is one logo's seed and the plate it is drawn on, either "" for none, for the file as it was when sampled.
 type plateSeed struct {
-	Size    int64   `json:"size"`
-	ModTime int64   `json:"modTime"`
-	Seed    string  `json:"seed"`
-	Plate   string  `json:"plate,omitempty"`
-	Reach   float64 `json:"reach,omitempty"`
+	Size    int64     `json:"size"`
+	ModTime int64     `json:"modTime"`
+	Seed    string    `json:"seed"`
+	Plate   string    `json:"plate,omitempty"`
+	Reach   float64   `json:"reach,omitempty"`
+	Spread  []float64 `json:"spread,omitempty"`
 }
 
 type plateSeeds struct {
@@ -354,7 +236,7 @@ func (c *plateSeeds) resolve(sources map[string]string, source string) map[strin
 		}
 		var plate color.ARGB
 		if entry.Plate != "" && plate.UnmarshalText([]byte(entry.Plate)) == nil && entry.Reach > 0 {
-			l.plate, l.plated, l.reach = plate, true, entry.Reach
+			l.plate, l.plated, l.reach, l.spread = plate, true, entry.Reach, entry.Spread
 		}
 		if l.seeded || l.plated {
 			found[name] = l
@@ -406,7 +288,11 @@ func sampleLogo(path, source string) (entry plateSeed) {
 		entry.Seed = hct.ToARGB().HexRGB()
 	}
 	if plate, ok := colorseed.Plate(img); ok {
-		entry.Plate, entry.Reach = plate.HexRGB(), colorseed.Reach(img)
+		entry.Plate, entry.Spread = plate.HexRGB(), colorseed.Spread(img)
+		for i, v := range entry.Spread {
+			entry.Spread[i] = math.Round(v*1000) / 1000
+		}
+		entry.Reach = slices.Max(entry.Spread)
 	}
 	return entry
 }
@@ -420,9 +306,7 @@ func seedOf(img image.Image, source string) (color.Hct, bool) {
 	if source == SourceCommon {
 		return colorseed.Common(population, minSeedChroma)
 	}
-	// Score always settles on something; on a gray logo that is a gray.
-	hct, ok := colorseed.Score(population)
-	return hct, ok && hct.Chroma >= minSeedChroma
+	return colorseed.ScoreIcon(img, population, minSeedChroma)
 }
 
 // parallel runs fn over jobs on at most tileWorkers goroutines, all done when it returns.

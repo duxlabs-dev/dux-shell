@@ -43,6 +43,12 @@ Singleton {
             return Theme.fullRadius(width, height);
         return Math.min(Theme.cornerRadiusL, width / 2, height / 2);
     }
+
+    function tileRadius(width, height, bodyHeight = height) {
+        if (height > gridRowUnit + 1)
+            return Math.min(tallTileRadius, width / 2, bodyHeight / 2);
+        return pillRadius(width, bodyHeight);
+    }
     readonly property real maxHeightInset: 100
     // Short-grid floors scale with the row unit, or compact would pad small layouts back out.
     readonly property int minimumRows: 2

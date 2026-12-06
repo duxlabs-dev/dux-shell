@@ -99,10 +99,6 @@ Singleton {
     }
 
     function _commit(url, artKey, srcUrl) {
-        if (url !== "" && url === resolvedArtUrl && artKey !== _committedArtKey && srcUrl === _committedSrcUrl) {
-            loading = false;
-            return;
-        }
         const candidate = {
             url: url,
             key: artKey,

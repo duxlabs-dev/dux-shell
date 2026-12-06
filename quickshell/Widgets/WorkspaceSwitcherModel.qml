@@ -19,6 +19,7 @@ QtObject {
     property bool showPadding: false
     property int paddingCount: 0
     property bool showSpecial: false
+    property bool showEmpty: false
     property bool reverseScrolling: false
 
     readonly property bool useExtWorkspace: {
@@ -57,7 +58,8 @@ QtObject {
             "occupiedOnly": occupiedOnly,
             "showAllTags": showAllTags,
             "minCount": showPadding ? paddingCount : 0,
-            "showSpecial": showSpecial
+            "showSpecial": showSpecial,
+            "showEmpty": showEmpty
         });
         const slots = slotList(baseList);
         if (CompositorService.ephemeralWorkspaces || !showPadding || CompositorService.supportsPersistentWorkspaces)

@@ -18,6 +18,13 @@ Item {
     property real swipeBleed: 0
     property alias showScrollBar: historyListView.showScrollBar
 
+    onKeyboardActiveChanged: showKeyboardHints = keyboardActive && SessionData.notificationKeyHintsShown
+
+    function toggleKeyboardHints() {
+        showKeyboardHints = !showKeyboardHints;
+        SessionData.set("notificationKeyHintsShown", showKeyboardHints);
+    }
+
     function getStartOfDay(date) {
         const d = new Date(date);
         d.setHours(0, 0, 0, 0);
@@ -359,7 +366,8 @@ Item {
             event.accepted = true;
             return;
         case Qt.Key_F10:
-            showKeyboardHints = !showKeyboardHints;
+        case Qt.Key_Question:
+            toggleKeyboardHints();
             event.accepted = true;
         }
     }

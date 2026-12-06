@@ -26,6 +26,10 @@ Item {
     property var externalRules: []
     property var activeWindows: getActiveWindows()
     property string expandedExternalId: ""
+    property string searchQuery: ""
+    readonly property string normalizedQuery: searchQuery.trim().toLowerCase()
+    readonly property var filteredWindowRules: (windowRules || []).filter(rule => ruleMatchesQuery(rule, normalizedQuery))
+    readonly property var filteredExternalRules: (externalRules || []).filter(rule => ruleMatchesQuery(rule, normalizedQuery))
     readonly property string dmsRulesFileName: "dms/" + (ConfigIncludeResolve.includeSpec("windowrules", CompositorService.compositor)?.fragmentNames[0] ?? "windowrules.lua")
 
     Component.onDestruction: SettingsSearchService.unregisterCard("windowRules")
@@ -87,7 +91,7 @@ Item {
                 return a[k] ? label : label + ": " + I18n.tr("Off");
             if (k === "defaultColumnWidth" || k === "defaultWindowHeight")
                 return label + ": " + WindowRuleSize.label(a[k]);
-            return label + ": " + a[k];
+            return label + ": " + (Array.isArray(a[k]) ? a[k].join(", ") : a[k]);
         });
     }
 
@@ -103,9 +107,19 @@ Item {
             if (typeof v === "boolean")
                 out.push(label + ": " + (v ? I18n.tr("Yes") : I18n.tr("No")));
             else
-                out.push(label + ": " + v);
+                out.push(label + ": " + (Array.isArray(v) ? v.join(", ") : v));
         }
         return out;
+    }
+
+    function ruleMatchesQuery(rule, query) {
+        if (!query)
+            return true;
+        const fields = [rule.name, (rule.source || "").split("/").pop()];
+        for (const match of matchesOf(rule))
+            fields.push(...formatCriteria(match, matchLabels));
+        fields.push(...actionChips(rule.actions));
+        return fields.join(" ").toLowerCase().includes(query);
     }
 
     function matchSummary(rule) {
@@ -132,6 +146,7 @@ Item {
             "vrrFullscreenOnly": I18n.tr("VRR Fullscreen Only"),
             "onXdgActivate": I18n.tr("On activation", "window rule option, what niri does when the window asks to be activated"),
             "blockOutFrom": I18n.tr("Block out"),
+            "blockOutKind": I18n.tr("Block out kind", "short window rule property label, how a blocked out window is drawn"),
             "defaultColumnDisplay": I18n.tr("Display"),
             "scrollFactor": I18n.tr("Scroll"),
             "pinchSensitivity": I18n.tr("Pinch", "short window rule property label for touchpad pinch sensitivity"),
@@ -394,11 +409,24 @@ Item {
             visibleCondition: windowRulesInclude.compositorSupported
         }
 
+        DSearchField {
+            width: parent.width
+            visible: root.windowRules.length + root.externalRules.length > 0
+            text: root.searchQuery
+            placeholderText: I18n.tr("Search window rules...", "window rule search placeholder")
+            onTextEdited: root.searchQuery = text
+        }
+
         SettingsDeferred {
             SettingsCard {
                 width: parent.width
                 iconName: "list"
-                title: I18n.tr("Rules (%1)", "window rules settings card title, %1 is a count").arg(root.windowRules?.length ?? 0)
+                title: I18n.tr("Rules (%1)", "window rules settings card title, %1 is a count").arg(root.filteredWindowRules.length)
+
+                SettingsRow {
+                    visible: root.windowRules.length > 0 && root.filteredWindowRules.length === 0
+                    subtitle: I18n.tr("No matches")
+                }
 
                 SettingsRow {
                     visible: !root.windowRules || root.windowRules.length === 0
@@ -425,10 +453,14 @@ Item {
                 SettingsReorderList {
                     id: rulesListColumn
 
-                    model: root.windowRules || []
+                    model: root.filteredWindowRules
                     visible: count > 0
                     enabled: !root.savingRuleOrder
-                    onReordered: indices => root.reorderRules(indices)
+                    // Indices from a filtered list would reorder the wrong rules
+                    onReordered: indices => {
+                        if (!root.normalizedQuery)
+                            root.reorderRules(indices);
+                    }
 
                     delegate: SettingsReorderRow {
                         id: ruleRow
@@ -436,7 +468,7 @@ Item {
                         required property var modelData
 
                         reorderList: rulesListColumn
-                        reorderEnabled: !root.readOnly
+                        reorderEnabled: !root.readOnly && !root.normalizedQuery
                         readonly property string ruleIdRef: modelData.id
                         readonly property var liveRuleData: (root.windowRules || []).find(rule => rule.id === ruleIdRef) ?? modelData
 
@@ -493,12 +525,12 @@ Item {
         }
 
         SettingsDeferred {
-            when: root.externalRules && root.externalRules.length > 0
+            when: root.filteredExternalRules.length > 0
 
             SettingsCard {
                 width: parent.width
                 iconName: "description"
-                title: I18n.tr("User window rules (%1)", "card title for read-only compositor config rules, %1 is a count").arg(root.externalRules?.length ?? 0)
+                title: I18n.tr("User window rules (%1)", "card title for read-only compositor config rules, %1 is a count").arg(root.filteredExternalRules.length)
 
                 SettingsRow {
                     body: StyledText {
@@ -513,7 +545,7 @@ Item {
                 Repeater {
                     model: ScriptModel {
                         objectProp: "id"
-                        values: root.externalRules || []
+                        values: root.filteredExternalRules
                     }
 
                     delegate: SettingsRow {

@@ -32,6 +32,7 @@ SettingsCard {
     expanded: false
 
     SettingsToggleRow {
+        settingKey: "displayHyprlandDisabled"
         text: I18n.tr("Disable output")
         enabled: checked || DisplayConfigState.canDisableOutput()
         description: (!checked && !DisplayConfigState.canDisableOutput()) ? (Object.keys(DisplayConfigState.outputs).length <= 1 ? I18n.tr("Cannot disable the only output") : I18n.tr("At least one output must remain enabled")) : ""
@@ -40,6 +41,7 @@ SettingsCard {
     }
 
     SettingsDropdownRow {
+        settingKey: "displayHyprlandMirror"
         text: I18n.tr("Mirror display")
         enabled: !root.isDisabled
 
@@ -59,6 +61,7 @@ SettingsCard {
     }
 
     SettingsToggleRow {
+        settingKey: "displayHyprland10Bit"
         text: I18n.tr("10-bit color")
         enabled: !root.isDisabled
         checked: root.is10Bit

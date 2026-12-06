@@ -16,6 +16,7 @@ Item {
     property bool isGroupSelected: false
     property int selectedNotificationIndex: -1
     property bool keyboardNavigationActive: false
+    property bool implicitTarget: false
     property var transientSurfaceTracker: null
     property bool firstInList: true
     property bool lastInList: true
@@ -39,14 +40,14 @@ Item {
         return total;
     }
     readonly property real targetHeight: expanded ? expandedTargetHeight : collapsedCard.targetHeight
-    readonly property bool isAnimating: heightAnimation.running
+    readonly property bool isAnimating: heightMotion.running
     readonly property int groupCount: notificationGroup?.count ?? 0
     property bool _laidOut: false
     property bool ready: false
     property bool resizing: false
 
     width: parent ? parent.width : NotificationMetrics.popupWidth
-    height: targetHeight
+    height: heightMotion.value
     clip: isAnimating
 
     function forceLayout() {
@@ -88,9 +89,17 @@ Item {
 
     onExpandedChanged: animateResize()
     onGroupCountChanged: animateResize()
+    onTargetHeightChanged: {
+        if (resizing && animateExpansion) {
+            heightMotion.retarget(targetHeight);
+            return;
+        }
+        heightMotion.snapTo(targetHeight);
+    }
     onWidthChanged: Qt.callLater(settleLayout)
     Component.onCompleted: {
         settleLayout();
+        heightMotion.snapTo(targetHeight);
         ready = true;
     }
     Component.onDestruction: transientSurfaceTracker?.unregister(root)
@@ -107,17 +116,11 @@ Item {
         }
     }
 
-    Behavior on height {
-        enabled: root.resizing && root.animateExpansion && NotificationMetrics.animationsEnabled
-        NumberAnimation {
-            id: heightAnimation
-            duration: NotificationMetrics.expandDuration
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: NotificationMetrics.expandCurve
-            onRunningChanged: {
-                if (!running)
-                    root.resizing = false;
-            }
+    NotificationHeightMotion {
+        id: heightMotion
+        onRunningChanged: {
+            if (!running)
+                root.resizing = false;
         }
     }
 
@@ -136,7 +139,7 @@ Item {
         bottomRoundness: root.bottomRoundness
         contentOpacity: root.contentOpacity
         keyboardSelected: root.keyboardNavigationActive && root.isGroupSelected
-        keyboardHints: keyboardSelected
+        keyboardHints: keyboardSelected || root.implicitTarget
         animateHeight: false
         onDescriptionExpandedChanged: root.animateResize()
         onExpandRequested: NotificationService.toggleMessageExpansion((notificationData?.notification?.id || "") + "_desc")
@@ -238,16 +241,22 @@ Item {
                         message.forceLayout();
                     }
 
+                    function collapse() {
+                        root.animateResize();
+                        notificationToDismiss = modelData;
+                        collapseMotion.snapTo(height);
+                        collapsing = true;
+                        collapseMotion.retarget(0);
+                        if (!collapseMotion.running)
+                            NotificationService.dismissNotification(notificationToDismiss);
+                    }
+
                     group: rowSwipe
                     bleed: root.swipeBleed
                     width: expandedColumn.width
-                    height: message.height
+                    height: collapsing ? collapseMotion.value : message.height
                     clip: collapsing
-                    onDismissed: {
-                        root.animateResize();
-                        notificationToDismiss = modelData;
-                        collapseAnimation.start();
-                    }
+                    onDismissed: collapse()
 
                     Notifications.NotificationCard {
                         id: message
@@ -263,7 +272,7 @@ Item {
                         bottomRoundness: row.bottomRoundness
                         contentOpacity: row.contentOpacity
                         keyboardSelected: root.keyboardNavigationActive && root.selectedNotificationIndex === row.index
-                        keyboardHints: keyboardSelected
+                        keyboardHints: keyboardSelected || (root.implicitTarget && row.index === 0)
                         descriptionExpanded: NotificationService.expandedMessages[(notificationData?.notification?.id || "") + "_desc"] || false
                         onDescriptionExpandedChanged: root.animateResize()
                         onExpandRequested: NotificationService.toggleMessageExpansion((notificationData?.notification?.id || "") + "_desc")
@@ -273,24 +282,11 @@ Item {
                         onContextMenuRequested: (x, y) => root.openContextMenu(message, row.modelData)
                     }
 
-                    SequentialAnimation {
-                        id: collapseAnimation
-
-                        PropertyAction {
-                            target: row
-                            property: "collapsing"
-                            value: true
-                        }
-                        NumberAnimation {
-                            target: row
-                            property: "height"
-                            to: 0
-                            duration: NotificationMetrics.animationsEnabled ? NotificationMetrics.expandDuration : 0
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: NotificationMetrics.expandCurve
-                        }
-                        ScriptAction {
-                            script: NotificationService.dismissNotification(row.notificationToDismiss)
+                    NotificationHeightMotion {
+                        id: collapseMotion
+                        onRunningChanged: {
+                            if (!running && row.collapsing)
+                                NotificationService.dismissNotification(row.notificationToDismiss);
                         }
                     }
                 }

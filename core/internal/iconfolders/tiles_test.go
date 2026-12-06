@@ -11,12 +11,14 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/duxlabs-dev/dux-go/material/color"
 	"github.com/duxlabs-dev/dux-go/material/contrast"
+	duxicons "github.com/duxlabs-dev/dux-icons"
 	"github.com/duxlabs-dev/dux-shell/core/internal/colorseed"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -201,90 +203,130 @@ func TestTileOptionsDefault(t *testing.T) {
 	assert.Equal(t, 100, clampTone(101))
 }
 
-// A pack that lists --tiles, as every case here but the last test's.
-func TestGeneratorArgs(t *testing.T) {
+func TestDuxIconsOptions(t *testing.T) {
 	ramp := Ramp{Front: "#111111", Glyph: "#222222", Back: "#333333"}
-	today := []string{"--out", "/o", "--name", "Dux Icons", "--tile", "#111111", "--glyph", "#222222", "--back", "#333333", "--app-style", "color", "--no-gradient"}
-	tests := []struct {
-		name  string
-		opts  Options
-		tiles string
-		want  []string
-		err   string
-	}{
-		{name: "defaults are today's args", opts: Options{TileTone: ToneAuto, OwnTone: ToneAuto}, want: today},
-		{name: "NewOptions leaves both tones automatic", opts: NewOptions(), want: today},
-		{name: "theme tiles and style options add nothing", opts: Options{TileTone: ToneAuto, OwnTone: ToneAuto, TileColor: TileTheme, ColorSource: SourceCommon, TileStyle: StyleNeutral}, want: today},
-		{name: "themed, gradient, shape", opts: Options{TileTone: ToneAuto, OwnTone: ToneAuto, AppStyle: AppThemed, Gradient: true, Shape: "squircle"},
-			want: []string{"--out", "/o", "--name", "Dux Icons", "--tile", "#111111", "--glyph", "#222222", "--back", "#333333", "--app-style", "themed", "--gradient", "--shape", "squircle"}},
-		{name: "monochrome drops the own tone", opts: Options{TileTone: ToneAuto, OwnTone: 40, AppStyle: "Monochrome"},
-			want: []string{"--out", "/o", "--name", "Dux Icons", "--tile", "#111111", "--glyph", "#222222", "--back", "#333333", "--app-style", "monochrome", "--no-gradient"}},
-		{name: "own tone", opts: Options{TileTone: ToneAuto, OwnTone: 40}, want: append(append([]string{}, today...), "--own-tone", "40")},
-		{name: "own tone 0 is a tone", opts: Options{TileTone: ToneAuto, OwnTone: 0}, want: append(append([]string{}, today...), "--own-tone", "0")},
-		{name: "own tone clamps", opts: Options{TileTone: ToneAuto, OwnTone: 140}, want: append(append([]string{}, today...), "--own-tone", "100")},
-		{name: "tile tone only moves the ramp", opts: Options{TileTone: 60, OwnTone: ToneAuto}, want: today},
-		{name: "tiles file", opts: Options{TileTone: ToneAuto, OwnTone: ToneAuto}, tiles: "/tmp/p.json", want: append(append([]string{}, today...), "--tiles", "/tmp/p.json")},
-		{name: "everything", opts: Options{TileTone: ToneAuto, OwnTone: 85, Shape: "square"}, tiles: "/p",
-			want: []string{"--out", "/o", "--name", "Dux Icons", "--tile", "#111111", "--glyph", "#222222", "--back", "#333333", "--app-style", "color", "--no-gradient", "--shape", "square", "--own-tone", "85", "--tiles", "/p"}},
-		{name: "standard files add nothing", opts: Options{TileTone: ToneAuto, OwnTone: ToneAuto, FileStyle: FilesStandard}, want: today},
-		{name: "an unknown file style is standard", opts: Options{TileTone: ToneAuto, OwnTone: ToneAuto, FileStyle: "papirus"}, want: today},
-		{name: "color files", opts: Options{TileTone: ToneAuto, OwnTone: ToneAuto, FileStyle: FilesColor}, want: append(append([]string{}, today...), "--files-style", "color")},
-		{name: "color files before the tiles", opts: Options{TileTone: ToneAuto, OwnTone: 85, FileStyle: "Color"}, tiles: "/p",
-			want: append(append([]string{}, today...), "--own-tone", "85", "--files-style", "color", "--tiles", "/p")},
-		{name: "bad shape", opts: Options{Shape: "../x"}, err: "bad icon shape"},
+	checkBase := func(t *testing.T, got duxicons.Options, style string, grad bool) {
+		t.Helper()
+		assert.Equal(t, "/o", got.Out)
+		require.NotNil(t, got.Name)
+		assert.Equal(t, "Dux Icons", *got.Name)
+		assert.Equal(t, "#111111", got.Tile)
+		assert.Equal(t, "#222222", got.Glyph)
+		assert.Equal(t, "#333333", got.Back)
+		assert.Equal(t, style, got.AppStyle)
+		require.NotNil(t, got.Gradient)
+		assert.Equal(t, grad, *got.Gradient)
 	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			args, err := tc.opts.generatorArgs("/o", ramp, generatorFlags{tiles: true, appStyle: true, ownTone: true, filesStyle: true}, tc.tiles)
-			if tc.err != "" {
-				require.ErrorContains(t, err, tc.err)
-				return
-			}
-			require.NoError(t, err)
-			assert.Equal(t, tc.want, args)
-		})
+
+	got, err := (&Options{TileTone: ToneAuto, OwnTone: ToneAuto}).duxIconsOptions("/o", ramp)
+	require.NoError(t, err)
+	checkBase(t, got, "color", false)
+	assert.Equal(t, "theme", got.OwnTile)
+	assert.Nil(t, got.OwnTone)
+	assert.Empty(t, got.FilesStyle)
+
+	no := NewOptions()
+	got, err = no.duxIconsOptions("/o", ramp)
+	require.NoError(t, err)
+	checkBase(t, got, "color", false)
+	assert.Equal(t, "theme", got.OwnTile)
+
+	got, err = (&Options{TileTone: ToneAuto, OwnTone: ToneAuto, TileColor: TileTheme, ColorSource: SourceCommon, TileStyle: StyleNeutral}).duxIconsOptions("/o", ramp)
+	require.NoError(t, err)
+	checkBase(t, got, "color", false)
+	assert.Equal(t, "theme", got.OwnTile)
+
+	got, err = (&Options{TileTone: ToneAuto, OwnTone: ToneAuto, AppStyle: AppThemed, Gradient: true, Shape: "squircle"}).duxIconsOptions("/o", ramp)
+	require.NoError(t, err)
+	checkBase(t, got, "themed", true)
+	assert.Equal(t, "squircle", got.Shape)
+	assert.Empty(t, got.OwnTile)
+
+	got, err = (&Options{TileTone: ToneAuto, OwnTone: 40, AppStyle: "Monochrome"}).duxIconsOptions("/o", ramp)
+	require.NoError(t, err)
+	checkBase(t, got, "monochrome", false)
+	assert.Nil(t, got.OwnTone, "monochrome drops the own tone")
+
+	for in, want := range map[int]float64{40: 40, 0: 0, 140: 100} {
+		got, err = (&Options{TileTone: ToneAuto, OwnTone: in}).duxIconsOptions("/o", ramp)
+		require.NoError(t, err)
+		require.NotNil(t, got.OwnTone)
+		assert.Equal(t, want, *got.OwnTone)
+	}
+
+	got, err = (&Options{TileTone: ToneAuto, OwnTone: ToneAuto, FileStyle: FilesColor}).duxIconsOptions("/o", ramp)
+	require.NoError(t, err)
+	assert.Equal(t, "color", got.FilesStyle)
+
+	_, err = (&Options{Shape: "../x"}).duxIconsOptions("/o", ramp)
+	require.ErrorContains(t, err, "bad icon shape")
+
+	got, err = (&Options{TileTone: ToneAuto, OwnTone: ToneAuto, OwnTile: OwnTileAuto}).duxIconsOptions("/o", ramp)
+	require.NoError(t, err)
+	assert.Empty(t, got.OwnTile)
+
+	got, err = (&Options{
+		TileTone: ToneAuto, OwnTone: ToneAuto,
+		NoHighlight: true, NoInitials: true, NoOpticalSize: true,
+		NoPlateBleed: true, NoSmallSizes: true, NoSymbolic: true, NoFolderColors: true,
+	}).duxIconsOptions("/o", ramp)
+	require.NoError(t, err)
+	for name, ptr := range map[string]*bool{
+		"highlight": got.Highlight, "initials": got.Initials, "optical-size": got.OpticalSize,
+		"plate-bleed": got.PlateBleed, "small-sizes": got.SmallSizes, "symbolic": got.Symbolic, "folder-colors": got.FolderColors,
+	} {
+		require.NotNil(t, ptr, name)
+		assert.False(t, *ptr, name)
+	}
+
+	got, err = (&Options{TileTone: ToneAuto, OwnTone: ToneAuto, OwnTile: "Deep", MinRaster: 32}).duxIconsOptions("/o", ramp)
+	require.NoError(t, err)
+	assert.Equal(t, "deep", got.OwnTile)
+	require.NotNil(t, got.MinRaster)
+	assert.Equal(t, 32, *got.MinRaster)
+
+	got, err = (&Options{TileTone: ToneAuto, OwnTone: ToneAuto, OwnTile: "pastel"}).duxIconsOptions("/o", ramp)
+	require.NoError(t, err)
+	assert.Equal(t, "theme", got.OwnTile)
+
+	got, err = (&Options{TileTone: ToneAuto, OwnTone: 40, AppStyle: "Glass"}).duxIconsOptions("/o", ramp)
+	require.NoError(t, err)
+	checkBase(t, got, "glass", false)
+
+	got, err = (&Options{TileTone: ToneAuto, OwnTone: ToneAuto, AppStyle: AppTinted, OwnTile: OwnTileDeep}).duxIconsOptions("/o", ramp)
+	require.NoError(t, err)
+	checkBase(t, got, "tinted", false)
+	assert.Empty(t, got.OwnTile, "own tile applies only in color style")
+}
+
+// The 3D finish and finish strength propagate when enabled and leave strength unset at ToneAuto.
+func TestDuxIconsOptionsFinish(t *testing.T) {
+	ramp := Ramp{Front: "#111111", Glyph: "#222222", Back: "#333333"}
+	o := NewOptions()
+	o.Gradient, o.Shadow = true, true
+	got, err := o.duxIconsOptions("/o", ramp)
+	require.NoError(t, err)
+	require.NotNil(t, got.Shadow)
+	assert.True(t, *got.Shadow)
+	assert.Nil(t, got.FinishStrength)
+
+	for strength, want := range map[int]float64{0: 0, 80: 80, 140: 100} {
+		o.FinishStrength = strength
+		got, err = o.duxIconsOptions("/o", ramp)
+		require.NoError(t, err)
+		require.NotNil(t, got.FinishStrength)
+		assert.Equal(t, want, *got.FinishStrength, strength)
 	}
 }
 
-// The released pack has neither --tile nor --tiles: it takes the tile color as --badge, never a tiles file,
-// and none of the newer flags.
-func TestGeneratorArgsForAPackBeforeTiles(t *testing.T) {
-	ramp := Ramp{Front: "#111111", Glyph: "#222222", Back: "#333333"}
-	o := Options{TileTone: ToneAuto, OwnTone: 85, Shape: "square", FileStyle: FilesColor}
-	args, err := o.generatorArgs("/o", ramp, generatorFlags{}, "/p")
-	require.NoError(t, err)
-	assert.Equal(t, []string{"--out", "/o", "--name", "Dux Icons", "--badge", "#111111", "--glyph", "#222222", "--back", "#333333", "--no-mono", "--no-gradient", "--shape", "square"}, args)
-	// A tiled pack with no --own-tone or --files-style.
-	args, err = o.generatorArgs("/o", ramp, generatorFlags{tiles: true, appStyle: true}, "/p")
-	require.NoError(t, err)
-	assert.NotContains(t, args, "--own-tone")
-	assert.NotContains(t, args, "--files-style")
-	assert.Equal(t, "--tile", o.styleArgs(ramp, generatorFlags{tiles: true})[0])
-	assert.Equal(t, "--badge", o.styleArgs(ramp, generatorFlags{})[0])
-
-	// A pack with no --app-style knows the tinted style only as --mono, and has no glyph styles.
-	for style, want := range map[string]string{AppColor: "--no-mono", AppTinted: "--mono", AppThemed: "--mono", AppMonochrome: "--mono"} {
-		o.AppStyle = style
-		args := o.styleArgs(ramp, generatorFlags{tiles: true})
-		assert.Contains(t, args, want, style)
-		assert.NotContains(t, args, "--app-style", style)
+func TestParseOwnTile(t *testing.T) {
+	for in, want := range map[string]string{"": OwnTileAuto, "auto": OwnTileAuto, "Deep": OwnTileDeep, "theme": OwnTileTheme} {
+		got, err := ParseOwnTile(in)
+		require.NoError(t, err, in)
+		assert.Equal(t, want, got, in)
 	}
-}
-
-func TestParseGeneratorFlags(t *testing.T) {
-	tests := []struct {
-		help string
-		want generatorFlags
-	}{
-		{"usage: dux-icons [-h] [--badge HEX] [--mono]", generatorFlags{}},
-		{"usage: dux-icons [-h] [--tile HEX] [--tiles FILE] [--mono]", generatorFlags{tiles: true}},
-		{"usage: dux-icons [--tile HEX] [--app-style {color,themed,monochrome}] [--tiles FILE]", generatorFlags{tiles: true, appStyle: true}},
-		{"usage: dux-icons [--tile HEX] [--app-style STYLE] [--tiles FILE] [--own-tone L] [--files-style {standard,color}]",
-			generatorFlags{tiles: true, appStyle: true, ownTone: true, filesStyle: true}},
-	}
-	for _, tc := range tests {
-		assert.Equal(t, tc.want, parseGeneratorFlags([]byte(tc.help)), tc.help)
-	}
+	_, err := ParseOwnTile("pastel")
+	assert.ErrorContains(t, err, "bad own tile")
 }
 
 func TestParseFileStyle(t *testing.T) {
@@ -300,7 +342,7 @@ func TestParseFileStyle(t *testing.T) {
 }
 
 func TestAppStyle(t *testing.T) {
-	for in, want := range map[string]string{"": AppColor, "color": AppColor, "Tinted": AppTinted, "Themed": AppThemed, "monochrome": AppMonochrome} {
+	for in, want := range map[string]string{"": AppColor, "color": AppColor, "Tinted": AppTinted, "Themed": AppThemed, "monochrome": AppMonochrome, "Glass": AppGlass} {
 		got, err := ParseAppStyle(in)
 		require.NoError(t, err, in)
 		assert.Equal(t, want, got, in)
@@ -393,6 +435,8 @@ func TestPlateSeedCache(t *testing.T) {
 	assert.True(t, gl.plated, "but it is a plate")
 	assert.Equal(t, color.NewARGB(255, 0x80, 0x80, 0x80), gl.plate)
 	assert.InDelta(t, 0.75*math.Sqrt2, gl.reach, 0.02)
+	require.Len(t, gl.spread, colorseed.SpreadBuckets, "a plate keeps its spread")
+	assert.InDelta(t, gl.reach, slices.Max(gl.spread), 0.001)
 	require.FileExists(t, filepath.Join(state, PlateSeedsFile))
 
 	cached := loadPlateSeeds(state)
@@ -488,10 +532,9 @@ func TestSelfBuiltPackGivesAppsTheirOwnTiles(t *testing.T) {
 	require.NoError(t, os.WriteFile(zipped, gz.Bytes(), 0o644))
 	xpm := filepath.Join(icons, "old.xpm")
 	require.NoError(t, os.WriteFile(xpm, []byte("/* XPM */"), 0o644))
-	sources, err := json.Marshal(map[string]any{"apps": map[string]string{
+	sources := map[string]string{
 		"org.red.App": red, "org.green.App": green, "org.zipped.App": zipped, "org.old.App": xpm, "dev.duxlabs.Files": red, "relative": "red.png",
-	}})
-	require.NoError(t, err)
+	}
 
 	theme := e.apply(AppColor)
 	assert.NoFileExists(t, filepath.Join(theme.Dir, "tiles.json"), "theme tiles color no app, and the shell icons wear the theme tile with them")
@@ -499,22 +542,20 @@ func TestSelfBuiltPackGivesAppsTheirOwnTiles(t *testing.T) {
 	// A listing that fails keeps the theme tiles, and is logged once until a listing works again.
 	o := e.opts()
 	o.TileColor = TileApp
-	e.flag("dump-fail")
+	e.eng.dumpFail = true
 	failed, err := Apply(o)
 	require.NoError(t, err)
 	assert.Equal(t, theme.Applied, failed.Applied)
-	_, warned := dumpWarned.Load(o.Generator)
-	assert.True(t, warned)
+	assert.True(t, dumpWarned.Load())
 
-	require.NoError(t, os.Remove(filepath.Join(e.bin, "dump-fail")))
-	require.NoError(t, os.WriteFile(filepath.Join(e.bin, "sources"), sources, 0o644))
+	e.eng.dumpFail = false
+	e.setSources(sources)
 	app, err := Apply(o)
 	require.NoError(t, err)
 	assert.NotEqual(t, theme.Applied, app.Applied, "new tiles are a new build")
-	_, warned = dumpWarned.Load(o.Generator)
-	assert.False(t, warned, "a listing that works again lets the next failure be logged")
+	assert.False(t, dumpWarned.Load(), "a listing that works again lets the next failure be logged")
 	var tiles struct {
-		Apps map[string]tileJSON `json:"apps"`
+		Apps map[string]duxicons.Tile `json:"apps"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(e.overlay(app.Applied, "tiles.json")), &tiles))
 	assert.ElementsMatch(t, []string{"org.red.App", "org.green.App", "org.zipped.App", "org.old.App", "relative"}, keys(tiles.Apps))
@@ -525,15 +566,8 @@ func TestSelfBuiltPackGivesAppsTheirOwnTiles(t *testing.T) {
 	assert.Equal(t, tiles.Apps["org.old.App"], tiles.Apps["relative"])
 	assert.InDelta(t, 30, toneOf(t, tiles.Apps["org.old.App"].Tile), 0.6)
 	assert.InDelta(t, hctOf(t, "#69b2ff").Hue, hctOf(t, tiles.Apps["org.old.App"].Tile).Hue, 2)
-	dumped, err := os.ReadFile(filepath.Join(e.bin, "dumped"))
-	require.NoError(t, err)
-	ramp, err := NewRamp("#69b2ff", "#003055")
-	require.NoError(t, err)
-	assert.Equal(t, ramp.Front+" "+ramp.Glyph+" "+ramp.Back+" color\n", string(dumped), "the listing gets the same colors")
+	assert.Equal(t, rampFront(t, "#69b2ff", "#003055"), e.eng.lastOpts.Tile)
 	assert.FileExists(t, filepath.Join(e.state, PlateSeedsFile))
-	passed, err := os.ReadFile(filepath.Join(e.bin, "tiles-path"))
-	require.NoError(t, err)
-	assert.NoFileExists(t, string(passed), "the tiles file is removed after the build")
 
 	same, err := Apply(o)
 	require.NoError(t, err)
@@ -559,61 +593,62 @@ func TestSelfBuiltPackGivesAppsTheirOwnTiles(t *testing.T) {
 	assert.InDelta(t, 75, toneOf(t, tiles.Apps["org.green.App"].Tile), 6)
 }
 
-func TestOldSelfBuiltPackGetsNoTiles(t *testing.T) {
-	e := newSelfEnv(t)
-	e.flag("old")
-	icons := t.TempDir()
-	red := filepath.Join(icons, "red.png")
-	writePNG(t, red, imgcolor.NRGBA{R: 0xe5, G: 0x39, B: 0x35, A: 0xff})
-	sources, err := json.Marshal(map[string]any{"apps": map[string]string{"org.red.App": red}})
+func rampFront(t *testing.T, primary, onPrimary string) string {
+	t.Helper()
+	ramp, err := NewRamp(primary, onPrimary)
 	require.NoError(t, err)
-	require.NoError(t, os.WriteFile(filepath.Join(e.bin, "sources"), sources, 0o644))
-	probes := func() int {
-		t.Helper()
-		data, err := os.ReadFile(filepath.Join(e.bin, "helped"))
-		require.NoError(t, err)
-		return strings.Count(string(data), "x")
-	}
-
-	// The fake rejects every flag the released pack lacks, so any of these failing means one was passed. Color
-	// files are the DMS default.
-	for _, mode := range []string{"dark", "light"} {
-		for _, tile := range []string{TileTheme, TileApp, TileEdge, TileRing} {
-			o := e.opts()
-			o.Mode, o.TileColor, o.FileStyle, o.OwnTone = mode, tile, FilesColor, 70
-			state, err := Apply(o)
-			require.NoError(t, err, "%s %s", mode, tile)
-			assert.NoFileExists(t, filepath.Join(state.Dir, "tiles.json"), "%s %s", mode, tile)
-			assert.Equal(t, "badge", e.overlay(state.Applied, "scalable/places/tile-flag"), "%s %s: the released pack's color flag", mode, tile)
-		}
-	}
-	assert.NoFileExists(t, filepath.Join(e.bin, "dumped"), "an old pack is never asked to list its sources")
-	assert.Equal(t, 1, probes(), "the generator is probed once, not on every build")
-
-	// Upgrading the pack in place changes the file, so it is probed again.
-	require.NoError(t, os.Remove(filepath.Join(e.bin, "old")))
-	later := time.Now().Add(time.Hour)
-	require.NoError(t, os.Chtimes(filepath.Join(e.bin, SelfBuilt), later, later))
-	o := e.opts()
-	o.TileColor = TileApp
-	state, err := Apply(o)
-	require.NoError(t, err)
-	var tiles tilesFile
-	require.NoError(t, json.Unmarshal([]byte(e.overlay(state.Applied, "tiles.json")), &tiles))
-	assert.Equal(t, []string{"org.red.App"}, keys(tiles.Apps))
-	assert.Equal(t, 2, probes())
-	assert.Equal(t, "tile", e.overlay(state.Applied, "scalable/places/tile-flag"), "a pack that lists --tiles gets --tile")
-	var raw struct {
-		Apps map[string]map[string]any `json:"apps"`
-	}
-	require.NoError(t, json.Unmarshal([]byte(e.overlay(state.Applied, "tiles.json")), &raw))
-	assert.Contains(t, raw.Apps["org.red.App"], "tile", "the generator reads each tile's color from \"tile\"")
-	assert.NotContains(t, raw.Apps["org.red.App"], "badge")
+	return ramp.Front
 }
 
 func ratio(t *testing.T, a, b string) float64 {
 	t.Helper()
 	return contrast.RatioOfTones(toneOf(t, a), toneOf(t, b))
+}
+
+// The outlines agree with the tile reaches the shell draws by (IconFolders.js REACH), corner to center.
+func TestTileOutlines(t *testing.T) {
+	for shape, diagonal := range map[string]float64{"circle": 0.5, "squircle": 0.5946, "rounded": 0.6165, "square": 0.7071} {
+		outline := tileOutlines[shape]
+		assert.InDelta(t, 1, outline(0), 1e-9, shape)
+		assert.InDelta(t, 2*diagonal, outline(math.Pi/4), 0.002, shape)
+		for phi := 0.0; phi < math.Pi/4; phi += 0.01 {
+			assert.LessOrEqual(t, outline(phi), outline(phi+0.01)+1e-9, "%s widens toward its corners", shape)
+		}
+	}
+}
+
+// A rounded-square logo grows into a squircle's or square's corners, never past the outline, and keeps its
+// plain reach on a circle, on a shape with no known outline, and when sampled without a spread.
+func TestFitReach(t *testing.T) {
+	img := image.NewNRGBA(image.Rect(0, 0, 128, 128))
+	for y := range 128 {
+		for x := range 128 {
+			ex, ey := (float64(x)+0.5-64)/64, (float64(y)+0.5-64)/64
+			if math.Hypot(max(math.Abs(ex)-0.7, 0), max(math.Abs(ey)-0.7, 0)) <= 0.25 {
+				img.SetNRGBA(x, y, imgcolor.NRGBA{R: 0x1e, G: 0x88, B: 0xe5, A: 255})
+			}
+		}
+	}
+	l := logo{reach: colorseed.Reach(img), spread: colorseed.Spread(img)}
+	assert.InDelta(t, 0.7*math.Sqrt2+0.25, l.reach, 0.02)
+
+	assert.Equal(t, l.reach, fitReach(l, "circle"))
+	assert.Equal(t, l.reach, fitReach(l, "hexagon"))
+	assert.Equal(t, l.reach, fitReach(l, ""))
+	assert.Equal(t, l.reach, fitReach(logo{reach: l.reach}, "squircle"))
+	for _, shape := range []string{"squircle", "rounded", "square"} {
+		fit := fitReach(l, shape)
+		assert.Less(t, fit, 0.9*l.reach, "%s: room to grow", shape)
+		for i, spread := range l.spread {
+			phi := float64(i) / float64(len(l.spread)) * math.Pi / 4
+			assert.LessOrEqual(t, spread/fit, tileOutlines[shape](phi)+1e-9, "%s slice %d stays inside", shape, i)
+		}
+	}
+	assert.Less(t, fitReach(l, "square"), fitReach(l, "squircle"), "a square has the most room")
+
+	spec := tileSpec{color: TileEdge, tone: ToneAuto, dark: true, shape: "squircle"}
+	l.plate, l.plated = color.NewARGB(255, 0x1e, 0x88, 0xe5), true
+	assert.InDelta(t, fitReach(l, "squircle"), spec.tileFor(l).Reach, 0.001)
 }
 
 func TestEdgeTiles(t *testing.T) {
@@ -696,7 +731,7 @@ func TestRingTilesOnAGrayTheme(t *testing.T) {
 			primary := hctOf(t, hex)
 			spec := tileSpec{color: TileRing, primary: primary, keyHue: primary.Hue, style: StyleTonal, tone: ToneAuto, dark: dark}
 			shell, dux := spec.ownPalettes(ramp, true)
-			for name, p := range map[string]tileJSON{"unseeded vendor app": spec.tileFor(logo{}), "shell": *shell, "dux": *dux} {
+			for name, p := range map[string]duxicons.Tile{"unseeded vendor app": spec.tileFor(logo{}), "shell": *shell, "dux": *dux} {
 				ring := hctOf(t, p.Ring)
 				assert.LessOrEqual(t, ring.Chroma, ringTileMaxChroma+1.0, "%s dark=%v %s: a gray theme rings in gray, not %s", hex, dark, name, p.Ring)
 				assert.GreaterOrEqual(t, ratio(t, p.Ring, p.Tile), minTileContrast-0.05, "%s dark=%v %s", hex, dark, name)
@@ -722,19 +757,17 @@ func TestSelfBuiltPackEdgeAndRingTiles(t *testing.T) {
 	bare := filepath.Join(icons, "bare.svg")
 	writeSVG(t, bare, `<rect width="8" height="8" fill="#e53935"/><rect x="8" y="8" width="8" height="8" fill="#e53935"/>`+
 		`<rect x="8" width="8" height="8" fill="#ffffff"/><rect y="8" width="8" height="8" fill="#ffffff"/>`)
-	sources, err := json.Marshal(map[string]any{"apps": map[string]string{
+	e.setSources(map[string]string{
 		"org.plated.App": plated, "org.bare.App": bare, "org.old.App": filepath.Join(icons, "old.xpm"), "dev.duxlabs.Files": plated,
-	}})
-	require.NoError(t, err)
-	require.NoError(t, os.WriteFile(filepath.Join(e.bin, "sources"), sources, 0o644))
+	})
 	primary, red := hctOf(t, "#69b2ff"), hctOf(t, "#e53935")
 
-	tiles := func(o Options) map[string]tileJSON {
+	tiles := func(o Options) map[string]duxicons.Tile {
 		t.Helper()
 		state, err := Apply(o)
 		require.NoError(t, err)
 		var parsed struct {
-			Apps map[string]tileJSON `json:"apps"`
+			Apps map[string]duxicons.Tile `json:"apps"`
 		}
 		require.NoError(t, json.Unmarshal([]byte(e.overlay(state.Applied, "tiles.json")), &parsed))
 		assert.ElementsMatch(t, []string{"org.plated.App", "org.bare.App", "org.old.App"}, keys(parsed.Apps), "the pack's own apps keep the theme tile")
@@ -775,7 +808,7 @@ func TestOwnPalettes(t *testing.T) {
 	require.NoError(t, err)
 	spec := tileSpec{primary: primary, keyHue: primary.Hue, style: StyleTonal, tone: ToneAuto, dark: true}
 
-	// The shell icons wear what a vendor app with no colors of its own wears, so a dock reads as one set.
+	// In the Color style without Ring, both shell and dux icons wear the theme tile.
 	for _, tile := range []string{TileTheme, TileApp, TileEdge, TileRing} {
 		for _, dark := range []bool{true, false} {
 			for _, tone := range []int{ToneAuto, 30, 55} {
@@ -792,8 +825,7 @@ func TestOwnPalettes(t *testing.T) {
 					continue
 				}
 				shell, dux = s.ownPalettes(ramp, true)
-				require.NotNil(t, shell, name)
-				assert.Equal(t, s.tileFor(logo{}), *shell, "%s: an unseeded vendor app's tile", name)
+				assert.Nil(t, shell, "%s: the shell icons match the dux theme tile", name)
 				assert.Nil(t, dux, "%s: the dux art keeps the theme tile", name)
 			}
 		}
@@ -816,7 +848,7 @@ func TestOwnPalettes(t *testing.T) {
 			shell, dux := s.ownPalettes(ramp, true)
 			require.NotNil(t, shell)
 			require.NotNil(t, dux)
-			for name, p := range map[string]*tileJSON{"shell": shell, "dux": dux} {
+			for name, p := range map[string]*duxicons.Tile{"shell": shell, "dux": dux} {
 				tile, ring := hctOf(t, p.Tile), hctOf(t, p.Ring)
 				assert.InDelta(t, tc.tile, tile.Tone, 0.6, name)
 				assert.LessOrEqual(t, tile.Chroma, ringTileMaxChroma+1.0, "%s: the vendor apps' neutral tile", name)
@@ -830,7 +862,7 @@ func TestOwnPalettes(t *testing.T) {
 			assert.InDelta(t, primary.Hue, glyph.Hue, 3)
 			assert.Equal(t, hexOf(color.Hct{Hue: primary.Hue, Chroma: primary.Chroma, Tone: tc.shellGlyph}.ToARGB()), shell.Glyph,
 				"the shell glyph keeps the primary's chroma")
-			assert.Empty(t, shell.Tint)
+			assert.Equal(t, ramp.Front, shell.Tint, "the shell art recolors identically to dux on ring tiles")
 
 			duxTile := hctOf(t, dux.Tile)
 			assert.InDelta(t, backOf(duxTile).Tone, toneOf(t, dux.Back), 0.6, "the dux back as tileRamp derives it")
@@ -849,16 +881,14 @@ func TestSelfBuiltPackOwnPalettes(t *testing.T) {
 	icons := t.TempDir()
 	red := filepath.Join(icons, "red.svg")
 	writeSVG(t, red, `<rect width="16" height="16" fill="#e53935"/>`)
-	sources, err := json.Marshal(map[string]any{"apps": map[string]string{"org.red.App": red, "dev.duxlabs.Files": red}})
-	require.NoError(t, err)
-	require.NoError(t, os.WriteFile(filepath.Join(e.bin, "sources"), sources, 0o644))
+	e.setSources(map[string]string{"org.red.App": red, "dev.duxlabs.Files": red})
 	primary := hctOf(t, "#69b2ff")
 
-	read := func(o Options) tilesFile {
+	read := func(o Options) duxicons.TilesConfig {
 		t.Helper()
 		state, err := Apply(o)
 		require.NoError(t, err)
-		var parsed tilesFile
+		var parsed duxicons.TilesConfig
 		require.NoError(t, json.Unmarshal([]byte(e.overlay(state.Applied, "tiles.json")), &parsed))
 		return parsed
 	}
@@ -879,16 +909,12 @@ func TestSelfBuiltPackOwnPalettes(t *testing.T) {
 	assert.InDelta(t, 30, toneOf(t, folder[0]), 0.6, "every own icon, the shell icons too, on the tone-30 tile")
 	o.TileTone = ToneAuto
 
-	// Per-app tiles put the shell icons on the tile an unseeded vendor app gets, so a dock reads as one set.
+	// Per-app tiles in Color (App/Edge) keep both shell and dux icons on the theme tile.
 	for _, tile := range []string{TileApp, TileEdge} {
 		o.TileColor = tile
 		got := read(o)
 		assert.Equal(t, []string{"org.red.App"}, keys(got.Apps), tile)
-		spec, err := o.tileSpec("#69b2ff")
-		require.NoError(t, err)
-		require.NotNil(t, got.Shell, tile)
-		assert.Equal(t, spec.tileFor(logo{}), *got.Shell, tile)
-		assert.Less(t, toneOf(t, got.Shell.Tile), 50.0, "%s: dark mode, a dark tile", tile)
+		assert.Nil(t, got.Shell, "%s: the shell icons keep the theme tile", tile)
 		assert.Nil(t, got.Dux, "%s: the dux art keeps the theme tile", tile)
 	}
 
@@ -907,12 +933,13 @@ func TestSelfBuiltPackOwnPalettes(t *testing.T) {
 		if mode == "dark" {
 			front = ramp.Front
 		}
+		assert.Equal(t, front, got.Shell.Tint, mode)
 		assert.Equal(t, front, got.Dux.Tint, mode)
 		hue := primary.Hue
 		if mode == "light" {
 			hue = hctOf(t, "#005e9e").Hue
 		}
-		for name, p := range map[string]*tileJSON{"shell": got.Shell, "dux": got.Dux} {
+		for name, p := range map[string]*duxicons.Tile{"shell": got.Shell, "dux": got.Dux} {
 			assert.LessOrEqual(t, hctOf(t, p.Tile).Chroma, ringTileMaxChroma+1.0, "%s %s", mode, name)
 			assert.InDelta(t, hue, hctOf(t, p.Ring).Hue, 3, "%s %s", mode, name)
 			assert.GreaterOrEqual(t, ratio(t, p.Ring, p.Tile), minTileContrast, "%s %s", mode, name)
@@ -941,6 +968,9 @@ func TestUniformTile(t *testing.T) {
 		{name: "a set light tone in dark mode", primary: blue, app: AppThemed, dark: true, tone: 80, tile: 80, glyph: 24, back: 70, tileMax: 40, glyphMax: 42, bare: 80, bareMax: 40},
 		{name: "a set dark tone in light mode", primary: blue, app: AppMonochrome, tone: 30, tile: 30, glyph: 90, back: 18, tileMax: 4, glyphMax: 4, bare: 40, bareMax: 4},
 		{name: "a gray theme stays gray", primary: gray, app: AppMonochrome, dark: true, tone: ToneAuto, tile: 26, glyph: 90, back: 16, tileMax: 1.5, glyphMax: 1.5, bare: 80, bareMax: 1.5},
+		// Glass's tile-free copy is its frosted glyph, which reads on the mode's panels.
+		{name: "glass dark", primary: blue, app: AppGlass, dark: true, tone: ToneAuto, tile: 18, glyph: 96, back: 8, tileMax: 28, glyphMax: 8, tileMin: 10, glyphMin: 4, bare: 96, bareMax: 8},
+		{name: "glass light", primary: blue, app: AppGlass, tone: ToneAuto, tile: 90, glyph: 18, back: 80, tileMax: 28, glyphMax: 8, tileMin: 4, glyphMin: 4, bare: 18, bareMax: 8},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -981,6 +1011,22 @@ func TestUniformTile(t *testing.T) {
 	}
 }
 
+// A set tone moves Glass's tint, and its glyph, tiled and bare alike, turns to whichever side of it reads.
+func TestGlassTileTone(t *testing.T) {
+	blue := hctOf(t, "#69b2ff")
+	for _, tc := range []struct {
+		dark        bool
+		tone        int
+		tint, glyph float64
+	}{{true, 70, 70, 18}, {false, 30, 30, 96}} {
+		s := tileSpec{primary: blue, keyHue: blue.Hue, tone: tc.tone, dark: tc.dark, app: AppGlass}
+		got := s.uniformTile()
+		assert.InDelta(t, tc.tint, hctOf(t, got.Tile).Tone, 0.6)
+		assert.InDelta(t, tc.glyph, hctOf(t, got.Glyph).Tone, 0.6)
+		assert.Equal(t, got.Glyph, got.Bare)
+	}
+}
+
 func TestSelfBuiltPackThemedStyles(t *testing.T) {
 	e := newSelfEnv(t)
 	e.colors("#69b2ff", "#003055")
@@ -991,18 +1037,12 @@ func TestSelfBuiltPackThemedStyles(t *testing.T) {
 	writePNG(t, green, imgcolor.NRGBA{R: 0x2e, G: 0x7d, B: 0x32, A: 0xff})
 	vector := filepath.Join(icons, "vector.svg")
 	writeSVG(t, vector, `<circle cx="8" cy="8" r="8" fill="#1e88e5"/><circle cx="8" cy="8" r="3" fill="#ffffff"/>`)
-	write := func(apps map[string]string) {
-		t.Helper()
-		data, err := json.Marshal(map[string]any{"apps": apps})
-		require.NoError(t, err)
-		require.NoError(t, os.WriteFile(filepath.Join(e.bin, "sources"), data, 0o644))
-	}
-	write(map[string]string{"org.red.App": red, "org.green.App": green, "org.vector.App": vector, "org.old.App": filepath.Join(icons, "old.xpm"), "dev.duxlabs.Files": red})
-	read := func(o Options) (State, tilesFile) {
+	e.setSources(map[string]string{"org.red.App": red, "org.green.App": green, "org.vector.App": vector, "org.old.App": filepath.Join(icons, "old.xpm"), "dev.duxlabs.Files": red})
+	read := func(o Options) (State, duxicons.TilesConfig) {
 		t.Helper()
 		state, err := Apply(o)
 		require.NoError(t, err)
-		var parsed tilesFile
+		var parsed duxicons.TilesConfig
 		require.NoError(t, json.Unmarshal([]byte(e.overlay(state.Applied, "tiles.json")), &parsed))
 		return state, parsed
 	}
@@ -1065,7 +1105,7 @@ func TestSelfBuiltPackThemedStyles(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, png.Encode(f, image.NewNRGBA(image.Rect(0, 0, 32, 32))))
 	require.NoError(t, f.Close())
-	write(map[string]string{"org.green.App": green, "org.blank.App": blank})
+	e.setSources(map[string]string{"org.green.App": green, "org.blank.App": blank})
 	_, got := read(o)
 	assert.Empty(t, got.Apps["org.blank.App"].Cutout)
 	assert.NoFileExists(t, forged, "a cut-out no listed logo uses is dropped")
@@ -1078,7 +1118,7 @@ func TestSelfBuiltPackThemedStyles(t *testing.T) {
 	assert.ElementsMatch(t, []string{".png", noCutoutExt}, names)
 
 	// A pack that cannot list its apps still puts the shell and dux icons on the one tile.
-	e.flag("dump-fail")
+	e.eng.dumpFail = true
 	_, failed := read(o)
 	assert.Empty(t, failed.Apps)
 	require.NotNil(t, failed.Shell)
@@ -1118,18 +1158,4 @@ func TestCutLogoMarksOnlyWhatItRead(t *testing.T) {
 			assert.Equal(t, tc.ruledOut, isFile(strings.TrimSuffix(dst, ".png")+noCutoutExt))
 		})
 	}
-}
-
-// A pack with no --app-style takes the themed style as --mono.
-func TestSelfBuiltPackBeforeAppStyle(t *testing.T) {
-	e := newSelfEnv(t)
-	e.colors("#69b2ff", "#003055")
-	e.flag("no-app-style")
-	for style, want := range map[string]string{AppColor: "no", AppThemed: "yes", AppMonochrome: "yes"} {
-		state := e.apply(style)
-		assert.Equal(t, want, strings.Fields(e.overlay(state.Applied, "scalable/places/folder.svg"))[3], style)
-	}
-	dumped, err := os.ReadFile(filepath.Join(e.bin, "dumped"))
-	require.NoError(t, err)
-	assert.Equal(t, "yes", strings.Fields(string(dumped))[3], "the listing gets --mono too")
 }
