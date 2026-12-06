@@ -93,7 +93,7 @@ const (
 	bareToneLight = 40
 	// Glass: the tint of the glass under a frosted glyph; the pack sets how opaque it is for the glyph to read.
 	glassTintToneDark   = 18
-	glassTintToneLight  = 96
+	glassTintToneLight  = 90
 	glassTintMaxChroma  = 28
 	glassGlyphToneDark  = 96
 	glassGlyphToneLight = 18

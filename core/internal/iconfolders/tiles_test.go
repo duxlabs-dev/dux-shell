@@ -970,7 +970,7 @@ func TestUniformTile(t *testing.T) {
 		{name: "a gray theme stays gray", primary: gray, app: AppMonochrome, dark: true, tone: ToneAuto, tile: 26, glyph: 90, back: 16, tileMax: 1.5, glyphMax: 1.5, bare: 80, bareMax: 1.5},
 		// Glass's tile-free copy is its frosted glyph, which reads on the mode's panels.
 		{name: "glass dark", primary: blue, app: AppGlass, dark: true, tone: ToneAuto, tile: 18, glyph: 96, back: 8, tileMax: 28, glyphMax: 8, tileMin: 10, glyphMin: 4, bare: 96, bareMax: 8},
-		{name: "glass light", primary: blue, app: AppGlass, tone: ToneAuto, tile: 96, glyph: 18, back: 86, tileMax: 28, glyphMax: 8, tileMin: 4, glyphMin: 4, bare: 18, bareMax: 8},
+		{name: "glass light", primary: blue, app: AppGlass, tone: ToneAuto, tile: 90, glyph: 18, back: 80, tileMax: 28, glyphMax: 8, tileMin: 4, glyphMin: 4, bare: 18, bareMax: 8},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
