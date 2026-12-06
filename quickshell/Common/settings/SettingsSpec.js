@@ -954,6 +954,9 @@ var LOCAL_SPEC = {
     appDrawerSectionViewModes: {
         def: {}
     },
+    launcherSectionSettings: {
+        def: {}
+    },
     niriOverviewOverlayEnabled: {
         def: true
     },

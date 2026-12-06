@@ -47,6 +47,7 @@ Item {
     ]
 
     signal viewModeToggled
+    signal rightClicked(real sceneX, real sceneY)
 
     width: parent?.width ?? Theme.fieldDefaultWidth
     height: LauncherMetrics.sectionHeight
@@ -154,6 +155,21 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.groupedListGap
 
+        // Position of the selected card when the row overflows; an expanded card takes 2.5 card widths
+        StyledText {
+            readonly property var cards: root.section?.items ?? []
+            readonly property int at: (root.controller?.selectedFlatIndex ?? -1) - (root.section?.flatStartIndex ?? 0)
+            readonly property real span: cards.length + (cards.some(card => card.id === root.controller?.expandedItemId) ? 1.5 : 0)
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.viewMode === "row" && !root.section?.collapsed && at >= 0 && at < cards.length && span * LauncherMetrics.rowCardMinWidth > root.width
+            text: (at + 1) + " / " + cards.length
+            font.pixelSize: Theme.fontSizeSmall
+            font.features: {
+                "tnum": 1
+            }
+            color: Theme.surfaceVariantText
+        }
+
         DActionButton {
             readonly property var current: root.viewModes.find(entry => entry.mode === root.viewMode) ?? root.viewModes[0]
             focusPolicy: Qt.NoFocus
@@ -195,5 +211,10 @@ Item {
                 return;
             root.controller.toggleSection(root.section.id);
         }
+    }
+
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        onTapped: eventPoint => root.rightClicked(eventPoint.scenePosition.x, eventPoint.scenePosition.y)
     }
 }
