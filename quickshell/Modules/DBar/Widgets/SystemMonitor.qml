@@ -42,6 +42,8 @@ BasePill {
     readonly property string idleText: I18n.tr("Idle", "device state")
     readonly property bool editingPlaceholder: editingBar && groups.length === 0
     readonly property bool hiddenByIdle: !editingBar && groups.length === 0
+    readonly property bool hiddenByEffects: !editingBar && SettingsData.reducedEffectsActive
+    readonly property bool hidden: hiddenByIdle || hiddenByEffects
     readonly property bool splitActive: separator === "separate" && !noBackground && groups.length > 1
     // Centers of the gaps between groups, along the bar in visualContent coordinates.
     property var bounds: []
@@ -383,10 +385,10 @@ BasePill {
     splitGap: splitJoined ? BarMetrics.segmentGap : BarMetrics.pillGap
     splitBlurPerSegment: true
 
-    width: hiddenByIdle ? 0 : (isVerticalOrientation ? barThickness : visualWidth)
-    height: hiddenByIdle ? 0 : (isVerticalOrientation ? visualHeight : barThickness)
-    opacity: hiddenByIdle ? 0 : 1
-    visible: !hiddenByIdle || opacity > 0
+    width: hidden ? 0 : (isVerticalOrientation ? barThickness : visualWidth)
+    height: hidden ? 0 : (isVerticalOrientation ? visualHeight : barThickness)
+    opacity: hidden ? 0 : 1
+    visible: !hidden || opacity > 0
 
     Accessible.role: Accessible.Button
     Accessible.name: groups.map(g => g.tooltip).join(", ")
@@ -416,7 +418,7 @@ BasePill {
         metrics: root.shownMetrics
         charts: root.style === "graph" ? "all" : "none"
         rangeSeconds: 60
-        active: root.settled && root.surfaceLive && (root.hiddenByIdle || root.visible) && (root.Window.window?.visible ?? false)
+        active: root.settled && root.surfaceLive && !root.hiddenByEffects && (root.hiddenByIdle || root.visible) && (root.Window.window?.visible ?? false)
     }
 
     content: Component {

@@ -324,6 +324,8 @@ Singleton {
     }
     readonly property bool use24HourClock: clockFormat === "24h" ? true : (clockFormat === "12h" ? false : localeUses24Hour)
     property bool showSeconds: Spec.SPEC.showSeconds.def
+    // A ticking second keeps the panel out of self refresh.
+    readonly property bool effectiveShowSeconds: showSeconds && !reducedEffectsActive
     property bool padHours12Hour: Spec.SPEC.padHours12Hour.def
     property bool showAmPm: Spec.SPEC.showAmPm.def
     property bool useFahrenheit: Spec.SPEC.useFahrenheit.def
@@ -853,6 +855,12 @@ Singleton {
     property string batteryPopoutPowerStyle: Spec.SPEC.batteryPopoutPowerStyle.def
     property bool batteryAutoPowerSaver: Spec.SPEC.batteryAutoPowerSaver.def
     property bool lowerDisplayRefreshRateOnBattery: Spec.SPEC.lowerDisplayRefreshRateOnBattery.def
+    property bool powerSaverReduceEffects: Spec.SPEC.powerSaverReduceEffects.def
+    property bool balancedReduceEffects: Spec.SPEC.balancedReduceEffects.def
+    property bool performanceReduceEffects: Spec.SPEC.performanceReduceEffects.def
+    // Per-profile keys are prefixed by the active profile: powerSaver, balanced or performance.
+    readonly property string powerProfileKeyPrefix: ["powerSaver", "balanced", "performance"][PowerProfileWatcher.currentProfile] ?? ""
+    readonly property bool reducedEffectsActive: powerProfileKeyPrefix !== "" && root[powerProfileKeyPrefix + "ReduceEffects"] === true
     property bool lockBeforeSuspend: Spec.SPEC.lockBeforeSuspend.def
     property bool keepAwakeBlocksSleep: Spec.SPEC.keepAwakeBlocksSleep.def
     property bool loginctlLockIntegration: Spec.SPEC.loginctlLockIntegration.def
@@ -2727,7 +2735,7 @@ Singleton {
     }
 
     function getEffectiveTimeFormat() {
-        const seconds = showSeconds ? ":ss" : "";
+        const seconds = effectiveShowSeconds ? ":ss" : "";
         if (use24HourClock)
             return "hh:mm" + seconds;
         return (padHours12Hour ? "hh" : "h") + ":mm" + seconds + (showAmPm ? " AP" : "");

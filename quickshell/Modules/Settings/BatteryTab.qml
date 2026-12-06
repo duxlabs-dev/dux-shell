@@ -27,6 +27,11 @@ Item {
     readonly property string systemBatteries: "for bat in /sys/class/power_supply/*; do [ \"$(cat \"$bat/type\" 2>/dev/null)\" = Battery ] || continue; [ \"$(cat \"$bat/scope\" 2>/dev/null)\" = Device ] && continue; "
 
     property bool chargeLimitSupported: Qt.platform.os === "linux"
+    property int profileIndex: Math.max(0, PowerProfileWatcher.currentProfile)
+
+    function profileKey(suffix) {
+        return ["powerSaver", "balanced", "performance"][profileIndex] + suffix;
+    }
 
     Component.onCompleted: BatteryService.addRef()
     Component.onDestruction: BatteryService.removeRef()
@@ -474,6 +479,38 @@ done
                             SettingsData.set("batteryProfileName", ["", "0", "1", "2"][idx]);
                         }
                     }
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
+                width: parent.width
+                iconName: "tune"
+                title: I18n.tr("Profile settings", "settings card title, settings applied while a power profile is active")
+                settingKey: "powerProfileSettings"
+                visible: PowerProfileWatcher.available
+
+                SettingsButtonGroupRow {
+                    text: I18n.tr("Power profile")
+                    model: [Theme.getPowerProfileLabel(0), Theme.getPowerProfileLabel(1), Theme.getPowerProfileLabel(2)]
+                    currentIndex: root.profileIndex
+                    checkEnabled: false
+                    onSelectionChanged: (index, selected) => {
+                        if (!selected)
+                            return;
+                        root.profileIndex = index;
+                    }
+                }
+
+                SettingsToggleRow {
+                    settingKey: "reduceEffects"
+                    tags: ["power", "battery", "eco", "blur", "animations", "seconds", "monitor"]
+                    text: I18n.tr("Reduce effects")
+                    description: I18n.tr("Turns off blur, animations, clock seconds and system monitor widgets while this profile is active", "power profile reduce effects toggle description")
+                    resetKeys: [root.profileKey("ReduceEffects")]
+                    checked: SettingsData[root.profileKey("ReduceEffects")]
+                    onToggled: checked => SettingsData.set(root.profileKey("ReduceEffects"), checked)
                 }
             }
         }
