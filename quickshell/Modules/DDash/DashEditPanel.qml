@@ -57,6 +57,9 @@ CcDockedEditPanel {
     listShown: editGrid !== null
     canUndo: session.canUndo
     heightModes: false
+    returnWidgetId: floating ? "" : (editGrid?.heldItem?.id ?? "")
+    returnPoint: editGrid?.dragScenePoint ?? Qt.point(0, 0)
+    returnRect: editGrid ? mapFromItem(editGrid, editGrid.dragRect) : Qt.rect(0, 0, 0, 0)
     clearable: pageActions?.hasWidgets ?? false
     detail: target === null ? null : target.kind === "widget" ? widgetForm : registryForm
     detailIcon: target?.icon ?? ""
@@ -79,7 +82,7 @@ CcDockedEditPanel {
         if (selectionLost)
             Qt.callLater(dropLostSelection);
     }
-    // Deferred: adding a single-use card removes the clicked bubble from the list.
+    // Deferred: adding a card rebuilds the list and destroys the clicked bubble.
     onAddRequested: id => Qt.callLater(() => root.editGrid?.addEntry(id))
     onUndoRequested: session.undo()
     onResetRequested: pageActions?.reset()
@@ -87,6 +90,21 @@ CcDockedEditPanel {
     onCancelRequested: discardRequested()
     onBackRequested: back()
     onCloseRequested: session.clearSelection()
+
+    Binding {
+        target: root.session
+        property: "dock"
+        value: root
+        when: !root.floating
+    }
+
+    Connections {
+        target: root.session
+
+        function onCardReturned() {
+            root.landReturn();
+        }
+    }
 
     Component {
         id: registryForm

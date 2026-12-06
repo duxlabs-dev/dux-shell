@@ -20,6 +20,7 @@ DEditableGridSlot {
 
     // Matches the chrome's hitOverflow, so reaching for a button never hides it.
     hoverMargin: DashMetrics.gridGap / 2
+    hideOutside: true
     activeFocusOnTab: grid.editMode
     readonly property bool selected: grid.editSession?.isSelected(cardId, cardId, instanceId) ?? false
 

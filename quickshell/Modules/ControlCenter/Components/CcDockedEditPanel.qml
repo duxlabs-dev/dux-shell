@@ -25,6 +25,16 @@ Item {
     property bool canUndo: false
     property bool fixedHeight: false
     property bool removeTarget: false
+    // A placed widget held over the panel morphs from returnRect (panel coordinates) into a chip; a drop lands it in its bubble.
+    property string returnWidgetId: ""
+    property point returnPoint
+    property rect returnRect
+    property real returnProgress: returnEntry || landAnimation.running ? 1 : 0
+    property real landProgress: 0
+    property rect landRect
+    // Outlives the hold, so the chip can finish morphing.
+    property var returnShown: null
+    property CcWidgetBubble returnBubble: null
     property var transientSurfaceTracker: null
     property color surfaceColor: Theme.withAlpha(CcMetrics.dialogColor, 1)
     property real radius: Theme.cornerRadiusXL
@@ -56,6 +66,10 @@ Item {
     property string dragWidgetId: ""
     property point dragPoint
     readonly property var dragEntry: dragWidgetId === "" ? null : (addable.find(widget => widget.id === dragWidgetId) ?? null)
+    readonly property var returnEntry: returnWidgetId === "" ? null : (widgets.find(widget => widget.id === returnWidgetId) ?? null)
+    readonly property var ghostEntry: dragEntry ?? returnShown
+    readonly property size chipSize: Qt.size(CcMetrics.columnWidth * 2 + CcMetrics.gridGap, CcMetrics.tileHeight)
+    readonly property point ghostPoint: dragEntry ? dragPoint : returnPoint
     // A floating popover covers the grid, so it hides while a widget is dragged out of it.
     readonly property bool faded: floating && (fadeOut || dragWidgetId !== "")
 
@@ -100,6 +114,21 @@ Item {
         dragWidgetId = "";
     }
 
+    function revealBubble(item) {
+        const point = item.mapToItem(groups, 0, 0);
+        flickable.revealRange(point.y, point.y + item.height);
+    }
+
+    function landReturn() {
+        if (!CcMetrics.animationsEnabled || !returnEntry)
+            return;
+        const bubble = returnBubble?.entry.id === returnWidgetId ? returnBubble : null;
+        const point = mapFromItem(null, returnPoint.x, returnPoint.y);
+        // With its bubble filtered out of the list, the chip closes where it is.
+        landRect = bubble ? bubble.mapToItem(root, (bubble.width - bubble.previewWidth) / 2, 0, bubble.previewWidth, bubble.bubbleSize) : Qt.rect(point.x, point.y, 0, 0);
+        landAnimation.start();
+    }
+
     function closeMenu() {
         moreButton.closeMenu();
     }
@@ -131,6 +160,45 @@ Item {
             searchField.forceActiveFocus();
     }
     Component.onDestruction: grid?.clearExternal()
+
+    onReturnEntryChanged: {
+        if (returnEntry)
+            returnShown = returnEntry;
+    }
+    onReturnProgressChanged: {
+        if (returnProgress === 0 && !returnEntry)
+            returnShown = null;
+    }
+
+    Behavior on returnProgress {
+        enabled: CcMetrics.animationsEnabled
+        NumberAnimation {
+            duration: Theme.expressiveDurations.expressiveDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
+        }
+    }
+
+    SequentialAnimation {
+        id: landAnimation
+
+        NumberAnimation {
+            target: root
+            property: "landProgress"
+            from: 0
+            to: 1
+            duration: Theme.expressiveDurations.expressiveSlowEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.expressiveCurves.expressiveSlowEffects
+        }
+
+        ScriptAction {
+            script: {
+                root.returnShown = null;
+                root.landProgress = 0;
+            }
+        }
+    }
 
     onVisibleChanged: {
         if (visible)
@@ -170,8 +238,8 @@ Item {
             anchors.fill: parent
             radius: root.radius
             color: root.surfaceColor
-            border.width: root.removeTarget ? Theme.outlineWidthFocused : 0
-            border.color: Theme.error
+            border.width: root.removeTarget || root.returnEntry ? Theme.outlineWidthFocused : 0
+            border.color: root.removeTarget ? Theme.error : Theme.primary
         }
 
         ColumnLayout {
@@ -351,11 +419,13 @@ Item {
                                         fillPreviews: true
                                         draggable: true
                                         canAdd: root.canAdd
+                                        returningId: root.returnWidgetId
                                         fallbackFocus: searchField
                                         onChosen: widgetId => root.addRequested(widgetId)
-                                        onItemFocused: item => {
-                                            const point = item.mapToItem(groups, 0, 0);
-                                            flickable.revealRange(point.y, point.y + item.height);
+                                        onItemFocused: item => root.revealBubble(item)
+                                        onItemReturning: item => {
+                                            root.revealBubble(item);
+                                            root.returnBubble = item as CcWidgetBubble;
                                         }
                                         onDragStarted: (widgetId, scenePoint) => {
                                             root.dragWidgetId = widgetId;
@@ -487,20 +557,36 @@ Item {
     }
 
     Loader {
-        readonly property point local: root.mapFromItem(null, root.dragPoint.x, root.dragPoint.y)
+        id: ghost
 
-        active: root.dragEntry !== null
+        readonly property point local: root.mapFromItem(null, root.ghostPoint.x, root.ghostPoint.y)
+
+        active: root.ghostEntry !== null
         z: CcMetrics.overlayZ
-        x: local.x - width / 2
-        y: local.y - height / 2
         sourceComponent: Rectangle {
             id: pill
 
-            readonly property size ghostSize: root.grid?.externalGhostSize(root.dragWidgetId) ?? Qt.size(CcMetrics.columnWidth, CcMetrics.tileHeight)
+            // Takes the size it will land at where the grid gives one; otherwise it stays a chip.
+            readonly property size chipSize: (root.dragEntry ? root.grid?.externalGhostSize?.(root.dragWidgetId) : null) ?? root.chipSize
+            readonly property rect chip: Qt.rect(ghost.local.x - chipSize.width / 2, ghost.local.y - chipSize.height / 2, chipSize.width, chipSize.height)
+            readonly property real enter: root.dragEntry ? 1 : root.returnProgress
+            readonly property real land: root.dragEntry ? 0 : root.landProgress
+            readonly property rect shape: {
+                if (root.dragEntry)
+                    return chip;
+                const from = root.returnRect;
+                const to = root.landRect;
+                const mix = (a, mid, b) => (a + (mid - a) * enter) * (1 - land) + b * land;
+                return Qt.rect(mix(from.x, chip.x, to.x), mix(from.y, chip.y, to.y), mix(from.width, chip.width, to.width), mix(from.height, chip.height, to.height));
+            }
 
-            width: ghostSize.width
-            height: ghostSize.height
-            radius: CcMetrics.pillRadius(width, height)
+            x: shape.x
+            y: shape.y
+            width: Math.max(0, shape.width)
+            height: Math.max(0, shape.height)
+            radius: Math.min(CcMetrics.pillRadius(width, height), Theme.cornerRadiusXL + (CcMetrics.pillRadius(chip.width, chip.height) - Theme.cornerRadiusXL) * Math.max(0, enter))
+            opacity: Math.max(0, Math.min(1, enter)) * (1 - land)
+            clip: land > 0
             color: Theme.primaryContainer
 
             Row {
@@ -509,7 +595,7 @@ Item {
 
                 DIcon {
                     anchors.verticalCenter: parent.verticalCenter
-                    name: root.dragEntry?.icon ?? ""
+                    name: root.ghostEntry?.icon ?? ""
                     size: Theme.iconSize
                     color: Theme.onPrimaryContainer
                 }
@@ -517,7 +603,7 @@ Item {
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, pill.width - Theme.spacingM * 2 - Theme.iconSize - Theme.spacingS)
-                    text: root.dragEntry?.text ?? ""
+                    text: root.ghostEntry?.text ?? ""
                     font.pixelSize: Theme.fontSizeSmall
                     color: Theme.onPrimaryContainer
                     elide: Text.ElideRight

@@ -25,9 +25,11 @@ Item {
     property real pinnedHeight: 0
     property var pinnedLayout: null
     property point dragScenePoint: Qt.point(0, 0)
+    property rect dragRect
     // (sourceIndex, scenePoint, unsnapped rect) => true over an outside target, which holds the grid still.
     property var dragsOutside: null
     property bool heldOutside: false
+    readonly property var heldItem: heldOutside ? (sourceItems[draggingSourceIndex] ?? null) : null
     // Takes (sourceIndex, scenePoint) and returns true when something outside the grid claims the dropped item.
     // The grid then stays mid-drag until that commit replaces the item.
     property var dropHandler: null
@@ -131,6 +133,7 @@ Item {
         const slot = draggingSourceIndex >= 0 ? (slotLayout.commitSlots ?? slotLayout.slots)[draggingSourceIndex] : null;
         if (!slot)
             return;
+        dragRect = Qt.rect(x, y, slot.w, slot.h);
         heldOutside = dragsOutside?.(draggingSourceIndex, dragScenePoint, Qt.rect(x - contentPadding, y - contentPadding, slot.w, slot.h)) ?? false;
         if (heldOutside) {
             dragCell = null;

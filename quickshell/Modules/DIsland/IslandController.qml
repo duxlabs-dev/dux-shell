@@ -251,6 +251,7 @@ QtObject {
     readonly property real dashDockReserve: editingActivity !== "" && editingActivity !== "controlcenter" ? editDockReserve : 0
     // One edit session for all dash faces, so a tab switch while the edit panel is in use keeps edit mode and undo.
     readonly property DashEditSession dashEditSession: DashEditSession {
+        dockGap: CcMetrics.dockedPanelGap - CcMetrics.islandInset
         onActiveChanged: {
             if (!active)
                 root.dashEditLayout = "";

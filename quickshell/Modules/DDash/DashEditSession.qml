@@ -10,6 +10,12 @@ QtObject {
     property bool panel: false
     property var selection: null
     property bool popoverRequested: false
+    // The docked panel: a card dropped on it goes back into the widget list.
+    property Item dock: null
+    // The gap to the body counts as the dock, as the body clips a card dragged into it.
+    property real dockGap: 0
+
+    signal cardReturned
     readonly property bool canUndo: undoStack.length > 0
     readonly property var editKeys: ["dashCards", "dashOptions"]
     property string snapshot: ""
@@ -53,6 +59,13 @@ QtObject {
 
     function discard() {
         EditHistory.restore(SettingsData, snapshot, editKeys);
+    }
+
+    function overDock(scenePoint) {
+        if (!dock)
+            return false;
+        const point = dock.mapFromItem(null, scenePoint.x, scenePoint.y);
+        return point.y >= 0 && point.y <= dock.height && point.x >= -dockGap && point.x <= dock.width + dockGap;
     }
 
     function select(target) {

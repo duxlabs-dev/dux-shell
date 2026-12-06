@@ -22,12 +22,13 @@ Item {
     property DashEditSession editSession: null
     readonly property var widgets: WidgetUtils.resolve(definitions, DashRegistry.widgetLayout(entryId))
     readonly property var addable: definitions.filter(d => !widgets.some(w => w.id === d.id))
-    readonly property var catalog: addable.map(d => ({
+    readonly property var catalog: definitions.map(d => ({
                 "id": d.id,
                 "text": d.text,
                 "icon": d.icon,
                 "category": "page",
-                "description": ""
+                "description": "",
+                "added": widgets.some(w => w.id === d.id)
             }))
     readonly property var categories: [
         {
@@ -42,6 +43,10 @@ Item {
     readonly property bool blocksTabNavigation: editMode || addMenu.open || sheetShown
     readonly property bool cardResizing: grid.sizePreview !== null
     readonly property bool cardInteracting: grid.interacting
+    readonly property var heldItem: grid.heldItem
+    readonly property point dragScenePoint: grid.dragScenePoint
+    // The grid fills this item, so its coordinates are this item's.
+    readonly property rect dragRect: grid.dragRect
 
     implicitHeight: Math.max(DashMetrics.tabMinHeight, grid.implicitHeight)
     LayoutMirroring.enabled: I18n.isRtl
@@ -148,12 +153,6 @@ Item {
         };
     }
 
-    function externalGhostSize(id) {
-        const spec = grid.externalItem?.id === id ? grid.externalItem : externalSpec(id);
-        const cellWidth = (grid.width + DashMetrics.gridGap) / columns;
-        return Qt.size(spec.w * cellWidth - DashMetrics.gridGap, spec.h * DashMetrics.gridRowUnit + (spec.h - 1) * DashMetrics.gridGap);
-    }
-
     function hoverNew(id, scenePoint) {
         if (!addable.some(d => d.id === id)) {
             grid.clearExternal();
@@ -246,6 +245,18 @@ Item {
         sourceItems: root.widgets
         slotLayout: GridUtils.packCards(layoutItems, placementOrder, root.columns, width, DashMetrics.gridGap, DashMetrics.gridRowUnit, I18n.isRtl, id => root.specFor(id) !== null)
         commitHandler: items => root.save(WidgetUtils.resolve(root.definitions, items))
+        dragsOutside: (index, scenePoint) => root.editSession?.overDock(scenePoint) ?? false
+        // Deferred: removing now would destroy the widget inside its own release handler.
+        dropHandler: (index, scenePoint) => {
+            if (!grid.heldOutside)
+                return false;
+            root.editSession.cardReturned();
+            Qt.callLater(() => {
+                root.save(root.widgets.filter((w, i) => i !== index));
+                grid.cancelInteraction();
+            });
+            return true;
+        }
 
         function requestFocus(backwards) {
             const targets = root.focusTargets();
@@ -264,6 +275,7 @@ Item {
                 readonly property bool selected: root.editSession?.isSelected(root.entryId, widget.id, "") ?? false
 
                 hoverMargin: DashMetrics.gridGap / 2
+                hideOutside: true
                 activeFocusOnTab: root.editMode
 
                 onClicked: if (root.panelOptions)

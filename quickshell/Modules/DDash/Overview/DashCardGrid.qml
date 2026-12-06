@@ -37,12 +37,13 @@ DEditableGrid {
                 "size": fitFor(entry.id)
             })).filter(candidate => candidate.size !== null)
     readonly property var categories: DashRegistry.cardCategories
-    readonly property var catalog: DashRegistry.addableCards.map(entry => ({
+    readonly property var catalog: DashRegistry.cardEntries.filter(entry => entry.available !== false).map(entry => ({
                 "id": entry.id,
                 "text": entry.card.text,
                 "icon": entry.card.icon,
                 "category": entry.category,
-                "description": entry.description ?? ""
+                "description": entry.description ?? "",
+                "added": entry.card.allowMultiple !== true && DashRegistry.placed.some(card => card.id === entry.id)
             }))
 
     sourceItems: DashRegistry.placed
@@ -54,6 +55,18 @@ DEditableGrid {
     commitHandler: items => {
         commitPanelPreview();
         CardUtils.setLayout(items);
+    }
+    dragsOutside: (index, scenePoint) => editSession?.overDock(scenePoint) ?? false
+    // Deferred: removing now would destroy the card inside its own release handler.
+    dropHandler: (index, scenePoint) => {
+        if (!heldOutside)
+            return false;
+        editSession.cardReturned();
+        Qt.callLater(() => {
+            CardUtils.removeCard(index);
+            cancelInteraction();
+        });
+        return true;
     }
     onSizePreviewChanged: {
         if (!sizePreview)
@@ -132,7 +145,7 @@ DEditableGrid {
             clearExternal();
             return false;
         }
-        // Deferred: the write can drop the dragged bubble from the catalog while its drag is still ending.
+        // Deferred: the write destroys the dragged bubble while its drag is still ending.
         Qt.callLater(() => {
             const items = takeExternal();
             if (!items)
@@ -145,11 +158,6 @@ DEditableGrid {
             CardUtils.setLayout(items);
         });
         return true;
-    }
-
-    function externalGhostSize(id) {
-        const size = externalItem?.id === id ? externalItem : (fitFor(id) ?? DashRegistry.defaultSize(id));
-        return Qt.size(size.w * columnWidth + (size.w - 1) * DashMetrics.gridGap, size.h * DashMetrics.gridRowUnit + (size.h - 1) * DashMetrics.gridGap);
     }
 
     function hasItem(key, instanceId) {

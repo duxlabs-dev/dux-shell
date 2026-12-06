@@ -45,6 +45,7 @@ DPopout {
     readonly property DashEditSession editSession: DashEditSession {
         active: root.editMode
         pageId: root.activeTabId
+        dockGap: dock.gap
         panel: dock.fits || (dock.popover && root.popupHeight - (root.contentLoader.item?.horizontalChromeHeight ?? 0) >= CcMetrics.widgetPopoverMinHeight + CcMetrics.sheetPadding * 2)
     }
     readonly property bool docked: dock.fits
