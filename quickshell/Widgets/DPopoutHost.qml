@@ -1588,21 +1588,11 @@ Item {
             }
         }
 
-        Item {
-            id: focusHelper
+        PopoutEscapeFallback {
             parent: contentContainer
             anchors.fill: parent
-            visible: !root.contentHandlesKeys
-            enabled: !root.contentHandlesKeys
-            focus: !root.contentHandlesKeys
-            Keys.onPressed: event => {
-                if (root.contentHandlesKeys)
-                    return;
-                if (event.key === Qt.Key_Escape) {
-                    root.close();
-                    event.accepted = true;
-                }
-            }
+            contentHandlesKeys: root.contentHandlesKeys
+            onDismissRequested: root.close()
         }
     }
 
