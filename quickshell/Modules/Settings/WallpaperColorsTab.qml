@@ -1796,6 +1796,7 @@ Column {
                 text: I18n.tr("Monospace family")
                 maxPopupHeight: 400
                 defaultFamily: Theme.defaultMonoFontFamily
+                defaultPreviewFamily: Theme.resolvedMonoFontFamily(defaultFamily)
                 currentFont: SettingsData.monoFontFamily
                 onFontSelected: family => SettingsData.set("monoFontFamily", family || Theme.defaultMonoFontFamily)
             }
