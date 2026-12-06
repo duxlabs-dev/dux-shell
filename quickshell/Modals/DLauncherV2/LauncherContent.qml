@@ -305,29 +305,24 @@ FocusScope {
             readonly property bool _connectedArcAtFooter: _connectedBottomEmerge && !(root.parentModal?.launcherArcExtenderActive ?? false)
             readonly property bool showFooter: LauncherMetrics.footerShown(SettingsData.dankLauncherV2Size) && controller.searchMode !== "dmenu"
             readonly property int edgeInset: root.parentModal?.paintedBorderWidth ?? Theme.outlineWidth
-            readonly property var modes: {
-                const list = [
-                    {
-                        label: I18n.tr("All"),
-                        mode: "all"
-                    },
-                    {
-                        label: I18n.tr("Apps", "launcher mode tab, short for applications"),
-                        mode: "apps"
-                    }
-                ];
-                if (SettingsData.dankLauncherV2FilesEnabled || SettingsData.dankLauncherV2FoldersEnabled) {
-                    list.push({
-                        label: I18n.tr("Files"),
-                        mode: "files"
-                    });
-                }
-                list.push({
+            readonly property var modes: [
+                {
+                    label: I18n.tr("All"),
+                    mode: "all"
+                },
+                {
+                    label: I18n.tr("Apps", "launcher mode tab, short for applications"),
+                    mode: "apps"
+                },
+                {
+                    label: I18n.tr("Files"),
+                    mode: "files"
+                },
+                {
                     label: I18n.tr("Plugins"),
                     mode: "plugins"
-                });
-                return list;
-            }
+                }
+            ]
 
             anchors.left: parent.left
             anchors.right: parent.right
@@ -597,7 +592,7 @@ FocusScope {
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
                         Layout.minimumWidth: 0
-                        visible: DSearchService.supportsTypeFilter && options.length > 1
+                        visible: DSearchService.supportsTypeFilter
                         triggerHeight: fileFilterContent.height
                         triggerRadius: Theme.fullRadius(width, triggerHeight)
                         compactMode: true
@@ -605,10 +600,6 @@ FocusScope {
                         maxPopupHeight: Theme.menuMaxHeight
                         transientSurfaceTracker: root.transientSurfaceTracker
                         currentValue: {
-                            if (SettingsData.dankLauncherV2FilesEnabled && !SettingsData.dankLauncherV2FoldersEnabled)
-                                return I18n.tr("Files");
-                            if (!SettingsData.dankLauncherV2FilesEnabled && SettingsData.dankLauncherV2FoldersEnabled)
-                                return I18n.tr("Folders");
                             switch (controller.fileSearchType) {
                             case "file":
                                 return I18n.tr("Files");
@@ -618,16 +609,7 @@ FocusScope {
                                 return I18n.tr("All");
                             }
                         }
-                        options: {
-                            const opts = [];
-                            if (SettingsData.dankLauncherV2FilesEnabled && SettingsData.dankLauncherV2FoldersEnabled)
-                                opts.push(I18n.tr("All"));
-                            if (SettingsData.dankLauncherV2FilesEnabled)
-                                opts.push(I18n.tr("Files"));
-                            if (SettingsData.dankLauncherV2FoldersEnabled)
-                                opts.push(I18n.tr("Folders"));
-                            return opts;
-                        }
+                        options: [I18n.tr("All"), I18n.tr("Files"), I18n.tr("Folders")]
 
                         onValueChanged: value => {
                             switch (value) {

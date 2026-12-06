@@ -993,12 +993,6 @@ var LOCAL_SPEC = {
     dankLauncherV2IncludeFoldersInAll: {
         def: false
     },
-    dankLauncherV2FilesEnabled: {
-        def: true
-    },
-    dankLauncherV2FoldersEnabled: {
-        def: true
-    },
     launcherUseOverlayLayer: {
         def: false
     },

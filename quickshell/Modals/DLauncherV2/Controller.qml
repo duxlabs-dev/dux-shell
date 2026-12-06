@@ -686,20 +686,10 @@ Item {
             return;
         }
 
-        var filesEnabled = SettingsData.dankLauncherV2FilesEnabled;
-        var foldersEnabled = SettingsData.dankLauncherV2FoldersEnabled;
-        var anyFileSearchEnabled = filesEnabled || foldersEnabled;
-
-        if (query.startsWith("/") && anyFileSearchEnabled) {
+        if (query.startsWith("/")) {
             var prefix = Utils.parseFileSearchPrefix(query);
             var explicitType = prefix && prefix.type !== null ? prefix.type : null;
             var targetType = explicitType !== null ? explicitType : (SessionData.launcherLastFileSearchType || "all");
-            if (targetType === "all") {
-                if (filesEnabled && !foldersEnabled)
-                    targetType = "file";
-                else if (!filesEnabled && foldersEnabled)
-                    targetType = "dir";
-            }
             if (searchMode !== "files") {
                 setMode("files", true, targetType);
             } else if (fileSearchType !== targetType) {
@@ -710,30 +700,15 @@ Item {
             }
         }
 
-        var filesInAll = searchMode === "all" && ((filesEnabled && SettingsData.dankLauncherV2IncludeFilesInAll) || (foldersEnabled && SettingsData.dankLauncherV2IncludeFoldersInAll));
-        if (searchMode !== "plugins" && anyFileSearchEnabled && (searchMode === "files" || query.startsWith("/") || filesInAll) && query.length > 0) {
+        var filesInAll = searchMode === "all" && (SettingsData.dankLauncherV2IncludeFilesInAll || SettingsData.dankLauncherV2IncludeFoldersInAll);
+        if (searchMode !== "plugins" && (searchMode === "files" || query.startsWith("/") || filesInAll) && query.length > 0) {
             fileSearchDebounce.restart();
         }
-    }
-
-    function _clampFileSearchType(type) {
-        var filesEnabled = SettingsData.dankLauncherV2FilesEnabled;
-        var foldersEnabled = SettingsData.dankLauncherV2FoldersEnabled;
-        if (filesEnabled && !foldersEnabled)
-            return "file";
-        if (!filesEnabled && foldersEnabled)
-            return "dir";
-        return type || "all";
     }
 
     function setMode(mode, isAutoSwitch, fileTypeOverride, notPersist) {
         if (searchMode === "dmenu") {
             return;
-        }
-        var filesEnabled = SettingsData.dankLauncherV2FilesEnabled;
-        var foldersEnabled = SettingsData.dankLauncherV2FoldersEnabled;
-        if (mode === "files" && !filesEnabled && !foldersEnabled) {
-            mode = "all";
         }
         if (searchMode === mode) {
             if (mode === "files" && fileTypeOverride !== undefined && fileSearchType !== fileTypeOverride) {
@@ -754,12 +729,12 @@ Item {
         searchMode = mode;
         if (mode === "files") {
             DSearchService.recheck();
-            fileSearchType = _clampFileSearchType(fileTypeOverride !== undefined ? fileTypeOverride : (SessionData.launcherLastFileSearchType || "all"));
+            fileSearchType = fileTypeOverride !== undefined ? fileTypeOverride : (SessionData.launcherLastFileSearchType || "all");
         }
         modeChanged(mode, !isAutoSwitch && notPersist !== true);
         performSearch();
-        var filesInAll = mode === "all" && ((filesEnabled && SettingsData.dankLauncherV2IncludeFilesInAll) || (foldersEnabled && SettingsData.dankLauncherV2IncludeFoldersInAll)) && searchQuery.length > 0;
-        if ((filesEnabled || foldersEnabled) && (mode === "files" || filesInAll)) {
+        var filesInAll = mode === "all" && (SettingsData.dankLauncherV2IncludeFilesInAll || SettingsData.dankLauncherV2IncludeFoldersInAll) && searchQuery.length > 0;
+        if (mode === "files" || filesInAll) {
             fileSearchDebounce.restart();
         }
     }
@@ -776,15 +751,8 @@ Item {
     function cycleMode(reverse = false) {
         if (searchMode === "dmenu")
             return;
-        var modes = ["all", "apps"];
-        if (SettingsData.dankLauncherV2FilesEnabled || SettingsData.dankLauncherV2FoldersEnabled)
-            modes.push("files");
-        modes.push("plugins");
+        var modes = ["all", "apps", "files", "plugins"];
         var currentIndex = modes.indexOf(searchMode);
-        if (currentIndex < 0) {
-            setMode("all");
-            return;
-        }
         if (!reverse)
             var nextIndex = (currentIndex + 1) % modes.length;
         else
@@ -1164,11 +1132,10 @@ Item {
     }
 
     function setFileSearchType(type) {
-        var clamped = _clampFileSearchType(type);
-        if (fileSearchType === clamped)
+        if (fileSearchType === type)
             return;
-        fileSearchType = clamped;
-        SessionData.setLauncherLastFileSearchType(clamped);
+        fileSearchType = type;
+        SessionData.setLauncherLastFileSearchType(type);
         performFileSearch();
     }
 
@@ -1801,17 +1768,10 @@ Item {
     function performFileSearch() {
         if (!active || !DSearchService.dsearchAvailable)
             return;
-        var filesEnabled = SettingsData.dankLauncherV2FilesEnabled;
-        var foldersEnabled = SettingsData.dankLauncherV2FoldersEnabled;
-        if (!filesEnabled && !foldersEnabled) {
-            isFileSearching = false;
-            _applyFileSearchResults([], "all");
-            return;
-        }
         var fileQuery = "";
         var effectiveType = fileSearchType || "all";
-        var includeFiles = filesEnabled && SettingsData.dankLauncherV2IncludeFilesInAll;
-        var includeFolders = foldersEnabled && SettingsData.dankLauncherV2IncludeFoldersInAll;
+        var includeFiles = SettingsData.dankLauncherV2IncludeFilesInAll;
+        var includeFolders = SettingsData.dankLauncherV2IncludeFoldersInAll;
 
         if (searchQuery.startsWith("/")) {
             var prefixInfo = Utils.parseFileSearchPrefix(searchQuery);
@@ -1827,17 +1787,6 @@ Item {
             else
                 effectiveType = "all";
         } else {
-            return;
-        }
-
-        if (effectiveType === "all") {
-            if (filesEnabled && !foldersEnabled)
-                effectiveType = "file";
-            else if (!filesEnabled && foldersEnabled)
-                effectiveType = "dir";
-        } else if ((effectiveType === "file" && !filesEnabled) || (effectiveType === "dir" && !foldersEnabled)) {
-            isFileSearching = false;
-            _applyFileSearchResults([], effectiveType);
             return;
         }
 

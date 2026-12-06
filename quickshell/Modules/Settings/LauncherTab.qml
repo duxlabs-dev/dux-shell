@@ -684,14 +684,8 @@ Item {
                         required property var modelData
                         readonly property string defaultTrigger: modelData.defaultTrigger ?? ""
                         readonly property bool pluginEnabled: {
-                            if (modelData.id === "__files") {
-                                void SettingsData.dankLauncherV2FilesEnabled;
-                                return SettingsData.dankLauncherV2FilesEnabled;
-                            }
-                            if (modelData.id === "__folders") {
-                                void SettingsData.dankLauncherV2FoldersEnabled;
-                                return SettingsData.dankLauncherV2FoldersEnabled;
-                            }
+                            if (modelData.isVirtual)
+                                return true;
                             if (modelData.isBuiltIn) {
                                 void SettingsData.builtInPluginSettings;
                                 return SettingsData.getBuiltInPluginSetting(modelData.id, "enabled", true);
@@ -786,8 +780,8 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: SettingsMetrics.fieldWidthM
                             backgroundColor: SettingsMetrics.controlSurface
-                            options: [I18n.tr("Off"), I18n.tr("Trigger"), I18n.tr("Always")]
-                            optionValues: ["off", "trigger", "all"]
+                            options: pluginRow.modelData.isVirtual ? [I18n.tr("Trigger"), I18n.tr("Always")] : [I18n.tr("Off"), I18n.tr("Trigger"), I18n.tr("Always")]
+                            optionValues: pluginRow.modelData.isVirtual ? ["trigger", "all"] : ["off", "trigger", "all"]
                             currentValue: syncedMode
                             onSyncedModeChanged: currentValue = syncedMode
                             Accessible.name: pluginRow.title
@@ -795,12 +789,6 @@ Item {
                                 if (value === syncedMode)
                                     return;
                                 if (pluginRow.modelData.isVirtual) {
-                                    var enabledKey = pluginRow.modelData.id === "__files" ? "dankLauncherV2FilesEnabled" : "dankLauncherV2FoldersEnabled";
-                                    if (value === "off") {
-                                        SettingsData.set(enabledKey, false);
-                                        return;
-                                    }
-                                    SettingsData.set(enabledKey, true);
                                     pluginRow.setShownInAll(value === "all");
                                     return;
                                 }
