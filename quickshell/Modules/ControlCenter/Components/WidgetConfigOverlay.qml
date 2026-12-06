@@ -236,18 +236,19 @@ Item {
                     iconName: "brightness_6"
                     title: I18n.tr("Device")
                     body: DDropdown {
+                        readonly property string autoKey: "auto"
                         readonly property var devices: root.isBrightness ? (BrightnessService.devices || []) : []
-                        readonly property string configuredDevice: root.widgetData?.explicitDevice === true ? (root.widgetData?.deviceName ?? "") : ""
+                        readonly property string configuredDevice: root.widgetData?.explicitDevice === true && (root.widgetData?.deviceName ?? "") !== "" ? root.widgetData.deviceName : autoKey
 
                         compactMode: true
                         dropdownWidth: parent.width
                         transientSurfaceTracker: contextMenu.transientSurfaceTracker
                         currentValue: configuredDevice
-                        optionValues: [""].concat(devices.map(device => device.name))
+                        optionValues: [autoKey].concat(devices.map(device => device.name))
                         options: [I18n.tr("Screen / Pinned", "brightness slider device option: follows the screen's pinned devices or matched monitor")].concat(devices.map(device => BrightnessService.deviceTitle(device)))
                         onValueChanged: value => root.persistOptions({
-                                "deviceName": value,
-                                "explicitDevice": value !== "" ? true : undefined
+                                "deviceName": value === autoKey ? "" : value,
+                                "explicitDevice": value === autoKey ? undefined : true
                             })
                     }
                 }
