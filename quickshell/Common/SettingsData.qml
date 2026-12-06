@@ -25,7 +25,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 50
+    readonly property int settingsConfigVersion: 51
 
     enum Position {
         Top,
@@ -854,16 +854,38 @@ Singleton {
     property string batteryPopoutStyle: Spec.SPEC.batteryPopoutStyle.def
     property string batteryPopoutPowerStyle: Spec.SPEC.batteryPopoutPowerStyle.def
     property bool batteryAutoPowerSaver: Spec.SPEC.batteryAutoPowerSaver.def
-    property bool lowerDisplayRefreshRateOnBattery: Spec.SPEC.lowerDisplayRefreshRateOnBattery.def
     property bool powerSaverReduceEffects: Spec.SPEC.powerSaverReduceEffects.def
     property bool balancedReduceEffects: Spec.SPEC.balancedReduceEffects.def
     property bool performanceReduceEffects: Spec.SPEC.performanceReduceEffects.def
     property bool batteryReduceEffects: Spec.SPEC.batteryReduceEffects.def
+    property int powerSaverMaxRefreshRate: Spec.SPEC.powerSaverMaxRefreshRate.def
+    property int balancedMaxRefreshRate: Spec.SPEC.balancedMaxRefreshRate.def
+    property int performanceMaxRefreshRate: Spec.SPEC.performanceMaxRefreshRate.def
+    property int batteryMaxRefreshRate: Spec.SPEC.batteryMaxRefreshRate.def
+    property bool powerProfileDisplayBuiltinOnly: Spec.SPEC.powerProfileDisplayBuiltinOnly.def
+    property string powerSaverVrr: Spec.SPEC.powerSaverVrr.def
+    property string balancedVrr: Spec.SPEC.balancedVrr.def
+    property string performanceVrr: Spec.SPEC.performanceVrr.def
+    property string batteryVrr: Spec.SPEC.batteryVrr.def
     // Per-profile key prefixes, in PowerProfile order; "battery" applies while unplugged, on top of the active profile.
     readonly property var powerProfileKeys: ["powerSaver", "balanced", "performance", "battery"]
     readonly property string powerProfileKeyPrefix: PowerProfileWatcher.currentProfile >= 0 ? powerProfileKeys[PowerProfileWatcher.currentProfile] ?? "" : ""
     readonly property bool onBatteryPower: BatteryService.batteryAvailable && !BatteryService.isPluggedIn
     readonly property bool reducedEffectsActive: (powerProfileKeyPrefix !== "" && root[powerProfileKeyPrefix + "ReduceEffects"] === true) || (onBatteryPower && batteryReduceEffects)
+    // Hz; 0 leaves the refresh rate as the display settings configure it. The lower of the profile and battery caps wins.
+    readonly property int activeMaxRefreshRate: {
+        const caps = [powerProfileKeyPrefix !== "" ? root[powerProfileKeyPrefix + "MaxRefreshRate"] : 0, onBatteryPower ? batteryMaxRefreshRate : 0].filter(cap => cap > 0);
+        return caps.length > 0 ? Math.min(...caps) : 0;
+    }
+    // "" leaves VRR as the display settings configure it. The battery choice wins while unplugged.
+    readonly property string activeVrrMode: {
+        const modes = ["off", "on", "on-demand"];
+        if (onBatteryPower && modes.includes(batteryVrr))
+            return batteryVrr;
+        const mode = powerProfileKeyPrefix !== "" ? root[powerProfileKeyPrefix + "Vrr"] : "";
+        return modes.includes(mode) ? mode : "";
+    }
+    readonly property bool powerProfileDisplayInUse: powerProfileKeys.some(key => root[key + "MaxRefreshRate"] > 0 || root[key + "Vrr"] !== "")
     property bool lockBeforeSuspend: Spec.SPEC.lockBeforeSuspend.def
     property bool keepAwakeBlocksSleep: Spec.SPEC.keepAwakeBlocksSleep.def
     property bool loginctlLockIntegration: Spec.SPEC.loginctlLockIntegration.def
