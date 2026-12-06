@@ -646,7 +646,7 @@ Item {
                     var available = PluginService.availablePlugins || {};
                     for (var pluginId in available) {
                         var plugin = available[pluginId];
-                        var isLauncher = plugin?.type === "launcher" || (plugin?.capabilities?.includes("launcher") ?? false);
+                        var isLauncher = plugin?.surfaces?.includes("launcher") ?? false;
                         if (!isLauncher)
                             continue;
                         var rawIcon = plugin.icon || "extension";
@@ -743,7 +743,13 @@ Item {
                         }
                         iconName: modelData.iconType !== "unicode" ? modelData.icon : ""
                         textIcon: modelData.iconType === "unicode" ? modelData.icon : ""
-                        clickable: false
+                        expandable: !modelData.isVirtual
+                        expanded: isEditing
+                        clickable: !modelData.isVirtual
+                        onClicked: {
+                            if (!modelData.isVirtual)
+                                pluginVisibilityCard.editingPluginId = pluginRow.isEditing ? "" : pluginRow.modelData.id;
+                        }
 
                         readonly property bool shownInAll: {
                             switch (modelData.id) {
@@ -769,12 +775,8 @@ Item {
                             }
                         }
 
-                        body: Loader {
-                            width: parent.width
-                            visible: active && !pluginRow.dragging
-                            active: !pluginRow.modelData.isVirtual && pluginRow.isEditing
-
-                            sourceComponent: Item {
+                        expandedBody: Component {
+                            Item {
                                 width: parent ? parent.width : 0
                                 implicitHeight: editorRow.implicitHeight + Theme.spacingS
 
@@ -837,14 +839,6 @@ Item {
                             textColor: Theme.primary
                         }
 
-                        DIconButton {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: !pluginRow.modelData.isVirtual
-                            iconName: pluginRow.isEditing ? "expand_less" : "edit"
-                            tooltipText: I18n.tr("Edit trigger", "tooltip on button to edit launcher plugin trigger")
-                            onClicked: pluginVisibilityCard.editingPluginId = pluginRow.isEditing ? "" : pluginRow.modelData.id
-                        }
-
                         DDropdown {
                             id: modeDropdown
 
@@ -852,7 +846,7 @@ Item {
 
                             anchors.verticalCenter: parent.verticalCenter
                             visible: !pluginRow.modelData.isVirtual
-                            width: Theme.fontSizeMedium * 7 + Theme.iconButtonSize
+                            width: SettingsMetrics.fieldWidthM
                             backgroundColor: SettingsMetrics.controlSurface
                             options: [I18n.tr("Off"), I18n.tr("Trigger"), I18n.tr("Always")]
                             optionValues: ["off", "trigger", "all"]
