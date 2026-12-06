@@ -17,86 +17,85 @@ BasePill {
     property bool compactMode: false
     readonly property bool showNotificationBadge: SettingsData.widgetOption("clock", widgetData, "clockNotificationBadge")
     readonly property int notificationCount: surfaceContext?.notificationCount ?? 0
+    readonly property string secondaryTimezone: (SettingsData.widgetOption("clock", widgetData, "clockSecondaryTimezone") || "").trim()
+    readonly property string secondaryTimezoneLabel: (SettingsData.widgetOption("clock", widgetData, "clockSecondaryTimezoneLabel") || "").trim()
+    readonly property bool secondaryNeedsOffset: secondaryTimezone.length > 0 && secondaryTimezone !== "UTC"
     readonly property var tooltipTimezones: SettingsData.widgetOption("clock", widgetData, "clockTooltipTimezones") || []
-    property var tzOffsets: ({})
+    property var tzInfo: ({})
     property int _lastOffsetHour: -1
     property string _lastOffsetZones: ""
     readonly property string _tzProcId: "clock-tz-" + Math.random().toString(36).slice(2, 8)
     readonly property bool tooltipBlocked: (barConfig?.hoverPopouts ?? false) || CompositorService.overviewActiveOnScreen(parentScreen?.name ?? "") || (PopoutService.dankDashPopoutLoader?.item?.shouldBeVisible ?? false)
-    readonly property var tooltipEntries: buildTooltipEntries(systemClock.date, tooltipTimezones, tzOffsets, SettingsData.getEffectiveTimeFormat())
+    readonly property bool tooltipClockActive: root.visible && tooltip.shown && !root.tooltipBlocked && root.tooltipTimezones.length > 0
+    readonly property var secondaryZoneInfo: TimezoneData.resolveZoneInfo(secondaryTimezone, tzInfo)
+    readonly property bool showSecondaryTime: secondaryZoneInfo !== null
+    readonly property int secondaryOffsetMins: secondaryZoneInfo?.offsetMins ?? 0
+    readonly property string secondaryDisplayLabel: secondaryZoneInfo ? TimezoneData.secondaryLabel(secondaryTimezone, secondaryTimezoneLabel, secondaryZoneInfo.abbr) : ""
+    readonly property var _timeFormatOptions: ({
+            "use24HourClock": SettingsData.use24HourClock,
+            "showSeconds": SettingsData.showSeconds,
+            "padHours12Hour": SettingsData.padHours12Hour,
+            "showAmPm": SettingsData.showAmPm,
+            "amText": I18n.locale().amText,
+            "pmText": I18n.locale().pmText
+        })
+    readonly property var tooltipEntries: buildTooltipEntries(systemClock.date, tooltipTimezones, tzInfo, _timeFormatOptions)
     signal clockClicked
 
-    function parseOffsetMinutes(zStr) {
-        const m = zStr.trim().match(/^([+-])(\d{2})(\d{2})$/);
-        if (!m)
-            return null;
-        const mins = parseInt(m[2], 10) * 60 + parseInt(m[3], 10);
-        return m[1] === "-" ? -mins : mins;
-    }
-
     function refreshTimezoneOffsets() {
-        const zones = [];
-        for (let i = 0; i < tooltipTimezones.length; i++) {
-            const { timeZone } = TimezoneData.normalizeEntry(tooltipTimezones[i]);
-            if (timeZone && timeZone !== "UTC" && zones.indexOf(timeZone) === -1)
-                zones.push(timeZone);
-        }
+        const zones = TimezoneData.collectNonUtcZones(secondaryTimezone, tooltipTimezones);
         if (zones.length === 0) {
-            if (Object.keys(tzOffsets).length > 0)
-                tzOffsets = ({});
+            if (Object.keys(tzInfo).length > 0)
+                tzInfo = ({});
             _lastOffsetZones = "";
             _lastOffsetHour = -1;
             return;
         }
         const zoneKey = zones.join("\n");
-        const currentHour = Math.floor((systemClock.date?.getTime() ?? Date.now()) / 3600000);
+        const nowMs = Math.max(Date.now(), systemClock.enabled ? (systemClock.date?.getTime() ?? 0) : 0);
+        const currentHour = Math.floor(nowMs / 3600000);
         if (zoneKey === _lastOffsetZones && currentHour === _lastOffsetHour)
             return;
-        Proc.runCommand(root._tzProcId, ["sh", "-c", "for tz in \"$@\"; do printf '%s\\t%s\\n' \"$tz\" \"$(TZ=\"$tz\" date +%z 2>/dev/null)\"; done", "sh"].concat(zones), (output, exitCode) => {
+        Proc.runCommand(root._tzProcId, ["sh", "-c", "for tz in \"$@\"; do printf '%s\\t%s\\n' \"$tz\" \"$(TZ=\"$tz\" date '+%z %Z' 2>/dev/null)\"; done", "sh"].concat(zones), (output, exitCode) => {
             if (exitCode !== 0)
                 return;
-            const next = {};
-            const lines = output.split("\n");
-            for (let i = 0; i < lines.length; i++) {
-                const sep = lines[i].indexOf("\t");
-                if (sep <= 0)
-                    continue;
-                const tz = lines[i].slice(0, sep);
-                const mins = parseOffsetMinutes(lines[i].slice(sep + 1));
-                if (mins !== null)
-                    next[tz] = mins;
-            }
             root._lastOffsetZones = zoneKey;
             root._lastOffsetHour = currentHour;
-            root.tzOffsets = next;
+            root.tzInfo = TimezoneData.parseZoneOutput(output);
         }, 50, 5000, root);
     }
 
-    function buildTooltipEntries(date, timezones, offsets, timeFormat) {
+    function buildTooltipEntries(date, timezones, zoneInfo, formatOptions) {
         if (!date || !Array.isArray(timezones) || timezones.length === 0)
             return [];
         const entries = [];
-        const localOffsetMins = -date.getTimezoneOffset();
         for (let i = 0; i < timezones.length; i++) {
             const { timeZone, label: rawLabel } = TimezoneData.normalizeEntry(timezones[i]);
-            if (!timeZone)
+            const info = TimezoneData.resolveZoneInfo(timeZone, zoneInfo);
+            if (!info)
                 continue;
-            const offsetMins = timeZone === "UTC" ? 0 : offsets[timeZone];
-            if (offsetMins === undefined)
-                continue;
-            const label = rawLabel || timeZone;
-            const shifted = new Date(date.getTime() + (offsetMins - localOffsetMins) * 60000);
-            const targetDate = new Date(shifted.getTime() + (shifted.getTimezoneOffset() + localOffsetMins) * 60000);
-            const formatted = targetDate.toLocaleTimeString(I18n.locale(), timeFormat);
             entries.push({
-                "label": label,
-                "time": formatted
+                "label": rawLabel || timeZone,
+                "time": TimezoneData.formatTimeAtOffset(date, info.offsetMins, formatOptions)
             });
         }
         return entries;
     }
 
     Component.onDestruction: Proc.release(root._tzProcId)
+    onSecondaryTimezoneChanged: {
+        if (secondaryNeedsOffset && visible) {
+            refreshTimezoneOffsets();
+        } else if (!secondaryNeedsOffset && !tooltip.shown && !isMouseHovered && Object.keys(tzInfo).length > 0) {
+            tzInfo = ({});
+            _lastOffsetZones = "";
+            _lastOffsetHour = -1;
+        }
+    }
+    onVisibleChanged: {
+        if (visible && secondaryNeedsOffset)
+            refreshTimezoneOffsets();
+    }
     onTooltipTimezonesChanged: {
         if (tooltip.shown || isMouseHovered)
             refreshTimezoneOffsets();
@@ -109,9 +108,12 @@ BasePill {
 
     SystemClock {
         id: systemClock
-        enabled: root.visible && tooltip.shown && !root.tooltipBlocked && root.tooltipTimezones.length > 0
-        precision: SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
-        onDateChanged: root.refreshTimezoneOffsets()
+        enabled: root.tooltipClockActive || (root.visible && root.secondaryNeedsOffset)
+        precision: root.tooltipClockActive ? (SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes) : SystemClock.Hours
+        onDateChanged: {
+            if (root.tooltipClockActive || (root.visible && root.secondaryNeedsOffset))
+                root.refreshTimezoneOffsets();
+        }
     }
 
     PillTooltip {
@@ -153,8 +155,13 @@ BasePill {
 
             Binding {
                 target: root
-                property: "splitOffset"
-                value: clock.split ? root.horizontalPadding + layout.x + clock.x + clock.splitOffset : 0
+                property: "splitOffsets"
+                value: {
+                    if (!clock.split)
+                        return [];
+                    const base = root.horizontalPadding + layout.x + clock.x;
+                    return clock.splitOffsets.map(offset => base + offset);
+                }
             }
 
             Grid {
@@ -172,6 +179,9 @@ BasePill {
                     displayMode: SettingsData.widgetOption("clock", root.widgetData, "clockCompactMode") ? "time" : "both"
                     dateFirst: root.widgetData?.clockDateOrder === "dateFirst"
                     showTimezone: SettingsData.widgetOption("clock", root.widgetData, "clockShowTimezone")
+                    showSecondaryTime: root.showSecondaryTime
+                    secondaryOffsetMins: root.secondaryOffsetMins
+                    secondaryTimezoneText: root.secondaryDisplayLabel
                     fontSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
                     availableWidth: root.widgetThickness
                     textColor: root.contentColor
