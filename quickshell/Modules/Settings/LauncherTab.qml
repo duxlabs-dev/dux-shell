@@ -339,22 +339,6 @@ Item {
                     checked: SettingsData.sortAppsAlphabetically
                     onToggled: checked => SettingsData.set("sortAppsAlphabetically", checked)
                 }
-
-                SettingsToggleRow {
-                    settingKey: "dankLauncherV2IncludeFilesInAll"
-                    tags: ["launcher", "files", "dsearch", "all", "results", "indexed"]
-                    text: I18n.tr("Include files in All tab")
-                    checked: SettingsData.dankLauncherV2IncludeFilesInAll
-                    onToggled: checked => SettingsData.set("dankLauncherV2IncludeFilesInAll", checked)
-                }
-
-                SettingsToggleRow {
-                    settingKey: "dankLauncherV2IncludeFoldersInAll"
-                    tags: ["launcher", "folders", "dirs", "dsearch", "all", "results", "indexed"]
-                    text: I18n.tr("Include folders in All tab")
-                    checked: SettingsData.dankLauncherV2IncludeFoldersInAll
-                    onToggled: checked => SettingsData.set("dankLauncherV2IncludeFoldersInAll", checked)
-                }
             }
         }
 
@@ -618,15 +602,11 @@ Item {
                 iconName: "filter_list"
                 title: I18n.tr("Plugin visibility")
                 settingKey: "pluginVisibility"
-                tags: ["launcher", "plugins", "trigger", "builtin", "power", "vpn", "qr", "clipboard", "search", "visibility", "order"]
-
-                property string editingPluginId: ""
+                tags: ["launcher", "plugins", "trigger", "builtin", "power", "vpn", "qr", "clipboard", "search", "files", "folders", "dsearch", "visibility", "order"]
 
                 property var allLauncherPlugins: {
                     void PluginService.availablePlugins;
                     SettingsData.launcherPluginOrder;
-                    SettingsData.dankLauncherV2IncludeFilesInAll;
-                    SettingsData.dankLauncherV2IncludeFoldersInAll;
                     var plugins = [];
                     for (var i = 0; i < root.builtInPluginIds.length; i++) {
                         var builtInId = root.builtInPluginIds[i];
@@ -660,28 +640,24 @@ Item {
                             defaultTrigger: plugin.trigger || "!"
                         });
                     }
-                    if (SettingsData.dankLauncherV2IncludeFilesInAll) {
-                        plugins.push({
-                            id: "__files",
-                            name: I18n.tr("Files"),
-                            icon: "insert_drive_file",
-                            iconType: "material",
-                            isBuiltIn: false,
-                            isVirtual: true,
-                            defaultTrigger: "/"
-                        });
-                    }
-                    if (SettingsData.dankLauncherV2IncludeFoldersInAll) {
-                        plugins.push({
-                            id: "__folders",
-                            name: I18n.tr("Folders"),
-                            icon: "folder",
-                            iconType: "material",
-                            isBuiltIn: false,
-                            isVirtual: true,
-                            defaultTrigger: "/"
-                        });
-                    }
+                    plugins.push({
+                        id: "__files",
+                        name: I18n.tr("Files"),
+                        icon: "insert_drive_file",
+                        iconType: "material",
+                        isBuiltIn: false,
+                        isVirtual: true,
+                        defaultTrigger: "/"
+                    });
+                    plugins.push({
+                        id: "__folders",
+                        name: I18n.tr("Folders"),
+                        icon: "folder",
+                        iconType: "material",
+                        isBuiltIn: false,
+                        isVirtual: true,
+                        defaultTrigger: "/"
+                    });
                     return SettingsData.getOrderedLauncherPlugins(plugins);
                 }
 
@@ -700,20 +676,22 @@ Item {
                     id: pluginList
 
                     model: pluginVisibilityCard.allLauncherPlugins
-                    onReordered: indices => {
-                        pluginVisibilityCard.editingPluginId = "";
-                        SettingsData.setLauncherPluginOrder(indices.map(i => pluginVisibilityCard.allLauncherPlugins[i].id));
-                    }
+                    onReordered: indices => SettingsData.setLauncherPluginOrder(indices.map(i => pluginVisibilityCard.allLauncherPlugins[i].id))
 
                     delegate: SettingsReorderRow {
                         id: pluginRow
 
                         required property var modelData
-                        readonly property bool isEditing: pluginVisibilityCard.editingPluginId === modelData.id
                         readonly property string defaultTrigger: modelData.defaultTrigger ?? ""
                         readonly property bool pluginEnabled: {
-                            if (modelData.isVirtual)
-                                return true;
+                            if (modelData.id === "__files") {
+                                void SettingsData.dankLauncherV2FilesEnabled;
+                                return SettingsData.dankLauncherV2FilesEnabled;
+                            }
+                            if (modelData.id === "__folders") {
+                                void SettingsData.dankLauncherV2FoldersEnabled;
+                                return SettingsData.dankLauncherV2FoldersEnabled;
+                            }
                             if (modelData.isBuiltIn) {
                                 void SettingsData.builtInPluginSettings;
                                 return SettingsData.getBuiltInPluginSetting(modelData.id, "enabled", true);
@@ -736,20 +714,9 @@ Item {
 
                         reorderList: pluginList
                         title: modelData.name
-                        subtitle: {
-                            if (!modelData.isVirtual && !pluginEnabled)
-                                return I18n.tr("Disabled");
-                            return currentTrigger.trim() ? I18n.tr("Trigger: %1", "launcher plugin subtitle, %1 is the trigger prefix text").arg(currentTrigger) : I18n.tr("No trigger");
-                        }
                         iconName: modelData.iconType !== "unicode" ? modelData.icon : ""
                         textIcon: modelData.iconType === "unicode" ? modelData.icon : ""
-                        expandable: !modelData.isVirtual
-                        expanded: isEditing
-                        clickable: !modelData.isVirtual
-                        onClicked: {
-                            if (!modelData.isVirtual)
-                                pluginVisibilityCard.editingPluginId = pluginRow.isEditing ? "" : pluginRow.modelData.id;
-                        }
+                        clickable: false
 
                         readonly property bool shownInAll: {
                             switch (modelData.id) {
@@ -775,68 +742,40 @@ Item {
                             }
                         }
 
-                        expandedBody: Component {
-                            Item {
-                                width: parent ? parent.width : 0
-                                implicitHeight: editorRow.implicitHeight + Theme.spacingS
-
-                                Row {
-                                    id: editorRow
-
-                                    width: parent.width
-                                    topPadding: Theme.spacingS
-                                    spacing: Theme.spacingS
-
-                                    DTextField {
-                                        id: triggerField
-
-                                        outlined: true
-                                        leftIconName: "keyboard"
-                                        labelText: I18n.tr("Trigger", "noun, launcher plugin trigger prefix text field label")
-                                        width: Theme.fontSizeMedium * 6 + Theme.iconButtonSize
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        onTextEdited: {
-                                            if (pluginRow.modelData.isBuiltIn) {
-                                                SettingsData.setBuiltInPluginSetting(pluginRow.modelData.id, "trigger", text);
-                                            } else {
-                                                PluginService.setPluginTrigger(pluginRow.modelData.id, text);
-                                            }
-                                        }
-                                        onAccepted: pluginVisibilityCard.editingPluginId = ""
-                                        Keys.onEscapePressed: event => {
-                                            pluginVisibilityCard.editingPluginId = "";
-                                            event.accepted = true;
-                                        }
-                                        Component.onCompleted: {
-                                            text = pluginRow.currentTrigger;
-                                            Qt.callLater(() => forceActiveFocus());
-                                        }
-                                    }
-
-                                    DIconButton {
-                                        iconName: "restart_alt"
-                                        tooltipText: pluginRow.defaultTrigger ? I18n.tr("Reset to default trigger (%1)", "tooltip on reset button for launcher plugin trigger").arg(pluginRow.defaultTrigger) : I18n.tr("Reset to default (no trigger)", "tooltip on reset button for launcher plugin without default trigger")
-                                        visible: pluginRow.currentTrigger !== pluginRow.defaultTrigger
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        onClicked: {
-                                            if (pluginRow.modelData.isBuiltIn) {
-                                                SettingsData.setBuiltInPluginSetting(pluginRow.modelData.id, "trigger", pluginRow.defaultTrigger);
-                                            } else {
-                                                PluginService.resetPluginTrigger(pluginRow.modelData.id);
-                                            }
-                                            triggerField.text = pluginRow.defaultTrigger;
-                                        }
-                                    }
+                        DIconButton {
+                            iconName: "restart_alt"
+                            tooltipText: pluginRow.defaultTrigger ? I18n.tr("Reset to default trigger (%1)", "tooltip on reset button for launcher plugin trigger").arg(pluginRow.defaultTrigger) : I18n.tr("Reset to default (no trigger)", "tooltip on reset button for launcher plugin without default trigger")
+                            visible: !pluginRow.modelData.isVirtual && pluginRow.currentTrigger !== pluginRow.defaultTrigger
+                            anchors.verticalCenter: parent.verticalCenter
+                            onClicked: {
+                                if (pluginRow.modelData.isBuiltIn) {
+                                    SettingsData.setBuiltInPluginSetting(pluginRow.modelData.id, "trigger", pluginRow.defaultTrigger);
+                                } else {
+                                    PluginService.resetPluginTrigger(pluginRow.modelData.id);
                                 }
+                                triggerField.text = pluginRow.defaultTrigger;
                             }
                         }
 
-                        DBadge {
+                        DTextField {
+                            id: triggerField
+
+                            outlined: true
+                            leftIconName: "keyboard"
+                            placeholderText: I18n.tr("Trigger", "noun, launcher plugin trigger prefix text field label")
+                            width: Theme.fontSizeMedium * 6 + Theme.iconButtonSize
+                            enabled: !pluginRow.modelData.isVirtual
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: pluginRow.modelData.isBuiltIn
-                            text: I18n.tr("Built-in", "badge on launcher plugins that ship with DMS")
-                            color: Theme.primaryHover
-                            textColor: Theme.primary
+                            onTextEdited: {
+                                if (pluginRow.modelData.isVirtual)
+                                    return;
+                                if (pluginRow.modelData.isBuiltIn) {
+                                    SettingsData.setBuiltInPluginSetting(pluginRow.modelData.id, "trigger", text);
+                                } else {
+                                    PluginService.setPluginTrigger(pluginRow.modelData.id, text);
+                                }
+                            }
+                            Component.onCompleted: text = pluginRow.currentTrigger
                         }
 
                         DDropdown {
@@ -845,7 +784,6 @@ Item {
                             readonly property string syncedMode: !pluginRow.pluginEnabled ? "off" : (pluginRow.shownInAll ? "all" : "trigger")
 
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: !pluginRow.modelData.isVirtual
                             width: SettingsMetrics.fieldWidthM
                             backgroundColor: SettingsMetrics.controlSurface
                             options: [I18n.tr("Off"), I18n.tr("Trigger"), I18n.tr("Always")]
@@ -856,6 +794,16 @@ Item {
                             onValueChanged: value => {
                                 if (value === syncedMode)
                                     return;
+                                if (pluginRow.modelData.isVirtual) {
+                                    var enabledKey = pluginRow.modelData.id === "__files" ? "dankLauncherV2FilesEnabled" : "dankLauncherV2FoldersEnabled";
+                                    if (value === "off") {
+                                        SettingsData.set(enabledKey, false);
+                                        return;
+                                    }
+                                    SettingsData.set(enabledKey, true);
+                                    pluginRow.setShownInAll(value === "all");
+                                    return;
+                                }
                                 if (pluginRow.modelData.isBuiltIn) {
                                     if (value === "off") {
                                         SettingsData.setBuiltInPluginSetting(pluginRow.modelData.id, "enabled", false);
@@ -881,14 +829,6 @@ Item {
                                 }
                                 pluginRow.setShownInAll(value === "all");
                             }
-                        }
-
-                        DToggle {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: pluginRow.modelData.isVirtual
-                            hideText: true
-                            checked: pluginRow.shownInAll
-                            onToggled: shown => pluginRow.setShownInAll(shown)
                         }
                     }
                 }

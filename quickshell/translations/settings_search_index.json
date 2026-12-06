@@ -8517,53 +8517,6 @@
     ]
   },
   {
-    "section": "dankLauncherV2IncludeFilesInAll",
-    "label": "Include files in All tab",
-    "tabIndex": 9,
-    "category": "Launcher",
-    "keywords": [
-      "all",
-      "app drawer",
-      "app menu",
-      "applications",
-      "drawer",
-      "dsearch",
-      "files",
-      "include",
-      "indexed",
-      "launcher",
-      "menu",
-      "results",
-      "start",
-      "start menu",
-      "tab"
-    ]
-  },
-  {
-    "section": "dankLauncherV2IncludeFoldersInAll",
-    "label": "Include folders in All tab",
-    "tabIndex": 9,
-    "category": "Launcher",
-    "keywords": [
-      "all",
-      "app drawer",
-      "app menu",
-      "applications",
-      "dirs",
-      "drawer",
-      "dsearch",
-      "folders",
-      "include",
-      "indexed",
-      "launcher",
-      "menu",
-      "results",
-      "start",
-      "start menu",
-      "tab"
-    ]
-  },
-  {
     "section": "launcherKeybinds",
     "label": "Keyboard shortcuts",
     "tabIndex": 9,
@@ -8765,6 +8718,9 @@
       "builtin",
       "clipboard",
       "drawer",
+      "dsearch",
+      "files",
+      "folders",
       "hidden",
       "hide",
       "launcher",

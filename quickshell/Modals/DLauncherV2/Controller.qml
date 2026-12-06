@@ -686,10 +686,20 @@ Item {
             return;
         }
 
-        if (query.startsWith("/")) {
+        var filesEnabled = SettingsData.dankLauncherV2FilesEnabled;
+        var foldersEnabled = SettingsData.dankLauncherV2FoldersEnabled;
+        var anyFileSearchEnabled = filesEnabled || foldersEnabled;
+
+        if (query.startsWith("/") && anyFileSearchEnabled) {
             var prefix = Utils.parseFileSearchPrefix(query);
             var explicitType = prefix && prefix.type !== null ? prefix.type : null;
             var targetType = explicitType !== null ? explicitType : (SessionData.launcherLastFileSearchType || "all");
+            if (targetType === "all") {
+                if (filesEnabled && !foldersEnabled)
+                    targetType = "file";
+                else if (!filesEnabled && foldersEnabled)
+                    targetType = "dir";
+            }
             if (searchMode !== "files") {
                 setMode("files", true, targetType);
             } else if (fileSearchType !== targetType) {
@@ -700,8 +710,8 @@ Item {
             }
         }
 
-        var filesInAll = searchMode === "all" && (SettingsData.dankLauncherV2IncludeFilesInAll || SettingsData.dankLauncherV2IncludeFoldersInAll);
-        if (searchMode !== "plugins" && (searchMode === "files" || query.startsWith("/") || filesInAll) && query.length > 0) {
+        var filesInAll = searchMode === "all" && ((filesEnabled && SettingsData.dankLauncherV2IncludeFilesInAll) || (foldersEnabled && SettingsData.dankLauncherV2IncludeFoldersInAll));
+        if (searchMode !== "plugins" && anyFileSearchEnabled && (searchMode === "files" || query.startsWith("/") || filesInAll) && query.length > 0) {
             fileSearchDebounce.restart();
         }
     }
@@ -733,8 +743,10 @@ Item {
         }
         modeChanged(mode, !isAutoSwitch && notPersist !== true);
         performSearch();
-        var filesInAll = mode === "all" && (SettingsData.dankLauncherV2IncludeFilesInAll || SettingsData.dankLauncherV2IncludeFoldersInAll) && searchQuery.length > 0;
-        if (mode === "files" || filesInAll) {
+        var filesEnabled = SettingsData.dankLauncherV2FilesEnabled;
+        var foldersEnabled = SettingsData.dankLauncherV2FoldersEnabled;
+        var filesInAll = mode === "all" && ((filesEnabled && SettingsData.dankLauncherV2IncludeFilesInAll) || (foldersEnabled && SettingsData.dankLauncherV2IncludeFoldersInAll)) && searchQuery.length > 0;
+        if ((filesEnabled || foldersEnabled) && (mode === "files" || filesInAll)) {
             fileSearchDebounce.restart();
         }
     }
@@ -1768,10 +1780,16 @@ Item {
     function performFileSearch() {
         if (!active || !DSearchService.dsearchAvailable)
             return;
+        var filesEnabled = SettingsData.dankLauncherV2FilesEnabled;
+        var foldersEnabled = SettingsData.dankLauncherV2FoldersEnabled;
+        if (!filesEnabled && !foldersEnabled) {
+            isFileSearching = false;
+            return;
+        }
         var fileQuery = "";
         var effectiveType = fileSearchType || "all";
-        var includeFiles = SettingsData.dankLauncherV2IncludeFilesInAll;
-        var includeFolders = SettingsData.dankLauncherV2IncludeFoldersInAll;
+        var includeFiles = filesEnabled && SettingsData.dankLauncherV2IncludeFilesInAll;
+        var includeFolders = foldersEnabled && SettingsData.dankLauncherV2IncludeFoldersInAll;
 
         if (searchQuery.startsWith("/")) {
             var prefixInfo = Utils.parseFileSearchPrefix(searchQuery);
@@ -1787,6 +1805,16 @@ Item {
             else
                 effectiveType = "all";
         } else {
+            return;
+        }
+
+        if (effectiveType === "all") {
+            if (filesEnabled && !foldersEnabled)
+                effectiveType = "file";
+            else if (!filesEnabled && foldersEnabled)
+                effectiveType = "dir";
+        } else if ((effectiveType === "file" && !filesEnabled) || (effectiveType === "dir" && !foldersEnabled)) {
+            isFileSearching = false;
             return;
         }
 
