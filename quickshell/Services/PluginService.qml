@@ -1142,6 +1142,25 @@ Singleton {
         return true;
     }
 
+    function setPluginTrigger(pluginId, trigger) {
+        if (!pluginId)
+            return false;
+        const value = trigger ?? "";
+        SettingsData.setPluginSetting(pluginId, "noTrigger", value.trim() === "");
+        SettingsData.setPluginSetting(pluginId, "trigger", value);
+        pluginDataChanged(pluginId);
+        return true;
+    }
+
+    function resetPluginTrigger(pluginId) {
+        if (!pluginId)
+            return false;
+        SettingsData.removePluginSetting(pluginId, "noTrigger");
+        SettingsData.removePluginSetting(pluginId, "trigger");
+        pluginDataChanged(pluginId);
+        return true;
+    }
+
     function loadPluginData(pluginId, key, defaultValue) {
         return SettingsData.getPluginSetting(pluginId, key, defaultValue);
     }
