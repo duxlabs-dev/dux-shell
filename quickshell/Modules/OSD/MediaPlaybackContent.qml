@@ -14,9 +14,7 @@ Item {
 
     required property var watcher
     property bool vertical: false
-    // The OSD floats a button-height pill inside a taller surface; the island fills its whole face instead.
     property real innerHeight: Theme.buttonHeightS
-    property real sideInset: Theme.spacingS
     property real edge: Theme.spacingS
     property real trailingEdge: Theme.spacingS
     property real controlPadding: 0
@@ -92,9 +90,7 @@ Item {
             readonly property real naturalWidth: root.edge + root.gap + root.trailingEdge + transportControls.width + (root.inlineText ? titleText.implicitWidth + subtitleText.implicitWidth + textGrid.columnSpacing : Math.max(titleText.implicitWidth, subtitleText.implicitWidth))
 
             Item {
-                anchors.centerIn: parent
-                width: parent.width - root.sideInset * 2
-                height: root.innerHeight
+                anchors.fill: parent
 
                 ArtBackdrop {
                     anchors.fill: parent

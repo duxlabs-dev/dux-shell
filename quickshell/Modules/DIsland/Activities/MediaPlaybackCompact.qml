@@ -34,7 +34,6 @@ Item {
         watcher: root.systemModel.mediaPlayback
         vertical: root.isVertical
         innerHeight: root.height
-        sideInset: 0
         edge: Theme.spacingXS
         trailingEdge: Theme.spacingM
         controlPadding: Theme.spacingXS
