@@ -1360,13 +1360,13 @@ Item {
                 }
 
                 Variants {
-                    model: SettingsData.osdMediaVolumeEnabled ? SettingsData.getFilteredScreens("osd") : []
+                    model: SettingsData.osdMediaVolumeEnabled ? root.legacySystemLevelOsdScreens : []
 
                     delegate: MediaVolumeOSD {}
                 }
 
                 Variants {
-                    model: SettingsData.osdMediaPlaybackEnabled ? SettingsData.getFilteredScreens("osd") : []
+                    model: SettingsData.osdMediaPlaybackEnabled ? root.legacySystemLevelOsdScreens : []
 
                     delegate: MediaPlaybackOSD {}
                 }
@@ -1414,13 +1414,13 @@ Item {
                 }
 
                 Variants {
-                    model: (SettingsData.osdKeyboardLayoutEnabled && KeyboardLayoutService.available) ? SettingsData.getFilteredScreens("osd") : []
+                    model: (SettingsData.osdKeyboardLayoutEnabled && KeyboardLayoutService.available) ? root.legacySystemLevelOsdScreens : []
 
                     delegate: KeyboardLayoutOSD {}
                 }
 
                 Variants {
-                    model: (SettingsData.osdInputMethodEnabled && Fcitx5Service.available) ? SettingsData.getFilteredScreens("osd") : []
+                    model: (SettingsData.osdInputMethodEnabled && Fcitx5Service.available) ? root.legacySystemLevelOsdScreens : []
 
                     delegate: InputMethodOSD {}
                 }
@@ -1438,7 +1438,7 @@ Item {
                 }
 
                 Variants {
-                    model: SettingsData.osdAudioOutputEnabled ? SettingsData.getFilteredScreens("osd") : []
+                    model: SettingsData.osdAudioOutputEnabled ? root.legacySystemLevelOsdScreens : []
 
                     delegate: AudioOutputOSD {}
                 }
@@ -1450,7 +1450,7 @@ Item {
                 }
 
                 Variants {
-                    model: SettingsData.wellbeingBreaksEnabled ? SettingsData.getFilteredScreens("osd") : []
+                    model: SettingsData.wellbeingBreaksEnabled ? root.legacySystemLevelOsdScreens : []
 
                     delegate: BreakWarningOSD {}
                 }
