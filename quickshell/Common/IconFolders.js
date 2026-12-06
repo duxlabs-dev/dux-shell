@@ -394,12 +394,30 @@ function parseCursorLibrary(text) {
                 cursors[cursor.name] = {
                     removable: cursor.removable === true,
                     pointer: pointer,
-                    cursors: cursorsList.length > 0 ? cursorsList : (pointer ? [pointer] : [])
+                    cursors: cursorsList.length > 0 ? cursorsList : (pointer ? [pointer] : []),
+                    sizes: Array.isArray(cursor.sizes) ? cursor.sizes.filter(size => Number.isInteger(size) && size > 0) : []
                 };
             }
         }
     } catch (e) {}
     return cursors;
+}
+
+// An Xcursor theme only comes in a few sizes and anything in between shows the nearest one, so a
+// size is moved to the nearest the theme has, the larger on a tie. Without sizes it stays as it is.
+function nearestCursorSize(sizes, size) {
+    if (!Array.isArray(sizes) || sizes.length === 0)
+        return size;
+    return sizes.reduce((best, s) => Math.abs(s - size) < Math.abs(best - size) || (Math.abs(s - size) === Math.abs(best - size) && s > best) ? s : best);
+}
+
+// The next size up or down the theme has from the current one, the current one at either end.
+function stepCursorSize(sizes, size, direction) {
+    if (!Array.isArray(sizes) || sizes.length === 0)
+        return size + direction;
+    const sorted = sizes.slice().sort((a, b) => a - b);
+    const next = direction > 0 ? sorted.find(s => s > size) : sorted.reverse().find(s => s < size);
+    return next ?? size;
 }
 
 // `dms icon-theme install|remove`: the themes it touched, or a refusal's code with the themes in the way.
