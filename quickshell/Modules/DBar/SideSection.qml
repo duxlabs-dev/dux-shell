@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "OverflowLayout.js" as OverflowLayout
 
 BarSection {
     id: root
@@ -11,6 +12,7 @@ BarSection {
     property real contentSize: 0
     property real contentThickness: 0
     onLayoutRequested: rolesTimer.restart()
+    onPlaceRequested: updateRoles()
 
     onXChanged: refreshBlur()
     onYChanged: refreshBlur()
@@ -33,16 +35,19 @@ BarSection {
         }
         applyRoles(entries, participating);
         const layout = inlineLayout();
-        contentSize = layout.totalSize;
+        contentSize = OverflowLayout.exact(layout.totalSize);
         let thickness = overflowCount > 0 ? barThickness : 0;
         for (let index = 0; index < repeater.count; index++) {
             const wrapper = repeater.itemAt(index);
             if (!wrapper || layout.positions[index] === null)
                 continue;
             thickness = Math.max(thickness, wrapper.itemHeight);
-            wrapper.x = isVertical ? 0 : layout.positions[index];
-            wrapper.y = isVertical ? layout.positions[index] : 0;
+            // Rounded as a distance from the edge the section is anchored to, which stays put when widgets come and go.
+            const along = section === "right" ? contentSize - OverflowLayout.exact(layout.totalSize - layout.positions[index]) : OverflowLayout.exact(layout.positions[index]);
+            wrapper.x = isVertical ? 0 : along;
+            wrapper.y = isVertical ? along : 0;
         }
+        assignHiddenRoom(layout.indices, layout.indices.map(index => index === -1 ? layout.buttonPosition : layout.positions[index]), layout.sizes);
         contentThickness = thickness;
         overflowButtonPosition = layout.buttonPosition ?? 0;
         refreshBlur();
@@ -104,15 +109,6 @@ BarSection {
             sectionContext: root
             itemData: modelData
             occurrenceOrder: index
-            onXChanged: {
-                if (!root.isVertical)
-                    root.refreshBlur();
-            }
-            onYChanged: {
-                if (root.isVertical)
-                    root.refreshBlur();
-            }
-            onParticipatesChanged: rolesTimer.restart()
             onWidgetItemChanged: rolesTimer.restart()
         }
     }
