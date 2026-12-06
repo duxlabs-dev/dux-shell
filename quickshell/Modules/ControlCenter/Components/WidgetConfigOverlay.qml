@@ -111,6 +111,10 @@ Item {
         WidgetUtils.setOption(widgetIndex, key, value);
     }
 
+    function persistOptions(patch) {
+        WidgetUtils.setOptions(widgetIndex, patch);
+    }
+
     DContextMenu {
         id: contextMenu
         layerNamespace: "dms:control-center-widget-options"
@@ -232,19 +236,20 @@ Item {
                     iconName: "brightness_6"
                     title: I18n.tr("Device")
                     body: DDropdown {
+                        readonly property string autoKey: "auto"
                         readonly property var devices: root.isBrightness ? (BrightnessService.devices || []) : []
-                        readonly property var names: [""].concat(devices.map(device => device.name))
+                        readonly property string configuredDevice: root.widgetData?.explicitDevice === true && (root.widgetData?.deviceName ?? "") !== "" ? root.widgetData.deviceName : autoKey
 
                         compactMode: true
                         dropdownWidth: parent.width
                         transientSurfaceTracker: contextMenu.transientSurfaceTracker
-                        currentValue: options[Math.max(0, names.indexOf(root.widgetData?.deviceName ?? ""))]
-                        options: [I18n.tr("Auto")].concat(devices.map(device => BrightnessService.deviceTitle(device)))
-                        onValueChanged: value => {
-                            const index = options.indexOf(value);
-                            if (index >= 0)
-                                root.persistOption("deviceName", names[index]);
-                        }
+                        currentValue: configuredDevice
+                        optionValues: [autoKey].concat(devices.map(device => device.name))
+                        options: [I18n.tr("Screen / Pinned", "brightness slider device option: follows the screen's pinned devices or matched monitor")].concat(devices.map(device => BrightnessService.deviceTitle(device)))
+                        onValueChanged: value => root.persistOptions({
+                                "deviceName": value === autoKey ? "" : value,
+                                "explicitDevice": value === autoKey ? undefined : true
+                            })
                     }
                 }
 

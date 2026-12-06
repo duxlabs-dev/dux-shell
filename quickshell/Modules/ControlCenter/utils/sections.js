@@ -22,6 +22,15 @@ function widgetForSection(section, widgets = SettingsData.controlCenterWidgets |
     return widgets.find(w => w.id === parsed.base && (w.instanceId || "default") === parsed.instanceId) || null
 }
 
+function normalizedSection(section, widgets = SettingsData.controlCenterWidgets || []) {
+    if (!section)
+        return ""
+    const widget = widgetForSection(section, widgets)
+    if (widget)
+        return sectionFor(widget)
+    return section === "diskUsage" || section === "brightnessSlider" ? section + "_default" : section
+}
+
 function updateWidgetForSection(section, patch) {
     const parsed = parse(section)
     const widgets = (SettingsData.controlCenterWidgets || []).map(w => {
