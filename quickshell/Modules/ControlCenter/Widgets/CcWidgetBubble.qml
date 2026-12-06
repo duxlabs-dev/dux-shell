@@ -13,6 +13,8 @@ StyledButton {
     property bool draggable: false
     property bool addAllowed: true
     readonly property bool added: entry.added === true
+    // Its placed widget is held over the list, about to come back here.
+    property bool returning: false
     property bool roundAll: true
     property bool wrapLabel: false
     property var canStep: (dx, dy) => true
@@ -50,13 +52,13 @@ StyledButton {
         width: item.previewWidth
         height: item.bubbleSize
         radius: item.roundAll ? Theme.fullRadius(width, height) : Theme.cornerRadiusLIncreased
-        color: item.added ? Theme.onSurface_12 : CcMetrics.iconBoxInactiveColor
+        color: item.returning ? Theme.primaryContainer : item.added ? Theme.onSurface_12 : CcMetrics.iconBoxInactiveColor
 
         DIcon {
             anchors.centerIn: parent
             name: item.entry.icon
             size: Theme.iconSizeLarge
-            color: item.added ? Theme.onSurface_38 : item.addAllowed ? Theme.primary : Theme.surfaceVariantText
+            color: item.returning ? Theme.onPrimaryContainer : item.added ? Theme.onSurface_38 : item.addAllowed ? Theme.primary : Theme.surfaceVariantText
         }
 
         Rectangle {
@@ -98,7 +100,7 @@ StyledButton {
         width: parent.width
         text: item.entry.text
         font.pixelSize: Theme.fontSizeSmall
-        color: item.added ? Theme.onSurface_38 : Theme.surfaceText
+        color: item.added && !item.returning ? Theme.onSurface_38 : Theme.surfaceText
         horizontalAlignment: Text.AlignHCenter
         height: item.wrapLabel ? metrics.height * 2 : metrics.height
         maximumLineCount: item.wrapLabel ? 2 : 1
