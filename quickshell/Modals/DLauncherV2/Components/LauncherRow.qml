@@ -232,7 +232,7 @@ DListItem {
 
         Loader {
             id: allModeToggle
-            active: root.item?.type === "plugin_browse"
+            active: root.item?.type === "plugin_browse" && !root.item.section?.startsWith("live_")
             visible: active
             width: active ? Theme.buttonHeightXS : 0
             height: Theme.buttonHeightXS
@@ -272,7 +272,7 @@ DListItem {
         }
 
         Rectangle {
-            visible: !!root.item?.type && root.item.type !== "app" && root.item.type !== "folder" && root.item.type !== "plugin_browse" && root.item.type !== "dmenu" && (!root.controller?.activePluginName || (root.item.badgeLabel ?? "").length > 0)
+            visible: !!root.item?.type && root.item.type !== "app" && root.item.type !== "folder" && root.item.type !== "plugin_browse" && root.item.type !== "dmenu" && !root.item.section?.startsWith("live_") && (!root.controller?.activePluginName || (root.item.badgeLabel ?? "").length > 0)
             width: typeBadge.implicitWidth + Theme.spacingS * 2
             height: Theme.iconSizeMedium
             radius: Theme.fullRadius(width, height)

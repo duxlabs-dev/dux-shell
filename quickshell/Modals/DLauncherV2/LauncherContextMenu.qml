@@ -3,6 +3,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import "ControllerUtils.js" as Utils
+import "LiveSections.js" as Live
 import "../../Common/settings/AppFolders.js" as AppFolders
 
 DContextMenu {
@@ -40,6 +41,9 @@ DContextMenu {
     menuItems: {
         if (isFolderItem)
             return folderMenuItems();
+
+        if (item?.type === "live_section")
+            return liveSectionMenuItems();
 
         if (isPluginItem)
             return getPluginContextMenuActions().map(act => ({
@@ -144,7 +148,7 @@ DContextMenu {
     function hasContextMenuActions(spotlightItem) {
         if (!spotlightItem)
             return false;
-        if (spotlightItem.type === "app" || spotlightItem.type === "folder")
+        if (spotlightItem.type === "app" || spotlightItem.type === "folder" || spotlightItem.type === "live_section")
             return true;
         if (spotlightItem.type === "plugin" && spotlightItem.pluginId) {
             const instance = PluginService.pluginInstances[spotlightItem.pluginId];
@@ -180,6 +184,33 @@ DContextMenu {
             toggle: () => root.foldersExpanded = !root.foldersExpanded,
             add: folder => root.addToFolder(folder.id)
         }));
+    }
+
+    // Hidden sections are not shown, so any section header offers to show them again
+    function liveSectionMenuItems() {
+        const section = item.data;
+        const set = (patch, id = section.id.slice(5)) => ({[id]: patch});
+        const entry = (icon, text, patches) => ({
+                type: "item",
+                icon: icon,
+                text: text,
+                action: () => controller.patchLiveSections(patches)
+            });
+        const settings = SettingsData.launcherSectionSettings ?? {};
+        const ids = Object.keys(PluginService.availablePlugins).filter(id => PluginService.availablePlugins[id].launcherSection);
+        const hidden = ids.filter(id => controller.liveSections && settings[id]?.mode === "hidden").map(id => entry("visibility", I18n.tr("Show %1", "launcher live section menu, %1 is a hidden section's plugin name").arg(controller.getPluginMetadata(id).name), set({mode: undefined}, id)));
+        if (!section.id.startsWith("live_") || section.when === "hidden")
+            return hidden;
+        const items = [
+            entry("visibility_off", I18n.tr("Hide", "launcher live section menu"), set({mode: "hidden"})),
+            entry(section.when === "empty" ? "check_box" : "check_box_outline_blank", I18n.tr("Only with empty search", "launcher live section menu"), set({mode: section.when === "empty" ? "shown" : "empty"}))
+        ];
+        for (const [step, icon, text] of [[-1, "arrow_upward", I18n.tr("Move up", "launcher live section menu")], [1, "arrow_downward", I18n.tr("Move down", "launcher live section menu")]]) {
+            const orders = Live.move(controller.sections, section.id, step, ids, settings);
+            if (orders)
+                items.push(entry(icon, text, orders));
+        }
+        return items.concat(hidden);
     }
 
     function folderMenuItems() {
@@ -222,6 +253,8 @@ DContextMenu {
         if (!spotlightItem?.data)
             return;
         item = spotlightItem;
+        if (!menuItems.length)
+            return;
 
         const modal = parentHandler?.parentModal ?? null;
         const screenRef = modal?.effectiveScreen ?? parentHandler?.Window?.window?.screen ?? searchField?.Window?.window?.screen ?? null;
