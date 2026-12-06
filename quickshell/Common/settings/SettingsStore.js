@@ -898,7 +898,25 @@ function migrateToVersion(obj, targetVersion) {
         settings.configVersion = 50;
     }
 
+    if (currentVersion < 51 && targetVersion >= 51) {
+        migrateBatteryRefreshRate(settings);
+        settings.configVersion = 51;
+    }
+
     return settings;
+}
+
+// Migration: can be removed after a few releases. v51: the battery refresh rate toggle becomes a power profile setting.
+// The battery profile, power saver unless one was chosen, now caps every display at 60 Hz as the toggle did.
+function migrateBatteryRefreshRate(settings) {
+    const lower = settings.lowerDisplayRefreshRateOnBattery === true;
+    delete settings.lowerDisplayRefreshRateOnBattery;
+    if (!lower)
+        return;
+    if (!["0", "1", "2"].includes(settings.batteryProfileName))
+        settings.batteryProfileName = "0";
+    settings[["powerSaver", "balanced", "performance"][Number(settings.batteryProfileName)] + "MaxRefreshRate"] = 60;
+    settings.powerProfileDisplayBuiltinOnly = false;
 }
 
 const isObject = value => !!value && typeof value === "object" && !Array.isArray(value);

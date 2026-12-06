@@ -1029,7 +1029,7 @@ Singleton {
                 "hardware": OutputModel.hyprlandHardware(live.lastIpcObject)
             };
         }
-        return OutputModel.outputsFromWlr(wlrOutputs, liveMonitors);
+        return RefreshRateService.withConfiguredState(OutputModel.outputsFromWlr(wlrOutputs, liveMonitors));
     }
 
     function backendFetchOutputs() {

@@ -311,23 +311,29 @@ test("findModeByString: exact string first, then same resolution within the refr
     assert.equal(model.findModeByString(modeSamples.wlr.gaming.modes, "2560x1440@59.940", tolerance).id, 2);
 });
 
-test("battery refresh mode: same resolution closest to 60 Hz, none for single-rate, vrr, far or disabled wlr outputs", () => {
-    const niri = (output, target = 60000, tol = tolerance) => model.batteryRefreshMode(output, model.niriCurrentMode(output), "niri", target, tol);
-    const wlrPick = output => model.batteryRefreshMode(output, output.currentMode, "wlr", 60000, tolerance);
+test("capped refresh mode: highest same-resolution mode under the cap, none when the base already fits or for disabled wlr outputs", () => {
+    const niri = (output, cap = 60000, base = model.niriCurrentMode(output)) => model.cappedRefreshMode(output, base, "niri", cap, tolerance);
+    const wlrPick = (output, cap = 60000) => model.cappedRefreshMode(output, output.currentMode, "wlr", cap, tolerance);
     assert.deepEqual(niri(modeSamples.niri.gaming), { width: 2560, height: 1440, refresh_rate: 60000 });
+    assert.deepEqual(niri(modeSamples.niri.gaming, 120000), gaming.modes[1]);
+    assert.deepEqual(niri(modeSamples.niri.gaming, 100000), { width: 2560, height: 1440, refresh_rate: 60000 });
     assert.deepEqual(niri(modeSamples.niri.nearSixty), { width: 1920, height: 1080, refresh_rate: 60000 });
-    assert.deepEqual(niri(modeSamples.niri.atSixty), { width: 2560, height: 1440, refresh_rate: 60000 });
+    assert.equal(niri(modeSamples.niri.atSixty), null);
+    assert.deepEqual(niri(modeSamples.niri.atSixty, 60000, modeSamples.niri.atSixty.modes[0]), modeSamples.niri.atSixty.modes[1]);
     assert.equal(niri(modeSamples.niri.single), null);
-    assert.equal(niri(modeSamples.niri.vrr), null);
     assert.equal(niri(modeSamples.niri.far), null);
+    assert.deepEqual(niri(modeSamples.niri.far, 90000), modeSamples.niri.far.modes[1]);
+    assert.equal(niri(modeSamples.niri.vrr).refresh_rate, 60000);
     assert.equal(niri(modeSamples.niri.noCurrent), null);
     assert.equal(wlrPick(modeSamples.wlr.gaming).id, 2);
     assert.equal(wlrPick(modeSamples.wlr.nearSixty).id, 11);
     assert.equal(wlrPick(modeSamples.wlr.disabled), null);
-    assert.equal(model.batteryRefreshMode(modeSamples.wlr.disabled, modeSamples.wlr.disabled.currentMode, "niri", 60000, tolerance).id, 41);
-    assert.equal(model.batteryRefreshMode(null, gaming.modes[0], "niri", 60000, tolerance), null);
-    assert.deepEqual(niri(modeSamples.niri.gaming, 120000), gaming.modes[1]);
-    assert.deepEqual(niri(modeSamples.niri.far, 60000, 30000), modeSamples.niri.far.modes[1]);
+    assert.equal(model.cappedRefreshMode(modeSamples.wlr.disabled, modeSamples.wlr.disabled.currentMode, "niri", 60000, tolerance).id, 41);
+    assert.equal(model.cappedRefreshMode(null, gaming.modes[0], "niri", 60000, tolerance), null);
+});
+
+test("built-in outputs are eDP, LVDS and DSI connectors", () => {
+    assert.deepEqual(["eDP-1", "LVDS-1", "DSI-1", "DP-1", "HDMI-A-1", "", undefined].map(name => model.isBuiltinOutput(name)), [true, true, true, false, false, false, false]);
 });
 
 test("modeAlreadyCurrent tolerates the refresh tolerance, restoreModeValue keeps wlr id 0 and formats niri strings", () => {

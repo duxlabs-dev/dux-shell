@@ -1369,37 +1369,24 @@ function niriCurrentMode(output) {
     return output.modes[output.current_mode] || null;
 }
 
-function batteryRefreshMode(output, currentMode, backend, target, tolerance) {
-    if (!output || !currentMode || (backend === "wlr" && !output.enabled))
+// Highest mode at the base mode's resolution that is at most cap (mHz) and below the base mode, or null when the base already fits.
+function cappedRefreshMode(output, baseMode, backend, cap, tolerance) {
+    if (!output || !baseMode || (backend === "wlr" && !output.enabled))
         return null;
 
-    if (outputVrrEnabled(output))
-        return null;
-
-    const modes = output.modes || [];
-    const sameResolutionModes = modes.filter(m => modeWidth(m) === modeWidth(currentMode) && modeHeight(m) === modeHeight(currentMode));
-    const uniqueRefreshRates = [];
-    for (const mode of sameResolutionModes) {
+    let best = null;
+    for (const mode of output.modes || []) {
+        if (modeWidth(mode) !== modeWidth(baseMode) || modeHeight(mode) !== modeHeight(baseMode))
+            continue;
         const refresh = modeRefresh(mode);
-        if (!uniqueRefreshRates.some(r => Math.abs(r - refresh) <= tolerance))
-            uniqueRefreshRates.push(refresh);
+        if (refresh > cap + tolerance || refresh >= modeRefresh(baseMode) - tolerance)
+            continue;
+        if (!best || refresh > modeRefresh(best))
+            best = mode;
     }
+    return best;
+}
 
-    if (uniqueRefreshRates.length <= 1)
-        return null;
-
-    let bestMode = null;
-    let bestDiff = Infinity;
-    for (const mode of sameResolutionModes) {
-        const diff = Math.abs(modeRefresh(mode) - target);
-        if (diff < bestDiff) {
-            bestMode = mode;
-            bestDiff = diff;
-        }
-    }
-
-    if (!bestMode || bestDiff > tolerance)
-        return null;
-
-    return bestMode;
+function isBuiltinOutput(name) {
+    return /^(eDP|LVDS|DSI)-/.test(name || "");
 }

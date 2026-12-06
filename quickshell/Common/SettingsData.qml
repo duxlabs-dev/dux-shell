@@ -25,7 +25,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 50
+    readonly property int settingsConfigVersion: 51
 
     enum Position {
         Top,
@@ -854,13 +854,27 @@ Singleton {
     property string batteryPopoutStyle: Spec.SPEC.batteryPopoutStyle.def
     property string batteryPopoutPowerStyle: Spec.SPEC.batteryPopoutPowerStyle.def
     property bool batteryAutoPowerSaver: Spec.SPEC.batteryAutoPowerSaver.def
-    property bool lowerDisplayRefreshRateOnBattery: Spec.SPEC.lowerDisplayRefreshRateOnBattery.def
     property bool powerSaverReduceEffects: Spec.SPEC.powerSaverReduceEffects.def
     property bool balancedReduceEffects: Spec.SPEC.balancedReduceEffects.def
     property bool performanceReduceEffects: Spec.SPEC.performanceReduceEffects.def
+    property int powerSaverMaxRefreshRate: Spec.SPEC.powerSaverMaxRefreshRate.def
+    property int balancedMaxRefreshRate: Spec.SPEC.balancedMaxRefreshRate.def
+    property int performanceMaxRefreshRate: Spec.SPEC.performanceMaxRefreshRate.def
+    property bool powerProfileDisplayBuiltinOnly: Spec.SPEC.powerProfileDisplayBuiltinOnly.def
+    property string powerSaverVrr: Spec.SPEC.powerSaverVrr.def
+    property string balancedVrr: Spec.SPEC.balancedVrr.def
+    property string performanceVrr: Spec.SPEC.performanceVrr.def
     // Per-profile keys are prefixed by the active profile: powerSaver, balanced or performance.
     readonly property string powerProfileKeyPrefix: ["powerSaver", "balanced", "performance"][PowerProfileWatcher.currentProfile] ?? ""
     readonly property bool reducedEffectsActive: powerProfileKeyPrefix !== "" && root[powerProfileKeyPrefix + "ReduceEffects"] === true
+    // Hz; 0 leaves the refresh rate as the display settings configure it.
+    readonly property int activeMaxRefreshRate: powerProfileKeyPrefix !== "" ? Math.max(0, root[powerProfileKeyPrefix + "MaxRefreshRate"] || 0) : 0
+    // "" leaves VRR as the display settings configure it.
+    readonly property string activeVrrMode: {
+        const mode = powerProfileKeyPrefix !== "" ? root[powerProfileKeyPrefix + "Vrr"] : "";
+        return ["off", "on", "on-demand"].includes(mode) ? mode : "";
+    }
+    readonly property bool powerProfileDisplayInUse: powerSaverMaxRefreshRate > 0 || balancedMaxRefreshRate > 0 || performanceMaxRefreshRate > 0 || powerSaverVrr !== "" || balancedVrr !== "" || performanceVrr !== ""
     property bool lockBeforeSuspend: Spec.SPEC.lockBeforeSuspend.def
     property bool keepAwakeBlocksSleep: Spec.SPEC.keepAwakeBlocksSleep.def
     property bool loginctlLockIntegration: Spec.SPEC.loginctlLockIntegration.def

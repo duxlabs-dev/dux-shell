@@ -1,8 +1,10 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
+import QtCore
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Common
 import qs.Services
 import "../Common/OutputModel.js" as OutputModel
@@ -11,12 +13,13 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("RefreshRateService")
 
-    readonly property int batteryRefreshRateTarget: 60000
-    readonly property int batteryRefreshRateTolerance: 1000
+    readonly property int refreshRateTolerance: 1000
 
     property int _resumeRecoveryAttempt: 0
     readonly property var _resumeRecoveryIntervals: [1000, 5000, 15000, 30000]
     property var _lastAppliedTargets: ({})
+    // VRR mode this service set per niri output; niri drops it on a config reload.
+    property var _appliedVrr: ({})
 
     Timer {
         id: cascadeGuard
@@ -27,6 +30,14 @@ Singleton {
 
     property string _pendingReason: ""
 
+    FileView {
+        id: niriOutputsFile
+        path: CompositorService.isNiri ? Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation)) + "/niri/dms/outputs.kdl" : ""
+        blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
+    }
+
     Timer {
         id: syncDebounce
         interval: Timing.debounceSlow
@@ -35,7 +46,7 @@ Singleton {
     }
 
     Component.onCompleted: {
-        if (SettingsData.lowerDisplayRefreshRateOnBattery)
+        if (SettingsData.powerProfileDisplayInUse)
             requestSync("startup");
     }
 
@@ -58,7 +69,7 @@ Singleton {
 
     Connections {
         target: SessionService
-        enabled: SettingsData.lowerDisplayRefreshRateOnBattery
+        enabled: SettingsData.powerProfileDisplayInUse
         function onSessionResumed() {
             root._resumeRecoveryAttempt = 0;
             resumeRecoveryTimer.interval = root._resumeRecoveryIntervals[0];
@@ -67,24 +78,25 @@ Singleton {
     }
 
     Connections {
-        target: BatteryService
-        enabled: SettingsData.lowerDisplayRefreshRateOnBattery
-        function onIsPluggedInChanged() {
-            root.requestSync("power-change");
-        }
-    }
-
-    Connections {
         target: SettingsData
-        function onLowerDisplayRefreshRateOnBatteryChanged() {
+        function onActiveMaxRefreshRateChanged() {
             resumeRecoveryTimer.stop();
-            root.requestSync("setting-change");
+            root.requestSync("power-profile");
+        }
+
+        function onPowerProfileDisplayBuiltinOnlyChanged() {
+            root.requestSync("power-profile");
+        }
+
+        function onActiveVrrModeChanged() {
+            resumeRecoveryTimer.stop();
+            root.requestSync("power-profile");
         }
     }
 
     Connections {
         target: SessionData
-        enabled: SettingsData.lowerDisplayRefreshRateOnBattery
+        enabled: SettingsData.powerProfileDisplayInUse
         function onActiveDisplayProfileChanged() {
             root.requestSync("profile-change");
         }
@@ -96,33 +108,145 @@ Singleton {
 
     Connections {
         target: NiriService
-        enabled: SettingsData.lowerDisplayRefreshRateOnBattery
+        enabled: SettingsData.powerProfileDisplayInUse
         function onOutputsChanged() {
             root.requestSync("output-change");
+        }
+
+        function onConfigReloaded() {
+            root._appliedVrr = ({});
+            root.requestSync("config-reload");
         }
     }
 
     Connections {
         target: WlrOutputService
-        enabled: SettingsData.lowerDisplayRefreshRateOnBattery
+        enabled: SettingsData.powerProfileDisplayInUse
         function onStateChanged() {
             root.requestSync("output-change");
         }
     }
 
-    function syncRefreshRates(isPluggedIn, reason) {
-        if (!SettingsData.lowerDisplayRefreshRateOnBattery) {
-            if (reason === "setting-change")
-                applyConfiguredTargets("disabled", reason);
-            return;
-        }
+    function syncRefreshRates(reason) {
+        const vrr = vrrTargets();
+        const cap = SettingsData.activeMaxRefreshRate * 1000;
+        if (cap > 0)
+            applyCapTargets(cap, vrr);
+        applyConfiguredTargets("power profile", reason, vrr, name => cap === 0 || !managesOutput(name));
+        applyVrrTargets(vrr);
+    }
 
-        if (!isPluggedIn) {
-            applyBatteryTargets(reason);
-            return;
-        }
+    // The profile display settings touch only the built-in panel unless the user widens them.
+    function managesOutput(name) {
+        return !SettingsData.powerProfileDisplayBuiltinOnly || OutputModel.isBuiltinOutput(name);
+    }
 
-        applyConfiguredTargets("AC", reason);
+    // Refresh rates (Hz) the managed displays offer at their current resolution, highest first.
+    readonly property var refreshRateChoices: {
+        const outputs = CompositorService.isNiri ? Object.keys(NiriService.outputs || {}).map(name => Object.assign({
+                "name": name
+            }, NiriService.outputs[name])) : (WlrOutputService.outputs || []);
+        const rates = [];
+        for (const output of outputs) {
+            if (!managesOutput(output.name))
+                continue;
+            const current = CompositorService.isNiri ? OutputModel.niriCurrentMode(output) : output.currentMode;
+            if (!current)
+                continue;
+            for (const mode of output.modes || []) {
+                const hz = Math.round(OutputModel.modeRefresh(mode) / 1000);
+                if (OutputModel.modeWidth(mode) === OutputModel.modeWidth(current) && OutputModel.modeHeight(mode) === OutputModel.modeHeight(current) && !rates.includes(hz))
+                    rates.push(hz);
+            }
+        }
+        return rates.sort((a, b) => b - a);
+    }
+
+    // For the display settings: the cap (Hz) and VRR mode a power profile puts on this output right now.
+    function profileCapFor(name) {
+        return managesOutput(name) ? SettingsData.activeMaxRefreshRate : 0;
+    }
+
+    function profileVrrFor(name) {
+        return CompositorService.isNiri && managesOutput(name) ? SettingsData.activeVrrMode : "";
+    }
+
+    // Puts back the configured mode and VRR in live output data, so saving display settings never stores a profile override.
+    function withConfiguredState(outputsData) {
+        for (const name in outputsData) {
+            const data = outputsData[name];
+            const previous = profileCapFor(name) > 0 ? findPreviousRefreshMode(name, data) : "";
+            const index = previous ? (data.modes || []).indexOf(OutputModel.findModeByString(data.modes || [], previous, refreshRateTolerance)) : -1;
+            if (index >= 0)
+                data.current_mode = index;
+            if (root._appliedVrr[name] !== undefined) {
+                const configured = configuredVrrConfig(name, data);
+                data.vrr_enabled = configured.vrrOnDemand === true || configured.vrr === true;
+            }
+        }
+        return outputsData;
+    }
+
+    // niri only: other compositors take VRR from their own config.
+    function vrrTargets() {
+        const result = ({});
+        if (!CompositorService.isNiri)
+            return result;
+        const mode = SettingsData.activeVrrMode;
+        const outputs = NiriService.outputs || {};
+        for (const name in outputs) {
+            if (!outputs[name].vrr_supported)
+                continue;
+            const wanted = managesOutput(name) ? mode : "";
+            if (wanted === "") {
+                if (root._appliedVrr[name] === undefined)
+                    continue;
+                delete root._appliedVrr[name];
+                result[name] = configuredVrrConfig(name, outputs[name]);
+                log.info("Restored display VRR: ", name, " (power profile)");
+                continue;
+            }
+            if (root._appliedVrr[name] === wanted)
+                continue;
+            root._appliedVrr[name] = wanted;
+            result[name] = wanted === "on-demand" ? {
+                "vrrOnDemand": true
+            } : {
+                "vrr": wanted === "on"
+            };
+            log.info("Updated display VRR: ", name, " ", wanted, " (power profile)");
+        }
+        return result;
+    }
+
+    // A mode change for the same output carries its VRR config: niri output commands share one debounced process.
+    function withVrrConfig(name, config, vrrConfigs) {
+        const merged = Object.assign(config, vrrConfigs[name] || {});
+        delete vrrConfigs[name];
+        return merged;
+    }
+
+    function applyVrrTargets(vrrConfigs) {
+        for (const name in vrrConfigs)
+            NiriService.applyOutputConfig(name, vrrConfigs[name]);
+    }
+
+    // niri reloads an unchanged output config without touching it, so VRR is put back from the saved file.
+    function configuredVrrConfig(name, output) {
+        const configured = OutputModel.parseNiriOutputs(niriOutputsFile.text());
+        for (const identifier of outputIdentifiers(name, output)) {
+            const entry = configured[identifier];
+            if (entry)
+                return entry.vrr_on_demand ? {
+                    "vrrOnDemand": true
+                } : {
+                    "vrr": entry.vrr_enabled
+                };
+        }
+        // shortcut: an output missing from outputs.kdl gets niri's default (off), read config.kdl if users report it.
+        return {
+            "vrr": false
+        };
     }
 
     function requestSync(reason) {
@@ -131,7 +255,7 @@ Singleton {
     }
 
     function _runSync() {
-        syncRefreshRates(BatteryService.isPluggedIn, _pendingReason || "sync");
+        syncRefreshRates(_pendingReason || "sync");
         _pendingReason = "";
     }
 
@@ -199,16 +323,18 @@ Singleton {
             SettingsData.setDisplayPreviousRefreshModes(CompositorService.compositor, modes);
     }
 
-    function applyConfiguredTargets(context, reason) {
+    function applyConfiguredTargets(context, reason, vrrConfigs, include) {
         if (CompositorService.isNiri) {
             const outputs = NiriService.outputs || {};
             const applied = [];
             for (const name in outputs) {
+                if (!include(name))
+                    continue;
                 const currentMode = OutputModel.niriCurrentMode(outputs[name]);
                 const target = computeTargetMode(name, outputs[name], "niri");
-                if (!target || !target.value)
+                if (!target || !target.value || (!managesOutput(name) && target.source !== "previous"))
                     continue;
-                if (OutputModel.modeAlreadyCurrent(currentMode, target.mode, batteryRefreshRateTolerance)) {
+                if (OutputModel.modeAlreadyCurrent(currentMode, target.mode, refreshRateTolerance)) {
                     if (target.source === "previous")
                         clearPreviousRefreshMode(name, outputs[name]);
                     continue;
@@ -217,9 +343,9 @@ Singleton {
                     continue;
                 root._lastAppliedTargets[name] = target.value;
                 cascadeGuard.restart();
-                NiriService.applyOutputConfig(name, {
+                NiriService.applyOutputConfig(name, withVrrConfig(name, {
                     "mode": target.value
-                }, success => {
+                }, vrrConfigs), success => {
                     if (success && target.source === "previous")
                         clearPreviousRefreshMode(name, outputs[name]);
                 });
@@ -239,10 +365,12 @@ Singleton {
         const applied = [];
 
         for (const output of outputs) {
-            const target = computeTargetMode(output.name, output, "wlr");
-            if (!target || !target.value)
+            if (!include(output.name))
                 continue;
-            if (OutputModel.modeAlreadyCurrent(output.currentMode, target.mode, batteryRefreshRateTolerance)) {
+            const target = computeTargetMode(output.name, output, "wlr");
+            if (!target || !target.value || (!managesOutput(output.name) && target.source !== "previous"))
+                continue;
+            if (OutputModel.modeAlreadyCurrent(output.currentMode, target.mode, refreshRateTolerance)) {
                 if (target.source === "previous")
                     clearPreviousRefreshMode(output.name, output);
                 continue;
@@ -268,34 +396,43 @@ Singleton {
         }
     }
 
-    function applyBatteryTargets(reason) {
+    // The mode to run under the cap: from the mode the user had before any cap, so raising the cap can go back up.
+    function cappedTarget(name, output, currentMode, backend, cap) {
+        const stored = findPreviousRefreshMode(name, output);
+        const base = (stored && OutputModel.findModeByString(output.modes || [], stored, refreshRateTolerance)) || currentMode;
+        const want = OutputModel.cappedRefreshMode(output, base, backend, cap, refreshRateTolerance) || base;
+        if (OutputModel.modeAlreadyCurrent(currentMode, want, refreshRateTolerance))
+            return null;
+        if (!stored)
+            storePreviousRefreshMode(name, output, currentMode);
+        return want;
+    }
+
+    function applyCapTargets(cap, vrrConfigs) {
         if (CompositorService.isNiri) {
             const outputs = NiriService.outputs || {};
             const applied = [];
             for (const name in outputs) {
-                const output = outputs[name];
-                const currentMode = OutputModel.niriCurrentMode(output);
+                if (!managesOutput(name))
+                    continue;
+                const currentMode = OutputModel.niriCurrentMode(outputs[name]);
                 if (!currentMode)
                     continue;
-                const currentRefresh = OutputModel.modeRefresh(currentMode);
-                if (currentRefresh <= batteryRefreshRateTarget + batteryRefreshRateTolerance)
-                    continue;
-                const target = OutputModel.batteryRefreshMode(output, currentMode, "niri", batteryRefreshRateTarget, batteryRefreshRateTolerance);
+                const target = cappedTarget(name, outputs[name], currentMode, "niri", cap);
                 if (!target)
                     continue;
                 const targetValue = OutputModel.formatNiriMode(target);
-                storePreviousRefreshMode(name, output, currentMode);
                 if (root._lastAppliedTargets[name] === targetValue)
                     continue;
                 root._lastAppliedTargets[name] = targetValue;
                 cascadeGuard.restart();
-                NiriService.applyOutputConfig(name, {
+                NiriService.applyOutputConfig(name, withVrrConfig(name, {
                     "mode": targetValue
-                });
-                applied.push(name + " " + (currentRefresh / 1000).toFixed(0) + "\u2192" + (OutputModel.modeRefresh(target) / 1000).toFixed(0) + "Hz");
+                }, vrrConfigs));
+                applied.push(name + " " + (OutputModel.modeRefresh(currentMode) / 1000).toFixed(0) + "\u2192" + (OutputModel.modeRefresh(target) / 1000).toFixed(0) + "Hz");
             }
             if (applied.length > 0)
-                log.info("Updated display refresh rate: ", applied.join(", "), " (battery)");
+                log.info("Updated display refresh rate: ", applied.join(", "), " (power profile)");
             return;
         }
 
@@ -307,16 +444,11 @@ Singleton {
         const applied = [];
 
         for (const output of outputs) {
-            const currentMode = output.currentMode;
-            if (!currentMode)
+            if (!managesOutput(output.name) || !output.currentMode)
                 continue;
-            const currentRefresh = OutputModel.modeRefresh(currentMode);
-            if (currentRefresh <= batteryRefreshRateTarget + batteryRefreshRateTolerance)
-                continue;
-            const target = OutputModel.batteryRefreshMode(output, currentMode, "wlr", batteryRefreshRateTarget, batteryRefreshRateTolerance);
+            const target = cappedTarget(output.name, output, output.currentMode, "wlr", cap);
             if (!target)
                 continue;
-            storePreviousRefreshMode(output.name, output, currentMode);
             if (root._lastAppliedTargets[output.name] === target.id)
                 continue;
             root._lastAppliedTargets[output.name] = target.id;
@@ -324,13 +456,13 @@ Singleton {
             modeOverrides[output.name] = {
                 "value": target.id,
                 "mode": target,
-                "source": "battery"
+                "source": "power-profile"
             };
-            applied.push(output.name + " " + (currentRefresh / 1000).toFixed(0) + "\u2192" + (OutputModel.modeRefresh(target) / 1000).toFixed(0) + "Hz");
+            applied.push(output.name + " " + (OutputModel.modeRefresh(output.currentMode) / 1000).toFixed(0) + "\u2192" + (OutputModel.modeRefresh(target) / 1000).toFixed(0) + "Hz");
         }
 
         if (applied.length > 0) {
-            log.info("Updated display refresh rate: ", applied.join(", "), " (battery)");
+            log.info("Updated display refresh rate: ", applied.join(", "), " (power profile)");
             applyWlrModeOverrides(modeOverrides);
         }
     }
@@ -412,7 +544,7 @@ Singleton {
                         "refresh_rate": OutputModel.modeRefresh(mode),
                         "preferred": mode.preferred === true || mode.is_preferred === true
                     }));
-            const currentMode = target ? normalizedModes.findIndex(mode => OutputModel.modeWidth(mode) === OutputModel.modeWidth(target) && OutputModel.modeHeight(mode) === OutputModel.modeHeight(target) && Math.abs(OutputModel.modeRefresh(mode) - OutputModel.modeRefresh(target)) <= batteryRefreshRateTolerance) : -1;
+            const currentMode = target ? normalizedModes.findIndex(mode => OutputModel.modeWidth(mode) === OutputModel.modeWidth(target) && OutputModel.modeHeight(mode) === OutputModel.modeHeight(target) && Math.abs(OutputModel.modeRefresh(mode) - OutputModel.modeRefresh(target)) <= refreshRateTolerance) : -1;
 
             // No enabled flag: a head asleep via sleep_monitor reports enabled=false, and Mango would persist that as disable:1.
             data[output.name] = {
@@ -443,7 +575,7 @@ Singleton {
     function computeTargetMode(outputName, output, backend) {
         const profileMode = findActiveProfileMode(outputName, output);
         if (profileMode) {
-            const mode = OutputModel.findModeByString(output?.modes || [], profileMode, batteryRefreshRateTolerance);
+            const mode = OutputModel.findModeByString(output?.modes || [], profileMode, refreshRateTolerance);
             if (mode) {
                 return {
                     "value": OutputModel.restoreModeValue(mode, backend),
@@ -455,7 +587,7 @@ Singleton {
 
         const previousMode = findPreviousRefreshMode(outputName, output);
         if (previousMode) {
-            const mode = OutputModel.findModeByString(output?.modes || [], previousMode, batteryRefreshRateTolerance);
+            const mode = OutputModel.findModeByString(output?.modes || [], previousMode, refreshRateTolerance);
             if (mode) {
                 return {
                     "value": OutputModel.restoreModeValue(mode, backend),
