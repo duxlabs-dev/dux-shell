@@ -43,8 +43,7 @@ BasePill {
     signal clockClicked
 
     function refreshTimezoneOffsets() {
-        const includeTooltip = tooltip.shown || isMouseHovered;
-        const zones = TimezoneData.collectNonUtcZones(secondaryTimezone, includeTooltip ? tooltipTimezones : []);
+        const zones = TimezoneData.collectNonUtcZones(secondaryTimezone, tooltipTimezones);
         if (zones.length === 0) {
             if (Object.keys(tzInfo).length > 0)
                 tzInfo = ({});
@@ -53,7 +52,8 @@ BasePill {
             return;
         }
         const zoneKey = zones.join("\n");
-        const currentHour = Math.floor((systemClock.date?.getTime() ?? Date.now()) / 3600000);
+        const nowMs = Math.max(Date.now(), systemClock.enabled ? (systemClock.date?.getTime() ?? 0) : 0);
+        const currentHour = Math.floor(nowMs / 3600000);
         if (zoneKey === _lastOffsetZones && currentHour === _lastOffsetHour)
             return;
         Proc.runCommand(root._tzProcId, ["sh", "-c", "for tz in \"$@\"; do printf '%s\\t%s\\n' \"$tz\" \"$(TZ=\"$tz\" date '+%z %Z' 2>/dev/null)\"; done", "sh"].concat(zones), (output, exitCode) => {
@@ -84,10 +84,13 @@ BasePill {
 
     Component.onDestruction: Proc.release(root._tzProcId)
     onSecondaryTimezoneChanged: {
-        if (secondaryNeedsOffset && visible)
+        if (secondaryNeedsOffset && visible) {
             refreshTimezoneOffsets();
-        else if (!tooltip.shown && !isMouseHovered && Object.keys(tzInfo).length > 0)
-            refreshTimezoneOffsets();
+        } else if (!secondaryNeedsOffset && !tooltip.shown && !isMouseHovered && Object.keys(tzInfo).length > 0) {
+            tzInfo = ({});
+            _lastOffsetZones = "";
+            _lastOffsetHour = -1;
+        }
     }
     onVisibleChanged: {
         if (visible && secondaryNeedsOffset)
@@ -107,7 +110,10 @@ BasePill {
         id: systemClock
         enabled: root.tooltipClockActive || (root.visible && root.secondaryNeedsOffset)
         precision: root.tooltipClockActive ? (SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes) : SystemClock.Hours
-        onDateChanged: root.refreshTimezoneOffsets()
+        onDateChanged: {
+            if (root.tooltipClockActive || (root.visible && root.secondaryNeedsOffset))
+                root.refreshTimezoneOffsets();
+        }
     }
 
     PillTooltip {
