@@ -105,7 +105,10 @@ Item {
     property string dmenuSize: ""
     property string dmenuIcon: ""
     property bool dmenuDisableHistory: false
+    property string dmenuFreqKey: ""
+    property int dmenuFreqCap: 0
     property bool _dmenuSelectApplied: false
+    property bool dmenuStreamEnded: false
 
     readonly property var _dmenuKeyNameMap: (function () {
             var m = ({});
@@ -863,7 +866,10 @@ Item {
         dmenuSize = "";
         dmenuIcon = "";
         dmenuDisableHistory = false;
+        dmenuFreqKey = "";
+        dmenuFreqCap = 0;
         _dmenuSelectApplied = false;
+        dmenuStreamEnded = false;
         sections = [];
         flatModel = [];
         dmenuSocketPath = socketPath;
@@ -913,6 +919,8 @@ Item {
             dmenuSize = msg.size || "";
             dmenuIcon = msg.icon || "";
             dmenuDisableHistory = !!msg.disableHistory;
+            dmenuFreqKey = msg.freqKey || "";
+            dmenuFreqCap = msg.freqCap || 0;
             dmenuView = msg.view || "";
             if (dmenuView)
                 viewModeVersion++;
@@ -927,6 +935,7 @@ Item {
             break;
         case "end":
             dmenuStreamSearch.stop();
+            dmenuStreamEnded = true;
             performSearch();
             _applyDmenuSelect();
             break;
@@ -979,6 +988,16 @@ Item {
     }
 
     function _writeDmenuSelection(payload) {
+        if (dmenuFreqKey) {
+            if (payload.kind === "row") {
+                DmenuFrequencyData.recordUsage(dmenuFreqKey, payload.text, dmenuFreqCap);
+            } else if (payload.kind === "multi") {
+                DmenuFrequencyData.recordUsageBatch(dmenuFreqKey, payload.items.map(function (it) {
+                    return it.text;
+                }), dmenuFreqCap);
+            }
+        }
+
         var socket = dmenuSocketLoader.item;
         if (socket && socket.connected) {
             socket.write(JSON.stringify(Object.assign({
@@ -1064,7 +1083,7 @@ Item {
             itemExecuted();
             return;
         }
-        if (searchQuery && !dmenuOnlyMatch && !dmenuNoCustom) {
+        if ((searchQuery || dmenuStreamEnded) && !dmenuOnlyMatch && !dmenuNoCustom) {
             _sendDmenuFreeText(searchQuery);
             itemExecuted();
         }
@@ -1078,7 +1097,7 @@ Item {
             itemExecuted();
             return;
         }
-        if (searchQuery && !dmenuOnlyMatch && !dmenuNoCustom) {
+        if ((searchQuery || dmenuStreamEnded) && !dmenuOnlyMatch && !dmenuNoCustom) {
             _sendDmenuFreeText(searchQuery, n);
             itemExecuted();
         }
@@ -1346,7 +1365,7 @@ Item {
                 if (grp.items.length === 0)
                     continue;
 
-                var scoredItems = Scorer.scoreItems(grp.items, searchQuery, null);
+                var scoredItems = Scorer.scoreItems(grp.items, searchQuery, dmenuFreqKey ? getDmenuFrecencyForItem : null);
                 if (searchQuery) {
                     var scoredIdx = ({});
                     for (var si = 0; si < scoredItems.length; si++)
@@ -1373,9 +1392,20 @@ Item {
                     iconVisible: grp.iconVisible,
                     priority: 1,
                     items: scoredItems.map(function (s) {
-                        s.item.data.active = !!activeSet[s.item.data.index] || s.item.data.rowActive;
-                        s.item.data.urgent = !!urgentSet[s.item.data.index] || s.item.data.rowUrgent;
-                        s.item.data.checked = !!checkedSet[s.item.data.index];
+                        var active = !!activeSet[s.item.data.index] || s.item.data.rowActive;
+                        var urgent = !!urgentSet[s.item.data.index] || s.item.data.rowUrgent;
+                        var checked = !!checkedSet[s.item.data.index];
+                        // Give the item a fresh identity on state change - QML skips same-reference writes.
+                        if (s.item.data.active !== active || s.item.data.urgent !== urgent || s.item.data.checked !== checked) {
+                            s.item = Object.assign({}, s.item, {
+                                data: Object.assign({}, s.item.data, {
+                                    active: active,
+                                    urgent: urgent,
+                                    checked: checked
+                                })
+                            });
+                            dmenuItems[s.item.data.index] = s.item;
+                        }
                         return s.item;
                     }),
                     collapsed: false,
@@ -2506,6 +2536,12 @@ Item {
         };
     }
 
+    function getDmenuFrecencyForItem(item) {
+        if (!dmenuFreqKey || !item || item.type !== "dmenu")
+            return null;
+        return DmenuFrequencyData.getUsage(dmenuFreqKey, item.data.text);
+    }
+
     function getFirstItemIndex() {
         return Nav.getFirstItemIndex(flatModel);
     }
@@ -2892,7 +2928,7 @@ Item {
             return;
         }
         if (!selectedItem) {
-            if (searchMode === "dmenu" && searchQuery) {
+            if (searchMode === "dmenu" && (searchQuery || dmenuStreamEnded)) {
                 if (dmenuOnlyMatch || dmenuNoCustom)
                     return;
                 _sendDmenuFreeText(searchQuery);
@@ -2901,6 +2937,14 @@ Item {
             return;
         }
         executeItem(selectedItem, true, newInstance);
+    }
+
+    function acceptDmenuCustomText() {
+        if (searchMode !== "dmenu" || dmenuOnlyMatch || dmenuNoCustom)
+            return false;
+        _sendDmenuFreeText(searchQuery);
+        itemExecuted();
+        return true;
     }
 
     function executeItem(item, isKeyboard = false, newInstance = false) {
