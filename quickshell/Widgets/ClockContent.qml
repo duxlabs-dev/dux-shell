@@ -45,7 +45,7 @@ Item {
     function stackedTime() {
         const hours = date.getHours();
         const lines = [pad(SettingsData.use24HourClock ? hours : (hours % 12 || 12)), pad(date.getMinutes())];
-        if (SettingsData.showSeconds)
+        if (SettingsData.effectiveShowSeconds)
             lines.push(pad(date.getSeconds()));
         if (!SettingsData.use24HourClock && SettingsData.showAmPm)
             lines.push(hours >= 12 ? locale.pmText : locale.amText);
@@ -170,7 +170,7 @@ Item {
     SystemClock {
         id: systemClock
         enabled: root.live
-        precision: SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
+        precision: SettingsData.effectiveShowSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     Connections {

@@ -1360,6 +1360,18 @@ var LOCAL_SPEC = {
     lowerDisplayRefreshRateOnBattery: {
         def: false
     },
+    powerSaverReduceEffects: {
+        def: false
+    },
+    balancedReduceEffects: {
+        def: false
+    },
+    performanceReduceEffects: {
+        def: false
+    },
+    batteryReduceEffects: {
+        def: false
+    },
     lockBeforeSuspend: {
         def: false
     },
