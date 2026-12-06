@@ -22,6 +22,7 @@ FocusScope {
     property string activeFilter: SettingsData.clipboardRememberTypeFilter ? SettingsData.clipboardTypeFilter : "all"
 
     readonly property bool clipboardAvailable: ClipboardService.clipboardAvailable
+    readonly property bool clipboardUnavailable: ClipboardService.clipboardUnavailable
     readonly property bool pasteAvailable: ClipboardService.pasteAvailable
     readonly property var pinnedEntries: ClipboardService.pinnedEntries
     readonly property int pinnedCount: ClipboardService.pinnedCount
@@ -62,7 +63,7 @@ FocusScope {
     }
     onSearchTextChanged: ClipboardService.searchText = searchText
     onModeChanged: {
-        if (mode === "history" && visible)
+        if (mode === "history" && visible && searchField?.enabled)
             searchField?.forceActiveFocus();
     }
     onCurrentEntryChanged: {
@@ -276,7 +277,7 @@ FocusScope {
         keyboardController.reset();
     }
 
-    focus: true
+    focus: !popout || !clipboardUnavailable
     Keys.onPressed: function (event) {
         keyboardController.handleKey(event);
     }
