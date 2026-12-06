@@ -52,6 +52,7 @@ Item {
     readonly property int processCount: config.topProcessCount ?? 3
     readonly property real processesHeight: showProcesses ? processCount * MonitorMetrics.processRowHeight + (processCount - 1) * Theme.groupedListGap : 0
     readonly property real processesWidth: MonitorMetrics.processesWidth
+    readonly property real reservedHeight: headerSpace + (showProcesses && !beside ? gap + processesHeight : 0)
 
     readonly property bool solo: count === 1
     readonly property real tileW: solo ? MonitorMetrics.tileSoloMinWidth : MonitorMetrics.tileMinWidth
@@ -64,7 +65,11 @@ Item {
             n += (r.values ?? []).length;
         return n;
     }
-    readonly property bool barsVertical: config.barOrientation === "vertical" || (config.barOrientation !== "horizontal" && height > width * MonitorMetrics.verticalBarsRatio)
+    // Upright width at scaleFloor doesn't depend on the box, so auto orientation lays bars flat until the card is that wide.
+    property string barsUprightKey: ""
+    property real barsUprightNeed: 0
+    readonly property string barsKey: [JSON.stringify(config), rowShape, Theme.fontFamily, Theme.fontScale, Theme.fontWeight].join("|")
+    readonly property bool barsVertical: config.barOrientation === "vertical" || (config.barOrientation !== "horizontal" && !(barsUprightKey === barsKey && width + 1 < barsUprightNeed) && height > width * MonitorMetrics.verticalBarsRatio)
     readonly property var box: ({
             "w": width,
             "h": height
@@ -160,8 +165,8 @@ Item {
         }
         return bars.built;
     }
-    // With nothing to show (dash closed, widget hidden) settle keeps the last zoom, so a reopen lays out once.
-    readonly property bool idle: count === 0 && (!showProcesses || !active)
+    // Paused (dash closed, widget hidden) or empty, settle keeps the last zoom, so a reopen lays out once.
+    readonly property bool idle: !active || (count === 0 && !showProcesses)
     // A string, so it only signals when a device's shape changes and not on every sample.
     readonly property string rowShape: rows.map(r => (r.asleep ? "z" : String((r.values ?? []).length)) + (r.missing ? "m" : "") + ((r.detail ?? "") !== "" ? "d" : "")).join(",")
     readonly property string layoutKey: [width, height, JSON.stringify(config), active, rowShape, Theme.fontFamily, Theme.fontScale, Theme.fontWeight, I18n.translationsLoaded].join("|")
@@ -173,6 +178,9 @@ Item {
     readonly property bool windowed: !!Window.window
     onWindowedChanged: settle()
     Component.onCompleted: settle()
+    // A torn-down host can still run calls queued before its context went away.
+    property bool alive: true
+    Component.onDestruction: alive = false
 
     function resetZoom() {
         zoomCeiling = Infinity;
@@ -180,7 +188,7 @@ Item {
     }
 
     function settle() {
-        if (settling || idle || !built || !windowed || width <= 0 || height <= 0)
+        if (!alive || settling || idle || !built || !Window.window || width <= 0 || height <= 0)
             return;
         settling = true;
         try {
@@ -197,13 +205,28 @@ Item {
         } finally {
             settling = false;
         }
+        if (layout === "bars" && barsVertical && config.barOrientation !== "vertical" && zoom <= MonitorMetrics.scaleFloor && plan.w * zoom > width + 1) {
+            // Deferred: settle runs from onBuiltChanged, where flipping orientation re-enters the built bindings.
+            Qt.callLater(layFlat, barsKey, plan.w * zoom);
+        }
     }
 
-    // Layouts only update their implicit size when polished.
+    function layFlat(key, need) {
+        if (!alive)
+            return;
+        barsUprightKey = key;
+        barsUprightNeed = need;
+        zoomCeiling = Infinity;
+        settle();
+    }
+
+    // Layouts and positioners only update their implicit size when polished. Nothing else is forced:
+    // a Shape (gauges, rings, sparklines) dereferences its window on polish.
     function polishLayouts(item) {
         for (const child of item.children)
             polishLayouts(child);
-        item.ensurePolished();
+        if (item instanceof RowLayout || item instanceof ColumnLayout || item instanceof GridLayout || item instanceof Row || item instanceof Column || item instanceof Grid || item instanceof Flow)
+            item.ensurePolished();
     }
 
     function listMax(prop, floor) {
@@ -287,7 +310,7 @@ Item {
         Item {
             id: body
 
-            readonly property real freeHeight: parent.height - (root.headerSpace + (root.showProcesses && !root.beside ? root.gap + root.processesHeight : 0)) * root.zoom
+            readonly property real freeHeight: parent.height - root.reservedHeight * root.zoom
 
             anchors.left: parent.left
             anchors.top: parent.top
@@ -404,11 +427,12 @@ Item {
                 anchors.fill: parent
                 visible: root.layout === "bars"
                 rows: visible ? root.rows : []
-                availableHeight: body.freeHeight
+                // The card's height, not body's: body grows with plan, which reads the bars' size.
+                availableHeight: root.height - root.reservedHeight * root.zoom
                 barNames: root.config.barNames === true
                 vertical: root.barsVertical
                 columns: root.barsVertical ? 1 : root.cols
-                tiled: root.tiled
+                style: root.config.barStyle ?? "tiles"
                 tileColor: root.tileColor
                 tileRadius: root.tileRadius
                 zoomed: root.zoomed
