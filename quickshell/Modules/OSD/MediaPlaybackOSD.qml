@@ -12,9 +12,7 @@ DOSD {
     readonly property bool useVertical: isVerticalLayout
 
     osdWidth: useVertical ? Theme.osdHeight : Math.min(Theme.osdMediaWidth, screenWidth - Theme.spacingM * 2)
-    osdHeight: Theme.osdHeight
-    surfaceColor: useVertical ? MediaAccentService.accent : Theme.standaloneSurface
-    surfaceRadius: useVertical ? (contentLoader.item?.surfaceRadius ?? Theme.cornerRadiusM) : Theme.fullRadius(alignedWidth, alignedHeight)
+    osdHeight: useVertical ? Math.max(Theme.osdHeight, (contentLoader.item?.naturalHeight ?? 0) + Theme.spacingS * 2) : Theme.osdHeight
     autoHideInterval: Timing.mediaPlaybackHold
     enableMouseInteraction: true
 

@@ -25,13 +25,58 @@ Item {
 
     readonly property var player: root.watcher.player
     readonly property real naturalWidth: contentLoader.item?.naturalWidth ?? 0
-    readonly property real surfaceRadius: contentLoader.item?.radius ?? Theme.cornerRadiusM
+    readonly property real naturalHeight: contentLoader.item?.naturalHeight ?? 0
     readonly property real gap: Theme.spacingS
     readonly property real inlineTitleShare: 0.6
     readonly property real playSize: Math.min(Theme.buttonHeightS, root.innerHeight - root.controlPadding * 2)
     readonly property real sideSize: Math.min(Theme.buttonHeightXS, root.playSize)
 
     signal interacted
+
+    component ArtBackdrop: Item {
+        visible: TrackArtService.resolvedArtUrl !== ""
+
+        Image {
+            id: bgImage
+
+            sourceSize: Qt.size(root.watcher.artDecodeSize, root.watcher.artDecodeSize)
+            anchors.centerIn: parent
+            width: Math.max(parent.width, parent.height)
+            height: width
+            source: TrackArtService.resolvedArtUrl
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            retainWhileLoading: true
+            cache: true
+            visible: false
+        }
+
+        ClippingRectangle {
+            anchors.fill: parent
+            radius: root.backgroundRadius >= 0 ? root.backgroundRadius : Theme.fullRadius(width, height)
+            color: "transparent"
+            opacity: 0.7
+
+            MultiEffect {
+                anchors.centerIn: parent
+                width: bgImage.width
+                height: bgImage.height
+                source: bgImage
+                blurEnabled: true
+                blurMax: 64
+                blur: 0.3
+                saturation: -0.2
+                brightness: -0.25
+            }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: root.backgroundRadius >= 0 ? root.backgroundRadius : Theme.fullRadius(width, height)
+            color: Theme.hostSurface
+            opacity: 0.3
+        }
+    }
 
     Loader {
         id: contentLoader
@@ -51,50 +96,8 @@ Item {
                 width: parent.width - root.sideInset * 2
                 height: root.innerHeight
 
-                Item {
+                ArtBackdrop {
                     anchors.fill: parent
-                    visible: TrackArtService.resolvedArtUrl !== ""
-
-                    Image {
-                        id: bgImage
-
-                        sourceSize: Qt.size(root.watcher.artDecodeSize, root.watcher.artDecodeSize)
-                        anchors.centerIn: parent
-                        width: Math.max(parent.width, parent.height)
-                        height: width
-                        source: TrackArtService.resolvedArtUrl
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        retainWhileLoading: true
-                        cache: true
-                        visible: false
-                    }
-
-                    ClippingRectangle {
-                        anchors.fill: parent
-                        radius: root.backgroundRadius >= 0 ? root.backgroundRadius : Theme.fullRadius(width, height)
-                        color: "transparent"
-                        opacity: 0.7
-
-                        MultiEffect {
-                            anchors.centerIn: parent
-                            width: bgImage.width
-                            height: bgImage.height
-                            source: bgImage
-                            blurEnabled: true
-                            blurMax: 64
-                            blur: 0.3
-                            saturation: -0.2
-                            brightness: -0.25
-                        }
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: root.backgroundRadius >= 0 ? root.backgroundRadius : Theme.fullRadius(width, height)
-                        color: Theme.hostSurface
-                        opacity: 0.3
-                    }
                 }
 
                 Row {
@@ -195,20 +198,97 @@ Item {
     Component {
         id: verticalContent
 
-        DIconButton {
-            size: "m"
-            round: false
-            checkable: true
-            checked: root.watcher.playing
-            iconFilled: false
-            backgroundColor: "transparent"
-            iconColor: MediaAccentService.onAccent
-            iconName: root.watcher.displayIcon
-            enabled: root.player?.canTogglePlaying ?? false
-            Accessible.name: root.watcher.playing ? I18n.tr("Pause") : I18n.tr("Play")
-            onClicked: {
-                root.watcher.togglePlaying();
-                root.interacted();
+        Item {
+            id: face
+
+            readonly property real pillWidth: width - root.sideInset * 2
+            readonly property real playDiameter: Math.min(Theme.buttonHeightS, pillWidth - root.controlPadding * 2)
+            readonly property real sideDiameter: Math.min(Theme.buttonHeightXS, playDiameter)
+            readonly property real artSize: playDiameter
+            readonly property real naturalHeight: stack.height + root.edge * 2
+
+            Item {
+                anchors.centerIn: parent
+                width: parent.pillWidth
+                height: parent.height - root.sideInset * 2
+
+                ArtBackdrop {
+                    anchors.fill: parent
+                }
+
+                Column {
+                    id: stack
+
+                    anchors.centerIn: parent
+                    spacing: root.gap / 2
+
+                    ClippingRectangle {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: face.artSize
+                        height: width
+                        radius: Theme.cornerRadiusS
+                        color: Theme.surfaceContainerHigh
+                        visible: TrackArtService.resolvedArtUrl !== ""
+
+                        Image {
+                            anchors.fill: parent
+                            sourceSize: Qt.size(root.watcher.artDecodeSize, root.watcher.artDecodeSize)
+                            source: TrackArtService.resolvedArtUrl
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            retainWhileLoading: true
+                            cache: true
+                        }
+                    }
+
+                    DActionButton {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        buttonSize: face.sideDiameter
+                        iconName: "skip_previous"
+                        iconSize: Theme.iconSizeSmall
+                        iconColor: Theme.onSurface
+                        Accessible.name: I18n.tr("Previous")
+                        enabled: root.player?.canGoPrevious ?? false
+                        onClicked: {
+                            MprisController.previousOrRewind();
+                            root.interacted();
+                        }
+                    }
+
+                    DIconButton {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: face.playDiameter
+                        buttonSize: face.playDiameter
+                        variant: "filled"
+                        round: false
+                        checkable: true
+                        checked: root.watcher.playing
+                        iconFilled: false
+                        iconName: root.watcher.displayIcon
+                        containerColor: MediaAccentService.accentContainer
+                        contentColor: MediaAccentService.onAccentContainer
+                        enabled: root.player?.canTogglePlaying ?? false
+                        Accessible.name: root.watcher.playing ? I18n.tr("Pause") : I18n.tr("Play")
+                        onClicked: {
+                            root.watcher.togglePlaying();
+                            root.interacted();
+                        }
+                    }
+
+                    DActionButton {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        buttonSize: face.sideDiameter
+                        iconName: "skip_next"
+                        iconSize: Theme.iconSizeSmall
+                        iconColor: Theme.onSurface
+                        Accessible.name: I18n.tr("Next")
+                        enabled: root.player?.canGoNext ?? false
+                        onClicked: {
+                            MprisController.next();
+                            root.interacted();
+                        }
+                    }
+                }
             }
         }
     }

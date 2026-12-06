@@ -12,7 +12,7 @@ Item {
 
     readonly property bool isVertical: root.controller.isVertical
     // The controller skips length changes under 2px, so the slack keeps the text from eliding when it does.
-    readonly property real contentLength: root.isVertical ? Theme.buttonHeightS : Math.max(1, content.naturalWidth) + Theme.spacingXS
+    readonly property real contentLength: root.isVertical ? content.naturalHeight : Math.max(1, content.naturalWidth) + Theme.spacingXS
 
     onContentLengthChanged: root.controller.setMediaPlaybackContentLength(root.contentLength)
     Component.onCompleted: root.controller.setMediaPlaybackContentLength(root.contentLength)
