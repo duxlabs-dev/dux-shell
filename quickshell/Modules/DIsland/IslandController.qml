@@ -1152,6 +1152,8 @@ QtObject {
     function releaseSystemActivity(activityId) {
         if (activityId === "breakreminder")
             breakInterrupted = false;
+        if (suspendedActivity === activityId)
+            suspendedActivity = "";
         if (activeActivity === activityId)
             finishTransient();
     }
