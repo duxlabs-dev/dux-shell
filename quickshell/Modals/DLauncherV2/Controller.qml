@@ -716,9 +716,24 @@ Item {
         }
     }
 
+    function _clampFileSearchType(type) {
+        var filesEnabled = SettingsData.dankLauncherV2FilesEnabled;
+        var foldersEnabled = SettingsData.dankLauncherV2FoldersEnabled;
+        if (filesEnabled && !foldersEnabled)
+            return "file";
+        if (!filesEnabled && foldersEnabled)
+            return "dir";
+        return type || "all";
+    }
+
     function setMode(mode, isAutoSwitch, fileTypeOverride, notPersist) {
         if (searchMode === "dmenu") {
             return;
+        }
+        var filesEnabled = SettingsData.dankLauncherV2FilesEnabled;
+        var foldersEnabled = SettingsData.dankLauncherV2FoldersEnabled;
+        if (mode === "files" && !filesEnabled && !foldersEnabled) {
+            mode = "all";
         }
         if (searchMode === mode) {
             if (mode === "files" && fileTypeOverride !== undefined && fileSearchType !== fileTypeOverride) {
@@ -739,12 +754,10 @@ Item {
         searchMode = mode;
         if (mode === "files") {
             DSearchService.recheck();
-            fileSearchType = fileTypeOverride !== undefined ? fileTypeOverride : (SessionData.launcherLastFileSearchType || "all");
+            fileSearchType = _clampFileSearchType(fileTypeOverride !== undefined ? fileTypeOverride : (SessionData.launcherLastFileSearchType || "all"));
         }
         modeChanged(mode, !isAutoSwitch && notPersist !== true);
         performSearch();
-        var filesEnabled = SettingsData.dankLauncherV2FilesEnabled;
-        var foldersEnabled = SettingsData.dankLauncherV2FoldersEnabled;
         var filesInAll = mode === "all" && ((filesEnabled && SettingsData.dankLauncherV2IncludeFilesInAll) || (foldersEnabled && SettingsData.dankLauncherV2IncludeFoldersInAll)) && searchQuery.length > 0;
         if ((filesEnabled || foldersEnabled) && (mode === "files" || filesInAll)) {
             fileSearchDebounce.restart();
@@ -763,8 +776,15 @@ Item {
     function cycleMode(reverse = false) {
         if (searchMode === "dmenu")
             return;
-        var modes = ["all", "apps", "files", "plugins"];
+        var modes = ["all", "apps"];
+        if (SettingsData.dankLauncherV2FilesEnabled || SettingsData.dankLauncherV2FoldersEnabled)
+            modes.push("files");
+        modes.push("plugins");
         var currentIndex = modes.indexOf(searchMode);
+        if (currentIndex < 0) {
+            setMode("all");
+            return;
+        }
         if (!reverse)
             var nextIndex = (currentIndex + 1) % modes.length;
         else
@@ -1144,10 +1164,11 @@ Item {
     }
 
     function setFileSearchType(type) {
-        if (fileSearchType === type)
+        var clamped = _clampFileSearchType(type);
+        if (fileSearchType === clamped)
             return;
-        fileSearchType = type;
-        SessionData.setLauncherLastFileSearchType(type);
+        fileSearchType = clamped;
+        SessionData.setLauncherLastFileSearchType(clamped);
         performFileSearch();
     }
 
@@ -1784,6 +1805,7 @@ Item {
         var foldersEnabled = SettingsData.dankLauncherV2FoldersEnabled;
         if (!filesEnabled && !foldersEnabled) {
             isFileSearching = false;
+            _applyFileSearchResults([], "all");
             return;
         }
         var fileQuery = "";
@@ -1815,6 +1837,7 @@ Item {
                 effectiveType = "dir";
         } else if ((effectiveType === "file" && !filesEnabled) || (effectiveType === "dir" && !foldersEnabled)) {
             isFileSearching = false;
+            _applyFileSearchResults([], effectiveType);
             return;
         }
 
