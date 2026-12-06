@@ -29,7 +29,7 @@ BasePill {
     property var activeWindow: null
     property var activeDesktopEntry: null
     readonly property string coreIcon: AppSearchService.windowIcon(activeWindow?.appId, activeWindow)
-    property bool isHovered: mouseArea.containsMouse
+    property bool isHovered: isMouseHovered
 
     readonly property string screenName: parentScreen?.name ?? ""
     readonly property bool popoutVisible: focusedWindowPopoutLoader.item?.shouldBeVisible ?? false
@@ -305,7 +305,6 @@ BasePill {
         y: -root.topMargin
         width: root.width + root.leftMargin + root.rightMargin
         height: root.height + root.topMargin + root.bottomMargin
-        hoverEnabled: root.isVerticalOrientation
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton
         onClicked: {
