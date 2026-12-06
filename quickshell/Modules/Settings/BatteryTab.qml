@@ -28,6 +28,8 @@ Item {
 
     property bool chargeLimitSupported: Qt.platform.os === "linux"
     property int profileIndex: Math.max(0, PowerProfileWatcher.currentProfile)
+    // wluma: "missing", "stopped" or "running"
+    property string wlumaState: "missing"
 
     function profileKey(suffix) {
         return ["powerSaver", "balanced", "performance"][profileIndex] + suffix;
@@ -41,6 +43,18 @@ Item {
         running: Qt.platform.os === "linux"
         command: ["sh", "-c", root.systemBatteries + "for file in " + root.thresholdFileList + "; do [ -f \"$bat/$file\" ] && exit 0; done; done; exit 1"]
         onExited: exitCode => root.chargeLimitSupported = exitCode === 0
+    }
+
+    Process {
+        id: wlumaCheck
+        running: true
+        command: ["sh", "-c", "command -v wluma >/dev/null || exit 2; systemctl --user --quiet is-active wluma.service"]
+        onExited: exitCode => root.wlumaState = exitCode === 2 ? "missing" : exitCode === 0 ? "running" : "stopped"
+    }
+
+    Process {
+        id: wlumaToggle
+        onExited: wlumaCheck.running = true
     }
 
     Process {
@@ -469,6 +483,29 @@ done
                         if (idx >= 0) {
                             SettingsData.set("batteryProfileName", ["", "0", "1", "2"][idx]);
                         }
+                    }
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
+                width: parent.width
+                iconName: "brightness_auto"
+                title: I18n.tr("Brightness")
+                settingKey: "batteryBrightness"
+                visible: BatteryService.batteryAvailable
+
+                SettingsToggleRow {
+                    settingKey: "automaticBrightness"
+                    tags: ["power", "battery", "brightness", "backlight", "ambient", "light", "sensor", "wluma"]
+                    text: I18n.tr("Automatic brightness")
+                    description: root.wlumaState === "missing" ? I18n.tr("Install the %1 package to adjust brightness to ambient light and screen content", "automatic brightness hint, %1 is the wluma package name").arg("wluma") : I18n.tr("%1 adjusts brightness to ambient light and screen content, and learns from your changes", "automatic brightness description, %1 is the wluma service name").arg("wluma")
+                    enabled: root.wlumaState !== "missing" && !wlumaToggle.running
+                    checked: root.wlumaState === "running"
+                    onToggled: checked => {
+                        wlumaToggle.command = ["systemctl", "--user", checked ? "enable" : "disable", "--now", "wluma.service"];
+                        wlumaToggle.running = true;
                     }
                 }
             }

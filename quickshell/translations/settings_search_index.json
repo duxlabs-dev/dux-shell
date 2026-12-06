@@ -17051,6 +17051,45 @@
     "description": "Switches to power saver at the low battery threshold"
   },
   {
+    "section": "automaticBrightness",
+    "label": "Automatic brightness",
+    "tabIndex": 42,
+    "category": "Battery",
+    "keywords": [
+      "adjust",
+      "ambient",
+      "automatic",
+      "backlight",
+      "battery",
+      "bright",
+      "brightness",
+      "charge",
+      "charging",
+      "content",
+      "day",
+      "dim",
+      "hibernate",
+      "install",
+      "light",
+      "light mode",
+      "package",
+      "power",
+      "reboot",
+      "restart",
+      "screen",
+      "sensor",
+      "shutdown",
+      "sleep",
+      "suspend",
+      "wluma"
+    ],
+    "parentLabel": "Power & battery",
+    "description": "Install the %1 package to adjust brightness to ambient light and screen content",
+    "descriptionArgs": [
+      "wluma"
+    ]
+  },
+  {
     "section": "_tab_42",
     "label": "Battery",
     "tabIndex": 42,
@@ -17073,6 +17112,34 @@
     "icon": "battery_charging_full",
     "parentLabel": "Power & battery",
     "description": "Charge limit, alerts, power profiles"
+  },
+  {
+    "section": "batteryBrightness",
+    "label": "Brightness",
+    "tabIndex": 42,
+    "category": "Battery",
+    "keywords": [
+      "ambient",
+      "backlight",
+      "battery",
+      "bright",
+      "brightness",
+      "charge",
+      "charging",
+      "dim",
+      "hibernate",
+      "light",
+      "power",
+      "reboot",
+      "restart",
+      "sensor",
+      "shutdown",
+      "sleep",
+      "suspend",
+      "wluma"
+    ],
+    "parentLabel": "Power & battery",
+    "icon": "brightness_auto"
   },
   {
     "section": "powerProfileDisplayBuiltinOnly",
