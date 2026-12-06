@@ -809,6 +809,9 @@ Item {
                                     PluginService.enablePlugin(pluginRow.modelData.id, ok => {
                                         if (!ok) {
                                             modeDropdown.currentValue = modeDropdown.syncedMode;
+                                            const error = PluginService.pluginLoadErrors[pluginRow.modelData.id];
+                                            const message = error ? [error.title, error.details].filter(Boolean).join("\n") : I18n.tr("Failed to enable plugin: %1").arg(pluginRow.modelData.name);
+                                            ToastService.showError(message);
                                             return;
                                         }
                                         pluginRow.setShownInAll(value === "all");
