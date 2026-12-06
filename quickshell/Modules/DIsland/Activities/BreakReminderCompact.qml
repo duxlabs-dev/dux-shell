@@ -33,10 +33,11 @@ DestinationCompact {
 
     trailing: Component {
         Flow {
-            spacing: Theme.spacingXS
+            spacing: root.isVertical ? 0 : Theme.spacingXS
             flow: root.isVertical ? Flow.TopToBottom : Flow.LeftToRight
 
             OsdIcon {
+                width: root.isVertical ? Theme.buttonHeightXS : Theme.buttonHeightS
                 interactive: true
                 tonal: false
                 iconName: "snooze"
@@ -46,6 +47,7 @@ DestinationCompact {
             }
 
             OsdIcon {
+                width: root.isVertical ? Theme.buttonHeightXS : Theme.buttonHeightS
                 interactive: true
                 tonal: false
                 iconName: "skip_next"

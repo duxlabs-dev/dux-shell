@@ -1670,6 +1670,9 @@ var LOCAL_SPEC = {
     osdMediaPlaybackEnabled: {
         def: false
     },
+    osdBreakReminderEnabled: {
+        def: true
+    },
     osdBrightnessEnabled: {
         def: true
     },

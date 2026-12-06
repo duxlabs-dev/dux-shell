@@ -1284,6 +1284,7 @@ Singleton {
     property bool osdVolumeEnabled: Spec.SPEC.osdVolumeEnabled.def
     property bool osdMediaVolumeEnabled: Spec.SPEC.osdMediaVolumeEnabled.def
     property bool osdMediaPlaybackEnabled: Spec.SPEC.osdMediaPlaybackEnabled.def
+    property bool osdBreakReminderEnabled: Spec.SPEC.osdBreakReminderEnabled.def
     property bool osdBrightnessEnabled: Spec.SPEC.osdBrightnessEnabled.def
     property bool osdIdleInhibitorEnabled: Spec.SPEC.osdIdleInhibitorEnabled.def
     property bool osdDoNotDisturbEnabled: Spec.SPEC.osdDoNotDisturbEnabled.def
