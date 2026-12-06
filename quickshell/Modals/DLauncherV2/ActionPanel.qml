@@ -185,9 +185,8 @@ Rectangle {
                                 root.selectedActionIndex = index;
                         }
                         onClicked: {
-                            if (!root.controller || !root.selectedItem)
-                                return;
-                            root.controller.executeAction(root.selectedItem, modelData);
+                            root.selectedActionIndex = index;
+                            root.executeSelectedAction();
                         }
                     }
                 }
@@ -249,7 +248,8 @@ Rectangle {
         if (action.action === "plugin_action" && typeof action.pluginAction === "function") {
             action.pluginAction();
             controller.performSearch();
-            controller.itemExecuted();
+            if (!controller.keepsOpen(selectedItem))
+                controller.itemExecuted();
         } else {
             controller.executeAction(selectedItem, action);
         }

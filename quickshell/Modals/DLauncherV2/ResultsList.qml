@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import qs.Common
 import qs.Services
@@ -31,6 +32,12 @@ Item {
     property int _lastSelectedFlatIndex: -1
     property bool _selectionMotionReady: false
     property var transientSurfaceTracker: null
+    property var _rowHeights: ({})
+    // Strip of a just expanded card, revealed while its row grows and once more when it settles
+    property string _revealStrip: ""
+    property bool _instantStrip: false
+    // A freshly opened launcher starts at the top instead of keeping the last session's rows in place
+    property bool _scrollReset: false
     readonly property bool _bottomSectionHeaderActive: leadingSectionHeaderAtBottom && (controller?.sections?.length ?? 0) > 0
 
     readonly property real contentHeight: _visualModel.height
@@ -52,8 +59,12 @@ Item {
         let fitted = 0;
         for (let i = 0; i < rows.length; i++) {
             const bottom = starts[i] + rows[i].height;
-            if (bottom > limit + 1)
+            if (bottom > limit + 1) {
+                // A strip row taller than the space left is clipped, not dropped, so an expanded card stays visible
+                if (rows[i].type === "strip_row")
+                    return availableHeight;
                 break;
+            }
             fitted = bottom;
         }
         return fitted > 0 ? Math.min(viewport, fitted + LauncherMetrics.fadeLength) + inset : availableHeight;
@@ -194,6 +205,21 @@ Item {
         _dragItem = null;
     }
 
+    // A live section refresh shifts flat indices under a held tile, so follow its item instead of dropping it
+    function _followDrag() {
+        if (_pressMemberIndex >= 0 || !_pressActive)
+            return;
+        const id = (_dragItem ?? _dragTile?.item)?.id;
+        const index = id ? (controller?.flatModel ?? []).findIndex(entry => !entry.isHeader && entry.item?.id === id) : -1;
+        if (index < 0) {
+            _resetDrag();
+            return;
+        }
+        _pressIndex = _pressIndex >= 0 ? index : -1;
+        _liftedIndex = _liftedIndex >= 0 ? index : -1;
+        _dropTargetIndex = -1;
+    }
+
     function _hitTest(point) {
         if (!listClip.contains(listClip.mapFromItem(root, point.x, point.y)))
             return null;
@@ -277,8 +303,93 @@ Item {
         }
     }
 
+    function _stripHeight(sectionId) {
+        return Math.max(LauncherMetrics.rowHeight + LauncherMetrics.rowGap, _rowHeights[sectionId] ?? 0);
+    }
+
+    // Only this row and the offsets below it move; the delegate animates to the new height
+    function _setStripHeight(sectionId, height) {
+        const model = _visualModel;
+        const i = model.rows.findIndex(row => row.type === "strip_row" && row.sectionId === sectionId);
+        const first = !(sectionId in _rowHeights);
+        const anchor = first ? -1 : _anchorRow();
+        let delta = 0;
+        // A first measurement or a row above what the user looks at resizes at once, so nothing visible slides
+        _instantStrip = first || i < anchor;
+        _keepRow(anchor, () => {
+            _rowHeights = Object.assign({}, _rowHeights, {
+                [sectionId]: height
+            });
+            delta = i < 0 ? 0 : _stripHeight(sectionId) - model.rows[i].height;
+            if (delta === 0)
+                return;
+            model.rows[i].height += delta;
+            for (let j = i + 1; j < model.heights.length; j++)
+                model.heights[j] += delta;
+            _visualModel = Object.assign({}, model, {
+                height: model.height + delta
+            });
+        });
+        const settled = _instantStrip || Theme.reduceMotion || !delta;
+        _instantStrip = false;
+        if (_revealStrip !== sectionId)
+            return;
+        const view = mainListView;
+        const row = view.itemAtIndex(i);
+        // Only a resize on screen reveals, so a strip scrolled away or recreated never pulls the list back
+        const shown = row && row.y + row.height > view.contentY && row.y < view.contentY + view.height;
+        // The row still animates to its new height, so reveal the final one
+        if (shown)
+            view.revealRange(row.y, row.y + _stripHeight(sectionId));
+        if (!shown || settled)
+            _revealStrip = "";
+    }
+
+    // The selected row while on screen, else the top row; found by id as the selected index may already be the new one
+    function _anchorRow() {
+        const view = mainListView;
+        const index = _selectedId === undefined ? -1 : _visualRows.findIndex(row => row.item?.id === _selectedId || row.items?.some(entry => entry.item.id === _selectedId) || row.type === "strip_row" && controller.sections.find(s => s.id === row.sectionId)?.items.some(it => it.id === _selectedId));
+        const item = view.itemAtIndex(index);
+        return item && item.y + item.height > view.contentY && item.y < view.contentY + view.height ? index : view.indexAt(0, view.contentY + 1);
+    }
+
+    // Live rows appearing or resizing above the anchor must not move it, other changes (typing) may; spacers vary with the first section
+    function _keepRow(anchor, change) {
+        const view = mainListView;
+        const rows = _visualRows;
+        const id = rows[anchor]?._rowId;
+        const offset = (view.itemAtIndex(anchor)?.y ?? NaN) - view.contentY;
+        const above = (list, end) => list.slice(0, end).filter(row => !/^(sp_|(h|row)_live_)/.test(row._rowId)).map(row => row._rowId).join();
+        change();
+        const index = _visualRows.findIndex(row => row._rowId === id);
+        if (isNaN(offset) || index < 0 || above(rows, anchor) !== above(_visualRows, index))
+            return false;
+        view.forceLayout();
+        const y = view.itemAtIndex(index)?.y - offset;
+        if (!isNaN(y))
+            view.contentY = Math.max(view.originY, Math.min(y, view.originY + view.contentHeight - view.height));
+        return true;
+    }
+
+    function _sectionMenu(section, sceneX, sceneY) {
+        if (section)
+            itemRightClicked(-1, {
+                type: "live_section",
+                data: section
+            }, sceneX, sceneY);
+    }
+
+    function handleExpandedKey(event) {
+        try {
+            return controller?.selectedItem?.id === controller?.expandedItemId && typeof mainListView.currentItem?.stripCard?.item?.handleKey === "function" && mainListView.currentItem.stripCard.item.handleKey(event) === true;
+        } catch (e) {
+            controller.log.warn("Launcher section card handleKey failed:", e);
+            return false;
+        }
+    }
+
     function _rebuildVisualModel() {
-        root._resetDrag();
+        root._followDrag();
         root._selectionMotionReady = false;
         var sections = root.controller?.sections ?? [];
         var rows = [];
@@ -286,6 +397,7 @@ Item {
         var cumHeights = [];
         var cumY = 0;
         var hasGrid = false;
+        var stripHeights = {};
         const rowHeight = LauncherMetrics.rowHeight + LauncherMetrics.rowGap;
         const sectionBand = LauncherMetrics.sectionBand;
         const sectionGap = LauncherMetrics.resultsGap;
@@ -326,7 +438,20 @@ Item {
             var items = section.items ?? [];
             var flatStartIndex = section.flatStartIndex ?? 0;
 
-            if (mode === "list") {
+            if (mode === "row") {
+                if (sectionId in root._rowHeights)
+                    stripHeights[sectionId] = root._rowHeights[sectionId];
+                for (var i = 0; i < items.length; i++)
+                    indexMap[flatStartIndex + i] = rows.length;
+                cumHeights.push(cumY);
+                rows.push({
+                    _rowId: "row_" + sectionId,
+                    type: "strip_row",
+                    sectionId: sectionId,
+                    height: root._stripHeight(sectionId)
+                });
+                cumY += root._stripHeight(sectionId);
+            } else if (mode === "list") {
                 for (var i = 0; i < items.length; i++) {
                     var flatIdx = flatStartIndex + i;
                     indexMap[flatIdx] = rows.length;
@@ -388,6 +513,8 @@ Item {
             }
         }
 
+        // Heights of strips that went away must not come back with them
+        root._rowHeights = stripHeights;
         root._visualModel = {
             rows: rows,
             indexMap: indexMap,
@@ -398,13 +525,24 @@ Item {
     }
 
     property string _pendingSectionId: ""
+    property var _selectedId
+
+    // A refresh that keeps the selected item, even at a new index, must not scroll back to it
+    function _selectionMoved() {
+        const id = controller?.flatModel[controller.selectedFlatIndex]?.item?.id;
+        const moved = id !== _selectedId;
+        _selectedId = id;
+        return moved;
+    }
 
     Timer {
         id: rebuildTimer
         interval: 0
         onTriggered: {
-            root._rebuildVisualModel();
-            selectionTimer.restart();
+            const kept = root._keepRow(root._scrollReset ? -1 : root._anchorRow(), root._rebuildVisualModel);
+            root._scrollReset = false;
+            if (root._selectionMoved() || !kept || root._pendingSectionId)
+                selectionTimer.restart();
         }
     }
 
@@ -473,9 +611,15 @@ Item {
             root._pendingSectionId = sectionId;
             rebuildTimer.restart();
         }
+        function onExpandedItemIdChanged() {
+            root._revealStrip = root.controller.expandedItemId ? root.controller.flatModel[root.controller.selectedFlatIndex]?.sectionId ?? "" : "";
+            if (root.controller.expandedItemId)
+                root.ensureVisible(root.controller.selectedFlatIndex);
+        }
     }
 
     function resetScroll() {
+        root._scrollReset = true;
         root._selectionMotionReady = false;
         root._lastSelectedFlatIndex = root.controller?.selectedFlatIndex ?? -1;
         mainListView.resetScroll();
@@ -609,9 +753,9 @@ Item {
         const nextRow = _visualModel.rows[_visualModel.indexMap[nextIndex]];
         _selectionMotionReady = previousRow !== undefined && nextRow !== undefined;
         _lastSelectedFlatIndex = nextIndex;
-        if (controller?.keyboardNavigationActive) {
+        _selectionMoved();
+        if (controller?.keyboardNavigationActive)
             selectionTimer.restart();
-        }
     }
 
     Item {
@@ -625,7 +769,8 @@ Item {
             id: mainListView
             y: -listClip.anchors.topMargin
             width: parent.width
-            height: parent.height + listClip.anchors.topMargin
+            // Not via the sticky header's margin: it follows contentY, which a height change clamps
+            height: root.height - listClip.anchors.bottomMargin
             fadeEdges: !stickyHeader.visible
             revealInsetTop: listClip.anchors.topMargin + fadeInset
             clip: true
@@ -647,16 +792,19 @@ Item {
             highlight: LauncherHighlight {
                 animate: root._selectionMotionReady
                 readonly property var row: root._visualRows[mainListView.currentIndex]
+                readonly property Item card: row?.type === "strip_row" ? mainListView.currentItem?.stripCard ?? null : null
                 readonly property bool gridRow: row?.type === "grid_row"
-                firstInGroup: gridRow || (row?.firstInGroup ?? true)
-                lastInGroup: gridRow || (row?.lastInGroup ?? true)
-                readonly property real cellWidth: gridRow ? Math.floor(mainListView.width / row.cols) : mainListView.width
+                readonly property bool tiled: gridRow || card !== null
+                firstInGroup: tiled || (row?.firstInGroup ?? true)
+                lastInGroup: tiled || (row?.lastInGroup ?? true)
+                readonly property real cellWidth: card ? card.width : gridRow ? Math.floor(mainListView.width / row.cols) : mainListView.width
                 readonly property int column: gridRow ? row.items.findIndex(entry => entry.flatIndex === root.controller?.selectedFlatIndex) : 0
-                x: gridRow ? (I18n.isRtl ? mainListView.width - (column + 1) * cellWidth : column * cellWidth) + LauncherMetrics.tileGap / 2 : 0
-                y: (mainListView.currentItem?.y ?? 0) + (gridRow ? LauncherMetrics.tileGap / 2 : 0)
-                width: cellWidth - (gridRow ? LauncherMetrics.tileGap : 0)
-                height: Math.max(0, (row?.height ?? 0) - (gridRow ? LauncherMetrics.tileGap : LauncherMetrics.rowGap))
-                visible: row?.type === "list_item" || gridRow && column >= 0
+                x: card ? card.x - (card.ListView.view?.contentX ?? 0) + LauncherMetrics.tileGap / 2 : gridRow ? (I18n.isRtl ? mainListView.width - (column + 1) * cellWidth : column * cellWidth) + LauncherMetrics.tileGap / 2 : 0
+                y: (mainListView.currentItem?.y ?? 0) + (tiled ? LauncherMetrics.tileGap / 2 : 0)
+                width: cellWidth - (tiled ? LauncherMetrics.tileGap : 0)
+                height: card ? card.surfaceHeight : Math.max(0, (mainListView.currentItem?.height ?? 0) - (tiled ? LauncherMetrics.tileGap : LauncherMetrics.rowGap))
+                visible: row?.type === "list_item" || gridRow && column >= 0 || card !== null
+                ring: card !== null
             }
 
             delegate: Item {
@@ -671,7 +819,22 @@ Item {
                 // An integer model never arms DListView's orphan sweep, so hide released delegates here.
                 visible: index >= 0
                 width: mainListView.width
-                height: rowData?.height ?? LauncherMetrics.rowHeight
+                height: rowType === "strip_row" ? root._stripHeight(rowData.sectionId) : (rowData?.height ?? LauncherMetrics.rowHeight)
+
+                // Cards report their natural height; the shell animates the row so plugins need not
+                Behavior on height {
+                    enabled: delegateRoot.rowType === "strip_row" && !root._instantStrip && !Theme.reduceMotion
+                    // Retargets without restarting while a card animates its own height
+                    SmoothedAnimation {
+                        duration: Theme.expressiveDurations.expressiveDefaultSpatial
+                        velocity: -1
+                        // The list's extent lags the animation, so a last row is only fully revealed now
+                        onRunningChanged: if (!running && root._revealStrip === delegateRoot.rowData?.sectionId) {
+                            root._revealStrip = "";
+                            mainListView.revealIndex(delegateRoot.index);
+                        }
+                    }
+                }
 
                 Loader {
                     active: delegateRoot.rowType === "list_item"
@@ -701,6 +864,7 @@ Item {
                     visible: active
                     sourceComponent: SectionHeader {
                         focusReturnTarget: root.focusReturnTarget
+                        onRightClicked: (sceneX, sceneY) => root._sectionMenu(delegateRoot.rowData?.section, sceneX, sceneY)
                         section: delegateRoot.rowData?.section ?? null
                         controller: root.controller
                         viewMode: {
@@ -742,6 +906,263 @@ Item {
 
                         onRightClicked: (mouseX, mouseY) => {
                             root.itemRightClicked(delegateRoot.rowData?.flatIndex ?? -1, delegateRoot.rowData?.item ?? null, mouseX, mouseY);
+                        }
+                    }
+                }
+
+                readonly property Item stripCard: stripLoader.item?.currentItem ?? null
+
+                Loader {
+                    id: stripLoader
+                    anchors.fill: parent
+                    active: delegateRoot.rowType === "strip_row"
+                    // DListView's wheel and momentum handling assume vertical scrolling
+                    sourceComponent: ListView {
+                        id: strip
+
+                        readonly property string sectionId: delegateRoot.rowData?.sectionId ?? ""
+                        readonly property var liveSection: root.controller?.sections.find(s => s.id === sectionId) ?? null
+                        readonly property var cards: {
+                            // In-place refreshes replace the section's items without a new sections array
+                            void (root.controller?.liveRevision);
+                            return liveSection?.items ?? [];
+                        }
+                        readonly property real cardsHeight: contentItem.children.reduce((h, c) => Math.max(h, c.item?.implicitHeight ?? 0), 0)
+
+                        readonly property int selectedCard: (root.controller?.selectedFlatIndex ?? -1) - (liveSection?.flatStartIndex ?? 0)
+                        readonly property int expandedIndex: cards.findIndex(c => c.id === root.controller?.expandedItemId)
+                        readonly property real cardWidth: Math.floor(Math.max(width / Math.max(1, count), LauncherMetrics.rowCardMinWidth))
+                        readonly property real expandedWidth: Math.floor(Math.max(cardWidth, Math.min(LauncherMetrics.rowCardExpandedSpan * LauncherMetrics.rowCardMinWidth, width - 2 * LauncherMetrics.fadeLength)))
+                        readonly property real restWidth: Math.floor(Math.max(LauncherMetrics.rowCardMinWidth, (width - expandedWidth) / Math.max(1, count - 1)))
+                        readonly property int motion: Theme.reduceMotion ? 0 : Theme.expressiveDurations.expressiveDefaultSpatial
+
+                        orientation: ListView.Horizontal
+                        interactive: contentWidth > width
+                        boundsBehavior: Flickable.StopAtBounds
+                        clip: true
+                        // The view follows the selected card clear of the edge fades, also while it widens, with an animated scroll
+                        currentIndex: selectedCard >= 0 && selectedCard < cards.length ? selectedCard : -1
+                        highlightRangeMode: ListView.ApplyRange
+                        preferredHighlightBegin: LauncherMetrics.fadeLength
+                        preferredHighlightEnd: width - LauncherMetrics.fadeLength
+                        highlightMoveDuration: motion
+                        highlightMoveVelocity: -1
+                        highlightResizeDuration: motion
+                        highlightResizeVelocity: -1
+
+                        // M3E: cards enter with a fade and scale, leave the same way, neighbours slide
+                        add: Transition {
+                            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: strip.motion; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.expressiveCurves.expressiveEffects }
+                            NumberAnimation { property: "scale"; from: 0.85; to: 1; duration: strip.motion; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial }
+                        }
+                        remove: Transition {
+                            NumberAnimation { property: "opacity"; to: 0; duration: strip.motion; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.expressiveCurves.expressiveEffects }
+                            NumberAnimation { property: "scale"; to: 0.85; duration: strip.motion; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.expressiveCurves.expressiveEffects }
+                        }
+                        displaced: Transition {
+                            NumberAnimation { property: "x"; duration: strip.motion; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial }
+                        }
+
+                        // Cards scrolled out past either end dissolve into it, like the list's top fade
+                        layer.enabled: SettingsData.scrollShadowsEnabled && interactive
+                        // Mask kept out of the source: a layer nested in it re-dirties the source layer when it grabs
+                        layer.effect: MultiEffect {
+                            maskEnabled: true
+                            maskSource: stripMask
+                            maskThresholdMin: 0.5
+                            maskSpreadAtMin: 1
+
+                            Rectangle {
+                                id: stripMask
+
+                                readonly property real fadeStop: Math.min(0.5, LauncherMetrics.fadeLength / Math.max(1, strip.width))
+
+                                anchors.fill: parent
+                                visible: false
+                                layer.enabled: true
+                                gradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop {
+                                        position: 0
+                                        color: Qt.rgba(0, 0, 0, 1 - strip.hiddenFade(0))
+                                    }
+                                    GradientStop {
+                                        position: stripMask.fadeStop
+                                        color: "black"
+                                    }
+                                    GradientStop {
+                                        position: 1 - stripMask.fadeStop
+                                        color: "black"
+                                    }
+                                    GradientStop {
+                                        position: 1
+                                        color: Qt.rgba(0, 0, 0, 1 - strip.hiddenFade(1))
+                                    }
+                                }
+                            }
+                        }
+
+                        // How far the cards run past the left (0) or right (1) end, as a 0..1 fade strength
+                        function hiddenFade(side) {
+                            const hidden = side ? originX + contentWidth - width - contentX : contentX - originX;
+                            return Math.max(0, Math.min(1, hidden / LauncherMetrics.fadeLength));
+                        }
+
+                        // Chevrons where more cards are scrolled out, on the loader so they stay put and stay sharp
+                        Item {
+                            parent: stripLoader
+                            anchors.fill: parent
+
+                            Repeater {
+                                model: 2
+
+                                Item {
+                                    required property int index
+
+                                    x: index ? strip.width - width : 0
+                                    width: LauncherMetrics.fadeLength
+                                    height: strip.height
+                                    opacity: strip.hiddenFade(index)
+                                    visible: opacity > 0
+
+                                    DIcon {
+                                        // On the collapsed card band, not the tall expanded row
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        y: (Math.min(parent.height, LauncherMetrics.rowHeight + LauncherMetrics.rowGap) - height) / 2
+                                        name: parent.index ? "chevron_right" : "chevron_left"
+                                        size: Theme.iconSizeSmall
+                                        color: Theme.surfaceVariantText
+                                    }
+                                }
+                            }
+                        }
+
+                        // A horizontal ListView ignores the vertical wheel, and a WheelHandler cannot hand it on at the ends
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.NoButton
+                            enabled: strip.interactive
+                            onWheel: event => {
+                                // Mostly horizontal (touchpad swipe with jitter): the strip scrolls itself
+                                if (Math.abs(event.angleDelta.x) >= Math.abs(event.angleDelta.y)) {
+                                    event.accepted = false;
+                                    return;
+                                }
+                                const delta = event.pixelDelta.y || event.angleDelta.y / 120 * LauncherMetrics.rowCardMinWidth;
+                                const x = Math.max(strip.originX, Math.min(strip.originX + strip.contentWidth - strip.width, strip.contentX + (strip.effectiveLayoutDirection === Qt.RightToLeft ? delta : -delta)));
+                                event.accepted = x !== strip.contentX;
+                                strip.contentX = x;
+                            }
+                        }
+
+                        // Deferred out of the delegate bindings that change it, once per strip and tick
+                        onCardsHeightChanged: Qt.callLater(syncHeight)
+                        function syncHeight() {
+                            root._setStripHeight(sectionId, cardsHeight + LauncherMetrics.tileGap);
+                        }
+
+                        model: ScriptModel {
+                            values: strip.cards
+                            objectProp: "id"
+                        }
+
+                        delegate: Item {
+                            id: card
+                            required property int index
+                            readonly property var cardItem: strip.cards[index] ?? null
+                            readonly property int flatIndex: (strip.liveSection?.flatStartIndex ?? 0) + index
+                            readonly property bool selected: strip.currentIndex === index
+                            readonly property bool expanded: index >= 0 && strip.expandedIndex === index
+                            readonly property alias item: cardLoader.item
+                            // A card shorter than the row keeps its own surface height, top-aligned
+                            readonly property real surfaceHeight: Math.min(height, Math.max(LauncherMetrics.rowHeight + LauncherMetrics.rowGap, (cardLoader.item?.implicitHeight ?? 0) + LauncherMetrics.tileGap)) - LauncherMetrics.tileGap
+
+                            width: expanded ? strip.expandedWidth : strip.expandedIndex < 0 ? strip.cardWidth : strip.restWidth
+                            height: strip.height
+                            Behavior on width {
+                                NumberAnimation {
+                                    duration: strip.motion
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
+                                }
+                            }
+                            Accessible.role: Accessible.ListItem
+                            Accessible.name: cardItem?.name ?? ""
+                            // ApplyRange does not follow a current card widening; kept clear of the fades after the strip relayouts
+                            onWidthChanged: if (expanded)
+                                Qt.callLater(() => {
+                                    strip.forceLayout();
+                                    const f = LauncherMetrics.fadeLength;
+                                    const x = Math.min(card.x - f, Math.max(card.x + card.width + f - strip.width, strip.contentX));
+                                    strip.contentX = Math.max(strip.originX, Math.min(strip.originX + strip.contentWidth - strip.width, x));
+                                })
+
+                            function activate() {
+                                root.controller.selectIndex(flatIndex);
+                                root.controller.executeItem(cardItem);
+                            }
+
+                            Rectangle {
+                                parent: mainListView.contentItem
+                                x: card.x - strip.contentX + LauncherMetrics.tileGap / 2
+                                y: delegateRoot.y + LauncherMetrics.tileGap / 2
+                                width: card.width - LauncherMetrics.tileGap
+                                height: card.surfaceHeight
+                                z: -1
+                                visible: delegateRoot.visible
+                                // Reparented: follows the card's enter/leave transitions by hand
+                                opacity: card.opacity
+                                scale: card.scale
+                                color: Theme.foregroundColor(Theme.cardSurface, Theme.isFloatingWindow(root))
+                                border.width: Theme.layerOutlineWidth
+                                border.color: Theme.outlineMedium
+                                radius: Theme.cornerRadiusL
+                            }
+
+                            HoverHandler {
+                                cursorShape: Qt.PointingHandCursor
+                                onPointChanged: if (root.controller)
+                                    root.controller.keyboardNavigationActive = false
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onClicked: mouse => {
+                                    const pos = mapToItem(null, mouse.x, mouse.y);
+                                    if (mouse.button === Qt.RightButton)
+                                        root.itemRightClicked(card.flatIndex, card.cardItem, pos.x, pos.y);
+                                    else
+                                        card.activate();
+                                }
+                            }
+
+                            Loader {
+                                id: cardLoader
+                                anchors.fill: parent
+                                anchors.margins: LauncherMetrics.tileGap / 2
+                                anchors.bottomMargin: card.height - card.surfaceHeight - LauncherMetrics.tileGap / 2
+                                sourceComponent: PluginService.pluginInstances[card.cardItem?.pluginId]?.sectionCard ?? defaultCard
+                                onLoaded: {
+                                    for (const [prop, value] of [["launcherItem", () => card.cardItem], ["selected", () => card.selected], ["expanded", () => card.expanded], ["controller", () => root.controller]]) {
+                                        if (prop in item)
+                                            item[prop] = Qt.binding(value);
+                                    }
+                                }
+
+                                Component {
+                                    id: defaultCard
+
+                                    LauncherRow {
+                                        keyForwardTargets: root.keyForwardTargets
+                                        externalHighlight: true
+                                        item: card.cardItem
+                                        isSelected: card.selected
+                                        onClicked: card.activate()
+                                        onRightClicked: (mouseX, mouseY) => root.itemRightClicked(card.flatIndex, card.cardItem, mouseX, mouseY)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -903,6 +1324,7 @@ Item {
 
         SectionHeader {
             focusReturnTarget: root.focusReturnTarget
+            onRightClicked: (sceneX, sceneY) => root._sectionMenu(stickyHeader.stickyHeaderSection, sceneX, sceneY)
             width: parent.width
             section: stickyHeader.stickyHeaderSection
             controller: root.controller
@@ -925,6 +1347,7 @@ Item {
     SectionHeader {
         id: bottomSectionHeader
         focusReturnTarget: root.focusReturnTarget
+        onRightClicked: (sceneX, sceneY) => root._sectionMenu(bottomSectionHeader.section, sceneX, sceneY)
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom

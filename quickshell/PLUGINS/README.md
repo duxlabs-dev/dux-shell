@@ -1588,6 +1588,31 @@ function getItems(query) {
 5. **Cleanup**: Destroy temporary objects after use
 6. **Empty Trigger Support**: Consider if your plugin benefits from always being visible
 
+### Live Sections
+
+A launcher plugin can also show a row of cards among the launcher results (not in the app drawer). Opt in with `"launcherSection": true` in `plugin.json` and implement `getSectionItems(query)` (full query, trigger included). It returns items in the `getItems()` format, shown in that order; an empty array hides the section. Each item needs a unique `id`: items without one, and repeated ids, are dropped with a warning. The shell asks once per query and again after `PluginService.requestLauncherUpdate(pluginId)`, which refreshes the cards in place. Sections show in "All" mode and under the plugin's own trigger, also on an empty query in a Spotlight that otherwise hides results until something is typed. `PluginService.launcherSectionsVersion` (`1`) detects support.
+
+Optional properties on the launcher component:
+- `sectionTitle` / `sectionIcon`: header text and icon (default: plugin name and icon)
+- `sectionPriority`: position among sections (default `1.5`, between Pinned `1` and Applications `2`); ties follow the user's order, then the plugin id
+- `sectionWhen`: `"empty"` only on an empty query, `"always"` also while typing at its priority; by default it shows on an empty query and below the ranked results while typing. Under the plugin's own trigger it always shows
+- `sectionMaxCards`: at most this many cards, then a "+N" card that switches to the plugin's trigger, or shows every card if there is none
+- `sectionCard`: a `Component` for each card instead of the default row. It gets `launcherItem`, `selected`, `expanded` and `controller` (`selectIndex()`, `executeItem()`, `collapseExpanded()`...) if it declares them, and an optional `handleKey(event)` gets keys while the card is expanded and selected (return `true` to consume). The shell draws the surface and selection highlight, sizes the row to the tallest `implicitHeight` and animates it, and widens the expanded card, so cards draw only their content and do not animate their height
+
+Extra item keys:
+- `expandable`: Enter toggles the card's expanded state instead of executing; Escape collapses it first. While a card is expanded, selecting another expandable card of the row with Left/Right expands that one instead; leaving the row collapses it
+- `keepOpen`: `executeItem()` is called but the launcher stays open and no history is recorded
+- `preferSelect`: the card takes the initial selection on an empty query (otherwise the first result outside live sections does)
+
+Right-clicking a section header lets the user hide it, limit it to an empty search, or move it among sections of the same priority, overriding `sectionWhen`. A hidden section is not queried and only shows under the plugin's trigger; any section header menu can show it again.
+
+Performance tips for cards:
+- Bind live values (clock, progress) inside the card and call `PluginService.requestLauncherUpdate(pluginId)` only when the set of cards changes
+- Animate with Animators (`OpacityAnimator`, `XAnimator`, ...) or a `ShaderEffect` rather than Timer-driven JavaScript or a per-frame `Canvas`
+- Use `layer.enabled` only where an effect such as `MultiEffect` needs it
+- Give changing numbers tabular digits (`font.features: { "tnum": 1 }`) so text does not jitter
+- Set `sourceSize` and `asynchronous: true` on `Image`
+
 ### Example Plugin
 
 See `PLUGINS/LauncherExample/` for a complete working example demonstrating:
