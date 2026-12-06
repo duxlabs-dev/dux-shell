@@ -201,16 +201,13 @@ Item {
         Item {
             id: face
 
-            readonly property real pillWidth: width - root.sideInset * 2
-            readonly property real playDiameter: Math.min(Theme.buttonHeightS, pillWidth - root.controlPadding * 2)
+            readonly property real playDiameter: Math.min(Theme.buttonHeightS, width - root.controlPadding * 2)
             readonly property real sideDiameter: Math.min(Theme.buttonHeightXS, playDiameter)
             readonly property real artSize: playDiameter
             readonly property real naturalHeight: stack.height + root.edge * 2
 
             Item {
-                anchors.centerIn: parent
-                width: parent.pillWidth
-                height: parent.height - root.sideInset * 2
+                anchors.fill: parent
 
                 ArtBackdrop {
                     anchors.fill: parent
