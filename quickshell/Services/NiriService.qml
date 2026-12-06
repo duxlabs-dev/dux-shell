@@ -1077,80 +1077,23 @@ Singleton {
             return [...toplevels];
         }
 
-        const usedToplevels = new Set();
-        const enrichedToplevels = [];
-
-        for (const niriWindow of sortWindowsByLayout(windows)) {
-            let bestMatch = null;
-            let bestScore = -1;
-
-            for (const toplevel of toplevels) {
-                if (usedToplevels.has(toplevel))
-                    continue;
-                if (toplevel.appId === niriWindow.app_id) {
-                    let score = 1;
-
-                    if (niriWindow.title && toplevel.title) {
-                        if (toplevel.title === niriWindow.title) {
-                            score = 3;
-                        } else if (toplevel.title.includes(niriWindow.title) || niriWindow.title.includes(toplevel.title)) {
-                            score = 2;
-                        }
-                    }
-
-                    if (score > bestScore) {
-                        bestScore = score;
-                        bestMatch = toplevel;
-                        if (score === 3)
-                            break;
-                    }
-                }
-            }
-
-            if (!bestMatch)
-                continue;
-            usedToplevels.add(bestMatch);
-
-            const workspace = workspaces[niriWindow.workspace_id];
-            const isFocused = niriWindow.is_focused ?? (workspace && workspace.active_window_id === niriWindow.id) ?? false;
-
-            const enrichedToplevel = {
-                "appId": bestMatch.appId,
-                "title": bestMatch.title,
-                "sourceToplevel": bestMatch,
-                "activated": isFocused,
-                "niriWindowId": niriWindow.id,
-                "niriWorkspaceId": niriWindow.workspace_id,
-                "activate": function () {
-                    return NiriService.focusWindow(niriWindow.id);
-                },
-                "close": function () {
-                    if (bestMatch.close) {
-                        return bestMatch.close();
-                    }
-                    return false;
-                }
-            };
-
-            for (let prop in bestMatch) {
-                if (!(prop in enrichedToplevel)) {
-                    enrichedToplevel[prop] = bestMatch[prop];
-                }
-            }
-
-            enrichedToplevels.push(enrichedToplevel);
-        }
-
-        for (const toplevel of toplevels) {
-            if (!usedToplevels.has(toplevel)) {
-                enrichedToplevels.push(toplevel);
-            }
-        }
-
-        return enrichedToplevels;
+        return _matchAndEnrichToplevels(toplevels, sortWindowsByLayout(windows), true);
     }
 
-    function _matchAndEnrichToplevels(toplevels, niriWindows) {
+    function _matchAndEnrichToplevels(toplevels, niriWindows, includeUnmatched = false) {
+        if (niriWindows.length === 0)
+            return includeUnmatched ? [...toplevels] : [];
+
+        const byAppId = new Map();
+        for (const toplevel of toplevels) {
+            const appId = toplevel.appId;
+            const group = byAppId.get(appId);
+            if (group)
+                group.push(toplevel);
+            else
+                byAppId.set(appId, [toplevel]);
+        }
+
         const usedToplevels = new Set();
         const result = [];
 
@@ -1158,10 +1101,8 @@ Singleton {
             let bestMatch = null;
             let bestScore = -1;
 
-            for (const toplevel of toplevels) {
+            for (const toplevel of byAppId.get(niriWindow.app_id) ?? []) {
                 if (usedToplevels.has(toplevel))
-                    continue;
-                if (toplevel.appId !== niriWindow.app_id)
                     continue;
 
                 let score = 1;
@@ -1211,6 +1152,13 @@ Singleton {
             }
 
             result.push(enrichedToplevel);
+        }
+
+        if (includeUnmatched) {
+            for (const toplevel of toplevels) {
+                if (!usedToplevels.has(toplevel))
+                    result.push(toplevel);
+            }
         }
 
         return result;
