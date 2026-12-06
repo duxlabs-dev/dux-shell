@@ -898,7 +898,23 @@ function migrateToVersion(obj, targetVersion) {
         settings.configVersion = 50;
     }
 
+    if (currentVersion < 51 && targetVersion >= 51) {
+        migrateBatteryRefreshRate(settings);
+        settings.configVersion = 51;
+    }
+
     return settings;
+}
+
+// Migration: can be removed after a few releases. v51: the battery refresh rate toggle becomes the On battery column of
+// the per-profile maximum refresh rate: 60 Hz on every display while unplugged, as the toggle did. No power profile changes.
+function migrateBatteryRefreshRate(settings) {
+    const lower = settings.lowerDisplayRefreshRateOnBattery === true;
+    delete settings.lowerDisplayRefreshRateOnBattery;
+    if (!lower)
+        return;
+    settings.batteryMaxRefreshRate = 60;
+    settings.powerProfileDisplayBuiltinOnly = false;
 }
 
 const isObject = value => !!value && typeof value === "object" && !Array.isArray(value);

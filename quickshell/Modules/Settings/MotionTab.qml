@@ -27,6 +27,12 @@ Item {
                 }
 
                 SettingsRow {
+                    visible: !SettingsData.reduceMotion && SettingsData.reducedEffectsActive
+                    title: I18n.tr("Spring and ripple effects are disabled right now: Reduce effects is on in Battery settings.", "motion settings note when a power profile reduces effects")
+                    titleColor: Theme.surfaceVariantText
+                }
+
+                SettingsRow {
                     visible: !Theme.reduceMotion
                     body: Item {
                         id: motionPreview

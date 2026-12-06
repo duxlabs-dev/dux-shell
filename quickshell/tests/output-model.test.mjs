@@ -311,23 +311,25 @@ test("findModeByString: exact string first, then same resolution within the refr
     assert.equal(model.findModeByString(modeSamples.wlr.gaming.modes, "2560x1440@59.940", tolerance).id, 2);
 });
 
-test("battery refresh mode: same resolution closest to 60 Hz, none for single-rate, vrr, far or disabled wlr outputs", () => {
-    const niri = (output, target = 60000, tol = tolerance) => model.batteryRefreshMode(output, model.niriCurrentMode(output), "niri", target, tol);
-    const wlrPick = output => model.batteryRefreshMode(output, output.currentMode, "wlr", 60000, tolerance);
+test("capped refresh mode: highest same-resolution mode under the cap, none when the base already fits or for disabled wlr outputs", () => {
+    const niri = (output, cap = 60000, base = model.niriCurrentMode(output)) => model.cappedRefreshMode(output, base, "niri", cap, tolerance);
+    const wlrPick = (output, cap = 60000) => model.cappedRefreshMode(output, output.currentMode, "wlr", cap, tolerance);
     assert.deepEqual(niri(modeSamples.niri.gaming), { width: 2560, height: 1440, refresh_rate: 60000 });
+    assert.deepEqual(niri(modeSamples.niri.gaming, 120000), gaming.modes[1]);
+    assert.deepEqual(niri(modeSamples.niri.gaming, 100000), { width: 2560, height: 1440, refresh_rate: 60000 });
     assert.deepEqual(niri(modeSamples.niri.nearSixty), { width: 1920, height: 1080, refresh_rate: 60000 });
-    assert.deepEqual(niri(modeSamples.niri.atSixty), { width: 2560, height: 1440, refresh_rate: 60000 });
+    assert.equal(niri(modeSamples.niri.atSixty), null);
+    assert.deepEqual(niri(modeSamples.niri.atSixty, 60000, modeSamples.niri.atSixty.modes[0]), modeSamples.niri.atSixty.modes[1]);
     assert.equal(niri(modeSamples.niri.single), null);
-    assert.equal(niri(modeSamples.niri.vrr), null);
     assert.equal(niri(modeSamples.niri.far), null);
+    assert.deepEqual(niri(modeSamples.niri.far, 90000), modeSamples.niri.far.modes[1]);
+    assert.equal(niri(modeSamples.niri.vrr).refresh_rate, 60000);
     assert.equal(niri(modeSamples.niri.noCurrent), null);
     assert.equal(wlrPick(modeSamples.wlr.gaming).id, 2);
     assert.equal(wlrPick(modeSamples.wlr.nearSixty).id, 11);
     assert.equal(wlrPick(modeSamples.wlr.disabled), null);
-    assert.equal(model.batteryRefreshMode(modeSamples.wlr.disabled, modeSamples.wlr.disabled.currentMode, "niri", 60000, tolerance).id, 41);
-    assert.equal(model.batteryRefreshMode(null, gaming.modes[0], "niri", 60000, tolerance), null);
-    assert.deepEqual(niri(modeSamples.niri.gaming, 120000), gaming.modes[1]);
-    assert.deepEqual(niri(modeSamples.niri.far, 60000, 30000), modeSamples.niri.far.modes[1]);
+    assert.equal(model.cappedRefreshMode(modeSamples.wlr.disabled, modeSamples.wlr.disabled.currentMode, "niri", 60000, tolerance).id, 41);
+    assert.equal(model.cappedRefreshMode(null, gaming.modes[0], "niri", 60000, tolerance), null);
 });
 
 test("modeAlreadyCurrent tolerates the refresh tolerance, restoreModeValue keeps wlr id 0 and formats niri strings", () => {
@@ -376,4 +378,14 @@ test("hyprland hardwareDetails gate vrr and color modes like Hyprland does, and 
     assert.deepEqual(matrix.map(([caps]) => [allowed(caps), caps?.vrr]), matrix.map(([, cms, vrr]) => [cms, vrr]));
     const wlr = model.outputsFromWlr([{ name: "eDP-1", modes: [] }], { "eDP-1": { x: 0, y: 0, scale: 1.25, hardware: edp } });
     assert.deepEqual(plain(wlr["eDP-1"].hardware), plain(edp));
+});
+
+test("niri VRR mode after a Displays change keeps the part that did not change", () => {
+    assert.equal(model.vrrModeAfterChange("on-demand", false, undefined), "off");
+    assert.equal(model.vrrModeAfterChange("on-demand", true, false), "on");
+    assert.equal(model.vrrModeAfterChange("off", true, undefined), "on");
+    assert.equal(model.vrrModeAfterChange("off", true, true), "on-demand");
+    assert.equal(model.vrrModeAfterChange("on", undefined, true), "on-demand");
+    assert.equal(model.vrrModeAfterChange("on-demand", undefined, undefined), "on-demand");
+    assert.deepEqual(["off", "on", "on-demand"].map(model.niriVrrConfig), [{ vrr: false }, { vrr: true }, { vrrOnDemand: true }]);
 });

@@ -110,7 +110,7 @@ BasePill {
     SystemClock {
         id: systemClock
         enabled: root.visible && tooltip.shown && !root.tooltipBlocked && root.tooltipTimezones.length > 0
-        precision: SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
+        precision: SettingsData.effectiveShowSeconds ? SystemClock.Seconds : SystemClock.Minutes
         onDateChanged: root.refreshTimezoneOffsets()
     }
 

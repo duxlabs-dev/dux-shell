@@ -1029,7 +1029,7 @@ Singleton {
                 "hardware": OutputModel.hyprlandHardware(live.lastIpcObject)
             };
         }
-        return OutputModel.outputsFromWlr(wlrOutputs, liveMonitors);
+        return RefreshRateService.withConfiguredState(OutputModel.outputsFromWlr(wlrOutputs, liveMonitors));
     }
 
     function backendFetchOutputs() {
@@ -1493,6 +1493,11 @@ Singleton {
             return;
         }
         const changeDescriptions = [];
+
+        for (const outputName in pendingChanges) {
+            const niriChanges = pendingNiriChanges[getNiriOutputIdentifier(outputs[outputName], outputName)];
+            RefreshRateService.updateConfiguredState(outputName, pendingChanges[outputName].mode, pendingChanges[outputName].vrr, niriChanges && "vrrOnDemand" in niriChanges ? niriChanges.vrrOnDemand === true : undefined);
+        }
 
         if (formatChanged) {
             const formatLabel = SettingsData.displayNameMode === "model" ? I18n.tr("Model") : I18n.tr("Name");
