@@ -185,7 +185,7 @@ Item {
         id: systemClock
 
         enabled: root.enabled && root.visible && root.clockVisible
-        precision: SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
+        precision: SettingsData.effectiveShowSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     Timer {
