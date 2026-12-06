@@ -57,7 +57,9 @@ Variants {
             for (const inst of instances) {
                 const prefs = inst.config?.displayPreferences ?? ["all"];
                 const prefsKey = Array.isArray(prefs) ? prefs.join(",") : "all";
-                sig += inst.id + ":" + (inst.enabled ? "1" : "0") + ":" + prefsKey + "|";
+                const rawLayer = inst.config?.layer;
+                const layer = rawLayer === "wallpaper" ? "background" : (rawLayer === "background" || rawLayer === "bottom" || rawLayer === "overlay") ? rawLayer : (inst.config?.showOnOverlay ? "overlay" : "bottom");
+                sig += inst.id + ":" + (inst.enabled ? "1" : "0") + ":" + layer + ":" + prefsKey + "|";
             }
             return sig;
         }
