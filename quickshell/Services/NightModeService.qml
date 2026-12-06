@@ -11,6 +11,9 @@ import qs.Services
 Singleton {
     id: root
     readonly property var log: Log.scoped("NightModeService")
+    readonly property int minColorTemperature: 1000
+    readonly property int maxColorTemperature: 10000
+    readonly property int neutralColorTemperature: 6500
 
     property bool nightModeEnabled: false
     property bool nightModePaused: false
@@ -659,8 +662,8 @@ Singleton {
             const temp = parseInt(value);
             if (isNaN(temp))
                 return "Invalid temperature: " + value;
-            if (temp < 1000 || temp > 6000)
-                return "Temperature must be between 1000K and 6000K";
+            if (temp < root.minColorTemperature || temp > 6000)
+                return "Temperature must be between " + root.minColorTemperature + "K and 6000K";
 
             const rounded = Math.round(temp / 500) * 500;
             if (rounded > SessionData.nightModeHighTemperature)
@@ -690,8 +693,8 @@ Singleton {
             const temp = parseInt(value);
             if (isNaN(temp))
                 return "Invalid temperature: " + value;
-            if (temp < 1000 || temp > 6500)
-                return "Temperature must be between 1000K and 6500K";
+            if (temp < root.minColorTemperature || temp > root.neutralColorTemperature)
+                return "Temperature must be between " + root.minColorTemperature + "K and " + root.neutralColorTemperature + "K";
 
             const rounded = Math.round(temp / 500) * 500;
             if (rounded < SessionData.nightModeTemperature)

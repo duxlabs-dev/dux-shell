@@ -121,7 +121,7 @@ Item {
                     tags: ["gamma", "night", "temperature", "kelvin", "warm", "color", "blue light"]
                     visible: NightModeService.gammaControlAvailable
                     text: SessionData.nightModeAutoEnabled ? I18n.tr("Night temperature") : I18n.tr("Color Temperature", "Color Temperature")
-                    minimum: 1000
+                    minimum: NightModeService.minColorTemperature
                     maximum: 6000
                     step: 100
                     unit: "K"
@@ -141,7 +141,7 @@ Item {
                     visible: NightModeService.gammaControlAvailable && SessionData.nightModeAutoEnabled
                     text: I18n.tr("Day temperature")
                     minimum: SessionData.nightModeTemperature
-                    maximum: 10000
+                    maximum: NightModeService.maxColorTemperature
                     step: 100
                     unit: "K"
                     value: Math.max(SessionData.nightModeHighTemperature, SessionData.nightModeTemperature)
