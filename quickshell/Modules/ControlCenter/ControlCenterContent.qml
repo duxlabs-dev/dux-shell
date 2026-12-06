@@ -267,11 +267,12 @@ FocusScope {
         syncBatteryRef(live);
     }
     function setBrightnessSessionOverride(section, deviceName) {
+        const key = Sections.normalizedSection(section);
         const next = Object.assign({}, brightnessSessionOverrides);
         if (deviceName)
-            next[section] = deviceName;
+            next[key] = deviceName;
         else
-            delete next[section];
+            delete next[key];
         brightnessSessionOverrides = next;
     }
 
@@ -294,7 +295,6 @@ FocusScope {
         ready = true;
     }
     Component.onDestruction: {
-        brightnessSessionOverrides = ({});
         syncAudioRef(false);
         syncBatteryRef(false);
     }
@@ -326,7 +326,7 @@ FocusScope {
 
     function openWidgetPage(widgetData) {
         const section = Sections.sectionFor(widgetData);
-        if (host.expandedSection === section) {
+        if (Sections.normalizedSection(host.expandedSection) === section) {
             goBack();
             return;
         }

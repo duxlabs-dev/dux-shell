@@ -7,6 +7,7 @@ CcSliderRow {
     id: root
 
     property string deviceName: widgetData.deviceName || ""
+    property bool explicitDevice: widgetData.explicitDevice === true
     property string screenName: host?.screenName ?? ""
     readonly property string sectionKey: Sections.sectionFor(widgetData)
     readonly property string sessionOverride: host?.brightnessSessionOverrides?.[sectionKey] ?? ""
@@ -15,7 +16,7 @@ CcSliderRow {
         CacheData.brightnessDevicePins;
         BrightnessService.devices;
         BrightnessService.currentDevice;
-        return BrightnessService.sliderBrightnessTargets(screenName, deviceName, sessionOverride);
+        return BrightnessService.sliderBrightnessTargets(screenName, deviceName, sessionOverride, explicitDevice);
     }
 
     readonly property string targetDeviceName: targetDevices.length > 0 ? targetDevices[0] : ""

@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import qs.Common
 import qs.Modules.ControlCenter
 import qs.Modules.ControlCenter.Widgets
@@ -19,6 +18,7 @@ Item {
 
     property string initialDeviceName: ""
     property string widgetDeviceName: ""
+    property bool widgetExplicitDevice: false
     property string screenName: ""
     property string screenModel: ""
     property string sessionOverride: ""
@@ -30,7 +30,7 @@ Item {
         CacheData.brightnessDevicePins;
         BrightnessService.devices;
         BrightnessService.currentDevice;
-        return BrightnessService.sliderBrightnessTargets(screenName, widgetDeviceName, activeOverride);
+        return BrightnessService.sliderBrightnessTargets(screenName, widgetDeviceName, activeOverride, widgetExplicitDevice);
     }
 
     readonly property string title: I18n.tr("Brightness")
@@ -51,10 +51,15 @@ Item {
 
     signal sessionOverrideRequested(string deviceName)
 
-    Component.onCompleted: {
-        if (!managedOverride && initialDeviceName && !BrightnessService.sliderDefaultTargets(screenName, widgetDeviceName).includes(initialDeviceName))
-            localOverride = initialDeviceName;
+    function syncInitialDevice() {
+        if (managedOverride)
+            return;
+        const defaults = BrightnessService.sliderDefaultTargets(screenName, widgetDeviceName, widgetExplicitDevice);
+        localOverride = initialDeviceName && !defaults.includes(initialDeviceName) ? initialDeviceName : "";
     }
+
+    Component.onCompleted: syncInitialDevice()
+    onInitialDeviceNameChanged: syncInitialDevice()
 
     function getScreenPinKey() {
         if (!screenName)
@@ -75,10 +80,15 @@ Item {
         localOverride = deviceName;
     }
 
+    function clearRedundantOverride() {
+        if (activeOverride && BrightnessService.sliderDefaultTargets(screenName, widgetDeviceName, widgetExplicitDevice).includes(activeOverride))
+            setOverride("");
+    }
+
     function selectDevice(deviceName) {
         if (!deviceName)
             return;
-        const defaults = BrightnessService.sliderDefaultTargets(screenName, widgetDeviceName);
+        const defaults = BrightnessService.sliderDefaultTargets(screenName, widgetDeviceName, widgetExplicitDevice);
         setOverride(defaults.includes(deviceName) ? "" : deviceName);
         if (!managedOverride)
             BrightnessService.setCurrentDevice(deviceName, true);
@@ -95,16 +105,15 @@ Item {
         const pinKey = getScreenPinKey();
         if (!pinKey || !deviceName)
             return;
-        const updatedPins = QmlUtils.togglePinEntry(CacheData.brightnessDevicePins, pinKey, deviceName, Infinity);
-        CacheData.set("brightnessDevicePins", updatedPins);
-        if (activeOverride && !widgetDeviceName && QmlUtils.normalizePinList(updatedPins[pinKey]).includes(activeOverride))
-            setOverride("");
+        CacheData.set("brightnessDevicePins", QmlUtils.togglePinEntry(CacheData.brightnessDevicePins, pinKey, deviceName, Infinity));
+        clearRedundantOverride();
     }
 
     function clearScreenPins() {
         const pins = JSON.parse(JSON.stringify(CacheData.brightnessDevicePins || {}));
         delete pins[getScreenPinKey()];
         CacheData.set("brightnessDevicePins", pins);
+        clearRedundantOverride();
     }
 
     function deviceIcon(device, brightness) {

@@ -247,14 +247,25 @@ function placeFromGroup(widgets, index, col, row) {
     return placed;
 }
 
-function setOption(index, key, value) {
+function setOptions(index, patch) {
     const widgets = Common.SettingsData.controlCenterWidgets.slice();
     if (index < 0 || index >= widgets.length)
         return;
-    widgets[index] = Object.assign({}, widgets[index], {
+    const next = Object.assign({}, widgets[index]);
+    for (const key in patch) {
+        if (patch[key] === undefined)
+            delete next[key];
+        else
+            next[key] = patch[key];
+    }
+    widgets[index] = next;
+    Common.SettingsData.set("controlCenterWidgets", widgets);
+}
+
+function setOption(index, key, value) {
+    setOptions(index, {
         [key]: value
     });
-    Common.SettingsData.set("controlCenterWidgets", widgets);
 }
 
 function setLayout(widgets) {

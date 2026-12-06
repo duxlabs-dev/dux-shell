@@ -397,11 +397,7 @@ Singleton {
 
     function screenMatchedDevice(screen) {
         const resolved = resolveScreen(screen);
-        let screenName = "";
-        if (resolved)
-            screenName = resolved.name;
-        else if (typeof screen === "string")
-            screenName = screen;
+        const screenName = resolved?.name || (typeof screen === "string" ? screen : "");
         if (!screenName)
             return "";
         if (isInternalPanelName(screenName)) {
@@ -437,24 +433,26 @@ Singleton {
         return fallback ? [fallback] : [];
     }
 
-    function sliderDefaultTargets(screen, widgetDeviceName) {
+    function sliderDefaultTargets(screen, widgetDeviceName, explicitDevice = false) {
         if (!brightnessAvailable || !devices || devices.length === 0)
             return [];
-        if (widgetDeviceName && getCurrentDeviceInfoByName(widgetDeviceName))
+        if (explicitDevice && widgetDeviceName && getCurrentDeviceInfoByName(widgetDeviceName))
             return [widgetDeviceName];
         const targets = screenAutoTargets(screen);
         if (targets.length > 0)
             return targets;
+        if (widgetDeviceName && getCurrentDeviceInfoByName(widgetDeviceName))
+            return [widgetDeviceName];
         if (currentDevice && getCurrentDeviceInfoByName(currentDevice))
             return [currentDevice];
         const fallback = getDefaultDevice();
         return fallback ? [fallback] : [];
     }
 
-    function sliderBrightnessTargets(screen, widgetDeviceName, sessionOverride) {
+    function sliderBrightnessTargets(screen, widgetDeviceName, sessionOverride, explicitDevice = false) {
         if (brightnessAvailable && sessionOverride && getCurrentDeviceInfoByName(sessionOverride))
             return [sessionOverride];
-        return sliderDefaultTargets(screen, widgetDeviceName);
+        return sliderDefaultTargets(screen, widgetDeviceName, explicitDevice);
     }
 
     function adjustScreenBrightness(screen, step, direction) {

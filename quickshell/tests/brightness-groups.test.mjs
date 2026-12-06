@@ -274,7 +274,7 @@ test("screenPinnedDevices resolves screen names under displayNameMode model and 
     assert.deepEqual(plain(context.screenPinnedDevices("DP-9")), ["software:DP-3"]);
 });
 
-test("sliderBrightnessTargets and sliderDefaultTargets enforce explicit device, pins, auto-match, and temporary overrides", () => {
+test("sliderBrightnessTargets and sliderDefaultTargets enforce explicit device, legacy fallback, pins, and overrides", () => {
     const context = service({
         Quickshell: { screens: [{ name: "DP-3" }, { name: "HDMI-A-1" }] },
         devices: [
@@ -286,25 +286,29 @@ test("sliderBrightnessTargets and sliderDefaultTargets enforce explicit device, 
         currentDevice: "software:HDMI-A-1"
     });
 
-    // Screen / Pinned (empty widgetDeviceName) auto-matches each monitor when unpinned
+    // Screen / Pinned (empty widgetDeviceName) and legacy unmarked widgetDeviceName match each monitor when unpinned
     assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "", "")), ["software:DP-3"]);
     assert.deepEqual(plain(context.sliderBrightnessTargets("HDMI-A-1", "", "")), ["software:HDMI-A-1"]);
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "software:HDMI-A-1", "")), ["software:DP-3"]);
 
-    // Temporary sessionOverride overrides pins without mutating them; clearing restores full pinned group
+    // Legacy unmarked widgetDeviceName yields to screen pins; temporary sessionOverride overrides pins without mutating them
     context.CacheData.brightnessDevicePins = { "DP-3": ["software:DP-3", "software:HDMI-A-1"] };
     assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "")), ["software:DP-3", "software:HDMI-A-1"]);
+    assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "leds:kbd_backlight")), ["software:DP-3", "software:HDMI-A-1"]);
+    assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "leds:kbd_backlight", false)), ["software:DP-3", "software:HDMI-A-1"]);
     assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "", "leds:kbd_backlight")), ["leds:kbd_backlight"]);
     assert.deepEqual(plain(context.CacheData.brightnessDevicePins), { "DP-3": ["software:DP-3", "software:HDMI-A-1"] });
     assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "", "")), ["software:DP-3", "software:HDMI-A-1"]);
 
-    // Explicit widgetDeviceName always wins over pins and auto-match (even with one slider); clearing override restores it
-    assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "leds:kbd_backlight")), ["leds:kbd_backlight"]);
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "leds:kbd_backlight", "")), ["leds:kbd_backlight"]);
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "leds:kbd_backlight", "software:HDMI-A-1")), ["software:HDMI-A-1"]);
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "leds:kbd_backlight", "")), ["leds:kbd_backlight"]);
+    // Explicit Edit-mode device wins over pins and auto-match; temporary override still beats it and restores on clear
+    assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "leds:kbd_backlight", true)), ["leds:kbd_backlight"]);
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "leds:kbd_backlight", "", true)), ["leds:kbd_backlight"]);
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "leds:kbd_backlight", "software:HDMI-A-1", true)), ["software:HDMI-A-1"]);
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "leds:kbd_backlight", "", true)), ["leds:kbd_backlight"]);
 
-    // Unplugged widgetDeviceName or sessionOverride falls back cleanly to pins -> matched -> currentDevice -> default
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "ddc:unplugged", "ddc:missing")), ["software:DP-3", "software:HDMI-A-1"]);
+    // Unplugged explicit widgetDeviceName or sessionOverride falls back cleanly to pins -> matched -> currentDevice -> default
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "ddc:unplugged", "", true)), ["software:DP-3", "software:HDMI-A-1"]);
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "ddc:unplugged", "ddc:missing", false)), ["software:DP-3", "software:HDMI-A-1"]);
 
     // Ambiguous 2x external DDC falls back to widgetDeviceName -> currentDevice -> getDefaultDevice()
     context.CacheData.brightnessDevicePins = {};
@@ -320,7 +324,26 @@ test("sliderBrightnessTargets and sliderDefaultTargets enforce explicit device, 
 
     // Unavailable service/empty devices return empty targets
     context.brightnessAvailable = false;
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "ddc:i2c-1", "ddc:i2c-2")), []);
+    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "ddc:i2c-1", "ddc:i2c-2", true)), []);
+});
+
+test("sections.normalizedSection resolves bare IPC section IDs, replaced instances, and fallbacks", () => {
+    const sections = loadScript(new URL("../Modules/ControlCenter/utils/sections.js", import.meta.url));
+    assert.equal(typeof sections.normalizedSection, "function");
+
+    sections.SettingsData = { controlCenterWidgets: [{ id: "brightnessSlider" }] };
+    assert.equal(sections.normalizedSection("brightnessSlider"), "brightnessSlider_default");
+    assert.equal(sections.normalizedSection("brightnessSlider_default"), "brightnessSlider_default");
+
+    sections.SettingsData = { controlCenterWidgets: [{ id: "brightnessSlider", instanceId: "abc" }] };
+    assert.equal(sections.normalizedSection("brightnessSlider"), "brightnessSlider_abc");
+    assert.equal(sections.normalizedSection("brightnessSlider_abc"), "brightnessSlider_abc");
+
+    sections.SettingsData = { controlCenterWidgets: [] };
+    assert.equal(sections.normalizedSection("brightnessSlider"), "brightnessSlider_default");
+    assert.equal(sections.normalizedSection("diskUsage"), "diskUsage_default");
+    assert.equal(sections.normalizedSection("wifi"), "wifi");
+    assert.equal(sections.normalizedSection(""), "");
 });
 
 test("getPreferredDevices follows CompositorService focused screen and falls back when null", () => {
