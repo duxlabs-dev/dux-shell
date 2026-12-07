@@ -7,6 +7,7 @@ import qs.Modules.ControlCenter
 import qs.Modules.ControlCenter.Widgets
 import qs.Modules.DBar.Widgets
 import qs.Modules.DDash
+import qs.Modules.Notifications
 import "../utils/widgets.js" as WidgetUtils
 import "../../../Common/QmlUtils.js" as QmlUtils
 import qs.Services
@@ -30,7 +31,8 @@ Item {
     readonly property string widgetId: String(widgetData?.id ?? "")
     readonly property bool isPlugin: widgetId.startsWith("plugin_")
     readonly property bool isDisk: widgetId === "diskUsage"
-    readonly property bool isIdleInhibitor: widgetId === "idleInhibitor"
+    readonly property bool isDoNotDisturb: widgetId === "doNotDisturb"
+    readonly property bool hasDurationOption: widgetId === "idleInhibitor" || isDoNotDisturb
     readonly property bool isUser: widgetId === "user"
     readonly property bool isGroup: widgetId === WidgetUtils.GROUP_ID
     readonly property bool isBrightness: widgetId === "brightnessSlider"
@@ -277,11 +279,11 @@ Item {
                 }
 
                 CcListRow {
-                    visible: root.isIdleInhibitor
+                    visible: root.hasDurationOption
                     iconName: "timer"
                     title: I18n.tr("Duration")
                     body: DDropdown {
-                        readonly property var presets: IdleInhibitPresets.presetOptions
+                        readonly property var presets: root.isDoNotDisturb ? DndPresets.presetOptions.filter(p => p.minutes !== undefined) : IdleInhibitPresets.presetOptions
 
                         compactMode: true
                         dropdownWidth: parent.width
