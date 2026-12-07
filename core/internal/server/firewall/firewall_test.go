@@ -900,59 +900,77 @@ func TestZoneManagement(t *testing.T) {
 	})
 }
 
-type ruleBackend struct {
-	fakeBackend
-	rules   []Rule
-	failNew bool
-	calls   []string
-}
-
-func (b *ruleBackend) Snapshot() (State, error) {
-	return State{Backend: BackendUFW, Active: true, Rules: b.rules}, nil
-}
-
-func (b *ruleBackend) RemoveRule(_, id string) error {
-	b.calls = append(b.calls, "remove "+id)
-	return nil
-}
-
-func (b *ruleBackend) AddRule(_ string, spec RuleSpec) error {
-	args := strings.Join(spec.ufwArgs(), " ")
-	b.calls = append(b.calls, "add "+args)
-	if b.failNew && spec.Target != "53" {
-		return errors.New("rejected")
-	}
-	return nil
-}
-
-func TestUpdateRule(t *testing.T) {
-	rules := []Rule{
-		{ID: "allow 53 comment 'dns'", Kind: KindPort, Action: ActionAllow, Target: "53", Name: "dns"},
-		{ID: "limit 22/tcp", Kind: KindRaw, Raw: "limit 22/tcp"},
-	}
-	edited := RuleSpec{Kind: KindPort, Action: ActionDrop, Target: "54", Proto: ProtoUDP}
-
+func TestFirewalldUpdateRule(t *testing.T) {
+	const (
+		removeService = firewalldConfigZone + ".removeService"
+		addService    = firewalldConfigZone + ".addService"
+		addPort       = firewalldConfigZone + ".addPort"
+	)
+	edited := RuleSpec{Kind: KindPort, Action: ActionAllow, Target: "54", Proto: ProtoUDP}
 	tests := []struct {
 		name    string
 		id      string
-		spec    RuleSpec
-		failNew bool
+		failOn  map[string]error
 		wantErr bool
 		want    []string
 	}{
-		{"replaces the rule", rules[0].ID, edited, false, false,
-			[]string{"remove allow 53 comment 'dns'", "add deny 54/udp"}},
-		{"restores the old rule when the new one fails", rules[0].ID, edited, true, true,
-			[]string{"remove allow 53 comment 'dns'", "add deny 54/udp", "add allow 53 comment dns"}},
-		{"leaves raw rules alone", rules[1].ID, edited, false, true, nil},
-		{"leaves unknown rules alone", "allow 9/tcp", edited, false, true, nil},
+		{"replaces the rule", "service:ssh", nil, false, []string{removeService, addPort}},
+		{"restores the old rule when the new one fails", "service:ssh", map[string]error{addPort: errors.New("rejected")}, true,
+			[]string{removeService, addPort, addService}},
+		{"leaves unknown rules alone", "service:ftp", nil, true, nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			backend := &ruleBackend{fakeBackend: fakeBackend{name: BackendUFW, running: true}, rules: rules, failNew: tt.failNew}
-			err := newManager(nil, backend).UpdateRule("", tt.id, tt.spec)
+			bus := &fakeBus{running: true, authorized: true, failOn: tt.failOn}
+			err := (&firewalldBackend{bus: bus}).UpdateRule("home", tt.id, edited)
 			assert.Equal(t, tt.wantErr, err != nil, "%v", err)
-			assert.Equal(t, tt.want, backend.calls)
+			assert.Len(t, bus.interactive, 1, "one edit, one prompt")
+			var writes []string
+			for _, call := range bus.calls {
+				if strings.HasPrefix(call, firewalldConfigZone+".") {
+					writes = append(writes, call)
+				}
+			}
+			assert.Equal(t, tt.want, writes)
 		})
+	}
+}
+
+// auth_admin grants each prompt and keeps nothing for the non-interactive check.
+type unkeptBus struct{ fakeBus }
+
+func (b *unkeptBus) Authorized(_ context.Context, _ string, interactive bool) (bool, error) {
+	return interactive, nil
+}
+
+func TestFirewalldUnlockWithoutKeptAuthorization(t *testing.T) {
+	bus := &unkeptBus{fakeBus{running: true}}
+	backend := &firewalldBackend{bus: bus}
+
+	assert.Error(t, backend.Unlock())
+	state, err := backend.Snapshot()
+	require.NoError(t, err)
+	assert.True(t, state.Locked)
+	assert.NotContains(t, bus.calls, firewalldZoneIface+".getZoneSettings2")
+	assert.Nil(t, backend.relock)
+}
+
+func TestUFWWatchesDefaultsFile(t *testing.T) {
+	configDir, defaultDir := t.TempDir(), t.TempDir()
+	b := &ufwBackend{configDir: configDir, defaultFile: filepath.Join(defaultDir, "ufw")}
+	notified := make(chan struct{}, 1)
+	require.NoError(t, b.Start(func() {
+		select {
+		case notified <- struct{}{}:
+		default:
+		}
+	}))
+	t.Cleanup(b.Close)
+
+	require.NoError(t, os.WriteFile(b.defaultFile, []byte("DEFAULT_OUTPUT_POLICY=\"DROP\"\n"), 0o600))
+	select {
+	case <-notified:
+	case <-time.After(5 * time.Second):
+		t.Fatal("no refresh after the defaults file changed")
 	}
 }

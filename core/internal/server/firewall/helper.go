@@ -12,16 +12,25 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
-const helperCallTimeout = 30 * time.Second
+const (
+	helperCallTimeout = 30 * time.Second
+	ufwAppsDir        = "/etc/ufw/applications.d"
+)
 
 var errHelperGone = errors.New("firewall helper exited")
 
 type Helper struct {
 	run      func(args ...string) (string, error)
 	defaults func() (string, error)
+	appsDir  string
+
+	appsMu    sync.Mutex
+	apps      []string
+	appsStamp time.Time
 }
 
 func NewHelper() *Helper {
@@ -31,7 +40,13 @@ func NewHelper() *Helper {
 			data, err := os.ReadFile(ufwDefaultFile)
 			return string(data), err
 		},
+		appsDir: ufwAppsDir,
 	}
+}
+
+// Reads never extend the helper's life and give up after a timeout.
+func isReadMethod(method string) bool {
+	return method == "state" || method == "status" || method == "apps"
 }
 
 func runUFW(args ...string) (string, error) {
@@ -63,6 +78,8 @@ func (h *Helper) Call(method string, params map[string]any) (any, error) {
 		return h.state()
 	case "status":
 		return h.run("status")
+	case "apps":
+		return h.appList()
 	case "rule.add":
 		return h.addRule(params)
 	case "rule.update":
@@ -76,11 +93,11 @@ func (h *Helper) Call(method string, params map[string]any) (any, error) {
 }
 
 func (h *Helper) state() (any, error) {
-	added, err := h.run("show", "added")
+	status, err := h.run("status")
 	if err != nil {
 		return nil, err
 	}
-	apps, err := h.run("app", "list")
+	added, err := h.run("show", "added")
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +105,26 @@ func (h *Helper) state() (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return ufwRawState{Added: added, Apps: apps, Defaults: defaults}, nil
+	return ufwRawState{Status: status, Added: added, Defaults: defaults}, nil
+}
+
+// Profiles only change when a package adds or removes one, which bumps the directory mtime.
+func (h *Helper) appList() ([]string, error) {
+	h.appsMu.Lock()
+	defer h.appsMu.Unlock()
+	info, statErr := os.Stat(h.appsDir)
+	if statErr == nil && h.apps != nil && info.ModTime().Equal(h.appsStamp) {
+		return h.apps, nil
+	}
+	output, err := h.run("app", "list")
+	if err != nil {
+		return nil, err
+	}
+	h.apps, h.appsStamp = parseUFWApps(output), time.Time{}
+	if statErr == nil {
+		h.appsStamp = info.ModTime()
+	}
+	return h.apps, nil
 }
 
 func (h *Helper) checkedSpec(params map[string]any) (RuleSpec, error) {
@@ -106,11 +142,11 @@ func (h *Helper) checkedSpec(params map[string]any) (RuleSpec, error) {
 	if spec.Kind != KindService {
 		return spec, nil
 	}
-	apps, err := h.run("app", "list")
+	apps, err := h.appList()
 	if err != nil {
 		return RuleSpec{}, err
 	}
-	if !slices.Contains(parseUFWApps(apps), spec.Target) {
+	if !slices.Contains(apps, spec.Target) {
 		return RuleSpec{}, fmt.Errorf("unknown application: %q", spec.Target)
 	}
 	return spec, nil
@@ -328,7 +364,7 @@ func (h *processHelper) Call(method string, params map[string]any, out any) erro
 	}
 	// A write waits as long as ufw takes, since giving up would leave its outcome unknown.
 	var deadline time.Time
-	if h.timeout > 0 && (method == "state" || method == "status") {
+	if h.timeout > 0 && isReadMethod(method) {
 		deadline = time.Now().Add(h.timeout)
 	}
 	if f, ok := h.stdout.(interface{ SetReadDeadline(time.Time) error }); ok {

@@ -74,6 +74,7 @@ type Backend interface {
 	Snapshot() (State, error)
 	Unlock() error
 	AddRule(zone string, spec RuleSpec) error
+	UpdateRule(zone, id string, spec RuleSpec) error
 	RemoveRule(zone, id string) error
 	SetDefaults(change DefaultsChange) error
 	SetInterfaceZone(iface, zone string) error

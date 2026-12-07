@@ -139,12 +139,17 @@ Singleton {
         });
     }
 
+    // Refetched on every page open: services change on a firewalld reload, and the backend caches them.
     function loadServices() {
-        if (services.length > 0 || servicesLoading)
+        if (servicesLoading)
             return;
         servicesLoading = true;
         DMSService.sendRequest("firewall.listServices", null, response => {
             root.servicesLoading = false;
+            if (response.error) {
+                root.log.warn("firewall.listServices failed: " + response.error);
+                return;
+            }
             if (root.refCount > 0)
                 root.services = response.result || [];
         });

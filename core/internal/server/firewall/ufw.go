@@ -35,30 +35,32 @@ type ufwHelper interface {
 }
 
 type ufwRawState struct {
+	Status   string `json:"status"`
 	Added    string `json:"added"`
-	Apps     string `json:"apps"`
 	Defaults string `json:"defaults"`
 }
 
 type ufwBackend struct {
-	configDir  string
-	startHelp  func(context.Context) (ufwHelper, error)
-	hasIface   func(string) bool
-	mu         sync.Mutex
-	helper     ufwHelper
-	idleTimer  *time.Timer
-	expiresAt  time.Time
-	closed     bool
-	cancelAuth context.CancelFunc
-	notify     func()
-	watcher    *fsnotify.Watcher
-	watcherEnd sync.WaitGroup
+	configDir   string
+	defaultFile string
+	startHelp   func(context.Context) (ufwHelper, error)
+	hasIface    func(string) bool
+	mu          sync.Mutex
+	helper      ufwHelper
+	idleTimer   *time.Timer
+	expiresAt   time.Time
+	closed      bool
+	cancelAuth  context.CancelFunc
+	notify      func()
+	watcher     *fsnotify.Watcher
+	watcherEnd  sync.WaitGroup
 }
 
 func newUFWBackend() *ufwBackend {
 	return &ufwBackend{
-		configDir: ufwConfigDir,
-		startHelp: startProcessHelper,
+		configDir:   ufwConfigDir,
+		defaultFile: ufwDefaultFile,
+		startHelp:   startProcessHelper,
 		hasIface: func(name string) bool {
 			_, err := net.InterfaceByName(name)
 			return err == nil
@@ -105,12 +107,18 @@ func parseUFWEnabled(conf string) bool {
 }
 
 func (b *ufwBackend) Snapshot() (State, error) {
-	state := State{Backend: BackendUFW, Active: b.Running(), Zones: []Zone{}, Rules: []Rule{}, Warnings: []string{}}
+	state := State{Backend: BackendUFW, Zones: []Zone{}, Rules: []Rule{}, Warnings: []string{}}
+	var raw ufwRawState
+	err := b.call("state", nil, &raw)
+	if err == nil {
+		state.Active = parseUFWStatus(raw.Status)
+	} else {
+		state.Active = ufwConfEnabled(b.configDir)
+	}
 	if state.Active && b.hasIface("docker0") {
 		state.Warnings = append(state.Warnings, WarningDockerBypass)
 	}
 
-	raw, err := b.readRaw()
 	if errors.Is(err, errHelperGone) {
 		log.Warnf("[Firewall] ufw helper failed: %v", err)
 	}
@@ -128,19 +136,13 @@ func (b *ufwBackend) Snapshot() (State, error) {
 
 var errHelperLocked = errors.New("unlock the firewall first")
 
-func (b *ufwBackend) readRaw() (ufwRawState, error) {
-	var raw ufwRawState
-	err := b.call("state", nil, &raw)
-	return raw, err
-}
-
 func (b *ufwBackend) call(method string, params map[string]any, out any) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.helper == nil {
 		return errHelperLocked
 	}
-	if method != "state" && method != "status" && b.idleTimer != nil {
+	if !isReadMethod(method) && b.idleTimer != nil {
 		b.idleTimer.Reset(min(helperIdle, time.Until(b.expiresAt)))
 	}
 	err := b.helper.Call(method, params, out)
@@ -253,13 +255,13 @@ func (b *ufwBackend) RemoveZone(_ string) error {
 }
 
 func (b *ufwBackend) ListServices() ([]Service, error) {
-	raw, err := b.readRaw()
-	if err != nil {
+	var apps []string
+	if err := b.call("apps", nil, &apps); err != nil {
 		return nil, err
 	}
-	var services []Service
-	for _, app := range parseUFWApps(raw.Apps) {
-		services = append(services, Service{Name: app})
+	services := make([]Service, 0, len(apps))
+	for _, app := range apps {
+		services = append(services, Service{Name: app, Ports: []string{}})
 	}
 	return services, nil
 }
@@ -273,9 +275,21 @@ func (b *ufwBackend) Start(notify func()) error {
 	if err != nil {
 		return err
 	}
-	if err := watcher.Add(b.configDir); err != nil {
-		_ = watcher.Close()
-		return err
+	watched := map[string]bool{
+		filepath.Join(b.configDir, "ufw.conf"):    true,
+		filepath.Join(b.configDir, "user.rules"):  true,
+		filepath.Join(b.configDir, "user6.rules"): true,
+	}
+	dirs := []string{b.configDir}
+	if b.defaultFile != "" {
+		watched[b.defaultFile] = true
+		dirs = append(dirs, filepath.Dir(b.defaultFile))
+	}
+	for _, dir := range dirs {
+		if err := watcher.Add(dir); err != nil {
+			_ = watcher.Close()
+			return err
+		}
 	}
 	b.watcher = watcher
 	b.watcherEnd.Go(func() {
@@ -285,8 +299,7 @@ func (b *ufwBackend) Start(notify func()) error {
 				if !ok {
 					return
 				}
-				switch filepath.Base(event.Name) {
-				case "ufw.conf", "user.rules", "user6.rules":
+				if watched[event.Name] {
 					notify()
 				}
 			case _, ok := <-watcher.Errors:

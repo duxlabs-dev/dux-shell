@@ -240,16 +240,19 @@ Singleton {
         }
     }
 
+    // The server leaves these out of "all", so they must be named.
+    readonly property var explicitSubscriptions: ["mpris.command", "firewall"]
+
     function addSubscription(service) {
         if (activeSubscriptions.includes(service))
             return;
-        if (activeSubscriptions.includes("all") && service !== "mpris.command")
+        if (activeSubscriptions.includes("all") && !explicitSubscriptions.includes(service))
             return;
         subscribe([...activeSubscriptions, service]);
     }
 
     function removeSubscription(service) {
-        if (activeSubscriptions.includes("all") && service !== "mpris.command") {
+        if (activeSubscriptions.includes("all") && !explicitSubscriptions.includes(service)) {
             const allServices = ["network", "loginctl", "freedesktop", "gamma", "bluetooth", "brightness", "browser", "location"];
             const filtered = allServices.filter(s => s !== service);
             subscribe(filtered);

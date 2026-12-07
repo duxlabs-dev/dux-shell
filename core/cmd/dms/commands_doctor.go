@@ -2013,7 +2013,7 @@ func checkFirewall() []checkResult {
 	var running []string
 	hint := "Enable it with 'systemctl enable --now " + installed[0] + "'"
 	for _, name := range installed {
-		if !systemServiceActive(name) {
+		if getServiceState(name, false).active != "active" {
 			continue
 		}
 		if name == firewall.BackendUFW && !firewall.UFWEnabled() {
@@ -2031,13 +2031,6 @@ func checkFirewall() []checkResult {
 	default:
 		return []checkResult{{catOptionalFeatures, "Firewall", statusWarn, "Both " + strings.Join(running, " and ") + " running", "Run only one firewall manager; they overwrite each other's rules", url}}
 	}
-}
-
-func systemServiceActive(name string) bool {
-	if !utils.CommandExists("systemctl") {
-		return false
-	}
-	return exec.Command("systemctl", "is-active", "--quiet", name).Run() == nil
 }
 
 type serviceState struct {
@@ -2063,11 +2056,10 @@ func getServiceState(name string, userService bool) serviceState {
 
 	state := serviceState{exists: true, enabled: enabled}
 
-	if userService {
-		output, _ = exec.Command("systemctl", "--user", "is-active", name).Output()
-		if active := strings.TrimSpace(string(output)); active != "" && active != "unknown" {
-			state.active = active
-		}
+	args[len(args)-2] = "is-active"
+	output, _ = exec.Command("systemctl", args...).Output()
+	if active := strings.TrimSpace(string(output)); active != "" && active != "unknown" {
+		state.active = active
 	}
 
 	return state

@@ -200,8 +200,11 @@ func (b *systemBus) SetNMZone(iface, zone string) (bool, error) {
 	if settings["connection"] == nil {
 		return false, nil
 	}
-	delete(settings["ipv6"], "addresses")
-	delete(settings["ipv6"], "routes")
+	// NM ignores address-data and route-data when the deprecated keys come back with them.
+	for _, family := range []string{"ipv4", "ipv6"} {
+		delete(settings[family], "addresses")
+		delete(settings[family], "routes")
+	}
 	settings["connection"]["zone"] = dbus.MakeVariant(zone)
 	// Update writes the profile to disk, which an in-memory one must not end up on.
 	method := ".Update"
@@ -270,10 +273,7 @@ func (b *firewalldBackend) Snapshot() (State, error) {
 		return state, err
 	}
 
-	authorized, err := b.bus.Authorized(context.Background(), actionConfig, false)
-	if err != nil {
-		log.Warnf("[Firewall] polkit check failed: %v", err)
-	}
+	authorized := b.authorized()
 	state.Locked = !authorized
 	if authorized {
 		b.armRelock()
@@ -365,11 +365,16 @@ func (b *firewalldBackend) armRelock() {
 	b.relock = time.AfterFunc(relockPoll, b.checkRelock)
 }
 
-func (b *firewalldBackend) checkRelock() {
+func (b *firewalldBackend) authorized() bool {
 	authorized, err := b.bus.Authorized(context.Background(), actionConfig, false)
 	if err != nil {
 		log.Warnf("[Firewall] polkit check failed: %v", err)
 	}
+	return authorized
+}
+
+func (b *firewalldBackend) checkRelock() {
+	authorized := b.authorized()
 
 	b.mu.Lock()
 	b.relock = nil
@@ -403,6 +408,10 @@ func (b *firewalldBackend) authorize() error {
 	}
 	if !authorized {
 		return errors.New("not authorized")
+	}
+	// Without a kept authorization firewalld would open its own blocking prompt on every read.
+	if !b.authorized() {
+		return errors.New("the polkit policy for " + actionConfig + " keeps no authorization; set it to auth_admin_keep")
 	}
 	b.armRelock()
 	return nil
@@ -600,6 +609,50 @@ func (b *firewalldBackend) AddRule(zone string, spec RuleSpec) error {
 	return nil
 }
 
+// One authorization for the whole edit, since a policy without a kept one prompts per call.
+func (b *firewalldBackend) UpdateRule(zone, id string, spec RuleSpec) error {
+	if isManagedZone(zone) {
+		return fmt.Errorf("zone %s is managed by another program", zone)
+	}
+	if spec.Name != "" {
+		return errors.New("firewalld rules have no names")
+	}
+	old, err := itemFromID(id)
+	if err != nil {
+		return err
+	}
+	if err := b.authorizeWrite(); err != nil {
+		return err
+	}
+	current := Zone{Name: zone}
+	if err := b.readZone(&current); err != nil {
+		return err
+	}
+	index := slices.IndexFunc(current.Rules, func(r Rule) bool { return r.ID == id })
+	if index < 0 {
+		return errors.New("no such rule")
+	}
+	if _, err := current.Rules[index].spec(); err != nil {
+		return err
+	}
+
+	if err := b.applyItem(zone, old, false); err != nil {
+		return err
+	}
+	for _, item := range specItems(spec) {
+		if err = b.applyItem(zone, item, true); err != nil {
+			break
+		}
+	}
+	if err == nil {
+		return nil
+	}
+	if restoreErr := b.applyItem(zone, old, true); restoreErr != nil {
+		return fmt.Errorf("%w, and the old rule could not be restored: %v", err, restoreErr)
+	}
+	return err
+}
+
 func (b *firewalldBackend) RemoveRule(zone, id string) error {
 	if isManagedZone(zone) {
 		return fmt.Errorf("zone %s is managed by another program", zone)
@@ -753,11 +806,7 @@ func (b *firewalldBackend) RemoveZone(name string) error {
 }
 
 func (b *firewalldBackend) ListServices() ([]Service, error) {
-	authorized, err := b.bus.Authorized(context.Background(), actionConfig, false)
-	if err != nil {
-		return nil, err
-	}
-	if !authorized {
+	if !b.authorized() {
 		return nil, errHelperLocked
 	}
 
@@ -787,17 +836,17 @@ func (b *firewalldBackend) ListServices() ([]Service, error) {
 }
 
 func (b *firewalldBackend) servicePorts(name string) []string {
+	out := []string{}
 	var settings map[string]dbus.Variant
 	if err := b.bus.Call(firewalldPath, firewalldName+".getServiceSettings2", []any{name}, &settings); err != nil {
-		return nil
+		return out
 	}
 	var ports []firewalldPort
 	if value, ok := settings["ports"]; ok {
 		if err := value.Store(&ports); err != nil {
-			return nil
+			return out
 		}
 	}
-	out := make([]string, 0, len(ports))
 	for _, port := range ports {
 		out = append(out, port.Port+"/"+port.Proto)
 	}
