@@ -10626,6 +10626,22 @@
     "icon": "speaker"
   },
   {
+    "section": "osdBreakReminderEnabled",
+    "label": "Break reminder",
+    "tabIndex": 18,
+    "category": "On-screen displays",
+    "keywords": [
+      "break",
+      "displays",
+      "indicator",
+      "osd",
+      "popup",
+      "reminder",
+      "screen"
+    ],
+    "icon": "self_improvement"
+  },
+  {
     "section": "osdBrightnessEnabled",
     "label": "Brightness",
     "tabIndex": 18,
