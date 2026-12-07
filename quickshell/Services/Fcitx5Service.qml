@@ -14,40 +14,24 @@ Singleton {
     // No D-Bus event to check for IME changes, so use the system tray item to check
     readonly property var fcitxItem: findItem(SystemTray.items.values)
     readonly property bool capable: DMSService.isConnected && DMSService.capabilities.includes("fcitx5")
-    property bool daemonReachable: false
-    readonly property bool available: fcitxItem !== null || (capable && daemonReachable)
+    readonly property bool available: fcitxItem !== null
+    readonly property bool configurable: capable && DMSService.capabilities.includes("fcitx5.running")
     property string currentIM: ""
     readonly property string currentIMLabel: displayName(fcitxItem ? fcitxItem.tooltipTitle : "", currentIM)
     readonly property string trayIdentity: trayIdentityOf(fcitxItem)
-    readonly property bool editable: available && capable
-
-    Component.onCompleted: {
-        if (capable)
-            probe();
-    }
-
-    onCapableChanged: {
-        if (!capable) {
-            daemonReachable = false;
-            return;
-        }
-        probe();
-    }
 
     onTrayIdentityChanged: {
-        if (capable)
-            probe();
-        if (active && editable)
+        if (active && configurable)
             resolveTimer.restart();
     }
 
-    onEditableChanged: {
-        if (active && editable)
+    onConfigurableChanged: {
+        if (active && configurable)
             resolveTimer.restart();
     }
 
     onActiveChanged: {
-        if (active && editable)
+        if (active && configurable)
             resolveTimer.restart();
     }
 
@@ -102,15 +86,8 @@ Singleton {
         }, reload);
     }
 
-    function probe() {
-        request("currentIM", {}, (result, error) => {
-            if (!error)
-                root.daemonReachable = true;
-        }, true);
-    }
-
     function resolve() {
-        if (!active || !editable)
+        if (!active || !configurable)
             return;
         request("currentIM", {}, (result, error) => {
             const name = String(result?.name ?? "").trim();

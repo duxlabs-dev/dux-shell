@@ -92,7 +92,7 @@ const extract = name => {
 const calls = [];
 const root = {
     active: true,
-    editable: true,
+    configurable: true,
     currentIM: "",
     request(method, params, callback, quiet) {
         calls.push({ method, params, callback, quiet });
@@ -103,8 +103,8 @@ const scope = vm.createContext({
     get active() {
         return root.active;
     },
-    get editable() {
-        return root.editable;
+    get configurable() {
+        return root.configurable;
     },
     request: (...args) => root.request(...args)
 });
@@ -142,15 +142,15 @@ test("fcitx5: a missing or generic tooltip title falls back to the raw name", ()
     assert.equal(scope.displayName("  Keyboard - English (US)  ", "keyboard-us"), "English (US)");
 });
 
-test("fcitx5: no consumers or no editable backend means no request", () => {
+test("fcitx5: no consumers or no configurable backend means no request", () => {
     root.active = false;
-    root.editable = true;
+    root.configurable = true;
     root.currentIM = "pinyin";
     scope.resolve();
     assert.equal(calls.length, 0);
 
     root.active = true;
-    root.editable = false;
+    root.configurable = false;
     scope.resolve();
     assert.equal(calls.length, 0);
     assert.equal(root.currentIM, "pinyin");
@@ -158,7 +158,7 @@ test("fcitx5: no consumers or no editable backend means no request", () => {
 
 test("fcitx5: the resolved name is the trimmed currentIM result", () => {
     root.active = true;
-    root.editable = true;
+    root.configurable = true;
     root.currentIM = "keyboard-us";
     resolveWith({ name: "  pinyin\n" }, "");
     assert.equal(calls[0].method, "currentIM");
@@ -168,7 +168,7 @@ test("fcitx5: the resolved name is the trimmed currentIM result", () => {
 
 test("fcitx5: a failed or empty query leaves the last known name alone", () => {
     root.active = true;
-    root.editable = true;
+    root.configurable = true;
     root.currentIM = "pinyin";
     resolveWith(null, "boom");
     assert.equal(root.currentIM, "pinyin");

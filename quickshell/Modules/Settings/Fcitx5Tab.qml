@@ -15,7 +15,7 @@ Item {
     property var parentModal: null
 
     readonly property string globalUri: "fcitx://config/global"
-    readonly property bool editable: Fcitx5Service.editable
+    readonly property bool editable: Fcitx5Service.configurable
     readonly property var addonIcons: ({
             "0": "language",
             "3": "extension",
@@ -195,18 +195,22 @@ Item {
             if (addonModel.count > 0) {
                 for (let i = 0; i < addonModel.count; i++) {
                     const fresh = result.addons.find(addon => addon.uniqueName === addonModel.get(i).uniqueName);
-                    if (fresh)
-                        addonModel.setProperty(i, "addonEnabled", fresh.enabled);
+                    if (!fresh)
+                        continue;
+                    addonModel.setProperty(i, "addonEnabled", fresh.enabled);
+                    addonModel.setProperty(i, "loadedEnabled", fresh.loaded);
                 }
                 root.updateRestartPending();
                 return;
             }
-            const shown = result.addons.filter(addon => root.addonIcons[addon.category] !== undefined);
+            // disabling dbus would cut off this page
+            const shown = result.addons.filter(addon => root.addonIcons[addon.category] !== undefined && addon.uniqueName !== "dbus");
             shown.sort((a, b) => a.category !== b.category ? a.category - b.category : a.name.localeCompare(b.name));
             shown.forEach(addon => addonModel.append(Object.assign({}, addon, {
                     "addonEnabled": addon.enabled,
-                    "loadedEnabled": addon.enabled
+                    "loadedEnabled": addon.loaded
                 })));
+            root.updateRestartPending();
         });
     }
 
@@ -231,13 +235,7 @@ Item {
     }
 
     function restartFcitx5() {
-        Fcitx5Service.request("restart", null, (result, error) => {
-            if (error)
-                return;
-            for (let i = 0; i < addonModel.count; i++)
-                addonModel.setProperty(i, "loadedEnabled", addonModel.get(i).addonEnabled);
-            root.updateRestartPending();
-        });
+        Fcitx5Service.request("restart", null, () => root.load());
     }
 
     function loadLayouts() {
@@ -348,7 +346,7 @@ Item {
     SettingsPage {
         SettingsNoteRow {
             visible: !root.editable
-            text: I18n.tr("Update DMS to configure fcitx5 from here", "Tip displayed when dms core is too old for fcitx5")
+            text: Fcitx5Service.capable ? I18n.tr("fcitx5 is not running", "fcitx5 settings: shown when the fcitx5 daemon is not running") : I18n.tr("Update DMS to configure fcitx5 from here", "Tip displayed when dms core is too old for fcitx5")
         }
 
         SettingsDeferred {
