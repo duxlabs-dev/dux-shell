@@ -193,6 +193,10 @@ DPopout {
 
     customKeyboardFocus: anyModalOpen ? WlrKeyboardFocus.None : null
 
+    function focusInitial() {
+        contentLoader.item?.forceActiveFocus();
+    }
+
     onBackgroundClicked: close()
 
     onShouldBeVisibleChanged: {
@@ -203,7 +207,6 @@ DPopout {
             requestedScreenshotMode = "";
             expandedSection = pendingSection;
             pendingSection = "";
-            Qt.callLater(() => contentLoader.item?.forceActiveFocus());
             return;
         }
         Qt.callLater(() => {

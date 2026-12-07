@@ -10,15 +10,9 @@ DPopout {
 
     layerNamespace: "dms:notification-center-popout"
     contentHandlesKeys: true
-    onOpened: contentFocusTimer.restart()
 
-    Timer {
-        id: contentFocusTimer
-        interval: 0
-        onTriggered: {
-            if (root.shouldBeVisible)
-                root.contentLoader.item?.tab.forceActiveFocus();
-        }
+    function focusInitial() {
+        contentLoader.item?.tab.forceActiveFocus();
     }
 
     property bool notificationHistoryVisible: false

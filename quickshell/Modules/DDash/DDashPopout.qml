@@ -26,16 +26,6 @@ DPopout {
     sideBottomOverflow: dock.sideBottomOverflow
     sideBlurItem: contentLoader.item?.dockedBlurItem ?? null
     sideBlurRadius: surfaceRadius
-    onOpened: contentFocusTimer.restart()
-
-    Timer {
-        id: contentFocusTimer
-        interval: 0
-        onTriggered: {
-            if (root.shouldBeVisible)
-                root.contentLoader.item?.focusInitial();
-        }
-    }
 
     property bool dashVisible: false
     property var triggerScreen: null
