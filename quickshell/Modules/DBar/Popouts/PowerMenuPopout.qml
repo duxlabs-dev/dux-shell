@@ -22,10 +22,11 @@ DPopout {
         close();
     }
 
-    onOpened: Qt.callLater(() => {
-        contentLoader.item?.resetState();
+    function focusInitial() {
         contentLoader.item?.forceActiveFocus();
-    })
+    }
+
+    onOpened: Qt.callLater(() => contentLoader.item?.resetState())
 
     onPopoutClosed: contentLoader.item?.cancelHold()
 
