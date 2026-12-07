@@ -252,6 +252,16 @@ type fakeBus struct {
 	failOn      map[string]error
 	inUse       string
 	unloaded    []string
+	nmManaged   bool
+	nmZone      string
+}
+
+func (f *fakeBus) SetNMZone(_ string, zone string) (bool, error) {
+	f.calls = append(f.calls, "nm.setZone")
+	if f.nmManaged {
+		f.nmZone = zone
+	}
+	return f.nmManaged, nil
 }
 
 func (f *fakeBus) Running() bool { return f.running }
@@ -424,11 +434,19 @@ func TestSetInterfaceZone(t *testing.T) {
 		bus := &fakeBus{running: true, authorized: true}
 		require.NoError(t, (&firewalldBackend{bus: bus}).SetInterfaceZone("eno1", "public"))
 		assert.Equal(t, []string{
+			"nm.setZone",
 			firewalldConfig + ".getZoneOfInterface",
 			firewalldConfig + ".getZoneByName", firewalldConfigZone + ".removeInterface",
 			firewalldConfig + ".getZoneByName", firewalldConfigZone + ".addInterface",
 			firewalldZoneIface + ".changeZoneOfInterface",
 		}, bus.calls)
+	})
+
+	t.Run("a NetworkManager connection keeps the zone, not firewalld's config", func(t *testing.T) {
+		bus := &fakeBus{running: true, authorized: true, nmManaged: true}
+		require.NoError(t, (&firewalldBackend{bus: bus}).SetInterfaceZone("wlan0", "public"))
+		assert.Equal(t, "public", bus.nmZone)
+		assert.Equal(t, []string{"nm.setZone", firewalldZoneIface + ".changeZoneOfInterface"}, bus.calls)
 	})
 
 	t.Run("refuses managed zones before authorizing", func(t *testing.T) {
@@ -442,6 +460,7 @@ func TestSetInterfaceZone(t *testing.T) {
 		err := (&firewalldBackend{bus: bus}).SetInterfaceZone("eno1", "public")
 		assert.ErrorContains(t, err, "boom")
 		assert.Equal(t, []string{
+			"nm.setZone",
 			firewalldConfig + ".getZoneOfInterface",
 			firewalldConfig + ".getZoneByName", firewalldConfigZone + ".removeInterface",
 			firewalldConfig + ".getZoneByName", firewalldConfigZone + ".addInterface",

@@ -24,6 +24,13 @@ const (
 
 	actionConfig = firewalldName + ".config"
 
+	nmName         = "org.freedesktop.NetworkManager"
+	nmPath         = "/org/freedesktop/NetworkManager"
+	nmDeviceIface  = nmName + ".Device"
+	nmActiveIface  = nmName + ".Connection.Active"
+	nmSettingsConn = nmName + ".Settings.Connection"
+	nmNotManaged   = uint32(0x2 | 0x4 | 0x8) // generated, volatile, external
+
 	polkitName       = "org.freedesktop.PolicyKit1"
 	polkitPath       = "/org/freedesktop/PolicyKit1/Authority"
 	polkitCheckAuth  = "org.freedesktop.PolicyKit1.Authority.CheckAuthorization"
@@ -66,6 +73,7 @@ type firewalldBus interface {
 	Running() bool
 	Authorized(ctx context.Context, action string, interactive bool) (bool, error)
 	Call(path, method string, args []any, ret ...any) error
+	SetNMZone(iface, zone string) (bool, error)
 }
 
 type systemBus struct {
@@ -160,6 +168,51 @@ func (b *systemBus) Call(path, method string, args []any, ret ...any) error {
 		return nil
 	}
 	return call.Store(ret...)
+}
+
+func (b *systemBus) SetNMZone(iface, zone string) (bool, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), callTimeout)
+	defer cancel()
+
+	var device dbus.ObjectPath
+	if err := b.conn.Object(nmName, nmPath).CallWithContext(ctx, nmName+".GetDeviceByIpIface", 0, iface).Store(&device); err != nil {
+		return false, nil
+	}
+	var active dbus.ObjectPath
+	if err := b.nmProperty(ctx, device, nmDeviceIface, "ActiveConnection", &active); err != nil || active == "/" {
+		return false, nil
+	}
+	var connPath dbus.ObjectPath
+	if err := b.nmProperty(ctx, active, nmActiveIface, "Connection", &connPath); err != nil || connPath == "/" {
+		return false, nil
+	}
+	var flags uint32
+	if err := b.nmProperty(ctx, connPath, nmSettingsConn, "Flags", &flags); err != nil || flags&nmNotManaged != 0 {
+		return false, nil
+	}
+
+	conn := b.conn.Object(nmName, connPath)
+	var settings map[string]map[string]dbus.Variant
+	if err := conn.CallWithContext(ctx, nmSettingsConn+".GetSettings", 0).Store(&settings); err != nil {
+		return false, err
+	}
+	if settings["connection"] == nil {
+		return false, nil
+	}
+	settings["connection"]["zone"] = dbus.MakeVariant(zone)
+	if err := conn.CallWithContext(ctx, nmSettingsConn+".Update", 0, settings).Err; err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+func (b *systemBus) nmProperty(ctx context.Context, path dbus.ObjectPath, iface, name string, out any) error {
+	var value dbus.Variant
+	call := b.conn.Object(nmName, path).CallWithContext(ctx, "org.freedesktop.DBus.Properties.Get", 0, iface, name)
+	if err := call.Store(&value); err != nil {
+		return err
+	}
+	return value.Store(out)
 }
 
 type firewalldBackend struct {
@@ -445,6 +498,16 @@ func (b *firewalldBackend) SetInterfaceZone(iface, zone string) error {
 		return err
 	}
 
+	// NetworkManager reapplies connection.zone on every activation, so firewalld's own
+	// config must not hold such an interface.
+	handled, err := b.bus.SetNMZone(iface, zone)
+	if err != nil {
+		return err
+	}
+	if handled {
+		return b.changeRuntimeZone(iface, zone)
+	}
+
 	var previous string
 	if err := b.bus.Call(firewalldConfigPath, firewalldConfig+".getZoneOfInterface", []any{iface}, &previous); err != nil {
 		return err
@@ -455,6 +518,10 @@ func (b *firewalldBackend) SetInterfaceZone(iface, zone string) error {
 		}
 	}
 
+	return b.changeRuntimeZone(iface, zone)
+}
+
+func (b *firewalldBackend) changeRuntimeZone(iface, zone string) error {
 	err := b.bus.Call(firewalldPath, firewalldZoneIface+".changeZoneOfInterface", []any{zone, iface})
 	if err != nil {
 		return fmt.Errorf("saved, but not applied until firewalld reloads: %w", err)
