@@ -1653,18 +1653,26 @@ Singleton {
         return withAlpha(blended, Math.max(0.3, blended.a));
     }
 
-    property color widgetIconColor: {
-        if (typeof SettingsData === "undefined") {
-            return surfaceText;
-        }
-
-        switch (SettingsData.widgetColorMode) {
-        case "colorful":
-            return surfaceText;
-        case "default":
+    function widgetAccentColor(mode, customColor, fallback) {
+        switch (mode) {
+        case "primary":
+            return primary;
+        case "secondary":
+            return secondary;
+        case "tertiary":
+            return tertiary;
+        case "custom":
+            return safeColor(customColor, fallback);
         default:
-            return surfaceText;
+            return fallback;
         }
+    }
+
+    property color widgetIconColor: {
+        if (typeof SettingsData === "undefined")
+            return surfaceText;
+
+        return widgetAccentColor(SettingsData.widgetIconColor, SettingsData.widgetIconCustomColor, surfaceText);
     }
 
     property color widgetInactiveIconColor: withAlpha(widgetIconColor, 0.6)
@@ -1682,6 +1690,16 @@ Singleton {
             return surfaceText;
         }
     }
+
+    function widgetActiveColorOver(neutral) {
+        if (typeof SettingsData === "undefined")
+            return primary;
+
+        return widgetAccentColor(SettingsData.widgetActiveColor, SettingsData.widgetActiveCustomColor, neutral);
+    }
+
+    property color widgetActiveIconColor: widgetActiveColorOver(widgetIconColor)
+    property color widgetActiveTextColor: widgetActiveColorOver(widgetTextColor)
 
     function barIconSize(barThickness, offset, maximizeIcon, iconScale) {
         const defaultOffset = offset !== undefined ? offset : -6;

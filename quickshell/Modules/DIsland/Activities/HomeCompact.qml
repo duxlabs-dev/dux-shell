@@ -322,7 +322,7 @@ Item {
             if (!NetworkService.wifiAvailable || !NetworkService.networkAvailable)
                 return Theme.surfaceTextMedium;
             if (NetworkService.wifiToggling || NetworkService.isWifiConnecting || NetworkService.wifiConnected)
-                return Theme.primary;
+                return Theme.widgetActiveIconColor;
             if (!NetworkService.wifiEnabled)
                 return Theme.surfaceTextMedium;
             return Theme.surfaceText;
@@ -330,7 +330,7 @@ Item {
 
         if (!BluetoothService.available || !BluetoothService.enabled)
             return Theme.surfaceTextMedium;
-        return (BluetoothService.connected || BluetoothService.connecting) ? Theme.primary : Theme.surfaceText;
+        return (BluetoothService.connected || BluetoothService.connecting) ? Theme.widgetActiveIconColor : Theme.surfaceText;
     }
 
     function connectivityIconOpacity(type) {

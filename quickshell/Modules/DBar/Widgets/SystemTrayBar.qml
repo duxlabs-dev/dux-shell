@@ -563,7 +563,7 @@ BasePill {
                         anchors.centerIn: parent
                         name: root.toggleIconName()
                         size: root.trayIconSize
-                        color: Theme.widgetTextColor
+                        color: Theme.widgetIconColor
                     }
 
                     DRipple {
@@ -911,7 +911,7 @@ BasePill {
                         anchors.centerIn: parent
                         name: root.toggleIconName()
                         size: root.trayIconSize
-                        color: Theme.widgetTextColor
+                        color: Theme.widgetIconColor
                     }
 
                     DRipple {

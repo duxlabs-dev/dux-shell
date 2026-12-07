@@ -255,7 +255,7 @@ BasePill {
             anchors.centerIn: parent
             name: parent.iconName
             size: 12 * root.contentScale
-            color: root.contentColor
+            color: Theme.widgetIconColor
         }
     }
 
