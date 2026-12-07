@@ -257,7 +257,7 @@ QtObject {
 
     property Connections breakConnection: Connections {
         target: BreakReminderService
-        enabled: root.enabled
+        enabled: root.enabled && SettingsData.osdBreakReminderEnabled
 
         function onWarningShown() {
             root.breakRunning = true;
