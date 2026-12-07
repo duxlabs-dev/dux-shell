@@ -334,7 +334,7 @@ Item {
     SpringMotion {
         id: shiftMotion
         // Critically damped: no overshoot, so shiftPad bounds the surface width.
-        readonly property var _spring: Theme.springPreset("defaultEffects", Theme.notificationStackShiftDuration)
+        readonly property var _spring: Theme.springPreset("defaultEffects")
         reducedMotion: !NotificationMetrics.animationsEnabled
         stiffness: _spring.stiffness
         damping: _spring.damping
@@ -514,7 +514,7 @@ Item {
         return edgeMargin("right");
     }
 
-    function getContentX() {
+    function getContentX(shiftX = screenShiftX) {
         if (!screen)
             return 0;
 
@@ -523,10 +523,10 @@ Item {
         const barRight = getRightMargin();
 
         if (isCenterPosition)
-            return Theme.snap((screen.width - alignedWidth) / 2 + screenShiftX, dpr);
+            return Theme.snap((screen.width - alignedWidth) / 2 + shiftX, dpr);
         if (popupPos === SettingsData.Position.Left || popupPos === SettingsData.Position.Bottom)
-            return Theme.snap(barLeft + screenShiftX, dpr);
-        return Theme.snap(screen.width - alignedWidth - barRight + screenShiftX, dpr);
+            return Theme.snap(barLeft + shiftX, dpr);
+        return Theme.snap(screen.width - alignedWidth - barRight + shiftX, dpr);
     }
 
     function getAllocatedContentY() {

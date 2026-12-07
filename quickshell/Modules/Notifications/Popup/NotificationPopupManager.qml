@@ -380,14 +380,15 @@ DIdleSurface {
         const p = stack[0];
         if (!p)
             return none;
-        const x = p.getContentX() - p.screenShiftX;
+        const x = p.getContentX(0);
         const base = p._topEdgeBase();
         const height = stack.reduce((sum, w) => sum + _popupHeight(w), 0) - popupSpacing;
         if (r.x >= x + p.alignedWidth || r.x + r.width <= x || r.y >= base + height)
             return none;
         const seam = _seamsToPopout(r, x, p.alignedWidth);
         // Connected chrome merges shapes closer than a fillet.
-        const gap = seam ? 0 : Theme.popupDistance + (notificationConnectedMode ? Theme.px(Theme.connectedCornerRadius, dpr) : 0);
+        const apart = Theme.popupDistance + (notificationConnectedMode ? Theme.px(Theme.connectedCornerRadius, dpr) : 0);
+        const gap = seam ? 0 : apart;
         const offset = Math.max(0, Math.round(r.y + r.height + gap - base));
         if (base + offset + height <= modelData.height - _frameEdgeInset("bottom"))
             return {
@@ -396,7 +397,7 @@ DIdleSurface {
                 edge: r.y + r.height,
                 dx: 0
             };
-        const dx = stackLeft ? r.x + r.width + Theme.popupDistance - x : r.x - Theme.popupDistance - (x + p.alignedWidth);
+        const dx = stackLeft ? r.x + r.width + apart - x : r.x - apart - (x + p.alignedWidth);
         if (x + dx < p.edgeMargin("left") || x + dx + p.alignedWidth > modelData.width - p.edgeMargin("right"))
             return none;
         return {
