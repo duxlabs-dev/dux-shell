@@ -16,6 +16,7 @@ DPopout {
     triggerWidth: 40
     positioning: ""
     shouldBeVisible: false
+    contentHandlesKeys: true
 
     onBackgroundClicked: {
         contentLoader.item?.cancelHold();
