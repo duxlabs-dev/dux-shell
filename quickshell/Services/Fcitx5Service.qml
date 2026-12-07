@@ -19,6 +19,7 @@ Singleton {
     property string currentIM: ""
     readonly property string currentIMLabel: displayName(fcitxItem ? fcitxItem.tooltipTitle : "", currentIM)
     readonly property string currentIMShort: shortName(currentIM)
+    readonly property string currentIMIcon: TrayMenuManager.iconSourceFor(fcitxItem)
     readonly property string trayIdentity: trayIdentityOf(fcitxItem)
 
     onTrayIdentityChanged: {

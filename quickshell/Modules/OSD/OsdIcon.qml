@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Widgets
 import qs.Common
 import qs.DCommon.Widgets
 
@@ -6,6 +7,8 @@ Loader {
     id: root
 
     property string iconName: ""
+    property string iconSource: ""
+    readonly property bool hasImage: iconSource !== ""
     property string label: ""
     property color iconColor: Theme.onSecondaryContainer
     property color backgroundColor: Theme.secondaryContainer
@@ -20,7 +23,7 @@ Loader {
 
     width: Theme.buttonHeightS
     height: width
-    sourceComponent: interactive ? action : indicator
+    sourceComponent: interactive ? action : hasImage ? imageIndicator : indicator
 
     Component {
         id: action
@@ -50,6 +53,39 @@ Loader {
                 size: root.glyphSize
                 color: root.available ? root.iconColor : Theme.onSurface_38
                 filled: root.filled
+            }
+        }
+    }
+
+    Component {
+        id: imageIndicator
+
+        Rectangle {
+            radius: Theme.fullRadius(width, height)
+            color: !root.tonal ? "transparent" : root.available ? root.backgroundColor : Theme.onSurface_12
+
+            IconImage {
+                id: imageIcon
+
+                anchors.centerIn: parent
+                width: root.glyphSize
+                height: root.glyphSize
+                source: root.iconSource
+                asynchronous: true
+                // Pixmap-backed items get a new URL on every icon update; keep the old frame instead of flashing the fallback.
+                backer.retainWhileLoading: true
+                smooth: true
+                mipmap: true
+                visible: status === Image.Ready
+            }
+
+            DIcon {
+                anchors.centerIn: parent
+                name: root.iconName
+                size: root.glyphSize
+                color: root.available ? root.iconColor : Theme.onSurface_38
+                filled: root.filled
+                visible: !imageIcon.visible
             }
         }
     }

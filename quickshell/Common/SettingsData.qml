@@ -1277,6 +1277,7 @@ Singleton {
     property bool osdKeyboardLayoutEnabled: Spec.SPEC.osdKeyboardLayoutEnabled.def
     property bool osdInputMethodEnabled: Spec.SPEC.osdInputMethodEnabled.def
     property bool hideFcitx5TrayIcon: Spec.SPEC.hideFcitx5TrayIcon.def
+    property bool osdInputMethodUseIMIcon: Spec.SPEC.osdInputMethodUseIMIcon.def
     property bool osdTouchpadEnabled: Spec.SPEC.osdTouchpadEnabled.def
     property bool osdAirplaneModeEnabled: Spec.SPEC.osdAirplaneModeEnabled.def
     property bool osdPowerProfileEnabled: Spec.SPEC.osdPowerProfileEnabled.def
