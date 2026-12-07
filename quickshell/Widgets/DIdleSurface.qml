@@ -37,7 +37,7 @@ PanelWindow {
     property bool compactWhenIdle: false
     // Without render control an inputOnly window still renders, on its own thread and buffers.
     // Hyprland focuses an OnDemand layer only as it maps, and shows its old geometry for a frame.
-    readonly property bool boundsSupported: "inputOnly" in root && Quickshell.renderControl === true && !CompositorService.isHyprland
+    readonly property bool boundsSupported: Quickshell.renderControl === true && !CompositorService.isHyprland
     readonly property bool idleSupported: keepMapped && boundsSupported
 
     property bool _mapped: true

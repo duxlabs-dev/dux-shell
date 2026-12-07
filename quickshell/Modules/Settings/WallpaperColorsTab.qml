@@ -1928,13 +1928,11 @@ Column {
             tags: ["render", "control", "cache", "startup", "performance"]
             title: I18n.tr("Performance")
             settingKey: "shellPerformance"
-            visible: "renderControl" in Quickshell
 
             SettingsToggleRow {
                 // dms turns this off for the runtime at launch
                 readonly property bool launchedEnabled: Quickshell.env("QS_DISABLE_RENDER_CONTROL") === null
 
-                visible: "renderControl" in Quickshell
                 tab: "theme"
                 tags: ["render", "control", "damage", "gpu", "vram", "memory", "performance"]
                 settingKey: "renderControlEnabled"
@@ -1948,7 +1946,6 @@ Column {
                 // dms turns this off for the runtime at launch
                 readonly property bool launchedEnabled: Quickshell.env("QS_DISABLE_DISK_CACHE") === null
 
-                visible: "renderControl" in Quickshell
                 tab: "theme"
                 tags: ["cache", "qml", "startup", "start", "disk", "performance"]
                 settingKey: "qmlCacheEnabled"

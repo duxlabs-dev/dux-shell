@@ -41,7 +41,7 @@ all: build
 
 # QTBASE=1 builds the quickshell runtime from the dux-qt-base submodule and embeds it in dms as libdux-qt-base.so,
 # which `dms qs` dlopens. With the default QTBASE=0, `dms qs` dlopens an installed libdux-qt-base.so.0
-# (next to dms or in the system library dirs, e.g. a dux-qt-base package). `dms run --qs-child` runs upstream qs instead.
+# (next to dms or in the system library dirs, e.g. a dux-qt-base package).
 QTBASE ?= 0
 QTBASE_SRC ?= ../dux-qt-base
 QTBASE_BUILD ?= build/dux-qt-base

@@ -92,14 +92,13 @@ Scope {
                 readonly property var launcherContent: useSpotlightStyle ? spotlightLauncherLoader.item : fullLauncherLoader.item
                 readonly property bool spotlightShown: shouldShowSpotlight || (niriOverviewScope.isClosing && isSpotlightScreen)
                 readonly property string searchText: launcherContent?.searchField?.text ?? ""
-                readonly property bool hasFocusOnMap: "focusOnMap" in WlrLayershell
-                readonly property bool typeInOverview: hasFocusOnMap && NiriService.supports("type-in-overview") && CompositorService.niriWindowRulesIncluded
+                readonly property bool typeInOverview: NiriService.supports("type-in-overview") && CompositorService.niriWindowRulesIncluded
 
                 function releaseIdleKeyboardFocus() {
                     if (!typeInOverview || spotlightShown || searchText)
                         return;
                     if (launcherContent?.searchField?.Window.active)
-                        WlrLayershell.releaseKeyboardFocus?.();
+                        WlrLayershell.releaseKeyboardFocus();
                 }
 
                 function handleOverviewKey(event) {
@@ -227,7 +226,7 @@ Scope {
                     if (!isActiveScreen)
                         return;
                     if (launcherContent?.searchField?.Window.active)
-                        WlrLayershell.releaseKeyboardFocus?.();
+                        WlrLayershell.releaseKeyboardFocus();
                     Qt.callLater(() => launcherContent?.searchField?.forceActiveFocus());
                 }
 

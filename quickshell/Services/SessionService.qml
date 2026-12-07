@@ -326,6 +326,15 @@ printf 'uwsm=%s\nelogind=%s\nloginctl=%s\nsystemctl=%s\nusermgr=%s\nhibernate=%s
         });
     }
 
+    function spawnApp(command, workingDirectory, environment) {
+        Quickshell.execDetached({
+            command,
+            workingDirectory,
+            environment,
+            xdgActivation: true
+        });
+    }
+
     function launchDesktopEntry(desktopEntry, useNvidia, args) {
         if (!desktopEntry || !desktopEntry.command)
             return;
@@ -356,32 +365,20 @@ printf 'uwsm=%s\nelogind=%s\nloginctl=%s\nsystemctl=%s\nusermgr=%s\nhibernate=%s
             const terminal = SessionData.resolveTerminal() || "xterm";
             const escapedCmd = cmd.map(arg => escapeShellArg(arg)).join(" ");
             const shellCmd = prefix.length > 0 ? `${prefix} ${escapedCmd}` : escapedCmd;
-            Quickshell.execDetached({
-                command: [terminal, "-e", "sh", "-c", shellCmd],
-                workingDirectory: workDir,
-                environment: finalEnv
-            });
+            spawnApp([terminal, "-e", "sh", "-c", shellCmd], workDir, finalEnv);
             return;
         }
 
         if (prefix.length > 0 && needsShellExecution(prefix)) {
             const escapedCmd = cmd.map(arg => escapeShellArg(arg)).join(" ");
-            Quickshell.execDetached({
-                command: ["sh", "-c", `${prefix} ${escapedCmd}`],
-                workingDirectory: workDir,
-                environment: finalEnv
-            });
+            spawnApp(["sh", "-c", `${prefix} ${escapedCmd}`], workDir, finalEnv);
             return;
         }
 
         if (prefix.length > 0)
             cmd = LaunchUnit.prefixArgs(prefix, desktopEntry.id, LaunchUnit.randomSuffix()).concat(cmd);
 
-        Quickshell.execDetached({
-            command: cmd,
-            workingDirectory: workDir,
-            environment: finalEnv
-        });
+        spawnApp(cmd, workDir, finalEnv);
     }
 
     function launchDesktopAction(desktopEntry, action, useNvidia) {
@@ -405,22 +402,14 @@ printf 'uwsm=%s\nelogind=%s\nloginctl=%s\nsystemctl=%s\nusermgr=%s\nhibernate=%s
 
         if (prefix.length > 0 && needsShellExecution(prefix)) {
             const escapedCmd = cmd.map(arg => escapeShellArg(arg)).join(" ");
-            Quickshell.execDetached({
-                command: ["sh", "-c", `${prefix} ${escapedCmd}`],
-                workingDirectory: workDir,
-                environment: finalEnv
-            });
+            spawnApp(["sh", "-c", `${prefix} ${escapedCmd}`], workDir, finalEnv);
             return;
         }
 
         if (prefix.length > 0)
             cmd = LaunchUnit.prefixArgs(prefix, desktopEntry.id, LaunchUnit.randomSuffix()).concat(cmd);
 
-        Quickshell.execDetached({
-            command: cmd,
-            workingDirectory: workDir,
-            environment: finalEnv
-        });
+        spawnApp(cmd, workDir, finalEnv);
     }
 
     // * Session management
