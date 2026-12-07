@@ -558,7 +558,7 @@ Item {
             shown: root.restartPending
 
             DFab {
-                text: I18n.tr("Restart")
+                text: I18n.tr("Restart", "fcitx5 settings: restart fcitx5 to apply addon changes")
                 iconName: "restart_alt"
                 onClicked: root.restartFcitx5()
             }
