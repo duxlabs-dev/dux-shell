@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import qs.Common
 import qs.Services
 import qs.DCommon.Common as DCommon
+import qs.DCommon.FileBrowser
 import qs.DCommon.Widgets
 import qs.Widgets
 
@@ -118,7 +119,7 @@ Item {
             return 0;
         switch (menuItem.type) {
         case "separator":
-            return Theme.spacingXS + Theme.dividerWidth;
+            return FileBrowserMetrics.menuDividerHeight;
         case "component":
             return menuItem.height ?? 0;
         default:
@@ -486,11 +487,9 @@ Item {
                                     sourceComponent: menuItemDelegate.modelData.component ?? null
                                 }
 
-                                DDivider {
+                                FileMenuDivider {
                                     visible: menuItemDelegate.isSeparator
                                     anchors.centerIn: parent
-                                    inset: Theme.spacingS
-                                    color: Theme.outlineHeavy
                                 }
 
                                 Rectangle {
