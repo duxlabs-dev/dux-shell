@@ -194,11 +194,12 @@ func newRequestMux(readiness *systemd.Readiness) *ipc.Mux {
 	}))
 
 	mux.HandlePrefix("firewall.", requestHandler(func(conn *ipc.ConnWriter, req ipc.Request) {
-		mgr := currentFirewallManager()
+		mgr := beginFirewallRequest()
 		if mgr == nil {
 			conn.RespondError(req.ID, "firewall not available")
 			return
 		}
+		defer endFirewallRequest()
 		firewall.HandleRequest(conn, req, mgr)
 	}))
 

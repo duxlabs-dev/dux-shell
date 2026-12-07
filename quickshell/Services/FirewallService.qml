@@ -10,7 +10,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("FirewallService")
 
-    readonly property bool available: DMSService.isConnected && DMSService.apiVersion >= 41 && DMSService.capabilities.includes("firewall")
+    readonly property bool available: DMSService.isConnected && DMSService.apiVersion >= 47 && DMSService.capabilities.includes("firewall")
 
     property int refCount: 0
 
@@ -25,7 +25,8 @@ Singleton {
     property var rules: []
     property var warnings: []
     property string stateError: ""
-    property bool busy: false
+    property int pending: 0
+    readonly property bool busy: pending > 0
 
     property var services: []
     property bool servicesLoading: false
@@ -72,10 +73,10 @@ Singleton {
     }
 
     function sendAction(method, params, callback) {
-        busy = true;
+        pending++;
         // Long timeout: wait for 5 minutes, same as polkit prompt expiry time
         DMSService.sendRequest(method, params, response => {
-            busy = false;
+            pending--;
             if (response.error) {
                 root.log.warn(method + " failed: " + response.error);
                 ToastService.showError(I18n.tr("Firewall action failed", "toast title when a firewall change is rejected"), response.error);

@@ -29,6 +29,7 @@ const (
 	nmDeviceIface  = nmName + ".Device"
 	nmActiveIface  = nmName + ".Connection.Active"
 	nmSettingsConn = nmName + ".Settings.Connection"
+	nmUnsaved      = uint32(0x1)
 	nmNotManaged   = uint32(0x2 | 0x4 | 0x8) // generated, volatile, external
 
 	polkitName       = "org.freedesktop.PolicyKit1"
@@ -199,8 +200,15 @@ func (b *systemBus) SetNMZone(iface, zone string) (bool, error) {
 	if settings["connection"] == nil {
 		return false, nil
 	}
+	delete(settings["ipv6"], "addresses")
+	delete(settings["ipv6"], "routes")
 	settings["connection"]["zone"] = dbus.MakeVariant(zone)
-	if err := conn.CallWithContext(ctx, nmSettingsConn+".Update", 0, settings).Err; err != nil {
+	// Update writes the profile to disk, which an in-memory one must not end up on.
+	method := ".Update"
+	if flags&nmUnsaved != 0 {
+		method = ".UpdateUnsaved"
+	}
+	if err := conn.CallWithContext(ctx, nmSettingsConn+method, 0, settings).Err; err != nil {
 		return false, err
 	}
 	return true, nil
@@ -219,11 +227,13 @@ type firewalldBackend struct {
 	bus  firewalldBus
 	conn *dbus.Conn
 
-	mu         sync.Mutex
-	notify     func()
-	relock     *time.Timer
-	closed     bool
-	cancelAuth context.CancelFunc
+	mu          sync.Mutex
+	notify      func()
+	relock      *time.Timer
+	closed      bool
+	cancelAuth  context.CancelFunc
+	services    []Service
+	servicesGen uint64
 
 	signals chan *dbus.Signal
 	stop    chan struct{}
@@ -505,6 +515,9 @@ func (b *firewalldBackend) SetInterfaceZone(iface, zone string) error {
 		return err
 	}
 	if handled {
+		if err := b.leavePermanentZone(iface); err != nil {
+			return err
+		}
 		return b.changeRuntimeZone(iface, zone)
 	}
 
@@ -527,6 +540,17 @@ func (b *firewalldBackend) changeRuntimeZone(iface, zone string) error {
 		return fmt.Errorf("saved, but not applied until firewalld reloads: %w", err)
 	}
 	return nil
+}
+
+func (b *firewalldBackend) leavePermanentZone(iface string) error {
+	var previous string
+	if err := b.bus.Call(firewalldConfigPath, firewalldConfig+".getZoneOfInterface", []any{iface}, &previous); err != nil {
+		return err
+	}
+	if previous == "" {
+		return nil
+	}
+	return b.changePermanentInterface(previous, iface, "remove", "NOT_ENABLED")
 }
 
 // An interface can sit in only one permanent zone, so it has to leave the old one first.
@@ -737,6 +761,13 @@ func (b *firewalldBackend) ListServices() ([]Service, error) {
 		return nil, errHelperLocked
 	}
 
+	b.mu.Lock()
+	cached, gen := b.services, b.servicesGen
+	b.mu.Unlock()
+	if cached != nil {
+		return cached, nil
+	}
+
 	var names []string
 	if err := b.bus.Call(firewalldPath, firewalldName+".listServices", nil, &names); err != nil {
 		return nil, err
@@ -747,6 +778,11 @@ func (b *firewalldBackend) ListServices() ([]Service, error) {
 	for _, name := range names {
 		services = append(services, Service{Name: name, Ports: b.servicePorts(name)})
 	}
+	b.mu.Lock()
+	if b.notify != nil && b.servicesGen == gen {
+		b.services = services
+	}
+	b.mu.Unlock()
 	return services, nil
 }
 
@@ -819,6 +855,9 @@ func (b *firewalldBackend) Start(notify func()) error {
 					return
 				}
 				if isFirewalldSignal(sig) {
+					if sig.Name == firewalldName+".Reloaded" || sig.Name == dbusDaemonIface+".NameOwnerChanged" {
+						b.dropServiceCache()
+					}
 					notify()
 				}
 			}
@@ -827,8 +866,18 @@ func (b *firewalldBackend) Start(notify func()) error {
 	return nil
 }
 
+// Service definitions only change on reload or when firewalld restarts.
+func (b *firewalldBackend) dropServiceCache() {
+	b.mu.Lock()
+	b.services = nil
+	b.servicesGen++
+	b.mu.Unlock()
+}
+
 func (b *firewalldBackend) Close() {
 	b.mu.Lock()
+	b.services = nil
+	b.servicesGen++
 	if b.relock != nil {
 		b.relock.Stop()
 		b.relock = nil

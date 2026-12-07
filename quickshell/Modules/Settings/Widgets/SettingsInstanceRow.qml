@@ -64,7 +64,7 @@ SettingsRow {
         visible: root.defaultVisible
         enabled: root.defaultEnabled
         iconName: "check_circle"
-        tooltipText: I18n.tr("Set as default", "button, makes this firewall zone the default one")
+        tooltipText: I18n.tr("Set as default", "button, makes this settings row the default row")
         onClicked: root.defaultRequested()
     }
 }

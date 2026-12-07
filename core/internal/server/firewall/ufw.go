@@ -76,12 +76,19 @@ func (b *ufwBackend) Running() bool {
 	if err := b.call("status", nil, &status); err == nil {
 		return parseUFWStatus(status)
 	}
-	data, err := os.ReadFile(filepath.Join(b.configDir, "ufw.conf"))
+	return ufwConfEnabled(b.configDir)
+}
+
+func ufwConfEnabled(dir string) bool {
+	data, err := os.ReadFile(filepath.Join(dir, "ufw.conf"))
 	if err != nil {
 		return false
 	}
 	return parseUFWEnabled(string(data))
 }
+
+// UFWEnabled reports ENABLED=yes in ufw.conf. ufw.service exits cleanly without loading rules when it is no.
+func UFWEnabled() bool { return ufwConfEnabled(ufwConfigDir) }
 
 func parseUFWStatus(status string) bool {
 	return strings.HasPrefix(strings.TrimSpace(status), "Status: active")

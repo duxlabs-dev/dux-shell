@@ -130,7 +130,7 @@ Item {
                 visible: root.isService
                 text: I18n.tr("Service", "firewall rule target type")
                 enableFuzzySearch: true
-                popupWidth: Math.round(root.width * 0.6)
+                popupWidth: Theme.fieldDefaultWidth + Theme.spacingXL * 2
                 emptyText: FirewallService.servicesLoading ? I18n.tr("Loading...") : ""
                 options: root.serviceLabels
                 optionValues: FirewallService.services.map(s => s.name)

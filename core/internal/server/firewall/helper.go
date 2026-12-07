@@ -12,7 +12,10 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
+
+const helperCallTimeout = 30 * time.Second
 
 var errHelperGone = errors.New("firewall helper exited")
 
@@ -124,7 +127,8 @@ func (h *Helper) addRule(params map[string]any) (any, error) {
 	return true, nil
 }
 
-// ufw uses the first matching rule and appends new ones, so an edit must keep the rule's position.
+// ufw uses the first matching rule and appends new ones, so an edit keeps the rule's position.
+// Insert positions are only valid between IPv4 rules, so an edit touching IPv6 is appended.
 func (h *Helper) updateRule(id string, params map[string]any) (any, error) {
 	spec, err := h.checkedSpec(params)
 	if err != nil {
@@ -151,11 +155,7 @@ func (h *Helper) updateRule(id string, params map[string]any) (any, error) {
 		return true, nil
 	}
 
-	args := spec.ufwArgs()
-	if addr, err := parseSource(old.Source); err != nil || !addr.Is6() {
-		args = append([]string{"insert", strconv.Itoa(index + 1)}, args...)
-	}
-	if _, err := h.run(args...); err != nil {
+	if _, err := h.run(insertArgs(index, old, spec)...); err != nil {
 		return nil, err
 	}
 	deleteArgs, err := ufwDeleteArgs(id)
@@ -167,6 +167,19 @@ func (h *Helper) updateRule(id string, params map[string]any) (any, error) {
 		return nil, err
 	}
 	return true, nil
+}
+
+func insertArgs(index int, old, spec RuleSpec) []string {
+	args := spec.ufwArgs()
+	if isIPv6Source(old.Source) || isIPv6Source(spec.Source) {
+		return args
+	}
+	return append([]string{"insert", strconv.Itoa(index + 1)}, args...)
+}
+
+func isIPv6Source(source string) bool {
+	addr, err := parseSource(source)
+	return err == nil && addr.Is6()
 }
 
 func (h *Helper) deleteRule(spec string) (any, error) {
@@ -246,11 +259,12 @@ func splitQuoted(value string) ([]string, error) {
 }
 
 type processHelper struct {
-	cmd    *exec.Cmd
-	stdin  io.WriteCloser
-	stdout io.ReadCloser
-	lines  *bufio.Scanner
-	nextID int
+	cmd     *exec.Cmd
+	stdin   io.WriteCloser
+	stdout  io.ReadCloser
+	lines   *bufio.Scanner
+	nextID  int
+	timeout time.Duration
 }
 
 func startProcessHelper(ctx context.Context) (ufwHelper, error) {
@@ -282,6 +296,7 @@ func startProcessHelper(ctx context.Context) (ufwHelper, error) {
 
 	err = helper.Call("ping", nil, nil)
 	if err == nil {
+		helper.timeout = helperCallTimeout
 		return helper, nil
 	}
 	_ = stdin.Close()
@@ -311,6 +326,14 @@ func (h *processHelper) Call(method string, params map[string]any, out any) erro
 	if _, err := h.stdin.Write(append(request, '\n')); err != nil {
 		return errHelperGone
 	}
+	// A write waits as long as ufw takes, since giving up would leave its outcome unknown.
+	var deadline time.Time
+	if h.timeout > 0 && (method == "state" || method == "status") {
+		deadline = time.Now().Add(h.timeout)
+	}
+	if f, ok := h.stdout.(interface{ SetReadDeadline(time.Time) error }); ok {
+		_ = f.SetReadDeadline(deadline)
+	}
 	if !h.lines.Scan() {
 		return errHelperGone
 	}
@@ -337,6 +360,9 @@ func (h *processHelper) Call(method string, params map[string]any, out any) erro
 
 func (h *processHelper) Close() {
 	_ = h.stdin.Close()
+	if f, ok := h.stdout.(interface{ SetReadDeadline(time.Time) error }); ok {
+		_ = f.SetReadDeadline(time.Time{})
+	}
 	go func() {
 		_, _ = io.Copy(io.Discard, h.stdout)
 		_ = h.cmd.Wait()

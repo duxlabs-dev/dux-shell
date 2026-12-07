@@ -7,8 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/duxlabs-dev/dux-go/qtbase"
-	"github.com/duxlabs-dev/dux-shell/core/internal/qtbaseembed"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -19,6 +17,9 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/duxlabs-dev/dux-go/qtbase"
+	"github.com/duxlabs-dev/dux-shell/core/internal/qtbaseembed"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/duxlabs-dev/dux-shell/core/internal/blur"
@@ -2010,15 +2011,21 @@ func checkFirewall() []checkResult {
 	}
 
 	var running []string
+	hint := "Enable it with 'systemctl enable --now " + installed[0] + "'"
 	for _, name := range installed {
-		if systemServiceActive(name) {
-			running = append(running, name)
+		if !systemServiceActive(name) {
+			continue
 		}
+		if name == firewall.BackendUFW && !firewall.UFWEnabled() {
+			hint = "Enable it with 'sudo ufw enable'"
+			continue
+		}
+		running = append(running, name)
 	}
 
 	switch len(running) {
 	case 0:
-		return []checkResult{{catOptionalFeatures, "Firewall", statusWarn, strings.Join(installed, ", ") + " installed but not running", "Enable it with 'systemctl enable --now " + installed[0] + "'", url}}
+		return []checkResult{{catOptionalFeatures, "Firewall", statusWarn, strings.Join(installed, ", ") + " installed but not running", hint, url}}
 	case 1:
 		return []checkResult{{catOptionalFeatures, "Firewall", statusOK, running[0], "", url}}
 	default:

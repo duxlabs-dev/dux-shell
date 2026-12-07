@@ -213,6 +213,9 @@ func TestHelperUpdateRuleKeepsPosition(t *testing.T) {
 		{"an action change on a service rewrites it in place", "allow OpenSSH",
 			map[string]any{"kind": "service", "action": "drop", "target": "OpenSSH", "proto": "tcp"}, false,
 			[][]string{{"deny", "OpenSSH"}}},
+		{"a comment-only change rewrites it in place", "allow 22/tcp",
+			map[string]any{"kind": "port", "action": "allow", "target": "22", "proto": "tcp", "name": "ssh"}, false,
+			[][]string{{"allow", "22/tcp", "comment", "ssh"}}},
 		{"a new target is inserted where the old rule was", "allow 53",
 			map[string]any{"kind": "port", "action": "allow", "target": "54", "proto": "udp"}, false,
 			[][]string{{"insert", "3", "allow", "54/udp"}, {"--force", "delete", "allow", "53"}}},
@@ -446,7 +449,12 @@ func TestSetInterfaceZone(t *testing.T) {
 		bus := &fakeBus{running: true, authorized: true, nmManaged: true}
 		require.NoError(t, (&firewalldBackend{bus: bus}).SetInterfaceZone("wlan0", "public"))
 		assert.Equal(t, "public", bus.nmZone)
-		assert.Equal(t, []string{"nm.setZone", firewalldZoneIface + ".changeZoneOfInterface"}, bus.calls)
+		assert.Equal(t, []string{
+			"nm.setZone",
+			firewalldConfig + ".getZoneOfInterface",
+			firewalldConfig + ".getZoneByName", firewalldConfigZone + ".removeInterface",
+			firewalldZoneIface + ".changeZoneOfInterface",
+		}, bus.calls)
 	})
 
 	t.Run("refuses managed zones before authorizing", func(t *testing.T) {

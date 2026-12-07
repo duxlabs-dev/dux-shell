@@ -205,7 +205,7 @@ Item {
                 iconBox: true
                 iconColor: root.statusColor
                 title: I18n.tr("Firewall")
-                subtitle: FirewallService.active ? I18n.tr("%1 is active", "firewall status, %1 is the backend name").arg(FirewallService.backend) : I18n.tr("%1 is inactive", "firewall status, %1 is the backend name").arg(FirewallService.backend)
+                subtitle: !FirewallService.backend ? "" : FirewallService.active ? I18n.tr("%1 is active", "firewall status, %1 is the backend name").arg(FirewallService.backend) : I18n.tr("%1 is inactive", "firewall status, %1 is the backend name").arg(FirewallService.backend)
 
                 Rectangle {
                     width: Theme.iconSizeSmall / 2

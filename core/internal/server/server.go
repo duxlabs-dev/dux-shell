@@ -99,6 +99,7 @@ var capabilitySubscribers pubsub.Broker[ServerInfo]
 var firewallMu sync.Mutex
 var firewallManager *firewall.Manager
 var firewallSubscriberCount int
+var firewallRequests int
 var firewallCloseTimer *time.Timer
 
 const firewallCloseGrace = 5 * time.Second
@@ -321,7 +322,12 @@ func releaseFirewallSubscriber() {
 	if firewallSubscriberCount > 0 {
 		firewallSubscriberCount--
 	}
-	if firewallSubscriberCount > 0 || firewallManager == nil || firewallCloseTimer != nil {
+	scheduleFirewallClose()
+}
+
+// Callers hold firewallMu.
+func scheduleFirewallClose() {
+	if firewallSubscriberCount > 0 || firewallRequests > 0 || firewallManager == nil || firewallCloseTimer != nil {
 		return
 	}
 	firewallCloseTimer = time.AfterFunc(firewallCloseGrace, closeIdleFirewallManager)
@@ -330,7 +336,7 @@ func releaseFirewallSubscriber() {
 func closeIdleFirewallManager() {
 	firewallMu.Lock()
 	firewallCloseTimer = nil
-	if firewallSubscriberCount > 0 {
+	if firewallSubscriberCount > 0 || firewallRequests > 0 {
 		firewallMu.Unlock()
 		return
 	}
@@ -342,10 +348,22 @@ func closeIdleFirewallManager() {
 	}
 }
 
-func currentFirewallManager() *firewall.Manager {
+// A request in flight keeps the manager open, since closing would cancel a password prompt
+// the user may still be answering.
+func beginFirewallRequest() *firewall.Manager {
 	firewallMu.Lock()
 	defer firewallMu.Unlock()
+	if firewallManager != nil {
+		firewallRequests++
+	}
 	return firewallManager
+}
+
+func endFirewallRequest() {
+	firewallMu.Lock()
+	defer firewallMu.Unlock()
+	firewallRequests--
+	scheduleFirewallClose()
 }
 
 func InitializeBrightnessManager() error {
