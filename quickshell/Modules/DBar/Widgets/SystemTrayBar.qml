@@ -8,6 +8,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
 import "../OverflowLayout.js" as OverflowLayout
+import "../../../Common/settings/DockConfig.js" as DockConfig
 
 BasePill {
     id: root
@@ -347,6 +348,7 @@ BasePill {
         }
     }
 
+    readonly property real trayIconLoadScale: DockConfig.iconLoadScale(root.barConfig, null)
     readonly property real trayIconSize: Theme.barIconSize(root.barThickness, undefined, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
     readonly property real trayItemSize: trayIconSize + Theme.spacingXS + Theme.spacingXXS
     readonly property int _baseSlotCount: displayedMainBarItems.length + (hasHiddenItems ? 1 : 0)
@@ -657,6 +659,7 @@ BasePill {
                     tray: root
                     trayItem: trayItem
                     source: iconSource
+                    loadScale: root.trayIconLoadScale
                 }
 
                 DRipple {
@@ -776,6 +779,7 @@ BasePill {
                     tray: root
                     trayItem: delegateRoot.trayItem
                     source: delegateRoot.iconSource
+                    loadScale: root.trayIconLoadScale
                 }
 
                 DRipple {
@@ -1088,12 +1092,16 @@ BasePill {
         if (!screen)
             return;
 
+        const point = Qt.point(gx - (screen.x || 0), gy - (screen.y || 0));
+        showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover);
+    }
+
+    function showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover) {
         trayMenuState.close();
 
         const barPosition = (axisObj?.edge === "left") ? 2 : ((axisObj?.edge === "right") ? 3 : ((axisObj?.edge === "top") ? 0 : 1));
-        const localPos = Qt.point(gx - (screen.x || 0), gy - (screen.y || 0));
         const tw = triggerWidth || root.width;
-        const pos = SettingsData.getPopupTriggerPosition(localPos, screen, root.barThickness, tw, root.barSpacing, barPosition, root.barConfig);
+        const pos = SettingsData.getPopupTriggerPosition(point, screen, root.barThickness, tw, root.barSpacing, barPosition, root.barConfig);
 
         const registration = BarWidgetService.registrationForItem(root);
         if (registration?.context?.owner?.overflowAnchor)
@@ -1124,10 +1132,11 @@ BasePill {
         if (!screen)
             return;
 
-        const anchorY = (vertical && anchor) ? (anchor.height / 2 + root.minTooltipY) : 0;
-        const globalPos = anchor ? anchor.mapToGlobal(0, anchorY) : Qt.point(0, 0);
+        const anchorY = (vertical && anchor) ? anchor.height / 2 : 0;
+        const surface = BarWidgetService.registrationForItem(root)?.context?.surface;
+        const point = anchor ? (surface?.screenPoint(anchor, 0, anchorY) ?? anchor.mapToItem(null, 0, anchorY)) : Qt.point(0, 0);
         const triggerWidth = anchor ? anchor.width : root.width;
-        showForTrayItemAtGlobalPoint(item, globalPos.x, globalPos.y, triggerWidth, screen, atBottom, vertical, axisObj, byHover);
+        showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover);
     }
 
     function _trayLayoutRoot() {

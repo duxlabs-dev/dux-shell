@@ -12,7 +12,6 @@ Singleton {
     property string shellCodename: ""
     property string semverVersion: ""
     readonly property string runtimeLibrary: runtimeValue("LIBRARY")
-    readonly property string runtimeName: runtimeLibrary ? "dux-qt-base" : "Quickshell"
     readonly property string runtimeVersion: runtimeValue("VERSION") || Qt.application.version
     readonly property string runtimeRevision: runtimeValue("REVISION")
 

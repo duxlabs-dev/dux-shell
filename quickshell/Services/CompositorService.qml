@@ -86,8 +86,7 @@ Singleton {
     signal randrDataReady
 
     property var sortedToplevels: []
-    property var _hyprlandSpecialEvents: ({})
-    readonly property var hyprlandVisibleSpecialWorkspaces: isHyprland ? WorkspaceModel.hyprlandVisibleSpecials(Hyprland.monitors?.values ?? [], _hyprlandSpecialEvents) : ({})
+    readonly property var hyprlandVisibleSpecialWorkspaces: isHyprland ? WorkspaceModel.hyprlandVisibleSpecials(Hyprland.monitors?.values ?? []) : ({})
     // windows a toggle brought out of a pad; lost on restart
     property var _niriShownScratchpad: ({})
     // workspace id -> pad name sent to niri but not yet reported back
@@ -478,8 +477,6 @@ Singleton {
 
         function onRawEvent(event) {
             if (event.name === "monitoraddedv2" || event.name === "monitorremoved" || event.name === "configreloaded") {
-                if (event.name === "monitorremoved")
-                    root._forgetHyprlandSpecialEvent(String(event.data ?? ""));
                 if (event.name === "configreloaded")
                     HyprlandService.refreshFollowMouse();
                 root.refreshHyprlandMonitorLayout();
@@ -506,8 +503,6 @@ Singleton {
                     if (event.name === "workspace" || event.name === "workspacev2" || event.name === "focusedmon" || event.name === "focusedmonv2" || event.name === "activespecial")
                         Hyprland.refreshMonitors();
                 } catch (e) {}
-                if (event.name === "activespecial")
-                    root._recordHyprlandSpecialEvent(event);
                 root.scheduleSort();
                 if (event.name === "activewindow" || event.name === "activewindowv2")
                     root.workspaceStateChanged();
@@ -568,37 +563,6 @@ Singleton {
         } catch (e) {
             return fallback;
         }
-    }
-
-    function _hyprlandRawEventParts(event, argumentCount) {
-        if (!event)
-            return [];
-        try {
-            const parsed = event.parse(argumentCount);
-            if (parsed && parsed.length !== undefined)
-                return parsed;
-        } catch (e) {}
-        const data = String(event.data ?? "");
-        return data.length > 0 ? data.split(",") : [];
-    }
-
-    // A re-added monitor gets no activespecial, so its old event would linger
-    function _forgetHyprlandSpecialEvent(monitorName) {
-        if (!Object.prototype.hasOwnProperty.call(_hyprlandSpecialEvents, monitorName))
-            return;
-        const events = Object.assign({}, _hyprlandSpecialEvents);
-        delete events[monitorName];
-        _hyprlandSpecialEvents = events;
-    }
-
-    function _recordHyprlandSpecialEvent(event) {
-        const parts = _hyprlandRawEventParts(event, 2);
-        const monitorName = String(parts[1] ?? Hyprland.focusedMonitor?.name ?? "");
-        if (!monitorName)
-            return;
-        _hyprlandSpecialEvents = Object.assign({}, _hyprlandSpecialEvents, {
-            [monitorName]: WorkspaceModel.hyprlandNormalizeSpecialName(parts[0])
-        });
     }
 
     function sortHyprlandToplevelsSafe() {

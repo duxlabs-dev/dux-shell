@@ -411,6 +411,7 @@ BasePill {
     property int dragSourceIndex: -1
     property int dragTargetIndex: -1
     property bool suppressShiftAnimation: false
+    readonly property int outerHoveredIndex: root.outerHovered ? root.findClosestWorkspaceIndex(root.outerHoverX, root.outerHoverY) : -1
 
     onWorkspaceListChanged: {
         if (dragSourceIndex >= 0) {
@@ -562,7 +563,7 @@ BasePill {
                 }
                 property bool isOccupied: root.useNativeWorkspaces && CompositorService.workspaceOccupied(record)
                 property bool isPlaceholder: !!(record && record.placeholder)
-                property bool isHovered: pillHover.hovered
+                property bool isHovered: pillHover.hovered || root.outerHoveredIndex === index
 
                 property bool loadedIsUrgent: false
                 property bool isUrgent: root.useNativeWorkspaces ? CompositorService.workspaceUrgent(record, loadedIsUrgent) : (modelData?.urgent ?? false)

@@ -5,7 +5,7 @@ import qs.Modules.Settings.Widgets
 import "../../Common/KeyUtils.js" as KeyUtils
 import "../../Common/fcitx5Schema.js" as Fcitx5Schema
 
-Flow {
+Row {
     id: root
 
     property var keys: []
@@ -16,18 +16,17 @@ Flow {
     property real maxWidth
 
     readonly property real singleRowWidth: {
-        let total = -spacing;
-        for (let i = 0; i < children.length; i++) {
-            const item = children[i];
+        let total = -chipFlow.spacing;
+        for (let i = 0; i < chipFlow.children.length; i++) {
+            const item = chipFlow.children[i];
             if (item !== chips && (item !== recordingChip || recording))
-                total += item.implicitWidth + spacing;
+                total += item.implicitWidth + chipFlow.spacing;
         }
         return total;
     }
 
     signal keysEdited(var keys)
 
-    width: Math.min(maxWidth, singleRowWidth)
     spacing: Theme.spacingS
 
     function stopRecording() {
@@ -83,70 +82,91 @@ Flow {
         commit(Fcitx5Schema.modifierChord(heldModifierKeys));
     }
 
-    Repeater {
-        id: chips
-        model: root.keys
+    Flow {
+        id: chipFlow
 
-        delegate: Rectangle {
-            id: chip
+        visible: root.keys.length > 0 || root.recording
+        width: Math.max(0, Math.min(root.maxWidth - addButton.width - root.spacing, root.singleRowWidth))
+        spacing: Theme.spacingS
 
-            required property string modelData
-            required property int index
+        // Flow can't right-align rows without reversing their order, so shift each row by its leftover space.
+        function rowShift(item) {
+            let right = 0;
+            for (let i = 0; i < children.length; i++) {
+                const other = children[i];
+                if (other.visible && other !== chips && other.y === item.y)
+                    right = Math.max(right, other.x + other.width);
+            }
+            return Math.max(0, width - right);
+        }
 
-            implicitWidth: chipRow.implicitWidth + Theme.spacingM + Theme.spacingXS
-            implicitHeight: Theme.buttonHeightXS
-            radius: Theme.cornerRadiusS
-            color: SettingsMetrics.controlSurface
-            border.width: Theme.outlineWidth
-            border.color: Theme.outlineVariant
+        Repeater {
+            id: chips
+            model: root.keys
 
-            Row {
-                id: chipRow
+            delegate: Rectangle {
+                id: chip
 
-                anchors.verticalCenter: parent.verticalCenter
-                x: Theme.spacingM
-                spacing: Theme.spacingXS
+                required property string modelData
+                required property int index
 
-                StyledText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: chip.modelData
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Theme.fontWeightMedium
-                    color: Theme.surfaceText
+                implicitWidth: chipRow.implicitWidth + Theme.spacingL + Theme.spacingXS
+                implicitHeight: Theme.buttonHeightS
+                radius: Theme.buttonRadius(width, height, Theme.buttonHeightS, false, true)
+                color: SettingsMetrics.controlColor
+                transform: Translate {
+                    x: chipFlow.rowShift(chip)
                 }
 
-                DActionButton {
+                Row {
+                    id: chipRow
+
                     anchors.verticalCenter: parent.verticalCenter
-                    buttonSize: Theme.iconSizeSmall + Theme.spacingS
-                    iconSize: Theme.iconSizeSmall
-                    iconName: "close"
-                    iconColor: Theme.surfaceVariantText
-                    tooltipText: I18n.tr("Remove")
-                    onClicked: root.keysEdited(root.keys.filter((_, i) => i !== chip.index))
+                    x: Theme.spacingL
+                    spacing: Theme.spacingXS
+
+                    StyledText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: chip.modelData
+                        font.pixelSize: Theme.fontSizeMedium
+                        font.weight: Theme.fontWeightMedium
+                        color: Theme.surfaceText
+                    }
+
+                    DActionButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        buttonSize: Theme.iconSizeSmall + Theme.spacingS
+                        iconSize: Theme.iconSizeSmall
+                        iconName: "close"
+                        iconColor: Theme.surfaceVariantText
+                        tooltipText: I18n.tr("Remove")
+                        onClicked: root.keysEdited(root.keys.filter((_, i) => i !== chip.index))
+                    }
                 }
             }
         }
-    }
 
-    Rectangle {
-        id: recordingChip
+        Rectangle {
+            id: recordingChip
 
-        visible: root.recording
-        implicitWidth: recordingLabel.implicitWidth + Theme.spacingM * 2
-        implicitHeight: Theme.buttonHeightXS
-        radius: Theme.cornerRadiusS
-        color: Theme.selectedContainer
-        border.width: Theme.outlineWidth
-        border.color: Theme.primary
+            visible: root.recording
+            implicitWidth: recordingLabel.implicitWidth + Theme.spacingL * 2
+            implicitHeight: Theme.buttonHeightS
+            radius: Theme.buttonRadius(width, height, Theme.buttonHeightS, false, true)
+            color: Theme.selectedContainer
+            transform: Translate {
+                x: chipFlow.rowShift(recordingChip)
+            }
 
-        StyledText {
-            id: recordingLabel
+            StyledText {
+                id: recordingLabel
 
-            anchors.centerIn: parent
-            text: I18n.tr("Press key...")
-            font.pixelSize: Theme.fontSizeSmall
-            font.weight: Theme.fontWeightMedium
-            color: Theme.primary
+                anchors.centerIn: parent
+                text: I18n.tr("Press key...")
+                font.pixelSize: Theme.fontSizeMedium
+                font.weight: Theme.fontWeightMedium
+                color: Theme.surfaceText
+            }
         }
     }
 
@@ -155,7 +175,8 @@ Flow {
 
         readonly property bool capturing: root.recording
 
-        buttonSize: Theme.buttonHeightXS
+        y: (root.height - height) / 2
+        buttonSize: Theme.buttonHeightS
         backgroundColor: root.recording ? "transparent" : Theme.secondaryContainer
         iconName: root.recording ? "close" : "add"
         iconColor: root.recording ? Theme.error : Theme.onSecondaryContainer

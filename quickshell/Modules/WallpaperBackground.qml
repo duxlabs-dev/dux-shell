@@ -98,11 +98,7 @@ Variants {
                     item: niriDesktopMenuArea
                 }
 
-                // Assigned, not bound: upstream quickshell has no inputOnly and a binding would fail the whole window.
-                Component.onCompleted: {
-                    if ("inputOnly" in this)
-                        inputOnly = true;
-                }
+                inputOnly: true
 
                 MouseArea {
                     id: niriDesktopMenuArea

@@ -34,10 +34,21 @@ test("the state file parses to null unless it names a base and an applied theme"
 
 test("a probe keeps its code for the settings row and is null without a supported flag", () => {
     const probe = IconFolders.parseProbe('{"supported":false,"code":"no-colored-folders","recipe":"papirus","reason":"Icon theme has no folder icons that can be recolored"}');
-    assert.deepEqual({ ...probe }, { supported: false, code: "no-colored-folders", reason: "Icon theme has no folder icons that can be recolored" });
+    assert.deepEqual({ ...probe, options: [...probe.options] }, { supported: false, code: "no-colored-folders", reason: "Icon theme has no folder icons that can be recolored", options: [] });
     assert.equal(IconFolders.parseProbe('{"supported":true}').code, "");
     for (const text of ["", "Error: unknown command", '{"code":"supported"}'])
         assert.equal(IconFolders.parseProbe(text), null);
+});
+
+test("a Dux Icons probe lists the options the installed command takes, and an older one none", () => {
+    const probe = IconFolders.parseProbe('{"supported":false,"code":"self-colored","reason":"","options":["highlight","own-tile",3,"initials"]}');
+    assert.deepEqual([...probe.options], ["highlight", "own-tile", "initials"]);
+    assert.equal(IconFolders.offers(probe, "highlight"), true);
+    assert.equal(IconFolders.offers(probe, "symbolic"), false);
+    const older = IconFolders.parseProbe('{"supported":false,"code":"self-colored","reason":""}');
+    assert.equal(IconFolders.offers(older, "highlight"), false);
+    assert.equal(IconFolders.offers(IconFolders.parseProbe('{"supported":false,"options":"highlight"}'), "highlight"), false);
+    assert.equal(IconFolders.offers(null, "highlight"), false);
 });
 
 test("the theme list hides overlays and reports an overlay system theme as its pack", () => {
@@ -132,7 +143,7 @@ test("Dux Icons is generated whenever it is picked, with the app icon option in 
 
     assert.equal(IconFolders.style("color", "circle", false), "shape=circle", "every known shape is named");
     assert.equal(IconFolders.style("color", "blob", false), "", "an unknown shape is left to the pack");
-    assert.equal(IconFolders.style("themed", "squircle", true), "app-style=themed,gradient,shape=squircle");
+    assert.equal(IconFolders.style("themed", "squircle", "both"), "app-style=themed,gradient,shape=squircle");
     assert.equal(IconFolders.wanted("dux-icons", false, false, ""), "apply:dux-icons");
     assert.equal(IconFolders.wanted("dux-icons", false, false, "app-style=themed"), "apply/app-style=themed:dux-icons");
     assert.equal(IconFolders.packOf("apply/app-style=themed,shape=hexagon:dux-icons"), "dux-icons");
@@ -157,53 +168,63 @@ test("Dux Icons is generated whenever it is picked, with the app icon option in 
 
 test("Dux Icons base options reach the style only away from the generator's defaults", () => {
     // Generator defaults, not settings defaults: only these stay off the command line.
-    const defaults = { color: "theme", source: "score", style: "tonal", tone: -1, ownTone: -1 };
+    const defaults = { color: "theme", source: "score", style: "tonal", strength: -1 };
     assert.equal(IconFolders.style("color", "squircle", false, defaults), "shape=squircle", "the generator defaults keep the old style and command line");
     assert.equal(IconFolders.style("color", "squircle", false), "shape=squircle");
     assert.equal(IconFolders.style("color", "squircle", false, { ...defaults, color: "app" }), "shape=squircle,tile-color=app");
-    assert.equal(IconFolders.style("color", "circle", true, { color: "app", source: "common", style: "content", tone: 35, ownTone: 80 }), "gradient,shape=circle,tile-color=app,color-source=common,tile-style=content,tile-tone=35,own-tone=80");
+    assert.equal(IconFolders.style("color", "circle", "both", { color: "app", source: "common", style: "content" }), "gradient,shape=circle,tile-color=app,color-source=common,tile-style=content");
     assert.equal(IconFolders.style("color", "", false, { ...defaults, source: "common", style: "neutral" }), "", "a source and a style only go with the app's own color");
     for (const color of ["edge", "ring"]) {
         assert.equal(IconFolders.style("color", "", false, { ...defaults, color }), `tile-color=${color}`, `${color} at its defaults names only the color`);
         assert.equal(IconFolders.style("color", "", false, { ...defaults, color, source: "common", style: "content" }), `tile-color=${color},color-source=common`, `${color} takes a source but no style`);
     }
-    assert.equal(IconFolders.style("color", "", false, { ...defaults, tone: 0, ownTone: 98 }), "tile-tone=0,own-tone=98");
-    for (const bad of [{ color: "blue" }, { color: "app", source: "x", style: "loud" }, { tone: 101 }, { tone: 2.5 }, { tone: "50" }, { ownTone: 39 }, { ownTone: 99 }])
+    for (const bad of [{ color: "blue" }, { color: "app", source: "x", style: "loud" }, { strength: 101 }, { strength: 2.5 }, { strength: "50" }, { ownTone: 80 }, { tone: 50 }])
         assert.equal(IconFolders.style("color", "", false, bad).replace("tile-color=app", ""), "", JSON.stringify(bad));
 
-    const style = "shape=rounded,tile-color=app,color-source=common,tile-style=neutral,tile-tone=40,own-tone=90";
-    assert.deepEqual(Array.from(IconFolders.styleArgs(style, "icon-")), ["--icon-shape", "rounded", "--icon-tile-color", "app", "--icon-color-source", "common", "--icon-tile-style", "neutral", "--icon-tile-tone", "40", "--icon-own-tone", "90"]);
-    assert.deepEqual(Array.from(IconFolders.styleArgs("unknown=1,tile-tone=5", "")), ["--tile-tone", "5"], "an unknown part is dropped");
-    assert.equal(IconFolders.args(`apply/${style}:dux-icons`, "dark", "/cache/dms").join(" "), "matugen icon-folders --state-dir /cache/dms --icon-theme dux-icons --mode dark --shape rounded --tile-color app --color-source common --tile-style neutral --tile-tone 40 --own-tone 90");
+    const style = "shape=rounded,tile-color=app,color-source=common,tile-style=neutral,finish-strength=40";
+    assert.deepEqual(Array.from(IconFolders.styleArgs(style, "icon-")), ["--icon-shape", "rounded", "--icon-tile-color", "app", "--icon-color-source", "common", "--icon-tile-style", "neutral", "--icon-finish-strength", "40"]);
+    assert.deepEqual(Array.from(IconFolders.styleArgs("unknown=1,finish-strength=20", "")), ["--finish-strength", "20"], "an unknown part is dropped");
+    assert.equal(IconFolders.args(`apply/${style}:dux-icons`, "dark", "/cache/dms").join(" "), "matugen icon-folders --state-dir /cache/dms --icon-theme dux-icons --mode dark --shape rounded --tile-color app --color-source common --tile-style neutral --finish-strength 40");
     assert.equal(IconFolders.packOf(`apply/${style}:dux-icons`), "dux-icons");
     assert.deepEqual(Array.from(IconFolders.styleArgs("tile-color=ring,color-source=common", "")), ["--tile-color", "ring", "--color-source", "common"]);
 });
 
-test("a Themed or Monochrome app style is sent by name and drops the options only Color draws", () => {
-    const tile = { color: "app", source: "common", style: "content", tone: 35, ownTone: 80, files: "color" };
-    for (const appStyle of ["themed", "monochrome"]) {
-        const style = IconFolders.style(appStyle, "circle", true, tile);
-        assert.equal(style, `app-style=${appStyle},gradient,shape=circle,tile-tone=35,file-style=color`);
+test("a Themed, Monochrome or Glass app style is sent by name and drops the options only Color draws", () => {
+    const tile = { color: "app", source: "common", style: "content", files: "color" };
+    for (const appStyle of ["themed", "monochrome", "glass"]) {
+        const style = IconFolders.style(appStyle, "circle", "both", tile);
+        assert.equal(style, `app-style=${appStyle},gradient,shape=circle,file-style=color`);
         assert.equal(IconFolders.colorApps(appStyle), false, appStyle);
-        assert.deepEqual(Array.from(IconFolders.runArgs("dux-icons", style)), ["--icon-app-style", appStyle, "--icon-gradient", "--icon-shape", "circle", "--icon-tile-tone", "35", "--icon-file-style", "color"]);
-        assert.equal(IconFolders.args(IconFolders.wanted("dux-icons", false, false, style), "light", "/cache/dms").join(" "), `matugen icon-folders --state-dir /cache/dms --icon-theme dux-icons --mode light --app-style ${appStyle} --gradient --shape circle --tile-tone 35 --file-style color`);
+        assert.deepEqual(Array.from(IconFolders.runArgs("dux-icons", style)), ["--icon-app-style", appStyle, "--icon-gradient", "--icon-shape", "circle", "--icon-file-style", "color"]);
+        assert.equal(IconFolders.args(IconFolders.wanted("dux-icons", false, false, style), "light", "/cache/dms").join(" "), `matugen icon-folders --state-dir /cache/dms --icon-theme dux-icons --mode light --app-style ${appStyle} --gradient --shape circle --file-style color`);
     }
     for (const appStyle of ["color", "Themed", "mono", "", undefined, true]) {
         assert.equal(IconFolders.colorApps(appStyle), true, String(appStyle));
-        assert.equal(IconFolders.style(appStyle, "circle", true, tile), "gradient,shape=circle,tile-color=app,color-source=common,tile-style=content,tile-tone=35,own-tone=80,file-style=color", String(appStyle));
+        assert.equal(IconFolders.style(appStyle, "circle", "both", tile), "gradient,shape=circle,tile-color=app,color-source=common,tile-style=content,file-style=color", String(appStyle));
     }
     assert.notEqual(IconFolders.style("themed", "circle", false), IconFolders.style("monochrome", "circle", false), "each style is its own request");
+    assert.notEqual(IconFolders.style("themed", "circle", false), IconFolders.style("glass", "circle", false), "each style is its own request");
+    assert.equal(IconFolders.tiledApps("glass"), false);
+    assert.equal(IconFolders.tileStyled("glass", "app"), false);
 });
 
-test("a Tinted app style keeps the per-app tile options and drops only the Dux app tone", () => {
-    const tile = { color: "ring", source: "common", style: "content", tone: 35, ownTone: 80, files: "color" };
+test("Glass is offered only once the installed generator lists it", () => {
+    const probe = IconFolders.parseProbe('{"supported":false,"code":"self-colored","options":["highlight","app-style-glass"]}');
+    assert.deepEqual(Array.from(IconFolders.appStyles(probe)), ["color", "tinted", "themed", "monochrome", "glass"]);
+    const older = IconFolders.parseProbe('{"supported":false,"code":"self-colored","options":["highlight"]}');
+    for (const p of [older, null, IconFolders.parseProbe('{"supported":false}')])
+        assert.deepEqual(Array.from(IconFolders.appStyles(p)), ["color", "tinted", "themed", "monochrome"]);
+});
+
+test("a Tinted app style keeps the per-app tile options", () => {
+    const tile = { color: "ring", source: "common", style: "content", files: "color" };
     assert.equal(IconFolders.colorApps("tinted"), false);
     assert.equal(IconFolders.tiledApps("tinted"), true);
     assert.equal(IconFolders.tiledApps("themed"), false);
     assert.equal(IconFolders.tiledApps("color"), true);
     const style = IconFolders.style("tinted", "circle", false, tile);
-    assert.equal(style, "app-style=tinted,shape=circle,tile-color=ring,color-source=common,tile-tone=35,file-style=color");
-    assert.deepEqual(Array.from(IconFolders.runArgs("dux-icons", style)), ["--icon-app-style", "tinted", "--icon-shape", "circle", "--icon-tile-color", "ring", "--icon-color-source", "common", "--icon-tile-tone", "35", "--icon-file-style", "color"]);
+    assert.equal(style, "app-style=tinted,shape=circle,tile-color=ring,color-source=common,file-style=color");
+    assert.deepEqual(Array.from(IconFolders.runArgs("dux-icons", style)), ["--icon-app-style", "tinted", "--icon-shape", "circle", "--icon-tile-color", "ring", "--icon-color-source", "common", "--icon-file-style", "color"]);
 });
 
 test("the tile style goes with a tile made from the logo's seed: App color, and Edge Match in Tinted", () => {
@@ -225,37 +246,61 @@ test("the tile style goes with a tile made from the logo's seed: App color, and 
     }
 });
 
-test("the shipped Dux Icons settings defaults draw themed squircles with colored files, sent on the command line", () => {
+test("the shipped Dux Icons settings defaults draw colored squircles with edge-matched tiles and colored files, sent on the command line", () => {
     assert.equal(SPEC.iconShape.def, "squircle");
     assert.equal(SPEC.iconTileColor.def, "edge");
-    assert.equal(SPEC.iconColorSource.def, "common");
+    assert.equal(SPEC.iconColorSource.def, "score");
     assert.equal(SPEC.iconFileStyle.def, "color");
-    assert.equal(SPEC.iconAppStyle.def, "themed");
-    assert.equal(SPEC.iconGradient.def, false);
-    assert.equal(SPEC.iconTileTone.def, -1);
-    assert.equal(SPEC.iconOwnTone.def, -1);
-    const style = IconFolders.style(SPEC.iconAppStyle.def, SPEC.iconShape.def, SPEC.iconGradient.def, {
-        color: SPEC.iconTileColor.def,
-        source: SPEC.iconColorSource.def,
-        style: SPEC.iconTileStyle.def,
-        tone: SPEC.iconTileTone.def,
-        ownTone: SPEC.iconOwnTone.def,
-        files: SPEC.iconFileStyle.def
-    });
-    assert.equal(style, "app-style=themed,shape=squircle,file-style=color", "every setting off the generator's own default is sent, and the tile color settings stay out of Themed");
-    assert.equal(IconFolders.args(IconFolders.wanted("dux-icons", false, false, style), "dark", "/cache/dms").join(" "), "matugen icon-folders --state-dir /cache/dms --icon-theme dux-icons --mode dark --app-style themed --shape squircle --file-style color");
-    assert.deepEqual(Array.from(IconFolders.styleArgs(style, "icon-")), ["--icon-app-style", "themed", "--icon-shape", "squircle", "--icon-file-style", "color"]);
+    assert.equal(SPEC.iconAppStyle.def, "color");
+    assert.equal(SPEC.iconFinish.def, "highlight");
+    assert.equal(SPEC.iconFinishStrength.def, -1);
+    assert.equal("iconOwnTile" in SPEC, false);
+    assert.equal("iconTileTone" in SPEC, false);
+    const style = defaultIconStyle;
+    assert.equal(style, "shape=squircle,tile-color=edge,file-style=color", "every setting off the generator's own default is sent");
+    assert.equal(IconFolders.args(IconFolders.wanted("dux-icons", false, false, style), "dark", "/cache/dms").join(" "), "matugen icon-folders --state-dir /cache/dms --icon-theme dux-icons --mode dark --shape squircle --tile-color edge --file-style color");
+    assert.deepEqual(Array.from(IconFolders.styleArgs(style, "icon-")), ["--icon-shape", "squircle", "--icon-tile-color", "edge", "--icon-file-style", "color"]);
+});
+
+test("the tile finish reaches the generator only away from its defaults, and ownTile is ignored", () => {
+    assert.equal(IconFolders.style("color", "rounded", "highlight", { ownTile: "theme" }), "shape=rounded", "ownTile is no longer emitted");
+    for (const bad of ["Highlight", "glossy", "3d", "", undefined, false])
+        assert.equal(IconFolders.style("color", "rounded", bad), "shape=rounded", String(bad));
+    for (const bad of [{ ownTile: "pastel" }, { ownTile: "deep" }, {}])
+        assert.equal(IconFolders.style("color", "rounded", "highlight", bad), "shape=rounded", JSON.stringify(bad));
+    for (const [finish, want] of [["flat", "shape=rounded,no-highlight"], ["shaded", "gradient,shape=rounded,no-highlight"], ["both", "gradient,shape=rounded"]])
+        assert.equal(IconFolders.style("color", "rounded", finish), want, finish);
+
+    assert.equal(IconFolders.style("color", "rounded", "both", { strength: 50 }), "gradient,shape=rounded", "strength 50 is the pack default and is omitted");
+    const style = IconFolders.style("color", "rounded", "both", { files: "color", ownTile: "theme", strength: 80 });
+    assert.equal(style, "gradient,shape=rounded,file-style=color,finish-strength=80");
+    assert.deepEqual(Array.from(IconFolders.runArgs("dux-icons", style)), ["--icon-gradient", "--icon-shape", "rounded", "--icon-file-style", "color", "--icon-finish-strength", "80"]);
+    assert.equal(IconFolders.args(IconFolders.wanted("dux-icons", false, false, style), "dark", "/cache/dms").join(" "), "matugen icon-folders --state-dir /cache/dms --icon-theme dux-icons --mode dark --gradient --shape rounded --file-style color --finish-strength 80");
+    assert.notEqual(IconFolders.wanted("dux-icons", false, false, style), IconFolders.wanted("dux-icons", false, false, "gradient,shape=rounded,file-style=color"), "each option is its own request");
+    assert.deepEqual(Array.from(IconFolders.styleArgs("own-tile=theme,shape=rounded", "")), ["--shape", "rounded"], "own-tile is no longer accepted by styleArgs");
+
+    assert.equal(IconFolders.style("color", "", "flat", { strength: 80 }), "no-highlight", "a flat finish takes no strength");
+    assert.equal(IconFolders.style("color", "", "3d", { strength: 80 }), "finish-strength=80", "an unknown saved finish falls back to highlight");
+    assert.equal(IconFolders.style("glass", "", "flat", { strength: 0 }), "app-style=glass,no-highlight,finish-strength=0", "glass tiles still take it");
+    for (const appStyle of ["tinted", "themed", "monochrome"])
+        assert.equal(IconFolders.style(appStyle, "", "flat", { ownTile: "deep" }), `app-style=${appStyle},no-highlight`, `${appStyle} ignores ownTile`);
+});
+
+test("the tile finishes drop 3D and return the remaining finishes in order", () => {
+    const probe = IconFolders.parseProbe('{"supported":false,"code":"self-colored","options":["highlight","shadow","finish-strength"]}');
+    assert.deepEqual(Array.from(IconFolders.finishes(probe)), ["flat", "shaded", "highlight", "both"]);
+    assert.deepEqual(Array.from(IconFolders.finishes()), ["flat", "shaded", "highlight", "both"]);
 });
 
 test("Dux Icons colored files reach the generator only when picked", () => {
     assert.equal(IconFolders.style("color", "rounded", false, { files: "standard" }), "shape=rounded", "standard files keep the old style and command line");
     for (const bad of ["papirus", "Color", "", undefined])
         assert.equal(IconFolders.style("color", "rounded", false, { files: bad }), "shape=rounded", String(bad));
-    const style = IconFolders.style("color", "rounded", false, { color: "ring", ownTone: 70, files: "color" });
-    assert.equal(style, "shape=rounded,tile-color=ring,own-tone=70,file-style=color");
-    assert.deepEqual(Array.from(IconFolders.styleArgs(style, "icon-")), ["--icon-shape", "rounded", "--icon-tile-color", "ring", "--icon-own-tone", "70", "--icon-file-style", "color"]);
-    assert.equal(IconFolders.args(IconFolders.wanted("dux-icons", false, false, style), "dark", "/cache/dms").join(" "), "matugen icon-folders --state-dir /cache/dms --icon-theme dux-icons --mode dark --shape rounded --tile-color ring --own-tone 70 --file-style color");
-    assert.notEqual(IconFolders.wanted("dux-icons", false, false, style), IconFolders.wanted("dux-icons", false, false, "shape=rounded,tile-color=ring,own-tone=70"), "a new file style is a new request");
+    const style = IconFolders.style("color", "rounded", false, { color: "ring", files: "color" });
+    assert.equal(style, "shape=rounded,tile-color=ring,file-style=color");
+    assert.deepEqual(Array.from(IconFolders.styleArgs(style, "icon-")), ["--icon-shape", "rounded", "--icon-tile-color", "ring", "--icon-file-style", "color"]);
+    assert.equal(IconFolders.args(IconFolders.wanted("dux-icons", false, false, style), "dark", "/cache/dms").join(" "), "matugen icon-folders --state-dir /cache/dms --icon-theme dux-icons --mode dark --shape rounded --tile-color ring --file-style color");
+    assert.notEqual(IconFolders.wanted("dux-icons", false, false, style), IconFolders.wanted("dux-icons", false, false, "shape=rounded,tile-color=ring"), "a new file style is a new request");
 });
 
 test("small panels swap a Dux Icons app icon for its tile-free copy only when the build wrote one", () => {
@@ -555,13 +600,12 @@ test("a theme run that outlived the feature is cleared again", () => {
     assert.deepEqual(calls.runs, ["icon-folders --state-dir /cache/dms --clear", "icon-folders --state-dir /cache/dms --clear"]);
 });
 
-const defaultIconStyle = IconFolders.style(SPEC.iconAppStyle.def, SPEC.iconShape.def, SPEC.iconGradient.def, {
+const defaultIconStyle = IconFolders.style(SPEC.iconAppStyle.def, SPEC.iconShape.def, SPEC.iconFinish.def, {
     color: SPEC.iconTileColor.def,
     source: SPEC.iconColorSource.def,
     style: SPEC.iconTileStyle.def,
-    tone: SPEC.iconTileTone.def,
-    ownTone: SPEC.iconOwnTone.def,
-    files: SPEC.iconFileStyle.def
+    files: SPEC.iconFileStyle.def,
+    strength: SPEC.iconFinishStrength.def
 });
 
 // SettingsData.iconStyleRunArgs as its binding in SettingsData.qml evaluates it.
@@ -615,9 +659,9 @@ test("a theme run asks for folder colors only with the toggle on, and the toggle
 });
 
 test("a theme run sends the Dux Icons style only when Dux Icons is the pick", () => {
-    assert.deepEqual(iconStyleRunArgs("dux-icons"), ["--icon-app-style", "themed", "--icon-shape", "squircle", "--icon-file-style", "color"]);
-    const styled = IconFolders.style("themed", "clover", true, { color: "ring", tone: 40, ownTone: 70, files: "color" });
-    assert.deepEqual(iconStyleRunArgs("dux-icons", styled), ["--icon-app-style", "themed", "--icon-gradient", "--icon-shape", "clover", "--icon-tile-tone", "40", "--icon-file-style", "color"]);
+    assert.deepEqual(iconStyleRunArgs("dux-icons"), ["--icon-shape", "squircle", "--icon-tile-color", "edge", "--icon-file-style", "color"]);
+    const styled = IconFolders.style("themed", "clover", "both", { color: "ring", files: "color" });
+    assert.deepEqual(iconStyleRunArgs("dux-icons", styled), ["--icon-app-style", "themed", "--icon-gradient", "--icon-shape", "clover", "--icon-file-style", "color"]);
     // Only the self-built pack takes style flags: older dms builds fail on unknown flags.
     for (const picked of ["Papirus-Dark", "System Default", ""]) {
         assert.deepEqual(iconStyleRunArgs(picked), [], picked);
@@ -644,6 +688,7 @@ test("every tile shape has an outline to preview it with", () => {
         const svg = decodeURIComponent(IconFolders.shapeUrl(shape, "#69b2ff").replace("data:image/svg+xml;utf8,", ""));
         assert.match(svg, /^<svg [^>]*viewBox="0 0 64 64" fill="#69b2ff"><(circle|rect|path) [^<>]+\/><\/svg>$/, shape);
     }
+    assert.equal(IconFolders.OUTLINES.circle, '<circle cx="32" cy="32" r="31"/>');
 });
 
 test("shell tiles take the Dux Icons outline only while its generated pack is in use", () => {
@@ -680,15 +725,37 @@ test("a folder's previews sit on a grid inside every outline, in reading order",
 test("cursor library keeps removable flags and PNG data URL pointers", () => {
     const png = "data:image/png;base64,iVBORw0KGgo=";
     const hand = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==";
-    const text = JSON.stringify({ themes: [], cursors: [{ name: "Adwaita", removable: true, pointer: png, cursors: [png, hand, "/bad.png"] }, { name: "Hypr", removable: false, pointer: "" }, { name: "File", pointer: "/usr/share/x.png" }, { pointer: png }, { name: "Bad", pointer: 3 }, null] });
+    const text = JSON.stringify({ themes: [], cursors: [{ name: "Adwaita", removable: true, pointer: png, cursors: [png, hand, "/bad.png"], sizes: [24, 32, "48", 0, 1.5, 64] }, { name: "Hypr", removable: false, pointer: "" }, { name: "File", pointer: "/usr/share/x.png" }, { pointer: png }, { name: "Bad", pointer: 3 }, null] });
     assert.deepEqual(plain(IconFolders.parseCursorLibrary(text)), {
-        Adwaita: { removable: true, pointer: png, cursors: [png, hand] },
-        Hypr: { removable: false, pointer: "", cursors: [] },
-        File: { removable: false, pointer: "", cursors: [] },
-        Bad: { removable: false, pointer: "", cursors: [] },
+        Adwaita: { removable: true, pointer: png, cursors: [png, hand], sizes: [24, 32, 64] },
+        Hypr: { removable: false, pointer: "", cursors: [], sizes: [] },
+        File: { removable: false, pointer: "", cursors: [], sizes: [] },
+        Bad: { removable: false, pointer: "", cursors: [], sizes: [] },
     });
     for (const broken of ["", "{", "null", '{"cursors":3}', '{"themes":[]}'])
         assert.deepEqual(plain(IconFolders.parseCursorLibrary(broken)), {});
+});
+
+test("a cursor size moves to the nearest size the theme has", () => {
+    const sizes = [24, 28, 32, 48];
+    assert.equal(IconFolders.nearestCursorSize(sizes, 29), 28);
+    assert.equal(IconFolders.nearestCursorSize(sizes, 31), 32);
+    assert.equal(IconFolders.nearestCursorSize(sizes, 30), 32, "the larger on a tie");
+    assert.equal(IconFolders.nearestCursorSize(sizes, 12), 24);
+    assert.equal(IconFolders.nearestCursorSize(sizes, 128), 48);
+    assert.equal(IconFolders.nearestCursorSize([], 29), 29, "a theme without known sizes keeps any size");
+    assert.equal(IconFolders.nearestCursorSize(undefined, 29), 29);
+});
+
+test("a cursor size step goes to the next size the theme has", () => {
+    const sizes = [48, 24, 32];
+    assert.equal(IconFolders.stepCursorSize(sizes, 32, 1), 48);
+    assert.equal(IconFolders.stepCursorSize(sizes, 32, -1), 24);
+    assert.equal(IconFolders.stepCursorSize(sizes, 29, 1), 32, "from a size between two");
+    assert.equal(IconFolders.stepCursorSize(sizes, 48, 1), 48, "the largest stays");
+    assert.equal(IconFolders.stepCursorSize(sizes, 24, -1), 24, "the smallest stays");
+    assert.equal(IconFolders.stepCursorSize([], 29, 1), 30, "a theme without known sizes steps by one");
+    assert.deepEqual(sizes, [48, 24, 32], "the theme's list is left as it was");
 });
 
 test("an install or remove reply carries its themes, and a refusal its code", () => {

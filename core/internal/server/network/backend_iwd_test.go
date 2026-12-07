@@ -6,8 +6,67 @@ import (
 	"time"
 
 	"github.com/godbus/dbus/v5"
+	"github.com/godbus/dbus/v5/prop"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
+
+func TestIWDBackend_DisconnectSignalConnectionAttempt(t *testing.T) {
+	conn := privateNetworkTestBus(t)
+	reply, err := conn.RequestName(iwdBusName, dbus.NameFlagDoNotQueue)
+	require.NoError(t, err)
+	require.Equal(t, dbus.RequestNameReplyPrimaryOwner, reply)
+
+	stationPath := dbus.ObjectPath("/net/connman/iwd/0/1")
+	targetPath := dbus.ObjectPath("/net/connman/iwd/0/1/target")
+	_, err = prop.Export(conn, stationPath, prop.Map{
+		iwdStationInterface: {"ConnectedNetwork": {Value: targetPath}},
+	})
+	require.NoError(t, err)
+
+	for _, tc := range []struct {
+		name          string
+		state         string
+		previousSSID  string
+		connectedPath dbus.ObjectPath
+		wantError     string
+	}{
+		{name: "old network disconnecting", state: "disconnecting", previousSSID: "Old"},
+		{name: "old network disconnected", state: "disconnected", previousSSID: "Old"},
+		{name: "target in signal", state: "disconnecting", connectedPath: targetPath, wantError: "assoc-timeout"},
+		{name: "target previously connected", state: "disconnected", previousSSID: "Target", wantError: "assoc-timeout"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			backend, err := NewIWDBackend()
+			require.NoError(t, err)
+			backend.conn = conn
+			backend.stationPath = stationPath
+			backend.curAttempt = &connectAttempt{ssid: "Target", netPath: targetPath}
+			backend.recentScans["Target"] = time.Now()
+			backend.state.IsConnecting = true
+			backend.state.ConnectingSSID = "Target"
+			backend.state.WiFiConnected = tc.previousSSID != ""
+			backend.state.WiFiSSID = tc.previousSSID
+
+			changed := map[string]dbus.Variant{"State": dbus.MakeVariant(tc.state)}
+			if tc.connectedPath != "" {
+				changed["ConnectedNetwork"] = dbus.MakeVariant(tc.connectedPath)
+			}
+			signals := make(chan *dbus.Signal, 1)
+			signals <- &dbus.Signal{
+				Path: stationPath,
+				Name: dbusPropertiesInterface + ".PropertiesChanged",
+				Body: []any{iwdStationInterface, changed},
+			}
+			close(signals)
+			backend.sigWG.Add(1)
+			backend.signalHandler(signals)
+
+			assert.Equal(t, tc.wantError, backend.state.LastError)
+			assert.Equal(t, tc.wantError == "", backend.state.IsConnecting)
+		})
+	}
+}
 
 func TestIWDBackend_OnPromptRetry(t *testing.T) {
 	backend, _ := NewIWDBackend()

@@ -294,6 +294,8 @@ Item {
                         width: parent.width
                         visible: root.hasHero
                         source: root.heroSource
+                        active: root.active
+                        surfaceColor: stack.surfaceColor
                         showEdit: root.showEdit
                         onSettingsRequested: root.openSettings()
                         onEditRequested: root.openWidgetSettings()

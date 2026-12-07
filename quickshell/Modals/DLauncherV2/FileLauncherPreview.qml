@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.Modals.DLauncherV2
 import "ControllerUtils.js" as ControllerUtils
 
@@ -65,8 +66,7 @@ Rectangle {
         asynchronous: true
         cache: false
         smooth: true
-        sourceSize.width: Math.max(root.width, LauncherMetrics.iconSize) * 2
-        sourceSize.height: Math.max(root.height, LauncherMetrics.iconSize) * 2
+        sourceSize: Qt.size(DCommon.Paths.iconLoadSize(previewImage.source, Math.max(root.width, LauncherMetrics.iconSize), Screen.devicePixelRatio), DCommon.Paths.iconLoadSize(previewImage.source, Math.max(root.height, LauncherMetrics.iconSize), Screen.devicePixelRatio))
         fillMode: Image.PreserveAspectCrop
         visible: status === Image.Ready
     }

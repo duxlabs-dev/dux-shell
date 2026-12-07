@@ -87,9 +87,10 @@ func squareOf(img image.Image, n int) *image.NRGBA {
 func cutAlpha(img *image.NRGBA) ([]float64, string) {
 	m := measurePlate(img)
 	switch {
-	case m.plated:
+	// A thin frame is no plate to strip: it frames a face of its own, which tile-luma reads.
+	case m.plated && m.cover > plateMinCover:
 		return stripPlate(img, m.plate), StagePlateStrip
-	case m.square >= tileMinSquare && m.band < tileMaxBand:
+	case m.square >= tileMinSquare && m.outer < tileMaxBand:
 		if alpha, ok := tileLuma(img); ok {
 			return alpha, StageTileLuma
 		}

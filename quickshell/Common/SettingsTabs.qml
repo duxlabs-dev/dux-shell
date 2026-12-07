@@ -1009,7 +1009,7 @@ Singleton {
             DesktopService.ensureProbed();
         if (entry.autostartOnly && !DesktopService.autostartAvailable)
             return false;
-        if (entry.fcitx5Only && !Fcitx5Service.available)
+        if (entry.fcitx5Only && !Fcitx5Service.configurable)
             return false;
         if (entry.cellularOnly && (NetworkService.cellularDevices?.length ?? 0) === 0)
             return false;

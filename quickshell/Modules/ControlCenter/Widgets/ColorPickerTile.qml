@@ -9,7 +9,7 @@ CcTile {
     id: root
     iconName: "palette"
     title: I18n.tr("Color Picker")
-    opensPage: true
+    toggle: false
 
     onClicked: host?.colorPickerRequested()
     expandedContent: Component {

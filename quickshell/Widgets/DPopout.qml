@@ -447,7 +447,10 @@ Item {
                 if (root.shouldBeVisible !== host.shouldBeVisible)
                     root.shouldBeVisible = host.shouldBeVisible;
             }
-            onOpened: root.opened()
+            onOpened: {
+                root.opened();
+                _initialFocusTimer.restart();
+            }
             onSurfaceUnmapping: focusGrab.releaseBeforeUnmap()
             onCloseAnimationFinished: root.closeAnimationFinished()
             onPopoutClosed: {
@@ -465,6 +468,19 @@ Item {
             it.primeContent();
         if (_pendingOpen)
             _pendingOpenTimer.restart();
+    }
+
+    function focusInitial() {
+        contentLoader.item?.focusInitial?.();
+    }
+
+    Timer {
+        id: _initialFocusTimer
+        interval: 0
+        onTriggered: {
+            if (root.shouldBeVisible)
+                root.focusInitial();
+        }
     }
 
     function primeContent() {

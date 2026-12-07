@@ -46,7 +46,7 @@ lint-qml:
 test-qml:
 	QMLTESTRUNNER="$(QMLTESTRUNNER)" python3 quickshell/tests/run-qml.py
 
-.PHONY: update-common update-qtbase
+.PHONY: update-common update-qtbase update-go
 update-common:
 	git submodule update --remote --merge dux-qml-common
 	nix --extra-experimental-features 'nix-command flakes' flake update dank-qml-common
@@ -54,6 +54,13 @@ update-common:
 update-qtbase:
 	git submodule update --remote --merge dux-qt-base
 	nix --extra-experimental-features 'nix-command flakes' flake update dux-qt-base
+
+DUX_GO_MODULES ?= dux-icons dux-go
+
+# GOWORK=off so a local go.work never leaks checkout paths into go.mod/go.sum.
+update-go:
+	cd core && GOWORK=off GOPROXY=direct go get $(addprefix github.com/duxlabs-dev/,$(addsuffix @master,$(DUX_GO_MODULES)))
+	cd core && GOWORK=off go mod tidy
 
 # Installation targets
 install-bin:
@@ -163,6 +170,7 @@ help:
 	@echo "  test-qml             - Run shell logic and Qt unit tests"
 	@echo "  update-common        - Update the dux-qml-common submodule and flake input"
 	@echo "  update-qtbase        - Update the dux-qt-base submodule and flake input"
+	@echo "  update-go            - Bump dux-icons and dux-go to master (DUX_GO_MODULES=... to pick)"
 	@echo ""
 	@echo "Install:"
 	@echo "  install              - Build and install everything (requires sudo)"

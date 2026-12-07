@@ -36,7 +36,7 @@ Singleton {
     readonly property bool neutralTiles: tileShape !== "" && SettingsData.iconAppStyle === "monochrome"
     // The theme draws DMS's own launcher entries, as the self-built pack does.
     readonly property bool drawsShellEntries: {
-        if (!indexed || !managedTheme)
+        if (!managedTheme)
             return false;
         revision;
         return Quickshell.iconFile("dev.duxlabs.shell.settings") !== "";
@@ -45,7 +45,7 @@ Singleton {
         const hct = Hct.toHct(Theme.primary);
         return [96, 80, 32].map(tone => String(Hct.fromHct(hct.hue, hct.chroma, tone)));
     }
-    readonly property var duxApps: ["dev.duxlabs.calendar", "dev.duxlabs.files", "dev.duxlabs.edit"]
+    readonly property var duxApps: ["dev.duxlabs.calendar", "dev.duxlabs.files", "dev.duxlabs.edit", "dev.duxlabs.connect"]
     readonly property bool tintsDuxApps: !drawsShellEntries && (Theme.currentTheme === Theme.dynamic || Theme.availableThemeNames.includes(Theme.currentTheme))
     property var _duxAppSvgs: ({})
     readonly property var _tintedDuxApps: {
@@ -58,11 +58,13 @@ Singleton {
         return tinted;
     }
     property string systemProbedTheme: ""
+    // With System Default the portal's theme wins over the local probe.
+    readonly property string portalIconTheme: PortalService.systemIconTheme
+    property bool _portalSeen: false
+    property int _probeRevision: 0
     readonly property string managedTheme: settingsTheme || systemProbedTheme
-    // Upstream quickshell has no icon index; icons then come from Qt's own theme lookup.
-    readonly property bool indexed: "iconIndexRevision" in Quickshell
-    readonly property int revision: indexed ? Quickshell.iconIndexRevision : 0
-    readonly property bool _settled: _initialized && !_probing && (!indexed || !managedTheme || revision > 0)
+    readonly property int revision: Quickshell.iconIndexRevision
+    readonly property bool _settled: _initialized && !_probing && (!managedTheme || revision > 0)
     property bool ready: false
     property bool _initialized: false
     property bool _probing: false
@@ -77,6 +79,7 @@ Singleton {
             _probeSystemTheme();
     }
     onManagedThemeChanged: _applyTheme()
+    onPortalIconThemeChanged: _followPortalIconTheme()
 
     Component.onCompleted: {
         Paths.iconResolver = name => resolve(name);
@@ -98,23 +101,46 @@ Singleton {
         }
     }
 
+    function _followPortalIconTheme() {
+        if (!portalIconTheme)
+            return;
+        const first = !_portalSeen;
+        _portalSeen = true;
+        _probeRevision++;
+        // At startup a managed theme is checked by SettingsData's own drift read.
+        if (typeof SettingsData !== "undefined" && !(first && settingsTheme))
+            SettingsData.followSystemIconTheme(portalIconTheme);
+        if (!_initialized || settingsTheme || Quickshell.env("QS_ICON_THEME"))
+            return;
+        systemProbedTheme = IconFolders.baseName(portalIconTheme);
+    }
+
     function _probeSystemTheme() {
-        if (Quickshell.env("QS_ICON_THEME") || _probing)
+        if (Quickshell.env("QS_ICON_THEME"))
+            return;
+        if (portalIconTheme) {
+            systemProbedTheme = IconFolders.baseName(portalIconTheme);
+            return;
+        }
+        if (_probing)
             return;
         _probing = true;
+        const revision = _probeRevision;
         const script = `v=$(sed -n 's/^gtk-icon-theme-name *= *//p' "\${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/settings.ini" 2>/dev/null | head -1)
 [ -z "$v" ] && v=$(${GSettings.getCmd("org.gnome.desktop.interface", "icon-theme")})
 printf '%s' "$v" | tr -d "'\\""`;
 
         Proc.runCommand(null, ["sh", "-c", script], (out, code) => {
+            root._probing = false;
+            if (revision !== root._probeRevision)
+                return;
             // The probe can run before the restore lands and read a folder overlay that is about to go.
             root.systemProbedTheme = IconFolders.baseName((out || "").trim());
-            root._probing = false;
         }, 0);
     }
 
     function _applyTheme() {
-        if (!indexed || !_initialized)
+        if (!_initialized)
             return;
         // An empty name hands the theme back to the system, which only matters after setting one.
         if (!managedTheme && !_themeSet)
@@ -124,7 +150,7 @@ printf '%s' "$v" | tr -d "'\\""`;
     }
 
     function _installedSvg(name) {
-        if (!indexed || !managedTheme)
+        if (!managedTheme)
             return "";
         revision;
         const file = Quickshell.iconFile(name);
@@ -160,7 +186,7 @@ printf '%s' "$v" | tr -d "'\\""`;
         const recolored = IconFolders.iconUrl(folderIcons, name);
         if (recolored)
             return recolored;
-        if (!indexed || !managedTheme || !name)
+        if (!managedTheme || !name)
             return "";
         revision;
         const path = Quickshell.iconFile(name);

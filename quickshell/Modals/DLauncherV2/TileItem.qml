@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import Quickshell.Wayland
 import qs.Common
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.Modals.DLauncherV2.Components
 import qs.Widgets as Widgets
@@ -163,8 +164,10 @@ LauncherTile {
                     fillMode: Image.PreserveAspectFit
                     source: root.item?.data?.attribution || ""
                     asynchronous: true
-                    sourceSize.width: LauncherMetrics.gridIconSize * 2
-                    sourceSize.height: LauncherMetrics.gridIconSize * 2
+                    sourceSize: {
+                        const size = DCommon.Paths.iconLoadSize(attributionImage.source, Math.max(attributionImage.width, attributionImage.height), Screen.devicePixelRatio);
+                        return Qt.size(size, size);
+                    }
                     mipmap: true
                 }
             }

@@ -1850,6 +1850,7 @@ Item {
     }
 
     function _applyFileSearchResults(fileItems, effectiveType) {
+        var restoreSelection = preserveSelectionAfterUpdate(searchMode === "files");
         var fileSections = [];
         var showType = effectiveType;
         var order = SettingsData.launcherPluginOrder || [];
@@ -1923,7 +1924,7 @@ Item {
         _applyHighlights(newSections, searchQuery);
         flatModel = Scorer.flattenSections(newSections);
         sections = newSections;
-        selectedFlatIndex = getFirstItemIndex();
+        selectedFlatIndex = restoreSelection(flatModel);
         updateSelectedItem();
     }
 
@@ -3129,7 +3130,8 @@ Item {
         var terminal = SessionData.resolveTerminal() || "xterm";
         Quickshell.execDetached({
             command: [terminal],
-            workingDirectory: path
+            workingDirectory: path,
+            xdgActivation: true
         });
     }
 

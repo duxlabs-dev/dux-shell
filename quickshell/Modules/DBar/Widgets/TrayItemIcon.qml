@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell.Widgets
 import qs.Common
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 
 Item {
@@ -19,6 +20,7 @@ Item {
     property real fallbackTextSize: 10
     property string fallbackSource: ""
     property bool hasImage: false
+    property real loadScale: 1
 
     onSourceChanged: fallbackSource = ""
 
@@ -31,6 +33,10 @@ Item {
         asynchronous: true
         // Pixmap-backed items get a new URL on every icon update; keep the old frame instead of flashing the fallback.
         backer.retainWhileLoading: true
+        backer.sourceSize: {
+            const size = root.loadScale > 1 ? DCommon.Paths.iconSourceSize(iconImg.source, root.iconSize, Screen.devicePixelRatio, root.loadScale) : DCommon.Paths.iconLoadSize(iconImg.source, root.iconSize, Screen.devicePixelRatio);
+            return Qt.size(size, size);
+        }
         onStatusChanged: {
             if (status !== Image.Loading)
                 root.hasImage = status === Image.Ready;
@@ -47,6 +53,7 @@ Item {
         mipmap: true
         visible: status === Image.Ready || (status === Image.Loading && root.hasImage)
         layer.enabled: root.iconTintEnabled
+        layer.textureSize: root.loadScale > 1 ? Qt.size(Math.ceil(width * root.loadScale * Screen.devicePixelRatio), Math.ceil(height * root.loadScale * Screen.devicePixelRatio)) : Qt.size(0, 0)
         layer.effect: MultiEffect {
             saturation: root.iconSaturation
             colorization: root.iconColorization

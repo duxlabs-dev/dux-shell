@@ -124,38 +124,24 @@ targets=(
 
 qmllint_args=(
     --ignore-settings
+    --bare
     -W 0
     -I "${build_dir}"
 )
 
 # --bare keeps the config's import order, so dux-qt-base's Quickshell types (listed first) win
-# over an installed upstream copy. UPSTREAM=1 drops them to check against upstream quickshell.
-# Their dirs carry a marker file, which catches every spelling of the path.
+# over an installed upstream copy. Their dirs carry a marker file, which catches every spelling of the path.
 fork_types=""
-upstream_types=""
 IFS=':' read -r -a import_paths <<< "${import_paths_raw}"
 for path in "${import_paths[@]}"; do
     [[ -n "${path}" ]] || continue
-    if [[ -f "${path}/.dux-qt-base" ]]; then
-        [[ -n "${UPSTREAM:-}" ]] && continue
-        [[ -z "${fork_types}" && -f "${path}/Quickshell/qmldir" ]] && fork_types="${path}"
-    elif [[ -z "${upstream_types}" && -f "${path}/Quickshell/qmldir" ]]; then
-        upstream_types="${path}"
-    fi
+    [[ -z "${fork_types}" && -f "${path}/.dux-qt-base" && -f "${path}/Quickshell/qmldir" ]] && fork_types="${path}"
     qmllint_args+=(-I "${path}")
 done
 
-if [[ -n "${UPSTREAM:-}" ]]; then
-    if [[ -z "${upstream_types}" ]]; then
-        printf 'error: UPSTREAM=1 needs upstream quickshell on the QML import path.\n' >&2
-        exit 1
-    fi
-else
-    qmllint_args+=(--bare)
-    if [[ -z "${fork_types}" ]]; then
-        printf 'lint-qml: dux-qt-base type info is not installed, using Quickshell types from %s\n' \
-            "${upstream_types:-nowhere}" >&2
-    fi
+if [[ -z "${fork_types}" ]]; then
+    printf 'error: dux-qt-base type info is not installed.\n' >&2
+    exit 1
 fi
 
 printf 'lint-qml: checking %d entrypoints with %s\n' "${#targets[@]}" "${qmllint_bin}"

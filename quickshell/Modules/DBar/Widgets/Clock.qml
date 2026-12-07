@@ -1,9 +1,13 @@
 import QtQuick
+import QtQuick.Layouts
+import Quickshell
 import qs.Common
 import qs.Modules.DBar
 import qs.Modules.Plugins
+import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
+import "../../../Common/TimezoneData.js" as TimezoneData
 
 BasePill {
     id: root
@@ -13,9 +17,134 @@ BasePill {
     property bool compactMode: false
     readonly property bool showNotificationBadge: SettingsData.widgetOption("clock", widgetData, "clockNotificationBadge")
     readonly property int notificationCount: surfaceContext?.notificationCount ?? 0
+    readonly property var tooltipTimezones: SettingsData.widgetOption("clock", widgetData, "clockTooltipTimezones") || []
+    property var tzOffsets: ({})
+    property int _lastOffsetHour: -1
+    property string _lastOffsetZones: ""
+    readonly property string _tzProcId: "clock-tz-" + Math.random().toString(36).slice(2, 8)
+    readonly property bool tooltipBlocked: (barConfig?.hoverPopouts ?? false) || CompositorService.overviewActiveOnScreen(parentScreen?.name ?? "") || (PopoutService.dankDashPopoutLoader?.item?.shouldBeVisible ?? false)
+    readonly property var tooltipEntries: buildTooltipEntries(systemClock.date, tooltipTimezones, tzOffsets, SettingsData.getEffectiveTimeFormat())
     signal clockClicked
 
+    function parseOffsetMinutes(zStr) {
+        const m = zStr.trim().match(/^([+-])(\d{2})(\d{2})$/);
+        if (!m)
+            return null;
+        const mins = parseInt(m[2], 10) * 60 + parseInt(m[3], 10);
+        return m[1] === "-" ? -mins : mins;
+    }
+
+    function refreshTimezoneOffsets() {
+        const zones = [];
+        for (let i = 0; i < tooltipTimezones.length; i++) {
+            const { timeZone } = TimezoneData.normalizeEntry(tooltipTimezones[i]);
+            if (timeZone && timeZone !== "UTC" && zones.indexOf(timeZone) === -1)
+                zones.push(timeZone);
+        }
+        if (zones.length === 0) {
+            if (Object.keys(tzOffsets).length > 0)
+                tzOffsets = ({});
+            _lastOffsetZones = "";
+            _lastOffsetHour = -1;
+            return;
+        }
+        const zoneKey = zones.join("\n");
+        const currentHour = Math.floor((systemClock.date?.getTime() ?? Date.now()) / 3600000);
+        if (zoneKey === _lastOffsetZones && currentHour === _lastOffsetHour)
+            return;
+        Proc.runCommand(root._tzProcId, ["sh", "-c", "for tz in \"$@\"; do printf '%s\\t%s\\n' \"$tz\" \"$(TZ=\"$tz\" date +%z 2>/dev/null)\"; done", "sh"].concat(zones), (output, exitCode) => {
+            if (exitCode !== 0)
+                return;
+            const next = {};
+            const lines = output.split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                const sep = lines[i].indexOf("\t");
+                if (sep <= 0)
+                    continue;
+                const tz = lines[i].slice(0, sep);
+                const mins = parseOffsetMinutes(lines[i].slice(sep + 1));
+                if (mins !== null)
+                    next[tz] = mins;
+            }
+            root._lastOffsetZones = zoneKey;
+            root._lastOffsetHour = currentHour;
+            root.tzOffsets = next;
+        }, 50, 5000, root);
+    }
+
+    function buildTooltipEntries(date, timezones, offsets, timeFormat) {
+        if (!date || !Array.isArray(timezones) || timezones.length === 0)
+            return [];
+        const entries = [];
+        const localOffsetMins = -date.getTimezoneOffset();
+        for (let i = 0; i < timezones.length; i++) {
+            const { timeZone, label: rawLabel } = TimezoneData.normalizeEntry(timezones[i]);
+            if (!timeZone)
+                continue;
+            const offsetMins = timeZone === "UTC" ? 0 : offsets[timeZone];
+            if (offsetMins === undefined)
+                continue;
+            const label = rawLabel || timeZone;
+            const shifted = new Date(date.getTime() + (offsetMins - localOffsetMins) * 60000);
+            const targetDate = new Date(shifted.getTime() + (shifted.getTimezoneOffset() + localOffsetMins) * 60000);
+            const formatted = targetDate.toLocaleTimeString(I18n.locale(), timeFormat);
+            entries.push({
+                "label": label,
+                "time": formatted
+            });
+        }
+        return entries;
+    }
+
+    Component.onDestruction: Proc.release(root._tzProcId)
+    onTooltipTimezonesChanged: {
+        if (tooltip.shown || isMouseHovered)
+            refreshTimezoneOffsets();
+    }
     onClicked: clockClicked()
+    onIsMouseHoveredChanged: {
+        if (isMouseHovered && !tooltipBlocked)
+            refreshTimezoneOffsets();
+    }
+
+    SystemClock {
+        id: systemClock
+        enabled: root.visible && tooltip.shown && !root.tooltipBlocked && root.tooltipTimezones.length > 0
+        precision: SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
+        onDateChanged: root.refreshTimezoneOffsets()
+    }
+
+    PillTooltip {
+        id: tooltip
+        pill: root
+        blocked: root.tooltipBlocked
+        hasContent: root.tooltipEntries.length > 0
+        customContent: GridLayout {
+            columns: 2
+            columnSpacing: Theme.spacingL
+            rowSpacing: Theme.spacingXXS
+
+            Repeater {
+                model: root.tooltipEntries.length * 2
+
+                StyledText {
+                    required property int index
+                    readonly property bool isTime: index % 2 === 1
+                    readonly property var entry: root.tooltipEntries[Math.floor(index / 2)] ?? ({})
+
+                    Layout.alignment: isTime ? Qt.AlignRight : Qt.AlignLeft
+                    Layout.maximumWidth: isTime ? -1 : Theme.tooltipMaxWidth * 0.65
+                    text: isTime ? (entry.time ?? "") : (entry.label ?? "")
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.weight: isTime ? Theme.fontWeightMedium : Theme.fontWeight
+                    color: Theme.tooltipText
+                    wrapMode: Text.NoWrap
+                    maximumLineCount: 1
+                    elide: isTime ? Text.ElideNone : Text.ElideRight
+                }
+            }
+        }
+    }
 
     content: Component {
         Item {

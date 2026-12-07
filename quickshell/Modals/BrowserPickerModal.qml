@@ -54,7 +54,8 @@ AppPickerModal {
         log.debug("BrowserPicker: Launching", cmd);
 
         Quickshell.execDetached({
-            command: ["sh", "-c", cmd]
+            command: ["sh", "-c", cmd],
+            xdgActivation: true
         });
     }
 

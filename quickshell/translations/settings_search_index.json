@@ -66,6 +66,7 @@
       "appearance",
       "background",
       "bg",
+      "clear",
       "color",
       "colors",
       "colour",
@@ -74,6 +75,7 @@
       "duotone",
       "dux",
       "dynamic",
+      "glass",
       "gray",
       "grey",
       "hue",
@@ -87,6 +89,7 @@
       "themed",
       "tint",
       "tinted",
+      "translucent",
       "wallpaper"
     ],
     "page": "personalization"
@@ -1197,39 +1200,6 @@
     "icon": "blur_on"
   },
   {
-    "section": "iconOwnTone",
-    "label": "Dux app tone",
-    "tabIndex": -1,
-    "category": "Appearance",
-    "keywords": [
-      "app",
-      "appearance",
-      "art",
-      "background",
-      "badge",
-      "base",
-      "bg",
-      "colors",
-      "colour",
-      "colours",
-      "desktop",
-      "dux",
-      "hue",
-      "icon",
-      "image",
-      "labs",
-      "palette",
-      "picture",
-      "plate",
-      "shade",
-      "tile",
-      "tint",
-      "tone",
-      "wallpaper"
-    ],
-    "page": "personalization"
-  },
-  {
     "section": "controlCenterEditLayout",
     "label": "Edit layout",
     "tabIndex": -1,
@@ -1238,24 +1208,19 @@
       "add",
       "center",
       "control",
+      "dash",
+      "dashboard",
       "docked",
       "edit",
-      "editing",
       "interface",
       "layout",
-      "list",
       "mode",
       "panel",
       "sheet",
-      "sits",
       "style",
-      "where",
-      "while",
-      "widget",
       "widgets"
     ],
-    "page": "theme_surfaces",
-    "description": "Where the widget list sits while editing the Control Center"
+    "page": "theme_surfaces"
   },
   {
     "section": "fontFamily",
@@ -1343,6 +1308,41 @@
       "stretch",
       "tile",
       "tint",
+      "wallpaper"
+    ],
+    "page": "personalization"
+  },
+  {
+    "section": "iconFinishStrength",
+    "label": "Finish strength",
+    "tabIndex": -1,
+    "category": "Appearance",
+    "keywords": [
+      "appearance",
+      "background",
+      "bg",
+      "clear",
+      "colors",
+      "colour",
+      "colours",
+      "desktop",
+      "dux",
+      "finish",
+      "frost",
+      "frosted",
+      "glass",
+      "highlight",
+      "hue",
+      "icon",
+      "image",
+      "liquid",
+      "opacity",
+      "palette",
+      "picture",
+      "shade",
+      "strength",
+      "tint",
+      "transparency",
       "wallpaper"
     ],
     "page": "personalization"
@@ -3068,39 +3068,6 @@
     "page": "personalization"
   },
   {
-    "section": "iconGradient",
-    "label": "Shaded icons",
-    "tabIndex": -1,
-    "category": "Appearance",
-    "keywords": [
-      "appearance",
-      "background",
-      "badge",
-      "base",
-      "bg",
-      "colors",
-      "colour",
-      "colours",
-      "desktop",
-      "dux",
-      "gradient",
-      "hue",
-      "icon",
-      "icons",
-      "image",
-      "palette",
-      "picture",
-      "plate",
-      "shade",
-      "shaded",
-      "shading",
-      "tile",
-      "tint",
-      "wallpaper"
-    ],
-    "page": "personalization"
-  },
-  {
     "section": "m3ElevationLink",
     "label": "Shadows",
     "tabIndex": -1,
@@ -3510,6 +3477,44 @@
     "page": "personalization"
   },
   {
+    "section": "iconFinish",
+    "label": "Tile finish",
+    "tabIndex": -1,
+    "category": "Appearance",
+    "keywords": [
+      "appearance",
+      "background",
+      "badge",
+      "base",
+      "bg",
+      "colors",
+      "colour",
+      "colours",
+      "desktop",
+      "dux",
+      "edge",
+      "finish",
+      "flat",
+      "gradient",
+      "highlight",
+      "hue",
+      "icon",
+      "image",
+      "palette",
+      "picture",
+      "plate",
+      "rim",
+      "shade",
+      "shaded",
+      "shading",
+      "shine",
+      "tile",
+      "tint",
+      "wallpaper"
+    ],
+    "page": "personalization"
+  },
+  {
     "section": "iconTileStyle",
     "label": "Tile style",
     "tabIndex": -1,
@@ -3538,38 +3543,6 @@
       "tint",
       "tonal",
       "vivid",
-      "wallpaper"
-    ],
-    "page": "personalization"
-  },
-  {
-    "section": "iconTileTone",
-    "label": "Tile tone",
-    "tabIndex": -1,
-    "category": "Appearance",
-    "keywords": [
-      "appearance",
-      "background",
-      "badge",
-      "base",
-      "bg",
-      "brightness",
-      "colors",
-      "colour",
-      "colours",
-      "dark",
-      "desktop",
-      "dux",
-      "hue",
-      "icon",
-      "image",
-      "light",
-      "palette",
-      "picture",
-      "plate",
-      "tile",
-      "tint",
-      "tone",
       "wallpaper"
     ],
     "page": "personalization"
@@ -10655,6 +10628,22 @@
     "icon": "speaker"
   },
   {
+    "section": "osdBreakReminderEnabled",
+    "label": "Break reminder",
+    "tabIndex": 18,
+    "category": "On-screen displays",
+    "keywords": [
+      "break",
+      "displays",
+      "indicator",
+      "osd",
+      "popup",
+      "reminder",
+      "screen"
+    ],
+    "icon": "self_improvement"
+  },
+  {
     "section": "osdBrightnessEnabled",
     "label": "Brightness",
     "tabIndex": 18,
@@ -11937,12 +11926,28 @@
     "optionFile": "MusicOptions.qml"
   },
   {
+    "section": "barWidgetOption:ClockOptions.qml:9",
+    "label": "Add",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
+  },
+  {
     "section": "barWidgetOption:KeyboardLayoutOptions.qml:4",
     "label": "Add",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "KeyboardLayoutOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:ClockOptions.qml:11",
+    "label": "Add time zone",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:13",
@@ -12807,6 +12812,14 @@
     "optionFile": "KeyboardLayoutOptions.qml"
   },
   {
+    "section": "barWidgetOption:ClockOptions.qml:10",
+    "label": "No tooltip time zones",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
+  },
+  {
     "section": "barWidgetOption:IslandOptions.qml:11",
     "label": "Notification Center",
     "tabIndex": 22,
@@ -12919,6 +12932,14 @@
     "optionFile": "IslandOptions.qml"
   },
   {
+    "section": "barWidgetOption:BatteryOptions.qml:13",
+    "label": "Popout",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BatteryOptions.qml"
+  },
+  {
     "section": "barWidgetOption:SystemMonitorOptions.qml:6",
     "label": "Popout",
     "tabIndex": 22,
@@ -12933,6 +12954,14 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:BatteryOptions.qml:15",
+    "label": "Power profile",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BatteryOptions.qml"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:40",
@@ -13287,6 +13316,14 @@
     "optionFile": "IslandOptions.qml"
   },
   {
+    "section": "barWidgetOption:BatteryOptions.qml:14",
+    "label": "Style",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BatteryOptions.qml"
+  },
+  {
     "section": "barWidgetOption:MusicOptions.qml:1",
     "label": "Style",
     "tabIndex": 22,
@@ -13341,6 +13378,14 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "MusicOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:ClockOptions.qml:8",
+    "label": "Tooltip time zones",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:18",

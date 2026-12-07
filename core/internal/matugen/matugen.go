@@ -116,7 +116,7 @@ type Options struct {
 	TerminalPalette     string
 	SkipTemplates       string
 	IconFolders         bool
-	IconAppStyle        string // color, tinted, themed or monochrome
+	IconAppStyle        string // color, tinted, themed, monochrome or glass
 	IconShape           string
 	IconGradient        bool
 	IconTileColor       string // theme, app, edge or ring
@@ -125,6 +125,11 @@ type Options struct {
 	IconTileTone        int    // HCT tone 0–100; -1 keeps the theme's own
 	IconOwnTone         int    // HCT tone 0–100; -1 keeps the pack's default
 	IconFileStyle       string // standard or color
+	IconNoHighlight     bool
+	IconOwnTile         string // auto, deep or theme
+	IconNoInitials      bool
+	IconShadow          bool
+	IconFinishStrength  int // 0–100; -1 keeps the pack's default
 	AppChecker          utils.AppChecker
 }
 
@@ -622,18 +627,23 @@ func syncIconFolders(opts *Options) (string, bool) {
 
 func (opts *Options) iconFolderOptions() iconfolders.Options {
 	return iconfolders.Options{
-		StateDir:    opts.StateDir,
-		IconTheme:   opts.IconTheme,
-		Mode:        string(opts.Mode),
-		AppStyle:    opts.IconAppStyle,
-		Shape:       opts.IconShape,
-		Gradient:    opts.IconGradient,
-		TileColor:   opts.IconTileColor,
-		ColorSource: opts.IconColorSource,
-		TileStyle:   opts.IconTileStyle,
-		TileTone:    opts.IconTileTone,
-		OwnTone:     opts.IconOwnTone,
-		FileStyle:   opts.IconFileStyle,
+		StateDir:       opts.StateDir,
+		IconTheme:      opts.IconTheme,
+		Mode:           string(opts.Mode),
+		AppStyle:       opts.IconAppStyle,
+		Shape:          opts.IconShape,
+		Gradient:       opts.IconGradient,
+		TileColor:      opts.IconTileColor,
+		ColorSource:    opts.IconColorSource,
+		TileStyle:      opts.IconTileStyle,
+		TileTone:       opts.IconTileTone,
+		OwnTone:        opts.IconOwnTone,
+		FileStyle:      opts.IconFileStyle,
+		NoHighlight:    opts.IconNoHighlight,
+		OwnTile:        opts.IconOwnTile,
+		NoInitials:     opts.IconNoInitials,
+		Shadow:         opts.IconShadow,
+		FinishStrength: opts.IconFinishStrength,
 	}
 }
 

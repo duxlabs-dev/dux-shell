@@ -15,16 +15,6 @@ DPopout {
     shouldBeVisible: false
 
     onBackgroundClicked: close()
-    onOpened: focusTimer.restart()
-
-    Timer {
-        id: focusTimer
-        interval: 0
-        onTriggered: {
-            if (root.shouldBeVisible)
-                root.contentLoader.item?.focusInitial();
-        }
-    }
 
     content: Component {
         ColorPickerContent {

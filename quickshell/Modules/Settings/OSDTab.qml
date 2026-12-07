@@ -127,6 +127,13 @@ Item {
                 }
 
                 EventTile {
+                    settingKey: "osdBreakReminderEnabled"
+                    kind: "breakReminder"
+                    iconName: "self_improvement"
+                    text: I18n.tr("Break reminder")
+                }
+
+                EventTile {
                     settingKey: "osdBrightnessEnabled"
                     kind: "brightness"
                     iconName: "brightness_6"

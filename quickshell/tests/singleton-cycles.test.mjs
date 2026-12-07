@@ -37,7 +37,7 @@ function stripLiterals(source) {
 }
 
 function stripDeferredBodies(source) {
-    const pattern = /\bfunction\s+\w+\s*\([^)]*\)\s*\{|\bon[A-Z]\w*\s*:\s*(?:\w+\s*=>\s*|function\s*\([^)]*\)\s*)?\{/;
+    const pattern = /\bfunction\s+\w+\s*\([^)]*\)\s*(?::\s*\w+\s*)?\{|\bon[A-Z]\w*\s*:\s*(?:\w+\s*=>\s*|function\s*\([^)]*\)\s*)?\{/;
     for (;;) {
         const match = pattern.exec(source);
         if (!match) return source;

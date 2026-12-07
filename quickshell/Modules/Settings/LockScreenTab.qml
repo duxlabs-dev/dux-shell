@@ -360,6 +360,7 @@ Item {
                     settingKey: "lockScreenFontFamily"
                     tags: ["lock", "screen", "font", "typography"]
                     text: I18n.tr("Font")
+                    defaultFamily: SettingsData.fontFamily || Theme.defaultFontFamily
                     currentFont: SettingsData.lockScreenFontFamily || ""
                     onFontSelected: family => SettingsData.set("lockScreenFontFamily", family)
                 }

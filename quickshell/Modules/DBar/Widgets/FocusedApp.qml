@@ -29,7 +29,7 @@ BasePill {
     property var activeWindow: null
     property var activeDesktopEntry: null
     readonly property string coreIcon: AppSearchService.windowIcon(activeWindow?.appId, activeWindow)
-    property bool isHovered: mouseArea.containsMouse
+    property bool isHovered: isMouseHovered
 
     readonly property string screenName: parentScreen?.name ?? ""
     readonly property bool popoutVisible: focusedWindowPopoutLoader.item?.shouldBeVisible ?? false
@@ -305,40 +305,12 @@ BasePill {
         y: -root.topMargin
         width: root.width + root.leftMargin + root.rightMargin
         height: root.height + root.topMargin + root.bottomMargin
-        hoverEnabled: root.isVerticalOrientation
         cursorShape: Qt.PointingHandCursor
-        onEntered: {
-            if (root.isVerticalOrientation && activeWindow && activeWindow.appId && root.parentScreen) {
-                tooltipLoader.active = true;
-                if (tooltipLoader.item) {
-                    const localPos = mapToItem(null, width / 2, height / 2);
-                    const currentScreen = root.parentScreen;
-                    const adjustedY = localPos.y + root.minTooltipY;
-                    const tooltipX = root.axis?.edge === "left" ? (Theme.barHeight + (barConfig?.spacing ?? 4) + Theme.spacingXS) : (currentScreen.width - Theme.barHeight - (barConfig?.spacing ?? 4) - Theme.spacingXS);
-
-                    const appName = Paths.getAppName(activeWindow.appId, activeDesktopEntry);
-                    const title = activeWindow.title || "";
-                    const tooltipText = appName + (title ? " • " + title : "");
-
-                    const isLeft = root.axis?.edge === "left";
-                    tooltipLoader.item.show(tooltipText, tooltipX, adjustedY, currentScreen, isLeft, !isLeft);
-                }
-            }
-        }
-        onExited: {
-            if (tooltipLoader.item) {
-                tooltipLoader.item.hide();
-            }
-            tooltipLoader.active = false;
-        }
-
         acceptedButtons: Qt.LeftButton
         onClicked: {
             if (!activeWindow || !root.parentScreen)
                 return;
-            if (tooltipLoader.item)
-                tooltipLoader.item.hide();
-            tooltipLoader.active = false;
+            tooltip.suppress();
 
             // No context menu from inside the overflow popup; behave like a task switcher.
             const owner = BarWidgetService.registrationForItem(root)?.context?.owner;
@@ -357,10 +329,17 @@ BasePill {
         }
     }
 
-    Loader {
-        id: tooltipLoader
-        active: false
-        sourceComponent: DTooltip {}
+    PillTooltip {
+        id: tooltip
+        pill: root
+        anchorItem: mouseArea
+        text: {
+            if (!root.isVerticalOrientation || !root.activeWindow?.appId)
+                return "";
+            const appName = Paths.getAppName(root.activeWindow.appId, root.activeDesktopEntry);
+            const title = root.activeWindow.title || "";
+            return appName + (title ? " • " + title : "");
+        }
     }
 
     Loader {

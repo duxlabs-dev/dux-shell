@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Common
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.Modals.DLauncherV2
 import qs.Widgets as Widgets
@@ -207,13 +208,13 @@ DListItem {
         }
 
         Image {
+            id: previewImage
             width: LauncherMetrics.previewWidth
             height: LauncherMetrics.previewHeight
             visible: root.previewSource.length > 0 && !root.hasClipboardPreview && !root.hasFilePreview
             source: visible ? root.previewSource : ""
             asynchronous: true
-            sourceSize.width: width * 2
-            sourceSize.height: height * 2
+            sourceSize: Qt.size(DCommon.Paths.iconLoadSize(previewImage.source, width, Screen.devicePixelRatio), DCommon.Paths.iconLoadSize(previewImage.source, height, Screen.devicePixelRatio))
             fillMode: Image.PreserveAspectFit
             anchors.verticalCenter: parent.verticalCenter
         }

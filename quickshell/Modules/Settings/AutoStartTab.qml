@@ -355,27 +355,15 @@ Item {
         desktopApps = [];
     }
 
-    DFlickable {
-        anchors.fill: parent
-        clip: true
-        contentHeight: mainColumn.height + Theme.spacingXL
-        contentWidth: width
+    AppBrowserPopup {
+        id: appBrowserPopup
+        appsModel: root.desktopApps
+        parentModal: root.parentModal
+        onAppSelected: appId => root.newEntryDesktopId = appId
+    }
 
-        AppBrowserPopup {
-            id: appBrowserPopup
-            appsModel: root.desktopApps
-            parentModal: root.parentModal
-            onAppSelected: appId => root.newEntryDesktopId = appId
-        }
-
-        Column {
-            id: mainColumn
-            topPadding: Theme.spacingXS
-            width: Math.min(SettingsMetrics.contentMaxWidth, parent.width - Theme.spacingL * 2)
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Theme.spacingXL
-
-            SettingsNoteRow {
+    SettingsPage {
+        SettingsNoteRow {
                 width: parent.width
                 paintBackground: false
                 visible: root.autostartTargetInactive
@@ -607,6 +595,5 @@ Item {
                     }
                 }
             }
-        }
     }
 }

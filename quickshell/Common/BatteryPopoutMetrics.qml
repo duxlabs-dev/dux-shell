@@ -28,7 +28,12 @@ Singleton {
     readonly property real fontSmall: Theme.fontSizeSmall
     readonly property real labelFont: Appearance.fontSize.normal
     readonly property real powerButton: Theme.buttonHeightS + stepM
+    readonly property real segmentIcon: Theme.iconSizeSmall + Theme.spacingXS
 
+    readonly property real heroRing: Theme.iconButtonSize * 4 + Math.round(shellOffset * Theme.spacingXL)
+    readonly property real cardFill: Theme.iconButtonSize * 3 + Theme.spacingL + Math.round(shellOffset * Theme.spacingXL)
+    readonly property real gaugeStroke: Theme.spacingXS
+    readonly property real ringGap: Theme.spacingS
     readonly property real heroStroke: Theme.spacingS
     readonly property real heroActionsInset: Theme.spacingXS
     readonly property real wavelength: 40
@@ -41,6 +46,8 @@ Singleton {
     readonly property real circlePressScale: 0.9
     readonly property real popScale: 0.7
     readonly property real popRotation: -40
+    readonly property real pastLimitShade: 0.28
+    readonly property real trackTintAmount: 0.26
 
     // A spanning last cell ends its row.
     function cornerRadii(index, count, columns, outerTop, outerBottom) {

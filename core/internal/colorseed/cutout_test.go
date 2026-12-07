@@ -102,7 +102,7 @@ func TestCutout(t *testing.T) {
 			clear: [][2]float64{{0.31, 0.5}, {0.69, 0.5}, {0.5, 0.1}, {0.5, 0.9}},
 		},
 		{
-			// Ghostty: a bevel too uneven to be a plate around a dark screen with a bright ghost.
+			// Ghostty: a shaded bevel round a dark, dotted screen with a bright ghost.
 			name: "a framed dark tile keeps its bright marks and its frame",
 			draw: func(ex, ey float64) (imgcolor.NRGBA, bool) {
 				if max(math.Abs(ex), math.Abs(ey)) > 0.85 {
@@ -110,6 +110,9 @@ func TestCutout(t *testing.T) {
 				}
 				if math.Abs(ex) < 0.25 && math.Abs(ey) < 0.25 {
 					return white, true
+				}
+				if (int((ex+1)*12)+int((ey+1)*12))%2 == 0 {
+					return imgcolor.NRGBA{R: 0x08, G: 0x18, B: 0x70, A: 255}, true
 				}
 				return imgcolor.NRGBA{R: 0x10, G: 0x18, B: 0x40 + uint8(10*ex), A: 255}, true
 			},

@@ -91,31 +91,12 @@ BasePill {
         active: root.lyricsEnabled && root.playerAvailable
     }
 
-    Loader {
-        id: tooltipLoader
-        active: false
-        sourceComponent: DTooltip {}
+    PillTooltip {
+        id: tooltip
+        pill: root
+        blocked: root.barConfig?.hoverPopouts ?? false
+        text: root.lyricActive ? root.trackSummary : ""
     }
-
-    function showTrackTooltip() {
-        if (!root.lyricActive || !root.parentScreen)
-            return;
-        tooltipLoader.active = true;
-        const anchor = root.contextMenuAnchor();
-        tooltipLoader.item.show(root.trackSummary, anchor.x, anchor.y, anchor.screen, anchor.isVertical && anchor.edge === "left", anchor.isVertical && anchor.edge === "right");
-    }
-
-    function hideTrackTooltip() {
-        tooltipLoader.item?.hide();
-        tooltipLoader.active = false;
-    }
-
-    onIsMouseHoveredChanged: isMouseHovered ? showTrackTooltip() : hideTrackTooltip()
-    onLyricActiveChanged: {
-        if (!lyricActive)
-            hideTrackTooltip();
-    }
-    onClicked: hideTrackTooltip()
 
     onWheel: function (wheelEvent) {
         const scrollMode = SettingsData.widgetOption("music", widgetData, "audioScrollMode");

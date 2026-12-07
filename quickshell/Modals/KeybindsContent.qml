@@ -282,6 +282,8 @@ FocusScope {
             return "swap_horiz";
         if (lower.includes("screenshot") || lower.includes("capture"))
             return "screenshot_region";
+        if (lower.includes("screen sharing"))
+            return "screen_share";
         if (lower.includes("overview"))
             return "overview";
         if (lower.includes("monitor") || lower.includes("display"))

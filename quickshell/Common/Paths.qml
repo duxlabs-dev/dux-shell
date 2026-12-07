@@ -5,6 +5,7 @@ import Quickshell
 import QtCore
 import QtQuick
 import qs.Services
+import "../DCommon/Common/IconUrl.js" as IconUrl
 
 Singleton {
     id: root
@@ -139,10 +140,40 @@ Singleton {
         return "image://icon/" + target;
     }
 
+    // The launcher's app editor icon, as an AppIconRenderer value.
+    function appIconOverrideValue(appId: string, desktopEntry: var): string {
+        return SessionData.getAppOverride(desktopEntry?.id ?? "")?.icon || SessionData.getAppOverride(appId)?.icon || "";
+    }
+
+    // An override only AppIconRenderer draws; image overrides reach getAppIcon instead.
+    function appIconRendererValue(appId: string, desktopEntry: var): string {
+        const value = appIconOverrideValue(appId, desktopEntry);
+        return IconUrl.needsRenderer(value) ? value : "";
+    }
+
+    // An AppIconRenderer value as an image URL; glyphs have none.
+    function iconValueUrl(value: string): string {
+        const parsed = IconUrl.parseIconValue(value);
+        let target = "";
+        if (parsed.kind === "svg" || parsed.kind === "image")
+            target = parsed.source;
+        else if (parsed.kind === "name" && (value.startsWith("~") || value.startsWith("/") || value.includes(":")))
+            target = value;
+        else if (parsed.kind === "name")
+            return resolveIconPath(value);
+        if (target.startsWith("~") || target.startsWith("/"))
+            return toFileUrl(expandTilde(target));
+        return target;
+    }
+
     function getAppIcon(appId: string, desktopEntry: var): string {
         if (appId === "org.quickshell") {
             return Qt.resolvedUrl("../assets/duxlogo.svg");
         }
+
+        const override = iconValueUrl(appIconOverrideValue(appId, desktopEntry));
+        if (override)
+            return override;
 
         const moddedId = moddedAppId(appId);
         if (moddedId !== appId)
@@ -152,8 +183,10 @@ Singleton {
             return themedIconPath(desktopEntry.icon);
         }
 
-        const icon = themedIconPath(appId);
-        if (icon && icon !== "")
+        // Dux Icons draws an iconless entry under its desktop ID, which a window app ID can differ from.
+        const desktopId = desktopEntry?.id ?? "";
+        const icon = (desktopId && desktopId !== appId ? themedIconPath(desktopId) : "") || themedIconPath(appId);
+        if (icon)
             return icon;
 
         if (!desktopIconResolver)
