@@ -140,7 +140,7 @@ Singleton {
             "wifiDeviceAvailable": () => NetworkService.wifiDevicePresent,
             "hotspotAvailable": () => NetworkService.hotspotAvailable,
             "tailscaleAvailable": () => TailscaleService.available,
-            "fcitx5Available": () => Fcitx5Service.available,
+            "fcitx5Available": () => Fcitx5Service.configurable,
             "dockEnabled": () => (SettingsData.dockConfigs ?? []).some(dock => dock.enabled),
             "notchDisplay": () => root.conditionBarFor("notchDisplay") !== null,
             "shellMotionEnabled": () => !Theme.reduceMotion

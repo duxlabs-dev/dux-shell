@@ -23,6 +23,7 @@ import (
 	serverDbus "github.com/duxlabs-dev/dux-shell/core/internal/server/dbus"
 	serverDgop "github.com/duxlabs-dev/dux-shell/core/internal/server/dgop"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/evdev"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/fcitx5"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/freedesktop"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/globalshortcuts"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/location"
@@ -479,6 +480,10 @@ func routeRequestRecovered(ctx context.Context, conn *ipc.ConnWriter, req ipc.Re
 
 func getCapabilities() Capabilities {
 	caps := []string{"plugins", "dgop", "drives", "lyrics", "lyrics.plugins", "weather", "weather.plugins", "fcitx5"}
+
+	if fcitx5.Running() {
+		caps = append(caps, "fcitx5.running")
+	}
 
 	if networkManager != nil {
 		caps = append(caps, "network")
@@ -1210,6 +1215,7 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" fcitx5.availableLayouts                - List keyboard layouts and variants")
 		log.Info(" fcitx5.getAddons                       - List addons with category, settings and enabled state")
 		log.Info(" fcitx5.setAddonEnabled                 - Enable or disable an addon (params: name, enabled)")
+		log.Info(" fcitx5.restart                         - Restart fcitx5 so addon changes apply, returns once it is back")
 		log.Info(" fcitx5.getConfig                       - Get a config tree and schema (params: uri)")
 		log.Info(" fcitx5.setConfig                       - Apply a full config tree (params: uri, value)")
 		log.Info("WlrOutput:")
@@ -1365,6 +1371,10 @@ func (s *Server) Serve(printDocs bool) error {
 			}
 			themeModeManager.WatchLoginctl(loginctlManager)
 		}()
+	}
+
+	if err := fcitx5.Watch(notifyCapabilityChange); err != nil {
+		log.Warnf("Fcitx5 bus watch unavailable: %v", err)
 	}
 
 	if err := InitializeWellbeingManager(); err != nil {
