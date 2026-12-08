@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/config"
@@ -144,6 +145,11 @@ func (r *Runner) Run() error {
 	disabledItems, err := r.buildDisabledItems(dependencies)
 	if err != nil {
 		return err
+	}
+	if !slices.ContainsFunc(r.cfg.GitDeps, func(name string) bool {
+		return deps.CanonicalName(strings.ToLower(strings.TrimSpace(name))) == "dux-qt-base"
+	}) {
+		distros.MatchQtBaseVariant(dependencies, disabledItems)
 	}
 
 	// Print dependency summary

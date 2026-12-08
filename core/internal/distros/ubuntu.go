@@ -72,8 +72,7 @@ func (u *UbuntuDistribution) DetectDependenciesWithTerminal(ctx context.Context,
 	// Common detections using base methods
 	dependencies = append(dependencies, u.detectGit())
 	dependencies = append(dependencies, u.detectWindowManager(wm))
-	dependencies = append(dependencies, u.detectDuxQtBase())
-	u.rememberInstalledQtBase("libdux-qt-base0", u.packageInstalled)
+	dependencies = append(dependencies, u.detectQtBasePackage("libdux-qt-base0", u.packageInstalled))
 	dependencies = append(dependencies, u.detectGreeterPackage(u.packageInstalled))
 	dependencies = append(dependencies, u.detectXDGPortal())
 	dependencies = append(dependencies, u.detectAccountsService())
@@ -200,7 +199,7 @@ func (u *UbuntuDistribution) GetPackageMappingWithVariants(wm deps.WindowManager
 
 		// DMS packages from PPAs
 		"dms (Dux Shell)": u.getDmsMapping(variants["dms (Dux Shell)"]),
-		"dux-qt-base":     u.duxQtBaseMapping("libdux-qt-base0", variants, RepoTypePPA, ppaDeps),
+		"dux-qt-base":     variantMapping("libdux-qt-base0", variants["dux-qt-base"], RepoTypePPA, ppaDeps),
 		"dux-greeter":     variantMapping("dux-greeter", variants["dux-greeter"], RepoTypePPA, ppaDeps),
 		"matugen":         {Name: "matugen", Repository: RepoTypePPA, RepoURL: ppaDeps},
 		"ghostty":         {Name: "ghostty", Repository: RepoTypePPA, RepoURL: ppaDeps},

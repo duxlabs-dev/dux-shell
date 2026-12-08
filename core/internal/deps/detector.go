@@ -35,6 +35,7 @@ var legacyNames = map[string]string{
 	"danksearch":   "dux-search",
 	"dankcalendar": "dux-calendar",
 	"dms-greeter":  "dux-greeter",
+	"quickshell":   "dux-qt-base",
 }
 
 func CanonicalName(name string) string {
