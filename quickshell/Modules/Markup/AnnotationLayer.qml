@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Shapes
 import qs.Common
 import "MarkupHelpers.js" as Helpers
+import "../../DCommon/Common/WheelInput.js" as WheelInput
 
 // Drawing surface sized to the content in content units. Hosts supply the content and handle export.
 Item {
@@ -481,6 +482,7 @@ Item {
         property point start
         property var dragStartShape: null
         property bool draggingShape: false
+        property real wheelDistance: 0
 
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.BackButton | Qt.ForwardButton
@@ -489,15 +491,18 @@ Item {
         onWheel: wheel => {
             const p = Qt.point(wheel.x, wheel.y);
             if (!root.contains(root.drawArea, p)) {
+                wheelDistance = 0;
                 wheel.accepted = false;
                 return;
             }
             // A size change mid-drag would be overwritten by the move on release.
-            if (wheel.angleDelta.y === 0 || root.moving)
+            if (root.moving)
                 return;
-            const step = wheel.angleDelta.y > 0 ? 1 : -1;
-            root.changeStrokeSize(step);
             wheel.accepted = true;
+            const res = WheelInput.verticalNotchSteps(wheel, wheelDistance);
+            wheelDistance = res.distance;
+            if (res.steps !== 0)
+                root.changeStrokeSize(res.steps);
         }
 
         cursorShape: {
