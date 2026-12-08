@@ -78,3 +78,15 @@ func TestGetOSInfo_Derivatives(t *testing.T) {
 		}
 	}
 }
+
+func TestGetOSInfo_FallsBackToUsrLibOSRelease(t *testing.T) {
+	fs := afero.NewMemMapFs()
+	content := "NAME=\"aerynOS\"\nID=\"aerynos\"\nID_LIKE=\"linux\"\nVERSION_ID=\"2026.11\"\n"
+	if err := afero.WriteFile(fs, "/usr/lib/os-release", []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	info, err := getOSInfo(fs, "amd64")
+	if err != nil || info.Distribution.ID != "aerynos" {
+		t.Fatalf("got %+v, %v, want aerynos", info, err)
+	}
+}

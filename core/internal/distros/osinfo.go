@@ -54,7 +54,7 @@ func GetOSInfo() (*OSInfo, error) {
 func getOSInfo(fs afero.Fs, arch string) (*OSInfo, error) {
 	values := readOSRelease(fs)
 	if len(values) == 0 {
-		return nil, fmt.Errorf("cannot read /etc/os-release")
+		return nil, fmt.Errorf("cannot read /etc/os-release or /usr/lib/os-release")
 	}
 
 	info := &OSInfo{
@@ -102,9 +102,12 @@ func registryID(info *OSInfo) string {
 func readOSRelease(fs afero.Fs) map[string]string {
 	values := make(map[string]string)
 
+	// /etc/os-release is optional; AerynOS's moss writes only /usr/lib/os-release.
 	file, err := fs.Open("/etc/os-release")
 	if err != nil {
-		return values
+		if file, err = fs.Open("/usr/lib/os-release"); err != nil {
+			return values
+		}
 	}
 	defer file.Close()
 

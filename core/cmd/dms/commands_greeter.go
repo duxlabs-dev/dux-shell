@@ -79,6 +79,8 @@ func greeterPackageInstallHint() string {
 		return "Install from AUR with 'paru -S dux-greeter-bin' or 'yay -S dux-greeter-bin'"
 	case distros.FamilyVoid:
 		return "Install with 'sudo xbps-install -S dux-greeter' (requires DMS XBPS repo: echo 'repository=" + distros.VoidDepsRepo + "' | sudo tee /etc/xbps.d/dux.conf)"
+	case distros.FamilyAerynOS:
+		return "dux-greeter is not packaged for AerynOS yet"
 	default:
 		return "Install the dux-greeter package for your distribution"
 	}
