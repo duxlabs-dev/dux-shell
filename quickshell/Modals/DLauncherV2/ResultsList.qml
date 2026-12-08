@@ -626,8 +626,8 @@ Item {
             y: -listClip.anchors.topMargin
             width: parent.width
             height: parent.height + listClip.anchors.topMargin
-            fadeTopInset: listClip.anchors.topMargin
-            fadeLength: LauncherMetrics.fadeLength
+            fadeEdges: !stickyHeader.visible
+            revealInsetTop: listClip.anchors.topMargin + fadeInset
             clip: true
             interactive: !root._dragActive
             scrollBarTopMargin: (root.controller?.sections?.length > 0) ? LauncherMetrics.sectionBand : 0
@@ -853,6 +853,13 @@ Item {
                 }
             }
         }
+    }
+
+    // Rows that scrolled under the sticky header blur away behind it
+    DEdgeFade {
+        target: mainListView
+        width: parent.width
+        height: listClip.anchors.topMargin
     }
 
     Rectangle {

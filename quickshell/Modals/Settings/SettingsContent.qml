@@ -581,8 +581,6 @@ FocusScope {
             readonly property bool canGoBack: pathIndex > 0 || (parentId !== "" && (SettingsTabs.isPluginPage(page) || SettingsTabs.visibleLeaves(parentId).length > 1 || !!SettingsTabs.page(parentId)?.hubHeader))
             property Item rememberedFocus: null
             property Item scroller: null
-            // A page is built while parked off screen, where an edge fade cannot find the pane painted behind it
-            readonly property color surfaceColor: SettingsMetrics.paneColor
             readonly property bool firstScreenReady: scroller?.firstScreenBuilt ?? true
             onFirstScreenReadyChanged: {
                 if (firstScreenReady && root._ahead === host)
@@ -653,6 +651,23 @@ FocusScope {
                     enabled: root.windowDragControls !== null
                     onPressed: root.windowDragControls.tryStartMove()
                     onDoubleClicked: root.windowDragControls.tryToggleMaximize()
+                }
+
+                // The page scrolls away behind its header
+                Loader {
+                    x: loader.x - SettingsMetrics.focusGutter
+                    width: loader.width + SettingsMetrics.focusGutter * 2
+                    height: pageHeader.height - SettingsMetrics.focusGutter
+                    active: host.scroller?.isSettingsPage ?? false
+                    sourceComponent: DEdgeFade {
+                        target: host.scroller
+
+                        Binding {
+                            target: host.scroller
+                            property: "fadeEdges"
+                            value: false
+                        }
+                    }
                 }
 
                 Item {
