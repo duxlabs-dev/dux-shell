@@ -336,21 +336,13 @@ function hyprlandNormalizeSpecialName(name) {
     return raw.startsWith("special:") ? raw : "special:" + raw;
 }
 
-// Upstream quickshell has no specialWorkspace, and its monitor query lags the activespecial events
-function hyprlandVisibleSpecials(monitors, events) {
+function hyprlandVisibleSpecials(monitors) {
     const visible = {};
     for (const monitor of monitors) {
         const monitorName = monitor?.name;
         if (!monitorName)
             continue;
-        let name;
-        if (monitor.specialWorkspace !== undefined)
-            name = monitor.specialWorkspace?.name;
-        else if (Object.prototype.hasOwnProperty.call(events, monitorName))
-            name = events[monitorName];
-        else
-            name = monitor.lastIpcObject?.specialWorkspace?.name;
-        const special = hyprlandNormalizeSpecialName(name);
+        const special = hyprlandNormalizeSpecialName(monitor.specialWorkspace?.name);
         if (special)
             visible[monitorName] = special;
     }

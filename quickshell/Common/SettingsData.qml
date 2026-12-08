@@ -203,6 +203,10 @@ Singleton {
     property string widgetBackgroundCustomColor: Spec.SPEC.widgetBackgroundCustomColor.def
     property real widgetBackgroundCustomStrength: Spec.SPEC.widgetBackgroundCustomStrength.def
     property string widgetColorMode: Spec.SPEC.widgetColorMode.def
+    property string widgetIconColor: Spec.SPEC.widgetIconColor.def
+    property string widgetIconCustomColor: Spec.SPEC.widgetIconCustomColor.def
+    property string widgetActiveColor: Spec.SPEC.widgetActiveColor.def
+    property string widgetActiveCustomColor: Spec.SPEC.widgetActiveCustomColor.def
     property string controlCenterTileColorMode: Spec.SPEC.controlCenterTileColorMode.def
     property string buttonColorMode: Spec.SPEC.buttonColorMode.def
     property int containerSaturation: Spec.SPEC.containerSaturation.def
@@ -1284,6 +1288,7 @@ Singleton {
     property bool osdVolumeEnabled: Spec.SPEC.osdVolumeEnabled.def
     property bool osdMediaVolumeEnabled: Spec.SPEC.osdMediaVolumeEnabled.def
     property bool osdMediaPlaybackEnabled: Spec.SPEC.osdMediaPlaybackEnabled.def
+    property bool osdBreakReminderEnabled: Spec.SPEC.osdBreakReminderEnabled.def
     property bool osdBrightnessEnabled: Spec.SPEC.osdBrightnessEnabled.def
     property bool osdIdleInhibitorEnabled: Spec.SPEC.osdIdleInhibitorEnabled.def
     property bool osdDoNotDisturbEnabled: Spec.SPEC.osdDoNotDisturbEnabled.def

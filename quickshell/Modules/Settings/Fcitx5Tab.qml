@@ -15,7 +15,7 @@ Item {
     property var parentModal: null
 
     readonly property string globalUri: "fcitx://config/global"
-    readonly property bool editable: Fcitx5Service.editable
+    readonly property bool editable: Fcitx5Service.configurable
     readonly property var addonIcons: ({
             "0": "language",
             "3": "extension",
@@ -30,6 +30,7 @@ Item {
     property var layoutChoices: null
     property var globalSchema: null
     property var globalValue: ({})
+    property bool restartPending: false
 
     readonly property var items: group?.items ?? []
     readonly property bool needsLayouts: items.some(item => !Fcitx5Schema.isKeyboardIM(item.name))
@@ -194,16 +195,22 @@ Item {
             if (addonModel.count > 0) {
                 for (let i = 0; i < addonModel.count; i++) {
                     const fresh = result.addons.find(addon => addon.uniqueName === addonModel.get(i).uniqueName);
-                    if (fresh)
-                        addonModel.setProperty(i, "addonEnabled", fresh.enabled);
+                    if (!fresh)
+                        continue;
+                    addonModel.setProperty(i, "addonEnabled", fresh.enabled);
+                    addonModel.setProperty(i, "loadedEnabled", fresh.loaded);
                 }
+                root.updateRestartPending();
                 return;
             }
-            const shown = result.addons.filter(addon => root.addonIcons[addon.category] !== undefined);
+            // disabling dbus would cut off this page
+            const shown = result.addons.filter(addon => root.addonIcons[addon.category] !== undefined && addon.uniqueName !== "dbus");
             shown.sort((a, b) => a.category !== b.category ? a.category - b.category : a.name.localeCompare(b.name));
             shown.forEach(addon => addonModel.append(Object.assign({}, addon, {
-                    "addonEnabled": addon.enabled
+                    "addonEnabled": addon.enabled,
+                    "loadedEnabled": addon.loaded
                 })));
+            root.updateRestartPending();
         });
     }
 
@@ -213,6 +220,22 @@ Item {
             "name": addonModel.get(index).uniqueName,
             "enabled": enabled
         }, () => root.loadAddons());
+        updateRestartPending();
+    }
+
+    function updateRestartPending() {
+        for (let i = 0; i < addonModel.count; i++) {
+            const addon = addonModel.get(i);
+            if (addon.addonEnabled !== addon.loadedEnabled) {
+                restartPending = true;
+                return;
+            }
+        }
+        restartPending = false;
+    }
+
+    function restartFcitx5() {
+        Fcitx5Service.request("restart", null, () => root.load());
     }
 
     function loadLayouts() {
@@ -312,6 +335,11 @@ Item {
         }
     }
 
+    SettingsKeyListDialog {
+        id: keyEditor
+        parent: root.parentModal?.dialogHostFor(root) ?? root
+    }
+
     SettingsRenameDialog {
         id: renameDialog
 
@@ -323,7 +351,7 @@ Item {
     SettingsPage {
         SettingsNoteRow {
             visible: !root.editable
-            text: I18n.tr("Update DMS to configure fcitx5 from here", "Tip displayed when dms core is too old for fcitx5")
+            text: Fcitx5Service.capable ? I18n.tr("fcitx5 is not running", "fcitx5 settings: shown when the fcitx5 daemon is not running") : I18n.tr("Update DMS to configure fcitx5 from here", "Tip displayed when dms core is too old for fcitx5")
         }
 
         SettingsDeferred {
@@ -456,6 +484,7 @@ Item {
                         required property var modelData
 
                         row: modelData
+                        keyEditor: keyEditor
                         value: Fcitx5Schema.getPath(root.globalValue, modelData.path)
                         onValueEdited: (path, value) => root.saveGlobal(path, value)
                     }
@@ -482,6 +511,7 @@ Item {
                         required property var modelData
 
                         row: modelData
+                        keyEditor: keyEditor
                         value: Fcitx5Schema.getPath(root.globalValue, modelData.path)
                         onValueEdited: (path, value) => root.saveGlobal(path, value)
                     }
@@ -526,6 +556,16 @@ Item {
                         onToggled: value => root.setAddonEnabled(index, value)
                     }
                 }
+            }
+        }
+
+        SettingsFabBar {
+            shown: root.restartPending
+
+            DFab {
+                text: I18n.tr("Restart", "fcitx5 settings: restart fcitx5 to apply addon changes")
+                iconName: "restart_alt"
+                onClicked: root.restartFcitx5()
             }
         }
     }

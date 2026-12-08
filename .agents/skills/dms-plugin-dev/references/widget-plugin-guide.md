@@ -61,14 +61,14 @@ horizontalBarPill: Component {
 
             DIcon {
                 name: "star"
-                color: Theme.surfaceText
+                color: Theme.widgetIconColor
                 font.pixelSize: Theme.iconSize
                 anchors.verticalCenter: parent.verticalCenter
             }
 
             StyledText {
                 text: "Label"
-                color: Theme.surfaceText
+                color: Theme.widgetTextColor
                 font.pixelSize: Theme.fontSizeMedium
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -94,7 +94,7 @@ verticalBarPill: Component {
 
             DIcon {
                 name: "star"
-                color: Theme.surfaceText
+                color: Theme.widgetIconColor
                 font.pixelSize: Theme.iconSizeSmall
             }
         }
@@ -103,6 +103,29 @@ verticalBarPill: Component {
 ```
 
 **Important:** Always define both pills. If a pill is missing, the widget disappears when the bar is on that orientation's edge.
+
+### Pill Colors
+
+Users set bar widget colors under Settings → Bar → Appearance → Widget colors. A pill follows them only when it reads the widget tokens:
+
+| Token | Use it for |
+|-------|------------|
+| `Theme.widgetIconColor` | Icons in their plain state |
+| `Theme.widgetTextColor` | Text in its plain state |
+| `Theme.widgetActiveIconColor` | Icons while a state is on (connected, running, enabled) |
+| `Theme.widgetActiveTextColor` | Text while a state is on |
+
+```qml
+DIcon {
+    name: "dns"
+    color: root.running ? Theme.widgetActiveIconColor : Theme.widgetIconColor
+}
+```
+
+- Never use raw `Theme.primary` or `Theme.surfaceText` for pill icons and text. They ignore the user's choice.
+- Keep `Theme.error` and `Theme.warning` for alerts. The settings do not change those.
+- The active tokens are new in DMS 2.2. Declare `"requires_dms": ">=2.2.0"`, or fall back with `Theme.widgetActiveIconColor ?? Theme.primary`.
+- The declarative pill (`pillIcon`, `pillText`, `pillActive`) uses these tokens by default.
 
 ## Popout Content
 

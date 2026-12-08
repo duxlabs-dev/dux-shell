@@ -16,6 +16,10 @@ Loader {
     property string acceptText: I18n.tr("Save")
     property string key: ""
     property var conflicts: []
+    property var keyNaming: null
+    property bool keepsFormKeys: true
+    property bool clearable: true
+    property bool inhibitsShortcuts: true
     property bool embedded: false
     property var windowControls: null
     readonly property bool opened: _opened
@@ -94,14 +98,14 @@ Loader {
 
         ShortcutInhibitor {
             window: root.QsWindow.window
-            enabled: keyCapture.recording
+            enabled: root.inhibitsShortcuts && keyCapture.recording
         }
 
         actions: [
             DButton {
                 text: I18n.tr("Clear")
                 variant: "text"
-                visible: root.key !== ""
+                visible: root.clearable && root.key !== ""
                 onClicked: root.key = ""
             },
             DButton {
@@ -121,7 +125,8 @@ Loader {
             id: keyCapture
             width: parent.width
             key: root.key
-            keepsFormKeys: true
+            keepsFormKeys: root.keepsFormKeys
+            keyNaming: root.keyNaming
             onCaptured: key => root.key = key
         }
 

@@ -49,6 +49,10 @@ DPopout {
     shouldBeVisible: false
     contentHandlesKeys: !ClipboardService.clipboardUnavailable
 
+    function focusInitial() {
+        contentLoader.item?.searchField?.forceActiveFocus();
+    }
+
     onBackgroundClicked: hide()
 
     onShouldBeVisibleChanged: {
@@ -69,7 +73,6 @@ DPopout {
             }
             if (root.contentHandlesKeys && contentLoader.item?.searchField) {
                 contentLoader.item.searchField.text = "";
-                contentLoader.item.searchField.forceActiveFocus();
             }
         });
     }

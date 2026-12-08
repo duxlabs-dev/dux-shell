@@ -56,6 +56,28 @@ Item {
 
     readonly property string u2fAuthCurrentValue: SettingsData.lockU2fPamPath === "" ? authAutoLabel : authCustomLabel
 
+    property string securityKeyCaptureError: ""
+    readonly property var securityKeyReserved: ["A", "E", "B", "F", "U", "K", "W", "H", "D"]
+    readonly property var securityKeyNaming: ({
+            "chord": securityKeyChord
+        })
+
+    function securityKeyChord(event) {
+        const mods = KeyUtils.modsFromEvent(event.modifiers);
+        if (!mods.includes("Ctrl") || mods.includes("Alt") || mods.includes("Super"))
+            return "";
+        const hasShift = mods.includes("Shift");
+        const key = KeyUtils.xkbKeyFromQtKey(event.key, !!(event.modifiers & Qt.KeypadModifier), hasShift);
+        if (!key || !KeyUtils.qtKeyFromName(key))
+            return "";
+        if (!hasShift && securityKeyReserved.includes(key.toUpperCase())) {
+            securityKeyCaptureError = I18n.tr("Ctrl+%1 is used for password editing", "lock screen security key shortcut reserved key warning").arg(key.toUpperCase());
+            return "";
+        }
+        securityKeyCaptureError = "";
+        return KeyUtils.formatToken(mods, key);
+    }
+
     function refreshAuthServices() {
         authListServicesProcess.running = true;
     }
@@ -301,6 +323,11 @@ Item {
             parentModal: root.parentModal
             typeFilters: ["desktop-widget"]
         }
+    }
+
+    SettingsKeyListDialog {
+        id: securityKeyEditor
+        parent: root.parentModal?.dialogHostFor(root) ?? root
     }
 
     SettingsPage {
@@ -611,107 +638,23 @@ Item {
 
                 SettingsRow {
                     visible: SettingsData.lockScreenSecurityKeyShortcutEnabled && SettingsData.enableU2f && SettingsData.u2fMode === "or" && !root.lockU2fControlledByPrimary
-                    body: Row {
-                        width: parent.width
-                        spacing: Theme.spacingM
+                    title: I18n.tr("Key combination", "lock screen security key shortcut key combination setting")
 
-                        Column {
-                            width: parent.width - securityKeyCapture.width - parent.spacing
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: Theme.spacingXS
+                    SettingsKeyList {
+                        id: securityKeyList
 
-                            StyledText {
-                                text: I18n.tr("Key combination", "lock screen security key shortcut key combination setting")
-                                font.pixelSize: Theme.fontSizeMedium
-                                font.weight: Theme.fontWeightMedium
-                                color: Theme.surfaceText
-                                width: parent.width
-                                horizontalAlignment: Text.AlignLeft
-                            }
-
-                            StyledText {
-                                text: securityKeyCapture.captureError !== "" ? securityKeyCapture.captureError : I18n.tr("Press Ctrl+key to set. Esc cancels.", "lock screen security key shortcut key combination capture hint")
-                                font.pixelSize: Theme.fontSizeSmall
-                                color: securityKeyCapture.captureError !== "" ? Theme.warning : Theme.surfaceVariantText
-                                wrapMode: Text.WordWrap
-                                width: parent.width
-                                horizontalAlignment: Text.AlignLeft
-                            }
+                        anchors.verticalCenter: parent.verticalCenter
+                        keys: SettingsData.lockScreenSecurityKeyShortcut ? [SettingsData.lockScreenSecurityKeyShortcut] : []
+                        single: true
+                        removable: false
+                        label: I18n.tr("Key combination", "lock screen security key shortcut key combination setting")
+                        hint: root.securityKeyCaptureError || I18n.tr("Press Ctrl+key to set. Esc cancels.", "lock screen security key shortcut key combination capture hint")
+                        keyNaming: root.securityKeyNaming
+                        onEditRequested: index => {
+                            root.securityKeyCaptureError = "";
+                            securityKeyEditor.edit(securityKeyList, index);
                         }
-
-                        DButton {
-                            id: securityKeyCapture
-                            width: 200
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: capturing ? I18n.tr("Press key...", "lock screen security key shortcut key combination capture prompt") : SettingsData.lockScreenSecurityKeyShortcut
-                            backgroundColor: capturing ? Theme.selectedContainer : SettingsMetrics.controlColor
-                            textColor: Theme.surfaceText
-
-                            property bool capturing: false
-                            property string captureError: ""
-                            readonly property var reservedKeys: ["A", "E", "B", "F", "U", "K", "W", "H", "D"]
-
-                            function startCapture() {
-                                captureError = "";
-                                capturing = true;
-                                securityKeyCapture.forceActiveFocus();
-                            }
-
-                            function stopCapture() {
-                                capturing = false;
-                            }
-
-                            onClicked: {
-                                if (capturing)
-                                    stopCapture();
-                                else
-                                    startCapture();
-                            }
-
-                            Keys.onPressed: event => captureKey(event)
-                            // Specific Tab handlers stop Qt focus traversal while capturing.
-                            Keys.onTabPressed: event => captureKey(event)
-                            Keys.onBacktabPressed: event => captureKey(event)
-
-                            function captureKey(event) {
-                                event.accepted = capturing;
-                                if (!capturing)
-                                    return;
-
-                                if (KeyUtils.isModifierKey(event.key))
-                                    return;
-
-                                if (event.key === Qt.Key_Escape) {
-                                    securityKeyCapture.stopCapture();
-                                    return;
-                                }
-
-                                const mods = KeyUtils.modsFromEvent(event.modifiers);
-                                const hasCtrl = mods.includes("Ctrl");
-                                const hasAlt = mods.includes("Alt") || mods.includes("Super");
-                                if (!hasCtrl || hasAlt)
-                                    return;
-
-                                const hasShift = mods.includes("Shift");
-                                const key = KeyUtils.xkbKeyFromQtKey(event.key, !!(event.modifiers & Qt.KeypadModifier), hasShift);
-                                if (!key)
-                                    return;
-
-                                if (!KeyUtils.qtKeyFromName(key))
-                                    return;
-
-                                if (!hasShift && securityKeyCapture.reservedKeys.indexOf(key.toUpperCase()) !== -1) {
-                                    securityKeyCapture.captureError = I18n.tr("Ctrl+%1 is used for password editing", "lock screen security key shortcut reserved key warning").arg(key.toUpperCase());
-                                    event.accepted = true;
-                                    return;
-                                }
-
-                                SettingsData.set("lockScreenSecurityKeyShortcut", KeyUtils.formatToken(mods, key));
-                                securityKeyCapture.captureError = "";
-                                securityKeyCapture.stopCapture();
-                                event.accepted = true;
-                            }
-                        }
+                        onKeysEdited: keys => SettingsData.set("lockScreenSecurityKeyShortcut", keys[0])
                     }
                 }
             }

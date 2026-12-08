@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
+import "../../Common/KeyUtils.js" as KeyUtils
 import "../../Common/fcitx5Schema.js" as Fcitx5Schema
 
 SettingsRow {
@@ -9,6 +10,7 @@ SettingsRow {
 
     required property var row
     property var value
+    property SettingsKeyListDialog keyEditor: null
     readonly property var keyList: Fcitx5Schema.keyList(value)
 
     signal valueEdited(var path, var value)
@@ -32,8 +34,8 @@ SettingsRow {
             "int": textField,
             "string": textField,
             "strings": listField,
-            "key": keyChips,
-            "keys": keyChips
+            "key": keyControl,
+            "keys": keyControl
         })
 
     Loader {
@@ -112,15 +114,44 @@ SettingsRow {
         }
     }
 
-    Component {
-        id: keyChips
+    function modifierKey(event) {
+        const modifier = KeyUtils.modifierFromQtKey(event.key);
+        // Qt can report key 0 for the second modifier of Alt+Shift.
+        if (!modifier && event.key !== 0)
+            return "";
+        return Fcitx5Schema.modifierOnlyKey(modifier, event.nativeScanCode, event.modifiers & Qt.ShiftModifier);
+    }
 
-        Fcitx5KeyChips {
-            maxWidth: Math.max(SettingsMetrics.fieldWidthL, root.width * 0.6)
+    function chordKey(event) {
+        const mods = KeyUtils.modsFromEvent(event.modifiers);
+        const token = KeyUtils.chordToken(event.key, event.modifiers, mods.filter(mod => mod !== "Shift"), event.nativeScanCode, "", "");
+        if (!token)
+            return "";
+        const key = Fcitx5Schema.fcitxKey(token, mods.includes("Shift"));
+        return row.modifierless || key.includes("+") ? key : "";
+    }
+
+    function modifierChordKey(heldKeys) {
+        return row.modifierOnly ? Fcitx5Schema.modifierChord(heldKeys) : "";
+    }
+
+    Component {
+        id: keyControl
+
+        SettingsKeyList {
+            id: list
+
             keys: root.keyList
-            allowModifierless: root.row.modifierless
-            allowModifierOnly: root.row.modifierOnly
-            onKeysEdited: keys => root.valueEdited(root.row.path, root.row.kind === "keys" ? keys : (keys[keys.length - 1] ?? ""))
+            single: root.row.kind === "key"
+            label: root.title
+            keyNaming: ({
+                    "modifier": root.modifierKey,
+                    "chord": root.chordKey,
+                    "modifierChord": root.modifierChordKey
+                })
+            keepsFormKeys: !root.row.modifierless
+            onEditRequested: index => root.keyEditor?.edit(list, index)
+            onKeysEdited: keys => root.valueEdited(root.row.path, root.row.kind === "keys" ? keys : (keys[0] ?? ""))
         }
     }
 

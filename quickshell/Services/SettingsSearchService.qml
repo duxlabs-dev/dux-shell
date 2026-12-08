@@ -140,7 +140,7 @@ Singleton {
             "wifiDeviceAvailable": () => NetworkService.wifiDevicePresent,
             "hotspotAvailable": () => NetworkService.hotspotAvailable,
             "tailscaleAvailable": () => TailscaleService.available,
-            "fcitx5Available": () => Fcitx5Service.available,
+            "fcitx5Available": () => Fcitx5Service.configurable,
             "dockEnabled": () => (SettingsData.dockConfigs ?? []).some(dock => dock.enabled),
             "notchDisplay": () => root.conditionBarFor("notchDisplay") !== null,
             "shellMotionEnabled": () => !Theme.reduceMotion
@@ -361,12 +361,12 @@ Singleton {
     }
 
     function navigateToSection(section) {
-        targetSection = section;
+        targetSection = _entryLevel(section) > 0 ? "" : section;
         _scrollPass = 0;
         _stablePasses = 0;
         _lastGeometry = "";
         scrollTimer.interval = Timing.settleShort;
-        const entry = registeredCards[section];
+        const entry = registeredCards[targetSection];
         if (!entry)
             return;
         _expandFor(entry);

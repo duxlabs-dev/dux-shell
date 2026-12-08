@@ -71,6 +71,17 @@ Theme.warning
 Theme.success
 ```
 
+## Bar Widget Colors
+
+Follow the user's Widget colors settings. Use them for bar pill icons and text instead of raw palette colors.
+
+```qml
+Theme.widgetIconColor        // Pill icons, plain state
+Theme.widgetTextColor        // Pill text, plain state
+Theme.widgetActiveIconColor  // Pill icons while a state is on (DMS 2.2)
+Theme.widgetActiveTextColor  // Pill text while a state is on (DMS 2.2)
+```
+
 ## Special Functions
 
 ```qml

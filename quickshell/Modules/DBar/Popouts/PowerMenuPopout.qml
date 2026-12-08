@@ -16,16 +16,18 @@ DPopout {
     triggerWidth: 40
     positioning: ""
     shouldBeVisible: false
+    contentHandlesKeys: true
 
     onBackgroundClicked: {
         contentLoader.item?.cancelHold();
         close();
     }
 
-    onOpened: Qt.callLater(() => {
-        contentLoader.item?.resetState();
+    function focusInitial() {
         contentLoader.item?.forceActiveFocus();
-    })
+    }
+
+    onOpened: Qt.callLater(() => contentLoader.item?.resetState())
 
     onPopoutClosed: contentLoader.item?.cancelHold()
 

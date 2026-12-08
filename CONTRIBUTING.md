@@ -62,7 +62,7 @@ The UI config dir resolves in order: `-c <dir>`, `DMS_SHELL_DIR`, the dir a runn
 2. `libdux-qt-base.so.0` next to `dms`, or in `../lib/dms/` relative to it
 3. the dynamic linker search path: `LD_LIBRARY_PATH`, the dirs in `ld.so.conf`, then `/usr/lib` and `/lib` (or their `lib64` variants)
 
-Without one, `dms run` refuses to start. `dms run --qs-child`, or `DMS_QS_CHILD=1`, runs the UI on upstream `qs` from `PATH` instead. That path is unsupported: fork-only features degrade to warnings.
+Without one, `dms run` refuses to start.
 
 To build and install the library from the submodule:
 
@@ -167,7 +167,7 @@ dms qs tooling -p quickshell
 
 It does not start a shell. The generated file is a symlink into `/run/user/<uid>`, so run it again after a reboot. A dev shell running from `quickshell/` keeps it current on its own. If your dux-qt-base predates the `tooling` command, `rm -f quickshell/.qmlls.ini && touch quickshell/.qmlls.ini` and run the shell from `quickshell/` once instead.
 
-4. Run `make lint-qml` from the repo root to lint `shell.qml` and `DMSShell.qml`. It runs `dms qs tooling` first, so it works after a reboot without a running shell, and checks against dux-qt-base's `Quickshell` types; `UPSTREAM=1 make lint-qml` checks against an installed upstream quickshell instead. Set `DMS=/path/to/dms` to use another `dms`. The script needs the **Qt 6** `qmllint`; it checks `qmllint6`, Fedora's `qmllint-qt6`, `/usr/lib/qt6/bin/qmllint`, then `qmllint` in `PATH`. If your Qt 6 binary lives elsewhere, set `QMLLINT=/path/to/qmllint`.
+4. Run `make lint-qml` from the repo root to lint `shell.qml` and `DMSShell.qml`. It runs `dms qs tooling` first, so it works after a reboot without a running shell, and checks against dux-qt-base's `Quickshell` types. Set `DMS=/path/to/dms` to use another `dms`. The script needs the **Qt 6** `qmllint`; it checks `qmllint6`, Fedora's `qmllint-qt6`, `/usr/lib/qt6/bin/qmllint`, then `qmllint` in `PATH`. If your Qt 6 binary lives elsewhere, set `QMLLINT=/path/to/qmllint`.
 
 5. Run `make test-qml` for QML unit tests (`nix develop --command make test-qml` with Nix). These use Qt 6 `qmltestrunner` offscreen and do not require a running shell. Set `QMLTESTRUNNER=/path/to/qmltestrunner` if needed.
 

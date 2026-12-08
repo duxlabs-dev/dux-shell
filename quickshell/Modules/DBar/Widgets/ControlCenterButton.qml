@@ -147,10 +147,31 @@ BasePill {
 
     function getNetworkIconColor() {
         if (NetworkService.wifiToggling)
-            return Theme.primary;
+            return Theme.widgetActiveIconColor;
         if (NetworkService.isConnecting && !NetworkService.ethernetConnected)
-            return Theme.primary;
-        return NetworkService.networkStatus !== "disconnected" ? Theme.primary : Theme.surfaceText;
+            return Theme.widgetActiveIconColor;
+        return NetworkService.networkStatus !== "disconnected" ? Theme.widgetActiveIconColor : Theme.widgetIconColor;
+    }
+
+    function groupIconColor(id) {
+        switch (id) {
+        case "screenSharing":
+            return NiriService.hasActiveCast ? Theme.widgetActiveIconColor : Theme.widgetIconColor;
+        case "network":
+            return getNetworkIconColor();
+        case "vpn":
+            return NetworkService.vpnConnected ? Theme.widgetActiveIconColor : Theme.widgetIconColor;
+        case "bluetooth":
+            return (BluetoothService.connected || BluetoothService.connecting) ? Theme.widgetActiveIconColor : Theme.widgetIconColor;
+        case "battery":
+            return getBatteryIconColor();
+        case "printer":
+        case "idleInhibitor":
+        case "doNotDisturb":
+            return Theme.widgetActiveIconColor;
+        default:
+            return Theme.widgetIconColor;
+        }
     }
 
     function getIconBlinking(id) {
@@ -167,14 +188,6 @@ BasePill {
         if (AudioService.source.audio.muted || AudioService.source.audio.volume === 0)
             return "mic_off";
         return "mic";
-    }
-
-    function getMicIconColor() {
-        if (!AudioService.source?.audio)
-            return Theme.surfaceText;
-        if (AudioService.source.audio.muted || AudioService.source.audio.volume === 0)
-            return Theme.surfaceText;
-        return Theme.widgetIconColor;
     }
 
     function getAudioIconColor() {
@@ -279,7 +292,7 @@ BasePill {
         if (BatteryService.isLowBattery && !BatteryService.isCharging)
             return Theme.error;
         if (BatteryService.isCharging || BatteryService.isPluggedIn)
-            return Theme.primary;
+            return Theme.widgetActiveIconColor;
         return Theme.widgetIconColor;
     }
 
@@ -512,28 +525,7 @@ BasePill {
                                 }
                             }
                             size: root.vIconSize
-                            color: {
-                                switch (verticalGroupItem.modelData.id) {
-                                case "screenSharing":
-                                    return NiriService.hasActiveCast ? Theme.primary : Theme.surfaceText;
-                                case "network":
-                                    return root.getNetworkIconColor();
-                                case "vpn":
-                                    return NetworkService.vpnConnected ? Theme.primary : Theme.surfaceText;
-                                case "bluetooth":
-                                    return (BluetoothService.connected || BluetoothService.connecting) ? Theme.primary : Theme.surfaceText;
-                                case "battery":
-                                    return root.getBatteryIconColor();
-                                case "printer":
-                                    return Theme.primary;
-                                case "idleInhibitor":
-                                    return Theme.primary;
-                                case "doNotDisturb":
-                                    return Theme.primary;
-                                default:
-                                    return Theme.widgetIconColor;
-                                }
-                            }
+                            color: root.groupIconColor(verticalGroupItem.modelData.id)
 
                             DBlink {
                                 target: vIconOnlyItem
@@ -568,7 +560,7 @@ BasePill {
                             visible: verticalGroupItem.modelData.id === "microphone"
                             name: root.getMicIconName()
                             size: root.vIconSize
-                            color: root.getMicIconColor()
+                            color: Theme.widgetIconColor
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.top: parent.top
                         }
@@ -617,7 +609,7 @@ BasePill {
                     DIcon {
                         name: "settings"
                         size: root.vIconSize
-                        color: root.isActive ? Theme.primary : Theme.widgetIconColor
+                        color: root.isActive ? Theme.widgetActiveIconColor : Theme.widgetIconColor
                         anchors.centerIn: parent
                     }
                 }
@@ -697,28 +689,7 @@ BasePill {
                                 }
                             }
                             size: root.getControlCenterIconSize()
-                            color: {
-                                switch (horizontalGroupItem.modelData.id) {
-                                case "screenSharing":
-                                    return NiriService.hasActiveCast ? Theme.primary : Theme.surfaceText;
-                                case "network":
-                                    return root.getNetworkIconColor();
-                                case "vpn":
-                                    return NetworkService.vpnConnected ? Theme.primary : Theme.surfaceText;
-                                case "bluetooth":
-                                    return (BluetoothService.connected || BluetoothService.connecting) ? Theme.primary : Theme.surfaceText;
-                                case "battery":
-                                    return root.getBatteryIconColor();
-                                case "printer":
-                                    return Theme.primary;
-                                case "idleInhibitor":
-                                    return Theme.primary;
-                                case "doNotDisturb":
-                                    return Theme.primary;
-                                default:
-                                    return Theme.widgetIconColor;
-                                }
-                            }
+                            color: root.groupIconColor(horizontalGroupItem.modelData.id)
 
                             DBlink {
                                 target: iconOnlyItem
@@ -783,7 +754,7 @@ BasePill {
                                     id: micIcon
                                     name: root.getMicIconName()
                                     size: root.getControlCenterIconSize()
-                                    color: root.getMicIconColor()
+                                    color: Theme.widgetIconColor
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
 
@@ -842,7 +813,7 @@ BasePill {
                 DIcon {
                     name: "settings"
                     size: root.getControlCenterIconSize()
-                    color: root.isActive ? Theme.primary : Theme.widgetIconColor
+                    color: root.isActive ? Theme.widgetActiveIconColor : Theme.widgetIconColor
                     anchors.verticalCenter: parent.verticalCenter
                     visible: root.hasNoVisibleIcons()
                 }

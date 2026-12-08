@@ -126,6 +126,8 @@ func (n *NiriProvider) categorizeByAction(action string) string {
 		return "Alt-Tab"
 	case strings.Contains(action, "screenshot"):
 		return "Screenshot"
+	case strings.Contains(action, "dynamic-cast"):
+		return "Screen sharing"
 	case action == "show-hotkey-overlay" || action == "toggle-overview":
 		return "Overview"
 	case action == "quit" ||
