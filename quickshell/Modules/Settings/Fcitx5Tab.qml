@@ -31,7 +31,6 @@ Item {
     property var globalSchema: null
     property var globalValue: ({})
     property bool restartPending: false
-    property bool restarting: false
 
     readonly property var items: group?.items ?? []
     readonly property bool needsLayouts: items.some(item => !Fcitx5Schema.isKeyboardIM(item.name))
@@ -236,13 +235,7 @@ Item {
     }
 
     function restartFcitx5() {
-        if (restarting)
-            return;
-        restarting = true;
-        Fcitx5Service.request("restart", null, () => {
-            restarting = false;
-            root.load();
-        });
+        Fcitx5Service.request("restart", null, () => root.load());
     }
 
     function loadLayouts() {
