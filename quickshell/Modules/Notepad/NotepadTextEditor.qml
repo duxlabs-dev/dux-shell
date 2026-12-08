@@ -8,6 +8,7 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
+import "../../DCommon/Common/WheelInput.js" as WheelInput
 
 Column {
     id: root
@@ -708,6 +709,7 @@ Column {
 
                         MouseArea {
                             property bool skipNextOpen: false
+                            property real wheelDistance: 0
                             anchors.fill: parent
                             acceptedButtons: Qt.RightButton
                             cursorShape: Qt.IBeamCursor
@@ -723,13 +725,24 @@ Column {
                             }
                             onWheel: wheel => {
                                 if (!(wheel.modifiers & Qt.ControlModifier)) {
+                                    wheelDistance = 0;
                                     wheel.accepted = false;
                                     return;
                                 }
-                                const delta = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.pixelDelta.y;
-                                if (delta !== 0)
-                                    SettingsData.adjustNotepadFontSize(delta > 0 ? 1 : -1);
                                 wheel.accepted = true;
+                                const isTp = WheelInput.isTouchpad(wheel);
+                                const delta = isTp ? (wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : wheel.angleDelta.y) : wheel.angleDelta.y;
+                                if (delta === 0)
+                                    return;
+                                const threshold = isTp ? 40 : 120;
+                                if (delta * wheelDistance < 0)
+                                    wheelDistance = 0;
+                                wheelDistance += delta;
+                                const step = Math.trunc(wheelDistance / threshold) || 0;
+                                if (step === 0)
+                                    return;
+                                wheelDistance -= step * threshold;
+                                SettingsData.adjustNotepadFontSize(step);
                             }
                         }
 
