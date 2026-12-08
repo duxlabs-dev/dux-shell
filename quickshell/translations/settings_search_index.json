@@ -23451,6 +23451,26 @@
     "parentLabel": "Digital wellbeing"
   },
   {
+    "section": "wellbeingBreakActions",
+    "label": "Actions",
+    "tabIndex": 89,
+    "category": "Alerts & suppression",
+    "keywords": [
+      "actions",
+      "alerts",
+      "break",
+      "button",
+      "digital",
+      "postpone",
+      "skip",
+      "snooze",
+      "suppression",
+      "wellbeing"
+    ],
+    "parentLabel": "Digital wellbeing",
+    "icon": "block"
+  },
+  {
     "section": "_tab_89",
     "label": "Alerts & suppression",
     "tabIndex": 89,
@@ -23467,6 +23487,50 @@
     "icon": "notifications_paused",
     "parentLabel": "Digital wellbeing",
     "description": "Smart suppression, sound and media"
+  },
+  {
+    "section": "wellbeingBreakAllowSkip",
+    "label": "Allow skipping",
+    "tabIndex": 89,
+    "category": "Alerts & suppression",
+    "keywords": [
+      "alerts",
+      "allow",
+      "break",
+      "button",
+      "digital",
+      "escape",
+      "reminders",
+      "shows",
+      "skip",
+      "skipping",
+      "suppression",
+      "wellbeing"
+    ],
+    "parentLabel": "Digital wellbeing",
+    "description": "Shows the Skip button on break reminders"
+  },
+  {
+    "section": "wellbeingBreakAllowSnooze",
+    "label": "Allow snoozing",
+    "tabIndex": 89,
+    "category": "Alerts & suppression",
+    "keywords": [
+      "alerts",
+      "allow",
+      "break",
+      "button",
+      "digital",
+      "postpone",
+      "reminders",
+      "shows",
+      "snooze",
+      "snoozing",
+      "suppression",
+      "wellbeing"
+    ],
+    "parentLabel": "Digital wellbeing",
+    "description": "Shows the Snooze button on break reminders"
   },
   {
     "section": "wellbeingBreakAudio",

@@ -37,6 +37,7 @@ DestinationCompact {
             flow: root.isVertical ? Flow.TopToBottom : Flow.LeftToRight
 
             OsdIcon {
+                visible: SettingsData.wellbeingBreakAllowSnooze
                 width: root.isVertical ? Theme.buttonHeightXS : Theme.buttonHeightS
                 interactive: true
                 tonal: false
@@ -47,6 +48,7 @@ DestinationCompact {
             }
 
             OsdIcon {
+                visible: SettingsData.wellbeingBreakAllowSkip
                 width: root.isVertical ? Theme.buttonHeightXS : Theme.buttonHeightS
                 interactive: true
                 tonal: false

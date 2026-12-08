@@ -1136,6 +1136,12 @@ var LOCAL_SPEC = {
     wellbeingBreakSound: {
         def: true
     },
+    wellbeingBreakAllowSnooze: {
+        def: true
+    },
+    wellbeingBreakAllowSkip: {
+        def: true
+    },
     networkPreference: {
         def: "auto"
     },

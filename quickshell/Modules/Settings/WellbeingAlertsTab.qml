@@ -42,6 +42,36 @@ Item {
             }
         }
 
+        SettingsCard {
+            iconName: "block"
+            title: I18n.tr("Actions")
+            settingKey: "wellbeingBreakActions"
+            tab: "wellbeing_alerts"
+            tags: ["wellbeing", "break", "snooze", "skip", "postpone", "button"]
+
+            SettingsToggleRow {
+                tab: "wellbeing_alerts"
+                tags: ["wellbeing", "break", "snooze", "postpone", "button"]
+                settingKey: "wellbeingBreakAllowSnooze"
+                enabled: root.breaksEnabled
+                text: I18n.tr("Allow snoozing", "break reminder setting")
+                description: I18n.tr("Shows the Snooze button on break reminders", "break reminder setting description")
+                checked: SettingsData.wellbeingBreakAllowSnooze
+                onToggled: checked => SettingsData.set("wellbeingBreakAllowSnooze", checked)
+            }
+
+            SettingsToggleRow {
+                tab: "wellbeing_alerts"
+                tags: ["wellbeing", "break", "skip", "button", "escape"]
+                settingKey: "wellbeingBreakAllowSkip"
+                enabled: root.breaksEnabled
+                text: I18n.tr("Allow skipping", "break reminder setting")
+                description: I18n.tr("Shows the Skip button on break reminders", "break reminder setting description")
+                checked: SettingsData.wellbeingBreakAllowSkip
+                onToggled: checked => SettingsData.set("wellbeingBreakAllowSkip", checked)
+            }
+        }
+
         SettingsDeferred {
             SettingsCard {
                 iconName: "volume_up"

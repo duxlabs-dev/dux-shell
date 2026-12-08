@@ -633,6 +633,8 @@ Singleton {
     property bool wellbeingBreakSuppressMeetings: Spec.SPEC.wellbeingBreakSuppressMeetings.def
     property bool wellbeingBreakPauseMedia: Spec.SPEC.wellbeingBreakPauseMedia.def
     property bool wellbeingBreakSound: Spec.SPEC.wellbeingBreakSound.def
+    property bool wellbeingBreakAllowSnooze: Spec.SPEC.wellbeingBreakAllowSnooze.def
+    property bool wellbeingBreakAllowSkip: Spec.SPEC.wellbeingBreakAllowSkip.def
 
     function getDashTabs() {
         const stored = Array.isArray(dashTabs) ? dashTabs : [];

@@ -81,6 +81,7 @@ DOSD {
         flow: root.useVertical ? Flow.TopToBottom : Flow.LeftToRight
 
         OsdIcon {
+            visible: SettingsData.wellbeingBreakAllowSnooze
             interactive: true
             tonal: false
             iconName: "snooze"
@@ -94,6 +95,7 @@ DOSD {
         }
 
         OsdIcon {
+            visible: SettingsData.wellbeingBreakAllowSkip
             interactive: true
             tonal: false
             iconName: "skip_next"
