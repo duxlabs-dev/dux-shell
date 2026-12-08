@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/duxlabs-dev/dux-shell/core/internal/version"
 	"github.com/spf13/afero"
 )
@@ -38,7 +39,10 @@ func getThemesDir() string {
 }
 
 func (m *Manager) IsInstalled(theme Theme) (bool, error) {
-	path := m.getInstalledPath(theme.ID)
+	path, err := m.getInstalledPath(theme.ID)
+	if err != nil {
+		return false, err
+	}
 	exists, err := afero.Exists(m.fs, path)
 	if err != nil {
 		return false, err
@@ -46,16 +50,26 @@ func (m *Manager) IsInstalled(theme Theme) (bool, error) {
 	return exists, nil
 }
 
-func (m *Manager) getInstalledDir(themeID string) string {
-	return filepath.Join(m.themesDir, themeID)
+func (m *Manager) getInstalledDir(themeID string) (string, error) {
+	if !utils.IsSafePathComponent(themeID) {
+		return "", fmt.Errorf("invalid theme id: %q", themeID)
+	}
+	return filepath.Join(m.themesDir, themeID), nil
 }
 
-func (m *Manager) getInstalledPath(themeID string) string {
-	return filepath.Join(m.getInstalledDir(themeID), "theme.json")
+func (m *Manager) getInstalledPath(themeID string) (string, error) {
+	dir, err := m.getInstalledDir(themeID)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "theme.json"), nil
 }
 
 func (m *Manager) Install(theme Theme, registryThemeDir string) error {
-	themeDir := m.getInstalledDir(theme.ID)
+	themeDir, err := m.getInstalledDir(theme.ID)
+	if err != nil {
+		return err
+	}
 
 	exists, err := afero.DirExists(m.fs, themeDir)
 	if err != nil {
@@ -89,6 +103,9 @@ func (m *Manager) copyPreviewFiles(srcDir, dstDir string, theme Theme) {
 
 	if theme.Variants != nil {
 		for _, v := range theme.Variants.Options {
+			if !utils.IsSafePathComponent(v.ID) {
+				continue
+			}
 			previews = append(previews,
 				fmt.Sprintf("preview-%s.svg", v.ID),
 				fmt.Sprintf("preview-%s-dark.svg", v.ID),
@@ -122,7 +139,10 @@ func (m *Manager) InstallFromRegistry(registry *Registry, themeID string) error 
 }
 
 func (m *Manager) Update(theme Theme) error {
-	themePath := m.getInstalledPath(theme.ID)
+	themePath, err := m.getInstalledPath(theme.ID)
+	if err != nil {
+		return err
+	}
 
 	exists, err := afero.Exists(m.fs, themePath)
 	if err != nil {
@@ -150,7 +170,10 @@ func (m *Manager) Uninstall(theme Theme) error {
 }
 
 func (m *Manager) UninstallByID(themeID string) error {
-	themeDir := m.getInstalledDir(themeID)
+	themeDir, err := m.getInstalledDir(themeID)
+	if err != nil {
+		return err
+	}
 
 	exists, err := afero.DirExists(m.fs, themeDir)
 	if err != nil {
@@ -200,7 +223,10 @@ func (m *Manager) ListInstalled() ([]string, error) {
 }
 
 func (m *Manager) GetInstalledTheme(themeID string) (*Theme, error) {
-	themePath := m.getInstalledPath(themeID)
+	themePath, err := m.getInstalledPath(themeID)
+	if err != nil {
+		return nil, err
+	}
 
 	data, err := afero.ReadFile(m.fs, themePath)
 	if err != nil {

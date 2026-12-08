@@ -26,6 +26,15 @@ func XDGConfigHome() string { return paths.XDGConfigHome() }
 
 func ExpandPath(path string) (string, error) { return paths.ExpandPath(path) }
 
+// IsSafePathComponent rejects ids that aren't a single path component, so filepath.Join can't
+// resolve (and later RemoveAll) outside the directory they are joined to.
+func IsSafePathComponent(s string) bool {
+	if s == "" || s == "." || s == ".." {
+		return false
+	}
+	return !strings.ContainsAny(s, "/\\")
+}
+
 // EnsurePrivateDir creates dir as 0700 and refuses one that is a symlink or owned by another user,
 // so files written inside cannot be redirected or read by someone else.
 func EnsurePrivateDir(dir string) error {
