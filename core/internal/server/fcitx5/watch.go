@@ -4,6 +4,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -27,6 +28,9 @@ var (
 
 // Watch tracks the fcitx5 bus owner and calls notify when Running changes.
 func Watch(notify func()) error {
+	if !utils.CommandExists("fcitx5") {
+		return nil
+	}
 	conn, err := dbus.SessionBus()
 	if err != nil {
 		return err
