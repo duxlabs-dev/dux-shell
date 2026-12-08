@@ -277,7 +277,7 @@ FocusScope {
         keyboardController.reset();
     }
 
-    focus: !popout || !clipboardUnavailable
+    focus: true
     Keys.onPressed: function (event) {
         keyboardController.handleKey(event);
     }

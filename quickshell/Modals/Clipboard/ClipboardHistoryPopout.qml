@@ -47,10 +47,16 @@ DPopout {
     positioning: ""
     screen: triggerScreen
     shouldBeVisible: false
-    contentHandlesKeys: !ClipboardService.clipboardUnavailable
+    contentHandlesKeys: true
 
     function focusInitial() {
-        contentLoader.item?.searchField?.forceActiveFocus();
+        const history = contentLoader.item;
+        const searchField = history?.searchField;
+        if (searchField?.enabled) {
+            searchField.forceActiveFocus();
+            return;
+        }
+        history?.forceActiveFocus();
     }
 
     onBackgroundClicked: hide()
@@ -71,7 +77,7 @@ DPopout {
             if (root.clipboardAvailable) {
                 ClipboardService.refresh();
             }
-            if (root.contentHandlesKeys && contentLoader.item?.searchField) {
+            if (contentLoader.item?.searchField) {
                 contentLoader.item.searchField.text = "";
             }
         });
@@ -99,13 +105,10 @@ DPopout {
             }
             root.customKeyboardFocus = null;
             Qt.callLater(function () {
-                if (!root.shouldBeVisible || !root.contentHandlesKeys || !root.contentLoader.item) {
+                if (!root.shouldBeVisible) {
                     return;
                 }
-                root.contentLoader.item.forceActiveFocus();
-                if (root.contentLoader.item.searchField) {
-                    root.contentLoader.item.searchField.forceActiveFocus();
-                }
+                root.focusInitial();
             });
         }
         Connections {
@@ -137,7 +140,7 @@ DPopout {
 
             Component.onCompleted: {
                 activeTab = root.activeTab;
-                if (root.shouldBeVisible && root.contentHandlesKeys) {
+                if (root.shouldBeVisible) {
                     forceActiveFocus();
                 }
             }
