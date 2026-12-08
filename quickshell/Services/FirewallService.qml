@@ -192,7 +192,7 @@ Singleton {
     function ruleSource(rule) {
         if (rule.kind === "raw")
             return I18n.tr("Custom rule", "info message when a firewall rule is custom");
-        const source = rule.source ? I18n.tr("From %1", "firewall rule source, %1 is an address").arg(rule.source) : I18n.tr("From anywhere");
+        const source = rule.source ? I18n.tr("From %1", "firewall rule source, %1 is an address").arg(rule.source) : I18n.tr("From anywhere", "source IP address for a firewall rule");
         return [actionLabel(rule.action), source].filter(part => part).join(" · ");
     }
 
