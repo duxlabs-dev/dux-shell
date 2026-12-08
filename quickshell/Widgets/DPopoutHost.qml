@@ -573,6 +573,7 @@ Item {
         if (_openScreen !== null && _openScreen !== screen) {
             _screenSwitchReset = true;
             root._detach();
+            _screenSwitchReset = false;
         }
         _lastOpenedScreen = screen;
         if (connected)
@@ -1302,7 +1303,6 @@ Item {
         surfaceRoot.parent = target.hostItem;
         _attachedScreenName = name;
         surfaceScreen = targetScreen;
-        _screenSwitchReset = false;
     }
 
     function _detach() {
