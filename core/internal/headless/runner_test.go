@@ -395,7 +395,7 @@ func TestApplyGitVariants(t *testing.T) {
 	freshDeps := func() []deps.Dependency {
 		return []deps.Dependency{
 			{Name: "niri", Status: deps.StatusInstalled, Variant: deps.VariantStable, CanToggle: true},
-			{Name: "quickshell", Status: deps.StatusMissing, Variant: deps.VariantStable, CanToggle: true},
+			{Name: "dux-qt-base", Status: deps.StatusMissing, Variant: deps.VariantStable, CanToggle: true},
 			{Name: "hyprland", Status: deps.StatusInstalled, Variant: deps.VariantGit, CanToggle: true},
 			{Name: "dms (Dux Shell)", Status: deps.StatusMissing, Variant: deps.VariantStable, CanToggle: true},
 			{Name: "ghostty", Status: deps.StatusInstalled, Variant: deps.VariantStable, CanToggle: false},
@@ -416,12 +416,12 @@ func TestApplyGitVariants(t *testing.T) {
 		{
 			name:       "no git flags leaves variants untouched",
 			wantGit:    []string{"hyprland"},
-			wantStable: []string{"niri", "quickshell", "dms (Dux Shell)", "ghostty"},
+			wantStable: []string{"niri", "dux-qt-base", "dms (Dux Shell)", "ghostty"},
 		},
 		{
 			name:          "git-deps flips only the named deps",
 			gitDeps:       []string{"niri", "quickshell"},
-			wantGit:       []string{"niri", "quickshell", "hyprland"},
+			wantGit:       []string{"niri", "dux-qt-base", "hyprland"},
 			wantStable:    []string{"dms (Dux Shell)", "ghostty"},
 			wantReinstall: []string{"niri"},
 		},
@@ -429,14 +429,14 @@ func TestApplyGitVariants(t *testing.T) {
 			name:          "git-deps matches names case-insensitively and accepts the dms alias",
 			gitDeps:       []string{"NIRI", "dms"},
 			wantGit:       []string{"niri", "dms (Dux Shell)", "hyprland"},
-			wantStable:    []string{"quickshell", "ghostty"},
+			wantStable:    []string{"dux-qt-base", "ghostty"},
 			wantReinstall: []string{"niri"},
 		},
 		{
 			name:       "empty and whitespace entries are skipped",
 			gitDeps:    []string{"", "  "},
 			wantGit:    []string{"hyprland"},
-			wantStable: []string{"niri", "quickshell", "dms (Dux Shell)", "ghostty"},
+			wantStable: []string{"niri", "dux-qt-base", "dms (Dux Shell)", "ghostty"},
 		},
 		{
 			name:        "unknown dep errors",
@@ -453,7 +453,7 @@ func TestApplyGitVariants(t *testing.T) {
 		{
 			name:          "git flips every toggleable dep",
 			gitAll:        true,
-			wantGit:       []string{"niri", "quickshell", "hyprland", "dms (Dux Shell)"},
+			wantGit:       []string{"niri", "dux-qt-base", "hyprland", "dms (Dux Shell)"},
 			wantStable:    []string{"ghostty"},
 			wantReinstall: []string{"niri"},
 		},
@@ -468,7 +468,7 @@ func TestApplyGitVariants(t *testing.T) {
 			name:          "git skips deps without a distinct git package",
 			gitAll:        true,
 			noGitVariant:  []string{"niri"},
-			wantGit:       []string{"quickshell", "hyprland", "dms (Dux Shell)"},
+			wantGit:       []string{"dux-qt-base", "hyprland", "dms (Dux Shell)"},
 			wantStable:    []string{"niri", "ghostty"},
 			wantReinstall: nil,
 		},

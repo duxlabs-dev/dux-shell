@@ -116,12 +116,12 @@ DDialog {
     readonly property var xdgActivateOptions: ["", "ignore", "set-urgent", "focus"]
     readonly property var anchorOptions: ["top-left", "top-right", "bottom-left", "bottom-right", "top", "bottom", "left", "right"]
     readonly property var openingOptions: {
-        const options = [];
-        if (!isNiri)
-            options.push({
+        const options = [
+            {
                 "label": I18n.tr("Float", "verb, window rule action to open the window floating"),
                 "value": "float"
-            });
+            }
+        ];
         if (!isMango)
             options.push({
                 "label": I18n.tr("Maximize", "verb, window rule action to open the window maximized"),
@@ -131,16 +131,6 @@ DDialog {
             "label": I18n.tr("Fullscreen", "window rule action, open the window fullscreen"),
             "value": "fullscreen"
         });
-        if (isNiri) {
-            options.push({
-                "label": I18n.tr("Max edges", "window rule action, open maximized to screen edges"),
-                "value": "maxEdges"
-            });
-            options.push({
-                "label": I18n.tr("Focus", "verb, window rule action to focus the window when it opens"),
-                "value": "focus"
-            });
-        }
         return options;
     }
     readonly property var dynamicOptions: [
@@ -352,7 +342,7 @@ DDialog {
         appIdInput.text = "";
         titleInput.text = "";
         extraMatchModel.clear();
-        for (const cond of matchConditions)
+        for (const cond of matchConditions.concat(openingConditions))
             cond.triState = 0;
         floatingTri = 0;
         openingFlags = [];
@@ -424,18 +414,16 @@ DDialog {
         const actions = rule.actions || {};
         storedActions = actions;
         const flags = [];
-        if (!isNiri && actions.openFloating)
+        if (actions.openFloating)
             flags.push("float");
         if (actions.openMaximized)
             flags.push("maximize");
         if (actions.openFullscreen)
             flags.push("fullscreen");
-        if (actions.openMaximizedToEdges)
-            flags.push("maxEdges");
-        if (actions.openFocused)
-            flags.push("focus");
         openingFlags = flags;
         floatingTri = triFromBool(actions.openFloating);
+        for (const cond of openingConditions)
+            cond.triState = triFromBool(actions[cond.key]);
 
         const dynamic = [];
         if (actions.variableRefreshRate)
@@ -583,18 +571,18 @@ DDialog {
         const has = value => openingFlags.includes(value);
         if (opacityOn)
             actions.opacity = opacityValue / 100;
-        if (isNiri)
+        if (isNiri) {
             applyCond(actions, "openFloating", floatingTri);
-        else if (has("float"))
-            actions.openFloating = true;
-        if (has("maximize"))
-            actions.openMaximized = true;
-        if (has("maxEdges") && isNiri)
-            actions.openMaximizedToEdges = true;
-        if (has("fullscreen"))
-            actions.openFullscreen = true;
-        if (has("focus") && isNiri)
-            actions.openFocused = true;
+            for (const cond of openingConditions)
+                applyCond(actions, cond.key, cond.triState);
+        } else {
+            if (has("float"))
+                actions.openFloating = true;
+            if (has("maximize"))
+                actions.openMaximized = true;
+            if (has("fullscreen"))
+                actions.openFullscreen = true;
+        }
         const outputs = niriOutputList ? outputInput.text.split(",").map(output => output.trim()).filter(output => output) : [outputInput.text.trim()].filter(output => output);
         if (isNiri && outputs.length > 0)
             actions.openOnOutput = outputs;
@@ -751,7 +739,7 @@ DDialog {
         property string key: ""
         property int triState: 0
         property string unsetLabel: I18n.tr("Default")
-        readonly property var stateText: [mc.unsetLabel, "true", "false"]
+        property var stateText: [mc.unsetLabel, "true", "false"]
         readonly property var stateColor: [Theme.surfaceVariantText, Theme.primary, Theme.error]
 
         width: condRow.implicitWidth + Theme.spacingM * 2
@@ -856,6 +844,8 @@ DDialog {
     }
 
     readonly property var matchConditions: [condFloating, condActive, condFocused, condActiveInColumn, condCastTarget, condUrgent, condAtStartup, condXwayland, condFullscreen, condPinned, condGroup, condModal]
+
+    readonly property var openingConditions: [openMaximizedCond, openMaxEdgesCond, openFullscreenCond, openFocusedCond]
 
     actions: [
         DButton {
@@ -1166,6 +1156,40 @@ DDialog {
         }
 
         SettingsRow {
+            visible: root.isNiri
+            body: Flow {
+                width: parent.width
+                spacing: Theme.spacingS
+
+                MatchCond {
+                    id: openMaximizedCond
+                    key: "openMaximized"
+                    stateText: root.triLabels
+                    label: I18n.tr("Maximize", "verb, window rule action to open the window maximized")
+                }
+                MatchCond {
+                    id: openMaxEdgesCond
+                    key: "openMaximizedToEdges"
+                    stateText: root.triLabels
+                    label: I18n.tr("Max edges", "window rule action, open maximized to screen edges")
+                }
+                MatchCond {
+                    id: openFullscreenCond
+                    key: "openFullscreen"
+                    stateText: root.triLabels
+                    label: I18n.tr("Fullscreen", "window rule action, open the window fullscreen")
+                }
+                MatchCond {
+                    id: openFocusedCond
+                    key: "openFocused"
+                    stateText: root.triLabels
+                    label: I18n.tr("Focus", "verb, window rule action to focus the window when it opens")
+                }
+            }
+        }
+
+        SettingsRow {
+            visible: !root.isNiri
             body: DFilterChips {
                 width: parent.width
                 multiSelect: true

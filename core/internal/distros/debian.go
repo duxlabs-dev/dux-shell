@@ -67,7 +67,9 @@ func (d *DebianDistribution) DetectDependenciesWithTerminal(ctx context.Context,
 
 	dependencies = append(dependencies, d.detectGit())
 	dependencies = append(dependencies, d.detectWindowManager(wm))
-	dependencies = append(dependencies, d.detectDuxQtBase())
+	qtBase := d.detectQtBasePackage("libdux-qt-base0", d.packageInstalled)
+	qtBase.CanToggle = !d.isPika()
+	dependencies = append(dependencies, qtBase)
 	dependencies = append(dependencies, d.detectGreeterPackage(d.packageInstalled))
 	dependencies = append(dependencies, d.detectXDGPortal())
 	dependencies = append(dependencies, d.detectAccountsService())
@@ -156,7 +158,7 @@ func (d *DebianDistribution) GetPackageMappingWithVariants(wm deps.WindowManager
 
 		// DMS packages from OBS with variant support
 		"dms (Dux Shell)": d.getDmsMapping(variants["dms (Dux Shell)"]),
-		"dux-qt-base":     {Name: "libdux-qt-base0", Repository: RepoTypeOBS, RepoURL: obsDeps},
+		"dux-qt-base":     variantMapping("libdux-qt-base0", variants["dux-qt-base"], RepoTypeOBS, obsDeps),
 		"dux-greeter":     variantMapping("dux-greeter", variants["dux-greeter"], RepoTypeOBS, obsDeps),
 		"matugen":         {Name: "matugen", Repository: RepoTypeOBS, RepoURL: obsDeps},
 		"ghostty":         {Name: "ghostty", Repository: RepoTypeOBS, RepoURL: obsDeps},

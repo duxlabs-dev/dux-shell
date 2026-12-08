@@ -3,7 +3,6 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
-import "../../Common/KeyUtils.js" as KeyUtils
 import "../../Common/LauncherKeybinds.js" as LauncherKeybinds
 
 Item {
@@ -50,6 +49,10 @@ Item {
             modePlugins: I18n.tr("Plugins")
         })
 
+    readonly property var launcherKeyNaming: ({
+            chord: event => (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) ? LauncherKeybinds.chordFromEvent(event) : ""
+        })
+
     function setLauncherKeybind(actionId, combos) {
         const updated = Object.assign({}, SettingsData.launcherKeybinds);
         if (combos)
@@ -57,6 +60,11 @@ Item {
         else
             delete updated[actionId];
         SettingsData.set("launcherKeybinds", updated);
+    }
+
+    SettingsKeyListDialog {
+        id: launcherKeyEditor
+        parent: root.parentModal?.dialogHostFor(root) ?? root
     }
 
     SettingsPage {
@@ -376,52 +384,21 @@ Item {
                         readonly property var combos: LauncherKeybinds.combosFor(modelData, SettingsData.launcherKeybinds)
 
                         title: root.launcherActionLabels[modelData.id]
-                        subtitle: keyCapture.capturing ? I18n.tr("Hold Ctrl, Alt or Super and press a key. Esc cancels.", "launcher shortcut key combination capture hint") : ""
                         modified: SettingsData.launcherKeybinds[modelData.id] !== undefined
                         resetByKeys: false
                         onResetRequested: root.setLauncherKeybind(modelData.id, null)
 
-                        DButton {
-                            id: keyCapture
-
-                            property bool capturing: false
+                        SettingsKeyList {
+                            id: keyList
 
                             anchors.verticalCenter: parent.verticalCenter
-                            text: capturing ? I18n.tr("Press key...") : (keybindRow.combos.join(", ") || I18n.tr("Not bound"))
-                            backgroundColor: capturing ? Theme.selectedContainer : SettingsMetrics.controlColor
-                            textColor: Theme.surfaceText
-                            onClicked: {
-                                capturing = !capturing;
-                                if (capturing)
-                                    forceActiveFocus();
-                            }
-                            onActiveFocusChanged: {
-                                if (!activeFocus)
-                                    capturing = false;
-                            }
-
-                            Keys.onPressed: event => captureKey(event)
-                            // Specific Tab handlers stop Qt focus traversal while capturing.
-                            Keys.onTabPressed: event => captureKey(event)
-                            Keys.onBacktabPressed: event => captureKey(event)
-
-                            function captureKey(event) {
-                                event.accepted = capturing;
-                                if (!capturing || KeyUtils.isModifierKey(event.key))
-                                    return;
-                                if (event.key === Qt.Key_Escape) {
-                                    capturing = false;
-                                    return;
-                                }
-                                // Unmodified keys belong to the search field.
-                                if (!(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
-                                    return;
-                                const chord = LauncherKeybinds.chordFromEvent(event);
-                                if (!chord)
-                                    return;
-                                root.setLauncherKeybind(keybindRow.modelData.id, [chord]);
-                                capturing = false;
-                            }
+                            keys: keybindRow.combos
+                            label: keybindRow.title
+                            hint: I18n.tr("Hold Ctrl, Alt or Super and press a key. Esc cancels.", "launcher shortcut key combination capture hint")
+                            keyNaming: root.launcherKeyNaming
+                            inhibitsShortcuts: false
+                            onEditRequested: index => launcherKeyEditor.edit(keyList, index)
+                            onKeysEdited: keys => root.setLauncherKeybind(keybindRow.modelData.id, keys)
                         }
                     }
                 }

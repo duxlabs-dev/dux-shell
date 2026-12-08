@@ -74,9 +74,9 @@ BasePill {
                 color: {
                     if (SystemUpdateService.hasError)
                         return Theme.error;
-                    if (root.hasUpdates)
-                        return Theme.primary;
-                    return root.isActive ? Theme.primary : Theme.surfaceText;
+                    if (root.hasUpdates || root.isActive)
+                        return Theme.widgetActiveIconColor;
+                    return Theme.widgetIconColor;
                 }
 
                 RotationAnimator on rotation {
@@ -129,9 +129,9 @@ BasePill {
                     color: {
                         if (SystemUpdateService.hasError)
                             return Theme.error;
-                        if (root.hasUpdates)
-                            return Theme.primary;
-                        return root.isActive ? Theme.primary : Theme.surfaceText;
+                        if (root.hasUpdates || root.isActive)
+                            return Theme.widgetActiveIconColor;
+                        return Theme.widgetIconColor;
                     }
 
                     RotationAnimator on rotation {

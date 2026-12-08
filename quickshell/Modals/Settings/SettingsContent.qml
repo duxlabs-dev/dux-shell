@@ -58,6 +58,9 @@ FocusScope {
                     parkFocus();
                 return;
             }
+            const focused = Window.activeFocusItem;
+            if (focused !== currentPageItem && _contains(currentPageItem, focused))
+                return;
             const remembered = _validRemembered();
             if (remembered) {
                 remembered.forceActiveFocus(Qt.TabFocusReason);

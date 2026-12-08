@@ -18,6 +18,8 @@ FocusScope {
     property bool capturesLoneModifiers: false
     property bool capturesWheel: false
     property bool keepsFormKeys: false
+    // Other key formats: chord(event), and optionally modifier(event) and modifierChord(names). "" skips the key.
+    property var keyNaming: null
     property var _loneModifiers: []
     property bool _altShiftGhost: false
 
@@ -75,6 +77,40 @@ FocusScope {
 
         stopRecording();
         captured(token, false);
+    }
+
+    function captureNamedKey(event) {
+        const modifier = keyNaming.modifier ? keyNaming.modifier(event) : KeyUtils.modifierFromQtKey(event.key);
+        if (modifier) {
+            if (!_loneModifiers.includes(modifier))
+                _loneModifiers = _loneModifiers.concat(modifier);
+            return;
+        }
+        switch (event.key) {
+        case Qt.Key_NumLock:
+        case Qt.Key_CapsLock:
+        case Qt.Key_ScrollLock:
+            return;
+        }
+        _loneModifiers = [];
+        const token = keyNaming.chord(event);
+        if (!token)
+            return;
+        stopRecording();
+        captured(token, false);
+    }
+
+    function captureNamedKeyRelease(event) {
+        if (_loneModifiers.length === 0 || !keyNaming.modifierChord)
+            return;
+        const released = keyNaming.modifier ? keyNaming.modifier(event) : KeyUtils.modifierFromQtKey(event.key);
+        if (!released)
+            return;
+        const token = keyNaming.modifierChord(_loneModifiers);
+        if (!token)
+            return;
+        stopRecording();
+        captured(token, true);
     }
 
     function isFormKey(event) {
@@ -149,14 +185,20 @@ FocusScope {
             return;
         }
         event.accepted = true;
-        captureKey(event);
+        if (keyNaming)
+            captureNamedKey(event);
+        else
+            captureKey(event);
     }
 
     Keys.onReleased: event => {
         if (!recording)
             return;
         event.accepted = true;
-        captureKeyRelease(event);
+        if (keyNaming)
+            captureNamedKeyRelease(event);
+        else
+            captureKeyRelease(event);
     }
 
     Rectangle {
@@ -199,8 +241,8 @@ FocusScope {
             anchors.verticalCenter: parent.verticalCenter
         }
 
-        DKeycap {
-            text: root.key
+        DKeyCombo {
+            combo: root.key
             visible: root.key !== "" && !root.recording
             anchors.verticalCenter: parent.verticalCenter
         }

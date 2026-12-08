@@ -141,6 +141,18 @@ var LOCAL_SPEC = {
     widgetColorMode: {
         def: "default"
     },
+    widgetIconColor: {
+        def: "default"
+    },
+    widgetIconCustomColor: {
+        def: "#6750A4"
+    },
+    widgetActiveColor: {
+        def: "primary"
+    },
+    widgetActiveCustomColor: {
+        def: "#6750A4"
+    },
     controlCenterTileColorMode: {
         def: "primary"
     },

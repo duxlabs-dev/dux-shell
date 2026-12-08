@@ -167,7 +167,7 @@ BasePill {
                 anchors.centerIn: parent
                 size: 18
                 name: root.editingPlaceholder ? "window" : "sports_esports"
-                color: root.contentColor
+                color: Theme.widgetIconColor
                 visible: root.isVerticalOrientation && (root.editingPlaceholder || (activeWindow && activeWindow.appId && appIcon.status !== Image.Ready && Paths.isSteamApp(activeWindow.appId)))
             }
 
@@ -229,7 +229,7 @@ BasePill {
                         size: contentRow.iconSize
                         anchors.verticalCenter: parent.verticalCenter
                         name: root.editingPlaceholder ? "window" : "sports_esports"
-                        color: root.contentColor
+                        color: Theme.widgetIconColor
                         visible: root.showIcon && (root.editingPlaceholder || (activeWindow && activeWindow.appId && horizontalAppIcon.status !== Image.Ready && Paths.isSteamApp(activeWindow.appId)))
                     }
 

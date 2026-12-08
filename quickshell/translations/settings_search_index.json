@@ -6639,6 +6639,33 @@
     "conditionKey": "dockEnabled"
   },
   {
+    "section": "widgetActiveColor",
+    "label": "Active color",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [
+      "accent",
+      "active",
+      "appearance",
+      "bar",
+      "color",
+      "colour",
+      "connected",
+      "enabled",
+      "hue",
+      "icon",
+      "panel",
+      "plugin",
+      "state",
+      "statusbar",
+      "taskbar",
+      "tint",
+      "topbar",
+      "widget"
+    ],
+    "parentLabel": "Bar"
+  },
+  {
     "section": "islandActivityColors",
     "label": "Activity colors",
     "tabIndex": 6,
@@ -7503,6 +7530,29 @@
       "statusbar",
       "taskbar",
       "topbar"
+    ],
+    "parentLabel": "Bar"
+  },
+  {
+    "section": "widgetIconColor",
+    "label": "Icons",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [
+      "accent",
+      "appearance",
+      "bar",
+      "color",
+      "icon",
+      "icons",
+      "panel",
+      "plugin",
+      "primary",
+      "statusbar",
+      "taskbar",
+      "tint",
+      "topbar",
+      "widget"
     ],
     "parentLabel": "Bar"
   },

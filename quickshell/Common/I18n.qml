@@ -235,14 +235,24 @@ Singleton {
         return index;
     }
 
-    function _lookup(catalog, table, term, context) {
+    function _exact(table, term, context) {
         if (!table)
             return "";
         if (context && table[context] && table[context][term])
             return table[context][term];
         if (table[term] && table[term][term])
             return table[term][term];
+        return "";
+    }
+
+    function _anyContext(catalog, table, term) {
+        if (!table)
+            return "";
         return _termIndex(catalog, table)[term] || "";
+    }
+
+    function _lookup(catalog, table, term, context) {
+        return _exact(table, term, context) || _anyContext(catalog, table, term);
     }
 
     // isRealContext is consumed by translations/extract_translations.py only:
@@ -250,17 +260,12 @@ Singleton {
     // translation slot. Lookup ignores it -- a real context exists as a bucket
     // in the export, a comment-only context does not.
     function tr(term, context, isRealContext) {
-        if (translationsLoaded) {
-            const hit = _lookup("app", translations, term, context);
-            if (hit)
-                return hit;
-        }
-        if (commonTranslationsLoaded) {
-            const hit = _lookup("common", commonTranslations, term, context);
-            if (hit)
-                return hit;
-        }
-        return term;
+        const app = translationsLoaded ? translations : null;
+        const appExact = _exact(app, term, context);
+        if (appExact)
+            return appExact;
+        const common = commonTranslationsLoaded ? commonTranslations : null;
+        return _exact(common, term, context) || _anyContext("app", app, term) || _anyContext("common", common, term) || term;
     }
 
     function trFor(pluginId, term, context, isRealContext) {

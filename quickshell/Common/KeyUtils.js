@@ -278,7 +278,7 @@ function modsFromEvent(mods) {
 function formatToken(mods, key) {
     return (mods.length ? mods.join("+") + "+" : "") + key;
 }
-
+// qmlformat off
 const QT_MODIFIER_NAMES = {
     16777248: "Shift",
     16777249: "Ctrl",
@@ -287,6 +287,7 @@ const QT_MODIFIER_NAMES = {
     16777299: "Super",
     16777300: "Super"
 };
+// qmlformat on
 const CAPTURE_MODIFIER_ORDER = ["Super", "Alt", "Ctrl", "Shift"];
 
 function modifierFromQtKey(qtKey) {
@@ -706,6 +707,13 @@ const WIN_MODIFIERS = {
 
 const KEY_GLYPH_MAP_MAC = Object.assign({}, KEY_GLYPH_MAP_COMMON, MAC_MODIFIERS);
 const KEY_GLYPH_MAP_WIN = Object.assign({}, KEY_GLYPH_MAP_COMMON, WIN_MODIFIERS);
+
+function comboKeys(combo) {
+    const text = String(combo || "");
+    const endsWithPlusKey = text === "+" || text.endsWith("++");
+    const keys = (endsWithPlusKey ? text.slice(0, -1) : text).split("+").filter(key => key !== "");
+    return endsWithPlusKey ? keys.concat("+") : keys;
+}
 
 function formatKeyTokens(keyString, modKey, modSymbol, style) {
     if (!keyString)

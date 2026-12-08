@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Services
+import qs.Widgets
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 
@@ -64,8 +65,9 @@ SettingsRow {
                     }
                 }
 
-                DKeycap {
-                    text: keyLine.modelData.key
+                DKeyCombo {
+                    combo: keyLine.modelData.key
+                    keyColor: SettingsMetrics.controlColor
                     anchors.verticalCenter: parent.verticalCenter
                 }
 

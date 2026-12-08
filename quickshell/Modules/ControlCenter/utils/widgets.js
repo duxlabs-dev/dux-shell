@@ -7,7 +7,7 @@
 .import "catalog.js" as Catalog
 .import "pages.js" as Pages
 
-var OPTION_IDS = ["diskUsage", "brightnessSlider", "volumeSlider", "inputVolumeSlider", "idleInhibitor", "user", "battery", "quickTiles"];
+var OPTION_IDS = ["diskUsage", "brightnessSlider", "volumeSlider", "inputVolumeSlider", "idleInhibitor", "doNotDisturb", "user", "battery", "quickTiles"];
 var GROUP_ID = PanelLayout.GROUP_ID;
 var BATTERY_STYLES = ["icon", "solid", "outline", "ring", "duo"];
 var SLIDER_STYLES = ["default", "expressive"];

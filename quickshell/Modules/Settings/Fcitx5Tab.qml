@@ -342,6 +342,11 @@ Item {
         }
     }
 
+    SettingsKeyListDialog {
+        id: keyEditor
+        parent: root.parentModal?.dialogHostFor(root) ?? root
+    }
+
     SettingsRenameDialog {
         id: renameDialog
 
@@ -486,6 +491,7 @@ Item {
                         required property var modelData
 
                         row: modelData
+                        keyEditor: keyEditor
                         value: Fcitx5Schema.getPath(root.globalValue, modelData.path)
                         onValueEdited: (path, value) => root.saveGlobal(path, value)
                     }
@@ -512,6 +518,7 @@ Item {
                         required property var modelData
 
                         row: modelData
+                        keyEditor: keyEditor
                         value: Fcitx5Schema.getPath(root.globalValue, modelData.path)
                         onValueEdited: (path, value) => root.saveGlobal(path, value)
                     }

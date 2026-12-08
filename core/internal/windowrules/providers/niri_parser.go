@@ -955,14 +955,14 @@ func (p *NiriWritableProvider) formatRule(rule windowrules.WindowRule) string {
 	if a.OpenFloating != nil {
 		lines = append(lines, fmt.Sprintf("    open-floating %t", *a.OpenFloating))
 	}
-	if a.OpenMaximized != nil && *a.OpenMaximized {
-		lines = append(lines, "    open-maximized true")
+	if a.OpenMaximized != nil {
+		lines = append(lines, fmt.Sprintf("    open-maximized %t", *a.OpenMaximized))
 	}
-	if a.OpenMaximizedToEdges != nil && *a.OpenMaximizedToEdges {
-		lines = append(lines, "    open-maximized-to-edges true")
+	if a.OpenMaximizedToEdges != nil {
+		lines = append(lines, fmt.Sprintf("    open-maximized-to-edges %t", *a.OpenMaximizedToEdges))
 	}
-	if a.OpenFullscreen != nil && *a.OpenFullscreen {
-		lines = append(lines, "    open-fullscreen true")
+	if a.OpenFullscreen != nil {
+		lines = append(lines, fmt.Sprintf("    open-fullscreen %t", *a.OpenFullscreen))
 	}
 	if a.OpenFocused != nil {
 		lines = append(lines, fmt.Sprintf("    open-focused %t", *a.OpenFocused))

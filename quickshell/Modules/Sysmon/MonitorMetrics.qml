@@ -81,11 +81,11 @@ Singleton {
         })
 
     // The longest sample among the rows' value kinds, so every value column in a widget lines up.
-    function widestReserve(rows, short) {
-        let best = reserveFor("pct", short);
+    function widestReserve(rows, abbreviated) {
+        let best = reserveFor("pct", abbreviated);
         for (const r of rows ?? []) {
             for (const v of r.values ?? []) {
-                const s = reserveFor(v.kind, short);
+                const s = reserveFor(v.kind, abbreviated);
                 if (s.length > best.length)
                     best = s;
             }
@@ -93,8 +93,8 @@ Singleton {
         return best;
     }
 
-    function reserveFor(kind, short, extra) {
-        return (extra && short ? extraValueSamples[kind] : undefined) ?? (short ? shortValueSamples : valueSamples)[kind] ?? "";
+    function reserveFor(kind, abbreviated, extra) {
+        return (extra && abbreviated ? extraValueSamples[kind] : undefined) ?? (abbreviated ? shortValueSamples : valueSamples)[kind] ?? "";
     }
 
     function shownEntries(row) {

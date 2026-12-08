@@ -10,14 +10,15 @@ import (
 type DistroFamily string
 
 const (
-	FamilyArch   DistroFamily = "arch"
-	FamilyFedora DistroFamily = "fedora"
-	FamilySUSE   DistroFamily = "suse"
-	FamilyUbuntu DistroFamily = "ubuntu"
-	FamilyDebian DistroFamily = "debian"
-	FamilyNix    DistroFamily = "nix"
-	FamilyGentoo DistroFamily = "gentoo"
-	FamilyVoid   DistroFamily = "void"
+	FamilyArch    DistroFamily = "arch"
+	FamilyFedora  DistroFamily = "fedora"
+	FamilySUSE    DistroFamily = "suse"
+	FamilyUbuntu  DistroFamily = "ubuntu"
+	FamilyDebian  DistroFamily = "debian"
+	FamilyNix     DistroFamily = "nix"
+	FamilyGentoo  DistroFamily = "gentoo"
+	FamilyVoid    DistroFamily = "void"
+	FamilyAerynOS DistroFamily = "aerynos"
 )
 
 // PackageManagerType defines the package manager a distro uses
@@ -31,6 +32,7 @@ const (
 	PackageManagerNix     PackageManagerType = "nix"
 	PackageManagerPortage PackageManagerType = "portage"
 	PackageManagerXBPS    PackageManagerType = "xbps"
+	PackageManagerMoss    PackageManagerType = "moss"
 )
 
 // RepositoryType defines the type of repository for a package

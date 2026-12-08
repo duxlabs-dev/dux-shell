@@ -60,7 +60,7 @@ BasePill {
                 anchors.centerIn: parent
                 name: "shift_lock"
                 size: Theme.barIconSize(root.barThickness, undefined, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
-                color: Theme.primary
+                color: Theme.widgetActiveIconColor
             }
         }
     }

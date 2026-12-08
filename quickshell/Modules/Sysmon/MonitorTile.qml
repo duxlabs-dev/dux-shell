@@ -63,21 +63,21 @@ Item {
     function fitExtras(values, available) {
         const font = extrasProbe.font;
         const digit = DCommon.Fonts.widestDigit(font);
-        const sample = (v, short) => v?.value === null || v?.value === undefined ? "—" : MonitorMetrics.reserveFor(v.kind ?? "", short, true) || (short ? v.shortText : "") || v.text || "—";
-        const widths = short => values.map(v => root.zoomed.iconSizeSmall + root.zoomed.spacingXXS + Math.ceil(DCommon.Fonts.textWidth(font, sample(v, short).replace(/\d/g, digit))));
+        const sample = (v, abbreviated) => v?.value === null || v?.value === undefined ? "—" : MonitorMetrics.reserveFor(v.kind ?? "", abbreviated, true) || (abbreviated ? v.shortText : "") || v.text || "—";
+        const widths = abbreviated => values.map(v => root.zoomed.iconSizeSmall + root.zoomed.spacingXXS + Math.ceil(DCommon.Fonts.textWidth(font, sample(v, abbreviated).replace(/\d/g, digit))));
         const total = list => list.reduce((sum, w) => sum + w, 0) + root.zoomed.spacingS * Math.max(0, list.length - 1);
         if (total(widths(false)) <= available)
             return {
                 "count": values.length,
-                "short": false
+                "abbreviated": false
             };
-        const short = widths(true);
-        let count = short.length;
-        while (count > 0 && total(short.slice(0, count)) > available)
+        const abbreviatedWidths = widths(true);
+        let count = abbreviatedWidths.length;
+        while (count > 0 && total(abbreviatedWidths.slice(0, count)) > available)
             count--;
         return {
             "count": count,
-            "short": true
+            "abbreviated": true
         };
     }
 
@@ -112,7 +112,7 @@ Item {
                 MonitorText {
                     halo: root.halo
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.missing ? "—" : ((extrasHost.fit.short ? extra.modelData.shortText : undefined) ?? extra.modelData.text ?? "—")
+                    text: root.missing ? "—" : ((extrasHost.fit.abbreviated ? extra.modelData.shortText : undefined) ?? extra.modelData.text ?? "—")
                     font.pixelSize: root.zoomed.fontSizeMedium
                     font.weight: Theme.fontWeightMedium
                     color: extra.flagged ? MonitorMetrics.levelColor(extra.modelData?.level, root.accentColor) : root.contentColor

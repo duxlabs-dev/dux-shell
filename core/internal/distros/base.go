@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
 
@@ -165,6 +166,28 @@ func variantMapping(name string, variant deps.PackageVariant, repo RepositoryTyp
 		name += "-git"
 	}
 	return PackageMapping{Name: name, Repository: repo, RepoURL: repoURL}
+}
+
+// detectQtBasePackage offers both runtimes; name is the stable package, the -git one conflicts with it.
+func (b *BaseDistribution) detectQtBasePackage(name string, installed func(string) bool) deps.Dependency {
+	return withGitVariant(b.detectDuxQtBase(), installed(name+"-git"))
+}
+
+// MatchQtBaseVariant picks the runtime for a fresh install. Stable dms 2.1.x still runs on quickshell, which
+// its package pulls in, so the runtime is skipped; git dms gets the git runtime. An installed runtime is kept,
+// since both variants satisfy every app; G on its row swaps it.
+func MatchQtBaseVariant(dependencies []deps.Dependency, disabled map[string]bool) {
+	qtBase := slices.IndexFunc(dependencies, func(d deps.Dependency) bool { return d.Name == "dux-qt-base" })
+	if qtBase < 0 || !dependencies[qtBase].CanToggle || dependencies[qtBase].Status != deps.StatusMissing {
+		return
+	}
+	dmsGit := slices.ContainsFunc(dependencies, func(d deps.Dependency) bool {
+		return d.Name == "dms (Dux Shell)" && d.Variant == deps.VariantGit
+	})
+	disabled["dux-qt-base"] = !dmsGit
+	if dmsGit {
+		dependencies[qtBase].Variant = deps.VariantGit
+	}
 }
 
 func (b *BaseDistribution) detectDMS() deps.Dependency {

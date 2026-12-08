@@ -17,7 +17,8 @@ BuildRequires:  git-core
 BuildRequires:  systemd-rpm-macros
 
 Requires:       accountsservice
-Requires:       libdux-qt-base0-git
+Requires:       (libdux-qt-base0-git or libdux-qt-base0)
+Recommends:     libdux-qt-base0-git
 
 Recommends:     cava
 Recommends:     (dux-search or danksearch)

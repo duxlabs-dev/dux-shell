@@ -203,6 +203,10 @@ Singleton {
     property string widgetBackgroundCustomColor: Spec.SPEC.widgetBackgroundCustomColor.def
     property real widgetBackgroundCustomStrength: Spec.SPEC.widgetBackgroundCustomStrength.def
     property string widgetColorMode: Spec.SPEC.widgetColorMode.def
+    property string widgetIconColor: Spec.SPEC.widgetIconColor.def
+    property string widgetIconCustomColor: Spec.SPEC.widgetIconCustomColor.def
+    property string widgetActiveColor: Spec.SPEC.widgetActiveColor.def
+    property string widgetActiveCustomColor: Spec.SPEC.widgetActiveCustomColor.def
     property string controlCenterTileColorMode: Spec.SPEC.controlCenterTileColorMode.def
     property string buttonColorMode: Spec.SPEC.buttonColorMode.def
     property int containerSaturation: Spec.SPEC.containerSaturation.def

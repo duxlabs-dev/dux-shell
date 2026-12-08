@@ -1,4 +1,5 @@
 import QtQuick
+import qs.Services
 import qs.DCommon.Settings as DSettings
 
 DSettings.SettingsPage {
@@ -12,6 +13,8 @@ DSettings.SettingsPage {
         return null;
     }
     readonly property bool settled: pageHost?.pageSettled ?? true
+    // Cards that build after a search jump lands push its target off screen, so the jump waits for the whole page
+    readonly property bool searchPending: SettingsSearchService.targetSection !== ""
     property bool firstScreenBuilt: false
     property var _later: []
     property var _incubating: []
@@ -87,7 +90,7 @@ DSettings.SettingsPage {
         for (const card of _deferredCards(contentColumn, 0, [])) {
             if (card.status === Loader.Loading)
                 return false;
-            if (_topOf(card) > height)
+            if (!searchPending && _topOf(card) > height)
                 return true;
             if (Date.now() - started >= budget)
                 return false;
