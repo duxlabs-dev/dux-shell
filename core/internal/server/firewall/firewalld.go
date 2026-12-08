@@ -25,14 +25,6 @@ const (
 
 	actionConfig = firewalldName + ".config"
 
-	nmName         = "org.freedesktop.NetworkManager"
-	nmPath         = "/org/freedesktop/NetworkManager"
-	nmDeviceIface  = nmName + ".Device"
-	nmActiveIface  = nmName + ".Connection.Active"
-	nmSettingsConn = nmName + ".Settings.Connection"
-	nmUnsaved      = uint32(0x1)
-	nmNotManaged   = uint32(0x2 | 0x4 | 0x8) // generated, volatile, external
-
 	polkitName       = "org.freedesktop.PolicyKit1"
 	polkitPath       = "/org/freedesktop/PolicyKit1/Authority"
 	polkitCheckAuth  = "org.freedesktop.PolicyKit1.Authority.CheckAuthorization"
@@ -173,47 +165,7 @@ func (b *systemBus) Call(path, method string, args []any, ret ...any) error {
 }
 
 func (b *systemBus) SetNMZone(iface, zone string) (bool, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), callTimeout)
-	defer cancel()
-
-	var device dbus.ObjectPath
-	if err := b.conn.Object(nmName, nmPath).CallWithContext(ctx, nmName+".GetDeviceByIpIface", 0, iface).Store(&device); err != nil {
-		return false, nil
-	}
-	var active dbus.ObjectPath
-	if err := b.nmProperty(ctx, device, nmDeviceIface, "ActiveConnection", &active); err != nil || active == "/" {
-		return false, nil
-	}
-	var connPath dbus.ObjectPath
-	if err := b.nmProperty(ctx, active, nmActiveIface, "Connection", &connPath); err != nil || connPath == "/" {
-		return false, nil
-	}
-	var flags uint32
-	if err := b.nmProperty(ctx, connPath, nmSettingsConn, "Flags", &flags); err != nil || flags&nmNotManaged != 0 {
-		return false, nil
-	}
-
-	// Update would write the profile to disk, which an in-memory one must not end up on.
-	persist := flags&nmUnsaved == 0
-	found := false
-	err := network.UpdateConnectionProfile(b.conn.Object(nmName, connPath), persist, func(settings map[string]map[string]dbus.Variant) error {
-		if settings["connection"] == nil {
-			return nil
-		}
-		found = true
-		settings["connection"]["zone"] = dbus.MakeVariant(zone)
-		return nil
-	})
-	return found && err == nil, err
-}
-
-func (b *systemBus) nmProperty(ctx context.Context, path dbus.ObjectPath, iface, name string, out any) error {
-	var value dbus.Variant
-	call := b.conn.Object(nmName, path).CallWithContext(ctx, "org.freedesktop.DBus.Properties.Get", 0, iface, name)
-	if err := call.Store(&value); err != nil {
-		return err
-	}
-	return value.Store(out)
+	return network.SetInterfaceZone(b.conn, iface, zone)
 }
 
 type firewalldBackend struct {
