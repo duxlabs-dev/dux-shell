@@ -110,13 +110,12 @@ Item {
     Item {
         id: valueContainer
 
-        readonly property real horizontalWidth: (root.showValueColumn ? valueLabel.reservedWidth : 0) + (root.showValueColumn && root.showEndIcon ? root.itemSpacing : 0) + (root.showEndIcon ? root.iconExtent : 0)
-        readonly property real verticalHeight: (root.showValueColumn ? valueLabel.implicitHeight : 0) + (root.showValueColumn && root.showEndIcon ? root.itemSpacing : 0) + (root.showEndIcon ? root.iconExtent : 0)
+        readonly property real contentExtent: root.labelExtent + root.endIconExtent + (root.showValueColumn && root.showEndIcon ? root.itemSpacing : 0)
 
         x: root.vertical ? (parent.width - width) / 2 : root.mirrored ? root.endPadding : parent.width - width - root.endPadding
         y: root.vertical ? parent.height - height - root.endPadding : (parent.height - height) / 2
-        width: root.vertical ? (root.showValueColumn ? parent.width - root.effectiveHorizontalPadding * 2 : root.iconExtent) : horizontalWidth
-        height: root.vertical ? verticalHeight : Math.max(root.showEndIcon ? root.iconExtent : 0, root.showValueColumn ? valueLabel.implicitHeight : 0)
+        width: root.vertical ? (root.showValueColumn ? parent.width - root.effectiveHorizontalPadding * 2 : root.iconExtent) : contentExtent
+        height: root.vertical ? contentExtent : Math.max(root.showEndIcon ? root.iconExtent : 0, root.showValueColumn ? valueLabel.implicitHeight : 0)
         visible: root.showEndIcon || root.showValueColumn
 
         NumericText {
