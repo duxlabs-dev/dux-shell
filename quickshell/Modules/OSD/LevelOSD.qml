@@ -26,7 +26,7 @@ DOSD {
     signal levelRequested(int level)
     signal iconClicked
 
-    readonly property real osdValueReserve: endIconName.length > 0 || SettingsData.osdAlwaysShowValue ? Theme.buttonHeightM : 0
+    readonly property real osdValueReserve: (endIconName.length > 0 ? Theme.buttonHeightM : 0) + (SettingsData.osdAlwaysShowValue ? (endIconName.length > 0 ? Theme.buttonHeightM + Theme.spacingS : Theme.buttonHeightM) : 0)
 
     function showEndIconTooltip(item) {
         endIconTooltip.active = true;
