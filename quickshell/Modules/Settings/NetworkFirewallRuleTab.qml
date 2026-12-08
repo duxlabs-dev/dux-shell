@@ -34,7 +34,7 @@ Item {
         if (!/^[0-9]{1,5}(-[0-9]{1,5})?$/.test(port) || (proto === "both" && port.includes("-")))
             return false;
         const bounds = port.split("-").map(Number);
-        return bounds.every(n => n >= 1 && n <= 65535) && bounds[0] <= bounds[bounds.length - 1];
+        return bounds.every(n => n >= 1 && n <= 65535) && (bounds.length === 1 || bounds[0] < bounds[1]);
     }
     readonly property bool canSave: !FirewallService.busy && (isService ? service !== "" : portValid)
     readonly property var draft: ({
