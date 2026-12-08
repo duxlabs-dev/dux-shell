@@ -40,6 +40,7 @@ BuildRequires:  systemd-rpm-macros
 # Core requirements
 Requires:       accountsservice
 Requires:       (dux-qt-base-git or dux-qt-base)
+Recommends:     dux-qt-base-git
 Requires:       dms-cli = %{epoch}:%{version}-%{release}
 
 # Core utilities (Recommended for DMS functionality)
