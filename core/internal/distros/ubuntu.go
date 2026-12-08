@@ -20,6 +20,9 @@ func init() {
 	Register("ubuntu", "#E95420", FamilyUbuntu, func(config DistroConfig, logChan chan<- string) Distribution {
 		return NewUbuntuDistribution(config, logChan)
 	})
+	Register("linuxmint", "#69B53F", FamilyUbuntu, func(config DistroConfig, logChan chan<- string) Distribution {
+		return NewUbuntuDistribution(config, logChan)
+	})
 }
 
 type UbuntuDistribution struct {
@@ -481,10 +484,14 @@ func (u *UbuntuDistribution) fallbackUnpublishedPPAs(ctx context.Context, system
 	}
 
 	osInfo, err := GetOSInfo()
-	if err != nil || osInfo.VersionCodename == "" || ppaPublishesSeries(ctx, hyprlandPPA, osInfo.VersionCodename) {
+	if err != nil {
 		return systemPkgs, ppaPkgs
 	}
-	u.log(fmt.Sprintf("%s has no %s build, installing its packages from the Ubuntu archive", hyprlandPPA, osInfo.VersionCodename))
+	series := ubuntuSeries(osInfo)
+	if series == "" || ppaPublishesSeries(ctx, hyprlandPPA, series) {
+		return systemPkgs, ppaPkgs
+	}
+	u.log(fmt.Sprintf("%s has no %s build, installing its packages from the Ubuntu archive", hyprlandPPA, series))
 
 	kept := ppaPkgs[:0]
 	for _, pkg := range ppaPkgs {
@@ -495,6 +502,14 @@ func (u *UbuntuDistribution) fallbackUnpublishedPPAs(ctx context.Context, system
 		kept = append(kept, pkg)
 	}
 	return systemPkgs, kept
+}
+
+// Mint's VERSION_CODENAME is its own name; PPAs publish under the Ubuntu series.
+func ubuntuSeries(info *OSInfo) string {
+	if info.UbuntuCodename != "" {
+		return info.UbuntuCodename
+	}
+	return info.VersionCodename
 }
 
 // Only a 404 counts as unpublished; network errors keep the PPA.

@@ -27,6 +27,7 @@ type OSInfo struct {
 	Version         string
 	VersionID       string
 	VersionCodename string
+	UbuntuCodename  string
 	PrettyName      string
 	Architecture    string
 	IDLike          []string
@@ -61,6 +62,7 @@ func getOSInfo(fs afero.Fs, arch string) (*OSInfo, error) {
 		Version:         values["VERSION"],
 		VersionID:       values["VERSION_ID"],
 		VersionCodename: values["VERSION_CODENAME"],
+		UbuntuCodename:  values["UBUNTU_CODENAME"],
 		PrettyName:      values["PRETTY_NAME"],
 		IDLike:          strings.Fields(values["ID_LIKE"]),
 		VariantID:       values["VARIANT_ID"],
@@ -145,6 +147,11 @@ func IsUnsupportedDistro(distroID, versionID string) bool {
 	if IsEnterpriseLinux(distroID) {
 		major, err := strconv.Atoi(strings.SplitN(versionID, ".", 2)[0])
 		return err != nil || major < 10
+	}
+
+	if distroID == "linuxmint" {
+		major, err := strconv.Atoi(strings.SplitN(versionID, ".", 2)[0])
+		return err != nil || major < 27
 	}
 
 	if distroID == "lmde" {
