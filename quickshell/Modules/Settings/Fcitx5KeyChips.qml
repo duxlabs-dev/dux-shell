@@ -89,15 +89,16 @@ Row {
         width: Math.max(0, Math.min(root.maxWidth - addButton.width - root.spacing, root.singleRowWidth))
         spacing: Theme.spacingS
 
-        // Flow can't right-align rows without reversing their order, so shift each row by its leftover space.
+        // Flow can't end-align rows without reversing their order, so shift each row by its leftover space.
         function rowShift(item) {
-            let right = 0;
+            let near = I18n.isRtl ? width : 0;
             for (let i = 0; i < children.length; i++) {
                 const other = children[i];
-                if (other.visible && other !== chips && other.y === item.y)
-                    right = Math.max(right, other.x + other.width);
+                if (!other.visible || other === chips || other.y !== item.y)
+                    continue;
+                near = I18n.isRtl ? Math.min(near, other.x) : Math.max(near, other.x + other.width);
             }
-            return Math.max(0, width - right);
+            return I18n.isRtl ? -near : Math.max(0, width - near);
         }
 
         Repeater {
@@ -122,7 +123,8 @@ Row {
                     id: chipRow
 
                     anchors.verticalCenter: parent.verticalCenter
-                    x: Theme.spacingL
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theme.spacingL
                     spacing: Theme.spacingXS
 
                     StyledText {
