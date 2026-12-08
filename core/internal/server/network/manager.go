@@ -837,25 +837,10 @@ func (m *Manager) GetNetworkQRCode(ssid string) ([2]string, error) {
 	}
 
 	pathThemed, pathNormal := qrCodePaths(ssid)
-
-	wThemed, err := standard.New(
-		pathThemed,
-		standard.WithBuiltinImageEncoder(standard.PNG_FORMAT),
-		standard.WithBgTransparent(),
-		standard.WithFgColorRGBHex("#ffffff"),
-	)
-	if err != nil {
-		return [2]string{}, fmt.Errorf("failed to create QR code writer: %w", err)
-	}
-	if err := qrc.Save(wThemed); err != nil {
+	if err := saveQRCodePNG(qrc, pathThemed, standard.WithBgTransparent(), standard.WithFgColorRGBHex("#ffffff")); err != nil {
 		return [2]string{}, fmt.Errorf("failed to save QR code for `%s`: %w", ssid, err)
 	}
-
-	wNormal, err := standard.New(pathNormal, standard.WithBuiltinImageEncoder(standard.PNG_FORMAT))
-	if err != nil {
-		return [2]string{}, fmt.Errorf("failed to create QR code writer: %w", err)
-	}
-	if err := qrc.Save(wNormal); err != nil {
+	if err := saveQRCodePNG(qrc, pathNormal); err != nil {
 		return [2]string{}, fmt.Errorf("failed to save QR code for `%s`: %w", ssid, err)
 	}
 

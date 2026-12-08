@@ -2,14 +2,22 @@ package network
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/qrcode"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
 
-const qrCodeTmpPrefix = "/tmp/dank-wifi-qrcode-"
+// qrCodeDir is private to the user: a WiFi QR code carries the network password.
+func qrCodeDir() string {
+	if dir := os.Getenv("XDG_RUNTIME_DIR"); dir != "" {
+		return filepath.Join(dir, utils.AppDirName, "qrcode")
+	}
+	return filepath.Join(utils.XDGCacheHome(), utils.AppDirName, "qrcode")
+}
 
 func FormatWiFiQRString(securityType, ssid, password string) string {
 	return qrcode.WiFiString(securityType, ssid, password, false)
@@ -17,14 +25,14 @@ func FormatWiFiQRString(securityType, ssid, password string) string {
 
 func qrCodePaths(ssid string) (themed, normal string) {
 	safe := sanitizeSSIDForPath(ssid)
-	themed = fmt.Sprintf("%s%s-themed.png", qrCodeTmpPrefix, safe)
-	normal = fmt.Sprintf("%s%s-normal.png", qrCodeTmpPrefix, safe)
+	themed = filepath.Join(qrCodeDir(), fmt.Sprintf("wifi-%s-themed.png", safe))
+	normal = filepath.Join(qrCodeDir(), fmt.Sprintf("wifi-%s-normal.png", safe))
 	return
 }
 
 func isValidQRCodePath(path string) bool {
 	clean := filepath.Clean(path)
-	return (strings.HasPrefix(clean, qrCodeTmpPrefix) || strings.HasPrefix(clean, textQRCodeTmpPrefix)) && strings.HasSuffix(clean, ".png")
+	return filepath.Dir(clean) == qrCodeDir() && strings.HasSuffix(clean, ".png")
 }
 
 var safePathChar = regexp.MustCompile(`[^a-zA-Z0-9_-]`)
