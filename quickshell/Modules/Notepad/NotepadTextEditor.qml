@@ -8,6 +8,7 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
+import "../../DCommon/Common/WheelInput.js" as WheelInput
 
 Column {
     id: root
@@ -695,12 +696,12 @@ Column {
                                 case Qt.Key_Plus:
                                 case Qt.Key_Equal:
                                     event.accepted = true;
-                                    SettingsData.notepadFontSize = Math.min(48, SettingsData.notepadFontSize + 1);
+                                    SettingsData.adjustNotepadFontSize(1);
                                     break;
                                 case Qt.Key_Minus:
                                 case Qt.Key_Underscore:
                                     event.accepted = true;
-                                    SettingsData.notepadFontSize = Math.max(8, SettingsData.notepadFontSize - 1);
+                                    SettingsData.adjustNotepadFontSize(-1);
                                     break;
                                 }
                             }
@@ -708,6 +709,7 @@ Column {
 
                         MouseArea {
                             property bool skipNextOpen: false
+                            property real wheelDistance: 0
                             anchors.fill: parent
                             acceptedButtons: Qt.RightButton
                             cursorShape: Qt.IBeamCursor
@@ -720,6 +722,18 @@ Column {
                                     return;
                                 const pos = mapToItem(root, mouse.x, mouse.y);
                                 root.openContextMenu(pos.x, pos.y, false);
+                            }
+                            onWheel: wheel => {
+                                if (!(wheel.modifiers & Qt.ControlModifier)) {
+                                    wheelDistance = 0;
+                                    wheel.accepted = false;
+                                    return;
+                                }
+                                wheel.accepted = true;
+                                const res = WheelInput.verticalNotchSteps(wheel, wheelDistance);
+                                wheelDistance = res.distance;
+                                if (res.steps !== 0)
+                                    SettingsData.adjustNotepadFontSize(res.steps);
                             }
                         }
 

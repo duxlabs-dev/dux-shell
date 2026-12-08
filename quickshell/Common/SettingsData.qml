@@ -769,6 +769,12 @@ Singleton {
     property bool notepadUseMonospace: Spec.SPEC.notepadUseMonospace.def
     property string notepadFontFamily: Spec.SPEC.notepadFontFamily.def
     property real notepadFontSize: Spec.SPEC.notepadFontSize.def
+    readonly property int notepadFontSizeMin: Spec.SPEC.notepadFontSize.min
+    readonly property int notepadFontSizeMax: Spec.SPEC.notepadFontSize.max
+
+    function adjustNotepadFontSize(delta) {
+        notepadFontSize = Math.max(notepadFontSizeMin, Math.min(notepadFontSizeMax, notepadFontSize + delta));
+    }
     property real notificationSummaryFontSize: Spec.SPEC.notificationSummaryFontSize.def
     property real notificationBodyFontSize: Spec.SPEC.notificationBodyFontSize.def
     property bool notepadShowLineNumbers: Spec.SPEC.notepadShowLineNumbers.def

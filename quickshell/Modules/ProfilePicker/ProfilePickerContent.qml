@@ -5,6 +5,7 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.DDash
+import "../../DCommon/Common/WheelInput.js" as WheelInput
 
 FocusScope {
     id: root
@@ -207,16 +208,16 @@ FocusScope {
     }
 
     WheelHandler {
-        property int wheelDistance: 0
+        property real wheelDistance: 0
 
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: event => {
             event.accepted = true;
-            wheelDistance += event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x;
-            if (Math.abs(wheelDistance) < root.wheelNotch)
-                return;
-            root.step(wheelDistance > 0 ? -1 : 1);
-            wheelDistance = 0;
+            const delta = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x;
+            const res = WheelInput.accumulateSteps(wheelDistance, delta, root.wheelNotch);
+            wheelDistance = res.distance;
+            if (res.steps !== 0)
+                root.step(-res.steps);
         }
     }
 

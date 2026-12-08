@@ -379,12 +379,10 @@ DCard {
                         settleTimer.restart();
                         return;
                     }
-                    root.wheelDistance += wheel.angleDelta.x;
-                    if (Math.abs(root.wheelDistance) < WellbeingMetrics.wheelNotch)
-                        return;
-                    const step = root.wheelDistance > 0 ? -1 : 1;
-                    root.wheelDistance = 0;
-                    root.snapTo(root.page + step, true);
+                    const res = WheelInput.accumulateSteps(root.wheelDistance, wheel.angleDelta.x, WellbeingMetrics.wheelNotch);
+                    root.wheelDistance = res.distance;
+                    if (res.steps !== 0)
+                        root.snapTo(root.page - res.steps, true);
                 }
             }
         }

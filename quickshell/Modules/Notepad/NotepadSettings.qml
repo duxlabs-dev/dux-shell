@@ -297,13 +297,10 @@ Item {
                                 iconName: "remove"
                                 Accessible.name: I18n.tr("Decrease")
                                 iconSize: Theme.iconSizeSmall
-                                enabled: SettingsData.notepadFontSize > 8
+                                enabled: SettingsData.notepadFontSize > SettingsData.notepadFontSizeMin
                                 backgroundColor: Theme.chipSurface
                                 iconColor: Theme.surfaceText
-                                onClicked: {
-                                    var newSize = Math.max(8, SettingsData.notepadFontSize - 1);
-                                    SettingsData.notepadFontSize = newSize;
-                                }
+                                onClicked: SettingsData.adjustNotepadFontSize(-1)
                             }
 
                             Rectangle {
@@ -328,13 +325,10 @@ Item {
                                 iconName: "add"
                                 Accessible.name: I18n.tr("Increase")
                                 iconSize: Theme.iconSizeSmall
-                                enabled: SettingsData.notepadFontSize < 48
+                                enabled: SettingsData.notepadFontSize < SettingsData.notepadFontSizeMax
                                 backgroundColor: Theme.chipSurface
                                 iconColor: Theme.surfaceText
-                                onClicked: {
-                                    var newSize = Math.min(48, SettingsData.notepadFontSize + 1);
-                                    SettingsData.notepadFontSize = newSize;
-                                }
+                                onClicked: SettingsData.adjustNotepadFontSize(1)
                             }
                         }
                     }
