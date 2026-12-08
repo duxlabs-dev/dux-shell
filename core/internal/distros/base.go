@@ -24,7 +24,8 @@ const forceDMSGit = false
 
 // BaseDistribution provides common functionality for all distributions
 type BaseDistribution struct {
-	logChan chan<- string
+	logChan         chan<- string
+	installedQtBase string
 }
 
 // NewBaseDistribution creates a new base distribution
@@ -165,6 +166,33 @@ func variantMapping(name string, variant deps.PackageVariant, repo RepositoryTyp
 		name += "-git"
 	}
 	return PackageMapping{Name: name, Repository: repo, RepoURL: repoURL}
+}
+
+var qtBaseApps = []string{"dms (Dux Shell)", "dux-greeter", "dux-calendar", "dux-files"}
+
+// The two runtimes conflict. An installed one is kept, since dnf and zypper won't swap it on a plain
+// install; otherwise any -git app picks the -git runtime, which older -git packages require.
+func (b *BaseDistribution) duxQtBaseMapping(name string, variants map[string]deps.PackageVariant, repo RepositoryType, repoURL string) PackageMapping {
+	if b.installedQtBase != "" {
+		return PackageMapping{Name: b.installedQtBase, Repository: repo, RepoURL: repoURL}
+	}
+	variant := deps.VariantStable
+	for _, app := range qtBaseApps {
+		if variants[app] == deps.VariantGit {
+			variant = deps.VariantGit
+		}
+	}
+	return variantMapping(name, variant, repo, repoURL)
+}
+
+func (b *BaseDistribution) rememberInstalledQtBase(name string, installed func(string) bool) {
+	b.installedQtBase = ""
+	for _, pkg := range []string{name + "-git", name} {
+		if installed(pkg) {
+			b.installedQtBase = pkg
+			return
+		}
+	}
 }
 
 func (b *BaseDistribution) detectDMS() deps.Dependency {

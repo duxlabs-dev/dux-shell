@@ -73,6 +73,7 @@ func (u *UbuntuDistribution) DetectDependenciesWithTerminal(ctx context.Context,
 	dependencies = append(dependencies, u.detectGit())
 	dependencies = append(dependencies, u.detectWindowManager(wm))
 	dependencies = append(dependencies, u.detectDuxQtBase())
+	u.rememberInstalledQtBase("libdux-qt-base0", u.packageInstalled)
 	dependencies = append(dependencies, u.detectGreeterPackage(u.packageInstalled))
 	dependencies = append(dependencies, u.detectXDGPortal())
 	dependencies = append(dependencies, u.detectAccountsService())
@@ -199,7 +200,7 @@ func (u *UbuntuDistribution) GetPackageMappingWithVariants(wm deps.WindowManager
 
 		// DMS packages from PPAs
 		"dms (Dux Shell)": u.getDmsMapping(variants["dms (Dux Shell)"]),
-		"dux-qt-base":     {Name: "libdux-qt-base0", Repository: RepoTypePPA, RepoURL: ppaDeps},
+		"dux-qt-base":     u.duxQtBaseMapping("libdux-qt-base0", variants, RepoTypePPA, ppaDeps),
 		"dux-greeter":     variantMapping("dux-greeter", variants["dux-greeter"], RepoTypePPA, ppaDeps),
 		"matugen":         {Name: "matugen", Repository: RepoTypePPA, RepoURL: ppaDeps},
 		"ghostty":         {Name: "ghostty", Repository: RepoTypePPA, RepoURL: ppaDeps},

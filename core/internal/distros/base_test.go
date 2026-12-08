@@ -89,6 +89,39 @@ func TestRenamedPackagesInstallNewNames(t *testing.T) {
 	}
 }
 
+func TestDuxQtBaseVariant(t *testing.T) {
+	fedora := NewFedoraDistribution(Registry["fedora"], nil)
+	ubuntu := NewUbuntuDistribution(Registry["ubuntu"], nil)
+	cases := map[string]Distribution{
+		"fedora":   fedora,
+		"ubuntu":   ubuntu,
+		"opensuse": NewOpenSUSEDistribution(Registry["opensuse-tumbleweed"], nil),
+		"debian":   NewDebianDistribution(Registry["debian"], nil),
+	}
+	for id, d := range cases {
+		for _, app := range qtBaseApps {
+			for _, variant := range []deps.PackageVariant{deps.VariantStable, deps.VariantGit} {
+				got := d.GetPackageMappingWithVariants(deps.WindowManagerNiri, map[string]deps.PackageVariant{app: variant})["dux-qt-base"].Name
+				if strings.HasSuffix(got, "-git") != (variant == deps.VariantGit) {
+					t.Errorf("%s %s %v installs dux-qt-base as %q", id, app, variant, got)
+				}
+			}
+		}
+	}
+
+	fedora.rememberInstalledQtBase("dux-qt-base", func(pkg string) bool { return pkg == "dux-qt-base" })
+	ubuntu.rememberInstalledQtBase("libdux-qt-base0", func(pkg string) bool { return pkg == "libdux-qt-base0-git" })
+	git := map[string]deps.PackageVariant{"dms (Dux Shell)": deps.VariantGit}
+	for d, want := range map[Distribution]string{fedora: "dux-qt-base", ubuntu: "libdux-qt-base0-git"} {
+		if got := d.GetPackageMappingWithVariants(deps.WindowManagerNiri, git)["dux-qt-base"].Name; got != want {
+			t.Errorf("installed %s is replaced by %q", want, got)
+		}
+		if got := d.GetPackageMappingWithVariants(deps.WindowManagerNiri, nil)["dux-qt-base"].Name; got != want {
+			t.Errorf("installed %s is replaced by %q", want, got)
+		}
+	}
+}
+
 func TestDuxFilesIsOfferedAndMapped(t *testing.T) {
 	cases := map[string]struct {
 		d           Distribution
