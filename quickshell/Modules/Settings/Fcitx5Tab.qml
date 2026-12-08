@@ -13,6 +13,7 @@ Item {
     LayoutMirroring.childrenInherit: true
 
     property var parentModal: null
+    readonly property SettingsKeyListDialog keyEditorDialog: keyEditor
 
     readonly property string globalUri: "fcitx://config/global"
     readonly property bool editable: Fcitx5Service.configurable
@@ -491,7 +492,7 @@ Item {
                         required property var modelData
 
                         row: modelData
-                        keyEditor: keyEditor
+                        keyEditor: root.keyEditorDialog
                         value: Fcitx5Schema.getPath(root.globalValue, modelData.path)
                         onValueEdited: (path, value) => root.saveGlobal(path, value)
                     }
@@ -518,7 +519,7 @@ Item {
                         required property var modelData
 
                         row: modelData
-                        keyEditor: keyEditor
+                        keyEditor: root.keyEditorDialog
                         value: Fcitx5Schema.getPath(root.globalValue, modelData.path)
                         onValueEdited: (path, value) => root.saveGlobal(path, value)
                     }
