@@ -208,7 +208,7 @@ FocusScope {
     }
 
     WheelHandler {
-        property int wheelDistance: 0
+        property real wheelDistance: 0
 
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: event => {

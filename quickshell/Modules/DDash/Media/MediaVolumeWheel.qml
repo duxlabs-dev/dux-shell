@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Services
 import "../../../DCommon/Common/WheelInput.js" as WheelInput
