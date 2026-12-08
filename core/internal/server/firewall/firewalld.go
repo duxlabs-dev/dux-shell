@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/network"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -192,29 +193,18 @@ func (b *systemBus) SetNMZone(iface, zone string) (bool, error) {
 		return false, nil
 	}
 
-	conn := b.conn.Object(nmName, connPath)
-	var settings map[string]map[string]dbus.Variant
-	if err := conn.CallWithContext(ctx, nmSettingsConn+".GetSettings", 0).Store(&settings); err != nil {
-		return false, err
-	}
-	if settings["connection"] == nil {
-		return false, nil
-	}
-	// NM ignores address-data and route-data when the deprecated keys come back with them.
-	for _, family := range []string{"ipv4", "ipv6"} {
-		delete(settings[family], "addresses")
-		delete(settings[family], "routes")
-	}
-	settings["connection"]["zone"] = dbus.MakeVariant(zone)
-	// Update writes the profile to disk, which an in-memory one must not end up on.
-	method := ".Update"
-	if flags&nmUnsaved != 0 {
-		method = ".UpdateUnsaved"
-	}
-	if err := conn.CallWithContext(ctx, nmSettingsConn+method, 0, settings).Err; err != nil {
-		return false, err
-	}
-	return true, nil
+	// Update would write the profile to disk, which an in-memory one must not end up on.
+	persist := flags&nmUnsaved == 0
+	found := false
+	err := network.UpdateConnectionProfile(b.conn.Object(nmName, connPath), persist, func(settings map[string]map[string]dbus.Variant) error {
+		if settings["connection"] == nil {
+			return nil
+		}
+		found = true
+		settings["connection"]["zone"] = dbus.MakeVariant(zone)
+		return nil
+	})
+	return found && err == nil, err
 }
 
 func (b *systemBus) nmProperty(ctx context.Context, path dbus.ObjectPath, iface, name string, out any) error {
