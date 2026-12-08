@@ -87,6 +87,7 @@ Item {
     }
     property bool _retainedContent: false
     property bool _primeContent: false
+    property bool _screenSwitchReset: false
     property bool _contentRenderActive: root.directionalRevealActive || shouldBeVisible
     // Keyboard focus grabbed one tick after emerge starts, to avoid stalling first frames.
     property bool _keyboardReady: false
@@ -569,8 +570,11 @@ Item {
         _primeContent = true;
         _supersededClose = false;
 
-        if (_openScreen !== null && _openScreen !== screen)
+        if (_openScreen !== null && _openScreen !== screen) {
+            _screenSwitchReset = true;
             root._detach();
+            _screenSwitchReset = false;
+        }
         _lastOpenedScreen = screen;
         if (connected)
             PopoutManager.showPopout(popoutHandle);
@@ -1569,6 +1573,7 @@ Item {
             Loader {
                 id: chromeLoader
                 anchors.fill: parent
+                active: !root._screenSwitchReset
                 sourceComponent: root.connected ? connectedChrome : standaloneChrome
             }
 
@@ -1577,7 +1582,7 @@ Item {
                 parent: chromeLoader.item ? chromeLoader.item.contentWrapper : contentContainer
                 anchors.fill: parent
                 sourceComponent: root.popoutHandle.content
-                active: root._retainedContent || root._primeContent || root.shouldBeVisible || root.attached
+                active: !root._screenSwitchReset && (root._retainedContent || root._primeContent || root.shouldBeVisible || root.attached)
                 visible: root.attached && root._contentRenderActive
                 enabled: root.shouldBeVisible
 
@@ -1788,7 +1793,7 @@ Item {
                         x: root._supersededClose ? root._supersededContentX : (root._fluidMotionActive ? root.renderedAlignedX - contentContainer.x : Theme.snap(contentContainer.animX, root.dpr))
                         y: root._supersededClose ? root._supersededContentY : (root._fluidMotionActive ? root.renderedAlignedY - contentContainer.y : Theme.snap(contentContainer.animY, root.dpr))
 
-                        layer.enabled: root._fadeWithOpacity && (contentFade.running || publishedOpacity < 1)
+                        layer.enabled: root.attached && root._fadeWithOpacity && (contentFade.running || publishedOpacity < 1)
                         fallbackDevicePixelRatio: root.dpr
 
                         Item {
@@ -1923,7 +1928,7 @@ Item {
                         y: contentContainer.animY
                     }
 
-                    layer.enabled: !root.directionalRevealActive && !root._fluidMotionActive && root._contentRenderActive && (morph.running || contentFade.running || opacity < 1)
+                    layer.enabled: root.attached && !root.directionalRevealActive && !root._fluidMotionActive && root._contentRenderActive && (morph.running || contentFade.running || opacity < 1)
                     layer.smooth: true
                     fallbackDevicePixelRatio: root.dpr
 
