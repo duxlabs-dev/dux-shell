@@ -730,19 +730,10 @@ Column {
                                     return;
                                 }
                                 wheel.accepted = true;
-                                const isTp = WheelInput.isTouchpad(wheel);
-                                const delta = isTp ? (wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : wheel.angleDelta.y) : wheel.angleDelta.y;
-                                if (delta === 0)
-                                    return;
-                                const threshold = isTp ? 40 : 120;
-                                if (delta * wheelDistance < 0)
-                                    wheelDistance = 0;
-                                wheelDistance += delta;
-                                const step = Math.trunc(wheelDistance / threshold) || 0;
-                                if (step === 0)
-                                    return;
-                                wheelDistance -= step * threshold;
-                                SettingsData.adjustNotepadFontSize(step);
+                                const res = WheelInput.verticalNotchSteps(wheel, wheelDistance);
+                                wheelDistance = res.distance;
+                                if (res.steps !== 0)
+                                    SettingsData.adjustNotepadFontSize(res.steps);
                             }
                         }
 
