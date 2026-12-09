@@ -80,7 +80,12 @@ func (b *NetworkManagerBackend) updateEthernetState() error {
 	var connectedIP string
 	var anyConnected bool
 
-	for name, info := range b.ethernetDevicesSnapshot() {
+	devices := b.sortedEthernetDevices()
+	if len(devices) > 0 {
+		connectedDevice = devices[0].name
+	}
+
+	for _, info := range devices {
 		state, err := info.device.GetPropertyState()
 		if err != nil {
 			continue
@@ -88,16 +93,10 @@ func (b *NetworkManagerBackend) updateEthernetState() error {
 
 		if state == gonetworkmanager.NmDeviceStateActivated {
 			anyConnected = true
-			connectedDevice = name
+			connectedDevice = info.name
 			connectedIP = b.getDeviceIP(info.device)
 			break
 		}
-	}
-
-	if !anyConnected && b.ethernetDevice != nil {
-		dev := b.ethernetDevice.(gonetworkmanager.Device)
-		iface, _ := dev.GetPropertyInterface()
-		connectedDevice = iface
 	}
 
 	b.stateMutex.Lock()

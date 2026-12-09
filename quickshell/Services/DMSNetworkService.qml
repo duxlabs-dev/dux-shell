@@ -1089,25 +1089,30 @@ Singleton {
             details += "MAC: " + info.hwAddr + "\\n";
             details += I18n.tr("Speed") + ": " + "%1 Mbps".arg(info.speed) + "\\n" + "\\n";
 
+            const ipv4 = info.IPv4s || {};
+            const ipv6 = info.IPv6s || {};
+            const ipv4IPs = ipv4.ips || [];
+            const ipv6IPs = ipv6.ips || [];
+
             details += "IPv4" + ":" + "\\n";
 
-            for (const ip4 of info.IPv4s.ips) {
+            for (const ip4 of ipv4IPs) {
                 details += "    " + I18n.tr("IP address") + ": " + ip4 + "\\n";
             }
-            details += "    " + I18n.tr("Gateway", "network IP setting label") + ": " + info.IPv4s.gateway + "\\n";
-            details += "    " + "DNS" + ": " + info.IPv4s.dns + "\\n";
+            details += "    " + I18n.tr("Gateway", "network IP setting label") + ": " + (ipv4.gateway || "") + "\\n";
+            details += "    " + "DNS" + ": " + (ipv4.dns || "") + "\\n";
 
-            if (info.IPv6s.ips) {
+            if (ipv6IPs.length > 0 || ipv6.gateway || ipv6.dns) {
                 details += "\\n" + "IPv6" + ":" + "\\n";
 
-                for (const ip6 of info.IPv6s.ips) {
+                for (const ip6 of ipv6IPs) {
                     details += "    " + I18n.tr("IP address") + ": " + ip6 + "\\n";
                 }
-                if (info.IPv6s.gateway.length > 0) {
-                    details += "    " + I18n.tr("Gateway", "network IP setting label") + ": " + info.IPv6s.gateway + "\\n";
+                if ((ipv6.gateway || "").length > 0) {
+                    details += "    " + I18n.tr("Gateway", "network IP setting label") + ": " + (ipv6.gateway || "") + "\\n";
                 }
-                if (info.IPv6s.dns.length > 0) {
-                    details += "    " + "DNS" + ": " + info.IPv6s.dns + "\\n";
+                if ((ipv6.dns || "").length > 0) {
+                    details += "    " + "DNS" + ": " + (ipv6.dns || "") + "\\n";
                 }
             }
         }
