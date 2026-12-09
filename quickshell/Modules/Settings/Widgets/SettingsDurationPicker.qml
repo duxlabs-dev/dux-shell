@@ -41,6 +41,7 @@ Row {
         width: root.cellWidth
         spacing: Theme.spacingS
         LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
 
         StyledText {
             width: digitBox.width
