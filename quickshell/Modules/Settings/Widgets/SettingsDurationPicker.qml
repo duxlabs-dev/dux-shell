@@ -35,9 +35,10 @@ Row {
 
         width: root.cellWidth
         spacing: Theme.spacingS
+        LayoutMirroring.enabled: false
 
         StyledText {
-            width: parent.width
+            width: digitBox.width
             horizontalAlignment: Text.AlignHCenter
             text: cell.label
             font.pixelSize: Theme.fontSizeMedium
@@ -49,9 +50,9 @@ Row {
             width: parent.width
             height: root.digitHeight
             spacing: Theme.groupedListGap
-            LayoutMirroring.enabled: false
 
             StyledRect {
+                id: digitBox
                 width: parent.width - parent.spacing - steppers.width
                 height: parent.height
                 radius: SettingsMetrics.groupInnerRadius
@@ -64,6 +65,9 @@ Row {
                     text: String(cell.value).padStart(2, "0")
                     font.pixelSize: Theme.fontSizeDisplayLarge
                     font.weight: Theme.fontWeightMedium
+                    font.features: {
+                        "tnum": 1
+                    }
                     color: Theme.surfaceText
                 }
             }
