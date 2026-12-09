@@ -76,7 +76,7 @@ Item {
     }
 
     Loader {
-        active: DesktopWidgetRegistry.editing
+        active: DesktopWidgetRegistry.editing || DesktopWidgetRegistry.restoring || DesktopWidgetRegistry.pendingRestores > 0
         source: "Modules/DesktopWidgetEditor.qml"
     }
 
