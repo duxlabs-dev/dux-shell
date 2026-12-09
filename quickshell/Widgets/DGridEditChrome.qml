@@ -192,6 +192,7 @@ Item {
         iconSize: root.iconSize
         iconName: "tune"
         iconColor: Theme.onPrimary
+        focusRingColor: Theme.onPrimary
         tooltipText: I18n.tr("Options")
         visible: root.showOptionsButton
         enabled: !root.dragging && !root.resizing
