@@ -45,8 +45,6 @@ DModal {
     }
 
     function _doSwitch(sessionId, username) {
-        if (root.lockOnSwitch && typeof SessionService !== "undefined" && SessionService.loginctlAvailable)
-            SessionService.lock();
         SessionsService.activate(sessionId, null);
         close();
     }

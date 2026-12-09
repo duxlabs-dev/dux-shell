@@ -36,7 +36,6 @@ Singleton {
     readonly property real chromeHeight: Theme.spacingM + pillHeight + resultsGap
     readonly property real modeChipHeight: Theme.buttonHeightXS - Theme.spacingXS * 2
     readonly property int maxVisibleRows: Theme.launcherMaxVisibleRows
-    // Reserved so the bottom fade never lands on a row
     readonly property real fadeLength: Theme.spacingXL
     readonly property real maxResultsHeight: maxVisibleRows * (rowHeight + rowGap) + sectionBand + fadeLength
     readonly property real minSearchWidth: Theme.fieldDefaultWidth
