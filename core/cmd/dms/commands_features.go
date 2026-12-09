@@ -5,8 +5,11 @@ package main
 import (
 	"bufio"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -472,17 +475,8 @@ func updateDMSBinary() error {
 	if err != nil {
 		return fmt.Errorf("failed to read checksum file: %w", err)
 	}
-	expectedChecksum := strings.Fields(string(checksumData))[0]
-
-	actualCmd := exec.Command("sha256sum", binaryPath)
-	actualOutput, err := actualCmd.Output()
-	if err != nil {
-		return fmt.Errorf("failed to calculate checksum: %w", err)
-	}
-	actualChecksum := strings.Fields(string(actualOutput))[0]
-
-	if expectedChecksum != actualChecksum {
-		return fmt.Errorf("checksum verification failed\nExpected: %s\nGot: %s", expectedChecksum, actualChecksum)
+	if err := verifyChecksum(binaryPath, checksumData); err != nil {
+		return err
 	}
 
 	fmt.Println("Decompressing binary...")
@@ -508,5 +502,29 @@ func updateDMSBinary() error {
 		return fmt.Errorf("failed to replace binary: %w", err)
 	}
 
+	return nil
+}
+
+func verifyChecksum(path string, checksumData []byte) error {
+	fields := strings.Fields(string(checksumData))
+	if len(fields) == 0 {
+		return errors.New("checksum file is empty")
+	}
+	expected := strings.ToLower(fields[0])
+
+	f, err := os.Open(path)
+	if err != nil {
+		return fmt.Errorf("failed to calculate checksum: %w", err)
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return fmt.Errorf("failed to calculate checksum: %w", err)
+	}
+	actual := hex.EncodeToString(h.Sum(nil))
+
+	if expected != actual {
+		return fmt.Errorf("checksum verification failed\nExpected: %s\nGot: %s", expected, actual)
+	}
 	return nil
 }

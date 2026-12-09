@@ -208,7 +208,7 @@ func NewRegistryWithFs(fs afero.Fs) (*Registry, error) {
 	}
 	return &Registry{
 		fs:         fs,
-		cacheDir:   getCacheDir(),
+		cacheDir:   registries.CacheDir(),
 		registries: sources,
 		git:        &realGitClient{},
 		maxAge:     registryMaxAge,
@@ -224,12 +224,17 @@ func (r *Registry) fresh(src registries.Source) bool {
 		return false
 	}
 	info, err := r.fs.Stat(r.stampPath(src))
-	return err == nil && time.Since(info.ModTime()) < r.maxAge
+	if err != nil {
+		return false
+	}
+	// A stamp from the future (clock change, tampering) would otherwise never expire.
+	age := time.Since(info.ModTime())
+	return age >= 0 && age < r.maxAge
 }
 
 func (r *Registry) touch(src registries.Source) {
 	path := r.stampPath(src)
-	if err := afero.WriteFile(r.fs, path, nil, 0o644); err != nil {
+	if err := afero.WriteFile(r.fs, path, nil, 0o600); err != nil {
 		return
 	}
 	now := time.Now()
@@ -238,10 +243,6 @@ func (r *Registry) touch(src registries.Source) {
 
 func (r *Registry) cacheDirFor(src registries.Source) string {
 	return filepath.Join(r.cacheDir, src.Name)
-}
-
-func getCacheDir() string {
-	return filepath.Join(os.TempDir(), "dankdots-plugin-registry")
 }
 
 // A cached clone is reused only when its origin still matches the configured
@@ -270,7 +271,7 @@ func (r *Registry) updateOne(src registries.Source, force bool) error {
 		}
 	}
 
-	if err := r.fs.MkdirAll(filepath.Dir(dir), 0o755); err != nil {
+	if err := r.fs.MkdirAll(filepath.Dir(dir), 0o700); err != nil {
 		return fmt.Errorf("failed to create cache directory: %w", err)
 	}
 	if err := r.git.PlainClone(dir, src.URL); err != nil {

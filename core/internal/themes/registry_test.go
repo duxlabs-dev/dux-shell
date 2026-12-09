@@ -2,6 +2,7 @@ package themes
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipolicy"
@@ -132,5 +133,18 @@ func TestNewRegistryWithFsMalformedPolicy(t *testing.T) {
 
 	if _, err := NewRegistryWithFs(fs); err == nil {
 		t.Fatal("expected an error for a malformed policy file")
+	}
+}
+
+func TestNewRegistryCachesPerUser(t *testing.T) {
+	cache := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cache)
+
+	r, err := NewRegistryWithFs(afero.NewMemMapFs())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(cache, "dms", "registries"); r.cacheDir != want {
+		t.Fatalf("cacheDir = %s, want %s", r.cacheDir, want)
 	}
 }

@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipolicy"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/spf13/afero"
 )
 
@@ -29,6 +30,12 @@ func (s Source) Official() bool {
 }
 
 var nameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
+
+// CacheDir holds the registry clones shared by the plugin and theme registries. It sits in the
+// user's cache dir, not the shared temp dir, so another local user cannot plant a clone there.
+func CacheDir() string {
+	return filepath.Join(utils.XDGCacheHome(), utils.AppDirName, "registries")
+}
 
 func configPath() (string, error) {
 	configDir, err := os.UserConfigDir()

@@ -1965,22 +1965,24 @@ Singleton {
         const viaCore = typeof DMSService !== "undefined" && DMSService.apiVersion >= 3 && typeof PortalService !== "undefined" && PortalService.setSystemIconTheme(gtkThemeName);
 
         const configScript = `mkdir -p ${_configDir}/gtk-3.0 ${_configDir}/gtk-4.0
+        theme_name=${_shellQuote(gtkThemeName)}
+        sed_name=$(printf '%s' "$theme_name" | sed 's/[\\\\/&]/\\\\&/g')
 
         for config_dir in ${_configDir}/gtk-3.0 ${_configDir}/gtk-4.0; do
         settings_file="$config_dir/settings.ini"
         [ -f "$settings_file" ] && [ ! -w "$settings_file" ] && continue
         if [ -f "$settings_file" ]; then
         if grep -q "^gtk-icon-theme-name=" "$settings_file"; then
-        sed -i 's/^gtk-icon-theme-name=.*/gtk-icon-theme-name=${gtkThemeName}/' "$settings_file"
+        sed -i "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$sed_name/" "$settings_file"
         else
         if grep -q "\\[Settings\\]" "$settings_file"; then
-        sed -i '/\\[Settings\\]/a gtk-icon-theme-name=${gtkThemeName}' "$settings_file"
+        sed -i "/\\[Settings\\]/a gtk-icon-theme-name=$sed_name" "$settings_file"
         else
-        echo -e '\\n[Settings]\\ngtk-icon-theme-name=${gtkThemeName}' >> "$settings_file"
+        printf "\\n[Settings]\\ngtk-icon-theme-name=%s\\n" "$theme_name" >> "$settings_file"
         fi
         fi
         else
-        echo -e '[Settings]\\ngtk-icon-theme-name=${gtkThemeName}' > "$settings_file"
+        printf "[Settings]\\ngtk-icon-theme-name=%s\\n" "$theme_name" > "$settings_file"
         fi
         done
 

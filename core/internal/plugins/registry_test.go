@@ -382,6 +382,28 @@ func TestUpdate(t *testing.T) {
 		assert.Equal(t, 2, pulls, "refresh pulls regardless of age")
 	})
 
+	t.Run("pulls when the stamp is dated in the future", func(t *testing.T) {
+		registry, fs, tmpDir := setupTestRegistry(t)
+		registry.maxAge = registryMaxAge
+		src := registry.registries[0]
+		require.NoError(t, fs.MkdirAll(filepath.Join(tmpDir, src.Name), 0o755))
+		require.NoError(t, afero.WriteFile(fs, registry.stampPath(src), nil, 0o600))
+		future := time.Now().Add(24 * time.Hour)
+		require.NoError(t, fs.Chtimes(registry.stampPath(src), future, future))
+
+		pulls := 0
+		registry.git = &mockGitClient{
+			originFunc: func(path string) (string, error) { return testRegistryURL, nil },
+			pullFunc: func(path string) error {
+				pulls++
+				return nil
+			},
+		}
+
+		require.NoError(t, registry.Update())
+		assert.Equal(t, 1, pulls, "a future stamp must not keep the clone fresh forever")
+	})
+
 	t.Run("clones repository when cache doesn't exist", func(t *testing.T) {
 		registry, fs, tmpDir := setupTestRegistry(t)
 
@@ -688,4 +710,13 @@ func TestRealGitClientHasUpdatesIgnoresLocalAheadAfterRemoteRewind(t *testing.T)
 	assert.False(t, updated)
 	assert.Equal(t, second.String(), localHash)
 	assert.Equal(t, first.String(), remoteHash)
+}
+
+func TestNewRegistryCachesPerUser(t *testing.T) {
+	cache := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cache)
+
+	registry, err := NewRegistryWithFs(afero.NewMemMapFs())
+	require.NoError(t, err)
+	assert.Equal(t, filepath.Join(cache, "dms", "registries"), registry.cacheDir)
 }

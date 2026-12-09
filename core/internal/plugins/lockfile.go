@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/spf13/afero"
 )
 
@@ -115,7 +116,7 @@ func (lock PluginLockfile) Validate() error {
 
 	repoCommits := make(map[string]string)
 	for id, plugin := range lock.Plugins {
-		if !isSafePluginPathComponent(id) {
+		if !utils.IsSafePathComponent(id) {
 			return fmt.Errorf("invalid locked plugin id: %q", id)
 		}
 		if strings.TrimSpace(plugin.Repo) == "" {

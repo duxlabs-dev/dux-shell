@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/spf13/afero"
 )
 
@@ -112,7 +113,7 @@ func (m *Manager) lockedPluginFromInstall(pluginPath string) (LockedPlugin, stri
 		if err := validatePluginRepo(repo); err != nil {
 			return LockedPlugin{}, "", err
 		}
-		if !isSafePluginPathComponent(repoDir) {
+		if !utils.IsSafePathComponent(repoDir) {
 			return LockedPlugin{}, "", fmt.Errorf("legacy repository directory is invalid")
 		}
 		if err := validatePluginRepoPath(path); err != nil {

@@ -10,8 +10,10 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"syscall"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
 
 func init() {
@@ -230,7 +232,7 @@ func copyFile(src, dst string) error {
 	if err != nil {
 		return err
 	}
-	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o644)
+	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC|syscall.O_NOFOLLOW, 0o644)
 	if err != nil {
 		return err
 	}
@@ -253,12 +255,13 @@ func copyFile(src, dst string) error {
 }
 
 func pacmanPrivateDB() (string, error) {
-	tmp := os.Getenv("TMPDIR")
-	if tmp == "" {
-		tmp = "/tmp"
+	// The runtime dir is cleared at logout: a db.lck left by a killed pacman would otherwise block every later refresh.
+	base := os.Getenv("XDG_RUNTIME_DIR")
+	if base == "" {
+		base = utils.XDGCacheHome()
 	}
-	dir := filepath.Join(tmp, fmt.Sprintf("dms-checkup-db-%d", os.Getuid()))
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	dir := filepath.Join(base, utils.AppDirName, "checkup-db")
+	if err := utils.EnsurePrivateDir(dir); err != nil {
 		return "", err
 	}
 	return dir, nil
