@@ -27,6 +27,12 @@ Item {
     readonly property string systemBatteries: "for bat in /sys/class/power_supply/*; do [ \"$(cat \"$bat/type\" 2>/dev/null)\" = Battery ] || continue; [ \"$(cat \"$bat/scope\" 2>/dev/null)\" = Device ] && continue; "
 
     property bool chargeLimitSupported: Qt.platform.os === "linux"
+    // Which column of Per-profile settings is shown: 0-2 a power profile, 3 on battery.
+    property int profileIndex: PowerProfileWatcher.available ? Math.max(0, PowerProfileWatcher.currentProfile) : 3
+
+    function profileKey(suffix) {
+        return SettingsData.powerProfileKeys[profileIndex] + suffix;
+    }
 
     Component.onCompleted: BatteryService.addRef()
     Component.onDestruction: BatteryService.removeRef()
@@ -433,15 +439,6 @@ done
                     onToggled: checked => SettingsData.set("batteryAutoPowerSaver", checked)
                 }
 
-                SettingsToggleRow {
-                    settingKey: "lowerDisplayRefreshRateOnBattery"
-                    tags: ["power", "battery", "display", "refresh", "rate", "60hz", "hz", "vrr"]
-                    text: I18n.tr("Lower display refresh rate on battery")
-                    visible: BatteryService.batteryAvailable
-                    checked: SettingsData.lowerDisplayRefreshRateOnBattery
-                    onToggled: checked => SettingsData.set("lowerDisplayRefreshRateOnBattery", checked)
-                }
-
                 SettingsDropdownRow {
                     settingKey: "acProfileName"
                     text: I18n.tr("Profile on AC")
@@ -474,6 +471,91 @@ done
                             SettingsData.set("batteryProfileName", ["", "0", "1", "2"][idx]);
                         }
                     }
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
+                width: parent.width
+                iconName: "tune"
+                title: I18n.tr("Per-profile settings", "settings card title, settings applied while a power profile is active or on battery")
+                settingKey: "powerProfileSettings"
+                visible: PowerProfileWatcher.available || BatteryService.batteryAvailable
+
+                SettingsButtonGroupRow {
+                    text: I18n.tr("Settings for", "per-profile settings selector label, followed by power profile names")
+                    description: root.profileIndex === 3 ? I18n.tr("Applies while unplugged, on top of the active profile", "per-profile settings, on battery column") : I18n.tr("Applies while this profile is active. Active now: %1", "per-profile settings, %1 is a power profile name").arg(Theme.getPowerProfileLabel(PowerProfileWatcher.currentProfile))
+                    visible: PowerProfileWatcher.available
+                    model: [Theme.getPowerProfileLabel(0), Theme.getPowerProfileLabel(1), Theme.getPowerProfileLabel(2)].concat(BatteryService.batteryAvailable ? [I18n.tr("On battery", "per-profile settings column applied while unplugged")] : [])
+                    currentIndex: root.profileIndex
+                    checkEnabled: false
+                    onSelectionChanged: (index, selected) => {
+                        if (!selected)
+                            return;
+                        root.profileIndex = index;
+                    }
+                }
+
+                SettingsToggleRow {
+                    settingKey: "reduceEffects"
+                    tags: ["power", "battery", "eco", "blur", "animations", "seconds"]
+                    text: I18n.tr("Reduce effects")
+                    description: I18n.tr("Turns off blur, animations and clock seconds", "power profile reduce effects toggle description")
+                    resetKeys: [root.profileKey("ReduceEffects")]
+                    checked: SettingsData[root.profileKey("ReduceEffects")]
+                    onToggled: checked => SettingsData.set(root.profileKey("ReduceEffects"), checked)
+                }
+
+                SettingsDropdownRow {
+                    readonly property int cap: SettingsData[root.profileKey("MaxRefreshRate")] || 0
+                    // The top rate is "no limit"; a saved cap the displays no longer offer stays listed.
+                    readonly property var rates: {
+                        const choices = RefreshRateService.refreshRateChoices.slice(1);
+                        if (cap > 0 && !choices.includes(cap))
+                            choices.push(cap);
+                        return choices.sort((a, b) => b - a);
+                    }
+                    settingKey: "maxRefreshRate"
+                    tags: ["power", "battery", "display", "refresh", "rate", "60hz", "hz"]
+                    text: I18n.tr("Maximum refresh rate")
+                    description: I18n.tr("The normal rate is set in Displays. When both this profile and On battery set a limit, the lower one applies.", "power profile maximum refresh rate description")
+                    resetKeys: [root.profileKey("MaxRefreshRate")]
+                    options: [I18n.tr("No limit", "maximum refresh rate option")].concat(rates.map(hz => I18n.tr("%1 Hz", "refresh rate, %1 is a number").arg(hz)))
+                    currentValue: cap > 0 ? I18n.tr("%1 Hz", "refresh rate, %1 is a number").arg(cap) : options[0]
+                    onValueChanged: value => {
+                        const idx = options.indexOf(value);
+                        if (idx < 0)
+                            return;
+                        SettingsData.set(root.profileKey("MaxRefreshRate"), idx === 0 ? 0 : rates[idx - 1]);
+                    }
+                }
+
+                SettingsDropdownRow {
+                    readonly property var vrrValues: ["", "off", "on", "on-demand"]
+                    settingKey: "profileVrr"
+                    tags: ["power", "battery", "display", "vrr", "adaptive", "sync", "refresh"]
+                    text: I18n.tr("Variable refresh rate")
+                    description: I18n.tr("On Intel laptops, Off or On-demand saves the most battery. On-demand turns VRR on only for windows with a VRR window rule.", "power profile variable refresh rate dropdown description")
+                    visible: CompositorService.isNiri
+                    resetKeys: [root.profileKey("Vrr")]
+                    options: [I18n.tr("Don't change"), I18n.tr("Off"), I18n.tr("On"), I18n.tr("On-demand", "variable refresh rate option on niri")]
+                    currentValue: options[Math.max(0, vrrValues.indexOf(SettingsData[root.profileKey("Vrr")]))]
+                    onValueChanged: value => {
+                        const idx = options.indexOf(value);
+                        if (idx < 0)
+                            return;
+                        SettingsData.set(root.profileKey("Vrr"), vrrValues[idx]);
+                    }
+                }
+
+                SettingsToggleRow {
+                    settingKey: "powerProfileDisplayBuiltinOnly"
+                    tags: ["power", "battery", "display", "external", "monitor", "laptop", "builtin"]
+                    text: I18n.tr("Built-in display only")
+                    description: I18n.tr("Refresh rate and VRR settings above leave external displays alone, for every column", "power profile built-in display only toggle description")
+                    checked: SettingsData.powerProfileDisplayBuiltinOnly
+                    onToggled: checked => SettingsData.set("powerProfileDisplayBuiltinOnly", checked)
                 }
             }
         }

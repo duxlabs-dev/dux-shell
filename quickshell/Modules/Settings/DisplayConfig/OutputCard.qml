@@ -78,6 +78,7 @@ Column {
             visible: root.isActive
             settingKey: "displayOutputMode"
             text: I18n.tr("Resolution & refresh")
+            description: RefreshRateService.profileCapFor(root.outputName) > 0 ? I18n.tr("Limited to %1 Hz right now by Per-profile settings in Battery", "display mode note, %1 is a refresh rate").arg(RefreshRateService.profileCapFor(root.outputName)) : ""
             currentValue: {
                 const pendingMode = DisplayConfigState.getPendingValue(root.outputName, "mode");
                 if (pendingMode)
@@ -247,6 +248,7 @@ Column {
         SettingsDropdownRow {
             visible: root.isActive && root.vrrSupported && CompositorService.isNiri
             text: I18n.tr("Variable refresh rate")
+            description: RefreshRateService.profileVrrFor(root.outputName) !== "" ? I18n.tr("Set right now by Per-profile settings in Battery", "display VRR note") : ""
             options: [I18n.tr("Off"), I18n.tr("On"), I18n.tr("On-demand", "variable refresh rate option on niri")]
             currentValue: {
                 void (DisplayConfigState.pendingNiriChanges);

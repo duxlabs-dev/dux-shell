@@ -1369,8 +1369,44 @@ var LOCAL_SPEC = {
     batteryAutoPowerSaver: {
         def: false
     },
-    lowerDisplayRefreshRateOnBattery: {
+    powerSaverReduceEffects: {
         def: false
+    },
+    balancedReduceEffects: {
+        def: false
+    },
+    performanceReduceEffects: {
+        def: false
+    },
+    batteryReduceEffects: {
+        def: false
+    },
+    powerSaverMaxRefreshRate: {
+        def: 0
+    },
+    balancedMaxRefreshRate: {
+        def: 0
+    },
+    performanceMaxRefreshRate: {
+        def: 0
+    },
+    batteryMaxRefreshRate: {
+        def: 0
+    },
+    powerProfileDisplayBuiltinOnly: {
+        def: true
+    },
+    powerSaverVrr: {
+        def: ""
+    },
+    balancedVrr: {
+        def: ""
+    },
+    performanceVrr: {
+        def: ""
+    },
+    batteryVrr: {
+        def: ""
     },
     lockBeforeSuspend: {
         def: false

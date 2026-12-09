@@ -205,6 +205,7 @@ Column {
                 settingKey: "blurEnabled"
                 valueKeys: ["blurStrength"]
                 text: I18n.tr("Background blur")
+                description: SettingsData.reducedEffectsActive && checked ? I18n.tr("Off right now: Reduce effects is on in Battery settings", "blur settings note when a power profile reduces effects") : ""
                 sliderText: I18n.tr("Intensity")
                 visible: BlurService.available
                 sliderVisible: BlurService.strengthConfigurable
