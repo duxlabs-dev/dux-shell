@@ -332,7 +332,7 @@ FocusScope {
             lockHost: root.lockHost
             editMode: root.editMode
             visible: liveInstanceData.enabled !== false && DesktopWidgetRegistry.showsOnScreen(liveInstanceData.config?.displayPreferences, root.screen)
-            z: interacting ? repeater.count + 1 : repeater.count - index
+            z: editMode && (interacting || selected) ? repeater.count + 1 : repeater.count - index
             onRemoveRequested: SettingsData.removeDesktopWidgetInstance(liveInstanceData.id)
             onOptionsRequested: root.optionsRequested(liveInstanceData.id)
         }
