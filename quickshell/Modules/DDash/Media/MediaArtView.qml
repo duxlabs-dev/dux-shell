@@ -70,6 +70,8 @@ Item {
             anchors.fill: parent
             cornerRadius: 0
             fillMode: surface.artStyle === "fit" ? Image.PreserveAspectFit : Image.PreserveAspectCrop
+            keepLoaded: root.player.live
+            freezePixelSize: root.lyricsShown
             placeholderIconSize: DashMetrics.mediaArtPlaceholderIcon
             artUrl: root.holdArt ? "" : root.player.presentation?.artUrl ?? ""
         }
