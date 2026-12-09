@@ -50,8 +50,8 @@ github.com/dlclark/regexp2/v2 v2.9.1 h1:q6bZW/NN9VodqMjYXpuic2lZxdHPfFTzGS+MJxIJ
 github.com/dlclark/regexp2/v2 v2.9.1/go.mod h1:avUrQvPaLz2DrFNHJF0taWAFFX2C1GMSSoeiqFjcBmU=
 github.com/duxlabs-dev/dux-go v1.6.3-0.20261207150840-3dcbc84bcc49 h1:0948O06OhLG5TqGCpPNE9il4SkHfR1Tq8j6OEefl950=
 github.com/duxlabs-dev/dux-go v1.6.3-0.20261207150840-3dcbc84bcc49/go.mod h1:b67p+bMQvy+LqsAXCAOERXutm4SbQuTeqKsGeEnqR8w=
-github.com/duxlabs-dev/dux-gop v1.6.3-0.20261109210928-78bcf7637c2a h1://q/lCgyuDR7a0+M0Trbo6tEYLm/mEzsYQHF52GLD6A=
-github.com/duxlabs-dev/dux-gop v1.6.3-0.20261109210928-78bcf7637c2a/go.mod h1:IYu4GO7zR61w3+tDmjg71dQDInXe5TcP3lHQqJpZYR0=
+github.com/duxlabs-dev/dux-gop v1.6.3-0.20261209152811-ddcad6216901 h1:T14kctx2l4oJ75R5aUGNOdR1ciLwJpDX5q6geO/AMuA=
+github.com/duxlabs-dev/dux-gop v1.6.3-0.20261209152811-ddcad6216901/go.mod h1:IYu4GO7zR61w3+tDmjg71dQDInXe5TcP3lHQqJpZYR0=
 github.com/duxlabs-dev/dux-icons v0.3.2 h1:RbRWvlNRih+73oVZbNjhbEQXTFXLiP6QoAOs0rdt7Ps=
 github.com/duxlabs-dev/dux-icons v0.3.2/go.mod h1:EfEvr/P65HccWrNxE4fxFH92jIYNfm+Z1vL7FkOnLgU=
 github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5MLg=
