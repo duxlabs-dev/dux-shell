@@ -22,6 +22,11 @@ Row {
         committed(Math.max(0, Math.min(maxHours, nextHours)) * 60 + Math.max(0, Math.min(maxRemainder, nextRemainder)));
     }
 
+    function stepMinutes(direction) {
+        const next = direction > 0 ? Math.floor(remainder / minuteStep) * minuteStep + minuteStep : (Math.ceil(remainder / minuteStep) - 1) * minuteStep;
+        commit(hours, next);
+    }
+
     spacing: Theme.spacingM
 
     component Cell: Column {
@@ -120,6 +125,6 @@ Row {
         label: I18n.tr("Minutes", "duration picker column label")
         value: root.remainder
         maximum: root.maxRemainder
-        onStepped: direction => root.commit(root.hours, root.remainder + direction * root.minuteStep)
+        onStepped: direction => root.stepMinutes(direction)
     }
 }
