@@ -61,6 +61,10 @@ Loader {
         id: imageIndicator
 
         Rectangle {
+            id: imageFrame
+
+            property bool hasSettledImage: false
+
             radius: Theme.fullRadius(width, height)
             color: !root.tonal ? "transparent" : root.available ? root.backgroundColor : Theme.onSurface_12
 
@@ -74,9 +78,13 @@ Loader {
                 asynchronous: true
                 // Pixmap-backed items get a new URL on every icon update; keep the old frame instead of flashing the fallback.
                 backer.retainWhileLoading: true
+                onStatusChanged: {
+                    if (status !== Image.Loading)
+                        imageFrame.hasSettledImage = status === Image.Ready;
+                }
                 smooth: true
                 mipmap: true
-                visible: status === Image.Ready
+                visible: status === Image.Ready || (status === Image.Loading && imageFrame.hasSettledImage)
             }
 
             DIcon {
