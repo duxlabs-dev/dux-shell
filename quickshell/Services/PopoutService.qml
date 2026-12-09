@@ -1292,6 +1292,19 @@ Singleton {
         return notepadSlideouts[0];
     }
 
+    function slideoutClearance(screen, edge) {
+        const screenName = screen?.name ?? "";
+        if (!screenName || !notepadSlideouts)
+            return 0;
+        for (let i = 0; i < notepadSlideouts.length; i++) {
+            const s = notepadSlideouts[i];
+            if (!s || !s.isVisible || s.modelData?.name !== screenName || s.slideEdge !== edge)
+                continue;
+            return s.frameInsetEdge + s.alignedEdgeGap + s.alignedWidth;
+        }
+        return 0;
+    }
+
     // Remembered presentation wins over the configured default until the user
     // changes the default in settings (handled below).
     readonly property string notepadResolvedMode: SessionData.notepadLastMode || SettingsData.notepadDefaultMode
