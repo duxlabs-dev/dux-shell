@@ -221,8 +221,11 @@ Scope {
             spawnCustomLocker();
             return;
         }
-        // Queue a lock request that lands during any unlock/transition phase.
-        if (IdleService.lockTransitionPhase !== "idle") {
+        const phase = IdleService.lockTransitionPhase;
+        if (phase === "securingLock" || phase === "lockVisible")
+            return;
+        // Queue a lock request that lands during the unlock transition.
+        if (phase !== "idle") {
             lockPendingDuringReveal = true;
             return;
         }
