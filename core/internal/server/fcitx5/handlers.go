@@ -442,11 +442,11 @@ func setAddonEnabled(req ipc.Request) (any, error) {
 
 func restart() (any, error) {
 	mu.Lock()
-	old, canWait := owner, watching
+	old := owner
 	mu.Unlock()
 	_, err := call("Restart")
 	// fcitx5 can drop the connection before replying, so trust its return over the call error
-	if !canWait || old == "" {
+	if old == "" {
 		return ok(nil, err)
 	}
 	if !waitForNewOwner(old) {

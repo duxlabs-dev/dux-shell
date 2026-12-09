@@ -13,6 +13,7 @@ Item {
     LayoutMirroring.childrenInherit: true
 
     property var parentModal: null
+    readonly property SettingsKeyListDialog keyEditorDialog: keyEditor
 
     readonly property string globalUri: "fcitx://config/global"
     readonly property bool editable: Fcitx5Service.configurable
@@ -31,6 +32,7 @@ Item {
     property var globalSchema: null
     property var globalValue: ({})
     property bool restartPending: false
+    property bool restarting: false
 
     readonly property var items: group?.items ?? []
     readonly property bool needsLayouts: items.some(item => !Fcitx5Schema.isKeyboardIM(item.name))
@@ -235,7 +237,13 @@ Item {
     }
 
     function restartFcitx5() {
-        Fcitx5Service.request("restart", null, () => root.load());
+        if (restarting)
+            return;
+        restarting = true;
+        Fcitx5Service.request("restart", null, () => {
+            restarting = false;
+            root.load();
+        });
     }
 
     function loadLayouts() {
@@ -484,7 +492,7 @@ Item {
                         required property var modelData
 
                         row: modelData
-                        keyEditor: keyEditor
+                        keyEditor: root.keyEditorDialog
                         value: Fcitx5Schema.getPath(root.globalValue, modelData.path)
                         onValueEdited: (path, value) => root.saveGlobal(path, value)
                     }
@@ -511,7 +519,7 @@ Item {
                         required property var modelData
 
                         row: modelData
-                        keyEditor: keyEditor
+                        keyEditor: root.keyEditorDialog
                         value: Fcitx5Schema.getPath(root.globalValue, modelData.path)
                         onValueEdited: (path, value) => root.saveGlobal(path, value)
                     }

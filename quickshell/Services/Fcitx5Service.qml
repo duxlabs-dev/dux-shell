@@ -13,9 +13,9 @@ Singleton {
 
     // No D-Bus event to check for IME changes, so use the system tray item to check
     readonly property var fcitxItem: findItem(SystemTray.items.values)
-    readonly property bool capable: DMSService.isConnected && DMSService.capabilities.includes("fcitx5")
+    readonly property bool capable: DMSService.isConnected && (DMSService.capabilities?.includes("fcitx5") ?? false)
     readonly property bool available: fcitxItem !== null
-    readonly property bool configurable: capable && DMSService.capabilities.includes("fcitx5.running")
+    readonly property bool configurable: capable && (DMSService.capabilities?.includes("fcitx5.running") ?? false)
     property string currentIM: ""
     readonly property string currentIMLabel: displayName(fcitxItem ? fcitxItem.tooltipTitle : "", currentIM)
     readonly property string trayIdentity: trayIdentityOf(fcitxItem)
