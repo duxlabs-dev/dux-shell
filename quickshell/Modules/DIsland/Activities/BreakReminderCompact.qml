@@ -31,12 +31,17 @@ DestinationCompact {
         font.weight: Theme.fontWeightMedium
     }
 
-    trailing: Component {
+    trailing: SettingsData.wellbeingBreakAllowSnooze || SettingsData.wellbeingBreakAllowSkip ? actions : null
+
+    Component {
+        id: actions
+
         Flow {
             spacing: root.isVertical ? 0 : Theme.spacingXS
             flow: root.isVertical ? Flow.TopToBottom : Flow.LeftToRight
 
             OsdIcon {
+                visible: SettingsData.wellbeingBreakAllowSnooze
                 width: root.isVertical ? Theme.buttonHeightXS : Theme.buttonHeightS
                 interactive: true
                 tonal: false
@@ -47,6 +52,7 @@ DestinationCompact {
             }
 
             OsdIcon {
+                visible: SettingsData.wellbeingBreakAllowSkip
                 width: root.isVertical ? Theme.buttonHeightXS : Theme.buttonHeightS
                 interactive: true
                 tonal: false
