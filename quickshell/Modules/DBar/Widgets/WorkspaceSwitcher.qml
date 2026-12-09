@@ -413,6 +413,18 @@ BasePill {
     property bool suppressShiftAnimation: false
     readonly property int outerHoveredIndex: root.outerHovered ? root.findClosestWorkspaceIndex(root.outerHoverX, root.outerHoverY) : -1
 
+    // A removed pill's room closes on the same curve its neighbour grows on, so the row never jumps short and regrows.
+    property real vacatedLength: 0
+    NumberAnimation {
+        id: closeVacated
+        target: root
+        property: "vacatedLength"
+        to: 0
+        duration: Theme.expressiveDurations.expressiveFastSpatial
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+    }
+
     onWorkspaceListChanged: {
         if (dragSourceIndex >= 0) {
             dragSourceIndex = -1;
@@ -440,6 +452,8 @@ BasePill {
         anchors.centerIn: root.visualContent
         spacing: root.segmented ? BarMetrics.segmentGap : Theme.spacingS
         vertical: root.isVertical
+        rightPadding: root.isVertical ? 0 : root.vacatedLength
+        bottomPadding: root.isVertical ? root.vacatedLength : 0
 
         // mango reports active_tags=0 while the overview is open; surface it as a pill
         Item {
@@ -490,6 +504,12 @@ BasePill {
             id: workspaceRepeater
             model: ScriptModel {
                 values: root.workspaceList
+            }
+            onItemRemoved: (index, item) => {
+                if (Theme.reduceMotion)
+                    return;
+                root.vacatedLength += (root.isVertical ? item.height : item.width) + workspaceRow.spacing;
+                closeVacated.restart();
             }
 
             Item {

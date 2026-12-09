@@ -36,20 +36,23 @@ function expanderIcon(edge, open) {
 
 function section(entries, hidden, spacing, triggerSize, triggerIndex) {
     const sizes = [];
+    const presences = [];
     const indices = [];
     const hasOverflow = hidden.some(index => entries[index]?.size > 0);
     const insertion = Math.max(0, Math.min(entries.length, triggerIndex));
     for (let index = 0; index <= entries.length; index++) {
         if (index === insertion && hasOverflow) {
             sizes.push(triggerSize);
+            presences.push(1);
             indices.push(-1);
         }
         if (index === entries.length)
             break;
         sizes.push(entries[index]?.size > 0 && !hidden.includes(index) ? entries[index].size : null);
+        presences.push(entries[index]?.presence ?? 1);
         indices.push(index);
     }
-    const layout = CenterLayout.resolve(sizes, 0, spacing, "geometric");
+    const layout = CenterLayout.resolve(sizes, 0, spacing, "geometric", null, null, null, presences);
     const positions = entries.map(() => null);
     let buttonPosition = null;
     const start = -layout.totalSize / 2;
@@ -68,6 +71,7 @@ function section(entries, hidden, spacing, triggerSize, triggerIndex) {
     };
     return {
         sizes,
+        presences,
         indices,
         positions,
         buttonPosition,
@@ -121,7 +125,7 @@ function measure(sections, hidden, options) {
         min: min + (leading > 0 ? leading + gap : 0),
         max: max - (trailing > 0 ? trailing + gap : 0)
     } : null;
-    const centered = CenterLayout.resolve(center.sizes, options.length, gap, options.centeringMode ?? "geometric", bounds, center.anchor, options.notch);
+    const centered = CenterLayout.resolve(center.sizes, options.length, gap, options.centeringMode ?? "geometric", bounds, center.anchor, options.notch, center.presences);
     const livePositions = centered.positions.filter(position => position !== null);
     const centerStart = livePositions.length ? Math.min(...livePositions) : 0;
     const intervals = {
@@ -356,4 +360,10 @@ function resolve(sections, options, previous = {}) {
         hidden: result,
         sizes: fit.sizes
     }, fit.measured);
+}
+
+// Section geometry on a 1/64 px grid adds up exactly in floating point, so a widget whose distance from its
+// section's anchored edge is unchanged lands on the same device pixel every frame instead of flickering.
+function exact(value) {
+    return Math.round(value * 64) / 64;
 }
