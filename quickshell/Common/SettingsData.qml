@@ -1962,7 +1962,7 @@ Singleton {
         const viaCore = typeof DMSService !== "undefined" && DMSService.apiVersion >= 3 && typeof PortalService !== "undefined" && PortalService.setSystemIconTheme(gtkThemeName);
 
         const configScript = `mkdir -p ${_configDir}/gtk-3.0 ${_configDir}/gtk-4.0
-        theme_name="$1"
+        theme_name=${_shellQuote(gtkThemeName)}
         sed_name=$(printf '%s' "$theme_name" | sed 's/[\\\\/&]/\\\\&/g')
 
         for config_dir in ${_configDir}/gtk-3.0 ${_configDir}/gtk-4.0; do
@@ -1985,7 +1985,7 @@ Singleton {
 
         ${viaCore ? "" : GSettings.setCmd("org.gnome.desktop.interface", "icon-theme", gtkThemeName) + " || true"}`;
 
-        Quickshell.execDetached(["sh", "-lc", configScript, "sh", gtkThemeName]);
+        Quickshell.execDetached(["sh", "-lc", configScript]);
     }
 
     function updateQtIconTheme(restored) {

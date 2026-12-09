@@ -104,14 +104,14 @@ discord 0.0.108-1 -> 0.0.109-1 [ignored]`,
 }
 
 func TestPacmanPrivateDBIsPerUser(t *testing.T) {
-	cache := t.TempDir()
-	t.Setenv("XDG_CACHE_HOME", cache)
+	runtime := t.TempDir()
+	t.Setenv("XDG_RUNTIME_DIR", runtime)
 
 	dir, err := pacmanPrivateDB()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := filepath.Join(cache, "dms", "checkup-db"); dir != want {
+	if want := filepath.Join(runtime, "dms", "checkup-db"); dir != want {
 		t.Fatalf("dir = %s, want %s", dir, want)
 	}
 	fi, err := os.Stat(dir)
@@ -124,12 +124,12 @@ func TestPacmanPrivateDBIsPerUser(t *testing.T) {
 }
 
 func TestPacmanPrivateDBRejectsSymlink(t *testing.T) {
-	cache := t.TempDir()
-	t.Setenv("XDG_CACHE_HOME", cache)
-	if err := os.MkdirAll(filepath.Join(cache, "dms"), 0o700); err != nil {
+	runtime := t.TempDir()
+	t.Setenv("XDG_RUNTIME_DIR", runtime)
+	if err := os.MkdirAll(filepath.Join(runtime, "dms"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Symlink(t.TempDir(), filepath.Join(cache, "dms", "checkup-db")); err != nil {
+	if err := os.Symlink(t.TempDir(), filepath.Join(runtime, "dms", "checkup-db")); err != nil {
 		t.Fatal(err)
 	}
 

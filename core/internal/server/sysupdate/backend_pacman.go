@@ -255,7 +255,12 @@ func copyFile(src, dst string) error {
 }
 
 func pacmanPrivateDB() (string, error) {
-	dir := filepath.Join(utils.XDGCacheHome(), utils.AppDirName, "checkup-db")
+	// The runtime dir is cleared at logout: a db.lck left by a killed pacman would otherwise block every later refresh.
+	base := os.Getenv("XDG_RUNTIME_DIR")
+	if base == "" {
+		base = utils.XDGCacheHome()
+	}
+	dir := filepath.Join(base, utils.AppDirName, "checkup-db")
 	if err := utils.EnsurePrivateDir(dir); err != nil {
 		return "", err
 	}

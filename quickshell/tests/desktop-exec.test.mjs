@@ -16,7 +16,8 @@ test("the url reaches the program as one argument however the Exec line quotes i
         ["printf '[%%s]\\n' \"%U\"", [`[${hostile}]`]],
         ["printf '[%%s]\\n' --new-window '--url=%f' %i %c", ["[--new-window]", `[--url=${hostile}]`]],
         ["printf '[%%s]\\n' \"--url=%u\" %k", [`[--url=${hostile}]`]],
-        ["printf '[%%s]\\n' --new-tab", ["[--new-tab]", `[${hostile}]`]]
+        ["printf '[%%s]\\n' --new-tab", ["[--new-tab]", `[${hostile}]`]],
+        ["printf '[%%s]\\n' \"$@\" $1 %u", [`[${hostile}]`]]
     ])
         assert.deepEqual(argv(exec, url, hostile), expected, exec);
 });

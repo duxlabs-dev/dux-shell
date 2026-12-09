@@ -1,9 +1,7 @@
 .pragma library
 
-// Rewrites a desktop entry Exec line into a sh -c script that reads its URL or file from the
-// positional parameters. positions maps a field code letter to the parameter it reads, e.g.
-// { u: 1, f: 1 }. The argument never becomes part of the script, so a field code the Exec line
-// wraps in quotes cannot turn it into shell syntax. Without a field code "$1" is appended.
+// Rewrites a desktop entry Exec line into a sh -c script whose field codes read the URL or file from shell
+// variables, so it never becomes script text. positions maps a code to its argument, e.g. { u: 1, f: 1 }.
 function shellScript(exec, positions) {
     const source = exec || "";
     let out = "";
@@ -25,12 +23,13 @@ function shellScript(exec, positions) {
             if (!position)
                 continue;
             hasField = true;
+            const arg = "${dms_arg" + position + "}";
             if (quote === "'")
-                out += "'\"$" + position + "\"'";
+                out += "'\"" + arg + "\"'";
             else if (quote === "\"")
-                out += "$" + position;
+                out += arg;
             else
-                out += "\"$" + position + "\"";
+                out += "\"" + arg + "\"";
             continue;
         }
         if (quote === "" && (c === "'" || c === "\""))
@@ -39,5 +38,7 @@ function shellScript(exec, positions) {
             quote = "";
         out += c;
     }
-    return hasField ? out : out + " \"$1\"";
+    const command = hasField ? out : out + " \"${dms_arg1}\"";
+    // Positionals are cleared so a $@ or $1 the Exec line leaves to this shell cannot expand to the argument.
+    return "dms_arg1=$1 dms_arg2=$2; set --; " + command;
 }
