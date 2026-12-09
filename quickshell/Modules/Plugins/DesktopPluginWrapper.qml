@@ -122,7 +122,6 @@ Item {
             anchors.fill: parent
             active: root.widgetEnabled
             visible: root.contentShowing
-            fadeInOnLoad: !DesktopWidgetRegistry.restoring
             pluginId: root.pluginId
             instanceId: root.instanceId
             instanceData: root.instanceData

@@ -14,7 +14,6 @@ Loader {
     property bool lockScreen: false
     property var lockHost: null
     property bool persistDefaults: true
-    property bool fadeInOnLoad: !lockScreen
 
     readonly property bool isInstance: instanceId !== "" && instanceData !== null
     readonly property var activeComponent: {
@@ -77,19 +76,6 @@ Loader {
     }
 
     sourceComponent: activeComponent
-    // The lock surface is presented as one frame, so its widgets must not fade in after the background.
-    opacity: lockScreen ? 1 : 0
-
-    NumberAnimation {
-        id: revealFade
-        target: root
-        property: "opacity"
-        from: 0
-        to: 1
-        duration: Theme.expressiveDurations.expressiveSlowEffects
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theme.expressiveCurves.expressiveSlowEffects
-    }
 
     QtObject {
         id: instanceScopedPluginService
@@ -131,10 +117,6 @@ Loader {
     onLoaded: {
         if (!item)
             return;
-        if (fadeInOnLoad)
-            revealFade.restart();
-        else
-            opacity = 1;
         if (item.pluginService !== undefined)
             item.pluginService = instanceScopedPluginService;
         if (item.pluginId !== undefined)

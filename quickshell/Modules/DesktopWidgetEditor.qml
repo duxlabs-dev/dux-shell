@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Services
+import qs.Widgets
 import qs.Modules.Plugins
 
 Scope {
@@ -56,6 +57,20 @@ Scope {
                     visible: DesktopWidgetRegistry.editing
                     color: Theme.backdropColor
                     opacity: Theme.scrimAlpha
+                }
+
+                SurfaceFrameGate {
+                    surfaceVisible: DesktopWidgetRegistry.editing
+                    onReadyChanged: {
+                        if (!ready)
+                            return;
+                        const screenName = editorWindow.screen?.name ?? "";
+                        if (screenName && !DesktopWidgetRegistry.readyEditorScreens[screenName]) {
+                            const next = Object.assign({}, DesktopWidgetRegistry.readyEditorScreens);
+                            next[screenName] = true;
+                            DesktopWidgetRegistry.readyEditorScreens = next;
+                        }
+                    }
                 }
 
                 WidgetEditLayer {

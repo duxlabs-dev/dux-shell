@@ -15,6 +15,7 @@ Singleton {
     property bool editing: false
     property bool restoring: false
     property int pendingRestores: 0
+    property var readyEditorScreens: ({})
     property string libraryScreen: ""
     property string optionsScreen: ""
     property string optionsInstanceId: ""
@@ -32,6 +33,7 @@ Singleton {
     onEditingChanged: {
         if (editing)
             return;
+        readyEditorScreens = ({});
         libraryScreen = "";
         optionsScreen = "";
         optionsInstanceId = "";
