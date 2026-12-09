@@ -118,30 +118,25 @@ Item {
         id: disc
 
         required property DActionButton button
+        property color discColor: Theme.cardSurface
 
-        // A ring of the panel surface parts the disc from the tile and its outline.
         x: button.x + (button.width - width) / 2
         y: button.y + (button.height - height) / 2
-        width: root.buttonSize + Theme.spacingXXS * 2
+        width: root.buttonSize
         height: width
         radius: Theme.fullRadius(width, height)
-        color: Theme.withAlpha(Theme.hostSurface, 1)
+        color: Theme.withAlpha(disc.discColor, 1)
         visible: button.visible
-
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: Theme.spacingXXS
-            radius: Theme.fullRadius(width, height)
-            color: Theme.withAlpha(Theme.cardSurface, 1)
-        }
     }
 
     ButtonDisc {
         button: removeButton
+        discColor: Theme.errorContainer
     }
 
     ButtonDisc {
         button: optionsButton
+        discColor: Theme.primary
     }
 
     DActionButton {
@@ -157,7 +152,7 @@ Item {
         stateLayerInset: (root.touchTargetSize - root.buttonSize) / 2
         iconSize: root.iconSize
         iconName: root.removeIcon
-        iconColor: Theme.error
+        iconColor: Theme.onErrorContainer
         tooltipText: I18n.tr("Remove")
         visible: root.removable
         enabled: !root.dragging && !root.resizing
@@ -196,7 +191,8 @@ Item {
         stateLayerInset: (root.touchTargetSize - root.buttonSize) / 2
         iconSize: root.iconSize
         iconName: "tune"
-        iconColor: Theme.primary
+        iconColor: Theme.onPrimary
+        focusRingColor: Theme.onPrimary
         tooltipText: I18n.tr("Options")
         visible: root.showOptionsButton
         enabled: !root.dragging && !root.resizing

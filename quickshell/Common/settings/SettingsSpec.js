@@ -819,6 +819,9 @@ var LOCAL_SPEC = {
     workspaceNameIcons: {
         def: {}
     },
+    firewallInterfaceNames: {
+        def: {}
+    },
     scrollTitleEnabled: {
         def: true
     },
@@ -1820,9 +1823,6 @@ var LOCAL_SPEC = {
         def: {}
     },
     displayProfiles: {
-        def: {}
-    },
-    displayPreviousRefreshModes: {
         def: {}
     },
     displayProfileAutoSelect: {

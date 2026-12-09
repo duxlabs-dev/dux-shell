@@ -228,6 +228,11 @@ FocusScope {
             properties.parentModal = Qt.binding(() => root.parentModal);
             properties.addon = sub ? SettingsUiState.selectedFcitx5SubAddon : SettingsUiState.selectedFcitx5Addon;
         }
+        if (page === "network_firewall_rule") {
+            properties.parentModal = Qt.binding(() => root.parentModal);
+            properties.zone = SettingsUiState.selectedFirewallZone;
+            properties.ruleId = SettingsUiState.selectedFirewallRuleId;
+        }
         if (page === "keybinds")
             properties.requestedSearchQuery = Qt.binding(() => root.parentModal?.keybindSearchQuery ?? "");
         return properties;
@@ -581,8 +586,6 @@ FocusScope {
             readonly property bool canGoBack: pathIndex > 0 || (parentId !== "" && (SettingsTabs.isPluginPage(page) || SettingsTabs.visibleLeaves(parentId).length > 1 || !!SettingsTabs.page(parentId)?.hubHeader))
             property Item rememberedFocus: null
             property Item scroller: null
-            // A page is built while parked off screen, where an edge fade cannot find the pane painted behind it
-            readonly property color surfaceColor: SettingsMetrics.paneColor
             readonly property bool firstScreenReady: scroller?.firstScreenBuilt ?? true
             onFirstScreenReadyChanged: {
                 if (firstScreenReady && root._ahead === host)
@@ -653,6 +656,23 @@ FocusScope {
                     enabled: root.windowDragControls !== null
                     onPressed: root.windowDragControls.tryStartMove()
                     onDoubleClicked: root.windowDragControls.tryToggleMaximize()
+                }
+
+                // The page scrolls away behind its header
+                Loader {
+                    x: loader.x - SettingsMetrics.focusGutter
+                    width: loader.width + SettingsMetrics.focusGutter * 2
+                    height: pageHeader.height - SettingsMetrics.focusGutter
+                    active: host.scroller?.isSettingsPage ?? false
+                    sourceComponent: DEdgeFade {
+                        target: host.scroller
+
+                        Binding {
+                            target: host.scroller
+                            property: "fadeEdges"
+                            value: false
+                        }
+                    }
                 }
 
                 Item {
@@ -825,6 +845,8 @@ FocusScope {
             "network_tailscale": "NetworkTailscaleTab.qml",
             "network_tailscale_add": "NetworkTailscaleAddTab.qml",
             "network_cellular": "NetworkCellularTab.qml",
+            "network_firewall": "NetworkFirewallTab.qml",
+            "network_firewall_rule": "NetworkFirewallRuleTab.qml",
             "printers": "PrinterTab.qml",
             "global_shortcuts": "GlobalShortcutsTab.qml",
             "launcher": "LauncherTab.qml",
@@ -874,7 +896,7 @@ FocusScope {
             "profile_inspect": "ProfileInspectTab.qml"
         })
 
-    readonly property var pagesWithParentModal: ["dankbar_widgets", "window_rules", "notification_rules", "display_config", "users", "date_time", "weather", "lock_screen", "greeter", "dank_dash", "wallpaper_cycling", "wallpaper_folders", "wallpaper_folder", "theme_schedule", "surface_shadows", "keybinds", "dankbar_settings", "dankbar_appearance", "bar_widget", "dock_general", "dock_widgets", "dock_appearance", "dock_advanced", "fcitx5", "global_shortcuts", "launcher", "theme", "theme_apps", "media_player", "desktop_widgets", "desktop_widget", "dash_sysmon_card", "autostart", "compositor_layout", "compositor_includes", "motion", "updater", "display_gamma", "about", "profiles", "profile_edit", "profile_inspect", "network_connections", "network_connection", "network_ethernet", "network_wifi", "network_hotspot", "network_wifi_connect", "network_vpn", "network_cellular", "network_tailscale", "network_tailscale_add", "screenshot", "osd"]
+    readonly property var pagesWithParentModal: ["dankbar_widgets", "window_rules", "notification_rules", "display_config", "users", "date_time", "weather", "lock_screen", "greeter", "dank_dash", "wallpaper_cycling", "wallpaper_folders", "wallpaper_folder", "theme_schedule", "surface_shadows", "keybinds", "dankbar_settings", "dankbar_appearance", "bar_widget", "dock_general", "dock_widgets", "dock_appearance", "dock_advanced", "fcitx5", "global_shortcuts", "launcher", "theme", "theme_apps", "media_player", "desktop_widgets", "desktop_widget", "dash_sysmon_card", "autostart", "compositor_layout", "compositor_includes", "motion", "updater", "display_gamma", "about", "profiles", "profile_edit", "profile_inspect", "network_connections", "network_connection", "network_ethernet", "network_wifi", "network_hotspot", "network_wifi_connect", "network_vpn", "network_cellular", "network_tailscale", "network_tailscale_add", "screenshot", "osd", "network_firewall"]
 
     // The page scroller stops at the Loader edges; wheel over the header and gutters lands here instead
     WheelHandler {

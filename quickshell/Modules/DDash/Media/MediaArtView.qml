@@ -31,9 +31,13 @@ Item {
 
     MediaArtSurface {
         id: surface
+
+        readonly property real maxExtent: Math.min(parent.width, parent.height)
+        readonly property real fitRatio: artStyle === "fit" ? artworkItem.aspectRatio : 1
+
         anchors.centerIn: parent
-        width: Math.min(parent.width, parent.height)
-        height: width
+        width: fitRatio < 1 ? maxExtent * fitRatio : maxExtent
+        height: fitRatio > 1 ? maxExtent / fitRatio : maxExtent
         artStyle: root.player.options?.artStyle ?? MediaOptions.defaultArtStyle
         playing: !!root.player.presentation?.playing
         live: root.player.live
@@ -61,8 +65,13 @@ Item {
         }
 
         MediaArtwork {
+            id: artworkItem
+
             anchors.fill: parent
             cornerRadius: 0
+            fillMode: surface.artStyle === "fit" ? Image.PreserveAspectFit : Image.PreserveAspectCrop
+            keepLoaded: root.player.live
+            freezePixelSize: root.lyricsShown
             placeholderIconSize: DashMetrics.mediaArtPlaceholderIcon
             artUrl: root.holdArt ? "" : root.player.presentation?.artUrl ?? ""
         }

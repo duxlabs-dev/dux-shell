@@ -7,8 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/duxlabs-dev/dux-go/qtbase"
-	"github.com/duxlabs-dev/dux-shell/core/internal/qtbaseembed"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -20,6 +18,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/duxlabs-dev/dux-go/qtbase"
+	"github.com/duxlabs-dev/dux-shell/core/internal/qtbaseembed"
+
 	"github.com/charmbracelet/lipgloss"
 	"github.com/duxlabs-dev/dux-shell/core/internal/blur"
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipboard"
@@ -28,6 +29,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/mangoconf"
 	"github.com/duxlabs-dev/dux-shell/core/internal/matugen"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/brightness"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/firewall"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/globalshortcuts"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/network"
 	"github.com/duxlabs-dev/dux-shell/core/internal/site"
@@ -1647,6 +1649,7 @@ func checkOptionalDependencies() []checkResult {
 
 	results = append(results, checkAdwGtk3())
 	results = append(results, checkFcitx5(optionalFeaturesURL))
+	results = append(results, checkFirewall()...)
 
 	return results
 }
@@ -2000,6 +2003,36 @@ func processName(argv0 string) string {
 	return strings.TrimSuffix(strings.TrimPrefix(filepath.Base(argv0), "."), "-wrapped")
 }
 
+func checkFirewall() []checkResult {
+	url := doctorDocsURL + "#optional-features"
+	installed := firewall.Installed()
+	if len(installed) == 0 {
+		return []checkResult{{catOptionalFeatures, "Firewall", statusInfo, "No firewalld or ufw installed", "Install firewalld or ufw to filter incoming connections", url}}
+	}
+
+	var running []string
+	hint := "Enable it with 'systemctl enable --now " + installed[0] + "'"
+	for _, name := range installed {
+		if getServiceState(name, false).active != "active" {
+			continue
+		}
+		if name == firewall.BackendUFW && !firewall.UFWEnabled() {
+			hint = "Enable it with 'sudo ufw enable'"
+			continue
+		}
+		running = append(running, name)
+	}
+
+	switch len(running) {
+	case 0:
+		return []checkResult{{catOptionalFeatures, "Firewall", statusWarn, strings.Join(installed, ", ") + " installed but not running", hint, url}}
+	case 1:
+		return []checkResult{{catOptionalFeatures, "Firewall", statusOK, running[0], "", url}}
+	default:
+		return []checkResult{{catOptionalFeatures, "Firewall", statusWarn, "Both " + strings.Join(running, " and ") + " running", "Run only one firewall manager; they overwrite each other's rules", url}}
+	}
+}
+
 type serviceState struct {
 	exists  bool
 	enabled string
@@ -2023,11 +2056,10 @@ func getServiceState(name string, userService bool) serviceState {
 
 	state := serviceState{exists: true, enabled: enabled}
 
-	if userService {
-		output, _ = exec.Command("systemctl", "--user", "is-active", name).Output()
-		if active := strings.TrimSpace(string(output)); active != "" && active != "unknown" {
-			state.active = active
-		}
+	args[len(args)-2] = "is-active"
+	output, _ = exec.Command("systemctl", args...).Output()
+	if active := strings.TrimSpace(string(output)); active != "" && active != "unknown" {
+		state.active = active
 	}
 
 	return state

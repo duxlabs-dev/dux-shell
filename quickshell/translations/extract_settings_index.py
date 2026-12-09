@@ -126,6 +126,8 @@ TAB_INDEX_MAP = {
     "NetworkVpnTab.qml": 41,
     "NetworkTailscaleTab.qml": 80,
     "NetworkCellularTab.qml": 47,
+    "NetworkFirewallTab.qml": 92,
+    "NetworkFirewallRuleTab.qml": 93,
     "PrinterTab.qml": 8,
     "LauncherTab.qml": 9,
     "ThemeColorsTab.qml": 10,
@@ -216,6 +218,7 @@ SIDEBAR_GATE_CONDITIONS = [
     ("hotspotOnly", "hotspotAvailable"),
     ("tailscaleOnly", "tailscaleAvailable"),
     ("fcitx5Only", "fcitx5Available"),
+    ("firewallOnly", "firewallAvailable"),
 ]
 
 FILE_PAGE_MAP = {
