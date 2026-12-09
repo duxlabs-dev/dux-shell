@@ -27,6 +27,12 @@ Item {
     readonly property string systemBatteries: "for bat in /sys/class/power_supply/*; do [ \"$(cat \"$bat/type\" 2>/dev/null)\" = Battery ] || continue; [ \"$(cat \"$bat/scope\" 2>/dev/null)\" = Device ] && continue; "
 
     property bool chargeLimitSupported: Qt.platform.os === "linux"
+    // Which column of Per-profile settings is shown: 0-2 a power profile, 3 on battery.
+    property int profileIndex: PowerProfileWatcher.available ? Math.max(0, PowerProfileWatcher.currentProfile) : 3
+
+    function profileKey(suffix) {
+        return SettingsData.powerProfileKeys[profileIndex] + suffix;
+    }
 
     Component.onCompleted: BatteryService.addRef()
     Component.onDestruction: BatteryService.removeRef()
@@ -474,6 +480,40 @@ done
                             SettingsData.set("batteryProfileName", ["", "0", "1", "2"][idx]);
                         }
                     }
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
+                width: parent.width
+                iconName: "tune"
+                title: I18n.tr("Per-profile settings", "settings card title, settings applied while a power profile is active or on battery")
+                settingKey: "powerProfileSettings"
+                visible: PowerProfileWatcher.available || BatteryService.batteryAvailable
+
+                SettingsButtonGroupRow {
+                    text: I18n.tr("Settings for", "per-profile settings selector label, followed by power profile names")
+                    description: root.profileIndex === 3 ? I18n.tr("Applies while unplugged, on top of the active profile", "per-profile settings, on battery column") : I18n.tr("Applies while this profile is active. Active now: %1", "per-profile settings, %1 is a power profile name").arg(Theme.getPowerProfileLabel(PowerProfileWatcher.currentProfile))
+                    visible: PowerProfileWatcher.available
+                    model: [Theme.getPowerProfileLabel(0), Theme.getPowerProfileLabel(1), Theme.getPowerProfileLabel(2)].concat(BatteryService.batteryAvailable ? [I18n.tr("On battery", "per-profile settings column applied while unplugged")] : [])
+                    currentIndex: root.profileIndex
+                    checkEnabled: false
+                    onSelectionChanged: (index, selected) => {
+                        if (!selected)
+                            return;
+                        root.profileIndex = index;
+                    }
+                }
+
+                SettingsToggleRow {
+                    settingKey: "reduceEffects"
+                    tags: ["power", "battery", "eco", "blur", "animations", "seconds"]
+                    text: I18n.tr("Reduce effects")
+                    description: I18n.tr("Turns off blur, animations and clock seconds", "power profile reduce effects toggle description")
+                    resetKeys: [root.profileKey("ReduceEffects")]
+                    checked: SettingsData[root.profileKey("ReduceEffects")]
+                    onToggled: checked => SettingsData.set(root.profileKey("ReduceEffects"), checked)
                 }
             }
         }

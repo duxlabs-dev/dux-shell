@@ -1003,7 +1003,7 @@ Singleton {
 
     readonly property var motionDurationScales: [0.5, 0.75, 1, 1.5, 2]
     readonly property bool motionOff: typeof SettingsData !== "undefined" && SettingsData.motionDuration < 0
-    readonly property bool reduceMotion: motionOff || (typeof SettingsData !== "undefined" && SettingsData.reduceMotion)
+    readonly property bool reduceMotion: motionOff || (typeof SettingsData !== "undefined" && (SettingsData.reduceMotion || SettingsData.reducedEffectsActive))
     readonly property real motionScale: {
         if (typeof SettingsData === "undefined")
             return 1;
