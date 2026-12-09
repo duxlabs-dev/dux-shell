@@ -14,6 +14,7 @@ Loader {
     property bool lockScreen: false
     property var lockHost: null
     property bool persistDefaults: true
+    property bool fadeInOnLoad: !lockScreen
 
     readonly property bool isInstance: instanceId !== "" && instanceData !== null
     readonly property var activeComponent: {
@@ -130,8 +131,10 @@ Loader {
     onLoaded: {
         if (!item)
             return;
-        if (!lockScreen)
+        if (fadeInOnLoad)
             revealFade.restart();
+        else
+            opacity = 1;
         if (item.pluginService !== undefined)
             item.pluginService = instanceScopedPluginService;
         if (item.pluginId !== undefined)

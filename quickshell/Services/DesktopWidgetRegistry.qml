@@ -13,11 +13,21 @@ Singleton {
     property var registeredWidgets: ({})
     property var registeredWidgetsList: []
     property bool editing: false
+    property bool restoring: false
+    property int pendingRestores: 0
     property string libraryScreen: ""
     property string optionsScreen: ""
     property string optionsInstanceId: ""
 
     signal registryChanged
+
+    function finishEditing() {
+        restoring = true;
+        editing = false;
+        Qt.callLater(() => {
+            restoring = false;
+        });
+    }
 
     onEditingChanged: {
         if (editing)
