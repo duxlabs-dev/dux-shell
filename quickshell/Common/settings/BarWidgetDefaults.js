@@ -175,6 +175,7 @@ var DEFAULTS = {
         mediaStyle: "controls",
         mediaSize: 1,
         mediaAdaptiveWidthEnabled: true,
+        mediaAdaptiveLyricsWidth: false,
         mediaShowLyrics: true,
         mediaSmoothLyrics: false,
         mediaScrollLyrics: false,

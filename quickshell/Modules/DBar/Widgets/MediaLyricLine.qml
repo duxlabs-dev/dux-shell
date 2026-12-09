@@ -31,6 +31,7 @@ Item {
     property bool snapping: false
     property real shift: 0
     property real pageWidth: 0
+    property real lineWidth: 0
     property real scrollOffset: 0
     property real holdStartMs: 1200
     property real pxPerMs: 1 / 20
@@ -48,7 +49,10 @@ Item {
 
     onRevisionChanged: place()
     onVisibleChanged: place()
-    onWidthChanged: place()
+    onWidthChanged: {
+        if (scrollEnabled)
+            place();
+    }
     onPageLimitChanged: place()
     onFontKeyChanged: place()
     onLiveChanged: place()
@@ -89,6 +93,7 @@ Item {
                     text: flat(next.x)
                 }
             ] : paginate(cues.length > 0 ? cues : tokens(flat(next.x)));
+            lineWidth = pages.reduce((widest, page) => Math.max(widest, widthOf(page.text)), 0);
             cueSpans = next.w.length > 0 && (scrollEnabled || sweep) ? LyricsModel.cueSpans(next) : [];
         }
         if (next.w.length > 0) {
@@ -293,6 +298,7 @@ Item {
         cueSpans = [];
         scrollMotion = null;
         pageWidth = 0;
+        lineWidth = 0;
         resetScroll();
         outgoing.text = "";
         snap("", 0);

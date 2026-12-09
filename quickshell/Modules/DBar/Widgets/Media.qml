@@ -34,6 +34,7 @@ BasePill {
     property bool compactMode: false
     property var widgetData: null
     readonly property bool adaptiveWidthEnabled: SettingsData.widgetOption("music", widgetData, "mediaAdaptiveWidthEnabled")
+    readonly property bool adaptiveLyricsWidth: adaptiveWidthEnabled && SettingsData.widgetOption("music", widgetData, "mediaAdaptiveLyricsWidth")
     property real allottedPrimarySize: 0
     property bool layoutShrunk: false
     readonly property real naturalPrimarySize: isVerticalOrientation ? height : !shown ? 0 : Theme.pxCeil((editingPlaceholder ? (contentItem?.implicitWidth ?? 0) : (contentItem?.naturalContentWidth ?? 0)) + horizontalPadding * 2, dpr)
@@ -63,6 +64,7 @@ BasePill {
         const parts = controller.lines[controller.activeIndex]?.parts ?? [];
         return parts.some(part => LyricLayout.hasWords(part.x));
     }
+    readonly property bool lyricFitted: lyricActive && adaptiveLyricsWidth
     readonly property int maxTextWidth: {
         const size = SettingsData.widgetOption("music", widgetData, "mediaSize");
         switch (size) {
@@ -268,12 +270,15 @@ BasePill {
     content: Component {
         Item {
             id: contentRoot
+            // Reads layoutShrunk directly: through another binding it can be stale here and loop with textBudget.
             readonly property real measuredNaturalTextWidth: {
                 if (!root.playerAvailable || root.maxTextWidth <= 0)
                     return 0;
-                if (!root.adaptiveWidthEnabled || (root.layoutShrunk && root.lyricActive))
+                if (!root.adaptiveWidthEnabled)
                     return root.maxTextWidth;
-                const rawWidth = root.lyricActive ? lyricLine.pageWidth : (textContainer.displayText.length > 0 ? mediaText.implicitTextWidth : 0);
+                if (root.lyricActive && (!root.adaptiveLyricsWidth || root.layoutShrunk))
+                    return root.maxTextWidth;
+                const rawWidth = root.lyricActive ? lyricLine.lineWidth : (textContainer.displayText.length > 0 ? mediaText.implicitTextWidth : 0);
                 if (!isFinite(rawWidth) || rawWidth <= 0)
                     return 0;
                 return Math.min(root.maxTextWidth, Math.ceil(rawWidth));
@@ -295,7 +300,9 @@ BasePill {
             readonly property real naturalContentWidth: fixedContentWidth + (naturalTextWidth > 0 ? naturalTextWidth + Theme.spacingXS : 0)
             readonly property int horizontalContentWidth: fixedContentWidth + (measuredTextWidth > 0 ? measuredTextWidth + Theme.spacingXS : 0)
 
-            implicitWidth: root.editingPlaceholder ? (root.isVerticalOrientation ? verticalPlaceholder.implicitWidth : horizontalPlaceholder.implicitWidth) : (root.playerAvailable ? (root.isVerticalOrientation ? root.currentContentWidth : horizontalContentWidth) : 0)
+            property real animatedWidth: root.editingPlaceholder ? (root.isVerticalOrientation ? verticalPlaceholder.implicitWidth : horizontalPlaceholder.implicitWidth) : (root.playerAvailable ? (root.isVerticalOrientation ? root.currentContentWidth : horizontalContentWidth) : 0)
+            // A fractional width flips the centred content a pixel back and forth while the pill resizes.
+            implicitWidth: Theme.snap(animatedWidth, root.dpr)
             implicitHeight: root.editingPlaceholder ? (root.isVerticalOrientation ? verticalPlaceholder.implicitHeight : horizontalPlaceholder.implicitHeight) : (root.playerAvailable ? root.currentContentHeight : 0)
             opacity: root.shown ? 1 : 0
 
@@ -307,11 +314,12 @@ BasePill {
                 }
             }
 
-            Behavior on implicitWidth {
+            Behavior on animatedWidth {
                 NumberAnimation {
-                    duration: Theme.expressiveDurations.expressiveDefaultSpatial
+                    // A spatial curve overshoots, which reads as a bounce when every lyric line resizes the pill.
+                    duration: root.lyricFitted ? Theme.expressiveDurations.expressiveSlowEffects : Theme.expressiveDurations.expressiveDefaultSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
+                    easing.bezierCurve: root.lyricFitted ? Theme.expressiveCurves.expressiveSlowEffects : Theme.expressiveCurves.expressiveDefaultSpatial
                 }
             }
 
@@ -474,19 +482,12 @@ BasePill {
                         }
 
                         anchors.verticalCenter: parent.verticalCenter
-                        width: contentRoot.measuredTextWidth
+                        // Follows the one animated pill width; a second animation here drifts out of step with it.
+                        width: Math.max(0, contentRoot.width - contentRoot.fixedContentWidth - Theme.spacingXS)
                         height: root.widgetThickness
                         visible: root.maxTextWidth > 0
                         clip: true
                         color: "transparent"
-
-                        Behavior on width {
-                            NumberAnimation {
-                                duration: Theme.expressiveDurations.expressiveDefaultSpatial
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
-                            }
-                        }
 
                         ScrollingText {
                             id: mediaText
@@ -502,7 +503,7 @@ BasePill {
 
                         MediaLyricLine {
                             id: lyricLine
-                            width: contentRoot.measuredTextWidth
+                            width: parent.width
                             maxWidth: Math.min(root.maxTextWidth, contentRoot.textBudget)
                             height: parent.height
                             visible: root.lyricActive

@@ -16,8 +16,11 @@ BarSection {
     readonly property real gapStart: isVertical ? NaN : (barContent?.centerGapStart ?? NaN)
     readonly property real gapEnd: isVertical ? NaN : (barContent?.centerGapEnd ?? NaN)
     property real splitEnd: NaN
+    property bool layingOut: false
     entryRepeater: centerRepeater
     onLayoutRequested: layoutTimer.restart()
+    // A timer would place the neighbours one frame after an animated widget resized.
+    onInlineResized: updateLayout()
 
     onBoundsChanged: layoutTimer.restart()
     onGapStartChanged: layoutTimer.restart()
@@ -28,9 +31,18 @@ BarSection {
     }
 
     function updateLayout() {
-        positionWidgets();
-        updateContentExtent();
-        refreshBlur();
+        if (layingOut) {
+            layoutTimer.restart();
+            return;
+        }
+        layingOut = true;
+        try {
+            positionWidgets();
+            updateContentExtent();
+            refreshBlur();
+        } finally {
+            layingOut = false;
+        }
     }
 
     function updateContentExtent() {

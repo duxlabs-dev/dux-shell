@@ -104,6 +104,7 @@ Item {
     readonly property var trailingInlineItem: inlineItemAt(inlineOrder.length - 1)
 
     signal layoutRequested
+    signal inlineResized
 
     Connections {
         target: root.entryRepeater
@@ -116,7 +117,7 @@ Item {
     }
 
     onLayoutEntriesChanged: requestOverflowLayout()
-    onInlineEntriesChanged: layoutRequested()
+    onInlineEntriesChanged: inlineResized()
     onOverflowIndicesChanged: layoutRequested()
     onOverflowPositionChanged: requestOverflowLayout()
     onOverflowTriggerSizeChanged: requestOverflowLayout()
