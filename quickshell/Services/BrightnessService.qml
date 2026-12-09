@@ -382,34 +382,77 @@ Singleton {
         return pinned.filter(id => devices.some(d => d.id === id));
     }
 
+    function resolveScreen(screen) {
+        if (typeof screen !== "string")
+            return screen ?? null;
+        return (Quickshell.screens || []).find(s => s.name === screen) ?? null;
+    }
+
     function screenPinnedDevices(screen) {
-        return screen ? pinnedDevices(SettingsData.getScreenDisplayName(screen)) : [];
+        const resolved = resolveScreen(screen);
+        if (resolved)
+            return pinnedDevices(SettingsData.getScreenDisplayName(resolved));
+        return typeof screen === "string" ? pinnedDevices(screen) : [];
+    }
+
+    function screenMatchedDevice(screen) {
+        const resolved = resolveScreen(screen);
+        const screenName = resolved?.name || (typeof screen === "string" ? screen : "");
+        if (!screenName)
+            return "";
+        if (isInternalPanelName(screenName)) {
+            const internal = internalPanelDevice();
+            if (internal)
+                return internal.id;
+        }
+        const software = devices.find(d => d.class === "software" && d.id.split(":").pop() === screenName);
+        if (software)
+            return software.id;
+        if (!isInternalPanelName(screenName)) {
+            const externalScreens = (Quickshell.screens || []).filter(s => !isInternalPanelName(s.name));
+            const ddcDevices = devices.filter(d => d.class === "ddc");
+            if (externalScreens.length === 1 && ddcDevices.length === 1)
+                return ddcDevices[0].id;
+        }
+        return "";
+    }
+
+    function screenAutoTargets(screen) {
+        const pinned = screenPinnedDevices(screen);
+        if (pinned.length > 0)
+            return pinned;
+        const matched = screenMatchedDevice(screen);
+        return matched ? [matched] : [];
     }
 
     function screenBrightnessTargets(screen) {
-        const resolvedScreen = typeof screen === "string" ? (Quickshell.screens || []).find(s => s.name === screen) ?? null : screen;
-        const pinned = screenPinnedDevices(resolvedScreen);
-        if (pinned.length > 0)
-            return pinned;
-        const screenName = resolvedScreen?.name ?? (typeof screen === "string" ? screen : "");
-        if (screenName) {
-            if (isInternalPanelName(screenName)) {
-                const internal = internalPanelDevice();
-                if (internal)
-                    return [internal.id];
-            }
-            const software = devices.find(d => d.class === "software" && d.id.split(":").pop() === screenName);
-            if (software)
-                return [software.id];
-            if (!isInternalPanelName(screenName)) {
-                const externalScreens = (Quickshell.screens || []).filter(s => !isInternalPanelName(s.name));
-                const ddcDevices = devices.filter(d => d.class === "ddc");
-                if (externalScreens.length === 1 && ddcDevices.length === 1)
-                    return [ddcDevices[0].id];
-            }
-        }
+        const targets = screenAutoTargets(screen);
+        if (targets.length > 0)
+            return targets;
         const fallback = getDefaultDevice();
         return fallback ? [fallback] : [];
+    }
+
+    function sliderDefaultTargets(screen, widgetDeviceName, explicitDevice = false) {
+        if (!brightnessAvailable || !devices || devices.length === 0)
+            return [];
+        if (explicitDevice && widgetDeviceName && getCurrentDeviceInfoByName(widgetDeviceName))
+            return [widgetDeviceName];
+        const targets = screenAutoTargets(screen);
+        if (targets.length > 0)
+            return targets;
+        if (widgetDeviceName && getCurrentDeviceInfoByName(widgetDeviceName))
+            return [widgetDeviceName];
+        if (currentDevice && getCurrentDeviceInfoByName(currentDevice))
+            return [currentDevice];
+        const fallback = getDefaultDevice();
+        return fallback ? [fallback] : [];
+    }
+
+    function sliderBrightnessTargets(screen, widgetDeviceName, sessionOverride, explicitDevice = false) {
+        if (brightnessAvailable && sessionOverride && getCurrentDeviceInfoByName(sessionOverride))
+            return [sessionOverride];
+        return sliderDefaultTargets(screen, widgetDeviceName, explicitDevice);
     }
 
     function adjustScreenBrightness(screen, step, direction) {
@@ -440,8 +483,7 @@ Singleton {
     }
 
     function getPreferredDevices() {
-        const pinned = screenPinnedDevices(CompositorService.getFocusedScreen());
-        return pinned.length > 0 ? pinned : [getDefaultDevice()];
+        return screenBrightnessTargets(CompositorService.getFocusedScreen());
     }
 
     function screenTargets(screen) {

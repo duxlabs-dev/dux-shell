@@ -715,7 +715,7 @@ Item {
                 }
 
                 SettingsDropdownRow {
-                    text: I18n.tr("Horizontal (Shift + scroll)", "bar scroll wheel horizontal axis label")
+                    text: I18n.tr("Horizontal", "bar scroll wheel horizontal axis label")
                     resetStore: bar
                     resetKeys: ["scrollXBehavior"]
                     options: scrollCard.behaviorLabels

@@ -18,6 +18,7 @@ FocusScope {
     property var model: null
     property string screenName: ""
     property string screenModel: ""
+    property var brightnessSessionOverrides: ({})
     property var transientSurfaceTracker: null
     property real maximumHeight: 0
     property real coverage: 0
@@ -30,9 +31,11 @@ FocusScope {
     signal codecSelectorRequested(var device)
     signal portSelectorRequested(var node)
     signal screenshotRequested(string mode, bool keepOpen)
+    signal brightnessSessionOverrideRequested(string section, string deviceName)
 
     property string shownSection: ""
     property real _heldHeight: 0
+    readonly property string canonicalSection: Sections.normalizedSection(shownSection, SettingsData.controlCenterWidgets || [])
     readonly property var pageItem: pageLoader.item
     readonly property bool pluginPage: shownSection.startsWith("plugin_") || shownSection.startsWith("builtin_")
     // A page measures itself a tick after it loads; waiting for that keeps the first target the final one.
@@ -47,7 +50,7 @@ FocusScope {
     }
     // The band's extent includes the gap above and below its card, so they grow and shrink with it.
     readonly property real chromeHeight: CcMetrics.gridGap * 2 + CcMetrics.detailHeaderHeight + CcMetrics.detailDialogPadding * 2
-    readonly property real contentCap: Math.max(CcMetrics.detailHeightFloor(shownSection, pageItem?.preferredHeight ?? 0), maximumHeight - chromeHeight)
+    readonly property real contentCap: Math.max(CcMetrics.detailHeightFloor(canonicalSection, pageItem?.preferredHeight ?? 0), maximumHeight - chromeHeight)
     readonly property real _measuredHeight: section === "" || pageHeight <= 0 ? 0 : chromeHeight + Math.min(pageHeight, contentCap)
     // Hold the previous band height across section switches until the new page measures itself, so switching tiles animates only the delta.
     readonly property real targetHeight: section === "" ? 0 : (_measuredHeight > 0 ? _measuredHeight : _heldHeight)
@@ -263,10 +266,8 @@ FocusScope {
             root.collapseRequested();
         }
 
-        function onDeviceNameChanged(newDeviceName) {
-            Sections.updateWidgetForSection(root.shownSection, {
-                "deviceName": newDeviceName
-            });
+        function onSessionOverrideRequested(deviceName) {
+            root.brightnessSessionOverrideRequested(root.canonicalSection, deviceName);
         }
 
         function onShowCodecSelector(device) {
@@ -342,10 +343,12 @@ FocusScope {
         id: brightnessComponent
         BrightnessDetail {
             readonly property var widgetEntry: Sections.widgetForSection(root.shownSection)
-            initialDeviceName: widgetEntry?.deviceName || ""
-            instanceId: widgetEntry?.instanceId || ""
+            widgetDeviceName: widgetEntry?.deviceName || ""
+            widgetExplicitDevice: widgetEntry?.explicitDevice === true
             screenName: root.screenName
             screenModel: root.screenModel
+            sessionOverride: root.brightnessSessionOverrides?.[root.canonicalSection] ?? ""
+            managedOverride: true
         }
     }
 
