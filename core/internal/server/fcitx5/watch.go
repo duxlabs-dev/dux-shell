@@ -4,7 +4,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -17,7 +16,6 @@ const (
 
 var (
 	mu           sync.Mutex
-	watching     bool
 	owner        string
 	ownerChanged = make(chan struct{})
 	running      bool
@@ -28,9 +26,6 @@ var (
 
 // Watch tracks the fcitx5 bus owner and calls notify when Running changes.
 func Watch(notify func()) error {
-	if !utils.CommandExists("fcitx5") {
-		return nil
-	}
 	conn, err := dbus.SessionBus()
 	if err != nil {
 		return err
@@ -49,9 +44,6 @@ func Watch(notify func()) error {
 	var initial string
 	_ = conn.BusObject().Call(dbusIface+".GetNameOwner", 0, busName).Store(&initial)
 
-	mu.Lock()
-	watching = true
-	mu.Unlock()
 	setOwner(initial, notify)
 
 	go func() {
