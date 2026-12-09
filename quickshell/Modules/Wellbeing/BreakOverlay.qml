@@ -96,6 +96,7 @@ PanelWindow {
             }
 
             Row {
+                visible: SettingsData.wellbeingBreakAllowSnooze || SettingsData.wellbeingBreakAllowSkip
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Theme.spacingS
 

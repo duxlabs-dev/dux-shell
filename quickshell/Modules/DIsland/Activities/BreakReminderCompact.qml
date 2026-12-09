@@ -31,7 +31,11 @@ DestinationCompact {
         font.weight: Theme.fontWeightMedium
     }
 
-    trailing: Component {
+    trailing: SettingsData.wellbeingBreakAllowSnooze || SettingsData.wellbeingBreakAllowSkip ? actions : null
+
+    Component {
+        id: actions
+
         Flow {
             spacing: root.isVertical ? 0 : Theme.spacingXS
             flow: root.isVertical ? Flow.TopToBottom : Flow.LeftToRight
