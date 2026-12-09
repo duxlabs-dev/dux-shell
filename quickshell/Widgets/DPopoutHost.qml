@@ -1102,6 +1102,23 @@ Item {
         return exclusion + Theme.connectedCornerRadius * 2;
     }
 
+    function _slideoutClearance(edge, width, oppositeGap) {
+        const extent = PopoutService.slideoutClearance(screen, edge);
+        if (extent <= 0)
+            return 0;
+        const clearance = extent + Theme.popupDistance;
+        if (clearance + width + oppositeGap > screenWidth)
+            return 0;
+        return clearance;
+    }
+
+    function _horizontalClearances(baseLeft, baseRight, width = 0) {
+        return {
+            "left": Math.max(baseLeft, _slideoutClearance("left", width, baseRight)),
+            "right": Math.max(baseRight, _slideoutClearance("right", width, baseLeft))
+        };
+    }
+
     onAlignedHeightChanged: {
         _retargetBody();
         _queueFullSync();
@@ -1120,21 +1137,22 @@ Item {
         const edgeGapLeft = _edgeGapFor("left", popupGap);
         const edgeGapRight = _edgeGapFor("right", popupGap);
         const anchorX = root.usesConnectedSurfaceChrome ? connectedAnchorX : triggerX;
+        const barLeft = adjacentBarClearance(adjacentBarInfo.leftBar);
+        const barRight = adjacentBarClearance(adjacentBarInfo.rightBar);
+        const clear = _horizontalClearances(effectiveBarPosition === SettingsData.Position.Left ? popupGap : Math.max(edgeGapLeft, barLeft), effectiveBarPosition === SettingsData.Position.Right ? popupGap : Math.max(edgeGapRight, barRight), width);
 
         switch (effectiveBarPosition) {
         case SettingsData.Position.Left:
-            return Math.max(popupGap, Math.min(screenWidth - width - edgeGapRight, anchorX));
+            return Math.max(clear.left, Math.min(screenWidth - width - clear.right, anchorX));
         case SettingsData.Position.Right:
-            return Math.max(edgeGapLeft, Math.min(screenWidth - width - popupGap, anchorX - width));
+            return Math.max(clear.left, Math.min(screenWidth - width - clear.right, anchorX - width));
         default:
             // A satellite popout leans outward so the join clears the island.
             const lean = !joinsBar || joinsNormalBar ? 0 : (triggerSection === "right" ? 1 : triggerSection === "left" ? -1 : 0) * width * satelliteLean;
             const rawX = triggerX + (triggerWidth / 2) - (width / 2) + lean;
-            const clearLeft = adjacentBarClearance(adjacentBarInfo.leftBar);
-            const clearRight = adjacentBarClearance(adjacentBarInfo.rightBar);
-            const minX = Math.max(edgeGapLeft, clearLeft);
-            const maxX = screenWidth - width - Math.max(edgeGapRight, clearRight);
-            return _snapNearFrameBound(Math.max(minX, Math.min(maxX, rawX)), minX, maxX, edgeGapLeft >= clearLeft, edgeGapRight >= clearRight);
+            const minX = clear.left;
+            const maxX = screenWidth - width - clear.right;
+            return _snapNearFrameBound(Math.max(minX, Math.min(maxX, rawX)), minX, maxX, edgeGapLeft >= clear.left, edgeGapRight >= clear.right);
         }
     }
 
@@ -1167,8 +1185,9 @@ Item {
 
     function _standaloneAlignedXFor(width) {
         const popupGap = _standalonePopupGap();
-        const leftGap = _edgeClearance("left", popupGap, adjacentBarInfo.leftBar > 0 ? adjacentBarInfo.leftBar : 0);
-        const rightGap = _edgeClearance("right", popupGap, adjacentBarInfo.rightBar > 0 ? adjacentBarInfo.rightBar : 0);
+        const clear = _horizontalClearances(_edgeClearance("left", popupGap, Math.max(0, adjacentBarInfo.leftBar)), _edgeClearance("right", popupGap, Math.max(0, adjacentBarInfo.rightBar)), width);
+        const leftGap = clear.left;
+        const rightGap = clear.right;
 
         switch (effectiveBarPosition) {
         case SettingsData.Position.Left:
@@ -1235,17 +1254,13 @@ Item {
         }
     }
 
-    readonly property real _startGapX: {
-        if (!connected)
-            return _edgeClearance("left", _standalonePopupGap(), Math.max(0, adjacentBarInfo.leftBar));
-        return Math.max(_edgeGapFor("left", _popupGapValue()), adjacentBarClearance(adjacentBarInfo.leftBar));
+    readonly property var _horizontalGapX: {
+        const baseLeft = connected ? Math.max(_edgeGapFor("left", _popupGapValue()), adjacentBarClearance(adjacentBarInfo.leftBar)) : _edgeClearance("left", _standalonePopupGap(), Math.max(0, adjacentBarInfo.leftBar));
+        const baseRight = connected ? Math.max(_edgeGapFor("right", _popupGapValue()), adjacentBarClearance(adjacentBarInfo.rightBar)) : _edgeClearance("right", _standalonePopupGap(), Math.max(0, adjacentBarInfo.rightBar));
+        return _horizontalClearances(baseLeft, baseRight);
     }
-
-    readonly property real _endGapX: {
-        if (!connected)
-            return _edgeClearance("right", _standalonePopupGap(), Math.max(0, adjacentBarInfo.rightBar));
-        return Math.max(_edgeGapFor("right", _popupGapValue()), adjacentBarClearance(adjacentBarInfo.rightBar));
-    }
+    readonly property real _startGapX: _horizontalGapX.left
+    readonly property real _endGapX: _horizontalGapX.right
 
     readonly property real maxBodyWidth: Math.max(0, _maxBodyWidthFor(_startGapX, _endGapX, connected && usesConnectedSurfaceChrome ? connectedAnchorX : triggerX))
 
