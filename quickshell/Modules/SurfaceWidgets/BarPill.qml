@@ -41,9 +41,8 @@ Item {
     property bool isBottomBarEdge: false
     property real crossEdgeExtension: 0
     property string segmentRole: "solo"
-    property real splitOffset: 0
     property var splitOffsets: []
-    readonly property var splitBounds: splitOffsets.length > 0 ? splitOffsets : (splitOffset > 0 ? [splitOffset] : [])
+    readonly property var splitBounds: splitOffsets
     property bool splitJoined: true
     property real splitGap: BarMetrics.segmentGap
     property bool splitBlurPerSegment: false

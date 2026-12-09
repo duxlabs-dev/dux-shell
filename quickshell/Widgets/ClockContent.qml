@@ -17,7 +17,6 @@ Item {
     property color textColor: Theme.surfaceText
     property color dateColor: textColor
     property color separatorColor: Theme.outlineButton
-    property bool segmented: false
     property var locale: I18n.locale()
     property date date: systemClock.date
 
@@ -28,8 +27,6 @@ Item {
     readonly property var dateLines: vertical ? stackedDate() : [dateText]
     readonly property bool showTime: displayMode !== "date"
     readonly property bool showDate: displayMode !== "time"
-    readonly property bool split: segmented && !vertical && showTime && showDate
-    readonly property real splitOffset: split ? layout.x + separator.x + separator.width / 2 : 0
 
     implicitWidth: vertical ? availableWidth : layout.implicitWidth
     implicitHeight: layout.implicitHeight
@@ -109,7 +106,7 @@ Item {
         Item {
             id: separator
             visible: root.showTime && root.showDate
-            width: root.vertical ? root.availableWidth : (root.split ? Theme.groupedListGap : dot.implicitWidth)
+            width: root.vertical ? root.availableWidth : dot.implicitWidth
             height: root.vertical ? Theme.spacingM : root.fontSize
 
             DDivider {
@@ -121,7 +118,7 @@ Item {
 
             StyledText {
                 id: dot
-                visible: !root.vertical && !root.split
+                visible: !root.vertical
                 anchors.centerIn: parent
                 text: "•"
                 color: root.separatorColor

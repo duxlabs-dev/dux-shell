@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Common
-import qs.Modules.DBar
 import qs.Modules.Plugins
 import qs.Services
 import qs.DCommon.Widgets
@@ -37,7 +36,9 @@ BasePill {
     function refreshTimezoneOffsets() {
         const zones = [];
         for (let i = 0; i < tooltipTimezones.length; i++) {
-            const { timeZone } = TimezoneData.normalizeEntry(tooltipTimezones[i]);
+            const {
+                timeZone
+            } = TimezoneData.normalizeEntry(tooltipTimezones[i]);
             if (timeZone && timeZone !== "UTC" && zones.indexOf(timeZone) === -1)
                 zones.push(timeZone);
         }
@@ -78,7 +79,10 @@ BasePill {
         const entries = [];
         const localOffsetMins = -date.getTimezoneOffset();
         for (let i = 0; i < timezones.length; i++) {
-            const { timeZone, label: rawLabel } = TimezoneData.normalizeEntry(timezones[i]);
+            const {
+                timeZone,
+                label: rawLabel
+            } = TimezoneData.normalizeEntry(timezones[i]);
             if (!timeZone)
                 continue;
             const offsetMins = timeZone === "UTC" ? 0 : offsets[timeZone];
@@ -151,12 +155,6 @@ BasePill {
             implicitWidth: root.isVerticalOrientation ? root.contentThickness : layout.implicitWidth
             implicitHeight: root.isVerticalOrientation ? layout.implicitHeight : root.contentThickness
 
-            Binding {
-                target: root
-                property: "splitOffset"
-                value: clock.split ? root.horizontalPadding + layout.x + clock.x + clock.splitOffset : 0
-            }
-
             Grid {
                 id: layout
                 anchors.centerIn: parent
@@ -168,7 +166,6 @@ BasePill {
                 ClockContent {
                     id: clock
                     vertical: root.isVerticalOrientation
-                    segmented: root.surfaceContext?.kind !== "dock" && BarMetrics.widgetStyle(root.barConfig) === "segments" && !root.noBackground
                     displayMode: SettingsData.widgetOption("clock", root.widgetData, "clockCompactMode") ? "time" : "both"
                     dateFirst: root.widgetData?.clockDateOrder === "dateFirst"
                     showTimezone: SettingsData.widgetOption("clock", root.widgetData, "clockShowTimezone")
