@@ -1981,6 +1981,8 @@ Item {
                         visible: !root._fluidMotionActive
                         radius: Theme.windowRadius
                         color: Theme.readableSurface
+                        border.color: BlurService.borderColor
+                        border.width: BlurService.borderWidth
                     }
                 }
 
@@ -1992,7 +1994,7 @@ Item {
                     y: chrome.chromeY
                     opacity: chrome.chromeOpacity
                     scale: chrome.chromeScale
-                    visible: contentWrapper.visible
+                    visible: root._fluidMotionActive && contentWrapper.visible
                     radius: Theme.windowRadius
                     color: "transparent"
                     border.color: BlurService.borderColor

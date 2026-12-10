@@ -277,6 +277,7 @@ Item {
                 hoverMargin: DashMetrics.gridGap / 2
                 hideOutside: true
                 activeFocusOnTab: root.editMode
+                raised: dragging || resizing || selected
 
                 onClicked: if (root.panelOptions)
                     root.selectWidget(widget.id)

@@ -335,7 +335,7 @@ FocusScope {
 
             anchors.fill: parent
             anchors.margins: PopoutMetrics.panelChromeInset - contentInset
-            z: 2
+            z: -1
             visible: root.editMode
             edgeResize: true
             removable: false
