@@ -1908,9 +1908,9 @@ Item {
                 clip: active
                 visible: active
                 x: contentContainer.barLeft ? 0 : -pad
-                y: contentContainer.barTop ? -root.topOverflow : -pad
+                y: -root.topOverflow - (contentContainer.barTop ? 0 : pad)
                 width: chrome.width + (contentContainer.barLeft || contentContainer.barRight ? pad : pad * 2)
-                height: chrome.height + (contentContainer.barTop ? root.topOverflow + pad : (contentContainer.barBottom ? root.bottomOverflow + pad : pad * 2))
+                height: chrome.height + root.topOverflow + root.bottomOverflow + (contentContainer.barTop || contentContainer.barBottom ? pad : pad * 2)
 
                 Item {
                     id: shadowOrigin
