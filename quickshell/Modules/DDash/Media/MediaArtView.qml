@@ -14,7 +14,7 @@ Item {
     property bool showLyrics: true
     property bool holdArt: false
 
-    readonly property bool lyricsOpen: root.showLyrics && root.player.lyricsOpen && root.player.live
+    readonly property bool lyricsOpen: root.showLyrics && root.player.lyricsOpen
     readonly property bool lyricsReady: !LyricsService.controller.pending
     // The art stays up while lyrics first load, with the overlay's indicator on top. Once they have
     // shown, a reload on a track change keeps their place rather than flashing the art back in.
