@@ -1848,7 +1848,7 @@ Item {
             readonly property real clampedAnimX: Math.max(-width, Math.min(contentContainer.animX, width))
             readonly property real clampedAnimY: Math.max(-height, Math.min(contentContainer.animY, height))
             readonly property real revealWidth: {
-                if (!root.directionalRevealActive)
+                if (!root.directionalRevealActive || clampedAnimX === 0)
                     return width;
                 if (contentContainer.barLeft)
                     return Theme.snap(Math.max(0, width + clampedAnimX), root.dpr);
@@ -1857,7 +1857,7 @@ Item {
                 return width;
             }
             readonly property real revealHeight: {
-                if (!root.directionalRevealActive)
+                if (!root.directionalRevealActive || clampedAnimY === 0)
                     return height;
                 if (contentContainer.barTop)
                     return Theme.snap(Math.max(0, height + clampedAnimY), root.dpr);
