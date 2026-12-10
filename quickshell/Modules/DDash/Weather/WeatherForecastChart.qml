@@ -127,7 +127,7 @@ Item {
 
                 StyledText {
                     width: parent.width
-                    text: WeatherService.formatTemp(root.daily ? column.modelData.tempMax : column.modelData.temp) ?? "--"
+                    text: (root.daily ? WeatherService.formatTempPair(column.modelData.tempMax, column.modelData.tempMaxF) : WeatherService.formatTempPair(column.modelData.temp, column.modelData.tempF)) ?? "--"
                     font.pixelSize: Theme.fontSizeSmall
                     font.weight: Theme.fontWeightMedium
                     color: column.current ? Theme.primary : Theme.surfaceText
@@ -190,7 +190,7 @@ Item {
                     }
 
                     StyledText {
-                        text: root.daily ? (WeatherService.formatTemp(footerColumn.modelData.tempMin) ?? "--") : (WeatherService.formatPercent(footerColumn.modelData.precipitationProbability) ?? "--")
+                        text: root.daily ? (WeatherService.formatTempPair(footerColumn.modelData.tempMin, footerColumn.modelData.tempMinF) ?? "--") : (WeatherService.formatPercent(footerColumn.modelData.precipitationProbability) ?? "--")
                         font.pixelSize: Theme.fontSizeSmall
                         font.weight: footerColumn.index === root.nowIndex ? Theme.fontWeightBold : Theme.fontWeightMedium
                         color: footerColumn.index === root.nowIndex ? Theme.primary : Theme.onSurfaceVariant
