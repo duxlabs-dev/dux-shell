@@ -591,33 +591,6 @@ Singleton {
     property var dashTabs: Spec.SPEC.dashTabs.def
     onDashTabsChanged: saveSettings()
 
-    readonly property var _dashCardsDefault: [
-        {
-            "id": "clock",
-            "w": 2,
-            "h": 1
-        },
-        {
-            "id": "weather",
-            "w": 1,
-            "h": 1
-        },
-        {
-            "id": "notifications",
-            "w": 3,
-            "h": 5
-        },
-        {
-            "id": "calendar",
-            "w": 3,
-            "h": 3
-        },
-        {
-            "id": "media",
-            "w": 3,
-            "h": 1
-        }
-    ]
     property var dashCards: Spec.SPEC.dashCards.def
     onDashCardsChanged: saveSettings()
     property var dashOptions: Spec.SPEC.dashOptions.def
@@ -706,11 +679,7 @@ Singleton {
     }
 
     function resetDashCards() {
-        dashCards = _dashCardsDefault.map(c => ({
-                    "id": c.id,
-                    "w": c.w,
-                    "h": c.h
-                }));
+        dashCards = SpecUtil.cloneDef(Spec.SPEC.dashCards.def);
         const options = Object.assign({}, dashOptions);
         delete options.overview;
         dashOptions = options;
@@ -968,6 +937,7 @@ Singleton {
     property bool lockScreenBlurInactiveBackground: Spec.SPEC.lockScreenBlurInactiveBackground.def
     property int lockScreenBlurStrength: Spec.SPEC.lockScreenBlurStrength.def
     property int lockScreenScrimOpacity: Spec.SPEC.lockScreenScrimOpacity.def
+    property bool lockScreenAnimations: Spec.SPEC.lockScreenAnimations.def
     property bool lockScreenVideoEnabled: Spec.SPEC.lockScreenVideoEnabled.def
     property string lockScreenVideoPath: Spec.SPEC.lockScreenVideoPath.def
     property bool lockScreenVideoCycling: Spec.SPEC.lockScreenVideoCycling.def
@@ -1097,6 +1067,10 @@ Singleton {
             return islandSetting(bc, "islandRouteDash");
         }
         return islandDefaultsFor(bc)[key];
+    }
+
+    function islandPillsFloat(bc) {
+        return bc?.island === true && !islandSetting(bc, "islandSatelliteBackground");
     }
 
     function islandSatelliteTransparency(bc) {
@@ -2969,9 +2943,11 @@ Singleton {
     }
 
     function barWidgetTransparency(config) {
-        if (config?.widgetFollowInterfaceStyle !== false)
-            return Theme.foregroundAlpha;
-        return config?.widgetTransparency ?? 1.0;
+        if (config?.widgetFollowInterfaceStyle === false)
+            return config?.widgetTransparency ?? 1.0;
+        if (islandPillsFloat(config))
+            return barTransparency(config);
+        return Theme.foregroundAlpha;
     }
 
     function barSurfaceColor(config) {

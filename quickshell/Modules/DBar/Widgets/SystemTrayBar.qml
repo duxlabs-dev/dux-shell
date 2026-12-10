@@ -503,7 +503,6 @@ BasePill {
 
                     Item {
                         required property string modelData
-                        required property int index
                         width: root.isVerticalOrientation ? root.barThickness : root.trayItemSize
                         height: root.isVerticalOrientation ? root.trayItemSize : root.barThickness
 
@@ -513,8 +512,6 @@ BasePill {
                             anchors.centerIn: parent
                             style: BarMetrics.widgetStyle(root.barConfig)
                             vertical: root.isVerticalOrientation
-                            joinedStart: style === "segments" && index > 0
-                            joinedEnd: style === "segments" && index < 2
                             color: "transparent"
 
                             DIcon {
@@ -750,10 +747,6 @@ BasePill {
                 }
             }
 
-            readonly property int groupCount: root.displayedMainBarItems.length
-            readonly property bool reversedRow: !root.isVerticalOrientation && root.reverseInlineHorizontal
-            readonly property bool atStart: reversedRow ? index === groupCount - 1 : index === 0
-            readonly property bool atEnd: reversedRow ? index === 0 : index === groupCount - 1
             BarPillSurface {
                 id: visualContent
                 width: root.trayItemSize
@@ -761,8 +754,6 @@ BasePill {
                 anchors.centerIn: parent
                 style: BarMetrics.widgetStyle(root.barConfig)
                 vertical: root.isVerticalOrientation
-                joinedStart: style === "segments" && !delegateRoot.atStart
-                joinedEnd: style === "segments" && !delegateRoot.atEnd
                 pressed: trayItemArea.pressed
                 color: Theme.withAlpha(Theme.onSurface, trayItemArea.pressed ? Theme.stateLayerPressed : trayItemArea.containsMouse ? Theme.stateLayerHover : 0)
                 border.width: dragHandler.dragging ? Theme.outlineWidthFocused : 0

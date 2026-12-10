@@ -9471,6 +9471,28 @@
     "icon": "tune"
   },
   {
+    "section": "lockScreenAnimations",
+    "label": "Animations",
+    "tabIndex": 11,
+    "category": "Lock screen",
+    "keywords": [
+      "animate",
+      "animation",
+      "animations",
+      "fade",
+      "lock",
+      "lockscreen",
+      "login",
+      "motion",
+      "password",
+      "screen",
+      "security",
+      "transition",
+      "unlock"
+    ],
+    "parentLabel": "Security"
+  },
+  {
     "section": "lockAppearance",
     "label": "Appearance",
     "tabIndex": 11,
@@ -9617,17 +9639,18 @@
     "tabIndex": 11,
     "category": "Lock screen",
     "keywords": [
+      "animation",
       "behavior",
-      "display",
-      "dpms",
+      "fade",
       "lock",
       "lockscreen",
       "login",
-      "monitor",
+      "motion",
       "password",
-      "power",
       "screen",
-      "security"
+      "security",
+      "transition",
+      "unlock"
     ],
     "parentLabel": "Security",
     "icon": "lock"

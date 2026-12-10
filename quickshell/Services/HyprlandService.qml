@@ -113,8 +113,21 @@ Singleton {
         });
     }
 
+    // layersIn would tween the unlock curtain in while the desktop shows through it.
+    property bool lockCurtainAnimationExempt: false
+
+    function exemptLockCurtainFromAnimation() {
+        lockCurtainAnimationExempt = false;
+        if (!CompositorService.isHyprland)
+            return;
+        Proc.runCommand("hypr-lock-curtain-rule", ["hyprctl", "eval", 'hl.layer_rule({ match = { namespace = "^dms:lock-curtain$" }, no_anim = true })'], (output, exitCode) => {
+            lockCurtainAnimationExempt = exitCode === 0 && output.trim() === "ok";
+        });
+    }
+
     Component.onCompleted: {
         if (CompositorService.isHyprland) {
+            exemptLockCurtainFromAnimation();
             refreshFollowMouse();
             refreshWorkspaceRules();
             refreshLuaConfigStatus();
@@ -153,6 +166,7 @@ Singleton {
     Connections {
         target: CompositorService
         function onIsHyprlandChanged() {
+            exemptLockCurtainFromAnimation();
             if (CompositorService.isHyprland) {
                 refreshFollowMouse();
                 refreshLuaConfigStatus();

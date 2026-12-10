@@ -164,6 +164,7 @@ Singleton {
     }
     readonly property bool supportsSmartDock: isNiri || isHyprland || isMango
     readonly property bool supportsNativeOverview: isNiri
+    readonly property bool supportsUnlockCurtain: isNiri || isSway || isLabwc || (isHyprland && HyprlandService.lockCurtainAnimationExempt)
     readonly property bool supportsPointerConfig: isNiri || isHyprland || isMango
     readonly property bool supportsInputConfig: isNiri || isHyprland || isMango
 
@@ -477,8 +478,10 @@ Singleton {
 
         function onRawEvent(event) {
             if (event.name === "monitoraddedv2" || event.name === "monitorremoved" || event.name === "configreloaded") {
-                if (event.name === "configreloaded")
+                if (event.name === "configreloaded") {
                     HyprlandService.refreshFollowMouse();
+                    HyprlandService.exemptLockCurtainFromAnimation();
+                }
                 root.refreshHyprlandMonitorLayout();
                 return;
             }

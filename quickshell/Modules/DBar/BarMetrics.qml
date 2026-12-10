@@ -117,8 +117,22 @@ Singleton {
         return Theme.windowRadius;
     }
 
+    function islandSurface(barConfig) {
+        if (SettingsData.islandSetting(barConfig, "islandHighContrast"))
+            return Theme.highContrastSurface;
+        switch (SettingsData.islandSetting(barConfig, "islandPalette")) {
+        case "bright":
+            return Theme.surfaceBright;
+        case "dim":
+            return Theme.surfaceDim;
+        }
+        return SettingsData.barSurfaceColor(barConfig);
+    }
+
     function widgetFill(barConfig) {
         const transparency = SettingsData.barWidgetTransparency(barConfig);
+        if (SettingsData.widgetBackgroundColor === "default" && SettingsData.islandPillsFloat(barConfig))
+            return Theme.withAlpha(islandSurface(barConfig), transparency);
         return Theme.widgetBackgroundHasAlpha ? Theme.blendAlpha(Theme.widgetBaseBackgroundColor, transparency) : Theme.withAlpha(Theme.widgetBaseBackgroundColor, transparency);
     }
 

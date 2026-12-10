@@ -52,10 +52,7 @@ Item {
             return islandHost.surfaceColor;
         if (!isIsland)
             return Theme.hostSurface;
-        if (SettingsData.islandSetting(barConfig, "islandHighContrast"))
-            return Theme.highContrastSurface;
-        const palette = SettingsData.islandSetting(barConfig, "islandPalette");
-        return palette === "bright" ? Theme.surfaceBright : palette === "dim" ? Theme.surfaceDim : _hostSurface;
+        return BarMetrics.islandSurface(barConfig);
     }
     readonly property real islandSatelliteOpacity: isIsland ? SettingsData.islandSatelliteTransparency(barConfig) : 1
     readonly property real islandChromePad: isIsland ? Theme.snap((barConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault) + Theme.spacingXS, _dpr) : 0

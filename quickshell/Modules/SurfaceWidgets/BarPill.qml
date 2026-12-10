@@ -110,7 +110,7 @@ Item {
         return BarMetrics.widgetFill(barConfig);
     }
     property color fillColor: defaultFillColor
-    readonly property bool shadowEnabled: barConfig?.island === true && !SettingsData.islandSetting(barConfig, "islandSatelliteBackground") && !noBackground && fillColor.a > 0 && Theme.elevationEnabled && SettingsData.barElevationEnabled
+    readonly property bool shadowEnabled: SettingsData.islandPillsFloat(barConfig) && !noBackground && fillColor.a > 0 && Theme.elevationEnabled && SettingsData.barElevationEnabled
     readonly property string autoBarShadowDirection: axis?.edge ?? "top"
     readonly property string effectiveShadowDirection: Theme.elevationLightDirection === "autoBar" ? autoBarShadowDirection : Theme.elevationLightDirection
 

@@ -490,6 +490,14 @@ Item {
                 title: I18n.tr("Behavior")
                 settingKey: "lockBehavior"
                 SettingsToggleRow {
+                    settingKey: "lockScreenAnimations"
+                    tags: ["lock", "unlock", "screen", "animation", "transition", "fade", "motion"]
+                    text: I18n.tr("Animations")
+                    checked: SettingsData.lockScreenAnimations
+                    onToggled: checked => SettingsData.set("lockScreenAnimations", checked)
+                }
+
+                SettingsToggleRow {
                     settingKey: "lockScreenPowerOffMonitorsOnLock"
                     tags: ["lock", "screen", "monitor", "display", "dpms", "power"]
                     text: I18n.tr("Power off displays on lock")

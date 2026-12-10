@@ -1073,27 +1073,37 @@ var LOCAL_SPEC = {
             {
                 id: "clock",
                 w: 2,
-                h: 1
+                h: 1,
+                col: 0,
+                row: 0
             },
             {
                 id: "weather",
                 w: 1,
-                h: 1
+                h: 1,
+                col: 2,
+                row: 0
             },
             {
                 id: "notifications",
                 w: 3,
-                h: 5
+                h: 5,
+                col: 3,
+                row: 0
             },
             {
                 id: "calendar",
                 w: 3,
-                h: 3
+                h: 3,
+                col: 0,
+                row: 1
             },
             {
                 id: "media",
                 w: 3,
-                h: 1
+                h: 1,
+                col: 0,
+                row: 4
             }
         ]
     },
@@ -1609,6 +1619,9 @@ var LOCAL_SPEC = {
     },
     lockScreenScrimOpacity: {
         def: 40
+    },
+    lockScreenAnimations: {
+        def: true
     },
     lockScreenVideoEnabled: {
         def: false
