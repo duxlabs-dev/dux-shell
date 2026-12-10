@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.Common
 import qs.Widgets
 
 PanelWindow {
@@ -37,15 +36,7 @@ PanelWindow {
 
     Item {
         anchors.fill: parent
-        opacity: liftGate.ready ? 0 : 1
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theme.expressiveDurations.expressiveSlowEffects
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.expressiveCurves.expressiveSlowEffects
-            }
-        }
+        opacity: fade.cover
 
         Rectangle {
             anchors.fill: parent
@@ -67,6 +58,11 @@ PanelWindow {
         SurfaceFrameGate {
             id: liftGate
             surfaceVisible: root.lifted
+        }
+
+        LockFade {
+            id: fade
+            running: liftGate.ready
         }
     }
 }

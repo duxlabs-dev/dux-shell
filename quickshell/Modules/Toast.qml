@@ -99,6 +99,8 @@ DIdleSurface {
         }
         color: "transparent"
         radius: Theme.windowRadius
+        border.color: BlurService.standaloneBorderColor
+        border.width: BlurService.standaloneBorderWidth
         opacity: presented ? 1 : 0
 
         Column {

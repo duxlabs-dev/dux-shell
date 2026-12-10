@@ -164,6 +164,8 @@ Singleton {
     }
     readonly property bool supportsSmartDock: isNiri || isHyprland || isMango
     readonly property bool supportsNativeOverview: isNiri
+    // sway blanks the outputs between the lock request and the lock surface, so the desktop picture would flash back in.
+    readonly property bool supportsLockEntrance: !isSway && !isScroll
     readonly property bool supportsUnlockCurtain: isNiri || isSway || isLabwc || (isHyprland && HyprlandService.lockCurtainAnimationExempt)
     readonly property bool supportsPointerConfig: isNiri || isHyprland || isMango
     readonly property bool supportsInputConfig: isNiri || isHyprland || isMango

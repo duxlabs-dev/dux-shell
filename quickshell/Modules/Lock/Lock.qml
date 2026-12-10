@@ -24,9 +24,16 @@ Scope {
     }
 
     onShouldLockChanged: {
+        sharedPasswordBuffer = "";
         inputRevealed = false;
         IdleService.isShellLocked = shouldLock;
-        if (shouldLock || !releasing)
+        if (shouldLock) {
+            if (capturing)
+                abandonCapture();
+            return;
+        }
+        entranceFrames = ({});
+        if (!releasing)
             return;
         releaseDeadline.stop();
         releasing = false;
@@ -51,6 +58,38 @@ Scope {
     property bool curtainLifted: false
     property bool curtainTooSlow: false
     readonly property bool curtainUsable: SettingsData.lockScreenAnimations && sessionLock.secure && !curtainTooSlow && !Theme.reduceMotion && !IdleService.monitorsOff && CompositorService.supportsUnlockCurtain
+
+    property bool capturing: false
+    property var entranceFrames: ({})
+    property bool entranceTooSlow: false
+    readonly property bool entranceUsable: SettingsData.lockScreenAnimations && !entranceTooSlow && !Theme.reduceMotion && !IdleService.monitorsOff && CompositorService.supportsLockEntrance
+
+    function abandonCapture() {
+        captureDeadline.stop();
+        capturing = false;
+        entranceFrames = ({});
+    }
+
+    function entranceFrameCaptured(screenName, grab) {
+        if (!capturing)
+            return;
+        entranceFrames = Object.assign({}, entranceFrames, {
+            [screenName]: grab
+        });
+        if (Object.keys(entranceFrames).length < Quickshell.screens.length)
+            return;
+        captureDeadline.stop();
+        capturing = false;
+        lock();
+        if (!shouldLock)
+            entranceFrames = ({});
+    }
+
+    function dropEntranceFrame(screenName) {
+        const frames = Object.assign({}, entranceFrames);
+        delete frames[screenName];
+        entranceFrames = frames;
+    }
 
     function dropCurtains() {
         curtainLifetime.stop();
@@ -105,6 +144,7 @@ Scope {
         releaseDeadline.stop();
         releasing = false;
         dropCurtains();
+        sharedPasswordBuffer = "";
         sharedPam.resetAuthFlows();
     }
 
@@ -229,6 +269,8 @@ Scope {
     }
 
     function lock() {
+        if (capturing)
+            abandonCapture();
         if (SettingsData.customPowerActionLock?.length > 0) {
             spawnCustomLocker();
             return;
@@ -288,7 +330,14 @@ Scope {
     }
 
     function activate() {
-        lock();
+        if (capturing)
+            return;
+        if (!entranceUsable || shouldLock || pendingLock || releasing || SettingsData.customPowerActionLock?.length > 0) {
+            lock();
+            return;
+        }
+        capturing = true;
+        captureDeadline.restart();
     }
 
     Connections {
@@ -345,6 +394,10 @@ Scope {
 
         function onLockRequested() {
             lock();
+        }
+
+        function onInteractiveLockRequested() {
+            activate();
         }
 
         function onMonitorsOffChanged() {
@@ -463,6 +516,25 @@ Scope {
                     }
                 }
             }
+
+            LockEntrance {
+                anchors.fill: parent
+                picture: root.entranceFrames[lockSurface.currentScreenName]?.url ?? ""
+                onFinished: root.dropEntranceFrame(lockSurface.currentScreenName)
+            }
+        }
+    }
+
+    Variants {
+        model: root.capturing ? Quickshell.screens : []
+
+        LockCapture {
+            id: capture
+
+            required property var modelData
+
+            screen: modelData
+            onCaptured: grab => root.entranceFrameCaptured(capture.modelData.name, grab)
         }
     }
 
@@ -524,7 +596,7 @@ Scope {
         target: "lock"
 
         function lock() {
-            root.lock();
+            root.activate();
         }
 
         function lockAndOutputsOff() {
@@ -591,6 +663,16 @@ Scope {
     }
 
     Timer {
+        id: captureDeadline
+        interval: Timing.settle
+        onTriggered: {
+            root.log.info("Lock entrance capture missed its deadline, locking without it from now on");
+            root.entranceTooSlow = true;
+            root.lock();
+        }
+    }
+
+    Timer {
         id: releaseDeadline
         interval: Timing.settle
         onTriggered: {
@@ -602,7 +684,7 @@ Scope {
 
     Timer {
         id: curtainLifetime
-        interval: Theme.expressiveDurations.expressiveSlowEffects + Timing.settleShort
+        interval: Theme.expressiveDurations.expressiveFastEffects + Timing.settle
         onTriggered: root.dropCurtains()
     }
 
