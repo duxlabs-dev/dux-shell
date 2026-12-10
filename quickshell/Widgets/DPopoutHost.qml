@@ -1867,6 +1867,12 @@ Item {
             }
             readonly property real revealX: root.directionalRevealActive && contentContainer.barRight ? Theme.snap(width - revealWidth, root.dpr) : 0
             readonly property real revealY: root.directionalRevealActive && contentContainer.barBottom ? Theme.snap(height - revealHeight, root.dpr) : 0
+            readonly property real chromeWidth: root._fluidMotionActive ? fluidBody.width : width
+            readonly property real chromeHeight: (root._fluidMotionActive ? fluidBody.height : height) + root.topOverflow + root.bottomOverflow
+            readonly property real chromeX: root._fluidMotionActive ? fluidBody.x : contentTranslation.x
+            readonly property real chromeY: (root._fluidMotionActive ? fluidBody.y : contentTranslation.y) - root.topOverflow
+            readonly property real chromeOpacity: root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : contentWrapper.publishedOpacity
+            readonly property real chromeScale: root._fluidMotionActive ? 1 : contentWrapper.scale
 
             WindowBlur {
                 id: popoutBlur
@@ -1892,6 +1898,27 @@ Item {
                 clipHeight: root.shouldBeVisible ? (root._fluidMotionActive ? chrome.fluidBody.height : chrome.revealHeight) + root.topOverflow + root.bottomOverflow : 0
             }
 
+            Item {
+                id: shadowClip
+
+                readonly property bool active: root.directionalRevealActive && !root._fluidMotionActive
+                readonly property real pad: Theme.elevationRenderPadding(root.shadowLevel, root.effectiveShadowDirection, root.shadowFallbackOffset, Theme.spacingL, Theme.spacingL)
+
+                z: -1
+                clip: active
+                visible: active
+                x: contentContainer.barLeft ? 0 : -pad
+                y: -root.topOverflow - (contentContainer.barTop ? 0 : pad)
+                width: chrome.width + (contentContainer.barLeft || contentContainer.barRight ? pad : pad * 2)
+                height: chrome.height + root.topOverflow + root.bottomOverflow + (contentContainer.barTop || contentContainer.barBottom ? pad : pad * 2)
+
+                Item {
+                    id: shadowOrigin
+                    x: -shadowClip.x
+                    y: -shadowClip.y
+                }
+            }
+
             SurfaceContentClip {
                 id: contentClip
 
@@ -1910,14 +1937,14 @@ Item {
 
                 // Covers overflow chrome so the shadow and border don't cross the seam.
                 ElevationShadow {
-                    parent: root._fluidMotionActive ? chrome : contentClip.contentItem
+                    parent: root._fluidMotionActive ? chrome : (root.directionalRevealActive ? shadowOrigin : contentClip.contentItem)
                     z: root._fluidMotionActive ? -1 : 0
-                    width: root._fluidMotionActive ? chrome.fluidBody.width : chrome.width
-                    height: (root._fluidMotionActive ? chrome.fluidBody.height : chrome.height) + root.topOverflow + root.bottomOverflow
-                    opacity: root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : contentWrapper.publishedOpacity
-                    scale: root.directionalRevealActive ? 1 : contentWrapper.scale
-                    x: root._fluidMotionActive ? chrome.fluidBody.x : (root.directionalRevealActive ? 0 : contentTranslation.x)
-                    y: (root._fluidMotionActive ? chrome.fluidBody.y : (root.directionalRevealActive ? 0 : contentTranslation.y)) - root.topOverflow
+                    width: chrome.chromeWidth
+                    height: chrome.chromeHeight
+                    opacity: chrome.chromeOpacity
+                    scale: chrome.chromeScale
+                    x: chrome.chromeX
+                    y: chrome.chromeY
                     level: root.shadowLevel
                     direction: root.effectiveShadowDirection
                     fallbackOffset: root.shadowFallbackOffset
@@ -1959,12 +1986,12 @@ Item {
 
                 Rectangle {
                     parent: root._fluidMotionActive ? chrome : contentClip.contentItem
-                    width: root._fluidMotionActive ? chrome.fluidBody.width : chrome.width
-                    height: (root._fluidMotionActive ? chrome.fluidBody.height : chrome.height) + root.topOverflow + root.bottomOverflow
-                    x: root._fluidMotionActive ? chrome.fluidBody.x : (root.directionalRevealActive ? 0 : contentTranslation.x)
-                    y: (root._fluidMotionActive ? chrome.fluidBody.y : (root.directionalRevealActive ? 0 : contentTranslation.y)) - root.topOverflow
-                    opacity: root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : contentWrapper.publishedOpacity
-                    scale: root.directionalRevealActive ? 1 : contentWrapper.scale
+                    width: chrome.chromeWidth
+                    height: chrome.chromeHeight
+                    x: chrome.chromeX
+                    y: chrome.chromeY
+                    opacity: chrome.chromeOpacity
+                    scale: chrome.chromeScale
                     visible: contentWrapper.visible
                     radius: Theme.windowRadius
                     color: "transparent"
