@@ -335,7 +335,7 @@ FocusScope {
 
             anchors.fill: parent
             anchors.margins: PopoutMetrics.panelChromeInset - contentInset
-            z: 2
+            z: -1
             visible: root.editMode
             edgeResize: true
             removable: false
@@ -344,11 +344,30 @@ FocusScope {
             iconSize: PopoutMetrics.chromeIconSize
             resizing: root.panelResizer.resizing
             atDefault: root.panelColumns === DashMetrics.defaultGridColumns && root.panelRows === DashMetrics.defaultPanelRows(root.entryId, root.contentRows)
-            sizeText: root.panelColumns + "×" + root.panelRows
+            sizeText: ""
             onResizeStarted: (px, py, signX) => root.panelResizer.begin(px, py, signX)
             onResizeMoved: (px, py) => root.panelResizer.move(px, py)
             onResizeEnded: root.panelResizer.end()
             onResizeCanceled: root.panelResizer.cancel()
+        }
+
+        Rectangle {
+            anchors.centerIn: panelChrome
+            z: 1
+            width: panelSizeLabel.implicitWidth + Theme.spacingM * 2
+            height: PopoutMetrics.chromeButtonSize
+            radius: Theme.fullRadius(width, height)
+            color: panelChrome.atDefault ? Theme.primary : Theme.chipSurface
+            visible: root.editMode && root.panelResizer.resizing
+
+            StyledText {
+                id: panelSizeLabel
+                anchors.centerIn: parent
+                text: root.panelColumns + "×" + root.panelRows
+                font.pixelSize: Theme.fontSizeMedium
+                font.weight: Theme.fontWeightMedium
+                color: panelChrome.atDefault ? Theme.onPrimary : Theme.surfaceText
+            }
         }
 
         DSpinner {

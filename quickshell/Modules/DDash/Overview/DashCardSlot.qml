@@ -23,6 +23,7 @@ DEditableGridSlot {
     hideOutside: true
     activeFocusOnTab: grid.editMode
     readonly property bool selected: grid.editSession?.isSelected(cardId, cardId, instanceId) ?? false
+    raised: dragging || resizing || selected
 
     readonly property bool hasOptions: DashRegistry.hasOptions(cardId) || !!entry?.card?.settingsPage
 

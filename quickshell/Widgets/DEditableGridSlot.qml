@@ -87,7 +87,7 @@ Item {
     visible: slot !== null
     width: slot ? slot.w : 0
     height: slot ? slot.h : 0
-    z: raised ? 2 : hoverTracker.hovered ? 1 : 0
+    z: dragging || resizing ? 3 : raised ? 2 : hoverTracker.hovered ? 1 : 0
     opacity: hideOutside && dragging && grid.heldOutside ? 0 : 1
 
     Behavior on opacity {
