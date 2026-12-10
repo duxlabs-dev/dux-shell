@@ -131,7 +131,7 @@ Item {
     }
 
     function expandedOpacity(activity) {
-        const incoming = root.renderedActivity === activity ? root.activityFade * root.expandedFade : 0;
+        const incoming = (root.expanded || root.outgoingActivity === "") && root.renderedActivity === activity ? root.activityFade * root.expandedFade : 0;
         const outgoing = root.outgoingActivity === activity ? (1 - root.activityFade) * root.outgoingExpandedFade : 0;
         return Math.max(incoming, outgoing);
     }
@@ -311,7 +311,7 @@ Item {
         id: mediaExpandedLoader
 
         activity: "media"
-        active: root.mediaSurfaceActive && (root.expanded || root.expandedFade > 0)
+        active: root.mediaSurfaceActive && (root.expanded || (root.expandedFade > 0 && (root.outgoingActivity === "media" || root.outgoingActivity === "")))
         asynchronous: false
         sourceComponent: root.mediaExpandedComponent
     }
