@@ -173,7 +173,8 @@ FocusScope {
             bottomRightRadius: surfaceBottomRightRadius
         })
     onShapeTargetChanged: surfaceMotion.setTarget(shapeTarget)
-    readonly property bool motionRunning: surfaceMotion.running || slideXSpring.running || slideYSpring.running
+    readonly property bool slideRunning: slideXSpring.running || slideYSpring.running
+    readonly property bool motionRunning: surfaceMotion.running || slideRunning
     VectorSpringMotion {
         id: surfaceMotion
         enabled: dock.visible
@@ -265,8 +266,8 @@ FocusScope {
             dockLease.release();
             dockLease.dockId = currentDockId;
         }
-        const presented = dock.geometryReady && (hostWindow?.visible ?? true) && (dock.reveal || slideXSpring.running || slideYSpring.running) && dock.hasApps;
-        const phase = !presented ? "hidden" : ((!dock.reveal && (slideXSpring.running || slideYSpring.running)) ? "closing" : ((slideXSpring.running || slideYSpring.running) ? "opening" : "open"));
+        const presented = dock.geometryReady && (hostWindow?.visible ?? true) && (dock.reveal || dock.slideRunning) && dock.hasApps;
+        const phase = !presented ? "hidden" : ((!dock.reveal && dock.slideRunning) ? "closing" : (dock.slideRunning ? "opening" : "open"));
         const bodyX = dock._dockWindowOriginX() + dockBackground.x + dockContainer.x + dockMouseArea.x + dockCore.x;
         const bodyY = dock._dockWindowOriginY() + dockBackground.y + dockContainer.y + dockMouseArea.y + dockCore.y;
         const bodyW = dock.hasApps ? dockBackground.width : 0;
@@ -326,20 +327,14 @@ FocusScope {
     }
 
     DeferredAction {
-        id: dockSlideSync
-        enabled: dock.usesConnectedFrameChrome
-        onTriggered: dock._syncDockSlide()
-    }
-
-    function _queueSlideSync() {
-        if (!dock.usesConnectedFrameChrome)
-            return;
-        dockSlideSync.schedule();
-    }
-
-    DeferredAction {
         id: dockChromeSync
         onTriggered: dock._syncDockChromeState()
+    }
+
+    onSlideRunningChanged: {
+        dock._syncDockChromeState();
+        if (!slideRunning)
+            dock.showTooltipForHoveredButton();
     }
 
     readonly property var slideSpringParams: Theme.springPreset(dock.usesConnectedFrameChrome ? "defaultSpatial" : "fastSpatial")
@@ -351,13 +346,6 @@ FocusScope {
         stiffness: dock.slideSpringParams.stiffness
         damping: dock.slideSpringParams.damping
         value: dockSlide.targetX
-
-        onRunningChanged: {
-            if (running)
-                return;
-            dock._syncDockChromeState();
-            dock.showTooltipForHoveredButton();
-        }
     }
 
     SpringMotion {
@@ -367,13 +355,6 @@ FocusScope {
         stiffness: dock.slideSpringParams.stiffness
         damping: dock.slideSpringParams.damping
         value: dockSlide.targetY
-
-        onRunningChanged: {
-            if (running)
-                return;
-            dock._syncDockChromeState();
-            dock.showTooltipForHoveredButton();
-        }
     }
 
     property bool contextMenuOpen: !!(widgetStrip.interactionActive || (dock.contextMenu && dock.contextMenu.visible && dock.contextMenu.surfaceContext?.host === dock) || (dock.trashContextMenu && dock.trashContextMenu.visible && dock.trashContextMenu.surfaceContext?.host === dock))
@@ -457,7 +438,6 @@ FocusScope {
     Component.onCompleted: dockChromeSync.schedule()
     Component.onDestruction: {
         dockChromeSync.cancel();
-        dockSlideSync.cancel();
         dockLease.release();
     }
 
@@ -465,7 +445,7 @@ FocusScope {
     onRevealChanged: {
         if (!reveal)
             editMode = false;
-        dock._syncDockChromeState();
+        dockChromeSync.schedule();
         if (!reveal) {
             dockTooltip.hide();
             return;
@@ -501,7 +481,6 @@ FocusScope {
     readonly property bool settingsConnectedFrameModeActive: SettingsData.connectedFrameModeActive
 
     onSettingsConnectedFrameModeActiveChanged: {
-        dockSlideSync.cancel();
         dock._syncDockChromeState();
     }
 
@@ -524,8 +503,8 @@ FocusScope {
 
     readonly property real blurX: dockBackground.x + dockContainer.x + dockMouseArea.x + dockCore.x + dockSlide.x
     readonly property real blurY: dockBackground.y + dockContainer.y + dockMouseArea.y + dockCore.y + dockSlide.y
-    readonly property real blurWidth: dock.hasApps && dock.reveal ? dockBackground.width : 0
-    readonly property real blurHeight: dock.hasApps && dock.reveal ? dockBackground.height : 0
+    readonly property real blurWidth: dock.hasApps && (dock.reveal || dock.slideRunning) ? dockBackground.width : 0
+    readonly property real blurHeight: dock.hasApps && (dock.reveal || dock.slideRunning) ? dockBackground.height : 0
     readonly property real blurRadius: dock.animatedSurfaceRadius
 
     Item {
@@ -604,7 +583,7 @@ FocusScope {
 
     function showTooltipForHoveredButton() {
         dockTooltip.hide();
-        if (dock.editMode || !dock.hoveredButton || dock.hoveredButton.showsWindowPreview || !dock.reveal || slideXSpring.running || slideYSpring.running)
+        if (dock.editMode || !dock.hoveredButton || dock.hoveredButton.showsWindowPreview || !dock.reveal || dock.slideRunning)
             return;
 
         const btnW = dock.hoveredButton.width;
@@ -772,8 +751,8 @@ FocusScope {
                     onTargetXChanged: slideXSpring.retarget(targetX)
                     onTargetYChanged: slideYSpring.retarget(targetY)
 
-                    onXChanged: dock._queueSlideSync()
-                    onYChanged: dock._queueSlideSync()
+                    onXChanged: dock._syncDockSlide()
+                    onYChanged: dock._syncDockSlide()
                 }
 
                 Item {
@@ -797,7 +776,7 @@ FocusScope {
                     MorphSurface {
                         motion: surfaceMotion
                         anchors.fill: parent
-                        visible: !usesConnectedFrameChrome && (!FrameTransitionState.effectiveConnectedFrameModeActive || dock.reveal)
+                        visible: !usesConnectedFrameChrome && (!FrameTransitionState.effectiveConnectedFrameModeActive || dock.reveal || dock.slideRunning)
                         color: dock.surfaceColor
                     }
 
@@ -809,7 +788,7 @@ FocusScope {
 
                 Item {
                     id: dockConnectedChrome
-                    visible: Theme.isConnectedEffect && dock.reveal && dock.hasApps && !FrameTransitionState.effectiveConnectedFrameModeActive
+                    visible: Theme.isConnectedEffect && (dock.reveal || dock.slideRunning) && dock.hasApps && !FrameTransitionState.effectiveConnectedFrameModeActive
                     readonly property real extraLeft: dock.isVertical ? 0 : Theme.connectedCornerRadius
                     readonly property real extraTop: dock.isVertical ? Theme.connectedCornerRadius : 0
                     readonly property real bodyRadius: dock.surfaceRadius
