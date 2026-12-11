@@ -111,6 +111,11 @@ func (m *Manager) SetTimezone(tz string) error {
 	return m.obj.Call(dbusInterface+".SetTimezone", 0, tz, true).Err
 }
 
+// SetTime sets the clock to an absolute UTC time. timedated rejects it while NTP is on.
+func (m *Manager) SetTime(usec int64) error {
+	return m.obj.Call(dbusInterface+".SetTime", 0, usec, false, true).Err
+}
+
 func (m *Manager) SetNTP(enabled bool) error {
 	return m.obj.Call(dbusInterface+".SetNTP", 0, enabled, true).Err
 }

@@ -4160,6 +4160,23 @@
     "description": "Preview: %1"
   },
   {
+    "section": "manualTime",
+    "label": "Set date and time manually",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "clock",
+      "date",
+      "date,",
+      "manual",
+      "manually",
+      "region",
+      "set",
+      "time"
+    ],
+    "parentLabel": "Date, time & region"
+  },
+  {
     "section": "ntp",
     "label": "Set time automatically",
     "tabIndex": 1,

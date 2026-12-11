@@ -48,6 +48,26 @@ Item {
         }
     }
 
+    property bool pickerOpen: false
+
+    Loader {
+        parent: root.parentModal?.dialogHostFor(root) ?? root
+        anchors.fill: parent
+        z: 100
+        active: root.pickerOpen
+        onLoaded: item.show(new Date())
+
+        sourceComponent: SettingsDatePicker {
+            dayNames: root._dayNames()
+            weekStart: root.weekStartJs()
+            onRejected: root.pickerOpen = false
+            onApplied: value => {
+                TimeDateService.setTime(value);
+                root.pickerOpen = false;
+            }
+        }
+    }
+
     SystemClock {
         id: clock
         precision: SystemClock.Seconds
@@ -162,6 +182,17 @@ Item {
                         if (id && id !== TimeDateService.timezone)
                             TimeDateService.setTimezone(id);
                     }
+                }
+
+                SettingsRow {
+                    tab: "time"
+                    tags: ["time", "date", "manual", "set", "clock"]
+                    settingKey: "manualTime"
+                    title: I18n.tr("Set date and time manually")
+                    subtitle: TimeDateService.ntp ? I18n.tr("Turn off automatic time to change manually") : ""
+                    clickable: true
+                    enabled: !TimeDateService.ntp && !TimeDateService.busy
+                    onClicked: root.pickerOpen = true
                 }
             }
         }
