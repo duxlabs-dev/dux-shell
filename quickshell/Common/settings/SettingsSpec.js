@@ -595,9 +595,6 @@ var LOCAL_SPEC = {
     firstDayOfWeek: {
         def: -1
     },
-    showWeekNumber: {
-        def: false
-    },
     calendarBackend: {
         def: "auto"
     },

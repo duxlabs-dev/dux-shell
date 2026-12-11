@@ -26,7 +26,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 55
+    readonly property int settingsConfigVersion: 52
     property var _pendingRefreshModesMigration: null
 
     enum Position {
@@ -327,7 +327,8 @@ Singleton {
     property bool keyboardNumlock: Spec.SPEC.keyboardNumlock.def
 
     property int firstDayOfWeek: Spec.SPEC.firstDayOfWeek.def
-    property bool showWeekNumber: Spec.SPEC.showWeekNumber.def
+    // The calendar card's week column widens the whole dash.
+    readonly property bool showWeekNumber: dashCards.some(c => c?.id === "calendar") && dashOptions?.calendar?.weekNumbers === true
     property string calendarBackend: Spec.SPEC.calendarBackend.def
     property string defaultTaskCalendarId: Spec.SPEC.defaultTaskCalendarId.def
     property bool audioShowStreamDevices: Spec.SPEC.audioShowStreamDevices.def

@@ -103,6 +103,7 @@ CATEGORY_KEYWORDS = {
 TAB_INDEX_MAP = {
     "DateTimeTab.qml": 1,
     "WeatherSettingsTab.qml": 56,
+    "CalendarTab.qml": 94,
     "KeybindsTab.qml": 2,
     "DBarTab.qml": 3,
     "WidgetsTab.qml": 22,

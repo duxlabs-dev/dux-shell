@@ -293,7 +293,7 @@ Singleton {
                 "minH": 3,
                 "async": true
             },
-            "options": [toggle("weekends", I18n.tr("Highlight weekends"), false)]
+            "options": [toggle("weekends", I18n.tr("Highlight weekends"), false), toggle("weekNumbers", I18n.tr("Show week number"), false)]
         },
         {
             "id": "user",

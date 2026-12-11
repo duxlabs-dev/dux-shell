@@ -914,25 +914,15 @@ function migrateToVersion(obj, targetVersion) {
     }
 
     if (currentVersion < 52 && targetVersion >= 52) {
-        migrateOverviewCloseSetting(settings);
+        if (settings.showWeekNumber === true) {
+            const options = isObject(settings.dashOptions) ? Object.assign({}, settings.dashOptions) : {};
+            options.calendar = Object.assign({}, isObject(options.calendar) ? options.calendar : {}, {
+                weekNumbers: true
+            });
+            settings.dashOptions = options;
+        }
+        delete settings.showWeekNumber;
         settings.configVersion = 52;
-    }
-
-    if (currentVersion < 53 && targetVersion >= 53) {
-        migrateTerminalOpacityOverride(settings);
-        settings.configVersion = 53;
-    }
-
-    if (currentVersion < 54 && targetVersion >= 54) {
-        const seeded = settings.dmsWindowsFloatingSeeded;
-        if (Array.isArray(seeded) && ["niri", "hyprland", "mango"].every(name => seeded.includes(name)) && !seeded.includes("umbriel"))
-            settings.dmsWindowsFloatingSeeded = seeded.concat(["umbriel"]);
-        settings.configVersion = 54;
-    }
-
-    if (currentVersion < 55 && targetVersion >= 55) {
-        migrateBatteryThemeColor(settings);
-        settings.configVersion = 55;
     }
 
     return settings;

@@ -5,6 +5,7 @@ import qs.Modules.Settings.Widgets
 Item {
     id: localeTab
 
+    property var parentModal: null
     readonly property string _systemDefaultLabel: I18n.tr("System default")
 
     function _localeDisplayName(localeCode) {
