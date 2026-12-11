@@ -4029,42 +4029,20 @@
     "description": "Wallpaper, colors, typography"
   },
   {
-    "section": "clockDateFormat",
-    "label": "Bar format",
+    "section": "timeFormats",
+    "label": "Date & time",
     "tabIndex": 1,
     "category": "Date & time",
     "keywords": [
-      "bar",
       "clock",
       "date",
       "date,",
       "format",
-      "panel",
-      "region",
-      "statusbar",
-      "taskbar",
-      "time",
-      "topbar"
-    ],
-    "parentLabel": "Date, time & region",
-    "description": "Preview: %1"
-  },
-  {
-    "section": "dateFormat",
-    "label": "Date",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "calendar",
-      "clock",
-      "date",
-      "date,",
-      "format",
+      "locale",
       "region",
       "time"
     ],
-    "parentLabel": "Date, time & region",
-    "icon": "calendar_today"
+    "parentLabel": "Date, time & region"
   },
   {
     "section": "timeOverview",
@@ -4082,82 +4060,6 @@
     ],
     "parentLabel": "Date, time & region",
     "icon": "schedule"
-  },
-  {
-    "section": "firstDayOfWeek",
-    "label": "First day of week",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "clock",
-      "date",
-      "date,",
-      "day",
-      "first",
-      "region",
-      "time",
-      "week"
-    ],
-    "parentLabel": "Date, time & region"
-  },
-  {
-    "section": "clockFormat",
-    "label": "Format",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "12hour",
-      "24hour",
-      "clock",
-      "date",
-      "date,",
-      "format",
-      "locale",
-      "region",
-      "time"
-    ],
-    "parentLabel": "Date, time & region"
-  },
-  {
-    "section": "padHours12Hour",
-    "label": "Leading zero on hours",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "12hour",
-      "clock",
-      "date",
-      "date,",
-      "format",
-      "hours",
-      "leading",
-      "padding",
-      "region",
-      "time",
-      "zero"
-    ],
-    "parentLabel": "Date, time & region"
-  },
-  {
-    "section": "lockDateFormat",
-    "label": "Lock screen format",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "clock",
-      "date",
-      "date,",
-      "format",
-      "lock",
-      "lockscreen",
-      "login",
-      "region",
-      "screen",
-      "security",
-      "time"
-    ],
-    "parentLabel": "Date, time & region",
-    "description": "Preview: %1"
   },
   {
     "section": "manualTime",
@@ -4200,42 +4102,6 @@
     "description": "Synced with time server"
   },
   {
-    "section": "showAmPm",
-    "label": "Show AM/PM",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "12hour",
-      "am",
-      "clock",
-      "date",
-      "date,",
-      "format",
-      "meridiem",
-      "pm",
-      "region",
-      "show",
-      "time"
-    ],
-    "parentLabel": "Date, time & region"
-  },
-  {
-    "section": "showSeconds",
-    "label": "Show seconds",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "clock",
-      "date",
-      "date,",
-      "region",
-      "seconds",
-      "show",
-      "time"
-    ],
-    "parentLabel": "Date, time & region"
-  },
-  {
     "section": "timeSystem",
     "label": "System",
     "tabIndex": 1,
@@ -4253,23 +4119,6 @@
     ],
     "parentLabel": "Date, time & region",
     "icon": "dns"
-  },
-  {
-    "section": "timeFormat",
-    "label": "Time",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "24hour",
-      "clock",
-      "date",
-      "date,",
-      "format",
-      "region",
-      "time"
-    ],
-    "parentLabel": "Date, time & region",
-    "icon": "schedule"
   },
   {
     "section": "timezone",
@@ -11999,7 +11848,7 @@
     "optionFile": "MusicOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:9",
+    "section": "barWidgetOption:ClockOptions.qml:10",
     "label": "Add",
     "tabIndex": 22,
     "keywords": [],
@@ -12015,7 +11864,7 @@
     "optionFile": "KeyboardLayoutOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:11",
+    "section": "barWidgetOption:ClockOptions.qml:12",
     "label": "Add time zone",
     "tabIndex": 22,
     "keywords": [],
@@ -12397,7 +12246,7 @@
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:7",
-    "label": "Date & time",
+    "label": "Date format",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
@@ -12897,7 +12746,7 @@
     "optionFile": "KeyboardLayoutOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:10",
+    "section": "barWidgetOption:ClockOptions.qml:11",
     "label": "No tooltip time zones",
     "tabIndex": 22,
     "keywords": [],
@@ -13055,6 +12904,14 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:ClockOptions.qml:8",
+    "label": "Region",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:22",
@@ -13483,7 +13340,7 @@
     "optionFile": "MusicOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:8",
+    "section": "barWidgetOption:ClockOptions.qml:9",
     "label": "Tooltip time zones",
     "tabIndex": 22,
     "keywords": [],
@@ -14890,21 +14747,39 @@
     "parentLabel": "Sound & media"
   },
   {
-    "section": "localeGeneral",
-    "label": "General",
+    "section": "dateFormat",
+    "label": "Date format",
     "tabIndex": 30,
     "category": "Region",
     "keywords": [
-      "country",
+      "calendar",
+      "clock",
+      "date",
       "date,",
-      "general",
-      "language",
-      "locale",
+      "format",
       "region",
-      "time"
+      "time",
+      "uses",
+      "watch"
     ],
     "parentLabel": "Date, time & region",
-    "icon": "language"
+    "description": "Each clock uses its own format"
+  },
+  {
+    "section": "firstDayOfWeek",
+    "label": "First day of week",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "calendar",
+      "date,",
+      "day",
+      "first",
+      "region",
+      "time",
+      "week"
+    ],
+    "parentLabel": "Date, time & region"
   },
   {
     "section": "locale",
@@ -14917,7 +14792,26 @@
       "language",
       "locale",
       "region",
-      "time"
+      "time",
+      "translation"
+    ],
+    "parentLabel": "Date, time & region"
+  },
+  {
+    "section": "padHours12Hour",
+    "label": "Leading zero on hours",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "12hour",
+      "date,",
+      "format",
+      "hours",
+      "leading",
+      "padding",
+      "region",
+      "time",
+      "zero"
     ],
     "parentLabel": "Date, time & region"
   },
@@ -14927,29 +14821,122 @@
     "tabIndex": 30,
     "category": "Region",
     "keywords": [
-      "date",
       "date,",
+      "formats",
       "language",
-      "locale",
       "region",
-      "time"
+      "time",
+      "units"
     ],
     "icon": "language",
     "parentLabel": "Date, time & region",
-    "description": "Language, time and date locale"
+    "description": "Language, formats and units"
   },
   {
-    "section": "timeLocale",
-    "label": "Time and date",
+    "section": "shellFormat",
+    "label": "Shell format",
     "tabIndex": 30,
     "category": "Region",
     "keywords": [
       "date",
       "date,",
       "format",
+      "language",
+      "locale",
+      "region",
+      "shell",
+      "time",
+      "units"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "language"
+  },
+  {
+    "section": "showAmPm",
+    "label": "Show AM/PM",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "12hour",
+      "am",
+      "date,",
+      "format",
+      "meridiem",
+      "pm",
+      "region",
+      "show",
+      "time"
+    ],
+    "parentLabel": "Date, time & region"
+  },
+  {
+    "section": "showSeconds",
+    "label": "Show seconds",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "clock",
+      "date,",
+      "region",
+      "seconds",
+      "show",
+      "time"
+    ],
+    "parentLabel": "Date, time & region"
+  },
+  {
+    "section": "temperatureUnit",
+    "label": "Temperature",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "celsius",
+      "date,",
+      "fahrenheit",
+      "imperial",
+      "metric",
+      "region",
+      "temp",
+      "temperature",
+      "time",
+      "units",
+      "weather"
+    ],
+    "parentLabel": "Date, time & region"
+  },
+  {
+    "section": "clockFormat",
+    "label": "Time format",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "12hour",
+      "24hour",
+      "clock",
+      "date,",
+      "format",
       "locale",
       "region",
       "time"
+    ],
+    "parentLabel": "Date, time & region"
+  },
+  {
+    "section": "windSpeedUnit",
+    "label": "Wind speed",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "date,",
+      "imperial",
+      "metric",
+      "mph",
+      "region",
+      "speed",
+      "time",
+      "units",
+      "weather",
+      "wind"
     ],
     "parentLabel": "Date, time & region"
   },
@@ -19857,27 +19844,6 @@
     "parentLabel": "Date, time & region"
   },
   {
-    "section": "useFahrenheit",
-    "label": "Imperial units",
-    "tabIndex": 56,
-    "category": "Weather",
-    "keywords": [
-      "celsius",
-      "climate",
-      "date,",
-      "fahrenheit",
-      "forecast",
-      "imperial",
-      "mph",
-      "region",
-      "temperature",
-      "time",
-      "units",
-      "weather"
-    ],
-    "parentLabel": "Date, time & region"
-  },
-  {
     "section": "weatherLocation",
     "label": "Location",
     "tabIndex": 56,
@@ -19955,26 +19921,6 @@
       "temperature",
       "time",
       "weather"
-    ],
-    "parentLabel": "Date, time & region"
-  },
-  {
-    "section": "windSpeedUnit",
-    "label": "Wind speed in m/s",
-    "tabIndex": 56,
-    "category": "Weather",
-    "keywords": [
-      "climate",
-      "date,",
-      "forecast",
-      "metric",
-      "region",
-      "speed",
-      "temperature",
-      "time",
-      "units",
-      "weather",
-      "wind"
     ],
     "parentLabel": "Date, time & region"
   },

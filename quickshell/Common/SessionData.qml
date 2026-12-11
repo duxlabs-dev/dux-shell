@@ -19,7 +19,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SessionData")
 
-    readonly property int sessionConfigVersion: 8
+    readonly property int sessionConfigVersion: 9
 
     signal loaded
     signal saved
@@ -330,7 +330,6 @@ Singleton {
     property var hiddenInputDeviceNames: []
 
     property string locale: ""
-    property string timeLocale: ""
 
     property string notepadLastMode: ""
 

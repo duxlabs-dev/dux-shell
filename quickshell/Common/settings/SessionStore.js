@@ -144,5 +144,10 @@ function migrateToVersion(obj, targetVersion, settingsData) {
             session.dockPins = {};
         session.configVersion = 8;
     }
+
+    if (currentVersion < 9) {
+        delete session.timeLocale;
+        session.configVersion = 9;
+    }
     return session;
 }

@@ -915,6 +915,17 @@ function migrateToVersion(obj, targetVersion) {
         settings.configVersion = 52;
     }
 
+    if (currentVersion < 53 && targetVersion >= 53) {
+        // Existing users keep today's units instead of landing on auto; imperial always showed mph.
+        if (settings.temperatureUnit === undefined)
+            settings.temperatureUnit = settings.useFahrenheit === true ? "f" : "c";
+        if (settings.useFahrenheit === true)
+            settings.windSpeedUnit = "mph";
+        else if (settings.windSpeedUnit !== "ms")
+            settings.windSpeedUnit = "kmh";
+        settings.configVersion = 53;
+    }
+
     return settings;
 }
 

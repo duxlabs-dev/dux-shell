@@ -20,12 +20,13 @@ import "../DCommon/Common/settings/SpecUtil.js" as SpecUtil
 import "settings/BarWidgetDefaults.js" as WidgetDefaults
 import "settings/DockConfig.js" as DockConfig
 import "settings/DensityPresets.js" as DensityPresets
+import "Units.js" as Units
 
 Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 52
+    readonly property int settingsConfigVersion: 53
     property var _pendingRefreshModesMigration: null
 
     enum Position {
@@ -317,6 +318,7 @@ Singleton {
     property bool keyboardNumlock: Spec.SPEC.keyboardNumlock.def
 
     property int firstDayOfWeek: Spec.SPEC.firstDayOfWeek.def
+    readonly property int weekStart: firstDayOfWeek >= 0 && firstDayOfWeek < 7 ? firstDayOfWeek : formatLocale().firstDayOfWeek % 7
     // The calendar card's week column widens the whole dash.
     readonly property bool showWeekNumber: dashCards.some(c => c?.id === "calendar") && dashOptions?.calendar?.weekNumbers === true
     property string calendarBackend: Spec.SPEC.calendarBackend.def
@@ -325,7 +327,7 @@ Singleton {
     property bool audioMono: Spec.SPEC.audioMono.def
     property string clockFormat: Spec.SPEC.clockFormat.def
     readonly property bool localeUses24Hour: {
-        const fmt = Qt.locale().timeFormat(Locale.ShortFormat).replace(/'[^']*'/g, "");
+        const fmt = formatLocale().timeFormat(Locale.ShortFormat).replace(/'[^']*'/g, "");
         return !/[aA]/.test(fmt);
     }
     readonly property bool use24HourClock: clockFormat === "24h" ? true : (clockFormat === "12h" ? false : localeUses24Hour)
@@ -334,6 +336,7 @@ Singleton {
     property bool showAmPm: Spec.SPEC.showAmPm.def
     property bool useFahrenheit: Spec.SPEC.useFahrenheit.def
     property string windSpeedUnit: Spec.SPEC.windSpeedUnit.def
+    property string temperatureUnit: Spec.SPEC.temperatureUnit.def
     property int motionDuration: Spec.SPEC.motionDuration.def
     property bool qmlCacheEnabled: Spec.SPEC.qmlCacheEnabled.def
     property bool renderControlEnabled: Spec.SPEC.renderControlEnabled.def
@@ -498,6 +501,7 @@ Singleton {
     property var appIdSubstitutions: Spec.SPEC.appIdSubstitutions.def
     property string centeringMode: Spec.SPEC.centeringMode.def
     property string clockDateFormat: Spec.SPEC.clockDateFormat.def
+    property string dateFormat: Spec.SPEC.dateFormat.def
     property string lockDateFormat: Spec.SPEC.lockDateFormat.def
     property bool greeterRememberLastSession: Spec.SPEC.greeterRememberLastSession.def
     property bool greeterRememberLastUser: Spec.SPEC.greeterRememberLastUser.def
@@ -2112,7 +2116,8 @@ Singleton {
             "scheduleAuthApply": scheduleAuthApply,
             "scheduleGreeterAutoLoginSync": scheduleGreeterAutoLoginSync,
             "markGreeterSyncPending": markGreeterSyncPending,
-            "syncLauncherHistory": syncLauncherHistory
+            "syncLauncherHistory": syncLauncherHistory,
+            "syncUseFahrenheit": syncUseFahrenheit
         })
 
     function set(key, value) {
@@ -2276,6 +2281,7 @@ Singleton {
         const prevFrameMode = frameMode;
         unsavedChanges = loadedSettings !== JSON.stringify(obj);
         Store.parse(root, Object.assign(obj, AdminPolicy.lockSettings));
+        syncUseFahrenheit();
 
         // set() enforces this pair, but a hand-edited settings bypass set() entirely.
         if (frameEnabled)
@@ -2333,6 +2339,7 @@ Singleton {
             Qt.callLater(_initIconFolders);
         }
         pruneGreeterSyncPending();
+        syncUseFahrenheit();
 
         const pluginState = SessionData.builtInPluginState || {};
         if (Object.keys(pluginState).length > 0) {
@@ -2349,6 +2356,10 @@ Singleton {
 
         function onLoaded() {
             root._mergeSessionState();
+        }
+
+        function onLocaleChanged() {
+            root.syncUseFahrenheit();
         }
     }
 
@@ -2726,10 +2737,27 @@ Singleton {
         return (padHours12Hour ? "hh" : "h") + ":mm" + seconds + (showAmPm ? " AP" : "");
     }
 
+    function formatLocale() {
+        return I18n.locale();
+    }
+
     function getEffectiveDateFormat(fallback) {
-        if (clockDateFormat && clockDateFormat.length > 0)
-            return clockDateFormat;
-        return fallback || "ddd d";
+        return clockDateFormat || dateFormat || fallback || "ddd d";
+    }
+
+    function regionDateFormat(fallback) {
+        return dateFormat || fallback;
+    }
+
+    // useFahrenheit stays a stored bool because the greeter and plugins read it.
+    function syncUseFahrenheit() {
+        if (isManaged("useFahrenheit"))
+            return;
+        useFahrenheit = Units.fahrenheit(temperatureUnit, formatLocale().measurementSystem);
+    }
+
+    function effectiveWindSpeedUnit() {
+        return Units.windSpeedUnit(windSpeedUnit, formatLocale().measurementSystem);
     }
 
     function initializeListModels() {

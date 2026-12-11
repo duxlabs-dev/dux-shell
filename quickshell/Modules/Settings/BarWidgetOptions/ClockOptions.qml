@@ -133,11 +133,23 @@ Column {
             onEditingFinished: value => root.page.set("clockClickCommand", value.trim())
         }
 
+        SettingsDateFormatRow {
+            tags: ["clock", "date", "format", "bar"]
+            settingKey: "clockDateFormat"
+            text: I18n.tr("Date format")
+            description: I18n.tr("Applies to all bar clocks") + " · " + preview
+            format: SettingsData.clockDateFormat
+            defaultLabel: I18n.tr("Follow region", "date format option: use the Region page's date format")
+            defaultFormat: SettingsData.dateFormat || "ddd d"
+            placeholderText: I18n.tr("Enter custom top bar format (e.g., ddd MMM d)")
+            onFormatPicked: format => SettingsData.set("clockDateFormat", format)
+        }
+
         SettingsNavRow {
-            iconName: "schedule"
-            title: I18n.tr("Date & time")
-            hint: SettingsTabs.page("date_time")?.hint ?? ""
-            onClicked: keyboard => root.page.parentModal?.navigateTo("date_time", keyboard)
+            iconName: "language"
+            title: I18n.tr("Region", "settings page name for language, formats and location")
+            hint: SettingsTabs.page("region")?.hint ?? ""
+            onClicked: keyboard => root.page.parentModal?.navigateTo("region", keyboard)
         }
     }
 

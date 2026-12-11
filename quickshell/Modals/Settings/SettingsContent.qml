@@ -816,7 +816,7 @@ FocusScope {
             "theme_schedule": "ThemeScheduleTab.qml",
             "surface_shadows": "ShadowsTab.qml",
             "date_time": "DateTimeTab.qml",
-            "region": "LocaleTab.qml",
+            "region": "RegionTab.qml",
             "weather": "WeatherSettingsTab.qml",
             "calendar": "CalendarTab.qml",
             "keybinds": "KeybindsTab.qml",

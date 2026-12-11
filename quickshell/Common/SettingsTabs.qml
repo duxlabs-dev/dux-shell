@@ -731,7 +731,7 @@ Singleton {
                     "text": I18n.tr("Date & time"),
                     "icon": "schedule",
                     "tabIndex": 1,
-                    "hint": I18n.tr("Clock and date format", "settings sidebar hint for the date and time page")
+                    "hint": I18n.tr("Time zone and system clock", "settings sidebar hint for the date and time page")
                 },
                 {
                     "id": "region",
@@ -739,7 +739,7 @@ Singleton {
                     "text": I18n.tr("Region", "settings page name for language, formats and location"),
                     "icon": "language",
                     "tabIndex": 30,
-                    "hint": I18n.tr("Language, time and date locale")
+                    "hint": I18n.tr("Language, formats and units", "settings sidebar hint for the region page")
                 },
                 {
                     "id": "weather",

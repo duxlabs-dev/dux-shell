@@ -168,7 +168,7 @@ TAB_INDEX_MAP = {
     "DesktopWidgetTab.qml": 63,
     "DashSysmonCardTab.qml": 91,
     "AudioTab.qml": 29,
-    "LocaleTab.qml": 30,
+    "RegionTab.qml": 30,
     "GreeterTab.qml": 31,
     "MuxTab.qml": 32,
     "DefaultAppsTab.qml": 34,

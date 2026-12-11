@@ -459,11 +459,12 @@ Singleton {
         if (kmh == null) {
             return null;
         }
-        if (SettingsData.useFahrenheit) {
+        const unit = SettingsData.effectiveWindSpeedUnit();
+        if (unit === "mph") {
             const value = Math.round(kmh * 0.621371);
             return includeUnits ? value + " mph" : value;
         }
-        if (SettingsData.windSpeedUnit === "ms") {
+        if (unit === "ms") {
             const value = (kmh / 3.6).toFixed(1);
             return includeUnits ? value + " m/s" : value;
         }
