@@ -6,10 +6,10 @@
     "%1 %2": "%1 %2"
   },
   "%1 (%2 %3)": {
-    "%1 (%2 %3)": ""
+    "%1 (%2 %3)": "%1 (%2 %3)"
   },
   "%1 (%2)": {
-    "%1 (%2)": ""
+    "%1 (%2)": "%1 (%2)"
   },
   "%1 (+%2 more)": {
     "%1 (+%2 more)": "%1 (+%2 weitere)"
@@ -25,9 +25,6 @@
   },
   "%1 DMS binds may be overridden by config binds that come after the include.": {
     "%1 DMS binds may be overridden by config binds that come after the include.": "%1 DMS-Bindungen werden möglicherweise durch Konfigurationsbindungen außer Kraft gesetzt, die nach dem Include stehen."
-  },
-  "%1 Flatpak": {
-    "%1 Flatpak": "%1 Flatpak"
   },
   "%1 KB": {
     "%1 KB": "%1 KB"
@@ -143,11 +140,23 @@
   "%1 hours": {
     "%1 hours": "%1 Stunden"
   },
+  "%1 interface": {
+    "%1 interface": ""
+  },
+  "%1 interfaces": {
+    "%1 interfaces": ""
+  },
   "%1 is %2 and may use a lot of memory.": {
     "%1 is %2 and may use a lot of memory.": "%1 ist %2 und verbraucht möglicherweise viel Speicher."
   },
+  "%1 is active": {
+    "%1 is active": ""
+  },
   "%1 is already installed. Replace it?": {
     "%1 is already installed. Replace it?": "%1 ist bereits installiert. Es ersetzen?"
+  },
+  "%1 is inactive": {
+    "%1 is inactive": ""
   },
   "%1 is not installed": {
     "%1 is not installed": "%1 ist nicht installiert"
@@ -285,7 +294,7 @@
     "%1 wallpapers  •  %2 / %3": "%1 Hintergrundbilder  •  %2 / %3"
   },
   "%1 weeks ago": {
-    "%1 weeks ago": ""
+    "%1 weeks ago": "Vor %1 Wochen"
   },
   "%1 will be downloaded and installed via %2.": {
     "%1 will be downloaded and installed via %2.": "%1 werden heruntergeladen und über %2 installiert."
@@ -354,7 +363,7 @@
     "10-bit color": "10-Bit-Farbe"
   },
   "12-sided cookie": {
-    "12-sided cookie": ""
+    "12-sided cookie": "12-seitiger Cookie"
   },
   "2.4 GHz": {
     "2.4 GHz": "2,4 GHz"
@@ -363,10 +372,10 @@
     "3rd party": "Drittanbieter"
   },
   "4-leaf clover": {
-    "4-leaf clover": ""
+    "4-leaf clover": "Vierblättriges Kleeblatt"
   },
   "4-sided cookie": {
-    "4-sided cookie": ""
+    "4-sided cookie": "4-seitiger Cookie"
   },
   "5 GHz": {
     "5 GHz": "5 GHz"
@@ -378,10 +387,10 @@
     "6 GHz": "6 GHz"
   },
   "7-sided cookie": {
-    "7-sided cookie": ""
+    "7-sided cookie": "7-seitiger Cookie"
   },
   "8-leaf clover": {
-    "8-leaf clover": ""
+    "8-leaf clover": "Achtblättriges Kleeblatt"
   },
   "A custom seed color overrides this": {
     "A custom seed color overrides this": "Eine benutzerdefinierte Startwert-Farbe setzt dies außer Kraft"
@@ -423,7 +432,7 @@
     "About": "Über"
   },
   "Absolute or ~/ path to a .xkb keymap file. Overrides layouts/variants above.": {
-    "Absolute or ~/ path to a .xkb keymap file. Overrides layouts/variants above.": "Absoluter oder ~/ Pfad zu einer .xkb-Keymap-Datei. Setzt die oben genannten Layouts/Varianten außer Kraft."
+    "Absolute or ~/ path to a .xkb keymap file. Overrides layouts/variants above.": "Absoluter oder ~/ Pfad zu einer *.xkb-Keymap-Datei. Setzt die oben genannten Layouts/Varianten außer Kraft."
   },
   "Acceleration profile": {
     "Acceleration profile": "Beschleunigungsprofil"
@@ -447,7 +456,7 @@
     "Access to system controls and settings": "Zugriff auf Systemsteuerungen und -einstellungen"
   },
   "Accessibility": {
-    "Accessibility": ""
+    "Accessibility": "Barrierefreiheit"
   },
   "Accounts": {
     "Accounts": "Konten"
@@ -524,6 +533,9 @@
   "Adaptive": {
     "Adaptive": "Adaptiv"
   },
+  "Adaptive lyrics width": {
+    "Adaptive lyrics width": ""
+  },
   "Adaptive width": {
     "Adaptive width": "Adaptive Breite"
   },
@@ -543,7 +555,7 @@
     "Add Title": "Titel hinzufügen"
   },
   "Add a profile in Settings": {
-    "Add a profile in Settings": "Ein  Profil unter \"Einstellungen\" hinzufügen"
+    "Add a profile in Settings": "Ein  Profil in Einstellungen hinzufügen"
   },
   "Add a task...": {
     "Add a task...": "Eine Aufgabe hinzufügen ..."
@@ -567,7 +579,7 @@
     "Add entry": "Eintrag hinzufügen"
   },
   "Add folder": {
-    "Add folder": ""
+    "Add folder": "Ordner hinzufügen"
   },
   "Add input method": {
     "Add input method": "Eingabemethode hinzufügen"
@@ -599,6 +611,9 @@
   "Add substitution": {
     "Add substitution": "Substitution hinzufügen"
   },
+  "Add time zone": {
+    "Add time zone": ""
+  },
   "Add to %1": {
     "Add to %1": "Zu %1 hinzufügen"
   },
@@ -606,7 +621,7 @@
     "Add to autostart": "Zum Autostart hinzufügen"
   },
   "Add to folder": {
-    "Add to folder": ""
+    "Add to folder": "Zum Ordner hinzufügen"
   },
   "Add user": {
     "Add user": "Benutzer hinzufügen"
@@ -619,6 +634,9 @@
   },
   "Add window rule": {
     "Add window rule": "Fensterregel hinzufügen"
+  },
+  "Add zone": {
+    "Add zone": ""
   },
   "Add, remove and configure dock items": {
     "Add, remove and configure dock items": "Dock-Elemente hinzufügen, entfernen und konfigurieren"
@@ -648,7 +666,7 @@
     "Adjustment": "Anpassung"
   },
   "Administrator access is required. Press Apply changes in Settings → Greeter.": {
-    "Administrator access is required. Press Apply changes in Settings → Greeter.": "Administratorzugriff ist erforderlich. Drücken Sie unter Einstellungen → Greeter auf Änderungen anwenden."
+    "Administrator access is required. Press Apply changes in Settings → Greeter.": "Administratorzugriff ist erforderlich. Drücken Sie auf \"Änderungen anwenden\" unter Einstellungen → Greeter."
   },
   "Advance when a video ends": {
     "Advance when a video ends": "Fortfahren, wenn ein Video endet"
@@ -687,7 +705,7 @@
     "Alerts": "Warnmeldunungen"
   },
   "Alerts & suppression": {
-    "Alerts & suppression": ""
+    "Alerts & suppression": "Warnmeldungen & Unterdrückung"
   },
   "Alignment": {
     "Alignment": "Ausrichtung"
@@ -707,8 +725,17 @@
   "All displays": {
     "All displays": "Alle Displays"
   },
+  "All drives": {
+    "All drives": ""
+  },
+  "All interfaces": {
+    "All interfaces": ""
+  },
   "All plugins": {
     "All plugins": "Alle Plugins"
+  },
+  "All screens": {
+    "All screens": ""
   },
   "All settings": {
     "All settings": "Alle Einstellungen"
@@ -743,6 +770,12 @@
   "Allow incoming connections": {
     "Allow incoming connections": "Eingehende Verbindungen erlauben"
   },
+  "Allow skipping": {
+    "Allow skipping": ""
+  },
+  "Allow snoozing": {
+    "Allow snoozing": ""
+  },
   "Allowed IPs": {
     "Allowed IPs": "Erlaubte IPs"
   },
@@ -750,13 +783,16 @@
     "Allowed cores": "Erlaubte Kerne"
   },
   "Already added": {
-    "Already added": ""
+    "Already added": "Bereits hinzugefügt"
   },
   "Already on that session": {
     "Already on that session": "Bereits in dieser Sitzung"
   },
   "Already upvoted, click again to remove": {
     "Already upvoted, click again to remove": "Bereits positiv bewertet, zum Entfernen erneut klicken"
+  },
+  "Also list zones no interface uses": {
+    "Also list zones no interface uses": ""
   },
   "Also runs the templates in your %1": {
     "Also runs the templates in your %1": "Führt auch die Vorlagen in Ihrem %1 aus"
@@ -795,7 +831,7 @@
     "Always show percentage": "Prozentsatz immer zeigen"
   },
   "Always use this app for %1": {
-    "Always use this app for %1": "Diese App immer für %1 verwenden"
+    "Always use this app for %1": "Immer diese App für %1 verwenden"
   },
   "Amount": {
     "Amount": "Menge"
@@ -867,13 +903,13 @@
     "App actions": "App-Aktionen"
   },
   "App color": {
-    "App color": ""
+    "App color": "App-Farbe"
   },
   "App customizations": {
     "App customizations": "App-Individualisierungen"
   },
   "App icon style": {
-    "App icon style": ""
+    "App icon style": "Stil des App-Icons"
   },
   "App launcher": {
     "App launcher": "App-Launcher"
@@ -920,6 +956,12 @@
   "Apply changes": {
     "Apply changes": "Änderungen anwenden"
   },
+  "Apply this to all incoming traffic that no rule matches?": {
+    "Apply this to all incoming traffic that no rule matches?": ""
+  },
+  "Apply this to all outgoing traffic that no rule matches?": {
+    "Apply this to all outgoing traffic that no rule matches?": ""
+  },
   "Apply to": {
     "Apply to": "Anwenden auf"
   },
@@ -963,7 +1005,7 @@
     "Arc extender": "Bogen-Erweiterung"
   },
   "Arch": {
-    "Arch": ""
+    "Arch": "Architektur"
   },
   "Archive": {
     "Archive": "Archiv"
@@ -1014,7 +1056,7 @@
     "Audio": "Audio"
   },
   "Audio & playback": {
-    "Audio & playback": ""
+    "Audio & playback": "Audio & Wiedergabe"
   },
   "Audio Codec": {
     "Audio Codec": "Audiocodec"
@@ -1047,7 +1089,7 @@
     "Aurora": "Aurora"
   },
   "Auth": {
-    "Auth": "Authentifizierung"
+    "Auth": "Auth"
   },
   "Auth type": {
     "Auth type": "Authentifizierungstyp"
@@ -1247,6 +1289,9 @@
   "Background color": {
     "Background color": "Hintergrundfarbe"
   },
+  "Background dim": {
+    "Background dim": ""
+  },
   "Background image": {
     "Background image": "Hintergrundbild"
   },
@@ -1257,7 +1302,7 @@
     "Backlight device": "Backlight-Gerät"
   },
   "Balance": {
-    "Balance": ""
+    "Balance": "Balance"
   },
   "Balance power and performance": {
     "Balance power and performance": "Balance zwischen Energie und Leistung"
@@ -1335,7 +1380,7 @@
     "Bento style only": "Nur Bento-Stil"
   },
   "Best match": {
-    "Best match": ""
+    "Best match": "Beste Übereinstimmung"
   },
   "Bind keys to region, screen, window and scroll captures": {
     "Bind keys to region, screen, window and scroll captures": "Tasten an Regions-, Bildschirm-, Fenster- und Scroll-Captures binden"
@@ -1366,6 +1411,9 @@
   },
   "Block out": {
     "Block out": "Unterdrücken"
+  },
+  "Block out kind": {
+    "Block out kind": ""
   },
   "Blocked": {
     "Blocked": "Geblockt"
@@ -1402,6 +1450,9 @@
   },
   "Blur on overview": {
     "Blur on overview": "Unschärfe in Übersicht"
+  },
+  "Blur wallpaper on inactive monitors": {
+    "Blur wallpaper on inactive monitors": ""
   },
   "Blur, shadows, corners": {
     "Blur, shadows, corners": "Unschärfe, Schatten, Ecken"
@@ -1476,19 +1527,22 @@
     "Brackets": "Klammern"
   },
   "Break history and previews": {
-    "Break history and previews": ""
+    "Break history and previews": "Historie und Vorschauen unterbrechen"
   },
   "Break plan": {
-    "Break plan": ""
+    "Break plan": "Pausenplan"
   },
   "Break plans and schedule": {
-    "Break plans and schedule": ""
+    "Break plans and schedule": "Pausenpläne und Zeitplan"
+  },
+  "Break reminder": {
+    "Break reminder": ""
   },
   "Break reminders": {
-    "Break reminders": ""
+    "Break reminders": "Pausenerinnerungen"
   },
   "Break schedule": {
-    "Break schedule": ""
+    "Break schedule": "Pausenzeitplan"
   },
   "Bright": {
     "Bright": "Hell"
@@ -1503,7 +1557,7 @@
     "Brightness control not available": "Helligkeitssteuerung nicht verfügbar"
   },
   "Brightness step": {
-    "Brightness step": ""
+    "Brightness step": "Helligkeitsschritt"
   },
   "Brightness style": {
     "Brightness style": "Helligkeitsstil"
@@ -1560,22 +1614,10 @@
     "CPU": "CPU"
   },
   "CPU clock speed": {
-    "Clock": ""
-  },
-  "CPU temperature": {
-    "CPU temperature": "CPU-Temperatur"
-  },
-  "CPU temperature display": {
-    "CPU temperature display": "Anzeige der CPU-Temperatur"
+    "Clock": "Takt"
   },
   "CPU time": {
     "CPU time": "CPU-Zeit"
-  },
-  "CPU usage": {
-    "CPU usage": "CPU-Auslastung"
-  },
-  "CPU usage indicator": {
-    "CPU usage indicator": "Indikator für CPU-Auslastung"
   },
   "CPU, memory, network, and disk monitoring": {
     "CPU, memory, network, and disk monitoring": "Überwachung von CPU, Speicher, Netzwerk und Festplatte"
@@ -1664,14 +1706,17 @@
   "Capture": {
     "Capture": "Erfassen"
   },
+  "Capture screen, window, or region": {
+    "Capture screen, window, or region": ""
+  },
+  "Captures show whatever is underneath the window, which may be sensitive": {
+    "Captures show whatever is underneath the window, which may be sensitive": ""
+  },
   "Card": {
     "Card": "Karte"
   },
   "Card backgrounds": {
     "Card backgrounds": "Kartenhintergründe"
-  },
-  "Cards": {
-    "Cards": "Karten"
   },
   "Carousel": {
     "Carousel": "Karussell"
@@ -1700,6 +1745,9 @@
   "Center dragged windows": {
     "Center dragged windows": "Gezogene Fenster zentrieren"
   },
+  "Center on pin": {
+    "Center on pin": ""
+  },
   "Center section": {
     "Center section": "Bereich mittig"
   },
@@ -1715,38 +1763,44 @@
   "Change Volume": {
     "Change Volume": "Lautstärke ändern"
   },
+  "Change firewall default?": {
+    "Change firewall default?": ""
+  },
   "Change shape": {
-    "Change shape": ""
+    "Change shape": "Form ändern"
   },
   "Change where an activity sits, what it shows when collapsed and what a click opens": {
     "Change where an activity sits, what it shows when collapsed and what a click opens": "Ändern Sie, wo eine Aktivität sitzt, was diese beim Einklappen zeigt und was ein Klick öffnet"
   },
   "Changes display brightness": {
-    "Changes display brightness": ""
+    "Changes display brightness": "Ändert Display-Helligkeit"
   },
   "Changes player volume": {
-    "Changes player volume": ""
+    "Changes player volume": "Ändert die Player-Lautstärke"
   },
   "Changes save to %1": {
     "Changes save to %1": "Änderungen speichern in %1"
   },
   "Changes song": {
-    "Changes song": ""
+    "Changes song": "Ändert Song"
   },
   "Changes volume": {
-    "Changes volume": ""
+    "Changes volume": "Ändert Lautstärke"
   },
   "Changes volume and audio devices": {
     "Changes volume and audio devices": "Ändert Lautstärke und Audiogeräte"
   },
   "Changes volume, or brightness over its icon": {
-    "Changes volume, or brightness over its icon": ""
+    "Changes volume, or brightness over its icon": "Ändert Lautstärke oder Helligkeit über das entsprechende Icon"
   },
   "Changes volume, or microphone and brightness over their icons": {
-    "Changes volume, or microphone and brightness over their icons": ""
+    "Changes volume, or microphone and brightness over their icons": "Ändert Lautstärke oder Mikrofon und Helligkeit über die entsprechenden Icons"
   },
   "Changes volume, or microphone over its icon": {
-    "Changes volume, or microphone over its icon": ""
+    "Changes volume, or microphone over its icon": "Ändert Lautstärke oder Mikrofon über das entsprechende Icon"
+  },
+  "Changing these replaces the tablet section in your niri config": {
+    "Changing these replaces the tablet section in your niri config": ""
   },
   "Channel": {
     "Channel": "Kanal"
@@ -1771,6 +1825,9 @@
   },
   "Charging": {
     "Charging": "Aufladen"
+  },
+  "Charging to %1": {
+    "Charging to %1": ""
   },
   "Chart": {
     "Chart": "Chart"
@@ -1810,9 +1867,6 @@
   },
   "Checks in the background at the check interval. Notifies only when the count grows.": {
     "Checks in the background at the check interval. Notifies only when the count grows.": "Überprüft im Hintergrund im Prüfintervall. Benachrichtigt nur, wenn die Anzahl wächst."
-  },
-  "Chip": {
-    "Chip": "Chip"
   },
   "Choose Launcher Logo Color": {
     "Choose Launcher Logo Color": "Farbe des Launcher-Logos wählen"
@@ -1889,6 +1943,9 @@
   "Clear badge on open": {
     "Clear badge on open": "Badge beim Öffnen löschen"
   },
+  "Clear camera notch": {
+    "Clear camera notch": ""
+  },
   "Click": {
     "Click": "Klick"
   },
@@ -1903,6 +1960,9 @@
   },
   "Click actions": {
     "Click actions": "Klick-Aktionen"
+  },
+  "Click map to pick": {
+    "Click map to pick": ""
   },
   "Click method": {
     "Click method": "Klickmethode"
@@ -1970,8 +2030,8 @@
   "Clock": {
     "Clock": "Uhr"
   },
-  "Clock format, calendar, weather location": {
-    "Clock format, calendar, weather location": "Uhrzeitformat, Kalender, Wetter am Standort"
+  "Clock format, calendar": {
+    "Clock format, calendar": ""
   },
   "Clock style": {
     "Clock style": "Uhr-Stil"
@@ -2080,6 +2140,9 @@
   },
   "Comfortable": {
     "Comfortable": "Komfortabel"
+  },
+  "Comma separated, the first connected output wins": {
+    "Comma separated, the first connected output wins": ""
   },
   "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": {
     "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": "Durch Komma getrennte Liste von Layoutnamen. Lassen Sie das Feld leer, um die Tastatureinstellungen des Systems zu verwenden."
@@ -2303,9 +2366,6 @@
   "Copies the screenshot to the clipboard": {
     "Copies the screenshot to the clipboard": "Kopiert den Screenshot in die Zwischenablage"
   },
-  "Copy": {
-    "Copy": "Kopieren"
-  },
   "Copy %1": {
     "Copy %1": "%1 kopieren"
   },
@@ -2362,6 +2422,9 @@
   },
   "Cosine": {
     "Cosine": "Kosinus"
+  },
+  "Could not read the firewall rules: %1": {
+    "Could not read the firewall rules: %1": ""
   },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": "Hotspot-Passwort konnte nicht geladen werden"
@@ -2474,9 +2537,6 @@
   "Curve": {
     "Curve": "Curve"
   },
-  "Custom": {
-    "Custom": "Benutzerdef."
-  },
   "Custom / None": {
     "Custom / None": "Benutzerdef. / Keine"
   },
@@ -2516,6 +2576,9 @@
   "Custom radius": {
     "Custom radius": "Benutzerdefinierter Radius"
   },
+  "Custom rule": {
+    "Custom rule": ""
+  },
   "Custom theme loaded from JSON file": {
     "Custom theme loaded from JSON file": "Benutzerdefiniertes Theme aus JSON-Datei geladen"
   },
@@ -2532,7 +2595,7 @@
     "Cut": "Ausschneiden"
   },
   "Cycles open windows": {
-    "Cycles open windows": ""
+    "Cycles open windows": "Wechselt durch offene Fenster"
   },
   "DDC/CI monitor": {
     "DDC/CI monitor": "DDC/CI-Monitor"
@@ -2554,6 +2617,9 @@
   },
   "DMS chooser": {
     "DMS chooser": "DMS-Auswahl"
+  },
+  "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": {
+    "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": ""
   },
   "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": {
     "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": "DMS ist eine moderne, hochgradig individualisierbare Desktop-Shell, die direkt nach der Installation großartig aussieht, ohne dabei die Freiheit einzuschränken, sie ganz nach Ihren Wünschen zu gestalten.<br/><br/>Entwickelt mit %1 und %2, vereint sie Panels, Widgets, Systemsteuerungen und mehr zu einem zusammenhängenden Desktop-Erlebnis."
@@ -2589,7 +2655,7 @@
     "Daily limit": "Tägliches Limit"
   },
   "Daily limit, app limits, history": {
-    "Daily limit, app limits, history": ""
+    "Daily limit, app limits, history": "Tägliches Limit, App-Limits, Historie"
   },
   "Daily screen time limit reached": {
     "Daily screen time limit reached": "Tägliches Bildschirmzeitlimit erreicht"
@@ -2642,6 +2708,9 @@
   "Date": {
     "Date": "Datum"
   },
+  "Date & time": {
+    "Date & time": ""
+  },
   "Date first": {
     "Date first": "Datum zuerst"
   },
@@ -2687,12 +2756,6 @@
   "Decrease font size": {
     "Decrease font size": "Schriftgröße verringern"
   },
-  "Default": {
-    "Default": "Vorgabe"
-  },
-  "Default (Black)": {
-    "Default (Black)": "Vorgabe (Schwarz)"
-  },
   "Default (Global)": {
     "Default (Global)": "Vorgabe (Global)"
   },
@@ -2716,6 +2779,9 @@
   },
   "Default width (%)": {
     "Default width (%)": "Vorgegebene Breite (%)"
+  },
+  "Defaults": {
+    "Defaults": ""
   },
   "Defaults, autostart, rules": {
     "Defaults, autostart, rules": "Vorgaben, Autostart, Regeln"
@@ -2864,6 +2930,9 @@
   "Disable TLS 1.3": {
     "Disable TLS 1.3": "TLS 1.3 deaktivieren"
   },
+  "Disable anyway": {
+    "Disable anyway": ""
+  },
   "Disable autoconnect": {
     "Disable autoconnect": "Automatische Verbindung deaktivieren"
   },
@@ -2872,6 +2941,9 @@
   },
   "Disable output": {
     "Disable output": "Ausgabe deaktivieren"
+  },
+  "Disable the tray icon plugin?": {
+    "Disable the tray icon plugin?": ""
   },
   "Disable when using an external lock screen": {
     "Disable when using an external lock screen": "Bei Verwendung eines externen Sperrbildschirms deaktivieren"
@@ -3014,6 +3086,9 @@
   "Displays in \"%1": {
     "Displays in \"%1\"": "Displays in \"%1\""
   },
+  "Displays the active fcitx5 input method and opens a menu to change it": {
+    "Displays the active fcitx5 input method and opens a menu to change it": ""
+  },
   "Displays the active keyboard layout and allows switching": {
     "Displays the active keyboard layout and allows switching": "Zeigt das aktive Tastaturlayout an und erlaubt das Wechseln"
   },
@@ -3052,6 +3127,12 @@
   },
   "Docked": {
     "Docked": "Angedockt"
+  },
+  "Docker bridge": {
+    "Docker bridge": ""
+  },
+  "Docker is present. Ports published by containers bypass ufw rules.": {
+    "Docker is present. Ports published by containers bypass ufw rules.": ""
   },
   "Docks": {
     "Docks": "Docks"
@@ -3128,6 +3209,9 @@
   "Drizzle": {
     "Drizzle": "Nieselregen"
   },
+  "Drop": {
+    "Drop": ""
+  },
   "Drop here": {
     "Drop here": "Hier ablegen"
   },
@@ -3177,10 +3261,7 @@
     "Dux Greeter docs": "Dux Greeter-Dokumentation"
   },
   "Dux Icons tile style option, a near-gray tint of the app's color": {
-    "Muted": ""
-  },
-  "Dux app tone": {
-    "Dux app tone": ""
+    "Muted": "Stummgeschaltet"
   },
   "Dwindle": {
     "Dwindle": "Dwindle"
@@ -3206,9 +3287,6 @@
   "Dynamic theme is off": {
     "Dynamic theme is off": "Dynamisches Theme ist aus"
   },
-  "Dynamic width": {
-    "Dynamic width": "Dynamische Breite"
-  },
   "E": {
     "E": "O"
   },
@@ -3216,7 +3294,7 @@
     "Edge": "Rand"
   },
   "Edge Match": {
-    "Edge Match": ""
+    "Edge Match": "Kantenübereinstimmung"
   },
   "Edge around popups and modals": {
     "Edge around popups and modals": "Rand um Popups und Modale herum"
@@ -3308,8 +3386,8 @@
   "Enable plugin to access settings": {
     "Enable plugin to access settings": "Plugin aktivieren, um auf Einstellungen zuzugreifen"
   },
-  "Enable weather in Time & Weather to show this shortcut": {
-    "Enable weather in Time & Weather to show this shortcut": "Wetter in \"Zeit & Wetter\" aktivieren, um diesen Shortcut zu zeigen"
+  "Enable weather in Weather to show this shortcut": {
+    "Enable weather in Weather to show this shortcut": ""
   },
   "Enabled": {
     "Enabled": "Aktiviert"
@@ -3431,6 +3509,9 @@
   "Every output and input of this sound card turns off until you enable it again": {
     "Every output and input of this sound card turns off until you enable it again": "Jeder Aus- und Eingang dieser Soundkarte wird ausgeschaltet, bis Sie sie wieder aktivieren"
   },
+  "Everything on \"%1\" will be able to reach this computer.": {
+    "Everything on \"%1\" will be able to reach this computer.": ""
+  },
   "Exact": {
     "Exact": "Exakt"
   },
@@ -3492,7 +3573,7 @@
     "Extend battery life": "Akkulaufzeit verlängern"
   },
   "Extend to screen edge": {
-    "Extend to screen edge": ""
+    "Extend to screen edge": "Bis zum Bildschirmrand ausweiten"
   },
   "Extensible architecture": {
     "Extensible architecture": "Erweiterbare Architektur"
@@ -3858,13 +3939,16 @@
     "Files": "Dateien"
   },
   "Files & folders": {
-    "Files & folders": ""
+    "Files & folders": "Dateien & Ordner"
   },
   "Filesystem usage monitoring": {
     "Filesystem usage monitoring": "Überwachung der Dateisystemauslastung"
   },
   "Fill": {
     "Fill": "Füllung"
+  },
+  "Fill gaps up to the highest workspace in use": {
+    "Fill gaps up to the highest workspace in use": ""
   },
   "Fill mode": {
     "Fill mode": "Füllmodus"
@@ -3905,6 +3989,9 @@
   "Finish": {
     "Finish": "Fertigstellen"
   },
+  "Finish strength": {
+    "Finish strength": ""
+  },
   "Fires even when an app inhibits shortcuts": {
     "Fires even when an app inhibits shortcuts": "Löst auch dann aus, wenn eine App Shortcuts unterbindet"
   },
@@ -3913,6 +4000,12 @@
   },
   "Fires with any modifiers held": {
     "Fires with any modifiers held": "Wird mit beliebigen gehaltenen Modifikatoren ausgelöst"
+  },
+  "Firewall": {
+    "Firewall": ""
+  },
+  "Firewall action failed": {
+    "Firewall action failed": ""
   },
   "Firewall zone": {
     "Firewall zone": "Firewall-Zone"
@@ -3945,10 +4038,10 @@
     "Fixed height": "Feste Höhe"
   },
   "Flat": {
-    "Flat": "Flach"
+    "Flat": "Flat"
   },
   "Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.": {
-    "Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.": "\"Flach“ schaltet die Beschleunigung aus. \"Adaptiv“ beschleunigt den Zeiger, je schneller Sie sich bewegen."
+    "Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.": "\"Flat“ schaltet die Beschleunigung aus. \"Adaptiv“ beschleunigt den Zeiger, je schneller Sie sich bewegen."
   },
   "Flipped": {
     "Flipped": "Gespiegelt"
@@ -4003,6 +4096,9 @@
   },
   "Focus follows mouse": {
     "Focus follows mouse": "Fokus folgt Maus"
+  },
+  "Focus moves between monitors, not between windows": {
+    "Focus moves between monitors, not between windows": ""
   },
   "Focus on activate": {
     "Focus on activate": "Fokus bei Aktivierung"
@@ -4070,6 +4166,9 @@
   "Follow playback": {
     "Follow playback": "Wiedergabe folgen"
   },
+  "Follow wallpaper": {
+    "Follow wallpaper": ""
+  },
   "Font": {
     "Font": "Schriftart"
   },
@@ -4105,9 +4204,6 @@
   },
   "Force Wide Color": {
     "Force Wide Color": "Breites Farbspektrum erzwingen"
-  },
-  "Force padding": {
-    "Force padding": "Padding erzwingen"
   },
   "Force quit": {
     "Force quit": "Beenden erzwingen"
@@ -4175,6 +4271,9 @@
   "From an archive or a folder. Nothing inside it is run.": {
     "From an archive or a folder. Nothing inside it is run.": "Aus einem Archiv oder einem Ordner. Nichts darin wird ausgeführt."
   },
+  "From anywhere": {
+    "From anywhere": ""
+  },
   "From wallpaper": {
     "From wallpaper": "Aus Hintergrundbild"
   },
@@ -4220,20 +4319,14 @@
   "GPU": {
     "GPU": "GPU"
   },
-  "GPU %1": {
-    "GPU %1": "GPU %1"
-  },
   "GPU Monitoring": {
     "GPU Monitoring": "GPU-Überwachung"
   },
   "GPU hotspot temperature": {
     "Hotspot": "Hotspot"
   },
-  "GPU temperature": {
-    "GPU temperature": "GPU-Temperatur"
-  },
-  "GPU temperature display": {
-    "GPU temperature display": "GPU-Temperaturanzeige"
+  "GPUs": {
+    "GPUs": ""
   },
   "GTK & Qt": {
     "GTK & Qt": "GTK & Qt"
@@ -4290,7 +4383,7 @@
     "Gaussian": "Gaußsch"
   },
   "Gem": {
-    "Gem": ""
+    "Gem": "Gem"
   },
   "General": {
     "General": "Allgemein"
@@ -4316,8 +4409,14 @@
   "Get Started": {
     "Get Started": "Erste Schritte"
   },
+  "Glass": {
+    "Glass": ""
+  },
+  "Glass app tiles keep their own sheen and rim": {
+    "Glass app tiles keep their own sheen and rim": ""
+  },
   "Global fonts can be configured in Settings → Personalization": {
-    "Global fonts can be configured in Settings → Personalization": "Globale Schriftarten können unter Einstellungen → Personalisierung konfiguriert werden"
+    "Global fonts can be configured in Settings → Personalization": "Globale Schriftarten können konfiguriert werden unter Einstellungen → Personalisierung"
   },
   "Global shortcuts": {
     "Global shortcuts": "Globale Shortcuts"
@@ -4523,23 +4622,35 @@
   "Hide device": {
     "Hide device": "Gerät ausblenden"
   },
+  "Hide fcitx5 tray icon": {
+    "Hide fcitx5 tray icon": ""
+  },
   "Hide installed": {
     "Hide installed": "Installiertes ausblenden"
   },
+  "Hide instead of black out": {
+    "Hide instead of black out": ""
+  },
+  "Hide map": {
+    "Hide map": ""
+  },
   "Hide on last display": {
     "Hide on last display": "Auf letztem Display ausblenden"
+  },
+  "Hide popups from screen shares": {
+    "Hide popups from screen shares": ""
   },
   "Hide until typing": {
     "Hide until typing": "Ausblenden bis zum Tippen"
   },
   "Hide wallpapers that don't fit the display": {
-    "Hide wallpapers that don't fit the display": ""
+    "Hide wallpapers that don't fit the display": "Hintergrundbilder ausblenden, die nicht auf das Display passen"
   },
   "Hide when idle": {
     "Hide when idle": "Bei Leerlauf ausblenden"
   },
   "Hide when no notifications": {
-    "Hide when no notifications": ""
+    "Hide when no notifications": "Ausblenden, wenn keine Benachrichtigungen"
   },
   "Hide when no updates": {
     "Hide when no updates": "Ausblenden, wenn keine Aktualisierungen"
@@ -4577,6 +4688,9 @@
   "Highest": {
     "Highest": "Am höchsten"
   },
+  "Highlight": {
+    "Highlight": ""
+  },
   "Highlight focused app": {
     "Highlight focused app": "Fokussierte App hervorheben"
   },
@@ -4610,14 +4724,8 @@
   "Horizontal": {
     "Horizontal": "Horizontal"
   },
-  "Horizontal (Shift + scroll)": {
-    "Horizontal (Shift + scroll)": ""
-  },
   "Horizontal offset": {
     "Horizontal offset": "Horizontaler Versatz"
-  },
-  "Host": {
-    "Host": "Host"
   },
   "Hostname": {
     "Hostname": "Hostname"
@@ -4650,7 +4758,7 @@
     "Hourly": "Stündlich"
   },
   "Hours": {
-    "Hours": ""
+    "Hours": "Stunden"
   },
   "Hover popouts": {
     "Hover popouts": "Hover-Popouts"
@@ -4665,7 +4773,7 @@
     "How long a new activity stays open before the island returns to its usual content": "Wie lange eine neue Aktivität geöffnet bleibt, bevor das Island wieder zu dessen üblichen Content zurückkehrt"
   },
   "How long before a break the heads-up appears": {
-    "How long before a break the heads-up appears": ""
+    "How long before a break the heads-up appears": "Wie lange vor einer Pause das Heads-up erscheint"
   },
   "How long the title stays after a track change": {
     "How long the title stays after a track change": "Wie lange der Titel nach einem Track-Wechsel bleibt"
@@ -4695,8 +4803,8 @@
     "Hyprland config include missing": "Hyprland-Konfig-Include fehlt"
   },
   "Hyprland scrolling layout direction": {
-    "Down": "",
-    "Up": ""
+    "Down": "Nach unten",
+    "Up": "Nach oben"
   },
   "Hyprland website": {
     "Hyprland website": "Hyprland-Website"
@@ -4726,7 +4834,7 @@
     "IP address or hostname": "IP-Adresse oder Hostname"
   },
   "IP method: share this connection with other computers": {
-    "Shared": ""
+    "Shared": "Gemeinsam genutzt"
   },
   "IP sharing setup failed. Check that %1 is installed.": {
     "IP sharing setup failed. Check that %1 is installed.": "Einrichtung der IP-Freigabe fehlgeschlagen. Überprüfen Sie, ob %1 installiert ist."
@@ -4851,6 +4959,9 @@
   "Include Flatpak updates": {
     "Include Flatpak updates": "Flatpak-Aktualisierungen einbeziehen"
   },
+  "Include Homebrew updates": {
+    "Include Homebrew updates": ""
+  },
   "Include cursor": {
     "Include cursor": "Cursor einbeziehen"
   },
@@ -4868,6 +4979,9 @@
   },
   "Includes the mouse pointer": {
     "Includes the mouse pointer": "Bezieht den Mauszeiger ein"
+  },
+  "Incoming traffic": {
+    "Incoming traffic": ""
   },
   "Incompatible plugins loaded": {
     "Incompatible plugins loaded": "Inkompatible Plugins geladen"
@@ -4905,8 +5019,8 @@
   "Inherit": {
     "Inherit": "Erben"
   },
-  "Inherit Global (Default)": {
-    "Inherit Global (Default)": "Global erben (Vorgabe)"
+  "Inherit Global": {
+    "Inherit Global": ""
   },
   "Inhibitable": {
     "Inhibitable": "Inhibierbar"
@@ -4958,6 +5072,9 @@
   },
   "Input method": {
     "Input method": "Eingabemethode"
+  },
+  "Input method settings": {
+    "Input method settings": ""
   },
   "Insert your security key...": {
     "Insert your security key...": "Stecken Sie Ihren Sicherheitsschlüssel ein ..."
@@ -5052,6 +5169,12 @@
   "Interface style": {
     "Interface style": "Interface-Stil"
   },
+  "Interfaces": {
+    "Interfaces": ""
+  },
+  "Interfaces without their own zone will move to \"%1\".": {
+    "Interfaces without their own zone will move to \"%1\".": ""
+  },
   "Interlock Open": {
     "Interlock Open": "Verriegelung offen"
   },
@@ -5075,9 +5198,6 @@
   },
   "Invalid wallpaper layout": {
     "Invalid wallpaper layout": "Ungültiges Hintergrundbild-Layout"
-  },
-  "Inverse Surface": {
-    "Inverse Surface": "Inverse Oberfläche"
   },
   "Iridescence": {
     "Iridescence": "Irisieren"
@@ -5126,6 +5246,9 @@
   },
   "Keep Changes": {
     "Keep Changes": "Änderungen beibehalten"
+  },
+  "Keep Control Center open": {
+    "Keep Control Center open": ""
   },
   "Keep My Edits": {
     "Keep My Edits": "Meine Änderungen behalten"
@@ -5211,6 +5334,9 @@
   "Label": {
     "Label": "Label"
   },
+  "Label (optional)": {
+    "Label (optional)": ""
+  },
   "Label overrides": {
     "Label overrides": "Label-Außerkraftsetzungen"
   },
@@ -5275,7 +5401,7 @@
     "Last used on this screen": "Zuletzt auf diesem Bildschirm verwendet"
   },
   "Last week": {
-    "Last week": ""
+    "Last week": "Letzte Woche"
   },
   "Latitude": {
     "Latitude": "Breitengrad"
@@ -5380,7 +5506,7 @@
     "Library": "Bibliothek"
   },
   "Light": {
-    "Light": "Hell"
+    "Light": "Leicht"
   },
   "Light Rain": {
     "Light Rain": "Leichter Regen"
@@ -5569,13 +5695,13 @@
     "Long Text": "Langer Text"
   },
   "Long break": {
-    "Long break": ""
+    "Long break": "Lange Pause"
   },
   "Long break duration": {
-    "Long break duration": ""
+    "Long break duration": "Dauer der langen Pause"
   },
   "Long break in %1": {
-    "Long break in %1": ""
+    "Long break in %1": "Lange Pause in %1"
   },
   "Long press": {
     "Long press": "Langes Drücken"
@@ -5597,6 +5723,9 @@
   },
   "Low Priority": {
     "Low Priority": "Priorität niedrig"
+  },
+  "Low and charging": {
+    "Low and charging": ""
   },
   "Low notification": {
     "Low notification": "Niedrige Benachrichtigung"
@@ -5703,6 +5832,12 @@
   "Manual show/hide": {
     "Manual show/hide": "Manuelles Ein-/Ausblenden"
   },
+  "Map to focused window": {
+    "Map to focused window": ""
+  },
+  "Map to output": {
+    "Map to output": ""
+  },
   "Map window class names to icon names for proper icon display": {
     "Map window class names to icon names for proper icon display": "Fenster-Klassennamen den Icon-Namen zuordnen für eine ordnungsgemäße Icon-Anzeige"
   },
@@ -5755,7 +5890,7 @@
     "Match Criteria": "Übereinstimmungskriterien"
   },
   "Match folder colors to theme": {
-    "Match folder colors to theme": ""
+    "Match folder colors to theme": "Ordnerfarben stimmen mit Theme überein"
   },
   "Match type": {
     "Match type": "Übereinstimmungstyp"
@@ -5839,10 +5974,13 @@
     "Maximized and fullscreen": "Maximiert und Vollbild"
   },
   "Maximum": {
-    "Maximum": ""
+    "Maximum": "Maximum"
   },
   "Maximum entries": {
     "Maximum entries": "Maximale Anzahl an Einträgen"
+  },
+  "Maximum entries reached": {
+    "Maximum entries reached": ""
   },
   "Maximum entry size": {
     "Maximum entry size": "Maximale Eintragsgröße"
@@ -5897,12 +6035,6 @@
   },
   "Memory controller": {
     "Memory controller": "Speicherkontroller"
-  },
-  "Memory usage": {
-    "Memory usage": "Speicherauslastung"
-  },
-  "Memory usage indicator": {
-    "Memory usage indicator": "Indikator für Speicherauslastung"
   },
   "Message Content": {
     "Message Content": "Nachrichten-Content"
@@ -5967,11 +6099,14 @@
   "Minimal palette built around a single hue.": {
     "Minimal palette built around a single hue.": "Minimale Palette, aufgebaut um einen einzelnen Farbton herum"
   },
+  "Minimum size": {
+    "Minimum size": ""
+  },
   "Minimum workspaces": {
     "Minimum workspaces": "Minimale Arbeitsbereiche"
   },
   "Minutes": {
-    "Minutes": ""
+    "Minutes": "Minuten"
   },
   "Mirror display": {
     "Mirror display": "Display spiegeln"
@@ -6017,6 +6152,9 @@
   },
   "Monitoring off": {
     "Monitoring off": "Überwachung aus"
+  },
+  "Monitors only": {
+    "Monitors only": ""
   },
   "Mono Audio": {
     "Mono Audio": "Mono-Audio"
@@ -6073,7 +6211,7 @@
     "Most Vivid": "Am lebendigsten"
   },
   "Most common": {
-    "Most common": ""
+    "Most common": "Am häufigsten"
   },
   "Most used apps": {
     "Most used apps": "Meistgenutzte Apps"
@@ -6085,7 +6223,7 @@
     "Motion blur": "Bewegungsunschärfe"
   },
   "Motion, density, scrollbars": {
-    "Motion, density, scrollbars": ""
+    "Motion, density, scrollbars": "Bewegung, Dichte, Scrollbalken"
   },
   "Mount": {
     "Mount": "Einhängen"
@@ -6102,11 +6240,20 @@
   "Mouse behavior": {
     "Mouse behavior": "Mausverhalten"
   },
+  "Move an interface here": {
+    "Move an interface here": ""
+  },
+  "Move here": {
+    "Move here": ""
+  },
   "Move notification popups below an open bar popout instead of covering it": {
     "Move notification popups below an open bar popout instead of covering it": "Benachrichtigungs-Popups unter ein geöffnetes Leisten-Popout verschieben, anstatt es zu überdecken"
   },
   "Move out of scratchpad": {
     "Move out of scratchpad": "Aus Scratchpad verschieben"
+  },
+  "Move to another zone": {
+    "Move to another zone": ""
   },
   "Move to scratchpad": {
     "Move to scratchpad": "In Scratchpad verschieben"
@@ -6125,6 +6272,9 @@
   },
   "Moves focus along with the column": {
     "Moves focus along with the column": "Verschiebt den Fokus zusammen mit der Spalte"
+  },
+  "Moves focus along with the window": {
+    "Moves focus along with the window": ""
   },
   "Moving to Paused": {
     "Moving to Paused": "Wechsel zu Pausiert"
@@ -6204,9 +6354,6 @@
   "Needs Plugin activities on and the workspace source shown": {
     "Needs Plugin activities on and the workspace source shown": "Benötigt eingeschaltete \"Plugin-Aktivitäten\" und die angezeigte Arbeitsbereichsquelle"
   },
-  "Nested chip": {
-    "Nested chip": "Verschachtelter Chip"
-  },
   "Network": {
     "Network": "Netzwerk"
   },
@@ -6215,12 +6362,6 @@
   },
   "Network Name (SSID)": {
     "Network Name (SSID)": "Netzwerkname (SSID)"
-  },
-  "Network download and upload speed display": {
-    "Network download and upload speed display": "Anzeige der Download- und Upload-Geschwindigkeit im Netzwerk"
-  },
-  "Network speed monitor": {
-    "Network speed monitor": "Netzwerkgeschwindigkeitsüberwachung"
   },
   "Neutral": {
     "Neutral": "Neutral"
@@ -6329,9 +6470,6 @@
   },
   "No DMS shortcuts configured": {
     "No DMS shortcuts configured": "Keine DMS-Shortcuts konfiguriert"
-  },
-  "No GPU detected": {
-    "No GPU detected": "Keine GPU erkannt"
   },
   "No History": {
     "No History": "Keine Historie"
@@ -6492,6 +6630,9 @@
   "No input devices found": {
     "No input devices found": "Keine Eingabegeräte gefunden"
   },
+  "No interfaces use this zone": {
+    "No interfaces use this zone": ""
+  },
   "No items added yet": {
     "No items added yet": "Noch keine Elemente hinzugefügt"
   },
@@ -6506,9 +6647,6 @@
   },
   "No match criteria": {
     "No match criteria": "Keine Übereinstimmungskriterien"
-  },
-  "No matches": {
-    "No matches": "Keine Übereinstimmungen"
   },
   "No matching devices": {
     "No matching devices": "Keine übereinstimmenden Geräte"
@@ -6577,10 +6715,13 @@
     "No results found": "Keine Ergebnisse gefunden"
   },
   "No room left on the dashboard": {
-    "No room left on the dashboard": ""
+    "No room left on the dashboard": "Kein Platz mehr auf dem Dashboard"
   },
   "No round": {
     "No round": "Kein Abrunden"
+  },
+  "No rules": {
+    "No rules": ""
   },
   "No saved clipboard entries": {
     "No saved clipboard entries": "Keine gespeicherten Einträge in Zwischenablage"
@@ -6614,6 +6755,9 @@
   },
   "No themes installed. Browse themes to install from the registry.": {
     "No themes installed. Browse themes to install from the registry.": "Keine Themes installiert. Durchsuchen Sie die Registry nach Themes zum Installieren."
+  },
+  "No tooltip time zones": {
+    "No tooltip time zones": ""
   },
   "No trigger": {
     "No trigger": "Kein Trigger"
@@ -6832,7 +6976,10 @@
     "Off matches the bar's opacity": "\"Aus\" entspricht der Opazität der Leiste"
   },
   "Off switches show an X, on switches keep their check": {
-    "Off switches show an X, on switches keep their check": ""
+    "Off switches show an X, on switches keep their check": "Aus-Schalter zeigen ein X, An-Schalter behalten ihr Häkchen"
+  },
+  "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": {
+    "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": ""
   },
   "Office": {
     "Office": "Büro"
@@ -6905,6 +7052,9 @@
   },
   "Only themes in your own icon folder can be removed": {
     "Only themes in your own icon folder can be removed": "Nur Themes aus Ihrem eigenen Icon-Ordner können entfernt werden"
+  },
+  "Only when low": {
+    "Only when low": ""
   },
   "Opacity": {
     "Opacity": "Opazität"
@@ -7047,6 +7197,12 @@
   "Other displays show a solid color for OLED burn-in protection": {
     "Other displays show a solid color for OLED burn-in protection": "Andere Displays zeigen zum Schutz vor Einbrenneffekten bei OLEDs eine einheitliche Farbe an"
   },
+  "Other displays show blurred wallpaper with a solid color fallback": {
+    "Other displays show blurred wallpaper with a solid color fallback": ""
+  },
+  "Other workspaces": {
+    "Other workspaces": ""
+  },
   "Out-of-memory score": {
     "Out-of-memory score": "OOM (Out-of-Memory)-Score"
   },
@@ -7055,6 +7211,9 @@
   },
   "Outer gaps": {
     "Outer gaps": "Äußere Lücken"
+  },
+  "Outgoing traffic": {
+    "Outgoing traffic": ""
   },
   "Outline": {
     "Outline": "Umriss"
@@ -7111,7 +7270,7 @@
     "Overlay": "Overlay"
   },
   "Overlay placement passes empty strip input through to windows": {
-    "Overlay placement passes empty strip input through to windows": ""
+    "Overlay placement passes empty strip input through to windows": "Overlay-Platzierung leitet leere Streifeneingaben an Fenster weiter"
   },
   "Overridden by config": {
     "Overridden by config": "Durch Konfig außer Kraft gesetzt"
@@ -7285,7 +7444,7 @@
     "Pause checks on battery": "Prüfungen im Akkubetrieb pausieren"
   },
   "Pause media during breaks": {
-    "Pause media during breaks": ""
+    "Pause media during breaks": "Medien während Pausen pausieren"
   },
   "Pause night mode while a fullscreen window has focus": {
     "Pause night mode while a fullscreen window has focus": "Nachtmodus pausieren, solange ein Vollbildfenster den Fokus hat"
@@ -7300,7 +7459,7 @@
     "Paused": "Pausiert"
   },
   "Pauses playing media when a break starts and resumes it after": {
-    "Pauses playing media when a break starts and resumes it after": ""
+    "Pauses playing media when a break starts and resumes it after": "Pausiert das Abspielen von Medien, wenn eine Pause beginnt, und setzt dieses danach fort"
   },
   "Peak": {
     "Peak": "Spitze"
@@ -7321,7 +7480,7 @@
     "Pending Discharge": "Entladung ausstehend"
   },
   "Pentagon": {
-    "Pentagon": ""
+    "Pentagon": "Fünfeck"
   },
   "Per display": {
     "Per display": "Pro Display"
@@ -7379,6 +7538,9 @@
   },
   "Pick of the week": {
     "Pick of the week": "Tipp der Woche"
+  },
+  "Pick on map": {
+    "Pick on map": ""
   },
   "Pill": {
     "Pill": "Pill"
@@ -7456,7 +7618,7 @@
     "Playing audio": "Audio wird abgespielt"
   },
   "Plays a sound when a break starts or ends": {
-    "Plays a sound when a break starts or ends": ""
+    "Plays a sound when a break starts or ends": "Spielt einen Ton ab, wenn eine Pause beginnt oder endet"
   },
   "Please wait...": {
     "Please wait...": "Bitte warten ..."
@@ -7548,6 +7710,12 @@
   "Popups hide the message until expanded": {
     "Popups hide the message until expanded": "Popups blenden die Nachricht aus, bis sie erweitert wird"
   },
+  "Popups stay on your screen but are blacked out in screen shares and recordings": {
+    "Popups stay on your screen but are blacked out in screen shares and recordings": ""
+  },
+  "Popups stay on your screen but are left out of screen shares and recordings": {
+    "Popups stay on your screen but are left out of screen shares and recordings": ""
+  },
   "Popups, do not disturb, rules": {
     "Popups, do not disturb, rules": "Popups, Bitte nicht stören, Regeln"
   },
@@ -7556,6 +7724,9 @@
   },
   "Port Selection": {
     "Port Selection": "Port-Auswahl"
+  },
+  "Port or range": {
+    "Port or range": ""
   },
   "Port switched": {
     "Port switched": "Port gewechselt"
@@ -7585,10 +7756,10 @@
     "Possible override conflicts": "Mögliche Konflikte bei Außerkraftsetzung"
   },
   "Postpones breaks while an app is fullscreen": {
-    "Postpones breaks while an app is fullscreen": ""
+    "Postpones breaks while an app is fullscreen": "Verschiebt Pausen, während eine App im Vollbildmodus ist"
   },
   "Postpones breaks while the microphone is in use": {
-    "Postpones breaks while the microphone is in use": ""
+    "Postpones breaks while the microphone is in use": "Verschiebt Pausen, während das Mikrofon verwendet wird"
   },
   "Power": {
     "Power": "Energie"
@@ -7623,9 +7794,6 @@
   "Power profile": {
     "Power profile": "Energieprofil"
   },
-  "Power profile management available": {
-    "Power profile management available": "Energieprofil-Management verfügbar"
-  },
   "Power profiles": {
     "Power profiles": "Energieprofile"
   },
@@ -7639,7 +7807,7 @@
     "Power-on time": "Einschaltzeit"
   },
   "Pre-break warning": {
-    "Pre-break warning": ""
+    "Pre-break warning": "Warnung vor der Pause"
   },
   "Pre-release": {
     "Pre-release": "Vorabversion"
@@ -7672,7 +7840,7 @@
     "Preset widths (%)": "Voreingestellte Breiten (%)"
   },
   "Press Apply changes to update the login screen": {
-    "Press Apply changes to update the login screen": "Drücken Sie auf Änderungen anwenden, um den Anmeldebildschirm zu aktualisieren"
+    "Press Apply changes to update the login screen": "Drücken Sie auf \"Änderungen anwenden\", um den Anmeldebildschirm zu aktualisieren"
   },
   "Press Ctrl+N or click 'New Session' to create one": {
     "Press Ctrl+N or click 'New Session' to create one": "Drücken Sie Strg+N oder klicken Sie auf 'Neue Sitzung', um eine zu erstellen"
@@ -7684,7 +7852,7 @@
     "Press Enter and the audio system will restart to apply the change": "Drücken Sie \"Enter\", woraufhin das Audiosystem neu gestartet wird, um die Änderung anzuwenden"
   },
   "Press Enter or Space to capture. Off captures when the mouse is released.": {
-    "Press Enter or Space to capture. Off captures when the mouse is released.": "Drücken Sie zum Erfassen Enter oder die Leertaste. \"Aus\" erfasst, wenn die Maustaste losgelassen wird."
+    "Press Enter or Space to capture. Off captures when the mouse is released.": "Drücken Sie zum Erfassen die Enter- oder Leertaste. \"Aus\" erfasst, wenn die Maustaste losgelassen wird."
   },
   "Press key...": {
     "Press key...": "Taste drücken ..."
@@ -7702,10 +7870,10 @@
     "Preview duration": "Vorschaudauer"
   },
   "Preview fullscreen break": {
-    "Preview fullscreen break": ""
+    "Preview fullscreen break": "Vorschau Vollbild-Pause"
   },
   "Preview pre-break warning": {
-    "Preview pre-break warning": ""
+    "Preview pre-break warning": "Vorschau Warnung vor der Pause"
   },
   "Preview, install and remove cursor themes": {
     "Preview, install and remove cursor themes": "Cursor-Themes vorab anschauen, installieren und entfernen"
@@ -7736,9 +7904,6 @@
   },
   "Primary": {
     "Primary": "Primär"
-  },
-  "Primary Container": {
-    "Primary Container": "Primärer Container"
   },
   "Print Server Management": {
     "Print Server Management": "Druckerserververwaltung"
@@ -7843,7 +8008,7 @@
     "Profile on battery": "Profil im Akkubetrieb"
   },
   "Profile picker": {
-    "Profile picker": ""
+    "Profile picker": "Profilwähler"
   },
   "Profile saved: %1": {
     "Profile saved: %1": "Profil gespeichert: %1"
@@ -8038,7 +8203,7 @@
     "Red": "Rot"
   },
   "Redact": {
-    "Redact": ""
+    "Redact": "Redigieren"
   },
   "Redo": {
     "Redo": "Wiederherstellen"
@@ -8069,6 +8234,9 @@
   },
   "Regular": {
     "Regular": "Normal"
+  },
+  "Reject": {
+    "Reject": ""
   },
   "Reject jobs": {
     "Reject jobs": "Aufträge ablehnen"
@@ -8275,7 +8443,7 @@
     "Requires night mode support": "Erfordert Nachtmodus-Unterstützung"
   },
   "Requires remembering the last user and session. Enable those options first.": {
-    "Requires remembering the last user and session. Enable those options first.": "Erfordert das Speichern des letzten Benutzers und der letzten Sitzung. Aktivieren Sie zuerst diese Optionen."
+    "Requires remembering the last user and session. Enable those options first.": "Erfordert das Merken des letzten Benutzers und der letzten Sitzung. Aktivieren Sie diese Optionen zuerst."
   },
   "Requires restart": {
     "Requires restart": "Erfordert Neustart"
@@ -8298,11 +8466,11 @@
   "Reset Size": {
     "Reset Size": "Größe zurücksetzen"
   },
+  "Reset all settings for %1 to their default values?": {
+    "Reset all settings for %1 to their default values?": ""
+  },
   "Reset to %1": {
     "Reset to %1": "Auf %1 zurücksetzen"
-  },
-  "Reset to default": {
-    "Reset to default": "Auf Vorgabe zurücksetzen"
   },
   "Resident": {
     "Resident": "Resident"
@@ -8409,8 +8577,11 @@
   "Rounded": {
     "Rounded": "Abgerundet"
   },
+  "Rounded fit": {
+    "Rounded fit": ""
+  },
   "Rounded screen corners": {
-    "Rounded screen corners": ""
+    "Rounded screen corners": "Abgerundete Bildschirmecken"
   },
   "Rounded square": {
     "Rounded square": "Abgerundetes Quadrat"
@@ -8441,6 +8612,12 @@
   },
   "Rules (%1)": {
     "Rules (%1)": "Regeln (%1)"
+  },
+  "Rules are locked": {
+    "Rules are locked": ""
+  },
+  "Rules are unlocked": {
+    "Rules are unlocked": ""
   },
   "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": {
     "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": "In Ihrer Compositor-Konfiguration gefundene Regeln. Diese sind hier schreibgeschützt. Verwenden Sie „In DMS konvertieren“, um eine editierbare Kopie anzulegen."
@@ -8631,6 +8808,9 @@
   "Score": {
     "Score": "Score"
   },
+  "Screen / Pinned": {
+    "Screen / Pinned": ""
+  },
   "Screen sharing": {
     "Screen sharing": "Bildschirmfreigabe"
   },
@@ -8638,7 +8818,7 @@
     "Screen time": "Bildschirmzeit"
   },
   "Screen time & limits": {
-    "Screen time & limits": ""
+    "Screen time & limits": "Bildschirmzeit & Limits"
   },
   "Screen time and app limits": {
     "Screen time and app limits": "Bildschirmzeit und App-Limits"
@@ -8665,10 +8845,10 @@
     "Scroll capture interval": "Intervall für Scroll-Erfassung"
   },
   "Scroll in the empty space next to the island and satellite widgets": {
-    "Scroll in the empty space next to the island and satellite widgets": ""
+    "Scroll in the empty space next to the island and satellite widgets": "Scrollen Sie in den Leerraum neben dem Island und den Satelliten-Widgets"
   },
   "Scroll in the gap between the bar and the display edge": {
-    "Scroll in the gap between the bar and the display edge": ""
+    "Scroll in the gap between the bar and the display edge": "Scrollen Sie in die Lücke zwischen der Leiste und dem Displayrand"
   },
   "Scroll lyrics": {
     "Scroll lyrics": "Songtexte scrollen"
@@ -8677,7 +8857,7 @@
     "Scroll method": "Scroll-Methode"
   },
   "Scroll on empty strip": {
-    "Scroll on empty strip": ""
+    "Scroll on empty strip": "Auf leerem Streifen scrollen"
   },
   "Scroll shadows": {
     "Scroll shadows": "Sroll-Schatten"
@@ -8705,6 +8885,9 @@
   },
   "Search applications...": {
     "Search applications...": "Anwendungen suchen ..."
+  },
+  "Search city or time zone...": {
+    "Search city or time zone...": ""
   },
   "Search devices...": {
     "Search devices...": "Geräte suchen ..."
@@ -8736,14 +8919,14 @@
   "Search widgets...": {
     "Search widgets...": "Widgets suchen ..."
   },
+  "Search window rules...": {
+    "Search window rules...": ""
+  },
   "Second factor (AND)": {
     "Second factor (AND)": "Zweiter Faktor (UND)"
   },
   "Secondary": {
     "Secondary": "Sekundär"
-  },
-  "Secondary Container": {
-    "Secondary Container": "Sekundärer Container"
   },
   "Section dividers": {
     "Section dividers": "Abschnittsteiler"
@@ -8853,6 +9036,9 @@
   "Selected image file not found.": {
     "Selected image file not found.": "Ausgewähltes Bild nicht gefunden."
   },
+  "Semi-transparent fullscreen windows show what is behind them": {
+    "Semi-transparent fullscreen windows show what is behind them": ""
+  },
   "Sends the playing artist and album name to Apple": {
     "Sends the playing artist and album name to Apple": "Sendet den Name des gerade abgespielten Interpreten und des Albums an Apple"
   },
@@ -8898,6 +9084,9 @@
   "Service": {
     "Service": "Dienst"
   },
+  "Service or port, action and source": {
+    "Service or port, action and source": ""
+  },
   "Session": {
     "Session": "Sitzung"
   },
@@ -8906,6 +9095,9 @@
   },
   "Session switching requires loginctl/elogind": {
     "Session switching requires loginctl/elogind": "Sitzungsumschaltung erfordert loginctl/elogind"
+  },
+  "Set as default": {
+    "Set as default": ""
   },
   "Set by activity": {
     "Set by activity": "Nach Aktivität festlegen"
@@ -8958,8 +9150,11 @@
   "Setup": {
     "Setup": "Einrichtung"
   },
-  "Shaded icons": {
-    "Shaded icons": "Schattierte Icons"
+  "Shaded": {
+    "Shaded": ""
+  },
+  "Shaded + highlight": {
+    "Shaded + highlight": ""
   },
   "Shadow": {
     "Shadow": "Schatten"
@@ -9010,19 +9205,22 @@
     "Short": "Kurz"
   },
   "Short break": {
-    "Short break": ""
+    "Short break": "Kurze Pause"
   },
   "Short break duration": {
-    "Short break duration": ""
+    "Short break duration": "Dauer der kurzen Pause"
   },
   "Short break in %1": {
-    "Short break in %1": ""
+    "Short break in %1": "Kurze Pause in %1"
   },
   "Short break interval": {
-    "Short break interval": ""
+    "Short break interval": "Intervall der kurzen Pause"
   },
   "Short breaks before long break": {
-    "Short breaks before long break": ""
+    "Short breaks before long break": "Kurze Pausen vor einer langen Pause"
+  },
+  "Short name": {
+    "Short name": ""
   },
   "Shortcut": {
     "Shortcut": "Shortcut"
@@ -9072,8 +9270,14 @@
   "Show Saved Items": {
     "Show Saved Items": "Gespeicherte Elemente zeigen"
   },
+  "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
+    "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": ""
+  },
   "Show all tags": {
     "Show all tags": "Alle Tags zeigen"
+  },
+  "Show all zones": {
+    "Show all zones": ""
   },
   "Show an icon and title in the island; keep the original notification in the notification center": {
     "Show an icon and title in the island; keep the original notification in the notification center": "Ein Icon und den Titel in Island zeigen; die ursprüngliche Benachrichtigung im Benachrichtigungszentrum beibehalten"
@@ -9093,6 +9297,9 @@
   "Show badge": {
     "Show badge": "Badge zeigen"
   },
+  "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": {
+    "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": ""
+  },
   "Show charge rate": {
     "Show charge rate": "Laderate zeigen"
   },
@@ -9110,6 +9317,9 @@
   },
   "Show discharge rate": {
     "Show discharge rate": "Entladerate zeigen"
+  },
+  "Show empty workspaces": {
+    "Show empty workspaces": ""
   },
   "Show every author": {
     "Show every author": "Jeden Autor zeigen"
@@ -9144,9 +9354,6 @@
   "Show icon": {
     "Show icon": "Icon zeigen"
   },
-  "Show in GB": {
-    "Show in GB": "In GB zeigen"
-  },
   "Show in bar": {
     "Show in bar": "In Leiste zeigen"
   },
@@ -9171,6 +9378,9 @@
   "Show mount path": {
     "Show mount path": "Einhängepfad zeigen"
   },
+  "Show name": {
+    "Show name": ""
+  },
   "Show notification": {
     "Show notification": "Benachrichtigung zeigen"
   },
@@ -9190,7 +9400,7 @@
     "Show on overview only": "Nur in Übersicht zeigen"
   },
   "Show on/off indicators": {
-    "Show on/off indicators": ""
+    "Show on/off indicators": "Ein-/Aus-Indikatoren zeigen"
   },
   "Show package source badges": {
     "Show package source badges": "Badges der Paketquelle zeigen"
@@ -9234,9 +9444,6 @@
   "Show suspend": {
     "Show suspend": "Bereitschaft zeigen"
   },
-  "Show swap": {
-    "Show swap": "Swap zeigen"
-  },
   "Show switch user": {
     "Show switch user": "Benutzer wechseln zeigen"
   },
@@ -9247,7 +9454,7 @@
     "Show the text being composed inside the app instead of the candidate window": "Den Text zeigen, der gerade in der App verfasst wird, anstelle des Kandidatenfenster"
   },
   "Show time zone": {
-    "Show time zone": ""
+    "Show time zone": "Zeitzone anzeigen"
   },
   "Show upgrade in a window": {
     "Show upgrade in a window": "Upgrade in einem Fenster zeigen"
@@ -9287,6 +9494,12 @@
   },
   "Shows only windows from the dock's own display": {
     "Shows only windows from the dock's own display": "Zeigt nur Fenster vom eigenen Display des Docks"
+  },
+  "Shows the Skip button on break reminders": {
+    "Shows the Skip button on break reminders": ""
+  },
+  "Shows the Snooze button on break reminders": {
+    "Shows the Snooze button on break reminders": ""
   },
   "Shows the dashboard tab bar instead of the sheet handle": {
     "Shows the dashboard tab bar instead of the sheet handle": "Zeigt die Tab-Leiste des Dashboards anstelle des Blatt-Handles"
@@ -9340,7 +9553,7 @@
     "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": "Überspringen Sie das Greeter-Passwort nach dem Booten, bis Sie sich abmelden. Die Entsperrung des Sperrbildschirms bleibt unverändert. Wird beim nächsten Neustart nach der Synchronisierung wirksam."
   },
   "Skipped": {
-    "Skipped": ""
+    "Skipped": "Übersprungen"
   },
   "Slanted": {
     "Slanted": "Geneigt"
@@ -9373,10 +9586,10 @@
     "Smart split": "Intelligente Teilung"
   },
   "Smart suppression": {
-    "Smart suppression": ""
+    "Smart suppression": "Intelligente Unterdrückung"
   },
   "Smart suppression, sound and media": {
-    "Smart suppression, sound and media": ""
+    "Smart suppression, sound and media": "Intelligente Unterdrückung, Ton und Medien"
   },
   "Smartcard Authentication": {
     "Smartcard Authentication": "Smartcard-Authentifizierung"
@@ -9391,10 +9604,10 @@
     "Snap": "Einrasten"
   },
   "Snooze": {
-    "Snooze": ""
+    "Snooze": "Snooze"
   },
   "Snoozed": {
-    "Snoozed": ""
+    "Snoozed": "Snoozed"
   },
   "Snow": {
     "Snow": "Schnee"
@@ -9436,16 +9649,19 @@
     "Sort wallpapers": "Hintergrundbilder sortieren"
   },
   "Sound & media": {
-    "Sound & media": "Sound & Medien"
+    "Sound & media": "Ton & Medien"
   },
   "Sound alerts": {
-    "Sound alerts": ""
+    "Sound alerts": "Akustische Warnmeldungen"
   },
   "Sound theme": {
     "Sound theme": "Sound-Theme"
   },
   "Sounds": {
-    "Sounds": "Sounds"
+    "Sounds": "Klänge"
+  },
+  "Source (optional)": {
+    "Source (optional)": ""
   },
   "Source color": {
     "Source color": "Quellfarbe"
@@ -9522,6 +9738,9 @@
   "Spring": {
     "Spring": "Federung"
   },
+  "Spring and ripple effects are disabled while Reduce motion is enabled.": {
+    "Spring and ripple effects are disabled while Reduce motion is enabled.": ""
+  },
   "Spring damping": {
     "Spring damping": "Federdämpfung"
   },
@@ -9548,6 +9767,9 @@
   },
   "Stacked": {
     "Stacked": "Gestapelt"
+  },
+  "Stamp": {
+    "Stamp": ""
   },
   "Standard": {
     "Standard": "Standard"
@@ -9589,10 +9811,13 @@
     "State": "Zustand"
   },
   "Statistics": {
-    "Statistics": ""
+    "Statistics": "Statistiken"
   },
   "Statistics & testing": {
-    "Statistics & testing": ""
+    "Statistics & testing": "Statistiken & Testen"
+  },
+  "Status, zones and rules": {
+    "Status, zones and rules": ""
   },
   "Stay awake with the lid closed": {
     "Stay awake with the lid closed": "Wach bleiben, auch wenn der Deckel geschlossen ist"
@@ -9635,6 +9860,9 @@
   },
   "Storage": {
     "Storage": "Speicher"
+  },
+  "Strength": {
+    "Strength": ""
   },
   "Stretch": {
     "Stretch": "Strecken"
@@ -9682,7 +9910,7 @@
     "Sun": "Sonne"
   },
   "Sunny": {
-    "Sunny": ""
+    "Sunny": "Sonnig"
   },
   "Sunrise": {
     "Sunrise": "Sonnenaufgang"
@@ -9697,28 +9925,16 @@
     "Suppress duplicates": "Duplikate unterdrücken"
   },
   "Suppress during meetings": {
-    "Suppress during meetings": ""
+    "Suppress during meetings": "Während Besprechungen unterdrücken"
   },
   "Suppress events": {
     "Suppress events": "Ereignisse unterdrücken"
   },
   "Suppress in fullscreen": {
-    "Suppress in fullscreen": ""
-  },
-  "Surface": {
-    "Surface": "Oberfläche"
+    "Suppress in fullscreen": "Im Vollbildmodus unterdrücken"
   },
   "Surface Border Color": {
     "Surface Border Color": "Farbe der Oberflächenumrandung"
-  },
-  "Surface Container": {
-    "Surface Container": "Oberflächencontainer"
-  },
-  "Surface High": {
-    "Surface High": "Oberfläche hoch"
-  },
-  "Surface Highest": {
-    "Surface Highest": "Oberfläche Am höchsten"
   },
   "Surface Text": {
     "Surface Text": "Oberflächentext"
@@ -9754,7 +9970,7 @@
     "Sway website": "Sway-Website"
   },
   "Swaying Square": {
-    "Swaying Square": "Schwankendes Quadrat"
+    "Swaying Square": "Wiegendes Quadrat"
   },
   "Switch between display configurations": {
     "Switch between display configurations": "Zwischen Display-Konfigurationen wechseln"
@@ -9775,10 +9991,10 @@
     "Switches to power saver at the low battery threshold": "Wechselt bei Schwellenwert für niedrigen Akkustand zu \"Enerige sparen\""
   },
   "Switches workspaces": {
-    "Switches workspaces": ""
+    "Switches workspaces": "Wechselt Arbeitsbereiche"
   },
   "Switches workspaces (reversed)": {
-    "Switches workspaces (reversed)": ""
+    "Switches workspaces (reversed)": "Wechselt Arbeitsbereiche (umgekehrt)"
   },
   "Switching to the current workspace returns to the previous one": {
     "Switching to the current workspace returns to the previous one": "Das Wechseln zum aktuellen Arbeitsbereich kehrt zum vorherigen zurück"
@@ -9954,11 +10170,8 @@
   "Tertiary": {
     "Tertiary": "Tertiär"
   },
-  "Tertiary Container": {
-    "Tertiary Container": "Tertiärer Container"
-  },
   "Test alert sound": {
-    "Test alert sound": ""
+    "Test alert sound": "Warnmeldungston testen"
   },
   "Test connection": {
     "Test connection": "Verbindung testen"
@@ -9970,7 +10183,7 @@
     "Test page sent to printer": "Testseite an Drucker gesendet"
   },
   "Testing & preview": {
-    "Testing & preview": ""
+    "Testing & preview": "Testen & Vorschau"
   },
   "Testing...": {
     "Testing...": "Testen ..."
@@ -10060,7 +10273,7 @@
     "The quick brown fox jumps over the lazy dog": "Franz jagt im komplett verwahrlosten Taxi quer durch Bayern"
   },
   "The rest follow the shared rule": {
-    "The rest follow the shared rule": "Der Rest folgt der gemeinsamen Regel"
+    "The rest follow the shared rule": "Der Rest folgt der gemeinsam genutzten Regel"
   },
   "The rest open the bar's own popouts": {
     "The rest open the bar's own popouts": "Der Rest öffnet die eigenen Popouts der Leiste"
@@ -10108,7 +10321,7 @@
     "Theme, light and dark, matugen": "Theme, hell und dunkel, Matugen"
   },
   "Themed": {
-    "Themed": ""
+    "Themed": "Thematisch"
   },
   "Themes": {
     "Themes": "Themes"
@@ -10170,11 +10383,11 @@
   "This system was not started in UEFI mode": {
     "This system was not started in UEFI mode": "Dieses System wurde nicht im UEFI-Modus gestartet"
   },
-  "This week": {
-    "This week": ""
+  "This theme comes in %1 px": {
+    "This theme comes in %1 px": ""
   },
-  "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": {
-    "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": "Dieses Widget verhindert GPU-Ausschaltzustände, was die Akkulaufzeit von Laptops signifikant beeinträchtigen kann. Es wird nicht empfohlen, dies auf Laptops mit Hybridgrafik zu verwenden."
+  "This week": {
+    "This week": "Diese Woche"
   },
   "This will delete all unpinned entries. %1 pinned entries will be kept.": {
     "This will delete all unpinned entries. %1 pinned entries will be kept.": "Dadurch werden alle losgelösten Einträge gelöscht. %1 angeheftete Einträge werden beibehalten."
@@ -10187,6 +10400,9 @@
   },
   "This will permanently remove this saved clipboard item. This action cannot be undone.": {
     "This will permanently remove this saved clipboard item. This action cannot be undone.": "Dadurch wird dieses gespeicherte Zwischenablage-Element dauerhaft entfernt. Diese Aktion kann nicht rückgängig gemacht werden."
+  },
+  "This zone is managed by another program, so its rules can't be edited here.": {
+    "This zone is managed by another program, so its rules can't be edited here.": ""
   },
   "Threads": {
     "Threads": "Threads"
@@ -10209,11 +10425,11 @@
   "Tile color": {
     "Tile color": "Kachelfarbe"
   },
-  "Tile style": {
-    "Tile style": ""
+  "Tile finish": {
+    "Tile finish": ""
   },
-  "Tile tone": {
-    "Tile tone": ""
+  "Tile style": {
+    "Tile style": "Kachelstil"
   },
   "Tiled": {
     "Tiled": "Gekachelt"
@@ -10232,9 +10448,6 @@
   },
   "Time": {
     "Time": "Zeit"
-  },
-  "Time & weather": {
-    "Time & weather": "Zeit & Wetter"
   },
   "Time and date": {
     "Time and date": "Zeit und Datum"
@@ -10258,7 +10471,7 @@
     "Tint strength": "Tönungsstärke"
   },
   "Tinted": {
-    "Tinted": ""
+    "Tinted": "Getönt"
   },
   "Tinted cards and badges across the shell": {
     "Tinted cards and badges across the shell": "Getönte Karten und Badges überall in der Shell"
@@ -10318,7 +10531,7 @@
     "Toggle Launcher": "Launcher umschalten"
   },
   "Toggle Mute": {
-    "Toggle Mute": ""
+    "Toggle Mute": "Stummschaltung umschalten"
   },
   "Toggle Settings": {
     "Toggle Settings": "Einstellungen umschalten"
@@ -10336,7 +10549,7 @@
     "Toggling...": "Umschalten ..."
   },
   "Tonal": {
-    "Tonal": ""
+    "Tonal": "Tonal"
   },
   "Tonal Spot": {
     "Tonal Spot": "Tonal Spot"
@@ -10362,14 +10575,11 @@
   "Tools": {
     "Tools": "Werkzeuge"
   },
-  "Tooltip": {
-    "Tooltip": "Tooltip"
+  "Tooltip time zones": {
+    "Tooltip time zones": ""
   },
   "Top": {
     "Top": "Oben"
-  },
-  "Top (Default)": {
-    "Top (Default)": "Oben (Vorgabe)"
   },
   "Top Center": {
     "Top Center": "Zentrum oben"
@@ -10416,6 +10626,9 @@
   "Transparent": {
     "Transparent": "Transparent"
   },
+  "Transparent fullscreen backdrop": {
+    "Transparent fullscreen backdrop": ""
+  },
   "Trash": {
     "Trash": "Papierkorb"
   },
@@ -10452,11 +10665,14 @@
   "Trust": {
     "Trust": "Vertrauen"
   },
+  "Trust this network?": {
+    "Trust this network?": ""
+  },
   "Try a different search": {
     "Try a different search": "Probieren Sie eine andere Suche"
   },
   "Turn off a widget to use the bar scroll action over it": {
-    "Turn off a widget to use the bar scroll action over it": ""
+    "Turn off a widget to use the bar scroll action over it": "Schalten Sie ein Widget aus, um die Balken-Scroll-Aktion darüber zu verwenden"
   },
   "Turn off displays after": {
     "Turn off displays after": "Displays ausschalten nach"
@@ -10566,8 +10782,8 @@
   "Unlock": {
     "Unlock": "Entsperren"
   },
-  "Unlocking...": {
-    "Unlocking...": "Entsperrung ..."
+  "Unlock to view and change rules.": {
+    "Unlock to view and change rules.": ""
   },
   "Unmute": {
     "Unmute": "Stummschaltung aufheben"
@@ -10622,6 +10838,9 @@
   },
   "Up %1": {
     "Up %1": "Seit %1"
+  },
+  "Up to 17 letters, digits, dashes or underscores": {
+    "Up to 17 letters, digits, dashes or underscores": ""
   },
   "Up to date": {
     "Up to date": "Auf dem neuesten Stand"
@@ -10807,10 +11026,10 @@
     "Uses your wallpaper, fonts and lock screen settings.": "Verwendet Ihre Hintergrundbilder, Schriftarten und Sperrbildschirm-Einstellungen."
   },
   "Using global monospace font from Settings → Personalization": {
-    "Using global monospace font from Settings → Personalization": "Verwendung globaler Monospace-Schriftart aus Einstellungen → Personalisierung"
+    "Using global monospace font from Settings → Personalization": "Verwendung globaler Monospace-Schriftart unter Einstellungen → Personalisierung"
   },
   "Using shared settings from Gamma Control": {
-    "Using shared settings from Gamma Control": "Verwendung gemeinsamer Einstellungen aus Gamma-Steuerung"
+    "Using shared settings from Gamma Control": "Verwendung gemeinsam genutzter Einstellungen aus Gamma-Steuerung"
   },
   "Utilities": {
     "Utilities": "Dienstprogramme"
@@ -10838,6 +11057,9 @@
   },
   "VPN status and quick connect": {
     "VPN status and quick connect": "VPN‑Status und Schnellverbindung"
+  },
+  "VR headset (DRM lease)": {
+    "VR headset (DRM lease)": ""
   },
   "VRAM": {
     "VRAM": "VRAM"
@@ -10920,6 +11142,9 @@
   "Virtual": {
     "Virtual": "Virtuell"
   },
+  "Virtual machines": {
+    "Virtual machines": ""
+  },
   "Virtualization": {
     "Virtualization": "Virtualisierung"
   },
@@ -10939,7 +11164,7 @@
     "Visualizer, album art, excluded players": "Visualizer, Albumcover, ausgeschlossene Player"
   },
   "Vivid": {
-    "Vivid": ""
+    "Vivid": "Lebendig"
   },
   "Volume": {
     "Volume": "Lautstärke"
@@ -11046,9 +11271,6 @@
   "When locked": {
     "When locked": "Wenn gesperrt"
   },
-  "Where the widget list sits while editing the Control Center": {
-    "Where the widget list sits while editing the Control Center": "Wo sich die Widget-Liste während der Bearbeitung des Kontrollzentrums befindet"
-  },
   "Which PAM service the lock screen uses to authenticate": {
     "Which PAM service the lock screen uses to authenticate": "Welchen PAM-Dienst der Sperrbildschirm zum Authentifizieren verwendet"
   },
@@ -11103,8 +11325,8 @@
   "Wi-Fi not available": {
     "Wi-Fi not available": "WLAN nicht verfügbar"
   },
-  "Wi-Fi, Ethernet, VPN": {
-    "Wi-Fi, Ethernet, VPN": "WLAN, Ethernet, VPN"
+  "Wi-Fi, Ethernet, VPN, Firewall": {
+    "Wi-Fi, Ethernet, VPN, Firewall": ""
   },
   "Wide (BT2020)": {
     "Wide (BT2020)": "Breit (BT2020)"
@@ -11128,7 +11350,7 @@
     "Widget removed": "Widget entfernt"
   },
   "Widget scroll": {
-    "Widget scroll": ""
+    "Widget scroll": "Widget-Sroll"
   },
   "Widget settings": {
     "Widget settings": "Widget-Einstellungen"
@@ -11160,6 +11382,9 @@
   "Wind speed in m/s": {
     "Wind speed in m/s": "Windgeschwindigkeit in m/s"
   },
+  "Window": {
+    "Window": ""
+  },
   "Window Height": {
     "Window Height": "Fensterhöhe"
   },
@@ -11190,8 +11415,8 @@
   "Wipe": {
     "Wipe": "Wischen"
   },
-  "With Shelly, only Flatpak packages in the current update list can be ignored.": {
-    "With Shelly, only Flatpak packages in the current update list can be ignored.": "Bei Shelly können nur Flatpak-Pakete in der aktuellen Aktualisierungsliste ignoriert werden."
+  "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": {
+    "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": ""
   },
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": "Ohne eingeschaltete Leiste, Dot oder Dock-Launcher sind Shortcuts der einzige Weg zurück zu den Einstellungen"
@@ -11246,6 +11471,9 @@
   },
   "Workspace switcher": {
     "Workspace switcher": "Arbeitsbereich-Umschalter"
+  },
+  "Workspaces": {
+    "Workspaces": ""
   },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": "Arbeitsbereiche bis zu dieser Anzahl werden immer angezeigt und können geöffnet werden"
@@ -11302,10 +11530,10 @@
     "You have unsaved changes. Save before continuing?": "Sie haben ungespeicherte Änderungen. Speichern, bevor Sie fortfahren?"
   },
   "You'll enter your password at the greeter after the next reboot.": {
-    "You'll enter your password at the greeter after the next reboot.": "Nach dem nächsten Neustart geben Sie Ihr Passwort am Greeter ein."
+    "You'll enter your password at the greeter after the next reboot.": "Nach dem nächsten Neustart werden Sie am Greeter Ihr Passwort eingeben müssen."
   },
   "You'll skip the greeter password after the next reboot. The lock screen and signing out still require your password.": {
-    "You'll skip the greeter password after the next reboot. The lock screen and signing out still require your password.": "Nach dem nächsten Neustart wird das Passwort am Greeter übersprungen. Der Sperrbildschirm und das Abmelden erfordern weiterhin Ihr Passwort."
+    "You'll skip the greeter password after the next reboot. The lock screen and signing out still require your password.": "Nach dem nächsten Neustart wird das Greeter-Passwort übersprungen. Der Sperrbildschirm und das Abmelden erfordern weiterhin Ihr Passwort."
   },
   "You're All Set!": {
     "You're All Set!": "Das war's schon!"
@@ -11331,8 +11559,20 @@
   "Zombie": {
     "Zombie": "Zombie"
   },
+  "Zones": {
+    "Zones": ""
+  },
+  "Zoom": {
+    "Zoom": ""
+  },
+  "Zoom in": {
+    "Zoom in": ""
+  },
+  "Zoom out": {
+    "Zoom out": ""
+  },
   "adjective, pointer acceleration profile option, constant speed": {
-    "Flat": ""
+    "Flat": "Flat"
   },
   "adjective, printer state": {
     "Idle": "Leerlauf"
@@ -11353,10 +11593,10 @@
     "Power": "Energie"
   },
   "break plan option, long stretches of work between breaks": {
-    "Focused": ""
+    "Focused": "Fokussiert"
   },
   "break plan option, short and frequent breaks": {
-    "Light": ""
+    "Light": "Leicht"
   },
   "broken": {
     "broken": "fehlerhaft"
@@ -11380,8 +11620,8 @@
     "checked just now": "Gerade eben überprüft"
   },
   "computer chassis type": {
-    "Desktop": "",
-    "Tablet": ""
+    "Desktop": "Desktop",
+    "Tablet": "Tablet"
   },
   "copy link": {
     "copy link": "Link kopieren"
@@ -11440,11 +11680,20 @@
   "fcitx5 input methods, keybinds, behavior": {
     "fcitx5 input methods, keybinds, behavior": "fcitx5-Eingabemethoden, Tastenkombinationen, Verhalten"
   },
+  "fcitx5 is not running": {
+    "fcitx5 is not running": ""
+  },
   "featured": {
     "featured": "präsentiert"
   },
+  "firewalld and ufw are both running. They can override each other, so disable one of them.": {
+    "firewalld and ufw are both running. They can override each other, so disable one of them.": ""
+  },
+  "firewalld is not running, so no rules apply. Start it with: %1": {
+    "firewalld is not running, so no rules apply. Start it with: %1": ""
+  },
   "font weight, thinner than regular": {
-    "Light": ""
+    "Light": "Leicht"
   },
   "greetd is not using the DMS greeter yet.": {
     "greetd is not using the DMS greeter yet.": "greetd verwendet den DMS-Greeter noch nicht."
@@ -11456,7 +11705,7 @@
     "last seen %1": "Zuletzt gesehen %1"
   },
   "launcher settings section title, noun": {
-    "Search": ""
+    "Search": "Suchen"
   },
   "leave empty for default": {
     "leave empty for default": "Leer lassen für Vorgabe"
@@ -11516,13 +11765,13 @@
     "Start": "Start"
   },
   "noun, settings card title for idle timeout settings": {
-    "Idle": ""
+    "Idle": "Leerlauf"
   },
   "noun, start time of a schedule or event": {
-    "Start": ""
+    "Start": "Start"
   },
   "noun, window rule editor group of keyboard focus options": {
-    "Focus": ""
+    "Focus": "Fokus"
   },
   "now": {
     "now": "Jetzt"
@@ -11558,7 +11807,7 @@
     "reviewed": "rezensiert"
   },
   "screenshot draw tool, select and move annotations": {
-    "Select": ""
+    "Select": "Auswählen"
   },
   "session %1": {
     "session %1": "Sitzung %1"
@@ -11580,6 +11829,9 @@
   },
   "tmux, zellij, and herdr sessions": {
     "tmux, zellij, and herdr sessions": "tmux-, zellij- und herdr-Sitzungen"
+  },
+  "ufw is inactive, so saved rules do not apply. Turn it on with: %1": {
+    "ufw is inactive, so saved rules do not apply. Turn it on with: %1": ""
   },
   "unmaintained": {
     "unmaintained": "nicht mehr gepflegt"
