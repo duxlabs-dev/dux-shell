@@ -14,6 +14,8 @@ Singleton {
     property int refCount: 0
 
     property var locale: ({})
+    // A setVariable merge into the pre-load {} would drop LANG.
+    property bool loaded: false
     property var locales: []
     property int pending: 0
     readonly property bool busy: pending > 0
@@ -33,6 +35,7 @@ Singleton {
             return;
         DMSService.removeSubscription("locale");
         locales = [];
+        loaded = false;
     }
 
     Connections {
@@ -45,6 +48,7 @@ Singleton {
 
     function updateState(data) {
         locale = data.locale || {};
+        loaded = true;
     }
 
     function getState() {
@@ -70,6 +74,10 @@ Singleton {
 
     // setLocale replaces everything, so changes merge into the current variables. An empty value drops one.
     function setVariable(name, value) {
+        if (!loaded) {
+            root.log.warn("setVariable before the locale state loaded, ignored: " + name);
+            return;
+        }
         const vars = Object.assign({}, locale);
         vars[name] = value;
         setLocale(vars);
