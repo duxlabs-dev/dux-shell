@@ -23,6 +23,7 @@ Item {
     // The origins lead the grid's interacting, so the grip never hides under its own press.
     readonly property bool chromeActive: resizeOrigin !== null || dragOrigin !== null || dragging || resizing || activeFocus || (hovered && !grid.interacting)
     property bool raised: dragging || resizing
+    property bool selected: false
     readonly property bool interactionEnabled: resizeOrigin !== null || dragOrigin !== null || !grid.interacting
 
     signal resizeRequested(real requestedWidth, real requestedHeight)
@@ -87,7 +88,7 @@ Item {
     visible: slot !== null
     width: slot ? slot.w : 0
     height: slot ? slot.h : 0
-    z: dragging || resizing ? 3 : raised ? 2 : hoverTracker.hovered ? 1 : 0
+    z: dragging || resizing ? 3 : raised ? 2 : hoverTracker.hovered || chromeActive ? 1 : selected ? 0.5 : 0
     opacity: hideOutside && dragging && grid.heldOutside ? 0 : 1
 
     Behavior on opacity {

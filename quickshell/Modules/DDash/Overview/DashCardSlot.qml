@@ -22,8 +22,7 @@ DEditableGridSlot {
     hoverMargin: DashMetrics.gridGap / 2
     hideOutside: true
     activeFocusOnTab: grid.editMode
-    readonly property bool selected: grid.editSession?.isSelected(cardId, cardId, instanceId) ?? false
-    raised: dragging || resizing || selected
+    selected: grid.editSession?.isSelected(cardId, cardId, instanceId) ?? false
 
     readonly property bool hasOptions: DashRegistry.hasOptions(cardId) || !!entry?.card?.settingsPage
 
@@ -169,12 +168,15 @@ DEditableGridSlot {
 
         sourceComponent: DashEditChrome {
             id: chrome
+            // With the edit panel a click on the card opens its options.
+            optionsButtonAllowed: !root.grid.editSession?.panel
             visible: root.grid.editMode && (root.selected || root.keyboardFocused || root.chromeActive || chrome.keyboardFocused)
             enabled: root.interactionEnabled
             sizeText: root.previewW + "×" + root.previewH
             dragging: root.dragging
             resizing: root.resizing
             selected: root.selected
+            buttonsShown: root.chromeActive || root.keyboardFocused || chrome.buttonFocused
             hasOptions: root.hasOptions
             onOptionsRequested: root.grid.optionsRequested(root.cardId, root.instanceId)
             onRemoveRequested: CardUtils.removeCard(root.index)

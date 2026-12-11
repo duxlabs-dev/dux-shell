@@ -14,13 +14,14 @@ Item {
     property string sizeText: ""
     property bool selected: false
     readonly property real selectedWidth: Theme.outlineWidthFocused * 1.5
-    readonly property real selectedGap: Theme.spacingXS
     property bool dragging: false
     property bool resizing: false
     property bool hasOptions: false
     property bool atDefault: false
     property bool snapped: false
     property bool removable: true
+    property bool buttonsShown: true
+    property bool optionsButtonAllowed: true
     property string removeIcon: "close"
     property bool horizontalResize: false
     property bool verticalResize: false
@@ -39,8 +40,9 @@ Item {
     property real handleLength: buttonSize
     readonly property real touchTargetSize: Math.max(Theme.minimumTouchTargetSize, buttonSize)
     readonly property real contentInset: touchTargetSize / 2
-    readonly property bool showOptionsButton: hasOptions
+    readonly property bool showOptionsButton: hasOptions && buttonsShown && optionsButtonAllowed
     readonly property bool keyboardFocused: removeButton.visualFocus || optionsButton.visualFocus
+    readonly property bool buttonFocused: removeButton.activeFocus || optionsButton.activeFocus
     // Remove and options sit on the 45° points of the start and end corners.
     readonly property real startCornerOffset: cornerOffset(I18n.isRtl ? cornerRadii.y : cornerRadii.x)
     readonly property real endCornerOffset: cornerOffset(I18n.isRtl ? cornerRadii.x : cornerRadii.y)
@@ -95,21 +97,6 @@ Item {
         border.width: root.selected ? root.selectedWidth : Theme.outlineWidthFocused
     }
 
-    Rectangle {
-        readonly property real outset: root.selectedGap + root.selectedWidth
-
-        visible: root.selected
-        anchors.fill: parent
-        anchors.margins: root.contentInset - outset
-        topLeftRadius: root.cornerRadii.x + outset
-        topRightRadius: root.cornerRadii.y + outset
-        bottomRightRadius: root.cornerRadii.z + outset
-        bottomLeftRadius: root.cornerRadii.w + outset
-        color: "transparent"
-        border.color: Theme.primary
-        border.width: Theme.outlineWidth
-    }
-
     function cornerOffset(radius) {
         return Math.max(0, Math.min(radius, width / 2 - contentInset, height / 2 - contentInset)) * (1 - Math.SQRT1_2);
     }
@@ -154,7 +141,7 @@ Item {
         iconName: root.removeIcon
         iconColor: Theme.onErrorContainer
         tooltipText: I18n.tr("Remove")
-        visible: root.removable
+        visible: root.removable && root.buttonsShown
         enabled: !root.dragging && !root.resizing
         containmentMask: ButtonMask {
             button: removeButton
