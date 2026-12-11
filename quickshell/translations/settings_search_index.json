@@ -22231,6 +22231,24 @@
     "conditionKey": "fcitx5Available"
   },
   {
+    "section": "hideFcitx5TrayIcon",
+    "label": "Hide fcitx5 tray icon",
+    "tabIndex": 68,
+    "category": "Input Method Framework",
+    "keywords": [
+      "fcitx5",
+      "framework",
+      "hide",
+      "icon",
+      "input",
+      "input method",
+      "method",
+      "tray"
+    ],
+    "parentLabel": "Input",
+    "conditionKey": "fcitx5Available"
+  },
+  {
     "section": "fcitx5InputMethods",
     "label": "Input Method Framework",
     "tabIndex": 68,

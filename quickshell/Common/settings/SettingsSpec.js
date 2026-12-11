@@ -1744,6 +1744,9 @@ var LOCAL_SPEC = {
     osdInputMethodEnabled: {
         def: true
     },
+    hideFcitx5TrayIcon: {
+        def: false
+    },
     osdTouchpadEnabled: {
         def: true
     },
