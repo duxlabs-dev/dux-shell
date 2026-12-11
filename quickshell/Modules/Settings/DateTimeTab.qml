@@ -1,7 +1,10 @@
 import QtQuick
+import Quickshell
 import qs.Common
+import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
+import "../../Common/TimezoneData.js" as TimezoneData
 
 Item {
     id: root
@@ -12,6 +15,43 @@ Item {
     readonly property var presetDateFormats: ["ddd d", "ddd MMM d", "MMM d", "M/d", "d/M", "ddd d MMM yyyy", "yyyy-MM-dd", "dddd, MMMM d"]
     property bool editingBarFormat: false
     property bool editingLockFormat: false
+
+    readonly property var _zoneLabels: {
+        const labels = {};
+        for (const entry of TimezoneData.TIMEZONES)
+            labels[entry.id] = entry.label;
+        return labels;
+    }
+
+    function zoneLabel(id) {
+        return _zoneLabels[id] || id.replace(/_/g, " ");
+    }
+
+    function utcOffsetText(date) {
+        const minutes = -date.getTimezoneOffset();
+        const sign = minutes < 0 ? "-" : "+";
+        const abs = Math.abs(minutes);
+        return "UTC" + sign + String(Math.floor(abs / 60)).padStart(2, "0") + ":" + String(abs % 60).padStart(2, "0");
+    }
+
+    Component.onCompleted: {
+        TimeDateService.refCount++;
+        TimeDateService.loadTimezones();
+    }
+    Component.onDestruction: TimeDateService.refCount--
+
+    Connections {
+        target: TimeDateService
+
+        function onAvailableChanged() {
+            TimeDateService.loadTimezones();
+        }
+    }
+
+    SystemClock {
+        id: clock
+        precision: SystemClock.Seconds
+    }
 
     function isCustomFormat(format) {
         return !!format && !presetDateFormats.includes(format);
@@ -34,6 +74,97 @@ Item {
 
     SettingsPage {
         id: mainColumn
+
+        SettingsDeferred {
+            SettingsCard {
+                tab: "time"
+                tags: ["time", "date", "overview", "timezone"]
+                settingKey: "timeOverview"
+                iconName: "schedule"
+
+                SettingsRow {
+                    body: Row {
+                        width: parent.width
+                        spacing: Theme.spacingM
+
+                        Column {
+                            width: parent.width - zoneColumn.width - Theme.spacingM
+                            spacing: Theme.spacingXXS
+
+                            StyledText {
+                                text: clock.date.toLocaleTimeString(I18n.locale(), SettingsData.use24HourClock ? "HH:mm:ss" : "h:mm:ss AP")
+                                font.pixelSize: Theme.fontSizeXXLarge
+                                color: Theme.surfaceText
+                            }
+
+                            StyledText {
+                                text: clock.date.toLocaleDateString(I18n.locale(), Locale.LongFormat)
+                                font.pixelSize: Theme.fontSizeMedium
+                                color: Theme.surfaceVariantText
+                            }
+                        }
+
+                        Column {
+                            id: zoneColumn
+                            spacing: Theme.spacingXXS
+
+                            StyledText {
+                                anchors.right: parent.right
+                                text: TimeDateService.timezone ? root.zoneLabel(TimeDateService.timezone) : ""
+                                font.pixelSize: Theme.fontSizeMedium
+                                color: Theme.surfaceText
+                            }
+
+                            StyledText {
+                                anchors.right: parent.right
+                                text: root.utcOffsetText(clock.date) + " / " + clock.date.toLocaleTimeString(I18n.locale(), "t").trim()
+                                font.pixelSize: Theme.fontSizeSmall
+                                color: Theme.surfaceVariantText
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
+                tab: "time"
+                tags: ["time", "timezone", "ntp", "sync", "system"]
+                title: I18n.tr("System")
+                settingKey: "timeSystem"
+                iconName: "dns"
+                visible: TimeDateService.available
+
+                SettingsToggleRow {
+                    visible: TimeDateService.canNtp
+                    tab: "time"
+                    tags: ["time", "ntp", "sync", "automatic", "network"]
+                    settingKey: "ntp"
+                    text: I18n.tr("Set time automatically")
+                    description: TimeDateService.ntpSynchronized ? I18n.tr("Synced with time server") : I18n.tr("Not synced")
+                    checked: TimeDateService.ntp
+                    enabled: !TimeDateService.busy
+                    onToggled: checked => TimeDateService.setNtp(checked)
+                }
+
+                SettingsDropdownRow {
+                    tab: "time"
+                    tags: ["time", "timezone", "zone", "region", "city"]
+                    settingKey: "timezone"
+                    text: I18n.tr("Time zone")
+                    enableFuzzySearch: true
+                    enabled: !TimeDateService.busy
+                    options: TimeDateService.timezones.map(id => root.zoneLabel(id))
+                    currentValue: TimeDateService.timezone ? root.zoneLabel(TimeDateService.timezone) : ""
+                    onValueChanged: value => {
+                        const id = TimeDateService.timezones.find(z => root.zoneLabel(z) === value);
+                        if (id && id !== TimeDateService.timezone)
+                            TimeDateService.setTimezone(id);
+                    }
+                }
+            }
+        }
 
         SettingsDeferred {
             SettingsCard {
