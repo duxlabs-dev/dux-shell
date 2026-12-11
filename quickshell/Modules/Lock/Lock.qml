@@ -595,6 +595,26 @@ Scope {
         }
     }
 
+    Variants {
+        model: ShellLayout.realScreens
+
+        PanelWindow {
+            id: preloaderWindow
+            required property var modelData
+            screen: modelData
+            visible: false
+
+            Image {
+                readonly property var targetScreen: preloaderWindow.modelData
+                readonly property real screenScale: targetScreen ? CompositorService.getScreenScale(targetScreen) : 1
+                source: (targetScreen && targetScreen.width > 0 && targetScreen.height > 0) ? LockPlacementService.wallpaperUrl(targetScreen.name) : ""
+                sourceSize: Qt.size(Math.round((targetScreen?.width ?? 0) * screenScale), Math.round((targetScreen?.height ?? 0) * screenScale))
+                asynchronous: true
+                cache: true
+            }
+        }
+    }
+
     LockScreenDemo {
         id: demoWindow
     }

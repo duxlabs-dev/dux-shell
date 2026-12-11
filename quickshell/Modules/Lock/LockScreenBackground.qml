@@ -13,12 +13,6 @@ Item {
     property string screenName: ""
     property bool asynchronous: false
     readonly property bool hasCustomWallpaper: SettingsData.lockScreenWallpaperPath !== ""
-
-    function encodeFileUrl(path) {
-        if (!path)
-            return "";
-        return "file://" + path.split('/').map(s => encodeURIComponent(s)).join('/');
-    }
     readonly property bool ready: wallpaperBackground.active ? (wallpaperBackground.item?.ready ?? false) : (backdropLoader.item?.ready || backdropLoader.item?.liveReady || false)
     readonly property string renderKey: LockPlacementService.backgroundKey(screenName, width, height)
 
@@ -49,12 +43,7 @@ Item {
         id: wallpaperBackground
         anchors.fill: parent
 
-        readonly property string wallpaperSource: {
-            if (root.hasCustomWallpaper)
-                return root.encodeFileUrl(SettingsData.lockScreenWallpaperPath);
-            var w = SessionData.getMonitorWallpaperImage(screenName);
-            return (w && !w.startsWith("#")) ? encodeFileUrl(w) : "";
-        }
+        readonly property string wallpaperSource: LockPlacementService.wallpaperUrl(root.screenName)
         readonly property string fillModeName: {
             if (SettingsData.lockScreenWallpaperFillMode !== "")
                 return SettingsData.lockScreenWallpaperFillMode;
