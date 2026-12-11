@@ -21,7 +21,7 @@ Card {
     }
     readonly property string minuteText: String(systemClock.date.getMinutes()).padStart(2, "0")
     readonly property string secondText: String(systemClock.date.getSeconds()).padStart(2, "0")
-    readonly property string dateText: showDate ? systemClock.date.toLocaleDateString(I18n.locale(), SettingsData.getEffectiveDateFormat("ddd, MMM d")) : ""
+    readonly property string dateText: showDate ? systemClock.date.toLocaleDateString(I18n.locale(), SettingsData.regionDateFormat("ddd, MMM d")) : ""
     readonly property color supportingColor: tinted ? contentColor : mutedColor
     readonly property real supportLine: Theme.fontSizeMedium * 1.5
 

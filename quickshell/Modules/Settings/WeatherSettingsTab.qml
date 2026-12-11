@@ -49,23 +49,11 @@ Item {
                     onToggled: checked => SettingsData.set("weatherEnabled", checked)
                 }
 
-                SettingsToggleRow {
-                    tab: "weather"
-                    settingKey: "useFahrenheit"
-                    tags: ["weather", "imperial", "fahrenheit", "celsius", "units", "mph"]
-                    text: I18n.tr("Imperial units")
-                    checked: SettingsData.useFahrenheit
-                    onToggled: checked => SettingsData.set("useFahrenheit", checked)
-                }
-
-                SettingsToggleRow {
-                    enabled: !SettingsData.useFahrenheit
-                    tab: "weather"
-                    settingKey: "windSpeedUnit"
-                    tags: ["weather", "wind", "speed", "units", "metric"]
-                    text: I18n.tr("Wind speed in m/s")
-                    checked: SettingsData.windSpeedUnit === "ms"
-                    onToggled: checked => SettingsData.set("windSpeedUnit", checked ? "ms" : "kmh")
+                SettingsNavRow {
+                    iconName: "language"
+                    title: I18n.tr("Region", "settings page name for language, formats and location")
+                    hint: SettingsTabs.page("region")?.hint ?? ""
+                    onClicked: keyboard => root.parentModal?.navigateTo("region", keyboard)
                 }
             }
         }

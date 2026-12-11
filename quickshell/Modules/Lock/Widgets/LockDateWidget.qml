@@ -29,9 +29,12 @@ Item {
         anchors.centerIn: parent
         scale: root.fitScale
         text: {
-            if (SettingsData.lockDateFormat && SettingsData.lockDateFormat.length > 0)
+            if (SettingsData.lockDateFormat)
                 return systemClock.date.toLocaleDateString(I18n.locale(), SettingsData.lockDateFormat);
-            return systemClock.date.toLocaleDateString(I18n.locale(), (root.cfg.format ?? "long") === "short" ? "ddd, d MMM" : Locale.LongFormat);
+            const format = root.cfg.format ?? "long";
+            if (format === "region" && SettingsData.dateFormat)
+                return systemClock.date.toLocaleDateString(I18n.locale(), SettingsData.dateFormat);
+            return systemClock.date.toLocaleDateString(I18n.locale(), format === "short" ? "ddd, d MMM" : Locale.LongFormat);
         }
         font.pixelSize: Theme.fontSizeXLarge
         font.family: root.fontFamily !== "" ? root.fontFamily : resolvedFontFamily
