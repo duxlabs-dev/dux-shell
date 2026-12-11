@@ -435,10 +435,15 @@ Singleton {
     }
 
     function formatTemp(celsius, includeUnits = true, unitsShort = true) {
+        return formatTempPair(celsius, null, includeUnits, unitsShort);
+    }
+
+    // Weather data stores whole °C, so converting that value again can differ from the stored °F.
+    function formatTempPair(celsius, fahrenheit, includeUnits = true, unitsShort = true) {
         if (celsius == null) {
             return null;
         }
-        const value = SettingsData.useFahrenheit ? Math.round(celsius * (9 / 5) + 32) : celsius;
+        const value = SettingsData.useFahrenheit ? (fahrenheit ?? Math.round(celsius * (9 / 5) + 32)) : celsius;
         const unit = unitsShort ? "°" : (SettingsData.useFahrenheit ? "°F" : "°C");
         return includeUnits ? value + unit : value;
     }
