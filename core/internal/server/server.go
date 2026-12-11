@@ -27,6 +27,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/firewall"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/freedesktop"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/globalshortcuts"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/locale"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/location"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/loginctl"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/network"
@@ -81,6 +82,7 @@ var wlrOutputManager *wlroutput.Manager
 var evdevManager *evdev.Manager
 var rfkillManager *rfkill.Manager
 var timedateManager *timedate.Manager
+var localeManager *locale.Manager
 var clipboardManager *clipboard.Manager
 var dbusManager *serverDbus.Manager
 var wlContext *wlcontext.SharedContext
@@ -445,6 +447,17 @@ func InitializeTimedateManager() error {
 	return nil
 }
 
+func InitializeLocaleManager() error {
+	manager, err := locale.NewManager()
+	if err != nil {
+		return err
+	}
+	localeManager = manager
+
+	log.Info("Locale manager initialized")
+	return nil
+}
+
 func InitializeClipboardManager() error {
 	log.Info("Attempting to initialize clipboard manager...")
 
@@ -660,6 +673,10 @@ func getCapabilities() Capabilities {
 
 	if timedateManager != nil {
 		caps = append(caps, "timedate")
+	}
+
+	if localeManager != nil {
+		caps = append(caps, "locale")
 	}
 
 	if clipboardManager != nil {
@@ -954,6 +971,15 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		}, mgr.GetState)
 	}
 
+	if shouldSubscribe("locale") && localeManager != nil {
+		mgr := localeManager
+		id := clientID + "-locale"
+		source := mgr.Subscribe(id)
+		forwardSubscription(&wg, eventChan, stopChan, "locale", source, func() {
+			mgr.Unsubscribe(id, source)
+		}, mgr.GetState)
+	}
+
 	if shouldSubscribe("clipboard") && clipboardManager != nil {
 		mgr := clipboardManager
 		id := clientID + "-clipboard"
@@ -1111,6 +1137,9 @@ func cleanupManagers() {
 	}
 	if timedateManager != nil {
 		timedateManager.Close()
+	}
+	if localeManager != nil {
+		localeManager.Close()
 	}
 	if clipboardManager != nil {
 		clipboardManager.Close()
@@ -1665,6 +1694,14 @@ func (s *Server) Serve(printDocs bool) error {
 	go func() {
 		if err := InitializeTimedateManager(); err != nil {
 			log.Debugf("Timedate manager unavailable: %v", err)
+		} else {
+			notifyCapabilityChange()
+		}
+	}()
+
+	go func() {
+		if err := InitializeLocaleManager(); err != nil {
+			log.Debugf("Locale manager unavailable: %v", err)
 		} else {
 			notifyCapabilityChange()
 		}

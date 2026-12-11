@@ -19,6 +19,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/firewall"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/freedesktop"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/globalshortcuts"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/locale"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/location"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/loginctl"
 	serverLyrics "github.com/duxlabs-dev/dux-shell/core/internal/server/lyrics"
@@ -242,6 +243,14 @@ func newRequestMux(readiness *systemd.Readiness) *ipc.Mux {
 			return
 		}
 		timedate.HandleRequest(conn, req, timedateManager)
+	}))
+
+	mux.HandlePrefix("locale.", requestHandler(func(conn *ipc.ConnWriter, req ipc.Request) {
+		if localeManager == nil {
+			conn.RespondError(req.ID, "locale manager not initialized")
+			return
+		}
+		locale.HandleRequest(conn, req, localeManager)
 	}))
 
 	mux.HandlePrefix("dbus.", func(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request, _ *ipc.Subscriber) {
