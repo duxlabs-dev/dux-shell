@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Shapes
 import Quickshell.Widgets
 import Quickshell.Services.Notifications
 import qs.Common
@@ -345,41 +344,11 @@ Rectangle {
                         visible: active
 
                         sourceComponent: DActionButton {
-                            id: dismissButton
+                            iconName: "cleaning_services"
                             buttonSize: NotificationMetrics.controlSize
                             iconSize: Theme.iconSizeSmall
                             tooltipText: I18n.tr("Clear from history")
                             onClicked: root.dismissRequested()
-
-                            Shape {
-                                x: (dismissButton.width - dismissButton.iconSize) / 2
-                                y: (dismissButton.height - dismissButton.iconSize) / 2
-                                width: 24
-                                height: 24
-                                scale: dismissButton.iconSize / 24
-                                transformOrigin: Item.TopLeft
-                                preferredRendererType: Shape.CurveRenderer
-
-                                ShapePath {
-                                    strokeColor: dismissButton.iconColor
-                                    strokeWidth: 2.8
-                                    fillColor: "transparent"
-                                    capStyle: ShapePath.RoundCap
-
-                                    PathSvg {
-                                        path: "M21.5 2.5 L13.4 10.6"
-                                    }
-                                }
-
-                                ShapePath {
-                                    strokeColor: "transparent"
-                                    fillColor: dismissButton.iconColor
-
-                                    PathSvg {
-                                        path: "M12.62 10 C8.94 9.65 5.72 10.92 3.42 12.99 L2.04 13.22 L3.54 14.6 L1.93 15.29 L3.88 16.44 L2.96 17.59 L4.8 17.93 L4.8 19.55 L6.41 19.08 L6.99 20.81 L8.25 19.66 L9.52 21.73 L10.32 20.35 C12.74 17.93 14.23 14.83 14 11.38 Z"
-                                    }
-                                }
-                            }
                         }
                     }
 
