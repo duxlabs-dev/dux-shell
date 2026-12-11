@@ -295,7 +295,7 @@ Item {
                     id: content
                     anchors.fill: parent
                     sourceComponent: slot.spec?.component ?? null
-                    active: root.live && slot.spec !== null
+                    active: slot.spec !== null && root.visible
                     enabled: !root.editMode
                     clip: true
                     onLoaded: {
