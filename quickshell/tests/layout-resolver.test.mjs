@@ -121,6 +121,16 @@ test("accumulated clearance includes all islands and bars exactly once", () => {
     assert.equal(resolver.barBounds(layout, 40, 2, configs[2], configs[0], false, 0).y, 134);
 });
 
+test("adjacent clearance follows the window edge set by bottomGap without crossing the bar", () => {
+    for (const bottomGap of [-4, 0, 6]) {
+        const configs = [bar("top", 0, { spacing: 0, bottomGap }), bar("left", 2)];
+        const layout = resolve(configs);
+        assert.equal(resolver.adjacentInfo(layout, configs[1], configs[0]).topBar, layout.edges.top.reservation + 4);
+    }
+    const configs = [bar("top", 0, { spacing: 0, bottomGap: -20 }), bar("left", 2)];
+    assert.equal(resolver.adjacentInfo(resolve(configs), configs[1], configs[0]).topBar, 40);
+});
+
 test("frame overlays reserve once and every row retains its position", () => {
     const configs = [bar("hosted"), bar("island", 0, { island: true }), bar("overlay", 0, { useOverlayLayer: true })];
     const layout = resolve(configs, { effectiveFrameEnabled: true, effectiveConnected: true });

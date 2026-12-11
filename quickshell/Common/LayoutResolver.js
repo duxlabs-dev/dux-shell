@@ -282,7 +282,7 @@ function adjacentInfo(layout, config, defaults, includeAutoHide) {
                 return sum;
             const spacing = option(other, "spacing", defaults, 4);
             const gap = option(other, "popupGapsAuto", defaults, true) ? Math.max(4, spacing) : option(other, "popupGapsManual", defaults, 4);
-            return sum + input.popupThickness + spacing + gap;
+            return sum + input.popupThickness + spacing + Math.max(-gap, other.bottomGap ?? 0) + gap;
         }, 0);
     }
     return result;
