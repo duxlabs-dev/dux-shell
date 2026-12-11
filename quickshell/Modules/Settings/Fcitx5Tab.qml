@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.Common
+import qs.Modals.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
@@ -216,6 +217,21 @@ Item {
         });
     }
 
+    function requestAddonEnabled(index, enabled) {
+        if (enabled || addonModel.get(index).uniqueName !== "notificationitem") {
+            setAddonEnabled(index, enabled);
+            return;
+        }
+        trayDisableConfirm.showWithOptions({
+            "title": I18n.tr("Disable the tray icon plugin?", "fcitx5 settings: warning title"),
+            "message": I18n.tr("DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.", "fcitx5 settings: warning when disabling the notificationitem plugin"),
+            "confirmText": I18n.tr("Disable anyway", "fcitx5 settings: confirm disabling the tray icon plugin"),
+            "cancelText": I18n.tr("Cancel"),
+            "danger": true,
+            "onConfirm": () => root.setAddonEnabled(index, false)
+        });
+    }
+
     function setAddonEnabled(index, enabled) {
         addonModel.setProperty(index, "addonEnabled", enabled);
         Fcitx5Service.request("setAddonEnabled", {
@@ -315,6 +331,10 @@ Item {
 
     ListModel {
         id: addonModel
+    }
+
+    ConfirmModal {
+        id: trayDisableConfirm
     }
 
     LazyLoader {
@@ -475,7 +495,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: root.editable && root.behaviorRows.length > 0
+            when: root.editable
 
             SettingsCard {
                 width: parent.width
@@ -484,6 +504,15 @@ Item {
                 settingKey: "fcitx5Behavior"
                 iconName: "tune"
                 collapsible: true
+
+                SettingsToggleRow {
+                    tab: "fcitx5"
+                    tags: ["fcitx5", "input method", "tray", "icon", "hide"]
+                    settingKey: "hideFcitx5TrayIcon"
+                    text: I18n.tr("Hide fcitx5 tray icon")
+                    checked: SettingsData.hideFcitx5TrayIcon
+                    onToggled: checked => SettingsData.set("hideFcitx5TrayIcon", checked)
+                }
 
                 Repeater {
                     model: root.behaviorRows
@@ -561,7 +590,7 @@ Item {
                             SettingsUiState.selectedFcitx5AddonTitle = name;
                             root.parentModal?.navigateTo("fcitx5_addon", keyboard);
                         }
-                        onToggled: value => root.setAddonEnabled(index, value)
+                        onToggled: value => root.requestAddonEnabled(index, value)
                     }
                 }
             }

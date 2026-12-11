@@ -41,7 +41,7 @@ BasePill {
     property real configuredIconSpacing: Math.max(0, SettingsData.widgetOption("systemTray", widgetData, "trayIconSpacing"))
     property real sectionAvailablePrimarySize: 0
     readonly property var hiddenTrayIds: TrayMenuManager.envHiddenTrayIds
-    readonly property var allTrayItems: TrayMenuManager.filterEnvHidden(SystemTray.items.values)
+    readonly property var allTrayItems: TrayMenuManager.filterHidden(SystemTray.items.values)
     function getTrayItemKey(item) {
         return TrayMenuManager.getTrayItemKey(item, root.allTrayItems);
     }

@@ -18,6 +18,7 @@ Singleton {
     readonly property bool configurable: capable && (DMSService.capabilities?.includes("fcitx5.running") ?? false)
     property string currentIM: ""
     readonly property string currentIMLabel: displayName(fcitxItem ? fcitxItem.tooltipTitle : "", currentIM)
+    readonly property string currentIMShort: shortName(currentIM)
     readonly property string trayIdentity: trayIdentityOf(fcitxItem)
 
     onTrayIdentityChanged: {
@@ -58,6 +59,12 @@ Singleton {
             return rawName;
         const separator = title.lastIndexOf(" - ");
         return separator > 0 ? title.slice(separator + 3) : title;
+    }
+
+    // "keyboard-us-intl" -> "us-intl"; non-keyboard IMs keep their name
+    function shortName(rawName) {
+        const name = String(rawName ?? "");
+        return name.startsWith("keyboard-") ? name.slice(9) : name;
     }
 
     function request(method, params, callback, quiet) {

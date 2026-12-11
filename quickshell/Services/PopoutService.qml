@@ -52,6 +52,8 @@ Singleton {
     property var switchUserModalLoader: null
     property var durationPopout: null
     property var durationPopoutLoader: null
+    property var inputMethodPopout: null
+    property var inputMethodPopoutLoader: null
     property var processListModal: null
     property var processListModalLoader: null
     property var keybindsModal: null
@@ -130,6 +132,7 @@ Singleton {
             "colorPicker": () => _unloadPopoutNow("colorPickerPopout", "colorPickerPopoutLoader"),
             "powerMenuPopout": () => _unloadPopoutNow("powerMenuPopout", "powerMenuPopoutLoader"),
             "duration": () => _unloadPopoutNow("durationPopout", "durationPopoutLoader"),
+            "inputMethod": () => _unloadPopoutNow("inputMethodPopout", "inputMethodPopoutLoader"),
             "systemUpdate": () => _unloadPopoutNow("systemUpdatePopout", "systemUpdateLoader"),
             "layout": () => _unloadPopoutNow("layoutPopout", "layoutPopoutLoader"),
             "clipboardHistory": () => _unloadPopoutNow("clipboardHistoryPopout", "clipboardHistoryPopoutLoader"),
@@ -1207,6 +1210,10 @@ Singleton {
 
     function unloadDurationPopout() {
         _scheduleUnload("duration");
+    }
+
+    function unloadInputMethodPopout() {
+        _scheduleUnload("inputMethod");
     }
 
     function ensureBluetoothPairingModal() {
