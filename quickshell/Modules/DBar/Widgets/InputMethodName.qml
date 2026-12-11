@@ -24,16 +24,14 @@ BasePill {
 
     content: Component {
         Item {
-            implicitWidth: root.isVerticalOrientation ? root.contentThickness : contentGrid.implicitWidth
-            implicitHeight: root.isVerticalOrientation ? contentGrid.implicitHeight : root.contentThickness
+            implicitWidth: root.isVerticalOrientation ? root.contentThickness : contentRow.implicitWidth
+            implicitHeight: root.isVerticalOrientation ? contentColumn.implicitHeight : root.contentThickness
 
-            Grid {
-                id: contentGrid
+            Column {
+                id: contentColumn
+                visible: root.isVerticalOrientation
                 anchors.centerIn: parent
-                columns: root.isVerticalOrientation ? 1 : 2
-                spacing: root.isVerticalOrientation ? 1 : Theme.spacingS
-                horizontalItemAlignment: Grid.AlignHCenter
-                verticalItemAlignment: Grid.AlignVCenter
+                spacing: 1
 
                 TrayItemIcon {
                     width: root.iconSize
@@ -42,13 +40,40 @@ BasePill {
                     trayItem: Fcitx5Service.fcitxItem
                     source: root.iconSource
                     visible: root.showIcon
+                    anchors.horizontalCenter: parent.horizontalCenter
                 }
 
                 StyledText {
                     text: root.label
-                    visible: root.showName
                     font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
                     color: root.contentColor
+                    visible: root.showName
+                    anchors.horizontalCenter: parent.horizontalCenter
+                }
+            }
+
+            Row {
+                id: contentRow
+                visible: !root.isVerticalOrientation
+                anchors.centerIn: parent
+                spacing: Theme.spacingS
+
+                TrayItemIcon {
+                    width: root.iconSize
+                    height: root.iconSize
+                    iconSize: root.iconSize
+                    trayItem: Fcitx5Service.fcitxItem
+                    source: root.iconSource
+                    visible: root.showIcon
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                StyledText {
+                    text: root.label
+                    font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
+                    color: root.contentColor
+                    visible: root.showName
+                    anchors.verticalCenter: parent.verticalCenter
                 }
             }
         }
