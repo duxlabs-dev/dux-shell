@@ -32,7 +32,7 @@ Scope {
                 abandonCapture();
             return;
         }
-        entranceFrames = ({});
+        dropEntrance();
         if (!releasing)
             return;
         releaseDeadline.stop();
@@ -89,6 +89,11 @@ Scope {
         const frames = Object.assign({}, entranceFrames);
         delete frames[screenName];
         entranceFrames = frames;
+    }
+
+    function dropEntrance() {
+        entranceLifetime.stop();
+        entranceFrames = ({});
     }
 
     function dropCurtains() {
@@ -433,7 +438,7 @@ Scope {
 
             onReleasingChanged: {
                 if (releasing)
-                    root.grabCurtainFrame(scene, screen, color, Qt.size(width, height));
+                    root.grabCurtainFrame(scene, screen, isActiveScreen ? "transparent" : color, Qt.size(width, height));
             }
 
             readonly property bool showBlurredInactive: {
@@ -445,7 +450,8 @@ Scope {
                 return !!wallpaper && !wallpaper.startsWith("#");
             }
 
-            color: isActiveScreen ? "transparent" : SettingsData.lockScreenInactiveColor
+            // niri shows its locked red through every pixel a lock surface leaves transparent.
+            color: isActiveScreen ? Theme.screenOffColor : SettingsData.lockScreenInactiveColor
 
             Item {
                 id: scene
@@ -547,6 +553,7 @@ Scope {
             if (!sessionLock.secure)
                 return;
             SessionService.onSessionLockSecured();
+            entranceLifetime.restart();
             IdleService.dismissFadeToLock();
             lockRetryAttempts = 0;
             pendingLock = false;
@@ -686,6 +693,13 @@ Scope {
         id: curtainLifetime
         interval: Theme.expressiveDurations.expressiveFastEffects + Timing.settle
         onTriggered: root.dropCurtains()
+    }
+
+    // The fade is paced by presented frames, so a surface that stops presenting would keep the desktop picture.
+    Timer {
+        id: entranceLifetime
+        interval: Theme.expressiveDurations.expressiveFastEffects + Timing.settle
+        onTriggered: root.dropEntrance()
     }
 
     Timer {

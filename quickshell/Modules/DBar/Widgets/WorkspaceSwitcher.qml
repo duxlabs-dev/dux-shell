@@ -640,7 +640,8 @@ BasePill {
                 readonly property real contentAlong: itemMetrics.contentAlong
                 readonly property real expressiveAlong: itemMetrics.expressiveAlong
                 readonly property bool indicatorShaped: root.expressiveStyle && !iconic && contentAlong <= expressiveCross
-                readonly property string indicatorShape: BarMetrics.indicatorShapes[Math.max(0, index) % BarMetrics.indicatorShapes.length]
+                readonly property int indicatorSlot: index
+                readonly property string indicatorShape: BarMetrics.indicatorShape(indicatorSlot)
                 readonly property real indicatorWidth: Math.max(visualContent.width, expressiveCross)
                 readonly property real indicatorHeight: Math.max(visualContent.height, expressiveCross)
                 readonly property real indicatorShift: (root.isVertical ? shiftYSpring : shiftXSpring).value + (dragHandler.dragging ? dragHandler.dragAxisOffset : 0)

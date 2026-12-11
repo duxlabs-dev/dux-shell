@@ -11,9 +11,9 @@ Item {
     readonly property int minFrames: 8
     property real elapsed: 0
     property real steppedAt: 0
-    // Critically damped, the shape OpacityMotion fades with: under 0.001 from the end at 9.23.
-    readonly property real phase: duration > 0 ? 9.23 * elapsed / duration : 9.23
-    readonly property real cover: phase < 9.23 ? (1 + phase) * Math.exp(-phase) : 0
+    readonly property real progress: duration > 0 ? Math.min(1, elapsed / duration) : 1
+    // Eased in and out: a front-loaded curve spends most of the duration in a tail nobody sees.
+    readonly property real cover: 1 - progress * progress * (3 - 2 * progress)
 
     signal finished
 

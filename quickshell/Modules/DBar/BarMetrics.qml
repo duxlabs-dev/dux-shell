@@ -91,6 +91,10 @@ Singleton {
     readonly property int indicatorDotLimit: 3
     readonly property var indicatorShapes: ["sunny", "arch", "gem", "slanted", "pentagon", "square", "clover4", "diamond"]
 
+    function indicatorShape(slot) {
+        return indicatorShapes[Math.max(0, slot) % indicatorShapes.length];
+    }
+
     function indicatorRatio(style, key, compact) {
         return (indicatorRatios[style] ?? indicatorRatios.pills)[key] * (compact ? indicatorCompactScale : 1);
     }

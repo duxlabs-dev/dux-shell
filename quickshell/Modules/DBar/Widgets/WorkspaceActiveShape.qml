@@ -12,6 +12,9 @@ Item {
     property real roundness: -1
 
     property Item goal: null
+    // the slot on screen: within one model update a goal's index shifts or drops before the new target arrives
+    property int slot: -1
+    readonly property int goalSlot: goal?.indicatorSlot ?? -1
     property rect origin: Qt.rect(0, 0, 0, 0)
     property bool originShaped: false
     property string originShape: "circle"
@@ -42,21 +45,35 @@ Item {
     height: between(origin.height, goalHeight)
     visible: goal?.isActive ?? false
 
+    onGoalSlotChanged: Qt.callLater(root.settle)
+
+    function settle() {
+        if (goalSlot >= 0)
+            slot = goalSlot;
+    }
+
     onTargetChanged: {
         if (!target)
             return;
+        const arriving = target.indicatorSlot;
+        if (goal && arriving === slot && goal.indicatorShaped && target.indicatorShaped) {
+            goal = target;
+            return;
+        }
         travelAnimation.stop();
         if (!goal || Theme.reduceMotion) {
             goal = target;
             travel = 1;
+            slot = arriving;
             return;
         }
         const shown = Qt.rect(x, y, width, height);
         originShaped = goal.indicatorShaped;
-        originShape = goal.indicatorShape;
+        originShape = BarMetrics.indicatorShape(slot);
         origin = shown;
         travel = 0;
         goal = target;
+        slot = arriving;
         direction = (vertical ? goalY >= shown.y : goalX >= shown.x) ? 1 : -1;
         travelAnimation.start();
     }
