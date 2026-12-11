@@ -275,7 +275,7 @@ Item {
                 tags: ["notification", "mute", "unmute", "popup"]
 
                 SettingsRow {
-                    subtitle: root.mutedRules.length > 0 ? I18n.tr("Apps with notification popups muted. Unmute or delete to remove.") : I18n.tr("No apps muted. Use the mute button on a notification to add one here.")
+                    subtitle: root.mutedRules.length > 0 ? I18n.tr("Apps with notification popups muted. Unmute or delete to remove.") : I18n.tr("No apps muted. Use Mute Popups in a notification's ⋯ menu to add one here.")
                 }
 
                 Repeater {
@@ -306,7 +306,7 @@ Item {
                 tags: ["notification", "block", "unblock", "ignore"]
 
                 SettingsRow {
-                    subtitle: root.blockedRules.length > 0 ? I18n.tr("Apps whose notifications are dropped entirely. Unblock to remove.") : I18n.tr("No apps blocked. Use the block button on a notification to add one here.")
+                    subtitle: root.blockedRules.length > 0 ? I18n.tr("Apps whose notifications are dropped entirely. Unblock to remove.") : I18n.tr("No apps blocked. Use Block in a notification's ⋯ menu to add one here.")
                 }
 
                 Repeater {
