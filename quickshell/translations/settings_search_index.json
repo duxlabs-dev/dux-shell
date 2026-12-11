@@ -4067,7 +4067,7 @@
     "icon": "calendar_today"
   },
   {
-    "section": "_tab_1",
+    "section": "timeOverview",
     "label": "Date & time",
     "tabIndex": 1,
     "category": "Date & time",
@@ -4075,14 +4075,13 @@
       "clock",
       "date",
       "date,",
-      "format",
+      "overview",
       "region",
       "time",
-      "watch"
+      "timezone"
     ],
-    "icon": "schedule",
     "parentLabel": "Date, time & region",
-    "description": "Clock and date format"
+    "icon": "schedule"
   },
   {
     "section": "firstDayOfWeek",
@@ -4161,6 +4160,29 @@
     "description": "Preview: %1"
   },
   {
+    "section": "ntp",
+    "label": "Set time automatically",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "automatic",
+      "automatically",
+      "clock",
+      "date",
+      "date,",
+      "network",
+      "ntp",
+      "region",
+      "server",
+      "set",
+      "sync",
+      "synced",
+      "time"
+    ],
+    "parentLabel": "Date, time & region",
+    "description": "Synced with time server"
+  },
+  {
     "section": "showAmPm",
     "label": "Show AM/PM",
     "tabIndex": 1,
@@ -4197,6 +4219,25 @@
     "parentLabel": "Date, time & region"
   },
   {
+    "section": "timeSystem",
+    "label": "System",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "clock",
+      "date",
+      "date,",
+      "ntp",
+      "region",
+      "sync",
+      "system",
+      "time",
+      "timezone"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "dns"
+  },
+  {
     "section": "timeFormat",
     "label": "Time",
     "tabIndex": 1,
@@ -4212,6 +4253,23 @@
     ],
     "parentLabel": "Date, time & region",
     "icon": "schedule"
+  },
+  {
+    "section": "timezone",
+    "label": "Time zone",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "city",
+      "clock",
+      "date",
+      "date,",
+      "region",
+      "time",
+      "timezone",
+      "zone"
+    ],
+    "parentLabel": "Date, time & region"
   },
   {
     "section": "_tab_2",
