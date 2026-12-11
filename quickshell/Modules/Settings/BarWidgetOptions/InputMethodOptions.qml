@@ -14,6 +14,12 @@ Column {
         settingKey: "barWidgetInputMethod"
 
         SettingsToggleRow {
+            text: I18n.tr("Show name")
+            checked: root.page.value("inputMethodNameShowName")
+            onToggled: checked => root.page.set("inputMethodNameShowName", checked)
+        }
+
+        SettingsToggleRow {
             text: I18n.tr("Short name", "input method bar widget: show e.g. us-intl instead of the full name")
             checked: root.page.value("inputMethodNameShortMode")
             onToggled: checked => root.page.set("inputMethodNameShortMode", checked)

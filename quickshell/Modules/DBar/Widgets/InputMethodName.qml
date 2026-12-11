@@ -9,6 +9,7 @@ BasePill {
     id: root
 
     property var widgetData: null
+    readonly property bool showName: SettingsData.widgetOption("input_method_name", widgetData, "inputMethodNameShowName")
     readonly property bool shortMode: SettingsData.widgetOption("input_method_name", widgetData, "inputMethodNameShortMode")
     readonly property bool showIcon: SettingsData.widgetOption("input_method_name", widgetData, "inputMethodNameShowIcon")
     readonly property string label: shortMode ? Fcitx5Service.currentIMShort : Fcitx5Service.currentIMLabel
@@ -45,6 +46,7 @@ BasePill {
 
                 StyledText {
                     text: root.label
+                    visible: root.showName
                     font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
                     color: root.contentColor
                 }

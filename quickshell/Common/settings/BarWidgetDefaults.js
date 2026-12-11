@@ -276,6 +276,7 @@ var DEFAULTS = {
         keyboardLayoutNameLabelOverrides: {}
     },
     input_method_name: {
+        inputMethodNameShowName: true,
         inputMethodNameShortMode: false,
         inputMethodNameShowIcon: false
     },
