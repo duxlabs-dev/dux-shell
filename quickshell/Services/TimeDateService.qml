@@ -80,6 +80,12 @@ Singleton {
         });
     }
 
+    function setTime(date) {
+        sendAction("timedate.setTime", {
+            "usec": date.getTime() * 1000
+        });
+    }
+
     function setNtp(enabled) {
         sendAction("timedate.setNTP", {
             "enabled": enabled
