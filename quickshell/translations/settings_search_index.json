@@ -12433,7 +12433,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "conditionKey": "isNiri"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:12",
@@ -12492,12 +12493,22 @@
     "optionFile": "IslandOptions.qml"
   },
   {
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:11",
+    "label": "Fill gaps",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "conditionKey": "isHyprland"
+  },
+  {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:19",
     "label": "Follow display focus",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "conditionKey": "workspaceFollowFocusCapable"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:1",
@@ -12874,7 +12885,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "conditionKey": "isHyprland"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:6",
@@ -13170,7 +13182,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "conditionKey": "isMango"
   },
   {
     "section": "barWidgetOption:FocusedWindowOptions.qml:1",
@@ -13211,14 +13224,6 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "BatteryOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:11",
-    "label": "Show empty workspaces",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
   },
   {
     "section": "barWidgetOption:FocusedWindowOptions.qml:3",
@@ -13290,7 +13295,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "conditionKey": "isHyprlandOrNiri"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:3",

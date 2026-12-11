@@ -538,6 +538,62 @@ def local_components(content):
     return local
 
 
+def visibility_condition(visible_raw):
+    if "CompositorService.supportsSmartDock" in visible_raw:
+        return "smartDockCapable"
+    if "CompositorService.supportsNativeOverview" in visible_raw:
+        return "nativeOverviewCapable"
+    if "CompositorService.supportsWorkspaceFollowFocus" in visible_raw:
+        return "workspaceFollowFocusCapable"
+    if "CompositorService.supportsWindowRules" in visible_raw or "CompositorService.supportsBarAutoHideReveal" in visible_raw:
+        return "windowRulesCapable"
+    if "CompositorService.supportsLayoutConfig" in visible_raw:
+        return "layoutCapable"
+    if "CompositorService.supportsAnimationsConfig" in visible_raw:
+        return "animationsCapable"
+    if "CompositorService.supportsPointerConfig" in visible_raw:
+        return "pointerCapable"
+    if "CompositorService.supportsInputConfig" in visible_raw:
+        return "inputCapable"
+    if all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isHyprland", "CompositorService.isMango")):
+        return "windowRulesCapable"
+    if all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isHyprland")):
+        return "isHyprlandOrNiri"
+    if all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isMango")):
+        return "isNiriOrMango"
+    if "CompositorService.isNiri" in visible_raw:
+        return "isNiri"
+    if "CompositorService.isHyprland" in visible_raw:
+        return "isHyprland"
+    if "CompositorService.isMango" in visible_raw:
+        return "isMango"
+    if "KeybindsService.available" in visible_raw:
+        return "keybindsAvailable"
+    if "MultimediaService.unavailable" in visible_raw:
+        return "soundsAvailable"
+    if "CupsService.cupsAvailable" in visible_raw:
+        return "cupsAvailable"
+    if "NetworkService.networkAvailable" in visible_raw:
+        return "networkAvailable"
+    if "DMSService.isConnected" in visible_raw:
+        return "dmsConnected"
+    if "SessionData.wallpaperFolders" in visible_raw:
+        return "wallpaperFoldersAdded"
+    if "Theme.matugenAvailable" in visible_raw:
+        return "matugenAvailable"
+    if "dock.config.enabled" in visible_raw:
+        return "dockEnabled"
+    if "selectedBarHasNotch" in visible_raw:
+        return "notchDisplay"
+    if "selectedIslandDocked" in visible_raw or "!root.selectedIslandFree" in visible_raw:
+        return "islandDocked"
+    if "selectedIslandFree" in visible_raw and "!dankBarTab.selectedIslandFree" not in visible_raw:
+        return "islandFree"
+    if "!Theme.reduceMotion" in visible_raw:
+        return "shellMotionEnabled"
+    return None
+
+
 def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
     results = []
     wrappers = {**wrappers, **local_components(content)}
@@ -607,58 +663,8 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
             if visible_raw:
                 if filename == "WorkspacesTab.qml" and setting_key == "workspaceFollowFocus":
                     condition_key = "workspaceFollowFocusCapable"
-                elif "CompositorService.supportsSmartDock" in visible_raw:
-                    condition_key = "smartDockCapable"
-                elif "CompositorService.supportsNativeOverview" in visible_raw:
-                    condition_key = "nativeOverviewCapable"
-                elif "CompositorService.supportsWorkspaceFollowFocus" in visible_raw:
-                    condition_key = "workspaceFollowFocusCapable"
-                elif "CompositorService.supportsWindowRules" in visible_raw or "CompositorService.supportsBarAutoHideReveal" in visible_raw:
-                    condition_key = "windowRulesCapable"
-                elif "CompositorService.supportsLayoutConfig" in visible_raw:
-                    condition_key = "layoutCapable"
-                elif "CompositorService.supportsAnimationsConfig" in visible_raw:
-                    condition_key = "animationsCapable"
-                elif "CompositorService.supportsPointerConfig" in visible_raw:
-                    condition_key = "pointerCapable"
-                elif "CompositorService.supportsInputConfig" in visible_raw:
-                    condition_key = "inputCapable"
-                elif all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isHyprland", "CompositorService.isMango")):
-                    condition_key = "windowRulesCapable"
-                elif all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isHyprland")):
-                    condition_key = "isHyprlandOrNiri"
-                elif all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isMango")):
-                    condition_key = "isNiriOrMango"
-                elif "CompositorService.isNiri" in visible_raw:
-                    condition_key = "isNiri"
-                elif "CompositorService.isHyprland" in visible_raw:
-                    condition_key = "isHyprland"
-                elif "CompositorService.isMango" in visible_raw:
-                    condition_key = "isMango"
-                elif "KeybindsService.available" in visible_raw:
-                    condition_key = "keybindsAvailable"
-                elif "MultimediaService.unavailable" in visible_raw:
-                    condition_key = "soundsAvailable"
-                elif "CupsService.cupsAvailable" in visible_raw:
-                    condition_key = "cupsAvailable"
-                elif "NetworkService.networkAvailable" in visible_raw:
-                    condition_key = "networkAvailable"
-                elif "DMSService.isConnected" in visible_raw:
-                    condition_key = "dmsConnected"
-                elif "SessionData.wallpaperFolders" in visible_raw:
-                    condition_key = "wallpaperFoldersAdded"
-                elif "Theme.matugenAvailable" in visible_raw:
-                    condition_key = "matugenAvailable"
-                elif "dock.config.enabled" in visible_raw:
-                    condition_key = "dockEnabled"
-                elif "selectedBarHasNotch" in visible_raw:
-                    condition_key = "notchDisplay"
-                elif "selectedIslandDocked" in visible_raw or "!root.selectedIslandFree" in visible_raw:
-                    condition_key = "islandDocked"
-                elif "selectedIslandFree" in visible_raw and "!dankBarTab.selectedIslandFree" not in visible_raw:
-                    condition_key = "islandFree"
-                elif "!Theme.reduceMotion" in visible_raw:
-                    condition_key = "shellMotionEnabled"
+                else:
+                    condition_key = visibility_condition(visible_raw) or condition_key
             if filename in BAR_TAB_FILES and not condition_key:
                 if setting_key.startswith("frame"):
                     condition_key = "frameEnabled"
@@ -974,25 +980,44 @@ def extract_settings_index(root_dir, tab_meta, hub_meta):
 OPTION_LABEL_PATTERN = re.compile(r'\b(?:text|title):\s*I18n\.tr\("((?:[^"\\]|\\.)*)"')
 
 
+def enclosing_block(content, pos):
+    depth = 0
+    for i in range(pos - 1, -1, -1):
+        if content[i] == "}":
+            depth += 1
+            continue
+        if content[i] != "{":
+            continue
+        if depth == 0:
+            return parse_component_block(content, i, None)
+        depth -= 1
+    return ""
+
+
 def extract_bar_widget_option_labels(root_dir):
     options_dir = Path(root_dir) / "Modules" / "Settings" / "BarWidgetOptions"
     entries = []
     for qml_file in sorted(options_dir.glob("*Options.qml")):
+        content = inline_shared_cards(root_dir, qml_file.read_text(encoding="utf-8"))
         labels = []
-        for label in OPTION_LABEL_PATTERN.findall(inline_shared_cards(root_dir, qml_file.read_text(encoding="utf-8"))):
+        for match in OPTION_LABEL_PATTERN.finditer(content):
+            label = match.group(1)
             if not label or label in labels:
                 continue
             labels.append(label)
-            entries.append(
-                {
-                    "section": f"barWidgetOption:{qml_file.name}:{len(labels)}",
-                    "label": label,
-                    "tabIndex": 22,
-                    "keywords": [],
-                    "runtimeType": "barWidgetOption",
-                    "optionFile": qml_file.name,
-                }
-            )
+            entry = {
+                "section": f"barWidgetOption:{qml_file.name}:{len(labels)}",
+                "label": label,
+                "tabIndex": 22,
+                "keywords": [],
+                "runtimeType": "barWidgetOption",
+                "optionFile": qml_file.name,
+            }
+            visible_raw = extract_property(own_scope(enclosing_block(content, match.start())), "visible")
+            condition_key = visibility_condition(visible_raw) if visible_raw else None
+            if condition_key:
+                entry["conditionKey"] = condition_key
+            entries.append(entry)
     return entries
 
 

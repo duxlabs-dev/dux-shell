@@ -109,6 +109,7 @@ BasePill {
     readonly property bool expressiveStyle: indicatorStyle === "expressive"
     readonly property real roundness: root.opt("workspaceIndicatorRoundness")
     readonly property bool compactIndicators: root.opt("workspaceIndicatorCompact")
+    readonly property bool segmented: !linesStyle && !cardsStyle && !dotsStyle && !expressiveStyle && surfaceContext?.kind !== "dock" && BarMetrics.widgetStyle(barConfig) === "segments" && !noBackground
     readonly property real compactRatio: BarMetrics.indicatorRatio(indicatorStyle, "compact", compactIndicators)
     readonly property real slimRatio: BarMetrics.indicatorRatio(indicatorStyle, "slim", compactIndicators)
     readonly property real activeSlimRatio: BarMetrics.indicatorRatio(indicatorStyle, "activeSlim", compactIndicators)
@@ -322,7 +323,7 @@ BasePill {
                 anchors.centerIn: parent
                 visible: root.editingPlaceholder
                 columns: root.isVertical ? 1 : 3
-                spacing: Theme.spacingS
+                spacing: root.segmented ? BarMetrics.segmentGap : Theme.spacingS
 
                 Repeater {
                     model: 3
@@ -352,6 +353,8 @@ BasePill {
                             thickness: Math.min(width, height)
                             style: BarMetrics.widgetStyle(root.barConfig)
                             vertical: root.isVertical
+                            joinedStart: root.segmented && placeholderDelegate.index > 0 && !placeholderDelegate.isActive
+                            joinedEnd: root.segmented && placeholderDelegate.index < 2 && !placeholderDelegate.isActive
                             color: (root.cardsStyle && !placeholderDelegate.isActive) || (root.expressiveStyle && !placeholderDelegate.isActive) ? "transparent" : (placeholderDelegate.isActive ? Theme.primary : Theme.surfaceTextAlpha)
                             radiusOverride: BarMetrics.indicatorRadius(root.indicatorStyle, thickness, root.roundness)
                             border.width: root.cardsStyle && !placeholderDelegate.isActive ? Theme.outlineWidth : 0
@@ -435,7 +438,7 @@ BasePill {
 
         visible: !root.editingPlaceholder
         anchors.centerIn: root.visualContent
-        spacing: Theme.spacingS
+        spacing: root.segmented ? BarMetrics.segmentGap : Theme.spacingS
         vertical: root.isVertical
 
         // mango reports active_tags=0 while the overview is open; surface it as a pill
@@ -1052,6 +1055,8 @@ BasePill {
                     thickness: Math.min(width, height)
                     style: BarMetrics.widgetStyle(root.barConfig)
                     vertical: root.isVertical
+                    joinedStart: root.segmented && index > 0 && !isActive
+                    joinedEnd: root.segmented && index < workspaceRepeater.count - 1 && !isActive
                     pressed: mouseArea.pressed
                     color: root.cardsStyle && !isActive ? "transparent" : delegateRoot.displayColor
                     radiusOverride: BarMetrics.indicatorRadius(root.indicatorStyle, thickness, root.roundness)
