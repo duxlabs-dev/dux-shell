@@ -174,7 +174,8 @@ DEditableGrid {
             "key": key,
             "instanceId": instanceId ?? "",
             "icon": card.icon,
-            "text": card.text
+            "text": card.text,
+            "remove": () => CardUtils.removeCard(DashRegistry.configIndex(key, instanceId))
         };
     }
 

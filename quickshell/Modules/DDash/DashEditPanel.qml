@@ -66,6 +66,7 @@ CcDockedEditPanel {
     detailTitle: target?.text ?? ""
     detailSubtitle: I18n.tr("Options")
     detailBack: canGoBack
+    removable: target?.remove !== undefined
     menuItems: {
         const items = (tabItem?.menuActions ?? []).slice();
         if (editGrid && DashRegistry.hasOptions(entryId, true))
@@ -85,6 +86,7 @@ CcDockedEditPanel {
     // Deferred: adding a card rebuilds the list and destroys the clicked bubble.
     onAddRequested: id => Qt.callLater(() => root.editGrid?.addEntry(id))
     onUndoRequested: session.undo()
+    onRemoveRequested: target?.remove()
     onResetRequested: pageActions?.reset()
     onClearRequested: pageActions?.clear()
     onCancelRequested: discardRequested()

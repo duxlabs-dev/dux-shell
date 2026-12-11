@@ -192,6 +192,7 @@ Item {
             "instanceId": "",
             "icon": spec.icon,
             "text": spec.text,
+            "remove": () => save(widgets.filter(w => w.id !== key)),
             "valueFor": k => widgets[index()]?.[k],
             "commit": (k, value) => updateWidget(index(), {
                 [k]: value
@@ -272,12 +273,11 @@ Item {
                 grid: grid
                 readonly property var widget: JSON.parse(json)
                 readonly property var spec: root.specFor(widget.id)
-                readonly property bool selected: root.editSession?.isSelected(root.entryId, widget.id, "") ?? false
 
                 hoverMargin: DashMetrics.gridGap / 2
                 hideOutside: true
                 activeFocusOnTab: root.editMode
-                raised: dragging || resizing || selected
+                selected: root.editSession?.isSelected(root.entryId, widget.id, "") ?? false
 
                 onClicked: if (root.panelOptions)
                     root.selectWidget(widget.id)
@@ -316,10 +316,12 @@ Item {
 
                     sourceComponent: DashEditChrome {
                         id: chrome
+                        optionsButtonAllowed: !root.panelOptions
                         visible: root.editMode && (slot.selected || slot.chromeActive || chrome.keyboardFocused)
                         enabled: slot.interactionEnabled
                         cornerRadius: root.cardRadius
                         selected: slot.selected
+                        buttonsShown: slot.chromeActive || chrome.buttonFocused
                         dragging: slot.dragging
                         resizing: slot.resizing
                         hasOptions: WidgetUtils.optionSpecs(slot.spec).length > 0
