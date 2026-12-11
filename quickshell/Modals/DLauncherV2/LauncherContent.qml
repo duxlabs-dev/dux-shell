@@ -455,7 +455,8 @@ FocusScope {
                         } else if (actionPanel.expanded && actionPanel.selectedActionIndex > 0) {
                             actionPanel.executeSelectedAction();
                         } else if (controller.searchMode === "dmenu" && (event.modifiers & Qt.ControlModifier)) {
-                            controller.acceptDmenuCustomText();
+                            if (!controller.acceptDmenuCustomText())
+                                controller.executeSelected(true);
                         } else {
                             controller.executeSelected(!!(event.modifiers & Qt.ControlModifier));
                         }
