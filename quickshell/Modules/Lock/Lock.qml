@@ -61,6 +61,7 @@ Scope {
 
     property bool capturing: false
     property var entranceFrames: ({})
+    readonly property bool entranceShowing: Object.keys(entranceFrames).length > 0
     property bool entranceTooSlow: false
     readonly property bool entranceUsable: SettingsData.lockScreenAnimations && !entranceTooSlow && !Theme.reduceMotion && !IdleService.monitorsOff && CompositorService.supportsLockEntrance
 
@@ -413,7 +414,8 @@ Scope {
 
     Pam {
         id: sharedPam
-        lockSecured: root.shouldLock && sessionLock.secure
+        // Starting the fingerprint session forks the shell, which would freeze the entrance mid-fade.
+        lockSecured: root.shouldLock && sessionLock.secure && !root.entranceShowing
         buffer: root.sharedPasswordBuffer
         onUnlockRequested: root.unlock()
     }
