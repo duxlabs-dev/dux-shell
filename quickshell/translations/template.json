@@ -25,7 +25,7 @@
     "translation": "",
     "context": "%1 (%2)",
     "reference": "",
-    "comment": "duplicate bar widget label with section"
+    "comment": "duplicate bar widget label with section | niri tablet output option, display name and its state"
   },
   {
     "term": "%1 (+%2 more)",
@@ -61,13 +61,6 @@
     "context": "%1 DMS binds may be overridden by config binds that come after the include.",
     "reference": "",
     "comment": "plural, keybinds warning, %1 is a count"
-  },
-  {
-    "term": "%1 Flatpak",
-    "translation": "",
-    "context": "%1 Flatpak",
-    "reference": "",
-    "comment": "count of flatpak updates, %1 is a number"
   },
   {
     "term": "%1 KB",
@@ -350,6 +343,20 @@
     "comment": ""
   },
   {
+    "term": "%1 interface",
+    "translation": "",
+    "context": "%1 interface",
+    "reference": "",
+    "comment": "singular, firewall zone summary, %1 is 1"
+  },
+  {
+    "term": "%1 interfaces",
+    "translation": "",
+    "context": "%1 interfaces",
+    "reference": "",
+    "comment": "plural, firewall zone summary, %1 is a count"
+  },
+  {
     "term": "%1 is %2 and may use a lot of memory.",
     "translation": "",
     "context": "%1 is %2 and may use a lot of memory.",
@@ -357,11 +364,25 @@
     "comment": "notepad large file prompt, file name then size"
   },
   {
+    "term": "%1 is active",
+    "translation": "",
+    "context": "%1 is active",
+    "reference": "",
+    "comment": "firewall status, %1 is the backend name"
+  },
+  {
     "term": "%1 is already installed. Replace it?",
     "translation": "",
     "context": "%1 is already installed. Replace it?",
     "reference": "",
     "comment": "icon theme install confirmation, %1 is a list of icon theme names"
+  },
+  {
+    "term": "%1 is inactive",
+    "translation": "",
+    "context": "%1 is inactive",
+    "reference": "",
+    "comment": "firewall status, %1 is the backend name"
   },
   {
     "term": "%1 is not installed",
@@ -606,7 +627,7 @@
     "translation": "",
     "context": "%1 processes",
     "reference": "",
-    "comment": "process count, plural, %1 is a number | short for processes, %1 is a count"
+    "comment": "process count, plural, %1 is a number"
   },
   {
     "term": "%1 second",
@@ -1103,7 +1124,7 @@
     "translation": "",
     "context": "Action",
     "reference": "",
-    "comment": "noun, dropdown label for what a notification rule or keybind does"
+    "comment": "firewall rule field | noun, dropdown label for what a notification rule or keybind does"
   },
   {
     "term": "Action failed or terminal was closed.",
@@ -1267,6 +1288,13 @@
     "comment": "adjective, pointer acceleration profile option"
   },
   {
+    "term": "Adaptive lyrics width",
+    "translation": "",
+    "context": "Adaptive lyrics width",
+    "reference": "",
+    "comment": "Media player option that resizes the pill to fit each lyric line instead of keeping the full width"
+  },
+  {
     "term": "Adaptive width",
     "translation": "",
     "context": "Adaptive width",
@@ -1425,7 +1453,7 @@
     "translation": "",
     "context": "Add rule",
     "reference": "",
-    "comment": "notification rule dialog title and button"
+    "comment": "firewall rule add button | notification rule dialog title and button"
   },
   {
     "term": "Add shortcut",
@@ -1440,6 +1468,13 @@
     "context": "Add substitution",
     "reference": "",
     "comment": "running apps settings button, adds an app name or icon substitution"
+  },
+  {
+    "term": "Add time zone",
+    "translation": "",
+    "context": "Add time zone",
+    "reference": "",
+    "comment": "bottom sheet title for selecting a time zone"
   },
   {
     "term": "Add to %1",
@@ -1489,6 +1524,13 @@
     "context": "Add window rule",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Add zone",
+    "translation": "",
+    "context": "Add zone",
+    "reference": "",
+    "comment": "firewalld dialog title"
   },
   {
     "term": "Add, remove and configure dock items",
@@ -1663,7 +1705,7 @@
     "translation": "",
     "context": "All",
     "reference": "",
-    "comment": "Tailscale filter: all devices | notification history filter | plugin browser category filter | wallpaper folder menu option"
+    "comment": "Running apps workspace filter: show apps from all workspaces | Tailscale filter: all devices | notification history filter | plugin browser category filter | wallpaper folder menu option | wallpaper folder used in both light and dark mode"
   },
   {
     "term": "All checks passed",
@@ -1694,11 +1736,32 @@
     "comment": ""
   },
   {
+    "term": "All drives",
+    "translation": "",
+    "context": "All drives",
+    "reference": "",
+    "comment": "system monitor device picker: every drive combined"
+  },
+  {
+    "term": "All interfaces",
+    "translation": "",
+    "context": "All interfaces",
+    "reference": "",
+    "comment": "system monitor device picker: every network interface combined"
+  },
+  {
     "term": "All plugins",
     "translation": "",
     "context": "All plugins",
     "reference": "",
     "comment": "plugin browser section title above the full list"
+  },
+  {
+    "term": "All screens",
+    "translation": "",
+    "context": "All screens",
+    "reference": "",
+    "comment": "screenshot capture mode"
   },
   {
     "term": "All settings",
@@ -1719,7 +1782,7 @@
     "translation": "",
     "context": "Allow",
     "reference": "",
-    "comment": "verb, confirm button granting a user greeter access"
+    "comment": "firewall rule action | verb, confirm button granting a user greeter access"
   },
   {
     "term": "Allow %1 in Do Not Disturb",
@@ -1778,6 +1841,20 @@
     "comment": "Tailscale setting"
   },
   {
+    "term": "Allow skipping",
+    "translation": "",
+    "context": "Allow skipping",
+    "reference": "",
+    "comment": "break reminder setting"
+  },
+  {
+    "term": "Allow snoozing",
+    "translation": "",
+    "context": "Allow snoozing",
+    "reference": "",
+    "comment": "break reminder setting"
+  },
+  {
     "term": "Allowed IPs",
     "translation": "",
     "context": "Allowed IPs",
@@ -1811,6 +1888,13 @@
     "context": "Already upvoted, click again to remove",
     "reference": "",
     "comment": "plugin upvote toast"
+  },
+  {
+    "term": "Also list zones no interface uses",
+    "translation": "",
+    "context": "Also list zones no interface uses",
+    "reference": "",
+    "comment": "firewall tab visibility setting"
   },
   {
     "term": "Also runs the templates in your %1",
@@ -2132,7 +2216,7 @@
     "translation": "",
     "context": "Appearance",
     "reference": "",
-    "comment": "island settings: shape, colour and opacity card title | settings page and section title for visual options"
+    "comment": "island settings: shape, colour and opacity card title | settings page and section title for visual options | settings section title for visual options | wallpaper folder option: which light/dark mode the folder is used in"
   },
   {
     "term": "Apple Music animated covers",
@@ -2189,6 +2273,20 @@
     "context": "Apply changes",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Apply this to all incoming traffic that no rule matches?",
+    "translation": "",
+    "context": "Apply this to all incoming traffic that no rule matches?",
+    "reference": "",
+    "comment": "popup when setting the default incoming rule for the firewall"
+  },
+  {
+    "term": "Apply this to all outgoing traffic that no rule matches?",
+    "translation": "",
+    "context": "Apply this to all outgoing traffic that no rule matches?",
+    "reference": "",
+    "comment": "popup when setting the default outgoing rule for the firewall"
   },
   {
     "term": "Apply to",
@@ -2454,7 +2552,7 @@
     "translation": "",
     "context": "Audio Output",
     "reference": "",
-    "comment": "default audio output device"
+    "comment": "default audio output device | island system face: audio output title"
   },
   {
     "term": "Audio output switch",
@@ -2511,13 +2609,6 @@
     "context": "Authenticate",
     "reference": "",
     "comment": "verb, polkit password dialog submit button"
-  },
-  {
-    "term": "Authenticating...",
-    "translation": "",
-    "context": "Authenticating...",
-    "reference": "",
-    "comment": "lock screen status text while the password is checked"
   },
   {
     "term": "Authentication",
@@ -2937,7 +3028,7 @@
     "translation": "",
     "context": "Back",
     "reference": "",
-    "comment": "greeter back button"
+    "comment": "button to return to the widget list | greeter back button"
   },
   {
     "term": "Backend",
@@ -2987,6 +3078,13 @@
     "context": "Background color",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Background dim",
+    "translation": "",
+    "context": "Background dim",
+    "reference": "",
+    "comment": "lock screen setting, how much the wallpaper is darkened"
   },
   {
     "term": "Background image",
@@ -3133,7 +3231,7 @@
     "translation": "",
     "context": "Battery",
     "reference": "",
-    "comment": ""
+    "comment": "battery bar widget: the laptop battery entry"
   },
   {
     "term": "Battery %1",
@@ -3245,7 +3343,7 @@
     "translation": "",
     "context": "Black",
     "reference": "",
-    "comment": "wallpaper background color option"
+    "comment": "shadow color option | wallpaper background color option"
   },
   {
     "term": "Block %1 in Do Not Disturb",
@@ -3274,6 +3372,13 @@
     "context": "Block out",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Block out kind",
+    "translation": "",
+    "context": "Block out kind",
+    "reference": "",
+    "comment": "short window rule property label, how a blocked out window is drawn"
   },
   {
     "term": "Blocked",
@@ -3358,6 +3463,13 @@
     "context": "Blur on overview",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Blur wallpaper on inactive monitors",
+    "translation": "",
+    "context": "Blur wallpaper on inactive monitors",
+    "reference": "",
+    "comment": "lock screen inactive display wallpaper toggle"
   },
   {
     "term": "Blur, shadows, corners",
@@ -3469,7 +3581,7 @@
     "translation": "",
     "context": "Both",
     "reference": "",
-    "comment": "island settings: clock shows time and date | island settings: level shown as icon and percentage"
+    "comment": "bar system monitor widget label: icon and device name | firewall rule protocol | island settings: clock shows time and date | island settings: level shown as icon and percentage"
   },
   {
     "term": "Both Shift keys",
@@ -3547,6 +3659,13 @@
     "context": "Break plans and schedule",
     "reference": "",
     "comment": "settings hint for the break reminders page"
+  },
+  {
+    "term": "Break reminder",
+    "translation": "",
+    "context": "Break reminder",
+    "reference": "",
+    "comment": ""
   },
   {
     "term": "Break reminders",
@@ -3724,20 +3843,6 @@
     "comment": "processor label in system monitor"
   },
   {
-    "term": "CPU temperature",
-    "translation": "",
-    "context": "CPU temperature",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "CPU temperature display",
-    "translation": "",
-    "context": "CPU temperature display",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "CPU time",
     "translation": "",
     "context": "CPU time",
@@ -3745,25 +3850,11 @@
     "comment": "process column: total CPU time used"
   },
   {
-    "term": "CPU usage",
-    "translation": "",
-    "context": "CPU usage",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "CPU usage indicator",
-    "translation": "",
-    "context": "CPU usage indicator",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "CPU, memory, network, and disk monitoring",
     "translation": "",
     "context": "CPU, memory, network, and disk monitoring",
     "reference": "",
-    "comment": "System monitor widget description"
+    "comment": "System monitor widget description | system monitor widget description"
   },
   {
     "term": "CUPS Insecure Filter Warning",
@@ -3847,7 +3938,7 @@
     "translation": "",
     "context": "Cancel",
     "reference": "",
-    "comment": "cancel hotspot editing action | screenshot draw, closes without capturing"
+    "comment": "cancel a pending VPN connection | cancel hotspot editing action | screenshot draw, closes without capturing"
   },
   {
     "term": "Cancel all jobs for \"%1\"?",
@@ -3938,7 +4029,7 @@
     "translation": "",
     "context": "Capacity",
     "reference": "",
-    "comment": "battery energy capacity stat label"
+    "comment": "battery energy capacity stat label | total size of all drives"
   },
   {
     "term": "Caps Lock indicator",
@@ -3969,11 +4060,25 @@
     "comment": "screenshot settings card title, how screenshots are taken"
   },
   {
+    "term": "Capture screen, window, or region",
+    "translation": "",
+    "context": "Capture screen, window, or region",
+    "reference": "",
+    "comment": ""
+  },
+  {
+    "term": "Captures show whatever is underneath the window, which may be sensitive",
+    "translation": "",
+    "context": "Captures show whatever is underneath the window, which may be sensitive",
+    "reference": "",
+    "comment": "window rule option, warning for hiding a window from captures"
+  },
+  {
     "term": "Card",
     "translation": "",
     "context": "Card",
     "reference": "",
-    "comment": "desktop widget background option"
+    "comment": "battery settings: popout gauge style option, filled card | desktop widget background option"
   },
   {
     "term": "Card backgrounds",
@@ -4036,7 +4141,7 @@
     "translation": "",
     "context": "Center",
     "reference": "",
-    "comment": "island activity settings | noun, taskbar dock alignment option between start and end"
+    "comment": "dock widget option: keep this widget's group in the middle of the taskbar | island activity settings | noun, taskbar dock alignment option between start and end"
   },
   {
     "term": "Center Tiling",
@@ -4051,6 +4156,13 @@
     "context": "Center dragged windows",
     "reference": "",
     "comment": "Hyprland toggle, a tiled or fullscreen window dragged loose centers on the cursor"
+  },
+  {
+    "term": "Center on pin",
+    "translation": "",
+    "context": "Center on pin",
+    "reference": "",
+    "comment": "map picker re-center button"
   },
   {
     "term": "Center section",
@@ -4086,6 +4198,13 @@
     "context": "Change Volume",
     "reference": "",
     "comment": "media scroll wheel option"
+  },
+  {
+    "term": "Change firewall default?",
+    "translation": "",
+    "context": "Change firewall default?",
+    "reference": "",
+    "comment": "confirm dialog title"
   },
   {
     "term": "Change shape",
@@ -4165,6 +4284,13 @@
     "comment": "bar widget scroll action summary"
   },
   {
+    "term": "Changing these replaces the tablet section in your niri config",
+    "translation": "",
+    "context": "Changing these replaces the tablet section in your niri config",
+    "reference": "",
+    "comment": "niri tablet card note"
+  },
+  {
     "term": "Channel",
     "translation": "",
     "context": "Channel",
@@ -4218,7 +4344,14 @@
     "translation": "",
     "context": "Charging",
     "reference": "",
-    "comment": "battery status | island settings: pulse the island when power is connected or removed"
+    "comment": "battery status | device battery state | island settings: pulse the island when power is connected or removed"
+  },
+  {
+    "term": "Charging to %1",
+    "translation": "",
+    "context": "Charging to %1",
+    "reference": "",
+    "comment": "battery popout title while charging toward the charge limit, %1 is the limit like 80%"
   },
   {
     "term": "Chart",
@@ -4407,7 +4540,7 @@
     "translation": "",
     "context": "Circle",
     "reference": "",
-    "comment": "dock indicator style option | icon shape | island settings: circular battery meter style"
+    "comment": "battery settings: popout power profile style option | dock indicator style option | icon shape | island settings: circular battery meter style"
   },
   {
     "term": "Clarity",
@@ -4501,6 +4634,13 @@
     "comment": "island settings: clear the notification badge when the center opens"
   },
   {
+    "term": "Clear camera notch",
+    "translation": "",
+    "context": "Clear camera notch",
+    "reference": "",
+    "comment": "bar position toggle for MacBook displays with a camera notch"
+  },
+  {
     "term": "Click",
     "translation": "",
     "context": "Click",
@@ -4534,6 +4674,13 @@
     "context": "Click actions",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Click map to pick",
+    "translation": "",
+    "context": "Click map to pick",
+    "reference": "",
+    "comment": "map picker hint when no coordinate is selected"
   },
   {
     "term": "Click method",
@@ -4697,9 +4844,9 @@
     "comment": ""
   },
   {
-    "term": "Clock format, calendar, weather location",
+    "term": "Clock format, calendar",
     "translation": "",
-    "context": "Clock format, calendar, weather location",
+    "context": "Clock format, calendar",
     "reference": "",
     "comment": ""
   },
@@ -4827,7 +4974,7 @@
     "translation": "",
     "context": "Color",
     "reference": "",
-    "comment": "Dux Icons app icon style option, each app keeps its own colors | Dux Icons files and folders option, colored folders and a color for each file type, like Papirus | noun, settings label for choosing a border, shadow or frame color"
+    "comment": "Dux Icons app icon style option, each app keeps its own colors | Dux Icons files and folders option, colored folders and a color for each file type, like Papirus | battery bar widget: how the battery is colored | noun, settings label for choosing a border, shadow or frame color"
   },
   {
     "term": "Color %1 copied",
@@ -4970,6 +5117,13 @@
     "comment": "interface density option with the default spacing"
   },
   {
+    "term": "Comma separated, the first connected output wins",
+    "translation": "",
+    "context": "Comma separated, the first connected output wins",
+    "reference": "",
+    "comment": "window rule output field, how several outputs are tried"
+  },
+  {
     "term": "Comma-separated list of layout names. Leave empty to use the system keyboard settings.",
     "translation": "",
     "context": "Comma-separated list of layout names. Leave empty to use the system keyboard settings.",
@@ -5037,14 +5191,14 @@
     "translation": "",
     "context": "Compact",
     "reference": "",
-    "comment": "adjective, dock style option, also notification compact mode toggle | interface density option fitting the most items on screen"
+    "comment": "adjective, dock style option, also notification compact mode toggle | bar system monitor widget popout option | interface density option fitting the most items on screen"
   },
   {
     "term": "Compact mode",
     "translation": "",
     "context": "Compact mode",
     "reference": "",
-    "comment": ""
+    "comment": "system monitor widget option"
   },
   {
     "term": "Compare",
@@ -5191,7 +5345,7 @@
     "translation": "",
     "context": "Confirm Delete",
     "reference": "",
-    "comment": ""
+    "comment": "delete button confirmation text"
   },
   {
     "term": "Confirm Display Changes",
@@ -5642,6 +5796,13 @@
     "comment": "magnification animation profile"
   },
   {
+    "term": "Could not read the firewall rules: %1",
+    "translation": "",
+    "context": "Could not read the firewall rules: %1",
+    "reference": "",
+    "comment": "firewall info message"
+  },
+  {
     "term": "Couldn't load hotspot password",
     "translation": "",
     "context": "Couldn't load hotspot password",
@@ -6006,6 +6167,13 @@
     "comment": ""
   },
   {
+    "term": "Custom rule",
+    "translation": "",
+    "context": "Custom rule",
+    "reference": "",
+    "comment": "info message when a firewall rule is custom"
+  },
+  {
     "term": "Custom theme loaded from JSON file",
     "translation": "",
     "context": "Custom theme loaded from JSON file",
@@ -6095,6 +6263,13 @@
     "context": "DMS chooser",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.",
+    "translation": "",
+    "context": "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.",
+    "reference": "",
+    "comment": "fcitx5 settings: warning when disabling the notificationitem plugin"
   },
   {
     "term": "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.",
@@ -6213,7 +6388,7 @@
     "translation": "",
     "context": "Dark",
     "reference": "",
-    "comment": "adjective, dark color mode, opposite of light"
+    "comment": "adjective, dark color mode, opposite of light | wallpaper folder used in dark mode"
   },
   {
     "term": "Dark mode",
@@ -6305,6 +6480,13 @@
     "context": "Date",
     "reference": "",
     "comment": "island settings: clock shows date only"
+  },
+  {
+    "term": "Date & time",
+    "translation": "",
+    "context": "Date & time",
+    "reference": "",
+    "comment": ""
   },
   {
     "term": "Date first",
@@ -6409,7 +6591,7 @@
     "translation": "",
     "context": "Decrease",
     "reference": "",
-    "comment": "Accessible name for a button that decreases a numeric value | verb, minus button next to a settings slider"
+    "comment": "Accessible name for a button that decreases a numeric value"
   },
   {
     "term": "Decrease font size",
@@ -6424,13 +6606,6 @@
     "context": "Default",
     "reference": "",
     "comment": "Default | island settings: default surface tone | name of the first config profile | notification rule action option | notification rule urgency option | surface color option | widget background color option | widget style option | workspace color option"
-  },
-  {
-    "term": "Default (Black)",
-    "translation": "",
-    "context": "Default (Black)",
-    "reference": "",
-    "comment": "shadow color option"
   },
   {
     "term": "Default (Global)",
@@ -6487,6 +6662,13 @@
     "context": "Default width (%)",
     "reference": "",
     "comment": "niri output field label, default column width percent"
+  },
+  {
+    "term": "Defaults",
+    "translation": "",
+    "context": "Defaults",
+    "reference": "",
+    "comment": "firewall default behaviour section"
   },
   {
     "term": "Defaults, autostart, rules",
@@ -6717,7 +6899,7 @@
     "translation": "",
     "context": "Device",
     "reference": "",
-    "comment": "hotspot WiFi device field label"
+    "comment": "bar system monitor widget popout option | battery bar widget: peripheral without a name | hotspot WiFi device field label | system monitor metric device field label"
   },
   {
     "term": "Device connections",
@@ -6801,7 +6983,7 @@
     "translation": "",
     "context": "Direction",
     "reference": "",
-    "comment": "bar manual shadow direction"
+    "comment": "bar manual shadow direction | battery bar widget: orientation of the battery glyph"
   },
   {
     "term": "Direction source",
@@ -6853,6 +7035,13 @@
     "comment": "802.1X advanced option"
   },
   {
+    "term": "Disable anyway",
+    "translation": "",
+    "context": "Disable anyway",
+    "reference": "",
+    "comment": "fcitx5 settings: confirm disabling the tray icon plugin"
+  },
+  {
     "term": "Disable autoconnect",
     "translation": "",
     "context": "Disable autoconnect",
@@ -6872,6 +7061,13 @@
     "context": "Disable output",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Disable the tray icon plugin?",
+    "translation": "",
+    "context": "Disable the tray icon plugin?",
+    "reference": "",
+    "comment": "fcitx5 settings: warning title"
   },
   {
     "term": "Disable when using an external lock screen",
@@ -6997,7 +7193,7 @@
     "translation": "",
     "context": "Disconnected",
     "reference": "",
-    "comment": "Tailscale connection status: disconnected | Tailscale disconnected status"
+    "comment": "Tailscale connection status: disconnected | Tailscale disconnected status | system monitor: drive or interface no longer present"
   },
   {
     "term": "Disconnected from Wi-Fi",
@@ -7025,7 +7221,7 @@
     "translation": "",
     "context": "Disk",
     "reference": "",
-    "comment": "system monitor device picker"
+    "comment": ""
   },
   {
     "term": "Disk read",
@@ -7046,7 +7242,7 @@
     "translation": "",
     "context": "Disk usage format",
     "reference": "",
-    "comment": ""
+    "comment": "system monitor disk entry option"
   },
   {
     "term": "Disk write",
@@ -7203,6 +7399,13 @@
     "comment": "monitor list heading, %1 is the display profile name"
   },
   {
+    "term": "Displays the active fcitx5 input method and opens a menu to change it",
+    "translation": "",
+    "context": "Displays the active fcitx5 input method and opens a menu to change it",
+    "reference": "",
+    "comment": "bar widget description"
+  },
+  {
     "term": "Displays the active keyboard layout and allows switching",
     "translation": "",
     "context": "Displays the active keyboard layout and allows switching",
@@ -7291,7 +7494,21 @@
     "translation": "",
     "context": "Docked",
     "reference": "",
-    "comment": "control center edit layout option, widget list beside the panel | island settings: island reserves its edge strip"
+    "comment": "control center and dash edit layout option, widget list beside the panel | island settings: island reserves its edge strip"
+  },
+  {
+    "term": "Docker bridge",
+    "translation": "",
+    "context": "Docker bridge",
+    "reference": "",
+    "comment": "network interface created by docker"
+  },
+  {
+    "term": "Docker is present. Ports published by containers bypass ufw rules.",
+    "translation": "",
+    "context": "Docker is present. Ports published by containers bypass ufw rules.",
+    "reference": "",
+    "comment": "firewall info message"
   },
   {
     "term": "Docks",
@@ -7361,7 +7578,7 @@
     "translation": "",
     "context": "Dot",
     "reference": "",
-    "comment": "bar layout: free-floating dot that opens island activities"
+    "comment": "bar layout: free-floating dot that opens island activities | bar system monitor widget separator option | battery bar widget separator: small dot"
   },
   {
     "term": "Dots",
@@ -7483,6 +7700,13 @@
     "comment": "weather condition name"
   },
   {
+    "term": "Drop",
+    "translation": "",
+    "context": "Drop",
+    "reference": "",
+    "comment": "firewall rule action"
+  },
+  {
     "term": "Drop here",
     "translation": "",
     "context": "Drop here",
@@ -7595,13 +7819,6 @@
     "comment": "link text"
   },
   {
-    "term": "Dux app tone",
-    "translation": "",
-    "context": "Dux app tone",
-    "reference": "",
-    "comment": "Dux Icons setting, the shade of Dux Labs app art on its tile"
-  },
-  {
     "term": "Dwindle",
     "translation": "",
     "context": "Dwindle",
@@ -7656,13 +7873,6 @@
     "context": "Dynamic theme is off",
     "reference": "",
     "comment": "Material seed card status"
-  },
-  {
-    "term": "Dynamic width",
-    "translation": "",
-    "context": "Dynamic width",
-    "reference": "",
-    "comment": ""
   },
   {
     "term": "E",
@@ -7767,7 +7977,7 @@
     "translation": "",
     "context": "Edit layout",
     "reference": "",
-    "comment": "control center edit mode widget list placement"
+    "comment": "control center and dash edit mode widget list placement"
   },
   {
     "term": "Edit mode",
@@ -7903,9 +8113,9 @@
     "comment": ""
   },
   {
-    "term": "Enable weather in Time & Weather to show this shortcut",
+    "term": "Enable weather in Weather to show this shortcut",
     "translation": "",
-    "context": "Enable weather in Time & Weather to show this shortcut",
+    "context": "Enable weather in Weather to show this shortcut",
     "reference": "",
     "comment": "island settings: weather slot disabled hint"
   },
@@ -8082,7 +8292,7 @@
     "translation": "",
     "context": "Entries",
     "reference": "",
-    "comment": "card title listing autostart entries"
+    "comment": "battery bar widget: ordered list of batteries and devices shown in the bar | card title listing autostart entries | system monitor bar widget: ordered list of shown devices"
   },
   {
     "term": "Entry pinned",
@@ -8188,6 +8398,13 @@
     "context": "Every output and input of this sound card turns off until you enable it again",
     "reference": "",
     "comment": "audio settings confirmation message before disabling a sound card"
+  },
+  {
+    "term": "Everything on \"%1\" will be able to reach this computer.",
+    "translation": "",
+    "context": "Everything on \"%1\" will be able to reach this computer.",
+    "reference": "",
+    "comment": "%1 is a network interface name"
   },
   {
     "term": "Exact",
@@ -9188,7 +9405,7 @@
     "translation": "",
     "context": "Files",
     "reference": "",
-    "comment": "launcher file search section title and filter option"
+    "comment": "Placeholder running app label while editing the bar | launcher file search section title and filter option"
   },
   {
     "term": "Files & folders",
@@ -9209,7 +9426,14 @@
     "translation": "",
     "context": "Fill",
     "reference": "",
-    "comment": "wallpaper fill mode"
+    "comment": "dock spacer option: take up all free space in the taskbar | wallpaper fill mode"
+  },
+  {
+    "term": "Fill gaps up to the highest workspace in use",
+    "translation": "",
+    "context": "Fill gaps up to the highest workspace in use",
+    "reference": "",
+    "comment": "workspace switcher show empty workspaces toggle description"
   },
   {
     "term": "Fill mode",
@@ -9310,6 +9534,13 @@
     "comment": "greeter finish button | screenshot draw, captures the selection"
   },
   {
+    "term": "Finish strength",
+    "translation": "",
+    "context": "Finish strength",
+    "reference": "",
+    "comment": "Dux Icons setting, how strong the tile shading and highlight are"
+  },
+  {
     "term": "Fires even when an app inhibits shortcuts",
     "translation": "",
     "context": "Fires even when an app inhibits shortcuts",
@@ -9329,6 +9560,20 @@
     "context": "Fires with any modifiers held",
     "reference": "",
     "comment": "keybind option tooltip, hyprland ignore mods flag"
+  },
+  {
+    "term": "Firewall",
+    "translation": "",
+    "context": "Firewall",
+    "reference": "",
+    "comment": "settings submenu for firewall config"
+  },
+  {
+    "term": "Firewall action failed",
+    "translation": "",
+    "context": "Firewall action failed",
+    "reference": "",
+    "comment": "toast title when a firewall change is rejected"
   },
   {
     "term": "Firewall zone",
@@ -9405,7 +9650,7 @@
     "translation": "",
     "context": "Flat",
     "reference": "",
-    "comment": "adjective, bar widget style option"
+    "comment": "Dux Icons tile finish option, plain tiles | adjective, bar widget style option"
   },
   {
     "term": "Flat",
@@ -9555,6 +9800,13 @@
     "comment": "Toggle that focuses a window when the pointer moves over it"
   },
   {
+    "term": "Focus moves between monitors, not between windows",
+    "translation": "",
+    "context": "Focus moves between monitors, not between windows",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Focus on activate",
     "translation": "",
     "context": "Focus on activate",
@@ -9643,7 +9895,7 @@
     "translation": "",
     "context": "Focused window",
     "reference": "",
-    "comment": ""
+    "comment": "Placeholder label for the focused window bar widget while editing the bar"
   },
   {
     "term": "Fog",
@@ -9721,6 +9973,13 @@
     "context": "Follow playback",
     "reference": "",
     "comment": "Resume automatic scrolling of lyrics"
+  },
+  {
+    "term": "Follow wallpaper",
+    "translation": "",
+    "context": "Follow wallpaper",
+    "reference": "",
+    "comment": "config profile switch transition option: use the wallpaper transition and its duration"
   },
   {
     "term": "Font",
@@ -9803,13 +10062,6 @@
     "term": "Force Wide Color",
     "translation": "",
     "context": "Force Wide Color",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Force padding",
-    "translation": "",
-    "context": "Force padding",
     "reference": "",
     "comment": ""
   },
@@ -9958,7 +10210,7 @@
     "translation": "",
     "context": "From %1",
     "reference": "",
-    "comment": "Weather wind origin, followed by a cardinal direction"
+    "comment": "Weather wind origin, followed by a cardinal direction | firewall rule source, %1 is an address"
   },
   {
     "term": "From an archive or a folder. Nothing inside it is run.",
@@ -9966,6 +10218,13 @@
     "context": "From an archive or a folder. Nothing inside it is run.",
     "reference": "",
     "comment": "icon theme install row description"
+  },
+  {
+    "term": "From anywhere",
+    "translation": "",
+    "context": "From anywhere",
+    "reference": "",
+    "comment": "source IP address for a firewall rule"
   },
   {
     "term": "From wallpaper",
@@ -10028,7 +10287,7 @@
     "translation": "",
     "context": "Fullscreen",
     "reference": "",
-    "comment": "adjective, window rule match condition for fullscreen windows | window rule action, open the window fullscreen"
+    "comment": "adjective, window rule match condition for fullscreen windows | screenshot capture mode | window rule action, open the window fullscreen"
   },
   {
     "term": "Fullscreen only",
@@ -10070,14 +10329,7 @@
     "translation": "",
     "context": "GPU",
     "reference": "",
-    "comment": "system monitor device picker"
-  },
-  {
-    "term": "GPU %1",
-    "translation": "",
-    "context": "GPU %1",
-    "reference": "",
-    "comment": "%1 is a temperature"
+    "comment": ""
   },
   {
     "term": "GPU Monitoring",
@@ -10087,18 +10339,11 @@
     "comment": ""
   },
   {
-    "term": "GPU temperature",
+    "term": "GPUs",
     "translation": "",
-    "context": "GPU temperature",
+    "context": "GPUs",
     "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "GPU temperature display",
-    "translation": "",
-    "context": "GPU temperature display",
-    "reference": "",
-    "comment": ""
+    "comment": "system monitor device picker section: graphics cards"
   },
   {
     "term": "GTK & Qt",
@@ -10168,7 +10413,7 @@
     "translation": "",
     "context": "Gap",
     "reference": "",
-    "comment": "island settings: satellite to island gap slider"
+    "comment": "bar system monitor widget separator option | battery bar widget separator: plain space | island settings: satellite to island gap slider"
   },
   {
     "term": "Gap between the bar and its popouts follows edge spacing",
@@ -10290,6 +10535,20 @@
     "comment": "greeter first page button"
   },
   {
+    "term": "Glass",
+    "translation": "",
+    "context": "Glass",
+    "reference": "",
+    "comment": "Dux Icons app icon style option, every app icon is a frosted glyph on a see-through tinted glass tile"
+  },
+  {
+    "term": "Glass app tiles keep their own sheen and rim",
+    "translation": "",
+    "context": "Glass app tiles keep their own sheen and rim",
+    "reference": "",
+    "comment": "Dux Icons tile finish description when the Glass app style is picked"
+  },
+  {
     "term": "Global fonts can be configured in Settings → Personalization",
     "translation": "",
     "context": "Global fonts can be configured in Settings → Personalization",
@@ -10392,7 +10651,7 @@
     "translation": "",
     "context": "Graph time range",
     "reference": "",
-    "comment": ""
+    "comment": "system monitor widget option"
   },
   {
     "term": "Graphics",
@@ -10483,7 +10742,7 @@
     "translation": "",
     "context": "Group",
     "reference": "",
-    "comment": "noun, dropdown label for a desktop widget group | noun, window rule match condition for windows in a Hyprland group"
+    "comment": "fcitx5 input method group | noun, dropdown label for a desktop widget group | noun, window rule match condition for windows in a Hyprland group"
   },
   {
     "term": "Group apps",
@@ -10780,11 +11039,32 @@
     "comment": ""
   },
   {
+    "term": "Hide fcitx5 tray icon",
+    "translation": "",
+    "context": "Hide fcitx5 tray icon",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Hide installed",
     "translation": "",
     "context": "Hide installed",
     "reference": "",
     "comment": "plugin browser filter chip"
+  },
+  {
+    "term": "Hide instead of black out",
+    "translation": "",
+    "context": "Hide instead of black out",
+    "reference": "",
+    "comment": "window rule option, leave the window out of captures instead of drawing a black rectangle"
+  },
+  {
+    "term": "Hide map",
+    "translation": "",
+    "context": "Hide map",
+    "reference": "",
+    "comment": "button to collapse the location map picker"
   },
   {
     "term": "Hide on last display",
@@ -10799,6 +11079,13 @@
     "context": "Hide password",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Hide popups from screen shares",
+    "translation": "",
+    "context": "Hide popups from screen shares",
+    "reference": "",
+    "comment": "niri notification toggle, popups are left out of screen shares"
   },
   {
     "term": "Hide until typing",
@@ -10913,6 +11200,13 @@
     "comment": "process priority preset"
   },
   {
+    "term": "Highlight",
+    "translation": "",
+    "context": "Highlight",
+    "reference": "",
+    "comment": "Dux Icons tile finish option, a thin lit rim just inside each tile edge"
+  },
+  {
     "term": "Highlight focused app",
     "translation": "",
     "context": "Highlight focused app",
@@ -11008,14 +11302,7 @@
     "translation": "",
     "context": "Horizontal",
     "reference": "",
-    "comment": "island settings: free island orientation | system monitor bars orientation"
-  },
-  {
-    "term": "Horizontal (Shift + scroll)",
-    "translation": "",
-    "context": "Horizontal (Shift + scroll)",
-    "reference": "",
-    "comment": "bar scroll wheel horizontal axis label"
+    "comment": "bar scroll wheel horizontal axis label | battery bar widget direction | island settings: free island orientation | system monitor bars orientation"
   },
   {
     "term": "Horizontal offset",
@@ -11578,6 +11865,13 @@
     "comment": ""
   },
   {
+    "term": "Include Homebrew updates",
+    "translation": "",
+    "context": "Include Homebrew updates",
+    "reference": "",
+    "comment": "software updates setting, toggle to include homebrew packages in updates"
+  },
+  {
     "term": "Include cursor",
     "translation": "",
     "context": "Include cursor",
@@ -11620,6 +11914,13 @@
     "comment": "keybind screenshot option tooltip"
   },
   {
+    "term": "Incoming traffic",
+    "translation": "",
+    "context": "Incoming traffic",
+    "reference": "",
+    "comment": "firewall tab, incoming traffic coming into the local network"
+  },
+  {
     "term": "Incompatible plugins loaded",
     "translation": "",
     "context": "Incompatible plugins loaded",
@@ -11645,7 +11946,7 @@
     "translation": "",
     "context": "Increase",
     "reference": "",
-    "comment": "Accessible name for a button that increases a numeric value | verb, plus button next to a settings slider"
+    "comment": "Accessible name for a button that increases a numeric value"
   },
   {
     "term": "Increase font size",
@@ -11711,9 +12012,9 @@
     "comment": "inherit from global setting"
   },
   {
-    "term": "Inherit Global (Default)",
+    "term": "Inherit Global",
     "translation": "",
-    "context": "Inherit Global (Default)",
+    "context": "Inherit Global",
     "reference": "",
     "comment": "bar shadow direction source option"
   },
@@ -11835,6 +12136,13 @@
     "context": "Input method",
     "reference": "",
     "comment": "OSD toggle for the IME (fcitx5) indicator"
+  },
+  {
+    "term": "Input method settings",
+    "translation": "",
+    "context": "Input method settings",
+    "reference": "",
+    "comment": "button in the input method bar popout"
   },
   {
     "term": "Insert your security key...",
@@ -12037,7 +12345,7 @@
     "translation": "",
     "context": "Interface",
     "reference": "",
-    "comment": "noun, wifi network interface name label | system monitor device picker"
+    "comment": "noun, wifi network interface name label"
   },
   {
     "term": "Interface density",
@@ -12052,6 +12360,20 @@
     "context": "Interface style",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Interfaces",
+    "translation": "",
+    "context": "Interfaces",
+    "reference": "",
+    "comment": "firewalld network interfaces section"
+  },
+  {
+    "term": "Interfaces without their own zone will move to \"%1\".",
+    "translation": "",
+    "context": "Interfaces without their own zone will move to \"%1\".",
+    "reference": "",
+    "comment": "%1 is a firewall zone name"
   },
   {
     "term": "Interlock Open",
@@ -12227,6 +12549,13 @@
     "context": "Keep Changes",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Keep Control Center open",
+    "translation": "",
+    "context": "Keep Control Center open",
+    "reference": "",
+    "comment": "screenshot detail header action tooltip"
   },
   {
     "term": "Keep My Edits",
@@ -12429,7 +12758,14 @@
     "translation": "",
     "context": "Label",
     "reference": "",
-    "comment": "island activity settings"
+    "comment": "bar system monitor widget option: icon, name, both or none | island activity settings | tooltip time zone display label"
+  },
+  {
+    "term": "Label (optional)",
+    "translation": "",
+    "context": "Label (optional)",
+    "reference": "",
+    "comment": "optional short label for a tooltip time zone"
   },
   {
     "term": "Label overrides",
@@ -12772,7 +13108,7 @@
     "translation": "",
     "context": "Left-handed",
     "reference": "",
-    "comment": "mouse toggle, swap primary and secondary buttons"
+    "comment": "mouse toggle, swap primary and secondary buttons | niri tablet toggle, rotate the tablet for left-handed use"
   },
   {
     "term": "Legend",
@@ -12828,7 +13164,7 @@
     "translation": "",
     "context": "Light",
     "reference": "",
-    "comment": "adjective, light color mode, opposite of dark"
+    "comment": "adjective, light color mode, opposite of dark | wallpaper folder used in light mode"
   },
   {
     "term": "Light",
@@ -12940,7 +13276,7 @@
     "translation": "",
     "context": "Line",
     "reference": "",
-    "comment": "dock indicator style option"
+    "comment": "bar system monitor widget separator option | battery bar widget separator: thin line | battery settings: popout gauge style option | dock indicator style option | screenshot markup tool, draws a straight line"
   },
   {
     "term": "Line synced",
@@ -13360,7 +13696,7 @@
     "translation": "",
     "context": "Low Battery",
     "reference": "",
-    "comment": ""
+    "comment": "device battery state"
   },
   {
     "term": "Low Priority",
@@ -13368,6 +13704,13 @@
     "context": "Low Priority",
     "reference": "",
     "comment": "notification rule urgency option"
+  },
+  {
+    "term": "Low and charging",
+    "translation": "",
+    "context": "Low and charging",
+    "reference": "",
+    "comment": "battery settings: red when low, green while charging"
   },
   {
     "term": "Low notification",
@@ -13613,6 +13956,20 @@
     "context": "Manual show/hide",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Map to focused window",
+    "translation": "",
+    "context": "Map to focused window",
+    "reference": "",
+    "comment": "niri tablet toggle, the tablet area covers the focused window"
+  },
+  {
+    "term": "Map to output",
+    "translation": "",
+    "context": "Map to output",
+    "reference": "",
+    "comment": "niri tablet dropdown, the display the tablet area covers"
   },
   {
     "term": "Map window class names to icon names for proper icon display",
@@ -13951,6 +14308,13 @@
     "comment": ""
   },
   {
+    "term": "Maximum entries reached",
+    "translation": "",
+    "context": "Maximum entries reached",
+    "reference": "",
+    "comment": "system monitor settings: the entry list is full"
+  },
+  {
     "term": "Maximum entry size",
     "translation": "",
     "context": "Maximum entry size",
@@ -14046,14 +14410,14 @@
     "translation": "",
     "context": "Media player",
     "reference": "",
-    "comment": ""
+    "comment": "Placeholder label for the media player bar widget while editing the bar"
   },
   {
     "term": "Media volume",
     "translation": "",
     "context": "Media volume",
     "reference": "",
-    "comment": ""
+    "comment": "island system face: media player volume title"
   },
   {
     "term": "Medium",
@@ -14082,20 +14446,6 @@
     "context": "Memory controller",
     "reference": "",
     "comment": "GPU memory controller busy percentage"
-  },
-  {
-    "term": "Memory usage",
-    "translation": "",
-    "context": "Memory usage",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Memory usage indicator",
-    "translation": "",
-    "context": "Memory usage indicator",
-    "reference": "",
-    "comment": ""
   },
   {
     "term": "Message Content",
@@ -14252,6 +14602,13 @@
     "comment": "verb, action minimizing a window"
   },
   {
+    "term": "Minimum size",
+    "translation": "",
+    "context": "Minimum size",
+    "reference": "",
+    "comment": "dock spacer option: least space a filling spacer keeps"
+  },
+  {
     "term": "Minimum workspaces",
     "translation": "",
     "context": "Minimum workspaces",
@@ -14376,6 +14733,13 @@
     "context": "Monitoring off",
     "reference": "",
     "comment": "GPU monitoring is turned off in settings"
+  },
+  {
+    "term": "Monitors only",
+    "translation": "",
+    "context": "Monitors only",
+    "reference": "",
+    "comment": "niri toggle under focus follows mouse, the pointer only moves focus between monitors"
   },
   {
     "term": "Mono Audio",
@@ -14574,6 +14938,20 @@
     "comment": "dock mouse settings card title"
   },
   {
+    "term": "Move an interface here",
+    "translation": "",
+    "context": "Move an interface here",
+    "reference": "",
+    "comment": "firewalld button on a zone with no interfaces"
+  },
+  {
+    "term": "Move here",
+    "translation": "",
+    "context": "Move here",
+    "reference": "",
+    "comment": "firewalld button on a zone that already has interfaces"
+  },
+  {
     "term": "Move notification popups below an open bar popout instead of covering it",
     "translation": "",
     "context": "Move notification popups below an open bar popout instead of covering it",
@@ -14586,6 +14964,13 @@
     "context": "Move out of scratchpad",
     "reference": "",
     "comment": "window context menu action, brings the window back from the special workspace"
+  },
+  {
+    "term": "Move to another zone",
+    "translation": "",
+    "context": "Move to another zone",
+    "reference": "",
+    "comment": "firewalld interface button"
   },
   {
     "term": "Move to scratchpad",
@@ -14628,6 +15013,13 @@
     "context": "Moves focus along with the column",
     "reference": "",
     "comment": "keybind option tooltip, niri move column to workspace"
+  },
+  {
+    "term": "Moves focus along with the window",
+    "translation": "",
+    "context": "Moves focus along with the window",
+    "reference": "",
+    "comment": "keybind option tooltip, niri move window"
   },
   {
     "term": "Moving to Paused",
@@ -14760,7 +15152,7 @@
     "translation": "",
     "context": "Name",
     "reference": "",
-    "comment": "plugin browser sort option"
+    "comment": "bar system monitor widget label: the device name | plugin browser sort option"
   },
   {
     "term": "Name format",
@@ -14850,20 +15242,6 @@
     "term": "Network Name (SSID)",
     "translation": "",
     "context": "Network Name (SSID)",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Network download and upload speed display",
-    "translation": "",
-    "context": "Network download and upload speed display",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Network speed monitor",
-    "translation": "",
-    "context": "Network speed monitor",
     "reference": "",
     "comment": ""
   },
@@ -15120,13 +15498,6 @@
     "comment": "greeter no keybinds message"
   },
   {
-    "term": "No GPU detected",
-    "translation": "",
-    "context": "No GPU detected",
-    "reference": "",
-    "comment": "empty state when no graphics card is found"
-  },
-  {
     "term": "No History",
     "translation": "",
     "context": "No History",
@@ -15334,7 +15705,7 @@
     "translation": "",
     "context": "No devices",
     "reference": "",
-    "comment": "bluetooth status"
+    "comment": "battery popout: no connected peripherals | bluetooth status"
   },
   {
     "term": "No devices found",
@@ -15496,6 +15867,13 @@
     "context": "No input devices found",
     "reference": "",
     "comment": "Audio settings empty state"
+  },
+  {
+    "term": "No interfaces use this zone",
+    "translation": "",
+    "context": "No interfaces use this zone",
+    "reference": "",
+    "comment": "firewalld zone status message"
   },
   {
     "term": "No items added yet",
@@ -15708,6 +16086,13 @@
     "comment": ""
   },
   {
+    "term": "No rules",
+    "translation": "",
+    "context": "No rules",
+    "reference": "",
+    "comment": "firewall rules status message"
+  },
+  {
     "term": "No saved clipboard entries",
     "translation": "",
     "context": "No saved clipboard entries",
@@ -15783,6 +16168,13 @@
     "context": "No themes installed. Browse themes to install from the registry.",
     "reference": "",
     "comment": "no registry themes installed hint"
+  },
+  {
+    "term": "No tooltip time zones",
+    "translation": "",
+    "context": "No tooltip time zones",
+    "reference": "",
+    "comment": "empty state, clock tooltip time zones list"
   },
   {
     "term": "No trigger",
@@ -15922,7 +16314,7 @@
     "translation": "",
     "context": "None",
     "reference": "",
-    "comment": "Tailscale exit node: none selected | bar click action | desktop widget background option | island activity settings | wallpaper transition option | workspace color option"
+    "comment": "Tailscale exit node: none selected | bar click action | bar system monitor widget label: nothing | desktop widget background option | island activity settings | wallpaper transition option | workspace color option"
   },
   {
     "term": "None active",
@@ -16013,7 +16405,7 @@
     "translation": "",
     "context": "Not connected",
     "reference": "",
-    "comment": "Tailscale connection switch description | network status"
+    "comment": "Tailscale connection switch description | battery bar widget: saved device that is not connected | network status"
   },
   {
     "term": "Not detected",
@@ -16230,7 +16622,7 @@
     "translation": "",
     "context": "Num lock",
     "reference": "",
-    "comment": "OSD toggle for the Num Lock indicator"
+    "comment": "OSD toggle for the Num Lock indicator | island system face: num lock title"
   },
   {
     "term": "Numeric (D/M)",
@@ -16308,6 +16700,13 @@
     "context": "Off switches show an X, on switches keep their check",
     "reference": "",
     "comment": "on/off indicators setting description"
+  },
+  {
+    "term": "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.",
+    "translation": "",
+    "context": "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.",
+    "reference": "",
+    "comment": ""
   },
   {
     "term": "Office",
@@ -16476,6 +16875,13 @@
     "context": "Only themes in your own icon folder can be removed",
     "reference": "",
     "comment": "icon theme remove error"
+  },
+  {
+    "term": "Only when low",
+    "translation": "",
+    "context": "Only when low",
+    "reference": "",
+    "comment": "battery bar widget: show the entry only at or below the low threshold"
   },
   {
     "term": "Opacity",
@@ -16762,7 +17168,7 @@
     "translation": "",
     "context": "Options of one widget instance",
     "reference": "",
-    "comment": ""
+    "comment": "settings tab description"
   },
   {
     "term": "Orange",
@@ -16821,6 +17227,20 @@
     "comment": ""
   },
   {
+    "term": "Other displays show blurred wallpaper with a solid color fallback",
+    "translation": "",
+    "context": "Other displays show blurred wallpaper with a solid color fallback",
+    "reference": "",
+    "comment": "lock screen inactive display background description"
+  },
+  {
+    "term": "Other workspaces",
+    "translation": "",
+    "context": "Other workspaces",
+    "reference": "",
+    "comment": "Running apps workspace filter: only show apps from non-active workspaces"
+  },
+  {
     "term": "Out-of-memory score",
     "translation": "",
     "context": "Out-of-memory score",
@@ -16840,6 +17260,13 @@
     "context": "Outer gaps",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Outgoing traffic",
+    "translation": "",
+    "context": "Outgoing traffic",
+    "reference": "",
+    "comment": "firewall tab, traffic going out from the pc to the internet"
   },
   {
     "term": "Outline",
@@ -17028,7 +17455,7 @@
     "translation": "",
     "context": "Overview",
     "reference": "",
-    "comment": "dashboard tab name | noun, niri compositor overview mode label"
+    "comment": "bar system monitor widget popout option | dashboard tab name | noun, niri compositor overview mode label"
   },
   {
     "term": "Own share",
@@ -17511,7 +17938,7 @@
     "translation": "",
     "context": "Percentage",
     "reference": "",
-    "comment": "island settings: level shown as percentage only"
+    "comment": "disk usage format option, used share of the disk | island settings: level shown as percentage only"
   },
   {
     "term": "Performance",
@@ -17612,6 +18039,13 @@
     "comment": "plugin browser highlighted plugin"
   },
   {
+    "term": "Pick on map",
+    "translation": "",
+    "context": "Pick on map",
+    "reference": "",
+    "comment": "button to open the location map picker"
+  },
+  {
     "term": "Pill",
     "translation": "",
     "context": "Pill",
@@ -17686,7 +18120,7 @@
     "translation": "",
     "context": "Pixelate",
     "reference": "",
-    "comment": "wallpaper transition option"
+    "comment": "screenshot markup tool, pixelates a box to hide sensitive info | wallpaper transition option"
   },
   {
     "term": "Place plugin directories here. Each plugin should have a %1 manifest file.",
@@ -17952,7 +18386,7 @@
     "translation": "",
     "context": "Popout",
     "reference": "",
-    "comment": "noun, option to open in a popout window"
+    "comment": "bar system monitor widget option: what opens when it is clicked | battery settings: card title for the battery popout appearance | noun, option to open in a popout window"
   },
   {
     "term": "Popouts",
@@ -18004,6 +18438,20 @@
     "comment": "notification privacy mode toggle description"
   },
   {
+    "term": "Popups stay on your screen but are blacked out in screen shares and recordings",
+    "translation": "",
+    "context": "Popups stay on your screen but are blacked out in screen shares and recordings",
+    "reference": "",
+    "comment": "hide popups from screen shares toggle description, older niri"
+  },
+  {
+    "term": "Popups stay on your screen but are left out of screen shares and recordings",
+    "translation": "",
+    "context": "Popups stay on your screen but are left out of screen shares and recordings",
+    "reference": "",
+    "comment": "hide popups from screen shares toggle description"
+  },
+  {
     "term": "Popups, do not disturb, rules",
     "translation": "",
     "context": "Popups, do not disturb, rules",
@@ -18015,7 +18463,7 @@
     "translation": "",
     "context": "Port",
     "reference": "",
-    "comment": "Label for printer port number input field"
+    "comment": "Label for printer port number input field | firewall rule target type"
   },
   {
     "term": "Port Selection",
@@ -18023,6 +18471,13 @@
     "context": "Port Selection",
     "reference": "",
     "comment": "audio output port selector button tooltip | audio port selector modal subtitle"
+  },
+  {
+    "term": "Port or range",
+    "translation": "",
+    "context": "Port or range",
+    "reference": "",
+    "comment": "firewall rule field"
   },
   {
     "term": "Port switched",
@@ -18106,7 +18561,7 @@
     "translation": "",
     "context": "Power",
     "reference": "",
-    "comment": "noun, power menu widget name, shutdown and reboot actions"
+    "comment": "battery bar widget: power icon entry on a desktop without battery | noun, power menu widget name, shutdown and reboot actions"
   },
   {
     "term": "Power",
@@ -18191,13 +18646,6 @@
     "context": "Power profile",
     "reference": "",
     "comment": "island system face: power profile title"
-  },
-  {
-    "term": "Power profile management available",
-    "translation": "",
-    "context": "Power profile management available",
-    "reference": "",
-    "comment": ""
   },
   {
     "term": "Power profiles",
@@ -18344,7 +18792,7 @@
     "translation": "",
     "context": "Press key...",
     "reference": "",
-    "comment": "lock screen security key shortcut key combination capture prompt"
+    "comment": ""
   },
   {
     "term": "Pressure",
@@ -18463,7 +18911,7 @@
     "translation": "",
     "context": "Primary",
     "reference": "",
-    "comment": "button color option | color option | primary color | shadow color option | surface border color | tile color option | workspace color option"
+    "comment": "battery settings: color option, accent color, red when low, green while charging | button color option | color option | primary color | shadow color option | surface border color | tile color option | workspace color option"
   },
   {
     "term": "Primary",
@@ -18603,7 +19051,7 @@
     "translation": "",
     "context": "Process count",
     "reference": "",
-    "comment": ""
+    "comment": "system monitor widget option"
   },
   {
     "term": "Process exited with code %1",
@@ -18617,7 +19065,7 @@
     "translation": "",
     "context": "Processes",
     "reference": "",
-    "comment": ""
+    "comment": "bar system monitor widget popout option"
   },
   {
     "term": "Processing",
@@ -18757,7 +19205,7 @@
     "translation": "",
     "context": "Protocol",
     "reference": "",
-    "comment": "Label for printer protocol selector, e.g. ipp, ipps, lpd, socket"
+    "comment": "Label for printer protocol selector, e.g. ipp, ipps, lpd, socket | firewall rule field"
   },
   {
     "term": "Public key",
@@ -19264,6 +19712,13 @@
     "comment": "font weight"
   },
   {
+    "term": "Reject",
+    "translation": "",
+    "context": "Reject",
+    "reference": "",
+    "comment": "firewall rule action"
+  },
+  {
     "term": "Reject jobs",
     "translation": "",
     "context": "Reject jobs",
@@ -19345,7 +19800,7 @@
     "translation": "",
     "context": "Remaining / Total",
     "reference": "",
-    "comment": ""
+    "comment": "disk usage format option, free space and total size"
   },
   {
     "term": "Remember last mode",
@@ -19408,7 +19863,7 @@
     "translation": "",
     "context": "Remove",
     "reference": "",
-    "comment": "remove wallpaper folder tooltip | verb, button that removes an item from a list"
+    "comment": "battery bar widget: forget a saved device | remove wallpaper folder tooltip | verb, button that removes an item from a list"
   },
   {
     "term": "Remove \"%1\" from the %2 group?",
@@ -19817,6 +20272,13 @@
     "comment": ""
   },
   {
+    "term": "Reset all settings for %1 to their default values?",
+    "translation": "",
+    "context": "Reset all settings for %1 to their default values?",
+    "reference": "",
+    "comment": "plugin settings reset confirmation, %1 is the plugin name"
+  },
+  {
     "term": "Reset to %1",
     "translation": "",
     "context": "Reset to %1",
@@ -19877,7 +20339,7 @@
     "translation": "",
     "context": "Restart",
     "reference": "",
-    "comment": "process action: start the process again"
+    "comment": "fcitx5 settings: restart fcitx5 to apply addon changes | process action: start the process again"
   },
   {
     "term": "Restart DMS",
@@ -20052,7 +20514,7 @@
     "translation": "",
     "context": "Ripple",
     "reference": "",
-    "comment": "Hyprland blur variant"
+    "comment": "Hyprland blur variant | wallpaper transition option"
   },
   {
     "term": "Ripple effects",
@@ -20081,6 +20543,13 @@
     "context": "Rounded",
     "reference": "",
     "comment": "bar corner style option"
+  },
+  {
+    "term": "Rounded fit",
+    "translation": "",
+    "context": "Rounded fit",
+    "reference": "",
+    "comment": "Album artwork shape that scales to fit the image aspect ratio"
   },
   {
     "term": "Rounded screen corners",
@@ -20129,7 +20598,7 @@
     "translation": "",
     "context": "Rule",
     "reference": "",
-    "comment": "noun, fallback name for an unnamed window rule"
+    "comment": "name of tab when editing a firewall rule | noun, fallback name for an unnamed window rule"
   },
   {
     "term": "Rule %1",
@@ -20150,7 +20619,7 @@
     "translation": "",
     "context": "Rules",
     "reference": "",
-    "comment": ""
+    "comment": "firewall rules section"
   },
   {
     "term": "Rules (%1)",
@@ -20158,6 +20627,20 @@
     "context": "Rules (%1)",
     "reference": "",
     "comment": "window rules settings card title, %1 is a count"
+  },
+  {
+    "term": "Rules are locked",
+    "translation": "",
+    "context": "Rules are locked",
+    "reference": "",
+    "comment": "firewall status, a password is needed to see rules"
+  },
+  {
+    "term": "Rules are unlocked",
+    "translation": "",
+    "context": "Rules are unlocked",
+    "reference": "",
+    "comment": "firewall status, rules can be changed"
   },
   {
     "term": "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.",
@@ -20622,6 +21105,13 @@
     "comment": "noun, launcher file search sort option, match relevance"
   },
   {
+    "term": "Screen / Pinned",
+    "translation": "",
+    "context": "Screen / Pinned",
+    "reference": "",
+    "comment": "brightness slider device option: follows the screen's pinned devices or matched monitor"
+  },
+  {
     "term": "Screen sharing",
     "translation": "",
     "context": "Screen sharing",
@@ -20675,7 +21165,7 @@
     "translation": "",
     "context": "Scroll",
     "reference": "",
-    "comment": "wallpaper fill mode"
+    "comment": "screenshot capture mode | wallpaper fill mode"
   },
   {
     "term": "Scroll Factor",
@@ -20804,6 +21294,13 @@
     "comment": ""
   },
   {
+    "term": "Search city or time zone...",
+    "translation": "",
+    "context": "Search city or time zone...",
+    "reference": "",
+    "comment": "search field placeholder in time zone picker"
+  },
+  {
     "term": "Search devices...",
     "translation": "",
     "context": "Search devices...",
@@ -20872,6 +21369,13 @@
     "context": "Search widgets...",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Search window rules...",
+    "translation": "",
+    "context": "Search window rules...",
+    "reference": "",
+    "comment": "window rule search placeholder"
   },
   {
     "term": "Second factor (AND)",
@@ -21004,7 +21508,7 @@
     "translation": "",
     "context": "Segments",
     "reference": "",
-    "comment": "bar widget style option"
+    "comment": "bar widget style option | battery settings: popout power profile style option"
   },
   {
     "term": "Select",
@@ -21168,6 +21672,13 @@
     "comment": ""
   },
   {
+    "term": "Semi-transparent fullscreen windows show what is behind them",
+    "translation": "",
+    "context": "Semi-transparent fullscreen windows show what is behind them",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Sends the playing artist and album name to Apple",
     "translation": "",
     "context": "Sends the playing artist and album name to Apple",
@@ -21200,7 +21711,7 @@
     "translation": "",
     "context": "Separate",
     "reference": "",
-    "comment": "adjective, frame surfaces mode option, opposite of connected"
+    "comment": "adjective, frame surfaces mode option, opposite of connected | bar system monitor widget separator option: one pill per entry | battery bar widget separator: each entry gets its own background"
   },
   {
     "term": "Separate appearance",
@@ -21242,7 +21753,7 @@
     "translation": "",
     "context": "Separator",
     "reference": "",
-    "comment": "bar widget name, visual divider between widgets"
+    "comment": "bar system monitor widget option: what is drawn between entries | bar widget name, visual divider between widgets | battery bar widget: what sits between its entries"
   },
   {
     "term": "Serial number",
@@ -21270,7 +21781,14 @@
     "translation": "",
     "context": "Service",
     "reference": "",
-    "comment": "the systemd unit or app scope a process runs in"
+    "comment": "firewall rule target type | the systemd unit or app scope a process runs in"
+  },
+  {
+    "term": "Service or port, action and source",
+    "translation": "",
+    "context": "Service or port, action and source",
+    "reference": "",
+    "comment": "settings hint for the firewall rule editor page"
   },
   {
     "term": "Session",
@@ -21292,6 +21810,13 @@
     "context": "Session switching requires loginctl/elogind",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Set as default",
+    "translation": "",
+    "context": "Set as default",
+    "reference": "",
+    "comment": "button, makes this settings row the default row"
   },
   {
     "term": "Set by activity",
@@ -21382,7 +21907,7 @@
     "translation": "",
     "context": "Settings",
     "reference": "",
-    "comment": "settings window title | wallpaper folder menu option"
+    "comment": "battery popout button that opens the battery settings page | settings window title | wallpaper folder menu option"
   },
   {
     "term": "Settings are read-only. Changes will not persist.",
@@ -21413,11 +21938,18 @@
     "comment": "verb, button that creates the dms include config file"
   },
   {
-    "term": "Shaded icons",
+    "term": "Shaded",
     "translation": "",
-    "context": "Shaded icons",
+    "context": "Shaded",
     "reference": "",
-    "comment": "Dux Icons toggle, fills each icon tile with a soft top-to-bottom gradient"
+    "comment": "Dux Icons tile finish option, tiles shaded from lighter at the top to darker at the bottom"
+  },
+  {
+    "term": "Shaded + highlight",
+    "translation": "",
+    "context": "Shaded + highlight",
+    "reference": "",
+    "comment": "Dux Icons tile finish option, shaded tiles with a lit rim"
   },
   {
     "term": "Shadow",
@@ -21501,7 +22033,7 @@
     "translation": "",
     "context": "Sheet",
     "reference": "",
-    "comment": "control center edit layout option, widget list in a sheet over the panel"
+    "comment": "control center and dash edit layout option, widget list in a sheet over the panel"
   },
   {
     "term": "Shell",
@@ -21572,6 +22104,13 @@
     "context": "Short breaks before long break",
     "reference": "",
     "comment": "break reminder setting, a number of breaks"
+  },
+  {
+    "term": "Short name",
+    "translation": "",
+    "context": "Short name",
+    "reference": "",
+    "comment": "input method bar widget: show e.g. us-intl instead of the full name"
   },
   {
     "term": "Shortcut",
@@ -21686,11 +22225,25 @@
     "comment": ""
   },
   {
+    "term": "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"",
+    "translation": "",
+    "context": "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"",
+    "reference": "",
+    "comment": "explains the clock tooltip time zones list"
+  },
+  {
     "term": "Show all tags",
     "translation": "",
     "context": "Show all tags",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Show all zones",
+    "translation": "",
+    "context": "Show all zones",
+    "reference": "",
+    "comment": "firewall tab visibility setting"
   },
   {
     "term": "Show an icon and title in the island; keep the original notification in the notification center",
@@ -21735,6 +22288,13 @@
     "comment": ""
   },
   {
+    "term": "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.",
+    "translation": "",
+    "context": "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.",
+    "reference": "",
+    "comment": "lock screen inactive display wallpaper toggle description"
+  },
+  {
     "term": "Show charge rate",
     "translation": "",
     "context": "Show charge rate",
@@ -21777,6 +22337,13 @@
     "comment": "Battery bar widget setting: show how many watts the system is drawing from the battery"
   },
   {
+    "term": "Show empty workspaces",
+    "translation": "",
+    "context": "Show empty workspaces",
+    "reference": "",
+    "comment": "workspace switcher toggle, hyprland"
+  },
+  {
     "term": "Show every author",
     "translation": "",
     "context": "Show every author",
@@ -21816,7 +22383,7 @@
     "translation": "",
     "context": "Show header",
     "reference": "",
-    "comment": ""
+    "comment": "system monitor widget option"
   },
   {
     "term": "Show health",
@@ -21851,14 +22418,7 @@
     "translation": "",
     "context": "Show icon",
     "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Show in GB",
-    "translation": "",
-    "context": "Show in GB",
-    "reference": "",
-    "comment": ""
+    "comment": "battery bar widget: show the device glyph"
   },
   {
     "term": "Show in bar",
@@ -21915,6 +22475,13 @@
     "context": "Show mount path",
     "reference": "",
     "comment": "toggle in control center disk usage widget to turn mount path display on or off"
+  },
+  {
+    "term": "Show name",
+    "translation": "",
+    "context": "Show name",
+    "reference": "",
+    "comment": ""
   },
   {
     "term": "Show notification",
@@ -21984,7 +22551,7 @@
     "translation": "",
     "context": "Show percentage",
     "reference": "",
-    "comment": ""
+    "comment": "battery bar widget: show the charge number | system monitor memory option, off shows the used amount instead"
   },
   {
     "term": "Show power off",
@@ -22067,13 +22634,6 @@
     "term": "Show suspend",
     "translation": "",
     "context": "Show suspend",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Show swap",
-    "translation": "",
-    "context": "Show swap",
     "reference": "",
     "comment": ""
   },
@@ -22195,6 +22755,20 @@
     "context": "Shows only windows from the dock's own display",
     "reference": "",
     "comment": "dock isolate displays toggle description"
+  },
+  {
+    "term": "Shows the Skip button on break reminders",
+    "translation": "",
+    "context": "Shows the Skip button on break reminders",
+    "reference": "",
+    "comment": "break reminder setting description"
+  },
+  {
+    "term": "Shows the Snooze button on break reminders",
+    "translation": "",
+    "context": "Shows the Snooze button on break reminders",
+    "reference": "",
+    "comment": "break reminder setting description"
   },
   {
     "term": "Shows the dashboard tab bar instead of the sheet handle",
@@ -22537,7 +23111,7 @@
     "translation": "",
     "context": "Sort by",
     "reference": "",
-    "comment": ""
+    "comment": "system monitor widget option"
   },
   {
     "term": "Sort wallpapers",
@@ -22573,6 +23147,13 @@
     "context": "Sounds",
     "reference": "",
     "comment": "noun, settings page name for system sounds"
+  },
+  {
+    "term": "Source (optional)",
+    "translation": "",
+    "context": "Source (optional)",
+    "reference": "",
+    "comment": "firewall rule field"
   },
   {
     "term": "Source color",
@@ -22750,6 +23331,13 @@
     "comment": "animation setting label, spring physics bounciness, not the season"
   },
   {
+    "term": "Spring and ripple effects are disabled while Reduce motion is enabled.",
+    "translation": "",
+    "context": "Spring and ripple effects are disabled while Reduce motion is enabled.",
+    "reference": "",
+    "comment": "motion settings note when reduce motion is active"
+  },
+  {
     "term": "Spring damping",
     "translation": "",
     "context": "Spring damping",
@@ -22811,6 +23399,13 @@
     "context": "Stacked",
     "reference": "",
     "comment": "desktop clock style option"
+  },
+  {
+    "term": "Stamp",
+    "translation": "",
+    "context": "Stamp",
+    "reference": "",
+    "comment": "screenshot markup tool, places numbered markers that count up"
   },
   {
     "term": "Standard",
@@ -22939,6 +23534,13 @@
     "comment": "Tailscale connection switch title | noun, settings row or section title showing current state"
   },
   {
+    "term": "Status, zones and rules",
+    "translation": "",
+    "context": "Status, zones and rules",
+    "reference": "",
+    "comment": "settings hint for firewall submenu"
+  },
+  {
     "term": "Stay awake with the lid closed",
     "translation": "",
     "context": "Stay awake with the lid closed",
@@ -23037,6 +23639,13 @@
     "comment": "system monitor device group: disks"
   },
   {
+    "term": "Strength",
+    "translation": "",
+    "context": "Strength",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Stretch",
     "translation": "",
     "context": "Stretch",
@@ -23062,7 +23671,7 @@
     "translation": "",
     "context": "Style",
     "reference": "",
-    "comment": "font style | noun, visual style option label for a widget or the dock"
+    "comment": "battery settings: style of the battery popout gauge | font style | noun, visual style option label for a widget or the dock"
   },
   {
     "term": "Style, search, hidden apps",
@@ -23489,7 +24098,7 @@
     "translation": "",
     "context": "System Monitor",
     "reference": "",
-    "comment": "System monitor widget name | sysmon window title"
+    "comment": "System monitor widget name | button that opens the system monitor window | sysmon bar widget without entries | sysmon window title | system monitor widget name"
   },
   {
     "term": "System Monitor Unavailable",
@@ -23762,14 +24371,14 @@
     "translation": "",
     "context": "Temperature",
     "reference": "",
-    "comment": "battery temperature"
+    "comment": "CPU temperature | GPU temperature | battery temperature"
   },
   {
     "term": "Terminal",
     "translation": "",
     "context": "Terminal",
     "reference": "",
-    "comment": "Terminal"
+    "comment": "Placeholder running app label while editing the bar | Terminal"
   },
   {
     "term": "Terminal additional parameters",
@@ -24105,7 +24714,7 @@
     "translation": "",
     "context": "Theme",
     "reference": "",
-    "comment": "Dux Icons tile color option, tiles take the theme colors | battery settings: theme accent indicator colors"
+    "comment": "Dux Icons tile color option, tiles take the theme colors | battery settings: plain widget colors, like other bar widgets | battery settings: theme accent indicator colors"
   },
   {
     "term": "Theme & colors",
@@ -24318,18 +24927,18 @@
     "comment": "reason EFI boot entries cannot be listed"
   },
   {
+    "term": "This theme comes in %1 px",
+    "translation": "",
+    "context": "This theme comes in %1 px",
+    "reference": "",
+    "comment": "cursor size description, %1 is a list of sizes"
+  },
+  {
     "term": "This week",
     "translation": "",
     "context": "This week",
     "reference": "",
     "comment": "screen time chart title, the seven days ending today"
-  },
-  {
-    "term": "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.",
-    "translation": "",
-    "context": "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.",
-    "reference": "",
-    "comment": ""
   },
   {
     "term": "This will delete all unpinned entries. %1 pinned entries will be kept.",
@@ -24358,6 +24967,13 @@
     "context": "This will permanently remove this saved clipboard item. This action cannot be undone.",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "This zone is managed by another program, so its rules can't be edited here.",
+    "translation": "",
+    "context": "This zone is managed by another program, so its rules can't be edited here.",
+    "reference": "",
+    "comment": "firewall info message"
   },
   {
     "term": "Threads",
@@ -24409,18 +25025,18 @@
     "comment": "Dux Icons setting, where the color of the tile behind each app icon comes from | control center tile color dropdown label"
   },
   {
+    "term": "Tile finish",
+    "translation": "",
+    "context": "Tile finish",
+    "reference": "",
+    "comment": "Dux Icons setting, how each icon tile is shaded and lit"
+  },
+  {
     "term": "Tile style",
     "translation": "",
     "context": "Tile style",
     "reference": "",
     "comment": "Dux Icons setting, how strong the app's own color is on its tile"
-  },
-  {
-    "term": "Tile tone",
-    "translation": "",
-    "context": "Tile tone",
-    "reference": "",
-    "comment": "Dux Icons setting, how light the tile behind each icon is"
   },
   {
     "term": "Tiled",
@@ -24441,7 +25057,7 @@
     "translation": "",
     "context": "Tiles",
     "reference": "",
-    "comment": "system monitor layout and style option"
+    "comment": "system monitor layout and style option | wallpaper transition option"
   },
   {
     "term": "Tiling",
@@ -24463,13 +25079,6 @@
     "context": "Time",
     "reference": "",
     "comment": "island settings: clock shows time only | wallpaper cycling mode tab"
-  },
-  {
-    "term": "Time & weather",
-    "translation": "",
-    "context": "Time & weather",
-    "reference": "",
-    "comment": ""
   },
   {
     "term": "Time and date",
@@ -24773,18 +25382,18 @@
     "comment": "surface role"
   },
   {
+    "term": "Tooltip time zones",
+    "translation": "",
+    "context": "Tooltip time zones",
+    "reference": "",
+    "comment": "card title, clock widget hover tooltip time zones"
+  },
+  {
     "term": "Top",
     "translation": "",
     "context": "Top",
     "reference": "",
     "comment": "screen edge position | shadow direction option"
-  },
-  {
-    "term": "Top (Default)",
-    "translation": "",
-    "context": "Top (Default)",
-    "reference": "",
-    "comment": "shadow direction option"
   },
   {
     "term": "Top Center",
@@ -24819,7 +25428,7 @@
     "translation": "",
     "context": "Top processes",
     "reference": "",
-    "comment": ""
+    "comment": "system monitor popout: processes using the most of the shown device | system monitor widget option"
   },
   {
     "term": "Top section",
@@ -24854,7 +25463,7 @@
     "translation": "",
     "context": "Touchpad",
     "reference": "",
-    "comment": "touchpad input settings card title"
+    "comment": "island system face: touchpad title | touchpad input settings card title"
   },
   {
     "term": "Track screen time",
@@ -24882,7 +25491,7 @@
     "translation": "",
     "context": "Transition duration",
     "reference": "",
-    "comment": ""
+    "comment": "config profile switch transition length setting | wallpaper transition length setting"
   },
   {
     "term": "Transparent",
@@ -24890,6 +25499,13 @@
     "context": "Transparent",
     "reference": "",
     "comment": "adjective, hyprland bind flag toggle"
+  },
+  {
+    "term": "Transparent fullscreen backdrop",
+    "translation": "",
+    "context": "Transparent fullscreen backdrop",
+    "reference": "",
+    "comment": "niri layout toggle, nothing opaque is drawn behind fullscreen windows"
   },
   {
     "term": "Trash",
@@ -24976,6 +25592,13 @@
     "comment": "Button that approves a VPN server certificate fingerprint"
   },
   {
+    "term": "Trust this network?",
+    "translation": "",
+    "context": "Trust this network?",
+    "reference": "",
+    "comment": "confirm dialog title"
+  },
+  {
     "term": "Try a different search",
     "translation": "",
     "context": "Try a different search",
@@ -25022,7 +25645,7 @@
     "translation": "",
     "context": "Type",
     "reference": "",
-    "comment": "noun, dropdown label for the kind of entry"
+    "comment": "firewall rule target type | noun, dropdown label for the kind of entry"
   },
   {
     "term": "Type at least 2 characters",
@@ -25253,14 +25876,14 @@
     "translation": "",
     "context": "Unlock",
     "reference": "",
-    "comment": "verb, lock screen submit button"
+    "comment": "reveal firewall rules after entering a password | verb, lock screen submit button"
   },
   {
-    "term": "Unlocking...",
+    "term": "Unlock to view and change rules.",
     "translation": "",
-    "context": "Unlocking...",
+    "context": "Unlock to view and change rules.",
     "reference": "",
-    "comment": "lock screen status text while unlocking"
+    "comment": "firewall info message"
   },
   {
     "term": "Unmute",
@@ -25394,6 +26017,13 @@
     "context": "Up %1",
     "reference": "",
     "comment": "system uptime, %1 is a duration"
+  },
+  {
+    "term": "Up to 17 letters, digits, dashes or underscores",
+    "translation": "",
+    "context": "Up to 17 letters, digits, dashes or underscores",
+    "reference": "",
+    "comment": "firewalld zone name rules"
   },
   {
     "term": "Up to date",
@@ -25708,7 +26338,7 @@
     "translation": "",
     "context": "Used",
     "reference": "",
-    "comment": "memory in use"
+    "comment": "disk space in use | memory in use"
   },
   {
     "term": "User",
@@ -25900,6 +26530,13 @@
     "comment": ""
   },
   {
+    "term": "VR headset (DRM lease)",
+    "translation": "",
+    "context": "VR headset (DRM lease)",
+    "reference": "",
+    "comment": "niri output toggle, offer the connector for DRM leasing"
+  },
+  {
     "term": "VRAM",
     "translation": "",
     "context": "VRAM",
@@ -25960,7 +26597,7 @@
     "translation": "",
     "context": "Vertical",
     "reference": "",
-    "comment": "bar scroll wheel vertical axis label | island settings: free island orientation | system monitor bars orientation"
+    "comment": "bar scroll wheel vertical axis label | battery bar widget direction | island settings: free island orientation | system monitor bars orientation"
   },
   {
     "term": "Vertical Deck",
@@ -26087,6 +26724,13 @@
     "context": "Virtual",
     "reference": "",
     "comment": "virtual address space size"
+  },
+  {
+    "term": "Virtual machines",
+    "translation": "",
+    "context": "Virtual machines",
+    "reference": "",
+    "comment": "network bridge created by libvirt for virtual machines"
   },
   {
     "term": "Virtualization",
@@ -26345,7 +26989,7 @@
     "translation": "",
     "context": "Web browser",
     "reference": "",
-    "comment": ""
+    "comment": "Placeholder running app label while editing the bar"
   },
   {
     "term": "Weekly screen time",
@@ -26395,13 +27039,6 @@
     "context": "When locked",
     "reference": "",
     "comment": ""
-  },
-  {
-    "term": "Where the widget list sits while editing the Control Center",
-    "translation": "",
-    "context": "Where the widget list sits while editing the Control Center",
-    "reference": "",
-    "comment": "control center edit layout setting description"
   },
   {
     "term": "Which PAM service the lock screen uses to authenticate",
@@ -26530,9 +27167,9 @@
     "comment": ""
   },
   {
-    "term": "Wi-Fi, Ethernet, VPN",
+    "term": "Wi-Fi, Ethernet, VPN, Firewall",
     "translation": "",
-    "context": "Wi-Fi, Ethernet, VPN",
+    "context": "Wi-Fi, Ethernet, VPN, Firewall",
     "reference": "",
     "comment": "settings sidebar hint for the network page"
   },
@@ -26597,7 +27234,7 @@
     "translation": "",
     "context": "Widget settings",
     "reference": "",
-    "comment": ""
+    "comment": "battery popout button that opens the battery widget options | control center battery tile menu: opens the battery bar widget options | settings tab name for the options of one widget instance"
   },
   {
     "term": "Widget style",
@@ -26661,6 +27298,13 @@
     "context": "Wind speed in m/s",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Window",
+    "translation": "",
+    "context": "Window",
+    "reference": "",
+    "comment": "screenshot capture mode"
   },
   {
     "term": "Window Height",
@@ -26733,11 +27377,11 @@
     "comment": "wallpaper transition option"
   },
   {
-    "term": "With Shelly, only Flatpak packages in the current update list can be ignored.",
+    "term": "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.",
     "translation": "",
-    "context": "With Shelly, only Flatpak packages in the current update list can be ignored.",
+    "context": "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.",
     "reference": "",
-    "comment": ""
+    "comment": "ignored packages hint, Shelly holds only overlay packages"
   },
   {
     "term": "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings",
@@ -26871,6 +27515,13 @@
     "context": "Workspace switcher",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Workspaces",
+    "translation": "",
+    "context": "Workspaces",
+    "reference": "",
+    "comment": "Running apps filter label: which workspaces to show apps from"
   },
   {
     "term": "Workspaces up to the count are always shown and can be opened",
@@ -27069,6 +27720,34 @@
     "comment": "process state: exited, not yet reaped by its parent"
   },
   {
+    "term": "Zones",
+    "translation": "",
+    "context": "Zones",
+    "reference": "",
+    "comment": "firewalld zones section"
+  },
+  {
+    "term": "Zoom",
+    "translation": "",
+    "context": "Zoom",
+    "reference": "",
+    "comment": "screenshot markup tool, shows a magnified copy of a region beside it"
+  },
+  {
+    "term": "Zoom in",
+    "translation": "",
+    "context": "Zoom in",
+    "reference": "",
+    "comment": "map picker zoom in button"
+  },
+  {
+    "term": "Zoom out",
+    "translation": "",
+    "context": "Zoom out",
+    "reference": "",
+    "comment": "map picker zoom out button"
+  },
+  {
     "term": "admin",
     "translation": "",
     "context": "admin",
@@ -27244,11 +27923,32 @@
     "comment": "Description for fcitx5 settings config page"
   },
   {
+    "term": "fcitx5 is not running",
+    "translation": "",
+    "context": "fcitx5 is not running",
+    "reference": "",
+    "comment": "fcitx5 settings: shown when the fcitx5 daemon is not running"
+  },
+  {
     "term": "featured",
     "translation": "",
     "context": "featured",
     "reference": "",
     "comment": "adjective, lowercase plugin badge"
+  },
+  {
+    "term": "firewalld and ufw are both running. They can override each other, so disable one of them.",
+    "translation": "",
+    "context": "firewalld and ufw are both running. They can override each other, so disable one of them.",
+    "reference": "",
+    "comment": "firewall info message"
+  },
+  {
+    "term": "firewalld is not running, so no rules apply. Start it with: %1",
+    "translation": "",
+    "context": "firewalld is not running, so no rules apply. Start it with: %1",
+    "reference": "",
+    "comment": "firewall info message"
   },
   {
     "term": "greetd is not using the DMS greeter yet.",
@@ -27466,6 +28166,13 @@
     "context": "tmux, zellij, and herdr sessions",
     "reference": "",
     "comment": "settings page description for terminal multiplexer sessions; tmux, zellij, and herdr are product names"
+  },
+  {
+    "term": "ufw is inactive, so saved rules do not apply. Turn it on with: %1",
+    "translation": "",
+    "context": "ufw is inactive, so saved rules do not apply. Turn it on with: %1",
+    "reference": "",
+    "comment": "firewall info message"
   },
   {
     "term": "unmaintained",

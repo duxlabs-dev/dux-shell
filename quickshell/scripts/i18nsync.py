@@ -57,7 +57,8 @@ LANGUAGES = {
     "ko": "ko.json",
     "ar": "ar.json",
     "uk": "uk.json",
-    "bg": "bg.json"
+    "bg": "bg.json",
+    "id": "id.json"
 }
 
 def error(msg):

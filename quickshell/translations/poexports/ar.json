@@ -3,7 +3,7 @@
     " (%1 left)": "(%1 متبقي)"
   },
   "%1 %2": {
-    "%1 %2": ""
+    "%1 %2": "%1 %2"
   },
   "%1 (%2 %3)": {
     "%1 (%2 %3)": ""
@@ -15,19 +15,16 @@
     "%1 (+%2 more)": "%1 (+%2 المزيد)"
   },
   "%1 (UI)": {
-    "%1 (UI)": ""
+    "%1 (UI)": "%1 (الوجهة)"
   },
   "%1 (recommended)": {
-    "%1 (recommended)": ""
+    "%1 (recommended)": "%1 (موصى به)"
   },
   "%1 DMS bind may be overridden by config binds that come after the include.": {
     "%1 DMS bind may be overridden by config binds that come after the include.": "قد يتم تجاوز ربط %1 DMS بواسطة روابط التهيئة التي تأتي بعد التضمين."
   },
   "%1 DMS binds may be overridden by config binds that come after the include.": {
     "%1 DMS binds may be overridden by config binds that come after the include.": "قد يتم تجاوز روابط %1 DMS بواسطة روابط التهيئة التي تأتي بعد التضمين."
-  },
-  "%1 Flatpak": {
-    "%1 Flatpak": "%1 فلات باك (Flatpak)"
   },
   "%1 KB": {
     "%1 KB": "%1 كيلوبايت"
@@ -57,10 +54,10 @@
     "%1 already holds this screen edge": "%1 يشغل حافة الشاشة هذه بالفعل"
   },
   "%1 app": {
-    "%1 app": ""
+    "%1 app": "%1 تطبيق"
   },
   "%1 apps": {
-    "%1 apps": ""
+    "%1 apps": "%1 تطبيقات"
   },
   "%1 before": {
     "%1 before": "%1 قبل"
@@ -93,7 +90,7 @@
     "%1 cores, %2 threads": "%1 نواة، %2 مسار"
   },
   "%1 could not be read": {
-    "%1 could not be read": ""
+    "%1 could not be read": "%1 تعذر قرائته"
   },
   "%1 day": {
     "%1 day": "يوم %1"
@@ -143,11 +140,23 @@
   "%1 hours": {
     "%1 hours": "%1 ساعات"
   },
+  "%1 interface": {
+    "%1 interface": ""
+  },
+  "%1 interfaces": {
+    "%1 interfaces": ""
+  },
   "%1 is %2 and may use a lot of memory.": {
     "%1 is %2 and may use a lot of memory.": "%1 هو %2 وقد يستهلك الكثير من الذاكرة."
   },
+  "%1 is active": {
+    "%1 is active": ""
+  },
   "%1 is already installed. Replace it?": {
     "%1 is already installed. Replace it?": ""
+  },
+  "%1 is inactive": {
+    "%1 is inactive": ""
   },
   "%1 is not installed": {
     "%1 is not installed": ""
@@ -375,7 +384,7 @@
     "50 uses Material shapes. Lower values reduce rounding; higher values increase it.": "يستخدم 50 أشكال Material. القيم الأقل تقلل التقريب؛ القيم الأعلى تزيده."
   },
   "6 GHz": {
-    "6 GHz": ""
+    "6 GHz": "6 GHz"
   },
   "7-sided cookie": {
     "7-sided cookie": ""
@@ -501,16 +510,16 @@
     "Active: None": "المفعّل: لا يوجد"
   },
   "Activity colors": {
-    "Activity colors": ""
+    "Activity colors": "ألوان الأنشطة"
   },
   "Activity icon animation": {
-    "Activity icon animation": ""
+    "Activity icon animation": "رسوم متحركة لأيقونة النشاط"
   },
   "Activity position": {
-    "Activity position": ""
+    "Activity position": "موقع النشاط"
   },
   "Activity sources": {
-    "Activity sources": ""
+    "Activity sources": "مصادر النشاط"
   },
   "Ad-hoc": {
     "Ad-hoc": ""
@@ -523,6 +532,9 @@
   },
   "Adaptive": {
     "Adaptive": "تكيفي"
+  },
+  "Adaptive lyrics width": {
+    "Adaptive lyrics width": ""
   },
   "Adaptive width": {
     "Adaptive width": "العرض التكيفي"
@@ -543,16 +555,16 @@
     "Add Title": "إضافة عنوان"
   },
   "Add a profile in Settings": {
-    "Add a profile in Settings": ""
+    "Add a profile in Settings": "أضف معرفك في الإعدادات"
   },
   "Add a task...": {
     "Add a task...": "إضافة مهمة..."
   },
   "Add a widget here": {
-    "Add a widget here": ""
+    "Add a widget here": "أضِف عنصرًا هنا"
   },
   "Add account": {
-    "Add account": ""
+    "Add account": "إضافة حساب"
   },
   "Add by address": {
     "Add by address": "إضافة بالعنوان"
@@ -561,7 +573,7 @@
     "Add condition": "إضافة شرط"
   },
   "Add connection": {
-    "Add connection": ""
+    "Add connection": "إضافة اتصال"
   },
   "Add entry": {
     "Add entry": "إضافة إدخال"
@@ -588,7 +600,7 @@
     "Add printer": "إضافة طابعة"
   },
   "Add routes for allowed IPs": {
-    "Add routes for allowed IPs": ""
+    "Add routes for allowed IPs": "أضف مسارات لعناوين IP المسموح بها"
   },
   "Add rule": {
     "Add rule": "إضافة قاعدة"
@@ -598,6 +610,9 @@
   },
   "Add substitution": {
     "Add substitution": "إضافة استبدال"
+  },
+  "Add time zone": {
+    "Add time zone": ""
   },
   "Add to %1": {
     "Add to %1": ""
@@ -620,6 +635,9 @@
   "Add window rule": {
     "Add window rule": "إضافة قاعدة نافذة"
   },
+  "Add zone": {
+    "Add zone": ""
+  },
   "Add, remove and configure dock items": {
     "Add, remove and configure dock items": "إضافة وإزالة وتكوين عناصر الشريط"
   },
@@ -630,7 +648,7 @@
     "Added in front of every app launch command": "تتم إضافته قبل كل أمر لتشغيل التطبيق"
   },
   "Address generation": {
-    "Address generation": ""
+    "Address generation": "توليد العناوين"
   },
   "Adds a compositor window rule so DMS windows such as Settings open floating": {
     "Adds a compositor window rule so DMS windows such as Settings open floating": "يضيف قاعدة نافذة للمركب بحيث تفتح نوافذ DMS مثل الإعدادات بشكل عائم"
@@ -663,19 +681,19 @@
     "Advanced comma-separated libxkbcommon options.": "خيارات libxkbcommon المتقدمة مفصولة بفواصل."
   },
   "Advanced options": {
-    "Advanced options": ""
+    "Advanced options": "الخيارات المتقدمة"
   },
   "After %1": {
     "After %1": "بعد %1"
   },
   "After capture": {
-    "After capture": ""
+    "After capture": "بعد الالتقاط"
   },
   "Afternoon": {
     "Afternoon": "بعد الظهر"
   },
   "Airplane mode": {
-    "Airplane mode": ""
+    "Airplane mode": "وضع الطيران"
   },
   "Album art backdrop": {
     "Album art backdrop": "خلفية غلاف الألبوم"
@@ -699,7 +717,7 @@
     "All checks passed": "تم اجتياز جميع الفحوصات"
   },
   "All connections": {
-    "All connections": ""
+    "All connections": "جميع الاتصالات"
   },
   "All day": {
     "All day": "طوال الايام"
@@ -707,8 +725,17 @@
   "All displays": {
     "All displays": "جميع الشاشات"
   },
+  "All drives": {
+    "All drives": ""
+  },
+  "All interfaces": {
+    "All interfaces": ""
+  },
   "All plugins": {
     "All plugins": "جميع الملحقات"
+  },
+  "All screens": {
+    "All screens": ""
   },
   "All settings": {
     "All settings": "كل الإعدادات"
@@ -726,7 +753,7 @@
     "Allow LAN access": "السماح بالوصول إلى الشبكة المحلية (LAN)"
   },
   "Allow TLS 1.0 and 1.1": {
-    "Allow TLS 1.0 and 1.1": ""
+    "Allow TLS 1.0 and 1.1": "اسمح بـ TLS 1.0 و 1.1"
   },
   "Allow critical": {
     "Allow critical": "السماح بالحرج"
@@ -741,7 +768,13 @@
     "Allow in Do Not Disturb": "السماح في وضع عدم الإزعاج"
   },
   "Allow incoming connections": {
-    "Allow incoming connections": ""
+    "Allow incoming connections": "السماح بالاتصالات الواردة"
+  },
+  "Allow skipping": {
+    "Allow skipping": ""
+  },
+  "Allow snoozing": {
+    "Allow snoozing": ""
   },
   "Allowed IPs": {
     "Allowed IPs": ""
@@ -757,6 +790,9 @@
   },
   "Already upvoted, click again to remove": {
     "Already upvoted, click again to remove": "تم التصويت بالفعل، اضغط مرة أخرى للإزالة"
+  },
+  "Also list zones no interface uses": {
+    "Also list zones no interface uses": ""
   },
   "Also runs the templates in your %1": {
     "Also runs the templates in your %1": "يقوم أيضًا بتشغيل القوالب الموجودة في %1 الخاص بك"
@@ -828,7 +864,7 @@
     "Animations": "الحركات"
   },
   "Animations and motion": {
-    "Animations and motion": ""
+    "Animations and motion": "الرسوم المتحركة والحركة"
   },
   "Annotate region captures": {
     "Annotate region captures": ""
@@ -920,6 +956,12 @@
   "Apply changes": {
     "Apply changes": "تطبيق التغييرات"
   },
+  "Apply this to all incoming traffic that no rule matches?": {
+    "Apply this to all incoming traffic that no rule matches?": ""
+  },
+  "Apply this to all outgoing traffic that no rule matches?": {
+    "Apply this to all outgoing traffic that no rule matches?": ""
+  },
   "Apply to": {
     "Apply to": "تطبيق على"
   },
@@ -966,7 +1008,7 @@
     "Arch": ""
   },
   "Archive": {
-    "Archive": ""
+    "Archive": "الأرشيف"
   },
   "Archive manager": {
     "Archive manager": "مدير الأرشيف"
@@ -987,7 +1029,7 @@
     "Arrangement, resolution, scale, profiles": "الترتيب، الدقة، المقياس، ملفات التعريف"
   },
   "Arrow": {
-    "Arrow": ""
+    "Arrow": "سَهْم"
   },
   "Artwork": {
     "Artwork": "العمل الفني"
@@ -1107,7 +1149,7 @@
     "Auto follows bar spacing, Off keeps your %1 config": "يتبع المسافات الشريطية تلقائيًا، إيقاف التشغيل يحافظ على تكوين %1 الخاص بك"
   },
   "Auto height": {
-    "Auto height": ""
+    "Auto height": "ارتفاع تلقائي"
   },
   "Auto location": {
     "Auto location": "الموقع التلقائي"
@@ -1170,7 +1212,7 @@
     "Autoconnect enabled": "تم تفعيل الاتصال التلقائي"
   },
   "Automatic DNS": {
-    "Automatic DNS": ""
+    "Automatic DNS": "DNS تلقائي"
   },
   "Automatic control": {
     "Automatic control": "تحكم تلقائي"
@@ -1246,6 +1288,9 @@
   },
   "Background color": {
     "Background color": "لون الخلفية"
+  },
+  "Background dim": {
+    "Background dim": ""
   },
   "Background image": {
     "Background image": "صورة الخلفية"
@@ -1367,6 +1412,9 @@
   "Block out": {
     "Block out": "حجب"
   },
+  "Block out kind": {
+    "Block out kind": ""
+  },
   "Blocked": {
     "Blocked": "محظور"
   },
@@ -1402,6 +1450,9 @@
   },
   "Blur on overview": {
     "Blur on overview": "تمويه عند النظرة العامة"
+  },
+  "Blur wallpaper on inactive monitors": {
+    "Blur wallpaper on inactive monitors": ""
   },
   "Blur, shadows, corners": {
     "Blur, shadows, corners": "تخبيش، ظلال، زوايا"
@@ -1484,6 +1535,9 @@
   "Break plans and schedule": {
     "Break plans and schedule": ""
   },
+  "Break reminder": {
+    "Break reminder": ""
+  },
   "Break reminders": {
     "Break reminders": ""
   },
@@ -1562,20 +1616,8 @@
   "CPU clock speed": {
     "Clock": ""
   },
-  "CPU temperature": {
-    "CPU temperature": "درجة حرارة المعالج"
-  },
-  "CPU temperature display": {
-    "CPU temperature display": "عرض درجة حرارة المعالج"
-  },
   "CPU time": {
     "CPU time": "وقت المعالج (CPU)"
-  },
-  "CPU usage": {
-    "CPU usage": "استخدام المعالج"
-  },
-  "CPU usage indicator": {
-    "CPU usage indicator": "مؤشر استهلاك المعالج"
   },
   "CPU, memory, network, and disk monitoring": {
     "CPU, memory, network, and disk monitoring": "مراقبة وحدة المعالجة المركزية، الذاكرة، الشبكة، والقرص"
@@ -1664,14 +1706,17 @@
   "Capture": {
     "Capture": ""
   },
+  "Capture screen, window, or region": {
+    "Capture screen, window, or region": ""
+  },
+  "Captures show whatever is underneath the window, which may be sensitive": {
+    "Captures show whatever is underneath the window, which may be sensitive": ""
+  },
   "Card": {
     "Card": ""
   },
   "Card backgrounds": {
     "Card backgrounds": "خلفيات البطاقات"
-  },
-  "Cards": {
-    "Cards": "البطاقات"
   },
   "Carousel": {
     "Carousel": "دوار"
@@ -1700,6 +1745,9 @@
   "Center dragged windows": {
     "Center dragged windows": "توسيط النوافذ المسحوبة"
   },
+  "Center on pin": {
+    "Center on pin": ""
+  },
   "Center section": {
     "Center section": "القسم الأوسط"
   },
@@ -1714,6 +1762,9 @@
   },
   "Change Volume": {
     "Change Volume": "تغيير مستوى الصوت"
+  },
+  "Change firewall default?": {
+    "Change firewall default?": ""
   },
   "Change shape": {
     "Change shape": ""
@@ -1748,6 +1799,9 @@
   "Changes volume, or microphone over its icon": {
     "Changes volume, or microphone over its icon": ""
   },
+  "Changing these replaces the tablet section in your niri config": {
+    "Changing these replaces the tablet section in your niri config": ""
+  },
   "Channel": {
     "Channel": "القناة"
   },
@@ -1771,6 +1825,9 @@
   },
   "Charging": {
     "Charging": "جاري الشحن"
+  },
+  "Charging to %1": {
+    "Charging to %1": ""
   },
   "Chart": {
     "Chart": "مخطط"
@@ -1810,9 +1867,6 @@
   },
   "Checks in the background at the check interval. Notifies only when the count grows.": {
     "Checks in the background at the check interval. Notifies only when the count grows.": "يتحقق في الخلفية عند فاصل التحقق الزمني. لا يرسل إشعارات إلا عند زيادة العدد."
-  },
-  "Chip": {
-    "Chip": "شريحة"
   },
   "Choose Launcher Logo Color": {
     "Choose Launcher Logo Color": "اختر لون ايقونة مُشغِّل التطبيقات"
@@ -1889,6 +1943,9 @@
   "Clear badge on open": {
     "Clear badge on open": "مسح الشارة عند الفتح"
   },
+  "Clear camera notch": {
+    "Clear camera notch": ""
+  },
   "Click": {
     "Click": "نقر"
   },
@@ -1903,6 +1960,9 @@
   },
   "Click actions": {
     "Click actions": "إجراءات النقر"
+  },
+  "Click map to pick": {
+    "Click map to pick": ""
   },
   "Click method": {
     "Click method": "طريقة النقر"
@@ -1970,8 +2030,8 @@
   "Clock": {
     "Clock": "ساعة"
   },
-  "Clock format, calendar, weather location": {
-    "Clock format, calendar, weather location": "تنسيق الساعة، التقويم، موقع الطقس"
+  "Clock format, calendar": {
+    "Clock format, calendar": ""
   },
   "Clock style": {
     "Clock style": "نمط الساعة"
@@ -2080,6 +2140,9 @@
   },
   "Comfortable": {
     "Comfortable": "مريح"
+  },
+  "Comma separated, the first connected output wins": {
+    "Comma separated, the first connected output wins": ""
   },
   "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": {
     "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": "قائمة بأسماء التخطيطات مفصولة بفواصل. اتركها فارغة لاستخدام إعدادات لوحة مفاتيح النظام."
@@ -2303,9 +2366,6 @@
   "Copies the screenshot to the clipboard": {
     "Copies the screenshot to the clipboard": "ينسخ لقطة الشاشة إلى الحافظة"
   },
-  "Copy": {
-    "Copy": "نسخ"
-  },
   "Copy %1": {
     "Copy %1": "نسخ %1"
   },
@@ -2362,6 +2422,9 @@
   },
   "Cosine": {
     "Cosine": "جيب تمام (Cosine)"
+  },
+  "Could not read the firewall rules: %1": {
+    "Could not read the firewall rules: %1": ""
   },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": "تعذر تحميل كلمة مرور نقطة الاتصال"
@@ -2474,9 +2537,6 @@
   "Curve": {
     "Curve": "منحنى"
   },
-  "Custom": {
-    "Custom": "خيار مخصص"
-  },
   "Custom / None": {
     "Custom / None": "مخصص / لا شيء"
   },
@@ -2516,6 +2576,9 @@
   "Custom radius": {
     "Custom radius": "نصف قطر مخصص"
   },
+  "Custom rule": {
+    "Custom rule": ""
+  },
   "Custom theme loaded from JSON file": {
     "Custom theme loaded from JSON file": "سمة مخصصة تم تحميلها من ملف JSON"
   },
@@ -2554,6 +2617,9 @@
   },
   "DMS chooser": {
     "DMS chooser": "مُختار DMS"
+  },
+  "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": {
+    "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": ""
   },
   "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": {
     "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": "DMS هي واجهة سطح مكتب حديثة وقابلة للتخصيص بدرجة عالية، تبدو رائعة بمجرد تشغيلها، دون التضحية بحرية جعلها خاصة بك.<br/><br/>مبنية باستخدام %1 و %2، وتجمع بين اللوحات، والأدوات المصغرة (widgets)، وعناصر التحكم في النظام، والمزيد في تجربة سطح مكتب متماسكة."
@@ -2642,6 +2708,9 @@
   "Date": {
     "Date": "التاريخ"
   },
+  "Date & time": {
+    "Date & time": ""
+  },
   "Date first": {
     "Date first": "التاريخ أولاً"
   },
@@ -2687,12 +2756,6 @@
   "Decrease font size": {
     "Decrease font size": ""
   },
-  "Default": {
-    "Default": "الخيار الافتراضي"
-  },
-  "Default (Black)": {
-    "Default (Black)": "افتراضي (أسود)"
-  },
   "Default (Global)": {
     "Default (Global)": "الافتراضي (عام)"
   },
@@ -2716,6 +2779,9 @@
   },
   "Default width (%)": {
     "Default width (%)": "العرض الافتراضي (%)"
+  },
+  "Defaults": {
+    "Defaults": ""
   },
   "Defaults, autostart, rules": {
     "Defaults, autostart, rules": "إعدادات افتراضية، تشغيل تلقائي، قواعد"
@@ -2864,6 +2930,9 @@
   "Disable TLS 1.3": {
     "Disable TLS 1.3": ""
   },
+  "Disable anyway": {
+    "Disable anyway": ""
+  },
   "Disable autoconnect": {
     "Disable autoconnect": "تعطيل الاتصال التلقائي"
   },
@@ -2872,6 +2941,9 @@
   },
   "Disable output": {
     "Disable output": "تعطيل المخرج"
+  },
+  "Disable the tray icon plugin?": {
+    "Disable the tray icon plugin?": ""
   },
   "Disable when using an external lock screen": {
     "Disable when using an external lock screen": "تعطيل عند استخدام شاشة قفل خارجية"
@@ -3014,6 +3086,9 @@
   "Displays in \"%1": {
     "Displays in \"%1\"": "الشاشات في \"%1\""
   },
+  "Displays the active fcitx5 input method and opens a menu to change it": {
+    "Displays the active fcitx5 input method and opens a menu to change it": ""
+  },
   "Displays the active keyboard layout and allows switching": {
     "Displays the active keyboard layout and allows switching": "عرض تخطيط لوحة المفاتيح النشط وتبديله"
   },
@@ -3052,6 +3127,12 @@
   },
   "Docked": {
     "Docked": "مرسٍ"
+  },
+  "Docker bridge": {
+    "Docker bridge": ""
+  },
+  "Docker is present. Ports published by containers bypass ufw rules.": {
+    "Docker is present. Ports published by containers bypass ufw rules.": ""
   },
   "Docks": {
     "Docks": "أرصفة"
@@ -3128,6 +3209,9 @@
   "Drizzle": {
     "Drizzle": "رذاذ"
   },
+  "Drop": {
+    "Drop": ""
+  },
   "Drop here": {
     "Drop here": "أسقط هنا"
   },
@@ -3179,9 +3263,6 @@
   "Dux Icons tile style option, a near-gray tint of the app's color": {
     "Muted": ""
   },
-  "Dux app tone": {
-    "Dux app tone": ""
-  },
   "Dwindle": {
     "Dwindle": "تضاؤل"
   },
@@ -3205,9 +3286,6 @@
   },
   "Dynamic theme is off": {
     "Dynamic theme is off": "السمة الديناميكية متوقفة"
-  },
-  "Dynamic width": {
-    "Dynamic width": "عرض ديناميكي"
   },
   "E": {
     "E": "شرق"
@@ -3308,8 +3386,8 @@
   "Enable plugin to access settings": {
     "Enable plugin to access settings": "تفعيل الملحق للوصول إلى الإعدادات"
   },
-  "Enable weather in Time & Weather to show this shortcut": {
-    "Enable weather in Time & Weather to show this shortcut": "تمكين الطقس في \"الوقت والطقس\" لإظهار هذا الاختصار"
+  "Enable weather in Weather to show this shortcut": {
+    "Enable weather in Weather to show this shortcut": ""
   },
   "Enabled": {
     "Enabled": "مفعّل"
@@ -3430,6 +3508,9 @@
   },
   "Every output and input of this sound card turns off until you enable it again": {
     "Every output and input of this sound card turns off until you enable it again": "سيتم إيقاف كل مخرجات ومدخلات بطاقة الصوت هذه حتى تقوم بتفعيلها مرة أخرى"
+  },
+  "Everything on \"%1\" will be able to reach this computer.": {
+    "Everything on \"%1\" will be able to reach this computer.": ""
   },
   "Exact": {
     "Exact": "مطابق تماماً"
@@ -3866,6 +3947,9 @@
   "Fill": {
     "Fill": "ملء"
   },
+  "Fill gaps up to the highest workspace in use": {
+    "Fill gaps up to the highest workspace in use": ""
+  },
   "Fill mode": {
     "Fill mode": "وضع الملء"
   },
@@ -3905,6 +3989,9 @@
   "Finish": {
     "Finish": "إنهاء"
   },
+  "Finish strength": {
+    "Finish strength": ""
+  },
   "Fires even when an app inhibits shortcuts": {
     "Fires even when an app inhibits shortcuts": "يعمل حتى عندما يمنع تطبيق ما الاختصارات"
   },
@@ -3913,6 +4000,12 @@
   },
   "Fires with any modifiers held": {
     "Fires with any modifiers held": "يعمل مع الضغط على أي مفاتيح تعديل"
+  },
+  "Firewall": {
+    "Firewall": ""
+  },
+  "Firewall action failed": {
+    "Firewall action failed": ""
   },
   "Firewall zone": {
     "Firewall zone": ""
@@ -4004,6 +4097,9 @@
   "Focus follows mouse": {
     "Focus follows mouse": "التركيز يتبع الماوس"
   },
+  "Focus moves between monitors, not between windows": {
+    "Focus moves between monitors, not between windows": ""
+  },
   "Focus on activate": {
     "Focus on activate": "التركيز عند التنشيط"
   },
@@ -4070,6 +4166,9 @@
   "Follow playback": {
     "Follow playback": "متابعة التشغيل"
   },
+  "Follow wallpaper": {
+    "Follow wallpaper": ""
+  },
   "Font": {
     "Font": "الخط"
   },
@@ -4105,9 +4204,6 @@
   },
   "Force Wide Color": {
     "Force Wide Color": "فرض الألوان الواسعة"
-  },
-  "Force padding": {
-    "Force padding": "فرض الحشو"
   },
   "Force quit": {
     "Force quit": "فرض الإنهاء"
@@ -4175,6 +4271,9 @@
   "From an archive or a folder. Nothing inside it is run.": {
     "From an archive or a folder. Nothing inside it is run.": ""
   },
+  "From anywhere": {
+    "From anywhere": ""
+  },
   "From wallpaper": {
     "From wallpaper": "من الخلفية"
   },
@@ -4220,20 +4319,14 @@
   "GPU": {
     "GPU": "معالج الرسوميات"
   },
-  "GPU %1": {
-    "GPU %1": "وحدة معالجة الرسومات %1"
-  },
   "GPU Monitoring": {
     "GPU Monitoring": "مراقبة وحدة معالجة الرسومات (GPU)"
   },
   "GPU hotspot temperature": {
     "Hotspot": "نقطة ساخنة"
   },
-  "GPU temperature": {
-    "GPU temperature": "درجة حرارة وحدة معالجة الرسومات"
-  },
-  "GPU temperature display": {
-    "GPU temperature display": "عرض درجة حرارة معالج الرسوميات (GPU)"
+  "GPUs": {
+    "GPUs": ""
   },
   "GTK & Qt": {
     "GTK & Qt": "GTK و Qt"
@@ -4315,6 +4408,12 @@
   },
   "Get Started": {
     "Get Started": "ابدأ"
+  },
+  "Glass": {
+    "Glass": ""
+  },
+  "Glass app tiles keep their own sheen and rim": {
+    "Glass app tiles keep their own sheen and rim": ""
   },
   "Global fonts can be configured in Settings → Personalization": {
     "Global fonts can be configured in Settings → Personalization": "يمكن تكوين الخطوط العامة في الإعدادات ← إضفاء الطابع الشخصي"
@@ -4523,11 +4622,23 @@
   "Hide device": {
     "Hide device": "إخفاء الجهاز"
   },
+  "Hide fcitx5 tray icon": {
+    "Hide fcitx5 tray icon": ""
+  },
   "Hide installed": {
     "Hide installed": "إخفاء المثبتة"
   },
+  "Hide instead of black out": {
+    "Hide instead of black out": ""
+  },
+  "Hide map": {
+    "Hide map": ""
+  },
   "Hide on last display": {
     "Hide on last display": "إخفاء على آخر شاشة"
+  },
+  "Hide popups from screen shares": {
+    "Hide popups from screen shares": ""
   },
   "Hide until typing": {
     "Hide until typing": "إخفاء حتى الكتابة"
@@ -4577,6 +4688,9 @@
   "Highest": {
     "Highest": "الأعلى"
   },
+  "Highlight": {
+    "Highlight": ""
+  },
   "Highlight focused app": {
     "Highlight focused app": "تمييز التطبيق النشط"
   },
@@ -4610,14 +4724,8 @@
   "Horizontal": {
     "Horizontal": "أفقي"
   },
-  "Horizontal (Shift + scroll)": {
-    "Horizontal (Shift + scroll)": ""
-  },
   "Horizontal offset": {
     "Horizontal offset": "الإزاحة الأفقية"
-  },
-  "Host": {
-    "Host": "المضيف"
   },
   "Hostname": {
     "Hostname": "اسم المضيف"
@@ -4851,6 +4959,9 @@
   "Include Flatpak updates": {
     "Include Flatpak updates": "تضمين تحديثات Flatpak"
   },
+  "Include Homebrew updates": {
+    "Include Homebrew updates": ""
+  },
   "Include cursor": {
     "Include cursor": ""
   },
@@ -4868,6 +4979,9 @@
   },
   "Includes the mouse pointer": {
     "Includes the mouse pointer": "يتضمن مؤشر الماوس"
+  },
+  "Incoming traffic": {
+    "Incoming traffic": ""
   },
   "Incompatible plugins loaded": {
     "Incompatible plugins loaded": "تم تحميل ملحقات غير متوافقة"
@@ -4905,8 +5019,8 @@
   "Inherit": {
     "Inherit": "ورث"
   },
-  "Inherit Global (Default)": {
-    "Inherit Global (Default)": "وراثة الإعدادات العامة (افتراضي)"
+  "Inherit Global": {
+    "Inherit Global": ""
   },
   "Inhibitable": {
     "Inhibitable": "قابل للتثبيط"
@@ -4958,6 +5072,9 @@
   },
   "Input method": {
     "Input method": "طريقة الإدخال"
+  },
+  "Input method settings": {
+    "Input method settings": ""
   },
   "Insert your security key...": {
     "Insert your security key...": "أدخل مفتاح الأمان الخاص بك..."
@@ -5052,6 +5169,12 @@
   "Interface style": {
     "Interface style": "نمط الواجهة"
   },
+  "Interfaces": {
+    "Interfaces": ""
+  },
+  "Interfaces without their own zone will move to \"%1\".": {
+    "Interfaces without their own zone will move to \"%1\".": ""
+  },
   "Interlock Open": {
     "Interlock Open": "قفل الأمان مفتوح"
   },
@@ -5075,9 +5198,6 @@
   },
   "Invalid wallpaper layout": {
     "Invalid wallpaper layout": "تخطيط خلفية غير صالح"
-  },
-  "Inverse Surface": {
-    "Inverse Surface": "سطح معكوس"
   },
   "Iridescence": {
     "Iridescence": "قزحية"
@@ -5126,6 +5246,9 @@
   },
   "Keep Changes": {
     "Keep Changes": "حفظ التغييرات"
+  },
+  "Keep Control Center open": {
+    "Keep Control Center open": ""
   },
   "Keep My Edits": {
     "Keep My Edits": "الاحتفاظ بتعديلاتي"
@@ -5210,6 +5333,9 @@
   },
   "Label": {
     "Label": ""
+  },
+  "Label (optional)": {
+    "Label (optional)": ""
   },
   "Label overrides": {
     "Label overrides": "تجاوزات التسمية"
@@ -5598,6 +5724,9 @@
   "Low Priority": {
     "Low Priority": "أولوية منخفضة"
   },
+  "Low and charging": {
+    "Low and charging": ""
+  },
   "Low notification": {
     "Low notification": "إشعار منخفض"
   },
@@ -5702,6 +5831,12 @@
   },
   "Manual show/hide": {
     "Manual show/hide": "إظهار/إخفاء يدوي"
+  },
+  "Map to focused window": {
+    "Map to focused window": ""
+  },
+  "Map to output": {
+    "Map to output": ""
   },
   "Map window class names to icon names for proper icon display": {
     "Map window class names to icon names for proper icon display": "تعيين أسماء فئات النوافذ لأسماء الأيقونات لعرض الأيقونات بشكل صحيح"
@@ -5844,6 +5979,9 @@
   "Maximum entries": {
     "Maximum entries": "الحد الأقصى للمدخلات"
   },
+  "Maximum entries reached": {
+    "Maximum entries reached": ""
+  },
   "Maximum entry size": {
     "Maximum entry size": "الحد الأقصى لحجم المدخل"
   },
@@ -5897,12 +6035,6 @@
   },
   "Memory controller": {
     "Memory controller": "وحدة تحكم الذاكرة"
-  },
-  "Memory usage": {
-    "Memory usage": "استخدام الذاكرة"
-  },
-  "Memory usage indicator": {
-    "Memory usage indicator": "مؤشر استهلاك الذاكرة"
   },
   "Message Content": {
     "Message Content": "محتوى الرسالة"
@@ -5967,6 +6099,9 @@
   "Minimal palette built around a single hue.": {
     "Minimal palette built around a single hue.": "لوحة ألوان مبسطة مبنية حول درجة لون واحدة."
   },
+  "Minimum size": {
+    "Minimum size": ""
+  },
   "Minimum workspaces": {
     "Minimum workspaces": "الحد الأدنى لمساحات العمل"
   },
@@ -6017,6 +6152,9 @@
   },
   "Monitoring off": {
     "Monitoring off": "المراقبة متوقفة"
+  },
+  "Monitors only": {
+    "Monitors only": ""
   },
   "Mono Audio": {
     "Mono Audio": "صوت أحادي (Mono)"
@@ -6102,11 +6240,20 @@
   "Mouse behavior": {
     "Mouse behavior": "سلوك الماوس"
   },
+  "Move an interface here": {
+    "Move an interface here": ""
+  },
+  "Move here": {
+    "Move here": ""
+  },
   "Move notification popups below an open bar popout instead of covering it": {
     "Move notification popups below an open bar popout instead of covering it": ""
   },
   "Move out of scratchpad": {
     "Move out of scratchpad": "نقل خارج لوحة الخدش"
+  },
+  "Move to another zone": {
+    "Move to another zone": ""
   },
   "Move to scratchpad": {
     "Move to scratchpad": "نقل إلى لوحة الخدش"
@@ -6125,6 +6272,9 @@
   },
   "Moves focus along with the column": {
     "Moves focus along with the column": "نقل التركيز جنبًا إلى جنب مع العمود"
+  },
+  "Moves focus along with the window": {
+    "Moves focus along with the window": ""
   },
   "Moving to Paused": {
     "Moving to Paused": "جاري الإيقاف المؤقت"
@@ -6204,9 +6354,6 @@
   "Needs Plugin activities on and the workspace source shown": {
     "Needs Plugin activities on and the workspace source shown": ""
   },
-  "Nested chip": {
-    "Nested chip": "شريحة متداخلة"
-  },
   "Network": {
     "Network": "الشبكة"
   },
@@ -6215,12 +6362,6 @@
   },
   "Network Name (SSID)": {
     "Network Name (SSID)": "اسم الشبكة (SSID)"
-  },
-  "Network download and upload speed display": {
-    "Network download and upload speed display": "عرض سرعة التحميل والإرسال للشبكة"
-  },
-  "Network speed monitor": {
-    "Network speed monitor": "مراقب سرعة الشبكة"
   },
   "Neutral": {
     "Neutral": "محايد"
@@ -6329,9 +6470,6 @@
   },
   "No DMS shortcuts configured": {
     "No DMS shortcuts configured": "لم يتم ضبط أي اختصارات لـ DMS"
-  },
-  "No GPU detected": {
-    "No GPU detected": "لم يتم اكتشاف وحدة معالجة رسومات"
   },
   "No History": {
     "No History": "بدون سجل"
@@ -6492,6 +6630,9 @@
   "No input devices found": {
     "No input devices found": "لم يتم العثور على أجهزة إدخال"
   },
+  "No interfaces use this zone": {
+    "No interfaces use this zone": ""
+  },
   "No items added yet": {
     "No items added yet": "لم يتم إضافة أي عناصر بعد"
   },
@@ -6506,9 +6647,6 @@
   },
   "No match criteria": {
     "No match criteria": "لا توجد معايير مطابقة"
-  },
-  "No matches": {
-    "No matches": "لا توجد نتائج"
   },
   "No matching devices": {
     "No matching devices": "لا توجد أجهزة مطابقة"
@@ -6582,6 +6720,9 @@
   "No round": {
     "No round": "بدون زوايا مستديرة"
   },
+  "No rules": {
+    "No rules": ""
+  },
   "No saved clipboard entries": {
     "No saved clipboard entries": "لا توجد إدخالات حافظة محفوظة"
   },
@@ -6614,6 +6755,9 @@
   },
   "No themes installed. Browse themes to install from the registry.": {
     "No themes installed. Browse themes to install from the registry.": "لم يتم تثبيت أي سمات. تصفح السمات للتثبيت من السجل."
+  },
+  "No tooltip time zones": {
+    "No tooltip time zones": ""
   },
   "No trigger": {
     "No trigger": "بدون مشغل"
@@ -6834,6 +6978,9 @@
   "Off switches show an X, on switches keep their check": {
     "Off switches show an X, on switches keep their check": ""
   },
+  "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": {
+    "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": ""
+  },
   "Office": {
     "Office": "المكتب"
   },
@@ -6905,6 +7052,9 @@
   },
   "Only themes in your own icon folder can be removed": {
     "Only themes in your own icon folder can be removed": ""
+  },
+  "Only when low": {
+    "Only when low": ""
   },
   "Opacity": {
     "Opacity": "الشفافية"
@@ -7047,6 +7197,12 @@
   "Other displays show a solid color for OLED burn-in protection": {
     "Other displays show a solid color for OLED burn-in protection": "تعرض الشاشات الأخرى لوناً ثابتاً لحماية شاشات OLED من الاحتراق"
   },
+  "Other displays show blurred wallpaper with a solid color fallback": {
+    "Other displays show blurred wallpaper with a solid color fallback": ""
+  },
+  "Other workspaces": {
+    "Other workspaces": ""
+  },
   "Out-of-memory score": {
     "Out-of-memory score": "درجة استهلاك الذاكرة"
   },
@@ -7055,6 +7211,9 @@
   },
   "Outer gaps": {
     "Outer gaps": "الفجوات الخارجية"
+  },
+  "Outgoing traffic": {
+    "Outgoing traffic": ""
   },
   "Outline": {
     "Outline": "مخطط تفصيلي"
@@ -7380,6 +7539,9 @@
   "Pick of the week": {
     "Pick of the week": "اختيار الأسبوع"
   },
+  "Pick on map": {
+    "Pick on map": ""
+  },
   "Pill": {
     "Pill": "قرص"
   },
@@ -7548,6 +7710,12 @@
   "Popups hide the message until expanded": {
     "Popups hide the message until expanded": "تخفي النوافذ المنبثقة الرسالة حتى يتم توسيعها"
   },
+  "Popups stay on your screen but are blacked out in screen shares and recordings": {
+    "Popups stay on your screen but are blacked out in screen shares and recordings": ""
+  },
+  "Popups stay on your screen but are left out of screen shares and recordings": {
+    "Popups stay on your screen but are left out of screen shares and recordings": ""
+  },
   "Popups, do not disturb, rules": {
     "Popups, do not disturb, rules": "النوافذ المنبثقة، عدم الإزعاج، القواعد"
   },
@@ -7556,6 +7724,9 @@
   },
   "Port Selection": {
     "Port Selection": "اختيار المنفذ"
+  },
+  "Port or range": {
+    "Port or range": ""
   },
   "Port switched": {
     "Port switched": "تم تبديل المنفذ"
@@ -7622,9 +7793,6 @@
   },
   "Power profile": {
     "Power profile": "ملف تعريف الطاقة"
-  },
-  "Power profile management available": {
-    "Power profile management available": "إدارة وضع الطاقة متاحة"
   },
   "Power profiles": {
     "Power profiles": "ملفات تعريف الطاقة"
@@ -7736,9 +7904,6 @@
   },
   "Primary": {
     "Primary": "رئيسي"
-  },
-  "Primary Container": {
-    "Primary Container": "حاوية أساسية"
   },
   "Print Server Management": {
     "Print Server Management": "إدارة خادم الطباعة"
@@ -8070,6 +8235,9 @@
   "Regular": {
     "Regular": "عادي"
   },
+  "Reject": {
+    "Reject": ""
+  },
   "Reject jobs": {
     "Reject jobs": "رفض المهام"
   },
@@ -8298,11 +8466,11 @@
   "Reset Size": {
     "Reset Size": "إعادة تعيين الحجم"
   },
+  "Reset all settings for %1 to their default values?": {
+    "Reset all settings for %1 to their default values?": ""
+  },
   "Reset to %1": {
     "Reset to %1": ""
-  },
-  "Reset to default": {
-    "Reset to default": "إعادة التعيين إلى الافتراضي"
   },
   "Resident": {
     "Resident": "مقيم في الذاكرة"
@@ -8409,6 +8577,9 @@
   "Rounded": {
     "Rounded": "مستدير"
   },
+  "Rounded fit": {
+    "Rounded fit": ""
+  },
   "Rounded screen corners": {
     "Rounded screen corners": ""
   },
@@ -8441,6 +8612,12 @@
   },
   "Rules (%1)": {
     "Rules (%1)": "القواعد (%1)"
+  },
+  "Rules are locked": {
+    "Rules are locked": ""
+  },
+  "Rules are unlocked": {
+    "Rules are unlocked": ""
   },
   "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": {
     "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": "القواعد الموجودة في تكوين مدير النوافذ الخاص بك. هذه للقراءة فقط هنا، استخدم \"تحويل إلى DMS\" لإنشاء نسخة قابلة للتعديل."
@@ -8631,6 +8808,9 @@
   "Score": {
     "Score": "النتيجة"
   },
+  "Screen / Pinned": {
+    "Screen / Pinned": ""
+  },
   "Screen sharing": {
     "Screen sharing": "مشاركة الشاشة"
   },
@@ -8706,6 +8886,9 @@
   "Search applications...": {
     "Search applications...": "البحث عن التطبيقات..."
   },
+  "Search city or time zone...": {
+    "Search city or time zone...": ""
+  },
   "Search devices...": {
     "Search devices...": "البحث عن الأجهزة..."
   },
@@ -8736,14 +8919,14 @@
   "Search widgets...": {
     "Search widgets...": "بحث عن الأدوات..."
   },
+  "Search window rules...": {
+    "Search window rules...": ""
+  },
   "Second factor (AND)": {
     "Second factor (AND)": "عامل ثانٍ (AND)"
   },
   "Secondary": {
     "Secondary": "ثانوي"
-  },
-  "Secondary Container": {
-    "Secondary Container": "حاوية ثانوية"
   },
   "Section dividers": {
     "Section dividers": "فواصل الأقسام"
@@ -8853,6 +9036,9 @@
   "Selected image file not found.": {
     "Selected image file not found.": "ملف الصورة المحدد غير موجود."
   },
+  "Semi-transparent fullscreen windows show what is behind them": {
+    "Semi-transparent fullscreen windows show what is behind them": ""
+  },
   "Sends the playing artist and album name to Apple": {
     "Sends the playing artist and album name to Apple": "إرسال اسم الفنان والألبوم قيد التشغيل إلى Apple"
   },
@@ -8898,6 +9084,9 @@
   "Service": {
     "Service": "خدمة"
   },
+  "Service or port, action and source": {
+    "Service or port, action and source": ""
+  },
   "Session": {
     "Session": "جلسة"
   },
@@ -8906,6 +9095,9 @@
   },
   "Session switching requires loginctl/elogind": {
     "Session switching requires loginctl/elogind": "تبديل الجلسة يتطلب loginctl/elogind"
+  },
+  "Set as default": {
+    "Set as default": ""
   },
   "Set by activity": {
     "Set by activity": ""
@@ -8958,8 +9150,11 @@
   "Setup": {
     "Setup": "الإعداد"
   },
-  "Shaded icons": {
-    "Shaded icons": ""
+  "Shaded": {
+    "Shaded": ""
+  },
+  "Shaded + highlight": {
+    "Shaded + highlight": ""
   },
   "Shadow": {
     "Shadow": "ظل"
@@ -9024,6 +9219,9 @@
   "Short breaks before long break": {
     "Short breaks before long break": ""
   },
+  "Short name": {
+    "Short name": ""
+  },
   "Shortcut": {
     "Shortcut": "اختصار"
   },
@@ -9072,8 +9270,14 @@
   "Show Saved Items": {
     "Show Saved Items": "إظهار العناصر المحفوظة"
   },
+  "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
+    "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": ""
+  },
   "Show all tags": {
     "Show all tags": "عرض جميع الوسوم"
+  },
+  "Show all zones": {
+    "Show all zones": ""
   },
   "Show an icon and title in the island; keep the original notification in the notification center": {
     "Show an icon and title in the island; keep the original notification in the notification center": ""
@@ -9093,6 +9297,9 @@
   "Show badge": {
     "Show badge": "عرض الشارة"
   },
+  "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": {
+    "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": ""
+  },
   "Show charge rate": {
     "Show charge rate": "عرض معدل الشحن"
   },
@@ -9110,6 +9317,9 @@
   },
   "Show discharge rate": {
     "Show discharge rate": "عرض معدل التفريغ"
+  },
+  "Show empty workspaces": {
+    "Show empty workspaces": ""
   },
   "Show every author": {
     "Show every author": "إظهار كل مؤلف"
@@ -9144,9 +9354,6 @@
   "Show icon": {
     "Show icon": "عرض الأيقونة"
   },
-  "Show in GB": {
-    "Show in GB": "إظهار بالجيجابايت"
-  },
   "Show in bar": {
     "Show in bar": "العرض في الشريط"
   },
@@ -9170,6 +9377,9 @@
   },
   "Show mount path": {
     "Show mount path": "إظهار مسار التثبيت"
+  },
+  "Show name": {
+    "Show name": ""
   },
   "Show notification": {
     "Show notification": ""
@@ -9234,9 +9444,6 @@
   "Show suspend": {
     "Show suspend": "عرض التعليق"
   },
-  "Show swap": {
-    "Show swap": "عرض الذاكرة الافتراضية (Swap)"
-  },
   "Show switch user": {
     "Show switch user": "عرض تبديل المستخدم"
   },
@@ -9287,6 +9494,12 @@
   },
   "Shows only windows from the dock's own display": {
     "Shows only windows from the dock's own display": "يعرض فقط النوافذ من شاشة القفص (Dock) نفسها"
+  },
+  "Shows the Skip button on break reminders": {
+    "Shows the Skip button on break reminders": ""
+  },
+  "Shows the Snooze button on break reminders": {
+    "Shows the Snooze button on break reminders": ""
   },
   "Shows the dashboard tab bar instead of the sheet handle": {
     "Shows the dashboard tab bar instead of the sheet handle": "يعرض شريط علامات تبويب لوحة المعلومات بدلاً من مقبض الورقة"
@@ -9447,6 +9660,9 @@
   "Sounds": {
     "Sounds": "الأصوات"
   },
+  "Source (optional)": {
+    "Source (optional)": ""
+  },
   "Source color": {
     "Source color": "لون المصدر"
   },
@@ -9522,6 +9738,9 @@
   "Spring": {
     "Spring": "نابض (Spring)"
   },
+  "Spring and ripple effects are disabled while Reduce motion is enabled.": {
+    "Spring and ripple effects are disabled while Reduce motion is enabled.": ""
+  },
   "Spring damping": {
     "Spring damping": "تخميد النابض"
   },
@@ -9548,6 +9767,9 @@
   },
   "Stacked": {
     "Stacked": "مكدس"
+  },
+  "Stamp": {
+    "Stamp": ""
   },
   "Standard": {
     "Standard": "قياسي"
@@ -9594,6 +9816,9 @@
   "Statistics & testing": {
     "Statistics & testing": ""
   },
+  "Status, zones and rules": {
+    "Status, zones and rules": ""
+  },
   "Stay awake with the lid closed": {
     "Stay awake with the lid closed": "ابق مستيقظاً مع إغلاق الغطاء"
   },
@@ -9635,6 +9860,9 @@
   },
   "Storage": {
     "Storage": "التخزين"
+  },
+  "Strength": {
+    "Strength": ""
   },
   "Stretch": {
     "Stretch": "تمديد"
@@ -9705,20 +9933,8 @@
   "Suppress in fullscreen": {
     "Suppress in fullscreen": ""
   },
-  "Surface": {
-    "Surface": "السطح"
-  },
   "Surface Border Color": {
     "Surface Border Color": "لون حدود السطح"
-  },
-  "Surface Container": {
-    "Surface Container": "حاوية السطح"
-  },
-  "Surface High": {
-    "Surface High": "سطح مرتفع"
-  },
-  "Surface Highest": {
-    "Surface Highest": "السطح الأعلى"
   },
   "Surface Text": {
     "Surface Text": "نص السطح"
@@ -9954,9 +10170,6 @@
   "Tertiary": {
     "Tertiary": "ثالثي"
   },
-  "Tertiary Container": {
-    "Tertiary Container": "حاوية ثالثية"
-  },
   "Test alert sound": {
     "Test alert sound": ""
   },
@@ -10170,11 +10383,11 @@
   "This system was not started in UEFI mode": {
     "This system was not started in UEFI mode": "لم يتم بدء تشغيل هذا النظام في وضع UEFI"
   },
+  "This theme comes in %1 px": {
+    "This theme comes in %1 px": ""
+  },
   "This week": {
     "This week": ""
-  },
-  "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": {
-    "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": "تمنع هذه الأداة المعالج الرسومي من الدخول في حالات إيقاف التشغيل، مما قد يؤثر سلباً بشكل كبير على عمر البطارية في الأجهزة المحمولة. لا يُنصح باستخدامها على الأجهزة المحمولة التي تحتوي على بطاقات رسوميات هجينة."
   },
   "This will delete all unpinned entries. %1 pinned entries will be kept.": {
     "This will delete all unpinned entries. %1 pinned entries will be kept.": "سيؤدي هذا إلى حذف جميع الإدخالات غير المثبتة. سيتم الاحتفاظ بـ %1 من الإدخالات المثبتة."
@@ -10187,6 +10400,9 @@
   },
   "This will permanently remove this saved clipboard item. This action cannot be undone.": {
     "This will permanently remove this saved clipboard item. This action cannot be undone.": "سيؤدي هذا إلى إزالة عنصر الحافظة المحفوظ هذا نهائيًا. لا يمكن التراجع عن هذا الإجراء."
+  },
+  "This zone is managed by another program, so its rules can't be edited here.": {
+    "This zone is managed by another program, so its rules can't be edited here.": ""
   },
   "Threads": {
     "Threads": "سلاسل العمليات"
@@ -10209,11 +10425,11 @@
   "Tile color": {
     "Tile color": "لون البلاطة"
   },
+  "Tile finish": {
+    "Tile finish": ""
+  },
   "Tile style": {
     "Tile style": ""
-  },
-  "Tile tone": {
-    "Tile tone": ""
   },
   "Tiled": {
     "Tiled": "مُبلّط"
@@ -10232,9 +10448,6 @@
   },
   "Time": {
     "Time": "الوقت"
-  },
-  "Time & weather": {
-    "Time & weather": "الوقت والطقس"
   },
   "Time and date": {
     "Time and date": "الوقت والتاريخ"
@@ -10362,14 +10575,11 @@
   "Tools": {
     "Tools": "الأدوات"
   },
-  "Tooltip": {
-    "Tooltip": "تلميح الأداة"
+  "Tooltip time zones": {
+    "Tooltip time zones": ""
   },
   "Top": {
     "Top": "أعلى"
-  },
-  "Top (Default)": {
-    "Top (Default)": "أعلى (افتراضي)"
   },
   "Top Center": {
     "Top Center": "أعلى المنتصف"
@@ -10416,6 +10626,9 @@
   "Transparent": {
     "Transparent": "شفاف"
   },
+  "Transparent fullscreen backdrop": {
+    "Transparent fullscreen backdrop": ""
+  },
   "Trash": {
     "Trash": "المهملات"
   },
@@ -10451,6 +10664,9 @@
   },
   "Trust": {
     "Trust": "موثوق"
+  },
+  "Trust this network?": {
+    "Trust this network?": ""
   },
   "Try a different search": {
     "Try a different search": "جرب بحثاً مختلفاً"
@@ -10566,8 +10782,8 @@
   "Unlock": {
     "Unlock": "فتح القفل"
   },
-  "Unlocking...": {
-    "Unlocking...": "جارٍ فتح القفل..."
+  "Unlock to view and change rules.": {
+    "Unlock to view and change rules.": ""
   },
   "Unmute": {
     "Unmute": "إلغاء الكتم"
@@ -10622,6 +10838,9 @@
   },
   "Up %1": {
     "Up %1": "ارتفاع %1"
+  },
+  "Up to 17 letters, digits, dashes or underscores": {
+    "Up to 17 letters, digits, dashes or underscores": ""
   },
   "Up to date": {
     "Up to date": "محدث"
@@ -10839,6 +11058,9 @@
   "VPN status and quick connect": {
     "VPN status and quick connect": "حالة VPN والاتصال السريع"
   },
+  "VR headset (DRM lease)": {
+    "VR headset (DRM lease)": ""
+  },
   "VRAM": {
     "VRAM": "ذاكرة الفيديو (VRAM)"
   },
@@ -10919,6 +11141,9 @@
   },
   "Virtual": {
     "Virtual": "افتراضي"
+  },
+  "Virtual machines": {
+    "Virtual machines": ""
   },
   "Virtualization": {
     "Virtualization": "الافتراضية"
@@ -11046,9 +11271,6 @@
   "When locked": {
     "When locked": "عند القفل"
   },
-  "Where the widget list sits while editing the Control Center": {
-    "Where the widget list sits while editing the Control Center": ""
-  },
   "Which PAM service the lock screen uses to authenticate": {
     "Which PAM service the lock screen uses to authenticate": "أي خدمة PAM يستخدمها قفل الشاشة للمصادقة"
   },
@@ -11103,8 +11325,8 @@
   "Wi-Fi not available": {
     "Wi-Fi not available": "شبكة Wi-Fi غير متاحة"
   },
-  "Wi-Fi, Ethernet, VPN": {
-    "Wi-Fi, Ethernet, VPN": "واي فاي، إيثرنت، VPN"
+  "Wi-Fi, Ethernet, VPN, Firewall": {
+    "Wi-Fi, Ethernet, VPN, Firewall": ""
   },
   "Wide (BT2020)": {
     "Wide (BT2020)": "واسع (BT2020)"
@@ -11160,6 +11382,9 @@
   "Wind speed in m/s": {
     "Wind speed in m/s": "سرعة الرياح بالمتر/ثانية"
   },
+  "Window": {
+    "Window": ""
+  },
   "Window Height": {
     "Window Height": "ارتفاع النافذة"
   },
@@ -11190,8 +11415,8 @@
   "Wipe": {
     "Wipe": "مسح"
   },
-  "With Shelly, only Flatpak packages in the current update list can be ignored.": {
-    "With Shelly, only Flatpak packages in the current update list can be ignored.": "مع Shelly، لا يمكن تجاهل سوى حزم Flatpak في قائمة التحديث الحالية."
+  "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": {
+    "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": ""
   },
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": "بدون شريط، أو نقطة، أو مشغل قفص الاتهام، الاختصارات هي الطريقة الوحيدة للعودة إلى الإعدادات"
@@ -11246,6 +11471,9 @@
   },
   "Workspace switcher": {
     "Workspace switcher": "مبدل سطح المكتب"
+  },
+  "Workspaces": {
+    "Workspaces": ""
   },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": "يتم عرض مساحات العمل حتى العدد المحدد دائمًا ويمكن فتحها"
@@ -11330,6 +11558,18 @@
   },
   "Zombie": {
     "Zombie": "عملية زومبي"
+  },
+  "Zones": {
+    "Zones": ""
+  },
+  "Zoom": {
+    "Zoom": ""
+  },
+  "Zoom in": {
+    "Zoom in": ""
+  },
+  "Zoom out": {
+    "Zoom out": ""
   },
   "adjective, pointer acceleration profile option, constant speed": {
     "Flat": ""
@@ -11440,8 +11680,17 @@
   "fcitx5 input methods, keybinds, behavior": {
     "fcitx5 input methods, keybinds, behavior": "طرق إدخال fcitx5، واختصارات لوحة المفاتيح، والسلوك"
   },
+  "fcitx5 is not running": {
+    "fcitx5 is not running": ""
+  },
   "featured": {
     "featured": "مميز"
+  },
+  "firewalld and ufw are both running. They can override each other, so disable one of them.": {
+    "firewalld and ufw are both running. They can override each other, so disable one of them.": ""
+  },
+  "firewalld is not running, so no rules apply. Start it with: %1": {
+    "firewalld is not running, so no rules apply. Start it with: %1": ""
   },
   "font weight, thinner than regular": {
     "Light": ""
@@ -11580,6 +11829,9 @@
   },
   "tmux, zellij, and herdr sessions": {
     "tmux, zellij, and herdr sessions": "جلسات tmux و zellij و herdr"
+  },
+  "ufw is inactive, so saved rules do not apply. Turn it on with: %1": {
+    "ufw is inactive, so saved rules do not apply. Turn it on with: %1": ""
   },
   "unmaintained": {
     "unmaintained": "غير مدعوم"
