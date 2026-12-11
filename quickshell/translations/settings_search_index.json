@@ -967,17 +967,21 @@
     "page": "date_time_region",
     "category": "Date, time & region",
     "keywords": [
+      "calendar",
       "climate",
       "clock",
       "date",
       "date,",
+      "day",
       "forecast",
       "locale",
+      "month",
       "region",
       "temperature",
       "time",
       "watch",
-      "weather"
+      "weather",
+      "year"
     ],
     "icon": "schedule",
     "description": "Clock, weather, locale"
@@ -4046,51 +4050,6 @@
     "description": "Preview: %1"
   },
   {
-    "section": "calendarSettings",
-    "label": "Calendar",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "backend",
-      "calendar",
-      "clock",
-      "date",
-      "date,",
-      "day",
-      "events",
-      "month",
-      "region",
-      "tasks",
-      "time",
-      "year"
-    ],
-    "parentLabel": "Date, time & region",
-    "icon": "event"
-  },
-  {
-    "section": "calendarBackend",
-    "label": "Calendar backend",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "backend",
-      "calendar",
-      "clock",
-      "daemon",
-      "dankcalendar",
-      "date",
-      "date,",
-      "day",
-      "events",
-      "khal",
-      "month",
-      "region",
-      "time",
-      "year"
-    ],
-    "parentLabel": "Date, time & region"
-  },
-  {
     "section": "dateFormat",
     "label": "Date",
     "tabIndex": 1,
@@ -4113,42 +4072,17 @@
     "tabIndex": 1,
     "category": "Date & time",
     "keywords": [
-      "calendar",
       "clock",
       "date",
       "date,",
-      "day",
       "format",
-      "month",
       "region",
       "time",
-      "watch",
-      "year"
+      "watch"
     ],
     "icon": "schedule",
     "parentLabel": "Date, time & region",
-    "description": "Clock format, calendar"
-  },
-  {
-    "section": "defaultTaskCalendarId",
-    "label": "Default task list",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "caldav",
-      "calendar",
-      "clock",
-      "date",
-      "date,",
-      "default",
-      "list",
-      "region",
-      "task",
-      "tasks",
-      "time",
-      "todo"
-    ],
-    "parentLabel": "Date, time & region"
+    "description": "Clock and date format"
   },
   {
     "section": "firstDayOfWeek",
@@ -4259,23 +4193,6 @@
       "seconds",
       "show",
       "time"
-    ],
-    "parentLabel": "Date, time & region"
-  },
-  {
-    "section": "showWeekNumber",
-    "label": "Show week number",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "clock",
-      "date",
-      "date,",
-      "number",
-      "region",
-      "show",
-      "time",
-      "week"
     ],
     "parentLabel": "Date, time & region"
   },
@@ -14901,7 +14818,7 @@
     "section": "localeGeneral",
     "label": "General",
     "tabIndex": 30,
-    "category": "Locale",
+    "category": "Region",
     "keywords": [
       "country",
       "date,",
@@ -14918,7 +14835,7 @@
     "section": "locale",
     "label": "Language",
     "tabIndex": 30,
-    "category": "Locale",
+    "category": "Region",
     "keywords": [
       "country",
       "date,",
@@ -14931,11 +14848,10 @@
   },
   {
     "section": "_tab_30",
-    "label": "Locale",
+    "label": "Region",
     "tabIndex": 30,
-    "category": "Locale",
+    "category": "Region",
     "keywords": [
-      "country",
       "date",
       "date,",
       "language",
@@ -14951,13 +14867,11 @@
     "section": "timeLocale",
     "label": "Time and date",
     "tabIndex": 30,
-    "category": "Locale",
+    "category": "Region",
     "keywords": [
-      "country",
       "date",
       "date,",
       "format",
-      "language",
       "locale",
       "region",
       "time"
@@ -23853,5 +23767,71 @@
     ],
     "parentLabel": "Network",
     "conditionKey": "firewallAvailable"
+  },
+  {
+    "section": "calendarSettings",
+    "label": "Calendar",
+    "tabIndex": 94,
+    "category": "Calendar",
+    "keywords": [
+      "backend",
+      "calendar",
+      "date",
+      "date,",
+      "day",
+      "events",
+      "month",
+      "region",
+      "tasks",
+      "time",
+      "year"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "event"
+  },
+  {
+    "section": "calendarBackend",
+    "label": "Calendar backend",
+    "tabIndex": 94,
+    "category": "Calendar",
+    "keywords": [
+      "backend",
+      "calendar",
+      "daemon",
+      "dankcalendar",
+      "date",
+      "date,",
+      "day",
+      "events",
+      "khal",
+      "month",
+      "region",
+      "time",
+      "year"
+    ],
+    "parentLabel": "Date, time & region"
+  },
+  {
+    "section": "defaultTaskCalendarId",
+    "label": "Default task list",
+    "tabIndex": 94,
+    "category": "Calendar",
+    "keywords": [
+      "caldav",
+      "calendar",
+      "date",
+      "date,",
+      "day",
+      "default",
+      "list",
+      "month",
+      "region",
+      "task",
+      "tasks",
+      "time",
+      "todo",
+      "year"
+    ],
+    "parentLabel": "Date, time & region"
   }
 ]

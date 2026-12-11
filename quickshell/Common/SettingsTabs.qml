@@ -721,7 +721,7 @@ Singleton {
         },
         {
             "id": "date_time_region",
-            "aliases": ["datetime", "region"],
+            "aliases": ["datetime"],
             "text": I18n.tr("Date, time & region"),
             "icon": "schedule",
             "hint": I18n.tr("Clock, weather, locale", "settings sidebar hint for the date, time and region page"),
@@ -731,7 +731,15 @@ Singleton {
                     "text": I18n.tr("Date & time"),
                     "icon": "schedule",
                     "tabIndex": 1,
-                    "hint": I18n.tr("Clock format, calendar")
+                    "hint": I18n.tr("Clock and date format", "settings sidebar hint for the date and time page")
+                },
+                {
+                    "id": "region",
+                    "aliases": ["locale"],
+                    "text": I18n.tr("Region", "settings page name for language, formats and location"),
+                    "icon": "language",
+                    "tabIndex": 30,
+                    "hint": I18n.tr("Language, time and date locale")
                 },
                 {
                     "id": "weather",
@@ -741,11 +749,11 @@ Singleton {
                     "hint": I18n.tr("Forecast and conditions")
                 },
                 {
-                    "id": "locale",
-                    "text": I18n.tr("Locale", "settings page name for language and region"),
-                    "icon": "language",
-                    "tabIndex": 30,
-                    "hint": I18n.tr("Language, time and date locale")
+                    "id": "calendar",
+                    "text": I18n.tr("Calendar"),
+                    "icon": "event",
+                    "tabIndex": 94,
+                    "hint": I18n.tr("Calendar backend, default task list", "settings sidebar hint for the calendar page")
                 }
             ]
         },

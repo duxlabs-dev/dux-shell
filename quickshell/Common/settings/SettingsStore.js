@@ -903,6 +903,18 @@ function migrateToVersion(obj, targetVersion) {
         settings.configVersion = 51;
     }
 
+    if (currentVersion < 52 && targetVersion >= 52) {
+        if (settings.showWeekNumber === true) {
+            const options = isObject(settings.dashOptions) ? Object.assign({}, settings.dashOptions) : {};
+            options.calendar = Object.assign({}, isObject(options.calendar) ? options.calendar : {}, {
+                weekNumbers: true
+            });
+            settings.dashOptions = options;
+        }
+        delete settings.showWeekNumber;
+        settings.configVersion = 52;
+    }
+
     return settings;
 }
 

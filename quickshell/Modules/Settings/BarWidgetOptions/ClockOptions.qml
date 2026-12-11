@@ -136,7 +136,7 @@ Column {
         SettingsNavRow {
             iconName: "schedule"
             title: I18n.tr("Date & time")
-            hint: I18n.tr("Clock format, calendar")
+            hint: SettingsTabs.page("date_time")?.hint ?? ""
             onClicked: keyboard => root.page.parentModal?.navigateTo("date_time", keyboard)
         }
     }

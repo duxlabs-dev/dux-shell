@@ -361,7 +361,7 @@ Card {
                     days.push(I18n.locale().dayName(((qtFirst - 1 + i) % 7) + 1, Locale.ShortFormat));
                 return days;
             }
-            showWeekNumbers: SettingsData.showWeekNumber
+            showWeekNumbers: root.options.weekNumbers === true
             highlightWeekends: root.options.weekends === true
             weekColumnWidth: DashMetrics.weekColumnWidth
             weekNumberFor: date => root.getWeekNumber(date)
