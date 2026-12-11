@@ -450,8 +450,8 @@ Scope {
                 return !!wallpaper && !wallpaper.startsWith("#");
             }
 
-            // niri shows its locked red through every pixel a lock surface leaves transparent.
-            color: isActiveScreen ? Theme.screenOffColor : SettingsData.lockScreenInactiveColor
+            // The compositor's locked background, red on niri, shows through any pixel left transparent.
+            color: isActiveScreen ? Theme.screenOffColor : Theme.withAlpha(SettingsData.lockScreenInactiveColor, 1)
 
             Item {
                 id: scene
