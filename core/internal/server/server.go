@@ -1349,6 +1349,8 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" fcitx5.getGroups                       - List input method groups and the current one")
 		log.Info(" fcitx5.getGroup                        - Get a group's input methods (params: name)")
 		log.Info(" fcitx5.setGroup                        - Replace a group's input methods (params: name, defaultLayout, items)")
+		log.Info(" fcitx5.setCurrentIM                    - Switch the active input method (params: name)")
+		log.Info(" fcitx5.switchGroup                     - Switch the active group (params: name)")
 		log.Info(" fcitx5.addGroup / removeGroup          - Manage groups (params: name)")
 		log.Info(" fcitx5.renameGroup                     - Rename a group (params: name, newName)")
 		log.Info(" fcitx5.availableIMs                    - List installable input methods")

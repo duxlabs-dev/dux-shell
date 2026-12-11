@@ -275,6 +275,10 @@ var DEFAULTS = {
         keyboardLayoutNameShowIcon: false,
         keyboardLayoutNameLabelOverrides: {}
     },
+    input_method_name: {
+        inputMethodNameShortMode: false,
+        inputMethodNameShowIcon: false
+    },
     sysmon: {
         metrics: [
             {

@@ -108,7 +108,7 @@ const scope = vm.createContext({
     },
     request: (...args) => root.request(...args)
 });
-for (const fn of ["displayName", "resolve"])
+for (const fn of ["displayName", "shortName", "resolve"])
     vm.runInContext(extract(fn), scope);
 
 const resolveWith = (result, error) => {
@@ -174,4 +174,11 @@ test("fcitx5: a failed or empty query leaves the last known name alone", () => {
     assert.equal(root.currentIM, "pinyin");
     resolveWith({ name: "  " }, "");
     assert.equal(root.currentIM, "pinyin");
+});
+
+test("fcitx5: the short name drops the keyboard- prefix only", () => {
+    assert.equal(scope.shortName("keyboard-us-intl"), "us-intl");
+    assert.equal(scope.shortName("keyboard-us"), "us");
+    assert.equal(scope.shortName("hangul"), "hangul");
+    assert.equal(scope.shortName(""), "");
 });

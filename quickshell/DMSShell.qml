@@ -1198,6 +1198,29 @@ Item {
     }
 
     LazyLoader {
+        id: inputMethodPopoutLoader
+
+        active: false
+        source: "Modules/DBar/Popouts/InputMethodPopout.qml"
+
+        Component.onCompleted: {
+            PopoutService.inputMethodPopoutLoader = inputMethodPopoutLoader;
+        }
+        onItemChanged: {
+            if (!item)
+                return;
+            PopoutService.inputMethodPopout = item;
+        }
+    }
+
+    Connections {
+        target: inputMethodPopoutLoader.item
+        function onPopoutClosed() {
+            PopoutService.unloadInputMethodPopout();
+        }
+    }
+
+    LazyLoader {
         id: switchUserModalLoader
 
         active: false

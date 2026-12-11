@@ -13149,6 +13149,14 @@
     "optionFile": "SystemMonitorOptions.qml"
   },
   {
+    "section": "barWidgetOption:InputMethodOptions.qml:1",
+    "label": "Short name",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "InputMethodOptions.qml"
+  },
+  {
     "section": "barWidgetOption:AppsDockOptions.qml:11",
     "label": "Show",
     "tabIndex": 22,
@@ -13219,6 +13227,14 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "FocusedWindowOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:InputMethodOptions.qml:2",
+    "label": "Show icon",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "InputMethodOptions.qml"
   },
   {
     "section": "barWidgetOption:KeyboardLayoutOptions.qml:2",
