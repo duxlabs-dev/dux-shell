@@ -320,7 +320,7 @@ Singleton {
     property int firstDayOfWeek: Spec.SPEC.firstDayOfWeek.def
     readonly property int weekStart: firstDayOfWeek >= 0 && firstDayOfWeek < 7 ? firstDayOfWeek : formatLocale().firstDayOfWeek % 7
     // The calendar card's week column widens the whole dash.
-    readonly property bool showWeekNumber: dashCards.some(c => c?.id === "calendar") && dashOptions?.calendar?.weekNumbers === true
+    readonly property bool showWeekNumber: Array.isArray(dashCards) && dashCards.some(c => c?.id === "calendar") && dashOptions?.calendar?.weekNumbers === true
     property string calendarBackend: Spec.SPEC.calendarBackend.def
     property string defaultTaskCalendarId: Spec.SPEC.defaultTaskCalendarId.def
     property bool audioShowStreamDevices: Spec.SPEC.audioShowStreamDevices.def

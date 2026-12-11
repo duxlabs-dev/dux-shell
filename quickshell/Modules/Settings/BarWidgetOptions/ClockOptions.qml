@@ -118,7 +118,7 @@ Column {
             resetStore: root.page
             resetKeys: ["clockClickAction"]
             text: I18n.tr("Click action", "clock widget option: what clicking the clock opens")
-            options: [I18n.tr("Dashboard"), I18n.tr("Date & time"), I18n.tr("Custom command"), I18n.tr("None", "bar click action")]
+            options: [I18n.tr("Dashboard"), I18n.tr("Region", "settings page name for language, formats and location"), I18n.tr("Custom command"), I18n.tr("None", "bar click action")]
             currentValue: options[actions.indexOf(root.page.value("clockClickAction"))] ?? options[0]
             onValueChanged: value => root.page.set("clockClickAction", actions[options.indexOf(value)] ?? "dash")
         }

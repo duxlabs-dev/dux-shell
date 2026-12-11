@@ -162,6 +162,8 @@ Item {
                     tags: ["temperature", "celsius", "fahrenheit", "units", "imperial", "metric", "weather"]
                     settingKey: "temperatureUnit"
                     text: I18n.tr("Temperature")
+                    description: SettingsData.isManaged("useFahrenheit") ? I18n.tr("Managed by administrator policy", "settings note: the administrator lock policy sets this value") : ""
+                    enabled: !SettingsData.isManaged("useFahrenheit")
                     options: [root._defaultLabel, "°C", "°F"]
                     currentValue: options[units.indexOf(SettingsData.temperatureUnit)] ?? options[0]
                     onValueChanged: value => SettingsData.set("temperatureUnit", units[options.indexOf(value)] ?? "auto")

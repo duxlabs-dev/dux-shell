@@ -29,19 +29,11 @@ Item {
         return "UTC" + sign + String(Math.floor(abs / 60)).padStart(2, "0") + ":" + String(abs % 60).padStart(2, "0");
     }
 
-    Component.onCompleted: {
-        TimeDateService.refCount++;
-        TimeDateService.loadTimezones();
-    }
+    Component.onCompleted: TimeDateService.refCount++
     Component.onDestruction: TimeDateService.refCount--
 
-    Connections {
-        target: TimeDateService
-
-        function onAvailableChanged() {
-            TimeDateService.loadTimezones();
-        }
-    }
+    readonly property bool timedateAvailable: TimeDateService.available
+    onTimedateAvailableChanged: TimeDateService.loadTimezones()
 
     property bool pickerOpen: false
 
