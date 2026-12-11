@@ -520,12 +520,17 @@ Item {
                         }
                     }
 
-                    DLoadingIndicator {
+                    Loader {
+                        id: morphIndicator
+
+                        readonly property real indicatorSize: parent.width
+
                         anchors.centerIn: parent
-                        size: parent.width
-                        contained: true
-                        visible: root.morph && root.authenticating
-                        running: visible
+                        active: root.morph && root.authenticating
+                        sourceComponent: DLoadingIndicator {
+                            size: morphIndicator.indicatorSize
+                            contained: true
+                        }
                     }
 
                     DIcon {
@@ -1131,13 +1136,14 @@ Item {
                         }
                     }
 
-                    DLoadingIndicator {
+                    Loader {
                         anchors.centerIn: parent
-                        size: Theme.iconSize
-                        contained: root.style === "expressive"
-                        color: root.style === "expressive" ? Theme.onPrimaryContainer : root.accentColor
-                        visible: (root.pam?.authBusy ?? false) && !root.unlocking
-                        running: visible
+                        active: (root.pam?.authBusy ?? false) && !root.unlocking
+                        sourceComponent: DLoadingIndicator {
+                            size: Theme.iconSize
+                            contained: root.style === "expressive"
+                            color: root.style === "expressive" ? Theme.onPrimaryContainer : root.accentColor
+                        }
                     }
                 }
 
