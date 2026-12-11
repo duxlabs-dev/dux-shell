@@ -208,6 +208,7 @@ Scope {
                         anchors.fill: parent
                         enabled: win.isOwner && layer.crop !== null && win.pendingSelection === null
                         drawArea: layer.crop
+                        source: shot
                         tool: "pen"
                     }
                 }

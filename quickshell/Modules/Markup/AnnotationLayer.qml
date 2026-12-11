@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Shapes
+import Quickshell.Widgets
 import qs.Common
 import "MarkupHelpers.js" as Helpers
 
@@ -16,6 +17,9 @@ Item {
     property real viewScale: 1
     // Presses outside this rect fall through to whatever is beneath; null accepts everywhere.
     property var drawArea: null
+    // Image that pixelate and zoom sample, laid out one to one with this layer; without one those tools are hidden.
+    property Item source: null
+    readonly property real pixelRatio: Window.window?.devicePixelRatio ?? Screen.devicePixelRatio
 
     // Undoable state, replaced as a whole so undo/redo are snapshot swaps.
     property var shapes: []
@@ -25,6 +29,8 @@ Item {
     property int revision: 0
     // Revision of the last size edit, so one slider drag or wheel run is one undo step.
     property int sizeEditRevision: -1
+    // Same for a wheel run over one zoom's magnified copy: {revision, index}.
+    property var zoomEdit: null
 
     property var draft: null
     property var textAnchor: null
@@ -125,6 +131,8 @@ Item {
         undoStack = [];
         redoStack = [];
         revision = 0;
+        sizeEditRevision = -1;
+        zoomEdit = null;
     }
 
     function commit(nextShapes, nextCrop) {
@@ -227,6 +235,35 @@ Item {
         return -1;
     }
 
+    function zoomViewIndexAt(p) {
+        for (let i = shapes.length - 1; i >= 0; i--) {
+            const s = shapes[i];
+            if (s.type === "zoom" && s.points.length === 4 && Helpers.inBox(p, s.points[2], s.points[3], 0))
+                return i;
+        }
+        return -1;
+    }
+
+    // Quarter steps from 1x to 5x.
+    function stepZoom(index, step) {
+        const shape = shapes[index];
+        const current = Helpers.zoomFactor(shape);
+        const factor = Math.max(1, Math.min(5, Math.round((current + step * 0.25) * 4) / 4));
+        if (factor === current)
+            return;
+        const next = shapes.slice();
+        next[index] = Helpers.withZoomFactor(shape, factor);
+        if (zoomEdit?.revision === revision && zoomEdit.index === index) {
+            shapes = next;
+            return;
+        }
+        commit(next, crop);
+        zoomEdit = {
+            revision: revision,
+            index: index
+        };
+    }
+
     function eraseAt(p) {
         const i = hitIndexAt(p);
         if (i !== -1)
@@ -273,11 +310,19 @@ Item {
         readonly property bool isText: shape.type === "text"
         readonly property bool isRect: shape.type === "rect"
         readonly property bool isRedact: shape.type === "redact"
-        readonly property real rectX: Math.min(shape.points?.[0]?.x ?? 0, shape.points?.[shape.points?.length - 1]?.x ?? 0)
-        readonly property real rectY: Math.min(shape.points?.[0]?.y ?? 0, shape.points?.[shape.points?.length - 1]?.y ?? 0)
-        readonly property real rectW: Math.abs((shape.points?.[shape.points?.length - 1]?.x ?? 0) - (shape.points?.[0]?.x ?? 0))
-        readonly property real rectH: Math.abs((shape.points?.[shape.points?.length - 1]?.y ?? 0) - (shape.points?.[0]?.y ?? 0))
-        readonly property string svgPath: isText || isRect || isRedact || !shape.points?.length ? "" : root.svgPath(shape)
+        readonly property bool isPixelate: shape.type === "pixelate"
+        readonly property bool isZoom: shape.type === "zoom"
+        readonly property bool isStamp: shape.type === "stamp"
+        readonly property int pointCount: shape.points?.length ?? 0
+        // A placed zoom also holds the corners of its magnified copy.
+        readonly property var p0: shape.points?.[0]
+        readonly property var p1: shape.points?.[isZoom ? 1 : pointCount - 1]
+        readonly property real rectX: Math.min(p0?.x ?? 0, p1?.x ?? 0)
+        readonly property real rectY: Math.min(p0?.y ?? 0, p1?.y ?? 0)
+        readonly property real rectW: Math.abs((p1?.x ?? 0) - (p0?.x ?? 0))
+        readonly property real rectH: Math.abs((p1?.y ?? 0) - (p0?.y ?? 0))
+        readonly property real boxRadius: Math.min((Theme.cornerRadius + (shape.width ?? 1) / 2) / root.viewScale, Math.min(rectW, rectH) / 2)
+        readonly property string svgPath: isText || isRect || isRedact || isPixelate || isStamp || !pointCount ? "" : root.svgPath(shape)
         readonly property real headRounding: Math.max(2, (shape.width ?? 1) * 0.6)
 
         Rectangle {
@@ -289,8 +334,26 @@ Item {
             color: annotation.shape.color ?? "transparent"
         }
 
+        Loader {
+            active: annotation.isPixelate && root.source !== null && annotation.rectW >= 1 && annotation.rectH >= 1
+            x: annotation.rectX
+            y: annotation.rectY
+            width: annotation.rectW
+            height: annotation.rectH
+
+            // One texel per block, drawn back unfiltered.
+            sourceComponent: ShaderEffectSource {
+                readonly property real block: Math.max(6 / root.viewScale, (annotation.shape.width ?? 1) * 3)
+
+                sourceItem: root.source
+                sourceRect: Qt.rect(annotation.rectX, annotation.rectY, annotation.rectW, annotation.rectH)
+                textureSize: Qt.size(Math.max(1, Math.ceil(annotation.rectW / block)), Math.max(1, Math.ceil(annotation.rectH / block)))
+                smooth: false
+            }
+        }
+
         Rectangle {
-            visible: annotation.isRect && (annotation.shape.points?.length ?? 0) >= 2
+            visible: (annotation.isRect || annotation.isZoom) && annotation.pointCount >= 2
             x: annotation.rectX
             y: annotation.rectY
             width: annotation.rectW
@@ -298,12 +361,12 @@ Item {
             color: "transparent"
             border.color: annotation.shape.color ?? "transparent"
             border.width: annotation.shape.width ?? 1
-            radius: Math.min((Theme.cornerRadius + (annotation.shape.width ?? 1) / 2) / root.viewScale, Math.min(width, height) / 2)
+            radius: annotation.boxRadius
         }
 
         Shape {
             anchors.fill: parent
-            visible: !annotation.isText && !annotation.isRect && !annotation.isRedact
+            visible: annotation.svgPath !== ""
             preferredRendererType: Shape.CurveRenderer
             opacity: annotation.shape.type === "highlighter" ? 0.4 : 1
 
@@ -329,6 +392,53 @@ Item {
                 PathPolyline {
                     path: annotation.shape.type === "arrow" ? root.arrowHead(annotation.shape) : []
                 }
+            }
+        }
+
+        Loader {
+            readonly property var v0: annotation.shape.points?.[2]
+            readonly property var v1: annotation.shape.points?.[3]
+
+            active: annotation.isZoom && annotation.pointCount === 4 && root.source !== null && annotation.rectW >= 1 && annotation.rectH >= 1
+            x: Math.min(v0?.x ?? 0, v1?.x ?? 0)
+            y: Math.min(v0?.y ?? 0, v1?.y ?? 0)
+            width: Math.abs((v1?.x ?? 0) - (v0?.x ?? 0))
+            height: Math.abs((v1?.y ?? 0) - (v0?.y ?? 0))
+
+            sourceComponent: ClippingRectangle {
+                color: "transparent"
+                radius: Math.min((Theme.cornerRadius + (annotation.shape.width ?? 1) / 2) / root.viewScale, Math.min(width, height) / 2)
+                border.color: annotation.shape.color ?? "transparent"
+                border.width: annotation.shape.width ?? 1
+                contentUnderBorder: true
+
+                ShaderEffectSource {
+                    anchors.fill: parent
+                    sourceItem: root.source
+                    sourceRect: Qt.rect(annotation.rectX, annotation.rectY, annotation.rectW, annotation.rectH)
+                    textureSize: Qt.size(Math.ceil(width * root.viewScale * root.pixelRatio), Math.ceil(height * root.viewScale * root.pixelRatio))
+                }
+            }
+        }
+
+        Rectangle {
+            readonly property real r: Helpers.stampRadius(annotation.shape, root.viewScale)
+
+            visible: annotation.isStamp && annotation.pointCount > 0
+            x: (annotation.p0?.x ?? 0) - r
+            y: (annotation.p0?.y ?? 0) - r
+            width: r * 2
+            height: r * 2
+            radius: r
+            color: annotation.shape.color ?? "transparent"
+
+            Text {
+                anchors.centerIn: parent
+                text: annotation.shape.number ?? ""
+                color: annotation.isStamp ? Theme.readableOnContainer(Qt.color(annotation.shape.color)) : "transparent"
+                font.family: Theme.fontFamily
+                font.pixelSize: parent.r * (text.length > 1 ? 0.95 : 1.15)
+                font.weight: Font.Bold
             }
         }
 
@@ -481,6 +591,14 @@ Item {
         property point start
         property var dragStartShape: null
         property bool draggingShape: false
+        // Moves only the magnified copy of a zoom.
+        property bool draggingView: false
+
+        function startDrag(shape, p) {
+            draggingShape = true;
+            dragStartShape = shape;
+            draggingView = shape.type === "zoom" && shape.points.length === 4 && Helpers.inBox(p, shape.points[2], shape.points[3], 0);
+        }
 
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.BackButton | Qt.ForwardButton
@@ -496,8 +614,13 @@ Item {
             if (wheel.angleDelta.y === 0 || root.moving)
                 return;
             const step = wheel.angleDelta.y > 0 ? 1 : -1;
-            root.changeStrokeSize(step);
+            const zoomIndex = root.draft ? -1 : root.zoomViewIndexAt(p);
             wheel.accepted = true;
+            if (zoomIndex !== -1) {
+                root.stepZoom(zoomIndex, step);
+                return;
+            }
+            root.changeStrokeSize(step);
         }
 
         cursorShape: {
@@ -534,17 +657,14 @@ Item {
                     const onBox = selBox && p.x >= selBox.x && p.x <= selBox.x + selBox.width && p.y >= selBox.y && p.y <= selBox.y + selBox.height;
                     const hitIdx = root.hitIndexAt(p);
                     if (hitIdx === root.selectedIndex || (hitIdx === -1 && onBox)) {
-                        draggingShape = true;
-                        dragStartShape = root.shapes[root.selectedIndex];
+                        startDrag(root.shapes[root.selectedIndex], p);
                         return;
                     }
                 }
                 const hit = root.hitIndexAt(p);
                 root.selectedIndex = hit;
-                if (hit !== -1) {
-                    draggingShape = true;
-                    dragStartShape = root.shapes[hit];
-                }
+                if (hit !== -1)
+                    startDrag(root.shapes[hit], p);
                 return;
             }
             switch (root.tool) {
@@ -555,6 +675,15 @@ Item {
                 return;
             case "eraser":
                 root.eraseAt(p);
+                return;
+            case "stamp":
+                root.draft = {
+                    type: "stamp",
+                    color: root.strokeColor.toString(),
+                    width: root.strokeWidth,
+                    number: Helpers.nextStampNumber(root.shapes),
+                    points: [p]
+                };
                 return;
             }
             root.draft = {
@@ -569,7 +698,9 @@ Item {
             let p = Qt.point(mouse.x, mouse.y);
             if (root.tool === "select") {
                 if (draggingShape && root.shapes[root.selectedIndex] === dragStartShape) {
-                    root.moving = root.translateShape(dragStartShape, p.x - start.x, p.y - start.y);
+                    const dx = p.x - start.x;
+                    const dy = p.y - start.y;
+                    root.moving = draggingView ? Helpers.translateZoomView(dragStartShape, dx, dy) : root.translateShape(dragStartShape, dx, dy);
                 }
                 return;
             }
@@ -583,6 +714,14 @@ Item {
             const pts = root.draft.points;
             const first = pts[0];
             const isShift = mouse.modifiers & Qt.ShiftModifier;
+            // Dragging places the stamp.
+            if (root.draft.type === "stamp") {
+                root.draft = Object.assign({}, root.draft, {
+                    width: root.strokeWidth,
+                    points: [p]
+                });
+                return;
+            }
 
             const currentWidth = root.draft.type === "highlighter" ? root.strokeWidth * 4 : root.strokeWidth;
             if (root.draft.type === "pen") {
@@ -610,9 +749,9 @@ Item {
             }
 
             if (isShift) {
-                if (root.draft.type === "arrow" || root.draft.type === "highlighter") {
+                if (root.draft.type === "line" || root.draft.type === "arrow" || root.draft.type === "highlighter") {
                     p = root.snapPointToAngle(p, first);
-                } else if (root.draft.type === "rect" || root.draft.type === "redact") {
+                } else if (Helpers.isBox(root.draft.type)) {
                     p = root.constrainSquarePoint(first, p);
                 }
             }
@@ -626,6 +765,7 @@ Item {
         function endGesture(moved) {
             if (draggingShape) {
                 draggingShape = false;
+                draggingView = false;
                 if (moved)
                     root.commitMove();
                 root.moving = null;
@@ -633,8 +773,20 @@ Item {
             }
             if (!root.draft)
                 return;
-            const shape = root.draft;
+            let shape = root.draft;
             root.draft = null;
+            if (shape.type === "pixelate" || shape.type === "zoom") {
+                const a = shape.points[0];
+                const b = shape.points[shape.points.length - 1];
+                if (Math.abs(b.x - a.x) * root.viewScale < 4 || Math.abs(b.y - a.y) * root.viewScale < 4)
+                    return;
+            }
+            if (shape.type === "zoom") {
+                const area = root.drawArea ?? Qt.rect(0, 0, root.width, root.height);
+                shape = Object.assign({}, shape, {
+                    points: Helpers.zoomPoints(shape.points[0], shape.points[shape.points.length - 1], 2, area, Theme.spacingL / root.viewScale)
+                });
+            }
             root.commit(root.shapes.concat([shape]), root.crop);
         }
 

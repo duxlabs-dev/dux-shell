@@ -8,15 +8,34 @@ function distanceToSegment(p, a, b) {
     return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }
 
+function rectOutline(a, b) {
+    return [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }, a];
+}
+
+function inBox(p, a, b, tolerance) {
+    return p.x >= Math.min(a.x, b.x) - tolerance && p.x <= Math.max(a.x, b.x) + tolerance && p.y >= Math.min(a.y, b.y) - tolerance && p.y <= Math.max(a.y, b.y) + tolerance;
+}
+
+function isBox(type) {
+    return type === "rect" || type === "redact" || type === "pixelate" || type === "zoom";
+}
+
+function stampRadius(shape, viewScale) {
+    return Math.max(10 / (viewScale || 1), (shape.width || 1) * 3.5);
+}
+
+function nextStampNumber(shapes) {
+    return shapes.reduce((n, s) => s.type === "stamp" ? Math.max(n, s.number || 0) : n, 0) + 1;
+}
+
 function outline(shape, viewScale) {
     const pts = shape.points;
     if (!pts)
         return [];
-    if (shape.type === "rect" || shape.type === "redact") {
-        const a = pts[0];
-        const b = pts[pts.length - 1];
-        return [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }, a];
-    }
+    if (shape.type === "zoom" && pts.length === 4)
+        return rectOutline(pts[0], pts[1]).concat(rectOutline(pts[2], pts[3]));
+    if (isBox(shape.type))
+        return rectOutline(pts[0], pts[pts.length - 1]);
     if (shape.type === "arrow") {
         const a = pts[0];
         const b = pts[pts.length - 1];
@@ -60,6 +79,10 @@ function svgPath(shape, viewScale) {
         return "";
     if (shape.type === "pen")
         return smoothSvgPath(shape.points);
+    if (shape.type === "zoom") {
+        const seg = zoomConnector(shape);
+        return seg.length ? `M ${seg[0].x} ${seg[0].y} L ${seg[1].x} ${seg[1].y}` : "";
+    }
     const pts = outline(shape, viewScale);
     if (!pts || pts.length === 0)
         return "";
@@ -71,19 +94,18 @@ function svgPath(shape, viewScale) {
 function hits(shape, p, tolerance, viewScale) {
     if (shape.type === "text")
         return p.x >= shape.x - tolerance && p.x <= shape.x + shape.w + tolerance && p.y >= shape.y - tolerance && p.y <= shape.y + shape.h + tolerance;
-    if (shape.type === "redact") {
-        const pts = shape.points;
-        if (!pts || pts.length < 2)
-            return false;
-        const a = pts[0];
-        const b = pts[pts.length - 1];
-        const minX = Math.min(a.x, b.x) - tolerance;
-        const maxX = Math.max(a.x, b.x) + tolerance;
-        const minY = Math.min(a.y, b.y) - tolerance;
-        const maxY = Math.max(a.y, b.y) + tolerance;
-        return p.x >= minX && p.x <= maxX && p.y >= minY && p.y <= maxY;
+    if (shape.type === "stamp") {
+        const c = shape.points?.[0];
+        return !!c && Math.hypot(p.x - c.x, p.y - c.y) <= stampRadius(shape, viewScale) + tolerance;
     }
-    const pts = outline(shape, viewScale);
+    if (shape.type === "redact" || shape.type === "pixelate") {
+        const pts = shape.points;
+        return !!pts && pts.length >= 2 && inBox(p, pts[0], pts[pts.length - 1], tolerance);
+    }
+    const isZoomed = shape.type === "zoom" && shape.points?.length === 4;
+    if (isZoomed && inBox(p, shape.points[2], shape.points[3], tolerance))
+        return true;
+    const pts = isZoomed ? rectOutline(shape.points[0], shape.points[1]) : outline(shape, viewScale);
     const reach = (shape.width || 1) / 2 + tolerance;
     for (let i = 1; i < pts.length; i++) {
         if (distanceToSegment(p, pts[i - 1], pts[i]) <= reach)
@@ -104,6 +126,13 @@ function shapeBounds(shape, viewScale, defaultFontSize) {
             width: (shape.w || 0) + pad * 2,
             height: (shape.h || (shape.size || defaultFontSize || 16)) + pad * 2
         };
+    }
+    if (shape.type === "stamp") {
+        const c = shape.points?.[0];
+        if (!c)
+            return null;
+        const r = stampRadius(shape, scale) + 4 / scale;
+        return { x: c.x - r, y: c.y - r, width: r * 2, height: r * 2 };
     }
     const pts = outline(shape, scale);
     if (!pts || pts.length === 0)
@@ -173,7 +202,8 @@ function resizeShape(shape, origBox, newBox, defaultFontSize) {
     });
 
     return Object.assign({}, shape, {
-        points: newPts
+        points: newPts,
+        width: shape.type === "stamp" ? (shape.width || 1) * Math.min(scaleX, scaleY) : shape.width
     });
 }
 
@@ -231,4 +261,70 @@ function normalizedRect(a, b, boundaryWidth, boundaryHeight) {
     const x2 = boundaryWidth ? Math.min(boundaryWidth, Math.max(a.x, b.x)) : Math.max(a.x, b.x);
     const y2 = boundaryHeight ? Math.min(boundaryHeight, Math.max(a.y, b.y)) : Math.max(a.y, b.y);
     return { x: x1, y: y1, width: Math.max(0, x2 - x1), height: Math.max(0, y2 - y1) };
+}
+
+// Places the magnified copy of the a-b region diagonally beside it, toward the middle of area.
+function zoomPoints(a, b, maxFactor, area, margin) {
+    const x1 = Math.min(a.x, b.x);
+    const y1 = Math.min(a.y, b.y);
+    const x2 = Math.max(a.x, b.x);
+    const y2 = Math.max(a.y, b.y);
+    const factor = Math.max(1, Math.min(maxFactor, (area.width - margin * 2) / (x2 - x1), (area.height - margin * 2) / (y2 - y1)));
+    const w = (x2 - x1) * factor;
+    const h = (y2 - y1) * factor;
+    let x = area.x + area.width / 2 >= (x1 + x2) / 2 ? x2 + margin : x1 - w - margin;
+    let y = area.y + area.height / 2 >= (y1 + y2) / 2 ? y2 + margin : y1 - h - margin;
+    x = Math.max(area.x + margin, Math.min(x, area.x + area.width - w - margin));
+    y = Math.max(area.y + margin, Math.min(y, area.y + area.height - h - margin));
+    return [{ x: x1, y: y1 }, { x: x2, y: y2 }, { x: x, y: y }, { x: x + w, y: y + h }];
+}
+
+function translateZoomView(shape, dx, dy) {
+    if (shape?.type !== "zoom" || shape.points?.length !== 4)
+        return shape;
+    const pts = shape.points;
+    return Object.assign({}, shape, {
+        points: [pts[0], pts[1], { x: pts[2].x + dx, y: pts[2].y + dy }, { x: pts[3].x + dx, y: pts[3].y + dy }]
+    });
+}
+
+function zoomFactor(shape) {
+    const pts = shape.points;
+    const sourceWidth = Math.abs(pts[1].x - pts[0].x);
+    return sourceWidth > 0 ? Math.abs(pts[3].x - pts[2].x) / sourceWidth : 1;
+}
+
+// Rescales the magnified copy about its center.
+function withZoomFactor(shape, factor) {
+    const pts = shape.points;
+    const cx = (pts[2].x + pts[3].x) / 2;
+    const cy = (pts[2].y + pts[3].y) / 2;
+    const halfW = Math.abs(pts[1].x - pts[0].x) * factor / 2;
+    const halfH = Math.abs(pts[1].y - pts[0].y) * factor / 2;
+    return Object.assign({}, shape, {
+        points: [pts[0], pts[1], { x: cx - halfW, y: cy - halfH }, { x: cx + halfW, y: cy + halfH }]
+    });
+}
+
+function boxEdgeToward(c, halfW, halfH, dx, dy) {
+    const t = Math.min(dx ? halfW / Math.abs(dx) : Infinity, dy ? halfH / Math.abs(dy) : Infinity);
+    return { x: c.x + dx * t, y: c.y + dy * t };
+}
+
+// Joins the facing edges of the source and the magnified copy; empty while they overlap.
+function zoomConnector(shape) {
+    const pts = shape.points;
+    if (!pts || pts.length !== 4)
+        return [];
+    const s = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    const v = { x: (pts[2].x + pts[3].x) / 2, y: (pts[2].y + pts[3].y) / 2 };
+    const dx = v.x - s.x;
+    const dy = v.y - s.y;
+    if (!dx && !dy)
+        return [];
+    const from = boxEdgeToward(s, Math.abs(pts[1].x - pts[0].x) / 2, Math.abs(pts[1].y - pts[0].y) / 2, dx, dy);
+    const to = boxEdgeToward(v, Math.abs(pts[3].x - pts[2].x) / 2, Math.abs(pts[3].y - pts[2].y) / 2, -dx, -dy);
+    if ((to.x - from.x) * dx + (to.y - from.y) * dy <= 0)
+        return [];
+    return [from, to];
 }
