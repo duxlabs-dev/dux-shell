@@ -962,7 +962,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		}, mgr.GetState)
 	}
 
-	if shouldSubscribe("timedate") && timedateManager != nil {
+	if slices.Contains(services, "timedate") && timedateManager != nil {
 		mgr := timedateManager
 		id := clientID + "-timedate"
 		source := mgr.Subscribe(id)
@@ -971,7 +971,7 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		}, mgr.GetState)
 	}
 
-	if shouldSubscribe("locale") && localeManager != nil {
+	if slices.Contains(services, "locale") && localeManager != nil {
 		mgr := localeManager
 		id := clientID + "-locale"
 		source := mgr.Subscribe(id)

@@ -79,6 +79,8 @@ Singleton {
     signal sysupdateStateUpdate(var data)
     signal tailscaleStateUpdate(var data)
     signal firewallStateUpdate(var data)
+    signal timedateStateUpdate(var data)
+    signal localeStateUpdate(var data)
     signal wellbeingStateUpdate(var data)
     signal globalShortcutsStateUpdate(var data)
     signal filesEvent(var data)
@@ -241,7 +243,7 @@ Singleton {
     }
 
     // The server leaves these out of "all", so they must be named.
-    readonly property var explicitSubscriptions: ["mpris.command", "firewall"]
+    readonly property var explicitSubscriptions: ["mpris.command", "firewall", "timedate", "locale"]
 
     function addSubscription(service) {
         if (activeSubscriptions.includes(service))
@@ -384,6 +386,10 @@ Singleton {
             tailscaleStateUpdate(data);
         } else if (service === "firewall") {
             firewallStateUpdate(data);
+        } else if (service === "timedate") {
+            timedateStateUpdate(data);
+        } else if (service === "locale") {
+            localeStateUpdate(data);
         } else if (service === "wellbeing") {
             wellbeingStateUpdate(data);
         } else if (service === "globalshortcuts") {
