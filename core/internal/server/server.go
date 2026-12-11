@@ -36,6 +36,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/sysupdate"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/tailscale"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/thememode"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/timedate"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/trayrecovery"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wallpaper"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wayland"
@@ -79,6 +80,7 @@ var brightnessManager *brightness.Manager
 var wlrOutputManager *wlroutput.Manager
 var evdevManager *evdev.Manager
 var rfkillManager *rfkill.Manager
+var timedateManager *timedate.Manager
 var clipboardManager *clipboard.Manager
 var dbusManager *serverDbus.Manager
 var wlContext *wlcontext.SharedContext
@@ -432,6 +434,17 @@ func InitializeRfkillManager() error {
 	return nil
 }
 
+func InitializeTimedateManager() error {
+	manager, err := timedate.NewManager()
+	if err != nil {
+		return err
+	}
+	timedateManager = manager
+
+	log.Info("Timedate manager initialized")
+	return nil
+}
+
 func InitializeClipboardManager() error {
 	log.Info("Attempting to initialize clipboard manager...")
 
@@ -643,6 +656,10 @@ func getCapabilities() Capabilities {
 
 	if rfkillManager != nil {
 		caps = append(caps, "rfkill")
+	}
+
+	if timedateManager != nil {
+		caps = append(caps, "timedate")
 	}
 
 	if clipboardManager != nil {
@@ -928,6 +945,15 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		}, mgr.GetState)
 	}
 
+	if shouldSubscribe("timedate") && timedateManager != nil {
+		mgr := timedateManager
+		id := clientID + "-timedate"
+		source := mgr.Subscribe(id)
+		forwardSubscription(&wg, eventChan, stopChan, "timedate", source, func() {
+			mgr.Unsubscribe(id, source)
+		}, mgr.GetState)
+	}
+
 	if shouldSubscribe("clipboard") && clipboardManager != nil {
 		mgr := clipboardManager
 		id := clientID + "-clipboard"
@@ -1082,6 +1108,9 @@ func cleanupManagers() {
 	}
 	if rfkillManager != nil {
 		rfkillManager.Close()
+	}
+	if timedateManager != nil {
+		timedateManager.Close()
 	}
 	if clipboardManager != nil {
 		clipboardManager.Close()
@@ -1628,6 +1657,14 @@ func (s *Server) Serve(printDocs bool) error {
 	go func() {
 		if err := InitializeRfkillManager(); err != nil {
 			log.Debugf("Rfkill manager unavailable: %v", err)
+		} else {
+			notifyCapabilityChange()
+		}
+	}()
+
+	go func() {
+		if err := InitializeTimedateManager(); err != nil {
+			log.Debugf("Timedate manager unavailable: %v", err)
 		} else {
 			notifyCapabilityChange()
 		}
