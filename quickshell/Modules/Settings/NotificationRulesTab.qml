@@ -279,7 +279,7 @@ Item {
 
                 SettingsRow {
                     visible: root.mutedRules.length === 0
-                    subtitle: I18n.tr("No apps muted. Use the mute button on a notification to add one here.")
+                    subtitle: I18n.tr("No apps muted. Use Mute Popups in a notification's ⋯ menu to add one here.")
                 }
 
                 Repeater {
@@ -312,7 +312,7 @@ Item {
 
                 SettingsRow {
                     visible: root.blockedRules.length === 0
-                    subtitle: I18n.tr("No apps blocked. Use the block button on a notification to add one here.")
+                    subtitle: I18n.tr("No apps blocked. Use Block in a notification's ⋯ menu to add one here.")
                 }
 
                 Repeater {
