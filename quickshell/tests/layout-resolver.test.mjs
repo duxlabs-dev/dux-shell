@@ -160,6 +160,12 @@ test("popup triggers preserve each edge and connected gap policy", () => {
     assert.equal(resolver.popupTrigger({ x: 20, y: 30 }, screens[0], 40, 24, 4, 0, config, null, true).y, 40);
 });
 
+test("a negative bottomGap pulls popup triggers in without crossing the bar", () => {
+    const trigger = (bottomGap, position) => resolver.popupTrigger({ x: 20, y: 30 }, screens[0], 40, 24, 4, position, { bottomGap, popupGapsAuto: false, popupGapsManual: 6 }, null, false).y;
+    assert.deepEqual([trigger(-4, 0), trigger(-4, 1)], [46, 1034]);
+    assert.deepEqual([trigger(-20, 0), trigger(-20, 1)], [44, 1036]);
+});
+
 test("painted wings keep rows apart and only the final wing extends past reservation", () => {
     const layout = resolve([bar("outer", 0, { gothCornersEnabled: true }), bar("inner", 0, { gothCornersEnabled: true })]);
     assert.deepEqual(plain(layout.instances.map(instance => instance.rowOffset)), [0, 56]);
