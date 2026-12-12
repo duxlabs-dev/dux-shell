@@ -25,6 +25,7 @@ Item {
     readonly property bool popupGapsFramed: SettingsData.barUsesConnectedFrameStyle(bar.selectedBarConfig) && !(bar.selectedBarConfig?.useOverlayLayer ?? false)
     readonly property bool popupGapsZeroed: popupGapsFramed || SettingsData.barConnectsPopouts(bar.selectedBarConfig)
     readonly property bool selectedBarHasNotch: !bar.selectedBarIsIsland && (bar.selectedBarConfig?.position ?? SettingsData.Position.Top) === SettingsData.Position.Top && bar.selectedBarScreens.some(screen => NotchGeometry.cutout(DMSService.deviceCompatible, screen.width, screen.height, CompositorService.getScreenScale(screen)) !== null)
+    readonly property bool islandOverviewSettingsAvailable: CompositorService.supportsNativeOverview && !bar.selectedBarFrameStyled
     readonly property int placementIndex: !bar.islandSetting("islandFloating") ? 0 : (bar.islandSetting("islandPlacement") === "free" ? 2 : 1)
 
     function setBarScreenPreferences(barId, prefs) {
@@ -268,7 +269,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: (bar.selectedBarConfig?.enabled ?? false) && (!bar.selectedBarIsIsland || dankBarTab.selectedIslandOverlay)
+            when: (bar.selectedBarConfig?.enabled ?? false) && (!bar.selectedBarIsIsland || dankBarTab.selectedIslandOverlay || dankBarTab.islandOverviewSettingsAvailable)
 
             SettingsCard {
                 iconName: "visibility"
@@ -339,7 +340,7 @@ Item {
                 SettingsToggleRow {
                     settingKey: "barOpenOnOverview"
                     tags: ["bar", "overview", "niri", "show"]
-                    visible: CompositorService.supportsNativeOverview && !bar.islandOwnsSelectedBarTop && !bar.selectedBarFrameStyled
+                    visible: CompositorService.supportsNativeOverview && !bar.selectedBarFrameStyled && !bar.islandShadowsSelectedBar
                     text: I18n.tr("Show on overview")
                     checked: bar.selectedBarConfig?.openOnOverview ?? false
                     onToggled: toggled => SettingsData.updateBarConfig(bar.selectedBarId, {
