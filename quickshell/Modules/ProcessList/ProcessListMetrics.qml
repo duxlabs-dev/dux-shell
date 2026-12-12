@@ -298,8 +298,6 @@ Singleton {
             return I18n.tr("Disk read", "disk read rate");
         case "diskWrite":
             return I18n.tr("Disk write", "disk write rate");
-        case "connections":
-            return I18n.tr("Connections", "process column: number of open internet connections");
         case "netRx":
             return I18n.tr("Download", "process column: network download rate");
         case "netTx":
