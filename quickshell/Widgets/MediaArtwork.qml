@@ -17,20 +17,21 @@ Item {
     readonly property real renderScale: Window.window?.devicePixelRatio ?? Screen.devicePixelRatio
     property int artPixelSize: 1
     readonly property bool hasRenderedImage: artwork.status === Image.Ready || (artwork.status === Image.Loading && artwork.implicitWidth > 0)
+    readonly property bool showPlaceholder: !hasRenderedImage && (root.artUrl === "" || artwork.status === Image.Error)
     readonly property real aspectRatio: hasRenderedImage && artwork.implicitWidth > 0 && artwork.implicitHeight > 0 ? artwork.implicitWidth / artwork.implicitHeight : 1
 
     Binding {
         target: root
         property: "artPixelSize"
         value: Math.max(1, Math.round(Math.max(root.width, root.height) * root.renderScale))
-        when: !root.freezePixelSize && root.width > 0
+        when: !root.freezePixelSize && root.width > 0 && artwork.status !== Image.Loading
         restoreMode: Binding.RestoreNone
     }
 
     ClippingRectangle {
         anchors.fill: parent
         radius: root.cornerRadius
-        color: root.fillMode === Image.PreserveAspectFit && root.hasRenderedImage ? "transparent" : Theme.primaryContainer
+        color: root.showPlaceholder ? Theme.primaryContainer : "transparent"
         antialiasing: true
 
         DIcon {
@@ -38,7 +39,7 @@ Item {
             name: "music_note"
             size: root.placeholderIconSize
             color: Theme.accentOnPrimaryContainer
-            visible: !root.hasRenderedImage
+            visible: root.showPlaceholder
         }
 
         Image {
