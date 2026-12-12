@@ -17960,6 +17960,27 @@
     "conditionKey": "isNiri"
   },
   {
+    "section": "touchscreenMapToOutput",
+    "label": "Map to output",
+    "tabIndex": 44,
+    "category": "Mouse & touchpad",
+    "keywords": [
+      "display",
+      "finger",
+      "input",
+      "map",
+      "monitor",
+      "mouse",
+      "output",
+      "screen",
+      "touch",
+      "touchpad",
+      "touchscreen"
+    ],
+    "parentLabel": "Input",
+    "conditionKey": "pointerCapable"
+  },
+  {
     "section": "mouseMiddleEmulation",
     "label": "Middle click emulation",
     "tabIndex": 44,
@@ -18302,6 +18323,24 @@
     ],
     "parentLabel": "Input",
     "icon": "trackpad_input_2",
+    "conditionKey": "inputCapable"
+  },
+  {
+    "section": "touchscreenSettings",
+    "label": "Touchscreen",
+    "tabIndex": 44,
+    "category": "Mouse & touchpad",
+    "keywords": [
+      "finger",
+      "input",
+      "mouse",
+      "screen",
+      "touch",
+      "touchpad",
+      "touchscreen"
+    ],
+    "parentLabel": "Input",
+    "icon": "touch_app",
     "conditionKey": "inputCapable"
   },
   {

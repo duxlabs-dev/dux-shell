@@ -982,6 +982,8 @@ hl.layer_rule({
         lines.push(...luaTable("touchpad", touchpad));
         if (!s.hyprlandTabletEnabled && hyprSupports("input:tablet:enabled"))
             lines.push(...luaTable("tablet", ["enabled = false,"]));
+        if (s.touchscreenMapToOutput && hyprSupports("input:touchdevice:output"))
+            lines.push(...luaTable("touchdevice", [`output = ${luaString(s.touchscreenMapToOutput)},`]));
 
         // Unconfigured keyboard keeps the user's own kb_* keys and XKB_DEFAULT_LAYOUT
         const keyboardConfigured = s.keyboardKeymapFile || s.keyboardLayouts || s.keyboardVariants || s.keyboardModel || s.keyboardOptions || s.keyboardRepeatDelay > 0 || s.keyboardRepeatRate > 0 || s.keyboardNumlock;
