@@ -479,6 +479,16 @@ Item {
             }
         })(), dpr)
 
+    readonly property var dismissWindows: otherScreens.windows
+
+    DOtherScreensDismiss {
+        id: otherScreens
+        hostScreen: root.effectiveScreen
+        layer: root.effectiveModalLayer
+        active: root.closeOnBackgroundClick && root.shouldBeVisible && !root.dragPassthrough
+        onBackgroundClicked: root.backgroundClicked()
+    }
+
     PanelWindow {
         id: contentWindow
         visible: false

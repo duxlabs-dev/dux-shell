@@ -2807,11 +2807,19 @@ Singleton {
         return DockConfig.effectiveThickness(config) + frameInset;
     }
 
+    // Distance from the screen edge to the dock's far side when shown.
+    function dockExtentForEdge(screen, side) {
+        const config = dockConfigForScreenEdge(screen, side);
+        if (!config?.enabled)
+            return 0;
+        return Math.max(0, DockConfig.effectiveThickness(config) + (config.mode === "taskbar" || (!config.useOverlayLayer && CompositorService.usesConnectedFrameChromeForScreen(screen)) ? 0 : config.margin + config.bottomGap));
+    }
+
     function dockReservationForEdge(screen, side) {
         const config = dockConfigForScreenEdge(screen, side);
         if (!config?.enabled || config.autoHide || (config.smartAutoHide && CompositorService.supportsSmartDock))
             return 0;
-        return Math.max(0, DockConfig.effectiveThickness(config) + (config.mode === "taskbar" || (!config.useOverlayLayer && CompositorService.usesConnectedFrameChromeForScreen(screen)) ? 0 : config.margin + config.bottomGap));
+        return dockExtentForEdge(screen, side);
     }
 
     function _screensCoveredBy(preferences) {
