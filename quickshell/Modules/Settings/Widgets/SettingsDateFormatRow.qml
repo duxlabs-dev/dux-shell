@@ -14,8 +14,9 @@ SettingsDropdownRow {
     property bool editingCustom: false
     readonly property bool showCustom: editingCustom || DateFormats.isCustom(format)
     readonly property string preview: I18n.tr("Preview: %1", "date format setting description, %1 is the current date formatted").arg(new Date().toLocaleDateString(I18n.locale(), format || defaultFormat))
-    readonly property string customOption: I18n.tr("Custom", "date format option") + "…"
-    readonly property var presetLabels: [I18n.tr("Day date", "date format option"), I18n.tr("Day month date", "date format option"), I18n.tr("Month date", "date format option"), I18n.tr("Numeric (M/D)", "date format option"), I18n.tr("Numeric (D/M)", "date format option"), I18n.tr("Full with year", "date format option"), I18n.tr("ISO date", "date format option"), I18n.tr("Full day & month", "date format option")]
+    readonly property DateFormatLabels labels: DateFormatLabels {}
+    readonly property string customOption: labels.custom
+    readonly property var presetLabels: labels.presets
 
     signal formatPicked(string format)
 

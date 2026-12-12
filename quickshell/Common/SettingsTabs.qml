@@ -193,6 +193,15 @@ Singleton {
                     "hint": I18n.tr("Options of one widget instance", "settings tab description")
                 },
                 {
+                    "id": "island_clock",
+                    "hidden": true,
+                    "backPage": "dankbar_widgets",
+                    "text": I18n.tr("Clock", "island settings: pinned clock row in the home layout"),
+                    "icon": "schedule",
+                    "tabIndex": 95,
+                    "hint": I18n.tr("Current time and date display")
+                },
+                {
                     "id": "dank_dash",
                     "text": I18n.tr("Dashboard", "settings page name for the dank dash popout"),
                     "icon": "space_dashboard",
