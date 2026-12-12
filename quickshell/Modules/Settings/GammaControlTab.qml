@@ -222,7 +222,7 @@ Item {
                 latitude: SessionData.latitude
                 longitude: SessionData.longitude
                 onOverrideToggled: checked => SessionData.set("nightModeLocationOverride", checked)
-                onAutoToggled: checked => SessionData.setNightModeUseIPLocation(checked)
+                onAutoToggled: checked => SessionData.set("nightModeUseIPLocation", checked)
                 onPicked: (name, lat, lon) => SessionData.setNightModeLocation(name, lat, lon)
             }
         }

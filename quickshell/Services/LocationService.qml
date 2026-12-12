@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import qs.Common
 import qs.Services
+import "../Common/Coordinates.js" as Coordinates
 
 Singleton {
     id: root
@@ -19,7 +20,7 @@ Singleton {
     readonly property var weather: SessionData.weatherLocationOverride ? Object.assign({
         "auto": SettingsData.useAutoLocation,
         "name": SettingsData.weatherLocation
-    }, parseCoordinates(SettingsData.weatherCoordinates)) : region
+    }, Coordinates.parse(SettingsData.weatherCoordinates)) : region
     readonly property var nightMode: SessionData.nightModeLocationOverride ? ({
             "auto": SessionData.nightModeUseIPLocation,
             "latitude": SessionData.latitude,
@@ -38,7 +39,7 @@ Singleton {
 
     readonly property bool wantsLocation: (SettingsData.weatherEnabled && weather.auto) || refCount > 0
     readonly property bool locationAvailable: DMSService.isConnected && DMSService.capabilities.includes("location")
-    readonly property bool valid: latitude !== 0 || longitude !== 0
+    readonly property bool valid: Coordinates.isSet(latitude, longitude)
 
     property var latitude: 0.0
     property var longitude: 0.0
@@ -98,24 +99,8 @@ Singleton {
         root.locationChanged(data);
     }
 
-    function parseCoordinates(text) {
-        const parts = String(text ?? "").split(",");
-        const lat = Number(parts[0]);
-        const lon = Number(parts[1]);
-        if (parts.length < 2 || parts[0].trim() === "" || parts[1].trim() === "" || !Number.isFinite(lat) || !Number.isFinite(lon))
-            return {
-                "latitude": 0,
-                "longitude": 0
-            };
-        return {
-            "latitude": lat,
-            "longitude": lon
-        };
-    }
-
-    // A manual location needs both coordinates nonzero.
     function hasLocation(location) {
-        return location.auto || (location.latitude !== 0 && location.longitude !== 0);
+        return location.auto || Coordinates.isSet(location.latitude, location.longitude);
     }
 
     // Pushes a location to a core service with the given method prefix, e.g. "wayland.gamma".

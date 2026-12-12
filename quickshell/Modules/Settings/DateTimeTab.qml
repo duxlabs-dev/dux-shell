@@ -5,6 +5,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 import "../../Common/TimezoneData.js" as TimezoneData
+import "../../Common/DateFormats.js" as DateFormats
 
 Item {
     id: root
@@ -45,7 +46,7 @@ Item {
         onLoaded: item.show(new Date())
 
         sourceComponent: SettingsDatePicker {
-            dayNames: root._dayNames()
+            dayNames: DateFormats.dayNames(I18n.locale())
             weekStart: SettingsData.weekStart
             onRejected: root.pickerOpen = false
             onApplied: value => {
@@ -58,11 +59,6 @@ Item {
     SystemClock {
         id: clock
         precision: SystemClock.Seconds
-    }
-
-    function _dayNames() {
-        // Local noon on Sunday 1 March 2026 onwards; a UTC midnight is the day before west of UTC.
-        return Array(7).fill(0).map((_, i) => new Date(2026, 2, 1 + i, 12, 0, 0).toLocaleDateString(I18n.locale(), "dddd")).map(d => d[0].toUpperCase() + d.slice(1));
     }
 
     SettingsPage {

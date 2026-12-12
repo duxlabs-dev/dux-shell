@@ -105,8 +105,6 @@ Singleton {
     }
 
     function locale() {
-        if (SessionData.locale)
-            return Qt.locale(SessionData.locale);
         return Qt.locale();
     }
 

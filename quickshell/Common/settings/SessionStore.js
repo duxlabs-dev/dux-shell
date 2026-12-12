@@ -1,5 +1,6 @@
 .pragma library
 .import "./SessionSpec.js" as SpecModule
+.import "../Coordinates.js" as Coordinates
 .import "../../DCommon/Common/settings/SpecUtil.js" as Util
 
 function parse(root, jsonObj) {
@@ -165,34 +166,67 @@ function coordinatesNear(aLat, aLon, bLat, bLon) {
     return Math.abs(aLat - bLat) <= 0.01 && Math.abs(aLon - bLon) <= 0.01;
 }
 
+var SEED_SOURCE_KEYS = ["weatherLocation", "weatherCoordinates", "latitude", "longitude", "nightModeUseIPLocation", "nightModeLocationName", "nightModeAutoMode", "themeModeAutoMode"];
+
+function seedSource(session) {
+    var source = {};
+    for (var i = 0; i < SEED_SOURCE_KEYS.length; i++) {
+        var key = SEED_SOURCE_KEYS[i];
+        if (session && session[key] !== undefined)
+            source[key] = session[key];
+    }
+    return source;
+}
+
+function hasCoordinates(location) {
+    return Coordinates.isSet(location.latitude, location.longitude);
+}
+
+function sameLocation(a, b) {
+    if (a.auto || b.auto)
+        return a.auto === b.auto;
+    return hasCoordinates(a) && hasCoordinates(b) && coordinatesNear(a.latitude, a.longitude, b.latitude, b.longitude);
+}
+
+function locationOverride(location, region, autoMode) {
+    if (location === region)
+        return false;
+    if (!location.auto && !hasCoordinates(location))
+        return autoMode === "location";
+    return !sameLocation(location, region);
+}
+
 // Derives the Region location and the three overrides from the weather and night mode keys, which it never changes,
 // so it can run again once useAutoLocation is known.
 function seedLocation(session, useAutoLocation) {
-    var name = session.weatherLocation ?? "New York, NY";
-    var parts = String(session.weatherCoordinates ?? "40.7128,-74.0060").split(",");
-    var lat = Number(parts[0]);
-    var lon = Number(parts[1]);
-    var hasWeatherCoords = parts.length >= 2 && parts[0].trim() !== "" && parts[1].trim() !== "" && Number.isFinite(lat) && Number.isFinite(lon);
+    var coords = Coordinates.parse(session.weatherCoordinates ?? "40.7128,-74.0060");
+    var weather = {
+        auto: useAutoLocation === true,
+        name: session.weatherLocation ?? "New York, NY",
+        latitude: coords.latitude,
+        longitude: coords.longitude
+    };
+    // The v2 migration also treats the New York default as never chosen.
+    var weatherChosen = weather.auto || (session.weatherLocation !== undefined && session.weatherLocation !== "New York, NY") || (session.weatherCoordinates !== undefined && session.weatherCoordinates !== "40.7128,-74.0060");
+    var night = {
+        auto: session.nightModeUseIPLocation === true,
+        name: session.nightModeLocationName ?? "",
+        latitude: Number(session.latitude) || 0,
+        longitude: Number(session.longitude) || 0
+    };
+    var region = weatherChosen || !(night.auto || hasCoordinates(night)) ? weather : night;
 
-    session.regionLocationAuto = useAutoLocation === true;
-    session.regionLocationName = name;
-    session.regionLatitude = hasWeatherCoords ? lat : 0;
-    session.regionLongitude = hasWeatherCoords ? lon : 0;
-    session.weatherLocationOverride = false;
-
-    var nightLat = Number(session.latitude) || 0;
-    var nightLon = Number(session.longitude) || 0;
-    if (session.nightModeUseIPLocation === true)
-        session.nightModeLocationOverride = !session.regionLocationAuto;
-    else if (nightLat !== 0 && nightLon !== 0)
-        session.nightModeLocationOverride = session.regionLocationAuto || !hasWeatherCoords || !coordinatesNear(nightLat, nightLon, lat, lon);
-    else
-        session.nightModeLocationOverride = false;
+    session.regionLocationAuto = region.auto;
+    session.regionLocationName = region.name;
+    session.regionLatitude = region.latitude;
+    session.regionLongitude = region.longitude;
+    session.weatherLocationOverride = locationOverride(weather, region, "location");
+    session.nightModeLocationOverride = locationOverride(night, region, session.nightModeAutoMode);
 
     // The automatic theme shared the night mode location until it got its own override.
-    session.themeModeLocationOverride = session.nightModeLocationOverride;
-    session.themeModeUseIPLocation = session.nightModeUseIPLocation === true;
-    session.themeModeLocationName = session.nightModeLocationName ?? "";
-    session.themeModeLatitude = nightLat;
-    session.themeModeLongitude = nightLon;
+    session.themeModeLocationOverride = locationOverride(night, region, session.themeModeAutoMode);
+    session.themeModeUseIPLocation = night.auto;
+    session.themeModeLocationName = night.name;
+    session.themeModeLatitude = night.latitude;
+    session.themeModeLongitude = night.longitude;
 }

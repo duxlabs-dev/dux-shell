@@ -38,24 +38,10 @@ SettingsDropdownRow {
         active: root.showCustom
         visible: active
 
-        sourceComponent: Column {
-            width: parent?.width ?? 0
-            spacing: Theme.spacingS
-
-            DTextField {
-                width: parent.width
-                outlined: true
-                leftIconName: "calendar_today"
-                labelText: I18n.tr("Format", "noun, time or date format setting label")
-                placeholderText: root.placeholderText
-                text: root.format
-                onTextChanged: {
-                    if (text && text !== root.format)
-                        root.formatPicked(text);
-                }
-            }
-
-            SettingsDateFormatLegend {}
+        sourceComponent: SettingsDateFormatEditor {
+            format: root.format
+            placeholderText: root.placeholderText
+            onFormatPicked: format => root.formatPicked(format)
         }
     }
 }

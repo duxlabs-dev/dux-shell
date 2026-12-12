@@ -3,12 +3,13 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
+import "../../Common/Coordinates.js" as Coordinates
 
 Item {
     id: root
 
     property var parentModal: null
-    readonly property var coordinates: LocationService.parseCoordinates(SettingsData.weatherCoordinates)
+    readonly property var coordinates: Coordinates.parse(SettingsData.weatherCoordinates)
 
     SettingsPage {
         SettingsDeferred {

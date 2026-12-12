@@ -217,20 +217,24 @@ Singleton {
             return;
         }
 
+        const enable = () => DMSService.sendRequest("theme.auto.setEnabled", {
+                "enabled": true
+            }, () => DMSService.sendRequest("theme.auto.trigger", {}));
+
         DMSService.sendRequest("theme.auto.setMode", {
             "mode": "location"
-        });
-
-        if (!LocationService.applyToBackend("theme.auto", LocationService.themeMode)) {
+        }, () => {
+            const sent = LocationService.applyToBackend("theme.auto", LocationService.themeMode, response => {
+                if (response.error)
+                    log.error("Theme automation: Failed to sync location:", response.error);
+                enable();
+            });
+            if (sent)
+                return;
             DMSService.sendRequest("theme.auto.setUseIPLocation", {
                 "use": false
-            });
-        }
-
-        DMSService.sendRequest("theme.auto.setEnabled", {
-            "enabled": true
+            }, enable);
         });
-        DMSService.sendRequest("theme.auto.trigger", {});
     }
 
     function evaluate() {
@@ -258,7 +262,7 @@ Singleton {
 
     function evaluateLocation() {
         const location = LocationService.themeMode;
-        if (!location.auto && location.latitude !== 0.0 && location.longitude !== 0.0) {
+        if (!location.auto && LocationService.hasLocation(location)) {
             const shouldBeLight = calculateIsDaytime(location.latitude, location.longitude);
             if (Theme.isLightMode !== shouldBeLight) {
                 Theme.setLightMode(shouldBeLight, true, true);
