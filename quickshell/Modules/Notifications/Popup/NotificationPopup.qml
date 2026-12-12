@@ -579,6 +579,8 @@ Item {
     readonly property real alignedHeight: renderedAlignedHeight
     onScreenYChanged: if (connectedFrameMode)
         popupChromeGeometryChanged()
+    onScreenShiftXChanged: if (connectedFrameMode)
+        popupChromeGeometryChanged()
     onScreenChanged: if (connectedFrameMode)
         popupChromeGeometryChanged()
     onConnectedFrameModeChanged: popupChromeGeometryChanged()
