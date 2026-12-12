@@ -32,6 +32,7 @@ FocusScope {
     readonly property bool popoverShown: popoverMode && panelMode && (editSession.popoverRequested || editSession.selection !== null)
     readonly property DashEditPanel editPanel: panelLoader.item as DashEditPanel
     readonly property var tab: tabLoader.item
+    readonly property string tabSource: DashRegistry.tabSourceFor(root.entryId)
     readonly property real tabHeight: tab?.implicitHeight ?? 0
     readonly property real contentHeight: DashMetrics.panelHeightFor(entryId, tabHeight)
     readonly property bool tabsShown: root.controller.dashTabsShownFor(root.activityId)
@@ -307,7 +308,7 @@ FocusScope {
                 width: pages.width
                 height: Math.max(pages.height - y, root.tabHeight)
                 active: root.contentStaged
-                asynchronous: true
+                asynchronous: !DashRegistry.builtSources[root.tabSource]
                 visible: status === Loader.Ready
                 sourceComponent: root.tabComponent
                 onActiveFocusChanged: {
@@ -315,6 +316,7 @@ FocusScope {
                         root.controller.dashNavigationFocused = false;
                 }
                 onLoaded: {
+                    DashRegistry.markBuilt(root.tabSource);
                     root.reportHeight();
                     if (root.live)
                         root.focusFace();
