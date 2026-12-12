@@ -10,8 +10,11 @@ Column {
     property var page: null
     property string newTimezoneLabel: ""
     property string searchQuery: ""
+    property string tzSheetMode: "tooltip"
     property int renamingIndex: -1
 
+    readonly property string secondaryTimezone: (root.page?.value("clockSecondaryTimezone") ?? "").trim()
+    readonly property string secondaryTimezoneLabel: (root.page?.value("clockSecondaryTimezoneLabel") ?? "").trim()
     readonly property var tooltipTimezones: root.page?.value("clockTooltipTimezones") ?? []
     readonly property var filteredTimezones: {
         const q = searchQuery.trim().toLowerCase();
@@ -23,14 +26,30 @@ Column {
     width: parent?.width ?? 0
     spacing: Theme.spacingL
 
+    function openTimezoneSheet(mode) {
+        root.tzSheetMode = mode;
+        root.searchQuery = "";
+        root.newTimezoneLabel = mode === "secondary" ? root.secondaryTimezoneLabel : "";
+        tzSheet.opened = true;
+    }
+
     function setTooltipTimezones(list) {
         root.page.set("clockTooltipTimezones", list);
     }
 
-    function addTimezone(timeZone) {
+    function pickTimezone(timeZone) {
         const tz = (timeZone || "").trim();
         if (!tz)
             return;
+        if (root.tzSheetMode === "secondary") {
+            root.page.setMany({
+                "clockSecondaryTimezone": tz,
+                "clockSecondaryTimezoneLabel": newTimezoneLabel.trim()
+            });
+            root.newTimezoneLabel = "";
+            tzSheet.opened = false;
+            return;
+        }
         const updated = tooltipTimezones.slice();
         updated.push({
             "label": newTimezoneLabel.trim(),
@@ -39,6 +58,13 @@ Column {
         setTooltipTimezones(updated);
         root.newTimezoneLabel = "";
         tzSheet.opened = false;
+    }
+
+    function clearSecondaryTimezone() {
+        root.page.setMany({
+            "clockSecondaryTimezone": "",
+            "clockSecondaryTimezoneLabel": ""
+        });
     }
 
     function removeTimezone(index) {
@@ -106,6 +132,44 @@ Column {
             onToggled: checked => root.page.set("clockShowTimezone", checked)
         }
 
+        SettingsRow {
+            resetStore: root.page
+            resetKeys: ["clockSecondaryTimezone", "clockSecondaryTimezoneLabel"]
+            title: I18n.tr("Secondary time zone", "clock widget option: show a second time zone inline next to the local time")
+            subtitle: {
+                if (!root.secondaryTimezone)
+                    return I18n.tr("None", "no secondary time zone selected");
+                return root.secondaryTimezoneLabel ? "%1 (%2)".arg(root.secondaryTimezoneLabel).arg(root.secondaryTimezone) : root.secondaryTimezone;
+            }
+
+            DButton {
+                id: secondaryTzBtn
+                text: root.secondaryTimezone ? I18n.tr("Edit") : I18n.tr("Select")
+                buttonHeight: Theme.buttonHeightXS
+                onClicked: root.openTimezoneSheet("secondary")
+            }
+
+            SettingsDeleteButton {
+                visible: root.secondaryTimezone.length > 0
+                Accessible.name: I18n.tr("Clear")
+                onClicked: root.clearSecondaryTimezone()
+            }
+        }
+
+        SettingsTextFieldRow {
+            readonly property string savedLabel: root.secondaryTimezoneLabel
+
+            resetStore: root.page
+            resetKeys: ["clockSecondaryTimezoneLabel"]
+            text: I18n.tr("Label (optional)", "optional short label for the inline secondary time zone")
+            visible: root.secondaryTimezone.length > 0
+            alwaysFloatLabel: true
+            placeholderText: root.secondaryTimezone === "UTC" ? "UTC" : I18n.tr("Default")
+            value: savedLabel
+            onSavedLabelChanged: value = savedLabel
+            onEditingFinished: value => root.page.set("clockSecondaryTimezoneLabel", value.trim())
+        }
+
         SettingsToggleRow {
             text: I18n.tr("Notification badge", "clock widget option: unread notification count next to the time")
             checked: root.page.value("clockNotificationBadge")
@@ -152,11 +216,7 @@ Column {
             text: I18n.tr("Add")
             iconName: "add"
             buttonHeight: Theme.buttonHeightXS
-            onClicked: {
-                root.searchQuery = "";
-                root.newTimezoneLabel = "";
-                tzSheet.opened = true;
-            }
+            onClicked: root.openTimezoneSheet("tooltip")
         }
 
         SettingsRow {
@@ -246,8 +306,8 @@ Column {
         id: tzSheet
 
         parent: root.page?.parentModal?.dialogHostFor(root.page) ?? root.page?.parentModal ?? root
-        title: I18n.tr("Add time zone", "bottom sheet title for selecting a time zone")
-        returnFocusItem: addTzBtn
+        title: root.tzSheetMode === "secondary" ? I18n.tr("Secondary time zone", "bottom sheet title for selecting an inline secondary time zone") : I18n.tr("Add time zone", "bottom sheet title for selecting a time zone")
+        returnFocusItem: root.tzSheetMode === "secondary" ? secondaryTzBtn : addTzBtn
         initialFocusItem: tzSearchField
         onDismissRequested: opened = false
 
@@ -267,7 +327,7 @@ Column {
                 width: parent.width
                 outlined: true
                 labelText: I18n.tr("Label (optional)", "optional short label for a tooltip time zone")
-                placeholderText: "Tokyo"
+                placeholderText: root.tzSheetMode === "secondary" ? "UTC" : "Tokyo"
                 text: root.newTimezoneLabel
                 onTextChanged: root.newTimezoneLabel = text
             }
@@ -284,7 +344,7 @@ Column {
 
                     width: ListView.view.width
                     height: Theme.listItemHeight
-                    onClicked: root.addTimezone(tzPickItem.modelData.id)
+                    onClicked: root.pickTimezone(tzPickItem.modelData.id)
 
                     StyledText {
                         anchors.left: parent.left
