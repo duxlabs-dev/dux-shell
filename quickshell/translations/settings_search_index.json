@@ -170,6 +170,27 @@
     "tabIndex": -1,
     "page": "dankbar",
     "category": "Bar",
+    "keywords": [
+      "appearance",
+      "bar",
+      "clock",
+      "components",
+      "dashboard",
+      "dot",
+      "general",
+      "layout",
+      "modules",
+      "panel",
+      "position",
+      "settings",
+      "statusbar",
+      "taskbar",
+      "time",
+      "topbar",
+      "watch",
+      "widget",
+      "widgets"
+    ],
     "icon": "toolbar",
     "keywords": [
       "panel",
@@ -4903,27 +4924,6 @@
     "selects": "bar"
   },
   {
-    "section": "islandHomeClockDisplay",
-    "label": "Clock style",
-    "tabIndex": 6,
-    "category": "Appearance",
-    "keywords": [
-      "date",
-      "home",
-      "watch"
-    ],
-    "parentLabel": "Bar",
-    "conditionKey": "islandInteraction",
-    "card": "Home compact",
-    "context": [
-      "clock",
-      "compact",
-      "island",
-      "time"
-    ],
-    "selects": "bar"
-  },
-  {
     "section": "islandCompactColor",
     "label": "Collapsed background",
     "tabIndex": 6,
@@ -9312,7 +9312,7 @@
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:2",
-    "label": "Clock style",
+    "label": "Clock",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
@@ -20664,5 +20664,70 @@
       "year"
     ],
     "parentLabel": "Date, time & region"
+  },
+  {
+    "section": "islandClock",
+    "label": "Clock",
+    "tabIndex": 95,
+    "category": "Clock",
+    "keywords": [
+      "bar",
+      "clock",
+      "compact",
+      "date",
+      "format",
+      "home",
+      "island",
+      "panel",
+      "statusbar",
+      "taskbar",
+      "time",
+      "topbar",
+      "watch"
+    ],
+    "parentLabel": "Bar",
+    "icon": "schedule"
+  },
+  {
+    "section": "islandHomeClockDisplay",
+    "label": "Clock style",
+    "tabIndex": 95,
+    "category": "Clock",
+    "keywords": [
+      "bar",
+      "clock",
+      "compact",
+      "date",
+      "home",
+      "island",
+      "panel",
+      "statusbar",
+      "style",
+      "taskbar",
+      "time",
+      "topbar",
+      "watch"
+    ],
+    "parentLabel": "Bar"
+  },
+  {
+    "section": "islandHomeClockDateFormat",
+    "label": "Date format",
+    "tabIndex": 95,
+    "category": "Clock",
+    "keywords": [
+      "bar",
+      "clock",
+      "date",
+      "format",
+      "island",
+      "panel",
+      "statusbar",
+      "taskbar",
+      "time",
+      "topbar",
+      "watch"
+    ],
+    "parentLabel": "Bar"
   }
 ]

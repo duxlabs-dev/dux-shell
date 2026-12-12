@@ -1143,6 +1143,10 @@ Singleton {
         return value === "time" || value === "date" || value === "both" ? value : "both";
     }
 
+    function islandClockDateFormat(bc) {
+        return islandSetting(bc, "islandHomeClockDateFormat") || getEffectiveDateFormat();
+    }
+
     function islandHomeStatusContent(bc) {
         const value = islandSetting(bc, "islandHomeStatusContent");
         return value === "battery" || value === "connectivity" ? value : "battery";
