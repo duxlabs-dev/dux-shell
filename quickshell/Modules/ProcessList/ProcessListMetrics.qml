@@ -6,12 +6,14 @@ import qs.Common
 import qs.DCommon.Common as DCommon
 import qs.Services
 import qs.Modules.Settings.Widgets
+import "ProcessColumns.js" as ProcessColumns
 import "ProcessIcons.js" as ProcessIcons
 
 Singleton {
     readonly property real rowHeight: Theme.buttonHeightXS + Theme.spacingXS
     readonly property color cardColor: SettingsMetrics.rowColor
     readonly property color cardInsetColor: Theme.foregroundColor(Theme.chipSurfaceNested, true)
+    readonly property real headerTintPadding: Theme.spacingS
     readonly property real headerHeight: Theme.buttonHeightXS + Theme.spacingXS
     readonly property real appIconSize: Theme.iconSizeMedium
     readonly property real expanderWidth: Theme.spacingM
@@ -280,6 +282,28 @@ Singleton {
             parent = memo.byPid.get(parent.ppid);
         }
         return icon;
+    }
+
+    FontMetrics {
+        id: headerMetrics
+        font.pixelSize: Theme.fontSizeSmall
+        font.weight: Theme.fontWeightMedium
+        font.family: DCommon.Style.fontFor("ui")
+    }
+
+    // At least the data width, and room for the header label, the always-reserved sort arrow and the hover tint.
+    readonly property var columnWidths: {
+        const font = headerMetrics.font;
+        const widths = {};
+        for (const c of ProcessColumns.COLUMNS) {
+            const header = Math.ceil(headerMetrics.advanceWidth(columnLabel(c.id))) + Theme.spacingXXS + font.pixelSize + Theme.spacingS + headerTintPadding;
+            widths[c.id] = Math.max(Theme.fontSizeSmall * (c.width ?? 6), header);
+        }
+        return widths;
+    }
+
+    function columnWidth(id) {
+        return columnWidths[id] ?? Theme.fontSizeSmall * 6;
     }
 
     function columnLabel(id) {

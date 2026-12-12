@@ -30,13 +30,9 @@ DListItem {
     signal expansionSettled
 
     readonly property real leadWidth: ProcessListMetrics.expanderWidth + (member ? ProcessListMetrics.appIconSize : 0) + ProcessListMetrics.appIconSize + Theme.spacingS
-    readonly property real cellsWidth: columns.reduce((sum, id) => sum + cellWidth(id) + Theme.spacingXS, 0)
+    readonly property real cellsWidth: columns.reduce((sum, id) => sum + ProcessListMetrics.columnWidth(id) + Theme.spacingXS, 0)
     readonly property bool paused: ProcessActions.isPaused(process)
     readonly property real nameWidth: Math.max(0, cells.width - leadWidth - Theme.spacingXS - cellsWidth - (paused ? Theme.iconSizeSmall + cells.spacing : 0))
-
-    function cellWidth(id) {
-        return Theme.fontSizeSmall * (ProcessColumns.COLUMNS.find(c => c.id === id)?.width ?? 6);
-    }
 
     listView: null
     color: surfaceColor
@@ -159,7 +155,7 @@ DListItem {
                 readonly property bool waiting: absent && DgopService.unlockLoading
                 readonly property bool zero: !cell.absent && ProcessSort.rawValue(cell.modelData, root.process ?? ({})) === 0
 
-                width: root.cellWidth(modelData)
+                width: ProcessListMetrics.columnWidth(modelData)
                 height: root.rowHeight
                 rightPadding: Theme.spacingS
                 verticalAlignment: Text.AlignVCenter
