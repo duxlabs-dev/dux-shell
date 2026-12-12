@@ -51,12 +51,12 @@ DDialog {
 
     actions: [
         DButton {
-            text: I18n.tr("Cancel")
+            text: I18n.tr("Cancel", "button, closes the date and time dialog without changes")
             variant: "text"
             onClicked: root.rejected()
         },
         DButton {
-            text: I18n.tr("Apply")
+            text: I18n.tr("Apply", "verb, button that applies the chosen date and time")
             onClicked: root.apply()
         }
     ]
@@ -67,7 +67,7 @@ DDialog {
         radius: Theme.cornerRadius
         color: Theme.primaryContainer
         Accessible.role: Accessible.Button
-        Accessible.name: I18n.tr("Set time")
+        Accessible.name: I18n.tr("Set time", "accessible name of the button that opens the time picker")
 
         StyledText {
             anchors.centerIn: parent
@@ -94,7 +94,7 @@ DDialog {
 
         DIconButton {
             iconName: "chevron_left"
-            Accessible.name: I18n.tr("Previous month")
+            Accessible.name: I18n.tr("Previous month", "accessible name, date picker arrow button")
             onClicked: root.shiftMonth(-1)
         }
 
@@ -110,7 +110,7 @@ DDialog {
 
         DIconButton {
             iconName: "chevron_right"
-            Accessible.name: I18n.tr("Next month")
+            Accessible.name: I18n.tr("Next month", "accessible name, date picker arrow button")
             onClicked: root.shiftMonth(1)
         }
     }

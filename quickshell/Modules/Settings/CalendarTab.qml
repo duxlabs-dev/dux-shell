@@ -12,7 +12,7 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 tab: "calendar"
-                title: I18n.tr("Calendar")
+                title: I18n.tr("Calendar", "settings section title for calendar backend and tasks")
                 settingKey: "calendarSettings"
                 iconName: "event"
                 tags: ["calendar", "backend", "tasks", "events"]
@@ -41,11 +41,11 @@ Item {
                     visible: CalendarService.isDankActive && _taskLists.length > 0
                     text: I18n.tr("Default task list")
                     readonly property var _taskLists: (CalendarService.calendars || []).filter(c => c.holdsTasks && !c.readOnly && !c.hidden)
-                    readonly property var _labels: [I18n.tr("Auto")].concat(_taskLists.map(c => c.name))
+                    readonly property var _labels: [I18n.tr("Auto", "default task list option, picks automatically")].concat(_taskLists.map(c => c.name))
                     options: _labels
                     currentValue: {
                         const idx = _taskLists.findIndex(c => c.id === SettingsData.defaultTaskCalendarId);
-                        return idx >= 0 ? _labels[idx + 1] : I18n.tr("Auto");
+                        return idx >= 0 ? _labels[idx + 1] : I18n.tr("Auto", "default task list option, picks automatically");
                     }
                     onValueChanged: value => {
                         const idx = _labels.indexOf(value);

@@ -124,7 +124,7 @@ Item {
             SettingsCard {
                 tab: "time"
                 tags: ["time", "timezone", "ntp", "sync", "system"]
-                title: I18n.tr("System")
+                title: I18n.tr("System", "settings section title for system clock settings")
                 settingKey: "timeSystem"
                 iconName: "dns"
                 visible: TimeDateService.available
@@ -135,7 +135,7 @@ Item {
                     tags: ["time", "ntp", "sync", "automatic", "network"]
                     settingKey: "ntp"
                     text: I18n.tr("Set time automatically")
-                    description: TimeDateService.ntpSynchronized ? I18n.tr("Synced with time server") : I18n.tr("Not synced")
+                    description: TimeDateService.ntpSynchronized ? I18n.tr("Synced with time server") : I18n.tr("Not synced", "NTP status, system clock is not synchronized with a time server")
                     checked: TimeDateService.ntp
                     enabled: !TimeDateService.busy
                     onToggled: checked => TimeDateService.setNtp(checked)
@@ -145,7 +145,7 @@ Item {
                     tab: "time"
                     tags: ["time", "timezone", "zone", "region", "city"]
                     settingKey: "timezone"
-                    text: I18n.tr("Time zone")
+                    text: I18n.tr("Time zone", "settings row label, system time zone")
                     enableFuzzySearch: true
                     enabled: !TimeDateService.busy
                     options: TimeDateService.timezones.map(id => root.zoneLabel(id))

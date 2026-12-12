@@ -28,7 +28,7 @@ DesktopWidgetInstanceSettings {
         options: [I18n.tr("Follow region", "date format option: use the Region page's date format"), I18n.tr("Short", "date format option"), I18n.tr("Long", "date format option"), customOption]
         currentValue: {
             if (SettingsData.lockDateFormat)
-                return I18n.tr("Custom") + ": " + SettingsData.lockDateFormat;
+                return I18n.tr("Custom", "date format option") + ": " + SettingsData.lockDateFormat;
             return options[formats.indexOf(root.cfg.format ?? "long")] ?? options[2];
         }
         onValueChanged: value => {
@@ -54,7 +54,7 @@ DesktopWidgetInstanceSettings {
                     width: parent.width
                     outlined: true
                     leftIconName: "calendar_today"
-                    labelText: I18n.tr("Format")
+                    labelText: I18n.tr("Format", "noun, time or date format setting label")
                     placeholderText: I18n.tr("Enter custom lock screen format (e.g., dddd, MMMM d)")
                     text: SettingsData.lockDateFormat
                     onTextChanged: {

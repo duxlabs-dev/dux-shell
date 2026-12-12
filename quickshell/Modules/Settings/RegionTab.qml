@@ -9,7 +9,7 @@ Item {
 
     property var parentModal: null
     readonly property string _systemDefaultLabel: I18n.tr("System default")
-    readonly property string _defaultLabel: I18n.tr("Default")
+    readonly property string _defaultLabel: I18n.tr("Default", "region setting option, use the default")
 
     function _localeDisplayName(localeCode) {
         if (!I18n.presentLocales[localeCode])
@@ -89,7 +89,7 @@ Item {
                 tab: "region"
                 tags: ["location", "city", "coordinates", "auto", "gps", "ip", "weather", "night", "sunrise", "sunset"]
                 settingKey: "regionLocation"
-                title: I18n.tr("Location")
+                title: I18n.tr("Location", "settings section title for weather and night mode location")
                 iconName: "location_on"
 
                 SettingsLocationPicker {
@@ -108,14 +108,14 @@ Item {
                 tab: "region"
                 tags: ["locale", "system", "language", "lang", "lc", "format", "numbers", "currency", "measurement", "paper"]
                 settingKey: "systemLocale"
-                title: I18n.tr("System locale")
+                title: I18n.tr("System locale", "settings section title for the system-wide locale")
                 iconName: "translate"
                 visible: LocaleService.available
 
                 SettingsDropdownRow {
                     tab: "region"
                     tags: ["locale", "system", "language", "lang"]
-                    text: I18n.tr("Language")
+                    text: I18n.tr("Language", "system locale language dropdown label")
                     enableFuzzySearch: true
                     enabled: LocaleService.loaded && !LocaleService.busy
                     options: root._systemLocaleLabels
@@ -128,23 +128,23 @@ Item {
                     model: [
                         {
                             "variable": "LC_TIME",
-                            "label": I18n.tr("Time & dates")
+                            "label": I18n.tr("Time & dates", "locale category label, time and date formats")
                         },
                         {
                             "variable": "LC_NUMERIC",
-                            "label": I18n.tr("Numbers")
+                            "label": I18n.tr("Numbers", "locale category label, number formatting")
                         },
                         {
                             "variable": "LC_MONETARY",
-                            "label": I18n.tr("Currency")
+                            "label": I18n.tr("Currency", "locale category label, currency formatting")
                         },
                         {
                             "variable": "LC_MEASUREMENT",
-                            "label": I18n.tr("Measurement")
+                            "label": I18n.tr("Measurement", "locale category label, measurement units")
                         },
                         {
                             "variable": "LC_PAPER",
-                            "label": I18n.tr("Paper size")
+                            "label": I18n.tr("Paper size", "locale category label, default paper size")
                         }
                     ]
 
@@ -156,7 +156,7 @@ Item {
                         text: modelData.label
                         enableFuzzySearch: true
                         enabled: LocaleService.loaded && !LocaleService.busy
-                        emptyText: I18n.tr("Same as language")
+                        emptyText: I18n.tr("Same as language", "locale category dropdown, no override of the language")
                         options: [emptyText].concat(root._categoryLocaleLabels)
                         optionValues: [""].concat(root._categoryLocaleCodes)
                         currentValue: LocaleService.locale[modelData.variable] ?? ""
@@ -187,7 +187,7 @@ Item {
                 tab: "region"
                 tags: ["locale", "language", "format", "date", "time", "units"]
                 settingKey: "shellFormat"
-                title: I18n.tr("Shell format")
+                title: I18n.tr("Shell format", "settings section title")
                 iconName: "globe"
 
                 SettingsDropdownRow {
@@ -231,7 +231,7 @@ Item {
                     tab: "region"
                     tags: ["date", "format", "calendar", "clock"]
                     settingKey: "dateFormat"
-                    text: I18n.tr("Date format")
+                    text: I18n.tr("Date format", "date format setting label")
                     defaultFormat: Locale.LongFormat
                     format: SettingsData.dateFormat
                     placeholderText: "ddd, MMM d"
@@ -242,7 +242,7 @@ Item {
                     tab: "region"
                     tags: ["time", "24hour", "12hour", "format", "locale", "clock"]
                     settingKey: "clockFormat"
-                    text: I18n.tr("Time format")
+                    text: I18n.tr("Time format", "time format setting label")
                     description: I18n.tr("Preview: %1", "date format setting description, %1 is the current date formatted").arg(new Date().toLocaleTimeString(I18n.locale(), SettingsData.getEffectiveTimeFormat()))
                     readonly property var _sample: new Date(2000, 0, 1, 13, 0, 0)
                     readonly property string _twelve: Qt.formatTime(_sample, "h:mm AP")
@@ -320,7 +320,7 @@ Item {
                     tab: "region"
                     tags: ["wind", "speed", "units", "imperial", "metric", "weather", "mph"]
                     settingKey: "windSpeedUnit"
-                    text: I18n.tr("Wind speed")
+                    text: I18n.tr("Wind speed", "wind speed unit setting label")
                     options: [root._defaultLabel, "km/h", "m/s", "mph"]
                     currentValue: options[units.indexOf(SettingsData.windSpeedUnit)] ?? options[0]
                     onValueChanged: value => SettingsData.set("windSpeedUnit", units[options.indexOf(value)] ?? "auto")

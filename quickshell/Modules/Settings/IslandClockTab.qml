@@ -40,9 +40,9 @@ Item {
                 resetStore: root.store
                 resetKeys: ["islandHomeClockDateFormat"]
                 visible: SettingsData.islandClockDisplay(root.store.config) !== "time"
-                text: I18n.tr("Date format")
+                text: I18n.tr("Date format", "date format setting label")
                 format: root.store.setting("islandHomeClockDateFormat") ?? ""
-                defaultLabel: I18n.tr("Default")
+                defaultLabel: I18n.tr("Default", "date format option")
                 defaultFormat: SettingsData.getEffectiveDateFormat()
                 placeholderText: "ddd MMM d"
                 onFormatPicked: format => root.store.apply("islandHomeClockDateFormat", format)
