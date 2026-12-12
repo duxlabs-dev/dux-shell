@@ -145,12 +145,8 @@ function migrateToVersion(obj, targetVersion, settingsData) {
         session.configVersion = 8;
     }
 
-    if (currentVersion < 9) {
+    if (currentVersion < 9 && targetVersion >= 9) {
         delete session.timeLocale;
-        session.configVersion = 9;
-    }
-
-    if (currentVersion < 10 && targetVersion >= 10) {
         // The theme followed the night mode schedule unless sharing was turned off; a missing key is the default.
         if (session.themeModeShareGammaSettings !== false) {
             session.themeModeStartHour = session.nightModeStartHour ?? 18;
@@ -160,7 +156,7 @@ function migrateToVersion(obj, targetVersion, settingsData) {
         }
         delete session.themeModeShareGammaSettings;
         seedLocation(session, false);
-        session.configVersion = 10;
+        session.configVersion = 9;
     }
     return session;
 }

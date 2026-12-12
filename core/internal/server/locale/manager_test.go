@@ -29,8 +29,8 @@ func TestParseLocale(t *testing.T) {
 }
 
 func TestParseLocaleList(t *testing.T) {
-	got := parseLocaleList("C\nPOSIX\nnl_NL.utf8\nen_US.utf8\nen_US.utf8\n\n")
-	if want := []string{"en_US.utf8", "nl_NL.utf8"}; !reflect.DeepEqual(got, want) {
+	got := parseLocaleList("C\nPOSIX\nnl_NL.utf8\nen_US.utf8\nen_US.UTF-8\nsr_RS.utf8@latin\nde_DE@euro\n\n")
+	if want := []string{"de_DE@euro", "en_US.UTF-8", "nl_NL.UTF-8", "sr_RS.UTF-8@latin"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
 }

@@ -24,22 +24,22 @@ const unitCases = [
 ];
 
 for (const [fahrenheit, wind, temperatureUnit, windSpeedUnit] of unitCases) {
-    test(`v52 to v53 with useFahrenheit ${fahrenheit} and wind ${wind}`, () => {
-        const settings = { configVersion: 52 };
+    test(`v51 to v52 with useFahrenheit ${fahrenheit} and wind ${wind}`, () => {
+        const settings = { configVersion: 51 };
         if (fahrenheit !== undefined)
             settings.useFahrenheit = fahrenheit;
         if (wind !== undefined)
             settings.windSpeedUnit = wind;
-        const migrated = settingsStore.migrateToVersion(settings, 53);
+        const migrated = settingsStore.migrateToVersion(settings, 52);
 
-        assert.equal(migrated.configVersion, 53);
+        assert.equal(migrated.configVersion, 52);
         assert.equal(migrated.temperatureUnit, temperatureUnit);
         assert.equal(migrated.windSpeedUnit, windSpeedUnit);
     });
 }
 
-test("v52 to v53 keeps a temperatureUnit already present", () => {
-    const migrated = settingsStore.migrateToVersion({ configVersion: 52, useFahrenheit: true, temperatureUnit: "auto" }, 53);
+test("v51 to v52 keeps a temperatureUnit already present", () => {
+    const migrated = settingsStore.migrateToVersion({ configVersion: 51, useFahrenheit: true, temperatureUnit: "auto" }, 52);
 
     assert.equal(migrated.temperatureUnit, "auto");
 });
