@@ -17,10 +17,13 @@ Rectangle {
     property bool descriptionExpanded: false
     property bool privacyMode: false
     property bool showActions: true
+    property bool reserveActionRow: false
     property bool showDismiss: true
     property bool showClose: false
+    property var transientSurfaceTracker: null
+    property var popupSurface: null
+    property string closeTooltip: I18n.tr("Close")
     property bool revealControls: true
-    property string dismissText: I18n.tr("Dismiss")
     property bool showTime: true
     property bool bodyInvokesAction: false
     property bool persistImage: false
@@ -58,12 +61,20 @@ Rectangle {
     signal expandRequested
     signal groupToggleRequested
     signal bodyClicked
-    signal contextMenuRequested(real x, real y)
+
+    function openMenu(anchor, x, y) {
+        menuLoader.active = true;
+        menuLoader.item.openAt(anchor, root.popupSurface, x, y);
+    }
 
     function forceLayout() {
         messageText.forceLayout();
         actions.forceLayout();
         content.forceLayout();
+    }
+
+    function isBlankDefault(a) {
+        return a.identifier === "default" && (a.text || "").trim() === "";
     }
 
     function saveDisplayImage() {
@@ -171,7 +182,8 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
-                root.contextMenuRequested(mouse.x, mouse.y);
+                if (root.transientSurfaceTracker !== null)
+                    root.openMenu(root, mouse.x, mouse.y);
                 return;
             }
             root.bodyClicked();
@@ -318,6 +330,33 @@ Rectangle {
                     }
 
                     Loader {
+                        active: root.interactive && root.transientSurfaceTracker !== null
+                        visible: active
+
+                        sourceComponent: DActionButton {
+                            id: menuButton
+                            iconName: "more_horiz"
+                            buttonSize: NotificationMetrics.controlSize
+                            iconSize: Theme.iconSizeSmall
+                            tooltipText: I18n.tr("More")
+                            onClicked: root.openMenu(menuButton)
+                        }
+                    }
+
+                    Loader {
+                        active: root.interactive && root.showDismiss && root.transientSurfaceTracker === null
+                        visible: active
+
+                        sourceComponent: DActionButton {
+                            iconName: "cleaning_services"
+                            buttonSize: NotificationMetrics.controlSize
+                            iconSize: Theme.iconSizeSmall
+                            tooltipText: I18n.tr("Clear from history")
+                            onClicked: root.dismissRequested()
+                        }
+                    }
+
+                    Loader {
                         active: root.interactive && root.showClose
                         visible: active
 
@@ -325,7 +364,7 @@ Rectangle {
                             iconName: "close"
                             buttonSize: NotificationMetrics.controlSize
                             iconSize: Theme.iconSizeSmall
-                            Accessible.name: I18n.tr("Dismiss")
+                            tooltipText: root.closeTooltip
                             onClicked: root.closeRequested()
                         }
                     }
@@ -438,8 +477,8 @@ Rectangle {
             id: actionsRow
             x: I18n.isRtl ? messageBlock.thumbnailReserve : 0
             width: parent.width - messageBlock.thumbnailReserve
-            height: actions.implicitHeight
-            visible: root.interactive && !root.headerOnly && (root.showActions || root.showDismiss)
+            height: actions.implicitHeight || (root.reserveActionRow ? NotificationMetrics.reservedActionRowHeight : 0)
+            visible: root.interactive && !root.headerOnly && root.showActions && ((root.notificationData?.actions || []).some(a => !root.isBlankDefault(a)) || root.reserveActionRow)
 
             Flow {
                 id: actions
@@ -454,7 +493,7 @@ Rectangle {
                         required property var modelData
                         required property int index
                         // Hidden, not filtered: keyboard (n) hints index the raw actions array.
-                        visible: !(modelData.identifier === "default" && (modelData.text || "").trim() === "")
+                        visible: !root.isBlankDefault(modelData)
                         text: (modelData.text || I18n.tr("Open")) + (root.keyboardHints && index < 9 ? " (" + (index + 1) + ")" : "")
                         maximumWidth: actions.width
                         wrapText: true
@@ -465,19 +504,21 @@ Rectangle {
                         onClicked: root.actionRequested(modelData)
                     }
                 }
-
-                DButton {
-                    visible: root.showDismiss
-                    text: root.dismissText
-                    maximumWidth: actions.width
-                    wrapText: true
-                    buttonHeight: NotificationMetrics.actionHeight
-                    horizontalPadding: NotificationMetrics.actionPadding
-                    minimumWidth: 0
-                    variant: "text"
-                    onClicked: root.dismissRequested()
-                }
             }
+        }
+    }
+
+    Loader {
+        id: menuLoader
+        active: false
+        visible: false
+
+        sourceComponent: NotificationMuteMenu {
+            transientSurfaceTracker: root.transientSurfaceTracker
+            notification: root.notificationData
+            canClear: root.showDismiss
+            onMuted: root.closeRequested()
+            onClearRequested: root.dismissRequested()
         }
     }
 }
