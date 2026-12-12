@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { loadScript } from "./qml-script.mjs";
+
+const settingsStore = loadScript(new URL("../Common/settings/SettingsStore.js", import.meta.url));
+const sessionStore = loadScript(new URL("../Common/settings/SessionStore.js", import.meta.url));
+const units = loadScript(new URL("../Common/Units.js", import.meta.url));
+const dateFormats = loadScript(new URL("../Common/DateFormats.js", import.meta.url));
+
+const METRIC = 0;
+const IMPERIAL_US = 1;
+const IMPERIAL_UK = 2;
+
+const unitCases = [
+    [true, "kmh", "f", "mph"],
+    [true, "ms", "f", "mph"],
+    [true, undefined, "f", "mph"],
+    [false, "kmh", "c", "kmh"],
+    [false, "ms", "c", "ms"],
+    [false, undefined, "c", "kmh"],
+    [undefined, "kmh", "c", "kmh"],
+    [undefined, "ms", "c", "ms"],
+    [undefined, undefined, "c", "kmh"]
+];
+
+for (const [fahrenheit, wind, temperatureUnit, windSpeedUnit] of unitCases) {
+    test(`v51 to v52 with useFahrenheit ${fahrenheit} and wind ${wind}`, () => {
+        const settings = { configVersion: 51 };
+        if (fahrenheit !== undefined)
+            settings.useFahrenheit = fahrenheit;
+        if (wind !== undefined)
+            settings.windSpeedUnit = wind;
+        const migrated = settingsStore.migrateToVersion(settings, 52);
+
+        assert.equal(migrated.configVersion, 52);
+        assert.equal(migrated.temperatureUnit, temperatureUnit);
+        assert.equal(migrated.windSpeedUnit, windSpeedUnit);
+    });
+}
+
+test("v51 to v52 keeps a temperatureUnit already present", () => {
+    const migrated = settingsStore.migrateToVersion({ configVersion: 51, useFahrenheit: true, temperatureUnit: "auto" }, 52);
+
+    assert.equal(migrated.temperatureUnit, "auto");
+});
+
+test("session v8 to v9 drops timeLocale", () => {
+    const migrated = sessionStore.migrateToVersion({ configVersion: 8, timeLocale: "nl_NL", locale: "de" }, 9, null);
+
+    assert.equal(migrated.configVersion, 9);
+    assert.equal("timeLocale" in migrated, false);
+    assert.equal(migrated.locale, "de");
+});
+
+test("temperature unit resolves auto through the measurement system", () => {
+    const cases = [["c", IMPERIAL_US, false], ["f", METRIC, true], ["auto", METRIC, false], ["auto", IMPERIAL_US, true], ["auto", IMPERIAL_UK, false]];
+    for (const [unit, system, expected] of cases)
+        assert.equal(units.fahrenheit(unit, system), expected, `${unit} / ${system}`);
+});
+
+test("wind speed unit resolves auto through the measurement system", () => {
+    const cases = [["ms", IMPERIAL_US, "ms"], ["kmh", IMPERIAL_UK, "kmh"], ["mph", METRIC, "mph"], ["auto", METRIC, "kmh"], ["auto", IMPERIAL_US, "mph"], ["auto", IMPERIAL_UK, "mph"]];
+    for (const [unit, system, expected] of cases)
+        assert.equal(units.windSpeedUnit(unit, system), expected, `${unit} / ${system}`);
+});
+
+test("date format labels round trip, with default and custom at the edges", () => {
+    const labels = dateFormats.PRESETS.map((_, i) => `label ${i}`);
+    for (const format of dateFormats.PRESETS)
+        assert.equal(dateFormats.formatFor(dateFormats.labelFor(format, labels, "Default", "Custom"), labels, "Default"), format);
+
+    assert.equal(dateFormats.labelFor("", labels, "Default", "Custom"), "Default");
+    assert.equal(dateFormats.formatFor("Default", labels, "Default"), "");
+    assert.equal(dateFormats.labelFor("dd.MM.", labels, "Default", "Custom"), "Custom: dd.MM.");
+    assert.equal(dateFormats.formatFor("Custom: dd.MM.", labels, "Default"), undefined);
+});
+
+test("isCustom is false for empty and presets, true for anything else", () => {
+    assert.equal(dateFormats.isCustom(""), false);
+    assert.equal(dateFormats.isCustom("yyyy-MM-dd"), false);
+    assert.equal(dateFormats.isCustom("dd.MM."), true);
+});

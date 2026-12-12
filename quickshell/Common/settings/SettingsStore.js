@@ -903,6 +903,26 @@ function migrateToVersion(obj, targetVersion) {
         settings.configVersion = 51;
     }
 
+    if (currentVersion < 52 && targetVersion >= 52) {
+        if (settings.showWeekNumber === true) {
+            const options = isObject(settings.dashOptions) ? Object.assign({}, settings.dashOptions) : {};
+            options.calendar = Object.assign({}, isObject(options.calendar) ? options.calendar : {}, {
+                weekNumbers: true
+            });
+            settings.dashOptions = options;
+        }
+        delete settings.showWeekNumber;
+
+        // Existing users keep today's units instead of landing on auto; imperial always showed mph.
+        if (settings.temperatureUnit === undefined)
+            settings.temperatureUnit = settings.useFahrenheit === true ? "f" : "c";
+        if (settings.useFahrenheit === true)
+            settings.windSpeedUnit = "mph";
+        else if (settings.windSpeedUnit !== "ms")
+            settings.windSpeedUnit = "kmh";
+        settings.configVersion = 52;
+    }
+
     return settings;
 }
 

@@ -32,14 +32,8 @@ Card {
     entryId: "calendar"
     pad: Theme.spacingS
 
-    function weekStartQt() {
-        if (SettingsData.firstDayOfWeek >= 7 || SettingsData.firstDayOfWeek < 0)
-            return Qt.locale().firstDayOfWeek;
-        return SettingsData.firstDayOfWeek;
-    }
-
     function weekStartJs() {
-        return weekStartQt() % 7;
+        return SettingsData.weekStart;
     }
 
     function startOfWeek(dateOnly) {
@@ -356,12 +350,11 @@ Card {
             firstDayOfWeek: root.weekStartJs()
             dayNames: {
                 const days = [];
-                const qtFirst = root.weekStartQt();
                 for (let i = 0; i < 7; ++i)
-                    days.push(I18n.locale().dayName(((qtFirst - 1 + i) % 7) + 1, Locale.ShortFormat));
+                    days.push(I18n.locale().dayName(((root.weekStartJs() + i) % 7) || 7, Locale.ShortFormat));
                 return days;
             }
-            showWeekNumbers: SettingsData.showWeekNumber
+            showWeekNumbers: root.options.weekNumbers === true
             highlightWeekends: root.options.weekends === true
             weekColumnWidth: DashMetrics.weekColumnWidth
             weekNumberFor: date => root.getWeekNumber(date)

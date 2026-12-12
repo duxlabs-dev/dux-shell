@@ -351,8 +351,7 @@ Singleton {
             "description": I18n.tr("Current time and date display"),
             "locked": true,
             "settings": {
-                "tab": "dankbar_appearance",
-                "section": "islandHomeClockDisplay"
+                "tab": "island_clock"
             }
         },
         {

@@ -18,6 +18,7 @@ Column {
         store: widgetStore
         hosted: true
         keyPrefix: "islandWidget"
+        parentModal: root.page?.parentModal ?? null
     }
 
     IslandBehaviorCard {

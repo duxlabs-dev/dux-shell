@@ -1,0 +1,331 @@
+import QtQuick
+import qs.Common
+import qs.Services
+import qs.DCommon.Widgets
+import qs.Modules.Settings.Widgets
+
+Item {
+    id: root
+
+    property var parentModal: null
+    readonly property string _systemDefaultLabel: I18n.tr("System default")
+    readonly property string _defaultLabel: I18n.tr("Default", "region setting option, use the default")
+
+    function _localeDisplayName(localeCode) {
+        if (!I18n.presentLocales[localeCode])
+            return;
+        const nativeName = I18n.presentLocales[localeCode].nativeLanguageName;
+        return nativeName[0].toUpperCase() + nativeName.slice(1);
+    }
+
+    function _allLocaleOptions() {
+        return [_systemDefaultLabel].concat(Object.keys(I18n.presentLocales).map(_localeDisplayName));
+    }
+
+    function _codeForDisplayName(displayName) {
+        if (displayName === _systemDefaultLabel)
+            return "";
+        for (const code of Object.keys(I18n.presentLocales)) {
+            if (_localeDisplayName(code) === displayName)
+                return code;
+        }
+        return "";
+    }
+
+    Component.onCompleted: LocaleService.refCount++
+    Component.onDestruction: LocaleService.refCount--
+
+    readonly property bool localeAvailable: LocaleService.available
+    onLocaleAvailableChanged: LocaleService.loadLocales()
+
+    property bool systemLocaleChanged: false
+
+    // Only UTF-8 is offered; a legacy value that is already set is still listed so it shows.
+    readonly property var _systemLocaleCodes: {
+        const codes = LocaleService.locales.filter(code => code.includes(".UTF-8"));
+        for (const [name, value] of Object.entries(LocaleService.locale)) {
+            if (name !== "LANGUAGE" && value && !codes.includes(value))
+                codes.push(value);
+        }
+        return codes;
+    }
+    // Qt ignores the codeset and modifier, so sr_RS and sr_RS@latin share a name and need their code.
+    readonly property var _systemLocaleLabels: {
+        const names = _systemLocaleCodes.map(_systemLocaleName);
+        return names.map((name, i) => name === _systemLocaleCodes[i] || names.indexOf(name) === names.lastIndexOf(name) ? name : name + " · " + _systemLocaleCodes[i]);
+    }
+
+    // localed drops an LC_* equal to LANG, so picking it would just turn into "Same as language".
+    readonly property var _categoryLocaleCodes: _systemLocaleCodes.filter(code => code !== LocaleService.locale.LANG)
+    readonly property var _categoryLocaleLabels: _systemLocaleLabels.filter((_, i) => _systemLocaleCodes[i] !== LocaleService.locale.LANG)
+
+    function _systemLocaleName(code) {
+        const locale = Qt.locale(code);
+        const language = locale.nativeLanguageName;
+        if (!language)
+            return code;
+        const name = language[0].toUpperCase() + language.slice(1);
+        const territory = locale.nativeTerritoryName;
+        return territory ? name + " (" + territory + ")" : name;
+    }
+
+    function _setSystemLocale(variable, value) {
+        if ((LocaleService.locale[variable] ?? "") === value)
+            return;
+        systemLocaleChanged = true;
+        LocaleService.setVariable(variable, value);
+    }
+
+    function _dayNames() {
+        // Local noon on Sunday 1 March 2026 onwards; a UTC midnight is the day before west of UTC.
+        return Array(7).fill(0).map((_, i) => new Date(2026, 2, 1 + i, 12, 0, 0).toLocaleDateString(I18n.locale(), "dddd")).map(d => d[0].toUpperCase() + d.slice(1));
+    }
+
+    SettingsPage {
+        id: mainColumn
+
+        SettingsDeferred {
+            SettingsCard {
+                tab: "region"
+                tags: ["location", "city", "coordinates", "auto", "gps", "ip", "weather", "night", "sunrise", "sunset"]
+                settingKey: "regionLocation"
+                title: I18n.tr("Location", "settings section title for weather and night mode location")
+                iconName: "location_on"
+
+                SettingsLocationPicker {
+                    autoDetect: SessionData.regionLocationAuto
+                    name: SessionData.regionLocationName
+                    latitude: SessionData.regionLatitude
+                    longitude: SessionData.regionLongitude
+                    onAutoToggled: checked => SessionData.set("regionLocationAuto", checked)
+                    onPicked: (name, lat, lon) => SessionData.setRegionLocation(name, lat, lon)
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
+                tab: "region"
+                tags: ["locale", "system", "language", "lang", "lc", "format", "numbers", "currency", "measurement", "paper"]
+                settingKey: "systemLocale"
+                title: I18n.tr("System locale", "settings section title for the system-wide locale")
+                iconName: "translate"
+                visible: LocaleService.available
+
+                SettingsDropdownRow {
+                    tab: "region"
+                    tags: ["locale", "system", "language", "lang"]
+                    text: I18n.tr("Language", "system locale language dropdown label")
+                    enableFuzzySearch: true
+                    enabled: LocaleService.loaded && !LocaleService.busy
+                    options: root._systemLocaleLabels
+                    optionValues: root._systemLocaleCodes
+                    currentValue: LocaleService.locale.LANG ?? ""
+                    onValueChanged: value => root._setSystemLocale("LANG", value)
+                }
+
+                Repeater {
+                    model: [
+                        {
+                            "variable": "LC_TIME",
+                            "label": I18n.tr("Time & dates", "locale category label, time and date formats")
+                        },
+                        {
+                            "variable": "LC_NUMERIC",
+                            "label": I18n.tr("Numbers", "locale category label, number formatting")
+                        },
+                        {
+                            "variable": "LC_MONETARY",
+                            "label": I18n.tr("Currency", "locale category label, currency formatting")
+                        },
+                        {
+                            "variable": "LC_MEASUREMENT",
+                            "label": I18n.tr("Measurement", "locale category label, measurement units")
+                        },
+                        {
+                            "variable": "LC_PAPER",
+                            "label": I18n.tr("Paper size", "locale category label, default paper size")
+                        }
+                    ]
+
+                    SettingsDropdownRow {
+                        required property var modelData
+
+                        tab: "region"
+                        tags: ["locale", "system", "lc", "format", modelData.variable.toLowerCase()]
+                        text: modelData.label
+                        enableFuzzySearch: true
+                        enabled: LocaleService.loaded && !LocaleService.busy
+                        emptyText: I18n.tr("Same as language", "locale category dropdown, no override of the language")
+                        options: [emptyText].concat(root._categoryLocaleLabels)
+                        optionValues: [""].concat(root._categoryLocaleCodes)
+                        currentValue: LocaleService.locale[modelData.variable] ?? ""
+                        onValueChanged: value => root._setSystemLocale(modelData.variable, value)
+                    }
+                }
+
+                SettingsRow {
+                    visible: !!LocaleService.locale.LANGUAGE
+                    title: I18n.tr("Language priority")
+                    trailingBadge: LocaleService.locale.LANGUAGE ?? ""
+                }
+
+                SettingsRow {
+                    subtitle: I18n.tr("Applies to new sessions")
+
+                    DButton {
+                        visible: root.systemLocaleChanged
+                        text: I18n.tr("Log out")
+                        onClicked: SessionService.logout()
+                    }
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
+                tab: "region"
+                tags: ["locale", "language", "format", "date", "time", "units"]
+                settingKey: "shellFormat"
+                title: I18n.tr("Shell format", "settings section title")
+                iconName: "globe"
+
+                SettingsDropdownRow {
+                    tab: "region"
+                    tags: ["locale", "language", "country", "translation"]
+                    settingKey: "locale"
+                    text: I18n.tr("Language", "interface language dropdown label")
+                    options: root._allLocaleOptions()
+                    enableFuzzySearch: true
+
+                    Component.onCompleted: {
+                        currentValue = SessionData.locale ? root._localeDisplayName(SessionData.locale) : root._systemDefaultLabel;
+                    }
+
+                    onValueChanged: value => {
+                        SessionData.set("locale", root._codeForDisplayName(value));
+                    }
+                }
+
+                SettingsDropdownRow {
+                    tab: "region"
+                    tags: ["first", "day", "week", "calendar"]
+                    settingKey: "firstDayOfWeek"
+                    text: I18n.tr("First day of week")
+                    options: [root._systemDefaultLabel].concat(root._dayNames())
+                    currentValue: {
+                        if (SettingsData.firstDayOfWeek < 0 || SettingsData.firstDayOfWeek >= 7)
+                            return root._systemDefaultLabel;
+                        return root._dayNames()[SettingsData.weekStart];
+                    }
+                    onValueChanged: value => {
+                        if (value === root._systemDefaultLabel) {
+                            SettingsData.set("firstDayOfWeek", -1);
+                            return;
+                        }
+                        SettingsData.set("firstDayOfWeek", root._dayNames().indexOf(value));
+                    }
+                }
+
+                SettingsDateFormatRow {
+                    tab: "region"
+                    tags: ["date", "format", "calendar", "clock"]
+                    settingKey: "dateFormat"
+                    text: I18n.tr("Date format", "date format setting label")
+                    defaultFormat: Locale.LongFormat
+                    format: SettingsData.dateFormat
+                    placeholderText: "ddd, MMM d"
+                    onFormatPicked: format => SettingsData.set("dateFormat", format)
+                }
+
+                SettingsDropdownRow {
+                    tab: "region"
+                    tags: ["time", "24hour", "12hour", "format", "locale", "clock"]
+                    settingKey: "clockFormat"
+                    text: I18n.tr("Time format", "time format setting label")
+                    description: I18n.tr("Preview: %1", "date format setting description, %1 is the current date formatted").arg(new Date().toLocaleTimeString(I18n.locale(), SettingsData.getEffectiveTimeFormat()))
+                    readonly property var _sample: new Date(2000, 0, 1, 13, 0, 0)
+                    readonly property string _twelve: Qt.formatTime(_sample, "h:mm AP")
+                    readonly property string _twentyFour: Qt.formatTime(_sample, "HH:mm")
+                    options: [root._systemDefaultLabel, _twelve, _twentyFour]
+                    currentValue: {
+                        switch (SettingsData.clockFormat) {
+                        case "12h":
+                            return _twelve;
+                        case "24h":
+                            return _twentyFour;
+                        default:
+                            return root._systemDefaultLabel;
+                        }
+                    }
+                    onValueChanged: value => {
+                        if (value === _twelve) {
+                            SettingsData.set("clockFormat", "12h");
+                            return;
+                        }
+                        if (value === _twentyFour) {
+                            SettingsData.set("clockFormat", "24h");
+                            return;
+                        }
+                        SettingsData.set("clockFormat", "auto");
+                    }
+                }
+
+                SettingsToggleRow {
+                    tab: "region"
+                    tags: ["time", "seconds", "clock"]
+                    settingKey: "showSeconds"
+                    text: I18n.tr("Show seconds")
+                    checked: SettingsData.showSeconds
+                    onToggled: checked => SettingsData.set("showSeconds", checked)
+                }
+
+                SettingsToggleRow {
+                    enabled: !SettingsData.use24HourClock
+                    tab: "region"
+                    tags: ["time", "12hour", "format", "padding", "leading", "zero"]
+                    settingKey: "padHours12Hour"
+                    text: I18n.tr("Leading zero on hours")
+                    checked: SettingsData.padHours12Hour
+                    onToggled: checked => SettingsData.set("padHours12Hour", checked)
+                }
+
+                SettingsToggleRow {
+                    enabled: !SettingsData.use24HourClock
+                    tab: "region"
+                    tags: ["time", "12hour", "format", "am", "pm", "meridiem"]
+                    settingKey: "showAmPm"
+                    text: I18n.tr("Show AM/PM")
+                    checked: SettingsData.showAmPm
+                    onToggled: checked => SettingsData.set("showAmPm", checked)
+                }
+
+                SettingsDropdownRow {
+                    readonly property var units: ["auto", "c", "f"]
+
+                    tab: "region"
+                    tags: ["temperature", "celsius", "fahrenheit", "units", "imperial", "metric", "weather"]
+                    settingKey: "temperatureUnit"
+                    text: I18n.tr("Temperature")
+                    description: SettingsData.isManaged("useFahrenheit") ? I18n.tr("Managed by administrator policy", "settings note: the administrator lock policy sets this value") : ""
+                    enabled: !SettingsData.isManaged("useFahrenheit")
+                    options: [root._defaultLabel, "°C", "°F"]
+                    currentValue: options[units.indexOf(SettingsData.temperatureUnit)] ?? options[0]
+                    onValueChanged: value => SettingsData.set("temperatureUnit", units[options.indexOf(value)] ?? "auto")
+                }
+
+                SettingsDropdownRow {
+                    readonly property var units: ["auto", "kmh", "ms", "mph"]
+
+                    tab: "region"
+                    tags: ["wind", "speed", "units", "imperial", "metric", "weather", "mph"]
+                    settingKey: "windSpeedUnit"
+                    text: I18n.tr("Wind speed", "wind speed unit setting label")
+                    options: [root._defaultLabel, "km/h", "m/s", "mph"]
+                    currentValue: options[units.indexOf(SettingsData.windSpeedUnit)] ?? options[0]
+                    onValueChanged: value => SettingsData.set("windSpeedUnit", units[options.indexOf(value)] ?? "auto")
+                }
+            }
+        }
+    }
+}

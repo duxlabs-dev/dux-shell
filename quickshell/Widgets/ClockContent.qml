@@ -19,10 +19,11 @@ Item {
     property color separatorColor: Theme.outlineButton
     property var locale: I18n.locale()
     property date date: systemClock.date
+    property string dateFormat: SettingsData.getEffectiveDateFormat()
 
     readonly property string timeText: date.toLocaleTimeString(locale, SettingsData.getEffectiveTimeFormat())
     readonly property string timezoneText: showTimezone ? timeZoneText() : ""
-    readonly property string dateText: date.toLocaleDateString(locale, SettingsData.getEffectiveDateFormat())
+    readonly property string dateText: date.toLocaleDateString(locale, dateFormat)
     readonly property var timeLines: vertical ? stackedTime() : [timeText]
     readonly property var dateLines: vertical ? stackedDate() : [dateText]
     readonly property bool showTime: displayMode !== "date"

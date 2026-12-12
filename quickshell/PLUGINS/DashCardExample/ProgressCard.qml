@@ -37,8 +37,7 @@ DashCardComponent {
     tone: options.tone ?? ""
 
     function weekStart() {
-        const setting = SettingsData.firstDayOfWeek;
-        return (setting >= 0 && setting < 7 ? setting : Qt.locale().firstDayOfWeek) % 7;
+        return SettingsData.weekStart;
     }
 
     function spanFor(now, period) {

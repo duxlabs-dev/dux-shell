@@ -550,9 +550,6 @@ var LOCAL_SPEC = {
     firstDayOfWeek: {
         def: -1
     },
-    showWeekNumber: {
-        def: false
-    },
     calendarBackend: {
         def: "auto"
     },
@@ -566,7 +563,13 @@ var LOCAL_SPEC = {
         def: false
     },
     windSpeedUnit: {
-        def: "kmh"
+        def: "auto",
+        coerce: oneOf(["auto", "kmh", "ms", "mph"])
+    },
+    temperatureUnit: {
+        def: "auto",
+        coerce: oneOf(["auto", "c", "f"]),
+        onChange: "syncUseFahrenheit"
     },
     qmlCacheEnabled: {
         def: true
@@ -910,6 +913,9 @@ var LOCAL_SPEC = {
         def: "index"
     },
     clockDateFormat: {
+        def: ""
+    },
+    dateFormat: {
         def: ""
     },
     greeterAutoLogin: {
