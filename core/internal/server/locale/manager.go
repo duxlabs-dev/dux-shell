@@ -2,16 +2,14 @@ package locale
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"os/exec"
 	"slices"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/duxlabs-dev/dux-go/dbusutil"
-	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/propwatch"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -27,69 +25,20 @@ type State struct {
 }
 
 type Manager struct {
-	conn        *dbus.Conn
-	obj         dbus.BusObject
-	signals     chan *dbus.Signal
-	subscribers pubsub.Broker[State]
-	done        chan struct{}
-	closeOnce   sync.Once
-
-	mu    sync.RWMutex
-	state State
+	*propwatch.Watcher[State]
 }
 
 func NewManager() (*Manager, error) {
-	conn, err := dbus.SystemBus()
+	w, err := propwatch.New(dbusDest, dbusPath, State{Locale: map[string]string{}}, fetch)
 	if err != nil {
-		return nil, fmt.Errorf("failed to connect to system bus: %w", err)
-	}
-
-	var activatable []string
-	if err := conn.BusObject().Call("org.freedesktop.DBus.ListActivatableNames", 0).Store(&activatable); err != nil {
 		return nil, err
 	}
-	if !slices.Contains(activatable, dbusDest) {
-		return nil, errors.New("locale1 is not available")
-	}
-
-	m := &Manager{
-		conn:    conn,
-		obj:     conn.Object(dbusDest, dbusPath),
-		signals: make(chan *dbus.Signal, 16),
-		done:    make(chan struct{}),
-		state:   State{Locale: map[string]string{}},
-	}
-
-	conn.Signal(m.signals)
-	if err := conn.AddMatchSignal(
-		dbus.WithMatchSender(dbusDest),
-		dbus.WithMatchObjectPath(dbusPath),
-		dbus.WithMatchInterface(propsIface),
-		dbus.WithMatchMember("PropertiesChanged"),
-	); err != nil {
-		conn.RemoveSignal(m.signals)
-		return nil, err
-	}
-
-	go m.watch()
-	return m, nil
+	return &Manager{w}, nil
 }
 
-// GetState returns the last known state when localed cannot be reached.
-func (m *Manager) GetState() State {
-	state, err := m.fetch()
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if err != nil {
-		return m.state
-	}
-	m.state = state
-	return state
-}
-
-func (m *Manager) fetch() (State, error) {
+func fetch(obj dbus.BusObject) (State, error) {
 	var props map[string]dbus.Variant
-	if err := m.obj.Call(propsIface+".GetAll", 0, dbusInterface).Store(&props); err != nil {
+	if err := obj.Call(propsIface+".GetAll", 0, dbusInterface).Store(&props); err != nil {
 		return State{}, err
 	}
 	return State{Locale: parseLocale(dbusutil.GetOr(props, "Locale", []string(nil)))}, nil
@@ -155,7 +104,7 @@ func (m *Manager) SetLocale(vars map[string]string) error {
 	if err != nil {
 		return err
 	}
-	return m.obj.Call(dbusInterface+".SetLocale", 0, entries, true).Err
+	return m.Obj.Call(dbusInterface+".SetLocale", 0, entries, true).Err
 }
 
 func buildEntries(vars map[string]string) ([]string, error) {
@@ -174,40 +123,4 @@ func buildEntries(vars map[string]string) ([]string, error) {
 	}
 	slices.Sort(entries)
 	return entries, nil
-}
-
-func (m *Manager) Subscribe(id string) chan State {
-	return m.subscribers.Subscribe(id)
-}
-
-func (m *Manager) Unsubscribe(id string, ch chan State) {
-	m.subscribers.Unsubscribe(id, ch)
-}
-
-func (m *Manager) Close() {
-	m.closeOnce.Do(func() {
-		close(m.done)
-		m.conn.RemoveSignal(m.signals)
-		_ = m.conn.RemoveMatchSignal(
-			dbus.WithMatchSender(dbusDest),
-			dbus.WithMatchObjectPath(dbusPath),
-			dbus.WithMatchInterface(propsIface),
-			dbus.WithMatchMember("PropertiesChanged"),
-		)
-		m.subscribers.Close()
-	})
-}
-
-func (m *Manager) watch() {
-	for {
-		select {
-		case <-m.done:
-			return
-		case sig := <-m.signals:
-			if sig == nil || sig.Path != dbusPath {
-				continue
-			}
-			m.subscribers.PublishLatest(m.GetState())
-		}
-	}
 }

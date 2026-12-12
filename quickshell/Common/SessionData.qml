@@ -289,8 +289,9 @@ Singleton {
     property real regionLatitude: 40.7128
     property real regionLongitude: -74.0060
     property bool weatherLocationOverride: false
-    // Migration 9 and a missing session file cannot see useAutoLocation, which loads later; SettingsData reseeds once both have loaded.
-    property bool locationSeedPending: false
+    // Migration 9 and a missing session file cannot see useAutoLocation, which loads later; SettingsData reseeds from
+    // these raw keys once both have loaded, since the properties already hold defaults for keys the file lacked.
+    property var locationSeedSource: null
 
     property bool themeModeAutoEnabled: false
     property string themeModeAutoMode: "time"
@@ -411,7 +412,7 @@ Singleton {
                     obj = migrated;
                 }
             }
-            locationSeedPending = !obj || oldVersion < 9;
+            locationSeedSource = !obj || oldVersion < 9 ? Store.seedSource(obj) : null;
 
             Store.parse(root, obj);
             _applyDndExpirySanity();
@@ -495,7 +496,7 @@ Singleton {
                     obj = migrated;
                 }
             }
-            locationSeedPending = !obj || oldVersion < 9;
+            locationSeedSource = !obj || oldVersion < 9 ? Store.seedSource(obj) : null;
 
             Store.parse(root, obj);
             _applyDndExpirySanity();
@@ -1499,11 +1500,6 @@ Singleton {
         saveSettings();
     }
 
-    function setNightModeUseIPLocation(use) {
-        nightModeUseIPLocation = use;
-        saveSettings();
-    }
-
     function setNightModeLocation(name, lat, lon) {
         nightModeLocationName = name;
         latitude = lat;
@@ -1525,18 +1521,13 @@ Singleton {
         saveSettings();
     }
 
-    function reseedLocation(useAutoLocation) {
-        const seeded = {
-            "weatherLocation": weatherLocation,
-            "weatherCoordinates": weatherCoordinates,
-            "latitude": latitude,
-            "longitude": longitude,
-            "nightModeUseIPLocation": nightModeUseIPLocation,
-            "nightModeLocationName": nightModeLocationName
-        };
+    function reseedLocation(source, useAutoLocation) {
+        const seeded = Object.assign({}, source);
         Store.seedLocation(seeded, useAutoLocation);
-        for (const key of ["regionLocationAuto", "regionLocationName", "regionLatitude", "regionLongitude", "weatherLocationOverride", "nightModeLocationOverride", "themeModeLocationOverride", "themeModeUseIPLocation", "themeModeLocationName", "themeModeLatitude", "themeModeLongitude"])
-            root[key] = seeded[key];
+        for (const key in seeded) {
+            if (!(key in source))
+                root[key] = seeded[key];
+        }
         saveSettings();
     }
 

@@ -15,15 +15,21 @@ const cases = [
     ["night coordinates equal to Region", { ...AMSTERDAM, latitude: 52.365, longitude: 4.895 }, false, { nightModeLocationOverride: false }],
     ["night coordinates different from Region", { ...AMSTERDAM, latitude: 48.85, longitude: 2.35 }, false, { nightModeLocationOverride: true }],
     ["night coordinates with auto Region", { ...AMSTERDAM, latitude: 52.37, longitude: 4.9 }, true, { nightModeLocationOverride: true }],
-    ["night unset", { ...AMSTERDAM, latitude: 0, longitude: 0 }, false, { nightModeLocationOverride: false }]
+    ["night unset", { ...AMSTERDAM, latitude: 0, longitude: 0 }, false, { nightModeLocationOverride: false }],
+    ["night on the equator", { ...AMSTERDAM, latitude: 0, longitude: 32.58 }, false, { nightModeLocationOverride: true }],
+    ["night unset in location mode", { ...AMSTERDAM, nightModeAutoMode: "location" }, false, { nightModeLocationOverride: true, themeModeLocationOverride: false }],
+    ["theme unset in location mode", { ...AMSTERDAM, themeModeAutoMode: "location" }, false, { nightModeLocationOverride: false, themeModeLocationOverride: true }],
+    ["weather unset, Region from night", { latitude: 48.85, longitude: 2.35, nightModeLocationName: "Paris" }, false, { regionLocationName: "Paris", regionLatitude: 48.85, regionLongitude: 2.35, weatherLocationOverride: true, nightModeLocationOverride: false, themeModeLocationOverride: false }],
+    ["weather unset, Region from night IP", { nightModeUseIPLocation: true }, false, { regionLocationAuto: true, weatherLocationOverride: true, nightModeLocationOverride: false }],
+    ["weather left at the New York default", { weatherLocation: "New York, NY", weatherCoordinates: "40.7128,-74.0060", latitude: 48.85, longitude: 2.35 }, false, { regionLatitude: 48.85, weatherLocationOverride: true }]
 ];
 
 for (const [name, session, useAutoLocation, expected] of cases) {
+    expected.weatherLocationOverride ??= false;
     test(`seedLocation: ${name}`, () => {
         const seeded = { ...session };
         sessionStore.seedLocation(seeded, useAutoLocation);
 
-        assert.equal(seeded.weatherLocationOverride, false);
         for (const [key, value] of Object.entries(expected))
             assert.equal(seeded[key], value, key);
         for (const key of Object.keys(session))

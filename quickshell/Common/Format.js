@@ -118,3 +118,7 @@ function minutesUntilTomorrowMorning(now) {
 function escapeHtml(text) {
     return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
+
+function capitalize(text) {
+    return text ? text[0].toUpperCase() + text.slice(1) : text;
+}

@@ -602,7 +602,7 @@ Singleton {
             return;
         }
 
-        if (loc.latitude !== 0 || loc.longitude !== 0) {
+        if (LocationService.hasLocation(loc)) {
             if (cityName) {
                 // User provided both: trust the configured name and coordinates, skip geocoding
                 setLocation(loc.latitude, loc.longitude, cityName, "");

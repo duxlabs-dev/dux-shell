@@ -318,7 +318,7 @@ Singleton {
     property bool keyboardNumlock: Spec.SPEC.keyboardNumlock.def
 
     property int firstDayOfWeek: Spec.SPEC.firstDayOfWeek.def
-    readonly property int weekStart: firstDayOfWeek >= 0 && firstDayOfWeek < 7 ? firstDayOfWeek : formatLocale().firstDayOfWeek % 7
+    readonly property int weekStart: firstDayOfWeek >= 0 && firstDayOfWeek < 7 ? firstDayOfWeek : Qt.locale().firstDayOfWeek % 7
     // The calendar card's week column widens the whole dash.
     readonly property bool showWeekNumber: Array.isArray(dashCards) && dashCards.some(c => c?.id === "calendar") && dashOptions?.calendar?.weekNumbers === true
     property string calendarBackend: Spec.SPEC.calendarBackend.def
@@ -327,7 +327,7 @@ Singleton {
     property bool audioMono: Spec.SPEC.audioMono.def
     property string clockFormat: Spec.SPEC.clockFormat.def
     readonly property bool localeUses24Hour: {
-        const fmt = formatLocale().timeFormat(Locale.ShortFormat).replace(/'[^']*'/g, "");
+        const fmt = Qt.locale().timeFormat(Locale.ShortFormat).replace(/'[^']*'/g, "");
         return !/[aA]/.test(fmt);
     }
     readonly property bool use24HourClock: clockFormat === "24h" ? true : (clockFormat === "12h" ? false : localeUses24Hour)
@@ -2344,10 +2344,11 @@ Singleton {
         }
         pruneGreeterSyncPending();
         syncUseFahrenheit();
-        if (SessionData.locationSeedPending) {
-            SessionData.locationSeedPending = false;
+        const seedSource = SessionData.locationSeedSource;
+        if (seedSource) {
+            SessionData.locationSeedSource = null;
             if (useAutoLocation)
-                SessionData.reseedLocation(true);
+                SessionData.reseedLocation(seedSource, true);
         }
 
         const pluginState = SessionData.builtInPluginState || {};
@@ -2365,10 +2366,6 @@ Singleton {
 
         function onLoaded() {
             root._mergeSessionState();
-        }
-
-        function onLocaleChanged() {
-            root.syncUseFahrenheit();
         }
     }
 
@@ -2746,27 +2743,17 @@ Singleton {
         return (padHours12Hour ? "hh" : "h") + ":mm" + seconds + (showAmPm ? " AP" : "");
     }
 
-    function formatLocale() {
-        return I18n.locale();
+    function getEffectiveDateFormat() {
+        return clockDateFormat || dateFormat || "ddd d";
     }
 
-    function getEffectiveDateFormat(fallback) {
-        return clockDateFormat || dateFormat || fallback || "ddd d";
-    }
-
-    function regionDateFormat(fallback) {
-        return dateFormat || fallback;
-    }
-
-    // useFahrenheit stays a stored bool because the greeter and plugins read it.
+    // useFahrenheit stays a stored bool because the greeter and plugins read it; temperatureUnit adds "auto".
     function syncUseFahrenheit() {
-        if (isManaged("useFahrenheit"))
-            return;
-        useFahrenheit = Units.fahrenheit(temperatureUnit, formatLocale().measurementSystem);
+        useFahrenheit = Units.fahrenheit(temperatureUnit, Qt.locale().measurementSystem);
     }
 
     function effectiveWindSpeedUnit() {
-        return Units.windSpeedUnit(windSpeedUnit, formatLocale().measurementSystem);
+        return Units.windSpeedUnit(windSpeedUnit, Qt.locale().measurementSystem);
     }
 
     function initializeListModels() {

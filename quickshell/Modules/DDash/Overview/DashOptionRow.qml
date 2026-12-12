@@ -125,24 +125,11 @@ SettingsRow {
     Component {
         id: customFormatControl
 
-        Column {
+        SettingsDateFormatEditor {
             width: sliderBody.width
-            spacing: Theme.spacingS
-
-            DTextField {
-                width: parent.width
-                outlined: true
-                leftIconName: "calendar_today"
-                labelText: I18n.tr("Format", "noun, time or date format setting label")
-                placeholderText: "ddd MMM d"
-                text: root.value ?? ""
-                onEditingFinished: {
-                    if (text && text !== root.value)
-                        root.commit(text);
-                }
-            }
-
-            SettingsDateFormatLegend {}
+            format: root.value ?? ""
+            placeholderText: "ddd MMM d"
+            onFormatPicked: format => root.commit(format)
         }
     }
 

@@ -3,6 +3,8 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
+import "../../Common/DateFormats.js" as DateFormats
+import "../../Common/Format.js" as Format
 
 Item {
     id: root
@@ -14,8 +16,7 @@ Item {
     function _localeDisplayName(localeCode) {
         if (!I18n.presentLocales[localeCode])
             return;
-        const nativeName = I18n.presentLocales[localeCode].nativeLanguageName;
-        return nativeName[0].toUpperCase() + nativeName.slice(1);
+        return Format.capitalize(I18n.presentLocales[localeCode].nativeLanguageName);
     }
 
     function _allLocaleOptions() {
@@ -61,10 +62,9 @@ Item {
 
     function _systemLocaleName(code) {
         const locale = Qt.locale(code);
-        const language = locale.nativeLanguageName;
-        if (!language)
+        const name = Format.capitalize(locale.nativeLanguageName);
+        if (!name)
             return code;
-        const name = language[0].toUpperCase() + language.slice(1);
         const territory = locale.nativeTerritoryName;
         return territory ? name + " (" + territory + ")" : name;
     }
@@ -76,10 +76,7 @@ Item {
         LocaleService.setVariable(variable, value);
     }
 
-    function _dayNames() {
-        // Local noon on Sunday 1 March 2026 onwards; a UTC midnight is the day before west of UTC.
-        return Array(7).fill(0).map((_, i) => new Date(2026, 2, 1 + i, 12, 0, 0).toLocaleDateString(I18n.locale(), "dddd")).map(d => d[0].toUpperCase() + d.slice(1));
-    }
+    readonly property var _dayNames: DateFormats.dayNames(I18n.locale())
 
     SettingsPage {
         id: mainColumn
@@ -212,18 +209,18 @@ Item {
                     tags: ["first", "day", "week", "calendar"]
                     settingKey: "firstDayOfWeek"
                     text: I18n.tr("First day of week")
-                    options: [root._systemDefaultLabel].concat(root._dayNames())
+                    options: [root._systemDefaultLabel].concat(root._dayNames)
                     currentValue: {
                         if (SettingsData.firstDayOfWeek < 0 || SettingsData.firstDayOfWeek >= 7)
                             return root._systemDefaultLabel;
-                        return root._dayNames()[SettingsData.weekStart];
+                        return root._dayNames[SettingsData.weekStart];
                     }
                     onValueChanged: value => {
                         if (value === root._systemDefaultLabel) {
                             SettingsData.set("firstDayOfWeek", -1);
                             return;
                         }
-                        SettingsData.set("firstDayOfWeek", root._dayNames().indexOf(value));
+                        SettingsData.set("firstDayOfWeek", root._dayNames.indexOf(value));
                     }
                 }
 
@@ -307,8 +304,6 @@ Item {
                     tags: ["temperature", "celsius", "fahrenheit", "units", "imperial", "metric", "weather"]
                     settingKey: "temperatureUnit"
                     text: I18n.tr("Temperature")
-                    description: SettingsData.isManaged("useFahrenheit") ? I18n.tr("Managed by administrator policy", "settings note: the administrator lock policy sets this value") : ""
-                    enabled: !SettingsData.isManaged("useFahrenheit")
                     options: [root._defaultLabel, "°C", "°F"]
                     currentValue: options[units.indexOf(SettingsData.temperatureUnit)] ?? options[0]
                     onValueChanged: value => SettingsData.set("temperatureUnit", units[options.indexOf(value)] ?? "auto")

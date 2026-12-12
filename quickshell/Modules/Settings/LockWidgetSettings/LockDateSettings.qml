@@ -21,7 +21,8 @@ DesktopWidgetInstanceSettings {
         id: formatRow
 
         readonly property var formats: ["region", "short", "long"]
-        readonly property string customOption: I18n.tr("Custom", "date format option") + "…"
+        readonly property DateFormatLabels labels: DateFormatLabels {}
+        readonly property string customOption: labels.custom
         property bool editingCustom: false
 
         text: I18n.tr("Date format", "lock screen date widget dropdown")
@@ -46,24 +47,10 @@ DesktopWidgetInstanceSettings {
             active: formatRow.editingCustom || SettingsData.lockDateFormat !== ""
             visible: active
 
-            sourceComponent: Column {
-                width: parent?.width ?? 0
-                spacing: Theme.spacingS
-
-                DTextField {
-                    width: parent.width
-                    outlined: true
-                    leftIconName: "calendar_today"
-                    labelText: I18n.tr("Format", "noun, time or date format setting label")
-                    placeholderText: I18n.tr("Enter custom lock screen format (e.g., dddd, MMMM d)")
-                    text: SettingsData.lockDateFormat
-                    onTextChanged: {
-                        if (text && text !== SettingsData.lockDateFormat)
-                            SettingsData.set("lockDateFormat", text);
-                    }
-                }
-
-                SettingsDateFormatLegend {}
+            sourceComponent: SettingsDateFormatEditor {
+                format: SettingsData.lockDateFormat
+                placeholderText: I18n.tr("Enter custom lock screen format (e.g., dddd, MMMM d)")
+                onFormatPicked: format => SettingsData.set("lockDateFormat", format)
             }
         }
     }

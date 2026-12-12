@@ -4,6 +4,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
+import "../../../Common/Coordinates.js" as Coordinates
 
 Column {
     id: root
@@ -11,7 +12,7 @@ Column {
     property string name: ""
     property real latitude: 0
     property real longitude: 0
-    property bool hasCoordinates: latitude !== 0 || longitude !== 0
+    readonly property bool hasCoordinates: Coordinates.isSet(latitude, longitude)
     property bool mapOpen: false
     // With overridable, the rows below the override toggle only show while it is on.
     property bool overridable: false
@@ -38,6 +39,7 @@ Column {
     onShownLongitudeChanged: longitudeField.text = shownLongitude
     onVisibleChanged: syncLocationRef()
     onAutoDetectChanged: syncLocationRef()
+    onManualShownChanged: syncLocationRef()
     Component.onCompleted: syncLocationRef()
     Component.onDestruction: {
         if (_holdsLocationRef)
@@ -46,7 +48,7 @@ Column {
 
     // Detection only runs while someone wants it, so a visible auto picker holds a ref to have coordinates to show.
     function syncLocationRef() {
-        const wanted = visible && autoDetect;
+        const wanted = visible && manualShown && autoDetect;
         if (wanted === _holdsLocationRef)
             return;
         _holdsLocationRef = wanted;
@@ -88,12 +90,9 @@ Column {
             currentLocation: root.name
             placeholderText: I18n.tr("New York, NY")
             onLocationSelected: (displayName, coordinates) => {
-                const parts = coordinates.split(",");
-                const lat = Number(parts[0]);
-                const lon = Number(parts[1]);
-                if (parts.length < 2 || !Number.isFinite(lat) || !Number.isFinite(lon))
-                    return;
-                root.picked(displayName, lat, lon);
+                const parsed = Coordinates.parse(coordinates);
+                if (Coordinates.isSet(parsed.latitude, parsed.longitude))
+                    root.picked(displayName, parsed.latitude, parsed.longitude);
             }
         }
     }

@@ -80,6 +80,9 @@ Singleton {
         }
         const vars = Object.assign({}, locale);
         vars[name] = value;
+        // LANGUAGE outranks LANG for translations, so a kept one would leave the old language in place. localectl drops it too.
+        if (name === "LANG")
+            vars.LANGUAGE = "";
         setLocale(vars);
     }
 
@@ -89,12 +92,16 @@ Singleton {
         DMSService.sendRequest("locale.setLocale", {
             "locale": vars
         }, response => {
-            pending--;
-            if (!response.error)
-                return;
-            root.log.warn("locale.setLocale failed: " + response.error);
-            ToastService.showError(I18n.tr("Could not change the system locale", "toast title when a system locale change is rejected"), response.error);
-            root.getState();
+            if (response.error) {
+                root.log.warn("locale.setLocale failed: " + response.error);
+                ToastService.showError(I18n.tr("Could not change the system locale", "toast title when a system locale change is rejected"), response.error);
+            }
+            // Stay busy until the cache is fresh: the next change merges into it, and a stale one would undo this change.
+            DMSService.sendRequest("locale.getState", null, state => {
+                pending--;
+                if (state.result)
+                    root.updateState(state.result);
+            }, 5000);
         }, 300000);
     }
 }

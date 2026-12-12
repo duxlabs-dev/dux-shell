@@ -1,4 +1,5 @@
 .pragma library
+.import "./Format.js" as Format
 
 var PRESETS = ["ddd d", "ddd MMM d", "MMM d", "M/d", "d/M", "ddd d MMM yyyy", "yyyy-MM-dd", "dddd, MMMM d"];
 
@@ -20,4 +21,13 @@ function formatFor(label, labels, defaultLabel) {
         return "";
     const index = labels.indexOf(label);
     return index >= 0 ? PRESETS[index] : undefined;
+}
+
+// Day names from Sunday, capitalized for menus. Local noon, since a UTC midnight is the day before west of UTC.
+function dayNames(locale) {
+    const names = [];
+    for (let i = 0; i < 7; i++) {
+        names.push(Format.capitalize(new Date(2026, 2, 1 + i, 12, 0, 0).toLocaleDateString(locale, "dddd")));
+    }
+    return names;
 }
