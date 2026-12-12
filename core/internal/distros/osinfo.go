@@ -3,12 +3,12 @@ package distros
 import (
 	"bufio"
 	"fmt"
-	"os"
 	"runtime"
 	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/config"
 	"github.com/duxlabs-dev/dux-shell/core/internal/errdefs"
 	"github.com/spf13/afero"
 )
@@ -124,8 +124,7 @@ func readOSRelease(fs afero.Fs) map[string]string {
 }
 
 func HasSystemd() bool {
-	_, err := os.Stat("/run/systemd/system")
-	return err == nil
+	return config.SystemdBooted()
 }
 
 // IsUnsupportedDistro checks if a distribution/version combination is supported

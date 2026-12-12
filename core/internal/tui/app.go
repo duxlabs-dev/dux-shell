@@ -45,6 +45,7 @@ type Model struct {
 	variantMarks       map[string]bool
 	disabledItems      map[string]bool
 	replaceConfigs     map[string]bool
+	mangoSessionTarget bool
 	skipGentooUseFlags bool
 	sudoPassword       string
 	existingConfigs    []ExistingConfigInfo

@@ -217,7 +217,7 @@ func (m Model) troubleshootingHints() (autostart, logs string) {
 	}
 
 	if wm == deps.WindowManagerMango {
-		if mangoconf.SessionTargetInstalled() {
+		if m.mangoSessionTarget {
 			return "rm ~/.config/systemd/user/mango-session.target.wants/dms.service", "journalctl --user -u dms"
 		}
 		return mangoAutostartHint(), "dms kill && dms run"

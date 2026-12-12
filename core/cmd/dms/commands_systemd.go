@@ -35,6 +35,7 @@ var systemdEnableCmd = &cobra.Command{
 			return err
 		}
 		fmt.Printf("dms.service starts with %s\n", unit)
+		config.HookAutostart(wm, func(line string) { fmt.Println(line) })
 		now, _ := cmd.Flags().GetBool("now")
 		if !now {
 			return nil

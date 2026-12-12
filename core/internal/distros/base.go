@@ -599,6 +599,7 @@ func (b *BaseDistribution) EnableDMSService(_ context.Context, wm deps.WindowMan
 		return nil
 	}
 	b.log("dms.service starts with " + unit)
+	config.HookAutostart(wm, b.log)
 	return nil
 }
 
