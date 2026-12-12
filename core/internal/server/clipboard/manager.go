@@ -427,6 +427,7 @@ func (m *Manager) bindDataDevice() bool {
 		if preferredMime == "" {
 			return
 		}
+		preferredMime, altMime := selectRichTextMimes(preferredMime, mimes)
 
 		typedOffer := offer.(*ext_data_control.ExtDataControlOfferV1)
 
@@ -442,8 +443,7 @@ func (m *Manager) bindDataDevice() bool {
 		}
 		w.Close()
 
-		altMime := ""
-		if m.isImageMimeType(preferredMime) && !slices.Contains(mimes, "x-special/gnome-copied-files") {
+		if altMime == "" && m.isImageMimeType(preferredMime) && !slices.Contains(mimes, "x-special/gnome-copied-files") {
 			altMime = selectAltTextMimeType(mimes)
 		}
 		if altMime == "" {
@@ -564,9 +564,16 @@ func (m *Manager) storeClipboardEntry(data []byte, mimeType string, altData []by
 		}
 	}
 
+	if mimeType == htmlMimeType {
+		altData, altMime = richTextAlt(data, altData, altMime)
+	}
+
 	entry := m.buildEntry(data, mimeType)
 	entry.AltData = altData
 	entry.AltMimeType = altMime
+	if mimeType == htmlMimeType && altMime != "" {
+		entry.Preview = m.textPreview(altData)
+	}
 
 	if err := m.storeEntry(entry); err != nil {
 		log.Errorf("Failed to store clipboard entry: %v", err)
@@ -1529,6 +1536,8 @@ func (m *Manager) PasteText() (string, error) {
 	}
 
 	switch {
+	case fullEntry.MimeType == htmlMimeType && fullEntry.AltMimeType != "":
+		return string(fullEntry.AltData), nil
 	case !fullEntry.IsImage:
 		return string(fullEntry.Data), nil
 	case fullEntry.AltMimeType != "":
