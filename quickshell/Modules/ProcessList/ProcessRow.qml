@@ -193,8 +193,7 @@ DListItem {
                     cursorShape: Qt.PointingHandCursor
                     onContainsMouseChanged: {
                         if (containsMouse) {
-                            const reason = ProcessColumns.absentReason(cell.modelData, root.process);
-                            rowTip.text = reason === "unmonitored" ? I18n.tr("Monitoring off", "GPU monitoring is turned off in settings") : reason === "unknown" ? I18n.tr("Unknown", "process network rate that could not be measured") : I18n.tr("Not readable without privileges", "process value that needs root access to read");
+                            rowTip.text = ProcessListMetrics.absentTip(cell.modelData, root.process);
                             rowTip.target = cell;
                             rowTip.hoverArea = absentArea;
                         } else if (rowTip.hoverArea === absentArea) {

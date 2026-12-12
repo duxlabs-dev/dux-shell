@@ -6,9 +6,24 @@ import qs.Common
 import qs.DCommon.Common as DCommon
 import qs.Services
 import qs.Modules.Settings.Widgets
+import "ProcessColumns.js" as ProcessColumns
 import "ProcessIcons.js" as ProcessIcons
 
 Singleton {
+    function absentTip(id, row) {
+        switch (ProcessColumns.absentReason(id, row)) {
+        case "unmonitored":
+            return I18n.tr("Monitoring off", "GPU monitoring is turned off in settings");
+        case "unknown":
+            return I18n.tr("Unknown", "process network value that could not be measured");
+        case "namespace":
+            return I18n.tr("Separate network", "process runs in its own network namespace, like a container");
+        }
+        return unreadableTip;
+    }
+
+    readonly property string unreadableTip: I18n.tr("Not readable without privileges", "process value that needs root access to read")
+
     readonly property real rowHeight: Theme.buttonHeightXS + Theme.spacingXS
     readonly property color cardColor: SettingsMetrics.rowColor
     readonly property color cardInsetColor: Theme.foregroundColor(Theme.chipSurfaceNested, true)
