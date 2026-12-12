@@ -32,7 +32,7 @@ FocusScope {
     readonly property bool popoverShown: popoverMode && panelMode && (editSession.popoverRequested || editSession.selection !== null)
     readonly property DashEditPanel editPanel: panelLoader.item as DashEditPanel
     readonly property var tab: tabLoader.item
-    readonly property string tabSource: DashRegistry.tabSourceFor(root.activityId)
+    readonly property string tabSource: DashRegistry.tabSourceFor(root.entryId)
     readonly property real tabHeight: tab?.implicitHeight ?? 0
     readonly property real contentHeight: DashMetrics.panelHeightFor(entryId, tabHeight)
     readonly property bool tabsShown: root.controller.dashTabsShownFor(root.activityId)
