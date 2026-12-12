@@ -80,6 +80,10 @@ Rectangle {
         content.forceLayout();
     }
 
+    function isBlankDefault(a) {
+        return a.identifier === "default" && (a.text || "").trim() === "";
+    }
+
     function saveDisplayImage() {
         const data = root.notificationData;
         if (!root.persistImage || !data?.notification || !data.hasDisplayImage || data.persistedImagePath)
@@ -508,7 +512,7 @@ Rectangle {
             x: I18n.isRtl ? messageBlock.thumbnailReserve : 0
             width: parent.width - messageBlock.thumbnailReserve
             height: actions.implicitHeight || (root.reserveActionRow ? NotificationMetrics.reservedActionRowHeight : 0)
-            visible: root.interactive && !root.headerOnly && root.showActions && (actionRepeater.count > 0 || root.reserveActionRow)
+            visible: root.interactive && !root.headerOnly && root.showActions && ((root.notificationData?.actions || []).some(a => !root.isBlankDefault(a)) || root.reserveActionRow)
             transform: Translate {
                 y: root.revealShift
             }
@@ -521,13 +525,12 @@ Rectangle {
                 spacing: Theme.spacingXS
 
                 Repeater {
-                    id: actionRepeater
                     model: root.showActions ? (root.notificationData?.actions || []) : []
                     DButton {
                         required property var modelData
                         required property int index
                         // Hidden, not filtered: keyboard (n) hints index the raw actions array.
-                        visible: !(modelData.identifier === "default" && (modelData.text || "").trim() === "")
+                        visible: !root.isBlankDefault(modelData)
                         text: (modelData.text || I18n.tr("Open")) + (root.keyboardHints && index < 9 ? " (" + (index + 1) + ")" : "")
                         maximumWidth: actions.width
                         wrapText: true
