@@ -146,7 +146,7 @@ Column {
         }
 
         SettingsNavRow {
-            iconName: "language"
+            iconName: "globe"
             title: I18n.tr("Region", "settings page name for language, formats and location")
             hint: SettingsTabs.page("region")?.hint ?? ""
             onClicked: keyboard => root.page.parentModal?.navigateTo("region", keyboard)

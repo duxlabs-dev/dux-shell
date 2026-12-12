@@ -294,41 +294,17 @@ Singleton {
                     return;
                 }
 
-                if (SessionData.nightModeUseIPLocation) {
-                    DMSService.sendRequest("wayland.gamma.setUseIPLocation", {
-                        "use": true
-                    }, response => {
-                        if (response.error) {
-                            log.error("Failed to enable IP location:", response.error);
-                            ToastService.showError(I18n.tr("Failed to enable IP location"), response.error, "", "night-mode");
-                        } else {
-                            ToastService.dismissCategory("night-mode");
-                        }
-                    });
-                } else if (SessionData.latitude !== 0.0 && SessionData.longitude !== 0.0) {
-                    DMSService.sendRequest("wayland.gamma.setUseIPLocation", {
-                        "use": false
-                    }, response => {
-                        if (response.error) {
-                            log.error("Failed to disable IP location:", response.error);
-                            return;
-                        }
-
-                        DMSService.sendRequest("wayland.gamma.setLocation", {
-                            "latitude": SessionData.latitude,
-                            "longitude": SessionData.longitude
-                        }, response => {
-                            if (response.error) {
-                                log.error("Failed to set location:", response.error);
-                                ToastService.showError(I18n.tr("Failed to set night mode location"), response.error, "", "night-mode");
-                            } else {
-                                ToastService.dismissCategory("night-mode");
-                            }
-                        });
-                    });
-                } else {
+                const location = LocationService.nightMode;
+                const sent = LocationService.applyToBackend("wayland.gamma", location, response => {
+                    if (!response.error) {
+                        ToastService.dismissCategory("night-mode");
+                        return;
+                    }
+                    log.error("Failed to set night mode location:", response.error);
+                    ToastService.showError(location.auto ? I18n.tr("Failed to enable IP location") : I18n.tr("Failed to set night mode location"), response.error, "", "night-mode");
+                });
+                if (!sent)
                     log.warn("Location mode selected but no coordinates set and IP location disabled");
-                }
             });
         });
     }
@@ -467,6 +443,14 @@ Singleton {
     }
 
     Connections {
+        target: LocationService
+
+        function onNightModeChanged() {
+            Qt.callLater(root.evaluateNightMode);
+        }
+    }
+
+    Connections {
         target: SessionService
         enabled: root._gammaNeeded
 
@@ -510,15 +494,6 @@ Singleton {
             evaluateNightMode();
         }
         function onNightModeHighTemperatureChanged() {
-            evaluateNightMode();
-        }
-        function onLatitudeChanged() {
-            evaluateNightMode();
-        }
-        function onLongitudeChanged() {
-            evaluateNightMode();
-        }
-        function onNightModeUseIPLocationChanged() {
             evaluateNightMode();
         }
         function onDisplayGammaChanged() {

@@ -2340,6 +2340,11 @@ Singleton {
         }
         pruneGreeterSyncPending();
         syncUseFahrenheit();
+        if (SessionData.locationSeedPending) {
+            SessionData.locationSeedPending = false;
+            if (useAutoLocation)
+                SessionData.reseedLocation(true);
+        }
 
         const pluginState = SessionData.builtInPluginState || {};
         if (Object.keys(pluginState).length > 0) {

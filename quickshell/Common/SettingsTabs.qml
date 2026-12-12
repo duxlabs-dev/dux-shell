@@ -737,7 +737,7 @@ Singleton {
                     "id": "region",
                     "aliases": ["locale"],
                     "text": I18n.tr("Region", "settings page name for language, formats and location"),
-                    "icon": "language",
+                    "icon": "globe",
                     "tabIndex": 30,
                     "hint": I18n.tr("Language, formats and units", "settings sidebar hint for the region page")
                 },

@@ -553,10 +553,6 @@ Singleton {
         return "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(query) + "&count=1&language=en&format=json";
     }
 
-    function getConfiguredLocationName() {
-        return SettingsData.weatherLocation;
-    }
-
     function setLocation(lat, lon, city, country) {
         root.location = {
             city: city || I18n.tr("Local Weather"),
@@ -598,31 +594,23 @@ Singleton {
     }
 
     function updateLocation() {
-        const useAuto = SettingsData.useAutoLocation;
-        const coords = SettingsData.weatherCoordinates;
-        const cityName = SettingsData.weatherLocation;
+        const loc = LocationService.weather;
+        const cityName = loc.name;
 
-        if (useAuto) {
+        if (loc.auto) {
             getLocationFromService();
             return;
         }
 
-        if (coords) {
-            const parts = coords.split(",");
-            if (parts.length === 2) {
-                const lat = parseFloat(parts[0]);
-                const lon = parseFloat(parts[1]);
-                if (!isNaN(lat) && !isNaN(lon)) {
-                    if (cityName) {
-                        // User provided both: trust the configured name and coordinates, skip geocoding
-                        setLocation(lat, lon, cityName, "");
-                        fetchWeather(lat, lon);
-                    } else {
-                        getLocationFromCoords(lat, lon);
-                    }
-                    return;
-                }
+        if (loc.latitude !== 0 || loc.longitude !== 0) {
+            if (cityName) {
+                // User provided both: trust the configured name and coordinates, skip geocoding
+                setLocation(loc.latitude, loc.longitude, cityName, "");
+                fetchWeather(loc.latitude, loc.longitude);
+            } else {
+                getLocationFromCoords(loc.latitude, loc.longitude);
             }
+            return;
         }
 
         if (cityName) {
@@ -1080,7 +1068,7 @@ Singleton {
         enabled: root.refCount > 0 && SettingsData.weatherEnabled
 
         function onLocationChanged(data) {
-            if (!SettingsData.useAutoLocation)
+            if (!LocationService.weather.auto)
                 return;
             if (data.latitude === 0 && data.longitude === 0) {
                 root.getLocationFromIP();
@@ -1090,30 +1078,24 @@ Singleton {
         }
     }
 
+    function resetLocation() {
+        cancelFetch();
+        location = null;
+        weather = emptyWeather();
+        lastFetchTime = 0;
+        forceRefresh();
+    }
+
+    Connections {
+        target: LocationService
+
+        // One picker apply writes name, latitude and longitude; callLater refetches once.
+        function onWeatherChanged() {
+            Qt.callLater(root.resetLocation);
+        }
+    }
+
     Component.onCompleted: {
-        SettingsData.weatherCoordinatesChanged.connect(() => {
-            root.cancelFetch();
-            root.location = null;
-            root.weather = emptyWeather();
-            root.lastFetchTime = 0;
-            root.forceRefresh();
-        });
-
-        SettingsData.weatherLocationChanged.connect(() => {
-            root.cancelFetch();
-            root.location = null;
-            root.lastFetchTime = 0;
-            root.forceRefresh();
-        });
-
-        SettingsData.useAutoLocationChanged.connect(() => {
-            root.cancelFetch();
-            root.location = null;
-            root.weather = emptyWeather();
-            root.lastFetchTime = 0;
-            root.forceRefresh();
-        });
-
         SettingsData.weatherEnabledChanged.connect(() => {
             if (SettingsData.weatherEnabled && root.refCount > 0 && !root.weather.available) {
                 root.forceRefresh();

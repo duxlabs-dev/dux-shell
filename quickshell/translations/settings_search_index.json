@@ -14816,6 +14816,29 @@
     "parentLabel": "Date, time & region"
   },
   {
+    "section": "regionLocation",
+    "label": "Location",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "auto",
+      "city",
+      "coordinates",
+      "date,",
+      "gps",
+      "ip",
+      "location",
+      "night",
+      "region",
+      "sunrise",
+      "sunset",
+      "time",
+      "weather"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "location_on"
+  },
+  {
     "section": "_tab_30",
     "label": "Region",
     "tabIndex": 30,
@@ -14828,7 +14851,7 @@
       "time",
       "units"
     ],
-    "icon": "language",
+    "icon": "globe",
     "parentLabel": "Date, time & region",
     "description": "Language, formats and units"
   },
@@ -14849,7 +14872,7 @@
       "units"
     ],
     "parentLabel": "Date, time & region",
-    "icon": "language"
+    "icon": "globe"
   },
   {
     "section": "showAmPm",
@@ -19278,29 +19301,6 @@
     "parentLabel": "Appearance"
   },
   {
-    "section": "themeModeShareGammaSettings",
-    "label": "Share gamma control settings",
-    "tabIndex": 51,
-    "category": "Dark mode",
-    "keywords": [
-      "appearance",
-      "blue light",
-      "color temperature",
-      "control",
-      "dark",
-      "dark mode",
-      "gamma",
-      "mode",
-      "night",
-      "night light",
-      "redshift",
-      "schedule",
-      "settings",
-      "share"
-    ],
-    "parentLabel": "Appearance"
-  },
-  {
     "section": "wallpaperCyclingVideoEnd",
     "label": "Advance when a video ends",
     "tabIndex": 52,
@@ -19783,26 +19783,6 @@
     "icon": "rule_settings",
     "parentLabel": "Notifications",
     "description": "Mute, ignore and priority rules per app"
-  },
-  {
-    "section": "useAutoLocation",
-    "label": "Auto location",
-    "tabIndex": 56,
-    "category": "Weather",
-    "keywords": [
-      "auto",
-      "climate",
-      "date,",
-      "forecast",
-      "gps",
-      "ip",
-      "location",
-      "region",
-      "temperature",
-      "time",
-      "weather"
-    ],
-    "parentLabel": "Date, time & region"
   },
   {
     "section": "weatherDisplay",

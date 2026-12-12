@@ -177,7 +177,7 @@ Item {
                 settingKey: "timeFormats"
 
                 SettingsNavRow {
-                    iconName: "language"
+                    iconName: "globe"
                     title: I18n.tr("Region", "settings page name for language, formats and location")
                     hint: SettingsTabs.page("region")?.hint ?? ""
                     onClicked: keyboard => root.parentModal?.navigateTo("region", keyboard)

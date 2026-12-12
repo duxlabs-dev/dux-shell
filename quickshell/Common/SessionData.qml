@@ -19,7 +19,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SessionData")
 
-    readonly property int sessionConfigVersion: 9
+    readonly property int sessionConfigVersion: 10
 
     signal loaded
     signal saved
@@ -278,6 +278,19 @@ Singleton {
     property real longitude: 0.0
     property bool nightModeUseIPLocation: false
     property string nightModeLocationName: ""
+    property bool nightModeLocationOverride: false
+    property bool themeModeLocationOverride: false
+    property bool themeModeUseIPLocation: false
+    property string themeModeLocationName: ""
+    property real themeModeLatitude: 0.0
+    property real themeModeLongitude: 0.0
+    property bool regionLocationAuto: false
+    property string regionLocationName: "New York, NY"
+    property real regionLatitude: 40.7128
+    property real regionLongitude: -74.0060
+    property bool weatherLocationOverride: false
+    // Migration 10 and a missing session file cannot see useAutoLocation, which loads later; SettingsData reseeds once both have loaded.
+    property bool locationSeedPending: false
 
     property bool themeModeAutoEnabled: false
     property string themeModeAutoMode: "time"
@@ -285,7 +298,6 @@ Singleton {
     property int themeModeStartMinute: 0
     property int themeModeEndHour: 6
     property int themeModeEndMinute: 0
-    property bool themeModeShareGammaSettings: true
     property string themeModeNextTransition: ""
 
     property var dockPins: SpecUtil.cloneDef(Spec.SPEC.dockPins.def)
@@ -399,6 +411,7 @@ Singleton {
                     obj = migrated;
                 }
             }
+            locationSeedPending = !obj || oldVersion < 10;
 
             Store.parse(root, obj);
             _applyDndExpirySanity();
@@ -482,6 +495,7 @@ Singleton {
                     obj = migrated;
                 }
             }
+            locationSeedPending = !obj || oldVersion < 10;
 
             Store.parse(root, obj);
             _applyDndExpirySanity();
@@ -1490,18 +1504,39 @@ Singleton {
         saveSettings();
     }
 
-    function setLatitude(lat) {
-        latitude = lat;
-        saveSettings();
-    }
-
-    function setLongitude(lng) {
-        longitude = lng;
-        saveSettings();
-    }
-
-    function setNightModeLocationName(name) {
+    function setNightModeLocation(name, lat, lon) {
         nightModeLocationName = name;
+        latitude = lat;
+        longitude = lon;
+        saveSettings();
+    }
+
+    function setThemeModeLocation(name, lat, lon) {
+        themeModeLocationName = name;
+        themeModeLatitude = lat;
+        themeModeLongitude = lon;
+        saveSettings();
+    }
+
+    function setRegionLocation(name, lat, lon) {
+        regionLocationName = name;
+        regionLatitude = lat;
+        regionLongitude = lon;
+        saveSettings();
+    }
+
+    function reseedLocation(useAutoLocation) {
+        const seeded = {
+            "weatherLocation": weatherLocation,
+            "weatherCoordinates": weatherCoordinates,
+            "latitude": latitude,
+            "longitude": longitude,
+            "nightModeUseIPLocation": nightModeUseIPLocation,
+            "nightModeLocationName": nightModeLocationName
+        };
+        Store.seedLocation(seeded, useAutoLocation);
+        for (const key of ["regionLocationAuto", "regionLocationName", "regionLatitude", "regionLongitude", "weatherLocationOverride", "nightModeLocationOverride", "themeModeLocationOverride", "themeModeUseIPLocation", "themeModeLocationName", "themeModeLatitude", "themeModeLongitude"])
+            root[key] = seeded[key];
         saveSettings();
     }
 
@@ -1532,11 +1567,6 @@ Singleton {
 
     function setThemeModeEndMinute(minute) {
         themeModeEndMinute = minute;
-        saveSettings();
-    }
-
-    function setThemeModeShareGammaSettings(share) {
-        themeModeShareGammaSettings = share;
         saveSettings();
     }
 
