@@ -825,6 +825,8 @@ cursor_size=${size}`;
         add("trackpad_disable_while_typing", flag(s.touchpadDisableWhileTyping));
         add("trackpad_middle_button_emulation", flag(s.touchpadMiddleEmulation));
         add("trackpad_send_events_mode", s.touchpadDisableOnExternalMouse ? 2 : 0);
+        if (s.touchscreenMapToOutput)
+            add("device_rule", `type:touch,monitor:${s.touchscreenMapToOutput}`);
 
         // Unconfigured keyboard keeps the user's own xkb_rules_* keys and the XKB defaults
         const keyboardConfigured = s.keyboardLayouts || s.keyboardVariants || s.keyboardModel || s.keyboardOptions || s.keyboardRepeatDelay > 0 || s.keyboardRepeatRate > 0 || s.keyboardNumlock;

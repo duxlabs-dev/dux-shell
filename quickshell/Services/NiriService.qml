@@ -1928,6 +1928,11 @@ window-rule {
             inputContent += "    }\n";
         }
 
+        // Same whole-section replacement as tablet
+        const touchOutput = typeof SettingsData !== "undefined" ? SettingsData.touchscreenMapToOutput : "";
+        if (touchOutput)
+            inputContent += `    touch {\n        map-to-output ${kdlString(touchOutput)}\n    }\n`;
+
         // Keyboard block — emitted only when configured so untouched settings keep
         // niri's locale1 fallback and any keyboard block in the user's own config.
         const keyboardConfigured = keyboardKeymapFile || keyboardLayouts || keyboardVariants || keyboardModel || keyboardOptions || keyboardTrackLayout || keyboardRepeatDelay > 0 || keyboardRepeatRate > 0 || keyboardNumlock;

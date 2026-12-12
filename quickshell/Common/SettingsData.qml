@@ -305,6 +305,7 @@ Singleton {
     property string touchpadScrollMethod: Spec.SPEC.touchpadScrollMethod.def
     property bool touchpadTapAndDrag: Spec.SPEC.touchpadTapAndDrag.def
     property bool touchpadTapToClick: Spec.SPEC.touchpadTapToClick.def
+    property string touchscreenMapToOutput: Spec.SPEC.touchscreenMapToOutput.def
 
     property string keyboardLayouts: Spec.SPEC.keyboardLayouts.def
     property string keyboardVariants: Spec.SPEC.keyboardVariants.def
