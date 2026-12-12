@@ -274,8 +274,11 @@ FocusScope {
             }
             if (actionPanel.expanded && actionPanel.selectedActionIndex > 0) {
                 actionPanel.executeSelectedAction();
+            } else if (controller.searchMode === "dmenu" && hasCtrl) {
+                if (!controller.acceptDmenuCustomText())
+                    controller.executeSelected(hasCtrl);
             } else {
-                controller.executeSelected(!!(event.modifiers & Qt.ControlModifier));
+                controller.executeSelected(hasCtrl);
             }
             return;
         case Qt.Key_Menu:
@@ -451,8 +454,11 @@ FocusScope {
                             controller.executeFolderSelected();
                         } else if (actionPanel.expanded && actionPanel.selectedActionIndex > 0) {
                             actionPanel.executeSelectedAction();
+                        } else if (controller.searchMode === "dmenu" && (event.modifiers & Qt.ControlModifier)) {
+                            if (!controller.acceptDmenuCustomText())
+                                controller.executeSelected(true);
                         } else {
-                            controller.executeSelected();
+                            controller.executeSelected(!!(event.modifiers & Qt.ControlModifier));
                         }
                         event.accepted = true;
                     }
