@@ -75,12 +75,11 @@ function formatCell(id, row) {
     return null;
 }
 
-// Why a cell is absent: a GPU the user doesn't monitor, a rate dgop can't measure on a readable process
-// (UDP only, a container's network), or a process we can't read.
+// Why a cell is absent: a GPU the user doesn't monitor, dgop's reason for network cells, or a process we can't read.
 function absentReason(id, row) {
     if ((id === "gpu" || id === "vram" || id === "gpuVideo") && row?.gpuUnmonitored === true)
         return "unmonitored";
-    if ((id === "netRx" || id === "netTx") && row?.connections != null)
-        return "unknown";
+    if (id === "connections" || id === "netRx" || id === "netTx")
+        return row?.netAbsent === "namespace" || row?.netAbsent === "unreadable" ? row.netAbsent : "unknown";
     return "unreadable";
 }
