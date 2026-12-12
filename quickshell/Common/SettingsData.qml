@@ -521,6 +521,8 @@ Singleton {
     onSpotlightSectionViewModesChanged: saveSettings()
     property var appDrawerSectionViewModes: Spec.SPEC.appDrawerSectionViewModes.def
     onAppDrawerSectionViewModesChanged: saveSettings()
+    property var launcherSectionSettings: Spec.SPEC.launcherSectionSettings.def
+    onLauncherSectionSettingsChanged: saveSettings()
     property bool niriOverviewOverlayEnabled: Spec.SPEC.niriOverviewOverlayEnabled.def
     property string niriOverviewLauncherStyle: Spec.SPEC.niriOverviewLauncherStyle.def
     property string dankLauncherV2Size: Spec.SPEC.dankLauncherV2Size.def
