@@ -117,7 +117,7 @@ SettingsRow {
             Binding {
                 target: formatDropdown
                 property: "currentValue"
-                value: DateFormats.labelFor(root.value, formatDropdown.labels.presets, formatDropdown.followLabel, I18n.tr("Custom"))
+                value: DateFormats.labelFor(root.value, formatDropdown.labels.presets, formatDropdown.followLabel, I18n.tr("Custom", "date format option"))
             }
         }
     }
@@ -133,7 +133,7 @@ SettingsRow {
                 width: parent.width
                 outlined: true
                 leftIconName: "calendar_today"
-                labelText: I18n.tr("Format")
+                labelText: I18n.tr("Format", "noun, time or date format setting label")
                 placeholderText: "ddd MMM d"
                 text: root.value ?? ""
                 onEditingFinished: {

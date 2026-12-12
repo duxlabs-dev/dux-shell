@@ -22,7 +22,7 @@ SettingsDropdownRow {
 
     description: preview
     options: [defaultLabel].concat(presetLabels, [customOption])
-    currentValue: DateFormats.labelFor(format, presetLabels, defaultLabel, I18n.tr("Custom"))
+    currentValue: DateFormats.labelFor(format, presetLabels, defaultLabel, I18n.tr("Custom", "date format option"))
     onValueChanged: value => {
         root.editingCustom = value === root.customOption;
         if (root.editingCustom)
@@ -46,7 +46,7 @@ SettingsDropdownRow {
                 width: parent.width
                 outlined: true
                 leftIconName: "calendar_today"
-                labelText: I18n.tr("Format")
+                labelText: I18n.tr("Format", "noun, time or date format setting label")
                 placeholderText: root.placeholderText
                 text: root.format
                 onTextChanged: {

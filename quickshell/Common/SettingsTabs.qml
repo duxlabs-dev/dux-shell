@@ -759,7 +759,7 @@ Singleton {
                 },
                 {
                     "id": "calendar",
-                    "text": I18n.tr("Calendar"),
+                    "text": I18n.tr("Calendar", "settings page name for calendar backend and tasks"),
                     "icon": "event",
                     "tabIndex": 94,
                     "hint": I18n.tr("Calendar backend, default task list", "settings sidebar hint for the calendar page")

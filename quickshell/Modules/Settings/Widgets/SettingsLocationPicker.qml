@@ -167,7 +167,7 @@ Column {
                 shown: root.visible && root.manualShown && root.edited
 
                 DFab {
-                    text: I18n.tr("Cancel")
+                    text: I18n.tr("Cancel", "button, discards custom weather coordinates")
                     iconName: "close"
                     colorRole: "secondaryContainer"
                     onClicked: root.reset()

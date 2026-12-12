@@ -136,7 +136,7 @@ Column {
         SettingsDateFormatRow {
             tags: ["clock", "date", "format", "bar"]
             settingKey: "clockDateFormat"
-            text: I18n.tr("Date format")
+            text: I18n.tr("Date format", "date format setting label")
             description: I18n.tr("Applies to all bar clocks") + " · " + preview
             format: SettingsData.clockDateFormat
             defaultLabel: I18n.tr("Follow region", "date format option: use the Region page's date format")
