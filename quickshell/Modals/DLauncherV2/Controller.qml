@@ -2213,23 +2213,45 @@ Item {
             };
 
         var pluginTriggers = PluginService.getAllPluginTriggers();
+        var builtInTriggers = AppSearchService.getBuiltInLauncherTriggers();
+        var candidates = [];
+
         for (var trigger in pluginTriggers) {
-            if (trigger && query.startsWith(trigger)) {
-                return {
+            if (trigger) {
+                candidates.push({
+                    trigger: trigger,
                     pluginId: pluginTriggers[trigger],
-                    query: query.substring(trigger.length).trim()
-                };
+                    isBuiltIn: false
+                });
+            }
+        }
+        for (var builtInTrigger in builtInTriggers) {
+            if (builtInTrigger) {
+                candidates.push({
+                    trigger: builtInTrigger,
+                    pluginId: builtInTriggers[builtInTrigger],
+                    isBuiltIn: true
+                });
             }
         }
 
-        var builtInTriggers = AppSearchService.getBuiltInLauncherTriggers();
-        for (var trigger in builtInTriggers) {
-            if (trigger && query.startsWith(trigger)) {
-                return {
-                    pluginId: builtInTriggers[trigger],
-                    query: query.substring(trigger.length).trim(),
-                    isBuiltIn: true
+        // Longest trigger wins; on equal length, third-party keeps precedence over built-in.
+        candidates.sort(function (a, b) {
+            if (b.trigger.length !== a.trigger.length)
+                return b.trigger.length - a.trigger.length;
+            return (a.isBuiltIn ? 1 : 0) - (b.isBuiltIn ? 1 : 0);
+        });
+
+        for (var i = 0; i < candidates.length; i++) {
+            var candidate = candidates[i];
+            if (query.startsWith(candidate.trigger)) {
+                var result = {
+                    pluginId: candidate.pluginId,
+                    query: query.substring(candidate.trigger.length).trim()
                 };
+                if (candidate.isBuiltIn)
+                    result.isBuiltIn = true;
+                return result;
             }
         }
 
