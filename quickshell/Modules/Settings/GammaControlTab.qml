@@ -213,9 +213,17 @@ Item {
                 onSliderValueChanged: newValue => SessionData.setNightModeTransitionMinutes(newValue)
             }
 
-            SettingsLocationSection {
+            SettingsLocationPicker {
                 visible: autoModeGroup.locationMode
-                description: ""
+                overridable: true
+                overridden: SessionData.nightModeLocationOverride
+                autoDetect: SessionData.nightModeUseIPLocation
+                name: SessionData.nightModeLocationName
+                latitude: SessionData.latitude
+                longitude: SessionData.longitude
+                onOverrideToggled: checked => SessionData.set("nightModeLocationOverride", checked)
+                onAutoToggled: checked => SessionData.setNightModeUseIPLocation(checked)
+                onPicked: (name, lat, lon) => SessionData.setNightModeLocation(name, lat, lon)
             }
         }
 

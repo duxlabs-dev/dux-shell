@@ -21,10 +21,7 @@ Item {
             return "manual";
         return SessionData.themeModeAutoMode === "location" ? "location" : "time";
     }
-    readonly property bool scheduled: !SettingsData.matugenSmartMode && SessionData.themeModeAutoEnabled
-    readonly property bool ownSchedule: scheduled && !SessionData.themeModeShareGammaSettings
-    readonly property bool darkMode: !SessionData.isLightMode
-    readonly property bool pureBlack: SettingsData.darkSurfaceStyle === "black"
+    readonly property bool scheduled: mode === "time" || mode === "location"
 
     function setMode(value) {
         switch (value) {
@@ -137,20 +134,9 @@ Item {
                     }
                 }
 
-                SettingsToggleRow {
-                    tab: "theme"
-                    tags: ["gamma", "night", "share", "schedule"]
-                    settingKey: "themeModeShareGammaSettings"
-                    visible: root.scheduled
-                    text: I18n.tr("Share gamma control settings")
-                    description: SessionData.themeModeShareGammaSettings ? I18n.tr("Using shared settings from Gamma Control") : ""
-                    checked: SessionData.themeModeShareGammaSettings
-                    onToggled: checked => SessionData.setThemeModeShareGammaSettings(checked)
-                }
-
                 SettingsTimeRow {
                     dialogHost: root.parentModal?.dialogHostFor(root) ?? null
-                    visible: root.ownSchedule && root.mode === "time"
+                    visible: root.mode === "time"
                     is24Hour: SettingsData.use24HourClock
                     startTitle: I18n.tr("Dark mode starts")
                     startHour: SessionData.themeModeStartHour
@@ -168,8 +154,17 @@ Item {
                     }
                 }
 
-                SettingsLocationSection {
-                    visible: root.ownSchedule && root.mode === "location"
+                SettingsLocationPicker {
+                    visible: root.mode === "location"
+                    overridable: true
+                    overridden: SessionData.themeModeLocationOverride
+                    autoDetect: SessionData.themeModeUseIPLocation
+                    name: SessionData.themeModeLocationName
+                    latitude: SessionData.themeModeLatitude
+                    longitude: SessionData.themeModeLongitude
+                    onOverrideToggled: checked => SessionData.set("themeModeLocationOverride", checked)
+                    onAutoToggled: checked => SessionData.set("themeModeUseIPLocation", checked)
+                    onPicked: (name, lat, lon) => SessionData.setThemeModeLocation(name, lat, lon)
                 }
 
                 SettingsRow {

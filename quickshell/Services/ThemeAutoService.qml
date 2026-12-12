@@ -50,106 +50,42 @@ Singleton {
             root.syncLocationSchedule();
         }
 
-        function onThemeModeShareGammaSettingsChanged() {
-            root.evaluate();
-            root.syncTimeSchedule();
-            root.syncLocationSchedule();
-        }
-
         function onThemeModeStartHourChanged() {
-            root.resyncOwnSchedule();
+            root.resyncSchedule();
         }
 
         function onThemeModeStartMinuteChanged() {
-            root.resyncOwnSchedule();
+            root.resyncSchedule();
         }
 
         function onThemeModeEndHourChanged() {
-            root.resyncOwnSchedule();
+            root.resyncSchedule();
         }
 
         function onThemeModeEndMinuteChanged() {
-            root.resyncOwnSchedule();
+            root.resyncSchedule();
         }
-
-        function onNightModeStartHourChanged() {
-            root.resyncSharedSchedule();
-        }
-
-        function onNightModeStartMinuteChanged() {
-            root.resyncSharedSchedule();
-        }
-
-        function onNightModeEndHourChanged() {
-            root.resyncSharedSchedule();
-        }
-
-        function onNightModeEndMinuteChanged() {
-            root.resyncSharedSchedule();
-        }
-
-        function onLatitudeChanged() {
-            root.resyncCoordinates();
-        }
-
-        function onLongitudeChanged() {
-            root.resyncCoordinates();
-        }
-
-        function onNightModeUseIPLocationChanged() {
-            if (SessionData.themeModeAutoMode !== "location")
-                return;
-            DMSService.sendRequest("wayland.gamma.setUseIPLocation", {
-                "use": SessionData.nightModeUseIPLocation
-            }, response => {
-                if (!response.error && !SessionData.nightModeUseIPLocation && SessionData.latitude !== 0.0 && SessionData.longitude !== 0.0) {
-                    DMSService.sendRequest("wayland.gamma.setLocation", {
-                        "latitude": SessionData.latitude,
-                        "longitude": SessionData.longitude
-                    });
-                }
-            });
-            root.evaluate();
-            root.syncLocationSchedule();
-        }
-    }
-
-    function resyncOwnSchedule() {
-        if (SessionData.themeModeShareGammaSettings)
-            return;
-        evaluate();
-        syncTimeSchedule();
-    }
-
-    function resyncSharedSchedule() {
-        if (!SessionData.themeModeShareGammaSettings)
-            return;
-        evaluate();
-        syncTimeSchedule();
-    }
-
-    function resyncCoordinates() {
-        if (SessionData.themeModeAutoMode !== "location")
-            return;
-        if (!SessionData.nightModeUseIPLocation && SessionData.latitude !== 0.0 && SessionData.longitude !== 0.0) {
-            DMSService.sendRequest("wayland.gamma.setLocation", {
-                "latitude": SessionData.latitude,
-                "longitude": SessionData.longitude
-            });
-        }
-        evaluate();
-        syncLocationSchedule();
     }
 
     Connections {
-        target: NightModeService
-        enabled: typeof NightModeService !== "undefined" && typeof SessionData !== "undefined" && SessionData.themeModeAutoEnabled && SessionData.themeModeAutoMode === "location" && !root.backendAvailable
+        target: LocationService
+        enabled: root.active
 
-        function onGammaIsDayChanged() {
-            if (Theme.isLightMode !== NightModeService.gammaIsDay) {
-                Theme.setLightMode(NightModeService.gammaIsDay, true, true);
-            }
+        function onThemeModeChanged() {
+            Qt.callLater(root.resyncLocation);
         }
+    }
+
+    function resyncSchedule() {
+        evaluate();
+        syncTimeSchedule();
+    }
+
+    function resyncLocation() {
+        if (SessionData.themeModeAutoMode !== "location")
+            return;
+        evaluate();
+        syncLocationSchedule();
     }
 
     Connections {
@@ -184,30 +120,7 @@ Singleton {
             }
 
             if (DMSService.isConnected && SessionData.themeModeAutoMode === "location") {
-                if (SessionData.nightModeUseIPLocation) {
-                    DMSService.sendRequest("wayland.gamma.setUseIPLocation", {
-                        "use": true
-                    }, response => {
-                        if (!response.error) {
-                            root.log.info("Theme automation: IP location enabled after connection");
-                        }
-                    });
-                } else if (SessionData.latitude !== 0.0 && SessionData.longitude !== 0.0) {
-                    DMSService.sendRequest("wayland.gamma.setUseIPLocation", {
-                        "use": false
-                    }, response => {
-                        if (!response.error) {
-                            DMSService.sendRequest("wayland.gamma.setLocation", {
-                                "latitude": SessionData.latitude,
-                                "longitude": SessionData.longitude
-                            }, locationResponse => {
-                                if (locationResponse?.error) {
-                                    root.log.warn("Theme automation: Failed to set location", locationResponse.error);
-                                }
-                            });
-                        }
-                    });
-                } else {
+                if (!LocationService.hasLocation(LocationService.themeMode)) {
                     root.log.warn("Theme automation: No location configured");
                     return;
                 }
@@ -272,17 +185,11 @@ Singleton {
             "mode": "time"
         });
 
-        const shareSettings = SessionData.themeModeShareGammaSettings;
-        const startHour = shareSettings ? SessionData.nightModeStartHour : SessionData.themeModeStartHour;
-        const startMinute = shareSettings ? SessionData.nightModeStartMinute : SessionData.themeModeStartMinute;
-        const endHour = shareSettings ? SessionData.nightModeEndHour : SessionData.themeModeEndHour;
-        const endMinute = shareSettings ? SessionData.nightModeEndMinute : SessionData.themeModeEndMinute;
-
         DMSService.sendRequest("theme.auto.setSchedule", {
-            "startHour": startHour,
-            "startMinute": startMinute,
-            "endHour": endHour,
-            "endMinute": endMinute
+            "startHour": SessionData.themeModeStartHour,
+            "startMinute": SessionData.themeModeStartMinute,
+            "endHour": SessionData.themeModeEndHour,
+            "endMinute": SessionData.themeModeEndMinute
         }, response => {
             if (response && response.error) {
                 log.error("Theme automation: Failed to sync time schedule:", response.error);
@@ -314,20 +221,10 @@ Singleton {
             "mode": "location"
         });
 
-        if (SessionData.nightModeUseIPLocation) {
-            DMSService.sendRequest("theme.auto.setUseIPLocation", {
-                "use": true
-            });
-        } else {
+        if (!LocationService.applyToBackend("theme.auto", LocationService.themeMode)) {
             DMSService.sendRequest("theme.auto.setUseIPLocation", {
                 "use": false
             });
-            if (SessionData.latitude !== 0.0 && SessionData.longitude !== 0.0) {
-                DMSService.sendRequest("theme.auto.setLocation", {
-                    "latitude": SessionData.latitude,
-                    "longitude": SessionData.longitude
-                });
-            }
         }
 
         DMSService.sendRequest("theme.auto.setEnabled", {
@@ -360,16 +257,9 @@ Singleton {
     }
 
     function evaluateLocation() {
-        if (typeof NightModeService !== "undefined") {
-            const shouldBeLight = NightModeService.gammaIsDay;
-            if (Theme.isLightMode !== shouldBeLight) {
-                Theme.setLightMode(shouldBeLight, true, true);
-            }
-            return;
-        }
-
-        if (!SessionData.nightModeUseIPLocation && SessionData.latitude !== 0.0 && SessionData.longitude !== 0.0) {
-            const shouldBeLight = calculateIsDaytime(SessionData.latitude, SessionData.longitude);
+        const location = LocationService.themeMode;
+        if (!location.auto && location.latitude !== 0.0 && location.longitude !== 0.0) {
+            const shouldBeLight = calculateIsDaytime(location.latitude, location.longitude);
             if (Theme.isLightMode !== shouldBeLight) {
                 Theme.setLightMode(shouldBeLight, true, true);
             }
@@ -377,7 +267,7 @@ Singleton {
         }
 
         if (root.active) {
-            if (SessionData.nightModeUseIPLocation) {
+            if (location.auto) {
                 log.warn("Theme automation: Waiting for IP location from backend");
             } else {
                 log.warn("Theme automation: Location mode requires coordinates");
@@ -386,12 +276,10 @@ Singleton {
     }
 
     function evaluateTime() {
-        const shareSettings = SessionData.themeModeShareGammaSettings;
-
-        const startHour = shareSettings ? SessionData.nightModeStartHour : SessionData.themeModeStartHour;
-        const startMinute = shareSettings ? SessionData.nightModeStartMinute : SessionData.themeModeStartMinute;
-        const endHour = shareSettings ? SessionData.nightModeEndHour : SessionData.themeModeEndHour;
-        const endMinute = shareSettings ? SessionData.nightModeEndMinute : SessionData.themeModeEndMinute;
+        const startHour = SessionData.themeModeStartHour;
+        const startMinute = SessionData.themeModeStartMinute;
+        const endHour = SessionData.themeModeEndHour;
+        const endMinute = SessionData.themeModeEndMinute;
 
         const now = new Date();
         const currentMinutes = now.getHours() * 60 + now.getMinutes();
@@ -447,53 +335,13 @@ Singleton {
         return currentHour >= normalizeSunrise && currentHour < normalizeSunset;
     }
 
-    function sendLocationToBackend() {
-        if (typeof SessionData === "undefined" || typeof DMSService === "undefined") {
-            return false;
-        }
-
-        if (!DMSService.isConnected) {
-            return false;
-        }
-
-        if (SessionData.nightModeUseIPLocation) {
-            DMSService.sendRequest("wayland.gamma.setUseIPLocation", {
-                "use": true
-            }, response => {
-                if (response?.error) {
-                    log.warn("Theme automation: Failed to enable IP location", response.error);
-                }
-            });
-            return true;
-        } else if (SessionData.latitude !== 0.0 && SessionData.longitude !== 0.0) {
-            DMSService.sendRequest("wayland.gamma.setUseIPLocation", {
-                "use": false
-            }, response => {
-                if (!response.error) {
-                    DMSService.sendRequest("wayland.gamma.setLocation", {
-                        "latitude": SessionData.latitude,
-                        "longitude": SessionData.longitude
-                    }, locResp => {
-                        if (locResp?.error) {
-                            log.warn("Theme automation: Failed to set location", locResp.error);
-                        }
-                    });
-                }
-            });
-            return true;
-        }
-        return false;
-    }
-
     function start() {
         root.active = true;
 
         syncTimeSchedule();
         syncLocationSchedule();
 
-        const sent = sendLocationToBackend();
-
-        if (!sent && SessionData.themeModeAutoMode === "location")
+        if (!LocationService.hasLocation(LocationService.themeMode) && SessionData.themeModeAutoMode === "location")
             return;
         evaluate();
     }

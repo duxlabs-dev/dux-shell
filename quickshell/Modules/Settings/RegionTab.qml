@@ -41,10 +41,29 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 tab: "region"
+                tags: ["location", "city", "coordinates", "auto", "gps", "ip", "weather", "night", "sunrise", "sunset"]
+                settingKey: "regionLocation"
+                title: I18n.tr("Location")
+                iconName: "location_on"
+
+                SettingsLocationPicker {
+                    autoDetect: SessionData.regionLocationAuto
+                    name: SessionData.regionLocationName
+                    latitude: SessionData.regionLatitude
+                    longitude: SessionData.regionLongitude
+                    onAutoToggled: checked => SessionData.set("regionLocationAuto", checked)
+                    onPicked: (name, lat, lon) => SessionData.setRegionLocation(name, lat, lon)
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
+                tab: "region"
                 tags: ["locale", "language", "format", "date", "time", "units"]
                 settingKey: "shellFormat"
                 title: I18n.tr("Shell format")
-                iconName: "language"
+                iconName: "globe"
 
                 SettingsDropdownRow {
                     tab: "region"

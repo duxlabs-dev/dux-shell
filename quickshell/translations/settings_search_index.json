@@ -11608,6 +11608,29 @@
     "card": "General"
   },
   {
+    "section": "regionLocation",
+    "label": "Location",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "auto",
+      "city",
+      "coordinates",
+      "date,",
+      "gps",
+      "ip",
+      "location",
+      "night",
+      "region",
+      "sunrise",
+      "sunset",
+      "time",
+      "weather"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "location_on"
+  },
+  {
     "section": "_tab_30",
     "label": "Region",
     "tabIndex": 30,
@@ -11620,13 +11643,7 @@
       "time",
       "units"
     ],
-    "icon": "language",
-    "keywords": [],
-    "context": [
-      "country",
-      "language",
-      "locale"
-    ],
+    "icon": "globe",
     "parentLabel": "Date, time & region",
     "description": "Language, formats and units"
   },
@@ -11646,7 +11663,7 @@
       "units"
     ],
     "parentLabel": "Date, time & region",
-    "icon": "language"
+    "icon": "globe"
   },
   {
     "section": "showAmPm",
@@ -16429,44 +16446,6 @@
     ]
   },
   {
-    "section": "themeModeShareGammaSettings",
-    "label": "Share gamma control settings",
-    "tabIndex": 51,
-    "category": "Dark mode",
-    "keywords": [
-      "blue light",
-      "color temperature",
-      "night light",
-      "redshift",
-      "schedule",
-      "share"
-    ],
-    "parentLabel": "Appearance",
-    "conditionKey": "themeModeShareGammaSettings",
-    "card": "Schedule",
-    "context": [
-      "gamma",
-      "night"
-    ]
-  },
-  {
-    "section": "darkSurfaceStandard",
-    "label": "Standard",
-    "tabIndex": 51,
-    "category": "Dark mode",
-    "keywords": [
-      "gray",
-      "grey",
-      "standard"
-    ],
-    "parentLabel": "Appearance",
-    "card": "Options",
-    "context": [
-      "dark",
-      "surface"
-    ]
-  },
-  {
     "section": "wallpaperCyclingVideoEnd",
     "label": "Advance when a video ends",
     "tabIndex": 52,
@@ -16930,23 +16909,6 @@
     "keywords": [],
     "parentLabel": "Notifications",
     "description": "Mute, ignore and priority rules per app"
-  },
-  {
-    "section": "useAutoLocation",
-    "label": "Auto location",
-    "tabIndex": 56,
-    "category": "Weather",
-    "keywords": [
-      "auto",
-      "gps",
-      "ip",
-      "location"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Location",
-    "context": [
-      "weather"
-    ]
   },
   {
     "section": "weatherDisplay",

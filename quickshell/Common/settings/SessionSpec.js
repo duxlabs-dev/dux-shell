@@ -162,6 +162,39 @@ var LOCAL_SPEC = {
     nightModeLocationName: {
         def: ""
     },
+    nightModeLocationOverride: {
+        def: false
+    },
+    themeModeLocationOverride: {
+        def: false
+    },
+    themeModeUseIPLocation: {
+        def: false
+    },
+    themeModeLocationName: {
+        def: ""
+    },
+    themeModeLatitude: {
+        def: 0.0
+    },
+    themeModeLongitude: {
+        def: 0.0
+    },
+    regionLocationAuto: {
+        def: false
+    },
+    regionLocationName: {
+        def: "New York, NY"
+    },
+    regionLatitude: {
+        def: 40.7128
+    },
+    regionLongitude: {
+        def: -74.0060
+    },
+    weatherLocationOverride: {
+        def: false
+    },
     themeModeAutoEnabled: {
         def: false
     },
@@ -179,9 +212,6 @@ var LOCAL_SPEC = {
     },
     themeModeEndMinute: {
         def: 0
-    },
-    themeModeShareGammaSettings: {
-        def: true
     },
     dockPins: {
         def: {
