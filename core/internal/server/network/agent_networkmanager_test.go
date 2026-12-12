@@ -427,7 +427,9 @@ func TestAgentOwnedSecrets(t *testing.T) {
 				"psk-flags": dbus.MakeVariant(uint32(0)),
 			},
 			"802-1x": {
-				"password": dbus.MakeVariant("hunter2"),
+				"password":  dbus.MakeVariant("hunter2"),
+				"psk":       dbus.MakeVariant("x"),
+				"psk-flags": dbus.MakeVariant("1"),
 			},
 		}
 
