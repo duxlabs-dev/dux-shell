@@ -19,7 +19,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SessionData")
 
-    readonly property int sessionConfigVersion: 10
+    readonly property int sessionConfigVersion: 9
 
     signal loaded
     signal saved
@@ -289,7 +289,7 @@ Singleton {
     property real regionLatitude: 40.7128
     property real regionLongitude: -74.0060
     property bool weatherLocationOverride: false
-    // Migration 10 and a missing session file cannot see useAutoLocation, which loads later; SettingsData reseeds once both have loaded.
+    // Migration 9 and a missing session file cannot see useAutoLocation, which loads later; SettingsData reseeds once both have loaded.
     property bool locationSeedPending: false
 
     property bool themeModeAutoEnabled: false
@@ -411,7 +411,7 @@ Singleton {
                     obj = migrated;
                 }
             }
-            locationSeedPending = !obj || oldVersion < 10;
+            locationSeedPending = !obj || oldVersion < 9;
 
             Store.parse(root, obj);
             _applyDndExpirySanity();
@@ -495,7 +495,7 @@ Singleton {
                     obj = migrated;
                 }
             }
-            locationSeedPending = !obj || oldVersion < 10;
+            locationSeedPending = !obj || oldVersion < 9;
 
             Store.parse(root, obj);
             _applyDndExpirySanity();

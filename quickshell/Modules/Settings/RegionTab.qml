@@ -1,5 +1,7 @@
 import QtQuick
 import qs.Common
+import qs.Services
+import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 
 Item {
@@ -30,6 +32,50 @@ Item {
         return "";
     }
 
+    Component.onCompleted: LocaleService.refCount++
+    Component.onDestruction: LocaleService.refCount--
+
+    readonly property bool localeAvailable: LocaleService.available
+    onLocaleAvailableChanged: LocaleService.loadLocales()
+
+    property bool systemLocaleChanged: false
+
+    // Only UTF-8 is offered; a legacy value that is already set is still listed so it shows.
+    readonly property var _systemLocaleCodes: {
+        const codes = LocaleService.locales.filter(code => code.includes(".UTF-8"));
+        for (const [name, value] of Object.entries(LocaleService.locale)) {
+            if (name !== "LANGUAGE" && value && !codes.includes(value))
+                codes.push(value);
+        }
+        return codes;
+    }
+    // Qt ignores the codeset and modifier, so sr_RS and sr_RS@latin share a name and need their code.
+    readonly property var _systemLocaleLabels: {
+        const names = _systemLocaleCodes.map(_systemLocaleName);
+        return names.map((name, i) => name === _systemLocaleCodes[i] || names.indexOf(name) === names.lastIndexOf(name) ? name : name + " · " + _systemLocaleCodes[i]);
+    }
+
+    // localed drops an LC_* equal to LANG, so picking it would just turn into "Same as language".
+    readonly property var _categoryLocaleCodes: _systemLocaleCodes.filter(code => code !== LocaleService.locale.LANG)
+    readonly property var _categoryLocaleLabels: _systemLocaleLabels.filter((_, i) => _systemLocaleCodes[i] !== LocaleService.locale.LANG)
+
+    function _systemLocaleName(code) {
+        const locale = Qt.locale(code);
+        const language = locale.nativeLanguageName;
+        if (!language)
+            return code;
+        const name = language[0].toUpperCase() + language.slice(1);
+        const territory = locale.nativeTerritoryName;
+        return territory ? name + " (" + territory + ")" : name;
+    }
+
+    function _setSystemLocale(variable, value) {
+        if ((LocaleService.locale[variable] ?? "") === value)
+            return;
+        systemLocaleChanged = true;
+        LocaleService.setVariable(variable, value);
+    }
+
     function _dayNames() {
         // Local noon on Sunday 1 March 2026 onwards; a UTC midnight is the day before west of UTC.
         return Array(7).fill(0).map((_, i) => new Date(2026, 2, 1 + i, 12, 0, 0).toLocaleDateString(I18n.locale(), "dddd")).map(d => d[0].toUpperCase() + d.slice(1));
@@ -53,6 +99,85 @@ Item {
                     longitude: SessionData.regionLongitude
                     onAutoToggled: checked => SessionData.set("regionLocationAuto", checked)
                     onPicked: (name, lat, lon) => SessionData.setRegionLocation(name, lat, lon)
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
+                tab: "region"
+                tags: ["locale", "system", "language", "lang", "lc", "format", "numbers", "currency", "measurement", "paper"]
+                settingKey: "systemLocale"
+                title: I18n.tr("System locale")
+                iconName: "translate"
+                visible: LocaleService.available
+
+                SettingsDropdownRow {
+                    tab: "region"
+                    tags: ["locale", "system", "language", "lang"]
+                    text: I18n.tr("Language")
+                    enableFuzzySearch: true
+                    enabled: LocaleService.loaded && !LocaleService.busy
+                    options: root._systemLocaleLabels
+                    optionValues: root._systemLocaleCodes
+                    currentValue: LocaleService.locale.LANG ?? ""
+                    onValueChanged: value => root._setSystemLocale("LANG", value)
+                }
+
+                Repeater {
+                    model: [
+                        {
+                            "variable": "LC_TIME",
+                            "label": I18n.tr("Time & dates")
+                        },
+                        {
+                            "variable": "LC_NUMERIC",
+                            "label": I18n.tr("Numbers")
+                        },
+                        {
+                            "variable": "LC_MONETARY",
+                            "label": I18n.tr("Currency")
+                        },
+                        {
+                            "variable": "LC_MEASUREMENT",
+                            "label": I18n.tr("Measurement")
+                        },
+                        {
+                            "variable": "LC_PAPER",
+                            "label": I18n.tr("Paper size")
+                        }
+                    ]
+
+                    SettingsDropdownRow {
+                        required property var modelData
+
+                        tab: "region"
+                        tags: ["locale", "system", "lc", "format", modelData.variable.toLowerCase()]
+                        text: modelData.label
+                        enableFuzzySearch: true
+                        enabled: LocaleService.loaded && !LocaleService.busy
+                        emptyText: I18n.tr("Same as language")
+                        options: [emptyText].concat(root._categoryLocaleLabels)
+                        optionValues: [""].concat(root._categoryLocaleCodes)
+                        currentValue: LocaleService.locale[modelData.variable] ?? ""
+                        onValueChanged: value => root._setSystemLocale(modelData.variable, value)
+                    }
+                }
+
+                SettingsRow {
+                    visible: !!LocaleService.locale.LANGUAGE
+                    title: I18n.tr("Language priority")
+                    trailingBadge: LocaleService.locale.LANGUAGE ?? ""
+                }
+
+                SettingsRow {
+                    subtitle: I18n.tr("Applies to new sessions")
+
+                    DButton {
+                        visible: root.systemLocaleChanged
+                        text: I18n.tr("Log out")
+                        onClicked: SessionService.logout()
+                    }
                 }
             }
         }
@@ -107,7 +232,7 @@ Item {
                     tags: ["date", "format", "calendar", "clock"]
                     settingKey: "dateFormat"
                     text: I18n.tr("Date format")
-                    description: format ? preview : I18n.tr("Each clock uses its own format")
+                    defaultFormat: Locale.LongFormat
                     format: SettingsData.dateFormat
                     placeholderText: "ddd, MMM d"
                     onFormatPicked: format => SettingsData.set("dateFormat", format)
@@ -118,6 +243,7 @@ Item {
                     tags: ["time", "24hour", "12hour", "format", "locale", "clock"]
                     settingKey: "clockFormat"
                     text: I18n.tr("Time format")
+                    description: I18n.tr("Preview: %1", "date format setting description, %1 is the current date formatted").arg(new Date().toLocaleTimeString(I18n.locale(), SettingsData.getEffectiveTimeFormat()))
                     readonly property var _sample: new Date(2000, 0, 1, 13, 0, 0)
                     readonly property string _twelve: Qt.formatTime(_sample, "h:mm AP")
                     readonly property string _twentyFour: Qt.formatTime(_sample, "HH:mm")
@@ -198,12 +324,6 @@ Item {
                     options: [root._defaultLabel, "km/h", "m/s", "mph"]
                     currentValue: options[units.indexOf(SettingsData.windSpeedUnit)] ?? options[0]
                     onValueChanged: value => SettingsData.set("windSpeedUnit", units[options.indexOf(value)] ?? "auto")
-                }
-
-                SettingsRow {
-                    readonly property date now: new Date()
-
-                    subtitle: I18n.tr("Preview: %1", "date format setting description, %1 is the current date formatted").arg(now.toLocaleDateString(I18n.locale(), SettingsData.dateFormat || Locale.LongFormat) + " · " + now.toLocaleTimeString(I18n.locale(), SettingsData.getEffectiveTimeFormat()))
                 }
             }
         }

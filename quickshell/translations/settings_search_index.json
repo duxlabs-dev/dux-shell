@@ -14737,12 +14737,9 @@
       "date,",
       "format",
       "region",
-      "time",
-      "uses",
-      "watch"
+      "time"
     ],
-    "parentLabel": "Date, time & region",
-    "description": "Each clock uses its own format"
+    "parentLabel": "Date, time & region"
   },
   {
     "section": "firstDayOfWeek",
@@ -14887,6 +14884,29 @@
     "parentLabel": "Date, time & region"
   },
   {
+    "section": "systemLocale",
+    "label": "System locale",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "currency",
+      "date,",
+      "format",
+      "lang",
+      "language",
+      "lc",
+      "locale",
+      "measurement",
+      "numbers",
+      "paper",
+      "region",
+      "system",
+      "time"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "translate"
+  },
+  {
     "section": "temperatureUnit",
     "label": "Temperature",
     "tabIndex": 30,
@@ -14921,7 +14941,8 @@
       "region",
       "time"
     ],
-    "parentLabel": "Date, time & region"
+    "parentLabel": "Date, time & region",
+    "description": "Preview: %1"
   },
   {
     "section": "windSpeedUnit",

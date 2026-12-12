@@ -42,23 +42,23 @@ test("seedLocation gives the automatic theme a copy of the shared night mode loc
     assert.equal(seeded.themeModeLongitude, 2.35);
 });
 
-test("session v9 to v10 seeds the Region from weather without settings", () => {
-    const migrated = sessionStore.migrateToVersion({ configVersion: 9, ...AMSTERDAM, nightModeUseIPLocation: true }, 10, null);
+test("session v8 to v9 seeds the Region from weather without settings", () => {
+    const migrated = sessionStore.migrateToVersion({ configVersion: 8, ...AMSTERDAM, nightModeUseIPLocation: true }, 9, null);
 
-    assert.equal(migrated.configVersion, 10);
+    assert.equal(migrated.configVersion, 9);
     assert.equal(migrated.regionLocationAuto, false);
     assert.equal(migrated.regionLatitude, 52.37);
     assert.equal(migrated.nightModeLocationOverride, true);
 });
 
-test("session v9 to v10 gives a theme that shared the night mode schedule a copy of it", () => {
+test("session v8 to v9 gives a theme that shared the night mode schedule a copy of it", () => {
     const cases = [
         [{ nightModeStartHour: 20, nightModeEndHour: 7 }, [20, 0, 7, 0]],
         [{ themeModeShareGammaSettings: true, themeModeStartHour: 21 }, [18, 0, 6, 0]],
         [{ themeModeShareGammaSettings: false, themeModeStartHour: 21, nightModeStartHour: 20 }, [21, undefined, undefined, undefined]]
     ];
     for (const [session, [startHour, startMinute, endHour, endMinute]] of cases) {
-        const migrated = sessionStore.migrateToVersion({ configVersion: 9, ...session }, 10, null);
+        const migrated = sessionStore.migrateToVersion({ configVersion: 8, ...session }, 9, null);
 
         assert.equal("themeModeShareGammaSettings" in migrated, false);
         assert.deepEqual([migrated.themeModeStartHour, migrated.themeModeStartMinute, migrated.themeModeEndHour, migrated.themeModeEndMinute], [startHour, startMinute, endHour, endMinute], JSON.stringify(session));

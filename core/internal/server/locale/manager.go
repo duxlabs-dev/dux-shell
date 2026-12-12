@@ -125,10 +125,27 @@ func parseLocaleList(out string) []string {
 		if line == "" || line == "C" || line == "POSIX" {
 			continue
 		}
-		locales = append(locales, line)
+		locales = append(locales, normalizeCodeset(line))
 	}
 	slices.Sort(locales)
 	return slices.Compact(locales)
+}
+
+// normalizeCodeset spells utf8 as UTF-8 like localectl, which is what locale.conf
+// usually holds, so a set value matches its list entry.
+func normalizeCodeset(name string) string {
+	base, rest, ok := strings.Cut(name, ".")
+	if !ok {
+		return name
+	}
+	codeset, modifier, hasModifier := strings.Cut(rest, "@")
+	if !strings.EqualFold(codeset, "utf8") && !strings.EqualFold(codeset, "utf-8") {
+		return name
+	}
+	if hasModifier {
+		return base + ".UTF-8@" + modifier
+	}
+	return base + ".UTF-8"
 }
 
 // SetLocale replaces the whole system locale. Empty values are dropped, so an
