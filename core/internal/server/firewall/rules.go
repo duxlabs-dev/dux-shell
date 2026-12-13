@@ -4,9 +4,10 @@ import (
 	"errors"
 	"fmt"
 	"net/netip"
-	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 )
 
 const (
@@ -24,9 +25,9 @@ const (
 )
 
 var (
-	serviceNamePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 _.+-]*$`)
+	serviceNamePattern = lazyregexp.New(`^[A-Za-z0-9][A-Za-z0-9 _.+-]*$`)
 	// Only the shapes richRule writes. Anything else firewalld holds stays raw.
-	richRulePattern = regexp.MustCompile(`^rule(?: family="ipv[46]" source address="([^"]+)")? (?:service name="([^"]+)"|port port="([0-9]+(?:-[0-9]+)?)" protocol="(tcp|udp)") (accept|drop|reject)$`)
+	richRulePattern = lazyregexp.New(`^rule(?: family="ipv[46]" source address="([^"]+)")? (?:service name="([^"]+)"|port port="([0-9]+(?:-[0-9]+)?)" protocol="(tcp|udp)") (accept|drop|reject)$`)
 )
 
 const maxRuleNameLength = 64
@@ -50,7 +51,7 @@ func (s RuleSpec) Validate() error {
 
 	switch s.Kind {
 	case KindService:
-		if !serviceNamePattern.MatchString(s.Target) {
+		if !serviceNamePattern().MatchString(s.Target) {
 			return fmt.Errorf("invalid service name: %q", s.Target)
 		}
 	case KindPort:
@@ -120,7 +121,7 @@ func (s RuleSpec) sameMatch(other RuleSpec) bool {
 
 func parseRichRule(rich string) Rule {
 	rule := Rule{ID: KindRaw + ":" + rich, Kind: KindRaw, Raw: rich}
-	m := richRulePattern.FindStringSubmatch(rich)
+	m := richRulePattern().FindStringSubmatch(rich)
 	if m == nil {
 		return rule
 	}

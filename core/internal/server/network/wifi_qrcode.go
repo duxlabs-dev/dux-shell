@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/qrcode"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
@@ -35,17 +35,17 @@ func isValidQRCodePath(path string) bool {
 	return filepath.Dir(clean) == qrCodeDir() && strings.HasSuffix(clean, ".png")
 }
 
-var safePathChar = regexp.MustCompile(`[^a-zA-Z0-9_-]`)
+var safePathChar = lazyregexp.New(`[^a-zA-Z0-9_-]`)
 
 func sanitizeSSIDForPath(ssid string) string {
-	return safePathChar.ReplaceAllString(ssid, "_")
+	return safePathChar().ReplaceAllString(ssid, "_")
 }
 
-var iwdVerbatimSSID = regexp.MustCompile(`^[a-zA-Z0-9 _-]+$`)
+var iwdVerbatimSSID = lazyregexp.New(`^[a-zA-Z0-9 _-]+$`)
 
 func iwdConfigPath(ssid string) string {
 	switch {
-	case iwdVerbatimSSID.MatchString(ssid):
+	case iwdVerbatimSSID().MatchString(ssid):
 		return fmt.Sprintf("/var/lib/iwd/%s.psk", ssid)
 	default:
 		return fmt.Sprintf("/var/lib/iwd/=%x.psk", []byte(ssid))

@@ -5,12 +5,12 @@ import (
 	"bytes"
 	"fmt"
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/dmenuipc"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/qsipc"
 	"github.com/spf13/cobra"
@@ -105,7 +105,7 @@ func init() {
 	dmenuCmd.Flags().StringVar(&dmenuIcon, "icon", "", "Show a Material Symbols icon next to the prompt badge (default: no icon)")
 }
 
-var dmenuLongFlagToken = regexp.MustCompile(`^-([a-zA-Z][a-zA-Z0-9-]+)(=.*)?$`)
+var dmenuLongFlagToken = lazyregexp.New(`^-([a-zA-Z][a-zA-Z0-9-]+)(=.*)?$`)
 
 func dmenuAliasableLongFlags() map[string]bool {
 	set := map[string]bool{}
@@ -129,7 +129,7 @@ func normalizeDmenuArgv(args []string) []string {
 		if tok == "--" {
 			break
 		}
-		m := dmenuLongFlagToken.FindStringSubmatch(tok)
+		m := dmenuLongFlagToken().FindStringSubmatch(tok)
 		if m == nil {
 			continue
 		}
@@ -310,7 +310,7 @@ func dmenuSizePreset(size string) (string, error) {
 	}
 }
 
-var dmenuMarkupTagRe = regexp.MustCompile(`<[^>]*>`)
+var dmenuMarkupTagRe = lazyregexp.New(`<[^>]*>`)
 
 func dmenuShellQuote(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
@@ -330,7 +330,7 @@ func dmenuFormatOutput(format string, index int, text, filterText string) (strin
 	case "q":
 		return dmenuShellQuote(text), nil
 	case "p":
-		return dmenuMarkupTagRe.ReplaceAllString(text, ""), nil
+		return dmenuMarkupTagRe().ReplaceAllString(text, ""), nil
 	case "f":
 		return filterText, nil
 	case "F":

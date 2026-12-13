@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"regexp"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/deps"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/privesc"
 )
 
@@ -109,7 +109,7 @@ func (a *AerynOSDistribution) detectDMS(installed map[string]string) deps.Depend
 	return dep
 }
 
-var ansiEscape = regexp.MustCompile(`\x1b\[[0-9;]*m`)
+var ansiEscape = lazyregexp.New(`\x1b\[[0-9;]*m`)
 
 // mossPackages maps each package moss lists to its version. moss exits non-zero on an empty list.
 func mossPackages(ctx context.Context, filter string) map[string]string {
@@ -125,7 +125,7 @@ func mossPackages(ctx context.Context, filter string) map[string]string {
 // Lines read "<name>   <version>-<release> - <summary>".
 func parseMossList(out string) map[string]string {
 	installed := make(map[string]string)
-	for line := range strings.Lines(ansiEscape.ReplaceAllString(out, "")) {
+	for line := range strings.Lines(ansiEscape().ReplaceAllString(out, "")) {
 		fields := strings.Fields(line)
 		if len(fields) < 2 {
 			continue

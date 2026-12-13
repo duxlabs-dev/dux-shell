@@ -16,12 +16,12 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
 
@@ -98,11 +98,11 @@ var builtinWidgets = []string{"desktopClock", "systemMonitor", "lockDate", "lock
 var widgetInstanceKeys = []string{"desktopWidgetInstances", "lockScreenWidgetInstances"}
 
 var (
-	idRe            = regexp.MustCompile(`^[\w-]+$`)
-	wallpaperNameRe = regexp.MustCompile(`^[\w][\w.-]*$`)
-	unsafeCharRe    = regexp.MustCompile(`[^\w.-]`)
-	hashPrefixRe    = regexp.MustCompile(`^[0-9a-f]{12}-`)
-	stagingRe       = regexp.MustCompile(`^\.import-\d+$`)
+	idRe            = lazyregexp.New(`^[\w-]+$`)
+	wallpaperNameRe = lazyregexp.New(`^[\w][\w.-]*$`)
+	unsafeCharRe    = lazyregexp.New(`[^\w.-]`)
+	hashPrefixRe    = lazyregexp.New(`^[0-9a-f]{12}-`)
+	stagingRe       = lazyregexp.New(`^\.import-\d+$`)
 	imageExts       = []string{".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp", ".jxl", ".avif", ".heif", ".exr", ".svg"}
 	videoExts       = []string{".mp4", ".webm", ".mkv", ".mov"}
 )
@@ -140,7 +140,7 @@ func List(dir, sessionFile string) ([]Summary, error) {
 	}
 	var items []item
 	for _, e := range entries {
-		if !e.IsDir() || !idRe.MatchString(e.Name()) {
+		if !e.IsDir() || !idRe().MatchString(e.Name()) {
 			continue
 		}
 		b, err := os.ReadFile(filepath.Join(dir, e.Name(), profileFile))
@@ -204,7 +204,7 @@ func savedOrder(sessionFile string) []string {
 
 // Export returns the paths it couldn't bundle as warnings; they stay unchanged in the profile.
 func Export(dir, id, out string) (warnings []string, err error) {
-	if !idRe.MatchString(id) {
+	if !idRe().MatchString(id) {
 		return nil, fmt.Errorf("invalid profile id %q", id)
 	}
 	profDir := filepath.Join(dir, id)
@@ -328,7 +328,7 @@ func bundleName(value string) (name string, size int64, reason string) {
 	if err != nil {
 		return "", 0, "file not readable"
 	}
-	base := unsafeCharRe.ReplaceAllString(filepath.Base(value), "_")
+	base := unsafeCharRe().ReplaceAllString(filepath.Base(value), "_")
 	if limit := 255 - 13; len(base) > limit {
 		ext := filepath.Ext(base)
 		base = base[:limit-len(ext)] + ext
@@ -423,7 +423,7 @@ func Import(dir, wallpaperDir, archive string) (id string, err error) {
 func removeStaleStaging(dir string) {
 	entries, _ := os.ReadDir(dir)
 	for _, e := range entries {
-		if !e.IsDir() || !stagingRe.MatchString(e.Name()) {
+		if !e.IsDir() || !stagingRe().MatchString(e.Name()) {
 			continue
 		}
 		if info, err := e.Info(); err == nil && time.Since(info.ModTime()) > 10*time.Minute {
@@ -562,7 +562,7 @@ func unpack(archive string, root *os.Root) (*archiveContents, error) {
 			if err != nil {
 				return nil, fmt.Errorf("%s: %w", h.Name, err)
 			}
-			base := hashPrefixRe.ReplaceAllString(strings.TrimPrefix(h.Name, wallpaperPart), "")
+			base := hashPrefixRe().ReplaceAllString(strings.TrimPrefix(h.Name, wallpaperPart), "")
 			c.wallpapers[h.Name] = sum[:12] + "-" + base
 			budget -= n
 		default:
@@ -835,7 +835,7 @@ func hashFile(file string) (string, error) {
 
 func isWallpaperName(name string) bool {
 	base, ok := strings.CutPrefix(name, wallpaperPart)
-	return ok && wallpaperNameRe.MatchString(base) && (hasExt(base, imageExts) || hasExt(base, videoExts))
+	return ok && wallpaperNameRe().MatchString(base) && (hasExt(base, imageExts) || hasExt(base, videoExts))
 }
 
 func isPreviewName(name string) bool {

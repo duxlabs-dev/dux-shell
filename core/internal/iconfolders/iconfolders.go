@@ -12,12 +12,12 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-go/atomicfile"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 )
 
 const (
@@ -30,9 +30,9 @@ const (
 )
 
 var (
-	overlayName = regexp.MustCompile(`-dms-[0-9a-f]{8}$`)
+	overlayName = lazyregexp.New(`-dms-[0-9a-f]{8}$`)
 	// A crashed run leaves its staging directory behind.
-	leftover = regexp.MustCompile(`^\.[^/]+-dms-[0-9a-f]{8}\.(tmp|old)-[0-9]+$`)
+	leftover = lazyregexp.New(`^\.[^/]+-dms-[0-9a-f]{8}\.(tmp|old)-[0-9]+$`)
 )
 
 type Options struct {
@@ -150,7 +150,7 @@ func (o *Options) defaults() {
 		o.PluginDirs, o.PluginSettings = defaultPluginDirs()
 	}
 	// A consumer that read the applied name back must not make an overlay of an overlay.
-	o.IconTheme = overlayName.ReplaceAllString(o.IconTheme, "")
+	o.IconTheme = overlayName().ReplaceAllString(o.IconTheme, "")
 }
 
 func (o *Options) statePath() string {
@@ -358,7 +358,7 @@ func (o *Options) prune(keep ...string) {
 		name := entry.Name()
 		switch {
 		case !entry.IsDir():
-		case leftover.MatchString(name):
+		case leftover().MatchString(name):
 			os.RemoveAll(filepath.Join(o.IconsDir, name))
 		case !slices.Contains(keep, name) && isGenerated(filepath.Join(o.IconsDir, name)):
 			_ = o.remove(name)
@@ -368,7 +368,7 @@ func (o *Options) prune(keep ...string) {
 
 // isGenerated guards reuse and deletion: only a directory this package wrote qualifies.
 func isGenerated(dir string) bool {
-	if !overlayName.MatchString(filepath.Base(dir)) {
+	if !overlayName().MatchString(filepath.Base(dir)) {
 		return false
 	}
 	data, err := readPlain(filepath.Join(dir, "index.theme"))

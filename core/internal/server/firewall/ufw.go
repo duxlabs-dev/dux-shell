@@ -6,11 +6,11 @@ import (
 	"net"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/fsnotify/fsnotify"
 )
@@ -23,10 +23,10 @@ const (
 )
 
 var (
-	simpleUFWRule  = regexp.MustCompile(`^(allow|deny|reject) ([0-9]+(?::[0-9]+)?)(?:/(tcp|udp))?$`)
-	appUFWRule     = regexp.MustCompile(`^(allow|deny|reject) ('[^']+'|[A-Za-z][A-Za-z0-9_.+-]*)$`)
-	sourceUFWRule  = regexp.MustCompile(`^(allow|deny|reject) from (\S+) to any (?:port ([0-9]+(?::[0-9]+)?)(?: proto (tcp|udp))?|app ('[^']+'|[A-Za-z][A-Za-z0-9_.+-]*))$`)
-	commentUFWRule = regexp.MustCompile(`^(.*) comment '([^']*)'$`)
+	simpleUFWRule  = lazyregexp.New(`^(allow|deny|reject) ([0-9]+(?::[0-9]+)?)(?:/(tcp|udp))?$`)
+	appUFWRule     = lazyregexp.New(`^(allow|deny|reject) ('[^']+'|[A-Za-z][A-Za-z0-9_.+-]*)$`)
+	sourceUFWRule  = lazyregexp.New(`^(allow|deny|reject) from (\S+) to any (?:port ([0-9]+(?::[0-9]+)?)(?: proto (tcp|udp))?|app ('[^']+'|[A-Za-z][A-Za-z0-9_.+-]*))$`)
+	commentUFWRule = lazyregexp.New(`^(.*) comment '([^']*)'$`)
 )
 
 type ufwHelper interface {
@@ -342,19 +342,19 @@ func parseUFWAdded(output string) []Rule {
 
 func parseUFWRule(spec string) Rule {
 	body, name := spec, ""
-	if m := commentUFWRule.FindStringSubmatch(spec); m != nil {
+	if m := commentUFWRule().FindStringSubmatch(spec); m != nil {
 		body, name = m[1], m[2]
 	}
 	rule := Rule{ID: spec, Kind: KindRaw, Raw: body, Name: name}
-	if m := simpleUFWRule.FindStringSubmatch(body); m != nil {
+	if m := simpleUFWRule().FindStringSubmatch(body); m != nil {
 		rule.Kind, rule.Raw, rule.Action, rule.Target, rule.Proto = KindPort, "", ufwAction(m[1]), strings.ReplaceAll(m[2], ":", "-"), m[3]
 		return rule
 	}
-	if m := appUFWRule.FindStringSubmatch(body); m != nil {
+	if m := appUFWRule().FindStringSubmatch(body); m != nil {
 		rule.Kind, rule.Raw, rule.Action, rule.Target = KindService, "", ufwAction(m[1]), strings.Trim(m[2], "'")
 		return rule
 	}
-	m := sourceUFWRule.FindStringSubmatch(body)
+	m := sourceUFWRule().FindStringSubmatch(body)
 	if m == nil {
 		return rule
 	}

@@ -10,13 +10,13 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/Wifx/gonetworkmanager/v2"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/godbus/dbus/v5"
 )
@@ -1503,16 +1503,16 @@ func (b *NetworkManagerBackend) ImportVPN(filePath string, name string) (*VPNImp
 	return b.importVPNWithNmcli(filePath, name)
 }
 
-var wgImportNameRe = regexp.MustCompile(`[^A-Za-z0-9_=+.-]`)
+var wgImportNameRe = lazyregexp.New(`[^A-Za-z0-9_=+.-]`)
 
 // wireGuardImportName returns the interface name libnm will derive from the
 // file name, and whether the file must be copied under that name first.
 func wireGuardImportName(path string) (ifname string, needsCopy bool) {
 	base, hasConf := strings.CutSuffix(filepath.Base(path), ".conf")
-	if hasConf && len(base) >= 1 && len(base) <= 15 && base != "." && base != ".." && !wgImportNameRe.MatchString(base) {
+	if hasConf && len(base) >= 1 && len(base) <= 15 && base != "." && base != ".." && !wgImportNameRe().MatchString(base) {
 		return base, false
 	}
-	clean := wgImportNameRe.ReplaceAllString(base, "")
+	clean := wgImportNameRe().ReplaceAllString(base, "")
 	if len(clean) > 15 {
 		clean = clean[:15]
 	}
@@ -1659,12 +1659,12 @@ func (b *NetworkManagerBackend) importVPNWithNmcli(filePath string, name string)
 	}, nil
 }
 
-var nmcliAddedRe = regexp.MustCompile(`'(.*)' \(([0-9a-fA-F-]{36})\)`)
+var nmcliAddedRe = lazyregexp.New(`'(.*)' \(([0-9a-fA-F-]{36})\)`)
 
 // parseNmcliAddedUUID reads the last "Connection '<name>' (<uuid>)" line of
 // C-locale nmcli add/import output.
 func parseNmcliAddedUUID(output string) (name, uuid string) {
-	matches := nmcliAddedRe.FindAllStringSubmatch(output, -1)
+	matches := nmcliAddedRe().FindAllStringSubmatch(output, -1)
 	if len(matches) == 0 {
 		return "", ""
 	}

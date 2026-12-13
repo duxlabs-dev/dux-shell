@@ -302,8 +302,8 @@ func TestImageExtsAndIDMatchShell(t *testing.T) {
 	if !slices.Equal(exts, imageExts) {
 		t.Errorf("shell image extensions %v differ from imageExts %v", exts, imageExts)
 	}
-	if !strings.Contains(qml, "/"+idRe.String()+"/") {
-		t.Errorf("shell profile id pattern differs from %s", idRe)
+	if !strings.Contains(qml, "/"+idRe().String()+"/") {
+		t.Errorf("shell profile id pattern differs from %s", idRe())
 	}
 }
 

@@ -9,11 +9,11 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sync"
 
 	"github.com/duxlabs-dev/dux-go/atomicfile"
 	"github.com/duxlabs-dev/dux-shell/core/internal/colorseed"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 )
 
@@ -30,7 +30,7 @@ const (
 // Only rasters: the pack draws an SVG's glyph from its own paths.
 var cutoutFormats = []string{".png", ".jpg", ".jpeg"}
 
-var cutoutFile = regexp.MustCompile(`^[0-9a-f]{64}(\.png|\.none)$`)
+var cutoutFile = lazyregexp.New(`^[0-9a-f]{64}(\.png|\.none)$`)
 
 // cutouts returns each logo's cut-out PNG by source path, cutting only logos the cache does not hold
 // as they are now, and drops the cut-outs no listed logo uses.
@@ -134,7 +134,7 @@ func pruneCutouts(dir string, keep map[string]bool) {
 		return
 	}
 	for _, entry := range entries {
-		if name := entry.Name(); entry.Type().IsRegular() && cutoutFile.MatchString(name) && !keep[name] {
+		if name := entry.Name(); entry.Type().IsRegular() && cutoutFile().MatchString(name) && !keep[name] {
 			os.Remove(filepath.Join(dir, name))
 		}
 	}
