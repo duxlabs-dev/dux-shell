@@ -21,8 +21,7 @@ DesktopWidgetInstanceSettings {
         id: formatRow
 
         readonly property var formats: ["region", "short", "long"]
-        readonly property DateFormatLabels labels: DateFormatLabels {}
-        readonly property string customOption: labels.custom
+        readonly property string customOption: I18n.tr("Custom", "date format option") + "…"
         property bool editingCustom: false
 
         text: I18n.tr("Date format", "lock screen date widget dropdown")

@@ -19,9 +19,10 @@ const cases = [
     ["night on the equator", { ...AMSTERDAM, latitude: 0, longitude: 32.58 }, false, { nightModeLocationOverride: true }],
     ["night unset in location mode", { ...AMSTERDAM, nightModeAutoMode: "location" }, false, { nightModeLocationOverride: true, themeModeLocationOverride: false }],
     ["theme unset in location mode", { ...AMSTERDAM, themeModeAutoMode: "location" }, false, { nightModeLocationOverride: false, themeModeLocationOverride: true }],
-    ["weather unset, Region from night", { latitude: 48.85, longitude: 2.35, nightModeLocationName: "Paris" }, false, { regionLocationName: "Paris", regionLatitude: 48.85, regionLongitude: 2.35, weatherLocationOverride: true, nightModeLocationOverride: false, themeModeLocationOverride: false }],
-    ["weather unset, Region from night IP", { nightModeUseIPLocation: true }, false, { regionLocationAuto: true, weatherLocationOverride: true, nightModeLocationOverride: false }],
-    ["weather left at the New York default", { weatherLocation: "New York, NY", weatherCoordinates: "40.7128,-74.0060", latitude: 48.85, longitude: 2.35 }, false, { regionLatitude: 48.85, weatherLocationOverride: true }]
+    ["weather unset, Region from night", { latitude: 48.85, longitude: 2.35, nightModeLocationName: "Paris", nightModeAutoMode: "location" }, false, { regionLocationName: "Paris", regionLatitude: 48.85, regionLongitude: 2.35, weatherLocationOverride: true, nightModeLocationOverride: false, themeModeLocationOverride: false }],
+    ["weather unset, Region from night IP", { nightModeUseIPLocation: true, nightModeAutoMode: "location" }, false, { regionLocationAuto: true, weatherLocationOverride: true, nightModeLocationOverride: false }],
+    ["weather left at the New York default", { weatherLocation: "New York, NY", weatherCoordinates: "40.7128,-74.0060", latitude: 48.85, longitude: 2.35, themeModeAutoMode: "location" }, false, { regionLatitude: 48.85, weatherLocationOverride: true }],
+    ["weather unset, stale night coordinates on a schedule", { latitude: 48.85, longitude: 2.35, nightModeAutoMode: "time" }, false, { regionLocationName: "New York, NY", regionLatitude: 40.7128 }]
 ];
 
 for (const [name, session, useAutoLocation, expected] of cases) {

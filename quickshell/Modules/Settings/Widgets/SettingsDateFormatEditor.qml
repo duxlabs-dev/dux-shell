@@ -20,7 +20,7 @@ Column {
         labelText: I18n.tr("Format", "noun, time or date format setting label")
         placeholderText: root.placeholderText
         text: root.format
-        onEditingFinished: {
+        onTextChanged: {
             if (text && text !== root.format)
                 root.formatPicked(text);
         }

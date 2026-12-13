@@ -2749,6 +2749,8 @@ Singleton {
 
     // useFahrenheit stays a stored bool because the greeter and plugins read it; temperatureUnit adds "auto".
     function syncUseFahrenheit() {
+        if (isManaged("useFahrenheit"))
+            return;
         useFahrenheit = Units.fahrenheit(temperatureUnit, Qt.locale().measurementSystem);
     }
 
