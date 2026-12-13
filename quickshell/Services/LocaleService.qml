@@ -46,8 +46,23 @@ Singleton {
         }
     }
 
+    // What the running session started with. Kept across unsubscribes, since the session only picks up changes on its next login.
+    property var sessionLocale: null
+    readonly property bool changedSinceLogin: {
+        if (!sessionLocale)
+            return false;
+        const names = new Set(Object.keys(sessionLocale).concat(Object.keys(locale)));
+        for (const name of names) {
+            if ((sessionLocale[name] ?? "") !== (locale[name] ?? ""))
+                return true;
+        }
+        return false;
+    }
+
     function updateState(data) {
         locale = data.locale || {};
+        if (!sessionLocale)
+            sessionLocale = locale;
         loaded = true;
     }
 
@@ -72,17 +87,25 @@ Singleton {
         });
     }
 
-    // setLocale replaces everything, so changes merge into the current variables. An empty value drops one.
+    // localed keeps variables left out and rejects empty values or a LANGUAGE list, so one is only cleared by
+    // setting it equal to LANG. LANGUAGE is left out unless it is being cleared, to not resend a list it refuses.
     function setVariable(name, value) {
         if (!loaded) {
             root.log.warn("setVariable before the locale state loaded, ignored: " + name);
             return;
         }
         const vars = Object.assign({}, locale);
+        delete vars.LANGUAGE;
         vars[name] = value;
-        // LANGUAGE outranks LANG for translations, so a kept one would leave the old language in place. localectl drops it too.
-        if (name === "LANG")
-            vars.LANGUAGE = "";
+        const lang = vars.LANG ?? "";
+        if (value === "" && name.startsWith("LC_")) {
+            if (lang === "")
+                return;
+            vars[name] = lang;
+        }
+        // LANGUAGE outranks LANG for translations, so a kept one would leave the old language in place.
+        if (name === "LANG" && locale.LANGUAGE && value !== "")
+            vars.LANGUAGE = value;
         setLocale(vars);
     }
 
