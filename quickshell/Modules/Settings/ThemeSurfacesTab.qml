@@ -451,6 +451,39 @@ Column {
     SettingsDeferred {
         SettingsCard {
             tab: "theme"
+            tags: ["settings", "window", "layout", "title", "header", "handle", "grip", "hidden", "sidebar"]
+            title: I18n.tr("Settings window", "settings card title, options for the Settings window itself")
+            settingKey: "settingsWindow"
+
+            SettingsRow {
+                tab: "theme"
+                tags: ["settings", "window", "layout", "title", "header", "buttons", "integrated", "handle", "grip", "drag", "hidden", "escape", "maximize", "close"]
+                settingKey: "settingsWindowLayout"
+                title: I18n.tr("Layout", "noun, settings section title for arrangement options")
+                subtitle: SettingsData.floatingWindowTitleBars ? "" : I18n.tr("Unavailable while compositor title bars are on", "settings window layout picker, disabled reason")
+                enabled: SettingsData.floatingWindowTitleBars
+
+                body: SettingsWindowLayoutPicker {
+                    currentValue: SettingsData.settingsWindowLayout
+                    onSelected: value => SettingsData.set("settingsWindowLayout", value)
+                }
+            }
+
+            SettingsToggleRow {
+                tab: "theme"
+                tags: ["settings", "floating", "window", "title", "bar", "header", "csd", "ssd", "decoration", "compositor", "kwin", "controls"]
+                settingKey: "floatingWindowTitleBars"
+                text: I18n.tr("Compositor title bars", "toggle: the compositor decorates DMS windows instead of DMS")
+                description: I18n.tr("Applies to all DMS windows once reopened", "compositor title bars toggle description")
+                checked: !SettingsData.floatingWindowTitleBars
+                onToggled: checked => SettingsData.set("floatingWindowTitleBars", !checked)
+            }
+        }
+    }
+
+    SettingsDeferred {
+        SettingsCard {
+            tab: "theme"
             tags: ["floating", "window", "settings", "notepad", "authentication", "polkit", "opacity", "transparency", "foreground", "tile", "tiling", "override"]
             title: I18n.tr("Floating windows")
             settingKey: "floatingWindows"
@@ -492,16 +525,6 @@ Column {
 
             SettingsToggleRow {
                 tab: "theme"
-                tags: ["floating", "window", "title", "bar", "header", "csd", "decoration", "compositor", "kwin", "controls"]
-                settingKey: "floatingWindowTitleBars"
-                text: I18n.tr("Title bars")
-                description: I18n.tr("Off lets the compositor decorate DMS windows. Open windows update when reopened.", "theme floating windows section, title bars toggle description")
-                checked: SettingsData.floatingWindowTitleBars
-                onToggled: checked => SettingsData.set("floatingWindowTitleBars", checked)
-            }
-
-            SettingsToggleRow {
-                tab: "theme"
                 tags: ["floating", "window", "tile", "tiling", "compositor", "rule", "niri", "hyprland", "mango"]
                 settingKey: "dmsWindowsFloating"
                 text: I18n.tr("Open floating")
@@ -509,6 +532,8 @@ Column {
                 visible: windowRulesInclude.compositorSupported
                 checked: CompositorService.dmsWindowFloatingActive
                 modified: !checked
+                resetByKeys: false
+                onResetRequested: toggled(true)
                 onToggled: checked => {
                     CompositorService.setDmsWindowFloatingRule(checked);
                     if (checked)

@@ -16,6 +16,7 @@ FocusScope {
     property Item dialogHost: null
     property real windowButtonsReserve: 0
     property FloatingWindowControls windowDragControls: null
+    property bool windowDoubleClickMaximizes: true
 
     readonly property bool sessionVisible: parentModal?.shouldBeVisible ?? false
     readonly property list<string> pagePath: (parentModal?.pageHistory ?? []).concat([currentPage])
@@ -180,8 +181,11 @@ FocusScope {
         const focused = Window.activeFocusItem;
         if (focused && focused !== currentPageItem && focused.cursorPosition !== undefined)
             currentPageItem?.forceActiveFocus();
-        else if (!goBack(true))
+        else if (!goBack(true)) {
+            if (parentModal?.closesOnEscape)
+                return; // Left unaccepted, it reaches the window, which closes
             parentModal?.focusSidebar();
+        }
         event.accepted = true;
     }
 
@@ -246,8 +250,7 @@ FocusScope {
         return !SettingsTabs.isPluginPage(page) && !SettingsTabs.page(page)?.titleFrom;
     }
 
-    // Pages are children of the stack view from the start, parked past its clip while they are prepared: there
-    // they are laid out and drawn once out of sight, and reparenting one later would walk its whole tree
+    // Pages are prepared parked past the stack's clip, since reparenting one later would walk its whole tree
     function _takePage(page, index) {
         if (_ahead?.page === page) {
             const host = _ahead;
@@ -471,8 +474,7 @@ FocusScope {
         }
     }
 
-    // Each step waits for a frame: the click is answered before the page is prepared, and the prepared page
-    // has been drawn once, out of sight, before its transition starts
+    // Each step waits a frame so the click is answered first and the page is drawn once out of sight before it moves
     property bool _syncRequested: false
     property int _framesWaited: 0
 
@@ -550,8 +552,7 @@ FocusScope {
         return null;
     }
 
-    // A page's Flickable accepts every press inside it before the pane handler sees it, so the scroller carries its own.
-    // Handlers die with their parent, so one per page.
+    // A page's Flickable takes presses before the pane handler sees them, so each page's scroller carries its own
     Component {
         id: scrollerTap
 
@@ -655,7 +656,10 @@ FocusScope {
                     height: pageHeader.height
                     enabled: root.windowDragControls !== null
                     onPressed: root.windowDragControls.tryStartMove()
-                    onDoubleClicked: root.windowDragControls.tryToggleMaximize()
+                    onDoubleClicked: {
+                        if (root.windowDoubleClickMaximizes)
+                            root.windowDragControls.tryToggleMaximize();
+                    }
                 }
 
                 // The page scrolls away behind its header
@@ -684,7 +688,7 @@ FocusScope {
                     Item {
                         id: backSlot
 
-                        readonly property real glyphInset: (Theme.iconButtonSize - Theme.iconSize) / 2
+                        readonly property real glyphInset: (Theme.iconButtonSize - Theme.iconSizeMedium) / 2
 
                         anchors.left: parent.left
                         anchors.leftMargin: host.showBack ? -glyphInset : 0
@@ -696,7 +700,7 @@ FocusScope {
                             buttonSize: Theme.iconButtonSize
                             iconName: I18n.isRtl ? "arrow_forward" : "arrow_back"
                             Accessible.name: I18n.tr("Back")
-                            iconSize: Theme.iconSize
+                            iconSize: Theme.iconSizeMedium
                             iconColor: Theme.surfaceText
                             visible: host.showBack
                             onClicked: root.goBack()
@@ -706,27 +710,33 @@ FocusScope {
                     Row {
                         id: pageHeading
 
-                        readonly property real crumbExtent: crumbLabel.implicitWidth + Theme.iconSize + spacing * 2
+                        readonly property real crumbExtent: crumbLabel.implicitWidth + Theme.iconSizeMedium + spacing * 2
                         readonly property bool showCrumb: host.crumbTitle !== "" && crumbExtent + Math.ceil(titleMetrics.advanceWidth) <= width
 
                         anchors.left: backSlot.right
                         anchors.right: parent.right
                         anchors.rightMargin: Math.max(0, root.windowButtonsReserve - (host.width - pageHeader.width) / 2)
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.spacingS
+                        spacing: Theme.spacingXS
                         visible: host.pageTitle !== ""
 
                         StyledText {
                             id: crumbLabel
+                            anchors.verticalCenter: parent.verticalCenter
                             text: host.crumbTitle
-                            font.pixelSize: Theme.fontSizeXXLarge
-                            color: Theme.surfaceVariantText
+                            font.pixelSize: Theme.fontSizeXLarge
+                            color: crumbArea.containsMouse ? Theme.surfaceText : Theme.surfaceVariantText
                             visible: pageHeading.showCrumb
 
-                            StateLayer {
+                            MouseArea {
+                                id: crumbArea
+                                anchors.fill: parent
                                 anchors.margins: -Theme.spacingXS
-                                cornerRadius: Theme.cornerRadiusS
-                                stateColor: Theme.surfaceText
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                Accessible.role: Accessible.Link
+                                Accessible.name: host.crumbTitle
+                                Accessible.onPressAction: root.goBack()
                                 onClicked: root.goBack()
                             }
                         }
@@ -734,7 +744,7 @@ FocusScope {
                         DIcon {
                             anchors.verticalCenter: parent.verticalCenter
                             name: "chevron_right"
-                            size: Theme.iconSize
+                            size: Theme.iconSizeMedium
                             color: Theme.surfaceVariantText
                             rotation: I18n.isRtl ? 180 : 0
                             visible: pageHeading.showCrumb
@@ -742,8 +752,10 @@ FocusScope {
 
                         StyledText {
                             id: pageTitleLabel
+                            anchors.verticalCenter: parent.verticalCenter
                             text: titleMetrics.elidedText
-                            font.pixelSize: Theme.fontSizeXXLarge
+                            font.pixelSize: Theme.fontSizeXLarge
+                            font.weight: Theme.fontWeightMedium
                             color: Theme.surfaceText
                         }
 
@@ -851,6 +863,9 @@ FocusScope {
             "global_shortcuts": "GlobalShortcutsTab.qml",
             "launcher": "LauncherTab.qml",
             "theme": "ThemeColorsTab.qml",
+            "theme_icons": "ThemeIconsTab.qml",
+            "theme_cursor": "ThemeCursorTab.qml",
+            "theme_fonts": "ThemeFontsTab.qml",
             "theme_apps": "ThemeAppsTab.qml",
             "palette_inject": "PaletteInjectTab.qml",
             "lock_screen": "LockScreenTab.qml",
@@ -896,7 +911,7 @@ FocusScope {
             "profile_inspect": "ProfileInspectTab.qml"
         })
 
-    readonly property var pagesWithParentModal: ["dankbar_widgets", "window_rules", "notification_rules", "display_config", "users", "date_time", "weather", "lock_screen", "greeter", "dank_dash", "wallpaper_cycling", "wallpaper_folders", "wallpaper_folder", "theme_schedule", "surface_shadows", "keybinds", "dankbar_settings", "dankbar_appearance", "bar_widget", "dock_general", "dock_widgets", "dock_appearance", "dock_advanced", "fcitx5", "global_shortcuts", "launcher", "theme", "theme_apps", "media_player", "desktop_widgets", "desktop_widget", "dash_sysmon_card", "autostart", "compositor_layout", "compositor_includes", "motion", "updater", "display_gamma", "about", "profiles", "profile_edit", "profile_inspect", "network_connections", "network_connection", "network_ethernet", "network_wifi", "network_hotspot", "network_wifi_connect", "network_vpn", "network_cellular", "network_tailscale", "network_tailscale_add", "screenshot", "osd", "network_firewall"]
+    readonly property var pagesWithParentModal: ["dankbar_widgets", "window_rules", "notification_rules", "display_config", "users", "date_time", "weather", "lock_screen", "greeter", "dank_dash", "wallpaper_cycling", "wallpaper_folders", "wallpaper_folder", "theme_schedule", "surface_shadows", "keybinds", "dankbar_settings", "dankbar_appearance", "bar_widget", "dock_general", "dock_widgets", "dock_appearance", "dock_advanced", "fcitx5", "global_shortcuts", "launcher", "theme", "theme_icons", "theme_cursor", "theme_fonts", "theme_apps", "media_player", "desktop_widgets", "desktop_widget", "dash_sysmon_card", "autostart", "compositor_layout", "compositor_includes", "motion", "updater", "display_gamma", "about", "profiles", "profile_edit", "profile_inspect", "network_connections", "network_connection", "network_ethernet", "network_wifi", "network_hotspot", "network_wifi_connect", "network_vpn", "network_cellular", "network_tailscale", "network_tailscale_add", "screenshot", "osd", "network_firewall"]
 
     // The page scroller stops at the Loader edges; wheel over the header and gutters lands here instead
     WheelHandler {

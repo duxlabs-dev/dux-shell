@@ -34,9 +34,17 @@ function oneOf(values) {
     return v => values.indexOf(v) >= 0 ? v : undefined;
 }
 
+// An unknown value loads as the first, the default, instead of keeping whatever was loaded before
+function oneOfOrFirst(values) {
+    return v => values.indexOf(v) >= 0 ? v : values[0];
+}
+
 var BATTERY_COLORS = ["primary", "theme", "lowcharging", "level"];
 var BATTERY_POPOUT_STYLES = ["line", "ring", "card"];
 var BATTERY_POPOUT_POWER_STYLES = ["circle", "segments"];
+var SETTINGS_WINDOW_LAYOUTS = ["integrated", "handle", "hidden"];
+var SETTINGS_WINDOW_SIDEBAR_TONES = ["one", "two"];
+var DARK_SURFACE_STYLES = ["standard", "black"];
 
 var LOCAL_SPEC = {
     dockConfigs: {
@@ -89,6 +97,18 @@ var LOCAL_SPEC = {
     },
     floatingWindowTitleBars: {
         def: true
+    },
+    settingsWindowLayout: {
+        def: SETTINGS_WINDOW_LAYOUTS[0],
+        coerce: oneOfOrFirst(SETTINGS_WINDOW_LAYOUTS)
+    },
+    settingsWindowSidebarTone: {
+        def: SETTINGS_WINDOW_SIDEBAR_TONES[0],
+        coerce: oneOfOrFirst(SETTINGS_WINDOW_SIDEBAR_TONES)
+    },
+    darkSurfaceStyle: {
+        def: DARK_SURFACE_STYLES[0],
+        coerce: oneOfOrFirst(DARK_SURFACE_STYLES)
     },
     floatingWindowTransparency: {
         def: 1.0,

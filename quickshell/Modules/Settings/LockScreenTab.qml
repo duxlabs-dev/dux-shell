@@ -336,61 +336,9 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 width: parent.width
-                iconName: "widgets"
-                title: I18n.tr("Widgets")
-                settingKey: "lockScreenWidgets"
-                tags: ["lock", "screen", "widgets", "clock", "plugins"]
-
-                SettingsReorderList {
-                    id: lockWidgetList
-
-                    model: SettingsData.lockScreenWidgetInstances || []
-
-                    delegate: DesktopWidgetInstanceCard {
-                        required property var modelData
-
-                        reorderList: lockWidgetList
-                        reorderEnabled: false
-                        instanceData: modelData
-                        fixed: modelData.widgetType === "lockAuth"
-
-                        onConfigureRequested: {
-                            SettingsUiState.selectedDesktopWidgetId = instanceId;
-                            SettingsUiState.selectedWidgetTitle = widgetName;
-                            root.parentModal?.navigateTo("desktop_widget");
-                        }
-                        onDuplicateRequested: SettingsData.duplicateDesktopWidgetInstance(instanceId)
-                        onDeleteRequested: {
-                            SettingsData.removeDesktopWidgetInstance(instanceId);
-                            ToastService.showInfo(I18n.tr("Widget removed"));
-                        }
-                    }
-                }
-
-                SettingsRow {
-                    iconName: "restart_alt"
-                    title: I18n.tr("Reset to default")
-                    clickable: true
-                    onClicked: SettingsData.resetLockScreenWidgets()
-                }
-            }
-        }
-
-        SettingsDeferred {
-            SettingsCard {
-                width: parent.width
                 iconName: "palette"
                 title: I18n.tr("Appearance")
                 settingKey: "lockAppearance"
-
-                SettingsFontDropdownRow {
-                    settingKey: "lockScreenFontFamily"
-                    tags: ["lock", "screen", "font", "typography"]
-                    text: I18n.tr("Font")
-                    defaultFamily: SettingsData.fontFamily || Theme.defaultFontFamily
-                    currentFont: SettingsData.lockScreenFontFamily || ""
-                    onFontSelected: family => SettingsData.set("lockScreenFontFamily", family)
-                }
 
                 SettingsRow {
                     settingKey: "lockScreenWallpaperPath"
@@ -402,12 +350,11 @@ Item {
 
                         readonly property var previewScreen: Quickshell.screens[0] ?? null
 
-                        width: (parent.width - Theme.spacingL) / 2
+                        width: Math.min(parent.width, SettingsMetrics.lockPreviewMaxWidth)
                         height: previewScreen ? width * previewScreen.height / previewScreen.width : width * SettingsMetrics.wallpaperThumbRatio
                         anchors.horizontalCenter: parent.horizontalCenter
                         placeholderIcon: "lock"
                         allowColor: false
-                        showFileName: false
                         showMaterial: SettingsData.lockScreenWallpaperPath === ""
                         materialComposition: SessionData.getMonitorMaterialWallpaper(previewScreen?.name ?? "")
                         path: SettingsData.lockScreenWallpaperPath || SessionData.getMonitorWallpaperImage(previewScreen?.name ?? "") || ""
@@ -432,6 +379,15 @@ Item {
                             active: lockThumb.visible && root.pageSettled && (root.parentModal?.shouldBeVisible ?? true)
                         }
                     }
+                }
+
+                SettingsFontDropdownRow {
+                    settingKey: "lockScreenFontFamily"
+                    tags: ["lock", "screen", "font", "typography"]
+                    text: I18n.tr("Font")
+                    defaultFamily: SettingsData.fontFamily || Theme.defaultFontFamily
+                    currentFont: SettingsData.lockScreenFontFamily || ""
+                    onFontSelected: family => SettingsData.set("lockScreenFontFamily", family)
                 }
 
                 SettingsSliderRow {
@@ -479,6 +435,49 @@ Item {
                         if (idx >= 0)
                             SettingsData.set("lockScreenWallpaperFillMode", fillModes[idx]);
                     }
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
+                width: parent.width
+                iconName: "widgets"
+                title: I18n.tr("Widgets")
+                settingKey: "lockScreenWidgets"
+                tags: ["lock", "screen", "widgets", "clock", "plugins"]
+
+                SettingsReorderList {
+                    id: lockWidgetList
+
+                    model: SettingsData.lockScreenWidgetInstances || []
+
+                    delegate: DesktopWidgetInstanceCard {
+                        required property var modelData
+
+                        reorderList: lockWidgetList
+                        reorderEnabled: false
+                        instanceData: modelData
+                        fixed: modelData.widgetType === "lockAuth"
+
+                        onConfigureRequested: {
+                            SettingsUiState.selectedDesktopWidgetId = instanceId;
+                            SettingsUiState.selectedWidgetTitle = widgetName;
+                            root.parentModal?.navigateTo("desktop_widget");
+                        }
+                        onDuplicateRequested: SettingsData.duplicateDesktopWidgetInstance(instanceId)
+                        onDeleteRequested: {
+                            SettingsData.removeDesktopWidgetInstance(instanceId);
+                            ToastService.showInfo(I18n.tr("Widget removed"));
+                        }
+                    }
+                }
+
+                SettingsRow {
+                    iconName: "restart_alt"
+                    title: I18n.tr("Reset to default")
+                    clickable: true
+                    onClicked: SettingsData.resetLockScreenWidgets()
                 }
             }
         }

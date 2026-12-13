@@ -18,7 +18,7 @@ Singleton {
             "hint": I18n.tr("Wallpaper, colors, typography", "settings sidebar hint for the appearance page"),
             "tabIndex": 0,
             "hubHeader": "WallpaperColorsTab",
-            "aliases": ["wallpaper", "colors", "wallpaper_colors", "theme_cursor_icons", "appearance", "fonts", "typography"],
+            "aliases": ["wallpaper", "colors", "wallpaper_colors", "theme_cursor_icons", "appearance"],
             "children": [
                 {
                     "id": "theme",
@@ -47,7 +47,7 @@ Singleton {
                 {
                     "id": "wallpaper_folders",
                     "hidden": true,
-                    "text": I18n.tr("Wallpapers", "wallpaper folders settings tab"),
+                    "text": I18n.tr("Wallpaper settings", "button opening the wallpaper folders and gallery page"),
                     "icon": "wallpaper",
                     "tabIndex": 71,
                     "hint": I18n.tr("Folders", "wallpaper folders settings tab hint")
@@ -59,6 +59,28 @@ Singleton {
                     "icon": "folder",
                     "tabIndex": 72,
                     "titleFrom": "selectedWallpaperFolderTitle"
+                },
+                {
+                    "id": "theme_icons",
+                    "hidden": true,
+                    "text": I18n.tr("Icon theme", "settings page for the icon theme and icon options"),
+                    "icon": "folder",
+                    "tabIndex": 94
+                },
+                {
+                    "id": "theme_cursor",
+                    "hidden": true,
+                    "text": I18n.tr("Cursor theme", "settings page for the mouse cursor theme and cursor options"),
+                    "icon": "mouse",
+                    "tabIndex": 95
+                },
+                {
+                    "id": "theme_fonts",
+                    "hidden": true,
+                    "aliases": ["fonts", "typography"],
+                    "text": I18n.tr("Fonts", "settings page for font families, weight and scale"),
+                    "icon": "text_fields",
+                    "tabIndex": 96
                 },
                 {
                     "id": "theme_apps",

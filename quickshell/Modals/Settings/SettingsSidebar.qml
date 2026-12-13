@@ -17,6 +17,8 @@ Item {
     property string activeCategoryId: ""
     property var parentModal: null
     property real topInset: 0
+    property FloatingWindowControls windowDragControls: null
+    property bool windowDoubleClickMaximizes: true
 
     signal pageRequested(string pageId)
     signal pageAnticipated(string pageId)
@@ -219,6 +221,20 @@ Item {
 
     Component.onCompleted: GreeterService.refresh()
 
+    // Without a title row the band around the search field moves the window
+    MouseArea {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: sidebarFlickable.top
+        enabled: root.windowDragControls !== null
+        onPressed: root.windowDragControls.tryStartMove()
+        onDoubleClicked: {
+            if (root.windowDoubleClickMaximizes)
+                root.windowDragControls.tryToggleMaximize();
+        }
+    }
+
     // Rows scroll away behind the search field
     DEdgeFade {
         target: sidebarFlickable
@@ -310,10 +326,11 @@ Item {
                 if (root.searchActive) {
                     searchField.text = "";
                     SettingsSearchService.clear();
-                } else {
-                    root.keyboardHighlightId = "";
+                    return;
                 }
-                event.accepted = true;
+                // With nothing to clear, a window that closes on Escape gets it
+                event.accepted = root.keyboardHighlightId !== "" || !(root.parentModal?.closesOnEscape ?? false);
+                root.keyboardHighlightId = "";
             }
         }
 

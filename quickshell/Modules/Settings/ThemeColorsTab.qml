@@ -1,7 +1,8 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Widgets
 import qs.Common
 import qs.Modals.Common
 import qs.Modals.FileBrowser
@@ -9,11 +10,13 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 import "../../Common/ThemePalette.js" as ThemePalette
+import "../../DCommon/Common/MaterialWallpaper.js" as Art
 
 Item {
     id: themeColorsTab
 
     property var parentModal: null
+    property bool pageActive: false
     property string pendingExtractJson: ""
     property var cachedSourceModes: Theme.availableSourceModes.map(option => option.label)
     readonly property string matugenPreviewKey: MatugenPreviewService.key
@@ -28,8 +31,82 @@ Item {
         "error": Theme.error,
         "warning": Theme.warning
     })
-    onMatugenPreviewKeyChanged: MatugenPreviewService.refresh()
-    onMatugenAvailableChanged: MatugenPreviewService.refresh()
+    readonly property var matugenSpecs: [
+        {
+            "value": "2021",
+            "text": "2021"
+        },
+        {
+            "value": "2025",
+            "text": "2025"
+        },
+        {
+            "value": "dms",
+            "text": "Dux"
+        }
+    ]
+    readonly property var presetThemes: ["blue", "purple", "green", "orange", "red", "cyan", "pink", "amber", "coral", "monochrome"]
+    readonly property string themeSource: {
+        if (Theme.currentThemeCategory === "registry")
+            return "registry";
+        if (Theme.currentTheme === Theme.dynamic)
+            return "dynamic";
+        if (Theme.currentThemeName === "custom")
+            return "custom";
+        return "generic";
+    }
+    readonly property var themeSources: {
+        const sources = [
+            {
+                "value": "dynamic",
+                "text": I18n.tr("Wallpaper", "theme category option"),
+                "icon": "wallpaper"
+            },
+            {
+                "value": "generic",
+                "text": I18n.tr("Preset", "theme category option"),
+                "icon": "palette"
+            },
+            {
+                "value": "custom",
+                "text": I18n.tr("Custom", "theme category option"),
+                "icon": "colorize"
+            }
+        ];
+        if (DMSService.dmsAvailable)
+            sources.push({
+                "value": "registry",
+                "text": I18n.tr("Browse", "theme category option"),
+                "icon": "travel_explore"
+            });
+        return sources;
+    }
+    readonly property string selectedScreen: SettingsUiState.selectedWallpaperScreen || firstScreenName()
+    readonly property string currentWallpaper: {
+        SessionData.monitorWallpapers;
+        return SessionData.perMonitorWallpaper ? SessionData.getMonitorWallpaper(selectedScreen) : SessionData.wallpaperPath;
+    }
+    readonly property bool materialWallpaper: currentWallpaper === ""
+    readonly property var materialTarget: SessionData.materialWallpaperTarget(selectedScreen)
+    readonly property var materialEntry: SessionData.materialWallpaperEntry(materialTarget)
+    readonly property string pendingThemeInstall: PopoutService.pendingThemeInstall
+    // Cached pages stay alive off screen, so previews are only rebuilt while this one is shown.
+    onPageActiveChanged: {
+        if (pageActive)
+            MatugenPreviewService.refresh();
+    }
+    onMatugenPreviewKeyChanged: {
+        if (pageActive)
+            MatugenPreviewService.refresh();
+    }
+    onMatugenAvailableChanged: {
+        if (pageActive)
+            MatugenPreviewService.refresh();
+    }
+    onPendingThemeInstallChanged: {
+        if (pendingThemeInstall)
+            showThemeBrowser();
+    }
     readonly property var log: Log.scoped("ThemeColorsTab")
     property var installedRegistryThemes: []
     readonly property var activeRegistryTheme: {
@@ -39,15 +116,61 @@ Item {
         return installedRegistryThemes.find(t => file.endsWith((t.sourceDir || t.id) + "/theme.json")) ?? null;
     }
 
+    function firstScreenName() {
+        const screens = Quickshell.screens;
+        return screens.length > 0 ? screens[0].name : "";
+    }
+
+    function selectSeed(seed) {
+        if (!SessionData.setMaterialWallpaperSeed(materialTarget, seed))
+            return;
+        SettingsData.setMatugenSeedColor("");
+    }
+
+    function pickSeed() {
+        const picker = PopoutService.colorPickerModal;
+        if (!picker)
+            return;
+        picker.selectedColor = materialEntry.seed;
+        picker.pickerTitle = I18n.tr("Seed color", "color picker title, the color the dynamic palette is built from");
+        picker.onColorSelectedCallback = function (color) {
+            themeColorsTab.selectSeed(Theme.withAlpha(color, 1).toString());
+        };
+        picker.show();
+    }
+
+    function selectThemeSource(source) {
+        if (source === themeSource)
+            return;
+        switch (source) {
+        case "generic":
+            Theme.switchThemeCategory("generic", "blue");
+            break;
+        case "dynamic":
+            Theme.setAutoTheme(true);
+            break;
+        case "custom":
+            Theme.switchThemeCategory("custom", "custom");
+            break;
+        case "registry":
+            Theme.switchThemeCategory("registry", "");
+            break;
+        }
+    }
+
+    function extractTheme() {
+        pendingExtractJson = Theme.extractCurrentTheme();
+        saveBrowserLoader.active = true;
+        if (saveBrowserLoader.item)
+            saveBrowserLoader.item.open();
+    }
+
     function registryThemeDir(theme) {
         return Quickshell.env("HOME") + "/.config/dms/themes/" + (theme.sourceDir || theme.id);
     }
     Component.onCompleted: {
         if (DMSService.dmsAvailable)
             DMSService.listInstalledThemes();
-        if (PopoutService.pendingThemeInstall)
-            Qt.callLater(() => showThemeBrowser());
-        MatugenPreviewService.refresh();
     }
 
     Connections {
@@ -57,138 +180,67 @@ Item {
         }
     }
 
-    Connections {
-        target: PopoutService
-        function onPendingThemeInstallChanged() {
-            if (PopoutService.pendingThemeInstall)
-                showThemeBrowser();
-        }
-    }
-
     SettingsPage {
         id: mainColumn
 
         SettingsDeferred {
             SettingsCard {
                 tab: "theme"
-                tags: ["color", "palette", "theme", "appearance"]
+                tags: ["color", "theme", "appearance", "wallpaper", "preset", "custom", "browse", "extract", "export", "json"]
                 title: I18n.tr("Theme")
                 settingKey: "themeColor"
                 iconName: "palette"
 
                 SettingsRow {
-                    body: Column {
+                    body: SettingsLabeledSegments {
                         width: parent.width
-                        spacing: Theme.spacingS
-
-                        StyledText {
-                            readonly property string registryThemeName: themeColorsTab.activeRegistryTheme?.name ?? ""
-                            text: {
-                                if (Theme.currentThemeCategory === "registry" && registryThemeName)
-                                    return I18n.tr("Current Theme: %1", "current theme label").arg(registryThemeName);
-                                return I18n.tr("Current Theme: %1", "current theme label").arg(Theme.currentThemeLabel);
-                            }
-                            font.pixelSize: Theme.fontSizeMedium
-                            color: Theme.surfaceText
-                            font.weight: Theme.fontWeightMedium
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
-
-                        StyledText {
-                            text: {
-                                if (Theme.currentTheme === Theme.dynamic)
-                                    return I18n.tr("Material colors generated from wallpaper", "dynamic theme description");
-                                if (Theme.currentThemeCategory === "registry")
-                                    return I18n.tr("Color theme from DMS registry", "registry theme description");
-                                if (Theme.currentTheme === Theme.custom)
-                                    return I18n.tr("Custom theme loaded from JSON file", "custom theme description");
-                                return I18n.tr("Material Design inspired color themes", "generic theme description");
-                            }
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.surfaceVariantText
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            wrapMode: Text.WordWrap
-                            width: Math.min(parent.width, 400)
-                            horizontalAlignment: Text.AlignHCenter
-                        }
+                        options: themeColorsTab.themeSources
+                        currentValue: themeColorsTab.themeSource
+                        onSelected: value => themeColorsTab.selectThemeSource(value)
                     }
                 }
 
                 SettingsRow {
-                    body: Column {
-                        id: themeCategoryColumn
-                        spacing: Theme.spacingM
-                        anchors.horizontalCenter: parent.horizontalCenter
+                    readonly property string registryThemeName: themeColorsTab.activeRegistryTheme?.name ?? ""
+
+                    title: I18n.tr("Current Theme: %1", "current theme label").arg(Theme.currentThemeCategory === "registry" && registryThemeName ? registryThemeName : Theme.currentThemeLabel)
+                    subtitle: {
+                        if (Theme.currentTheme === Theme.dynamic)
+                            return I18n.tr("Material colors generated from wallpaper", "dynamic theme description");
+                        if (Theme.currentThemeCategory === "registry")
+                            return I18n.tr("Color theme from DMS registry", "registry theme description");
+                        if (Theme.currentTheme === Theme.custom)
+                            return I18n.tr("Custom theme loaded from JSON file", "custom theme description");
+                        return I18n.tr("Material Design inspired color themes", "generic theme description");
+                    }
+
+                    DActionButton {
+                        visible: themeColorsTab.dynamicTheme
+                        iconName: "download"
+                        iconColor: Theme.primary
+                        tooltipText: I18n.tr("Extract theme to JSON", "extract theme tooltip")
+                        onClicked: themeColorsTab.extractTheme()
+                    }
+                }
+
+                SettingsRow {
+                    id: presetRow
+                    readonly property bool genericTheme: Theme.currentThemeCategory === "generic" && Theme.currentTheme !== Theme.dynamic && Theme.currentThemeName !== "custom"
+
+                    visible: genericTheme
+                    body: Item {
                         width: parent.width
-
-                        Item {
-                            width: parent.width
-                            height: themeCategoryGroup.implicitHeight + Theme.focusRingOffset * 2
-                            clip: true
-
-                            DButtonGroup {
-                                id: themeCategoryGroup
-                                arrowKeysSelect: false
-                                anchors.centerIn: parent
-                                buttonPadding: parent.width < 420 ? Theme.spacingS : Theme.spacingL
-                                minButtonWidth: parent.width < 420 ? 44 : 64
-                                textSize: parent.width < 420 ? Theme.fontSizeSmall : Theme.fontSizeMedium
-                                property bool isRegistryTheme: Theme.currentThemeCategory === "registry"
-                                property int pendingIndex: -1
-                                property int computedIndex: {
-                                    if (isRegistryTheme)
-                                        return 3;
-                                    if (Theme.currentTheme === Theme.dynamic)
-                                        return 1;
-                                    if (Theme.currentThemeName === "custom")
-                                        return 2;
-                                    return 0;
-                                }
-
-                                model: DMSService.dmsAvailable ? [I18n.tr("Generic", "theme category option"), I18n.tr("Auto", "theme category option"), I18n.tr("Custom", "theme category option"), I18n.tr("Browse", "theme category option")] : [I18n.tr("Generic", "theme category option"), I18n.tr("Auto", "theme category option"), I18n.tr("Custom", "theme category option")]
-                                currentIndex: pendingIndex >= 0 ? pendingIndex : computedIndex
-                                selectionMode: "single"
-                                onSelectionChanged: (index, selected) => {
-                                    if (!selected)
-                                        return;
-                                    pendingIndex = index;
-                                }
-                                onAnimationCompleted: {
-                                    if (pendingIndex < 0)
-                                        return;
-                                    const idx = pendingIndex;
-                                    pendingIndex = -1;
-                                    switch (idx) {
-                                    case 0:
-                                        Theme.switchThemeCategory("generic", "blue");
-                                        break;
-                                    case 1:
-                                        if (ToastService.wallpaperErrorStatus === "matugen_missing" || ToastService.wallpaperErrorStatus === "error") {
-                                            if (ToastService.wallpaperErrorStatus === "matugen_missing")
-                                                ToastService.showError(I18n.tr("%1 not found", "missing program, %1 is a program name").arg("matugen"), I18n.tr("Install the %1 package for dynamic theming", "matugen installation hint, %1 is the package name").arg("matugen"));
-                                            else
-                                                ToastService.showError(I18n.tr("Wallpaper processing failed - check wallpaper path", "wallpaper error"));
-                                            break;
-                                        }
-                                        Theme.switchThemeCategory("dynamic", Theme.dynamic);
-                                        break;
-                                    case 2:
-                                        Theme.switchThemeCategory("custom", "custom");
-                                        break;
-                                    case 3:
-                                        Theme.switchThemeCategory("registry", "");
-                                        break;
-                                    }
-                                }
-                            }
-                        }
+                        height: presetDots.height
 
                         SettingsSwatchGrid {
-                            readonly property bool genericTheme: Theme.currentThemeCategory === "generic" && Theme.currentTheme !== Theme.dynamic && Theme.currentThemeName !== "custom"
-
-                            width: parent.width
-                            visible: genericTheme
-                            options: ["blue", "purple", "green", "orange", "red", "cyan", "pink", "amber", "coral", "monochrome"].map(name => {
+                            id: presetDots
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            compact: true
+                            dots: true
+                            dotColor: SettingsMetrics.controlColor
+                            spacing: Theme.spacingS
+                            availableWidth: parent.width
+                            options: themeColorsTab.presetThemes.map(name => {
                                 const colors = Theme.getThemeColors(name);
                                 const palette = ThemePalette.pick(colors) ?? {};
                                 return {
@@ -199,256 +251,20 @@ Item {
                                     "tertiary": palette.tertiary
                                 };
                             })
-                            currentValue: genericTheme ? Theme.currentThemeName : ""
+                            currentValue: presetRow.genericTheme ? Theme.currentThemeName : ""
                             onSelected: value => Theme.switchTheme(value)
                         }
                     }
                 }
 
-                SettingsRow {
-                    visible: themeColorsTab.dynamicTheme
-                    body: Row {
-                        width: parent.width
-                        spacing: Theme.spacingM
+                SettingsNoteRow {
+                    readonly property bool failed: ToastService.wallpaperErrorStatus === "error"
 
-                        StyledRect {
-                            width: 120
-                            height: 90
-                            radius: Theme.cornerRadius
-                            color: SettingsMetrics.controlColor
-                            border.width: Theme.layerOutlineWidth
-                            border.color: Theme.outlineMedium
-
-                            ClippingRectangle {
-                                anchors.fill: parent
-                                anchors.margins: Theme.outlineWidth
-                                radius: Theme.cornerRadius - Theme.outlineWidth
-                                color: "transparent"
-
-                                Image {
-                                    anchors.fill: parent
-                                    source: {
-                                        var wp = VideoWallpaperService.imageFor(Theme.wallpaperPath);
-                                        if (!wp || wp === "" || wp.startsWith("#"))
-                                            return "";
-                                        if (wp.startsWith("file://"))
-                                            wp = wp.substring(7);
-                                        return "file://" + wp.split('/').map(s => encodeURIComponent(s)).join('/');
-                                    }
-                                    fillMode: Image.PreserveAspectCrop
-                                    visible: Theme.wallpaperPath && !Theme.wallpaperPath.startsWith("#")
-                                    sourceSize.width: 120
-                                    sourceSize.height: 120
-                                    asynchronous: true
-                                }
-                            }
-
-                            Rectangle {
-                                anchors.fill: parent
-                                anchors.margins: Theme.outlineWidth
-                                radius: Theme.cornerRadius - Theme.outlineWidth
-                                color: Theme.wallpaperPath && Theme.wallpaperPath.startsWith("#") ? Theme.wallpaperPath : Theme.withAlpha(Theme.wallpaperPath, 0)
-                                visible: Theme.wallpaperPath && Theme.wallpaperPath.startsWith("#")
-                            }
-
-                            DIcon {
-                                anchors.centerIn: parent
-                                name: (ToastService.wallpaperErrorStatus === "error" || ToastService.wallpaperErrorStatus === "matugen_missing") ? "error" : "palette"
-                                size: Theme.iconSizeLarge
-                                color: (ToastService.wallpaperErrorStatus === "error" || ToastService.wallpaperErrorStatus === "matugen_missing") ? Theme.error : Theme.surfaceVariantText
-                                visible: !Theme.wallpaperPath
-                            }
-                        }
-
-                        Column {
-                            width: parent.width - 120 - Theme.spacingM - 36 - Theme.spacingM
-                            spacing: Theme.spacingS
-                            anchors.verticalCenter: parent.verticalCenter
-
-                            StyledText {
-                                text: {
-                                    if (ToastService.wallpaperErrorStatus === "error")
-                                        return I18n.tr("Wallpaper Error", "wallpaper error status");
-                                    if (ToastService.wallpaperErrorStatus === "matugen_missing")
-                                        return I18n.tr("Matugen Missing", "matugen not found status");
-                                    if (Theme.wallpaperPath)
-                                        return Theme.wallpaperPath.split('/').pop();
-                                    return I18n.tr("Material", "wallpaper type");
-                                }
-                                font.pixelSize: Theme.fontSizeLarge
-                                color: Theme.surfaceText
-                                elide: Text.ElideMiddle
-                                maximumLineCount: 1
-                                width: parent.width
-                            }
-
-                            StyledText {
-                                id: wallpaperPathText
-                                text: {
-                                    if (ToastService.wallpaperErrorStatus === "error")
-                                        return I18n.tr("Wallpaper processing failed", "wallpaper processing error");
-                                    if (ToastService.wallpaperErrorStatus === "matugen_missing")
-                                        return I18n.tr("Install the %1 package for dynamic theming", "matugen installation hint, %1 is the package name").arg("matugen");
-                                    if (Theme.wallpaperPath)
-                                        return Theme.wallpaperPath;
-                                    return I18n.tr("Dynamic colors from wallpaper", "dynamic colors description");
-                                }
-                                font.pixelSize: Theme.fontSizeSmall
-                                color: (ToastService.wallpaperErrorStatus === "error" || ToastService.wallpaperErrorStatus === "matugen_missing") ? Theme.error : Theme.surfaceVariantText
-                                elide: Text.ElideMiddle
-                                maximumLineCount: 2
-                                width: parent.width
-                                wrapMode: Text.WordWrap
-                            }
-                        }
-
-                        DActionButton {
-                            buttonSize: 36
-                            iconName: "download"
-                            iconSize: Theme.iconSize
-                            backgroundColor: Theme.primaryHover
-                            iconColor: Theme.primary
-                            tooltipText: I18n.tr("Extract theme to JSON", "extract theme tooltip")
-                            anchors.bottom: parent.bottom
-                            onClicked: {
-                                pendingExtractJson = Theme.extractCurrentTheme();
-                                saveBrowserLoader.active = true;
-                                if (saveBrowserLoader.item)
-                                    saveBrowserLoader.item.open();
-                            }
-                        }
-                    }
-                }
-
-                SettingsButtonGroupRow {
-                    visible: themeColorsTab.dynamicTheme
-                    tab: "theme"
-                    tags: ["matugen", "spec", "expressive", "vivid", "saturated", "bold", "dynamic"]
-                    settingKey: "matugenSpec"
-                    text: I18n.tr("Material palette", "theme settings card title, matugen palette options")
-                    enabled: Theme.matugenAvailable
-                    model: ["2021", "2025", "dms"]
-                    currentIndex: SettingsData.matugenSpec === "dms" ? 2 : SettingsData.matugenSpec === "2025" ? 1 : 0
-                    onSelectionChanged: (index, selected) => {
-                        if (!selected)
-                            return;
-                        SettingsData.setMatugenSpec(["2021", "2025", "dms"][index]);
-                    }
-                }
-
-                SettingsRow {
-                    visible: themeColorsTab.dynamicTheme
-                    tab: "theme"
-                    tags: ["matugen", "palette", "algorithm", "dynamic"]
-                    settingKey: "matugenScheme"
-                    title: I18n.tr("Matugen palette")
-                    subtitle: {
-                        const scheme = Theme.getMatugenScheme(SettingsData.matugenScheme);
-                        return scheme.description + " (" + scheme.value + ")";
-                    }
-                    enabled: Theme.matugenAvailable
-                    body: Item {
-                        width: parent.width
-                        // the grid keeps its height while previews regenerate so the page does not jump
-                        height: schemeGrid.implicitHeight
-
-                        SettingsSwatchGrid {
-                            id: schemeGrid
-                            options: MatugenPreviewService.schemeOptions
-                            currentValue: SettingsData.matugenScheme
-                            enabled: MatugenPreviewService.ready
-                            opacity: MatugenPreviewService.ready ? 1 : Theme.pendingOpacity
-                            onSelected: value => SettingsData.setMatugenScheme(value)
-
-                            Behavior on opacity {
-                                NumberAnimation {
-                                    duration: Theme.expressiveDurations.expressiveFastEffects
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
-                                }
-                            }
-                        }
-
-                        DSpinner {
-                            anchors.centerIn: parent
-                            running: !MatugenPreviewService.ready
-                            visible: running
-                        }
-                    }
-                }
-
-                SettingsDropdownRow {
-                    visible: themeColorsTab.dynamicTheme
-                    tab: "theme"
-                    tags: ["matugen", "seed", "source", "wallpaper", "dynamic"]
-                    settingKey: "matugenSourceMode"
-                    text: I18n.tr("Source color")
-                    description: I18n.tr("Which wallpaper color the palette is built from", "matugen source color dropdown description")
-                    options: cachedSourceModes
-                    currentValue: Theme.getSourceMode(SettingsData.matugenSourceMode).label
-                    enabled: Theme.matugenAvailable && !SettingsData.matugenSeedColor && !!Theme.rawWallpaperPath
-                    onValueChanged: value => {
-                        for (var i = 0; i < Theme.availableSourceModes.length; i++) {
-                            var option = Theme.availableSourceModes[i];
-                            if (option.label === value) {
-                                SettingsData.setMatugenSourceMode(option.value);
-                                break;
-                            }
-                        }
-                    }
-                }
-
-                ColorDropdownRow {
-                    visible: themeColorsTab.dynamicTheme
-                    tab: "theme"
-                    tags: ["matugen", "seed", "pick", "eyedropper", "dynamic"]
-                    settingKey: "matugenSeedColor"
-                    text: I18n.tr("Derived color", "matugen dropdown label, which color the palette is derived from")
-                    description: I18n.tr("Custom builds the palette from a color you pick", "matugen derived color dropdown description")
-                    enabled: Theme.matugenAvailable
-                    options: [
-                        {
-                            "value": "default",
-                            "previewColor": (!Theme.rawWallpaperPath ? Theme.materialWallpaperSeed : Theme.getMatugenColor("source_color", Theme.primary)),
-                            "label": Theme.rawWallpaperPath ? I18n.tr("From wallpaper", "matugen seed color option") : I18n.tr("Material", "wallpaper type")
-                        },
-                        {
-                            "value": "custom",
-                            "label": I18n.tr("Custom")
-                        }
-                    ]
-                    currentMode: SettingsData.matugenSeedColor ? "custom" : "default"
-                    customColor: SettingsData.matugenSeedColor || (!Theme.rawWallpaperPath ? Theme.materialWallpaperSeed : Theme.getMatugenColor("source_color", Theme.primary))
-                    pickerTitle: I18n.tr("Seed color", "color picker title, the color the dynamic palette is built from")
-                    onModeSelected: mode => {
-                        if (mode !== "custom") {
-                            SettingsData.setMatugenSeedColor("");
-                            return;
-                        }
-                        if (SettingsData.matugenSeedColor)
-                            return;
-                        SettingsData.setMatugenSeedColor((!Theme.rawWallpaperPath ? Theme.materialWallpaperSeed : Theme.getMatugenColor("source_color", Theme.primary)).toString());
-                    }
-                    onCustomColorSelected: selectedColor => SettingsData.setMatugenSeedColor(Theme.withAlpha(selectedColor, 1).toString())
-                }
-
-                SettingsSliderRow {
-                    id: contrastRow
-                    visible: themeColorsTab.dynamicTheme
-                    tab: "theme"
-                    tags: ["matugen", "contrast", "dynamic"]
-                    settingKey: "matugenContrast"
-                    text: I18n.tr("Contrast", "noun, slider label for color or display contrast")
-                    value: Math.round(SettingsData.matugenContrast * 100)
-                    minimum: -100
-                    maximum: 100
-                    enabled: Theme.matugenAvailable
-                    onSliderDragFinished: finalValue => {
-                        const clamped = SettingsData.matugenSpec !== "2021" ? Math.max(0, finalValue) : finalValue;
-                        SettingsData.setMatugenContrast(clamped / 100);
-                        if (clamped !== finalValue)
-                            contrastRow.resync();
-                    }
+                    visible: themeColorsTab.dynamicTheme && (failed || !Theme.matugenAvailable)
+                    noteIconName: "error"
+                    tint: Theme.error
+                    tintBackground: Theme.errorHover
+                    text: Theme.matugenAvailable ? I18n.tr("Wallpaper processing failed", "wallpaper processing error") : I18n.tr("Install the %1 package for dynamic theming", "matugen installation hint, %1 is the package name").arg("matugen")
                 }
 
                 SettingsRow {
@@ -575,7 +391,7 @@ Item {
                             text: I18n.tr("Browse Themes", "browse themes button")
                             iconName: "store"
                             anchors.horizontalCenter: parent.horizontalCenter
-                            onClicked: showThemeBrowser()
+                            onClicked: themeColorsTab.showThemeBrowser()
                         }
                     }
                 }
@@ -783,6 +599,286 @@ Item {
         }
 
         SettingsDeferred {
+            when: themeColorsTab.dynamicTheme && themeColorsTab.materialWallpaper
+
+            SettingsCard {
+                tab: "theme"
+                tags: ["material", "seed", "color", "palette", "hue", "matugen", "dynamic", "theme"]
+                title: I18n.tr("Theme color", "Material wallpaper seed card")
+                settingKey: "materialSeed"
+
+                SettingsRow {
+                    visible: SettingsData.matugenSeedColor !== ""
+                    title: I18n.tr("A custom seed color overrides this", "Material seed card status")
+                    leading: DColorSwatch {
+                        width: SettingsMetrics.heroLeadingSize
+                        height: width
+                        swatchColor: SettingsData.matugenSeedColor
+                    }
+                    DButton {
+                        text: I18n.tr("Remove override", "clear the custom matugen seed color")
+                        onClicked: SettingsData.setMatugenSeedColor("")
+                    }
+                }
+
+                SettingsRow {
+                    tab: "theme"
+                    tags: ["seed", "hue", "color", "material", "palette"]
+                    settingKey: "materialSeedColor"
+                    enabled: Theme.matugenAvailable
+                    title: I18n.tr("Seed color", "color picker title, the color the dynamic palette is built from")
+                    subtitle: I18n.tr("The shell palette is built from this color", "Material seed picker description")
+                    modified: themeColorsTab.materialEntry.seed !== Art.defaultSeed
+                    onResetRequested: themeColorsTab.selectSeed(Art.defaultSeed)
+                    DActionButton {
+                        iconName: "colorize"
+                        iconColor: Theme.primary
+                        backgroundColor: SettingsMetrics.controlColor
+                        enabled: Theme.matugenAvailable
+                        Accessible.name: I18n.tr("Custom color")
+                        tooltipText: Accessible.name
+                        onClicked: themeColorsTab.pickSeed()
+                    }
+                    body: MaterialSeedPicker {
+                        id: seedPicker
+                        seed: themeColorsTab.materialEntry.seed
+                        enabled: Theme.matugenAvailable
+                        onSeedSelected: seed => themeColorsTab.selectSeed(seed)
+                    }
+                }
+
+                SettingsSliderRow {
+                    tab: "theme"
+                    tags: ["hue", "seed", "color", "material", "warm", "cool"]
+                    settingKey: "materialSeedHue"
+                    enabled: Theme.matugenAvailable
+                    text: I18n.tr("Hue", "Hue angle in the color picker")
+                    description: I18n.tr("Fine-tune the seed around the color wheel", "Material seed hue slider description")
+                    minimum: 0
+                    maximum: 359
+                    unit: "°"
+                    value: Math.round(Art.hueOf(themeColorsTab.materialEntry.seed)) % 360
+                    onSliderDragFinished: finalValue => themeColorsTab.selectSeed(Art.seedForHue(finalValue, themeColorsTab.materialEntry.seed))
+                    trackGradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop {
+                            position: 0
+                            color: Art.seedForHue(0)
+                        }
+                        GradientStop {
+                            position: 1 / 12
+                            color: Art.seedForHue(30)
+                        }
+                        GradientStop {
+                            position: 2 / 12
+                            color: Art.seedForHue(60)
+                        }
+                        GradientStop {
+                            position: 3 / 12
+                            color: Art.seedForHue(90)
+                        }
+                        GradientStop {
+                            position: 4 / 12
+                            color: Art.seedForHue(120)
+                        }
+                        GradientStop {
+                            position: 5 / 12
+                            color: Art.seedForHue(150)
+                        }
+                        GradientStop {
+                            position: 6 / 12
+                            color: Art.seedForHue(180)
+                        }
+                        GradientStop {
+                            position: 7 / 12
+                            color: Art.seedForHue(210)
+                        }
+                        GradientStop {
+                            position: 8 / 12
+                            color: Art.seedForHue(240)
+                        }
+                        GradientStop {
+                            position: 9 / 12
+                            color: Art.seedForHue(270)
+                        }
+                        GradientStop {
+                            position: 10 / 12
+                            color: Art.seedForHue(300)
+                        }
+                        GradientStop {
+                            position: 11 / 12
+                            color: Art.seedForHue(330)
+                        }
+                        GradientStop {
+                            position: 1
+                            color: Art.seedForHue(360)
+                        }
+                    }
+                }
+
+                SettingsRow {
+                    visible: MatugenPreviewService.seedPreviewFailed
+                    title: I18n.tr("Color previews unavailable", "Material seed card status")
+                    subtitle: I18n.tr("Swatches show the seed color itself", "Material seed card status")
+                    DButton {
+                        text: I18n.tr("Retry")
+                        onClicked: seedPicker.retry()
+                    }
+                }
+            }
+        }
+
+        SettingsDeferred {
+            when: themeColorsTab.dynamicTheme
+
+            SettingsCard {
+                tab: "theme"
+                tags: ["matugen", "palette", "spec", "scheme", "dynamic"]
+                title: I18n.tr("Palette")
+                settingKey: "matugenPalette"
+
+                SettingsRow {
+                    tab: "theme"
+                    tags: ["matugen", "spec", "version", "expressive", "dux", "vivid", "saturated", "bold", "dynamic"]
+                    settingKey: "matugenSpec"
+                    title: I18n.tr("Version")
+                    enabled: Theme.matugenAvailable
+                    body: SettingsLabeledSegments {
+                        width: parent.width
+                        options: themeColorsTab.matugenSpecs
+                        currentValue: SettingsData.matugenSpec
+                        onSelected: value => SettingsData.setMatugenSpec(value)
+                    }
+                }
+
+                SettingsRow {
+                    tab: "theme"
+                    tags: ["matugen", "palette", "scheme", "algorithm", "dynamic"]
+                    settingKey: "matugenScheme"
+                    title: I18n.tr("Matugen palette")
+                    subtitle: {
+                        const scheme = Theme.getMatugenScheme(SettingsData.matugenScheme);
+                        return scheme.description + " (" + scheme.value + ")";
+                    }
+                    enabled: Theme.matugenAvailable
+                    body: Item {
+                        width: parent.width
+                        height: schemeDots.height
+
+                        SettingsSwatchGrid {
+                            id: schemeDots
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            compact: true
+                            dots: true
+                            dotColor: SettingsMetrics.controlColor
+                            spacing: Theme.spacingS
+                            availableWidth: parent.width
+                            options: MatugenPreviewService.schemeOptions
+                            currentValue: SettingsData.matugenScheme
+                            enabled: MatugenPreviewService.ready
+                            opacity: MatugenPreviewService.ready ? 1 : Theme.pendingOpacity
+                            onSelected: value => SettingsData.setMatugenScheme(value)
+
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: Theme.expressiveDurations.expressiveFastEffects
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
+                                }
+                            }
+                        }
+
+                        DSpinner {
+                            anchors.centerIn: parent
+                            running: !MatugenPreviewService.ready
+                            visible: running
+                        }
+                    }
+                }
+            }
+        }
+
+        SettingsDeferred {
+            when: themeColorsTab.dynamicTheme
+
+            SettingsCard {
+                tab: "theme"
+                title: I18n.tr("Generation", "theme settings card title, how the dynamic palette is built from its source color")
+
+                SettingsDropdownRow {
+                    tab: "theme"
+                    tags: ["matugen", "seed", "source", "wallpaper", "dynamic"]
+                    settingKey: "matugenSourceMode"
+                    text: I18n.tr("Source color")
+                    description: I18n.tr("Which wallpaper color the palette is built from", "matugen source color dropdown description")
+                    options: themeColorsTab.cachedSourceModes
+                    currentValue: Theme.getSourceMode(SettingsData.matugenSourceMode).label
+                    enabled: Theme.matugenAvailable && !SettingsData.matugenSeedColor && !!Theme.rawWallpaperPath
+                    onValueChanged: value => {
+                        for (var i = 0; i < Theme.availableSourceModes.length; i++) {
+                            var option = Theme.availableSourceModes[i];
+                            if (option.label === value) {
+                                SettingsData.setMatugenSourceMode(option.value);
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                ColorDropdownRow {
+                    tab: "theme"
+                    tags: ["matugen", "seed", "pick", "eyedropper", "dynamic"]
+                    settingKey: "matugenSeedColor"
+                    text: I18n.tr("Derived color", "matugen dropdown label, which color the palette is derived from")
+                    description: I18n.tr("Custom builds the palette from a color you pick", "matugen derived color dropdown description")
+                    enabled: Theme.matugenAvailable
+                    options: [
+                        {
+                            "value": "default",
+                            "previewColor": (!Theme.rawWallpaperPath ? Theme.materialWallpaperSeed : Theme.getMatugenColor("source_color", Theme.primary)),
+                            "label": Theme.rawWallpaperPath ? I18n.tr("From wallpaper", "matugen seed color option") : I18n.tr("Material", "wallpaper type")
+                        },
+                        {
+                            "value": "custom",
+                            "label": I18n.tr("Custom")
+                        }
+                    ]
+                    currentMode: SettingsData.matugenSeedColor ? "custom" : "default"
+                    customColor: SettingsData.matugenSeedColor || (!Theme.rawWallpaperPath ? Theme.materialWallpaperSeed : Theme.getMatugenColor("source_color", Theme.primary))
+                    pickerTitle: I18n.tr("Seed color", "color picker title, the color the dynamic palette is built from")
+                    onModeSelected: mode => {
+                        if (mode !== "custom") {
+                            SettingsData.setMatugenSeedColor("");
+                            return;
+                        }
+                        if (SettingsData.matugenSeedColor)
+                            return;
+                        SettingsData.setMatugenSeedColor((!Theme.rawWallpaperPath ? Theme.materialWallpaperSeed : Theme.getMatugenColor("source_color", Theme.primary)).toString());
+                    }
+                    onCustomColorSelected: selectedColor => SettingsData.setMatugenSeedColor(Theme.withAlpha(selectedColor, 1).toString())
+                }
+
+                SettingsSliderRow {
+                    id: contrastRow
+                    tab: "theme"
+                    tags: ["matugen", "contrast", "dynamic"]
+                    settingKey: "matugenContrast"
+                    text: I18n.tr("Contrast", "noun, slider label for color or display contrast")
+                    value: Math.round(SettingsData.matugenContrast * 100)
+                    minimum: -100
+                    maximum: 100
+                    enabled: Theme.matugenAvailable
+                    onSliderDragFinished: finalValue => {
+                        const clamped = SettingsData.matugenSpec !== "2021" ? Math.max(0, finalValue) : finalValue;
+                        SettingsData.setMatugenContrast(clamped / 100);
+                        if (clamped !== finalValue)
+                            contrastRow.resync();
+                    }
+                }
+            }
+        }
+
+        SettingsDeferred {
             when: Theme.matugenAvailable
 
             SettingsCard {
@@ -829,13 +925,19 @@ Item {
             filters: ["*.json"]
             mode: "save"
             defaultName: "dms-extracted-theme.json"
-            onAccepted: paths => saveExtractedTheme(pendingExtractJson, paths[0])
+            onAccepted: paths => themeColorsTab.saveExtractedTheme(themeColorsTab.pendingExtractJson, paths[0])
         }
     }
 
     LazyLoader {
         id: themeBrowserLoader
         active: false
+        onItemChanged: {
+            if (!themeColorsTab._themeBrowserShowQueued || !themeBrowserLoader.item)
+                return;
+            themeColorsTab._themeBrowserShowQueued = false;
+            themeBrowserLoader.item.show();
+        }
 
         ThemeBrowser {
             id: themeBrowserItem
@@ -844,17 +946,6 @@ Item {
     }
 
     property bool _themeBrowserShowQueued: false
-
-    Connections {
-        target: themeBrowserLoader
-
-        function onItemChanged() {
-            if (!themeColorsTab._themeBrowserShowQueued || !themeBrowserLoader.item)
-                return;
-            themeColorsTab._themeBrowserShowQueued = false;
-            themeBrowserLoader.item.show();
-        }
-    }
 
     function showThemeBrowser() {
         themeBrowserLoader.active = true;

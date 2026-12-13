@@ -199,6 +199,9 @@ var LOCAL_SPEC = {
     recentColors: {
         def: []
     },
+    recentWallpapers: {
+        def: []
+    },
     showThirdPartyPlugins: {
         def: false
     },

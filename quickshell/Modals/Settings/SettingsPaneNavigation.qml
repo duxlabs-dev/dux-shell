@@ -155,6 +155,10 @@ FocusScope {
         } else if (event.key === Qt.Key_F && mods === Qt.ControlModifier) {
             focusSearch();
             event.accepted = true;
+        } else if (event.key === Qt.Key_Escape && mods === Qt.NoModifier && parentModal.closesOnEscape) {
+            // Reached only when the page, the sidebar and any dialog or menu let Escape through
+            parentModal.hide();
+            event.accepted = true;
         }
     }
 }

@@ -110,6 +110,7 @@ Singleton {
             "isNiri": () => CompositorService.isNiri,
             "pointerCapable": () => CompositorService.supportsPointerConfig,
             "inputCapable": () => CompositorService.supportsInputConfig,
+            "cursorCapable": () => CompositorService.supportsCursorConfig,
             "isHyprland": () => CompositorService.isHyprland,
             "isMango": () => CompositorService.isMango,
             "nativeOverviewCapable": () => CompositorService.supportsNativeOverview,

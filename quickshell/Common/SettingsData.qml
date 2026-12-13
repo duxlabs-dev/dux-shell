@@ -186,6 +186,9 @@ Singleton {
     property real popupTransparency: Spec.SPEC.popupTransparency.def
     property bool floatingWindowSyncGlobal: Spec.SPEC.floatingWindowSyncGlobal.def
     property bool floatingWindowTitleBars: Spec.SPEC.floatingWindowTitleBars.def
+    property string settingsWindowLayout: Spec.SPEC.settingsWindowLayout.def
+    property string settingsWindowSidebarTone: Spec.SPEC.settingsWindowSidebarTone.def
+    property string darkSurfaceStyle: Spec.SPEC.darkSurfaceStyle.def
     property real floatingWindowTransparency: Spec.SPEC.floatingWindowTransparency.def
     property bool floatingWindowForegroundLayers: Spec.SPEC.floatingWindowForegroundLayers.def
     property real floatingWindowForegroundTransparency: Spec.SPEC.floatingWindowForegroundTransparency.def
@@ -2500,8 +2503,7 @@ Singleton {
         return Store.toJson(root, new Set());
     }
 
-    // A key in scope but missing from values goes back to its default. Like a save, a default stays
-    // out of the files unless a file already holds that key.
+    // A scoped key missing from values resets to its default, which stays out of files that lack the key.
     function applyProfileSettings(values, scope) {
         if (_parseError || !_hasLoaded || _loading)
             return false;
@@ -3208,7 +3210,6 @@ Singleton {
         return position >= 0 && (ShellLayout.forScreen(screen)?.bars.some(input => input.config.position === position) ?? false);
     }
 
-    // Check if a dock occupies the specified screen edge.
     function dockOccupiesSide(screen, side) {
         const config = dockConfigForScreenEdge(screen, side);
         return !!config?.enabled;
@@ -3676,9 +3677,7 @@ Singleton {
         updateCompositorCursor();
     }
 
-    // This solution for xwayland cursor themes is from the xwls discussion:
-    // https://github.com/Supreeeme/xwayland-satellite/issues/104
-    // no idea if this matters on other compositors but we also set XCURSOR stuff in the launcher
+    // XWayland cursor theme workaround from https://github.com/Supreeeme/xwayland-satellite/issues/104
     function updateCompositorCursor() {
         compositorCursorRefreshNeeded();
     }
@@ -3728,8 +3727,7 @@ Singleton {
         Quickshell.execDetached(["sh", "-c", script]);
     }
 
-    // GTK reads the cursor from settings.ini under XWayland, so a theme picked here
-    // only reaches those apps once the GTK files carry it too
+    // XWayland GTK apps read the cursor from settings.ini, so a pick only reaches them through the GTK files.
     function updateGtkCursor() {
         const homeDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.HomeLocation));
         const themeName = cursorSettings.theme === "System Default" ? systemDefaultCursorTheme : cursorSettings.theme;
@@ -3741,8 +3739,7 @@ Singleton {
         Quickshell.execDetached(["sh", "-c", _gtkCursorScript(), "sh", themeName, String(size), _configDir, homeDir]);
     }
 
-    // Arguments: theme, size, config dir, home dir. settings.ini gets the entries
-    // added, ~/.gtkrc-2.0 and xsettingsd are only updated where they already set a cursor.
+    // settings.ini gains the entries; ~/.gtkrc-2.0 and xsettingsd change only where they already set a cursor.
     function _gtkCursorScript() {
         return `theme="$1"; size="$2"; config_dir="$3"; home_dir="$4"
 
@@ -3804,8 +3801,7 @@ Singleton {
         const size = String(cursorSettings.size || 24);
         const env = {};
 
-        // Started from systemd the shell inherits no XCURSOR_SIZE from the compositor
-        // XWayland children would size their cursor from the display instead
+        // Started from systemd there is no inherited XCURSOR_SIZE, so XWayland children would size from the display.
         if (!isDefaultSize || !Quickshell.env("XCURSOR_SIZE")) {
             env["XCURSOR_SIZE"] = size;
             env["HYPRCURSOR_SIZE"] = size;
@@ -4004,21 +4000,12 @@ Singleton {
         return rule.bypassDnd === true;
     }
 
-    // Timed mute rules carry an expiresAt timestamp (ms since epoch); 0 or
-    // absent means the mute never expires. Only the mute lapses: a DND bypass
-    // or urgency on the same rule stays in force, and
-    // pruneExpiredNotificationRules() clears the lapsed mute from the
-    // persisted rule. nowMs is optional (defaults to the current time);
-    // reactive callers pass NotificationService.notificationRuleNowMs so
-    // their bindings refresh as rules expire instead of freezing on a stale
-    // Date.now().
+    // Only the mute lapses; reactive callers pass NotificationService.notificationRuleNowMs or bindings freeze on Date.now().
     function isNotificationRuleExpired(rule, nowMs) {
         return RuleExpiry.isRuleExpired(rule, nowMs);
     }
 
-    // True while any rule carries an expiry timestamp. Gates the expiry
-    // clock and sweeper in NotificationService so they only run when a
-    // timed rule can actually expire.
+    // Gates NotificationService's expiry clock and sweeper so they only run while a timed rule exists.
     readonly property bool hasTimedNotificationRules: RuleExpiry.hasTimedRule(notificationRules)
 
     function _appRuleIndex(rules, appName, desktopEntry, predicate) {
@@ -4073,8 +4060,7 @@ Singleton {
     }
 
     function addMuteRuleForApp(appName, desktopEntry, expiresAt) {
-        // Re-muting edits the app's existing no-action or mute rule (including an
-        // expired one not yet swept) so duplicates never accumulate.
+        // Re-muting edits the existing no-action or mute rule, even an unswept expired one, so duplicates never pile up.
         const changes = {
             action: "mute",
             expiresAt: expiresAt || 0
@@ -4087,18 +4073,14 @@ Singleton {
         return _appRuleIndex(notificationRules || [], appName, desktopEntry, rule => rule.enabled !== false && _isMuteRule(rule) && !isNotificationRuleExpired(rule, nowMs)) !== -1;
     }
 
-    // ExpiresAt of the active mute rule for an app (ms since epoch),
-    // or 0 when the app is not muted or the mute is permanent.
+    // 0 when the app is not muted or the mute is permanent.
     function muteExpiresAt(appName, desktopEntry, nowMs) {
         const rules = notificationRules || [];
         const index = _appRuleIndex(rules, appName, desktopEntry, rule => rule.enabled !== false && _isMuteRule(rule) && !isNotificationRuleExpired(rule, nowMs));
         return index === -1 ? 0 : (rules[index].expiresAt || 0);
     }
 
-    // Clears lapsed timed mutes from the persisted list so the settings UI
-    // stays truthful. Only the mute goes; the rule is dropped once nothing
-    // else is left on it. The idle sweep must stay cheap, so nothing is
-    // copied unless a rule actually expired.
+    // Only the lapsed mute goes, and nothing is copied unless a rule expired, so the idle sweep stays cheap.
     function pruneExpiredNotificationRules() {
         const rules = notificationRules || [];
         if (!rules.some(rule => isNotificationRuleExpired(rule)))

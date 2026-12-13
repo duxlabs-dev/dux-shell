@@ -61,3 +61,10 @@ test("a focus override persists both off and on, and resetting removes it", () =
     root.focusFollowsMouse = -1;
     assert.equal("focusFollowsMouse" in store.toJson(root, new Set()), false);
 });
+
+test("an unknown settings window layout, sidebar tone or dark surface style reloads as the default, not the previous value", () => {
+    const root = loaded({ settingsWindowLayout: "handle", settingsWindowSidebarTone: "two", darkSurfaceStyle: "black" });
+    assert.deepEqual([root.settingsWindowLayout, root.settingsWindowSidebarTone, root.darkSurfaceStyle], ["handle", "two", "black"]);
+    store.parse(root, { configVersion: CONFIG_VERSION, settingsWindowLayout: "csd", settingsWindowSidebarTone: 2, darkSurfaceStyle: "amoled" });
+    assert.deepEqual([root.settingsWindowLayout, root.settingsWindowSidebarTone, root.darkSurfaceStyle], ["integrated", "one", "standard"]);
+});
