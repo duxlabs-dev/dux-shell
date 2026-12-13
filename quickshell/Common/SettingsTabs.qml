@@ -842,7 +842,6 @@ Singleton {
                 },
                 {
                     "id": "printers",
-                    "advanced": true,
                     "text": I18n.tr("Printers", "settings page name and control center widget title"),
                     "icon": "print",
                     "tabIndex": 8,
