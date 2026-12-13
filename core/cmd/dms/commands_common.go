@@ -783,6 +783,7 @@ func getCommonCommands() []*cobra.Command {
 		setupCmd,
 		colorCmd,
 		qrCmd,
+		tzCmd,
 		screenshotCmd,
 		notifyActionCmd,
 		notifyCmd,

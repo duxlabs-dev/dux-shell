@@ -18,6 +18,7 @@ Item {
     id: root
     readonly property var log: Log.scoped("DMSShell")
     readonly property var _nightModeServiceRef: NightModeService
+    readonly property var _timeDateServiceRef: TimeDateService
     readonly property var _brightnessServiceRef: BrightnessService
     readonly property var _refreshRateServiceRef: RefreshRateService
 

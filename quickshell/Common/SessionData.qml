@@ -289,6 +289,12 @@ Singleton {
     property real regionLatitude: 40.7128
     property real regionLongitude: -74.0060
     property bool weatherLocationOverride: false
+    property bool timezoneAuto: false
+    property bool timezoneLocationOverride: false
+    property bool timezoneLocationAuto: false
+    property string timezoneLocationName: ""
+    property real timezoneLatitude: 0.0
+    property real timezoneLongitude: 0.0
     // Migration 9 and a missing session file cannot see useAutoLocation, which loads later; SettingsData reseeds from
     // these raw keys once both have loaded, since the properties already hold defaults for keys the file lacked.
     property var locationSeedSource: null
@@ -1511,6 +1517,13 @@ Singleton {
         themeModeLocationName = name;
         themeModeLatitude = lat;
         themeModeLongitude = lon;
+        saveSettings();
+    }
+
+    function setTimezoneLocation(name, lat, lon) {
+        timezoneLocationName = name;
+        timezoneLatitude = lat;
+        timezoneLongitude = lon;
         saveSettings();
     }
 

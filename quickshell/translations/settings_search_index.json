@@ -4105,6 +4105,27 @@
     "description": "Synced with time server"
   },
   {
+    "section": "timezoneAuto",
+    "label": "Set time zone automatically",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "automatic",
+      "automatically",
+      "clock",
+      "date",
+      "date,",
+      "location",
+      "region",
+      "set",
+      "time",
+      "timezone",
+      "travel",
+      "zone"
+    ],
+    "parentLabel": "Date, time & region"
+  },
+  {
     "section": "timeSystem",
     "label": "System",
     "tabIndex": 1,

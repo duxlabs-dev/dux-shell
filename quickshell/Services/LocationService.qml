@@ -34,10 +34,17 @@ Singleton {
                 "name": SessionData.themeModeLocationName
             }) : region
 
+    readonly property var timezone: SessionData.timezoneLocationOverride ? ({
+                "auto": SessionData.timezoneLocationAuto,
+                "latitude": SessionData.timezoneLatitude,
+                "longitude": SessionData.timezoneLongitude,
+                "name": SessionData.timezoneLocationName
+            }) : region
+
     // Settings pages showing the detected location hold a ref.
     property int refCount: 0
 
-    readonly property bool wantsLocation: (SettingsData.weatherEnabled && weather.auto) || refCount > 0
+    readonly property bool wantsLocation: (SettingsData.weatherEnabled && weather.auto) || (SessionData.timezoneAuto && timezone.auto) || refCount > 0
     readonly property bool locationAvailable: DMSService.isConnected && DMSService.capabilities.includes("location")
     readonly property bool valid: Coordinates.isSet(latitude, longitude)
 
