@@ -137,6 +137,7 @@ Item {
                             exponential;
                             return BrightnessService.brightnessUnit(modelData);
                         }
+                        readonly property color activeOnAccent: !Qt.colorEqual(Theme.accentOnSelectedContainer, Theme.primary) ? Theme.selectedContainer : Theme.onPrimary
 
                         width: parent?.width ?? 0
                         spacing: deviceGroup.spacing
@@ -208,12 +209,15 @@ Item {
                                         }
                                     }
 
-                                    StyledText {
+                                    NumericText {
                                         text: Math.round(deviceItem.deviceBrightness) + deviceItem.brightnessUnit
+                                        reserveText: deviceSlider.maximum + deviceItem.brightnessUnit
                                         font.pixelSize: Theme.fontSizeSmall
                                         font.weight: Theme.fontWeightMedium
                                         color: deviceItem.active ? deviceRow.contentColor : Theme.surfaceVariantText
-                                        wrapMode: Text.NoWrap
+                                        horizontalAlignment: I18n.isRtl ? Text.AlignLeft : Text.AlignRight
+                                        Layout.preferredWidth: reservedWidth
+                                        Layout.minimumWidth: reservedWidth
                                         Layout.alignment: Qt.AlignVCenter
                                     }
 
@@ -225,11 +229,11 @@ Item {
                                         backgroundColor: deviceItem.curveExpanded ? (deviceItem.active ? Theme.accentOnSelectedContainer : Theme.primary) : "transparent"
                                         iconColor: {
                                             if (deviceItem.curveExpanded)
-                                                return deviceItem.active && Theme.accentOnSelectedContainer !== Theme.primary ? Theme.selectedContainer : Theme.onPrimary;
+                                                return deviceItem.active ? deviceItem.activeOnAccent : Theme.onPrimary;
                                             return deviceItem.active ? Theme.accentOnSelectedContainer : Theme.surfaceText;
                                         }
-                                        tooltipText: I18n.tr("Curve")
-                                        Accessible.name: I18n.tr("Curve")
+                                        tooltipText: I18n.tr("Curve", "noun, brightness response curve", true)
+                                        Accessible.name: I18n.tr("Curve", "noun, brightness response curve", true)
                                         Accessible.checkable: true
                                         Accessible.checked: deviceItem.curveExpanded
                                         Layout.alignment: Qt.AlignVCenter
@@ -250,7 +254,7 @@ Item {
                                     width: parent.width
                                     size: ""
                                     fillColor: deviceItem.active ? Theme.accentOnSelectedContainer : Theme.primary
-                                    fillTextColor: deviceItem.active && Theme.accentOnSelectedContainer !== Theme.primary ? Theme.selectedContainer : Theme.onPrimary
+                                    fillTextColor: deviceItem.active ? deviceItem.activeOnAccent : Theme.onPrimary
                                     trackColor: deviceItem.active ? CcMetrics.rowColor : Theme.secondaryContainer
                                     minimum: {
                                         deviceItem.exponential;
@@ -287,7 +291,7 @@ Item {
 
                         CcListRow {
                             visible: deviceItem.curveExpanded && deviceItem.exponential && deviceItem.modelData.class !== "software"
-                            title: I18n.tr("Curve")
+                            title: I18n.tr("Curve", "noun, brightness response curve", true)
 
                             DNumberStepper {
                                 anchors.verticalCenter: parent.verticalCenter

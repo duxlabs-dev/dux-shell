@@ -23,22 +23,36 @@ function service(globals) {
         CompositorService: { getFocusedScreen: () => null },
         SettingsData: { getScreenDisplayName: screen => screen?.name ?? "" },
         SessionData: {
+            lastBrightnessDevice: "",
             getBrightnessExponential: () => false,
+            getBrightnessExponent: () => 2.0,
+            clearBrightnessUserSetValue() {},
             setLastBrightnessDevice() {}
         },
         CacheData: { brightnessDevicePins: {} },
         devices: [],
         deviceBrightness: {},
+        deviceBrightnessUserSet: {},
+        deviceMaxCache: {},
+        userControlledDevices: {},
+        pendingOsdDevices: {},
+        brightnessVersion: 0,
+        brightnessInitialized: true,
         brightnessAvailable: true,
         suppressOsd: false,
         currentDevice: "",
         lastIpcGroup: [],
         lastIpcDevice: "",
+        clearDevicePendingOsd() {},
+        linearToExponential: value => value,
         deviceSwitched() {},
         brightnessChanged() {}
     });
     context.root = context;
     for (const name of [
+        "isDeviceUserControlled",
+        "updateSingleDevice",
+        "updateFromBrightnessState",
         "getDeviceBrightness",
         "getCurrentDeviceInfoByName",
         "brightnessMinimum",
@@ -63,7 +77,6 @@ function service(globals) {
         "screenShowsOsd",
         "screenLeadDevice",
         "deviceTail",
-        "sameDeviceList",
         "deviceTitle",
         "deviceClassLabel",
         "deviceDetail",
@@ -485,31 +498,45 @@ test("deviceTitle resolves friendly names for software, backlight, unambiguous d
     assert.equal(bareNamesAndUppercase.deviceTitle(bareNamesAndUppercase.devices[1]), "Keyboard backlight");
     assert.equal(bareNamesAndUppercase.brightnessIconName(bareNamesAndUppercase.devices[1], 100), "keyboard");
     assert.equal(bareNamesAndUppercase.brightnessIconName(bareNamesAndUppercase.devices[2], 40), "brightness_high");
+    assert.equal(service({ devices: bareNamesAndUppercase.devices.slice(1) }).getDefaultDevice(), "ddc:i2c-9");
 
     assert.equal(singleMonitor.deviceDetail(singleMonitor.devices[0], "G243FW"), "DP-3 · Software dimming");
+    assert.equal(singleMonitor.deviceDetail(singleMonitor.devices[1]), "Software dimming");
     assert.equal(singleMonitor.deviceDetail(singleMonitor.devices[2], "Built-in display"), "intel_backlight · Backlight device");
+    assert.equal(singleMonitor.deviceDetail(singleMonitor.devices[3]), "DDC/CI monitor");
     assert.equal(multiBacklight.deviceDetail(multiBacklight.devices[0], "Built-in display (intel_backlight)"), "Backlight device");
     assert.equal(singleExternalDdc.deviceDetail(singleExternalDdc.devices[1], "Dell U2723QE"), "i2c-4 · DDC/CI monitor");
     assert.equal(singleMonitor.deviceDetail(singleMonitor.devices[4], "Keyboard backlight"), "asus · LED device");
+    assert.equal(bareNamesAndUppercase.deviceDetail(bareNamesAndUppercase.devices[1]), "ASUS · LED device");
     assert.equal(singleMonitor.deviceDetail(null, undefined), "");
 });
 
-test("sameDeviceList ignores brightness-only changes so slider delegates survive state updates", () => {
+test("state updates refresh devices current and percentage while preserving displayMax cache", () => {
     const context = service();
-    const base = [
-        { id: "software:DP-3", name: "software:DP-3", class: "software", current: 50, percentage: 50, max: 100, backend: "gamma", displayMax: 100 },
-        { id: "ddc:i2c-4", name: "ddc:i2c-4", class: "ddc", current: 30, percentage: 60, max: 50, backend: "ddc", displayMax: 50 }
-    ];
 
-    assert.equal(context.sameDeviceList(base, [
-        { id: "software:DP-3", name: "software:DP-3", class: "software", current: 80, percentage: 80, max: 100, backend: "gamma", displayMax: 100 },
-        { id: "ddc:i2c-4", name: "ddc:i2c-4", class: "ddc", current: 45, percentage: 90, max: 50, backend: "ddc", displayMax: 50 }
-    ]), true);
+    context.updateFromBrightnessState({
+        devices: [
+            { id: "leds:ASUS::KBD_BACKLIGHT", class: "leds", current: 1, currentPercent: 33, max: 3, backend: "sysfs" },
+            { id: "ddc:i2c-4", class: "ddc", current: 40, currentPercent: 80, max: 50, backend: "ddc" }
+        ]
+    });
+    assert.equal(context.currentDevice, "ddc:i2c-4");
+    assert.equal(context.devices[1].current, 40);
+    assert.equal(context.devices[1].percentage, 80);
+    assert.equal(context.devices[1].displayMax, 50);
 
-    assert.equal(context.sameDeviceList(base, base.slice(0, 1)), false);
-    assert.equal(context.sameDeviceList(base, [base[0], { ...base[1], id: "ddc:i2c-5" }]), false);
-    assert.equal(context.sameDeviceList(base, [base[0], { ...base[1], class: "backlight" }]), false);
-    assert.equal(context.sameDeviceList(base, [base[0], { ...base[1], max: 100 }]), false);
-    assert.equal(context.sameDeviceList(base, [base[0], { ...base[1], backend: "sysfs" }]), false);
-    assert.equal(context.sameDeviceList(base, [base[0], { ...base[1], displayMax: 100 }]), false);
+    context.updateFromBrightnessState({
+        devices: [
+            { id: "leds:ASUS::KBD_BACKLIGHT", class: "leds", current: 2, currentPercent: 67, max: 3, backend: "sysfs" },
+            { id: "ddc:i2c-4", class: "ddc", current: 25, currentPercent: 50, max: 100, backend: "ddc" }
+        ]
+    });
+    assert.equal(context.devices[1].current, 25);
+    assert.equal(context.devices[1].percentage, 50);
+    assert.equal(context.devices[1].displayMax, 50);
+
+    context.updateSingleDevice({ id: "ddc:i2c-4", class: "ddc", current: 45, currentPercent: 90, max: 100, backend: "ddc" });
+    assert.equal(context.devices[1].current, 45);
+    assert.equal(context.devices[1].percentage, 90);
+    assert.equal(context.devices[1].displayMax, 50);
 });

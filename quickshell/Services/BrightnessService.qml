@@ -91,21 +91,18 @@ Singleton {
                 deviceMaxCache = newCache;
             }
 
-            const existing = devices[deviceIndex];
-            if (existing.class !== device.class || existing.max !== device.max || existing.backend !== device.backend || existing.displayMax !== displayMax) {
-                const newDevices = [...devices];
-                newDevices[deviceIndex] = {
-                    "id": device.id,
-                    "name": device.id,
-                    "class": device.class,
-                    "current": device.current,
-                    "percentage": device.currentPercent,
-                    "max": device.max,
-                    "backend": device.backend,
-                    "displayMax": displayMax
-                };
-                devices = newDevices;
-            }
+            const newDevices = [...devices];
+            newDevices[deviceIndex] = {
+                "id": device.id,
+                "name": device.id,
+                "class": device.class,
+                "current": device.current,
+                "percentage": device.currentPercent,
+                "max": device.max,
+                "backend": device.backend,
+                "displayMax": displayMax
+            };
+            devices = newDevices;
         }
 
         const isExponential = SessionData.getBrightnessExponential(device.id);
@@ -152,25 +149,13 @@ Singleton {
         brightnessChanged(true, [device.id]);
     }
 
-    function sameDeviceList(current, next) {
-        if (!current || !next || current.length !== next.length)
-            return false;
-        for (let i = 0; i < current.length; i++) {
-            const a = current[i];
-            const b = next[i];
-            if (a.id !== b.id || a.name !== b.name || a.class !== b.class || a.max !== b.max || a.backend !== b.backend || a.displayMax !== b.displayMax)
-                return false;
-        }
-        return true;
-    }
-
     function updateFromBrightnessState(state) {
         if (!state || !state.devices) {
             return;
         }
 
         const newMaxCache = Object.assign({}, deviceMaxCache);
-        const nextDevices = state.devices.map(d => {
+        devices = state.devices.map(d => {
             const cachedMax = deviceMaxCache[d.id];
             let displayMax = cachedMax || (d.class === "ddc" ? d.max : 100);
             if (displayMax > 0 && !cachedMax) {
@@ -187,8 +172,6 @@ Singleton {
                 "displayMax": displayMax
             };
         });
-        if (!sameDeviceList(devices, nextDevices))
-            devices = nextDevices;
         deviceMaxCache = newMaxCache;
 
         const newBrightness = {};
@@ -225,7 +208,7 @@ Singleton {
             if (deviceExists) {
                 setCurrentDevice(lastDevice, false);
             } else {
-                const nonKbdDevice = devices.find(d => !d.id.includes("kbd"));
+                const nonKbdDevice = devices.find(d => !d.id.toLowerCase().includes("kbd"));
                 const defaultDevice = internalPanelDevice() || nonKbdDevice || devices[0];
                 setCurrentDevice(defaultDevice.id, false);
             }
@@ -386,7 +369,7 @@ Singleton {
         const internal = internalPanelDevice();
         if (internal)
             return internal.id;
-        const nonKbdDevice = devices.find(d => d.class !== "backlight" && !d.id.includes("kbd"));
+        const nonKbdDevice = devices.find(d => d.class !== "backlight" && !d.id.toLowerCase().includes("kbd"));
         if (nonKbdDevice)
             return nonKbdDevice.id;
         return devices.length > 0 ? devices[0].id : "";
@@ -601,7 +584,7 @@ Singleton {
         }
         case "backlight": {
             const backlights = (devices || []).filter(d => d.class === "backlight");
-            const label = I18n.tr("Built-in display");
+            const label = I18n.tr("Built-in display", "brightness device title for an internal laptop or tablet panel");
             return backlights.length > 1 && tail ? label + " (" + tail + ")" : label;
         }
         case "ddc": {
@@ -619,7 +602,7 @@ Singleton {
             if (!tail.toLowerCase().includes("kbd"))
                 return tail;
             const kbdDevices = (devices || []).filter(d => d.class === "leds" && deviceTail(d).toLowerCase().includes("kbd"));
-            const label = I18n.tr("Keyboard backlight");
+            const label = I18n.tr("Keyboard backlight", "brightness device title for keyboard illumination");
             if (kbdDevices.length <= 1)
                 return label;
             const sep = tail.indexOf("::");
@@ -641,11 +624,11 @@ Singleton {
     function deviceClassLabel(device) {
         switch (device?.class || "") {
         case "backlight":
-            return I18n.tr("Backlight device");
+            return I18n.tr("Backlight device", "brightness device class label");
         case "ddc":
-            return I18n.tr("DDC/CI monitor");
+            return I18n.tr("DDC/CI monitor", "brightness device class label");
         case "leds":
-            return I18n.tr("LED device");
+            return I18n.tr("LED device", "brightness device class label");
         case "software":
             return I18n.tr("Software dimming", "brightness device class label, dimmed through the gamma ramp");
         default:
@@ -656,7 +639,7 @@ Singleton {
     function deviceDetail(device, title) {
         if (!device)
             return "";
-        const resolvedTitle = title || "";
+        const resolvedTitle = title || deviceTitle(device);
         const tail = deviceTail(device);
         const classLabel = deviceClassLabel(device);
         switch (device.class || "") {
@@ -665,7 +648,7 @@ Singleton {
                 return tail + " · " + classLabel;
             return classLabel;
         case "backlight":
-            if (tail && !resolvedTitle.includes("(" + tail + ")"))
+            if (tail && resolvedTitle !== tail && !resolvedTitle.includes("(" + tail + ")"))
                 return tail + " · " + classLabel;
             return classLabel;
         case "ddc":
