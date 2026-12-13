@@ -11,14 +11,8 @@ Item {
 
     property bool isVisible: false
     property bool frameManagesGap: false
-    property bool customFontEnabled: SettingsData.notepadFontFamily !== ""
-
-    Connections {
-        target: SettingsData
-        function onNotepadFontFamilyChanged() {
-            root.customFontEnabled = SettingsData.notepadFontFamily !== "";
-        }
-    }
+    property bool customFontRequested: false
+    readonly property bool customFontEnabled: customFontRequested || SettingsData.notepadFontFamily !== ""
 
     signal settingsRequested
 
@@ -103,7 +97,7 @@ Item {
                         text: I18n.tr("Override Font Family", "notepad setting to use a custom font instead of global")
                         checked: root.customFontEnabled
                         onToggled: checked => {
-                            root.customFontEnabled = checked;
+                            root.customFontRequested = checked;
                             if (!checked)
                                 SettingsData.notepadFontFamily = "";
                         }

@@ -675,7 +675,13 @@ Item {
                     focus: true
                     implicitHeight: confirmContent.implicitHeight + Theme.spacingL * 2
 
-                    Keys.onPressed: event => confirmContent.handleKey(event)
+                    Keys.onPressed: event => {
+                        if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !confirmContent.keyboardNavigation) {
+                            event.accepted = true;
+                            return;
+                        }
+                        confirmContent.handleKey(event);
+                    }
 
                     DConfirmDialogContent {
                         id: confirmContent
