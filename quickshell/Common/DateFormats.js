@@ -31,3 +31,14 @@ function dayNames(locale) {
     }
     return names;
 }
+
+// Qt's h runs 0-23 unless the format has AP, so a 12-hour time without AM/PM takes its hour as a literal.
+function timeFormat(date, use24Hour, padHours, showSeconds, showAmPm) {
+    const seconds = showSeconds ? ":ss" : "";
+    if (use24Hour)
+        return "hh:mm" + seconds;
+    if (showAmPm)
+        return (padHours ? "hh" : "h") + ":mm" + seconds + " AP";
+    const hour = String(date.getHours() % 12 || 12);
+    return "'" + (padHours ? hour.padStart(2, "0") : hour) + "':mm" + seconds;
+}

@@ -80,3 +80,20 @@ test("isCustom is false for empty and presets, true for anything else", () => {
     assert.equal(dateFormats.isCustom("yyyy-MM-dd"), false);
     assert.equal(dateFormats.isCustom("dd.MM."), true);
 });
+
+const timeFormatCases = [
+    [13, true, false, false, false, "hh:mm"],
+    [13, false, false, false, true, "h:mm AP"],
+    [13, false, true, true, true, "hh:mm:ss AP"],
+    [13, false, false, false, false, "'1':mm"],
+    [13, false, true, true, false, "'01':mm:ss"],
+    [0, false, false, false, false, "'12':mm"],
+    [12, false, false, false, false, "'12':mm"]
+];
+
+for (const [hour, use24Hour, padHours, showSeconds, showAmPm, expected] of timeFormatCases) {
+    test(`timeFormat at ${hour}h, 24h ${use24Hour}, pad ${padHours}, seconds ${showSeconds}, AM/PM ${showAmPm}`, () => {
+        const date = new Date(2026, 0, 1, hour, 5, 0);
+        assert.equal(dateFormats.timeFormat(date, use24Hour, padHours, showSeconds, showAmPm), expected);
+    });
+}

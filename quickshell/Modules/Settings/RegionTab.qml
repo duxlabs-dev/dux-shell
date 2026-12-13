@@ -6,6 +6,7 @@ import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 import "../../Common/DateFormats.js" as DateFormats
 import "../../Common/Format.js" as Format
+import "../../Common/Units.js" as Units
 
 Item {
     id: root
@@ -79,6 +80,11 @@ Item {
     }
 
     readonly property var _dayNames: DateFormats.dayNames(I18n.locale())
+
+    // "Default" options name what they resolve to, since that follows the system locale.
+    function _resolvedLabel(label, resolved) {
+        return label + " (" + resolved + ")";
+    }
 
     SettingsPage {
         id: mainColumn
@@ -216,18 +222,20 @@ Item {
                 }
 
                 SettingsDropdownRow {
+                    readonly property string defaultOption: root._resolvedLabel(root._systemDefaultLabel, root._dayNames[Qt.locale().firstDayOfWeek % 7])
+
                     tab: "region"
                     tags: ["first", "day", "week", "calendar"]
                     settingKey: "firstDayOfWeek"
                     text: I18n.tr("First day of week")
-                    options: [root._systemDefaultLabel].concat(root._dayNames)
+                    options: [defaultOption].concat(root._dayNames)
                     currentValue: {
                         if (SettingsData.firstDayOfWeek < 0 || SettingsData.firstDayOfWeek >= 7)
-                            return root._systemDefaultLabel;
+                            return defaultOption;
                         return root._dayNames[SettingsData.weekStart];
                     }
                     onValueChanged: value => {
-                        if (value === root._systemDefaultLabel) {
+                        if (value === defaultOption) {
                             SettingsData.set("firstDayOfWeek", -1);
                             return;
                         }
@@ -255,7 +263,8 @@ Item {
                     readonly property var _sample: new Date(2000, 0, 1, 13, 0, 0)
                     readonly property string _twelve: Qt.formatTime(_sample, "h:mm AP")
                     readonly property string _twentyFour: Qt.formatTime(_sample, "HH:mm")
-                    options: [root._systemDefaultLabel, _twelve, _twentyFour]
+                    readonly property string defaultOption: root._resolvedLabel(root._systemDefaultLabel, SettingsData.localeUses24Hour ? _twentyFour : _twelve)
+                    options: [defaultOption, _twelve, _twentyFour]
                     currentValue: {
                         switch (SettingsData.clockFormat) {
                         case "12h":
@@ -263,7 +272,7 @@ Item {
                         case "24h":
                             return _twentyFour;
                         default:
-                            return root._systemDefaultLabel;
+                            return defaultOption;
                         }
                     }
                     onValueChanged: value => {
@@ -317,19 +326,20 @@ Item {
                     text: I18n.tr("Temperature")
                     description: SettingsData.isManaged("useFahrenheit") ? I18n.tr("Managed by administrator policy", "settings note: the administrator lock policy sets this value") : ""
                     enabled: !SettingsData.isManaged("useFahrenheit")
-                    options: [root._defaultLabel, "°C", "°F"]
+                    options: [root._resolvedLabel(root._defaultLabel, Units.fahrenheit("auto", Qt.locale().measurementSystem) ? "°F" : "°C"), "°C", "°F"]
                     currentValue: options[units.indexOf(SettingsData.temperatureUnit)] ?? options[0]
                     onValueChanged: value => SettingsData.set("temperatureUnit", units[options.indexOf(value)] ?? "auto")
                 }
 
                 SettingsDropdownRow {
                     readonly property var units: ["auto", "kmh", "ms", "mph"]
+                    readonly property var unitLabels: ["km/h", "m/s", "mph"]
 
                     tab: "region"
                     tags: ["wind", "speed", "units", "imperial", "metric", "weather", "mph"]
                     settingKey: "windSpeedUnit"
                     text: I18n.tr("Wind speed", "wind speed unit setting label")
-                    options: [root._defaultLabel, "km/h", "m/s", "mph"]
+                    options: [root._resolvedLabel(root._defaultLabel, unitLabels[units.indexOf(Units.windSpeedUnit("auto", Qt.locale().measurementSystem)) - 1])].concat(unitLabels)
                     currentValue: options[units.indexOf(SettingsData.windSpeedUnit)] ?? options[0]
                     onValueChanged: value => SettingsData.set("windSpeedUnit", units[options.indexOf(value)] ?? "auto")
                 }

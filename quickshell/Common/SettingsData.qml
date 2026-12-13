@@ -21,6 +21,7 @@ import "settings/BarWidgetDefaults.js" as WidgetDefaults
 import "settings/DockConfig.js" as DockConfig
 import "settings/DensityPresets.js" as DensityPresets
 import "Units.js" as Units
+import "DateFormats.js" as DateFormats
 
 Singleton {
     id: root
@@ -2736,11 +2737,9 @@ Singleton {
         });
     }
 
-    function getEffectiveTimeFormat() {
-        const seconds = showSeconds ? ":ss" : "";
-        if (use24HourClock)
-            return "hh:mm" + seconds;
-        return (padHours12Hour ? "hh" : "h") + ":mm" + seconds + (showAmPm ? " AP" : "");
+    // The format depends on the hour being shown, so pass the date it formats.
+    function getEffectiveTimeFormat(date) {
+        return DateFormats.timeFormat(date ?? new Date(), use24HourClock, padHours12Hour, showSeconds, showAmPm);
     }
 
     function getEffectiveDateFormat() {

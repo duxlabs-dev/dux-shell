@@ -22,7 +22,7 @@ BasePill {
     property string _lastOffsetZones: ""
     readonly property string _tzProcId: "clock-tz-" + Math.random().toString(36).slice(2, 8)
     readonly property bool tooltipBlocked: (barConfig?.hoverPopouts ?? false) || CompositorService.overviewActiveOnScreen(parentScreen?.name ?? "") || (PopoutService.dankDashPopoutLoader?.item?.shouldBeVisible ?? false)
-    readonly property var tooltipEntries: buildTooltipEntries(systemClock.date, tooltipTimezones, tzOffsets, SettingsData.getEffectiveTimeFormat())
+    readonly property var tooltipEntries: buildTooltipEntries(systemClock.date, tooltipTimezones, tzOffsets)
     signal clockClicked
 
     function parseOffsetMinutes(zStr) {
@@ -73,7 +73,7 @@ BasePill {
         }, 50, 5000, root);
     }
 
-    function buildTooltipEntries(date, timezones, offsets, timeFormat) {
+    function buildTooltipEntries(date, timezones, offsets) {
         if (!date || !Array.isArray(timezones) || timezones.length === 0)
             return [];
         const entries = [];
@@ -91,7 +91,7 @@ BasePill {
             const label = rawLabel || timeZone;
             const shifted = new Date(date.getTime() + (offsetMins - localOffsetMins) * 60000);
             const targetDate = new Date(shifted.getTime() + (shifted.getTimezoneOffset() + localOffsetMins) * 60000);
-            const formatted = targetDate.toLocaleTimeString(I18n.locale(), timeFormat);
+            const formatted = targetDate.toLocaleTimeString(I18n.locale(), SettingsData.getEffectiveTimeFormat(targetDate));
             entries.push({
                 "label": label,
                 "time": formatted
