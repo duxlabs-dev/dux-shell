@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Modals.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
@@ -39,7 +40,9 @@ Item {
     readonly property bool localeAvailable: LocaleService.available
     onLocaleAvailableChanged: LocaleService.loadLocales()
 
-    property bool systemLocaleChanged: false
+    ConfirmModal {
+        id: logoutConfirm
+    }
 
     // Only UTF-8 is offered; a legacy value that is already set is still listed so it shows.
     readonly property var _systemLocaleCodes: {
@@ -72,7 +75,6 @@ Item {
     function _setSystemLocale(variable, value) {
         if ((LocaleService.locale[variable] ?? "") === value)
             return;
-        systemLocaleChanged = true;
         LocaleService.setVariable(variable, value);
     }
 
@@ -154,8 +156,9 @@ Item {
                         enableFuzzySearch: true
                         enabled: LocaleService.loaded && !LocaleService.busy
                         emptyText: I18n.tr("Same as language", "locale category dropdown, no override of the language")
-                        options: [emptyText].concat(root._categoryLocaleLabels)
-                        optionValues: [""].concat(root._categoryLocaleCodes)
+                        // Without a LANG there is nothing to be the same as, and localed cannot clear a category.
+                        options: LocaleService.locale.LANG ? [emptyText].concat(root._categoryLocaleLabels) : root._categoryLocaleLabels
+                        optionValues: LocaleService.locale.LANG ? [""].concat(root._categoryLocaleCodes) : root._categoryLocaleCodes
                         currentValue: LocaleService.locale[modelData.variable] ?? ""
                         onValueChanged: value => root._setSystemLocale(modelData.variable, value)
                     }
@@ -171,9 +174,17 @@ Item {
                     subtitle: I18n.tr("Applies to new sessions")
 
                     DButton {
-                        visible: root.systemLocaleChanged
+                        enabled: LocaleService.changedSinceLogin
                         text: I18n.tr("Log out")
-                        onClicked: SessionService.logout()
+                        onClicked: logoutConfirm.showWithOptions({
+                            "title": I18n.tr("Log out now?"),
+                            "message": I18n.tr("All open applications will be closed. Save your work first.", "logout confirmation after a system locale change"),
+                            "confirmText": I18n.tr("Log out"),
+                            "cancelText": I18n.tr("Cancel"),
+                            "danger": true,
+                            "onConfirm": () => SessionService.logout(),
+                            "onCancel": () => {}
+                        })
                     }
                 }
             }
