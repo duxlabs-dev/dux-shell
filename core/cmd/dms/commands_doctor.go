@@ -22,6 +22,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/qtbaseembed"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/duxlabs-dev/dux-shell/core/internal/autostart"
 	"github.com/duxlabs-dev/dux-shell/core/internal/blur"
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipboard"
 	"github.com/duxlabs-dev/dux-shell/core/internal/config"
@@ -234,6 +235,7 @@ func runDoctor(cmd *cobra.Command, args []string) {
 		checkOptionalDependencies(),
 		checkConfigurationFiles(),
 		checkSystemdServices(),
+		checkAutostart(),
 		checkSettingsPortal(),
 		checkNiriGlobalShortcuts(),
 		checkEnvironmentVars(),
@@ -1740,6 +1742,39 @@ func checkConfigurationFiles() []checkResult {
 		results = append(results, checkResult{catConfigFiles, cf.name, status, message, cf.path, doctorDocsURL + "#config-files"})
 	}
 	return results
+}
+
+func checkAutostart() []checkResult {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	st := autostart.Get(ctx, false)
+	url := doctorDocsURL + "#autostart"
+	row := func(s status, message, details string) []checkResult {
+		return []checkResult{{catServices, "Autostart", s, message, details, url}}
+	}
+
+	switch st.Controller {
+	case autostart.ControllerSystemd:
+		message := "systemd"
+		if st.Via != "" {
+			message = fmt.Sprintf("systemd (%s)", st.Via)
+		}
+		if st.NextLogin {
+			return row(statusInfo, fmt.Sprintf("From next login (%s)", st.Via), "")
+		}
+		return row(statusOK, message, "")
+	case autostart.ControllerDMS:
+		return row(statusOK, "Started by DMS", "")
+	case autostart.ControllerNeedsFix:
+		return row(statusWarn, "Not started", fmt.Sprintf("%s doesn't want %s. Run 'dms autostart fix'.", st.Via, config.AutostartTarget))
+	}
+	if st.Unknown {
+		return row(statusInfo, "Couldn't read the systemd state", "")
+	}
+	if os.Getenv("WAYLAND_DISPLAY") == "" {
+		return nil
+	}
+	return row(statusInfo, "Not started by DMS on this compositor", "")
 }
 
 func checkSystemdServices() []checkResult {

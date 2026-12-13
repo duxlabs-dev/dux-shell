@@ -335,14 +335,14 @@ printf 'uwsm=%s\nelogind=%s\nloginctl=%s\nsystemctl=%s\nusermgr=%s\nhibernate=%s
         });
     }
 
-    function launchDesktopEntry(desktopEntry, useNvidia, args) {
+    function launchDesktopEntry(desktopEntry, useNvidia, args, applyOverride = true) {
         if (!desktopEntry || !desktopEntry.command)
             return;
         CompositorService.closeNiriOverviewOnWindowFocus();
         let cmd = args?.length ? [...desktopEntry.command, ...args] : desktopEntry.command;
 
         const appId = desktopEntry.id || desktopEntry.execString || desktopEntry.exec || "";
-        const override = SessionData.getAppOverride(appId);
+        const override = applyOverride ? SessionData.getAppOverride(appId) : null;
 
         const dgpu = useNvidia || (override?.launchOnDgpu && nvidiaCommand);
         if (dgpu && nvidiaCommand)

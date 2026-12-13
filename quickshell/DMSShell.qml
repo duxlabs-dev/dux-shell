@@ -266,7 +266,7 @@ Item {
         PolkitService.polkitAvailable;
         DisplayConfigState.hasOutputBackend;
         PortalService.systemColorScheme;
-        DesktopService.isSystemd;
+        DesktopService.autostartChecking;
         TrashService.count;
         WallpaperCyclingService.cyclingActive;
         ThemeAutoService.active;

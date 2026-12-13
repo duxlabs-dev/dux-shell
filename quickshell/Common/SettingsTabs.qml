@@ -1026,10 +1026,6 @@ Singleton {
             GreeterService.ensureDetected();
         if (entry.greeterOnly && !GreeterService.available)
             return false;
-        if (entry.autostartOnly)
-            DesktopService.ensureProbed();
-        if (entry.autostartOnly && !DesktopService.autostartAvailable)
-            return false;
         if (entry.fcitx5Only && !Fcitx5Service.configurable)
             return false;
         if (entry.cellularOnly && (NetworkService.cellularDevices?.length ?? 0) === 0)
