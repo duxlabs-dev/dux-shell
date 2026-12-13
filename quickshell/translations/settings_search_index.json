@@ -2601,14 +2601,11 @@
       "network",
       "ntp",
       "region",
-      "server",
       "set",
       "sync",
-      "synced",
       "time"
     ],
-    "parentLabel": "Date, time & region",
-    "description": "Synced with time server"
+    "parentLabel": "Date, time & region"
   },
   {
     "section": "timezoneAuto",

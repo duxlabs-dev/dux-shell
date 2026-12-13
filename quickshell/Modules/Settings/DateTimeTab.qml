@@ -12,6 +12,7 @@ Item {
     id: root
 
     property var parentModal: null
+    property bool pageActive: false
 
     readonly property var _zoneLabels: {
         const labels = {};
@@ -58,6 +59,13 @@ Item {
                 root.pickerOpen = false;
             }
         }
+    }
+
+    Timer {
+        interval: Timing.pollFast
+        repeat: true
+        running: root.pageActive && TimeDateService.ntp && !TimeDateService.ntpSynchronized
+        onTriggered: TimeDateService.getState()
     }
 
     SystemClock {
@@ -135,7 +143,8 @@ Item {
                     tags: ["time", "ntp", "sync", "automatic", "network"]
                     settingKey: "ntp"
                     text: I18n.tr("Set time automatically")
-                    description: TimeDateService.ntpSynchronized ? I18n.tr("Synced with time server") : I18n.tr("Not synced", "NTP status, system clock is not synchronized with a time server")
+                    // The kernel keeps reporting synced for a while after NTP stops, so the status only means something while it is on.
+                    description: !TimeDateService.ntp ? "" : TimeDateService.ntpSynchronized ? I18n.tr("Synced with time server") : I18n.tr("Not synced", "NTP status, system clock is not synchronized with a time server")
                     checked: TimeDateService.ntp
                     enabled: !TimeDateService.busy
                     onToggled: checked => TimeDateService.setNtp(checked)

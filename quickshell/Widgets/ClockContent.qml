@@ -25,15 +25,7 @@ Item {
     property date date: systemClock.date
     property string dateFormat: SettingsData.getEffectiveDateFormat()
 
-    readonly property var _timeFormatOptions: ({
-            "use24HourClock": SettingsData.use24HourClock,
-            "showSeconds": SettingsData.showSeconds,
-            "padHours12Hour": SettingsData.padHours12Hour,
-            "showAmPm": SettingsData.showAmPm,
-            "amText": locale?.amText ?? "AM",
-            "pmText": locale?.pmText ?? "PM"
-        })
-    readonly property string timeText: date.toLocaleTimeString(locale, SettingsData.getEffectiveTimeFormat())
+    readonly property string timeText: date.toLocaleTimeString(locale, SettingsData.getEffectiveTimeFormat(date))
     readonly property string timezoneText: showTimezone ? timeZoneText() : ""
     readonly property string dateText: date.toLocaleDateString(locale, dateFormat)
     readonly property var timeLines: vertical ? stackedTime() : [timeText]

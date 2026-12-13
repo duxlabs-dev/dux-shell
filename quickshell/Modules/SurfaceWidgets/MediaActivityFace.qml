@@ -44,7 +44,7 @@ Item {
     // A fully rounded side strip crowds square content, so the vertical face insets on both axes.
     readonly property real verticalPad: Theme.spacingS
     readonly property real verticalArtworkSize: Math.max(12, Math.min(root.artworkSize, root.width - root.verticalPad * 2))
-    readonly property string timeText: systemClock.date.toLocaleTimeString(I18n.locale(), SettingsData.getEffectiveTimeFormat())
+    readonly property string timeText: systemClock.date.toLocaleTimeString(I18n.locale(), SettingsData.getEffectiveTimeFormat(systemClock.date))
     readonly property string hourText: {
         const hours = systemClock.date.getHours();
         if (SettingsData.use24HourClock)

@@ -22,12 +22,15 @@ Singleton {
     property var timezones: []
     property int pending: 0
     property string autoAttempt: ""
+    // Location fixes jitter, so a lookup only runs once the rounded coordinates move.
+    property string lookupKey: ""
+    property string lookupZone: ""
     readonly property bool busy: pending > 0
 
     onRefCountChanged: syncSubscription()
     onAvailableChanged: {
         syncSubscription();
-        syncAutoTimezone();
+        syncAutoTimezone(true);
     }
     onTimezoneChanged: Date.timeZoneUpdated()
 
@@ -52,6 +55,7 @@ Singleton {
 
         function onTimezoneAutoChanged() {
             root.autoAttempt = "";
+            root.lookupKey = "";
             root.syncAutoTimezone();
         }
     }
@@ -64,7 +68,8 @@ Singleton {
         }
 
         function onLocationChanged() {
-            root.syncAutoTimezone();
+            if (LocationService.timezone.auto)
+                root.syncAutoTimezone();
         }
     }
 
@@ -104,21 +109,33 @@ Singleton {
         });
     }
 
-    function syncAutoTimezone() {
+    // reapply also re-sends the zone already looked up for these coordinates.
+    function syncAutoTimezone(reapply) {
         if (!SessionData.timezoneAuto || !available)
             return;
         const location = LocationService.timezone;
-        const latitude = location.auto ? LocationService.latitude : location.latitude;
-        const longitude = location.auto ? LocationService.longitude : location.longitude;
+        const latitude = Number(location.auto ? LocationService.latitude : location.latitude);
+        const longitude = Number(location.auto ? LocationService.longitude : location.longitude);
         if (!Coordinates.isSet(latitude, longitude))
             return;
+        const key = latitude.toFixed(1) + "," + longitude.toFixed(1);
+        if (key === lookupKey) {
+            if (reapply && lookupZone)
+                applyAutoTimezone(lookupZone);
+            return;
+        }
+        lookupKey = key;
+        lookupZone = "";
         Proc.runCommand("timezone-auto", [Proc.dmsBin, "tz", String(latitude), String(longitude)], (output, exitCode) => {
+            if (key !== root.lookupKey)
+                return;
             if (exitCode !== 0) {
                 root.log.warn("timezone lookup failed: " + output.trim());
                 return;
             }
-            root.applyAutoTimezone(output.trim());
-        }, 1000);
+            root.lookupZone = output.trim();
+            root.applyAutoTimezone(root.lookupZone);
+        }, Timing.second);
     }
 
     function applyAutoTimezone(zone) {
