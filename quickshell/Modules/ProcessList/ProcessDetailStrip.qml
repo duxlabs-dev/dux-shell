@@ -462,7 +462,7 @@ Rectangle {
                 visible: root.currentTab === "overview"
                 Layout.preferredWidth: grid.cellWidth
                 Layout.alignment: Qt.AlignTop
-                rows: [root.row(I18n.tr("Memory"), root.cell("memory")), root.known(I18n.tr("Read total", "total data read"), root.bytes(root.detail?.readTotal)), root.known(I18n.tr("Written total", "total data written"), root.bytes(root.detail?.writeTotal)), root.known(I18n.tr("Connections", "process column: number of open internet connections"), root.live?.connections == null ? null : root.connectionCount)]
+                rows: [root.row(I18n.tr("Memory"), root.cell("memory")), root.known(I18n.tr("Read total", "total data read"), root.bytes(root.detail?.readTotal)), root.known(I18n.tr("Written total", "total data written"), root.bytes(root.detail?.writeTotal)), root.known(I18n.tr("Connections", "process detail: number of open network connections"), root.live?.connections == null ? null : root.connectionCount)]
             }
 
             Section {

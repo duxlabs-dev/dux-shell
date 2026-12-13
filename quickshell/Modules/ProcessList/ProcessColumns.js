@@ -11,7 +11,6 @@ const COLUMNS = [
     {id: "gpuVideo", group: "gpu", width: 6, meter: "percent", modules: ["process-gpu"]},
     {id: "diskRead", group: "disk", width: 7, meter: "disk", modules: ["process-io", "disk"]},
     {id: "diskWrite", group: "disk", width: 7, meter: "disk", modules: ["process-io", "disk"]},
-    {id: "connections", group: "network", width: 7, modules: ["process-net"]},
     {id: "netRx", group: "network", width: 7, meter: "net", modules: ["process-net", "network"]},
     {id: "netTx", group: "network", width: 7, meter: "net", modules: ["process-net", "network"]},
     {id: "status", width: 7},
@@ -22,7 +21,7 @@ const COLUMNS = [
     {id: "user", width: 8}
 ];
 
-const DEFAULT_COLUMNS = ["cpu", "memory", "gpu", "vram", "diskRead", "diskWrite", "connections", "netRx", "netTx"];
+const DEFAULT_COLUMNS = ["cpu", "memory", "gpu", "vram", "diskRead", "diskWrite", "netRx", "netTx"];
 const POPOUT_COLUMNS = ["cpu", "memory", "pid"];
 
 function _col(id) {
@@ -65,7 +64,6 @@ function formatCell(id, row) {
     case "netRx":
     case "netTx": return (row.netPartial ? "≥ " : "") + Format.formatRate(v, 1);
     case "cpuTime": return Format.formatDuration(v, true);
-    case "connections":
     case "threads":
     case "nice":
     case "pid": return String(v);
