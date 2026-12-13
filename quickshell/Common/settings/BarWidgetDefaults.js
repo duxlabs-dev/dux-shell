@@ -166,6 +166,8 @@ var DEFAULTS = {
         clockCompactMode: false,
         clockDateOrder: "timeFirst",
         clockShowTimezone: false,
+        clockSecondaryTimezone: "",
+        clockSecondaryTimezoneLabel: "",
         clockNotificationBadge: false,
         clockClickAction: "dash",
         clockClickCommand: "",
