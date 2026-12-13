@@ -253,13 +253,13 @@ BasePill {
 
         for (let i = 0; i < workspaceRepeater.count; i++) {
             const item = workspaceRepeater.itemAt(i);
-            if (!item || item.isPlaceholder)
+            if (!item || item.isPlaceholder || item.isLeaving)
                 continue;
             const center = item.mapToItem(root, item.width / 2, item.height / 2);
             const dist = isVertical ? Math.abs(localY - center.y) : Math.abs(localX - center.x);
             if (dist < closestDist) {
                 closestDist = dist;
-                closestIdx = i;
+                closestIdx = item.slot;
             }
         }
         return closestIdx;
@@ -419,6 +419,93 @@ BasePill {
             dragTargetIndex = -1;
             suppressShiftAnimation = false;
         }
+        updateDisplay();
+        Qt.callLater(root.settleChanges);
+    }
+
+    property string settledShape: ""
+    property int settledCount: 0
+    // a zero size would make the row skip the pill's spacing until its first frame
+    readonly property real collapsedSize: 0.01
+    property bool armed: false
+
+    // a list that fills in steps at startup must not animate
+    Timer {
+        id: armTimer
+        interval: Timing.settleSlow
+        onTriggered: root.armed = true
+    }
+
+    // keeps the row at its old length while a pill comes or goes
+    SpringMotion {
+        id: lengthSpring
+        positionEpsilon: 0.05
+        velocityEpsilon: 0.05
+        stiffness: Theme.springPreset("fastSpatial").stiffness
+        damping: 2 * Math.sqrt(stiffness)
+    }
+
+    function listShape() {
+        return [workspaces.occupiedOnly, workspaces.showAllTags, workspaces.showPadding, workspaces.paddingCount, workspaces.showSpecial, workspaces.showEmpty, workspaces.useExtWorkspace, workspaces.useNativeWorkspaces, workspaces.hiddenByOverview, workspaces.effectiveScreenName].join("|");
+    }
+
+    function offsetLength(length) {
+        lengthSpring.snapTo(lengthSpring.value + length);
+        lengthSpring.retarget(0);
+    }
+
+    function motionAllowed() {
+        return !Theme.reduceMotion && armed && settledCount > 0 && listShape() === settledShape;
+    }
+
+    // Workspaces that left stay in the list as leaving pills until their exit ends
+    property var displayList: []
+    property var leaving: []
+
+    function updateDisplay() {
+        const next = workspaceList;
+        const old = displayList;
+        if (!motionAllowed()) {
+            leaving = [];
+            displayList = next;
+            return;
+        }
+        const merged = next.slice();
+        old.forEach((entry, k) => {
+            if (next.includes(entry))
+                return;
+            let pos = 0;
+            for (let j = k - 1; j >= 0; j--) {
+                const at = merged.indexOf(old[j]);
+                if (at >= 0) {
+                    pos = at + 1;
+                    break;
+                }
+            }
+            merged.splice(pos, 0, entry);
+        });
+        leaving = old.filter(entry => !next.includes(entry));
+        displayList = merged;
+    }
+
+    function dropLeaving(entry) {
+        leaving = leaving.filter(other => other !== entry);
+        displayList = displayList.filter(other => other !== entry);
+        Qt.callLater(root.settleChanges);
+    }
+
+    function slotOf(index) {
+        return displayList.slice(0, index).filter(entry => !leaving.includes(entry)).length;
+    }
+
+    Component.onCompleted: displayList = workspaceList
+
+    function settleChanges() {
+        const count = workspaceRepeater.count;
+        settledShape = listShape();
+        settledCount = count;
+        if (!armed && count > 0)
+            armTimer.restart();
     }
 
     Loader {
@@ -437,9 +524,17 @@ BasePill {
         id: workspaceRow
 
         visible: !root.editingPlaceholder
-        anchors.centerIn: root.visualContent
+        // centering on the pixel-snapped background shifts the pills by a device pixel while the row length animates
+        anchors.left: root.isVertical ? undefined : root.visualContent.left
+        anchors.leftMargin: root.horizontalPadding
+        anchors.top: root.isVertical ? root.visualContent.top : undefined
+        anchors.topMargin: root.horizontalPadding
+        anchors.horizontalCenter: root.isVertical ? root.visualContent.horizontalCenter : undefined
+        anchors.verticalCenter: root.isVertical ? undefined : root.visualContent.verticalCenter
         spacing: root.segmented ? BarMetrics.segmentGap : Theme.spacingS
         vertical: root.isVertical
+        rightPadding: root.isVertical ? 0 : lengthSpring.value
+        bottomPadding: root.isVertical ? lengthSpring.value : 0
 
         // mango reports active_tags=0 while the overview is open; surface it as a pill
         Item {
@@ -489,27 +584,62 @@ BasePill {
         Repeater {
             id: workspaceRepeater
             model: ScriptModel {
-                values: root.workspaceList
+                values: root.displayList
+            }
+
+            onItemAdded: (index, item) => {
+                if (!root.motionAllowed())
+                    return;
+                item.enter();
+                for (let i = index + 1; workspaceRepeater.itemAt(i); i++)
+                    workspaceRepeater.itemAt(i).slideFrom(-workspaceRow.spacing);
+                root.offsetLength(-workspaceRow.spacing);
+            }
+            onItemRemoved: (index, item) => {
+                if (!root.motionAllowed())
+                    return;
+                const length = (root.isVertical ? item.height : item.width) + workspaceRow.spacing;
+                for (let i = index; workspaceRepeater.itemAt(i); i++)
+                    workspaceRepeater.itemAt(i).slideFrom(length);
+                root.offsetLength(length);
             }
 
             Item {
                 id: delegateRoot
 
-                property bool isDropTarget: root.dragTargetIndex === index
+                readonly property bool isLeaving: root.leaving.includes(modelData)
+                readonly property int slot: root.slotOf(index)
+                readonly property bool shrunk: collapsed || isLeaving
+                property bool entering: false
+                // pills coming and going settle without overshoot
+                readonly property bool settling: isLeaving || entering
+                readonly property var sizeCurve: settling ? Theme.expressiveCurves.expressiveEffects : Theme.expressiveCurves.expressiveFastSpatial
+                readonly property int sizeDuration: isLeaving ? Theme.expressiveDurations.expressiveEffects : Theme.expressiveDurations.expressiveFastSpatial
+
+                enabled: !isLeaving
+                onIsLeavingChanged: leaveTimer.running = isLeaving
+
+                Timer {
+                    id: leaveTimer
+                    interval: Theme.expressiveDurations.expressiveEffects
+                    onTriggered: root.dropLeaving(modelData)
+                }
+
+                property bool isDropTarget: root.dragTargetIndex === slot
 
                 z: dragHandler.dragging ? 1000 : 1
 
                 property real shiftOffset: {
-                    if (root.dragSourceIndex < 0 || index === root.dragSourceIndex)
+                    if (isLeaving || root.dragSourceIndex < 0 || slot === root.dragSourceIndex)
                         return 0;
                     const dragIdx = root.dragSourceIndex;
                     const dropIdx = root.dragTargetIndex;
                     if (dropIdx < 0)
                         return 0;
                     const shiftAmount = delegateRoot.width + workspaceRow.spacing;
-                    if (dragIdx < dropIdx && index > dragIdx && index <= dropIdx)
+                    if (dragIdx < dropIdx && slot > dragIdx && slot <= dropIdx)
                         return -shiftAmount;
-                    if (dragIdx > dropIdx && index >= dropIdx && index < dragIdx)
+                    if (dragIdx > dropIdx && slot >= dropIdx && slot < dragIdx)
                         return shiftAmount;
                     return 0;
                 }
@@ -545,6 +675,21 @@ BasePill {
                     shiftYSpring.retarget(shiftOffset);
                 }
 
+                function slideFrom(length) {
+                    for (const spring of [shiftXSpring, shiftYSpring]) {
+                        spring.snapTo(spring.value + length);
+                        spring.retarget(shiftOffset);
+                    }
+                }
+
+                function enter() {
+                    entering = true;
+                    snapping = true;
+                    collapsed = true;
+                    snapping = false;
+                    collapsed = false;
+                }
+
                 transform: Translate {
                     x: root.isVertical ? 0 : shiftXSpring.value
                     y: root.isVertical ? shiftYSpring.value : 0
@@ -552,6 +697,8 @@ BasePill {
 
                 readonly property var record: root.recordOf(modelData)
                 property bool isActive: {
+                    if (isLeaving)
+                        return false;
                     if (root.useExtWorkspace || !root.useNativeWorkspaces)
                         return modelData === root.currentWorkspace;
                     return CompositorService.isCurrentWorkspace(record, root.currentWorkspace);
@@ -563,7 +710,7 @@ BasePill {
                 }
                 property bool isOccupied: root.useNativeWorkspaces && CompositorService.workspaceOccupied(record)
                 property bool isPlaceholder: !!(record && record.placeholder)
-                property bool isHovered: pillHover.hovered || root.outerHoveredIndex === index
+                property bool isHovered: pillHover.hovered || root.outerHoveredIndex === slot
 
                 property bool loadedIsUrgent: false
                 property bool isUrgent: root.useNativeWorkspaces ? CompositorService.workspaceUrgent(record, loadedIsUrgent) : (modelData?.urgent ?? false)
@@ -643,7 +790,7 @@ BasePill {
                 readonly property real contentAlong: itemMetrics.contentAlong
                 readonly property real expressiveAlong: itemMetrics.expressiveAlong
                 readonly property bool indicatorShaped: root.expressiveStyle && !iconic && contentAlong <= expressiveCross
-                readonly property int indicatorSlot: index
+                readonly property int indicatorSlot: slot
                 readonly property string indicatorShape: BarMetrics.indicatorShape(indicatorSlot)
                 readonly property real indicatorWidth: Math.max(visualContent.width, expressiveCross)
                 readonly property real indicatorHeight: Math.max(visualContent.height, expressiveCross)
@@ -869,8 +1016,8 @@ BasePill {
                             const distance = root.isVertical ? Math.abs(mouse.y - dragHandler.dragStartPos.y) : Math.abs(mouse.x - dragHandler.dragStartPos.x);
                             if (distance > 5) {
                                 dragHandler.dragging = true;
-                                root.dragSourceIndex = index;
-                                root.dragTargetIndex = index;
+                                root.dragSourceIndex = slot;
+                                root.dragTargetIndex = slot;
                             }
                         }
 
@@ -880,13 +1027,13 @@ BasePill {
                         const rawAxisOffset = root.isVertical ? (mouse.y - dragHandler.dragStartPos.y) : (mouse.x - dragHandler.dragStartPos.x);
 
                         const itemSize = (root.isVertical ? delegateRoot.height : delegateRoot.width) + workspaceRow.spacing;
-                        const maxOffsetPositive = (root.workspaceList.length - 1 - index) * itemSize;
-                        const maxOffsetNegative = -index * itemSize;
+                        const maxOffsetPositive = (root.workspaceList.length - 1 - slot) * itemSize;
+                        const maxOffsetNegative = -slot * itemSize;
                         const axisOffset = Math.max(maxOffsetNegative, Math.min(maxOffsetPositive, rawAxisOffset));
                         dragHandler.dragAxisOffset = axisOffset;
 
                         const slotOffset = Math.round(axisOffset / itemSize);
-                        const newTargetIndex = Math.max(0, Math.min(root.workspaceList.length - 1, index + slotOffset));
+                        const newTargetIndex = Math.max(0, Math.min(root.workspaceList.length - 1, slot + slotOffset));
 
                         if (newTargetIndex !== root.dragTargetIndex) {
                             root.dragTargetIndex = newTargetIndex;
@@ -965,27 +1112,32 @@ BasePill {
                     return CompositorService.focusWindow(winId);
                 }
 
-                width: root.isVertical ? root.widgetThickness : visualWidth
-                height: root.isVertical ? visualHeight : root.widgetThickness
+                property bool collapsed: false
+                property bool snapping: false
+
+                width: root.isVertical ? root.widgetThickness : (shrunk ? root.collapsedSize : visualWidth)
+                height: root.isVertical ? (shrunk ? root.collapsedSize : visualHeight) : root.widgetThickness
 
                 readonly property real outlineWidth: dragHandler.dragging || isUrgent || isDropTarget ? Theme.outlineWidthFocused : 0
                 readonly property color outlineColor: dragHandler.dragging ? Theme.primary : (isUrgent ? urgentColor : (isDropTarget ? Theme.primary : Theme.withAlpha(Theme.primary, 0)))
 
                 Behavior on width {
-                    enabled: !Theme.reduceMotion
+                    enabled: !Theme.reduceMotion && !delegateRoot.snapping
                     NumberAnimation {
-                        duration: Theme.expressiveDurations.expressiveFastSpatial
+                        duration: delegateRoot.sizeDuration
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+                        easing.bezierCurve: delegateRoot.sizeCurve
+                        onRunningChanged: if (!running) delegateRoot.entering = false
                     }
                 }
 
                 Behavior on height {
-                    enabled: !Theme.reduceMotion
+                    enabled: !Theme.reduceMotion && !delegateRoot.snapping
                     NumberAnimation {
-                        duration: Theme.expressiveDurations.expressiveFastSpatial
+                        duration: delegateRoot.sizeDuration
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+                        easing.bezierCurve: delegateRoot.sizeCurve
+                        onRunningChanged: if (!running) delegateRoot.entering = false
                     }
                 }
 
@@ -995,11 +1147,11 @@ BasePill {
                     y: root.isVertical ? (parent.height - height) / 2 : (root.widgetThickness - height) / 2 + delegateRoot.underlineLineShift
                     width: {
                         const borderWidth = (delegateRoot.focusedBorderEnabledForMonitor && isActive && !isPlaceholder) ? delegateRoot.focusedBorderThicknessForMonitor : 0;
-                        return delegateRoot.visualWidth + borderWidth * 2;
+                        return (!root.isVertical && delegateRoot.shrunk ? 0 : delegateRoot.visualWidth) + borderWidth * 2;
                     }
                     height: {
                         const borderWidth = (delegateRoot.focusedBorderEnabledForMonitor && isActive && !isPlaceholder) ? delegateRoot.focusedBorderThicknessForMonitor : 0;
-                        return delegateRoot.visualHeight + borderWidth * 2;
+                        return (root.isVertical && delegateRoot.shrunk ? 0 : delegateRoot.visualHeight) + borderWidth * 2;
                     }
                     topLeftRadius: visualContent.topLeftRadius + border.width
                     topRightRadius: visualContent.topRightRadius + border.width
@@ -1010,20 +1162,20 @@ BasePill {
                     border.color: (delegateRoot.focusedBorderEnabledForMonitor && isActive && !isPlaceholder) ? focusedBorderColor : Theme.withAlpha(focusedBorderColor, 0)
 
                     Behavior on width {
-                        enabled: !Theme.reduceMotion
+                        enabled: !Theme.reduceMotion && !delegateRoot.snapping
                         NumberAnimation {
-                            duration: Theme.expressiveDurations.expressiveFastSpatial
+                            duration: delegateRoot.sizeDuration
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+                            easing.bezierCurve: delegateRoot.sizeCurve
                         }
                     }
 
                     Behavior on height {
-                        enabled: !Theme.reduceMotion
+                        enabled: !Theme.reduceMotion && !delegateRoot.snapping
                         NumberAnimation {
-                            duration: Theme.expressiveDurations.expressiveFastSpatial
+                            duration: delegateRoot.sizeDuration
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+                            easing.bezierCurve: delegateRoot.sizeCurve
                         }
                     }
 
@@ -1048,19 +1200,19 @@ BasePill {
 
                 BarPillSurface {
                     id: visualContent
-                    width: delegateRoot.visualWidth
-                    height: delegateRoot.visualHeight
+                    width: !root.isVertical && delegateRoot.shrunk ? 0 : delegateRoot.visualWidth
+                    height: root.isVertical && delegateRoot.shrunk ? 0 : delegateRoot.visualHeight
                     x: root.isVertical ? (root.widgetThickness - width) / 2 + delegateRoot.underlineLineShift : (parent.width - width) / 2
                     y: root.isVertical ? (parent.height - height) / 2 : (root.widgetThickness - height) / 2 + delegateRoot.underlineLineShift
                     thickness: Math.min(width, height)
                     style: BarMetrics.widgetStyle(root.barConfig)
                     vertical: root.isVertical
-                    joinedStart: root.segmented && index > 0 && !isActive
-                    joinedEnd: root.segmented && index < workspaceRepeater.count - 1 && !isActive
+                    joinedStart: root.segmented && slot > 0 && !isActive
+                    joinedEnd: root.segmented && slot < root.workspaceList.length - 1 && !isActive
                     pressed: mouseArea.pressed
                     color: root.cardsStyle && !isActive ? "transparent" : delegateRoot.displayColor
                     radiusOverride: BarMetrics.indicatorRadius(root.indicatorStyle, thickness, root.roundness)
-                    opacity: dragHandler.dragging ? root.dragOpacity : 1.0
+                    opacity: delegateRoot.shrunk ? 0 : (dragHandler.dragging ? root.dragOpacity : 1.0)
 
                     border.width: root.cardsStyle && !isActive ? Math.max(Theme.outlineWidth, delegateRoot.outlineWidth) : delegateRoot.outlineWidth
                     border.color: delegateRoot.outlineWidth > 0 ? delegateRoot.outlineColor : delegateRoot.displayColor
@@ -1081,7 +1233,7 @@ BasePill {
                     }
 
                     Behavior on opacity {
-                        enabled: !Theme.reduceMotion
+                        enabled: !Theme.reduceMotion && !delegateRoot.snapping
                         NumberAnimation {
                             duration: Theme.expressiveDurations.expressiveEffects
                             easing.type: Easing.BezierSpline
@@ -1090,20 +1242,20 @@ BasePill {
                     }
 
                     Behavior on width {
-                        enabled: !Theme.reduceMotion
+                        enabled: !Theme.reduceMotion && !delegateRoot.snapping
                         NumberAnimation {
-                            duration: Theme.expressiveDurations.expressiveFastSpatial
+                            duration: delegateRoot.sizeDuration
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+                            easing.bezierCurve: delegateRoot.sizeCurve
                         }
                     }
 
                     Behavior on height {
-                        enabled: !Theme.reduceMotion
+                        enabled: !Theme.reduceMotion && !delegateRoot.snapping
                         NumberAnimation {
-                            duration: Theme.expressiveDurations.expressiveFastSpatial
+                            duration: delegateRoot.sizeDuration
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+                            easing.bezierCurve: delegateRoot.sizeCurve
                         }
                     }
 
@@ -1210,7 +1362,7 @@ BasePill {
                                         anchors.centerIn: parent
                                         anchors.horizontalCenterOffset: root.expressiveStyle ? Math.round(wsIndexTextMetrics.advanceWidth / 2 - wsIndexTextMetrics.tightBoundingRect.x - wsIndexTextMetrics.tightBoundingRect.width / 2) : 0
                                         anchors.verticalCenterOffset: root.labelDigitShift
-                                        text: loadedHasIcon ? (record?.name ?? "") : root.getWorkspaceIndex(record, index)
+                                        text: loadedHasIcon ? (record?.name ?? "") : root.getWorkspaceIndex(record, slot)
                                         color: contentInk
                                         font.pixelSize: root.labelSize
                                         font.weight: (isActive && !isPlaceholder) ? Theme.fontWeightMedium : Theme.fontWeight
@@ -1389,7 +1541,7 @@ BasePill {
                                     transform: Translate {
                                         y: root.labelDigitShift
                                     }
-                                    text: root.getWorkspaceIndex(record, index)
+                                    text: root.getWorkspaceIndex(record, slot)
                                     color: contentInk
                                     font.pixelSize: root.labelSize
                                     font.weight: (isActive && !isPlaceholder) ? Theme.fontWeightMedium : Theme.fontWeight
