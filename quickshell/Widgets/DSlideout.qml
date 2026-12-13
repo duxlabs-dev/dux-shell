@@ -216,12 +216,9 @@ PanelWindow {
         id: slideContainer
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.right: root.slideFromLeft ? undefined : parent.right
-        anchors.left: root.slideFromLeft ? parent.left : undefined
         anchors.topMargin: root.alignedEdgeGap
         anchors.bottomMargin: root.alignedEdgeGap
-        anchors.rightMargin: root.alignedEdgeGap
-        anchors.leftMargin: root.alignedEdgeGap
+        x: root.slideFromLeft ? root.alignedEdgeGap : parent.width - width - root.alignedEdgeGap
 
         readonly property var slideSpringParams: Theme.springPreset("defaultSpatial")
         readonly property var widthSpringParams: Theme.springPreset("defaultSpatial")
@@ -300,8 +297,7 @@ PanelWindow {
                 id: contentBody
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                anchors.right: root.slideFromLeft ? undefined : parent.right
-                anchors.left: root.slideFromLeft ? parent.left : undefined
+                x: root.slideFromLeft ? 0 : parent.width - width
                 width: root.alignedWidth
 
                 Column {
