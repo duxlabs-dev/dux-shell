@@ -54,8 +54,9 @@ func (m *Manager) ListTimezones() ([]string, error) {
 	return zones, nil
 }
 
-func (m *Manager) SetTimezone(tz string) error {
-	return m.Obj.Call(dbusInterface+".SetTimezone", 0, tz, true).Err
+// SetTimezone without interactive fails instead of opening a polkit prompt when the change needs authentication.
+func (m *Manager) SetTimezone(tz string, interactive bool) error {
+	return m.Obj.Call(dbusInterface+".SetTimezone", 0, tz, interactive).Err
 }
 
 // SetTime sets the clock to an absolute UTC time. timedated rejects it while NTP is on.

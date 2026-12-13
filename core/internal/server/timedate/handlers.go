@@ -42,7 +42,7 @@ func handleSetTimezone(conn *ipc.ConnWriter, req ipc.Request, m *Manager) {
 		conn.RespondError(req.ID, err.Error())
 		return
 	}
-	if err := m.SetTimezone(tz); err != nil {
+	if err := m.SetTimezone(tz, params.BoolOpt(req.Params, "interactive", true)); err != nil {
 		conn.RespondError(req.ID, err.Error())
 		return
 	}
