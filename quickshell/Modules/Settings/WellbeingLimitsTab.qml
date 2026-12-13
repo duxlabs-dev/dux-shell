@@ -7,7 +7,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Modals.Common
 import qs.Modules.Settings.Widgets
-import qs.Modules.ControlCenter.Widgets
+import qs.Widgets
 import qs.Modules.DDash.Wellbeing
 
 Item {
@@ -96,7 +96,7 @@ Item {
                         resetKeys: []
                         title: WellbeingService.appName(modelData)
 
-                        leading: CcAppIcon {
+                        leading: AppIcon {
                             appId: limitRow.modelData
                             iconSize: Theme.iconSizeLarge
                         }

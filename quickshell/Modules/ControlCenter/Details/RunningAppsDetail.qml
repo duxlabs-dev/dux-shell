@@ -6,6 +6,7 @@ import qs.Common
 import qs.Services
 import qs.Modules.ControlCenter
 import qs.Modules.ControlCenter.Widgets
+import qs.Widgets
 import qs.DCommon.Widgets
 
 Item {
@@ -75,7 +76,7 @@ Item {
                             root.closeRequested();
                         }
 
-                        leading: CcAppIcon {
+                        leading: AppIcon {
                             appId: row.appId
                             window: row.modelData
                             iconSize: Theme.iconSizeLarge
