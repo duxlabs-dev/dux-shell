@@ -328,6 +328,8 @@ func Import(dir, wallpaperDir, archive string) (id string, err error) {
 		return "", fmt.Errorf("invalid profile archive: %w", err)
 	}
 
+	stripUnshared(profile)
+
 	used := map[string]string{}
 	err = rewriteFileKeys(profile, func(key, value string) (string, error) {
 		if !strings.HasPrefix(value, wallpaperPart) {
@@ -342,8 +344,6 @@ func Import(dir, wallpaperDir, archive string) (id string, err error) {
 	if err != nil {
 		return "", err
 	}
-
-	stripUnshared(profile)
 
 	thumb, _ := profile["thumbnail"].(string)
 	if _, ok := contents.previews[thumb]; !ok {
@@ -396,6 +396,18 @@ func stripUnshared(p map[string]any) {
 	stripPlugins(p)
 	for _, key := range blankedKeys {
 		blankKey(p["settings"], key)
+	}
+	stripModeWallpapers(p)
+}
+
+// The light and dark wallpaper slots are unused while per-mode wallpapers are off.
+func stripModeWallpapers(p map[string]any) {
+	session, _ := p["session"].(map[string]any)
+	if on, _ := session["perModeWallpaper"].(bool); on {
+		return
+	}
+	for _, key := range []string{"wallpaperPathLight", "wallpaperPathDark", "monitorWallpapersLight", "monitorWallpapersDark"} {
+		delete(session, key)
 	}
 }
 
