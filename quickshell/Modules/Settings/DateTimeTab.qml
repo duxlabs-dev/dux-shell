@@ -6,6 +6,7 @@ import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 import "../../Common/TimezoneData.js" as TimezoneData
 import "../../Common/DateFormats.js" as DateFormats
+import "../../Common/Coordinates.js" as Coordinates
 
 Item {
     id: root
@@ -37,6 +38,9 @@ Item {
     onTimedateAvailableChanged: TimeDateService.loadTimezones()
 
     property bool pickerOpen: false
+
+    readonly property var _timezoneLocation: LocationService.timezone
+    readonly property bool timezoneLocationSet: _timezoneLocation.auto ? LocationService.valid : Coordinates.isSet(_timezoneLocation.latitude, _timezoneLocation.longitude)
 
     Loader {
         parent: root.parentModal?.dialogHostFor(root) ?? root
@@ -137,13 +141,37 @@ Item {
                     onToggled: checked => TimeDateService.setNtp(checked)
                 }
 
+                SettingsToggleRow {
+                    tab: "time"
+                    tags: ["time", "timezone", "zone", "automatic", "location", "travel"]
+                    settingKey: "timezoneAuto"
+                    text: I18n.tr("Set time zone automatically")
+                    description: !SessionData.timezoneAuto ? I18n.tr("Picks the time zone from your location") : root.timezoneLocationSet ? "" : I18n.tr("No location set")
+                    checked: SessionData.timezoneAuto
+                    onToggled: checked => SessionData.set("timezoneAuto", checked)
+                }
+
+                SettingsLocationPicker {
+                    visible: SessionData.timezoneAuto
+                    overridable: true
+                    overridden: SessionData.timezoneLocationOverride
+                    autoDetect: SessionData.timezoneLocationAuto
+                    name: SessionData.timezoneLocationName
+                    latitude: SessionData.timezoneLatitude
+                    longitude: SessionData.timezoneLongitude
+                    onOverrideToggled: checked => SessionData.set("timezoneLocationOverride", checked)
+                    onAutoToggled: checked => SessionData.set("timezoneLocationAuto", checked)
+                    onPicked: (name, lat, lon) => SessionData.setTimezoneLocation(name, lat, lon)
+                }
+
                 SettingsDropdownRow {
                     tab: "time"
                     tags: ["time", "timezone", "zone", "region", "city"]
                     settingKey: "timezone"
                     text: I18n.tr("Time zone", "settings row label, system time zone")
                     enableFuzzySearch: true
-                    enabled: !TimeDateService.busy
+                    description: SessionData.timezoneAuto ? I18n.tr("Turn off automatic time zone to change manually") : ""
+                    enabled: !TimeDateService.busy && !SessionData.timezoneAuto
                     options: TimeDateService.timezones.map(id => root.zoneLabel(id))
                     currentValue: TimeDateService.timezone ? root.zoneLabel(TimeDateService.timezone) : ""
                     onValueChanged: value => {

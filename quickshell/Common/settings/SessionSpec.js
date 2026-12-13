@@ -195,6 +195,24 @@ var LOCAL_SPEC = {
     weatherLocationOverride: {
         def: false
     },
+    timezoneAuto: {
+        def: false
+    },
+    timezoneLocationOverride: {
+        def: false
+    },
+    timezoneLocationAuto: {
+        def: false
+    },
+    timezoneLocationName: {
+        def: ""
+    },
+    timezoneLatitude: {
+        def: 0.0
+    },
+    timezoneLongitude: {
+        def: 0.0
+    },
     themeModeAutoEnabled: {
         def: false
     },
