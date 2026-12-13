@@ -103,6 +103,7 @@ DFloatingWindow {
         const backPage = SettingsTabs.page(resolved)?.backPage;
         forwardHistory = [];
         pageHistory = backPage ? [backPage] : [];
+        content.keyboardNavigation = contentFocusScope.keyboardDriven();
         currentPage = resolved;
         return true;
     }
@@ -131,7 +132,13 @@ DFloatingWindow {
     function goBack(keyboard = contentFocusScope.keyboardDriven()) {
         if (pageHistory.length === 0 && tabHistory.length === 0 && !currentParentId)
             return;
-        forwardHistory = forwardHistory.concat([{"page": currentPage, "history": pageHistory, "tabs": tabHistory}]);
+        forwardHistory = forwardHistory.concat([
+            {
+                "page": currentPage,
+                "history": pageHistory,
+                "tabs": tabHistory
+            }
+        ]);
         if (pageHistory.length > 0) {
             const history = pageHistory.slice();
             const target = history.pop();

@@ -640,158 +640,168 @@ FocusScope {
                 readonly property real slideX: host.entering ? root._slideFrom * (1 - progress) : host.heldX - root._slideFrom * progress
                 readonly property real enterScale: root._fadeThrough ? SettingsMetrics.pageEnterScale + (1 - SettingsMetrics.pageEnterScale) * progress : 1
 
-                anchors.fill: parent
+                // Qt stretches an image whose size is not whole pixels, which moves what sits near its far edges
+                width: Theme.pxCeil(host.width, pixelRatio)
+                height: Theme.pxCeil(host.height, pixelRatio)
                 opacity: host.entering ? fadeIn : host.heldOpacity * fadeOut
                 scale: host.entering ? enterScale : host.heldScale
                 // Glyphs sit on whole pixels: scaled live they shake in their rows, so a scaled page is drawn as one image
                 layer.enabled: progress < 1 && scale !== 1
                 layer.smooth: true
+                layer.textureSize: Qt.size(Math.round(width * pixelRatio), Math.round(height * pixelRatio))
                 // Same reason, the slide moves by whole pixels
                 transform: Translate {
                     x: Theme.px(stage.slideX, stage.pixelRatio)
                 }
 
-                MouseArea {
-                    width: parent.width
-                    height: pageHeader.height
-                    enabled: root.windowDragControls !== null
-                    onPressed: root.windowDragControls.tryStartMove()
-                    onDoubleClicked: {
-                        if (root.windowDoubleClickMaximizes)
-                            root.windowDragControls.tryToggleMaximize();
-                    }
-                }
+                Item {
+                    width: host.width
+                    height: host.height
 
-                // The page scrolls away behind its header
-                Loader {
-                    x: loader.x - SettingsMetrics.focusGutter
-                    width: loader.width + SettingsMetrics.focusGutter * 2
-                    height: pageHeader.height - SettingsMetrics.focusGutter
-                    active: host.scroller?.isSettingsPage ?? false
-                    sourceComponent: DEdgeFade {
-                        target: host.scroller
-
-                        Binding {
-                            target: host.scroller
-                            property: "fadeEdges"
-                            value: false
+                    MouseArea {
+                        width: parent.width
+                        height: pageHeader.height
+                        enabled: root.windowDragControls !== null
+                        onPressed: root.windowDragControls.tryStartMove()
+                        onDoubleClicked: {
+                            if (root.windowDoubleClickMaximizes)
+                                root.windowDragControls.tryToggleMaximize();
                         }
                     }
-                }
 
-                Item {
-                    id: pageHeader
-                    width: Math.min(host.item?.contentMaxWidth ?? SettingsMetrics.contentMaxWidth, parent.width - SettingsMetrics.panePadding * 2)
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    height: Math.max(SettingsMetrics.pageHeaderHeight, pageHeading.implicitHeight + Theme.spacingS * 2)
+                    // The page scrolls away behind its header
+                    Loader {
+                        x: loader.x - SettingsMetrics.focusGutter
+                        width: loader.width + SettingsMetrics.focusGutter * 2
+                        height: pageHeader.height - SettingsMetrics.focusGutter
+                        active: host.scroller?.isSettingsPage ?? false
+                        sourceComponent: DEdgeFade {
+                            target: host.scroller
+
+                            Binding {
+                                target: host.scroller
+                                property: "fadeEdges"
+                                value: false
+                            }
+                        }
+                    }
 
                     Item {
-                        id: backSlot
+                        id: pageHeader
+                        width: Math.min(host.item?.contentMaxWidth ?? SettingsMetrics.contentMaxWidth, parent.width - SettingsMetrics.panePadding * 2)
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        height: Math.max(SettingsMetrics.pageHeaderHeight, pageHeading.implicitHeight + Theme.spacingS * 2)
 
-                        readonly property real glyphInset: (Theme.iconButtonSize - Theme.iconSizeMedium) / 2
+                        Item {
+                            id: backSlot
 
-                        anchors.left: parent.left
-                        anchors.leftMargin: host.showBack ? -glyphInset : 0
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: host.showBack ? Theme.iconButtonSize + Theme.spacingM - glyphInset : 0
-                        height: Theme.iconButtonSize
+                            readonly property real glyphInset: (Theme.iconButtonSize - Theme.iconSizeMedium) / 2
 
-                        DActionButton {
-                            buttonSize: Theme.iconButtonSize
-                            iconName: I18n.isRtl ? "arrow_forward" : "arrow_back"
-                            Accessible.name: I18n.tr("Back")
-                            iconSize: Theme.iconSizeMedium
-                            iconColor: Theme.surfaceText
-                            visible: host.showBack
-                            onClicked: root.goBack()
-                        }
-                    }
-
-                    Row {
-                        id: pageHeading
-
-                        readonly property real crumbExtent: crumbLabel.implicitWidth + Theme.iconSizeMedium + spacing * 2
-                        readonly property bool showCrumb: host.crumbTitle !== "" && crumbExtent + Math.ceil(titleMetrics.advanceWidth) <= width
-
-                        anchors.left: backSlot.right
-                        anchors.right: parent.right
-                        anchors.rightMargin: Math.max(0, root.windowButtonsReserve - (host.width - pageHeader.width) / 2)
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.spacingXS
-                        visible: host.pageTitle !== ""
-
-                        StyledText {
-                            id: crumbLabel
+                            anchors.left: parent.left
+                            anchors.leftMargin: host.showBack ? -glyphInset : 0
                             anchors.verticalCenter: parent.verticalCenter
-                            text: host.crumbTitle
-                            font.pixelSize: Theme.fontSizeXLarge
-                            color: crumbArea.containsMouse ? Theme.surfaceText : Theme.surfaceVariantText
-                            visible: pageHeading.showCrumb
+                            width: host.showBack ? Theme.iconButtonSize + Theme.spacingM - glyphInset : 0
+                            height: Theme.iconButtonSize
 
-                            MouseArea {
-                                id: crumbArea
-                                anchors.fill: parent
-                                anchors.margins: -Theme.spacingXS
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                Accessible.role: Accessible.Link
-                                Accessible.name: host.crumbTitle
-                                Accessible.onPressAction: root.goBack()
+                            DActionButton {
+                                buttonSize: Theme.iconButtonSize
+                                iconName: I18n.isRtl ? "arrow_forward" : "arrow_back"
+                                Accessible.name: I18n.tr("Back")
+                                iconSize: Theme.iconSizeMedium
+                                iconColor: Theme.surfaceText
+                                visible: host.showBack
                                 onClicked: root.goBack()
                             }
                         }
 
-                        DIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: "chevron_right"
-                            size: Theme.iconSizeMedium
-                            color: Theme.surfaceVariantText
-                            rotation: I18n.isRtl ? 180 : 0
-                            visible: pageHeading.showCrumb
-                        }
+                        Row {
+                            id: pageHeading
 
-                        StyledText {
-                            id: pageTitleLabel
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: titleMetrics.elidedText
-                            font.pixelSize: Theme.fontSizeXLarge
-                            font.weight: Theme.fontWeightMedium
-                            color: Theme.surfaceText
-                        }
+                            readonly property real crumbExtent: crumbLabel.implicitWidth + Theme.iconSizeMedium + spacing * 2
+                            readonly property bool showCrumb: host.crumbTitle !== "" && crumbExtent + Math.ceil(titleMetrics.advanceWidth) <= width
 
-                        // An eliding Text reports its elided width as implicitWidth, so the full title is measured here
-                        TextMetrics {
-                            id: titleMetrics
-                            font: pageTitleLabel.font
-                            text: host.pageTitle
-                            elide: Text.ElideRight
-                            elideWidth: pageHeading.width
+                            anchors.left: backSlot.right
+                            anchors.right: parent.right
+                            anchors.rightMargin: Math.max(0, root.windowButtonsReserve - (host.width - pageHeader.width) / 2)
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: Theme.spacingXS
+                            visible: host.pageTitle !== ""
+
+                            StyledText {
+                                id: crumbLabel
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: host.crumbTitle
+                                font.pixelSize: Theme.fontSizeXLarge
+                                color: crumbArea.containsMouse ? Theme.surfaceText : Theme.surfaceVariantText
+                                visible: pageHeading.showCrumb
+
+                                MouseArea {
+                                    id: crumbArea
+                                    anchors.fill: parent
+                                    anchors.margins: -Theme.spacingXS
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    Accessible.role: Accessible.Link
+                                    Accessible.name: host.crumbTitle
+                                    Accessible.onPressAction: root.goBack()
+                                    onClicked: root.goBack()
+                                }
+                            }
+
+                            DIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "chevron_right"
+                                size: Theme.iconSizeMedium
+                                color: Theme.surfaceVariantText
+                                rotation: I18n.isRtl ? 180 : 0
+                                visible: pageHeading.showCrumb
+                            }
+
+                            StyledText {
+                                id: pageTitleLabel
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: titleMetrics.elidedText
+                                font.pixelSize: Theme.fontSizeXLarge
+                                font.weight: Theme.fontWeightMedium
+                                color: Theme.surfaceText
+                            }
+
+                            // An eliding Text reports its elided width as implicitWidth, so the full title is measured here
+                            TextMetrics {
+                                id: titleMetrics
+                                font: pageTitleLabel.font
+                                text: host.pageTitle
+                                elide: Text.ElideRight
+                                elideWidth: pageHeading.width
+                            }
                         }
                     }
-                }
 
-                Loader {
-                    id: loader
+                    Loader {
+                        id: loader
 
-                    anchors.top: pageHeader.bottom
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    anchors.leftMargin: SettingsMetrics.panePadding
-                    anchors.rightMargin: SettingsMetrics.panePadding
+                        anchors.top: pageHeader.bottom
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.leftMargin: SettingsMetrics.panePadding
+                        anchors.rightMargin: SettingsMetrics.panePadding
 
-                    onLoaded: {
-                        if (item.pageActive !== undefined)
-                            item.pageActive = Qt.binding(() => host.pageActive);
-                        if (item.pageSettled !== undefined)
-                            item.pageSettled = Qt.binding(() => host.pageSettled);
-                        const scroller = root._scrollerOf(item);
-                        host.scroller = scroller;
-                        if (scroller)
-                            scrollerTap.createObject(scroller, {
-                                "parent": scroller
-                            });
-                        root._focusPage();
+                        onLoaded: {
+                            if (item.pageActive !== undefined)
+                                item.pageActive = Qt.binding(() => host.pageActive);
+                            if (item.pageSettled !== undefined)
+                                item.pageSettled = Qt.binding(() => host.pageSettled);
+                            const scroller = root._scrollerOf(item);
+                            host.scroller = scroller;
+                            if (scroller)
+                                scrollerTap.createObject(scroller, {
+                                    "parent": scroller
+                                });
+                            // A page built ahead of its navigation would otherwise refocus the page still showing
+                            if (host.pageActive)
+                                root._focusPage();
+                        }
                     }
                 }
             }
