@@ -41,12 +41,9 @@ Rectangle {
     }
     onSearchTextChanged: refreshFilter()
 
-    // The window lists every process; the popout shows dgop's top rows.
-    property bool fullList: false
-    readonly property bool needsFullProcessList: active && (fullList || searchText.length > 0 || onlineOnly || processFilterTypes.length === 1 || DgopService.dgopSort() === "")
-
+    // A group needs its whole process tree, so the popout lists every process too.
     FullProcessListRef {
-        active: root.needsFullProcessList
+        active: root.active
     }
 
     onColumnsChanged: reconcileSort()
@@ -99,7 +96,8 @@ Rectangle {
         if (!active || !DgopService.allProcesses || DgopService.allProcesses.length === 0)
             return [];
 
-        let procs = DgopService.allProcesses.slice();
+        // A search lists every match on its own, so a process inside a group is not hidden behind it.
+        let procs = searchText.length > 0 ? DgopService.allProcesses.slice() : ProcessListMetrics.appGroups(DgopService.allProcesses);
         // App names only matter for searching and sorting by name; looking them up for every row each sample is wasted.
         if (searchText.length > 0 || DgopService.currentSort === "name")
             procs = procs.map(p => Object.assign({}, p, {
