@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import qs.Common
 import qs.Services
+import "../Common/Coordinates.js" as Coordinates
 
 Singleton {
     id: root
@@ -262,7 +263,7 @@ Singleton {
 
     function evaluateLocation() {
         const location = LocationService.themeMode;
-        if (!location.auto && LocationService.hasLocation(location)) {
+        if (!location.auto && Coordinates.isSet(location.latitude, location.longitude)) {
             const shouldBeLight = calculateIsDaytime(location.latitude, location.longitude);
             if (Theme.isLightMode !== shouldBeLight) {
                 Theme.setLightMode(shouldBeLight, true, true);

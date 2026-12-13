@@ -4,11 +4,11 @@ package propwatch
 
 import (
 	"fmt"
+	"slices"
 	"sync"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
-	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -35,12 +35,13 @@ type Watcher[S any] struct {
 // New fails when dest is not activatable on the system bus. initial is served
 // until the first successful fetch.
 func New[S any](dest string, path dbus.ObjectPath, initial S, fetch func(dbus.BusObject) (S, error)) (*Watcher[S], error) {
-	if !utils.IsDBusServiceActivatable(dest) {
-		return nil, fmt.Errorf("%s is not available", dest)
-	}
 	conn, err := dbus.SystemBus()
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to system bus: %w", err)
+	}
+	var activatable []string
+	if err := conn.BusObject().Call("org.freedesktop.DBus.ListActivatableNames", 0).Store(&activatable); err != nil || !slices.Contains(activatable, dest) {
+		return nil, fmt.Errorf("%s is not available", dest)
 	}
 
 	w := &Watcher[S]{

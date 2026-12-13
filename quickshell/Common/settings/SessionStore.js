@@ -214,7 +214,9 @@ function seedLocation(session, useAutoLocation) {
         latitude: Number(session.latitude) || 0,
         longitude: Number(session.longitude) || 0
     };
-    var region = weatherChosen || !(night.auto || hasCoordinates(night)) ? weather : night;
+    // Leftover coordinates from a mode that now runs on a schedule were never chosen either.
+    var nightInUse = session.nightModeAutoMode === "location" || session.themeModeAutoMode === "location";
+    var region = weatherChosen || !nightInUse || !(night.auto || hasCoordinates(night)) ? weather : night;
 
     session.regionLocationAuto = region.auto;
     session.regionLocationName = region.name;

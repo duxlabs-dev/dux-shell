@@ -23,7 +23,7 @@ Singleton {
 
     onRefCountChanged: syncSubscription()
     onAvailableChanged: syncSubscription()
-    onTimezoneChanged: Date.timezoneUpdated()
+    onTimezoneChanged: Date.timeZoneUpdated()
 
     function syncSubscription() {
         const subscribed = DMSService.activeSubscriptions.includes("timedate");
