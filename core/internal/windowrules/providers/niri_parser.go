@@ -1079,7 +1079,12 @@ func formatFloat(f float64) string {
 func formatSizeProperty(name, value string) string {
 	parts := strings.SplitN(value, " ", 2)
 	if len(parts) == 2 {
-		return fmt.Sprintf("    %s { %s %s; }", name, parts[0], parts[1])
+		amount := parts[1]
+		// niri rejects an integer proportion ("unexpected integer"), so 100% must be written 1.0
+		if _, err := strconv.Atoi(amount); err == nil && parts[0] == "proportion" {
+			amount += ".0"
+		}
+		return fmt.Sprintf("    %s { %s %s; }", name, parts[0], amount)
 	}
 	// Bare number without type prefix — default to "fixed"
 	if _, err := strconv.Atoi(value); err == nil {
