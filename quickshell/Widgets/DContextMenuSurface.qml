@@ -10,6 +10,7 @@ DIdleSurface {
     readonly property alias hostItem: hostItem
 
     kind: "context-menu"
+    keepMapped: false
     active: hostCount > 0
     maskItem: hostItem
 
@@ -17,8 +18,6 @@ DIdleSurface {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: activeHost?.surfaceKeyboardFocus ?? WlrKeyboardFocus.None
     BackgroundEffect.blurRegion: activeHost?.blurRegion ?? null
-
-
 
     Item {
         id: hostItem
