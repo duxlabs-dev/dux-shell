@@ -18,6 +18,7 @@ function functionSource(file, name) {
 function service(globals) {
     const context = vm.createContext({
         QmlUtils: loadScript(new URL("../Common/QmlUtils.js", import.meta.url)),
+        I18n: { tr: text => text },
         Quickshell: { screens: [] },
         CompositorService: { getFocusedScreen: () => null },
         SettingsData: { getScreenDisplayName: screen => screen?.name ?? "" },
@@ -56,12 +57,17 @@ function service(globals) {
         "screenAutoTargets",
         "screenBrightnessTargets",
         "sliderDefaultTargets",
-        "sliderBrightnessTargets",
         "getPreferredDevices",
         "adjustScreenBrightness",
         "screenTargets",
         "screenShowsOsd",
-        "screenLeadDevice"
+        "screenLeadDevice",
+        "deviceTail",
+        "sameDeviceList",
+        "deviceTitle",
+        "deviceClassLabel",
+        "deviceDetail",
+        "brightnessIconName"
     ])
         vm.runInContext(functionSource(SERVICE, name), context);
     Object.assign(context, globals);
@@ -292,7 +298,7 @@ test("screenPinnedDevices resolves screen names under displayNameMode model and 
     assert.deepEqual(plain(context.screenPinnedDevices("DP-9")), ["software:DP-3"]);
 });
 
-test("sliderBrightnessTargets and sliderDefaultTargets enforce explicit device, legacy fallback, pins, and overrides", () => {
+test("sliderDefaultTargets enforces explicit device, legacy fallback, and pins", () => {
     const context = service({
         Quickshell: { screens: [{ name: "DP-3" }, { name: "HDMI-A-1" }] },
         devices: [
@@ -305,28 +311,19 @@ test("sliderBrightnessTargets and sliderDefaultTargets enforce explicit device, 
     });
 
     // Screen / Pinned (empty widgetDeviceName) and legacy unmarked widgetDeviceName match each monitor when unpinned
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "", "")), ["software:DP-3"]);
-    assert.deepEqual(plain(context.sliderBrightnessTargets("HDMI-A-1", "", "")), ["software:HDMI-A-1"]);
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "software:HDMI-A-1", "")), ["software:DP-3"]);
+    assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "")), ["software:DP-3"]);
+    assert.deepEqual(plain(context.sliderDefaultTargets("HDMI-A-1", "")), ["software:HDMI-A-1"]);
+    assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "software:HDMI-A-1")), ["software:DP-3"]);
 
-    // Legacy unmarked widgetDeviceName yields to screen pins; temporary sessionOverride overrides pins without mutating them
+    // Legacy unmarked widgetDeviceName yields to screen pins; explicit Edit-mode device wins over pins and auto-match
     context.CacheData.brightnessDevicePins = { "DP-3": ["software:DP-3", "software:HDMI-A-1"] };
     assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "")), ["software:DP-3", "software:HDMI-A-1"]);
     assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "leds:kbd_backlight")), ["software:DP-3", "software:HDMI-A-1"]);
     assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "leds:kbd_backlight", false)), ["software:DP-3", "software:HDMI-A-1"]);
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "", "leds:kbd_backlight")), ["leds:kbd_backlight"]);
-    assert.deepEqual(plain(context.CacheData.brightnessDevicePins), { "DP-3": ["software:DP-3", "software:HDMI-A-1"] });
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "", "")), ["software:DP-3", "software:HDMI-A-1"]);
-
-    // Explicit Edit-mode device wins over pins and auto-match; temporary override still beats it and restores on clear
     assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "leds:kbd_backlight", true)), ["leds:kbd_backlight"]);
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "leds:kbd_backlight", "", true)), ["leds:kbd_backlight"]);
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "leds:kbd_backlight", "software:HDMI-A-1", true)), ["software:HDMI-A-1"]);
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "leds:kbd_backlight", "", true)), ["leds:kbd_backlight"]);
 
-    // Unplugged explicit widgetDeviceName or sessionOverride falls back cleanly to pins -> matched -> currentDevice -> default
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "ddc:unplugged", "", true)), ["software:DP-3", "software:HDMI-A-1"]);
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "ddc:unplugged", "ddc:missing", false)), ["software:DP-3", "software:HDMI-A-1"]);
+    // Unplugged explicit widgetDeviceName falls back cleanly to pins -> matched -> currentDevice -> default
+    assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "ddc:unplugged", true)), ["software:DP-3", "software:HDMI-A-1"]);
 
     // Ambiguous 2x external DDC falls back to widgetDeviceName -> currentDevice -> getDefaultDevice()
     context.CacheData.brightnessDevicePins = {};
@@ -335,14 +332,14 @@ test("sliderBrightnessTargets and sliderDefaultTargets enforce explicit device, 
         { id: "ddc:i2c-2", class: "ddc" }
     ];
     context.currentDevice = "ddc:i2c-2";
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "ddc:i2c-1", "")), ["ddc:i2c-1"]);
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "", "")), ["ddc:i2c-2"]);
+    assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "ddc:i2c-1")), ["ddc:i2c-1"]);
+    assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "")), ["ddc:i2c-2"]);
     context.currentDevice = "";
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "", "")), ["ddc:i2c-1"]);
+    assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "")), ["ddc:i2c-1"]);
 
     // Unavailable service/empty devices return empty targets
     context.brightnessAvailable = false;
-    assert.deepEqual(plain(context.sliderBrightnessTargets("DP-3", "ddc:i2c-1", "ddc:i2c-2", true)), []);
+    assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "ddc:i2c-1", true)), []);
 });
 
 test("sections.normalizedSection resolves bare IPC section IDs, replaced instances, and fallbacks", () => {
@@ -380,4 +377,139 @@ test("getPreferredDevices follows CompositorService focused screen and falls bac
     assert.deepEqual(plain(context.getPreferredDevices()), ["software:DP-3"]);
     focused = null;
     assert.deepEqual(plain(context.getPreferredDevices()), ["software:DP-3"]);
+});
+
+test("deviceTitle resolves friendly names for software, backlight, unambiguous ddc, and leds", () => {
+    const singleMonitor = service({
+        Quickshell: {
+            screens: [
+                { name: "DP-3", model: "G243FW" },
+                { name: "HDMI-A-1", model: "" }
+            ]
+        },
+        devices: [
+            { id: "software:DP-3", name: "software:DP-3", class: "software" },
+            { id: "software:HDMI-A-1", name: "software:HDMI-A-1", class: "software" },
+            { id: "backlight:intel_backlight", name: "backlight:intel_backlight", class: "backlight" },
+            { id: "ddc:i2c-4", name: "ddc:i2c-4", class: "ddc" },
+            { id: "leds:asus::kbd_backlight", name: "leds:asus::kbd_backlight", class: "leds" },
+            { id: "leds:input21::misc", name: "leds:input21::misc", class: "leds" }
+        ]
+    });
+
+    assert.equal(singleMonitor.deviceTitle(singleMonitor.devices[0]), "G243FW");
+    assert.equal(singleMonitor.deviceTitle(singleMonitor.devices[1]), "HDMI-A-1");
+    assert.equal(singleMonitor.deviceTitle(singleMonitor.devices[2]), "Built-in display");
+    assert.equal(singleMonitor.deviceTitle(singleMonitor.devices[3]), "i2c-4");
+    assert.equal(singleMonitor.deviceTitle(singleMonitor.devices[4]), "Keyboard backlight");
+    assert.equal(singleMonitor.deviceTitle(singleMonitor.devices[5]), "input21::misc");
+
+    const singleExternalDdc = service({
+        Quickshell: {
+            screens: [
+                { name: "eDP-1", model: "Built-in" },
+                { name: "DP-1", model: "Dell U2723QE" }
+            ]
+        },
+        devices: [
+            { id: "backlight:intel_backlight", name: "backlight:intel_backlight", class: "backlight" },
+            { id: "ddc:i2c-4", name: "ddc:i2c-4", class: "ddc" }
+        ]
+    });
+    assert.equal(singleExternalDdc.deviceTitle(singleExternalDdc.devices[1]), "Dell U2723QE");
+
+    const duplicateModel = service({
+        Quickshell: {
+            screens: [
+                { name: "DP-3", model: "Mi Monitor" },
+                { name: "HDMI-A-1", model: "Mi Monitor" }
+            ]
+        },
+        devices: [
+            { id: "software:DP-3", name: "software:DP-3", class: "software" },
+            { id: "software:HDMI-A-1", name: "software:HDMI-A-1", class: "software" },
+            { id: "ddc:i2c-4", name: "ddc:i2c-4", class: "ddc" },
+            { id: "ddc:i2c-5", name: "ddc:i2c-5", class: "ddc" }
+        ]
+    });
+    assert.equal(duplicateModel.deviceTitle(duplicateModel.devices[0]), "Mi Monitor (DP-3)");
+    assert.equal(duplicateModel.deviceTitle(duplicateModel.devices[1]), "Mi Monitor (HDMI-A-1)");
+    assert.equal(duplicateModel.deviceTitle(duplicateModel.devices[2]), "i2c-4");
+
+    const multiKbd = service({
+        devices: [
+            { id: "leds:asus::kbd_backlight", name: "leds:asus::kbd_backlight", class: "leds" },
+            { id: "leds:dell::kbd_backlight", name: "leds:dell::kbd_backlight", class: "leds" }
+        ]
+    });
+    assert.equal(multiKbd.deviceTitle(multiKbd.devices[0]), "Keyboard backlight (asus)");
+    assert.equal(multiKbd.deviceTitle(multiKbd.devices[1]), "Keyboard backlight (dell)");
+
+    const multiBacklight = service({
+        devices: [
+            { id: "backlight:intel_backlight", name: "backlight:intel_backlight", class: "backlight" },
+            { id: "backlight:acpi_video0", name: "backlight:acpi_video0", class: "backlight" }
+        ]
+    });
+    assert.equal(multiBacklight.deviceTitle(multiBacklight.devices[0]), "Built-in display (intel_backlight)");
+    assert.equal(multiBacklight.deviceTitle(multiBacklight.devices[1]), "Built-in display (acpi_video0)");
+
+    const samePrefixKbd = service({
+        devices: [
+            { id: "leds:asus::kbd_backlight", name: "leds:asus::kbd_backlight", class: "leds" },
+            { id: "leds:asus::kbd_backlight_2", name: "leds:asus::kbd_backlight_2", class: "leds" }
+        ]
+    });
+    assert.equal(samePrefixKbd.deviceTitle(samePrefixKbd.devices[0]), "Keyboard backlight (asus::kbd_backlight)");
+    assert.equal(samePrefixKbd.deviceTitle(samePrefixKbd.devices[1]), "Keyboard backlight (asus::kbd_backlight_2)");
+    assert.equal(samePrefixKbd.deviceDetail(samePrefixKbd.devices[0], "Keyboard backlight (asus::kbd_backlight)"), "LED device");
+
+    const ddcAndSoftwareSameScreen = service({
+        Quickshell: { screens: [{ name: "DP-1", model: "Dell U2723QE" }] },
+        devices: [
+            { id: "ddc:i2c-4", name: "ddc:i2c-4", class: "ddc" },
+            { id: "software:DP-1", name: "software:DP-1", class: "software" }
+        ]
+    });
+    assert.equal(ddcAndSoftwareSameScreen.deviceTitle(ddcAndSoftwareSameScreen.devices[0]), "i2c-4");
+    assert.equal(ddcAndSoftwareSameScreen.deviceTitle(ddcAndSoftwareSameScreen.devices[1]), "Dell U2723QE");
+
+    const bareNamesAndUppercase = service({
+        devices: [
+            { id: "leds:platform::micmute", name: "platform::micmute", class: "leds" },
+            { id: "leds:ASUS::KBD_BACKLIGHT", name: "ASUS::KBD_BACKLIGHT", class: "leds" },
+            { id: "ddc:i2c-9", name: "ddc:i2c-9", class: "ddc", displayMax: 50 }
+        ]
+    });
+    assert.equal(bareNamesAndUppercase.deviceTitle(bareNamesAndUppercase.devices[0]), "platform::micmute");
+    assert.equal(bareNamesAndUppercase.deviceTitle(bareNamesAndUppercase.devices[1]), "Keyboard backlight");
+    assert.equal(bareNamesAndUppercase.brightnessIconName(bareNamesAndUppercase.devices[1], 100), "keyboard");
+    assert.equal(bareNamesAndUppercase.brightnessIconName(bareNamesAndUppercase.devices[2], 40), "brightness_high");
+
+    assert.equal(singleMonitor.deviceDetail(singleMonitor.devices[0], "G243FW"), "DP-3 · Software dimming");
+    assert.equal(singleMonitor.deviceDetail(singleMonitor.devices[2], "Built-in display"), "intel_backlight · Backlight device");
+    assert.equal(multiBacklight.deviceDetail(multiBacklight.devices[0], "Built-in display (intel_backlight)"), "Backlight device");
+    assert.equal(singleExternalDdc.deviceDetail(singleExternalDdc.devices[1], "Dell U2723QE"), "i2c-4 · DDC/CI monitor");
+    assert.equal(singleMonitor.deviceDetail(singleMonitor.devices[4], "Keyboard backlight"), "asus · LED device");
+    assert.equal(singleMonitor.deviceDetail(null, undefined), "");
+});
+
+test("sameDeviceList ignores brightness-only changes so slider delegates survive state updates", () => {
+    const context = service();
+    const base = [
+        { id: "software:DP-3", name: "software:DP-3", class: "software", current: 50, percentage: 50, max: 100, backend: "gamma", displayMax: 100 },
+        { id: "ddc:i2c-4", name: "ddc:i2c-4", class: "ddc", current: 30, percentage: 60, max: 50, backend: "ddc", displayMax: 50 }
+    ];
+
+    assert.equal(context.sameDeviceList(base, [
+        { id: "software:DP-3", name: "software:DP-3", class: "software", current: 80, percentage: 80, max: 100, backend: "gamma", displayMax: 100 },
+        { id: "ddc:i2c-4", name: "ddc:i2c-4", class: "ddc", current: 45, percentage: 90, max: 50, backend: "ddc", displayMax: 50 }
+    ]), true);
+
+    assert.equal(context.sameDeviceList(base, base.slice(0, 1)), false);
+    assert.equal(context.sameDeviceList(base, [base[0], { ...base[1], id: "ddc:i2c-5" }]), false);
+    assert.equal(context.sameDeviceList(base, [base[0], { ...base[1], class: "backlight" }]), false);
+    assert.equal(context.sameDeviceList(base, [base[0], { ...base[1], max: 100 }]), false);
+    assert.equal(context.sameDeviceList(base, [base[0], { ...base[1], backend: "sysfs" }]), false);
+    assert.equal(context.sameDeviceList(base, [base[0], { ...base[1], displayMax: 100 }]), false);
 });
