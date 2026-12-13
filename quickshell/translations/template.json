@@ -2247,6 +2247,13 @@
     "comment": "display profile auto select toggle description"
   },
   {
+    "term": "Applies to all DMS windows once reopened",
+    "translation": "",
+    "context": "Applies to all DMS windows once reopened",
+    "reference": "",
+    "comment": "compositor title bars toggle description"
+  },
+  {
     "term": "Apply",
     "translation": "",
     "context": "Apply",
@@ -2398,7 +2405,7 @@
     "translation": "",
     "context": "Archive",
     "reference": "",
-    "comment": "button, picks an archive file to install a cursor theme from | button, picks an archive file to install an icon theme from"
+    "comment": "button, picks an archive file to install a theme from"
   },
   {
     "term": "Archive manager",
@@ -2699,7 +2706,7 @@
     "translation": "",
     "context": "Auto",
     "reference": "",
-    "comment": "automatic PAM authentication source option | calendar backend option | hotspot device or band option | screenshot shortcut hints option, size follows the display scale | system monitor bars orientation: follow the widget shape | theme category option"
+    "comment": "automatic PAM authentication source option | calendar backend option | hotspot device or band option | screenshot shortcut hints option, size follows the display scale | system monitor bars orientation: follow the widget shape"
   },
   {
     "term": "Auto (Bar-aware)",
@@ -2943,13 +2950,6 @@
     "term": "Automatically picks the scheme variant based on the wallpaper.",
     "translation": "",
     "context": "Automatically picks the scheme variant based on the wallpaper.",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Automatically save changes to opened files as you type",
-    "translation": "",
-    "context": "Automatically save changes to opened files as you type",
     "reference": "",
     "comment": ""
   },
@@ -3791,7 +3791,7 @@
     "translation": "",
     "context": "Built-in",
     "reference": "",
-    "comment": "badge on launcher plugins that ship with DMS | sound theme option, the sounds bundled with the shell"
+    "comment": "badge on launcher plugins that ship with DMS | sound theme option, the sounds bundled with the shell | wallpaper source tab, shape wallpapers painted from the theme colors"
   },
   {
     "term": "Built-in apps",
@@ -3827,6 +3827,13 @@
     "context": "Button color",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Buttons share the title row",
+    "translation": "",
+    "context": "Buttons share the title row",
+    "reference": "",
+    "comment": "settings window layout description"
   },
   {
     "term": "CA certificate",
@@ -5243,6 +5250,13 @@
     "comment": "settings link to the compositor animations page"
   },
   {
+    "term": "Compositor title bars",
+    "translation": "",
+    "context": "Compositor title bars",
+    "reference": "",
+    "comment": "toggle: the compositor decorates DMS windows instead of DMS"
+  },
+  {
     "term": "Compression",
     "translation": "",
     "context": "Compression",
@@ -5887,6 +5901,13 @@
     "comment": "create printer button label while the printer is being added"
   },
   {
+    "term": "Creator",
+    "translation": "",
+    "context": "Creator",
+    "reference": "",
+    "comment": "tile opening the online material wallpaper creator"
+  },
+  {
     "term": "Credentials",
     "translation": "",
     "context": "Credentials",
@@ -6055,6 +6076,13 @@
     "comment": ""
   },
   {
+    "term": "Cursor theme",
+    "translation": "",
+    "context": "Cursor theme",
+    "reference": "",
+    "comment": "settings page for the mouse cursor theme and cursor options"
+  },
+  {
     "term": "Cursor theme not installed",
     "translation": "",
     "context": "Cursor theme not installed",
@@ -6073,7 +6101,7 @@
     "translation": "",
     "context": "Custom",
     "reference": "",
-    "comment": "bar length option, the bar spans a percentage of the edge | custom PAM authentication source option | date format option | dropdown option that opens a custom value input | shadow color option | surface border color | surface color option | theme category option | widget background color option | workspace color option"
+    "comment": "bar length option, the bar spans a percentage of the edge | custom PAM authentication source option | date format option | dropdown option that opens a custom value input | shadow color option | surface border color | surface color option | theme category option | wallpaper source tab, the user's own wallpaper images and folders | widget background color option | workspace color option"
   },
   {
     "term": "Custom / None",
@@ -6391,6 +6419,13 @@
     "comment": "adjective, dark color mode, opposite of light | wallpaper folder used in dark mode"
   },
   {
+    "term": "Dark gray surfaces",
+    "translation": "",
+    "context": "Dark gray surfaces",
+    "reference": "",
+    "comment": "dark theme style option: standard dark"
+  },
+  {
     "term": "Dark mode",
     "translation": "",
     "context": "Dark mode",
@@ -6415,13 +6450,6 @@
     "term": "Dark mode starts",
     "translation": "",
     "context": "Dark mode starts",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Dark mode theme",
-    "translation": "",
-    "context": "Dark mode theme",
     "reference": "",
     "comment": ""
   },
@@ -7357,13 +7385,6 @@
     "comment": ""
   },
   {
-    "term": "Display line numbers in editor",
-    "translation": "",
-    "context": "Display line numbers in editor",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Display setup failed",
     "translation": "",
     "context": "Display setup failed",
@@ -7847,13 +7868,6 @@
     "comment": "greeter feature card title"
   },
   {
-    "term": "Dynamic colors from wallpaper",
-    "translation": "",
-    "context": "Dynamic colors from wallpaper",
-    "reference": "",
-    "comment": "dynamic colors description"
-  },
-  {
     "term": "Dynamic colors parse error: %1",
     "translation": "",
     "context": "Dynamic colors parse error: %1",
@@ -7866,13 +7880,6 @@
     "context": "Dynamic colors, presets",
     "reference": "",
     "comment": "greeter theme description"
-  },
-  {
-    "term": "Dynamic theme is off",
-    "translation": "",
-    "context": "Dynamic theme is off",
-    "reference": "",
-    "comment": "Material seed card status"
   },
   {
     "term": "E",
@@ -8041,6 +8048,13 @@
     "context": "Editing the login screen, shared with the lock screen",
     "reference": "",
     "comment": "widget editor banner"
+  },
+  {
+    "term": "Editor",
+    "translation": "",
+    "context": "Editor",
+    "reference": "",
+    "comment": "notepad settings section title"
   },
   {
     "term": "Education",
@@ -9121,6 +9135,13 @@
     "comment": "error toast, screenshot markup"
   },
   {
+    "term": "Failed to save window rule",
+    "translation": "",
+    "context": "Failed to save window rule",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Failed to set brightness",
     "translation": "",
     "context": "Failed to set brightness",
@@ -9429,11 +9450,11 @@
     "comment": "dock spacer option: take up all free space in the taskbar | wallpaper fill mode"
   },
   {
-    "term": "Fill gaps up to the highest workspace in use",
+    "term": "Fill gaps",
     "translation": "",
-    "context": "Fill gaps up to the highest workspace in use",
+    "context": "Fill gaps",
     "reference": "",
-    "comment": "workspace switcher show empty workspaces toggle description"
+    "comment": "workspace switcher toggle, hyprland: also show the unused workspace numbers between used ones"
   },
   {
     "term": "Fill mode",
@@ -9455,13 +9476,6 @@
     "context": "Filter by type",
     "reference": "",
     "comment": "Clipboard history type filter button tooltip"
-  },
-  {
-    "term": "Find in Text",
-    "translation": "",
-    "context": "Find in Text",
-    "reference": "",
-    "comment": ""
   },
   {
     "term": "Find in note...",
@@ -9909,7 +9923,7 @@
     "translation": "",
     "context": "Folder",
     "reference": "",
-    "comment": "button, picks a folder to install a cursor theme from | button, picks a folder to install an icon theme from | noun, launcher result type label for a directory | noun, screenshot settings label for the save directory | wallpaper folder settings tab"
+    "comment": "button, picks a folder to install a theme from | noun, launcher result type label for a directory | noun, screenshot settings label for the save directory | wallpaper folder settings tab"
   },
   {
     "term": "Folder already added",
@@ -9982,6 +9996,13 @@
     "comment": "config profile switch transition option: use the wallpaper transition and its duration"
   },
   {
+    "term": "Follows wallpaper",
+    "translation": "",
+    "context": "Follows wallpaper",
+    "reference": "",
+    "comment": "light and dark mode summary, the mode follows the wallpaper's brightness"
+  },
+  {
     "term": "Font",
     "translation": "",
     "context": "Font",
@@ -10008,6 +10029,13 @@
     "context": "Font scale",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Fonts",
+    "translation": "",
+    "context": "Fonts",
+    "reference": "",
+    "comment": "settings page for font families, weight and scale"
   },
   {
     "term": "Fonts & motion",
@@ -10211,13 +10239,6 @@
     "context": "From %1",
     "reference": "",
     "comment": "Weather wind origin, followed by a cardinal direction | firewall rule source, %1 is an address"
-  },
-  {
-    "term": "From an archive or a folder. Nothing inside it is run.",
-    "translation": "",
-    "context": "From an archive or a folder. Nothing inside it is run.",
-    "reference": "",
-    "comment": "icon theme install row description"
   },
   {
     "term": "From anywhere",
@@ -10514,11 +10535,11 @@
     "comment": ""
   },
   {
-    "term": "Generic",
+    "term": "Generation",
     "translation": "",
-    "context": "Generic",
+    "context": "Generation",
     "reference": "",
-    "comment": "theme category option"
+    "comment": "theme settings card title, how the dynamic palette is built from its source color"
   },
   {
     "term": "Geometric centering",
@@ -10547,13 +10568,6 @@
     "context": "Glass app tiles keep their own sheen and rim",
     "reference": "",
     "comment": "Dux Icons tile finish description when the Glass app style is picked"
-  },
-  {
-    "term": "Global fonts can be configured in Settings → Personalization",
-    "translation": "",
-    "context": "Global fonts can be configured in Settings → Personalization",
-    "reference": "",
-    "comment": ""
   },
   {
     "term": "Global shortcuts",
@@ -10820,6 +10834,13 @@
     "context": "Half",
     "reference": "",
     "comment": "half duplex"
+  },
+  {
+    "term": "Handle",
+    "translation": "",
+    "context": "Handle",
+    "reference": "",
+    "comment": "settings window layout: a thin drag handle replaces the title row"
   },
   {
     "term": "Hardware",
@@ -11298,6 +11319,13 @@
     "comment": "island settings: home face card title"
   },
   {
+    "term": "Home screen",
+    "translation": "",
+    "context": "Home screen",
+    "reference": "",
+    "comment": "wallpaper settings preview caption for the desktop wallpaper"
+  },
+  {
     "term": "Horizontal",
     "translation": "",
     "context": "Horizontal",
@@ -11634,6 +11662,13 @@
     "comment": ""
   },
   {
+    "term": "Icon theme",
+    "translation": "",
+    "context": "Icon theme",
+    "reference": "",
+    "comment": "settings page for the icon theme and icon options"
+  },
+  {
     "term": "Icon theme changed outside DMS; switched to System Default",
     "translation": "",
     "context": "Icon theme changed outside DMS; switched to System Default",
@@ -11835,13 +11870,6 @@
     "context": "Import VPN",
     "reference": "",
     "comment": ""
-  },
-  {
-    "term": "In use",
-    "translation": "",
-    "context": "In use",
-    "reference": "",
-    "comment": "cursor theme list badge, the theme currently applied | icon theme list badge, the theme currently applied"
   },
   {
     "term": "Inactive display color",
@@ -12159,13 +12187,6 @@
     "comment": ""
   },
   {
-    "term": "Inset the Notepad from screen edges using the compositor's configured gaps",
-    "translation": "",
-    "context": "Inset the Notepad from screen edges using the compositor's configured gaps",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Install",
     "translation": "",
     "context": "Install",
@@ -12240,7 +12261,7 @@
     "translation": "",
     "context": "Install theme",
     "reference": "",
-    "comment": "cursor theme manager row title | icon theme manager row title | theme installation dialog title"
+    "comment": "theme installation dialog title"
   },
   {
     "term": "Install theme '%1' from the DMS registry?",
@@ -12318,6 +12339,13 @@
     "context": "Instrumental",
     "reference": "",
     "comment": "Track has no lyrics because it is instrumental"
+  },
+  {
+    "term": "Integrated",
+    "translation": "",
+    "context": "Integrated",
+    "reference": "",
+    "comment": "settings window layout: window buttons sit in the page title row"
   },
   {
     "term": "Intensity",
@@ -13216,6 +13244,13 @@
     "comment": ""
   },
   {
+    "term": "Light mode",
+    "translation": "",
+    "context": "Light mode",
+    "reference": "",
+    "comment": "light and dark mode card title while the light mode is on"
+  },
+  {
     "term": "Light mode base",
     "translation": "",
     "context": "Light mode base",
@@ -13233,13 +13268,6 @@
     "term": "Light mode starts",
     "translation": "",
     "context": "Light mode starts",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Light mode theme",
-    "translation": "",
-    "context": "Light mode theme",
     "reference": "",
     "comment": ""
   },
@@ -13860,20 +13888,6 @@
     "comment": "settings link on the network overview to the list of every saved network connection"
   },
   {
-    "term": "Manage profiles",
-    "translation": "",
-    "context": "Manage profiles",
-    "reference": "",
-    "comment": "link row opening the page that creates, edits and deletes config profiles"
-  },
-  {
-    "term": "Manage themes",
-    "translation": "",
-    "context": "Manage themes",
-    "reference": "",
-    "comment": "settings row that expands to the installed cursor themes | settings row that expands to the installed icon themes"
-  },
-  {
     "term": "Managed by Frame in Connected Mode",
     "translation": "",
     "context": "Managed by Frame in Connected Mode",
@@ -14091,6 +14105,13 @@
     "comment": ""
   },
   {
+    "term": "Match compositor screen-edge gaps",
+    "translation": "",
+    "context": "Match compositor screen-edge gaps",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Match folder colors to theme",
     "translation": "",
     "context": "Match folder colors to theme",
@@ -14138,20 +14159,6 @@
     "context": "Material colors generated from wallpaper",
     "reference": "",
     "comment": "dynamic theme description"
-  },
-  {
-    "term": "Material palette",
-    "translation": "",
-    "context": "Material palette",
-    "reference": "",
-    "comment": "theme settings card title, matugen palette options"
-  },
-  {
-    "term": "Matugen Missing",
-    "translation": "",
-    "context": "Matugen Missing",
-    "reference": "",
-    "comment": "matugen not found status"
   },
   {
     "term": "Matugen palette",
@@ -16170,6 +16177,13 @@
     "comment": "no registry themes installed hint"
   },
   {
+    "term": "No title area, close with Esc",
+    "translation": "",
+    "context": "No title area, close with Esc",
+    "reference": "",
+    "comment": "settings window layout description"
+  },
+  {
     "term": "No tooltip time zones",
     "translation": "",
     "context": "No tooltip time zones",
@@ -16681,13 +16695,6 @@
     "comment": "bar manual visibility toggle description"
   },
   {
-    "term": "Off lets the compositor decorate DMS windows. Open windows update when reopened.",
-    "translation": "",
-    "context": "Off lets the compositor decorate DMS windows. Open windows update when reopened.",
-    "reference": "",
-    "comment": "theme floating windows section, title bars toggle description"
-  },
-  {
     "term": "Off matches the bar's opacity",
     "translation": "",
     "context": "Off matches the bar's opacity",
@@ -16749,6 +16756,13 @@
     "context": "On",
     "reference": "",
     "comment": "adjective, enabled state"
+  },
+  {
+    "term": "On a schedule",
+    "translation": "",
+    "context": "On a schedule",
+    "reference": "",
+    "comment": "light and dark mode summary, the mode changes at set times"
   },
   {
     "term": "On activation",
@@ -16821,6 +16835,13 @@
     "comment": "update notification frequency option"
   },
   {
+    "term": "One tone",
+    "translation": "",
+    "context": "One tone",
+    "reference": "",
+    "comment": "settings window sidebar background option"
+  },
+  {
     "term": "Ongoing activities kept as small icons beside the island content. 0 hides them",
     "translation": "",
     "context": "Ongoing activities kept as small icons beside the island content. 0 hides them",
@@ -16888,7 +16909,7 @@
     "translation": "",
     "context": "Opacity",
     "reference": "",
-    "comment": "island settings: satellite background opacity slider"
+    "comment": "island settings: satellite background opacity slider | notepad surface opacity slider label"
   },
   {
     "term": "Opaque",
@@ -17029,13 +17050,6 @@
     "context": "Open network",
     "reference": "",
     "comment": "hotspot security summary"
-  },
-  {
-    "term": "Open search bar to find text",
-    "translation": "",
-    "context": "Open search bar to find text",
-    "reference": "",
-    "comment": ""
   },
   {
     "term": "Open widgets",
@@ -17423,6 +17437,13 @@
     "comment": ""
   },
   {
+    "term": "Override Font Family",
+    "translation": "",
+    "context": "Override Font Family",
+    "reference": "",
+    "comment": "notepad setting to use a custom font instead of global"
+  },
+  {
     "term": "Override border size",
     "translation": "",
     "context": "Override border size",
@@ -17430,9 +17451,9 @@
     "comment": ""
   },
   {
-    "term": "Override floating window transparency for Notepad",
+    "term": "Override global window opacity",
     "translation": "",
-    "context": "Override floating window transparency for Notepad",
+    "context": "Override global window opacity",
     "reference": "",
     "comment": ""
   },
@@ -17638,13 +17659,6 @@
     "context": "Palette name",
     "reference": "",
     "comment": "injected palette name field placeholder, also the matugen namespace"
-  },
-  {
-    "term": "Palette style",
-    "translation": "",
-    "context": "Palette style",
-    "reference": "",
-    "comment": "matugen scheme navigation row"
   },
   {
     "term": "Panel height (rows)",
@@ -18746,6 +18760,13 @@
     "comment": "Hyprland dwindle layout toggle"
   },
   {
+    "term": "Preset",
+    "translation": "",
+    "context": "Preset",
+    "reference": "",
+    "comment": "theme category option"
+  },
+  {
     "term": "Preset widths (%)",
     "translation": "",
     "context": "Preset widths (%)",
@@ -18813,7 +18834,7 @@
     "translation": "",
     "context": "Preview",
     "reference": "",
-    "comment": "noun, clipboard image preview window title"
+    "comment": "notepad keyboard shortcut hint | notepad toolbar button tooltip | noun, clipboard image preview window title"
   },
   {
     "term": "Preview",
@@ -18842,20 +18863,6 @@
     "context": "Preview pre-break warning",
     "reference": "",
     "comment": "break reminder test action"
-  },
-  {
-    "term": "Preview, install and remove cursor themes",
-    "translation": "",
-    "context": "Preview, install and remove cursor themes",
-    "reference": "",
-    "comment": "cursor theme manager row description"
-  },
-  {
-    "term": "Preview, install and remove icon themes",
-    "translation": "",
-    "context": "Preview, install and remove icon themes",
-    "reference": "",
-    "comment": "icon theme manager row description"
   },
   {
     "term": "Preview: %1",
@@ -19227,6 +19234,13 @@
     "context": "Pulse animation",
     "reference": "",
     "comment": "critical battery indicator animation toggle"
+  },
+  {
+    "term": "Pure black",
+    "translation": "",
+    "context": "Pure black",
+    "reference": "",
+    "comment": "dark theme style option"
   },
   {
     "term": "Purple",
@@ -20923,6 +20937,13 @@
     "comment": "settings sidebar hint for the screenshot page"
   },
   {
+    "term": "Save opened files as you type",
+    "translation": "",
+    "context": "Save opened files as you type",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Save password",
     "translation": "",
     "context": "Save password",
@@ -21868,13 +21889,6 @@
     "comment": "qt theme env error body, %1 is a list of variable assignments, %2 and %3 are package names"
   },
   {
-    "term": "Set under Theme & colors, Derived color",
-    "translation": "",
-    "context": "Set under Theme & colors, Derived color",
-    "reference": "",
-    "comment": "Material seed card status"
-  },
-  {
     "term": "Set up",
     "translation": "",
     "context": "Set up",
@@ -21922,6 +21936,13 @@
     "context": "Settings version",
     "reference": "",
     "comment": "version number of the settings file format"
+  },
+  {
+    "term": "Settings window",
+    "translation": "",
+    "context": "Settings window",
+    "reference": "",
+    "comment": "settings card title, options for the Settings window itself"
   },
   {
     "term": "Setuid",
@@ -21980,11 +22001,11 @@
     "comment": "media widget artwork shape description"
   },
   {
-    "term": "Shapes use the %1 theme's colors",
+    "term": "Shapes are painted from your theme colors",
     "translation": "",
-    "context": "Shapes use the %1 theme's colors",
+    "context": "Shapes are painted from your theme colors",
     "reference": "",
-    "comment": "Material seed card status, %1 is a theme name"
+    "comment": "built-in wallpapers description"
   },
   {
     "term": "Share gamma control settings",
@@ -22335,13 +22356,6 @@
     "context": "Show discharge rate",
     "reference": "",
     "comment": "Battery bar widget setting: show how many watts the system is drawing from the battery"
-  },
-  {
-    "term": "Show empty workspaces",
-    "translation": "",
-    "context": "Show empty workspaces",
-    "reference": "",
-    "comment": "workspace switcher toggle, hyprland"
   },
   {
     "term": "Show every author",
@@ -22729,13 +22743,6 @@
     "comment": "island settings: privacy slot hint"
   },
   {
-    "term": "Shown while no image or color is set",
-    "translation": "",
-    "context": "Shown while no image or color is set",
-    "reference": "",
-    "comment": "Material wallpaper presets description"
-  },
-  {
     "term": "Shows all running applications with focus indication",
     "translation": "",
     "context": "Shows all running applications with focus indication",
@@ -22811,6 +22818,27 @@
     "context": "Shutdown",
     "reference": "",
     "comment": "printer state reason, the printer has shut down"
+  },
+  {
+    "term": "Sidebar and pages share one surface",
+    "translation": "",
+    "context": "Sidebar and pages share one surface",
+    "reference": "",
+    "comment": "settings window sidebar background: one tone"
+  },
+  {
+    "term": "Sidebar background",
+    "translation": "",
+    "context": "Sidebar background",
+    "reference": "",
+    "comment": "settings window option: whether the sidebar has its own surface"
+  },
+  {
+    "term": "Sidebar sits on its own surface",
+    "translation": "",
+    "context": "Sidebar sits on its own surface",
+    "reference": "",
+    "comment": "settings window sidebar background: two tone"
   },
   {
     "term": "Signal",
@@ -23412,7 +23440,14 @@
     "translation": "",
     "context": "Standard",
     "reference": "",
-    "comment": "Dux Icons files and folders option, files and folders sit on the theme tile like every other icon | adjective, panel motion option and bar layout mode option"
+    "comment": "Dux Icons files and folders option, files and folders sit on the theme tile like every other icon | adjective, panel motion option and bar layout mode option | light and dark mode summary, the mode only changes by hand"
+  },
+  {
+    "term": "Standard dark",
+    "translation": "",
+    "context": "Standard dark",
+    "reference": "",
+    "comment": "dark theme style option"
   },
   {
     "term": "Start",
@@ -23770,6 +23805,13 @@
     "context": "Sunset",
     "reference": "",
     "comment": "sunset time label, also time of day period name"
+  },
+  {
+    "term": "Sunset to sunrise",
+    "translation": "",
+    "context": "Sunset to sunrise",
+    "reference": "",
+    "comment": "light and dark mode summary, dark from sunset to sunrise at the user's location"
   },
   {
     "term": "Support DMS",
@@ -24696,9 +24738,9 @@
     "comment": "Warning shown when a trusted VPN server certificate no longer matches"
   },
   {
-    "term": "The shell palette is built from this color. Shapes take their colors from that palette.",
+    "term": "The shell palette is built from this color",
     "translation": "",
-    "context": "The shell palette is built from this color. Shapes take their colors from that palette.",
+    "context": "The shell palette is built from this color",
     "reference": "",
     "comment": "Material seed picker description"
   },
@@ -24815,6 +24857,13 @@
     "comment": "slider label, border or outline width in pixels"
   },
   {
+    "term": "Thin drag handle, right-click for actions",
+    "translation": "",
+    "context": "Thin drag handle, right-click for actions",
+    "reference": "",
+    "comment": "settings window layout description"
+  },
+  {
     "term": "Third-Party Plugin Warning",
     "translation": "",
     "context": "Third-Party Plugin Warning",
@@ -24862,6 +24911,13 @@
     "context": "This command has options the editor doesn't manage, so edit them in your config file",
     "reference": "",
     "comment": "keybind editor notice for a hand-written screenshot bind with extra options"
+  },
+  {
+    "term": "This compositor does not take cursor settings from DMS",
+    "translation": "",
+    "context": "This compositor does not take cursor settings from DMS",
+    "reference": "",
+    "comment": "cursor settings page note when the compositor has no cursor config support"
   },
   {
     "term": "This connection is temporary and is lost on reboot.",
@@ -25158,13 +25214,6 @@
     "comment": ""
   },
   {
-    "term": "Title bars",
-    "translation": "",
-    "context": "Title bars",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Title font",
     "translation": "",
     "context": "Title font",
@@ -25282,13 +25331,6 @@
     "context": "Toggle Settings",
     "reference": "",
     "comment": "bar click action"
-  },
-  {
-    "term": "Toggle fonts",
-    "translation": "",
-    "context": "Toggle fonts",
-    "reference": "",
-    "comment": ""
   },
   {
     "term": "Toggle input method",
@@ -25585,6 +25627,13 @@
     "comment": "keybind option tooltip, hyprland release flag"
   },
   {
+    "term": "True black backgrounds for AMOLED screens",
+    "translation": "",
+    "context": "True black backgrounds for AMOLED screens",
+    "reference": "",
+    "comment": "dark theme style option: pure black"
+  },
+  {
     "term": "Trust",
     "translation": "",
     "context": "Trust",
@@ -25632,6 +25681,13 @@
     "context": "Turn off now",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Two tone",
+    "translation": "",
+    "context": "Two tone",
+    "reference": "",
+    "comment": "settings window sidebar background option"
   },
   {
     "term": "Two-finger",
@@ -25702,6 +25758,13 @@
     "context": "Unavailable",
     "reference": "",
     "comment": "audio port availability status"
+  },
+  {
+    "term": "Unavailable while compositor title bars are on",
+    "translation": "",
+    "context": "Unavailable while compositor title bars are on",
+    "reference": "",
+    "comment": "settings window layout picker, disabled reason"
   },
   {
     "term": "Uncategorized",
@@ -26173,11 +26236,11 @@
     "comment": "chart legend: CPU or GPU utilization"
   },
   {
-    "term": "Use Dynamic",
+    "term": "Use Dark mode",
     "translation": "",
-    "context": "Use Dynamic",
+    "context": "Use Dark mode",
     "reference": "",
-    "comment": "switch the shell theme to the dynamic palette"
+    "comment": "dark mode page, main switch"
   },
   {
     "term": "Use IP Location",
@@ -26451,13 +26514,6 @@
     "context": "Uses your wallpaper, fonts and lock screen settings.",
     "reference": "",
     "comment": "login screen appearance"
-  },
-  {
-    "term": "Using global monospace font from Settings → Personalization",
-    "translation": "",
-    "context": "Using global monospace font from Settings → Personalization",
-    "reference": "",
-    "comment": ""
   },
   {
     "term": "Using shared settings from Gamma Control",
@@ -26870,7 +26926,7 @@
     "translation": "",
     "context": "Wallpaper",
     "reference": "",
-    "comment": "greeter settings link | island compact face: wallpaper picker label"
+    "comment": "greeter settings link | island compact face: wallpaper picker label | theme category option"
   },
   {
     "term": "Wallpaper & colors",
@@ -26878,13 +26934,6 @@
     "context": "Wallpaper & colors",
     "reference": "",
     "comment": ""
-  },
-  {
-    "term": "Wallpaper Error",
-    "translation": "",
-    "context": "Wallpaper Error",
-    "reference": "",
-    "comment": "wallpaper error status"
   },
   {
     "term": "Wallpaper fill mode",
@@ -26915,6 +26964,13 @@
     "comment": "wallpaper error"
   },
   {
+    "term": "Wallpaper settings",
+    "translation": "",
+    "context": "Wallpaper settings",
+    "reference": "",
+    "comment": "button opening the wallpaper folders and gallery page"
+  },
+  {
     "term": "Wallpaper, colors, typography",
     "translation": "",
     "context": "Wallpaper, colors, typography",
@@ -26926,7 +26982,7 @@
     "translation": "",
     "context": "Wallpapers",
     "reference": "",
-    "comment": "dashboard tab name | wallpaper folders settings row | wallpaper folders settings tab"
+    "comment": "dashboard tab name | wallpaper folders settings row"
   },
   {
     "term": "Warning",
@@ -27307,6 +27363,13 @@
     "comment": "screenshot capture mode"
   },
   {
+    "term": "Window & Appearance",
+    "translation": "",
+    "context": "Window & Appearance",
+    "reference": "",
+    "comment": "notepad settings section title"
+  },
+  {
     "term": "Window Height",
     "translation": "",
     "context": "Window Height",
@@ -27389,6 +27452,13 @@
     "context": "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings",
     "reference": "",
     "comment": "bars card hint shown when every bar, the Dot and every dock launcher button are off"
+  },
+  {
+    "term": "With windows on 1 and 4, also shows 2 and 3",
+    "translation": "",
+    "context": "With windows on 1 and 4, also shows 2 and 3",
+    "reference": "",
+    "comment": "workspace switcher fill gaps toggle description"
   },
   {
     "term": "Wobble damping",

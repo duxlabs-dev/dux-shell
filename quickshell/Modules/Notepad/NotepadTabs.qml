@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
@@ -41,7 +40,7 @@ Column {
     Row {
         id: tabRow
         width: parent.width
-        height: 36
+        height: Theme.buttonHeightXS
         spacing: Theme.spacingXS
 
         readonly property real dynamicTabWidth: {
@@ -50,16 +49,18 @@ Column {
             return Math.max(128, Math.min(300, raw));
         }
 
-        ScrollView {
+        DFlickable {
             id: tabScroll
             width: parent.width - newTabButton.width - Theme.spacingXS
             height: parent.height
             clip: true
-
-            ScrollBar.horizontal.visible: false
-            ScrollBar.vertical.visible: false
+            horizontal: true
+            showScrollBar: false
+            contentWidth: tabList.width
+            contentHeight: height
 
             Row {
+                id: tabList
                 spacing: Theme.spacingXS
 
                 Repeater {
@@ -71,7 +72,7 @@ Column {
                         required property var modelData
 
                         readonly property bool isActive: NotepadStorageService.currentTabIndex === index
-                        readonly property bool isHovered: tabMouseArea.containsMouse && !closeMouseArea.containsMouse
+                        readonly property bool isHovered: tabMouseArea.containsMouse && !tabCloseButton.hovered
                         readonly property bool editing: root.editingIndex === index
                         readonly property real tabWidth: tabRow.dynamicTabWidth
                         property bool longPressing: false
@@ -111,7 +112,7 @@ Column {
                         }
 
                         width: tabWidth
-                        height: 32
+                        height: Theme.buttonHeightXS
                         z: dragging ? 100 : 0
 
                         transform: Translate {
@@ -146,11 +147,17 @@ Column {
                                 border.color: dragging ? Theme.primary : Theme.outlineMedium
                                 clip: true
 
+                                DRipple {
+                                    id: tabRipple
+                                    cornerRadius: tabRect.radius
+                                    rippleColor: isActive ? Theme.onSelectedContainer : Theme.surfaceText
+                                }
+
                                 Row {
                                     id: tabContent
                                     anchors.fill: parent
                                     anchors.leftMargin: Theme.spacingM
-                                    anchors.rightMargin: Theme.spacingM
+                                    anchors.rightMargin: Theme.spacingXS
                                     spacing: Theme.spacingXS
 
                                     StyledText {
@@ -213,45 +220,32 @@ Column {
                                             }
                                         }
 
-                                        onVisibleChanged: {
+                                        function armRenameFocus() {
                                             if (!visible)
                                                 return;
                                             text = modelData.title || "Untitled";
                                             renameFocusTimer.restart();
                                         }
+
+                                        Component.onCompleted: armRenameFocus()
+                                        onVisibleChanged: armRenameFocus()
                                     }
 
-                                    Rectangle {
+                                    DActionButton {
                                         id: tabCloseButton
-                                        Accessible.role: Accessible.Button
                                         Accessible.name: I18n.tr("Close")
-                                        width: 20
-                                        height: 20
-                                        radius: Theme.cornerRadius
-                                        color: closeMouseArea.containsMouse ? Theme.surfaceTextHover : Theme.withAlpha(Theme.surfaceTextHover, 0)
+                                        buttonSize: Theme.iconSize
+                                        iconName: "close"
+                                        iconSize: Theme.iconSizeSmall
+                                        iconColor: Theme.surfaceTextMedium
                                         visible: !delegateItem.editing
                                         anchors.verticalCenter: parent.verticalCenter
-
-                                        DIcon {
-                                            name: "close"
-                                            size: 14
-                                            color: Theme.surfaceTextMedium
-                                            anchors.centerIn: parent
-                                        }
-
-                                        MouseArea {
-                                            id: closeMouseArea
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            z: 100
-
-                                            onClicked: root.tabClosed(index)
-                                        }
+                                        onClicked: root.tabClosed(index)
                                     }
                                 }
 
                                 Behavior on color {
+                                    enabled: !root.suppressShiftAnimation
                                     ColorAnimation {
                                         duration: Theme.expressiveDurations.expressiveFastEffects
                                         easing.type: Easing.BezierSpline
@@ -259,6 +253,16 @@ Column {
                                     }
                                 }
                             }
+                        }
+
+                        function resetDragState() {
+                            delegateItem.longPressing = false;
+                            delegateItem.dragging = false;
+                            delegateItem.dragAxisOffset = 0;
+                            delegateItem.targetIndex = -1;
+                            delegateItem.originalIndex = -1;
+                            root.draggedIndex = -1;
+                            root.dropTargetIndex = -1;
                         }
 
                         MouseArea {
@@ -271,19 +275,30 @@ Column {
                             acceptedButtons: Qt.LeftButton
 
                             onDoubleClicked: {
-                                root.tabSwitched(index);
+                                if (index !== NotepadStorageService.currentTabIndex)
+                                    root.tabSwitched(index);
                                 root.editingIndex = index;
                             }
 
                             onPressed: mouse => {
-                                if (mouse.button === Qt.LeftButton && NotepadStorageService.tabs.length > 1) {
+                                if (mouse.button !== Qt.LeftButton)
+                                    return;
+                                tabRipple.trigger(mouse.x, mouse.y, true);
+                                if (NotepadStorageService.tabs.length > 1) {
                                     delegateItem.dragStartPos = Qt.point(mouse.x, mouse.y);
                                     longPressTimer.start();
                                 }
                             }
 
+                            onCanceled: {
+                                longPressTimer.stop();
+                                tabRipple.release();
+                                delegateItem.resetDragState();
+                            }
+
                             onReleased: mouse => {
                                 longPressTimer.stop();
+                                tabRipple.release();
                                 var wasDragging = delegateItem.dragging;
                                 var didReorder = wasDragging && delegateItem.targetIndex >= 0 && delegateItem.targetIndex !== delegateItem.originalIndex;
 
@@ -292,13 +307,7 @@ Column {
                                     NotepadStorageService.reorderTab(delegateItem.originalIndex, delegateItem.targetIndex);
                                 }
 
-                                delegateItem.longPressing = false;
-                                delegateItem.dragging = false;
-                                delegateItem.dragAxisOffset = 0;
-                                delegateItem.targetIndex = -1;
-                                delegateItem.originalIndex = -1;
-                                root.draggedIndex = -1;
-                                root.dropTargetIndex = -1;
+                                delegateItem.resetDragState();
                                 if (didReorder) {
                                     Qt.callLater(() => {
                                         root.suppressShiftAnimation = false;
@@ -352,11 +361,10 @@ Column {
 
         DActionButton {
             id: newTabButton
-            width: 32
-            height: 32
+            buttonSize: Theme.buttonHeightXS
             iconName: "add"
             tooltipText: I18n.tr("New tab")
-            iconSize: Theme.iconSize - 4
+            iconSize: Theme.iconSizeMedium
             iconColor: Theme.surfaceText
             onClicked: root.newTabRequested()
         }
