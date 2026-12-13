@@ -130,7 +130,7 @@ func brewUpgradeArgv(bin string, opts UpgradeOptions) []string {
 	}
 	base := len(argv)
 	for _, p := range opts.Targets {
-		if p.Backend == "homebrew" && safePkgName.MatchString(p.Name) {
+		if p.Backend == "homebrew" && safePkgName().MatchString(p.Name) {
 			argv = append(argv, p.Name)
 		}
 	}

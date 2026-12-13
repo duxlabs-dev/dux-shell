@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -13,6 +12,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/config"
 	"github.com/duxlabs-dev/dux-shell/core/internal/keybinds"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
 
@@ -102,11 +102,11 @@ func (h *HyprlandProvider) convertSection(section *HyprlandSection, subcategory 
 	}
 }
 
-var luaFunctionActionPattern = regexp.MustCompile(`^(function\s*\(|[A-Za-z_][A-Za-z0-9_.]*$)`)
+var luaFunctionActionPattern = lazyregexp.New(`^(function\s*\(|[A-Za-z_][A-Za-z0-9_.]*$)`)
 
 // A function or named-function action says nothing about what it does; its description does.
 func (h *HyprlandProvider) categorizeBind(kb *HyprlandKeyBinding) string {
-	if kb.Params != "" || !luaFunctionActionPattern.MatchString(kb.Dispatcher) {
+	if kb.Params != "" || !luaFunctionActionPattern().MatchString(kb.Dispatcher) {
 		return h.categorizeByDispatcher(kb.Dispatcher)
 	}
 	if _, known := luaActionStringFromHyprlangAction(kb.Dispatcher); known {
@@ -307,11 +307,11 @@ func (h *HyprlandProvider) validateAction(action string) error {
 	return nil
 }
 
-var luaExprActionPattern = regexp.MustCompile(`^(function\s*\(|hl\.)`)
+var luaExprActionPattern = lazyregexp.New(`^(function\s*\(|hl\.)`)
 
 // The balance check keeps malformed input from corrupting the generated file.
 func isRawLuaActionText(action string) bool {
-	if !luaExprActionPattern.MatchString(action) {
+	if !luaExprActionPattern().MatchString(action) {
 		return false
 	}
 	depth := 0

@@ -7,18 +7,18 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 
 	"github.com/duxlabs-dev/dux-go/atomicfile"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 )
 
 // buildKeyVersion changes whenever ownKey's inputs change, so no earlier key can match.
 const buildKeyVersion = 2
 
-var fingerprintHex = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var fingerprintHex = lazyregexp.New(`^[0-9a-f]{64}$`)
 
 // executableState covers DMS and its linked dux-icons engine.
 var executableState = sync.OnceValue(func() string {
@@ -57,7 +57,7 @@ func (o *Options) ownKey() string {
 
 // builtKey is the key of a build that took own and reported fingerprint, or "" when either is missing.
 func builtKey(own, fingerprint string) string {
-	if own == "" || !fingerprintHex.MatchString(fingerprint) {
+	if own == "" || !fingerprintHex().MatchString(fingerprint) {
 		return ""
 	}
 	return own + "-" + fingerprint

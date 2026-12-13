@@ -247,6 +247,9 @@ var LOCAL_SPEC = {
     recentColors: {
         def: []
     },
+    recentWallpapers: {
+        def: []
+    },
     showThirdPartyPlugins: {
         def: false
     },
@@ -331,6 +334,9 @@ var LOCAL_SPEC = {
     },
     activeConfigProfile: {
         def: ""
+    },
+    configProfileOrder: {
+        def: []
     },
     activeDisplayProfile: {
         def: {}

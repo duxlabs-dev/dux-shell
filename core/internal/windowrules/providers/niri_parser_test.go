@@ -163,6 +163,12 @@ func TestFormatSizeProperty(t *testing.T) {
 			want:     "    default-window-height { proportion 0.5; }",
 		},
 		{
+			name:     "whole proportion",
+			propName: "default-window-height",
+			value:    "proportion 1",
+			want:     "    default-window-height { proportion 1.0; }",
+		},
+		{
 			name:     "invalid format",
 			propName: "default-column-width",
 			value:    "invalid",

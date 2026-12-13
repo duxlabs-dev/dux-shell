@@ -6,12 +6,12 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-go/dbusutil"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -490,7 +490,7 @@ func activeScheduler(list string) string {
 	return ""
 }
 
-var ataPortRe = regexp.MustCompile(`^ata(\d+)$`)
+var ataPortRe = lazyregexp.New(`^ata(\d+)$`)
 
 // sataLink formats the negotiated SATA speed of a disk, e.g. "SATA 6.0 Gbps". The disk's device path runs through
 // its ataN port, whose first link holds the speed. Empty for anything that is not on an ATA port.
@@ -500,7 +500,7 @@ func sataLink(name string) string {
 		return ""
 	}
 	for _, part := range strings.Split(target, string(filepath.Separator)) {
-		m := ataPortRe.FindStringSubmatch(part)
+		m := ataPortRe().FindStringSubmatch(part)
 		if m == nil {
 			continue
 		}
@@ -512,27 +512,27 @@ func sataLink(name string) string {
 	return ""
 }
 
-var nvmeNameRe = regexp.MustCompile(`^nvme(\d+)(?:c(\d+))?n\d+$`)
+var nvmeNameRe = lazyregexp.New(`^nvme(\d+)(?:c(\d+))?n\d+$`)
 
-var nvmeCtrlRe = regexp.MustCompile(`^nvme\d+$`)
+var nvmeCtrlRe = lazyregexp.New(`^nvme\d+$`)
 
 // nvmeController maps a block name to its controller. In nvmeXcYnZ, Y is the
 // controller. In nvmeXnZ, X is the subsystem instance, so resolve through sysfs.
 func nvmeController(name string) string {
-	m := nvmeNameRe.FindStringSubmatch(name)
+	m := nvmeNameRe().FindStringSubmatch(name)
 	if m == nil {
 		return ""
 	}
 	if m[2] != "" {
 		return "nvme" + m[2]
 	}
-	if t, err := os.Readlink(filepath.Join(sysBlock, name, "device")); err == nil && nvmeCtrlRe.MatchString(filepath.Base(t)) {
+	if t, err := os.Readlink(filepath.Join(sysBlock, name, "device")); err == nil && nvmeCtrlRe().MatchString(filepath.Base(t)) {
 		return filepath.Base(t)
 	}
 	// Multipath head: the device link points at the subsystem; use its first controller.
 	ents, _ := os.ReadDir(filepath.Join(sysClassNVMeSub, "nvme-subsys"+m[1]))
 	for _, e := range ents {
-		if nvmeCtrlRe.MatchString(e.Name()) {
+		if nvmeCtrlRe().MatchString(e.Name()) {
 			return e.Name()
 		}
 	}

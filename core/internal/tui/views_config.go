@@ -194,7 +194,7 @@ func (m Model) configReplacementNote() string {
 		if mangoconf.IsTOML(configInfo.Path) {
 			carry = " Binds and rules in config.toml are not carried over; they stay in its backup."
 		}
-		if m.useSystemdConfig() && mangoconf.SessionTargetInstalled() {
+		if m.useSystemdConfig() && m.mangoSessionTarget {
 			return "Replacing Mango writes the DMS Mango template and starts the user systemd dms service with mango-session.target." + carry
 		}
 		return "Replacing Mango writes the DMS Mango template and starts DMS from Mango with exec_once." + carry
@@ -243,6 +243,8 @@ func (m Model) applyConfigCheck(result configCheckResult) (tea.Model, tea.Cmd) {
 	}
 
 	m.existingConfigs = result.configs
+	// Probed once here: the views render many times a second and the probe can fork systemctl.
+	m.mangoSessionTarget = mangoconf.SessionTargetInstalled()
 
 	hasExisting := false
 	for i, cfg := range result.configs {

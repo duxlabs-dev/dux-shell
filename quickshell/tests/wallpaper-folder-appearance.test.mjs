@@ -40,6 +40,7 @@ function session(state = {}) {
         wallpaperPathDark: "",
         wallpaperCyclingFolderPath: "",
         wallpaperFolders: [],
+        recentWallpapers: [],
         Qt: { callLater() {} },
         WallpaperLibraryService: { listedPath: p => p },
         setLightMode(light, skip) {
@@ -69,6 +70,7 @@ function session(state = {}) {
         }
     }, state));
     vm.runInContext(extractFunction(sessionSource, "applyWallpaperPick"), context);
+    vm.runInContext(extractFunction(sessionSource, "addRecentWallpaper"), context);
     return { context, modeCalls };
 }
 
@@ -155,4 +157,33 @@ test("applyWallpaperPick auto-switches light/dark mode via Theme.setLightMode un
     s3.context.applyWallpaperPick("", "/walls/light/day.jpg");
     assert.equal(s3.context.wallpaperPath, "/walls/light/day.jpg");
     assert.deepEqual(s3.modeCalls, []);
+});
+
+test("applyWallpaperPick keeps the last ten picks newest first without duplicates or colors", () => {
+    const s = session();
+    for (let i = 0; i < 12; i++)
+        s.context.applyWallpaperPick("", `/walls/${i}.jpg`);
+    s.context.applyWallpaperPick("", "/walls/5.jpg");
+    s.context.addRecentWallpaper("#336699");
+    s.context.addRecentWallpaper("");
+    assert.deepEqual(Array.from(s.context.recentWallpapers), ["/walls/5.jpg", "/walls/11.jpg", "/walls/10.jpg", "/walls/9.jpg", "/walls/8.jpg", "/walls/7.jpg", "/walls/6.jpg", "/walls/4.jpg", "/walls/3.jpg", "/walls/2.jpg"]);
+});
+
+test("materialWallpaperEntry reads per-display inheritance from the target mode's map", () => {
+    const context = vm.createContext({
+        MaterialWallpaper: loadScript(new URL("../DCommon/Common/MaterialWallpaper.js", import.meta.url)),
+        Quickshell: { screens: [] },
+        monitorWallpapers: { "DP-1": "" },
+        monitorWallpapersDark: { "DP-1": "" },
+        monitorWallpapersLight: {},
+        materialWallpapers: {
+            "": { light: { preset: "global-light" }, dark: { preset: "global-dark" } },
+            "DP-1": { light: { preset: "unused-light" }, dark: { preset: "dp1-dark" } }
+        }
+    });
+    for (const name of ["_screenByName", "_findMonitorValue", "materialWallpaperEntry"])
+        vm.runInContext(extractFunction(sessionSource, name), context);
+    const target = { screen: "DP-1", key: "DP-1", separate: true, perMonitor: true };
+    assert.equal(context.materialWallpaperEntry(Object.assign({ light: true }, target)).preset, "global-light");
+    assert.equal(context.materialWallpaperEntry(Object.assign({ light: false }, target)).preset, "dp1-dark");
 });

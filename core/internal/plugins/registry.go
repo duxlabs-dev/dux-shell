@@ -158,7 +158,7 @@ func (g *realGitClient) CurrentRevision(path string) (string, error) {
 }
 
 func (g *realGitClient) CheckoutRevision(path string, revision string) error {
-	if !gitCommitPattern.MatchString(revision) {
+	if !gitCommitPattern().MatchString(revision) {
 		return fmt.Errorf("invalid git revision %q", revision)
 	}
 

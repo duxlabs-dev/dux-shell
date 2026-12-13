@@ -5,9 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
-	"regexp"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/notify"
 )
@@ -18,12 +18,12 @@ func init() {
 
 // [ebuild     U  ] sys-apps/util-linux-2.40.4::gentoo [2.40.2::gentoo] USE="..."
 var (
-	portageUpdateLine = regexp.MustCompile(`^\s*\[(ebuild|binary)\b[^\]]*\]\s+([^\s/]+)/([^\s\[\]]+?)::([^\s\[\]]+)(?:\s+\[\s*([^\s\]]+?)(?:::[^\s\]]+)?\])?`)
-	ansiRegexp        = regexp.MustCompile(`\x1B\[[0-9;?]*[ -/]*[@-~]`)
+	portageUpdateLine = lazyregexp.New(`^\s*\[(ebuild|binary)\b[^\]]*\]\s+([^\s/]+)/([^\s\[\]]+?)::([^\s\[\]]+)(?:\s+\[\s*([^\s\]]+?)(?:::[^\s\]]+)?\])?`)
+	ansiRegexp        = lazyregexp.New(`\x1B\[[0-9;?]*[ -/]*[@-~]`)
 )
 
 func stripANSI(s string) string {
-	return ansiRegexp.ReplaceAllString(s, "")
+	return ansiRegexp().ReplaceAllString(s, "")
 }
 
 type portageBackend struct{}
@@ -226,7 +226,7 @@ func parsePortageUpdates(text, backendID string) []Package {
 			continue
 		}
 		line = stripANSI(line)
-		m := portageUpdateLine.FindStringSubmatch(line)
+		m := portageUpdateLine().FindStringSubmatch(line)
 		if m == nil {
 			continue
 		}

@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/configfrag"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/luaconfig"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/duxlabs-dev/dux-shell/core/internal/windowrules"
@@ -218,7 +218,7 @@ func (p *HyprlandWritableProvider) ReorderRules(ids []string) error {
 	return windowrules.Reorder(p, ids)
 }
 
-var dmsRuleLuaHDRRegex = regexp.MustCompile(`^\s*--\s*DMS-RULE:\s*id=([^,]+),\s*name=(.*)$`)
+var dmsRuleLuaHDRRegex = lazyregexp.New(`^\s*--\s*DMS-RULE:\s*id=([^,]+),\s*name=(.*)$`)
 
 // 0.57 raised the per-rule cap from 20 to 100.
 func hyprlandMaxRounding() int {
@@ -439,7 +439,7 @@ func (p *HyprlandWritableProvider) loadDMSRulesFromLua(data []byte, rulesPath st
 	for li := 0; li < len(lines); {
 		trimmed := strings.TrimSpace(lines[li])
 		if strings.HasPrefix(trimmed, "--") {
-			if m := dmsRuleLuaHDRRegex.FindStringSubmatch(trimmed); m != nil {
+			if m := dmsRuleLuaHDRRegex().FindStringSubmatch(trimmed); m != nil {
 				curID, curName = m[1], m[2]
 				li++
 				continue

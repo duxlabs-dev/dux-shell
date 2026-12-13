@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/plugins"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server"
@@ -239,7 +240,7 @@ func formatVersion(version string) string {
 	return fmt.Sprintf("dms %s", version)
 }
 
-var baseVersionRe = regexp.MustCompile(`^([\d.]+)`)
+var baseVersionRe = lazyregexp.New(`^([\d.]+)`)
 
 // Installed UI trees, for builds without an embedded UI.
 var shellVersionPaths = []string{
@@ -267,7 +268,7 @@ func getBaseVersion() string {
 }
 
 func parseBaseVersion(raw string) string {
-	matches := baseVersionRe.FindStringSubmatch(strings.TrimPrefix(strings.TrimSpace(raw), "v"))
+	matches := baseVersionRe().FindStringSubmatch(strings.TrimPrefix(strings.TrimSpace(raw), "v"))
 	if matches == nil {
 		return ""
 	}

@@ -3,12 +3,12 @@ package matugen
 import (
 	"encoding/json"
 	"fmt"
-	"regexp"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-go/material/color"
 	"github.com/duxlabs-dev/dux-go/material/dynamic"
 	"github.com/duxlabs-dev/dux-go/material/palettes"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 )
 
 // Palette spec versions. Spec2021 is matugen's own output and the historical
@@ -23,13 +23,13 @@ const (
 	SpecDMS  = "dms"
 )
 
-var hexColorPattern = regexp.MustCompile(`^#?[0-9a-fA-F]{6}$`)
+var hexColorPattern = lazyregexp.New(`^#?[0-9a-fA-F]{6}$`)
 
 // NormalizeHexColor returns "#rrggbb" or an error. matugen and the shell both
 // compare generated colors as strings, so casing must not vary between runs.
 func NormalizeHexColor(value string) (string, error) {
 	value = strings.TrimSpace(value)
-	if !hexColorPattern.MatchString(value) {
+	if !hexColorPattern().MatchString(value) {
 		return "", fmt.Errorf("invalid hex color %q", value)
 	}
 	return "#" + strings.ToLower(strings.TrimPrefix(value, "#")), nil

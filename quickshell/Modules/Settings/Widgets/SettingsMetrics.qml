@@ -9,6 +9,7 @@ DSettings.SettingsTokens {
     readonly property real compactBreakpoint: 700
     readonly property real splitBreakpoint: sidebarWidth + windowMinWidth
     readonly property real mediaMaxWidth: 720
+    readonly property real lockPreviewMaxWidth: 1080
     readonly property real windowWidth: 1100
     readonly property real windowHeight: 940
     readonly property real windowMinWidth: 500
@@ -35,8 +36,10 @@ DSettings.SettingsTokens {
     readonly property real wallpaperThumbRatio: 10 / 16
     readonly property int wallpaperThumbCache: 1024
     readonly property int wallpaperGridColumns: 5
-    readonly property real wallpaperHeroStackWidth: 520
-    readonly property real wallpaperHeroSplit: 0.5
+    readonly property real wallpaperHeroLockShare: 0.3
+    readonly property int wallpaperStripColumns: 4
+    readonly property real wallpaperStripTileMinWidth: 110
+    readonly property int wallpaperPoolRows: 2
     readonly property real bannerTextMinWidth: 100
     readonly property real fontMenuExtraWidth: 100
     readonly property real swatchTileMinWidth: 96
@@ -45,7 +48,20 @@ DSettings.SettingsTokens {
     readonly property real noteMaxHeight: 160
     // On light surfaces the rows are the white cards, so the pane stays at the host tone, the sidebar recesses under it and controls step down to chips
     readonly property color sidebarColor: Theme.lightSurfaces ? Theme.foregroundColor(Theme.hostRecessSurface, true) : "transparent"
-    readonly property color paneColor: Theme.lightSurfaces ? "transparent" : Theme.floatingWindowNestedSurface
+    // Pure black keeps the window itself on the black host
+    readonly property color paneColor: Theme.lightSurfaces || Theme.pureBlackSurfaces ? "transparent" : Theme.floatingWindowNestedSurface
+    readonly property bool sidebarTwoTone: SettingsData.settingsWindowSidebarTone === "two"
+    // One tone runs the pane surface under the sidebar too
+    readonly property color windowSidebarColor: sidebarTwoTone ? sidebarColor : paneColor
+    readonly property color windowPaneColor: paneColor
+    readonly property real windowGripWidth: Theme.spacingXL + Theme.spacingS
+    readonly property real windowGripActiveWidth: Theme.spacingXL * 2
+    readonly property real windowGripThickness: Theme.spacingXS
+    readonly property real windowGripHitWidth: windowGripActiveWidth * 3
+    readonly property real windowGripHitHeight: paneMargin
+    readonly property real windowLayoutTileMinWidth: 150
+    readonly property real windowLayoutPreviewRatio: 0.4
+    readonly property real windowLayoutPreviewSplit: 0.3
     readonly property color sidebarRowColor: rowColor
     readonly property color selectedRowColor: Theme.selectedContainer
     readonly property int transitionDuration: Theme.expressiveDurations.expressiveFastSpatial

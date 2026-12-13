@@ -44,4 +44,4 @@ DMS is an open-source desktop shell for Wayland compositors on linux, built to w
 
 ## Commit Messages
 
-`area: short lowercase explanation`, for example `network: report wifi state from the associated adapter`. Description only if required, in simple language.
+`area: short lowercase explanation`, for example `network: report wifi state from the associated adapter`. [Conventional Commits](https://www.conventionalcommits.org) with the area as scope also works, for example `fix(network): report wifi state from the associated adapter`. Description only if required, in simple language.

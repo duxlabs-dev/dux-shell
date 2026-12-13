@@ -16,12 +16,12 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
 
@@ -98,11 +98,11 @@ var builtinWidgets = []string{"desktopClock", "systemMonitor", "lockDate", "lock
 var widgetInstanceKeys = []string{"desktopWidgetInstances", "lockScreenWidgetInstances"}
 
 var (
-	idRe            = regexp.MustCompile(`^[\w-]+$`)
-	wallpaperNameRe = regexp.MustCompile(`^[\w][\w.-]*$`)
-	unsafeCharRe    = regexp.MustCompile(`[^\w.-]`)
-	hashPrefixRe    = regexp.MustCompile(`^[0-9a-f]{12}-`)
-	stagingRe       = regexp.MustCompile(`^\.import-\d+$`)
+	idRe            = lazyregexp.New(`^[\w-]+$`)
+	wallpaperNameRe = lazyregexp.New(`^[\w][\w.-]*$`)
+	unsafeCharRe    = lazyregexp.New(`[^\w.-]`)
+	hashPrefixRe    = lazyregexp.New(`^[0-9a-f]{12}-`)
+	stagingRe       = lazyregexp.New(`^\.import-\d+$`)
 	imageExts       = []string{".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp", ".jxl", ".avif", ".heif", ".exr", ".svg"}
 	videoExts       = []string{".mp4", ".webm", ".mkv", ".mov"}
 )
@@ -120,8 +120,13 @@ func WallpaperDir() string {
 	return filepath.Join(utils.XDGDataHome(), "dms", "wallpapers")
 }
 
-// List returns the profiles in dir ordered like the shell: by created, then id.
-func List(dir string) ([]Summary, error) {
+func SessionFile() string {
+	return filepath.Join(utils.XDGStateHome(), "dms", "session.json")
+}
+
+// List returns the profiles in dir ordered like the shell: the ids in the session
+// file's configProfileOrder first, then the rest by created, then id.
+func List(dir, sessionFile string) ([]Summary, error) {
 	entries, err := os.ReadDir(dir)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
@@ -135,7 +140,7 @@ func List(dir string) ([]Summary, error) {
 	}
 	var items []item
 	for _, e := range entries {
-		if !e.IsDir() || !idRe.MatchString(e.Name()) {
+		if !e.IsDir() || !idRe().MatchString(e.Name()) {
 			continue
 		}
 		b, err := os.ReadFile(filepath.Join(dir, e.Name(), profileFile))
@@ -151,7 +156,23 @@ func List(dir string) ([]Summary, error) {
 		}
 		items = append(items, item{Summary{e.Name(), p.Name}, p.Created})
 	}
+	rank := map[string]int{}
+	for _, id := range savedOrder(sessionFile) {
+		if _, ok := rank[id]; !ok {
+			rank[id] = len(rank)
+		}
+	}
 	slices.SortStableFunc(items, func(a, b item) int {
+		ra, okA := rank[a.ID]
+		rb, okB := rank[b.ID]
+		switch {
+		case okA && okB:
+			return cmp.Compare(ra, rb)
+		case okA:
+			return -1
+		case okB:
+			return 1
+		}
 		return cmp.Or(cmp.Compare(a.created, b.created), strings.Compare(a.ID, b.ID))
 	})
 	out := make([]Summary, len(items))
@@ -161,9 +182,29 @@ func List(dir string) ([]Summary, error) {
 	return out, nil
 }
 
+func savedOrder(sessionFile string) []string {
+	b, err := os.ReadFile(sessionFile)
+	if err != nil {
+		return nil
+	}
+	var s struct {
+		Order []any `json:"configProfileOrder"`
+	}
+	if json.Unmarshal(b, &s) != nil {
+		return nil
+	}
+	var ids []string
+	for _, v := range s.Order {
+		if id, ok := v.(string); ok {
+			ids = append(ids, id)
+		}
+	}
+	return ids
+}
+
 // Export returns the paths it couldn't bundle as warnings; they stay unchanged in the profile.
 func Export(dir, id, out string) (warnings []string, err error) {
-	if !idRe.MatchString(id) {
+	if !idRe().MatchString(id) {
 		return nil, fmt.Errorf("invalid profile id %q", id)
 	}
 	profDir := filepath.Join(dir, id)
@@ -287,7 +328,7 @@ func bundleName(value string) (name string, size int64, reason string) {
 	if err != nil {
 		return "", 0, "file not readable"
 	}
-	base := unsafeCharRe.ReplaceAllString(filepath.Base(value), "_")
+	base := unsafeCharRe().ReplaceAllString(filepath.Base(value), "_")
 	if limit := 255 - 13; len(base) > limit {
 		ext := filepath.Ext(base)
 		base = base[:limit-len(ext)] + ext
@@ -328,6 +369,8 @@ func Import(dir, wallpaperDir, archive string) (id string, err error) {
 		return "", fmt.Errorf("invalid profile archive: %w", err)
 	}
 
+	stripUnshared(profile)
+
 	used := map[string]string{}
 	err = rewriteFileKeys(profile, func(key, value string) (string, error) {
 		if !strings.HasPrefix(value, wallpaperPart) {
@@ -342,8 +385,6 @@ func Import(dir, wallpaperDir, archive string) (id string, err error) {
 	if err != nil {
 		return "", err
 	}
-
-	stripUnshared(profile)
 
 	thumb, _ := profile["thumbnail"].(string)
 	if _, ok := contents.previews[thumb]; !ok {
@@ -382,7 +423,7 @@ func Import(dir, wallpaperDir, archive string) (id string, err error) {
 func removeStaleStaging(dir string) {
 	entries, _ := os.ReadDir(dir)
 	for _, e := range entries {
-		if !e.IsDir() || !stagingRe.MatchString(e.Name()) {
+		if !e.IsDir() || !stagingRe().MatchString(e.Name()) {
 			continue
 		}
 		if info, err := e.Info(); err == nil && time.Since(info.ModTime()) > 10*time.Minute {
@@ -396,6 +437,18 @@ func stripUnshared(p map[string]any) {
 	stripPlugins(p)
 	for _, key := range blankedKeys {
 		blankKey(p["settings"], key)
+	}
+	stripModeWallpapers(p)
+}
+
+// The light and dark wallpaper slots are unused while per-mode wallpapers are off.
+func stripModeWallpapers(p map[string]any) {
+	session, _ := p["session"].(map[string]any)
+	if on, _ := session["perModeWallpaper"].(bool); on {
+		return
+	}
+	for _, key := range []string{"wallpaperPathLight", "wallpaperPathDark", "monitorWallpapersLight", "monitorWallpapersDark"} {
+		delete(session, key)
 	}
 }
 
@@ -509,7 +562,7 @@ func unpack(archive string, root *os.Root) (*archiveContents, error) {
 			if err != nil {
 				return nil, fmt.Errorf("%s: %w", h.Name, err)
 			}
-			base := hashPrefixRe.ReplaceAllString(strings.TrimPrefix(h.Name, wallpaperPart), "")
+			base := hashPrefixRe().ReplaceAllString(strings.TrimPrefix(h.Name, wallpaperPart), "")
 			c.wallpapers[h.Name] = sum[:12] + "-" + base
 			budget -= n
 		default:
@@ -782,7 +835,7 @@ func hashFile(file string) (string, error) {
 
 func isWallpaperName(name string) bool {
 	base, ok := strings.CutPrefix(name, wallpaperPart)
-	return ok && wallpaperNameRe.MatchString(base) && (hasExt(base, imageExts) || hasExt(base, videoExts))
+	return ok && wallpaperNameRe().MatchString(base) && (hasExt(base, imageExts) || hasExt(base, videoExts))
 }
 
 func isPreviewName(name string) bool {

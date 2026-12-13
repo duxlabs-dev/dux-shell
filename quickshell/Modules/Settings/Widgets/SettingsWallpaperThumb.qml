@@ -17,19 +17,23 @@ Rectangle {
     property var materialComposition: null
     property bool allowColor: true
     property bool clearable: path !== ""
-    property bool showFileName: true
     property string fillModeName: ""
     property real blur: 0
     property real blurMax: 0
     // Set to make a body click emit activated() instead of browse(); the icon joins the hover actions.
     property string activateIcon: ""
     property string activateText: ""
+    // false shows the picture only: no actions, no click target, no Tab stop.
+    property bool interactive: true
+    property bool showFocusRing: true
     default property alias overlay: overlayLayer.data
 
     readonly property bool isColor: path.startsWith("#")
     readonly property bool isImage: path !== "" && !isColor
     readonly property bool isMaterial: showMaterial && path === ""
     readonly property string fileName: path !== "" ? path.split("/").pop() : (showMaterial ? I18n.tr("Material", "wallpaper type") : emptyText)
+    readonly property bool keyboardInside: activeFocus || activateButton.activeFocus || browseButton.activeFocus || colorButton.activeFocus || clearButton.activeFocus
+    readonly property bool actionsShown: interactive && (hoverArea.containsMouse || keyboardInside)
 
     signal browse
     signal pickColor
@@ -39,6 +43,22 @@ Rectangle {
     height: width * SettingsMetrics.wallpaperThumbRatio
     radius: Theme.cornerRadiusM
     color: isColor ? path : SettingsMetrics.controlColor
+    activeFocusOnTab: interactive
+    Accessible.role: interactive ? Accessible.Button : Accessible.Graphic
+    Accessible.name: activateIcon !== "" ? activateText : fileName
+    Accessible.onPressAction: activate()
+    Keys.onSpacePressed: activate()
+    Keys.onReturnPressed: activate()
+    Keys.onEnterPressed: activate()
+
+    function activate() {
+        if (!interactive)
+            return;
+        if (activateIcon !== "")
+            activated();
+        else
+            browse();
+    }
 
     ClippingRectangle {
         anchors.fill: parent
@@ -99,6 +119,7 @@ Rectangle {
             sourceSize: Qt.size(imageLoader.width * Screen.devicePixelRatio, imageLoader.height * Screen.devicePixelRatio)
             fillMode: Theme.getFillMode(root.fillModeName)
             asynchronous: true
+            retainWhileLoading: true
         }
     }
 
@@ -112,14 +133,16 @@ Rectangle {
 
     MouseArea {
         anchors.fill: parent
-        onClicked: root.activateIcon !== "" ? root.activated() : root.browse()
+        enabled: root.interactive
+        onClicked: root.activate()
     }
 
     Rectangle {
         anchors.fill: parent
         radius: root.radius
         color: Theme.withAlpha(Theme.scrimColor, Theme.scrimAlpha)
-        opacity: hoverArea.containsMouse ? 1 : 0
+        // Focus on the thumb reveals the actions, so Tab can reach them.
+        opacity: root.actionsShown ? 1 : 0
         visible: opacity > 0
 
         Behavior on opacity {
@@ -135,6 +158,7 @@ Rectangle {
             spacing: Theme.spacingS
 
             DActionButton {
+                id: activateButton
                 buttonSize: Theme.iconButtonSize
                 iconName: root.activateIcon
                 iconSize: Theme.iconSizeMedium
@@ -146,6 +170,7 @@ Rectangle {
             }
 
             DActionButton {
+                id: browseButton
                 buttonSize: Theme.iconButtonSize
                 iconName: "folder_open"
                 iconSize: Theme.iconSizeMedium
@@ -156,6 +181,7 @@ Rectangle {
             }
 
             DActionButton {
+                id: colorButton
                 buttonSize: Theme.iconButtonSize
                 iconName: "palette"
                 iconSize: Theme.iconSizeMedium
@@ -167,6 +193,7 @@ Rectangle {
             }
 
             DActionButton {
+                id: clearButton
                 buttonSize: Theme.iconButtonSize
                 iconName: "close"
                 iconSize: Theme.iconSizeMedium
@@ -179,42 +206,14 @@ Rectangle {
         }
     }
 
-    Rectangle {
-        id: chip
-
-        anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        anchors.margins: Theme.spacingS
-        // sized from unelided metrics: the elided text's own implicitWidth shrinks with the chip and collapses it
-        width: Math.min(chipMetrics.advanceWidth + Theme.spacingS * 2, parent.width - Theme.spacingS * 2)
-        height: chipText.implicitHeight + Theme.spacingXS * 2
-        radius: Theme.cornerRadiusS
-        color: Theme.withAlpha(Theme.scrimColor, Theme.scrimAlpha)
-        visible: root.showFileName
-
-        TextMetrics {
-            id: chipMetrics
-            font: chipText.font
-            text: root.fileName
-        }
-
-        StyledText {
-            id: chipText
-            anchors.fill: parent
-            anchors.leftMargin: Theme.spacingS
-            anchors.rightMargin: Theme.spacingS
-            text: chipMetrics.text
-            font.pixelSize: Theme.fontSizeSmall
-            color: Theme.contrastLight
-            elide: Text.ElideMiddle
-            maximumLineCount: 1
-            verticalAlignment: Text.AlignVCenter
-        }
+    FocusRing {
+        visible: root.showFocusRing && root.activeFocus
     }
 
     MouseArea {
         id: hoverArea
         anchors.fill: parent
+        enabled: root.interactive
         hoverEnabled: true
         acceptedButtons: Qt.NoButton
         cursorShape: Qt.PointingHandCursor

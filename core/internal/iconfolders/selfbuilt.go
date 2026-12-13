@@ -11,11 +11,11 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 
 	duxicons "github.com/duxlabs-dev/dux-icons"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 )
 
 const (
@@ -29,7 +29,7 @@ const (
 	bareDir   = "bare/apps"
 )
 
-var shapeName = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
+var shapeName = lazyregexp.New(`^[a-z0-9][a-z0-9-]{0,31}$`)
 
 type selfBuiltSession interface {
 	fingerprint() string
@@ -182,7 +182,7 @@ func (o *Options) applySelfBuilt(prev State) (State, error) {
 func boolPtr(v bool) *bool { return &v }
 
 func (o *Options) duxIconsOptions(out string, ramp Ramp) (duxicons.Options, error) {
-	if o.Shape != "" && !shapeName.MatchString(o.Shape) {
+	if o.Shape != "" && !shapeName().MatchString(o.Shape) {
 		return duxicons.Options{}, fmt.Errorf("bad icon shape %q", o.Shape)
 	}
 	label := selfBuiltLabel

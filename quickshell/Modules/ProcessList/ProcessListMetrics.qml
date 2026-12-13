@@ -6,12 +6,28 @@ import qs.Common
 import qs.DCommon.Common as DCommon
 import qs.Services
 import qs.Modules.Settings.Widgets
+import "ProcessColumns.js" as ProcessColumns
 import "ProcessIcons.js" as ProcessIcons
 
 Singleton {
+    function absentTip(id, row) {
+        switch (ProcessColumns.absentReason(id, row)) {
+        case "unmonitored":
+            return I18n.tr("Monitoring off", "GPU monitoring is turned off in settings");
+        case "unknown":
+            return I18n.tr("Unknown", "process network value that could not be measured");
+        case "namespace":
+            return I18n.tr("Separate network", "process runs in its own network namespace, like a container");
+        }
+        return unreadableTip;
+    }
+
+    readonly property string unreadableTip: I18n.tr("Not readable without privileges", "process value that needs root access to read")
+
     readonly property real rowHeight: Theme.buttonHeightXS + Theme.spacingXS
     readonly property color cardColor: SettingsMetrics.rowColor
     readonly property color cardInsetColor: Theme.foregroundColor(Theme.chipSurfaceNested, true)
+    readonly property real headerTintPadding: Theme.spacingS
     readonly property real headerHeight: Theme.buttonHeightXS + Theme.spacingXS
     readonly property real appIconSize: Theme.iconSizeMedium
     readonly property real expanderWidth: Theme.spacingM
@@ -282,6 +298,28 @@ Singleton {
         return icon;
     }
 
+    FontMetrics {
+        id: headerMetrics
+        font.pixelSize: Theme.fontSizeSmall
+        font.weight: Theme.fontWeightMedium
+        font.family: DCommon.Style.fontFor("ui")
+    }
+
+    // At least the data width, and room for the header label, the always-reserved sort arrow and the hover tint.
+    readonly property var columnWidths: {
+        const font = headerMetrics.font;
+        const widths = {};
+        for (const c of ProcessColumns.COLUMNS) {
+            const header = Math.ceil(headerMetrics.advanceWidth(columnLabel(c.id))) + Theme.spacingXXS + font.pixelSize + Theme.spacingS + headerTintPadding;
+            widths[c.id] = Math.max(Theme.fontSizeSmall * (c.width ?? 6), header);
+        }
+        return widths;
+    }
+
+    function columnWidth(id) {
+        return columnWidths[id] ?? Theme.fontSizeSmall * 6;
+    }
+
     function columnLabel(id) {
         switch (id) {
         case "cpu":
@@ -298,8 +336,6 @@ Singleton {
             return I18n.tr("Disk read", "disk read rate");
         case "diskWrite":
             return I18n.tr("Disk write", "disk write rate");
-        case "connections":
-            return I18n.tr("Connections", "process column: number of open internet connections");
         case "netRx":
             return I18n.tr("Download", "process column: network download rate");
         case "netTx":

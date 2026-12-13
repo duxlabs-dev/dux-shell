@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -19,6 +18,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/dank16"
 	"github.com/duxlabs-dev/dux-shell/core/internal/iconfolders"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/godbus/dbus/v5"
@@ -1261,11 +1261,11 @@ func execMatugen(args []string) error {
 	return fmt.Errorf("matugen: %w\n%s", runErr, tail)
 }
 
-var ansiEscapeRe = regexp.MustCompile(`\x1b\[[0-9;]*[a-zA-Z]`)
+var ansiEscapeRe = lazyregexp.New(`\x1b\[[0-9;]*[a-zA-Z]`)
 
 func stderrTail(output string, maxLines int) string {
 	var lines []string
-	for _, line := range strings.Split(ansiEscapeRe.ReplaceAllString(output, ""), "\n") {
+	for _, line := range strings.Split(ansiEscapeRe().ReplaceAllString(output, ""), "\n") {
 		if line = strings.TrimSpace(line); line != "" {
 			lines = append(lines, line)
 		}

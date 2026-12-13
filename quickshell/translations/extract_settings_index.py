@@ -101,8 +101,8 @@ CATEGORY_KEYWORDS = {
 TAB_INDEX_MAP = {
     "DateTimeTab.qml": 1,
     "WeatherSettingsTab.qml": 56,
-    "CalendarTab.qml": 94,
-    "IslandClockTab.qml": 95,
+    "CalendarTab.qml": 97,
+    "IslandClockTab.qml": 98,
     "KeybindsTab.qml": 2,
     "DBarTab.qml": 3,
     "WidgetsTab.qml": 22,
@@ -133,6 +133,9 @@ TAB_INDEX_MAP = {
     "PrinterTab.qml": 8,
     "LauncherTab.qml": 9,
     "ThemeColorsTab.qml": 10,
+    "ThemeIconsTab.qml": 94,
+    "ThemeCursorTab.qml": 95,
+    "ThemeFontsTab.qml": 96,
     "ThemeAppsTab.qml": 50,
     "ThemeScheduleTab.qml": 51,
     "WallpaperCyclingTab.qml": 52,
@@ -236,6 +239,9 @@ FILE_PAGE_MAP = {
 
 # The Appearance page's rows stay findable by what the page holds, which its name no longer says
 PAGE_TAGS = {"personalization": "wallpaper colors"}
+
+# Untitled cards that share a page with others, so the page label alone would not tell them apart
+CARD_LABELS = {"materialPresets": "Material"}
 
 TAB_META_DEFAULT = ("Settings", None, None)
 
@@ -557,6 +563,8 @@ def visibility_condition(visible_raw):
         return "pointerCapable"
     if "CompositorService.supportsInputConfig" in visible_raw:
         return "inputCapable"
+    if "CompositorService.supportsCursorConfig" in visible_raw:
+        return "cursorCapable"
     if all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isHyprland", "CompositorService.isMango")):
         return "windowRulesCapable"
     if all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isHyprland")):
@@ -621,6 +629,10 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                 setting_key = setting_key.strip("\"'")
 
             if not setting_key or not re.fullmatch(r"\w+", setting_key):
+                # An unindexed card still hides its rows
+                if component == "SettingsCard":
+                    visible_raw = own_visible(content, match.start(), own_scope(block))
+                    card_conditions.append((match.start(), block_end, visibility_condition(visible_raw) if visible_raw else None))
                 continue
 
             tab_index = file_tab_index
@@ -633,6 +645,8 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                 label = extract_i18n_string(title_raw)
             if not label and text_raw:
                 label = extract_i18n_string(text_raw)
+            if not label and component == "SettingsCard":
+                label = CARD_LABELS.get(setting_key)
             if not label and component == "SettingsCard":
                 page_label = hub_meta.get(file_page) if file_page else tab_meta.get(file_tab_index, TAB_META_DEFAULT)
                 label = page_label[0]

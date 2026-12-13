@@ -16,6 +16,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/config"
 	"github.com/duxlabs-dev/dux-shell/core/internal/deps"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/netfetch"
 	"github.com/duxlabs-dev/dux-shell/core/internal/privesc"
 	"github.com/duxlabs-dev/dux-shell/core/internal/version"
@@ -295,16 +296,16 @@ func (b *BaseDistribution) detectHyprlandGuiutils() deps.Dependency {
 }
 
 var (
-	hyprlandTagRegex     = regexp.MustCompile(`Tag: v?(\d+\.\d+\.\d+)`)
-	hyprlandVersionRegex = regexp.MustCompile(`v?(\d+\.\d+\.\d+)`)
+	hyprlandTagRegex     = lazyregexp.New(`Tag: v?(\d+\.\d+\.\d+)`)
+	hyprlandVersionRegex = lazyregexp.New(`v?(\d+\.\d+\.\d+)`)
 )
 
 // ParseHyprlandVersion prefers the Tag: line because main-branch builds print a stale version first.
 func ParseHyprlandVersion(out string) string {
-	if m := hyprlandTagRegex.FindStringSubmatch(out); m != nil {
+	if m := hyprlandTagRegex().FindStringSubmatch(out); m != nil {
 		return m[1]
 	}
-	if m := hyprlandVersionRegex.FindStringSubmatch(out); m != nil {
+	if m := hyprlandVersionRegex().FindStringSubmatch(out); m != nil {
 		return m[1]
 	}
 	return ""
@@ -599,6 +600,7 @@ func (b *BaseDistribution) EnableDMSService(_ context.Context, wm deps.WindowMan
 		return nil
 	}
 	b.log("dms.service starts with " + unit)
+	config.HookAutostart(wm, b.log)
 	return nil
 }
 

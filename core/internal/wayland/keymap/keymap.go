@@ -1,11 +1,11 @@
 package keymap
 
 import (
-	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-go/wayland/client"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"golang.org/x/sys/unix"
 )
 
@@ -98,10 +98,10 @@ func buildKeysymNames() map[uint32]string {
 }
 
 var (
-	keycodeDefRe = regexp.MustCompile(`<([A-Za-z0-9+_-]+)>\s*=\s*(\d+)`)
-	keySymbolsRe = regexp.MustCompile(`key\s*<([A-Za-z0-9+_-]+)>\s*\{([^}]*)\}`)
-	groupIndexRe = regexp.MustCompile(`\w+\[\d+\]\s*=`)
-	symbolListRe = regexp.MustCompile(`\[([^\]]*)\]`)
+	keycodeDefRe = lazyregexp.New(`<([A-Za-z0-9+_-]+)>\s*=\s*(\d+)`)
+	keySymbolsRe = lazyregexp.New(`key\s*<([A-Za-z0-9+_-]+)>\s*\{([^}]*)\}`)
+	groupIndexRe = lazyregexp.New(`\w+\[\d+\]\s*=`)
+	symbolListRe = lazyregexp.New(`\[([^\]]*)\]`)
 )
 
 // Keymap maps evdev scancodes to their first-group, first-level keysym names.
@@ -138,15 +138,15 @@ func Read(fd int, size uint32) (string, error) {
 
 func Parse(text string) *Keymap {
 	xkbCodes := map[string]uint32{}
-	for _, m := range keycodeDefRe.FindAllStringSubmatch(text, -1) {
+	for _, m := range keycodeDefRe().FindAllStringSubmatch(text, -1) {
 		if code, err := strconv.Atoi(m[2]); err == nil {
 			xkbCodes[m[1]] = uint32(code)
 		}
 	}
 
 	k := &Keymap{symByCode: map[uint32]string{}, codeBySym: map[string]uint32{}, groupSyms: map[uint32][]string{}}
-	for _, m := range keySymbolsRe.FindAllStringSubmatch(text, -1) {
-		groups := symbolListRe.FindAllStringSubmatch(groupIndexRe.ReplaceAllString(m[2], ""), -1)
+	for _, m := range keySymbolsRe().FindAllStringSubmatch(text, -1) {
+		groups := symbolListRe().FindAllStringSubmatch(groupIndexRe().ReplaceAllString(m[2], ""), -1)
 		if len(groups) == 0 {
 			continue
 		}

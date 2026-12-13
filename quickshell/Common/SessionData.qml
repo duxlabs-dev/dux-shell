@@ -312,6 +312,7 @@ Singleton {
     property var hiddenTrayIds: []
     property var trayItemOrder: []
     property var recentColors: []
+    property var recentWallpapers: []
     property bool showThirdPartyPlugins: false
     property bool pluginBrowserInstalledFirst: false
     property bool pluginBrowserHideInstalled: true
@@ -355,6 +356,7 @@ Singleton {
     property var niriOutputSettings: ({})
     property var hyprlandOutputSettings: ({})
     property string activeConfigProfile: ""
+    property var configProfileOrder: []
     property var activeDisplayProfile: ({})
     property var activeDisplayProfileModes: ({})
     property var desktopWidgetGridSettings: ({})
@@ -1048,6 +1050,7 @@ Singleton {
     }
 
     function applyWallpaperPick(screenName, path) {
+        addRecentWallpaper(path);
         if (perMonitorWallpaper && screenName) {
             setMonitorWallpaper(screenName, path);
             setMonitorCyclingFolderPath(screenName, "");
@@ -1131,7 +1134,8 @@ Singleton {
 
     function materialWallpaperEntry(target) {
         const slot = target.separate ? (target.light ? "light" : "dark") : "shared";
-        const inherits = !target.perMonitor || _findMonitorValue(monitorWallpapers, target.screen) === undefined;
+        const monitorMap = target.separate ? (target.light ? monitorWallpapersLight : monitorWallpapersDark) : monitorWallpapers;
+        const inherits = !target.perMonitor || _findMonitorValue(monitorMap, target.screen) === undefined;
         const slots = inherits ? materialWallpapers[""] : _findMonitorValue(materialWallpapers, target.screen);
         const key = inherits ? "" : target.key;
         return MaterialWallpaper.entry({
@@ -1665,6 +1669,12 @@ Singleton {
             recent = recent.slice(0, 5);
         recentColors = recent;
         saveSettings();
+    }
+
+    function addRecentWallpaper(path) {
+        if (!path || path.startsWith("#"))
+            return;
+        recentWallpapers = [path].concat(recentWallpapers.filter(p => p !== path)).slice(0, 10);
     }
 
     function removeRecentColor(color) {
