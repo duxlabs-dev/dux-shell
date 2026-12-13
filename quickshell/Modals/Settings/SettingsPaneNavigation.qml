@@ -122,6 +122,8 @@ FocusScope {
 
         TapHandler {
             acceptedButtons: Qt.BackButton | Qt.ForwardButton
+            // Touch has no buttons, so without this the overlay grabs every tap and rows never see the release
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             gesturePolicy: TapHandler.WithinBounds
             enabled: !root.transientOwnsFocus()
             onTapped: (eventPoint, button) => button === Qt.ForwardButton ? root.parentModal.goForward(false) : root.content.goBack(false)
