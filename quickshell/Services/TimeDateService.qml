@@ -22,6 +22,7 @@ Singleton {
     property var timezones: []
     property int pending: 0
     property string autoAttempt: ""
+    property bool autoFailed: false
     // Location fixes jitter, so a lookup only runs once the rounded coordinates move.
     property string lookupKey: ""
     property string lookupZone: ""
@@ -55,6 +56,7 @@ Singleton {
 
         function onTimezoneAutoChanged() {
             root.autoAttempt = "";
+            root.autoFailed = false;
             root.lookupKey = "";
             root.syncAutoTimezone();
         }
@@ -143,11 +145,21 @@ Singleton {
             if (!response.result || !SessionData.timezoneAuto)
                 return;
             root.updateState(response.result);
+            if (zone === root.timezone)
+                root.autoFailed = false;
             const target = TimezoneAuto.pick(zone, root.timezone, root.autoAttempt);
             if (!target)
                 return;
             root.autoAttempt = target;
-            root.setTimezone(target);
+            DMSService.sendRequest("timedate.setTimezone", {
+                "timezone": target,
+                "interactive": false
+            }, result => {
+                root.autoFailed = !!result.error;
+                if (result.error)
+                    root.log.warn("automatic time zone change failed: " + result.error);
+                root.getState();
+            });
         });
     }
 

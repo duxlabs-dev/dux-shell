@@ -155,7 +155,13 @@ Item {
                     tags: ["time", "timezone", "zone", "automatic", "location", "travel"]
                     settingKey: "timezoneAuto"
                     text: I18n.tr("Set time zone automatically")
-                    description: !SessionData.timezoneAuto ? I18n.tr("Picks the time zone from your location") : root.timezoneLocationSet ? "" : I18n.tr("No location set")
+                    description: {
+                        if (!SessionData.timezoneAuto)
+                            return I18n.tr("Picks the time zone from your location");
+                        if (!root.timezoneLocationSet)
+                            return I18n.tr("No location set");
+                        return TimeDateService.autoFailed ? I18n.tr("Could not change the time zone automatically", "automatic time zone status when the system refused the change") : "";
+                    }
                     checked: SessionData.timezoneAuto
                     onToggled: checked => SessionData.set("timezoneAuto", checked)
                 }
