@@ -75,13 +75,12 @@ Singleton {
         });
     }
 
-    function dateFormat(key, text, fallback) {
+    function dateFormat(key, text) {
         return {
             "key": key,
             "text": text,
             "type": "dateFormat",
-            "def": "",
-            "fallback": fallback
+            "def": ""
         };
     }
 
@@ -288,7 +287,7 @@ Singleton {
                         "value": "analog",
                         "text": I18n.tr("Analog", "clock style option")
                     }
-                ]), slider("weight", I18n.tr("Weight"), 0, 0, Font.Black, 100, I18n.tr("Default", "clock weight slider reset label")), toggle("seconds", I18n.tr("Show seconds"), false), toggle("date", I18n.tr("Show date"), false), dateFormat("dateFormat", I18n.tr("Date format"), "ddd, MMM d"), toggle("numbers", I18n.tr("Show hour numbers"), false), choice("tone", I18n.tr("Tone"), "primary", toneChoices)]
+                ]), slider("weight", I18n.tr("Weight"), 0, 0, Font.Black, 100, I18n.tr("Default", "clock weight slider reset label")), toggle("seconds", I18n.tr("Show seconds"), false), toggle("date", I18n.tr("Show date"), false), dateFormat("dateFormat", I18n.tr("Date format")), toggle("numbers", I18n.tr("Show hour numbers"), false), choice("tone", I18n.tr("Tone"), "primary", toneChoices)]
         },
         {
             "id": "calendar",
