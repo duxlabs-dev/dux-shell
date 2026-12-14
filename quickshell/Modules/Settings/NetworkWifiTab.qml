@@ -285,7 +285,6 @@ Item {
                         iconName: "wifi_find"
                         tooltipText: I18n.tr("Connect to Hidden Network")
                         buttonSize: Theme.buttonHeightXS
-                        visible: NetworkService.backend === "networkmanager"
                         onClicked: networkWifiTab.openConnectPage("hidden", "", null, "")
                     },
                     DActionButton {

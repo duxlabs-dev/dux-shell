@@ -180,18 +180,106 @@ func TestIWDBackend_MapIwdDBusError(t *testing.T) {
 		name     string
 		expected string
 	}{
-		{"net.connman.iwd.Error.AlreadyConnected", "already-connected"},
-		{"net.connman.iwd.Error.AuthenticationFailed", "bad-credentials"},
-		{"net.connman.iwd.Error.NotFound", "no-such-ssid"},
-		{"net.connman.iwd.Error.NotSupported", "connection-failed"},
-		{"net.connman.iwd.Agent.Error.Canceled", "user-canceled"},
-		{"net.connman.iwd.Error.Unknown", "connection-failed"},
+		{"net.connman.iwd.NotFound", "no-such-ssid"},
+		{"net.connman.iwd.AlreadyProvisioned", "no-such-ssid"},
+		{"net.connman.iwd.InvalidFormat", "bad-credentials"},
+		{"net.connman.iwd.Aborted", "user-canceled"},
+		{"net.connman.iwd.NotHidden", "connection-failed"},
+		{"net.connman.iwd.Failed", "connection-failed"},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			code := backend.mapIwdDBusError(tc.name)
 			assert.Equal(t, tc.expected, code)
+		})
+	}
+}
+
+type fakeIWDManager struct {
+	objects map[dbus.ObjectPath]map[string]map[string]dbus.Variant
+	err     *dbus.Error
+}
+
+func (f *fakeIWDManager) GetManagedObjects() (map[dbus.ObjectPath]map[string]map[string]dbus.Variant, *dbus.Error) {
+	return f.objects, f.err
+}
+
+type fakeIWDStation struct {
+	hiddenCalls chan string
+	err         *dbus.Error
+}
+
+func (f *fakeIWDStation) ConnectHiddenNetwork(ssid string) *dbus.Error {
+	f.hiddenCalls <- ssid
+	return f.err
+}
+
+func TestIWDBackend_ConnectWiFi_HiddenNetwork(t *testing.T) {
+	conn := privateNetworkTestBus(t)
+	reply, err := conn.RequestName(iwdBusName, dbus.NameFlagDoNotQueue)
+	require.NoError(t, err)
+	require.Equal(t, dbus.RequestNameReplyPrimaryOwner, reply)
+
+	stationPath := dbus.ObjectPath("/net/connman/iwd/0/1")
+	knownSecret := map[dbus.ObjectPath]map[string]map[string]dbus.Variant{
+		"/net/connman/iwd/known_network/1": {
+			iwdKnownNetworkInterface: {"Name": dbus.MakeVariant("Secret")},
+		},
+	}
+
+	for _, tc := range []struct {
+		name       string
+		manager    fakeIWDManager
+		hiddenErr  *dbus.Error
+		wantHidden bool
+		wantErr    bool
+		wantError  string
+	}{
+		{name: "new hidden network is provisioned", wantHidden: true},
+		{name: "provisioning failure", hiddenErr: dbus.NewError("net.connman.iwd.NotFound", nil), wantHidden: true, wantError: "no-such-ssid"},
+		{name: "known hidden network out of range", manager: fakeIWDManager{objects: knownSecret}, wantErr: true, wantError: "no-such-ssid"},
+		{name: "lookup failure", manager: fakeIWDManager{err: dbus.NewError("org.freedesktop.DBus.Error.Failed", nil)}, wantErr: true, wantError: "connection-failed"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			station := &fakeIWDStation{hiddenCalls: make(chan string, 1), err: tc.hiddenErr}
+			require.NoError(t, conn.Export(&tc.manager, iwdObjectPath, dbusObjectManager))
+			require.NoError(t, conn.Export(station, stationPath, iwdStationInterface))
+
+			backend, err := NewIWDBackend()
+			require.NoError(t, err)
+			backend.conn = conn
+			backend.stationPath = stationPath
+
+			err = backend.ConnectWiFi(ConnectionRequest{SSID: "Secret", Hidden: true})
+			if tc.wantErr {
+				assert.Error(t, err)
+			} else {
+				assert.NoError(t, err)
+			}
+
+			if !tc.wantHidden {
+				assert.Empty(t, station.hiddenCalls, "ConnectHiddenNetwork must not be called")
+				assert.Equal(t, tc.wantError, backend.state.LastError)
+				return
+			}
+
+			select {
+			case ssid := <-station.hiddenCalls:
+				assert.Equal(t, "Secret", ssid)
+			case <-time.After(time.Second):
+				t.Fatal("expected ConnectHiddenNetwork")
+			}
+			require.Eventually(t, func() bool {
+				backend.attemptMutex.RLock()
+				defer backend.attemptMutex.RUnlock()
+				return backend.curAttempt == nil
+			}, time.Second, 10*time.Millisecond, "attempt must be cleared once ConnectHiddenNetwork replies")
+
+			backend.stateMutex.RLock()
+			defer backend.stateMutex.RUnlock()
+			assert.False(t, backend.state.IsConnecting)
+			assert.Equal(t, tc.wantError, backend.state.LastError)
 		})
 	}
 }

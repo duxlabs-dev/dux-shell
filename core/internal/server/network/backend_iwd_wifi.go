@@ -601,17 +601,11 @@ func (b *IWDBackend) startAttemptWatchdog(att *connectAttempt) {
 
 func (b *IWDBackend) mapIwdDBusError(name string) string {
 	switch name {
-	case "net.connman.iwd.Error.AlreadyConnected":
-		return errdefs.ErrAlreadyConnected
-	case "net.connman.iwd.Error.AuthenticationFailed",
-		"net.connman.iwd.Error.InvalidKey",
-		"net.connman.iwd.Error.IncorrectPassphrase":
+	case "net.connman.iwd.InvalidFormat":
 		return errdefs.ErrBadCredentials
-	case "net.connman.iwd.Error.NotFound":
+	case "net.connman.iwd.NotFound", "net.connman.iwd.AlreadyProvisioned":
 		return errdefs.ErrNoSuchSSID
-	case "net.connman.iwd.Error.NotSupported":
-		return errdefs.ErrConnectionFailed
-	case "net.connman.iwd.Agent.Error.Canceled":
+	case "net.connman.iwd.Aborted":
 		return errdefs.ErrUserCanceled
 	default:
 		return errdefs.ErrConnectionFailed
@@ -629,11 +623,20 @@ func (b *IWDBackend) ConnectWiFi(req ConnectionRequest) error {
 
 	networkPath, saved, err := b.findNetworkPath(req.SSID)
 	if err != nil {
+		b.setConnectError(errdefs.ErrConnectionFailed)
+		if b.onStateChange != nil {
+			b.onStateChange()
+		}
+		return fmt.Errorf("failed to look up network: %w", err)
+	}
+
+	// iwd answers AlreadyProvisioned to ConnectHiddenNetwork for known networks.
+	if networkPath == "" && (!req.Hidden || saved) {
 		b.setConnectError(errdefs.ErrNoSuchSSID)
 		if b.onStateChange != nil {
 			b.onStateChange()
 		}
-		return fmt.Errorf("network not found: %w", err)
+		return fmt.Errorf("network not found: %s", req.SSID)
 	}
 
 	if req.Password != "" {
@@ -662,9 +665,8 @@ func (b *IWDBackend) ConnectWiFi(req ConnectionRequest) error {
 		b.onStateChange()
 	}
 
-	netObj := b.conn.Object(iwdBusName, networkPath)
 	go func() {
-		call := netObj.Call(iwdNetworkInterface+".Connect", 0)
+		call := b.connectCall(networkPath, req.SSID)
 		if call.Err != nil {
 			var code string
 			if dbusErr, ok := call.Err.(dbus.Error); ok {
@@ -682,6 +684,13 @@ func (b *IWDBackend) ConnectWiFi(req ConnectionRequest) error {
 			att.mu.Unlock()
 
 			b.finalizeAttempt(att, code)
+			b.clearAttempt(att)
+			return
+		}
+
+		if networkPath == "" {
+			b.finalizeAttempt(att, "")
+			b.clearAttempt(att)
 			return
 		}
 
@@ -689,6 +698,22 @@ func (b *IWDBackend) ConnectWiFi(req ConnectionRequest) error {
 	}()
 
 	return nil
+}
+
+func (b *IWDBackend) clearAttempt(att *connectAttempt) {
+	b.attemptMutex.Lock()
+	defer b.attemptMutex.Unlock()
+	if b.curAttempt == att {
+		b.curAttempt = nil
+	}
+}
+
+// ConnectHiddenNetwork replies only once the station is connected or the attempt failed.
+func (b *IWDBackend) connectCall(networkPath dbus.ObjectPath, ssid string) *dbus.Call {
+	if networkPath == "" {
+		return b.conn.Object(iwdBusName, b.stationPath).Call(iwdStationInterface+".ConnectHiddenNetwork", 0, ssid)
+	}
+	return b.conn.Object(iwdBusName, networkPath).Call(iwdNetworkInterface+".Connect", 0)
 }
 
 func (b *IWDBackend) findNetworkPath(ssid string) (dbus.ObjectPath, bool, error) {
@@ -717,10 +742,6 @@ func (b *IWDBackend) findNetworkPath(ssid string) (dbus.ObjectPath, bool, error)
 				}
 			}
 		}
-	}
-
-	if netPath == "" {
-		return "", false, fmt.Errorf("network not found")
 	}
 
 	return netPath, saved, nil
