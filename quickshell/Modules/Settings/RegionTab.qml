@@ -298,7 +298,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: !SettingsData.use24HourClock
+                    visible: !SettingsData.use24HourClock
                     tab: "region"
                     tags: ["time", "12hour", "format", "padding", "leading", "zero"]
                     settingKey: "padHours12Hour"
@@ -308,7 +308,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: !SettingsData.use24HourClock
+                    visible: !SettingsData.use24HourClock
                     tab: "region"
                     tags: ["time", "12hour", "format", "am", "pm", "meridiem"]
                     settingKey: "showAmPm"
