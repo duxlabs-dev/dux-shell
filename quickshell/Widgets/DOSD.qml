@@ -158,11 +158,12 @@ Item {
         targetWindow: root.surface
         applyToWindow: false
         surfaceColor: Theme.withAlpha(root.surfaceColor, osdContainer.popupSurfaceAlpha)
-        blurX: root.frameX + root.shadowBuffer - (root.surface?.bandX ?? 0)
-        blurY: root.frameY + root.shadowBuffer - (root.surface?.bandY ?? 0)
-        blurWidth: root.presented ? root.alignedWidth : 0
-        blurHeight: root.presented ? root.alignedHeight : 0
-        blurRadius: root.surfaceRadius
+        readonly property real visibleScale: Math.min(1, osdContainer.scale) * osdContainer.opacity
+        blurX: root.frameX + root.shadowBuffer + root.alignedWidth * (1 - visibleScale) * 0.5 - (root.surface?.bandX ?? 0)
+        blurY: root.frameY + root.shadowBuffer + root.alignedHeight * (1 - visibleScale) * 0.5 - (root.surface?.bandY ?? 0)
+        blurWidth: root.presented ? root.alignedWidth * visibleScale : 0
+        blurHeight: root.presented ? root.alignedHeight * visibleScale : 0
+        blurRadius: root.surfaceRadius * visibleScale
     }
 
     readonly property real dpr: CompositorService.getScreenScale(screen)
