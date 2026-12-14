@@ -394,14 +394,6 @@ FocusScope {
     readonly property bool windowPreviewOpen: appProvider.item?.stripItem?.previewOpen ?? false
     readonly property bool hoverOrActive: dockMouseArea.containsMouse || dock.interactionActive || contextMenuOpen || revealSticky || windowPreviewOpen
 
-    onOverviewRevealChanged: {
-        if (overviewReveal && usesConnectedFrameChrome) {
-            slideXSpring.snapTo(dockSlide.targetX);
-            slideYSpring.snapTo(dockSlide.targetY);
-            dock._syncDockChromeState();
-        }
-    }
-
     property bool reveal: {
         if ((!startupRevealDone && !overviewReveal) || !dock.geometryReady || !(hostWindow?.visible ?? true))
             return false;
@@ -748,8 +740,18 @@ FocusScope {
                     x: dock.isVertical ? slideXSpring.value : 0
                     y: !dock.isVertical ? slideYSpring.value : 0
 
-                    onTargetXChanged: slideXSpring.retarget(targetX)
-                    onTargetYChanged: slideYSpring.retarget(targetY)
+                    // Snap on target change rather than onOverviewRevealChanged so dock.reveal has already updated target to 0.
+                    function applySlideTarget(spring, target) {
+                        if (dock.reveal && dock.overviewReveal && dock.usesConnectedFrameChrome) {
+                            spring.snapTo(target);
+                            dock._syncDockChromeState();
+                        } else {
+                            spring.retarget(target);
+                        }
+                    }
+
+                    onTargetXChanged: applySlideTarget(slideXSpring, targetX)
+                    onTargetYChanged: applySlideTarget(slideYSpring, targetY)
 
                     onXChanged: dock._syncDockSlide()
                     onYChanged: dock._syncDockSlide()
