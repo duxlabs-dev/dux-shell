@@ -82,7 +82,6 @@ Singleton {
 
         const deviceIndex = devices.findIndex(d => d.id === device.id);
         if (deviceIndex !== -1) {
-            const newDevices = [...devices];
             const cachedMax = deviceMaxCache[device.id];
 
             let displayMax = cachedMax || (device.class === "ddc" ? device.max : 100);
@@ -92,6 +91,7 @@ Singleton {
                 deviceMaxCache = newCache;
             }
 
+            const newDevices = [...devices];
             newDevices[deviceIndex] = {
                 "id": device.id,
                 "name": device.id,
@@ -208,7 +208,7 @@ Singleton {
             if (deviceExists) {
                 setCurrentDevice(lastDevice, false);
             } else {
-                const nonKbdDevice = devices.find(d => !d.id.includes("kbd"));
+                const nonKbdDevice = devices.find(d => !d.id.toLowerCase().includes("kbd"));
                 const defaultDevice = internalPanelDevice() || nonKbdDevice || devices[0];
                 setCurrentDevice(defaultDevice.id, false);
             }
@@ -369,7 +369,7 @@ Singleton {
         const internal = internalPanelDevice();
         if (internal)
             return internal.id;
-        const nonKbdDevice = devices.find(d => d.class !== "backlight" && !d.id.includes("kbd"));
+        const nonKbdDevice = devices.find(d => d.class !== "backlight" && !d.id.toLowerCase().includes("kbd"));
         if (nonKbdDevice)
             return nonKbdDevice.id;
         return devices.length > 0 ? devices[0].id : "";
@@ -447,12 +447,6 @@ Singleton {
             return [currentDevice];
         const fallback = getDefaultDevice();
         return fallback ? [fallback] : [];
-    }
-
-    function sliderBrightnessTargets(screen, widgetDeviceName, sessionOverride, explicitDevice = false) {
-        if (brightnessAvailable && sessionOverride && getCurrentDeviceInfoByName(sessionOverride))
-            return [sessionOverride];
-        return sliderDefaultTargets(screen, widgetDeviceName, explicitDevice);
     }
 
     function adjustScreenBrightness(screen, step, direction) {
@@ -565,11 +559,113 @@ Singleton {
         return deviceInfo.class === "ddc" ? "" : "%";
     }
 
+    function deviceTail(device) {
+        if (!device)
+            return "";
+        const raw = device.id || device.name || "";
+        const cls = device.class || "";
+        if (cls && raw.startsWith(cls + ":"))
+            return raw.slice(cls.length + 1);
+        return raw;
+    }
+
     function deviceTitle(device) {
-        const name = device?.name || "";
-        if (device?.class !== "backlight")
-            return name;
-        return name.replace("_", " ").replace(/\b\w/g, c => c.toUpperCase());
+        if (!device)
+            return "";
+        const tail = deviceTail(device);
+        switch (device.class || "") {
+        case "software": {
+            const screens = Quickshell.screens || [];
+            const screen = screens.find(s => s.name === tail);
+            if (!screen?.model)
+                return tail;
+            const duplicateModel = screens.filter(s => s.model === screen.model).length > 1;
+            return duplicateModel ? screen.model + " (" + tail + ")" : screen.model;
+        }
+        case "backlight": {
+            const backlights = (devices || []).filter(d => d.class === "backlight");
+            const label = I18n.tr("Built-in display", "brightness device title for an internal laptop or tablet panel");
+            return backlights.length > 1 && tail ? label + " (" + tail + ")" : label;
+        }
+        case "ddc": {
+            const screens = Quickshell.screens || [];
+            const externalScreens = screens.filter(s => !isInternalPanelName(s.name));
+            const ddcDevices = (devices || []).filter(d => d.class === "ddc");
+            if (externalScreens.length === 1 && ddcDevices.length === 1 && externalScreens[0].model) {
+                const softwareCoversScreen = (devices || []).some(d => d.class === "software" && deviceTail(d) === externalScreens[0].name);
+                if (!softwareCoversScreen)
+                    return externalScreens[0].model;
+            }
+            return tail;
+        }
+        case "leds": {
+            if (!tail.toLowerCase().includes("kbd"))
+                return tail;
+            const kbdDevices = (devices || []).filter(d => d.class === "leds" && deviceTail(d).toLowerCase().includes("kbd"));
+            const label = I18n.tr("Keyboard backlight", "brightness device title for keyboard illumination");
+            if (kbdDevices.length <= 1)
+                return label;
+            const sep = tail.indexOf("::");
+            const prefix = sep > 0 ? tail.slice(0, sep) : "";
+            if (!prefix)
+                return label + " (" + tail + ")";
+            const samePrefix = kbdDevices.filter(d => {
+                const dt = deviceTail(d);
+                const ds = dt.indexOf("::");
+                return ds > 0 && dt.slice(0, ds) === prefix;
+            }).length > 1;
+            return label + " (" + (samePrefix ? tail : prefix) + ")";
+        }
+        default:
+            return tail;
+        }
+    }
+
+    function deviceClassLabel(device) {
+        switch (device?.class || "") {
+        case "backlight":
+            return I18n.tr("Backlight device", "brightness device class label");
+        case "ddc":
+            return I18n.tr("DDC/CI monitor", "brightness device class label");
+        case "leds":
+            return I18n.tr("LED device", "brightness device class label");
+        case "software":
+            return I18n.tr("Software dimming", "brightness device class label, dimmed through the gamma ramp");
+        default:
+            return device?.class || "";
+        }
+    }
+
+    function deviceDetail(device, title) {
+        if (!device)
+            return "";
+        const resolvedTitle = title || deviceTitle(device);
+        const tail = deviceTail(device);
+        const classLabel = deviceClassLabel(device);
+        switch (device.class || "") {
+        case "software":
+            if (tail && resolvedTitle !== tail && !resolvedTitle.includes("(" + tail + ")"))
+                return tail + " · " + classLabel;
+            return classLabel;
+        case "backlight":
+            if (tail && resolvedTitle !== tail && !resolvedTitle.includes("(" + tail + ")"))
+                return tail + " · " + classLabel;
+            return classLabel;
+        case "ddc":
+            if (tail && resolvedTitle !== tail)
+                return tail + " · " + classLabel;
+            return classLabel;
+        case "leds":
+            if (tail.toLowerCase().includes("kbd")) {
+                const sep = tail.indexOf("::");
+                const prefix = sep > 0 ? tail.slice(0, sep) : "";
+                if (prefix && !resolvedTitle.includes("(" + prefix + ")") && !resolvedTitle.includes("(" + tail + ")"))
+                    return prefix + " · " + classLabel;
+            }
+            return classLabel;
+        default:
+            return classLabel;
+        }
     }
 
     function brightnessIconName(deviceInfo, level) {
@@ -581,7 +677,7 @@ Singleton {
         case "software":
             break;
         default:
-            return String(deviceInfo.name ?? "").includes("kbd") ? "keyboard" : "lightbulb";
+            return deviceTail(deviceInfo).toLowerCase().includes("kbd") ? "keyboard" : "lightbulb";
         }
         if (level === undefined)
             return "brightness_medium";

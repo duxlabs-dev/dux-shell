@@ -156,12 +156,10 @@ Singleton {
     readonly property real headerDropdownWidth: 120
     readonly property real rowDropdownWidth: 160
     readonly property real headerPopupWidth: 200
-    readonly property real brightnessLowMax: 33
     readonly property real diskWarnPercent: 75
     readonly property real diskCriticalPercent: 90
     readonly property int dndRefreshInterval: 1000
     readonly property int wifiSignalStrong: 50
-    readonly property real brightnessMediumMax: 66
     readonly property real brightnessExponentMin: 1.0
     readonly property real brightnessExponentMax: 2.5
     readonly property real brightnessExponentStep: 0.1
