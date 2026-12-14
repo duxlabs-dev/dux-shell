@@ -608,10 +608,12 @@ DIdleSurface {
         else if (!liveLowered)
             _avoidLowered = false;
         const lowered = liveLowered && _avoidLowered;
-        const closeGapAnchorEdge = _closeGapChromeAnchorEdge(anchorsTop, lowered, avoid);
+        // A side stack would be clamped across the popout to its bar edge; a centered one only clamps y.
+        const shifted = notifBarSide !== "top" && (avoid.dx !== 0 || Math.abs(active[0].screenShiftX) >= 1);
+        const closeGapAnchorEdge = _closeGapChromeAnchorEdge(anchorsTop, lowered || shifted, avoid);
         if (closeGapAnchorEdge !== null) {
             if (anchorsTop)
-                minY = lowered ? Math.min(minY, closeGapAnchorEdge) : closeGapAnchorEdge;
+                minY = lowered || shifted ? Math.min(minY, closeGapAnchorEdge) : closeGapAnchorEdge;
             else
                 maxYEnd = closeGapAnchorEdge;
         }
@@ -643,9 +645,9 @@ DIdleSurface {
             bodyY: minY,
             bodyW: bodyRect.width,
             bodyH: bodyRect.height,
-            omitStartConnector: _notificationOmitStartConnector(lowered, avoid),
+            omitStartConnector: _notificationOmitStartConnector(lowered || shifted, avoid),
             omitEndConnector: _notificationOmitEndConnector(),
-            detached: notifBarSide === "top" && lowered
+            detached: (notifBarSide === "top" && lowered) || shifted
         }, ownerId);
     }
 
