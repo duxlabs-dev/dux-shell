@@ -931,6 +931,16 @@ function migrateToVersion(obj, targetVersion) {
                 }
             }
         }
+
+        // The dash clock used to show the bar's date format, else "ddd, MMM d"; empty now follows the region.
+        const clock = settings.dashOptions?.clock;
+        if (clock?.date === true && clock.dateFormat === undefined) {
+            settings.dashOptions = Object.assign({}, settings.dashOptions, {
+                clock: Object.assign({}, clock, {
+                    dateFormat: settings.clockDateFormat || "ddd, MMM d"
+                })
+            });
+        }
         settings.configVersion = 52;
     }
 
