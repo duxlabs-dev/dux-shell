@@ -40,7 +40,6 @@ Item {
     property int iconColumns: SettingsData.appLauncherIconColumns
     property int viewModeVersion: 0
     property string viewModeContext: "spotlight"
-    property bool forceLinearNavigation: false
     property bool explicitQuerySession: false
     property string activeFolderId: ""
     readonly property var activeFolder: activeFolderId ? SessionData.getLauncherFolder(activeFolderId) : null
@@ -2791,7 +2790,7 @@ Item {
     function selectNext() {
         keyboardNavigationActive = true;
         _cancelPendingSelectionReset();
-        var newIndex = forceLinearNavigation ? Nav.findNextNonHeaderIndex(flatModel, selectedFlatIndex + 1) : Nav.calculateNextIndex(flatModel, selectedFlatIndex, null, null, gridColumns, getSectionViewMode, iconColumns);
+        var newIndex = Nav.calculateNextIndex(flatModel, selectedFlatIndex, null, null, gridColumns, getSectionViewMode, iconColumns);
         if (newIndex === -1)
             newIndex = selectedFlatIndex;
         if (newIndex !== selectedFlatIndex) {
@@ -2803,7 +2802,7 @@ Item {
     function selectPrevious() {
         keyboardNavigationActive = true;
         _cancelPendingSelectionReset();
-        var newIndex = forceLinearNavigation ? Nav.findPrevNonHeaderIndex(flatModel, selectedFlatIndex - 1) : Nav.calculatePrevIndex(flatModel, selectedFlatIndex, null, null, gridColumns, getSectionViewMode, iconColumns);
+        var newIndex = Nav.calculatePrevIndex(flatModel, selectedFlatIndex, null, null, gridColumns, getSectionViewMode, iconColumns);
         if (newIndex === -1)
             newIndex = selectedFlatIndex;
         if (newIndex !== selectedFlatIndex) {

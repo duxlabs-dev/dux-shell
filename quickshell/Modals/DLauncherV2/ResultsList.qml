@@ -28,7 +28,8 @@ Item {
     readonly property bool _dmenuMode: controller?.searchMode === "dmenu"
     readonly property var _flatIndexToRowMap: _visualModel.indexMap
     readonly property var _cumulativeHeights: _visualModel.heights
-    property int _lastSelectedFlatIndex: -1
+    // Trails the selection so animate is set before the highlight moves.
+    property int _highlightFlatIndex: -1
     property bool _selectionMotionReady: false
     property var transientSurfaceTracker: null
     readonly property bool _bottomSectionHeaderActive: leadingSectionHeaderAtBottom && (controller?.sections?.length ?? 0) > 0
@@ -477,7 +478,7 @@ Item {
 
     function resetScroll() {
         root._selectionMotionReady = false;
-        root._lastSelectedFlatIndex = root.controller?.selectedFlatIndex ?? -1;
+        root._highlightFlatIndex = root.controller?.selectedFlatIndex ?? -1;
         mainListView.resetScroll();
     }
 
@@ -604,11 +605,11 @@ Item {
     }
 
     onControllerSelectedFlatIndexChanged: {
-        const previousRow = _visualModel.rows[_visualModel.indexMap[_lastSelectedFlatIndex]];
+        const previousRow = _visualModel.rows[_visualModel.indexMap[_highlightFlatIndex]];
         const nextIndex = controllerSelectedFlatIndex;
         const nextRow = _visualModel.rows[_visualModel.indexMap[nextIndex]];
         _selectionMotionReady = previousRow !== undefined && nextRow !== undefined;
-        _lastSelectedFlatIndex = nextIndex;
+        _highlightFlatIndex = nextIndex;
         if (controller?.keyboardNavigationActive) {
             selectionTimer.restart();
         }
@@ -642,7 +643,7 @@ Item {
             }
 
             // Keep the drag's mouse grab alive by retaining only its row.
-            currentIndex: root._flatIndexToRowMap[root._liftedIndex >= 0 ? root._liftedIndex : root.controller?.selectedFlatIndex] ?? -1
+            currentIndex: root._flatIndexToRowMap[root._liftedIndex >= 0 ? root._liftedIndex : root._highlightFlatIndex] ?? -1
             highlightFollowsCurrentItem: false
             highlight: LauncherHighlight {
                 animate: root._selectionMotionReady
@@ -651,7 +652,7 @@ Item {
                 firstInGroup: gridRow || (row?.firstInGroup ?? true)
                 lastInGroup: gridRow || (row?.lastInGroup ?? true)
                 readonly property real cellWidth: gridRow ? Math.floor(mainListView.width / row.cols) : mainListView.width
-                readonly property int column: gridRow ? row.items.findIndex(entry => entry.flatIndex === root.controller?.selectedFlatIndex) : 0
+                readonly property int column: gridRow ? row.items.findIndex(entry => entry.flatIndex === root._highlightFlatIndex) : 0
                 x: gridRow ? (I18n.isRtl ? mainListView.width - (column + 1) * cellWidth : column * cellWidth) + LauncherMetrics.tileGap / 2 : 0
                 y: (mainListView.currentItem?.y ?? 0) + (gridRow ? LauncherMetrics.tileGap / 2 : 0)
                 width: cellWidth - (gridRow ? LauncherMetrics.tileGap : 0)

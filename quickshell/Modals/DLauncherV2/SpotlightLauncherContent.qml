@@ -306,7 +306,6 @@ FocusScope {
         id: searchController
         active: !root.controllerOverride && (root.parentModal ? (root.parentModal.spotlightOpen || root.parentModal.isClosing) : true)
         viewModeContext: "spotlight"
-        forceLinearNavigation: false
     }
 
     LauncherContextMenu {
