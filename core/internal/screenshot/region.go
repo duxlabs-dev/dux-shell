@@ -154,6 +154,7 @@ type RegionSelector struct {
 	shiftHeld          bool
 	ctrlHeld           bool
 	altHeld            bool
+	pendingConfirmSym  string
 	movingSelection    bool
 	moveOffsetX        float64
 	moveOffsetY        float64
