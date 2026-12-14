@@ -79,5 +79,6 @@ in
     services.accounts-daemon.enable = lib.mkDefault true;
     services.geoclue2.enable = lib.mkDefault true;
     security.polkit.enable = lib.mkDefault true;
+    security.polkit.extraConfig = builtins.readFile ../../assets/polkit/dev.duxlabs.shell.rules;
   };
 }

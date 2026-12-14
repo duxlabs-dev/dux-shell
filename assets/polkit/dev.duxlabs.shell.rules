@@ -1,0 +1,10 @@
+// Let local admins (wheel/sudo) in an active session set the timezone without a prompt,
+// so DMS can follow the automatic timezone through systemd-timedated.
+polkit.addRule(function (action, subject) {
+    if (action.id === "org.freedesktop.timedate1.set-timezone" &&
+        subject.local &&
+        subject.active &&
+        (subject.isInGroup("wheel") || subject.isInGroup("sudo"))) {
+        return polkit.Result.YES;
+    }
+});

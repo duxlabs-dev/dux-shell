@@ -93,7 +93,15 @@ install -Dm644 %{_builddir}/dms-qml/assets/dev.duxlabs.shell.desktop %{buildroot
 install -Dm644 %{_builddir}/dms-qml/assets/dev.duxlabs.shell.notepad.desktop %{buildroot}%{_datadir}/applications/dev.duxlabs.shell.notepad.desktop
 install -Dm644 %{_builddir}/dms-qml/assets/dev.duxlabs.shell.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
 
-%files
+# Polkit rule for automatic timezone; releases cut before it was added lack the file
+install -d %{buildroot}%{_datadir}/polkit-1/rules.d
+printf '%%s\n' '%%dir %{_datadir}/polkit-1' '%%dir %{_datadir}/polkit-1/rules.d' > polkit.files
+if [ -f %{_builddir}/dms-qml/assets/polkit/dev.duxlabs.shell.rules ]; then
+  install -Dm644 %{_builddir}/dms-qml/assets/polkit/dev.duxlabs.shell.rules %{buildroot}%{_datadir}/polkit-1/rules.d/dev.duxlabs.shell.rules
+  echo "%{_datadir}/polkit-1/rules.d/dev.duxlabs.shell.rules" >> polkit.files
+fi
+
+%files -f polkit.files
 %license LICENSE
 %doc README.md CONTRIBUTING.md
 %{_userunitdir}/dms.service

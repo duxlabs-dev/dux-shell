@@ -67,6 +67,8 @@ override_dh_auto_install:
 		debian/dms-git/usr/share/applications/dev.duxlabs.shell.notepad.desktop
 	install -Dm644 dms-git-repo/assets/dev.duxlabs.shell.svg \
 		debian/dms-git/usr/share/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
+	install -Dm644 dms-git-repo/assets/polkit/dev.duxlabs.shell.rules \
+		debian/dms-git/usr/share/polkit-1/rules.d/dev.duxlabs.shell.rules
 
 override_dh_auto_clean:
 	# Don't delete dms-git-repo directory - it's part of the source package (native format)
