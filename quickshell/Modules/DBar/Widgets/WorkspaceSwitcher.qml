@@ -489,8 +489,8 @@ BasePill {
     }
 
     function dropLeaving(entry) {
-        leaving = leaving.filter(other => other !== entry);
         displayList = displayList.filter(other => other !== entry);
+        leaving = leaving.filter(other => other !== entry);
         Qt.callLater(root.settleChanges);
     }
 
@@ -607,7 +607,7 @@ BasePill {
             Item {
                 id: delegateRoot
 
-                readonly property bool isLeaving: root.leaving.includes(modelData)
+                readonly property bool isLeaving: root.leaving.includes(modelData) || !root.displayList.includes(modelData)
                 readonly property int slot: root.slotOf(index)
                 readonly property bool shrunk: collapsed || isLeaving
                 property bool entering: false
