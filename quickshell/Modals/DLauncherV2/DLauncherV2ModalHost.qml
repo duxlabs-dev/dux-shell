@@ -320,9 +320,6 @@ Item {
         _publishModalChromeState();
     }
 
-    property bool _animSyncQueued: false
-    property bool _bodySyncQueued: false
-
     function _queueFullSync() {
         if (!connected)
             return;
@@ -330,29 +327,11 @@ Item {
         if (!_syncTimer.running)
             _syncTimer.restart();
     }
-    function _queueAnimSync() {
-        _animSyncQueued = true;
-        if (!_syncTimer.running)
-            _syncTimer.restart();
-    }
-    function _queueBodySync() {
-        _bodySyncQueued = true;
-        if (!_syncTimer.running)
-            _syncTimer.restart();
-    }
     function _flushSync() {
-        const fullDirty = _fullSyncPending;
-        const animDirty = _animSyncQueued;
-        const bodyDirty = _bodySyncQueued;
+        if (!_fullSyncPending)
+            return;
         _fullSyncPending = false;
-        _animSyncQueued = false;
-        _bodySyncQueued = false;
-        if (fullDirty)
-            _syncModalChromeState();
-        if (animDirty)
-            _syncModalAnim();
-        if (bodyDirty)
-            _syncModalBody();
+        _syncModalChromeState();
     }
 
     function _syncModalAnim() {
@@ -379,10 +358,10 @@ Item {
         _queueFullSync();
     }
 
-    function _queueBodySyncWhenConnected() {
+    function _syncModalBodyWhenConnected() {
         if (!connected)
             return;
-        _queueBodySync();
+        _syncModalBody();
     }
 
     onFrameOwnsConnectedChromeChanged: {
@@ -393,10 +372,10 @@ Item {
     onLauncherArcExtenderActiveChanged: _queueFullSyncWhenConnected()
     onResolvedConnectedBarSideChanged: _queueFullSyncWhenConnected()
     onSpotlightOpenChanged: _queueFullSyncWhenConnected()
-    onAlignedXChanged: _queueBodySyncWhenConnected()
-    onAlignedYChanged: _queueBodySyncWhenConnected()
-    onAlignedWidthChanged: _queueBodySyncWhenConnected()
-    onAlignedHeightChanged: _queueBodySyncWhenConnected()
+    onAlignedXChanged: _syncModalBodyWhenConnected()
+    onAlignedYChanged: _syncModalBodyWhenConnected()
+    onAlignedWidthChanged: _syncModalBodyWhenConnected()
+    onAlignedHeightChanged: _syncModalBodyWhenConnected()
     onFluidBodyChanged: {
         if (!connected)
             return;
@@ -973,9 +952,9 @@ Item {
                 readonly property real scaleValue: root._fluidMotionActive ? 1 : Theme.effectScaleCollapsed + (1.0 - Theme.effectScaleCollapsed) * morph.value
 
                 onAnimXChanged: if (root.frameOwnsConnectedChrome)
-                    root._queueAnimSync()
+                    root._syncModalAnim()
                 onAnimYChanged: if (root.frameOwnsConnectedChrome)
-                    root._queueAnimSync()
+                    root._syncModalAnim()
 
                 Item {
                     id: directionalClipMask
