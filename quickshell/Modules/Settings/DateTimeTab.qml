@@ -71,6 +71,7 @@ Item {
     SystemClock {
         id: clock
         precision: SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
+        enabled: root.pageActive
     }
 
     SettingsPage {
