@@ -236,14 +236,6 @@ Item {
                 }
             }
 
-            SettingsToggleRow {
-                settingKey: "osdInputMethodUseIMIcon"
-                visible: Fcitx5Service.available
-                enabled: SettingsData.osdInputMethodEnabled
-                text: I18n.tr("Show the input method's icon", "OSD option to show the input method's own icon instead of the generic language icon")
-                checked: SettingsData.osdInputMethodUseIMIcon
-                onToggled: checked => SettingsData.set("osdInputMethodUseIMIcon", checked)
-            }
         }
     }
 }
