@@ -248,7 +248,6 @@ Item {
                     tags: ["date", "format", "calendar", "clock"]
                     settingKey: "dateFormat"
                     text: I18n.tr("Date format", "date format setting label")
-                    defaultFormat: Locale.LongFormat
                     format: SettingsData.dateFormat
                     placeholderText: "ddd, MMM d"
                     onFormatPicked: format => SettingsData.set("dateFormat", format)

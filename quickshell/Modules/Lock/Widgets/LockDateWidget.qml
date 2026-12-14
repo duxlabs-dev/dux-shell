@@ -29,12 +29,18 @@ Item {
         anchors.centerIn: parent
         scale: root.fitScale
         text: {
-            if (SettingsData.lockDateFormat)
-                return systemClock.date.toLocaleDateString(I18n.locale(), SettingsData.lockDateFormat);
-            const format = root.cfg.format ?? "long";
-            if (format === "region" && SettingsData.dateFormat)
-                return systemClock.date.toLocaleDateString(I18n.locale(), SettingsData.dateFormat);
-            return systemClock.date.toLocaleDateString(I18n.locale(), format === "short" ? "ddd, d MMM" : Locale.LongFormat);
+            // The global lockDateFormat predates per-widget formats and only applies to widgets that never picked one.
+            const format = root.cfg.format ?? (SettingsData.lockDateFormat ? "custom" : "long");
+            switch (format) {
+            case "custom":
+                return systemClock.date.toLocaleDateString(I18n.locale(), root.cfg.customFormat || SettingsData.lockDateFormat || Locale.LongFormat);
+            case "region":
+                return systemClock.date.toLocaleDateString(I18n.locale(), SettingsData.regionDateFormat);
+            case "short":
+                return systemClock.date.toLocaleDateString(I18n.locale(), "ddd, d MMM");
+            default:
+                return systemClock.date.toLocaleDateString(I18n.locale(), Locale.LongFormat);
+            }
         }
         font.pixelSize: Theme.fontSizeXLarge
         font.family: root.fontFamily !== "" ? root.fontFamily : resolvedFontFamily

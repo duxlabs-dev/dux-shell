@@ -46,23 +46,25 @@ Singleton {
         }
     }
 
-    // What the running session started with. Kept across unsubscribes, since the session only picks up changes on its next login.
-    property var sessionLocale: null
+    readonly property var categories: ["LC_CTYPE", "LC_NUMERIC", "LC_TIME", "LC_COLLATE", "LC_MONETARY", "LC_MESSAGES", "LC_PAPER", "LC_NAME", "LC_ADDRESS", "LC_TELEPHONE", "LC_MEASUREMENT", "LC_IDENTIFICATION"]
+    readonly property var sessionLocale: {
+        const env = {};
+        for (const name of ["LANG", "LC_ALL"].concat(categories))
+            env[name] = Quickshell.env(name) || "";
+        return env;
+    }
+    // Compares effective values, since setVariable clears a category by setting it equal to LANG.
     readonly property bool changedSinceLogin: {
-        if (!sessionLocale)
+        if (!loaded)
             return false;
-        const names = new Set(Object.keys(sessionLocale).concat(Object.keys(locale)));
-        for (const name of names) {
-            if ((sessionLocale[name] ?? "") !== (locale[name] ?? ""))
-                return true;
-        }
-        return false;
+        const lang = locale.LANG ?? "";
+        if ((sessionLocale.LC_ALL || sessionLocale.LANG) !== lang)
+            return true;
+        return categories.some(name => (sessionLocale.LC_ALL || sessionLocale[name] || sessionLocale.LANG) !== (locale[name] || lang));
     }
 
     function updateState(data) {
         locale = data.locale || {};
-        if (!sessionLocale)
-            sessionLocale = locale;
         loaded = true;
     }
 
