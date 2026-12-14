@@ -672,6 +672,10 @@ Item {
                     }
 
                     function deleteWordBackward() {
+                        if (!passwordBox.showPassword) {
+                            deleteToLineStart();
+                            return;
+                        }
                         if (deleteSelection())
                             return;
                         clampCursorPosition();
