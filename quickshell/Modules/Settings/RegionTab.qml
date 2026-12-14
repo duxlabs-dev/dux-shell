@@ -172,18 +172,18 @@ Item {
 
                 SettingsRow {
                     visible: !!LocaleService.locale.LANGUAGE
-                    title: I18n.tr("Language priority")
+                    title: I18n.tr("Language priority", "settings row label, the LANGUAGE fallback list of the system locale")
                     trailingBadge: LocaleService.locale.LANGUAGE ?? ""
                 }
 
                 SettingsRow {
-                    subtitle: I18n.tr("Applies to new sessions")
+                    subtitle: I18n.tr("Applies to new sessions", "system locale note, changes take effect after logging in again")
 
                     DButton {
                         enabled: LocaleService.changedSinceLogin
                         text: I18n.tr("Log out")
                         onClicked: logoutConfirm.showWithOptions({
-                            "title": I18n.tr("Log out now?"),
+                            "title": I18n.tr("Log out now?", "logout confirmation title after a system locale change"),
                             "message": I18n.tr("All open applications will be closed. Save your work first.", "logout confirmation after a system locale change"),
                             "confirmText": I18n.tr("Log out"),
                             "cancelText": I18n.tr("Cancel"),

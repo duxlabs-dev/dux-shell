@@ -142,9 +142,9 @@ Item {
                     tab: "time"
                     tags: ["time", "ntp", "sync", "automatic", "network"]
                     settingKey: "ntp"
-                    text: I18n.tr("Set time automatically")
+                    text: I18n.tr("Set time automatically", "toggle, sync the system clock with a time server (NTP)")
                     // The kernel keeps reporting synced for a while after NTP stops, so the status only means something while it is on.
-                    description: !TimeDateService.ntp ? "" : TimeDateService.ntpSynchronized ? I18n.tr("Synced with time server") : I18n.tr("Not synced", "NTP status, system clock is not synchronized with a time server")
+                    description: !TimeDateService.ntp ? "" : TimeDateService.ntpSynchronized ? I18n.tr("Synced with time server", "NTP status, system clock is synchronized with a time server") : I18n.tr("Not synced", "NTP status, system clock is not synchronized with a time server")
                     checked: TimeDateService.ntp
                     enabled: !TimeDateService.busy
                     onToggled: checked => TimeDateService.setNtp(checked)
@@ -154,12 +154,12 @@ Item {
                     tab: "time"
                     tags: ["time", "timezone", "zone", "automatic", "location", "travel"]
                     settingKey: "timezoneAuto"
-                    text: I18n.tr("Set time zone automatically")
+                    text: I18n.tr("Set time zone automatically", "toggle, update the system time zone from the location")
                     description: {
                         if (!SessionData.timezoneAuto)
-                            return I18n.tr("Picks the time zone from your location");
+                            return I18n.tr("Picks the time zone from your location", "automatic time zone toggle description while it is off");
                         if (!root.timezoneLocationSet)
-                            return I18n.tr("No location set");
+                            return I18n.tr("No location set", "automatic time zone status when no location is configured");
                         return TimeDateService.autoFailed ? I18n.tr("Could not change the time zone automatically", "automatic time zone status when the system refused the change") : "";
                     }
                     checked: SessionData.timezoneAuto
@@ -185,7 +185,7 @@ Item {
                     settingKey: "timezone"
                     text: I18n.tr("Time zone", "settings row label, system time zone")
                     enableFuzzySearch: true
-                    description: SessionData.timezoneAuto ? I18n.tr("Turn off automatic time zone to change manually") : ""
+                    description: SessionData.timezoneAuto ? I18n.tr("Turn off automatic time zone to change manually", "time zone row note while the automatic time zone is on") : ""
                     enabled: !TimeDateService.busy && !SessionData.timezoneAuto
                     options: TimeDateService.timezones.map(id => root.zoneLabel(id))
                     currentValue: TimeDateService.timezone ? root.zoneLabel(TimeDateService.timezone) : ""
@@ -200,8 +200,8 @@ Item {
                     tab: "time"
                     tags: ["time", "date", "manual", "set", "clock"]
                     settingKey: "manualTime"
-                    title: I18n.tr("Set date and time manually")
-                    subtitle: TimeDateService.ntp ? I18n.tr("Turn off automatic time to change manually") : ""
+                    title: I18n.tr("Set date and time manually", "settings row title, opens the manual date and time picker")
+                    subtitle: TimeDateService.ntp ? I18n.tr("Turn off automatic time to change manually", "manual date and time row note while NTP sync is on") : ""
                     clickable: true
                     enabled: !TimeDateService.ntp && !TimeDateService.busy
                     onClicked: root.pickerOpen = true

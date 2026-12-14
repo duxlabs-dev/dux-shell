@@ -201,7 +201,7 @@ Column {
             tags: ["clock", "date", "format", "bar"]
             settingKey: "clockDateFormat"
             text: I18n.tr("Date format", "date format setting label")
-            description: I18n.tr("Applies to all bar clocks") + " · " + preview
+            description: I18n.tr("Applies to all bar clocks", "clock widget date format note") + " · " + preview
             format: SettingsData.clockDateFormat
             defaultLabel: I18n.tr("Follow region", "date format option: use the Region page's date format")
             defaultFormat: SettingsData.regionDateFormat

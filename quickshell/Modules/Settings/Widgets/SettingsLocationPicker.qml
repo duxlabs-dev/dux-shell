@@ -68,15 +68,15 @@ Column {
 
     SettingsToggleRow {
         visible: root.overridable
-        text: I18n.tr("Override location")
-        description: root.overridden ? "" : I18n.tr("Uses the location from Region")
+        text: I18n.tr("Override location", "toggle, use a separate location instead of the one from Region")
+        description: root.overridden ? "" : I18n.tr("Uses the location from Region", "location override toggle description while it is off")
         checked: root.overridden
         onToggled: checked => root.overrideToggled(checked)
     }
 
     SettingsToggleRow {
         visible: root.manualShown
-        text: I18n.tr("Detect location automatically")
+        text: I18n.tr("Detect location automatically", "toggle, detect the location instead of entering one manually")
         checked: root.autoDetect
         onToggled: checked => root.autoToggled(checked)
     }

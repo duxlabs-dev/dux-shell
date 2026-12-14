@@ -21,7 +21,7 @@ DDialog {
     opened: false
     maximumWidth: Theme.fontSizeMedium * 30
     surfaceColor: Theme.hostSurface
-    title: I18n.tr("Set date and time")
+    title: I18n.tr("Set date and time", "dialog title, manually set the system date and time")
     onAccepted: apply()
 
     function show(initial) {
