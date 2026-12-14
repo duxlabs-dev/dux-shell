@@ -18,8 +18,10 @@ QMLTESTRUNNER ?=
 SHELL_INSTALL_DIR=$(DATA_DIR)/quickshell/dms
 ASSETS_DIR=assets
 APPLICATIONS_DIR=$(DATA_DIR)/applications
+# polkit before 126 reads only /etc and /usr/share, so a /usr/local install goes to /etc
+POLKIT_RULES_DIR ?= $(if $(filter /usr,$(PREFIX)),$(DATA_DIR),$(DESTDIR)/etc)/polkit-1/rules.d
 
-.PHONY: all build dev run clean lint-qml install install-bin install-completions install-systemd install-icon install-desktop uninstall uninstall-bin uninstall-shell uninstall-completions uninstall-systemd uninstall-icon uninstall-desktop help
+.PHONY: all build dev run clean lint-qml install install-bin install-completions install-systemd install-icon install-desktop install-polkit uninstall uninstall-bin uninstall-shell uninstall-completions uninstall-systemd uninstall-icon uninstall-desktop uninstall-polkit help
 
 all: build
 
@@ -107,7 +109,12 @@ install-desktop:
 	@update-desktop-database -q $(APPLICATIONS_DIR) 2>/dev/null || true
 	@echo "Desktop entries installed"
 
-install: install-bin install-completions install-systemd install-icon install-desktop
+install-polkit:
+	@echo "Installing polkit rules..."
+	@install -D -m 644 $(ASSETS_DIR)/polkit/dev.duxlabs.shell.rules $(POLKIT_RULES_DIR)/dev.duxlabs.shell.rules
+	@echo "Polkit rules installed"
+
+install: install-bin install-completions install-systemd install-icon install-desktop install-polkit
 	@echo ""
 	@echo "Installation complete!"
 	@echo ""
@@ -154,7 +161,12 @@ uninstall-desktop:
 	@update-desktop-database -q $(APPLICATIONS_DIR) 2>/dev/null || true
 	@echo "Desktop entries removed"
 
-uninstall: uninstall-systemd uninstall-desktop uninstall-icon uninstall-completions uninstall-shell uninstall-bin
+uninstall-polkit:
+	@echo "Removing polkit rules..."
+	@rm -f $(POLKIT_RULES_DIR)/dev.duxlabs.shell.rules
+	@echo "Polkit rules removed"
+
+uninstall: uninstall-systemd uninstall-desktop uninstall-polkit uninstall-icon uninstall-completions uninstall-shell uninstall-bin
 	@echo ""
 	@echo "Uninstallation complete!"
 
@@ -179,6 +191,7 @@ help:
 	@echo "  install-systemd      - Install only systemd service"
 	@echo "  install-icon         - Install only icon"
 	@echo "  install-desktop      - Install only desktop entry"
+	@echo "  install-polkit       - Install only polkit rules"
 	@echo ""
 	@echo "Uninstall:"
 	@echo "  uninstall            - Remove everything (requires sudo)"
@@ -188,6 +201,7 @@ help:
 	@echo "  uninstall-systemd    - Remove only systemd service"
 	@echo "  uninstall-icon       - Remove only icon"
 	@echo "  uninstall-desktop    - Remove only desktop entry"
+	@echo "  uninstall-polkit     - Remove only polkit rules"
 	@echo ""
 	@echo "Usage:"
 	@echo "  sudo make install              - Build and install DMS"

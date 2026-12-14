@@ -112,6 +112,7 @@ install -Dm644 assets/dms-open.desktop %{buildroot}%{_datadir}/applications/dms-
 install -Dm644 assets/dev.duxlabs.shell.desktop %{buildroot}%{_datadir}/applications/dev.duxlabs.shell.desktop
 install -Dm644 assets/dev.duxlabs.shell.notepad.desktop %{buildroot}%{_datadir}/applications/dev.duxlabs.shell.notepad.desktop
 install -Dm644 assets/dev.duxlabs.shell.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
+install -Dm644 assets/polkit/dev.duxlabs.shell.rules %{buildroot}%{_datadir}/polkit-1/rules.d/dev.duxlabs.shell.rules
 
 %posttrans
 if [ -d "%{_sysconfdir}/xdg/quickshell/dms" ]; then
@@ -139,6 +140,9 @@ fi
 %dir %{_datadir}/icons/hicolor/scalable
 %dir %{_datadir}/icons/hicolor/scalable/apps
 %{_datadir}/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
+%dir %{_datadir}/polkit-1
+%attr(0555,root,root) %dir %{_datadir}/polkit-1/rules.d
+%{_datadir}/polkit-1/rules.d/dev.duxlabs.shell.rules
 
 %changelog
 * Sun Dec 14 2025 Avenge Media <AvengeMedia.US@gmail.com> - 1.0.2+git2528.d336866f-1
