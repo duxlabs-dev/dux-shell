@@ -70,7 +70,7 @@ Item {
 
     SystemClock {
         id: clock
-        precision: SystemClock.Seconds
+        precision: SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     SettingsPage {
@@ -93,7 +93,7 @@ Item {
                             spacing: Theme.spacingXXS
 
                             StyledText {
-                                text: clock.date.toLocaleTimeString(I18n.locale(), SettingsData.use24HourClock ? "HH:mm:ss" : "h:mm:ss AP")
+                                text: clock.date.toLocaleTimeString(I18n.locale(), SettingsData.getEffectiveTimeFormat(clock.date))
                                 font.pixelSize: Theme.fontSizeXXLarge
                                 color: Theme.surfaceText
                             }

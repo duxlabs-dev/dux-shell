@@ -506,6 +506,7 @@ Singleton {
     property string centeringMode: Spec.SPEC.centeringMode.def
     property string clockDateFormat: Spec.SPEC.clockDateFormat.def
     property string dateFormat: Spec.SPEC.dateFormat.def
+    readonly property string regionDateFormat: dateFormat || DateFormats.DEFAULT_DATE
     property string lockDateFormat: Spec.SPEC.lockDateFormat.def
     property bool greeterRememberLastSession: Spec.SPEC.greeterRememberLastSession.def
     property bool greeterRememberLastUser: Spec.SPEC.greeterRememberLastUser.def
@@ -2746,7 +2747,7 @@ Singleton {
     }
 
     function getEffectiveDateFormat() {
-        return clockDateFormat || dateFormat || "ddd d";
+        return clockDateFormat || regionDateFormat;
     }
 
     // useFahrenheit stays a stored bool because the greeter and plugins read it; temperatureUnit adds "auto".

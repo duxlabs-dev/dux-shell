@@ -1,6 +1,8 @@
 .pragma library
 .import "./Format.js" as Format
 
+var DEFAULT_DATE = "ddd d";
+
 var PRESETS = ["ddd d", "ddd MMM d", "MMM d", "M/d", "d/M", "ddd d MMM yyyy", "yyyy-MM-dd", "dddd, MMMM d"];
 
 function isCustom(format) {

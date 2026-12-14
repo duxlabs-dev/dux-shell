@@ -920,6 +920,17 @@ function migrateToVersion(obj, targetVersion) {
             settings.windSpeedUnit = "mph";
         else if (settings.windSpeedUnit !== "ms")
             settings.windSpeedUnit = "kmh";
+        if (settings.lockDateFormat) {
+            for (const listKey of ["lockScreenWidgetInstances", "greeterWidgetInstances"]) {
+                for (const inst of Array.isArray(settings[listKey]) ? settings[listKey] : []) {
+                    if (inst?.widgetType === "lockDate")
+                        inst.config = Object.assign({}, isObject(inst.config) ? inst.config : {}, {
+                            format: "custom",
+                            customFormat: settings.lockDateFormat
+                        });
+                }
+            }
+        }
         settings.configVersion = 52;
     }
 

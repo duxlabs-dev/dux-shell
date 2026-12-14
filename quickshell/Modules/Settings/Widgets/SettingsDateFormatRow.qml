@@ -9,7 +9,7 @@ SettingsDropdownRow {
     property string format: ""
     property string defaultLabel: I18n.tr("System default", "date format option")
     // What an empty format shows in the preview; a Locale.FormatType or a format string.
-    property var defaultFormat: "ddd d"
+    property var defaultFormat: DateFormats.DEFAULT_DATE
     property string placeholderText: ""
     property bool editingCustom: false
     readonly property bool showCustom: editingCustom || DateFormats.isCustom(format)
