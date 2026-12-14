@@ -14,6 +14,7 @@ var tzCmd = &cobra.Command{
 	Short:        "Print the IANA time zone for a coordinate",
 	Args:         cobra.ExactArgs(2),
 	SilenceUsage: true,
+	Hidden:       true,
 	// Negative coordinates would otherwise parse as flags.
 	DisableFlagParsing: true,
 	RunE: func(cmd *cobra.Command, args []string) error {
