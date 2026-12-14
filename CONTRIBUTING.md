@@ -48,7 +48,7 @@ The Quickshell UI is embedded into the `dms` binary at build time. `make build` 
 
 ```bash
 make build   # embedded binary at core/bin/dms
-make dev     # untagged development build
+make dev     # development build without the embedded UI
 make run     # dev build, then launch against the live quickshell/ tree
 ```
 
@@ -56,7 +56,7 @@ The UI config dir resolves in order: `-c <dir>`, `DMS_SHELL_DIR`, the dir a runn
 
 ### Quickshell runtime (dux-qt-base)
 
-`dms qs` runs the UI on `libdux-qt-base.so.0`, the quickshell fork in the `dux-qt-base` submodule. By default `make build` does not embed it, and `dms` loads the first one it finds:
+`dms qs` runs the UI on `libdux-qt-base.so.0`, the quickshell fork in the `dux-qt-base` submodule. `make build` embeds it only when none is installed (`QTBASE=0` or `QTBASE=1` forces either way), and `dms` loads the first one it finds:
 
 1. the copy embedded in `dms`, if it was built with `QTBASE=1`
 2. `libdux-qt-base.so.0` next to `dms`, or in `../lib/dms/` relative to it

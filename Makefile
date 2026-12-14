@@ -21,6 +21,11 @@ APPLICATIONS_DIR=$(DATA_DIR)/applications
 # polkit before 126 reads only /etc and /usr/share, so a /usr/local install goes to /etc
 POLKIT_RULES_DIR ?= $(if $(filter /usr,$(PREFIX)),$(DATA_DIR),$(DESTDIR)/etc)/polkit-1/rules.d
 
+# Embed the dux-qt-base runtime when none is installed, so a plain `make` always starts.
+# QTBASE=0 or QTBASE=1 forces either way.
+QTBASE ?= $(if $(shell /sbin/ldconfig -p 2>/dev/null | grep -F libdux-qt-base.so.0),0,1)
+export QTBASE
+
 .PHONY: all build dev run clean lint-qml install install-bin install-completions install-systemd install-icon install-desktop install-polkit uninstall uninstall-bin uninstall-shell uninstall-completions uninstall-systemd uninstall-icon uninstall-desktop uninstall-polkit help
 
 all: build
@@ -177,6 +182,7 @@ help:
 	@echo "Build:"
 	@echo "  all (default)        - Build the DMS binary"
 	@echo "  build                - Same as 'all'"
+	@echo "                         embeds the dux-qt-base runtime when none is installed (QTBASE=0/1 to force)"
 	@echo "  clean                - Clean build artifacts"
 	@echo "  lint-qml             - Run qmllint on shell entrypoints using the Quickshell tooling VFS"
 	@echo "  test-qml             - Run shell logic and Qt unit tests"
