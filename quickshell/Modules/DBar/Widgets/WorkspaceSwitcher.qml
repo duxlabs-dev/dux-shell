@@ -124,7 +124,8 @@ BasePill {
     readonly property real unfocusedAppAlpha: 0.7
     readonly property real hoveredAppAlpha: 0.85
     readonly property real cardWindowRatio: 0.45
-    readonly property real labelSize: Math.min(Theme.barTextSize(barThickness, barConfig?.fontScale, barConfig?.maximizeWidgetText), Math.floor(widgetThickness * BarMetrics.indicatorLabelRatio))
+    readonly property real baseLabelSize: Math.min(Theme.barTextSize(barThickness, barConfig?.fontScale, barConfig?.maximizeWidgetText), Math.floor(widgetThickness * BarMetrics.indicatorLabelRatio))
+    readonly property real labelSize: compactIndicators ? Math.max(BarMetrics.indicatorLabelMin, Math.round(baseLabelSize * compactScale)) : baseLabelSize
     readonly property real indicatorDotSize: Math.max(Theme.spacingXS, Math.round(widgetThickness * slimRatio * BarMetrics.indicatorDotRatio))
     // a digit's line box is off-center, so an expressive label centers on the digit box
     readonly property real labelDigitShift: expressiveStyle ? Math.round(digitMetrics.boundingRect.y + digitMetrics.boundingRect.height / 2 - digitMetrics.tightBoundingRect.y - digitMetrics.tightBoundingRect.height / 2) : 0
