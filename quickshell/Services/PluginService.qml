@@ -35,6 +35,8 @@ Singleton {
     property var _daemonSpawnQueue: []
     property var globalVars: ({})
     property var pluginLoadErrors: ({})
+    // Feature detection for launcher live sections (launcherSection in plugin.json)
+    readonly property int launcherSectionsVersion: 1
     readonly property bool hasDisabledPluginsSnapshot: (CacheData.disabledPluginsSnapshot?.length ?? 0) > 0
     readonly property int loadedDisableableCount: Object.keys(loadedPlugins).length
     property var _componentRevisions: ({})
