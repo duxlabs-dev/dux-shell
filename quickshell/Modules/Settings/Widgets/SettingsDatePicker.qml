@@ -93,14 +93,14 @@ DDialog {
         spacing: Theme.spacingS
 
         DIconButton {
+            id: prevButton
             iconName: "chevron_left"
             Accessible.name: I18n.tr("Previous month", "accessible name, date picker arrow button")
             onClicked: root.shiftMonth(-1)
         }
 
         StyledText {
-            width: parent.width - Theme.spacingS * 2 - prevWidth * 2
-            readonly property real prevWidth: Theme.iconSizeLarge
+            width: parent.width - prevButton.width - nextButton.width - parent.spacing * 2
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignHCenter
             text: root.displayMonth.toLocaleDateString(I18n.locale(), "MMMM yyyy")
@@ -109,6 +109,7 @@ DDialog {
         }
 
         DIconButton {
+            id: nextButton
             iconName: "chevron_right"
             Accessible.name: I18n.tr("Next month", "accessible name, date picker arrow button")
             onClicked: root.shiftMonth(1)
