@@ -491,6 +491,11 @@ Singleton {
     }
 
     DeferredAction {
+        id: layoutGenerationAction
+        onTriggered: root.doGenerateLayoutConfig()
+    }
+
+    DeferredAction {
         id: inputGenerationAction
         onTriggered: root.doGenerateInputConfig()
     }
@@ -608,6 +613,11 @@ Singleton {
             root._lastGapValue = newGaps;
             generateLayoutConfig();
         }
+        function on_HasLoadedChanged() {
+            if (!SettingsData._hasLoaded)
+                return;
+            generateLayoutConfig();
+        }
     }
 
     Connections {
@@ -656,6 +666,12 @@ Singleton {
 
     function generateLayoutConfig() {
         if (!CompositorService.isMango)
+            return;
+        layoutGenerationAction.schedule();
+    }
+
+    function doGenerateLayoutConfig() {
+        if (!CompositorService.isMango || !SettingsData._hasLoaded)
             return;
 
         const defaultGaps = typeof SettingsData !== "undefined" ? Math.max(4, (SettingsData.getPrimaryBarConfig()?.spacing ?? 4)) : 4;
