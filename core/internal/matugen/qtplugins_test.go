@@ -38,6 +38,7 @@ func TestInstalledQtPlatformThemes(t *testing.T) {
 	}{
 		{"nothing", nil, []string{}},
 		{"qt6ct", []string{"platformthemes/libqt6ct.so"}, []string{"qt5ct"}},
+		{"qt5ct alone", []string{"platformthemes/libqt5ct.so"}, []string{}},
 		{"qtengine and qt6ct", []string{qt5engine, "platformthemes/libqt6ct.so"}, []string{"qtengine", "qt5ct"}},
 	}
 	for _, tt := range tests {
