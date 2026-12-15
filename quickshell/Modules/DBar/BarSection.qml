@@ -34,6 +34,23 @@ Item {
     property string overflowSegmentRole: "solo"
     property var entryRepeater: null
     property int entryRevision: 0
+    property bool populated: false
+    readonly property bool entriesSettled: {
+        root.entryRevision;
+        const count = entryRepeater?.count ?? 0;
+        if (count !== (widgetsModel?.values?.length ?? 0))
+            return false;
+        for (let index = 0; index < count; index++) {
+            const host = (entryRepeater.itemAt(index) as SectionEntry)?.host ?? null;
+            if (!host || host.status === Loader.Loading)
+                return false;
+        }
+        return true;
+    }
+    onEntriesSettledChanged: {
+        if (entriesSettled)
+            populated = true;
+    }
     readonly property alias parkingHost: parkingHost
     readonly property var overflowIndices: barContent?.overflowPlan?.hidden?.[section] ?? []
     readonly property string overflowDefaultMode: barConfig?.[section + "OverflowMode"] === "bar" ? "bar" : "auto"

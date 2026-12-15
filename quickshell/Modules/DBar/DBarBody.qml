@@ -624,7 +624,7 @@ Item {
             if (FrameTransitionState.effectiveFrameEnabled && barWindow.usesFrameBarChrome)
                 return;
 
-            const widgets = barWindow._blurWidgetItems.filter(w => w && w.visible && w.width > 0 && w.height > 0);
+            const widgets = barWindow.contentRevealed ? barWindow._blurWidgetItems.filter(w => w && w.visible && w.width > 0 && w.height > 0) : [];
             const hasBar = barHasTransparency;
             if (!hasBar && widgets.length === 0 && !islandTranslucent && !satelliteTranslucent)
                 return;
@@ -1111,6 +1111,14 @@ Item {
     readonly property var _leftSection: topBarContent ? (barWindow.isVertical ? topBarContent.vLeftSection : topBarContent.hLeftSection) : null
     readonly property var _centerSection: topBarContent ? (barWindow.isVertical ? topBarContent.vCenterSection : topBarContent.hCenterSection) : null
     readonly property var _rightSection: topBarContent ? (barWindow.isVertical ? topBarContent.vRightSection : topBarContent.hRightSection) : null
+    readonly property bool sectionsPopulated: !!_leftSection?.populated && !!_centerSection?.populated && !!_rightSection?.populated
+    property bool contentRevealed: false
+    onSectionsPopulatedChanged: {
+        if (sectionsPopulated)
+            contentRevealed = true;
+    }
+    onContentRevealedChanged: _blurRebuildTimer.restart()
+
     readonly property real _revealProgress: topBarSlide.x + topBarSlide.y
 
     function containsGlobalPoint(gx, gy, padding) {
@@ -1561,6 +1569,7 @@ Item {
                         centerWidgetsModel: barWindow.isIsland ? null : barWindow.centerWidgetsModel
                         rightWidgetsModel: barWindow.rightWidgetsModel
                         visible: barWindow.islandSatellitesEnabled
+                        opacity: barWindow.contentRevealed ? 1 : 0
                         leadingSectionOffset: barWindow.islandLeadingOffset
                         trailingSectionOffset: barWindow.islandTrailingOffset
                         sectionCrossOffset: barWindow.islandSatelliteCrossShift
