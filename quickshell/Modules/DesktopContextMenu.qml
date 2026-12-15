@@ -37,7 +37,6 @@ DContextMenu {
 
     layerNamespace: "dms:desktop-context-menu"
     keyboardNavigable: true
-    itemFontSize: Theme.fontSizeMedium
     minMenuWidth: stripUnit * (stripCount + 1) + Theme.spacingS * (stripCount + 1)
 
     menuItems: {
