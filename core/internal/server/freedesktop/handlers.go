@@ -24,6 +24,8 @@ func HandleRequest(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
 		handleSetLocation(conn, req, manager)
 	case "freedesktop.accounts.getUserIconFile":
 		handleGetUserIconFile(conn, req, manager)
+	case "freedesktop.accounts.getUser":
+		handleGetUser(conn, req, manager)
 	case "freedesktop.settings.getColorScheme":
 		handleGetColorScheme(conn, req, manager)
 	case "freedesktop.settings.setIconTheme":
@@ -128,6 +130,22 @@ func handleGetUserIconFile(conn *ipc.ConnWriter, req ipc.Request, manager *Manag
 	}
 
 	conn.Respond(req.ID, models.SuccessResult{Success: true, Value: iconFile})
+}
+
+func handleGetUser(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
+	username, err := params.String(req.Params, "username")
+	if err != nil {
+		conn.RespondError(req.ID, err.Error())
+		return
+	}
+
+	info, err := manager.GetUser(username)
+	if err != nil {
+		conn.RespondError(req.ID, err.Error())
+		return
+	}
+
+	conn.Respond(req.ID, info)
 }
 
 func handleGetColorScheme(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {

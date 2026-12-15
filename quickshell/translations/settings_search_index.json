@@ -14452,22 +14452,6 @@
     "icon": "terminal"
   },
   {
-    "section": "usersList",
-    "label": "Accounts",
-    "tabIndex": 35,
-    "category": "Accounts",
-    "keywords": [
-      "account",
-      "accounts",
-      "admin",
-      "login",
-      "user",
-      "users"
-    ],
-    "parentLabel": "Users & accounts",
-    "icon": "group"
-  },
-  {
     "section": "autostartAddEntry",
     "label": "Add entry",
     "tabIndex": 36,
@@ -19563,22 +19547,20 @@
     "parentLabel": "Dock"
   },
   {
-    "section": "avatarRing",
-    "label": "Avatar ring",
+    "section": "usersList",
+    "label": "Accounts",
     "tabIndex": 60,
     "category": "Users & accounts",
     "keywords": [
       "account",
       "accounts",
-      "avatar",
-      "border",
-      "color",
-      "profile",
-      "ring",
+      "admin",
+      "login",
       "user",
       "users"
     ],
-    "page": "user_accounts"
+    "page": "user_accounts",
+    "icon": "group"
   },
   {
     "section": "userProfile",
@@ -19589,8 +19571,11 @@
       "account",
       "accounts",
       "avatar",
+      "border",
+      "color",
       "image",
       "profile",
+      "ring",
       "user",
       "users"
     ],
@@ -19611,21 +19596,37 @@
     "icon": "account_circle"
   },
   {
-    "section": "createUser",
+    "section": "createUserAdmin",
+    "label": "Account type",
+    "tabIndex": 61,
+    "category": "Add user",
+    "keywords": [
+      "account",
+      "accounts",
+      "add",
+      "admin",
+      "administrator",
+      "sudo",
+      "type",
+      "user",
+      "users",
+      "wheel"
+    ],
+    "parentLabel": "Users & accounts"
+  },
+  {
+    "section": "_tab_61",
     "label": "Add user",
     "tabIndex": 61,
     "category": "Add user",
     "keywords": [
       "accounts",
       "add",
-      "admin",
-      "sudo",
       "user",
-      "users",
-      "wheel"
+      "users"
     ],
-    "parentLabel": "Users & accounts",
-    "icon": "person_add"
+    "icon": "person_add",
+    "parentLabel": "Users & accounts"
   },
   {
     "section": "createUserGreeter",
@@ -19658,33 +19659,23 @@
     ]
   },
   {
-    "section": "createUserAdmin",
-    "label": "Grant administrator privileges",
+    "section": "createUser",
+    "label": "Profile",
     "tabIndex": 61,
     "category": "Add user",
     "keywords": [
       "accounts",
       "add",
-      "adds",
       "admin",
       "administrator",
-      "grant",
-      "group",
-      "privileges",
+      "profile",
       "sudo",
-      "they",
       "user",
       "users",
       "wheel"
     ],
     "parentLabel": "Users & accounts",
-    "description": "Adds them to the %1 group so they can use sudo",
-    "descriptionArgs": [
-      {
-        "service": "UsersService",
-        "property": "adminGroup"
-      }
-    ]
+    "icon": "account_circle"
   },
   {
     "section": "greeterAuth",

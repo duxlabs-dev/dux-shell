@@ -47,7 +47,7 @@ import (
 	"github.com/spf13/afero"
 )
 
-const APIVersion = 47
+const APIVersion = 48
 
 var CLIVersion = "dev"
 
@@ -1281,6 +1281,7 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" freedesktop.accounts.setLanguage      - Set language (params: language)")
 		log.Info(" freedesktop.accounts.setLocation      - Set location (params: location)")
 		log.Info(" freedesktop.accounts.getUserIconFile  - Get user icon (params: username)")
+		log.Info(" freedesktop.accounts.getUser          - Get user icon and lock state (params: username)")
 		log.Info(" freedesktop.settings.getColorScheme   - Get color scheme")
 		log.Info(" freedesktop.settings.setIconTheme     - Set icon theme (params: iconTheme)")
 		log.Info("Wayland:")
