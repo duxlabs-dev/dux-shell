@@ -125,6 +125,8 @@ func SyncQtengineConfigAt(configDir, iconTheme string) error {
 // syncQtengineConfig leaves colorScheme alone when colors is false, since the
 // .colors file it points at isn't regenerated with the KColorScheme template off.
 func syncQtengineConfig(configDir, iconTheme string, colors bool) error {
+	qtConfigMu.Lock()
+	defer qtConfigMu.Unlock()
 	target := ResolveQtengineConfig(configDir)
 	path := resolveFileLink(target.Path)
 	scheme := QtengineColorSchemePath()
@@ -146,24 +148,9 @@ func syncQtengineConfig(configDir, iconTheme string, colors bool) error {
 		return fmt.Errorf("%w: %s", ErrQtengineConfigReadOnly, target.Path)
 	}
 
-	cfg, theme := target.seedCfg, map[string]any{}
-	if cfg == nil {
-		cfg = map[string]any{}
-	} else if obj, ok := cfg["theme"].(map[string]any); ok {
-		theme = obj
-	}
-	mode := os.FileMode(0o644)
-	if target.Exists {
-		data, err := os.ReadFile(path)
-		if err != nil {
-			return fmt.Errorf("failed to read %s: %w", path, err)
-		}
-		if cfg, theme, err = parseQtengineConfig(data); err != nil {
-			return fmt.Errorf("refusing to overwrite %s: %w", path, err)
-		}
-		if info, err := os.Stat(path); err == nil {
-			mode = info.Mode().Perm()
-		}
+	cfg, theme, mode, err := loadQtengineConfig(target, path)
+	if err != nil {
+		return err
 	}
 
 	if setScheme {
@@ -177,8 +164,37 @@ func syncQtengineConfig(configDir, iconTheme string, colors bool) error {
 	if style, _ := theme["style"].(string); !target.Exists && style == "" && qtStylePluginInstalled("breeze6.so") {
 		theme["style"] = "Breeze"
 	}
-	cfg["theme"] = theme
+	return saveQtengineConfig(path, cfg, theme, mode)
+}
 
+// loadQtengineConfig returns the config to edit: the file's, or the seed while
+// the file doesn't exist yet.
+func loadQtengineConfig(target QtengineConfigTarget, path string) (cfg, theme map[string]any, mode os.FileMode, err error) {
+	cfg, theme = target.seedCfg, map[string]any{}
+	if cfg == nil {
+		cfg = map[string]any{}
+	} else if obj, ok := cfg["theme"].(map[string]any); ok {
+		theme = obj
+	}
+	mode = 0o644
+	if !target.Exists {
+		return cfg, theme, mode, nil
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, nil, 0, fmt.Errorf("failed to read %s: %w", path, err)
+	}
+	if cfg, theme, err = parseQtengineConfig(data); err != nil {
+		return nil, nil, 0, fmt.Errorf("refusing to overwrite %s: %w", path, err)
+	}
+	if info, err := os.Stat(path); err == nil {
+		mode = info.Mode().Perm()
+	}
+	return cfg, theme, mode, nil
+}
+
+func saveQtengineConfig(path string, cfg, theme map[string]any, mode os.FileMode) error {
+	cfg["theme"] = theme
 	out, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {
 		return fmt.Errorf("failed to encode %s: %w", path, err)
@@ -212,6 +228,15 @@ func SyncKdeWidgetStyle(configDir string) {
 		return
 	}
 	styleName, _ := theme["style"].(string)
+	writeKdeWidgetStyle(configDir, styleName)
+}
+
+// writeKdeWidgetStyle sets kdeglobals' widgetStyle, except on Plasma and for the
+// qtengine proxy style.
+func writeKdeWidgetStyle(configDir, styleName string) {
+	if configDir == "" {
+		configDir = utils.XDGConfigHome()
+	}
 	style := kdeWidgetStyle(styleName, os.Getenv("XDG_CURRENT_DESKTOP"))
 	if style == "" {
 		return

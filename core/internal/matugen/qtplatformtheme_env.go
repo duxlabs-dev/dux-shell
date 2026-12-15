@@ -30,6 +30,9 @@ type QtPlatformThemeStatus struct {
 	Installed     []string `json:"installed"`
 	PlatformTheme string   `json:"platformTheme"`
 	Applied       string   `json:"applied"`
+	// Styles and Style are set on request, while an engine that has styles is in use.
+	Styles []string `json:"styles,omitempty"`
+	Style  string   `json:"style,omitempty"`
 }
 
 var (
@@ -132,11 +135,15 @@ func StartupQtPlatformThemeEnv() QtPlatformThemeEnv {
 	return QtPlatformThemeEnv{PlatformTheme: restoreQtPlatformThemeEnv(readQtPlatformThemeEnv())[envPlatformTheme]}
 }
 
-func CurrentQtPlatformThemeStatus() QtPlatformThemeStatus {
+func CurrentQtPlatformThemeStatus(withStyles bool) QtPlatformThemeStatus {
 	env := StartupQtPlatformThemeEnv()
-	return QtPlatformThemeStatus{
+	status := QtPlatformThemeStatus{
 		Installed:     InstalledQtPlatformThemes(),
 		PlatformTheme: env.PlatformTheme,
 		Applied:       env.Applied,
 	}
+	if withStyles {
+		status.Styles, status.Style = QtStyles()
+	}
+	return status
 }
