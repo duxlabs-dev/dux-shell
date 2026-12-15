@@ -238,6 +238,7 @@ func runDoctor(cmd *cobra.Command, args []string) {
 		checkSystemdServices(),
 		checkAutostart(),
 		checkSettingsPortal(),
+		checkSecretService(),
 		checkNiriGlobalShortcuts(),
 		checkEnvironmentVars(),
 		checkFonts(),
@@ -1978,6 +1979,55 @@ func checkSettingsPortal() []checkResult {
 	}
 	hint := "Apps cannot follow light/dark mode. The portal is D-Bus activated and needs graphical-session.target; without systemd, or a compositor that never starts that target (Mango before 0.17.1), exec the portal backend and xdg-desktop-portal at session start."
 	return []checkResult{{catServices, "xdg-desktop-portal", statusWarn, "Settings portal unreachable", hint, doctorDocsURL + "#services"}}
+}
+
+func checkSecretService() []checkResult {
+	const name, bus = "Keyring", "org.freedesktop.secrets"
+	url := doctorDocsURL + "#services"
+	result := func(st status, message, details string) []checkResult {
+		return []checkResult{{catServices, name, st, message, details, url}}
+	}
+	unavailable := func(err error) []checkResult {
+		details := ""
+		if doctorVerbose {
+			details = err.Error()
+		}
+		return result(statusWarn, "Secret Service unavailable", details)
+	}
+
+	conn, err := dbus.SessionBus()
+	if err != nil {
+		return result(statusInfo, "Unable to verify", err.Error())
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	var owned bool
+	if err := conn.BusObject().CallWithContext(ctx, "org.freedesktop.DBus.NameHasOwner", 0, bus).Store(&owned); err != nil {
+		return unavailable(err)
+	}
+	if !owned {
+		var activatable []string
+		if err := conn.BusObject().CallWithContext(ctx, "org.freedesktop.DBus.ListActivatableNames", 0).Store(&activatable); err != nil {
+			return unavailable(err)
+		}
+		if slices.Contains(activatable, bus) {
+			return result(statusInfo, "Installed, not running", "D-Bus starts it when an app first uses it.")
+		}
+		return result(statusWarn, "No Secret Service", "Apps cannot save passwords across logins. Install gnome-keyring and run 'systemctl --user enable --now gnome-keyring-daemon.socket', or enable the Secret Service in KWallet or KeePassXC.")
+	}
+
+	var collection dbus.ObjectPath
+	err = conn.Object(bus, "/org/freedesktop/secrets").
+		CallWithContext(ctx, "org.freedesktop.Secret.Service.ReadAlias", dbus.FlagNoAutoStart, "default").
+		Store(&collection)
+	switch {
+	case err != nil:
+		return unavailable(err)
+	case collection == "/":
+		return result(statusWarn, "No default keyring set", "Apps may prompt to create one when they first save a password. Seahorse or your keyring's manager can create it ahead of time.")
+	}
+	return result(statusOK, "Secret Service available", sessionNameOwner(conn, bus))
 }
 
 // niri global shortcuts need xdg-desktop-portal-gnome, niri's GrabAccelerators and a GlobalShortcutsProvider.
