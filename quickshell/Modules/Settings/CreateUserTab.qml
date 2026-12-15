@@ -23,9 +23,7 @@ Item {
             if (result.cancelled)
                 return;
             const here = root && modal?.currentPage === "user_create";
-            if (result.createdUsername && !result.success) {
-                if (!here)
-                    return;
+            if (here && result.createdUsername && !result.success) {
                 SettingsUiState.selectUser(result.createdUsername, result.createdUsername);
                 modal.navigateTo("user_detail");
                 return;
