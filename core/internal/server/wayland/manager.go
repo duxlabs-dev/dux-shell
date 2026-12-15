@@ -199,8 +199,6 @@ func (m *Manager) setupRegistry() error {
 	}
 	m.registry = registry
 
-	outputs := make([]*wlclient.Output, 0)
-	outputNames := make(map[uint32]string)
 	var gammaMgr *wlr_gamma_control.ZwlrGammaControlManagerV1
 
 	registry.SetGlobalHandler(func(e wlclient.RegistryGlobalEvent) {
@@ -219,7 +217,6 @@ func (m *Manager) setupRegistry() error {
 			}
 			outputID := output.ID()
 			output.SetNameHandler(func(ev wlclient.OutputNameEvent) {
-				outputNames[outputID] = ev.Name
 				m.outputNames.Store(outputID, ev.Name)
 				m.post(func() {
 					m.attachConfiguredICC(outputID, ev.Name)
@@ -227,7 +224,6 @@ func (m *Manager) setupRegistry() error {
 				})
 			})
 			if gammaMgr != nil {
-				outputs = append(outputs, output)
 				m.addAvailableOutput(output)
 			}
 			m.outputRegNames.Store(outputID, e.Name)
@@ -272,21 +268,17 @@ func (m *Manager) setupRegistry() error {
 	if gammaMgr == nil {
 		return errdefs.ErrNoGammaControl
 	}
-	if len(outputs) == 0 {
+
+	m.availOutputsMu.Lock()
+	defer m.availOutputsMu.Unlock()
+	if len(m.availableOutputs) == 0 {
 		return fmt.Errorf("no outputs")
 	}
-
-	physicalOutputs := make([]*wlclient.Output, 0, len(outputs))
-	for _, output := range outputs {
-		name := outputNames[output.ID()]
-		if len(name) >= 9 && name[:9] == "HEADLESS-" {
-			continue
-		}
-		physicalOutputs = append(physicalOutputs, output)
-	}
-
+	m.availableOutputs = slices.DeleteFunc(m.availableOutputs, func(output *wlclient.Output) bool {
+		name, _ := m.outputNames.Load(output.ID())
+		return strings.HasPrefix(name, "HEADLESS-")
+	})
 	m.gammaControl = gammaMgr
-	m.availableOutputs = physicalOutputs
 	return nil
 }
 
@@ -403,15 +395,18 @@ func (m *Manager) addAvailableOutput(o *wlclient.Output) {
 	m.availableOutputs = append(m.availableOutputs, o)
 }
 
-func (m *Manager) removeAvailableOutput(o *wlclient.Output) {
-	if o == nil {
-		return
-	}
+func (m *Manager) takeAvailableOutput(outputID uint32) *wlclient.Output {
 	m.availOutputsMu.Lock()
 	defer m.availOutputsMu.Unlock()
-	m.availableOutputs = slices.DeleteFunc(m.availableOutputs, func(existing *wlclient.Output) bool {
-		return existing == o
+	idx := slices.IndexFunc(m.availableOutputs, func(existing *wlclient.Output) bool {
+		return existing.ID() == outputID
 	})
+	if idx < 0 {
+		return nil
+	}
+	output := m.availableOutputs[idx]
+	m.availableOutputs = slices.Delete(m.availableOutputs, idx, idx+1)
+	return output
 }
 
 // removeOutputByRegistryName tears down the state of an output that left the
@@ -449,16 +444,19 @@ func (m *Manager) removeOutputByRegistryName(registryName uint32) {
 	m.outputNames.Delete(foundID)
 	m.outputRegNames.Delete(foundID)
 
+	output := m.takeAvailableOutput(foundID)
 	if foundOut != nil {
 		if foundOut.gammaControl != nil {
 			foundOut.gammaControl.(*wlr_gamma_control.ZwlrGammaControlV1).Destroy()
 			foundOut.gammaControl = nil
 		}
-		m.removeAvailableOutput(foundOut.output)
-		if foundOut.output != nil && !foundOut.output.IsZombie() {
-			_ = foundOut.output.Release()
+		if output == nil {
+			output = foundOut.output
 		}
 		m.outputs.Delete(foundID)
+	}
+	if output != nil && !output.IsZombie() {
+		_ = output.Release()
 	}
 	m.publishICCState()
 
@@ -1644,26 +1642,24 @@ func (m *Manager) ApplyICC(outputName, iccPath string) error {
 			return
 		}
 
-		var targetOutput *outputState
+		matched := false
 		m.outputs.Range(func(_ uint32, out *outputState) bool {
-			if name, ok := m.outputNames.Load(out.id); ok && name == outputName {
-				targetOutput = out
-				return false
+			if name, ok := m.outputNames.Load(out.id); !ok || name != outputName {
+				return true
 			}
+			out.iccPath = stagedPath
+			out.iccProfile = profile
+			// The new profile is invisible to the per-output dedup.
+			out.lastTemp = 0
+			matched = true
 			return true
 		})
-		if targetOutput == nil {
+		if !matched {
 			log.Warnf("icc: output %q not found", outputName)
 			return
 		}
 
-		targetOutput.iccPath = stagedPath
-		targetOutput.iccProfile = profile
 		m.publishICCState()
-
-		// The new profile is invisible to the per-output dedup, so clear this
-		// output's state to force a fresh ramp.
-		targetOutput.lastTemp = 0
 		m.applyCurrentTemp("icc-apply")
 	})
 
@@ -1701,15 +1697,12 @@ func (m *Manager) RemoveICC(outputName string) error {
 		defer m.updateStateFromSchedule()
 
 		m.outputs.Range(func(_ uint32, out *outputState) bool {
-			if name, ok := m.outputNames.Load(out.id); ok && name == outputName {
-				if out.iccPath == "" {
-					return false
-				}
-				out.iccPath = ""
-				out.iccProfile = nil
-				out.lastTemp = 0
-				return false
+			if name, ok := m.outputNames.Load(out.id); !ok || name != outputName || out.iccPath == "" {
+				return true
 			}
+			out.iccPath = ""
+			out.iccProfile = nil
+			out.lastTemp = 0
 			return true
 		})
 		if m.releaseIdleControls() {
@@ -1744,7 +1737,7 @@ func (m *Manager) releaseIdleControls() bool {
 func (m *Manager) publishICCState() {
 	status := make(map[string]*ICCStatus)
 	temps := make(map[string]int)
-	refused := []string{}
+	refusedByName := make(map[string]bool)
 
 	m.configMutex.RLock()
 	for name, temp := range m.config.OutputTemps {
@@ -1765,11 +1758,16 @@ func (m *Manager) publishICCState() {
 		if out.iccPath != "" {
 			status[name] = describeICCProfile(out.iccPath, out.iccProfile)
 		}
-		if out.gammaRefused {
-			refused = append(refused, name)
-		}
+		alreadyRefused, seen := refusedByName[name]
+		refusedByName[name] = out.gammaRefused && (!seen || alreadyRefused)
 		return true
 	})
+	refused := []string{}
+	for name, isRefused := range refusedByName {
+		if isRefused {
+			refused = append(refused, name)
+		}
+	}
 	slices.Sort(refused)
 
 	m.iccStateMutex.Lock()
@@ -1826,7 +1824,7 @@ func (m *Manager) ListOutputs() []string {
 		return true
 	})
 	slices.Sort(names)
-	return names
+	return slices.Compact(names)
 }
 
 // SetOutputTemp sets a per-output color temperature (1000K-10000K).
@@ -1874,17 +1872,14 @@ func (m *Manager) SetOutputTemp(outputName string, temp int) error {
 		// restart on an install that had never enabled the night light.
 		m.ensureOutputControls()
 
+		changed := false
 		m.outputs.Range(func(_ uint32, out *outputState) bool {
-			if name, ok := m.outputNames.Load(out.id); ok && name == outputName {
-				if out.outputTemp == temp {
-					return false
-				}
-				out.outputTemp = temp
-				out.lastTemp = 0
-				m.publishICCState()
-				m.applyCurrentTemp("output-temp-change")
-				return false
+			if name, ok := m.outputNames.Load(out.id); !ok || name != outputName || out.outputTemp == temp {
+				return true
 			}
+			out.outputTemp = temp
+			out.lastTemp = 0
+			changed = true
 			return true
 		})
 
@@ -1892,6 +1887,9 @@ func (m *Manager) SetOutputTemp(outputName string, temp int) error {
 		// attachConfiguredICC; the published state carries the configured value
 		// either way, so the settings slider does not snap back to Default.
 		m.publishICCState()
+		if changed {
+			m.applyCurrentTemp("output-temp-change")
+		}
 	})
 
 	return nil
@@ -1941,15 +1939,19 @@ func (m *Manager) SetOutputBrightness(outputName string, percent int) error {
 			return
 		}
 
+		matched := false
 		m.outputs.Range(func(_ uint32, out *outputState) bool {
 			if name, ok := m.outputNames.Load(out.id); !ok || name != outputName {
 				return true
 			}
 			out.dimScale = scale
 			out.lastTemp = 0
-			m.applyCurrentTemp("output-brightness-change")
-			return false
+			matched = true
+			return true
 		})
+		if matched {
+			m.applyCurrentTemp("output-brightness-change")
+		}
 	})
 
 	return nil

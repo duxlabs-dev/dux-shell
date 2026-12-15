@@ -420,8 +420,20 @@ BasePill {
             dragTargetIndex = -1;
             suppressShiftAnimation = false;
         }
-        updateDisplay();
         Qt.callLater(root.settleChanges);
+        if (!motionAllowed()) {
+            displayTimer.stop();
+            updateDisplay();
+            return;
+        }
+        displayTimer.restart();
+    }
+
+    // Moving a workspace takes niri several list updates; animate the burst once.
+    Timer {
+        id: displayTimer
+        interval: Timing.debounceFast
+        onTriggered: root.updateDisplay()
     }
 
     property string settledShape: ""
@@ -486,13 +498,65 @@ BasePill {
             merged.splice(pos, 0, entry);
         });
         leaving = old.filter(entry => !next.includes(entry));
-        displayList = merged;
+        showDisplay(merged);
     }
 
     function dropLeaving(entry) {
-        displayList = displayList.filter(other => other !== entry);
+        showDisplay(displayList.filter(other => other !== entry));
         leaving = leaving.filter(other => other !== entry);
         Qt.callLater(root.settleChanges);
+    }
+
+    // A pill coming or going holds only the share of its gap it has grown, so adding or dropping it moves nothing.
+    property int pillRevision: 0
+    readonly property var gapDebts: {
+        // Pills incubate after the count changes; the revision re-reads them once they land.
+        root.pillRevision;
+        const debts = [0];
+        let sum = 0;
+        for (let i = 0; i < workspaceRepeater.count; i++) {
+            const item = workspaceRepeater.itemAt(i);
+            if (item?.settling) {
+                const length = isVertical ? item.height : item.width;
+                const full = isVertical ? item.visualHeight : item.visualWidth;
+                const share = full > 0 ? Math.max(0, 1 - length / full) : 1;
+                sum += Math.min(workspaceRow.spacing * share, workspaceRow.spacing + length);
+            }
+            debts.push(sum);
+        }
+        return debts;
+    }
+
+    function contentLength() {
+        return (isVertical ? workspaceRow.implicitHeight : workspaceRow.implicitWidth) - lengthSpring.value;
+    }
+
+    // Pills slide from where they were drawn, so moves and bursts of changes chain instead of snapping.
+    function showDisplay(list) {
+        if (!motionAllowed()) {
+            displayList = list;
+            return;
+        }
+        workspaceRow.forceLayout();
+        const drawn = new Map();
+        displayList.forEach((entry, i) => {
+            const item = workspaceRepeater.itemAt(i);
+            if (item)
+                drawn.set(entry, item.axisPosition());
+        });
+        const lengthBefore = contentLength();
+        displayList = list;
+        list.forEach((entry, i) => {
+            if (!drawn.has(entry))
+                workspaceRepeater.itemAt(i)?.enter();
+        });
+        workspaceRow.forceLayout();
+        list.forEach((entry, i) => {
+            const item = workspaceRepeater.itemAt(i);
+            if (item && drawn.has(entry))
+                item.slideFrom(drawn.get(entry) - item.axisPosition());
+        });
+        offsetLength(lengthBefore - contentLength());
     }
 
     function slotOf(index) {
@@ -534,8 +598,8 @@ BasePill {
         anchors.verticalCenter: root.isVertical ? undefined : root.visualContent.verticalCenter
         spacing: root.segmented ? BarMetrics.segmentGap : Theme.spacingS
         vertical: root.isVertical
-        rightPadding: root.isVertical ? 0 : lengthSpring.value
-        bottomPadding: root.isVertical ? lengthSpring.value : 0
+        rightPadding: root.isVertical ? 0 : lengthSpring.value - root.gapDebts[root.gapDebts.length - 1]
+        bottomPadding: root.isVertical ? lengthSpring.value - root.gapDebts[root.gapDebts.length - 1] : 0
 
         // mango reports active_tags=0 while the overview is open; surface it as a pill
         Item {
@@ -588,22 +652,8 @@ BasePill {
                 values: root.displayList
             }
 
-            onItemAdded: (index, item) => {
-                if (!root.motionAllowed())
-                    return;
-                item.enter();
-                for (let i = index + 1; workspaceRepeater.itemAt(i); i++)
-                    workspaceRepeater.itemAt(i).slideFrom(-workspaceRow.spacing);
-                root.offsetLength(-workspaceRow.spacing);
-            }
-            onItemRemoved: (index, item) => {
-                if (!root.motionAllowed())
-                    return;
-                const length = (root.isVertical ? item.height : item.width) + workspaceRow.spacing;
-                for (let i = index; workspaceRepeater.itemAt(i); i++)
-                    workspaceRepeater.itemAt(i).slideFrom(length);
-                root.offsetLength(length);
-            }
+            onItemAdded: root.pillRevision++
+            onItemRemoved: root.pillRevision++
 
             Item {
                 id: delegateRoot
@@ -615,7 +665,7 @@ BasePill {
                 // pills coming and going settle without overshoot
                 readonly property bool settling: isLeaving || entering
                 readonly property var sizeCurve: settling ? Theme.expressiveCurves.expressiveEffects : Theme.expressiveCurves.expressiveFastSpatial
-                readonly property int sizeDuration: isLeaving ? Theme.expressiveDurations.expressiveEffects : Theme.expressiveDurations.expressiveFastSpatial
+                readonly property int sizeDuration: settling ? Theme.expressiveDurations.expressiveEffects : Theme.expressiveDurations.expressiveFastSpatial
 
                 enabled: !isLeaving
                 onIsLeavingChanged: leaveTimer.running = isLeaving
@@ -646,6 +696,8 @@ BasePill {
                 }
 
                 readonly property var shiftSpringParams: Theme.springPreset("fastSpatial")
+                readonly property real shiftDamping: root.dragSourceIndex >= 0 ? shiftSpringParams.damping : 2 * Math.sqrt(shiftSpringParams.stiffness)
+                readonly property real gapShift: -(root.gapDebts[index] ?? 0)
 
                 SpringMotion {
                     id: shiftXSpring
@@ -653,7 +705,7 @@ BasePill {
                     positionEpsilon: 0.05
                     velocityEpsilon: 0.05
                     stiffness: delegateRoot.shiftSpringParams.stiffness
-                    damping: delegateRoot.shiftSpringParams.damping
+                    damping: delegateRoot.shiftDamping
                     value: delegateRoot.shiftOffset
 
                     Component.onCompleted: snapTo(delegateRoot.shiftOffset)
@@ -665,7 +717,7 @@ BasePill {
                     positionEpsilon: 0.05
                     velocityEpsilon: 0.05
                     stiffness: delegateRoot.shiftSpringParams.stiffness
-                    damping: delegateRoot.shiftSpringParams.damping
+                    damping: delegateRoot.shiftDamping
                     value: delegateRoot.shiftOffset
 
                     Component.onCompleted: snapTo(delegateRoot.shiftOffset)
@@ -674,6 +726,10 @@ BasePill {
                 onShiftOffsetChanged: {
                     shiftXSpring.retarget(shiftOffset);
                     shiftYSpring.retarget(shiftOffset);
+                }
+
+                function axisPosition() {
+                    return (root.isVertical ? y + shiftYSpring.value : x + shiftXSpring.value) + gapShift;
                 }
 
                 function slideFrom(length) {
@@ -692,8 +748,8 @@ BasePill {
                 }
 
                 transform: Translate {
-                    x: root.isVertical ? 0 : shiftXSpring.value
-                    y: root.isVertical ? shiftYSpring.value : 0
+                    x: root.isVertical ? 0 : shiftXSpring.value + delegateRoot.gapShift
+                    y: root.isVertical ? shiftYSpring.value + delegateRoot.gapShift : 0
                 }
 
                 readonly property var record: root.recordOf(modelData)
@@ -795,7 +851,7 @@ BasePill {
                 readonly property string indicatorShape: BarMetrics.indicatorShape(indicatorSlot)
                 readonly property real indicatorWidth: Math.max(visualContent.width, expressiveCross)
                 readonly property real indicatorHeight: Math.max(visualContent.height, expressiveCross)
-                readonly property real indicatorShift: (root.isVertical ? shiftYSpring : shiftXSpring).value + (dragHandler.dragging ? dragHandler.dragAxisOffset : 0)
+                readonly property real indicatorShift: (root.isVertical ? shiftYSpring : shiftXSpring).value + gapShift + (dragHandler.dragging ? dragHandler.dragAxisOffset : 0)
                 readonly property bool hasWorkspaceName: root.opt("showWorkspaceName") && record?.name && record.name !== ""
                 readonly property real contentImplicitWidth: appIconsLoader.item?.contentWidth ?? 0
                 readonly property real contentImplicitHeight: appIconsLoader.item?.contentHeight ?? 0
@@ -1128,7 +1184,8 @@ BasePill {
                         duration: delegateRoot.sizeDuration
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: delegateRoot.sizeCurve
-                        onRunningChanged: if (!running) delegateRoot.entering = false
+                        onRunningChanged: if (!running)
+                            delegateRoot.entering = false
                     }
                 }
 
@@ -1138,7 +1195,8 @@ BasePill {
                         duration: delegateRoot.sizeDuration
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: delegateRoot.sizeCurve
-                        onRunningChanged: if (!running) delegateRoot.entering = false
+                        onRunningChanged: if (!running)
+                            delegateRoot.entering = false
                     }
                 }
 

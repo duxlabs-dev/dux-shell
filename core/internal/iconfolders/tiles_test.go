@@ -1046,7 +1046,10 @@ func TestSelfBuiltPackThemedStyles(t *testing.T) {
 		require.NoError(t, json.Unmarshal([]byte(e.overlay(state.Applied, "tiles.json")), &parsed))
 		return state, parsed
 	}
-	cutouts := filepath.Join(e.state, CutoutsDir)
+	// A build drops the old DMS cut-out cache.
+	stale := filepath.Join(e.state, legacyCutoutsDir)
+	require.NoError(t, os.MkdirAll(stale, 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(stale, "old.png"), []byte("old"), 0o644))
 
 	for _, style := range []string{AppThemed, AppMonochrome} {
 		// Per-app tile options apply only to the color style.
@@ -1062,61 +1065,19 @@ func TestSelfBuiltPackThemedStyles(t *testing.T) {
 			want := spec.uniformTile()
 			assert.Contains(t, e.overlay(state.Applied, "tiles.json"), `"bare":"`+want.Bare+`"`, name)
 			for app, p := range got.Apps {
-				p.Cutout = ""
 				assert.Equal(t, want, p, "%s %s: one tile for every app", name, app)
 			}
+			assert.True(t, e.eng.lastOpts.AutoCutout, "%s: the pack cuts raster logos", name)
 			shell, dux := spec.uniformPalettes()
 			assert.Equal(t, shell, got.Shell, name)
 			assert.Equal(t, dux, got.Dux, name)
-
-			// Only rasters are cut; the pack draws an SVG's glyph itself.
-			assert.Empty(t, got.Apps["org.vector.App"].Cutout, name)
-			assert.Empty(t, got.Apps["org.old.App"].Cutout, name)
-			for _, app := range []string{"org.red.App", "org.green.App"} {
-				path := got.Apps[app].Cutout
-				require.True(t, filepath.IsAbs(path), "%s %s: %q", name, app, path)
-				assert.Equal(t, cutouts, filepath.Dir(path))
-				f, err := os.Open(path)
-				require.NoError(t, err)
-				img, err := png.Decode(f)
-				f.Close()
-				require.NoError(t, err)
-				assert.Equal(t, image.Rect(0, 0, colorseed.CutoutDim, colorseed.CutoutDim), img.Bounds())
-			}
 		}
 	}
 
-	// A theme change reuses every cut-out: a forged one proves the file is read, not cut again.
+	assert.NoDirExists(t, stale)
+
 	o := e.opts()
 	o.AppStyle = AppThemed
-	_, before := read(o)
-	forged := before.Apps["org.red.App"].Cutout
-	require.NoError(t, os.WriteFile(forged, []byte("forged"), 0o644))
-	e.colors("#a1d39a", "#0a390f")
-	_, after := read(o)
-	assert.Equal(t, forged, after.Apps["org.red.App"].Cutout)
-	data, err := os.ReadFile(forged)
-	require.NoError(t, err)
-	assert.Equal(t, "forged", string(data))
-	assert.NotEqual(t, before.Apps["org.red.App"].Tile, after.Apps["org.red.App"].Tile)
-
-	blank := filepath.Join(icons, "blank.png")
-	f, err := os.Create(blank)
-	require.NoError(t, err)
-	require.NoError(t, png.Encode(f, image.NewNRGBA(image.Rect(0, 0, 32, 32))))
-	require.NoError(t, f.Close())
-	e.setSources(map[string]string{"org.green.App": green, "org.blank.App": blank})
-	_, got := read(o)
-	assert.Empty(t, got.Apps["org.blank.App"].Cutout)
-	assert.NoFileExists(t, forged, "a cut-out no listed logo uses is dropped")
-	entries, err := os.ReadDir(cutouts)
-	require.NoError(t, err)
-	var names []string
-	for _, entry := range entries {
-		names = append(names, filepath.Ext(entry.Name()))
-	}
-	assert.ElementsMatch(t, []string{".png", noCutoutExt}, names)
-
 	// A pack that cannot list its apps still puts the shell and dux icons on the one tile.
 	e.eng.dumpFail = true
 	_, failed := read(o)
@@ -1124,38 +1085,4 @@ func TestSelfBuiltPackThemedStyles(t *testing.T) {
 	require.NotNil(t, failed.Shell)
 	require.NotNil(t, failed.Dux)
 	assert.Equal(t, failed.Shell.Glyph, failed.Dux.Tint)
-}
-
-// Only a logo that was read and cannot be cut is remembered as having no cut-out; a read error is retried.
-func TestCutLogoMarksOnlyWhatItRead(t *testing.T) {
-	icons, out := t.TempDir(), t.TempDir()
-	red := filepath.Join(icons, "red.png")
-	writePNG(t, red, imgcolor.NRGBA{R: 0xe5, G: 0x39, B: 0x35, A: 0xff})
-	blank := filepath.Join(icons, "blank.png")
-	f, err := os.Create(blank)
-	require.NoError(t, err)
-	require.NoError(t, png.Encode(f, image.NewNRGBA(image.Rect(0, 0, 32, 32))))
-	require.NoError(t, f.Close())
-	garbage := filepath.Join(icons, "garbage.png")
-	require.NoError(t, os.WriteFile(garbage, []byte("not a png"), 0o644))
-
-	tests := []struct {
-		name          string
-		src           string
-		cut, ruledOut bool
-	}{
-		{name: "a logo with a mark", src: red, cut: true},
-		{name: "a logo with no mark", src: blank, ruledOut: true},
-		{name: "a file that is no image", src: garbage, ruledOut: true},
-		{name: "a logo gone since it was listed", src: filepath.Join(icons, "gone.png")},
-		{name: "a logo that cannot be read", src: icons},
-	}
-	for i, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			dst := filepath.Join(out, fmt.Sprintf("%d.png", i))
-			assert.Equal(t, tc.cut, cutLogo(tc.src, dst))
-			assert.Equal(t, tc.cut, isFile(dst))
-			assert.Equal(t, tc.ruledOut, isFile(strings.TrimSuffix(dst, ".png")+noCutoutExt))
-		})
-	}
 }

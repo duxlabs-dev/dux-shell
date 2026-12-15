@@ -45,8 +45,11 @@ Item {
         id: morph
         enabled: root.spotlight ? root._fluidMotionActive : (root.animationsEnabled && !root.connectedFluidMotion)
         reducedMotion: root.launcherAnimationDuration <= 0
-        positionEpsilon: 0.001
-        velocityEpsilon: 0.001
+        positionEpsilon: {
+            const span = root.dpr * root._morphTravelPx;
+            return span > 0 && span < Infinity ? Math.max(0.001, 0.25 / span) : 0.001;
+        }
+        velocityEpsilon: positionEpsilon * damping / Math.max(0.001, 2 * mass)
         stiffness: root._morphSpringParams.stiffness
         damping: root._morphSpringParams.damping
 
@@ -187,6 +190,8 @@ Item {
     readonly property var launcherAnimationCurve: frameOwnsConnectedChrome ? Theme.expressiveCurves.expressiveEffects : Theme.expressiveCurves.expressiveFastEffects
     readonly property bool _standardMotion: !connected && !Theme.isDirectionalEffect && !Theme.isDepthEffect && !_fluidMotionActive
     readonly property var _morphSpringParams: Theme.springPreset(_standardMotion ? "fastSpatial" : "defaultSpatial")
+    readonly property real _floatingScaleCollapsed: 0.96
+    readonly property real _morphTravelPx: Math.max(1, Math.abs(_frozenMotionX), Math.abs(_frozenMotionY), (1 - Math.min(_floatingScaleCollapsed, Theme.effectScaleCollapsed)) * Math.max(alignedWidth, alignedHeight), _fluidMotionActive ? Math.max(alignedWidth, alignedHeight) : 0)
     readonly property color backgroundColor: connectedSurfaceOverride ? Theme.connectedSurfaceColor : Theme.floatingWindowSurface
     readonly property real cornerRadius: connectedSurfaceOverride ? Theme.connectedSurfaceRadius : spotlight ? LauncherMetrics.spotlightRadius(modalWidth) : Theme.windowRadius
     readonly property real frameBottomRadius: spotlight && !connectedSurfaceOverride ? LauncherMetrics.spotlightBottomRadius(modalWidth, _contentImplicitH) : cornerRadius
@@ -1143,7 +1148,7 @@ Item {
                 }
 
                 property real slideOffset: root._fluidMotionActive ? 0 : (root.floatingMotionVisible ? 0 : -root._animHeadroom)
-                property real publishedScale: root._fluidMotionActive || root.spotlight ? 1 : 0.96 + 0.04 * morph.value
+                property real publishedScale: root._fluidMotionActive || root.spotlight ? 1 : root._floatingScaleCollapsed + (1 - root._floatingScaleCollapsed) * morph.value
                 scale: publishedScale
                 opacity: root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : (root.floatingMotionVisible ? 1 : 0)
 

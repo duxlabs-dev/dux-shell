@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Services
-import qs.DCommon.FileBrowser
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 
@@ -436,10 +435,10 @@ Column {
         parentModal: root.parentModal
     }
 
-    FileMenu {
+    DMenu {
         id: avatarMenu
 
-        FileMenuItem {
+        DMenuItem {
             iconName: "image"
             text: I18n.tr("Select Profile Image", "profile image file browser title")
             onClicked: {
@@ -448,7 +447,7 @@ Column {
             }
         }
 
-        FileMenuItem {
+        DMenuItem {
             iconName: "close"
             text: I18n.tr("Clear", "remove the profile image")
             onClicked: {

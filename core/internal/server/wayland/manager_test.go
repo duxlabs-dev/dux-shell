@@ -323,7 +323,11 @@ func TestManager_ControlStateReuseKeepsAttachedICC(t *testing.T) {
 // disappear from listOutputs/status once it is gone, or every dock/undock cycle
 // leaves another monitor in maps that live as long as the daemon.
 func TestManager_RemoveOutputByRegistryNameWithoutControl(t *testing.T) {
-	m := &Manager{}
+	output := &wlclient.Output{}
+	output.SetID(9)
+	output.MarkZombie()
+
+	m := &Manager{availableOutputs: []*wlclient.Output{output}}
 	m.outputNames.Store(9, "HDMI-A-1")
 	m.outputRegNames.Store(9, 77)
 
@@ -336,6 +340,22 @@ func TestManager_RemoveOutputByRegistryNameWithoutControl(t *testing.T) {
 	assert.False(t, nameStored, "the name entry should be gone")
 	_, regStored := m.outputRegNames.Load(9)
 	assert.False(t, regStored, "the registry name entry should be gone")
+	assert.Empty(t, m.availableOutputs, "a gone monitor must not get a gamma control later")
+}
+
+func TestManager_RefusedDuplicateDoesNotHideWorkingOutput(t *testing.T) {
+	m := &Manager{config: DefaultConfig()}
+	m.outputNames.Store(1, "DP-3")
+	m.outputNames.Store(2, "DP-3")
+	m.outputNames.Store(3, "DP-1")
+	m.outputs.Store(1, &outputState{id: 1, gammaRefused: true})
+	m.outputs.Store(2, &outputState{id: 2, rampSize: 256})
+	m.outputs.Store(3, &outputState{id: 3, gammaRefused: true})
+
+	m.publishICCState()
+
+	assert.Equal(t, []string{"DP-1"}, m.GammaRefusedOutputs())
+	assert.Equal(t, []string{"DP-1", "DP-3"}, m.ListOutputs())
 }
 
 // The status payload is what the settings UI shows for a profile, so the
@@ -833,6 +853,29 @@ func TestManager_SetOutputBrightnessClampsAndPersists(t *testing.T) {
 		assert.True(t, maps.Equal(tt.want, LoadConfig().OutputBrightness), "percent %d persisted", tt.percent)
 	}
 	assert.False(t, m.needsControls(), "full brightness must release the gamma controls")
+}
+
+func TestManager_SetOutputBrightnessReachesEveryOutputWithTheName(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+
+	m := &Manager{config: DefaultConfig(), controlsInitialized: true}
+	refused := &outputState{id: 1, gammaRefused: true, failed: true}
+	working := &outputState{id: 2, rampSize: 256}
+	other := &outputState{id: 3, rampSize: 256}
+	m.outputs.Store(1, refused)
+	m.outputs.Store(2, working)
+	m.outputs.Store(3, other)
+	m.outputNames.Store(1, "DP-3")
+	m.outputNames.Store(2, "DP-3")
+	m.outputNames.Store(3, "DP-1")
+	drain := startTestActor(t, m)
+
+	assert.NoError(t, m.SetOutputBrightness("DP-3", 40))
+	drain()
+
+	assert.Equal(t, brightnessScale(40), working.dimScale, "a refused duplicate must not swallow the write")
+	assert.Equal(t, brightnessScale(40), refused.dimScale)
+	assert.Zero(t, other.dimScale)
 }
 
 // A control that fails before gamma_size was refused by the compositor, so

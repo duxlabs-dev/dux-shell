@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/duxlabs-dev/dux-go/material/color"
 	"github.com/stretchr/testify/require"
 )
 
@@ -21,7 +22,7 @@ func TestNormalizeHexColor(t *testing.T) {
 }
 
 func TestGenerateSpecColorsRejectsSmart(t *testing.T) {
-	_, err := GenerateSpecColors("#1e88e5", "scheme-smart", 0, ColorModeDark, Spec2025)
+	_, err := GenerateSpecColors("#1e88e5", "scheme-smart", 0, ColorModeDark, Spec2025, "")
 	require.Error(t, err)
 	require.False(t, SpecSupportsScheme("scheme-smart"))
 	require.True(t, SpecSupportsScheme("scheme-vibrant"))
@@ -77,7 +78,7 @@ func decodeSpecColors(t *testing.T, seed, scheme, version string) map[string]spe
 
 func decodeSpecColorsMode(t *testing.T, seed, scheme, version string, mode ColorMode) map[string]specRole {
 	t.Helper()
-	raw, err := GenerateSpecColors(seed, scheme, 0, mode, version)
+	raw, err := GenerateSpecColors(seed, scheme, 0, mode, version, "")
 	require.NoError(t, err)
 	var roles map[string]specRole
 	require.NoError(t, json.Unmarshal([]byte(raw), &roles))
@@ -98,4 +99,27 @@ func TestGenerateSpecColorsDMSKeepsVibrantAccentsOnTonalSpotSurfaces(t *testing.
 	require.NotEqual(t, dms["primary"].Dark.Color, tonalSpotDMS["primary"].Dark.Color)
 	require.True(t, UsesSpecGenerator(SpecDMS, "scheme-vibrant"))
 	require.False(t, UsesSpecGenerator(SpecDMS, "scheme-content"))
+}
+
+func TestSurfaceTintScalesOnlyTheNeutrals(t *testing.T) {
+	chroma := func(hex string) float64 { return color.ARGBFromHexMust(hex).ToHct().Chroma }
+	byTint := map[string]map[string]specRole{}
+	for _, tint := range []string{"off", "low", "", "high"} {
+		raw, err := GenerateSpecColors("#e03030", "scheme-vibrant", 0, ColorModeDark, SpecDMS, tint)
+		require.NoError(t, err, tint)
+		var roles map[string]specRole
+		require.NoError(t, json.Unmarshal([]byte(raw), &roles))
+		byTint[tint] = roles
+	}
+	for _, role := range []string{"surface", "surface_container", "outline"} {
+		gray := byTint["off"][role].Dark.Color
+		require.True(t, gray[1:3] == gray[3:5] && gray[3:5] == gray[5:7], role+" "+gray)
+		require.Less(t, chroma(byTint["low"][role].Dark.Color), chroma(byTint[""][role].Dark.Color), role)
+		require.Greater(t, chroma(byTint["high"][role].Dark.Color), chroma(byTint[""][role].Dark.Color), role)
+	}
+	require.Equal(t, byTint[""]["primary"], byTint["off"]["primary"])
+	require.Equal(t, byTint[""]["primary"], byTint["high"]["primary"])
+
+	_, err := GenerateSpecColors("#e03030", "scheme-vibrant", 0, ColorModeDark, SpecDMS, "loud")
+	require.Error(t, err)
 }

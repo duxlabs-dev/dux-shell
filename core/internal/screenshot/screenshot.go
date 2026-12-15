@@ -32,6 +32,7 @@ type CaptureResult struct {
 	Format    uint32
 	Scale     float64
 	CICP      *CICP
+	Deep      bool
 	CopyOnly  bool
 }
 
@@ -236,7 +237,7 @@ func (s *Screenshoter) captureRegion() (*CaptureResult, error) {
 	}
 
 	if out := s.findOutputByName(result.Region.Output); out != nil {
-		result.CICP = s.outputCICP(out)
+		result.CICP = s.outputCICP(out, result.Deep)
 	}
 
 	return result, nil
@@ -675,7 +676,7 @@ func (s *Screenshoter) captureWholeOutput(output *WaylandOutput) (*CaptureResult
 		return nil, err
 	}
 	result.Scale = output.effectiveScale()
-	result.CICP = s.outputCICP(output)
+	result.CICP = s.outputCICP(output, PixelFormat(result.Format).Is10Bit())
 
 	if result.YInverted {
 		result.Buffer.FlipVertical()
@@ -828,7 +829,7 @@ func (s *Screenshoter) captureRegionOnOutput(output *WaylandOutput, region Regio
 		return nil, err
 	}
 	result.Scale = resultScale
-	result.CICP = s.outputCICP(output)
+	result.CICP = s.outputCICP(output, PixelFormat(result.Format).Is10Bit())
 	return result, nil
 }
 

@@ -89,10 +89,9 @@ func (c *CICP) chunk() []byte {
 	return binary.BigEndian.AppendUint32(chunk, crc32.ChecksumIEEE(payload))
 }
 
-// outputCICP queries the output's image description via wp_color_management_v1.
-// Returns nil unless the output uses a wide-gamut or HDR encoding.
-func (s *Screenshoter) outputCICP(output *WaylandOutput) *CICP {
-	if s.colorMgr == nil {
+// an 8-bit screencopy of an HDR output can hold plain sRGB, so only deep captures get tagged
+func (s *Screenshoter) outputCICP(output *WaylandOutput, deep bool) *CICP {
+	if s.colorMgr == nil || !deep {
 		return nil
 	}
 

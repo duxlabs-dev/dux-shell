@@ -51,11 +51,13 @@ type TemplateDef struct {
 	Flatpaks           []string
 	ConfigDirs         []string
 	ConfigFile         string
-	FlatpakConfigPath  string
+	FlatpakConfigDir   string // the app's config dir inside each flatpak's ~/.var/app/<id>
 	Kind               TemplateKind
 	RunUnconditionally bool
 	RequiredEnv        string
 }
+
+var discordFlatpaks = []string{"com.discordapp.Discord", "com.discordapp.DiscordCanary"}
 
 var templateRegistry = []TemplateDef{
 	{ID: "gtk", Kind: TemplateKindGTK, RunUnconditionally: true},
@@ -65,11 +67,13 @@ var templateRegistry = []TemplateDef{
 	{ID: "qt5ct", Commands: []string{"qt5ct"}, ConfigFile: "qt5ct.toml"},
 	{ID: "qt6ct", Commands: []string{"qt6ct"}, ConfigFile: "qt6ct.toml"},
 	{ID: "fcitx5", Commands: []string{"fcitx5"}, ConfigDirs: []string{"fcitx5"}, ConfigFile: "fcitx5.toml"},
-	{ID: "firefox", Commands: []string{"firefox"}, ConfigFile: "firefox.toml"},
+	{ID: "firefox", Commands: []string{"firefox", "librewolf", "floorp", "waterfox"}, Flatpaks: []string{"org.mozilla.firefox", "io.gitlab.librewolf-community", "one.ablaze.floorp", "net.waterfox.waterfox"}, ConfigFile: "firefox.toml"},
 	{ID: "pywalfox", Commands: []string{"pywalfox"}, ConfigFile: "pywalfox.toml"},
 	{ID: "zenbrowser", Commands: []string{"zen", "zen-browser", "zen-beta", "zen-twilight"}, Flatpaks: []string{"app.zen_browser.zen"}, ConfigFile: "zenbrowser.toml"},
-	{ID: "vesktop", Commands: []string{"vesktop"}, Flatpaks: []string{"dev.vencord.Vesktop"}, ConfigDirs: []string{"vesktop"}, ConfigFile: "vesktop.toml", FlatpakConfigPath: "dev.vencord.Vesktop/config"},
-	{ID: "vencord", Commands: []string{"discord", "Discord", "discord-canary", "DiscordCanary"}, Flatpaks: []string{"com.discordapp.Discord", "com.discordapp.DiscordCanary"}, ConfigDirs: []string{"Vencord"}, ConfigFile: "vencord.toml"},
+	{ID: "vesktop", Commands: []string{"vesktop"}, Flatpaks: []string{"dev.vencord.Vesktop"}, ConfigDirs: []string{"vesktop"}, ConfigFile: "vesktop.toml", FlatpakConfigDir: "config"},
+	{ID: "vencord", Commands: []string{"discord", "Discord", "discord-canary", "DiscordCanary"}, Flatpaks: discordFlatpaks, ConfigDirs: []string{"Vencord"}, ConfigFile: "vencord.toml", FlatpakConfigDir: "config"},
+	{ID: "equicord", Flatpaks: discordFlatpaks, ConfigDirs: []string{"Equicord"}, ConfigFile: "equicord.toml", FlatpakConfigDir: "config"},
+	{ID: "betterdiscord", Flatpaks: discordFlatpaks, ConfigDirs: []string{"BetterDiscord"}, ConfigFile: "betterdiscord.toml", FlatpakConfigDir: "config"},
 	{ID: "equibop", Commands: []string{"equibop"}, ConfigDirs: []string{"equibop"}, ConfigFile: "equibop.toml"},
 	{ID: "ghostty", Commands: []string{"ghostty"}, ConfigFile: "ghostty.toml", Kind: TemplateKindTerminal},
 	{ID: "kitty", Commands: []string{"kitty"}, ConfigFile: "kitty.toml", Kind: TemplateKindTerminal},
@@ -107,10 +111,13 @@ type Options struct {
 	SourceMode          string
 	SeedColor           string
 	Spec                string
+	SurfaceTint         string // off, low, default or high; SpecDMS only
 	RunUserTemplates    bool
 	ColorsOnly          bool
 	StockColors         string
 	SyncModeWithPortal  bool
+	ChromiumPolicy      bool
+	BrowserProfiles     bool
 	TerminalsAlwaysDark bool
 	TerminalOpacity     int
 	TerminalPalette     string
@@ -131,6 +138,9 @@ type Options struct {
 	IconShadow          bool
 	IconFinishStrength  int // 0–100; -1 keeps the pack's default
 	AppChecker          utils.AppChecker
+
+	asyncBrowsers             bool // set by the queue, whose daemon outlives the run
+	browserDark, browserLight string
 }
 
 type ColorsOutput struct {
@@ -187,7 +197,7 @@ func PreviewSchemes(sourceColor string, contrast float64, imagePath, spec string
 	previews := make(map[string]SchemePreview, len(previewSchemeTypes)+1)
 	for _, schemeType := range previewSchemeTypes {
 		if UsesSpecGenerator(spec, schemeType) {
-			colors, err := GenerateSpecColors(sourceColor, schemeType, contrast, ColorModeDark, spec)
+			colors, err := GenerateSpecColors(sourceColor, schemeType, contrast, ColorModeDark, spec, "")
 			if err != nil {
 				return nil, fmt.Errorf("preview %s: %w", schemeType, err)
 			}
@@ -342,6 +352,8 @@ func Run(opts Options) error {
 	if err != nil {
 		return err
 	}
+	// Registered first so it runs after the lock is released: a password prompt must not hold it.
+	defer syncBrowsers(&opts)
 	defer releaseMatugenLock(lock)
 
 	log.Infof("Building theme: %s %s (%s)", opts.Kind, opts.Value, opts.Mode)
@@ -391,6 +403,7 @@ func buildOnce(opts *Options) (bool, error) {
 	oldColors, _ := os.ReadFile(opts.ColorsOutput())
 
 	var primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight string
+	var browserDark, browserLight string
 	var dank16JSON string
 	var importArgs, args []string
 
@@ -426,6 +439,8 @@ func buildOnce(opts *Options) (bool, error) {
 		surfaceLight = extractNestedColor(opts.StockColors, "surface", "light")
 		containerDark = extractNestedColor(opts.StockColors, "primary_container", "dark")
 		containerLight = extractNestedColor(opts.StockColors, "primary_container", "light")
+		browserDark = extractNestedColor(opts.StockColors, "surface_container", "dark")
+		browserLight = extractNestedColor(opts.StockColors, "surface_container", "light")
 
 		if primaryDark == "" {
 			return false, fmt.Errorf("failed to extract primary dark from stock colors")
@@ -478,7 +493,7 @@ func buildOnce(opts *Options) (bool, error) {
 			if opts.Kind != "hex" {
 				seed = extractMatugenColor(matJSON, "source_color", "dark")
 			}
-			specColors, err = GenerateSpecColors(seed, opts.MatugenType, opts.Contrast, opts.Mode, opts.Spec)
+			specColors, err = GenerateSpecColors(seed, opts.MatugenType, opts.Contrast, opts.Mode, opts.Spec, opts.SurfaceTint)
 			if err != nil {
 				return false, fmt.Errorf("spec %s palette failed: %w", opts.Spec, err)
 			}
@@ -496,6 +511,8 @@ func buildOnce(opts *Options) (bool, error) {
 		surfaceLight = extract("surface", "light")
 		containerDark = extract("primary_container", "dark")
 		containerLight = extract("primary_container", "light")
+		browserDark = extract("surface_container", "dark")
+		browserLight = extract("surface_container", "light")
 
 		if primaryDark == "" {
 			return false, fmt.Errorf("failed to extract primary color")
@@ -533,6 +550,7 @@ func buildOnce(opts *Options) (bool, error) {
 		return false, err
 	}
 	signalTerminals(opts)
+	opts.browserDark, opts.browserLight = browserDark, browserLight
 
 	// Before the gate: a newly picked icon theme needs its overlay even when the colors did not move.
 	iconTheme, regenerated := syncIconFolders(opts)
@@ -583,6 +601,19 @@ func buildOnce(opts *Options) (bool, error) {
 	}
 
 	return true, nil
+}
+
+// Chromium builds its frame from the policy color and picks light or dark from it, so it gets the surface.
+func syncBrowsers(opts *Options) {
+	if opts.browserDark == "" {
+		return
+	}
+	syncGeckoProfiles(opts)
+	color := opts.browserDark
+	if opts.Mode == ColorModeLight {
+		color = opts.browserLight
+	}
+	queueChromiumPolicy(opts.asyncBrowsers, opts.ChromiumPolicy, opts.AppChecker, color)
 }
 
 // RunIconFolders takes the run lock so it lands after a run in flight, whose options may be stale.
@@ -812,13 +843,15 @@ output_path = '%s'
 				appendConfig(opts, cfgFile, tmpl.Commands, tmpl.Flatpaks, tmpl.ConfigDirs, tmpl.ConfigFile)
 			}
 		default:
-			flatpaks := tmpl.Flatpaks
-			if tmpl.FlatpakConfigPath != "" {
-				flatpaks = nil
+			if tmpl.FlatpakConfigDir == "" {
+				appendConfig(opts, cfgFile, tmpl.Commands, tmpl.Flatpaks, tmpl.ConfigDirs, tmpl.ConfigFile)
+				continue
 			}
-			appendConfig(opts, cfgFile, tmpl.Commands, flatpaks, tmpl.ConfigDirs, tmpl.ConfigFile)
-			if tmpl.FlatpakConfigPath != "" {
-				appendFlatpakConfig(opts, cfgFile, tmpl.Flatpaks, tmpl.ConfigFile, tmpl.FlatpakConfigPath)
+			if tmpl.Commands != nil || configDirExists(tmpl.ConfigDirs) {
+				appendConfig(opts, cfgFile, tmpl.Commands, nil, tmpl.ConfigDirs, tmpl.ConfigFile)
+			}
+			for _, configPath := range flatpakConfigPaths(opts.AppChecker, tmpl) {
+				appendFlatpakConfig(opts, cfgFile, tmpl.ConfigFile, configPath)
 			}
 		}
 	}
@@ -860,8 +893,31 @@ func appendConfig(
 	appendConfigContent(opts, cfgFile, checkCmd, checkFlatpaks, checkConfigDirs, fileName, "")
 }
 
-func appendFlatpakConfig(opts *Options, cfgFile *os.File, checkFlatpaks []string, fileName, configPath string) {
-	appendConfigContent(opts, cfgFile, nil, checkFlatpaks, nil, fileName, configPath)
+func appendFlatpakConfig(opts *Options, cfgFile *os.File, fileName, configPath string) {
+	appendConfigContent(opts, cfgFile, nil, nil, nil, fileName, configPath)
+}
+
+// Only flatpaks that already hold the app's dir, so plain Discord never gets a Vencord dir.
+func flatpakConfigPaths(checker utils.AppChecker, tmpl TemplateDef) []string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return nil
+	}
+	var paths []string
+	for _, id := range tmpl.Flatpaks {
+		if !checker.FlatpakExists(id) {
+			continue
+		}
+		configPath := id + "/" + tmpl.FlatpakConfigDir
+		for _, dir := range tmpl.ConfigDirs {
+			info, err := os.Stat(filepath.Join(home, ".var", "app", configPath, dir))
+			if err == nil && info.IsDir() {
+				paths = append(paths, configPath)
+				break
+			}
+		}
+	}
+	return paths
 }
 
 func appendConfigContent(
@@ -891,13 +947,18 @@ func appendConfigContent(
 		lines := strings.Split(content, "\n")
 		for i, line := range lines {
 			if strings.HasPrefix(line, "[templates.") && strings.HasSuffix(line, "]") {
-				lines[i] = strings.TrimSuffix(line, "]") + "-flatpak]"
+				lines[i] = strings.TrimSuffix(line, "]") + "-flatpak-" + flatpakSectionSuffix(flatpakConfigPath) + "]"
 			}
 		}
 		content = strings.Join(lines, "\n")
 	}
 	cfgFile.WriteString(substituteVars(content, opts.ShellDir))
 	cfgFile.WriteString("\n")
+}
+
+func flatpakSectionSuffix(configPath string) string {
+	id, _, _ := strings.Cut(configPath, "/")
+	return strings.ToLower(strings.ReplaceAll(id, ".", "-"))
 }
 
 func appendTerminalConfig(opts *Options, cfgFile *os.File, tmpDir string, checkCmd []string, checkFlatpaks []string, fileName string) {
@@ -1737,6 +1798,8 @@ func CheckTemplates(checker utils.AppChecker) []TemplateCheck {
 			detected = checkVSCodeExtension(homeDir)
 		case tmpl.Kind == TemplateKindEmacs:
 			detected = appExists(checker, tmpl.Commands, tmpl.Flatpaks) && utils.EmacsConfigDir() != ""
+		case tmpl.FlatpakConfigDir != "":
+			detected = (tmpl.Commands != nil && checker.AnyCommandExists(tmpl.Commands...)) || configDirExists(tmpl.ConfigDirs) || len(flatpakConfigPaths(checker, tmpl)) > 0
 		default:
 			detected = (appExists(checker, tmpl.Commands, tmpl.Flatpaks) || configDirExists(tmpl.ConfigDirs)) && templateSessionActive(tmpl)
 		}
