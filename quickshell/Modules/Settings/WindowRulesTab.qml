@@ -428,26 +428,10 @@ Item {
                     subtitle: I18n.tr("No matches")
                 }
 
-                SettingsRow {
+                SettingsEmptyRow {
                     visible: !root.windowRules || root.windowRules.length === 0
-                    body: Column {
-                        width: parent.width
-                        spacing: Theme.spacingXS
-
-                        DIcon {
-                            name: "select_window"
-                            size: Theme.iconSizeLarge
-                            color: Theme.surfaceVariantText
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
-
-                        StyledText {
-                            text: I18n.tr("No window rules configured")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.surfaceVariantText
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
-                    }
+                    emptyIconName: "select_window"
+                    text: I18n.tr("No window rules configured")
                 }
 
                 SettingsReorderList {

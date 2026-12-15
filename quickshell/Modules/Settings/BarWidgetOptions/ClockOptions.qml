@@ -289,16 +289,9 @@ Column {
             }
         }
 
-        SettingsRow {
+        SettingsEmptyRow {
             visible: root.tooltipTimezones.length === 0
-
-            body: StyledText {
-                width: parent.width
-                text: I18n.tr("No tooltip time zones", "empty state, clock tooltip time zones list")
-                font.pixelSize: Theme.fontSizeMedium
-                color: Theme.surfaceVariantText
-                horizontalAlignment: Text.AlignHCenter
-            }
+            text: I18n.tr("No tooltip time zones", "empty state, clock tooltip time zones list")
         }
     }
 

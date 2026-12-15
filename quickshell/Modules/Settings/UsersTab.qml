@@ -177,14 +177,9 @@ Item {
                     }
                 }
 
-                SettingsRow {
+                SettingsEmptyRow {
                     visible: UsersService.users.length === 0 && !UsersService.refreshing
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("No human user accounts found.")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                    }
+                    text: I18n.tr("No human user accounts found.")
                 }
             }
         }
