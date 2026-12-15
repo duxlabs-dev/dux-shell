@@ -71,6 +71,7 @@ FocusScope {
     Controller {
         id: controller
         active: root.parentModal ? (root.parentModal.spotlightOpen || root.parentModal.isClosing) : true
+        retainResultsOnClose: !SettingsData.dankLauncherV2UnloadOnClose
         viewModeContext: root.viewModeContext
 
         onItemExecuted: {

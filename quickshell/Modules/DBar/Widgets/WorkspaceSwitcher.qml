@@ -486,13 +486,45 @@ BasePill {
             merged.splice(pos, 0, entry);
         });
         leaving = old.filter(entry => !next.includes(entry));
-        displayList = merged;
+        showDisplay(merged);
     }
 
     function dropLeaving(entry) {
-        displayList = displayList.filter(other => other !== entry);
+        showDisplay(displayList.filter(other => other !== entry));
         leaving = leaving.filter(other => other !== entry);
         Qt.callLater(root.settleChanges);
+    }
+
+    function contentLength() {
+        return (isVertical ? workspaceRow.implicitHeight : workspaceRow.implicitWidth) - lengthSpring.value;
+    }
+
+    // Pills slide from where they were drawn, so moves and bursts of changes chain instead of snapping.
+    function showDisplay(list) {
+        if (!motionAllowed()) {
+            displayList = list;
+            return;
+        }
+        workspaceRow.forceLayout();
+        const drawn = new Map();
+        displayList.forEach((entry, i) => {
+            const item = workspaceRepeater.itemAt(i);
+            if (item)
+                drawn.set(entry, item.axisPosition());
+        });
+        const lengthBefore = contentLength();
+        displayList = list;
+        list.forEach((entry, i) => {
+            if (!drawn.has(entry))
+                workspaceRepeater.itemAt(i)?.enter();
+        });
+        workspaceRow.forceLayout();
+        list.forEach((entry, i) => {
+            const item = workspaceRepeater.itemAt(i);
+            if (item && drawn.has(entry))
+                item.slideFrom(drawn.get(entry) - item.axisPosition());
+        });
+        offsetLength(lengthBefore - contentLength());
     }
 
     function slotOf(index) {
@@ -588,23 +620,6 @@ BasePill {
                 values: root.displayList
             }
 
-            onItemAdded: (index, item) => {
-                if (!root.motionAllowed())
-                    return;
-                item.enter();
-                for (let i = index + 1; workspaceRepeater.itemAt(i); i++)
-                    workspaceRepeater.itemAt(i).slideFrom(-workspaceRow.spacing);
-                root.offsetLength(-workspaceRow.spacing);
-            }
-            onItemRemoved: (index, item) => {
-                if (!root.motionAllowed())
-                    return;
-                const length = (root.isVertical ? item.height : item.width) + workspaceRow.spacing;
-                for (let i = index; workspaceRepeater.itemAt(i); i++)
-                    workspaceRepeater.itemAt(i).slideFrom(length);
-                root.offsetLength(length);
-            }
-
             Item {
                 id: delegateRoot
 
@@ -674,6 +689,10 @@ BasePill {
                 onShiftOffsetChanged: {
                     shiftXSpring.retarget(shiftOffset);
                     shiftYSpring.retarget(shiftOffset);
+                }
+
+                function axisPosition() {
+                    return root.isVertical ? y + shiftYSpring.value : x + shiftXSpring.value;
                 }
 
                 function slideFrom(length) {
@@ -1128,7 +1147,8 @@ BasePill {
                         duration: delegateRoot.sizeDuration
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: delegateRoot.sizeCurve
-                        onRunningChanged: if (!running) delegateRoot.entering = false
+                        onRunningChanged: if (!running)
+                            delegateRoot.entering = false
                     }
                 }
 
@@ -1138,7 +1158,8 @@ BasePill {
                         duration: delegateRoot.sizeDuration
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: delegateRoot.sizeCurve
-                        onRunningChanged: if (!running) delegateRoot.entering = false
+                        onRunningChanged: if (!running)
+                            delegateRoot.entering = false
                     }
                 }
 
