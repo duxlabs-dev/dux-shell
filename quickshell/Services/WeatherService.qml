@@ -549,10 +549,6 @@ Singleton {
         return locale.dayName(date.getDay(), Locale.ShortFormat);
     }
 
-    function getGeocodingUrl(query) {
-        return "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(query) + "&count=1&language=en&format=json";
-    }
-
     function setLocation(lat, lon, city, country) {
         root.location = {
             city: city || I18n.tr("Local Weather"),
@@ -594,30 +590,37 @@ Singleton {
     }
 
     function updateLocation() {
-        const loc = LocationService.weather;
-        const cityName = loc.name;
+        const {auto, location} = LocationService.weather;
 
-        if (loc.auto) {
+        if (auto) {
             getLocationFromService();
             return;
         }
 
-        if (LocationService.hasLocation(loc)) {
-            if (cityName) {
-                // User provided both: trust the configured name and coordinates, skip geocoding
-                setLocation(loc.latitude, loc.longitude, cityName, "");
-                fetchWeather(loc.latitude, loc.longitude);
-            } else {
-                getLocationFromCoords(loc.latitude, loc.longitude);
-            }
+        if (!location) {
+            handleNoLocation();
             return;
         }
 
-        if (cityName) {
-            getLocationFromCity(cityName);
-        } else {
-            root.handleWeatherFailure();
+        if (!location.name) {
+            getLocationFromCoords(location.latitude, location.longitude);
+            return;
         }
+
+        setLocation(location.latitude, location.longitude, location.name, "");
+        fetchWeather(location.latitude, location.longitude);
+    }
+
+    // Setting a location refetches, so there is nothing to retry until then.
+    function handleNoLocation() {
+        retryTimer.stop();
+        persistentRetryTimer.stop();
+        retryAttempts = 0;
+        persistentRetryCount = 0;
+        if (weather.loading)
+            weather = Object.assign({}, weather, {
+                "loading": false
+            });
     }
 
     // About a kilometre, so GeoClue jitter neither refetches nor relabels.
@@ -634,11 +637,6 @@ Singleton {
         setLocation(lat, lon, I18n.tr("Local Weather"), "");
         fetchWeather(lat, lon);
         resolveCityName(lat, lon);
-    }
-
-    function getLocationFromCity(city) {
-        cityGeocodeFetcher.command = lowPriorityCmd.concat(fetchCmd, [getGeocodingUrl(city)]);
-        cityGeocodeFetcher.running = true;
     }
 
     function getLocationFromService() {
@@ -971,50 +969,6 @@ Singleton {
 
                     setLocation(lat, lon, city, data.country || "");
                     fetchWeather(lat, lon);
-                } catch (e) {
-                    root.handleWeatherFailure();
-                }
-            }
-        }
-
-        onExited: exitCode => {
-            if (exitCode !== 0) {
-                root.handleWeatherFailure();
-            }
-        }
-    }
-
-    Process {
-        id: cityGeocodeFetcher
-        running: false
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const raw = text.trim();
-                if (!raw || raw[0] !== "{") {
-                    root.handleWeatherFailure();
-                    return;
-                }
-
-                try {
-                    const data = JSON.parse(raw);
-                    const results = data.results;
-
-                    if (!results || results.length === 0) {
-                        throw new Error("No results found");
-                    }
-
-                    const result = results[0];
-
-                    root.location = {
-                        city: result.name,
-                        country: result.country,
-                        latitude: result.latitude,
-                        longitude: result.longitude,
-                        elevation: data.elevation
-                    };
-
-                    fetchWeather();
                 } catch (e) {
                     root.handleWeatherFailure();
                 }

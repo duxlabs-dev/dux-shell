@@ -274,27 +274,19 @@ Singleton {
     property int nightModeTransitionMinutes: 60
     property real displayGamma: 1.0
     property real displayContrast: 1.0
-    property real latitude: 0.0
-    property real longitude: 0.0
     property bool nightModeUseIPLocation: false
-    property string nightModeLocationName: ""
+    property var nightModeLocation: null
     property bool nightModeLocationOverride: false
     property bool themeModeLocationOverride: false
     property bool themeModeUseIPLocation: false
-    property string themeModeLocationName: ""
-    property real themeModeLatitude: 0.0
-    property real themeModeLongitude: 0.0
+    property var themeModeLocation: null
     property bool regionLocationAuto: false
-    property string regionLocationName: "New York, NY"
-    property real regionLatitude: 40.7128
-    property real regionLongitude: -74.0060
+    property var regionLocation: null
     property bool weatherLocationOverride: false
     property bool timezoneAuto: false
     property bool timezoneLocationOverride: false
     property bool timezoneLocationAuto: false
-    property string timezoneLocationName: ""
-    property real timezoneLatitude: 0.0
-    property real timezoneLongitude: 0.0
+    property var timezoneLocation: null
     // Migration 9 and a missing session file cannot see useAutoLocation, which loads later; SettingsData reseeds from
     // these raw keys once both have loaded, since the properties already hold defaults for keys the file lacked.
     property var locationSeedSource: null
@@ -328,8 +320,7 @@ Singleton {
 
     property string wifiDeviceOverride: ""
 
-    property string weatherLocation: "New York, NY"
-    property string weatherCoordinates: "40.7128,-74.0060"
+    property var weatherLocation: null
 
     property var hiddenApps: []
     property var appOverrides: ({})
@@ -1510,34 +1501,6 @@ Singleton {
         saveSettings();
     }
 
-    function setNightModeLocation(name, lat, lon) {
-        nightModeLocationName = name;
-        latitude = lat;
-        longitude = lon;
-        saveSettings();
-    }
-
-    function setThemeModeLocation(name, lat, lon) {
-        themeModeLocationName = name;
-        themeModeLatitude = lat;
-        themeModeLongitude = lon;
-        saveSettings();
-    }
-
-    function setTimezoneLocation(name, lat, lon) {
-        timezoneLocationName = name;
-        timezoneLatitude = lat;
-        timezoneLongitude = lon;
-        saveSettings();
-    }
-
-    function setRegionLocation(name, lat, lon) {
-        regionLocationName = name;
-        regionLatitude = lat;
-        regionLongitude = lon;
-        saveSettings();
-    }
-
     function reseedLocation(source, useAutoLocation) {
         const seeded = Object.assign({}, source);
         Store.seedLocation(seeded, useAutoLocation);
@@ -1768,12 +1731,6 @@ Singleton {
 
     function setWifiDeviceOverride(device) {
         wifiDeviceOverride = device || "";
-        saveSettings();
-    }
-
-    function setWeatherLocation(displayName, coordinates) {
-        weatherLocation = displayName;
-        weatherCoordinates = coordinates;
         saveSettings();
     }
 

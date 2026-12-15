@@ -553,11 +553,9 @@ Singleton {
     property string keybindsModifierStyle: Spec.SPEC.keybindsModifierStyle.def
     onKeybindsModifierStyleChanged: saveSettings()
 
-    property string _legacyWeatherLocation: "New York, NY"
-    property string _legacyWeatherCoordinates: "40.7128,-74.0060"
+    property string _legacyWeatherLocation: ""
+    property string _legacyWeatherCoordinates: ""
     property string _legacyVpnLastConnected: ""
-    readonly property string weatherLocation: SessionData.weatherLocation
-    readonly property string weatherCoordinates: SessionData.weatherCoordinates
     property bool useAutoLocation: Spec.SPEC.useAutoLocation.def
     property bool weatherEnabled: Spec.SPEC.weatherEnabled.def
     property var weatherProviders: Spec.SPEC.weatherProviders.def
@@ -3658,10 +3656,6 @@ Singleton {
 
     function setCornerRadius(radius) {
         return set("radiusStrength", Shape.strengthFromRadius(radius));
-    }
-
-    function setWeatherLocation(displayName, coordinates) {
-        SessionData.setWeatherLocation(displayName, coordinates);
     }
 
     function setIconThemeForMode(themeName, light) {

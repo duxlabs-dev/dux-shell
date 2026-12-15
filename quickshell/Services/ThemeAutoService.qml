@@ -5,7 +5,6 @@ import QtQuick
 import Quickshell
 import qs.Common
 import qs.Services
-import "../Common/Coordinates.js" as Coordinates
 
 Singleton {
     id: root
@@ -262,8 +261,8 @@ Singleton {
     }
 
     function evaluateLocation() {
-        const location = LocationService.themeMode;
-        if (!location.auto && Coordinates.isSet(location.latitude, location.longitude)) {
+        const {auto, location} = LocationService.themeMode;
+        if (!auto && location) {
             const shouldBeLight = calculateIsDaytime(location.latitude, location.longitude);
             if (Theme.isLightMode !== shouldBeLight) {
                 Theme.setLightMode(shouldBeLight, true, true);
@@ -272,7 +271,7 @@ Singleton {
         }
 
         if (root.active) {
-            if (location.auto) {
+            if (auto) {
                 log.warn("Theme automation: Waiting for IP location from backend");
             } else {
                 log.warn("Theme automation: Location mode requires coordinates");

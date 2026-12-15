@@ -9,10 +9,8 @@ import "../../../Common/Coordinates.js" as Coordinates
 Column {
     id: root
 
-    property string name: ""
-    property real latitude: 0
-    property real longitude: 0
-    readonly property bool hasCoordinates: Coordinates.isSet(latitude, longitude)
+    // {name, latitude, longitude}, or null when unset.
+    property var location: null
     property bool mapOpen: false
     // With overridable, the rows below the override toggle only show while it is on.
     property bool overridable: false
@@ -20,15 +18,18 @@ Column {
     property bool autoDetect: false
     readonly property bool manualShown: !overridable || overridden
     // While detecting automatically, the disabled coordinate fields show the detected location.
-    readonly property bool shownHasCoordinates: autoDetect ? LocationService.valid : hasCoordinates
-    readonly property string shownLatitude: !shownHasCoordinates ? "" : autoDetect ? Number(LocationService.latitude).toFixed(4) : String(latitude)
-    readonly property string shownLongitude: !shownHasCoordinates ? "" : autoDetect ? Number(LocationService.longitude).toFixed(4) : String(longitude)
+    readonly property var shownLocation: autoDetect ? LocationService.resolve({
+        "auto": true
+    }) : location
+    readonly property string shownLatitude: !shownLocation ? "" : autoDetect ? shownLocation.latitude.toFixed(4) : String(shownLocation.latitude)
+    readonly property string shownLongitude: !shownLocation ? "" : autoDetect ? shownLocation.longitude.toFixed(4) : String(shownLocation.longitude)
     property bool _holdsLocationRef: false
 
-    readonly property bool validInput: latitudeField.text.trim() !== "" && longitudeField.text.trim() !== "" && Number.isFinite(Number(latitudeField.text)) && Number.isFinite(Number(longitudeField.text)) && Math.abs(Number(latitudeField.text)) <= 90 && Math.abs(Number(longitudeField.text)) <= 180
-    readonly property bool edited: !autoDetect && (Number(latitudeField.text) !== latitude || Number(longitudeField.text) !== longitude)
+    readonly property var inputLocation: Coordinates.parse(latitudeField.text + "," + longitudeField.text)
+    readonly property bool validInput: inputLocation !== null
+    readonly property bool edited: !autoDetect && (Number(latitudeField.text) !== (location?.latitude ?? 0) || Number(longitudeField.text) !== (location?.longitude ?? 0))
 
-    signal picked(string name, real latitude, real longitude)
+    signal picked(var location)
     signal overrideToggled(bool checked)
     signal autoToggled(bool checked)
 
@@ -63,7 +64,7 @@ Column {
     function apply() {
         if (!validInput || !edited)
             return;
-        picked("", Number(latitudeField.text), Number(longitudeField.text));
+        picked(inputLocation);
     }
 
     SettingsToggleRow {
@@ -87,12 +88,11 @@ Column {
         title: I18n.tr("Location search")
         body: DLocationSearch {
             width: parent.width
-            currentLocation: root.name
-            placeholderText: I18n.tr("New York, NY")
+            currentLocation: root.location?.name ?? ""
             onLocationSelected: (displayName, coordinates) => {
-                const parsed = Coordinates.parse(coordinates);
-                if (Coordinates.isSet(parsed.latitude, parsed.longitude))
-                    root.picked(displayName, parsed.latitude, parsed.longitude);
+                const location = Coordinates.parse(coordinates, displayName);
+                if (location)
+                    root.picked(location);
             }
         }
     }
@@ -122,11 +122,11 @@ Column {
                 }
                 sourceComponent: LocationMapPicker {
                     hasCoordinate: root.validInput
-                    latitude: root.validInput ? Number(latitudeField.text) : 0
-                    longitude: root.validInput ? Number(longitudeField.text) : 0
-                    hasSavedCoordinate: root.hasCoordinates
-                    savedLatitude: root.latitude
-                    savedLongitude: root.longitude
+                    latitude: root.inputLocation?.latitude ?? 0
+                    longitude: root.inputLocation?.longitude ?? 0
+                    hasSavedCoordinate: root.location !== null
+                    savedLatitude: root.location?.latitude ?? 0
+                    savedLongitude: root.location?.longitude ?? 0
                     onCoordinatePicked: (lat, lon) => {
                         latitudeField.text = lat.toFixed(4);
                         longitudeField.text = lon.toFixed(4);

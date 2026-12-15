@@ -149,17 +149,12 @@ var LOCAL_SPEC = {
     displayContrast: {
         def: 1.0
     },
-    latitude: {
-        def: 0.0
-    },
-    longitude: {
-        def: 0.0
-    },
     nightModeUseIPLocation: {
         def: false
     },
-    nightModeLocationName: {
-        def: ""
+    nightModeLocation: {
+        def: null,
+        coerce: Shared.coerceLocation
     },
     nightModeLocationOverride: {
         def: false
@@ -170,29 +165,9 @@ var LOCAL_SPEC = {
     themeModeUseIPLocation: {
         def: false
     },
-    themeModeLocationName: {
-        def: ""
-    },
-    themeModeLatitude: {
-        def: 0.0
-    },
-    themeModeLongitude: {
-        def: 0.0
-    },
-    regionLocationAuto: {
-        def: false
-    },
-    regionLocationName: {
-        def: "New York, NY"
-    },
-    regionLatitude: {
-        def: 40.7128
-    },
-    regionLongitude: {
-        def: -74.0060
-    },
-    weatherLocationOverride: {
-        def: false
+    themeModeLocation: {
+        def: null,
+        coerce: Shared.coerceLocation
     },
     timezoneAuto: {
         def: false
@@ -203,14 +178,9 @@ var LOCAL_SPEC = {
     timezoneLocationAuto: {
         def: false
     },
-    timezoneLocationName: {
-        def: ""
-    },
-    timezoneLatitude: {
-        def: 0.0
-    },
-    timezoneLongitude: {
-        def: 0.0
+    timezoneLocation: {
+        def: null,
+        coerce: Shared.coerceLocation
     },
     themeModeAutoEnabled: {
         def: false

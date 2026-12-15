@@ -99,11 +99,9 @@ Item {
 
                 SettingsLocationPicker {
                     autoDetect: SessionData.regionLocationAuto
-                    name: SessionData.regionLocationName
-                    latitude: SessionData.regionLatitude
-                    longitude: SessionData.regionLongitude
+                    location: SessionData.regionLocation
                     onAutoToggled: checked => SessionData.set("regionLocationAuto", checked)
-                    onPicked: (name, lat, lon) => SessionData.setRegionLocation(name, lat, lon)
+                    onPicked: location => SessionData.set("regionLocation", location)
                 }
             }
         }

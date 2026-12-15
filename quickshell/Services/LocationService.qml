@@ -10,43 +10,34 @@ import "../Common/Coordinates.js" as Coordinates
 Singleton {
     id: root
 
-    // Each is {auto, latitude, longitude, name}; latitude and longitude are 0 when unset.
+    // Each is {auto, location}; location is {name, latitude, longitude}, or null when unset.
     readonly property var region: ({
             "auto": SessionData.regionLocationAuto,
-            "latitude": SessionData.regionLatitude,
-            "longitude": SessionData.regionLongitude,
-            "name": SessionData.regionLocationName
+            "location": SessionData.regionLocation
         })
-    readonly property var weather: SessionData.weatherLocationOverride ? Object.assign({
-        "auto": SettingsData.useAutoLocation,
-        "name": SettingsData.weatherLocation
-    }, Coordinates.parse(SettingsData.weatherCoordinates)) : region
+    readonly property var weather: SessionData.weatherLocationOverride ? ({
+            "auto": SettingsData.useAutoLocation,
+            "location": SessionData.weatherLocation
+        }) : region
     readonly property var nightMode: SessionData.nightModeLocationOverride ? ({
             "auto": SessionData.nightModeUseIPLocation,
-            "latitude": SessionData.latitude,
-            "longitude": SessionData.longitude,
-            "name": SessionData.nightModeLocationName
+            "location": SessionData.nightModeLocation
         }) : region
     readonly property var themeMode: SessionData.themeModeLocationOverride ? ({
-                "auto": SessionData.themeModeUseIPLocation,
-                "latitude": SessionData.themeModeLatitude,
-                "longitude": SessionData.themeModeLongitude,
-                "name": SessionData.themeModeLocationName
-            }) : region
-
+            "auto": SessionData.themeModeUseIPLocation,
+            "location": SessionData.themeModeLocation
+        }) : region
     readonly property var timezone: SessionData.timezoneLocationOverride ? ({
-                "auto": SessionData.timezoneLocationAuto,
-                "latitude": SessionData.timezoneLatitude,
-                "longitude": SessionData.timezoneLongitude,
-                "name": SessionData.timezoneLocationName
-            }) : region
+            "auto": SessionData.timezoneLocationAuto,
+            "location": SessionData.timezoneLocation
+        }) : region
 
     // Settings pages showing the detected location hold a ref.
     property int refCount: 0
 
     readonly property bool wantsLocation: (SettingsData.weatherEnabled && weather.auto) || (SessionData.timezoneAuto && timezone.auto) || refCount > 0
     readonly property bool locationAvailable: DMSService.isConnected && DMSService.capabilities.includes("location")
-    readonly property bool valid: Coordinates.isSet(latitude, longitude)
+    readonly property bool valid: latitude !== 0 || longitude !== 0
 
     property var latitude: 0.0
     property var longitude: 0.0
@@ -106,16 +97,20 @@ Singleton {
         root.locationChanged(data);
     }
 
-    function hasLocation(location) {
-        return location.auto || Coordinates.isSet(location.latitude, location.longitude);
+    function hasLocation(source) {
+        return source.auto || source.location !== null;
+    }
+
+    function resolve(source) {
+        return source.auto ? Coordinates.location("", latitude, longitude) : source.location;
     }
 
     // Pushes a location to a core service with the given method prefix, e.g. "wayland.gamma".
     // Returns false when there is nothing to push.
-    function applyToBackend(prefix, location, onDone) {
-        if (!hasLocation(location))
+    function applyToBackend(prefix, source, onDone) {
+        if (!hasLocation(source))
             return false;
-        if (location.auto) {
+        if (source.auto) {
             DMSService.sendRequest(prefix + ".setUseIPLocation", {
                 "use": true
             }, response => onDone?.(response));
@@ -129,8 +124,8 @@ Singleton {
                 return;
             }
             DMSService.sendRequest(prefix + ".setLocation", {
-                "latitude": location.latitude,
-                "longitude": location.longitude
+                "latitude": source.location.latitude,
+                "longitude": source.location.longitude
             }, response => onDone?.(response));
         });
         return true;

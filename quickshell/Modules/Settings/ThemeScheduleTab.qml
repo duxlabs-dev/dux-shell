@@ -173,12 +173,10 @@ Item {
                     overridable: true
                     overridden: SessionData.themeModeLocationOverride
                     autoDetect: SessionData.themeModeUseIPLocation
-                    name: SessionData.themeModeLocationName
-                    latitude: SessionData.themeModeLatitude
-                    longitude: SessionData.themeModeLongitude
+                    location: SessionData.themeModeLocation
                     onOverrideToggled: checked => SessionData.set("themeModeLocationOverride", checked)
                     onAutoToggled: checked => SessionData.set("themeModeUseIPLocation", checked)
-                    onPicked: (name, lat, lon) => SessionData.setThemeModeLocation(name, lat, lon)
+                    onPicked: location => SessionData.set("themeModeLocation", location)
                 }
 
                 SettingsRow {

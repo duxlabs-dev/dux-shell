@@ -218,12 +218,10 @@ Item {
                 overridable: true
                 overridden: SessionData.nightModeLocationOverride
                 autoDetect: SessionData.nightModeUseIPLocation
-                name: SessionData.nightModeLocationName
-                latitude: SessionData.latitude
-                longitude: SessionData.longitude
+                location: SessionData.nightModeLocation
                 onOverrideToggled: checked => SessionData.set("nightModeLocationOverride", checked)
                 onAutoToggled: checked => SessionData.set("nightModeUseIPLocation", checked)
-                onPicked: (name, lat, lon) => SessionData.setNightModeLocation(name, lat, lon)
+                onPicked: location => SessionData.set("nightModeLocation", location)
             }
         }
 
