@@ -516,7 +516,7 @@ func TestBuildMergedConfigMangoSession(t *testing.T) {
 		ShellDir:      shellDir,
 		ConfigDir:     filepath.Join(tempDir, "config"),
 		StateDir:      filepath.Join(tempDir, "state"),
-		SkipTemplates: "gtk,niri,hyprland,qt5ct,qt6ct,firefox,pywalfox,zenbrowser,vesktop,vencord,equibop,ghostty,kitty,foot,alacritty,wezterm,nvim,dgop,kcolorscheme,vscode,emacs,zed",
+		SkipTemplates: "gtk,niri,hyprland,qt5ct,qt6ct,firefox,pywalfox,zenbrowser,vesktop,vencord,equicord,betterdiscord,equibop,ghostty,kitty,foot,alacritty,wezterm,nvim,dgop,kcolorscheme,vscode,emacs,zed",
 	}
 
 	if err := buildMergedConfig(opts, cfgFile, filepath.Join(tempDir, "templates")); err != nil {
@@ -665,11 +665,9 @@ func TestAppendFlatpakConfigRewritesOutputAndTemplateName(t *testing.T) {
 	}
 	defer cfgFile.Close()
 
-	mockChecker := mocks_utils.NewMockAppChecker(t)
-	mockChecker.EXPECT().AnyFlatpakExists("dev.vencord.Vesktop").Return(true)
 	t.Setenv("HOME", "/home/test")
 
-	appendFlatpakConfig(&Options{ShellDir: shellDir, AppChecker: mockChecker}, cfgFile, []string{"dev.vencord.Vesktop"}, "vesktop.toml", "dev.vencord.Vesktop/config")
+	appendFlatpakConfig(&Options{ShellDir: shellDir}, cfgFile, "vesktop.toml", "dev.vencord.Vesktop/config")
 	if err := cfgFile.Close(); err != nil {
 		t.Fatalf("failed to close output: %v", err)
 	}
@@ -679,8 +677,26 @@ func TestAppendFlatpakConfigRewritesOutputAndTemplateName(t *testing.T) {
 		t.Fatalf("failed to read output: %v", err)
 	}
 
-	assert.Contains(t, string(output), "[templates.dmsvesktop-flatpak]")
+	assert.Contains(t, string(output), "[templates.dmsvesktop-flatpak-dev-vencord-vesktop]")
 	assert.Contains(t, string(output), "'/home/test/.var/app/dev.vencord.Vesktop/config/vesktop/themes/dank-discord.css'")
+}
+
+func TestFlatpakConfigPathsNeedTheAppDir(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	if err := os.MkdirAll(filepath.Join(home, ".var/app/com.discordapp.Discord/config/Vencord"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	mockChecker := mocks_utils.NewMockAppChecker(t)
+	mockChecker.EXPECT().FlatpakExists("com.discordapp.Discord").Return(true)
+	mockChecker.EXPECT().FlatpakExists("com.discordapp.DiscordCanary").Return(true)
+
+	vencord := TemplateDef{Flatpaks: discordFlatpaks, ConfigDirs: []string{"Vencord"}, FlatpakConfigDir: "config"}
+	betterDiscord := TemplateDef{Flatpaks: discordFlatpaks, ConfigDirs: []string{"BetterDiscord"}, FlatpakConfigDir: "config"}
+
+	assert.Equal(t, []string{"com.discordapp.Discord/config"}, flatpakConfigPaths(mockChecker, vencord))
+	assert.Empty(t, flatpakConfigPaths(mockChecker, betterDiscord))
 }
 
 func TestSyncQtengineConfig(t *testing.T) {

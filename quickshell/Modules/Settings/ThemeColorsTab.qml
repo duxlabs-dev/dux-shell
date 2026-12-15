@@ -45,6 +45,24 @@ Item {
             "text": "Dux"
         }
     ]
+    readonly property var surfaceTints: [
+        {
+            "value": "off",
+            "text": I18n.tr("Off")
+        },
+        {
+            "value": "low",
+            "text": I18n.tr("Low")
+        },
+        {
+            "value": "default",
+            "text": I18n.tr("Default")
+        },
+        {
+            "value": "high",
+            "text": I18n.tr("High")
+        }
+    ]
     readonly property var presetThemes: ["blue", "purple", "green", "orange", "red", "cyan", "pink", "amber", "coral", "monochrome"]
     readonly property string themeSource: {
         if (Theme.currentThemeCategory === "registry")
@@ -748,6 +766,21 @@ Item {
                         options: themeColorsTab.matugenSpecs
                         currentValue: SettingsData.matugenSpec
                         onSelected: value => SettingsData.setMatugenSpec(value)
+                    }
+                }
+
+                SettingsRow {
+                    tab: "theme"
+                    tags: ["matugen", "surface", "tint", "background", "neutral", "gray", "browser", "dynamic"]
+                    settingKey: "matugenSurfaceTint"
+                    title: I18n.tr("Surface tint", "theme setting, how much of the palette's hue backgrounds take")
+                    subtitle: SettingsData.matugenSpec === "dms" ? I18n.tr("How much of the wallpaper's color backgrounds take, in the shell and themed apps", "surface tint setting description") : I18n.tr("Available with the Dux palette version", "surface tint setting, shown when another palette version is picked")
+                    enabled: Theme.matugenAvailable && SettingsData.matugenSpec === "dms"
+                    body: SettingsLabeledSegments {
+                        width: parent.width
+                        options: themeColorsTab.surfaceTints
+                        currentValue: SettingsData.matugenSurfaceTint
+                        onSelected: value => SettingsData.set("matugenSurfaceTint", value)
                     }
                 }
 

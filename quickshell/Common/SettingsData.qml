@@ -181,6 +181,7 @@ Singleton {
     property real matugenContrast: Spec.SPEC.matugenContrast.def
     property string matugenSeedColor: Spec.SPEC.matugenSeedColor.def
     property string matugenSpec: Spec.SPEC.matugenSpec.def
+    property string matugenSurfaceTint: Spec.SPEC.matugenSurfaceTint.def
     property bool runUserMatugenTemplates: Spec.SPEC.runUserMatugenTemplates.def
     property string matugenTargetMonitor: Spec.SPEC.matugenTargetMonitor.def
     property real popupTransparency: Spec.SPEC.popupTransparency.def
@@ -869,7 +870,11 @@ Singleton {
     property bool matugenTemplateZenBrowser: Spec.SPEC.matugenTemplateZenBrowser.def
     property bool matugenTemplateVesktop: Spec.SPEC.matugenTemplateVesktop.def
     property bool matugenTemplateVencord: Spec.SPEC.matugenTemplateVencord.def
+    property bool matugenTemplateEquicord: Spec.SPEC.matugenTemplateEquicord.def
+    property bool matugenTemplateBetterDiscord: Spec.SPEC.matugenTemplateBetterDiscord.def
     property bool matugenTemplateEquibop: Spec.SPEC.matugenTemplateEquibop.def
+    property bool matugenChromiumPolicy: Spec.SPEC.matugenChromiumPolicy.def
+    property bool matugenBrowserProfiles: Spec.SPEC.matugenBrowserProfiles.def
     property bool matugenTemplateGhostty: Spec.SPEC.matugenTemplateGhostty.def
     property bool matugenTemplateKitty: Spec.SPEC.matugenTemplateKitty.def
     property bool matugenTemplateFoot: Spec.SPEC.matugenTemplateFoot.def

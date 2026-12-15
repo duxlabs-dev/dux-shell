@@ -617,7 +617,7 @@ function iconStyleRunArgs(iconTheme, iconStyle = defaultIconStyle) {
     return Array.from(vm.runInContext(found[1], vm.createContext({ IconFolders, iconTheme, iconStyle })));
 }
 
-function themeRun(iconThemeGenerated, appliedKey, runArgs = iconStyleRunArgs("Papirus-Dark")) {
+function themeRun(iconThemeGenerated, appliedKey, runArgs = iconStyleRunArgs("Papirus-Dark"), settings = {}) {
     const iconStyleRunArgs = runArgs;
     const context = vm.createContext({
         matugenAvailable: true,
@@ -634,7 +634,7 @@ function themeRun(iconThemeGenerated, appliedKey, runArgs = iconStyleRunArgs("Pa
         themeGenerationStarting() {},
         systemThemeGenerator: { command: null, running: false },
         // Unset keys read as absent or default, as on a fresh profile.
-        SettingsData: new Proxy({ iconThemeGenerated, iconStyleRunArgs, runDmsMatugenTemplates: true, terminalOpacity: 100, terminalPalette: "default", matugenContrast: 0, matugenSpec: "2021" }, {
+        SettingsData: new Proxy({ iconThemeGenerated, iconStyleRunArgs, runDmsMatugenTemplates: true, terminalOpacity: 100, terminalPalette: "default", matugenContrast: 0, matugenSpec: "2021", ...settings }, {
             get: (target, key) => key in target ? target[key] : String(key).startsWith("matugenTemplate") || key === "runUserMatugenTemplates"
         })
     });
@@ -656,6 +656,14 @@ test("a theme run asks for folder colors only with the toggle on, and the toggle
     const styled = ["--icon-app-style", "themed", "--icon-shape", "squircle"];
     assert.deepEqual(Array.from(themeRun(true, off.key, styled).command), [...off.command, "--icon-folders", ...styled]);
     assert.equal(themeRun(false, off.key, styled).command, null, "a style alone asks for nothing");
+});
+
+test("a theme run sends the surface tint only with the Dux palette and a non-default tint", () => {
+    const tint = (matugenSpec, matugenSurfaceTint) => Array.from(themeRun(false, "", undefined, { matugenSpec, matugenSurfaceTint }).command).slice(19);
+    assert.deepEqual(tint("dms", "high"), ["--spec", "dms", "--surface-tint", "high"]);
+    assert.deepEqual(tint("dms", "default"), ["--spec", "dms"]);
+    assert.deepEqual(tint("2025", "off"), ["--spec", "2025"]);
+    assert.deepEqual(tint("2021", "off"), []);
 });
 
 test("a theme run sends the Dux Icons style only when Dux Icons is the pick", () => {

@@ -1484,7 +1484,9 @@ Singleton {
     }
 
     function toggleLightMode(savePrefs = true) {
-        setLightMode(!isLightMode, savePrefs, true);
+        // isLightMode only changes when the transition lands, so a toggle during it flips the pending mode.
+        const current = lightModeTransitionTimer.running ? lightModeTransitionTimer.lightMode : isLightMode;
+        setLightMode(!current, savePrefs, true);
     }
 
     function getThemeColors(themeName) {
@@ -1868,6 +1870,13 @@ Singleton {
         if (typeof SettingsData !== "undefined" && SettingsData.terminalsAlwaysDark) {
             args.push("--terminals-always-dark");
         }
+        // Sent only when on, so a run without them keeps the run key it had before the flags.
+        if (typeof SettingsData !== "undefined" && SettingsData.matugenChromiumPolicy) {
+            args.push("--chromium-policy");
+        }
+        if (typeof SettingsData !== "undefined" && SettingsData.matugenBrowserProfiles) {
+            args.push("--browser-profiles");
+        }
         if (typeof SettingsData !== "undefined" && SettingsData.terminalOpacity < 100) {
             args.push("--terminal-opacity", SettingsData.terminalOpacity.toString());
         }
@@ -1886,12 +1895,14 @@ Singleton {
         }
         if (typeof SettingsData !== "undefined" && !stockColors && SettingsData.matugenSpec !== "2021") {
             args.push("--spec", SettingsData.matugenSpec);
+            if (SettingsData.matugenSpec === "dms" && SettingsData.matugenSurfaceTint !== "default")
+                args.push("--surface-tint", SettingsData.matugenSurfaceTint);
         }
 
         if (typeof SettingsData !== "undefined") {
             const skipTemplates = [];
             if (!SettingsData.runDmsMatugenTemplates) {
-                skipTemplates.push("gtk", "nvim", "niri", "qt5ct", "qt6ct", "qtengine", "fcitx5", "firefox", "pywalfox", "zenbrowser", "vesktop", "vencord", "equibop", "ghostty", "kitty", "foot", "alacritty", "wezterm", "dgop", "kcolorscheme", "vscode", "emacs", "zed");
+                skipTemplates.push("gtk", "nvim", "niri", "qt5ct", "qt6ct", "qtengine", "fcitx5", "firefox", "pywalfox", "zenbrowser", "vesktop", "vencord", "equicord", "betterdiscord", "equibop", "ghostty", "kitty", "foot", "alacritty", "wezterm", "dgop", "kcolorscheme", "vscode", "emacs", "zed");
             } else {
                 if (!SettingsData.matugenTemplateGtk)
                     skipTemplates.push("gtk");
@@ -1919,6 +1930,10 @@ Singleton {
                     skipTemplates.push("vesktop");
                 if (!SettingsData.matugenTemplateVencord)
                     skipTemplates.push("vencord");
+                if (!SettingsData.matugenTemplateEquicord)
+                    skipTemplates.push("equicord");
+                if (!SettingsData.matugenTemplateBetterDiscord)
+                    skipTemplates.push("betterdiscord");
                 if (!SettingsData.matugenTemplateEquibop)
                     skipTemplates.push("equibop");
                 if (!SettingsData.matugenTemplateGhostty)
@@ -2615,7 +2630,7 @@ Singleton {
 
         function toggle(): string {
             root.toggleLightMode();
-            return root.isLightMode ? "dark" : "light";
+            return lightModeTransitionTimer.lightMode ? "light" : "dark";
         }
 
         function light(): string {

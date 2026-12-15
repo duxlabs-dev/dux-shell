@@ -8290,6 +8290,33 @@
     "conditionKey": "matugenAvailable"
   },
   {
+    "section": "matugenSurfaceTint",
+    "label": "Surface tint",
+    "tabIndex": 10,
+    "category": "Theme & colors",
+    "keywords": [
+      "appearance",
+      "background",
+      "browser",
+      "colors",
+      "colour",
+      "colours",
+      "dynamic",
+      "gray",
+      "hue",
+      "look",
+      "matugen",
+      "neutral",
+      "palette",
+      "scheme",
+      "style",
+      "surface",
+      "theme",
+      "tint"
+    ],
+    "parentLabel": "Appearance"
+  },
+  {
     "section": "themeColor",
     "label": "Theme",
     "tabIndex": 10,
@@ -17560,6 +17587,81 @@
     "description": "GTK, Qt, portal, matugen templates"
   },
   {
+    "section": "matugenTemplateBetterDiscord",
+    "label": "BetterDiscord",
+    "tabIndex": 50,
+    "category": "App theming",
+    "keywords": [
+      "app",
+      "appearance",
+      "betterdiscord",
+      "discord",
+      "matugen",
+      "template",
+      "theming"
+    ],
+    "parentLabel": "Appearance",
+    "conditionKey": "matugenAvailable"
+  },
+  {
+    "section": "browserTheming",
+    "label": "Browsers",
+    "tabIndex": 50,
+    "category": "App theming",
+    "keywords": [
+      "app",
+      "appearance",
+      "browser",
+      "browsers",
+      "chrome",
+      "chromium",
+      "firefox",
+      "theming",
+      "zen"
+    ],
+    "parentLabel": "Appearance",
+    "icon": "language",
+    "conditionKey": "matugenAvailable"
+  },
+  {
+    "section": "matugenChromiumPolicy",
+    "label": "Chromium browsers",
+    "tabIndex": 50,
+    "category": "App theming",
+    "keywords": [
+      "admin",
+      "app",
+      "appearance",
+      "brave",
+      "browser",
+      "browsers",
+      "chrome",
+      "chromium",
+      "color",
+      "colors",
+      "colour",
+      "edge",
+      "helium",
+      "hue",
+      "locks",
+      "look",
+      "needs",
+      "picker",
+      "policy",
+      "rights",
+      "sets",
+      "style",
+      "system",
+      "theme",
+      "theming",
+      "through",
+      "tint"
+    ],
+    "parentLabel": "Appearance",
+    "description": "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker",
+    "conditionKey": "matugenAvailable"
+  },
+  {
     "section": "terminalPalette",
     "label": "Colors from wallpaper",
     "tabIndex": 50,
@@ -17655,6 +17757,39 @@
       "theming"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "matugenAvailable"
+  },
+  {
+    "section": "matugenBrowserProfiles",
+    "label": "Firefox and Zen profiles",
+    "tabIndex": 50,
+    "category": "App theming",
+    "keywords": [
+      "adds",
+      "app",
+      "appearance",
+      "apply",
+      "browser",
+      "colors",
+      "colour",
+      "colours",
+      "firefox",
+      "floorp",
+      "hue",
+      "librewolf",
+      "material",
+      "palette",
+      "profile",
+      "profiles",
+      "restart",
+      "theming",
+      "tint",
+      "turns",
+      "userchrome",
+      "zen"
+    ],
+    "parentLabel": "Appearance",
+    "description": "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply",
     "conditionKey": "matugenAvailable"
   },
   {
@@ -18016,6 +18151,23 @@
       "appearance",
       "discord",
       "equibop",
+      "matugen",
+      "template",
+      "theming"
+    ],
+    "parentLabel": "Appearance",
+    "conditionKey": "matugenAvailable"
+  },
+  {
+    "section": "matugenTemplateEquicord",
+    "label": "equicord",
+    "tabIndex": 50,
+    "category": "App theming",
+    "keywords": [
+      "app",
+      "appearance",
+      "discord",
+      "equicord",
       "matugen",
       "template",
       "theming"

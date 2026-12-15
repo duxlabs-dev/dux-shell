@@ -36,7 +36,7 @@ func isReadOnlyCommand(args []string) bool {
 // These helpers are started through pkexec and have to run as root.
 func isRootHelper(args []string) bool {
 	switch firstArg(args) {
-	case "sysmon-helper", "firewall-helper":
+	case "sysmon-helper", "firewall-helper", "browser-policy":
 		return true
 	}
 	return false

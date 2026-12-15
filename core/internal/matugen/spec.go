@@ -1,6 +1,7 @@
 package matugen
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -100,6 +101,19 @@ func newDMSScheme(seed color.Hct, variant dynamic.Variant, contrast float64, dar
 		&neutral.NeutralPalette, &neutral.NeutralVariantPalette)
 }
 
+// Scales neutral roles' chroma at their own tones, so contrast holds whatever the tint.
+var surfaceTints = map[string]float64{"off": 0, "low": 0.5, "default": 1, "high": 2}
+
+func isNeutralRole(role *dynamic.Color, s *dynamic.Scheme) bool {
+	p := role.Palette(s)
+	for _, n := range []palettes.TonalPalette{s.NeutralPalette, s.NeutralVariantPalette} {
+		if p.Hue == n.Hue && p.Chroma == n.Chroma {
+			return true
+		}
+	}
+	return false
+}
+
 func newScheme(seed color.Hct, variant dynamic.Variant, contrast float64, dark bool, version string) *dynamic.Scheme {
 	switch version {
 	case SpecDMS:
@@ -114,10 +128,17 @@ func newScheme(seed color.Hct, variant dynamic.Variant, contrast float64, dark b
 // GenerateSpecColors builds the full Material color map for a seed under the
 // given spec version and returns it in matugen's {"role": {"dark","light",
 // "default": {"color"}}} shape. defaultMode picks which side "default" mirrors.
-func GenerateSpecColors(seedHex, schemeType string, contrast float64, defaultMode ColorMode, version string) (string, error) {
+func GenerateSpecColors(seedHex, schemeType string, contrast float64, defaultMode ColorMode, version, surfaceTint string) (string, error) {
 	variant, ok := schemeVariants[schemeType]
 	if !ok {
 		return "", fmt.Errorf("scheme %q is not supported by the in-process generator", schemeType)
+	}
+	tint, ok := surfaceTints[cmp.Or(surfaceTint, "default")]
+	if !ok {
+		return "", fmt.Errorf("invalid surface tint %q", surfaceTint)
+	}
+	if version != SpecDMS {
+		tint = 1
 	}
 	seed, err := NormalizeHexColor(seedHex)
 	if err != nil {
@@ -140,7 +161,12 @@ func GenerateSpecColors(seedHex, schemeType string, contrast float64, defaultMod
 			if role == nil {
 				continue
 			}
-			out[name] = strings.ToLower(role.GetArgb(scheme).HexRGB())
+			argb := role.GetArgb(scheme)
+			if tint != 1 && isNeutralRole(role, scheme) {
+				hct := argb.ToHct()
+				argb = color.NewHct(hct.Hue, hct.Chroma*tint, hct.Tone).ToARGB()
+			}
+			out[name] = strings.ToLower(argb.HexRGB())
 		}
 		out["source_color"] = seed
 		return out
