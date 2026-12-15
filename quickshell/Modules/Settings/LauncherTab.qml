@@ -723,15 +723,9 @@ Item {
                     }
                 }
 
-                SettingsRow {
+                SettingsEmptyRow {
                     visible: pluginVisibilityCard.allLauncherPlugins.length === 0
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("No launcher plugins installed.")
-                        font.pixelSize: Theme.fontSizeMedium
-                        color: Theme.surfaceVariantText
-                        horizontalAlignment: Text.AlignHCenter
-                    }
+                    text: I18n.tr("No launcher plugins installed.")
                 }
             }
         }

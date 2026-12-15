@@ -423,9 +423,9 @@ Item {
                 iconName: "list"
                 title: I18n.tr("Rules (%1)", "window rules settings card title, %1 is a count").arg(root.filteredWindowRules.length)
 
-                SettingsRow {
+                SettingsEmptyRow {
                     visible: root.windowRules.length > 0 && root.filteredWindowRules.length === 0
-                    subtitle: I18n.tr("No matches")
+                    text: I18n.tr("No matches")
                 }
 
                 SettingsEmptyRow {
