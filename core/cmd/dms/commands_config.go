@@ -41,7 +41,9 @@ var resolveIncludeCmd = &cobra.Command{
 				"input.lua",
 				"windowrules.lua",
 				"animations.lua",
+				"environment.lua",
 				"animations.kdl",
+				"environment.kdl",
 				"cursor.kdl",
 				"layout.kdl",
 				"outputs.kdl",
@@ -53,6 +55,7 @@ var resolveIncludeCmd = &cobra.Command{
 				"outputs.conf",
 				"binds.conf",
 				"animations.conf",
+				"environment.conf",
 			}, cobra.ShellCompDirectiveNoFileComp
 		}
 		return nil, cobra.ShellCompDirectiveNoFileComp

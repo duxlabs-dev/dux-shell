@@ -319,6 +319,9 @@ func TestCheckQtengineConfig(t *testing.T) {
 	configHome, dataHome := t.TempDir(), t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", configHome)
 	t.Setenv("XDG_DATA_HOME", dataHome)
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_DIRS", t.TempDir())
+	t.Setenv("QTENGINE_CONFIG", "")
 	path := filepath.Join(configHome, "qtengine", "config.json")
 	scheme := filepath.Join(dataHome, "color-schemes", "DankMatugen.colors")
 
@@ -355,6 +358,78 @@ func TestCheckQtengineConfig(t *testing.T) {
 			results := checkQtengineConfig()
 			if len(results) != 1 || results[0].status != tc.status || results[0].message != tc.message {
 				t.Fatalf("got %+v, want %s %q", results, tc.status, tc.message)
+			}
+		})
+	}
+}
+
+func TestCheckQtengineConfigTarget(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_DIRS", t.TempDir())
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	t.Setenv("HOME", t.TempDir())
+
+	t.Run("QTENGINE_CONFIG file is the one reported", func(t *testing.T) {
+		custom := filepath.Join(t.TempDir(), "custom.json")
+		if err := os.WriteFile(custom, []byte(`{"theme": {"colorScheme": "/x.colors"}}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("QTENGINE_CONFIG", custom)
+		results := checkQtengineConfig()
+		if len(results) != 1 || results[0].message != "Not using DMS colors" || !strings.Contains(results[0].details, "/x.colors") {
+			t.Fatalf("got %+v", results)
+		}
+	})
+
+	t.Run("read-only link names the file", func(t *testing.T) {
+		if os.Geteuid() == 0 {
+			t.Skip("root ignores file permissions")
+		}
+		realDir := t.TempDir()
+		real := filepath.Join(realDir, "config.json")
+		if err := os.WriteFile(real, []byte(`{"theme": {}}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(realDir, 0o555); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { os.Chmod(realDir, 0o755) })
+		link := filepath.Join(t.TempDir(), "config.json")
+		if err := os.Symlink(real, link); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("QTENGINE_CONFIG", link)
+		results := checkQtengineConfig()
+		if len(results) != 1 || results[0].status != statusInfo || results[0].message != "Read-only" || !strings.Contains(results[0].details, link) {
+			t.Fatalf("got %+v", results)
+		}
+
+		scheme := filepath.Join(os.Getenv("XDG_DATA_HOME"), "color-schemes", "DankMatugen.colors")
+		if err := os.Chmod(realDir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(real, []byte(`{"theme": {"colorScheme": "`+scheme+`"}}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(realDir, 0o555); err != nil {
+			t.Fatal(err)
+		}
+		if results := checkQtengineConfig(); len(results) != 1 || results[0].status != statusOK {
+			t.Fatalf("matching scheme: got %+v", results)
+		}
+	})
+}
+
+func TestQtPlatformThemeChoice(t *testing.T) {
+	tests := []struct{ name, settings, want string }{
+		{"qtengine", `{"qtPlatformTheme":"qtengine"}`, "qtengine"},
+		{"none", `{"qtPlatformTheme":"none"}`, ""},
+		{"unknown", `{"qtPlatformTheme":"kde"}`, ""},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := qtPlatformThemeChoice([]byte(tc.settings)); got != tc.want {
+				t.Fatalf("got %q, want %q", got, tc.want)
 			}
 		})
 	}

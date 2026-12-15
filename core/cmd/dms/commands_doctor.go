@@ -357,7 +357,9 @@ func checkEnvironmentVars() []checkResult {
 	default:
 		results = append(results, checkEnvVar("QT_QPA_PLATFORMTHEME_QT6")...)
 	}
-	if matugen.QtengineActive() {
+	choice := qtPlatformThemeChoice(shellSettings())
+	results = append(results, checkQtPlatformThemeSetup(choice)...)
+	if matugen.QtengineActive() || choice == "qtengine" {
 		results = append(results, checkQtengineConfig()...)
 	}
 	results = append(results, checkEnvVar("QS_ICON_THEME")...)
@@ -367,6 +369,9 @@ func checkEnvironmentVars() []checkResult {
 
 func checkEnvVar(name string) []checkResult {
 	value := os.Getenv(name)
+	if set, setByDMS := os.LookupEnv("DMS_SET_QT_QPA_PLATFORMTHEME"); setByDMS && name == "QT_QPA_PLATFORMTHEME" && value == set {
+		value += " (set by DMS)"
+	}
 	if value != "" {
 		return []checkResult{{catEnvironment, name, statusInfo, value, "", doctorDocsURL + "#environment-variables"}}
 	}
@@ -374,6 +379,26 @@ func checkEnvVar(name string) []checkResult {
 		return []checkResult{{catEnvironment, name, statusInfo, "Not set", "", doctorDocsURL + "#environment-variables"}}
 	}
 	return nil
+}
+
+func checkQtPlatformThemeSetup(choice string) []checkResult {
+	installed := choice != "" && slices.Contains(matugen.InstalledQtPlatformThemes(), choice)
+	return qtPlatformThemeSetupResult(choice, installed)
+}
+
+func qtPlatformThemeSetupResult(choice string, installed bool) []checkResult {
+	const name = "Qt platform theme"
+	url := doctorDocsURL + "#environment-variables"
+	switch {
+	case choice == "":
+		if doctorVerbose {
+			return []checkResult{{catEnvironment, name, statusInfo, "Not set by DMS", "", url}}
+		}
+		return nil
+	case !installed:
+		return []checkResult{{catEnvironment, name, statusWarn, choice + " not found", "DMS doesn't set QT_QPA_PLATFORMTHEME until its plugin is installed.", url}}
+	}
+	return []checkResult{{catEnvironment, name, statusOK, choice, "DMS sets QT_QPA_PLATFORMTHEME=" + choice + ".", url}}
 }
 
 func checkXDGMenuPrefix() []checkResult {
@@ -434,15 +459,30 @@ var qtQueryBinaries = []struct{ bin, flag string }{
 	{"qtpaths", "--query"},
 }
 
-// checkQtengineConfig reports whether qtengine's config points Qt apps at the
-// DMS color scheme, which DMS writes there when it generates a theme.
+// checkQtengineConfig reports whether the config qtengine reads points Qt apps
+// at the DMS color scheme, which DMS writes there when it generates a theme.
 func checkQtengineConfig() []checkResult {
 	url := doctorDocsURL + "#environment-variables"
-	path := matugen.QtengineConfigPath()
+	scheme := matugen.QtengineColorSchemePath()
+	target := matugen.ResolveQtengineConfig("")
+	path := target.Path
+	row := func(st status, message, details string) []checkResult {
+		return []checkResult{{catEnvironment, "qtengine config", st, message, details, url}}
+	}
 
+	readOnly := func() []checkResult {
+		return row(statusInfo, "Read-only", fmt.Sprintf("DMS can't write %s. Set theme.colorScheme there to %s by hand to use DMS colors.", path, scheme))
+	}
 	data, err := os.ReadFile(path)
 	if os.IsNotExist(err) || (err == nil && len(bytes.TrimSpace(data)) == 0) {
-		return []checkResult{{catEnvironment, "qtengine config", statusInfo, "Not found", "Qt apps use qtengine's default palette until DMS generates a theme.", url}}
+		if target.ReadOnly {
+			return readOnly()
+		}
+		details := "DMS only writes it while qtengine is the Qt platform theme."
+		if matugen.QtengineActive() {
+			details = "DMS creates it on the next theme change or Apply Qt colors. Until then Qt apps use qtengine's default palette."
+		}
+		return row(statusInfo, "Not found", details)
 	}
 	var cfg struct {
 		Theme struct {
@@ -453,22 +493,20 @@ func checkQtengineConfig() []checkResult {
 		err = json.Unmarshal(data, &cfg)
 	}
 	if err != nil {
-		return []checkResult{{catEnvironment, "qtengine config", statusWarn, "Unreadable", fmt.Sprintf("DMS won't overwrite %s while it can't parse it, so Qt apps stop following DMS colors. Fix or remove the file.", path), url}}
+		return row(statusWarn, "Unreadable", fmt.Sprintf("DMS won't overwrite %s while it can't parse it, so Qt apps stop following DMS colors. Fix or remove the file.", path))
 	}
 
-	scheme := matugen.QtengineColorSchemePath()
 	if cfg.Theme.ColorScheme == scheme {
-		return []checkResult{{catEnvironment, "qtengine config", statusOK, "Uses DMS colors", path, url}}
+		return row(statusOK, "Uses DMS colors", path)
+	}
+	if target.ReadOnly {
+		return readOnly()
 	}
 	current := "No color scheme is set"
 	if cfg.Theme.ColorScheme != "" {
 		current = "The color scheme is " + cfg.Theme.ColorScheme
 	}
-	return []checkResult{{
-		catEnvironment, "qtengine config", statusInfo, "Not using DMS colors",
-		fmt.Sprintf("%s. DMS sets %s when it generates a theme with the qtengine and KColorScheme templates enabled.", current, scheme),
-		url,
-	}}
+	return row(statusInfo, "Not using DMS colors", fmt.Sprintf("%s in %s. DMS sets %s when it generates a theme with the qtengine and KColorScheme templates enabled.", current, path, scheme))
 }
 
 // checkQtPlatformThemePlugin validates one of the QT_QPA_PLATFORMTHEME
@@ -504,13 +542,15 @@ func checkQtPlatformThemePlugin(varName string) []checkResult {
 }
 
 // qtPlatformThemeMajors lists the Qt majors whose plugin a variable's value
-// must provide. DMS themes Qt6 through these variables and qt5ct is the Qt5
-// counterpart. qtengine ships both, and Qt5 reads only QT_QPA_PLATFORMTHEME, so
-// its Qt5 plugin is checked there when a Qt5 build tool can be asked.
+// must provide. DMS themes Qt6 through these variables. qtengine ships both, and
+// Qt5 reads only QT_QPA_PLATFORMTHEME, so its Qt5 plugin is checked there when a
+// Qt5 build tool can be asked. qt6ct's plugin answers to qt5ct too, so qt5ct
+// checks it as the Qt6 plugin and the Qt5 one only when it is installed.
 func qtPlatformThemeMajors(varName, value string, roots map[string]qtInstall) []string {
 	switch {
-	case value == "qt5ct":
-		return []string{"5"}
+	case value == "qt5ct" && varName == "QT_QPA_PLATFORMTHEME" && roots["5"].plugins != "" &&
+		qtPluginPath(append([]string{roots["5"].plugins}, filepath.SplitList(os.Getenv("QT_PLUGIN_PATH"))...), "libqt5ct.so") != "":
+		return []string{"5", "6"}
 	case value == "qtengine" && varName == "QT_QPA_PLATFORMTHEME" && roots["5"].plugins != "":
 		return []string{"5", "6"}
 	}
@@ -608,12 +648,14 @@ func qtMinorVersion(version string) string {
 // each integration is known to ship; unmapped values fall back to Qt's
 // libq<value> naming convention.
 func qtPlatformThemePluginFiles(value, major string) []string {
-	if value == "qtengine" {
+	switch value {
+	case "qtengine":
 		return []string{fmt.Sprintf("libqt%sengine-plugin.so", major)}
+	case "qt5ct":
+		return []string{fmt.Sprintf("libqt%sct.so", major)}
 	}
 	if files, ok := map[string][]string{
 		"qt6ct": {"libqt6ct.so"},
-		"qt5ct": {"libqt5ct.so"},
 		"gtk3":  {"libqgtk3.so"},
 		"kde":   {"libqkdeplatformtheme.so"},
 	}[value]; ok {

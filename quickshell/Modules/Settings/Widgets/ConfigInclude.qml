@@ -114,6 +114,8 @@ QtObject {
         fixing = true;
         Proc.runCommand("fix-" + procTag, ["sh", "-c", script], (output, exitCode) => {
             fixing = false;
+            if (ConfigIncludeResolve.isMissingConfigExit(exitCode))
+                ToastService.showWarning(I18n.tr("%1 not found").arg(paths.configFile));
             if (exitCode !== 0)
                 return;
             if (autoCheck)

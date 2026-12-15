@@ -426,6 +426,49 @@ Singleton {
         return Quickshell.screens.length > 0 ? Quickshell.screens[0] : null;
     }
 
+    // The only values written into compositor config; anything else is treated as "" (empty fragment).
+    function checkedQtPlatformTheme(value) {
+        if (value === "" || value === "qtengine" || value === "qt5ct")
+            return value;
+        log.warn("Ignoring unknown Qt platform theme:", value);
+        return "";
+    }
+
+    function writeEnvironmentConfig(value, done) {
+        if (isHyprland)
+            HyprlandService.generateEnvironmentConfig(value, done);
+        else if (isNiri)
+            NiriService.generateNiriEnvironmentConfig(value, done);
+        else if (isMango)
+            MangoService.generateEnvironmentConfig(value, done);
+        else
+            done?.(false);
+    }
+
+    property bool _qtPlatformThemeSynced: false
+    readonly property bool qtPlatformThemeSyncReady: compositorDetected && SettingsData._settingsStage === SettingsData.Stage.Ready && DMSService.isConnected && DMSService.apiVersion >= 48
+    onQtPlatformThemeSyncReadyChanged: {
+        if (qtPlatformThemeSyncReady)
+            syncQtPlatformThemeEnvironment();
+    }
+
+    // Go sets the variable at startup only while the picked plugin is installed, so the fragment follows its result.
+    function syncQtPlatformThemeEnvironment() {
+        if (_qtPlatformThemeSynced)
+            return;
+        _qtPlatformThemeSynced = true;
+        const picked = SettingsData.qtPlatformTheme;
+        if ((picked !== "qtengine" && picked !== "qt5ct") || !(isHyprland || isNiri || isMango))
+            return;
+        DMSService.requestQtPlatformThemeStatus(status => {
+            if (status && typeof status.applied === "string")
+                root.writeEnvironmentConfig(status.applied, ok => {
+                    if (!ok)
+                        root.log.warn("Could not sync the Qt platform theme environment fragment");
+                });
+        });
+    }
+
     Timer {
         id: sortDebounceTimer
         interval: Timing.debounceShort

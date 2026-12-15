@@ -13,6 +13,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipolicy"
 	"github.com/duxlabs-dev/dux-shell/core/internal/gpu"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/matugen"
 	"github.com/duxlabs-dev/dux-shell/core/internal/qtbaseembed"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server"
 	"github.com/duxlabs-dev/dux-shell/core/internal/shellembed"
@@ -61,6 +62,9 @@ func (b *dmsBackend) Done() <-chan error { return b.done }
 
 func bootBackend(ctx context.Context) (shellapp.Backend, error) {
 	server.CLIVersion = Version
+
+	// Before the server starts, so theme sync and every child inherit the variable.
+	matugen.ApplyQtPlatformThemeEnv(qtPlatformThemeChoice(shellSettings()))
 
 	srv := server.New()
 	if err := srv.Listen(); err != nil {
@@ -134,6 +138,17 @@ func wantsSimpleAnimationDriver(settings []byte) bool {
 		return false
 	}
 	return parsed.WallpaperFillMode == "Scrolling"
+}
+
+// qtPlatformThemeChoice returns the saved platform theme option, or "" when it is missing or not one.
+func qtPlatformThemeChoice(settings []byte) string {
+	var parsed struct {
+		QtPlatformTheme string `json:"qtPlatformTheme"`
+	}
+	if json.Unmarshal(settings, &parsed) != nil || !matugen.IsQtPlatformTheme(parsed.QtPlatformTheme) {
+		return ""
+	}
+	return parsed.QtPlatformTheme
 }
 
 // shell.qml turns these on with pragmas, which only the runtime's environment can override.
