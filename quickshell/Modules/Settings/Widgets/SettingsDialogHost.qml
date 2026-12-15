@@ -39,12 +39,13 @@ Loader {
             focusItem.forceActiveFocus(Qt.OtherFocusReason);
     }
 
-    Connections {
-        target: root.dialog
+    readonly property bool dialogActive: dialog?.active ?? false
 
-        function onActiveChanged() {
-            if (!root.dialog.active && !root._opened)
-                root.active = false;
-        }
+    // Deferred: unloading destroys the dialog this property reads.
+    onDialogActiveChanged: Qt.callLater(_unloadIfClosed)
+
+    function _unloadIfClosed() {
+        if (!dialogActive && !_opened)
+            active = false;
     }
 }
