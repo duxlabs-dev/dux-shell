@@ -52,12 +52,12 @@ Item {
 
     function setsText(assignment) {
         if (managed && fragmentLabel)
-            return I18n.tr("Adds %1 to DMS and %2.", "qtengine setup, %1 is an environment variable assignment, %2 a dms config file").arg(assignment).arg(fragmentLabel);
-        return I18n.tr("Adds %1 to DMS.", "qtengine setup, %1 is an environment variable assignment").arg(assignment);
+            return I18n.tr("Adds %1 to DMS and %2.", "Qt theme engine setup, %1 is an environment variable assignment, %2 a dms config file").arg(assignment).arg(fragmentLabel);
+        return I18n.tr("Adds %1 to DMS.", "Qt theme engine setup, %1 is an environment variable assignment").arg(assignment);
     }
 
     function restartText() {
-        return I18n.tr("DMS restarts now. Open Qt apps need a restart.", "qtengine setup confirmation");
+        return I18n.tr("DMS restarts now. Open Qt apps need a restart.", "Qt theme engine setup confirmation");
     }
 
     function refresh(done) {
@@ -95,7 +95,7 @@ Item {
             running = false;
             const current = status?.applied || status?.platformTheme || "";
             const pickInstalled = installed.includes(picked);
-            if (!installed.includes("qtengine") || (pickInstalled && picked === current) || (answer === "none" && choiceAvailable)) {
+            if (installed.length === 0 || (pickInstalled && picked === current) || (answer === "none" && choiceAvailable)) {
                 Theme.applyQtColors();
                 return;
             }
@@ -108,15 +108,21 @@ Item {
                 choice.ask();
                 return;
             }
+            const only = installed[0];
+            // The user's own qt5ct or qt6ct value stays as it is.
+            if (only === "qt5ct" && (status.applied ?? "") === "" && ["qt5ct", "qt6ct"].includes(status.platformTheme)) {
+                Theme.applyQtColors();
+                return;
+            }
             // DMS already runs with the user's own qtengine: keep it without editing the compositor config.
-            if (status.platformTheme === "qtengine" && (status.applied ?? "") === "") {
+            if (only === "qtengine" && status.platformTheme === "qtengine" && (status.applied ?? "") === "") {
                 const flow = beginFlow();
                 flow.save("qtengine", true);
                 flow.finish();
                 Theme.applyQtColors(true);
                 return;
             }
-            confirmPick("qtengine");
+            confirmPick(only);
         });
     }
 

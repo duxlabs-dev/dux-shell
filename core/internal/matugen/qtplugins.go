@@ -63,7 +63,8 @@ var qtPlatformThemes = []struct {
 	files []string
 }{
 	{"qtengine", []string{"libqt6engine-plugin.so", "libqt5engine-plugin.so"}},
-	{"qt5ct", []string{"libqt5ct.so", "libqt6ct.so"}},
+	// Needs qt6ct: with qt5ct alone, Qt6 apps and the shell would load no platform theme.
+	{"qt5ct", []string{"libqt6ct.so"}},
 }
 
 func IsQtPlatformTheme(id string) bool {
