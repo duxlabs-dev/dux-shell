@@ -1076,6 +1076,8 @@ BasePill {
                     trayItem: trayMenuState.trayItem
                     menuHandle: trayMenuState.menuHandle
                     anchorWindow: root.trayMenuPopoutRef?.contentWindow ?? null
+                    containerRadius: Theme.windowRadius
+                    inset: BarMetrics.menuPadding
                     bar: root
                     onCloseRequested: trayMenuState.close()
                     onActionTriggered: pendingActionCloseTimer.restart()

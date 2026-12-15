@@ -677,15 +677,6 @@ var LOCAL_SPEC = {
         def: 0.1,
         coerce: Util.percentToUnit
     },
-    focusRingEnabled: {
-        def: true
-    },
-    focusRingWidth: {
-        def: 1.5
-    },
-    focusRingColor: {
-        def: "primary"
-    },
     blurredWallpaperLayer: {
         def: false
     },

@@ -100,7 +100,7 @@ Column {
         }
     }
 
-    FileMenu {
+    DMenu {
         id: profileMenu
 
         property var profile: null
@@ -109,7 +109,7 @@ Column {
 
         anchorItem: root
 
-        FileMenuItem {
+        DMenuItem {
             visible: !profileMenu.isActive
             iconName: "check_circle"
             text: I18n.tr("Apply")
@@ -119,7 +119,7 @@ Column {
             }
         }
 
-        FileMenuItem {
+        DMenuItem {
             iconName: "rule"
             text: I18n.tr("Partial apply", "config profile menu: open Compare to apply only some groups")
             onClicked: {
@@ -128,7 +128,7 @@ Column {
             }
         }
 
-        FileMenuItem {
+        DMenuItem {
             iconName: "edit"
             text: I18n.tr("Edit")
             onClicked: {
@@ -137,7 +137,7 @@ Column {
             }
         }
 
-        FileMenuItem {
+        DMenuItem {
             visible: profileMenu.isActive
             enabled: profileMenu.canReset
             iconName: "history"
@@ -148,7 +148,7 @@ Column {
             }
         }
 
-        FileMenuItem {
+        DMenuItem {
             iconName: "delete"
             danger: true
             text: I18n.tr("Delete")
