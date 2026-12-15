@@ -103,8 +103,8 @@ BasePill {
             return;
         }
         if (!trayItem.hasMenu) {
-            const gp = areaItem.mapToGlobal(mouse.x, mouse.y);
-            root.callContextMenuFallback(trayItem.id, Math.round(gp.x), Math.round(gp.y));
+            const gp = root.globalPoint(areaItem, mouse.x, mouse.y);
+            root.callContextMenuFallback(trayItem.id, gp.x, gp.y);
             return;
         }
         root.showForTrayItem(trayItem, anchorItem, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
@@ -120,6 +120,11 @@ BasePill {
         }
 
         return root.menuOpen != (root.section === "right") ? "keyboard_arrow_left" : "keyboard_arrow_right";
+    }
+
+    function globalPoint(item, x, y) {
+        const point = root.screenPoint(item, x, y);
+        return Qt.point(Math.round(point.x + (root.parentScreen?.x ?? 0)), Math.round(point.y + (root.parentScreen?.y ?? 0)));
     }
 
     function callContextMenuFallback(trayItemId, globalX, globalY) {
@@ -848,8 +853,8 @@ BasePill {
                     if (mouse.button !== Qt.RightButton)
                         return;
                     if (!delegateRoot.trayItem?.hasMenu) {
-                        const gp = trayItemArea.mapToGlobal(mouse.x, mouse.y);
-                        root.callContextMenuFallback(delegateRoot.trayItem.id, Math.round(gp.x), Math.round(gp.y));
+                        const gp = root.globalPoint(trayItemArea, mouse.x, mouse.y);
+                        root.callContextMenuFallback(delegateRoot.trayItem.id, gp.x, gp.y);
                         return;
                     }
                     if (root.useOverflowPopup)

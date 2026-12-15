@@ -227,6 +227,10 @@ Item {
         return true;
     }
 
+    function screenPoint(item, x, y) {
+        return BarWidgetService.registrationForItem(root)?.context?.surface?.screenPoint(item, x, y) ?? item.mapToItem(null, x, y);
+    }
+
     function contextMenuAnchor() {
         const registration = BarWidgetService.registrationForItem(root);
         if (registration?.context?.owner?.overflowAnchor) {
@@ -247,19 +251,17 @@ Item {
         const edge = axis?.edge ?? "top";
         const gap = Math.max(Theme.spacingXS, barSpacing ?? Theme.spacingXS);
         const edgeInset = barThickness + barSpacing + gap;
-        const globalPos = mapToGlobal(width / 2, height / 2);
-        const relativeX = globalPos.x - (screen.x || 0);
-        const relativeY = globalPos.y - (screen.y || 0);
+        const center = screenPoint(root, width / 2, height / 2);
         if (vertical)
             return {
                 x: edge === "left" ? edgeInset : screen.width - edgeInset,
-                y: relativeY + minTooltipY,
+                y: center.y,
                 isVertical: true,
                 edge: edge,
                 screen: screen
             };
         return {
-            x: relativeX,
+            x: center.x,
             y: edge === "bottom" ? screen.height - edgeInset : edgeInset,
             isVertical: false,
             edge: edge,
