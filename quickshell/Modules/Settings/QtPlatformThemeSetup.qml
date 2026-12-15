@@ -30,6 +30,8 @@ Item {
     }
     readonly property bool choiceAvailable: installed.includes("qtengine") && installed.includes("qt5ct")
     readonly property string answer: SettingsData.qtPlatformTheme === "none" || options.includes(SettingsData.qtPlatformTheme) ? SettingsData.qtPlatformTheme : ""
+    readonly property var styles: Array.isArray(status?.styles) ? status.styles : []
+    readonly property string style: status?.style ?? ""
     readonly property string picked: answer === "none" ? "" : answer
     readonly property var dropdownLabels: installed.map(id => optionLabels[id]).concat([I18n.tr("Don't change", "Qt platform theme option, DMS leaves QT_QPA_PLATFORMTHEME as it is")])
     readonly property var dropdownValues: installed.concat(["none"])
@@ -68,13 +70,15 @@ Item {
         const settle = () => {
             if (--pending > 0 || !Qt.isQtObject(self) || serial !== self.refreshSerial)
                 return;
-            self.status = nextStatus;
+            // A failed read keeps the last status.
+            if (nextStatus)
+                self.status = nextStatus;
             done?.();
         };
         DMSService.requestQtPlatformThemeStatus(result => {
             nextStatus = result;
             settle();
-        });
+        }, true);
         if (!managed)
             return;
         // A check already in flight under the same process id reports to this callback too.
@@ -87,6 +91,17 @@ Item {
         });
     }
 
+    // Colors can create the qtengine config, so the shown style is read again afterwards.
+    function applyColors(forceQtengine) {
+        const self = root;
+        Theme.applyQtColors(forceQtengine, result => {
+            Theme.reportQtColors(result);
+            // While running, another flow waits on its own refresh, which this one would replace.
+            if (Qt.isQtObject(self) && !self.running)
+                self.refresh();
+        });
+    }
+
     function apply() {
         if (running)
             return;
@@ -96,7 +111,7 @@ Item {
             const current = status?.applied || status?.platformTheme || "";
             const pickInstalled = installed.includes(picked);
             if (installed.length === 0 || (pickInstalled && picked === current) || (answer === "none" && choiceAvailable)) {
-                Theme.applyQtColors();
+                applyColors();
                 return;
             }
             // Installed again after DMS started without it, so it needs a restart.
@@ -111,7 +126,7 @@ Item {
             const only = installed[0];
             // The user's own qt5ct or qt6ct value stays as it is.
             if (only === "qt5ct" && (status.applied ?? "") === "" && ["qt5ct", "qt6ct"].includes(status.platformTheme)) {
-                Theme.applyQtColors();
+                applyColors();
                 return;
             }
             // DMS already runs with the user's own qtengine: keep it without editing the compositor config.
@@ -119,7 +134,7 @@ Item {
                 const flow = beginFlow();
                 flow.save("qtengine", true);
                 flow.finish();
-                Theme.applyQtColors(true);
+                applyColors(true);
                 return;
             }
             confirmPick(only);
@@ -145,6 +160,27 @@ Item {
                 return;
             }
             confirmPick(value, () => root.settled());
+        });
+    }
+
+    function changeStyle(value) {
+        if (running) {
+            settled();
+            return;
+        }
+        // The shown style is written too: KDE apps or qt5ct can be set to another one.
+        running = true;
+        const self = root;
+        DMSService.requestQtStyle(value, response => {
+            if (response.result?.success !== true)
+                ToastService.showError(I18n.tr("Failed to apply Qt theme", "error toast, the Qt widget style"), response.error ?? "");
+            if (!Qt.isQtObject(self))
+                return;
+            // A failed pick may have written one of several files, so the status is read either way.
+            self.refresh(() => {
+                self.running = false;
+                self.settled();
+            });
         });
     }
 
@@ -178,6 +214,7 @@ Item {
                 return;
             self.running = false;
             self.settled();
+            self.refresh();
         };
         // quiet: the user chose nothing, so a failed save shows nothing.
         const save = (value, quiet) => {
@@ -216,7 +253,7 @@ Item {
             if (fromApply || !saved || applied === "") {
                 flow.finish();
                 if (fromApply)
-                    Theme.applyQtColors();
+                    applyColors();
                 return;
             }
             CompositorService.writeEnvironmentConfig("", () => flow.restart());

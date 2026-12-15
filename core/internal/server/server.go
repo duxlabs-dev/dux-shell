@@ -47,7 +47,7 @@ import (
 	"github.com/spf13/afero"
 )
 
-const APIVersion = 48
+const APIVersion = 49
 
 var CLIVersion = "dev"
 

@@ -184,14 +184,23 @@ Singleton {
         });
     }
 
-    function requestQtPlatformThemeStatus(callback) {
+    // withStyles adds the Qt styles and the configured one to the result.
+    function requestQtPlatformThemeStatus(callback, withStyles) {
         if (!isConnected || apiVersion < 48) {
             callback(null);
             return;
         }
-        sendRequest("qtplatformtheme.status", null, response => {
+        sendRequest("qtplatformtheme.status", withStyles && apiVersion >= 49 ? {
+            "styles": true
+        } : null, response => {
             callback(!response.error && response.result ? response.result : null);
         }, 5000);
+    }
+
+    function requestQtStyle(style, callback) {
+        sendRequest("qtplatformtheme.setStyle", {
+            "style": style
+        }, callback, 15000);
     }
 
     function sendSubscribeRequest() {

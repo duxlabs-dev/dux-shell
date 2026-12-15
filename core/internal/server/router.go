@@ -78,6 +78,7 @@ func newRequestMux(readiness *systemd.Readiness) *ipc.Mux {
 	mux.Handle("matugen.queue", requestHandler(handleMatugenQueue))
 	mux.Handle("matugen.status", requestHandler(handleMatugenStatus))
 	mux.Handle("qtplatformtheme.status", requestHandler(handleQtPlatformThemeStatus))
+	mux.Handle("qtplatformtheme.setStyle", requestHandler(handleQtPlatformThemeSetStyle))
 	mux.Handle("clipboard.getConfig", requestHandler(func(conn *ipc.ConnWriter, req ipc.Request) {
 		conn.Respond(req.ID, clipboard.LoadConfig())
 	}))

@@ -117,6 +117,26 @@ Item {
                     }
                 }
 
+                SettingsDropdownRow {
+                    id: qtStyleRow
+                    tab: "theme"
+                    resetKeys: []
+                    text: I18n.tr("Qt theme", "Qt widget style, e.g. Breeze")
+                    visible: qtTheme.styles.length > 0
+                    enabled: !qtTheme.running
+                    currentValue: qtTheme.style
+                    options: qtTheme.styles
+                    optionValues: qtTheme.styles
+                    onValueChanged: value => qtTheme.changeStyle(value)
+
+                    Connections {
+                        target: qtTheme
+                        function onSettled() {
+                            qtStyleRow.resync();
+                        }
+                    }
+                }
+
                 IncludeSetupBanner {
                     include: qtTheme.include
                     visibleCondition: qtTheme.picked !== "" && qtTheme.status?.platformTheme !== qtTheme.picked && !qtTheme.include.readOnly && !qtTheme.running

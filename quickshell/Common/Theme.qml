@@ -2276,6 +2276,26 @@ Singleton {
         });
     }
 
+    function reportQtColors(result) {
+        // -1 on both: matugen was unavailable and already reported.
+        if (typeof ToastService === "undefined" || (result.qtExit === -1 && result.qtengineExit === -1))
+            return;
+        const qtengineOk = result.qtengineExit === -1 || result.qtengineExit === 0;
+        // qt.sh exits 3 when there is no qt5ct, qt6ct or kwriteconfig; qtengine alone is enough then.
+        const qtOk = result.qtExit === 0 || (result.qtExit === 3 && result.qtengineExit !== -1);
+        if (qtOk && qtengineOk) {
+            ToastService.showInfo(I18n.tr("Qt colors applied successfully"));
+            return;
+        }
+        const title = I18n.tr("Failed to apply %1 colors", "error toast, %1 is GTK or Qt").arg("Qt");
+        if (!qtOk)
+            ToastService.showError(title, result.qtOutput.trim());
+        else if (result.qtengineExit === 2)
+            ToastService.showWarning(title, result.qtengineOutput.trim());
+        else
+            ToastService.showError(title, result.qtengineOutput.trim());
+    }
+
     function applyQtColors(forceQtengine, done) {
         if (!matugenAvailable) {
             if (typeof ToastService !== "undefined") {
@@ -2309,22 +2329,7 @@ Singleton {
                 done(result);
                 return;
             }
-            if (typeof ToastService === "undefined")
-                return;
-            const qtengineOk = result.qtengineExit === -1 || result.qtengineExit === 0;
-            // qt.sh exits 3 when there is no qt5ct, qt6ct or kwriteconfig; qtengine alone is enough then.
-            const qtOk = result.qtExit === 0 || (result.qtExit === 3 && result.qtengineExit !== -1);
-            if (qtOk && qtengineOk) {
-                ToastService.showInfo(I18n.tr("Qt colors applied successfully"));
-                return;
-            }
-            const title = I18n.tr("Failed to apply %1 colors", "error toast, %1 is GTK or Qt").arg("Qt");
-            if (!qtOk)
-                ToastService.showError(title, result.qtOutput.trim());
-            else if (result.qtengineExit === 2)
-                ToastService.showWarning(title, result.qtengineOutput.trim());
-            else
-                ToastService.showError(title, result.qtengineOutput.trim());
+            root.reportQtColors(result);
         };
 
         Proc.runCommand("qtApplier", ["bash", shellDir + "/scripts/qt.sh", configDir], (output, exitCode) => {

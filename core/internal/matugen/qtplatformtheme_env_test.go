@@ -82,7 +82,7 @@ func TestApplyQtPlatformThemeEnv(t *testing.T) {
 	if got := StartupQtPlatformThemeEnv(); got != res {
 		t.Fatalf("StartupQtPlatformThemeEnv() = %+v, want %+v", got, res)
 	}
-	st := CurrentQtPlatformThemeStatus()
+	st := CurrentQtPlatformThemeStatus(false)
 	if len(st.Installed) != 1 || st.Installed[0] != "qtengine" || st.Applied != "qtengine" || st.PlatformTheme != "gtk3" {
 		t.Fatalf("status = %+v", st)
 	}

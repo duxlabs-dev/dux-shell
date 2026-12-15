@@ -1440,3 +1440,93 @@ func TestIconFolderOptionsCarryEveryIconSetting(t *testing.T) {
 		FileStyle: "color", NoHighlight: true, OwnTile: "theme", NoInitials: true,
 	}, opts.iconFolderOptions())
 }
+
+func TestSetQtStyleQtengine(t *testing.T) {
+	styles := []string{"Fusion", "Breeze"}
+
+	t.Run("config qtengine doesn't read", func(t *testing.T) {
+		s := isolateQtengine(t)
+		writeQtengineFile(t, s.example, `{"theme": {"style": "Breeze", "colorScheme": "/usr/share/BreezeDark.colors"}}`)
+		scheme := s.writeColorScheme(t)
+
+		assert.Equal(t, "", qtengineReadStyle(), "qtengine ignores the example, so it runs Fusion")
+		require.NoError(t, setQtStyle(qtStyleQtengine, "Fusion", styles))
+
+		_, theme := readQtengineConfig(t, s.userConfig())
+		assert.Equal(t, "Fusion", theme["style"])
+		assert.Equal(t, scheme, theme["colorScheme"])
+	})
+
+	t.Run("keeps other keys", func(t *testing.T) {
+		s := isolateQtengine(t)
+		writeQtengineFile(t, s.userConfig(), `{"misc": {"x": 1}, "theme": {"iconTheme": "a", "style": "Fusion"}}`)
+
+		require.NoError(t, setQtStyle(qtStyleQtengine, "breeze", styles))
+
+		cfg, theme := readQtengineConfig(t, s.userConfig())
+		assert.Equal(t, "Breeze", theme["style"])
+		assert.Equal(t, "a", theme["iconTheme"])
+		assert.Contains(t, cfg, "misc")
+	})
+
+	t.Run("unknown style", func(t *testing.T) {
+		s := isolateQtengine(t)
+		content := `{"theme": {"style": "Fusion"}}`
+		writeQtengineFile(t, s.userConfig(), content)
+
+		assert.Error(t, setQtStyle(qtStyleQtengine, "Evil\nstyle", styles))
+
+		after, _ := os.ReadFile(s.userConfig())
+		assert.Equal(t, content, string(after))
+	})
+
+	t.Run("read-only", func(t *testing.T) {
+		if os.Geteuid() == 0 {
+			t.Skip("root bypasses permission checks")
+		}
+		s := isolateQtengine(t)
+		content := `{"theme": {"style": "Fusion"}}`
+		realDir := filepath.Join(t.TempDir(), "store")
+		real := filepath.Join(realDir, "config.json")
+		writeQtengineFile(t, real, content)
+		require.NoError(t, os.MkdirAll(filepath.Dir(s.userConfig()), 0o755))
+		require.NoError(t, os.Symlink(real, s.userConfig()))
+		require.NoError(t, os.Chmod(realDir, 0o555))
+		t.Cleanup(func() { os.Chmod(realDir, 0o755) })
+
+		assert.ErrorIs(t, setQtStyle(qtStyleQtengine, "Breeze", styles), ErrQtengineConfigReadOnly)
+		assert.NoError(t, setQtStyle(qtStyleQtengine, "Fusion", styles), "the style it already has isn't a change")
+	})
+}
+
+func TestSetQtStyleQtct(t *testing.T) {
+	const kept = "[Fonts]\nstyle=Bold\n\n[Interface]\nstyle_sheets=a.qss\n"
+	tests := []struct {
+		name, before, want string
+	}{
+		{"replaces in Appearance only",
+			"[Appearance]\ncolor_scheme_path=/c\nstyle=Fusion\n\n" + kept,
+			"[Appearance]\ncolor_scheme_path=/c\nstyle=Breeze\n\n" + kept},
+		{"adds the key to the section",
+			"[Appearance]\ncustom_palette=true\n\n" + kept,
+			"[Appearance]\nstyle=Breeze\ncustom_palette=true\n\n" + kept},
+		{"adds the section", kept, kept + "\n[Appearance]\nstyle=Breeze\n"},
+		{"new file", "", "[Appearance]\nstyle=Breeze\n"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := isolateQtengine(t)
+			conf := filepath.Join(s.configHome, "qt6ct", "qt6ct.conf")
+			if tt.before != "" {
+				writeQtengineFile(t, conf, tt.before)
+			}
+
+			require.NoError(t, setQtStyle(qtStyleQtct, "Breeze", []string{"Fusion", "Breeze"}))
+
+			after, err := os.ReadFile(conf)
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, string(after))
+			assert.Equal(t, "Breeze", qtctStyle(conf))
+		})
+	}
+}
