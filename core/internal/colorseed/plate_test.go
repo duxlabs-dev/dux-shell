@@ -18,6 +18,10 @@ import (
 
 const testDim = 128
 
+func gray(v uint8) imgcolor.NRGBA {
+	return imgcolor.NRGBA{R: v, G: v, B: v, A: 255}
+}
+
 // paint fills every pixel whose center fn colors; fn gets the offset from the canvas center as a fraction of half its size.
 func paint(img *image.NRGBA, fn func(ex, ey float64) (imgcolor.NRGBA, bool)) {
 	half := float64(img.Bounds().Dx()) / 2
