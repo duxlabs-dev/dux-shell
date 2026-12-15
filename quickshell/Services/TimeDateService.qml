@@ -4,7 +4,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Common
-import "../Common/Coordinates.js" as Coordinates
 import "../Common/TimezoneAuto.js" as TimezoneAuto
 
 Singleton {
@@ -115,11 +114,10 @@ Singleton {
     function syncAutoTimezone(reapply) {
         if (!SessionData.timezoneAuto || !available)
             return;
-        const location = LocationService.timezone;
-        const latitude = Number(location.auto ? LocationService.latitude : location.latitude);
-        const longitude = Number(location.auto ? LocationService.longitude : location.longitude);
-        if (!Coordinates.isSet(latitude, longitude))
+        const location = LocationService.resolve(LocationService.timezone);
+        if (!location)
             return;
+        const {latitude, longitude} = location;
         const key = latitude.toFixed(1) + "," + longitude.toFixed(1);
         if (key === lookupKey) {
             if (reapply && lookupZone)

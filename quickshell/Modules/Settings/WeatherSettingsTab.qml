@@ -3,13 +3,11 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
-import "../../Common/Coordinates.js" as Coordinates
 
 Item {
     id: root
 
     property var parentModal: null
-    readonly property var coordinates: Coordinates.parse(SettingsData.weatherCoordinates)
 
     SettingsPage {
         SettingsDeferred {
@@ -41,10 +39,8 @@ Item {
                 autoDetect: SettingsData.useAutoLocation
                 onOverrideToggled: checked => SessionData.set("weatherLocationOverride", checked)
                 onAutoToggled: checked => SettingsData.set("useAutoLocation", checked)
-                name: SettingsData.weatherLocation
-                latitude: root.coordinates.latitude
-                longitude: root.coordinates.longitude
-                onPicked: (name, lat, lon) => SettingsData.setWeatherLocation(name, lat + "," + lon)
+                location: SessionData.weatherLocation
+                onPicked: location => SessionData.set("weatherLocation", location)
             }
 
             SettingsNavRow {

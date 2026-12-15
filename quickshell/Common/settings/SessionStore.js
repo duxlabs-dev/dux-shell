@@ -57,7 +57,7 @@ function migrateToVersion(obj, targetVersion, settingsData) {
         if (settingsData && typeof settingsData !== "undefined") {
             if (session.weatherLocation === undefined || session.weatherLocation === "New York, NY") {
                 var settingsWeatherLocation = settingsData._legacyWeatherLocation;
-                if (settingsWeatherLocation && settingsWeatherLocation !== "New York, NY") {
+                if (settingsWeatherLocation) {
                     session.weatherLocation = settingsWeatherLocation;
                     console.info("SessionData: Migrated weatherLocation:", settingsWeatherLocation);
                 }
@@ -65,7 +65,7 @@ function migrateToVersion(obj, targetVersion, settingsData) {
 
             if (session.weatherCoordinates === undefined || session.weatherCoordinates === "40.7128,-74.0060") {
                 var settingsWeatherCoordinates = settingsData._legacyWeatherCoordinates;
-                if (settingsWeatherCoordinates && settingsWeatherCoordinates !== "40.7128,-74.0060") {
+                if (settingsWeatherCoordinates) {
                     session.weatherCoordinates = settingsWeatherCoordinates;
                     console.info("SessionData: Migrated weatherCoordinates:", settingsWeatherCoordinates);
                 }
@@ -156,17 +156,35 @@ function migrateToVersion(obj, targetVersion, settingsData) {
             session.themeModeEndMinute = session.nightModeEndMinute ?? 0;
         }
         delete session.themeModeShareGammaSettings;
+        // A missing key meant the old New York default. Not without a version: a fresh Nix session has none either.
+        if (currentVersion > 0) {
+            session.weatherLocation = session.weatherLocation ?? "New York, NY";
+            session.weatherCoordinates = session.weatherCoordinates ?? "40.7128,-74.0060";
+        }
+        convertLocations(session);
         seedLocation(session, false);
         session.configVersion = 9;
     }
     return session;
 }
 
+// A versionless Nix session is migrated on every load and may already hold the new form.
+function convertLocations(session) {
+    if (typeof session.weatherLocation !== "object")
+        session.weatherLocation = Coordinates.parse(session.weatherCoordinates, session.weatherLocation);
+    if (session.nightModeLocation === undefined)
+        session.nightModeLocation = Coordinates.location(session.nightModeLocationName, Number(session.latitude) || 0, Number(session.longitude) || 0);
+    delete session.weatherCoordinates;
+    delete session.nightModeLocationName;
+    delete session.latitude;
+    delete session.longitude;
+}
+
 function coordinatesNear(aLat, aLon, bLat, bLon) {
     return Math.abs(aLat - bLat) <= 0.01 && Math.abs(aLon - bLon) <= 0.01;
 }
 
-var SEED_SOURCE_KEYS = ["weatherLocation", "weatherCoordinates", "latitude", "longitude", "nightModeUseIPLocation", "nightModeLocationName", "nightModeAutoMode", "themeModeAutoMode"];
+var SEED_SOURCE_KEYS = ["weatherLocation", "nightModeLocation", "nightModeUseIPLocation", "nightModeAutoMode", "themeModeAutoMode"];
 
 function seedSource(session) {
     var source = {};
@@ -178,57 +196,37 @@ function seedSource(session) {
     return source;
 }
 
-function hasCoordinates(location) {
-    return Coordinates.isSet(location.latitude, location.longitude);
-}
-
 function sameLocation(a, b) {
     if (a.auto || b.auto)
         return a.auto === b.auto;
-    return hasCoordinates(a) && hasCoordinates(b) && coordinatesNear(a.latitude, a.longitude, b.latitude, b.longitude);
+    return !!a.location && !!b.location && coordinatesNear(a.location.latitude, a.location.longitude, b.location.latitude, b.location.longitude);
 }
 
-function locationOverride(location, region, autoMode) {
-    if (location === region)
-        return false;
-    if (!location.auto && !hasCoordinates(location))
+function locationOverride(source, region, autoMode) {
+    if (!source.auto && !source.location)
         return autoMode === "location";
-    return !sameLocation(location, region);
+    return !sameLocation(source, region);
 }
 
-// Derives the Region location and the three overrides from the weather and night mode keys, which it never changes,
+// Derives the Region location from the weather keys and the overrides from the night mode ones, which it never changes,
 // so it can run again once useAutoLocation is known.
 function seedLocation(session, useAutoLocation) {
-    var coords = Coordinates.parse(session.weatherCoordinates ?? "40.7128,-74.0060");
-    var weather = {
+    var region = {
         auto: useAutoLocation === true,
-        name: session.weatherLocation ?? "New York, NY",
-        latitude: coords.latitude,
-        longitude: coords.longitude
+        location: session.weatherLocation ?? null
     };
-    // The v2 migration also treats the New York default as never chosen.
-    var weatherChosen = weather.auto || (session.weatherLocation !== undefined && session.weatherLocation !== "New York, NY") || (session.weatherCoordinates !== undefined && session.weatherCoordinates !== "40.7128,-74.0060");
     var night = {
         auto: session.nightModeUseIPLocation === true,
-        name: session.nightModeLocationName ?? "",
-        latitude: Number(session.latitude) || 0,
-        longitude: Number(session.longitude) || 0
+        location: session.nightModeLocation ?? null
     };
-    // Leftover coordinates from a mode that now runs on a schedule were never chosen either.
-    var nightInUse = session.nightModeAutoMode === "location" || session.themeModeAutoMode === "location";
-    var region = weatherChosen || !nightInUse || !(night.auto || hasCoordinates(night)) ? weather : night;
 
     session.regionLocationAuto = region.auto;
-    session.regionLocationName = region.name;
-    session.regionLatitude = region.latitude;
-    session.regionLongitude = region.longitude;
-    session.weatherLocationOverride = locationOverride(weather, region, "location");
+    session.regionLocation = region.location;
+    session.weatherLocationOverride = false;
     session.nightModeLocationOverride = locationOverride(night, region, session.nightModeAutoMode);
 
     // The automatic theme shared the night mode location until it got its own override.
     session.themeModeLocationOverride = locationOverride(night, region, session.themeModeAutoMode);
     session.themeModeUseIPLocation = night.auto;
-    session.themeModeLocationName = night.name;
-    session.themeModeLatitude = night.latitude;
-    session.themeModeLongitude = night.longitude;
+    session.themeModeLocation = night.location;
 }

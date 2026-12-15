@@ -6,7 +6,6 @@ import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 import "../../Common/TimezoneData.js" as TimezoneData
 import "../../Common/DateFormats.js" as DateFormats
-import "../../Common/Coordinates.js" as Coordinates
 
 Item {
     id: root
@@ -40,8 +39,7 @@ Item {
 
     property bool pickerOpen: false
 
-    readonly property var _timezoneLocation: LocationService.timezone
-    readonly property bool timezoneLocationSet: _timezoneLocation.auto ? LocationService.valid : Coordinates.isSet(_timezoneLocation.latitude, _timezoneLocation.longitude)
+    readonly property bool timezoneLocationSet: LocationService.resolve(LocationService.timezone) !== null
 
     Loader {
         parent: root.parentModal?.dialogHostFor(root) ?? root
@@ -172,12 +170,10 @@ Item {
                     overridable: true
                     overridden: SessionData.timezoneLocationOverride
                     autoDetect: SessionData.timezoneLocationAuto
-                    name: SessionData.timezoneLocationName
-                    latitude: SessionData.timezoneLatitude
-                    longitude: SessionData.timezoneLongitude
+                    location: SessionData.timezoneLocation
                     onOverrideToggled: checked => SessionData.set("timezoneLocationOverride", checked)
                     onAutoToggled: checked => SessionData.set("timezoneLocationAuto", checked)
-                    onPicked: (name, lat, lon) => SessionData.setTimezoneLocation(name, lat, lon)
+                    onPicked: location => SessionData.set("timezoneLocation", location)
                 }
 
                 SettingsDropdownRow {
