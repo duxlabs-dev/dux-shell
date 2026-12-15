@@ -8,10 +8,20 @@ Item {
     readonly property string _systemDefaultLabel: I18n.tr("System default")
 
     function _localeDisplayName(localeCode) {
-        if (!I18n.presentLocales[localeCode])
+        const locale = I18n.presentLocales[localeCode];
+        if (!locale)
             return;
-        const nativeName = I18n.presentLocales[localeCode].nativeLanguageName;
-        return nativeName[0].toUpperCase() + nativeName.slice(1);
+        const nativeName = locale.nativeLanguageName;
+        const label = nativeName[0].toUpperCase() + nativeName.slice(1);
+        // Qt resolves a bare "pt" to pt_BR, so "pt" and "pt_BR" share a language name
+        if (!localeCode.includes("_") || !_sharesLanguageName(localeCode))
+            return label;
+        return label + " (" + locale.nativeTerritoryName + ")";
+    }
+
+    function _sharesLanguageName(localeCode) {
+        const name = I18n.presentLocales[localeCode].nativeLanguageName;
+        return Object.keys(I18n.presentLocales).some(code => code !== localeCode && I18n.presentLocales[code].nativeLanguageName === name);
     }
 
     function _allLocaleOptions() {
