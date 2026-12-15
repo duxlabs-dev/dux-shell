@@ -1079,15 +1079,10 @@ BasePill {
         }
     }
 
-    function showForTrayItemAtGlobalPoint(item, gx, gy, triggerWidth, screen, atBottom, vertical, axisObj, byHover) {
+    function showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover) {
         if (!screen)
             return;
 
-        const point = Qt.point(gx - (screen.x || 0), gy - (screen.y || 0));
-        showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover);
-    }
-
-    function showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover) {
         trayMenuState.close();
 
         const barPosition = (axisObj?.edge === "left") ? 2 : ((axisObj?.edge === "right") ? 3 : ((axisObj?.edge === "top") ? 0 : 1));
