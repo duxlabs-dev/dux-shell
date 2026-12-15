@@ -160,17 +160,17 @@ Grid {
                         root.bar.menuOpen = false;
                         return;
                     }
-                    const localPos = itemArea.mapToGlobal(mouse.x, mouse.y);
-                    const isStandalone = !root.overflowPopout?.useConnectedBackend;
-                    const popX = isStandalone ? (root.overflowPopout?.alignedX || 0) : 0;
-                    const popY = isStandalone ? (root.overflowPopout?.alignedY || 0) : 0;
-                    const gx = localPos.x + popX;
-                    const gy = localPos.y + popY;
+                    const screen = root.bar.parentScreen;
+                    const surface = root.overflowPopout?.contentWindow;
+                    const originX = surface?.bandX ?? 0;
+                    const originY = surface?.bandY ?? 0;
                     if (!overflowItemRoot.trayItem.hasMenu) {
-                        root.bar.callContextMenuFallback(overflowItemRoot.trayItem.id, Math.round(gx), Math.round(gy));
+                        const pos = itemArea.mapToItem(null, mouse.x, mouse.y);
+                        root.bar.callContextMenuFallback(overflowItemRoot.trayItem.id, Math.round(pos.x + originX + (screen?.x ?? 0)), Math.round(pos.y + originY + (screen?.y ?? 0)));
                         return;
                     }
-                    root.bar.showForTrayItemAtGlobalPoint(overflowItemRoot.trayItem, gx, gy, itemArea.width, root.bar.parentScreen, root.bar.isAtBottom, root.bar.isVerticalOrientation, root.bar.axis);
+                    const anchor = itemArea.mapToItem(null, 0, root.bar.isVerticalOrientation ? itemArea.height / 2 : 0);
+                    root.bar.showForTrayItemAtScreenPoint(overflowItemRoot.trayItem, Qt.point(anchor.x + originX, anchor.y + originY), itemArea.width, screen, root.bar.axis);
                 }
             }
         }
