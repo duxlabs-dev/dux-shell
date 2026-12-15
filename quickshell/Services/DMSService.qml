@@ -191,6 +191,16 @@ Singleton {
         });
     }
 
+    function requestQtPlatformThemeStatus(callback) {
+        if (!isConnected || apiVersion < 48) {
+            callback(null);
+            return;
+        }
+        sendRequest("qtplatformtheme.status", null, response => {
+            callback(!response.error && response.result ? response.result : null);
+        }, 5000);
+    }
+
     function sendSubscribeRequest() {
         const request = {
             "method": "subscribe",
