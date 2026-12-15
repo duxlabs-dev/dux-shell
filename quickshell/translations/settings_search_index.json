@@ -17841,7 +17841,11 @@
       "app",
       "appearance",
       "gtk",
+      "platform",
       "qt",
+      "qt5ct",
+      "qt6ct",
+      "qtengine",
       "system",
       "theming"
     ],

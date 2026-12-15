@@ -77,7 +77,7 @@ Singleton {
     readonly property string _iconThemeBackup: _configDir + "/gtk-3.0/icon-theme.dms-backup"
     readonly property string _stateDir: Paths.strip(StandardPaths.writableLocation(StandardPaths.GenericCacheLocation)) + "/dms"
     readonly property string pluginSettingsPath: _configDir + "/dms/plugin_settings.json"
-    readonly property bool qtengineActive: Quickshell.env("QT_QPA_PLATFORMTHEME") === "qtengine" || Quickshell.env("QT_QPA_PLATFORMTHEME_QT6") === "qtengine"
+    readonly property bool qtengineActive: Quickshell.env("QT_QPA_PLATFORMTHEME") === "qtengine"
 
     property bool _loading: false
     property bool _pluginSettingsLoading: false
@@ -340,6 +340,7 @@ Singleton {
     property string windSpeedUnit: Spec.SPEC.windSpeedUnit.def
     property int motionDuration: Spec.SPEC.motionDuration.def
     property bool qmlCacheEnabled: Spec.SPEC.qmlCacheEnabled.def
+    property string qtPlatformTheme: Spec.SPEC.qtPlatformTheme.def
     property bool renderControlEnabled: Spec.SPEC.renderControlEnabled.def
     property bool reduceMotion: Spec.SPEC.reduceMotion.def
     onReduceMotionChanged: saveSettings()
@@ -2478,6 +2479,14 @@ Singleton {
             return;
         unsavedUserChanges = true;
         settingsSaveDebounce.restart();
+    }
+    // The FileViews write synchronously (blockWrites), so the result is known on return.
+    function saveNow(): bool {
+        if (_loading || !_hasLoaded || _parseError)
+            return false;
+        settingsSaveDebounce.stop();
+        _saveSettings(true);
+        return !_parseError && !isReadOnly && !unsavedUserChanges;
     }
     function _saveSettings(userChanges) {
         let reason = null;
