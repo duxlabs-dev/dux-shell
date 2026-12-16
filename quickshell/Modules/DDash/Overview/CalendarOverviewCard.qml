@@ -456,7 +456,7 @@ Card {
             interactive: root.interactive
             onDayClicked: date => {
                 root.forceActiveFocus(Qt.MouseFocusReason);
-                root.selectDay(date);
+                root.selectDateAndSyncMonth(date);
                 if (!root.wide)
                     root.showEventDetails = true;
             }
