@@ -97,7 +97,7 @@ DShapeHero {
 
             Row {
                 topPadding: Theme.spacingM
-                spacing: Theme.spacingM
+                spacing: Theme.spacingXS
                 scale: Math.min(1, lockup.width / Math.max(1, implicitWidth))
                 transformOrigin: I18n.isRtl ? Item.Right : Item.Left
                 LayoutMirroring.enabled: false
