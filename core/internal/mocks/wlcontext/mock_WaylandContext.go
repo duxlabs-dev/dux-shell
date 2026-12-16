@@ -260,36 +260,3 @@ func (_c *MockWaylandContext_PostAndWait_Call) RunAndReturn(run func(fn func() e
 	_c.Call.Return(run)
 	return _c
 }
-
-// Start provides a mock function for the type MockWaylandContext
-func (_mock *MockWaylandContext) Start() {
-	_mock.Called()
-	return
-}
-
-// MockWaylandContext_Start_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Start'
-type MockWaylandContext_Start_Call struct {
-	*mock.Call
-}
-
-// Start is a helper method to define mock.On call
-func (_e *MockWaylandContext_Expecter) Start() *MockWaylandContext_Start_Call {
-	return &MockWaylandContext_Start_Call{Call: _e.mock.On("Start")}
-}
-
-func (_c *MockWaylandContext_Start_Call) Run(run func()) *MockWaylandContext_Start_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		run()
-	})
-	return _c
-}
-
-func (_c *MockWaylandContext_Start_Call) Return() *MockWaylandContext_Start_Call {
-	_c.Call.Return()
-	return _c
-}
-
-func (_c *MockWaylandContext_Start_Call) RunAndReturn(run func()) *MockWaylandContext_Start_Call {
-	_c.Run(run)
-	return _c
-}

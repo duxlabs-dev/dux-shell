@@ -8,9 +8,11 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/proto/wlr_output_management"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/wlcontext"
 )
 
-func NewManager(display wlclient.WaylandDisplay) (*Manager, error) {
+func NewManager(wlCtx wlcontext.WaylandContext) (*Manager, error) {
+	display := wlCtx.Display()
 	m := &Manager{
 		display:    display,
 		ctx:        display.Context(),
@@ -23,7 +25,7 @@ func NewManager(display wlclient.WaylandDisplay) (*Manager, error) {
 	m.wg.Add(1)
 	go m.waylandActor()
 
-	if err := m.setupRegistry(); err != nil {
+	if err := wlCtx.PostAndWait(m.setupRegistry); err != nil {
 		close(m.stopChan)
 		m.wg.Wait()
 		return nil, err

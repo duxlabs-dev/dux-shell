@@ -25,6 +25,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/proto/wlr_gamma_control"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/wlcontext"
 	"github.com/duxlabs-dev/dux-shell/core/internal/wayland/shm"
 )
 
@@ -41,7 +42,7 @@ const (
 // white point their profile was produced at.
 const noTempTarget = -1
 
-func NewManager(display wlclient.WaylandDisplay, config Config) (*Manager, error) {
+func NewManager(wlCtx wlcontext.WaylandContext, config Config) (*Manager, error) {
 	if err := config.Validate(); err != nil {
 		return nil, err
 	}
@@ -53,6 +54,7 @@ func NewManager(display wlclient.WaylandDisplay, config Config) (*Manager, error
 		config.ElevationDaylight = 3.0
 	}
 
+	display := wlCtx.Display()
 	m := &Manager{
 		config:        config,
 		display:       display,
@@ -64,7 +66,7 @@ func NewManager(display wlclient.WaylandDisplay, config Config) (*Manager, error
 		dbusSignal:    make(chan *dbus.Signal, 16),
 	}
 
-	if err := m.setupRegistry(); err != nil {
+	if err := wlCtx.PostAndWait(m.setupRegistry); err != nil {
 		return nil, err
 	}
 

@@ -18,7 +18,6 @@ type WaylandContext interface {
 	Post(fn func())
 	PostAndWait(fn func() error) error
 	FatalError() <-chan error
-	Start()
 	Close()
 }
 
@@ -26,6 +25,9 @@ var _ WaylandContext = (*SharedContext)(nil)
 
 var ErrDispatcherStopped = errors.New("wayland dispatcher stopped")
 
+// SharedContext starts its dispatcher at creation, and only the dispatcher may
+// read the connection. Create objects and set their handlers through Post or
+// PostAndWait, or their first events can be dropped.
 type SharedContext struct {
 	display    *wlclient.Display
 	stopChan   chan struct{}
@@ -35,8 +37,6 @@ type SharedContext struct {
 	wakeR      int
 	wakeW      int
 	wg         sync.WaitGroup
-	mu         sync.Mutex
-	started    bool
 }
 
 func New() (*SharedContext, error) {
@@ -71,23 +71,12 @@ func New() (*SharedContext, error) {
 		exited:     make(chan struct{}),
 		wakeR:      fds[0],
 		wakeW:      fds[1],
-		started:    false,
 	}
 
-	return sc, nil
-}
-
-func (sc *SharedContext) Start() {
-	sc.mu.Lock()
-	defer sc.mu.Unlock()
-
-	if sc.started {
-		return
-	}
-
-	sc.started = true
 	sc.wg.Add(1)
 	go sc.eventDispatcher()
+
+	return sc, nil
 }
 
 func (sc *SharedContext) Display() *wlclient.Display {

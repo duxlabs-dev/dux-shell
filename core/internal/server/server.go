@@ -181,7 +181,7 @@ func InitializeWaylandManager() error {
 	}
 
 	config := wayland.LoadConfig()
-	manager, err := wayland.NewManager(wlContext.Display(), config)
+	manager, err := wayland.NewManager(wlContext, config)
 	if err != nil {
 		log.Errorf("Failed to initialize wayland manager: %v", err)
 		return err
@@ -394,7 +394,7 @@ func InitializeWlrOutputManager() error {
 		wlContext = ctx
 	}
 
-	manager, err := wlroutput.NewManager(wlContext.Display())
+	manager, err := wlroutput.NewManager(wlContext)
 	if err != nil {
 		log.Debug("Failed to initialize wlroutput manager: %v", err)
 		return err
@@ -441,7 +441,6 @@ func InitializeClipboardManager() error {
 			log.Errorf("Failed to create shared Wayland context: %v", err)
 			return err
 		}
-		ctx.Start()
 		wlContext = ctx
 	}
 
@@ -1594,12 +1593,6 @@ func (s *Server) Serve(printDocs bool) error {
 
 	if err := InitializeWlrOutputManager(); err != nil {
 		log.Debugf("WlrOutput manager unavailable: %v", err)
-	}
-
-	// Night light and output setup use the shared connection outside the dispatcher.
-	if wlContext != nil {
-		wlContext.Start()
-		log.Info("Wayland event dispatcher started")
 	}
 
 	fatalErrChan := make(chan error, 1)
