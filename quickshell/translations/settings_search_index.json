@@ -21558,10 +21558,11 @@
       "niri",
       "overview",
       "picture",
+      "umbriel",
       "wallpapers"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "isNiri"
+    "conditionKey": "nativeOverviewCapable"
   },
   {
     "section": "selectedMonitor",
