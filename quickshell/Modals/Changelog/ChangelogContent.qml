@@ -26,7 +26,7 @@ Column {
             "hoverShape": "sunny",
             "accent": "blue",
             "heading": I18n.tr("Control Center"),
-            "description": I18n.tr("Pages, an editor beside the grid, and new Airplane Mode and screenshot tiles.", "release highlight description"),
+            "description": I18n.tr("Multiple pages, improved editor, new Airplane Mode and screenshot tiles.", "release highlight description"),
             "target": Site.web + "/blog/v2-2-release#control-center"
         },
         {
@@ -35,17 +35,17 @@ Column {
             "hoverShape": "cookie4",
             "accent": "green",
             "heading": I18n.tr("Profiles"),
-            "description": I18n.tr("Save and switch settings profiles. Experiment without risk and share your favorite rice with import & export.", "release highlight description"),
+            "description": I18n.tr("Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.", "release highlight description"),
             "target": "profiles"
         },
         {
-            "icon": "timer",
+            "icon": "lan",
             "shape": "sunny",
             "hoverShape": "softBurst",
             "accent": "pink",
-            "heading": I18n.tr("Live activities"),
-            "description": I18n.tr("Follow timers, downloads, and plugin activities in the island.", "release highlight description"),
-            "target": Site.docs + "/dms/island#live-activities"
+            "heading": I18n.tr("Network"),
+            "description": I18n.tr("Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.", "release highlight description"),
+            "target": "network_connections"
         },
         {
             "icon": "palette",
@@ -62,7 +62,7 @@ Column {
             "hoverShape": "gem",
             "accent": "orange",
             "heading": I18n.tr("Annotation", "release highlight title"),
-            "description": I18n.tr("Draw directly on the screen. New line, pixelate, zoom, and stamp tools.", "release highlight description"),
+            "description": I18n.tr("Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.", "release highlight description"),
             "target": "screenshot"
         },
         {
@@ -110,13 +110,6 @@ Column {
             "target": "system_monitor"
         },
         {
-            "icon": "lan",
-            "accent": "blue",
-            "title": I18n.tr("Network"),
-            "subtitle": I18n.tr("Edit NetworkManager connections from Settings.", "release highlight description"),
-            "target": "network_connections"
-        },
-        {
             "icon": "lock",
             "accent": "purple",
             "title": I18n.tr("Lock screen"),
@@ -143,6 +136,13 @@ Column {
             "title": I18n.tr("Plugins"),
             "subtitle": I18n.tr("Reset a plugin's settings, or disable all plugins and restore them later.", "release highlight description"),
             "target": "plugins"
+        },
+        {
+            "icon": "timer",
+            "accent": "blue",
+            "title": I18n.tr("Live activities"),
+            "subtitle": I18n.tr("Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.", "release highlight description"),
+            "target": Site.docs + "/dms/island#live-activities"
         },
         {
             "icon": "deployed_code",
