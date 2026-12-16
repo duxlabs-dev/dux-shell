@@ -30,8 +30,52 @@ Singleton {
         })
     property alias _bgArtSource: root.resolvedArtUrl
     property bool loading: false
+    property var _resolvedCache: ({})
+    property var _resolvedCacheOrder: []
+    readonly property int _resolvedCacheLimit: 16
     // sha1s of browser logos published as art before the real cover: Chrome, Brave, Brave Origin
     readonly property var _artHashDenylist: ["764a730860c5b8a7bbee690ee5a443672ae37dc8", "e41a2265fb57a79a93f93c971d18ca6de076cd75", "1a0e138f1c6817d0b68f43d4ff3f8ba64b2ce001"]
+
+    function _cacheKey(srcUrl, artKey) {
+        if (!srcUrl)
+            return "";
+        return (artKey || "") + "\n" + srcUrl;
+    }
+
+    function _lookupResolvedCache(srcUrl, artKey) {
+        const ck = _cacheKey(srcUrl, artKey);
+        return ck !== "" ? (_resolvedCache[ck] ?? null) : null;
+    }
+
+    function _recordResolvedCache(srcUrl, artKey, resolvedUrl, colors, side) {
+        const ck = _cacheKey(srcUrl, artKey);
+        if (ck === "" || !resolvedUrl)
+            return;
+        const next = Object.assign({}, _resolvedCache);
+        next[ck] = {
+            url: resolvedUrl,
+            colors: Array.isArray(colors) ? colors.slice() : [],
+            side: side > 0 ? side : 0
+        };
+        const order = _resolvedCacheOrder.filter(k => k !== ck);
+        order.push(ck);
+        while (order.length > _resolvedCacheLimit) {
+            const evicted = order.shift();
+            delete next[evicted];
+        }
+        _resolvedCache = next;
+        _resolvedCacheOrder = order;
+    }
+
+    function _evictResolvedCache(srcUrl, artKey) {
+        const ck = _cacheKey(srcUrl, artKey);
+        if (ck === "" || !_resolvedCache[ck])
+            return;
+        const next = Object.assign({}, _resolvedCache);
+        delete next[ck];
+        _resolvedCache = next;
+        _resolvedCacheOrder = _resolvedCacheOrder.filter(k => k !== ck);
+    }
 
     function djb2Hash(str) {
         if (!str)
@@ -88,14 +132,22 @@ Singleton {
     function _publish(candidate, colors) {
         if (candidate.url !== "" && (candidate.key !== _trackKey() || candidate.source !== getArtworkUrl(activePlayer)))
             return;
+        _clearDebounce.stop();
+        _clearDebounceKey = "";
+        if (candidate.url !== "" && candidate.source !== "" && !candidate.url.startsWith("http://") && !candidate.url.startsWith("https://")) {
+            const side = (_largestArt.key === candidate.key && _largestArt.url === candidate.url) ? _largestArt.side : 0;
+            _recordResolvedCache(candidate.source, candidate.key, candidate.url, colors, side);
+        }
         artwork = {
             url: candidate.url,
             key: candidate.key,
             source: candidate.source,
             colors: colors
         };
-        _candidateArt = null;
-        loading = false;
+        if (candidate.url !== "" || _lastArtUrl === "") {
+            _candidateArt = null;
+            loading = false;
+        }
     }
 
     function _commit(url, artKey, srcUrl) {
@@ -171,20 +223,21 @@ Singleton {
     }
 
     function loadArtwork(url, artKey, requestSerial) {
-        if (!url || url === "") {
+        if (url === "") {
             // Keep stale art; only blank once the empty url debounce settles.
             _lastArtUrl = "";
             loading = false;
-            if (!_clearDebounce.running) {
+            if (resolvedArtUrl !== "" && !_clearDebounce.running) {
                 _clearDebounce.interval = _emptyArtClearMs;
                 _clearDebounce.start();
             }
             return;
         }
-        _clearDebounce.stop();
         // Same url must re-issue under a new serial; the bump cancelled the in-flight load.
         if (url === _lastArtUrl && requestSerial === _lastIssuedSerial)
             return;
+        if (!(_clearDebounce.running && _clearDebounceKey !== "" && _clearDebounceKey === artKey))
+            _clearDebounce.stop();
         _lastArtUrl = url;
         _lastIssuedSerial = requestSerial;
 
@@ -267,12 +320,24 @@ Singleton {
             return;
         }
         if (exitCode !== 0) {
+            _evictResolvedCache(localUrl, artKey);
+            _lastArtUrl = "";
             _commit("", "", "");
             return;
         }
         if (!usable) {
+            _evictResolvedCache(localUrl, artKey);
+            const playerId = activePlayer ? (activePlayer.dbusName || activePlayer.identity || "") : "";
+            const switchedPlayer = resolvedArtUrl !== "" && playerId !== "" && !artMatchesPlayer(activePlayer);
             _lastArtUrl = "";
             loading = false;
+            if (switchedPlayer) {
+                _clearDebounce.stop();
+                _clearDebounceKey = "";
+                _commit("", "", "");
+                return;
+            }
+            _clearDebounceKey = "";
             _clearDebounce.interval = _placeholderArtClearMs;
             _clearDebounce.restart();
             return;
@@ -281,15 +346,21 @@ Singleton {
     }
 
     readonly property int _emptyArtClearMs: 800
+    readonly property int _playerSwitchClearMs: 250
     readonly property int _placeholderArtClearMs: 4000
+    property string _clearDebounceKey: ""
+
+    function _onClearDebounceTriggered() {
+        const pendingKey = _clearDebounceKey;
+        _clearDebounceKey = "";
+        if (_lastArtUrl === "" || (pendingKey !== "" && _committedArtKey !== pendingKey))
+            _commit("", "", "");
+    }
 
     Timer {
         id: _clearDebounce
         interval: root._emptyArtClearMs
-        onTriggered: {
-            if (root._lastArtUrl === "")
-                root._commit("", "", "");
-        }
+        onTriggered: root._onClearDebounceTriggered()
     }
 
     property MprisPlayer activePlayer: MprisController.activePlayer
@@ -301,7 +372,10 @@ Singleton {
     property int _requestSerial: 0
     property int _lastIssuedSerial: -1
 
-    onActivePlayerChanged: _updateArtUrl()
+    onActivePlayerChanged: {
+        artUpdate.stop();
+        _loadCurrentArtwork();
+    }
 
     Connections {
         target: MprisController
@@ -342,6 +416,11 @@ Singleton {
         return playerId + " " + tid + " " + (p.trackTitle || "") + " " + (p.trackArtist || "");
     }
 
+    function artMatchesPlayer(player) {
+        const playerId = player ? (player.dbusName || player.identity || "") : "";
+        return resolvedArtUrl !== "" && playerId !== "" && _committedArtKey.startsWith(playerId + " ");
+    }
+
     function artReadyFor(player) {
         const url = getArtworkUrl(player);
         return url !== "" && url === _committedSrcUrl && _trackKey(player) === _committedArtKey && !loading && resolvedArtUrl !== "";
@@ -364,8 +443,10 @@ Singleton {
     }
 
     function _loadCurrentArtwork() {
+        const playerId = activePlayer ? (activePlayer.dbusName || activePlayer.identity || "") : "";
         const key = _trackKey();
         const url = getArtworkUrl(activePlayer);
+        const switchedPlayer = _committedArtKey !== "" && playerId !== "" && !_committedArtKey.startsWith(playerId + " ");
         if (key !== _pendingArtKey || url !== _pendingSrcUrl) {
             _requestSerial++;
             _candidateArt = null;
@@ -373,19 +454,69 @@ Singleton {
         }
         _pendingArtKey = key;
         _pendingSrcUrl = url;
-        if (url !== "")
+        if (url === "") {
+            _lastArtUrl = "";
+            if (switchedPlayer) {
+                _clearDebounce.stop();
+                _clearDebounceKey = "";
+                loading = false;
+                _commit("", "", "");
+                return;
+            }
+            loadArtwork("", key, _requestSerial);
+            return;
+        }
+        const keepSwitchDebounce = switchedPlayer && _clearDebounce.running && _clearDebounceKey === key;
+        if (!keepSwitchDebounce) {
             _clearDebounce.stop();
+            _clearDebounceKey = "";
+        }
         if (key !== "" && key === _committedArtKey && url === _committedSrcUrl) {
             _clearDebounce.stop();
+            _clearDebounceKey = "";
             loading = false;
             return;
         }
-        if (key !== "" && url !== "" && url === _committedSrcUrl && key !== _committedArtKey) {
+        const isHttp = url.startsWith("http://") || url.startsWith("https://");
+        if (switchedPlayer && isHttp && url === _committedSrcUrl) {
+            _clearDebounce.stop();
+            _clearDebounceKey = "";
+            _lastArtUrl = url;
+            loading = false;
+            _commit(resolvedArtUrl, key, url);
+            return;
+        }
+        if (!switchedPlayer && key !== "" && url === _committedSrcUrl && key !== _committedArtKey) {
             loading = true;
             if (!reusedSourceDelay.running)
                 reusedSourceDelay.start();
             return;
         }
+        const cached = _lookupResolvedCache(url, key);
+        if (cached) {
+            _clearDebounce.stop();
+            _clearDebounceKey = "";
+            _lastArtUrl = url;
+            _lastIssuedSerial = _requestSerial;
+            _largestArt = {
+                key: key,
+                url: cached.url,
+                side: cached.side || 0
+            };
+            loading = false;
+            _publish({
+                url: cached.url,
+                key: key,
+                source: url,
+                serial: _requestSerial
+            }, cached.colors);
+            return;
+        }
         loadArtwork(url, key, _requestSerial);
+        if (switchedPlayer && resolvedArtUrl !== "" && !keepSwitchDebounce) {
+            _clearDebounceKey = key;
+            _clearDebounce.interval = _playerSwitchClearMs;
+            _clearDebounce.restart();
+        }
     }
 }

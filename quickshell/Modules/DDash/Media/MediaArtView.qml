@@ -12,7 +12,6 @@ Item {
 
     required property var player
     property bool showLyrics: true
-    property bool holdArt: false
 
     readonly property bool lyricsOpen: root.showLyrics && root.player.lyricsOpen
     readonly property bool lyricsReady: !LyricsService.controller.pending
@@ -73,11 +72,12 @@ Item {
             keepLoaded: Window.window?.visible ?? false
             freezePixelSize: root.lyricsShown
             placeholderIconSize: DashMetrics.mediaArtPlaceholderIcon
-            artUrl: root.holdArt ? "" : root.player.presentation?.artUrl ?? ""
+            animated: root.swapAnimated && root.player.live
+            artUrl: root.player.presentation?.artUrl ?? ""
         }
 
         Loader {
-            readonly property bool wantsAnimatedArt: surface.visible && surface.playing && root.player.live && AppleMusicArtService.animatedArtUrl !== ""
+            readonly property bool wantsAnimatedArt: surface.visible && surface.playing && root.player.live && (root.player.presentation?.artUrl ?? "") !== "" && AppleMusicArtService.animatedArtUrl !== ""
 
             anchors.fill: parent
             active: wantsAnimatedArt && MultimediaService.available

@@ -14,30 +14,92 @@ Item {
     property bool freezePixelSize: false
     property real placeholderIconSize: Math.min(width, height) * 0.46
     property real cornerRadius: Math.min(width, height) * 0.22
+    property bool animated: false
     readonly property real renderScale: Window.window?.devicePixelRatio ?? Screen.devicePixelRatio
     property int artPixelSize: 1
-    readonly property bool hasRenderedImage: artwork.status === Image.Ready || (artwork.status === Image.Loading && artwork.implicitWidth > 0)
-    readonly property bool showPlaceholder: !hasRenderedImage && (root.artUrl === "" || artwork.status === Image.Error)
-    readonly property real aspectRatio: hasRenderedImage && artwork.implicitWidth > 0 && artwork.implicitHeight > 0 ? artwork.implicitWidth / artwork.implicitHeight : 1
+    readonly property string curArt: (root.visible || root.keepLoaded) && root.artPixelSize > 1 ? root.artUrl : ""
+    property bool placeholderLatched: artUrl === ""
+    readonly property bool hasArt: crossfade.hasArt
+    readonly property bool anyReady: crossfade.anyReady
+    readonly property bool transitioning: crossfade.transitioning
+    readonly property bool effectiveAnimated: root.animated && !Theme.reduceMotion && root.visible && (Window.window?.visible ?? false)
+    readonly property bool coverOpaque: artStack.visible && artStack.opacity >= 1 && ((layerA.visible && !layerA.revealing) || (layerB.visible && !layerB.revealing))
+    readonly property bool showPlaceholder: !root.coverOpaque && root.placeholderLatched
+    readonly property real aspectRatio: {
+        const front = crossfade.front;
+        return front.ready && front.implicitWidth > 0 && front.implicitHeight > 0 ? front.implicitWidth / front.implicitHeight : 1;
+    }
 
     function syncArtPixelSize() {
-        if (width <= 0 || artwork.status === Image.Loading)
+        if (width <= 0 || layerA.status === Image.Loading || layerB.status === Image.Loading)
             return;
         if (freezePixelSize && artPixelSize > 1)
             return;
         artPixelSize = Math.max(1, Math.round(Math.max(width, height) * renderScale));
     }
 
+    function syncPlaceholderLatch() {
+        if (root.visible || root.keepLoaded) {
+            if (root.artUrl === "" || crossfade.artFailed || crossfade.retiring)
+                root.placeholderLatched = true;
+        } else {
+            root.placeholderLatched = (root.artUrl === "");
+        }
+    }
+
     onWidthChanged: syncArtPixelSize()
     onHeightChanged: syncArtPixelSize()
     onRenderScaleChanged: syncArtPixelSize()
     onFreezePixelSizeChanged: syncArtPixelSize()
+    onArtUrlChanged: syncPlaceholderLatch()
+    onCoverOpaqueChanged: {
+        if (coverOpaque)
+            placeholderLatched = false;
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            syncArtPixelSize();
+            syncPlaceholderLatch();
+            return;
+        }
+        crossfade.settle();
+        syncPlaceholderLatch();
+    }
+
+    Component.onCompleted: {
+        syncArtPixelSize();
+        syncPlaceholderLatch();
+        crossfade.syncArt();
+    }
+
+    ArtCrossfade {
+        id: crossfade
+        layerA: layerA
+        layerB: layerB
+        curArt: root.curArt
+        animate: root.effectiveAnimated
+        unloadOnSettle: !root.visible && !root.keepLoaded
+        stackOpacity: artStack.opacity
+        skipInitialReveal: !root.placeholderLatched
+        onArtFailedChanged: root.syncPlaceholderLatch()
+        onRetiringChanged: root.syncPlaceholderLatch()
+    }
 
     ClippingRectangle {
         anchors.fill: parent
         radius: root.cornerRadius
         color: root.showPlaceholder ? Theme.primaryContainer : "transparent"
         antialiasing: true
+
+        Behavior on color {
+            enabled: root.effectiveAnimated
+            ColorAnimation {
+                duration: Theme.expressiveDurations.expressiveEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
+            }
+        }
 
         DIcon {
             anchors.centerIn: parent
@@ -47,17 +109,92 @@ Item {
             visible: root.showPlaceholder
         }
 
-        Image {
-            id: artwork
+        Item {
+            id: artStack
 
             anchors.fill: parent
-            source: (root.visible || root.keepLoaded) && root.artPixelSize > 1 ? root.artUrl : ""
-            asynchronous: true
-            retainWhileLoading: true
-            cache: true
-            fillMode: root.fillMode
-            sourceSize: Qt.size(root.artPixelSize, root.artPixelSize)
-            onStatusChanged: root.syncArtPixelSize()
+            visible: root.anyReady && (root.hasArt || opacity > 0)
+            opacity: root.hasArt ? 1 : 0
+
+            Behavior on opacity {
+                enabled: root.effectiveAnimated && root.anyReady
+                NumberAnimation {
+                    duration: Theme.expressiveDurations.expressiveEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
+                }
+            }
+
+            onOpacityChanged: crossfade.handleStackFadeOut()
+
+            ArtLayer {
+                id: layerA
+                front: crossfade.showA
+            }
+
+            ArtLayer {
+                id: layerB
+                front: !crossfade.showA
+            }
+        }
+    }
+
+    component ArtLayer: Image {
+        id: artLayer
+
+        property bool front: false
+        property string art: ""
+        property bool loaded: false
+        readonly property bool ready: loaded && art !== ""
+        readonly property bool revealing: fadeIn.running
+
+        anchors.fill: parent
+        source: root.artPixelSize > 1 ? art : ""
+        asynchronous: true
+        retainWhileLoading: true
+        cache: true
+        fillMode: root.fillMode
+        sourceSize: Qt.size(root.artPixelSize, root.artPixelSize)
+        z: front ? 1 : 0
+        visible: ready && (front || root.transitioning)
+
+        function reveal(fromOpacity = 0) {
+            if (status === Image.Ready && art !== "")
+                loaded = true;
+            fadeIn.from = fromOpacity;
+            fadeIn.restart();
+        }
+
+        function finishReveal() {
+            if (status === Image.Ready && art !== "")
+                loaded = true;
+            fadeIn.stop();
+            opacity = 1;
+        }
+
+        NumberAnimation {
+            id: fadeIn
+            target: artLayer
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: Theme.expressiveDurations.expressiveEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
+        }
+
+        onArtChanged: {
+            if (art === "")
+                loaded = false;
+        }
+
+        onStatusChanged: {
+            root.syncArtPixelSize();
+            if (status === Image.Ready && art !== "")
+                loaded = true;
+            else if (status === Image.Error)
+                loaded = false;
+            crossfade.notifyLayerStatus(artLayer);
         }
     }
 }
