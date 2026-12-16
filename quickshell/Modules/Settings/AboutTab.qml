@@ -251,7 +251,7 @@ Item {
                 title: I18n.tr("Runtime", "noun, software runtime version row")
 
                 SettingsRow {
-                    title: "dux-qt-base"
+                    title: "dux-qt-runtime"
                     trailingBadge: ShellVersionService.runtimeVersion
                 }
 
