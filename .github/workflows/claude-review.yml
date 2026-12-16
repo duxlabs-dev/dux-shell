@@ -102,12 +102,12 @@ jobs:
           files=
           out=$(git merge-tree --write-tree --name-only --no-messages "$base" HEAD) && rc=0 || rc=$?
           case $rc in
-            0) line="**Merge:** no conflicts with \`$BASE\` ($behind behind)." ;;
+            0) line="**Conflicts:** none with \`$BASE\` ($behind behind)." ;;
             1)
               files=$(printf '%s\n' "$out" | tail -n +2 | sort)
-              line="**Merge:** conflicts with \`$BASE\` ($behind behind) in $(printf '%s\n' "$files" | wc -l) files: $(printf '%s\n' "$files" | names). Rebase before merging."
+              line="**Conflicts:** with \`$BASE\` ($behind behind) in $(printf '%s\n' "$files" | wc -l) files: $(printf '%s\n' "$files" | names). Rebase before merging."
               ;;
-            *) line="**Merge:** could not be computed ($behind behind \`$BASE\`)." ;;
+            *) line="**Conflicts:** could not be computed ($behind behind \`$BASE\`)." ;;
           esac
           both=$(comm -12 <(git diff --name-only "$mb" HEAD | sort) <(git diff --name-only "$mb" "$base" | sort) | comm -23 - <(printf '%s\n' "$files"))
           if [ -n "$both" ]; then
@@ -150,15 +150,12 @@ jobs:
             7. Replace the body of the in-progress comment with the summary: `gh api -X PATCH repos/${{ github.repository }}/issues/comments/${{ steps.start.outputs.comment }} -f body=...`. Edit only that comment. Never post a new comment or edit any other. Format:
 
                ## Claude review
-               <one line verdict>
+               "<N> issues found." or "No issues found."
                - <finding, file:line> per inline comment posted this run
                Docs pending: <items>, only when the PR adds or changes an IPC function, CLI flag or setting and links no dux-docs PR
                Checked: <one line>. Model: claude-opus-5-5.
 
-               The verdict starts with exactly one of these, then at most one sentence on what changed since an earlier review:
-               - no findings, and the merge state above reports no conflicts: "No issues found. Good to merge."
-               - no findings, and the merge state reports conflicts: "No issues found. Rebase needed before merging."
-               - findings: "<N> issues to fix before merging."
+               The first line may add one sentence on what changed since an earlier review. Report issues only: no verdict, and never say whether the PR is good, ready, safe or should be merged.
                You read code and ran nothing, so never say the PR was run or tested.
 
             Flag only issues introduced by this PR:
