@@ -126,11 +126,7 @@ Card {
         const month = calendarGrid.displayDate.getMonth();
         const startDate = startOfWeek(DateOnly.firstOfMonth(year, month)).addDays(-7);
         const endDate = endOfWeek(DateOnly.lastOfMonth(year, month)).addDays(7);
-        const sel = DateOnly.fromDate(root.selectedDate);
-        const minStart = sel.daysUntil(startDate) > 0 ? sel : startDate;
-        const selEnd = root.wide ? sel.addDays(root.upcomingScanDays) : sel;
-        const maxEnd = endDate.daysUntil(selEnd) > 0 ? selEnd : endDate;
-        CalendarService.loadEvents(minStart.toDate(), maxEnd.toDate());
+        CalendarService.loadEvents(startDate.toDate(), endDate.toDate());
     }
 
     function goToToday() {
@@ -160,7 +156,12 @@ Card {
     }
 
     function shiftMonth(delta) {
-        calendarGrid.displayDate = DateOnly.fromDate(calendarGrid.displayDate).addMonths(delta).toDate();
+        const next = DateOnly.fromDate(calendarGrid.displayDate).addMonths(delta);
+        const now = systemClock.date;
+        const isCurrentMonth = next.year === now.getFullYear() && next.month === now.getMonth();
+        const target = isCurrentMonth ? now : DateOnly.firstOfMonth(next.year, next.month).toDate();
+        calendarGrid.displayDate = target;
+        selectDay(target);
         loadEventsForMonth();
     }
 
@@ -170,8 +171,8 @@ Card {
 
     function isEditingTask() {
         for (let i = 0; i < repeater.count; i++) {
-            const item = repeater.itemAt(i);
-            if (item?.isEditing)
+            const item = repeater.itemAt(i) as EventRow;
+            if (item && item.isEditing)
                 return true;
         }
         return false;
