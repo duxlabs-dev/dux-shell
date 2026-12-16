@@ -37,6 +37,7 @@ Item {
         shown = false;
     }
 
+    // A host maps its window from childrenChanged, which Qt emits before the item leaves its old window.
     onHostItemChanged: {
         body.parent = null;
         body.parent = hostItem ?? root;
