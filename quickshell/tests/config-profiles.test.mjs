@@ -43,7 +43,7 @@ test("an old profile is migrated once and the input is left alone", () => {
 test("an old profile carries the niri overview close choice to the shared key", () => {
     for (const value of [true, false]) {
         const old = {
-            groups: ["compositor"],
+            groups: ["compositor", "launcher"],
             configVersion: 51,
             sessionConfigVersion: SSV,
             settings: { closeNiriOverviewOnWindowFocus: value },
@@ -52,6 +52,23 @@ test("an old profile carries the niri overview close choice to the shared key", 
         const migrated = profiles.migrate(old, SV, SSV);
         assert.equal(migrated.settings.closeOverviewOnWindowFocus, value);
     }
+});
+
+test("the launcher group owns the overview close setting in profiles", () => {
+    assert.ok(profiles.SETTINGS_MAP.launcher.includes("closeOverviewOnWindowFocus"));
+    assert.ok(!profiles.SETTINGS_MAP.compositor.includes("closeOverviewOnWindowFocus"));
+    const profile = {
+        groups: ["launcher"],
+        configVersion: SV,
+        sessionConfigVersion: SSV,
+        settings: { closeOverviewOnWindowFocus: false },
+        session: {}
+    };
+    assert.deepEqual(plain(profiles.scoped(profile).settings), { closeOverviewOnWindowFocus: false });
+    const changes = profiles.diff(profile, { settings: { closeOverviewOnWindowFocus: true }, session: {} });
+    assert.equal(changes.length, 1);
+    assert.equal(changes[0].group, "launcher");
+    assert.equal(changes[0].changes[0].key, "closeOverviewOnWindowFocus");
 });
 
 test("a profile saved with the time_weather group keeps its clock and weather values", () => {

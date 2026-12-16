@@ -7147,6 +7147,36 @@
     "icon": "extension"
   },
   {
+    "section": "closeOverviewOnWindowFocus",
+    "label": "Close on window focus",
+    "tabIndex": 9,
+    "category": "Launcher",
+    "keywords": [
+      "app drawer",
+      "app menu",
+      "applications",
+      "close",
+      "dock",
+      "drawer",
+      "focus",
+      "focuses",
+      "launch",
+      "launcher",
+      "launches",
+      "leaves",
+      "menu",
+      "niri",
+      "overview",
+      "settings",
+      "start",
+      "start menu",
+      "umbriel",
+      "window"
+    ],
+    "description": "Leaves the overview when DMS launches an app or focuses a window",
+    "conditionKey": "isNiriOrUmbriel"
+  },
+  {
     "section": "dankLauncherV2BorderColor",
     "label": "Color",
     "tabIndex": 9,
@@ -14665,31 +14695,6 @@
     "conditionKey": "layoutCapable"
   },
   {
-    "section": "closeOverviewOnWindowFocus",
-    "label": "Close on window focus",
-    "tabIndex": 37,
-    "category": "System & integrations",
-    "keywords": [
-      "close",
-      "dock",
-      "focus",
-      "focuses",
-      "integrations",
-      "launch",
-      "launcher",
-      "launches",
-      "leaves",
-      "niri",
-      "overview",
-      "settings",
-      "system",
-      "umbriel",
-      "window"
-    ],
-    "description": "Leaves the overview when DMS launches an app or focuses a window",
-    "conditionKey": "layoutCapable"
-  },
-  {
     "section": "hyprlandScrollingColumnWidth",
     "label": "Column Width",
     "tabIndex": 37,
@@ -15325,27 +15330,6 @@
       "system"
     ],
     "conditionKey": "layoutCapable"
-  },
-  {
-    "section": "overview",
-    "label": "Overview",
-    "tabIndex": 37,
-    "category": "System & integrations",
-    "keywords": [
-      "dock",
-      "focus",
-      "integrations",
-      "launch",
-      "launcher",
-      "niri",
-      "overview",
-      "settings",
-      "system",
-      "umbriel",
-      "window"
-    ],
-    "icon": "overview",
-    "conditionKey": "isNiriOrUmbriel"
   },
   {
     "section": "hyprlandDwindlePreserveSplit",

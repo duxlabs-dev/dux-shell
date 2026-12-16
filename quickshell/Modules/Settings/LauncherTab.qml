@@ -158,6 +158,15 @@ Item {
                         SettingsData.set("umbrielOverviewLauncherStyle", index === 1 ? "spotlight" : "full");
                     }
                 }
+
+                SettingsToggleRow {
+                    settingKey: "closeOverviewOnWindowFocus"
+                    tags: ["launcher", "niri", "umbriel", "overview", "window", "focus", "launch", "dock", "settings"]
+                    text: I18n.tr("Close on window focus")
+                    description: I18n.tr("Leaves the overview when DMS launches an app or focuses a window", "niri overview close on window focus toggle description")
+                    checked: SettingsData.closeOverviewOnWindowFocus
+                    onToggled: checked => SettingsData.set("closeOverviewOnWindowFocus", checked)
+                }
             }
         }
 
