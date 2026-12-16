@@ -41,10 +41,13 @@ Item {
     Accessible.onIncreaseAction: seekBy(5)
     Accessible.onDecreaseAction: seekBy(-5)
 
+    signal seekRequested
+
     function seekTo(position) {
         if (!canSeek)
             return;
         const clamped = Math.max(0.1, Math.min(position, stableLength * 0.99));
+        seekRequested();
         activePlayer.position = clamped;
         beginCommittedSeekPreview(clamped);
     }

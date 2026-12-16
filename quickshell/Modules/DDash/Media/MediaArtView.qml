@@ -77,7 +77,7 @@ Item {
         }
 
         Loader {
-            readonly property bool wantsAnimatedArt: surface.visible && surface.playing && root.player.live && (root.player.presentation?.artUrl ?? "") !== "" && AppleMusicArtService.animatedArtUrl !== ""
+            readonly property bool wantsAnimatedArt: surface.visible && surface.playing && root.player.live && !root.player.presentation?.isStream && (root.player.presentation?.artUrl ?? "") !== "" && AppleMusicArtService.animatedArtUrl !== ""
 
             anchors.fill: parent
             active: wantsAnimatedArt && MultimediaService.available

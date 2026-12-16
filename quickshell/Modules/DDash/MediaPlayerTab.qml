@@ -3,6 +3,7 @@ import Quickshell.Services.Mpris
 import qs.Common
 import qs.Services
 import qs.Modules.DDash.Media
+import "Media/MediaSources.js" as MediaSources
 
 Item {
     id: root
@@ -15,6 +16,7 @@ Item {
     property var allPlayers: MprisController.availablePlayers
     property bool live: Window.window?.visible ?? false
     property bool audioRefHeld: false
+    property bool selectionHoldHeld: false
     property string entryId: "media"
     readonly property var options: DashRegistry.resolvedOptions(entryId)
     readonly property string playerStyle: options?.playerStyle ?? MediaOptions.defaultPlayerStyle
@@ -32,11 +34,12 @@ Item {
     property string panel: ""
     property Item panelOpener: null
     property Item contentViewport: null
+    property string focusedStreamKey: ""
+    property string focusedStreamSig: ""
     readonly property bool blocksTabNavigation: panel !== ""
     property bool isSeeking: false
+    property bool seekSettling: false
     property real previousVolume: 0.0
-
-    readonly property color accent: MediaAccentService.accent
 
     readonly property Item focusTarget: mediaChrome.item?.focusTarget ?? null
     readonly property Item previousFocusTarget: mediaChrome.item?.previousFocusTarget ?? null
@@ -47,11 +50,68 @@ Item {
         const id = activePlayer.identity.toLowerCase();
         return id.includes("chrome") || id.includes("chromium");
     }
-    readonly property bool volumeAvailable: !!((activePlayer && activePlayer.volumeSupported && !__isChromeBrowser) || (AudioService.sink && AudioService.sink.audio))
-    readonly property bool usePlayerVolume: activePlayer && activePlayer.volumeSupported && !__isChromeBrowser
-    readonly property real reportedVolume: usePlayerVolume ? activePlayer.volume : AudioService.getNodeVolume(AudioService.sink)
+    readonly property var rawPlaybackStreams: live ? (AudioService.pipewireNodes || []).filter(node => node && node.audio && node.isSink && node.isStream && !AudioService.isOwnStream(node)) : []
+    readonly property var rawStreamInputs: rawPlaybackStreams.map(n => ({
+        key: String(n.id ?? n.name ?? ""),
+        appName: n.properties?.["application.name"] || AudioService.displayName(n),
+        appId: MediaSources.sanitizeStreamAppId(n.properties?.["application.id"], n.properties?.["application.icon-name"]),
+        binary: n.properties?.["application.process.binary"] || "",
+        mediaName: n.properties?.["media.name"] || "",
+        ref: n
+    }))
+    readonly property var validHeldStreams: (railCache.heldStreams || []).filter(h => !!h && !!h.key)
+    readonly property var effectiveStreamInputs: live && validHeldStreams.length > 0 ? rawStreamInputs.concat(validHeldStreams) : rawStreamInputs
+    readonly property string desiredActiveSourceKey: focusedStreamKey !== "" ? focusedStreamKey : MediaSources.mprisKey(activePlayer)
+    readonly property var builtSources: {
+        if (!live)
+            return [];
+        const players = selectablePlayers().map(p => ({
+            key: p.dbusName || p.identity || "",
+            identity: p.identity || "",
+            desktopEntry: ("desktopEntry" in p && p.desktopEntry) ? String(p.desktopEntry) : "",
+            title: MprisController.displayTrackTitle(p),
+            url: (p.metadata?.["xesam:url"] || "").toString(),
+            ref: p
+        }));
+        return MediaSources.buildSources(players, effectiveStreamInputs, desiredActiveSourceKey);
+    }
+    property var mediaSources: []
+    readonly property var focusedStreamEntry: {
+        if (focusedStreamKey !== "")
+            return mediaSources.find(s => s.kind === "stream" && s.key === focusedStreamKey) ?? null;
+        if (!activePlayer)
+            return mediaSources.find(s => s.kind === "stream" && s.isActive && !!s.stream)
+                ?? mediaSources.find(s => s.kind === "stream" && !!s.stream)
+                ?? null;
+        return null;
+    }
+    readonly property var effectiveStream: focusedStreamEntry?.stream ?? null
+    readonly property bool streamFocused: !!focusedStreamEntry
+    readonly property string activeSourceKey: focusedStreamEntry ? focusedStreamEntry.key : MediaSources.mprisKey(activePlayer)
+    readonly property int liveSourceCount: (mediaSources || []).filter(s => s.kind === "mpris" ? s.player?.playbackState === MprisPlaybackState.Playing : (!!s.stream && !AudioService.isSilent(s.stream))).length
+
+    readonly property bool useArtAccent: !streamFocused && MediaAccentService.artAccent
+    readonly property color accent: useArtAccent ? MediaAccentService.accent : Theme.primary
+    // on<Role> next to a <role> property parses as a signal handler; Binding assigns them cleanly.
+    property color onAccent
+    readonly property color accentContainer: useArtAccent ? MediaAccentService.accentContainer : Theme.primaryContainer
+    property color onAccentContainer
+    readonly property color accentSecondaryContainer: useArtAccent ? MediaAccentService.accentSecondaryContainer : Theme.secondaryContainer
+    property color onAccentSecondaryContainer
+    readonly property color accentTrack: useArtAccent ? MediaAccentService.accentTrack : Theme.withAlpha(Theme.primary, 0.28)
+    readonly property color accentRail: useArtAccent ? MediaAccentService.accentRail : Theme.blend(Theme.outline, Theme.primary, 0.3)
+    readonly property color accentSubtle: useArtAccent ? MediaAccentService.accentSubtle : Theme.withAlpha(Theme.primary, 0.55)
+    readonly property color readableHighlight: useArtAccent
+        ? MediaAccentService.readableHighlight
+        : MediaAccentService.contrastTo(Theme.tertiary, Theme.onSurface, Theme.withAlpha(Theme.cardSurface, 1), 4.5)
+    readonly property color focusRing: useArtAccent ? MediaAccentService.focusRing : Theme.focusRingColor
+
+    readonly property bool volumeAvailable: streamFocused ? !!effectiveStream?.audio : !!((activePlayer && activePlayer.volumeSupported && !__isChromeBrowser) || (AudioService.sink && AudioService.sink.audio))
+    readonly property bool usePlayerVolume: !streamFocused && !!(activePlayer && activePlayer.volumeSupported && !__isChromeBrowser)
+    readonly property real reportedVolume: streamFocused ? AudioService.getNodeVolume(effectiveStream) : (usePlayerVolume ? activePlayer.volume : AudioService.getNodeVolume(AudioService.sink))
     readonly property real currentVolume: pendingVolume >= 0 ? pendingVolume : reportedVolume
-    readonly property real maxVolumePercent: usePlayerVolume ? 100 : AudioService.sinkMaxVolume
+    readonly property real maxVolumePercent: streamFocused ? AudioService.getMaxVolumePercent(effectiveStream) : (usePlayerVolume ? 100 : AudioService.sinkMaxVolume)
+    readonly property bool volumeMuted: streamFocused ? (!effectiveStream || AudioService.isSilent(effectiveStream)) : (usePlayerVolume ? currentVolume === 0 : AudioService.sinkSilent)
 
     // MPRIS volume round-trips through the player, so successive steps would each read a stale
     // activePlayer.volume and collapse into one. Drive them from the value we last asked for.
@@ -63,16 +123,89 @@ Item {
     }
 
     onUsePlayerVolumeChanged: clearPendingVolume()
-    onActivePlayerChanged: clearPendingVolume()
+    onActivePlayerChanged: {
+        clearPendingVolume();
+        if (activePlayer && !streamFocused)
+            restoreLyrics();
+    }
+    onStreamFocusedChanged: {
+        clearPendingVolume();
+        if (streamFocused) {
+            lyricsOpen = false;
+            return;
+        }
+        if (activePlayer)
+            restoreLyrics();
+    }
+    onActiveSourceKeyChanged: {
+        previousVolume = 0;
+        clearPendingVolume();
+    }
 
     implicitWidth: DashMetrics.contentWidthFor(SettingsData.showWeekNumber, DashMetrics.panelColumnsFor(entryId))
     implicitHeight: mediaChrome.item?.implicitHeight ?? DashMetrics.tabMinHeight
 
     onPlayerStyleChanged: {
         panel = "";
+        focusedStreamKey = "";
+        focusedStreamSig = "";
         lyricsOpen = false;
         isSeeking = false;
+        seekSettling = false;
+        seekGraceTimer.stop();
         restoreLyrics();
+    }
+
+    onIsSeekingChanged: {
+        if (isSeeking) {
+            seekSettling = true;
+            seekGraceTimer.stop();
+            return;
+        }
+        seekGraceTimer.restart();
+    }
+
+    onBuiltSourcesChanged: syncMediaSources()
+
+    onRawStreamInputsChanged: {
+        const current = rawStreamInputs || [];
+        if (!live) {
+            railCache.heldStreams = [];
+            railCache.lastStreams = [];
+            streamHoldTimer.stop();
+            return;
+        }
+        const snapshots = current.map(s => _streamSnapshot(s));
+        const currentKeys = {};
+        const currentSigs = {};
+        for (let i = 0; i < current.length; i++) {
+            const s = current[i];
+            currentKeys[s.key] = true;
+            const sig = MediaSources.contentSignature(s.appId, s.mediaName, s.appName, s.binary);
+            if (sig)
+                currentSigs[sig] = true;
+        }
+        const candidates = (railCache.lastStreams || []).concat(railCache.heldStreams || []);
+        const missing = [];
+        const seenMissing = {};
+        for (let i = 0; i < candidates.length; i++) {
+            const c = candidates[i];
+            if (!c || !c.key || seenMissing[c.key] || currentKeys[c.key])
+                continue;
+            const sig = MediaSources.contentSignature(c.appId, c.mediaName, c.appName, c.binary);
+            if (sig && currentSigs[sig])
+                continue;
+            seenMissing[c.key] = true;
+            missing.push(_streamSnapshot(c));
+        }
+        if (missing.length > 0 && (isSeeking || seekSettling)) {
+            railCache.heldStreams = missing;
+            streamHoldTimer.restart();
+        } else if (missing.length === 0 && railCache.heldStreams.length > 0) {
+            railCache.heldStreams = [];
+            streamHoldTimer.stop();
+        }
+        railCache.lastStreams = snapshots;
     }
 
     onLyricsEnabledChanged: {
@@ -88,11 +221,15 @@ Item {
             return;
         panel = "";
         isSeeking = false;
+        seekSettling = false;
+        seekGraceTimer.stop();
     }
 
     onLyricsOpenChanged: {
-        if (lyricsOpen)
+        if (lyricsOpen) {
+            lyricsFocusTimer.stop();
             return;
+        }
         lyricsFocusTimer.restart();
         if (panel === "lyrics")
             panel = "";
@@ -118,9 +255,96 @@ Item {
         onTriggered: root.pendingVolume = -1
     }
 
+    Timer {
+        id: seekGraceTimer
+        interval: DashMetrics.mediaPlayerLossGraceInterval
+        onTriggered: root.seekSettling = false
+    }
+
+    Timer {
+        id: streamHoldTimer
+        interval: DashMetrics.mediaPlayerLossGraceInterval
+        onTriggered: railCache.heldStreams = []
+    }
+
+    QtObject {
+        id: railCache
+        property var orderRecords: []
+        property var lastStreams: []
+        property var heldStreams: []
+    }
+
     MediaPresentation {
         id: mediaPresentation
         player: root
+    }
+
+    Binding {
+        target: root
+        property: "onAccent"
+        value: root.useArtAccent ? MediaAccentService.onAccent : Theme.onPrimary
+    }
+
+    Binding {
+        target: root
+        property: "onAccentContainer"
+        value: root.useArtAccent ? MediaAccentService.onAccentContainer : Theme.onPrimaryContainer
+    }
+
+    Binding {
+        target: root
+        property: "onAccentSecondaryContainer"
+        value: root.useArtAccent ? MediaAccentService.onAccentSecondaryContainer : Theme.onSecondaryContainer
+    }
+
+    function _streamSnapshot(streamInput) {
+        return {
+            key: streamInput.key,
+            appName: streamInput.appName,
+            appId: streamInput.appId,
+            binary: streamInput.binary,
+            mediaName: streamInput.mediaName,
+            ref: null,
+            held: true
+        };
+    }
+
+    function syncMediaSources() {
+        if (!live) {
+            mediaSources = [];
+            return;
+        }
+        const prevEffectiveStream = effectiveStream;
+        const ordered = MediaSources.stabilizeSourceOrder(builtSources, railCache.orderRecords);
+        railCache.orderRecords = ordered.map(entry => MediaSources.orderRecord(entry));
+        let promotedPlayer = null;
+        if (focusedStreamKey !== "" && !ordered.some(s => s.kind === "stream" && s.key === focusedStreamKey)) {
+            const remapped = focusedStreamSig !== ""
+                ? ordered.find(s => s.kind === "stream" && !!s.stream && MediaSources.sourceSignature(s) === focusedStreamSig)
+                : null;
+            if (remapped) {
+                focusedStreamKey = remapped.key;
+            } else {
+                const promoted = ordered.find(s => s.kind === "mpris" && s.player && (
+                    (prevEffectiveStream !== null && s.stream === prevEffectiveStream)
+                    || (focusedStreamSig !== "" && MediaSources.sourceSignature(s) === focusedStreamSig)
+                ));
+                focusedStreamKey = "";
+                focusedStreamSig = "";
+                if (promoted)
+                    promotedPlayer = promoted.player;
+            }
+        }
+        mediaSources = ordered;
+        if (promotedPlayer) {
+            MprisController.setActivePlayer(promotedPlayer);
+            restoreLyrics();
+        }
+    }
+
+    function noteSeek() {
+        seekSettling = true;
+        seekGraceTimer.restart();
     }
 
     function syncAudioRef(wanted) {
@@ -134,16 +358,44 @@ Item {
         AudioService.removeRef();
     }
 
-    Component.onCompleted: syncAudioRef(live)
-    Component.onDestruction: syncAudioRef(false)
+    function syncSelectionHold(wanted) {
+        if (wanted === selectionHoldHeld)
+            return;
+        selectionHoldHeld = wanted;
+        if (wanted) {
+            MprisController.addSelectionHold();
+            return;
+        }
+        MprisController.removeSelectionHold();
+    }
+
+    Component.onCompleted: {
+        syncAudioRef(live);
+        syncSelectionHold(live);
+        syncMediaSources();
+    }
+    Component.onDestruction: {
+        syncAudioRef(false);
+        syncSelectionHold(false);
+    }
 
     onLiveChanged: {
         syncAudioRef(live);
+        syncSelectionHold(live);
         if (live) {
+            syncMediaSources();
             restoreLyrics();
             return;
         }
         panel = "";
+        focusedStreamKey = "";
+        focusedStreamSig = "";
+        previousVolume = 0;
+        seekSettling = false;
+        seekGraceTimer.stop();
+        railCache.heldStreams = [];
+        railCache.lastStreams = [];
+        streamHoldTimer.stop();
         if (!(Window.window?.visible ?? false))
             lyricsOpen = false;
     }
@@ -156,10 +408,81 @@ Item {
         return (allPlayers || []).filter(p => p && (p === activePlayer || !MprisController.isIdle(p)));
     }
 
+    function activateSource(source) {
+        if (!source)
+            return;
+        if (source.kind === "mpris" && source.player) {
+            focusedStreamKey = "";
+            focusedStreamSig = "";
+            MprisController.setActivePlayer(source.player);
+            restoreLyrics();
+            return;
+        }
+        if (source.kind === "stream" && source.stream) {
+            focusedStreamKey = source.key;
+            focusedStreamSig = MediaSources.sourceSignature(source);
+        }
+    }
+
+    function toggleSourcePlayback(source) {
+        if (!source)
+            return;
+        if (source.kind === "mpris" && source.player) {
+            const p = source.player;
+            SessionData.suppressOSDTemporarily();
+            if (p.canTogglePlaying) {
+                p.togglePlaying();
+                return;
+            }
+            if (p.playbackState === MprisPlaybackState.Playing && p.canPause)
+                p.pause();
+            else if (p.canPlay)
+                p.play();
+            return;
+        }
+        if (source.kind === "stream" && source.stream?.audio) {
+            SessionData.suppressOSDTemporarily();
+            if (!source.stream.audio.muted && AudioService.getNodeVolume(source.stream) === 0) {
+                const restore = source.key === activeSourceKey && root.previousVolume > 0 ? root.previousVolume : 0.5;
+                AudioService.setNodeVolume(source.stream, restore);
+                return;
+            }
+            source.stream.audio.muted = !source.stream.audio.muted;
+        }
+    }
+
+    function pauseOtherSources() {
+        const list = mediaSources || [];
+        let suppressed = false;
+        for (let i = 0; i < list.length; i++) {
+            const entry = list[i];
+            if (!entry || entry.key === activeSourceKey)
+                continue;
+            if (entry.kind === "mpris" && entry.player?.playbackState === MprisPlaybackState.Playing && (entry.player.canPause || entry.player.canTogglePlaying)) {
+                if (!suppressed) {
+                    SessionData.suppressOSDTemporarily();
+                    suppressed = true;
+                }
+                if (entry.player.canPause)
+                    entry.player.pause();
+                else
+                    entry.player.togglePlaying();
+                continue;
+            }
+            if (entry.kind === "stream" && entry.stream?.audio && !AudioService.isSilent(entry.stream)) {
+                if (!suppressed) {
+                    SessionData.suppressOSDTemporarily();
+                    suppressed = true;
+                }
+                entry.stream.audio.muted = true;
+            }
+        }
+    }
+
     function outputStatus(node) {
         if (node !== AudioService.sink)
             return I18n.tr("Available");
-        if (node?.audio?.muted)
+        if (AudioService.isSilent(node))
             return I18n.tr("Muted");
         return presentation?.playing ? I18n.tr("Playing", "Audio output currently playing media") : I18n.tr("Active");
     }
@@ -180,7 +503,9 @@ Item {
     }
 
     function restoreLyrics() {
-        if (!live || !lyricsEnabled || !CacheData.mediaLyricsOpen)
+        if (!live || !lyricsEnabled || streamFocused || !CacheData.mediaLyricsOpen)
+            return;
+        if (lyricsOpen)
             return;
         lyricsRestoring = true;
         lyricsOpen = true;
@@ -197,7 +522,7 @@ Item {
     }
 
     function toggleLyrics(opener) {
-        if (!lyricsEnabled)
+        if (!lyricsEnabled || streamFocused)
             return;
         lyricsOpener = opener ?? null;
         lyricsOpen = !lyricsOpen;
@@ -208,6 +533,8 @@ Item {
     function getVolumeIcon() {
         if (!volumeAvailable)
             return "volume_off";
+        if (streamFocused)
+            return AudioService.volumeIconName(effectiveStream);
         if (usePlayerVolume)
             return currentVolume === 0 ? "music_off" : "music_note";
         return AudioService.sinkVolumeIconName;
@@ -223,6 +550,12 @@ Item {
             return;
         const clamped = Math.min(maxVolumePercent / 100, Math.max(0, ratio));
         SessionData.suppressOSDTemporarily();
+        if (streamFocused) {
+            AudioService.setNodeVolume(effectiveStream, clamped);
+            if (clamped > 0 && effectiveStream.audio)
+                effectiveStream.audio.muted = false;
+            return;
+        }
         if (usePlayerVolume) {
             pendingVolume = clamped;
             pendingVolumeTimer.restart();
@@ -244,6 +577,19 @@ Item {
     function toggleMute() {
         if (!volumeAvailable)
             return;
+        if (streamFocused) {
+            if (!effectiveStream?.audio)
+                return;
+            SessionData.suppressOSDTemporarily();
+            if (!effectiveStream.audio.muted && currentVolume === 0) {
+                setVolume(root.previousVolume > 0 ? root.previousVolume : 0.5);
+                return;
+            }
+            if (!effectiveStream.audio.muted && currentVolume > 0)
+                root.previousVolume = currentVolume;
+            effectiveStream.audio.muted = !effectiveStream.audio.muted;
+            return;
+        }
         if (!usePlayerVolume) {
             SessionData.suppressOSDTemporarily();
             AudioService.sink.audio.muted = !AudioService.sink.audio.muted;
@@ -277,12 +623,13 @@ Item {
             }
             return true;
         }
-        if (!activePlayer)
+        if (!activePlayer && !streamFocused)
             return false;
 
         if (event.key >= Qt.Key_0 && event.key <= Qt.Key_9) {
-            if (!activePlayer.canSeek || stableLength <= 0)
+            if (streamFocused || !activePlayer?.canSeek || stableLength <= 0)
                 return false;
+            noteSeek();
             const targetPosition = (event.key - Qt.Key_0) * 0.1 * stableLength;
             activePlayer.position = Math.max(0.1, Math.min(targetPosition, stableLength * 0.99));
             return true;
@@ -291,14 +638,16 @@ Item {
         switch (event.key) {
         case Qt.Key_Left:
         case Qt.Key_H:
-            if (!activePlayer.canSeek)
+            if (streamFocused || !activePlayer?.canSeek)
                 return false;
+            noteSeek();
             activePlayer.position = Math.max(0.1, activePlayer.position - 5);
             return true;
         case Qt.Key_Right:
         case Qt.Key_L:
-            if (!activePlayer.canSeek || stableLength <= 0)
+            if (streamFocused || !activePlayer?.canSeek || stableLength <= 0)
                 return false;
+            noteSeek();
             activePlayer.position = Math.max(0.1, Math.min(stableLength - 1, activePlayer.position + 5));
             return true;
         case Qt.Key_Up:
@@ -316,7 +665,13 @@ Item {
             revealVolume();
             return true;
         case Qt.Key_Space:
-            if (!activePlayer.canTogglePlaying)
+            if (streamFocused) {
+                if (!volumeAvailable)
+                    return false;
+                toggleMute();
+                return true;
+            }
+            if (!activePlayer?.canTogglePlaying)
                 return false;
             SessionData.suppressOSDTemporarily();
             activePlayer.togglePlaying();

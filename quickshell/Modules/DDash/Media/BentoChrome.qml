@@ -24,8 +24,9 @@ MediaChromeBase {
     readonly property real cardPadding: cardBackgrounds ? Theme.spacingL : 0
     // The transport takes what the artwork leaves over, so both columns end up about as tall.
     // seekBlock.visible reads false while a sheet hides the controls, which would resize the transport.
-    readonly property bool seekShown: seekbarEnabled && !!presentation
-    readonly property real deckFixedHeight: sourceRow.height + titleBlock.height + (seekShown ? seekBlock.height + Theme.spacingL : 0) + optionGroup.height + cardPadding * 2 + Theme.spacingXL * 2 + Theme.spacingL
+    readonly property bool isStreamView: !!root.presentation?.isStream
+    readonly property bool seekShown: seekbarEnabled && !!presentation && !isStreamView
+    readonly property real deckFixedHeight: sourceRow.height + titleBlock.height + (isStreamView ? streamVolumeSlider.height + Theme.spacingL : (seekShown ? seekBlock.height + Theme.spacingL : 0)) + optionGroup.height + cardPadding * 2 + Theme.spacingXL * 2 + Theme.spacingL
     readonly property real transportSize: Math.round(Math.max(Theme.buttonHeightM, Math.min(DashMetrics.mediaTransportMaxHeight, artworkSize - deckFixedHeight)))
     readonly property real stageWidth: lyricsShown && !compact ? artColumnWidth : artworkSize
     readonly property real stageHeight: lyricsShown && !compact ? Math.max(artworkSize, deck.height) : artworkSize
@@ -33,8 +34,9 @@ MediaChromeBase {
 
     surfaceColor: Theme.foregroundColor(Theme.hostSurface)
     baseHeight: Math.max(DashMetrics.tabMinHeight, padding * 2 + columnHeight)
-    focusTargets: [playerButton].concat(seekbar.canSeek && root.hasSeekbar ? [seekbar] : [], transport.focusTargets, optionGroup.segments)
-    panelButtons: [playerButton, volumeButton, outputButton]
+    focusTargets: sourceStrip.focusTargets.concat(root.isStreamView ? [streamVolumeSlider, streamMuteButton] : (seekbar.canSeek && root.hasSeekbar ? [seekbar] : []).concat(transport.focusTargets), optionGroup.segments)
+    panelButtons: [sourceStrip.primaryButton, volumeButton, outputButton].filter(Boolean)
+    inlineVolume: root.isStreamView
     inlinePanel: playbackSheet
 
     MediaArtView {
@@ -74,41 +76,15 @@ MediaChromeBase {
                 id: sourceRow
 
                 width: parent.width
-                height: Theme.buttonHeightXS
+                height: sourceStrip.implicitHeight
 
-                Row {
-                    anchors.centerIn: parent
-                    spacing: Theme.spacingM
+                MediaSourceStrip {
+                    id: sourceStrip
+
+                    width: parent.width
+                    player: root.player
+                    showListeningPrefix: true
                     visible: !!root.presentation
-
-                    StyledText {
-                        id: sourceLabel
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.min(implicitWidth, sourceRow.width / 2)
-                        text: I18n.tr("Listening from", "Label before the active media player")
-                        color: Theme.onSurfaceVariant
-                        font.pixelSize: Theme.fontSizeMedium
-                        wrapMode: Text.NoWrap
-                        elide: Text.ElideRight
-                    }
-
-                    DButton {
-                        id: playerButton
-
-                        readonly property string panelId: "players"
-
-                        focusRingColor: MediaAccentService.focusRing
-                        anchors.verticalCenter: parent.verticalCenter
-                        maximumWidth: Math.max(0, sourceRow.width - sourceLabel.width - parent.spacing)
-                        buttonHeight: Theme.buttonHeightXS
-                        horizontalPadding: Theme.spacingL
-                        text: root.presentation?.identity ?? ""
-                        backgroundColor: MediaAccentService.accentSecondaryContainer
-                        textColor: MediaAccentService.onAccentSecondaryContainer
-                        tooltipText: I18n.tr("Players", "Media player selection")
-                        Accessible.name: tooltipText + ": " + text
-                        onClicked: root.player.togglePanel(panelId, playerButton)
-                    }
                 }
             }
 
@@ -132,6 +108,7 @@ MediaChromeBase {
                     y: root.cardPadding
                     width: parent.width - root.cardPadding * 2
                     spacing: Theme.spacingXL
+                    opacity: root.sourceFadeOpacity
 
                     Column {
                         id: titleBlock
@@ -168,7 +145,7 @@ MediaChromeBase {
                             height: Math.ceil(fullSizeTitleFont.height)
                             text: root.title
                             fontToken: root.titleFontToken
-                            color: MediaAccentService.readableHighlight
+                            color: root.player.readableHighlight
                             font.pixelSize: fittedPixelSize
                             // The bundled static weights share the family name and carry no axes, so
                             // the regular weight selects the variable font and wght sets the weight.
@@ -218,7 +195,7 @@ MediaChromeBase {
                                 opacity: root.hasSeekbar ? 1 : 0
                                 height: DashMetrics.mediaSeekbarExpressiveHeight
                                 player: root.player
-                                accentTrackColor: MediaAccentService.accentRail
+                                accentTrackColor: root.player.accentRail
                                 waveLineWidth: DashMetrics.mediaSeekbarExpressiveLineWidth
                                 waveAmplitude: DashMetrics.mediaSeekbarExpressiveAmplitude
                                 wavelength: DashMetrics.mediaSeekbarExpressiveWavelength
@@ -250,13 +227,44 @@ MediaChromeBase {
                             }
                         }
 
+                        MediaVolumeSlider {
+                            id: streamVolumeSlider
+                            width: parent.width
+                            visible: root.isStreamView
+                            volume: root.player.currentVolume
+                            muted: root.player.volumeMuted
+                            maximumVolume: root.player.maxVolumePercent
+                            enabled: root.player.volumeAvailable
+                            accent: root.player.accent
+                            accentText: root.player.onAccent
+                            trackColor: root.player.accentTrack
+                            focusRingColor: root.player.focusRing
+                            onVolumeChangedByUser: volume => root.player.setVolume(volume)
+                            onMuteRequested: root.player.toggleMute()
+                        }
+
                         MediaTransport {
                             id: transport
                             width: parent.width
                             player: root.player
                             presentation: root.presentation
                             buttonSize: root.transportSize
-                            visible: hasControls
+                            visible: hasControls && !root.isStreamView
+                        }
+
+                        DButton {
+                            id: streamMuteButton
+                            visible: root.isStreamView
+                            enabled: root.player.volumeAvailable
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            buttonHeight: root.transportSize
+                            variant: "tonal"
+                            iconName: root.player.volumeMuted ? "volume_up" : "volume_off"
+                            text: root.player.volumeMuted ? I18n.tr("Unmute", "Unmute media volume") : I18n.tr("Mute", "Mute media volume")
+                            backgroundColor: root.player.accentContainer
+                            textColor: root.player.onAccentContainer
+                            focusRingColor: root.player.focusRing
+                            onClicked: root.player.toggleMute()
                         }
 
                         Row {
@@ -297,7 +305,7 @@ MediaChromeBase {
                                 id: lyricsButton
 
                                 visible: root.player.lyricsEnabled
-                                enabled: !!root.presentation
+                                enabled: !!root.presentation && !root.isStreamView
                                 iconName: "lyrics"
                                 checkable: true
                                 checked: root.player.lyricsOpen
@@ -309,11 +317,12 @@ MediaChromeBase {
                                 id: shuffleButton
                                 player: root.player
                                 mediaAction: "shuffle"
+                                visible: !!root.presentation?.shuffle && !root.isStreamView
                                 width: optionGroup.segmentWidth
                                 variant: "tonal"
                                 iconFilled: checked
-                                containerColor: checked ? MediaAccentService.accent : MediaAccentService.accentContainer
-                                contentColor: checked ? MediaAccentService.onAccent : MediaAccentService.onAccentContainer
+                                containerColor: checked ? root.player.accent : root.player.accentContainer
+                                contentColor: checked ? root.player.onAccent : root.player.onAccentContainer
 
                                 MediaSegmentShape {
                                     group: optionGroup
@@ -324,11 +333,12 @@ MediaChromeBase {
                                 id: repeatButton
                                 player: root.player
                                 mediaAction: "repeat"
+                                visible: !!root.presentation?.repeat && !root.isStreamView
                                 width: optionGroup.segmentWidth
                                 variant: "tonal"
                                 iconFilled: checked
-                                containerColor: checked ? MediaAccentService.accent : MediaAccentService.accentContainer
-                                contentColor: checked ? MediaAccentService.onAccent : MediaAccentService.onAccentContainer
+                                containerColor: checked ? root.player.accent : root.player.accentContainer
+                                contentColor: checked ? root.player.onAccent : root.player.onAccentContainer
 
                                 MediaSegmentShape {
                                     group: optionGroup
@@ -339,13 +349,13 @@ MediaChromeBase {
                                 id: volumeButton
 
                                 readonly property string panelId: "volume"
-                                readonly property bool muted: root.player.usePlayerVolume ? root.player.currentVolume === 0 : AudioService.sinkSilent
+                                readonly property bool muted: root.player.volumeMuted
                                 readonly property real volumeRatio: root.player.maxVolumePercent > 0 ? root.player.currentVolume * 100 / root.player.maxVolumePercent : 0
 
                                 enabled: root.player.volumeAvailable
                                 iconName: root.player.getVolumeIcon()
                                 iconSize: Theme.iconSizeSmall
-                                tooltipText: (root.player.usePlayerVolume ? I18n.tr("Media volume") : I18n.tr("Volume")) + ": " + Math.round(root.player.currentVolume * 100) + "%"
+                                tooltipText: ((root.player.streamFocused || root.player.usePlayerVolume) ? I18n.tr("Media volume") : I18n.tr("Volume")) + ": " + Math.round(root.player.currentVolume * 100) + "%"
                                 onClicked: root.player.togglePanel(panelId, volumeButton)
 
                                 DRingGauge {
@@ -357,8 +367,8 @@ MediaChromeBase {
                                     spanAngle: 270
                                     strokeWidth: Theme.outlineWidthFocused + Theme.dividerWidth
                                     trackGap: Theme.spacingXXS
-                                    ringColor: MediaAccentService.accent
-                                    trackColor: MediaAccentService.accentTrack
+                                    ringColor: root.player.accent
+                                    trackColor: root.player.accentTrack
                                     animated: root.player.live
                                 }
 
@@ -395,11 +405,11 @@ MediaChromeBase {
     component OptionButton: DIconButton {
         width: optionGroup.segmentWidth
         height: optionGroup.height
-        focusRingColor: MediaAccentService.focusRing
+        focusRingColor: root.player.focusRing
         variant: "tonal"
         iconFilled: checked
-        containerColor: checked ? MediaAccentService.accent : MediaAccentService.accentContainer
-        contentColor: checked ? MediaAccentService.onAccent : MediaAccentService.onAccentContainer
+        containerColor: checked ? root.player.accent : root.player.accentContainer
+        contentColor: checked ? root.player.onAccent : root.player.onAccentContainer
 
         MediaSegmentShape {
             group: optionGroup
