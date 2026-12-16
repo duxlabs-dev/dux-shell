@@ -11631,7 +11631,7 @@
     "optionFile": "WorkspaceSwitcherOptions.qml"
   },
   {
-    "section": "barWidgetOption:SystemTrayOptions.qml:5",
+    "section": "barWidgetOption:SystemTrayOptions.qml:6",
     "label": "Icon spacing",
     "tabIndex": 22,
     "keywords": [],
@@ -11808,7 +11808,7 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:SystemTrayOptions.qml:4",
+    "section": "barWidgetOption:SystemTrayOptions.qml:5",
     "label": "Max visible",
     "tabIndex": 22,
     "keywords": [],
@@ -12299,6 +12299,14 @@
     "optionFile": "ClockOptions.qml"
   },
   {
+    "section": "barWidgetOption:SystemTrayOptions.qml:4",
+    "label": "Show tooltips",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "SystemTrayOptions.qml"
+  },
+  {
     "section": "barWidgetOption:FocusedWindowOptions.qml:2",
     "label": "Show window title",
     "tabIndex": 22,
@@ -12459,7 +12467,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:SystemTrayOptions.qml:7",
+    "section": "barWidgetOption:SystemTrayOptions.qml:8",
     "label": "Tint saturation",
     "tabIndex": 22,
     "keywords": [],
@@ -12467,7 +12475,7 @@
     "optionFile": "SystemTrayOptions.qml"
   },
   {
-    "section": "barWidgetOption:SystemTrayOptions.qml:8",
+    "section": "barWidgetOption:SystemTrayOptions.qml:9",
     "label": "Tint strength",
     "tabIndex": 22,
     "keywords": [],
@@ -12499,7 +12507,7 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:SystemTrayOptions.qml:6",
+    "section": "barWidgetOption:SystemTrayOptions.qml:7",
     "label": "Tray icon tint",
     "tabIndex": 22,
     "keywords": [],
