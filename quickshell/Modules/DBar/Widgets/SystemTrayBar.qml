@@ -1090,6 +1090,11 @@ BasePill {
         if (!screen)
             return;
 
+        if (!byHover && trayMenuState.showMenu && trayMenuState.trayItem === item && !trayMenuState.openedByHover) {
+            trayMenuState.close();
+            return;
+        }
+
         trayMenuState.close();
 
         const barPosition = (axisObj?.edge === "left") ? 2 : ((axisObj?.edge === "right") ? 3 : ((axisObj?.edge === "top") ? 0 : 1));
