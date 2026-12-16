@@ -79,7 +79,7 @@ BasePill {
         }
         if (!trayItem.hasMenu)
             return;
-        root.showForTrayItem(trayItem, anchorItem, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
+        root.toggleForTrayItem(trayItem, anchorItem, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
     }
 
     Connections {
@@ -107,7 +107,7 @@ BasePill {
             root.callContextMenuFallback(trayItem.id, gp.x, gp.y);
             return;
         }
-        root.showForTrayItem(trayItem, anchorItem, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
+        root.toggleForTrayItem(trayItem, anchorItem, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
     }
 
     function toggleIconName() {
@@ -831,7 +831,7 @@ BasePill {
                         return;
                     if (root.useOverflowPopup)
                         root.menuOpen = false;
-                    root.showForTrayItem(delegateRoot.trayItem, visualContent, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
+                    root.toggleForTrayItem(delegateRoot.trayItem, visualContent, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
                 }
 
                 onPositionChanged: mouse => {
@@ -859,7 +859,7 @@ BasePill {
                     }
                     if (root.useOverflowPopup)
                         root.menuOpen = false;
-                    root.showForTrayItem(delegateRoot.trayItem, visualContent, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
+                    root.toggleForTrayItem(delegateRoot.trayItem, visualContent, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
                 }
             }
         }
@@ -1090,11 +1090,6 @@ BasePill {
         if (!screen)
             return;
 
-        if (!byHover && trayMenuState.showMenu && trayMenuState.trayItem === item && !trayMenuState.openedByHover) {
-            trayMenuState.close();
-            return;
-        }
-
         trayMenuState.close();
 
         const barPosition = (axisObj?.edge === "left") ? 2 : ((axisObj?.edge === "right") ? 3 : ((axisObj?.edge === "top") ? 0 : 1));
@@ -1135,6 +1130,14 @@ BasePill {
         const point = anchor ? (surface?.screenPoint(anchor, 0, anchorY) ?? anchor.mapToItem(null, 0, anchorY)) : Qt.point(0, 0);
         const triggerWidth = anchor ? anchor.width : root.width;
         showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover);
+    }
+
+    function toggleForTrayItem(item, anchor, screen, atBottom, vertical, axisObj) {
+        if (trayMenuState.showMenu && trayMenuState.trayItem === item && !trayMenuState.openedByHover) {
+            trayMenuState.close();
+            return;
+        }
+        showForTrayItem(item, anchor, screen, atBottom, vertical, axisObj);
     }
 
     function _trayLayoutRoot() {

@@ -36,11 +36,15 @@ DContextMenu {
 
     onBackdropRightClicked: root.hide()
 
-    function openFor(item, targetX, targetY, screen, edgeOrBottom) {
+    function toggleFor(item, targetX, targetY, screen, edgeOrBottom) {
         if (openState && trayItem === item) {
             root.hide();
             return;
         }
+        openFor(item, targetX, targetY, screen, edgeOrBottom);
+    }
+
+    function openFor(item, targetX, targetY, screen, edgeOrBottom) {
         let edge = "top";
         if (typeof edgeOrBottom === "string")
             edge = edgeOrBottom;
