@@ -35,7 +35,7 @@ Column {
             "hoverShape": "cookie4",
             "accent": "green",
             "heading": I18n.tr("Profiles"),
-            "description": I18n.tr("Save and switch settings profiles. Reset edits made since you applied a profile.", "release highlight description"),
+            "description": I18n.tr("Save and switch settings profiles. Experiment without risk and share your favorite rice with import & export.", "release highlight description"),
             "target": "profiles"
         },
         {
@@ -53,7 +53,7 @@ Column {
             "hoverShape": "sunny",
             "accent": "green",
             "heading": I18n.tr("Appearance"),
-            "description": I18n.tr("Preview your desktop and lock screen. Set colors, icons, cursors, and fonts.", "release highlight description"),
+            "description": I18n.tr("Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.", "release highlight description"),
             "target": "personalization"
         },
         {
