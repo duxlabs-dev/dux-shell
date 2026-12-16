@@ -215,16 +215,18 @@ test("mango: pid by window id, overlap and maximized only count visible windows 
     assert.deepEqual(positions.map(p => mangoOverlap(m.maximizedActive, "DP-1", p)), [true, true, true, true]);
 });
 
-test("umbriel toplevel pairing prefers the same app and title", () => {
+test("umbriel toplevel pairing matches the focused window's title, not every window of its app", () => {
     const windows = [
         { appId: "foot", title: "shell" },
         { appId: "foot", title: "editor" },
         { appId: "firefox", title: "docs" }
     ];
     assert.equal(model.umbrielToplevelFor({ app_id: "foot", title: "editor" }, windows), windows[1]);
-    assert.equal(model.umbrielToplevelFor({ app_id: "foot", title: "missing" }, windows), null);
+    for (const toplevel of windows)
+        assert.equal(model.umbrielToplevelFor({ app_id: "foot", title: "editor" }, [toplevel]), toplevel === windows[1] ? toplevel : null);
+    assert.equal(model.umbrielToplevelFor({ app_id: "foot", title: "missing" }, [windows[0]]), null);
     assert.equal(model.umbrielToplevelFor({ app_id: "foot", title: "" }, windows), null);
-    assert.equal(model.umbrielToplevelFor({ app_id: "firefox", title: "renamed" }, windows), windows[2]);
+    assert.equal(model.umbrielToplevelFor({ app_id: "firefox", title: "renamed" }, windows), null);
     assert.equal(model.umbrielToplevelFor({ app_id: "unknown", title: "x" }, windows), null);
     assert.equal(model.umbrielToplevelFor(null, windows), null);
 });

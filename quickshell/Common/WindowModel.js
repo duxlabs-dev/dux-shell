@@ -227,15 +227,7 @@ function umbrielFocusedWindow(windows, focusedId) {
 }
 
 function umbrielToplevelFor(win, toplevels) {
-    if (!win)
+    if (!win || !win.app_id || !win.title)
         return null;
-    const sameApp = (toplevels || []).filter(t => t && t.appId === win.app_id);
-    if (sameApp.length === 0)
-        return null;
-    if (win.title) {
-        const titled = sameApp.find(t => t.title === win.title);
-        if (titled)
-            return titled;
-    }
-    return sameApp.length === 1 ? sameApp[0] : null;
+    return (toplevels || []).find(t => t && t.appId === win.app_id && t.title === win.title) ?? null;
 }
