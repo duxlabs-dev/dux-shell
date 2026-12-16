@@ -1378,7 +1378,7 @@ func (m *Manager) SetAdjustments(gamma, contrast float64) error {
 	return nil
 }
 
-func (m *Manager) SetEnabled(enabled bool) {
+func (m *Manager) SetEnabled(enabled, fade bool) {
 	m.configMutex.Lock()
 	if m.config.Enabled == enabled {
 		m.configMutex.Unlock()
@@ -1387,7 +1387,10 @@ func (m *Manager) SetEnabled(enabled bool) {
 	m.config.Enabled = enabled
 	m.configMutex.Unlock()
 	m.post(func() {
-		if enabled || (m.controlsInitialized && m.anyOutputReady()) {
+		switch {
+		case !fade:
+			m.cancelFade()
+		case enabled || (m.controlsInitialized && m.anyOutputReady()):
 			m.requestFade()
 		}
 		m.syncControlsNow()
@@ -1416,6 +1419,7 @@ func (m *Manager) syncControlsNow() {
 		m.createControls()
 	case !m.needsControls() && m.controlsInitialized:
 		m.destroyControls()
+		m.triggerUpdate()
 	default:
 		m.triggerUpdate()
 	}

@@ -1289,7 +1289,7 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" wayland.gamma.setLocation             - Set location (params: latitude, longitude)")
 		log.Info(" wayland.gamma.setManualTimes          - Set manual times (params: sunrise, sunset, durationMinutes)")
 		log.Info(" wayland.gamma.setGamma                - Set gamma and contrast (params: gamma, contrast)")
-		log.Info(" wayland.gamma.setEnabled              - Enable/disable gamma control (params: enabled)")
+		log.Info(" wayland.gamma.setEnabled              - Enable/disable gamma control (params: enabled, fade?)")
 		log.Info(" wayland.gamma.subscribe               - Subscribe to gamma state changes (streaming)")
 		log.Info("Theme automation:")
 		log.Info(" theme.auto.getState                   - Get current theme automation state")
