@@ -3,6 +3,7 @@ package freedesktop
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"net"
 	"os"
 	"path/filepath"
@@ -114,4 +115,88 @@ func TestHandleSetIconFile(t *testing.T) {
 		assert.True(t, resp.Result.Success)
 		assert.Equal(t, "icon file set", resp.Result.Message)
 	})
+}
+
+type fakeBus struct {
+	dbus.BusObject
+	objs map[dbus.ObjectPath]dbus.BusObject
+}
+
+func (f fakeBus) Object(_ string, path dbus.ObjectPath) dbus.BusObject { return f.objs[path] }
+
+func TestHandleGetUser(t *testing.T) {
+	const userPath = dbus.ObjectPath("/org/freedesktop/Accounts/User1001")
+	props := func(icon string, locked bool) *dbus.Call {
+		return &dbus.Call{Body: []any{map[string]dbus.Variant{
+			"IconFile": dbus.MakeVariant(icon),
+			"Locked":   dbus.MakeVariant(locked),
+		}}}
+	}
+
+	tests := []struct {
+		name      string
+		noConn    bool
+		findCall  *dbus.Call
+		getAll    *dbus.Call
+		wantErr   string
+		wantIcon  string
+		wantLocks bool
+	}{
+		{name: "known user", findCall: &dbus.Call{Body: []any{userPath}}, getAll: props("/var/lib/AccountsService/icons/alice", true), wantIcon: "/var/lib/AccountsService/icons/alice", wantLocks: true},
+		{name: "icons directory only", findCall: &dbus.Call{Body: []any{userPath}}, getAll: props("/var/lib/AccountsService/icons/", false), wantIcon: ""},
+		{name: "unknown user", findCall: &dbus.Call{Err: errors.New("no such user")}, wantErr: "user not found"},
+		{name: "accounts service not running", findCall: &dbus.Call{Err: dbus.Error{Name: "org.freedesktop.DBus.Error.ServiceUnknown"}}, wantErr: "accounts service not available"},
+		{name: "accounts service has no owner", findCall: &dbus.Call{Err: dbus.Error{Name: "org.freedesktop.DBus.Error.NameHasNoOwner"}}, wantErr: "accounts service not available"},
+		{name: "wrongly typed Locked", findCall: &dbus.Call{Body: []any{userPath}}, getAll: &dbus.Call{Body: []any{map[string]dbus.Variant{"Locked": dbus.MakeVariant("no")}}}, wantErr: "failed to read user"},
+		{name: "no system connection", noConn: true, wantErr: "accounts service not available"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			manager := &Manager{}
+			if !tt.noConn {
+				mgrObj := mockdbus.NewMockBusObject(t)
+				mgrObj.EXPECT().Call("org.freedesktop.Accounts.FindUserByName", dbus.FlagNoAutoStart, "alice").Return(tt.findCall)
+				objs := map[dbus.ObjectPath]dbus.BusObject{dbus.ObjectPath(dbusAccountsPath): mgrObj}
+				if tt.getAll != nil {
+					userObj := mockdbus.NewMockBusObject(t)
+					userObj.EXPECT().Call("org.freedesktop.DBus.Properties.GetAll", dbus.FlagNoAutoStart, "org.freedesktop.Accounts.User").Return(tt.getAll)
+					objs[userPath] = userObj
+				}
+				manager.systemConn = fakeBus{objs: objs}
+			}
+
+			mc := newMockNetConn()
+			handleGetUser(ipc.NewConnWriter(mc), ipc.Request{ID: 7, Method: "freedesktop.accounts.getUser", Params: map[string]any{"username": "alice"}}, manager)
+
+			var resp ipc.Response[map[string]any]
+			require.NoError(t, json.NewDecoder(mc.writeBuf).Decode(&resp))
+			if tt.wantErr != "" {
+				assert.Contains(t, resp.Error, tt.wantErr)
+				return
+			}
+			assert.Empty(t, resp.Error)
+			assert.Equal(t, tt.wantIcon, (*resp.Result)["iconFile"])
+			assert.Equal(t, tt.wantLocks, (*resp.Result)["locked"])
+		})
+	}
+}
+
+func TestGetUserIconFileStartsAccountsService(t *testing.T) {
+	const userPath = dbus.ObjectPath("/org/freedesktop/Accounts/User1001")
+	mgrObj := mockdbus.NewMockBusObject(t)
+	mgrObj.EXPECT().Call("org.freedesktop.Accounts.FindUserByName", dbus.Flags(0), "alice").Return(&dbus.Call{Body: []any{userPath}})
+	userObj := mockdbus.NewMockBusObject(t)
+	userObj.EXPECT().GetProperty("org.freedesktop.Accounts.User.IconFile").Return(dbus.MakeVariant("/icon"), nil)
+	manager := &Manager{systemConn: fakeBus{objs: map[dbus.ObjectPath]dbus.BusObject{dbus.ObjectPath(dbusAccountsPath): mgrObj, userPath: userObj}}}
+
+	icon, err := manager.GetUserIconFile("alice")
+	require.NoError(t, err)
+	assert.Equal(t, "/icon", icon)
+
+	mgrObj = mockdbus.NewMockBusObject(t)
+	mgrObj.EXPECT().Call("org.freedesktop.Accounts.FindUserByName", dbus.Flags(0), "alice").Return(&dbus.Call{Err: dbus.Error{Name: "org.freedesktop.DBus.Error.ServiceUnknown"}})
+	manager = &Manager{systemConn: fakeBus{objs: map[dbus.ObjectPath]dbus.BusObject{dbus.ObjectPath(dbusAccountsPath): mgrObj}}}
+	_, err = manager.GetUserIconFile("alice")
+	assert.ErrorContains(t, err, "user not found")
 }

@@ -78,7 +78,7 @@ type FreedeskState struct {
 type Manager struct {
 	state                         *FreedeskState
 	stateMutex                    sync.RWMutex
-	systemConn                    *dbus.Conn
+	systemConn                    busObjectSource
 	sessionConn                   *dbus.Conn
 	accountsObj                   dbus.BusObject
 	settingsObj                   dbus.BusObject
@@ -104,4 +104,14 @@ type Manager struct {
 	iconThemeWriteMu sync.Mutex
 	iconThemeMu      sync.Mutex
 	iconThemeWrites  []*iconThemeWrite
+}
+
+// busObjectSource is the part of *dbus.Conn the accounts lookups use.
+type busObjectSource interface {
+	Object(dest string, path dbus.ObjectPath) dbus.BusObject
+}
+
+type UserInfo struct {
+	IconFile string `json:"iconFile"`
+	Locked   bool   `json:"locked"`
 }
