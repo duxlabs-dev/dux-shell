@@ -303,7 +303,7 @@ PanelWindow {
 
     readonly property bool _notifStartFused: win._notifNearFused("left")
     readonly property bool _notifEndFused: win._notifNearFused("right")
-    readonly property real _notifSideUnderlapValue: SurfaceGeometry.isVertical(win._notifDescriptor.barSide) ? win._seamOverlap : 0
+    readonly property real _notifSideUnderlapValue: SurfaceGeometry.isVertical(win._notifDescriptor.barSide) && !win._notifDescriptor.detached ? win._seamOverlap : 0
     readonly property real _notifStartUnderlapValue: win._notifDescriptor.omitStartConnector ? win._seamOverlap : 0
     readonly property real _notifEndUnderlapValue: win._notifDescriptor.omitEndConnector ? win._seamOverlap : 0
 
@@ -403,13 +403,126 @@ PanelWindow {
             "param": Qt.vector4d(0, 0, 0, 0)
         })
 
-    // Slots 0-3 hold popout, modal, notification and docks; the island and slideout spring every frame, so each owns a slot alone (4, 5).
-    readonly property var _sdfSlots: {
+    // Slots 0-3 hold popout, modal, notification and docks; each kind is cached separately so animating one doesn't rebuild static slots.
+    readonly property var _popoutSdfSlot: {
         win._surfaceRevision;
-        const src = win._unifiedSurfaces();
+        const p = win._popoutBodyGeometry;
+        if (!win._popoutDescriptor.visible || win._popoutDescriptor.screenName !== win._screenName || p.width <= 0 || p.height <= 0)
+            return null;
+        return win._sdfSlot({
+            "side": win._popoutDescriptor.barSide,
+            "body": {
+                "x": p.x,
+                "y": p.y,
+                "width": p.width,
+                "height": p.height
+            },
+            "radii": {
+                "farCr": win._effectivePopoutFarCcr,
+                "startCr": win._effectivePopoutStartCcr,
+                "endCr": win._effectivePopoutEndCcr,
+                "farStartCr": win._effectivePopoutFarStartCcr,
+                "farEndCr": win._effectivePopoutFarEndCcr,
+                "surfaceRadius": win._surfaceRadius
+            }
+        });
+    }
+
+    readonly property var _modalSdfSlot: {
+        win._surfaceRevision;
+        const m = win._modalBodyGeometry;
+        if (!win._frameActive || !win._modalDescriptor.visible || m.width <= 0 || m.height <= 0)
+            return null;
+        return win._sdfSlot({
+            "side": win._modalDescriptor.barSide,
+            "body": {
+                "x": m.x,
+                "y": m.y,
+                "width": m.width,
+                "height": m.height
+            },
+            "radii": {
+                "farCr": win._effectiveModalFarCcr,
+                "startCr": win._effectiveModalStartCcr,
+                "endCr": win._effectiveModalEndCcr,
+                "farStartCr": win._effectiveModalFarStartCcr,
+                "farEndCr": win._effectiveModalFarEndCcr,
+                "surfaceRadius": win._surfaceRadius
+            }
+        });
+    }
+
+    readonly property var _notifSdfSlot: {
+        win._surfaceRevision;
+        const nb = win._notifBodyGeometry;
+        if (!win._frameActive || !win._notifDescriptor.visible || nb.width <= 0 || nb.height <= 0)
+            return null;
+        const n = win._notifBodyScene();
+        return win._sdfSlot({
+            "side": win._notifDescriptor.barSide,
+            "detached": win._notifDescriptor.detached,
+            "startFused": win._notifStartFused,
+            "endFused": win._notifEndFused,
+            "body": {
+                "x": n.x,
+                "y": n.y,
+                "width": n.width,
+                "height": n.height
+            },
+            "radii": {
+                "farCr": win._effectiveNotifFarCcr,
+                "startCr": win._effectiveNotifStartCcr,
+                "endCr": win._effectiveNotifEndCcr,
+                "farStartCr": win._effectiveNotifFarStartCcr,
+                "farEndCr": win._effectiveNotifFarEndCcr,
+                "surfaceRadius": win._surfaceRadius
+            }
+        });
+    }
+
+    readonly property var _dockSdfSlots: {
+        win._surfaceRevision;
         const out = [];
-        for (let i = 0; i < 4; i++)
-            out.push(i < src.length ? win._sdfSlot(src[i]) : win._emptySdfSlot);
+        for (const surface of win._dockSurfaces) {
+            const dk = surface.body;
+            if (!win._connectedActive || !surface.descriptor.visible || dk.width <= 0 || dk.height <= 0)
+                continue;
+            out.push(win._sdfSlot({
+                "side": surface.descriptor.barSide,
+                "body": {
+                    "x": dk.x,
+                    "y": dk.y,
+                    "width": dk.width,
+                    "height": dk.height
+                },
+                "radii": {
+                    "farCr": surface.connector,
+                    "startCr": surface.connector,
+                    "endCr": surface.connector,
+                    "farStartCr": 0,
+                    "farEndCr": 0,
+                    "surfaceRadius": surface.radius
+                }
+            }));
+        }
+        return out;
+    }
+
+    readonly property var _sdfSlots: {
+        const out = [];
+        if (win._popoutSdfSlot)
+            out.push(win._popoutSdfSlot);
+        if (win._modalSdfSlot)
+            out.push(win._modalSdfSlot);
+        if (win._notifSdfSlot)
+            out.push(win._notifSdfSlot);
+        for (const dockSlot of win._dockSdfSlots) {
+            if (out.length >= 4)
+                break;
+            out.push(dockSlot);
+        }
+        while (out.length < 4)
+            out.push(win._emptySdfSlot);
         return out;
     }
 
@@ -914,94 +1027,6 @@ PanelWindow {
     function _popoutBlurCapThickness() {
         const extent = win._popoutArcExtent;
         return Math.max(0, Math.min(win._effectivePopoutMaxCcr, extent - win._surfaceRadius));
-    }
-
-    function _unifiedSurfaces() {
-        const arr = [];
-        const p = win._popoutBodyGeometry;
-        if (win._popoutDescriptor.visible && win._popoutDescriptor.screenName === win._screenName && p.width > 0 && p.height > 0)
-            arr.push({
-                "side": win._popoutDescriptor.barSide,
-                "body": {
-                    "x": p.x,
-                    "y": p.y,
-                    "width": p.width,
-                    "height": p.height
-                },
-                "radii": {
-                    "farCr": win._effectivePopoutFarCcr,
-                    "startCr": win._effectivePopoutStartCcr,
-                    "endCr": win._effectivePopoutEndCcr,
-                    "farStartCr": win._effectivePopoutFarStartCcr,
-                    "farEndCr": win._effectivePopoutFarEndCcr,
-                    "surfaceRadius": win._surfaceRadius
-                }
-            });
-        const m = win._modalBodyGeometry;
-        if (win._frameActive && win._modalDescriptor.visible && m.width > 0 && m.height > 0)
-            arr.push({
-                "side": win._modalDescriptor.barSide,
-                "body": {
-                    "x": m.x,
-                    "y": m.y,
-                    "width": m.width,
-                    "height": m.height
-                },
-                "radii": {
-                    "farCr": win._effectiveModalFarCcr,
-                    "startCr": win._effectiveModalStartCcr,
-                    "endCr": win._effectiveModalEndCcr,
-                    "farStartCr": win._effectiveModalFarStartCcr,
-                    "farEndCr": win._effectiveModalFarEndCcr,
-                    "surfaceRadius": win._surfaceRadius
-                }
-            });
-        const n = win._notifBodyScene();
-        const nb = win._notifBodyGeometry;
-        if (win._frameActive && win._notifDescriptor.visible && nb.width > 0 && nb.height > 0)
-            arr.push({
-                "side": win._notifDescriptor.barSide,
-                "detached": win._notifDescriptor.detached,
-                "startFused": win._notifStartFused,
-                "endFused": win._notifEndFused,
-                "body": {
-                    "x": n.x,
-                    "y": n.y,
-                    "width": n.width,
-                    "height": n.height
-                },
-                "radii": {
-                    "farCr": win._effectiveNotifFarCcr,
-                    "startCr": win._effectiveNotifStartCcr,
-                    "endCr": win._effectiveNotifEndCcr,
-                    "farStartCr": win._effectiveNotifFarStartCcr,
-                    "farEndCr": win._effectiveNotifFarEndCcr,
-                    "surfaceRadius": win._surfaceRadius
-                }
-            });
-        for (const surface of win._dockSurfaces) {
-            const dk = surface.body;
-            if (!win._connectedActive || !surface.descriptor.visible || dk.width <= 0 || dk.height <= 0)
-                continue;
-            arr.push({
-                "side": surface.descriptor.barSide,
-                "body": {
-                    "x": dk.x,
-                    "y": dk.y,
-                    "width": dk.width,
-                    "height": dk.height
-                },
-                "radii": {
-                    "farCr": surface.connector,
-                    "startCr": surface.connector,
-                    "endCr": surface.connector,
-                    "farStartCr": 0,
-                    "farEndCr": 0,
-                    "surfaceRadius": surface.radius
-                }
-            });
-        }
-        return arr;
     }
 
     function _farConnectorBarSide(sourceSide, placement) {

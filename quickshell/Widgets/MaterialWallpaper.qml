@@ -3,5 +3,7 @@ import qs.Common
 import qs.DCommon.Widgets as Shared
 
 Shared.DMaterialWallpaper {
-    palette: Theme.wallpaperPalette()
+    property bool light: Theme.isLightMode
+
+    palette: Theme.wallpaperPalette(light)
 }

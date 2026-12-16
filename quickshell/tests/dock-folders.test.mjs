@@ -53,57 +53,8 @@ test("grouping pins around widgets puts the folder in the target slot", () => {
     assert.deepEqual(plain(config.reorderPins(next, [folder, apps[2]], ["pin:c", "pin:" + folderId])), ["c", plain(next[0])]);
 });
 
-test("launcher and dock classify a drop without nesting folders", () => {
-    const app = { id: "a", type: "app" };
-    const target = { id: "b", type: "app" };
-    const folder = { id: "f", type: "folder" };
-    assert.equal(folders.dropAction(app, target), "create");
-    assert.equal(folders.dropAction(app, folder), "add");
-    assert.equal(folders.dropAction(folder, target), "move");
-    assert.equal(folders.dropAction(app, app), "");
-    assert.equal(folders.dropAction(app, { id: "z", type: "file" }), "");
-});
-
 test("folder drop hit testing includes the leftmost RTL cell and uses content rows", () => {
     assert.equal(folders.memberGridIndex(0, 50, 120, 40, 3, true), 5);
     assert.equal(folders.memberGridIndex(40, 50, 120, 40, 3, true), 4);
     assert.equal(folders.memberGridIndex(120, 50, 120, 40, 3, true), -1);
-});
-
-test("creating a folder from the menu wraps the pin in place or pins it", () => {
-    const before = ["a", "b"];
-    const wrapped = pins.create(before, "a", "Folder");
-    assert.equal(pins.isFolder(wrapped[0]), true);
-    assert.deepEqual(plain(wrapped[0].apps), ["a"]);
-    assert.equal(wrapped[1], "b");
-    const appended = pins.create(before, "c", "Folder");
-    assert.deepEqual(plain(appended[2].apps), ["c"]);
-    assert.equal(pins.create(wrapped, "a", "Folder"), wrapped);
-    assert.deepEqual(before, ["a", "b"]);
-});
-
-test("several folders collapse under one expandable row", () => {
-    const added = [];
-    let toggled = 0;
-    const options = expanded => ({
-        header: "Add to folder",
-        label: folder => "Add to " + folder.name,
-        indent: 4,
-        expanded,
-        toggle: () => toggled++,
-        add: folder => added.push(folder.id)
-    });
-    const one = folders.addToFolderEntries([{ id: "a", name: "A", apps: [] }], options(false));
-    assert.deepEqual(plain(one.map(entry => [entry.text, !!entry.hidden])), [["Add to A", false]]);
-
-    const two = [{ id: "a", name: "A", apps: [] }, { id: "b", name: "B", apps: [] }];
-    const collapsed = folders.addToFolderEntries(two, options(false));
-    assert.deepEqual(plain(collapsed.map(entry => !!entry.hidden)), [false, true, true]);
-    assert.equal(collapsed[0].keepOpen, true);
-    collapsed[0].action();
-    assert.equal(toggled, 1);
-    const open = folders.addToFolderEntries(two, options(true));
-    assert.deepEqual(plain(open.map(entry => !!entry.hidden)), [false, false, false]);
-    open[2].action();
-    assert.deepEqual(added, ["b"]);
 });

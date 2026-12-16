@@ -18,8 +18,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/duxlabs-dev/dux-go/qtbase"
-	"github.com/duxlabs-dev/dux-shell/core/internal/qtbaseembed"
+	"github.com/duxlabs-dev/dux-go/qtruntime"
+	"github.com/duxlabs-dev/dux-shell/core/internal/qtruntimeembed"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/duxlabs-dev/dux-shell/core/internal/autostart"
@@ -238,6 +238,7 @@ func runDoctor(cmd *cobra.Command, args []string) {
 		checkSystemdServices(),
 		checkAutostart(),
 		checkSettingsPortal(),
+		checkSecretService(),
 		checkNiriGlobalShortcuts(),
 		checkEnvironmentVars(),
 		checkFonts(),
@@ -772,14 +773,14 @@ func getDMSShellVersion() (version, path string) {
 }
 
 func getQuickshellVersionInfo(missingFeatures bool) (display string, st status, path, details, semver string) {
-	qsPath, err := qtbaseembed.Resolve()
+	qsPath, err := qtruntimeembed.Resolve()
 	if err != nil {
-		return "Not installed", statusError, "", "Install the dux-qt-base package", ""
+		return "Not installed", statusError, "", "Install the dux-qt-runtime package", ""
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	output, err := qtbase.Command(ctx, "--version").Output()
+	output, err := qtruntime.Command(ctx, "--version").Output()
 	if err != nil {
 		details := "Run 'dms qs --version' to inspect the failure."
 		var exitErr *exec.ExitError
@@ -790,6 +791,14 @@ func getQuickshellVersionInfo(missingFeatures bool) (display string, st status, 
 	}
 
 	fullVersion := strings.TrimSpace(string(output))
+	display, st, path, details, semver = quickshellVersionStatus(fullVersion, missingFeatures, qsPath)
+	if st != statusError && qsPath == qtruntime.Soname && legacyRuntimeOnly() {
+		return display, statusWarn, legacyRuntimeSoname, "Running the pre-rename dux-qt-base, install the dux-qt-runtime package", semver
+	}
+	return display, st, path, details, semver
+}
+
+func quickshellVersionStatus(fullVersion string, missingFeatures bool, qsPath string) (display string, st status, path, details, semver string) {
 	if matches := quickshellVersionRegex().FindStringSubmatch(fullVersion); len(matches) >= 2 {
 		if version.CompareVersions(matches[1], "0.2.0") < 0 {
 			return fmt.Sprintf("%s (needs >= 0.2.0)", fullVersion), statusError, qsPath, "", matches[1]
@@ -803,9 +812,20 @@ func getQuickshellVersionInfo(missingFeatures bool) (display string, st status, 
 	return fullVersion, statusWarn, qsPath, "", ""
 }
 
+const legacyRuntimeSoname = "libdux-qt-base.so.0"
+
+func legacyRuntimeOnly() bool {
+	out, err := exec.Command("/sbin/ldconfig", "-p").Output()
+	if err != nil {
+		return false
+	}
+	libs := string(out)
+	return !strings.Contains(libs, qtruntime.Soname) && strings.Contains(libs, legacyRuntimeSoname)
+}
+
 func quickshellVersionFailureDetails(stderr string) string {
 	if strings.Contains(stderr, "undefined symbol:") && strings.Contains(stderr, "Qt_6_PRIVATE_API") {
-		return "dux-qt-base is incompatible with the installed Qt libraries. Update or rebuild dux-qt-base against the current Qt version."
+		return "dux-qt-runtime is incompatible with the installed Qt libraries. Update or rebuild dux-qt-runtime against the current Qt version."
 	}
 
 	return "Run 'dms qs --version' to inspect the failure."
@@ -1303,7 +1323,7 @@ func detectRunningWM() string {
 func checkQuickshellFeatures() ([]checkResult, bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if err := qtbase.Command(ctx, "--version").Run(); err != nil {
+	if err := qtruntime.Command(ctx, "--version").Run(); err != nil {
 		return nil, false
 	}
 
@@ -1373,7 +1393,7 @@ ShellRoot {
 		return nil, false
 	}
 
-	cmd := qtbase.Command(context.Background(), "-p", testScript)
+	cmd := qtruntime.Command(context.Background(), "-p", testScript)
 	cmd.Env = append(os.Environ(), "NO_COLOR=1")
 	output, _ := cmd.CombinedOutput()
 	outputStr := string(output)
@@ -1980,6 +2000,55 @@ func checkSettingsPortal() []checkResult {
 	return []checkResult{{catServices, "xdg-desktop-portal", statusWarn, "Settings portal unreachable", hint, doctorDocsURL + "#services"}}
 }
 
+func checkSecretService() []checkResult {
+	const name, bus = "Keyring", "org.freedesktop.secrets"
+	url := doctorDocsURL + "#services"
+	result := func(st status, message, details string) []checkResult {
+		return []checkResult{{catServices, name, st, message, details, url}}
+	}
+	unavailable := func(err error) []checkResult {
+		details := ""
+		if doctorVerbose {
+			details = err.Error()
+		}
+		return result(statusWarn, "Secret Service unavailable", details)
+	}
+
+	conn, err := dbus.SessionBus()
+	if err != nil {
+		return result(statusInfo, "Unable to verify", err.Error())
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	var owned bool
+	if err := conn.BusObject().CallWithContext(ctx, "org.freedesktop.DBus.NameHasOwner", 0, bus).Store(&owned); err != nil {
+		return unavailable(err)
+	}
+	if !owned {
+		var activatable []string
+		if err := conn.BusObject().CallWithContext(ctx, "org.freedesktop.DBus.ListActivatableNames", 0).Store(&activatable); err != nil {
+			return unavailable(err)
+		}
+		if slices.Contains(activatable, bus) {
+			return result(statusInfo, "Installed, not running", "D-Bus starts it when an app first uses it.")
+		}
+		return result(statusWarn, "No Secret Service", "Apps cannot save passwords across logins. Install gnome-keyring and run 'systemctl --user enable --now gnome-keyring-daemon.socket', or enable the Secret Service in KWallet or KeePassXC.")
+	}
+
+	var collection dbus.ObjectPath
+	err = conn.Object(bus, "/org/freedesktop/secrets").
+		CallWithContext(ctx, "org.freedesktop.Secret.Service.ReadAlias", dbus.FlagNoAutoStart, "default").
+		Store(&collection)
+	switch {
+	case err != nil:
+		return unavailable(err)
+	case collection == "/":
+		return result(statusWarn, "No default keyring set", "Apps may prompt to create one when they first save a password. Seahorse or your keyring's manager can create it ahead of time.")
+	}
+	return result(statusOK, "Secret Service available", sessionNameOwner(conn, bus))
+}
+
 // niri global shortcuts need xdg-desktop-portal-gnome, niri's GrabAccelerators and a GlobalShortcutsProvider.
 func checkNiriGlobalShortcuts() []checkResult {
 	if os.Getenv("NIRI_SOCKET") == "" {
@@ -2194,7 +2263,7 @@ func printSummary(results []checkResult, qsMissingFeatures bool) {
 
 		if qsMissingFeatures {
 			fmt.Println()
-			fmt.Printf("  %s\n", styles.Subtle.Render("→ Update dux-qt-base for full feature support"))
+			fmt.Printf("  %s\n", styles.Subtle.Render("→ Update dux-qt-runtime for full feature support"))
 		}
 	}
 	fmt.Println()

@@ -16,7 +16,8 @@ Rectangle {
     required property var process
 
     readonly property int pid: process?.pid ?? 0
-    readonly property var live: DgopService.findProcess(pid, process?.memberOf) ?? process
+    // dgop's row of a group's root lacks the members the group adds.
+    readonly property var live: (process?.childCount > 0 ? process : DgopService.findProcess(pid, process?.memberOf)) ?? process
     readonly property string command: live?.command ?? ""
     readonly property string fullCommand: live?.fullCommand || command
     readonly property var desktopEntry: ProcessListMetrics.appEntry(live, [sandbox?.id])
@@ -82,9 +83,9 @@ Rectangle {
 
     signal actionRequested(string action)
 
-    // A member's parent is usually another member of the same merged row.
+    // A member's parent is usually another member of the same merged row. In an app group it can be a member of any row.
     function lookup(ppid) {
-        return ppid > 0 ? DgopService.findProcess(ppid, process?.memberOf) ?? DgopService.findProcess(ppid) ?? null : null;
+        return ppid > 0 ? DgopService.findProcess(ppid, process?.memberOf) ?? DgopService.findProcess(ppid) ?? DgopService.findProcess(ppid, DgopService.allProcesses.find(p => p.children.some(c => c.pid === ppid))?.pid) ?? null : null;
     }
 
     function cell(id) {

@@ -51,21 +51,27 @@ Item {
     readonly property int folderCount: sortedFolders.length
     readonly property bool perMonitor: SessionData.perMonitorWallpaper
     readonly property bool perMode: SessionData.perModeWallpaper
-    readonly property string selectedScreen: SettingsUiState.selectedWallpaperScreen || firstScreenName()
+    readonly property string selectedScreen: SettingsUiState.wallpaperScreenName
     readonly property var selectedDisplay: Quickshell.screens.find(screen => screen.name === selectedScreen) ?? null
     readonly property real displayAspectRatio: selectedDisplay ? selectedDisplay.width / selectedDisplay.height : Art.designWidth / Art.designHeight
     readonly property string currentWallpaper: SessionData.getMonitorWallpaper(selectedScreen)
-    readonly property bool wallpaperIsImage: currentWallpaper !== "" && !currentWallpaper.startsWith("#")
+    readonly property string fillModeName: SessionData.getMonitorWallpaperFillMode(selectedScreen)
     readonly property bool cyclingEnabled: perMonitor ? SessionData.getMonitorCyclingSettings(selectedScreen).enabled : SessionData.wallpaperCyclingEnabled
-    readonly property string listedCurrent: WallpaperLibraryService.listedPath(currentWallpaper)
     readonly property real thumbCellWidth: SettingsMetrics.contentMaxWidth / SettingsMetrics.wallpaperGridColumns
 
-    readonly property var materialTarget: SessionData.materialWallpaperTarget(selectedScreen)
-    readonly property var materialEntry: SessionData.materialWallpaperEntry(materialTarget)
+    property bool editLight: SessionData.isLightMode
+    readonly property bool editingLight: perMode ? editLight : SessionData.isLightMode
+    readonly property string editWallpaper: modeWallpaper(editingLight)
+    readonly property bool wallpaperIsImage: editWallpaper !== "" && !editWallpaper.startsWith("#")
+    readonly property string listedCurrent: WallpaperLibraryService.listedPath(editWallpaper)
+
+    readonly property var editTarget: modeTarget(editingLight)
+    readonly property var materialEntry: SessionData.materialWallpaperEntry(editTarget)
     readonly property string materialPreset: Art.resolvePreset(materialEntry.preset, SessionData.materialWallpaperProfiles)
-    readonly property bool materialWallpaper: currentWallpaper === ""
+    readonly property bool materialWallpaper: editWallpaper === ""
 
     property string pickedSource: ""
+    property bool browseLight: false
     property real suggestionSeed: Math.floor(Math.random() * 4294967296)
     readonly property string source: pickedSource || (materialWallpaper ? "builtin" : "custom")
     readonly property var poolEntries: WallpaperLibraryService.itemsIn(WallpaperLibraryService.items, WallpaperLibraryService.visibleFolders.map(folder => folder.path))
@@ -97,6 +103,7 @@ Item {
 
     function openGrid(path, keyboard) {
         SettingsUiState.selectedWallpaperFolder = path;
+        SettingsUiState.wallpaperEditLight = root.editingLight;
         root.parentModal?.navigateTo("wallpaper_folder", keyboard);
     }
 
@@ -105,9 +112,14 @@ Item {
         WallpaperLibraryService.removeFolder(path);
     }
 
-    function pick(path) {
+    function pick(path, light = root.editingLight) {
         if (path)
-            SessionData.applyWallpaperPick(root.selectedScreen, path);
+            SessionData.applyWallpaperPickForMode(root.selectedScreen, path, light);
+    }
+
+    function editMode(light) {
+        if (root.perMode)
+            root.editLight = light;
     }
 
     function firstScreenName() {
@@ -127,49 +139,45 @@ Item {
         return screen ? SettingsData.getScreenDisplayName(screen) : I18n.tr("No displays");
     }
 
-    // The mode not showing keeps its pick in its own slot, so read that slot directly
     function modeWallpaper(light) {
-        if (light === SessionData.isLightMode)
-            return root.currentWallpaper;
-        if (!root.perMonitor)
-            return light ? SessionData.wallpaperPathLight : SessionData.wallpaperPathDark;
-        return SessionData._findMonitorValue(light ? SessionData.monitorWallpapersLight : SessionData.monitorWallpapersDark, root.selectedScreen) ?? SessionData.wallpaperPath;
+        return SessionData.getMonitorWallpaperForMode(root.selectedScreen, light);
+    }
+
+    function modeTarget(light) {
+        return Object.assign({}, SessionData.materialWallpaperTarget(root.selectedScreen), {
+            "light": light
+        });
     }
 
     function modeMaterial(light) {
-        const target = Object.assign({}, root.materialTarget, {
-            "light": light
-        });
-        return Art.composition(SessionData.materialWallpaperEntry(target), SessionData.materialWallpaperProfiles);
+        return Art.composition(SessionData.materialWallpaperEntry(modeTarget(light)), SessionData.materialWallpaperProfiles);
     }
 
-    // Picks always land on the mode showing, so choosing a mode switches to it
-    function setLightMode(light) {
-        if (light === SessionData.isLightMode)
-            return;
-        Theme.screenTransition();
-        Theme.setLightMode(light);
-    }
-
-    function openWallpaperBrowser() {
+    function openWallpaperBrowser(light) {
+        root.editMode(light);
+        root.browseLight = light;
         wallpaperBrowserLoader.active = true;
         (wallpaperBrowserLoader.item as FileBrowserModal)?.open();
     }
 
-    function pickColor() {
+    function pickColor(light) {
         const picker = PopoutService.colorPickerModal;
         if (!picker)
             return;
-        picker.selectedColor = root.currentWallpaper.startsWith("#") ? root.currentWallpaper : Theme.primary;
+        root.editMode(light);
+        const current = root.modeWallpaper(light);
+        picker.selectedColor = current.startsWith("#") ? current : Theme.primary;
         picker.pickerTitle = I18n.tr("Choose Wallpaper Color", "wallpaper color picker title");
         picker.onColorSelectedCallback = function (color) {
-            root.pick(color.toString());
+            root.pick(color.toString(), light);
         };
         picker.show();
     }
 
-    function clearWallpaper() {
-        SessionData.setMaterialWallpaper(root.materialTarget, root.materialEntry);
+    function clearWallpaper(light) {
+        root.editMode(light);
+        const target = modeTarget(light);
+        SessionData.setMaterialWallpaper(target, SessionData.materialWallpaperEntry(target));
     }
 
     function openLockBrowser() {
@@ -188,7 +196,7 @@ Item {
             ToastService.showError(I18n.tr("Invalid wallpaper layout", "material wallpaper import error"));
             return;
         }
-        SessionData.setMaterialWallpaperPreset(root.materialTarget, id);
+        SessionData.setMaterialWallpaperPreset(root.editTarget, id);
     }
 
     function importLayoutFile(path) {
@@ -199,6 +207,21 @@ Item {
     function openLayoutBrowser() {
         layoutBrowserLoader.active = true;
         (layoutBrowserLoader.item as FileBrowserModal)?.open();
+    }
+
+    function folderIcon(folder, unavailable) {
+        if (unavailable)
+            return "folder_off";
+        if (folder.hidden)
+            return "visibility_off";
+        switch (folder.appearance) {
+        case "light":
+            return "light_mode";
+        case "dark":
+            return "dark_mode";
+        default:
+            return "folder";
+        }
     }
 
     function confirmRemoveProfile(id, label) {
@@ -221,83 +244,80 @@ Item {
         active: root.parentModal?.shouldBeVisible ?? false
     }
 
+    component PreviewCaption: StyledText {
+        anchors.horizontalCenter: parent?.horizontalCenter
+        width: Math.min(implicitWidth, parent?.width ?? implicitWidth)
+        wrapMode: Text.Wrap
+        horizontalAlignment: Text.AlignHCenter
+        font.pixelSize: Theme.fontSizeSmall
+        font.weight: Theme.fontWeightMedium
+        color: Theme.surfaceVariantText
+    }
+
     SettingsPage {
         SettingsCard {
             SettingsRow {
-                body: Row {
+                body: Flow {
                     id: previews
 
-                    readonly property int columns: root.perMode ? 3 : 2
+                    readonly property int columns: root.perMode && width >= SettingsMetrics.previewTileMinWidth * 3 + spacing * 2 ? 3 : 2
                     readonly property real previewWidth: Math.floor((width - spacing * (columns - 1)) / columns)
                     readonly property real previewHeight: Math.round(previewWidth / root.displayAspectRatio)
 
                     width: parent.width
                     spacing: Theme.spacingM
 
-                    Column {
-                        width: previews.width - previews.previewWidth - previews.spacing
-                        spacing: Theme.spacingS
+                    Repeater {
+                        model: root.perMode ? [true, false] : [SessionData.isLightMode]
 
-                        Row {
-                            spacing: previews.spacing
+                        Column {
+                            id: modePreview
 
-                            Repeater {
-                                model: root.perMode ? [true, false] : [SessionData.isLightMode]
+                            required property bool modelData
+                            readonly property bool editing: root.perMode && root.editingLight === modelData
 
-                                // Acting on the other mode's preview switches to that mode first, so the pick lands there.
-                                SettingsWallpaperThumb {
-                                    required property bool modelData
+                            width: previews.previewWidth
+                            spacing: Theme.spacingS
 
-                                    width: previews.previewWidth
-                                    height: previews.previewHeight
+                            SettingsWallpaperThumb {
+                                width: parent.width
+                                height: previews.previewHeight
+                                radius: Theme.cornerRadiusL
+                                showMaterial: true
+                                path: root.modeWallpaper(modePreview.modelData)
+                                materialComposition: root.modeMaterial(modePreview.modelData)
+                                materialLight: modePreview.modelData
+                                fillModeName: root.fillModeName
+                                onBrowse: root.openWallpaperBrowser(modePreview.modelData)
+                                onPickColor: root.pickColor(modePreview.modelData)
+                                onClear: root.clearWallpaper(modePreview.modelData)
+
+                                StyledRect {
+                                    anchors.fill: parent
+                                    visible: modePreview.editing
                                     radius: Theme.cornerRadiusL
-                                    showMaterial: true
-                                    path: root.modeWallpaper(modelData)
-                                    materialComposition: root.modeMaterial(modelData)
-                                    onBrowse: {
-                                        root.setLightMode(modelData);
-                                        root.openWallpaperBrowser();
-                                    }
-                                    onPickColor: {
-                                        root.setLightMode(modelData);
-                                        root.pickColor();
-                                    }
-                                    onClear: {
-                                        root.setLightMode(modelData);
-                                        root.clearWallpaper();
-                                    }
+                                    border.width: Theme.outlineWidthFocused
+                                    border.color: Theme.primary
                                 }
                             }
-                        }
 
-                        SettingsLabeledSegments {
-                            visible: root.perMode
-                            width: parent.width
-                            options: [
-                                {
-                                    "value": "light",
-                                    "text": I18n.tr("Light", "adjective, light color mode, opposite of dark"),
-                                    "icon": "light_mode"
-                                },
-                                {
-                                    "value": "dark",
-                                    "text": I18n.tr("Dark", "adjective, dark color mode, opposite of light"),
-                                    "icon": "dark_mode"
-                                }
-                            ]
-                            currentValue: SessionData.isLightMode ? "light" : "dark"
-                            onSelected: value => root.setLightMode(value === "light")
-                        }
+                            DButton {
+                                visible: root.perMode
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                maximumWidth: parent.width
+                                wrapText: true
+                                variant: modePreview.editing ? "tonal" : "text"
+                                iconName: modePreview.modelData ? "light_mode" : "dark_mode"
+                                text: modePreview.modelData ? I18n.tr("Light", "adjective, light color mode, opposite of dark") : I18n.tr("Dark", "adjective, dark color mode, opposite of light")
+                                Accessible.role: Accessible.RadioButton
+                                Accessible.checked: modePreview.editing
+                                onClicked: root.editMode(modePreview.modelData)
+                            }
 
-                        StyledText {
-                            visible: !root.perMode
-                            width: parent.width
-                            text: I18n.tr("Home screen", "wallpaper settings preview caption for the desktop wallpaper")
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideRight
-                            font.pixelSize: Theme.fontSizeSmall
-                            font.weight: Theme.fontWeightMedium
-                            color: Theme.surfaceVariantText
+                            PreviewCaption {
+                                visible: !root.perMode
+                                text: I18n.tr("Desktop")
+                            }
                         }
                     }
 
@@ -314,31 +334,35 @@ Item {
                             interactive: true
                             onOpenSettings: root.openLockBackground(false)
                             onBrowse: root.openLockBrowser()
-                            onClear: SettingsData.set("lockScreenWallpaperPath", "")
                         }
 
-                        StyledText {
-                            width: parent.width
+                        PreviewCaption {
                             text: I18n.tr("Lock screen")
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideRight
-                            font.pixelSize: Theme.fontSizeSmall
-                            font.weight: Theme.fontWeightMedium
-                            color: Theme.surfaceVariantText
+                        }
+
+                        DButton {
+                            visible: SettingsData.lockScreenWallpaperPath !== ""
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            maximumWidth: parent.width
+                            wrapText: true
+                            variant: "tonal"
+                            iconName: "sync"
+                            text: I18n.tr("Use desktop wallpaper")
+                            onClicked: SettingsData.set("lockScreenWallpaperPath", "")
                         }
                     }
                 }
             }
         }
 
-        Item {
+        Flow {
             id: sourceTabs
 
             readonly property var options: [
                 {
                     "value": "builtin",
-                    "text": I18n.tr("Built-in", "wallpaper source tab, shape wallpapers painted from the theme colors"),
-                    "icon": "auto_awesome"
+                    "text": I18n.tr("Material", "wallpaper type"),
+                    "icon": "interests"
                 },
                 {
                     "value": "custom",
@@ -346,16 +370,17 @@ Item {
                     "icon": "photo_library"
                 }
             ]
+            readonly property real inlinePickerWidth: width - sourceButtons.width - spacing
+            readonly property bool pickerInline: inlinePickerWidth >= SettingsMetrics.fieldWidthL
 
             width: parent?.width ?? 0
-            height: Math.max(sourceButtons.height, displayPicker.visible ? displayPicker.height : 0)
+            spacing: Theme.spacingS
             LayoutMirroring.enabled: I18n.isRtl
             LayoutMirroring.childrenInherit: true
 
             Row {
                 id: sourceButtons
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
+                height: sourceTabs.pickerInline && displayPicker.visible ? Math.max(implicitHeight, displayPicker.height) : implicitHeight
                 spacing: Theme.spacingS
 
                 Repeater {
@@ -367,6 +392,7 @@ Item {
                         required property int index
                         readonly property bool current: root.source === modelData.value
 
+                        anchors.verticalCenter: parent?.verticalCenter
                         variant: current ? "tonal" : "outlined"
                         buttonHeight: Theme.buttonHeightS
                         iconName: modelData.icon
@@ -388,10 +414,7 @@ Item {
                 tags: ["monitor", "display", "screen"]
                 settingKey: "selectedMonitor"
                 visible: root.perMonitor && Quickshell.screens.length > 1
-                anchors.left: sourceButtons.right
-                anchors.leftMargin: Theme.spacingS
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
+                width: sourceTabs.pickerInline ? sourceTabs.inlinePickerWidth : sourceTabs.width
                 text: I18n.tr("Display")
                 title: ""
                 paintBackground: false
@@ -410,7 +433,10 @@ Item {
 
             SettingsCard {
                 SettingsRow {
-                    subtitle: I18n.tr("Shapes are painted from your theme colors", "built-in wallpapers description")
+                    title: I18n.tr("Style")
+                    subtitle: I18n.tr("Shapes use the %1 theme's colors", "Material seed card status, %1 is a theme name").arg(Theme.currentThemeLabel)
+                    modified: root.materialWallpaper && root.materialPreset !== Art.defaultPreset
+                    onResetRequested: SessionData.setMaterialWallpaperPreset(root.editTarget, Art.defaultPreset)
 
                     DButton {
                         visible: Art.hiddenBuiltins(SessionData.materialWallpaperProfiles).length > 0
@@ -439,8 +465,9 @@ Item {
                         preset: root.materialWallpaper ? root.materialPreset : ""
                         seed: root.materialEntry.seed
                         aspectRatio: root.displayAspectRatio
+                        light: root.editingLight
                         showImport: false
-                        onSelected: preset => SessionData.setMaterialWallpaperPreset(root.materialTarget, preset)
+                        onSelected: preset => SessionData.setMaterialWallpaperPreset(root.editTarget, preset)
                         onRemoveRequested: (preset, label) => root.confirmRemoveProfile(preset, label)
                         onImportRequested: root.openLayoutBrowser()
                     }
@@ -463,7 +490,7 @@ Item {
                     visible: pool.suggested > 0
                     iconName: "shuffle"
                     iconSize: Theme.iconSizeSmall
-                    tooltipText: I18n.tr("Shuffle")
+                    Accessible.name: I18n.tr("Shuffle")
                     onClicked: root.suggestionSeed = Math.floor(Math.random() * 4294967296)
                 }
 
@@ -579,7 +606,7 @@ Item {
                         title: name
                         subtitle: unavailable ? I18n.tr("%1 not available", "%1 is a folder name").arg(name) : folder.path
                         subtitleColor: unavailable ? Theme.warning : supportingContentColor
-                        iconName: unavailable ? "folder_off" : folder.hidden ? "visibility_off" : folder.appearance === "light" ? "light_mode" : folder.appearance === "dark" ? "dark_mode" : "folder"
+                        iconName: root.folderIcon(folder, unavailable)
                         open: root.openFolder === folder.path
                         onToggled: root.openFolder = open ? "" : folder.path
 
@@ -745,7 +772,7 @@ Item {
                     text: I18n.tr("Fill mode")
                     description: driverMismatch ? I18n.tr("Requires restart") : ""
                     visible: root.wallpaperIsImage
-                    dropdownWidth: 190
+                    dropdownWidth: SettingsMetrics.fieldWidthM
                     options: fillModeLabels
                     optionIcons: ["aspect_ratio", "fit_screen", "zoom_out_map", "swipe", "grid_view", "view_agenda", "view_column", "padding"]
                     currentValue: {
@@ -772,7 +799,7 @@ Item {
                     resetKeys: ["wallpaperBackgroundColorMode", "wallpaperBackgroundCustomColor"]
                     text: I18n.tr("Background color")
                     visible: root.wallpaperIsImage
-                    dropdownWidth: 220
+                    dropdownWidth: SettingsMetrics.fieldWidthM
                     options: [
                         {
                             "value": "black",
@@ -1028,9 +1055,9 @@ Item {
             browserTitle: I18n.tr("Select Wallpaper", "wallpaper file browser title")
             bucket: "wallpaper"
             showHiddenFiles: true
-            startPath: root.currentWallpaper
+            startPath: root.modeWallpaper(root.browseLight)
             filters: WallpaperFormats.nameFilters(true)
-            onAccepted: paths => root.pick(paths[0])
+            onAccepted: paths => root.pick(paths[0], root.browseLight)
         }
     }
 
@@ -1044,7 +1071,7 @@ Item {
             bucket: "wallpaper"
             showHiddenFiles: true
             startPath: SettingsData.lockScreenWallpaperPath || Theme.wallpaperPath
-            filters: ["*.jpg", "*.jpeg", "*.png", "*.bmp", "*.gif", "*.webp", "*.jxl", "*.avif", "*.heif", "*.svg"]
+            filters: WallpaperFormats.nameFilters(false)
             onAccepted: paths => SettingsData.set("lockScreenWallpaperPath", paths[0])
         }
     }

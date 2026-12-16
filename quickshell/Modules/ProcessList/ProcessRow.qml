@@ -65,7 +65,7 @@ DListItem {
         details.keepAlive = true;
         Qt.callLater(details.release);
     }
-    Accessible.name: paused ? command + ", " + I18n.tr("Paused", "process state: stopped by the user") : command
+    Accessible.name: paused ? nameText.text + ", " + I18n.tr("Paused", "process state: stopped by the user") : nameText.text
     Accessible.description: fullCommand
 
     Rectangle {

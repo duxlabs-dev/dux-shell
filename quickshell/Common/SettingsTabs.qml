@@ -47,7 +47,7 @@ Singleton {
                 {
                     "id": "wallpaper_folders",
                     "hidden": true,
-                    "text": I18n.tr("Wallpaper settings", "button opening the wallpaper folders and gallery page"),
+                    "text": I18n.tr("Wallpapers", "wallpaper folders settings tab"),
                     "icon": "wallpaper",
                     "tabIndex": 71,
                     "hint": I18n.tr("Folders", "wallpaper folders settings tab hint")
@@ -63,14 +63,14 @@ Singleton {
                 {
                     "id": "theme_icons",
                     "hidden": true,
-                    "text": I18n.tr("Icon theme", "settings page for the icon theme and icon options"),
+                    "text": I18n.tr("Icons", "settings page for the icon theme and icon options"),
                     "icon": "folder",
                     "tabIndex": 94
                 },
                 {
                     "id": "theme_cursor",
                     "hidden": true,
-                    "text": I18n.tr("Cursor theme", "settings page for the mouse cursor theme and cursor options"),
+                    "text": I18n.tr("Cursor", "settings page for the mouse cursor theme and cursor options"),
                     "icon": "mouse",
                     "tabIndex": 95
                 },
@@ -78,7 +78,7 @@ Singleton {
                     "id": "theme_fonts",
                     "hidden": true,
                     "aliases": ["fonts", "typography"],
-                    "text": I18n.tr("Fonts", "settings page for font families, weight and scale"),
+                    "text": I18n.tr("Typography", "settings page for font families, weight and scale"),
                     "icon": "text_fields",
                     "tabIndex": 96
                 },

@@ -1,8 +1,8 @@
 import QtQuick
+import QtQuick.Layouts
 import qs.Common
 import qs.Services
 import qs.Widgets
-import qs.Modules.ControlCenter
 import qs.Modules.ControlCenter.Details
 
 DPopout {
@@ -39,7 +39,7 @@ DPopout {
         Rectangle {
             id: content
 
-            implicitHeight: contentColumn.height + PopoutMetrics.contentPadding * 2
+            implicitHeight: contentColumn.implicitHeight + PopoutMetrics.contentPadding * 2
             color: "transparent"
             focus: true
 
@@ -50,26 +50,23 @@ DPopout {
                 }
             }
 
-            Column {
+            ColumnLayout {
                 id: contentColumn
 
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
+                anchors.fill: parent
                 anchors.margins: PopoutMetrics.contentPadding
                 spacing: PopoutMetrics.contentGap
 
                 Item {
                     id: actionsSlot
-                    anchors.right: parent.right
-                    width: childrenRect.width
-                    height: childrenRect.height
+                    Layout.alignment: Qt.AlignRight
+                    implicitWidth: childrenRect.width
+                    implicitHeight: childrenRect.height
                 }
 
                 VpnDetailContent {
-                    id: vpnContent
-                    width: parent.width
-                    listHeight: CcMetrics.vpnPopoutListHeight
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
                     parentPopout: root
 
                     Component.onCompleted: headerActions.parent = actionsSlot

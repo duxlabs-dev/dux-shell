@@ -300,7 +300,6 @@ Singleton {
         const maxItems = limit > 0 ? limit : 20;
         if (!_launcherCacheValid || _launcherCachedQuery !== trimmed) {
             requestLauncherSearch(trimmed, maxItems);
-            return [];
         }
         return _launcherCachedEntries.slice(0, maxItems);
     }

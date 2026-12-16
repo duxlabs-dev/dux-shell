@@ -1710,6 +1710,8 @@ func (s *Server) Serve(printDocs bool) error {
 	go func() {
 		if err := InitializeClipboardManager(); err != nil {
 			log.Warnf("Clipboard manager unavailable: %v", err)
+		} else {
+			notifyCapabilityChange()
 		}
 		if wlContext != nil {
 			wlContext.Start()

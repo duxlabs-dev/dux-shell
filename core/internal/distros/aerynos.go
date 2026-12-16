@@ -66,7 +66,7 @@ func (a *AerynOSDistribution) DetectDependenciesWithTerminal(ctx context.Context
 		a.detectSpecificTerminal(terminal),
 		a.detectGit(),
 		compositor,
-		a.detectDuxQtBase(),
+		a.detectDuxQtRuntime(),
 		a.detectPackage("xdg-desktop-portal-gtk", "Desktop integration portal for GTK", has("xdg-desktop-portal-gtk")),
 		a.detectPackage("accountsservice", "D-Bus interface for user account query and manipulation", has("accountsservice")),
 	}
@@ -151,7 +151,7 @@ func (a *AerynOSDistribution) GetPackageMappingWithVariants(wm deps.WindowManage
 		"xdg-desktop-portal-gtk": system("xdg-desktop-portal-gtk"),
 		"accountsservice":        system("accountsservice"),
 		"dms (Dux Shell)":        system("dux-shell"),
-		"dux-qt-base":            system("dux-qt-base"),
+		"dux-qt-runtime":         system("dux-qt-base"),
 		"matugen":                system("matugen"),
 		"dux-search":             system("dux-search"),
 		"dux-calendar":           system("dux-calendar"),

@@ -1551,7 +1551,10 @@ Item {
                 }
                 enabled: root.animationsEnabled && !(root.connected && root._fluidMotionActive)
                 reducedMotion: root.animationDuration <= 0
-                positionEpsilon: root._standardMotion ? 0.001 : Math.max(0.001, 0.25 / root.dpr / contentContainer.morphTravelPx)
+                positionEpsilon: {
+                    const span = root.dpr * contentContainer.morphTravelPx;
+                    return span > 0 && span < Infinity ? Math.max(0.001, 0.25 / span) : 0.001;
+                }
                 velocityEpsilon: positionEpsilon * damping / Math.max(0.001, 2 * mass)
                 stiffness: root._geometrySpringParams.stiffness
                 damping: root._geometrySpringParams.damping

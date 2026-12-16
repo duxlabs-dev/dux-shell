@@ -510,11 +510,13 @@ BasePill {
 
     function menuAnchorFor(item) {
         const anchor = root.contextMenuAnchor();
-        const center = item.mapToGlobal(item.width / 2, item.height / 2);
+        if (BarWidgetService.registrationForItem(root)?.context?.owner?.overflowAnchor)
+            return anchor;
+        const center = root.screenPoint(item, item.width / 2, item.height / 2);
         if (anchor.isVertical)
-            anchor.y = center.y - (anchor.screen.y || 0) + root.minTooltipY;
+            anchor.y = center.y;
         else
-            anchor.x = center.x - (anchor.screen.x || 0);
+            anchor.x = center.x;
         return anchor;
     }
 

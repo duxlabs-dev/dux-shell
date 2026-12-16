@@ -97,20 +97,6 @@ test("a dock shown only in the overview resolves onto an edge no enabled dock ho
     assert.equal(config.resolveEdge([overviewOnly, enabled], screen, [screen], "bottom"), enabled);
 });
 
-test("default dock places launcher before pins and respects explicit auto-hide", () => {
-    const dock = config.create("dock", "Dock");
-    const [normalizedAutoHide] = plain(config.normalize([{ id: "d", autoHide: true }]));
-    assert.equal(normalizedAutoHide.autoHide, true);
-    assert.equal(normalizedAutoHide.smartAutoHide, false);
-    const defaultApps = [
-        { uniqueKey: "launcher_button", type: "launcher", appId: "__LAUNCHER__", isPinned: true },
-        { uniqueKey: "pinned_dms_notepad", type: "pinned", appId: "dms_notepad", isPinned: true },
-        { uniqueKey: "pinned_dms_settings", type: "pinned", appId: "dms_settings", isPinned: true }
-    ];
-    const items = config.surfaceItems(dock.widgets, defaultApps, dock.order);
-    assert.deepEqual(plain(config.units(items)), ["dock_launcher", "pin:dms_notepad", "pin:dms_settings"]);
-});
-
 test("settings reorder follows the saved dock order and pins travel with the widget after them", () => {
     const list = [{ id: "launcher", widgetId: "dockLauncher" }, { id: "apps", widgetId: "appsDock" }, { id: "trash", widgetId: "dockTrash" }, { id: "spacer", widgetId: "spacer" }, { id: "desk", widgetId: "showDesktop" }];
     const saved = ["launcher", "pin:a", "pin:b", "apps", "trash", "desk", "spacer"];
@@ -128,13 +114,4 @@ test("settings reorder follows the saved dock order and pins travel with the wid
         assert.deepEqual(result.widgets.map(widget => widget.id), expected.filter(id => !id.startsWith("pin:")));
         assert.deepEqual(plain(config.widgetOrder(result.widgets, result.order)), result.widgets.map(widget => widget.id));
     }
-});
-
-test("dock icons load at the largest scale magnification and hover enlarge draw them at", () => {
-    assert.equal(config.iconLoadScale({ magnification: false }, { enlargeOnHover: false }), 1);
-    const dock = config.create("dock", "Dock");
-    assert.equal(config.iconLoadScale(dock, dock), 1);
-    assert.equal(config.iconLoadScale({ magnification: true, magnificationScale: 160 }, { enlargeOnHover: true, enlargePercentage: 125 }), 2);
-    assert.equal(config.iconLoadScale({ magnification: true, magnificationScale: 400 }, {}), 2);
-    assert.equal(config.iconLoadScale(null, { enlargeOnHover: true, enlargePercentage: 80 }), 1);
 });

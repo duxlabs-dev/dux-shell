@@ -818,9 +818,26 @@ FocusScope {
             Item {
                 id: dialogLayer
 
+                readonly property bool showing: {
+                    for (const child of visibleChildren) {
+                        const dialog = child.item ?? child;
+                        if (dialog.visible && (dialog.active ?? true) && dialog.Accessible.role === Accessible.Dialog)
+                            return true;
+                    }
+                    return false;
+                }
+
                 parent: root.dialogHost ?? host
                 anchors.fill: parent
                 visible: host.pageActive
+            }
+
+            // The page's Flickable steals drags that start on a dialog over it, a sheet's drag handle included
+            Binding {
+                target: host.scroller
+                property: "interactive"
+                value: false
+                when: dialogLayer.showing
             }
 
             onPageActiveChanged: {

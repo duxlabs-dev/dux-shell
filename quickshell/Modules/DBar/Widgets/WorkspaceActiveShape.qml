@@ -56,7 +56,7 @@ Item {
         if (!target)
             return;
         const arriving = target.indicatorSlot;
-        if (goal && arriving === slot && goal.indicatorShaped && target.indicatorShaped) {
+        if (goal && !goal.isLeaving && arriving === slot && goal.indicatorShaped && target.indicatorShaped) {
             goal = target;
             return;
         }

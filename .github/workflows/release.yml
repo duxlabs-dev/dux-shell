@@ -556,6 +556,7 @@ jobs:
           - dux-search
           - dux-greeter
           - dux-files
+          - dux-edit
     steps:
       - name: Create GitHub App token
         id: app_token

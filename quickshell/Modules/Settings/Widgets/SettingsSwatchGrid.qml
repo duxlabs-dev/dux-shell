@@ -162,7 +162,7 @@ Flow {
                 iconName: "delete"
                 iconColor: Theme.error
                 backgroundColor: SettingsMetrics.controlSurface
-                tooltipText: I18n.tr("Delete")
+                Accessible.name: I18n.tr("Delete")
                 onClicked: root.deleteRequested(tile.modelData.value)
             }
 

@@ -19,6 +19,7 @@ Singleton {
     property var results: []
     property string targetSection: ""
     property string highlightSection: ""
+    property bool _highlightTarget: false
     property var registeredCards: ({})
     property var settingsIndex: []
     property bool indexLoaded: false
@@ -362,8 +363,9 @@ Singleton {
         registeredCards = cards;
     }
 
-    function navigateToSection(section) {
+    function navigateToSection(section, highlight = false) {
         targetSection = _entryLevel(section) > 0 ? "" : section;
+        _highlightTarget = highlight;
         _scrollPass = 0;
         _stablePasses = 0;
         _lastGeometry = "";
@@ -411,8 +413,10 @@ Singleton {
         flickable.contentY = targetY;
         _appliedY = flickable.contentY;
 
-        highlightSection = targetSection;
-        highlightTimer.restart();
+        if (_highlightTarget) {
+            highlightSection = targetSection;
+            highlightTimer.restart();
+        }
         const geometry = mapped.y + ":" + flickable.contentHeight;
         _stablePasses = geometry === _lastGeometry ? _stablePasses + 1 : 0;
         _lastGeometry = geometry;

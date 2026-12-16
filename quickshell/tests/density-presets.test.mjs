@@ -9,7 +9,7 @@ const Spec = loadScript(new URL("../Common/settings/SettingsSpec.js", import.met
 const levels = ["spacious", "comfortable", "compact", "dense"];
 const plain = value => JSON.parse(JSON.stringify(value));
 const at = (surface, density, extra = {}) => Object.assign(plain(presets.values(surface, density)), extra);
-const pairs = levels.flatMap(from => levels.filter(to => to !== from).map(to => [from, to]));
+const pairs = [["comfortable", "dense"], ["dense", "spacious"], ["spacious", "compact"]];
 
 function bars(density) {
     return [

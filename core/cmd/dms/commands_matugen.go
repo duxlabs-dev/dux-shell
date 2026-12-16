@@ -100,6 +100,8 @@ func init() {
 		cmd.Flags().Bool("run-user-templates", true, "Run user matugen templates")
 		cmd.Flags().String("stock-colors", "", "Stock theme colors JSON")
 		cmd.Flags().Bool("sync-mode-with-portal", false, "Sync color scheme with GNOME portal")
+		cmd.Flags().Bool("chromium-policy", false, "Set the theme color in Chromium-family browsers through a managed policy (asks for admin rights through pkexec)")
+		cmd.Flags().Bool("browser-profiles", false, "Wire the generated CSS into Zen and Material Fox profiles of Firefox-family browsers")
 		cmd.Flags().Bool("terminals-always-dark", false, "Force terminal themes to dark variant")
 		cmd.Flags().Int("terminal-opacity", 0, "Terminal background opacity percent, 1-99 (0 or 100 leaves the terminal's own setting)")
 		cmd.Flags().String("terminal-palette", "", "Terminal palette: default, low, medium or high")
@@ -123,6 +125,7 @@ func init() {
 		cmd.Flags().String("source-mode", "", "Source color selection: dominant, colorful, darkness, lightness, saturation, less-saturation, value")
 		cmd.Flags().String("seed-color", "", "Hex color to build the palette from instead of extracting one from the wallpaper")
 		cmd.Flags().String("spec", "", "Material color spec: 2021 (matugen native, default), 2025 (Material 3 Expressive) or dms (2025 accents on neutral surfaces)")
+		cmd.Flags().String("surface-tint", "", "With --spec dms, how much of the palette's hue surfaces take: off, low, default or high")
 	}
 
 	matugenQueueCmd.Flags().Bool("wait", true, "Wait for completion")
@@ -166,6 +169,8 @@ func buildMatugenOptions(cmd *cobra.Command) matugen.Options {
 	runUserTemplates, _ := cmd.Flags().GetBool("run-user-templates")
 	stockColors, _ := cmd.Flags().GetString("stock-colors")
 	syncModeWithPortal, _ := cmd.Flags().GetBool("sync-mode-with-portal")
+	chromiumPolicy, _ := cmd.Flags().GetBool("chromium-policy")
+	browserProfiles, _ := cmd.Flags().GetBool("browser-profiles")
 	terminalsAlwaysDark, _ := cmd.Flags().GetBool("terminals-always-dark")
 	terminalOpacity, _ := cmd.Flags().GetInt("terminal-opacity")
 	terminalPalette, _ := cmd.Flags().GetString("terminal-palette")
@@ -189,6 +194,7 @@ func buildMatugenOptions(cmd *cobra.Command) matugen.Options {
 	sourceMode, _ := cmd.Flags().GetString("source-mode")
 	seedColor, _ := cmd.Flags().GetString("seed-color")
 	spec, _ := cmd.Flags().GetString("spec")
+	surfaceTint, _ := cmd.Flags().GetString("surface-tint")
 
 	return matugen.Options{
 		StateDir:            stateDir,
@@ -203,6 +209,8 @@ func buildMatugenOptions(cmd *cobra.Command) matugen.Options {
 		RunUserTemplates:    runUserTemplates,
 		StockColors:         stockColors,
 		SyncModeWithPortal:  syncModeWithPortal,
+		ChromiumPolicy:      chromiumPolicy,
+		BrowserProfiles:     browserProfiles,
 		TerminalsAlwaysDark: terminalsAlwaysDark,
 		TerminalOpacity:     terminalOpacity,
 		TerminalPalette:     terminalPalette,
@@ -225,6 +233,7 @@ func buildMatugenOptions(cmd *cobra.Command) matugen.Options {
 		SourceMode:          sourceMode,
 		SeedColor:           seedColor,
 		Spec:                spec,
+		SurfaceTint:         surfaceTint,
 	}
 }
 
@@ -259,6 +268,8 @@ func runMatugenQueue(cmd *cobra.Command, args []string) {
 			"runUserTemplates":    opts.RunUserTemplates,
 			"stockColors":         opts.StockColors,
 			"syncModeWithPortal":  opts.SyncModeWithPortal,
+			"chromiumPolicy":      opts.ChromiumPolicy,
+			"browserProfiles":     opts.BrowserProfiles,
 			"terminalsAlwaysDark": opts.TerminalsAlwaysDark,
 			"terminalOpacity":     opts.TerminalOpacity,
 			"terminalPalette":     opts.TerminalPalette,
@@ -282,6 +293,7 @@ func runMatugenQueue(cmd *cobra.Command, args []string) {
 			"sourceMode":          opts.SourceMode,
 			"seedColor":           opts.SeedColor,
 			"spec":                opts.Spec,
+			"surfaceTint":         opts.SurfaceTint,
 			"wait":                wait,
 		},
 	}

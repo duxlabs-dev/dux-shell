@@ -79,7 +79,7 @@ BasePill {
         }
         if (!trayItem.hasMenu)
             return;
-        root.showForTrayItem(trayItem, anchorItem, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
+        root.toggleForTrayItem(trayItem, anchorItem, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
     }
 
     Connections {
@@ -103,11 +103,11 @@ BasePill {
             return;
         }
         if (!trayItem.hasMenu) {
-            const gp = areaItem.mapToGlobal(mouse.x, mouse.y);
-            root.callContextMenuFallback(trayItem.id, Math.round(gp.x), Math.round(gp.y));
+            const gp = root.globalPoint(areaItem, mouse.x, mouse.y);
+            root.callContextMenuFallback(trayItem.id, gp.x, gp.y);
             return;
         }
-        root.showForTrayItem(trayItem, anchorItem, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
+        root.toggleForTrayItem(trayItem, anchorItem, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
     }
 
     function toggleIconName() {
@@ -120,6 +120,11 @@ BasePill {
         }
 
         return root.menuOpen != (root.section === "right") ? "keyboard_arrow_left" : "keyboard_arrow_right";
+    }
+
+    function globalPoint(item, x, y) {
+        const point = root.screenPoint(item, x, y);
+        return Qt.point(Math.round(point.x + (root.parentScreen?.x ?? 0)), Math.round(point.y + (root.parentScreen?.y ?? 0)));
     }
 
     function callContextMenuFallback(trayItemId, globalX, globalY) {
@@ -826,7 +831,7 @@ BasePill {
                         return;
                     if (root.useOverflowPopup)
                         root.menuOpen = false;
-                    root.showForTrayItem(delegateRoot.trayItem, visualContent, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
+                    root.toggleForTrayItem(delegateRoot.trayItem, visualContent, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
                 }
 
                 onPositionChanged: mouse => {
@@ -848,13 +853,13 @@ BasePill {
                     if (mouse.button !== Qt.RightButton)
                         return;
                     if (!delegateRoot.trayItem?.hasMenu) {
-                        const gp = trayItemArea.mapToGlobal(mouse.x, mouse.y);
-                        root.callContextMenuFallback(delegateRoot.trayItem.id, Math.round(gp.x), Math.round(gp.y));
+                        const gp = root.globalPoint(trayItemArea, mouse.x, mouse.y);
+                        root.callContextMenuFallback(delegateRoot.trayItem.id, gp.x, gp.y);
                         return;
                     }
                     if (root.useOverflowPopup)
                         root.menuOpen = false;
-                    root.showForTrayItem(delegateRoot.trayItem, visualContent, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
+                    root.toggleForTrayItem(delegateRoot.trayItem, visualContent, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
                 }
             }
         }
@@ -1071,6 +1076,8 @@ BasePill {
                     trayItem: trayMenuState.trayItem
                     menuHandle: trayMenuState.menuHandle
                     anchorWindow: root.trayMenuPopoutRef?.contentWindow ?? null
+                    containerRadius: Theme.windowRadius
+                    inset: BarMetrics.menuPadding
                     bar: root
                     onCloseRequested: trayMenuState.close()
                     onActionTriggered: pendingActionCloseTimer.restart()
@@ -1079,15 +1086,10 @@ BasePill {
         }
     }
 
-    function showForTrayItemAtGlobalPoint(item, gx, gy, triggerWidth, screen, atBottom, vertical, axisObj, byHover) {
+    function showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover) {
         if (!screen)
             return;
 
-        const point = Qt.point(gx - (screen.x || 0), gy - (screen.y || 0));
-        showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover);
-    }
-
-    function showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover) {
         trayMenuState.close();
 
         const barPosition = (axisObj?.edge === "left") ? 2 : ((axisObj?.edge === "right") ? 3 : ((axisObj?.edge === "top") ? 0 : 1));
@@ -1128,6 +1130,14 @@ BasePill {
         const point = anchor ? (surface?.screenPoint(anchor, 0, anchorY) ?? anchor.mapToItem(null, 0, anchorY)) : Qt.point(0, 0);
         const triggerWidth = anchor ? anchor.width : root.width;
         showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover);
+    }
+
+    function toggleForTrayItem(item, anchor, screen, atBottom, vertical, axisObj) {
+        if (trayMenuState.showMenu && trayMenuState.trayItem === item && !trayMenuState.openedByHover) {
+            trayMenuState.close();
+            return;
+        }
+        showForTrayItem(item, anchor, screen, atBottom, vertical, axisObj);
     }
 
     function _trayLayoutRoot() {

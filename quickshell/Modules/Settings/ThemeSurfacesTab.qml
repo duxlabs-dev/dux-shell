@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
+import qs.DCommon.Settings as DSettings
 import qs.Modules.Settings.Widgets
 
 Column {
@@ -452,31 +453,32 @@ Column {
         SettingsCard {
             tab: "theme"
             tags: ["settings", "window", "layout", "title", "header", "handle", "grip", "hidden", "sidebar"]
-            title: I18n.tr("Settings window", "settings card title, options for the Settings window itself")
+            title: I18n.tr("Settings")
             settingKey: "settingsWindow"
+
+            SettingsToggleRow {
+                tab: "theme"
+                tags: ["settings", "floating", "window", "title", "bar", "header", "csd", "ssd", "decoration", "compositor", "kwin", "controls"]
+                settingKey: "floatingWindowTitleBars"
+                text: I18n.tr("Title bars")
+                description: I18n.tr("Off lets the compositor decorate DMS windows. Open windows update when reopened.", "theme floating windows section, title bars toggle description")
+                checked: SettingsData.floatingWindowTitleBars
+                onToggled: checked => SettingsData.set("floatingWindowTitleBars", checked)
+            }
 
             SettingsRow {
                 tab: "theme"
                 tags: ["settings", "window", "layout", "title", "header", "buttons", "integrated", "handle", "grip", "drag", "hidden", "escape", "maximize", "close"]
                 settingKey: "settingsWindowLayout"
                 title: I18n.tr("Layout", "noun, settings section title for arrangement options")
-                subtitle: SettingsData.floatingWindowTitleBars ? "" : I18n.tr("Unavailable while compositor title bars are on", "settings window layout picker, disabled reason")
-                enabled: SettingsData.floatingWindowTitleBars
+                visible: SettingsData.floatingWindowTitleBars
 
-                body: SettingsWindowLayoutPicker {
-                    currentValue: SettingsData.settingsWindowLayout
-                    onSelected: value => SettingsData.set("settingsWindowLayout", value)
+                body: DSettings.SettingsWindowLayoutPicker {
+                    value: SettingsData.settingsWindowLayout
+                    sidebarColor: SettingsMetrics.windowSidebarColor
+                    paneColor: SettingsMetrics.windowPaneColor
+                    onChosen: value => SettingsData.set("settingsWindowLayout", value)
                 }
-            }
-
-            SettingsToggleRow {
-                tab: "theme"
-                tags: ["settings", "floating", "window", "title", "bar", "header", "csd", "ssd", "decoration", "compositor", "kwin", "controls"]
-                settingKey: "floatingWindowTitleBars"
-                text: I18n.tr("Compositor title bars", "toggle: the compositor decorates DMS windows instead of DMS")
-                description: I18n.tr("Applies to all DMS windows once reopened", "compositor title bars toggle description")
-                checked: !SettingsData.floatingWindowTitleBars
-                onToggled: checked => SettingsData.set("floatingWindowTitleBars", !checked)
             }
         }
     }

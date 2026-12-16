@@ -27,6 +27,8 @@ const (
 	// pathsFile is written by the pack: each Icon= value that is a file path, by the icon built from it.
 	pathsFile = "icon-paths.json"
 	bareDir   = "bare/apps"
+	// legacyCutoutsDir is the old DMS cut-out cache.
+	legacyCutoutsDir = "icon-cutouts"
 )
 
 var shapeName = lazyregexp.New(`^[a-z0-9][a-z0-9-]{0,31}$`)
@@ -146,6 +148,8 @@ func (o *Options) applySelfBuilt(prev State) (State, error) {
 	if err != nil {
 		return o.surviving(prev), err
 	}
+	// dux-icons caches its own cut-outs now.
+	_ = os.RemoveAll(filepath.Join(o.StateDir, legacyCutoutsDir))
 	fingerprint := sess.fingerprint()
 	if fingerprint == "" {
 		fingerprint = res.Fingerprint
@@ -196,6 +200,8 @@ func (o *Options) duxIconsOptions(out string, ramp Ramp) (duxicons.Options, erro
 		AppStyle: style,
 		Shape:    o.Shape,
 		Gradient: boolPtr(o.Gradient),
+		// dux-icons cuts raster logos itself.
+		AutoCutout: true,
 	}
 	if tone := clampTone(o.OwnTone); tone != ToneAuto && style == AppColor {
 		f := float64(tone)

@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import qs.Common
 import qs.Services
+import "../Common/AppIconMatch.js" as AppIconMatch
 
 Singleton {
     id: root
@@ -137,19 +138,11 @@ Singleton {
                         return icon;
                 }
 
-                const strippedId = moddedAppId.replace(/-bin$/, "").toLowerCase();
-                const allEntries = DesktopEntries.applications.values;
-                for (let i = 0; i < allEntries.length; i++) {
-                    const e = allEntries[i];
-                    const eId = (e.id || "").toLowerCase();
-                    const eName = (e.name || "").toLowerCase();
-                    const eExec = (e.execString || "").toLowerCase();
-
-                    if (eId.includes(strippedId) || eName.includes(strippedId) || eExec.includes(strippedId)) {
-                        icon = Quickshell.iconPath(e.icon, true);
-                        if (icon && icon !== "")
-                            return icon;
-                    }
+                const matched = AppIconMatch.entryIcon(moddedAppId, DesktopEntries.applications.values);
+                if (matched) {
+                    icon = Quickshell.iconPath(matched, true);
+                    if (icon && icon !== "")
+                        return icon;
                 }
 
                 for (const appId of appIds) {

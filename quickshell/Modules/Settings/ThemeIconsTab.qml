@@ -14,10 +14,9 @@ Item {
     property var cachedIconThemes: SettingsData.availableIconThemes
     property bool editLight: SessionData.isLightMode
     readonly property string editThemeKey: SettingsData.iconThemePerMode && editLight ? "iconThemeLight" : "iconThemeDark"
-    // The pack being edited, which is not the active one while the picker targets the other mode.
     readonly property string pickedIconTheme: editThemeKey === "iconThemeLight" ? SettingsData.iconThemeLight : SettingsData.iconThemeDark
-    readonly property string pickedIconMode: SettingsData.iconThemePerMode ? (editLight ? "light" : "dark") : (SessionData.isLightMode ? "light" : "dark")
-    // Dux Icons is built in the theme colors; it has its own options in place of folder recoloring.
+    readonly property bool pickedLight: SettingsData.iconThemePerMode ? editLight : SessionData.isLightMode
+    readonly property string pickedIconMode: pickedLight ? "light" : "dark"
     readonly property bool pickedSelfBuiltIcons: IconFolders.isSelf(pickedIconTheme)
     readonly property bool tiledAppIcons: IconFolders.tiledApps(SettingsData.iconAppStyle)
     // In the order of IconFolders.shapes().
@@ -25,7 +24,6 @@ Item {
     readonly property var iconShapeImages: IconFolders.shapes().map(shape => "svg:" + IconFolders.shapeUrl(shape, Theme.primary.toString()))
     readonly property bool selfBuiltIconsMissing: pickedSelfBuiltIcons && iconFolderProbeDone && iconFolderProbe?.code === "no-generator"
     readonly property bool offersIconFinishStrength: pickedSelfBuiltIcons && IconFolders.offers(iconFolderProbe, "finish-strength")
-    // A pack that cannot turn its highlight off only shades or not.
     readonly property var iconFinishes: IconFolders.offers(iconFolderProbe, "highlight") ? IconFolders.finishes() : ["flat", "shaded"]
     readonly property var iconFinishLabels: ({
             "flat": I18n.tr("Flat", "Dux Icons tile finish option, plain tiles"),
@@ -69,34 +67,7 @@ Item {
         }
         themePacks.loadLibrary();
     }
-    // Empty while folder recoloring can be turned on for the picked pack.
-    readonly property string iconFolderBlocker: {
-        if (pickedIconTheme === "System Default")
-            return iconFolderProbeText("system-default", "");
-        if (!Theme.matugenAvailable)
-            return I18n.tr("Install the %1 package for dynamic theming", "matugen installation hint, %1 is the package name").arg("matugen");
-        if (!iconFolderProbeDone || iconFolderProbe?.supported)
-            return "";
-        return iconFolderProbeText(iconFolderProbe?.code ?? "", iconFolderProbe?.reason ?? "");
-    }
-
-    // The Go probe's English reason is shown only for a code this shell does not know yet.
-    function iconFolderProbeText(code, reason) {
-        const unsupported = I18n.tr("%1 is not supported", "folder recolor toggle, %1 is an icon theme name").arg(pickedIconTheme);
-        switch (code) {
-        case "system-default":
-            return I18n.tr("Pick an icon theme first", "folder recolor toggle, disabled while System Default is selected");
-        case "not-found":
-            return I18n.tr("%1 is not installed", "folder recolor toggle, %1 is an icon theme name").arg(pickedIconTheme);
-        case "unreadable":
-            return I18n.tr("%1 could not be read", "folder recolor toggle, %1 is an icon theme name").arg(pickedIconTheme);
-        case "no-colored-folders":
-            return I18n.tr("%1 has no folders that can be recolored", "folder recolor toggle, %1 is an icon theme name").arg(pickedIconTheme);
-        case "unsupported-pack":
-            return unsupported;
-        }
-        return reason || unsupported;
-    }
+    readonly property bool iconFolderBlocked: pickedIconTheme === "System Default" || !Theme.matugenAvailable || (iconFolderProbeDone && !iconFolderProbe?.supported)
 
     onPickedIconThemeChanged: {
         if (pageActive)
@@ -238,7 +209,7 @@ Item {
                 onValueChanged: value => SettingsData.set("iconFinish", value)
             }
 
-            // -1 is the pack's own strength; quantized stops and debounced commit avoid rebuilding while dragging or stepping.
+            // -1 is the pack's own strength.
             SettingsToggleSliderRow {
                 visible: root.offersIconFinishStrength && (SettingsData.iconFinish !== "flat" || SettingsData.iconAppStyle === "glass")
                 tab: "theme"
@@ -352,7 +323,7 @@ Item {
                 tags: ["icon", "folder", "color", "recolor", "theme", "matugen", "dynamic"]
                 settingKey: "iconFolderRecolor"
                 text: I18n.tr("Match folder colors to theme", "icon theme toggle, recolors the picked icon pack's folders with the theme colors")
-                enabled: SettingsData.iconFolderRecolor || root.iconFolderBlocker === ""
+                enabled: SettingsData.iconFolderRecolor || !root.iconFolderBlocked
                 toggling: root.iconFolderEnabling
                 checked: SettingsData.iconFolderRecolor
                 onToggled: checked => {

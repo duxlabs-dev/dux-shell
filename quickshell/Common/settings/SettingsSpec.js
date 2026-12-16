@@ -77,6 +77,10 @@ var LOCAL_SPEC = {
         def: "2021",
         onChange: "regenSystemThemes"
     },
+    matugenSurfaceTint: {
+        def: "default",
+        onChange: "regenSystemThemes"
+    },
     runUserMatugenTemplates: {
         def: true,
         onChange: "regenSystemThemes"
@@ -531,6 +535,10 @@ var LOCAL_SPEC = {
         def: true,
         onChange: "updateCompositorInput"
     },
+    touchscreenMapToOutput: {
+        def: "",
+        onChange: "updateCompositorInput"
+    },
     keyboardLayouts: {
         def: "",
         onChange: "updateCompositorInput"
@@ -671,15 +679,6 @@ var LOCAL_SPEC = {
     sectionDividerOpacity: {
         def: 0.1,
         coerce: Util.percentToUnit
-    },
-    focusRingEnabled: {
-        def: true
-    },
-    focusRingWidth: {
-        def: 1.5
-    },
-    focusRingColor: {
-        def: "primary"
     },
     blurredWallpaperLayer: {
         def: false
@@ -993,6 +992,9 @@ var LOCAL_SPEC = {
         def: {}
     },
     appDrawerSectionViewModes: {
+        def: {}
+    },
+    launcherSectionSettings: {
         def: {}
     },
     niriOverviewOverlayEnabled: {
@@ -1510,8 +1512,22 @@ var LOCAL_SPEC = {
     matugenTemplateVencord: {
         def: true
     },
+    matugenTemplateEquicord: {
+        def: true
+    },
+    matugenTemplateBetterDiscord: {
+        def: true
+    },
     matugenTemplateEquibop: {
         def: true
+    },
+    matugenChromiumPolicy: {
+        def: false,
+        onChange: "regenSystemThemes"
+    },
+    matugenBrowserProfiles: {
+        def: false,
+        onChange: "regenSystemThemes"
     },
     matugenTemplateGhostty: {
         def: true

@@ -2,10 +2,15 @@ package evdev
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
+	"time"
 
+	"github.com/fsnotify/fsnotify"
 	evdev "github.com/holoplot/go-evdev"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	mocks "github.com/duxlabs-dev/dux-shell/core/internal/mocks/evdev"
 )
@@ -204,5 +209,98 @@ func TestCapsLockFromDevices(t *testing.T) {
 		result, ok := capsLockFromDevices([]EvdevDevice{noLedDevice, nil, ledDevice})
 		assert.True(t, ok)
 		assert.True(t, result)
+	})
+}
+
+func TestLedLockState(t *testing.T) {
+	writeLeds := func(t *testing.T, leds map[string]string) string {
+		dir := t.TempDir()
+		for name, brightness := range leds {
+			assert.NoError(t, os.MkdirAll(filepath.Join(dir, name), 0o755))
+			assert.NoError(t, os.WriteFile(filepath.Join(dir, name, "brightness"), []byte(brightness+"\n"), 0o644))
+		}
+		return dir
+	}
+
+	tests := []struct {
+		name      string
+		leds      map[string]string
+		wantOn    bool
+		wantFound bool
+	}{
+		{"no leds", map[string]string{"asus::kbd_backlight": "3"}, false, false},
+		{"off", map[string]string{"input3::capslock": "0", "input3::numlock": "1"}, false, true},
+		{"on in any keyboard", map[string]string{"input3::capslock": "0", "input7::capslock": "1"}, true, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			leds := openSysfsLeds(writeLeds(t, tt.leds))
+			defer leds.close()
+			on, found := leds.state(ledCapslockKey)
+			assert.Equal(t, tt.wantOn, on)
+			assert.Equal(t, tt.wantFound, found)
+		})
+	}
+
+	noWatcher := func() *fsnotify.Watcher { return nil }
+
+	t.Run("manager reads initial state", func(t *testing.T) {
+		m, err := NewLedManager(writeLeds(t, map[string]string{"input3::capslock": "1", "input3::numlock": "0"}), noWatcher)
+		require.NoError(t, err)
+		defer m.Close()
+		assert.Equal(t, State{Available: true, CapsLock: true, NumLock: false}, m.GetState())
+	})
+
+	t.Run("manager accepts numlock only", func(t *testing.T) {
+		m, err := NewLedManager(writeLeds(t, map[string]string{"input3::numlock": "1"}), noWatcher)
+		require.NoError(t, err)
+		defer m.Close()
+		assert.Equal(t, State{Available: true, NumLock: true}, m.GetState())
+	})
+
+	awaitState := func(t *testing.T, ch chan State) State {
+		select {
+		case state := <-ch:
+			return state
+		case <-time.After(2 * time.Second):
+			t.Fatal("no state published")
+			return State{}
+		}
+	}
+
+	t.Run("manager publishes polled changes", func(t *testing.T) {
+		dir := writeLeds(t, map[string]string{"input3::capslock": "0", "input3::numlock": "0"})
+		m, err := NewLedManager(dir, noWatcher)
+		require.NoError(t, err)
+		defer m.Close()
+		ch := m.Subscribe("test")
+
+		require.NoError(t, os.WriteFile(filepath.Join(dir, "input3::numlock", "brightness"), []byte("1\n"), 0o644))
+
+		assert.True(t, awaitState(t, ch).NumLock)
+	})
+
+	t.Run("manager follows keyboard unplug and replug", func(t *testing.T) {
+		dir := writeLeds(t, map[string]string{"input3::capslock": "1"})
+		devInput := t.TempDir()
+		eventNode := filepath.Join(devInput, "event3")
+		require.NoError(t, os.WriteFile(eventNode, nil, 0o644))
+		watcher, err := fsnotify.NewWatcher()
+		require.NoError(t, err)
+		require.NoError(t, watcher.Add(devInput))
+
+		m, err := NewLedManager(dir, func() *fsnotify.Watcher { return watcher })
+		require.NoError(t, err)
+		defer m.Close()
+		ch := m.Subscribe("test")
+
+		require.NoError(t, os.RemoveAll(filepath.Join(dir, "input3::capslock")))
+		require.NoError(t, os.Remove(eventNode))
+		assert.False(t, awaitState(t, ch).CapsLock)
+
+		ledDir := filepath.Join(dir, "input9::capslock")
+		require.NoError(t, os.MkdirAll(ledDir, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(ledDir, "brightness"), []byte("1\n"), 0o644))
+		assert.True(t, awaitState(t, ch).CapsLock)
 	})
 }

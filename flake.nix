@@ -16,8 +16,8 @@
       url = "github:duxlabs-dev/dux-qml-common";
       flake = false;
     };
-    dux-qt-base = {
-      url = "github:duxlabs-dev/dux-qt-base";
+    dux-qt-runtime = {
+      url = "github:duxlabs-dev/dux-qt-runtime";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -27,7 +27,7 @@
       self,
       nixpkgs,
       dank-qml-common,
-      dux-qt-base,
+      dux-qt-runtime,
       ...
     }:
     let
@@ -61,7 +61,7 @@
           system: fn system nixpkgs.legacyPackages.${system}
         );
 
-      duxQtBaseFor = pkgs: (dux-qt-base.overlays.default pkgs pkgs).dux-qt-base;
+      duxQtRuntimeFor = pkgs: (dux-qt-runtime.overlays.default pkgs pkgs).dux-qt-runtime;
 
       mkModuleWithDmsPkgs =
         modulePath:
@@ -115,7 +115,7 @@
         pkgs.lib.makeOverridable (
           {
             extraQtPackages ? [ ],
-            duxQtBase ? duxQtBaseFor pkgs,
+            duxQtRuntime ? duxQtRuntimeFor pkgs,
           }:
           (pkgs.buildGoModule.override { go = goForPkgs pkgs; }) (
             let
@@ -126,7 +126,7 @@
               inherit version;
               pname = "dms-shell";
               src = ./core;
-              vendorHash = "sha256-R72wW9g+opn4U7K9QBRVMNfQCjHO80tekQu/oMi10rk=";
+              vendorHash = "sha256-v51sllTXjf5gtMmqsnBC+6Ya2zsbutoBSzUTOXmCdC4=";
 
               subPackages = [ "cmd/dms" ];
 
@@ -141,13 +141,13 @@
                 makeWrapper
               ];
 
-              tags = [ "withqtbase" ];
+              tags = [ "withqtruntime" ];
 
-              # embed the runtime library the same way make qtbase does; buildGoModule copies preBuild
-              # into the vendor derivation, which would make the vendorHash build depend on dux-qt-base
+              # embed the runtime library the same way make qtruntime does; buildGoModule copies preBuild
+              # into the vendor derivation, which would make the vendorHash build depend on dux-qt-runtime
               preConfigure = ''
-                install -Dm644 ${duxQtBase}/lib/libdux-qt-base.so.0 internal/qtbaseembed/lib/libdux-qt-base.so.0
-                sha256sum internal/qtbaseembed/lib/libdux-qt-base.so.0 | cut -c1-16 > internal/qtbaseembed/lib/.dankrev
+                install -Dm644 ${duxQtRuntime}/lib/libdux-qt-runtime.so.0 internal/qtruntimeembed/lib/libdux-qt-runtime.so.0
+                sha256sum internal/qtruntimeembed/lib/libdux-qt-runtime.so.0 | cut -c1-16 > internal/qtruntimeembed/lib/.dankrev
               '';
 
               postInstall = ''
@@ -219,7 +219,8 @@
 
       buildDmsPkgs = pkgs: {
         dms-shell = mkDmsShell pkgs;
-        dux-qt-base = duxQtBaseFor pkgs;
+        dux-qt-runtime = duxQtRuntimeFor pkgs;
+        dux-qt-base = duxQtRuntimeFor pkgs;
       };
     in
     {
@@ -253,7 +254,7 @@
       devShells = forEachSystem (
         system: pkgs:
         let
-          duxQtBase = duxQtBaseFor pkgs;
+          duxQtRuntime = duxQtRuntimeFor pkgs;
           devQmlPkgs = with pkgs;
           [
             quickshell
@@ -294,7 +295,7 @@
 
             QML2_IMPORT_PATH = mkQmlImportPath pkgs devQmlPkgs;
             QT_PLUGIN_PATH = mkQtPluginPath pkgs devQmlPkgs;
-            LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [ duxQtBase ];
+            LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [ duxQtRuntime ];
           };
         }
       );

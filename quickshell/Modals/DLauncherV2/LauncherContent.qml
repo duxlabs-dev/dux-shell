@@ -71,6 +71,7 @@ FocusScope {
     Controller {
         id: controller
         active: root.parentModal ? (root.parentModal.spotlightOpen || root.parentModal.isClosing) : true
+        retainResultsOnClose: !SettingsData.dankLauncherV2UnloadOnClose
         viewModeContext: root.viewModeContext
 
         onItemExecuted: {
@@ -131,7 +132,7 @@ FocusScope {
             }
         }
 
-        if (controller.activeFolderId && controller.handleFolderKey(event)) {
+        if (controller.activeFolderId ? controller.handleFolderKey(event) : !actionPanel.expanded && resultsList.handleExpandedKey(event)) {
             event.accepted = true;
             return;
         }
@@ -159,7 +160,7 @@ FocusScope {
                 controller.closeLauncherFolder();
                 return;
             }
-            if (controller.clearPluginFilter())
+            if (controller.collapseExpanded() || controller.clearPluginFilter())
                 return;
             if (root.parentModal?.attemptUserCancel)
                 root.parentModal.attemptUserCancel();

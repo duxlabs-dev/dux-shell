@@ -16,6 +16,7 @@ Item {
 
     readonly property real screenWidth: screen?.width ?? 1
     readonly property real screenHeight: screen?.height ?? 1
+    readonly property real focusX: (layerLoader.item?.shownCenterX ?? screenWidth / 2) * width / screenWidth
 
     Rectangle {
         anchors.fill: parent
@@ -24,8 +25,8 @@ Item {
     }
 
     Loader {
+        id: layerLoader
         active: root.active && root.screen !== null && root.width > 0
-        asynchronous: true
 
         sourceComponent: Item {
             id: host
@@ -38,6 +39,7 @@ Item {
             readonly property string passwordBuffer: ""
             readonly property bool inputRevealed: false
             property Item authWidget: null
+            readonly property real shownCenterX: editLayer.shownCenterX
 
             signal authFailed
 
@@ -73,6 +75,7 @@ Item {
             layer.textureSize: Qt.size(Math.ceil(root.width * Screen.devicePixelRatio), Math.ceil(root.height * Screen.devicePixelRatio))
 
             WidgetEditLayer {
+                id: editLayer
                 anchors.fill: parent
                 focus: false
                 screenName: root.screen.name

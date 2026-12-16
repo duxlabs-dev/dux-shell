@@ -45,6 +45,24 @@ Item {
             "text": "Dux"
         }
     ]
+    readonly property var surfaceTints: [
+        {
+            "value": "off",
+            "text": I18n.tr("Off")
+        },
+        {
+            "value": "low",
+            "text": I18n.tr("Low")
+        },
+        {
+            "value": "default",
+            "text": I18n.tr("Default")
+        },
+        {
+            "value": "high",
+            "text": I18n.tr("High")
+        }
+    ]
     readonly property var presetThemes: ["blue", "purple", "green", "orange", "red", "cyan", "pink", "amber", "coral", "monochrome"]
     readonly property string themeSource: {
         if (Theme.currentThemeCategory === "registry")
@@ -64,7 +82,7 @@ Item {
             },
             {
                 "value": "generic",
-                "text": I18n.tr("Preset", "theme category option"),
+                "text": I18n.tr("Generic", "theme category option"),
                 "icon": "palette"
             },
             {
@@ -81,13 +99,8 @@ Item {
             });
         return sources;
     }
-    readonly property string selectedScreen: SettingsUiState.selectedWallpaperScreen || firstScreenName()
-    readonly property string currentWallpaper: {
-        SessionData.monitorWallpapers;
-        return SessionData.perMonitorWallpaper ? SessionData.getMonitorWallpaper(selectedScreen) : SessionData.wallpaperPath;
-    }
-    readonly property bool materialWallpaper: currentWallpaper === ""
-    readonly property var materialTarget: SessionData.materialWallpaperTarget(selectedScreen)
+    readonly property bool materialWallpaper: Theme.rawWallpaperPath === ""
+    readonly property var materialTarget: SessionData.materialWallpaperTarget(Theme.wallpaperSourceScreen)
     readonly property var materialEntry: SessionData.materialWallpaperEntry(materialTarget)
     readonly property string pendingThemeInstall: PopoutService.pendingThemeInstall
     // Cached pages stay alive off screen, so previews are only rebuilt while this one is shown.
@@ -114,11 +127,6 @@ Item {
         if (Theme.currentThemeCategory !== "registry" || Theme.currentTheme !== Theme.custom || !file)
             return null;
         return installedRegistryThemes.find(t => file.endsWith((t.sourceDir || t.id) + "/theme.json")) ?? null;
-    }
-
-    function firstScreenName() {
-        const screens = Quickshell.screens;
-        return screens.length > 0 ? screens[0].name : "";
     }
 
     function selectSeed(seed) {
@@ -156,6 +164,11 @@ Item {
             Theme.switchThemeCategory("registry", "");
             break;
         }
+    }
+
+    function openCustomThemeBrowser() {
+        customThemeBrowserLoader.active = true;
+        (customThemeBrowserLoader.item as FileBrowserModal)?.open();
     }
 
     function extractTheme() {
@@ -284,7 +297,7 @@ Item {
                                 iconSize: Theme.iconSize
                                 backgroundColor: Theme.primaryHover
                                 iconColor: Theme.primary
-                                onClicked: fileBrowserModal.open()
+                                onClicked: themeColorsTab.openCustomThemeBrowser()
                             }
 
                             DPaletteSwatch {
@@ -599,7 +612,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: themeColorsTab.dynamicTheme && themeColorsTab.materialWallpaper
+            when: themeColorsTab.materialWallpaper
 
             SettingsCard {
                 tab: "theme"
@@ -607,8 +620,23 @@ Item {
                 title: I18n.tr("Theme color", "Material wallpaper seed card")
                 settingKey: "materialSeed"
 
+                SettingsNoteRow {
+                    visible: !Theme.matugenAvailable && !themeColorsTab.dynamicTheme
+                    text: I18n.tr("Install the %1 package for dynamic theming", "matugen installation hint, %1 is the package name").arg("matugen")
+                }
+
                 SettingsRow {
-                    visible: SettingsData.matugenSeedColor !== ""
+                    visible: Theme.matugenAvailable && !themeColorsTab.dynamicTheme
+                    title: I18n.tr("Dynamic theme is off", "Material seed card status")
+                    subtitle: I18n.tr("Shapes use the %1 theme's colors", "Material seed card status, %1 is a theme name").arg(Theme.currentThemeLabel)
+                    DButton {
+                        text: I18n.tr("Use Dynamic", "switch the shell theme to the dynamic palette")
+                        onClicked: themeColorsTab.selectThemeSource("dynamic")
+                    }
+                }
+
+                SettingsRow {
+                    visible: themeColorsTab.dynamicTheme && SettingsData.matugenSeedColor !== ""
                     title: I18n.tr("A custom seed color overrides this", "Material seed card status")
                     leading: DColorSwatch {
                         width: SettingsMetrics.heroLeadingSize
@@ -625,9 +653,10 @@ Item {
                     tab: "theme"
                     tags: ["seed", "hue", "color", "material", "palette"]
                     settingKey: "materialSeedColor"
+                    visible: themeColorsTab.dynamicTheme
                     enabled: Theme.matugenAvailable
                     title: I18n.tr("Seed color", "color picker title, the color the dynamic palette is built from")
-                    subtitle: I18n.tr("The shell palette is built from this color", "Material seed picker description")
+                    subtitle: I18n.tr("The shell palette is built from this color. Shapes take their colors from that palette.", "Material seed picker description")
                     modified: themeColorsTab.materialEntry.seed !== Art.defaultSeed
                     onResetRequested: themeColorsTab.selectSeed(Art.defaultSeed)
                     DActionButton {
@@ -651,6 +680,7 @@ Item {
                     tab: "theme"
                     tags: ["hue", "seed", "color", "material", "warm", "cool"]
                     settingKey: "materialSeedHue"
+                    visible: themeColorsTab.dynamicTheme
                     enabled: Theme.matugenAvailable
                     text: I18n.tr("Hue", "Hue angle in the color picker")
                     description: I18n.tr("Fine-tune the seed around the color wheel", "Material seed hue slider description")
@@ -717,7 +747,7 @@ Item {
                 }
 
                 SettingsRow {
-                    visible: MatugenPreviewService.seedPreviewFailed
+                    visible: themeColorsTab.dynamicTheme && MatugenPreviewService.seedPreviewFailed
                     title: I18n.tr("Color previews unavailable", "Material seed card status")
                     subtitle: I18n.tr("Swatches show the seed color itself", "Material seed card status")
                     DButton {
@@ -748,6 +778,22 @@ Item {
                         options: themeColorsTab.matugenSpecs
                         currentValue: SettingsData.matugenSpec
                         onSelected: value => SettingsData.setMatugenSpec(value)
+                    }
+                }
+
+                SettingsRow {
+                    tab: "theme"
+                    tags: ["matugen", "surface", "tint", "background", "neutral", "gray", "browser", "dynamic"]
+                    settingKey: "matugenSurfaceTint"
+                    title: I18n.tr("Surface tint", "theme setting, how much of the palette's hue backgrounds take")
+                    subtitle: I18n.tr("How much of the wallpaper's color backgrounds take, in the shell and themed apps", "surface tint setting description")
+                    visible: SettingsData.matugenSpec === "dms"
+                    enabled: Theme.matugenAvailable
+                    body: SettingsLabeledSegments {
+                        width: parent.width
+                        options: themeColorsTab.surfaceTints
+                        currentValue: SettingsData.matugenSurfaceTint
+                        onSelected: value => SettingsData.set("matugenSurfaceTint", value)
                     }
                 }
 
@@ -795,15 +841,6 @@ Item {
                         }
                     }
                 }
-            }
-        }
-
-        SettingsDeferred {
-            when: themeColorsTab.dynamicTheme
-
-            SettingsCard {
-                tab: "theme"
-                title: I18n.tr("Generation", "theme settings card title, how the dynamic palette is built from its source color")
 
                 SettingsDropdownRow {
                     tab: "theme"
@@ -813,7 +850,8 @@ Item {
                     description: I18n.tr("Which wallpaper color the palette is built from", "matugen source color dropdown description")
                     options: themeColorsTab.cachedSourceModes
                     currentValue: Theme.getSourceMode(SettingsData.matugenSourceMode).label
-                    enabled: Theme.matugenAvailable && !SettingsData.matugenSeedColor && !!Theme.rawWallpaperPath
+                    visible: !SettingsData.matugenSeedColor && !!Theme.rawWallpaperPath
+                    enabled: Theme.matugenAvailable
                     onValueChanged: value => {
                         for (var i = 0; i < Theme.availableSourceModes.length; i++) {
                             var option = Theme.availableSourceModes[i];
@@ -901,15 +939,20 @@ Item {
         }
     }
 
-    FileBrowserModal {
-        id: fileBrowserModal
-        browserTitle: I18n.tr("Select Custom Theme", "custom theme file browser title")
-        bucket: "theme"
-        filters: ["*.json"]
-        showHiddenFiles: true
-        onAccepted: paths => {
-            SettingsData.set("customThemeFile", paths[0]);
-            Theme.switchTheme("custom");
+    LazyLoader {
+        id: customThemeBrowserLoader
+        active: false
+
+        FileBrowserModal {
+            browserTitle: I18n.tr("Select Custom Theme", "custom theme file browser title")
+            bucket: "theme"
+            filters: ["*.json"]
+            showHiddenFiles: true
+            onAccepted: paths => {
+                SettingsData.set("customThemeFile", paths[0]);
+                Theme.switchTheme("custom");
+            }
+            onDialogClosed: Qt.callLater(() => customThemeBrowserLoader.active = false)
         }
     }
 
@@ -926,6 +969,7 @@ Item {
             mode: "save"
             defaultName: "dms-extracted-theme.json"
             onAccepted: paths => themeColorsTab.saveExtractedTheme(themeColorsTab.pendingExtractJson, paths[0])
+            onDialogClosed: Qt.callLater(() => saveBrowserLoader.active = false)
         }
     }
 
@@ -940,8 +984,12 @@ Item {
         }
 
         ThemeBrowser {
-            id: themeBrowserItem
             parentModal: themeColorsTab.parentModal
+            onVisibleChanged: {
+                if (visible)
+                    return;
+                Qt.callLater(() => themeBrowserLoader.active = false);
+            }
         }
     }
 

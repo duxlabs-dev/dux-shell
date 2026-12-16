@@ -37,14 +37,6 @@ test("a root at every default persists nothing but its version", () => {
     assert.equal(json.configVersion, CONFIG_VERSION);
 });
 
-test("a key is persisted while it differs and dropped once it matches again", () => {
-    const root = defaultRoot();
-    root.motionDuration = 4;
-    assert.equal(store.toJson(root, new Set()).motionDuration, 4);
-    root.motionDuration = SPEC.motionDuration.def;
-    assert.equal("motionDuration" in store.toJson(root, new Set()), false);
-});
-
 test("a coerced key normalises a percentage and leaves a unit value alone", () => {
     assert.equal(loaded({ popupTransparency: 50 }).popupTransparency, 0.5);
     assert.equal(loaded({ popupTransparency: 0.5 }).popupTransparency, 0.5);

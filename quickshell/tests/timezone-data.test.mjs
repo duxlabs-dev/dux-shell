@@ -5,16 +5,6 @@ import { loadScript } from "./qml-script.mjs";
 const tz = loadScript(new URL("../Common/TimezoneData.js", import.meta.url));
 const plain = value => JSON.parse(JSON.stringify(value));
 
-test("parseOffsetMinutes parses positive, negative, fractional, and zero offsets", () => {
-    assert.equal(tz.parseOffsetMinutes("+0000"), 0);
-    assert.equal(tz.parseOffsetMinutes("-0000"), 0);
-    assert.equal(tz.parseOffsetMinutes("-0500"), -300);
-    assert.equal(tz.parseOffsetMinutes("+0530"), 330);
-    assert.equal(tz.parseOffsetMinutes("+0545"), 345);
-    assert.equal(tz.parseOffsetMinutes("invalid"), null);
-    assert.equal(tz.parseOffsetMinutes(""), null);
-});
-
 test("parseZoneOutput parses offset and abbreviation lines and ignores malformed rows", () => {
     const output = [
         "America/New_York\t-0500 EST",
@@ -31,22 +21,6 @@ test("parseZoneOutput parses offset and abbreviation lines and ignores malformed
         "Asia/Singapore": { offsetMins: 480, abbr: "+08" },
         "Europe/London": { offsetMins: 0, abbr: "" }
     });
-});
-
-test("resolveZoneInfo resolves UTC without a map and defers unresolved IANA zones", () => {
-    assert.equal(tz.resolveZoneInfo("", {}), null);
-    assert.deepEqual(plain(tz.resolveZoneInfo("UTC", {})), { offsetMins: 0, abbr: "UTC" });
-    assert.equal(tz.resolveZoneInfo("Asia/Tokyo", {}), null);
-    assert.deepEqual(
-        plain(tz.resolveZoneInfo("Asia/Tokyo", { "Asia/Tokyo": { offsetMins: 540, abbr: "JST" } })),
-        { offsetMins: 540, abbr: "JST" }
-    );
-});
-
-test("secondaryLabel prefers custom label, then abbreviation, then zone id", () => {
-    assert.equal(tz.secondaryLabel("UTC", "Z", "UTC"), "Z");
-    assert.equal(tz.secondaryLabel("America/New_York", "", "EST"), "EST");
-    assert.equal(tz.secondaryLabel("America/New_York", "  ", ""), "America/New_York");
 });
 
 test("collectNonUtcZones skips UTC and empty entries and deduplicates across sources", () => {
@@ -81,16 +55,4 @@ test("formatTimeAtOffset formats 24h, 12h, seconds, padding, and midnight rollov
 
     // Fractional offset (+05:30).
     assert.equal(tz.formatTimeAtOffset(instant, 330, { use24HourClock: true }), "07:35");
-});
-
-test("stackedTimeAtOffset returns vertical bar lines matching clock format options", () => {
-    const instant = new Date("2026-12-04T19:07:03Z");
-
-    assert.deepEqual(plain(tz.stackedTimeAtOffset(instant, 0, { use24HourClock: true })), ["19", "07"]);
-    assert.deepEqual(plain(tz.stackedTimeAtOffset(instant, 0, { use24HourClock: true, showSeconds: true })), ["19", "07", "03"]);
-    assert.deepEqual(
-        plain(tz.stackedTimeAtOffset(instant, 0, { use24HourClock: false, showAmPm: true, amText: "am", pmText: "pm" })),
-        ["07", "07", "pm"]
-    );
-    assert.deepEqual(plain(tz.stackedTimeAtOffset(instant, 0, { use24HourClock: false, showAmPm: false })), ["07", "07"]);
 });

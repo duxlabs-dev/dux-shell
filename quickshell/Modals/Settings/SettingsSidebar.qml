@@ -190,7 +190,7 @@ Item {
         if (conditionBar)
             SettingsUiState.selectedBarId = conditionBar.id;
         if (result.section)
-            SettingsSearchService.navigateToSection(result.section);
+            SettingsSearchService.navigateToSection(result.section, true);
         const page = result.page || SettingsTabs.pageForTabIndex(result.tabIndex);
         if (page)
             pageRequested(page);
@@ -357,6 +357,7 @@ Item {
                 ringWidth: Theme.avatarRingWidth
                 ringColor: Theme.avatarRingColor
                 imageSource: PortalService.profileImage
+                asynchronous: false
                 fallbackIcon: imageSource ? "material:person" : ""
                 fallbackText: (UserInfoService.fullName || I18n.tr("User")).charAt(0).toLocaleUpperCase()
             }

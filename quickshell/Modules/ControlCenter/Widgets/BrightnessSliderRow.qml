@@ -1,7 +1,6 @@
 import QtQuick
 import qs.Common
 import qs.Services
-import "../utils/sections.js" as Sections
 
 CcSliderRow {
     id: root
@@ -9,14 +8,12 @@ CcSliderRow {
     property string deviceName: widgetData.deviceName || ""
     property bool explicitDevice: widgetData.explicitDevice === true
     property string screenName: host?.screenName ?? ""
-    readonly property string sectionKey: Sections.sectionFor(widgetData)
-    readonly property string sessionOverride: host?.brightnessSessionOverrides?.[sectionKey] ?? ""
 
     readonly property var targetDevices: {
         CacheData.brightnessDevicePins;
         BrightnessService.devices;
         BrightnessService.currentDevice;
-        return BrightnessService.sliderBrightnessTargets(screenName, deviceName, sessionOverride, explicitDevice);
+        return BrightnessService.sliderDefaultTargets(screenName, deviceName, explicitDevice);
     }
 
     readonly property string targetDeviceName: targetDevices.length > 0 ? targetDevices[0] : ""

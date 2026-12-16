@@ -165,7 +165,7 @@ Singleton {
         return (exe && execEntry(exe, process)) || (process?.command ? DesktopEntries.heuristicLookup(process.command) : null) || execEntry(exe.split("/").pop(), process) || execEntry(process?.command ?? "", process);
     }
 
-    // Apps built on dux-qt-base run "<binary> qs -p <runtime dir>/<app>-shell/..." from their launcher, often without a window.
+    // Apps built on dux-qt-runtime run "<binary> qs -p <runtime dir>/<app>-shell/..." from their launcher, often without a window.
     function isShellApp(process) {
         return /^\S+ qs -p \S+-shell\//.test(process?.fullCommand ?? "");
     }
@@ -176,7 +176,8 @@ Singleton {
         if (memo.processes === processes)
             return;
         memo.processes = processes;
-        memo.byPid = new Map(processes.map(p => [p.pid, p]));
+        // A merged row's members map to it, since a process's parent can be any of them.
+        memo.byPid = new Map([].concat(...processes.map(p => [p].concat(p.children).map(c => [c.pid, p]))));
         memo.shells = new Map();
         memo.launchers = new Map();
         // A qs counts only under its app's binary, not under whatever adopted it.
@@ -200,6 +201,58 @@ Singleton {
     function isLauncher(process) {
         indexProcesses();
         return _appMemo.shells.has(process?.pid);
+    }
+
+    // A process joins its closest ancestor that resolves to an app, whatever it runs, so the app's helpers fold under it.
+    // Another app keeps its own row, unless its entry is hidden (NoDisplay), which only names a helper.
+    // Another user's process or the session (systemd, the compositor) ends the walk.
+    function appGroups(processes) {
+        indexProcesses();
+        // Plain objects by pid: QV4's Map slows down past a few hundred keys.
+        const roots = {}, entries = {}, groups = {};
+        const rootOf = p => {
+            if (!(p.pid in roots)) {
+                // Claimed first: pids reused mid-sample can form a parent loop, which then ends here.
+                roots[p.pid] = null;
+                const session = ProcessActions.isSession(p);
+                const parent = _appMemo.byPid.get(p.ppid);
+                const up = !session && parent && parent !== p && parent.username === p.username ? rootOf(parent) : null;
+                entries[p.pid] = !session && appEntry(p);
+                roots[p.pid] = entries[p.pid] && (!up || entries[up.pid] !== entries[p.pid] && !entries[p.pid].noDisplay) ? p : up;
+            }
+            return roots[p.pid];
+        };
+        for (const p of processes) {
+            const root = rootOf(p);
+            if (root && root !== p)
+                (groups[root.pid] = groups[root.pid] ?? []).push(p);
+        }
+        return processes.filter(p => (roots[p.pid] ?? p) === p).map(p => {
+            const members = groups[p.pid];
+            if (!members)
+                return p;
+            const row = Object.assign({}, p, {
+                "children": [].concat(...[p].concat(members).map(m => m.children.length > 0 ? m.children : [m])).map(m => Object.assign({}, m, {
+                        "memberOf": p.pid,
+                        "key": p.pid + "/" + m.pid
+                    }))
+            });
+            row.childCount = row.children.length - 1;
+            for (const m of members) {
+                for (const k of ["cpu", "memoryKB", "memoryPercent", "rssKB", "threads"])
+                    row[k] = (row[k] ?? 0) + (m[k] ?? 0);
+                for (const k of ["gpu", "gpuVideo", "vramKB", "gpuGttKB", "diskRead", "diskWrite", "connections", "localConnections", "netRx", "netTx"])
+                    row[k] = row[k] === null || m[k] === null ? null : row[k] + m[k];
+                row.gpuUnmonitored = row.gpuUnmonitored || m.gpuUnmonitored;
+                row.netPartial = row.netPartial || m.netPartial;
+                row.netAbsent = ["namespace", "udp", "uncounted", "unreadable"].find(r => r === row.netAbsent || r === m.netAbsent) ?? "";
+                row.remotes = row.remotes.concat(m.remotes).slice(0, 32);
+            }
+            // Like dgop's merged rows: each member counts its busiest engine, unknown for one is unknown for all.
+            for (const k of ["gpu", "gpuVideo"])
+                row[k] = row[k] > 100 ? 100 : row[k];
+            return row;
+        });
     }
 
     function isMergedRow(process) {

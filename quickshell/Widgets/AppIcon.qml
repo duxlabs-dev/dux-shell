@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
@@ -12,7 +14,16 @@ Item {
     property string appId: ""
     property var window: null
     property real iconSize: Theme.iconSize
+    property string fallbackIconName: "apps"
+    property color fallbackIconColor: Theme.onSurfaceVariant
     property int _desktopEntriesRevision: 0
+
+    readonly property string _lookupId: appId ? Paths.moddedAppId(appId) : ""
+    readonly property var _desktopEntry: {
+        _desktopEntriesRevision;
+        return _lookupId ? DesktopEntries.heuristicLookup(_lookupId) : null;
+    }
+    readonly property string _rendererOverride: appId ? Paths.appIconRendererValue(appId, _desktopEntry) : ""
 
     implicitWidth: iconSize
     implicitHeight: iconSize
@@ -25,6 +36,18 @@ Item {
         }
     }
 
+    Loader {
+        anchors.fill: parent
+        active: root._rendererOverride !== ""
+        visible: active
+        sourceComponent: AppIconRenderer {
+            iconValue: root._rendererOverride
+            iconSize: root.iconSize
+            iconColor: root.fallbackIconColor
+            materialIconSizeAdjustment: 0
+        }
+    }
+
     IconImage {
         id: image
 
@@ -34,8 +57,9 @@ Item {
 
         anchors.fill: parent
         source: {
-            root._desktopEntriesRevision;
-            return AppSearchService.windowIcon(root.appId, root.window) || (root.appId ? Paths.getAppIcon(root.appId, DesktopEntries.heuristicLookup(root.appId)) : "");
+            if (root._rendererOverride !== "" || !root.appId)
+                return "";
+            return AppSearchService.windowIcon(root.appId, root.window) || Paths.getAppIcon(root.appId, root._desktopEntry);
         }
         backer.sourceSize: {
             const size = DCommon.Paths.iconSourceSize(image.source, root.iconSize, Screen.devicePixelRatio, 1);
@@ -45,7 +69,7 @@ Item {
         smooth: true
         mipmap: true
         asynchronous: true
-        visible: showsFrame
+        visible: root._rendererOverride === "" && showsFrame
         onStatusChanged: {
             if (status !== Image.Ready)
                 return;
@@ -55,9 +79,9 @@ Item {
 
     DIcon {
         anchors.centerIn: parent
-        name: "apps"
+        name: root.fallbackIconName
         size: root.iconSize
-        color: Theme.onSurfaceVariant
-        visible: image.status === Image.Error || image.source.toString() === ""
+        color: root.fallbackIconColor
+        visible: root._rendererOverride === "" && (image.status === Image.Error || image.source.toString() === "")
     }
 }

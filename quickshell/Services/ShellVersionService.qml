@@ -16,9 +16,9 @@ Singleton {
     readonly property string runtimeRevision: runtimeValue("REVISION")
 
     function runtimeValue(field) {
-        if (Quickshell.env("QTBASE_RUNTIME_PID") !== String(Quickshell.processId))
+        if (Quickshell.env("QTRUNTIME_PID") !== String(Quickshell.processId))
             return "";
-        return Quickshell.env("QTBASE_RUNTIME_" + field) || "";
+        return Quickshell.env("QTRUNTIME_" + field) || "";
     }
 
     function getParsedShellVersion() {

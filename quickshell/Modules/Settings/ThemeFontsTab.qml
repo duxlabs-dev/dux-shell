@@ -27,7 +27,7 @@ Item {
                         font.family: Theme.resolvedFontFamily(SettingsData.fontFamily)
                         font.pixelSize: Theme.fontSizeXXLarge
                         color: Theme.surfaceText
-                        elide: Text.ElideRight
+                        wrapMode: Text.Wrap
                     }
 
                     StyledText {
@@ -36,7 +36,7 @@ Item {
                         fontToken: "display"
                         font.pixelSize: Theme.fontSizeXLarge
                         color: Theme.surfaceText
-                        elide: Text.ElideRight
+                        wrapMode: Text.Wrap
                     }
 
                     StyledText {
@@ -45,7 +45,7 @@ Item {
                         font.family: Theme.resolvedFontFamily(SettingsData.fontFamily)
                         font.pixelSize: Theme.fontSizeMedium
                         color: Theme.surfaceText
-                        elide: Text.ElideRight
+                        wrapMode: Text.Wrap
                     }
 
                     StyledText {
@@ -54,7 +54,7 @@ Item {
                         font.family: Theme.resolvedMonoFontFamily(SettingsData.monoFontFamily)
                         font.pixelSize: Theme.fontSizeSmall
                         color: Theme.surfaceVariantText
-                        elide: Text.ElideRight
+                        wrapMode: Text.Wrap
                     }
                 }
             }
@@ -64,7 +64,6 @@ Item {
                 tags: ["font", "fonts", "family", "normal", "text"]
                 settingKey: "fontFamily"
                 text: I18n.tr("Family", "font family dropdown label")
-                maxPopupHeight: 400
                 currentFont: SettingsData.fontFamily
                 onFontSelected: family => SettingsData.set("fontFamily", family || Theme.defaultFontFamily)
             }
@@ -98,7 +97,6 @@ Item {
                 tags: ["font", "monospace", "code", "terminal", "process"]
                 settingKey: "monoFontFamily"
                 text: I18n.tr("Monospace family")
-                maxPopupHeight: 400
                 defaultFamily: Theme.defaultMonoFontFamily
                 defaultPreviewFamily: Theme.resolvedMonoFontFamily(defaultFamily)
                 currentFont: SettingsData.monoFontFamily
@@ -110,7 +108,6 @@ Item {
                 tags: ["font", "display", "stylistic", "serif", "title", "headline"]
                 settingKey: "displayFontFamily"
                 text: I18n.tr("Display family")
-                maxPopupHeight: 400
                 defaultFamily: Theme.defaultDisplayFontFamily
                 currentFont: SettingsData.displayFontFamily
                 onFontSelected: family => SettingsData.set("displayFontFamily", family || Theme.defaultDisplayFontFamily)

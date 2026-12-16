@@ -1,6 +1,6 @@
 .pragma library
 
-function indexCenter(sizes, indices, offsets, spacing, anchor) {
+function indexCenter(sizes, indices, offsets, gaps, anchor) {
     const configuredMiddle = anchor?.middle ?? Math.floor(sizes.length / 2);
     const configuredCount = anchor?.count ?? sizes.length;
     const configuredPrevious = anchor?.previous ?? (configuredMiddle - 1);
@@ -14,7 +14,7 @@ function indexCenter(sizes, indices, offsets, spacing, anchor) {
     const visibleMiddle = Math.floor(indices.length / 2);
     if (indices.length % 2 === 1)
         return offsets[visibleMiddle] + sizes[indices[visibleMiddle]] / 2;
-    return offsets[visibleMiddle] - spacing / 2;
+    return offsets[visibleMiddle] - gaps[visibleMiddle] / 2;
 }
 
 function confine(start, totalSize, bounds) {
@@ -35,7 +35,7 @@ function usableGap(gap, min, max, room) {
 }
 
 // The extent spans the gap so the next section clears it.
-function split(sizes, indices, offsets, spacing, gap) {
+function split(sizes, indices, offsets, gaps, gap) {
     const positions = sizes.map(() => null);
     const before = Math.ceil(indices.length / 2);
     const lead = offsets[before - 1] + sizes[indices[before - 1]];
@@ -43,30 +43,41 @@ function split(sizes, indices, offsets, spacing, gap) {
         positions[indices[i]] = gap.start - lead + offsets[i];
     let cursor = gap.end;
     for (let i = before; i < indices.length; i++) {
+        if (i > before)
+            cursor += gaps[i];
         positions[indices[i]] = cursor;
-        cursor += sizes[indices[i]] + spacing;
+        cursor += sizes[indices[i]];
     }
-    const end = before < indices.length ? cursor - spacing : gap.end;
     return {
         positions,
-        totalSize: end - (gap.start - lead),
+        totalSize: cursor - (gap.start - lead),
         split: indices[before] ?? -1
     };
+}
+
+// An entry narrower than the spacing brings that share of its gap, else neighbours jump the spacing as it reaches 0.
+function presence(size, spacing) {
+    return spacing > 0 ? Math.min(1, size / spacing) : 1;
 }
 
 function resolve(sizes, length, spacing, mode, bounds, anchor, gap) {
     const indices = [];
     const offsets = [];
+    const gaps = [];
     const positions = sizes.map(() => null);
     let totalSize = 0;
+    let leadingPresence = 0;
     for (let index = 0; index < sizes.length; index++) {
         if (sizes[index] === null)
             continue;
-        if (indices.length > 0)
-            totalSize += spacing;
+        const entryPresence = presence(sizes[index], spacing);
+        const entryGap = indices.length > 0 ? spacing * Math.min(entryPresence, leadingPresence) : 0;
+        totalSize += entryGap;
         indices.push(index);
+        gaps.push(entryGap);
         offsets.push(totalSize);
         totalSize += sizes[index];
+        leadingPresence = Math.max(leadingPresence, entryPresence);
     }
 
     if (indices.length === 0)
@@ -75,9 +86,9 @@ function resolve(sizes, length, spacing, mode, bounds, anchor, gap) {
             totalSize: 0
         };
     if (gap)
-        return split(sizes, indices, offsets, spacing, gap);
+        return split(sizes, indices, offsets, gaps, gap);
 
-    const centerOffset = mode === "geometric" ? totalSize / 2 : indexCenter(sizes, indices, offsets, spacing, anchor);
+    const centerOffset = mode === "geometric" ? totalSize / 2 : indexCenter(sizes, indices, offsets, gaps, anchor);
     const start = confine(length / 2 - centerOffset, totalSize, bounds);
     for (let i = 0; i < indices.length; i++)
         positions[indices[i]] = start + offsets[i];

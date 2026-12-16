@@ -54,14 +54,6 @@ DSettings.SettingsTokens {
     // One tone runs the pane surface under the sidebar too
     readonly property color windowSidebarColor: sidebarTwoTone ? sidebarColor : paneColor
     readonly property color windowPaneColor: paneColor
-    readonly property real windowGripWidth: Theme.spacingXL + Theme.spacingS
-    readonly property real windowGripActiveWidth: Theme.spacingXL * 2
-    readonly property real windowGripThickness: Theme.spacingXS
-    readonly property real windowGripHitWidth: windowGripActiveWidth * 3
-    readonly property real windowGripHitHeight: paneMargin
-    readonly property real windowLayoutTileMinWidth: 150
-    readonly property real windowLayoutPreviewRatio: 0.4
-    readonly property real windowLayoutPreviewSplit: 0.3
     readonly property color sidebarRowColor: rowColor
     readonly property color selectedRowColor: Theme.selectedContainer
     readonly property int transitionDuration: Theme.expressiveDurations.expressiveFastSpatial

@@ -218,7 +218,7 @@ Uses COPR repositories (`duxlabs/dux-repo`, plus `duxlabs/dms` or `duxlabs/dms-g
 Requires PPA support. Most packages built from source (slow first install).
 
 **Debian**
-Debian 13+ (Trixie), testing, and sid. dux-qt-base and other companions via OBS.
+Debian 13+ (Trixie), testing, and sid. dux-qt-runtime and other companions via OBS.
 
 **openSUSE**
 Most packages available in standard repos. Minimal building required.
