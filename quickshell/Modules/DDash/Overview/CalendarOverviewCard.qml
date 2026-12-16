@@ -97,7 +97,7 @@ Card {
     }
 
     function updateUpcomingEvents() {
-        if (!CalendarService.calendarAvailable || (selectedDateEvents && selectedDateEvents.length > 0)) {
+        if (!wide || !CalendarService.calendarAvailable || (selectedDateEvents && selectedDateEvents.length > 0)) {
             if (upcomingEvents.length > 0)
                 upcomingEvents = [];
             return;
@@ -126,7 +126,11 @@ Card {
         const month = calendarGrid.displayDate.getMonth();
         const startDate = startOfWeek(DateOnly.firstOfMonth(year, month)).addDays(-7);
         const endDate = endOfWeek(DateOnly.lastOfMonth(year, month)).addDays(7);
-        CalendarService.loadEvents(startDate.toDate(), endDate.toDate());
+        const sel = DateOnly.fromDate(root.selectedDate);
+        const minStart = sel.daysUntil(startDate) > 0 ? sel : startDate;
+        const selEnd = root.wide ? sel.addDays(root.upcomingScanDays) : sel;
+        const maxEnd = endDate.daysUntil(selEnd) > 0 ? selEnd : endDate;
+        CalendarService.loadEvents(minStart.toDate(), maxEnd.toDate());
     }
 
     function goToToday() {
@@ -220,8 +224,11 @@ Card {
     }
 
     onWideChanged: {
-        if (wide)
+        if (wide) {
             showEventDetails = false;
+            loadEventsForMonth();
+        }
+        updateUpcomingEvents();
     }
 
     onShowEventDetailsChanged: {
