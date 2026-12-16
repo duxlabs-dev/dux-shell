@@ -13618,7 +13618,7 @@
     "parentLabel": "Sound & media"
   },
   {
-    "section": "dateFormat",
+    "section": "regionDateFormat",
     "label": "Date format",
     "tabIndex": 30,
     "category": "Region",

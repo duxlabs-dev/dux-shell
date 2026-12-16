@@ -204,7 +204,7 @@ Column {
             description: I18n.tr("Applies to all bar clocks", "clock widget date format note") + " · " + preview
             format: SettingsData.clockDateFormat
             defaultLabel: I18n.tr("Follow region", "date format option: use the Region page's date format")
-            defaultFormat: SettingsData.regionDateFormat
+            defaultFormat: SettingsData.effectiveRegionDateFormat
             placeholderText: I18n.tr("Enter custom top bar format (e.g., ddd MMM d)")
             onFormatPicked: format => SettingsData.set("clockDateFormat", format)
         }

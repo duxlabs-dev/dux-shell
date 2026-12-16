@@ -244,11 +244,11 @@ Item {
                 SettingsDateFormatRow {
                     tab: "region"
                     tags: ["date", "format", "calendar", "clock"]
-                    settingKey: "dateFormat"
+                    settingKey: "regionDateFormat"
                     text: I18n.tr("Date format", "date format setting label")
-                    format: SettingsData.dateFormat
+                    format: SettingsData.regionDateFormat
                     placeholderText: "ddd, MMM d"
-                    onFormatPicked: format => SettingsData.set("dateFormat", format)
+                    onFormatPicked: format => SettingsData.set("regionDateFormat", format)
                 }
 
                 SettingsDropdownRow {

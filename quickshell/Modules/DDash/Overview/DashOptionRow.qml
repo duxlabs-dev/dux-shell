@@ -24,6 +24,11 @@ SettingsRow {
         committed(next);
     }
 
+    onValueChanged: {
+        if (!value)
+            editingCustomFormat = false;
+    }
+
     title: spec.text ?? spec.key
     subtitle: spec.description ?? ""
     clickable: spec.type === "toggle"
@@ -129,7 +134,10 @@ SettingsRow {
             width: sliderBody.width
             format: root.value ?? ""
             placeholderText: "ddd MMM d"
-            onFormatPicked: format => root.commit(format)
+            onFormatPicked: format => {
+                root.editingCustomFormat = true;
+                root.commit(format);
+            }
         }
     }
 

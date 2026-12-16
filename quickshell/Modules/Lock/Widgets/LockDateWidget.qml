@@ -35,7 +35,7 @@ Item {
             case "custom":
                 return systemClock.date.toLocaleDateString(I18n.locale(), root.cfg.customFormat || SettingsData.lockDateFormat || Locale.LongFormat);
             case "region":
-                return systemClock.date.toLocaleDateString(I18n.locale(), SettingsData.regionDateFormat);
+                return systemClock.date.toLocaleDateString(I18n.locale(), SettingsData.effectiveRegionDateFormat);
             case "short":
                 return systemClock.date.toLocaleDateString(I18n.locale(), "ddd, d MMM");
             default:
