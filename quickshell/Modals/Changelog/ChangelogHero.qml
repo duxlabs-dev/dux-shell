@@ -145,27 +145,11 @@ DShapeHero {
                 id: art
 
                 readonly property int cycle: 9000
-                readonly property color damageOverlayRed: "#ff0000"
 
                 width: 400
                 height: 460
                 scale: bear.artScale
                 transformOrigin: Item.TopLeft
-
-                Shape {
-                    id: damage
-                    opacity: 0
-                    preferredRendererType: Shape.CurveRenderer
-
-                    ShapePath {
-                        fillColor: Theme.withAlpha(art.damageOverlayRed, 0.3)
-                        strokeColor: art.damageOverlayRed
-                        strokeWidth: 1 / bear.artScale
-                        PathSvg {
-                            path: "M281 68h70v116h-70z"
-                        }
-                    }
-                }
 
                 Shape {
                     id: smokeA
@@ -221,32 +205,6 @@ DShapeHero {
 
                 ParallelAnimation {
                     id: puff
-
-                    SequentialAnimation {
-                        PropertyAction {
-                            target: damage
-                            property: "opacity"
-                            value: 0
-                        }
-                        PauseAnimation {
-                            duration: art.cycle * 0.03
-                        }
-                        NumberAnimation {
-                            target: damage
-                            property: "opacity"
-                            to: 1
-                            duration: art.cycle * 0.01
-                        }
-                        PauseAnimation {
-                            duration: art.cycle * 0.36
-                        }
-                        NumberAnimation {
-                            target: damage
-                            property: "opacity"
-                            to: 0
-                            duration: art.cycle * 0.03
-                        }
-                    }
 
                     SequentialAnimation {
                         PropertyAction {
