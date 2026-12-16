@@ -884,7 +884,11 @@ FocusScope {
 
     // Stays loaded until the fade-out ends.
     Loader {
-        active: dock.editMode || (item?.visible ?? false)
+        id: editChromeLoader
+
+        property bool chromeVisible: false
+
+        active: dock.editMode || chromeVisible
         sourceComponent: DockEditChrome {
             readonly property real edgeInset: dockGeometry.surfaceThickness + Theme.spacingL
             property bool shown: false
@@ -894,6 +898,7 @@ FocusScope {
             y: Math.round(dock.isVertical ? (dock.height - height) / 2 : (dock.config.position === SettingsData.Position.Top ? edgeInset : dock.height - height - edgeInset))
             opacity: shown ? 1 : 0
             visible: opacity > 0
+            onVisibleChanged: editChromeLoader.chromeVisible = visible
             onAddRequested: dock.widgetLibraryOpen = true
             onSettingsRequested: dock.openWidgetSettings()
             onFinished: dock.editMode = false
