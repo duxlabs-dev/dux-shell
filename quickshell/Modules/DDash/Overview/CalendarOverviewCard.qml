@@ -179,6 +179,10 @@ Card {
 
     function cancelTaskInput() {
         taskInput.text = "";
+        if (!wide && showEventDetails) {
+            showEventDetails = false;
+            return;
+        }
         const focused = Window.window?.activeFocusItem;
         if (focused && focused !== root)
             focused.focus = false;
@@ -706,10 +710,6 @@ Card {
                         root.cancelTaskInput();
                         event.accepted = true;
                     }
-                    Keys.onUpPressed: event => event.accepted = true
-                    Keys.onDownPressed: event => event.accepted = true
-                    Keys.onLeftPressed: event => event.accepted = true
-                    Keys.onRightPressed: event => event.accepted = true
                 }
             }
         }
@@ -973,10 +973,6 @@ Card {
                     taskItem.forceActiveFocus();
                     event.accepted = true;
                 }
-                Keys.onUpPressed: event => event.accepted = true
-                Keys.onDownPressed: event => event.accepted = true
-                Keys.onLeftPressed: event => event.accepted = true
-                Keys.onRightPressed: event => event.accepted = true
             }
         }
 
