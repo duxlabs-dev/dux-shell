@@ -33,7 +33,7 @@ Card {
     signal editorRequested(var eventData, var initialDate)
 
     focusTarget: root
-    blocksTabNavigation: !wide && showEventDetails
+    blocksTabNavigation: (!wide && showEventDetails) || taskInput.inputFocused || taskInput.activeFocus || isEditingTask()
     activeFocusOnTab: interactive
 
     entryId: "calendar"
@@ -168,9 +168,34 @@ Card {
         root.editorRequested(eventData, root.selectedDate);
     }
 
+    function isEditingTask() {
+        for (let i = 0; i < repeater.count; i++) {
+            const item = repeater.itemAt(i);
+            if (item?.isEditing)
+                return true;
+        }
+        return false;
+    }
+
+    function cancelTaskInput() {
+        taskInput.text = "";
+        const focused = Window.window?.activeFocusItem;
+        if (focused && focused !== root)
+            focused.focus = false;
+        root.forceActiveFocus(Qt.OtherFocusReason);
+    }
+
     function handleKeyEvent(event) {
         if (!interactive)
             return false;
+        if (isEditingTask())
+            return false;
+        if (taskInput.inputFocused || taskInput.activeFocus) {
+            if (event.key !== Qt.Key_Escape)
+                return false;
+            cancelTaskInput();
+            return true;
+        }
         if (!wide && showEventDetails) {
             if (event.key !== Qt.Key_Escape)
                 return false;
@@ -678,12 +703,13 @@ Card {
                     id: taskKeyHandler
 
                     Keys.onEscapePressed: event => {
-                        if (root.showEventDetails)
-                            root.showEventDetails = false;
-                        else
-                            root.navFocusRequested();
+                        root.cancelTaskInput();
                         event.accepted = true;
                     }
+                    Keys.onUpPressed: event => event.accepted = true
+                    Keys.onDownPressed: event => event.accepted = true
+                    Keys.onLeftPressed: event => event.accepted = true
+                    Keys.onRightPressed: event => event.accepted = true
                 }
             }
         }
@@ -828,6 +854,7 @@ Card {
             if (txt !== "" && taskItem.taskId !== "")
                 CalendarService.editTask(taskItem.taskId, txt);
             taskItem.isEditing = false;
+            taskItem.forceActiveFocus();
         }
 
         DIcon {
@@ -943,8 +970,13 @@ Card {
 
                 Keys.onEscapePressed: event => {
                     taskItem.isEditing = false;
+                    taskItem.forceActiveFocus();
                     event.accepted = true;
                 }
+                Keys.onUpPressed: event => event.accepted = true
+                Keys.onDownPressed: event => event.accepted = true
+                Keys.onLeftPressed: event => event.accepted = true
+                Keys.onRightPressed: event => event.accepted = true
             }
         }
 
