@@ -10,8 +10,9 @@ DFloatingWindow {
     readonly property var log: Log.scoped("GreeterModal")
 
     property int currentPage: 0
-    readonly property int totalPages: 4
-    readonly property var pageComponents: [welcomePage, doctorPage, pluginsPage, completePage]
+    readonly property int totalPages: pageComponents.length
+    readonly property var pageComponents: [welcomePage, doctorPage, locationPage, pluginsPage, completePage]
+    readonly property bool onLocationPage: pageComponents[currentPage] === locationPage
 
     property var cheatsheetData: ({})
     property bool cheatsheetLoaded: false
@@ -64,6 +65,12 @@ DFloatingWindow {
     }
 
     function nextPage() {
+        if (onLocationPage)
+            pageLoader.item?.commit();
+        skipPage();
+    }
+
+    function skipPage() {
         if (currentPage < totalPages - 1)
             currentPage++;
     }
@@ -201,7 +208,7 @@ DFloatingWindow {
                     text: I18n.tr("Skip", "greeter skip button")
                     buttonHeight: Theme.buttonHeightM
                     variant: "text"
-                    onClicked: root.currentPage === 1 ? root.nextPage() : root.skip()
+                    onClicked: root.currentPage === 1 || root.onLocationPage ? root.skipPage() : root.skip()
                 }
             }
 
@@ -268,6 +275,11 @@ DFloatingWindow {
     Component {
         id: doctorPage
         GreeterDoctorPage {}
+    }
+
+    Component {
+        id: locationPage
+        GreeterLocationPage {}
     }
 
     Component {
