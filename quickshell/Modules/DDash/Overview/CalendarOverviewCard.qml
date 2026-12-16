@@ -69,13 +69,11 @@ Card {
     }
 
     function eventColorsFor(date) {
-        if (!CalendarService.calendarAvailable || !CalendarService.hasEventsForDate(date))
-            return [];
         return CalendarService.getEventsForDate(date).map(event => event.color?.length ? event.color : Theme.primary);
     }
 
     function updateSelectedDateEvents() {
-        const events = CalendarService.calendarAvailable ? CalendarService.getEventsForDate(selectedDate) : [];
+        const events = CalendarService.getEventsForDate(selectedDate);
         if (JSON.stringify(events) !== JSON.stringify(selectedDateEvents))
             selectedDateEvents = events;
         updateUpcomingEvents();
@@ -97,7 +95,7 @@ Card {
     }
 
     function updateUpcomingEvents() {
-        if (!wide || !CalendarService.calendarAvailable || (selectedDateEvents && selectedDateEvents.length > 0)) {
+        if (!wide || hasEvents) {
             if (upcomingEvents.length > 0)
                 upcomingEvents = [];
             return;
@@ -237,12 +235,10 @@ Card {
         case Qt.Key_Enter:
         case Qt.Key_Space:
             root.selectedDate = calendarGrid.selectedDate;
-            if (wide) {
-                if (CalendarService.calendarAvailable)
-                    taskInput.forceActiveFocus();
-            } else {
+            if (wide)
+                taskInput.forceActiveFocus();
+            else
                 showEventDetails = true;
-            }
             return true;
         }
         return false;
@@ -263,8 +259,7 @@ Card {
 
     onShowEventDetailsChanged: {
         if (showEventDetails) {
-            if (CalendarService.calendarAvailable)
-                taskInput.forceActiveFocus();
+            taskInput.forceActiveFocus();
             return;
         }
         navFocusRequested();
@@ -511,7 +506,7 @@ Card {
                 id: flickableArea
                 showScrollBar: false
                 width: parent.width
-                height: taskInput.visible ? parent.height - taskInput.height - parent.spacing : parent.height
+                height: parent.height - taskInput.height - parent.spacing
                 clip: true
                 contentWidth: width
                 contentHeight: root.hasEvents ? listViewContainer.height : upcomingColumn.implicitHeight
@@ -686,8 +681,6 @@ Card {
                 id: taskInput
                 width: parent.width
                 height: DashMetrics.taskInputHeight
-                visible: CalendarService.calendarAvailable
-                enabled: CalendarService.calendarAvailable
                 cornerRadius: Theme.fullRadius(width, height)
                 font.pixelSize: Theme.fontSizeSmall
                 leftIconName: "add_task"
