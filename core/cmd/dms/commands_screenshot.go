@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/duxlabs-dev/dux-go/qtbase"
+	"github.com/duxlabs-dev/dux-go/qtruntime"
 	"os"
 	"path/filepath"
 	"runtime/debug"
@@ -391,7 +391,7 @@ func setPopoutScreenshotMode(begin bool) {
 	}
 	cmdArgs = append(cmdArgs, "-p", shellApp.ConfigPath())
 	cmdArgs = append(cmdArgs, "call", "screenshot", fn)
-	_ = qtbase.Command(context.Background(), cmdArgs...).Start()
+	_ = qtruntime.Command(context.Background(), cmdArgs...).Start()
 }
 
 func writeScreenshotJSON(meta screenshotMetadata) {

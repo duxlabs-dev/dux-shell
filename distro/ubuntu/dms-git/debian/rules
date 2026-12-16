@@ -74,7 +74,7 @@ override_dh_auto_clean:
 	# Don't delete dms-git-repo directory - it's part of the source package (native format)
 	# Clean up build artifacts
 	rm -f dms
-	rm -rf dms-git-repo/core/bin dms-git-repo/core/build dms-git-repo/core/internal/qtbaseembed/lib
+	rm -rf dms-git-repo/core/bin dms-git-repo/core/build dms-git-repo/core/internal/qtruntimeembed/lib
 	rm -rf debian/tmp-home
 	rm -rf go-bootstrap .go-toolchain
 	dh_auto_clean

@@ -21,10 +21,10 @@ APPLICATIONS_DIR=$(DATA_DIR)/applications
 # polkit before 126 reads only /etc and /usr/share, so a /usr/local install goes to /etc
 POLKIT_RULES_DIR ?= $(if $(filter /usr,$(PREFIX)),$(DATA_DIR),$(DESTDIR)/etc)/polkit-1/rules.d
 
-# Embed the dux-qt-base runtime when none is installed, so a plain `make` always starts.
-# QTBASE=0 or QTBASE=1 forces either way.
-QTBASE ?= $(if $(shell /sbin/ldconfig -p 2>/dev/null | grep -F libdux-qt-base.so.0),0,1)
-export QTBASE
+# Embed the dux-qt-runtime when none is installed, so a plain `make` always starts.
+# QTRUNTIME=0 or QTRUNTIME=1 forces either way.
+QTRUNTIME ?= $(or $(QTBASE),$(if $(shell /sbin/ldconfig -p 2>/dev/null | grep -E 'libdux-qt-(runtime|base)\.so\.0'),0,1))
+export QTRUNTIME
 
 .PHONY: all build dev run clean lint-qml install install-bin install-completions install-systemd install-icon install-desktop install-polkit uninstall uninstall-bin uninstall-shell uninstall-completions uninstall-systemd uninstall-icon uninstall-desktop uninstall-polkit help
 
@@ -53,14 +53,14 @@ lint-qml:
 test-qml:
 	QMLTESTRUNNER="$(QMLTESTRUNNER)" python3 quickshell/tests/run-qml.py
 
-.PHONY: update-common update-qtbase update-go
+.PHONY: update-common update-qtruntime update-go
 update-common:
 	git submodule update --remote --merge dux-qml-common
 	nix --extra-experimental-features 'nix-command flakes' flake update dank-qml-common
 
-update-qtbase:
-	git submodule update --remote --merge dux-qt-base
-	nix --extra-experimental-features 'nix-command flakes' flake update dux-qt-base
+update-qtruntime:
+	git submodule update --remote --merge dux-qt-runtime
+	nix --extra-experimental-features 'nix-command flakes' flake update dux-qt-runtime
 
 DUX_GO_MODULES ?= dux-icons dux-go
 
@@ -182,12 +182,12 @@ help:
 	@echo "Build:"
 	@echo "  all (default)        - Build the DMS binary"
 	@echo "  build                - Same as 'all'"
-	@echo "                         embeds the dux-qt-base runtime when none is installed (QTBASE=0/1 to force)"
+	@echo "                         embeds the dux-qt-runtime when none is installed (QTRUNTIME=0/1 to force)"
 	@echo "  clean                - Clean build artifacts"
 	@echo "  lint-qml             - Run qmllint on shell entrypoints using the Quickshell tooling VFS"
 	@echo "  test-qml             - Run shell logic and Qt unit tests"
 	@echo "  update-common        - Update the dux-qml-common submodule and flake input"
-	@echo "  update-qtbase        - Update the dux-qt-base submodule and flake input"
+	@echo "  update-qtruntime     - Update the dux-qt-runtime submodule and flake input"
 	@echo "  update-go            - Bump dux-icons and dux-go to master (DUX_GO_MODULES=... to pick)"
 	@echo ""
 	@echo "Install:"
