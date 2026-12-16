@@ -10,6 +10,7 @@ import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.Widgets
 import qs.Modules.DDash
+import qs.Modules.DBar.Widgets
 import "MediaSources.js" as MediaSources
 import "../../../DCommon/Common/FocusNavigation.js" as FocusNavigation
 import "../../../DCommon/Common/WheelInput.js" as WheelInput
@@ -672,13 +673,16 @@ Item {
                     height: 1
                 }
 
-                DIcon {
+                AudioVisualization {
                     anchors.verticalCenter: parent.verticalCenter
-                    name: root.centerStatusIcon(seg.sourceEntry)
-                    size: Theme.iconSizeSmall - Theme.spacingXXS
-                    color: seg.isSelected ? seg.contentColor : (seg.isLive ? root.player.accent : seg.contentColor)
+                    width: Theme.iconSizeSmall - Theme.spacingXXS
+                    height: width
+                    maxBarHeight: Math.max(3, height - 2)
+                    isPlaying: seg.isPlaying && root.playerLive && !Theme.reduceMotion
+                    idleIconName: root.centerStatusIcon(seg.sourceEntry)
+                    barColor: seg.isSelected ? seg.contentColor : (seg.isLive ? root.player.accent : seg.contentColor)
 
-                    Behavior on color {
+                    Behavior on barColor {
                         enabled: root.animationsActive
                         DCommon.DColorAnim {
                             duration: Theme.expressiveDurations.expressiveEffects
