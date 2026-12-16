@@ -20,6 +20,11 @@ SettingsDropdownRow {
 
     signal formatPicked(string format)
 
+    onFormatChanged: {
+        if (!format)
+            editingCustom = false;
+    }
+
     description: preview
     options: [defaultLabel].concat(presetLabels, [customOption])
     currentValue: DateFormats.labelFor(format, presetLabels, defaultLabel, I18n.tr("Custom", "date format option"))
@@ -41,7 +46,10 @@ SettingsDropdownRow {
         sourceComponent: SettingsDateFormatEditor {
             format: root.format
             placeholderText: root.placeholderText
-            onFormatPicked: format => root.formatPicked(format)
+            onFormatPicked: format => {
+                root.editingCustom = true;
+                root.formatPicked(format);
+            }
         }
     }
 }

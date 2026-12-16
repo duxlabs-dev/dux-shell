@@ -951,9 +951,6 @@ var LOCAL_SPEC = {
     clockDateFormat: {
         def: ""
     },
-    dateFormat: {
-        def: ""
-    },
     greeterAutoLogin: {
         def: false,
         onChange: "scheduleGreeterAutoLoginSync"

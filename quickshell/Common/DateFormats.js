@@ -1,7 +1,8 @@
 .pragma library
 .import "./Format.js" as Format
+.import "../DCommon/Common/settings/SharedSettingsSpec.js" as Shared
 
-var DEFAULT_DATE = "ddd d";
+var DEFAULT_DATE = Shared.DEFAULT_DATE_FORMAT;
 
 var PRESETS = ["ddd d", "ddd MMM d", "MMM d", "M/d", "d/M", "ddd d MMM yyyy", "yyyy-MM-dd", "dddd, MMMM d"];
 
