@@ -439,9 +439,9 @@ Item {
             SettingsCard {
                 title: I18n.tr("Devices")
 
-                SettingsRow {
+                SettingsEmptyRow {
                     visible: TailscaleService.allPeersList.length === 0
-                    subtitle: I18n.tr("No peers found")
+                    text: I18n.tr("No peers found")
                 }
 
                 Repeater {
