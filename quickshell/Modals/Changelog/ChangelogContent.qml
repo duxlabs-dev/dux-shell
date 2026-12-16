@@ -10,8 +10,6 @@ import qs.Modules.Settings.Widgets
 Column {
     id: root
 
-    readonly property string runtimeDocsUrl: Site.docs + "/qtbase"
-
     readonly property var features: [
         {
             "icon": "memory",
@@ -19,8 +17,8 @@ Column {
             "hoverShape": "flower",
             "accent": "purple",
             "heading": "dux-qt-runtime",
-            "description": I18n.tr("Render control adds partial redraws on OpenGL and frees buffers when windows hide.", "release highlight description"),
-            "target": root.runtimeDocsUrl
+            "description": I18n.tr("Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.", "release highlight description"),
+            "target": Site.web + "/blog/v2-2-release#dux-qt-runtime"
         },
         {
             "icon": "tune",
@@ -50,6 +48,33 @@ Column {
             "target": Site.docs + "/dms/island#live-activities"
         },
         {
+            "icon": "palette",
+            "shape": "flower",
+            "hoverShape": "sunny",
+            "accent": "green",
+            "heading": I18n.tr("Appearance"),
+            "description": I18n.tr("Preview your desktop and lock screen. Set colors, icons, cursors, and fonts.", "release highlight description"),
+            "target": "personalization"
+        },
+        {
+            "icon": "draw",
+            "shape": "cookie6",
+            "hoverShape": "gem",
+            "accent": "orange",
+            "heading": I18n.tr("Annotation", "release highlight title"),
+            "description": I18n.tr("Draw directly on the screen. New line, pixelate, zoom, and stamp tools.", "release highlight description"),
+            "target": "screenshot"
+        },
+        {
+            "icon": "folder_special",
+            "shape": "clover8",
+            "hoverShape": "puffy",
+            "accent": "yellow",
+            "heading": "Dux Files",
+            "description": I18n.tr("A new window layout with tabs, navigation controls, and a status bar.", "release highlight description"),
+            "target": Site.docs + "/dfiles"
+        },
+        {
             "icon": "edit_note",
             "shape": "gem",
             "hoverShape": "cookie6",
@@ -70,20 +95,6 @@ Column {
     ]
 
     readonly property var additions: [
-        {
-            "icon": "palette",
-            "accent": "green",
-            "title": I18n.tr("Appearance"),
-            "subtitle": I18n.tr("Preview your desktop and lock screen. Set colors, icons, cursors, and fonts.", "release highlight description"),
-            "target": "personalization"
-        },
-        {
-            "icon": "draw",
-            "accent": "orange",
-            "title": I18n.tr("Annotation", "release highlight title"),
-            "subtitle": I18n.tr("Draw directly on the screen. New line, pixelate, zoom, and stamp tools.", "release highlight description"),
-            "target": "screenshot"
-        },
         {
             "icon": "folder_open",
             "accent": "teal",
@@ -132,13 +143,6 @@ Column {
             "title": I18n.tr("Plugins"),
             "subtitle": I18n.tr("Reset a plugin's settings, or disable all plugins and restore them later.", "release highlight description"),
             "target": "plugins"
-        },
-        {
-            "icon": "folder_special",
-            "accent": "yellow",
-            "title": "Dux Files",
-            "subtitle": I18n.tr("A new window layout with tabs, navigation controls, and a status bar.", "release highlight description"),
-            "target": Site.docs + "/dfiles"
         },
         {
             "icon": "deployed_code",
