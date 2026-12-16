@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
+import qs.DCommon.Settings as DSettings
 import qs.Modules.Settings.Widgets
 
 Column {
@@ -463,9 +464,11 @@ Column {
                 subtitle: SettingsData.floatingWindowTitleBars ? "" : I18n.tr("Unavailable while compositor title bars are on", "settings window layout picker, disabled reason")
                 enabled: SettingsData.floatingWindowTitleBars
 
-                body: SettingsWindowLayoutPicker {
-                    currentValue: SettingsData.settingsWindowLayout
-                    onSelected: value => SettingsData.set("settingsWindowLayout", value)
+                body: DSettings.SettingsWindowLayoutPicker {
+                    value: SettingsData.settingsWindowLayout
+                    sidebarColor: SettingsMetrics.windowSidebarColor
+                    paneColor: SettingsMetrics.windowPaneColor
+                    onChosen: value => SettingsData.set("settingsWindowLayout", value)
                 }
             }
 
