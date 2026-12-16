@@ -116,6 +116,12 @@ Item {
         return effectiveScreen ? effectiveScreen.name : "";
     }
 
+    KeyboardFocusState {
+        id: keyboardFocusState
+        active: !root.dragPassthrough && root.shouldHaveFocus
+        customFocus: root.customKeyboardFocus
+    }
+
     Loader {
         id: modalChrome
         active: root.connected
@@ -511,7 +517,7 @@ Item {
         WlrLayershell.namespace: root.layerNamespace
         WlrLayershell.layer: root.effectiveModalLayer
         WlrLayershell.exclusiveZone: -1
-        WlrLayershell.keyboardFocus: root.dragPassthrough ? WlrKeyboardFocus.None : KeyboardFocus.keyboardFocus(root.shouldHaveFocus, root.customKeyboardFocus)
+        WlrLayershell.keyboardFocus: keyboardFocusState.focus
 
         anchors {
             left: true

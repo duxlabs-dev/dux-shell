@@ -14,7 +14,11 @@ Item {
     property bool opened: false
     property bool closing: false
     property real shownSheetHeight: sheetHeight
-    readonly property int keyboardFocus: KeyboardFocus.keyboardFocus(opened && !closing)
+    KeyboardFocusState {
+        id: keyboardFocusState
+        active: root.opened && !root.closing
+    }
+    readonly property int keyboardFocus: keyboardFocusState.focus
     readonly property var blurRegion: blur.effectiveRegion
 
     anchors.fill: parent

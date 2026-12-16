@@ -16,7 +16,7 @@ Singleton {
             return customFocus;
         if (!active)
             return WlrKeyboardFocus.None;
-        if (CompositorService.useHyprlandFocusGrab)
+        if (CompositorService.useHyprlandFocusGrab || CompositorService.usesOnDemandKeyboardFocus)
             return WlrKeyboardFocus.OnDemand;
         return WlrKeyboardFocus.Exclusive;
     }
