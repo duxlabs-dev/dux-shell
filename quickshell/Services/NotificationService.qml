@@ -8,6 +8,7 @@ import Quickshell.Services.Notifications
 import qs.Common
 import qs.Services
 import "../Common/Format.js" as Format
+import "../Common/HtmlSanitize.js" as HtmlSanitize
 import "../Common/IslandActivities.js" as Activities
 import "../Common/markdown2html.js" as Markdown2Html
 
@@ -197,10 +198,7 @@ Singleton {
                     continue;
                 const urg = typeof item.urgency === "number" ? item.urgency : 1;
                 const body = item.body || "";
-                let htmlBody = item.htmlBody || _resolveHtmlBody(body);
-                if (htmlBody) {
-                    htmlBody = htmlBody.replace(/<img\b[^>]*>/gi, "");
-                }
+                const htmlBody = item.htmlBody ? HtmlSanitize.sanitize(item.htmlBody) : _resolveHtmlBody(body);
                 const sourceNotificationId = (item.sourceNotificationId || item.id || "").toString();
                 let historyId = (item.id || "").toString();
                 if (!historyId || seenIds[historyId]) {
@@ -237,10 +235,11 @@ Singleton {
     function _deleteCachedImage(imagePath) {
         if (!imagePath || !imagePath.startsWith("file://"))
             return;
-        const filePath = imagePath.replace("file://", "");
-        if (filePath.startsWith(imageCacheDir)) {
-            Quickshell.execDetached(["rm", "-f", filePath]);
-        }
+        const filePath = imagePath.slice("file://".length);
+        const fileName = filePath.slice(imageCacheDir.length + 1);
+        if (!filePath.startsWith(imageCacheDir + "/") || !/^notif_\d+_\d+\.png$/.test(fileName))
+            return;
+        Quickshell.execDetached(["rm", "-f", filePath]);
     }
 
     function removeFromHistory(notificationId) {
@@ -1382,8 +1381,7 @@ Singleton {
             }
         }
 
-        // Strip out image tags to prevent IP tracking
-        return result.replace(/<img\b[^>]*>/gi, "");
+        return HtmlSanitize.sanitize(result);
     }
 
     function getGroupKey(wrapper) {

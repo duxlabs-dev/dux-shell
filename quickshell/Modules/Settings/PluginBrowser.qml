@@ -8,6 +8,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
 import qs.Modules.Settings.Widgets
+import "../../Common/HtmlSanitize.js" as HtmlSanitize
 import "../../Common/PluginRanking.js" as PluginRanking
 
 RegistryBrowserWindow {
@@ -769,6 +770,10 @@ RegistryBrowserWindow {
         ensureSelectedVisible();
     }
 
+    function thirdPartyWarning() {
+        return I18n.tr("Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.", "third-party plugin warning, %1 is the product name").arg("Dux Modular Shell");
+    }
+
     function setThirdPartyVisible(show) {
         if (!show) {
             SessionData.setShowThirdPartyPlugins(false);
@@ -777,7 +782,7 @@ RegistryBrowserWindow {
         }
         thirdPartyConfirm.showWithOptions({
             title: I18n.tr("Third-Party Plugin Warning"),
-            message: I18n.tr("Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.", "third-party plugin warning, %1 is the product name").arg("Dux Modular Shell"),
+            message: thirdPartyWarning(),
             confirmText: I18n.tr("I Understand"),
             cancelText: I18n.tr("Cancel"),
             onConfirm: () => {
@@ -822,27 +827,43 @@ RegistryBrowserWindow {
                 return;
             if (response.error) {
                 loadError = response.error;
+                checkPendingInstall();
                 return;
             }
             allPlugins = response.result || [];
             updateFilteredPlugins();
+            checkPendingInstall();
         }, force === true);
         if (DMSService.apiVersion >= 8)
             DMSService.listInstalled(undefined, force === true);
     }
 
     function checkPendingInstall() {
-        if (!PopoutService.pendingPluginInstall || pendingInstallHandled)
+        if (!PopoutService.pendingPluginInstall || pendingInstallHandled || isLoading)
             return;
         pendingInstallHandled = true;
-        var pluginId = PopoutService.pendingPluginInstall;
+        const pluginId = PopoutService.pendingPluginInstall;
         PopoutService.pendingPluginInstall = "";
+        const plugin = allPlugins.find(p => p.id === pluginId);
+        if (!plugin) {
+            ToastService.showError(I18n.tr("Plugin not found: %1", "plugin settings page error, %1 is the plugin id").arg(pluginId));
+            return;
+        }
+        const name = plugin.name || plugin.id;
+        const lines = [I18n.tr("Install plugin '%1' from the DMS registry?", "plugin installation confirmation").arg(name), I18n.tr("by %1", "author attribution").arg(plugin.author || I18n.tr("Unknown", "unknown author"))];
+        if (plugin.repo)
+            lines.push(plugin.repo);
+        if (!plugin.firstParty)
+            lines.push(thirdPartyWarning());
+        lines.push(I18n.tr("Plugin is disabled - enable in Plugins settings to use"));
         installConfirm.showWithOptions({
             "title": I18n.tr("Install Plugin", "plugin installation dialog title"),
-            "message": I18n.tr("Install plugin '%1' from the DMS registry?", "plugin installation confirmation").arg(pluginId),
+            "message": lines.join("\n\n"),
+            "reviewUrl": HtmlSanitize.isSafeLink(plugin.repo || "") ? plugin.repo : "",
             "confirmText": I18n.tr("Install", "install action button"),
             "cancelText": I18n.tr("Cancel"),
-            "onConfirm": () => installPlugin(pluginId, pluginId, true),
+            "danger": !plugin.firstParty,
+            "onConfirm": () => installPlugin(plugin.id, name, false),
             "onCancel": () => hide()
         });
     }
