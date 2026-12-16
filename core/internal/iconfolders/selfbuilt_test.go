@@ -2,107 +2,184 @@ package iconfolders
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
+	"strings"
+	"sync"
 	"testing"
 
+	duxicons "github.com/duxlabs-dev/dux-icons"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-// A stand-in for the dux-icons command: it writes what it was asked for, or fails on request.
-const fakeGenerator = `#!/bin/sh
-here=$(dirname "$0")
-while [ $# -gt 0 ]; do
-	# The released pack, like argparse, rejects every flag from after its time.
-	if [ -e "$here/old" ]; then
-		case "$1" in
-		--out|--name|--palette|--from-dms|--mode|--badge|--glyph|--back|--mono|--no-mono|--shape|--gradient|--no-gradient|-v|--verbose|-h|--help) ;;
-		*) unknown="$unknown $1" ;;
-		esac
-	fi
-	case "$1" in
-	--out) out=$2; shift ;;
-	--name) name=$2; shift ;;
-	--tile) tile=$2; flag=tile; shift ;;
-	--badge) tile=$2; flag=badge; shift ;;
-	--glyph) glyph=$2; shift ;;
-	--back) back=$2; shift ;;
-	--mono) mono=yes ;;
-	--no-mono) mono=no ;;
-	--app-style) mono=$2; shift ;;
-	--gradient) gradient=shaded ;;
-	--no-gradient) gradient=flat ;;
-	--shape) shape=$2; shift ;;
-	--own-tone) own=$2; shift ;;
-	--files-style) files=$2; shift ;;
-	--tiles) tiles=$2; shift ;;
-	--dump-sources) dump=yes ;;
-	--help) help=yes ;;
-	--fingerprint) fingerprint=yes ;;
-	esac
-	shift
-done
-# Only a pack given a fingerprint file fingerprints; the rest reject --fingerprint the way argparse does.
-print=$(cat "$here/fingerprint" 2>/dev/null)
-[ -e "$here/old" ] && print=
-if [ -n "$fingerprint" ]; then
-	echo x >> "$here/fingerprinted"
-	[ -n "$print" ] && { echo "$print"; exit 0; }
-	echo "dux-icons: error: unrecognized arguments: --fingerprint" >&2; exit 2
-fi
-# The released pack calls the tile color --badge. A newer pack takes both color flags but lists only --tile.
-if [ -e "$here/old" ]; then
-	[ -n "$help" ] && { echo x >> "$here/helped"; echo "usage: dux-icons [-h] [--out DIR] [--badge HEX] [--mono | --no-mono] [--shape NAME]"; exit 0; }
-	[ -n "$unknown" ] && { echo "usage: dux-icons [-h]" >&2; echo "dux-icons: error: unrecognized arguments:$unknown" >&2; exit 2; }
-fi
-# A pack from before --app-style lists only --mono.
-if [ -e "$here/no-app-style" ]; then
-	[ -n "$help" ] && { echo x >> "$here/helped"; echo "usage: dux-icons [-h] [--tile HEX] [--mono] [--tiles FILE] [--dump-sources]"; exit 0; }
-	case "$mono" in yes|no|'') ;; *) echo "dux-icons: error: unrecognized arguments: --app-style" >&2; exit 2 ;; esac
-fi
-[ -n "$help" ] && { echo x >> "$here/helped"; echo "usage: dux-icons [-h] [--tile HEX] [--app-style {color,themed,monochrome}] [--tiles FILE] [--own-tone L] [--files-style {standard,color}] [--dump-sources]"; exit 0; }
-if [ -n "$dump" ]; then
-	[ -e "$here/dump-fail" ] && { echo "first line" >&2; echo "timed out" >&2; exit 1; }
-	echo "$tile $glyph $back $mono" > "$here/dumped"
-	listed=$(cat "$here/dump-fingerprint" 2>/dev/null || echo "$print")
-	listing=$(cat "$here/sources" 2>/dev/null || echo '{"apps":{}}')
-	if [ -n "$listed" ]; then echo "$listing" | sed "s/^{/{\"fingerprint\":\"$listed\",/"; else echo "$listing"; fi
-	exit 0
-fi
-[ -e "$here/fail" ] && { echo "first line" >&2; echo "cannot build" >&2; exit 3; }
-echo x >> "$here/built"
-mkdir -p "$out/scalable/places"
-[ -e "$here/no-index" ] || printf '[Icon Theme]\nName=%s\nDirectories=scalable/places\n' "$name" > "$out/index.theme"
-printf '%s %s %s %s' "$tile" "$glyph" "$back" "$mono" > "$out/scalable/places/folder.svg"
-printf '%s' "$flag" > "$out/scalable/places/tile-flag"
-ln -s folder.svg "$out/scalable/places/inode-directory.svg"
-printf '%s %s' "${shape-default}" "$gradient" > "$out/scalable/places/style"
-[ -e "$here/paths" ] && cp "$here/paths" "$out/icon-paths.json"
-[ -e "$here/bare" ] && mkdir -p "$out/bare/apps"
-[ -n "$own" ] && printf '%s' "$own" > "$out/scalable/places/own-tone"
-[ -n "$files" ] && printf '%s' "$files" > "$out/scalable/places/files-style"
-[ -n "$tiles" ] && cp "$tiles" "$out/tiles.json" && printf '%s' "$tiles" > "$here/tiles-path"
-echo "Dux Icons: published"
-[ -n "$print" ] && echo "  fingerprint: $print"
-exit 0
-`
+type fakeEngine struct {
+	mu         sync.Mutex
+	caps       []string
+	fp         string
+	dumpFP     string
+	engineSalt string
+	dumpFail   bool
+	buildFail  bool
+	noIndex    bool
+	bare       bool
+	paths      string
+	sources    map[string]string
+	buildCalls int
+	dumpCalls  int
+	fpCalls    int
+	lastOpts   duxicons.Options
+	lastTiles  *duxicons.TilesConfig
+}
+
+func (f *fakeEngine) salt() string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.engineSalt
+}
+
+func (f *fakeEngine) capabilities() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.caps != nil {
+		return f.caps
+	}
+	return GeneratorOptions
+}
+
+func (f *fakeEngine) fingerprint() (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.fpCalls++
+	if f.fp == "" {
+		return "", errors.New("no fingerprint")
+	}
+	return f.fp, nil
+}
+
+func (f *fakeEngine) open(opts duxicons.Options) (selfBuiltSession, error) {
+	return &fakeSession{eng: f, opts: opts}, nil
+}
+
+type fakeSession struct {
+	eng  *fakeEngine
+	opts duxicons.Options
+}
+
+func (s *fakeSession) fingerprint() string {
+	s.eng.mu.Lock()
+	defer s.eng.mu.Unlock()
+	if s.eng.dumpFP != "" {
+		return s.eng.dumpFP
+	}
+	return s.eng.fp
+}
+
+func (s *fakeSession) sources() (map[string]string, error) {
+	s.eng.mu.Lock()
+	defer s.eng.mu.Unlock()
+	s.eng.dumpCalls++
+	if s.eng.dumpFail {
+		return nil, errors.New("timed out")
+	}
+	if s.eng.sources == nil {
+		return map[string]string{}, nil
+	}
+	return maps.Clone(s.eng.sources), nil
+}
+
+func (s *fakeSession) build(tiles *duxicons.TilesConfig) (duxicons.BuildResult, error) {
+	s.eng.mu.Lock()
+	defer s.eng.mu.Unlock()
+	if s.eng.buildFail {
+		return duxicons.BuildResult{}, errors.New("cannot build")
+	}
+	s.eng.buildCalls++
+	s.eng.lastOpts = s.opts
+	s.eng.lastTiles = tiles
+
+	out := s.opts.Out
+	if err := os.MkdirAll(filepath.Join(out, "scalable/places"), 0o755); err != nil {
+		return duxicons.BuildResult{}, err
+	}
+	name := "Dux Icons"
+	if s.opts.Name != nil {
+		name = *s.opts.Name
+	}
+	if !s.eng.noIndex {
+		index := fmt.Sprintf("[Icon Theme]\nName=%s\nDirectories=scalable/places\n", name)
+		if err := os.WriteFile(filepath.Join(out, "index.theme"), []byte(index), 0o644); err != nil {
+			return duxicons.BuildResult{}, err
+		}
+	}
+	folder := fmt.Sprintf("%s %s %s %s", s.opts.Tile, s.opts.Glyph, s.opts.Back, s.opts.AppStyle)
+	if err := os.WriteFile(filepath.Join(out, "scalable/places/folder.svg"), []byte(folder), 0o644); err != nil {
+		return duxicons.BuildResult{}, err
+	}
+	if err := os.Symlink("folder.svg", filepath.Join(out, "scalable/places/inode-directory.svg")); err != nil {
+		return duxicons.BuildResult{}, err
+	}
+	shape := "default"
+	if s.opts.Shape != "" {
+		shape = s.opts.Shape
+	}
+	grad := "flat"
+	if s.opts.Gradient != nil && *s.opts.Gradient {
+		grad = "shaded"
+	}
+	if err := os.WriteFile(filepath.Join(out, "scalable/places/style"), []byte(shape+" "+grad), 0o644); err != nil {
+		return duxicons.BuildResult{}, err
+	}
+	if s.eng.paths != "" {
+		if err := os.WriteFile(filepath.Join(out, pathsFile), []byte(s.eng.paths), 0o644); err != nil {
+			return duxicons.BuildResult{}, err
+		}
+	}
+	if s.eng.bare {
+		if err := os.MkdirAll(filepath.Join(out, bareDir), 0o755); err != nil {
+			return duxicons.BuildResult{}, err
+		}
+	}
+	if s.opts.OwnTone != nil {
+		tone := strconv.FormatFloat(*s.opts.OwnTone, 'f', -1, 64)
+		if err := os.WriteFile(filepath.Join(out, "scalable/places/own-tone"), []byte(tone), 0o644); err != nil {
+			return duxicons.BuildResult{}, err
+		}
+	}
+	if s.opts.FilesStyle != "" {
+		if err := os.WriteFile(filepath.Join(out, "scalable/places/files-style"), []byte(s.opts.FilesStyle), 0o644); err != nil {
+			return duxicons.BuildResult{}, err
+		}
+	}
+	if tiles != nil {
+		data, err := json.Marshal(tiles)
+		if err != nil {
+			return duxicons.BuildResult{}, err
+		}
+		if err := os.WriteFile(filepath.Join(out, "tiles.json"), data, 0o644); err != nil {
+			return duxicons.BuildResult{}, err
+		}
+	}
+	return duxicons.BuildResult{Fingerprint: s.eng.fp}, nil
+}
 
 type selfEnv struct {
 	env
-	bin string
+	eng *fakeEngine
 }
 
 func newSelfEnv(t *testing.T) selfEnv {
-	e := selfEnv{env: newEnv(t), bin: t.TempDir()}
-	require.NoError(t, os.WriteFile(filepath.Join(e.bin, SelfBuilt), []byte(fakeGenerator), 0o755))
-	return e
+	return selfEnv{env: newEnv(t), eng: &fakeEngine{}}
 }
 
 func (e selfEnv) opts() Options {
 	o := e.env.opts(SelfBuilt)
-	o.Generator = filepath.Join(e.bin, SelfBuilt)
+	o.engine = e.eng
 	return o
 }
 
@@ -114,8 +191,10 @@ func (e selfEnv) apply(style string) State {
 	return state
 }
 
-func (e selfEnv) flag(name string) {
-	require.NoError(e.t, os.WriteFile(filepath.Join(e.bin, name), nil, 0o644))
+func (e selfEnv) setSources(apps map[string]string) {
+	e.eng.mu.Lock()
+	e.eng.sources = apps
+	e.eng.mu.Unlock()
 }
 
 func TestSelfBuiltPackIsNamedAfterItsContent(t *testing.T) {
@@ -197,23 +276,22 @@ func TestSelfBuiltPackTakesItsFileStyle(t *testing.T) {
 func TestSelfBuiltPackListsTheIconsThatStandInForFilePaths(t *testing.T) {
 	e := newSelfEnv(t)
 	e.colors("#69b2ff", "#003055")
-	listed := `{"/opt/app/icon.png": "scalable/places/folder.svg", "/opt/gone.png": "scalable/places/absent.svg", "/opt/out.png": "../folder.svg"}`
-	require.NoError(t, os.WriteFile(filepath.Join(e.bin, "paths"), []byte(listed), 0o644))
+	e.eng.paths = `{"/opt/app/icon.png": "scalable/places/folder.svg", "/opt/gone.png": "scalable/places/absent.svg", "/opt/out.png": "../folder.svg"}`
 
 	state := e.apply(AppColor)
 	assert.Equal(t, map[string]string{"/opt/app/icon.png": "scalable/places/folder.svg"}, state.Icons)
 	assert.Equal(t, state, ReadState(e.state))
 
-	require.NoError(t, os.WriteFile(filepath.Join(e.bin, "paths"), []byte("not json"), 0o644))
+	e.eng.paths = "not json"
 	assert.Empty(t, e.apply(AppColor).Icons)
 }
 
 func TestSelfBuiltPackReportsItsTileFreeAppIcons(t *testing.T) {
 	e := newSelfEnv(t)
 	e.colors("#69b2ff", "#003055")
-	assert.False(t, e.apply(AppColor).Bare, "older packs write no bare icons")
+	assert.False(t, e.apply(AppColor).Bare)
 
-	e.flag("bare")
+	e.eng.bare = true
 	state := e.apply(AppColor)
 	assert.True(t, state.Bare)
 	assert.Equal(t, state, ReadState(e.state))
@@ -244,39 +322,95 @@ func TestSelfBuiltPackWithoutItsCommandIsLeftAsInstalled(t *testing.T) {
 	probe := ProbeTheme(e.opts())
 	assert.Equal(t, CodeSelfColored, probe.Code)
 	assert.False(t, probe.Supported, "the folder toggle has nothing to add to this pack")
+	assert.Equal(t, GeneratorOptions, probe.Options)
 	assert.Empty(t, e.generated(), "a probe builds nothing")
 }
 
-func TestSelfBuiltPackIsFoundInTheUserBinDir(t *testing.T) {
+// The probe tells the settings page which options the built-in engine takes.
+func TestSelfBuiltProbeListsThePacksOptions(t *testing.T) {
 	e := newSelfEnv(t)
+	assert.Equal(t, GeneratorOptions, ProbeTheme(e.opts()).Options)
+	data, err := json.Marshal(ProbeTheme(e.opts()))
+	require.NoError(t, err)
+	assert.Contains(t, string(data), `"options":["highlight","own-tile","initials",`)
+}
+
+func TestSelfBuiltPackGlassStyle(t *testing.T) {
+	e := newSelfEnv(t)
+	e.colors("#69b2ff", "#003055")
+	e.setSources(map[string]string{"org.vector.App": "/nowhere/v.svg"})
+	o := e.opts()
+	o.AppStyle = AppGlass
+	state, err := Apply(o)
+	require.NoError(t, err)
+	spec, err := o.tileSpec("#69b2ff")
+	require.NoError(t, err)
+	assert.Equal(t, AppGlass, strings.Fields(e.overlay(state.Applied, "scalable/places/folder.svg"))[3])
+	var got duxicons.TilesConfig
+	require.NoError(t, json.Unmarshal([]byte(e.overlay(state.Applied, "tiles.json")), &got))
+	tile := spec.uniformTile()
+	assert.Equal(t, tile, got.Apps["org.vector.App"])
+	assert.Equal(t, &tile, got.Shell)
+}
+
+func TestSelfBuiltPackOptionsReachTheBuild(t *testing.T) {
+	e := newSelfEnv(t)
+	e.colors("#69b2ff", "#003055")
+	e.setSources(map[string]string{"org.red.App": "/nowhere/red.png"})
+
+	o := e.opts()
+	o.TileColor, o.MinRaster, o.NoHighlight, o.NoInitials = TileEdge, 48, true, true
+	_, err := Apply(o)
+	require.NoError(t, err)
+	assert.Equal(t, "theme", e.eng.lastOpts.OwnTile)
+	require.NotNil(t, e.eng.lastOpts.MinRaster)
+	assert.Equal(t, 48, *e.eng.lastOpts.MinRaster)
+	require.NotNil(t, e.eng.lastOpts.Highlight)
+	assert.False(t, *e.eng.lastOpts.Highlight)
+	require.NotNil(t, e.eng.lastOpts.Initials)
+	assert.False(t, *e.eng.lastOpts.Initials)
+
+	o.MinRaster, o.NoHighlight, o.NoInitials, o.OwnTile = 0, false, false, OwnTileAuto
+	_, err = Apply(o)
+	require.NoError(t, err)
+	assert.Empty(t, e.eng.lastOpts.OwnTile)
+	assert.Nil(t, e.eng.lastOpts.MinRaster)
+	assert.Nil(t, e.eng.lastOpts.Highlight)
+	assert.Nil(t, e.eng.lastOpts.Initials)
+}
+
+func TestSelfBuiltPackIsFoundInTheUserBinDir(t *testing.T) {
+	bin := t.TempDir()
+	gen := filepath.Join(bin, SelfBuilt)
+	require.NoError(t, os.WriteFile(gen, []byte("#!/bin/sh\n"), 0o755))
+
 	home := t.TempDir()
 	t.Setenv("PATH", t.TempDir())
 	t.Setenv("HOME", home)
 	require.NoError(t, os.MkdirAll(filepath.Join(home, ".local", "bin"), 0o755))
-	require.NoError(t, os.Symlink(filepath.Join(e.bin, SelfBuilt), filepath.Join(home, ".local", "bin", SelfBuilt)))
+	require.NoError(t, os.Symlink(gen, filepath.Join(home, ".local", "bin", SelfBuilt)))
 
-	found := e.env.opts(SelfBuilt)
-	assert.Equal(t, filepath.Join(home, ".local", "bin", SelfBuilt), found.generator())
+	assert.Equal(t, filepath.Join(home, ".local", "bin", SelfBuilt), findInstalledGenerator())
 
-	require.NoError(t, os.Chmod(filepath.Join(e.bin, SelfBuilt), 0o644))
-	assert.Empty(t, found.generator(), "a file that cannot run is not the command")
+	require.NoError(t, os.Chmod(gen, 0o644))
+	assert.Empty(t, findInstalledGenerator(), "a file that cannot run is not the command")
 }
 
 func TestFailedSelfBuildKeepsThePreviousTheme(t *testing.T) {
 	tests := []struct {
-		name string
-		flag string
-		want string
+		name  string
+		setup func(*fakeEngine)
+		want  string
 	}{
-		{name: "the command fails", flag: "fail", want: "cannot build"},
-		{name: "the command writes no index", flag: "no-index", want: "is not an icon theme index"},
+		{name: "the engine fails", setup: func(eng *fakeEngine) { eng.buildFail = true }, want: "cannot build"},
+		{name: "the engine writes no index", setup: func(eng *fakeEngine) { eng.noIndex = true }, want: "is not an icon theme index"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			e := newSelfEnv(t)
 			prev := e.apply(AppColor)
 			e.colors("#a1d39a", "#0a390f")
-			e.flag(tc.flag)
+			tc.setup(e.eng)
 
 			state, err := Apply(e.opts())
 			require.ErrorContains(t, err, tc.want)

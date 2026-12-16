@@ -15,6 +15,5 @@ DashTabFace {
         }
     }
 
-    Component.onCompleted: root.controller.markVisualsReady("notificationcenter")
     Component.onDestruction: root.controller.setVisualsReady("notificationcenter", false)
 }

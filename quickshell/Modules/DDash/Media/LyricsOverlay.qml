@@ -393,29 +393,42 @@ FocusScope {
                     height: root.endPadding
                 }
                 footer: Item {
-                    width: transcript.width
-                    height: Math.max(root.endPadding, credit.implicitHeight + Theme.spacingM * 2)
+                    id: footer
 
-                    StyledText {
-                        id: credit
+                    width: transcript.width
+                    height: Math.max(root.endPadding, credits.implicitHeight + Theme.spacingM * 2)
+
+                    Row {
+                        id: credits
                         anchors.top: parent.top
                         anchors.topMargin: Theme.spacingM
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: Math.min(implicitWidth, parent.width)
-                        text: root.controller.attributionName
-                        color: Theme.outline
-                        font.pixelSize: Theme.fontSizeSmall
-                        elide: Text.ElideRight
-                    }
+                        spacing: Theme.spacingXS
 
-                    StateLayer {
-                        anchors.fill: credit
-                        anchors.margins: -Theme.spacingXS
-                        cornerRadius: Theme.cornerRadius
-                        stateColor: Theme.outline
-                        visible: root.controller.attributionUrl !== ""
-                        tooltipText: root.controller.attributionText || root.controller.attributionUrl
-                        onClicked: Qt.openUrlExternally(root.controller.attributionUrl)
+                        CreditLink {
+                            id: sourceCredit
+                            maxWidth: footer.width
+                            text: root.controller.attributionName
+                            url: root.controller.attributionUrl
+                            tooltip: root.controller.attributionText || root.controller.attributionUrl
+                        }
+
+                        StyledText {
+                            id: creditSeparator
+                            visible: contributorCredit.visible
+                            text: "·"
+                            color: Theme.outline
+                            font.pixelSize: Theme.fontSizeSmall
+                        }
+
+                        CreditLink {
+                            id: contributorCredit
+                            visible: root.controller.attributionContributor !== ""
+                            maxWidth: footer.width - sourceCredit.width - creditSeparator.width - credits.spacing * 2
+                            text: I18n.tr("by %1", "author attribution").arg(root.controller.attributionContributor)
+                            url: root.controller.attributionContributorUrl
+                            tooltip: url
+                        }
                     }
                 }
 
@@ -536,6 +549,29 @@ FocusScope {
                 visible: root.controller.state === "error"
                 onClicked: root.controller.request()
             }
+        }
+    }
+
+    component CreditLink: StyledText {
+        id: link
+
+        property real maxWidth
+        property string url
+        property string tooltip
+
+        width: Math.min(implicitWidth, maxWidth)
+        color: Theme.outline
+        font.pixelSize: Theme.fontSizeSmall
+        elide: Text.ElideRight
+
+        StateLayer {
+            anchors.fill: parent
+            anchors.margins: -Theme.spacingXS
+            cornerRadius: Theme.cornerRadius
+            stateColor: Theme.outline
+            visible: link.url !== ""
+            tooltipText: link.tooltip
+            onClicked: Qt.openUrlExternally(link.url)
         }
     }
 }

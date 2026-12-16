@@ -35,6 +35,7 @@ Item {
             SettingsCard {
                 tab: "locale"
                 tags: ["locale", "language", "country"]
+                settingKey: "localeGeneral"
                 title: I18n.tr("General")
                 iconName: "language"
 

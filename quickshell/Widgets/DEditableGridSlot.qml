@@ -17,8 +17,13 @@ Item {
     property Item passthrough: null
     property int restCursor: Qt.OpenHandCursor
     property real hoverMargin: 0
+    // Fades the dragged item while it is held outside; hiding it would drop the drag.
+    property bool hideOutside: false
     readonly property bool hovered: hoverTracker.hovered
+    // The origins lead the grid's interacting, so the grip never hides under its own press.
+    readonly property bool chromeActive: resizeOrigin !== null || dragOrigin !== null || dragging || resizing || activeFocus || (hovered && !grid.interacting)
     property bool raised: dragging || resizing
+    property bool selected: false
     readonly property bool interactionEnabled: resizeOrigin !== null || dragOrigin !== null || !grid.interacting
 
     signal resizeRequested(real requestedWidth, real requestedHeight)
@@ -83,7 +88,17 @@ Item {
     visible: slot !== null
     width: slot ? slot.w : 0
     height: slot ? slot.h : 0
-    z: raised ? 2 : hoverTracker.hovered ? 1 : 0
+    z: dragging || resizing ? 3 : raised ? 2 : hoverTracker.hovered || chromeActive ? 1 : selected ? 0.5 : 0
+    opacity: hideOutside && dragging && grid.heldOutside ? 0 : 1
+
+    Behavior on opacity {
+        enabled: root.hideOutside && !Theme.reduceMotion
+        NumberAnimation {
+            duration: Theme.expressiveDurations.expressiveFastEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
+        }
+    }
 
     QtObject {
         id: passthroughMask
@@ -176,7 +191,6 @@ Item {
             }
             root.clicked();
         }
-        onWheel: wheel => wheel.accepted = true
     }
 
     DragHandler {

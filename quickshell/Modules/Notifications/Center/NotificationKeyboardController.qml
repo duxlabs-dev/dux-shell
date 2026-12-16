@@ -1,4 +1,5 @@
 import QtQuick
+import qs.Common
 import qs.Services
 import qs.Modules.Notifications
 
@@ -21,6 +22,13 @@ QtObject {
     property string selectedItemType: ""
     property bool isTogglingGroup: false
     property bool isRebuilding: false
+
+    onKeyboardNavigationActiveChanged: showKeyboardHints = keyboardNavigationActive && SessionData.notificationKeyHintsShown
+
+    function toggleKeyboardHints() {
+        showKeyboardHints = !showKeyboardHints;
+        SessionData.set("notificationKeyHintsShown", showKeyboardHints);
+    }
 
     function rebuildFlatNavigation() {
         isRebuilding = true;
@@ -160,10 +168,16 @@ QtObject {
         ensureVisible();
     }
 
+    function targetItem() {
+        if (!keyboardNavigationActive)
+            return flatNavigation[0] ?? null;
+        return flatNavigation[selectedFlatIndex] ?? null;
+    }
+
     function toggleGroupExpanded() {
-        if (flatNavigation.length === 0 || selectedFlatIndex >= flatNavigation.length)
+        const currentItem = targetItem();
+        if (!currentItem)
             return;
-        const currentItem = flatNavigation[selectedFlatIndex];
         const groups = NotificationService.groupedNotifications;
         const group = groups[currentItem.groupIndex];
         if (!group)
@@ -184,25 +198,24 @@ QtObject {
         updateSelectedIdFromIndex();
         selectionVersion++;
         ensureVisible();
-
         isTogglingGroup = false;
     }
 
     function handleEnterKey() {
-        const selection = getCurrentSelection();
-        const group = NotificationService.groupedNotifications[selection.groupIndex];
+        const currentItem = targetItem();
+        const group = NotificationService.groupedNotifications[currentItem?.groupIndex ?? -1];
         if (!group)
             return;
-        const notification = selection.type === "notification" ? group.notifications[selection.notificationIndex] : group.latestNotification;
+        const notification = currentItem.type === "notification" ? group.notifications[currentItem.notificationIndex] : group.latestNotification;
         const actions = notification?.actions || [];
         const index = actions.findIndex(action => action.identifier === "default");
         executeAction(index < 0 ? 0 : index);
     }
 
     function toggleTextExpanded() {
-        if (flatNavigation.length === 0 || selectedFlatIndex >= flatNavigation.length)
+        const currentItem = targetItem();
+        if (!currentItem)
             return;
-        const currentItem = flatNavigation[selectedFlatIndex];
         const groups = NotificationService.groupedNotifications;
         const group = groups[currentItem.groupIndex];
         if (!group)
@@ -221,9 +234,9 @@ QtObject {
     }
 
     function executeAction(actionIndex) {
-        if (flatNavigation.length === 0 || selectedFlatIndex >= flatNavigation.length)
+        const currentItem = targetItem();
+        if (!currentItem)
             return;
-        const currentItem = flatNavigation[selectedFlatIndex];
         const groups = NotificationService.groupedNotifications;
         const group = groups[currentItem.groupIndex];
         if (!group)
@@ -247,9 +260,9 @@ QtObject {
     }
 
     function clearSelected() {
-        if (flatNavigation.length === 0 || selectedFlatIndex >= flatNavigation.length)
+        const currentItem = targetItem();
+        if (!currentItem)
             return;
-        const currentItem = flatNavigation[selectedFlatIndex];
         const groups = NotificationService.groupedNotifications;
         const group = groups[currentItem.groupIndex];
         if (!group)
@@ -262,6 +275,8 @@ QtObject {
         }
 
         rebuildFlatNavigation();
+        if (!keyboardNavigationActive)
+            return;
 
         if (flatNavigation.length === 0) {
             keyboardNavigationActive = false;
@@ -469,34 +484,23 @@ QtObject {
                 selectPrevious();
             }
             event.accepted = true;
-        } else if (keyboardNavigationActive) {
-            if (event.key === Qt.Key_Space) {
-                toggleGroupExpanded();
-                event.accepted = true;
-            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                handleEnterKey();
-                event.accepted = true;
-            } else if (event.key === Qt.Key_E) {
-                toggleTextExpanded();
-                event.accepted = true;
-            } else if (event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace) {
-                clearSelected();
-                event.accepted = true;
-            } else if (event.key === Qt.Key_Tab) {
-                selectNext();
-                event.accepted = true;
-            } else if (event.key === Qt.Key_Backtab) {
-                selectPrevious();
-                event.accepted = true;
-            } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
-                const actionIndex = event.key - Qt.Key_1;
-                executeAction(actionIndex);
-                event.accepted = true;
-            }
-        }
-
-        if (event.key === Qt.Key_F10) {
-            showKeyboardHints = !showKeyboardHints;
+        } else if (event.key === Qt.Key_Space) {
+            toggleGroupExpanded();
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            handleEnterKey();
+            event.accepted = true;
+        } else if (event.key === Qt.Key_E) {
+            toggleTextExpanded();
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace) {
+            clearSelected();
+            event.accepted = true;
+        } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
+            executeAction(event.key - Qt.Key_1);
+            event.accepted = true;
+        } else if (event.key === Qt.Key_F10 || event.key === Qt.Key_Question) {
+            toggleKeyboardHints();
             event.accepted = true;
         }
     }

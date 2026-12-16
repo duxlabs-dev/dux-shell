@@ -408,6 +408,7 @@ RegistryBrowserWindow {
             var key = sortKeyForPlugin(filteredPlugins[i], mode);
             if (key && key.charAt(0).toUpperCase() === letter) {
                 pluginGrid.positionViewAtIndex(i, GridView.Beginning);
+                pluginGrid.revealIndex(i);
                 return;
             }
         }

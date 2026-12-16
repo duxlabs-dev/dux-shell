@@ -173,6 +173,7 @@ Scope {
                             sourceComponent: OverviewWidget {
                                 panelWindow: root
                                 overviewOpen: overviewScope.overviewOpen
+                                onCloseRequested: overviewScope.overviewOpen = false
                             }
                         }
                     }

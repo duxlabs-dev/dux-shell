@@ -322,7 +322,8 @@ func (b *IWDBackend) signalHandler(sigChan chan *dbus.Signal) {
 									}
 								}
 							}
-							if connPath == "" {
+							// A live lookup can return the next network while handling a disconnect.
+							if connPath == "" && state == "connected" {
 								station := b.conn.Object(iwdBusName, b.stationPath)
 								if cnVar, err := station.GetProperty(iwdStationInterface + ".ConnectedNetwork"); err == nil && cnVar.Value() != nil {
 									cnVar.Store(&connPath)
@@ -403,11 +404,7 @@ func (b *IWDBackend) signalHandler(sigChan chan *dbus.Signal) {
 
 										if nowState == "connected" && nowConn == tgt {
 											b.finalizeAttempt(attLocal, "")
-											b.attemptMutex.Lock()
-											if b.curAttempt == attLocal {
-												b.curAttempt = nil
-											}
-											b.attemptMutex.Unlock()
+											b.clearAttempt(attLocal)
 										}
 									}(att, targetPath)
 								}
@@ -418,11 +415,7 @@ func (b *IWDBackend) signalHandler(sigChan chan *dbus.Signal) {
 									if wasConnectedToTarget || isTarget {
 										code := b.classifyAttempt(att)
 										b.finalizeAttempt(att, code)
-										b.attemptMutex.Lock()
-										if b.curAttempt == att {
-											b.curAttempt = nil
-										}
-										b.attemptMutex.Unlock()
+										b.clearAttempt(att)
 									}
 								}
 

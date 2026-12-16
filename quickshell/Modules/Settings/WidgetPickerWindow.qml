@@ -99,9 +99,9 @@ DFloatingWindow {
         restoreParentFocus();
     }
 
-    minimumSize: Qt.size(400, 350)
-    implicitWidth: 500
-    implicitHeight: 550
+    minimumSize: fittedMinimumSize(400, 350)
+    implicitWidth: fittedWidth(500)
+    implicitHeight: fittedHeight(550)
     visible: false
 
     onClosed: hide()

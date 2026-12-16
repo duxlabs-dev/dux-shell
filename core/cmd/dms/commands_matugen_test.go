@@ -55,9 +55,15 @@ func TestIconTileFlagsDefaultToTodaysBuild(t *testing.T) {
 		assert.Equal(t, -1, opts.IconOwnTone, cmd.Name())
 		assert.Equal(t, "standard", opts.IconFileStyle, cmd.Name())
 		assert.Equal(t, "color", opts.IconAppStyle, cmd.Name())
+		assert.False(t, opts.IconNoHighlight, cmd.Name())
+		assert.Equal(t, "theme", opts.IconOwnTile, cmd.Name())
+		assert.False(t, opts.IconNoInitials, cmd.Name())
+		assert.False(t, opts.IconShadow, cmd.Name())
+		assert.Equal(t, -1, opts.IconFinishStrength, cmd.Name())
 	}
 	flags := matugenIconFoldersCmd.Flags()
-	for name, want := range map[string]string{"tile-color": "theme", "color-source": "score", "tile-style": "tonal", "tile-tone": "-1", "own-tone": "-1", "file-style": "standard", "app-style": "color"} {
+	for name, want := range map[string]string{"tile-color": "theme", "color-source": "score", "tile-style": "tonal", "tile-tone": "-1", "own-tone": "-1", "file-style": "standard", "app-style": "color",
+		"no-highlight": "false", "own-tile": "theme", "no-initials": "false", "shadow": "false", "finish-strength": "-1"} {
 		flag := flags.Lookup(name)
 		require.NotNil(t, flag, name)
 		assert.Equal(t, want, flag.DefValue, name)
@@ -81,7 +87,13 @@ func TestIconTileFlagsReachTheOptions(t *testing.T) {
 	cmd.Flags().Int("icon-own-tone", -1, "")
 	cmd.Flags().String("icon-file-style", "standard", "")
 	cmd.Flags().String("icon-app-style", "color", "")
-	require.NoError(t, cmd.ParseFlags([]string{"--icon-tile-color", "edge", "--icon-color-source", "common", "--icon-tile-style", "content", "--icon-tile-tone", "0", "--icon-own-tone", "55", "--icon-file-style", "color", "--icon-app-style", "monochrome"}))
+	cmd.Flags().Bool("icon-no-highlight", false, "")
+	cmd.Flags().String("icon-own-tile", "theme", "")
+	cmd.Flags().Bool("icon-no-initials", false, "")
+	cmd.Flags().Bool("icon-shadow", false, "")
+	cmd.Flags().Int("icon-finish-strength", -1, "")
+	require.NoError(t, cmd.ParseFlags([]string{"--icon-tile-color", "edge", "--icon-color-source", "common", "--icon-tile-style", "content", "--icon-tile-tone", "0", "--icon-own-tone", "55", "--icon-file-style", "color", "--icon-app-style", "monochrome",
+		"--icon-no-highlight", "--icon-own-tile", "deep", "--icon-no-initials", "--icon-shadow", "--icon-finish-strength", "75"}))
 
 	opts := buildMatugenOptions(cmd)
 	assert.Equal(t, "edge", opts.IconTileColor)
@@ -91,22 +103,36 @@ func TestIconTileFlagsReachTheOptions(t *testing.T) {
 	assert.Equal(t, 55, opts.IconOwnTone)
 	assert.Equal(t, "color", opts.IconFileStyle)
 	assert.Equal(t, "monochrome", opts.IconAppStyle)
+	assert.True(t, opts.IconNoHighlight)
+	assert.Equal(t, "deep", opts.IconOwnTile)
+	assert.True(t, opts.IconNoInitials)
+	assert.True(t, opts.IconShadow)
+	assert.Equal(t, 75, opts.IconFinishStrength)
 }
 
 func TestStyleFlagsTakeOnlyKnownStyles(t *testing.T) {
 	for _, tc := range []struct {
 		cmd             *cobra.Command
 		files, appStyle string
-	}{{matugenGenerateCmd, "icon-file-style", "icon-app-style"}, {matugenQueueCmd, "icon-file-style", "icon-app-style"}, {matugenIconFoldersCmd, "file-style", "app-style"}} {
+		ownTile         string
+	}{{matugenGenerateCmd, "icon-file-style", "icon-app-style", "icon-own-tile"}, {matugenQueueCmd, "icon-file-style", "icon-app-style", "icon-own-tile"}, {matugenIconFoldersCmd, "file-style", "app-style", "own-tile"}} {
 		cmd := &cobra.Command{Use: tc.cmd.Name()}
 		cmd.Flags().String(tc.files, "standard", "")
 		cmd.Flags().String(tc.appStyle, "color", "")
+		cmd.Flags().String(tc.ownTile, "theme", "")
+		for _, value := range []string{"auto", "Deep", "theme"} {
+			require.NoError(t, cmd.Flags().Set(tc.ownTile, value))
+			assert.NoError(t, tc.cmd.PreRunE(cmd, nil), tc.cmd.Name()+" "+value)
+		}
+		require.NoError(t, cmd.Flags().Set(tc.ownTile, "pastel"))
+		assert.ErrorContains(t, tc.cmd.PreRunE(cmd, nil), "bad own tile", tc.cmd.Name())
+		require.NoError(t, cmd.Flags().Set(tc.ownTile, "theme"))
 		require.NotNil(t, tc.cmd.PreRunE, tc.cmd.Name())
 		for _, value := range []string{"standard", "color", "Color"} {
 			require.NoError(t, cmd.Flags().Set(tc.files, value))
 			assert.NoError(t, tc.cmd.PreRunE(cmd, nil), tc.cmd.Name()+" "+value)
 		}
-		for _, value := range []string{"color", "themed", "Monochrome"} {
+		for _, value := range []string{"color", "themed", "Monochrome", "glass"} {
 			require.NoError(t, cmd.Flags().Set(tc.appStyle, value))
 			assert.NoError(t, tc.cmd.PreRunE(cmd, nil), tc.cmd.Name()+" "+value)
 		}

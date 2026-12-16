@@ -3,7 +3,6 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
-import "../../Common/KeyUtils.js" as KeyUtils
 import "../../Common/LauncherKeybinds.js" as LauncherKeybinds
 
 Item {
@@ -12,8 +11,6 @@ Item {
     property var parentModal: null
     readonly property string defaultLauncherAction: "spawn dms ipc call spotlight toggle"
     readonly property string spotlightBarAction: "spawn dms ipc call spotlight-bar toggle"
-    readonly property int keybindDataVersion: KeybindsService._dataVersion
-    readonly property bool keybindsAvailable: KeybindsService.available
     readonly property string defaultLauncherKeybindSearch: "spotlight toggle"
     readonly property string spotlightBarKeybindSearch: "spotlight-bar"
     readonly property bool spotlightIgnoresRows: SettingsData.launcherStyle === "spotlight" && !SettingsData.connectedFrameModeActive
@@ -23,26 +20,6 @@ Item {
     readonly property bool niriOverviewUsesFull: CompositorService.isNiri && SettingsData.niriOverviewOverlayEnabled && SettingsData.niriOverviewLauncherStyle !== "spotlight"
     readonly property bool spotlightIgnoresSize: spotlightIgnoresRows && !niriOverviewUsesFull
     readonly property var builtInPluginIds: ["dms_settings", "dms_notepad", "dms_sysmon", "dms_colorpicker", "dms_settings_search", "dms_clipboard_search", "dms_power", "dms_vpn", "dms_qr_generator"]
-
-    function openKeybindsSearch(query) {
-        if (!root.parentModal)
-            return;
-        if (typeof root.parentModal.showKeybindsSearch === "function") {
-            root.parentModal.showKeybindsSearch(query);
-        } else {
-            root.parentModal.navigateTo("keybinds");
-        }
-    }
-
-    function keysLabel(actionId) {
-        void (keybindDataVersion);
-        if (!keybindsAvailable)
-            return I18n.tr("Manual config");
-        const keys = KeybindsService.keysForAction(actionId);
-        if (!keys || keys.length === 0)
-            return I18n.tr("Not bound");
-        return keys.join(", ");
-    }
 
     function lastLaunchedText(lastUsed) {
         if (!lastUsed)
@@ -72,6 +49,10 @@ Item {
             modePlugins: I18n.tr("Plugins")
         })
 
+    readonly property var launcherKeyNaming: ({
+            chord: event => (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) ? LauncherKeybinds.chordFromEvent(event) : ""
+        })
+
     function setLauncherKeybind(actionId, combos) {
         const updated = Object.assign({}, SettingsData.launcherKeybinds);
         if (combos)
@@ -81,13 +62,10 @@ Item {
         SettingsData.set("launcherKeybinds", updated);
     }
 
-    Component.onCompleted: {
-        KeybindsService.addRef();
-        if (KeybindsService.available)
-            KeybindsService.loadBinds(false);
+    SettingsKeyListDialog {
+        id: launcherKeyEditor
+        parent: root.parentModal?.dialogHostFor(root) ?? root
     }
-
-    Component.onDestruction: KeybindsService.removeRef()
 
     SettingsPage {
         id: mainColumn
@@ -114,15 +92,11 @@ Item {
                     onValueSelected: value => SettingsData.set("launcherStyle", value)
                 }
 
-                SettingsRow {
-                    iconName: "keyboard"
-                    title: I18n.tr("Shortcut", "noun, keyboard shortcut row in launcher settings")
-                    subtitle: root.keybindsAvailable ? "" : I18n.tr("Bind the %1 IPC action in your compositor config.", "launcher shortcut hint, %1 is the ipc target name").arg("spotlight")
-                    trailingBadge: root.keysLabel(root.defaultLauncherAction)
-                    trailingBadgeColor: Theme.primary
-                    showChevron: root.keybindsAvailable
-                    clickable: root.keybindsAvailable
-                    onClicked: root.openKeybindsSearch(root.defaultLauncherKeybindSearch)
+                SettingsShortcutRow {
+                    parentModal: root.parentModal
+                    ipcTarget: "spotlight"
+                    action: root.defaultLauncherAction
+                    search: root.defaultLauncherKeybindSearch
                 }
             }
         }
@@ -316,7 +290,7 @@ Item {
             SettingsCard {
                 width: parent.width
                 iconName: "search"
-                title: I18n.tr("Search", "launcher settings section title, noun")
+                title: I18n.tr("Search", "launcher settings section title, noun", true)
                 settingKey: "searchOptions"
 
                 SettingsToggleRow {
@@ -410,52 +384,21 @@ Item {
                         readonly property var combos: LauncherKeybinds.combosFor(modelData, SettingsData.launcherKeybinds)
 
                         title: root.launcherActionLabels[modelData.id]
-                        subtitle: keyCapture.capturing ? I18n.tr("Hold Ctrl, Alt or Super and press a key. Esc cancels.", "launcher shortcut key combination capture hint") : ""
                         modified: SettingsData.launcherKeybinds[modelData.id] !== undefined
                         resetByKeys: false
                         onResetRequested: root.setLauncherKeybind(modelData.id, null)
 
-                        DButton {
-                            id: keyCapture
-
-                            property bool capturing: false
+                        SettingsKeyList {
+                            id: keyList
 
                             anchors.verticalCenter: parent.verticalCenter
-                            text: capturing ? I18n.tr("Press key...") : (keybindRow.combos.join(", ") || I18n.tr("Not bound"))
-                            backgroundColor: capturing ? Theme.selectedContainer : SettingsMetrics.controlColor
-                            textColor: Theme.surfaceText
-                            onClicked: {
-                                capturing = !capturing;
-                                if (capturing)
-                                    forceActiveFocus();
-                            }
-                            onActiveFocusChanged: {
-                                if (!activeFocus)
-                                    capturing = false;
-                            }
-
-                            Keys.onPressed: event => captureKey(event)
-                            // Specific Tab handlers stop Qt focus traversal while capturing.
-                            Keys.onTabPressed: event => captureKey(event)
-                            Keys.onBacktabPressed: event => captureKey(event)
-
-                            function captureKey(event) {
-                                event.accepted = capturing;
-                                if (!capturing || KeyUtils.isModifierKey(event.key))
-                                    return;
-                                if (event.key === Qt.Key_Escape) {
-                                    capturing = false;
-                                    return;
-                                }
-                                // Unmodified keys belong to the search field.
-                                if (!(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
-                                    return;
-                                const chord = LauncherKeybinds.chordFromEvent(event);
-                                if (!chord)
-                                    return;
-                                root.setLauncherKeybind(keybindRow.modelData.id, [chord]);
-                                capturing = false;
-                            }
+                            keys: keybindRow.combos
+                            label: keybindRow.title
+                            hint: I18n.tr("Hold Ctrl, Alt or Super and press a key. Esc cancels.", "launcher shortcut key combination capture hint")
+                            keyNaming: root.launcherKeyNaming
+                            inhibitsShortcuts: false
+                            onEditRequested: index => launcherKeyEditor.edit(keyList, index)
+                            onKeysEdited: keys => root.setLauncherKeybind(keybindRow.modelData.id, keys)
                         }
                     }
                 }
@@ -736,6 +679,32 @@ Item {
                         subtitle: modelData.trigger ? I18n.tr("Trigger: %1", "launcher plugin subtitle, %1 is the trigger prefix text").arg(modelData.trigger) : I18n.tr("No trigger")
                         iconName: modelData.iconType !== "unicode" ? modelData.icon : ""
                         textIcon: modelData.iconType === "unicode" ? modelData.icon : ""
+                        clickable: true
+                        onClicked: setShownInAll(!shownInAll)
+
+                        readonly property bool shownInAll: {
+                            switch (modelData.id) {
+                            case "__files":
+                                return SettingsData.dankLauncherV2IncludeFilesInAll;
+                            case "__folders":
+                                return SettingsData.dankLauncherV2IncludeFoldersInAll;
+                            default:
+                                return SettingsData.getPluginAllowWithoutTrigger(modelData.id);
+                            }
+                        }
+
+                        function setShownInAll(shown) {
+                            switch (modelData.id) {
+                            case "__files":
+                                SettingsData.set("dankLauncherV2IncludeFilesInAll", shown);
+                                return;
+                            case "__folders":
+                                SettingsData.set("dankLauncherV2IncludeFoldersInAll", shown);
+                                return;
+                            default:
+                                SettingsData.setPluginAllowWithoutTrigger(modelData.id, shown);
+                            }
+                        }
 
                         DBadge {
                             anchors.verticalCenter: parent.verticalCenter
@@ -748,41 +717,15 @@ Item {
                         DToggle {
                             anchors.verticalCenter: parent.verticalCenter
                             hideText: true
-                            checked: {
-                                switch (pluginRow.modelData.id) {
-                                case "__files":
-                                    return SettingsData.dankLauncherV2IncludeFilesInAll;
-                                case "__folders":
-                                    return SettingsData.dankLauncherV2IncludeFoldersInAll;
-                                default:
-                                    return SettingsData.getPluginAllowWithoutTrigger(pluginRow.modelData.id);
-                                }
-                            }
-                            onToggled: isChecked => {
-                                switch (pluginRow.modelData.id) {
-                                case "__files":
-                                    SettingsData.set("dankLauncherV2IncludeFilesInAll", isChecked);
-                                    return;
-                                case "__folders":
-                                    SettingsData.set("dankLauncherV2IncludeFoldersInAll", isChecked);
-                                    return;
-                                default:
-                                    SettingsData.setPluginAllowWithoutTrigger(pluginRow.modelData.id, isChecked);
-                                }
-                            }
+                            checked: pluginRow.shownInAll
+                            onToggled: shown => pluginRow.setShownInAll(shown)
                         }
                     }
                 }
 
-                SettingsRow {
+                SettingsEmptyRow {
                     visible: pluginVisibilityCard.allLauncherPlugins.length === 0
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("No launcher plugins installed.")
-                        font.pixelSize: Theme.fontSizeMedium
-                        color: Theme.surfaceVariantText
-                        horizontalAlignment: Text.AlignHCenter
-                    }
+                    text: I18n.tr("No launcher plugins installed.")
                 }
             }
         }
@@ -836,15 +779,11 @@ Item {
                 settingKey: "spotlightBar"
                 tags: ["launcher", "spotlight", "bar", "shortcut", "chips"]
 
-                SettingsRow {
-                    iconName: "keyboard"
-                    title: I18n.tr("Shortcut")
-                    subtitle: root.keybindsAvailable ? "" : I18n.tr("Bind the %1 IPC action in your compositor config.").arg("spotlight-bar")
-                    trailingBadge: root.keysLabel(root.spotlightBarAction)
-                    trailingBadgeColor: Theme.primary
-                    showChevron: root.keybindsAvailable
-                    clickable: root.keybindsAvailable
-                    onClicked: root.openKeybindsSearch(root.spotlightBarKeybindSearch)
+                SettingsShortcutRow {
+                    parentModal: root.parentModal
+                    ipcTarget: "spotlight-bar"
+                    action: root.spotlightBarAction
+                    search: root.spotlightBarKeybindSearch
                 }
 
                 SettingsToggleRow {

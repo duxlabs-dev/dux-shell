@@ -68,8 +68,8 @@ func (m *Manager) readSystemMotion() {
 	seen := make(map[string]motionSourceState, len(motionSources))
 	reduce := false
 	for _, source := range motionSources {
-		var variant dbus.Variant
-		if err := m.settingsObj.Call(dbusPortalSettingsInterface+".ReadOne", 0, source.namespace, source.key).Store(&variant); err != nil {
+		variant, err := m.readSetting(dbusPortalDest, source.namespace, source.key)
+		if err != nil {
 			continue
 		}
 		reduces, ok := source.reduces(variant)

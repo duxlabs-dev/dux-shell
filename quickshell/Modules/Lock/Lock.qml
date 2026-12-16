@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Common
+import qs.DCommon.Session
 import qs.Services
 
 Scope {
@@ -23,8 +24,20 @@ Scope {
     }
 
     onShouldLockChanged: {
+        sharedPasswordBuffer = "";
         inputRevealed = false;
         IdleService.isShellLocked = shouldLock;
+        if (shouldLock) {
+            if (capturing)
+                abandonCapture();
+            return;
+        }
+        dropEntrance();
+        if (!releasing)
+            return;
+        releaseDeadline.stop();
+        releasing = false;
+        dropCurtains();
     }
 
     property bool lockInitiatedLocally: false
@@ -37,6 +50,109 @@ Scope {
     readonly property bool powerOffOnLock: SettingsData.lockScreenPowerOffMonitorsOnLock || IdleService.lockPowerOffRequested
     property real powerOffFadeTarget: 0
     property bool powerOffFadeInstant: false
+
+    property bool releasing: false
+    property var curtainFrames: []
+    property int curtainsExpected: 0
+    property int curtainsPresented: 0
+    property bool curtainLifted: false
+    property bool curtainTooSlow: false
+    readonly property bool curtainUsable: SettingsData.lockScreenAnimations && sessionLock.secure && !curtainTooSlow && !Theme.reduceMotion && !IdleService.monitorsOff && CompositorService.supportsUnlockCurtain
+
+    property bool capturing: false
+    property var entranceFrames: ({})
+    readonly property bool entranceShowing: Object.keys(entranceFrames).length > 0
+    property bool entranceTooSlow: false
+    readonly property bool entranceUsable: SettingsData.lockScreenAnimations && !entranceTooSlow && !Theme.reduceMotion && !IdleService.monitorsOff && CompositorService.supportsLockEntrance
+
+    function abandonCapture() {
+        captureDeadline.stop();
+        capturing = false;
+        entranceFrames = ({});
+    }
+
+    function entranceFrameCaptured(screenName, grab) {
+        if (!capturing)
+            return;
+        entranceFrames = Object.assign({}, entranceFrames, {
+            [screenName]: grab
+        });
+        if (Object.keys(entranceFrames).length < Quickshell.screens.length)
+            return;
+        captureDeadline.stop();
+        capturing = false;
+        lock();
+        if (!shouldLock)
+            entranceFrames = ({});
+    }
+
+    function dropEntranceFrame(screenName) {
+        const frames = Object.assign({}, entranceFrames);
+        delete frames[screenName];
+        entranceFrames = frames;
+    }
+
+    function dropEntrance() {
+        entranceLifetime.stop();
+        entranceFrames = ({});
+    }
+
+    function dropCurtains() {
+        curtainLifetime.stop();
+        curtainFrames = [];
+        curtainsExpected = 0;
+        curtainsPresented = 0;
+        curtainLifted = false;
+    }
+
+    function grabCurtainFrame(item, screen, fill, size) {
+        if (item.grabToImage(grab => curtainFrameGrabbed(screen, fill, grab), size))
+            curtainsExpected++;
+    }
+
+    function curtainFrameGrabbed(screen, fill, grab) {
+        if (!releasing)
+            return;
+        curtainFrames = curtainFrames.concat([
+            {
+                screen: screen,
+                fill: fill,
+                grab: grab,
+                source: grab.url
+            }
+        ]);
+    }
+
+    function curtainPresented() {
+        curtainsPresented++;
+        if (!releasing || curtainsPresented < curtainsExpected)
+            return;
+        release();
+    }
+
+    function release() {
+        const curtained = releasing && curtainsExpected > 0 && curtainsPresented >= curtainsExpected;
+        releaseDeadline.stop();
+        releasing = false;
+        if (curtained) {
+            curtainLifted = true;
+            curtainLifetime.restart();
+        } else {
+            dropCurtains();
+        }
+        lockInitiatedLocally = false;
+        notifyLoginctl(false);
+        shouldLock = false;
+    }
+
+    function cancelRelease() {
+        log.info("Lock requested during unlock, staying locked");
+        releaseDeadline.stop();
+        releasing = false;
+        dropCurtains();
+        sharedPasswordBuffer = "";
+        sharedPam.resetAuthFlows();
+    }
 
     function beginPowerOff() {
         if (!SettingsData.fadeToDpmsEnabled || SettingsData.fadeToDpmsGracePeriod <= 0) {
@@ -122,6 +238,10 @@ Scope {
     }
 
     function followLoginctlLock() {
+        if (releasing) {
+            cancelRelease();
+            return;
+        }
         if (shouldLock || pendingLock)
             return;
         if (handleLoginctlCustomLock())
@@ -155,8 +275,14 @@ Scope {
     }
 
     function lock() {
+        if (capturing)
+            abandonCapture();
         if (SettingsData.customPowerActionLock?.length > 0) {
             spawnCustomLocker();
+            return;
+        }
+        if (releasing) {
+            cancelRelease();
             return;
         }
         if (shouldLock || pendingLock)
@@ -187,12 +313,16 @@ Scope {
     }
 
     function unlock() {
-        if (!shouldLock)
+        if (!shouldLock || releasing)
             return;
         resetLockRetry();
-        lockInitiatedLocally = false;
-        notifyLoginctl(false);
-        shouldLock = false;
+        dropCurtains();
+        if (!curtainUsable) {
+            release();
+            return;
+        }
+        releaseDeadline.restart();
+        releasing = true;
     }
 
     function forceReset() {
@@ -206,7 +336,14 @@ Scope {
     }
 
     function activate() {
-        lock();
+        if (capturing)
+            return;
+        if (!entranceUsable || shouldLock || pendingLock || releasing || SettingsData.customPowerActionLock?.length > 0) {
+            lock();
+            return;
+        }
+        capturing = true;
+        captureDeadline.restart();
     }
 
     Connections {
@@ -265,6 +402,10 @@ Scope {
             lock();
         }
 
+        function onInteractiveLockRequested() {
+            activate();
+        }
+
         function onMonitorsOffChanged() {
             if (!IdleService.monitorsOff)
                 root.resetPowerOffFade();
@@ -273,7 +414,8 @@ Scope {
 
     Pam {
         id: sharedPam
-        lockSecured: root.shouldLock && sessionLock.secure
+        // Starting the fingerprint session forks the shell, which would freeze the entrance mid-fade.
+        lockSecured: root.shouldLock && sessionLock.secure && !root.entranceShowing
         buffer: root.sharedPasswordBuffer
         onUnlockRequested: root.unlock()
     }
@@ -294,63 +436,113 @@ Scope {
                 return screens.length === 0 || screens.includes(screen);
             }
 
-            color: isActiveScreen ? "transparent" : SettingsData.lockScreenInactiveColor
+            readonly property bool releasing: root.releasing
 
-            LockSurface {
-                anchors.fill: parent
-                visible: lockSurface.isActiveScreen
-                lock: sessionLock
-                pam: sharedPam
-                sharedPasswordBuffer: root.sharedPasswordBuffer
-                inputRevealed: root.inputRevealed
-                onInputRevealRequested: revealed => root.inputRevealed = revealed
-                screenName: lockSurface.currentScreenName
-                isLocked: shouldLock
-                onUnlockRequested: root.unlock()
-                onPasswordChanged: newPassword => {
-                    root.sharedPasswordBuffer = newPassword;
-                }
+            onReleasingChanged: {
+                if (releasing)
+                    root.grabCurtainFrame(scene, screen, isActiveScreen ? "transparent" : color, Qt.size(width, height));
             }
 
-            Rectangle {
+            readonly property bool showBlurredInactive: {
+                if (isActiveScreen || !SettingsData.lockScreenBlurInactiveBackground)
+                    return false;
+                if (SettingsData.lockScreenWallpaperPath !== "")
+                    return true;
+                const wallpaper = SessionData.getMonitorWallpaperImage(currentScreenName);
+                return !!wallpaper && !wallpaper.startsWith("#");
+            }
+
+            // The compositor's locked background, red on niri, shows through any pixel left transparent.
+            color: isActiveScreen ? Theme.screenOffColor : Theme.withAlpha(SettingsData.lockScreenInactiveColor, 1)
+
+            Item {
+                id: scene
                 anchors.fill: parent
-                color: "black"
-                opacity: root.powerOffFadeTarget
-                visible: opacity > 0 || powerOffFadeTimer.running
 
-                Behavior on opacity {
-                    enabled: !root.powerOffFadeInstant
-                    NumberAnimation {
-                        duration: SettingsData.fadeToDpmsGracePeriod * 1000
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                MouseArea {
-                    property real baselineX: -1
-                    property real baselineY: -1
-
+                Loader {
                     anchors.fill: parent
-                    enabled: powerOffFadeTimer.running
-                    hoverEnabled: enabled
-                    onEnabledChanged: {
-                        baselineX = -1;
-                        baselineY = -1;
+                    active: lockSurface.showBlurredInactive
+                    asynchronous: false
+                    sourceComponent: LockScreenBackground {
+                        screenName: lockSurface.currentScreenName
                     }
-                    onPressed: root.cancelPowerOffFade()
-                    onWheel: root.cancelPowerOffFade()
-                    onPositionChanged: mouse => {
-                        if (baselineX < 0) {
-                            baselineX = mouse.x;
-                            baselineY = mouse.y;
-                            return;
+                }
+
+                LockSurface {
+                    anchors.fill: parent
+                    visible: lockSurface.isActiveScreen
+                    lock: sessionLock
+                    pam: sharedPam
+                    sharedPasswordBuffer: root.sharedPasswordBuffer
+                    inputRevealed: root.inputRevealed
+                    onInputRevealRequested: revealed => root.inputRevealed = revealed
+                    screenName: lockSurface.currentScreenName
+                    isLocked: shouldLock
+                    onUnlockRequested: root.unlock()
+                    onPasswordChanged: newPassword => {
+                        root.sharedPasswordBuffer = newPassword;
+                    }
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: "black"
+                    opacity: root.powerOffFadeTarget
+                    visible: opacity > 0 || powerOffFadeTimer.running
+
+                    Behavior on opacity {
+                        enabled: !root.powerOffFadeInstant
+                        NumberAnimation {
+                            duration: SettingsData.fadeToDpmsGracePeriod * 1000
+                            easing.type: Easing.OutCubic
                         }
-                        if (Math.abs(mouse.x - baselineX) < 5 && Math.abs(mouse.y - baselineY) < 5)
-                            return;
-                        root.cancelPowerOffFade();
+                    }
+
+                    MouseArea {
+                        property real baselineX: -1
+                        property real baselineY: -1
+
+                        anchors.fill: parent
+                        enabled: powerOffFadeTimer.running
+                        hoverEnabled: enabled
+                        onEnabledChanged: {
+                            baselineX = -1;
+                            baselineY = -1;
+                        }
+                        onPressed: root.cancelPowerOffFade()
+                        onWheel: root.cancelPowerOffFade()
+                        onPositionChanged: mouse => {
+                            if (baselineX < 0) {
+                                baselineX = mouse.x;
+                                baselineY = mouse.y;
+                                return;
+                            }
+                            if (Math.abs(mouse.x - baselineX) < 5 && Math.abs(mouse.y - baselineY) < 5)
+                                return;
+                            root.cancelPowerOffFade();
+                        }
                     }
                 }
             }
+
+            LockEntrance {
+                anchors.fill: parent
+                picture: root.entranceFrames[lockSurface.currentScreenName]?.url ?? ""
+                onFinished: root.dropEntranceFrame(lockSurface.currentScreenName)
+            }
+        }
+    }
+
+    Variants {
+        model: root.capturing ? Quickshell.screens : []
+
+        LockCapture {
+            id: capture
+
+            required property var modelData
+
+            screen: modelData
+            onCaptured: grab => root.entranceFrameCaptured(capture.modelData.name, grab)
         }
     }
 
@@ -363,6 +555,7 @@ Scope {
             if (!sessionLock.secure)
                 return;
             SessionService.onSessionLockSecured();
+            entranceLifetime.restart();
             IdleService.dismissFadeToLock();
             lockRetryAttempts = 0;
             pendingLock = false;
@@ -387,6 +580,23 @@ Scope {
         }
     }
 
+    Variants {
+        model: root.curtainFrames
+
+        LockCurtain {
+            required property var modelData
+
+            screen: modelData.screen
+            frameSource: modelData.source
+            fill: modelData.fill
+            lifted: root.curtainLifted
+            onPresentedChanged: {
+                if (presented)
+                    root.curtainPresented();
+            }
+        }
+    }
+
     LockScreenDemo {
         id: demoWindow
     }
@@ -395,7 +605,7 @@ Scope {
         target: "lock"
 
         function lock() {
-            root.lock();
+            root.activate();
         }
 
         function lockAndOutputsOff() {
@@ -427,6 +637,7 @@ Scope {
         function status(): string {
             return JSON.stringify({
                 shouldLock: root.shouldLock,
+                releasing: root.releasing,
                 sessionLockLocked: sessionLock.locked,
                 sessionLockSecure: sessionLock.secure,
                 lockRetryAttempts: root.lockRetryAttempts,
@@ -458,6 +669,39 @@ Scope {
                 return;
             root.cancelPowerOffFade();
         }
+    }
+
+    Timer {
+        id: captureDeadline
+        interval: Timing.settle
+        onTriggered: {
+            root.log.info("Lock entrance capture missed its deadline, locking without it from now on");
+            root.entranceTooSlow = true;
+            root.lock();
+        }
+    }
+
+    Timer {
+        id: releaseDeadline
+        interval: Timing.settle
+        onTriggered: {
+            root.log.info("Unlock curtain missed its deadline, unlocking without it from now on");
+            root.curtainTooSlow = true;
+            root.release();
+        }
+    }
+
+    Timer {
+        id: curtainLifetime
+        interval: Theme.expressiveDurations.expressiveFastEffects + Timing.settle
+        onTriggered: root.dropCurtains()
+    }
+
+    // The fade is paced by presented frames, so a surface that stops presenting would keep the desktop picture.
+    Timer {
+        id: entranceLifetime
+        interval: Theme.expressiveDurations.expressiveFastEffects + Timing.settle
+        onTriggered: root.dropEntrance()
     }
 
     Timer {

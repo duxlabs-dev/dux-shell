@@ -89,11 +89,13 @@ func obsBaseURL(repo, dist string) string {
 	return "https://download.opensuse.org/repositories/" + strings.ReplaceAll(repo, ":", ":/") + "/" + dist
 }
 
-// add-apt-repository names the file <owner>-ubuntu-<project>-<series>.sources (24.04+) or .list.
+// add-apt-repository names the file <owner>-ubuntu-<project>-<series>.sources (24.04+) or .list;
+// Linux Mint's mintsources drops the "-ubuntu".
 func ppaSourcesGlobs(repo string) []string {
 	owner, project, _ := strings.Cut(strings.TrimPrefix(repo, "ppa:"), "/")
 	stem := "/etc/apt/sources.list.d/" + owner + "-ubuntu-" + project + "-*"
-	return []string{stem + ".sources", stem + ".list"}
+	mintStem := "/etc/apt/sources.list.d/" + owner + "-" + project + "-*"
+	return []string{stem + ".sources", stem + ".list", mintStem + ".list", mintStem + ".sources"}
 }
 
 // A current COPR mapping may still be installed from its legacy owner.

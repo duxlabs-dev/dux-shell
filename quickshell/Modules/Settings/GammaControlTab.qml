@@ -79,7 +79,7 @@ Item {
                     resetStore: SessionData
                     resetKeys: ["displayGamma"]
                     tags: ["gamma", "display", "panel", "washed out", "brightness"]
-                    text: I18n.tr("Gamma")
+                    text: I18n.tr("Gamma", "noun, display gamma correction slider")
                     minimum: 50
                     maximum: 200
                     step: 5
@@ -121,8 +121,8 @@ Item {
                     tags: ["gamma", "night", "temperature", "kelvin", "warm", "color", "blue light"]
                     visible: NightModeService.gammaControlAvailable
                     text: SessionData.nightModeAutoEnabled ? I18n.tr("Night temperature") : I18n.tr("Color Temperature", "Color Temperature")
-                    minimum: 1000
-                    maximum: 6000
+                    minimum: NightModeService.minColorTemperature
+                    maximum: NightModeService.maxNightTemperature
                     step: 100
                     unit: "K"
                     value: SessionData.nightModeTemperature
@@ -141,7 +141,7 @@ Item {
                     visible: NightModeService.gammaControlAvailable && SessionData.nightModeAutoEnabled
                     text: I18n.tr("Day temperature")
                     minimum: SessionData.nightModeTemperature
-                    maximum: 10000
+                    maximum: NightModeService.maxColorTemperature
                     step: 100
                     unit: "K"
                     value: Math.max(SessionData.nightModeHighTemperature, SessionData.nightModeTemperature)
@@ -182,7 +182,7 @@ Item {
                 dialogHost: root.parentModal?.dialogHostFor(root) ?? null
                 visible: !autoModeGroup.locationMode
                 is24Hour: SettingsData.use24HourClock
-                startTitle: I18n.tr("Start")
+                startTitle: I18n.tr("Start", "noun, start time of a schedule or event", true)
                 startHour: SessionData.nightModeStartHour
                 startMinute: SessionData.nightModeStartMinute
                 endTitle: I18n.tr("End", "noun, end time label for night mode schedule or calendar event")
@@ -339,10 +339,9 @@ Item {
                 }
             }
 
-            SettingsRow {
+            SettingsEmptyRow {
                 visible: !SettingsData.nightModeExcludedApps?.length
-                title: I18n.tr("No excluded apps configured", "night mode exceptions empty list placeholder")
-                titleColor: Theme.surfaceVariantText
+                text: I18n.tr("No excluded apps configured", "night mode exceptions empty list placeholder")
             }
         }
     }

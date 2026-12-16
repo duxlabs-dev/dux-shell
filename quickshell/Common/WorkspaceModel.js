@@ -327,6 +327,28 @@ function hyprlandSpecialDisplayName(name) {
     return name.startsWith("special:") ? name.slice(8) : name;
 }
 
+function hyprlandNormalizeSpecialName(name) {
+    const raw = String(name ?? "").trim();
+    if (!raw)
+        return "";
+    if (raw === "special")
+        return "special:special";
+    return raw.startsWith("special:") ? raw : "special:" + raw;
+}
+
+function hyprlandVisibleSpecials(monitors) {
+    const visible = {};
+    for (const monitor of monitors) {
+        const monitorName = monitor?.name;
+        if (!monitorName)
+            continue;
+        const special = hyprlandNormalizeSpecialName(monitor.specialWorkspace?.name);
+        if (special)
+            visible[monitorName] = special;
+    }
+    return visible;
+}
+
 // Hyprland >= 0.56 reports every special workspace with a null id, so specials only match by name
 function hyprlandWorkspaceMatches(ws, record) {
     if (record.special !== true)
@@ -369,8 +391,10 @@ function hyprlandSpecialWorkspaces(raw, screenName, followFocus, occupiedOnly) {
     return specials;
 }
 
-function hyprlandWorkspacesForScreen(raw, screenName, followFocus, occupiedOnly, minCount, showSpecial) {
-    const regular = hyprlandPersistentWorkspaces(raw, hyprlandListedWorkspaces(raw, screenName, followFocus, occupiedOnly), screenName, followFocus, minCount);
+function hyprlandWorkspacesForScreen(raw, screenName, followFocus, occupiedOnly, minCount, showSpecial, showEmpty) {
+    const listed = hyprlandListedWorkspaces(raw, screenName, followFocus, occupiedOnly);
+    const highest = showEmpty && !occupiedOnly ? Math.max(0, ...listed.map(ws => ws.id)) : 0;
+    const regular = hyprlandPersistentWorkspaces(raw, listed, screenName, followFocus, Math.max(minCount ?? 0, highest));
     if (!showSpecial)
         return regular;
     return regular.concat(hyprlandSpecialWorkspaces(raw, screenName, followFocus, occupiedOnly));

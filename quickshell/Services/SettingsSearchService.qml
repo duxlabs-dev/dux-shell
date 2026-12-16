@@ -7,7 +7,9 @@ import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.Modules.DDash
+import qs.DCommon.Common as DC
 import "../Common/CompositorAnimations.js" as CompositorAnimations
+import "../Common/NotchGeometry.js" as NotchGeometry
 
 Singleton {
     id: root
@@ -87,7 +89,10 @@ Singleton {
     }
 
     // Settings creates this service, so its first open lands here rather than in onSettingsModalChanged.
-    Component.onCompleted: _prepareIndex()
+    Component.onCompleted: {
+        DC.Host.settingsSearch = root;
+        _prepareIndex();
+    }
 
     // The index reads as settings opens, and its cache builds in short slices between events.
     function _buildStep() {
@@ -105,6 +110,7 @@ Singleton {
             "isNiri": () => CompositorService.isNiri,
             "pointerCapable": () => CompositorService.supportsPointerConfig,
             "inputCapable": () => CompositorService.supportsInputConfig,
+            "cursorCapable": () => CompositorService.supportsCursorConfig,
             "isHyprland": () => CompositorService.isHyprland,
             "isMango": () => CompositorService.isMango,
             "nativeOverviewCapable": () => CompositorService.supportsNativeOverview,
@@ -121,21 +127,25 @@ Singleton {
             "soundsAvailable": () => !MultimediaService.unavailable,
             "cupsAvailable": () => CupsService.cupsAvailable,
             "networkAvailable": () => NetworkService.networkAvailable,
+            "wallpaperFoldersAdded": () => SessionData.wallpaperFolders.length > 0,
             "dmsConnected": () => DMSService.isConnected && DMSService.apiVersion >= 23,
             "matugenAvailable": () => Theme.matugenAvailable,
             "greeterAvailable": () => GreeterService.available,
             "frameEnabled": () => SettingsData.frameEnabled,
-            "islandEnabled": () => root.islandBarFor("islandEnabled") !== null,
-            "islandFree": () => root.islandBarFor("islandFree") !== null,
-            "islandDocked": () => root.islandBarFor("islandDocked") !== null,
+            "islandEnabled": () => root.conditionBarFor("islandEnabled") !== null,
+            "islandFree": () => root.conditionBarFor("islandFree") !== null,
+            "islandDocked": () => root.conditionBarFor("islandDocked") !== null,
             "dotEnabled": () => SettingsData.dotBarConfig?.enabled ?? false,
             "cellularAvailable": () => NetworkService.cellularAvailable,
             "connectionEditorAvailable": () => NetworkService.connectionEditorSupported,
             "wifiDeviceAvailable": () => NetworkService.wifiDevicePresent,
             "hotspotAvailable": () => NetworkService.hotspotAvailable,
             "tailscaleAvailable": () => TailscaleService.available,
-            "fcitx5Available": () => Fcitx5Service.available,
-            "dockEnabled": () => (SettingsData.dockConfigs ?? []).some(dock => dock.enabled)
+            "firewallAvailable": () => FirewallService.available,
+            "fcitx5Available": () => Fcitx5Service.configurable,
+            "dockEnabled": () => (SettingsData.dockConfigs ?? []).some(dock => dock.enabled),
+            "notchDisplay": () => root.conditionBarFor("notchDisplay") !== null,
+            "shellMotionEnabled": () => !Theme.reduceMotion
         })
 
     readonly property var islandBarFilters: ({
@@ -144,12 +154,23 @@ Singleton {
             "islandDocked": cfg => !SettingsData.islandFreePlacement(cfg)
         })
 
-    // The bar pages only show island rows for the selected bar, so a result has to pick one that fits its condition.
-    function islandBarFor(conditionKey, preferredId) {
+    function notchBarConfigs() {
+        const ids = [];
+        for (const layout of ShellLayout.layouts) {
+            if (!NotchGeometry.cutout(DMSService.deviceCompatible, layout.screen.width, layout.screen.height, layout.screen.scale))
+                continue;
+            for (const instance of layout.instances) {
+                if (instance.edge === "top" && instance.kind !== "island")
+                    ids.push(instance.barId);
+            }
+        }
+        return SettingsData.barConfigs.filter(cfg => ids.includes(cfg.id));
+    }
+
+    // Bar rows show only for the selected bar, so pick one that meets the condition.
+    function conditionBarFor(conditionKey, preferredId) {
         const filter = islandBarFilters[conditionKey];
-        if (!filter)
-            return null;
-        const bars = SettingsData.enabledIslandBarConfigs.filter(filter);
+        const bars = filter ? SettingsData.enabledIslandBarConfigs.filter(filter) : conditionKey === "notchDisplay" ? notchBarConfigs() : [];
         return bars.find(cfg => cfg.id === preferredId) ?? bars[0] ?? null;
     }
 
@@ -167,7 +188,7 @@ Singleton {
         }
     }
 
-    property var barWidgetLabels: ({})
+    property var barWidgetOptions: ({})
     readonly property var presentBarWidgets: {
         const present = {};
         for (const config of SettingsData.barConfigs) {
@@ -199,17 +220,17 @@ Singleton {
             });
             if (!present)
                 continue;
-            const labels = barWidgetLabels[BarWidgetCatalog.optionsFile(widget.id)] || [];
-            for (const label of labels) {
+            const options = barWidgetOptions[BarWidgetCatalog.optionsFile(widget.id)] || [];
+            for (const option of options) {
                 entries.push({
                     section: "",
-                    label: label,
+                    label: option.label,
                     tabIndex: 22,
                     category: widget.text,
                     keywords: [widget.id, "widget", "bar"],
                     icon: widget.icon,
                     description: "",
-                    conditionKey: "",
+                    conditionKey: option.conditionKey ?? "",
                     runtimeType: "barWidget",
                     runtimeId: widget.id
                 });
@@ -269,14 +290,14 @@ Singleton {
                 indexFile.path = "";
         });
         try {
-            const labels = {};
+            const options = {};
             settingsIndex = JSON.parse(text).filter(entry => {
                 if (entry.runtimeType !== "barWidgetOption")
                     return true;
-                labels[entry.optionFile] = (labels[entry.optionFile] ?? []).concat(entry.label);
+                options[entry.optionFile] = (options[entry.optionFile] ?? []).concat(entry);
                 return false;
             });
-            barWidgetLabels = labels;
+            barWidgetOptions = options;
             indexLoaded = true;
             _startBuild();
         } catch (e) {
@@ -342,12 +363,12 @@ Singleton {
     }
 
     function navigateToSection(section) {
-        targetSection = section;
+        targetSection = _entryLevel(section) > 0 ? "" : section;
         _scrollPass = 0;
         _stablePasses = 0;
         _lastGeometry = "";
         scrollTimer.interval = Timing.settleShort;
-        const entry = registeredCards[section];
+        const entry = registeredCards[targetSection];
         if (!entry)
             return;
         _expandFor(entry);

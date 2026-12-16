@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Common
+import qs.Widgets
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 
@@ -26,8 +27,9 @@ SettingsRow {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.spacingS
 
-        DKeycap {
-            text: root.key
+        DKeyCombo {
+            combo: root.key
+            keyColor: SettingsMetrics.controlColor
             visible: root.key !== ""
             anchors.verticalCenter: parent.verticalCenter
         }

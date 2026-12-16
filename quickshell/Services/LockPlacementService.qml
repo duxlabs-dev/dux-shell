@@ -11,6 +11,29 @@ Singleton {
     property var decodedSamples: ({})
     property var layouts: ({})
     property var scrollSamplers: ({})
+    property var bakedBackgrounds: ({})
+
+    Component.onCompleted: Paths.mkdir(Paths.cache)
+
+    // Only a wallpaper image is slow to bring up at lock time; the material backdrop draws faster than a baked file loads.
+    function bakesBackground(screenName) {
+        const source = SettingsData.lockScreenWallpaperPath !== "" ? SettingsData.lockScreenWallpaperPath : SessionData.getMonitorWallpaperImage(screenName);
+        return !!source && !source.startsWith("#");
+    }
+
+    function bakedBackgroundPath(screenName) {
+        return Paths.strip(Paths.cache) + "/lock-background-" + screenName.replace(/[^A-Za-z0-9._-]/g, "_") + ".bmp";
+    }
+
+    function bakedBackgroundFor(screenName, key) {
+        return bakedBackgrounds[screenName] === key ? bakedBackgroundPath(screenName) : "";
+    }
+
+    function storeBakedBackground(screenName, key) {
+        bakedBackgrounds = Object.assign({}, bakedBackgrounds, {
+            [screenName]: key
+        });
+    }
 
     function setScrollSampler(screenName, present) {
         const next = Object.assign({}, scrollSamplers);

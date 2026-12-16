@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.Widgets
+import "../../Common/settings/DockConfig.js" as DockConfig
 
 Item {
     id: root
@@ -13,6 +14,7 @@ Item {
     property bool isHovered: mouseArea.containsMouse
     property bool showTooltip: mouseArea.containsMouse
     property real actualIconSize: 40
+    readonly property real iconLoadScale: DockConfig.iconLoadScale(dockApps?.surfaceContext?.config, options)
 
     readonly property string tooltipText: I18n.tr("Applications")
 
@@ -76,6 +78,7 @@ Item {
                 brightness: root.options.launcherLogoBrightness
                 contrast: root.options.launcherLogoContrast
                 customPath: root.options.launcherLogoCustomPath
+                loadScale: root.iconLoadScale
             }
         }
     }

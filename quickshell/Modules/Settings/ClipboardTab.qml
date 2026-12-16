@@ -270,6 +270,7 @@ Item {
             SettingsCard {
                 tab: "clipboard"
                 tags: ["clipboard", "history", "limit"]
+                settingKey: "clipboardHistory"
                 title: I18n.tr("History")
                 iconName: "history"
 
@@ -432,6 +433,7 @@ Item {
             SettingsCard {
                 tab: "clipboard"
                 tags: ["clipboard", "behavior"]
+                settingKey: "clipboardBehavior"
                 title: I18n.tr("Behavior")
                 iconName: "settings"
 
@@ -491,6 +493,7 @@ Item {
                 SettingsCard {
                     tab: "clipboard"
                     tags: ["clipboard", "advanced"]
+                    settingKey: "clipboardAdvanced"
                     title: I18n.tr("Advanced")
                     iconName: "tune"
 

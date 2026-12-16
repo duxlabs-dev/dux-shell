@@ -23,7 +23,6 @@ Item {
     readonly property bool selectedIslandNotch: bar.selectedBarIsIsland && !root.selectedIslandFree && bar.islandSetting("islandNotch")
     readonly property int frameInsetPaddingDisplay: Math.round(SettingsData.frameBarContentGap)
     readonly property var frameBar: SettingsData.frameBarConfig
-    readonly property bool frameBarOverridden: frameBar?.followInterfaceStyle === false
 
     function updateFrameBar(updates) {
         if (!frameBar)
@@ -139,37 +138,17 @@ Item {
                         })
                 }
 
-                SettingsToggleSliderRow {
+                OpacityOverrideRow {
                     settingKey: "frameSurfaceOpacity"
                     tags: ["frame", "opacity", "transparency", "override", "interface", "style"]
                     visible: !!root.frameBar
-                    text: I18n.tr("Opacity")
-                    description: I18n.tr("Override")
-                    checked: root.frameBarOverridden
-                    value: Math.round((root.frameBar?.transparency ?? 1) * 100)
-                    minimum: 0
-                    maximum: 100
-                    modified: root.frameBarOverridden
-                    valueModified: (root.frameBar?.transparency ?? 1) !== 1
-                    onResetRequested: root.updateFrameBar({
-                        followInterfaceStyle: true,
-                        transparency: 1
-                    })
-                    onValueResetRequested: root.updateFrameBar({
-                        transparency: 1
-                    })
-                    onToggled: checked => root.updateFrameBar({
-                            followInterfaceStyle: !checked
-                        })
-                    onSliderDragFinished: finalValue => root.updateFrameBar({
-                            transparency: finalValue / 100
-                        })
+                    config: root.frameBar
                 }
             }
         }
 
         SettingsDeferred {
-            when: (bar.selectedBarConfig?.enabled ?? false) && !bar.selectedBarFrameStyled
+            when: (bar.selectedBarConfig?.enabled ?? false) && (!bar.selectedBarFrameStyled || bar.selectedBarIsIsland)
 
             SettingsCard {
                 iconName: "rounded_corner"
@@ -214,12 +193,10 @@ Item {
                     onCustomColorSelected: selectedColor => bar.apply("surfaceCustomColor", selectedColor.toString())
                 }
 
-                SettingsControlledBy {
-                    visible: !bar.islandOwnsSelectedBarTop
-                    target: "surfaces"
-                    parentModal: root.parentModal
-                    section: "surfaceOpacity_bar_" + bar.selectedBarId
-                    settingLabel: I18n.tr("Opacity")
+                OpacityOverrideRow {
+                    settingKey: "barOpacity"
+                    tags: ["opacity", "transparency", "override", "interface", "style", "island"]
+                    config: bar.selectedBarConfig
                 }
 
                 SettingsButtonGroupRow {
@@ -267,6 +244,7 @@ Item {
                 SettingsToggleSliderRow {
                     resetStore: bar
                     text: I18n.tr("Custom radius")
+                    sliderText: I18n.tr("Radius")
                     tags: ["goth", "corners", "radius"]
                     visible: (bar.selectedBarConfig?.gothCornersEnabled ?? false) && !bar.selectedBarFrameSanitized && !bar.islandOwnsSelectedBarTop
                     valueKeys: ["gothCornerRadiusValue"]
@@ -622,6 +600,7 @@ Item {
                     tags: ["island", "satellite", "notch", "goth", "corners", "radius", "sweep", "size"]
                     valueKeys: ["gothCornerRadiusValue"]
                     text: I18n.tr("Custom radius")
+                    sliderText: I18n.tr("Radius")
                     checked: bar.selectedBarConfig?.gothCornerRadiusOverride ?? false
                     unit: "px"
                     minimum: 0
@@ -650,6 +629,7 @@ Item {
                     tags: ["island", "satellite", "background", "opacity", "transparency", "blur", "override", "interface", "style"]
                     valueKeys: ["islandSatelliteTransparency"]
                     text: I18n.tr("Override", "verb, toggle to override the global setting for this item")
+                    sliderText: I18n.tr("Opacity")
                     description: I18n.tr("Opacity", "island settings: satellite background opacity slider")
                     checked: !bar.islandSetting("islandSatelliteFollowInterfaceStyle")
                     minimum: 0
@@ -733,6 +713,7 @@ Item {
                 SettingsToggleSliderRow {
                     resetStore: bar
                     text: I18n.tr("Override", "verb, toggle to override the global setting for this item")
+                    sliderText: I18n.tr("Opacity")
                     description: I18n.tr("Opacity")
                     tags: ["widget", "opacity", "transparency", "override", "foreground", "interface", "style"]
                     enabled: root.widgetBackgroundEnabled
@@ -851,6 +832,62 @@ Item {
                 tags: ["widget", "background", "color", "colorful", "text", "all", "bars"]
 
                 WidgetTextStyleRow {}
+
+                ColorDropdownRow {
+                    tags: ["widget", "icon", "color", "tint", "accent", "primary", "plugin"]
+                    settingKey: "widgetIconColor"
+                    resetKeys: ["widgetIconColor", "widgetIconCustomColor"]
+                    text: I18n.tr("Icons")
+                    pickerTitle: I18n.tr("Choose color", "color picker title")
+                    defaultColor: Theme.surfaceText
+                    options: [({
+                                "value": "default",
+                                "label": I18n.tr("Default")
+                            }), ({
+                                "value": "primary",
+                                "label": I18n.tr("Primary")
+                            }), ({
+                                "value": "secondary",
+                                "label": I18n.tr("Secondary")
+                            }), ({
+                                "value": "tertiary",
+                                "label": I18n.tr("Tertiary")
+                            }), ({
+                                "value": "custom",
+                                "label": I18n.tr("Custom")
+                            })]
+                    currentMode: SettingsData.widgetIconColor
+                    customColor: SettingsData.widgetIconCustomColor
+                    onModeSelected: mode => SettingsData.set("widgetIconColor", mode)
+                    onCustomColorSelected: selectedColor => SettingsData.set("widgetIconCustomColor", selectedColor.toString())
+                }
+
+                ColorDropdownRow {
+                    tags: ["widget", "icon", "active", "state", "color", "accent", "connected", "enabled", "plugin"]
+                    settingKey: "widgetActiveColor"
+                    resetKeys: ["widgetActiveColor", "widgetActiveCustomColor"]
+                    text: I18n.tr("Active color")
+                    options: [({
+                                "value": "primary",
+                                "label": I18n.tr("Primary")
+                            }), ({
+                                "value": "secondary",
+                                "label": I18n.tr("Secondary")
+                            }), ({
+                                "value": "tertiary",
+                                "label": I18n.tr("Tertiary")
+                            }), ({
+                                "value": "none",
+                                "label": I18n.tr("None")
+                            }), ({
+                                "value": "custom",
+                                "label": I18n.tr("Custom")
+                            })]
+                    currentMode: SettingsData.widgetActiveColor
+                    customColor: SettingsData.widgetActiveCustomColor
+                    onModeSelected: mode => SettingsData.set("widgetActiveColor", mode)
+                    onCustomColorSelected: selectedColor => SettingsData.set("widgetActiveCustomColor", selectedColor.toString())
+                }
 
                 WidgetBackgroundRow {
                     enabled: root.widgetBackgroundEnabled

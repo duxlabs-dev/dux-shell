@@ -1,44 +1,9 @@
 import QtQuick
-import qs.Common
-import qs.DCommon.Widgets
+import qs.Services
+import qs.DCommon.Settings as DSettings
 
-DFlickable {
+DSettings.SettingsPage {
     id: root
-
-    default property alias content: column.data
-    property alias spacing: column.spacing
-    property alias columnWidth: column.width
-    property real contentMaxWidth: SettingsMetrics.contentMaxWidth
-    property Item fabBar: null
-    // A page shown inside another page's column takes its content height and leaves scrolling to that page
-    readonly property Item embedHost: {
-        for (let p = parent; p; p = p.parent) {
-            if (p.embedsSettingsPage === true)
-                return p;
-        }
-        return null;
-    }
-    readonly property bool embedded: embedHost !== null
-
-    anchors.fill: parent
-    anchors.leftMargin: embedded ? 0 : -SettingsMetrics.focusGutter
-    anchors.rightMargin: embedded ? 0 : -SettingsMetrics.focusGutter
-    anchors.topMargin: embedded ? 0 : -SettingsMetrics.focusGutter
-    clip: !embedded
-    interactive: !embedded
-    wheelEnabled: !embedded
-    showScrollBar: !embedded
-    fadeEdges: !embedded
-    contentHeight: column.height + Theme.spacingXL
-    contentWidth: width
-    fadeSideInset: (width - column.width) / 2
-
-    Binding {
-        target: root.embedHost
-        property: "pageHeight"
-        value: column.height
-        when: root.embedded
-    }
 
     readonly property Item pageHost: {
         for (let p = parent; p; p = p.parent) {
@@ -48,6 +13,8 @@ DFlickable {
         return null;
     }
     readonly property bool settled: pageHost?.pageSettled ?? true
+    // Cards that build after a search jump lands push its target off screen, so the jump waits for the whole page
+    readonly property bool searchPending: SettingsSearchService.targetSection !== ""
     property bool firstScreenBuilt: false
     property var _later: []
     property var _incubating: []
@@ -120,10 +87,10 @@ DFlickable {
 
     function _fill(budget) {
         const started = Date.now();
-        for (const card of _deferredCards(column, 0, [])) {
+        for (const card of _deferredCards(contentColumn, 0, [])) {
             if (card.status === Loader.Loading)
                 return false;
-            if (_topOf(card) > height)
+            if (!searchPending && _topOf(card) > height)
                 return true;
             if (Date.now() - started >= budget)
                 return false;
@@ -145,7 +112,7 @@ DFlickable {
     // An unbuilt card has no height, so its positioner leaves it where it was created
     function _topOf(card) {
         const flow = card.parent;
-        _polishFlow(column);
+        _polishFlow(contentColumn);
         _polishFlow(flow);
         const siblings = flow.children;
         let above = null;
@@ -154,9 +121,9 @@ DFlickable {
                 above = siblings[i];
         }
         if (!above)
-            return flow.mapToItem(column, 0, 0).y;
+            return flow.mapToItem(contentColumn, 0, 0).y;
         // A grid cell can share its row with the one before it
-        return above.mapToItem(column, 0, flow.columns > 1 ? 0 : above.height).y;
+        return above.mapToItem(contentColumn, 0, flow.columns > 1 ? 0 : above.height).y;
     }
 
     function _deferredCards(item, depth, found, built = false) {
@@ -176,19 +143,10 @@ DFlickable {
 
     // A page torn down in one step costs frames, so its cards go first, one per call
     function unbuildCard() {
-        const card = _deferredCards(column, 0, [], true).pop();
+        const card = _deferredCards(contentColumn, 0, [], true).pop();
         if (!card)
             return false;
         card.active = false;
         return true;
-    }
-
-    Column {
-        id: column
-        topPadding: root.embedded ? 0 : Theme.spacingXS + SettingsMetrics.focusGutter
-        width: root.embedded ? parent.width : Math.min(root.contentMaxWidth, parent.width - SettingsMetrics.focusGutter * 2)
-        bottomPadding: (root.embedded ? 0 : SettingsMetrics.pagePaddingV) + (root.fabBar?.reservedHeight ?? 0)
-        anchors.horizontalCenter: parent.horizontalCenter
-        spacing: SettingsMetrics.cardGap
     }
 }

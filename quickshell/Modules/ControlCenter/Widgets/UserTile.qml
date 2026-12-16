@@ -30,7 +30,7 @@ Item {
     readonly property real bodyRadius: {
         if (!background)
             return Theme.fullRadius(avatarSide, avatarSide);
-        return tall ? Math.min(CcMetrics.tallTileRadius, width / 2, height / 2) : CcMetrics.pillRadius(width, height);
+        return CcMetrics.tileRadius(width, height);
     }
 
     width: parent?.width ?? 0

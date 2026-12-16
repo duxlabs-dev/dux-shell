@@ -3,6 +3,7 @@ package config
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,6 +17,10 @@ import (
 // Tests never reach the user's systemd; stubAddWants counts the add-wants calls a deploy makes.
 func TestMain(m *testing.M) {
 	systemctlUser = func(...string) error { return nil }
+	systemdBooted = func() bool { return true }
+	systemctlUserOutput = func(args ...string) (string, error) {
+		return "", fmt.Errorf("test read systemctl %v without a stub", args)
+	}
 	// Hyprland paths follow XDG_CONFIG_HOME; tests pin HOME and must not write a real config.
 	os.Unsetenv("XDG_CONFIG_HOME")
 	os.Exit(m.Run())
@@ -26,13 +31,30 @@ func stubAddWants(t *testing.T, addWants error) *int {
 	calls := 0
 	prev := systemctlUser
 	systemctlUser = func(args ...string) error {
-		if args[0] != "add-wants" {
+		if args[0] != "add-wants" || args[2] != "dms" {
 			return nil
 		}
 		calls++
 		return addWants
 	}
 	t.Cleanup(func() { systemctlUser = prev })
+	return &calls
+}
+
+// stubAutostartWants reports the session unit as not wanting the target and counts the add-wants
+// calls that hook it, on top of the current stub.
+func stubAutostartWants(t *testing.T) *int {
+	t.Helper()
+	calls := 0
+	prev, prevOut := systemctlUser, systemctlUserOutput
+	systemctlUser = func(args ...string) error {
+		if args[0] == "add-wants" && args[2] == AutostartTarget {
+			calls++
+		}
+		return prev(args...)
+	}
+	systemctlUserOutput = func(...string) (string, error) { return "", nil }
+	t.Cleanup(func() { systemctlUser, systemctlUserOutput = prev, prevOut })
 	return &calls
 }
 
@@ -467,22 +489,33 @@ func TestBackupHyprlandConfigFileKeepsExistingBackups(t *testing.T) {
 
 func TestDeployHyprlandConfigSystemdAutostart(t *testing.T) {
 	cases := []struct {
-		name       string
-		useSystemd bool
-		addWants   error
-		wantExec   bool
-		wantCalls  int
-		wantLink   bool
+		name          string
+		useSystemd    bool
+		packaged      bool
+		addWants      error
+		wantExec      bool
+		wantCalls     int
+		wantLink      bool
+		wantAutostart int
 	}{
-		{"systemd", true, nil, false, 1, true},
-		{"add-wants fails", true, errors.New("no user bus"), true, 1, true},
-		{"no systemd", false, nil, true, 0, false},
+		{"systemd", true, false, nil, false, 1, true, 1},
+		{"add-wants fails", true, false, errors.New("no user bus"), true, 1, true, 0},
+		{"no systemd", false, false, nil, true, 0, false, 0},
+		{"no systemd with hyprland's own session target still hooks it", false, true, nil, true, 0, false, 1},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			home := t.TempDir()
 			t.Setenv("HOME", home)
+			packagedDir := t.TempDir()
+			if tc.packaged {
+				require.NoError(t, os.WriteFile(filepath.Join(packagedDir, HyprlandSessionTarget), []byte(hyprlandSessionTargetUnit), 0o644))
+			}
+			prevDirs := packagedHyprlandSessionTargetDirs
+			packagedHyprlandSessionTargetDirs = []string{packagedDir}
+			t.Cleanup(func() { packagedHyprlandSessionTargetDirs = prevDirs })
 			calls := stubAddWants(t, tc.addWants)
+			autostartCalls := stubAutostartWants(t)
 			link := WantsLink(HyprlandSessionTarget)
 			require.NoError(t, os.MkdirAll(filepath.Dir(link), 0o755))
 			require.NoError(t, os.Symlink("/dev/null", link))
@@ -494,6 +527,7 @@ func TestDeployHyprlandConfigSystemdAutostart(t *testing.T) {
 			assert.Equal(t, tc.wantExec, strings.Contains(string(content), `hl.exec_cmd("dms run")`))
 			assert.Equal(t, !tc.wantExec, strings.Contains(string(content), "systemctl --user start hyprland-session.target"))
 			assert.Equal(t, tc.wantCalls, *calls)
+			assert.Equal(t, tc.wantAutostart, *autostartCalls)
 			_, statErr := os.Lstat(link)
 			assert.Equal(t, tc.wantLink, statErr == nil)
 		})

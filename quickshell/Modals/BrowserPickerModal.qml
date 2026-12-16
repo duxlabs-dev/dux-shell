@@ -3,6 +3,7 @@ import Quickshell
 import qs.Common
 import qs.Modals
 import qs.Services
+import "../Common/DesktopExec.js" as DesktopExec
 
 AppPickerModal {
     id: root
@@ -20,41 +21,21 @@ AppPickerModal {
     mimeType: url.startsWith("https://") ? "x-scheme-handler/https" : (url.startsWith("http://") ? "x-scheme-handler/http" : "")
     rememberMimeTypes: ["x-scheme-handler/http", "x-scheme-handler/https", "text/html", "application/xhtml+xml"]
 
-    function shellEscape(str) {
-        return "'" + str.replace(/'/g, "'\\''") + "'";
-    }
-
     onApplicationSelected: (app, url) => {
         if (!app)
             return;
-        let cmd = app.exec || "";
-        const escapedUrl = shellEscape(url);
+        const script = DesktopExec.shellScript(app.exec, {
+            "u": 1,
+            "U": 1,
+            "f": 1,
+            "F": 1
+        });
 
-        let hasField = false;
-        if (cmd.includes("%u")) {
-            cmd = cmd.replace("%u", escapedUrl);
-            hasField = true;
-        } else if (cmd.includes("%U")) {
-            cmd = cmd.replace("%U", escapedUrl);
-            hasField = true;
-        } else if (cmd.includes("%f")) {
-            cmd = cmd.replace("%f", escapedUrl);
-            hasField = true;
-        } else if (cmd.includes("%F")) {
-            cmd = cmd.replace("%F", escapedUrl);
-            hasField = true;
-        }
-
-        cmd = cmd.replace(/%[ikc]/g, "");
-
-        if (!hasField) {
-            cmd += " " + escapedUrl;
-        }
-
-        log.debug("BrowserPicker: Launching", cmd);
+        log.debug("BrowserPicker: Launching", script, url);
 
         Quickshell.execDetached({
-            command: ["sh", "-c", cmd]
+            command: ["sh", "-c", script, "sh", url],
+            xdgActivation: true
         });
     }
 

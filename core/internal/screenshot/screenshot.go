@@ -32,6 +32,7 @@ type CaptureResult struct {
 	Format    uint32
 	Scale     float64
 	CICP      *CICP
+	Deep      bool
 	CopyOnly  bool
 }
 
@@ -146,6 +147,10 @@ func (s *Screenshoter) Run() (*CaptureResult, error) {
 		return nil, fmt.Errorf("roundtrip: %w", err)
 	}
 
+	s.outputsMu.Lock()
+	applyOutputLayout(s.outputs)
+	s.outputsMu.Unlock()
+
 	switch s.config.Mode {
 	case ModeLastRegion:
 		return s.captureLastRegion()
@@ -232,7 +237,7 @@ func (s *Screenshoter) captureRegion() (*CaptureResult, error) {
 	}
 
 	if out := s.findOutputByName(result.Region.Output); out != nil {
-		result.CICP = s.outputCICP(out)
+		result.CICP = s.outputCICP(out, result.Deep)
 	}
 
 	return result, nil
@@ -671,7 +676,7 @@ func (s *Screenshoter) captureWholeOutput(output *WaylandOutput) (*CaptureResult
 		return nil, err
 	}
 	result.Scale = output.effectiveScale()
-	result.CICP = s.outputCICP(output)
+	result.CICP = s.outputCICP(output, PixelFormat(result.Format).Is10Bit())
 
 	if result.YInverted {
 		result.Buffer.FlipVertical()
@@ -824,7 +829,7 @@ func (s *Screenshoter) captureRegionOnOutput(output *WaylandOutput, region Regio
 		return nil, err
 	}
 	result.Scale = resultScale
-	result.CICP = s.outputCICP(output)
+	result.CICP = s.outputCICP(output, PixelFormat(result.Format).Is10Bit())
 	return result, nil
 }
 
@@ -1222,6 +1227,7 @@ func ListOutputs() ([]Output, error) {
 
 	sc.outputsMu.Lock()
 	defer sc.outputsMu.Unlock()
+	applyOutputLayout(sc.outputs)
 
 	compositor := DetectCompositor()
 	result := make([]Output, 0, len(sc.outputs))

@@ -17,6 +17,8 @@ Item {
     property string activeCategoryId: ""
     property var parentModal: null
     property real topInset: 0
+    property FloatingWindowControls windowDragControls: null
+    property bool windowDoubleClickMaximizes: true
 
     signal pageRequested(string pageId)
     signal pageAnticipated(string pageId)
@@ -169,13 +171,7 @@ Item {
         }
         if (!where)
             return;
-        SettingsUiState.selectedBarId = where.barId;
-        SettingsUiState.selectedWidgetSection = where.section;
-        SettingsUiState.selectedWidgetIndex = where.index;
-        SettingsUiState.selectedDockId = "";
-        SettingsUiState.selectedWidgetTitle = widget?.text ?? widgetId;
-        SettingsUiState.selectedWidgetDescription = widget?.description ?? "";
-        SettingsUiState.selectedWidgetIcon = widget?.icon ?? "widgets";
+        SettingsUiState.selectBarWidget(widgetId, where);
         pageRequested("dankbar_widgets");
         if (BarWidgetCatalog.hasOptions(widgetId))
             parentModal?.navigateTo("bar_widget");
@@ -190,9 +186,9 @@ Item {
             root.focusAfterNavigation(keyboard);
             return;
         }
-        const islandBar = SettingsSearchService.islandBarFor(result.conditionKey, SettingsUiState.selectedBarId);
-        if (islandBar)
-            SettingsUiState.selectedBarId = islandBar.id;
+        const conditionBar = SettingsSearchService.conditionBarFor(result.conditionKey, SettingsUiState.selectedBarId);
+        if (conditionBar)
+            SettingsUiState.selectedBarId = conditionBar.id;
         if (result.section)
             SettingsSearchService.navigateToSection(result.section);
         const page = result.page || SettingsTabs.pageForTabIndex(result.tabIndex);
@@ -224,6 +220,29 @@ Item {
     height: parent.height
 
     Component.onCompleted: GreeterService.refresh()
+
+    // Without a title row the band around the search field moves the window
+    MouseArea {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: sidebarFlickable.top
+        enabled: root.windowDragControls !== null
+        onPressed: root.windowDragControls.tryStartMove()
+        onDoubleClicked: {
+            if (root.windowDoubleClickMaximizes)
+                root.windowDragControls.tryToggleMaximize();
+        }
+    }
+
+    // Rows scroll away behind the search field
+    DEdgeFade {
+        target: sidebarFlickable
+        anchors.left: sidebarFlickable.left
+        anchors.right: sidebarFlickable.right
+        anchors.bottom: sidebarFlickable.top
+        height: SettingsMetrics.searchBarGap + searchField.height / 2
+    }
 
     DSearchField {
         id: searchField
@@ -307,10 +326,11 @@ Item {
                 if (root.searchActive) {
                     searchField.text = "";
                     SettingsSearchService.clear();
-                } else {
-                    root.keyboardHighlightId = "";
+                    return;
                 }
-                event.accepted = true;
+                // With nothing to clear, a window that closes on Escape gets it
+                event.accepted = root.keyboardHighlightId !== "" || !(root.parentModal?.closesOnEscape ?? false);
+                root.keyboardHighlightId = "";
             }
         }
 
@@ -351,8 +371,8 @@ Item {
         anchors.bottom: parent.bottom
         anchors.topMargin: SettingsMetrics.searchBarGap
         clip: true
+        fadeEdges: false
         contentHeight: sidebarColumn.height
-        fadeSideInset: SettingsMetrics.paneMargin
 
         Column {
             id: sidebarColumn

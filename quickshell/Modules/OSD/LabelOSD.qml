@@ -12,8 +12,9 @@ DOSD {
     property string iconName: ""
     property string label: ""
     property bool autoShowOnLabelChange: false
+    property string changeKey: label
     property bool labelReady: true
-    property string _lastObservedLabel: ""
+    property string _lastObservedKey: ""
     property bool _labelInitialized: false
     readonly property real horizontalPadding: Theme.spacingL
     readonly property real itemSpacing: Theme.spacingM
@@ -28,21 +29,21 @@ DOSD {
             return;
         if (!labelReady) {
             _labelInitialized = false;
-            _lastObservedLabel = "";
+            _lastObservedKey = "";
             return;
         }
         if (!_labelInitialized) {
-            _lastObservedLabel = label;
+            _lastObservedKey = changeKey;
             _labelInitialized = true;
             return;
         }
-        if (_lastObservedLabel === label)
+        if (_lastObservedKey === changeKey)
             return;
-        _lastObservedLabel = label;
+        _lastObservedKey = changeKey;
         show();
     }
 
-    onLabelChanged: _observeLabel()
+    onChangeKeyChanged: _observeLabel()
     onLabelReadyChanged: _observeLabel()
     Component.onCompleted: _observeLabel()
 

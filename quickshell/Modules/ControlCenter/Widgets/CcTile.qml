@@ -82,7 +82,7 @@ Item {
     readonly property real restRadius: {
         if (showsActive && Theme.shapeMorph)
             return Math.min(CcMetrics.tileActiveRadius, width / 2, bodyHeight / 2);
-        return tall ? Math.min(CcMetrics.tallTileRadius, width / 2, height / 2) : CcMetrics.pillRadius(width, bodyHeight);
+        return CcMetrics.tileRadius(width, height, bodyHeight);
     }
     property bool acceptsInput: interactive && enabled
     readonly property bool pressed: bodyLayer.pressed || boxLayer.pressed

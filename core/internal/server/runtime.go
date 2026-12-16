@@ -1,6 +1,7 @@
 package server
 
 import (
+	"net"
 	"net/http"
 	_ "net/http/pprof"
 	"os"
@@ -25,7 +26,7 @@ func tuneRuntime() {
 }
 
 func startPprof() {
-	addr := os.Getenv("DMS_PPROF")
+	addr := pprofAddr(os.Getenv("DMS_PPROF"))
 	if addr == "" {
 		return
 	}
@@ -35,4 +36,13 @@ func startPprof() {
 			log.Warnf("pprof server: %v", err)
 		}
 	}()
+}
+
+// pprofAddr binds a bare ":port" to loopback; pprof exposes heap and goroutine dumps.
+func pprofAddr(addr string) string {
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil || host != "" {
+		return addr
+	}
+	return net.JoinHostPort("127.0.0.1", port)
 }

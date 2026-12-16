@@ -29,6 +29,7 @@ type Model struct {
 	logMessages         []string
 	logChan             chan string
 	logFilePath         string
+	greeterSetupFailed  bool
 	packageProgressChan chan packageInstallProgressMsg
 	packageProgress     packageInstallProgressMsg
 	installationLogs    []string
@@ -44,6 +45,7 @@ type Model struct {
 	variantMarks       map[string]bool
 	disabledItems      map[string]bool
 	replaceConfigs     map[string]bool
+	mangoSessionTarget bool
 	skipGentooUseFlags bool
 	sudoPassword       string
 	existingConfigs    []ExistingConfigInfo

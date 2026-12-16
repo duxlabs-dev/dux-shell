@@ -173,6 +173,7 @@ func (m Model) updateDetectingDepsState(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.disabledItems[dep.Name] = true
 	}
+	distros.MatchQtRuntimeVariant(m.dependencies, m.disabledItems)
 	if m.resume != nil {
 		return m.resumeAfterLayering()
 	}
@@ -244,6 +245,9 @@ func (m Model) toggleSelectedVariant() {
 		dep.Variant = deps.VariantGit
 	} else {
 		dep.Variant = deps.VariantStable
+	}
+	if dep.Name == dmsDepName {
+		distros.MatchQtRuntimeVariant(m.dependencies, m.disabledItems)
 	}
 
 	// The installer skips installed deps unless marked, and the mark is what triggers the variant swap.
@@ -318,10 +322,17 @@ func (m Model) runPostInstallTasks() {
 	if m.optionalDepSelected("dux-greeter") {
 		m.reportProgress(0.92, "Configuring DMS greeter...", "Starting automated greeter setup...")
 		logLine := func(line string) {
+			m.logChan <- "greeter: " + line
 			m.reportProgress(0.94, "Configuring DMS greeter...", line)
 		}
-		if err := utils.RunDmsGreeterInstall(m.sudoPassword, logLine); err != nil {
-			m.reportProgress(0.96, "Greeter setup warning", fmt.Sprintf("⚠ Greeter auto-setup warning (non-fatal): %v", err))
+		if err := utils.RunDmsGreeterInstall(m.sudoPassword, m.chosenWindowManager(), logLine); err != nil {
+			m.logChan <- "greeter setup failed: " + err.Error()
+			m.packageProgressChan <- packageInstallProgressMsg{
+				progress:      0.96,
+				step:          "Greeter setup failed",
+				logOutput:     fmt.Sprintf("✗ Greeter setup failed: %v", err),
+				greeterFailed: true,
+			}
 		}
 	}
 

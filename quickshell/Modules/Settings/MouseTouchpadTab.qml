@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.Common
 import qs.Services
 import qs.Modules.Settings.Widgets
@@ -8,6 +9,21 @@ Item {
 
     LayoutMirroring.enabled: I18n.isRtl
     LayoutMirroring.childrenInherit: true
+
+    readonly property var screenNames: Quickshell.screens.map(screen => screen.name)
+
+    function outputChoices(saved) {
+        const names = screenNames.slice().sort();
+        if (saved && !names.includes(saved))
+            names.push(saved);
+        return names;
+    }
+
+    function outputLabel(name) {
+        if (screenNames.includes(name))
+            return name;
+        return I18n.tr("%1 (%2)", "input device output option, display name and its state").arg(name).arg(I18n.tr("Disconnected"));
+    }
 
     ConfigInclude {
         id: inputInclude
@@ -45,6 +61,16 @@ Item {
                     text: I18n.tr("Focus follows mouse", "Toggle that focuses a window when the pointer moves over it")
                     checked: (SettingsData.focusFollowsMouse < 0 ? inheritedMode : SettingsData.focusFollowsMouse) === 1
                     onToggled: checked => SettingsData.set("focusFollowsMouse", checked ? 1 : 0)
+                }
+
+                SettingsToggleRow {
+                    visible: CompositorService.isNiri && SettingsData.focusFollowsMouse === 1 && (NiriService.supports("focus-follows-mouse-outputs-only") || SettingsData.niriFocusFollowsMouseOutputsOnly)
+                    tags: ["mouse", "focus", "follow", "pointer", "monitor", "output", "display"]
+                    settingKey: "niriFocusFollowsMouseOutputsOnly"
+                    text: I18n.tr("Monitors only", "niri toggle under focus follows mouse, the pointer only moves focus between monitors")
+                    description: I18n.tr("Focus moves between monitors, not between windows")
+                    checked: SettingsData.niriFocusFollowsMouseOutputsOnly
+                    onToggled: checked => SettingsData.set("niriFocusFollowsMouseOutputsOnly", checked)
                 }
 
                 SettingsToggleRow {
@@ -104,7 +130,7 @@ Item {
                     settingKey: "mouseAccelProfile"
                     text: I18n.tr("Acceleration profile")
                     description: I18n.tr("Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.", "pointer acceleration profile hint")
-                    model: [I18n.tr("Default"), I18n.tr("Flat", "adjective, pointer acceleration profile option"), I18n.tr("Adaptive", "adjective, pointer acceleration profile option")]
+                    model: [I18n.tr("Default"), I18n.tr("Flat", "adjective, pointer acceleration profile option, constant speed", true), I18n.tr("Adaptive", "adjective, pointer acceleration profile option")]
                     currentIndex: {
                         if (SettingsData.mouseAccelProfile === "flat")
                             return 1;
@@ -202,7 +228,7 @@ Item {
                 }
 
                 SettingsSliderRow {
-                    visible: CompositorService.isNiri && NiriService.configNextSupported
+                    visible: CompositorService.isNiri && NiriService.supports("touchpad-pinch-sensitivity")
                     tags: ["touchpad", "pinch", "zoom", "gesture", "sensitivity"]
                     settingKey: "touchpadPinchSensitivity"
                     text: I18n.tr("Pinch sensitivity", "touchpad slider, how strongly pinch gestures zoom in apps")
@@ -236,7 +262,7 @@ Item {
                     settingKey: "touchpadAccelProfile"
                     text: I18n.tr("Acceleration profile")
                     description: I18n.tr("Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.", "pointer acceleration profile hint")
-                    model: [I18n.tr("Default"), I18n.tr("Flat"), I18n.tr("Adaptive")]
+                    model: [I18n.tr("Default"), I18n.tr("Flat", "adjective, pointer acceleration profile option, constant speed", true), I18n.tr("Adaptive", "adjective, pointer acceleration profile option")]
                     currentIndex: {
                         if (SettingsData.touchpadAccelProfile === "flat")
                             return 1;
@@ -316,7 +342,40 @@ Item {
         }
 
         SettingsDeferred {
-            when: CompositorService.isHyprland && HyprlandService.hyprSupports("input:tablet:enabled")
+            when: CompositorService.supportsInputConfig && (!CompositorService.isHyprland || HyprlandService.hyprSupports("input:touchdevice:output"))
+
+            SettingsCard {
+                width: parent.width
+                tags: ["touchscreen", "touch", "screen", "finger", "input"]
+                title: I18n.tr("Touchscreen", "touchscreen input settings card title")
+                settingKey: "touchscreenSettings"
+                iconName: "touch_app"
+
+                SettingsNoteRow {
+                    visible: CompositorService.isNiri
+                    noteIconName: "info"
+                    tint: Theme.primary
+                    tintBackground: Theme.primaryHover
+                    text: I18n.tr("Changing this replaces the touch section in your niri config", "niri touchscreen card note")
+                }
+
+                SettingsDropdownRow {
+                    readonly property var outputNames: root.outputChoices(SettingsData.touchscreenMapToOutput)
+
+                    tags: ["touchscreen", "touch", "screen", "finger", "map", "output", "display", "monitor"]
+                    settingKey: "touchscreenMapToOutput"
+                    text: I18n.tr("Map to output", "touchscreen dropdown, the display that touches land on")
+                    currentValue: SettingsData.touchscreenMapToOutput
+                    emptyText: I18n.tr("Default")
+                    optionValues: [""].concat(outputNames)
+                    options: [I18n.tr("Default")].concat(outputNames.map(name => root.outputLabel(name)))
+                    onValueChanged: value => SettingsData.set("touchscreenMapToOutput", value)
+                }
+            }
+        }
+
+        SettingsDeferred {
+            when: (CompositorService.isHyprland && HyprlandService.hyprSupports("input:tablet:enabled")) || CompositorService.isNiri
 
             SettingsCard {
                 width: parent.width
@@ -326,11 +385,52 @@ Item {
                 iconName: "stylus"
 
                 SettingsToggleRow {
+                    visible: CompositorService.isHyprland
                     tags: ["tablet", "pen", "stylus", "drawing", "enable", "disable"]
                     settingKey: "hyprlandTabletEnabled"
                     text: I18n.tr("Tablet input", "Hyprland toggle, accept input from drawing tablets")
                     checked: SettingsData.hyprlandTabletEnabled
                     onToggled: checked => SettingsData.set("hyprlandTabletEnabled", checked)
+                }
+
+                SettingsNoteRow {
+                    visible: CompositorService.isNiri
+                    noteIconName: "info"
+                    tint: Theme.primary
+                    tintBackground: Theme.primaryHover
+                    text: I18n.tr("Changing these replaces the tablet section in your niri config", "niri tablet card note")
+                }
+
+                SettingsDropdownRow {
+                    readonly property var outputNames: root.outputChoices(SettingsData.niriTabletMapToOutput)
+
+                    visible: CompositorService.isNiri
+                    tags: ["tablet", "pen", "stylus", "drawing", "map", "output", "display", "monitor"]
+                    settingKey: "niriTabletMapToOutput"
+                    text: I18n.tr("Map to output", "niri tablet dropdown, the display the tablet area covers")
+                    currentValue: SettingsData.niriTabletMapToOutput
+                    emptyText: I18n.tr("All displays")
+                    optionValues: [""].concat(outputNames)
+                    options: [I18n.tr("All displays")].concat(outputNames.map(name => root.outputLabel(name)))
+                    onValueChanged: value => SettingsData.set("niriTabletMapToOutput", value)
+                }
+
+                SettingsToggleRow {
+                    visible: CompositorService.isNiri && (NiriService.supports("tablet-map-to-focused-window") || SettingsData.niriTabletMapToFocusedWindow)
+                    tags: ["tablet", "pen", "stylus", "drawing", "map", "window", "focus"]
+                    settingKey: "niriTabletMapToFocusedWindow"
+                    text: I18n.tr("Map to focused window", "niri tablet toggle, the tablet area covers the focused window")
+                    checked: SettingsData.niriTabletMapToFocusedWindow
+                    onToggled: checked => SettingsData.set("niriTabletMapToFocusedWindow", checked)
+                }
+
+                SettingsToggleRow {
+                    visible: CompositorService.isNiri
+                    tags: ["tablet", "pen", "stylus", "drawing", "left", "handed", "rotate"]
+                    settingKey: "niriTabletLeftHanded"
+                    text: I18n.tr("Left-handed", "niri tablet toggle, rotate the tablet for left-handed use")
+                    checked: SettingsData.niriTabletLeftHanded
+                    onToggled: checked => SettingsData.set("niriTabletLeftHanded", checked)
                 }
             }
         }

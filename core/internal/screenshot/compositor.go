@@ -441,6 +441,21 @@ type outputInfo struct {
 	transform int32
 }
 
+// wlroots sends 0,0 in wl_output.geometry, so positions come from the output manager heads.
+func applyOutputLayout(outputs map[uint32]*WaylandOutput) {
+	if len(outputs) < 2 || DetectCompositor() == CompositorHyprland {
+		return
+	}
+	infos := getAllOutputInfos()
+	for _, o := range outputs {
+		info, ok := infos[o.name]
+		if !ok {
+			continue
+		}
+		o.x, o.y = info.x, info.y
+	}
+}
+
 func getAllOutputInfos() map[string]*outputInfo {
 	display, err := client.Connect("")
 	if err != nil {

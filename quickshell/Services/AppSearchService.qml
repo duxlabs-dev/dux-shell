@@ -536,7 +536,7 @@ Singleton {
 
     function executePowerLauncherAction(action) {
         if (action === "lock") {
-            IdleService.lockRequested();
+            IdleService.interactiveLockRequested();
             return true;
         }
         return SessionService.executePowerAction(action);

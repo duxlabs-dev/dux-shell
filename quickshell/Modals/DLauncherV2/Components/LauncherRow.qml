@@ -2,10 +2,13 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Common
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.Modals.DLauncherV2
+import qs.Widgets as Widgets
 import "../../../Common/htmlElide.js" as HtmlElide
 import "../ControllerUtils.js" as ControllerUtils
+import "../LiveSections.js" as Live
 
 DListItem {
     id: root
@@ -85,7 +88,7 @@ DListItem {
         anchors.left: parent.left
         anchors.leftMargin: LauncherMetrics.rowPadding
         anchors.verticalCenter: parent.verticalCenter
-        visible: !root.isFolder && root.showLeadingIcon
+        visible: !root.isFolder && root.showLeadingIcon && !filePreviewLoader.visible
         iconValue: root.isFolder ? "" : root.iconValue
         iconMargins: root.iconMargins
         fallbackLeftMargin: root.iconFallbackLeftMargin
@@ -105,8 +108,19 @@ DListItem {
         anchors.fill: iconRenderer
         active: root.isFolder
         visible: active
-        sourceComponent: LauncherFolderIcon {
-            item: root.item
+        sourceComponent: Widgets.AppFolderIcon {
+            members: root.item?.data?.members ?? []
+            materialIcon: root.item?.icon ?? ""
+        }
+    }
+
+    Loader {
+        id: filePreviewLoader
+        anchors.fill: iconRenderer
+        active: root.hasFilePreview && root.showLeadingIcon
+        visible: active && (item?.previewReady ?? false)
+        sourceComponent: FileLauncherPreview {
+            filePath: root.filePreviewPath
         }
     }
 
@@ -188,6 +202,7 @@ DListItem {
 
         DIcon {
             name: root.item?.data?.checked ? "check_box" : "check_box_outline_blank"
+            filled: root.item?.data?.checked === true
             size: Theme.iconSizeSmall
             color: root.item?.data?.checked ? Theme.primary : root.contentColor
             visible: root.item?.type === "dmenu" && root.controller?.dmenuMultiSelect === true
@@ -195,13 +210,13 @@ DListItem {
         }
 
         Image {
+            id: previewImage
             width: LauncherMetrics.previewWidth
             height: LauncherMetrics.previewHeight
             visible: root.previewSource.length > 0 && !root.hasClipboardPreview && !root.hasFilePreview
             source: visible ? root.previewSource : ""
             asynchronous: true
-            sourceSize.width: width * 2
-            sourceSize.height: height * 2
+            sourceSize: Qt.size(DCommon.Paths.iconLoadSize(previewImage.source, width, Screen.devicePixelRatio), DCommon.Paths.iconLoadSize(previewImage.source, height, Screen.devicePixelRatio))
             fillMode: Image.PreserveAspectFit
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -218,19 +233,8 @@ DListItem {
         }
 
         Loader {
-            active: root.hasFilePreview
-            visible: active && (item?.previewReady ?? false)
-            width: visible ? LauncherMetrics.previewWidth : 0
-            height: root.iconSize
-            anchors.verticalCenter: parent.verticalCenter
-            sourceComponent: FileLauncherPreview {
-                filePath: root.filePreviewPath
-            }
-        }
-
-        Loader {
             id: allModeToggle
-            active: root.item?.type === "plugin_browse"
+            active: root.item?.type === "plugin_browse" && !Live.isLive(root.item.section)
             visible: active
             width: active ? Theme.buttonHeightXS : 0
             height: Theme.buttonHeightXS
@@ -270,7 +274,8 @@ DListItem {
         }
 
         Rectangle {
-            visible: !!root.item?.type && root.item.type !== "app" && root.item.type !== "folder" && root.item.type !== "plugin_browse" && root.item.type !== "dmenu" && (!root.controller?.activePluginName || (root.item.badgeLabel ?? "").length > 0)
+            visible: !!root.item?.type && root.item.type !== "app" && root.item.type !== "folder" && root.item.type !== "plugin_browse" && root.item.type !== "dmenu" && !Live.isLive(root.item.section)
+                && (!root.controller?.activePluginName || (root.item.badgeLabel ?? "").length > 0)
             width: typeBadge.implicitWidth + Theme.spacingS * 2
             height: Theme.iconSizeMedium
             radius: Theme.fullRadius(width, height)

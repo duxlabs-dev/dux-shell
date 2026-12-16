@@ -26,7 +26,7 @@ Item {
     y: (active ? body.y : (revealActive ? revealY : 0)) - topOverflow
     width: (active ? body.width : (revealActive ? revealWidth : targetRect.width)) + leftOverflow + rightOverflow
     height: (active ? body.height : (revealActive ? revealHeight : targetRect.height)) + topOverflow + bottomOverflow
-    clip: active ? (body.width < targetRect.width || body.height < targetRect.height) : revealActive
+    clip: active ? (body.width < targetRect.width || body.height < targetRect.height) : (revealActive && (revealWidth < targetRect.width || revealHeight < targetRect.height))
 
     Item {
         id: clipContent

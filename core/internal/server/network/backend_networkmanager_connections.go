@@ -239,7 +239,7 @@ func (b *NetworkManagerBackend) UpdateConnectionSettings(uuid string, patch Sett
 	if err != nil {
 		return err
 	}
-	return updateConnectionSettingsRemoving(obj, persist, secretRemovalsFromPatch(patch), func(s nmSettings) error {
+	return updateConnectionProfileRemoving(obj, persist, secretRemovalsFromPatch(patch), func(s nmSettings) error {
 		before := s["connection"]
 		identity := [2]any{before["uuid"].Value(), before["type"].Value()}
 		if section, ok := patch["802-1x"]; ok {
@@ -417,6 +417,7 @@ func (b *NetworkManagerBackend) AddConnectionProfile(settings SettingsPatch, per
 }
 
 func (b *NetworkManagerBackend) DeleteConnectionProfile(uuid string) error {
+	b.cancelBrowserLoginFor(uuid)
 	conn, err := b.findConnectionByUUID(uuid)
 	if err != nil {
 		return err

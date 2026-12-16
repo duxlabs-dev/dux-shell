@@ -18,7 +18,6 @@ DListView {
     property real stableContentHeight: 0
     property bool cardAnimateExpansion: true
     property bool trackStableContentHeight: true
-    property bool listInitialized: false
     property real swipeBleed: 0
     property var transientSurfaceTracker: null
     property bool nested: false
@@ -26,10 +25,7 @@ DListView {
     Timer {
         interval: 0
         running: true
-        onTriggered: {
-            listView.listInitialized = true;
-            listView.syncStableContentHeight(false);
-        }
+        onTriggered: listView.syncStableContentHeight(false)
     }
 
     Timer {
@@ -106,13 +102,12 @@ DListView {
     }
 
     onIsAnimatingExpansionChanged: {
-        if (!trackStableContentHeight)
-            return;
         if (isAnimatingExpansion) {
             syncStableContentHeight(true);
-        } else {
-            queueStableContentHeightUpdate(false);
+            return;
         }
+        queueStableContentHeightUpdate(false);
+        ensureVisibleTimer.restart();
     }
 
     clip: true
@@ -125,6 +120,8 @@ DListView {
     rowFadeEnabled: NotificationMetrics.animationsEnabled
     fadeInitialRows: false
 
+    onHeightChanged: ensureVisibleTimer.restart()
+
     onIsUserScrollingChanged: {
         if (isUserScrolling && keyboardController && keyboardController.keyboardNavigationActive) {
             autoScrollDisabled = true;
@@ -133,17 +130,6 @@ DListView {
 
     function enableAutoScroll() {
         autoScrollDisabled = false;
-    }
-
-    Timer {
-        id: expansionEnsureVisibleTimer
-        interval: NotificationMetrics.expandDuration
-        repeat: false
-        onTriggered: {
-            if (keyboardController && keyboardController.keyboardNavigationActive && !autoScrollDisabled) {
-                keyboardController.ensureVisible();
-            }
-        }
     }
 
     NotificationEmptyState {
@@ -205,11 +191,10 @@ DListView {
             firstInList: index === 0
             lastInList: index === listView.count - 1
             keyboardNavigationActive: listView.keyboardActive && listView.focusAllowed
-            animateExpansion: listView.cardAnimateExpansion && listView.listInitialized
+            implicitTarget: index === 0 && listView.focusAllowed && !(keyboardController?.keyboardNavigationActive ?? false)
+            animateExpansion: listView.cardAnimateExpansion
             transientSurfaceTracker: listView.transientSurfaceTracker
             onIsAnimatingChanged: {
-                if (!listView.trackStableContentHeight)
-                    return;
                 if (!isAnimating) {
                     expansionStateTimer.restart();
                     return;
@@ -268,14 +253,8 @@ DListView {
 
     onServiceExpandedGroupsChanged: {
         keyboardController?.rebuildFlatNavigation();
-        if (!keyboardController || !keyboardController.keyboardNavigationActive)
-            return;
-        expansionEnsureVisibleTimer.restart();
+        ensureVisibleTimer.restart();
     }
 
-    onServiceExpandedMessagesChanged: {
-        if (!keyboardController || !keyboardController.keyboardNavigationActive)
-            return;
-        expansionEnsureVisibleTimer.restart();
-    }
+    onServiceExpandedMessagesChanged: ensureVisibleTimer.restart()
 }

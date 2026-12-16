@@ -90,9 +90,9 @@ DFloatingWindow {
         restoreParentFocus();
     }
 
-    minimumSize: Qt.size(SettingsMetrics.windowMinWidth, SettingsMetrics.windowMinHeight)
-    implicitWidth: SettingsMetrics.windowWidth
-    implicitHeight: SettingsMetrics.windowHeight
+    minimumSize: fittedMinimumSize(SettingsMetrics.windowMinWidth, SettingsMetrics.windowMinHeight)
+    implicitWidth: fittedWidth(SettingsMetrics.windowWidth)
+    implicitHeight: fittedHeight(SettingsMetrics.windowHeight)
     visible: false
 
     onClosed: hide()
@@ -171,9 +171,9 @@ DFloatingWindow {
             onCloseRequested: root.hide()
 
             DRefreshButton {
-                buttonSize: Theme.buttonHeightXXS
+                buttonSize: Theme.buttonHeightXS
                 iconSize: Theme.iconSizeSmall
-                iconColor: Theme.surfaceText
+                iconColor: Theme.onSurfaceVariant
                 busy: root.isLoading
                 onClicked: root.refresh(true)
             }

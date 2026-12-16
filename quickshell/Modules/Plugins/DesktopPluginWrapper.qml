@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Services
+import qs.Widgets
 
 Item {
     id: root
@@ -25,13 +26,28 @@ Item {
     // content, present a transparent frame, then unmap.
     readonly property bool contentShowing: widgetEnabled && content.activeComponent !== null && (!showOnOverviewOnly || overviewActive)
     property bool surfaceLingering: false
+    property bool awaitingFrame: false
+
+    function settlePendingFrame() {
+        if (!awaitingFrame)
+            return;
+        awaitingFrame = false;
+        DesktopWidgetRegistry.pendingRestores = Math.max(0, DesktopWidgetRegistry.pendingRestores - 1);
+    }
+
+    Component.onDestruction: settlePendingFrame()
 
     onContentShowingChanged: {
         if (contentShowing) {
             lingerTimer.stop();
             surfaceLingering = false;
+            if (DesktopWidgetRegistry.restoring && !awaitingFrame && !frameGate.ready) {
+                awaitingFrame = true;
+                DesktopWidgetRegistry.pendingRestores += 1;
+            }
             return;
         }
+        settlePendingFrame();
         surfaceLingering = true;
         lingerTimer.restart();
     }
@@ -111,6 +127,15 @@ Item {
             instanceData: root.instanceData
             screen: root.screen
             geometry: geometry
+        }
+
+        SurfaceFrameGate {
+            id: frameGate
+            surfaceVisible: root.contentShowing
+            onReadyChanged: {
+                if (ready)
+                    root.settlePendingFrame();
+            }
         }
     }
 }

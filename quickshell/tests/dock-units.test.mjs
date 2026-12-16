@@ -7,7 +7,7 @@ const config = vm.createContext({});
 vm.runInContext(readFileSync(new URL("../Common/settings/DockConfig.js", import.meta.url), "utf8").replace(/^\.pragma.*$/m, ""), config);
 const plain = value => JSON.parse(JSON.stringify(value));
 
-const widgets = [{ id: "clock", widgetId: "clock" }, { id: "apps", widgetId: "appsDock" }, { id: "hidden", widgetId: "cpuUsage", enabled: false }, { id: "launcher", widgetId: "dockLauncher" }, { id: "trash", widgetId: "dockTrash" }];
+const widgets = [{ id: "clock", widgetId: "clock" }, { id: "apps", widgetId: "appsDock" }, { id: "hidden", widgetId: "sysmon", enabled: false }, { id: "launcher", widgetId: "dockLauncher" }, { id: "trash", widgetId: "dockTrash" }];
 const apps = [
     { uniqueKey: "launcher_button", type: "launcher", appId: "__LAUNCHER__", isPinned: true },
     { uniqueKey: "pinned_a", type: "pinned", appId: "a", isPinned: true },
@@ -128,4 +128,13 @@ test("settings reorder follows the saved dock order and pins travel with the wid
         assert.deepEqual(result.widgets.map(widget => widget.id), expected.filter(id => !id.startsWith("pin:")));
         assert.deepEqual(plain(config.widgetOrder(result.widgets, result.order)), result.widgets.map(widget => widget.id));
     }
+});
+
+test("dock icons load at the largest scale magnification and hover enlarge draw them at", () => {
+    assert.equal(config.iconLoadScale({ magnification: false }, { enlargeOnHover: false }), 1);
+    const dock = config.create("dock", "Dock");
+    assert.equal(config.iconLoadScale(dock, dock), 1);
+    assert.equal(config.iconLoadScale({ magnification: true, magnificationScale: 160 }, { enlargeOnHover: true, enlargePercentage: 125 }), 2);
+    assert.equal(config.iconLoadScale({ magnification: true, magnificationScale: 400 }, {}), 2);
+    assert.equal(config.iconLoadScale(null, { enlargeOnHover: true, enlargePercentage: 80 }), 1);
 });

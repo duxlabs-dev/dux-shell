@@ -16,6 +16,7 @@ Singleton {
     property var capabilities: []
     property int apiVersion: 0
     property string cliVersion: ""
+    property var deviceCompatible: []
     readonly property int expectedApiVersion: 1
     property var availablePlugins: []
     property var installedPlugins: []
@@ -58,6 +59,7 @@ Singleton {
     signal loginctlStateUpdate(var data)
     signal capabilitiesReceived
     signal credentialsRequest(var data)
+    signal credentialsClosedEvent(var data)
     signal bluetoothPairingRequest(var data)
     signal mprisCommandReceived(string command)
     signal brightnessStateUpdate(var data)
@@ -76,6 +78,7 @@ Singleton {
     signal locationStateUpdate(var data)
     signal sysupdateStateUpdate(var data)
     signal tailscaleStateUpdate(var data)
+    signal firewallStateUpdate(var data)
     signal wellbeingStateUpdate(var data)
     signal globalShortcutsStateUpdate(var data)
     signal filesEvent(var data)
@@ -237,16 +240,19 @@ Singleton {
         }
     }
 
+    // The server leaves these out of "all", so they must be named.
+    readonly property var explicitSubscriptions: ["mpris.command", "firewall"]
+
     function addSubscription(service) {
         if (activeSubscriptions.includes(service))
             return;
-        if (activeSubscriptions.includes("all") && service !== "mpris.command")
+        if (activeSubscriptions.includes("all") && !explicitSubscriptions.includes(service))
             return;
         subscribe([...activeSubscriptions, service]);
     }
 
     function removeSubscription(service) {
-        if (activeSubscriptions.includes("all") && service !== "mpris.command") {
+        if (activeSubscriptions.includes("all") && !explicitSubscriptions.includes(service)) {
             const allServices = ["network", "loginctl", "freedesktop", "gamma", "bluetooth", "brightness", "browser", "location"];
             const filtered = allServices.filter(s => s !== service);
             subscribe(filtered);
@@ -283,6 +289,7 @@ Singleton {
             apiVersion = data.apiVersion || 0;
             cliVersion = data.cliVersion || "";
             capabilities = data.capabilities || [];
+            deviceCompatible = data.compatible || [];
 
             log.info("Connected (API v" + apiVersion + ", CLI " + cliVersion + ") -", JSON.stringify(capabilities));
 
@@ -304,6 +311,8 @@ Singleton {
             networkStateUpdate(data);
         } else if (service === "network.credentials") {
             credentialsRequest(data);
+        } else if (service === "network.credentials.closed") {
+            credentialsClosedEvent(data);
         } else if (service === "loginctl") {
             loginctlStateUpdate(data);
         } else if (service === "bluetooth.pairing") {
@@ -373,6 +382,8 @@ Singleton {
             sysupdateStateUpdate(data);
         } else if (service === "tailscale") {
             tailscaleStateUpdate(data);
+        } else if (service === "firewall") {
+            firewallStateUpdate(data);
         } else if (service === "wellbeing") {
             wellbeingStateUpdate(data);
         } else if (service === "globalshortcuts") {
@@ -808,10 +819,19 @@ Singleton {
         sendRequest("sysupdate.getState", null, callback);
     }
 
-    function sysupdateRefresh(force, callback, background) {
-        sendRequest("sysupdate.refresh", {
+    function sysupdateRefresh(force, callback, background, excluded) {
+        const params = {
             "force": force === true,
             "background": background === true
+        };
+        if (Array.isArray(excluded))
+            params.excluded = excluded;
+        sendRequest("sysupdate.refresh", params, callback);
+    }
+
+    function sysupdateSetExcluded(excluded, callback) {
+        sendRequest("sysupdate.setExcluded", {
+            "excluded": excluded
         }, callback);
     }
 

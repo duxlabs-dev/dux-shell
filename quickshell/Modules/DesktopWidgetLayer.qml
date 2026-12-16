@@ -117,7 +117,8 @@ Variants {
                 }
 
                 readonly property bool shouldBeVisible: {
-                    if (!liveInstanceData.enabled || DesktopWidgetRegistry.editing)
+                    const editorReady = !!DesktopWidgetRegistry.readyEditorScreens[screenDelegate.screen?.name ?? ""];
+                    if (!liveInstanceData.enabled || (DesktopWidgetRegistry.editing && editorReady))
                         return false;
                     const prefs = liveInstanceData.config?.displayPreferences ?? ["all"];
                     return DesktopWidgetRegistry.showsOnScreen(prefs, screenDelegate.screen);

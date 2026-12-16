@@ -14,7 +14,7 @@ Item {
     property bool showLyrics: true
     property bool holdArt: false
 
-    readonly property bool lyricsOpen: root.showLyrics && root.player.lyricsOpen && root.player.live
+    readonly property bool lyricsOpen: root.showLyrics && root.player.lyricsOpen
     readonly property bool lyricsReady: !LyricsService.controller.pending
     // The art stays up while lyrics first load, with the overlay's indicator on top. Once they have
     // shown, a reload on a track change keeps their place rather than flashing the art back in.
@@ -31,9 +31,13 @@ Item {
 
     MediaArtSurface {
         id: surface
+
+        readonly property real maxExtent: Math.min(parent.width, parent.height)
+        readonly property real fitRatio: artStyle === "fit" ? artworkItem.aspectRatio : 1
+
         anchors.centerIn: parent
-        width: Math.min(parent.width, parent.height)
-        height: width
+        width: fitRatio < 1 ? maxExtent * fitRatio : maxExtent
+        height: fitRatio > 1 ? maxExtent / fitRatio : maxExtent
         artStyle: root.player.options?.artStyle ?? MediaOptions.defaultArtStyle
         playing: !!root.player.presentation?.playing
         live: root.player.live
@@ -61,8 +65,13 @@ Item {
         }
 
         MediaArtwork {
+            id: artworkItem
+
             anchors.fill: parent
             cornerRadius: 0
+            fillMode: surface.artStyle === "fit" ? Image.PreserveAspectFit : Image.PreserveAspectCrop
+            keepLoaded: Window.window?.visible ?? false
+            freezePixelSize: root.lyricsShown
             placeholderIconSize: DashMetrics.mediaArtPlaceholderIcon
             artUrl: root.holdArt ? "" : root.player.presentation?.artUrl ?? ""
         }

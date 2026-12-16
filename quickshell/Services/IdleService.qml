@@ -53,6 +53,7 @@ Singleton {
     }
 
     signal lockRequested
+    signal interactiveLockRequested
     signal fadeToLockRequested
     signal cancelFadeToLock
     signal dismissFadeToLock

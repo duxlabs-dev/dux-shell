@@ -40,6 +40,61 @@ BasePill {
         }
     }
 
+    component WorkspaceItemMetrics: QtObject {
+        required property bool isActive
+        required property bool hasLabel
+        required property real contentImplicitWidth
+        required property real contentImplicitHeight
+        property real iconsExtraWidth: 0
+        property real iconsExtraHeight: 0
+        property bool contained: false
+
+        readonly property real lineThickness: Math.max(Theme.spacingXXS, root.widgetThickness * (isActive ? root.activeSlimRatio : root.slimRatio))
+        // a label scales the whole shape with the bar font, up to the widget thickness, so every style keeps its proportions
+        readonly property bool labeled: !root.linesStyle && !root.opt("showWorkspaceApps") && hasLabel
+        readonly property real slimBase: root.widgetThickness * (isActive ? root.activeSlimRatio : root.slimRatio)
+        readonly property real labelScale: labeled ? Math.min(root.widgetThickness / slimBase, Math.max(root.expressiveStyle ? 1 : BarMetrics.indicatorLabelScale, Math.max(root.labelSize, BarMetrics.indicatorLabelMin) / BarMetrics.indicatorLabelRatio / slimBase)) : 1
+        readonly property real crossBase: root.opt("showWorkspaceApps") ? Math.max(root.widgetThickness * root.compactRatio, root.appIconSize + Theme.spacingXS * 2) : slimBase * labelScale
+        readonly property real primaryBase: root.dotsStyle ? crossBase : labelScale * (isActive ? Math.max(root.widgetThickness * root.activeRatio, root.appIconSize * root.activeIconRatio) : Math.max(root.widgetThickness * root.compactRatio, root.appIconSize * root.iconRatio))
+        readonly property real baseWidth: root.isVertical ? (root.linesStyle ? lineThickness : crossBase) : primaryBase
+        readonly property real baseHeight: root.isVertical ? primaryBase : (root.linesStyle ? lineThickness : crossBase)
+        // the shape's margins stay whole pixels so it shares a center with its label
+        readonly property real expressiveCross: {
+            const wanted = Math.min(root.widgetThickness, Math.max(slimBase * labelScale, root.opt("showWorkspaceApps") ? root.appIconSize + Theme.spacingXS * 2 : 0));
+            return root.widgetThickness - 2 * Math.round((root.widgetThickness - wanted) / 2);
+        }
+        readonly property real contentAlong: root.isVertical ? contentImplicitHeight : contentImplicitWidth
+        readonly property real expressiveAlong: {
+            const needed = Math.ceil(Math.max(contained ? expressiveCross : root.widgetThickness * root.compactRatio, contentAlong + Theme.spacingXS * 2));
+            return contained ? needed : needed + Math.abs(expressiveCross - needed) % 2;
+        }
+        // lines can't hold content, so it sits beside the line as an M3 tab underline facing the screen
+        readonly property bool underline: root.linesStyle && contentImplicitWidth > 0 && contentImplicitHeight > 0
+        readonly property bool lineAfterContent: root.axis?.edge !== "bottom" && root.axis?.edge !== "right"
+        readonly property real underlineContentShift: underline ? (lineThickness + Theme.spacingXXS) / 2 * (lineAfterContent ? -1 : 1) : 0
+        readonly property real underlineLineShift: underline ? ((root.isVertical ? contentImplicitWidth : contentImplicitHeight) + Theme.spacingXXS) / 2 * (lineAfterContent ? 1 : -1) : 0
+        readonly property real visualWidth: {
+            if (root.expressiveStyle)
+                return root.isVertical ? expressiveCross : expressiveAlong;
+            if (contentImplicitWidth <= 0 || (underline && root.isVertical))
+                return baseWidth + iconsExtraWidth;
+            if (root.isVertical)
+                return Math.min(root.widgetThickness, Math.max(baseWidth, contentImplicitWidth + Theme.spacingXS));
+            return Math.max(baseWidth + iconsExtraWidth, contentImplicitWidth + Theme.spacingL);
+        }
+        // the row reserves icon height for each label, so a horizontal label must not set the thickness
+        readonly property real visualHeight: {
+            if (root.expressiveStyle)
+                return root.isVertical ? expressiveAlong : expressiveCross;
+            if (labeled && !root.isVertical)
+                return baseHeight;
+            if (contentImplicitHeight <= 0 || (underline && !root.isVertical))
+                return baseHeight + iconsExtraHeight;
+            const padding = root.isVertical && !labeled ? Theme.spacingS : Theme.spacingXS;
+            return Math.max(baseHeight + iconsExtraHeight, contentImplicitHeight + padding);
+        }
+    }
+
     enableBackgroundHover: false
 
     property bool isVertical: axis?.isVertical ?? false
@@ -69,7 +124,8 @@ BasePill {
     readonly property real unfocusedAppAlpha: 0.7
     readonly property real hoveredAppAlpha: 0.85
     readonly property real cardWindowRatio: 0.45
-    readonly property real labelSize: Math.min(Theme.barTextSize(barThickness, barConfig?.fontScale, barConfig?.maximizeWidgetText), Math.floor(widgetThickness * BarMetrics.indicatorLabelRatio))
+    readonly property real baseLabelSize: Math.min(Theme.barTextSize(barThickness, barConfig?.fontScale, barConfig?.maximizeWidgetText), Math.floor(widgetThickness * BarMetrics.indicatorLabelRatio))
+    readonly property real labelSize: compactIndicators ? Math.max(BarMetrics.indicatorLabelMin, Math.round(baseLabelSize * compactScale)) : baseLabelSize
     readonly property real indicatorDotSize: Math.max(Theme.spacingXS, Math.round(widgetThickness * slimRatio * BarMetrics.indicatorDotRatio))
     // a digit's line box is off-center, so an expressive label centers on the digit box
     readonly property real labelDigitShift: expressiveStyle ? Math.round(digitMetrics.boundingRect.y + digitMetrics.boundingRect.height / 2 - digitMetrics.tightBoundingRect.y - digitMetrics.tightBoundingRect.height / 2) : 0
@@ -94,6 +150,7 @@ BasePill {
         showPadding: root.opt("showWorkspacePadding")
         paddingCount: root.opt("workspacePaddingCount")
         showSpecial: root.opt("showSpecialWorkspaces")
+        showEmpty: root.opt("showEmptyWorkspaces")
         reverseScrolling: root.opt("reverseScrolling")
     }
 
@@ -197,13 +254,13 @@ BasePill {
 
         for (let i = 0; i < workspaceRepeater.count; i++) {
             const item = workspaceRepeater.itemAt(i);
-            if (!item || item.isPlaceholder)
+            if (!item || item.isPlaceholder || item.isLeaving)
                 continue;
             const center = item.mapToItem(root, item.width / 2, item.height / 2);
             const dist = isVertical ? Math.abs(localY - center.y) : Math.abs(localX - center.x);
             if (dist < closestDist) {
                 closestDist = dist;
-                closestIdx = i;
+                closestIdx = item.slot;
             }
         }
         return closestIdx;
@@ -249,7 +306,9 @@ BasePill {
         return getWorkspaceIndexFallback(modelData, index);
     }
 
-    readonly property bool shouldShow: workspaces.available
+    property bool editingBar: false
+    readonly property bool editingPlaceholder: editingBar && !workspaces.available
+    readonly property bool shouldShow: workspaces.available || editingBar
 
     width: shouldShow ? (isVertical ? barThickness : visualWidth) : 0
     height: shouldShow ? (isVertical ? visualHeight : barThickness) : 0
@@ -257,8 +316,78 @@ BasePill {
 
     content: Component {
         Item {
-            implicitWidth: workspaceRow.implicitWidth
-            implicitHeight: workspaceRow.implicitHeight
+            implicitWidth: root.editingPlaceholder ? placeholderGrid.implicitWidth : workspaceRow.implicitWidth
+            implicitHeight: root.editingPlaceholder ? placeholderGrid.implicitHeight : workspaceRow.implicitHeight
+
+            Grid {
+                id: placeholderGrid
+                anchors.centerIn: parent
+                visible: root.editingPlaceholder
+                columns: root.isVertical ? 1 : 3
+                spacing: root.segmented ? BarMetrics.segmentGap : Theme.spacingS
+
+                Repeater {
+                    model: 3
+
+                    Item {
+                        id: placeholderDelegate
+                        required property int index
+                        readonly property bool isActive: index === 0
+                        readonly property bool hasLabel: root.opt("showWorkspaceIndex")
+
+                        WorkspaceItemMetrics {
+                            id: placeholderMetrics
+                            isActive: placeholderDelegate.isActive
+                            hasLabel: placeholderDelegate.hasLabel
+                            contentImplicitWidth: placeholderLabel.visible ? placeholderLabel.implicitWidth : (!placeholderDelegate.isActive && root.expressiveStyle && !placeholderDelegate.hasLabel ? root.indicatorDotSize : 0)
+                            contentImplicitHeight: placeholderLabel.visible ? placeholderLabel.implicitHeight : (!placeholderDelegate.isActive && root.expressiveStyle && !placeholderDelegate.hasLabel ? root.indicatorDotSize : 0)
+                        }
+
+                        width: root.isVertical ? root.widgetThickness : placeholderMetrics.visualWidth
+                        height: root.isVertical ? placeholderMetrics.visualHeight : root.widgetThickness
+
+                        BarPillSurface {
+                            width: placeholderMetrics.visualWidth
+                            height: placeholderMetrics.visualHeight
+                            x: root.isVertical ? (root.widgetThickness - width) / 2 + placeholderMetrics.underlineLineShift : (parent.width - width) / 2
+                            y: root.isVertical ? (parent.height - height) / 2 : (root.widgetThickness - height) / 2 + placeholderMetrics.underlineLineShift
+                            thickness: Math.min(width, height)
+                            style: BarMetrics.widgetStyle(root.barConfig)
+                            vertical: root.isVertical
+                            joinedStart: root.segmented && placeholderDelegate.index > 0 && !placeholderDelegate.isActive
+                            joinedEnd: root.segmented && placeholderDelegate.index < 2 && !placeholderDelegate.isActive
+                            color: (root.cardsStyle && !placeholderDelegate.isActive) || (root.expressiveStyle && !placeholderDelegate.isActive) ? "transparent" : (placeholderDelegate.isActive ? Theme.primary : Theme.surfaceTextAlpha)
+                            radiusOverride: BarMetrics.indicatorRadius(root.indicatorStyle, thickness, root.roundness)
+                            border.width: root.cardsStyle && !placeholderDelegate.isActive ? Theme.outlineWidth : 0
+                            border.color: placeholderDelegate.isActive ? Theme.primary : Theme.surfaceTextAlpha
+                        }
+
+                        StyledText {
+                            id: placeholderLabel
+                            visible: placeholderDelegate.hasLabel
+                            anchors.centerIn: parent
+                            anchors.horizontalCenterOffset: root.isVertical ? placeholderMetrics.underlineContentShift : 0
+                            anchors.verticalCenterOffset: root.isVertical ? 0 : placeholderMetrics.underlineContentShift
+                            transform: Translate {
+                                y: root.labelDigitShift
+                            }
+                            text: String(placeholderDelegate.index + 1)
+                            font.pixelSize: root.labelSize
+                            font.weight: placeholderDelegate.isActive ? Theme.fontWeightMedium : Theme.fontWeight
+                            color: (root.linesStyle || (root.cardsStyle && !placeholderDelegate.isActive) || (root.expressiveStyle && !placeholderDelegate.isActive)) ? (placeholderDelegate.isActive ? Theme.primary : Theme.surfaceTextMedium) : (placeholderDelegate.isActive ? Theme.onPrimary : Theme.surfaceText)
+                        }
+
+                        Rectangle {
+                            visible: root.expressiveStyle && !placeholderDelegate.isActive && !placeholderLabel.visible
+                            anchors.centerIn: parent
+                            width: root.indicatorDotSize
+                            height: root.indicatorDotSize
+                            radius: width / 2
+                            color: Theme.surfaceTextMedium
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -274,7 +403,7 @@ BasePill {
     }
 
     onWheel: wheel => {
-        if (WheelInput.isHorizontal(wheel))
+        if (!root.opt("scrollEnabled") || WheelInput.isHorizontal(wheel))
             return;
         wheel.accepted = true;
         workspaces.handleWheel(wheel);
@@ -283,6 +412,7 @@ BasePill {
     property int dragSourceIndex: -1
     property int dragTargetIndex: -1
     property bool suppressShiftAnimation: false
+    readonly property int outerHoveredIndex: root.outerHovered ? root.findClosestWorkspaceIndex(root.outerHoverX, root.outerHoverY) : -1
 
     onWorkspaceListChanged: {
         if (dragSourceIndex >= 0) {
@@ -290,12 +420,163 @@ BasePill {
             dragTargetIndex = -1;
             suppressShiftAnimation = false;
         }
+        Qt.callLater(root.settleChanges);
+        if (!motionAllowed()) {
+            displayTimer.stop();
+            updateDisplay();
+            return;
+        }
+        displayTimer.restart();
+    }
+
+    // Moving a workspace takes niri several list updates; animate the burst once.
+    Timer {
+        id: displayTimer
+        interval: Timing.debounceFast
+        onTriggered: root.updateDisplay()
+    }
+
+    property string settledShape: ""
+    property int settledCount: 0
+    // a zero size would make the row skip the pill's spacing until its first frame
+    readonly property real collapsedSize: 0.01
+    property bool armed: false
+
+    // a list that fills in steps at startup must not animate
+    Timer {
+        id: armTimer
+        interval: Timing.settleSlow
+        onTriggered: root.armed = true
+    }
+
+    // keeps the row at its old length while a pill comes or goes
+    SpringMotion {
+        id: lengthSpring
+        positionEpsilon: 0.05
+        velocityEpsilon: 0.05
+        stiffness: Theme.springPreset("fastSpatial").stiffness
+        damping: 2 * Math.sqrt(stiffness)
+    }
+
+    function listShape() {
+        return [workspaces.occupiedOnly, workspaces.showAllTags, workspaces.showPadding, workspaces.paddingCount, workspaces.showSpecial, workspaces.showEmpty, workspaces.useExtWorkspace, workspaces.useNativeWorkspaces, workspaces.hiddenByOverview, workspaces.effectiveScreenName].join("|");
+    }
+
+    function offsetLength(length) {
+        lengthSpring.snapTo(lengthSpring.value + length);
+        lengthSpring.retarget(0);
+    }
+
+    function motionAllowed() {
+        return !Theme.reduceMotion && armed && settledCount > 0 && listShape() === settledShape;
+    }
+
+    // Workspaces that left stay in the list as leaving pills until their exit ends
+    property var displayList: []
+    property var leaving: []
+
+    function updateDisplay() {
+        const next = workspaceList;
+        const old = displayList;
+        if (!motionAllowed()) {
+            leaving = [];
+            displayList = next;
+            return;
+        }
+        const merged = next.slice();
+        old.forEach((entry, k) => {
+            if (next.includes(entry))
+                return;
+            let pos = 0;
+            for (let j = k - 1; j >= 0; j--) {
+                const at = merged.indexOf(old[j]);
+                if (at >= 0) {
+                    pos = at + 1;
+                    break;
+                }
+            }
+            merged.splice(pos, 0, entry);
+        });
+        leaving = old.filter(entry => !next.includes(entry));
+        showDisplay(merged);
+    }
+
+    function dropLeaving(entry) {
+        showDisplay(displayList.filter(other => other !== entry));
+        leaving = leaving.filter(other => other !== entry);
+        Qt.callLater(root.settleChanges);
+    }
+
+    // A pill coming or going holds only the share of its gap it has grown, so adding or dropping it moves nothing.
+    property int pillRevision: 0
+    readonly property var gapDebts: {
+        // Pills incubate after the count changes; the revision re-reads them once they land.
+        root.pillRevision;
+        const debts = [0];
+        let sum = 0;
+        for (let i = 0; i < workspaceRepeater.count; i++) {
+            const item = workspaceRepeater.itemAt(i);
+            if (item?.settling) {
+                const length = isVertical ? item.height : item.width;
+                const full = isVertical ? item.visualHeight : item.visualWidth;
+                const share = full > 0 ? Math.max(0, 1 - length / full) : 1;
+                sum += Math.min(workspaceRow.spacing * share, workspaceRow.spacing + length);
+            }
+            debts.push(sum);
+        }
+        return debts;
+    }
+
+    function contentLength() {
+        return (isVertical ? workspaceRow.implicitHeight : workspaceRow.implicitWidth) - lengthSpring.value;
+    }
+
+    // Pills slide from where they were drawn, so moves and bursts of changes chain instead of snapping.
+    function showDisplay(list) {
+        if (!motionAllowed()) {
+            displayList = list;
+            return;
+        }
+        workspaceRow.forceLayout();
+        const drawn = new Map();
+        displayList.forEach((entry, i) => {
+            const item = workspaceRepeater.itemAt(i);
+            if (item)
+                drawn.set(entry, item.axisPosition());
+        });
+        const lengthBefore = contentLength();
+        displayList = list;
+        list.forEach((entry, i) => {
+            if (!drawn.has(entry))
+                workspaceRepeater.itemAt(i)?.enter();
+        });
+        workspaceRow.forceLayout();
+        list.forEach((entry, i) => {
+            const item = workspaceRepeater.itemAt(i);
+            if (item && drawn.has(entry))
+                item.slideFrom(drawn.get(entry) - item.axisPosition());
+        });
+        offsetLength(lengthBefore - contentLength());
+    }
+
+    function slotOf(index) {
+        return displayList.slice(0, index).filter(entry => !leaving.includes(entry)).length;
+    }
+
+    Component.onCompleted: displayList = workspaceList
+
+    function settleChanges() {
+        const count = workspaceRepeater.count;
+        settledShape = listShape();
+        settledCount = count;
+        if (!armed && count > 0)
+            armTimer.restart();
     }
 
     Loader {
         x: workspaceRow.x
         y: workspaceRow.y
-        active: root.expressiveStyle
+        active: root.expressiveStyle && !root.editingPlaceholder
         sourceComponent: WorkspaceActiveShape {
             target: root.activeDelegate
             vertical: root.isVertical
@@ -307,9 +588,18 @@ BasePill {
     BarSegment {
         id: workspaceRow
 
-        anchors.centerIn: root.visualContent
+        visible: !root.editingPlaceholder
+        // centering on the pixel-snapped background shifts the pills by a device pixel while the row length animates
+        anchors.left: root.isVertical ? undefined : root.visualContent.left
+        anchors.leftMargin: root.horizontalPadding
+        anchors.top: root.isVertical ? root.visualContent.top : undefined
+        anchors.topMargin: root.horizontalPadding
+        anchors.horizontalCenter: root.isVertical ? root.visualContent.horizontalCenter : undefined
+        anchors.verticalCenter: root.isVertical ? undefined : root.visualContent.verticalCenter
         spacing: root.segmented ? BarMetrics.segmentGap : Theme.spacingS
         vertical: root.isVertical
+        rightPadding: root.isVertical ? 0 : lengthSpring.value - root.gapDebts[root.gapDebts.length - 1]
+        bottomPadding: root.isVertical ? lengthSpring.value - root.gapDebts[root.gapDebts.length - 1] : 0
 
         // mango reports active_tags=0 while the overview is open; surface it as a pill
         Item {
@@ -359,32 +649,55 @@ BasePill {
         Repeater {
             id: workspaceRepeater
             model: ScriptModel {
-                values: root.workspaceList
+                values: root.displayList
             }
+
+            onItemAdded: root.pillRevision++
+            onItemRemoved: root.pillRevision++
 
             Item {
                 id: delegateRoot
 
-                property bool isDropTarget: root.dragTargetIndex === index
+                readonly property bool isLeaving: root.leaving.includes(modelData) || !root.displayList.includes(modelData)
+                readonly property int slot: root.slotOf(index)
+                readonly property bool shrunk: collapsed || isLeaving
+                property bool entering: false
+                // pills coming and going settle without overshoot
+                readonly property bool settling: isLeaving || entering
+                readonly property var sizeCurve: settling ? Theme.expressiveCurves.expressiveEffects : Theme.expressiveCurves.expressiveFastSpatial
+                readonly property int sizeDuration: settling ? Theme.expressiveDurations.expressiveEffects : Theme.expressiveDurations.expressiveFastSpatial
+
+                enabled: !isLeaving
+                onIsLeavingChanged: leaveTimer.running = isLeaving
+
+                Timer {
+                    id: leaveTimer
+                    interval: Theme.expressiveDurations.expressiveEffects
+                    onTriggered: root.dropLeaving(modelData)
+                }
+
+                property bool isDropTarget: root.dragTargetIndex === slot
 
                 z: dragHandler.dragging ? 1000 : 1
 
                 property real shiftOffset: {
-                    if (root.dragSourceIndex < 0 || index === root.dragSourceIndex)
+                    if (isLeaving || root.dragSourceIndex < 0 || slot === root.dragSourceIndex)
                         return 0;
                     const dragIdx = root.dragSourceIndex;
                     const dropIdx = root.dragTargetIndex;
                     if (dropIdx < 0)
                         return 0;
                     const shiftAmount = delegateRoot.width + workspaceRow.spacing;
-                    if (dragIdx < dropIdx && index > dragIdx && index <= dropIdx)
+                    if (dragIdx < dropIdx && slot > dragIdx && slot <= dropIdx)
                         return -shiftAmount;
-                    if (dragIdx > dropIdx && index >= dropIdx && index < dragIdx)
+                    if (dragIdx > dropIdx && slot >= dropIdx && slot < dragIdx)
                         return shiftAmount;
                     return 0;
                 }
 
                 readonly property var shiftSpringParams: Theme.springPreset("fastSpatial")
+                readonly property real shiftDamping: root.dragSourceIndex >= 0 ? shiftSpringParams.damping : 2 * Math.sqrt(shiftSpringParams.stiffness)
+                readonly property real gapShift: -(root.gapDebts[index] ?? 0)
 
                 SpringMotion {
                     id: shiftXSpring
@@ -392,7 +705,7 @@ BasePill {
                     positionEpsilon: 0.05
                     velocityEpsilon: 0.05
                     stiffness: delegateRoot.shiftSpringParams.stiffness
-                    damping: delegateRoot.shiftSpringParams.damping
+                    damping: delegateRoot.shiftDamping
                     value: delegateRoot.shiftOffset
 
                     Component.onCompleted: snapTo(delegateRoot.shiftOffset)
@@ -404,7 +717,7 @@ BasePill {
                     positionEpsilon: 0.05
                     velocityEpsilon: 0.05
                     stiffness: delegateRoot.shiftSpringParams.stiffness
-                    damping: delegateRoot.shiftSpringParams.damping
+                    damping: delegateRoot.shiftDamping
                     value: delegateRoot.shiftOffset
 
                     Component.onCompleted: snapTo(delegateRoot.shiftOffset)
@@ -415,13 +728,34 @@ BasePill {
                     shiftYSpring.retarget(shiftOffset);
                 }
 
+                function axisPosition() {
+                    return (root.isVertical ? y + shiftYSpring.value : x + shiftXSpring.value) + gapShift;
+                }
+
+                function slideFrom(length) {
+                    for (const spring of [shiftXSpring, shiftYSpring]) {
+                        spring.snapTo(spring.value + length);
+                        spring.retarget(shiftOffset);
+                    }
+                }
+
+                function enter() {
+                    entering = true;
+                    snapping = true;
+                    collapsed = true;
+                    snapping = false;
+                    collapsed = false;
+                }
+
                 transform: Translate {
-                    x: root.isVertical ? 0 : shiftXSpring.value
-                    y: root.isVertical ? shiftYSpring.value : 0
+                    x: root.isVertical ? 0 : shiftXSpring.value + delegateRoot.gapShift
+                    y: root.isVertical ? shiftYSpring.value + delegateRoot.gapShift : 0
                 }
 
                 readonly property var record: root.recordOf(modelData)
                 property bool isActive: {
+                    if (isLeaving)
+                        return false;
                     if (root.useExtWorkspace || !root.useNativeWorkspaces)
                         return modelData === root.currentWorkspace;
                     return CompositorService.isCurrentWorkspace(record, root.currentWorkspace);
@@ -433,7 +767,7 @@ BasePill {
                 }
                 property bool isOccupied: root.useNativeWorkspaces && CompositorService.workspaceOccupied(record)
                 property bool isPlaceholder: !!(record && record.placeholder)
-                property bool isHovered: pillHover.hovered
+                property bool isHovered: pillHover.hovered || root.outerHoveredIndex === slot
 
                 property bool loadedIsUrgent: false
                 property bool isUrgent: root.useNativeWorkspaces ? CompositorService.workspaceUrgent(record, loadedIsUrgent) : (modelData?.urgent ?? false)
@@ -477,16 +811,7 @@ BasePill {
                     return (root.opt("groupWorkspaceApps") && (!isActive || root.opt("groupActiveWorkspaceApps"))) ? groupedCount : wins.length;
                 }
 
-                readonly property real lineThickness: Math.max(Theme.spacingXXS, root.widgetThickness * (isActive ? root.activeSlimRatio : root.slimRatio))
-                // a label scales the whole shape with the bar font, up to the widget thickness, so every style keeps its proportions
                 readonly property bool hasLabel: root.opt("showWorkspaceIndex") || root.opt("showWorkspaceName") || loadedHasIcon
-                readonly property bool labeled: !root.linesStyle && !root.opt("showWorkspaceApps") && hasLabel
-                readonly property real slimBase: widgetThickness * (isActive ? root.activeSlimRatio : root.slimRatio)
-                readonly property real labelScale: labeled ? Math.min(root.widgetThickness / slimBase, Math.max(root.expressiveStyle ? 1 : BarMetrics.indicatorLabelScale, Math.max(root.labelSize, BarMetrics.indicatorLabelMin) / BarMetrics.indicatorLabelRatio / slimBase)) : 1
-                readonly property real crossBase: root.opt("showWorkspaceApps") ? Math.max(widgetThickness * root.compactRatio, root.appIconSize + Theme.spacingXS * 2) : slimBase * labelScale
-                readonly property real primaryBase: root.dotsStyle ? crossBase : labelScale * (isActive ? Math.max(root.widgetThickness * root.activeRatio, root.appIconSize * root.activeIconRatio) : Math.max(root.widgetThickness * root.compactRatio, root.appIconSize * root.iconRatio))
-                readonly property real baseWidth: root.isVertical ? (root.linesStyle ? lineThickness : crossBase) : primaryBase
-                readonly property real baseHeight: root.isVertical ? primaryBase : (root.linesStyle ? lineThickness : crossBase)
                 readonly property bool iconic: root.opt("showWorkspaceApps") && isOccupied
                 readonly property bool contained: root.expressiveStyle && (iconic || isUrgent || (isOccupied && occupiedColor.a > 0))
                 readonly property int trailingDots: {
@@ -498,30 +823,43 @@ BasePill {
                     const windowCount = loadedIcons.reduce((total, icon) => total + icon.count, 0);
                     return Math.min(BarMetrics.indicatorDotLimit, windowCount - shownIcons);
                 }
-                // the shape's margins stay whole pixels so it shares a center with its label
-                readonly property real expressiveCross: {
-                    const wanted = Math.min(root.widgetThickness, Math.max(slimBase * labelScale, root.opt("showWorkspaceApps") ? root.appIconSize + Theme.spacingXS * 2 : 0));
-                    return root.widgetThickness - 2 * Math.round((root.widgetThickness - wanted) / 2);
+
+                WorkspaceItemMetrics {
+                    id: itemMetrics
+                    isActive: delegateRoot.isActive
+                    hasLabel: delegateRoot.hasLabel
+                    contentImplicitWidth: delegateRoot.contentImplicitWidth
+                    contentImplicitHeight: delegateRoot.contentImplicitHeight
+                    iconsExtraWidth: delegateRoot.iconsExtraWidth
+                    iconsExtraHeight: delegateRoot.iconsExtraHeight
+                    contained: delegateRoot.contained
                 }
-                readonly property real contentAlong: root.isVertical ? contentImplicitHeight : contentImplicitWidth
-                readonly property real expressiveAlong: {
-                    const needed = Math.ceil(Math.max(contained ? expressiveCross : root.widgetThickness * root.compactRatio, contentAlong + Theme.spacingXS * 2));
-                    return contained ? needed : needed + Math.abs(expressiveCross - needed) % 2;
-                }
+
+                readonly property real lineThickness: itemMetrics.lineThickness
+                readonly property bool labeled: itemMetrics.labeled
+                readonly property real slimBase: itemMetrics.slimBase
+                readonly property real labelScale: itemMetrics.labelScale
+                readonly property real crossBase: itemMetrics.crossBase
+                readonly property real primaryBase: itemMetrics.primaryBase
+                readonly property real baseWidth: itemMetrics.baseWidth
+                readonly property real baseHeight: itemMetrics.baseHeight
+                readonly property real expressiveCross: itemMetrics.expressiveCross
+                readonly property real contentAlong: itemMetrics.contentAlong
+                readonly property real expressiveAlong: itemMetrics.expressiveAlong
                 readonly property bool indicatorShaped: root.expressiveStyle && !iconic && contentAlong <= expressiveCross
-                readonly property string indicatorShape: BarMetrics.indicatorShapes[Math.max(0, index) % BarMetrics.indicatorShapes.length]
+                readonly property int indicatorSlot: slot
+                readonly property string indicatorShape: BarMetrics.indicatorShape(indicatorSlot)
                 readonly property real indicatorWidth: Math.max(visualContent.width, expressiveCross)
                 readonly property real indicatorHeight: Math.max(visualContent.height, expressiveCross)
-                readonly property real indicatorShift: (root.isVertical ? shiftYSpring : shiftXSpring).value + (dragHandler.dragging ? dragHandler.dragAxisOffset : 0)
+                readonly property real indicatorShift: (root.isVertical ? shiftYSpring : shiftXSpring).value + gapShift + (dragHandler.dragging ? dragHandler.dragAxisOffset : 0)
                 readonly property bool hasWorkspaceName: root.opt("showWorkspaceName") && record?.name && record.name !== ""
                 readonly property real contentImplicitWidth: appIconsLoader.item?.contentWidth ?? 0
                 readonly property real contentImplicitHeight: appIconsLoader.item?.contentHeight ?? 0
 
-                // lines can't hold content, so it sits beside the line as an M3 tab underline facing the screen
-                readonly property bool underline: root.linesStyle && contentImplicitWidth > 0 && contentImplicitHeight > 0
-                readonly property bool lineAfterContent: root.axis?.edge !== "bottom" && root.axis?.edge !== "right"
-                readonly property real underlineContentShift: underline ? (lineThickness + Theme.spacingXXS) / 2 * (lineAfterContent ? -1 : 1) : 0
-                readonly property real underlineLineShift: underline ? ((root.isVertical ? contentImplicitWidth : contentImplicitHeight) + Theme.spacingXXS) / 2 * (lineAfterContent ? 1 : -1) : 0
+                readonly property bool underline: itemMetrics.underline
+                readonly property bool lineAfterContent: itemMetrics.lineAfterContent
+                readonly property real underlineContentShift: itemMetrics.underlineContentShift
+                readonly property real underlineLineShift: itemMetrics.underlineLineShift
 
                 readonly property real iconsExtraWidth: {
                     if (!root.isVertical && root.opt("showWorkspaceApps") && stableIconCount > 0) {
@@ -538,26 +876,8 @@ BasePill {
                     return 0;
                 }
 
-                readonly property real visualWidth: {
-                    if (root.expressiveStyle)
-                        return root.isVertical ? expressiveCross : expressiveAlong;
-                    if (contentImplicitWidth <= 0 || (underline && root.isVertical))
-                        return baseWidth + iconsExtraWidth;
-                    if (root.isVertical)
-                        return Math.min(root.widgetThickness, Math.max(baseWidth, contentImplicitWidth + Theme.spacingXS));
-                    return Math.max(baseWidth + iconsExtraWidth, contentImplicitWidth + Theme.spacingL);
-                }
-                // the row reserves icon height for each label, so a horizontal label must not set the thickness
-                readonly property real visualHeight: {
-                    if (root.expressiveStyle)
-                        return root.isVertical ? expressiveAlong : expressiveCross;
-                    if (labeled && !root.isVertical)
-                        return baseHeight;
-                    if (contentImplicitHeight <= 0 || (underline && !root.isVertical))
-                        return baseHeight + iconsExtraHeight;
-                    const padding = root.isVertical && !labeled ? Theme.spacingS : Theme.spacingXS;
-                    return Math.max(baseHeight + iconsExtraHeight, contentImplicitHeight + padding);
-                }
+                readonly property real visualWidth: itemMetrics.visualWidth
+                readonly property real visualHeight: itemMetrics.visualHeight
 
                 function colorFromMode(mode, fallbackColor, customColor, customFallbackColor) {
                     switch (mode) {
@@ -753,8 +1073,8 @@ BasePill {
                             const distance = root.isVertical ? Math.abs(mouse.y - dragHandler.dragStartPos.y) : Math.abs(mouse.x - dragHandler.dragStartPos.x);
                             if (distance > 5) {
                                 dragHandler.dragging = true;
-                                root.dragSourceIndex = index;
-                                root.dragTargetIndex = index;
+                                root.dragSourceIndex = slot;
+                                root.dragTargetIndex = slot;
                             }
                         }
 
@@ -764,13 +1084,13 @@ BasePill {
                         const rawAxisOffset = root.isVertical ? (mouse.y - dragHandler.dragStartPos.y) : (mouse.x - dragHandler.dragStartPos.x);
 
                         const itemSize = (root.isVertical ? delegateRoot.height : delegateRoot.width) + workspaceRow.spacing;
-                        const maxOffsetPositive = (root.workspaceList.length - 1 - index) * itemSize;
-                        const maxOffsetNegative = -index * itemSize;
+                        const maxOffsetPositive = (root.workspaceList.length - 1 - slot) * itemSize;
+                        const maxOffsetNegative = -slot * itemSize;
                         const axisOffset = Math.max(maxOffsetNegative, Math.min(maxOffsetPositive, rawAxisOffset));
                         dragHandler.dragAxisOffset = axisOffset;
 
                         const slotOffset = Math.round(axisOffset / itemSize);
-                        const newTargetIndex = Math.max(0, Math.min(root.workspaceList.length - 1, index + slotOffset));
+                        const newTargetIndex = Math.max(0, Math.min(root.workspaceList.length - 1, slot + slotOffset));
 
                         if (newTargetIndex !== root.dragTargetIndex) {
                             root.dragTargetIndex = newTargetIndex;
@@ -849,27 +1169,34 @@ BasePill {
                     return CompositorService.focusWindow(winId);
                 }
 
-                width: root.isVertical ? root.widgetThickness : visualWidth
-                height: root.isVertical ? visualHeight : root.widgetThickness
+                property bool collapsed: false
+                property bool snapping: false
+
+                width: root.isVertical ? root.widgetThickness : (shrunk ? root.collapsedSize : visualWidth)
+                height: root.isVertical ? (shrunk ? root.collapsedSize : visualHeight) : root.widgetThickness
 
                 readonly property real outlineWidth: dragHandler.dragging || isUrgent || isDropTarget ? Theme.outlineWidthFocused : 0
                 readonly property color outlineColor: dragHandler.dragging ? Theme.primary : (isUrgent ? urgentColor : (isDropTarget ? Theme.primary : Theme.withAlpha(Theme.primary, 0)))
 
                 Behavior on width {
-                    enabled: !Theme.reduceMotion
+                    enabled: !Theme.reduceMotion && !delegateRoot.snapping
                     NumberAnimation {
-                        duration: Theme.expressiveDurations.expressiveFastSpatial
+                        duration: delegateRoot.sizeDuration
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+                        easing.bezierCurve: delegateRoot.sizeCurve
+                        onRunningChanged: if (!running)
+                            delegateRoot.entering = false
                     }
                 }
 
                 Behavior on height {
-                    enabled: !Theme.reduceMotion
+                    enabled: !Theme.reduceMotion && !delegateRoot.snapping
                     NumberAnimation {
-                        duration: Theme.expressiveDurations.expressiveFastSpatial
+                        duration: delegateRoot.sizeDuration
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+                        easing.bezierCurve: delegateRoot.sizeCurve
+                        onRunningChanged: if (!running)
+                            delegateRoot.entering = false
                     }
                 }
 
@@ -879,11 +1206,11 @@ BasePill {
                     y: root.isVertical ? (parent.height - height) / 2 : (root.widgetThickness - height) / 2 + delegateRoot.underlineLineShift
                     width: {
                         const borderWidth = (delegateRoot.focusedBorderEnabledForMonitor && isActive && !isPlaceholder) ? delegateRoot.focusedBorderThicknessForMonitor : 0;
-                        return delegateRoot.visualWidth + borderWidth * 2;
+                        return (!root.isVertical && delegateRoot.shrunk ? 0 : delegateRoot.visualWidth) + borderWidth * 2;
                     }
                     height: {
                         const borderWidth = (delegateRoot.focusedBorderEnabledForMonitor && isActive && !isPlaceholder) ? delegateRoot.focusedBorderThicknessForMonitor : 0;
-                        return delegateRoot.visualHeight + borderWidth * 2;
+                        return (root.isVertical && delegateRoot.shrunk ? 0 : delegateRoot.visualHeight) + borderWidth * 2;
                     }
                     topLeftRadius: visualContent.topLeftRadius + border.width
                     topRightRadius: visualContent.topRightRadius + border.width
@@ -894,20 +1221,20 @@ BasePill {
                     border.color: (delegateRoot.focusedBorderEnabledForMonitor && isActive && !isPlaceholder) ? focusedBorderColor : Theme.withAlpha(focusedBorderColor, 0)
 
                     Behavior on width {
-                        enabled: !Theme.reduceMotion
+                        enabled: !Theme.reduceMotion && !delegateRoot.snapping
                         NumberAnimation {
-                            duration: Theme.expressiveDurations.expressiveFastSpatial
+                            duration: delegateRoot.sizeDuration
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+                            easing.bezierCurve: delegateRoot.sizeCurve
                         }
                     }
 
                     Behavior on height {
-                        enabled: !Theme.reduceMotion
+                        enabled: !Theme.reduceMotion && !delegateRoot.snapping
                         NumberAnimation {
-                            duration: Theme.expressiveDurations.expressiveFastSpatial
+                            duration: delegateRoot.sizeDuration
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+                            easing.bezierCurve: delegateRoot.sizeCurve
                         }
                     }
 
@@ -932,19 +1259,19 @@ BasePill {
 
                 BarPillSurface {
                     id: visualContent
-                    width: delegateRoot.visualWidth
-                    height: delegateRoot.visualHeight
+                    width: !root.isVertical && delegateRoot.shrunk ? 0 : delegateRoot.visualWidth
+                    height: root.isVertical && delegateRoot.shrunk ? 0 : delegateRoot.visualHeight
                     x: root.isVertical ? (root.widgetThickness - width) / 2 + delegateRoot.underlineLineShift : (parent.width - width) / 2
                     y: root.isVertical ? (parent.height - height) / 2 : (root.widgetThickness - height) / 2 + delegateRoot.underlineLineShift
                     thickness: Math.min(width, height)
                     style: BarMetrics.widgetStyle(root.barConfig)
                     vertical: root.isVertical
-                    joinedStart: root.segmented && index > 0 && !isActive
-                    joinedEnd: root.segmented && index < workspaceRepeater.count - 1 && !isActive
+                    joinedStart: root.segmented && slot > 0 && !isActive
+                    joinedEnd: root.segmented && slot < root.workspaceList.length - 1 && !isActive
                     pressed: mouseArea.pressed
                     color: root.cardsStyle && !isActive ? "transparent" : delegateRoot.displayColor
                     radiusOverride: BarMetrics.indicatorRadius(root.indicatorStyle, thickness, root.roundness)
-                    opacity: dragHandler.dragging ? root.dragOpacity : 1.0
+                    opacity: delegateRoot.shrunk ? 0 : (dragHandler.dragging ? root.dragOpacity : 1.0)
 
                     border.width: root.cardsStyle && !isActive ? Math.max(Theme.outlineWidth, delegateRoot.outlineWidth) : delegateRoot.outlineWidth
                     border.color: delegateRoot.outlineWidth > 0 ? delegateRoot.outlineColor : delegateRoot.displayColor
@@ -965,7 +1292,7 @@ BasePill {
                     }
 
                     Behavior on opacity {
-                        enabled: !Theme.reduceMotion
+                        enabled: !Theme.reduceMotion && !delegateRoot.snapping
                         NumberAnimation {
                             duration: Theme.expressiveDurations.expressiveEffects
                             easing.type: Easing.BezierSpline
@@ -974,20 +1301,20 @@ BasePill {
                     }
 
                     Behavior on width {
-                        enabled: !Theme.reduceMotion
+                        enabled: !Theme.reduceMotion && !delegateRoot.snapping
                         NumberAnimation {
-                            duration: Theme.expressiveDurations.expressiveFastSpatial
+                            duration: delegateRoot.sizeDuration
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+                            easing.bezierCurve: delegateRoot.sizeCurve
                         }
                     }
 
                     Behavior on height {
-                        enabled: !Theme.reduceMotion
+                        enabled: !Theme.reduceMotion && !delegateRoot.snapping
                         NumberAnimation {
-                            duration: Theme.expressiveDurations.expressiveFastSpatial
+                            duration: delegateRoot.sizeDuration
                             easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+                            easing.bezierCurve: delegateRoot.sizeCurve
                         }
                     }
 
@@ -1094,7 +1421,7 @@ BasePill {
                                         anchors.centerIn: parent
                                         anchors.horizontalCenterOffset: root.expressiveStyle ? Math.round(wsIndexTextMetrics.advanceWidth / 2 - wsIndexTextMetrics.tightBoundingRect.x - wsIndexTextMetrics.tightBoundingRect.width / 2) : 0
                                         anchors.verticalCenterOffset: root.labelDigitShift
-                                        text: loadedHasIcon ? (record?.name ?? "") : root.getWorkspaceIndex(record, index)
+                                        text: loadedHasIcon ? (record?.name ?? "") : root.getWorkspaceIndex(record, slot)
                                         color: contentInk
                                         font.pixelSize: root.labelSize
                                         font.weight: (isActive && !isPlaceholder) ? Theme.fontWeightMedium : Theme.fontWeight
@@ -1273,7 +1600,7 @@ BasePill {
                                     transform: Translate {
                                         y: root.labelDigitShift
                                     }
-                                    text: root.getWorkspaceIndex(record, index)
+                                    text: root.getWorkspaceIndex(record, slot)
                                     color: contentInk
                                     font.pixelSize: root.labelSize
                                     font.weight: (isActive && !isPlaceholder) ? Theme.fontWeightMedium : Theme.fontWeight

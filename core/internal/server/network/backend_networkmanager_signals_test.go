@@ -230,7 +230,6 @@ func TestNetworkManagerBackend_RestartDropsDevicesOfDeadInstance(t *testing.T) {
 	assert.NoError(t, err)
 	backend.settings = emptySettingsMock(t)
 	backend.ethernetDevices["enp5s0"] = &ethernetDeviceInfo{device: oldDev, name: "enp5s0"}
-	backend.ethernetDevice = oldDev
 	backend.newDevice = func(p dbus.ObjectPath) (gonetworkmanager.Device, error) {
 		assert.Equal(t, newPath, p)
 		return newDev, nil
@@ -243,5 +242,4 @@ func TestNetworkManagerBackend_RestartDropsDevicesOfDeadInstance(t *testing.T) {
 	tracked := backend.trackedDevicePaths()
 	assert.NotContains(t, tracked, oldPath)
 	assert.Contains(t, tracked, newPath)
-	assert.Equal(t, newPath, backend.ethernetDevice.(gonetworkmanager.Device).GetPath())
 }

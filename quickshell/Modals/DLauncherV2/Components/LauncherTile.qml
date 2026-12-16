@@ -4,6 +4,7 @@ import QtQuick
 import qs.Common
 import qs.DCommon.Widgets
 import qs.Modals.DLauncherV2
+import qs.Widgets as Widgets
 
 Rectangle {
     id: root
@@ -130,6 +131,7 @@ Rectangle {
 
         DIcon {
             name: root.item?.data?.checked ? "check_box" : "check_box_outline_blank"
+            filled: root.item?.data?.checked === true
             size: Theme.iconSizeSmall
             color: root.item?.data?.checked ? Theme.primary : root.contentColor
             visible: root.item?.type === "dmenu" && root.controller?.dmenuMultiSelect === true
@@ -193,8 +195,9 @@ Rectangle {
                     Component {
                         id: folderIconComponent
 
-                        LauncherFolderIcon {
-                            item: root.item
+                        Widgets.AppFolderIcon {
+                            members: root.item?.data?.members ?? []
+                            materialIcon: root.item?.icon ?? ""
                             receiving: root.receiving
                         }
                     }

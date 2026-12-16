@@ -26,11 +26,8 @@ func (b *NetworkManagerBackend) GetWiredNetworkDetails(uuid string) (*WiredNetwo
 			break
 		}
 	}
-	if dev == nil && b.ethernetDevice != nil {
-		dev = b.ethernetDevice.(gonetworkmanager.Device)
-	}
 	if dev == nil {
-		return nil, fmt.Errorf("no ethernet device available")
+		return nil, fmt.Errorf("no active ethernet device found for connection %s", uuid)
 	}
 
 	iface, _ := dev.GetPropertyInterface()
@@ -43,14 +40,14 @@ func (b *NetworkManagerBackend) GetWiredNetworkDetails(uuid string) (*WiredNetwo
 		hwAddr, _ = wiredDevice.GetPropertyHwAddress()
 		speed, _ = wiredDevice.GetPropertySpeed()
 	}
-	var ipv4Config WiredIPConfig
-	var ipv6Config WiredIPConfig
+	ipv4Config := WiredIPConfig{IPs: []string{}}
+	ipv6Config := WiredIPConfig{IPs: []string{}}
 
 	activeConn, err := dev.GetPropertyActiveConnection()
 	if err == nil && activeConn != nil {
 		ip4Config, err := activeConn.GetPropertyIP4Config()
 		if err == nil && ip4Config != nil {
-			var ips []string
+			ips := make([]string, 0)
 			addresses, err := ip4Config.GetPropertyAddressData()
 			if err == nil && len(addresses) > 0 {
 				for _, addr := range addresses {
@@ -80,7 +77,7 @@ func (b *NetworkManagerBackend) GetWiredNetworkDetails(uuid string) (*WiredNetwo
 
 		ip6Config, err := activeConn.GetPropertyIP6Config()
 		if err == nil && ip6Config != nil {
-			var ips []string
+			ips := make([]string, 0)
 			addresses, err := ip6Config.GetPropertyAddressData()
 			if err == nil && len(addresses) > 0 {
 				for _, addr := range addresses {

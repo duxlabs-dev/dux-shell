@@ -8,6 +8,7 @@ import (
 	"github.com/duxlabs-dev/dux-go/material/color"
 	"github.com/duxlabs-dev/dux-go/material/contrast"
 	"github.com/duxlabs-dev/dux-go/material/num"
+	duxicons "github.com/duxlabs-dev/dux-icons"
 )
 
 // Tile colors: the theme's for every icon; one per app from its own logo; the plate the logo is
@@ -32,13 +33,22 @@ const (
 	FilesColor    = "color"
 )
 
+// Own tiles: the pack's own Dux apps on a deep tile under their light art, on the tile every other app wears with
+// the art retoned to it, or whichever the pack picks.
+const (
+	OwnTileAuto  = "auto"
+	OwnTileDeep  = "deep"
+	OwnTileTheme = "theme"
+)
+
 // App styles: each logo in its own colors; each logo repainted in its tile's tones; every app a glyph
-// on one theme-hue tile; or on one neutral tile.
+// on one theme-hue tile, on one neutral tile, or on one tile of tinted glass.
 const (
 	AppColor      = "color"
 	AppTinted     = "tinted"
 	AppThemed     = "themed"
 	AppMonochrome = "monochrome"
+	AppGlass      = "glass"
 )
 
 // Tile styles cap how much of the logo's chroma reaches its tile.
@@ -81,6 +91,13 @@ const (
 	// The glyph of a uniform app's tile-free copy sits on the panel, not the tile, so it keeps a mode tone.
 	bareToneDark  = 80
 	bareToneLight = 40
+	// Glass: the tint of the glass under a frosted glyph; the pack sets how opaque it is for the glyph to read.
+	glassTintToneDark   = 18
+	glassTintToneLight  = 90
+	glassTintMaxChroma  = 28
+	glassGlyphToneDark  = 96
+	glassGlyphToneLight = 18
+	glassGlyphMaxChroma = 8
 
 	ringTileToneDark  = 17
 	ringTileToneLight = 98
@@ -157,6 +174,29 @@ func ParseFileStyle(style string) (string, error) {
 	return "", fmt.Errorf("bad file style %q: want %s or %s", style, FilesStandard, FilesColor)
 }
 
+func (o *Options) ownTile() string {
+	switch strings.ToLower(o.OwnTile) {
+	case OwnTileAuto:
+		return OwnTileAuto
+	case OwnTileDeep:
+		return OwnTileDeep
+	}
+	return OwnTileTheme
+}
+
+// ParseOwnTile checks an own tile named on a command line; empty means OwnTileAuto.
+func ParseOwnTile(tile string) (string, error) {
+	switch strings.ToLower(tile) {
+	case "", OwnTileAuto:
+		return OwnTileAuto, nil
+	case OwnTileDeep:
+		return OwnTileDeep, nil
+	case OwnTileTheme:
+		return OwnTileTheme, nil
+	}
+	return "", fmt.Errorf("bad own tile %q: want %s, %s or %s", tile, OwnTileAuto, OwnTileDeep, OwnTileTheme)
+}
+
 func (o *Options) appStyle() string {
 	switch strings.ToLower(o.AppStyle) {
 	case AppTinted:
@@ -165,6 +205,8 @@ func (o *Options) appStyle() string {
 		return AppThemed
 	case AppMonochrome:
 		return AppMonochrome
+	case AppGlass:
+		return AppGlass
 	}
 	return AppColor
 }
@@ -180,8 +222,10 @@ func ParseAppStyle(style string) (string, error) {
 		return AppThemed, nil
 	case AppMonochrome:
 		return AppMonochrome, nil
+	case AppGlass:
+		return AppGlass, nil
 	}
-	return "", fmt.Errorf("bad app style %q: want %s, %s, %s or %s", style, AppColor, AppTinted, AppThemed, AppMonochrome)
+	return "", fmt.Errorf("bad app style %q: want %s, %s, %s, %s or %s", style, AppColor, AppTinted, AppThemed, AppMonochrome, AppGlass)
 }
 
 func (o *Options) dark() bool {
@@ -300,6 +344,7 @@ type tileSpec struct {
 	tone    int
 	dark    bool
 	app     string
+	shape   string
 }
 
 func (o *Options) tileSpec(primary string) (tileSpec, error) {
@@ -309,7 +354,7 @@ func (o *Options) tileSpec(primary string) (tileSpec, error) {
 	}
 	return tileSpec{
 		color: o.tileColor(), primary: hct, keyHue: hct.Hue, style: o.tileStyle(),
-		tone: clampTone(o.TileTone), dark: o.dark(), app: o.appStyle(),
+		tone: clampTone(o.TileTone), dark: o.dark(), app: o.appStyle(), shape: o.Shape,
 	}, nil
 }
 
@@ -320,41 +365,20 @@ type logo struct {
 	plate  color.ARGB
 	plated bool
 	reach  float64
+	// spread is reach in each slice of the eighth of a turn from an axis to a diagonal, as colorseed.Spread.
+	spread []float64
 }
 
-// tileJSON is one app's entry in the generator's --tiles file, or one of its shell and dux palettes.
-type tileJSON struct {
-	Tile  string  `json:"tile"`
-	Glyph string  `json:"glyph"`
-	Back  string  `json:"back"`
-	Ring  string  `json:"ring,omitempty"`
-	Reach float64 `json:"reach,omitempty"`
-	// Tint is the color whose hue a dux app's art is retoned to; only the dux palette has one.
-	Tint string `json:"tint,omitempty"`
-	// Cutout is a white-on-transparent PNG of the logo's mark, its own plate removed, for the themed styles.
-	Cutout string `json:"cutout,omitempty"`
-	// Bare is the glyph color of the tile-free copy the bar and notifications show; only the themed styles set it.
-	Bare string `json:"bare,omitempty"`
+func tilesEmpty(cfg duxicons.TilesConfig) bool {
+	return len(cfg.Apps) == 0 && cfg.Shell == nil && cfg.Dux == nil
 }
 
-// tilesFile is the generator's --tiles file: per-app tiles, the DMS shell icons' palette,
-// and the palette of the tiled copies of the pack's own dev.duxlabs.* apps.
-type tilesFile struct {
-	Apps  map[string]tileJSON `json:"apps"`
-	Shell *tileJSON           `json:"shell,omitempty"`
-	Dux   *tileJSON           `json:"dux,omitempty"`
-}
-
-func (f tilesFile) empty() bool {
-	return len(f.Apps) == 0 && f.Shell == nil && f.Dux == nil
-}
-
-func tileOf(r Ramp) tileJSON {
-	return tileJSON{Tile: r.Front, Glyph: r.Glyph, Back: r.Back}
+func tileOf(r Ramp) duxicons.Tile {
+	return duxicons.Tile{Tile: r.Front, Glyph: r.Glyph, Back: r.Back}
 }
 
 // tileFor colors one app. Without a seed of its own an app takes the theme primary, so the set doesn't mix tile tones.
-func (s tileSpec) tileFor(l logo) tileJSON {
+func (s tileSpec) tileFor(l logo) duxicons.Tile {
 	seed := s.primary
 	if l.seeded {
 		seed = l.seed
@@ -364,7 +388,7 @@ func (s tileSpec) tileFor(l logo) tileJSON {
 		return ringTile(seed, s, s.app == AppTinted)
 	// A tinted logo is repainted, so its own plate or color would not match the tile.
 	case s.color == TileEdge && s.app != AppTinted && l.plated:
-		return edgeTile(l)
+		return edgeTile(l, s.shape)
 	case s.color == TileEdge && s.app != AppTinted && l.seeded:
 		return tileOf(seedTile(l.seed, s))
 	}
@@ -373,13 +397,16 @@ func (s tileSpec) tileFor(l logo) tileJSON {
 
 // uniform reports whether every app, the shell and dux icons alike, wears one tile whatever its logo.
 func (s tileSpec) uniform() bool {
-	return s.app == AppThemed || s.app == AppMonochrome
+	return s.app == AppThemed || s.app == AppMonochrome || s.app == AppGlass
 }
 
 // uniformTile is the one tile of the themed styles: the theme hue, or a near-neutral tinted by it, under a light
 // or dark glyph. A set tile tone moves the tile, and the glyph turns to whichever side of it reads; the bare
 // glyph stays at the mode's tone, since the panel under it does not move.
-func (s tileSpec) uniformTile() tileJSON {
+func (s tileSpec) uniformTile() duxicons.Tile {
+	if s.app == AppGlass {
+		return s.glassTile()
+	}
 	tileTone, tileChroma := float64(themedTileToneDark), min(s.primary.Chroma, themedTileMaxChroma)
 	if !s.dark {
 		tileTone = themedTileToneLight
@@ -416,18 +443,82 @@ func (s tileSpec) uniformTile() tileJSON {
 	}
 	tile := color.Hct{Hue: s.primary.Hue, Chroma: tileChroma, Tone: tileTone}
 	back := color.Hct{Hue: s.primary.Hue, Chroma: tileChroma, Tone: max(tileTone-drop, 0)}
-	return tileJSON{Tile: hexOf(tile.ToARGB()), Glyph: hexOf(glyph.ToARGB()), Back: hexOf(back.ToARGB()), Bare: hexOf(bare.ToARGB())}
+	return duxicons.Tile{Tile: hexOf(tile.ToARGB()), Glyph: hexOf(glyph.ToARGB()), Back: hexOf(back.ToARGB()), Bare: hexOf(bare.ToARGB())}
+}
+
+// glassTile is the Glass style's tile: a deep tint under a frosted glyph in dark mode, a pale one under a deep
+// glyph in light mode, both in the theme hue. A set tile tone moves the tint and the glyph turns to whichever side
+// of it reads. The bare glyph is the tiled one, which reads on the mode's panels too.
+func (s tileSpec) glassTile() duxicons.Tile {
+	tintTone := float64(glassTintToneDark)
+	if !s.dark {
+		tintTone = glassTintToneLight
+	}
+	if s.tone != ToneAuto {
+		tintTone = float64(s.tone)
+	}
+	glyphTone := float64(glassGlyphToneDark)
+	if tintTone >= uniformLightTileAbove {
+		glyphTone = glassGlyphToneLight
+	}
+	tint := color.Hct{Hue: s.primary.Hue, Chroma: min(s.primary.Chroma, glassTintMaxChroma), Tone: tintTone}
+	glyph := hexOf(color.Hct{Hue: s.primary.Hue, Chroma: min(s.primary.Chroma, glassGlyphMaxChroma), Tone: glyphTone}.ToARGB())
+	back := tint
+	back.Tone = max(tintTone-uniformBackDropDark, 0)
+	return duxicons.Tile{Tile: hexOf(tint.ToARGB()), Glyph: glyph, Back: hexOf(back.ToARGB()), Bare: glyph}
 }
 
 // edgeTile is the plate the logo is drawn on, exactly, so the tile and the logo's own plate read as one.
-func edgeTile(l logo) tileJSON {
+func edgeTile(l logo, shape string) duxicons.Tile {
 	plate := l.plate.ToHct()
-	return tileJSON{
+	return duxicons.Tile{
 		Tile:  hexOf(l.plate),
 		Glyph: hexOf(glyphOf(plate).ToARGB()),
 		Back:  hexOf(backOf(plate).ToARGB()),
-		Reach: math.Round(l.reach*1000) / 1000,
+		Reach: math.Round(fitReach(l, shape)*1000) / 1000,
 	}
+}
+
+// tileOutlines is how far each tile shape symmetric about its axes and diagonals reaches from its center at an
+// angle from an axis, up to a diagonal, as a fraction of the inset circle the generator grows a logo into.
+var tileOutlines = map[string]func(phi float64) float64{
+	"circle": func(float64) float64 { return 1 },
+	// Within half a percent of the template's outline.
+	"squircle": func(phi float64) float64 {
+		return math.Pow(math.Pow(math.Cos(phi), 4)+math.Pow(math.Sin(phi), 4), -0.25)
+	},
+	"rounded": roundedOutline(14.0 / 32),
+	"square":  func(phi float64) float64 { return 1 / math.Cos(phi) },
+}
+
+// roundedOutline is the outline of a square with corners of this radius, as a fraction of its half-side.
+func roundedOutline(radius float64) func(phi float64) float64 {
+	return func(phi float64) float64 {
+		c, s := math.Cos(phi), math.Sin(phi)
+		if s/c <= 1-radius {
+			return 1 / c
+		}
+		// Where the ray meets the corner circle centered on the diagonal at 1-radius.
+		k := 1 - radius
+		b := k * (c + s)
+		return b + math.Sqrt(b*b-2*k*k+radius*radius)
+	}
+}
+
+// fitReach is the reach a logo is grown by: how far it spreads against the tile's own outline rather than the
+// inset circle, so a rounded square grows into a squircle's corners and still stays inside it. A shape with no
+// known outline, or a logo sampled without a spread, keeps its plain reach.
+func fitReach(l logo, shape string) float64 {
+	outline, ok := tileOutlines[shape]
+	if !ok || len(l.spread) == 0 {
+		return l.reach
+	}
+	fit := 0.0
+	for i, spread := range l.spread {
+		// Every outline is nearest the center at a slice's side toward the axis.
+		fit = max(fit, spread/outline(float64(i)/float64(len(l.spread))*math.Pi/4))
+	}
+	return fit
 }
 
 // seedTile is the seed itself, unharmonized and uncapped, only moved off the logo's tone until it reads.
@@ -437,7 +528,7 @@ func seedTile(seed color.Hct, s tileSpec) Ramp {
 
 // ringTile is a near-neutral tile in the theme's hue, ringed in the logo's own hue. A painted glyph, the shell
 // icons', is drawn in the ring glyph tone, so that is what the tile must clear instead of the logo.
-func ringTile(seed color.Hct, s tileSpec, painted bool) tileJSON {
+func ringTile(seed color.Hct, s tileSpec, painted bool) duxicons.Tile {
 	tone, ringTone := float64(ringTileToneDark), float64(ringToneDark)
 	glyphTone := float64(ringGlyphToneDark)
 	if !s.dark {
@@ -501,24 +592,24 @@ func tintedTile(hue, chroma float64, s tileSpec) Ramp {
 }
 
 // ownPalettes colors the pack's own icons in the color and tinted styles: the DMS shell icons and the tiled
-// dev.duxlabs.* apps. Ring tiles put both on the vendor apps' neutral tile, ringed in the theme hue.
-// Otherwise the shell icons wear an unseeded vendor app's tile so a dock reads as one set, and the dux apps
-// keep the theme tile unless tinted. When vendorTiled is false, every vendor app and both sets wear the theme tile.
-func (s tileSpec) ownPalettes(ramp Ramp, vendorTiled bool) (shell, dux *tileJSON) {
+// dev.duxlabs.* apps. Ring tiles put both on the vendor apps' neutral tile, ringed in the theme hue, with
+// both retoned identically to the theme tile when not tinted. Otherwise tinted puts both on an unseeded
+// vendor app's tile and color lets both wear the theme tile. When vendorTiled is false, both keep the theme tile.
+func (s tileSpec) ownPalettes(ramp Ramp, vendorTiled bool) (shell, dux *duxicons.Tile) {
 	if !vendorTiled {
 		return nil, nil
 	}
 	tinted := s.app == AppTinted
 	if s.color != TileRing {
-		p := s.tileFor(logo{})
 		if tinted {
+			p := s.tileFor(logo{})
 			d := p
 			return &p, &d
 		}
-		return &p, nil
+		return nil, nil
 	}
 
-	// The dux art keeps its own tones, retoned to the tile hue, on an unseeded vendor app's tile.
+	// Both art sets keep their own tones, retoned to the tile hue, on an unseeded vendor app's tile.
 	d := ringTile(s.primary, s, tinted)
 	if !tinted {
 		d.Tint = ramp.Front
@@ -530,11 +621,14 @@ func (s tileSpec) ownPalettes(ramp Ramp, vendorTiled bool) (shell, dux *tileJSON
 	}
 	g := ringTile(s.primary, s, true)
 	g.Glyph = hexOf(color.Hct{Hue: s.primary.Hue, Chroma: s.primary.Chroma, Tone: glyphTone}.ToARGB())
+	if !tinted {
+		g.Tint = ramp.Front
+	}
 	return &g, &d
 }
 
 // uniformPalettes puts the shell icons and the dux apps on the themed styles' one tile, the dux art in its glyph color.
-func (s tileSpec) uniformPalettes() (shell, dux *tileJSON) {
+func (s tileSpec) uniformPalettes() (shell, dux *duxicons.Tile) {
 	t := s.uniformTile()
 	d := t
 	d.Tint = t.Glyph

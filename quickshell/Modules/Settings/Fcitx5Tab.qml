@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.Common
+import qs.Modals.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
@@ -13,9 +14,10 @@ Item {
     LayoutMirroring.childrenInherit: true
 
     property var parentModal: null
+    readonly property SettingsKeyListDialog keyEditorDialog: keyEditor
 
     readonly property string globalUri: "fcitx://config/global"
-    readonly property bool editable: Fcitx5Service.editable
+    readonly property bool editable: Fcitx5Service.configurable
     readonly property var addonIcons: ({
             "0": "language",
             "3": "extension",
@@ -30,6 +32,8 @@ Item {
     property var layoutChoices: null
     property var globalSchema: null
     property var globalValue: ({})
+    property bool restartPending: false
+    property bool restarting: false
 
     readonly property var items: group?.items ?? []
     readonly property bool needsLayouts: items.some(item => !Fcitx5Schema.isKeyboardIM(item.name))
@@ -194,16 +198,37 @@ Item {
             if (addonModel.count > 0) {
                 for (let i = 0; i < addonModel.count; i++) {
                     const fresh = result.addons.find(addon => addon.uniqueName === addonModel.get(i).uniqueName);
-                    if (fresh)
-                        addonModel.setProperty(i, "addonEnabled", fresh.enabled);
+                    if (!fresh)
+                        continue;
+                    addonModel.setProperty(i, "addonEnabled", fresh.enabled);
+                    addonModel.setProperty(i, "loadedEnabled", fresh.loaded);
                 }
+                root.updateRestartPending();
                 return;
             }
-            const shown = result.addons.filter(addon => root.addonIcons[addon.category] !== undefined);
+            // disabling dbus would cut off this page
+            const shown = result.addons.filter(addon => root.addonIcons[addon.category] !== undefined && addon.uniqueName !== "dbus");
             shown.sort((a, b) => a.category !== b.category ? a.category - b.category : a.name.localeCompare(b.name));
             shown.forEach(addon => addonModel.append(Object.assign({}, addon, {
-                    "addonEnabled": addon.enabled
+                    "addonEnabled": addon.enabled,
+                    "loadedEnabled": addon.loaded
                 })));
+            root.updateRestartPending();
+        });
+    }
+
+    function requestAddonEnabled(index, enabled) {
+        if (enabled || addonModel.get(index).uniqueName !== "notificationitem") {
+            setAddonEnabled(index, enabled);
+            return;
+        }
+        trayDisableConfirm.showWithOptions({
+            "title": I18n.tr("Disable the tray icon plugin?", "fcitx5 settings: warning title"),
+            "message": I18n.tr("DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.", "fcitx5 settings: warning when disabling the notificationitem plugin"),
+            "confirmText": I18n.tr("Disable anyway", "fcitx5 settings: confirm disabling the tray icon plugin"),
+            "cancelText": I18n.tr("Cancel"),
+            "danger": true,
+            "onConfirm": () => root.setAddonEnabled(index, false)
         });
     }
 
@@ -213,6 +238,28 @@ Item {
             "name": addonModel.get(index).uniqueName,
             "enabled": enabled
         }, () => root.loadAddons());
+        updateRestartPending();
+    }
+
+    function updateRestartPending() {
+        for (let i = 0; i < addonModel.count; i++) {
+            const addon = addonModel.get(i);
+            if (addon.addonEnabled !== addon.loadedEnabled) {
+                restartPending = true;
+                return;
+            }
+        }
+        restartPending = false;
+    }
+
+    function restartFcitx5() {
+        if (restarting)
+            return;
+        restarting = true;
+        Fcitx5Service.request("restart", null, () => {
+            restarting = false;
+            root.load();
+        });
     }
 
     function loadLayouts() {
@@ -286,6 +333,10 @@ Item {
         id: addonModel
     }
 
+    ConfirmModal {
+        id: trayDisableConfirm
+    }
+
     LazyLoader {
         id: pickerLoader
 
@@ -312,6 +363,11 @@ Item {
         }
     }
 
+    SettingsKeyListDialog {
+        id: keyEditor
+        parent: root.parentModal?.dialogHostFor(root) ?? root
+    }
+
     SettingsRenameDialog {
         id: renameDialog
 
@@ -323,7 +379,7 @@ Item {
     SettingsPage {
         SettingsNoteRow {
             visible: !root.editable
-            text: I18n.tr("Update DMS to configure fcitx5 from here", "Tip displayed when dms core is too old for fcitx5")
+            text: Fcitx5Service.capable ? I18n.tr("fcitx5 is not running", "fcitx5 settings: shown when the fcitx5 daemon is not running") : I18n.tr("Update DMS to configure fcitx5 from here", "Tip displayed when dms core is too old for fcitx5")
         }
 
         SettingsDeferred {
@@ -439,7 +495,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: root.editable && root.behaviorRows.length > 0
+            when: root.editable
 
             SettingsCard {
                 width: parent.width
@@ -449,6 +505,15 @@ Item {
                 iconName: "tune"
                 collapsible: true
 
+                SettingsToggleRow {
+                    tab: "fcitx5"
+                    tags: ["fcitx5", "input method", "tray", "icon", "hide"]
+                    settingKey: "hideFcitx5TrayIcon"
+                    text: I18n.tr("Hide fcitx5 tray icon")
+                    checked: SettingsData.hideFcitx5TrayIcon
+                    onToggled: checked => SettingsData.set("hideFcitx5TrayIcon", checked)
+                }
+
                 Repeater {
                     model: root.behaviorRows
 
@@ -456,6 +521,7 @@ Item {
                         required property var modelData
 
                         row: modelData
+                        keyEditor: root.keyEditorDialog
                         value: Fcitx5Schema.getPath(root.globalValue, modelData.path)
                         onValueEdited: (path, value) => root.saveGlobal(path, value)
                     }
@@ -482,6 +548,7 @@ Item {
                         required property var modelData
 
                         row: modelData
+                        keyEditor: root.keyEditorDialog
                         value: Fcitx5Schema.getPath(root.globalValue, modelData.path)
                         onValueEdited: (path, value) => root.saveGlobal(path, value)
                     }
@@ -517,20 +584,25 @@ Item {
                         title: name
                         subtitle: comment
                         navigable: configurable
-                        clickable: true
                         checked: addonEnabled
                         onNavigated: keyboard => {
-                            if (!configurable) {
-                                root.setAddonEnabled(index, !checked);
-                                return;
-                            }
                             SettingsUiState.selectedFcitx5Addon = uniqueName;
                             SettingsUiState.selectedFcitx5AddonTitle = name;
                             root.parentModal?.navigateTo("fcitx5_addon", keyboard);
                         }
-                        onToggled: value => root.setAddonEnabled(index, value)
+                        onToggled: value => root.requestAddonEnabled(index, value)
                     }
                 }
+            }
+        }
+
+        SettingsFabBar {
+            shown: root.restartPending
+
+            DFab {
+                text: I18n.tr("Restart", "fcitx5 settings: restart fcitx5 to apply addon changes")
+                iconName: "restart_alt"
+                onClicked: root.restartFcitx5()
             }
         }
     }

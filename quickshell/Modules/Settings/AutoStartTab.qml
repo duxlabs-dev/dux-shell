@@ -6,6 +6,7 @@ import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
+import qs.Modals.Common
 import qs.Modules.Settings.Widgets
 
 Item {
@@ -20,7 +21,23 @@ Item {
     property string newEntryExec: ""
     property string newEntryDesktopId: ""
     property string newEntryCommandWrapper: "%command%"
-    readonly property bool autostartTargetInactive: DesktopService.isSystemd && DesktopService.systemdAutostartTargetChecked && !DesktopService.systemdAutostartTargetActive
+    readonly property var autostartStatus: DesktopService.autostartStatus
+    readonly property string autostartController: autostartStatus?.controller ?? ""
+    readonly property bool needsSetup: autostartController === "systemd-needs-fix"
+    readonly property bool targetInactive: autostartController === "none" && !!autostartStatus.systemd && !autostartStatus.unknown
+    readonly property bool nextLoginOnly: autostartController === "systemd" && !!autostartStatus.nextLogin
+    readonly property string startedBy: {
+        switch (autostartController) {
+        case "systemd":
+            if (nextLoginOnly)
+                return "";
+            return autostartStatus.via === "uwsm" ? "uwsm" : autostartStatus.via ? "systemd (" + autostartStatus.via + ")" : "systemd";
+        case "dms":
+            return "DMS";
+        default:
+            return "";
+        }
+    }
 
     readonly property string autostartDir: {
         const configHome = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation));
@@ -344,7 +361,7 @@ Item {
     }
 
     Component.onCompleted: {
-        DesktopService.ensureProbed();
+        DesktopService.refreshAutostartStatus();
         desktopApps = AppSearchService.getVisibleApplications() || [];
         autostartInitMkDirComp.createObject(root, {
             running: true
@@ -355,47 +372,40 @@ Item {
         desktopApps = [];
     }
 
-    DFlickable {
-        anchors.fill: parent
-        clip: true
-        contentHeight: mainColumn.height + Theme.spacingXL
-        contentWidth: width
+    ConfirmModal {
+        id: clearAllConfirm
+    }
 
-        AppBrowserPopup {
-            id: appBrowserPopup
-            appsModel: root.desktopApps
-            parentModal: root.parentModal
-            onAppSelected: appId => root.newEntryDesktopId = appId
+    AppBrowserPopup {
+        id: appBrowserPopup
+        appsModel: root.desktopApps
+        parentModal: root.parentModal
+        onAppSelected: appId => root.newEntryDesktopId = appId
+    }
+
+    SettingsPage {
+        SettingsSetupBanner {
+            visible: root.needsSetup || root.nextLoginOnly || root.targetInactive
+            iconName: root.nextLoginOnly ? "info" : "warning"
+            text: root.nextLoginOnly ? I18n.tr("Autostart entries will run from the next login", "autostart settings, after setting up systemd autostart") : I18n.tr("Autostart entries will not run at login because %1 is not active.", "autostart settings warning, %1 is a systemd target").arg("xdg-desktop-autostart.target")
+            actionText: root.needsSetup ? (DesktopService.autostartFixing ? I18n.tr("Setting up...", "autostart setup button while running") : I18n.tr("Setup", "autostart setup button")) : ""
+            actionEnabled: !DesktopService.autostartFixing && !DesktopService.autostartChecking
+            onActionClicked: DesktopService.fixAutostart()
         }
 
-        Column {
-            id: mainColumn
-            topPadding: Theme.spacingXS
-            width: Math.min(SettingsMetrics.contentMaxWidth, parent.width - Theme.spacingL * 2)
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Theme.spacingXL
-
-            SettingsNoteRow {
-                width: parent.width
-                paintBackground: false
-                visible: root.autostartTargetInactive
-                text: I18n.tr("Autostart entries will not run at login because %1 is not active.", "autostart settings warning, %1 is a systemd target").arg("xdg-desktop-autostart.target")
-            }
-
-            SettingsLinkRow {
-                width: parent.width
-                visible: root.autostartTargetInactive
-                iconName: "menu_book"
-                title: I18n.tr("Docs")
-                subtitle: Site.domain
-                url: Site.docs + "/dms/autostart#target-not-active"
-            }
+        SettingsLinkRow {
+            width: parent.width
+            visible: root.targetInactive
+            iconName: "menu_book"
+            title: I18n.tr("Docs")
+            subtitle: Site.domain
+            url: Site.docs + "/dms/autostart#how-entries-start"
+        }
 
             SettingsCard {
                 settingKey: "autostartAddEntry"
                 tags: ["autostart", "add", "entry", "command", "startup"]
                 width: parent.width
-                visible: DesktopService.autostartAvailable
                 iconName: "add_circle"
                 title: I18n.tr("Add entry")
 
@@ -495,44 +505,39 @@ Item {
                 }
             }
 
+            SettingsNoteRow {
+                visible: root.startedBy !== ""
+                paintBackground: false
+                paddingH: 0
+                paddingV: 0
+                outlined: true
+                noteIconName: "info"
+                tint: Theme.surfaceVariantText
+                tintBackground: "transparent"
+                text: I18n.tr("Started by %1", "autostart settings, what launches the entries at login").arg(root.startedBy)
+            }
+
             SettingsCard {
                 id: entriesCard
                 width: parent.width
                 iconName: "line_start"
                 title: I18n.tr("Entries", "card title listing autostart entries")
                 settingKey: "autostartEntries"
-                visible: DesktopService.autostartAvailable
                 collapsible: true
                 expanded: true
 
-                SettingsRow {
-                    body: Row {
-                        width: parent.width
-                        spacing: Theme.spacingM
-
-                        StyledText {
-                            width: parent.width - clearAllButton.width - Theme.spacingM
-                            text: I18n.tr("Applications and commands to start automatically when you log in")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.surfaceVariantText
-                            wrapMode: Text.WordWrap
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-
-                        DActionButton {
-                            id: clearAllButton
-                            iconName: "delete_sweep"
-                            tooltipText: I18n.tr("Clear All")
-                            iconSize: Theme.iconSizeMedium
-                            iconColor: Theme.error
-                            anchors.verticalCenter: parent.verticalCenter
-                            onClicked: {
-                                for (let i = 0; i < root.entries.length; i++) {
-                                    root.removeEntry(root.entries[i].filePath);
-                                }
-                            }
-                        }
-                    }
+                headerActions: DActionButton {
+                    iconName: "delete_sweep"
+                    iconSize: Theme.iconSizeSmall
+                    iconColor: Theme.error
+                    tooltipText: I18n.tr("Clear All")
+                    onClicked: clearAllConfirm.showWithOptions({
+                        "title": I18n.tr("Clear All"),
+                        "message": I18n.tr("Remove all autostart entries?", "confirm dialog message before deleting every autostart entry"),
+                        "confirmText": I18n.tr("Clear All"),
+                        "danger": true,
+                        "onConfirm": () => root.entries.forEach(e => root.removeEntry(e.filePath))
+                    })
                 }
 
                 Repeater {
@@ -583,7 +588,7 @@ Item {
                 width: parent.width
                 iconName: "handyman"
                 title: I18n.tr("Tray icon fix")
-                visible: DesktopService.isSystemd && DesktopService.autostartAvailable
+                visible: root.autostartController === "systemd" || root.needsSetup
 
                 SettingsRow {
                     body: Column {
@@ -607,6 +612,5 @@ Item {
                     }
                 }
             }
-        }
     }
 }

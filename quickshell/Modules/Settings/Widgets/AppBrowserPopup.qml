@@ -18,9 +18,9 @@ DFloatingWindow {
 
     objectName: "appBrowserPopup"
     title: I18n.tr("Select Application")
-    minimumSize: Qt.size(400, 350)
-    implicitWidth: SettingsMetrics.windowMinWidth
-    implicitHeight: SettingsMetrics.windowMinWidth + Theme.spacingXL * 2
+    minimumSize: fittedMinimumSize(400, 350)
+    implicitWidth: fittedWidth(SettingsMetrics.windowMinWidth)
+    implicitHeight: fittedHeight(SettingsMetrics.windowMinWidth + Theme.spacingXL * 2)
     visible: false
 
     onClosed: hide()

@@ -5,6 +5,12 @@
   "%1 %2": {
     "%1 %2": ""
   },
+  "%1 (%2 %3)": {
+    "%1 (%2 %3)": ""
+  },
+  "%1 (%2)": {
+    "%1 (%2)": ""
+  },
   "%1 (+%2 more)": {
     "%1 (+%2 more)": "%1（ほか %2 件）"
   },
@@ -19,9 +25,6 @@
   },
   "%1 DMS binds may be overridden by config binds that come after the include.": {
     "%1 DMS binds may be overridden by config binds that come after the include.": ""
-  },
-  "%1 Flatpak": {
-    "%1 Flatpak": ""
   },
   "%1 KB": {
     "%1 KB": ""
@@ -137,11 +140,23 @@
   "%1 hours": {
     "%1 hours": ""
   },
+  "%1 interface": {
+    "%1 interface": ""
+  },
+  "%1 interfaces": {
+    "%1 interfaces": ""
+  },
   "%1 is %2 and may use a lot of memory.": {
     "%1 is %2 and may use a lot of memory.": ""
   },
+  "%1 is active": {
+    "%1 is active": ""
+  },
   "%1 is already installed. Replace it?": {
     "%1 is already installed. Replace it?": ""
+  },
+  "%1 is inactive": {
+    "%1 is inactive": ""
   },
   "%1 is not installed": {
     "%1 is not installed": ""
@@ -216,7 +231,7 @@
     "%1 of %2 used": ""
   },
   "%1 online": {
-    "%1 online": "1％オンライン"
+    "%1 online": "%1 件がオンライン"
   },
   "%1 only": {
     "%1 only": ""
@@ -277,6 +292,9 @@
   },
   "%1 wallpapers  •  %2 / %3": {
     "%1 wallpapers  •  %2 / %3": "壁紙 %1 枚  •  %2 / %3"
+  },
+  "%1 weeks ago": {
+    "%1 weeks ago": ""
   },
   "%1 will be downloaded and installed via %2.": {
     "%1 will be downloaded and installed via %2.": ""
@@ -344,11 +362,20 @@
   "10-bit color": {
     "10-bit color": ""
   },
+  "12-sided cookie": {
+    "12-sided cookie": ""
+  },
   "2.4 GHz": {
     "2.4 GHz": ""
   },
   "3rd party": {
     "3rd party": "サードパーティ"
+  },
+  "4-leaf clover": {
+    "4-leaf clover": ""
+  },
+  "4-sided cookie": {
+    "4-sided cookie": ""
   },
   "5 GHz": {
     "5 GHz": ""
@@ -358,6 +385,12 @@
   },
   "6 GHz": {
     "6 GHz": ""
+  },
+  "7-sided cookie": {
+    "7-sided cookie": ""
+  },
+  "8-leaf clover": {
+    "8-leaf clover": ""
   },
   "A custom seed color overrides this": {
     "A custom seed color overrides this": ""
@@ -421,6 +454,9 @@
   },
   "Access to system controls and settings": {
     "Access to system controls and settings": "システム制御へのアクセスおよび設定"
+  },
+  "Accessibility": {
+    "Accessibility": ""
   },
   "Accounts": {
     "Accounts": ""
@@ -497,6 +533,9 @@
   "Adaptive": {
     "Adaptive": ""
   },
+  "Adaptive lyrics width": {
+    "Adaptive lyrics width": ""
+  },
   "Adaptive width": {
     "Adaptive width": ""
   },
@@ -539,6 +578,9 @@
   "Add entry": {
     "Add entry": ""
   },
+  "Add folder": {
+    "Add folder": ""
+  },
   "Add input method": {
     "Add input method": ""
   },
@@ -569,11 +611,17 @@
   "Add substitution": {
     "Add substitution": ""
   },
+  "Add time zone": {
+    "Add time zone": ""
+  },
   "Add to %1": {
     "Add to %1": ""
   },
   "Add to autostart": {
     "Add to autostart": ""
+  },
+  "Add to folder": {
+    "Add to folder": ""
   },
   "Add user": {
     "Add user": ""
@@ -586,6 +634,9 @@
   },
   "Add window rule": {
     "Add window rule": ""
+  },
+  "Add zone": {
+    "Add zone": ""
   },
   "Add, remove and configure dock items": {
     "Add, remove and configure dock items": ""
@@ -653,6 +704,9 @@
   "Alerts": {
     "Alerts": ""
   },
+  "Alerts & suppression": {
+    "Alerts & suppression": ""
+  },
   "Alignment": {
     "Alignment": ""
   },
@@ -671,8 +725,17 @@
   "All displays": {
     "All displays": "すべてのディスプレイ"
   },
+  "All drives": {
+    "All drives": ""
+  },
+  "All interfaces": {
+    "All interfaces": ""
+  },
   "All plugins": {
     "All plugins": ""
+  },
+  "All screens": {
+    "All screens": ""
   },
   "All settings": {
     "All settings": ""
@@ -707,17 +770,29 @@
   "Allow incoming connections": {
     "Allow incoming connections": ""
   },
+  "Allow skipping": {
+    "Allow skipping": ""
+  },
+  "Allow snoozing": {
+    "Allow snoozing": ""
+  },
   "Allowed IPs": {
     "Allowed IPs": ""
   },
   "Allowed cores": {
     "Allowed cores": ""
   },
+  "Already added": {
+    "Already added": ""
+  },
   "Already on that session": {
     "Already on that session": "すでにそのセッションです"
   },
   "Already upvoted, click again to remove": {
     "Already upvoted, click again to remove": ""
+  },
+  "Also list zones no interface uses": {
+    "Also list zones no interface uses": ""
   },
   "Also runs the templates in your %1": {
     "Also runs the templates in your %1": ""
@@ -827,8 +902,14 @@
   "App actions": {
     "App actions": ""
   },
+  "App color": {
+    "App color": ""
+  },
   "App customizations": {
     "App customizations": ""
+  },
+  "App icon style": {
+    "App icon style": ""
   },
   "App launcher": {
     "App launcher": ""
@@ -875,6 +956,12 @@
   "Apply changes": {
     "Apply changes": ""
   },
+  "Apply this to all incoming traffic that no rule matches?": {
+    "Apply this to all incoming traffic that no rule matches?": ""
+  },
+  "Apply this to all outgoing traffic that no rule matches?": {
+    "Apply this to all outgoing traffic that no rule matches?": ""
+  },
   "Apply to": {
     "Apply to": ""
   },
@@ -916,6 +1003,9 @@
   },
   "Arc extender": {
     "Arc extender": ""
+  },
+  "Arch": {
+    "Arch": ""
   },
   "Archive": {
     "Archive": ""
@@ -964,6 +1054,9 @@
   },
   "Audio": {
     "Audio": "オーディオ"
+  },
+  "Audio & playback": {
+    "Audio & playback": ""
   },
   "Audio Codec": {
     "Audio Codec": "オーディオコーデック"
@@ -1196,6 +1289,9 @@
   "Background color": {
     "Background color": ""
   },
+  "Background dim": {
+    "Background dim": ""
+  },
   "Background image": {
     "Background image": "背景画像"
   },
@@ -1204,6 +1300,9 @@
   },
   "Backlight device": {
     "Backlight device": "バックライトデバイス"
+  },
+  "Balance": {
+    "Balance": ""
   },
   "Balance power and performance": {
     "Balance power and performance": "電力とパフォーマンスのバランス"
@@ -1280,6 +1379,9 @@
   "Bento style only": {
     "Bento style only": ""
   },
+  "Best match": {
+    "Best match": ""
+  },
   "Bind keys to region, screen, window and scroll captures": {
     "Bind keys to region, screen, window and scroll captures": ""
   },
@@ -1309,6 +1411,9 @@
   },
   "Block out": {
     "Block out": ""
+  },
+  "Block out kind": {
+    "Block out kind": ""
   },
   "Blocked": {
     "Blocked": "ブロック済み"
@@ -1345,6 +1450,9 @@
   },
   "Blur on overview": {
     "Blur on overview": ""
+  },
+  "Blur wallpaper on inactive monitors": {
+    "Blur wallpaper on inactive monitors": ""
   },
   "Blur, shadows, corners": {
     "Blur, shadows, corners": ""
@@ -1418,6 +1526,24 @@
   "Brackets": {
     "Brackets": ""
   },
+  "Break history and previews": {
+    "Break history and previews": ""
+  },
+  "Break plan": {
+    "Break plan": ""
+  },
+  "Break plans and schedule": {
+    "Break plans and schedule": ""
+  },
+  "Break reminder": {
+    "Break reminder": ""
+  },
+  "Break reminders": {
+    "Break reminders": ""
+  },
+  "Break schedule": {
+    "Break schedule": ""
+  },
   "Bright": {
     "Bright": ""
   },
@@ -1429,6 +1555,9 @@
   },
   "Brightness control not available": {
     "Brightness control not available": "明るさの制御は利用できません"
+  },
+  "Brightness step": {
+    "Brightness step": ""
   },
   "Brightness style": {
     "Brightness style": ""
@@ -1484,20 +1613,11 @@
   "CPU": {
     "CPU": "CPU"
   },
-  "CPU temperature": {
-    "CPU temperature": ""
-  },
-  "CPU temperature display": {
-    "CPU temperature display": "CPU 温度表示"
+  "CPU clock speed": {
+    "Clock": ""
   },
   "CPU time": {
     "CPU time": ""
-  },
-  "CPU usage": {
-    "CPU usage": ""
-  },
-  "CPU usage indicator": {
-    "CPU usage indicator": "CPU使用率インジケーター"
   },
   "CPU, memory, network, and disk monitoring": {
     "CPU, memory, network, and disk monitoring": "CPU、メモリ、ネットワーク、ディスクの監視"
@@ -1586,14 +1706,17 @@
   "Capture": {
     "Capture": ""
   },
+  "Capture screen, window, or region": {
+    "Capture screen, window, or region": ""
+  },
+  "Captures show whatever is underneath the window, which may be sensitive": {
+    "Captures show whatever is underneath the window, which may be sensitive": ""
+  },
   "Card": {
     "Card": ""
   },
   "Card backgrounds": {
     "Card backgrounds": ""
-  },
-  "Cards": {
-    "Cards": ""
   },
   "Carousel": {
     "Carousel": ""
@@ -1622,6 +1745,9 @@
   "Center dragged windows": {
     "Center dragged windows": ""
   },
+  "Center on pin": {
+    "Center on pin": ""
+  },
   "Center section": {
     "Center section": ""
   },
@@ -1637,14 +1763,44 @@
   "Change Volume": {
     "Change Volume": "音量を変更"
   },
+  "Change firewall default?": {
+    "Change firewall default?": ""
+  },
+  "Change shape": {
+    "Change shape": ""
+  },
   "Change where an activity sits, what it shows when collapsed and what a click opens": {
     "Change where an activity sits, what it shows when collapsed and what a click opens": ""
+  },
+  "Changes display brightness": {
+    "Changes display brightness": ""
+  },
+  "Changes player volume": {
+    "Changes player volume": ""
   },
   "Changes save to %1": {
     "Changes save to %1": ""
   },
+  "Changes song": {
+    "Changes song": ""
+  },
+  "Changes volume": {
+    "Changes volume": ""
+  },
   "Changes volume and audio devices": {
     "Changes volume and audio devices": ""
+  },
+  "Changes volume, or brightness over its icon": {
+    "Changes volume, or brightness over its icon": ""
+  },
+  "Changes volume, or microphone and brightness over their icons": {
+    "Changes volume, or microphone and brightness over their icons": ""
+  },
+  "Changes volume, or microphone over its icon": {
+    "Changes volume, or microphone over its icon": ""
+  },
+  "Changing these replaces the tablet section in your niri config": {
+    "Changing these replaces the tablet section in your niri config": ""
   },
   "Channel": {
     "Channel": "チャンネル"
@@ -1669,6 +1825,9 @@
   },
   "Charging": {
     "Charging": "充電中"
+  },
+  "Charging to %1": {
+    "Charging to %1": ""
   },
   "Chart": {
     "Chart": ""
@@ -1708,9 +1867,6 @@
   },
   "Checks in the background at the check interval. Notifies only when the count grows.": {
     "Checks in the background at the check interval. Notifies only when the count grows.": ""
-  },
-  "Chip": {
-    "Chip": ""
   },
   "Choose Launcher Logo Color": {
     "Choose Launcher Logo Color": "ランチャーロゴの色を選ぶ"
@@ -1787,6 +1943,9 @@
   "Clear badge on open": {
     "Clear badge on open": ""
   },
+  "Clear camera notch": {
+    "Clear camera notch": ""
+  },
   "Click": {
     "Click": ""
   },
@@ -1801,6 +1960,9 @@
   },
   "Click actions": {
     "Click actions": ""
+  },
+  "Click map to pick": {
+    "Click map to pick": ""
   },
   "Click method": {
     "Click method": ""
@@ -1868,8 +2030,8 @@
   "Clock": {
     "Clock": "時計"
   },
-  "Clock format, calendar, weather location": {
-    "Clock format, calendar, weather location": ""
+  "Clock format, calendar": {
+    "Clock format, calendar": ""
   },
   "Clock style": {
     "Clock style": ""
@@ -1978,6 +2140,9 @@
   },
   "Comfortable": {
     "Comfortable": ""
+  },
+  "Comma separated, the first connected output wins": {
+    "Comma separated, the first connected output wins": ""
   },
   "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": {
     "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": ""
@@ -2201,9 +2366,6 @@
   "Copies the screenshot to the clipboard": {
     "Copies the screenshot to the clipboard": ""
   },
-  "Copy": {
-    "Copy": "コピー"
-  },
   "Copy %1": {
     "Copy %1": ""
   },
@@ -2260,6 +2422,9 @@
   },
   "Cosine": {
     "Cosine": ""
+  },
+  "Could not read the firewall rules: %1": {
+    "Could not read the firewall rules: %1": ""
   },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": ""
@@ -2372,9 +2537,6 @@
   "Curve": {
     "Curve": "カーブ"
   },
-  "Custom": {
-    "Custom": "カスタム"
-  },
   "Custom / None": {
     "Custom / None": ""
   },
@@ -2414,6 +2576,9 @@
   "Custom radius": {
     "Custom radius": ""
   },
+  "Custom rule": {
+    "Custom rule": ""
+  },
   "Custom theme loaded from JSON file": {
     "Custom theme loaded from JSON file": "JSON ファイルからカスタムテーマを読み込みました"
   },
@@ -2428,6 +2593,9 @@
   },
   "Cut": {
     "Cut": ""
+  },
+  "Cycles open windows": {
+    "Cycles open windows": ""
   },
   "DDC/CI monitor": {
     "DDC/CI monitor": "DDC/CI モニター"
@@ -2449,6 +2617,9 @@
   },
   "DMS chooser": {
     "DMS chooser": ""
+  },
+  "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": {
+    "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": ""
   },
   "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": {
     "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": ""
@@ -2482,6 +2653,9 @@
   },
   "Daily limit": {
     "Daily limit": ""
+  },
+  "Daily limit, app limits, history": {
+    "Daily limit, app limits, history": ""
   },
   "Daily screen time limit reached": {
     "Daily screen time limit reached": ""
@@ -2534,6 +2708,9 @@
   "Date": {
     "Date": ""
   },
+  "Date & time": {
+    "Date & time": ""
+  },
   "Date first": {
     "Date first": ""
   },
@@ -2579,12 +2756,6 @@
   "Decrease font size": {
     "Decrease font size": ""
   },
-  "Default": {
-    "Default": "デフォルト"
-  },
-  "Default (Black)": {
-    "Default (Black)": "デフォルト（黒）"
-  },
   "Default (Global)": {
     "Default (Global)": "デフォルト（グローバル）"
   },
@@ -2608,6 +2779,9 @@
   },
   "Default width (%)": {
     "Default width (%)": ""
+  },
+  "Defaults": {
+    "Defaults": ""
   },
   "Defaults, autostart, rules": {
     "Defaults, autostart, rules": ""
@@ -2756,6 +2930,9 @@
   "Disable TLS 1.3": {
     "Disable TLS 1.3": ""
   },
+  "Disable anyway": {
+    "Disable anyway": ""
+  },
   "Disable autoconnect": {
     "Disable autoconnect": ""
   },
@@ -2764,6 +2941,9 @@
   },
   "Disable output": {
     "Disable output": ""
+  },
+  "Disable the tray icon plugin?": {
+    "Disable the tray icon plugin?": ""
   },
   "Disable when using an external lock screen": {
     "Disable when using an external lock screen": ""
@@ -2795,6 +2975,9 @@
   "Disabled by Frame Mode": {
     "Disabled by Frame Mode": "フレームモードにより無効化"
   },
+  "Disabling Wi-Fi...": {
+    "Disabling Wi-Fi...": ""
+  },
   "Disabling auto-login on startup...": {
     "Disabling auto-login on startup...": "起動時の自動ログインを無効化中..."
   },
@@ -2815,6 +2998,9 @@
   },
   "Disconnected": {
     "Disconnected": "未接続"
+  },
+  "Disconnected from Wi-Fi": {
+    "Disconnected from Wi-Fi": ""
   },
   "Discover community plugins. Review their code before installing, and audit changes before updating.": {
     "Discover community plugins. Review their code before installing, and audit changes before updating.": ""
@@ -2900,6 +3086,9 @@
   "Displays in \"%1": {
     "Displays in \"%1\"": ""
   },
+  "Displays the active fcitx5 input method and opens a menu to change it": {
+    "Displays the active fcitx5 input method and opens a menu to change it": ""
+  },
   "Displays the active keyboard layout and allows switching": {
     "Displays the active keyboard layout and allows switching": "アクティブなキーボードレイアウトを表示、切り替えを可能に"
   },
@@ -2938,6 +3127,12 @@
   },
   "Docked": {
     "Docked": ""
+  },
+  "Docker bridge": {
+    "Docker bridge": ""
+  },
+  "Docker is present. Ports published by containers bypass ufw rules.": {
+    "Docker is present. Ports published by containers bypass ufw rules.": ""
   },
   "Docks": {
     "Docks": ""
@@ -3014,6 +3209,9 @@
   "Drizzle": {
     "Drizzle": "霧雨"
   },
+  "Drop": {
+    "Drop": ""
+  },
   "Drop here": {
     "Drop here": ""
   },
@@ -3044,6 +3242,9 @@
   "Dusk (Astronomical Twilight)": {
     "Dusk (Astronomical Twilight)": "夕暮れ（天文薄明）"
   },
+  "Dusk (Civil Twilight)": {
+    "Dusk (Civil Twilight)": ""
+  },
   "Dusk (Nautical Twilight)": {
     "Dusk (Nautical Twilight)": "夕暮れ（航海薄明）"
   },
@@ -3058,6 +3259,9 @@
   },
   "Dux Greeter docs": {
     "Dux Greeter docs": ""
+  },
+  "Dux Icons tile style option, a near-gray tint of the app's color": {
+    "Muted": ""
   },
   "Dwindle": {
     "Dwindle": ""
@@ -3083,14 +3287,14 @@
   "Dynamic theme is off": {
     "Dynamic theme is off": ""
   },
-  "Dynamic width": {
-    "Dynamic width": ""
-  },
   "E": {
     "E": ""
   },
   "Edge": {
     "Edge": ""
+  },
+  "Edge Match": {
+    "Edge Match": ""
   },
   "Edge around popups and modals": {
     "Edge around popups and modals": ""
@@ -3182,11 +3386,14 @@
   "Enable plugin to access settings": {
     "Enable plugin to access settings": ""
   },
-  "Enable weather in Time & Weather to show this shortcut": {
-    "Enable weather in Time & Weather to show this shortcut": ""
+  "Enable weather in Weather to show this shortcut": {
+    "Enable weather in Weather to show this shortcut": ""
   },
   "Enabled": {
     "Enabled": "有効化されました"
+  },
+  "Enabling Wi-Fi...": {
+    "Enabling Wi-Fi...": ""
   },
   "Enabling cellular...": {
     "Enabling cellular...": ""
@@ -3302,6 +3509,9 @@
   "Every output and input of this sound card turns off until you enable it again": {
     "Every output and input of this sound card turns off until you enable it again": ""
   },
+  "Everything on \"%1\" will be able to reach this computer.": {
+    "Everything on \"%1\" will be able to reach this computer.": ""
+  },
   "Exact": {
     "Exact": "完全一致"
   },
@@ -3361,6 +3571,9 @@
   },
   "Extend battery life": {
     "Extend battery life": "バッテリー寿命を延ばす"
+  },
+  "Extend to screen edge": {
+    "Extend to screen edge": ""
   },
   "Extensible architecture": {
     "Extensible architecture": "拡張可能なアーキテクチャ"
@@ -3461,12 +3674,6 @@
   "Failed to disconnect": {
     "Failed to disconnect": ""
   },
-  "Failed to disconnect VPN": {
-    "Failed to disconnect VPN": "VPNへの切断が失敗しました"
-  },
-  "Failed to disconnect VPNs": {
-    "Failed to disconnect VPNs": "VPNへの切断が失敗しました"
-  },
   "Failed to duplicate %1": {
     "Failed to duplicate %1": ""
   },
@@ -3475,6 +3682,9 @@
   },
   "Failed to enable IP location": {
     "Failed to enable IP location": "IP 位置情報の有効化に失敗しました"
+  },
+  "Failed to enable Wi-Fi": {
+    "Failed to enable Wi-Fi": ""
   },
   "Failed to enable job acceptance": {
     "Failed to enable job acceptance": "ジョブ受け付けの有効化に失敗しました"
@@ -3662,9 +3872,6 @@
   "Failed to unpin entry": {
     "Failed to unpin entry": "項目の固定解除に失敗しました"
   },
-  "Failed to update %1: %2": {
-    "Failed to update %1: %2": ""
-  },
   "Failed to update VPN": {
     "Failed to update VPN": "VPN の更新に失敗しました"
   },
@@ -3731,11 +3938,17 @@
   "Files": {
     "Files": "ファイル"
   },
+  "Files & folders": {
+    "Files & folders": ""
+  },
   "Filesystem usage monitoring": {
     "Filesystem usage monitoring": "ファイルシステム使用量の監視"
   },
   "Fill": {
     "Fill": "埋める"
+  },
+  "Fill gaps up to the highest workspace in use": {
+    "Fill gaps up to the highest workspace in use": ""
   },
   "Fill mode": {
     "Fill mode": ""
@@ -3776,6 +3989,9 @@
   "Finish": {
     "Finish": "完了"
   },
+  "Finish strength": {
+    "Finish strength": ""
+  },
   "Fires even when an app inhibits shortcuts": {
     "Fires even when an app inhibits shortcuts": ""
   },
@@ -3784,6 +4000,12 @@
   },
   "Fires with any modifiers held": {
     "Fires with any modifiers held": ""
+  },
+  "Firewall": {
+    "Firewall": ""
+  },
+  "Firewall action failed": {
+    "Firewall action failed": ""
   },
   "Firewall zone": {
     "Firewall zone": ""
@@ -3875,6 +4097,9 @@
   "Focus follows mouse": {
     "Focus follows mouse": ""
   },
+  "Focus moves between monitors, not between windows": {
+    "Focus moves between monitors, not between windows": ""
+  },
   "Focus on activate": {
     "Focus on activate": ""
   },
@@ -3917,9 +4142,6 @@
   "Folder already added": {
     "Folder already added": ""
   },
-  "Folder match theme colors": {
-    "Folder match theme colors": ""
-  },
   "Folder, interval, daily time": {
     "Folder, interval, daily time": ""
   },
@@ -3943,6 +4165,9 @@
   },
   "Follow playback": {
     "Follow playback": ""
+  },
+  "Follow wallpaper": {
+    "Follow wallpaper": ""
   },
   "Font": {
     "Font": "フォント"
@@ -3979,9 +4204,6 @@
   },
   "Force Wide Color": {
     "Force Wide Color": "ワイドカラーを強制"
-  },
-  "Force padding": {
-    "Force padding": ""
   },
   "Force quit": {
     "Force quit": ""
@@ -4049,6 +4271,9 @@
   "From an archive or a folder. Nothing inside it is run.": {
     "From an archive or a folder. Nothing inside it is run.": ""
   },
+  "From anywhere": {
+    "From anywhere": ""
+  },
   "From wallpaper": {
     "From wallpaper": ""
   },
@@ -4094,20 +4319,14 @@
   "GPU": {
     "GPU": "GPU"
   },
-  "GPU %1": {
-    "GPU %1": ""
-  },
   "GPU Monitoring": {
     "GPU Monitoring": "GPU監視"
   },
   "GPU hotspot temperature": {
     "Hotspot": ""
   },
-  "GPU temperature": {
-    "GPU temperature": ""
-  },
-  "GPU temperature display": {
-    "GPU temperature display": "GPU温度表示"
+  "GPUs": {
+    "GPUs": ""
   },
   "GTK & Qt": {
     "GTK & Qt": ""
@@ -4163,6 +4382,9 @@
   "Gaussian": {
     "Gaussian": ""
   },
+  "Gem": {
+    "Gem": ""
+  },
   "General": {
     "General": ""
   },
@@ -4186,6 +4408,12 @@
   },
   "Get Started": {
     "Get Started": "はじめる"
+  },
+  "Glass": {
+    "Glass": ""
+  },
+  "Glass app tiles keep their own sheen and rim": {
+    "Glass app tiles keep their own sheen and rim": ""
   },
   "Global fonts can be configured in Settings → Personalization": {
     "Global fonts can be configured in Settings → Personalization": "グローバルフォントは、「設定」→「パーソナライズ」で設定できます。"
@@ -4301,9 +4529,6 @@
   "HDR tone mapping": {
     "HDR tone mapping": ""
   },
-  "HTML copied to clipboard": {
-    "HTML copied to clipboard": "HTML をクリップボードにコピーしました"
-  },
   "Half": {
     "Half": ""
   },
@@ -4397,17 +4622,35 @@
   "Hide device": {
     "Hide device": "デバイスを非表示"
   },
+  "Hide fcitx5 tray icon": {
+    "Hide fcitx5 tray icon": ""
+  },
   "Hide installed": {
     "Hide installed": "インストール済みを隠す"
+  },
+  "Hide instead of black out": {
+    "Hide instead of black out": ""
+  },
+  "Hide map": {
+    "Hide map": ""
   },
   "Hide on last display": {
     "Hide on last display": ""
   },
+  "Hide popups from screen shares": {
+    "Hide popups from screen shares": ""
+  },
   "Hide until typing": {
     "Hide until typing": ""
   },
+  "Hide wallpapers that don't fit the display": {
+    "Hide wallpapers that don't fit the display": ""
+  },
   "Hide when idle": {
     "Hide when idle": ""
+  },
+  "Hide when no notifications": {
+    "Hide when no notifications": ""
   },
   "Hide when no updates": {
     "Hide when no updates": ""
@@ -4445,6 +4688,9 @@
   "Highest": {
     "Highest": ""
   },
+  "Highlight": {
+    "Highlight": ""
+  },
   "Highlight focused app": {
     "Highlight focused app": ""
   },
@@ -4481,9 +4727,6 @@
   "Horizontal offset": {
     "Horizontal offset": ""
   },
-  "Host": {
-    "Host": "ホスト"
-  },
   "Hostname": {
     "Hostname": "ホスト名"
   },
@@ -4514,6 +4757,9 @@
   "Hourly": {
     "Hourly": "1時間ごと"
   },
+  "Hours": {
+    "Hours": ""
+  },
   "Hover popouts": {
     "Hover popouts": ""
   },
@@ -4525,6 +4771,9 @@
   },
   "How long a new activity stays open before the island returns to its usual content": {
     "How long a new activity stays open before the island returns to its usual content": ""
+  },
+  "How long before a break the heads-up appears": {
+    "How long before a break the heads-up appears": ""
   },
   "How long the title stays after a track change": {
     "How long the title stays after a track change": ""
@@ -4553,6 +4802,10 @@
   "Hyprland config include missing": {
     "Hyprland config include missing": "Hyprland 設定の include がありません"
   },
+  "Hyprland scrolling layout direction": {
+    "Down": "",
+    "Up": ""
+  },
   "Hyprland website": {
     "Hyprland website": ""
   },
@@ -4579,6 +4832,9 @@
   },
   "IP address or hostname": {
     "IP address or hostname": "IP アドレスまたはホスト名"
+  },
+  "IP method: share this connection with other computers": {
+    "Shared": ""
   },
   "IP sharing setup failed. Check that %1 is installed.": {
     "IP sharing setup failed. Check that %1 is installed.": ""
@@ -4679,9 +4935,6 @@
   "Image": {
     "Image": "画像"
   },
-  "Image copied to clipboard": {
-    "Image copied to clipboard": "画像をクリップボードにコピーしました"
-  },
   "Image viewer": {
     "Image viewer": ""
   },
@@ -4706,6 +4959,9 @@
   "Include Flatpak updates": {
     "Include Flatpak updates": "Flatpak の更新を含める"
   },
+  "Include Homebrew updates": {
+    "Include Homebrew updates": ""
+  },
   "Include cursor": {
     "Include cursor": ""
   },
@@ -4723,6 +4979,9 @@
   },
   "Includes the mouse pointer": {
     "Includes the mouse pointer": ""
+  },
+  "Incoming traffic": {
+    "Incoming traffic": ""
   },
   "Incompatible plugins loaded": {
     "Incompatible plugins loaded": ""
@@ -4760,8 +5019,8 @@
   "Inherit": {
     "Inherit": "継承"
   },
-  "Inherit Global (Default)": {
-    "Inherit Global (Default)": "グローバルを継承（デフォルト）"
+  "Inherit Global": {
+    "Inherit Global": ""
   },
   "Inhibitable": {
     "Inhibitable": "抑制可能"
@@ -4777,6 +5036,9 @@
   },
   "Initial title": {
     "Initial title": ""
+  },
+  "Initialized": {
+    "Initialized": ""
   },
   "Injected palettes": {
     "Injected palettes": ""
@@ -4810,6 +5072,9 @@
   },
   "Input method": {
     "Input method": ""
+  },
+  "Input method settings": {
+    "Input method settings": ""
   },
   "Insert your security key...": {
     "Insert your security key...": "セキュリティキーを挿入してください..."
@@ -4849,6 +5114,9 @@
   },
   "Install the %1 package for dynamic theming": {
     "Install the %1 package for dynamic theming": ""
+  },
+  "Install theme": {
+    "Install theme": ""
   },
   "Install theme '%1' from the DMS registry?": {
     "Install theme '%1' from the DMS registry?": "DMS レジストリからテーマ '%1' をインストールしますか?"
@@ -4901,6 +5169,12 @@
   "Interface style": {
     "Interface style": ""
   },
+  "Interfaces": {
+    "Interfaces": ""
+  },
+  "Interfaces without their own zone will move to \"%1\".": {
+    "Interfaces without their own zone will move to \"%1\".": ""
+  },
   "Interlock Open": {
     "Interlock Open": "インターロックオープン"
   },
@@ -4924,9 +5198,6 @@
   },
   "Invalid wallpaper layout": {
     "Invalid wallpaper layout": ""
-  },
-  "Inverse Surface": {
-    "Inverse Surface": ""
   },
   "Iridescence": {
     "Iridescence": ""
@@ -4975,6 +5246,9 @@
   },
   "Keep Changes": {
     "Keep Changes": "変更を保持"
+  },
+  "Keep Control Center open": {
+    "Keep Control Center open": ""
   },
   "Keep My Edits": {
     "Keep My Edits": "自分の編集を保持"
@@ -5060,6 +5334,9 @@
   "Label": {
     "Label": ""
   },
+  "Label (optional)": {
+    "Label (optional)": ""
+  },
   "Label overrides": {
     "Label overrides": ""
   },
@@ -5122,6 +5399,9 @@
   },
   "Last used on this screen": {
     "Last used on this screen": ""
+  },
+  "Last week": {
+    "Last week": ""
   },
   "Latitude": {
     "Latitude": "緯度"
@@ -5260,9 +5540,6 @@
   },
   "Like your plugins": {
     "Like your plugins": ""
-  },
-  "Limit": {
-    "Limit": ""
   },
   "Limit set to %1%": {
     "Limit set to %1%": "上限を %1% に設定しました"
@@ -5417,6 +5694,15 @@
   "Long Text": {
     "Long Text": "長文"
   },
+  "Long break": {
+    "Long break": ""
+  },
+  "Long break duration": {
+    "Long break duration": ""
+  },
+  "Long break in %1": {
+    "Long break in %1": ""
+  },
   "Long press": {
     "Long press": "長押し"
   },
@@ -5437,6 +5723,9 @@
   },
   "Low Priority": {
     "Low Priority": "低優先度"
+  },
+  "Low and charging": {
+    "Low and charging": ""
   },
   "Low notification": {
     "Low notification": ""
@@ -5543,6 +5832,12 @@
   "Manual show/hide": {
     "Manual show/hide": ""
   },
+  "Map to focused window": {
+    "Map to focused window": ""
+  },
+  "Map to output": {
+    "Map to output": ""
+  },
   "Map window class names to icon names for proper icon display": {
     "Map window class names to icon names for proper icon display": "適切にアイコンを表示するため、ウィンドウ class 名をアイコン名にマッピングします"
   },
@@ -5593,6 +5888,9 @@
   },
   "Match Criteria": {
     "Match Criteria": "一致条件"
+  },
+  "Match folder colors to theme": {
+    "Match folder colors to theme": ""
   },
   "Match type": {
     "Match type": ""
@@ -5675,8 +5973,14 @@
   "Maximized and fullscreen": {
     "Maximized and fullscreen": ""
   },
+  "Maximum": {
+    "Maximum": ""
+  },
   "Maximum entries": {
     "Maximum entries": ""
+  },
+  "Maximum entries reached": {
+    "Maximum entries reached": ""
   },
   "Maximum entry size": {
     "Maximum entry size": ""
@@ -5731,12 +6035,6 @@
   },
   "Memory controller": {
     "Memory controller": ""
-  },
-  "Memory usage": {
-    "Memory usage": ""
-  },
-  "Memory usage indicator": {
-    "Memory usage indicator": "メモリ使用率インジケーター"
   },
   "Message Content": {
     "Message Content": "メッセージ内容"
@@ -5801,8 +6099,14 @@
   "Minimal palette built around a single hue.": {
     "Minimal palette built around a single hue.": "単一の色相を中心に構築された最小限のパレット。"
   },
+  "Minimum size": {
+    "Minimum size": ""
+  },
   "Minimum workspaces": {
     "Minimum workspaces": ""
+  },
+  "Minutes": {
+    "Minutes": ""
   },
   "Mirror display": {
     "Mirror display": ""
@@ -5848,6 +6152,9 @@
   },
   "Monitoring off": {
     "Monitoring off": ""
+  },
+  "Monitors only": {
+    "Monitors only": ""
   },
   "Mono Audio": {
     "Mono Audio": ""
@@ -5903,6 +6210,9 @@
   "Most Vivid": {
     "Most Vivid": ""
   },
+  "Most common": {
+    "Most common": ""
+  },
   "Most used apps": {
     "Most used apps": ""
   },
@@ -5911,6 +6221,9 @@
   },
   "Motion blur": {
     "Motion blur": ""
+  },
+  "Motion, density, scrollbars": {
+    "Motion, density, scrollbars": ""
   },
   "Mount": {
     "Mount": ""
@@ -5927,11 +6240,20 @@
   "Mouse behavior": {
     "Mouse behavior": ""
   },
+  "Move an interface here": {
+    "Move an interface here": ""
+  },
+  "Move here": {
+    "Move here": ""
+  },
   "Move notification popups below an open bar popout instead of covering it": {
     "Move notification popups below an open bar popout instead of covering it": ""
   },
   "Move out of scratchpad": {
     "Move out of scratchpad": ""
+  },
+  "Move to another zone": {
+    "Move to another zone": ""
   },
   "Move to scratchpad": {
     "Move to scratchpad": ""
@@ -5950,6 +6272,9 @@
   },
   "Moves focus along with the column": {
     "Moves focus along with the column": ""
+  },
+  "Moves focus along with the window": {
+    "Moves focus along with the window": ""
   },
   "Moving to Paused": {
     "Moving to Paused": "一時停止への移行"
@@ -6029,9 +6354,6 @@
   "Needs Plugin activities on and the workspace source shown": {
     "Needs Plugin activities on and the workspace source shown": ""
   },
-  "Nested chip": {
-    "Nested chip": ""
-  },
   "Network": {
     "Network": "ネットワーク"
   },
@@ -6040,12 +6362,6 @@
   },
   "Network Name (SSID)": {
     "Network Name (SSID)": "ネットワーク名（SSID）"
-  },
-  "Network download and upload speed display": {
-    "Network download and upload speed display": "ネットワークのダウンロードおよびアップロード速度を表示"
-  },
-  "Network speed monitor": {
-    "Network speed monitor": ""
   },
   "Neutral": {
     "Neutral": "中立"
@@ -6154,9 +6470,6 @@
   },
   "No DMS shortcuts configured": {
     "No DMS shortcuts configured": "DMS ショートカットが設定されていません"
-  },
-  "No GPU detected": {
-    "No GPU detected": "GPU が検出されません"
   },
   "No History": {
     "No History": "履歴なし"
@@ -6317,6 +6630,9 @@
   "No input devices found": {
     "No input devices found": "入力デバイスが見つかりませんでした"
   },
+  "No interfaces use this zone": {
+    "No interfaces use this zone": ""
+  },
   "No items added yet": {
     "No items added yet": "まだアイテムが追加されていません"
   },
@@ -6331,9 +6647,6 @@
   },
   "No match criteria": {
     "No match criteria": "一致条件なし"
-  },
-  "No matches": {
-    "No matches": "一致するものはありません"
   },
   "No matching devices": {
     "No matching devices": "一致するデバイスはありません"
@@ -6401,8 +6714,14 @@
   "No results found": {
     "No results found": "結果が見つかりませんでした"
   },
+  "No room left on the dashboard": {
+    "No room left on the dashboard": ""
+  },
   "No round": {
     "No round": ""
+  },
+  "No rules": {
+    "No rules": ""
   },
   "No saved clipboard entries": {
     "No saved clipboard entries": "保存済みのクリップボードエントリはありません"
@@ -6436,6 +6755,9 @@
   },
   "No themes installed. Browse themes to install from the registry.": {
     "No themes installed. Browse themes to install from the registry.": "テーマはインストールされていません。テーマを参照してレジストリからインストールしてください。"
+  },
+  "No tooltip time zones": {
+    "No tooltip time zones": ""
   },
   "No trigger": {
     "No trigger": "トリガーなし"
@@ -6653,6 +6975,12 @@
   "Off matches the bar's opacity": {
     "Off matches the bar's opacity": ""
   },
+  "Off switches show an X, on switches keep their check": {
+    "Off switches show an X, on switches keep their check": ""
+  },
+  "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": {
+    "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": ""
+  },
   "Office": {
     "Office": "オフィス"
   },
@@ -6724,6 +7052,9 @@
   },
   "Only themes in your own icon folder can be removed": {
     "Only themes in your own icon folder can be removed": ""
+  },
+  "Only when low": {
+    "Only when low": ""
   },
   "Opacity": {
     "Opacity": "不透明度"
@@ -6866,6 +7197,12 @@
   "Other displays show a solid color for OLED burn-in protection": {
     "Other displays show a solid color for OLED burn-in protection": ""
   },
+  "Other displays show blurred wallpaper with a solid color fallback": {
+    "Other displays show blurred wallpaper with a solid color fallback": ""
+  },
+  "Other workspaces": {
+    "Other workspaces": ""
+  },
   "Out-of-memory score": {
     "Out-of-memory score": ""
   },
@@ -6874,6 +7211,9 @@
   },
   "Outer gaps": {
     "Outer gaps": ""
+  },
+  "Outgoing traffic": {
+    "Outgoing traffic": ""
   },
   "Outline": {
     "Outline": "アウトライン"
@@ -6928,6 +7268,9 @@
   },
   "Overlay": {
     "Overlay": ""
+  },
+  "Overlay placement passes empty strip input through to windows": {
+    "Overlay placement passes empty strip input through to windows": ""
   },
   "Overridden by config": {
     "Overridden by config": "設定で上書きされています"
@@ -7091,9 +7434,6 @@
   "Path": {
     "Path": ""
   },
-  "Path copied to clipboard": {
-    "Path copied to clipboard": "パスをクリップボードにコピーしました"
-  },
   "Pattern": {
     "Pattern": "パターン"
   },
@@ -7102,6 +7442,9 @@
   },
   "Pause checks on battery": {
     "Pause checks on battery": ""
+  },
+  "Pause media during breaks": {
+    "Pause media during breaks": ""
   },
   "Pause night mode while a fullscreen window has focus": {
     "Pause night mode while a fullscreen window has focus": ""
@@ -7114,6 +7457,9 @@
   },
   "Paused": {
     "Paused": "一時停止"
+  },
+  "Pauses playing media when a break starts and resumes it after": {
+    "Pauses playing media when a break starts and resumes it after": ""
   },
   "Peak": {
     "Peak": ""
@@ -7132,6 +7478,9 @@
   },
   "Pending Discharge": {
     "Pending Discharge": "放電待機中"
+  },
+  "Pentagon": {
+    "Pentagon": ""
   },
   "Per display": {
     "Per display": ""
@@ -7175,9 +7524,6 @@
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "設定 → ドック → ゴミ箱で別のファイルマネージャーを選択してください。"
   },
-  "Pick an app from the list above or the dashboard tab": {
-    "Pick an app from the list above or the dashboard tab": ""
-  },
   "Pick an icon theme first": {
     "Pick an icon theme first": ""
   },
@@ -7192,6 +7538,9 @@
   },
   "Pick of the week": {
     "Pick of the week": ""
+  },
+  "Pick on map": {
+    "Pick on map": ""
   },
   "Pill": {
     "Pill": ""
@@ -7267,6 +7616,9 @@
   },
   "Playing audio": {
     "Playing audio": ""
+  },
+  "Plays a sound when a break starts or ends": {
+    "Plays a sound when a break starts or ends": ""
   },
   "Please wait...": {
     "Please wait...": "お待ちください..."
@@ -7358,6 +7710,12 @@
   "Popups hide the message until expanded": {
     "Popups hide the message until expanded": ""
   },
+  "Popups stay on your screen but are blacked out in screen shares and recordings": {
+    "Popups stay on your screen but are blacked out in screen shares and recordings": ""
+  },
+  "Popups stay on your screen but are left out of screen shares and recordings": {
+    "Popups stay on your screen but are left out of screen shares and recordings": ""
+  },
   "Popups, do not disturb, rules": {
     "Popups, do not disturb, rules": ""
   },
@@ -7366,6 +7724,9 @@
   },
   "Port Selection": {
     "Port Selection": ""
+  },
+  "Port or range": {
+    "Port or range": ""
   },
   "Port switched": {
     "Port switched": ""
@@ -7393,6 +7754,12 @@
   },
   "Possible override conflicts": {
     "Possible override conflicts": ""
+  },
+  "Postpones breaks while an app is fullscreen": {
+    "Postpones breaks while an app is fullscreen": ""
+  },
+  "Postpones breaks while the microphone is in use": {
+    "Postpones breaks while the microphone is in use": ""
   },
   "Power": {
     "Power": "電源"
@@ -7427,9 +7794,6 @@
   "Power profile": {
     "Power profile": ""
   },
-  "Power profile management available": {
-    "Power profile management available": "電源プロファイル管理が利用可能"
-  },
   "Power profiles": {
     "Power profiles": ""
   },
@@ -7441,6 +7805,9 @@
   },
   "Power-on time": {
     "Power-on time": ""
+  },
+  "Pre-break warning": {
+    "Pre-break warning": ""
   },
   "Pre-release": {
     "Pre-release": ""
@@ -7502,6 +7869,12 @@
   "Preview duration": {
     "Preview duration": ""
   },
+  "Preview fullscreen break": {
+    "Preview fullscreen break": ""
+  },
+  "Preview pre-break warning": {
+    "Preview pre-break warning": ""
+  },
   "Preview, install and remove cursor themes": {
     "Preview, install and remove cursor themes": ""
   },
@@ -7531,9 +7904,6 @@
   },
   "Primary": {
     "Primary": "プライマリー"
-  },
-  "Primary Container": {
-    "Primary Container": "プライマリーコンテナー"
   },
   "Print Server Management": {
     "Print Server Management": "プリントサーバー管理"
@@ -7636,6 +8006,9 @@
   },
   "Profile on battery": {
     "Profile on battery": ""
+  },
+  "Profile picker": {
+    "Profile picker": ""
   },
   "Profile saved: %1": {
     "Profile saved: %1": "プロファイルを保存しました: %1"
@@ -7829,6 +8202,9 @@
   "Red": {
     "Red": ""
   },
+  "Redact": {
+    "Redact": ""
+  },
   "Redo": {
     "Redo": ""
   },
@@ -7858,6 +8234,9 @@
   },
   "Regular": {
     "Regular": ""
+  },
+  "Reject": {
+    "Reject": ""
   },
   "Reject jobs": {
     "Reject jobs": ""
@@ -8087,11 +8466,11 @@
   "Reset Size": {
     "Reset Size": "サイズをリセット"
   },
+  "Reset all settings for %1 to their default values?": {
+    "Reset all settings for %1 to their default values?": ""
+  },
   "Reset to %1": {
     "Reset to %1": ""
-  },
-  "Reset to default": {
-    "Reset to default": "既定に戻す"
   },
   "Resident": {
     "Resident": ""
@@ -8165,9 +8544,6 @@
   "Right-click a notification and choose \"Allow in Do Not Disturb\" to add an app": {
     "Right-click a notification and choose \"Allow in Do Not Disturb\" to add an app": ""
   },
-  "Right-click a widget for options": {
-    "Right-click a widget for options": ""
-  },
   "Right-click an app in the launcher and choose 'Edit App'": {
     "Right-click an app in the launcher and choose 'Edit App'": ""
   },
@@ -8201,6 +8577,12 @@
   "Rounded": {
     "Rounded": ""
   },
+  "Rounded fit": {
+    "Rounded fit": ""
+  },
+  "Rounded screen corners": {
+    "Rounded screen corners": ""
+  },
   "Rounded square": {
     "Rounded square": ""
   },
@@ -8230,6 +8612,12 @@
   },
   "Rules (%1)": {
     "Rules (%1)": "ルール（%1）"
+  },
+  "Rules are locked": {
+    "Rules are locked": ""
+  },
+  "Rules are unlocked": {
+    "Rules are unlocked": ""
   },
   "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": {
     "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": "コンポジター設定内に見つかったルールです。ここでは読み取り専用です。編集可能なコピーを作るには DMS に変換を使ってください。"
@@ -8420,11 +8808,17 @@
   "Score": {
     "Score": "スコア"
   },
+  "Screen / Pinned": {
+    "Screen / Pinned": ""
+  },
   "Screen sharing": {
     "Screen sharing": "画面共有"
   },
   "Screen time": {
     "Screen time": ""
+  },
+  "Screen time & limits": {
+    "Screen time & limits": ""
   },
   "Screen time and app limits": {
     "Screen time and app limits": ""
@@ -8450,11 +8844,20 @@
   "Scroll capture interval": {
     "Scroll capture interval": ""
   },
+  "Scroll in the empty space next to the island and satellite widgets": {
+    "Scroll in the empty space next to the island and satellite widgets": ""
+  },
+  "Scroll in the gap between the bar and the display edge": {
+    "Scroll in the gap between the bar and the display edge": ""
+  },
   "Scroll lyrics": {
     "Scroll lyrics": ""
   },
   "Scroll method": {
     "Scroll method": ""
+  },
+  "Scroll on empty strip": {
+    "Scroll on empty strip": ""
   },
   "Scroll shadows": {
     "Scroll shadows": ""
@@ -8482,6 +8885,9 @@
   },
   "Search applications...": {
     "Search applications...": "アプリケーションを検索..."
+  },
+  "Search city or time zone...": {
+    "Search city or time zone...": ""
   },
   "Search devices...": {
     "Search devices...": "デバイスを検索..."
@@ -8513,14 +8919,14 @@
   "Search widgets...": {
     "Search widgets...": "ウィジェットを検索..."
   },
+  "Search window rules...": {
+    "Search window rules...": ""
+  },
   "Second factor (AND)": {
     "Second factor (AND)": ""
   },
   "Secondary": {
     "Secondary": "セカンダリー"
-  },
-  "Secondary Container": {
-    "Secondary Container": "セカンダリコンテナ"
   },
   "Section dividers": {
     "Section dividers": ""
@@ -8579,9 +8985,6 @@
   "Select Custom Theme": {
     "Select Custom Theme": "カスタムテーマを選んでください"
   },
-  "Select Dock Launcher Logo": {
-    "Select Dock Launcher Logo": "Dock ランチャーロゴを選択"
-  },
   "Select Dot Icon": {
     "Select Dot Icon": ""
   },
@@ -8633,6 +9036,9 @@
   "Selected image file not found.": {
     "Selected image file not found.": "選択した画像ファイルが見つかりませんでした。"
   },
+  "Semi-transparent fullscreen windows show what is behind them": {
+    "Semi-transparent fullscreen windows show what is behind them": ""
+  },
   "Sends the playing artist and album name to Apple": {
     "Sends the playing artist and album name to Apple": ""
   },
@@ -8657,9 +9063,6 @@
   "Separate light and dark": {
     "Separate light and dark": ""
   },
-  "Separate light and dark themes": {
-    "Separate light and dark themes": ""
-  },
   "Separate per display": {
     "Separate per display": ""
   },
@@ -8681,6 +9084,9 @@
   "Service": {
     "Service": ""
   },
+  "Service or port, action and source": {
+    "Service or port, action and source": ""
+  },
   "Session": {
     "Session": ""
   },
@@ -8689,6 +9095,9 @@
   },
   "Session switching requires loginctl/elogind": {
     "Session switching requires loginctl/elogind": ""
+  },
+  "Set as default": {
+    "Set as default": ""
   },
   "Set by activity": {
     "Set by activity": ""
@@ -8704,9 +9113,6 @@
   },
   "Set custom names for your audio output devices": {
     "Set custom names for your audio output devices": "音声出力デバイスにカスタム名を設定"
-  },
-  "Set limit": {
-    "Set limit": ""
   },
   "Set notification rules": {
     "Set notification rules": "通知ルールを設定"
@@ -8744,8 +9150,11 @@
   "Setup": {
     "Setup": "セットアップ"
   },
-  "Shaded icons": {
-    "Shaded icons": ""
+  "Shaded": {
+    "Shaded": ""
+  },
+  "Shaded + highlight": {
+    "Shaded + highlight": ""
   },
   "Shadow": {
     "Shadow": ""
@@ -8795,6 +9204,24 @@
   "Short": {
     "Short": ""
   },
+  "Short break": {
+    "Short break": ""
+  },
+  "Short break duration": {
+    "Short break duration": ""
+  },
+  "Short break in %1": {
+    "Short break in %1": ""
+  },
+  "Short break interval": {
+    "Short break interval": ""
+  },
+  "Short breaks before long break": {
+    "Short breaks before long break": ""
+  },
+  "Short name": {
+    "Short name": ""
+  },
   "Shortcut": {
     "Shortcut": ""
   },
@@ -8834,9 +9261,6 @@
   "Show Edit widgets in app context menu": {
     "Show Edit widgets in app context menu": ""
   },
-  "Show I/O": {
-    "Show I/O": ""
-  },
   "Show Line Numbers": {
     "Show Line Numbers": "行番号を表示"
   },
@@ -8846,8 +9270,14 @@
   "Show Saved Items": {
     "Show Saved Items": "保存済み項目を表示"
   },
+  "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
+    "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": ""
+  },
   "Show all tags": {
     "Show all tags": ""
+  },
+  "Show all zones": {
+    "Show all zones": ""
   },
   "Show an icon and title in the island; keep the original notification in the notification center": {
     "Show an icon and title in the island; keep the original notification in the notification center": ""
@@ -8867,6 +9297,9 @@
   "Show badge": {
     "Show badge": ""
   },
+  "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": {
+    "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": ""
+  },
   "Show charge rate": {
     "Show charge rate": ""
   },
@@ -8884,6 +9317,9 @@
   },
   "Show discharge rate": {
     "Show discharge rate": ""
+  },
+  "Show empty workspaces": {
+    "Show empty workspaces": ""
   },
   "Show every author": {
     "Show every author": ""
@@ -8918,9 +9354,6 @@
   "Show icon": {
     "Show icon": ""
   },
-  "Show in GB": {
-    "Show in GB": "GB で表示"
-  },
   "Show in bar": {
     "Show in bar": ""
   },
@@ -8945,6 +9378,9 @@
   "Show mount path": {
     "Show mount path": "マウントパスを表示"
   },
+  "Show name": {
+    "Show name": ""
+  },
   "Show notification": {
     "Show notification": ""
   },
@@ -8962,6 +9398,9 @@
   },
   "Show on overview only": {
     "Show on overview only": ""
+  },
+  "Show on/off indicators": {
+    "Show on/off indicators": ""
   },
   "Show package source badges": {
     "Show package source badges": ""
@@ -9005,14 +9444,8 @@
   "Show suspend": {
     "Show suspend": ""
   },
-  "Show swap": {
-    "Show swap": ""
-  },
   "Show switch user": {
     "Show switch user": ""
-  },
-  "Show temperature": {
-    "Show temperature": ""
   },
   "Show the battery briefly when power is connected or removed": {
     "Show the battery briefly when power is connected or removed": ""
@@ -9020,8 +9453,8 @@
   "Show the text being composed inside the app instead of the candidate window": {
     "Show the text being composed inside the app instead of the candidate window": ""
   },
-  "Show trend": {
-    "Show trend": ""
+  "Show time zone": {
+    "Show time zone": ""
   },
   "Show upgrade in a window": {
     "Show upgrade in a window": ""
@@ -9061,6 +9494,12 @@
   },
   "Shows only windows from the dock's own display": {
     "Shows only windows from the dock's own display": ""
+  },
+  "Shows the Skip button on break reminders": {
+    "Shows the Skip button on break reminders": ""
+  },
+  "Shows the Snooze button on break reminders": {
+    "Shows the Snooze button on break reminders": ""
   },
   "Shows the dashboard tab bar instead of the sheet handle": {
     "Shows the dashboard tab bar instead of the sheet handle": ""
@@ -9113,6 +9552,9 @@
   "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": {
     "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": "起動後、サインアウトするまで greeter のパスワードを省略します。ロック画面の解除は変わりません。同期後、次回再起動から有効です。"
   },
+  "Skipped": {
+    "Skipped": ""
+  },
   "Slanted": {
     "Slanted": ""
   },
@@ -9143,6 +9585,12 @@
   "Smart split": {
     "Smart split": ""
   },
+  "Smart suppression": {
+    "Smart suppression": ""
+  },
+  "Smart suppression, sound and media": {
+    "Smart suppression, sound and media": ""
+  },
   "Smartcard Authentication": {
     "Smartcard Authentication": "スマートカード認証"
   },
@@ -9154,6 +9602,12 @@
   },
   "Snap": {
     "Snap": "スナップ"
+  },
+  "Snooze": {
+    "Snooze": ""
+  },
+  "Snoozed": {
+    "Snoozed": ""
   },
   "Snow": {
     "Snow": "雪"
@@ -9197,11 +9651,17 @@
   "Sound & media": {
     "Sound & media": ""
   },
+  "Sound alerts": {
+    "Sound alerts": ""
+  },
   "Sound theme": {
     "Sound theme": ""
   },
   "Sounds": {
     "Sounds": "サウンド"
+  },
+  "Source (optional)": {
+    "Source (optional)": ""
   },
   "Source color": {
     "Source color": ""
@@ -9278,6 +9738,9 @@
   "Spring": {
     "Spring": ""
   },
+  "Spring and ripple effects are disabled while Reduce motion is enabled.": {
+    "Spring and ripple effects are disabled while Reduce motion is enabled.": ""
+  },
   "Spring damping": {
     "Spring damping": ""
   },
@@ -9304,6 +9767,9 @@
   },
   "Stacked": {
     "Stacked": "スタック"
+  },
+  "Stamp": {
+    "Stamp": ""
   },
   "Standard": {
     "Standard": "標準"
@@ -9343,6 +9809,15 @@
   },
   "State": {
     "State": "状態"
+  },
+  "Statistics": {
+    "Statistics": ""
+  },
+  "Statistics & testing": {
+    "Statistics & testing": ""
+  },
+  "Status, zones and rules": {
+    "Status, zones and rules": ""
   },
   "Stay awake with the lid closed": {
     "Stay awake with the lid closed": ""
@@ -9385,6 +9860,9 @@
   },
   "Storage": {
     "Storage": ""
+  },
+  "Strength": {
+    "Strength": ""
   },
   "Stretch": {
     "Stretch": "引き伸ばし"
@@ -9431,6 +9909,9 @@
   "Sun": {
     "Sun": ""
   },
+  "Sunny": {
+    "Sunny": ""
+  },
   "Sunrise": {
     "Sunrise": "日の出"
   },
@@ -9443,23 +9924,17 @@
   "Suppress duplicates": {
     "Suppress duplicates": ""
   },
+  "Suppress during meetings": {
+    "Suppress during meetings": ""
+  },
   "Suppress events": {
     "Suppress events": ""
   },
-  "Surface": {
-    "Surface": "表面"
+  "Suppress in fullscreen": {
+    "Suppress in fullscreen": ""
   },
   "Surface Border Color": {
     "Surface Border Color": ""
-  },
-  "Surface Container": {
-    "Surface Container": "Surface コンテナ"
-  },
-  "Surface High": {
-    "Surface High": "Surface High"
-  },
-  "Surface Highest": {
-    "Surface Highest": "Surface Highest"
   },
   "Surface Text": {
     "Surface Text": "Surface テキスト"
@@ -9514,6 +9989,12 @@
   },
   "Switches to power saver at the low battery threshold": {
     "Switches to power saver at the low battery threshold": ""
+  },
+  "Switches workspaces": {
+    "Switches workspaces": ""
+  },
+  "Switches workspaces (reversed)": {
+    "Switches workspaces (reversed)": ""
   },
   "Switching to the current workspace returns to the previous one": {
     "Switching to the current workspace returns to the previous one": ""
@@ -9677,9 +10158,6 @@
   "Terminal fallback failed. Install one of the supported terminal emulators or run '%1' manually.": {
     "Terminal fallback failed. Install one of the supported terminal emulators or run '%1' manually.": ""
   },
-  "Terminal fallback opened. Complete authentication there; it will close automatically when done.": {
-    "Terminal fallback opened. Complete authentication there; it will close automatically when done.": ""
-  },
   "Terminal opened. Complete authentication there; it will close automatically when done.": {
     "Terminal opened. Complete authentication there; it will close automatically when done.": ""
   },
@@ -9692,8 +10170,8 @@
   "Tertiary": {
     "Tertiary": "ターシャリ"
   },
-  "Tertiary Container": {
-    "Tertiary Container": "ターシャリコンテナ"
+  "Test alert sound": {
+    "Test alert sound": ""
   },
   "Test connection": {
     "Test connection": ""
@@ -9703,6 +10181,9 @@
   },
   "Test page sent to printer": {
     "Test page sent to printer": "テストページをプリンターに送信しました"
+  },
+  "Testing & preview": {
+    "Testing & preview": ""
   },
   "Testing...": {
     "Testing...": "テスト中..."
@@ -9736,6 +10217,9 @@
   },
   "The Island takes its place on this bar": {
     "The Island takes its place on this bar": ""
+  },
+  "The Wi-Fi adapter could not start access point mode.": {
+    "The Wi-Fi adapter could not start access point mode.": ""
   },
   "The arrow points in the direction the wind is blowing. The label shows where it comes from.": {
     "The arrow points in the direction the wind is blowing. The label shows where it comes from.": ""
@@ -9828,7 +10312,7 @@
     "Theme extracted to: %1": ""
   },
   "Theme worker failed (%1)": {
-    "Theme worker failed (%1)": "テーマワーカーが失敗しました（1%）"
+    "Theme worker failed (%1)": "テーマワーカーが失敗しました（%1）"
   },
   "Theme worker failed to start": {
     "Theme worker failed to start": ""
@@ -9836,8 +10320,8 @@
   "Theme, light and dark, matugen": {
     "Theme, light and dark, matugen": ""
   },
-  "Themed app icons": {
-    "Themed app icons": ""
+  "Themed": {
+    "Themed": ""
   },
   "Themes": {
     "Themes": "テーマ"
@@ -9899,8 +10383,11 @@
   "This system was not started in UEFI mode": {
     "This system was not started in UEFI mode": ""
   },
-  "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": {
-    "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": "このウィジェットはGPUの省電力状態を防ぎ、ノートパソコンのバッテリー寿命に大きな影響を与える可能性があります。ハイブリッドグラフィックス搭載のノートパソコンでの使用は推奨されません。"
+  "This theme comes in %1 px": {
+    "This theme comes in %1 px": ""
+  },
+  "This week": {
+    "This week": ""
   },
   "This will delete all unpinned entries. %1 pinned entries will be kept.": {
     "This will delete all unpinned entries. %1 pinned entries will be kept.": "固定されていない項目をすべて削除します。固定済みの %1 件は保持されます。"
@@ -9913,6 +10400,9 @@
   },
   "This will permanently remove this saved clipboard item. This action cannot be undone.": {
     "This will permanently remove this saved clipboard item. This action cannot be undone.": "この保存済みクリップボード項目を完全に削除します。この操作は元に戻せません。"
+  },
+  "This zone is managed by another program, so its rules can't be edited here.": {
+    "This zone is managed by another program, so its rules can't be edited here.": ""
   },
   "Threads": {
     "Threads": ""
@@ -9935,6 +10425,12 @@
   "Tile color": {
     "Tile color": ""
   },
+  "Tile finish": {
+    "Tile finish": ""
+  },
+  "Tile style": {
+    "Tile style": ""
+  },
   "Tiled": {
     "Tiled": "タイル化"
   },
@@ -9952,9 +10448,6 @@
   },
   "Time": {
     "Time": "時刻"
-  },
-  "Time & weather": {
-    "Time & weather": ""
   },
   "Time and date": {
     "Time and date": ""
@@ -9976,6 +10469,9 @@
   },
   "Tint strength": {
     "Tint strength": ""
+  },
+  "Tinted": {
+    "Tinted": ""
   },
   "Tinted cards and badges across the shell": {
     "Tinted cards and badges across the shell": ""
@@ -10034,6 +10530,9 @@
   "Toggle Launcher": {
     "Toggle Launcher": ""
   },
+  "Toggle Mute": {
+    "Toggle Mute": ""
+  },
   "Toggle Settings": {
     "Toggle Settings": ""
   },
@@ -10048,6 +10547,9 @@
   },
   "Toggling...": {
     "Toggling...": "切り替え中..."
+  },
+  "Tonal": {
+    "Tonal": ""
   },
   "Tonal Spot": {
     "Tonal Spot": "Tonal Spot"
@@ -10073,14 +10575,11 @@
   "Tools": {
     "Tools": "ツール"
   },
-  "Tooltip": {
-    "Tooltip": ""
+  "Tooltip time zones": {
+    "Tooltip time zones": ""
   },
   "Top": {
     "Top": "トップ"
-  },
-  "Top (Default)": {
-    "Top (Default)": "上（既定）"
   },
   "Top Center": {
     "Top Center": "上中央"
@@ -10127,6 +10626,9 @@
   "Transparent": {
     "Transparent": ""
   },
+  "Transparent fullscreen backdrop": {
+    "Transparent fullscreen backdrop": ""
+  },
   "Trash": {
     "Trash": "ゴミ箱"
   },
@@ -10163,8 +10665,14 @@
   "Trust": {
     "Trust": "信頼"
   },
+  "Trust this network?": {
+    "Trust this network?": ""
+  },
   "Try a different search": {
     "Try a different search": "別の検索を試してください"
+  },
+  "Turn off a widget to use the bar scroll action over it": {
+    "Turn off a widget to use the bar scroll action over it": ""
   },
   "Turn off displays after": {
     "Turn off displays after": ""
@@ -10274,8 +10782,8 @@
   "Unlock": {
     "Unlock": ""
   },
-  "Unlocking...": {
-    "Unlocking...": ""
+  "Unlock to view and change rules.": {
+    "Unlock to view and change rules.": ""
   },
   "Unmute": {
     "Unmute": "ミュート解除"
@@ -10331,6 +10839,9 @@
   "Up %1": {
     "Up %1": ""
   },
+  "Up to 17 letters, digits, dashes or underscores": {
+    "Up to 17 letters, digits, dashes or underscores": ""
+  },
   "Up to date": {
     "Up to date": "最新です"
   },
@@ -10363,12 +10874,6 @@
   },
   "Updates, clipboard, %1": {
     "Updates, clipboard, %1": ""
-  },
-  "Updating %1...": {
-    "Updating %1...": ""
-  },
-  "Updating plugins...": {
-    "Updating plugins...": ""
   },
   "Updating...": {
     "Updating...": ""
@@ -10553,6 +11058,9 @@
   "VPN status and quick connect": {
     "VPN status and quick connect": "VPNステータスとクイック接続"
   },
+  "VR headset (DRM lease)": {
+    "VR headset (DRM lease)": ""
+  },
   "VRAM": {
     "VRAM": ""
   },
@@ -10634,6 +11142,9 @@
   "Virtual": {
     "Virtual": ""
   },
+  "Virtual machines": {
+    "Virtual machines": ""
+  },
   "Virtualization": {
     "Virtualization": ""
   },
@@ -10651,6 +11162,9 @@
   },
   "Visualizer, album art, excluded players": {
     "Visualizer, album art, excluded players": ""
+  },
+  "Vivid": {
+    "Vivid": ""
   },
   "Volume": {
     "Volume": "音量"
@@ -10736,9 +11250,6 @@
   "Web browser": {
     "Web browser": ""
   },
-  "Week": {
-    "Week": ""
-  },
   "Weekly screen time": {
     "Weekly screen time": ""
   },
@@ -10759,9 +11270,6 @@
   },
   "When locked": {
     "When locked": "ロック時"
-  },
-  "Where the widget list sits while editing the Control Center": {
-    "Where the widget list sits while editing the Control Center": ""
   },
   "Which PAM service the lock screen uses to authenticate": {
     "Which PAM service the lock screen uses to authenticate": ""
@@ -10796,8 +11304,20 @@
   "Wi-Fi & Bluetooth": {
     "Wi-Fi & Bluetooth": ""
   },
+  "Wi-Fi QR code for %1": {
+    "Wi-Fi QR code for %1": ""
+  },
   "Wi-Fi and Ethernet connection": {
     "Wi-Fi and Ethernet connection": "Wi-Fi と Ethernet 接続"
+  },
+  "Wi-Fi disabled": {
+    "Wi-Fi disabled": ""
+  },
+  "Wi-Fi enabled": {
+    "Wi-Fi enabled": ""
+  },
+  "Wi-Fi is off": {
+    "Wi-Fi is off": ""
   },
   "Wi-Fi network": {
     "Wi-Fi network": ""
@@ -10805,8 +11325,8 @@
   "Wi-Fi not available": {
     "Wi-Fi not available": "Wi-Fi は利用できません"
   },
-  "Wi-Fi, Ethernet, VPN": {
-    "Wi-Fi, Ethernet, VPN": ""
+  "Wi-Fi, Ethernet, VPN, Firewall": {
+    "Wi-Fi, Ethernet, VPN, Firewall": ""
   },
   "Wide (BT2020)": {
     "Wide (BT2020)": "Wide (BT2020)"
@@ -10828,6 +11348,9 @@
   },
   "Widget removed": {
     "Widget removed": "ウィジェットを削除しました"
+  },
+  "Widget scroll": {
+    "Widget scroll": ""
   },
   "Widget settings": {
     "Widget settings": ""
@@ -10859,6 +11382,9 @@
   "Wind speed in m/s": {
     "Wind speed in m/s": ""
   },
+  "Window": {
+    "Window": ""
+  },
   "Window Height": {
     "Window Height": "ウィンドウの高さ"
   },
@@ -10889,8 +11415,8 @@
   "Wipe": {
     "Wipe": "ワイプ"
   },
-  "With Shelly, only Flatpak packages in the current update list can be ignored.": {
-    "With Shelly, only Flatpak packages in the current update list can be ignored.": ""
+  "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": {
+    "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": ""
   },
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": ""
@@ -10946,6 +11472,9 @@
   "Workspace switcher": {
     "Workspace switcher": ""
   },
+  "Workspaces": {
+    "Workspaces": ""
+  },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": ""
   },
@@ -10964,9 +11493,6 @@
   "Written total": {
     "Written total": ""
   },
-  "X axis": {
-    "X axis": ""
-  },
   "X-Ray": {
     "X-Ray": "X-Ray"
   },
@@ -10984,9 +11510,6 @@
   },
   "Xray options are in Compositor → Layout": {
     "Xray options are in Compositor → Layout": ""
-  },
-  "Y axis": {
-    "Y axis": ""
   },
   "Year": {
     "Year": ""
@@ -11036,6 +11559,21 @@
   "Zombie": {
     "Zombie": ""
   },
+  "Zones": {
+    "Zones": ""
+  },
+  "Zoom": {
+    "Zoom": ""
+  },
+  "Zoom in": {
+    "Zoom in": ""
+  },
+  "Zoom out": {
+    "Zoom out": ""
+  },
+  "adjective, pointer acceleration profile option, constant speed": {
+    "Flat": ""
+  },
   "adjective, printer state": {
     "Idle": ""
   },
@@ -11053,6 +11591,12 @@
   },
   "battery stat label, charge or discharge rate in watts": {
     "Power": ""
+  },
+  "break plan option, long stretches of work between breaks": {
+    "Focused": ""
+  },
+  "break plan option, short and frequent breaks": {
+    "Light": ""
   },
   "broken": {
     "broken": "壊れています"
@@ -11074,6 +11618,10 @@
   },
   "checked just now": {
     "checked just now": ""
+  },
+  "computer chassis type": {
+    "Desktop": "",
+    "Tablet": ""
   },
   "copy link": {
     "copy link": ""
@@ -11132,8 +11680,20 @@
   "fcitx5 input methods, keybinds, behavior": {
     "fcitx5 input methods, keybinds, behavior": ""
   },
+  "fcitx5 is not running": {
+    "fcitx5 is not running": ""
+  },
   "featured": {
     "featured": "おすすめ"
+  },
+  "firewalld and ufw are both running. They can override each other, so disable one of them.": {
+    "firewalld and ufw are both running. They can override each other, so disable one of them.": ""
+  },
+  "firewalld is not running, so no rules apply. Start it with: %1": {
+    "firewalld is not running, so no rules apply. Start it with: %1": ""
+  },
+  "font weight, thinner than regular": {
+    "Light": ""
   },
   "greetd is not using the DMS greeter yet.": {
     "greetd is not using the DMS greeter yet.": ""
@@ -11143,6 +11703,9 @@
   },
   "last seen %1": {
     "last seen %1": "最終確認 %1"
+  },
+  "launcher settings section title, noun": {
+    "Search": ""
   },
   "leave empty for default": {
     "leave empty for default": "既定値を使うには空のままにしてください"
@@ -11201,6 +11764,15 @@
   "noun, overflow button position before the first widget": {
     "Start": ""
   },
+  "noun, settings card title for idle timeout settings": {
+    "Idle": ""
+  },
+  "noun, start time of a schedule or event": {
+    "Start": ""
+  },
+  "noun, window rule editor group of keyboard focus options": {
+    "Focus": ""
+  },
   "now": {
     "now": "今"
   },
@@ -11234,6 +11806,9 @@
   "reviewed": {
     "reviewed": ""
   },
+  "screenshot draw tool, select and move annotations": {
+    "Select": ""
+  },
   "session %1": {
     "session %1": "セッション %1"
   },
@@ -11254,6 +11829,9 @@
   },
   "tmux, zellij, and herdr sessions": {
     "tmux, zellij, and herdr sessions": ""
+  },
+  "ufw is inactive, so saved rules do not apply. Turn it on with: %1": {
+    "ufw is inactive, so saved rules do not apply. Turn it on with: %1": ""
   },
   "unmaintained": {
     "unmaintained": "メンテナンス停止"

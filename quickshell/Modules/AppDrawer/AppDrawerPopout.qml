@@ -45,7 +45,7 @@ DPopout {
     popupHeight: 640
     triggerWidth: 40
     positioning: ""
-    contentHandlesKeys: contentLoader.item?.launcherContent?.editMode ?? false
+    contentHandlesKeys: true
 
     onBackgroundClicked: {
         if (contentLoader.item?.launcherContent?.editMode) {
@@ -53,6 +53,15 @@ DPopout {
             return;
         }
         close();
+    }
+
+    function focusInitial() {
+        const lc = contentLoader.item?.launcherContent;
+        if (!lc?.searchField || !shouldBeVisible)
+            return;
+        if (lc.editMode || lc.activeContextMenu?.openState || (transientSurfaceTracker?.active ?? false))
+            return;
+        lc.searchField.forceActiveFocus();
     }
 
     onOpened: {
@@ -65,10 +74,8 @@ DPopout {
         _pendingMode = "";
         _pendingQuery = "";
 
-        if (lc.searchField) {
+        if (lc.searchField)
             lc.searchField.text = query;
-            lc.searchField.forceActiveFocus();
-        }
         if (lc.controller) {
             lc.controller.explicitQuerySession = !!query;
             lc.controller.searchMode = mode;
@@ -129,7 +136,13 @@ DPopout {
                     transientSurfaceTracker: appDrawerPopout.transientSurfaceTracker
                 }
 
+                Keys.onPressed: event => launcherContent.activeContextMenu.handleKey(event)
+
                 Keys.onEscapePressed: event => {
+                    if (launcherContent.activeContextMenu.openState) {
+                        launcherContent.activeContextMenu.hide();
+                        return;
+                    }
                     if (launcherContent.editMode) {
                         launcherContent.closeEditMode();
                         event.accepted = true;

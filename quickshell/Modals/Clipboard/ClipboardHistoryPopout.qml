@@ -24,17 +24,6 @@ DPopout {
 
     function show() {
         open();
-
-        Qt.callLater(function () {
-            if (contentLoader.item) {
-                contentLoader.item.activeTab = activeTab;
-                contentLoader.item.resetState();
-            }
-            if (contentLoader.item?.searchField) {
-                contentLoader.item.searchField.text = "";
-                contentLoader.item.searchField.forceActiveFocus();
-            }
-        });
     }
 
     function releaseTextInputFocus() {
@@ -60,6 +49,16 @@ DPopout {
     shouldBeVisible: false
     contentHandlesKeys: true
 
+    function focusInitial() {
+        const history = contentLoader.item;
+        const searchField = history?.searchField;
+        if (searchField?.enabled) {
+            searchField.forceActiveFocus();
+            return;
+        }
+        history?.forceActiveFocus();
+    }
+
     onBackgroundClicked: hide()
 
     onShouldBeVisibleChanged: {
@@ -67,25 +66,19 @@ DPopout {
             releaseTextInputFocus();
             return;
         }
-        if (clipboardAvailable) {
-            if (Theme.isConnectedEffect) {
-                Qt.callLater(() => {
-                    if (root.shouldBeVisible) {
-                        ClipboardService.refresh();
-                    }
-                });
-            } else {
-                ClipboardService.refresh();
-            }
-        }
         Qt.callLater(function () {
+            if (!root.shouldBeVisible) {
+                return;
+            }
             if (contentLoader.item) {
                 contentLoader.item.activeTab = activeTab;
                 contentLoader.item.resetState();
             }
+            if (root.clipboardAvailable) {
+                ClipboardService.refresh();
+            }
             if (contentLoader.item?.searchField) {
                 contentLoader.item.searchField.text = "";
-                contentLoader.item.searchField.forceActiveFocus();
             }
         });
     }
@@ -112,13 +105,10 @@ DPopout {
             }
             root.customKeyboardFocus = null;
             Qt.callLater(function () {
-                if (!root.shouldBeVisible || !root.contentLoader.item) {
+                if (!root.shouldBeVisible) {
                     return;
                 }
-                root.contentLoader.item.forceActiveFocus();
-                if (root.contentLoader.item.searchField) {
-                    root.contentLoader.item.searchField.forceActiveFocus();
-                }
+                root.focusInitial();
             });
         }
         Connections {

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
@@ -58,7 +59,10 @@ Column {
             }
 
             Repeater {
-                model: SettingsData.dockConfigs
+                model: ScriptModel {
+                    values: SettingsData.dockConfigs
+                    objectProp: "id"
+                }
 
                 delegate: SettingsInstanceRow {
                     required property var modelData
@@ -66,6 +70,7 @@ Column {
                     title: modelData.name
                     summary: dock.summaryFor(modelData)
                     selected: dock.selectedDockId === modelData.id
+                    selectable: SettingsData.dockConfigs.length > 1
                     checked: modelData.enabled
                     deletable: SettingsData.dockConfigs.length > 1
                     onClicked: dock.selectedDockId = modelData.id
@@ -91,18 +96,24 @@ Column {
             SettingsRow {
                 title: I18n.tr("Name")
                 subtitle: root.editingDockId ? "" : dock.config?.name ?? ""
+                clickable: root.editingDockId === ""
+                onClicked: {
+                    root.renameDraft = dock.config.name;
+                    root.editingDockId = dock.selectedDockId;
+                }
 
+                DIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.editingDockId === ""
+                    name: "edit"
+                    size: Theme.iconSize
+                    color: Theme.surfaceVariantText
+                }
                 DActionButton {
-                    iconName: root.editingDockId ? "check" : "edit"
-                    Accessible.name: root.editingDockId ? I18n.tr("Save") : I18n.tr("Rename")
-                    onClicked: {
-                        if (root.editingDockId) {
-                            root.finishRename(root.renameDraft);
-                            return;
-                        }
-                        root.renameDraft = dock.config.name;
-                        root.editingDockId = dock.selectedDockId;
-                    }
+                    visible: root.editingDockId !== ""
+                    iconName: "check"
+                    Accessible.name: I18n.tr("Save")
+                    onClicked: root.finishRename(root.renameDraft)
                 }
                 DActionButton {
                     visible: root.editingDockId !== ""

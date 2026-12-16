@@ -3,11 +3,12 @@ package luaconfig
 import (
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
+
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 )
 
-var luaRequireRE = regexp.MustCompile(`(?i)\brequire\s*\(\s*["']([^"']+)["']\s*\)`)
+var luaRequireRE = lazyregexp.New(`(?i)\brequire\s*\(\s*["']([^"']+)["']\s*\)`)
 
 func ModuleToRelPath(module string) string {
 	module = strings.TrimSpace(module)
@@ -31,7 +32,7 @@ func Requires(line string) []string {
 	if strings.TrimSpace(line) == "" {
 		return nil
 	}
-	matches := luaRequireRE.FindAllStringSubmatch(line, -1)
+	matches := luaRequireRE().FindAllStringSubmatch(line, -1)
 	if len(matches) == 0 {
 		return nil
 	}

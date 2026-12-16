@@ -7,9 +7,10 @@
 .import "catalog.js" as Catalog
 .import "pages.js" as Pages
 
-var OPTION_IDS = ["diskUsage", "brightnessSlider", "idleInhibitor", "user", "battery", "quickTiles"];
+var OPTION_IDS = ["diskUsage", "brightnessSlider", "volumeSlider", "inputVolumeSlider", "idleInhibitor", "doNotDisturb", "user", "battery", "quickTiles"];
 var GROUP_ID = PanelLayout.GROUP_ID;
 var BATTERY_STYLES = ["icon", "solid", "outline", "ring", "duo"];
+var SLIDER_STYLES = ["default", "expressive"];
 var ACTION_IDS = ["settings", "lock", "power"];
 var EDIT_ID = "edit";
 var SPACER_ID = "spacer";
@@ -246,14 +247,25 @@ function placeFromGroup(widgets, index, col, row) {
     return placed;
 }
 
-function setOption(index, key, value) {
+function setOptions(index, patch) {
     const widgets = Common.SettingsData.controlCenterWidgets.slice();
     if (index < 0 || index >= widgets.length)
         return;
-    widgets[index] = Object.assign({}, widgets[index], {
+    const next = Object.assign({}, widgets[index]);
+    for (const key in patch) {
+        if (patch[key] === undefined)
+            delete next[key];
+        else
+            next[key] = patch[key];
+    }
+    widgets[index] = next;
+    Common.SettingsData.set("controlCenterWidgets", widgets);
+}
+
+function setOption(index, key, value) {
+    setOptions(index, {
         [key]: value
     });
-    Common.SettingsData.set("controlCenterWidgets", widgets);
 }
 
 function setLayout(widgets) {

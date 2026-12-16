@@ -3,6 +3,8 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Services
+import qs.DCommon.Common as DCommon
+import qs.DCommon.Widgets
 import qs.Widgets
 
 PanelWindow {
@@ -18,6 +20,10 @@ PanelWindow {
     property string layerNamespace: "dms:dock-context-menu"
     property real menuMaxWidth: 400
     property real menuMinWidth: 180
+    readonly property real menuPadding: DCommon.Style.spacingXS
+    readonly property real menuRadius: DCommon.Style.cornerRadiusL
+    // Growing from the top keeps the clicked row under the pointer.
+    property real heldY: -1
 
     property point anchorPos: Qt.point(screen ? screen.width / 2 : 0, screen ? screen.height - 100 : 0)
 
@@ -27,8 +33,19 @@ PanelWindow {
         surfaceContext = button?.dockApps?.surfaceContext ?? null;
         anchorItem = button;
         dockVisibleHeight = dockHeight || 40;
+        heldY = -1;
         visible = true;
     }
+
+    function holdPosition() {
+        heldY = menuContainer.y;
+    }
+
+    function containsScenePoint(point) {
+        return menuContainer.contains(menuContainer.mapFromItem(null, point.x, point.y));
+    }
+
+    readonly property alias menuSurface: menuContainer
 
     function close() {
         visible = false;
@@ -70,6 +87,7 @@ PanelWindow {
         }
         anchorItem = null;
         surfaceContext = null;
+        heldY = -1;
     }
 
     WindowBlur {
@@ -79,7 +97,7 @@ PanelWindow {
         blurY: menuContainer.y
         blurWidth: root.visible ? menuContainer.width : 0
         blurHeight: root.visible ? menuContainer.height : 0
-        blurRadius: Theme.windowRadius
+        blurRadius: root.menuRadius
     }
 
     WlrLayershell.namespace: root.layerNamespace
@@ -112,6 +130,10 @@ PanelWindow {
             return Math.min(root.width - width - 10, root.anchorPos.x);
         }
         y: {
+            if (root.heldY >= 0) {
+                const bottom = root.options.position === SettingsData.Position.Bottom ? root.anchorPos.y : root.height - 10;
+                return Math.max(10, Math.min(bottom - height, root.heldY));
+            }
             if (isVertical) {
                 const want = root.anchorPos.y - height / 2;
                 return Math.max(10, Math.min(root.height - height - 10, want));
@@ -121,15 +143,24 @@ PanelWindow {
             return Math.min(root.height - height - 10, root.anchorPos.y);
         }
 
-        width: Math.min(root.menuMaxWidth, Math.max(root.menuMinWidth, menuColumn.implicitWidth + Theme.spacingS * 2))
-        height: menuColumn.implicitHeight + Theme.spacingS * 2
-        color: Theme.floatingSurface
-        radius: Theme.windowRadius
-        border.color: BlurService.borderColor
-        border.width: BlurService.borderWidth
+        width: Math.min(root.menuMaxWidth, Math.max(root.menuMinWidth, menuColumn.rowsWidth + root.menuPadding * 2))
+        height: Math.min(root.height - 20, menuColumn.implicitHeight + root.menuPadding * 2)
+        color: Theme.readableSurfaceHigh
+        radius: root.menuRadius
+        border.color: BlurService.standaloneBorderColor
+        border.width: BlurService.standaloneBorderWidth
 
         opacity: root.visible ? 1 : 0
         visible: opacity > 0
+
+        Behavior on height {
+            enabled: root.heldY >= 0
+            NumberAnimation {
+                duration: Theme.reduceMotion ? 0 : Theme.expressiveDurations.expressiveDefaultSpatial
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
+            }
+        }
 
         Behavior on opacity {
             NumberAnimation {
@@ -139,24 +170,32 @@ PanelWindow {
             }
         }
 
-        Rectangle {
+        ElevationShadow {
             anchors.fill: parent
-            anchors.topMargin: 4
-            anchors.leftMargin: 2
-            anchors.rightMargin: -2
-            anchors.bottomMargin: -4
-            radius: parent.radius
-            color: Qt.rgba(0, 0, 0, 0.15)
             z: -1
+            level: Theme.elevationLevel2
+            targetRadius: parent.radius
+            targetColor: "transparent"
+            shadowEnabled: Theme.elevationEnabled
         }
 
-        Column {
-            id: menuColumn
-            width: parent.width - Theme.spacingS * 2
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            anchors.topMargin: Theme.spacingS
-            spacing: 1
+        DFlickable {
+            id: menuFlickable
+            anchors.fill: parent
+            anchors.margins: root.menuPadding
+            clip: true
+            contentWidth: width
+            contentHeight: menuColumn.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            interactive: contentHeight > height + 0.5
+
+            DMenuRows {
+                id: menuColumn
+                width: menuFlickable.width
+                inset: root.menuPadding
+                outerRadius: Math.max(0, root.menuRadius - inset)
+                innerRadius: Math.min(DCommon.Style.cornerRadiusS, outerRadius)
+            }
         }
     }
 

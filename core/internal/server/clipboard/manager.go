@@ -1234,7 +1234,9 @@ func (m *Manager) historyFiles() map[string]bool {
 		if err != nil {
 			continue
 		}
-		files[m.EntryToFile(entry)] = true
+		for _, path := range m.EntryToFiles(entry) {
+			files[path] = true
+		}
 	}
 	return files
 }
@@ -2096,13 +2098,24 @@ func (m *Manager) GetPinnedCount() int {
 	return count
 }
 
-func (m *Manager) CopyFile(ctx context.Context, filePath string) error {
+// CopyFile puts files on the clipboard. A cut offers the real paths, since a
+// portal path would turn a same-disk move into a FUSE copy and delete.
+func (m *Manager) CopyFile(ctx context.Context, filePaths []string, cut bool) error {
 	if !m.canTakeSelection() {
 		return errSelectionUnavailable
 	}
-	fileInfo, err := os.Stat(filePath)
-	if err != nil {
-		return fmt.Errorf("file not found: %w", err)
+	if len(filePaths) == 0 {
+		return errors.New("no files to copy")
+	}
+	var firstInfo os.FileInfo
+	for i, filePath := range filePaths {
+		fileInfo, err := os.Stat(filePath)
+		if err != nil {
+			return fmt.Errorf("file not found: %w", err)
+		}
+		if i == 0 {
+			firstInfo = fileInfo
+		}
 	}
 
 	cfg := m.getConfig()
@@ -2111,23 +2124,40 @@ func (m *Manager) CopyFile(ctx context.Context, filePath string) error {
 	// paste target read the file itself, and the image probe size-guards
 	// internally.
 	var fileData []byte
-	if !fileInfo.IsDir() && fileInfo.Size() <= cfg.MaxEntrySize {
-		fileData, err = os.ReadFile(filePath)
+	if len(filePaths) == 1 && !firstInfo.IsDir() && firstInfo.Size() <= cfg.MaxEntrySize {
+		var err error
+		fileData, err = os.ReadFile(filePaths[0])
 		if err != nil {
 			return fmt.Errorf("read file: %w", err)
 		}
 	}
 
-	exportedPath, err := m.ExportFileForFlatpak(filePath)
-	if err != nil {
-		exportedPath = filePath
+	exportedPaths := filePaths
+	if !cut {
+		exportedPaths = make([]string, len(filePaths))
+		apps := getInstalledFlatpaks()
+		for i, filePath := range filePaths {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			exportedPath, err := m.ExportFileForFlatpak(filePath, apps)
+			if err != nil {
+				exportedPath = filePath
+			}
+			exportedPaths[i] = exportedPath
+		}
+	}
+	uris := make([]string, len(filePaths))
+	for i, filePath := range filePaths {
+		uris[i] = encodeFileURI(filePath)
 	}
 
-	if err := m.takeSelection(ctx, clipboardstore.FileOffers(exportedPath, filePath, fileData)); err != nil {
+	if err := m.takeSelection(ctx, clipboardstore.FileOffers(exportedPaths, filePaths, fileData, cut)); err != nil {
 		return err
 	}
 
-	if imgData, imgMime, ok := m.tryReadImageFromURI([]byte(encodeFileURI(filePath))); ok {
+	entryData := []byte(strings.Join(uris, "\r\n") + "\r\n")
+	if imgData, imgMime, ok := m.tryReadImageFromURI(entryData); ok {
 		entry := Entry{
 			Data:      imgData,
 			MimeType:  imgMime,
@@ -2140,14 +2170,17 @@ func (m *Manager) CopyFile(ctx context.Context, filePath string) error {
 			log.Errorf("Failed to store file entry: %v", err)
 		}
 	} else {
-		entryData := []byte(encodeFileURI(filePath) + "\r\n")
+		preview := fmt.Sprintf("[[ %d files ]]", len(filePaths))
+		if len(filePaths) == 1 {
+			preview = fmt.Sprintf("[[ file %s ]]", filepath.Base(filePaths[0]))
+		}
 		entry := Entry{
 			Data:      entryData,
 			MimeType:  "text/uri-list",
 			Size:      len(entryData),
 			Timestamp: time.Now(),
 			IsImage:   false,
-			Preview:   fmt.Sprintf("[[ file %s ]]", filepath.Base(filePath)),
+			Preview:   preview,
 		}
 		if err := m.storeEntry(entry); err != nil {
 			log.Errorf("Failed to store file entry: %v", err)
@@ -2159,16 +2192,21 @@ func (m *Manager) CopyFile(ctx context.Context, filePath string) error {
 	return nil
 }
 
-func (m *Manager) EntryToFile(entry *Entry) string {
+func (m *Manager) EntryToFiles(entry *Entry) []string {
 	if entry.MimeType != "text/uri-list" {
-		return ""
+		return nil
 	}
-	firstLine, _, _ := strings.Cut(strings.TrimSpace(string(entry.Data)), "\n")
-	uri := strings.TrimSpace(firstLine)
-	if !strings.HasPrefix(uri, "file://") {
-		return ""
+	var paths []string
+	for line := range strings.Lines(string(entry.Data)) {
+		uri := strings.TrimSpace(line)
+		if !strings.HasPrefix(uri, "file://") {
+			continue
+		}
+		if path := pathFromFileURI(uri); path != "" {
+			paths = append(paths, path)
+		}
 	}
-	return pathFromFileURI(uri)
+	return paths
 }
 
 // A uri-list is served as plain paths because browsers treat any uri-list
@@ -2214,7 +2252,7 @@ func (m *Manager) dbusConnForFlatpak() (*dbus.Conn, error) {
 	return conn, nil
 }
 
-func (m *Manager) ExportFileForFlatpak(filePath string) (string, error) {
+func (m *Manager) ExportFileForFlatpak(filePath string, apps []string) (string, error) {
 	if _, err := os.Stat(filePath); err != nil {
 		return "", fmt.Errorf("file not found: %w", err)
 	}
@@ -2257,7 +2295,7 @@ func (m *Manager) ExportFileForFlatpak(filePath string) (string, error) {
 
 	docId := docIds[0]
 
-	for _, app := range getInstalledFlatpaks() {
+	for _, app := range apps {
 		_ = portal.Call(
 			"org.freedesktop.portal.Documents.GrantPermissions",
 			0,

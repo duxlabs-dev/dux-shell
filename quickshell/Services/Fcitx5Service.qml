@@ -13,24 +13,26 @@ Singleton {
 
     // No D-Bus event to check for IME changes, so use the system tray item to check
     readonly property var fcitxItem: findItem(SystemTray.items.values)
+    readonly property bool capable: DMSService.isConnected && (DMSService.capabilities?.includes("fcitx5") ?? false)
     readonly property bool available: fcitxItem !== null
+    readonly property bool configurable: capable && (DMSService.capabilities?.includes("fcitx5.running") ?? false)
     property string currentIM: ""
     readonly property string currentIMLabel: displayName(fcitxItem ? fcitxItem.tooltipTitle : "", currentIM)
+    readonly property string currentIMShort: shortName(currentIM)
     readonly property string trayIdentity: trayIdentityOf(fcitxItem)
-    readonly property bool editable: available && DMSService.isConnected && DMSService.capabilities.includes("fcitx5")
 
     onTrayIdentityChanged: {
-        if (active && editable)
+        if (active && configurable)
             resolveTimer.restart();
     }
 
-    onEditableChanged: {
-        if (active && editable)
+    onConfigurableChanged: {
+        if (active && configurable)
             resolveTimer.restart();
     }
 
     onActiveChanged: {
-        if (active && editable)
+        if (active && configurable)
             resolveTimer.restart();
     }
 
@@ -57,6 +59,12 @@ Singleton {
             return rawName;
         const separator = title.lastIndexOf(" - ");
         return separator > 0 ? title.slice(separator + 3) : title;
+    }
+
+    // "keyboard-us-intl" -> "us-intl"; non-keyboard IMs keep their name
+    function shortName(rawName) {
+        const name = String(rawName ?? "");
+        return name.startsWith("keyboard-") ? name.slice(9) : name;
     }
 
     function request(method, params, callback, quiet) {
@@ -86,7 +94,7 @@ Singleton {
     }
 
     function resolve() {
-        if (!active || !editable)
+        if (!active || !configurable)
             return;
         request("currentIM", {}, (result, error) => {
             const name = String(result?.name ?? "").trim();

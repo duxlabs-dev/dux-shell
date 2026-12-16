@@ -15,14 +15,24 @@ Flow {
     property real aspectRatio: Art.designWidth / Art.designHeight
     readonly property var profiles: SessionData.materialWallpaperProfiles
     readonly property var options: Art.profiles(profiles)
-    readonly property int columns: Math.max(1, Math.min(options.length + 1, Math.floor(width / SettingsMetrics.previewTileMinWidth)))
-    readonly property real tileWidth: (width - spacing * (columns - 1)) / columns
-    readonly property real tileHeight: (tileWidth - Theme.spacingS * 2) / aspectRatio + labelMetrics.height + Theme.spacingM * 2
+    // One row of unlabeled tiles sized for viewWidth, for a horizontal scroller.
+    property bool strip: false
+    property real viewWidth: parent?.width ?? 0
+    property int stripColumns: Math.max(2, Math.min(SettingsMetrics.wallpaperStripColumns, Math.floor(viewWidth / SettingsMetrics.wallpaperStripTileMinWidth)))
+    property bool showImport: true
+    readonly property bool showRestore: strip && Art.hiddenBuiltins(profiles).length > 0
+    readonly property int columns: strip ? stripColumns : Math.max(1, Math.min(tileCount, Math.floor(width / SettingsMetrics.previewTileMinWidth)))
+    readonly property real tileWidth: ((strip ? viewWidth : width) - spacing * (columns - 1)) / columns
+    readonly property real tileHeight: strip ? Math.round(tileWidth / aspectRatio) : (tileWidth - Theme.spacingS * 2) / aspectRatio + labelMetrics.height + Theme.spacingM * 2
+    readonly property real tileRadius: strip ? Math.min(Theme.cornerRadiusXL, tileHeight / 2) : Theme.cornerRadiusM
+    readonly property int tileCount: options.length + (showImport ? 1 : 0) + (showRestore ? 1 : 0)
     signal selected(string preset)
     signal removeRequested(string preset, string label)
     signal importRequested
+    signal restoreRequested
+    signal tileFocused(real x, real width)
 
-    width: parent.width
+    width: strip ? tileCount * (tileWidth + spacing) - spacing : parent.width
     spacing: Theme.spacingS
 
     StyledTextMetrics {
@@ -42,11 +52,12 @@ Flow {
                 "preset": modelData.id,
                 "seed": root.seed
             }, root.profiles)
+            readonly property real inset: root.strip ? 0 : Theme.spacingS
             width: root.tileWidth
             height: root.tileHeight
-            radius: Theme.cornerRadiusM
-            color: selected ? Theme.selectedContainer : SettingsMetrics.controlColor
-            border.width: selected ? Theme.outlineWidthFocused : Theme.layerOutlineWidth
+            radius: root.tileRadius
+            color: root.strip ? "transparent" : selected ? Theme.primary : SettingsMetrics.controlColor
+            border.width: root.strip || selected ? 0 : Theme.layerOutlineWidth
             border.color: selected ? Theme.primary : Theme.outlineMedium
             activeFocusOnTab: true
             Accessible.role: Accessible.RadioButton
@@ -57,21 +68,34 @@ Flow {
             Keys.onReturnPressed: root.selected(modelData.id)
             Keys.onEnterPressed: root.selected(modelData.id)
             Keys.onDeletePressed: root.removeRequested(modelData.id, label)
+            onActiveFocusChanged: {
+                if (activeFocus)
+                    root.tileFocused(x, width);
+            }
 
             ClippingRectangle {
                 id: preview
-                x: Theme.spacingS
-                y: Theme.spacingS
-                width: parent.width - Theme.spacingS * 2
-                height: width / root.aspectRatio
-                radius: Theme.cornerRadiusS
+                x: tile.inset
+                y: tile.inset
+                width: parent.width - tile.inset * 2
+                height: root.strip ? parent.height : width / root.aspectRatio
+                radius: root.strip ? tile.radius : Theme.cornerRadiusS
                 color: Theme.surface
                 MaterialWallpaper {
                     anchors.fill: parent
                     composition: tile.scene
                 }
             }
+            Rectangle {
+                anchors.fill: parent
+                visible: root.strip && tile.selected
+                radius: tile.radius
+                color: "transparent"
+                border.width: Theme.outlineWidthFocused
+                border.color: Theme.primary
+            }
             StyledText {
+                visible: !root.strip
                 anchors.top: preview.bottom
                 anchors.topMargin: Theme.spacingS
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -79,7 +103,7 @@ Flow {
                 text: tile.label
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
-                color: tile.selected ? Theme.onSelectedContainer : Theme.surfaceText
+                color: tile.selected ? Theme.primaryText : Theme.surfaceText
                 font.pixelSize: Theme.fontSizeSmall
             }
             FocusRing {
@@ -100,7 +124,8 @@ Flow {
                 }
             }
             DIconButton {
-                anchors.top: preview.top
+                anchors.top: root.strip ? undefined : preview.top
+                anchors.verticalCenter: root.strip ? preview.verticalCenter : undefined
                 anchors.right: preview.right
                 anchors.margins: Theme.spacingXS
                 visible: hover.hovered || tile.activeFocus || activeFocus
@@ -112,51 +137,38 @@ Flow {
         }
     }
 
-    Rectangle {
-        id: importTile
+    SettingsActionTile {
+        visible: root.showImport
         width: root.tileWidth
         height: root.tileHeight
-        radius: Theme.cornerRadiusM
-        color: SettingsMetrics.controlColor
-        border.width: Theme.layerOutlineWidth
+        radius: root.tileRadius
+        border.width: root.strip ? 0 : Theme.layerOutlineWidth
         border.color: Theme.outlineMedium
-        activeFocusOnTab: true
-        Accessible.role: Accessible.Button
-        Accessible.name: I18n.tr("Import")
-        Accessible.onPressAction: root.importRequested()
-        Keys.onSpacePressed: root.importRequested()
-        Keys.onReturnPressed: root.importRequested()
-        Keys.onEnterPressed: root.importRequested()
+        iconName: root.strip ? "add_photo_alternate" : "add"
+        iconSize: root.strip ? Theme.iconSize : Theme.iconSizeLarge
+        iconColor: root.strip ? Theme.surfaceText : Theme.primary
+        text: I18n.tr("Import")
+        labelSize: root.strip ? Theme.fontSizeMedium : Theme.fontSizeSmall
+        onActivated: root.importRequested()
+        onActiveFocusChanged: {
+            if (activeFocus)
+                root.tileFocused(x, width);
+        }
+    }
 
-        Column {
-            anchors.centerIn: parent
-            spacing: Theme.spacingS
-            DIcon {
-                anchors.horizontalCenter: parent.horizontalCenter
-                name: "add"
-                size: Theme.iconSizeLarge
-                color: Theme.primary
-            }
-            StyledText {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: I18n.tr("Import")
-                color: Theme.surfaceText
-                font.pixelSize: Theme.fontSizeSmall
-            }
-        }
-        FocusRing {
-            id: importRing
-        }
-        StateLayer {
-            anchors.fill: parent
-            cornerRadius: importTile.radius
-            stateColor: Theme.primary
-            focused: importRing.visible
-            onClicked: {
-                importRing.pointerFocused = true;
-                importTile.forceActiveFocus(Qt.MouseFocusReason);
-                root.importRequested();
-            }
+    SettingsActionTile {
+        visible: root.showRestore
+        width: root.tileWidth
+        height: root.tileHeight
+        radius: root.tileRadius
+        iconName: "restore"
+        iconColor: Theme.surfaceText
+        text: I18n.tr("Restore")
+        labelSize: Theme.fontSizeMedium
+        onActivated: root.restoreRequested()
+        onActiveFocusChanged: {
+            if (activeFocus)
+                root.tileFocused(x, width);
         }
     }
 }

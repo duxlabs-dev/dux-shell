@@ -61,9 +61,9 @@ Item {
                     settingKey: "m3ElevationColorMode"
                     resetKeys: ["m3ElevationColorMode", "m3ElevationCustomColor"]
                     text: I18n.tr("Color")
-                    options: [I18n.tr("Default (Black)", "shadow color option"), I18n.tr("Text Color", "shadow color option"), I18n.tr("Primary", "shadow color option"), I18n.tr("Surface Variant", "shadow color option"), I18n.tr("Custom", "shadow color option")]
+                    options: [I18n.tr("Black", "shadow color option"), I18n.tr("Text Color", "shadow color option"), I18n.tr("Primary", "shadow color option"), I18n.tr("Surface Variant", "shadow color option"), I18n.tr("Custom", "shadow color option")]
                     optionColorMap: ({
-                            [I18n.tr("Default (Black)", "shadow color option")]: "#000000",
+                            [I18n.tr("Black", "shadow color option")]: "#000000",
                             [I18n.tr("Text Color", "shadow color option")]: Theme.surfaceText,
                             [I18n.tr("Primary", "shadow color option")]: Theme.primary,
                             [I18n.tr("Surface Variant", "shadow color option")]: Theme.surfaceVariant,
@@ -80,7 +80,7 @@ Item {
                         case "custom":
                             return I18n.tr("Custom", "shadow color option");
                         default:
-                            return I18n.tr("Default (Black)", "shadow color option");
+                            return I18n.tr("Black", "shadow color option");
                         }
                     }
                     onValueChanged: value => {
@@ -123,7 +123,7 @@ Item {
                     tags: ["elevation", "shadow", "direction", "light", "advanced", "m3"]
                     settingKey: "m3ElevationLightDirection"
                     text: I18n.tr("Light direction")
-                    options: [I18n.tr("Auto (Bar-aware)", "shadow direction option"), I18n.tr("Top (Default)", "shadow direction option"), I18n.tr("Top Left", "shadow direction option"), I18n.tr("Top Right", "shadow direction option"), I18n.tr("Bottom", "shadow direction option")]
+                    options: [I18n.tr("Auto (Bar-aware)", "shadow direction option"), I18n.tr("Top", "shadow direction option"), I18n.tr("Top Left", "shadow direction option"), I18n.tr("Top Right", "shadow direction option"), I18n.tr("Bottom", "shadow direction option")]
                     currentValue: {
                         switch (SettingsData.m3ElevationLightDirection) {
                         case "autoBar":
@@ -135,7 +135,7 @@ Item {
                         case "bottom":
                             return I18n.tr("Bottom", "shadow direction option");
                         default:
-                            return I18n.tr("Top (Default)", "shadow direction option");
+                            return I18n.tr("Top", "shadow direction option");
                         }
                     }
                     onValueChanged: value => {
@@ -284,7 +284,7 @@ Item {
                     settingKey: "barShadowDirectionSource"
                     resetStore: bar
                     resetKeys: ["shadowDirectionMode"]
-                    options: [I18n.tr("Inherit Global (Default)", "bar shadow direction source option"), I18n.tr("Auto (Bar-aware)", "bar shadow direction source option"), I18n.tr("Manual", "bar shadow direction source option")]
+                    options: [I18n.tr("Inherit Global", "bar shadow direction source option"), I18n.tr("Auto (Bar-aware)", "bar shadow direction source option"), I18n.tr("Manual", "bar shadow direction source option")]
                     currentValue: {
                         switch (shadowCard.directionSource) {
                         case "autoBar":
@@ -292,7 +292,7 @@ Item {
                         case "manual":
                             return I18n.tr("Manual", "bar shadow direction source option");
                         default:
-                            return I18n.tr("Inherit Global (Default)", "bar shadow direction source option");
+                            return I18n.tr("Inherit Global", "bar shadow direction source option");
                         }
                     }
                     onValueChanged: value => {
@@ -359,7 +359,7 @@ Item {
                     options: [
                         {
                             "value": "default",
-                            "label": I18n.tr("Default (Black)"),
+                            "label": I18n.tr("Black", "shadow color option"),
                             "previewColor": "#000000"
                         },
                         {

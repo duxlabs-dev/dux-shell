@@ -40,9 +40,16 @@ test("an old profile is migrated once and the input is left alone", () => {
     assert.equal(profiles.migrate(migrated, SV, SSV), null);
 });
 
+test("a profile saved with the time_weather group keeps its clock and weather values", () => {
+    const saved = { groups: ["cursor", "time_weather"], settings: { clockFormat: "24h", useFahrenheit: true } };
+    const groups = profiles.renamed(saved.groups);
+    assert.deepEqual(plain(groups), ["cursor", "date_time", "weather"]);
+    assert.deepEqual(plain(profiles.scoped({ ...saved, groups }).settings), saved.settings);
+});
+
 test("scoped drops values whose JSON kind differs from the spec default", () => {
     const profile = {
-        groups: ["bar", "cursor", "fonts_motion", "time_weather", "dark_mode", "dock"],
+        groups: ["bar", "cursor", "fonts_motion", "date_time", "dark_mode", "dock"],
         settings: { barConfigs: {}, cursorSettings: [], fontFamily: 3, fontScale: "2", showSeconds: "yes", clockFormat: "24h" },
         session: { isLightMode: 1, dockPins: { dock: [] } }
     };

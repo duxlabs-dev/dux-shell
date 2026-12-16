@@ -38,6 +38,7 @@ type ostreeDeployment struct {
 	Version   string `json:"version"`
 	Timestamp int64  `json:"timestamp"`
 	Booted    bool   `json:"booted"`
+	Staged    bool   `json:"staged"`
 }
 
 type ostreeCached struct {
@@ -45,6 +46,8 @@ type ostreeCached struct {
 	Version   string `json:"version"`
 	Timestamp int64  `json:"timestamp"`
 	Checksum  string `json:"checksum"`
+	// Set when the update is already deployed and waits for a reboot
+	Deployment string `json:"deployment"`
 }
 
 func ostreeBooted(ctx context.Context) bool {
@@ -92,6 +95,16 @@ func parseRpmOstreeStatus(statusOut []byte) ([]Package, error) {
 	}
 	if from == s.CachedUpdate.Version {
 		return nil, nil
+	}
+	// Already staged: rpm-ostree marks it with the deployment right after an upgrade,
+	// but `upgrade --check` rewrites it without the mark, so match the version too.
+	if s.CachedUpdate.Deployment != "" {
+		return nil, nil
+	}
+	for _, d := range s.Deployments {
+		if d.Staged && d.Version == s.CachedUpdate.Version {
+			return nil, nil
+		}
 	}
 
 	name := s.CachedUpdate.Origin

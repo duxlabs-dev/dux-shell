@@ -278,7 +278,7 @@ function modsFromEvent(mods) {
 function formatToken(mods, key) {
     return (mods.length ? mods.join("+") + "+" : "") + key;
 }
-
+// qmlformat off
 const QT_MODIFIER_NAMES = {
     16777248: "Shift",
     16777249: "Ctrl",
@@ -287,6 +287,7 @@ const QT_MODIFIER_NAMES = {
     16777299: "Super",
     16777300: "Super"
 };
+// qmlformat on
 const CAPTURE_MODIFIER_ORDER = ["Super", "Alt", "Ctrl", "Shift"];
 
 function modifierFromQtKey(qtKey) {
@@ -389,6 +390,18 @@ const MODIFIER_KEYSYMS = {
     "super_r": "super"
 };
 
+// niri reads a bare name that is no keysym as XF86<name>; these bare names are keysyms of their own.
+const KEYSYMS_WITH_XF86_TWIN = ["break", "clear", "q", "select"];
+
+function stripXf86Prefix(trigger) {
+    if (!trigger.startsWith("xf86"))
+        return trigger;
+    const bare = trigger.slice(4);
+    if (!bare || KEYSYMS_WITH_XF86_TWIN.includes(bare))
+        return trigger;
+    return bare;
+}
+
 // Mirrors core normalizeNiriBindKey, so Shift+Alt equals Alt+Shift.
 function normalizeKeyCombo(keyCombo, modKey, modSymbol) {
     if (!keyCombo)
@@ -404,7 +417,7 @@ function normalizeKeyCombo(keyCombo, modKey, modSymbol) {
     }
     const parts = combo.split("+").map(part => part.trim());
     if (!trigger)
-        trigger = parts.pop();
+        trigger = stripXf86Prefix(parts.pop());
 
     const mods = new Set();
     const unknown = [];
@@ -694,6 +707,13 @@ const WIN_MODIFIERS = {
 
 const KEY_GLYPH_MAP_MAC = Object.assign({}, KEY_GLYPH_MAP_COMMON, MAC_MODIFIERS);
 const KEY_GLYPH_MAP_WIN = Object.assign({}, KEY_GLYPH_MAP_COMMON, WIN_MODIFIERS);
+
+function comboKeys(combo) {
+    const text = String(combo || "");
+    const endsWithPlusKey = text === "+" || text.endsWith("++");
+    const keys = (endsWithPlusKey ? text.slice(0, -1) : text).split("+").filter(key => key !== "");
+    return endsWithPlusKey ? keys.concat("+") : keys;
+}
 
 function formatKeyTokens(keyString, modKey, modSymbol, style) {
     if (!keyString)

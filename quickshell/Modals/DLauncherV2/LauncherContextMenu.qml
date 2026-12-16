@@ -3,6 +3,8 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import "ControllerUtils.js" as Utils
+import "LiveSections.js" as Live
+import "../../Common/settings/AppFolders.js" as AppFolders
 
 DContextMenu {
     id: root
@@ -21,7 +23,7 @@ DContextMenu {
             return item?.id || coreAppData?.builtInPluginId || "";
         return desktopEntry?.id || desktopEntry?.execString || "";
     }
-    readonly property bool isPinned: !!appId && SessionData.getDockPins(pinDockId).includes(appId)
+    readonly property bool isPinned: SessionData.isDockAppPinned(pinDockId, appId)
     readonly property bool isRegularApp: item?.type === "app" && !item.isCore && desktopEntry
     readonly property bool isFlatpakApp: isRegularApp && (item?.source === "flatpak" || !!item?.flatpakId || Utils.classifyAppSource(desktopEntry) === "flatpak")
     readonly property string flatpakAppId: item?.flatpakId || (isFlatpakApp ? Utils.extractFlatpakAppId(desktopEntry) : "")
@@ -29,6 +31,7 @@ DContextMenu {
     readonly property bool isFolderItem: item?.type === "folder"
 
     property var pendingAfterHide: null
+    property bool foldersExpanded: false
 
     signal editAppRequested(var app)
 
@@ -38,6 +41,9 @@ DContextMenu {
     menuItems: {
         if (isFolderItem)
             return folderMenuItems();
+
+        if (item?.type === "live_section")
+            return liveSectionMenuItems();
 
         if (isPluginItem)
             return getPluginContextMenuActions().map(act => ({
@@ -125,6 +131,7 @@ DContextMenu {
     }
 
     onRenderActiveChanged: {
+        foldersExpanded = false;
         if (renderActive)
             return;
         if (parentHandler)
@@ -141,7 +148,7 @@ DContextMenu {
     function hasContextMenuActions(spotlightItem) {
         if (!spotlightItem)
             return false;
-        if (spotlightItem.type === "app" || spotlightItem.type === "folder")
+        if (spotlightItem.type === "app" || spotlightItem.type === "folder" || spotlightItem.type === "live_section")
             return true;
         if (spotlightItem.type === "plugin" && spotlightItem.pluginId) {
             const instance = PluginService.pluginInstances[spotlightItem.pluginId];
@@ -162,20 +169,49 @@ DContextMenu {
                     action: removeFromFolder
                 }];
 
-        const items = [{
+        return [
+            {
                 type: "item",
                 icon: "create_new_folder",
                 text: I18n.tr("Create folder"),
                 action: createFolder
-            }];
-        for (const folder of SessionData.launcherFolders.slice(0, 6))
-            items.push({
+            }
+        ].concat(AppFolders.addToFolderEntries(SessionData.launcherFolders, {
+            header: I18n.tr("Add to folder"),
+            label: folder => I18n.tr("Add to %1").arg(folder.name),
+            indent: Theme.spacingS,
+            expanded: root.foldersExpanded,
+            toggle: () => root.foldersExpanded = !root.foldersExpanded,
+            add: folder => root.addToFolder(folder.id)
+        }));
+    }
+
+    // Hidden sections are not shown, so any section header offers to show them again
+    function liveSectionMenuItems() {
+        const section = item.data;
+        const set = (patch, id = Live.pluginOf(section.id)) => ({[id]: patch});
+        const entry = (icon, text, patches) => ({
                 type: "item",
-                icon: "folder",
-                text: I18n.tr("Add to %1").arg(folder.name),
-                action: () => addToFolder(folder.id)
+                icon: icon,
+                text: text,
+                action: () => controller.patchLiveSections(patches)
             });
-        return items;
+        const settings = SettingsData.launcherSectionSettings ?? {};
+        const ids = Object.keys(PluginService.availablePlugins).filter(id => PluginService.availablePlugins[id].launcherSection);
+        const show = id => entry("visibility", I18n.tr("Show %1", "launcher live section menu, %1 is a hidden section's plugin name").arg(controller.getPluginMetadata(id).name), set({mode: undefined}, id));
+        const hidden = ids.filter(id => controller.liveSections && settings[id]?.mode === "hidden").map(show);
+        if (!Live.isLive(section.id) || section.when === "hidden")
+            return hidden;
+        const items = [
+            entry("visibility_off", I18n.tr("Hide", "launcher live section menu"), set({mode: "hidden"})),
+            entry(section.when === "empty" ? "check_box" : "check_box_outline_blank", I18n.tr("Only with empty search", "launcher live section menu"), set({mode: section.when === "empty" ? "shown" : "empty"}))
+        ];
+        for (const [step, icon, text] of [[-1, "arrow_upward", I18n.tr("Move up", "launcher live section menu")], [1, "arrow_downward", I18n.tr("Move down", "launcher live section menu")]]) {
+            const orders = Live.move(controller.sections, section.id, step, ids, settings);
+            if (orders)
+                items.push(entry(icon, text, orders));
+        }
+        return items.concat(hidden);
     }
 
     function folderMenuItems() {
@@ -218,6 +254,8 @@ DContextMenu {
         if (!spotlightItem?.data)
             return;
         item = spotlightItem;
+        if (!menuItems.length)
+            return;
 
         const modal = parentHandler?.parentModal ?? null;
         const screenRef = modal?.effectiveScreen ?? parentHandler?.Window?.window?.screen ?? searchField?.Window?.window?.screen ?? null;
@@ -255,10 +293,9 @@ DContextMenu {
     function togglePin() {
         if (!appId || !SettingsData.getDockConfig(pinDockId))
             return;
-        const pins = SessionData.getDockPins(pinDockId);
         if (!isPinned)
             SettingsData.ensureDockApps(pinDockId);
-        SessionData.setDockPins(pinDockId, isPinned ? pins.filter(id => id !== appId) : pins.concat([appId]));
+        SessionData.setDockAppPinned(pinDockId, appId, !isPinned);
         hide();
     }
 

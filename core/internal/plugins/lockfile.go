@@ -7,18 +7,19 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/spf13/afero"
 )
 
 const pluginLockfileVersion = 1
 
-var gitCommitPattern = regexp.MustCompile(`^[0-9a-fA-F]{40}$`)
+var gitCommitPattern = lazyregexp.New(`^[0-9a-fA-F]{40}$`)
 
-var scpLikeRepoPattern = regexp.MustCompile(`^[^@:/\s]+@[^@:/\s]+:\S+$`)
+var scpLikeRepoPattern = lazyregexp.New(`^[^@:/\s]+@[^@:/\s]+:\S+$`)
 
 type PluginLockfile struct {
 	LockfileVersion int                     `json:"lockfileVersion"`
@@ -115,7 +116,7 @@ func (lock PluginLockfile) Validate() error {
 
 	repoCommits := make(map[string]string)
 	for id, plugin := range lock.Plugins {
-		if !isSafePluginPathComponent(id) {
+		if !utils.IsSafePathComponent(id) {
 			return fmt.Errorf("invalid locked plugin id: %q", id)
 		}
 		if strings.TrimSpace(plugin.Repo) == "" {
@@ -124,7 +125,7 @@ func (lock PluginLockfile) Validate() error {
 		if err := validatePluginRepo(plugin.Repo); err != nil {
 			return fmt.Errorf("locked plugin %q: %w", id, err)
 		}
-		if !gitCommitPattern.MatchString(plugin.Commit) {
+		if !gitCommitPattern().MatchString(plugin.Commit) {
 			return fmt.Errorf("locked plugin %q has invalid commit %q", id, plugin.Commit)
 		}
 		if err := validatePluginRepoPath(plugin.Path); err != nil {
@@ -141,7 +142,7 @@ func (lock PluginLockfile) Validate() error {
 func validatePluginRepo(repo string) error {
 	parsed, err := url.Parse(repo)
 	if err != nil {
-		if scpLikeRepoPattern.MatchString(repo) {
+		if scpLikeRepoPattern().MatchString(repo) {
 			return nil
 		}
 		return fmt.Errorf("invalid repository URL %q", repo)

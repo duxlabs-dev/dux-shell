@@ -98,15 +98,15 @@ func secretRemovalsFromPatch(patch SettingsPatch) secretRemovals {
 	return r
 }
 
-// NM keeps stored secrets only when an update carries none, so they are merged in.
+// UpdateConnectionProfile edits a profile in place. NM keeps stored secrets only when an update carries none, so they are merged in.
 // persist=false keeps the profile in whatever storage it already lives in.
-func updateConnectionSettings(obj dbus.BusObject, persist bool, mutate func(nmSettings) error) error {
-	return updateConnectionSettingsRemoving(obj, persist, secretRemovals{}, mutate)
+func UpdateConnectionProfile(obj dbus.BusObject, persist bool, mutate func(nmSettings) error) error {
+	return updateConnectionProfileRemoving(obj, persist, secretRemovals{}, mutate)
 }
 
-// updateConnectionSettingsRemoving is updateConnectionSettings, except the
+// updateConnectionProfileRemoving is UpdateConnectionProfile, except the
 // nested secrets in removed are not merged back, so they are deleted.
-func updateConnectionSettingsRemoving(obj dbus.BusObject, persist bool, removed secretRemovals, mutate func(nmSettings) error) error {
+func updateConnectionProfileRemoving(obj dbus.BusObject, persist bool, removed secretRemovals, mutate func(nmSettings) error) error {
 	if obj == nil {
 		return fmt.Errorf("D-Bus connection unavailable")
 	}

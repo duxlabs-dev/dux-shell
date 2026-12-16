@@ -93,24 +93,17 @@ install -Dm644 %{_builddir}/dms-qml/assets/dev.duxlabs.shell.desktop %{buildroot
 install -Dm644 %{_builddir}/dms-qml/assets/dev.duxlabs.shell.notepad.desktop %{buildroot}%{_datadir}/applications/dev.duxlabs.shell.notepad.desktop
 install -Dm644 %{_builddir}/dms-qml/assets/dev.duxlabs.shell.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
 
-install -dm755 %{buildroot}%{_datadir}/quickshell/dms
-cp -r %{_builddir}/dms-qml/* %{buildroot}%{_datadir}/quickshell/dms/
+# Polkit rule for automatic timezone; releases cut before it was added lack the file
+install -d %{buildroot}%{_datadir}/polkit-1/rules.d
+printf '%%s\n' '%%dir %{_datadir}/polkit-1' '%%dir %{_datadir}/polkit-1/rules.d' > polkit.files
+if [ -f %{_builddir}/dms-qml/assets/polkit/dev.duxlabs.shell.rules ]; then
+  install -Dm644 %{_builddir}/dms-qml/assets/polkit/dev.duxlabs.shell.rules %{buildroot}%{_datadir}/polkit-1/rules.d/dev.duxlabs.shell.rules
+  echo "%{_datadir}/polkit-1/rules.d/dev.duxlabs.shell.rules" >> polkit.files
+fi
 
-rm -rf %{buildroot}%{_datadir}/quickshell/dms/.git*
-rm -f %{buildroot}%{_datadir}/quickshell/dms/.gitignore
-rm -rf %{buildroot}%{_datadir}/quickshell/dms/.github
-rm -rf %{buildroot}%{_datadir}/quickshell/dms/distro
-
-echo "%{version}" > %{buildroot}%{_datadir}/quickshell/dms/VERSION
-
-%posttrans
-# Signal running DMS instances to reload
-pkill -USR1 -x dms >/dev/null 2>&1 || :
-
-%files
+%files -f polkit.files
 %license LICENSE
 %doc README.md CONTRIBUTING.md
-%{_datadir}/quickshell/dms/
 %{_userunitdir}/dms.service
 %{_datadir}/applications/dms-open.desktop
 %{_datadir}/applications/dev.duxlabs.shell.desktop

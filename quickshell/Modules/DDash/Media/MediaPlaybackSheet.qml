@@ -4,6 +4,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
+import qs.Widgets
 import qs.Modules.DDash
 import qs.Modules.Settings.Widgets
 import "../../../DCommon/Common/FocusNavigation.js" as FocusNavigation
@@ -304,14 +305,22 @@ FocusScope {
 
                         required property var modelData
                         readonly property bool isPinned: !!modelData?.identity && MprisController.pinnedIdentity === modelData.identity
+                        readonly property string dbusAppId: modelData?.dbusName ? String(modelData.dbusName).replace(/^org\.mpris\.MediaPlayer2\./, "").replace(/\.instance.*$/, "") : ""
+                        readonly property string appId: modelData?.desktopEntry || dbusAppId || modelData?.identity || ""
 
-                        iconName: "music_note"
                         title: modelData?.identity ?? ""
                         subtitle: [modelData?.trackTitle, modelData?.trackArtist].filter(Boolean).join(" · ")
                         active: modelData === root.player.activePlayer
                         onClicked: MprisController.setActivePlayer(modelData)
                         Keys.onTabPressed: root.cycleFocus(false)
                         Keys.onBacktabPressed: root.cycleFocus(true)
+
+                        leading: AppIcon {
+                            appId: playerRow.appId
+                            iconSize: Theme.iconSize
+                            fallbackIconName: "music_note"
+                            fallbackIconColor: playerRow.iconColor
+                        }
 
                         focusTargets: (clickable ? [playerRow] : []).concat(pinButton)
 

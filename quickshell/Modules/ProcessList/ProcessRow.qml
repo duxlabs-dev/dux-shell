@@ -2,7 +2,6 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
-import Quickshell.Widgets
 import "ProcessColumns.js" as ProcessColumns
 import "../../Services/ProcessSort.js" as ProcessSort
 
@@ -31,13 +30,9 @@ DListItem {
     signal expansionSettled
 
     readonly property real leadWidth: ProcessListMetrics.expanderWidth + (member ? ProcessListMetrics.appIconSize : 0) + ProcessListMetrics.appIconSize + Theme.spacingS
-    readonly property real cellsWidth: columns.reduce((sum, id) => sum + cellWidth(id) + Theme.spacingXS, 0)
+    readonly property real cellsWidth: columns.reduce((sum, id) => sum + ProcessListMetrics.columnWidth(id) + Theme.spacingXS, 0)
     readonly property bool paused: ProcessActions.isPaused(process)
     readonly property real nameWidth: Math.max(0, cells.width - leadWidth - Theme.spacingXS - cellsWidth - (paused ? Theme.iconSizeSmall + cells.spacing : 0))
-
-    function cellWidth(id) {
-        return Theme.fontSizeSmall * (ProcessColumns.COLUMNS.find(c => c.id === id)?.width ?? 6);
-    }
 
     listView: null
     color: surfaceColor
@@ -70,7 +65,7 @@ DListItem {
         details.keepAlive = true;
         Qt.callLater(details.release);
     }
-    Accessible.name: paused ? command + ", " + I18n.tr("Paused", "process state: stopped by the user") : command
+    Accessible.name: paused ? nameText.text + ", " + I18n.tr("Paused", "process state: stopped by the user") : nameText.text
     Accessible.description: fullCommand
 
     Rectangle {
@@ -113,32 +108,12 @@ DListItem {
             width: root.leadWidth
             height: root.rowHeight
 
-            IconImage {
-                id: appIcon
+            ProcessAppIcon {
                 anchors.right: parent.right
                 anchors.rightMargin: Theme.spacingS
                 anchors.verticalCenter: parent.verticalCenter
-                width: ProcessListMetrics.appIconSize
-                height: width
-                source: ProcessListMetrics.appIcon(root.process, root.appEntry)
-                smooth: true
-                asynchronous: true
-                visible: status === Image.Ready
-            }
-
-            Rectangle {
-                anchors.fill: appIcon
-                visible: !appIcon.visible
-                radius: Theme.cornerRadiusXS
-                color: Theme.chipSurfaceNested
-
-                StyledText {
-                    anchors.centerIn: parent
-                    text: root.command.charAt(0).toUpperCase()
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Theme.fontWeightMedium
-                    color: Theme.surfaceVariantText
-                }
+                process: root.process
+                appEntry: root.appEntry
             }
         }
 
@@ -180,7 +155,7 @@ DListItem {
                 readonly property bool waiting: absent && DgopService.unlockLoading
                 readonly property bool zero: !cell.absent && ProcessSort.rawValue(cell.modelData, root.process ?? ({})) === 0
 
-                width: root.cellWidth(modelData)
+                width: ProcessListMetrics.columnWidth(modelData)
                 height: root.rowHeight
                 rightPadding: Theme.spacingS
                 verticalAlignment: Text.AlignVCenter
@@ -214,8 +189,7 @@ DListItem {
                     cursorShape: Qt.PointingHandCursor
                     onContainsMouseChanged: {
                         if (containsMouse) {
-                            const reason = ProcessColumns.absentReason(cell.modelData, root.process);
-                            rowTip.text = reason === "unmonitored" ? I18n.tr("Monitoring off", "GPU monitoring is turned off in settings") : reason === "unknown" ? I18n.tr("Unknown", "process network rate that could not be measured") : I18n.tr("Not readable without privileges", "process value that needs root access to read");
+                            rowTip.text = ProcessListMetrics.absentTip(cell.modelData, root.process);
                             rowTip.target = cell;
                             rowTip.hoverArea = absentArea;
                         } else if (rowTip.hoverArea === absentArea) {

@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 )
 
@@ -129,8 +129,8 @@ func findI2CAdapter(path string) string {
 var sysfsReliableDrivers = []string{"i915", "xe", "amdgpu", "radeon", "nouveau"}
 
 var (
-	drmConnectorPattern = regexp.MustCompile(`^card[0-9]+-`)
-	i2cBusPattern       = regexp.MustCompile(`^i2c-([0-9]+)$`)
+	drmConnectorPattern = lazyregexp.New(`^card[0-9]+-`)
+	i2cBusPattern       = lazyregexp.New(`^i2c-([0-9]+)$`)
 )
 
 type ddcBusVerdict int
@@ -188,7 +188,7 @@ func drmConnectorsByBusIn(root string) map[int]string {
 	}
 	for _, entry := range entries {
 		name := entry.Name()
-		if !drmConnectorPattern.MatchString(name) {
+		if !drmConnectorPattern().MatchString(name) {
 			continue
 		}
 		for _, busno := range drmConnectorBuses(name, filepath.Join(root, name)) {
@@ -220,7 +220,7 @@ func i2cSubdirBus(dir string) (int, bool) {
 		return 0, false
 	}
 	for _, entry := range entries {
-		match := i2cBusPattern.FindStringSubmatch(entry.Name())
+		match := i2cBusPattern().FindStringSubmatch(entry.Name())
 		if match == nil {
 			continue
 		}

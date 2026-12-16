@@ -8,14 +8,14 @@ import (
 	"testing"
 	"time"
 
+	tsapi "github.com/duxlabs-dev/dux-go/tailscale"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"tailscale.com/ipn/ipnstate"
 )
 
 // blockingWatch is a watchFn that blocks until the context is cancelled, used
 // by tests that exercise direct manager calls rather than the watch loop.
-func blockingWatch(ctx context.Context, mask watchOpt) (ipnBusWatcher, error) {
+func blockingWatch(ctx context.Context, mask tsapi.NotifyWatchOpt) (ipnBusWatcher, error) {
 	<-ctx.Done()
 	return nil, ctx.Err()
 }
@@ -39,24 +39,24 @@ func newMockWatcher(ctx context.Context, events int, err error) *mockWatcher {
 	}
 }
 
-func (w *mockWatcher) Next() (busNotify, error) {
+func (w *mockWatcher) Next() (tsapi.Notify, error) {
 	w.mu.Lock()
 	if w.events > 0 {
 		w.events--
 		w.mu.Unlock()
-		return busNotify{}, nil
+		return tsapi.Notify{}, nil
 	}
 	if w.err != nil {
 		err := w.err
 		w.mu.Unlock()
-		return busNotify{}, err
+		return tsapi.Notify{}, err
 	}
 	w.mu.Unlock()
 	select {
 	case <-w.done:
-		return busNotify{}, fmt.Errorf("watcher closed")
+		return tsapi.Notify{}, fmt.Errorf("watcher closed")
 	case <-w.ctx.Done():
-		return busNotify{}, w.ctx.Err()
+		return tsapi.Notify{}, w.ctx.Err()
 	}
 }
 
@@ -72,8 +72,8 @@ func (w *mockWatcher) Close() error {
 
 // mockClient implements tailscaleClient for testing.
 type mockClient struct {
-	watchFn         func(ctx context.Context, mask watchOpt) (ipnBusWatcher, error)
-	statusFn        func(ctx context.Context) (*ipnstate.Status, error)
+	watchFn         func(ctx context.Context, mask tsapi.NotifyWatchOpt) (ipnBusWatcher, error)
+	statusFn        func(ctx context.Context) (*tsapi.Status, error)
 	getPrefsFn      func(ctx context.Context) (*prefs, error)
 	editPrefsFn     func(ctx context.Context, mp *maskedPrefs) error
 	profileStatusFn func(ctx context.Context) (loginProfile, []loginProfile, error)
@@ -103,11 +103,11 @@ func (c *mockClient) ProfileStatus(ctx context.Context) (loginProfile, []loginPr
 }
 func (c *mockClient) CheckIPForwarding(ctx context.Context) error { return c.fwdErr }
 
-func (c *mockClient) WatchIPNBus(ctx context.Context, mask watchOpt) (ipnBusWatcher, error) {
+func (c *mockClient) WatchIPNBus(ctx context.Context, mask tsapi.NotifyWatchOpt) (ipnBusWatcher, error) {
 	return c.watchFn(ctx, mask)
 }
 
-func (c *mockClient) Status(ctx context.Context) (*ipnstate.Status, error) {
+func (c *mockClient) Status(ctx context.Context) (*tsapi.Status, error) {
 	return c.statusFn(ctx)
 }
 
@@ -125,16 +125,15 @@ func (c *mockClient) EditPrefs(ctx context.Context, mp *maskedPrefs) error {
 	return nil
 }
 
-func runningStatus() *ipnstate.Status {
-	return &ipnstate.Status{
-		Version:        "1.94.2",
-		BackendState:   "Running",
-		MagicDNSSuffix: "example.ts.net",
-		CurrentTailnet: &ipnstate.TailnetStatus{
+func runningStatus() *tsapi.Status {
+	return &tsapi.Status{
+		Version:      "1.94.2",
+		BackendState: "Running",
+		CurrentTailnet: &tsapi.TailnetStatus{
 			Name:           "user@example.com",
 			MagicDNSSuffix: "example.ts.net",
 		},
-		Self: &ipnstate.PeerStatus{
+		Self: &tsapi.PeerStatus{
 			HostName: "cachyos",
 			DNSName:  "cachyos.example.ts.net.",
 			OS:       "linux",
@@ -147,14 +146,14 @@ func TestWatchLoop_StateChange(t *testing.T) {
 	var watchCount int32
 
 	client := &mockClient{
-		watchFn: func(ctx context.Context, mask watchOpt) (ipnBusWatcher, error) {
+		watchFn: func(ctx context.Context, mask tsapi.NotifyWatchOpt) (ipnBusWatcher, error) {
 			watchCount++
 			if watchCount == 1 {
 				return newMockWatcher(ctx, 1, fmt.Errorf("done")), nil
 			}
 			return newMockWatcher(ctx, 0, nil), nil
 		},
-		statusFn: func(ctx context.Context) (*ipnstate.Status, error) {
+		statusFn: func(ctx context.Context) (*tsapi.Status, error) {
 			return runningStatus(), nil
 		},
 	}
@@ -172,10 +171,10 @@ func TestWatchLoop_CoalescesNotifies(t *testing.T) {
 	var statusCalls atomic.Int32
 
 	client := &mockClient{
-		watchFn: func(ctx context.Context, mask watchOpt) (ipnBusWatcher, error) {
+		watchFn: func(ctx context.Context, mask tsapi.NotifyWatchOpt) (ipnBusWatcher, error) {
 			return newMockWatcher(ctx, 20, nil), nil
 		},
-		statusFn: func(ctx context.Context) (*ipnstate.Status, error) {
+		statusFn: func(ctx context.Context) (*tsapi.Status, error) {
 			statusCalls.Add(1)
 			return runningStatus(), nil
 		},
@@ -196,7 +195,7 @@ func TestWatchLoop_Reconnect(t *testing.T) {
 	watchCalled := make(chan struct{}, 4)
 
 	client := &mockClient{
-		watchFn: func(ctx context.Context, mask watchOpt) (ipnBusWatcher, error) {
+		watchFn: func(ctx context.Context, mask tsapi.NotifyWatchOpt) (ipnBusWatcher, error) {
 			select {
 			case watchCalled <- struct{}{}:
 			default:
@@ -206,7 +205,7 @@ func TestWatchLoop_Reconnect(t *testing.T) {
 			}
 			return newMockWatcher(ctx, 0, nil), nil
 		},
-		statusFn: func(ctx context.Context) (*ipnstate.Status, error) {
+		statusFn: func(ctx context.Context) (*tsapi.Status, error) {
 			return runningStatus(), nil
 		},
 	}
@@ -228,11 +227,11 @@ func TestWatchLoop_BacksOffOnPersistentBusError(t *testing.T) {
 	var watchCalls atomic.Int32
 
 	client := &mockClient{
-		watchFn: func(ctx context.Context, mask watchOpt) (ipnBusWatcher, error) {
+		watchFn: func(ctx context.Context, mask tsapi.NotifyWatchOpt) (ipnBusWatcher, error) {
 			watchCalls.Add(1)
 			return newMockWatcher(ctx, 0, fmt.Errorf("json: cannot unmarshal object")), nil
 		},
-		statusFn: func(ctx context.Context) (*ipnstate.Status, error) {
+		statusFn: func(ctx context.Context) (*tsapi.Status, error) {
 			return runningStatus(), nil
 		},
 	}
@@ -251,14 +250,14 @@ func TestManager_Availability(t *testing.T) {
 	var watchAttempts atomic.Int32
 
 	client := &mockClient{
-		watchFn: func(ctx context.Context, mask watchOpt) (ipnBusWatcher, error) {
+		watchFn: func(ctx context.Context, mask tsapi.NotifyWatchOpt) (ipnBusWatcher, error) {
 			n := watchAttempts.Add(1)
 			if n == 1 {
 				return nil, fmt.Errorf("tailscaled socket not found")
 			}
 			return newMockWatcher(ctx, 0, nil), nil
 		},
-		statusFn: func(ctx context.Context) (*ipnstate.Status, error) {
+		statusFn: func(ctx context.Context) (*tsapi.Status, error) {
 			return runningStatus(), nil
 		},
 	}
@@ -291,7 +290,7 @@ func TestManager_Availability(t *testing.T) {
 func TestManager_RefreshState_MergesPrefs(t *testing.T) {
 	client := &mockClient{
 		watchFn:  blockingWatch,
-		statusFn: func(ctx context.Context) (*ipnstate.Status, error) { return runningStatus(), nil },
+		statusFn: func(ctx context.Context) (*tsapi.Status, error) { return runningStatus(), nil },
 		getPrefsFn: func(ctx context.Context) (*prefs, error) {
 			return &prefs{ExitNodeAllowLANAccess: true}, nil
 		},
@@ -309,7 +308,7 @@ func TestManager_Actions_EditPrefs(t *testing.T) {
 	var captured *maskedPrefs
 	client := &mockClient{
 		watchFn:  blockingWatch,
-		statusFn: func(ctx context.Context) (*ipnstate.Status, error) { return runningStatus(), nil },
+		statusFn: func(ctx context.Context) (*tsapi.Status, error) { return runningStatus(), nil },
 		editPrefsFn: func(ctx context.Context, mp *maskedPrefs) error {
 			captured = mp
 			return nil
@@ -348,10 +347,10 @@ func TestManager_Actions_EditPrefs(t *testing.T) {
 
 type dynamicWatcher struct {
 	ctx context.Context
-	ch  chan busNotify
+	ch  chan tsapi.Notify
 }
 
-func (w *dynamicWatcher) Next() (busNotify, error) {
+func (w *dynamicWatcher) Next() (tsapi.Notify, error) {
 	select {
 	case n, ok := <-w.ch:
 		if !ok {
@@ -359,7 +358,7 @@ func (w *dynamicWatcher) Next() (busNotify, error) {
 		}
 		return n, nil
 	case <-w.ctx.Done():
-		return busNotify{}, w.ctx.Err()
+		return tsapi.Notify{}, w.ctx.Err()
 	}
 }
 
@@ -369,13 +368,13 @@ func (w *dynamicWatcher) Close() error {
 
 func TestWatchLoop_LateNotifyRefetches(t *testing.T) {
 	var statusCalls atomic.Int32
-	notifyCh := make(chan busNotify, 1)
+	notifyCh := make(chan tsapi.Notify, 1)
 
 	client := &mockClient{
-		watchFn: func(ctx context.Context, mask watchOpt) (ipnBusWatcher, error) {
+		watchFn: func(ctx context.Context, mask tsapi.NotifyWatchOpt) (ipnBusWatcher, error) {
 			return &dynamicWatcher{ctx: ctx, ch: notifyCh}, nil
 		},
-		statusFn: func(ctx context.Context) (*ipnstate.Status, error) {
+		statusFn: func(ctx context.Context) (*tsapi.Status, error) {
 			statusCalls.Add(1)
 			return runningStatus(), nil
 		},
@@ -389,7 +388,7 @@ func TestWatchLoop_LateNotifyRefetches(t *testing.T) {
 		return statusCalls.Load() == 1
 	}, 2*time.Second, 10*time.Millisecond)
 
-	notifyCh <- busNotify{}
+	notifyCh <- tsapi.Notify{}
 
 	require.Eventually(t, func() bool {
 		return statusCalls.Load() >= 2

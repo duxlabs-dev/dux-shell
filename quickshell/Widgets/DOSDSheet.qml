@@ -185,9 +185,16 @@ Item {
                 fallbackOffset: Theme.spacingXS
                 targetRadius: root.surfaceRadius
                 targetColor: Theme.withAlpha(root.host.surfaceColor, Theme.popupTransparency)
-                borderColor: Theme.outlineVariant
-                borderWidth: 0
                 shadowEnabled: Theme.elevationEnabled && SettingsData.popoutElevationEnabled && Quickshell.env("DMS_DISABLE_LAYER") !== "true" && Quickshell.env("DMS_DISABLE_LAYER") !== "1"
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                z: 1
+                radius: root.surfaceRadius
+                color: "transparent"
+                border.color: BlurService.standaloneBorderColor
+                border.width: BlurService.standaloneBorderWidth
             }
 
             MouseArea {

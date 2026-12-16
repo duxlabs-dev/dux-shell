@@ -3,11 +3,12 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Services
+import qs.Widgets
 import qs.Modules.Plugins
 
 Scope {
     Variants {
-        model: DesktopWidgetRegistry.editing ? ShellLayout.realScreens : []
+        model: DesktopWidgetRegistry.editing || DesktopWidgetRegistry.restoring || DesktopWidgetRegistry.pendingRestores > 0 ? ShellLayout.realScreens : []
 
         PanelWindow {
             id: editorWindow
@@ -27,7 +28,7 @@ Scope {
             WlrLayershell.namespace: "dms:desktop-widget-editor"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.exclusiveZone: -1
-            WlrLayershell.keyboardFocus: PopoutManager.screenshotActive ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
+            WlrLayershell.keyboardFocus: !DesktopWidgetRegistry.editing || PopoutManager.screenshotActive ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
 
             color: "transparent"
 
@@ -53,15 +54,30 @@ Scope {
 
                 Rectangle {
                     anchors.fill: parent
+                    visible: DesktopWidgetRegistry.editing
                     color: Theme.backdropColor
                     opacity: Theme.scrimAlpha
+                }
+
+                SurfaceFrameGate {
+                    surfaceVisible: DesktopWidgetRegistry.editing
+                    onReadyChanged: {
+                        if (!ready)
+                            return;
+                        const screenName = editorWindow.screen?.name ?? "";
+                        if (screenName && !DesktopWidgetRegistry.readyEditorScreens[screenName]) {
+                            const next = Object.assign({}, DesktopWidgetRegistry.readyEditorScreens);
+                            next[screenName] = true;
+                            DesktopWidgetRegistry.readyEditorScreens = next;
+                        }
+                    }
                 }
 
                 WidgetEditLayer {
                     id: widgetLayer
                     anchors.fill: parent
                     screenName: editorWindow.screen?.name ?? ""
-                    editMode: true
+                    editMode: DesktopWidgetRegistry.editing
                     bottomInset: overlay.fabReserved
                     onOptionsRequested: instanceId => overlay.showOptions(instanceId)
                 }
@@ -69,8 +85,9 @@ Scope {
                 WidgetEditorOverlay {
                     id: overlay
                     anchors.fill: parent
+                    visible: DesktopWidgetRegistry.editing
                     editLayer: widgetLayer
-                    onFinished: DesktopWidgetRegistry.editing = false
+                    onFinished: DesktopWidgetRegistry.finishEditing()
                 }
             }
         }

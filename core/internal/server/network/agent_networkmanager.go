@@ -376,13 +376,20 @@ func (a *SecretAgent) GetSecrets(
 			samlCtx, samlCancel := context.WithTimeout(context.Background(), 5*time.Minute)
 			defer samlCancel()
 
-			authResult, err := a.backend.authenticateFortinetSAML(samlCtx, fortinetAuthTarget{
-				ConnName:       displayName,
-				ConnUUID:       connUuid,
-				ConnectionPath: string(path),
-				VpnService:     vpnSvc,
-				Data:           data,
+			owner := browserLoginOwner{UUID: connUuid, Name: displayName, ConnectionPath: path, FromAgent: true}
+			authResult, err := a.backend.runBrowserLogin(samlCtx, owner, func(ctx context.Context) (*openConnectAuthResult, error) {
+				return a.backend.authenticateFortinetSAML(ctx, fortinetAuthTarget{
+					ConnName:       displayName,
+					ConnUUID:       connUuid,
+					ConnectionPath: string(path),
+					VpnService:     vpnSvc,
+					Data:           data,
+				})
 			})
+			if errors.Is(err, errVPNBrowserLoginCancelled) {
+				log.Infof("[SecretAgent] Fortinet SAML login for %s was cancelled", connUuid)
+				return nil, dbus.NewError("org.freedesktop.NetworkManager.SecretAgent.Error.UserCanceled", nil)
+			}
 			if err != nil {
 				log.Warnf("[SecretAgent] Fortinet SAML authentication failed: %v", err)
 				return nil, dbus.MakeFailedError(fmt.Errorf("SAML authentication failed for the Fortinet gateway: %w", err))
@@ -423,7 +430,14 @@ func (a *SecretAgent) GetSecrets(
 			samlCtx, samlCancel := context.WithTimeout(context.Background(), 5*time.Minute)
 			defer samlCancel()
 
-			authResult, err := a.backend.runGlobalProtectSAMLAuth(samlCtx, gateway, protocol)
+			owner := browserLoginOwner{UUID: connUuid, Name: displayName, ConnectionPath: path, FromAgent: true}
+			authResult, err := a.backend.runBrowserLogin(samlCtx, owner, func(ctx context.Context) (*openConnectAuthResult, error) {
+				return a.backend.runGlobalProtectSAMLAuth(ctx, gateway, protocol)
+			})
+			if errors.Is(err, errVPNBrowserLoginCancelled) {
+				log.Infof("[SecretAgent] GlobalProtect SAML login for %s was cancelled", connUuid)
+				return nil, dbus.NewError("org.freedesktop.NetworkManager.SecretAgent.Error.UserCanceled", nil)
+			}
 			if err != nil {
 				log.Warnf("[SecretAgent] GlobalProtect SAML authentication failed: %v", err)
 				return nil, dbus.MakeFailedError(fmt.Errorf("GlobalProtect SAML authentication failed: %w", err))
@@ -648,6 +662,18 @@ func (a *SecretAgent) GetSecrets(
 		switch settingName {
 		case "802-11-wireless-security", "802-1x":
 			a.backend.cacheWiFiSecret(connUuid, ssid, settingName, reply.Secrets)
+			if reply.Save && connUuid != "" {
+				owned := map[string]string{}
+				for k, v := range reply.Secrets {
+					if v != "" && isAgentOwned(conn[settingName], k) {
+						owned[k] = v
+					}
+				}
+				if len(owned) > 0 {
+					// async: a keyring unlock prompt must not delay the reply to NM
+					go storeSecrets(connUuid, displayName, map[string]map[string]string{settingName: owned})
+				}
+			}
 		}
 	}
 
@@ -672,10 +698,15 @@ func (a *SecretAgent) SaveSecrets(conn map[string]nmVariantMap, path dbus.Object
 		return nil
 	}
 
+	storeSecrets(connUuid, displayName, owned)
+	return nil
+}
+
+func storeSecrets(connUuid, displayName string, owned map[string]map[string]string) {
 	sess, err := openSecretService()
 	if err != nil {
-		log.Warnf("[SecretAgent] SaveSecrets: failed to open secret service: %v", err)
-		return nil
+		log.Warnf("[SecretAgent] failed to open secret service: %v", err)
+		return
 	}
 	defer sess.close()
 
@@ -683,14 +714,12 @@ func (a *SecretAgent) SaveSecrets(conn map[string]nmVariantMap, path dbus.Object
 		for key, value := range secrets {
 			label := fmt.Sprintf("Network secret for %s/%s/%s", displayName, setting, key)
 			if err := sess.store(connUuid, setting, key, label, value); err != nil {
-				log.Warnf("[SecretAgent] SaveSecrets: failed to store %s/%s: %v", setting, key, err)
+				log.Warnf("[SecretAgent] failed to store %s/%s: %v", setting, key, err)
 				continue
 			}
-			log.Infof("[SecretAgent] SaveSecrets: stored %s/%s for %s", setting, key, connUuid)
+			log.Infof("[SecretAgent] stored %s/%s for %s", setting, key, connUuid)
 		}
 	}
-
-	return nil
 }
 
 func (a *SecretAgent) DeleteSecrets(conn map[string]nmVariantMap, path dbus.ObjectPath) *dbus.Error {
@@ -725,6 +754,9 @@ func (a *SecretAgent) CancelGetSecrets(path dbus.ObjectPath, settingName string)
 			log.Warnf("[SecretAgent] Failed to cancel prompt: %v", err)
 		}
 	}
+	if a.backend != nil {
+		a.backend.cancelBrowserLogin(func(o browserLoginOwner) bool { return o.FromAgent && o.ConnectionPath == path }, false)
+	}
 
 	return nil
 }
@@ -735,7 +767,7 @@ func (a *SecretAgent) Introspect() (string, *dbus.Error) {
 
 // save8021xIdentity persists a prompted identity into the profile.
 func save8021xIdentity(connObj dbus.BusObject, identity string) {
-	err := updateConnectionSettings(connObj, true, func(s nmSettings) error {
+	err := UpdateConnectionProfile(connObj, true, func(s nmSettings) error {
 		setSettingValue(s, "802-1x", "identity", identity)
 		return nil
 	})
@@ -762,8 +794,6 @@ func readConnUUID(conn map[string]nmVariantMap) string {
 // agentOwnedSecrets extracts secrets flagged NM_SETTING_SECRET_FLAG_AGENT_OWNED.
 // Secret properties are identified by their "<name>-flags" sibling key.
 func agentOwnedSecrets(conn map[string]nmVariantMap) map[string]map[string]string {
-	const nmSecretFlagAgentOwned = 0x1
-
 	out := make(map[string]map[string]string)
 	for _, setting := range []string{"802-11-wireless-security", "802-1x"} {
 		section, ok := conn[setting]
@@ -779,12 +809,7 @@ func agentOwnedSecrets(conn map[string]nmVariantMap) map[string]map[string]strin
 			if !ok || value == "" {
 				continue
 			}
-			flagsVariant, ok := section[key+"-flags"]
-			if !ok {
-				continue
-			}
-			flags, ok := flagsVariant.Value().(uint32)
-			if !ok || flags&nmSecretFlagAgentOwned == 0 {
+			if !isAgentOwned(section, key) {
 				continue
 			}
 			if out[setting] == nil {
@@ -794,6 +819,12 @@ func agentOwnedSecrets(conn map[string]nmVariantMap) map[string]map[string]strin
 		}
 	}
 	return out
+}
+
+func isAgentOwned(section nmVariantMap, key string) bool {
+	const nmSecretFlagAgentOwned = 0x1
+	flags, _ := section[key+"-flags"].Value().(uint32)
+	return flags&nmSecretFlagAgentOwned != 0
 }
 
 func readSSID(conn map[string]nmVariantMap) string {

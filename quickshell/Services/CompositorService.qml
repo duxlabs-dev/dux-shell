@@ -86,7 +86,7 @@ Singleton {
     signal randrDataReady
 
     property var sortedToplevels: []
-    property var hyprlandVisibleSpecialWorkspaces: ({})
+    readonly property var hyprlandVisibleSpecialWorkspaces: isHyprland ? WorkspaceModel.hyprlandVisibleSpecials(Hyprland.monitors?.values ?? []) : ({})
     // windows a toggle brought out of a pad; lost on restart
     property var _niriShownScratchpad: ({})
     // workspace id -> pad name sent to niri but not yet reported back
@@ -164,6 +164,9 @@ Singleton {
     }
     readonly property bool supportsSmartDock: isNiri || isHyprland || isMango
     readonly property bool supportsNativeOverview: isNiri
+    // sway blanks the outputs between the lock request and the lock surface, so the desktop picture would flash back in.
+    readonly property bool supportsLockEntrance: !isSway && !isScroll
+    readonly property bool supportsUnlockCurtain: isNiri || isSway || isLabwc || (isHyprland && HyprlandService.lockCurtainAnimationExempt)
     readonly property bool supportsPointerConfig: isNiri || isHyprland || isMango
     readonly property bool supportsInputConfig: isNiri || isHyprland || isMango
 
@@ -477,8 +480,10 @@ Singleton {
 
         function onRawEvent(event) {
             if (event.name === "monitoraddedv2" || event.name === "monitorremoved" || event.name === "configreloaded") {
-                if (event.name === "configreloaded")
+                if (event.name === "configreloaded") {
                     HyprlandService.refreshFollowMouse();
+                    HyprlandService.exemptLockCurtainFromAnimation();
+                }
                 root.refreshHyprlandMonitorLayout();
                 return;
             }
@@ -503,8 +508,6 @@ Singleton {
                     if (event.name === "workspace" || event.name === "workspacev2" || event.name === "focusedmon" || event.name === "focusedmonv2" || event.name === "activespecial")
                         Hyprland.refreshMonitors();
                 } catch (e) {}
-                if (event.name === "activespecial")
-                    root.updateHyprlandVisibleSpecialWorkspaces(event);
                 root.scheduleSort();
                 if (event.name === "activewindow" || event.name === "activewindowv2")
                     root.workspaceStateChanged();
@@ -522,7 +525,6 @@ Singleton {
     Component.onCompleted: {
         fetchRandrData();
         detectCompositor();
-        updateHyprlandVisibleSpecialWorkspaces(null);
         scheduleSort();
     }
 
@@ -566,75 +568,6 @@ Singleton {
         } catch (e) {
             return fallback;
         }
-    }
-
-    function _normalizeSpecialWorkspaceName(name) {
-        const raw = String(name ?? "").trim();
-        if (raw.length === 0)
-            return "";
-        if (raw === "special")
-            return "special:special";
-        return raw.startsWith("special:") ? raw : `special:${raw}`;
-    }
-
-    function _hyprlandRawEventParts(event, argumentCount) {
-        if (!event)
-            return [];
-        try {
-            const parsed = event.parse(argumentCount);
-            if (parsed && parsed.length !== undefined)
-                return parsed;
-        } catch (e) {}
-        const data = String(event.data ?? "");
-        return data.length > 0 ? data.split(",") : [];
-    }
-
-    function _specialWorkspaceNameFromMonitor(monitor) {
-        if (!monitor)
-            return "";
-        const candidates = [monitor.activeSpecialWorkspace?.name, monitor.specialWorkspace?.name, monitor.lastIpcObject?.specialWorkspace?.name, monitor.lastIpcObject?.specialWorkspace, monitor.lastIpcObject?.activeSpecialWorkspace?.name];
-        for (let i = 0; i < candidates.length; i++) {
-            const normalized = _normalizeSpecialWorkspaceName(candidates[i]);
-            if (normalized)
-                return normalized;
-        }
-        return "";
-    }
-
-    function updateHyprlandVisibleSpecialWorkspaces(event) {
-        if (!isHyprland) {
-            hyprlandVisibleSpecialWorkspaces = ({});
-            return;
-        }
-
-        const next = {};
-        try {
-            const monitors = Hyprland.monitors?.values || [];
-            for (const monitor of monitors) {
-                const monitorName = monitor?.name ?? monitor?.lastIpcObject?.name ?? "";
-                if (!monitorName)
-                    continue;
-                const specialName = _specialWorkspaceNameFromMonitor(monitor);
-                if (specialName)
-                    next[monitorName] = specialName;
-            }
-        } catch (e) {
-            log.warn("updateHyprlandVisibleSpecialWorkspaces monitor snapshot failed:", e);
-        }
-
-        if (event?.name === "activespecial") {
-            const parts = _hyprlandRawEventParts(event, 2);
-            const specialName = _normalizeSpecialWorkspaceName(parts[0]);
-            const monitorName = String(parts[1] ?? Hyprland.focusedMonitor?.name ?? Hyprland.focusedWorkspace?.monitor?.name ?? "");
-            if (monitorName) {
-                if (specialName)
-                    next[monitorName] = specialName;
-                else
-                    delete next[monitorName];
-            }
-        }
-
-        hyprlandVisibleSpecialWorkspaces = next;
     }
 
     function sortHyprlandToplevelsSafe() {
@@ -1214,16 +1147,7 @@ Singleton {
         const screenName = _screenName(screenOrName);
         if (!isHyprland || !screenName)
             return "";
-        hyprlandVisibleSpecialWorkspaces;
-        const trackedName = hyprlandVisibleSpecialWorkspaces[screenName] ?? "";
-        if (trackedName)
-            return trackedName;
-        try {
-            const monitor = Hyprland.monitors?.values?.find(m => m.name === screenName);
-            return _specialWorkspaceNameFromMonitor(monitor);
-        } catch (e) {
-            return "";
-        }
+        return hyprlandVisibleSpecialWorkspaces[screenName] ?? "";
     }
 
     // Workspace moves can land before Hyprland announces the monitor and before the Wayland
@@ -1281,8 +1205,8 @@ Singleton {
 
         const screenName = _screenName(screenOrName);
         const monitor = Hyprland.monitors.values.find(m => m.name === screenName);
-        const specialWorkspace = monitor?.lastIpcObject?.specialWorkspace?.name;
-        const workspace = specialWorkspace ? Hyprland.workspaces.values.find(w => w.name === specialWorkspace) : monitor?.activeWorkspace;
+        const specialName = hyprlandVisibleSpecialWorkspaces[screenName];
+        const workspace = specialName ? Hyprland.workspaces.values.find(w => WorkspaceModel.hyprlandSpecial(w) && WorkspaceModel.hyprlandNormalizeSpecialName(w.name) === specialName) : monitor?.activeWorkspace;
         if (!workspace)
             return false;
         return workspace.toplevels.values.some(t => t.lastIpcObject?.fullscreen === 2);
@@ -1365,7 +1289,7 @@ Singleton {
             return false;
 
         for (const hyprToplevel of Hyprland.toplevels.values) {
-            const wsName = _normalizeSpecialWorkspaceName(hyprToplevel.workspace?.name ?? hyprToplevel.lastIpcObject?.workspace?.name ?? "");
+            const wsName = WorkspaceModel.hyprlandNormalizeSpecialName(hyprToplevel.workspace?.name ?? hyprToplevel.lastIpcObject?.workspace?.name ?? "");
             if (wsName !== visibleSpecialWorkspace)
                 continue;
             if (!_hyprlandToplevelMapped(hyprToplevel))
@@ -1403,13 +1327,21 @@ Singleton {
         }
     }
 
+    function _screenActiveWindow(screenName) {
+        if (compositor !== "niri")
+            return null;
+        return WindowModel.niriScreenActiveWindow(NiriService.windows, NiriService.allWorkspaces, sortedToplevels || [], Array.from(ToplevelManager.toplevels?.values || []), screenName);
+    }
+
     function activeWindowForScreen(screenName, previous, includeLastFocused) {
         const active = ToplevelManager.activeToplevel || _fallbackActiveWindow(screenName, includeLastFocused);
         if (!active)
             return _retainedWindow(screenName, previous);
         if (!screenName || filterCurrentDisplay([active], screenName)?.length > 0)
             return active;
-        return _windowAlive(previous) ? previous : null;
+        if (previous !== active && _windowAlive(previous))
+            return previous;
+        return _screenActiveWindow(screenName);
     }
 
     function windowPid(toplevel) {
@@ -1476,8 +1408,9 @@ Singleton {
         case "mango":
             return WindowModel.mangoMaximizedOnScreen(MangoService.windows || [], MangoService.outputs[screenName], screenName);
         case "hyprland":
-        case "niri":
             return filterCurrentWorkspace(sortedToplevels, screenName).some(t => t?.maximized);
+        case "niri":
+            return WindowModel.niriMaximizedOnScreen(NiriService.windows, NiriService.allWorkspaces, filterCurrentWorkspace(sortedToplevels, screenName), screenName);
         default:
             return false;
         }
@@ -2030,7 +1963,7 @@ Singleton {
         case "niri":
             return WorkspaceModel.niriWorkspacesForScreen(_niriWorkspaceState(), screenName, followFocus, options.occupiedOnly, _workspaceRecords, options.showSpecial);
         case "hyprland":
-            return WorkspaceModel.hyprlandWorkspacesForScreen(_hyprlandWorkspaceState(), screenName, followFocus, options.occupiedOnly, options.minCount, options.showSpecial);
+            return WorkspaceModel.hyprlandWorkspacesForScreen(_hyprlandWorkspaceState(), screenName, followFocus, options.occupiedOnly, options.minCount, options.showSpecial, options.showEmpty);
         case "mango":
             {
                 const name = _followedScreen(screenName, followFocus);
@@ -2213,7 +2146,7 @@ Singleton {
             });
             return;
         case "umbriel":
-            UmbrielService.action("workspace-switch", String(record.idx), "--output", record.output);
+            UmbrielService.action("workspace-switch", "--index", String(record.idx), "--output", record.output);
             return;
         }
     }

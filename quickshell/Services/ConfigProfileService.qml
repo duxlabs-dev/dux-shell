@@ -15,6 +15,7 @@ Singleton {
     readonly property var log: Log.scoped("ConfigProfileService")
 
     readonly property string profilesDir: Paths.strip(Paths.config) + "/profiles"
+    readonly property string _snapshotFile: Paths.strip(Paths.cache) + "/config-profile-snapshot.json"
 
     property var profiles: []
     // Folder name -> { state: "ok" | "broken" | "missing", profile, text }
@@ -28,6 +29,13 @@ Singleton {
     property var _creating: ({})
     property var _deleting: ({})
     property bool _applying: false
+    // True from a request until the overlay has revealed the result (or a limit timer ended it).
+    property bool switching: false
+    readonly property bool switchHeld: Object.keys(_held).length > 0
+    property var _held: ({})
+    property var _pending: null
+    property var _queued: null
+    property string _activated: ""
     // Starts true so the first sync also compares settings changed while the shell was down.
     property bool _settingsDirty: true
     property bool _wantsDefault: false
@@ -35,6 +43,9 @@ Singleton {
     property string screenshotTargetId: ""
     property var draft: null
     property string _pendingImport: ""
+    // The active profile as it was stored when it became active.
+    property var _snapshot: null
+    property bool _snapshotRead: false
     readonly property var imageExtensions: ["jpg", "jpeg", "png", "bmp", "gif", "webp", "jxl", "avif", "heif", "exr", "svg"]
     readonly property var _groupLabels: ({
             "colors": I18n.tr("Theme"),
@@ -53,7 +64,8 @@ Singleton {
             "fonts_motion": I18n.tr("Fonts & motion"),
             "icons": I18n.tr("Icons"),
             "cursor": I18n.tr("Cursor"),
-            "time_weather": I18n.tr("Time & weather"),
+            "date_time": I18n.tr("Date & time"),
+            "weather": I18n.tr("Weather"),
             "lock_screen": I18n.tr("Lock screen"),
             "launcher": I18n.tr("Launcher"),
             "notifications": I18n.tr("Notifications"),
@@ -79,6 +91,7 @@ Singleton {
     signal liveChanged
     signal profileImported(string id)
     signal screenshotEnded(string id)
+    signal pickerToggleRequested
 
     on_WantedChanged: _start()
     Component.onCompleted: _start()
@@ -86,7 +99,9 @@ Singleton {
     onReadyChanged: {
         if (ready && _wantsDefault)
             ensureDefault();
+        _ensureSnapshot();
     }
+    onActiveProfileIdChanged: _ensureSnapshot()
 
     // The folder must exist before the model is pointed at it, or it never becomes Ready.
     function _start() {
@@ -115,6 +130,20 @@ Singleton {
             showHidden: false
             onCountChanged: root._scanFolder()
             onStatusChanged: root._scanFolder()
+        }
+    }
+
+    Loader {
+        id: snapshotLoader
+        active: root._started
+        sourceComponent: FileView {
+            path: root._snapshotFile
+            blockLoading: true
+            atomicWrites: true
+            printErrors: false
+            onLoaded: root._readSnapshot(text(), "")
+            onLoadFailed: error => root._readSnapshot(null, error === FileViewError.FileNotFound ? "" : FileViewError.toString(error))
+            onSaveFailed: error => root.log.warn("Failed to save", path, FileViewError.toString(error))
         }
     }
 
@@ -154,12 +183,28 @@ Singleton {
             root.liveChanged();
             root._scheduleSync();
         }
+
+        function onConfigProfileOrderChanged() {
+            root._refresh();
+        }
     }
 
     Timer {
         id: syncTimer
         interval: Timing.settleSlow
         onTriggered: root._sync()
+    }
+
+    Timer {
+        id: applyLimit
+        interval: Timing.settleSlow
+        onTriggered: root.applySwitch()
+    }
+
+    Timer {
+        id: endLimit
+        interval: Timing.holdLong
+        onTriggered: root.endSwitch()
     }
 
     Timer {
@@ -213,8 +258,18 @@ Singleton {
         _refresh();
     }
 
+    function _orderIds() {
+        const order = SessionData.configProfileOrder;
+        return Array.isArray(order) ? order.filter(id => typeof id === "string") : [];
+    }
+
     function _refresh() {
-        profiles = Object.values(_entries).filter(e => e.state === "ok").map(e => e.profile).sort((a, b) => (a.created || 0) - (b.created || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+        const order = _orderIds();
+        const rank = id => {
+            const i = order.indexOf(id);
+            return i < 0 ? order.length : i;
+        };
+        profiles = Object.values(_entries).filter(e => e.state === "ok").map(e => e.profile).sort((a, b) => rank(a.id) - rank(b.id) || (a.created || 0) - (b.created || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
         _scanned = _folderReady && _folderIds.every(name => _entries[name] || _deleting[name]);
         if (_pendingImport && find(_pendingImport)) {
             const id = _pendingImport;
@@ -235,6 +290,7 @@ Singleton {
             throw new Error("missing name");
         if (!Array.isArray(data.groups))
             throw new Error("missing groups");
+        data.groups = Profiles.renamed(data.groups);
         data.id = id;
         return data;
     }
@@ -634,31 +690,264 @@ Singleton {
         captureTimer.restart();
     }
 
+    function _newest() {
+        return _queued ?? _pending;
+    }
+
     function activate(id) {
         const target = find(id);
-        if (!ready || _applying || !target || id === activeProfileId)
+        const newest = _newest();
+        if (!ready || _applying || !target)
+            return false;
+        if (newest ? newest.id === id && !newest.groups : id === activeProfileId)
+            return !!newest;
+        return _request(target, null);
+    }
+
+    // Runs the apply now when no overlay can freeze the screen, else hands it to the switch.
+    function _request(target, groups) {
+        const req = {
+            "id": target.id,
+            "groups": groups
+        };
+        if (switching) {
+            if (groups && _queued && !_queued.groups) {
+                ToastService.showError(I18n.tr("Failed to apply profile"));
+                return false;
+            }
+            _queued = req;
+            return true;
+        }
+        if (_switchTransitionOf(target, groups) === "none" || IdleService.isShellLocked || Quickshell.screens.length === 0)
+            return _run(target, groups);
+        _pending = req;
+        switching = true;
+        applyLimit.start();
+        return true;
+    }
+
+    // The transition setting as it will be once the target is applied.
+    function _switchTransitionOf(target, groups) {
+        const scoped = Profiles.scoped(target, groups);
+        if (!scoped.settingsKeys.includes("configProfileSwitchTransition"))
+            return SettingsData.configProfileSwitchTransition === "wallpaper" ? SessionData.wallpaperTransition : SettingsData.configProfileSwitchTransition;
+        const setting = scoped.settings.configProfileSwitchTransition ?? "wallpaper";
+        return setting === "wallpaper" ? scoped.session.wallpaperTransition ?? "fade" : setting;
+    }
+
+    function _run(target, groups) {
+        _applying = true;
+        let ok = false;
+        try {
+            if (groups) {
+                ok = _apply(target, groups);
+            } else {
+                syncTimer.stop();
+                _syncProfile(activeProfile);
+                ok = _apply(target);
+                if (ok)
+                    SessionData.set("activeConfigProfile", target.id);
+            }
+        } finally {
+            _applying = false;
+            if (!groups)
+                syncTimer.stop();
+        }
+        if (!ok)
+            return false;
+        if (groups) {
+            _scheduleSync();
+        } else {
+            _activated = target.name;
+            if (!switching)
+                _showActivated();
+        }
+        return true;
+    }
+
+    function _showActivated() {
+        if (_activated)
+            ToastService.showInfo(I18n.tr("Profile activated: %1").arg(_activated));
+        _activated = "";
+    }
+
+    function applySwitch() {
+        const req = _pending;
+        if (!req)
+            return;
+        _pending = null;
+        applyLimit.stop();
+        const target = find(req.id);
+        endLimit.interval = Timing.holdLong;
+        endLimit.start();
+        if (ready && !_applying && target)
+            _run(target, req.groups);
+    }
+
+    function endSwitch() {
+        try {
+            if (_pending)
+                applySwitch();
+        } finally {
+            applyLimit.stop();
+            endLimit.stop();
+            switching = false;
+            _held = {};
+        }
+        _showActivated();
+        const next = _queued;
+        _queued = null;
+        if (next)
+            Qt.callLater(() => next.groups ? applyGroups(next.id, next.groups) : activate(next.id));
+    }
+
+    // The reveal can start late and run long, so the end limit restarts from it.
+    function revealSwitch(duration) {
+        if (!switching)
+            return;
+        endLimit.interval = duration + Timing.settleSlow;
+        endLimit.restart();
+    }
+
+    function holdSwitch(key, held) {
+        if (!switching)
+            return;
+        const next = Object.assign({}, _held);
+        if (held)
+            next[key] = true;
+        else
+            delete next[key];
+        _held = next;
+    }
+
+    function _readSnapshot(text, error) {
+        _snapshot = null;
+        try {
+            if (text !== null) {
+                const data = JSON.parse(text);
+                if (data && Object.keys(data).length === 1 && _validId(data.id)) {
+                    _snapshot = data;
+                } else {
+                    const loaded = _parseProfile(data?.id, text);
+                    if (!_isNewer(loaded))
+                        _snapshot = Profiles.migrate(loaded, SettingsData.settingsConfigVersion, SessionData.sessionConfigVersion) || loaded;
+                }
+            } else if (error) {
+                log.warn("Failed to read", _snapshotFile, error);
+            }
+        } catch (e) {
+            log.warn(_snapshotFile + " is unreadable:", e.message || String(e));
+        }
+        _snapshotRead = true;
+        _ensureSnapshot();
+    }
+
+    // Never cleared without an active profile: a hand-edited profile.json is briefly unreadable.
+    function _ensureSnapshot() {
+        const profile = find(activeProfileId);
+        if (!ready || !_snapshotRead || !profile)
+            return;
+        // A newer profile can't be restored, but it still ends the old profile's snapshot.
+        const newer = _isNewer(profile);
+        const idOnly = !_snapshot?.groups;
+        if (_snapshot?.id === profile.id && idOnly === newer)
+            return;
+        // At startup the active profile can still be unmigrated: its migration is written after ready turns true.
+        const stored = newer ? null : Profiles.migrate(profile, SettingsData.settingsConfigVersion, SessionData.sessionConfigVersion) || profile;
+        _snapshot = newer ? {
+            "id": profile.id
+        } : SpecUtil.cloneDef(stored);
+        snapshotLoader.item?.setText(JSON.stringify(newer ? _snapshot : Object.assign({
+            "id": profile.id
+        }, _fileForm(stored)), null, 2));
+    }
+
+    function _restoredSnapshot() {
+        const profile = activeProfile;
+        if (!ready || !profile || _isNewer(profile) || _snapshot?.id !== profile.id || !_snapshot.groups)
+            return null;
+        return Profiles.rescope(_snapshot, profile.groups, _current(), SettingsData.settingsConfigVersion, SessionData.sessionConfigVersion);
+    }
+
+    function canResetToApplied() {
+        const restored = _restoredSnapshot();
+        return !!restored && Profiles.diff(restored, _current()).length > 0;
+    }
+
+    // Groups added to the profile since it became active keep their current values.
+    function resetToApplied() {
+        const profile = activeProfile;
+        const restored = _restoredSnapshot();
+        if (_applying || !restored)
             return false;
         _applying = true;
         try {
             syncTimer.stop();
-            _syncProfile(activeProfile);
-            if (!_apply(target))
+            if (!_apply(restored))
                 return false;
-            SessionData.set("activeConfigProfile", id);
+            if (profile.sync) {
+                const next = Object.assign({}, profile, {
+                    "groups": restored.groups,
+                    "configVersion": restored.configVersion,
+                    "sessionConfigVersion": restored.sessionConfigVersion,
+                    "settings": restored.settings,
+                    "session": restored.session
+                });
+                delete next.pluginSettings;
+                if (restored.pluginSettings)
+                    next.pluginSettings = restored.pluginSettings;
+                if (!_sameData(profile, next))
+                    _write(next);
+            }
         } finally {
             _applying = false;
             syncTimer.stop();
         }
-        ToastService.showInfo(I18n.tr("Profile activated: %1").arg(target.name));
         return true;
     }
 
     function cycle(step) {
         if (profiles.length === 0 || (profiles.length < 2 && activeProfileId))
             return false;
-        const idx = profiles.findIndex(p => p.id === activeProfileId);
+        const cur = [_queued, _pending].find(r => r && !r.groups)?.id ?? activeProfileId;
+        const idx = profiles.findIndex(p => p.id === cur);
         const from = idx < 0 && step < 0 ? 0 : idx;
         return activate(profiles[(from + step + profiles.length) % profiles.length].id);
+    }
+
+    // The visible order wins, then loaded profiles it lacks, then stored ids of folders that exist but aren't loaded.
+    function setOrder(ids) {
+        if (!ready)
+            return false;
+        const loaded = profiles.map(p => p.id);
+        const stored = _orderIds();
+        const next = [...new Set([...ids.filter(id => loaded.includes(id)), ...loaded, ...stored.filter(id => _folderIds.includes(id))])];
+        if (JSON.stringify(next) !== JSON.stringify(stored)) {
+            SessionData.set("configProfileOrder", next);
+        }
+        return true;
+    }
+
+    // Returns the final 0-based index, or -1.
+    function moveProfile(id, index) {
+        const order = profiles.map(p => p.id);
+        const from = order.indexOf(id);
+        if (!ready || from < 0)
+            return -1;
+        const to = Math.max(0, Math.min(index, order.length - 1));
+        order.splice(from, 1);
+        order.splice(to, 0, id);
+        return setOrder(order) ? to : -1;
+    }
+
+    function _ipcMove(ref, position) {
+        const p = _ipcResolve(ref);
+        if (typeof p === "string")
+            return p;
+        const to = Math.max(1, Math.min(position, profiles.length));
+        if (profiles.findIndex(q => q.id === p.id) === to - 1)
+            return "SUCCESS: " + p.name + " is already at position " + to;
+        return moveProfile(p.id, to - 1) >= 0 ? "SUCCESS: Moved " + p.name + " to position " + to : "ERROR: Failed to move " + p.name;
     }
 
     function _ipcReady() {
@@ -668,7 +957,7 @@ Singleton {
 
     function _ipcCycle(step) {
         if (cycle(step))
-            return "SUCCESS: Switched to " + activeProfile.name;
+            return switching ? "SUCCESS: Switching to " + find(_newest()?.id)?.name : "SUCCESS: Switched to " + activeProfile.name;
         return profiles.length < 2 ? "ERROR: No other profile to switch to" : "ERROR: Failed to switch profile";
     }
 
@@ -686,16 +975,7 @@ Singleton {
         const target = find(id);
         if (!ready || _applying || !target || !Profiles.normalize(groups).some(g => target.groups.includes(g)))
             return false;
-        _applying = true;
-        let ok = false;
-        try {
-            ok = _apply(target, groups);
-        } finally {
-            _applying = false;
-        }
-        if (ok)
-            _scheduleSync();
-        return ok;
+        return _request(target, groups);
     }
 
     // Callers hold _applying.
@@ -791,6 +1071,15 @@ Singleton {
     }
 
     IpcHandler {
+        function toggle(): string {
+            if (!root._ipcReady())
+                return "ERROR: Profiles are not loaded yet";
+            if (!root.profiles.length)
+                return "ERROR: No profiles";
+            root.pickerToggleRequested();
+            return "SUCCESS: Toggled the profile picker";
+        }
+
         function list(): string {
             if (!root._ipcReady())
                 return "ERROR: Profiles are not loaded yet";
@@ -810,9 +1099,9 @@ Singleton {
             const p = root._ipcResolve(ref);
             if (typeof p === "string")
                 return p;
-            if (p.id === root.activeProfileId)
+            if (p.id === root.activeProfileId && !root._newest())
                 return "SUCCESS: " + p.name + " is already active";
-            return root.activate(p.id) ? "SUCCESS: Switched to " + p.name : "ERROR: Failed to apply " + p.name;
+            return root.activate(p.id) ? "SUCCESS: " + (root.switching ? "Switching to " : "Switched to ") + p.name : "ERROR: Failed to apply " + p.name;
         }
 
         function next(): string {
@@ -854,6 +1143,12 @@ Singleton {
             if (!name.trim())
                 return "ERROR: No name given";
             return root.updateProfile(p.id, name, p.groups, p.sync) ? "SUCCESS: Renamed " + p.name + " to " + name.trim() : "ERROR: Failed to rename " + p.name;
+        }
+
+        function move(ref: string, position: int): string {
+            if (!root._ipcReady())
+                return "ERROR: Profiles are not loaded yet";
+            return root._ipcMove(ref, position);
         }
 
         function remove(ref: string): string {

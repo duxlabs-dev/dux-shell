@@ -16,6 +16,7 @@ FocusScope {
     property Item dialogHost: null
     property real windowButtonsReserve: 0
     property FloatingWindowControls windowDragControls: null
+    property bool windowDoubleClickMaximizes: true
 
     readonly property bool sessionVisible: parentModal?.shouldBeVisible ?? false
     readonly property list<string> pagePath: (parentModal?.pageHistory ?? []).concat([currentPage])
@@ -58,6 +59,9 @@ FocusScope {
                     parkFocus();
                 return;
             }
+            const focused = Window.activeFocusItem;
+            if (focused !== currentPageItem && _contains(currentPageItem, focused))
+                return;
             const remembered = _validRemembered();
             if (remembered) {
                 remembered.forceActiveFocus(Qt.TabFocusReason);
@@ -77,7 +81,7 @@ FocusScope {
     }
 
     function goBack(keyboard) {
-        if (!showBack)
+        if (!showBack && !(parentModal?.tabHistory.length > 0))
             return false;
         if (menuHidden && !(parentModal?.canGoBack ?? false)) {
             parentModal.toggleMenu();
@@ -177,8 +181,11 @@ FocusScope {
         const focused = Window.activeFocusItem;
         if (focused && focused !== currentPageItem && focused.cursorPosition !== undefined)
             currentPageItem?.forceActiveFocus();
-        else if (!goBack(true))
+        else if (!goBack(true)) {
+            if (parentModal?.closesOnEscape)
+                return; // Left unaccepted, it reaches the window, which closes
             parentModal?.focusSidebar();
+        }
         event.accepted = true;
     }
 
@@ -225,6 +232,11 @@ FocusScope {
             properties.parentModal = Qt.binding(() => root.parentModal);
             properties.addon = sub ? SettingsUiState.selectedFcitx5SubAddon : SettingsUiState.selectedFcitx5Addon;
         }
+        if (page === "network_firewall_rule") {
+            properties.parentModal = Qt.binding(() => root.parentModal);
+            properties.zone = SettingsUiState.selectedFirewallZone;
+            properties.ruleId = SettingsUiState.selectedFirewallRuleId;
+        }
         if (page === "keybinds")
             properties.requestedSearchQuery = Qt.binding(() => root.parentModal?.keybindSearchQuery ?? "");
         return properties;
@@ -238,8 +250,7 @@ FocusScope {
         return !SettingsTabs.isPluginPage(page) && !SettingsTabs.page(page)?.titleFrom;
     }
 
-    // Pages are children of the stack view from the start, parked past its clip while they are prepared: there
-    // they are laid out and drawn once out of sight, and reparenting one later would walk its whole tree
+    // Pages are prepared parked past the stack's clip, since reparenting one later would walk its whole tree
     function _takePage(page, index) {
         if (_ahead?.page === page) {
             const host = _ahead;
@@ -463,8 +474,7 @@ FocusScope {
         }
     }
 
-    // Each step waits for a frame: the click is answered before the page is prepared, and the prepared page
-    // has been drawn once, out of sight, before its transition starts
+    // Each step waits a frame so the click is answered first and the page is drawn once out of sight before it moves
     property bool _syncRequested: false
     property int _framesWaited: 0
 
@@ -542,8 +552,7 @@ FocusScope {
         return null;
     }
 
-    // A page's Flickable accepts every press inside it before the pane handler sees it, so the scroller carries its own.
-    // Handlers die with their parent, so one per page.
+    // A page's Flickable takes presses before the pane handler sees them, so each page's scroller carries its own
     Component {
         id: scrollerTap
 
@@ -631,120 +640,168 @@ FocusScope {
                 readonly property real slideX: host.entering ? root._slideFrom * (1 - progress) : host.heldX - root._slideFrom * progress
                 readonly property real enterScale: root._fadeThrough ? SettingsMetrics.pageEnterScale + (1 - SettingsMetrics.pageEnterScale) * progress : 1
 
-                anchors.fill: parent
+                // Qt stretches an image whose size is not whole pixels, which moves what sits near its far edges
+                width: Theme.pxCeil(host.width, pixelRatio)
+                height: Theme.pxCeil(host.height, pixelRatio)
                 opacity: host.entering ? fadeIn : host.heldOpacity * fadeOut
                 scale: host.entering ? enterScale : host.heldScale
                 // Glyphs sit on whole pixels: scaled live they shake in their rows, so a scaled page is drawn as one image
                 layer.enabled: progress < 1 && scale !== 1
                 layer.smooth: true
+                layer.textureSize: Qt.size(Math.round(width * pixelRatio), Math.round(height * pixelRatio))
                 // Same reason, the slide moves by whole pixels
                 transform: Translate {
                     x: Theme.px(stage.slideX, stage.pixelRatio)
                 }
 
-                MouseArea {
-                    width: parent.width
-                    height: pageHeader.height
-                    enabled: root.windowDragControls !== null
-                    onPressed: root.windowDragControls.tryStartMove()
-                    onDoubleClicked: root.windowDragControls.tryToggleMaximize()
-                }
-
                 Item {
-                    id: pageHeader
-                    width: Math.min(host.item?.contentMaxWidth ?? SettingsMetrics.contentMaxWidth, parent.width - SettingsMetrics.panePadding * 2)
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    height: Math.max(SettingsMetrics.pageHeaderHeight, pageHeading.implicitHeight + Theme.spacingS * 2)
+                    width: host.width
+                    height: host.height
 
-                    Item {
-                        id: backSlot
-
-                        readonly property real glyphInset: (Theme.iconButtonSize - Theme.iconSize) / 2
-
-                        anchors.left: parent.left
-                        anchors.leftMargin: host.showBack ? -glyphInset : 0
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: host.showBack ? Theme.iconButtonSize + Theme.spacingM - glyphInset : 0
-                        height: Theme.iconButtonSize
-
-                        DActionButton {
-                            buttonSize: Theme.iconButtonSize
-                            iconName: I18n.isRtl ? "arrow_forward" : "arrow_back"
-                            Accessible.name: I18n.tr("Back")
-                            iconSize: Theme.iconSize
-                            iconColor: Theme.surfaceText
-                            visible: host.showBack
-                            onClicked: root.goBack()
+                    MouseArea {
+                        width: parent.width
+                        height: pageHeader.height
+                        enabled: root.windowDragControls !== null
+                        onPressed: root.windowDragControls.tryStartMove()
+                        onDoubleClicked: {
+                            if (root.windowDoubleClickMaximizes)
+                                root.windowDragControls.tryToggleMaximize();
                         }
                     }
 
-                    Flow {
-                        id: pageHeading
-                        anchors.left: backSlot.right
-                        anchors.right: parent.right
-                        anchors.rightMargin: Math.max(0, root.windowButtonsReserve - (host.width - pageHeader.width) / 2)
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.spacingS
-                        visible: host.pageTitle !== ""
+                    // The page scrolls away behind its header
+                    Loader {
+                        x: loader.x - SettingsMetrics.focusGutter
+                        width: loader.width + SettingsMetrics.focusGutter * 2
+                        height: pageHeader.height - SettingsMetrics.focusGutter
+                        active: host.scroller?.isSettingsPage ?? false
+                        sourceComponent: DEdgeFade {
+                            target: host.scroller
 
-                        StyledText {
-                            width: Math.min(implicitWidth, pageHeading.width)
-                            wrapMode: Text.WordWrap
-                            text: host.crumbTitle
-                            font.pixelSize: Theme.fontSizeXXLarge
-                            color: Theme.surfaceVariantText
-                            visible: host.crumbTitle !== ""
+                            Binding {
+                                target: host.scroller
+                                property: "fadeEdges"
+                                value: false
+                            }
+                        }
+                    }
 
-                            StateLayer {
-                                anchors.margins: -Theme.spacingXS
-                                cornerRadius: Theme.cornerRadiusS
-                                stateColor: Theme.surfaceText
+                    Item {
+                        id: pageHeader
+                        width: Math.min(host.item?.contentMaxWidth ?? SettingsMetrics.contentMaxWidth, parent.width - SettingsMetrics.panePadding * 2)
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        height: Math.max(SettingsMetrics.pageHeaderHeight, pageHeading.implicitHeight + Theme.spacingS * 2)
+
+                        Item {
+                            id: backSlot
+
+                            readonly property real glyphInset: (Theme.iconButtonSize - Theme.iconSizeMedium) / 2
+
+                            anchors.left: parent.left
+                            anchors.leftMargin: host.showBack ? -glyphInset : 0
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: host.showBack ? Theme.iconButtonSize + Theme.spacingM - glyphInset : 0
+                            height: Theme.iconButtonSize
+
+                            DActionButton {
+                                buttonSize: Theme.iconButtonSize
+                                iconName: I18n.isRtl ? "arrow_forward" : "arrow_back"
+                                Accessible.name: I18n.tr("Back")
+                                iconSize: Theme.iconSizeMedium
+                                iconColor: Theme.surfaceText
+                                visible: host.showBack
                                 onClicked: root.goBack()
                             }
                         }
 
-                        DIcon {
-                            height: pageTitleLabel.implicitHeight / Math.max(1, pageTitleLabel.lineCount)
-                            name: "chevron_right"
-                            size: Theme.iconSize
-                            color: Theme.surfaceVariantText
-                            rotation: I18n.isRtl ? 180 : 0
-                            visible: host.crumbTitle !== ""
-                        }
+                        Row {
+                            id: pageHeading
 
-                        StyledText {
-                            id: pageTitleLabel
-                            width: Math.min(implicitWidth, pageHeading.width)
-                            wrapMode: Text.WordWrap
-                            text: host.pageTitle
-                            font.pixelSize: Theme.fontSizeXXLarge
-                            color: Theme.surfaceText
+                            readonly property real crumbExtent: crumbLabel.implicitWidth + Theme.iconSizeMedium + spacing * 2
+                            readonly property bool showCrumb: host.crumbTitle !== "" && crumbExtent + Math.ceil(titleMetrics.advanceWidth) <= width
+
+                            anchors.left: backSlot.right
+                            anchors.right: parent.right
+                            anchors.rightMargin: Math.max(0, root.windowButtonsReserve - (host.width - pageHeader.width) / 2)
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: Theme.spacingXS
+                            visible: host.pageTitle !== ""
+
+                            StyledText {
+                                id: crumbLabel
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: host.crumbTitle
+                                font.pixelSize: Theme.fontSizeXLarge
+                                color: crumbArea.containsMouse ? Theme.surfaceText : Theme.surfaceVariantText
+                                visible: pageHeading.showCrumb
+
+                                MouseArea {
+                                    id: crumbArea
+                                    anchors.fill: parent
+                                    anchors.margins: -Theme.spacingXS
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    Accessible.role: Accessible.Link
+                                    Accessible.name: host.crumbTitle
+                                    Accessible.onPressAction: root.goBack()
+                                    onClicked: root.goBack()
+                                }
+                            }
+
+                            DIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "chevron_right"
+                                size: Theme.iconSizeMedium
+                                color: Theme.surfaceVariantText
+                                rotation: I18n.isRtl ? 180 : 0
+                                visible: pageHeading.showCrumb
+                            }
+
+                            StyledText {
+                                id: pageTitleLabel
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: titleMetrics.elidedText
+                                font.pixelSize: Theme.fontSizeXLarge
+                                font.weight: Theme.fontWeightMedium
+                                color: Theme.surfaceText
+                            }
+
+                            // An eliding Text reports its elided width as implicitWidth, so the full title is measured here
+                            TextMetrics {
+                                id: titleMetrics
+                                font: pageTitleLabel.font
+                                text: host.pageTitle
+                                elide: Text.ElideRight
+                                elideWidth: pageHeading.width
+                            }
                         }
                     }
-                }
 
-                Loader {
-                    id: loader
+                    Loader {
+                        id: loader
 
-                    anchors.top: pageHeader.bottom
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    anchors.leftMargin: SettingsMetrics.panePadding
-                    anchors.rightMargin: SettingsMetrics.panePadding
+                        anchors.top: pageHeader.bottom
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.leftMargin: SettingsMetrics.panePadding
+                        anchors.rightMargin: SettingsMetrics.panePadding
 
-                    onLoaded: {
-                        if (item.pageActive !== undefined)
-                            item.pageActive = Qt.binding(() => host.pageActive);
-                        if (item.pageSettled !== undefined)
-                            item.pageSettled = Qt.binding(() => host.pageSettled);
-                        const scroller = root._scrollerOf(item);
-                        host.scroller = scroller;
-                        if (scroller)
-                            scrollerTap.createObject(scroller, {
-                                "parent": scroller
-                            });
-                        root._focusPage();
+                        onLoaded: {
+                            if (item.pageActive !== undefined)
+                                item.pageActive = Qt.binding(() => host.pageActive);
+                            if (item.pageSettled !== undefined)
+                                item.pageSettled = Qt.binding(() => host.pageSettled);
+                            const scroller = root._scrollerOf(item);
+                            host.scroller = scroller;
+                            if (scroller)
+                                scrollerTap.createObject(scroller, {
+                                    "parent": scroller
+                                });
+                            // A page built ahead of its navigation would otherwise refocus the page still showing
+                            if (host.pageActive)
+                                root._focusPage();
+                        }
                     }
                 }
             }
@@ -761,14 +818,32 @@ FocusScope {
             Item {
                 id: dialogLayer
 
+                readonly property bool showing: {
+                    for (const child of visibleChildren) {
+                        const dialog = child.item ?? child;
+                        if (dialog.visible && (dialog.active ?? true) && dialog.Accessible.role === Accessible.Dialog)
+                            return true;
+                    }
+                    return false;
+                }
+
                 parent: root.dialogHost ?? host
                 anchors.fill: parent
                 visible: host.pageActive
             }
 
+            // The page's Flickable steals drags that start on a dialog over it, a sheet's drag handle included
+            Binding {
+                target: host.scroller
+                property: "interactive"
+                value: false
+                when: dialogLayer.showing
+            }
+
             onPageActiveChanged: {
-                if (pageActive)
-                    root._focusPage();
+                if (!pageActive)
+                    return;
+                root._focusPage();
             }
         }
     }
@@ -779,7 +854,7 @@ FocusScope {
             "wallpaper_folder": "WallpaperFolderTab.qml",
             "theme_schedule": "ThemeScheduleTab.qml",
             "surface_shadows": "ShadowsTab.qml",
-            "time_weather": "TimeWeatherTab.qml",
+            "date_time": "DateTimeTab.qml",
             "weather": "WeatherSettingsTab.qml",
             "keybinds": "KeybindsTab.qml",
             "dankbar_widgets": "WidgetsTab.qml",
@@ -809,10 +884,15 @@ FocusScope {
             "network_tailscale": "NetworkTailscaleTab.qml",
             "network_tailscale_add": "NetworkTailscaleAddTab.qml",
             "network_cellular": "NetworkCellularTab.qml",
+            "network_firewall": "NetworkFirewallTab.qml",
+            "network_firewall_rule": "NetworkFirewallRuleTab.qml",
             "printers": "PrinterTab.qml",
             "global_shortcuts": "GlobalShortcutsTab.qml",
             "launcher": "LauncherTab.qml",
             "theme": "ThemeColorsTab.qml",
+            "theme_icons": "ThemeIconsTab.qml",
+            "theme_cursor": "ThemeCursorTab.qml",
+            "theme_fonts": "ThemeFontsTab.qml",
             "theme_apps": "ThemeAppsTab.qml",
             "palette_inject": "PaletteInjectTab.qml",
             "lock_screen": "LockScreenTab.qml",
@@ -833,6 +913,7 @@ FocusScope {
             "screenshot": "ScreenshotTab.qml",
             "desktop_widgets": "DesktopWidgetsTab.qml",
             "desktop_widget": "DesktopWidgetTab.qml",
+            "dash_sysmon_card": "DashSysmonCardTab.qml",
             "audio": "AudioTab.qml",
             "locale": "LocaleTab.qml",
             "multiplexers": "MuxTab.qml",
@@ -842,7 +923,10 @@ FocusScope {
             "autostart": "AutoStartTab.qml",
             "battery": "BatteryTab.qml",
             "dank_dash": "DDashTab.qml",
-            "wellbeing": "DigitalWellbeingTab.qml",
+            "wellbeing_limits": "WellbeingLimitsTab.qml",
+            "wellbeing_breaks": "WellbeingBreaksTab.qml",
+            "wellbeing_alerts": "WellbeingAlertsTab.qml",
+            "wellbeing_stats": "WellbeingStatsTab.qml",
             "mouse_touchpad": "MouseTouchpadTab.qml",
             "keyboard": "KeyboardTab.qml",
             "fcitx5": "Fcitx5Tab.qml",
@@ -854,7 +938,7 @@ FocusScope {
             "profile_inspect": "ProfileInspectTab.qml"
         })
 
-    readonly property var pagesWithParentModal: ["dankbar_widgets", "window_rules", "notification_rules", "display_config", "users", "time_weather", "weather", "lock_screen", "greeter", "dank_dash", "wallpaper_cycling", "wallpaper_folders", "wallpaper_folder", "theme_schedule", "surface_shadows", "keybinds", "dankbar_settings", "dankbar_appearance", "bar_widget", "dock_general", "dock_widgets", "dock_appearance", "dock_advanced", "fcitx5", "global_shortcuts", "launcher", "theme", "theme_apps", "media_player", "desktop_widgets", "desktop_widget", "autostart", "compositor_layout", "compositor_includes", "motion", "updater", "display_gamma", "about", "profiles", "profile_edit", "profile_inspect", "network_connections", "network_connection", "network_ethernet", "network_wifi", "network_hotspot", "network_wifi_connect", "network_vpn", "network_cellular", "network_tailscale", "network_tailscale_add", "screenshot", "osd"]
+    readonly property var pagesWithParentModal: ["dankbar_widgets", "window_rules", "notification_rules", "display_config", "users", "date_time", "weather", "lock_screen", "greeter", "dank_dash", "wallpaper_cycling", "wallpaper_folders", "wallpaper_folder", "theme_schedule", "surface_shadows", "keybinds", "dankbar_settings", "dankbar_appearance", "bar_widget", "dock_general", "dock_widgets", "dock_appearance", "dock_advanced", "fcitx5", "global_shortcuts", "launcher", "theme", "theme_icons", "theme_cursor", "theme_fonts", "theme_apps", "media_player", "desktop_widgets", "desktop_widget", "dash_sysmon_card", "autostart", "compositor_layout", "compositor_includes", "motion", "updater", "display_gamma", "about", "profiles", "profile_edit", "profile_inspect", "network_connections", "network_connection", "network_ethernet", "network_wifi", "network_hotspot", "network_wifi_connect", "network_vpn", "network_cellular", "network_tailscale", "network_tailscale_add", "screenshot", "osd", "network_firewall"]
 
     // The page scroller stops at the Loader edges; wheel over the header and gutters lands here instead
     WheelHandler {

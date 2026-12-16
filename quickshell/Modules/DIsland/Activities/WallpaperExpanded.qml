@@ -45,7 +45,6 @@ DashTabFace {
         }
     }
 
-    Component.onCompleted: root.controller.markVisualsReady("wallpaper")
     Component.onDestruction: {
         root.controller.keyboardYielded = false;
         root.controller.setVisualsReady("wallpaper", false);

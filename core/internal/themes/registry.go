@@ -219,7 +219,7 @@ func NewRegistryWithFs(fs afero.Fs) (*Registry, error) {
 	}
 	return &Registry{
 		fs:         fs,
-		cacheDir:   getCacheDir(),
+		cacheDir:   registries.CacheDir(),
 		registries: sources,
 		git:        &realGitClient{},
 	}, nil
@@ -227,10 +227,6 @@ func NewRegistryWithFs(fs afero.Fs) (*Registry, error) {
 
 func (r *Registry) cacheDirFor(src registries.Source) string {
 	return filepath.Join(r.cacheDir, src.Name)
-}
-
-func getCacheDir() string {
-	return filepath.Join(os.TempDir(), "dankdots-plugin-registry")
 }
 
 // A cached clone is reused only when its origin still matches the configured
@@ -253,7 +249,7 @@ func (r *Registry) updateOne(src registries.Source) error {
 		}
 	}
 
-	if err := r.fs.MkdirAll(filepath.Dir(dir), 0o755); err != nil {
+	if err := r.fs.MkdirAll(filepath.Dir(dir), 0o700); err != nil {
 		return fmt.Errorf("failed to create cache directory: %w", err)
 	}
 	if err := r.git.PlainClone(dir, src.URL); err != nil {

@@ -27,6 +27,8 @@ func matugenQueueOptions(req ipc.Request) matugen.Options {
 		RunUserTemplates:    req.GetOr("runUserTemplates", true),
 		StockColors:         req.GetOr("stockColors", ""),
 		SyncModeWithPortal:  req.GetOr("syncModeWithPortal", false),
+		ChromiumPolicy:      req.GetOr("chromiumPolicy", false),
+		BrowserProfiles:     req.GetOr("browserProfiles", false),
 		TerminalsAlwaysDark: req.GetOr("terminalsAlwaysDark", false),
 		TerminalOpacity:     int(req.GetOr("terminalOpacity", 0.0)),
 		TerminalPalette:     req.GetOr("terminalPalette", ""),
@@ -41,10 +43,16 @@ func matugenQueueOptions(req ipc.Request) matugen.Options {
 		IconTileTone:        int(req.GetOr("iconTileTone", -1.0)),
 		IconOwnTone:         int(req.GetOr("iconOwnTone", -1.0)),
 		IconFileStyle:       req.GetOr("iconFileStyle", ""),
+		IconNoHighlight:     req.GetOr("iconNoHighlight", false),
+		IconOwnTile:         req.GetOr("iconOwnTile", ""),
+		IconNoInitials:      req.GetOr("iconNoInitials", false),
+		IconShadow:          req.GetOr("iconShadow", false),
+		IconFinishStrength:  int(req.GetOr("iconFinishStrength", -1.0)),
 		Contrast:            req.GetOr("contrast", 0.0),
 		SourceMode:          req.GetOr("sourceMode", ""),
 		SeedColor:           req.GetOr("seedColor", ""),
 		Spec:                req.GetOr("spec", ""),
+		SurfaceTint:         req.GetOr("surfaceTint", ""),
 	}
 }
 

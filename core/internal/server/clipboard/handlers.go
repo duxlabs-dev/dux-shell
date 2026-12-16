@@ -463,15 +463,15 @@ func handleCopyEntry(conn *ipc.ConnWriter, req ipc.Request, m *Manager) {
 	textOnly := params.BoolOpt(req.Params, "textOnly", false) && (entry.AltMimeType != "" || entry.MimeType == "text/uri-list")
 
 	if entry.AltMimeType == "" && !textOnly {
-		filePath := m.EntryToFile(entry)
-		if filePath != "" {
-			if err := m.CopyFile(ctx, filePath); err != nil {
+		filePaths := m.EntryToFiles(entry)
+		if len(filePaths) > 0 {
+			if err := m.CopyFile(ctx, filePaths, false); err != nil {
 				conn.RespondError(req.ID, err.Error())
 				return
 			}
 			conn.Respond(req.ID, map[string]any{
 				"success":  true,
-				"filePath": filePath,
+				"filePath": filePaths[0],
 			})
 			return
 		}
@@ -622,8 +622,32 @@ func handleGetPinnedCount(conn *ipc.ConnWriter, req ipc.Request, m *Manager) {
 	conn.Respond(req.ID, map[string]int{"count": count})
 }
 
+func copyFilePaths(p map[string]any) ([]string, error) {
+	raw, ok := p["filePaths"]
+	if !ok {
+		filePath, err := params.String(p, "filePath")
+		if err != nil {
+			return nil, err
+		}
+		return []string{filePath}, nil
+	}
+	list, ok := raw.([]any)
+	if !ok || len(list) == 0 {
+		return nil, errors.New("'filePaths' must be a non-empty list of strings")
+	}
+	filePaths := make([]string, len(list))
+	for i, v := range list {
+		s, ok := v.(string)
+		if !ok {
+			return nil, errors.New("'filePaths' must be a non-empty list of strings")
+		}
+		filePaths[i] = s
+	}
+	return filePaths, nil
+}
+
 func handleCopyFile(conn *ipc.ConnWriter, req ipc.Request, m *Manager) {
-	filePath, err := params.String(req.Params, "filePath")
+	filePaths, err := copyFilePaths(req.Params)
 	if err != nil {
 		conn.RespondError(req.ID, err.Error())
 		return
@@ -631,7 +655,7 @@ func handleCopyFile(conn *ipc.ConnWriter, req ipc.Request, m *Manager) {
 
 	ctx, cancel := copyContext()
 	defer cancel()
-	if err := m.CopyFile(ctx, filePath); err != nil {
+	if err := m.CopyFile(ctx, filePaths, params.BoolOpt(req.Params, "cut", false)); err != nil {
 		conn.RespondError(req.ID, err.Error())
 		return
 	}

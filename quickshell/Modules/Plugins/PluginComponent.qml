@@ -58,8 +58,8 @@ Item {
     property string pillIcon: ""
     property string pillText: ""
     property bool pillActive: false
-    property color pillIconColor: pillActive ? Theme.primary : Theme.surfaceText
-    property color pillTextColor: pillActive ? Theme.primary : Theme.widgetTextColor
+    property color pillIconColor: pillActive ? Theme.widgetActiveIconColor : Theme.widgetIconColor
+    property color pillTextColor: pillActive ? Theme.widgetActiveTextColor : Theme.widgetTextColor
     property bool pillSpinning: false
     property Component popoutContent: null
     property real popoutWidth: 400
@@ -222,12 +222,8 @@ Item {
             readonly property bool hasText: root.pillText !== ""
             property bool draggingOver: false
 
-            implicitWidth: root.isVertical
-                ? Math.max(effectiveIconSize, pillGrid.implicitWidth)
-                : (hasText ? pillGrid.implicitWidth : effectiveIconSize)
-            implicitHeight: root.isVertical
-                ? (hasText ? pillGrid.implicitHeight : effectiveIconSize)
-                : (isDock ? effectiveIconSize : Theme.iconSize)
+            implicitWidth: root.isVertical ? Math.max(effectiveIconSize, pillGrid.implicitWidth) : (hasText ? pillGrid.implicitWidth : effectiveIconSize)
+            implicitHeight: root.isVertical ? (hasText ? pillGrid.implicitHeight : effectiveIconSize) : (isDock ? effectiveIconSize : Theme.iconSize)
             anchors.verticalCenter: root.isVertical ? undefined : parent.verticalCenter
             anchors.horizontalCenter: root.isVertical ? parent.horizontalCenter : undefined
 

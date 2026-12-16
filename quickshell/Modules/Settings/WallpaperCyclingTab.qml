@@ -203,16 +203,18 @@ Item {
                     settingKey: "wallpaperCyclingFolder"
                     title: I18n.tr("Folder")
                     subtitle: root.folderPath || I18n.tr("Use desktop wallpaper")
+                    clickable: true
+                    onClicked: {
+                        folderBrowserLoader.active = true;
+                        if (folderBrowserLoader.item)
+                            folderBrowserLoader.item.open();
+                    }
 
-                    DButton {
-                        text: I18n.tr("Browse")
-                        horizontalPadding: Theme.spacingL
+                    DIcon {
                         anchors.verticalCenter: parent.verticalCenter
-                        onClicked: {
-                            folderBrowserLoader.active = true;
-                            if (folderBrowserLoader.item)
-                                folderBrowserLoader.item.open();
-                        }
+                        name: "folder_open"
+                        size: Theme.iconSize
+                        color: Theme.surfaceVariantText
                     }
                 }
 

@@ -30,15 +30,34 @@ Item {
     property bool acceptMiddleClick: false
     property bool isAutoHideBar: false
     property bool edgeHovered: false
-    readonly property bool isMouseHovered: mouseArea.containsMouse || visualContent.hovered || edgeHovered
+    property bool edgeHoveredTrailing: false
+    readonly property bool outerHovered: mouseArea.containsMouse || edgeHovered || edgeHoveredTrailing
+    readonly property real outerHoverX: mouseArea.containsMouse ? mouseArea.x + mouseArea.mouseX : (edgeHoveredTrailing ? width : 0)
+    readonly property real outerHoverY: mouseArea.containsMouse ? mouseArea.y + mouseArea.mouseY : (edgeHoveredTrailing ? height : 0)
+    readonly property bool isMouseHovered: visualContent.hovered || outerHovered
     property bool isLeftBarEdge: false
     property bool isRightBarEdge: false
     property bool isTopBarEdge: false
     property bool isBottomBarEdge: false
     property real crossEdgeExtension: 0
     property string segmentRole: "solo"
-    property real splitOffset: 0
+    property var splitOffsets: []
+    readonly property var splitBounds: splitOffsets
+    property bool splitJoined: true
+    property real splitGap: BarMetrics.segmentGap
+    property bool splitBlurPerSegment: false
     property int pressedSegment: 0
+    readonly property int hoveredSegment: {
+        if (!visualContent.split)
+            return -1;
+        if (mouseArea.containsMouse)
+            return segmentIndexAt(mouseArea, mouseArea.mouseX, mouseArea.mouseY);
+        if (edgeHovered)
+            return 0;
+        if (edgeHoveredTrailing)
+            return splitBounds.length;
+        return -1;
+    }
     readonly property color defaultContentColor: Theme.widgetTextColor
     property color contentColor: defaultContentColor
     readonly property real dpr: parentScreen ? CompositorService.getScreenScale(parentScreen) : 1
@@ -70,7 +89,6 @@ Item {
     property var pressSource: null
     readonly property bool pressed: mouseArea.pressed || (pressSource?.pressed ?? false)
     property real pressProgress: pressed && enableBackgroundHover ? 1 : 0
-    readonly property real blurRadius: segmentRole === "solo" ? outerRadius : innerRadius
     readonly property bool radiusMotion: !Theme.reduceMotion
     readonly property real outlineThickness: (barConfig?.widgetOutlineEnabled ?? false) ? (barConfig?.widgetOutlineThickness ?? Theme.outlineWidth) : 0
     readonly property color outlineColor: {
@@ -92,7 +110,7 @@ Item {
         return BarMetrics.widgetFill(barConfig);
     }
     property color fillColor: defaultFillColor
-    readonly property bool shadowEnabled: barConfig?.island === true && !SettingsData.islandSetting(barConfig, "islandSatelliteBackground") && !noBackground && fillColor.a > 0 && Theme.elevationEnabled && SettingsData.barElevationEnabled
+    readonly property bool shadowEnabled: SettingsData.islandPillsFloat(barConfig) && !noBackground && fillColor.a > 0 && Theme.elevationEnabled && SettingsData.barElevationEnabled
     readonly property string autoBarShadowDirection: axis?.edge ?? "top"
     readonly property string effectiveShadowDirection: Theme.elevationLightDirection === "autoBar" ? autoBarShadowDirection : Theme.elevationLightDirection
 
@@ -116,6 +134,25 @@ Item {
     signal middleClicked(real rootX, real rootY)
     signal wheel(var wheelEvent)
 
+    // Centers of the gaps between neighboring items along the bar, measured from the laid out items so RTL works.
+    function gapCenters(items, layout) {
+        const vertical = isVerticalOrientation;
+        const origin = horizontalPadding + (vertical ? layout.y : layout.x);
+        const out = [];
+        for (let i = 0; i + 1 < items.length; i++) {
+            const a = items[i];
+            const b = items[i + 1];
+            if (!a || !b)
+                return [];
+            const aStart = vertical ? a.y : a.x;
+            const aEnd = aStart + (vertical ? a.height : a.width);
+            const bStart = vertical ? b.y : b.x;
+            const bEnd = bStart + (vertical ? b.height : b.width);
+            out.push(origin + (aStart < bStart ? (aEnd + bStart) / 2 : (bEnd + aStart) / 2));
+        }
+        return out.sort((x, y) => x - y);
+    }
+
     function cornerRadius(joined, progress = pressProgress) {
         if (noBackground)
             return 0;
@@ -126,7 +163,13 @@ Item {
         if (!visualContent.split)
             return 0;
         const pos = sourceItem.mapToItem(visualContent, x, y);
-        return (isVerticalOrientation ? pos.y : pos.x) >= splitOffset ? 1 : 0;
+        const along = isVerticalOrientation ? pos.y : pos.x;
+        let index = 0;
+        for (const bound of splitBounds) {
+            if (along >= bound)
+                index++;
+        }
+        return index;
     }
 
     function triggerRipple(sourceItem, mouseX, mouseY) {
@@ -184,6 +227,10 @@ Item {
         return true;
     }
 
+    function screenPoint(item, x, y) {
+        return BarWidgetService.registrationForItem(root)?.context?.surface?.screenPoint(item, x, y) ?? item.mapToItem(null, x, y);
+    }
+
     function contextMenuAnchor() {
         const registration = BarWidgetService.registrationForItem(root);
         if (registration?.context?.owner?.overflowAnchor) {
@@ -204,19 +251,17 @@ Item {
         const edge = axis?.edge ?? "top";
         const gap = Math.max(Theme.spacingXS, barSpacing ?? Theme.spacingXS);
         const edgeInset = barThickness + barSpacing + gap;
-        const globalPos = mapToGlobal(width / 2, height / 2);
-        const relativeX = globalPos.x - (screen.x || 0);
-        const relativeY = globalPos.y - (screen.y || 0);
+        const center = screenPoint(root, width / 2, height / 2);
         if (vertical)
             return {
                 x: edge === "left" ? edgeInset : screen.width - edgeInset,
-                y: relativeY + minTooltipY,
+                y: center.y,
                 isVertical: true,
                 edge: edge,
                 screen: screen
             };
         return {
-            x: relativeX,
+            x: center.x,
             y: edge === "bottom" ? screen.height - edgeInset : edgeInset,
             isVertical: false,
             edge: edge,
@@ -234,32 +279,42 @@ Item {
         height: root.visualHeight
         anchors.centerIn: parent
 
-        readonly property real blurRadius: root.blurRadius
-        readonly property bool split: root.splitOffset > 0
-        readonly property real splitGap: BarMetrics.segmentGap
+        readonly property bool split: root.splitBounds.length > 0
+        // Each end follows the press morph only when its own segment is pressed, like the fill.
+        readonly property real blurStartRadius: root.cornerRadius(root.startJoined, !split || root.pressedSegment === 0 ? root.pressProgress : 0)
+        readonly property real blurEndRadius: root.cornerRadius(root.endJoined, !split || root.pressedSegment === root.splitBounds.length ? root.pressProgress : 0)
+        readonly property real blurTopLeftRadius: blurStartRadius
+        readonly property real blurTopRightRadius: root.isVerticalOrientation ? blurStartRadius : blurEndRadius
+        readonly property real blurBottomLeftRadius: root.isVerticalOrientation ? blurEndRadius : blurStartRadius
+        readonly property real blurBottomRightRadius: blurEndRadius
         property bool hovered: false
 
         Repeater {
             id: segmentRepeater
-            model: visualContent.split ? 2 : 1
+            model: root.splitBounds.length + 1
+
+            onItemAdded: Qt.callLater(root._updateBlurRegistration)
+            onItemRemoved: (index, item) => {
+                root._blurRegisteredWindow?.unregisterBlurWidget?.(item);
+                root._blurRegisteredItems = root._blurRegisteredItems.filter(registered => registered !== item);
+                Qt.callLater(root._updateBlurRegistration);
+            }
 
             Item {
                 id: segment
                 required property int index
                 readonly property alias ripple: ripple
-                readonly property bool leading: index === 0
-                readonly property bool joinedStart: visualContent.split && !leading
-                readonly property bool joinedEnd: visualContent.split && leading
-                readonly property real along: visualContent.split ? (leading ? 0 : root.splitOffset + visualContent.splitGap / 2) : 0
-                readonly property real length: {
-                    const full = root.isVerticalOrientation ? visualContent.height : visualContent.width;
-                    if (!visualContent.split)
-                        return full;
-                    return leading ? root.splitOffset - visualContent.splitGap / 2 : full - root.splitOffset - visualContent.splitGap / 2;
-                }
+                readonly property bool first: index === 0
+                readonly property bool last: index >= root.splitBounds.length
+                readonly property real along: first ? 0 : root.splitBounds[index - 1] + root.splitGap / 2
+                readonly property real length: (last ? (root.isVerticalOrientation ? visualContent.height : visualContent.width) : root.splitBounds[index] - root.splitGap / 2) - along
                 readonly property real pressProgress: !visualContent.split || index === root.pressedSegment ? root.pressProgress : 0
-                readonly property real startRadius: root.cornerRadius(joinedStart || root.startJoined, pressProgress)
-                readonly property real endRadius: root.cornerRadius(joinedEnd || root.endJoined, pressProgress)
+                readonly property real startRadius: root.cornerRadius(first ? root.startJoined : root.splitJoined, pressProgress)
+                readonly property real endRadius: root.cornerRadius(last ? root.endJoined : root.splitJoined, pressProgress)
+                readonly property real blurTopLeftRadius: fill.topLeftRadius
+                readonly property real blurTopRightRadius: fill.topRightRadius
+                readonly property real blurBottomLeftRadius: fill.bottomLeftRadius
+                readonly property real blurBottomRightRadius: fill.bottomRightRadius
 
                 x: root.isVerticalOrientation ? 0 : along
                 y: root.isVerticalOrientation ? along : 0
@@ -312,6 +367,7 @@ Item {
                     bottomLeftRadius: fill.bottomLeftRadius
                     bottomRightRadius: fill.bottomRightRadius
                     enableRipple: false
+                    hovered: containsMouse || (visualContent.split ? root.hoveredSegment === segment.index : root.isMouseHovered)
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | (root.acceptMiddleClick ? Qt.MiddleButton : Qt.NoButton)
                     disabled: !root.enableBackgroundHover || root.noBackground
                     cursorShape: root.enableCursor ? Qt.PointingHandCursor : Qt.ArrowCursor
@@ -363,18 +419,39 @@ Item {
     }
 
     property var _blurRegisteredWindow: null
+    property var _blurRegisteredItems: []
     readonly property var _blurTargetWindow: BlurService.enabled && !!blurBarWindow && !!blurBarWindow.registerBlurWidget && !root.noBackground && root.visible && root.width > 0 && root.height > 0 ? blurBarWindow : null
 
     on_BlurTargetWindowChanged: _updateBlurRegistration()
+    onSplitBlurPerSegmentChanged: Qt.callLater(_updateBlurRegistration)
 
     function _updateBlurRegistration() {
-        if (_blurRegisteredWindow === _blurTargetWindow)
+        const window = _blurTargetWindow;
+        const items = [];
+        if (window) {
+            if (splitBlurPerSegment && visualContent.split) {
+                for (let i = 0; i < segmentRepeater.count; i++) {
+                    const segment = segmentRepeater.itemAt(i);
+                    if (segment)
+                        items.push(segment);
+                }
+            } else {
+                items.push(visualContent);
+            }
+        }
+        if (window === _blurRegisteredWindow && items.length === _blurRegisteredItems.length && items.every((item, i) => item === _blurRegisteredItems[i]))
             return;
-        _blurRegisteredWindow?.unregisterBlurWidget?.(visualContent);
-        _blurRegisteredWindow = _blurTargetWindow;
-        _blurRegisteredWindow?.registerBlurWidget(visualContent);
+        for (const item of _blurRegisteredItems)
+            _blurRegisteredWindow?.unregisterBlurWidget?.(item);
+        _blurRegisteredWindow = window;
+        _blurRegisteredItems = items;
+        for (const item of items)
+            window.registerBlurWidget(item);
     }
 
     Component.onCompleted: _updateBlurRegistration()
-    Component.onDestruction: _blurRegisteredWindow?.unregisterBlurWidget?.(visualContent)
+    Component.onDestruction: {
+        for (const item of _blurRegisteredItems)
+            _blurRegisteredWindow?.unregisterBlurWidget?.(item);
+    }
 }

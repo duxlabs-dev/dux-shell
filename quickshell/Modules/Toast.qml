@@ -93,14 +93,14 @@ DIdleSurface {
                 return Theme.error;
             case ToastService.levelWarn:
                 return Theme.warning;
-            case ToastService.levelInfo:
-                return Theme.readableSurface;
             default:
-                return Theme.readableSurface;
+                return Theme.readableStandaloneSurface;
             }
         }
         color: "transparent"
         radius: Theme.windowRadius
+        border.color: BlurService.standaloneBorderColor
+        border.width: BlurService.standaloneBorderWidth
         opacity: presented ? 1 : 0
 
         Column {

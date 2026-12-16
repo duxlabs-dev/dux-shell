@@ -319,6 +319,7 @@ Scope {
         property int errorTries: 0
         property double attemptStartedAt: 0
         property bool completedDuringStart: false
+        property bool readerRechecked: false
         readonly property int maxErrorTries: 200
         readonly property int daemonIdleExitMs: 30000
         // sessionTimeoutMs mirrors `timeout=` in assets/pam/fprint; under the
@@ -443,7 +444,13 @@ Scope {
                     startAttempt();
                     return;
                 }
+                const beforeAnyPrompt = attemptStartedAt === 0;
                 scheduleErrorRetry();
+                // Failing before any prompt is what an unplugged reader does, and readiness was probed before it left.
+                if (beforeAnyPrompt && !readerRechecked) {
+                    readerRechecked = true;
+                    SettingsData.refreshAuthAvailability();
+                }
                 return;
             case PamResult.Failed:
             case PamResult.MaxTries:
@@ -666,6 +673,9 @@ Scope {
         root.responseSubmitted = false;
         fprint.tries = 0;
         fprint.errorTries = 0;
+        fprint.readerRechecked = false;
+        if (SettingsData.enableFprint && !SettingsData.lockFingerprintReady)
+            SettingsData.refreshAuthAvailability();
         if (!SettingsData.lockPamExternallyManaged && !dankshellConfigWatcher.loaded && !userPamWatcher.loaded)
             ensureUserPamConfig();
         // FileView cannot watch a path that does not exist yet; re-read so a

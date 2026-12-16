@@ -161,6 +161,7 @@ test("hyprland lists skip special workspaces and fall back per monitor", () => {
     assert.deepEqual(pick(model.hyprlandWorkspacesForScreen(raw, "HDMI-A-1", false, true), "id"), [2, 4]);
     assert.deepEqual(pick(model.hyprlandWorkspacesForScreen(raw, "HDMI-A-1", true, false), "id"), [1, 2, 3, 4, -1337]);
     assert.deepEqual(pick(model.hyprlandWorkspacesForScreen(hyprland("staleMonitor"), "DP-2", false, false), "id"), [5]);
+    assert.deepEqual(pick(model.hyprlandWorkspacesForScreen(hyprland("staleMonitor"), "DP-2", false, false, 0, false, true), "id"), [2, 3, 4, 5]);
     assert.deepEqual(pick(model.hyprlandWorkspacesForScreen(hyprland("onlySpecial"), "DP-1", false, false), "name"), ["1"]);
     assert.deepEqual(pick(model.hyprlandWorkspacesForScreen(hyprland("empty"), "DP-1", false, true), "id"), [1]);
     assert.equal(model.hyprlandCurrentId(raw, "HDMI-A-1", false), 2);
@@ -232,6 +233,16 @@ test("hyprland special workspaces are opt-in, listed last on their monitor and a
     assert.deepEqual(pick([model.hyprlandActiveWorkspace(raw, "DP-1")], "id"), [3]);
     raw.visibleSpecials = { "DP-1": "special:scratch" };
     assert.deepEqual(plain(model.hyprlandActiveWorkspace(raw, "DP-1")), { id: -98, idx: null, name: "scratch", output: "DP-1", active: true, placeholder: false, special: true });
+});
+
+test("hyprland visible specials come from the native monitor property, not the stale query", () => {
+    const closed = { specialWorkspace: { address: "", type: "", name: "" } };
+    const open = { specialWorkspace: { name: "special:foo" } };
+    assert.deepEqual(plain(model.hyprlandVisibleSpecials([
+        { name: "DP-1", specialWorkspace: null, lastIpcObject: open },
+        { name: "DP-2", specialWorkspace: { name: "special:foo" }, lastIpcObject: closed },
+        { name: "DP-3", specialWorkspace: { name: "special" }, lastIpcObject: closed }
+    ])), { "DP-2": "special:foo", "DP-3": "special:special" });
 });
 
 test("hyprland specials without ids match windows by name", () => {

@@ -69,8 +69,7 @@ Singleton {
     readonly property int exitDuration: Theme.expressiveDurations.expressiveFastSpatial
     readonly property var stackSpring: Theme.springPreset("defaultSpatial")
     readonly property int stackStaggerDuration: Theme.shorterDuration
-    readonly property var expandCurve: Theme.expressiveCurves.expressiveDefaultSpatial
-    readonly property int expandDuration: Theme.expressiveDurations.expressiveDefaultSpatial
+    readonly property var heightSpring: Theme.springPreset("standardDefaultSpatial")
     readonly property var dismissCurve: Theme.expressiveCurves.expressiveFastSpatial
     readonly property int dismissDuration: Theme.expressiveDurations.expressiveFastSpatial
 

@@ -10,7 +10,9 @@ import qs.Services
 import "settings/SessionSpec.js" as Spec
 import "../DCommon/Common/MaterialWallpaper.js" as MaterialWallpaper
 import "settings/SessionStore.js" as Store
-import "settings/LauncherFolders.js" as LauncherFolders
+import "WallpaperTransitions.js" as Transitions
+import "settings/AppFolders.js" as AppFolders
+import "settings/DockPins.js" as DockPins
 import "../DCommon/Common/settings/SpecUtil.js" as SpecUtil
 
 Singleton {
@@ -40,6 +42,7 @@ Singleton {
     property real doNotDisturbUntil: 0
     property bool doNotDisturbHeldByScreenShare: false
     property bool screenShareDndDismissed: false
+    property bool notificationKeyHintsShown: false
     property var screenShareDismissedIds: []
     property bool idleInhibited: false
     property real idleInhibitedUntil: 0
@@ -213,7 +216,37 @@ Singleton {
     }
 
     property string wallpaperTransition: "fade"
-    readonly property var availableWallpaperTransitions: ["none", "fade", "wipe", "disc", "stripes", "iris bloom", "pixelate", "portal"]
+    property int wallpaperTransitionDuration: 1000
+    readonly property var availableWallpaperTransitions: Transitions.NAMES
+    function transitionLabel(t) {
+        switch (t) {
+        case "random":
+            return I18n.tr("Random", "wallpaper transition option");
+        case "none":
+            return I18n.tr("None", "wallpaper transition option");
+        case "fade":
+            return I18n.tr("Fade", "wallpaper transition option");
+        case "wipe":
+            return I18n.tr("Wipe", "wallpaper transition option");
+        case "disc":
+            return I18n.tr("Disc", "wallpaper transition option");
+        case "stripes":
+            return I18n.tr("Stripes", "wallpaper transition option");
+        case "iris bloom":
+            return I18n.tr("Iris Bloom", "wallpaper transition option");
+        case "pixelate":
+            return I18n.tr("Pixelate", "wallpaper transition option");
+        case "portal":
+            return I18n.tr("Portal", "wallpaper transition option");
+        case "tiles":
+            return I18n.tr("Tiles", "wallpaper transition option");
+        case "ripple":
+            return I18n.tr("Ripple", "wallpaper transition option");
+        default:
+            return t.charAt(0).toUpperCase() + t.slice(1);
+        }
+    }
+
     property var includedTransitions: availableWallpaperTransitions.filter(t => t !== "none")
 
     property bool wallpaperCyclingEnabled: false
@@ -226,6 +259,7 @@ Singleton {
     property bool wallpaperCyclingVideoEnd: false
     property var wallpaperFolders: []
     property var wallpaperFolderSelection: []
+    property bool wallpaperHideMismatched: false
     property var monitorCyclingSettings: ({})
 
     property bool nightModeEnabled: false
@@ -259,6 +293,7 @@ Singleton {
     property var hiddenTrayIds: []
     property var trayItemOrder: []
     property var recentColors: []
+    property var recentWallpapers: []
     property bool showThirdPartyPlugins: false
     property bool pluginBrowserInstalledFirst: false
     property bool pluginBrowserHideInstalled: true
@@ -291,6 +326,7 @@ Singleton {
     property string pinnedPlayerIdentity: ""
 
     property var deviceMaxVolumes: ({})
+    property var deviceBalances: ({})
     property var hiddenOutputDeviceNames: []
     property var hiddenInputDeviceNames: []
 
@@ -302,6 +338,7 @@ Singleton {
     property var niriOutputSettings: ({})
     property var hyprlandOutputSettings: ({})
     property string activeConfigProfile: ""
+    property var configProfileOrder: []
     property var activeDisplayProfile: ({})
     property var activeDisplayProfileModes: ({})
     property var desktopWidgetGridSettings: ({})
@@ -993,14 +1030,30 @@ Singleton {
     }
 
     function applyWallpaperPick(screenName, path) {
+        addRecentWallpaper(path);
         if (perMonitorWallpaper && screenName) {
             setMonitorWallpaper(screenName, path);
             setMonitorCyclingFolderPath(screenName, "");
-            return;
+        } else {
+            setWallpaper(path);
+            wallpaperCyclingFolderPath = "";
+            saveSettings();
         }
-        setWallpaper(path);
-        wallpaperCyclingFolderPath = "";
-        saveSettings();
+        if (perModeWallpaper || themeModeAutoEnabled || typeof WallpaperLibraryService === "undefined")
+            return;
+        const revision = wallpaperRequestRevision(screenName || "");
+        WallpaperLibraryService.folderOf(path, owner => {
+            if (revision !== wallpaperRequestRevision(screenName || ""))
+                return;
+            const folder = (wallpaperFolders ?? []).find(f => f?.path === owner);
+            if (!folder || (folder.appearance !== "light" && folder.appearance !== "dark"))
+                return;
+            const targetLight = folder.appearance === "light";
+            if (typeof SettingsData !== "undefined" && SettingsData.matugenSmartMode && typeof Theme !== "undefined" && Theme.currentTheme === Theme.dynamic)
+                return;
+            if (isLightMode !== targetLight && typeof Theme !== "undefined")
+                Theme.setLightMode(targetLight);
+        });
     }
 
     function setWallpaperColor(color) {
@@ -1061,7 +1114,8 @@ Singleton {
 
     function materialWallpaperEntry(target) {
         const slot = target.separate ? (target.light ? "light" : "dark") : "shared";
-        const inherits = !target.perMonitor || _findMonitorValue(monitorWallpapers, target.screen) === undefined;
+        const monitorMap = target.separate ? (target.light ? monitorWallpapersLight : monitorWallpapersDark) : monitorWallpapers;
+        const inherits = !target.perMonitor || _findMonitorValue(monitorMap, target.screen) === undefined;
         const slots = inherits ? materialWallpapers[""] : _findMonitorValue(materialWallpapers, target.screen);
         const key = inherits ? "" : target.key;
         return MaterialWallpaper.entry({
@@ -1283,6 +1337,11 @@ Singleton {
         saveSettings();
     }
 
+    function setWallpaperTransitionDuration(ms) {
+        wallpaperTransitionDuration = ms;
+        saveSettings();
+    }
+
     function setWallpaperCyclingEnabled(enabled) {
         wallpaperCyclingEnabled = enabled;
         saveSettings();
@@ -1495,6 +1554,15 @@ Singleton {
         });
         saveSettings();
     }
+    function isDockAppPinned(id, appId) {
+        return DockPins.contains(getDockPins(id), appId);
+    }
+    function setDockAppPinned(id, appId, pinned) {
+        const pins = getDockPins(id);
+        const next = pinned ? DockPins.add(pins, appId) : DockPins.remove(pins, appId);
+        if (next !== pins)
+            setDockPins(id, next);
+    }
     function removeDockPins(id) {
         const next = Object.assign({}, dockPins);
         delete next[id];
@@ -1506,7 +1574,7 @@ Singleton {
             return;
         const next = {};
         for (const id in dockPins)
-            next[id] = dockPins[id].filter(pin => pin !== appId);
+            next[id] = DockPins.remove(dockPins[id], appId);
         dockPins = next;
         saveSettings();
     }
@@ -1568,6 +1636,12 @@ Singleton {
             recent = recent.slice(0, 5);
         recentColors = recent;
         saveSettings();
+    }
+
+    function addRecentWallpaper(path) {
+        if (!path || path.startsWith("#"))
+            return;
+        recentWallpapers = [path].concat(recentWallpapers.filter(p => p !== path)).slice(0, 10);
     }
 
     function removeRecentColor(color) {
@@ -1674,7 +1748,7 @@ Singleton {
         if (!appId || hiddenApps.indexOf(appId) !== -1)
             return;
         hiddenApps = [...hiddenApps, appId];
-        const folders = LauncherFolders.removeApp(launcherFolders, appId);
+        const folders = AppFolders.removeApp(launcherFolders, appId);
         if (folders !== launcherFolders)
             launcherFolders = folders;
         saveSettings();
@@ -1727,7 +1801,7 @@ Singleton {
     }
 
     function createLauncherFolder(name, appIds, slot = 0) {
-        const result = LauncherFolders.createFolder(launcherFolders, name, appIds, slot);
+        const result = AppFolders.createFolder(launcherFolders, name, appIds, slot);
         if (!result.id)
             return "";
         _setLauncherFolders(result.folders);
@@ -1735,39 +1809,39 @@ Singleton {
     }
 
     function setLauncherFolderSlot(id, slot) {
-        _setLauncherFolders(LauncherFolders.setFolderSlot(launcherFolders, id, slot));
+        _setLauncherFolders(AppFolders.setFolderSlot(launcherFolders, id, slot));
     }
 
     function renameLauncherFolder(id, name) {
-        _setLauncherFolders(LauncherFolders.renameFolder(launcherFolders, id, name));
+        _setLauncherFolders(AppFolders.renameFolder(launcherFolders, id, name));
     }
 
     function setLauncherFolderIcon(id, icon) {
-        _setLauncherFolders(LauncherFolders.setFolderIcon(launcherFolders, id, icon));
+        _setLauncherFolders(AppFolders.setFolderIcon(launcherFolders, id, icon));
     }
 
     function addAppToLauncherFolder(folderId, appId) {
-        _setLauncherFolders(LauncherFolders.addApp(launcherFolders, folderId, appId));
+        _setLauncherFolders(AppFolders.addApp(launcherFolders, folderId, appId));
     }
 
     function removeAppFromLauncherFolder(appId) {
-        _setLauncherFolders(LauncherFolders.removeApp(launcherFolders, appId));
+        _setLauncherFolders(AppFolders.removeApp(launcherFolders, appId));
     }
 
-    function moveAppInLauncherFolder(folderId, fromIndex, toIndex) {
-        _setLauncherFolders(LauncherFolders.moveApp(launcherFolders, folderId, fromIndex, toIndex));
+    function moveAppInLauncherFolder(folderId, sourceId, targetId) {
+        _setLauncherFolders(AppFolders.moveAppById(launcherFolders, folderId, sourceId, targetId));
     }
 
     function dissolveLauncherFolder(id) {
-        _setLauncherFolders(LauncherFolders.dissolveFolder(launcherFolders, id));
+        _setLauncherFolders(AppFolders.dissolveFolder(launcherFolders, id));
     }
 
     function getLauncherFolder(id) {
-        return LauncherFolders.folderById(launcherFolders, id);
+        return AppFolders.folderById(launcherFolders, id);
     }
 
     function launcherFolderForApp(appId) {
-        return LauncherFolders.folderForApp(launcherFolders, appId);
+        return AppFolders.folderForApp(launcherFolders, appId);
     }
 
     function setSearchAppActions(enabled) {
@@ -1812,6 +1886,26 @@ Singleton {
         if (!nodeName)
             return 100;
         return deviceMaxVolumes[nodeName] ?? 100;
+    }
+
+    function setDeviceBalance(nodeName, balancePercent) {
+        if (!nodeName)
+            return;
+        const updated = Object.assign({}, deviceBalances);
+        const clamped = Math.max(-100, Math.min(100, Math.round(balancePercent)));
+        if (clamped === 0) {
+            delete updated[nodeName];
+        } else {
+            updated[nodeName] = clamped;
+        }
+        deviceBalances = updated;
+        saveSettings();
+    }
+
+    function getDeviceBalance(nodeName) {
+        if (!nodeName)
+            return 0;
+        return deviceBalances[nodeName] ?? 0;
     }
 
     function updateLocale() {

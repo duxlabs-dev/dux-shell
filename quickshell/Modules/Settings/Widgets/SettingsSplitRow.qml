@@ -7,12 +7,22 @@ SettingsRow {
 
     property bool checked: false
     property bool navigable: true
+    property alias checkedIcon: toggle.checkedIcon
+    property alias uncheckedIcon: toggle.uncheckedIcon
 
     signal navigated(bool keyboard)
     signal toggled(bool checked)
 
-    clickable: navigable
-    onClicked: keyboard => navigated(keyboard)
+    clickable: true
+    // The row stays at rest while the switch is the target, so the two read as separate actions
+    nestedControlActive: navigable && (toggleHover.hovered || (focusWithin && !visualFocus))
+    onClicked: keyboard => {
+        if (navigable) {
+            navigated(keyboard);
+            return;
+        }
+        toggled(!checked);
+    }
 
     DIcon {
         name: "chevron_right"
@@ -35,10 +45,15 @@ SettingsRow {
     }
 
     DToggle {
+        id: toggle
         hideText: true
         text: root.title
         checked: root.checked
         enabled: root.enabled
         onToggled: value => root.toggled(value)
+
+        HoverHandler {
+            id: toggleHover
+        }
     }
 }

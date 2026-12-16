@@ -126,6 +126,8 @@ func dmsPackageName(distroID string, dependencies []deps.Dependency) string {
 			return "dux-shell-git"
 		}
 		return "dux-shell"
+	case distros.FamilyAerynOS:
+		return "dux-shell"
 	case distros.FamilyFedora, distros.FamilyUbuntu, distros.FamilyDebian, distros.FamilySUSE, distros.FamilyVoid:
 		if isGit {
 			return "dms-git"
@@ -167,6 +169,8 @@ func uninstallCommand(distroID string, dependencies []deps.Dependency) string {
 		return "sudo zypper remove " + pkg
 	case distros.FamilyVoid:
 		return "sudo xbps-remove -R " + pkg
+	case distros.FamilyAerynOS:
+		return "sudo moss -y pkg remove " + pkg
 	default:
 		return ""
 	}
@@ -213,7 +217,7 @@ func (m Model) troubleshootingHints() (autostart, logs string) {
 	}
 
 	if wm == deps.WindowManagerMango {
-		if mangoconf.SessionTargetInstalled() {
+		if m.mangoSessionTarget {
 			return "rm ~/.config/systemd/user/mango-session.target.wants/dms.service", "journalctl --user -u dms"
 		}
 		return mangoAutostartHint(), "dms kill && dms run"
@@ -262,9 +266,9 @@ func (m Model) viewInstallComplete() string {
 	cmd := m.styles.Accent
 	autostart, logs := m.troubleshootingHints()
 
-	if m.isImmutable() && m.optionalDepSelected("dux-greeter") {
-		b.WriteString(label.Render("Greeter:") + "\n")
-		b.WriteString(label.Render("  Configure greetd:  ") + cmd.Render("dms-greeter install --yes") + "\n\n")
+	if m.greeterSetupFailed {
+		b.WriteString(m.styles.Warning.Render("⚠ The greeter was installed but not set up. Finish it before rebooting:") + "\n")
+		b.WriteString(label.Render("  Configure greetd:  ") + cmd.Render("dms-greeter install") + "\n\n")
 	}
 
 	b.WriteString(label.Render("Troubleshooting:") + "\n")
@@ -331,6 +335,9 @@ func (m Model) updateInstallingPackagesState(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 
 	m.packageProgress = progressMsg
+	if progressMsg.greeterFailed {
+		m.greeterSetupFailed = true
+	}
 
 	if progressMsg.logOutput != "" {
 		m.installationLogs = append(m.installationLogs, progressMsg.logOutput)
@@ -354,8 +361,17 @@ func (m Model) updateInstallingPackagesState(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) updateInstallCompleteState(msg tea.Msg) (tea.Model, tea.Cmd) {
-	if keyMsg, ok := msg.(tea.KeyMsg); ok && keyMsg.String() == "enter" {
-		return m, tea.Quit
+	switch msg := msg.(type) {
+	case greeterSetupDoneMsg:
+		if msg.err != nil {
+			m.logChan <- "greeter setup failed: " + msg.err.Error()
+			m.greeterSetupFailed = true
+		}
+		return m, nil
+	case tea.KeyMsg:
+		if msg.String() == "enter" {
+			return m, tea.Quit
+		}
 	}
 	return m, m.listenForLogs()
 }

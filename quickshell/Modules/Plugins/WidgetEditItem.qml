@@ -148,7 +148,7 @@ Item {
         sourceComponent: Item {
             readonly property bool interacting: dragArea.pressed || chrome.resizing
             readonly property bool dragging: dragArea.pressed
-            readonly property real chromeOutset: chrome.contentInset + Theme.spacingL
+            readonly property real chromeOutset: chrome.contentInset + Theme.spacingS
 
             TapHandler {
                 acceptedButtons: Qt.RightButton
@@ -221,6 +221,7 @@ Item {
                 anchors.margins: -parent.chromeOutset
                 visible: root.selected
                 cornerRadius: Theme.cornerRadius
+                iconSize: Theme.iconSize
                 dragging: dragArea.pressed
                 removable: root.removable
                 hasOptions: true

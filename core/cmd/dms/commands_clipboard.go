@@ -1178,7 +1178,7 @@ func copyFileToClipboard(filePath string) error {
 	if err != nil {
 		return fmt.Errorf("read file: %w", err)
 	}
-	return clipboard.CopyMulti(clipboard.FileOffers(filePath, filePath, data), false, false)
+	return clipboard.CopyMulti(clipboard.FileOffers([]string{filePath}, []string{filePath}, data, false), false, false)
 }
 
 // copyDataToClipboard lets the server own the selection so no child process

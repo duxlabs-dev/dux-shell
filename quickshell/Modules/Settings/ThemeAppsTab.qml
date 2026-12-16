@@ -183,6 +183,38 @@ Item {
 
             SettingsCard {
                 tab: "theme"
+                tags: ["browser", "chrome", "chromium", "firefox", "zen", "theming"]
+                title: I18n.tr("Browsers")
+                settingKey: "browserTheming"
+                iconName: "language"
+
+                SettingsToggleRow {
+                    tab: "theme"
+                    tags: ["browser", "chrome", "chromium", "brave", "edge", "helium", "policy"]
+                    settingKey: "matugenChromiumPolicy"
+                    text: I18n.tr("Chromium browsers")
+                    description: I18n.tr("Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker", "chromium browsers theming toggle description")
+                    checked: SettingsData.matugenChromiumPolicy
+                    onToggled: checked => SettingsData.set("matugenChromiumPolicy", checked)
+                }
+
+                SettingsToggleRow {
+                    tab: "theme"
+                    tags: ["browser", "firefox", "zen", "librewolf", "floorp", "userchrome", "profile"]
+                    settingKey: "matugenBrowserProfiles"
+                    text: I18n.tr("Firefox and Zen profiles")
+                    description: I18n.tr("Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply", "firefox and zen profiles theming toggle description")
+                    checked: SettingsData.matugenBrowserProfiles
+                    onToggled: checked => SettingsData.set("matugenBrowserProfiles", checked)
+                }
+            }
+        }
+
+        SettingsDeferred {
+            when: Theme.matugenAvailable
+
+            SettingsCard {
+                tab: "theme"
                 tags: ["matugen", "templates", "theming"]
                 title: I18n.tr("Matugen templates")
                 settingKey: "matugenTemplates"
@@ -363,6 +395,30 @@ Item {
                     descriptionColor: root.getTemplateDescriptionColor("vencord")
                     checked: SettingsData.matugenTemplateVencord
                     onToggled: checked => SettingsData.set("matugenTemplateVencord", checked)
+                }
+
+                SettingsToggleRow {
+                    enabled: SettingsData.runDmsMatugenTemplates
+                    tab: "theme"
+                    tags: ["matugen", "equicord", "discord", "template"]
+                    settingKey: "matugenTemplateEquicord"
+                    text: "equicord"
+                    description: root.getTemplateDescription("equicord", "")
+                    descriptionColor: root.getTemplateDescriptionColor("equicord")
+                    checked: SettingsData.matugenTemplateEquicord
+                    onToggled: checked => SettingsData.set("matugenTemplateEquicord", checked)
+                }
+
+                SettingsToggleRow {
+                    enabled: SettingsData.runDmsMatugenTemplates
+                    tab: "theme"
+                    tags: ["matugen", "betterdiscord", "discord", "template"]
+                    settingKey: "matugenTemplateBetterDiscord"
+                    text: "BetterDiscord"
+                    description: root.getTemplateDescription("betterdiscord", "")
+                    descriptionColor: root.getTemplateDescriptionColor("betterdiscord")
+                    checked: SettingsData.matugenTemplateBetterDiscord
+                    onToggled: checked => SettingsData.set("matugenTemplateBetterDiscord", checked)
                 }
 
                 SettingsToggleRow {

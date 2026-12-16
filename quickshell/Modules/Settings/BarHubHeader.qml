@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
@@ -106,7 +107,10 @@ Column {
             }
 
             Repeater {
-                model: SettingsData.barConfigs.filter(config => !SettingsData.isDotBarConfig(config))
+                model: ScriptModel {
+                    values: SettingsData.barConfigs.filter(config => !SettingsData.isDotBarConfig(config))
+                    objectProp: "id"
+                }
 
                 delegate: SettingsInstanceRow {
                     required property var modelData
@@ -114,6 +118,7 @@ Column {
                     title: root.barTitle(modelData)
                     summary: root.barSummary(modelData)
                     selected: bar.selectedBarId === modelData.id
+                    selectable: SettingsData.edgeBarConfigCount > 1
                     checked: modelData.enabled ?? false
                     deletable: root.canDeleteBar(modelData)
                     onClicked: bar.select(modelData.id)
@@ -147,18 +152,24 @@ Column {
             SettingsRow {
                 title: I18n.tr("Name")
                 subtitle: root.editingBarId ? "" : bar.selectedBarName
+                clickable: root.editingBarId === ""
+                onClicked: {
+                    root.renameDraft = bar.selectedBarName;
+                    root.editingBarId = bar.selectedBarId;
+                }
 
+                DIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.editingBarId === ""
+                    name: "edit"
+                    size: Theme.iconSize
+                    color: Theme.surfaceVariantText
+                }
                 DActionButton {
-                    iconName: root.editingBarId ? "check" : "edit"
-                    Accessible.name: root.editingBarId ? I18n.tr("Save") : I18n.tr("Rename")
-                    onClicked: {
-                        if (root.editingBarId) {
-                            root.finishRename(root.renameDraft);
-                            return;
-                        }
-                        root.renameDraft = bar.selectedBarName;
-                        root.editingBarId = bar.selectedBarId;
-                    }
+                    visible: root.editingBarId !== ""
+                    iconName: "check"
+                    Accessible.name: I18n.tr("Save")
+                    onClicked: root.finishRename(root.renameDraft)
                 }
                 DActionButton {
                     visible: root.editingBarId !== ""

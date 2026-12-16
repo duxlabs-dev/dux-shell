@@ -11,6 +11,11 @@ import qs.Services
 Singleton {
     id: root
     readonly property var log: Log.scoped("NightModeService")
+    readonly property int minColorTemperature: 1000
+    readonly property int maxNightTemperature: 6000
+    readonly property int maxColorTemperature: 10000
+    readonly property int neutralColorTemperature: 6500
+    readonly property int defaultNightTemperature: 4000
 
     property bool nightModeEnabled: false
     property bool nightModePaused: false
@@ -170,7 +175,7 @@ Singleton {
     }
 
     function applyNightModeDirectly() {
-        const temperature = SessionData.nightModeTemperature || 4000;
+        const temperature = SessionData.nightModeTemperature || root.defaultNightTemperature;
 
         DMSService.sendRequest("wayland.gamma.setManualTimes", {
             "sunrise": null,
@@ -222,8 +227,8 @@ Singleton {
     }
 
     function startTimeBasedMode() {
-        const temperature = SessionData.nightModeTemperature || 4000;
-        const highTemp = SessionData.nightModeHighTemperature || 6500;
+        const temperature = SessionData.nightModeTemperature || root.defaultNightTemperature;
+        const highTemp = SessionData.nightModeHighTemperature || root.neutralColorTemperature;
         const sunriseHour = SessionData.nightModeEndHour;
         const sunriseMinute = SessionData.nightModeEndMinute;
         const sunsetHour = SessionData.nightModeStartHour;
@@ -267,8 +272,8 @@ Singleton {
     }
 
     function startLocationBasedMode() {
-        const temperature = SessionData.nightModeTemperature || 4000;
-        const highTemp = SessionData.nightModeHighTemperature || 6500;
+        const temperature = SessionData.nightModeTemperature || root.defaultNightTemperature;
+        const highTemp = SessionData.nightModeHighTemperature || root.neutralColorTemperature;
 
         DMSService.sendRequest("wayland.gamma.setManualTimes", {
             "sunrise": null,
@@ -654,13 +659,13 @@ Singleton {
 
         function setTargetTemp(value: string): string {
             if (!value)
-                return "Usage: night setTargetTemp <1000-6000>";
+                return "Usage: night setTargetTemp <" + root.minColorTemperature + "-" + root.maxNightTemperature + ">";
 
             const temp = parseInt(value);
             if (isNaN(temp))
                 return "Invalid temperature: " + value;
-            if (temp < 1000 || temp > 6000)
-                return "Temperature must be between 1000K and 6000K";
+            if (temp < root.minColorTemperature || temp > root.maxNightTemperature)
+                return "Temperature must be between " + root.minColorTemperature + "K and " + root.maxNightTemperature + "K";
 
             const rounded = Math.round(temp / 500) * 500;
             if (rounded > SessionData.nightModeHighTemperature)
@@ -685,13 +690,13 @@ Singleton {
 
         function setDayTemp(value: string): string {
             if (!value)
-                return "Usage: night setDayTemp <1000-6500>";
+                return "Usage: night setDayTemp <" + root.minColorTemperature + "-" + root.neutralColorTemperature + ">";
 
             const temp = parseInt(value);
             if (isNaN(temp))
                 return "Invalid temperature: " + value;
-            if (temp < 1000 || temp > 6500)
-                return "Temperature must be between 1000K and 6500K";
+            if (temp < root.minColorTemperature || temp > root.neutralColorTemperature)
+                return "Temperature must be between " + root.minColorTemperature + "K and " + root.neutralColorTemperature + "K";
 
             const rounded = Math.round(temp / 500) * 500;
             if (rounded < SessionData.nightModeTemperature)

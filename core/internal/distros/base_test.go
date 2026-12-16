@@ -2,6 +2,7 @@ package distros
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 
@@ -86,6 +87,73 @@ func TestRenamedPackagesInstallNewNames(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func TestDuxQtRuntimeVariant(t *testing.T) {
+	cases := map[string]struct {
+		d           Distribution
+		stable, git string
+	}{
+		"arch":     {NewArchDistribution(Registry["arch"], nil), "dux-qt-runtime", "dux-qt-runtime-git"},
+		"fedora":   {NewFedoraDistribution(Registry["fedora"], nil), "dux-qt-runtime", "dux-qt-runtime-git"},
+		"ubuntu":   {NewUbuntuDistribution(Registry["ubuntu"], nil), "libdux-qt-runtime0", "libdux-qt-runtime0-git"},
+		"opensuse": {NewOpenSUSEDistribution(Registry["opensuse-tumbleweed"], nil), "libdux-qt-runtime0", "libdux-qt-runtime0-git"},
+		"debian":   {NewDebianDistribution(Registry["debian"], nil), "libdux-qt-runtime0", "libdux-qt-runtime0-git"},
+		"pika":     {NewDebianDistribution(Registry["pika"], nil), "libdux-qt-base0", "libdux-qt-base0"},
+	}
+	for id, tc := range cases {
+		for variant, want := range map[deps.PackageVariant]string{deps.VariantStable: tc.stable, deps.VariantGit: tc.git} {
+			got := tc.d.GetPackageMappingWithVariants(deps.WindowManagerNiri, map[string]deps.PackageVariant{"dux-qt-runtime": variant})["dux-qt-runtime"].Name
+			if got != want {
+				t.Errorf("%s dux-qt-runtime %v installs %q, want %q", id, variant, got, want)
+			}
+		}
+	}
+
+	probe := probeDuxQtRuntime
+	t.Cleanup(func() { probeDuxQtRuntime = probe })
+	probeDuxQtRuntime = func(context.Context) error { return errors.New("missing") }
+	for _, gitPkg := range []string{"dux-qt-runtime-git", "dux-qt-base-git"} {
+		dep := NewBaseDistribution(nil).detectQtRuntimePackage("dux-qt-runtime", func(pkg string) bool { return pkg == gitPkg })
+		if !dep.CanToggle || dep.Variant != deps.VariantGit {
+			t.Errorf("installed %s detected as toggle=%v variant=%v", gitPkg, dep.CanToggle, dep.Variant)
+		}
+	}
+}
+
+func TestMatchQtRuntimeVariant(t *testing.T) {
+	list := func(runtime deps.DependencyStatus, dms deps.PackageVariant) []deps.Dependency {
+		return []deps.Dependency{
+			{Name: "dux-qt-runtime", Status: runtime, CanToggle: true},
+			{Name: "dms (Dux Shell)", Variant: dms},
+		}
+	}
+	cases := []struct {
+		name        string
+		deps        []deps.Dependency
+		want        deps.PackageVariant
+		wantSkipped bool
+	}{
+		{"git dms gets the git runtime", list(deps.StatusMissing, deps.VariantGit), deps.VariantGit, false},
+		{"stable dms skips the runtime", list(deps.StatusMissing, deps.VariantStable), deps.VariantStable, true},
+		{"installed runtime is kept", list(deps.StatusInstalled, deps.VariantGit), deps.VariantStable, false},
+	}
+	for _, tc := range cases {
+		disabled := map[string]bool{}
+		MatchQtRuntimeVariant(tc.deps, disabled)
+		if got := tc.deps[0].Variant; got != tc.want || disabled["dux-qt-runtime"] != tc.wantSkipped {
+			t.Errorf("%s: got %v skipped=%v, want %v skipped=%v", tc.name, got, disabled["dux-qt-runtime"], tc.want, tc.wantSkipped)
+		}
+	}
+
+	disabled := map[string]bool{}
+	toggled := list(deps.StatusMissing, deps.VariantGit)
+	MatchQtRuntimeVariant(toggled, disabled)
+	toggled[1].Variant = deps.VariantStable
+	MatchQtRuntimeVariant(toggled, disabled)
+	if !disabled["dux-qt-runtime"] {
+		t.Error("runtime still installed after dms switched back to stable")
 	}
 }
 

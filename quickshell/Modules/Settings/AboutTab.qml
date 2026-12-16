@@ -18,6 +18,7 @@ Item {
     readonly property string githubUrl: "https://github.com/duxlabs-dev/dux-shell"
     readonly property string kofiUrl: "https://ko-fi.com/duxlabs"
     readonly property string discordUrl: "https://discord.gg/ppWTpKmPgT"
+    readonly property string redditUrl: "https://reddit.com/r/duxlabs"
 
     readonly property var compositor: {
         switch (true) {
@@ -190,6 +191,15 @@ Item {
                 }
 
                 SettingsLinkRow {
+                    title: "r/duxlabs"
+                    subtitle: root.host(root.redditUrl)
+                    url: root.redditUrl
+                    leading: LogoImage {
+                        source: root.assetsDir + "reddit.svg"
+                    }
+                }
+
+                SettingsLinkRow {
                     visible: (root.compositor.discordUrl ?? "") !== ""
                     title: root.compositor.discordLabel ?? ""
                     subtitle: root.host(root.compositor.discordUrl ?? "")
@@ -238,10 +248,10 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 iconName: "memory"
-                title: I18n.tr("Runtime")
+                title: I18n.tr("Runtime", "noun, software runtime version row")
 
                 SettingsRow {
-                    title: ShellVersionService.runtimeName
+                    title: "dux-qt-runtime"
                     trailingBadge: ShellVersionService.runtimeVersion
                 }
 
@@ -253,15 +263,8 @@ Item {
 
                 SettingsRow {
                     visible: ShellVersionService.runtimeLibrary !== ""
-                    title: I18n.tr("Library")
-                    body: StyledText {
-                        width: parent.width
-                        text: ShellVersionService.runtimeLibrary
-                        textFormat: Text.PlainText
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WrapAnywhere
-                    }
+                    title: I18n.tr("Library", "noun, software library version row")
+                    subtitle: ShellVersionService.runtimeLibrary
                 }
             }
         }

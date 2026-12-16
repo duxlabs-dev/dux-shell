@@ -56,6 +56,28 @@ Item {
 
     readonly property string u2fAuthCurrentValue: SettingsData.lockU2fPamPath === "" ? authAutoLabel : authCustomLabel
 
+    property string securityKeyCaptureError: ""
+    readonly property var securityKeyReserved: ["A", "E", "B", "F", "U", "K", "W", "H", "D"]
+    readonly property var securityKeyNaming: ({
+            "chord": securityKeyChord
+        })
+
+    function securityKeyChord(event) {
+        const mods = KeyUtils.modsFromEvent(event.modifiers);
+        if (!mods.includes("Ctrl") || mods.includes("Alt") || mods.includes("Super"))
+            return "";
+        const hasShift = mods.includes("Shift");
+        const key = KeyUtils.xkbKeyFromQtKey(event.key, !!(event.modifiers & Qt.KeypadModifier), hasShift);
+        if (!key || !KeyUtils.qtKeyFromName(key))
+            return "";
+        if (!hasShift && securityKeyReserved.includes(key.toUpperCase())) {
+            securityKeyCaptureError = I18n.tr("Ctrl+%1 is used for password editing", "lock screen security key shortcut reserved key warning").arg(key.toUpperCase());
+            return "";
+        }
+        securityKeyCaptureError = "";
+        return KeyUtils.formatToken(mods, key);
+    }
+
     function refreshAuthServices() {
         authListServicesProcess.running = true;
     }
@@ -303,8 +325,119 @@ Item {
         }
     }
 
+    SettingsKeyListDialog {
+        id: securityKeyEditor
+        parent: root.parentModal?.dialogHostFor(root) ?? root
+    }
+
     SettingsPage {
         id: mainColumn
+
+        SettingsDeferred {
+            SettingsCard {
+                width: parent.width
+                iconName: "palette"
+                title: I18n.tr("Appearance")
+                settingKey: "lockAppearance"
+
+                SettingsRow {
+                    settingKey: "lockScreenWallpaperPath"
+                    tags: ["lock", "screen", "wallpaper", "background", "image"]
+                    title: I18n.tr("Background")
+                    resetKeys: ["lockScreenWallpaperPath"]
+                    body: SettingsWallpaperThumb {
+                        id: lockThumb
+
+                        readonly property var previewScreen: Quickshell.screens[0] ?? null
+
+                        width: Math.min(parent.width, SettingsMetrics.lockPreviewMaxWidth)
+                        height: previewScreen ? width * previewScreen.height / previewScreen.width : width * SettingsMetrics.wallpaperThumbRatio
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        placeholderIcon: "lock"
+                        allowColor: false
+                        showMaterial: SettingsData.lockScreenWallpaperPath === ""
+                        materialComposition: SessionData.getMonitorMaterialWallpaper(previewScreen?.name ?? "")
+                        path: SettingsData.lockScreenWallpaperPath || SessionData.getMonitorWallpaperImage(previewScreen?.name ?? "") || ""
+                        clearable: SettingsData.lockScreenWallpaperPath !== ""
+                        fillModeName: SettingsData.lockScreenWallpaperFillMode || (SettingsData.lockScreenWallpaperPath !== "" ? "Fill" : SessionData.getMonitorWallpaperFillMode(previewScreen?.name ?? ""))
+                        blur: blurRow.currentValue / 100
+                        blurMax: previewScreen ? Theme.lockScreenBlurMax * width / previewScreen.width : 0
+                        activateIcon: "edit"
+                        activateText: I18n.tr("Edit widgets")
+                        onActivated: SessionService.lockEditorRequested()
+                        onBrowse: {
+                            wallpaperBrowserLoader.active = true;
+                            if (wallpaperBrowserLoader.item)
+                                wallpaperBrowserLoader.item.open();
+                        }
+                        onClear: SettingsData.set("lockScreenWallpaperPath", "")
+
+                        LockScreenMinimap {
+                            anchors.fill: parent
+                            screen: lockThumb.previewScreen
+                            scrimAlpha: scrimRow.currentValue / 100
+                            active: lockThumb.visible && root.pageSettled && (root.parentModal?.shouldBeVisible ?? true)
+                        }
+                    }
+                }
+
+                SettingsFontDropdownRow {
+                    settingKey: "lockScreenFontFamily"
+                    tags: ["lock", "screen", "font", "typography"]
+                    text: I18n.tr("Font")
+                    defaultFamily: SettingsData.fontFamily || Theme.defaultFontFamily
+                    currentFont: SettingsData.lockScreenFontFamily || ""
+                    onFontSelected: family => SettingsData.set("lockScreenFontFamily", family)
+                }
+
+                SettingsSliderRow {
+                    id: blurRow
+
+                    settingKey: "lockScreenBlurStrength"
+                    tags: ["lock", "screen", "wallpaper", "background", "blur", "strength"]
+                    text: I18n.tr("Background blur")
+                    minimumLabel: I18n.tr("Off")
+                    value: SettingsData.lockScreenBlurStrength
+                    minimum: 0
+                    maximum: 100
+                    unit: "%"
+                    onSliderDragFinished: finalValue => SettingsData.set("lockScreenBlurStrength", finalValue)
+                }
+
+                SettingsSliderRow {
+                    id: scrimRow
+
+                    settingKey: "lockScreenScrimOpacity"
+                    tags: ["lock", "screen", "wallpaper", "background", "dim", "darken", "scrim", "opacity"]
+                    text: I18n.tr("Background dim", "lock screen setting, how much the wallpaper is darkened")
+                    minimumLabel: I18n.tr("Off")
+                    value: SettingsData.lockScreenScrimOpacity
+                    minimum: 0
+                    maximum: 100
+                    unit: "%"
+                    onSliderDragFinished: finalValue => SettingsData.set("lockScreenScrimOpacity", finalValue)
+                }
+
+                SettingsDropdownRow {
+                    readonly property var fillModes: ["Stretch", "Fit", "Fill", "Tile", "TileVertically", "TileHorizontally", "Pad"]
+                    readonly property var fillModeLabels: fillModes.map(mode => I18n.tr(mode, "wallpaper fill mode"))
+
+                    settingKey: "lockScreenWallpaperFillMode"
+                    tags: ["lock", "screen", "wallpaper", "background", "fill"]
+                    text: I18n.tr("Wallpaper fill mode")
+                    options: fillModeLabels
+                    currentValue: {
+                        const idx = fillModes.indexOf(SettingsData.lockScreenWallpaperFillMode || "Fill");
+                        return fillModeLabels[idx >= 0 ? idx : fillModes.indexOf("Fill")];
+                    }
+                    onValueChanged: value => {
+                        const idx = fillModeLabels.indexOf(value);
+                        if (idx >= 0)
+                            SettingsData.set("lockScreenWallpaperFillMode", fillModes[idx]);
+                    }
+                }
+            }
+        }
 
         SettingsDeferred {
             SettingsCard {
@@ -352,86 +485,17 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 width: parent.width
-                iconName: "palette"
-                title: I18n.tr("Appearance")
-                settingKey: "lockAppearance"
-
-                SettingsFontDropdownRow {
-                    settingKey: "lockScreenFontFamily"
-                    tags: ["lock", "screen", "font", "typography"]
-                    text: I18n.tr("Font")
-                    currentFont: SettingsData.lockScreenFontFamily || ""
-                    onFontSelected: family => SettingsData.set("lockScreenFontFamily", family)
-                }
-
-                SettingsRow {
-                    settingKey: "lockScreenWallpaperPath"
-                    tags: ["lock", "screen", "wallpaper", "background", "image"]
-                    title: I18n.tr("Background")
-                    resetKeys: ["lockScreenWallpaperPath"]
-                    body: SettingsWallpaperThumb {
-                        id: lockThumb
-
-                        readonly property var previewScreen: Quickshell.screens[0] ?? null
-
-                        width: (parent.width - Theme.spacingL) / 2
-                        height: previewScreen ? width * previewScreen.height / previewScreen.width : width * SettingsMetrics.wallpaperThumbRatio
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        placeholderIcon: "lock"
-                        allowColor: false
-                        showFileName: false
-                        showMaterial: SettingsData.lockScreenWallpaperPath === ""
-                        materialComposition: SessionData.getMonitorMaterialWallpaper(previewScreen?.name ?? "")
-                        path: SettingsData.lockScreenWallpaperPath || SessionData.getMonitorWallpaperImage(previewScreen?.name ?? "") || ""
-                        clearable: SettingsData.lockScreenWallpaperPath !== ""
-                        fillModeName: SettingsData.lockScreenWallpaperFillMode || (SettingsData.lockScreenWallpaperPath !== "" ? "Fill" : SessionData.getMonitorWallpaperFillMode(previewScreen?.name ?? ""))
-                        blur: Theme.lockScreenBlur
-                        blurMax: previewScreen ? Theme.lockScreenBlurMax * width / previewScreen.width : 0
-                        activateIcon: "edit"
-                        activateText: I18n.tr("Edit widgets")
-                        onActivated: SessionService.lockEditorRequested()
-                        onBrowse: {
-                            wallpaperBrowserLoader.active = true;
-                            if (wallpaperBrowserLoader.item)
-                                wallpaperBrowserLoader.item.open();
-                        }
-                        onClear: SettingsData.set("lockScreenWallpaperPath", "")
-
-                        LockScreenMinimap {
-                            anchors.fill: parent
-                            screen: lockThumb.previewScreen
-                            active: lockThumb.visible && root.pageSettled && (root.parentModal?.shouldBeVisible ?? true)
-                        }
-                    }
-                }
-
-                SettingsDropdownRow {
-                    readonly property var fillModes: ["Stretch", "Fit", "Fill", "Tile", "TileVertically", "TileHorizontally", "Pad"]
-                    readonly property var fillModeLabels: fillModes.map(mode => I18n.tr(mode, "wallpaper fill mode"))
-
-                    settingKey: "lockScreenWallpaperFillMode"
-                    tags: ["lock", "screen", "wallpaper", "background", "fill"]
-                    text: I18n.tr("Wallpaper fill mode")
-                    options: fillModeLabels
-                    currentValue: {
-                        const idx = fillModes.indexOf(SettingsData.lockScreenWallpaperFillMode || "Fill");
-                        return fillModeLabels[idx >= 0 ? idx : fillModes.indexOf("Fill")];
-                    }
-                    onValueChanged: value => {
-                        const idx = fillModeLabels.indexOf(value);
-                        if (idx >= 0)
-                            SettingsData.set("lockScreenWallpaperFillMode", fillModes[idx]);
-                    }
-                }
-            }
-        }
-
-        SettingsDeferred {
-            SettingsCard {
-                width: parent.width
                 iconName: "lock"
                 title: I18n.tr("Behavior")
                 settingKey: "lockBehavior"
+                SettingsToggleRow {
+                    settingKey: "lockScreenAnimations"
+                    tags: ["lock", "unlock", "screen", "animation", "transition", "fade", "motion"]
+                    text: I18n.tr("Animations")
+                    checked: SettingsData.lockScreenAnimations
+                    onToggled: checked => SettingsData.set("lockScreenAnimations", checked)
+                }
+
                 SettingsToggleRow {
                     settingKey: "lockScreenPowerOffMonitorsOnLock"
                     tags: ["lock", "screen", "monitor", "display", "dpms", "power"]
@@ -581,107 +645,23 @@ Item {
 
                 SettingsRow {
                     visible: SettingsData.lockScreenSecurityKeyShortcutEnabled && SettingsData.enableU2f && SettingsData.u2fMode === "or" && !root.lockU2fControlledByPrimary
-                    body: Row {
-                        width: parent.width
-                        spacing: Theme.spacingM
+                    title: I18n.tr("Key combination", "lock screen security key shortcut key combination setting")
 
-                        Column {
-                            width: parent.width - securityKeyCapture.width - parent.spacing
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: Theme.spacingXS
+                    SettingsKeyList {
+                        id: securityKeyList
 
-                            StyledText {
-                                text: I18n.tr("Key combination", "lock screen security key shortcut key combination setting")
-                                font.pixelSize: Theme.fontSizeMedium
-                                font.weight: Theme.fontWeightMedium
-                                color: Theme.surfaceText
-                                width: parent.width
-                                horizontalAlignment: Text.AlignLeft
-                            }
-
-                            StyledText {
-                                text: securityKeyCapture.captureError !== "" ? securityKeyCapture.captureError : I18n.tr("Press Ctrl+key to set. Esc cancels.", "lock screen security key shortcut key combination capture hint")
-                                font.pixelSize: Theme.fontSizeSmall
-                                color: securityKeyCapture.captureError !== "" ? Theme.warning : Theme.surfaceVariantText
-                                wrapMode: Text.WordWrap
-                                width: parent.width
-                                horizontalAlignment: Text.AlignLeft
-                            }
+                        anchors.verticalCenter: parent.verticalCenter
+                        keys: SettingsData.lockScreenSecurityKeyShortcut ? [SettingsData.lockScreenSecurityKeyShortcut] : []
+                        single: true
+                        removable: false
+                        label: I18n.tr("Key combination", "lock screen security key shortcut key combination setting")
+                        hint: root.securityKeyCaptureError || I18n.tr("Press Ctrl+key to set. Esc cancels.", "lock screen security key shortcut key combination capture hint")
+                        keyNaming: root.securityKeyNaming
+                        onEditRequested: index => {
+                            root.securityKeyCaptureError = "";
+                            securityKeyEditor.edit(securityKeyList, index);
                         }
-
-                        DButton {
-                            id: securityKeyCapture
-                            width: 200
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: capturing ? I18n.tr("Press key...", "lock screen security key shortcut key combination capture prompt") : SettingsData.lockScreenSecurityKeyShortcut
-                            backgroundColor: capturing ? Theme.selectedContainer : SettingsMetrics.controlColor
-                            textColor: Theme.surfaceText
-
-                            property bool capturing: false
-                            property string captureError: ""
-                            readonly property var reservedKeys: ["A", "E", "B", "F", "U", "K", "W", "H", "D"]
-
-                            function startCapture() {
-                                captureError = "";
-                                capturing = true;
-                                securityKeyCapture.forceActiveFocus();
-                            }
-
-                            function stopCapture() {
-                                capturing = false;
-                            }
-
-                            onClicked: {
-                                if (capturing)
-                                    stopCapture();
-                                else
-                                    startCapture();
-                            }
-
-                            Keys.onPressed: event => captureKey(event)
-                            // Specific Tab handlers stop Qt focus traversal while capturing.
-                            Keys.onTabPressed: event => captureKey(event)
-                            Keys.onBacktabPressed: event => captureKey(event)
-
-                            function captureKey(event) {
-                                event.accepted = capturing;
-                                if (!capturing)
-                                    return;
-
-                                if (KeyUtils.isModifierKey(event.key))
-                                    return;
-
-                                if (event.key === Qt.Key_Escape) {
-                                    securityKeyCapture.stopCapture();
-                                    return;
-                                }
-
-                                const mods = KeyUtils.modsFromEvent(event.modifiers);
-                                const hasCtrl = mods.includes("Ctrl");
-                                const hasAlt = mods.includes("Alt") || mods.includes("Super");
-                                if (!hasCtrl || hasAlt)
-                                    return;
-
-                                const hasShift = mods.includes("Shift");
-                                const key = KeyUtils.xkbKeyFromQtKey(event.key, !!(event.modifiers & Qt.KeypadModifier), hasShift);
-                                if (!key)
-                                    return;
-
-                                if (!KeyUtils.qtKeyFromName(key))
-                                    return;
-
-                                if (!hasShift && securityKeyCapture.reservedKeys.indexOf(key.toUpperCase()) !== -1) {
-                                    securityKeyCapture.captureError = I18n.tr("Ctrl+%1 is used for password editing", "lock screen security key shortcut reserved key warning").arg(key.toUpperCase());
-                                    event.accepted = true;
-                                    return;
-                                }
-
-                                SettingsData.set("lockScreenSecurityKeyShortcut", KeyUtils.formatToken(mods, key));
-                                securityKeyCapture.captureError = "";
-                                securityKeyCapture.stopCapture();
-                                event.accepted = true;
-                            }
-                        }
+                        onKeysEdited: keys => SettingsData.set("lockScreenSecurityKeyShortcut", keys[0])
                     }
                 }
             }
@@ -695,7 +675,7 @@ Item {
                 settingKey: "lockDisplay"
                 SettingsRow {
                     body: StyledText {
-                        text: I18n.tr("Other displays show a solid color for OLED burn-in protection")
+                        text: SettingsData.lockScreenBlurInactiveBackground ? I18n.tr("Other displays show blurred wallpaper with a solid color fallback", "lock screen inactive display background description") : I18n.tr("Other displays show a solid color for OLED burn-in protection")
                         font.pixelSize: Theme.fontSizeSmall
                         color: Theme.surfaceVariantText
                         width: parent.width
@@ -712,6 +692,19 @@ Item {
                         updated["lockScreen"] = prefs;
                         SettingsData.set("screenPreferences", updated);
                     }
+                }
+
+                SettingsToggleRow {
+                    settingKey: "lockScreenBlurInactiveBackground"
+                    tags: ["lock", "screen", "inactive", "display", "wallpaper", "blur"]
+                    text: I18n.tr("Blur wallpaper on inactive monitors", "lock screen inactive display wallpaper toggle")
+                    description: I18n.tr("Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.", "lock screen inactive display wallpaper toggle description")
+                    checked: SettingsData.lockScreenBlurInactiveBackground
+                    visible: {
+                        const prefs = SettingsData.screenPreferences?.lockScreen;
+                        return Array.isArray(prefs) && !prefs.includes("all") && prefs.length > 0;
+                    }
+                    onToggled: checked => SettingsData.set("lockScreenBlurInactiveBackground", checked)
                 }
 
                 SettingsRow {

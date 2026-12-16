@@ -11,6 +11,7 @@ import (
 	"sync"
 
 	"github.com/duxlabs-dev/dux-go/ipc"
+	tsapi "github.com/duxlabs-dev/dux-go/tailscale"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/models"
 )
 
@@ -288,7 +289,7 @@ func addProfileNext(previousID, currentID string, statusErr error, code int, cli
 		return fmt.Errorf("tailscale login failed: %s", cliOut)
 	}
 	switch {
-	case errors.Is(statusErr, errAccessDenied):
+	case errors.Is(statusErr, tsapi.ErrAccessDenied):
 		return false, failed()
 	case statusErr != nil:
 		return false, statusErr

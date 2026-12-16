@@ -14,6 +14,7 @@ Item {
     readonly property string uri: Fcitx5Schema.addonUri(addon)
     property var schema: null
     property var values: ({})
+    readonly property SettingsKeyListDialog keyEditorDialog: keyEditor
     readonly property var built: schema ? Fcitx5Schema.buildRows(schema, schema.root, []) : {
         "rows": [],
         "hidden": []
@@ -60,6 +61,11 @@ Item {
         load();
     }
 
+    SettingsKeyListDialog {
+        id: keyEditor
+        parent: root.parentModal?.dialogHostFor(root) ?? root
+    }
+
     SettingsPage {
         Repeater {
             model: root.sections
@@ -84,6 +90,7 @@ Item {
                             required property var modelData
 
                             row: modelData
+                            keyEditor: root.keyEditorDialog
                             value: Fcitx5Schema.getPath(root.values, modelData.path)
                             onValueEdited: (path, value) => root.save(path, value)
                             onSubOpened: (addon, title) => {

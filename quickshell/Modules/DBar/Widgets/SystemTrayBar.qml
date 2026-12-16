@@ -8,6 +8,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
 import "../OverflowLayout.js" as OverflowLayout
+import "../../../Common/settings/DockConfig.js" as DockConfig
 
 BasePill {
     id: root
@@ -17,6 +18,7 @@ BasePill {
 
     property var parentWindow: null
     property var widgetData: null
+    property bool editingBar: false
     property string section: "right"
     // A same-named binding inside the overflow grid would resolve to its own property.
     readonly property var overflowPopoutRef: overflowPopoutLoader.item
@@ -40,7 +42,7 @@ BasePill {
     property bool showTooltips: SettingsData.widgetOption("systemTray", widgetData, "trayShowTooltips")
     property real sectionAvailablePrimarySize: 0
     readonly property var hiddenTrayIds: TrayMenuManager.envHiddenTrayIds
-    readonly property var allTrayItems: TrayMenuManager.filterEnvHidden(SystemTray.items.values)
+    readonly property var allTrayItems: TrayMenuManager.filterHidden(SystemTray.items.values)
     function getTrayItemKey(item) {
         return TrayMenuManager.getTrayItemKey(item, root.allTrayItems);
     }
@@ -57,16 +59,28 @@ BasePill {
         return TrayMenuManager.iconSourceFor(trayItem);
     }
 
+    function endBarHover() {
+        const screenName = root.parentScreen?.name;
+        if (screenName)
+            PopoutManager.popoutToggledClosed(screenName);
+    }
+
+    function cancelHoverOnPress(mouse) {
+        if (mouse.button === Qt.LeftButton && !trayMenuState.showMenu)
+            root.endBarHover();
+    }
+
     function activateInlineTrayItem(trayItem, anchorItem) {
         if (!trayItem)
             return;
         if (!trayItem.onlyMenu) {
+            root.endBarHover();
             trayItem.activate();
             return;
         }
         if (!trayItem.hasMenu)
             return;
-        root.showForTrayItem(trayItem, anchorItem, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
+        root.toggleForTrayItem(trayItem, anchorItem, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
     }
 
     Connections {
@@ -90,11 +104,11 @@ BasePill {
             return;
         }
         if (!trayItem.hasMenu) {
-            const gp = areaItem.mapToGlobal(mouse.x, mouse.y);
-            root.callContextMenuFallback(trayItem.id, Math.round(gp.x), Math.round(gp.y));
+            const gp = root.globalPoint(areaItem, mouse.x, mouse.y);
+            root.callContextMenuFallback(trayItem.id, gp.x, gp.y);
             return;
         }
-        root.showForTrayItem(trayItem, anchorItem, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
+        root.toggleForTrayItem(trayItem, anchorItem, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
     }
 
     function toggleIconName() {
@@ -107,6 +121,11 @@ BasePill {
         }
 
         return root.menuOpen != (root.section === "right") ? "keyboard_arrow_left" : "keyboard_arrow_right";
+    }
+
+    function globalPoint(item, x, y) {
+        const point = root.screenPoint(item, x, y);
+        return Qt.point(Math.round(point.x + (root.parentScreen?.x ?? 0)), Math.round(point.y + (root.parentScreen?.y ?? 0)));
     }
 
     function callContextMenuFallback(trayItemId, globalX, globalY) {
@@ -323,38 +342,9 @@ BasePill {
     property bool suppressShiftAnimation: false
     readonly property bool hasHiddenItems: hiddenBarItems.length > 0
     readonly property bool inlineExpanded: hasHiddenItems && !useOverflowPopup && menuOpen
-    visible: allTrayItems.length > 0
-    opacity: allTrayItems.length > 0 ? 1 : 0
-
-    states: [
-        State {
-            name: "hidden_horizontal"
-            when: allTrayItems.length === 0 && !isVerticalOrientation
-            PropertyChanges {
-                target: root
-                width: 0
-            }
-        },
-        State {
-            name: "hidden_vertical"
-            when: allTrayItems.length === 0 && isVerticalOrientation
-            PropertyChanges {
-                target: root
-                height: 0
-            }
-        }
-    ]
-
-    transitions: [
-        Transition {
-            NumberAnimation {
-                properties: "width,height"
-                duration: Theme.expressiveDurations.expressiveDefaultSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
-            }
-        }
-    ]
+    readonly property bool editingPlaceholder: editingBar && allTrayItems.length === 0
+    visible: allTrayItems.length > 0 || editingPlaceholder
+    opacity: visible ? 1 : 0
 
     Behavior on opacity {
         NumberAnimation {
@@ -364,8 +354,11 @@ BasePill {
         }
     }
 
+    readonly property real trayIconLoadScale: DockConfig.iconLoadScale(root.barConfig, null)
     readonly property real trayIconSize: Theme.barIconSize(root.barThickness, undefined, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
     readonly property real trayItemSize: trayIconSize + Theme.spacingXS + Theme.spacingXXS
+    readonly property int _baseSlotCount: displayedMainBarItems.length + (hasHiddenItems ? 1 : 0)
+    readonly property real _basePrimarySize: _baseSlotCount > 0 ? (_baseSlotCount * trayItemSize + Math.max(0, _baseSlotCount - 1) * configuredIconSpacing) : 0
 
     readonly property string autoBarShadowDirection: {
         const edge = root.axis?.edge;
@@ -545,13 +538,56 @@ BasePill {
 
     content: Component {
         Item {
-            implicitWidth: layoutLoader.item ? layoutLoader.item.implicitWidth : 0
-            implicitHeight: layoutLoader.item ? layoutLoader.item.implicitHeight : 0
+            readonly property var layoutItem: layoutLoader.item
+
+            function resolvedImplicitSize(primaryAxis, measured) {
+                if (root.allTrayItems.length === 0)
+                    return 0;
+                return Math.max(primaryAxis ? root._basePrimarySize : 0, measured ?? 0);
+            }
+
+            implicitWidth: root.editingPlaceholder ? placeholderGrid.implicitWidth : resolvedImplicitSize(!root.isVerticalOrientation, layoutItem?.implicitWidth)
+            implicitHeight: root.editingPlaceholder ? placeholderGrid.implicitHeight : resolvedImplicitSize(root.isVerticalOrientation, layoutItem?.implicitHeight)
 
             Loader {
                 id: layoutLoader
                 anchors.centerIn: parent
+                visible: !root.editingPlaceholder
                 sourceComponent: root.isVerticalOrientation ? columnComp : rowComp
+            }
+
+            Grid {
+                id: placeholderGrid
+                anchors.centerIn: parent
+                visible: root.editingPlaceholder
+                columns: root.isVerticalOrientation ? 1 : 3
+                spacing: root.configuredIconSpacing
+
+                Repeater {
+                    model: ["forum", "translate", "cloud_sync"]
+
+                    Item {
+                        required property string modelData
+                        width: root.isVerticalOrientation ? root.barThickness : root.trayItemSize
+                        height: root.isVerticalOrientation ? root.trayItemSize : root.barThickness
+
+                        BarPillSurface {
+                            width: root.trayItemSize
+                            height: root.trayItemSize
+                            anchors.centerIn: parent
+                            style: BarMetrics.widgetStyle(root.barConfig)
+                            vertical: root.isVerticalOrientation
+                            color: "transparent"
+
+                            DIcon {
+                                anchors.centerIn: parent
+                                name: modelData
+                                size: root.trayIconSize
+                                color: Theme.widgetIconColor
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -589,7 +625,7 @@ BasePill {
                         anchors.centerIn: parent
                         name: root.toggleIconName()
                         size: root.trayIconSize
-                        color: Theme.widgetTextColor
+                        color: Theme.widgetIconColor
                     }
 
                     DRipple {
@@ -685,6 +721,7 @@ BasePill {
                     tray: root
                     trayItem: trayItem
                     source: iconSource
+                    loadScale: root.trayIconLoadScale
                 }
 
                 DRipple {
@@ -711,6 +748,7 @@ BasePill {
                     root.hideTrayTooltip();
                     const pos = mapToItem(inlineVisualContent, mouse.x, mouse.y);
                     inlineItemRipple.trigger(pos.x, pos.y);
+                    root.cancelHoverOnPress(mouse);
                 }
 
                 onClicked: mouse => {
@@ -778,10 +816,6 @@ BasePill {
                 }
             }
 
-            readonly property int groupCount: root.displayedMainBarItems.length
-            readonly property bool reversedRow: !root.isVerticalOrientation && root.reverseInlineHorizontal
-            readonly property bool atStart: reversedRow ? index === groupCount - 1 : index === 0
-            readonly property bool atEnd: reversedRow ? index === 0 : index === groupCount - 1
             BarPillSurface {
                 id: visualContent
                 width: root.trayItemSize
@@ -789,8 +823,6 @@ BasePill {
                 anchors.centerIn: parent
                 style: BarMetrics.widgetStyle(root.barConfig)
                 vertical: root.isVerticalOrientation
-                joinedStart: style === "segments" && !delegateRoot.atStart
-                joinedEnd: style === "segments" && !delegateRoot.atEnd
                 pressed: trayItemArea.pressed
                 color: Theme.withAlpha(Theme.onSurface, trayItemArea.pressed ? Theme.stateLayerPressed : trayItemArea.containsMouse ? Theme.stateLayerHover : 0)
                 border.width: dragHandler.dragging ? Theme.outlineWidthFocused : 0
@@ -807,6 +839,7 @@ BasePill {
                     tray: root
                     trayItem: delegateRoot.trayItem
                     source: delegateRoot.iconSource
+                    loadScale: root.trayIconLoadScale
                 }
 
                 DRipple {
@@ -835,6 +868,7 @@ BasePill {
                     root.hideTrayTooltip();
                     const pos = mapToItem(visualContent, mouse.x, mouse.y);
                     itemRipple.trigger(pos.x, pos.y);
+                    root.cancelHoverOnPress(mouse);
                     if (mouse.button === Qt.LeftButton) {
                         dragHandler.dragStartPos = Qt.point(mouse.x, mouse.y);
                         longPressTimer.start();
@@ -857,6 +891,7 @@ BasePill {
                     if (!delegateRoot.trayItem)
                         return;
                     if (!delegateRoot.trayItem.onlyMenu) {
+                        root.endBarHover();
                         delegateRoot.trayItem.activate();
                         return;
                     }
@@ -864,7 +899,7 @@ BasePill {
                         return;
                     if (root.useOverflowPopup)
                         root.menuOpen = false;
-                    root.showForTrayItem(delegateRoot.trayItem, visualContent, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
+                    root.toggleForTrayItem(delegateRoot.trayItem, visualContent, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
                 }
 
                 onPositionChanged: mouse => {
@@ -886,13 +921,13 @@ BasePill {
                     if (mouse.button !== Qt.RightButton)
                         return;
                     if (!delegateRoot.trayItem?.hasMenu) {
-                        const gp = trayItemArea.mapToGlobal(mouse.x, mouse.y);
-                        root.callContextMenuFallback(delegateRoot.trayItem.id, Math.round(gp.x), Math.round(gp.y));
+                        const gp = root.globalPoint(trayItemArea, mouse.x, mouse.y);
+                        root.callContextMenuFallback(delegateRoot.trayItem.id, gp.x, gp.y);
                         return;
                     }
                     if (root.useOverflowPopup)
                         root.menuOpen = false;
-                    root.showForTrayItem(delegateRoot.trayItem, visualContent, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
+                    root.toggleForTrayItem(delegateRoot.trayItem, visualContent, parentScreen, root.isAtBottom, root.isVerticalOrientation, root.axis);
                 }
             }
         }
@@ -940,7 +975,7 @@ BasePill {
                         anchors.centerIn: parent
                         name: root.toggleIconName()
                         size: root.trayIconSize
-                        color: Theme.widgetTextColor
+                        color: Theme.widgetIconColor
                     }
 
                     DRipple {
@@ -1109,6 +1144,8 @@ BasePill {
                     trayItem: trayMenuState.trayItem
                     menuHandle: trayMenuState.menuHandle
                     anchorWindow: root.trayMenuPopoutRef?.contentWindow ?? null
+                    containerRadius: Theme.windowRadius
+                    inset: BarMetrics.menuPadding
                     bar: root
                     onCloseRequested: trayMenuState.close()
                     onActionTriggered: pendingActionCloseTimer.restart()
@@ -1117,16 +1154,15 @@ BasePill {
         }
     }
 
-    function showForTrayItemAtGlobalPoint(item, gx, gy, triggerWidth, screen, atBottom, vertical, axisObj, byHover) {
+    function showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover) {
         if (!screen)
             return;
 
         trayMenuState.close();
 
         const barPosition = (axisObj?.edge === "left") ? 2 : ((axisObj?.edge === "right") ? 3 : ((axisObj?.edge === "top") ? 0 : 1));
-        const localPos = Qt.point(gx - (screen.x || 0), gy - (screen.y || 0));
         const tw = triggerWidth || root.width;
-        const pos = SettingsData.getPopupTriggerPosition(localPos, screen, root.barThickness, tw, root.barSpacing, barPosition, root.barConfig);
+        const pos = SettingsData.getPopupTriggerPosition(point, screen, root.barThickness, tw, root.barSpacing, barPosition, root.barConfig);
 
         const registration = BarWidgetService.registrationForItem(root);
         if (registration?.context?.owner?.overflowAnchor)
@@ -1147,25 +1183,33 @@ BasePill {
             TrayMenuManager.registerMenu(screen.name, root.trayMenuPopout());
 
         trayMenuState.showMenu = true;
-        PopoutManager.requestPopout(root.trayMenuPopout(), undefined, "tray-menu-" + (item?.id ?? ""));
+        if (byHover)
+            PopoutManager.requestHoverPopout(root.trayMenuPopout(), undefined, "tray-menu-" + (item?.id ?? ""));
+        else
+            PopoutManager.requestPopout(root.trayMenuPopout(), undefined, "tray-menu-" + (item?.id ?? ""));
     }
 
     function showForTrayItem(item, anchor, screen, atBottom, vertical, axisObj, byHover) {
         if (!screen)
             return;
 
-        const anchorY = (vertical && anchor) ? (anchor.height / 2 + root.minTooltipY) : 0;
-        const globalPos = anchor ? anchor.mapToGlobal(0, anchorY) : Qt.point(0, 0);
+        const anchorY = (vertical && anchor) ? anchor.height / 2 : 0;
+        const surface = BarWidgetService.registrationForItem(root)?.context?.surface;
+        const point = anchor ? (surface?.screenPoint(anchor, 0, anchorY) ?? anchor.mapToItem(null, 0, anchorY)) : Qt.point(0, 0);
         const triggerWidth = anchor ? anchor.width : root.width;
-        showForTrayItemAtGlobalPoint(item, globalPos.x, globalPos.y, triggerWidth, screen, atBottom, vertical, axisObj, byHover);
+        showForTrayItemAtScreenPoint(item, point, triggerWidth, screen, axisObj, byHover);
+    }
+
+    function toggleForTrayItem(item, anchor, screen, atBottom, vertical, axisObj) {
+        if (trayMenuState.showMenu && trayMenuState.trayItem === item && !trayMenuState.openedByHover) {
+            trayMenuState.close();
+            return;
+        }
+        showForTrayItem(item, anchor, screen, atBottom, vertical, axisObj);
     }
 
     function _trayLayoutRoot() {
-        const contentChildren = root.visualContent?.children;
-        if (!contentChildren || contentChildren.length === 0)
-            return null;
-        const contentRoot = contentChildren[0];
-        return contentRoot?.layoutLoader?.item || null;
+        return root.contentItem?.layoutItem || null;
     }
 
     function _trayHitAtGlobalPoint(gx, gy) {
@@ -1194,6 +1238,8 @@ BasePill {
     }
 
     function hoverTriggerAtGlobalPoint(gx, gy) {
+        if (draggedIndex >= 0)
+            return "";
         const hit = _trayHitAtGlobalPoint(gx, gy);
         if (!hit?.trayItem?.hasMenu)
             return "";
@@ -1201,6 +1247,8 @@ BasePill {
     }
 
     function openHoverAtGlobalPoint(gx, gy) {
+        if (draggedIndex >= 0)
+            return false;
         const hit = _trayHitAtGlobalPoint(gx, gy);
         if (!hit?.trayItem?.hasMenu)
             return false;

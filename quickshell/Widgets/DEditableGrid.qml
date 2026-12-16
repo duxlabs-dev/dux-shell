@@ -25,9 +25,11 @@ Item {
     property real pinnedHeight: 0
     property var pinnedLayout: null
     property point dragScenePoint: Qt.point(0, 0)
+    property rect dragRect
     // (sourceIndex, scenePoint, unsnapped rect) => true over an outside target, which holds the grid still.
     property var dragsOutside: null
     property bool heldOutside: false
+    readonly property var heldItem: heldOutside ? (sourceItems[draggingSourceIndex] ?? null) : null
     // Takes (sourceIndex, scenePoint) and returns true when something outside the grid claims the dropped item.
     // The grid then stays mid-drag until that commit replaces the item.
     property var dropHandler: null
@@ -41,6 +43,8 @@ Item {
     property var packer: null
     property real rowStep: 1
     property int rowLimit: 0
+    // Drops from outside also count this far down, landing on the row under the cards.
+    property real dropHeight: 0
     readonly property alias tileModel: tiles
     readonly property bool interacting: draggingSourceIndex >= 0 || sizePreview !== null || externalItem !== null
     readonly property real layoutHeight: interacting ? Math.max(heldHeight, slotLayout.totalHeight) : slotLayout.totalHeight
@@ -129,6 +133,7 @@ Item {
         const slot = draggingSourceIndex >= 0 ? (slotLayout.commitSlots ?? slotLayout.slots)[draggingSourceIndex] : null;
         if (!slot)
             return;
+        dragRect = Qt.rect(x, y, slot.w, slot.h);
         heldOutside = dragsOutside?.(draggingSourceIndex, dragScenePoint, Qt.rect(x - contentPadding, y - contentPadding, slot.w, slot.h)) ?? false;
         if (heldOutside) {
             dragCell = null;
@@ -166,6 +171,25 @@ Item {
         if (externalItem?.id === item.id && externalItem?.w === item.w && externalItem?.h === item.h && externalItem?.col === cell.col && externalItem?.row === cell.row)
             return;
         externalItem = Object.assign({}, item, cell);
+    }
+
+    function hoverExternalAt(item, scenePoint, margin) {
+        const point = mapFromItem(null, scenePoint.x, scenePoint.y);
+        if (!editMode || point.x < -margin || point.x > width + margin || point.y < -margin || point.y > Math.max(height, dropHeight) + margin || !GridUtils.inRows(pinnedLayout ?? slotLayout, point.y - contentPadding, rowLimit)) {
+            clearExternal();
+            return false;
+        }
+        const size = Qt.size(item.w * slotLayout.colW + (item.w - 1) * slotLayout.gap, item.h * slotLayout.rowUnit + (item.h - 1) * slotLayout.gap);
+        previewExternal(item, point.x - size.width / 2, Math.min(point.y, height + margin) - size.height / 2);
+        return externalItem !== null;
+    }
+
+    function takeExternal() {
+        if (!externalItem)
+            return null;
+        const items = committedItems();
+        cancelInteraction();
+        return items;
     }
 
     function clearExternal() {

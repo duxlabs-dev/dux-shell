@@ -19,18 +19,20 @@ Item {
     onExitRequested: surface._onPopupExitRequested(win)
     onSurfaceMapped: surface._pumpMotion()
     onPopupHeightChanged: surface._onPopupHeightChanged(win)
-    onPopupChromeGeometryChanged: surface._onPopupChromeGeometryChanged(win)
+    // createObject() sets screen before surface, and the screen change emits this.
+    onPopupChromeGeometryChanged: surface?._onPopupChromeGeometryChanged(win)
     readonly property alias maskRegion: contentInputMask
     readonly property var blurRegion: blur.effectiveRegion
     readonly property bool wantsOverlay: CompositorService.framePeerSurfacesUseOverlayForScreen(win.screen) || (!!notificationData && (SettingsData.notificationOverlayEnabled || notificationData.urgency === NotificationUrgency.Critical))
     readonly property bool connectedFrameMode: CompositorService.usesConnectedFrameChromeForScreen(win.screen)
+    readonly property color popupSurfaceColor: connectedFrameMode ? Theme.notificationConnectedSurface : Theme.notificationFloatingSurface
     readonly property bool inlineHeightAnimating: heightMotion.running
 
     WindowBlur {
         id: blur
         targetWindow: win.surface
         applyToWindow: false
-        surfaceColor: Theme.notificationFloatingSurface
+        surfaceColor: win.popupSurfaceColor
         readonly property real s: Math.min(1, content.scale) * Math.max(0, content.opacity)
         readonly property real innerW: Math.max(0, content.width - content.cardInset * 2)
         readonly property real innerH: Math.max(0, content.height - content.cardInset * 2)
@@ -63,7 +65,18 @@ Item {
     }
     readonly property real screenY: stackMotion.value
     readonly property real stackTarget: stackMotion.target
-    readonly property bool stackMoving: stackMotion.running
+    property real stackShiftX: 0
+    readonly property real screenShiftX: shiftMotion.value
+    // Widest |shift| of the running move; held until shiftMotion stops so the band doesn't resize per frame.
+    property real shiftPad: 0
+    onStackShiftXChanged: {
+        if (_positioned)
+            shiftMotion.retarget(stackShiftX);
+        else
+            shiftMotion.snapTo(stackShiftX);
+        shiftPad = shiftMotion.running ? Math.max(shiftPad, Math.abs(stackShiftX)) : Math.abs(stackShiftX);
+    }
+    readonly property bool stackMoving: stackMotion.running || shiftMotion.running
     readonly property real stackOriginTop: Theme.snap(_topEdgeBase() - windowShadowPad, dpr)
     readonly property real slotBottom: Theme.snap(_topEdgeBase() + stackTarget - windowShadowPad, dpr) + layoutHeight + windowShadowPad * 2
     property real presentationProgress: 0
@@ -205,6 +218,7 @@ Item {
             "timeStr": data.timeStr,
             "urgency": data.urgency,
             "actions": Array.from(data.actions || [], action => ({
+                        "identifier": action.identifier,
                         "text": action.text
                     }))
         };
@@ -315,6 +329,21 @@ Item {
         damping: NotificationMetrics.stackSpring.damping
         positionEpsilon: 0.05
         velocityEpsilon: 0.05
+    }
+
+    SpringMotion {
+        id: shiftMotion
+        // Critically damped: no overshoot, so shiftPad bounds the surface width.
+        readonly property var _spring: Theme.springPreset("defaultEffects")
+        reducedMotion: !NotificationMetrics.animationsEnabled
+        stiffness: _spring.stiffness
+        damping: _spring.damping
+        positionEpsilon: 0.05
+        velocityEpsilon: 0.05
+        onRunningChanged: {
+            if (!running)
+                win.shiftPad = Math.abs(win.stackShiftX);
+        }
     }
 
     onHasValidDataChanged: {
@@ -452,6 +481,15 @@ Item {
         return base + screenY;
     }
 
+    function edgeMargin(side) {
+        if (connectedFrameMode)
+            return _frameEdgeInset(side);
+        if (frameVisibleWithoutConnectedChrome)
+            return _frameGapMargin(side);
+        const bar = getBarInfo()[side + "Bar"];
+        return bar > 0 ? bar : Theme.popupDistance;
+    }
+
     function getLeftMargin() {
         if (isCenterPosition)
             return screen ? (screen.width - alignedWidth) / 2 : 0;
@@ -461,12 +499,7 @@ Item {
         if (!isLeft)
             return 0;
 
-        if (connectedFrameMode)
-            return _frameEdgeInset("left");
-        if (frameVisibleWithoutConnectedChrome)
-            return _frameGapMargin("left");
-        const barInfo = getBarInfo();
-        return barInfo.leftBar > 0 ? barInfo.leftBar : Theme.popupDistance;
+        return edgeMargin("left");
     }
 
     function getRightMargin() {
@@ -478,15 +511,10 @@ Item {
         if (!isRight)
             return 0;
 
-        if (connectedFrameMode)
-            return _frameEdgeInset("right");
-        if (frameVisibleWithoutConnectedChrome)
-            return _frameGapMargin("right");
-        const barInfo = getBarInfo();
-        return barInfo.rightBar > 0 ? barInfo.rightBar : Theme.popupDistance;
+        return edgeMargin("right");
     }
 
-    function getContentX() {
+    function getContentX(shiftX = screenShiftX) {
         if (!screen)
             return 0;
 
@@ -495,10 +523,10 @@ Item {
         const barRight = getRightMargin();
 
         if (isCenterPosition)
-            return Theme.snap((screen.width - alignedWidth) / 2, dpr);
+            return Theme.snap((screen.width - alignedWidth) / 2 + shiftX, dpr);
         if (popupPos === SettingsData.Position.Left || popupPos === SettingsData.Position.Bottom)
-            return Theme.snap(barLeft, dpr);
-        return Theme.snap(screen.width - alignedWidth - barRight, dpr);
+            return Theme.snap(barLeft + shiftX, dpr);
+        return Theme.snap(screen.width - alignedWidth - barRight + shiftX, dpr);
     }
 
     function getAllocatedContentY() {
@@ -550,6 +578,8 @@ Item {
     readonly property real alignedWidth: Theme.px(Math.max(0, implicitWidth - (windowShadowPad * 2) - edgeBleed), dpr)
     readonly property real alignedHeight: renderedAlignedHeight
     onScreenYChanged: if (connectedFrameMode)
+        popupChromeGeometryChanged()
+    onScreenShiftXChanged: if (connectedFrameMode)
         popupChromeGeometryChanged()
     onScreenChanged: if (connectedFrameMode)
         popupChromeGeometryChanged()
@@ -646,7 +676,7 @@ Item {
             sourceWidth: Math.max(0, content.width - (content.cardInset * 2))
             sourceHeight: Math.max(0, content.height - (content.cardInset * 2))
             targetRadius: win.connectedFrameMode ? Theme.connectedSurfaceRadius : NotificationMetrics.popupRadius
-            targetColor: Theme.notificationFloatingSurface
+            targetColor: win.popupSurfaceColor
             borderColor: win.notificationData && win.notificationData.urgency === NotificationUrgency.Critical ? Theme.withAlpha(Theme.primary, Theme.stateLayerPressed) : Theme.outlineVariant
             borderWidth: win.notificationData && win.notificationData.urgency === NotificationUrgency.Critical ? Theme.outlineWidthFocused : 0
         }
@@ -697,7 +727,7 @@ Item {
 
                     NotificationCard {
                         id: notificationCard
-                        surfaceColor: Theme.notificationFloatingSurface
+                        surfaceColor: win.popupSurfaceColor
                         chipColor: Theme.notificationChipSurface
                         width: parent.width
                         height: win.inlineHeightAnimating ? Math.min(targetHeight, cardSurface.height - win.timeoutRailClearance) : targetHeight

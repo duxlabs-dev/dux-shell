@@ -7,6 +7,7 @@ import qs.Modules.ControlCenter
 import qs.Modules.ControlCenter.Widgets
 import qs.Modules.DBar.Widgets
 import qs.Modules.DDash
+import qs.Modules.Notifications
 import "../utils/widgets.js" as WidgetUtils
 import "../../../Common/QmlUtils.js" as QmlUtils
 import qs.Services
@@ -30,10 +31,12 @@ Item {
     readonly property string widgetId: String(widgetData?.id ?? "")
     readonly property bool isPlugin: widgetId.startsWith("plugin_")
     readonly property bool isDisk: widgetId === "diskUsage"
-    readonly property bool isIdleInhibitor: widgetId === "idleInhibitor"
+    readonly property bool isDoNotDisturb: widgetId === "doNotDisturb"
+    readonly property bool hasDurationOption: widgetId === "idleInhibitor" || isDoNotDisturb
     readonly property bool isUser: widgetId === "user"
     readonly property bool isGroup: widgetId === WidgetUtils.GROUP_ID
     readonly property bool isBrightness: widgetId === "brightnessSlider"
+    readonly property bool isSlider: WidgetUtils.isSliderWidget(widgetId)
     // Same order as WidgetUtils.USER_SHAPES.
     readonly property var shapeLabels: [I18n.tr("Circle", "icon shape"), I18n.tr("4-sided cookie", "avatar shape"), I18n.tr("7-sided cookie", "avatar shape"), I18n.tr("12-sided cookie", "avatar shape"), I18n.tr("4-leaf clover", "avatar shape"), I18n.tr("8-leaf clover", "avatar shape"), I18n.tr("Sunny", "avatar shape, a circle with soft rays"), I18n.tr("Pentagon", "avatar shape"), I18n.tr("Arch", "avatar shape"), I18n.tr("Slanted", "Album artwork shape"), I18n.tr("Gem", "avatar shape"), I18n.tr("Squircle", "icon shape"), I18n.tr("Rounded square", "icon shape"), I18n.tr("Square", "icon shape")]
     // Grouped tiles have no menu of their own, so the group's menu styles its battery.
@@ -52,7 +55,8 @@ Item {
         contextMenu.customContent = null;
         widgetIndex = index;
         contextMenu.customContent = optionsContent;
-        _anchor = anchorItem;
+        // Refocus only an anchor that had focus, or a right-clicked tile keeps its edit chrome.
+        _anchor = anchorItem?.activeFocus ? anchorItem : null;
         // Placement needs the final menu height, which settles after widgetIndex propagates.
         Qt.callLater(() => {
             const window = root.QsWindow.window;
@@ -107,6 +111,10 @@ Item {
 
     function persistOption(key, value) {
         WidgetUtils.setOption(widgetIndex, key, value);
+    }
+
+    function persistOptions(patch) {
+        WidgetUtils.setOptions(widgetIndex, patch);
     }
 
     DContextMenu {
@@ -167,7 +175,7 @@ Item {
                 }
 
                 CcListRow {
-                    visible: root.batteryIndex >= 0
+                    visible: root.batteryIndex >= 0 && BatteryService.batteryAvailable
                     iconName: "battery_std"
                     title: I18n.tr("Battery style")
                     body: DDropdown {
@@ -187,7 +195,7 @@ Item {
                 }
 
                 CcListRow {
-                    visible: root.batteryIndex >= 0 && (SettingsData.controlCenterWidgets[root.batteryIndex]?.batteryStyle ?? "icon") !== "icon"
+                    visible: root.batteryIndex >= 0 && BatteryService.batteryAvailable && (SettingsData.controlCenterWidgets[root.batteryIndex]?.batteryStyle ?? "icon") !== "icon"
                     iconName: "palette"
                     title: I18n.tr("Color")
                     body: DDropdown {
@@ -199,6 +207,17 @@ Item {
                         currentValue: labels[(SettingsData.controlCenterWidgets[root.batteryIndex]?.batteryColorMode ?? "level") === "level" ? 1 : 0]
                         options: labels
                         onValueChanged: value => WidgetUtils.setOption(root.batteryIndex, "batteryColorMode", labels.indexOf(value) === 1 ? "level" : "theme")
+                    }
+                }
+
+                CcListRow {
+                    visible: root.batteryIndex >= 0
+                    iconName: "tune"
+                    title: I18n.tr("Widget settings", "control center battery tile menu: opens the battery bar widget options")
+                    clickable: true
+                    onClicked: {
+                        PopoutService.openBarWidgetSettings("battery");
+                        root.close();
                     }
                 }
 
@@ -219,18 +238,40 @@ Item {
                     iconName: "brightness_6"
                     title: I18n.tr("Device")
                     body: DDropdown {
+                        readonly property string autoKey: "auto"
                         readonly property var devices: root.isBrightness ? (BrightnessService.devices || []) : []
-                        readonly property var names: [""].concat(devices.map(device => device.name))
+                        readonly property string configuredDevice: root.widgetData?.explicitDevice === true && (root.widgetData?.deviceName ?? "") !== "" ? root.widgetData.deviceName : autoKey
 
                         compactMode: true
                         dropdownWidth: parent.width
                         transientSurfaceTracker: contextMenu.transientSurfaceTracker
-                        currentValue: options[Math.max(0, names.indexOf(root.widgetData?.deviceName ?? ""))]
-                        options: [I18n.tr("Auto")].concat(devices.map(device => BrightnessService.deviceTitle(device)))
+                        currentValue: configuredDevice
+                        optionValues: [autoKey].concat(devices.map(device => device.name))
+                        options: [I18n.tr("Screen / Pinned", "brightness slider device option: follows the screen's pinned devices or matched monitor")].concat(devices.map(device => BrightnessService.deviceTitle(device)))
+                        onValueChanged: value => root.persistOptions({
+                                "deviceName": value === autoKey ? "" : value,
+                                "explicitDevice": value === autoKey ? undefined : true
+                            })
+                    }
+                }
+
+                CcListRow {
+                    visible: root.isSlider
+                    iconName: "tune"
+                    title: I18n.tr("Style")
+                    body: DDropdown {
+                        // Same order as WidgetUtils.SLIDER_STYLES.
+                        readonly property var labels: [I18n.tr("Default", "widget style option"), I18n.tr("Expressive")]
+
+                        compactMode: true
+                        dropdownWidth: parent.width
+                        transientSurfaceTracker: contextMenu.transientSurfaceTracker
+                        currentValue: labels[Math.max(0, WidgetUtils.SLIDER_STYLES.indexOf(root.widgetData?.sliderStyle ?? "default"))]
+                        options: labels
                         onValueChanged: value => {
-                            const index = options.indexOf(value);
-                            if (index >= 0)
-                                root.persistOption("deviceName", names[index]);
+                            const style = WidgetUtils.SLIDER_STYLES[labels.indexOf(value)];
+                            if (style)
+                                root.persistOption("sliderStyle", style);
                         }
                     }
                 }
@@ -243,11 +284,11 @@ Item {
                 }
 
                 CcListRow {
-                    visible: root.isIdleInhibitor
+                    visible: root.hasDurationOption
                     iconName: "timer"
                     title: I18n.tr("Duration")
                     body: DDropdown {
-                        readonly property var presets: IdleInhibitPresets.presetOptions
+                        readonly property var presets: root.isDoNotDisturb ? DndPresets.presetOptions.filter(p => p.minutes !== undefined) : IdleInhibitPresets.presetOptions
 
                         compactMode: true
                         dropdownWidth: parent.width

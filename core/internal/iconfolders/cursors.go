@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"syscall"
 )
 
@@ -46,6 +47,10 @@ type CursorInfo struct {
 	Pointer string `json:"pointer"`
 	// Cursors holds PNG data URLs for representative cursor states in the theme.
 	Cursors []string `json:"cursors,omitempty"`
+	// Sizes are the nominal sizes the default pointer comes in, ascending. Xcursor picks the
+	// nearest of them for any other size, so sizes in between look the same. Left out for
+	// hyprcursor themes, which Hyprland scales to any size.
+	Sizes []int `json:"sizes,omitempty"`
 }
 
 func hasCursors(dir string) bool {
@@ -73,15 +78,29 @@ func ListCursors(o Options) []CursorInfo {
 			}
 			seen[name] = true
 			pointer := lib.pointer(name, 4)
+			var sizes []int
+			if !hasHyprcursor(filepath.Join(base, name)) {
+				sizes = lib.pointerSizes(name)
+			}
 			cursors = append(cursors, CursorInfo{
 				Name:      name,
 				Removable: base == o.IconsDir,
 				Pointer:   pointer,
 				Cursors:   lib.cursorPreviews(name, pointer),
+				Sizes:     sizes,
 			})
 		}
 	}
 	return cursors
+}
+
+// pointerSizes lists the sizes of a theme's default pointer, looking through what it inherits.
+func (l *library) pointerSizes(name string) []int {
+	sizes, _ := findCursor(l, name, pointerNames, 4, func(path string) ([]int, bool) {
+		sizes := pointerFileSizes(path)
+		return sizes, len(sizes) > 0
+	})
+	return sizes
 }
 
 // pointer looks through a theme and then what it inherits, as libXcursor does.
@@ -103,40 +122,107 @@ func (l *library) cursorPreviews(name, pointer string) []string {
 }
 
 func (l *library) cursorByNames(name string, names []string, depth int) string {
+	url, _ := findCursor(l, name, names, depth, func(path string) (string, bool) {
+		url := pointerURL(path)
+		return url, url != ""
+	})
+	return url
+}
+
+// findCursor reads the first cursor file of names that read accepts, looking through a theme and
+// then what it inherits, as libXcursor does.
+func findCursor[T any](l *library, name string, names []string, depth int, read func(string) (T, bool)) (T, bool) {
+	var zero T
 	if depth == 0 || name == "" || name != filepath.Base(name) {
-		return ""
+		return zero, false
 	}
 	for _, base := range l.bases {
 		for _, file := range names {
-			if url := pointerURL(filepath.Join(base, name, "cursors", file)); url != "" {
-				return url
+			if found, ok := read(filepath.Join(base, name, "cursors", file)); ok {
+				return found, true
 			}
 		}
 	}
 	if sh := l.shelf(name); sh != nil {
 		for _, parent := range sh.inherits {
-			if url := l.cursorByNames(parent, names, depth-1); url != "" {
-				return url
+			if found, ok := findCursor(l, parent, names, depth-1, read); ok {
+				return found, true
 			}
 		}
 	}
-	return ""
+	return zero, false
 }
 
-func pointerURL(path string) string {
+// hasHyprcursor reports a hyprcursor theme, which carries a manifest next to its cursors.
+func hasHyprcursor(dir string) bool {
+	for _, manifest := range []string{"manifest.hl", "manifest.toml"} {
+		if info, err := os.Stat(filepath.Join(dir, manifest)); err == nil && info.Mode().IsRegular() {
+			return true
+		}
+	}
+	return false
+}
+
+// openCursor opens a cursor file for reading, or returns nil if it is not a regular file.
+func openCursor(path string) *os.File {
 	real, err := filepath.EvalSymlinks(path)
 	if err != nil {
-		return ""
+		return nil
 	}
 	// Non-blocking and no-follow, as readPlain: a cursor file is untrusted and may be swapped.
 	f, err := openFile(real, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
 	if err != nil {
+		return nil
+	}
+	if info, err := f.Stat(); err != nil || !info.Mode().IsRegular() {
+		f.Close()
+		return nil
+	}
+	return f
+}
+
+// pointerFileSizes lists the nominal sizes of an Xcursor file, nil if it cannot be read.
+func pointerFileSizes(path string) []int {
+	f := openCursor(path)
+	if f == nil {
+		return nil
+	}
+	defer f.Close()
+	return readSizes(f)
+}
+
+// readSizes returns the distinct nominal sizes of the images in an Xcursor file, ascending.
+func readSizes(r io.ReaderAt) []int {
+	u32 := binary.LittleEndian.Uint32
+	head := make([]byte, 16)
+	if _, err := r.ReadAt(head, 0); err != nil || u32(head) != xcursorMagic {
+		return nil
+	}
+	count := u32(head[12:])
+	if count == 0 || count > maxPointerToc {
+		return nil
+	}
+	toc := make([]byte, 12*count)
+	if _, err := r.ReadAt(toc, int64(u32(head[4:]))); err != nil {
+		return nil
+	}
+	var sizes []int
+	for i := 0; i < len(toc); i += 12 {
+		size := int(u32(toc[i+4:]))
+		if u32(toc[i:]) == xcursorImage && size > 0 && size <= maxPointerSide && !slices.Contains(sizes, size) {
+			sizes = append(sizes, size)
+		}
+	}
+	slices.Sort(sizes)
+	return sizes
+}
+
+func pointerURL(path string) string {
+	f := openCursor(path)
+	if f == nil {
 		return ""
 	}
 	defer f.Close()
-	if info, err := f.Stat(); err != nil || !info.Mode().IsRegular() {
-		return ""
-	}
 	img := readPointer(f)
 	if img == nil {
 		return ""

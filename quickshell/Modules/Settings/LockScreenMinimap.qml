@@ -5,13 +5,14 @@ import QtQuick.Window
 import qs.Common
 import qs.Modules.Plugins
 
-// The real lock widgets laid out at screen size and scaled down. Demo mode keeps them inert and the
-// thumb's MouseArea above takes all clicks; disabling them instead would grey them out.
+// The real lock widgets scaled down, inert in demo mode rather than disabled, which would grey them out.
 Item {
     id: root
 
     required property var screen
     property bool active: true
+    property real scrimAlpha: Theme.lockScreenScrimAlpha
+    property var widgetTypes: []
 
     readonly property real screenWidth: screen?.width ?? 1
     readonly property real screenHeight: screen?.height ?? 1
@@ -19,7 +20,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Theme.screenOffColor
-        opacity: Theme.lockScreenScrimAlpha
+        opacity: root.scrimAlpha
     }
 
     Loader {
@@ -78,6 +79,7 @@ Item {
                 lockScreen: true
                 lockHost: host
                 preview: true
+                shownTypes: root.widgetTypes
             }
         }
     }

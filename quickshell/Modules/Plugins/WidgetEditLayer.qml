@@ -17,6 +17,8 @@ FocusScope {
     property bool editMode: false
     // Settings minimap: lays out like the live lock but never publishes positions.
     property bool preview: false
+    // Empty shows every widget; the others still lay out so placement matches the live lock.
+    property var shownTypes: []
     property string selectedInstanceId: ""
 
     readonly property var screen: Quickshell.screens.find(s => s.name === screenName) ?? null
@@ -332,7 +334,8 @@ FocusScope {
             lockHost: root.lockHost
             editMode: root.editMode
             visible: liveInstanceData.enabled !== false && DesktopWidgetRegistry.showsOnScreen(liveInstanceData.config?.displayPreferences, root.screen)
-            z: interacting ? repeater.count + 1 : repeater.count - index
+            opacity: root.shownTypes.length === 0 || root.shownTypes.indexOf(widgetType) >= 0 ? 1 : 0
+            z: editMode && (interacting || selected) ? repeater.count + 1 : repeater.count - index
             onRemoveRequested: SettingsData.removeDesktopWidgetInstance(liveInstanceData.id)
             onOptionsRequested: root.optionsRequested(liveInstanceData.id)
         }

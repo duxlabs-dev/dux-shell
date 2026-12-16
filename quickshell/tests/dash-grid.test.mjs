@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import test from "node:test";
+import { loadScript } from "./qml-script.mjs";
 
 const grid = vm.createContext({});
 vm.runInContext(readFileSync(new URL("../Common/GridLayout.js", import.meta.url), "utf8"), grid);
@@ -13,6 +14,13 @@ const plain = value => JSON.parse(JSON.stringify(value));
 test("card spans pack into rows without overlap", () => {
     assert.equal(grid.packCells(cards, order, 6).rows, 5);
     assert.deepEqual(plain(grid.packCards(cards, order, 6, 600, 0, 100, false).slots[4]), { x: 0, y: 400, w: 300, h: 100, col: 0, row: 4, cols: 3, rows: 1 });
+});
+
+test("default cards keep their cells when weather is hidden", () => {
+    const defaults = plain(loadScript(new URL("../Common/settings/SettingsSpec.js", import.meta.url)).SPEC.dashCards.def);
+    const packed = grid.packCells(defaults, defaults.map((card, i) => i), 6, id => id !== "weather");
+    assert.equal(packed.rows, 5);
+    assert.deepEqual(plain(packed.cells[2]), { col: 3, row: 0, cols: 3, rows: 5 });
 });
 
 test("resize keeps the board within its rows", () => {

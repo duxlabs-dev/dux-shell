@@ -11,6 +11,7 @@ import qs.Widgets
 import qs.Modules.Notifications.Popup
 import qs.Modules.OSD
 import qs.Modules.Settings.DisplayConfig
+import qs.Modules.Wellbeing
 import qs.Services
 
 Item {
@@ -29,7 +30,6 @@ Item {
     }
 
     property bool osdSurfacesLoaded: false
-    property int pendingOsdResumeReloads: 0
     readonly property var notificationPopupScreens: {
         const screens = SettingsData.notificationFocusedMonitor ? ShellLayout.realScreens : SettingsData.getFilteredScreens("notifications");
         if (!SettingsData.dankIslandEnabled)
@@ -41,12 +41,6 @@ Item {
         if (!SettingsData.dankIslandEnabled)
             return screens;
         return screens.filter(screen => !SettingsData.dankIslandHandlesSystemOsd(screen));
-    }
-
-    function recreateOsdSurfaces() {
-        OSDManager.currentOSDsByScreen = ({});
-        osdSurfacesLoaded = false;
-        osdSurfaceReloadTimer.restart();
     }
 
     Variants {
@@ -82,7 +76,7 @@ Item {
     }
 
     Loader {
-        active: DesktopWidgetRegistry.editing
+        active: DesktopWidgetRegistry.editing || DesktopWidgetRegistry.restoring || DesktopWidgetRegistry.pendingRestores > 0
         source: "Modules/DesktopWidgetEditor.qml"
     }
 
@@ -200,6 +194,21 @@ Item {
         }
     }
 
+    Variants {
+        model: ShellLayout.realScreens
+
+        // LazyLoader stays unloaded when this binding throws; a Loader defaults to active and would map the surface
+        delegate: LazyLoader {
+            id: breakOverlayLoader
+            required property var modelData
+            active: BreakReminderService.breakShown
+
+            BreakOverlay {
+                screen: breakOverlayLoader.modelData
+            }
+        }
+    }
+
     Connections {
         target: root.core
 
@@ -238,32 +247,6 @@ Item {
     }
 
     Timer {
-        id: osdResumeRecreateTimer
-        interval: Timing.resumeRecoverySchedule[0]
-        repeat: false
-        onTriggered: {
-            root.recreateOsdSurfaces();
-            root.pendingOsdResumeReloads--;
-
-            if (root.pendingOsdResumeReloads <= 0) {
-                root.pendingOsdResumeReloads = 0;
-                interval = Timing.resumeRecoverySchedule[0];
-                return;
-            }
-
-            interval = Timing.resumeRecoverySchedule[1];
-            restart();
-        }
-    }
-
-    Timer {
-        id: osdSurfaceReloadTimer
-        interval: Timing.settle
-        repeat: false
-        onTriggered: root.osdSurfacesLoaded = true
-    }
-
-    Timer {
         id: osdStartupTimer
         interval: Timing.settleSlow
         repeat: false
@@ -283,11 +266,12 @@ Item {
         PolkitService.polkitAvailable;
         DisplayConfigState.hasOutputBackend;
         PortalService.systemColorScheme;
-        DesktopService.isSystemd;
+        DesktopService.autostartChecking;
         TrashService.count;
         WallpaperCyclingService.cyclingActive;
         ThemeAutoService.active;
         WellbeingService.tracking;
+        BreakReminderService.enabled;
     }
 
     Loader {
@@ -937,16 +921,6 @@ Item {
         }
     }
 
-    Connections {
-        target: SessionService
-
-        function onSessionResumed() {
-            root.pendingOsdResumeReloads = 2;
-            osdResumeRecreateTimer.interval = Timing.resumeRecoverySchedule[0];
-            osdResumeRecreateTimer.restart();
-        }
-    }
-
     ColorPickerModal {
         id: colorPickerModal
 
@@ -1224,6 +1198,29 @@ Item {
     }
 
     LazyLoader {
+        id: inputMethodPopoutLoader
+
+        active: false
+        source: "Modules/DBar/Popouts/InputMethodPopout.qml"
+
+        Component.onCompleted: {
+            PopoutService.inputMethodPopoutLoader = inputMethodPopoutLoader;
+        }
+        onItemChanged: {
+            if (!item)
+                return;
+            PopoutService.inputMethodPopout = item;
+        }
+    }
+
+    Connections {
+        target: inputMethodPopoutLoader.item
+        function onPopoutClosed() {
+            PopoutService.unloadInputMethodPopout();
+        }
+    }
+
+    LazyLoader {
         id: switchUserModalLoader
 
         active: false
@@ -1266,6 +1263,8 @@ Item {
     }
 
     DMSShellIPC {
+        id: shellIpc
+
         processListModalLoaderRef: processListModalLoader
         controlCenterLoaderRef: controlCenterLoader
         dankDashPopoutLoaderRef: dankDashPopoutLoader
@@ -1319,9 +1318,40 @@ Item {
         ProfileCaptureBar {}
     }
 
-    // The user closed Settings to set up the screen, so bring back the profile being edited.
+    LazyLoader {
+        id: profilePickerModalLoader
+
+        active: false
+        source: "Modals/ProfilePickerModal.qml"
+
+        Component.onCompleted: {
+            PopoutService.profilePickerModalLoader = profilePickerModalLoader;
+        }
+        onItemChanged: {
+            if (!item)
+                return;
+            PopoutService.profilePickerModal = item;
+        }
+    }
+
+    LazyLoader {
+        active: ConfigProfileService.switching
+
+        ProfileSwitchOverlay {}
+    }
+
     Connections {
         target: ConfigProfileService
+        function onPickerToggleRequested() {
+            if (SettingsData.configProfilePickerView !== "dash")
+                PopoutService.toggleProfilePicker();
+            else if (PopoutService.dankDashPopout?.dashVisible && PopoutService.dankDashPopout.activeTabId !== "profiles")
+                shellIpc.openDash("profiles", "");
+            else if (!shellIpc.toggleDash("profiles", ""))
+                PopoutService.toggleProfilePicker();
+        }
+
+        // The user closed Settings to set up the screen, so bring back the profile being edited.
         function onScreenshotEnded(id) {
             if (PopoutService.settingsModal?.shouldBeVisible ?? false)
                 return;
@@ -1353,13 +1383,13 @@ Item {
                 }
 
                 Variants {
-                    model: SettingsData.osdMediaVolumeEnabled ? SettingsData.getFilteredScreens("osd") : []
+                    model: SettingsData.osdMediaVolumeEnabled ? root.legacySystemLevelOsdScreens : []
 
                     delegate: MediaVolumeOSD {}
                 }
 
                 Variants {
-                    model: SettingsData.osdMediaPlaybackEnabled ? SettingsData.getFilteredScreens("osd") : []
+                    model: SettingsData.osdMediaPlaybackEnabled ? root.legacySystemLevelOsdScreens : []
 
                     delegate: MediaPlaybackOSD {}
                 }
@@ -1407,13 +1437,13 @@ Item {
                 }
 
                 Variants {
-                    model: (SettingsData.osdKeyboardLayoutEnabled && KeyboardLayoutService.available) ? SettingsData.getFilteredScreens("osd") : []
+                    model: (SettingsData.osdKeyboardLayoutEnabled && KeyboardLayoutService.available) ? root.legacySystemLevelOsdScreens : []
 
                     delegate: KeyboardLayoutOSD {}
                 }
 
                 Variants {
-                    model: (SettingsData.osdInputMethodEnabled && Fcitx5Service.available) ? SettingsData.getFilteredScreens("osd") : []
+                    model: (SettingsData.osdInputMethodEnabled && Fcitx5Service.available) ? root.legacySystemLevelOsdScreens : []
 
                     delegate: InputMethodOSD {}
                 }
@@ -1431,7 +1461,7 @@ Item {
                 }
 
                 Variants {
-                    model: SettingsData.osdAudioOutputEnabled ? SettingsData.getFilteredScreens("osd") : []
+                    model: SettingsData.osdAudioOutputEnabled ? root.legacySystemLevelOsdScreens : []
 
                     delegate: AudioOutputOSD {}
                 }
@@ -1440,6 +1470,12 @@ Item {
                     model: SettingsData.osdWorkspaceEnabled ? SettingsData.getFilteredScreens("osd") : []
 
                     delegate: WorkspaceOSD {}
+                }
+
+                Variants {
+                    model: SettingsData.wellbeingBreaksEnabled && SettingsData.osdBreakReminderEnabled ? root.legacySystemLevelOsdScreens : []
+
+                    delegate: BreakWarningOSD {}
                 }
             }
         }

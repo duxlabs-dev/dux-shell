@@ -18,6 +18,7 @@ Singleton {
     property string selectedDockId: ""
     property string selectedDockWidgetId: ""
     property string selectedDesktopWidgetId: ""
+    property string selectedDashCardId: ""
     // "" = new profile
     property string selectedConfigProfileId: ""
     // Kept editor form per profile id ("" = new profile)
@@ -38,6 +39,18 @@ Singleton {
     property string selectedConnectionUuid: ""
     property string selectedConnectionTitle: ""
     property string newConnectionType: ""
+
+    // `where` is a SettingsData.locateBarWidget result.
+    function selectBarWidget(widgetId, where) {
+        const widget = BarWidgetCatalog.get(widgetId);
+        selectedBarId = where.barId;
+        selectedWidgetSection = where.section;
+        selectedWidgetIndex = where.index;
+        selectedDockId = "";
+        selectedWidgetTitle = widget?.text ?? widgetId;
+        selectedWidgetDescription = widget?.description ?? "";
+        selectedWidgetIcon = widget?.icon ?? "widgets";
+    }
 
     function selectConnection(uuid, title, newType) {
         selectedConnectionUuid = uuid ?? "";
@@ -69,6 +82,9 @@ Singleton {
     property string selectedFcitx5AddonTitle: ""
     property string selectedFcitx5SubAddon: ""
     property string selectedFcitx5SubAddonTitle: ""
+    property string selectedFirewallZone: ""
+    property string selectedFirewallRuleId: ""
+    property string selectedFirewallRuleTitle: ""
 
     // The dot has its own page, so bar selection never lands on it.
     function normalizeSelectedBar() {

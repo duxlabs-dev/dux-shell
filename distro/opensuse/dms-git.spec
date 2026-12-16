@@ -17,7 +17,8 @@ BuildRequires:  git-core
 BuildRequires:  systemd-rpm-macros
 
 Requires:       accountsservice
-Requires:       libdux-qt-base0-git
+Requires:       (libdux-qt-runtime0-git or libdux-qt-runtime0)
+Recommends:     libdux-qt-runtime0-git
 
 Recommends:     cava
 Recommends:     (dux-search or danksearch)
@@ -111,14 +112,13 @@ install -Dm644 assets/dms-open.desktop %{buildroot}%{_datadir}/applications/dms-
 install -Dm644 assets/dev.duxlabs.shell.desktop %{buildroot}%{_datadir}/applications/dev.duxlabs.shell.desktop
 install -Dm644 assets/dev.duxlabs.shell.notepad.desktop %{buildroot}%{_datadir}/applications/dev.duxlabs.shell.notepad.desktop
 install -Dm644 assets/dev.duxlabs.shell.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
+install -Dm644 assets/polkit/dev.duxlabs.shell.rules %{buildroot}%{_datadir}/polkit-1/rules.d/dev.duxlabs.shell.rules
 
 %posttrans
 if [ -d "%{_sysconfdir}/xdg/quickshell/dms" ]; then
     rmdir "%{_sysconfdir}/xdg/quickshell/dms" 2>/dev/null || true
     rmdir "%{_sysconfdir}/xdg/quickshell" 2>/dev/null || true
 fi
-# Signal running DMS instances to reload
-pkill -USR1 -x dms >/dev/null 2>&1 || :
 
 %files
 %license LICENSE
@@ -140,6 +140,9 @@ pkill -USR1 -x dms >/dev/null 2>&1 || :
 %dir %{_datadir}/icons/hicolor/scalable
 %dir %{_datadir}/icons/hicolor/scalable/apps
 %{_datadir}/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
+%dir %{_datadir}/polkit-1
+%attr(0555,root,root) %dir %{_datadir}/polkit-1/rules.d
+%{_datadir}/polkit-1/rules.d/dev.duxlabs.shell.rules
 
 %changelog
 * Sun Dec 14 2025 Avenge Media <AvengeMedia.US@gmail.com> - 1.0.2+git2528.d336866f-1

@@ -5,11 +5,11 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 )
 
@@ -21,10 +21,10 @@ var dmsPackageNames = map[string]bool{
 }
 
 // Arch/Debian/SUSE: 1.7.0+git4915.56234761; Fedora COPR: 0.0.git.4915.56234761
-var gitBuildRe = regexp.MustCompile(`\+git(\d+)\.|\.git\.(\d+)\.`)
+var gitBuildRe = lazyregexp.New(`\+git(\d+)\.|\.git\.(\d+)\.`)
 
 func GitBuildCount(version string) int {
-	m := gitBuildRe.FindStringSubmatch(version)
+	m := gitBuildRe().FindStringSubmatch(version)
 	if m == nil {
 		return 0
 	}

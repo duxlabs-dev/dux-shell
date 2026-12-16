@@ -10,14 +10,13 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/Wifx/gonetworkmanager/v2"
-	"github.com/duxlabs-dev/dux-shell/core/internal/errdefs"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/godbus/dbus/v5"
 )
@@ -234,7 +233,9 @@ var errVPNLoginCancelled = errors.New("user cancelled authentication")
 func (b *NetworkManagerBackend) ConnectVPN(uuidOrName string, singleActive bool) (err error) {
 	failedUUID := uuidOrName
 	defer func() {
-		if err == nil {
+		// A cancelled browser login cached nothing, and clearing here could
+		// wipe what the newer attempt that replaced it has cached.
+		if err == nil || errors.Is(err, errVPNBrowserLoginCancelled) {
 			return
 		}
 		b.cachedVPNSecretsMu.Lock()
@@ -243,8 +244,7 @@ func (b *NetworkManagerBackend) ConnectVPN(uuidOrName string, singleActive bool)
 		b.pendingVPNSaveMu.Lock()
 		b.pendingVPNSave = nil
 		b.pendingVPNSaveMu.Unlock()
-		if errors.Is(err, errVPNLoginCancelled) || errors.Is(err, errVPNAuthDialogCancelled) ||
-			errors.Is(err, errdefs.ErrSecretPromptCancelled) {
+		if vpnConnectCancelled(err) {
 			return
 		}
 		b.stateMutex.Lock()
@@ -355,6 +355,10 @@ func (b *NetworkManagerBackend) ConnectVPN(uuidOrName string, singleActive bool)
 		}
 	}
 
+	// A new attempt replaces a browser login an earlier one still waits on.
+	// Logins the secret agent runs belong to NM activations, which can run side by side.
+	b.cancelBrowserLogin(func(o browserLoginOwner) bool { return !o.FromAgent }, false)
+
 	var vpnServiceType string
 	var vpnData map[string]string
 	if vpnSettings, ok := targetSettings["vpn"]; ok {
@@ -409,12 +413,15 @@ func (b *NetworkManagerBackend) ConnectVPN(uuidOrName string, singleActive bool)
 		log.Infof("[ConnectVPN] Fortinet SAML/SSO authentication required for %s (gateway=%s)", connName, vpnData["gateway"])
 
 		samlCtx, samlCancel := context.WithTimeout(context.Background(), 5*time.Minute)
-		openConnectAuth, err = b.authenticateFortinetSAML(samlCtx, fortinetAuthTarget{
-			ConnName:       connName,
-			ConnUUID:       targetUUID,
-			ConnectionPath: string(targetConn.GetPath()),
-			VpnService:     vpnServiceType,
-			Data:           vpnData,
+		owner := browserLoginOwner{UUID: targetUUID, Name: connName, ConnectionPath: targetConn.GetPath()}
+		openConnectAuth, err = b.runBrowserLogin(samlCtx, owner, func(ctx context.Context) (*openConnectAuthResult, error) {
+			return b.authenticateFortinetSAML(ctx, fortinetAuthTarget{
+				ConnName:       connName,
+				ConnUUID:       targetUUID,
+				ConnectionPath: string(targetConn.GetPath()),
+				VpnService:     vpnServiceType,
+				Data:           vpnData,
+			})
 		})
 		samlCancel()
 		if err != nil {
@@ -430,11 +437,16 @@ func (b *NetworkManagerBackend) ConnectVPN(uuidOrName string, singleActive bool)
 		log.Infof("[ConnectVPN] GlobalProtect SAML/SSO authentication required for %s (gateway=%s)", connName, gateway)
 
 		samlCtx, samlCancel := context.WithTimeout(context.Background(), 5*time.Minute)
-		openConnectAuth, err = b.runGlobalProtectSAMLAuth(samlCtx, gateway, protocol)
+		owner := browserLoginOwner{UUID: targetUUID, Name: connName, ConnectionPath: targetConn.GetPath()}
+		openConnectAuth, err = b.runBrowserLogin(samlCtx, owner, func(ctx context.Context) (*openConnectAuthResult, error) {
+			return b.runGlobalProtectSAMLAuth(ctx, gateway, protocol)
+		})
 		samlCancel()
 		if err != nil {
 			errMsg := err.Error()
 			switch {
+			case errors.Is(err, errVPNBrowserLoginCancelled):
+				return err
 			case strings.Contains(errMsg, "not installed"):
 				return fmt.Errorf("gp-saml-gui is not installed (required for GlobalProtect SAML/SSO VPN)")
 			case strings.Contains(errMsg, "timed out") || strings.Contains(errMsg, "cancelled"):
@@ -604,7 +616,7 @@ func (b *NetworkManagerBackend) ensureOpenConnectAgentFlags(conn gonetworkmanage
 }
 
 func (b *NetworkManagerBackend) writeVPNData(conn gonetworkmanager.Connection, data map[string]string) error {
-	err := updateConnectionSettings(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
+	err := UpdateConnectionProfile(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
 		if _, ok := s["vpn"]; !ok {
 			return fmt.Errorf("VPN settings are missing")
 		}
@@ -912,7 +924,7 @@ func (b *NetworkManagerBackend) handleOpenVPNUsernameAuth(targetConn gonetworkma
 		return nil
 	}
 
-	err = updateConnectionSettings(b.nmObject(targetConn.GetPath()), true, func(s nmSettings) error {
+	err = UpdateConnectionProfile(b.nmObject(targetConn.GetPath()), true, func(s nmSettings) error {
 		data := vpnStringMap(s, "data")
 		data["username"] = username
 		setSettingValue(s, "vpn", "data", data)
@@ -938,6 +950,8 @@ func (b *NetworkManagerBackend) handleOpenVPNUsernameAuth(targetConn gonetworkma
 }
 
 func (b *NetworkManagerBackend) DisconnectVPN(uuidOrName string) error {
+	cancelled := b.cancelBrowserLoginFor(uuidOrName)
+
 	nm := b.nmConn.(gonetworkmanager.NetworkManager)
 
 	activeConns, err := nm.GetPropertyActiveConnections()
@@ -965,8 +979,13 @@ func (b *NetworkManagerBackend) DisconnectVPN(uuidOrName string) error {
 
 		if uuid == uuidOrName || id == uuidOrName {
 			log.Infof("[DisconnectVPN] Deactivating VPN: %s (state=%d)", id, state)
+			b.stopConnectingVPN(uuid)
 			if err := nm.DeactivateConnection(activeConn); err != nil {
-				return fmt.Errorf("failed to deactivate VPN: %w", err)
+				// NM may already have dropped the activation whose secrets request was cancelled.
+				if cancelled == nil || !cancelled.FromAgent {
+					return fmt.Errorf("failed to deactivate VPN: %w", err)
+				}
+				log.Warnf("[DisconnectVPN] Failed to deactivate VPN after cancelling its login: %v", err)
 			}
 			b.ListActiveVPN()
 			if b.onStateChange != nil {
@@ -1023,6 +1042,9 @@ func (b *NetworkManagerBackend) DisconnectVPN(uuidOrName string) error {
 }
 
 func (b *NetworkManagerBackend) DisconnectAllVPN() error {
+	b.cancelBrowserLogin(func(browserLoginOwner) bool { return true }, true)
+	b.stopConnectingVPN("")
+
 	nm := b.nmConn.(gonetworkmanager.NetworkManager)
 
 	activeConns, err := nm.GetPropertyActiveConnections()
@@ -1058,6 +1080,34 @@ func (b *NetworkManagerBackend) DisconnectAllVPN() error {
 	}
 
 	return lastErr
+}
+
+// stopConnectingVPN drops the connecting state for uuid ("" for any VPN) before
+// a deactivation, so the ending activation is not reported as a failure.
+func (b *NetworkManagerBackend) stopConnectingVPN(uuid string) {
+	b.stateMutex.Lock()
+	connecting := b.state.ConnectingVPNUUID
+	if connecting == "" || (uuid != "" && connecting != uuid) {
+		b.stateMutex.Unlock()
+		return
+	}
+	b.state.IsConnectingVPN = false
+	b.state.ConnectingVPNUUID = ""
+	b.stateMutex.Unlock()
+
+	b.cachedPKCS11Mu.Lock()
+	b.cachedPKCS11PIN = nil
+	b.cachedPKCS11Mu.Unlock()
+	b.cachedVPNSecretsMu.Lock()
+	b.cachedVPNSecrets = nil
+	b.cachedVPNSecretsMu.Unlock()
+	b.pendingVPNSaveMu.Lock()
+	b.pendingVPNSave = nil
+	b.pendingVPNSaveMu.Unlock()
+
+	if b.onStateChange != nil {
+		b.onStateChange()
+	}
 }
 
 func (b *NetworkManagerBackend) ClearVPNCredentials(uuidOrName string) error {
@@ -1098,7 +1148,7 @@ func (b *NetworkManagerBackend) ClearVPNCredentials(uuidOrName string) error {
 
 		if connUUID == uuidOrName || connID == uuidOrName {
 			if connType == "vpn" {
-				err := updateConnectionSettings(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
+				err := UpdateConnectionProfile(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
 					if _, ok := s["vpn"]; !ok {
 						return nil
 					}
@@ -1262,7 +1312,7 @@ func (b *NetworkManagerBackend) saveVPNCredentials(creds *pendingVPNCredentials)
 		log.Infof("[saveVPNCredentials] Saving %d secret field(s)", len(newSecrets))
 	}
 
-	err := updateConnectionSettings(b.nmObject(dbus.ObjectPath(creds.ConnectionPath)), true, func(s nmSettings) error {
+	err := UpdateConnectionProfile(b.nmObject(dbus.ObjectPath(creds.ConnectionPath)), true, func(s nmSettings) error {
 		data := vpnStringMap(s, "data")
 		if creds.Username != "" {
 			data["username"] = creds.Username
@@ -1453,16 +1503,16 @@ func (b *NetworkManagerBackend) ImportVPN(filePath string, name string) (*VPNImp
 	return b.importVPNWithNmcli(filePath, name)
 }
 
-var wgImportNameRe = regexp.MustCompile(`[^A-Za-z0-9_=+.-]`)
+var wgImportNameRe = lazyregexp.New(`[^A-Za-z0-9_=+.-]`)
 
 // wireGuardImportName returns the interface name libnm will derive from the
 // file name, and whether the file must be copied under that name first.
 func wireGuardImportName(path string) (ifname string, needsCopy bool) {
 	base, hasConf := strings.CutSuffix(filepath.Base(path), ".conf")
-	if hasConf && len(base) >= 1 && len(base) <= 15 && base != "." && base != ".." && !wgImportNameRe.MatchString(base) {
+	if hasConf && len(base) >= 1 && len(base) <= 15 && base != "." && base != ".." && !wgImportNameRe().MatchString(base) {
 		return base, false
 	}
-	clean := wgImportNameRe.ReplaceAllString(base, "")
+	clean := wgImportNameRe().ReplaceAllString(base, "")
 	if len(clean) > 15 {
 		clean = clean[:15]
 	}
@@ -1609,12 +1659,12 @@ func (b *NetworkManagerBackend) importVPNWithNmcli(filePath string, name string)
 	}, nil
 }
 
-var nmcliAddedRe = regexp.MustCompile(`'(.*)' \(([0-9a-fA-F-]{36})\)`)
+var nmcliAddedRe = lazyregexp.New(`'(.*)' \(([0-9a-fA-F-]{36})\)`)
 
 // parseNmcliAddedUUID reads the last "Connection '<name>' (<uuid>)" line of
 // C-locale nmcli add/import output.
 func parseNmcliAddedUUID(output string) (name, uuid string) {
-	matches := nmcliAddedRe.FindAllStringSubmatch(output, -1)
+	matches := nmcliAddedRe().FindAllStringSubmatch(output, -1)
 	if len(matches) == 0 {
 		return "", ""
 	}
@@ -1631,7 +1681,7 @@ func (b *NetworkManagerBackend) renameConnection(uuid, name string) error {
 	if err != nil {
 		return fmt.Errorf("connection %s not found: %w", uuid, err)
 	}
-	return updateConnectionSettings(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
+	return UpdateConnectionProfile(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
 		setSettingValue(s, "connection", "id", name)
 		return nil
 	})
@@ -1751,7 +1801,7 @@ func (b *NetworkManagerBackend) UpdateVPNConfig(connUUID string, updates map[str
 			continue
 		}
 
-		err = updateConnectionSettings(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
+		err = UpdateConnectionProfile(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
 			if name, ok := updates["name"].(string); ok && name != "" {
 				setSettingValue(s, "connection", "id", name)
 			}
@@ -1825,7 +1875,7 @@ func (b *NetworkManagerBackend) SetVPNCredentials(connUUID string, username stri
 			continue
 		}
 
-		err = updateConnectionSettings(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
+		err = UpdateConnectionProfile(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
 			data := vpnStringMap(s, "data")
 			if username != "" {
 				data["username"] = username
@@ -1861,6 +1911,8 @@ func (b *NetworkManagerBackend) SetVPNCredentials(connUUID string, username stri
 }
 
 func (b *NetworkManagerBackend) DeleteVPN(uuidOrName string) error {
+	b.cancelBrowserLoginFor(uuidOrName)
+
 	active, _ := b.ListActiveVPN()
 	for _, vpn := range active {
 		if vpn.UUID == uuidOrName || vpn.Name == uuidOrName {

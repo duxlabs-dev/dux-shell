@@ -47,9 +47,13 @@ Singleton {
     property var powerMenuModalLoader: null
     property var powerMenuPopout: null
     property var powerMenuPopoutLoader: null
+    property var profilePickerModal: null
+    property var profilePickerModalLoader: null
     property var switchUserModalLoader: null
     property var durationPopout: null
     property var durationPopoutLoader: null
+    property var inputMethodPopout: null
+    property var inputMethodPopoutLoader: null
     property var processListModal: null
     property var processListModalLoader: null
     property var keybindsModal: null
@@ -128,6 +132,7 @@ Singleton {
             "colorPicker": () => _unloadPopoutNow("colorPickerPopout", "colorPickerPopoutLoader"),
             "powerMenuPopout": () => _unloadPopoutNow("powerMenuPopout", "powerMenuPopoutLoader"),
             "duration": () => _unloadPopoutNow("durationPopout", "durationPopoutLoader"),
+            "inputMethod": () => _unloadPopoutNow("inputMethodPopout", "inputMethodPopoutLoader"),
             "systemUpdate": () => _unloadPopoutNow("systemUpdatePopout", "systemUpdateLoader"),
             "layout": () => _unloadPopoutNow("layoutPopout", "layoutPopoutLoader"),
             "clipboardHistory": () => _unloadPopoutNow("clipboardHistoryPopout", "clipboardHistoryPopoutLoader"),
@@ -166,6 +171,25 @@ Singleton {
             screen: target,
             barId: config.id
         };
+    }
+
+    function dashIslandActivity(tabId) {
+        switch (tabId) {
+        case "overview":
+            return "home";
+        case "media":
+        case "wallpaper":
+        case "weather":
+        case "profiles":
+            return tabId;
+        default:
+            return "";
+        }
+    }
+
+    function dashRoutesToIsland(tabId, screen) {
+        const activity = dashIslandActivity(tabId);
+        return activity !== "" && _sharedTriggerIsland(screen, activity) !== null;
     }
 
     readonly property bool islandControlCenterOpen: dankIslandRouter?.controlCenterOpen ?? false
@@ -263,9 +287,18 @@ Singleton {
         }
     }
 
+    // An open popout keeps its style, so a toggle closes what is shown.
+    function _prepareProcessList(x, y, width, section, screen) {
+        if (!processListPopout.shouldBeVisible)
+            processListPopout.configure({
+                style: "processes"
+            });
+        setPosition(processListPopout, x, y, width, section, screen);
+    }
+
     function openProcessList(x, y, width, section, screen) {
         if (processListPopout) {
-            setPosition(processListPopout, x, y, width, section, screen);
+            _prepareProcessList(x, y, width, section, screen);
             processListPopout.open();
         }
     }
@@ -280,7 +313,7 @@ Singleton {
 
     function toggleProcessList(x, y, width, section, screen) {
         if (processListPopout) {
-            setPosition(processListPopout, x, y, width, section, screen);
+            _prepareProcessList(x, y, width, section, screen);
             processListPopout.toggle();
         }
     }
@@ -590,6 +623,44 @@ Singleton {
             _settingsWantsToggle = false;
             settingsModalLoader.activeAsync = true;
         }
+    }
+
+    // Without that widget in any bar there are no options to open, so land on the page that adds one.
+    // The origin (a widget registration context) picks the clicked instance when a surface holds several.
+    function openBarWidgetSettings(widgetId, barId, origin) {
+        const inBars = !barId && SettingsData.locateBarWidget(widgetId, barId);
+        const dock = SettingsData.getDockConfig(barId) ?? (!barId && !inBars ? SettingsData.dockConfigs.find(config => (config.widgets ?? []).some(entry => entry.widgetId === widgetId)) ?? null : null);
+        if (dock) {
+            const item = dock.widgets.find(entry => entry.widgetId === widgetId && entry.id === origin?.occurrenceId) ?? dock.widgets.find(entry => entry.widgetId === widgetId);
+            if (!item) {
+                openSettingsWithTab("dock_widgets");
+                return;
+            }
+            const widget = BarWidgetCatalog.get(widgetId);
+            SettingsUiState.dockHubSelection = dock.id;
+            SettingsUiState.selectedDockId = dock.id;
+            SettingsUiState.selectedDockWidgetId = item.id;
+            SettingsUiState.selectedWidgetTitle = widget?.text ?? widgetId;
+            SettingsUiState.selectedWidgetDescription = widget?.description ?? "";
+            SettingsUiState.selectedWidgetIcon = widget?.icon ?? "widgets";
+            openSettingsWithTab("bar_widget");
+            return;
+        }
+        const slotted = !!origin && origin.barId === barId && !origin.surface?.islandController;
+        const list = slotted ? SettingsData.barSectionWidgets(SettingsData.getBarConfig(barId), origin.section) : [];
+        const entry = list[origin?.occurrenceOrder];
+        const exact = entry && (typeof entry === "string" ? entry : entry.id) === widgetId;
+        const where = exact ? {
+            "barId": barId,
+            "section": origin.section,
+            "index": origin.occurrenceOrder
+        } : SettingsData.locateBarWidget(widgetId, barId);
+        if (!where) {
+            openSettingsWithTab("dankbar_widgets");
+            return;
+        }
+        SettingsUiState.selectBarWidget(widgetId, where);
+        openSettingsWithTab("bar_widget");
     }
 
     function closeSettings() {
@@ -1009,6 +1080,17 @@ Singleton {
         _powerMenuModalItem()?.openCentered();
     }
 
+    function toggleProfilePicker() {
+        const modal = profilePickerModalLoader?.item ?? profilePickerModal;
+        if (modal?.shouldBeVisible) {
+            modal.close();
+            return;
+        }
+        if (profilePickerModalLoader)
+            profilePickerModalLoader.active = true;
+        (profilePickerModalLoader?.item ?? profilePickerModal)?.openOn(CompositorService.getFocusedScreen(), SettingsData.configProfilePickerView);
+    }
+
     function openSwitchUser() {
         if (!switchUserModalLoader)
             return;
@@ -1053,13 +1135,14 @@ Singleton {
         }
     }
 
-    function showProcessListModal() {
-        if (processListModal) {
-            processListModal.show();
-        } else if (processListModalLoader) {
+    function showProcessListModal(target) {
+        const open = () => target ? processListModal?.showPage(target) : processListModal?.show();
+        if (!processListModal && processListModalLoader)
             processListModalLoader.active = true;
-            Qt.callLater(() => processListModal?.show());
-        }
+        if (processListModal)
+            open();
+        else
+            Qt.callLater(open);
     }
 
     function hideProcessListModal() {
@@ -1127,6 +1210,10 @@ Singleton {
 
     function unloadDurationPopout() {
         _scheduleUnload("duration");
+    }
+
+    function unloadInputMethodPopout() {
+        _scheduleUnload("inputMethod");
     }
 
     function ensureBluetoothPairingModal() {
@@ -1210,6 +1297,19 @@ Singleton {
             }
         }
         return notepadSlideouts[0];
+    }
+
+    function slideoutClearance(screen, edge) {
+        const screenName = screen?.name ?? "";
+        if (!screenName || !notepadSlideouts)
+            return 0;
+        for (let i = 0; i < notepadSlideouts.length; i++) {
+            const s = notepadSlideouts[i];
+            if (!s || !s.isVisible || s.modelData?.name !== screenName || s.slideEdge !== edge)
+                continue;
+            return s.frameInsetEdge + s.alignedEdgeGap + s.alignedWidth;
+        }
+        return 0;
     }
 
     // Remembered presentation wins over the configured default until the user

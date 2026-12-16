@@ -978,9 +978,9 @@ Singleton {
 
             if (hours < 1) {
                 if (minutes < 1) {
-                    return "now";
+                    return I18n.tr("now", "relative timestamp for the current moment");
                 }
-                return `${minutes}m ago`;
+                return I18n.tr("%1m ago", "notification relative time, %1 is a number of minutes").arg(minutes);
             }
 
             const nowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());

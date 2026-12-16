@@ -47,7 +47,7 @@ FocusScope {
         }
         onLockRequested: {
             PopoutService.closeControlCenter();
-            IdleService.lockRequested();
+            IdleService.interactiveLockRequested();
         }
         onSwitchUserRequested: PopoutService.openSwitchUser()
         onCloseRequested: root.controller.requestCollapse()
@@ -65,10 +65,7 @@ FocusScope {
         }
     }
 
-    Component.onCompleted: {
-        root.reportSize();
-        root.controller.markVisualsReady("powermenu");
-    }
+    Component.onCompleted: root.reportSize()
     Component.onDestruction: {
         powerContent.cancelHold();
         root.controller.setVisualsReady("powermenu", false);

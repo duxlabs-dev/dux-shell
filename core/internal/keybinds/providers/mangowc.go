@@ -5,12 +5,12 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/config"
 	"github.com/duxlabs-dev/dux-shell/core/internal/keybinds"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/mangoconf"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
@@ -511,7 +511,7 @@ func (m *MangoWCProvider) shouldUseStockScaffold(content string) bool {
 	if strings.TrimSpace(content) == "" {
 		return true
 	}
-	if mangoconf.HasUserBindsHeader(content) || mangoUserBindLine.MatchString(content) {
+	if mangoconf.HasUserBindsHeader(content) || mangoUserBindLine().MatchString(content) {
 		return false
 	}
 	if strings.Contains(content, "gesturebind=") && strings.Contains(content, "# ===") {
@@ -520,7 +520,7 @@ func (m *MangoWCProvider) shouldUseStockScaffold(content string) bool {
 	return !strings.Contains(content, "gesturebind=") && (strings.Count(content, "\nbind=")+strings.Count(content, "\nbindl=")+strings.Count(content, "\nbinds=")+strings.Count(content, "\nbindr=")+strings.Count(content, "\nbindp=") >= 10 || strings.Contains(content, "dms ipc call"))
 }
 
-var mangoUserBindLine = regexp.MustCompile(`(?m)^\s*(keymode|key_mode|mousebind|mouse_bind|axisbind|axis_bind|switchbind|switch_bind)\s*=`)
+var mangoUserBindLine = lazyregexp.New(`(?m)^\s*(keymode|key_mode|mousebind|mouse_bind|axisbind|axis_bind|switchbind|switch_bind)\s*=`)
 
 func (m *MangoWCProvider) stockBindsScaffold(binds map[string]*mangowcOverrideBind) string {
 	terminalCommand := "ghostty"

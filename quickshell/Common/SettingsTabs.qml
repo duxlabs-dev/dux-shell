@@ -18,7 +18,7 @@ Singleton {
             "hint": I18n.tr("Wallpaper, colors, typography", "settings sidebar hint for the appearance page"),
             "tabIndex": 0,
             "hubHeader": "WallpaperColorsTab",
-            "aliases": ["wallpaper", "colors", "wallpaper_colors", "theme_cursor_icons", "appearance", "fonts", "typography"],
+            "aliases": ["wallpaper", "colors", "wallpaper_colors", "theme_cursor_icons", "appearance"],
             "children": [
                 {
                     "id": "theme",
@@ -47,7 +47,7 @@ Singleton {
                 {
                     "id": "wallpaper_folders",
                     "hidden": true,
-                    "text": I18n.tr("Wallpapers", "wallpaper folders settings tab"),
+                    "text": I18n.tr("Wallpaper settings", "button opening the wallpaper folders and gallery page"),
                     "icon": "wallpaper",
                     "tabIndex": 71,
                     "hint": I18n.tr("Folders", "wallpaper folders settings tab hint")
@@ -59,6 +59,28 @@ Singleton {
                     "icon": "folder",
                     "tabIndex": 72,
                     "titleFrom": "selectedWallpaperFolderTitle"
+                },
+                {
+                    "id": "theme_icons",
+                    "hidden": true,
+                    "text": I18n.tr("Icon theme", "settings page for the icon theme and icon options"),
+                    "icon": "folder",
+                    "tabIndex": 94
+                },
+                {
+                    "id": "theme_cursor",
+                    "hidden": true,
+                    "text": I18n.tr("Cursor theme", "settings page for the mouse cursor theme and cursor options"),
+                    "icon": "mouse",
+                    "tabIndex": 95
+                },
+                {
+                    "id": "theme_fonts",
+                    "hidden": true,
+                    "aliases": ["fonts", "typography"],
+                    "text": I18n.tr("Fonts", "settings page for font families, weight and scale"),
+                    "icon": "text_fields",
+                    "tabIndex": 96
                 },
                 {
                     "id": "theme_apps",
@@ -187,10 +209,10 @@ Singleton {
                     "hidden": true,
                     "backPage": "dankbar_widgets",
                     "titleFrom": "selectedWidgetTitle",
-                    "text": I18n.tr("Widget settings"),
+                    "text": I18n.tr("Widget settings", "settings tab name for the options of one widget instance"),
                     "icon": "tune",
                     "tabIndex": 54,
-                    "hint": I18n.tr("Options of one widget instance")
+                    "hint": I18n.tr("Options of one widget instance", "settings tab description")
                 },
                 {
                     "id": "dank_dash",
@@ -199,6 +221,16 @@ Singleton {
                     "tabIndex": 43,
                     "aliases": ["dashboard", "dashboards_osd"],
                     "hint": I18n.tr("Tabs and weather")
+                },
+                {
+                    "id": "dash_sysmon_card",
+                    "hidden": true,
+                    "backPage": "dank_dash",
+                    "titleFrom": "selectedWidgetTitle",
+                    "text": I18n.tr("Widget settings", "settings tab name for the options of one widget instance"),
+                    "icon": "tune",
+                    "tabIndex": 91,
+                    "hint": I18n.tr("Options of one widget instance", "settings tab description")
                 }
             ]
         },
@@ -263,10 +295,10 @@ Singleton {
                     "id": "desktop_widget",
                     "hidden": true,
                     "titleFrom": "selectedWidgetTitle",
-                    "text": I18n.tr("Widget settings"),
+                    "text": I18n.tr("Widget settings", "settings tab name for the options of one widget instance"),
                     "icon": "tune",
                     "tabIndex": 63,
-                    "hint": I18n.tr("Options of one widget instance")
+                    "hint": I18n.tr("Options of one widget instance", "settings tab description")
                 }
             ]
         },
@@ -280,7 +312,7 @@ Singleton {
             "icon": "notifications",
             "tabIndex": 17,
             "hubHeader": "NotificationsTab",
-            "hint": I18n.tr("Popups, do not disturb, rules"),
+            "hint": I18n.tr("Popups, do not disturb, rules", "settings sidebar hint listing what the notifications page covers"),
             "children": [
                 {
                     "id": "notification_rules",
@@ -305,7 +337,39 @@ Singleton {
             "icon": "digital_wellbeing",
             "tabIndex": 67,
             "aliases": ["screen_time"],
-            "hint": I18n.tr("Screen time and app limits", "settings sidebar hint and dashboard tab description for digital wellbeing")
+            "hubHeader": "DigitalWellbeingTab",
+            "hint": I18n.tr("Screen time and app limits", "settings sidebar hint and dashboard tab description for digital wellbeing"),
+            "children": [
+                {
+                    "id": "wellbeing_limits",
+                    "text": I18n.tr("Screen time & limits", "settings page title, screen time limits and history"),
+                    "icon": "hourglass_empty",
+                    "tabIndex": 87,
+                    "hint": I18n.tr("Daily limit, app limits, history", "settings hint for the screen time limits page")
+                },
+                {
+                    "id": "wellbeing_breaks",
+                    "aliases": ["break_reminders"],
+                    "text": I18n.tr("Break reminders", "settings page title and main toggle, reminders to rest from the screen"),
+                    "icon": "timer",
+                    "tabIndex": 88,
+                    "hint": I18n.tr("Break plans and schedule", "settings hint for the break reminders page")
+                },
+                {
+                    "id": "wellbeing_alerts",
+                    "text": I18n.tr("Alerts & suppression", "settings page title, break reminder sounds and when breaks are held back"),
+                    "icon": "notifications_paused",
+                    "tabIndex": 89,
+                    "hint": I18n.tr("Smart suppression, sound and media", "settings hint for the break alerts page")
+                },
+                {
+                    "id": "wellbeing_stats",
+                    "text": I18n.tr("Statistics & testing", "settings page title, break reminder statistics and previews"),
+                    "icon": "bar_chart",
+                    "tabIndex": 90,
+                    "hint": I18n.tr("Break history and previews", "settings hint for the break statistics page")
+                }
+            ]
         },
         {
             "id": "sound_media",
@@ -464,7 +528,7 @@ Singleton {
             "id": "network",
             "text": I18n.tr("Network", "noun, settings page and widget title"),
             "icon": "wifi",
-            "hint": I18n.tr("Wi-Fi, Ethernet, VPN", "settings sidebar hint for the network page"),
+            "hint": I18n.tr("Wi-Fi, Ethernet, VPN, Firewall", "settings sidebar hint for the network page"),
             "dmsOnly": true,
             "children": [
                 {
@@ -548,6 +612,24 @@ Singleton {
                     "text": I18n.tr("Profile"),
                     "icon": "tune",
                     "tabIndex": 85
+                },
+                {
+                    "id": "network_firewall",
+                    "text": I18n.tr("Firewall", "settings submenu for firewall config"),
+                    "icon": "shield",
+                    "tabIndex": 92,
+                    "firewallOnly": true,
+                    "hint": I18n.tr("Status, zones and rules", "settings hint for firewall submenu")
+                },
+                {
+                    "id": "network_firewall_rule",
+                    "hidden": true,
+                    "titleFrom": "selectedFirewallRuleTitle",
+                    "text": I18n.tr("Rule", "name of tab when editing a firewall rule"),
+                    "icon": "shield",
+                    "tabIndex": 93,
+                    "firewallOnly": true,
+                    "hint": I18n.tr("Service or port, action and source", "settings hint for the firewall rule editor page")
                 },
                 {
                     "id": "network_status",
@@ -667,11 +749,11 @@ Singleton {
             "hint": I18n.tr("Clock, weather, locale", "settings sidebar hint for the date, time and region page"),
             "children": [
                 {
-                    "id": "time_weather",
-                    "text": I18n.tr("Time & weather"),
+                    "id": "date_time",
+                    "text": I18n.tr("Date & time"),
                     "icon": "schedule",
                     "tabIndex": 1,
-                    "hint": I18n.tr("Clock format, calendar, weather location")
+                    "hint": I18n.tr("Clock format, calendar")
                 },
                 {
                     "id": "weather",
@@ -760,7 +842,6 @@ Singleton {
                 },
                 {
                     "id": "printers",
-                    "advanced": true,
                     "text": I18n.tr("Printers", "settings page name and control center widget title"),
                     "icon": "print",
                     "tabIndex": 8,
@@ -945,11 +1026,7 @@ Singleton {
             GreeterService.ensureDetected();
         if (entry.greeterOnly && !GreeterService.available)
             return false;
-        if (entry.autostartOnly)
-            DesktopService.ensureProbed();
-        if (entry.autostartOnly && !DesktopService.autostartAvailable)
-            return false;
-        if (entry.fcitx5Only && !Fcitx5Service.available)
+        if (entry.fcitx5Only && !Fcitx5Service.configurable)
             return false;
         if (entry.cellularOnly && (NetworkService.cellularDevices?.length ?? 0) === 0)
             return false;
@@ -960,6 +1037,8 @@ Singleton {
         if (entry.connectionEditorOnly && !NetworkService.connectionEditorSupported)
             return false;
         if (entry.tailscaleOnly && !TailscaleService.available)
+            return false;
+        if (entry.firewallOnly && !FirewallService.available)
             return false;
         if (entry.kind === "hub" && !entry.hubHeader && visibleLeaves(entry.id).length === 0)
             return false;

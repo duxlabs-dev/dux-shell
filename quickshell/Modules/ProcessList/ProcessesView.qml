@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Widgets
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
@@ -40,23 +41,11 @@ Rectangle {
     }
     onSearchTextChanged: refreshFilter()
 
-    // The window lists every process; the popout shows dgop's top rows.
-    property bool fullList: false
-    readonly property bool needsFullProcessList: active && (fullList || searchText.length > 0 || onlineOnly || processFilterTypes.length === 1 || DgopService.dgopSort() === "")
-    property bool holdsFullProcessList: false
-    onNeedsFullProcessListChanged: {
-        if (needsFullProcessList === holdsFullProcessList)
-            return;
-        holdsFullProcessList = needsFullProcessList;
-        if (needsFullProcessList)
-            DgopService.requestFullProcessList();
-        else
-            DgopService.releaseFullProcessList();
+    // A group needs its whole process tree, so the popout lists every process too.
+    FullProcessListRef {
+        active: root.active
     }
-    Component.onDestruction: {
-        if (holdsFullProcessList)
-            DgopService.releaseFullProcessList();
-    }
+
     onColumnsChanged: reconcileSort()
 
     function reconcileSort() {
@@ -107,7 +96,8 @@ Rectangle {
         if (!active || !DgopService.allProcesses || DgopService.allProcesses.length === 0)
             return [];
 
-        let procs = DgopService.allProcesses.slice();
+        // A search lists every match on its own, so a process inside a group is not hidden behind it.
+        let procs = searchText.length > 0 ? DgopService.allProcesses.slice() : ProcessListMetrics.appGroups(DgopService.allProcesses);
         // App names only matter for searching and sorting by name; looking them up for every row each sample is wasted.
         if (searchText.length > 0 || DgopService.currentSort === "name")
             procs = procs.map(p => Object.assign({}, p, {
@@ -138,13 +128,9 @@ Rectangle {
     readonly property real nameMinWidth: Theme.fontSizeSmall * 16
     readonly property var visibleColumns: root.columns.map(id => ProcessColumns.COLUMNS.find(c => c.id === id)).filter(c => c)
     // Wider than the card when many columns are on: the whole table then scrolls sideways, the name keeps its minimum.
-    readonly property real tableWidth: Math.max(root.width, Theme.spacingL * 2 + root.leadWidth + root.nameMinWidth + visibleColumns.reduce((sum, c) => sum + root.columnWidth(c) + Theme.spacingXS * 2, 0))
+    readonly property real tableWidth: Math.max(root.width, Theme.spacingL * 2 + root.leadWidth + root.nameMinWidth + visibleColumns.reduce((sum, c) => sum + ProcessListMetrics.columnWidth(c.id) + Theme.spacingXS * 2, 0))
     readonly property var visibleColumnIds: visibleColumns.map(c => c.id)
     readonly property real leadWidth: ProcessListMetrics.expanderWidth + ProcessListMetrics.appIconSize + Theme.spacingS
-
-    function columnWidth(c) {
-        return Theme.fontSizeSmall * (c.width ?? 6);
-    }
 
     component SortHeader: Item {
         id: sh
@@ -153,6 +139,7 @@ Rectangle {
         property string label: ""
         property bool alignLeft: false
         property real contentLeftOffset: 0
+        readonly property real rowRoom: sh.width - (alignLeft ? contentLeftOffset : Theme.spacingS)
         readonly property bool sorted: DgopService.currentSort === sortKey
         readonly property bool ascending: DgopService.sortAscending !== ["name", "pid", "nice"].includes(sortKey)
 
@@ -169,26 +156,43 @@ Rectangle {
         }
 
         FocusRing {
+            anchors.fill: headerHover
             radius: Theme.cornerRadiusXS + Theme.focusRingOffset
         }
 
+        MouseArea {
+            id: cell
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: DgopService.toggleSort(sh.sortKey)
+        }
+
+        // The tint hugs the label while the whole cell stays clickable.
         StateLayer {
             id: headerHover
+            hovered: cell.containsMouse || containsMouse
+            anchors.fill: headerRow
+            anchors.leftMargin: -ProcessListMetrics.headerTintPadding
+            anchors.rightMargin: -ProcessListMetrics.headerTintPadding
+            anchors.topMargin: -Theme.spacingXS
+            anchors.bottomMargin: -Theme.spacingXS
             cornerRadius: Theme.cornerRadiusXS
             onClicked: DgopService.toggleSort(sh.sortKey)
         }
 
         Row {
+            id: headerRow
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: sh.alignLeft ? parent.left : undefined
             anchors.leftMargin: sh.alignLeft ? sh.contentLeftOffset : 0
             anchors.right: sh.alignLeft ? undefined : parent.right
             anchors.rightMargin: sh.alignLeft ? 0 : Theme.spacingS
-            width: Math.min(implicitWidth, sh.width - (sh.alignLeft ? sh.contentLeftOffset : Theme.spacingS))
+            width: Math.min(implicitWidth, rowRoom)
             spacing: Theme.spacingXXS
 
             StyledText {
-                width: Math.min(implicitWidth, sh.width - (arrow.visible ? arrow.width + parent.spacing : 0))
+                width: Math.min(implicitWidth, sh.rowRoom - (arrow.visible ? arrow.width + headerRow.spacing : 0))
                 text: sh.label
                 font.pixelSize: Theme.fontSizeSmall
                 font.weight: Theme.fontWeightMedium
@@ -230,7 +234,8 @@ Rectangle {
 
     function withMembers(procs) {
         const rows = [];
-        for (const p of procs) {
+        // Called from handlers that can run while the view is built, before filteredProcesses has a value.
+        for (const p of procs ?? []) {
             rows.push(p);
             if (openGroups[p.key])
                 rows.push(...memberRows(p));
@@ -551,7 +556,7 @@ Rectangle {
                 Layout.bottomMargin: Theme.spacingM
                 implicitHeight: header.implicitHeight
                 radius: Theme.cornerRadiusS
-                color: Theme.chipSurface
+                color: ProcessListMetrics.cardColor
 
                 RowLayout {
                     id: header
@@ -575,7 +580,7 @@ Rectangle {
 
                         SortHeader {
                             required property var modelData
-                            Layout.minimumWidth: root.columnWidth(modelData)
+                            Layout.minimumWidth: ProcessListMetrics.columnWidth(modelData.id)
                             Layout.maximumWidth: Layout.minimumWidth
                             sortKey: modelData.id
                             label: ProcessListMetrics.columnLabel(modelData.id)
@@ -584,90 +589,96 @@ Rectangle {
                 }
             }
 
-            DListView {
-                id: processListView
+            ClippingRectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                clip: true
-                // No reuseItems: with ScriptModel updates, pooled rows can stay painted over the live ones.
-                cacheBuffer: Math.round(height)
-                activeFocusOnTab: true
-                focus: true
-                Keys.onPressed: event => root.handleKey(event)
-                onActiveFocusChanged: {
-                    if (activeFocus && root.selectedIndex < 0)
-                        root.selectFirst();
-                }
-                spacing: Theme.groupedListGap
-                currentIndex: root.selectedIndex
-                // Every sample can move the selected row; only key presses may scroll to it.
-                highlightFollowsCurrentItem: false
-                add: null
-                remove: null
-                displaced: null
-                move: null
+                radius: Theme.groupedListOuterRadius
+                color: "transparent"
 
-                model: ScriptModel {
-                    values: root.cachedProcesses
-                    objectProp: "key"
-                }
+                DListView {
+                    id: processListView
+                    anchors.fill: parent
+                    clip: true
+                    // No reuseItems: with ScriptModel updates, pooled rows can stay painted over the live ones.
+                    cacheBuffer: Math.round(height)
+                    activeFocusOnTab: true
+                    focus: true
+                    Keys.onPressed: event => root.handleKey(event)
+                    onActiveFocusChanged: {
+                        if (activeFocus && root.selectedIndex < 0)
+                            root.selectFirst();
+                    }
+                    spacing: Theme.groupedListGap
+                    currentIndex: root.selectedIndex
+                    // Every sample can move the selected row; only key presses may scroll to it.
+                    highlightFollowsCurrentItem: false
+                    add: null
+                    remove: null
+                    displaced: null
+                    move: null
 
-                delegate: ProcessRow {
-                    required property var modelData
-                    required property int index
-                    firstInGroup: index === 0
-                    lastInGroup: index === processListView.count - 1
-                    width: processListView.width
-                    rowHeight: root.rowHeight
-                    detailX: tableScroll.contentX
-                    detailWidth: Math.min(width, tableScroll.width)
-                    keyForwardTargets: [processKeys]
-                    KeyNavigation.backtab: nameHeader
-                    columns: root.visibleColumnIds
-                    process: modelData
-                    isExpanded: root.expandedPid === (modelData?.key ?? "")
-                    onExpansionSettled: processListView.positionViewAtIndex(index, ListView.Contain)
-                    groupOpen: !!root.openGroups[modelData?.key]
-                    onGroupToggled: root.setGroupOpen(modelData.key, !groupOpen)
-                    isSelected: root.keyboardNavigationActive && root.selectedIndex === index
-                    onClicked: {
-                        // A click that opens or dismisses the context menu is not meant for the row.
-                        if (root.contextMenu?.visible || Date.now() - root.menuClosedAt < 400)
-                            return;
-                        if (isExpanded) {
-                            root.reset();
-                            return;
+                    model: ScriptModel {
+                        values: root.cachedProcesses
+                        objectProp: "key"
+                    }
+
+                    delegate: ProcessRow {
+                        required property var modelData
+                        required property int index
+                        firstInGroup: index === 0
+                        lastInGroup: index === processListView.count - 1
+                        width: processListView.width
+                        rowHeight: root.rowHeight
+                        detailX: tableScroll.contentX
+                        detailWidth: Math.min(width, tableScroll.width)
+                        keyForwardTargets: [processKeys]
+                        KeyNavigation.backtab: nameHeader
+                        columns: root.visibleColumnIds
+                        process: modelData
+                        isExpanded: root.expandedPid === (modelData?.key ?? "")
+                        onExpansionSettled: processListView.positionViewAtIndex(index, ListView.Contain)
+                        groupOpen: !!root.openGroups[modelData?.key]
+                        onGroupToggled: root.setGroupOpen(modelData.key, !groupOpen)
+                        isSelected: root.keyboardNavigationActive && root.selectedIndex === index
+                        onClicked: {
+                            // A click that opens or dismisses the context menu is not meant for the row.
+                            if (root.contextMenu?.visible || Date.now() - root.menuClosedAt < 400)
+                                return;
+                            if (isExpanded) {
+                                root.reset();
+                                return;
+                            }
+                            processListView.forceActiveFocus(Qt.MouseFocusReason);
+                            root.keyboardNavigationActive = true;
+                            root.selectedIndex = index;
+                            root.toggleExpand();
                         }
-                        processListView.forceActiveFocus(Qt.MouseFocusReason);
-                        root.keyboardNavigationActive = true;
-                        root.selectedIndex = index;
-                        root.toggleExpand();
+                        onActionRequested: action => root.requestAction(index, action)
+                        onContextMenuRequested: (mouseX, mouseY) => {
+                            if (!root.contextMenu)
+                                return;
+                            root.selectedIndex = index;
+                            root.keyboardNavigationActive = true;
+                            root.contextMenu.processData = modelData;
+                            root.contextMenu.parentFocusItem = processListView;
+                            const pos = mapToItem(root.contextMenu.parent, mouseX, mouseY);
+                            root.contextMenu.show(pos.x, pos.y, false);
+                        }
                     }
-                    onActionRequested: action => root.requestAction(index, action)
-                    onContextMenuRequested: (mouseX, mouseY) => {
-                        if (!root.contextMenu)
-                            return;
-                        root.selectedIndex = index;
-                        root.keyboardNavigationActive = true;
-                        root.contextMenu.processData = modelData;
-                        root.contextMenu.parentFocusItem = processListView;
-                        const pos = mapToItem(root.contextMenu.parent, mouseX, mouseY);
-                        root.contextMenu.show(pos.x, pos.y, false);
+
+                    StyledText {
+                        anchors.centerIn: parent
+                        text: I18n.tr("No matching processes", "empty state in process list")
+                        color: Theme.onSurfaceVariant
+                        visible: processListView.count === 0 && !listSpinner.visible
                     }
-                }
 
-                StyledText {
-                    anchors.centerIn: parent
-                    text: I18n.tr("No matching processes", "empty state in process list")
-                    color: Theme.onSurfaceVariant
-                    visible: processListView.count === 0 && !listSpinner.visible
-                }
-
-                DSpinner {
-                    id: listSpinner
-                    anchors.centerIn: parent
-                    size: Theme.iconSize
-                    visible: processListView.count === 0 && DgopService.allProcesses.length === 0
+                    DSpinner {
+                        id: listSpinner
+                        anchors.centerIn: parent
+                        size: Theme.iconSize
+                        visible: processListView.count === 0 && DgopService.allProcesses.length === 0
+                    }
                 }
             }
         }

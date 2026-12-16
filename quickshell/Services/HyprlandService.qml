@@ -113,8 +113,21 @@ Singleton {
         });
     }
 
+    // layersIn would tween the unlock curtain in while the desktop shows through it.
+    property bool lockCurtainAnimationExempt: false
+
+    function exemptLockCurtainFromAnimation() {
+        lockCurtainAnimationExempt = false;
+        if (!CompositorService.isHyprland)
+            return;
+        Proc.runCommand("hypr-lock-curtain-rule", ["hyprctl", "eval", 'hl.layer_rule({ match = { namespace = "^dms:lock-curtain$" }, no_anim = true })'], (output, exitCode) => {
+            lockCurtainAnimationExempt = exitCode === 0 && output.trim() === "ok";
+        });
+    }
+
     Component.onCompleted: {
         if (CompositorService.isHyprland) {
+            exemptLockCurtainFromAnimation();
             refreshFollowMouse();
             refreshWorkspaceRules();
             refreshLuaConfigStatus();
@@ -153,6 +166,7 @@ Singleton {
     Connections {
         target: CompositorService
         function onIsHyprlandChanged() {
+            exemptLockCurtainFromAnimation();
             if (CompositorService.isHyprland) {
                 refreshFollowMouse();
                 refreshLuaConfigStatus();
@@ -174,7 +188,7 @@ Singleton {
 
     function getOutputIdentifier(output, outputName) {
         if (output.explicitIdentifier)
-            return OutputModel.hyprlandProfileOutputIdentifier(output, outputName, !!liveMonitor(outputName));
+            return OutputModel.hyprlandProfileOutputIdentifier(output, outputName);
         return OutputModel.hyprlandIdentifier(output, outputName, SettingsData.displayNameMode);
     }
 
@@ -968,6 +982,8 @@ hl.layer_rule({
         lines.push(...luaTable("touchpad", touchpad));
         if (!s.hyprlandTabletEnabled && hyprSupports("input:tablet:enabled"))
             lines.push(...luaTable("tablet", ["enabled = false,"]));
+        if (s.touchscreenMapToOutput && hyprSupports("input:touchdevice:output"))
+            lines.push(...luaTable("touchdevice", [`output = ${luaString(s.touchscreenMapToOutput)},`]));
 
         // Unconfigured keyboard keeps the user's own kb_* keys and XKB_DEFAULT_LAYOUT
         const keyboardConfigured = s.keyboardKeymapFile || s.keyboardLayouts || s.keyboardVariants || s.keyboardModel || s.keyboardOptions || s.keyboardRepeatDelay > 0 || s.keyboardRepeatRate > 0 || s.keyboardNumlock;

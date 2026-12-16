@@ -10,10 +10,8 @@ import "../Common/WindowModel.js" as WindowModel
 Singleton {
     id: root
 
-    // Screencopy and ExtToplevelList only exist on dux-qt-base; upstream quickshell captures toplevels on Hyprland alone.
-    readonly property bool hasCapabilityProbe: typeof Screencopy !== "undefined"
-    readonly property bool capturesToplevels: hasCapabilityProbe ? Screencopy.canCaptureToplevels : CompositorService.isHyprland
-    readonly property bool capturesExtToplevels: hasCapabilityProbe && Screencopy.canCaptureExtToplevels
+    readonly property bool capturesToplevels: Screencopy.canCaptureToplevels
+    readonly property bool capturesExtToplevels: Screencopy.canCaptureExtToplevels
     readonly property bool available: capturesToplevels || capturesExtToplevels
 
     function captureSource(window) {

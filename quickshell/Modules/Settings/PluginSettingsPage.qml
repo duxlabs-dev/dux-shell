@@ -20,6 +20,10 @@ FocusScope {
     readonly property bool isLoaded: PluginService.loadedPlugins[pluginId] !== undefined
     readonly property bool isDesktopPlugin: pluginData?.type === "desktop"
     readonly property bool hasSettings: !!pluginData?.settings && !isDesktopPlugin
+    readonly property bool hasCustomSettings: {
+        void SettingsData.pluginSettings;
+        return SettingsData.hasPluginSettings(pluginId);
+    }
     readonly property bool isSystemPlugin: pluginData?.source === "system"
     readonly property string pluginName: pluginData?.name || pluginId
     readonly property string pluginRepo: DMSService.installedPlugins.find(entry => entry.id === pluginId)?.repo ?? ""
@@ -60,7 +64,7 @@ FocusScope {
         }
 
         function onPluginDataChanged(changedId) {
-            if (changedId !== root.pluginId || !root.isLoaded)
+            if (changedId !== root.pluginId || !root.isLoaded || root.isReloading)
                 return;
             const plugin = PluginService.availablePlugins[changedId];
             const isLauncher = plugin?.type === "launcher" || (plugin?.capabilities?.includes("launcher") ?? false);
@@ -93,6 +97,29 @@ FocusScope {
             return;
         actionError = I18n.tr("Failed to reload plugin: %1", "plugin error message, %1 is the plugin name").arg(pluginName);
         isReloading = false;
+    }
+
+    function requestResetSettings() {
+        operationConfirm.showWithOptions({
+            title: I18n.tr("Reset to default"),
+            message: I18n.tr("Reset all settings for %1 to their default values?", "plugin settings reset confirmation, %1 is the plugin name").arg(pluginName),
+            confirmText: I18n.tr("Reset"),
+            danger: true,
+            onConfirm: () => resetSettings()
+        });
+    }
+
+    function resetSettings() {
+        if (operationPending)
+            return;
+        actionError = "";
+        if (isLoaded)
+            isReloading = true;
+        if (!PluginService.resetPluginData(pluginId)) {
+            actionError = I18n.tr("Failed to reload plugin: %1", "plugin error message, %1 is the plugin name").arg(pluginName);
+            isReloading = false;
+            return;
+        }
     }
 
     function requestUpdate() {
@@ -299,6 +326,15 @@ FocusScope {
                     visible: root.isLoaded
                     enabled: !root.isReloading && !root.operationPending
                     onClicked: root.reload()
+                }
+
+                SettingsRow {
+                    iconName: "restart_alt"
+                    title: I18n.tr("Reset to default")
+                    clickable: true
+                    visible: root.hasSettings
+                    enabled: !root.operationPending && !root.isReloading && root.hasCustomSettings
+                    onClicked: root.requestResetSettings()
                 }
 
                 SettingsRow {

@@ -30,6 +30,22 @@ function controlCenterEditLayout(v) {
     return v === "docked" || v === "sheet" ? v : undefined;
 }
 
+function oneOf(values) {
+    return v => values.indexOf(v) >= 0 ? v : undefined;
+}
+
+// An unknown value loads as the first, the default, instead of keeping whatever was loaded before
+function oneOfOrFirst(values) {
+    return v => values.indexOf(v) >= 0 ? v : values[0];
+}
+
+var BATTERY_COLORS = ["primary", "theme", "lowcharging", "level"];
+var BATTERY_POPOUT_STYLES = ["line", "ring", "card"];
+var BATTERY_POPOUT_POWER_STYLES = ["circle", "segments"];
+var SETTINGS_WINDOW_LAYOUTS = ["integrated", "handle", "hidden"];
+var SETTINGS_WINDOW_SIDEBAR_TONES = ["one", "two"];
+var DARK_SURFACE_STYLES = ["standard", "black"];
+
 var LOCAL_SPEC = {
     dockConfigs: {
         def: [DockConfig.create("dock", "Dock")]
@@ -61,6 +77,10 @@ var LOCAL_SPEC = {
         def: "2021",
         onChange: "regenSystemThemes"
     },
+    matugenSurfaceTint: {
+        def: "default",
+        onChange: "regenSystemThemes"
+    },
     runUserMatugenTemplates: {
         def: true,
         onChange: "regenSystemThemes"
@@ -81,6 +101,18 @@ var LOCAL_SPEC = {
     },
     floatingWindowTitleBars: {
         def: true
+    },
+    settingsWindowLayout: {
+        def: SETTINGS_WINDOW_LAYOUTS[0],
+        coerce: oneOfOrFirst(SETTINGS_WINDOW_LAYOUTS)
+    },
+    settingsWindowSidebarTone: {
+        def: SETTINGS_WINDOW_SIDEBAR_TONES[0],
+        coerce: oneOfOrFirst(SETTINGS_WINDOW_SIDEBAR_TONES)
+    },
+    darkSurfaceStyle: {
+        def: DARK_SURFACE_STYLES[0],
+        coerce: oneOfOrFirst(DARK_SURFACE_STYLES)
     },
     floatingWindowTransparency: {
         def: 1.0,
@@ -133,6 +165,18 @@ var LOCAL_SPEC = {
     widgetColorMode: {
         def: "default"
     },
+    widgetIconColor: {
+        def: "default"
+    },
+    widgetIconCustomColor: {
+        def: "#6750A4"
+    },
+    widgetActiveColor: {
+        def: "primary"
+    },
+    widgetActiveCustomColor: {
+        def: "#6750A4"
+    },
     controlCenterTileColorMode: {
         def: "primary"
     },
@@ -152,6 +196,10 @@ var LOCAL_SPEC = {
     },
     niriLayoutBorderSize: {
         def: -1,
+        onChange: "updateCompositorLayout"
+    },
+    niriLayoutTransparentBackdrop: {
+        def: false,
         onChange: "updateCompositorLayout"
     },
     compositorAnimationPreset: {
@@ -383,6 +431,22 @@ var LOCAL_SPEC = {
         def: -1,
         onChange: "updateCompositorInput"
     },
+    niriFocusFollowsMouseOutputsOnly: {
+        def: false,
+        onChange: "updateCompositorInput"
+    },
+    niriTabletMapToFocusedWindow: {
+        def: false,
+        onChange: "updateCompositorInput"
+    },
+    niriTabletMapToOutput: {
+        def: "",
+        onChange: "updateCompositorInput"
+    },
+    niriTabletLeftHanded: {
+        def: false,
+        onChange: "updateCompositorInput"
+    },
     hyprlandSwallowFocusClick: {
         def: false,
         onChange: "updateCompositorInput"
@@ -469,6 +533,10 @@ var LOCAL_SPEC = {
     },
     touchpadTapToClick: {
         def: true,
+        onChange: "updateCompositorInput"
+    },
+    touchscreenMapToOutput: {
+        def: "",
         onChange: "updateCompositorInput"
     },
     keyboardLayouts: {
@@ -608,15 +676,6 @@ var LOCAL_SPEC = {
     sectionDividerOpacity: {
         def: 0.1,
         coerce: Util.percentToUnit
-    },
-    focusRingEnabled: {
-        def: true
-    },
-    focusRingWidth: {
-        def: 1.5
-    },
-    focusRingColor: {
-        def: "primary"
     },
     blurredWallpaperLayer: {
         def: false
@@ -779,6 +838,9 @@ var LOCAL_SPEC = {
     workspaceNameIcons: {
         def: {}
     },
+    firewallInterfaceNames: {
+        def: {}
+    },
     scrollTitleEnabled: {
         def: true
     },
@@ -883,6 +945,15 @@ var LOCAL_SPEC = {
     browserPickerViewMode: {
         def: "grid"
     },
+    configProfilePickerView: {
+        def: "carousel"
+    },
+    configProfileSwitchTransition: {
+        def: "wallpaper"
+    },
+    configProfileSwitchDuration: {
+        def: 1000
+    },
     appPickerViewMode: {
         def: "grid"
     },
@@ -915,6 +986,9 @@ var LOCAL_SPEC = {
         def: {}
     },
     appDrawerSectionViewModes: {
+        def: {}
+    },
+    launcherSectionSettings: {
         def: {}
     },
     niriOverviewOverlayEnabled: {
@@ -1007,6 +1081,10 @@ var LOCAL_SPEC = {
                 enabled: false
             },
             {
+                id: "profiles",
+                enabled: false
+            },
+            {
                 id: "settings",
                 enabled: false
             }
@@ -1017,27 +1095,37 @@ var LOCAL_SPEC = {
             {
                 id: "clock",
                 w: 2,
-                h: 1
+                h: 1,
+                col: 0,
+                row: 0
             },
             {
                 id: "weather",
                 w: 1,
-                h: 1
+                h: 1,
+                col: 2,
+                row: 0
             },
             {
                 id: "notifications",
                 w: 3,
-                h: 5
+                h: 5,
+                col: 3,
+                row: 0
             },
             {
                 id: "calendar",
                 w: 3,
-                h: 3
+                h: 3,
+                col: 0,
+                row: 1
             },
             {
                 id: "media",
                 w: 3,
-                h: 1
+                h: 1,
+                col: 0,
+                row: 4
             }
         ]
     },
@@ -1052,6 +1140,42 @@ var LOCAL_SPEC = {
     },
     wellbeingAppLimits: {
         def: {}
+    },
+    wellbeingBreaksEnabled: {
+        def: false
+    },
+    wellbeingBreakInterval: {
+        def: 20
+    },
+    wellbeingBreakDuration: {
+        def: 20
+    },
+    wellbeingBreaksBeforeLong: {
+        def: 3
+    },
+    wellbeingLongBreakDuration: {
+        def: 5
+    },
+    wellbeingBreakWarning: {
+        def: 5
+    },
+    wellbeingBreakSuppressFullscreen: {
+        def: true
+    },
+    wellbeingBreakSuppressMeetings: {
+        def: true
+    },
+    wellbeingBreakPauseMedia: {
+        def: false
+    },
+    wellbeingBreakSound: {
+        def: true
+    },
+    wellbeingBreakAllowSnooze: {
+        def: true
+    },
+    wellbeingBreakAllowSkip: {
+        def: true
     },
     networkPreference: {
         def: "auto"
@@ -1073,15 +1197,19 @@ var LOCAL_SPEC = {
         onChange: "applyStoredIconTheme"
     },
     iconAppStyle: {
-        def: "themed",
+        def: "color",
         onChange: "applyStoredIconTheme"
     },
     iconShape: {
         def: "squircle",
         onChange: "applyStoredIconTheme"
     },
-    iconGradient: {
-        def: false,
+    iconFinish: {
+        def: "highlight",
+        onChange: "applyStoredIconTheme"
+    },
+    iconFinishStrength: {
+        def: -1,
         onChange: "applyStoredIconTheme"
     },
     iconTileColor: {
@@ -1089,19 +1217,11 @@ var LOCAL_SPEC = {
         onChange: "applyStoredIconTheme"
     },
     iconColorSource: {
-        def: "common",
+        def: "score",
         onChange: "applyStoredIconTheme"
     },
     iconTileStyle: {
         def: "tonal",
-        onChange: "applyStoredIconTheme"
-    },
-    iconTileTone: {
-        def: -1,
-        onChange: "applyStoredIconTheme"
-    },
-    iconOwnTone: {
-        def: -1,
         onChange: "applyStoredIconTheme"
     },
     iconFileStyle: {
@@ -1267,6 +1387,14 @@ var LOCAL_SPEC = {
     batteryLowThreshold: {
         def: 20
     },
+    batteryPopoutStyle: {
+        def: "line",
+        coerce: oneOf(BATTERY_POPOUT_STYLES)
+    },
+    batteryPopoutPowerStyle: {
+        def: "circle",
+        coerce: oneOf(BATTERY_POPOUT_POWER_STYLES)
+    },
     batteryNotifyLow: {
         def: false
     },
@@ -1378,8 +1506,22 @@ var LOCAL_SPEC = {
     matugenTemplateVencord: {
         def: true
     },
+    matugenTemplateEquicord: {
+        def: true
+    },
+    matugenTemplateBetterDiscord: {
+        def: true
+    },
     matugenTemplateEquibop: {
         def: true
+    },
+    matugenChromiumPolicy: {
+        def: false,
+        onChange: "regenSystemThemes"
+    },
+    matugenBrowserProfiles: {
+        def: false,
+        onChange: "regenSystemThemes"
     },
     matugenTemplateGhostty: {
         def: true
@@ -1505,6 +1647,18 @@ var LOCAL_SPEC = {
     lockScreenInactiveColor: {
         def: "#000000"
     },
+    lockScreenBlurInactiveBackground: {
+        def: false
+    },
+    lockScreenBlurStrength: {
+        def: 80
+    },
+    lockScreenScrimOpacity: {
+        def: 40
+    },
+    lockScreenAnimations: {
+        def: true
+    },
     lockScreenVideoEnabled: {
         def: false
     },
@@ -1571,6 +1725,10 @@ var LOCAL_SPEC = {
     notificationDndWhileScreenSharing: {
         def: true
     },
+    notificationHideFromScreenShare: {
+        def: true,
+        onChange: "updateCompositorLayout"
+    },
     notificationFocusedMonitor: {
         def: false
     },
@@ -1591,6 +1749,9 @@ var LOCAL_SPEC = {
     },
     osdMediaPlaybackEnabled: {
         def: false
+    },
+    osdBreakReminderEnabled: {
+        def: true
     },
     osdBrightnessEnabled: {
         def: true
@@ -1618,6 +1779,9 @@ var LOCAL_SPEC = {
     },
     osdInputMethodEnabled: {
         def: true
+    },
+    hideFcitx5TrayIcon: {
+        def: false
     },
     osdTouchpadEnabled: {
         def: true
@@ -1689,6 +1853,9 @@ var LOCAL_SPEC = {
     updaterIncludeFlatpak: {
         def: true
     },
+    updaterIncludeHomebrew: {
+        def: true
+    },
     updaterAllowAUR: {
         def: true
     },
@@ -1708,9 +1875,6 @@ var LOCAL_SPEC = {
         def: {}
     },
     displayProfiles: {
-        def: {}
-    },
-    displayPreviousRefreshModes: {
         def: {}
     },
     displayProfileAutoSelect: {
@@ -1736,7 +1900,23 @@ var LOCAL_SPEC = {
                 showOnLastDisplay: true,
                 leftWidgets: ["launcherButton", "workspaceSwitcher", "focusedWindow"],
                 centerWidgets: ["music", "clock", "weather"],
-                rightWidgets: ["systemTray", "clipboard", "cpuUsage", "memUsage", "notificationButton", "battery", "controlCenterButton"],
+                rightWidgets: ["systemTray", "clipboard",
+                    {
+                        id: "sysmon",
+                        enabled: true,
+                        metrics: [
+                            {
+                                device: "cpu",
+                                vals: ["usage"]
+                            },
+                            {
+                                device: "memory",
+                                vals: ["used"]
+                            }
+                        ],
+                        separator: "separate"
+                    },
+                    "notificationButton", "battery", "controlCenterButton"],
                 spacing: 4,
                 innerPadding: 2,
                 barInsetPadding: -1,
@@ -1757,7 +1937,7 @@ var LOCAL_SPEC = {
                 maximizeWidgetIcons: false,
                 maximizeWidgetText: false,
                 widgetPadding: 8,
-                batteryColorMode: "theme",
+                batteryColorMode: "lowcharging",
                 gothCornersEnabled: false,
                 gothCornerRadiusOverride: false,
                 gothCornerRadiusValue: 12,
@@ -1786,6 +1966,9 @@ var LOCAL_SPEC = {
                 scrollEnabled: true,
                 scrollXBehavior: "focusWindow",
                 scrollYBehavior: "workspace",
+                scrollBrightnessStep: 5,
+                scrollExtendToEdge: true,
+                avoidNotch: true,
                 middleClickAction: "none",
                 rightClickAction: "edit-widgets",
                 clickActionFollowMouse: false,

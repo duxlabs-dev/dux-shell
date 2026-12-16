@@ -213,12 +213,14 @@ SettingsCard {
         visible: root.publicKey !== ""
         title: I18n.tr("Public key", "WireGuard key field")
         subtitle: root.publicKey
+        clickable: true
+        onClicked: root.copyPublicKey()
 
-        DActionButton {
-            buttonSize: Theme.iconButtonSize
-            iconName: "content_copy"
-            tooltipText: I18n.tr("Copy")
-            onClicked: root.copyPublicKey()
+        DIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            name: "content_copy"
+            size: Theme.iconSize
+            color: Theme.surfaceVariantText
         }
     }
 

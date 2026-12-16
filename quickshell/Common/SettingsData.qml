@@ -25,7 +25,8 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 47
+    readonly property int settingsConfigVersion: 51
+    property var _pendingRefreshModesMigration: null
 
     enum Position {
         Top,
@@ -180,11 +181,15 @@ Singleton {
     property real matugenContrast: Spec.SPEC.matugenContrast.def
     property string matugenSeedColor: Spec.SPEC.matugenSeedColor.def
     property string matugenSpec: Spec.SPEC.matugenSpec.def
+    property string matugenSurfaceTint: Spec.SPEC.matugenSurfaceTint.def
     property bool runUserMatugenTemplates: Spec.SPEC.runUserMatugenTemplates.def
     property string matugenTargetMonitor: Spec.SPEC.matugenTargetMonitor.def
     property real popupTransparency: Spec.SPEC.popupTransparency.def
     property bool floatingWindowSyncGlobal: Spec.SPEC.floatingWindowSyncGlobal.def
     property bool floatingWindowTitleBars: Spec.SPEC.floatingWindowTitleBars.def
+    property string settingsWindowLayout: Spec.SPEC.settingsWindowLayout.def
+    property string settingsWindowSidebarTone: Spec.SPEC.settingsWindowSidebarTone.def
+    property string darkSurfaceStyle: Spec.SPEC.darkSurfaceStyle.def
     property real floatingWindowTransparency: Spec.SPEC.floatingWindowTransparency.def
     property bool floatingWindowForegroundLayers: Spec.SPEC.floatingWindowForegroundLayers.def
     property real floatingWindowForegroundTransparency: Spec.SPEC.floatingWindowForegroundTransparency.def
@@ -203,6 +208,10 @@ Singleton {
     property string widgetBackgroundCustomColor: Spec.SPEC.widgetBackgroundCustomColor.def
     property real widgetBackgroundCustomStrength: Spec.SPEC.widgetBackgroundCustomStrength.def
     property string widgetColorMode: Spec.SPEC.widgetColorMode.def
+    property string widgetIconColor: Spec.SPEC.widgetIconColor.def
+    property string widgetIconCustomColor: Spec.SPEC.widgetIconCustomColor.def
+    property string widgetActiveColor: Spec.SPEC.widgetActiveColor.def
+    property string widgetActiveCustomColor: Spec.SPEC.widgetActiveCustomColor.def
     property string controlCenterTileColorMode: Spec.SPEC.controlCenterTileColorMode.def
     property string buttonColorMode: Spec.SPEC.buttonColorMode.def
     property int containerSaturation: Spec.SPEC.containerSaturation.def
@@ -216,6 +225,7 @@ Singleton {
     property int niriLayoutGapsOverride: Spec.SPEC.niriLayoutGapsOverride.def
     property int niriLayoutRadiusOverride: Spec.SPEC.niriLayoutRadiusOverride.def
     property int niriLayoutBorderSize: Spec.SPEC.niriLayoutBorderSize.def
+    property bool niriLayoutTransparentBackdrop: Spec.SPEC.niriLayoutTransparentBackdrop.def
     property string compositorAnimationPreset: Spec.SPEC.compositorAnimationPreset.def
     property real compositorAnimationSlowdown: Spec.SPEC.compositorAnimationSlowdown.def
     property var compositorAnimationOverrides: Spec.SPEC.compositorAnimationOverrides.def
@@ -273,6 +283,10 @@ Singleton {
     property int mangoLayoutRadiusOverride: Spec.SPEC.mangoLayoutRadiusOverride.def
     property int mangoLayoutBorderSize: Spec.SPEC.mangoLayoutBorderSize.def
     property int focusFollowsMouse: Spec.SPEC.focusFollowsMouse.def
+    property bool niriFocusFollowsMouseOutputsOnly: Spec.SPEC.niriFocusFollowsMouseOutputsOnly.def
+    property bool niriTabletMapToFocusedWindow: Spec.SPEC.niriTabletMapToFocusedWindow.def
+    property string niriTabletMapToOutput: Spec.SPEC.niriTabletMapToOutput.def
+    property bool niriTabletLeftHanded: Spec.SPEC.niriTabletLeftHanded.def
     property bool hyprlandSwallowFocusClick: Spec.SPEC.hyprlandSwallowFocusClick.def
     property bool hyprlandTabletEnabled: Spec.SPEC.hyprlandTabletEnabled.def
     property string mouseAccelProfile: Spec.SPEC.mouseAccelProfile.def
@@ -295,6 +309,7 @@ Singleton {
     property string touchpadScrollMethod: Spec.SPEC.touchpadScrollMethod.def
     property bool touchpadTapAndDrag: Spec.SPEC.touchpadTapAndDrag.def
     property bool touchpadTapToClick: Spec.SPEC.touchpadTapToClick.def
+    property string touchscreenMapToOutput: Spec.SPEC.touchscreenMapToOutput.def
 
     property string keyboardLayouts: Spec.SPEC.keyboardLayouts.def
     property string keyboardVariants: Spec.SPEC.keyboardVariants.def
@@ -477,6 +492,7 @@ Singleton {
     property var controlCenterWidgets: Spec.SPEC.controlCenterWidgets.def
 
     property var workspaceNameIcons: Spec.SPEC.workspaceNameIcons.def
+    property var firewallInterfaceNames: Spec.SPEC.firewallInterfaceNames.def
     property bool scrollTitleEnabled: Spec.SPEC.scrollTitleEnabled.def
     property bool audioVisualizerEnabled: Spec.SPEC.audioVisualizerEnabled.def
     property int audioWheelScrollAmount: Spec.SPEC.audioWheelScrollAmount.def
@@ -494,6 +510,9 @@ Singleton {
     property bool greeterEnableU2f: Spec.SPEC.greeterEnableU2f.def
 
     property string browserPickerViewMode: Spec.SPEC.browserPickerViewMode.def
+    property string configProfilePickerView: Spec.SPEC.configProfilePickerView.def
+    property string configProfileSwitchTransition: Spec.SPEC.configProfileSwitchTransition.def
+    property int configProfileSwitchDuration: Spec.SPEC.configProfileSwitchDuration.def
     property string appPickerViewMode: Spec.SPEC.appPickerViewMode.def
     property bool sortAppsAlphabetically: Spec.SPEC.sortAppsAlphabetically.def
     property int appLauncherGridColumns: Spec.SPEC.appLauncherGridColumns.def
@@ -507,6 +526,8 @@ Singleton {
     onSpotlightSectionViewModesChanged: saveSettings()
     property var appDrawerSectionViewModes: Spec.SPEC.appDrawerSectionViewModes.def
     onAppDrawerSectionViewModesChanged: saveSettings()
+    property var launcherSectionSettings: Spec.SPEC.launcherSectionSettings.def
+    onLauncherSectionSettingsChanged: saveSettings()
     property bool niriOverviewOverlayEnabled: Spec.SPEC.niriOverviewOverlayEnabled.def
     property string niriOverviewLauncherStyle: Spec.SPEC.niriOverviewLauncherStyle.def
     property string dankLauncherV2Size: Spec.SPEC.dankLauncherV2Size.def
@@ -564,6 +585,10 @@ Singleton {
             "enabled": false
         },
         {
+            "id": "profiles",
+            "enabled": false
+        },
+        {
             "id": "settings",
             "enabled": false
         }
@@ -573,33 +598,6 @@ Singleton {
     property var dashTabs: Spec.SPEC.dashTabs.def
     onDashTabsChanged: saveSettings()
 
-    readonly property var _dashCardsDefault: [
-        {
-            "id": "clock",
-            "w": 2,
-            "h": 1
-        },
-        {
-            "id": "weather",
-            "w": 1,
-            "h": 1
-        },
-        {
-            "id": "notifications",
-            "w": 3,
-            "h": 5
-        },
-        {
-            "id": "calendar",
-            "w": 3,
-            "h": 3
-        },
-        {
-            "id": "media",
-            "w": 3,
-            "h": 1
-        }
-    ]
     property var dashCards: Spec.SPEC.dashCards.def
     onDashCardsChanged: saveSettings()
     property var dashOptions: Spec.SPEC.dashOptions.def
@@ -607,6 +605,18 @@ Singleton {
     property bool wellbeingEnabled: Spec.SPEC.wellbeingEnabled.def
     property int wellbeingDailyLimit: Spec.SPEC.wellbeingDailyLimit.def
     property var wellbeingAppLimits: Spec.SPEC.wellbeingAppLimits.def
+    property bool wellbeingBreaksEnabled: Spec.SPEC.wellbeingBreaksEnabled.def
+    property int wellbeingBreakInterval: Spec.SPEC.wellbeingBreakInterval.def
+    property int wellbeingBreakDuration: Spec.SPEC.wellbeingBreakDuration.def
+    property int wellbeingBreaksBeforeLong: Spec.SPEC.wellbeingBreaksBeforeLong.def
+    property int wellbeingLongBreakDuration: Spec.SPEC.wellbeingLongBreakDuration.def
+    property int wellbeingBreakWarning: Spec.SPEC.wellbeingBreakWarning.def
+    property bool wellbeingBreakSuppressFullscreen: Spec.SPEC.wellbeingBreakSuppressFullscreen.def
+    property bool wellbeingBreakSuppressMeetings: Spec.SPEC.wellbeingBreakSuppressMeetings.def
+    property bool wellbeingBreakPauseMedia: Spec.SPEC.wellbeingBreakPauseMedia.def
+    property bool wellbeingBreakSound: Spec.SPEC.wellbeingBreakSound.def
+    property bool wellbeingBreakAllowSnooze: Spec.SPEC.wellbeingBreakAllowSnooze.def
+    property bool wellbeingBreakAllowSkip: Spec.SPEC.wellbeingBreakAllowSkip.def
 
     function getDashTabs() {
         const stored = Array.isArray(dashTabs) ? dashTabs : [];
@@ -636,13 +646,20 @@ Singleton {
     function setDashTabOrder(ids) {
         const current = getDashTabs();
         const ordered = [];
+        const seen = {};
         for (var i = 0; i < ids.length; i++) {
-            const existing = current.find(t => t.id === ids[i]);
-            if (existing)
-                ordered.push(existing);
+            const id = ids[i];
+            if (typeof id !== "string" || id === "" || seen[id])
+                continue;
+            seen[id] = true;
+            const existing = current.find(t => t.id === id);
+            ordered.push(existing ?? {
+                "id": id,
+                "enabled": true
+            });
         }
         for (var j = 0; j < current.length; j++) {
-            if (ids.indexOf(current[j].id) < 0)
+            if (!seen[current[j].id])
                 ordered.push(current[j]);
         }
         dashTabs = ordered;
@@ -669,11 +686,7 @@ Singleton {
     }
 
     function resetDashCards() {
-        dashCards = _dashCardsDefault.map(c => ({
-                    "id": c.id,
-                    "w": c.w,
-                    "h": c.h
-                }));
+        dashCards = SpecUtil.cloneDef(Spec.SPEC.dashCards.def);
         const options = Object.assign({}, dashOptions);
         delete options.overview;
         dashOptions = options;
@@ -687,20 +700,18 @@ Singleton {
     property bool iconFolderRecolor: Spec.SPEC.iconFolderRecolor.def
     property string iconAppStyle: Spec.SPEC.iconAppStyle.def
     property string iconShape: Spec.SPEC.iconShape.def
-    property bool iconGradient: Spec.SPEC.iconGradient.def
+    property string iconFinish: Spec.SPEC.iconFinish.def
+    property int iconFinishStrength: Spec.SPEC.iconFinishStrength.def
     property string iconTileColor: Spec.SPEC.iconTileColor.def
     property string iconColorSource: Spec.SPEC.iconColorSource.def
     property string iconTileStyle: Spec.SPEC.iconTileStyle.def
-    property int iconTileTone: Spec.SPEC.iconTileTone.def
-    property int iconOwnTone: Spec.SPEC.iconOwnTone.def
     property string iconFileStyle: Spec.SPEC.iconFileStyle.def
-    readonly property string iconStyle: IconFolders.style(iconAppStyle, iconShape, iconGradient, {
+    readonly property string iconStyle: IconFolders.style(iconAppStyle, iconShape, iconFinish, {
         "color": iconTileColor,
         "source": iconColorSource,
         "style": iconTileStyle,
-        "tone": iconTileTone,
-        "ownTone": iconOwnTone,
-        "files": iconFileStyle
+        "files": iconFileStyle,
+        "strength": iconFinishStrength
     })
     readonly property var iconStyleRunArgs: IconFolders.runArgs(iconTheme, iconStyle)
     readonly property string iconTheme: resolveIconTheme()
@@ -822,6 +833,8 @@ Singleton {
     property int batteryChargeLimitNotificationType: Spec.SPEC.batteryChargeLimitNotificationType.def
     property int batteryLowNotificationType: Spec.SPEC.batteryLowNotificationType.def
     property int batteryCriticalNotificationType: Spec.SPEC.batteryCriticalNotificationType.def
+    property string batteryPopoutStyle: Spec.SPEC.batteryPopoutStyle.def
+    property string batteryPopoutPowerStyle: Spec.SPEC.batteryPopoutPowerStyle.def
     property bool batteryAutoPowerSaver: Spec.SPEC.batteryAutoPowerSaver.def
     property bool lowerDisplayRefreshRateOnBattery: Spec.SPEC.lowerDisplayRefreshRateOnBattery.def
     property bool lockBeforeSuspend: Spec.SPEC.lockBeforeSuspend.def
@@ -857,7 +870,11 @@ Singleton {
     property bool matugenTemplateZenBrowser: Spec.SPEC.matugenTemplateZenBrowser.def
     property bool matugenTemplateVesktop: Spec.SPEC.matugenTemplateVesktop.def
     property bool matugenTemplateVencord: Spec.SPEC.matugenTemplateVencord.def
+    property bool matugenTemplateEquicord: Spec.SPEC.matugenTemplateEquicord.def
+    property bool matugenTemplateBetterDiscord: Spec.SPEC.matugenTemplateBetterDiscord.def
     property bool matugenTemplateEquibop: Spec.SPEC.matugenTemplateEquibop.def
+    property bool matugenChromiumPolicy: Spec.SPEC.matugenChromiumPolicy.def
+    property bool matugenBrowserProfiles: Spec.SPEC.matugenBrowserProfiles.def
     property bool matugenTemplateGhostty: Spec.SPEC.matugenTemplateGhostty.def
     property bool matugenTemplateKitty: Spec.SPEC.matugenTemplateKitty.def
     property bool matugenTemplateFoot: Spec.SPEC.matugenTemplateFoot.def
@@ -928,6 +945,10 @@ Singleton {
     property bool lockScreenSecurityKeyShortcutEnabled: Spec.SPEC.lockScreenSecurityKeyShortcutEnabled.def
     property bool greeterPamExternallyManaged: Spec.SPEC.greeterPamExternallyManaged.def
     property string lockScreenInactiveColor: Spec.SPEC.lockScreenInactiveColor.def
+    property bool lockScreenBlurInactiveBackground: Spec.SPEC.lockScreenBlurInactiveBackground.def
+    property int lockScreenBlurStrength: Spec.SPEC.lockScreenBlurStrength.def
+    property int lockScreenScrimOpacity: Spec.SPEC.lockScreenScrimOpacity.def
+    property bool lockScreenAnimations: Spec.SPEC.lockScreenAnimations.def
     property bool lockScreenVideoEnabled: Spec.SPEC.lockScreenVideoEnabled.def
     property string lockScreenVideoPath: Spec.SPEC.lockScreenVideoPath.def
     property bool lockScreenVideoCycling: Spec.SPEC.lockScreenVideoCycling.def
@@ -954,6 +975,7 @@ Singleton {
     property var notificationRules: Spec.SPEC.notificationRules.def
     property bool notificationDndAllowCritical: Spec.SPEC.notificationDndAllowCritical.def
     property bool notificationDndWhileScreenSharing: Spec.SPEC.notificationDndWhileScreenSharing.def
+    property bool notificationHideFromScreenShare: Spec.SPEC.notificationHideFromScreenShare.def
     property bool notificationFocusedMonitor: Spec.SPEC.notificationFocusedMonitor.def
     readonly property var islandBarConfigs: {
         barConfigs;
@@ -1056,6 +1078,10 @@ Singleton {
             return islandSetting(bc, "islandRouteDash");
         }
         return islandDefaultsFor(bc)[key];
+    }
+
+    function islandPillsFloat(bc) {
+        return bc?.island === true && !islandSetting(bc, "islandSatelliteBackground");
     }
 
     function islandSatelliteTransparency(bc) {
@@ -1251,6 +1277,7 @@ Singleton {
     property bool osdVolumeEnabled: Spec.SPEC.osdVolumeEnabled.def
     property bool osdMediaVolumeEnabled: Spec.SPEC.osdMediaVolumeEnabled.def
     property bool osdMediaPlaybackEnabled: Spec.SPEC.osdMediaPlaybackEnabled.def
+    property bool osdBreakReminderEnabled: Spec.SPEC.osdBreakReminderEnabled.def
     property bool osdBrightnessEnabled: Spec.SPEC.osdBrightnessEnabled.def
     property bool osdIdleInhibitorEnabled: Spec.SPEC.osdIdleInhibitorEnabled.def
     property bool osdDoNotDisturbEnabled: Spec.SPEC.osdDoNotDisturbEnabled.def
@@ -1260,6 +1287,7 @@ Singleton {
     property bool osdNumLockEnabled: Spec.SPEC.osdNumLockEnabled.def
     property bool osdKeyboardLayoutEnabled: Spec.SPEC.osdKeyboardLayoutEnabled.def
     property bool osdInputMethodEnabled: Spec.SPEC.osdInputMethodEnabled.def
+    property bool hideFcitx5TrayIcon: Spec.SPEC.hideFcitx5TrayIcon.def
     property bool osdTouchpadEnabled: Spec.SPEC.osdTouchpadEnabled.def
     property bool osdAirplaneModeEnabled: Spec.SPEC.osdAirplaneModeEnabled.def
     property bool osdPowerProfileEnabled: Spec.SPEC.osdPowerProfileEnabled.def
@@ -1290,6 +1318,7 @@ Singleton {
     property bool updaterPauseOnBattery: Spec.SPEC.updaterPauseOnBattery.def
     property int updaterNotifyMinSeconds: Spec.SPEC.updaterNotifyMinSeconds.def
     property bool updaterIncludeFlatpak: Spec.SPEC.updaterIncludeFlatpak.def
+    property bool updaterIncludeHomebrew: Spec.SPEC.updaterIncludeHomebrew.def
     property bool updaterAllowAUR: Spec.SPEC.updaterAllowAUR.def
     property bool updaterReopenAfterUpgrade: Spec.SPEC.updaterReopenAfterUpgrade.def
     property bool updaterUpgradeInWindow: Spec.SPEC.updaterUpgradeInWindow.def
@@ -1303,7 +1332,6 @@ Singleton {
     property var screenPreferences: Spec.SPEC.screenPreferences.def
     property var showOnLastDisplay: Spec.SPEC.showOnLastDisplay.def
     property var displayProfiles: Spec.SPEC.displayProfiles.def
-    property var displayPreviousRefreshModes: Spec.SPEC.displayPreviousRefreshModes.def
     property bool displayProfileAutoSelect: Spec.SPEC.displayProfileAutoSelect.def
     property bool displayShowDisconnected: Spec.SPEC.displayShowDisconnected.def
     property bool displaySnapToEdge: Spec.SPEC.displaySnapToEdge.def
@@ -1781,7 +1809,7 @@ Singleton {
             const out = (output || "").trim();
             // A folder overlay was never the system theme, and it is about to be removed.
             const restored = IconFolders.baseName(out.startsWith("restore:") ? out.substring(8) : "");
-            const theme = restored || IconFolders.baseName(out);
+            const theme = restored || IconFolders.baseName(root._portalIconTheme() || out);
             if (theme)
                 root.systemDefaultIconTheme = theme;
             root.updateGtkIconTheme();
@@ -1805,17 +1833,37 @@ Singleton {
             return;
         if (!SessionData.lastAppliedIconTheme)
             return;
+        if (_portalIconTheme()) {
+            followSystemIconTheme(_portalIconTheme());
+            return;
+        }
         const script = GSettings.getCmd("org.gnome.desktop.interface", "icon-theme");
 
-        Proc.runCommand("iconThemeDriftCheck", ["sh", "-c", script], (output, exitCode) => {
-            const platform = (output || "").trim();
-            if (!platform)
-                return;
-            if (IconFolders.isOwn(platform, SessionData.lastAppliedIconTheme, [root.iconThemeDark, root.iconThemeLight]))
-                return;
-            root.setIconThemeUnmanaged();
-            ToastService.showWarning(I18n.tr("Icon theme changed outside DMS; switched to System Default", "shown when an external tool overrides the icon theme DMS applied"));
-        });
+        Proc.runCommand("iconThemeDriftCheck", ["sh", "-c", script], output => root.followSystemIconTheme((output || "").trim()));
+    }
+
+    // The theme the portal serves, "" when it serves none.
+    function _portalIconTheme() {
+        return typeof PortalService !== "undefined" ? PortalService.systemIconTheme : "";
+    }
+
+    // A theme set outside DMS takes over from the one DMS applied.
+    function _releaseDriftedIconTheme(platform) {
+        if (!platform || resolveIconTheme() === "System Default" || !SessionData.lastAppliedIconTheme)
+            return false;
+        if (IconFolders.isOwn(platform, SessionData.lastAppliedIconTheme, [iconThemeDark, iconThemeLight]))
+            return false;
+        setIconThemeUnmanaged();
+        ToastService.showWarning(I18n.tr("Icon theme changed outside DMS; switched to System Default", "shown when an external tool overrides the icon theme DMS applied"));
+        return true;
+    }
+
+    function followSystemIconTheme(platform) {
+        if (resolveIconTheme() !== "System Default" && !_releaseDriftedIconTheme(platform))
+            return;
+        const theme = IconFolders.baseName(platform);
+        if (theme)
+            systemDefaultIconTheme = theme;
     }
 
     Connections {
@@ -1889,7 +1937,7 @@ Singleton {
             return;
         }
         const applied = resolveAppliedIconTheme();
-        // The portal write in _writeGtkIconTheme lands before its script, so back up first.
+        // The platform theme is saved before _writeGtkIconTheme replaces it.
         const backup = IconFolders.backupScript(_shellQuote(_iconThemeBackup), GSettings.getCmd("org.gnome.desktop.interface", "icon-theme"), _shellQuote(picked));
         Proc.runCommand("backupIconTheme", ["sh", "-c", backup], () => root._writeGtkIconTheme(applied));
     }
@@ -1899,31 +1947,32 @@ Singleton {
             return;
         SessionData.lastAppliedIconTheme = gtkThemeName;
         SessionData.saveSettings();
-        if (typeof DMSService !== "undefined" && DMSService.apiVersion >= 3 && typeof PortalService !== "undefined") {
-            PortalService.setSystemIconTheme(gtkThemeName);
-        }
+        // The core is the one GSettings writer when it runs, so it can tell its echoes from outside changes.
+        const viaCore = typeof DMSService !== "undefined" && DMSService.apiVersion >= 3 && typeof PortalService !== "undefined" && PortalService.setSystemIconTheme(gtkThemeName);
 
         const configScript = `mkdir -p ${_configDir}/gtk-3.0 ${_configDir}/gtk-4.0
+        theme_name=${_shellQuote(gtkThemeName)}
+        sed_name=$(printf '%s' "$theme_name" | sed 's/[\\\\/&]/\\\\&/g')
 
         for config_dir in ${_configDir}/gtk-3.0 ${_configDir}/gtk-4.0; do
         settings_file="$config_dir/settings.ini"
         [ -f "$settings_file" ] && [ ! -w "$settings_file" ] && continue
         if [ -f "$settings_file" ]; then
         if grep -q "^gtk-icon-theme-name=" "$settings_file"; then
-        sed -i 's/^gtk-icon-theme-name=.*/gtk-icon-theme-name=${gtkThemeName}/' "$settings_file"
+        sed -i "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$sed_name/" "$settings_file"
         else
         if grep -q "\\[Settings\\]" "$settings_file"; then
-        sed -i '/\\[Settings\\]/a gtk-icon-theme-name=${gtkThemeName}' "$settings_file"
+        sed -i "/\\[Settings\\]/a gtk-icon-theme-name=$sed_name" "$settings_file"
         else
-        echo -e '\\n[Settings]\\ngtk-icon-theme-name=${gtkThemeName}' >> "$settings_file"
+        printf "\\n[Settings]\\ngtk-icon-theme-name=%s\\n" "$theme_name" >> "$settings_file"
         fi
         fi
         else
-        echo -e '[Settings]\\ngtk-icon-theme-name=${gtkThemeName}' > "$settings_file"
+        printf "[Settings]\\ngtk-icon-theme-name=%s\\n" "$theme_name" > "$settings_file"
         fi
         done
 
-        ${GSettings.setCmd("org.gnome.desktop.interface", "icon-theme", gtkThemeName)} || true`;
+        ${viaCore ? "" : GSettings.setCmd("org.gnome.desktop.interface", "icon-theme", gtkThemeName) + " || true"}`;
 
         Quickshell.execDetached(["sh", "-lc", configScript]);
     }
@@ -1987,6 +2036,7 @@ Singleton {
         if (who[key])
             return;
         AppUsageHistoryData.clear();
+        DmenuFrequencyData.clear();
         SessionData.clearLauncherHistory();
     }
 
@@ -2190,6 +2240,9 @@ Singleton {
             newerSettingsBackup.path = `${_configDir}/dms/settings.v${oldVersion}.json`;
             newerSettingsBackup.setText(JSON.stringify(obj, null, 2));
         }
+        _pendingRefreshModesMigration = null;
+        if (obj.displayPreviousRefreshModes && !RefreshRateService.migratePreviousRefreshModes(obj.displayPreviousRefreshModes))
+            _pendingRefreshModesMigration = obj.displayPreviousRefreshModes;
         const legacyPins = oldVersion < 13 ? Store.extractPins(obj) : null;
         const sessionPayload = oldVersion < 15 ? Store.extractSessionPayload(obj) : null;
         const cachePayload = oldVersion < 15 ? Store.extractCachePayload(obj) : null;
@@ -2318,7 +2371,11 @@ Singleton {
                 setKeys.add(key);
             }
         }
-        return Store.toJson(root, setKeys);
+        const settings = Store.toJson(root, setKeys);
+        // Keep the only durable copy if the state file could not be read or written.
+        if (_pendingRefreshModesMigration)
+            settings.displayPreviousRefreshModes = _pendingRefreshModesMigration;
+        return settings;
     }
     function getCurrentSettingsJson() {
         return JSON.stringify(_getCurrentSettings(), null, 2);
@@ -2455,8 +2512,7 @@ Singleton {
         return Store.toJson(root, new Set());
     }
 
-    // A key in scope but missing from values goes back to its default. Like a save, a default stays
-    // out of the files unless a file already holds that key.
+    // A scoped key missing from values resets to its default, which stays out of files that lack the key.
     function applyProfileSettings(values, scope) {
         if (_parseError || !_hasLoaded || _loading)
             return false;
@@ -2609,23 +2665,25 @@ Singleton {
         const iconPaths = dataDirs.map(d => d + "/icons").concat([homeDir + "/.icons"]);
         const pathsArg = iconPaths.join(" ");
 
+        const sampleDefault = _portalIconTheme() ? "" : `echo "SYSDEFAULT:$(${GSettings.getCmd("org.gnome.desktop.interface", "icon-theme")})"`;
         const script = `
-            echo "SYSDEFAULT:$(${GSettings.getCmd("org.gnome.desktop.interface", "icon-theme")})"
+            ${sampleDefault}
             {
                 for dir in ${pathsArg}; do
-                    [ -d "$dir" ] || continue
-                    for theme in "$dir"/*/; do
-                        [ -d "$theme" ] || continue
-                        basename "$theme"
-                    done
+                    [ -d "$dir" ] && set -- "$@" "$dir"/*/index.theme
                 done
+                # Cursor-only themes have no icon directories.
+                [ $# -gt 0 ] && grep -ls '^Directories[[:space:]]*=[[:space:]]*[^[:space:]]' "$@" | sed 's|/index.theme$||; s|.*/||'
                 ${IconFolders.shListSelf()}
             } | grep -v '^icons$' | grep -v '^default$' | grep -v '^hicolor$' | grep -v '^locolor$' | sort -u
         `;
 
         Proc.runCommand("detectIconThemes", ["sh", "-c", script], (output, exitCode) => {
             const found = IconFolders.parseThemeList(output);
-            if (found.systemDefault !== null)
+            const portal = root._portalIconTheme();
+            if (portal)
+                systemDefaultIconTheme = IconFolders.baseName(portal);
+            else if (found.systemDefault !== null)
                 systemDefaultIconTheme = found.systemDefault;
             availableIconThemes = found.themes;
         });
@@ -2710,6 +2768,24 @@ Singleton {
 
     function updateBarConfigs() {
         barConfigsChanged();
+        saveSettings();
+    }
+
+    function resolveSysmonGpus(gpus) {
+        if (!Store.hasPendingSysmonGpus(root))
+            return;
+        const bars = JSON.stringify(barConfigs);
+        const docks = JSON.stringify(dockConfigs);
+        const snapshot = {
+            barConfigs: JSON.parse(bars),
+            dockConfigs: JSON.parse(docks)
+        };
+        if (!Store.resolveSysmonGpus(snapshot, gpus))
+            return;
+        if (JSON.stringify(snapshot.barConfigs) !== bars)
+            barConfigs = snapshot.barConfigs;
+        if (JSON.stringify(snapshot.dockConfigs) !== docks)
+            dockConfigs = snapshot.dockConfigs;
         saveSettings();
     }
 
@@ -2879,9 +2955,11 @@ Singleton {
     }
 
     function barWidgetTransparency(config) {
-        if (config?.widgetFollowInterfaceStyle !== false)
-            return Theme.foregroundAlpha;
-        return config?.widgetTransparency ?? 1.0;
+        if (config?.widgetFollowInterfaceStyle === false)
+            return config?.widgetTransparency ?? 1.0;
+        if (islandPillsFloat(config))
+            return barTransparency(config);
+        return Theme.foregroundAlpha;
     }
 
     function barSurfaceColor(config) {
@@ -2923,13 +3001,6 @@ Singleton {
         switch (widgetId) {
         case "spacer":
             entry.size = 20;
-            break;
-        case "gpuTemp":
-            entry.selectedGpuIndex = 0;
-            entry.pciId = "";
-            break;
-        case "diskUsage":
-            entry.mountPath = "/";
             break;
         }
         const listKey = sectionId + "Widgets";
@@ -3148,7 +3219,6 @@ Singleton {
         return position >= 0 && (ShellLayout.forScreen(screen)?.bars.some(input => input.config.position === position) ?? false);
     }
 
-    // Check if a dock occupies the specified screen edge.
     function dockOccupiesSide(screen, side) {
         const config = dockConfigForScreenEdge(screen, side);
         return !!config?.enabled;
@@ -3355,6 +3425,7 @@ Singleton {
         case "launcher":
             return "islandRouteLauncher";
         case "home":
+        case "profiles":
             return "islandRouteDash";
         case "media":
             return "islandRouteMedia";
@@ -3600,7 +3671,7 @@ Singleton {
         updated.theme = themeName;
         cursorSettings = updated;
         saveSettings();
-        updateXResources();
+        cursorFilesWriteDebounce.restart();
         updateCompositorCursor();
     }
 
@@ -3611,13 +3682,11 @@ Singleton {
         updated.size = size;
         cursorSettings = updated;
         saveSettings();
-        updateXResources();
+        cursorFilesWriteDebounce.restart();
         updateCompositorCursor();
     }
 
-    // This solution for xwayland cursor themes is from the xwls discussion:
-    // https://github.com/Supreeeme/xwayland-satellite/issues/104
-    // no idea if this matters on other compositors but we also set XCURSOR stuff in the launcher
+    // XWayland cursor theme workaround from https://github.com/Supreeeme/xwayland-satellite/issues/104
     function updateCompositorCursor() {
         compositorCursorRefreshNeeded();
     }
@@ -3667,6 +3736,73 @@ Singleton {
         Quickshell.execDetached(["sh", "-c", script]);
     }
 
+    // XWayland GTK apps read the cursor from settings.ini, so a pick only reaches them through the GTK files.
+    function updateGtkCursor() {
+        const homeDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.HomeLocation));
+        const themeName = cursorSettings.theme === "System Default" ? systemDefaultCursorTheme : cursorSettings.theme;
+        const size = cursorSettings.size || 24;
+
+        if (!themeName)
+            return;
+
+        Quickshell.execDetached(["sh", "-c", _gtkCursorScript(), "sh", themeName, String(size), _configDir, homeDir]);
+    }
+
+    // settings.ini gains the entries; ~/.gtkrc-2.0 and xsettingsd change only where they already set a cursor.
+    function _gtkCursorScript() {
+        return `theme="$1"; size="$2"; config_dir="$3"; home_dir="$4"
+
+        replace_line() {
+            file="$1"; pattern="$2"; line="$3"
+            awk -v p="$pattern" -v l="$line" '$0 ~ p { if (!done) print l; done = 1; next } { print }' "$file" > "$file.dms-tmp.$$" && cat "$file.dms-tmp.$$" > "$file"
+            rm -f "$file.dms-tmp.$$"
+        }
+
+        set_ini() {
+            file="$1"; shift
+            if [ ! -f "$file" ]; then
+                mkdir -p "$(dirname "$file")" && printf '[Settings]\\n' > "$file"
+            fi
+            : > "$file.dms-add.$$"
+            for entry in "$@"; do
+                key="\${entry%%=*}"
+                if grep -q "^[[:space:]]*$key[[:space:]]*=" "$file"; then
+                    replace_line "$file" "^[[:space:]]*$key[[:space:]]*=" "$entry"
+                else
+                    printf '%s\\n' "$entry" >> "$file.dms-add.$$"
+                fi
+            done
+            if [ -s "$file.dms-add.$$" ]; then
+                if grep -q '^\\[Settings\\]' "$file"; then
+                    awk 'FNR == NR { add = add $0 "\\n"; next } { print } /^\\[Settings\\]/ && !done { printf "%s", add; done = 1 }' "$file.dms-add.$$" "$file" > "$file.dms-tmp.$$" && cat "$file.dms-tmp.$$" > "$file"
+                    rm -f "$file.dms-tmp.$$"
+                else
+                    { printf '\\n[Settings]\\n'; cat "$file.dms-add.$$"; } >> "$file"
+                fi
+            fi
+            rm -f "$file.dms-add.$$"
+        }
+
+        for settings_file in "$config_dir/gtk-3.0/settings.ini" "$config_dir/gtk-4.0/settings.ini"; do
+            [ -f "$settings_file" ] && [ ! -w "$settings_file" ] && continue
+            set_ini "$settings_file" "gtk-cursor-theme-name=$theme" "gtk-cursor-theme-size=$size"
+        done
+
+        gtkrc="$home_dir/.gtkrc-2.0"
+        if [ -f "$gtkrc" ] && [ -w "$gtkrc" ]; then
+            grep -q '^[[:space:]]*gtk-cursor-theme-name' "$gtkrc" && replace_line "$gtkrc" '^[[:space:]]*gtk-cursor-theme-name' "gtk-cursor-theme-name=\\"$theme\\""
+            grep -q '^[[:space:]]*gtk-cursor-theme-size' "$gtkrc" && replace_line "$gtkrc" '^[[:space:]]*gtk-cursor-theme-size' "gtk-cursor-theme-size=$size"
+        fi
+
+        xsettings="$config_dir/xsettingsd/xsettingsd.conf"
+        if [ -f "$xsettings" ] && [ -w "$xsettings" ] && grep -q '^[[:space:]]*Gtk/CursorTheme' "$xsettings"; then
+            grep -q '^[[:space:]]*Gtk/CursorThemeName' "$xsettings" && replace_line "$xsettings" '^[[:space:]]*Gtk/CursorThemeName' "Gtk/CursorThemeName \\"$theme\\""
+            grep -q '^[[:space:]]*Gtk/CursorThemeSize' "$xsettings" && replace_line "$xsettings" '^[[:space:]]*Gtk/CursorThemeSize' "Gtk/CursorThemeSize $size"
+            pkill -HUP -x xsettingsd 2>/dev/null
+        fi
+        exit 0`;
+    }
+
     function getCursorEnvironment() {
         const isSystemDefault = cursorSettings.theme === "System Default";
         const isDefaultSize = !cursorSettings.size || cursorSettings.size === 24;
@@ -3674,8 +3810,7 @@ Singleton {
         const size = String(cursorSettings.size || 24);
         const env = {};
 
-        // Started from systemd the shell inherits no XCURSOR_SIZE from the compositor
-        // XWayland children would size their cursor from the display instead
+        // Started from systemd there is no inherited XCURSOR_SIZE, so XWayland children would size from the display.
         if (!isDefaultSize || !Quickshell.env("XCURSOR_SIZE")) {
             env["XCURSOR_SIZE"] = size;
             env["HYPRCURSOR_SIZE"] = size;
@@ -3874,21 +4009,12 @@ Singleton {
         return rule.bypassDnd === true;
     }
 
-    // Timed mute rules carry an expiresAt timestamp (ms since epoch); 0 or
-    // absent means the mute never expires. Only the mute lapses: a DND bypass
-    // or urgency on the same rule stays in force, and
-    // pruneExpiredNotificationRules() clears the lapsed mute from the
-    // persisted rule. nowMs is optional (defaults to the current time);
-    // reactive callers pass NotificationService.notificationRuleNowMs so
-    // their bindings refresh as rules expire instead of freezing on a stale
-    // Date.now().
+    // Only the mute lapses; reactive callers pass NotificationService.notificationRuleNowMs or bindings freeze on Date.now().
     function isNotificationRuleExpired(rule, nowMs) {
         return RuleExpiry.isRuleExpired(rule, nowMs);
     }
 
-    // True while any rule carries an expiry timestamp. Gates the expiry
-    // clock and sweeper in NotificationService so they only run when a
-    // timed rule can actually expire.
+    // Gates NotificationService's expiry clock and sweeper so they only run while a timed rule exists.
     readonly property bool hasTimedNotificationRules: RuleExpiry.hasTimedRule(notificationRules)
 
     function _appRuleIndex(rules, appName, desktopEntry, predicate) {
@@ -3943,8 +4069,7 @@ Singleton {
     }
 
     function addMuteRuleForApp(appName, desktopEntry, expiresAt) {
-        // Re-muting edits the app's existing no-action or mute rule (including an
-        // expired one not yet swept) so duplicates never accumulate.
+        // Re-muting edits the existing no-action or mute rule, even an unswept expired one, so duplicates never pile up.
         const changes = {
             action: "mute",
             expiresAt: expiresAt || 0
@@ -3957,18 +4082,14 @@ Singleton {
         return _appRuleIndex(notificationRules || [], appName, desktopEntry, rule => rule.enabled !== false && _isMuteRule(rule) && !isNotificationRuleExpired(rule, nowMs)) !== -1;
     }
 
-    // ExpiresAt of the active mute rule for an app (ms since epoch),
-    // or 0 when the app is not muted or the mute is permanent.
+    // 0 when the app is not muted or the mute is permanent.
     function muteExpiresAt(appName, desktopEntry, nowMs) {
         const rules = notificationRules || [];
         const index = _appRuleIndex(rules, appName, desktopEntry, rule => rule.enabled !== false && _isMuteRule(rule) && !isNotificationRuleExpired(rule, nowMs));
         return index === -1 ? 0 : (rules[index].expiresAt || 0);
     }
 
-    // Clears lapsed timed mutes from the persisted list so the settings UI
-    // stays truthful. Only the mute goes; the rule is dropped once nothing
-    // else is left on it. The idle sweep must stay cheap, so nothing is
-    // copied unless a rule actually expired.
+    // Only the lapsed mute goes, and nothing is copied unless a rule expired, so the idle sweep stays cheap.
     function pruneExpiredNotificationRules() {
         const rules = notificationRules || [];
         if (!rules.some(rule => isNotificationRuleExpired(rule)))
@@ -4153,24 +4274,37 @@ Singleton {
         return settings ? JSON.parse(JSON.stringify(settings)) : {};
     }
 
+    function hasPluginSettings(pluginId) {
+        const settings = pluginSettings[pluginId];
+        if (!settings)
+            return false;
+        return Object.keys(settings).some(key => key !== "enabled" && key !== "variants");
+    }
+
+    function clearPluginSettings(pluginId) {
+        if (!hasPluginSettings(pluginId))
+            return false;
+        const updated = JSON.parse(JSON.stringify(pluginSettings));
+        const kept = {};
+        for (const key of ["enabled", "variants"]) {
+            if (key in updated[pluginId])
+                kept[key] = updated[pluginId][key];
+        }
+        if (Object.keys(kept).length > 0)
+            updated[pluginId] = kept;
+        else
+            delete updated[pluginId];
+        pluginSettings = updated;
+        savePluginSettings();
+        return true;
+    }
+
     function removeDisplayProfile(compositor, profileId) {
         if (!displayProfiles[compositor] || !displayProfiles[compositor][profileId])
             return;
         const updated = JSON.parse(JSON.stringify(displayProfiles));
         delete updated[compositor][profileId];
         displayProfiles = updated;
-        saveSettings();
-    }
-
-    function setDisplayPreviousRefreshModes(compositor, modes) {
-        if (JSON.stringify(displayPreviousRefreshModes[compositor] || {}) === JSON.stringify(modes || {}))
-            return;
-        const updated = JSON.parse(JSON.stringify(displayPreviousRefreshModes));
-        if (Object.keys(modes || {}).length > 0)
-            updated[compositor] = modes;
-        else
-            delete updated[compositor];
-        displayPreviousRefreshModes = updated;
         saveSettings();
     }
 
@@ -4577,6 +4711,17 @@ Singleton {
 
         interval: 3000
         onTriggered: root._rebuildIcons()
+    }
+
+    // The size slider emits a change per step while dragging, one write of the cursor files per settled value
+    Timer {
+        id: cursorFilesWriteDebounce
+        interval: Timing.debounceSlow
+        repeat: false
+        onTriggered: {
+            root.updateXResources();
+            root.updateGtkCursor();
+        }
     }
 
     Timer {

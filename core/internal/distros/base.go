@@ -10,11 +10,13 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/config"
 	"github.com/duxlabs-dev/dux-shell/core/internal/deps"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/netfetch"
 	"github.com/duxlabs-dev/dux-shell/core/internal/privesc"
 	"github.com/duxlabs-dev/dux-shell/core/internal/version"
@@ -117,12 +119,16 @@ func (b *BaseDistribution) detectDuxFiles() deps.Dependency {
 // renamedPackages maps distro packages to their pre-rename names. rpm -q, dpkg-query and xbps-query
 // ignore Provides, so hosts that have not upgraded since the rename only match the old name.
 var renamedPackages = map[string]string{
-	"dux-greeter":      "dms-greeter",
-	"dux-greeter-git":  "dms-greeter-git",
-	"dux-search":       "danksearch",
-	"dux-calendar":     "dankcalendar",
-	"dux-calendar-git": "dankcalendar-git",
-	"dux-gop":          "dgop",
+	"dux-greeter":            "dms-greeter",
+	"dux-greeter-git":        "dms-greeter-git",
+	"dux-search":             "danksearch",
+	"dux-calendar":           "dankcalendar",
+	"dux-calendar-git":       "dankcalendar-git",
+	"dux-gop":                "dgop",
+	"dux-qt-runtime":         "dux-qt-base",
+	"dux-qt-runtime-git":     "dux-qt-base-git",
+	"libdux-qt-runtime0":     "libdux-qt-base0",
+	"libdux-qt-runtime0-git": "libdux-qt-base0-git",
 }
 
 func installedName(installed func(string) bool, pkg string) (string, bool) {
@@ -165,6 +171,29 @@ func variantMapping(name string, variant deps.PackageVariant, repo RepositoryTyp
 		name += "-git"
 	}
 	return PackageMapping{Name: name, Repository: repo, RepoURL: repoURL}
+}
+
+// detectQtRuntimePackage offers both runtimes; name is the stable package, the -git one conflicts with it.
+func (b *BaseDistribution) detectQtRuntimePackage(name string, installed func(string) bool) deps.Dependency {
+	_, gitInstalled := installedName(installed, name+"-git")
+	return withGitVariant(b.detectDuxQtRuntime(), gitInstalled)
+}
+
+// MatchQtRuntimeVariant picks the runtime for a fresh install. Stable dms 2.1.x still runs on quickshell, which
+// its package pulls in, so the runtime is skipped; git dms gets the git runtime. An installed runtime is kept,
+// since both variants satisfy every app; G on its row swaps it.
+func MatchQtRuntimeVariant(dependencies []deps.Dependency, disabled map[string]bool) {
+	qtRuntime := slices.IndexFunc(dependencies, func(d deps.Dependency) bool { return d.Name == "dux-qt-runtime" })
+	if qtRuntime < 0 || !dependencies[qtRuntime].CanToggle || dependencies[qtRuntime].Status != deps.StatusMissing {
+		return
+	}
+	dmsGit := slices.ContainsFunc(dependencies, func(d deps.Dependency) bool {
+		return d.Name == "dms (Dux Shell)" && d.Variant == deps.VariantGit
+	})
+	disabled["dux-qt-runtime"] = !dmsGit
+	if dmsGit {
+		dependencies[qtRuntime].Variant = deps.VariantGit
+	}
 }
 
 func (b *BaseDistribution) detectDMS() deps.Dependency {
@@ -272,16 +301,16 @@ func (b *BaseDistribution) detectHyprlandGuiutils() deps.Dependency {
 }
 
 var (
-	hyprlandTagRegex     = regexp.MustCompile(`Tag: v?(\d+\.\d+\.\d+)`)
-	hyprlandVersionRegex = regexp.MustCompile(`v?(\d+\.\d+\.\d+)`)
+	hyprlandTagRegex     = lazyregexp.New(`Tag: v?(\d+\.\d+\.\d+)`)
+	hyprlandVersionRegex = lazyregexp.New(`v?(\d+\.\d+\.\d+)`)
 )
 
 // ParseHyprlandVersion prefers the Tag: line because main-branch builds print a stale version first.
 func ParseHyprlandVersion(out string) string {
-	if m := hyprlandTagRegex.FindStringSubmatch(out); m != nil {
+	if m := hyprlandTagRegex().FindStringSubmatch(out); m != nil {
 		return m[1]
 	}
-	if m := hyprlandVersionRegex.FindStringSubmatch(out); m != nil {
+	if m := hyprlandVersionRegex().FindStringSubmatch(out); m != nil {
 		return m[1]
 	}
 	return ""
@@ -576,6 +605,7 @@ func (b *BaseDistribution) EnableDMSService(_ context.Context, wm deps.WindowMan
 		return nil
 	}
 	b.log("dms.service starts with " + unit)
+	config.HookAutostart(wm, b.log)
 	return nil
 }
 

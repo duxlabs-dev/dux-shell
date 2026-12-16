@@ -5,6 +5,7 @@ import qs.Common
 import qs.Modules.DIsland
 import qs.Services
 import qs.Widgets
+import "../../Common/NotchGeometry.js" as NotchGeometry
 
 Item {
     id: barWindow
@@ -51,10 +52,7 @@ Item {
             return islandHost.surfaceColor;
         if (!isIsland)
             return Theme.hostSurface;
-        if (SettingsData.islandSetting(barConfig, "islandHighContrast"))
-            return Theme.highContrastSurface;
-        const palette = SettingsData.islandSetting(barConfig, "islandPalette");
-        return palette === "bright" ? Theme.surfaceBright : palette === "dim" ? Theme.surfaceDim : _hostSurface;
+        return BarMetrics.islandSurface(barConfig);
     }
     readonly property real islandSatelliteOpacity: isIsland ? SettingsData.islandSatelliteTransparency(barConfig) : 1
     readonly property real islandChromePad: isIsland ? Theme.snap((barConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault) + Theme.spacingXS, _dpr) : 0
@@ -75,7 +73,8 @@ Item {
         _blurRebuildTimer.restart();
         topBarContent.invalidateHoverCandidateCache();
     }
-    readonly property bool islandBandInteractive: isIsland && !!islandHost && !islandHost.inputSuspended && ((islandHost.scrollEnabled && !islandHost.floating) || islandHost.satelliteSurfacesOpen)
+    readonly property bool islandBandInteractive: isIsland && !!islandHost && !islandHost.inputSuspended && ((islandHost.scrollEnabled && islandHost.scrollEmptyStrip && !islandHost.floating) || islandHost.satelliteSurfacesOpen)
+    readonly property bool scrollExtendToEdge: !isIsland && !usesFrameBarChrome && (barConfig?.scrollExtendToEdge ?? true)
     readonly property real islandAlongStart: islandSatellitesHugIsland && islandHost ? Math.round(islandHost.currentAlongPos) : 0
     readonly property real islandAlongEnd: islandSatellitesHugIsland && islandHost ? Math.round(islandHost.currentAlongPos + islandHost.currentVisualAlong) : 0
     readonly property real islandFrozenStart: !islandHost ? 0 : Math.min(isVertical ? islandHost.motionStartBounds.y : islandHost.motionStartBounds.x, islandHost.targetAlongPos)
@@ -119,6 +118,21 @@ Item {
 
     function pointInActiveHoverSafeZone(gx, gy) {
         return topBarContent.pointInActiveHoverSafeZone(gx, gy);
+    }
+
+    function pointInIslandSatellite(sourceItem, x, y) {
+        if (!islandSatellitesEnabled)
+            return false;
+        const sections = [_leftSection, _rightSection];
+        for (let i = 0; i < sections.length; i++) {
+            const section = sections[i];
+            if (!section || !section.visible || section.implicitWidth <= 0 || section.implicitHeight <= 0)
+                continue;
+            const p = sourceItem.mapToItem(section, x, y);
+            if (p.x >= 0 && p.x < section.implicitWidth && p.y >= 0 && p.y < section.implicitHeight)
+                return true;
+        }
+        return false;
     }
 
     property var controlCenterButtonRef: null
@@ -205,16 +219,22 @@ Item {
             PopoutManager.dismissAllForScreen(screenName);
             BarWidgetService.startBarEdit(_barId, screenName);
             return true;
+        case "toggle-mute":
+            if (!AudioService.sink?.audio)
+                return false;
+            AudioService.toggleMute();
+            return true;
         }
         return false;
     }
 
     function handleEmptyBarClick(button, clickItem, clickX, clickY) {
+        let action = "";
         if (button === Qt.MiddleButton)
-            return runBarClickAction(barConfig?.middleClickAction ?? "none", clickItem, clickX, clickY);
-        if (button === Qt.RightButton)
-            return runBarClickAction(barConfig?.rightClickAction ?? "edit-widgets", clickItem, clickX, clickY);
-        return false;
+            action = barConfig?.middleClickAction ?? "none";
+        else if (button === Qt.RightButton)
+            action = barConfig?.rightClickAction ?? "edit-widgets";
+        return action ? runBarClickAction(action, clickItem, clickX, clickY) : false;
     }
 
     function triggerControlCenterAt(clickItem, clickX, clickY) {
@@ -338,6 +358,10 @@ Item {
             property Item w
             item: w
             radius: w?.blurRadius ?? Theme.cornerRadius
+            topLeftRadius: w?.blurTopLeftRadius ?? radius
+            topRightRadius: w?.blurTopRightRadius ?? radius
+            bottomLeftRadius: w?.blurBottomLeftRadius ?? radius
+            bottomRightRadius: w?.blurBottomRightRadius ?? radius
         }
     }
 
@@ -571,10 +595,13 @@ Item {
             readonly property bool gothCorner: barBackground.alongWings ? attachedEdgeCorner : wingEdgeCorner
             readonly property bool squared: (barBackground.edgeAttached && attachedEdgeCorner) || (barBackground.gothEnabled && gothCorner)
 
-            x: topBarMouseArea.x + barUnitInset.x + topBarSlide.x + (atRight ? barUnitInset.width - r : 0)
-            y: topBarMouseArea.y + barUnitInset.y + topBarSlide.y + (atBottom ? barUnitInset.height - r : 0)
-            width: squared ? r : 0
-            height: squared ? r : 0
+            // Whole pixels covering the full corner box, since the body's fractional radius is cut inward.
+            readonly property int box: Math.ceil(r)
+
+            x: Math.trunc(topBarMouseArea.x + barUnitInset.x + topBarSlide.x) + (atRight ? Math.trunc(barUnitInset.width) - box : 0)
+            y: Math.trunc(topBarMouseArea.y + barUnitInset.y + topBarSlide.y) + (atBottom ? Math.trunc(barUnitInset.height) - box : 0)
+            width: squared ? box : 0
+            height: squared ? box : 0
         }
     }
 
@@ -597,7 +624,7 @@ Item {
             if (FrameTransitionState.effectiveFrameEnabled && barWindow.usesFrameBarChrome)
                 return;
 
-            const widgets = barWindow._blurWidgetItems.filter(w => w && w.visible && w.width > 0 && w.height > 0);
+            const widgets = barWindow.contentRevealed ? barWindow._blurWidgetItems.filter(w => w && w.visible && w.width > 0 && w.height > 0) : [];
             const hasBar = barHasTransparency;
             if (!hasBar && widgets.length === 0 && !islandTranslucent && !satelliteTranslucent)
                 return;
@@ -1017,7 +1044,23 @@ Item {
 
     readonly property bool reserveExclusiveWhenAutoHidden: FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome && !!barWindow.screen && SettingsData.isScreenInPreferences(barWindow.screen, SettingsData.frameScreenPreferences)
 
-    readonly property real surfaceExclusiveZone: isIsland ? ((islandFree || (islandHost?.floating ?? SettingsData.islandSetting(barConfig, "islandFloating"))) ? 0 : SettingsData.islandReserveThickness(barConfig)) : (!(barConfig?.visible ?? true) || ((barConfig?.autoHide ?? false) && !barWindow.reserveExclusiveWhenAutoHidden)) ? -1 : (barWindow.effectiveBarThickness + effectiveSpacing + (usesFrameBarChrome ? 0 : (barConfig?.bottomGap ?? 0)))
+    readonly property real surfaceExclusiveZone: {
+        if (isIsland)
+            return (islandFree || (islandHost?.floating ?? SettingsData.islandSetting(barConfig, "islandFloating"))) ? 0 : SettingsData.islandReserveThickness(barConfig);
+        if (!(barConfig?.visible ?? true) || ((barConfig?.autoHide ?? false) && !barWindow.reserveExclusiveWhenAutoHidden))
+            return -1;
+        const zone = barWindow.effectiveBarThickness + effectiveSpacing + (usesFrameBarChrome ? 0 : (barConfig?.bottomGap ?? 0));
+        const floor = layoutInstance?.notchFloor ?? 0;
+        return floor > 0 && zone >= 0 ? Math.max(zone, floor) : zone;
+    }
+
+    readonly property var screenNotch: !isVertical && !isIsland && barPos === SettingsData.Position.Top && (barConfig?.avoidNotch ?? true) ? NotchGeometry.cutout(DMSService.deviceCompatible, screen?.width ?? 0, screen?.height ?? 0, _dpr) : null
+    // A bar stacked below the first row already clears the notch.
+    readonly property var topNotch: screenNotch && (layoutInstance?.rowOffset ?? 0) < screenNotch.height ? screenNotch : null
+    // A fitted bar's center section is pinned to the start of its free length.
+    readonly property real notchOrigin: !topNotch ? 0 : ShellLayout.surfaceOrigin(screen, hostWindow.width, hostWindow.height, hostWindow.anchors, hostWindow.margins).x + hostOffsetX + topBarMouseArea.x + (fitToWidgets ? barUnitInset.spacingPx : contentAlongStart)
+    readonly property real notchGapStart: topNotch ? topNotch.start - Theme.spacingS - notchOrigin : NaN
+    readonly property real notchGapEnd: topNotch ? topNotch.end + Theme.spacingS - notchOrigin : NaN
 
     readonly property alias inputMaskItem: inputMask
 
@@ -1068,6 +1111,14 @@ Item {
     readonly property var _leftSection: topBarContent ? (barWindow.isVertical ? topBarContent.vLeftSection : topBarContent.hLeftSection) : null
     readonly property var _centerSection: topBarContent ? (barWindow.isVertical ? topBarContent.vCenterSection : topBarContent.hCenterSection) : null
     readonly property var _rightSection: topBarContent ? (barWindow.isVertical ? topBarContent.vRightSection : topBarContent.hRightSection) : null
+    readonly property bool sectionsPopulated: !!_leftSection?.populated && !!_centerSection?.populated && !!_rightSection?.populated
+    property bool contentRevealed: false
+    onSectionsPopulatedChanged: {
+        if (sectionsPopulated)
+            contentRevealed = true;
+    }
+    onContentRevealedChanged: _blurRebuildTimer.restart()
+
     readonly property real _revealProgress: topBarSlide.x + topBarSlide.y
 
     function containsGlobalPoint(gx, gy, padding) {
@@ -1378,6 +1429,53 @@ Item {
                     }
                 }
 
+                BarScrollArea {
+                    id: scrollArea
+                    anchors.fill: parent
+                    anchors.leftMargin: {
+                        if (!barWindow.scrollExtendToEdge)
+                            return barUnitInset.anchors.leftMargin;
+                        if (!barWindow.isVertical)
+                            return barWindow.lengthPaddingStartPx;
+                        return axis.edge === "left" ? 0 : barUnitInset.anchors.leftMargin;
+                    }
+                    anchors.rightMargin: {
+                        if (!barWindow.scrollExtendToEdge)
+                            return barUnitInset.anchors.rightMargin;
+                        if (!barWindow.isVertical)
+                            return barWindow.lengthPaddingEndPx;
+                        return axis.edge === "right" ? 0 : barUnitInset.anchors.rightMargin;
+                    }
+                    anchors.topMargin: {
+                        if (!barWindow.scrollExtendToEdge)
+                            return barUnitInset.anchors.topMargin;
+                        if (barWindow.isVertical)
+                            return barWindow.lengthPaddingStartPx;
+                        return axis.outerVisualEdge() === "bottom" ? barUnitInset.anchors.topMargin : 0;
+                    }
+                    anchors.bottomMargin: {
+                        if (!barWindow.scrollExtendToEdge)
+                            return barUnitInset.anchors.bottomMargin;
+                        if (barWindow.isVertical)
+                            return barWindow.lengthPaddingEndPx;
+                        return axis.outerVisualEdge() === "bottom" ? 0 : barUnitInset.anchors.bottomMargin;
+                    }
+                    propagateComposedEvents: true
+                    z: -1
+                    scrollEnabled: barWindow.barConfig?.scrollEnabled ?? true
+                    xBehavior: barWindow.barConfig?.scrollXBehavior ?? "focusWindow"
+                    yBehavior: barWindow.barConfig?.scrollYBehavior ?? "workspace"
+                    screenName: barWindow.screenName
+                    screen: barWindow.screen
+                    barConfig: barWindow.barConfig
+                    onWorkspaceSwitchRequested: direction => topBarContent.switchWorkspace(direction)
+                    onWheel: wheel => {
+                        if (barWindow.isIsland && !(barWindow.islandHost?.scrollEmptyStrip ?? true) && !barWindow.pointInIslandSatellite(scrollArea, wheel.x, wheel.y))
+                            return;
+                        processWheel(wheel);
+                    }
+                }
+
                 Item {
                     id: barUnitInset
                     property real spacingPx: Theme.px(barWindow.renderedSpacing, barWindow._dpr)
@@ -1462,19 +1560,6 @@ Item {
                         }
                     }
 
-                    BarScrollArea {
-                        id: scrollArea
-                        anchors.fill: parent
-                        propagateComposedEvents: true
-                        z: -1
-                        scrollEnabled: barWindow.barConfig?.scrollEnabled ?? true
-                        xBehavior: barWindow.barConfig?.scrollXBehavior ?? "focusWindow"
-                        yBehavior: barWindow.barConfig?.scrollYBehavior ?? "workspace"
-                        screenName: barWindow.screenName
-                        barConfig: barWindow.barConfig
-                        onWorkspaceSwitchRequested: direction => topBarContent.switchWorkspace(direction)
-                    }
-
                     DBarContent {
                         id: topBarContent
                         barWindow: barWindow
@@ -1484,11 +1569,14 @@ Item {
                         centerWidgetsModel: barWindow.isIsland ? null : barWindow.centerWidgetsModel
                         rightWidgetsModel: barWindow.rightWidgetsModel
                         visible: barWindow.islandSatellitesEnabled
+                        opacity: barWindow.contentRevealed ? 1 : 0
                         leadingSectionOffset: barWindow.islandLeadingOffset
                         trailingSectionOffset: barWindow.islandTrailingOffset
                         sectionCrossOffset: barWindow.islandSatelliteCrossShift
                         reservedStart: barWindow.islandReservesStrip ? barWindow.islandReachStart - barWindow.islandStripClearance - barWindow.contentAlongStart : NaN
                         reservedEnd: barWindow.islandReservesStrip ? barWindow.islandReachEnd + barWindow.islandStripClearance - barWindow.contentAlongStart : NaN
+                        notchStart: barWindow.notchGapStart
+                        notchEnd: barWindow.notchGapEnd
                     }
 
                     // Passive: tracks cursor without intercepting clicks or scroll
@@ -1546,11 +1634,18 @@ Item {
                         onWheel: wheelEvent => {
                             wheelEvent.accepted = false;
                             edgeItem.wheel(wheelEvent);
+                            if (!wheelEvent.accepted) {
+                                const sp = edgeStrip.mapToItem(scrollArea, wheelEvent.x, wheelEvent.y);
+                                if (sp.x >= 0 && sp.x <= scrollArea.width && sp.y >= 0 && sp.y <= scrollArea.height && (!barWindow.isIsland || (barWindow.islandHost?.scrollEmptyStrip ?? true) || barWindow.pointInIslandSatellite(edgeStrip, wheelEvent.x, wheelEvent.y))) {
+                                    scrollArea.processWheel(wheelEvent);
+                                    wheelEvent.accepted = true;
+                                }
+                            }
                         }
 
                         Binding {
                             target: edgeStrip.edgeItem
-                            property: "edgeHovered"
+                            property: edgeStrip.leading ? "edgeHovered" : "edgeHoveredTrailing"
                             value: edgeStrip.containsMouse
                             when: !!edgeStrip.edgeItem
                             restoreMode: Binding.RestoreBindingOrValue
