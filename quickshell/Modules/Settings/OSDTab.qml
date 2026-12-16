@@ -235,7 +235,6 @@ Item {
                     text: I18n.tr("Workspace Switch", "toggle label for workspace change OSD")
                 }
             }
-
         }
     }
 }
