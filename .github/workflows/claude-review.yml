@@ -153,11 +153,9 @@ jobs:
                <one line verdict>
                - <finding, file:line> per inline comment posted this run
                Docs pending: <items>, only when the PR adds or changes an IPC function, CLI flag or setting and links no dux-docs PR
-               Not run: <surface: behaviors, compositors>; ..., only when the PR changes shell UI or bumps a submodule
                Checked: <one line>. Model: claude-opus-5-5.
 
                You read code and ran nothing, so the verdict never says the PR works. No findings: "Static read clean." plus what was checked.
-               "Not run" is the hand-test list for the author. Name each surface the diff can reach (launcher, island launcher, a popout, a modal, the bar, lock, ...), including surfaces that only share a changed component. For each, name what to try: opens, keyboard focus on first open, Esc closes, outside click closes, focus ring, plus whatever this diff specifically touches. Name the compositors: niri, Hyprland and mango when the diff touches focus, key handling, close handling, layer or window properties, or a `CompositorService.is*` branch, otherwise the one the author can run. Keep it to one line per surface, five surfaces at most, most at risk first.
 
             Flag only issues introduced by this PR:
             - Bugs: wrong logic, crashes, nil/undefined access, races, leaks (timers, connections, processes, handles), bad Go error handling, edge cases that will clearly be hit.
