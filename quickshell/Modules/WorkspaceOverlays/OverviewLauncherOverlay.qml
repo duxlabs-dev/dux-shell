@@ -125,6 +125,8 @@ Scope {
                 }
 
                 function handleOverviewKey(event) {
+                    if (overviewScope.captureOverviewTyping && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier | Qt.ShiftModifier)))
+                        return false;
                     switch (event.key) {
                     case Qt.Key_Return:
                         overviewScope.closeOverviewRequested();
@@ -151,25 +153,31 @@ Scope {
                 }
 
                 function handleCapturedKey(event) {
+                    const blockedModifiers = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier);
                     switch (event.key) {
                     case Qt.Key_Tab:
+                        event.accepted = true;
+                        if (blockedModifiers || (event.modifiers & Qt.ShiftModifier) || !overviewScope.spreadMode)
+                            return;
+                        overviewScope.nextWindowRequested();
+                        return;
                     case Qt.Key_Backtab:
-                        if (!(event.modifiers & Qt.ShiftModifier) && event.key !== Qt.Key_Backtab && overviewScope.spreadMode)
-                            overviewScope.nextWindowRequested();
                         event.accepted = true;
                         return;
                     case Qt.Key_Delete:
+                        event.accepted = true;
+                        if (blockedModifiers || (event.modifiers & Qt.ShiftModifier))
+                            return;
                         if (overviewScope.spreadMode)
                             overviewScope.closeWindowRequested();
-                        event.accepted = true;
                         return;
                     }
-                    if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier) || [Qt.Key_Delete, Qt.Key_Backspace].includes(event.key))
+                    if (blockedModifiers || event.key === Qt.Key_Backspace)
                         return;
                     if (event.isAutoRepeat || !event.text)
                         return;
                     const trimmedText = event.text.trim();
-                    if (!trimmedText)
+                    if (!trimmedText || /[\x00-\x1F\x7F]/.test(trimmedText))
                         return;
                     if (!launcherContent?.searchField)
                         return;
