@@ -441,6 +441,7 @@ func InitializeClipboardManager() error {
 			log.Errorf("Failed to create shared Wayland context: %v", err)
 			return err
 		}
+		ctx.Start()
 		wlContext = ctx
 	}
 
@@ -1595,6 +1596,12 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Debugf("WlrOutput manager unavailable: %v", err)
 	}
 
+	// Night light and output setup use the shared connection outside the dispatcher.
+	if wlContext != nil {
+		wlContext.Start()
+		log.Info("Wayland event dispatcher started")
+	}
+
 	fatalErrChan := make(chan error, 1)
 	if wlrOutputManager != nil {
 		go func() {
@@ -1638,10 +1645,6 @@ func (s *Server) Serve(printDocs bool) error {
 			log.Warnf("Clipboard manager unavailable: %v", err)
 		} else {
 			notifyCapabilityChange()
-		}
-		if wlContext != nil {
-			wlContext.Start()
-			log.Info("Wayland event dispatcher started")
 		}
 	}()
 

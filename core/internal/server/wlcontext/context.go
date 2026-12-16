@@ -1,6 +1,7 @@
 package wlcontext
 
 import (
+	"errors"
 	"fmt"
 	"golang.org/x/sys/unix"
 	"os"
@@ -15,6 +16,7 @@ import (
 type WaylandContext interface {
 	Display() *wlclient.Display
 	Post(fn func())
+	PostAndWait(fn func() error) error
 	FatalError() <-chan error
 	Start()
 	Close()
@@ -22,11 +24,14 @@ type WaylandContext interface {
 
 var _ WaylandContext = (*SharedContext)(nil)
 
+var ErrDispatcherStopped = errors.New("wayland dispatcher stopped")
+
 type SharedContext struct {
 	display    *wlclient.Display
 	stopChan   chan struct{}
 	fatalError chan error
 	cmdQueue   chan func()
+	exited     chan struct{}
 	wakeR      int
 	wakeW      int
 	wg         sync.WaitGroup
@@ -63,6 +68,7 @@ func New() (*SharedContext, error) {
 		stopChan:   make(chan struct{}),
 		fatalError: make(chan error, 1),
 		cmdQueue:   make(chan func(), 256),
+		exited:     make(chan struct{}),
 		wakeR:      fds[0],
 		wakeW:      fds[1],
 		started:    false,
@@ -91,10 +97,39 @@ func (sc *SharedContext) Display() *wlclient.Display {
 func (sc *SharedContext) Post(fn func()) {
 	select {
 	case sc.cmdQueue <- fn:
-		if _, err := unix.Write(sc.wakeW, []byte{1}); err != nil && err != unix.EAGAIN {
-			log.Errorf("wake pipe write error: %v", err)
-		}
+		sc.wake()
 	default:
+	}
+}
+
+// PostAndWait runs fn on the dispatcher and returns its error. Unlike Post it
+// never drops fn. It returns ErrDispatcherStopped once the dispatcher has
+// exited. Calling it from the dispatcher deadlocks.
+func (sc *SharedContext) PostAndWait(fn func() error) error {
+	done := make(chan error, 1)
+	select {
+	case sc.cmdQueue <- func() { done <- fn() }:
+		sc.wake()
+	case <-sc.exited:
+		return ErrDispatcherStopped
+	}
+
+	select {
+	case err := <-done:
+		return err
+	case <-sc.exited:
+		select {
+		case err := <-done:
+			return err
+		default:
+			return ErrDispatcherStopped
+		}
+	}
+}
+
+func (sc *SharedContext) wake() {
+	if _, err := unix.Write(sc.wakeW, []byte{1}); err != nil && err != unix.EAGAIN {
+		log.Errorf("wake pipe write error: %v", err)
 	}
 }
 
@@ -104,6 +139,7 @@ func (sc *SharedContext) FatalError() <-chan error {
 
 func (sc *SharedContext) eventDispatcher() {
 	defer sc.wg.Done()
+	defer close(sc.exited)
 	defer func() {
 		if r := recover(); r != nil {
 			err := fmt.Errorf("FATAL: Wayland event dispatcher panic: %v", r)
