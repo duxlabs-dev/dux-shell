@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import qs.Common
+import "../Common/WallpaperPosition.js" as WallpaperPosition
 
 Singleton {
     id: root
@@ -60,7 +61,15 @@ Singleton {
         const source = custom ? SettingsData.lockScreenWallpaperPath : SessionData.getMonitorWallpaperImage(screenName);
         const backdrop = !source || source.startsWith("#");
         const fill = SettingsData.lockScreenWallpaperFillMode || (custom ? "Fill" : SessionData.getMonitorWallpaperFillMode(screenName));
-        return JSON.stringify([1, source, width, height, fill, fill === "Scrolling" ? SessionData.getMonitorScrollPosition(screenName) : null, backdrop ? SessionData.getMonitorMaterialWallpaper(screenName) : null, backdrop ? Theme.wallpaperPalette() : null, Theme.lockScreenBlur, Theme.lockScreenBlurMax, Theme.lockScreenScrimAlpha, Theme.screenOffColor.toString(), SettingsData.effectiveWallpaperBackgroundColor.toString()]);
+        let positionParam = null;
+        if (fill === "Scrolling") {
+            positionParam = SessionData.getMonitorScrollPosition(screenName);
+        } else if (!custom && !backdrop && WallpaperPosition.supportsPosition(fill)) {
+            const pos = SessionData.getWallpaperPosition(screenName, source);
+            if (!WallpaperPosition.isDefault(pos.x, pos.y, pos.scale))
+                positionParam = pos;
+        }
+        return JSON.stringify([1, source, width, height, fill, positionParam, backdrop ? SessionData.getMonitorMaterialWallpaper(screenName) : null, backdrop ? Theme.wallpaperPalette() : null, Theme.lockScreenBlur, Theme.lockScreenBlurMax, Theme.lockScreenScrimAlpha, Theme.screenOffColor.toString(), SettingsData.effectiveWallpaperBackgroundColor.toString()]);
     }
 
     function sampleFor(screenName, key) {

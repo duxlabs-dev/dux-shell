@@ -7,6 +7,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import qs.DCommon.Session
+import "../../Common/WallpaperPosition.js" as WallpaperPosition
 
 Item {
     id: root
@@ -58,11 +59,18 @@ Item {
         id: wallpaperBackground
         anchors.fill: parent
 
+        readonly property string monitorWallpaperImage: root.hasCustomWallpaper ? "" : (SessionData.getMonitorWallpaperImage(root.screenName) || "")
+        readonly property var wallpaperPos: {
+            if (root.hasCustomWallpaper)
+                return { x: 50, y: 50, scale: 1 };
+            SessionData.wallpaperPositions;
+            SessionData.perMonitorWallpaper;
+            return SessionData.getWallpaperPosition(root.screenName, monitorWallpaperImage);
+        }
         readonly property string wallpaperSource: {
             if (root.hasCustomWallpaper)
                 return root.encodeFileUrl(SettingsData.lockScreenWallpaperPath);
-            var w = SessionData.getMonitorWallpaperImage(screenName);
-            return (w && !w.startsWith("#")) ? encodeFileUrl(w) : "";
+            return (monitorWallpaperImage && !monitorWallpaperImage.startsWith("#")) ? root.encodeFileUrl(monitorWallpaperImage) : "";
         }
         readonly property string fillModeName: {
             if (SettingsData.lockScreenWallpaperFillMode !== "")
@@ -98,11 +106,19 @@ Item {
 
     Component {
         id: plainWallpaperComp
-        Image {
-            readonly property bool ready: status === Image.Ready || status === Image.Error
+        PositionedWallpaper {
+            readonly property bool ready: !source.toString() || readyForDisplay || status === Image.Error
+            readonly property bool hasCustomPosition: WallpaperPosition.supportsPosition(wallpaperBackground.fillModeName) && !WallpaperPosition.isDefault(wallpaperBackground.wallpaperPos.x, wallpaperBackground.wallpaperPos.y, wallpaperBackground.wallpaperPos.scale)
+
             source: wallpaperBackground.wallpaperSource
-            sourceSize: wallpaperBackground.decodeSize
-            fillMode: Theme.getFillMode(wallpaperBackground.fillModeName)
+            fillModeName: wallpaperBackground.fillModeName
+            bypassPosition: !hasCustomPosition
+            posX: wallpaperBackground.wallpaperPos.x
+            posY: wallpaperBackground.wallpaperPos.y
+            zoomScale: wallpaperBackground.wallpaperPos.scale
+            viewportWidth: wallpaperBackground.width
+            viewportHeight: wallpaperBackground.height
+            pixelRatio: wallpaperBackground.screenScale
             smooth: true
             cache: true
             asynchronous: root.asynchronous

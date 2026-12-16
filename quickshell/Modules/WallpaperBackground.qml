@@ -10,6 +10,7 @@ import qs.Modules.Lock
 import "../Common/WorkspaceModel.js" as WorkspaceModel
 import "../Common/WallpaperFormats.js" as WallpaperFormats
 import "../Common/WallpaperTransitions.js" as WallpaperTransitions
+import "../Common/WallpaperPosition.js" as WallpaperPosition
 
 Variants {
     id: variants
@@ -189,7 +190,15 @@ Variants {
             onTransitionTypeChanged: actualTransitionType = WallpaperTransitions.pick(transitionType, SessionData.includedTransitions)
 
             property real transitionProgress: 0
-            property real shaderFillMode: Theme.getFillMode(SessionData.getMonitorWallpaperFillMode(modelData.name))
+            readonly property string activeFillMode: SessionData.getMonitorWallpaperFillMode(modelData.name)
+            readonly property bool livePositionActive: {
+                SettingsUiState.liveWallpaperPosition;
+                SessionData.perMonitorWallpaper;
+                return SettingsUiState.isLiveWallpaperPositionFor(modelData.name, currentWallpaper.activePath);
+            }
+            readonly property bool editorWarm: SettingsUiState.wallpaperEditorActive && !root.effectiveScrolling && WallpaperPosition.supportsPosition(root.activeFillMode)
+            property real shaderFillMode: Theme.getFillMode(activeFillMode)
+            property bool _positionDirty: false
             property vector4d fillColor: Qt.vector4d(0, 0, 0, 1)
             property real edgeSmoothness: 0.1
 
@@ -209,6 +218,7 @@ Variants {
             property string currentSource: ""
             property bool frozenValid: false
             property int _freezeWaitFrames: 0
+            property size _frozenTextureSize: Qt.size(Math.max(1, root.textureWidth), Math.max(1, root.textureHeight))
             readonly property bool overviewBlurActive: SettingsData.blurWallpaperOnOverview && CompositorService.overviewActiveOnScreen(modelData) && (currentSource !== "" || showsBackdrop)
             readonly property var backingWindow: Window.window
             readonly property bool showsBackdrop: !source || isColorSource || currentWallpaper.status === Image.Error
@@ -228,28 +238,114 @@ Variants {
             onTextureHeightChanged: regenerate()
 
             function scheduleFreeze() {
+                root.frozenValid = false;
                 if (root.effectiveScrolling) {
                     finishTransition();
                     return;
                 }
-                root.frozenValid = true;
+                root._frozenTextureSize = Qt.size(Math.max(1, root.textureWidth), Math.max(1, root.textureHeight));
                 srcCurrent.scheduleUpdate();
                 root._freezeWaitFrames = 3;
                 invalidate();
             }
 
             function completeFreeze() {
-                if (currentWallpaper.status === Image.Ready && !root.effectiveScrolling)
-                    currentWallpaper.source = "";
+                if (positionFreezeTimer.running || root.livePositionActive)
+                    return;
+                if (currentWallpaper.readyForDisplay && !root.effectiveScrolling) {
+                    root.frozenValid = true;
+                    if (!root.editorWarm)
+                        currentWallpaper.source = "";
+                }
                 finishTransition();
+                invalidate();
+            }
+
+            onEditorWarmChanged: {
+                if (!isInitialized || !root.currentSource || root.changePending || root.transitioning || root.effectActive)
+                    return;
+                if (editorWarm) {
+                    if (!currentWallpaper.source.toString())
+                        currentWallpaper.source = root.currentSource;
+                    return;
+                }
+                if (!positionFreezeTimer.running && !root.livePositionActive && currentWallpaper.source.toString() && currentWallpaper.readyForDisplay) {
+                    if (root.frozenValid && root._freezeWaitFrames === 0)
+                        currentWallpaper.source = "";
+                    else
+                        root.scheduleFreeze();
+                }
+            }
+
+            Timer {
+                id: positionFreezeTimer
+                interval: Timing.debounceSlow
+                repeat: false
+                onTriggered: {
+                    if (root.livePositionActive)
+                        return;
+                    if (root.changePending || root.transitioning || root.effectActive) {
+                        root._positionDirty = true;
+                        return;
+                    }
+                    if (currentWallpaper.readyForDisplay)
+                        root.scheduleFreeze();
+                }
+            }
+
+            onLivePositionActiveChanged: {
+                if (livePositionActive || root.changePending || root.transitioning || root.effectActive)
+                    return;
+                if (positionFreezeTimer.running || !root.frozenValid || !currentWallpaper.readyForDisplay || (!root.editorWarm && currentWallpaper.source.toString()))
+                    positionFreezeTimer.restart();
+            }
+
+            function handlePositionChanged() {
+                if (!isInitialized || !root.currentSource || root.effectiveScrolling || !WallpaperPosition.supportsPosition(root.activeFillMode))
+                    return;
+                if (WallpaperPosition.normalizePath(currentWallpaper.activePath) !== WallpaperPosition.normalizePath(root.currentSource))
+                    return;
+                if (root.changePending || root.transitioning || root.effectActive) {
+                    root._positionDirty = true;
+                    return;
+                }
+                root._positionDirty = false;
+                root._freezeWaitFrames = 0;
+                if (!currentWallpaper.source.toString())
+                    currentWallpaper.source = root.currentSource;
+                else if (currentWallpaper.readyForDisplay)
+                    root.frozenValid = false;
+                positionFreezeTimer.restart();
                 invalidate();
             }
 
             function regenerate() {
                 invalidate();
-                if (!root.currentSource || currentWallpaper.source.toString() || nextWallpaper.source.toString())
+                if (!root.currentSource || nextWallpaper.source.toString())
                     return;
-                currentWallpaper.source = root.currentSource;
+                if (!currentWallpaper.source.toString()) {
+                    currentWallpaper.source = root.currentSource;
+                    return;
+                }
+                if (currentWallpaper.readyForDisplay && !positionFreezeTimer.running)
+                    scheduleFreeze();
+            }
+
+            function _finalizeTransitionTail() {
+                if (!root.pendingWallpaper) {
+                    if (root._positionDirty)
+                        root.handlePositionChanged();
+                    if (!root._positionDirty && !root.effectiveScrolling && root._freezeWaitFrames === 0 && !positionFreezeTimer.running && !root.livePositionActive && currentWallpaper.source.toString() && currentWallpaper.readyForDisplay) {
+                        if (!root.frozenValid)
+                            root.scheduleFreeze();
+                        else if (!root.editorWarm)
+                            currentWallpaper.source = "";
+                    }
+                    return;
+                }
+                const pending = root.pendingWallpaper;
+                root.pendingWallpaper = "";
+                Qt.callLater(() => root.changeWallpaper(pending));
             }
 
             function finishTransition() {
@@ -260,12 +356,7 @@ Variants {
                 root.transitionProgress = 0.0;
                 root.effectActive = false;
                 root.changePending = false;
-
-                if (!root.pendingWallpaper)
-                    return;
-                const pending = root.pendingWallpaper;
-                root.pendingWallpaper = "";
-                Qt.callLater(() => root.changeWallpaper(pending));
+                root._finalizeTransitionTail();
             }
 
             Connections {
@@ -422,12 +513,7 @@ Variants {
                 currentWallpaper.layer.enabled = false;
                 nextWallpaper.layer.enabled = false;
                 nextWallpaper.source = "";
-
-                if (!root.pendingWallpaper)
-                    return;
-                const pending = root.pendingWallpaper;
-                root.pendingWallpaper = "";
-                Qt.callLater(() => root.changeWallpaper(pending));
+                root._finalizeTransitionTail();
             }
 
             function updateWorkspaceData() {
@@ -627,6 +713,8 @@ Variants {
 
             onScrollingEnabledChanged: {
                 if (scrollingEnabled) {
+                    if (root.currentSource && !currentWallpaper.source.toString())
+                        currentWallpaper.source = root.currentSource;
                     firstScrollUpdate = true;
                     updateWorkspaceData();
                 } else {
@@ -636,6 +724,12 @@ Variants {
 
             onEffectiveScrollingChanged: {
                 publishScrollPosition();
+                if (effectiveScrolling) {
+                    root.frozenValid = false;
+                    root._freezeWaitFrames = 0;
+                } else if (isInitialized) {
+                    root.regenerate();
+                }
             }
 
             onSourceChanged: {
@@ -665,6 +759,8 @@ Variants {
             }
 
             function setWallpaperImmediate(newSource) {
+                positionFreezeTimer.stop();
+                root._positionDirty = false;
                 root.pendingWallpaper = "";
                 root._deferredSource = "";
                 root._freezeWaitFrames = 0;
@@ -689,6 +785,15 @@ Variants {
                     return;
                 }
                 currentWallpaper.source = newSource;
+                if (currentWallpaper.readyForDisplay) {
+                    root.currentSource = currentWallpaper.source.toString();
+                    root.changePending = false;
+                    root.contentReady = true;
+                    root.scheduleFreeze();
+                } else if (currentWallpaper.status === Image.Error) {
+                    root.changePending = false;
+                    root.contentReady = true;
+                }
             }
 
             function resetScrollState() {
@@ -706,7 +811,12 @@ Variants {
             function startTransition() {
                 root.useNextForEffect = true;
                 root.effectActive = true;
+                if (!root.frozenValid && currentWallpaper.source.toString() && currentWallpaper.readyForDisplay) {
+                    root._frozenTextureSize = Qt.size(Math.max(1, root.textureWidth), Math.max(1, root.textureHeight));
+                    srcCurrent.scheduleUpdate();
+                }
                 srcNext.scheduleUpdate();
+                invalidate();
                 transitionDelayTimer.start();
             }
 
@@ -761,10 +871,12 @@ Variants {
                 }
 
                 root.transitionParams = WallpaperTransitions.params(root.actualTransitionType);
+                positionFreezeTimer.stop();
+                root._positionDirty = false;
 
                 nextWallpaper.source = newPath;
 
-                if (nextWallpaper.status === Image.Ready)
+                if (nextWallpaper.readyForDisplay && !root.transitioning && !root.effectActive)
                     root.startTransition();
             }
 
@@ -792,21 +904,10 @@ Variants {
 
             QtObject {
                 id: imageMetrics
-                property real nativeWidth: 0
-                property real nativeHeight: 0
-                property bool ready: nativeWidth > 0 && nativeHeight > 0
-
-                function capture(w, h) {
-                    if (nativeWidth === 0 && w > 0) {
-                        nativeWidth = w;
-                        nativeHeight = h;
-                    }
-                }
-
-                function reset() {
-                    nativeWidth = 0;
-                    nativeHeight = 0;
-                }
+                readonly property var _cachedDims: root.currentSource ? SessionData.getWallpaperDimensions(root.currentSource) : null
+                readonly property real nativeWidth: currentWallpaper.hasNativeSize ? currentWallpaper.nativeWidth : (_cachedDims?.width ?? 0)
+                readonly property real nativeHeight: currentWallpaper.hasNativeSize ? currentWallpaper.nativeHeight : (_cachedDims?.height ?? 0)
+                readonly property bool ready: nativeWidth > 0 && nativeHeight > 0
 
                 readonly property real canvasWidth: {
                     if (!ready || !root.effectiveScrolling)
@@ -833,8 +934,17 @@ Variants {
                 }
             }
 
-            Image {
+            PositionedWallpaper {
                 id: currentWallpaper
+
+                readonly property string activePath: source.toString() || root.currentSource || root.wallpaperSource
+                readonly property var wallpaperPos: {
+                    SessionData.wallpaperPositions;
+                    SettingsUiState.liveWallpaperPosition;
+                    SessionData.perMonitorWallpaper;
+                    return SettingsUiState.getLiveWallpaperPosition(modelData.name, activePath);
+                }
+
                 anchors.fill: parent
                 visible: !root.effectiveScrolling
                 opacity: 1
@@ -842,72 +952,115 @@ Variants {
                 retainWhileLoading: true
                 smooth: true
                 cache: true
+                viewportWidth: root.width > 0 ? root.width : modelData.width
+                viewportHeight: root.height > 0 ? root.height : modelData.height
+                bypassPosition: root.effectiveScrolling
+                fillModeName: root.activeFillMode
+                posX: wallpaperPos.x
+                posY: wallpaperPos.y
+                zoomScale: wallpaperPos.scale
+                deferSourceResize: root.livePositionActive
+                pixelRatio: root.screenScale
+                maxTextureSize: root.maxTextureSize
 
-                sourceSize: Qt.size(root.textureWidth, root.textureHeight)
-                fillMode: Theme.getFillMode(SessionData.getMonitorWallpaperFillMode(modelData.name))
+                onPosXChanged: root.handlePositionChanged()
+                onPosYChanged: root.handlePositionChanged()
+                onZoomScaleChanged: root.handlePositionChanged()
+
+                onReadyForDisplayChanged: {
+                    if (!readyForDisplay)
+                        return;
+                    if (root.effectActive && !root.transitioning && !transitionDelayTimer.running && nextWallpaper.source.toString() !== "" && source.toString() === nextWallpaper.source.toString()) {
+                        root.currentSource = source.toString();
+                        root.frozenValid = false;
+                        root.contentReady = true;
+                        root.finishTransition();
+                        return;
+                    }
+                    root.currentSource = source.toString();
+                    if (positionFreezeTimer.running || root._positionDirty) {
+                        root._positionDirty = false;
+                        root.frozenValid = false;
+                        positionFreezeTimer.restart();
+                        root.invalidate();
+                    } else {
+                        root.scheduleFreeze();
+                    }
+                    root.changePending = false;
+                    root.contentReady = true;
+                }
 
                 onStatusChanged: {
                     if (status === Image.Error) {
                         log.warn("failed to load active wallpaper for", modelData.name + ":", source);
-                    }
-                    if (status === Image.Ready) {
-                        imageMetrics.capture(implicitWidth, implicitHeight);
-                        root.currentSource = source.toString();
-                        root.scheduleFreeze();
-                    }
-                    if (status === Image.Ready || status === Image.Error) {
+                        if (root.effectActive && !root.transitioning && !transitionDelayTimer.running && nextWallpaper.source.toString() !== "" && source.toString() === nextWallpaper.source.toString()) {
+                            root.frozenValid = false;
+                            root.contentReady = true;
+                            root.finishTransition();
+                            return;
+                        }
                         root.changePending = false;
                         root.contentReady = true;
                     }
                 }
-
-                onSourceChanged: {
-                    if (source.toString())
-                        imageMetrics.reset();
-                }
             }
 
-            Image {
+            PositionedWallpaper {
                 id: nextWallpaper
+
+                readonly property string nextPath: source.toString() || root.wallpaperSource
+                readonly property var wallpaperPos: {
+                    SessionData.wallpaperPositions;
+                    SessionData.perMonitorWallpaper;
+                    return SessionData.getWallpaperPosition(modelData.name, nextPath);
+                }
+
                 anchors.fill: parent
-                visible: source !== ""
-                opacity: 0
+                visible: root.effectActive
+                opacity: 1
                 asynchronous: true
                 retainWhileLoading: true
                 smooth: true
                 cache: true
+                viewportWidth: root.width > 0 ? root.width : modelData.width
+                viewportHeight: root.height > 0 ? root.height : modelData.height
+                bypassPosition: root.effectiveScrolling
+                fillModeName: root.activeFillMode
+                posX: wallpaperPos.x
+                posY: wallpaperPos.y
+                zoomScale: wallpaperPos.scale
+                pixelRatio: root.screenScale
+                maxTextureSize: root.maxTextureSize
 
-                sourceSize: Qt.size(root.textureWidth, root.textureHeight)
-                fillMode: Theme.getFillMode(SessionData.getMonitorWallpaperFillMode(modelData.name))
-
-                onStatusChanged: {
-                    if (status === Image.Error) {
-                        root.handleTransitionLoadError(source);
-                        return;
-                    }
-                    if (status !== Image.Ready)
+                onReadyForDisplayChanged: {
+                    if (!readyForDisplay)
                         return;
                     if (root.actualTransitionType === "none") {
-                        currentWallpaper.source = source;
-                        nextWallpaper.source = "";
-                        root.transitionProgress = 0.0;
-                    } else if (!root.transitioning) {
+                        root.setWallpaperImmediate(source.toString());
+                    } else if (!root.transitioning && !root.effectActive) {
                         root.startTransition();
                     }
+                }
+
+                onStatusChanged: {
+                    if (status === Image.Error)
+                        root.handleTransitionLoadError(source);
                 }
             }
 
             ShaderEffectSource {
                 id: srcCurrent
                 anchors.fill: parent
+                // Keep behind live image during 3-frame grab (z: -1) so Qt runs updatePaintNode() without flashing a stale FBO.
+                z: root.frozenValid ? 0 : -1
                 sourceItem: currentWallpaper
-                visible: root.frozenValid && !root.effectiveScrolling
+                visible: (root.frozenValid || root._freezeWaitFrames > 0 || root.effectActive) && !root.effectiveScrolling
                 hideSource: false
                 live: false
                 smooth: true
                 mipmap: false
                 recursive: false
-                textureSize: Qt.size(root.textureWidth, root.textureHeight)
+                textureSize: root._frozenTextureSize
             }
 
             ShaderEffectSource {
@@ -1049,12 +1202,12 @@ Variants {
                 duration: root.actualTransitionType === "none" ? 0 : SessionData.wallpaperTransitionDuration
                 easing.type: Easing.InOutCubic
                 onFinished: {
-                    if (!nextWallpaper.source || nextWallpaper.status !== Image.Ready) {
+                    if (!nextWallpaper.source.toString() || nextWallpaper.status === Image.Error) {
                         root.finishTransition();
                         return;
                     }
                     currentWallpaper.source = nextWallpaper.source;
-                    if (root._freezeWaitFrames === 0 && currentWallpaper.status !== Image.Loading)
+                    if (root._freezeWaitFrames === 0 && currentWallpaper.readyForDisplay)
                         root.finishTransition();
                 }
             }
@@ -1114,7 +1267,7 @@ Variants {
 
                 sourceComponent: MultiEffect {
                     anchors.fill: parent
-                    source: root.showsBackdrop ? backdropLoader.item : (effectLoader.active ? effectLoader.item : (parallaxLoader.active ? parallaxLoader.item : srcCurrent))
+                    source: root.showsBackdrop ? backdropLoader.item : (effectLoader.active ? effectLoader.item : (parallaxLoader.active ? parallaxLoader.item : (root.frozenValid ? srcCurrent : currentWallpaper)))
                     blurEnabled: true
                     blur: 0.8
                     blurMax: 75
