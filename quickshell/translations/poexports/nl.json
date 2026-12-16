@@ -77,6 +77,9 @@
   "%1 characters": {
     "%1 characters": "%1 tekens"
   },
+  "%1 checks this config each time you save. Select a problem to go to it.": {
+    "%1 checks this config each time you save. Select a problem to go to it.": ""
+  },
   "%1 class": {
     "%1 class": "%1 klasse"
   },
@@ -88,9 +91,6 @@
   },
   "%1 cores, %2 threads": {
     "%1 cores, %2 threads": "%1 kernen, %2 threads"
-  },
-  "%1 could not be read": {
-    "%1 could not be read": "%1 kon niet worden gelezen"
   },
   "%1 day": {
     "%1 day": "%1 dag"
@@ -122,14 +122,14 @@
   "%1 fixes": {
     "%1 fixes": "%1 oplossingen"
   },
+  "%1 found problems in its config.": {
+    "%1 found problems in its config.": ""
+  },
   "%1 h %2 m left": {
     "%1 h %2 m left": "%1 u %2 m resterend"
   },
   "%1 h left": {
     "%1 h left": "%1 u resterend"
-  },
-  "%1 has no folders that can be recolored": {
-    "%1 has no folders that can be recolored": "%1 heeft geen mappen die opnieuw gekleurd kunnen worden"
   },
   "%1 holds this edge, so the dock stays hidden there": {
     "%1 holds this edge, so the dock stays hidden there": "%1 bezet deze rand, dus het dock blijft daar verborgen"
@@ -158,14 +158,11 @@
   "%1 is inactive": {
     "%1 is inactive": ""
   },
-  "%1 is not installed": {
-    "%1 is not installed": "%1 is niet geïnstalleerd"
+  "%1 is not installed, so the config cannot be checked": {
+    "%1 is not installed, so the config cannot be checked": ""
   },
   "%1 is not installed. Install the package to manage the greeter.": {
     "%1 is not installed. Install the package to manage the greeter.": "%1 is niet geïnstalleerd. Installeer het pakket om het aanmeldscherm te beheren."
-  },
-  "%1 is not supported": {
-    "%1 is not supported": "%1 wordt niet ondersteund"
   },
   "%1 is now included in config": {
     "%1 is now included in config": "%1 is nu opgenomen in config"
@@ -254,11 +251,17 @@
   "%1 printers": {
     "%1 printers": "%1 printers"
   },
+  "%1 problems": {
+    "%1 problems": ""
+  },
   "%1 process": {
     "%1 process": "%1 proces"
   },
   "%1 processes": {
     "%1 processes": "%1 processen"
+  },
+  "%1 rejects this config": {
+    "%1 rejects this config": ""
   },
   "%1 second": {
     "%1 second": "%1 seconde"
@@ -311,6 +314,9 @@
   "%1 years": {
     "%1 years": "%1 jaar"
   },
+  "%1, line %2": {
+    "%1, line %2": ""
+  },
   "%1: %2": {
     "%1: %2": "%1: %2"
   },
@@ -344,6 +350,9 @@
   "+ %1 more": {
     "+ %1 more": "+ %1 meer"
   },
+  "+%1": {
+    "+%1": ""
+  },
   "+%1 conditions": {
     "+%1 conditions": "+%1 voorwaarden"
   },
@@ -355,6 +364,9 @@
   },
   "1 notification": {
     "1 notification": "1 melding"
+  },
+  "1 problem": {
+    "1 problem": ""
   },
   "1 task": {
     "1 task": "1 taak"
@@ -656,6 +668,9 @@
   "Adds concave curves where the bar meets the screen edge": {
     "Adds concave curves where the bar meets the screen edge": "Voegt holle rondingen toe waar de balk de schermrand raakt"
   },
+  "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": {
+    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": ""
+  },
   "Adds them to the %1 group so they can run %2": {
     "Adds them to the %1 group so they can run %2": "Voegt diegene toe aan de groep %1 zodat %2 uitgevoerd kan worden"
   },
@@ -937,9 +952,6 @@
   },
   "Applications": {
     "Applications": "Applicaties"
-  },
-  "Applications and commands to start automatically when you log in": {
-    "Applications and commands to start automatically when you log in": "Applicaties en commando's die automatisch starten wanneer je inlogt"
   },
   "Applies the saved profile that matches the connected displays": {
     "Applies the saved profile that matches the connected displays": "Past het opgeslagen profiel toe dat bij de aangesloten schermen past"
@@ -1235,14 +1247,14 @@
   "Automatically picks the scheme variant based on the wallpaper.": {
     "Automatically picks the scheme variant based on the wallpaper.": "Kiest automatisch de schemavariant op basis van de achtergrond."
   },
-  "Automatically save changes to opened files as you type": {
-    "Automatically save changes to opened files as you type": "Wijzigingen in geopende bestanden automatisch opslaan terwijl je typt"
-  },
   "Autostart apps": {
     "Autostart apps": "Autostart-apps"
   },
   "Autostart entries will not run at login because %1 is not active.": {
     "Autostart entries will not run at login because %1 is not active.": "Autostart-items worden bij aanmelden niet uitgevoerd omdat %1 niet actief is."
+  },
+  "Autostart entries will run from the next login": {
+    "Autostart entries will run from the next login": ""
   },
   "Available": {
     "Available": "Beschikbaar"
@@ -1589,11 +1601,17 @@
   "Browser, terminal, file manager, media": {
     "Browser, terminal, file manager, media": "Browser, terminal, bestandsbeheerder, media"
   },
+  "Browsers": {
+    "Browsers": ""
+  },
   "Built-in": {
     "Built-in": "Ingebouwd"
   },
   "Built-in apps": {
     "Built-in apps": "Ingebouwde apps"
+  },
+  "Built-in display": {
+    "Built-in display": ""
   },
   "Built-in plugins": {
     "Built-in plugins": "Ingebouwde plug-ins"
@@ -1802,6 +1820,9 @@
   "Changing these replaces the tablet section in your niri config": {
     "Changing these replaces the tablet section in your niri config": ""
   },
+  "Changing this replaces the touch section in your niri config": {
+    "Changing this replaces the touch section in your niri config": ""
+  },
   "Channel": {
     "Channel": "Kanaal"
   },
@@ -1838,6 +1859,9 @@
   "Cheatsheet": {
     "Cheatsheet": "Spiekbriefje"
   },
+  "Check Config": {
+    "Check Config": ""
+  },
   "Check for system updates": {
     "Check for system updates": "Controleren op systeemupdates"
   },
@@ -1847,17 +1871,26 @@
   "Check interval": {
     "Check interval": "Controle-interval"
   },
+  "Check on Save": {
+    "Check on Save": ""
+  },
   "Check on startup": {
     "Check on startup": "Controleren bij opstarten"
   },
   "Check status": {
     "Check status": "Status controleren"
   },
+  "Check this config with the refresh button. Select a problem to go to it.": {
+    "Check this config with the refresh button. Select a problem to go to it.": ""
+  },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "Controleer je aangepaste opdracht in Instellingen → Dock → Prullenbak."
   },
   "Checking for updates...": {
     "Checking for updates...": "Zoeken naar updates..."
+  },
+  "Checking the %1 config…": {
+    "Checking the %1 config…": ""
   },
   "Checking whether sudo authentication is needed...": {
     "Checking whether sudo authentication is needed...": "Controleren of sudo-authenticatie vereist is..."
@@ -1900,6 +1933,9 @@
   },
   "Choose which displays show this widget": {
     "Choose which displays show this widget": "Kies welke beeldschermen deze widget tonen"
+  },
+  "Chromium browsers": {
+    "Chromium browsers": ""
   },
   "Cipher": {
     "Cipher": "Cijfer"
@@ -2129,6 +2165,9 @@
   "Colors from wallpaper": {
     "Colors from wallpaper": "Kleuren van achtergrond"
   },
+  "Colors in This File": {
+    "Colors in This File": ""
+  },
   "Column Display": {
     "Column Display": "Kolomweergave"
   },
@@ -2197,6 +2236,9 @@
   },
   "Compression": {
     "Compression": "Compressie"
+  },
+  "Config": {
+    "Config": ""
   },
   "Config Format": {
     "Config Format": "Config-formaat"
@@ -2645,6 +2687,9 @@
   "DMS will then manage %1 animations and override animation settings in your config.": {
     "DMS will then manage %1 animations and override animation settings in your config.": "DMS beheert dan de animaties van %1 en overschrijft de animatie-instellingen in je configuratie."
   },
+  "DMS writes this file. Your changes are replaced the next time the theme or settings change.": {
+    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": ""
+  },
   "Daemon": {
     "Daemon": "Daemon"
   },
@@ -2680,9 +2725,6 @@
   },
   "Dark mode starts": {
     "Dark mode starts": "Donkere modus begint"
-  },
-  "Dark mode theme": {
-    "Dark mode theme": "Thema donkere modus"
   },
   "Darken modal background": {
     "Darken modal background": "Achtergrond van dialoogvenster verdonkeren"
@@ -3068,9 +3110,6 @@
   "Display family": {
     "Display family": "Displaylettertype"
   },
-  "Display line numbers in editor": {
-    "Display line numbers in editor": "Regelnummers weergeven in editor"
-  },
   "Display setup failed": {
     "Display setup failed": "Scherminstelling mislukt"
   },
@@ -3275,9 +3314,6 @@
   "Dynamic Theming": {
     "Dynamic Theming": "Dynamische thema's"
   },
-  "Dynamic colors from wallpaper": {
-    "Dynamic colors from wallpaper": "Dynamische kleuren van achtergrond"
-  },
   "Dynamic colors parse error: %1": {
     "Dynamic colors parse error: %1": "Fout bij verwerken dynamische kleuren: %1"
   },
@@ -3355,6 +3391,9 @@
   },
   "Editing the login screen, shared with the lock screen": {
     "Editing the login screen, shared with the lock screen": "Aanmeldscherm bewerken, gedeeld met het vergrendelscherm"
+  },
+  "Editor": {
+    "Editor": ""
   },
   "Education": {
     "Education": "Onderwijs"
@@ -3818,6 +3857,9 @@
   "Failed to save screenshot": {
     "Failed to save screenshot": "Opslaan van schermafdruk mislukt"
   },
+  "Failed to save window rule": {
+    "Failed to save window rule": ""
+  },
   "Failed to set brightness": {
     "Failed to set brightness": "Instellen van helderheid mislukt"
   },
@@ -3841,6 +3883,9 @@
   },
   "Failed to set profile image": {
     "Failed to set profile image": "Instellen van profielafbeelding mislukt"
+  },
+  "Failed to set up autostart": {
+    "Failed to set up autostart": ""
   },
   "Failed to start connection to %1": {
     "Failed to start connection to %1": "Starten van verbinding met %1 mislukt"
@@ -3947,8 +3992,8 @@
   "Fill": {
     "Fill": "Vullen"
   },
-  "Fill gaps up to the highest workspace in use": {
-    "Fill gaps up to the highest workspace in use": ""
+  "Fill gaps": {
+    "Fill gaps": ""
   },
   "Fill mode": {
     "Fill mode": "Vulmodus"
@@ -3958,9 +4003,6 @@
   },
   "Filter by type": {
     "Filter by type": "Filteren op type"
-  },
-  "Find in Text": {
-    "Find in Text": "Zoeken in tekst"
   },
   "Find in note...": {
     "Find in note...": "Zoeken in notitie..."
@@ -3991,6 +4033,9 @@
   },
   "Finish strength": {
     "Finish strength": ""
+  },
+  "Firefox and Zen profiles": {
+    "Firefox and Zen profiles": ""
   },
   "Fires even when an app inhibits shortcuts": {
     "Fires even when an app inhibits shortcuts": "Wordt geactiveerd, zelfs als een app sneltoetsen blokkeert"
@@ -4268,9 +4313,6 @@
   "From %1": {
     "From %1": "Uit %1"
   },
-  "From an archive or a folder. Nothing inside it is run.": {
-    "From an archive or a folder. Nothing inside it is run.": "Vanuit een archief of map. Er wordt niets uit uitgevoerd."
-  },
   "From anywhere": {
     "From anywhere": ""
   },
@@ -4414,9 +4456,6 @@
   },
   "Glass app tiles keep their own sheen and rim": {
     "Glass app tiles keep their own sheen and rim": ""
-  },
-  "Global fonts can be configured in Settings → Personalization": {
-    "Global fonts can be configured in Settings → Personalization": "Globale lettertypen kunnen worden geconfigureerd in Instellingen → Personalisatie"
   },
   "Global shortcuts": {
     "Global shortcuts": "Globale sneltoetsen"
@@ -4778,6 +4817,9 @@
   "How long the title stays after a track change": {
     "How long the title stays after a track change": "Hoe lang de titel blijft staan na een nummerwissel"
   },
+  "How much of the wallpaper's color backgrounds take, in the shell and themed apps": {
+    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": ""
+  },
   "Hue": {
     "Hue": "Tint"
   },
@@ -4947,9 +4989,6 @@
   "Import VPN": {
     "Import VPN": "VPN importeren"
   },
-  "In use": {
-    "In use": "In gebruik"
-  },
   "Inactive display color": {
     "Inactive display color": "Kleur inactief scherm"
   },
@@ -5076,14 +5115,14 @@
   "Input method settings": {
     "Input method settings": ""
   },
+  "Insert %1": {
+    "Insert %1": ""
+  },
   "Insert your security key...": {
     "Insert your security key...": "Plaats uw beveiligingssleutel..."
   },
   "Inset padding": {
     "Inset padding": "Binnenmarge"
-  },
-  "Inset the Notepad from screen edges using the compositor's configured gaps": {
-    "Inset the Notepad from screen edges using the compositor's configured gaps": "Plaats het notitieblok vanaf de schermranden met behulp van de ingestelde tussenruimtes van de compositor"
   },
   "Install": {
     "Install": "Installeren"
@@ -5294,6 +5333,9 @@
   },
   "Keybinds": {
     "Keybinds": "Sneltoetsen"
+  },
+  "Keyboard backlight": {
+    "Keyboard backlight": ""
   },
   "Keyboard layout": {
     "Keyboard layout": "Toetsenbordindeling"
@@ -5531,9 +5573,6 @@
   },
   "Light mode starts": {
     "Light mode starts": "Lichte modus begint"
-  },
-  "Light mode theme": {
-    "Light mode theme": "Thema lichte modus"
   },
   "Lightest": {
     "Lightest": "Lichtste"
@@ -5790,12 +5829,6 @@
   "Manage all connections": {
     "Manage all connections": "Alle verbindingen beheren"
   },
-  "Manage profiles": {
-    "Manage profiles": "Profielen beheren"
-  },
-  "Manage themes": {
-    "Manage themes": "Thema's beheren"
-  },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "Beheerd door Frame in Verbonden Modus"
   },
@@ -5889,6 +5922,9 @@
   "Match Criteria": {
     "Match Criteria": "Overeenkomstcriteria"
   },
+  "Match compositor screen-edge gaps": {
+    "Match compositor screen-edge gaps": ""
+  },
   "Match folder colors to theme": {
     "Match folder colors to theme": "Mapkleuren aanpassen aan thema"
   },
@@ -5909,12 +5945,6 @@
   },
   "Material colors generated from wallpaper": {
     "Material colors generated from wallpaper": "Material-kleuren gegenereerd van achtergrond"
-  },
-  "Material palette": {
-    "Material palette": "Material-palet"
-  },
-  "Matugen Missing": {
-    "Matugen Missing": "Matugen ontbreekt"
   },
   "Matugen palette": {
     "Matugen palette": "Matugen-palet"
@@ -6243,6 +6273,9 @@
   "Move an interface here": {
     "Move an interface here": ""
   },
+  "Move down": {
+    "Move down": ""
+  },
   "Move here": {
     "Move here": ""
   },
@@ -6260,6 +6293,9 @@
   },
   "Move to scratchpad: %1": {
     "Move to scratchpad: %1": "Naar scratchpad verplaatsen: %1"
+  },
+  "Move up": {
+    "Move up": ""
   },
   "Move workspace to this display": {
     "Move workspace to this display": "Werkblad naar dit beeldscherm verplaatsen"
@@ -6549,6 +6585,9 @@
   "No codecs found": {
     "No codecs found": "Geen codecs gevonden"
   },
+  "No colors found": {
+    "No colors found": ""
+  },
   "No configurable settings": {
     "No configurable settings": "Geen configureerbare instellingen"
   },
@@ -6584,6 +6623,9 @@
   },
   "No errors": {
     "No errors": "Geen fouten"
+  },
+  "No events": {
+    "No events": ""
   },
   "No excluded apps configured": {
     "No excluded apps configured": "Geen uitgesloten apps geconfigureerd"
@@ -7029,6 +7071,9 @@
   "Once a week": {
     "Once a week": "Eens per week"
   },
+  "One tone": {
+    "One tone": ""
+  },
   "Ongoing activities kept as small icons beside the island content. 0 hides them": {
     "Ongoing activities kept as small icons beside the island content. 0 hides them": "Lopende activiteiten die als kleine pictogrammen naast de inhoud van het eiland blijven staan. 0 verbergt ze"
   },
@@ -7056,6 +7101,9 @@
   "Only when low": {
     "Only when low": ""
   },
+  "Only with empty search": {
+    "Only with empty search": ""
+  },
   "Opacity": {
     "Opacity": "Dekking"
   },
@@ -7079,6 +7127,12 @@
   },
   "Open a new note": {
     "Open a new note": "Een nieuwe notitie openen"
+  },
+  "Open a niri, Hyprland or Mango config to check it.": {
+    "Open a niri, Hyprland or Mango config to check it.": ""
+  },
+  "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": {
+    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": ""
   },
   "Open and close": {
     "Open and close": "Openen en sluiten"
@@ -7113,8 +7167,8 @@
   "Open network": {
     "Open network": "Open netwerk"
   },
-  "Open search bar to find text": {
-    "Open search bar to find text": "Zoekbalk openen om tekst te vinden"
+  "Open the Dux Forge panel when a save finds problems, instead of a notification": {
+    "Open the Dux Forge panel when a save finds problems, instead of a notification": ""
   },
   "Open widgets": {
     "Open widgets": "Widgets openen"
@@ -7278,11 +7332,14 @@
   "Override": {
     "Override": "Overschrijven"
   },
+  "Override Font Family": {
+    "Override Font Family": ""
+  },
   "Override border size": {
     "Override border size": "Randgrootte overschrijven"
   },
-  "Override floating window transparency for Notepad": {
-    "Override floating window transparency for Notepad": "Transparantie van zwevende vensters overschrijven voor Kladblok"
+  "Override global window opacity": {
+    "Override global window opacity": ""
   },
   "Override window radius": {
     "Override window radius": "Vensterradius overschrijven"
@@ -7367,9 +7424,6 @@
   },
   "Palette name": {
     "Palette name": "Paletnaam"
-  },
-  "Palette style": {
-    "Palette style": "Paletstijl"
   },
   "Panel height (rows)": {
     "Panel height (rows)": "Paneelhoogte (rijen)"
@@ -7521,11 +7575,14 @@
   "Pick Color": {
     "Pick Color": "Kleur kiezen"
   },
+  "Pick Color from Screen": {
+    "Pick Color from Screen": ""
+  },
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "Kies een andere bestandsbeheerder in Instellingen → Dock → Prullenbak."
   },
-  "Pick an icon theme first": {
-    "Pick an icon theme first": "Kies eerst een pictogramthema"
+  "Pick from Screen": {
+    "Pick from Screen": ""
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "Kies hoe lang meldingen moeten worden gepauzeerd"
@@ -7541,6 +7598,9 @@
   },
   "Pick on map": {
     "Pick on map": ""
+  },
+  "Picking a color needs the dms command.": {
+    "Picking a color needs the dms command.": ""
   },
   "Pill": {
     "Pill": "Pil"
@@ -7874,12 +7934,6 @@
   },
   "Preview pre-break warning": {
     "Preview pre-break warning": "Voorbeeld waarschuwing voor pauze"
-  },
-  "Preview, install and remove cursor themes": {
-    "Preview, install and remove cursor themes": "Cursorthema's bekijken, installeren en verwijderen"
-  },
-  "Preview, install and remove icon themes": {
-    "Preview, install and remove icon themes": "Pictogramthema's bekijken, installeren en verwijderen"
   },
   "Preview: %1": {
     "Preview: %1": "Voorbeeld: %1"
@@ -8313,6 +8367,9 @@
   "Remove admin": {
     "Remove admin": "Beheerder ontnemen"
   },
+  "Remove all autostart entries?": {
+    "Remove all autostart entries?": ""
+  },
   "Remove all shortcuts": {
     "Remove all shortcuts": "Alle sneltoetsen verwijderen"
   },
@@ -8471,6 +8528,9 @@
   },
   "Reset to %1": {
     "Reset to %1": "Herstellen naar %1"
+  },
+  "Reset to when applied": {
+    "Reset to when applied": ""
   },
   "Resident": {
     "Resident": "Resident"
@@ -8652,6 +8712,9 @@
   "Run full sync": {
     "Run full sync": "Volledige synchronisatie uitvoeren"
   },
+  "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": {
+    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": ""
+  },
   "Run user templates": {
     "Run user templates": "Gebruikerssjablonen uitvoeren"
   },
@@ -8706,6 +8769,9 @@
   "Same as workspace change": {
     "Same as workspace change": "Zelfde als bij wisselen van werkblad"
   },
+  "Same keys as %1": {
+    "Same keys as %1": ""
+  },
   "Satellites": {
     "Satellites": "Satellieten"
   },
@@ -8735,6 +8801,9 @@
   },
   "Save location, format, capture behavior": {
     "Save location, format, capture behavior": "Opslaglocatie, formaat, vastleggedrag"
+  },
+  "Save opened files as you type": {
+    "Save opened files as you type": ""
   },
   "Save password": {
     "Save password": "Wachtwoord opslaan"
@@ -8928,6 +8997,9 @@
   "Secondary": {
     "Secondary": "Secundair"
   },
+  "Secondary time zone": {
+    "Secondary time zone": ""
+  },
   "Section dividers": {
     "Section dividers": "Sectiescheidingslijnen"
   },
@@ -9063,6 +9135,9 @@
   "Separate light and dark": {
     "Separate light and dark": "Licht en donker afzonderlijk"
   },
+  "Separate network": {
+    "Separate network": ""
+  },
   "Separate per display": {
     "Separate per display": "Afzonderlijk per scherm"
   },
@@ -9120,14 +9195,14 @@
   "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": {
     "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": "Stel een van deze omgevingsvariabelen in en herstart daarna de shell:\n%1\n\nAlleen voor %2 moet %3 geïnstalleerd zijn."
   },
-  "Set under Theme & colors, Derived color": {
-    "Set under Theme & colors, Derived color": "Ingesteld onder Thema & kleuren, Afgeleide kleur"
-  },
   "Set up": {
     "Set up": "Instellen"
   },
   "Set up a Wi-Fi hotspot for sharing this connection.": {
     "Set up a Wi-Fi hotspot for sharing this connection.": "Stel een wifi-hotspot in om deze verbinding te delen."
+  },
+  "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": {
+    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": ""
   },
   "Setting": {
     "Setting": "Instelling"
@@ -9255,6 +9330,9 @@
   "Show \"config reloaded\" toast": {
     "Show \"config reloaded\" toast": "Toastmelding \"configuratie herladen\" tonen"
   },
+  "Show %1": {
+    "Show %1": ""
+  },
   "Show AM/PM": {
     "Show AM/PM": "AM/PM tonen"
   },
@@ -9263,6 +9341,9 @@
   },
   "Show Line Numbers": {
     "Show Line Numbers": "Regelnummers tonen"
+  },
+  "Show Problems": {
+    "Show Problems": ""
   },
   "Show QR Code": {
     "Show QR Code": "QR-code tonen"
@@ -9317,9 +9398,6 @@
   },
   "Show discharge rate": {
     "Show discharge rate": "Ontlaadvermogen tonen"
-  },
-  "Show empty workspaces": {
-    "Show empty workspaces": ""
   },
   "Show every author": {
     "Show every author": "Alle auteurs tonen"
@@ -9483,9 +9561,6 @@
   "Shown only while the microphone, camera or screen sharing is in use": {
     "Shown only while the microphone, camera or screen sharing is in use": "Alleen getoond terwijl de microfoon, camera of scherm delen in gebruik is"
   },
-  "Shown while no image or color is set": {
-    "Shown while no image or color is set": "Getoond zolang er geen afbeelding of kleur is ingesteld"
-  },
   "Shows all running applications with focus indication": {
     "Shows all running applications with focus indication": "Toont alle actieve applicaties met focusindicatie"
   },
@@ -9518,6 +9593,9 @@
   },
   "Shutdown": {
     "Shutdown": "Afsluiten"
+  },
+  "Sidebar background": {
+    "Sidebar background": ""
   },
   "Signal": {
     "Signal": "Signaal"
@@ -9792,6 +9870,9 @@
   "Started": {
     "Started": "Gestart"
   },
+  "Started by %1": {
+    "Started by %1": ""
+  },
   "Starting hotspot...": {
     "Starting hotspot...": "Hotspot starten..."
   },
@@ -9944,6 +10025,9 @@
   },
   "Surface opacity": {
     "Surface opacity": "Dekking oppervlak"
+  },
+  "Surface tint": {
+    "Surface tint": ""
   },
   "Surfaces": {
     "Surfaces": "Oppervlakken"
@@ -10203,6 +10287,9 @@
   "Text style": {
     "Text style": "Tekststijl"
   },
+  "The %1 config is valid": {
+    "The %1 config is valid": ""
+  },
   "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": {
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": "De omgevingsvariabele %1 is niet ingesteld of de socket is niet beschikbaar. Deze is vereist voor automatisch pluginbeheer."
   },
@@ -10226,6 +10313,9 @@
   },
   "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": {
     "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": "Onderstaande instellingen wijzigen je GTK- en Qt-instellingen. Wil je je huidige configuratie bewaren, maak er dan een back-up van (%1 en %2)."
+  },
+  "The check failed with exit code %1.": {
+    "The check failed with exit code %1.": ""
   },
   "The click that focuses a window does not reach the app": {
     "The click that focuses a window does not reach the app": "De klik die een venster focus geeft, bereikt de app niet"
@@ -10295,6 +10385,9 @@
   },
   "Theme & colors": {
     "Theme & colors": "Thema & kleuren"
+  },
+  "Theme Colors": {
+    "Theme Colors": ""
   },
   "Theme color": {
     "Theme color": "Themakleur"
@@ -10367,6 +10460,9 @@
   },
   "This display does not report VRR support": {
     "This display does not report VRR support": "Dit scherm meldt geen VRR-ondersteuning"
+  },
+  "This file is not part of a config. Showing the last %1 config checked.": {
+    "This file is not part of a config. Showing the last %1 config checked.": ""
   },
   "This may take a few seconds": {
     "This may take a few seconds": "Dit kan enkele seconden duren"
@@ -10536,9 +10632,6 @@
   "Toggle Settings": {
     "Toggle Settings": "Instellingen aan/uit"
   },
-  "Toggle fonts": {
-    "Toggle fonts": "Lettertypen in-/uitschakelen"
-  },
   "Toggle input method": {
     "Toggle input method": "Invoermethode aan/uit"
   },
@@ -10611,6 +10704,9 @@
   "Touchpad": {
     "Touchpad": "Touchpad"
   },
+  "Touchscreen": {
+    "Touchscreen": ""
+  },
   "Track screen time": {
     "Track screen time": "Schermtijd bijhouden"
   },
@@ -10682,6 +10778,9 @@
   },
   "Turn off now": {
     "Turn off now": "Nu uitschakelen"
+  },
+  "Two tone": {
+    "Two tone": ""
   },
   "Two-finger": {
     "Two-finger": "Twee vingers"
@@ -10764,6 +10863,9 @@
   "Unknown Track": {
     "Unknown Track": "Onbekend nummer"
   },
+  "Unknown value %1": {
+    "Unknown value %1": ""
+  },
   "Unlink": {
     "Unlink": "Ontkoppelen"
   },
@@ -10844,6 +10946,9 @@
   },
   "Up to date": {
     "Up to date": "Bijgewerkt"
+  },
+  "Upcoming": {
+    "Upcoming": ""
   },
   "Update": {
     "Update": "Bijwerken"
@@ -11025,9 +11130,6 @@
   "Uses your wallpaper, fonts and lock screen settings.": {
     "Uses your wallpaper, fonts and lock screen settings.": "Gebruikt je achtergrond, lettertypen en vergrendelscherminstellingen."
   },
-  "Using global monospace font from Settings → Personalization": {
-    "Using global monospace font from Settings → Personalization": "Gebruikt globaal monospace-lettertype uit Instellingen → Personalisatie"
-  },
   "Using shared settings from Gamma Control": {
     "Using shared settings from Gamma Control": "Gebruikt gedeelde instellingen van Gammaregeling"
   },
@@ -11201,9 +11303,6 @@
   },
   "Wallpaper & colors": {
     "Wallpaper & colors": "Achtergrond & kleuren"
-  },
-  "Wallpaper Error": {
-    "Wallpaper Error": "Achtergrondfout"
   },
   "Wallpaper fill mode": {
     "Wallpaper fill mode": "Vulmodus achtergrond"
@@ -11385,6 +11484,9 @@
   "Window": {
     "Window": ""
   },
+  "Window & Appearance": {
+    "Window & Appearance": ""
+  },
   "Window Height": {
     "Window Height": "Vensterhoogte"
   },
@@ -11420,6 +11522,9 @@
   },
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": "Zonder ingeschakelde balk, Stip of dockstarter zijn sneltoetsen de enige weg terug naar de instellingen"
+  },
+  "With windows on 1 and 4, also shows 2 and 3": {
+    "With windows on 1 and 4, also shows 2 and 3": ""
   },
   "Wobble damping": {
     "Wobble damping": "Wiebeldemping"
@@ -11760,6 +11865,9 @@
   },
   "noun, badge on a keybind that overrides the default": {
     "Override": "Overschrijving"
+  },
+  "noun, brightness response curve": {
+    "Curve": ""
   },
   "noun, overflow button position before the first widget": {
     "Start": "Begin"

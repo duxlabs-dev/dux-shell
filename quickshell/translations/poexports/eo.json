@@ -77,6 +77,9 @@
   "%1 characters": {
     "%1 characters": "%1 signoj"
   },
+  "%1 checks this config each time you save. Select a problem to go to it.": {
+    "%1 checks this config each time you save. Select a problem to go to it.": ""
+  },
   "%1 class": {
     "%1 class": "%1 klaso"
   },
@@ -88,9 +91,6 @@
   },
   "%1 cores, %2 threads": {
     "%1 cores, %2 threads": ""
-  },
-  "%1 could not be read": {
-    "%1 could not be read": ""
   },
   "%1 day": {
     "%1 day": "%1 tago"
@@ -122,14 +122,14 @@
   "%1 fixes": {
     "%1 fixes": "%1 riparoj"
   },
+  "%1 found problems in its config.": {
+    "%1 found problems in its config.": ""
+  },
   "%1 h %2 m left": {
     "%1 h %2 m left": "%1 h %2 m restas"
   },
   "%1 h left": {
     "%1 h left": "Restas %1 h"
-  },
-  "%1 has no folders that can be recolored": {
-    "%1 has no folders that can be recolored": ""
   },
   "%1 holds this edge, so the dock stays hidden there": {
     "%1 holds this edge, so the dock stays hidden there": "%1 okupas ĉi tiun randon, tial la doko restas kaŝita tie"
@@ -158,14 +158,11 @@
   "%1 is inactive": {
     "%1 is inactive": ""
   },
-  "%1 is not installed": {
-    "%1 is not installed": ""
+  "%1 is not installed, so the config cannot be checked": {
+    "%1 is not installed, so the config cannot be checked": ""
   },
   "%1 is not installed. Install the package to manage the greeter.": {
     "%1 is not installed. Install the package to manage the greeter.": ""
-  },
-  "%1 is not supported": {
-    "%1 is not supported": ""
   },
   "%1 is now included in config": {
     "%1 is now included in config": "%1 nun inkluziviĝas en la agordo"
@@ -254,11 +251,17 @@
   "%1 printers": {
     "%1 printers": "%1 presiloj"
   },
+  "%1 problems": {
+    "%1 problems": ""
+  },
   "%1 process": {
     "%1 process": ""
   },
   "%1 processes": {
     "%1 processes": ""
+  },
+  "%1 rejects this config": {
+    "%1 rejects this config": ""
   },
   "%1 second": {
     "%1 second": "%1 sekundo"
@@ -311,6 +314,9 @@
   "%1 years": {
     "%1 years": ""
   },
+  "%1, line %2": {
+    "%1, line %2": ""
+  },
   "%1: %2": {
     "%1: %2": "%1: %2"
   },
@@ -344,6 +350,9 @@
   "+ %1 more": {
     "+ %1 more": "+ ankoraŭ %1"
   },
+  "+%1": {
+    "+%1": ""
+  },
   "+%1 conditions": {
     "+%1 conditions": ""
   },
@@ -355,6 +364,9 @@
   },
   "1 notification": {
     "1 notification": "1 sciigo"
+  },
+  "1 problem": {
+    "1 problem": ""
   },
   "1 task": {
     "1 task": "1 tasko"
@@ -656,6 +668,9 @@
   "Adds concave curves where the bar meets the screen edge": {
     "Adds concave curves where the bar meets the screen edge": "Aldonas konkavajn kurbojn kie la breto renkontas la ekranrandon"
   },
+  "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": {
+    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": ""
+  },
   "Adds them to the %1 group so they can run %2": {
     "Adds them to the %1 group so they can run %2": ""
   },
@@ -937,9 +952,6 @@
   },
   "Applications": {
     "Applications": "Aplikaĵoj"
-  },
-  "Applications and commands to start automatically when you log in": {
-    "Applications and commands to start automatically when you log in": "Aplikoj kaj komandoj por komenci aŭtomate kiam vi ensalutas"
   },
   "Applies the saved profile that matches the connected displays": {
     "Applies the saved profile that matches the connected displays": "Aplikas la konservitan profilon kiu kongruas kun la konektitaj ekranoj"
@@ -1235,14 +1247,14 @@
   "Automatically picks the scheme variant based on the wallpaper.": {
     "Automatically picks the scheme variant based on the wallpaper.": "Aŭtomate elektas la skeman varianton surbaze de la fonbildo."
   },
-  "Automatically save changes to opened files as you type": {
-    "Automatically save changes to opened files as you type": "Aŭtomate konservu ŝanĝojn al malfermitaj dosieroj dum vi tajpas"
-  },
   "Autostart apps": {
     "Autostart apps": "Memlanĉaj aplikaĵoj"
   },
   "Autostart entries will not run at login because %1 is not active.": {
     "Autostart entries will not run at login because %1 is not active.": ""
+  },
+  "Autostart entries will run from the next login": {
+    "Autostart entries will run from the next login": ""
   },
   "Available": {
     "Available": "Disponebla"
@@ -1589,11 +1601,17 @@
   "Browser, terminal, file manager, media": {
     "Browser, terminal, file manager, media": "Retumilo, terminalo, dosiermastrumilo, aŭdvidaĵo"
   },
+  "Browsers": {
+    "Browsers": ""
+  },
   "Built-in": {
     "Built-in": "Enkonstruita"
   },
   "Built-in apps": {
     "Built-in apps": "Enkonstruitaj aplikaĵoj"
+  },
+  "Built-in display": {
+    "Built-in display": ""
   },
   "Built-in plugins": {
     "Built-in plugins": "Enkonstruitaj kromprogramoj"
@@ -1802,6 +1820,9 @@
   "Changing these replaces the tablet section in your niri config": {
     "Changing these replaces the tablet section in your niri config": ""
   },
+  "Changing this replaces the touch section in your niri config": {
+    "Changing this replaces the touch section in your niri config": ""
+  },
   "Channel": {
     "Channel": "Kanalo"
   },
@@ -1838,6 +1859,9 @@
   "Cheatsheet": {
     "Cheatsheet": ""
   },
+  "Check Config": {
+    "Check Config": ""
+  },
   "Check for system updates": {
     "Check for system updates": "Kontroli sistemajn ĝisdatigojn"
   },
@@ -1847,17 +1871,26 @@
   "Check interval": {
     "Check interval": "Kontrolu intervalon"
   },
+  "Check on Save": {
+    "Check on Save": ""
+  },
   "Check on startup": {
     "Check on startup": "Kontrolu dum ekfunkciigo"
   },
   "Check status": {
     "Check status": "Kontroli staton"
   },
+  "Check this config with the refresh button. Select a problem to go to it.": {
+    "Check this config with the refresh button. Select a problem to go to it.": ""
+  },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "Kontrolu vian kutiman komandon en Agordoj → Doko → Rubujo."
   },
   "Checking for updates...": {
     "Checking for updates...": "Kontrolas ĝisdatigojn..."
+  },
+  "Checking the %1 config…": {
+    "Checking the %1 config…": ""
   },
   "Checking whether sudo authentication is needed...": {
     "Checking whether sudo authentication is needed...": "Kontrolas ĉu necesas sudo-aŭtentigo…"
@@ -1900,6 +1933,9 @@
   },
   "Choose which displays show this widget": {
     "Choose which displays show this widget": "Elekti kiuj ekranoj montras ĉi tiun fenestraĵon"
+  },
+  "Chromium browsers": {
+    "Chromium browsers": ""
   },
   "Cipher": {
     "Cipher": "Ĉifro"
@@ -2129,6 +2165,9 @@
   "Colors from wallpaper": {
     "Colors from wallpaper": "Koloroj el fonbildo"
   },
+  "Colors in This File": {
+    "Colors in This File": ""
+  },
   "Column Display": {
     "Column Display": "Kolumna vidigo"
   },
@@ -2197,6 +2236,9 @@
   },
   "Compression": {
     "Compression": ""
+  },
+  "Config": {
+    "Config": ""
   },
   "Config Format": {
     "Config Format": "Agorda formato"
@@ -2645,6 +2687,9 @@
   "DMS will then manage %1 animations and override animation settings in your config.": {
     "DMS will then manage %1 animations and override animation settings in your config.": ""
   },
+  "DMS writes this file. Your changes are replaced the next time the theme or settings change.": {
+    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": ""
+  },
   "Daemon": {
     "Daemon": ""
   },
@@ -2680,9 +2725,6 @@
   },
   "Dark mode starts": {
     "Dark mode starts": "Malhela reĝimo komenciĝas"
-  },
-  "Dark mode theme": {
-    "Dark mode theme": "Etoso por malhela reĝimo"
   },
   "Darken modal background": {
     "Darken modal background": "Malheligi fonon de modaloj"
@@ -3068,9 +3110,6 @@
   "Display family": {
     "Display family": "Ekrana familio"
   },
-  "Display line numbers in editor": {
-    "Display line numbers in editor": "Montru linionumeroj en redaktilo"
-  },
   "Display setup failed": {
     "Display setup failed": "Agordo de ekrano malsukcesis"
   },
@@ -3275,9 +3314,6 @@
   "Dynamic Theming": {
     "Dynamic Theming": "Dinamika etosigo"
   },
-  "Dynamic colors from wallpaper": {
-    "Dynamic colors from wallpaper": "Dinamikaj koloroj el fonbildo"
-  },
   "Dynamic colors parse error: %1": {
     "Dynamic colors parse error: %1": "Eraro de analizado de dinamikaj koloroj: %1"
   },
@@ -3355,6 +3391,9 @@
   },
   "Editing the login screen, shared with the lock screen": {
     "Editing the login screen, shared with the lock screen": "Redaktante la salutekranon, kunhavatan kun la ŝlosekrano"
+  },
+  "Editor": {
+    "Editor": ""
   },
   "Education": {
     "Education": "Edukado"
@@ -3818,6 +3857,9 @@
   "Failed to save screenshot": {
     "Failed to save screenshot": ""
   },
+  "Failed to save window rule": {
+    "Failed to save window rule": ""
+  },
   "Failed to set brightness": {
     "Failed to set brightness": "Malsukcesis agordi brilecon"
   },
@@ -3841,6 +3883,9 @@
   },
   "Failed to set profile image": {
     "Failed to set profile image": "Malsukcesis agordi profilbildon"
+  },
+  "Failed to set up autostart": {
+    "Failed to set up autostart": ""
   },
   "Failed to start connection to %1": {
     "Failed to start connection to %1": "Malsukcesis lanĉi konekton al %1"
@@ -3947,8 +3992,8 @@
   "Fill": {
     "Fill": "Plenigi"
   },
-  "Fill gaps up to the highest workspace in use": {
-    "Fill gaps up to the highest workspace in use": ""
+  "Fill gaps": {
+    "Fill gaps": ""
   },
   "Fill mode": {
     "Fill mode": "Pleniga reĝimo"
@@ -3958,9 +4003,6 @@
   },
   "Filter by type": {
     "Filter by type": "Filtru laŭ tipo"
-  },
-  "Find in Text": {
-    "Find in Text": "Trovi en teksto"
   },
   "Find in note...": {
     "Find in note...": "Trovi en noto..."
@@ -3991,6 +4033,9 @@
   },
   "Finish strength": {
     "Finish strength": ""
+  },
+  "Firefox and Zen profiles": {
+    "Firefox and Zen profiles": ""
   },
   "Fires even when an app inhibits shortcuts": {
     "Fires even when an app inhibits shortcuts": ""
@@ -4268,9 +4313,6 @@
   "From %1": {
     "From %1": "De %1"
   },
-  "From an archive or a folder. Nothing inside it is run.": {
-    "From an archive or a folder. Nothing inside it is run.": ""
-  },
   "From anywhere": {
     "From anywhere": ""
   },
@@ -4414,9 +4456,6 @@
   },
   "Glass app tiles keep their own sheen and rim": {
     "Glass app tiles keep their own sheen and rim": ""
-  },
-  "Global fonts can be configured in Settings → Personalization": {
-    "Global fonts can be configured in Settings → Personalization": "Tutmondaj tiparoj povas esti agorditaj en Agordoj → Personigo"
   },
   "Global shortcuts": {
     "Global shortcuts": ""
@@ -4778,6 +4817,9 @@
   "How long the title stays after a track change": {
     "How long the title stays after a track change": ""
   },
+  "How much of the wallpaper's color backgrounds take, in the shell and themed apps": {
+    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": ""
+  },
   "Hue": {
     "Hue": "Nuanco"
   },
@@ -4947,9 +4989,6 @@
   "Import VPN": {
     "Import VPN": "Importi VPN"
   },
-  "In use": {
-    "In use": ""
-  },
   "Inactive display color": {
     "Inactive display color": "Koloro de neaktiva ekrano"
   },
@@ -5076,14 +5115,14 @@
   "Input method settings": {
     "Input method settings": ""
   },
+  "Insert %1": {
+    "Insert %1": ""
+  },
   "Insert your security key...": {
     "Insert your security key...": "Enmetu vian sekurŝlosilon..."
   },
   "Inset padding": {
     "Inset padding": "Enmeta marĝeno"
-  },
-  "Inset the Notepad from screen edges using the compositor's configured gaps": {
-    "Inset the Notepad from screen edges using the compositor's configured gaps": "Enmetu la Notepad de ekranaj randoj uzante la agorditajn interspacojn de la kompostisto"
   },
   "Install": {
     "Install": "Instali"
@@ -5294,6 +5333,9 @@
   },
   "Keybinds": {
     "Keybinds": "Klavkombinoj"
+  },
+  "Keyboard backlight": {
+    "Keyboard backlight": ""
   },
   "Keyboard layout": {
     "Keyboard layout": "Klavara aranĝo"
@@ -5531,9 +5573,6 @@
   },
   "Light mode starts": {
     "Light mode starts": "Hela reĝimo komenciĝas"
-  },
-  "Light mode theme": {
-    "Light mode theme": "Etoso por hela reĝimo"
   },
   "Lightest": {
     "Lightest": "Plej hela"
@@ -5790,12 +5829,6 @@
   "Manage all connections": {
     "Manage all connections": ""
   },
-  "Manage profiles": {
-    "Manage profiles": ""
-  },
-  "Manage themes": {
-    "Manage themes": ""
-  },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "Administrita de Frame en Konektita Reĝimo"
   },
@@ -5889,6 +5922,9 @@
   "Match Criteria": {
     "Match Criteria": "Kongruaj kriterioj"
   },
+  "Match compositor screen-edge gaps": {
+    "Match compositor screen-edge gaps": ""
+  },
   "Match folder colors to theme": {
     "Match folder colors to theme": ""
   },
@@ -5909,12 +5945,6 @@
   },
   "Material colors generated from wallpaper": {
     "Material colors generated from wallpaper": "Materiaj koloroj generitaj el fonbildo"
-  },
-  "Material palette": {
-    "Material palette": "Material-paletro"
-  },
-  "Matugen Missing": {
-    "Matugen Missing": "Matugen mankas"
   },
   "Matugen palette": {
     "Matugen palette": "Paletro de Matugen"
@@ -6243,6 +6273,9 @@
   "Move an interface here": {
     "Move an interface here": ""
   },
+  "Move down": {
+    "Move down": ""
+  },
   "Move here": {
     "Move here": ""
   },
@@ -6260,6 +6293,9 @@
   },
   "Move to scratchpad: %1": {
     "Move to scratchpad: %1": "Movi al notbloko: %1"
+  },
+  "Move up": {
+    "Move up": ""
   },
   "Move workspace to this display": {
     "Move workspace to this display": ""
@@ -6549,6 +6585,9 @@
   "No codecs found": {
     "No codecs found": "Neniuj kodekoj trovitaj"
   },
+  "No colors found": {
+    "No colors found": ""
+  },
   "No configurable settings": {
     "No configurable settings": "Neniuj agordeblaj agordoj"
   },
@@ -6584,6 +6623,9 @@
   },
   "No errors": {
     "No errors": "Neniuj eraroj"
+  },
+  "No events": {
+    "No events": ""
   },
   "No excluded apps configured": {
     "No excluded apps configured": "Neniuj ekskluditaj aplikaĵoj agorditaj"
@@ -7029,6 +7071,9 @@
   "Once a week": {
     "Once a week": "Unufoje semajne"
   },
+  "One tone": {
+    "One tone": ""
+  },
   "Ongoing activities kept as small icons beside the island content. 0 hides them": {
     "Ongoing activities kept as small icons beside the island content. 0 hides them": ""
   },
@@ -7056,6 +7101,9 @@
   "Only when low": {
     "Only when low": ""
   },
+  "Only with empty search": {
+    "Only with empty search": ""
+  },
   "Opacity": {
     "Opacity": "Opakeco"
   },
@@ -7079,6 +7127,12 @@
   },
   "Open a new note": {
     "Open a new note": "Malfermi novan noton"
+  },
+  "Open a niri, Hyprland or Mango config to check it.": {
+    "Open a niri, Hyprland or Mango config to check it.": ""
+  },
+  "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": {
+    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": ""
   },
   "Open and close": {
     "Open and close": ""
@@ -7113,8 +7167,8 @@
   "Open network": {
     "Open network": "Malferma reto"
   },
-  "Open search bar to find text": {
-    "Open search bar to find text": "Malfermi serĉ-breton por trovi tekston"
+  "Open the Dux Forge panel when a save finds problems, instead of a notification": {
+    "Open the Dux Forge panel when a save finds problems, instead of a notification": ""
   },
   "Open widgets": {
     "Open widgets": "Malfermi fenestraĵojn"
@@ -7278,11 +7332,14 @@
   "Override": {
     "Override": "Preterpasi"
   },
+  "Override Font Family": {
+    "Override Font Family": ""
+  },
   "Override border size": {
     "Override border size": "Preterpasi bordan grandon"
   },
-  "Override floating window transparency for Notepad": {
-    "Override floating window transparency for Notepad": "Superregi travideblecon de flosantaj fenestroj por Notbloko"
+  "Override global window opacity": {
+    "Override global window opacity": ""
   },
   "Override window radius": {
     "Override window radius": ""
@@ -7367,9 +7424,6 @@
   },
   "Palette name": {
     "Palette name": "Paletra nomo"
-  },
-  "Palette style": {
-    "Palette style": "Paletra stilo"
   },
   "Panel height (rows)": {
     "Panel height (rows)": "Panela alto (vicoj)"
@@ -7521,11 +7575,14 @@
   "Pick Color": {
     "Pick Color": "Elekti koloron"
   },
+  "Pick Color from Screen": {
+    "Pick Color from Screen": ""
+  },
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "Elektu alian dosieradministranton en Agordoj → Doko → Rubujo."
   },
-  "Pick an icon theme first": {
-    "Pick an icon theme first": ""
+  "Pick from Screen": {
+    "Pick from Screen": ""
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "Elektu kiom longe paŭzi sciigojn"
@@ -7541,6 +7598,9 @@
   },
   "Pick on map": {
     "Pick on map": ""
+  },
+  "Picking a color needs the dms command.": {
+    "Picking a color needs the dms command.": ""
   },
   "Pill": {
     "Pill": "Pilolo"
@@ -7874,12 +7934,6 @@
   },
   "Preview pre-break warning": {
     "Preview pre-break warning": ""
-  },
-  "Preview, install and remove cursor themes": {
-    "Preview, install and remove cursor themes": ""
-  },
-  "Preview, install and remove icon themes": {
-    "Preview, install and remove icon themes": ""
   },
   "Preview: %1": {
     "Preview: %1": "Antaŭrigardo: %1"
@@ -8313,6 +8367,9 @@
   "Remove admin": {
     "Remove admin": "Forigi administranton"
   },
+  "Remove all autostart entries?": {
+    "Remove all autostart entries?": ""
+  },
   "Remove all shortcuts": {
     "Remove all shortcuts": ""
   },
@@ -8471,6 +8528,9 @@
   },
   "Reset to %1": {
     "Reset to %1": ""
+  },
+  "Reset to when applied": {
+    "Reset to when applied": ""
   },
   "Resident": {
     "Resident": ""
@@ -8652,6 +8712,9 @@
   "Run full sync": {
     "Run full sync": "Ruli plenan sinkronigon"
   },
+  "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": {
+    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": ""
+  },
   "Run user templates": {
     "Run user templates": "Lanĉi uzantajn ŝablonojn"
   },
@@ -8706,6 +8769,9 @@
   "Same as workspace change": {
     "Same as workspace change": ""
   },
+  "Same keys as %1": {
+    "Same keys as %1": ""
+  },
   "Satellites": {
     "Satellites": "Satelitoj"
   },
@@ -8735,6 +8801,9 @@
   },
   "Save location, format, capture behavior": {
     "Save location, format, capture behavior": ""
+  },
+  "Save opened files as you type": {
+    "Save opened files as you type": ""
   },
   "Save password": {
     "Save password": "Konservi pasvorton"
@@ -8928,6 +8997,9 @@
   "Secondary": {
     "Secondary": "Duaranga"
   },
+  "Secondary time zone": {
+    "Secondary time zone": ""
+  },
   "Section dividers": {
     "Section dividers": ""
   },
@@ -9063,6 +9135,9 @@
   "Separate light and dark": {
     "Separate light and dark": "Apartigi helan kaj malhelan"
   },
+  "Separate network": {
+    "Separate network": ""
+  },
   "Separate per display": {
     "Separate per display": "Apartigi por ĉiu ekrano"
   },
@@ -9120,14 +9195,14 @@
   "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": {
     "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": ""
   },
-  "Set under Theme & colors, Derived color": {
-    "Set under Theme & colors, Derived color": "Agordita sub Etoso kaj koloroj, Derivita koloro"
-  },
   "Set up": {
     "Set up": "Agordi"
   },
   "Set up a Wi-Fi hotspot for sharing this connection.": {
     "Set up a Wi-Fi hotspot for sharing this connection.": "Agordu Wi-Fi-retkaptejon por kunhavigi ĉi tiun konekton."
+  },
+  "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": {
+    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": ""
   },
   "Setting": {
     "Setting": "agordo"
@@ -9255,6 +9330,9 @@
   "Show \"config reloaded\" toast": {
     "Show \"config reloaded\" toast": "Montri sciigeton «agordo reŝargita»"
   },
+  "Show %1": {
+    "Show %1": ""
+  },
   "Show AM/PM": {
     "Show AM/PM": ""
   },
@@ -9263,6 +9341,9 @@
   },
   "Show Line Numbers": {
     "Show Line Numbers": "Montri liniajn numerojn"
+  },
+  "Show Problems": {
+    "Show Problems": ""
   },
   "Show QR Code": {
     "Show QR Code": "Montri QR-kodon"
@@ -9317,9 +9398,6 @@
   },
   "Show discharge rate": {
     "Show discharge rate": "Montri malŝargrapidon"
-  },
-  "Show empty workspaces": {
-    "Show empty workspaces": ""
   },
   "Show every author": {
     "Show every author": ""
@@ -9483,9 +9561,6 @@
   "Shown only while the microphone, camera or screen sharing is in use": {
     "Shown only while the microphone, camera or screen sharing is in use": "Montrata nur dum mikrofono, fotilo aŭ ekrana kunhavigo estas uzata"
   },
-  "Shown while no image or color is set": {
-    "Shown while no image or color is set": "Montrata dum neniu bildo aŭ koloro estas agordita"
-  },
   "Shows all running applications with focus indication": {
     "Shows all running applications with focus indication": "Montras ĉiujn lanĉitajn aplikaĵojn kun fokusa indiko"
   },
@@ -9518,6 +9593,9 @@
   },
   "Shutdown": {
     "Shutdown": "Malŝalti"
+  },
+  "Sidebar background": {
+    "Sidebar background": ""
   },
   "Signal": {
     "Signal": "Signalo"
@@ -9792,6 +9870,9 @@
   "Started": {
     "Started": ""
   },
+  "Started by %1": {
+    "Started by %1": ""
+  },
   "Starting hotspot...": {
     "Starting hotspot...": "Startigante retkaptejon..."
   },
@@ -9944,6 +10025,9 @@
   },
   "Surface opacity": {
     "Surface opacity": "Surfaca Opakeco"
+  },
+  "Surface tint": {
+    "Surface tint": ""
   },
   "Surfaces": {
     "Surfaces": "Surfacoj"
@@ -10203,6 +10287,9 @@
   "Text style": {
     "Text style": "Teksta stilo"
   },
+  "The %1 config is valid": {
+    "The %1 config is valid": ""
+  },
   "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": {
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": ""
   },
@@ -10226,6 +10313,9 @@
   },
   "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": {
     "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": ""
+  },
+  "The check failed with exit code %1.": {
+    "The check failed with exit code %1.": ""
   },
   "The click that focuses a window does not reach the app": {
     "The click that focuses a window does not reach the app": ""
@@ -10295,6 +10385,9 @@
   },
   "Theme & colors": {
     "Theme & colors": "Etoso kaj koloroj"
+  },
+  "Theme Colors": {
+    "Theme Colors": ""
   },
   "Theme color": {
     "Theme color": "Etosa koloro"
@@ -10367,6 +10460,9 @@
   },
   "This display does not report VRR support": {
     "This display does not report VRR support": ""
+  },
+  "This file is not part of a config. Showing the last %1 config checked.": {
+    "This file is not part of a config. Showing the last %1 config checked.": ""
   },
   "This may take a few seconds": {
     "This may take a few seconds": "Ĉi tio eble prenos kelkajn sekundojn"
@@ -10536,9 +10632,6 @@
   "Toggle Settings": {
     "Toggle Settings": ""
   },
-  "Toggle fonts": {
-    "Toggle fonts": "Ŝaltu tiparojn"
-  },
   "Toggle input method": {
     "Toggle input method": ""
   },
@@ -10611,6 +10704,9 @@
   "Touchpad": {
     "Touchpad": "Tuŝplato"
   },
+  "Touchscreen": {
+    "Touchscreen": ""
+  },
   "Track screen time": {
     "Track screen time": "Spuri ekrantempon"
   },
@@ -10682,6 +10778,9 @@
   },
   "Turn off now": {
     "Turn off now": "Malŝaltu nun"
+  },
+  "Two tone": {
+    "Two tone": ""
   },
   "Two-finger": {
     "Two-finger": "Dufingra"
@@ -10764,6 +10863,9 @@
   "Unknown Track": {
     "Unknown Track": "Nekonata kanto"
   },
+  "Unknown value %1": {
+    "Unknown value %1": ""
+  },
   "Unlink": {
     "Unlink": "Malligi"
   },
@@ -10844,6 +10946,9 @@
   },
   "Up to date": {
     "Up to date": "Aktualigita"
+  },
+  "Upcoming": {
+    "Upcoming": ""
   },
   "Update": {
     "Update": "Ĝisdatigi"
@@ -11025,9 +11130,6 @@
   "Uses your wallpaper, fonts and lock screen settings.": {
     "Uses your wallpaper, fonts and lock screen settings.": "Uzas vian fonbildon, tiparojn kaj ŝlosekranajn agordojn."
   },
-  "Using global monospace font from Settings → Personalization": {
-    "Using global monospace font from Settings → Personalization": "Uzante tutmondan monospacan tiparon de Agordoj → Personigo"
-  },
   "Using shared settings from Gamma Control": {
     "Using shared settings from Gamma Control": "Uzante komunajn agordojn el gama-regilo"
   },
@@ -11201,9 +11303,6 @@
   },
   "Wallpaper & colors": {
     "Wallpaper & colors": "Fonbildo kaj koloroj"
-  },
-  "Wallpaper Error": {
-    "Wallpaper Error": "Eraro pri fonbildo"
   },
   "Wallpaper fill mode": {
     "Wallpaper fill mode": "Fonbilda plenig-reĝimo"
@@ -11385,6 +11484,9 @@
   "Window": {
     "Window": ""
   },
+  "Window & Appearance": {
+    "Window & Appearance": ""
+  },
   "Window Height": {
     "Window Height": "Alto de fenestro"
   },
@@ -11420,6 +11522,9 @@
   },
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": ""
+  },
+  "With windows on 1 and 4, also shows 2 and 3": {
+    "With windows on 1 and 4, also shows 2 and 3": ""
   },
   "Wobble damping": {
     "Wobble damping": ""
@@ -11760,6 +11865,9 @@
   },
   "noun, badge on a keybind that overrides the default": {
     "Override": "Preterpasi"
+  },
+  "noun, brightness response curve": {
+    "Curve": ""
   },
   "noun, overflow button position before the first widget": {
     "Start": "Komenco"
