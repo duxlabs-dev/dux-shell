@@ -155,7 +155,11 @@ jobs:
                Docs pending: <items>, only when the PR adds or changes an IPC function, CLI flag or setting and links no dux-docs PR
                Checked: <one line>. Model: claude-opus-5-5.
 
-               You read code and ran nothing, so the verdict never says the PR works. No findings: "Static read clean." plus what was checked.
+               The verdict starts with exactly one of these, then at most one sentence on what changed since an earlier review:
+               - no findings, and the merge state above reports no conflicts: "No issues found. Good to merge."
+               - no findings, and the merge state reports conflicts: "No issues found. Rebase needed before merging."
+               - findings: "<N> issues to fix before merging."
+               You read code and ran nothing, so never say the PR was run or tested.
 
             Flag only issues introduced by this PR:
             - Bugs: wrong logic, crashes, nil/undefined access, races, leaks (timers, connections, processes, handles), bad Go error handling, edge cases that will clearly be hit.
