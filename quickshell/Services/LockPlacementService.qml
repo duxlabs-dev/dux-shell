@@ -52,12 +52,7 @@ Singleton {
     }
 
     function neededFor(screen) {
-        return SettingsData.lockScreenWidgetInstances.some(instance => {
-            if (instance.widgetType !== "desktopClock" || instance.enabled === false || instance.config?.autoPosition === false || !DesktopWidgetRegistry.showsOnScreen(instance.config?.displayPreferences, screen))
-                return false;
-            const positionKey = instance.config?.syncPositionAcrossScreens ? "_synced" : SettingsData.getScreenDisplayName(screen);
-            return SessionData.desktopWidgetInstancePositions[instance.id]?.[positionKey]?.x === undefined;
-        });
+        return SettingsData.lockScreenWidgetInstances.some(instance => instance.widgetType === "desktopClock" && instance.enabled !== false && instance.config?.autoPosition !== false && DesktopWidgetRegistry.showsOnScreen(instance.config?.displayPreferences, screen));
     }
 
     function backgroundKey(screenName, width, height) {
@@ -95,7 +90,7 @@ Singleton {
 
     function layoutFor(screenName, sample, key, calculate) {
         if (!sample)
-            return {};
+            return layouts[screenName]?.positions ?? {};
         const cached = layouts[screenName];
         if (cached?.sampleKey === sample.key && cached.key === key)
             return cached.positions;

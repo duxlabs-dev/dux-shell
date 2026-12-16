@@ -7,6 +7,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 import "../../Common/KeyUtils.js" as KeyUtils
+import "../../Common/WallpaperFormats.js" as WallpaperFormats
 
 Item {
     id: root
@@ -176,17 +177,23 @@ Item {
             bucket: "wallpaper"
             showHiddenFiles: true
             startPath: SettingsData.lockScreenWallpaperPath || Theme.wallpaperPath
-            filters: ["*.jpg", "*.jpeg", "*.png", "*.bmp", "*.gif", "*.webp", "*.jxl", "*.avif", "*.heif", "*.svg"]
+            filters: WallpaperFormats.nameFilters(false)
             onAccepted: paths => SettingsData.set("lockScreenWallpaperPath", paths[0])
+            onDialogClosed: Qt.callLater(() => wallpaperBrowserLoader.active = false)
         }
     }
 
-    FileBrowserModal {
-        id: videoBrowserModal
-        browserTitle: I18n.tr("Select Video or Folder")
-        bucket: "video"
-        filters: ["*.mp4", "*.mkv", "*.webm", "*.mov", "*.avi", "*.m4v"]
-        onAccepted: paths => SettingsData.set("lockScreenVideoPath", paths[0])
+    LazyLoader {
+        id: videoBrowserLoader
+        active: false
+
+        FileBrowserModal {
+            browserTitle: I18n.tr("Select Video or Folder")
+            bucket: "video"
+            filters: ["*.mp4", "*.mkv", "*.webm", "*.mov", "*.avi", "*.m4v"]
+            onAccepted: paths => SettingsData.set("lockScreenVideoPath", paths[0])
+            onDialogClosed: Qt.callLater(() => videoBrowserLoader.active = false)
+        }
     }
 
     Process {
@@ -376,7 +383,7 @@ Item {
                             anchors.fill: parent
                             screen: lockThumb.previewScreen
                             scrimAlpha: scrimRow.currentValue / 100
-                            active: lockThumb.visible && root.pageSettled && (root.parentModal?.shouldBeVisible ?? true)
+                            active: lockThumb.visible && (root.parentModal?.shouldBeVisible ?? true)
                         }
                     }
                 }
@@ -565,7 +572,10 @@ Item {
 
                     actions: DButton {
                         text: I18n.tr("Browse")
-                        onClicked: videoBrowserModal.open()
+                        onClicked: {
+                            videoBrowserLoader.active = true;
+                            (videoBrowserLoader.item as FileBrowserModal)?.open();
+                        }
                     }
                 }
 

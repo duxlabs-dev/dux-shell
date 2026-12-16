@@ -11,6 +11,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.DCommon.Settings as DSettings
 import qs.Modules.Settings.Widgets
+import "../../Common/Format.js" as Format
 import "../../Common/IconFolders.js" as IconFolders
 import "../../Common/ThemePalette.js" as ThemePalette
 import "../../DCommon/Common/MaterialWallpaper.js" as Art
@@ -21,7 +22,7 @@ Column {
 
     property var parentModal: null
     readonly property bool perMonitor: SessionData.perMonitorWallpaper
-    readonly property string selectedScreen: SettingsUiState.selectedWallpaperScreen || firstScreenName()
+    readonly property string selectedScreen: SettingsUiState.wallpaperScreenName
     readonly property string currentWallpaper: {
         SessionData.monitorWallpapers;
         return perMonitor ? SessionData.getMonitorWallpaper(selectedScreen) : SessionData.wallpaperPath;
@@ -32,7 +33,7 @@ Column {
     readonly property bool materialWallpaper: currentWallpaper === ""
     readonly property string pendingWallpaperInstall: PopoutService.pendingWallpaperInstall
     readonly property bool dynamicTheme: Theme.currentTheme === Theme.dynamic && Theme.currentThemeCategory !== "registry"
-    readonly property var selectedDisplay: Quickshell.screens.find(screen => screen.name === selectedScreen) ?? Quickshell.screens[0]
+    readonly property var selectedDisplay: Quickshell.screens.find(screen => screen.name === selectedScreen) ?? null
     readonly property real displayAspectRatio: selectedDisplay ? selectedDisplay.width / selectedDisplay.height : Art.designWidth / Art.designHeight
     readonly property var themePalette: ThemePalette.pick({
         "primary": Theme.primary,
@@ -43,14 +44,17 @@ Column {
         "error": Theme.error,
         "warning": Theme.warning
     })
+    readonly property bool matugenSmartCapable: Theme.matugenAvailable && DMSService.matugenSmartSupported && Theme.currentTheme === Theme.dynamic
     readonly property string colorModeStatus: {
         if (SettingsData.matugenSmartMode)
-            return I18n.tr("Follows wallpaper", "light and dark mode summary, the mode follows the wallpaper's brightness");
+            return matugenSmartCapable ? I18n.tr("Wallpaper") : I18n.tr("Manual");
         if (!SessionData.themeModeAutoEnabled)
-            return I18n.tr("Standard", "light and dark mode summary, the mode only changes by hand");
-        if (SessionData.themeModeAutoMode === "location")
-            return I18n.tr("Sunset to sunrise", "light and dark mode summary, dark from sunset to sunrise at the user's location");
-        return I18n.tr("On a schedule", "light and dark mode summary, the mode changes at set times");
+            return I18n.tr("Manual");
+        const label = SessionData.themeModeAutoMode === "location" ? I18n.tr("Location", "noun, automatic mode based on geographic location, also weather location card") : I18n.tr("Schedule", "noun, time based light and dark theme switching mode");
+        const next = Format.formatIsoTime(SessionData.themeModeNextTransition);
+        if (!next)
+            return label;
+        return label + " · " + next;
     }
 
     component StyleTile: Rectangle {
@@ -70,11 +74,6 @@ Column {
     spacing: Theme.spacingL
 
     Component.onCompleted: WallpaperCyclingService.cyclingActive
-
-    function firstScreenName() {
-        const screens = Quickshell.screens;
-        return screens.length > 0 ? screens[0].name : "";
-    }
 
     function openBrowser() {
         wallpaperBrowserLoader.active = true;
@@ -173,8 +172,19 @@ Column {
     SettingsDeferred {
         SettingsCard {
             tab: "wallpaper"
-            tags: ["background", "image", "picture", "preview", "lock", "screen"]
+            tags: ["background", "image", "picture", "preview", "lock", "screen", "wallpapers", "profiles", "settings"]
             settingKey: "wallpaper"
+
+            SettingsDropdownRow {
+                tab: "wallpaper"
+                tags: ["monitor", "display", "screen"]
+                visible: root.perMonitor && Quickshell.screens.length > 1
+                text: I18n.tr("Display")
+                currentValue: root.selectedScreen
+                options: Quickshell.screens.map(screen => SettingsData.getScreenDisplayName(screen))
+                optionValues: Quickshell.screens.map(screen => screen.name)
+                onValueChanged: value => SettingsUiState.selectedWallpaperScreen = value
+            }
 
             SettingsRow {
                 paddingH: SettingsMetrics.heroPadding
@@ -188,107 +198,121 @@ Column {
                     onBrowse: root.openBrowser()
                     onPickColor: root.pickColor()
                     onClear: root.clearWallpaper()
+                    onOpenWallpaperSettings: root.parentModal?.navigateTo("wallpaper_folders")
                     onLockActivated: keyboard => root.openLockBackground(keyboard)
                     onBrowseLock: root.openLockBrowser()
                     onClearLock: SettingsData.set("lockScreenWallpaperPath", "")
-                    shortcutsShown: !root.materialWallpaper
-                    onOpenProfiles: root.parentModal?.navigateTo("profiles")
-                    onOpenWallpaperSettings: root.parentModal?.navigateTo("wallpaper_folders")
+                }
+            }
+
+            SettingsRow {
+                body: Flow {
+                    readonly property real linksWidth: profilesLink.width + wallpapersLink.width + lockLink.width + spacing * 2
+
+                    width: parent.width
+                    spacing: Theme.spacingS
+                    leftPadding: Math.max(0, (width - linksWidth) / 2)
+
+                    DButton {
+                        id: profilesLink
+                        maximumWidth: parent.width
+                        wrapText: true
+                        iconName: "style"
+                        backgroundColor: SettingsMetrics.controlColor
+                        textColor: Theme.surfaceText
+                        iconColor: Theme.primary
+                        text: SettingsTabs.page("profiles")?.text ?? ""
+                        onClicked: root.parentModal?.navigateTo("profiles")
+                    }
+
+                    DButton {
+                        id: wallpapersLink
+                        maximumWidth: parent.width
+                        wrapText: true
+                        iconName: "wallpaper"
+                        backgroundColor: SettingsMetrics.controlColor
+                        textColor: Theme.surfaceText
+                        iconColor: Theme.primary
+                        text: SettingsTabs.page("wallpaper_folders")?.text ?? ""
+                        onClicked: root.parentModal?.navigateTo("wallpaper_folders")
+                    }
+
+                    DButton {
+                        id: lockLink
+                        maximumWidth: parent.width
+                        wrapText: true
+                        iconName: "settings"
+                        backgroundColor: SettingsMetrics.controlColor
+                        textColor: Theme.surfaceText
+                        iconColor: Theme.primary
+                        text: SettingsTabs.page("lock_screen")?.text ?? ""
+                        onClicked: root.parentModal?.navigateTo("lock_screen")
+                    }
                 }
             }
         }
     }
 
-    // A custom wallpaper moves the profile and wallpaper settings shortcuts onto the hero.
     SettingsDeferred {
         when: root.materialWallpaper
 
         SettingsCard {
             tab: "wallpaper"
-            tags: ["material", "shape", "preset", "dank", "bloom", "orbit", "garden", "petal", "dune", "built-in", "wallpapers", "create", "creator", "import", "restore", "profiles", "settings"]
+            tags: ["material", "shape", "preset", "dank", "bloom", "orbit", "garden", "petal", "dune", "built-in", "create", "creator", "import", "restore"]
             settingKey: "materialPresets"
 
             SettingsRow {
-                body: Column {
+                body: Item {
+                    id: stripLine
+                    readonly property real gap: Theme.spacingS
+                    readonly property int cells: Math.max(3, Math.min(SettingsMetrics.wallpaperStripColumns + 1, Math.floor(width / SettingsMetrics.wallpaperStripTileMinWidth)))
+                    readonly property real tileWidth: (width - gap * (cells - 1)) / cells
+
                     width: parent.width
-                    spacing: Theme.spacingM
+                    height: stripScroller.height
 
-                    // The Creator tile stays pinned at the end while the built-in wallpapers scroll beside it.
-                    Item {
-                        id: stripLine
-                        readonly property real gap: Theme.spacingS
-                        readonly property int cells: Math.max(3, Math.min(SettingsMetrics.wallpaperStripColumns + 1, Math.floor(width / SettingsMetrics.wallpaperStripTileMinWidth)))
-                        readonly property real tileWidth: (width - gap * (cells - 1)) / cells
+                    DFlickable {
+                        id: stripScroller
+                        anchors.left: parent.left
+                        width: parent.width - stripLine.tileWidth - stripLine.gap
+                        height: presets.height + (contentWidth > width ? Theme.spacingM : 0)
+                        horizontal: true
+                        clip: true
+                        contentWidth: presets.width
+                        contentHeight: presets.height
 
-                        width: parent.width
-                        height: stripScroller.height
-
-                        DFlickable {
-                            id: stripScroller
-                            anchors.left: parent.left
-                            width: parent.width - stripLine.tileWidth - stripLine.gap
-                            height: presets.height + (contentWidth > width ? Theme.spacingM : 0)
-                            horizontal: true
-                            clip: true
-                            contentWidth: presets.width
-                            contentHeight: presets.height
-
-                            MaterialWallpaperPresets {
-                                id: presets
-                                strip: true
-                                stripColumns: stripLine.cells - 1
-                                spacing: stripLine.gap
-                                viewWidth: stripScroller.width
-                                preset: root.materialWallpaper ? root.materialPreset : ""
-                                seed: root.materialEntry.seed
-                                aspectRatio: root.displayAspectRatio
-                                onSelected: preset => SessionData.setMaterialWallpaperPreset(root.materialTarget, preset)
-                                onRemoveRequested: (preset, label) => root.confirmRemoveProfile(preset, label)
-                                onImportRequested: root.openLayoutBrowser()
-                                onRestoreRequested: SessionData.restoreMaterialWallpaperProfiles()
-                                onTileFocused: (x, width) => {
-                                    if (x < stripScroller.contentX)
-                                        stripScroller.contentX = x;
-                                    else if (x + width > stripScroller.contentX + stripScroller.width)
-                                        stripScroller.contentX = x + width - stripScroller.width;
-                                }
+                        MaterialWallpaperPresets {
+                            id: presets
+                            strip: true
+                            stripColumns: stripLine.cells - 1
+                            spacing: stripLine.gap
+                            viewWidth: stripScroller.width
+                            preset: root.materialWallpaper ? root.materialPreset : ""
+                            seed: root.materialEntry.seed
+                            aspectRatio: root.displayAspectRatio
+                            onSelected: preset => SessionData.setMaterialWallpaperPreset(root.materialTarget, preset)
+                            onRemoveRequested: (preset, label) => root.confirmRemoveProfile(preset, label)
+                            onImportRequested: root.openLayoutBrowser()
+                            onRestoreRequested: SessionData.restoreMaterialWallpaperProfiles()
+                            onTileFocused: (x, width) => {
+                                if (x < stripScroller.contentX)
+                                    stripScroller.contentX = x;
+                                else if (x + width > stripScroller.contentX + stripScroller.width)
+                                    stripScroller.contentX = x + width - stripScroller.width;
                             }
-                        }
-
-                        SettingsActionTile {
-                            anchors.right: parent.right
-                            width: stripLine.tileWidth
-                            height: presets.tileHeight
-                            radius: presets.tileRadius
-                            iconName: "brush"
-                            iconColor: Theme.surfaceText
-                            text: I18n.tr("Creator", "tile opening the online material wallpaper creator")
-                            labelSize: Theme.fontSizeMedium
-                            onActivated: Qt.openUrlExternally(Site.wallpaperCreator)
                         }
                     }
 
-                    Row {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        spacing: Theme.spacingS
-
-                        DButton {
-                            iconName: "style"
-                            backgroundColor: SettingsMetrics.controlColor
-                            textColor: Theme.surfaceText
-                            iconColor: Theme.primary
-                            text: I18n.tr("Profiles", "settings page for saved setups of DMS settings")
-                            onClicked: root.parentModal?.navigateTo("profiles")
-                        }
-
-                        DButton {
-                            iconName: "wallpaper"
-                            backgroundColor: SettingsMetrics.controlColor
-                            textColor: Theme.surfaceText
-                            iconColor: Theme.primary
-                            text: I18n.tr("Wallpaper settings", "button opening the wallpaper folders and gallery page")
-                            onClicked: root.parentModal?.navigateTo("wallpaper_folders")
-                        }
+                    SettingsActionTile {
+                        anchors.right: parent.right
+                        width: stripLine.tileWidth
+                        height: presets.tileHeight
+                        radius: presets.tileRadius
+                        iconName: "brush"
+                        iconColor: Theme.surfaceText
+                        text: I18n.tr("Create")
+                        labelSize: Theme.fontSizeMedium
+                        onActivated: Qt.openUrlExternally(Site.wallpaperCreator)
                     }
                 }
             }
@@ -306,7 +330,7 @@ Column {
                 tab: "wallpaper"
                 tags: ["light", "dark", "mode", "schedule", "location", "automatic", "sunset", "sunrise"]
                 settingKey: "colorMode"
-                title: !SessionData.isLightMode ? I18n.tr("Dark mode") : I18n.tr("Light mode", "light and dark mode card title while the light mode is on")
+                title: I18n.tr("Dark mode")
                 subtitle: root.colorModeStatus
                 checked: !SessionData.isLightMode
                 checkedIcon: "dark_mode"
@@ -319,7 +343,7 @@ Column {
                 tab: "wallpaper"
                 tags: ["theme", "color", "palette", "matugen", "dynamic", "custom", "registry", "auto", "seed"]
                 settingKey: "themeNav"
-                title: I18n.tr("Colors")
+                title: SettingsTabs.page("theme")?.text ?? ""
                 hint: root.dynamicTheme ? Theme.getMatugenScheme(SettingsData.matugenScheme).label : Theme.currentThemeLabel
                 showChevron: false
                 onClicked: keyboard => root.parentModal?.navigateTo("theme", keyboard)
@@ -340,7 +364,7 @@ Column {
                 tab: "wallpaper"
                 tags: ["icon", "icons", "theme", "folders", "dux"]
                 settingKey: "iconThemeNav"
-                title: I18n.tr("Icon theme", "settings page for the icon theme and icon options")
+                title: SettingsTabs.page("theme_icons")?.text ?? ""
                 hint: IconFolders.label(SettingsData.iconTheme)
                 showChevron: false
                 onClicked: keyboard => root.parentModal?.navigateTo("theme_icons", keyboard)
@@ -371,7 +395,7 @@ Column {
                 tags: ["cursor", "mouse", "pointer", "theme", "size"]
                 settingKey: "cursorThemeNav"
                 visible: CompositorService.supportsCursorConfig
-                title: I18n.tr("Cursor theme", "settings page for the mouse cursor theme and cursor options")
+                title: SettingsTabs.page("theme_cursor")?.text ?? ""
                 hint: SettingsData.cursorSettings.theme
                 showChevron: false
                 onClicked: keyboard => root.parentModal?.navigateTo("theme_cursor", keyboard)
@@ -390,7 +414,7 @@ Column {
                 tab: "wallpaper"
                 tags: ["font", "fonts", "typography", "text", "family", "size", "scale"]
                 settingKey: "fontsNav"
-                title: I18n.tr("Fonts", "settings page for font families, weight and scale")
+                title: SettingsTabs.page("theme_fonts")?.text ?? ""
                 hint: SettingsData.fontFamily || Theme.defaultFontFamily
                 showChevron: false
                 onClicked: keyboard => root.parentModal?.navigateTo("theme_fonts", keyboard)
@@ -630,7 +654,6 @@ Column {
                 tags: ["settings", "window", "sidebar", "background", "tone", "surface", "pane", "color"]
                 settingKey: "settingsWindowSidebarTone"
                 text: I18n.tr("Sidebar background", "settings window option: whether the sidebar has its own surface")
-                description: SettingsMetrics.sidebarTwoTone ? I18n.tr("Sidebar sits on its own surface", "settings window sidebar background: two tone") : I18n.tr("Sidebar and pages share one surface", "settings window sidebar background: one tone")
                 model: [I18n.tr("One tone", "settings window sidebar background option"), I18n.tr("Two tone", "settings window sidebar background option")]
                 values: ["one", "two"]
                 value: SettingsData.settingsWindowSidebarTone
@@ -785,7 +808,7 @@ Column {
             bucket: "wallpaper"
             showHiddenFiles: true
             startPath: SettingsData.lockScreenWallpaperPath || Theme.wallpaperPath
-            filters: ["*.jpg", "*.jpeg", "*.png", "*.bmp", "*.gif", "*.webp", "*.jxl", "*.avif", "*.heif", "*.svg"]
+            filters: WallpaperFormats.nameFilters(false)
             onAccepted: paths => SettingsData.set("lockScreenWallpaperPath", paths[0])
         }
     }

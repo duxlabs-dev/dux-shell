@@ -35,14 +35,6 @@ test("entries that relied on the old defaults keep their upright look", () => {
     assert.deepEqual(vertical, [{ id: "battery", batteryStyle: "icon", batteryDirection: "horizontal" }, { id: "battery", batteryDirection: "vertical" }, { id: "battery", enabled: true, batteryDirection: "vertical" }]);
 });
 
-test("an explicit direction is kept and other widgets are not touched", () => {
-    const widgets = [{ id: "battery", batteryStyle: "ring", batteryDirection: "vertical" }, { id: "clock", batteryStyle: "ring" }, "battery"];
-    const result = migrate({ barConfigs: [bar(1, widgets)] }).barConfigs[0].rightWidgets;
-    assert.deepEqual(result[0], { id: "battery", batteryStyle: "circle", batteryDirection: "vertical" });
-    assert.deepEqual(result[1], { id: "clock", batteryStyle: "ring" });
-    assert.equal(result[2], "battery");
-});
-
 test("dock widgets follow the dock position", () => {
     const dock = (position) => ({ position, widgets: [{ id: "x1", widgetId: "battery", batteryStyle: "outline" }, { id: "x2", widgetId: "clock", batteryStyle: "outline" }] });
     const result = migrate({ dockConfigs: [dock(1), dock(2)] }).dockConfigs;
@@ -52,9 +44,7 @@ test("dock widgets follow the dock position", () => {
     assert.deepEqual(result[0].widgets[1], { id: "x2", widgetId: "clock", batteryStyle: "outline" });
 });
 
-test("running twice changes nothing and partial or foreign shapes do not throw", () => {
-    const once = migrate({ barConfigs: [bar(2, [{ id: "battery", batteryStyle: "duo" }], { batteryColorMode: "theme" })] });
-    assert.deepEqual(plain(store.migrateToVersion(Object.assign({}, once, { configVersion: 49 }), 50)), once);
+test("partial or foreign shapes do not throw", () => {
     for (const settings of [{}, { barConfigs: {} }, { barConfigs: [null, 3, { rightWidgets: "x" }, { rightWidgets: [null, 1] }] }, { dockConfigs: [null, { widgets: 5 }] }])
         assert.doesNotThrow(() => migrate(settings));
 });

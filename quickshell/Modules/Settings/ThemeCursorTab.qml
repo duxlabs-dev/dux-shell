@@ -12,10 +12,8 @@ Item {
     property var parentModal: null
     property var cachedCursorThemes: SettingsData.availableCursorThemes
     property bool pageActive: false
-    // Previews build the first time the page is on screen, not while it waits in the page cache.
     property bool previewsBuilt: false
     readonly property string activeCursorTheme: SettingsData.cursorSettings.theme === "System Default" ? SettingsData.systemDefaultCursorTheme : SettingsData.cursorSettings.theme
-    // The sizes the selected cursor theme comes in, empty when it scales freely or is unknown.
     readonly property var cursorSizes: themePacks.cursorLibrary[activeCursorTheme]?.sizes ?? []
 
     onPageActiveChanged: {
@@ -81,7 +79,7 @@ Item {
     SettingsPage {
         SettingsNoteRow {
             visible: !CompositorService.supportsCursorConfig
-            text: I18n.tr("This compositor does not take cursor settings from DMS", "cursor settings page note when the compositor has no cursor config support")
+            text: I18n.tr("Unavailable", "cursor settings page note when the compositor has no cursor config support")
         }
 
         SettingsCard {
@@ -125,7 +123,6 @@ Item {
                 unit: "px"
                 modified: SettingsData.cursorSettings.size !== SettingsData.specDefault("cursorSettings").size
                 onResetRequested: SettingsData.setCursorSize(SettingsData.specDefault("cursorSettings").size)
-                // A single step from the buttons or arrow keys goes to the next size the theme has, anything else to the nearest one.
                 onSliderValueChanged: newValue => {
                     const current = SettingsData.cursorSettings.size;
                     const single = !dragging && Math.abs(newValue - current) === 1;
@@ -143,6 +140,7 @@ Item {
                         return SettingsData.cursorSettings.hyprland?.inactiveTimeout || 0;
                     return SettingsData.cursorSettings.mango?.cursorHideTimeout || 0;
                 }
+                readonly property int enabledTimeout: CompositorService.isNiri ? 1000 : 3
 
                 tab: "theme"
                 tags: ["cursor", "hide", "timeout", "inactive"]
@@ -157,7 +155,7 @@ Item {
                 unit: CompositorService.isNiri ? "ms" : "s"
                 modified: checked
                 onResetRequested: root.setCursorHideTimeout(0)
-                onToggled: checked => root.setCursorHideTimeout(checked ? (CompositorService.isNiri ? 1000 : 3) : 0)
+                onToggled: checked => root.setCursorHideTimeout(checked ? enabledTimeout : 0)
                 onSliderDragFinished: finalValue => root.setCursorHideTimeout(finalValue)
             }
 

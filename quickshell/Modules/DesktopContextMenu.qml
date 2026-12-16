@@ -250,6 +250,7 @@ DContextMenu {
                             CachingImage {
                                 imagePath: VideoWallpaperService.imageFor(thumb.modelData.path)
                                 maxCacheSize: 256
+                                cacheOpaque: true
                                 animate: false
                             }
                         }

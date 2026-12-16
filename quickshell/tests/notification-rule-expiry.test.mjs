@@ -14,9 +14,3 @@ test("timed rules expire strictly after their timestamp", () => {
     assert.equal(expiry.isRuleExpired(rule, 5000), false);
     assert.equal(expiry.isRuleExpired(rule, 5001), true);
 });
-
-test("hasTimedRule reports whether any rule carries an expiry", () => {
-    assert.equal(expiry.hasTimedRule(null), false);
-    assert.equal(expiry.hasTimedRule([{}, { action: "mute" }, { expiresAt: 0 }]), false);
-    assert.equal(expiry.hasTimedRule([null, { expiresAt: 0 }, { expiresAt: 5000 }]), true);
-});

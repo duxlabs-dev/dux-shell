@@ -13,7 +13,7 @@ function coerceWallpaperFolders(value) {
         }));
 }
 
-function coerceWallpaperFolderSelection(value) {
+function coerceStringList(value) {
     return Array.isArray(value) ? value.filter(p => typeof p === "string") : [];
 }
 
@@ -105,7 +105,7 @@ var LOCAL_SPEC = {
     },
     wallpaperFolderSelection: {
         def: [],
-        coerce: coerceWallpaperFolderSelection
+        coerce: coerceStringList
     },
     wallpaperHideMismatched: {
         def: false
@@ -200,7 +200,8 @@ var LOCAL_SPEC = {
         def: []
     },
     recentWallpapers: {
-        def: []
+        def: [],
+        coerce: coerceStringList
     },
     showThirdPartyPlugins: {
         def: false

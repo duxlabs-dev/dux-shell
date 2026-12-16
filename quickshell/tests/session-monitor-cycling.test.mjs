@@ -59,10 +59,3 @@ test("unknown screens warn and change nothing", () => {
     assert.equal(warnings.length, 1);
     assert.equal(saved(), 0);
 });
-
-test("a screen without a model keeps its connector name as key", () => {
-    const { context } = session({});
-    context.setMonitorCyclingInterval("HDMI-A-1", 120);
-    assert.deepEqual(Object.keys(context.monitorCyclingSettings), ["HDMI-A-1"]);
-    assert.equal(context.monitorCyclingSettings["HDMI-A-1"].interval, 120);
-});

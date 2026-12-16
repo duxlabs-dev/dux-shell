@@ -6,7 +6,6 @@ import qs.Common
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 
-// A single-choice pill track whose checked segment is a tonal pill showing its icon. Arrows move focus, Space or Enter picks.
 Rectangle {
     id: root
 
@@ -26,7 +25,7 @@ Rectangle {
             widest = Math.max(widest, labelMetrics.advanceWidth(option.text ?? ""));
         return widest;
     }
-    // Narrow tracks drop the icon first, then step the label down a size before eliding
+    // Narrow tracks drop the icon first, then step the label down a size before wrapping
     readonly property bool showIcons: segmentWidth >= widestLabel + Theme.iconSizeSmall + Theme.spacingS + Theme.spacingM * 2
     readonly property bool smallLabels: segmentWidth < widestLabel + Theme.spacingS * 2
 
@@ -39,7 +38,7 @@ Rectangle {
         repeater.itemAt(index)?.forceActiveFocus(Qt.TabFocusReason);
     }
 
-    implicitHeight: Theme.buttonHeightM
+    implicitHeight: Math.max(Theme.buttonHeightM, track.implicitHeight + inset * 2)
     radius: Theme.pillControls ? Theme.fullRadius(width, height) : Theme.cornerRadiusL
     color: SettingsMetrics.controlColor
 
@@ -75,10 +74,12 @@ Rectangle {
                 required property var modelData
                 required property int index
                 readonly property bool iconShown: checked && root.showIcons && !!modelData.icon
+                readonly property color checkedColor: enabled ? selectedColor : Theme.onSurface_12
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
+                implicitHeight: segmentContent.implicitHeight + Theme.spacingS * 2
                 outerRadius: Theme.pillControls ? Theme.fullRadius(height, height) : Theme.cornerRadiusM
                 innerRadius: outerRadius
                 pressedInnerRadius: outerRadius
@@ -86,7 +87,7 @@ Rectangle {
                 selectedContentColor: Theme.onSecondaryContainer
                 unselectedColor: "transparent"
                 unselectedContentColor: Theme.surfaceVariantText
-                color: checked ? (enabled ? selectedColor : Theme.onSurface_12) : unselectedColor
+                color: checked ? checkedColor : unselectedColor
                 checked: index === root.currentIndex
                 focusPolicy: activeFocus || index === root.focusIndex ? Qt.StrongFocus : Qt.ClickFocus
                 Accessible.role: Accessible.Button
@@ -100,6 +101,7 @@ Rectangle {
                 Keys.onRightPressed: root.focusSegment(index + (I18n.isRtl ? -1 : 1))
 
                 Row {
+                    id: segmentContent
                     anchors.centerIn: parent
                     spacing: Theme.spacingS
 
@@ -113,14 +115,13 @@ Rectangle {
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        // Sized from font metrics: an implicitWidth bound width sticks at its first, pre-layout elided value
                         width: Math.max(0, Math.min(Math.ceil((root.smallLabels ? smallLabelMetrics : labelMetrics).advanceWidth(text)) + 1, segment.width - Theme.spacingS * 2 - (segment.iconShown ? Theme.iconSizeSmall + parent.spacing : 0)))
                         text: segment.modelData.text
                         font.pixelSize: root.smallLabels ? Theme.fontSizeSmall : Theme.fontSizeMedium
                         font.weight: Theme.fontWeightMedium
                         color: segment.contentColor
-                        elide: Text.ElideRight
-                        maximumLineCount: 1
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
                     }
                 }
             }
