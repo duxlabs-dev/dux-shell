@@ -25,7 +25,7 @@
     "translation": "",
     "context": "%1 (%2)",
     "reference": "",
-    "comment": "duplicate bar widget label with section | niri tablet output option, display name and its state"
+    "comment": "duplicate bar widget label with section | input device output option, display name and its state"
   },
   {
     "term": "%1 (+%2 more)",
@@ -182,6 +182,13 @@
     "comment": "plural, notepad status bar character count, %1 is a count"
   },
   {
+    "term": "%1 checks this config each time you save. Select a problem to go to it.",
+    "translation": "",
+    "context": "%1 checks this config each time you save. Select a problem to go to it.",
+    "reference": "",
+    "comment": "Dux Forge panel hint, %1 is niri, Hyprland or Mango"
+  },
+  {
     "term": "%1 class",
     "translation": "",
     "context": "%1 class",
@@ -208,13 +215,6 @@
     "context": "%1 cores, %2 threads",
     "reference": "",
     "comment": "CPU core and thread count"
-  },
-  {
-    "term": "%1 could not be read",
-    "translation": "",
-    "context": "%1 could not be read",
-    "reference": "",
-    "comment": "folder recolor toggle, %1 is an icon theme name"
   },
   {
     "term": "%1 day",
@@ -294,6 +294,13 @@
     "comment": "release counts, %1 is a number"
   },
   {
+    "term": "%1 found problems in its config.",
+    "translation": "",
+    "context": "%1 found problems in its config.",
+    "reference": "",
+    "comment": "Dux Forge toast, %1 is niri, Hyprland or Mango"
+  },
+  {
     "term": "%1 h %2 m left",
     "translation": "",
     "context": "%1 h %2 m left",
@@ -306,13 +313,6 @@
     "context": "%1 h left",
     "reference": "",
     "comment": "time remaining on a timed mode, %1 is hours"
-  },
-  {
-    "term": "%1 has no folders that can be recolored",
-    "translation": "",
-    "context": "%1 has no folders that can be recolored",
-    "reference": "",
-    "comment": "folder recolor toggle, %1 is an icon theme name"
   },
   {
     "term": "%1 holds this edge, so the dock stays hidden there",
@@ -385,11 +385,11 @@
     "comment": "firewall status, %1 is the backend name"
   },
   {
-    "term": "%1 is not installed",
+    "term": "%1 is not installed, so the config cannot be checked",
     "translation": "",
-    "context": "%1 is not installed",
+    "context": "%1 is not installed, so the config cannot be checked",
     "reference": "",
-    "comment": "folder recolor toggle, %1 is an icon theme name"
+    "comment": "Dux Forge panel status, %1 is niri, Hyprland or Mango"
   },
   {
     "term": "%1 is not installed. Install the package to manage the greeter.",
@@ -397,13 +397,6 @@
     "context": "%1 is not installed. Install the package to manage the greeter.",
     "reference": "",
     "comment": "greeter status placeholder, %1 is the dms-greeter binary"
-  },
-  {
-    "term": "%1 is not supported",
-    "translation": "",
-    "context": "%1 is not supported",
-    "reference": "",
-    "comment": "folder recolor toggle, %1 is an icon theme name"
   },
   {
     "term": "%1 is now included in config",
@@ -536,7 +529,7 @@
     "translation": "",
     "context": "%1 not found",
     "reference": "",
-    "comment": "missing program, %1 is a program name | plugin dependency missing, %1 is a program name"
+    "comment": "Dux Forge status bar item, %1 is niri, Hyprland or Mango | missing program, %1 is a program name | plugin dependency missing, %1 is a program name"
   },
   {
     "term": "%1 not removed",
@@ -616,6 +609,13 @@
     "comment": "plural, %1 is a count of printers"
   },
   {
+    "term": "%1 problems",
+    "translation": "",
+    "context": "%1 problems",
+    "reference": "",
+    "comment": "Dux Forge status bar item"
+  },
+  {
     "term": "%1 process",
     "translation": "",
     "context": "%1 process",
@@ -628,6 +628,13 @@
     "context": "%1 processes",
     "reference": "",
     "comment": "process count, plural, %1 is a number"
+  },
+  {
+    "term": "%1 rejects this config",
+    "translation": "",
+    "context": "%1 rejects this config",
+    "reference": "",
+    "comment": "Dux Forge panel status, %1 is niri, Hyprland or Mango"
   },
   {
     "term": "%1 second",
@@ -756,6 +763,13 @@
     "comment": "duration in years, %1 is a number"
   },
   {
+    "term": "%1, line %2",
+    "translation": "",
+    "context": "%1, line %2",
+    "reference": "",
+    "comment": "Dux Forge color tooltip, %1 is the color as written | Dux Forge problem location"
+  },
+  {
     "term": "%1: %2",
     "translation": "",
     "context": "%1: %2",
@@ -833,6 +847,13 @@
     "comment": "lock screen notification list overflow, %1 is a count of hidden apps"
   },
   {
+    "term": "+%1",
+    "translation": "",
+    "context": "+%1",
+    "reference": "",
+    "comment": "launcher live section card standing for the hidden cards, %1 is their count"
+  },
+  {
     "term": "+%1 conditions",
     "translation": "",
     "context": "+%1 conditions",
@@ -859,6 +880,13 @@
     "context": "1 notification",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "1 problem",
+    "translation": "",
+    "context": "1 problem",
+    "reference": "",
+    "comment": "Dux Forge status bar item"
   },
   {
     "term": "1 task",
@@ -1575,6 +1603,13 @@
     "comment": "bar goth corners toggle description"
   },
   {
+    "term": "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply",
+    "translation": "",
+    "context": "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply",
+    "reference": "",
+    "comment": "firefox and zen profiles theming toggle description"
+  },
+  {
     "term": "Adds them to the %1 group so they can run %2",
     "translation": "",
     "context": "Adds them to the %1 group so they can run %2",
@@ -2233,13 +2268,6 @@
     "comment": "launcher section title and settings page name"
   },
   {
-    "term": "Applications and commands to start automatically when you log in",
-    "translation": "",
-    "context": "Applications and commands to start automatically when you log in",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Applies the saved profile that matches the connected displays",
     "translation": "",
     "context": "Applies the saved profile that matches the connected displays",
@@ -2398,7 +2426,7 @@
     "translation": "",
     "context": "Archive",
     "reference": "",
-    "comment": "button, picks an archive file to install a cursor theme from | button, picks an archive file to install an icon theme from"
+    "comment": "button, picks an archive file to install a theme from"
   },
   {
     "term": "Archive manager",
@@ -2699,7 +2727,7 @@
     "translation": "",
     "context": "Auto",
     "reference": "",
-    "comment": "automatic PAM authentication source option | calendar backend option | hotspot device or band option | screenshot shortcut hints option, size follows the display scale | system monitor bars orientation: follow the widget shape | theme category option"
+    "comment": "automatic PAM authentication source option | calendar backend option | hotspot device or band option | screenshot shortcut hints option, size follows the display scale | system monitor bars orientation: follow the widget shape"
   },
   {
     "term": "Auto (Bar-aware)",
@@ -2947,13 +2975,6 @@
     "comment": ""
   },
   {
-    "term": "Automatically save changes to opened files as you type",
-    "translation": "",
-    "context": "Automatically save changes to opened files as you type",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Autostart apps",
     "translation": "",
     "context": "Autostart apps",
@@ -2966,6 +2987,13 @@
     "context": "Autostart entries will not run at login because %1 is not active.",
     "reference": "",
     "comment": "autostart settings warning, %1 is a systemd target"
+  },
+  {
+    "term": "Autostart entries will run from the next login",
+    "translation": "",
+    "context": "Autostart entries will run from the next login",
+    "reference": "",
+    "comment": "autostart settings, after setting up systemd autostart"
   },
   {
     "term": "Available",
@@ -3105,7 +3133,7 @@
     "translation": "",
     "context": "Backlight device",
     "reference": "",
-    "comment": ""
+    "comment": "brightness device class label"
   },
   {
     "term": "Balance",
@@ -3343,7 +3371,7 @@
     "translation": "",
     "context": "Black",
     "reference": "",
-    "comment": "shadow color option | wallpaper background color option"
+    "comment": "dark theme style option | shadow color option | wallpaper background color option"
   },
   {
     "term": "Block %1 in Do Not Disturb",
@@ -3787,6 +3815,13 @@
     "comment": ""
   },
   {
+    "term": "Browsers",
+    "translation": "",
+    "context": "Browsers",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Built-in",
     "translation": "",
     "context": "Built-in",
@@ -3799,6 +3834,13 @@
     "context": "Built-in apps",
     "reference": "",
     "comment": "launcher settings card, DMS tools listed with the installed apps"
+  },
+  {
+    "term": "Built-in display",
+    "translation": "",
+    "context": "Built-in display",
+    "reference": "",
+    "comment": "brightness device title for an internal laptop or tablet panel"
   },
   {
     "term": "Built-in plugins",
@@ -4291,6 +4333,13 @@
     "comment": "niri tablet card note"
   },
   {
+    "term": "Changing this replaces the touch section in your niri config",
+    "translation": "",
+    "context": "Changing this replaces the touch section in your niri config",
+    "reference": "",
+    "comment": "niri touchscreen card note"
+  },
+  {
     "term": "Channel",
     "translation": "",
     "context": "Channel",
@@ -4375,6 +4424,13 @@
     "comment": "button opening the keybinds cheatsheet overlay"
   },
   {
+    "term": "Check Config",
+    "translation": "",
+    "context": "Check Config",
+    "reference": "",
+    "comment": "Dux Forge command that validates the compositor config"
+  },
+  {
     "term": "Check for system updates",
     "translation": "",
     "context": "Check for system updates",
@@ -4396,6 +4452,13 @@
     "comment": ""
   },
   {
+    "term": "Check on Save",
+    "translation": "",
+    "context": "Check on Save",
+    "reference": "",
+    "comment": "Dux Forge setting"
+  },
+  {
     "term": "Check on startup",
     "translation": "",
     "context": "Check on startup",
@@ -4408,6 +4471,13 @@
     "context": "Check status",
     "reference": "",
     "comment": "greeter settings button, runs dms-greeter status"
+  },
+  {
+    "term": "Check this config with the refresh button. Select a problem to go to it.",
+    "translation": "",
+    "context": "Check this config with the refresh button. Select a problem to go to it.",
+    "reference": "",
+    "comment": "Dux Forge panel hint"
   },
   {
     "term": "Check your custom command in Settings → Dock → Trash.",
@@ -4424,6 +4494,13 @@
     "comment": ""
   },
   {
+    "term": "Checking the %1 config…",
+    "translation": "",
+    "context": "Checking the %1 config…",
+    "reference": "",
+    "comment": "Dux Forge panel status, %1 is niri, Hyprland or Mango"
+  },
+  {
     "term": "Checking whether sudo authentication is needed...",
     "translation": "",
     "context": "Checking whether sudo authentication is needed...",
@@ -4435,7 +4512,7 @@
     "translation": "",
     "context": "Checking...",
     "reference": "",
-    "comment": "greeter status loading"
+    "comment": "Dux Forge status bar item | greeter status loading"
   },
   {
     "term": "Checks in the background at the check interval. Notifies only when the count grows.",
@@ -4525,6 +4602,13 @@
     "term": "Choose which displays show this widget",
     "translation": "",
     "context": "Choose which displays show this widget",
+    "reference": "",
+    "comment": ""
+  },
+  {
+    "term": "Chromium browsers",
+    "translation": "",
+    "context": "Chromium browsers",
     "reference": "",
     "comment": ""
   },
@@ -5089,6 +5173,13 @@
     "comment": "greeter feature card description"
   },
   {
+    "term": "Colors in This File",
+    "translation": "",
+    "context": "Colors in This File",
+    "reference": "",
+    "comment": "Dux Forge panel section"
+  },
+  {
     "term": "Column Display",
     "translation": "",
     "context": "Column Display",
@@ -5248,6 +5339,13 @@
     "context": "Compression",
     "reference": "",
     "comment": "memory compression (zram) ratio"
+  },
+  {
+    "term": "Config",
+    "translation": "",
+    "context": "Config",
+    "reference": "",
+    "comment": "Dux Forge panel section"
   },
   {
     "term": "Config Format",
@@ -5485,7 +5583,7 @@
     "translation": "",
     "context": "Connections",
     "reference": "",
-    "comment": "process column: number of open internet connections | settings page listing saved network connection profiles"
+    "comment": "process detail: number of open network connections | settings page listing saved network connection profiles"
   },
   {
     "term": "Connections and autoconnect",
@@ -6045,7 +6143,7 @@
     "translation": "",
     "context": "Cursor",
     "reference": "",
-    "comment": "cursor theme and size | settings card title for mouse cursor theme"
+    "comment": "cursor theme and size | settings card title for mouse cursor theme | settings page for the mouse cursor theme and cursor options"
   },
   {
     "term": "Cursor auto-hide timeout",
@@ -6069,11 +6167,18 @@
     "comment": "noun, text renderer option, qt curve rendering"
   },
   {
+    "term": "Curve",
+    "translation": "",
+    "context": "noun, brightness response curve",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Custom",
     "translation": "",
     "context": "Custom",
     "reference": "",
-    "comment": "bar length option, the bar spans a percentage of the edge | custom PAM authentication source option | date format option | dropdown option that opens a custom value input | shadow color option | surface border color | surface color option | theme category option | widget background color option | workspace color option"
+    "comment": "bar length option, the bar spans a percentage of the edge | custom PAM authentication source option | date format option | dropdown option that opens a custom value input | shadow color option | surface border color | surface color option | theme category option | wallpaper source tab, the user's own wallpaper images and folders | widget background color option | workspace color option"
   },
   {
     "term": "Custom / None",
@@ -6220,7 +6325,7 @@
     "translation": "",
     "context": "DDC/CI monitor",
     "reference": "",
-    "comment": ""
+    "comment": "brightness device class label"
   },
   {
     "term": "DMS %1 available",
@@ -6328,6 +6433,13 @@
     "comment": "animations include setup warning, %1 is the compositor name"
   },
   {
+    "term": "DMS writes this file. Your changes are replaced the next time the theme or settings change.",
+    "translation": "",
+    "context": "DMS writes this file. Your changes are replaced the next time the theme or settings change.",
+    "reference": "",
+    "comment": "Dux Forge panel warning on a generated file"
+  },
+  {
     "term": "Daemon",
     "translation": "",
     "context": "Daemon",
@@ -6415,13 +6527,6 @@
     "term": "Dark mode starts",
     "translation": "",
     "context": "Dark mode starts",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Dark mode theme",
-    "translation": "",
-    "context": "Dark mode theme",
     "reference": "",
     "comment": ""
   },
@@ -7357,13 +7462,6 @@
     "comment": ""
   },
   {
-    "term": "Display line numbers in editor",
-    "translation": "",
-    "context": "Display line numbers in editor",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Display setup failed",
     "translation": "",
     "context": "Display setup failed",
@@ -7847,13 +7945,6 @@
     "comment": "greeter feature card title"
   },
   {
-    "term": "Dynamic colors from wallpaper",
-    "translation": "",
-    "context": "Dynamic colors from wallpaper",
-    "reference": "",
-    "comment": "dynamic colors description"
-  },
-  {
     "term": "Dynamic colors parse error: %1",
     "translation": "",
     "context": "Dynamic colors parse error: %1",
@@ -8041,6 +8132,13 @@
     "context": "Editing the login screen, shared with the lock screen",
     "reference": "",
     "comment": "widget editor banner"
+  },
+  {
+    "term": "Editor",
+    "translation": "",
+    "context": "Editor",
+    "reference": "",
+    "comment": "notepad settings section title"
   },
   {
     "term": "Education",
@@ -9121,6 +9219,13 @@
     "comment": "error toast, screenshot markup"
   },
   {
+    "term": "Failed to save window rule",
+    "translation": "",
+    "context": "Failed to save window rule",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Failed to set brightness",
     "translation": "",
     "context": "Failed to set brightness",
@@ -9175,6 +9280,13 @@
     "context": "Failed to set profile image",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Failed to set up autostart",
+    "translation": "",
+    "context": "Failed to set up autostart",
+    "reference": "",
+    "comment": "toast title, autostart setup failed"
   },
   {
     "term": "Failed to start connection to %1",
@@ -9429,11 +9541,11 @@
     "comment": "dock spacer option: take up all free space in the taskbar | wallpaper fill mode"
   },
   {
-    "term": "Fill gaps up to the highest workspace in use",
+    "term": "Fill gaps",
     "translation": "",
-    "context": "Fill gaps up to the highest workspace in use",
+    "context": "Fill gaps",
     "reference": "",
-    "comment": "workspace switcher show empty workspaces toggle description"
+    "comment": "workspace switcher toggle, hyprland: also show the unused workspace numbers between used ones"
   },
   {
     "term": "Fill mode",
@@ -9455,13 +9567,6 @@
     "context": "Filter by type",
     "reference": "",
     "comment": "Clipboard history type filter button tooltip"
-  },
-  {
-    "term": "Find in Text",
-    "translation": "",
-    "context": "Find in Text",
-    "reference": "",
-    "comment": ""
   },
   {
     "term": "Find in note...",
@@ -9539,6 +9644,13 @@
     "context": "Finish strength",
     "reference": "",
     "comment": "Dux Icons setting, how strong the tile shading and highlight are"
+  },
+  {
+    "term": "Firefox and Zen profiles",
+    "translation": "",
+    "context": "Firefox and Zen profiles",
+    "reference": "",
+    "comment": ""
   },
   {
     "term": "Fires even when an app inhibits shortcuts",
@@ -9909,7 +10021,7 @@
     "translation": "",
     "context": "Folder",
     "reference": "",
-    "comment": "button, picks a folder to install a cursor theme from | button, picks a folder to install an icon theme from | noun, launcher result type label for a directory | noun, screenshot settings label for the save directory | wallpaper folder settings tab"
+    "comment": "button, picks a folder to install a theme from | noun, launcher result type label for a directory | noun, screenshot settings label for the save directory | wallpaper folder settings tab"
   },
   {
     "term": "Folder already added",
@@ -10211,13 +10323,6 @@
     "context": "From %1",
     "reference": "",
     "comment": "Weather wind origin, followed by a cardinal direction | firewall rule source, %1 is an address"
-  },
-  {
-    "term": "From an archive or a folder. Nothing inside it is run.",
-    "translation": "",
-    "context": "From an archive or a folder. Nothing inside it is run.",
-    "reference": "",
-    "comment": "icon theme install row description"
   },
   {
     "term": "From anywhere",
@@ -10547,13 +10652,6 @@
     "context": "Glass app tiles keep their own sheen and rim",
     "reference": "",
     "comment": "Dux Icons tile finish description when the Glass app style is picked"
-  },
-  {
-    "term": "Global fonts can be configured in Settings → Personalization",
-    "translation": "",
-    "context": "Global fonts can be configured in Settings → Personalization",
-    "reference": "",
-    "comment": ""
   },
   {
     "term": "Global shortcuts",
@@ -10994,7 +11092,7 @@
     "translation": "",
     "context": "Hide",
     "reference": "",
-    "comment": "island settings: hide home group"
+    "comment": "island settings: hide home group | launcher live section menu"
   },
   {
     "term": "Hide App",
@@ -11445,6 +11543,13 @@
     "comment": "media widget title duration description"
   },
   {
+    "term": "How much of the wallpaper's color backgrounds take, in the shell and themed apps",
+    "translation": "",
+    "context": "How much of the wallpaper's color backgrounds take, in the shell and themed apps",
+    "reference": "",
+    "comment": "surface tint setting description"
+  },
+  {
     "term": "Hue",
     "translation": "",
     "context": "Hue",
@@ -11652,7 +11757,7 @@
     "translation": "",
     "context": "Icons",
     "reference": "",
-    "comment": "icon theme | settings card title for icon theme and icon options"
+    "comment": "icon theme | settings card title for icon theme and icon options | settings page for the icon theme and icon options"
   },
   {
     "term": "Identify",
@@ -11835,13 +11940,6 @@
     "context": "Import VPN",
     "reference": "",
     "comment": ""
-  },
-  {
-    "term": "In use",
-    "translation": "",
-    "context": "In use",
-    "reference": "",
-    "comment": "cursor theme list badge, the theme currently applied | icon theme list badge, the theme currently applied"
   },
   {
     "term": "Inactive display color",
@@ -12145,6 +12243,13 @@
     "comment": "button in the input method bar popout"
   },
   {
+    "term": "Insert %1",
+    "translation": "",
+    "context": "Insert %1",
+    "reference": "",
+    "comment": "Dux Forge theme color tooltip, %1 is a hex color"
+  },
+  {
     "term": "Insert your security key...",
     "translation": "",
     "context": "Insert your security key...",
@@ -12155,13 +12260,6 @@
     "term": "Inset padding",
     "translation": "",
     "context": "Inset padding",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Inset the Notepad from screen edges using the compositor's configured gaps",
-    "translation": "",
-    "context": "Inset the Notepad from screen edges using the compositor's configured gaps",
     "reference": "",
     "comment": ""
   },
@@ -12240,7 +12338,7 @@
     "translation": "",
     "context": "Install theme",
     "reference": "",
-    "comment": "cursor theme manager row title | icon theme manager row title | theme installation dialog title"
+    "comment": "theme installation dialog title"
   },
   {
     "term": "Install theme '%1' from the DMS registry?",
@@ -12670,6 +12768,13 @@
     "comment": "settings page name"
   },
   {
+    "term": "Keyboard backlight",
+    "translation": "",
+    "context": "Keyboard backlight",
+    "reference": "",
+    "comment": "brightness device title for keyboard illumination"
+  },
+  {
     "term": "Keyboard layout",
     "translation": "",
     "context": "Keyboard layout",
@@ -12737,7 +12842,7 @@
     "translation": "",
     "context": "LED device",
     "reference": "",
-    "comment": ""
+    "comment": "brightness device class label"
   },
   {
     "term": "LabWC IRC channel",
@@ -12765,7 +12870,7 @@
     "translation": "",
     "context": "Label (optional)",
     "reference": "",
-    "comment": "optional short label for a tooltip time zone"
+    "comment": "optional short label for a tooltip time zone | optional short label for the inline secondary time zone"
   },
   {
     "term": "Label overrides",
@@ -13233,13 +13338,6 @@
     "term": "Light mode starts",
     "translation": "",
     "context": "Light mode starts",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Light mode theme",
-    "translation": "",
-    "context": "Light mode theme",
     "reference": "",
     "comment": ""
   },
@@ -13860,20 +13958,6 @@
     "comment": "settings link on the network overview to the list of every saved network connection"
   },
   {
-    "term": "Manage profiles",
-    "translation": "",
-    "context": "Manage profiles",
-    "reference": "",
-    "comment": "link row opening the page that creates, edits and deletes config profiles"
-  },
-  {
-    "term": "Manage themes",
-    "translation": "",
-    "context": "Manage themes",
-    "reference": "",
-    "comment": "settings row that expands to the installed cursor themes | settings row that expands to the installed icon themes"
-  },
-  {
     "term": "Managed by Frame in Connected Mode",
     "translation": "",
     "context": "Managed by Frame in Connected Mode",
@@ -13969,7 +14053,7 @@
     "translation": "",
     "context": "Map to output",
     "reference": "",
-    "comment": "niri tablet dropdown, the display the tablet area covers"
+    "comment": "niri tablet dropdown, the display the tablet area covers | touchscreen dropdown, the display that touches land on"
   },
   {
     "term": "Map window class names to icon names for proper icon display",
@@ -14091,6 +14175,13 @@
     "comment": ""
   },
   {
+    "term": "Match compositor screen-edge gaps",
+    "translation": "",
+    "context": "Match compositor screen-edge gaps",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Match folder colors to theme",
     "translation": "",
     "context": "Match folder colors to theme",
@@ -14138,20 +14229,6 @@
     "context": "Material colors generated from wallpaper",
     "reference": "",
     "comment": "dynamic theme description"
-  },
-  {
-    "term": "Material palette",
-    "translation": "",
-    "context": "Material palette",
-    "reference": "",
-    "comment": "theme settings card title, matugen palette options"
-  },
-  {
-    "term": "Matugen Missing",
-    "translation": "",
-    "context": "Matugen Missing",
-    "reference": "",
-    "comment": "matugen not found status"
   },
   {
     "term": "Matugen palette",
@@ -14945,6 +15022,13 @@
     "comment": "firewalld button on a zone with no interfaces"
   },
   {
+    "term": "Move down",
+    "translation": "",
+    "context": "Move down",
+    "reference": "",
+    "comment": "launcher live section menu"
+  },
+  {
     "term": "Move here",
     "translation": "",
     "context": "Move here",
@@ -14985,6 +15069,13 @@
     "context": "Move to scratchpad: %1",
     "reference": "",
     "comment": "%1 is the named special workspace"
+  },
+  {
+    "term": "Move up",
+    "translation": "",
+    "context": "Move up",
+    "reference": "",
+    "comment": "launcher live section menu"
   },
   {
     "term": "Move workspace to this display",
@@ -15680,6 +15771,13 @@
     "comment": ""
   },
   {
+    "term": "No colors found",
+    "translation": "",
+    "context": "No colors found",
+    "reference": "",
+    "comment": "Dux Forge panel hint"
+  },
+  {
     "term": "No configurable settings",
     "translation": "",
     "context": "No configurable settings",
@@ -15762,6 +15860,13 @@
     "context": "No errors",
     "reference": "",
     "comment": "greeter doctor page empty state"
+  },
+  {
+    "term": "No events",
+    "translation": "",
+    "context": "No events",
+    "reference": "",
+    "comment": "calendar agenda empty state for selected day"
   },
   {
     "term": "No excluded apps configured",
@@ -16314,7 +16419,7 @@
     "translation": "",
     "context": "None",
     "reference": "",
-    "comment": "Tailscale exit node: none selected | bar click action | bar system monitor widget label: nothing | desktop widget background option | island activity settings | wallpaper transition option | workspace color option"
+    "comment": "Tailscale exit node: none selected | bar click action | bar system monitor widget label: nothing | desktop widget background option | island activity settings | no secondary time zone selected | wallpaper transition option | workspace color option"
   },
   {
     "term": "None active",
@@ -16821,6 +16926,13 @@
     "comment": "update notification frequency option"
   },
   {
+    "term": "One tone",
+    "translation": "",
+    "context": "One tone",
+    "reference": "",
+    "comment": "settings window sidebar background option"
+  },
+  {
     "term": "Ongoing activities kept as small icons beside the island content. 0 hides them",
     "translation": "",
     "context": "Ongoing activities kept as small icons beside the island content. 0 hides them",
@@ -16884,11 +16996,18 @@
     "comment": "battery bar widget: show the entry only at or below the low threshold"
   },
   {
+    "term": "Only with empty search",
+    "translation": "",
+    "context": "Only with empty search",
+    "reference": "",
+    "comment": "launcher live section menu"
+  },
+  {
     "term": "Opacity",
     "translation": "",
     "context": "Opacity",
     "reference": "",
-    "comment": "island settings: satellite background opacity slider"
+    "comment": "island settings: satellite background opacity slider | notepad surface opacity slider label"
   },
   {
     "term": "Opaque",
@@ -16952,6 +17071,20 @@
     "context": "Open a new note",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Open a niri, Hyprland or Mango config to check it.",
+    "translation": "",
+    "context": "Open a niri, Hyprland or Mango config to check it.",
+    "reference": "",
+    "comment": "Dux Forge toast"
+  },
+  {
+    "term": "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.",
+    "translation": "",
+    "context": "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.",
+    "reference": "",
+    "comment": "Dux Forge panel hint"
   },
   {
     "term": "Open and close",
@@ -17031,11 +17164,11 @@
     "comment": "hotspot security summary"
   },
   {
-    "term": "Open search bar to find text",
+    "term": "Open the Dux Forge panel when a save finds problems, instead of a notification",
     "translation": "",
-    "context": "Open search bar to find text",
+    "context": "Open the Dux Forge panel when a save finds problems, instead of a notification",
     "reference": "",
-    "comment": ""
+    "comment": "Dux Forge setting description"
   },
   {
     "term": "Open widgets",
@@ -17423,6 +17556,13 @@
     "comment": ""
   },
   {
+    "term": "Override Font Family",
+    "translation": "",
+    "context": "Override Font Family",
+    "reference": "",
+    "comment": "notepad setting to use a custom font instead of global"
+  },
+  {
     "term": "Override border size",
     "translation": "",
     "context": "Override border size",
@@ -17430,9 +17570,9 @@
     "comment": ""
   },
   {
-    "term": "Override floating window transparency for Notepad",
+    "term": "Override global window opacity",
     "translation": "",
-    "context": "Override floating window transparency for Notepad",
+    "context": "Override global window opacity",
     "reference": "",
     "comment": ""
   },
@@ -17638,13 +17778,6 @@
     "context": "Palette name",
     "reference": "",
     "comment": "injected palette name field placeholder, also the matugen namespace"
-  },
-  {
-    "term": "Palette style",
-    "translation": "",
-    "context": "Palette style",
-    "reference": "",
-    "comment": "matugen scheme navigation row"
   },
   {
     "term": "Panel height (rows)",
@@ -17997,6 +18130,13 @@
     "comment": ""
   },
   {
+    "term": "Pick Color from Screen",
+    "translation": "",
+    "context": "Pick Color from Screen",
+    "reference": "",
+    "comment": "Dux Forge command"
+  },
+  {
     "term": "Pick a different file manager in Settings → Dock → Trash.",
     "translation": "",
     "context": "Pick a different file manager in Settings → Dock → Trash.",
@@ -18004,11 +18144,11 @@
     "comment": ""
   },
   {
-    "term": "Pick an icon theme first",
+    "term": "Pick from Screen",
     "translation": "",
-    "context": "Pick an icon theme first",
+    "context": "Pick from Screen",
     "reference": "",
-    "comment": "folder recolor toggle, disabled while System Default is selected"
+    "comment": "Dux Forge panel button"
   },
   {
     "term": "Pick how long to pause notifications",
@@ -18044,6 +18184,13 @@
     "context": "Pick on map",
     "reference": "",
     "comment": "button to open the location map picker"
+  },
+  {
+    "term": "Picking a color needs the dms command.",
+    "translation": "",
+    "context": "Picking a color needs the dms command.",
+    "reference": "",
+    "comment": "Dux Forge toast"
   },
   {
     "term": "Pill",
@@ -18813,7 +18960,7 @@
     "translation": "",
     "context": "Preview",
     "reference": "",
-    "comment": "noun, clipboard image preview window title"
+    "comment": "notepad keyboard shortcut hint | notepad toolbar button tooltip | noun, clipboard image preview window title"
   },
   {
     "term": "Preview",
@@ -18842,20 +18989,6 @@
     "context": "Preview pre-break warning",
     "reference": "",
     "comment": "break reminder test action"
-  },
-  {
-    "term": "Preview, install and remove cursor themes",
-    "translation": "",
-    "context": "Preview, install and remove cursor themes",
-    "reference": "",
-    "comment": "cursor theme manager row description"
-  },
-  {
-    "term": "Preview, install and remove icon themes",
-    "translation": "",
-    "context": "Preview, install and remove icon themes",
-    "reference": "",
-    "comment": "icon theme manager row description"
   },
   {
     "term": "Preview: %1",
@@ -19894,6 +20027,13 @@
     "comment": ""
   },
   {
+    "term": "Remove all autostart entries?",
+    "translation": "",
+    "context": "Remove all autostart entries?",
+    "reference": "",
+    "comment": "confirm dialog message before deleting every autostart entry"
+  },
+  {
     "term": "Remove all shortcuts",
     "translation": "",
     "context": "Remove all shortcuts",
@@ -20291,6 +20431,13 @@
     "context": "Reset to default",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Reset to when applied",
+    "translation": "",
+    "context": "Reset to when applied",
+    "reference": "",
+    "comment": "config profile menu: discard changes made since the profile was applied"
   },
   {
     "term": "Resident",
@@ -20720,6 +20867,13 @@
     "comment": "greeter advanced action"
   },
   {
+    "term": "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved",
+    "translation": "",
+    "context": "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved",
+    "reference": "",
+    "comment": "Dux Forge setting description"
+  },
+  {
     "term": "Run user templates",
     "translation": "",
     "context": "Run user templates",
@@ -20846,6 +21000,13 @@
     "comment": "Hyprland cursor warp option, follow the workspace change warp setting"
   },
   {
+    "term": "Same keys as %1",
+    "translation": "",
+    "context": "Same keys as %1",
+    "reference": "",
+    "comment": "Dux Forge key binding conflict, %1 lists the other bindings"
+  },
+  {
     "term": "Satellites",
     "translation": "",
     "context": "Satellites",
@@ -20921,6 +21082,13 @@
     "context": "Save location, format, capture behavior",
     "reference": "",
     "comment": "settings sidebar hint for the screenshot page"
+  },
+  {
+    "term": "Save opened files as you type",
+    "translation": "",
+    "context": "Save opened files as you type",
+    "reference": "",
+    "comment": ""
   },
   {
     "term": "Save password",
@@ -21399,6 +21567,13 @@
     "comment": "surface color option | widget background color option | workspace color option"
   },
   {
+    "term": "Secondary time zone",
+    "translation": "",
+    "context": "Secondary time zone",
+    "reference": "",
+    "comment": "bottom sheet title for selecting an inline secondary time zone | clock widget option: show a second time zone inline next to the local time"
+  },
+  {
     "term": "Section dividers",
     "translation": "",
     "context": "Section dividers",
@@ -21735,6 +21910,13 @@
     "comment": ""
   },
   {
+    "term": "Separate network",
+    "translation": "",
+    "context": "Separate network",
+    "reference": "",
+    "comment": "process runs in its own network namespace, like a container"
+  },
+  {
     "term": "Separate per display",
     "translation": "",
     "context": "Separate per display",
@@ -21868,13 +22050,6 @@
     "comment": "qt theme env error body, %1 is a list of variable assignments, %2 and %3 are package names"
   },
   {
-    "term": "Set under Theme & colors, Derived color",
-    "translation": "",
-    "context": "Set under Theme & colors, Derived color",
-    "reference": "",
-    "comment": "Material seed card status"
-  },
-  {
     "term": "Set up",
     "translation": "",
     "context": "Set up",
@@ -21889,6 +22064,13 @@
     "comment": "unconfigured hotspot description"
   },
   {
+    "term": "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker",
+    "translation": "",
+    "context": "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker",
+    "reference": "",
+    "comment": "chromium browsers theming toggle description"
+  },
+  {
     "term": "Setting",
     "translation": "",
     "context": "Setting",
@@ -21900,7 +22082,7 @@
     "translation": "",
     "context": "Setting up...",
     "reference": "",
-    "comment": ""
+    "comment": "autostart setup button while running"
   },
   {
     "term": "Settings",
@@ -21935,7 +22117,7 @@
     "translation": "",
     "context": "Setup",
     "reference": "",
-    "comment": "verb, button that creates the dms include config file"
+    "comment": "autostart setup button | verb, button that creates the dms include config file"
   },
   {
     "term": "Shaded",
@@ -22190,6 +22372,13 @@
     "comment": ""
   },
   {
+    "term": "Show %1",
+    "translation": "",
+    "context": "Show %1",
+    "reference": "",
+    "comment": "launcher live section menu, %1 is a hidden section's plugin name"
+  },
+  {
     "term": "Show AM/PM",
     "translation": "",
     "context": "Show AM/PM",
@@ -22209,6 +22398,13 @@
     "context": "Show Line Numbers",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Show Problems",
+    "translation": "",
+    "context": "Show Problems",
+    "reference": "",
+    "comment": "Dux Forge setting"
   },
   {
     "term": "Show QR Code",
@@ -22335,13 +22531,6 @@
     "context": "Show discharge rate",
     "reference": "",
     "comment": "Battery bar widget setting: show how many watts the system is drawing from the battery"
-  },
-  {
-    "term": "Show empty workspaces",
-    "translation": "",
-    "context": "Show empty workspaces",
-    "reference": "",
-    "comment": "workspace switcher toggle, hyprland"
   },
   {
     "term": "Show every author",
@@ -22729,13 +22918,6 @@
     "comment": "island settings: privacy slot hint"
   },
   {
-    "term": "Shown while no image or color is set",
-    "translation": "",
-    "context": "Shown while no image or color is set",
-    "reference": "",
-    "comment": "Material wallpaper presets description"
-  },
-  {
     "term": "Shows all running applications with focus indication",
     "translation": "",
     "context": "Shows all running applications with focus indication",
@@ -22811,6 +22993,13 @@
     "context": "Shutdown",
     "reference": "",
     "comment": "printer state reason, the printer has shut down"
+  },
+  {
+    "term": "Sidebar background",
+    "translation": "",
+    "context": "Sidebar background",
+    "reference": "",
+    "comment": "settings window option: whether the sidebar has its own surface"
   },
   {
     "term": "Signal",
@@ -23412,7 +23601,7 @@
     "translation": "",
     "context": "Standard",
     "reference": "",
-    "comment": "Dux Icons files and folders option, files and folders sit on the theme tile like every other icon | adjective, panel motion option and bar layout mode option"
+    "comment": "Dux Icons files and folders option, files and folders sit on the theme tile like every other icon | adjective, panel motion option and bar layout mode option | dark theme style option"
   },
   {
     "term": "Start",
@@ -23469,6 +23658,13 @@
     "context": "Started",
     "reference": "",
     "comment": "when a process was started"
+  },
+  {
+    "term": "Started by %1",
+    "translation": "",
+    "context": "Started by %1",
+    "reference": "",
+    "comment": "autostart settings, what launches the entries at login"
   },
   {
     "term": "Starting hotspot...",
@@ -23861,6 +24057,13 @@
     "context": "Surface opacity",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Surface tint",
+    "translation": "",
+    "context": "Surface tint",
+    "reference": "",
+    "comment": "theme setting, how much of the palette's hue backgrounds take"
   },
   {
     "term": "Surfaces",
@@ -24507,6 +24710,13 @@
     "comment": ""
   },
   {
+    "term": "The %1 config is valid",
+    "translation": "",
+    "context": "The %1 config is valid",
+    "reference": "",
+    "comment": "Dux Forge panel status, %1 is niri, Hyprland or Mango"
+  },
+  {
     "term": "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.",
     "translation": "",
     "context": "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.",
@@ -24561,6 +24771,13 @@
     "context": "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).",
     "reference": "",
     "comment": "theme apps backup note, %1 and %2 are config paths"
+  },
+  {
+    "term": "The check failed with exit code %1.",
+    "translation": "",
+    "context": "The check failed with exit code %1.",
+    "reference": "",
+    "comment": "Dux Forge status"
   },
   {
     "term": "The click that focuses a window does not reach the app",
@@ -24722,6 +24939,13 @@
     "context": "Theme & colors",
     "reference": "",
     "comment": "greeter settings link"
+  },
+  {
+    "term": "Theme Colors",
+    "translation": "",
+    "context": "Theme Colors",
+    "reference": "",
+    "comment": "Dux Forge panel section"
   },
   {
     "term": "Theme color",
@@ -24890,6 +25114,13 @@
     "context": "This display does not report VRR support",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "This file is not part of a config. Showing the last %1 config checked.",
+    "translation": "",
+    "context": "This file is not part of a config. Showing the last %1 config checked.",
+    "reference": "",
+    "comment": "Dux Forge panel hint, %1 is niri, Hyprland or Mango"
   },
   {
     "term": "This may take a few seconds",
@@ -25284,13 +25515,6 @@
     "comment": "bar click action"
   },
   {
-    "term": "Toggle fonts",
-    "translation": "",
-    "context": "Toggle fonts",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Toggle input method",
     "translation": "",
     "context": "Toggle input method",
@@ -25466,6 +25690,13 @@
     "comment": "island system face: touchpad title | touchpad input settings card title"
   },
   {
+    "term": "Touchscreen",
+    "translation": "",
+    "context": "Touchscreen",
+    "reference": "",
+    "comment": "touchscreen input settings card title"
+  },
+  {
     "term": "Track screen time",
     "translation": "",
     "context": "Track screen time",
@@ -25634,6 +25865,13 @@
     "comment": ""
   },
   {
+    "term": "Two tone",
+    "translation": "",
+    "context": "Two tone",
+    "reference": "",
+    "comment": "settings window sidebar background option"
+  },
+  {
     "term": "Two-finger",
     "translation": "",
     "context": "Two-finger",
@@ -25680,7 +25918,7 @@
     "translation": "",
     "context": "Typography",
     "reference": "",
-    "comment": "settings card title for font options"
+    "comment": "settings card title for font options | settings page for font families, weight and scale"
   },
   {
     "term": "URL",
@@ -25701,7 +25939,7 @@
     "translation": "",
     "context": "Unavailable",
     "reference": "",
-    "comment": "audio port availability status"
+    "comment": "audio port availability status | cursor settings page note when the compositor has no cursor config support"
   },
   {
     "term": "Uncategorized",
@@ -25785,7 +26023,7 @@
     "translation": "",
     "context": "Unknown",
     "reference": "",
-    "comment": "battery status | power profile option | process network rate that could not be measured | unknown author"
+    "comment": "battery status | power profile option | process network value that could not be measured | unknown author"
   },
   {
     "term": "Unknown App",
@@ -25835,6 +26073,13 @@
     "context": "Unknown Track",
     "reference": "",
     "comment": "island media face: fallback title"
+  },
+  {
+    "term": "Unknown value %1",
+    "translation": "",
+    "context": "Unknown value %1",
+    "reference": "",
+    "comment": "Dux Forge problem, %1 is the text from the config"
   },
   {
     "term": "Unlink",
@@ -26031,6 +26276,13 @@
     "context": "Up to date",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Upcoming",
+    "translation": "",
+    "context": "Upcoming",
+    "reference": "",
+    "comment": "calendar agenda section header for upcoming events"
   },
   {
     "term": "Update",
@@ -26453,13 +26705,6 @@
     "comment": "login screen appearance"
   },
   {
-    "term": "Using global monospace font from Settings → Personalization",
-    "translation": "",
-    "context": "Using global monospace font from Settings → Personalization",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Using shared settings from Gamma Control",
     "translation": "",
     "context": "Using shared settings from Gamma Control",
@@ -26870,7 +27115,7 @@
     "translation": "",
     "context": "Wallpaper",
     "reference": "",
-    "comment": "greeter settings link | island compact face: wallpaper picker label"
+    "comment": "greeter settings link | island compact face: wallpaper picker label | theme category option"
   },
   {
     "term": "Wallpaper & colors",
@@ -26878,13 +27123,6 @@
     "context": "Wallpaper & colors",
     "reference": "",
     "comment": ""
-  },
-  {
-    "term": "Wallpaper Error",
-    "translation": "",
-    "context": "Wallpaper Error",
-    "reference": "",
-    "comment": "wallpaper error status"
   },
   {
     "term": "Wallpaper fill mode",
@@ -27307,6 +27545,13 @@
     "comment": "screenshot capture mode"
   },
   {
+    "term": "Window & Appearance",
+    "translation": "",
+    "context": "Window & Appearance",
+    "reference": "",
+    "comment": "notepad settings section title"
+  },
+  {
     "term": "Window Height",
     "translation": "",
     "context": "Window Height",
@@ -27389,6 +27634,13 @@
     "context": "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings",
     "reference": "",
     "comment": "bars card hint shown when every bar, the Dot and every dock launcher button are off"
+  },
+  {
+    "term": "With windows on 1 and 4, also shows 2 and 3",
+    "translation": "",
+    "context": "With windows on 1 and 4, also shows 2 and 3",
+    "reference": "",
+    "comment": "workspace switcher fill gaps toggle description"
   },
   {
     "term": "Wobble damping",

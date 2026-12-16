@@ -77,6 +77,9 @@
   "%1 characters": {
     "%1 characters": "%1 תווים"
   },
+  "%1 checks this config each time you save. Select a problem to go to it.": {
+    "%1 checks this config each time you save. Select a problem to go to it.": ""
+  },
   "%1 class": {
     "%1 class": "%1 מחלקה"
   },
@@ -88,9 +91,6 @@
   },
   "%1 cores, %2 threads": {
     "%1 cores, %2 threads": "%1 ליבות, %2 תהליכונים"
-  },
-  "%1 could not be read": {
-    "%1 could not be read": "לא ניתן לקרוא את %1"
   },
   "%1 day": {
     "%1 day": "יום אחד"
@@ -122,14 +122,14 @@
   "%1 fixes": {
     "%1 fixes": "%1 תיקונים"
   },
+  "%1 found problems in its config.": {
+    "%1 found problems in its config.": ""
+  },
   "%1 h %2 m left": {
     "%1 h %2 m left": "נותרו %1 שעות ו-%2 דקות"
   },
   "%1 h left": {
     "%1 h left": "נותרו %1 שעות"
-  },
-  "%1 has no folders that can be recolored": {
-    "%1 has no folders that can be recolored": "אין ב%1 תיקיות שניתן לשנות את צבען"
   },
   "%1 holds this edge, so the dock stays hidden there": {
     "%1 holds this edge, so the dock stays hidden there": "%1 תופס את הקצה הזה, ולכן הDock נשאר מוסתר שם"
@@ -141,31 +141,28 @@
     "%1 hours": "%1 שעות"
   },
   "%1 interface": {
-    "%1 interface": ""
+    "%1 interface": "ממשק אחד (%1)"
   },
   "%1 interfaces": {
-    "%1 interfaces": ""
+    "%1 interfaces": "%1 ממשקים"
   },
   "%1 is %2 and may use a lot of memory.": {
     "%1 is %2 and may use a lot of memory.": "%1 הוא %2 ועלול להשתמש בכמות גדולה של זיכרון."
   },
   "%1 is active": {
-    "%1 is active": ""
+    "%1 is active": "השירות %1 פעיל"
   },
   "%1 is already installed. Replace it?": {
     "%1 is already installed. Replace it?": "ערכת הנושא %1 כבר מותקנת. להחליף אותה?"
   },
   "%1 is inactive": {
-    "%1 is inactive": ""
+    "%1 is inactive": "השירות %1 אינו פעיל"
   },
-  "%1 is not installed": {
-    "%1 is not installed": "ערכת הנושא %1 אינה מותקנת"
+  "%1 is not installed, so the config cannot be checked": {
+    "%1 is not installed, so the config cannot be checked": ""
   },
   "%1 is not installed. Install the package to manage the greeter.": {
     "%1 is not installed. Install the package to manage the greeter.": "החבילה %1 אינה מותקנת. התקן/י את החבילה כדי לנהל את מסך ההתחברות."
-  },
-  "%1 is not supported": {
-    "%1 is not supported": "ערכת הנושא %1 אינה נתמכת"
   },
   "%1 is now included in config": {
     "%1 is now included in config": "%1 כעת כלול בconfig"
@@ -254,11 +251,17 @@
   "%1 printers": {
     "%1 printers": "%1 מדפסות"
   },
+  "%1 problems": {
+    "%1 problems": ""
+  },
   "%1 process": {
     "%1 process": "תהליך %1"
   },
   "%1 processes": {
     "%1 processes": "%1 תהליכים"
+  },
+  "%1 rejects this config": {
+    "%1 rejects this config": ""
   },
   "%1 second": {
     "%1 second": "שנייה אחת"
@@ -311,6 +314,9 @@
   "%1 years": {
     "%1 years": "%1 שנים"
   },
+  "%1, line %2": {
+    "%1, line %2": ""
+  },
   "%1: %2": {
     "%1: %2": "%1: %2"
   },
@@ -344,6 +350,9 @@
   "+ %1 more": {
     "+ %1 more": "+ %1 נוספים"
   },
+  "+%1": {
+    "+%1": ""
+  },
   "+%1 conditions": {
     "+%1 conditions": "+%1 תנאים"
   },
@@ -355,6 +364,9 @@
   },
   "1 notification": {
     "1 notification": "התראה אחת"
+  },
+  "1 problem": {
+    "1 problem": ""
   },
   "1 task": {
     "1 task": "משימה אחת"
@@ -534,7 +546,7 @@
     "Adaptive": "אדפטיבי"
   },
   "Adaptive lyrics width": {
-    "Adaptive lyrics width": ""
+    "Adaptive lyrics width": "רוחב אדפטיבי למילות השיר"
   },
   "Adaptive width": {
     "Adaptive width": "רוחב אדפטיבי"
@@ -612,7 +624,7 @@
     "Add substitution": "הוספת החלפה"
   },
   "Add time zone": {
-    "Add time zone": ""
+    "Add time zone": "הוספת אזור זמן"
   },
   "Add to %1": {
     "Add to %1": "הוסף/י ל%1"
@@ -636,7 +648,7 @@
     "Add window rule": "הוסף/י חוק חלון"
   },
   "Add zone": {
-    "Add zone": ""
+    "Add zone": "הוספת אזור"
   },
   "Add, remove and configure dock items": {
     "Add, remove and configure dock items": "הוספה, הסרה והגדרה של פריטים מהDock"
@@ -655,6 +667,9 @@
   },
   "Adds concave curves where the bar meets the screen edge": {
     "Adds concave curves where the bar meets the screen edge": "מוסיף עיקולים קעורים במקום שבו הסרגל נפגש עם קצה המסך"
+  },
+  "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": {
+    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": ""
   },
   "Adds them to the %1 group so they can run %2": {
     "Adds them to the %1 group so they can run %2": "מוסיף את המשתמש/ת לקבוצה %1 כדי לאפשר הרצה של הפקודה %2"
@@ -726,16 +741,16 @@
     "All displays": "כל המסכים"
   },
   "All drives": {
-    "All drives": ""
+    "All drives": "כל הכוננים"
   },
   "All interfaces": {
-    "All interfaces": ""
+    "All interfaces": "כל הממשקים"
   },
   "All plugins": {
     "All plugins": "כל התוספים"
   },
   "All screens": {
-    "All screens": ""
+    "All screens": "כל המסכים"
   },
   "All settings": {
     "All settings": "כל ההגדרות"
@@ -771,10 +786,10 @@
     "Allow incoming connections": "אפשר/י חיבורים נכנסים"
   },
   "Allow skipping": {
-    "Allow skipping": ""
+    "Allow skipping": "אפשר/י דילוג"
   },
   "Allow snoozing": {
-    "Allow snoozing": ""
+    "Allow snoozing": "אפשר/י דחייה"
   },
   "Allowed IPs": {
     "Allowed IPs": "כתובות IP מורשות"
@@ -792,7 +807,7 @@
     "Already upvoted, click again to remove": "כבר הצבעת בעד התוסף. לחץ/י שוב כדי לבטל את ההצבעה"
   },
   "Also list zones no interface uses": {
-    "Also list zones no interface uses": ""
+    "Also list zones no interface uses": "הצגת אזורים שאינם בשימוש של אף ממשק"
   },
   "Also runs the templates in your %1": {
     "Also runs the templates in your %1": "מריץ גם את התבניות שמוגדרות ב%1"
@@ -938,9 +953,6 @@
   "Applications": {
     "Applications": "אפליקציות"
   },
-  "Applications and commands to start automatically when you log in": {
-    "Applications and commands to start automatically when you log in": "אפליקציות ופקודות שיופעלו אוטומטית בעת ההתחברות"
-  },
   "Applies the saved profile that matches the connected displays": {
     "Applies the saved profile that matches the connected displays": "מחיל את הפרופיל השמור שתואם למסכים המחוברים"
   },
@@ -957,10 +969,10 @@
     "Apply changes": "החל/י שינויים"
   },
   "Apply this to all incoming traffic that no rule matches?": {
-    "Apply this to all incoming traffic that no rule matches?": ""
+    "Apply this to all incoming traffic that no rule matches?": "להחיל את הכלל הזה על כל תעבורת הרשת הנכנסת שאינה תואמת לאף חוק?"
   },
   "Apply this to all outgoing traffic that no rule matches?": {
-    "Apply this to all outgoing traffic that no rule matches?": ""
+    "Apply this to all outgoing traffic that no rule matches?": "להחיל את הכלל הזה על כל תעבורת הרשת היוצאת שאינה תואמת לאף חוק?"
   },
   "Apply to": {
     "Apply to": "החל/י על"
@@ -1235,14 +1247,14 @@
   "Automatically picks the scheme variant based on the wallpaper.": {
     "Automatically picks the scheme variant based on the wallpaper.": "בוחר אוטומטית את גרסת ערכת הנושא בהתבסס על תמונת הרקע."
   },
-  "Automatically save changes to opened files as you type": {
-    "Automatically save changes to opened files as you type": "שמור/שמרי שינויים בקבצים פתוחים אוטומטית בעת ההקלדה"
-  },
   "Autostart apps": {
     "Autostart apps": "אפליקציות בהפעלה אוטומטית"
   },
   "Autostart entries will not run at login because %1 is not active.": {
     "Autostart entries will not run at login because %1 is not active.": "רשומות ההפעלה האוטומטית לא יופעלו בעת ההתחברות מכיוון ש%1 אינו פעיל."
+  },
+  "Autostart entries will run from the next login": {
+    "Autostart entries will run from the next login": ""
   },
   "Available": {
     "Available": "זמין"
@@ -1290,7 +1302,7 @@
     "Background color": "צבע רקע"
   },
   "Background dim": {
-    "Background dim": ""
+    "Background dim": "עמעום הרקע"
   },
   "Background image": {
     "Background image": "תמונת רקע"
@@ -1413,7 +1425,7 @@
     "Block out": "חסימה החוצה"
   },
   "Block out kind": {
-    "Block out kind": ""
+    "Block out kind": "סוג ההסתרה בלכידה"
   },
   "Blocked": {
     "Blocked": "חסום"
@@ -1452,7 +1464,7 @@
     "Blur on overview": "טשטוש בסקירה"
   },
   "Blur wallpaper on inactive monitors": {
-    "Blur wallpaper on inactive monitors": ""
+    "Blur wallpaper on inactive monitors": "טשטוש תמונת הרקע במסכים שאינם פעילים"
   },
   "Blur, shadows, corners": {
     "Blur, shadows, corners": "טשטוש, צללים ופינות"
@@ -1536,7 +1548,7 @@
     "Break plans and schedule": "תוכניות הפסקות ולוח זמנים"
   },
   "Break reminder": {
-    "Break reminder": ""
+    "Break reminder": "תזכורת להפסקה"
   },
   "Break reminders": {
     "Break reminders": "תזכורות להפסקות"
@@ -1589,11 +1601,17 @@
   "Browser, terminal, file manager, media": {
     "Browser, terminal, file manager, media": "דפדפן, מסוף, מנהל קבצים ומדיה"
   },
+  "Browsers": {
+    "Browsers": ""
+  },
   "Built-in": {
     "Built-in": "מובנה"
   },
   "Built-in apps": {
     "Built-in apps": "אפליקציות מובנות"
+  },
+  "Built-in display": {
+    "Built-in display": ""
   },
   "Built-in plugins": {
     "Built-in plugins": "תוספים מובנים"
@@ -1707,10 +1725,10 @@
     "Capture": "לכידה"
   },
   "Capture screen, window, or region": {
-    "Capture screen, window, or region": ""
+    "Capture screen, window, or region": "לכידת מסך, חלון או אזור"
   },
   "Captures show whatever is underneath the window, which may be sensitive": {
-    "Captures show whatever is underneath the window, which may be sensitive": ""
+    "Captures show whatever is underneath the window, which may be sensitive": "בלכידות יוצג התוכן שנמצא מתחת לחלון, שעשוי לכלול מידע רגיש"
   },
   "Card": {
     "Card": "כרטיס"
@@ -1746,7 +1764,7 @@
     "Center dragged windows": "מרכוז חלונות שנגררים"
   },
   "Center on pin": {
-    "Center on pin": ""
+    "Center on pin": "מרכוז המפה סביב הסיכה"
   },
   "Center section": {
     "Center section": "קטע אמצעי"
@@ -1764,7 +1782,7 @@
     "Change Volume": "שינוי עוצמה"
   },
   "Change firewall default?": {
-    "Change firewall default?": ""
+    "Change firewall default?": "לשנות את ברירת המחדל של חומת האש?"
   },
   "Change shape": {
     "Change shape": "שינוי צורה"
@@ -1800,7 +1818,10 @@
     "Changes volume, or microphone over its icon": "שינוי עוצמת השמע, או עוצמת המיקרופון בגלילה מעל סמל המיקרופון"
   },
   "Changing these replaces the tablet section in your niri config": {
-    "Changing these replaces the tablet section in your niri config": ""
+    "Changing these replaces the tablet section in your niri config": "שינוי הגדרות אלה מחליף את מקטע הטאבלט בהגדרות של niri"
+  },
+  "Changing this replaces the touch section in your niri config": {
+    "Changing this replaces the touch section in your niri config": ""
   },
   "Channel": {
     "Channel": "ערוץ"
@@ -1827,7 +1848,7 @@
     "Charging": "בטעינה"
   },
   "Charging to %1": {
-    "Charging to %1": ""
+    "Charging to %1": "בטעינה עד %1"
   },
   "Chart": {
     "Chart": "תרשים"
@@ -1838,6 +1859,9 @@
   "Cheatsheet": {
     "Cheatsheet": "רשימת קיצורים"
   },
+  "Check Config": {
+    "Check Config": ""
+  },
   "Check for system updates": {
     "Check for system updates": "בדוק/בדקי עדכוני מערכת"
   },
@@ -1847,17 +1871,26 @@
   "Check interval": {
     "Check interval": "מרווח בדיקה"
   },
+  "Check on Save": {
+    "Check on Save": ""
+  },
   "Check on startup": {
     "Check on startup": "בדיקה בהפעלה"
   },
   "Check status": {
     "Check status": "בדיקת מצב"
   },
+  "Check this config with the refresh button. Select a problem to go to it.": {
+    "Check this config with the refresh button. Select a problem to go to it.": ""
+  },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "בדוק/בדקי את הפקודה המותאמת אישית שלך בהגדרות → Dock → אשפה."
   },
   "Checking for updates...": {
     "Checking for updates...": "בודק עדכונים..."
+  },
+  "Checking the %1 config…": {
+    "Checking the %1 config…": ""
   },
   "Checking whether sudo authentication is needed...": {
     "Checking whether sudo authentication is needed...": "בודק אם נדרש אימות עם sudo..."
@@ -1900,6 +1933,9 @@
   },
   "Choose which displays show this widget": {
     "Choose which displays show this widget": "בחר/י באילו מסכים יוצג ווידג׳ט זה"
+  },
+  "Chromium browsers": {
+    "Chromium browsers": ""
   },
   "Cipher": {
     "Cipher": "צופן"
@@ -1944,7 +1980,7 @@
     "Clear badge on open": "ניקוי התג בעת פתיחה"
   },
   "Clear camera notch": {
-    "Clear camera notch": ""
+    "Clear camera notch": "השארת מגרעת המצלמה פנויה"
   },
   "Click": {
     "Click": "לחיצה"
@@ -1962,7 +1998,7 @@
     "Click actions": "פעולות לחיצה"
   },
   "Click map to pick": {
-    "Click map to pick": ""
+    "Click map to pick": "לחץ/י על המפה כדי לבחור מיקום"
   },
   "Click method": {
     "Click method": "שיטת לחיצה"
@@ -2031,7 +2067,7 @@
     "Clock": "שעון"
   },
   "Clock format, calendar": {
-    "Clock format, calendar": ""
+    "Clock format, calendar": "פורמט השעון, לוח שנה"
   },
   "Clock style": {
     "Clock style": "סגנון השעון"
@@ -2129,6 +2165,9 @@
   "Colors from wallpaper": {
     "Colors from wallpaper": "צבעים מתמונת רקע"
   },
+  "Colors in This File": {
+    "Colors in This File": ""
+  },
   "Column Display": {
     "Column Display": "תצוגת עמודה"
   },
@@ -2142,7 +2181,7 @@
     "Comfortable": "נוח"
   },
   "Comma separated, the first connected output wins": {
-    "Comma separated, the first connected output wins": ""
+    "Comma separated, the first connected output wins": "יש להפריד בין הערכים בפסיקים. המסך המחובר הראשון ברשימה ייבחר"
   },
   "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": {
     "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": "רשימה מופרדת בפסיקים של שמות פריסות. השאר/י ריק כדי להשתמש בהגדרות המקלדת של המערכת."
@@ -2197,6 +2236,9 @@
   },
   "Compression": {
     "Compression": "דחיסה"
+  },
+  "Config": {
+    "Config": ""
   },
   "Config Format": {
     "Config Format": "פורמט ההגדרות"
@@ -2424,7 +2466,7 @@
     "Cosine": "קוסינוס"
   },
   "Could not read the firewall rules: %1": {
-    "Could not read the firewall rules: %1": ""
+    "Could not read the firewall rules: %1": "לא ניתן לקרוא את חוקי חומת האש: %1"
   },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": "לא ניתן היה לטעון את סיסמת הנקודה החמה"
@@ -2577,7 +2619,7 @@
     "Custom radius": "רדיוס מותאם אישית"
   },
   "Custom rule": {
-    "Custom rule": ""
+    "Custom rule": "חוק מותאם אישית"
   },
   "Custom theme loaded from JSON file": {
     "Custom theme loaded from JSON file": "ערכת נושא מותאמת אישית נטענה מקובץ JSON"
@@ -2619,7 +2661,7 @@
     "DMS chooser": "הבוחר של DMS"
   },
   "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": {
-    "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": ""
+    "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": "המעקב אחר שינויים בשיטת הקלט בDMS נעשה דרך סמל זה במגש המערכת, ולכן הOSD והמחוונים של שיטת הקלט יפסיקו להתעדכן. כדי להסיר רק את הסמל ממגש המערכת, בטל/י את הפעולה והפעל/י במקום זאת את האפשרות ״הסתרת סמל fcitx5 ממגש המערכת״."
   },
   "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": {
     "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": "הפרויקט Dux Shell הוא מעטפת שולחן עבודה מודרנית הניתנת להתאמה אישית נרחבת, שנראית נהדר כברירת מחדל בלי לוותר על החופש להתאים אותה לטעמך.<br/><br/>היא נבנתה באמצעות %1 ו%2 ומשלבת סרגלים, ווידג׳טים, בקרי מערכת ועוד לחוויית שולחן עבודה אחידה."
@@ -2644,6 +2686,9 @@
   },
   "DMS will then manage %1 animations and override animation settings in your config.": {
     "DMS will then manage %1 animations and override animation settings in your config.": "לאחר מכן DMS ינהל את ההנפשות של %1 וידרוס את הגדרות ההנפשה בתצורה שלך."
+  },
+  "DMS writes this file. Your changes are replaced the next time the theme or settings change.": {
+    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": ""
   },
   "Daemon": {
     "Daemon": "Daemon"
@@ -2681,9 +2726,6 @@
   "Dark mode starts": {
     "Dark mode starts": "מצב כהה מתחיל"
   },
-  "Dark mode theme": {
-    "Dark mode theme": "ערכת נושא למצב כהה"
-  },
   "Darken modal background": {
     "Darken modal background": "הכהיית הרקע של חלוניות"
   },
@@ -2709,7 +2751,7 @@
     "Date": "תאריך"
   },
   "Date & time": {
-    "Date & time": ""
+    "Date & time": "תאריך ושעה"
   },
   "Date first": {
     "Date first": "תאריך ראשון"
@@ -2781,7 +2823,7 @@
     "Default width (%)": "רוחב ברירת מחדל (%)"
   },
   "Defaults": {
-    "Defaults": ""
+    "Defaults": "ברירות מחדל"
   },
   "Defaults, autostart, rules": {
     "Defaults, autostart, rules": "ברירות מחדל, הפעלה אוטומטית וכללים"
@@ -2931,7 +2973,7 @@
     "Disable TLS 1.3": "השבתת TLS 1.3"
   },
   "Disable anyway": {
-    "Disable anyway": ""
+    "Disable anyway": "השבתה בכל זאת"
   },
   "Disable autoconnect": {
     "Disable autoconnect": "השבת/י התחברות אוטומטית"
@@ -2943,7 +2985,7 @@
     "Disable output": "השבתת פלט תצוגה"
   },
   "Disable the tray icon plugin?": {
-    "Disable the tray icon plugin?": ""
+    "Disable the tray icon plugin?": "להשבית את התוסף של סמל מגש המערכת?"
   },
   "Disable when using an external lock screen": {
     "Disable when using an external lock screen": "השבתה בעת שימוש במסך נעילה חיצוני"
@@ -3068,9 +3110,6 @@
   "Display family": {
     "Display family": "משפחת מסכים"
   },
-  "Display line numbers in editor": {
-    "Display line numbers in editor": "הצג/י מספרי שורות בעורך"
-  },
   "Display setup failed": {
     "Display setup failed": "הגדרת התצוגה נכשלה"
   },
@@ -3087,7 +3126,7 @@
     "Displays in \"%1\"": "מסכים ב\"%1\""
   },
   "Displays the active fcitx5 input method and opens a menu to change it": {
-    "Displays the active fcitx5 input method and opens a menu to change it": ""
+    "Displays the active fcitx5 input method and opens a menu to change it": "מציג את שיטת הקלט הפעילה של fcitx5 ופותח תפריט להחלפתה"
   },
   "Displays the active keyboard layout and allows switching": {
     "Displays the active keyboard layout and allows switching": "מציג את פריסת המקלדת הפעילה ומאפשר להחליף בין פריסות"
@@ -3129,10 +3168,10 @@
     "Docked": "מעוגן"
   },
   "Docker bridge": {
-    "Docker bridge": ""
+    "Docker bridge": "גשר רשת של Docker"
   },
   "Docker is present. Ports published by containers bypass ufw rules.": {
-    "Docker is present. Ports published by containers bypass ufw rules.": ""
+    "Docker is present. Ports published by containers bypass ufw rules.": "המערכת כוללת Docker. פורטים שפורסמו על ידי קונטיינרים עוקפים את חוקי ufw."
   },
   "Docks": {
     "Docks": "Docks"
@@ -3210,7 +3249,7 @@
     "Drizzle": "טפטוף"
   },
   "Drop": {
-    "Drop": ""
+    "Drop": "חסימה ללא מענה"
   },
   "Drop here": {
     "Drop here": "שחרר/י כאן"
@@ -3274,9 +3313,6 @@
   },
   "Dynamic Theming": {
     "Dynamic Theming": "עיצוב דינמי"
-  },
-  "Dynamic colors from wallpaper": {
-    "Dynamic colors from wallpaper": "צבעים דינמיים מתמונת הרקע"
   },
   "Dynamic colors parse error: %1": {
     "Dynamic colors parse error: %1": "שגיאת פענוח צבעים דינמיים: %1"
@@ -3356,6 +3392,9 @@
   "Editing the login screen, shared with the lock screen": {
     "Editing the login screen, shared with the lock screen": "עריכת מסך ההתחברות, משותף עם מסך הנעילה"
   },
+  "Editor": {
+    "Editor": ""
+  },
   "Education": {
     "Education": "חינוך"
   },
@@ -3387,7 +3426,7 @@
     "Enable plugin to access settings": "הפעל/י את התוסף כדי לגשת להגדרות"
   },
   "Enable weather in Weather to show this shortcut": {
-    "Enable weather in Weather to show this shortcut": ""
+    "Enable weather in Weather to show this shortcut": "הפעל/י את מזג האוויר בהגדרות מזג האוויר כדי להציג קיצור דרך זה"
   },
   "Enabled": {
     "Enabled": "מופעל"
@@ -3510,7 +3549,7 @@
     "Every output and input of this sound card turns off until you enable it again": "כל פלט וקלט של כרטיס השמע הזה יכובו עד שתפעיל/י אותו מחדש"
   },
   "Everything on \"%1\" will be able to reach this computer.": {
-    "Everything on \"%1\" will be able to reach this computer.": ""
+    "Everything on \"%1\" will be able to reach this computer.": "כל ההתקנים ברשת של הממשק ״%1״ יוכלו לגשת למחשב זה."
   },
   "Exact": {
     "Exact": "מדויק"
@@ -3818,6 +3857,9 @@
   "Failed to save screenshot": {
     "Failed to save screenshot": "שמירת צילום המסך נכשלה"
   },
+  "Failed to save window rule": {
+    "Failed to save window rule": ""
+  },
   "Failed to set brightness": {
     "Failed to set brightness": "הגדרת הבהירות נכשלה"
   },
@@ -3841,6 +3883,9 @@
   },
   "Failed to set profile image": {
     "Failed to set profile image": "הגדרת תמונת הפרופיל נכשלה"
+  },
+  "Failed to set up autostart": {
+    "Failed to set up autostart": ""
   },
   "Failed to start connection to %1": {
     "Failed to start connection to %1": "התחלת החיבור ל%1 נכשלה"
@@ -3947,8 +3992,8 @@
   "Fill": {
     "Fill": "מילוי"
   },
-  "Fill gaps up to the highest workspace in use": {
-    "Fill gaps up to the highest workspace in use": ""
+  "Fill gaps": {
+    "Fill gaps": ""
   },
   "Fill mode": {
     "Fill mode": "מצב מילוי"
@@ -3958,9 +4003,6 @@
   },
   "Filter by type": {
     "Filter by type": "סנן/י לפי סוג"
-  },
-  "Find in Text": {
-    "Find in Text": "חפש/י בטקסט"
   },
   "Find in note...": {
     "Find in note...": "חפש/י בפתק..."
@@ -3990,7 +4032,10 @@
     "Finish": "סיום"
   },
   "Finish strength": {
-    "Finish strength": ""
+    "Finish strength": "עוצמת הגימור"
+  },
+  "Firefox and Zen profiles": {
+    "Firefox and Zen profiles": ""
   },
   "Fires even when an app inhibits shortcuts": {
     "Fires even when an app inhibits shortcuts": "מופעל גם כאשר אפליקציה חוסמת קיצורי מקלדת"
@@ -4002,10 +4047,10 @@
     "Fires with any modifiers held": "מופעל עם כל צירוף של מקשי שינוי לחוצים"
   },
   "Firewall": {
-    "Firewall": ""
+    "Firewall": "חומת אש"
   },
   "Firewall action failed": {
-    "Firewall action failed": ""
+    "Firewall action failed": "הפעולה בחומת האש נכשלה"
   },
   "Firewall zone": {
     "Firewall zone": "אזור חומת אש"
@@ -4098,7 +4143,7 @@
     "Focus follows mouse": "המיקוד עוקב אחרי העכבר"
   },
   "Focus moves between monitors, not between windows": {
-    "Focus moves between monitors, not between windows": ""
+    "Focus moves between monitors, not between windows": "המיקוד עובר בין מסכים ולא בין חלונות"
   },
   "Focus on activate": {
     "Focus on activate": "מיקוד בעת הפעלה"
@@ -4167,7 +4212,7 @@
     "Follow playback": "עקוב/עקבי אחר ההשמעה"
   },
   "Follow wallpaper": {
-    "Follow wallpaper": ""
+    "Follow wallpaper": "לפי המעבר בין תמונות הרקע"
   },
   "Font": {
     "Font": "גופן"
@@ -4268,11 +4313,8 @@
   "From %1": {
     "From %1": "מ-%1"
   },
-  "From an archive or a folder. Nothing inside it is run.": {
-    "From an archive or a folder. Nothing inside it is run.": "מתוך ארכיון או תיקייה. שום דבר שבתוכם אינו מופעל."
-  },
   "From anywhere": {
-    "From anywhere": ""
+    "From anywhere": "מכל מקור"
   },
   "From wallpaper": {
     "From wallpaper": "מתמונת הרקע"
@@ -4326,7 +4368,7 @@
     "Hotspot": "נקודה חמה"
   },
   "GPUs": {
-    "GPUs": ""
+    "GPUs": "כרטיסים גרפיים"
   },
   "GTK & Qt": {
     "GTK & Qt": "ערכות נושא לGTK וQt"
@@ -4410,13 +4452,10 @@
     "Get Started": "התחל/י"
   },
   "Glass": {
-    "Glass": ""
+    "Glass": "זכוכית"
   },
   "Glass app tiles keep their own sheen and rim": {
-    "Glass app tiles keep their own sheen and rim": ""
-  },
-  "Global fonts can be configured in Settings → Personalization": {
-    "Global fonts can be configured in Settings → Personalization": "ניתן להגדיר גופנים גלובליים בהגדרות ← התאמה אישית"
+    "Glass app tiles keep their own sheen and rim": "אריחי האפליקציות בסגנון זכוכית שומרים על הברק והמסגרת הייחודיים להם"
   },
   "Global shortcuts": {
     "Global shortcuts": "קיצורי דרך גלובליים"
@@ -4623,22 +4662,22 @@
     "Hide device": "הסתר/י התקן"
   },
   "Hide fcitx5 tray icon": {
-    "Hide fcitx5 tray icon": ""
+    "Hide fcitx5 tray icon": "הסתרת סמל fcitx5 ממגש המערכת"
   },
   "Hide installed": {
     "Hide installed": "הסתר/י תוספים מותקנים"
   },
   "Hide instead of black out": {
-    "Hide instead of black out": ""
+    "Hide instead of black out": "הסתרה במקום השחרה"
   },
   "Hide map": {
-    "Hide map": ""
+    "Hide map": "הסתרת המפה"
   },
   "Hide on last display": {
     "Hide on last display": "הסתרה במסך האחרון"
   },
   "Hide popups from screen shares": {
-    "Hide popups from screen shares": ""
+    "Hide popups from screen shares": "הסתרת חלונות קופצים משיתופי מסך"
   },
   "Hide until typing": {
     "Hide until typing": "הסתרה עד להקלדה"
@@ -4689,7 +4728,7 @@
     "Highest": "הגבוהה ביותר"
   },
   "Highlight": {
-    "Highlight": ""
+    "Highlight": "הדגשה"
   },
   "Highlight focused app": {
     "Highlight focused app": "הדגשת האפליקציה הממוקדת"
@@ -4777,6 +4816,9 @@
   },
   "How long the title stays after a track change": {
     "How long the title stays after a track change": "כמה זמן הכותרת נשארת לאחר החלפת רצועה"
+  },
+  "How much of the wallpaper's color backgrounds take, in the shell and themed apps": {
+    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": ""
   },
   "Hue": {
     "Hue": "גוון"
@@ -4947,9 +4989,6 @@
   "Import VPN": {
     "Import VPN": "ייבוא VPN"
   },
-  "In use": {
-    "In use": "בשימוש"
-  },
   "Inactive display color": {
     "Inactive display color": "צבע למסך לא פעיל"
   },
@@ -4960,7 +4999,7 @@
     "Include Flatpak updates": "הכללה של עדכוני Flatpak"
   },
   "Include Homebrew updates": {
-    "Include Homebrew updates": ""
+    "Include Homebrew updates": "הכללת עדכוני Homebrew"
   },
   "Include cursor": {
     "Include cursor": "כלול/כללי את הסמן"
@@ -4981,7 +5020,7 @@
     "Includes the mouse pointer": "כולל את מצביע העכבר"
   },
   "Incoming traffic": {
-    "Incoming traffic": ""
+    "Incoming traffic": "תעבורה נכנסת"
   },
   "Incompatible plugins loaded": {
     "Incompatible plugins loaded": "נטענו תוספים לא תואמים"
@@ -5020,7 +5059,7 @@
     "Inherit": "קבל/י בירושה"
   },
   "Inherit Global": {
-    "Inherit Global": ""
+    "Inherit Global": "שימוש בהגדרה הגלובלית"
   },
   "Inhibitable": {
     "Inhibitable": "ניתן לעיכוב"
@@ -5074,16 +5113,16 @@
     "Input method": "שיטת קלט"
   },
   "Input method settings": {
-    "Input method settings": ""
+    "Input method settings": "הגדרות שיטת הקלט"
+  },
+  "Insert %1": {
+    "Insert %1": ""
   },
   "Insert your security key...": {
     "Insert your security key...": "הכנס/י את מפתח האבטחה שלך..."
   },
   "Inset padding": {
     "Inset padding": "ריווח פנימי"
-  },
-  "Inset the Notepad from screen edges using the compositor's configured gaps": {
-    "Inset the Notepad from screen edges using the compositor's configured gaps": "הסט/י את הפנקס פנימה מקצות המסך באמצעות הרווחים המוגדרים של הקומפוזיטור"
   },
   "Install": {
     "Install": "התקן/י"
@@ -5170,10 +5209,10 @@
     "Interface style": "סגנון ממשק"
   },
   "Interfaces": {
-    "Interfaces": ""
+    "Interfaces": "ממשקים"
   },
   "Interfaces without their own zone will move to \"%1\".": {
-    "Interfaces without their own zone will move to \"%1\".": ""
+    "Interfaces without their own zone will move to \"%1\".": "ממשקים שלא הוגדר עבורם אזור ייעודי יועברו לאזור ״%1״."
   },
   "Interlock Open": {
     "Interlock Open": "מנגנון נעילה פתוח"
@@ -5248,7 +5287,7 @@
     "Keep Changes": "שמור/י שינויים"
   },
   "Keep Control Center open": {
-    "Keep Control Center open": ""
+    "Keep Control Center open": "השארת מרכז הבקרה פתוח"
   },
   "Keep My Edits": {
     "Keep My Edits": "שמור/שמרי את העריכות שלי"
@@ -5295,6 +5334,9 @@
   "Keybinds": {
     "Keybinds": "קיצורי מקלדת"
   },
+  "Keyboard backlight": {
+    "Keyboard backlight": ""
+  },
   "Keyboard layout": {
     "Keyboard layout": "פריסת מקלדת"
   },
@@ -5335,7 +5377,7 @@
     "Label": "תווית"
   },
   "Label (optional)": {
-    "Label (optional)": ""
+    "Label (optional)": "תווית (אופציונלית)"
   },
   "Label overrides": {
     "Label overrides": "דריסות תוויות"
@@ -5532,9 +5574,6 @@
   "Light mode starts": {
     "Light mode starts": "מצב בהיר מתחיל"
   },
-  "Light mode theme": {
-    "Light mode theme": "ערכת נושא למצב בהיר"
-  },
   "Lightest": {
     "Lightest": "הכי בהיר"
   },
@@ -5725,7 +5764,7 @@
     "Low Priority": "עדיפות נמוכה"
   },
   "Low and charging": {
-    "Low and charging": ""
+    "Low and charging": "סוללה חלשה וטעינה"
   },
   "Low notification": {
     "Low notification": "התראת סוללה חלשה"
@@ -5790,12 +5829,6 @@
   "Manage all connections": {
     "Manage all connections": "ניהול כל החיבורים"
   },
-  "Manage profiles": {
-    "Manage profiles": "ניהול פרופילים"
-  },
-  "Manage themes": {
-    "Manage themes": "ניהול ערכות נושא"
-  },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "מנוהל על ידי המסגרת במצב ״מחובר״"
   },
@@ -5833,10 +5866,10 @@
     "Manual show/hide": "הצגה/הסתרה ידנית"
   },
   "Map to focused window": {
-    "Map to focused window": ""
+    "Map to focused window": "מיפוי לחלון הממוקד"
   },
   "Map to output": {
-    "Map to output": ""
+    "Map to output": "מיפוי למסך"
   },
   "Map window class names to icon names for proper icon display": {
     "Map window class names to icon names for proper icon display": "מפה/י שמות של סוגי חלונות לשמות של סמלים כדי לוודא שהסמלים מוצגים כראוי"
@@ -5889,6 +5922,9 @@
   "Match Criteria": {
     "Match Criteria": "קריטריוני התאמה"
   },
+  "Match compositor screen-edge gaps": {
+    "Match compositor screen-edge gaps": ""
+  },
   "Match folder colors to theme": {
     "Match folder colors to theme": "התאמת צבעי התיקיות לערכת הנושא"
   },
@@ -5909,12 +5945,6 @@
   },
   "Material colors generated from wallpaper": {
     "Material colors generated from wallpaper": "צבעי Material שנוצרו מהרקע"
-  },
-  "Material palette": {
-    "Material palette": "פלטת Material"
-  },
-  "Matugen Missing": {
-    "Matugen Missing": "רכיב Matugen חסר"
   },
   "Matugen palette": {
     "Matugen palette": "פלטת צבעים של Matugen"
@@ -5980,7 +6010,7 @@
     "Maximum entries": "מספר רשומות מרבי"
   },
   "Maximum entries reached": {
-    "Maximum entries reached": ""
+    "Maximum entries reached": "הושג מספר הרשומות המרבי"
   },
   "Maximum entry size": {
     "Maximum entry size": "גודל רשומה מקסימלי"
@@ -6100,7 +6130,7 @@
     "Minimal palette built around a single hue.": "פלטת צבעים מינימלית הבנויה סביב גוון יחיד."
   },
   "Minimum size": {
-    "Minimum size": ""
+    "Minimum size": "גודל מינימלי"
   },
   "Minimum workspaces": {
     "Minimum workspaces": "מספר מינימלי של סביבות עבודה"
@@ -6154,7 +6184,7 @@
     "Monitoring off": "הניטור כבוי"
   },
   "Monitors only": {
-    "Monitors only": ""
+    "Monitors only": "מסכים בלבד"
   },
   "Mono Audio": {
     "Mono Audio": "שמע מונו"
@@ -6241,10 +6271,13 @@
     "Mouse behavior": "התנהגות העכבר"
   },
   "Move an interface here": {
-    "Move an interface here": ""
+    "Move an interface here": "העברת ממשק לכאן"
+  },
+  "Move down": {
+    "Move down": ""
   },
   "Move here": {
-    "Move here": ""
+    "Move here": "העברה לכאן"
   },
   "Move notification popups below an open bar popout instead of covering it": {
     "Move notification popups below an open bar popout instead of covering it": "העבר/י חלונות קופצים של התראות מתחת לחלון קופץ פתוח של הסרגל במקום לכסות אותו"
@@ -6253,13 +6286,16 @@
     "Move out of scratchpad": "העבר/י אל מחוץ לScratchpad"
   },
   "Move to another zone": {
-    "Move to another zone": ""
+    "Move to another zone": "העברה לאזור אחר"
   },
   "Move to scratchpad": {
     "Move to scratchpad": "העבר/י לScratchpad"
   },
   "Move to scratchpad: %1": {
     "Move to scratchpad: %1": "העבר/י לScratchpad: %1"
+  },
+  "Move up": {
+    "Move up": ""
   },
   "Move workspace to this display": {
     "Move workspace to this display": "העברת סביבת העבודה למסך זה"
@@ -6274,7 +6310,7 @@
     "Moves focus along with the column": "מעביר את המיקוד יחד עם העמודה"
   },
   "Moves focus along with the window": {
-    "Moves focus along with the window": ""
+    "Moves focus along with the window": "מעביר את המיקוד יחד עם החלון"
   },
   "Moving to Paused": {
     "Moving to Paused": "עובר להשהיה"
@@ -6549,6 +6585,9 @@
   "No codecs found": {
     "No codecs found": "לא נמצאו קודקים"
   },
+  "No colors found": {
+    "No colors found": ""
+  },
   "No configurable settings": {
     "No configurable settings": "אין הגדרות שניתן להגדיר"
   },
@@ -6584,6 +6623,9 @@
   },
   "No errors": {
     "No errors": "אין שגיאות"
+  },
+  "No events": {
+    "No events": ""
   },
   "No excluded apps configured": {
     "No excluded apps configured": "לא הוגדרו אפליקציות מוחרגות"
@@ -6631,7 +6673,7 @@
     "No input devices found": "לא נמצאו התקני קלט"
   },
   "No interfaces use this zone": {
-    "No interfaces use this zone": ""
+    "No interfaces use this zone": "אין ממשקים שמשתמשים באזור זה"
   },
   "No items added yet": {
     "No items added yet": "לא נוספו פריטים עדיין"
@@ -6721,7 +6763,7 @@
     "No round": "ללא עיגול"
   },
   "No rules": {
-    "No rules": ""
+    "No rules": "אין חוקים"
   },
   "No saved clipboard entries": {
     "No saved clipboard entries": "אין רשומות לוח ההעתקה שמורות"
@@ -6757,7 +6799,7 @@
     "No themes installed. Browse themes to install from the registry.": "אין ערכות נושא מותקנות. עיין/י בערכות נושא להתקנה מהמאגר."
   },
   "No tooltip time zones": {
-    "No tooltip time zones": ""
+    "No tooltip time zones": "לא הוגדרו אזורי זמן לתיאור הצץ"
   },
   "No trigger": {
     "No trigger": "אין מפעיל"
@@ -6979,7 +7021,7 @@
     "Off switches show an X, on switches keep their check": "מתגים כבויים מציגים X ומתגים מופעלים ממשיכים להציג סימן וי"
   },
   "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": {
-    "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": ""
+    "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": "מקצה מסך זה לאפליקציות VR במקום להשתמש בו כמסך של שולחן העבודה. נדרש רק כאשר משקפי הVR אינם מזוהים אוטומטית."
   },
   "Office": {
     "Office": "משרד"
@@ -7029,6 +7071,9 @@
   "Once a week": {
     "Once a week": "פעם בשבוע"
   },
+  "One tone": {
+    "One tone": ""
+  },
   "Ongoing activities kept as small icons beside the island content. 0 hides them": {
     "Ongoing activities kept as small icons beside the island content. 0 hides them": "פעילויות מתמשכות נשמרות כסמלים קטנים לצד תוכן האי. הערך 0 מסתיר אותן"
   },
@@ -7054,7 +7099,10 @@
     "Only themes in your own icon folder can be removed": "ניתן להסיר רק ערכות נושא שנמצאות בתיקיית הסמלים שלך"
   },
   "Only when low": {
-    "Only when low": ""
+    "Only when low": "רק כשהסוללה חלשה"
+  },
+  "Only with empty search": {
+    "Only with empty search": ""
   },
   "Opacity": {
     "Opacity": "שקיפות"
@@ -7079,6 +7127,12 @@
   },
   "Open a new note": {
     "Open a new note": "פתח/י פתק חדש"
+  },
+  "Open a niri, Hyprland or Mango config to check it.": {
+    "Open a niri, Hyprland or Mango config to check it.": ""
+  },
+  "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": {
+    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": ""
   },
   "Open and close": {
     "Open and close": "פתיחה וסגירה"
@@ -7113,8 +7167,8 @@
   "Open network": {
     "Open network": "רשת פתוחה"
   },
-  "Open search bar to find text": {
-    "Open search bar to find text": "פתח/י שורת חיפוש כדי למצוא טקסט"
+  "Open the Dux Forge panel when a save finds problems, instead of a notification": {
+    "Open the Dux Forge panel when a save finds problems, instead of a notification": ""
   },
   "Open widgets": {
     "Open widgets": "פתיחת ווידג׳טים"
@@ -7198,10 +7252,10 @@
     "Other displays show a solid color for OLED burn-in protection": "מסכים אחרים מציגים צבע אחיד להגנה מפני צריבה ב-OLED"
   },
   "Other displays show blurred wallpaper with a solid color fallback": {
-    "Other displays show blurred wallpaper with a solid color fallback": ""
+    "Other displays show blurred wallpaper with a solid color fallback": "במסכים האחרים תוצג תמונת רקע מטושטשת, ואם אינה זמינה יוצג רקע בצבע אחיד"
   },
   "Other workspaces": {
-    "Other workspaces": ""
+    "Other workspaces": "סביבות עבודה אחרות"
   },
   "Out-of-memory score": {
     "Out-of-memory score": "ציון מחסור בזיכרון"
@@ -7213,7 +7267,7 @@
     "Outer gaps": "מרווחים חיצוניים"
   },
   "Outgoing traffic": {
-    "Outgoing traffic": ""
+    "Outgoing traffic": "תעבורה יוצאת"
   },
   "Outline": {
     "Outline": "מתאר"
@@ -7278,11 +7332,14 @@
   "Override": {
     "Override": "דריסה"
   },
+  "Override Font Family": {
+    "Override Font Family": ""
+  },
   "Override border size": {
     "Override border size": "דריסת גודל המסגרת"
   },
-  "Override floating window transparency for Notepad": {
-    "Override floating window transparency for Notepad": "דריסת שקיפות חלון צף עבור פנקס"
+  "Override global window opacity": {
+    "Override global window opacity": ""
   },
   "Override window radius": {
     "Override window radius": "דריסת רדיוס החלון"
@@ -7367,9 +7424,6 @@
   },
   "Palette name": {
     "Palette name": "שם הפלטה"
-  },
-  "Palette style": {
-    "Palette style": "סגנון הפלטה"
   },
   "Panel height (rows)": {
     "Panel height (rows)": "גובה הפאנל (שורות)"
@@ -7521,11 +7575,14 @@
   "Pick Color": {
     "Pick Color": "דגימת צבע"
   },
+  "Pick Color from Screen": {
+    "Pick Color from Screen": ""
+  },
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "בחר/י מנהל קבצים אחר בהגדרות → Dock → אשפה."
   },
-  "Pick an icon theme first": {
-    "Pick an icon theme first": "בחר/י תחילה ערכת נושא לסמלים"
+  "Pick from Screen": {
+    "Pick from Screen": ""
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "בחר/י כמה זמן להשהות התראות"
@@ -7540,7 +7597,10 @@
     "Pick of the week": "בחירת השבוע"
   },
   "Pick on map": {
-    "Pick on map": ""
+    "Pick on map": "בחירה במפה"
+  },
+  "Picking a color needs the dms command.": {
+    "Picking a color needs the dms command.": ""
   },
   "Pill": {
     "Pill": "כפתור"
@@ -7711,10 +7771,10 @@
     "Popups hide the message until expanded": "חלונות קופצים מסתירים את ההודעה עד להרחבה"
   },
   "Popups stay on your screen but are blacked out in screen shares and recordings": {
-    "Popups stay on your screen but are blacked out in screen shares and recordings": ""
+    "Popups stay on your screen but are blacked out in screen shares and recordings": "חלונות קופצים נשארים מוצגים במסך שלך אך מושחרים בשיתופי מסך ובהקלטות"
   },
   "Popups stay on your screen but are left out of screen shares and recordings": {
-    "Popups stay on your screen but are left out of screen shares and recordings": ""
+    "Popups stay on your screen but are left out of screen shares and recordings": "חלונות קופצים נשארים מוצגים במסך שלך אך אינם מופיעים בשיתופי מסך ובהקלטות"
   },
   "Popups, do not disturb, rules": {
     "Popups, do not disturb, rules": "חלונות קופצים, מצב ״נא לא להפריע״ וכללים"
@@ -7726,7 +7786,7 @@
     "Port Selection": "בחירת פורט"
   },
   "Port or range": {
-    "Port or range": ""
+    "Port or range": "פורט או טווח פורטים"
   },
   "Port switched": {
     "Port switched": "הפורט הוחלף"
@@ -7874,12 +7934,6 @@
   },
   "Preview pre-break warning": {
     "Preview pre-break warning": "תצוגה מקדימה של אזהרה לפני הפסקה"
-  },
-  "Preview, install and remove cursor themes": {
-    "Preview, install and remove cursor themes": "תצוגה מקדימה, התקנה והסרה של ערכות נושא לסמן"
-  },
-  "Preview, install and remove icon themes": {
-    "Preview, install and remove icon themes": "תצוגה מקדימה, התקנה והסרה של ערכות נושא לסמלים"
   },
   "Preview: %1": {
     "Preview: %1": "תצוגה מקדימה: %1"
@@ -8236,7 +8290,7 @@
     "Regular": "רגיל"
   },
   "Reject": {
-    "Reject": ""
+    "Reject": "דחייה"
   },
   "Reject jobs": {
     "Reject jobs": "דחה/י עבודות"
@@ -8312,6 +8366,9 @@
   },
   "Remove admin": {
     "Remove admin": "הסר/י מנהל/ת"
+  },
+  "Remove all autostart entries?": {
+    "Remove all autostart entries?": ""
   },
   "Remove all shortcuts": {
     "Remove all shortcuts": "הסרת כל קיצורי הדרך"
@@ -8467,10 +8524,13 @@
     "Reset Size": "אפס/י גודל"
   },
   "Reset all settings for %1 to their default values?": {
-    "Reset all settings for %1 to their default values?": ""
+    "Reset all settings for %1 to their default values?": "לאפס את כל ההגדרות של %1 לערכי ברירת המחדל שלהן?"
   },
   "Reset to %1": {
     "Reset to %1": "איפוס ל%1"
+  },
+  "Reset to when applied": {
+    "Reset to when applied": ""
   },
   "Resident": {
     "Resident": "בזיכרון"
@@ -8578,7 +8638,7 @@
     "Rounded": "מעוגל"
   },
   "Rounded fit": {
-    "Rounded fit": ""
+    "Rounded fit": "התאמה עם פינות מעוגלות"
   },
   "Rounded screen corners": {
     "Rounded screen corners": "פינות מסך מעוגלות"
@@ -8614,10 +8674,10 @@
     "Rules (%1)": "חוקים (%1)"
   },
   "Rules are locked": {
-    "Rules are locked": ""
+    "Rules are locked": "החוקים נעולים"
   },
   "Rules are unlocked": {
-    "Rules are unlocked": ""
+    "Rules are unlocked": "החוקים אינם נעולים"
   },
   "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": {
     "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": "נמצאו חוקים בהגדרות הקומפוזיטור שלך. הם לקריאה בלבד כאן, השתמש/י ב'המר/י לDMS' כדי ליצור עותק הניתן לעריכה."
@@ -8651,6 +8711,9 @@
   },
   "Run full sync": {
     "Run full sync": "הרצת סנכרון מלא"
+  },
+  "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": {
+    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": ""
   },
   "Run user templates": {
     "Run user templates": "הרץ/י תבניות משתמש"
@@ -8706,6 +8769,9 @@
   "Same as workspace change": {
     "Same as workspace change": "כמו בשינוי סביבת עבודה"
   },
+  "Same keys as %1": {
+    "Same keys as %1": ""
+  },
   "Satellites": {
     "Satellites": "לוויינים"
   },
@@ -8735,6 +8801,9 @@
   },
   "Save location, format, capture behavior": {
     "Save location, format, capture behavior": "מיקום שמירה, פורמט והתנהגות הלכידה"
+  },
+  "Save opened files as you type": {
+    "Save opened files as you type": ""
   },
   "Save password": {
     "Save password": "שמור/י סיסמה"
@@ -8809,7 +8878,7 @@
     "Score": "Score"
   },
   "Screen / Pinned": {
-    "Screen / Pinned": ""
+    "Screen / Pinned": "מסך / התקנים מוצמדים"
   },
   "Screen sharing": {
     "Screen sharing": "שיתוף מסך"
@@ -8887,7 +8956,7 @@
     "Search applications...": "חפש/י אפליקציות..."
   },
   "Search city or time zone...": {
-    "Search city or time zone...": ""
+    "Search city or time zone...": "חפש/י עיר או אזור זמן..."
   },
   "Search devices...": {
     "Search devices...": "חפש/י התקנים..."
@@ -8920,13 +8989,16 @@
     "Search widgets...": "חפש/י ווידג׳טים..."
   },
   "Search window rules...": {
-    "Search window rules...": ""
+    "Search window rules...": "חפש/י חוקי חלון..."
   },
   "Second factor (AND)": {
     "Second factor (AND)": "גורם שני (AND)"
   },
   "Secondary": {
     "Secondary": "משני"
+  },
+  "Secondary time zone": {
+    "Secondary time zone": ""
   },
   "Section dividers": {
     "Section dividers": "מפרידי מקטעים"
@@ -9037,7 +9109,7 @@
     "Selected image file not found.": "קובץ התמונה שנבחר לא נמצא."
   },
   "Semi-transparent fullscreen windows show what is behind them": {
-    "Semi-transparent fullscreen windows show what is behind them": ""
+    "Semi-transparent fullscreen windows show what is behind them": "חלונות שקופים למחצה במצב מסך מלא מציגים את מה שנמצא מאחוריהם"
   },
   "Sends the playing artist and album name to Apple": {
     "Sends the playing artist and album name to Apple": "שולח את שם האמן והאלבום המתנגנים לApple"
@@ -9063,6 +9135,9 @@
   "Separate light and dark": {
     "Separate light and dark": "הפרדה בין בהיר וכהה"
   },
+  "Separate network": {
+    "Separate network": ""
+  },
   "Separate per display": {
     "Separate per display": "נפרד לכל מסך"
   },
@@ -9085,7 +9160,7 @@
     "Service": "שירות"
   },
   "Service or port, action and source": {
-    "Service or port, action and source": ""
+    "Service or port, action and source": "שירות או פורט, פעולה ומקור"
   },
   "Session": {
     "Session": "הפעלה"
@@ -9097,7 +9172,7 @@
     "Session switching requires loginctl/elogind": "מעבר בין הפעלות דורש את loginctl/elogind"
   },
   "Set as default": {
-    "Set as default": ""
+    "Set as default": "הגדרה כברירת מחדל"
   },
   "Set by activity": {
     "Set by activity": "נקבע על ידי הפעילות"
@@ -9120,14 +9195,14 @@
   "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": {
     "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": "הגדר/י את אחד ממשתני הסביבה הבאים ולאחר מכן הפעל/י מחדש את המעטפת:\n%1\n\nרק החבילה %2 מחייבת התקנה של %3."
   },
-  "Set under Theme & colors, Derived color": {
-    "Set under Theme & colors, Derived color": "הגדר/י תחת ערכת נושא וצבעים ← צבע נגזר"
-  },
   "Set up": {
     "Set up": "הגדרה"
   },
   "Set up a Wi-Fi hotspot for sharing this connection.": {
     "Set up a Wi-Fi hotspot for sharing this connection.": "הגדר/י נקודה חמה של WiFi כדי לשתף את החיבור הזה."
+  },
+  "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": {
+    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": ""
   },
   "Setting": {
     "Setting": "הגדרה"
@@ -9151,10 +9226,10 @@
     "Setup": "התקנה"
   },
   "Shaded": {
-    "Shaded": ""
+    "Shaded": "מוצלל"
   },
   "Shaded + highlight": {
-    "Shaded + highlight": ""
+    "Shaded + highlight": "הצללה + הדגשה"
   },
   "Shadow": {
     "Shadow": "צל"
@@ -9220,7 +9295,7 @@
     "Short breaks before long break": "מספר הפסקות קצרות לפני הפסקה ארוכה"
   },
   "Short name": {
-    "Short name": ""
+    "Short name": "שם מקוצר"
   },
   "Shortcut": {
     "Shortcut": "קיצור דרך"
@@ -9255,6 +9330,9 @@
   "Show \"config reloaded\" toast": {
     "Show \"config reloaded\" toast": "הצג/י התראה קופצת של \"config reloaded\""
   },
+  "Show %1": {
+    "Show %1": ""
+  },
   "Show AM/PM": {
     "Show AM/PM": "הצגת AM/PM"
   },
@@ -9264,6 +9342,9 @@
   "Show Line Numbers": {
     "Show Line Numbers": "הצג/י מספרי שורות"
   },
+  "Show Problems": {
+    "Show Problems": ""
+  },
   "Show QR Code": {
     "Show QR Code": "הצג/י קוד QR"
   },
@@ -9271,13 +9352,13 @@
     "Show Saved Items": "הצג/י פריטים שמורים"
   },
   "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
-    "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": ""
+    "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": "הצגת אזורי זמן נוספים בעת ריחוף מעל השעון, לדוגמה ״UTC״ או ״Asia/Tokyo״"
   },
   "Show all tags": {
     "Show all tags": "הצג/י את כל התגים"
   },
   "Show all zones": {
-    "Show all zones": ""
+    "Show all zones": "הצגת כל האזורים"
   },
   "Show an icon and title in the island; keep the original notification in the notification center": {
     "Show an icon and title in the island; keep the original notification in the notification center": "הצגת סמל וכותרת באי תוך שמירת ההתראה המקורית במרכז ההתראות"
@@ -9298,7 +9379,7 @@
     "Show badge": "הצג/י תג"
   },
   "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": {
-    "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": ""
+    "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": "הצגת תמונת רקע מטושטשת במקום רקע בצבע אחיד. השבת/י את האפשרות הזו כדי להגן על מסכי OLED מפני צריבה."
   },
   "Show charge rate": {
     "Show charge rate": "הצגת קצב טעינה"
@@ -9317,9 +9398,6 @@
   },
   "Show discharge rate": {
     "Show discharge rate": "הצגת קצב פריקה"
-  },
-  "Show empty workspaces": {
-    "Show empty workspaces": ""
   },
   "Show every author": {
     "Show every author": "הצגת כל היוצרים"
@@ -9379,7 +9457,7 @@
     "Show mount path": "הצג/י נתיב עגינה"
   },
   "Show name": {
-    "Show name": ""
+    "Show name": "הצגת שם"
   },
   "Show notification": {
     "Show notification": "הצגת התראה"
@@ -9483,9 +9561,6 @@
   "Shown only while the microphone, camera or screen sharing is in use": {
     "Shown only while the microphone, camera or screen sharing is in use": "מוצג רק בזמן שימוש במיקרופון, במצלמה או בשיתוף מסך"
   },
-  "Shown while no image or color is set": {
-    "Shown while no image or color is set": "מוצג כאשר לא מוגדרים תמונה או צבע"
-  },
   "Shows all running applications with focus indication": {
     "Shows all running applications with focus indication": "מציג את כל האפליקציות הפעילות עם סימון למיקוד"
   },
@@ -9496,10 +9571,10 @@
     "Shows only windows from the dock's own display": "מציג רק חלונות מהמסך של הDock עצמו"
   },
   "Shows the Skip button on break reminders": {
-    "Shows the Skip button on break reminders": ""
+    "Shows the Skip button on break reminders": "מציג את הכפתור ״דילוג״ בתזכורות להפסקות"
   },
   "Shows the Snooze button on break reminders": {
-    "Shows the Snooze button on break reminders": ""
+    "Shows the Snooze button on break reminders": "מציג את הכפתור ״דחייה״ בתזכורות להפסקות"
   },
   "Shows the dashboard tab bar instead of the sheet handle": {
     "Shows the dashboard tab bar instead of the sheet handle": "מציג את סרגל הלשוניות של לוח הבקרה במקום ידית הגיליון"
@@ -9518,6 +9593,9 @@
   },
   "Shutdown": {
     "Shutdown": "כיבוי"
+  },
+  "Sidebar background": {
+    "Sidebar background": ""
   },
   "Signal": {
     "Signal": "אות"
@@ -9661,7 +9739,7 @@
     "Sounds": "צלילים"
   },
   "Source (optional)": {
-    "Source (optional)": ""
+    "Source (optional)": "מקור (אופציונלי)"
   },
   "Source color": {
     "Source color": "צבע מקור"
@@ -9739,7 +9817,7 @@
     "Spring": "קפיץ"
   },
   "Spring and ripple effects are disabled while Reduce motion is enabled.": {
-    "Spring and ripple effects are disabled while Reduce motion is enabled.": ""
+    "Spring and ripple effects are disabled while Reduce motion is enabled.": "אפקטי הקפיץ והאדווה מושבתים כאשר האפשרות ״הפחתת תנועה״ מופעלת."
   },
   "Spring damping": {
     "Spring damping": "ריסון קפיץ"
@@ -9769,7 +9847,7 @@
     "Stacked": "בערימה"
   },
   "Stamp": {
-    "Stamp": ""
+    "Stamp": "חותמת ממוספרת"
   },
   "Standard": {
     "Standard": "רגיל"
@@ -9791,6 +9869,9 @@
   },
   "Started": {
     "Started": "הופעל"
+  },
+  "Started by %1": {
+    "Started by %1": ""
   },
   "Starting hotspot...": {
     "Starting hotspot...": "מפעיל את הנקודה החמה..."
@@ -9817,7 +9898,7 @@
     "Statistics & testing": "סטטיסטיקה ובדיקות"
   },
   "Status, zones and rules": {
-    "Status, zones and rules": ""
+    "Status, zones and rules": "מצב, אזורים וחוקים"
   },
   "Stay awake with the lid closed": {
     "Stay awake with the lid closed": "מניעת שינה כשהמכסה סגור"
@@ -9862,7 +9943,7 @@
     "Storage": "אחסון"
   },
   "Strength": {
-    "Strength": ""
+    "Strength": "עוצמה"
   },
   "Stretch": {
     "Stretch": "מתיחה"
@@ -9944,6 +10025,9 @@
   },
   "Surface opacity": {
     "Surface opacity": "שקיפות המשטח"
+  },
+  "Surface tint": {
+    "Surface tint": ""
   },
   "Surfaces": {
     "Surfaces": "משטחים"
@@ -10203,6 +10287,9 @@
   "Text style": {
     "Text style": "סגנון טקסט"
   },
+  "The %1 config is valid": {
+    "The %1 config is valid": ""
+  },
   "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": {
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": "משתנה הסביבה %1 אינו מוגדר או ששקע התקשורת אינו זמין. החיבור נדרש כדי לאפשר ניהול תוספים אוטומטי."
   },
@@ -10226,6 +10313,9 @@
   },
   "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": {
     "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": "ההגדרות הבאות ישנו את הגדרות הGTK וQt שלך. אם ברצונך לשמור על התצורות הנוכחיות, יש לגבות אותן (מתוך %1 ו%2)."
+  },
+  "The check failed with exit code %1.": {
+    "The check failed with exit code %1.": ""
   },
   "The click that focuses a window does not reach the app": {
     "The click that focuses a window does not reach the app": "הלחיצה שממקדת חלון אינה מועברת לאפליקציה"
@@ -10295,6 +10385,9 @@
   },
   "Theme & colors": {
     "Theme & colors": "ערכת נושא וצבעים"
+  },
+  "Theme Colors": {
+    "Theme Colors": ""
   },
   "Theme color": {
     "Theme color": "צבע ערכת הנושא"
@@ -10368,6 +10461,9 @@
   "This display does not report VRR support": {
     "This display does not report VRR support": "המסך אינו מדווח על תמיכה בVRR"
   },
+  "This file is not part of a config. Showing the last %1 config checked.": {
+    "This file is not part of a config. Showing the last %1 config checked.": ""
+  },
   "This may take a few seconds": {
     "This may take a few seconds": "זה עשוי לקחת מספר שניות"
   },
@@ -10384,7 +10480,7 @@
     "This system was not started in UEFI mode": "מערכת זו לא הופעלה במצב UEFI"
   },
   "This theme comes in %1 px": {
-    "This theme comes in %1 px": ""
+    "This theme comes in %1 px": "ערכת הנושא הזאת זמינה בגדלים של %1 פיקסלים"
   },
   "This week": {
     "This week": "השבוע"
@@ -10402,7 +10498,7 @@
     "This will permanently remove this saved clipboard item. This action cannot be undone.": "זה יסיר לצמיתות את פריט לוח ההעתקה השמור הזה. לא ניתן לבטל פעולה זו."
   },
   "This zone is managed by another program, so its rules can't be edited here.": {
-    "This zone is managed by another program, so its rules can't be edited here.": ""
+    "This zone is managed by another program, so its rules can't be edited here.": "אזור זה מנוהל על ידי תוכנה אחרת, ולכן לא ניתן לערוך את חוקיו כאן."
   },
   "Threads": {
     "Threads": "תהליכונים"
@@ -10426,7 +10522,7 @@
     "Tile color": "צבע אריח"
   },
   "Tile finish": {
-    "Tile finish": ""
+    "Tile finish": "גימור האריח"
   },
   "Tile style": {
     "Tile style": "סגנון האריח"
@@ -10536,9 +10632,6 @@
   "Toggle Settings": {
     "Toggle Settings": "הצגה או הסתרה של ההגדרות"
   },
-  "Toggle fonts": {
-    "Toggle fonts": "החלף/י גופנים"
-  },
   "Toggle input method": {
     "Toggle input method": "הפעלה או השבתה של שיטת קלט"
   },
@@ -10576,7 +10669,7 @@
     "Tools": "כלים"
   },
   "Tooltip time zones": {
-    "Tooltip time zones": ""
+    "Tooltip time zones": "אזורי זמן בתיאור הצץ"
   },
   "Top": {
     "Top": "למעלה"
@@ -10611,6 +10704,9 @@
   "Touchpad": {
     "Touchpad": "משטח מגע"
   },
+  "Touchscreen": {
+    "Touchscreen": ""
+  },
   "Track screen time": {
     "Track screen time": "מעקב אחר זמן מסך"
   },
@@ -10627,7 +10723,7 @@
     "Transparent": "שקוף"
   },
   "Transparent fullscreen backdrop": {
-    "Transparent fullscreen backdrop": ""
+    "Transparent fullscreen backdrop": "רקע שקוף במצב מסך מלא"
   },
   "Trash": {
     "Trash": "אשפה"
@@ -10666,7 +10762,7 @@
     "Trust": "מתן אמון"
   },
   "Trust this network?": {
-    "Trust this network?": ""
+    "Trust this network?": "לתת אמון ברשת זו?"
   },
   "Try a different search": {
     "Try a different search": "נסה/י חיפוש אחר"
@@ -10682,6 +10778,9 @@
   },
   "Turn off now": {
     "Turn off now": "כבה/י עכשיו"
+  },
+  "Two tone": {
+    "Two tone": ""
   },
   "Two-finger": {
     "Two-finger": "שתי אצבעות"
@@ -10764,6 +10863,9 @@
   "Unknown Track": {
     "Unknown Track": "רצועה לא ידועה"
   },
+  "Unknown value %1": {
+    "Unknown value %1": ""
+  },
   "Unlink": {
     "Unlink": "ניתוק"
   },
@@ -10783,7 +10885,7 @@
     "Unlock": "בטל/י נעילה"
   },
   "Unlock to view and change rules.": {
-    "Unlock to view and change rules.": ""
+    "Unlock to view and change rules.": "בטל/י את הנעילה כדי להציג ולשנות חוקים."
   },
   "Unmute": {
     "Unmute": "בטל/י השתקה"
@@ -10840,10 +10942,13 @@
     "Up %1": "פעיל במשך %1"
   },
   "Up to 17 letters, digits, dashes or underscores": {
-    "Up to 17 letters, digits, dashes or underscores": ""
+    "Up to 17 letters, digits, dashes or underscores": "עד 17 תווים: אותיות, ספרות, מקפים או קווים תחתונים"
   },
   "Up to date": {
     "Up to date": "מעודכן"
+  },
+  "Upcoming": {
+    "Upcoming": ""
   },
   "Update": {
     "Update": "עדכן/י"
@@ -11025,9 +11130,6 @@
   "Uses your wallpaper, fonts and lock screen settings.": {
     "Uses your wallpaper, fonts and lock screen settings.": "משתמש בתמונת הרקע, בגופנים ובהגדרות מסך הנעילה שלך."
   },
-  "Using global monospace font from Settings → Personalization": {
-    "Using global monospace font from Settings → Personalization": "משתמש בגופן ברוחב קבוע גלובלי מהגדרות ← התאמה אישית"
-  },
   "Using shared settings from Gamma Control": {
     "Using shared settings from Gamma Control": "ההגדרות משותפות עם בקרת גאמה"
   },
@@ -11059,7 +11161,7 @@
     "VPN status and quick connect": "מצב הVPN וחיבור מהיר"
   },
   "VR headset (DRM lease)": {
-    "VR headset (DRM lease)": ""
+    "VR headset (DRM lease)": "משקפי VR (הקצאת DRM)"
   },
   "VRAM": {
     "VRAM": "VRAM"
@@ -11143,7 +11245,7 @@
     "Virtual": "וירטואלי"
   },
   "Virtual machines": {
-    "Virtual machines": ""
+    "Virtual machines": "מכונות וירטואליות"
   },
   "Virtualization": {
     "Virtualization": "וירטואליזציה"
@@ -11201,9 +11303,6 @@
   },
   "Wallpaper & colors": {
     "Wallpaper & colors": "תמונת רקע וצבעים"
-  },
-  "Wallpaper Error": {
-    "Wallpaper Error": "שגיאת תמונת רקע"
   },
   "Wallpaper fill mode": {
     "Wallpaper fill mode": "מצב מילוי של תמונת הרקע"
@@ -11326,7 +11425,7 @@
     "Wi-Fi not available": "חיבור Wi-Fi אינו זמין"
   },
   "Wi-Fi, Ethernet, VPN, Firewall": {
-    "Wi-Fi, Ethernet, VPN, Firewall": ""
+    "Wi-Fi, Ethernet, VPN, Firewall": "חיבורי WiFi, Ethernet, VPN וחומת אש"
   },
   "Wide (BT2020)": {
     "Wide (BT2020)": "רחב (BT2020)"
@@ -11383,7 +11482,10 @@
     "Wind speed in m/s": "מהירות רוח במ'/שנייה"
   },
   "Window": {
-    "Window": ""
+    "Window": "חלון"
+  },
+  "Window & Appearance": {
+    "Window & Appearance": ""
   },
   "Window Height": {
     "Window Height": "גובה חלון"
@@ -11416,10 +11518,13 @@
     "Wipe": "ניגוב"
   },
   "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": {
-    "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": ""
+    "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": "בשימוש בShelly, ניתן להתעלם רק מחבילות Flatpak וHomebrew שמופיעות ברשימת העדכונים הנוכחית."
   },
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": "כאשר כל הסרגלים, הDot וכפתורי המשגר של הDock כבויים, הדרך היחידה לחזור להגדרות היא באמצעות קיצורי מקלדת"
+  },
+  "With windows on 1 and 4, also shows 2 and 3": {
+    "With windows on 1 and 4, also shows 2 and 3": ""
   },
   "Wobble damping": {
     "Wobble damping": "שיכוך תנודה"
@@ -11473,7 +11578,7 @@
     "Workspace switcher": "מחליף סביבות העבודה"
   },
   "Workspaces": {
-    "Workspaces": ""
+    "Workspaces": "סביבות עבודה"
   },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": "סביבות עבודה עד למספר שנקבע תמיד מוצגות וניתן לפתוח אותן"
@@ -11560,16 +11665,16 @@
     "Zombie": "זומבי"
   },
   "Zones": {
-    "Zones": ""
+    "Zones": "אזורים"
   },
   "Zoom": {
-    "Zoom": ""
+    "Zoom": "הגדלה"
   },
   "Zoom in": {
-    "Zoom in": ""
+    "Zoom in": "הגדלה"
   },
   "Zoom out": {
-    "Zoom out": ""
+    "Zoom out": "הקטנה"
   },
   "adjective, pointer acceleration profile option, constant speed": {
     "Flat": "שטוח"
@@ -11681,16 +11786,16 @@
     "fcitx5 input methods, keybinds, behavior": "שיטות קלט, קיצורי מקלדת והתנהגות של fcitx5"
   },
   "fcitx5 is not running": {
-    "fcitx5 is not running": ""
+    "fcitx5 is not running": "השירות fcitx5 אינו פועל"
   },
   "featured": {
     "featured": "מומלץ"
   },
   "firewalld and ufw are both running. They can override each other, so disable one of them.": {
-    "firewalld and ufw are both running. They can override each other, so disable one of them.": ""
+    "firewalld and ufw are both running. They can override each other, so disable one of them.": "השירותים firewalld וufw פועלים במקביל. הם עלולים לדרוס זה את חוקיו של זה, לכן השבת/י אחד מהם."
   },
   "firewalld is not running, so no rules apply. Start it with: %1": {
-    "firewalld is not running, so no rules apply. Start it with: %1": ""
+    "firewalld is not running, so no rules apply. Start it with: %1": "השירות firewalld אינו פועל, ולכן לא חלים חוקים. הפעל/י אותו בעזרת הפקודה: %1"
   },
   "font weight, thinner than regular": {
     "Light": "דק"
@@ -11760,6 +11865,9 @@
   },
   "noun, badge on a keybind that overrides the default": {
     "Override": "דריסה"
+  },
+  "noun, brightness response curve": {
+    "Curve": ""
   },
   "noun, overflow button position before the first widget": {
     "Start": "התחלה"
@@ -11831,7 +11939,7 @@
     "tmux, zellij, and herdr sessions": "הפעלות tmux, zellij וherdr"
   },
   "ufw is inactive, so saved rules do not apply. Turn it on with: %1": {
-    "ufw is inactive, so saved rules do not apply. Turn it on with: %1": ""
+    "ufw is inactive, so saved rules do not apply. Turn it on with: %1": "השירות ufw אינו פעיל, ולכן החוקים השמורים אינם חלים. הפעל/י אותו בעזרת הפקודה: %1"
   },
   "unmaintained": {
     "unmaintained": "לא מתוחזק"

@@ -77,6 +77,9 @@
   "%1 characters": {
     "%1 characters": "%1 caracteres"
   },
+  "%1 checks this config each time you save. Select a problem to go to it.": {
+    "%1 checks this config each time you save. Select a problem to go to it.": ""
+  },
   "%1 class": {
     "%1 class": "%1 clase"
   },
@@ -88,9 +91,6 @@
   },
   "%1 cores, %2 threads": {
     "%1 cores, %2 threads": "%1 núcleos, %2 hilos"
-  },
-  "%1 could not be read": {
-    "%1 could not be read": "No se pudo leer %1"
   },
   "%1 day": {
     "%1 day": "%1 día"
@@ -122,14 +122,14 @@
   "%1 fixes": {
     "%1 fixes": "%1 correcciones"
   },
+  "%1 found problems in its config.": {
+    "%1 found problems in its config.": ""
+  },
   "%1 h %2 m left": {
     "%1 h %2 m left": "%1 h %2 m restantes"
   },
   "%1 h left": {
     "%1 h left": "%1 h restantes"
-  },
-  "%1 has no folders that can be recolored": {
-    "%1 has no folders that can be recolored": "%1 no tiene carpetas a las que se les pueda cambiar el color"
   },
   "%1 holds this edge, so the dock stays hidden there": {
     "%1 holds this edge, so the dock stays hidden there": "%1 ocupa este borde, por lo que el dock permanece oculto allí"
@@ -158,14 +158,11 @@
   "%1 is inactive": {
     "%1 is inactive": ""
   },
-  "%1 is not installed": {
-    "%1 is not installed": "%1 no está instalado"
+  "%1 is not installed, so the config cannot be checked": {
+    "%1 is not installed, so the config cannot be checked": ""
   },
   "%1 is not installed. Install the package to manage the greeter.": {
     "%1 is not installed. Install the package to manage the greeter.": "%1 no está instalado. Instala el paquete para gestionar el gestor de inicio de sesión."
-  },
-  "%1 is not supported": {
-    "%1 is not supported": "%1 no es compatible"
   },
   "%1 is now included in config": {
     "%1 is now included in config": "%1 ahora está incluido en la configuración"
@@ -254,11 +251,17 @@
   "%1 printers": {
     "%1 printers": "%1 impresoras"
   },
+  "%1 problems": {
+    "%1 problems": ""
+  },
   "%1 process": {
     "%1 process": "%1 proceso"
   },
   "%1 processes": {
     "%1 processes": "%1 procesos"
+  },
+  "%1 rejects this config": {
+    "%1 rejects this config": ""
   },
   "%1 second": {
     "%1 second": "%1 segundo"
@@ -311,6 +314,9 @@
   "%1 years": {
     "%1 years": "%1 años"
   },
+  "%1, line %2": {
+    "%1, line %2": ""
+  },
   "%1: %2": {
     "%1: %2": "%1: %2"
   },
@@ -344,6 +350,9 @@
   "+ %1 more": {
     "+ %1 more": "+ %1 más"
   },
+  "+%1": {
+    "+%1": ""
+  },
   "+%1 conditions": {
     "+%1 conditions": "+%1 condiciones"
   },
@@ -355,6 +364,9 @@
   },
   "1 notification": {
     "1 notification": "1 notificación"
+  },
+  "1 problem": {
+    "1 problem": ""
   },
   "1 task": {
     "1 task": "1 tarea"
@@ -656,6 +668,9 @@
   "Adds concave curves where the bar meets the screen edge": {
     "Adds concave curves where the bar meets the screen edge": "Añade curvas cóncavas donde la barra se une al borde de la pantalla"
   },
+  "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": {
+    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": ""
+  },
   "Adds them to the %1 group so they can run %2": {
     "Adds them to the %1 group so they can run %2": "Los añade al grupo %1 para que puedan ejecutar %2"
   },
@@ -937,9 +952,6 @@
   },
   "Applications": {
     "Applications": "Aplicaciones"
-  },
-  "Applications and commands to start automatically when you log in": {
-    "Applications and commands to start automatically when you log in": "Aplicaciones y comandos para ejecutar automáticamente al iniciar sesión"
   },
   "Applies the saved profile that matches the connected displays": {
     "Applies the saved profile that matches the connected displays": "Aplica el perfil guardado que coincide con las pantallas conectadas"
@@ -1235,14 +1247,14 @@
   "Automatically picks the scheme variant based on the wallpaper.": {
     "Automatically picks the scheme variant based on the wallpaper.": "Elige automáticamente la variante del esquema según el fondo de pantalla."
   },
-  "Automatically save changes to opened files as you type": {
-    "Automatically save changes to opened files as you type": "Guardar automáticamente los cambios en archivos abiertos mientras escribes"
-  },
   "Autostart apps": {
     "Autostart apps": "Aplicaciones al inicio"
   },
   "Autostart entries will not run at login because %1 is not active.": {
     "Autostart entries will not run at login because %1 is not active.": "Las entradas de inicio automático no se ejecutarán al iniciar sesión porque %1 no está activo."
+  },
+  "Autostart entries will run from the next login": {
+    "Autostart entries will run from the next login": ""
   },
   "Available": {
     "Available": "Disponible"
@@ -1589,11 +1601,17 @@
   "Browser, terminal, file manager, media": {
     "Browser, terminal, file manager, media": "Navegador, terminal, administrador de archivos, multimedia"
   },
+  "Browsers": {
+    "Browsers": ""
+  },
   "Built-in": {
     "Built-in": "Integrado"
   },
   "Built-in apps": {
     "Built-in apps": "Aplicaciones integradas"
+  },
+  "Built-in display": {
+    "Built-in display": ""
   },
   "Built-in plugins": {
     "Built-in plugins": "Complementos integrados"
@@ -1802,6 +1820,9 @@
   "Changing these replaces the tablet section in your niri config": {
     "Changing these replaces the tablet section in your niri config": ""
   },
+  "Changing this replaces the touch section in your niri config": {
+    "Changing this replaces the touch section in your niri config": ""
+  },
   "Channel": {
     "Channel": "Canal"
   },
@@ -1838,6 +1859,9 @@
   "Cheatsheet": {
     "Cheatsheet": "Hoja de atajos"
   },
+  "Check Config": {
+    "Check Config": ""
+  },
   "Check for system updates": {
     "Check for system updates": "Comprobar actualizaciones del sistema"
   },
@@ -1847,17 +1871,26 @@
   "Check interval": {
     "Check interval": "Intervalo de verificación"
   },
+  "Check on Save": {
+    "Check on Save": ""
+  },
   "Check on startup": {
     "Check on startup": "Verificar al inicio"
   },
   "Check status": {
     "Check status": "Comprobar estado"
   },
+  "Check this config with the refresh button. Select a problem to go to it.": {
+    "Check this config with the refresh button. Select a problem to go to it.": ""
+  },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "Verifica tu comando personalizado en Ajustes → Dock → Papelera."
   },
   "Checking for updates...": {
     "Checking for updates...": "Buscando actualizaciones..."
+  },
+  "Checking the %1 config…": {
+    "Checking the %1 config…": ""
   },
   "Checking whether sudo authentication is needed...": {
     "Checking whether sudo authentication is needed...": "Verificando si se necesita autenticación de sudo..."
@@ -1900,6 +1933,9 @@
   },
   "Choose which displays show this widget": {
     "Choose which displays show this widget": "Elija qué pantallas muestran este widget"
+  },
+  "Chromium browsers": {
+    "Chromium browsers": ""
   },
   "Cipher": {
     "Cipher": "Cifrado"
@@ -2129,6 +2165,9 @@
   "Colors from wallpaper": {
     "Colors from wallpaper": "Colores del fondo de pantalla"
   },
+  "Colors in This File": {
+    "Colors in This File": ""
+  },
   "Column Display": {
     "Column Display": "Visualización de columna"
   },
@@ -2197,6 +2236,9 @@
   },
   "Compression": {
     "Compression": "Compresión"
+  },
+  "Config": {
+    "Config": ""
   },
   "Config Format": {
     "Config Format": "Formato de la configuracion"
@@ -2645,6 +2687,9 @@
   "DMS will then manage %1 animations and override animation settings in your config.": {
     "DMS will then manage %1 animations and override animation settings in your config.": "DMS administrará las animaciones de %1 y anulará la configuración de animaciones en su configuración."
   },
+  "DMS writes this file. Your changes are replaced the next time the theme or settings change.": {
+    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": ""
+  },
   "Daemon": {
     "Daemon": "Demonio"
   },
@@ -2680,9 +2725,6 @@
   },
   "Dark mode starts": {
     "Dark mode starts": "El modo oscuro empieza"
-  },
-  "Dark mode theme": {
-    "Dark mode theme": "Tema del modo oscuro"
   },
   "Darken modal background": {
     "Darken modal background": "Oscurecer el fondo modal"
@@ -3068,9 +3110,6 @@
   "Display family": {
     "Display family": "Familia de pantallas"
   },
-  "Display line numbers in editor": {
-    "Display line numbers in editor": "Mostrar números de línea en el editor"
-  },
   "Display setup failed": {
     "Display setup failed": "Error en la configuración de pantalla"
   },
@@ -3275,9 +3314,6 @@
   "Dynamic Theming": {
     "Dynamic Theming": "Temas dinámicos"
   },
-  "Dynamic colors from wallpaper": {
-    "Dynamic colors from wallpaper": "Colores dinámicos desde el fondo de pantalla"
-  },
   "Dynamic colors parse error: %1": {
     "Dynamic colors parse error: %1": "Error al analizar colores dinámicos: %1"
   },
@@ -3355,6 +3391,9 @@
   },
   "Editing the login screen, shared with the lock screen": {
     "Editing the login screen, shared with the lock screen": "Editando la pantalla de inicio de sesión, compartida con la pantalla de bloqueo"
+  },
+  "Editor": {
+    "Editor": ""
   },
   "Education": {
     "Education": "Educación"
@@ -3818,6 +3857,9 @@
   "Failed to save screenshot": {
     "Failed to save screenshot": "Error al guardar la captura de pantalla"
   },
+  "Failed to save window rule": {
+    "Failed to save window rule": ""
+  },
   "Failed to set brightness": {
     "Failed to set brightness": "Fallo al establecer el brillo"
   },
@@ -3841,6 +3883,9 @@
   },
   "Failed to set profile image": {
     "Failed to set profile image": "Hubo un error al poner la imágen de perfil"
+  },
+  "Failed to set up autostart": {
+    "Failed to set up autostart": ""
   },
   "Failed to start connection to %1": {
     "Failed to start connection to %1": "Error al iniciar la conexión con %1"
@@ -3947,8 +3992,8 @@
   "Fill": {
     "Fill": "Rellenar"
   },
-  "Fill gaps up to the highest workspace in use": {
-    "Fill gaps up to the highest workspace in use": ""
+  "Fill gaps": {
+    "Fill gaps": ""
   },
   "Fill mode": {
     "Fill mode": "Modo de relleno"
@@ -3958,9 +4003,6 @@
   },
   "Filter by type": {
     "Filter by type": "Filtrar por tipo"
-  },
-  "Find in Text": {
-    "Find in Text": "Encontrar texto"
   },
   "Find in note...": {
     "Find in note...": "Encontrar en notas..."
@@ -3991,6 +4033,9 @@
   },
   "Finish strength": {
     "Finish strength": ""
+  },
+  "Firefox and Zen profiles": {
+    "Firefox and Zen profiles": ""
   },
   "Fires even when an app inhibits shortcuts": {
     "Fires even when an app inhibits shortcuts": "Se activa incluso cuando una aplicación inhibe los atajos"
@@ -4268,9 +4313,6 @@
   "From %1": {
     "From %1": "De %1"
   },
-  "From an archive or a folder. Nothing inside it is run.": {
-    "From an archive or a folder. Nothing inside it is run.": "Desde un archivo o carpeta. No se ejecuta nada dentro de ella."
-  },
   "From anywhere": {
     "From anywhere": ""
   },
@@ -4414,9 +4456,6 @@
   },
   "Glass app tiles keep their own sheen and rim": {
     "Glass app tiles keep their own sheen and rim": ""
-  },
-  "Global fonts can be configured in Settings → Personalization": {
-    "Global fonts can be configured in Settings → Personalization": "Las fuentes globales se pueden configurar en Ajustes → Personalización"
   },
   "Global shortcuts": {
     "Global shortcuts": "Atajos globales"
@@ -4778,6 +4817,9 @@
   "How long the title stays after a track change": {
     "How long the title stays after a track change": "Cuánto tiempo permanece el título después de un cambio de pista"
   },
+  "How much of the wallpaper's color backgrounds take, in the shell and themed apps": {
+    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": ""
+  },
   "Hue": {
     "Hue": "Tono"
   },
@@ -4947,9 +4989,6 @@
   "Import VPN": {
     "Import VPN": "Importar VPN"
   },
-  "In use": {
-    "In use": "En uso"
-  },
   "Inactive display color": {
     "Inactive display color": "Color de pantalla inactiva"
   },
@@ -5076,14 +5115,14 @@
   "Input method settings": {
     "Input method settings": ""
   },
+  "Insert %1": {
+    "Insert %1": ""
+  },
   "Insert your security key...": {
     "Insert your security key...": "Inserta tu clave de seguridad..."
   },
   "Inset padding": {
     "Inset padding": "Relleno interior"
-  },
-  "Inset the Notepad from screen edges using the compositor's configured gaps": {
-    "Inset the Notepad from screen edges using the compositor's configured gaps": "Insertar el Bloc de notas desde los bordes de la pantalla usando los márgenes configurados del compositor"
   },
   "Install": {
     "Install": "Instalar"
@@ -5294,6 +5333,9 @@
   },
   "Keybinds": {
     "Keybinds": "Atajos de teclado"
+  },
+  "Keyboard backlight": {
+    "Keyboard backlight": ""
   },
   "Keyboard layout": {
     "Keyboard layout": "Disposición del teclado"
@@ -5531,9 +5573,6 @@
   },
   "Light mode starts": {
     "Light mode starts": "Inicio del modo claro"
-  },
-  "Light mode theme": {
-    "Light mode theme": "Tema del modo claro"
   },
   "Lightest": {
     "Lightest": "Más claro"
@@ -5790,12 +5829,6 @@
   "Manage all connections": {
     "Manage all connections": "Gestionar todas las conexiones"
   },
-  "Manage profiles": {
-    "Manage profiles": "Gestionar perfiles"
-  },
-  "Manage themes": {
-    "Manage themes": "Gestionar temas"
-  },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "Gestionado por marco en modo conectado"
   },
@@ -5889,6 +5922,9 @@
   "Match Criteria": {
     "Match Criteria": "Criterios de coincidencia"
   },
+  "Match compositor screen-edge gaps": {
+    "Match compositor screen-edge gaps": ""
+  },
   "Match folder colors to theme": {
     "Match folder colors to theme": "Los colores de las carpetas deben coincidir con el tema."
   },
@@ -5909,12 +5945,6 @@
   },
   "Material colors generated from wallpaper": {
     "Material colors generated from wallpaper": "Colores material generados desde el fondo de pantalla"
-  },
-  "Material palette": {
-    "Material palette": "Paleta Material"
-  },
-  "Matugen Missing": {
-    "Matugen Missing": "Matugen perdido"
   },
   "Matugen palette": {
     "Matugen palette": "Paleta de Matugen"
@@ -6243,6 +6273,9 @@
   "Move an interface here": {
     "Move an interface here": ""
   },
+  "Move down": {
+    "Move down": ""
+  },
   "Move here": {
     "Move here": ""
   },
@@ -6260,6 +6293,9 @@
   },
   "Move to scratchpad: %1": {
     "Move to scratchpad: %1": "Mover al bloc de notas: %1"
+  },
+  "Move up": {
+    "Move up": ""
   },
   "Move workspace to this display": {
     "Move workspace to this display": "Mover espacio de trabajo a esta pantalla"
@@ -6549,6 +6585,9 @@
   "No codecs found": {
     "No codecs found": "No se encontraron códecs"
   },
+  "No colors found": {
+    "No colors found": ""
+  },
   "No configurable settings": {
     "No configurable settings": "Sin ajustes configurables"
   },
@@ -6584,6 +6623,9 @@
   },
   "No errors": {
     "No errors": "Sin errores"
+  },
+  "No events": {
+    "No events": ""
   },
   "No excluded apps configured": {
     "No excluded apps configured": "No hay aplicaciones excluidas configuradas"
@@ -7029,6 +7071,9 @@
   "Once a week": {
     "Once a week": "Una vez a la semana"
   },
+  "One tone": {
+    "One tone": ""
+  },
   "Ongoing activities kept as small icons beside the island content. 0 hides them": {
     "Ongoing activities kept as small icons beside the island content. 0 hides them": "Las actividades en curso se muestran como pequeños iconos junto al contenido de la isla. 0 las oculta."
   },
@@ -7056,6 +7101,9 @@
   "Only when low": {
     "Only when low": ""
   },
+  "Only with empty search": {
+    "Only with empty search": ""
+  },
   "Opacity": {
     "Opacity": "Opacidad"
   },
@@ -7079,6 +7127,12 @@
   },
   "Open a new note": {
     "Open a new note": "Abrir una nueva nota"
+  },
+  "Open a niri, Hyprland or Mango config to check it.": {
+    "Open a niri, Hyprland or Mango config to check it.": ""
+  },
+  "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": {
+    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": ""
   },
   "Open and close": {
     "Open and close": "Abrir y cerrar"
@@ -7113,8 +7167,8 @@
   "Open network": {
     "Open network": "Red abierta"
   },
-  "Open search bar to find text": {
-    "Open search bar to find text": "Abrir barra de búsqueda para encontrar texto"
+  "Open the Dux Forge panel when a save finds problems, instead of a notification": {
+    "Open the Dux Forge panel when a save finds problems, instead of a notification": ""
   },
   "Open widgets": {
     "Open widgets": "Abrir widgets"
@@ -7278,11 +7332,14 @@
   "Override": {
     "Override": "Sobrescribir"
   },
+  "Override Font Family": {
+    "Override Font Family": ""
+  },
   "Override border size": {
     "Override border size": "Sustituir tamaño del borde"
   },
-  "Override floating window transparency for Notepad": {
-    "Override floating window transparency for Notepad": "Anular la transparencia de la ventana flotante para el Bloc de notas"
+  "Override global window opacity": {
+    "Override global window opacity": ""
   },
   "Override window radius": {
     "Override window radius": "Sobrescribir radio de ventana"
@@ -7367,9 +7424,6 @@
   },
   "Palette name": {
     "Palette name": "Nombre de la paleta"
-  },
-  "Palette style": {
-    "Palette style": "Estilo de paleta"
   },
   "Panel height (rows)": {
     "Panel height (rows)": "Altura del panel (filas)"
@@ -7521,11 +7575,14 @@
   "Pick Color": {
     "Pick Color": "Seleccionar color"
   },
+  "Pick Color from Screen": {
+    "Pick Color from Screen": ""
+  },
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "Elige un gestor de archivos diferente en Ajustes → Dock → Papelera."
   },
-  "Pick an icon theme first": {
-    "Pick an icon theme first": "Primero, elige un tema de iconos."
+  "Pick from Screen": {
+    "Pick from Screen": ""
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "Elegir cuánto pausar las notificaciones"
@@ -7541,6 +7598,9 @@
   },
   "Pick on map": {
     "Pick on map": ""
+  },
+  "Picking a color needs the dms command.": {
+    "Picking a color needs the dms command.": ""
   },
   "Pill": {
     "Pill": "Píldora"
@@ -7874,12 +7934,6 @@
   },
   "Preview pre-break warning": {
     "Preview pre-break warning": "Vista previa del aviso de descanso"
-  },
-  "Preview, install and remove cursor themes": {
-    "Preview, install and remove cursor themes": "Previsualiza, instala y elimina temas de cursor."
-  },
-  "Preview, install and remove icon themes": {
-    "Preview, install and remove icon themes": "Previsualiza, instala y elimina temas de iconos."
   },
   "Preview: %1": {
     "Preview: %1": "Vista previa: %1"
@@ -8313,6 +8367,9 @@
   "Remove admin": {
     "Remove admin": "Quitar administrador"
   },
+  "Remove all autostart entries?": {
+    "Remove all autostart entries?": ""
+  },
   "Remove all shortcuts": {
     "Remove all shortcuts": "Eliminar todos los accesos directos"
   },
@@ -8471,6 +8528,9 @@
   },
   "Reset to %1": {
     "Reset to %1": "Restablecer a %1"
+  },
+  "Reset to when applied": {
+    "Reset to when applied": ""
   },
   "Resident": {
     "Resident": "Residente"
@@ -8652,6 +8712,9 @@
   "Run full sync": {
     "Run full sync": "Ejecutar sincronización completa"
   },
+  "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": {
+    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": ""
+  },
   "Run user templates": {
     "Run user templates": "Ejecutar plantillas de usuario"
   },
@@ -8706,6 +8769,9 @@
   "Same as workspace change": {
     "Same as workspace change": "Igual que el cambio de espacio de trabajo"
   },
+  "Same keys as %1": {
+    "Same keys as %1": ""
+  },
   "Satellites": {
     "Satellites": "Satélites"
   },
@@ -8735,6 +8801,9 @@
   },
   "Save location, format, capture behavior": {
     "Save location, format, capture behavior": "Guardar ubicación, formato y comportamiento de captura"
+  },
+  "Save opened files as you type": {
+    "Save opened files as you type": ""
   },
   "Save password": {
     "Save password": "Guardar contraseña"
@@ -8928,6 +8997,9 @@
   "Secondary": {
     "Secondary": "Secundario"
   },
+  "Secondary time zone": {
+    "Secondary time zone": ""
+  },
   "Section dividers": {
     "Section dividers": "Divisores de sección"
   },
@@ -9063,6 +9135,9 @@
   "Separate light and dark": {
     "Separate light and dark": "Separar claro y oscuro"
   },
+  "Separate network": {
+    "Separate network": ""
+  },
   "Separate per display": {
     "Separate per display": "Separar por pantalla"
   },
@@ -9120,14 +9195,14 @@
   "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": {
     "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": "Establece una de estas variables de entorno y luego reinicia el entorno:\n%1\n\nSolo %2 requiere que %3 esté instalado."
   },
-  "Set under Theme & colors, Derived color": {
-    "Set under Theme & colors, Derived color": "Establecido en Tema y colores, Color derivado"
-  },
   "Set up": {
     "Set up": "Configurar"
   },
   "Set up a Wi-Fi hotspot for sharing this connection.": {
     "Set up a Wi-Fi hotspot for sharing this connection.": "Configurar un punto de acceso Wi-Fi para compartir esta conexión."
+  },
+  "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": {
+    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": ""
   },
   "Setting": {
     "Setting": "Ajuste"
@@ -9255,6 +9330,9 @@
   "Show \"config reloaded\" toast": {
     "Show \"config reloaded\" toast": "Mostrar notificación de \"configuración recargada\""
   },
+  "Show %1": {
+    "Show %1": ""
+  },
   "Show AM/PM": {
     "Show AM/PM": "Mostrar AM/PM"
   },
@@ -9263,6 +9341,9 @@
   },
   "Show Line Numbers": {
     "Show Line Numbers": "Mostrar números de líneas"
+  },
+  "Show Problems": {
+    "Show Problems": ""
   },
   "Show QR Code": {
     "Show QR Code": "Mostrar código QR"
@@ -9317,9 +9398,6 @@
   },
   "Show discharge rate": {
     "Show discharge rate": "Mostrar velocidad de descarga"
-  },
-  "Show empty workspaces": {
-    "Show empty workspaces": ""
   },
   "Show every author": {
     "Show every author": "Mostrar todos los autores"
@@ -9483,9 +9561,6 @@
   "Shown only while the microphone, camera or screen sharing is in use": {
     "Shown only while the microphone, camera or screen sharing is in use": "Se muestra solo cuando el micrófono, la cámara o la pantalla compartida están en uso"
   },
-  "Shown while no image or color is set": {
-    "Shown while no image or color is set": "Se muestra cuando no hay ninguna imagen o color configurado"
-  },
   "Shows all running applications with focus indication": {
     "Shows all running applications with focus indication": "Mostrar todas las ventanas abiertas destacando la enfocada"
   },
@@ -9518,6 +9593,9 @@
   },
   "Shutdown": {
     "Shutdown": "Apagar"
+  },
+  "Sidebar background": {
+    "Sidebar background": ""
   },
   "Signal": {
     "Signal": "Señal"
@@ -9792,6 +9870,9 @@
   "Started": {
     "Started": "Iniciado"
   },
+  "Started by %1": {
+    "Started by %1": ""
+  },
   "Starting hotspot...": {
     "Starting hotspot...": "Iniciando hotspot..."
   },
@@ -9944,6 +10025,9 @@
   },
   "Surface opacity": {
     "Surface opacity": "Opacidad de la superficie"
+  },
+  "Surface tint": {
+    "Surface tint": ""
   },
   "Surfaces": {
     "Surfaces": "Superficies"
@@ -10203,6 +10287,9 @@
   "Text style": {
     "Text style": "Estilo de texto"
   },
+  "The %1 config is valid": {
+    "The %1 config is valid": ""
+  },
   "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": {
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": "La variable de entorno %1 no está establecida o el socket no está disponible. La gestión automatizada de complementos la requiere."
   },
@@ -10226,6 +10313,9 @@
   },
   "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": {
     "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": "Los siguientes ajustes modificarán tus configuraciones de GTK y Qt. Si deseas conservar tus configuraciones actuales, haz una copia de seguridad de ellas (%1 y %2)."
+  },
+  "The check failed with exit code %1.": {
+    "The check failed with exit code %1.": ""
   },
   "The click that focuses a window does not reach the app": {
     "The click that focuses a window does not reach the app": "El clic que enfoca una ventana no llega a la aplicación"
@@ -10295,6 +10385,9 @@
   },
   "Theme & colors": {
     "Theme & colors": "Tema y colores"
+  },
+  "Theme Colors": {
+    "Theme Colors": ""
   },
   "Theme color": {
     "Theme color": "Color del tema"
@@ -10367,6 +10460,9 @@
   },
   "This display does not report VRR support": {
     "This display does not report VRR support": "Esta pantalla no informa compatibilidad con VRR"
+  },
+  "This file is not part of a config. Showing the last %1 config checked.": {
+    "This file is not part of a config. Showing the last %1 config checked.": ""
   },
   "This may take a few seconds": {
     "This may take a few seconds": "Esto puede tardar unos segundos"
@@ -10536,9 +10632,6 @@
   "Toggle Settings": {
     "Toggle Settings": "Alternar Ajustes"
   },
-  "Toggle fonts": {
-    "Toggle fonts": "Alternar tipografías"
-  },
   "Toggle input method": {
     "Toggle input method": "Alternar método de entrada"
   },
@@ -10611,6 +10704,9 @@
   "Touchpad": {
     "Touchpad": "Panel táctil"
   },
+  "Touchscreen": {
+    "Touchscreen": ""
+  },
   "Track screen time": {
     "Track screen time": "Rastrear tiempo de pantalla"
   },
@@ -10682,6 +10778,9 @@
   },
   "Turn off now": {
     "Turn off now": "Apagar ahora"
+  },
+  "Two tone": {
+    "Two tone": ""
   },
   "Two-finger": {
     "Two-finger": "Dos dedos"
@@ -10764,6 +10863,9 @@
   "Unknown Track": {
     "Unknown Track": "Pista desconocida"
   },
+  "Unknown value %1": {
+    "Unknown value %1": ""
+  },
   "Unlink": {
     "Unlink": "Desvincular"
   },
@@ -10844,6 +10946,9 @@
   },
   "Up to date": {
     "Up to date": "Actualizado"
+  },
+  "Upcoming": {
+    "Upcoming": ""
   },
   "Update": {
     "Update": "Actualizar"
@@ -11025,9 +11130,6 @@
   "Uses your wallpaper, fonts and lock screen settings.": {
     "Uses your wallpaper, fonts and lock screen settings.": "Usa su fondo de pantalla, fuentes y ajustes de la pantalla de bloqueo."
   },
-  "Using global monospace font from Settings → Personalization": {
-    "Using global monospace font from Settings → Personalization": "Usando fuente monoespaciada global de Ajustes → Personalización"
-  },
   "Using shared settings from Gamma Control": {
     "Using shared settings from Gamma Control": "Usando configuración compartida de Control de gamma"
   },
@@ -11201,9 +11303,6 @@
   },
   "Wallpaper & colors": {
     "Wallpaper & colors": "Fondo de escritorio y colores"
-  },
-  "Wallpaper Error": {
-    "Wallpaper Error": "Error en el fondo de pantalla"
   },
   "Wallpaper fill mode": {
     "Wallpaper fill mode": "Modo de relleno del fondo de pantalla"
@@ -11385,6 +11484,9 @@
   "Window": {
     "Window": ""
   },
+  "Window & Appearance": {
+    "Window & Appearance": ""
+  },
   "Window Height": {
     "Window Height": "Altura de ventana"
   },
@@ -11420,6 +11522,9 @@
   },
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": "Sin barra, punto o lanzador en el dock activados, los atajos son la única forma de volver a los ajustes"
+  },
+  "With windows on 1 and 4, also shows 2 and 3": {
+    "With windows on 1 and 4, also shows 2 and 3": ""
   },
   "Wobble damping": {
     "Wobble damping": "Amortiguación del bamboleo"
@@ -11760,6 +11865,9 @@
   },
   "noun, badge on a keybind that overrides the default": {
     "Override": "Sustituir"
+  },
+  "noun, brightness response curve": {
+    "Curve": ""
   },
   "noun, overflow button position before the first widget": {
     "Start": "Inicio"
