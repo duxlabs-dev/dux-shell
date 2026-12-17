@@ -32,6 +32,7 @@ DMS is an open-source desktop shell for Wayland compositors on linux, built to w
 - No useless tests: "main.go contains func main()", defaults, "it instantiates", behavior the change didn't touch.
 - QML tests must be fast. Call logic directly, load the smallest component, no fixed delays or animation waits, few meaningful assertions over a matrix.
 - Tests cover `.js` modules, functions of `Services/` and `Common/` singletons, and IPC handlers. Never load, slice or mock anything under `Modules/`, `Modals/` or `Widgets/`, and never spawn a compositor, display server or shell. Those tests only ever broke on UI tweaks.
+- The smoke checklist (`quickshell/tests/smoke`, run by `make smoke` through the dux-qa runner) is the one exception. It drives a scratch shell on headless niri, Hyprland and mango with real input and asserts behavior a user would notice. Rows are data, one per fixed regression, proven to fail with the fix reverted. Never add rows unasked. A new IPC-openable surface gets one line in `surfaces.json`, which runs the standard focus, Esc and outside-click checks on it.
 
 ## Connections vs bound properties
 

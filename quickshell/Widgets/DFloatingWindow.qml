@@ -63,5 +63,7 @@ FloatingWindow {
 
         anchors.fill: parent
         visible: root.contentVisible
+
+        Component.onCompleted: Smoke.mark(root.objectName, contentItem)
     }
 }

@@ -1,0 +1,16 @@
+{
+  "repo": "../../..",
+  "bin": "dms",
+  "launch": ["{bin}", "run", "-c", "{repo}/quickshell"],
+  "env": {"DMS_SMOKE": "1"},
+  "unset": ["DMS_SHELL_DIR"],
+  "ipc": ["{bin}", "ipc", "call"],
+  "marks": ["smoke", "read"],
+  "ready": ["ipc smoke ready = true", "expect bar visible"],
+  "info": ["smoke", "info"],
+  "listed": ["screenshot", "getSurfaces"],
+  "avoid": ["bar"],
+  "settings": "dms/settings.json",
+  "rows": "checklist.json",
+  "surfaces": "surfaces.json"
+}

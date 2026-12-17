@@ -16,6 +16,6 @@ Set `QMLTESTRUNNER` to override the Qt 6 executable.
 ## Writing a test
 
 - A test exercises a `.js` module, a function of a `Services/` or `Common/` singleton, or an IPC handler. Nothing under `Modules/`, `Modals/` or `Widgets/` is read, sliced or mocked. Those files change with every UI tweak, and tests over them only ever failed on the tweak.
-- No compositor, display server, running shell, timers or waits. Each suite finishes in well under a second.
+- No compositor, display server, running shell, timers or waits. Each suite finishes in well under a second. UI behavior (focus, Esc, outside click) belongs in the smoke checklist, `smoke/README.md`, which `make smoke` runs through the separate dux-qa runner and is not part of these suites.
 - A test must fail on the broken code. No defaults, no tables asserted against a copy of themselves, no "it instantiates".
 - When a test slices QML source, the mock has to honour the arguments the function passes. A mock that ignores them passes on the old code and fails on an equivalent rewrite.

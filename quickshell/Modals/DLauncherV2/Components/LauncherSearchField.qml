@@ -48,6 +48,7 @@ DSearchField {
     }
 
     onModeIndexChanged: revealTimer.restart()
+    Component.onCompleted: Smoke.mark("launcher.search", root)
 
     Timer {
         id: revealTimer

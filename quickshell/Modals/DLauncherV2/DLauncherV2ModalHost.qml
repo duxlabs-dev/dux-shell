@@ -1137,6 +1137,8 @@ Item {
                 visible: root._renderActive
                 z: 0
 
+                Component.onCompleted: Smoke.mark(root.layerNamespace, modalContainer)
+
                 MouseArea {
                     anchors.fill: parent
                     enabled: root.spotlightOpen

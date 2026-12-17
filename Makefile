@@ -53,6 +53,14 @@ lint-qml:
 test-qml:
 	QMLTESTRUNNER="$(QMLTESTRUNNER)" python3 quickshell/tests/run-qml.py
 
+# The smoke runner lives in the dux-qa repo. SMOKE_ARGS passes flags, e.g. SMOKE_ARGS="--compositor niri".
+DUX_QA ?= $(HOME)/projects/dux-qa
+
+.PHONY: smoke
+smoke:
+	@test -f "$(DUX_QA)/smoke/run.py" || { echo "smoke: no dux-qa runner at $(DUX_QA)/smoke/run.py. Clone dux-qa there or set DUX_QA=<path>."; exit 1; }
+	python3 "$(DUX_QA)/smoke/run.py" quickshell/tests/smoke/dux-qa.json $(SMOKE_ARGS)
+
 .PHONY: update-common update-qtruntime update-go
 update-common:
 	git submodule update --remote --merge dux-qml-common

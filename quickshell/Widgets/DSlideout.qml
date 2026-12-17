@@ -368,6 +368,7 @@ PanelWindow {
                     anchors.leftMargin: Theme.spacingL
                     anchors.rightMargin: Theme.spacingL
                     anchors.bottomMargin: Theme.spacingL
+                    Component.onCompleted: Smoke.mark(root.layerNamespace, contentContainer)
 
                     Loader {
                         id: contentLoader
