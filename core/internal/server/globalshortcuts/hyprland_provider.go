@@ -170,7 +170,11 @@ func (p *HyprlandProvider) noteRequest(session dbus.ObjectPath, requested []Shor
 
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	request.appID = p.sessions[session]
+	appID, seen := p.sessions[session]
+	if seen && appID == "" {
+		return
+	}
+	request.appID = appID
 	p.requests = append(p.requests, request)
 	p.armLocked(hyprlandDebounce)
 }
