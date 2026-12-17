@@ -113,7 +113,7 @@ Item {
     SettingsPage {
         ReleaseHero {
             DButton {
-                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.left: parent.left
                 text: I18n.tr("Support DMS", "about page hero button, opens the Ko-fi donation page")
                 iconName: "favorite"
                 tooltipText: root.host(root.kofiUrl)
