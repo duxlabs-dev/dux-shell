@@ -1431,6 +1431,15 @@ Singleton {
             if (!NiriService.inOverview || NiriService.lastFocusedWindowId === null)
                 return null;
             return toplevels.find(t => t.niriWindowId === NiriService.lastFocusedWindowId) ?? null;
+        case "umbriel":
+            if (!UmbrielService.overviewOpen)
+                return null;
+            {
+                const workspace = UmbrielService.workspaces.find(ws => ws.focused === true);
+                const focusedId = workspace?.focused_window ?? "";
+                const window = WindowModel.umbrielFocusedWindow(UmbrielService.windows, focusedId);
+                return window ? WindowModel.umbrielToplevelFor(window, toplevels) : null;
+            }
         default:
             return null;
         }
@@ -2232,7 +2241,7 @@ Singleton {
             NiriService.toggleOverview();
             return;
         case "umbriel":
-            UmbrielService.action("overview-toggle");
+            UmbrielService.sendAction("overview-toggle");
             return;
         case "mango":
             if (MangoService.getOutputState(screenName))

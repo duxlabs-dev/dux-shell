@@ -215,6 +215,34 @@ test("mango: pid by window id, overlap and maximized only count visible windows 
     assert.deepEqual(positions.map(p => mangoOverlap(m.maximizedActive, "DP-1", p)), [true, true, true, true]);
 });
 
+test("umbriel toplevel pairing matches the focused window's title, not every window of its app", () => {
+    const windows = [
+        { appId: "foot", title: "shell" },
+        { appId: "foot", title: "editor" },
+        { appId: "firefox", title: "docs" }
+    ];
+    assert.equal(model.umbrielToplevelFor({ app_id: "foot", title: "editor" }, windows), windows[1]);
+    for (const toplevel of windows)
+        assert.equal(model.umbrielToplevelFor({ app_id: "foot", title: "editor" }, [toplevel]), toplevel === windows[1] ? toplevel : null);
+    assert.equal(model.umbrielToplevelFor({ app_id: "foot", title: "missing" }, [windows[0]]), null);
+    assert.equal(model.umbrielToplevelFor({ app_id: "foot", title: "" }, windows), null);
+    assert.equal(model.umbrielToplevelFor({ app_id: "firefox", title: "renamed" }, windows), null);
+    assert.equal(model.umbrielToplevelFor({ app_id: "unknown", title: "x" }, windows), null);
+    assert.equal(model.umbrielToplevelFor(null, windows), null);
+});
+
+test("umbriel focused window falls back to the active window when the stored id is stale", () => {
+    const windows = [
+        { id: "one", active: false },
+        { id: "two", active: true }
+    ];
+    assert.equal(model.umbrielFocusedWindow(windows, "one"), windows[0]);
+    assert.equal(model.umbrielFocusedWindow(windows, "gone"), windows[1]);
+    assert.equal(model.umbrielFocusedWindow(windows, ""), windows[1]);
+    assert.equal(model.umbrielFocusedWindow([{ id: "one", active: false }], "gone"), null);
+    assert.equal(model.umbrielFocusedWindow(null, "one"), null);
+});
+
 test("niri maximized: counts while its column is viewed or a floating window is focused over it", () => {
     const s = niriState("maximized");
     assert.equal(niriMaximized(s, 10), true);

@@ -7544,6 +7544,30 @@
     "conditionKey": "isNiri"
   },
   {
+    "section": "umbrielOverviewLauncherStyle",
+    "label": "Opens",
+    "tabIndex": 9,
+    "category": "Launcher",
+    "keywords": [
+      "app drawer",
+      "app menu",
+      "applications",
+      "drawer",
+      "full",
+      "launcher",
+      "menu",
+      "opens",
+      "overlay",
+      "overview",
+      "spotlight",
+      "start",
+      "start menu",
+      "style",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "niriOverviewOverlayEnabled",
     "label": "Overlay",
     "tabIndex": 9,
@@ -7566,6 +7590,30 @@
     ],
     "description": "Typing in the overview opens the launcher",
     "conditionKey": "isNiri"
+  },
+  {
+    "section": "umbrielOverviewOverlayEnabled",
+    "label": "Overlay",
+    "tabIndex": 9,
+    "category": "Launcher",
+    "keywords": [
+      "app drawer",
+      "app menu",
+      "applications",
+      "drawer",
+      "enable",
+      "launcher",
+      "menu",
+      "opens",
+      "overlay",
+      "overview",
+      "start",
+      "start menu",
+      "typing",
+      "umbriel"
+    ],
+    "description": "Typing in the overview opens the launcher",
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "launcherOverviewOverlay",
@@ -21510,10 +21558,11 @@
       "niri",
       "overview",
       "picture",
+      "umbriel",
       "wallpapers"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "isNiri"
+    "conditionKey": "nativeOverviewCapable"
   },
   {
     "section": "selectedMonitor",

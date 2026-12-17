@@ -1487,6 +1487,12 @@ Item {
         source: "Modules/WorkspaceOverlays/NiriOverviewOverlay.qml"
     }
 
+    LazyLoader {
+        id: umbrielOverviewOverlayLoader
+        active: CompositorService.isUmbriel && SettingsData.umbrielOverviewOverlayEnabled
+        source: "Modules/WorkspaceOverlays/UmbrielOverviewOverlay.qml"
+    }
+
     Loader {
         id: greeterLoader
         active: false
