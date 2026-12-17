@@ -72,6 +72,7 @@ DSettings.SettingsTokens {
     readonly property int pageAnticipationDelay: 90
     readonly property int pageTeardownInterval: 50
     readonly property int pageSpinnerDelay: 500
+    readonly property int pageDataWait: 300
     readonly property real fieldWidthXS: Theme.iconButtonSize * 1.5
     readonly property real fieldWidthS: Theme.iconButtonSize * 2
     readonly property real fieldWidthM: Theme.iconButtonSize * 5

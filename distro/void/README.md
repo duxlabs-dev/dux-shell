@@ -20,10 +20,8 @@ We serve both stable release and development packages from Cloudflare R2 at
 `void.duxlabs.dev`: `dms` and `dms-git` from `dms/current`, their dependencies
 and `dux-greeter` from `dux-repo/current`.
 
-> **Repository migration:** the former GitHub Pages repositories will be
-> frozen for 14 days at cutover. Their retirement date will be announced when
-> the snapshots are frozen. Replace any existing `avengemedia.github.io`
-> entries with the URLs below.
+> **Repository migration:** the former GitHub Pages repositories are retired.
+> Replace any existing `avengemedia.github.io` entries with the URLs below.
 >
 > Existing installs: run `dms migrate dux`.
 

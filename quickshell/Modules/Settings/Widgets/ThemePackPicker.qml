@@ -19,7 +19,6 @@ SettingsRow {
     property var marksOf: name => []
     property var removableOf: name => false
     property string fallbackIcon: "palette"
-    property bool previewsActive: true
     // [{value, text, icon}] for a segmented target above the cards; empty hides it.
     property var targetOptions: []
     property var targetValue
@@ -98,7 +97,7 @@ SettingsRow {
                     required property int index
                     readonly property bool isActive: modelData === root.currentValue
                     readonly property bool removable: root.removableOf(modelData)
-                    readonly property var previews: root.previewsActive ? root.previewsOf(modelData) : []
+                    readonly property var previews: root.previewsOf(modelData)
                     readonly property string detail: root.detailOf(modelData)
                     readonly property int previewFit: Math.max(1, Math.floor((strip.width - Theme.spacingS * 2 + Theme.spacingS) / (Theme.iconSizeLarge + Theme.spacingS)))
 
@@ -172,7 +171,7 @@ SettingsRow {
 
                             DIcon {
                                 anchors.centerIn: parent
-                                visible: root.previewsActive && card.previews.length === 0
+                                visible: card.previews.length === 0
                                 name: root.fallbackIcon
                                 size: Theme.iconSizeMedium
                                 color: Theme.surfaceVariantText

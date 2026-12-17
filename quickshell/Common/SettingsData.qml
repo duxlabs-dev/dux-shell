@@ -2657,7 +2657,7 @@ Singleton {
             updateBarConfigs();
     }
 
-    function detectAvailableIconThemes() {
+    function detectAvailableIconThemes(done) {
         const xdgDataDirs = Quickshell.env("XDG_DATA_DIRS") || "";
         const localData = Paths.strip(StandardPaths.writableLocation(StandardPaths.GenericDataLocation));
         const homeDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.HomeLocation));
@@ -2688,10 +2688,11 @@ Singleton {
             else if (found.systemDefault !== null)
                 systemDefaultIconTheme = found.systemDefault;
             availableIconThemes = found.themes;
+            done?.();
         });
     }
 
-    function detectAvailableCursorThemes() {
+    function detectAvailableCursorThemes(done) {
         const xdgDataDirs = Quickshell.env("XDG_DATA_DIRS") || "";
         const localData = Paths.strip(StandardPaths.writableLocation(StandardPaths.GenericDataLocation));
         const homeDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.HomeLocation));
@@ -2728,6 +2729,7 @@ Singleton {
                 }
             }
             availableCursorThemes = themes;
+            done?.();
         });
     }
 
