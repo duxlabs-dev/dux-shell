@@ -9,7 +9,7 @@
   {"id": "keybinds", "mark": "dms:keybinds", "open": "keybinds open niri"},
   {"id": "power-profiles", "mark": "dms:power-profiles", "open": "powerprofile open"},
   {"id": "app-drawer", "mark": "dms:app-launcher", "open": "widget toggle launcherButton"},
-  {"id": "clipboard-popout", "mark": "dms:clipboard-popout", "open": "widget toggle clipboard", "known": {"*": "widget toggle clipboard emits BarPill.clicked, which ClipboardButton never handles, so nothing opens"}},
+  {"id": "clipboard-popout", "mark": "dms:clipboard-popout", "open": "widget toggle clipboard"},
   {"id": "control-center", "mark": "dms:control-center", "open": "control-center open"},
   {"id": "dash", "mark": "dms:dash", "open": "dash open overview"},
   {"id": "process-list-popout", "mark": "dms:process-list-popout", "open": "widget toggle sysmon", "known": {"focus": "compact style: nothing takes item focus", "esc": "compact style: nothing takes item focus, so Esc reaches no handler"}},
@@ -22,6 +22,6 @@
   {"id": "notepad", "mark": "dms:slideout", "open": "notepad open", "expect": "focus,esc", "close": "notepad close", "known": {"*@mango": "the slideout asks for on-demand keyboard focus, which mango never gives, not even on a click"}},
   {"id": "power-menu-popout", "mark": "dms:power-menu", "open": "widget toggle powerMenuButton", "settings": {"barConfigs": [{"id": "default", "enabled": true, "screenPreferences": ["all"], "rightWidgets": ["colorPicker", "vpn", "layout", "powerMenuButton"]}]}},
   {"id": "vpn", "mark": "dms:vpn", "open": "widget toggle vpn", "settings": {"barConfigs": [{"id": "default", "enabled": true, "screenPreferences": ["all"], "rightWidgets": ["colorPicker", "vpn", "layout", "powerMenuButton"]}]}, "known": {"focus": "nothing takes item focus", "esc": "nothing takes item focus, so Esc reaches no handler"}},
-  {"id": "color-picker-popout", "mark": "dms:color-picker", "open": "widget toggle colorPicker", "settings": {"barConfigs": [{"id": "default", "enabled": true, "screenPreferences": ["all"], "rightWidgets": ["colorPicker", "vpn", "layout", "powerMenuButton"]}]}, "known": {"*": "widget toggle colorPicker emits BarPill.clicked, which ColorPicker never handles, so nothing opens"}},
+  {"id": "color-picker-popout", "mark": "dms:color-picker", "open": "widget toggle colorPicker", "settings": {"barConfigs": [{"id": "default", "enabled": true, "screenPreferences": ["all"], "rightWidgets": ["colorPicker", "vpn", "layout", "powerMenuButton"]}]}},
   {"id": "layout", "mark": "dms:layout", "open": "widget toggle layout", "on": "mango", "settings": {"barConfigs": [{"id": "default", "enabled": true, "screenPreferences": ["all"], "rightWidgets": ["colorPicker", "vpn", "layout", "powerMenuButton"]}]}}
 ]
