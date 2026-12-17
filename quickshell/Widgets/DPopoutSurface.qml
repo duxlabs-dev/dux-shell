@@ -12,7 +12,7 @@ DIdleSurface {
     readonly property int hostCount: hostItem.children.length
     readonly property var activeHost: hostCount > 0 ? (hostItem.children[hostCount - 1].host ?? null) : null
     readonly property alias hostItem: hostItem
-    readonly property var dismissWindows: dismissalLoader.item ? [dismissalLoader.item] : []
+    readonly property var dismissWindows: (dismissalLoader.item ? [dismissalLoader.item] : []).concat(otherScreens.windows)
 
     requestedBounds: {
         if (!idleSupported || !active)
@@ -73,6 +73,14 @@ DIdleSurface {
                 onClicked: root.activeHost?.backgroundClicked()
             }
         }
+    }
+
+    DOtherScreensDismiss {
+        id: otherScreens
+        hostScreen: root.screen
+        layer: root.WlrLayershell.layer
+        active: root.active && (root.activeHost?.shouldBeVisible ?? false) && (root.activeHost?.backgroundInteractive ?? false) && !(root.activeHost?.dragPassthrough ?? false)
+        onBackgroundClicked: root.activeHost?.backgroundClicked()
     }
 
     Item {
