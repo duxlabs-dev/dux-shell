@@ -1,11 +1,13 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 import "../../Common/TimezoneData.js" as TimezoneData
 import "../../Common/DateFormats.js" as DateFormats
+import "../../Common/SkyPath.js" as SkyPath
 
 Item {
     id: root
@@ -31,8 +33,56 @@ Item {
         return "UTC" + sign + String(Math.floor(abs / 60)).padStart(2, "0") + ":" + String(abs % 60).padStart(2, "0");
     }
 
-    Component.onCompleted: TimeDateService.refCount++
-    Component.onDestruction: TimeDateService.refCount--
+    readonly property bool wantsDetectedLocation: pageActive && LocationService.timezone.auto
+    property bool _holdsLocationRef: false
+
+    function syncLocationRef(wanted) {
+        if (wanted === _holdsLocationRef)
+            return;
+        _holdsLocationRef = wanted;
+        LocationService.refCount += wanted ? 1 : -1;
+    }
+
+    onWantsDetectedLocationChanged: syncLocationRef(wantsDetectedLocation)
+
+    Component.onCompleted: {
+        TimeDateService.refCount++;
+        syncLocationRef(wantsDetectedLocation);
+    }
+    Component.onDestruction: {
+        TimeDateService.refCount--;
+        syncLocationRef(false);
+    }
+
+    readonly property var homeLocation: LocationService.resolve(LocationService.timezone)
+    readonly property var sunLocation: homeLocation ?? SkyPath.zoneLocation(zoneTable.text(), zone)
+
+    FileView {
+        id: zoneTable
+        path: (Quickshell.env("TZDIR") || "/usr/share/zoneinfo") + "/zone.tab"
+        blockLoading: true
+    }
+
+    readonly property string systemZone: TimeDateService.timezone
+    property string zone: ""
+    // The JS time zone has to be reset before anything recomputes dates for the new zone.
+    onSystemZoneChanged: {
+        Date.timeZoneUpdated();
+        zone = systemZone;
+    }
+    readonly property int minuteStamp: clock.date.getTime() / 60000
+
+    function hourText(date) {
+        const hours = SettingsData.use24HourClock ? date.getHours() : date.getHours() % 12 || 12;
+        return SettingsData.use24HourClock || SettingsData.padHours12Hour ? String(hours).padStart(2, "0") : String(hours);
+    }
+
+    function dateLine(date) {
+        const day = date.toLocaleDateString(I18n.locale(), Locale.LongFormat);
+        if (SettingsData.use24HourClock || !SettingsData.showAmPm)
+            return day;
+        return date.toLocaleTimeString(I18n.locale(), "AP") + "  " + day;
+    }
 
     readonly property bool timedateAvailable: TimeDateService.available
     onTimedateAvailableChanged: TimeDateService.loadTimezones()
@@ -83,44 +133,80 @@ Item {
                 iconName: "schedule"
 
                 SettingsRow {
-                    body: Row {
+                    body: Column {
                         width: parent.width
                         spacing: Theme.spacingM
 
-                        Column {
-                            width: parent.width - zoneColumn.width - Theme.spacingM
-                            spacing: Theme.spacingXXS
+                        Row {
+                            width: parent.width
+                            spacing: Theme.spacingL
 
-                            StyledText {
-                                text: clock.date.toLocaleTimeString(I18n.locale(), SettingsData.getEffectiveTimeFormat(clock.date))
-                                font.pixelSize: Theme.fontSizeXXLarge
-                                color: Theme.surfaceText
+                            DAnalogClock {
+                                id: dial
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Theme.buttonHeightM * 2
+                                height: width
+                                hours: clock.date.getHours()
+                                minutes: clock.date.getMinutes()
+                                seconds: clock.date.getSeconds()
+                                showSeconds: SettingsData.showSeconds
+                                color: Theme.primary
+                                backgroundColor: Theme.surfaceContainerHighest
+                                facePadding: 0
                             }
 
-                            StyledText {
-                                text: clock.date.toLocaleDateString(I18n.locale(), Locale.LongFormat)
-                                font.pixelSize: Theme.fontSizeMedium
-                                color: Theme.surfaceVariantText
+                            Column {
+                                id: timeColumn
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - dial.width - zoneColumn.width - parent.spacing * 2
+                                spacing: Theme.spacingXS
+
+                                DClockFace {
+                                    // Sized to the digits, since the face centers them in its width.
+                                    width: Math.min(timeColumn.width, Math.ceil(height / inkRatio * (SettingsData.showSeconds ? fullAdvance : rowAdvance)))
+                                    height: Theme.buttonHeightM
+                                    hours: root.hourText(clock.date)
+                                    minutes: String(clock.date.getMinutes()).padStart(2, "0")
+                                    seconds: SettingsData.showSeconds ? String(clock.date.getSeconds()).padStart(2, "0") : ""
+                                    color: Theme.surfaceText
+                                    minutesColor: Theme.primary
+                                }
+
+                                StyledText {
+                                    width: parent.width
+                                    text: root.dateLine(clock.date)
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    color: Theme.surfaceVariantText
+                                    elide: Text.ElideRight
+                                }
+                            }
+
+                            Column {
+                                id: zoneColumn
+                                spacing: Theme.spacingXXS
+
+                                StyledText {
+                                    anchors.right: parent.right
+                                    text: TimeDateService.timezone ? root.zoneLabel(TimeDateService.timezone) : ""
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    color: Theme.surfaceText
+                                }
+
+                                StyledText {
+                                    anchors.right: parent.right
+                                    text: root.utcOffsetText(clock.date) + " / " + clock.date.toLocaleTimeString(I18n.locale(), "t").trim()
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    color: Theme.surfaceVariantText
+                                }
                             }
                         }
 
-                        Column {
-                            id: zoneColumn
-                            spacing: Theme.spacingXXS
-
-                            StyledText {
-                                anchors.right: parent.right
-                                text: TimeDateService.timezone ? root.zoneLabel(TimeDateService.timezone) : ""
-                                font.pixelSize: Theme.fontSizeMedium
-                                color: Theme.surfaceText
-                            }
-
-                            StyledText {
-                                anchors.right: parent.right
-                                text: root.utcOffsetText(clock.date) + " / " + clock.date.toLocaleTimeString(I18n.locale(), "t").trim()
-                                font.pixelSize: Theme.fontSizeSmall
-                                color: Theme.surfaceVariantText
-                            }
+                        SettingsSkyView {
+                            width: parent.width
+                            visible: root.sunLocation !== null
+                            location: root.sunLocation
+                            now: root.minuteStamp * 60000
+                            zone: root.zone
                         }
                     }
                 }
