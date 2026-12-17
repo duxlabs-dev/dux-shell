@@ -4667,7 +4667,8 @@
       "show",
       "statusbar",
       "taskbar",
-      "topbar"
+      "topbar",
+      "umbriel"
     ],
     "parentLabel": "Bar",
     "conditionKey": "nativeOverviewCapable"
@@ -4688,7 +4689,8 @@
       "show",
       "statusbar",
       "taskbar",
-      "topbar"
+      "topbar",
+      "umbriel"
     ],
     "parentLabel": "Bar",
     "conditionKey": "nativeOverviewCapable"
@@ -7145,6 +7147,36 @@
     "icon": "extension"
   },
   {
+    "section": "closeOverviewOnWindowFocus",
+    "label": "Close on window focus",
+    "tabIndex": 9,
+    "category": "Launcher",
+    "keywords": [
+      "app drawer",
+      "app menu",
+      "applications",
+      "close",
+      "dock",
+      "drawer",
+      "focus",
+      "focuses",
+      "launch",
+      "launcher",
+      "launches",
+      "leaves",
+      "menu",
+      "niri",
+      "overview",
+      "settings",
+      "start",
+      "start menu",
+      "umbriel",
+      "window"
+    ],
+    "description": "Leaves the overview when DMS launches an app or focuses a window",
+    "conditionKey": "isNiriOrUmbriel"
+  },
+  {
     "section": "dankLauncherV2BorderColor",
     "label": "Color",
     "tabIndex": 9,
@@ -7512,6 +7544,30 @@
     "conditionKey": "isNiri"
   },
   {
+    "section": "umbrielOverviewLauncherStyle",
+    "label": "Opens",
+    "tabIndex": 9,
+    "category": "Launcher",
+    "keywords": [
+      "app drawer",
+      "app menu",
+      "applications",
+      "drawer",
+      "full",
+      "launcher",
+      "menu",
+      "opens",
+      "overlay",
+      "overview",
+      "spotlight",
+      "start",
+      "start menu",
+      "style",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "niriOverviewOverlayEnabled",
     "label": "Overlay",
     "tabIndex": 9,
@@ -7536,7 +7592,31 @@
     "conditionKey": "isNiri"
   },
   {
-    "section": "launcherNiriOverview",
+    "section": "umbrielOverviewOverlayEnabled",
+    "label": "Overlay",
+    "tabIndex": 9,
+    "category": "Launcher",
+    "keywords": [
+      "app drawer",
+      "app menu",
+      "applications",
+      "drawer",
+      "enable",
+      "launcher",
+      "menu",
+      "opens",
+      "overlay",
+      "overview",
+      "start",
+      "start menu",
+      "typing",
+      "umbriel"
+    ],
+    "description": "Typing in the overview opens the launcher",
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "launcherOverviewOverlay",
     "label": "Overview",
     "tabIndex": 9,
     "category": "Launcher",
@@ -7551,10 +7631,11 @@
       "overlay",
       "overview",
       "start",
-      "start menu"
+      "start menu",
+      "umbriel"
     ],
     "icon": "overview_key",
-    "conditionKey": "isNiri"
+    "conditionKey": "isNiriOrUmbriel"
   },
   {
     "section": "pluginVisibility",
@@ -14614,30 +14695,6 @@
     "conditionKey": "layoutCapable"
   },
   {
-    "section": "closeNiriOverviewOnWindowFocus",
-    "label": "Close on window focus",
-    "tabIndex": 37,
-    "category": "System & integrations",
-    "keywords": [
-      "close",
-      "dock",
-      "focus",
-      "focuses",
-      "integrations",
-      "launch",
-      "launcher",
-      "launches",
-      "leaves",
-      "niri",
-      "overview",
-      "settings",
-      "system",
-      "window"
-    ],
-    "description": "Leaves the overview when DMS launches an app or focuses a window",
-    "conditionKey": "layoutCapable"
-  },
-  {
     "section": "hyprlandScrollingColumnWidth",
     "label": "Column Width",
     "tabIndex": 37,
@@ -15273,26 +15330,6 @@
       "system"
     ],
     "conditionKey": "layoutCapable"
-  },
-  {
-    "section": "niriOverview",
-    "label": "Overview",
-    "tabIndex": 37,
-    "category": "System & integrations",
-    "keywords": [
-      "dock",
-      "focus",
-      "integrations",
-      "launch",
-      "launcher",
-      "niri",
-      "overview",
-      "settings",
-      "system",
-      "window"
-    ],
-    "icon": "overview",
-    "conditionKey": "isNiri"
   },
   {
     "section": "hyprlandDwindlePreserveSplit",
@@ -19575,10 +19612,11 @@
       "overview",
       "panel",
       "show",
-      "taskbar"
+      "taskbar",
+      "umbriel"
     ],
     "parentLabel": "Dock",
-    "conditionKey": "isNiri"
+    "conditionKey": "nativeOverviewCapable"
   },
   {
     "section": "dockUseOverlayLayer",
@@ -21520,10 +21558,11 @@
       "niri",
       "overview",
       "picture",
+      "umbriel",
       "wallpapers"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "isNiri"
+    "conditionKey": "nativeOverviewCapable"
   },
   {
     "section": "selectedMonitor",

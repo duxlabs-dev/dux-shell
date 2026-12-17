@@ -16,9 +16,9 @@ Item {
     readonly property bool spotlightIgnoresRows: SettingsData.launcherStyle === "spotlight" && !SettingsData.connectedFrameModeActive
     // Spotlight and island have no footer or border.
     readonly property bool fullLauncherUnused: SettingsData.launcherStyle !== "full" && !SettingsData.connectedFrameModeActive
-    // The niri overview launcher still uses size and footer when it is set to the full style.
-    readonly property bool niriOverviewUsesFull: CompositorService.isNiri && SettingsData.niriOverviewOverlayEnabled && SettingsData.niriOverviewLauncherStyle !== "spotlight"
-    readonly property bool spotlightIgnoresSize: spotlightIgnoresRows && !niriOverviewUsesFull
+    // The overview launcher still uses size and footer when it is set to the full style.
+    readonly property bool overviewLauncherFullStyle: (CompositorService.isNiri && SettingsData.niriOverviewOverlayEnabled && SettingsData.niriOverviewLauncherStyle !== "spotlight") || (CompositorService.isUmbriel && SettingsData.umbrielOverviewOverlayEnabled && SettingsData.umbrielOverviewLauncherStyle !== "spotlight")
+    readonly property bool spotlightIgnoresSize: spotlightIgnoresRows && !overviewLauncherFullStyle
     readonly property var builtInPluginIds: ["dms_settings", "dms_notepad", "dms_sysmon", "dms_colorpicker", "dms_settings_search", "dms_clipboard_search", "dms_power", "dms_vpn", "dms_qr_generator"]
 
     function lastLaunchedText(lastUsed) {
@@ -102,16 +102,17 @@ Item {
         }
 
         SettingsDeferred {
-            when: CompositorService.isNiri
+            when: CompositorService.isNiri || CompositorService.isUmbriel
 
             SettingsCard {
                 width: parent.width
                 iconName: "overview_key"
                 title: I18n.tr("Overview")
-                settingKey: "launcherNiriOverview"
-                tags: ["launcher", "niri", "overview", "overlay"]
+                settingKey: "launcherOverviewOverlay"
+                tags: ["launcher", "niri", "umbriel", "overview", "overlay"]
 
                 SettingsToggleRow {
+                    visible: CompositorService.isNiri
                     settingKey: "niriOverviewOverlayEnabled"
                     tags: ["launcher", "niri", "overview", "overlay", "enable"]
                     text: I18n.tr("Overlay")
@@ -121,7 +122,7 @@ Item {
                 }
 
                 SettingsButtonGroupRow {
-                    visible: SettingsData.niriOverviewOverlayEnabled
+                    visible: CompositorService.isNiri && SettingsData.niriOverviewOverlayEnabled
                     settingKey: "niriOverviewLauncherStyle"
                     tags: ["launcher", "niri", "overview", "overlay", "style", "spotlight", "full"]
                     text: I18n.tr("Opens")
@@ -132,6 +133,39 @@ Item {
                             return;
                         SettingsData.set("niriOverviewLauncherStyle", index === 1 ? "spotlight" : "full");
                     }
+                }
+
+                SettingsToggleRow {
+                    visible: CompositorService.isUmbriel
+                    settingKey: "umbrielOverviewOverlayEnabled"
+                    tags: ["launcher", "umbriel", "overview", "overlay", "enable"]
+                    text: I18n.tr("Overlay")
+                    description: I18n.tr("Typing in the overview opens the launcher")
+                    checked: SettingsData.umbrielOverviewOverlayEnabled
+                    onToggled: checked => SettingsData.set("umbrielOverviewOverlayEnabled", checked)
+                }
+
+                SettingsButtonGroupRow {
+                    visible: CompositorService.isUmbriel && SettingsData.umbrielOverviewOverlayEnabled
+                    settingKey: "umbrielOverviewLauncherStyle"
+                    tags: ["launcher", "umbriel", "overview", "overlay", "style", "spotlight", "full"]
+                    text: I18n.tr("Opens")
+                    model: [I18n.tr("Full"), I18n.tr("Spotlight")]
+                    currentIndex: SettingsData.umbrielOverviewLauncherStyle === "spotlight" ? 1 : 0
+                    onSelectionChanged: (index, selected) => {
+                        if (!selected)
+                            return;
+                        SettingsData.set("umbrielOverviewLauncherStyle", index === 1 ? "spotlight" : "full");
+                    }
+                }
+
+                SettingsToggleRow {
+                    settingKey: "closeOverviewOnWindowFocus"
+                    tags: ["launcher", "niri", "umbriel", "overview", "window", "focus", "launch", "dock", "settings"]
+                    text: I18n.tr("Close on window focus")
+                    description: I18n.tr("Leaves the overview when DMS launches an app or focuses a window", "niri overview close on window focus toggle description")
+                    checked: SettingsData.closeOverviewOnWindowFocus
+                    onToggled: checked => SettingsData.set("closeOverviewOnWindowFocus", checked)
                 }
             }
         }
@@ -190,7 +224,7 @@ Item {
                     tags: ["launcher", "footer", "hints", "shortcuts", "modes", "filters"]
                     text: I18n.tr("Show footer")
                     checked: SettingsData.dankLauncherV2ShowFooter
-                    enabled: SettingsData.dankLauncherV2Size !== "micro" && (!root.fullLauncherUnused || root.niriOverviewUsesFull)
+                    enabled: SettingsData.dankLauncherV2Size !== "micro" && (!root.fullLauncherUnused || root.overviewLauncherFullStyle)
                     onToggled: checked => SettingsData.set("dankLauncherV2ShowFooter", checked)
                 }
 

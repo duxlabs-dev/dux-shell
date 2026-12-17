@@ -48,13 +48,12 @@ Item {
     readonly property bool attached: hostItem !== null
     readonly property var contextWindow: attached ? (inlineHost ? targetWindow : isPopupMode ? popupLoader.item : surface) : null
     readonly property var blurRegion: menuBlur.effectiveRegion
-    readonly property int surfaceKeyboardFocus: {
-        if (!keyboardNavigable || !renderActive)
-            return WlrKeyboardFocus.None;
-        if (PopoutManager.screenshotActive || CompositorService.useHyprlandFocusGrab)
-            return WlrKeyboardFocus.None;
-        return WlrKeyboardFocus.Exclusive;
+    KeyboardFocusState {
+        id: keyboardFocusState
+        active: root.keyboardNavigable && root.renderActive && !PopoutManager.screenshotActive && !CompositorService.useHyprlandFocusGrab
+        windowItem: root.contextWindow?.contentItem ?? null
     }
+    readonly property int surfaceKeyboardFocus: keyboardFocusState.focus
     readonly property alias customContentItem: customContentLoader.item
     readonly property bool blurActive: !inlineHost && renderActive && openState && BlurService.enabled
 
