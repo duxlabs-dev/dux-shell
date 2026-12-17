@@ -187,6 +187,8 @@ Column {
         if (updatingPluginId || pluginUpdatesDialogItem.isUpdating || uninstalling[row.pluginId])
             return;
         const id = row.pluginId;
+        // A plugin of another Dux app has no card here to reveal.
+        const inShell = !!PluginService.availablePlugins[id];
         updatingPluginId = id;
         updateErrors = Object.assign({}, updateErrors, {
             [id]: ""
@@ -197,11 +199,11 @@ Column {
                 updateErrors = Object.assign({}, updateErrors, {
                     [id]: response.error
                 });
-                revealPlugin(id);
-                return;
+            } else {
+                pluginUpdatesDialogItem.updatesList = pluginUpdatesDialogItem.updatesList.filter(plugin => plugin.id !== id);
             }
-            pluginUpdatesDialogItem.updatesList = pluginUpdatesDialogItem.updatesList.filter(plugin => plugin.id !== id);
-            revealPlugin(id);
+            if (inShell)
+                revealPlugin(id);
         });
     }
 

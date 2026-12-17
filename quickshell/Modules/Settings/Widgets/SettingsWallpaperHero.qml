@@ -199,8 +199,6 @@ Item {
 
     Slot {
         id: homeSlot
-        actionFocused: homeSettings.visualFocus || homeThumb.keyboardFocused
-
         index: 0
         clickable: root.focusedIndex !== 0
         ringShown: (activeFocus && !pointerFocused) || homeThumb.keyboardFocused
@@ -219,21 +217,16 @@ Item {
             fillModeName: SessionData.getMonitorWallpaperFillMode(root.screenName)
             showMaterial: true
             materialComposition: root.homeComposition
+            activateIcon: "settings"
+            activateText: I18n.tr("Wallpapers")
+            clickActivates: false
             Keys.onLeftPressed: root.step(-1)
             Keys.onRightPressed: root.step(1)
             onBrowse: root.browse()
             onPickColor: root.pickColor()
             onClear: root.clear()
+            onActivated: root.openWallpaperSettings()
         }
-    }
-
-    Shortcut {
-        id: homeSettings
-        slot: homeSlot
-        leading: true
-        iconName: "settings"
-        tooltipText: I18n.tr("Wallpapers")
-        onClicked: root.openWallpaperSettings()
     }
 
     Slot {

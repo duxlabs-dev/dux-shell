@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/gitssh"
+	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/registries"
 	"github.com/go-git/go-git/v6"
 	"github.com/go-git/go-git/v6/plumbing"
@@ -283,7 +284,29 @@ func (r *Registry) updateOne(src registries.Source, force bool) error {
 
 // A registry without a plugins/ directory is a valid themes-only registry.
 func (r *Registry) loadPluginsFrom(dir string) ([]Plugin, error) {
-	pluginsDir := filepath.Join(dir, "plugins")
+	plugins, err := r.loadEntries(filepath.Join(dir, "plugins"))
+	if err != nil {
+		return nil, err
+	}
+	// The folder decides the app, not the entry's own capabilities.
+	for i := range plugins {
+		plugins[i].Capabilities = withoutAppIDs(plugins[i].Capabilities)
+	}
+
+	for _, app := range Apps {
+		entries, err := r.loadEntries(filepath.Join(dir, filepath.FromSlash(app.RegistryDir)))
+		if err != nil {
+			log.Warn("failed to read app plugin entries", "app", app.Name, "dir", dir, "err", err)
+		}
+		for _, plugin := range entries {
+			plugin.Capabilities = append(withoutAppIDs(plugin.Capabilities), app.ID)
+			plugins = append(plugins, plugin)
+		}
+	}
+	return plugins, nil
+}
+
+func (r *Registry) loadEntries(pluginsDir string) ([]Plugin, error) {
 	entries, err := afero.ReadDir(r.fs, pluginsDir)
 	if err != nil {
 		if os.IsNotExist(err) {

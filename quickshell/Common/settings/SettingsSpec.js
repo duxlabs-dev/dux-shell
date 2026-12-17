@@ -969,7 +969,7 @@ var LOCAL_SPEC = {
     appLauncherIconColumns: {
         def: 5
     },
-    closeNiriOverviewOnWindowFocus: {
+    closeOverviewOnWindowFocus: {
         def: true
     },
     rememberLastQuery: {
@@ -998,6 +998,12 @@ var LOCAL_SPEC = {
         def: true
     },
     niriOverviewLauncherStyle: {
+        def: "full"
+    },
+    umbrielOverviewOverlayEnabled: {
+        def: false
+    },
+    umbrielOverviewLauncherStyle: {
         def: "full"
     },
     dankLauncherV2Size: {

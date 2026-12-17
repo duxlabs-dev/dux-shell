@@ -43,8 +43,8 @@ Item {
     property var iconFolderProbe: null
     property bool iconFolderProbeDone: false
     property bool iconFolderEnabling: false
+    property bool iconFolderProbing: false
     property bool pageActive: false
-    property bool previewsBuilt: false
     readonly property var modeTargets: [
         {
             "value": "dark",
@@ -73,15 +73,17 @@ Item {
         if (pageActive)
             probeIconFolders(false);
     }
-    // Cached pages stay alive off screen, so the theme list and probe catch up only when shown.
+    Component.onCompleted: {
+        libraryStale = false;
+        themePacks.refresh();
+        probeIconFolders(false);
+    }
+
+    // Cached pages stay alive off screen, so the library and probe catch up when shown again.
     onPageActiveChanged: {
         if (!pageActive)
             return;
-        if (!previewsBuilt) {
-            previewsBuilt = true;
-            libraryStale = false;
-            themePacks.refresh();
-        } else if (libraryStale) {
+        if (libraryStale) {
             libraryStale = false;
             themePacks.loadLibrary();
         }
@@ -95,14 +97,17 @@ Item {
         iconFolderProbe = null;
         iconFolderProbeDone = false;
         iconFolderEnabling = false;
+        iconFolderProbing = false;
         if (theme === "System Default" || !(enable || SettingsData.iconFolderRecolor || IconFolders.isSelf(theme)))
             return;
         iconFolderEnabling = enable;
+        iconFolderProbing = true;
         Proc.runCommand(null, [Proc.dmsBin, "matugen", "icon-folders", "--icon-theme", theme, "--mode", pickedIconMode, "--state-dir", Theme.stateDir, "--probe"], (output, exitCode) => {
             if (theme !== root.iconFolderProbeTheme)
                 return;
             root.iconFolderProbe = exitCode === 0 ? IconFolders.parseProbe(output) : null;
             root.iconFolderProbeDone = true;
+            root.iconFolderProbing = false;
             if (!root.iconFolderEnabling)
                 return;
             root.iconFolderEnabling = false;
@@ -124,6 +129,8 @@ Item {
     }
 
     SettingsPage {
+        loading: !themePacks.loaded || root.iconFolderProbing
+
         SettingsCard {
             tab: "theme"
             tags: ["icon", "theme", "system"]
@@ -146,7 +153,6 @@ Item {
                 packs: themePacks
                 themes: root.cachedIconThemes || []
                 currentValue: root.pickedIconTheme
-                previewsActive: root.previewsBuilt
                 labelOf: name => IconFolders.label(name)
                 detailOf: name => name === "System Default" ? SettingsData.systemDefaultIconTheme : ""
                 previewsOf: name => themePacks.iconLibrary[name === "System Default" ? SettingsData.systemDefaultIconTheme : name]?.icons ?? []

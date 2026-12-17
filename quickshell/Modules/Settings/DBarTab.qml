@@ -339,7 +339,7 @@ Item {
 
                 SettingsToggleRow {
                     settingKey: "barOpenOnOverview"
-                    tags: ["bar", "overview", "niri", "show"]
+                    tags: ["bar", "overview", "niri", "umbriel", "show"]
                     visible: CompositorService.supportsNativeOverview && !bar.islandShadowsSelectedBar && !dankBarTab.selectedIslandFree && !bar.selectedBarFrameStyled
                     text: I18n.tr("Show on overview")
                     checked: bar.selectedBarConfig?.openOnOverview ?? false
@@ -422,7 +422,7 @@ Item {
 
                 SettingsToggleRow {
                     settingKey: "frameShowOnOverview"
-                    tags: ["frame", "overview", "show", "hide", "niri"]
+                    tags: ["frame", "overview", "show", "hide", "niri", "umbriel"]
                     text: I18n.tr("Show on overview")
                     visible: CompositorService.supportsNativeOverview
                     checked: SettingsData.frameShowOnOverview

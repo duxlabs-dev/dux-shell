@@ -10,7 +10,6 @@ DIdleSurface {
     readonly property alias hostItem: hostItem
 
     kind: "context-menu"
-    keepMapped: false
     active: hostCount > 0
     maskItem: hostItem
 

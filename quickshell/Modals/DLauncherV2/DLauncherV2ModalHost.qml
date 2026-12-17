@@ -683,6 +683,12 @@ Item {
         }
     }
 
+    KeyboardFocusState {
+        id: keyboardFocusState
+        active: root.keyboardActive
+        windowItem: contentWindow.contentItem
+    }
+
     HyprlandFocusGrab {
         id: focusGrab
         windows: [contentWindow].concat(transientSurfaces.focusWindows)
@@ -745,7 +751,7 @@ Item {
         WlrLayershell.namespace: "dms:spotlight"
         WlrLayershell.layer: root.effectiveLauncherLayer
         WlrLayershell.exclusiveZone: -1
-        WlrLayershell.keyboardFocus: KeyboardFocus.keyboardFocus(root.keyboardActive, null)
+        WlrLayershell.keyboardFocus: keyboardFocusState.focus
 
         anchors {
             left: true

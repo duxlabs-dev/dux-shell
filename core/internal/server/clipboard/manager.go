@@ -78,7 +78,7 @@ func NewManager(wlCtx wlcontext.WaylandContext, config Config) (*Manager, error)
 	}
 
 	if !config.Disabled {
-		if err := m.setupRegistry(); err != nil {
+		if err := wlCtx.PostAndWait(m.setupRegistry); err != nil {
 			db.Close()
 			return nil, err
 		}
@@ -114,8 +114,15 @@ func NewManager(wlCtx wlcontext.WaylandContext, config Config) (*Manager, error)
 	m.alive = true
 	m.updateState()
 
-	if !config.Disabled && m.dataControlMgr != nil && m.seat != nil {
-		m.setupDataDeviceSync()
+	if !config.Disabled {
+		err := wlCtx.PostAndWait(func() error {
+			m.syncTracking()
+			return nil
+		})
+		if err != nil {
+			m.Close()
+			return nil, fmt.Errorf("failed to enable clipboard tracking: %w", err)
+		}
 	}
 
 	return m, nil
@@ -289,19 +296,6 @@ func (m *Manager) setupRegistry() error {
 	}
 
 	return nil
-}
-
-func (m *Manager) setupDataDeviceSync() {
-	if !m.bindDataDevice() {
-		return
-	}
-
-	if err := m.display.Context().Dispatch(); err != nil {
-		log.Errorf("Failed to dispatch initial events: %v", err)
-		return
-	}
-
-	log.Info("Data device setup complete")
 }
 
 // Runs on the dispatcher goroutine; a disabled manager must hold no device so it receives no offers.

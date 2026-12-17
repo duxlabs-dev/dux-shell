@@ -165,7 +165,7 @@ func RestoreSnapshot(archivePath string) error {
 		case tar.TypeDir:
 			return os.MkdirAll(target, 0o755)
 		case tar.TypeSymlink:
-			if filepath.IsAbs(header.Linkname) || slices.Contains(strings.Split(filepath.ToSlash(header.Linkname), "/"), "..") {
+			if escapingLink(header.Linkname) {
 				return fmt.Errorf("unsafe symlink in snapshot: %s -> %s", header.Name, header.Linkname)
 			}
 			if _, err := os.Lstat(target); err == nil {

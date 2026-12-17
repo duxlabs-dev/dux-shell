@@ -23,9 +23,9 @@ Item {
     property string fillModeName: ""
     property real blur: 0
     property real blurMax: 0
-    // Set to make a body click emit activated() instead of browse(); the icon joins the hover actions.
     property string activateIcon: ""
     property string activateText: ""
+    property bool clickActivates: activateIcon !== ""
     // false shows the picture only: no actions, no click target, no Tab stop.
     property bool interactive: true
     property bool showFocusRing: true
@@ -63,7 +63,7 @@ Item {
     height: width * SettingsMetrics.wallpaperThumbRatio
     activeFocusOnTab: interactive
     Accessible.role: interactive ? Accessible.Button : Accessible.Graphic
-    Accessible.name: activateIcon !== "" ? activateText : fileName
+    Accessible.name: clickActivates ? activateText : fileName
     Accessible.onPressAction: activate()
     Keys.onSpacePressed: activate()
     Keys.onReturnPressed: activate()
@@ -76,7 +76,7 @@ Item {
     function activate() {
         if (!interactive)
             return;
-        if (activateIcon !== "")
+        if (clickActivates)
             activated();
         else
             browse();
@@ -163,18 +163,6 @@ Item {
                 spacing: Theme.spacingS
 
                 DActionButton {
-                    id: activateButton
-                    buttonSize: Theme.iconButtonSize
-                    iconName: root.activateIcon
-                    iconSize: Theme.iconSizeMedium
-                    backgroundColor: SettingsMetrics.controlSurface
-                    iconColor: Theme.surfaceText
-                    visible: root.activateIcon !== ""
-                    tooltipText: root.activateText
-                    onClicked: root.activated()
-                }
-
-                DActionButton {
                     id: browseButton
                     buttonSize: Theme.iconButtonSize
                     iconName: "folder_open"
@@ -195,6 +183,18 @@ Item {
                     visible: root.allowColor
                     tooltipText: I18n.tr("Custom")
                     onClicked: root.pickColor()
+                }
+
+                DActionButton {
+                    id: activateButton
+                    buttonSize: Theme.iconButtonSize
+                    iconName: root.activateIcon
+                    iconSize: Theme.iconSizeMedium
+                    backgroundColor: SettingsMetrics.controlSurface
+                    iconColor: Theme.surfaceText
+                    visible: root.activateIcon !== ""
+                    tooltipText: root.activateText
+                    onClicked: root.activated()
                 }
 
                 DActionButton {

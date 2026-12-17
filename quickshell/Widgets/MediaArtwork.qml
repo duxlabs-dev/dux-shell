@@ -20,13 +20,18 @@ Item {
     readonly property bool showPlaceholder: !hasRenderedImage && (root.artUrl === "" || artwork.status === Image.Error)
     readonly property real aspectRatio: hasRenderedImage && artwork.implicitWidth > 0 && artwork.implicitHeight > 0 ? artwork.implicitWidth / artwork.implicitHeight : 1
 
-    Binding {
-        target: root
-        property: "artPixelSize"
-        value: Math.max(1, Math.round(Math.max(root.width, root.height) * root.renderScale))
-        when: !root.freezePixelSize && root.width > 0 && artwork.status !== Image.Loading
-        restoreMode: Binding.RestoreNone
+    function syncArtPixelSize() {
+        if (width <= 0 || artwork.status === Image.Loading)
+            return;
+        if (freezePixelSize && artPixelSize > 1)
+            return;
+        artPixelSize = Math.max(1, Math.round(Math.max(width, height) * renderScale));
     }
+
+    onWidthChanged: syncArtPixelSize()
+    onHeightChanged: syncArtPixelSize()
+    onRenderScaleChanged: syncArtPixelSize()
+    onFreezePixelSizeChanged: syncArtPixelSize()
 
     ClippingRectangle {
         anchors.fill: parent
@@ -46,12 +51,13 @@ Item {
             id: artwork
 
             anchors.fill: parent
-            source: (root.visible || root.keepLoaded) && root.width > 0 ? root.artUrl : ""
+            source: (root.visible || root.keepLoaded) && root.artPixelSize > 1 ? root.artUrl : ""
             asynchronous: true
             retainWhileLoading: true
             cache: true
             fillMode: root.fillMode
             sourceSize: Qt.size(root.artPixelSize, root.artPixelSize)
+            onStatusChanged: root.syncArtPixelSize()
         }
     }
 }

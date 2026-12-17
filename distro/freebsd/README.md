@@ -21,11 +21,25 @@ core shell features.
 - **Compositor/socket discovery:** `sockstat(1)` where Linux would use `/proc`.
 - **Sessions:** FreeBSD has no logind. DMS lists the current session only.
 
+## Shell runtime
+
+DMS runs its UI on [dux-qt-runtime](https://github.com/duxlabs-dev/dux-qt-runtime),
+the Dux Labs fork of Quickshell, loaded as `libdux-qt-runtime.so.0`. A Quickshell
+package does not provide it. There is no FreeBSD package yet, so either:
+
+- build dux-qt-runtime with CMake and install it where the dynamic linker finds
+  it (for example `/usr/local/lib`), or place the library next to the `dms`
+  binary; or
+- build DMS with the runtime embedded: `make -C core build QTRUNTIME=1` from a
+  checkout with submodules (or the `dms-source.tar.gz` release tarball).
+
+`dms doctor` reports which runtime library it loaded.
+
 ## Recommended runtime tools
 
 Install the Wayland/desktop tools used by the features you enable (for example
-Quickshell, grim/slurp, wl-clipboard, and a notification/audio stack as desired)
-from FreeBSD packages/ports. DMS's native audio path itself only needs the base
+grim/slurp, wl-clipboard, and a notification/audio stack as desired) from
+FreeBSD packages/ports. DMS's native audio path itself only needs the base
 system `mixer` utility.
 
 ## FreeBSD limitations that DMS should not fake

@@ -38,7 +38,7 @@ func HandleListInstalled(conn *ipc.ConnWriter, req ipc.Request) {
 		pluginMap[p.ID] = p
 	}
 
-	checks := checkUpdates(manager, installedNames, pluginMap)
+	checks := checkUpdates(manager, installedNames, pluginMap, allPlugins)
 
 	result := make([]PluginInfo, 0, len(installedNames))
 	for i, id := range installedNames {
@@ -78,14 +78,13 @@ const updateCheckWorkers = 8
 
 // Each check is a remote ls-remote, so they run concurrently; the lockfile is
 // created up front so the workers only read it.
-func checkUpdates(manager *plugins.Manager, ids []string, known map[string]plugins.Plugin) []updateCheck {
+func checkUpdates(manager *plugins.Manager, ids []string, known map[string]plugins.Plugin, listed []plugins.Plugin) []updateCheck {
 	_ = manager.EnsureLockfile()
 	checks := make([]updateCheck, len(ids))
 	sem := make(chan struct{}, updateCheckWorkers)
 	var wg sync.WaitGroup
 	for i, id := range ids {
-		plugin, ok := known[id]
-		if !ok {
+		if _, ok := known[id]; !ok {
 			continue
 		}
 		wg.Add(1)
@@ -93,7 +92,7 @@ func checkUpdates(manager *plugins.Manager, ids []string, known map[string]plugi
 			defer wg.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			hasUpdate, diffURL, err := manager.HasUpdates(id, plugin)
+			hasUpdate, diffURL, err := manager.HasUpdates(id, listed)
 			checks[i] = updateCheck{hasUpdate: hasUpdate, diffURL: diffURL, err: err}
 		}()
 	}

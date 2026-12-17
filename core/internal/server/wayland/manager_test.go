@@ -15,7 +15,7 @@ import (
 	wlclient "github.com/duxlabs-dev/dux-go/wayland/client"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/icc"
-	mocks_wlclient "github.com/duxlabs-dev/dux-shell/core/internal/mocks/wlclient"
+	mocks_wlcontext "github.com/duxlabs-dev/dux-shell/core/internal/mocks/wlcontext"
 	"github.com/duxlabs-dev/dux-shell/core/internal/proto/wlr_gamma_control"
 )
 
@@ -80,7 +80,7 @@ func TestNotifySubscribers_NonBlocking(t *testing.T) {
 }
 
 func TestNewManager_InvalidConfig(t *testing.T) {
-	mockDisplay := mocks_wlclient.NewMockWaylandDisplay(t)
+	mockCtx := mocks_wlcontext.NewMockWaylandContext(t)
 
 	config := Config{
 		LowTemp:  500,
@@ -89,7 +89,7 @@ func TestNewManager_InvalidConfig(t *testing.T) {
 		Contrast: 1.0,
 	}
 
-	_, err := NewManager(mockDisplay, config)
+	_, err := NewManager(mockCtx, config)
 	assert.Error(t, err)
 }
 

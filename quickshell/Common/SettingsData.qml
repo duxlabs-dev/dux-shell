@@ -27,7 +27,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 52
+    readonly property int settingsConfigVersion: 53
     property var _pendingRefreshModesMigration: null
 
     enum Position {
@@ -524,7 +524,7 @@ Singleton {
     property bool sortAppsAlphabetically: Spec.SPEC.sortAppsAlphabetically.def
     property int appLauncherGridColumns: Spec.SPEC.appLauncherGridColumns.def
     property int appLauncherIconColumns: Spec.SPEC.appLauncherIconColumns.def
-    property bool closeNiriOverviewOnWindowFocus: Spec.SPEC.closeNiriOverviewOnWindowFocus.def
+    property bool closeOverviewOnWindowFocus: Spec.SPEC.closeOverviewOnWindowFocus.def
     property bool rememberLastQuery: Spec.SPEC.rememberLastQuery.def
     property bool launcherHistoryEnabled: Spec.SPEC.launcherHistoryEnabled.def
     property string launcherEnterAction: Spec.SPEC.launcherEnterAction.def
@@ -537,6 +537,8 @@ Singleton {
     onLauncherSectionSettingsChanged: saveSettings()
     property bool niriOverviewOverlayEnabled: Spec.SPEC.niriOverviewOverlayEnabled.def
     property string niriOverviewLauncherStyle: Spec.SPEC.niriOverviewLauncherStyle.def
+    property bool umbrielOverviewOverlayEnabled: Spec.SPEC.umbrielOverviewOverlayEnabled.def
+    property string umbrielOverviewLauncherStyle: Spec.SPEC.umbrielOverviewLauncherStyle.def
     property string dankLauncherV2Size: Spec.SPEC.dankLauncherV2Size.def
     property bool dankLauncherV2ShowSourceBadges: Spec.SPEC.dankLauncherV2ShowSourceBadges.def
     property bool dankLauncherV2ShowAppIcons: Spec.SPEC.dankLauncherV2ShowAppIcons.def
@@ -2673,7 +2675,7 @@ Singleton {
             updateBarConfigs();
     }
 
-    function detectAvailableIconThemes() {
+    function detectAvailableIconThemes(done) {
         const xdgDataDirs = Quickshell.env("XDG_DATA_DIRS") || "";
         const localData = Paths.strip(StandardPaths.writableLocation(StandardPaths.GenericDataLocation));
         const homeDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.HomeLocation));
@@ -2704,10 +2706,11 @@ Singleton {
             else if (found.systemDefault !== null)
                 systemDefaultIconTheme = found.systemDefault;
             availableIconThemes = found.themes;
+            done?.();
         });
     }
 
-    function detectAvailableCursorThemes() {
+    function detectAvailableCursorThemes(done) {
         const xdgDataDirs = Quickshell.env("XDG_DATA_DIRS") || "";
         const localData = Paths.strip(StandardPaths.writableLocation(StandardPaths.GenericDataLocation));
         const homeDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.HomeLocation));
@@ -2744,6 +2747,7 @@ Singleton {
                 }
             }
             availableCursorThemes = themes;
+            done?.();
         });
     }
 

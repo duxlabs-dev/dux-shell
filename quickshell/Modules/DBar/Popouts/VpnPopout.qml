@@ -18,6 +18,11 @@ DPopout {
     triggerWidth: 70
     screen: triggerScreen
     shouldBeVisible: false
+    contentHandlesKeys: true
+
+    function focusInitial() {
+        contentLoader.item?.forceActiveFocus();
+    }
 
     onShouldBeVisibleChanged: {
         if (shouldBeVisible && !wasVisible) {

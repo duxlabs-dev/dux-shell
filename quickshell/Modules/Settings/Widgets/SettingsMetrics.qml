@@ -37,8 +37,7 @@ DSettings.SettingsTokens {
     readonly property int wallpaperThumbCache: 1024
     readonly property int wallpaperGridColumns: 5
     readonly property real wallpaperHeroLockShare: 0.3
-    readonly property int wallpaperStripColumns: 4
-    readonly property real wallpaperStripTileMinWidth: 110
+    readonly property int wallpaperCarouselItems: 5
     readonly property int wallpaperPoolRows: 2
     readonly property real bannerTextMinWidth: 100
     readonly property real fontMenuExtraWidth: 100
@@ -72,6 +71,7 @@ DSettings.SettingsTokens {
     readonly property int pageAnticipationDelay: 90
     readonly property int pageTeardownInterval: 50
     readonly property int pageSpinnerDelay: 500
+    readonly property int pageDataWait: 300
     readonly property real fieldWidthXS: Theme.iconButtonSize * 1.5
     readonly property real fieldWidthS: Theme.iconButtonSize * 2
     readonly property real fieldWidthM: Theme.iconButtonSize * 5

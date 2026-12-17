@@ -187,7 +187,8 @@ PanelWindow {
         left: root.slideFromLeft ? root.frameInsetEdge : 0
         right: root.slideFromLeft ? 0 : root.frameInsetEdge
     }
-    WlrLayershell.keyboardFocus: isVisible && !ModalManager.currentModalsByScreen[_slideoutScreenName] ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    // mango never focuses an on-demand layer when it maps.
+    WlrLayershell.keyboardFocus: !isVisible || ModalManager.currentModalsByScreen[_slideoutScreenName] ? WlrKeyboardFocus.None : CompositorService.isMango ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
 
     readonly property real dpr: CompositorService.getScreenScale(root.screen)
     readonly property real alignedWidth: Theme.px(expandable && expandedWidth ? expandedWidthValue : slideoutWidth, dpr)

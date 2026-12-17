@@ -185,7 +185,7 @@ func InitializeWaylandManager() error {
 	}
 
 	config := wayland.LoadConfig()
-	manager, err := wayland.NewManager(wlContext.Display(), config)
+	manager, err := wayland.NewManager(wlContext, config)
 	if err != nil {
 		log.Errorf("Failed to initialize wayland manager: %v", err)
 		return err
@@ -398,7 +398,7 @@ func InitializeWlrOutputManager() error {
 		wlContext = ctx
 	}
 
-	manager, err := wlroutput.NewManager(wlContext.Display())
+	manager, err := wlroutput.NewManager(wlContext)
 	if err != nil {
 		log.Debug("Failed to initialize wlroutput manager: %v", err)
 		return err
@@ -1099,6 +1099,9 @@ func subscribeCups(wg *sync.WaitGroup, events chan<- ServiceEvent, stop <-chan s
 }
 
 func cleanupManagers() {
+	if wlContext != nil {
+		wlContext.Stop()
+	}
 	if networkManager != nil {
 		networkManager.Close()
 	}
@@ -1347,7 +1350,7 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" wayland.gamma.setLocation             - Set location (params: latitude, longitude)")
 		log.Info(" wayland.gamma.setManualTimes          - Set manual times (params: sunrise, sunset, durationMinutes)")
 		log.Info(" wayland.gamma.setGamma                - Set gamma and contrast (params: gamma, contrast)")
-		log.Info(" wayland.gamma.setEnabled              - Enable/disable gamma control (params: enabled)")
+		log.Info(" wayland.gamma.setEnabled              - Enable/disable gamma control (params: enabled, fade?)")
 		log.Info(" wayland.gamma.subscribe               - Subscribe to gamma state changes (streaming)")
 		log.Info("Theme automation:")
 		log.Info(" theme.auto.getState                   - Get current theme automation state")
@@ -1712,10 +1715,6 @@ func (s *Server) Serve(printDocs bool) error {
 			log.Warnf("Clipboard manager unavailable: %v", err)
 		} else {
 			notifyCapabilityChange()
-		}
-		if wlContext != nil {
-			wlContext.Start()
-			log.Info("Wayland event dispatcher started")
 		}
 	}()
 

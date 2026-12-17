@@ -11,17 +11,10 @@ Item {
 
     property var parentModal: null
     property var cachedCursorThemes: SettingsData.availableCursorThemes
-    property bool pageActive: false
-    property bool previewsBuilt: false
     readonly property string activeCursorTheme: SettingsData.cursorSettings.theme === "System Default" ? SettingsData.systemDefaultCursorTheme : SettingsData.cursorSettings.theme
     readonly property var cursorSizes: themePacks.cursorLibrary[activeCursorTheme]?.sizes ?? []
 
-    onPageActiveChanged: {
-        if (!pageActive || previewsBuilt)
-            return;
-        previewsBuilt = true;
-        themePacks.refresh();
-    }
+    Component.onCompleted: themePacks.refresh()
 
     ConfigInclude {
         id: cursorInclude
@@ -77,6 +70,8 @@ Item {
     }
 
     SettingsPage {
+        loading: !themePacks.loaded
+
         SettingsNoteRow {
             visible: !CompositorService.supportsCursorConfig
             text: I18n.tr("Unavailable", "cursor settings page note when the compositor has no cursor config support")
@@ -100,7 +95,6 @@ Item {
                 packs: themePacks
                 themes: root.cachedCursorThemes || []
                 currentValue: SettingsData.cursorSettings.theme
-                previewsActive: root.previewsBuilt
                 fallbackIcon: "arrow_selector_tool"
                 detailOf: name => name === "System Default" ? SettingsData.systemDefaultCursorTheme : ""
                 previewsOf: name => themePacks.cursorLibrary[name === "System Default" ? SettingsData.systemDefaultCursorTheme : name]?.cursors ?? []

@@ -113,7 +113,7 @@ Item {
     SettingsPage {
         ReleaseHero {
             DButton {
-                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.left: parent.left
                 text: I18n.tr("Support DMS", "about page hero button, opens the Ko-fi donation page")
                 iconName: "favorite"
                 tooltipText: root.host(root.kofiUrl)
@@ -125,7 +125,7 @@ Item {
             SettingsCard {
                 SettingsRow {
                     body: StyledText {
-                        text: I18n.tr('DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.', 'about page blurb, %1 is a Quickshell link, %2 is a Go link').arg(`<a href="https://quickshell.org" style="text-decoration:none; color:${Theme.primary};">Quickshell</a>`).arg(`<a href="https://go.dev" style="text-decoration:none; color:${Theme.primary};">Go</a>`)
+                        text: I18n.tr('DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.', 'about page blurb, %1 is a Quickshell link, %2 is a Go link').arg(`<a href="${Site.docs}/qtbase" style="text-decoration:none; color:${Theme.primary};">dux-qt-runtime</a>`).arg(`<a href="https://go.dev" style="text-decoration:none; color:${Theme.primary};">Go</a>`)
                         textFormat: Text.RichText
                         font.pixelSize: Theme.fontSizeMedium
                         linkColor: Theme.primary
