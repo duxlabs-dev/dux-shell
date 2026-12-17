@@ -71,7 +71,6 @@ Singleton {
     }
     readonly property bool frameCompositorLayoutReady: (!isNiri || NiriService.frameLayoutReady) && (!isHyprland || HyprlandService.frameLayoutReady)
     readonly property bool useHyprlandFocusGrab: isHyprland && Quickshell.env("DMS_HYPRLAND_EXCLUSIVE_FOCUS") !== "1"
-    readonly property bool usesOnDemandKeyboardFocus: isUmbriel
 
     readonly property string hyprlandSignature: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
     readonly property string niriSocket: Quickshell.env("NIRI_SOCKET")
@@ -1431,15 +1430,6 @@ Singleton {
             if (!NiriService.inOverview || NiriService.lastFocusedWindowId === null)
                 return null;
             return toplevels.find(t => t.niriWindowId === NiriService.lastFocusedWindowId) ?? null;
-        case "umbriel":
-            if (!UmbrielService.overviewOpen)
-                return null;
-            {
-                const workspace = UmbrielService.workspaces.find(ws => ws.focused === true);
-                const focusedId = workspace?.focused_window ?? "";
-                const window = WindowModel.umbrielFocusedWindow(UmbrielService.windows, focusedId);
-                return window ? WindowModel.umbrielToplevelFor(window, toplevels) : null;
-            }
         default:
             return null;
         }
@@ -2241,7 +2231,7 @@ Singleton {
             NiriService.toggleOverview();
             return;
         case "umbriel":
-            UmbrielService.sendAction("overview-toggle");
+            UmbrielService.action("overview-toggle");
             return;
         case "mango":
             if (MangoService.getOutputState(screenName))

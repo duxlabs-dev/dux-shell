@@ -34,12 +34,7 @@ Item {
             _publishConnectedChromeState(false);
     }
     readonly property Item maskItem: dragPassthrough ? null : ((shouldBeVisible && backgroundInteractive) ? backgroundDismissalMask : contentMaskRect)
-    KeyboardFocusState {
-        id: keyboardFocusState
-        active: !root.dragPassthrough && root.shouldBeVisible && (root._keyboardReady || !root.connected)
-        customFocus: root.customKeyboardFocus
-    }
-    readonly property int surfaceKeyboardFocus: keyboardFocusState.focus
+    readonly property int surfaceKeyboardFocus: dragPassthrough ? WlrKeyboardFocus.None : KeyboardFocus.keyboardFocus(shouldBeVisible && (_keyboardReady || !connected), customKeyboardFocus)
     readonly property var blurRegion: dragPassthrough ? null : (chromeLoader.item?.blur?.effectiveRegion ?? null)
     // The frame blurs what it owns from below; this window's own blur does not show above the frame.
     readonly property bool frameBlursSide: frameOwnsConnectedChrome && !joinsBar

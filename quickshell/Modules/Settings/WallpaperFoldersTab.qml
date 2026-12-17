@@ -970,9 +970,9 @@ Item {
 
                 SettingsToggleRow {
                     tab: "wallpaper"
-                    tags: ["blur", "overview", "niri", "umbriel"]
+                    tags: ["blur", "overview", "niri"]
                     settingKey: "blurWallpaperOnOverview"
-                    visible: CompositorService.supportsNativeOverview
+                    visible: CompositorService.isNiri
                     text: I18n.tr("Blur on overview")
                     checked: SettingsData.blurWallpaperOnOverview
                     onToggled: checked => SettingsData.set("blurWallpaperOnOverview", checked)
