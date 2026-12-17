@@ -107,6 +107,18 @@ RegistryBrowserWindow {
         }
     ]
 
+    readonly property var appFilterOptions: {
+        const options = [];
+        for (const plugin of allPlugins) {
+            if (plugin.app && !options.some(option => option.value === plugin.app.id))
+                options.push({
+                    "label": plugin.app.name,
+                    "value": plugin.app.id
+                });
+        }
+        return options;
+    }
+
     readonly property var sortChipOptions: [
         {
             id: "hideInstalled",
@@ -792,6 +804,10 @@ RegistryBrowserWindow {
         });
     }
 
+    function appName(pluginId) {
+        return allPlugins.find(p => p.id === pluginId)?.app?.name ?? "";
+    }
+
     function installPlugin(pluginId, pluginName, enableAfterInstall) {
         if (PluginService.installingPlugins[pluginId])
             return;
@@ -803,9 +819,12 @@ RegistryBrowserWindow {
                 return;
             operationPending = false;
             operationFailed = !success;
-            operationMessage = success ? I18n.tr("Installed: %1", "installation success").arg(pluginName) : error;
-            if (!success)
+            if (!success) {
+                operationMessage = error;
                 return;
+            }
+            const app = root.appName(pluginId);
+            operationMessage = app ? I18n.tr("Installed: %1. Turn it on in %2 under Settings, Plugins.", "installation success for a plugin of another Dux app, %2 is the app name").arg(pluginName).arg(app) : I18n.tr("Installed: %1", "installation success").arg(pluginName);
             pendingRevealPluginId = pluginId;
             searchQuery = "";
             typeFilters = [];
@@ -855,7 +874,7 @@ RegistryBrowserWindow {
             lines.push(plugin.repo);
         if (!plugin.firstParty)
             lines.push(thirdPartyWarning());
-        lines.push(I18n.tr("Plugin is disabled - enable in Plugins settings to use"));
+        lines.push(plugin.app ? I18n.tr("Installs into %1. Turn it on there under Settings, Plugins.", "plugin installation confirmation, note for a plugin of another Dux app, %1 is the app name").arg(plugin.app.name) : I18n.tr("Plugin is disabled - enable in Plugins settings to use"));
         installConfirm.showWithOptions({
             "title": I18n.tr("Install Plugin", "plugin installation dialog title"),
             "message": lines.join("\n\n"),
@@ -1032,7 +1051,7 @@ RegistryBrowserWindow {
             }
             DFilterChips {
                 width: parent.width
-                model: root.typeFilterOptions
+                model: root.typeFilterOptions.concat(root.appFilterOptions)
                 multiSelect: true
                 selectedValues: root.typeFilters
                 onSelectionToggled: (index, selected) => {

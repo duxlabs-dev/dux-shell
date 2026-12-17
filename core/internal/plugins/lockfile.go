@@ -22,8 +22,10 @@ var gitCommitPattern = lazyregexp.New(`^[0-9a-fA-F]{40}$`)
 var scpLikeRepoPattern = lazyregexp.New(`^[^@:/\s]+@[^@:/\s]+:\S+$`)
 
 type PluginLockfile struct {
-	LockfileVersion int                     `json:"lockfileVersion"`
-	Plugins         map[string]LockedPlugin `json:"plugins"`
+	LockfileVersion int `json:"lockfileVersion"`
+	// App is set on the lock of another app's plugin folder, never on the shell's.
+	App     string                  `json:"app,omitempty"`
+	Plugins map[string]LockedPlugin `json:"plugins"`
 }
 
 type LockedPlugin struct {
@@ -192,6 +194,7 @@ func (lock *PluginLockfile) SetRepositoryCommit(repo, commit string) {
 
 func (lock PluginLockfile) Clone() PluginLockfile {
 	cloned := NewPluginLockfile()
+	cloned.App = lock.App
 	maps.Copy(cloned.Plugins, lock.Plugins)
 	return cloned
 }
