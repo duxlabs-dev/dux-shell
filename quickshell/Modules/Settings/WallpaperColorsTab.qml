@@ -158,17 +158,6 @@ Column {
         (layoutBrowserLoader.item as FileBrowserModal)?.open();
     }
 
-    function confirmRemoveProfile(id, label) {
-        profileConfirm.showWithOptions({
-            "title": I18n.tr("Delete"),
-            "message": I18n.tr("Delete wallpaper '%1'?", "material wallpaper delete confirmation").arg(label),
-            "confirmText": I18n.tr("Delete"),
-            "cancelText": I18n.tr("Cancel"),
-            "danger": true,
-            "onConfirm": () => SessionData.removeMaterialWallpaperProfile(id)
-        });
-    }
-
     SettingsDeferred {
         SettingsCard {
             tab: "wallpaper"
@@ -262,52 +251,34 @@ Column {
             settingKey: "materialPresets"
 
             SettingsRow {
+                paddingH: SettingsMetrics.heroPadding
                 body: Item {
                     id: stripLine
                     readonly property real gap: Theme.spacingS
-                    readonly property int cells: Math.max(3, Math.min(SettingsMetrics.wallpaperStripColumns + 1, Math.floor(width / SettingsMetrics.wallpaperStripTileMinWidth)))
+                    readonly property int cells: SettingsMetrics.wallpaperCarouselItems
                     readonly property real tileWidth: (width - gap * (cells - 1)) / cells
 
                     width: parent.width
-                    height: stripScroller.height
+                    height: carousel.height
 
-                    DFlickable {
-                        id: stripScroller
-                        anchors.left: parent.left
+                    MaterialWallpaperCarousel {
+                        id: carousel
                         width: parent.width - stripLine.tileWidth - stripLine.gap
-                        height: presets.height + (contentWidth > width ? Theme.spacingM : 0)
-                        horizontal: true
-                        clip: true
-                        contentWidth: presets.width
-                        contentHeight: presets.height
-
-                        MaterialWallpaperPresets {
-                            id: presets
-                            strip: true
-                            stripColumns: stripLine.cells - 1
-                            spacing: stripLine.gap
-                            viewWidth: stripScroller.width
-                            preset: root.materialWallpaper ? root.materialPreset : ""
-                            seed: root.materialEntry.seed
-                            aspectRatio: root.displayAspectRatio
-                            onSelected: preset => SessionData.setMaterialWallpaperPreset(root.materialTarget, preset)
-                            onRemoveRequested: (preset, label) => root.confirmRemoveProfile(preset, label)
-                            onImportRequested: root.openLayoutBrowser()
-                            onRestoreRequested: SessionData.restoreMaterialWallpaperProfiles()
-                            onTileFocused: (x, width) => {
-                                if (x < stripScroller.contentX)
-                                    stripScroller.contentX = x;
-                                else if (x + width > stripScroller.contentX + stripScroller.width)
-                                    stripScroller.contentX = x + width - stripScroller.width;
-                            }
-                        }
+                        preferredItemWidth: stripLine.tileWidth
+                        spacing: stripLine.gap
+                        preset: root.materialWallpaper ? root.materialPreset : ""
+                        seed: root.materialEntry.seed
+                        aspectRatio: root.displayAspectRatio
+                        onSelected: preset => SessionData.setMaterialWallpaperPreset(root.materialTarget, preset)
+                        onImportRequested: root.openLayoutBrowser()
+                        onRestoreRequested: SessionData.restoreMaterialWallpaperProfiles()
                     }
 
                     SettingsActionTile {
                         anchors.right: parent.right
                         width: stripLine.tileWidth
-                        height: presets.tileHeight
-                        radius: presets.tileRadius
+                        height: carousel.height
+                        radius: carousel.itemRadius
                         iconName: "brush"
                         iconColor: Theme.surfaceText
                         text: I18n.tr("Create")

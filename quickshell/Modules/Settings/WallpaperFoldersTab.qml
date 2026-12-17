@@ -466,10 +466,8 @@ Item {
                         seed: root.materialEntry.seed
                         aspectRatio: root.displayAspectRatio
                         light: root.editingLight
-                        showImport: false
                         onSelected: preset => SessionData.setMaterialWallpaperPreset(root.editTarget, preset)
                         onRemoveRequested: (preset, label) => root.confirmRemoveProfile(preset, label)
-                        onImportRequested: root.openLayoutBrowser()
                     }
                 }
             }
