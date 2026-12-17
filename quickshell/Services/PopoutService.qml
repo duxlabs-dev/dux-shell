@@ -830,6 +830,17 @@ Singleton {
         return toggle ? dankIslandRouter.toggleLauncher(query, mode, shared.screen, shared.barId) : dankIslandRouter.openLauncher(query, mode, shared.screen, shared.barId);
     }
 
+    // Keybinds and IPC answer before DMSShell registers the loader at startup, so the request waits for it.
+    function _loadDankLauncherV2() {
+        if (dankLauncherV2ModalLoader)
+            dankLauncherV2ModalLoader.active = true;
+    }
+
+    onDankLauncherV2ModalLoaderChanged: {
+        if (_dankLauncherV2WantsOpen || _dankLauncherV2WantsToggle)
+            _loadDankLauncherV2();
+    }
+
     function openDankLauncherV2(triggerUsesOverlayLayer, edgeHoverManaged) {
         if (_routeSharedLauncher("", "", false))
             return;
@@ -837,10 +848,10 @@ Singleton {
         _setDankLauncherV2EdgeHoverManaged(edgeHoverManaged);
         if (dankLauncherV2Modal) {
             dankLauncherV2Modal.show();
-        } else if (dankLauncherV2ModalLoader) {
+        } else {
             _dankLauncherV2WantsOpen = true;
             _dankLauncherV2WantsToggle = false;
-            dankLauncherV2ModalLoader.active = true;
+            _loadDankLauncherV2();
         }
     }
 
@@ -850,11 +861,11 @@ Singleton {
         _setDankLauncherV2TriggerUsesOverlayLayer(triggerUsesOverlayLayer);
         if (dankLauncherV2Modal) {
             dankLauncherV2Modal.showWithQuery(query);
-        } else if (dankLauncherV2ModalLoader) {
+        } else {
             _dankLauncherV2PendingQuery = query;
             _dankLauncherV2WantsOpen = true;
             _dankLauncherV2WantsToggle = false;
-            dankLauncherV2ModalLoader.active = true;
+            _loadDankLauncherV2();
         }
     }
 
@@ -864,15 +875,19 @@ Singleton {
         _setDankLauncherV2TriggerUsesOverlayLayer(triggerUsesOverlayLayer);
         if (dankLauncherV2Modal) {
             dankLauncherV2Modal.showWithMode(mode);
-        } else if (dankLauncherV2ModalLoader) {
+        } else {
             _dankLauncherV2PendingMode = mode;
             _dankLauncherV2WantsOpen = true;
             _dankLauncherV2WantsToggle = false;
-            dankLauncherV2ModalLoader.active = true;
+            _loadDankLauncherV2();
         }
     }
 
     function closeDankLauncherV2() {
+        _dankLauncherV2WantsOpen = false;
+        _dankLauncherV2WantsToggle = false;
+        _dankLauncherV2PendingQuery = "";
+        _dankLauncherV2PendingMode = "";
         closeIslandActivity("launcher");
         dankLauncherV2Modal?.hide();
     }
@@ -890,10 +905,10 @@ Singleton {
         _setDankLauncherV2TriggerUsesOverlayLayer(triggerUsesOverlayLayer);
         if (dankLauncherV2Modal) {
             dankLauncherV2Modal.toggle();
-        } else if (dankLauncherV2ModalLoader) {
+        } else {
             _dankLauncherV2WantsToggle = true;
             _dankLauncherV2WantsOpen = false;
-            dankLauncherV2ModalLoader.active = true;
+            _loadDankLauncherV2();
         }
     }
 
@@ -903,11 +918,11 @@ Singleton {
         _setDankLauncherV2TriggerUsesOverlayLayer(triggerUsesOverlayLayer);
         if (dankLauncherV2Modal) {
             dankLauncherV2Modal.toggleWithMode(mode);
-        } else if (dankLauncherV2ModalLoader) {
+        } else {
             _dankLauncherV2PendingMode = mode;
             _dankLauncherV2WantsToggle = true;
             _dankLauncherV2WantsOpen = false;
-            dankLauncherV2ModalLoader.active = true;
+            _loadDankLauncherV2();
         }
     }
 
@@ -917,11 +932,11 @@ Singleton {
         _setDankLauncherV2TriggerUsesOverlayLayer(triggerUsesOverlayLayer);
         if (dankLauncherV2Modal) {
             dankLauncherV2Modal.toggleWithQuery(query);
-        } else if (dankLauncherV2ModalLoader) {
+        } else {
             _dankLauncherV2PendingQuery = query;
             _dankLauncherV2WantsOpen = true;
             _dankLauncherV2WantsToggle = false;
-            dankLauncherV2ModalLoader.active = true;
+            _loadDankLauncherV2();
         }
     }
 
