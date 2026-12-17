@@ -179,7 +179,12 @@ Item {
     readonly property bool scrollEnabled: root.barConfig?.scrollEnabled ?? true
     readonly property bool scrollEmptyStrip: root.setting("islandScrollEmptyStrip")
     property bool keyboardReclaiming: false
-    readonly property int keyboardFocusPolicy: root.keyboardReclaiming && controller.keyboardDismissRequested ? WlrKeyboardFocus.Exclusive : KeyboardFocus.keyboardFocus(controller.keyboardDismissRequested && !controller.keyboardYielded, null)
+    KeyboardFocusState {
+        id: keyboardFocusState
+        active: controller.keyboardDismissRequested && !controller.keyboardYielded
+        windowItem: root.hostWindow?.contentItem ?? null
+    }
+    readonly property int keyboardFocusPolicy: root.keyboardReclaiming && controller.keyboardDismissRequested ? WlrKeyboardFocus.Exclusive : keyboardFocusState.focus
     readonly property bool wantsFocusGrab: KeyboardFocus.wantsGrab(controller.keyboardDismissRequested && !controller.keyboardYielded, null)
     readonly property var transientFocusWindows: islandTransientSurfaces.focusWindows
     property var dismissWindow: null
