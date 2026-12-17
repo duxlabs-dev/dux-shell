@@ -27,6 +27,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipboard"
 	"github.com/duxlabs-dev/dux-shell/core/internal/config"
 	"github.com/duxlabs-dev/dux-shell/core/internal/distros"
+	"github.com/duxlabs-dev/dux-shell/core/internal/keybinds/providers"
 	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/mangoconf"
 	"github.com/duxlabs-dev/dux-shell/core/internal/matugen"
@@ -240,6 +241,7 @@ func runDoctor(cmd *cobra.Command, args []string) {
 		checkSettingsPortal(),
 		checkSecretService(),
 		checkNiriGlobalShortcuts(),
+		checkHyprlandGlobalShortcuts(),
 		checkEnvironmentVars(),
 		checkFonts(),
 	)
@@ -2088,6 +2090,42 @@ func checkNiriGlobalShortcuts() []checkResult {
 		return []checkResult{{catServices, name, statusInfo, "Provided by gnome-control-center", "DMS is not serving shortcut prompts; start the DMS shell to use its dialogs.", url}}
 	}
 	return warn("No shortcuts provider", "Start the DMS shell, which provides it, or install gnome-control-center.")
+}
+
+// Hyprland global shortcuts are registered through xdg-desktop-portal-hyprland and need DMS's binds file in the Hyprland config.
+func checkHyprlandGlobalShortcuts() []checkResult {
+	if os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "" {
+		return nil
+	}
+	conn, err := dbus.SessionBus()
+	if err != nil {
+		return nil
+	}
+	const name, portal = "Global shortcuts", "org.freedesktop.impl.portal.desktop.hyprland"
+	url := doctorDocsURL + "#services"
+	warn := func(message, hint string) []checkResult {
+		return []checkResult{{catServices, name, statusWarn, message, hint, url}}
+	}
+
+	var activatable []string
+	if err := conn.BusObject().Call("org.freedesktop.DBus.ListActivatableNames", 0).Store(&activatable); err != nil {
+		return nil
+	}
+	var owned bool
+	if err := conn.BusObject().Call("org.freedesktop.DBus.NameHasOwner", 0, portal).Store(&owned); err != nil {
+		return nil
+	}
+	if !owned && !slices.Contains(activatable, portal) {
+		return warn("xdg-desktop-portal-hyprland not found", "Apps cannot register global shortcuts. Install xdg-desktop-portal-hyprland.")
+	}
+	binds := providers.NewHyprlandProvider("")
+	if !binds.CanWriteBinds() {
+		return warn("Hyprland config is not hyprland.lua", "Apps cannot register global shortcuts, since the chosen keys can only be saved in a Lua config.")
+	}
+	if !binds.HasDMSBindsIncluded() {
+		return warn("DMS binds not included in hyprland.lua", "Chosen shortcut keys are saved in the DMS binds and do nothing until hyprland.lua includes them.")
+	}
+	return []checkResult{{catServices, name, statusOK, "Provided by xdg-desktop-portal-hyprland", "", url}}
 }
 
 func sessionNameOwner(conn *dbus.Conn, bus string) string {
