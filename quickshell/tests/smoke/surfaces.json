@@ -21,7 +21,7 @@
   {"id": "workspace-rename", "mark": "workspaceRenameModal", "open": "workspace-rename open", "expect": "focus,esc"},
   {"id": "notepad", "mark": "dms:slideout", "open": "notepad open", "expect": "focus,esc", "close": "notepad close", "known": {"*@mango": "the slideout asks for on-demand keyboard focus, which mango never gives, not even on a click"}},
   {"id": "power-menu-popout", "mark": "dms:power-menu", "open": "widget toggle powerMenuButton", "settings": {"barConfigs": [{"id": "default", "enabled": true, "screenPreferences": ["all"], "rightWidgets": ["colorPicker", "vpn", "layout", "powerMenuButton"]}]}},
-  {"id": "vpn", "mark": "dms:vpn", "open": "widget toggle vpn", "settings": {"barConfigs": [{"id": "default", "enabled": true, "screenPreferences": ["all"], "rightWidgets": ["colorPicker", "vpn", "layout", "powerMenuButton"]}]}, "known": {"focus": "nothing takes item focus", "esc": "nothing takes item focus, so Esc reaches no handler"}},
+  {"id": "vpn", "mark": "dms:vpn", "open": "widget toggle vpn", "settings": {"barConfigs": [{"id": "default", "enabled": true, "screenPreferences": ["all"], "rightWidgets": ["colorPicker", "vpn", "layout", "powerMenuButton"]}]}},
   {"id": "color-picker-popout", "mark": "dms:color-picker", "open": "widget toggle colorPicker", "settings": {"barConfigs": [{"id": "default", "enabled": true, "screenPreferences": ["all"], "rightWidgets": ["colorPicker", "vpn", "layout", "powerMenuButton"]}]}},
   {"id": "layout", "mark": "dms:layout", "open": "widget toggle layout", "on": "mango", "settings": {"barConfigs": [{"id": "default", "enabled": true, "screenPreferences": ["all"], "rightWidgets": ["colorPicker", "vpn", "layout", "powerMenuButton"]}]}}
 ]
