@@ -31,9 +31,12 @@ var ErrDispatcherStopped = errors.New("wayland dispatcher stopped")
 type SharedContext struct {
 	display    *wlclient.Display
 	stopChan   chan struct{}
+	stopOnce   sync.Once
 	fatalError chan error
 	cmdQueue   chan func()
 	exited     chan struct{}
+	wakeMu     sync.RWMutex
+	wakeClosed bool
 	wakeR      int
 	wakeW      int
 	wg         sync.WaitGroup
@@ -84,6 +87,9 @@ func (sc *SharedContext) Display() *wlclient.Display {
 }
 
 func (sc *SharedContext) Post(fn func()) {
+	if sc.stopping() {
+		return
+	}
 	select {
 	case sc.cmdQueue <- fn:
 		sc.wake()
@@ -92,13 +98,19 @@ func (sc *SharedContext) Post(fn func()) {
 }
 
 // PostAndWait runs fn on the dispatcher and returns its error. Unlike Post it
-// never drops fn. It returns ErrDispatcherStopped once the dispatcher has
-// exited. Calling it from the dispatcher deadlocks.
+// never drops fn. It returns ErrDispatcherStopped once the dispatcher is
+// stopping or has exited. Calling it from the dispatcher deadlocks.
 func (sc *SharedContext) PostAndWait(fn func() error) error {
+	if sc.stopping() {
+		return ErrDispatcherStopped
+	}
+
 	done := make(chan error, 1)
 	select {
 	case sc.cmdQueue <- func() { done <- fn() }:
 		sc.wake()
+	case <-sc.stopChan:
+		return ErrDispatcherStopped
 	case <-sc.exited:
 		return ErrDispatcherStopped
 	}
@@ -116,7 +128,23 @@ func (sc *SharedContext) PostAndWait(fn func() error) error {
 	}
 }
 
+func (sc *SharedContext) stopping() bool {
+	select {
+	case <-sc.stopChan:
+		return true
+	case <-sc.exited:
+		return true
+	default:
+		return false
+	}
+}
+
 func (sc *SharedContext) wake() {
+	sc.wakeMu.RLock()
+	defer sc.wakeMu.RUnlock()
+	if sc.wakeClosed {
+		return
+	}
 	if _, err := unix.Write(sc.wakeW, []byte{1}); err != nil && err != unix.EAGAIN {
 		log.Errorf("wake pipe write error: %v", err)
 	}
@@ -149,13 +177,13 @@ func (sc *SharedContext) eventDispatcher() {
 	const maxConsecutiveErrors = 20
 
 	for {
-		sc.drainCmdQueue()
-
 		select {
 		case <-sc.stopChan:
 			return
 		default:
 		}
+
+		sc.drainCmdQueue()
 
 		_, err := unix.Poll(pollFds, -1)
 		switch {
@@ -178,7 +206,7 @@ func (sc *SharedContext) eventDispatcher() {
 			continue
 		}
 
-		if err := ctx.Dispatch(); err != nil && !os.IsTimeout(err) {
+		if err := ctx.Dispatch(); err != nil && !errors.Is(err, os.ErrDeadlineExceeded) {
 			consecutiveErrors++
 			log.Warnf("Wayland connection error (%d/%d): %v", consecutiveErrors, maxConsecutiveErrors, err)
 
@@ -188,7 +216,11 @@ func (sc *SharedContext) eventDispatcher() {
 				return
 			}
 
-			time.Sleep(100 * time.Millisecond * time.Duration(consecutiveErrors))
+			select {
+			case <-sc.stopChan:
+				return
+			case <-time.After(100 * time.Millisecond * time.Duration(consecutiveErrors)):
+			}
 			continue
 		}
 
@@ -214,15 +246,33 @@ func (sc *SharedContext) drainCmdQueue() {
 	}
 }
 
-func (sc *SharedContext) Close() {
-	close(sc.stopChan)
-	if _, err := unix.Write(sc.wakeW, []byte{1}); err != nil && err != unix.EAGAIN {
-		log.Errorf("wake pipe write error on close: %v", err)
-	}
+// Stop interrupts a blocked read and ends the dispatcher, but leaves the connection open.
+func (sc *SharedContext) Stop() {
+	sc.stopOnce.Do(func() {
+		close(sc.stopChan)
+		sc.wake()
+		if sc.display == nil {
+			return
+		}
+		if err := sc.display.Context().SetReadDeadline(time.Now()); err != nil {
+			log.Warnf("failed to interrupt wayland read: %v", err)
+		}
+	})
 	sc.wg.Wait()
+}
 
+func (sc *SharedContext) Close() {
+	sc.Stop()
+
+	sc.wakeMu.Lock()
+	if sc.wakeClosed {
+		sc.wakeMu.Unlock()
+		return
+	}
+	sc.wakeClosed = true
 	unix.Close(sc.wakeR)
 	unix.Close(sc.wakeW)
+	sc.wakeMu.Unlock()
 
 	if sc.display == nil {
 		return

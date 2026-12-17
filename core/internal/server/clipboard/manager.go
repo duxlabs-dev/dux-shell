@@ -120,7 +120,8 @@ func NewManager(wlCtx wlcontext.WaylandContext, config Config) (*Manager, error)
 			return nil
 		})
 		if err != nil {
-			log.Errorf("Failed to enable clipboard tracking: %v", err)
+			m.Close()
+			return nil, fmt.Errorf("failed to enable clipboard tracking: %w", err)
 		}
 	}
 

@@ -288,6 +288,10 @@ func (m *Manager) setupRegistry() error {
 func (m *Manager) setupOutputControls(outputs []*wlclient.Output, manager *wlr_gamma_control.ZwlrGammaControlManagerV1) error {
 	for _, output := range outputs {
 		control, err := m.newGammaControl(manager, output)
+		if isConnectionDeadErr(err) {
+			m.markConnectionDead(err)
+			return err
+		}
 		if err != nil {
 			continue
 		}
@@ -300,7 +304,7 @@ func (m *Manager) setupOutputControls(outputs []*wlclient.Output, manager *wlr_g
 
 // newGammaControl creates the control and attaches its handlers on the
 // dispatcher. The compositor can send events right away, and the dispatcher
-// drops events that have no handler.
+// drops events that have no handler. Never call it from a Wayland handler.
 func (m *Manager) newGammaControl(manager *wlr_gamma_control.ZwlrGammaControlManagerV1, output *wlclient.Output) (*wlr_gamma_control.ZwlrGammaControlV1, error) {
 	var control *wlr_gamma_control.ZwlrGammaControlV1
 	err := m.wlCtx.PostAndWait(func() error {
@@ -348,7 +352,11 @@ func (m *Manager) setupControlHandlers(outputID uint32, control *wlr_gamma_contr
 	control.SetGammaSizeHandler(func(e wlr_gamma_control.ZwlrGammaControlV1GammaSizeEvent) {
 		size := e.Size
 		m.post(func() {
-			if out, ok := m.outputs.Load(outputID); ok {
+			out, ok := m.outputs.Load(outputID)
+			if ok && out.gammaControl != any(control) {
+				return
+			}
+			if ok {
 				out.rampSize = size
 				out.failed = false
 				out.retryCount = 0
@@ -366,11 +374,11 @@ func (m *Manager) setupControlHandlers(outputID uint32, control *wlr_gamma_contr
 	control.SetFailedHandler(func(_ wlr_gamma_control.ZwlrGammaControlV1FailedEvent) {
 		m.post(func() {
 			out, ok := m.outputs.Load(outputID)
-			if !ok {
+			if !ok || out.gammaControl != any(control) {
 				return
 			}
-			if ctrl, ok := out.gammaControl.(*wlr_gamma_control.ZwlrGammaControlV1); ok && ctrl != nil && !ctrl.IsZombie() {
-				ctrl.Destroy()
+			if !control.IsZombie() {
+				control.Destroy()
 			}
 			out.gammaControl = nil
 			out.markFailed(time.Now())
@@ -526,6 +534,8 @@ func isConnectionDeadErr(err error) bool {
 	case errors.Is(err, syscall.EBADF):
 		return true
 	case errors.Is(err, io.EOF):
+		return true
+	case errors.Is(err, wlcontext.ErrDispatcherStopped):
 		return true
 	}
 	return false
