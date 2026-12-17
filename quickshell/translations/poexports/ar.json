@@ -6,10 +6,10 @@
     "%1 %2": "%1 %2"
   },
   "%1 (%2 %3)": {
-    "%1 (%2 %3)": ""
+    "%1 (%2 %3)": "%1 (%2 %3)"
   },
   "%1 (%2)": {
-    "%1 (%2)": ""
+    "%1 (%2)": "%1 (%2)"
   },
   "%1 (+%2 more)": {
     "%1 (+%2 more)": "%1 (+%2 المزيد)"
@@ -69,16 +69,13 @@
     "%1 breaking": "%1 كسر"
   },
   "%1 can use these shortcuts from any window. Change them later in Settings.": {
-    "%1 can use these shortcuts from any window. Change them later in Settings.": ""
+    "%1 can use these shortcuts from any window. Change them later in Settings.": "يمكن لـ %1 استخدام هذه الاختصارات من أي نافذة. يمكنك تغييرها لاحقًا في الإعدادات."
   },
   "%1 character": {
     "%1 character": "%1 حرف"
   },
   "%1 characters": {
     "%1 characters": "%1 احرف"
-  },
-  "%1 checks this config each time you save. Select a problem to go to it.": {
-    "%1 checks this config each time you save. Select a problem to go to it.": ""
   },
   "%1 class": {
     "%1 class": "فئة %1"
@@ -123,7 +120,7 @@
     "%1 fixes": "%1 إصلاحات"
   },
   "%1 found problems in its config.": {
-    "%1 found problems in its config.": ""
+    "%1 found problems in its config.": "وجد %1 مشاكل في تكوينه."
   },
   "%1 h %2 m left": {
     "%1 h %2 m left": "متبقي %1 ساعة %2 دقيقة"
@@ -141,28 +138,28 @@
     "%1 hours": "%1 ساعات"
   },
   "%1 interface": {
-    "%1 interface": ""
+    "%1 interface": "واجهة %1"
   },
   "%1 interfaces": {
-    "%1 interfaces": ""
+    "%1 interfaces": "واجهات %1"
   },
   "%1 is %2 and may use a lot of memory.": {
     "%1 is %2 and may use a lot of memory.": "%1 هو %2 وقد يستهلك الكثير من الذاكرة."
   },
   "%1 is active": {
-    "%1 is active": ""
+    "%1 is active": "%1 نشط"
   },
   "%1 is already installed. Replace it?": {
-    "%1 is already installed. Replace it?": ""
+    "%1 is already installed. Replace it?": "%1 مثبت بالفعل. هل تريد استبداله؟"
   },
   "%1 is inactive": {
-    "%1 is inactive": ""
+    "%1 is inactive": "%1 غير نشط"
   },
   "%1 is not installed, so the config cannot be checked": {
-    "%1 is not installed, so the config cannot be checked": ""
+    "%1 is not installed, so the config cannot be checked": "%1 غير مثبت، لذا لا يمكن التحقق من التكوين"
   },
   "%1 is not installed. Install the package to manage the greeter.": {
-    "%1 is not installed. Install the package to manage the greeter.": "%1 غير مثبت. قم بتثبيت الحزمة لإدارة شاشة الترحيب."
+    "%1 is not installed. Install the package to manage the greeter.": "%1 غير مثبت. قم بتثبيت البرنامج لإدارة شاشة الترحيب."
   },
   "%1 is now included in config": {
     "%1 is now included in config": "تم تضمين %1 في الإعدادات الآن"
@@ -171,7 +168,7 @@
     "%1 is running and will create duplicate Bluetooth players. Disable it with: %2": "%1 قيد التشغيل وسيؤدي إلى إنشاء مشغلات بلوتوث مكررة. قم بتعطيله باستخدام: %2"
   },
   "%1 is still included": {
-    "%1 is still included": ""
+    "%1 is still included": "%1 لا يزال مشمولاً"
   },
   "%1 issue found": {
     "%1 issue found": "تم العثور على %1 مشكلة"
@@ -219,7 +216,7 @@
     "%1 not found": "%1 غير موجود"
   },
   "%1 not removed": {
-    "%1 not removed": ""
+    "%1 not removed": "لم تتم إزالة %1"
   },
   "%1 notifications": {
     "%1 notifications": "%1 إشعارات"
@@ -237,10 +234,10 @@
     "%1 other": "%1 أخرى"
   },
   "%1 package will be installed via %2.": {
-    "%1 package will be installed via %2.": "سيتم تثبيت الحزمة %1 عبر %2."
+    "%1 package will be installed via %2.": "سيتم تثبيت %1 عبر %2."
   },
   "%1 packages will be installed via %2.": {
-    "%1 packages will be installed via %2.": "سيتم تثبيت %1 حزمة عبر %2."
+    "%1 packages will be installed via %2.": "سيتم تثبيت %1 برامج عبر %2."
   },
   "%1 position": {
     "%1 position": "موضع %1"
@@ -252,7 +249,7 @@
     "%1 printers": "%1 طابعات"
   },
   "%1 problems": {
-    "%1 problems": ""
+    "%1 problems": "%1 مشكلة"
   },
   "%1 process": {
     "%1 process": "عملية %1"
@@ -261,7 +258,7 @@
     "%1 processes": "%1 عملية"
   },
   "%1 rejects this config": {
-    "%1 rejects this config": ""
+    "%1 rejects this config": "%1 يرفض هذا التكوين"
   },
   "%1 second": {
     "%1 second": "ثانية %1"
@@ -270,7 +267,7 @@
     "%1 seconds": "%1 ثوانٍ"
   },
   "%1 still uses it": {
-    "%1 still uses it": ""
+    "%1 still uses it": "%1 لا يزال يستخدمه"
   },
   "%1 tasks": {
     "%1 tasks": "%1 مهام"
@@ -297,7 +294,7 @@
     "%1 wallpapers  •  %2 / %3": "%1 خلفيات  •  %2 / %3"
   },
   "%1 weeks ago": {
-    "%1 weeks ago": ""
+    "%1 weeks ago": "قبل %1 أسابيع"
   },
   "%1 will be downloaded and installed via %2.": {
     "%1 will be downloaded and installed via %2.": "سيتم تنزيل %1 وتثبيته عبر %2."
@@ -315,7 +312,7 @@
     "%1 years": "%1 سنوات"
   },
   "%1, line %2": {
-    "%1, line %2": ""
+    "%1, line %2": "%1، السطر %2"
   },
   "%1: %2": {
     "%1: %2": "%1: %2"
@@ -351,7 +348,7 @@
     "+ %1 more": "+ %1 المزيد"
   },
   "+%1": {
-    "+%1": ""
+    "+%1": "+%1"
   },
   "+%1 conditions": {
     "+%1 conditions": "+%1 شرط"
@@ -366,7 +363,7 @@
     "1 notification": "إشعار واحد"
   },
   "1 problem": {
-    "1 problem": ""
+    "1 problem": "مشكلة واحدة"
   },
   "1 task": {
     "1 task": "مهمة واحدة"
@@ -375,7 +372,7 @@
     "10-bit color": "لون 10-بت"
   },
   "12-sided cookie": {
-    "12-sided cookie": ""
+    "12-sided cookie": "ملف تعريف ارتباط ذو 12 جانبًا"
   },
   "2.4 GHz": {
     "2.4 GHz": "2.4 GHz"
@@ -384,10 +381,10 @@
     "3rd party": "جهة خارجية"
   },
   "4-leaf clover": {
-    "4-leaf clover": ""
+    "4-leaf clover": "نفل رباعي الأوراق"
   },
   "4-sided cookie": {
-    "4-sided cookie": ""
+    "4-sided cookie": "ملف تعريف ارتباط ذو 4 جوانب"
   },
   "5 GHz": {
     "5 GHz": "5 GHz"
@@ -399,10 +396,10 @@
     "6 GHz": "6 GHz"
   },
   "7-sided cookie": {
-    "7-sided cookie": ""
+    "7-sided cookie": "ملف تعريف ارتباط ذو 7 جوانب"
   },
   "8-leaf clover": {
-    "8-leaf clover": ""
+    "8-leaf clover": "نفل بـ 8 أوراق"
   },
   "A custom seed color overrides this": {
     "A custom seed color overrides this": "لون البذرة المخصص يتجاوز هذا"
@@ -412,6 +409,9 @@
   },
   "A modern desktop shell for Wayland": {
     "A modern desktop shell for Wayland": "واجهة سطح مكتب حديثة لـ Wayland"
+  },
+  "A new window layout with tabs, navigation controls, and a status bar.": {
+    "A new window layout with tabs, navigation controls, and a status bar.": ""
   },
   "A newer dms binary is installed.": {
     "A newer dms binary is installed.": "تم تثبيت ملف ثنائي (binary) أحدث لـ dms."
@@ -468,7 +468,7 @@
     "Access to system controls and settings": "الوصول إلى عناصر التحكم في النظام والإعدادات"
   },
   "Accessibility": {
-    "Accessibility": ""
+    "Accessibility": "إمكانية الوصول"
   },
   "Accounts": {
     "Accounts": "الحسابات"
@@ -534,7 +534,7 @@
     "Activity sources": "مصادر النشاط"
   },
   "Ad-hoc": {
-    "Ad-hoc": ""
+    "Ad-hoc": "مخصص (Ad-hoc)"
   },
   "Adapters": {
     "Adapters": "المحولات"
@@ -546,7 +546,7 @@
     "Adaptive": "تكيفي"
   },
   "Adaptive lyrics width": {
-    "Adaptive lyrics width": ""
+    "Adaptive lyrics width": "عرض الكلمات التكيفي"
   },
   "Adaptive width": {
     "Adaptive width": "العرض التكيفي"
@@ -591,7 +591,7 @@
     "Add entry": "إضافة إدخال"
   },
   "Add folder": {
-    "Add folder": ""
+    "Add folder": "إضافة مجلد"
   },
   "Add input method": {
     "Add input method": "إضافة طريقة إدخال"
@@ -624,16 +624,16 @@
     "Add substitution": "إضافة استبدال"
   },
   "Add time zone": {
-    "Add time zone": ""
+    "Add time zone": "إضافة منطقة زمنية"
   },
   "Add to %1": {
-    "Add to %1": ""
+    "Add to %1": "إضافة إلى %1"
   },
   "Add to autostart": {
     "Add to autostart": "إضافة إلى التشغيل التلقائي"
   },
   "Add to folder": {
-    "Add to folder": ""
+    "Add to folder": "إضافة إلى المجلد"
   },
   "Add user": {
     "Add user": "إضافة مستخدم"
@@ -648,7 +648,7 @@
     "Add window rule": "إضافة قاعدة نافذة"
   },
   "Add zone": {
-    "Add zone": ""
+    "Add zone": "إضافة منطقة"
   },
   "Add, remove and configure dock items": {
     "Add, remove and configure dock items": "إضافة وإزالة وتكوين عناصر الشريط"
@@ -669,7 +669,7 @@
     "Adds concave curves where the bar meets the screen edge": "يضيف منحنيات مقعرة حيث يلتقي الشريط بحافة الشاشة"
   },
   "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": {
-    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": ""
+    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": "يضيف ألوان DMS إلى ملفات تعريف Zen و Material Fox ويقوم بتفعيل userChrome. أعد تشغيل المتصفح للتطبيق"
   },
   "Adds them to the %1 group so they can run %2": {
     "Adds them to the %1 group so they can run %2": "يضيفهم إلى المجموعة %1 حتى يتمكنوا من تشغيل %2"
@@ -720,7 +720,7 @@
     "Alerts": "تنبيهات"
   },
   "Alerts & suppression": {
-    "Alerts & suppression": ""
+    "Alerts & suppression": "التنبيهات والقمع"
   },
   "Alignment": {
     "Alignment": "المحاذاة"
@@ -741,16 +741,16 @@
     "All displays": "جميع الشاشات"
   },
   "All drives": {
-    "All drives": ""
+    "All drives": "جميع محركات الأقراص"
   },
   "All interfaces": {
-    "All interfaces": ""
+    "All interfaces": "جميع الواجهات"
   },
   "All plugins": {
     "All plugins": "جميع الملحقات"
   },
   "All screens": {
-    "All screens": ""
+    "All screens": "جميع الشاشات"
   },
   "All settings": {
     "All settings": "كل الإعدادات"
@@ -786,19 +786,19 @@
     "Allow incoming connections": "السماح بالاتصالات الواردة"
   },
   "Allow skipping": {
-    "Allow skipping": ""
+    "Allow skipping": "السماح بالتخطي"
   },
   "Allow snoozing": {
-    "Allow snoozing": ""
+    "Allow snoozing": "السماح بالغفوة"
   },
   "Allowed IPs": {
-    "Allowed IPs": ""
+    "Allowed IPs": "عناوين IP المسموح بها"
   },
   "Allowed cores": {
     "Allowed cores": "الأنوية المسموح بها"
   },
   "Already added": {
-    "Already added": ""
+    "Already added": "تمت الإضافة مسبقًا"
   },
   "Already on that session": {
     "Already on that session": "أنت بالفعل في تلك الجلسة"
@@ -807,7 +807,7 @@
     "Already upvoted, click again to remove": "تم التصويت بالفعل، اضغط مرة أخرى للإزالة"
   },
   "Also list zones no interface uses": {
-    "Also list zones no interface uses": ""
+    "Also list zones no interface uses": "أيضًا سرد المناطق التي لا تستخدمها أي واجهة"
   },
   "Also runs the templates in your %1": {
     "Also runs the templates in your %1": "يقوم أيضًا بتشغيل القوالب الموجودة في %1 الخاص بك"
@@ -882,7 +882,10 @@
     "Animations and motion": "الرسوم المتحركة والحركة"
   },
   "Annotate region captures": {
-    "Annotate region captures": ""
+    "Annotate region captures": "التعليق التوضيحي على لقطات المنطقة"
+  },
+  "Annotation": {
+    "Annotation": ""
   },
   "Anonymous": {
     "Anonymous": "مجهول"
@@ -918,13 +921,13 @@
     "App actions": "إجراءات التطبيق"
   },
   "App color": {
-    "App color": ""
+    "App color": "لون التطبيق"
   },
   "App customizations": {
     "App customizations": "تخصيصات التطبيق"
   },
   "App icon style": {
-    "App icon style": ""
+    "App icon style": "نمط أيقونة التطبيق"
   },
   "App launcher": {
     "App launcher": "مشغل التطبيقات"
@@ -969,10 +972,10 @@
     "Apply changes": "تطبيق التغييرات"
   },
   "Apply this to all incoming traffic that no rule matches?": {
-    "Apply this to all incoming traffic that no rule matches?": ""
+    "Apply this to all incoming traffic that no rule matches?": "هل تريد تطبيق هذا على كل حركة المرور الواردة التي لا تطابق أي قاعدة؟"
   },
   "Apply this to all outgoing traffic that no rule matches?": {
-    "Apply this to all outgoing traffic that no rule matches?": ""
+    "Apply this to all outgoing traffic that no rule matches?": "هل تريد تطبيق هذا على كل حركة المرور الصادرة التي لا تطابق أي قاعدة؟"
   },
   "Apply to": {
     "Apply to": "تطبيق على"
@@ -1008,7 +1011,7 @@
     "Apps that capture the keyboard can block it": "التطبيقات التي تلتقط لوحة المفاتيح يمكن أن تحجبها"
   },
   "Apps that register global shortcuts appear here.": {
-    "Apps that register global shortcuts appear here.": ""
+    "Apps that register global shortcuts appear here.": "التطبيقات التي تسجل اختصارات عالمية تظهر هنا."
   },
   "Apps with notification popups muted. Unmute or delete to remove.": {
     "Apps with notification popups muted. Unmute or delete to remove.": "التطبيقات ذات النوافذ المنبثقة للإشعارات المكتومة. قم بإلغاء الكتم أو الحذف لإزالتها."
@@ -1017,7 +1020,7 @@
     "Arc extender": "موسع القوس"
   },
   "Arch": {
-    "Arch": ""
+    "Arch": "قوس"
   },
   "Archive": {
     "Archive": "الأرشيف"
@@ -1032,7 +1035,7 @@
     "Arguments": "المعاملات"
   },
   "Arrange dock items": {
-    "Arrange dock items": ""
+    "Arrange dock items": "ترتيب عناصر الشريط (Dock)"
   },
   "Arrangement": {
     "Arrangement": "الترتيب"
@@ -1050,7 +1053,7 @@
     "Asleep": "نائم"
   },
   "At least one group must remain selected": {
-    "At least one group must remain selected": ""
+    "At least one group must remain selected": "يجب أن تبقى مجموعة واحدة محددة على الأقل"
   },
   "At least one output must remain enabled": {
     "At least one output must remain enabled": "يجب أن يظل مخرج واحد على الأقل ممكناً"
@@ -1068,7 +1071,7 @@
     "Audio": "الصوت"
   },
   "Audio & playback": {
-    "Audio & playback": ""
+    "Audio & playback": "الصوت والتشغيل"
   },
   "Audio Codec": {
     "Audio Codec": "برنامج ترميز الصوت"
@@ -1236,7 +1239,7 @@
     "Automatic placement": "وضع تلقائي"
   },
   "Automatic routes": {
-    "Automatic routes": ""
+    "Automatic routes": "المسارات التلقائية"
   },
   "Automatically enable while screen sharing": {
     "Automatically enable while screen sharing": "تمكين تلقائي أثناء مشاركة الشاشة"
@@ -1254,7 +1257,7 @@
     "Autostart entries will not run at login because %1 is not active.": "لن تعمل مدخلات البدء التلقائي عند تسجيل الدخول لأن %1 غير نشط."
   },
   "Autostart entries will run from the next login": {
-    "Autostart entries will run from the next login": ""
+    "Autostart entries will run from the next login": "ستعمل إدخالات التشغيل التلقائي من تسجيل الدخول التالي"
   },
   "Available": {
     "Available": "متاح"
@@ -1272,13 +1275,13 @@
     "Available networks": "الشبكات المتاحة"
   },
   "Available to all users": {
-    "Available to all users": ""
+    "Available to all users": "متاح لجميع المستخدمين"
   },
   "Avatar ring": {
     "Avatar ring": "حلقة الصورة الرمزية"
   },
   "Avoid open popouts": {
-    "Avoid open popouts": ""
+    "Avoid open popouts": "تجنب النوافذ المنبثقة المفتوحة"
   },
   "Backend": {
     "Backend": "النظام الخلفي"
@@ -1302,7 +1305,7 @@
     "Background color": "لون الخلفية"
   },
   "Background dim": {
-    "Background dim": ""
+    "Background dim": "تعتيم الخلفية"
   },
   "Background image": {
     "Background image": "صورة الخلفية"
@@ -1314,7 +1317,7 @@
     "Backlight device": "جهاز الإضاءة الخلفية"
   },
   "Balance": {
-    "Balance": ""
+    "Balance": "توازن"
   },
   "Balance power and performance": {
     "Balance power and performance": "موازنة الطاقة والأداء"
@@ -1392,10 +1395,10 @@
     "Bento style only": "نمط بينتو فقط"
   },
   "Best match": {
-    "Best match": ""
+    "Best match": "أفضل مطابقة"
   },
   "Bind keys to region, screen, window and scroll captures": {
-    "Bind keys to region, screen, window and scroll captures": ""
+    "Bind keys to region, screen, window and scroll captures": "ربط مفاتيح بلقطات المنطقة، الشاشة، النافذة، والتمرير"
   },
   "Bind the %1 IPC action in your compositor config.": {
     "Bind the %1 IPC action in your compositor config.": "قم بربط إجراء IPC %1 في إعدادات مدير النوافذ الخاص بك."
@@ -1425,7 +1428,7 @@
     "Block out": "حجب"
   },
   "Block out kind": {
-    "Block out kind": ""
+    "Block out kind": "نوع الحجب"
   },
   "Blocked": {
     "Blocked": "محظور"
@@ -1464,7 +1467,7 @@
     "Blur on overview": "تمويه عند النظرة العامة"
   },
   "Blur wallpaper on inactive monitors": {
-    "Blur wallpaper on inactive monitors": ""
+    "Blur wallpaper on inactive monitors": "تعتيم خلفية الشاشة على الشاشات غير النشطة"
   },
   "Blur, shadows, corners": {
     "Blur, shadows, corners": "تخبيش، ظلال، زوايا"
@@ -1533,28 +1536,28 @@
     "Bottom section": "القسم السفلي"
   },
   "Bounce": {
-    "Bounce": ""
+    "Bounce": "ارتداد"
   },
   "Brackets": {
-    "Brackets": ""
+    "Brackets": "أقواس"
   },
   "Break history and previews": {
-    "Break history and previews": ""
+    "Break history and previews": "سجل فترات الراحة والمعاينات"
   },
   "Break plan": {
-    "Break plan": ""
+    "Break plan": "خطة الراحة"
   },
   "Break plans and schedule": {
-    "Break plans and schedule": ""
+    "Break plans and schedule": "خطط وجدول فترات الراحة"
   },
   "Break reminder": {
-    "Break reminder": ""
+    "Break reminder": "تذكير الاستراحة"
   },
   "Break reminders": {
-    "Break reminders": ""
+    "Break reminders": "تذكيرات الراحة"
   },
   "Break schedule": {
-    "Break schedule": ""
+    "Break schedule": "جدول الراحة"
   },
   "Bright": {
     "Bright": "ساطع"
@@ -1569,7 +1572,7 @@
     "Brightness control not available": "التحكم في السطوع غير متاح"
   },
   "Brightness step": {
-    "Brightness step": ""
+    "Brightness step": "خطوة السطوع"
   },
   "Brightness style": {
     "Brightness style": "نمط السطوع"
@@ -1602,7 +1605,7 @@
     "Browser, terminal, file manager, media": "المتصفح، الطرفية، مدير الملفات، الوسائط"
   },
   "Browsers": {
-    "Browsers": ""
+    "Browsers": "المتصفحات"
   },
   "Built-in": {
     "Built-in": "مدمج"
@@ -1611,7 +1614,7 @@
     "Built-in apps": "تطبيقات مدمجة"
   },
   "Built-in display": {
-    "Built-in display": ""
+    "Built-in display": "شاشة مدمجة"
   },
   "Built-in plugins": {
     "Built-in plugins": "الملحقات المبنية"
@@ -1626,16 +1629,19 @@
     "Button color": "لون الزر"
   },
   "CA certificate": {
-    "CA certificate": ""
+    "CA certificate": "شهادة CA"
   },
   "CPU": {
     "CPU": "المعالج"
   },
   "CPU clock speed": {
-    "Clock": ""
+    "Clock": "ساعة"
   },
   "CPU time": {
     "CPU time": "وقت المعالج (CPU)"
+  },
+  "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": {
+    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": ""
   },
   "CPU, memory, network, and disk monitoring": {
     "CPU, memory, network, and disk monitoring": "مراقبة وحدة المعالجة المركزية، الذاكرة، الشبكة، والقرص"
@@ -1686,7 +1692,7 @@
     "Candidates per page": "المرشحون لكل صفحة"
   },
   "Cannot delete the active profile": {
-    "Cannot delete the active profile": ""
+    "Cannot delete the active profile": "لا يمكن حذف الملف الشخصي النشط"
   },
   "Cannot delete the only administrator": {
     "Cannot delete the only administrator": "لا يمكن حذف المسؤول الوحيد"
@@ -1722,16 +1728,16 @@
     "Caps lock": "قفل الأحرف الكبيرة"
   },
   "Capture": {
-    "Capture": ""
+    "Capture": "التقاط"
   },
   "Capture screen, window, or region": {
-    "Capture screen, window, or region": ""
+    "Capture screen, window, or region": "التقاط الشاشة أو النافذة أو المنطقة"
   },
   "Captures show whatever is underneath the window, which may be sensitive": {
-    "Captures show whatever is underneath the window, which may be sensitive": ""
+    "Captures show whatever is underneath the window, which may be sensitive": "تظهر اللقطات كل ما هو موجود تحت النافذة، والذي قد يكون حساسًا"
   },
   "Card": {
-    "Card": ""
+    "Card": "بطاقة"
   },
   "Card backgrounds": {
     "Card backgrounds": "خلفيات البطاقات"
@@ -1764,7 +1770,7 @@
     "Center dragged windows": "توسيط النوافذ المسحوبة"
   },
   "Center on pin": {
-    "Center on pin": ""
+    "Center on pin": "توسيط على الدبوس"
   },
   "Center section": {
     "Center section": "القسم الأوسط"
@@ -1782,46 +1788,46 @@
     "Change Volume": "تغيير مستوى الصوت"
   },
   "Change firewall default?": {
-    "Change firewall default?": ""
+    "Change firewall default?": "تغيير إعدادات جدار الحماية الافتراضية؟"
   },
   "Change shape": {
-    "Change shape": ""
+    "Change shape": "تغيير الشكل"
   },
   "Change where an activity sits, what it shows when collapsed and what a click opens": {
-    "Change where an activity sits, what it shows when collapsed and what a click opens": ""
+    "Change where an activity sits, what it shows when collapsed and what a click opens": "تغيير مكان النشاط، وما يظهره عند تصغيره، وما يفتحه النقر عليه"
   },
   "Changes display brightness": {
-    "Changes display brightness": ""
+    "Changes display brightness": "يغير سطوع الشاشة"
   },
   "Changes player volume": {
-    "Changes player volume": ""
+    "Changes player volume": "يغير مستوى صوت المشغل"
   },
   "Changes save to %1": {
     "Changes save to %1": "يتم حفظ التغييرات في %1"
   },
   "Changes song": {
-    "Changes song": ""
+    "Changes song": "يغير الأغنية"
   },
   "Changes volume": {
-    "Changes volume": ""
+    "Changes volume": "يغير مستوى الصوت"
   },
   "Changes volume and audio devices": {
     "Changes volume and audio devices": "يغير مستوى الصوت وأجهزة الصوت"
   },
   "Changes volume, or brightness over its icon": {
-    "Changes volume, or brightness over its icon": ""
+    "Changes volume, or brightness over its icon": "يغير مستوى الصوت أو السطوع عبر الأيقونة الخاصة به"
   },
   "Changes volume, or microphone and brightness over their icons": {
-    "Changes volume, or microphone and brightness over their icons": ""
+    "Changes volume, or microphone and brightness over their icons": "يغير مستوى الصوت أو الميكروفون والسطوع عبر الأيقونات الخاصة بهم"
   },
   "Changes volume, or microphone over its icon": {
-    "Changes volume, or microphone over its icon": ""
+    "Changes volume, or microphone over its icon": "يغير مستوى الصوت أو الميكروفون عبر الأيقونة الخاصة به"
   },
   "Changing these replaces the tablet section in your niri config": {
-    "Changing these replaces the tablet section in your niri config": ""
+    "Changing these replaces the tablet section in your niri config": "تغيير هذه القيم يستبدل قسم الجهاز اللوحي في إعدادات niri الخاصة بك"
   },
   "Changing this replaces the touch section in your niri config": {
-    "Changing this replaces the touch section in your niri config": ""
+    "Changing this replaces the touch section in your niri config": "تغيير هذا يستبدل قسم اللمس في تكوين niri الخاص بك"
   },
   "Channel": {
     "Channel": "القناة"
@@ -1848,7 +1854,7 @@
     "Charging": "جاري الشحن"
   },
   "Charging to %1": {
-    "Charging to %1": ""
+    "Charging to %1": "جارٍ الشحن إلى %1"
   },
   "Chart": {
     "Chart": "مخطط"
@@ -1860,7 +1866,7 @@
     "Cheatsheet": "ورقة الغش"
   },
   "Check Config": {
-    "Check Config": ""
+    "Check Config": "التحقق من التكوين"
   },
   "Check for system updates": {
     "Check for system updates": "التحقق من وجود تحديثات"
@@ -1872,16 +1878,13 @@
     "Check interval": "فاصل الفحص"
   },
   "Check on Save": {
-    "Check on Save": ""
+    "Check on Save": "التحقق عند الحفظ"
   },
   "Check on startup": {
     "Check on startup": "التحقق عند بدء التشغيل"
   },
   "Check status": {
     "Check status": "تحقق من الحالة"
-  },
-  "Check this config with the refresh button. Select a problem to go to it.": {
-    "Check this config with the refresh button. Select a problem to go to it.": ""
   },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "تحقق من أمرك المخصص في الإعدادات ← قفص الاتهام (Dock) ← المهملات."
@@ -1890,7 +1893,7 @@
     "Checking for updates...": "جاري التحقق من التحديثات..."
   },
   "Checking the %1 config…": {
-    "Checking the %1 config…": ""
+    "Checking the %1 config…": "جارٍ التحقق من تكوين %1…"
   },
   "Checking whether sudo authentication is needed...": {
     "Checking whether sudo authentication is needed...": "التحقق مما إذا كانت مصادقة sudo مطلوبة..."
@@ -1913,6 +1916,9 @@
   "Choose a power profile": {
     "Choose a power profile": "اختر ملف تعريف الطاقة"
   },
+  "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": {
+    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": ""
+  },
   "Choose color": {
     "Choose color": "اختر اللون"
   },
@@ -1920,7 +1926,7 @@
     "Choose colors from palette": "اختر ألواناً من اللوحة"
   },
   "Choose screenshot folder": {
-    "Choose screenshot folder": ""
+    "Choose screenshot folder": "اختر مجلد لقطات الشاشة"
   },
   "Choose wallpaper folder": {
     "Choose wallpaper folder": "اختر مجلد خلفية الشاشة"
@@ -1935,7 +1941,7 @@
     "Choose which displays show this widget": "اختر الشاشات التي تعرض هذه الأداة"
   },
   "Chromium browsers": {
-    "Chromium browsers": ""
+    "Chromium browsers": "متصفحات Chromium"
   },
   "Cipher": {
     "Cipher": "شفرة التعمية"
@@ -1980,7 +1986,7 @@
     "Clear badge on open": "مسح الشارة عند الفتح"
   },
   "Clear camera notch": {
-    "Clear camera notch": ""
+    "Clear camera notch": "مسح نتوء الكاميرا"
   },
   "Click": {
     "Click": "نقر"
@@ -1998,7 +2004,7 @@
     "Click actions": "إجراءات النقر"
   },
   "Click map to pick": {
-    "Click map to pick": ""
+    "Click map to pick": "انقر على الخريطة للاختيار"
   },
   "Click method": {
     "Click method": "طريقة النقر"
@@ -2010,7 +2016,7 @@
     "Click through": "النقر من خلال"
   },
   "Click to add, or drag into place": {
-    "Click to add, or drag into place": ""
+    "Click to add, or drag into place": "انقر للإضافة، أو اسحب إلى المكان المطلوب"
   },
   "Click to capture": {
     "Click to capture": "انقر للالتقاط"
@@ -2034,13 +2040,13 @@
     "Clicking a workspace from another display moves it to the display of the bar you clicked": "النقر على مساحة عمل من شاشة أخرى ينقلها إلى شاشة الشريط الذي نقرت عليه"
   },
   "Clicking or hovering the home face opens this tab": {
-    "Clicking or hovering the home face opens this tab": ""
+    "Clicking or hovering the home face opens this tab": "النقر أو التمرير فوق واجهة الصفحة الرئيسية يفتح علامة التبويب هذه"
   },
   "Clicks on empty bar space reach the windows below": {
     "Clicks on empty bar space reach the windows below": "النقرات على مساحة الشريط الفارغة تصل إلى النوافذ الموجودة بالأسفل"
   },
   "Client certificate": {
-    "Client certificate": ""
+    "Client certificate": "شهادة العميل"
   },
   "Client fullscreen state": {
     "Client fullscreen state": "حالة ملء الشاشة للعميل"
@@ -2067,7 +2073,7 @@
     "Clock": "ساعة"
   },
   "Clock format, calendar": {
-    "Clock format, calendar": ""
+    "Clock format, calendar": "تنسيق الساعة، التقويم"
   },
   "Clock style": {
     "Clock style": "نمط الساعة"
@@ -2082,7 +2088,7 @@
     "Clocks, monitors, plugins": "ساعات، شاشات، ملحقات"
   },
   "Cloned MAC address": {
-    "Cloned MAC address": ""
+    "Cloned MAC address": "عنوان MAC مستنسخ"
   },
   "Close Active Window": {
     "Close Active Window": "إغلاق النافذة النشطة"
@@ -2097,7 +2103,7 @@
     "Close on window focus": "الإغلاق عند تركيز النافذة"
   },
   "Clover": {
-    "Clover": ""
+    "Clover": "Clover"
   },
   "Codec switched successfully": {
     "Codec switched successfully": "تم تبديل الترميز بنجاح"
@@ -2112,10 +2118,10 @@
     "Collapse": "طي"
   },
   "Collapsed background": {
-    "Collapsed background": ""
+    "Collapsed background": "الخلفية عند التصغير"
   },
   "Collapsed content": {
-    "Collapsed content": ""
+    "Collapsed content": "المحتوى عند التصغير"
   },
   "Color %1 copied": {
     "Color %1 copied": "تم نسخ اللون %1"
@@ -2166,7 +2172,7 @@
     "Colors from wallpaper": "ألوان من الخلفية"
   },
   "Colors in This File": {
-    "Colors in This File": ""
+    "Colors in This File": "الألوان في هذا الملف"
   },
   "Column Display": {
     "Column Display": "عرض العمود"
@@ -2181,7 +2187,7 @@
     "Comfortable": "مريح"
   },
   "Comma separated, the first connected output wins": {
-    "Comma separated, the first connected output wins": ""
+    "Comma separated, the first connected output wins": "مفصول بفاصلة، أول مخرج متصل هو الفائز"
   },
   "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": {
     "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": "قائمة بأسماء التخطيطات مفصولة بفواصل. اتركها فارغة لاستخدام إعدادات لوحة مفاتيح النظام."
@@ -2190,7 +2196,7 @@
     "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": "قائمة مفصولة بفواصل بأسماء الجلسات المراد إخفاؤها. ضعها بين شرطتين مائلتين للتعبير النمطي (مثال: /^_.*/)."
   },
   "Comma-separated plugin or IPC source IDs that never show here": {
-    "Comma-separated plugin or IPC source IDs that never show here": ""
+    "Comma-separated plugin or IPC source IDs that never show here": "معرفات المكونات الإضافية أو مصادر IPC مفصولة بفواصل والتي لا تظهر هنا أبدًا"
   },
   "Command": {
     "Command": "أمر"
@@ -2217,7 +2223,7 @@
     "Compact mode": "الوضع المدمج"
   },
   "Compare": {
-    "Compare": ""
+    "Compare": "مقارنة"
   },
   "Completed": {
     "Completed": "مكتمل"
@@ -2232,13 +2238,13 @@
     "Compositor and shell key bindings": "اختصارات مفاتيح المُركِّب والصدفة"
   },
   "Compositor animations": {
-    "Compositor animations": ""
+    "Compositor animations": "رسوم متحركة للمركب (Compositor)"
+  },
+  "Compositors": {
+    "Compositors": ""
   },
   "Compression": {
     "Compression": "الضغط"
-  },
-  "Config": {
-    "Config": ""
   },
   "Config Format": {
     "Config Format": "تنسيق التكوين"
@@ -2247,7 +2253,7 @@
     "Config action: %1": "إجراء التكوين: %1"
   },
   "Config files DMS writes, stop managing": {
-    "Config files DMS writes, stop managing": ""
+    "Config files DMS writes, stop managing": "ملفات التكوين التي يكتبها DMS، توقف عن إدارتها"
   },
   "Config validation failed": {
     "Config validation failed": "فشل التحقق من التكوين"
@@ -2289,7 +2295,7 @@
     "Confirm password": "تأكيد كلمة المرور"
   },
   "Confirm region": {
-    "Confirm region": ""
+    "Confirm region": "تأكيد المنطقة"
   },
   "Confirmation": {
     "Confirmation": "تأكيد"
@@ -2316,7 +2322,7 @@
     "Connected Device": "جهاز متصل"
   },
   "Connected popouts": {
-    "Connected popouts": ""
+    "Connected popouts": "النوافذ المنبثقة المتصلة"
   },
   "Connected to %1": {
     "Connected to %1": "متصل بـ %1"
@@ -2343,7 +2349,7 @@
     "Connections and autoconnect": "الاتصالات والاتصال التلقائي"
   },
   "Connectivity checking": {
-    "Connectivity checking": ""
+    "Connectivity checking": "فحص الاتصال"
   },
   "Connects to the internet": {
     "Connects to the internet": "يتصل بالإنترنت"
@@ -2391,7 +2397,7 @@
     "Convertible": "قابل للتحويل"
   },
   "Cookie": {
-    "Cookie": ""
+    "Cookie": "ملف تعريف الارتباط (Cookie)"
   },
   "Cooldown": {
     "Cooldown": "فترة التهدئة"
@@ -2403,7 +2409,7 @@
     "Copied!": "تم النسخ!"
   },
   "Copies the saved file too, so terminals paste its path": {
-    "Copies the saved file too, so terminals paste its path": ""
+    "Copies the saved file too, so terminals paste its path": "ينسخ الملف المحفوظ أيضًا، لكي تتمكن المحطات الطرفية من لصق مساره"
   },
   "Copies the screenshot to the clipboard": {
     "Copies the screenshot to the clipboard": "ينسخ لقطة الشاشة إلى الحافظة"
@@ -2412,7 +2418,7 @@
     "Copy %1": "نسخ %1"
   },
   "Copy App ID": {
-    "Copy App ID": ""
+    "Copy App ID": "نسخ معرف التطبيق"
   },
   "Copy Full Command": {
     "Copy Full Command": "نسخ الأمر الكامل"
@@ -2430,10 +2436,10 @@
     "Copy Text": "نسخ النص"
   },
   "Copy Title": {
-    "Copy Title": ""
+    "Copy Title": "نسخ العنوان"
   },
   "Copy as file": {
-    "Copy as file": ""
+    "Copy as file": "نسخ كملف"
   },
   "Copy report": {
     "Copy report": "نسخ التقرير"
@@ -2445,7 +2451,7 @@
     "Copy target (%1)": "نسخ الهدف (%1)"
   },
   "Copy to clipboard": {
-    "Copy to clipboard": ""
+    "Copy to clipboard": "نسخ إلى الحافظة"
   },
   "Core clock": {
     "Core clock": "ساعة النواة"
@@ -2466,7 +2472,7 @@
     "Cosine": "جيب تمام (Cosine)"
   },
   "Could not read the firewall rules: %1": {
-    "Could not read the firewall rules: %1": ""
+    "Could not read the firewall rules: %1": "تعذر قراءة قواعد جدار الحماية: %1"
   },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": "تعذر تحميل كلمة مرور نقطة الاتصال"
@@ -2574,7 +2580,7 @@
     "Cursor auto-hide timeout": "مهلة إخفاء المؤشر التلقائي"
   },
   "Cursor theme not installed": {
-    "Cursor theme not installed": ""
+    "Cursor theme not installed": "سمة المؤشر غير مثبتة"
   },
   "Curve": {
     "Curve": "منحنى"
@@ -2619,7 +2625,7 @@
     "Custom radius": "نصف قطر مخصص"
   },
   "Custom rule": {
-    "Custom rule": ""
+    "Custom rule": "قاعدة مخصصة"
   },
   "Custom theme loaded from JSON file": {
     "Custom theme loaded from JSON file": "سمة مخصصة تم تحميلها من ملف JSON"
@@ -2628,16 +2634,16 @@
     "Custom update command": "أمر تحديث مخصص"
   },
   "Custom, based on %1": {
-    "Custom, based on %1": ""
+    "Custom, based on %1": "مخصص، استنادًا إلى %1"
   },
   "Customizable empty space": {
     "Customizable empty space": "مساحة فارغة قابلة للتخصيص"
   },
   "Cut": {
-    "Cut": ""
+    "Cut": "قص"
   },
   "Cycles open windows": {
-    "Cycles open windows": ""
+    "Cycles open windows": "يتنقل بين النوافذ المفتوحة"
   },
   "DDC/CI monitor": {
     "DDC/CI monitor": "شاشة DDC/CI"
@@ -2657,11 +2663,14 @@
   "DMS and system updates": {
     "DMS and system updates": "تحديثات DMS والنظام"
   },
+  "DMS can keep this config's colors in sync with your wallpaper.": {
+    "DMS can keep this config's colors in sync with your wallpaper.": ""
+  },
   "DMS chooser": {
     "DMS chooser": "مُختار DMS"
   },
   "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": {
-    "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": ""
+    "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": "يتابع DMS تغييرات طريقة الإدخال من خلال أيقونة درج النظام هذه، لذلك تتوقف شاشة عرض طريقة الإدخال (OSD) والمؤشرات عن التحديث. لإزالة الأيقونة من الدرج فقط، قم بالإلغاء وقم بتشغيل \"إخفاء أيقونة درج fcitx5\" بدلاً من ذلك."
   },
   "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": {
     "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": "DMS هي واجهة سطح مكتب حديثة وقابلة للتخصيص بدرجة عالية، تبدو رائعة بمجرد تشغيلها، دون التضحية بحرية جعلها خاصة بك.<br/><br/>مبنية باستخدام %1 و %2، وتجمع بين اللوحات، والأدوات المصغرة (widgets)، وعناصر التحكم في النظام، والمزيد في تجربة سطح مكتب متماسكة."
@@ -2685,10 +2694,10 @@
     "DMS stops drawing wallpapers on every display": "يتوقف DMS عن رسم الخلفيات على كل شاشة"
   },
   "DMS will then manage %1 animations and override animation settings in your config.": {
-    "DMS will then manage %1 animations and override animation settings in your config.": ""
+    "DMS will then manage %1 animations and override animation settings in your config.": "سيقوم DMS بعد ذلك بإدارة رسوم %1 المتحركة وتجاوز إعدادات الرسوم المتحركة في تكوينك."
   },
   "DMS writes this file. Your changes are replaced the next time the theme or settings change.": {
-    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": ""
+    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": "DMS يكتب هذا الملف. يتم استبدال تغييراتك في المرة القادمة التي تتغير فيها السمة أو الإعدادات."
   },
   "Daemon": {
     "Daemon": "الخدمة الخلفية (Daemon)"
@@ -2700,7 +2709,7 @@
     "Daily limit": "حد يومي"
   },
   "Daily limit, app limits, history": {
-    "Daily limit, app limits, history": ""
+    "Daily limit, app limits, history": "الحد اليومي، حدود التطبيق، السجل"
   },
   "Daily screen time limit reached": {
     "Daily screen time limit reached": "تم الوصول إلى الحد اليومي لوقت الشاشة"
@@ -2742,7 +2751,7 @@
     "Dashboard": "لوحة التحكم"
   },
   "Dashboard opens to": {
-    "Dashboard opens to": ""
+    "Dashboard opens to": "تفتح لوحة المعلومات على"
   },
   "Dashboard tabs": {
     "Dashboard tabs": "علامات تبويب لوحة المعلومات"
@@ -2751,7 +2760,7 @@
     "Date": "التاريخ"
   },
   "Date & time": {
-    "Date & time": ""
+    "Date & time": "التاريخ والوقت"
   },
   "Date first": {
     "Date first": "التاريخ أولاً"
@@ -2796,7 +2805,7 @@
     "Declared by the author, not enforced": "معلن من قبل المؤلف، غير مفروض"
   },
   "Decrease font size": {
-    "Decrease font size": ""
+    "Decrease font size": "تقليل حجم الخط"
   },
   "Default (Global)": {
     "Default (Global)": "الافتراضي (عام)"
@@ -2823,7 +2832,7 @@
     "Default width (%)": "العرض الافتراضي (%)"
   },
   "Defaults": {
-    "Defaults": ""
+    "Defaults": "الافتراضيات"
   },
   "Defaults, autostart, rules": {
     "Defaults, autostart, rules": "إعدادات افتراضية، تشغيل تلقائي، قواعد"
@@ -2937,7 +2946,7 @@
     "Did you mean": "هل تقصد"
   },
   "Different length": {
-    "Different length": ""
+    "Different length": "طول مختلف"
   },
   "Digital": {
     "Digital": "رقمي"
@@ -2967,13 +2976,13 @@
     "Disable %1?": "هل تريد تعطيل %1؟"
   },
   "Disable All": {
-    "Disable All": ""
+    "Disable All": "تعطيل الكل"
   },
   "Disable TLS 1.3": {
-    "Disable TLS 1.3": ""
+    "Disable TLS 1.3": "تعطيل TLS 1.3"
   },
   "Disable anyway": {
-    "Disable anyway": ""
+    "Disable anyway": "تعطيل على أي حال"
   },
   "Disable autoconnect": {
     "Disable autoconnect": "تعطيل الاتصال التلقائي"
@@ -2985,7 +2994,7 @@
     "Disable output": "تعطيل المخرج"
   },
   "Disable the tray icon plugin?": {
-    "Disable the tray icon plugin?": ""
+    "Disable the tray icon plugin?": "تعطيل إضافة أيقونة درج النظام؟"
   },
   "Disable when using an external lock screen": {
     "Disable when using an external lock screen": "تعطيل عند استخدام شاشة قفل خارجية"
@@ -2994,7 +3003,7 @@
     "Disable while typing": "تعطيل أثناء الكتابة"
   },
   "Disable wireless radios": {
-    "Disable wireless radios": ""
+    "Disable wireless radios": "تعطيل أجهزة الراديو اللاسلكية"
   },
   "Disable with external mouse": {
     "Disable with external mouse": "تعطيل عند استخدام ماوس خارجي"
@@ -3012,13 +3021,13 @@
     "Disabled by Click through": "معطل بواسطة النقر عبر"
   },
   "Disabled by Connected popouts": {
-    "Disabled by Connected popouts": ""
+    "Disabled by Connected popouts": "تم التعطيل بواسطة النوافذ المنبثقة المتصلة"
   },
   "Disabled by Frame Mode": {
     "Disabled by Frame Mode": "معطل بواسطة وضع الإطار"
   },
   "Disabling Wi-Fi...": {
-    "Disabling Wi-Fi...": ""
+    "Disabling Wi-Fi...": "جارٍ تعطيل الواي فاي..."
   },
   "Disabling auto-login on startup...": {
     "Disabling auto-login on startup...": "جاري إلغاء تفعيل تسجيل الدخول التلقائي عند بدء التشغيل..."
@@ -3042,7 +3051,7 @@
     "Disconnected": "غير متصل"
   },
   "Disconnected from Wi-Fi": {
-    "Disconnected from Wi-Fi": ""
+    "Disconnected from Wi-Fi": "تم قطع الاتصال بالواي فاي"
   },
   "Discover community plugins. Review their code before installing, and audit changes before updating.": {
     "Discover community plugins. Review their code before installing, and audit changes before updating.": "اكتشف ملحقات المجتمع. راجع كودها قبل التثبيت، وراجع التغييرات قبل التحديث."
@@ -3126,7 +3135,7 @@
     "Displays in \"%1\"": "الشاشات في \"%1\""
   },
   "Displays the active fcitx5 input method and opens a menu to change it": {
-    "Displays the active fcitx5 input method and opens a menu to change it": ""
+    "Displays the active fcitx5 input method and opens a menu to change it": "يعرض طريقة إدخال fcitx5 النشطة ويفتح قائمة لتغييرها"
   },
   "Displays the active keyboard layout and allows switching": {
     "Displays the active keyboard layout and allows switching": "عرض تخطيط لوحة المفاتيح النشط وتبديله"
@@ -3135,7 +3144,7 @@
     "Displays, taskbar, auto-hide": "الشاشات، شريط المهام، الإخفاء التلقائي"
   },
   "Dissolve folder": {
-    "Dissolve folder": ""
+    "Dissolve folder": "تفكيك المجلد"
   },
   "Distribution": {
     "Distribution": "التوزيع"
@@ -3168,10 +3177,10 @@
     "Docked": "مرسٍ"
   },
   "Docker bridge": {
-    "Docker bridge": ""
+    "Docker bridge": "جسر Docker"
   },
   "Docker is present. Ports published by containers bypass ufw rules.": {
-    "Docker is present. Ports published by containers bypass ufw rules.": ""
+    "Docker is present. Ports published by containers bypass ufw rules.": "Docker موجود. المنافذ التي تنشرها الحاويات تتجاوز قواعد ufw."
   },
   "Docks": {
     "Docks": "أرصفة"
@@ -3183,7 +3192,7 @@
     "Documents": "المستندات"
   },
   "Does not fit here. Drag to another spot.": {
-    "Does not fit here. Drag to another spot.": ""
+    "Does not fit here. Drag to another spot.": "لا يتناسب هنا. اسحبه إلى مكان آخر."
   },
   "Dominant": {
     "Dominant": "مهيمن"
@@ -3234,13 +3243,16 @@
     "Drag to move, click to open activities": "اسحب للتحريك، انقر لفتح الأنشطة"
   },
   "Drag widgets in, or click one to add it": {
-    "Drag widgets in, or click one to add it": ""
+    "Drag widgets in, or click one to add it": "اسحب الأدوات للداخل، أو انقر على واحدة لإضافتها"
   },
   "Dragged displays line up with neighboring edges without overlapping": {
     "Dragged displays line up with neighboring edges without overlapping": "تتراصف الشاشات المسحوبة مع الحواف المجاورة دون تداخل"
   },
+  "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": {
+    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": ""
+  },
   "Draw, highlight and add text on a region before it is saved": {
-    "Draw, highlight and add text on a region before it is saved": ""
+    "Draw, highlight and add text on a region before it is saved": "الرسم، التمييز، وإضافة نص على منطقة قبل حفظها"
   },
   "Driver": {
     "Driver": "Driver"
@@ -3249,7 +3261,7 @@
     "Drizzle": "رذاذ"
   },
   "Drop": {
-    "Drop": ""
+    "Drop": "إسقاط"
   },
   "Drop here": {
     "Drop here": "أسقط هنا"
@@ -3270,7 +3282,7 @@
     "Duo": "ثنائي"
   },
   "Duplex": {
-    "Duplex": ""
+    "Duplex": "مزدوج الوجه (Duplex)"
   },
   "Duplicate": {
     "Duplicate": "تكرار"
@@ -3282,7 +3294,7 @@
     "Dusk (Astronomical Twilight)": "غسق (الشفق الفلكي)"
   },
   "Dusk (Civil Twilight)": {
-    "Dusk (Civil Twilight)": ""
+    "Dusk (Civil Twilight)": "الغسق (الشفق المدني)"
   },
   "Dusk (Nautical Twilight)": {
     "Dusk (Nautical Twilight)": "الغسق (الغسق البحري)"
@@ -3300,7 +3312,7 @@
     "Dux Greeter docs": "وثائق شاشة ترحيب Dux"
   },
   "Dux Icons tile style option, a near-gray tint of the app's color": {
-    "Muted": ""
+    "Muted": "كتم الصوت"
   },
   "Dwindle": {
     "Dwindle": "تضاؤل"
@@ -3330,7 +3342,7 @@
     "Edge": "الحافة"
   },
   "Edge Match": {
-    "Edge Match": ""
+    "Edge Match": "تطابق الحواف"
   },
   "Edge around popups and modals": {
     "Edge around popups and modals": "حافة حول النوافذ المنبثقة والمشروطة"
@@ -3346,6 +3358,9 @@
   },
   "Edge to edge": {
     "Edge to edge": "من الحافة إلى الحافة"
+  },
+  "Edit %1": {
+    "Edit %1": ""
   },
   "Edit App": {
     "Edit App": "تعديل التطبيق"
@@ -3363,7 +3378,7 @@
     "Edit event": "تعديل الحدث"
   },
   "Edit layout": {
-    "Edit layout": ""
+    "Edit layout": "تحرير التخطيط"
   },
   "Edit mode": {
     "Edit mode": "وضع التحرير"
@@ -3376,6 +3391,9 @@
   },
   "Edit shortcut": {
     "Edit shortcut": "تحرير الاختصار"
+  },
+  "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": {
+    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": ""
   },
   "Edit widgets": {
     "Edit widgets": "تحرير الواجهات"
@@ -3393,7 +3411,7 @@
     "Editing the login screen, shared with the lock screen": "تحرير شاشة تسجيل الدخول، مشتركة مع شاشة القفل"
   },
   "Editor": {
-    "Editor": ""
+    "Editor": "محرر"
   },
   "Education": {
     "Education": "تعليم"
@@ -3414,7 +3432,7 @@
     "Empty placeholders fill the switcher up to the count": "عناصر نائبة فارغة تملأ المحول حتى العدد المحدد"
   },
   "Empty space": {
-    "Empty space": ""
+    "Empty space": "مساحة فارغة"
   },
   "Enable autoconnect": {
     "Enable autoconnect": "تمكين الاتصال التلقائي"
@@ -3426,13 +3444,13 @@
     "Enable plugin to access settings": "تفعيل الملحق للوصول إلى الإعدادات"
   },
   "Enable weather in Weather to show this shortcut": {
-    "Enable weather in Weather to show this shortcut": ""
+    "Enable weather in Weather to show this shortcut": "قم بتمكين الطقس في تطبيق الطقس لإظهار هذا الاختصار"
   },
   "Enabled": {
     "Enabled": "مفعّل"
   },
   "Enabling Wi-Fi...": {
-    "Enabling Wi-Fi...": ""
+    "Enabling Wi-Fi...": "جارٍ تمكين الواي فاي..."
   },
   "Enabling cellular...": {
     "Enabling cellular...": "جاري تمكين الشبكة الخلوية..."
@@ -3447,7 +3465,7 @@
     "End process tree": "إنهاء شجرة العمليات"
   },
   "Endpoint": {
-    "Endpoint": ""
+    "Endpoint": "نقطة النهاية"
   },
   "Enter 6-digit passkey": {
     "Enter 6-digit passkey": "أدخل 6 أرقام لمفتاح المرور"
@@ -3474,7 +3492,7 @@
     "Enter custom top bar format (e.g., ddd MMM d)": "أدخل صيغة مخصصة للشريط العلوي (مثال. ddd. MMM d)"
   },
   "Enter edit mode on the dock to rearrange or remove items": {
-    "Enter edit mode on the dock to rearrange or remove items": ""
+    "Enter edit mode on the dock to rearrange or remove items": "ادخل وضع التحرير على الشريط لإعادة ترتيب العناصر أو إزالتها"
   },
   "Enter launch prefix (e.g., 'uwsm-app')": {
     "Enter launch prefix (e.g., 'uwsm-app')": "أدخل بادئة التشغيل (مثل: 'uwsm-app')"
@@ -3513,7 +3531,7 @@
     "Environment Variables": "متغيرات البيئة"
   },
   "Eraser": {
-    "Eraser": ""
+    "Eraser": "ممحاة"
   },
   "Error": {
     "Error": "خطأ"
@@ -3549,7 +3567,7 @@
     "Every output and input of this sound card turns off until you enable it again": "سيتم إيقاف كل مخرجات ومدخلات بطاقة الصوت هذه حتى تقوم بتفعيلها مرة أخرى"
   },
   "Everything on \"%1\" will be able to reach this computer.": {
-    "Everything on \"%1\" will be able to reach this computer.": ""
+    "Everything on \"%1\" will be able to reach this computer.": "كل شيء على \"%1\" سيتمكن من الوصول إلى هذا الكمبيوتر."
   },
   "Exact": {
     "Exact": "مطابق تماماً"
@@ -3576,10 +3594,10 @@
     "Expand by default": "توسيع افتراضي"
   },
   "Expanded background": {
-    "Expanded background": ""
+    "Expanded background": "الخلفية عند التوسيع"
   },
   "Expanded opacity": {
-    "Expanded opacity": ""
+    "Expanded opacity": "الشفافية عند التوسيع"
   },
   "Expansion mode": {
     "Expansion mode": "وضع التوسع"
@@ -3597,7 +3615,7 @@
     "Exponential": "أسي"
   },
   "Export": {
-    "Export": ""
+    "Export": "تصدير"
   },
   "Expose the arcs": {
     "Expose the arcs": "كشف الأقواس"
@@ -3612,7 +3630,7 @@
     "Extend battery life": "إطالة عمر البطارية"
   },
   "Extend to screen edge": {
-    "Extend to screen edge": ""
+    "Extend to screen edge": "تمديد إلى حافة الشاشة"
   },
   "Extensible architecture": {
     "Extensible architecture": "بنية قابلة للتوسيع"
@@ -3632,6 +3650,9 @@
   "Fade": {
     "Fade": "تلاشي"
   },
+  "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": {
+    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": ""
+  },
   "Fade to display off": {
     "Fade to display off": "التلاشي لإيقاف العرض"
   },
@@ -3639,7 +3660,7 @@
     "Fade to lock screen": "تلاشي الشاشة حتى القفل"
   },
   "Fades content at the top and bottom of scrollable views": {
-    "Fades content at the top and bottom of scrollable views": ""
+    "Fades content at the top and bottom of scrollable views": "تلاشي المحتوى في الجزء العلوي والسفلي من طرق العرض القابلة للتمرير"
   },
   "Fades the screen out first. Input during the fade cancels it": {
     "Fades the screen out first. Input during the fade cancels it": "يُلاشي الشاشة تدريجياً أولاً. الإدخال أثناء التلاشي يلغيه"
@@ -3672,7 +3693,7 @@
     "Failed to change priority of %1": "فشل تغيير أولوية %1"
   },
   "Failed to check connectivity": {
-    "Failed to check connectivity": ""
+    "Failed to check connectivity": "فشل في التحقق من الاتصال"
   },
   "Failed to configure hotspot": {
     "Failed to configure hotspot": "فشل في إعداد نقطة الاتصال"
@@ -3699,7 +3720,7 @@
     "Failed to delete printer": "فشل حذف الطابعة"
   },
   "Failed to delete profile": {
-    "Failed to delete profile": ""
+    "Failed to delete profile": "فشل في حذف الملف الشخصي"
   },
   "Failed to disable job acceptance": {
     "Failed to disable job acceptance": "تعذر إيقاف قبول المهام الجديدة"
@@ -3711,10 +3732,10 @@
     "Failed to disable plugin: %1": "فشل إلغاء تفعيل الملحق: %1"
   },
   "Failed to disconnect": {
-    "Failed to disconnect": ""
+    "Failed to disconnect": "فشل في قطع الاتصال"
   },
   "Failed to duplicate %1": {
-    "Failed to duplicate %1": ""
+    "Failed to duplicate %1": "فشل في تكرار %1"
   },
   "Failed to empty trash": {
     "Failed to empty trash": "فشل في إفراغ المهملات"
@@ -3723,7 +3744,7 @@
     "Failed to enable IP location": "فشل في تمكين موقع IP"
   },
   "Failed to enable Wi-Fi": {
-    "Failed to enable Wi-Fi": ""
+    "Failed to enable Wi-Fi": "فشل تمكين الواي فاي"
   },
   "Failed to enable job acceptance": {
     "Failed to enable job acceptance": "فشل تفعيل قبول المهام"
@@ -3735,10 +3756,10 @@
     "Failed to enable plugin: %1": "فشل تفعيل الملحق: %1"
   },
   "Failed to export": {
-    "Failed to export": ""
+    "Failed to export": "فشل في التصدير"
   },
   "Failed to export profile": {
-    "Failed to export profile": ""
+    "Failed to export profile": "فشل تصدير الملف الشخصي"
   },
   "Failed to extract theme": {
     "Failed to extract theme": "فشل استخراج السمة"
@@ -3747,13 +3768,13 @@
     "Failed to fetch network QR code: %1": "فشل جلب رمز QR للشبكة: %1"
   },
   "Failed to forget %1": {
-    "Failed to forget %1": ""
+    "Failed to forget %1": "فشل نسيان %1"
   },
   "Failed to generate QR code: %1": {
     "Failed to generate QR code: %1": "فشل في إنشاء رمز الاستجابة السريعة: %1"
   },
   "Failed to generate key": {
-    "Failed to generate key": ""
+    "Failed to generate key": "فشل إنشاء المفتاح"
   },
   "Failed to generate systemd override": {
     "Failed to generate systemd override": "فشل في إنشاء تجاوز systemd"
@@ -3765,7 +3786,7 @@
     "Failed to import VPN": "فشل استيراد الـ VPN"
   },
   "Failed to import profile": {
-    "Failed to import profile": ""
+    "Failed to import profile": "فشل استيراد الملف الشخصي"
   },
   "Failed to load VPN config": {
     "Failed to load VPN config": "فشل تحميل إعدادات الـ VPN"
@@ -3831,7 +3852,7 @@
     "Failed to resume printer": "تعذر استئناف تشغيل الطابعة"
   },
   "Failed to run '%1'. Ensure the %2 package is installed.": {
-    "Failed to run '%1'. Ensure the %2 package is installed.": "فشل تشغيل '%1'. تأكد من تثبيت الحزمة %2."
+    "Failed to run '%1'. Ensure the %2 package is installed.": "فشل تشغيل '%1'. تأكد من تثبيت البرنامج %2."
   },
   "Failed to save VPN credentials": {
     "Failed to save VPN credentials": "فشل حفظ بيانات اعتماد VPN"
@@ -3855,16 +3876,16 @@
     "Failed to save profile": "فشل حفظ الملف الشخصي"
   },
   "Failed to save screenshot": {
-    "Failed to save screenshot": ""
+    "Failed to save screenshot": "فشل حفظ لقطة الشاشة"
   },
   "Failed to save window rule": {
-    "Failed to save window rule": ""
+    "Failed to save window rule": "فشل حفظ قاعدة النافذة"
   },
   "Failed to set brightness": {
     "Failed to set brightness": "فشل في ضبط السطوع"
   },
   "Failed to set network preference": {
-    "Failed to set network preference": ""
+    "Failed to set network preference": "فشل تعيين تفضيلات الشبكة"
   },
   "Failed to set next boot entry": {
     "Failed to set next boot entry": "فشل في تعيين إدخال الإقلاع التالي"
@@ -3885,7 +3906,7 @@
     "Failed to set profile image": "فشل تحميل الصورة"
   },
   "Failed to set up autostart": {
-    "Failed to set up autostart": ""
+    "Failed to set up autostart": "فشل إعداد التشغيل التلقائي"
   },
   "Failed to start connection to %1": {
     "Failed to start connection to %1": "فشل بدء الاتصال بـ %1"
@@ -3906,7 +3927,7 @@
     "Failed to switch port": "فشل تبديل المنفذ"
   },
   "Failed to toggle airplane mode": {
-    "Failed to toggle airplane mode": ""
+    "Failed to toggle airplane mode": "فشل تبديل وضع الطائرة"
   },
   "Failed to toggle cellular": {
     "Failed to toggle cellular": "فشل تبديل حالة الشبكة الخلوية"
@@ -3927,7 +3948,7 @@
     "Failed to update clipboard": "فشل في تحديث الحافظة"
   },
   "Failed to update connectivity checking": {
-    "Failed to update connectivity checking": ""
+    "Failed to update connectivity checking": "فشل تحديث فحص الاتصال"
   },
   "Failed to write autostart entry": {
     "Failed to write autostart entry": "فشل في كتابة إدخال التشغيل التلقائي"
@@ -3984,7 +4005,7 @@
     "Files": "الملفات"
   },
   "Files & folders": {
-    "Files & folders": ""
+    "Files & folders": "الملفات والمجلدات"
   },
   "Filesystem usage monitoring": {
     "Filesystem usage monitoring": "مراقبة استخدام نظام الملفات"
@@ -3993,7 +4014,7 @@
     "Fill": "ملء"
   },
   "Fill gaps": {
-    "Fill gaps": ""
+    "Fill gaps": "ملء الفجوات"
   },
   "Fill mode": {
     "Fill mode": "وضع الملء"
@@ -4032,10 +4053,10 @@
     "Finish": "إنهاء"
   },
   "Finish strength": {
-    "Finish strength": ""
+    "Finish strength": "قوة النهاية"
   },
   "Firefox and Zen profiles": {
-    "Firefox and Zen profiles": ""
+    "Firefox and Zen profiles": "ملفات تعريف Firefox و Zen"
   },
   "Fires even when an app inhibits shortcuts": {
     "Fires even when an app inhibits shortcuts": "يعمل حتى عندما يمنع تطبيق ما الاختصارات"
@@ -4047,13 +4068,13 @@
     "Fires with any modifiers held": "يعمل مع الضغط على أي مفاتيح تعديل"
   },
   "Firewall": {
-    "Firewall": ""
+    "Firewall": "جدار الحماية"
   },
   "Firewall action failed": {
-    "Firewall action failed": ""
+    "Firewall action failed": "فشل إجراء جدار الحماية"
   },
   "Firewall zone": {
-    "Firewall zone": ""
+    "Firewall zone": "منطقة جدار الحماية"
   },
   "Firmware": {
     "Firmware": "البرمجيات الثابتة (Firmware)"
@@ -4080,7 +4101,7 @@
     "Fixed": "ثابت"
   },
   "Fixed height": {
-    "Fixed height": ""
+    "Fixed height": "ارتفاع ثابت"
   },
   "Flat": {
     "Flat": "مسطح"
@@ -4143,7 +4164,7 @@
     "Focus follows mouse": "التركيز يتبع الماوس"
   },
   "Focus moves between monitors, not between windows": {
-    "Focus moves between monitors, not between windows": ""
+    "Focus moves between monitors, not between windows": "ينتقل التركيز بين الشاشات، وليس بين النوافذ"
   },
   "Focus on activate": {
     "Focus on activate": "التركيز عند التنشيط"
@@ -4185,7 +4206,7 @@
     "Fog": "ضباب"
   },
   "Folder already added": {
-    "Folder already added": ""
+    "Folder already added": "المجلد تمت إضافته بالفعل"
   },
   "Folder, interval, daily time": {
     "Folder, interval, daily time": "المجلد، الفاصل الزمني، الوقت اليومي"
@@ -4212,7 +4233,7 @@
     "Follow playback": "متابعة التشغيل"
   },
   "Follow wallpaper": {
-    "Follow wallpaper": ""
+    "Follow wallpaper": "اتبع خلفية الشاشة"
   },
   "Font": {
     "Font": "الخط"
@@ -4314,7 +4335,7 @@
     "From %1": "من %1"
   },
   "From anywhere": {
-    "From anywhere": ""
+    "From anywhere": "من أي مكان"
   },
   "From wallpaper": {
     "From wallpaper": "من الخلفية"
@@ -4368,7 +4389,7 @@
     "Hotspot": "نقطة ساخنة"
   },
   "GPUs": {
-    "GPUs": ""
+    "GPUs": "وحدات معالجة الرسومات"
   },
   "GTK & Qt": {
     "GTK & Qt": "GTK و Qt"
@@ -4419,19 +4440,19 @@
     "Garden": "حديقة"
   },
   "Gateway": {
-    "Gateway": ""
+    "Gateway": "البوابة"
   },
   "Gaussian": {
     "Gaussian": "غاوسي"
   },
   "Gem": {
-    "Gem": ""
+    "Gem": "جوهرة"
   },
   "General": {
     "General": "عام"
   },
   "Generate": {
-    "Generate": ""
+    "Generate": "إنشاء"
   },
   "Generate Theme at Startup": {
     "Generate Theme at Startup": "إنشاء السمة عند بدء التشغيل"
@@ -4452,13 +4473,13 @@
     "Get Started": "ابدأ"
   },
   "Glass": {
-    "Glass": ""
+    "Glass": "زجاج"
   },
   "Glass app tiles keep their own sheen and rim": {
-    "Glass app tiles keep their own sheen and rim": ""
+    "Glass app tiles keep their own sheen and rim": "تحتفظ مربعات تطبيقات الزجاج بلمعانها وحافتها الخاصة"
   },
   "Global shortcuts": {
-    "Global shortcuts": ""
+    "Global shortcuts": "الاختصارات العالمية"
   },
   "Globally": {
     "Globally": "عالميًا"
@@ -4468,6 +4489,12 @@
   },
   "Glow falloff": {
     "Glow falloff": "تلاشي التوهج"
+  },
+  "Go to Line": {
+    "Go to Line": ""
+  },
+  "Go to line %1": {
+    "Go to line %1": ""
   },
   "Golden Hour": {
     "Golden Hour": "الساعة الذهبية"
@@ -4485,7 +4512,7 @@
     "Grant administrator privileges": "منح امتيازات المسؤول"
   },
   "Grant permission": {
-    "Grant permission": ""
+    "Grant permission": "منح الإذن"
   },
   "Granted administrator privileges": {
     "Granted administrator privileges": "تم منح امتيازات المسؤول"
@@ -4494,7 +4521,7 @@
     "Granted greeter login access": "تم منح صلاحية الوصول لتسجيل الدخول لشاشة الترحيب"
   },
   "Graph": {
-    "Graph": ""
+    "Graph": "رسم بياني"
   },
   "Graph time range": {
     "Graph time range": "النطاق الزمني للرسم البياني"
@@ -4506,7 +4533,7 @@
     "Graphics driver": "برنامج تشغيل الرسومات"
   },
   "Graphs": {
-    "Graphs": ""
+    "Graphs": "رسوم بيانية"
   },
   "Green": {
     "Green": "أخضر"
@@ -4541,6 +4568,9 @@
   "Group apps": {
     "Group apps": "تجميع التطبيقات"
   },
+  "Group apps in folders. Browse the icons view and see thumbnails for media files.": {
+    "Group apps in folders. Browse the icons view and see thumbnails for media files.": ""
+  },
   "Group by app": {
     "Group by app": "تجميع حسب التطبيق"
   },
@@ -4569,7 +4599,7 @@
     "HDR tone mapping": "تعيين نغمة HDR"
   },
   "Half": {
-    "Half": ""
+    "Half": "نصف"
   },
   "Hardware": {
     "Hardware": "الأجهزة"
@@ -4614,7 +4644,7 @@
     "Hex": "Hex"
   },
   "Hexagon": {
-    "Hexagon": ""
+    "Hexagon": "سداسي"
   },
   "Hibernate failed": {
     "Hibernate failed": "فشل الإسبات"
@@ -4626,7 +4656,7 @@
     "Hidden (%1)": "مخفي (%1)"
   },
   "Hidden activity sources": {
-    "Hidden activity sources": ""
+    "Hidden activity sources": "مصادر النشاط المخفية"
   },
   "Hidden apps": {
     "Hidden apps": "التطبيقات المخفية"
@@ -4662,34 +4692,34 @@
     "Hide device": "إخفاء الجهاز"
   },
   "Hide fcitx5 tray icon": {
-    "Hide fcitx5 tray icon": ""
+    "Hide fcitx5 tray icon": "إخفاء أيقونة درج fcitx5"
   },
   "Hide installed": {
     "Hide installed": "إخفاء المثبتة"
   },
   "Hide instead of black out": {
-    "Hide instead of black out": ""
+    "Hide instead of black out": "الإخفاء بدلاً من التعتيم"
   },
   "Hide map": {
-    "Hide map": ""
+    "Hide map": "إخفاء الخريطة"
   },
   "Hide on last display": {
     "Hide on last display": "إخفاء على آخر شاشة"
   },
   "Hide popups from screen shares": {
-    "Hide popups from screen shares": ""
+    "Hide popups from screen shares": "إخفاء النوافذ المنبثقة من مشاركات الشاشة"
   },
   "Hide until typing": {
     "Hide until typing": "إخفاء حتى الكتابة"
   },
   "Hide wallpapers that don't fit the display": {
-    "Hide wallpapers that don't fit the display": ""
+    "Hide wallpapers that don't fit the display": "إخفاء الخلفيات التي لا تتناسب مع الشاشة"
   },
   "Hide when idle": {
     "Hide when idle": "إخفاء عند الخمول"
   },
   "Hide when no notifications": {
-    "Hide when no notifications": ""
+    "Hide when no notifications": "إخفاء عند عدم وجود إشعارات"
   },
   "Hide when no updates": {
     "Hide when no updates": "إخفاء عند عدم وجود تحديثات"
@@ -4728,7 +4758,7 @@
     "Highest": "الأعلى"
   },
   "Highlight": {
-    "Highlight": ""
+    "Highlight": "تمييز"
   },
   "Highlight focused app": {
     "Highlight focused app": "تمييز التطبيق النشط"
@@ -4737,7 +4767,7 @@
     "Highlight weekends": "تمييز عطلات نهاية الأسبوع"
   },
   "Highlighter": {
-    "Highlighter": ""
+    "Highlighter": "أداة التمييز"
   },
   "History": {
     "History": "السجل"
@@ -4797,28 +4827,28 @@
     "Hourly": "كل ساعة"
   },
   "Hours": {
-    "Hours": ""
+    "Hours": "ساعات"
   },
   "Hover popouts": {
     "Hover popouts": "النوافذ المنبثقة عند التحويم"
   },
   "How far a wiggle tilts or a pulse grows": {
-    "How far a wiggle tilts or a pulse grows": ""
+    "How far a wiggle tilts or a pulse grows": "مدى ميل الاهتزاز أو نمو النبض"
   },
   "How far terminal colors shift toward the wallpaper color": {
     "How far terminal colors shift toward the wallpaper color": "مدى تحول ألوان الجهاز الطرفي نحو لون الخلفية"
   },
   "How long a new activity stays open before the island returns to its usual content": {
-    "How long a new activity stays open before the island returns to its usual content": ""
+    "How long a new activity stays open before the island returns to its usual content": "مدة بقاء النشاط الجديد مفتوحًا قبل عودة الجزيرة إلى محتواها المعتاد"
   },
   "How long before a break the heads-up appears": {
-    "How long before a break the heads-up appears": ""
+    "How long before a break the heads-up appears": "الوقت المتبقي قبل ظهور تنبيه الراحة"
   },
   "How long the title stays after a track change": {
-    "How long the title stays after a track change": ""
+    "How long the title stays after a track change": "مدة بقاء العنوان بعد تغيير المسار"
   },
   "How much of the wallpaper's color backgrounds take, in the shell and themed apps": {
-    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": ""
+    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": "مقدار لون الخلفية الذي تأخذه الخلفيات، في الصدفة والتطبيقات ذات السمات"
   },
   "Hue": {
     "Hue": "تدرج اللون"
@@ -4845,8 +4875,8 @@
     "Hyprland config include missing": "تضمين إعداد Hyprland مفقود"
   },
   "Hyprland scrolling layout direction": {
-    "Down": "",
-    "Up": ""
+    "Down": "أسفل",
+    "Up": "لأعلى"
   },
   "Hyprland website": {
     "Hyprland website": "موقع Hyprland"
@@ -4876,7 +4906,7 @@
     "IP address or hostname": "عنوان IP أو اسم المضيف"
   },
   "IP method: share this connection with other computers": {
-    "Shared": ""
+    "Shared": "مشترك"
   },
   "IP sharing setup failed. Check that %1 is installed.": {
     "IP sharing setup failed. Check that %1 is installed.": "فشل إعداد مشاركة IP. تحقق من تثبيت %1."
@@ -4888,19 +4918,19 @@
     "Icon": "الأيقونة"
   },
   "Icon animation intensity": {
-    "Icon animation intensity": ""
+    "Icon animation intensity": "شدة تحريك الأيقونة"
   },
   "Icon animation speed": {
-    "Icon animation speed": ""
+    "Icon animation speed": "سرعة تحريك الأيقونة"
   },
   "Icon columns": {
-    "Icon columns": ""
+    "Icon columns": "أعمدة الأيقونات"
   },
   "Icon scale": {
     "Icon scale": "مقياس الأيقونة"
   },
   "Icon shape": {
-    "Icon shape": ""
+    "Icon shape": "شكل الأيقونة"
   },
   "Icon size": {
     "Icon size": "حجم الأيقونة"
@@ -4912,7 +4942,7 @@
     "Icon theme changed outside DMS; switched to System Default": "تم تغيير سمة الأيقونات خارج DMS؛ تم التبديل إلى افتراضي النظام"
   },
   "Icon theme not installed": {
-    "Icon theme not installed": ""
+    "Icon theme not installed": "سمة الأيقونات غير مثبتة"
   },
   "Icons": {
     "Icons": "الأيقونات"
@@ -4963,13 +4993,13 @@
     "Ignored (%1)": "تم تجاهله (%1)"
   },
   "Ignored packages": {
-    "Ignored packages": "الحزم المتجاهلة"
+    "Ignored packages": "البرامج المتجاهلة"
   },
   "Ignored packages are hidden from the updater and skipped by 'Update All'.": {
-    "Ignored packages are hidden from the updater and skipped by 'Update All'.": "يتم إخفاء التطبيقات المتجاهلة من أداة التحديث ويتخطاها خيار \"تحديث الكل\"."
+    "Ignored packages are hidden from the updater and skipped by 'Update All'.": "يتم إخفاء البرامج المتجاهلة من أداة التحديث ويتخطاها خيار \"تحديث الكل\"."
   },
   "Ignored packages only apply to the built-in updater. Your custom command controls its own exclusions.": {
-    "Ignored packages only apply to the built-in updater. Your custom command controls its own exclusions.": "تنطبق التطبيقات المتجاهلة فقط على أداة التحديث المدمجة. يتحكم أمرك المخصص في الاستثناءات الخاصة به."
+    "Ignored packages only apply to the built-in updater. Your custom command controls its own exclusions.": "تنطبق البرامج المتجاهلة فقط على أداة التحديث المدمجة. يتحكم أمرك المخصص في الاستثناءات الخاصة به."
   },
   "Ignores drag and drop started by the window": {
     "Ignores drag and drop started by the window": "يتجاهل السحب والإفلات الذي بدأته النافذة"
@@ -4999,10 +5029,10 @@
     "Include Flatpak updates": "تضمين تحديثات Flatpak"
   },
   "Include Homebrew updates": {
-    "Include Homebrew updates": ""
+    "Include Homebrew updates": "تضمين تحديثات Homebrew"
   },
   "Include cursor": {
-    "Include cursor": ""
+    "Include cursor": "تضمين المؤشر"
   },
   "Include files in All tab": {
     "Include files in All tab": "تضمين الملفات في علامة تبويب الكل"
@@ -5020,7 +5050,7 @@
     "Includes the mouse pointer": "يتضمن مؤشر الماوس"
   },
   "Incoming traffic": {
-    "Incoming traffic": ""
+    "Incoming traffic": "حركة المرور الواردة"
   },
   "Incompatible plugins loaded": {
     "Incompatible plugins loaded": "تم تحميل ملحقات غير متوافقة"
@@ -5032,7 +5062,7 @@
     "Incorrect password - try again": "كلمة مرور غير صحيحة - حاول مجدداً"
   },
   "Increase font size": {
-    "Increase font size": ""
+    "Increase font size": "زيادة حجم الخط"
   },
   "Index centering": {
     "Index centering": "توسيط المؤشر"
@@ -5053,13 +5083,13 @@
     "Info": "معلومات"
   },
   "Infrastructure": {
-    "Infrastructure": ""
+    "Infrastructure": "البنية التحتية"
   },
   "Inherit": {
     "Inherit": "ورث"
   },
   "Inherit Global": {
-    "Inherit Global": ""
+    "Inherit Global": "ورث الإعدادات العامة"
   },
   "Inhibitable": {
     "Inhibitable": "قابل للتثبيط"
@@ -5077,7 +5107,7 @@
     "Initial title": "العنوان الأولي"
   },
   "Initialized": {
-    "Initialized": ""
+    "Initialized": "تمت التهيئة"
   },
   "Injected palettes": {
     "Injected palettes": "لوحات مدرجة"
@@ -5113,10 +5143,10 @@
     "Input method": "طريقة الإدخال"
   },
   "Input method settings": {
-    "Input method settings": ""
+    "Input method settings": "إعدادات طريقة الإدخال"
   },
-  "Insert %1": {
-    "Insert %1": ""
+  "Insert %1 (%2)": {
+    "Insert %1 (%2)": ""
   },
   "Insert your security key...": {
     "Insert your security key...": "أدخل مفتاح الأمان الخاص بك..."
@@ -5127,20 +5157,26 @@
   "Install": {
     "Install": "تثبيت"
   },
+  "Install DMS on Linux Mint and AerynOS with the Dux installer.": {
+    "Install DMS on Linux Mint and AerynOS with the Dux installer.": ""
+  },
   "Install Plugin": {
     "Install Plugin": "تثبيت ملحق"
+  },
+  "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": {
+    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": ""
   },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "تثبيت سمات لونية من سجل سمات DMS"
   },
   "Install cursor theme": {
-    "Install cursor theme": ""
+    "Install cursor theme": "تثبيت سمة المؤشر"
   },
   "Install failed: %1": {
     "Install failed: %1": "فشل التثبيت: %1"
   },
   "Install icon theme": {
-    "Install icon theme": ""
+    "Install icon theme": "تثبيت سمة الأيقونات"
   },
   "Install plugin '%1' from the DMS registry?": {
     "Install plugin '%1' from the DMS registry?": "هل تريد تثبيت الملحق '%1' من سجل DMS؟"
@@ -5152,10 +5188,10 @@
     "Install system updates?": "تثبيت تحديثات النظام؟"
   },
   "Install the %1 package for dynamic theming": {
-    "Install the %1 package for dynamic theming": "قم بتثبيت الحزمة %1 للسمات الديناميكية"
+    "Install the %1 package for dynamic theming": "قم بتثبيت %1 للسمات الديناميكية"
   },
   "Install theme": {
-    "Install theme": ""
+    "Install theme": "تثبيت السمة"
   },
   "Install theme '%1' from the DMS registry?": {
     "Install theme '%1' from the DMS registry?": "هل تريد تثبيت السمة '%1' من سجل DMS؟"
@@ -5184,8 +5220,14 @@
   "Installed: %1": {
     "Installed: %1": "تم التثبيت: %1"
   },
+  "Installed: %1. Turn it on in %2 under Settings, Plugins.": {
+    "Installed: %1. Turn it on in %2 under Settings, Plugins.": ""
+  },
   "Installing: %1": {
     "Installing: %1": "جاري التثبيت: %1"
+  },
+  "Installs into %1. Turn it on there under Settings, Plugins.": {
+    "Installs into %1. Turn it on there under Settings, Plugins.": ""
   },
   "Instrumental": {
     "Instrumental": "موسيقى تصويرية"
@@ -5197,7 +5239,7 @@
     "Intensity, color, light direction": "الشدة، اللون، اتجاه الضوء"
   },
   "Interact with windows": {
-    "Interact with windows": ""
+    "Interact with windows": "التفاعل مع النوافذ"
   },
   "Interface": {
     "Interface": "الواجهة"
@@ -5209,10 +5251,10 @@
     "Interface style": "نمط الواجهة"
   },
   "Interfaces": {
-    "Interfaces": ""
+    "Interfaces": "الواجهات"
   },
   "Interfaces without their own zone will move to \"%1\".": {
-    "Interfaces without their own zone will move to \"%1\".": ""
+    "Interfaces without their own zone will move to \"%1\".": "الواجهات التي ليس لها منطقة خاصة بها ستنتقل إلى \"%1\"."
   },
   "Interlock Open": {
     "Interlock Open": "قفل الأمان مفتوح"
@@ -5230,7 +5272,7 @@
     "Invalid configuration": "تكوين غير صالح"
   },
   "Invalid package name — letters, digits and @._+:/- only.": {
-    "Invalid package name — letters, digits and @._+:/- only.": "اسم الحزمة غير صالح - يُسمح فقط بالأحرف والأرقام و @._+:/-"
+    "Invalid package name — letters, digits and @._+:/- only.": "اسم البرنامج غير صالح - يُسمح فقط بالأحرف والأرقام و @._+:/-"
   },
   "Invalid username": {
     "Invalid username": "اسم المستخدم غير صالح"
@@ -5248,16 +5290,16 @@
     "Island": "الجزيرة"
   },
   "Island activities": {
-    "Island activities": ""
+    "Island activities": "أنشطة الجزيرة"
   },
   "Island summary": {
-    "Island summary": ""
+    "Island summary": "ملخص الجزيرة"
   },
   "Island widgets": {
-    "Island widgets": ""
+    "Island widgets": "عناصر واجهة الجزيرة"
   },
   "Island widgets above the clock sit before it, the rest after it": {
-    "Island widgets above the clock sit before it, the rest after it": ""
+    "Island widgets above the clock sit before it, the rest after it": "توضع عناصر واجهة الجزيرة فوق الساعة قبلها، والباقي بعدها"
   },
   "Isolate displays": {
     "Isolate displays": "عزل الشاشات"
@@ -5287,7 +5329,7 @@
     "Keep Changes": "حفظ التغييرات"
   },
   "Keep Control Center open": {
-    "Keep Control Center open": ""
+    "Keep Control Center open": "إبقاء مركز التحكم مفتوحًا"
   },
   "Keep My Edits": {
     "Keep My Edits": "الاحتفاظ بتعديلاتي"
@@ -5329,13 +5371,13 @@
     "Key combination": "مجموعة المفاتيح"
   },
   "Key style": {
-    "Key style": ""
+    "Key style": "نمط المفتاح"
   },
   "Keybinds": {
     "Keybinds": "اختصارات لوحة المفاتيح"
   },
   "Keyboard backlight": {
-    "Keyboard backlight": ""
+    "Keyboard backlight": "إضاءة لوحة المفاتيح الخلفية"
   },
   "Keyboard layout": {
     "Keyboard layout": "تخطيط لوحة المفاتيح"
@@ -5374,10 +5416,10 @@
     "LabWC website": "موقع LabWC"
   },
   "Label": {
-    "Label": ""
+    "Label": "تسمية"
   },
   "Label (optional)": {
-    "Label (optional)": ""
+    "Label (optional)": "تسمية (اختياري)"
   },
   "Label overrides": {
     "Label overrides": "تجاوزات التسمية"
@@ -5443,7 +5485,7 @@
     "Last used on this screen": "آخر استخدام على هذه الشاشة"
   },
   "Last week": {
-    "Last week": ""
+    "Last week": "الأسبوع الماضي"
   },
   "Latitude": {
     "Latitude": "خط العرض"
@@ -5527,25 +5569,25 @@
     "Left-handed": "لليد اليسرى"
   },
   "Legend": {
-    "Legend": ""
+    "Legend": "وسيلة إيضاح"
   },
   "Length of one animation cycle": {
-    "Length of one animation cycle": ""
+    "Length of one animation cycle": "طول دورة الرسوم المتحركة الواحدة"
   },
   "Length padding": {
     "Length padding": "حشوة الطول"
   },
   "Let activities tint their slot and highlight warnings and errors": {
-    "Let activities tint their slot and highlight warnings and errors": ""
+    "Let activities tint their slot and highlight warnings and errors": "السماح للأنشطة بتلوين خانتها وتمييز التحذيرات والأخطاء"
   },
   "Let plugins and IPC clients show progress, timers and other live updates in the island": {
-    "Let plugins and IPC clients show progress, timers and other live updates in the island": ""
+    "Let plugins and IPC clients show progress, timers and other live updates in the island": "السماح للإضافات وعملاء IPC بإظهار التقدم، والمؤقتات، وغيرها من التحديثات المباشرة في الجزيرة"
   },
   "Level": {
     "Level": "المستوى"
   },
   "Library": {
-    "Library": ""
+    "Library": "المكتبة"
   },
   "Light": {
     "Light": "خفيف"
@@ -5584,13 +5626,13 @@
     "Limit set to %1%": "تم ضبط الحد على %1%"
   },
   "Limited connectivity": {
-    "Limited connectivity": ""
+    "Limited connectivity": "اتصال محدود"
   },
   "Line": {
     "Line": "خط"
   },
   "Line synced": {
-    "Line synced": ""
+    "Line synced": "خط متزامن"
   },
   "Line: %1": {
     "Line: %1": "السطر: %1"
@@ -5605,7 +5647,7 @@
     "Link copied": "تم نسخ الرابط"
   },
   "Link negotiation": {
-    "Link negotiation": ""
+    "Link negotiation": "التفاوض على الرابط"
   },
   "Link your DMS settings so the login screen follows them.": {
     "Link your DMS settings so the login screen follows them.": "اربط إعدادات DMS الخاصة بك لكي تتبعها شاشة تسجيل الدخول."
@@ -5614,7 +5656,7 @@
     "Link your DMS settings so the login screen follows them. Administrator access is required.": "اربط إعدادات DMS الخاصة بك لكي تتبعها شاشة تسجيل الدخول. مطلوب صلاحيات المسؤول."
   },
   "Link-local": {
-    "Link-local": ""
+    "Link-local": "رابط محلي"
   },
   "Linked": {
     "Linked": "مرتبط"
@@ -5623,13 +5665,13 @@
     "Linked as a snapshot": "مرتبط كلقطة"
   },
   "Linux": {
-    "Linux": ""
+    "Linux": "لينكس"
   },
   "List": {
     "List": "قائمة"
   },
   "Listen port": {
-    "Listen port": ""
+    "Listen port": "منفذ الاستماع"
   },
   "Listening": {
     "Listening": "قيد الاستماع"
@@ -5641,13 +5683,13 @@
     "Lists workspaces from whichever display has focus": "يسرد مساحات العمل من أي شاشة لديها التركيز"
   },
   "Live activities": {
-    "Live activities": ""
+    "Live activities": "أنشطة مباشرة"
   },
   "Live activities that grow out of the bar": {
     "Live activities that grow out of the bar": "الأنشطة المباشرة التي تظهر خارج الشريط"
   },
   "Live activity": {
-    "Live activity": ""
+    "Live activity": "نشاط مباشر"
   },
   "Lively palette with saturated accents.": {
     "Lively palette with saturated accents.": "لوحة ألوان حيوية مع عناصر بارزة مشبعة."
@@ -5656,7 +5698,7 @@
     "Load Average": "متوسط التحميل"
   },
   "Loading": {
-    "Loading": ""
+    "Loading": "جارٍ التحميل"
   },
   "Loading codecs...": {
     "Loading codecs...": "جاري تحميل برامج الترميز..."
@@ -5713,10 +5755,10 @@
     "Locked": "مقفل"
   },
   "Log in": {
-    "Log in": ""
+    "Log in": "تسجيل الدخول"
   },
   "Log in to network": {
-    "Log in to network": ""
+    "Log in to network": "تسجيل الدخول إلى الشبكة"
   },
   "Log out": {
     "Log out": "تسجيل الخروج"
@@ -5734,22 +5776,22 @@
     "Long Text": "نص طويل"
   },
   "Long break": {
-    "Long break": ""
+    "Long break": "استراحة طويلة"
   },
   "Long break duration": {
-    "Long break duration": ""
+    "Long break duration": "مدة الاستراحة الطويلة"
   },
   "Long break in %1": {
-    "Long break in %1": ""
+    "Long break in %1": "استراحة طويلة بعد %1"
   },
   "Long press": {
     "Long press": "ضغط مطول"
   },
   "Longer": {
-    "Longer": ""
+    "Longer": "أطول"
   },
   "Longer titles scroll inside this width": {
-    "Longer titles scroll inside this width": ""
+    "Longer titles scroll inside this width": "العناوين الأطول تتمرر ضمن هذا العرض"
   },
   "Longitude": {
     "Longitude": "خط الطول"
@@ -5764,7 +5806,7 @@
     "Low Priority": "أولوية منخفضة"
   },
   "Low and charging": {
-    "Low and charging": ""
+    "Low and charging": "منخفض والشحن"
   },
   "Low notification": {
     "Low notification": "إشعار منخفض"
@@ -5776,7 +5818,7 @@
     "Lower display refresh rate on battery": "تقليل معدل تحديث الشاشة عند استخدام البطارية"
   },
   "Lower keeps up with faster scrolling but uses more CPU": {
-    "Lower keeps up with faster scrolling but uses more CPU": ""
+    "Lower keeps up with faster scrolling but uses more CPU": "الخيار الأدنى يواكب التمرير الأسرع ولكنه يستخدم المزيد من وحدة المعالجة المركزية"
   },
   "Lower only if a mode fails for lack of bandwidth": {
     "Lower only if a mode fails for lack of bandwidth": "قم بخفضه فقط إذا فشل النمط بسبب نقص النطاق الترددي"
@@ -5794,7 +5836,7 @@
     "Lyrics providers": "مزودو كلمات الأغاني"
   },
   "M3 Expressive motion sized by surface": {
-    "M3 Expressive motion sized by surface": ""
+    "M3 Expressive motion sized by surface": "حركة M3 التعبيرية محددة الحجم حسب السطح"
   },
   "MAC address": {
     "MAC address": "عنوان MAC"
@@ -5803,10 +5845,10 @@
     "MIT License": "رخصة MIT"
   },
   "Mac": {
-    "Mac": ""
+    "Mac": "ماك"
   },
   "Magic packet": {
-    "Magic packet": ""
+    "Magic packet": "حزمة سحرية"
   },
   "Magnification": {
     "Magnification": "التكبير"
@@ -5815,7 +5857,7 @@
     "Mail": "البريد"
   },
   "Main value": {
-    "Main value": ""
+    "Main value": "القيمة الرئيسية"
   },
   "Major page faults": {
     "Major page faults": "أخطاء الصفحة الرئيسية"
@@ -5827,7 +5869,10 @@
     "Manage Registries": "إدارة السجلات"
   },
   "Manage all connections": {
-    "Manage all connections": ""
+    "Manage all connections": "إدارة جميع الاتصالات"
+  },
+  "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": {
+    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": ""
   },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "مدار بواسطة الإطار في الوضع المتصل"
@@ -5842,7 +5887,7 @@
     "Managed by the primary PAM source": "تتم إدارتها بواسطة مصدر PAM الأساسي"
   },
   "Managed files": {
-    "Managed files": ""
+    "Managed files": "ملفات مدارة"
   },
   "Mango Options": {
     "Mango Options": "خيارات Mango"
@@ -5866,10 +5911,10 @@
     "Manual show/hide": "إظهار/إخفاء يدوي"
   },
   "Map to focused window": {
-    "Map to focused window": ""
+    "Map to focused window": "تعيين للنافذة المركزة"
   },
   "Map to output": {
-    "Map to output": ""
+    "Map to output": "تعيين للمخرج"
   },
   "Map window class names to icon names for proper icon display": {
     "Map window class names to icon names for proper icon display": "تعيين أسماء فئات النوافذ لأسماء الأيقونات لعرض الأيقونات بشكل صحيح"
@@ -5922,11 +5967,14 @@
   "Match Criteria": {
     "Match Criteria": "معايير المطابقة"
   },
+  "Match app, folder, and file icons to your Material colors.": {
+    "Match app, folder, and file icons to your Material colors.": ""
+  },
   "Match compositor screen-edge gaps": {
-    "Match compositor screen-edge gaps": ""
+    "Match compositor screen-edge gaps": "مطابقة فجوات حواف الشاشة للملحن"
   },
   "Match folder colors to theme": {
-    "Match folder colors to theme": ""
+    "Match folder colors to theme": "مطابقة ألوان المجلد مع السمة"
   },
   "Match type": {
     "Match type": "مطابقة النوع"
@@ -5935,7 +5983,7 @@
     "Matches player identity or desktop file name, case-insensitive": "يطابق هوية المشغل أو اسم ملف سطح المكتب، غير حساس لحالة الأحرف"
   },
   "Matches the current settings": {
-    "Matches the current settings": ""
+    "Matches the current settings": "يطابق الإعدادات الحالية"
   },
   "Material": {
     "Material": "مادي"
@@ -6004,13 +6052,13 @@
     "Maximized and fullscreen": "مكبر وفي وضع ملء الشاشة"
   },
   "Maximum": {
-    "Maximum": ""
+    "Maximum": "الحد الأقصى"
   },
   "Maximum entries": {
     "Maximum entries": "الحد الأقصى للمدخلات"
   },
   "Maximum entries reached": {
-    "Maximum entries reached": ""
+    "Maximum entries reached": "تم الوصول إلى الحد الأقصى للمدخلات"
   },
   "Maximum entry size": {
     "Maximum entry size": "الحد الأقصى لحجم المدخل"
@@ -6025,7 +6073,7 @@
     "Maximum pinned entries reached": "تم الوصول إلى الحد الأقصى للإدخالات المثبتة"
   },
   "Maximum title width": {
-    "Maximum title width": ""
+    "Maximum title width": "الحد الأقصى لعرض العنوان"
   },
   "Media / Launcher": {
     "Media / Launcher": "الوسائط / المشغل"
@@ -6070,19 +6118,19 @@
     "Message Content": "محتوى الرسالة"
   },
   "Meter": {
-    "Meter": ""
+    "Meter": "عداد"
   },
   "Metered": {
-    "Metered": ""
+    "Metered": "محدد القياس"
   },
   "Method": {
-    "Method": ""
+    "Method": "طريقة"
   },
   "Metric": {
-    "Metric": ""
+    "Metric": "متري"
   },
   "Metrics": {
-    "Metrics": ""
+    "Metrics": "مقاييس"
   },
   "Microphone": {
     "Microphone": "الميكروفون"
@@ -6130,13 +6178,13 @@
     "Minimal palette built around a single hue.": "لوحة ألوان مبسطة مبنية حول درجة لون واحدة."
   },
   "Minimum size": {
-    "Minimum size": ""
+    "Minimum size": "الحد الأدنى للحجم"
   },
   "Minimum workspaces": {
     "Minimum workspaces": "الحد الأدنى لمساحات العمل"
   },
   "Minutes": {
-    "Minutes": ""
+    "Minutes": "دقائق"
   },
   "Mirror display": {
     "Mirror display": "عرض الشاشة المكررة"
@@ -6178,13 +6226,13 @@
     "Monitor": "شاشة العرض"
   },
   "Monitoring can keep it from sleeping": {
-    "Monitoring can keep it from sleeping": ""
+    "Monitoring can keep it from sleeping": "يمكن للمراقبة أن تمنع الجهاز من النوم"
   },
   "Monitoring off": {
     "Monitoring off": "المراقبة متوقفة"
   },
   "Monitors only": {
-    "Monitors only": ""
+    "Monitors only": "الشاشات فقط"
   },
   "Mono Audio": {
     "Mono Audio": "صوت أحادي (Mono)"
@@ -6241,7 +6289,7 @@
     "Most Vivid": "الأكثر حيوية"
   },
   "Most common": {
-    "Most common": ""
+    "Most common": "الأكثر شيوعًا"
   },
   "Most used apps": {
     "Most used apps": "التطبيقات الأكثر استخدامًا"
@@ -6253,7 +6301,7 @@
     "Motion blur": "ضبابية الحركة"
   },
   "Motion, density, scrollbars": {
-    "Motion, density, scrollbars": ""
+    "Motion, density, scrollbars": "الحركة، الكثافة، أشرطة التمرير"
   },
   "Mount": {
     "Mount": "تركيب (Mount)"
@@ -6271,22 +6319,22 @@
     "Mouse behavior": "سلوك الماوس"
   },
   "Move an interface here": {
-    "Move an interface here": ""
+    "Move an interface here": "نقل واجهة إلى هنا"
   },
   "Move down": {
-    "Move down": ""
+    "Move down": "تحريك لأسفل"
   },
   "Move here": {
-    "Move here": ""
+    "Move here": "نقل إلى هنا"
   },
   "Move notification popups below an open bar popout instead of covering it": {
-    "Move notification popups below an open bar popout instead of covering it": ""
+    "Move notification popups below an open bar popout instead of covering it": "نقل نوافذ الإشعارات المنبثقة أسفل نافذة منبثقة مفتوحة بدلاً من تغطيتها"
   },
   "Move out of scratchpad": {
     "Move out of scratchpad": "نقل خارج لوحة الخدش"
   },
   "Move to another zone": {
-    "Move to another zone": ""
+    "Move to another zone": "نقل إلى منطقة أخرى"
   },
   "Move to scratchpad": {
     "Move to scratchpad": "نقل إلى لوحة الخدش"
@@ -6295,22 +6343,22 @@
     "Move to scratchpad: %1": "نقل إلى لوحة الخدش: %1"
   },
   "Move up": {
-    "Move up": ""
+    "Move up": "تحريك لأعلى"
   },
   "Move workspace to this display": {
     "Move workspace to this display": "نقل مساحة العمل إلى هذه الشاشة"
   },
   "Movement": {
-    "Movement": ""
+    "Movement": "حركة"
   },
   "Moves an activity's icon to draw attention to it": {
-    "Moves an activity's icon to draw attention to it": ""
+    "Moves an activity's icon to draw attention to it": "يحرك أيقونة نشاط ما لجذب الانتباه إليها"
   },
   "Moves focus along with the column": {
     "Moves focus along with the column": "نقل التركيز جنبًا إلى جنب مع العمود"
   },
   "Moves focus along with the window": {
-    "Moves focus along with the window": ""
+    "Moves focus along with the window": "ينقل التركيز مع النافذة"
   },
   "Moving to Paused": {
     "Moving to Paused": "جاري الإيقاف المؤقت"
@@ -6320,6 +6368,9 @@
   },
   "Multimedia": {
     "Multimedia": "الوسائط المتعددة"
+  },
+  "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": {
+    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": ""
   },
   "Multiplexers": {
     "Multiplexers": "المضاعفات"
@@ -6388,7 +6439,7 @@
     "Needs": "يحتاج"
   },
   "Needs Plugin activities on and the workspace source shown": {
-    "Needs Plugin activities on and the workspace source shown": ""
+    "Needs Plugin activities on and the workspace source shown": "يتطلب تفعيل أنشطة الملحقات وإظهار مصدر مساحة العمل"
   },
   "Network": {
     "Network": "الشبكة"
@@ -6426,6 +6477,9 @@
   "New York, NY": {
     "New York, NY": "New York, NY"
   },
+  "New distributions": {
+    "New distributions": ""
+  },
   "New event": {
     "New event": "حدث جديد"
   },
@@ -6452,6 +6506,9 @@
   },
   "Next": {
     "Next": "التالي"
+  },
+  "Next Problem": {
+    "Next Problem": ""
   },
   "Next Transition": {
     "Next Transition": "الانتقال التالي"
@@ -6586,13 +6643,16 @@
     "No codecs found": "لم يتم العثور على ترميزات"
   },
   "No colors found": {
-    "No colors found": ""
+    "No colors found": "لم يتم العثور على ألوان"
+  },
+  "No config open": {
+    "No config open": ""
   },
   "No configurable settings": {
     "No configurable settings": "لا توجد إعدادات قابلة للتعديل"
   },
   "No cursor theme found there": {
-    "No cursor theme found there": ""
+    "No cursor theme found there": "لم يتم العثور على سمة مؤشر هناك"
   },
   "No custom theme file": {
     "No custom theme file": "لا يوجد ملف سمة مخصص"
@@ -6625,7 +6685,7 @@
     "No errors": "لا توجد أخطاء"
   },
   "No events": {
-    "No events": ""
+    "No events": "لا توجد أحداث"
   },
   "No excluded apps configured": {
     "No excluded apps configured": "لا توجد تطبيقات مستثناة مهيأة"
@@ -6655,7 +6715,7 @@
     "No human user accounts found.": "لم يتم العثور على حسابات مستخدمين بشرية."
   },
   "No icon theme found there": {
-    "No icon theme found there": ""
+    "No icon theme found there": "لم يتم العثور على سمة أيقونات هناك"
   },
   "No info items": {
     "No info items": "لا توجد عناصر معلومات"
@@ -6673,7 +6733,7 @@
     "No input devices found": "لم يتم العثور على أجهزة إدخال"
   },
   "No interfaces use this zone": {
-    "No interfaces use this zone": ""
+    "No interfaces use this zone": "لا توجد واجهات تستخدم هذه المنطقة"
   },
   "No items added yet": {
     "No items added yet": "لم يتم إضافة أي عناصر بعد"
@@ -6715,7 +6775,7 @@
     "No output devices found": "لم يتم العثور على أجهزة إخراج"
   },
   "No packages ignored. Add one here or hover an update in the popout and click the hide button.": {
-    "No packages ignored. Add one here or hover an update in the popout and click the hide button.": "لا توجد تطبيقات متجاهلة. أضف تطبيقًا هنا، أو مرر مؤشر الفأرة فوق التحديث في النافذة المنبثقة وانقر على زر الإخفاء."
+    "No packages ignored. Add one here or hover an update in the popout and click the hide button.": "لا توجد برامج متجاهلة. أضف تطبيقًا هنا، أو مرر مؤشر الفأرة فوق التحديث في النافذة المنبثقة وانقر على زر الإخفاء."
   },
   "No palettes configured. Use + to add one.": {
     "No palettes configured. Use + to add one.": "لم يتم تكوين أي لوحات. استخدم + لإضافة واحدة."
@@ -6738,6 +6798,9 @@
   "No printers configured": {
     "No printers configured": "لم يتم اعداد أي طابعة"
   },
+  "No problems to show": {
+    "No problems to show": ""
+  },
   "No profile": {
     "No profile": "بدون ملف تعريف"
   },
@@ -6757,13 +6820,13 @@
     "No results found": "لم يتم العثور على نتائج"
   },
   "No room left on the dashboard": {
-    "No room left on the dashboard": ""
+    "No room left on the dashboard": "لا توجد مساحة متبقية في لوحة المعلومات"
   },
   "No round": {
     "No round": "بدون زوايا مستديرة"
   },
   "No rules": {
-    "No rules": ""
+    "No rules": "لا توجد قواعد"
   },
   "No saved clipboard entries": {
     "No saved clipboard entries": "لا توجد إدخالات حافظة محفوظة"
@@ -6787,7 +6850,7 @@
     "No status output.": "لا يوجد مخرج للحالة."
   },
   "No supported package manager found.": {
-    "No supported package manager found.": "لم يتم العثور على مدير برنامج مدعوم."
+    "No supported package manager found.": "لم يتم العثور على مدير برامج مدعوم."
   },
   "No tabs enabled": {
     "No tabs enabled": "لا توجد علامات تبويب مفعلة"
@@ -6799,7 +6862,7 @@
     "No themes installed. Browse themes to install from the registry.": "لم يتم تثبيت أي سمات. تصفح السمات للتثبيت من السجل."
   },
   "No tooltip time zones": {
-    "No tooltip time zones": ""
+    "No tooltip time zones": "لا توجد مناطق زمنية في تلميحات الأدوات"
   },
   "No trigger": {
     "No trigger": "بدون مشغل"
@@ -6841,7 +6904,7 @@
     "No window rules configured": "لا توجد قواعد نافذة مهيأة"
   },
   "No wireless devices available": {
-    "No wireless devices available": ""
+    "No wireless devices available": "لا توجد أجهزة لاسلكية متاحة"
   },
   "No wobble": {
     "No wobble": "لا يوجد تذبذب"
@@ -6910,7 +6973,7 @@
     "Not linked": "غير مرتبط"
   },
   "Not managed, set up from its page": {
-    "Not managed, set up from its page": ""
+    "Not managed, set up from its page": "غير مدار، يتم إعداده من صفحته"
   },
   "Not on click": {
     "Not on click": "ليس عند النقر"
@@ -6925,7 +6988,7 @@
     "Not shown on this bar, so its section widgets stay hidden": "غير معروض على هذا الشريط، لذا تظل عناصر واجهته مخفية"
   },
   "Not supported in Settings": {
-    "Not supported in Settings": ""
+    "Not supported in Settings": "غير مدعوم في الإعدادات"
   },
   "Notch": {
     "Notch": "نوتش (Notch)"
@@ -7015,13 +7078,13 @@
     "Off lets the compositor decorate DMS windows. Open windows update when reopened.": "الإيقاف يسمح للمركب بتزيين نوافذ DMS. يتم تحديث النوافذ المفتوحة عند إعادة فتحها."
   },
   "Off matches the bar's opacity": {
-    "Off matches the bar's opacity": ""
+    "Off matches the bar's opacity": "إيقاف يطابق شفافية الشريط"
   },
   "Off switches show an X, on switches keep their check": {
-    "Off switches show an X, on switches keep their check": ""
+    "Off switches show an X, on switches keep their check": "مفاتيح إيقاف التشغيل تظهر علامة X، ومفاتيح التشغيل تحتفظ بعلامة الاختيار الخاصة بها"
   },
   "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": {
-    "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": ""
+    "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": "يعرض هذه الشاشة لتطبيقات الواقع الافتراضي بدلاً من استخدامها كشاشة سطح مكتب. يلزم فقط عند عدم اكتشاف سماعة الرأس تلقائيًا."
   },
   "Office": {
     "Office": "المكتب"
@@ -7041,6 +7104,9 @@
   "On": {
     "On": "مفعل"
   },
+  "On Surface": {
+    "On Surface": ""
+  },
   "On activation": {
     "On activation": "عند التنشيط"
   },
@@ -7048,10 +7114,10 @@
     "On button down": "عند الضغط على الزر"
   },
   "On change": {
-    "On change": ""
+    "On change": "عند التغيير"
   },
   "On change shows the song title for a moment when the track changes": {
-    "On change shows the song title for a moment when the track changes": ""
+    "On change shows the song title for a moment when the track changes": "عند التغيير يظهر عنوان الأغنية للحظة عند تغير المقطع"
   },
   "On indefinitely": {
     "On indefinitely": "مفعل للأبد"
@@ -7072,10 +7138,10 @@
     "Once a week": "مرة واحدة في الأسبوع"
   },
   "One tone": {
-    "One tone": ""
+    "One tone": "نغمة واحدة"
   },
   "Ongoing activities kept as small icons beside the island content. 0 hides them": {
-    "Ongoing activities kept as small icons beside the island content. 0 hides them": ""
+    "Ongoing activities kept as small icons beside the island content. 0 hides them": "يتم الاحتفاظ بالأنشطة الجارية كأيقونات صغيرة بجانب محتوى الجزيرة. القيمة 0 تخفيها"
   },
   "Online": {
     "Online": "متصل"
@@ -7096,13 +7162,13 @@
     "Only the main process of a system service can be restarted.": "يمكن فقط إعادة تشغيل العملية الرئيسية لخدمة النظام."
   },
   "Only themes in your own icon folder can be removed": {
-    "Only themes in your own icon folder can be removed": ""
+    "Only themes in your own icon folder can be removed": "يمكن فقط إزالة السمات الموجودة في مجلد الأيقونات الخاص بك"
   },
   "Only when low": {
-    "Only when low": ""
+    "Only when low": "فقط عندما تكون منخفضة"
   },
   "Only with empty search": {
-    "Only with empty search": ""
+    "Only with empty search": "فقط عند البحث الفارغ"
   },
   "Opacity": {
     "Opacity": "الشفافية"
@@ -7111,7 +7177,7 @@
     "Opaque": "غير شفاف"
   },
   "Open Appearance": {
-    "Open Appearance": ""
+    "Open Appearance": "افتح المظهر"
   },
   "Open Frame": {
     "Open Frame": "فتح الإطار"
@@ -7129,13 +7195,13 @@
     "Open a new note": "افتح ملاحظة جديدة"
   },
   "Open a niri, Hyprland or Mango config to check it.": {
-    "Open a niri, Hyprland or Mango config to check it.": ""
+    "Open a niri, Hyprland or Mango config to check it.": "افتح ملف إعدادات niri أو Hyprland أو Mango للتحقق منه."
   },
   "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": {
-    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": ""
+    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": "افتح ملف إعدادات niri أو Hyprland أو Mango. يتم التحقق منه عند فتحه وفي كل مرة تقوم فيها بالحفظ."
   },
   "Open and close": {
-    "Open and close": ""
+    "Open and close": "فتح وإغلاق"
   },
   "Open as window": {
     "Open as window": "فتح كنافذة"
@@ -7153,7 +7219,7 @@
     "Open folder": "فتح المجلد"
   },
   "Open in %1": {
-    "Open in %1": ""
+    "Open in %1": "افتح في %1"
   },
   "Open in terminal": {
     "Open in terminal": "فتح في الطرفية"
@@ -7168,7 +7234,7 @@
     "Open network": "شبكة مفتوحة"
   },
   "Open the Dux Forge panel when a save finds problems, instead of a notification": {
-    "Open the Dux Forge panel when a save finds problems, instead of a notification": ""
+    "Open the Dux Forge panel when a save finds problems, instead of a notification": "افتح لوحة Dux Forge عند اكتشاف مشاكل أثناء الحفظ، بدلاً من إرسال إشعار"
   },
   "Open widgets": {
     "Open widgets": "فتح الأدوات"
@@ -7177,7 +7243,7 @@
     "Open with": "فتح باستخدام"
   },
   "OpenSSL ciphers": {
-    "OpenSSL ciphers": ""
+    "OpenSSL ciphers": "شيفرات OpenSSL"
   },
   "Opening GitHub to remove the upvote": {
     "Opening GitHub to remove the upvote": "فتح GitHub لإزالة التصويت"
@@ -7204,7 +7270,7 @@
     "Operating system": "نظام التشغيل"
   },
   "Operator permission needed": {
-    "Operator permission needed": ""
+    "Operator permission needed": "مطلوب إذن المشغل"
   },
   "Optional description": {
     "Optional description": "وصف اختياري"
@@ -7252,10 +7318,10 @@
     "Other displays show a solid color for OLED burn-in protection": "تعرض الشاشات الأخرى لوناً ثابتاً لحماية شاشات OLED من الاحتراق"
   },
   "Other displays show blurred wallpaper with a solid color fallback": {
-    "Other displays show blurred wallpaper with a solid color fallback": ""
+    "Other displays show blurred wallpaper with a solid color fallback": "تعرض الشاشات الأخرى خلفية ضبابية مع لون ثابت كبديل"
   },
   "Other workspaces": {
-    "Other workspaces": ""
+    "Other workspaces": "مساحات العمل الأخرى"
   },
   "Out-of-memory score": {
     "Out-of-memory score": "درجة استهلاك الذاكرة"
@@ -7267,7 +7333,7 @@
     "Outer gaps": "الفجوات الخارجية"
   },
   "Outgoing traffic": {
-    "Outgoing traffic": ""
+    "Outgoing traffic": "حركة المرور الصادرة"
   },
   "Outline": {
     "Outline": "مخطط تفصيلي"
@@ -7312,7 +7378,7 @@
     "Overflow button position": "موضع زر الفائض"
   },
   "Overflow moves to the next page": {
-    "Overflow moves to the next page": ""
+    "Overflow moves to the next page": "الفيض يتحرك إلى الصفحة التالية"
   },
   "Overflow priority": {
     "Overflow priority": "أولوية الفائض"
@@ -7324,7 +7390,7 @@
     "Overlay": "تراكب (Overlay)"
   },
   "Overlay placement passes empty strip input through to windows": {
-    "Overlay placement passes empty strip input through to windows": ""
+    "Overlay placement passes empty strip input through to windows": "موضع التراكب يسمح بمرور إدخال الشريط الفارغ إلى النوافذ"
   },
   "Overridden by config": {
     "Overridden by config": "تم التجاوز بواسطة الإعدادات المحددة"
@@ -7333,13 +7399,13 @@
     "Override": "تجاوز"
   },
   "Override Font Family": {
-    "Override Font Family": ""
+    "Override Font Family": "تجاوز عائلة الخطوط"
   },
   "Override border size": {
     "Override border size": "تجاوز حجم الحدود"
   },
   "Override global window opacity": {
-    "Override global window opacity": ""
+    "Override global window opacity": "تجاوز شفافية النافذة العامة"
   },
   "Override window radius": {
     "Override window radius": "تجاوز نصف قطر النافذة"
@@ -7366,7 +7432,7 @@
     "PDF reader": "قارئ PDF"
   },
   "PEAP version": {
-    "PEAP version": ""
+    "PEAP version": "إصدار PEAP"
   },
   "PID": {
     "PID": "معرف العملية (PID)"
@@ -7381,10 +7447,10 @@
     "Package name (e.g., docker)": "اسم التطبيق (مثال: docker)"
   },
   "Package repositories moved": {
-    "Package repositories moved": "تم نقل مستودعات الحزم"
+    "Package repositories moved": "تم نقل مستودعات البرامج"
   },
   "Packages": {
-    "Packages": "الحزم"
+    "Packages": "البرامج"
   },
   "Pad": {
     "Pad": "وسادة"
@@ -7393,7 +7459,7 @@
     "Padding": "الهوامش"
   },
   "Page %1 of %2": {
-    "Page %1 of %2": ""
+    "Page %1 of %2": "الصفحة %1 من %2"
   },
   "Page faults": {
     "Page faults": "أخطاء الصفحة"
@@ -7444,7 +7510,7 @@
     "Parents": "الأصول"
   },
   "Partial apply": {
-    "Partial apply": ""
+    "Partial apply": "تطبيق جزئي"
   },
   "Partition table": {
     "Partition table": "جدول القسم"
@@ -7498,7 +7564,7 @@
     "Pause checks on battery": "إيقاف الفحوصات مؤقتًا عند استخدام البطارية"
   },
   "Pause media during breaks": {
-    "Pause media during breaks": ""
+    "Pause media during breaks": "إيقاف الوسائط مؤقتًا أثناء فترات الراحة"
   },
   "Pause night mode while a fullscreen window has focus": {
     "Pause night mode while a fullscreen window has focus": "إيقاف الوضع الليلي مؤقتاً أثناء وجود نافذة بملء الشاشة في التركيز"
@@ -7507,22 +7573,22 @@
     "Pause night mode while one of these apps has focus": "إيقاف الوضع الليلي مؤقتاً أثناء وجود أحد هذه التطبيقات في التركيز"
   },
   "Pause video wallpaper on battery": {
-    "Pause video wallpaper on battery": ""
+    "Pause video wallpaper on battery": "إيقاف خلفية الفيديو مؤقتًا عند العمل بالبطارية"
   },
   "Paused": {
     "Paused": "متوقف"
   },
   "Pauses playing media when a break starts and resumes it after": {
-    "Pauses playing media when a break starts and resumes it after": ""
+    "Pauses playing media when a break starts and resumes it after": "إيقاف تشغيل الوسائط مؤقتًا عند بدء الاستراحة واستئنافه بعدها"
   },
   "Peak": {
     "Peak": "الذروة"
   },
   "Peers": {
-    "Peers": ""
+    "Peers": "الأقران"
   },
   "Pen": {
-    "Pen": ""
+    "Pen": "قلم"
   },
   "Pending": {
     "Pending": "قيد الانتظار"
@@ -7534,7 +7600,7 @@
     "Pending Discharge": "تفريغ معلق"
   },
   "Pentagon": {
-    "Pentagon": ""
+    "Pentagon": "خماسي الأضلاع"
   },
   "Per display": {
     "Per display": "لكل شاشة"
@@ -7555,7 +7621,7 @@
     "Performance": "الأداء"
   },
   "Permanent": {
-    "Permanent": ""
+    "Permanent": "دائم"
   },
   "Permanently delete %1 item(s)? This cannot be undone.": {
     "Permanently delete %1 item(s)? This cannot be undone.": "هل تريد حذف %1 عنصر(عناصر) نهائياً؟ لا يمكن التراجع عن هذا الإجراء."
@@ -7564,10 +7630,10 @@
     "Permission denied to set profile image.": "تم رفض الإذن بتعيين صورة الملف الشخصي."
   },
   "Persistent activity slots": {
-    "Persistent activity slots": ""
+    "Persistent activity slots": "فتحات نشاط دائمة"
   },
   "Persistent keepalive": {
-    "Persistent keepalive": ""
+    "Persistent keepalive": "حفظ الاتصال دائمًا"
   },
   "Petal": {
     "Petal": "بتلة"
@@ -7576,13 +7642,13 @@
     "Pick Color": "اختر اللون"
   },
   "Pick Color from Screen": {
-    "Pick Color from Screen": ""
+    "Pick Color from Screen": "اختيار اللون من الشاشة"
   },
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "اختر مدير ملفات مختلف في الإعدادات ← شريط المهام ← المهملات."
   },
   "Pick from Screen": {
-    "Pick from Screen": ""
+    "Pick from Screen": "الاختيار من الشاشة"
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "اختر مدة إيقاف الإشعارات مؤقتاً"
@@ -7597,16 +7663,16 @@
     "Pick of the week": "اختيار الأسبوع"
   },
   "Pick on map": {
-    "Pick on map": ""
+    "Pick on map": "اختر من الخريطة"
   },
   "Picking a color needs the dms command.": {
-    "Picking a color needs the dms command.": ""
+    "Picking a color needs the dms command.": "يتطلب اختيار اللون أمر dms."
   },
   "Pill": {
     "Pill": "قرص"
   },
   "Pill shape": {
-    "Pill shape": ""
+    "Pill shape": "شكل الحبة"
   },
   "Pills": {
     "Pills": "أقراص"
@@ -7654,7 +7720,7 @@
     "Playback": "أجهزة التشغيل"
   },
   "Playback controls": {
-    "Playback controls": ""
+    "Playback controls": "عناصر التحكم في التشغيل"
   },
   "Playback error: %1": {
     "Playback error: %1": "خطأ في التشغيل: %1"
@@ -7678,7 +7744,7 @@
     "Playing audio": "تشغيل الصوت"
   },
   "Plays a sound when a break starts or ends": {
-    "Plays a sound when a break starts or ends": ""
+    "Plays a sound when a break starts or ends": "تشغيل صوت عند بدء أو انتهاء استراحة"
   },
   "Please wait...": {
     "Please wait...": "يرجى الانتظار..."
@@ -7696,7 +7762,7 @@
     "Plugin Source Code": "الكود المصدري للملحق"
   },
   "Plugin activities": {
-    "Plugin activities": ""
+    "Plugin activities": "أنشطة الملحقات"
   },
   "Plugin dependency missing": {
     "Plugin dependency missing": "تعذر العثور على تبعية الملحق"
@@ -7730,6 +7796,9 @@
   },
   "Plugins by %1": {
     "Plugins by %1": "ملحقات بواسطة %1"
+  },
+  "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": {
+    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": ""
   },
   "Plugins shown in All mode without a trigger. Drag to reorder": {
     "Plugins shown in All mode without a trigger. Drag to reorder": "الملحقات المعروضة في وضع الكل بدون مشغل. اسحب لإعادة الترتيب"
@@ -7771,10 +7840,10 @@
     "Popups hide the message until expanded": "تخفي النوافذ المنبثقة الرسالة حتى يتم توسيعها"
   },
   "Popups stay on your screen but are blacked out in screen shares and recordings": {
-    "Popups stay on your screen but are blacked out in screen shares and recordings": ""
+    "Popups stay on your screen but are blacked out in screen shares and recordings": "تبقى النوافذ المنبثقة على شاشتك ولكن يتم تعتيمها في مشاركات الشاشة والتسجيلات"
   },
   "Popups stay on your screen but are left out of screen shares and recordings": {
-    "Popups stay on your screen but are left out of screen shares and recordings": ""
+    "Popups stay on your screen but are left out of screen shares and recordings": "تبقى النوافذ المنبثقة على شاشتك ولكن يتم استبعادها من مشاركات الشاشة والتسجيلات"
   },
   "Popups, do not disturb, rules": {
     "Popups, do not disturb, rules": "النوافذ المنبثقة، عدم الإزعاج، القواعد"
@@ -7786,7 +7855,7 @@
     "Port Selection": "اختيار المنفذ"
   },
   "Port or range": {
-    "Port or range": ""
+    "Port or range": "منفذ أو نطاق"
   },
   "Port switched": {
     "Port switched": "تم تبديل المنفذ"
@@ -7816,10 +7885,10 @@
     "Possible override conflicts": "تعارضات التجاوز المحتملة"
   },
   "Postpones breaks while an app is fullscreen": {
-    "Postpones breaks while an app is fullscreen": ""
+    "Postpones breaks while an app is fullscreen": "تأجيل الاستراحات أثناء ملء الشاشة"
   },
   "Postpones breaks while the microphone is in use": {
-    "Postpones breaks while the microphone is in use": ""
+    "Postpones breaks while the microphone is in use": "تأجيل الاستراحات أثناء استخدام الميكروفون"
   },
   "Power": {
     "Power": "الطاقة"
@@ -7858,7 +7927,7 @@
     "Power profiles": "ملفات تعريف الطاقة"
   },
   "Power saving": {
-    "Power saving": ""
+    "Power saving": "توفير الطاقة"
   },
   "Power source": {
     "Power source": "مصدر الطاقة"
@@ -7867,13 +7936,13 @@
     "Power-on time": "وقت التشغيل"
   },
   "Pre-break warning": {
-    "Pre-break warning": ""
+    "Pre-break warning": "تحذير ما قبل الاستراحة"
   },
   "Pre-release": {
     "Pre-release": "ما قبل الإصدار"
   },
   "Pre-shared key": {
-    "Pre-shared key": ""
+    "Pre-shared key": "مفتاح مشارك مسبقًا"
   },
   "Precipitation": {
     "Precipitation": "هطول الأمطار"
@@ -7891,7 +7960,7 @@
     "Presentation": "عرض تقديمي"
   },
   "Preserve": {
-    "Preserve": ""
+    "Preserve": "الحفاظ على"
   },
   "Preserve split": {
     "Preserve split": "الحفاظ على الانقسام"
@@ -7912,7 +7981,7 @@
     "Press Enter and the audio system will restart to apply the change": "اضغط Enter وسيتم إعادة تشغيل نظام الصوت لتطبيق التغيير"
   },
   "Press Enter or Space to capture. Off captures when the mouse is released.": {
-    "Press Enter or Space to capture. Off captures when the mouse is released.": ""
+    "Press Enter or Space to capture. Off captures when the mouse is released.": "اضغط Enter أو المسافة للالتقاط. الإيقاف يلتقط عند تحرير الماوس."
   },
   "Press key...": {
     "Press key...": "اضغط على مفتاح..."
@@ -7927,13 +7996,13 @@
     "Preview": "معاينة"
   },
   "Preview duration": {
-    "Preview duration": ""
+    "Preview duration": "مدة المعاينة"
   },
   "Preview fullscreen break": {
-    "Preview fullscreen break": ""
+    "Preview fullscreen break": "معاينة استراحة ملء الشاشة"
   },
   "Preview pre-break warning": {
-    "Preview pre-break warning": ""
+    "Preview pre-break warning": "معاينة تحذير ما قبل الاستراحة"
   },
   "Preview: %1": {
     "Preview: %1": "معاينة: %1"
@@ -8005,7 +8074,7 @@
     "Private Key Password": "كلمة مرور المفتاح الخاص"
   },
   "Private key": {
-    "Private key": ""
+    "Private key": "مفتاح خاص"
   },
   "Process": {
     "Process": "عملية"
@@ -8062,7 +8131,7 @@
     "Profile on battery": "ملف التعريف عند استخدام البطارية"
   },
   "Profile picker": {
-    "Profile picker": ""
+    "Profile picker": "مختار الملف الشخصي"
   },
   "Profile saved: %1": {
     "Profile saved: %1": "تم حفظ ملف التعريف: %1"
@@ -8080,10 +8149,10 @@
     "Protocol": "البروتوكول"
   },
   "Public key": {
-    "Public key": ""
+    "Public key": "مفتاح عام"
   },
   "Pulse": {
-    "Pulse": ""
+    "Pulse": "نبض"
   },
   "Pulse animation": {
     "Pulse animation": "رسوم متحركة نابضة"
@@ -8131,7 +8200,7 @@
     "Quick tiles": "البلاطات السريعة"
   },
   "Quick with a slight bounce on movement": {
-    "Quick with a slight bounce on movement": ""
+    "Quick with a slight bounce on movement": "سريع مع ارتداد طفيف عند الحركة"
   },
   "Quit": {
     "Quit": "إنهاء"
@@ -8143,7 +8212,7 @@
     "Quit or restart": "إنهاء أو إعادة تشغيل"
   },
   "R": {
-    "R": ""
+    "R": "ر"
   },
   "Radius": {
     "Radius": "نصف القطر"
@@ -8176,7 +8245,7 @@
     "Reach local network devices while using an exit node": "الوصول إلى أجهزة الشبكة المحلية أثناء استخدام عقدة الخروج"
   },
   "Read": {
-    "Read": ""
+    "Read": "قراءة"
   },
   "Read the blog post": {
     "Read the blog post": "قراءة منشور المدونة"
@@ -8251,19 +8320,19 @@
     "Record app usage and past queries. Turning this off clears what is stored.": "سجل استخدام التطبيق وعمليات البحث السابقة. إيقاف هذا الخيار سيؤدي إلى مسح ما تم تخزينه."
   },
   "Rectangle": {
-    "Rectangle": ""
+    "Rectangle": "مستطيل"
   },
   "Red": {
     "Red": "أحمر"
   },
   "Redact": {
-    "Redact": ""
+    "Redact": "تنقيح"
   },
   "Redo": {
-    "Redo": ""
+    "Redo": "إعادة"
   },
   "Redraws only what changed on screen": {
-    "Redraws only what changed on screen": ""
+    "Redraws only what changed on screen": "يعيد رسم ما تغير فقط على الشاشة"
   },
   "Reduce motion": {
     "Reduce motion": "تقليل الحركة"
@@ -8290,7 +8359,7 @@
     "Regular": "عادي"
   },
   "Reject": {
-    "Reject": ""
+    "Reject": "رفض"
   },
   "Reject jobs": {
     "Reject jobs": "رفض المهام"
@@ -8359,7 +8428,7 @@
     "Remove \"%1\" from the %2 group?": "هل تريد إزالة \"%1\" من المجموعة %2؟"
   },
   "Remove '%1' from your icon folder?": {
-    "Remove '%1' from your icon folder?": ""
+    "Remove '%1' from your icon folder?": "إزالة '%1' من مجلد الأيقونات الخاص بك؟"
   },
   "Remove Shortcut?": {
     "Remove Shortcut?": "هل تريد إزالة الاختصار؟"
@@ -8368,22 +8437,22 @@
     "Remove admin": "إزالة المسؤول"
   },
   "Remove all autostart entries?": {
-    "Remove all autostart entries?": ""
+    "Remove all autostart entries?": "هل تريد إزالة جميع إدخالات البدء التلقائي؟"
   },
   "Remove all shortcuts": {
-    "Remove all shortcuts": ""
+    "Remove all shortcuts": "إزالة جميع الاختصارات"
   },
   "Remove condition": {
     "Remove condition": "إزالة الشرط"
   },
   "Remove cursor theme": {
-    "Remove cursor theme": ""
+    "Remove cursor theme": "إزالة سمة المؤشر"
   },
   "Remove every global shortcut %1 has registered?": {
-    "Remove every global shortcut %1 has registered?": ""
+    "Remove every global shortcut %1 has registered?": "إزالة كل اختصار عالمي سجله %1؟"
   },
   "Remove from folder": {
-    "Remove from folder": ""
+    "Remove from folder": "إزالة من المجلد"
   },
   "Remove from recent colors": {
     "Remove from recent colors": "إزالة من الألوان الأخيرة"
@@ -8395,10 +8464,10 @@
     "Remove greeter login access": "إزالة وصول تسجيل الدخول الترحيبي"
   },
   "Remove icon theme": {
-    "Remove icon theme": ""
+    "Remove icon theme": "إزالة سمة الأيقونات"
   },
   "Remove its include from your compositor config by hand.": {
-    "Remove its include from your compositor config by hand.": ""
+    "Remove its include from your compositor config by hand.": "أزل تضمينه من إعدادات الملحن الخاص بك يدويًا."
   },
   "Remove match": {
     "Remove match": "إزالة المطابقة"
@@ -8428,7 +8497,7 @@
     "Rename Workspace": "إعادة تسمية سطح المكتب"
   },
   "Render control": {
-    "Render control": ""
+    "Render control": "التحكم في العرض"
   },
   "Renderer": {
     "Renderer": "المصيّر (Renderer)"
@@ -8455,19 +8524,25 @@
     "Repeats while the key is held": "تكرار أثناء الضغط على المفتاح"
   },
   "Replace": {
-    "Replace": ""
+    "Replace": "استبدال"
+  },
+  "Replace All": {
+    "Replace All": ""
   },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "استبدال تسمية التخطيط المعروضة بنص مخصص، على سبيل المثال \"am-phonetic-alt\" → \"am\""
   },
   "Replace cursor theme": {
-    "Replace cursor theme": ""
+    "Replace cursor theme": "استبدال سمة المؤشر"
   },
   "Replace icon theme": {
-    "Replace icon theme": ""
+    "Replace icon theme": "استبدال سمة الأيقونات"
   },
   "Replace settings of profile \"%1\"?": {
-    "Replace settings of profile \"%1\"?": ""
+    "Replace settings of profile \"%1\"?": "استبدال إعدادات الملف الشخصي \"%1\"؟"
+  },
+  "Replace with %1": {
+    "Replace with %1": ""
   },
   "Replacement": {
     "Replacement": "استبدال"
@@ -8476,7 +8551,7 @@
     "Report": "تقرير"
   },
   "Required": {
-    "Required": ""
+    "Required": "مطلوب"
   },
   "Required plugin: %1": {
     "Required plugin: %1": "الملحق المطلوب: %1"
@@ -8523,14 +8598,17 @@
   "Reset Size": {
     "Reset Size": "إعادة تعيين الحجم"
   },
+  "Reset a plugin's settings, or disable all plugins and restore them later.": {
+    "Reset a plugin's settings, or disable all plugins and restore them later.": ""
+  },
   "Reset all settings for %1 to their default values?": {
-    "Reset all settings for %1 to their default values?": ""
+    "Reset all settings for %1 to their default values?": "هل تريد إعادة تعيين جميع إعدادات %1 إلى قيمها الافتراضية؟"
   },
   "Reset to %1": {
-    "Reset to %1": ""
+    "Reset to %1": "إعادة التعيين إلى %1"
   },
   "Reset to when applied": {
-    "Reset to when applied": ""
+    "Reset to when applied": "إعادة التعيين إلى الحالة عند التطبيق"
   },
   "Resident": {
     "Resident": "مقيم في الذاكرة"
@@ -8566,7 +8644,7 @@
     "Resume": "استئناف"
   },
   "Resume drawing": {
-    "Resume drawing": ""
+    "Resume drawing": "استئناف الرسم"
   },
   "Retention": {
     "Retention": "الاحتفاظ"
@@ -8575,7 +8653,7 @@
     "Retry": "إعادة المحاولة"
   },
   "Reuses the compiled interface from the last start": {
-    "Reuses the compiled interface from the last start": ""
+    "Reuses the compiled interface from the last start": "يعيد استخدام الواجهة المترجمة من البدء الأخير"
   },
   "Reverse scroll direction": {
     "Reverse scroll direction": "عكس اتجاه التمرير"
@@ -8584,7 +8662,7 @@
     "Revert": "تراجع"
   },
   "Revision": {
-    "Revision": ""
+    "Revision": "مراجعة"
   },
   "Right": {
     "Right": "يمين"
@@ -8638,19 +8716,19 @@
     "Rounded": "مستدير"
   },
   "Rounded fit": {
-    "Rounded fit": ""
+    "Rounded fit": "ملاءمة دائرية"
   },
   "Rounded screen corners": {
-    "Rounded screen corners": ""
+    "Rounded screen corners": "زوايا الشاشة المستديرة"
   },
   "Rounded square": {
-    "Rounded square": ""
+    "Rounded square": "مربع مستدير"
   },
   "Route Bluetooth headset controls to the active DMS media player": {
     "Route Bluetooth headset controls to the active DMS media player": "توجيه عناصر تحكم سماعة البلوتوث إلى مشغل وسائط DMS النشط"
   },
   "Routes": {
-    "Routes": ""
+    "Routes": "المسارات"
   },
   "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": {
     "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": "يوجه المشغل، ولوحة المعلومات، ومركز التحكم، واختصارات الإشعارات. نقرات أداة الشريط تفتح دائماً نافذتها المنبثقة الخاصة"
@@ -8674,10 +8752,10 @@
     "Rules (%1)": "القواعد (%1)"
   },
   "Rules are locked": {
-    "Rules are locked": ""
+    "Rules are locked": "القواعد مقفلة"
   },
   "Rules are unlocked": {
-    "Rules are unlocked": ""
+    "Rules are unlocked": "القواعد غير مقفلة"
   },
   "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": {
     "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": "القواعد الموجودة في تكوين مدير النوافذ الخاص بك. هذه للقراءة فقط هنا، استخدم \"تحويل إلى DMS\" لإنشاء نسخة قابلة للتعديل."
@@ -8695,7 +8773,7 @@
     "Run DMS templates": "تشغيل قوالب DMS"
   },
   "Run Tailscale SSH server": {
-    "Run Tailscale SSH server": ""
+    "Run Tailscale SSH server": "تشغيل خادم Tailscale SSH"
   },
   "Run a program (e.g., firefox, kitty)": {
     "Run a program (e.g., firefox, kitty)": "تشغيل برنامج (مثل firefox، kitty)"
@@ -8707,13 +8785,13 @@
     "Run an external command on each wallpaper change and merge its JSON palette into %1 under a namespace, so templates can use e.g. %2. The command receives the wallpaper as %3 and the mode as %4.": "قم بتشغيل أمر خارجي عند كل تغيير لخلفية الشاشة ودمج لوحة JSON الخاصة به في %1 تحت مساحة اسم، حتى تتمكن القوالب من استخدام مثلاً %2. يتلقى الأمر الخلفية كـ %3 والوضع كـ %4."
   },
   "Run as exit node": {
-    "Run as exit node": ""
+    "Run as exit node": "تشغيل كعقدة خروج"
   },
   "Run full sync": {
     "Run full sync": "تشغيل مزامنة كاملة"
   },
   "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": {
-    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": ""
+    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": "تشغيل فحص إعدادات الملحن في كل مرة يتم فيها حفظ ملف إعدادات niri أو Hyprland أو Mango"
   },
   "Run user templates": {
     "Run user templates": "تشغيل قوالب المستخدم"
@@ -8737,7 +8815,7 @@
     "Runs in a terminal.": "يعمل في Terminal."
   },
   "Runs past the end": {
-    "Runs past the end": ""
+    "Runs past the end": "يعمل بعد النهاية"
   },
   "Runs programs on your computer": {
     "Runs programs on your computer": "يشغل برامج على حاسوبك"
@@ -8746,7 +8824,7 @@
     "Runs shell commands": "يشغل أوامر النظام (shell)"
   },
   "Runtime": {
-    "Runtime": ""
+    "Runtime": "وقت التشغيل"
   },
   "S": {
     "S": "S"
@@ -8770,7 +8848,7 @@
     "Same as workspace change": "مثل تغيير مساحة العمل"
   },
   "Same keys as %1": {
-    "Same keys as %1": ""
+    "Same keys as %1": "نفس مفاتيح %1"
   },
   "Satellites": {
     "Satellites": "الأقمار الصناعية"
@@ -8796,23 +8874,26 @@
   "Save and paste": {
     "Save and paste": "حفظ ولصق"
   },
+  "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": {
+    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": ""
+  },
   "Save credentials": {
     "Save credentials": "حفظ بيانات الاعتماد"
   },
   "Save location, format, capture behavior": {
-    "Save location, format, capture behavior": ""
+    "Save location, format, capture behavior": "حفظ الموقع، التنسيق، سلوك الالتقاط"
   },
   "Save opened files as you type": {
-    "Save opened files as you type": ""
+    "Save opened files as you type": "حفظ الملفات المفتوحة أثناء الكتابة"
   },
   "Save password": {
     "Save password": "حفظ كلمة المرور"
   },
   "Save permanently": {
-    "Save permanently": ""
+    "Save permanently": "حفظ بشكل دائم"
   },
   "Save to file": {
-    "Save to file": ""
+    "Save to file": "حفظ في ملف"
   },
   "Save your work first. Open apps will close.": {
     "Save your work first. Open apps will close.": "احفظ عملك أولاً. سيتم إغلاق التطبيقات المفتوحة."
@@ -8839,7 +8920,7 @@
     "Saves its state": "يحفظ حالته"
   },
   "Saving": {
-    "Saving": ""
+    "Saving": "جاري الحفظ"
   },
   "Saving...": {
     "Saving...": "جارٍ الحفظ..."
@@ -8878,7 +8959,7 @@
     "Score": "النتيجة"
   },
   "Screen / Pinned": {
-    "Screen / Pinned": ""
+    "Screen / Pinned": "شاشة / مثبتة"
   },
   "Screen sharing": {
     "Screen sharing": "مشاركة الشاشة"
@@ -8887,7 +8968,7 @@
     "Screen time": "وقت الشاشة"
   },
   "Screen time & limits": {
-    "Screen time & limits": ""
+    "Screen time & limits": "وقت الشاشة والحدود"
   },
   "Screen time and app limits": {
     "Screen time and app limits": "وقت الشاشة وحدود التطبيقات"
@@ -8896,7 +8977,7 @@
     "Screen time history": "سجل وقت الشاشة"
   },
   "Screenshot": {
-    "Screenshot": ""
+    "Screenshot": "لقطة شاشة"
   },
   "Screenshot unavailable": {
     "Screenshot unavailable": "لقطة الشاشة غير متاحة"
@@ -8911,25 +8992,25 @@
     "Scroll GitHub": "تمرير GitHub"
   },
   "Scroll capture interval": {
-    "Scroll capture interval": ""
+    "Scroll capture interval": "فاصل التقاط التمرير"
   },
   "Scroll in the empty space next to the island and satellite widgets": {
-    "Scroll in the empty space next to the island and satellite widgets": ""
+    "Scroll in the empty space next to the island and satellite widgets": "التمرير في المساحة الفارغة بجوار أدوات الجزيرة والأقمار الصناعية"
   },
   "Scroll in the gap between the bar and the display edge": {
-    "Scroll in the gap between the bar and the display edge": ""
+    "Scroll in the gap between the bar and the display edge": "التمرير في الفجوة بين الشريط وحافة الشاشة"
   },
   "Scroll lyrics": {
-    "Scroll lyrics": ""
+    "Scroll lyrics": "تمرير الكلمات"
   },
   "Scroll method": {
     "Scroll method": "طريقة التمرير"
   },
   "Scroll on empty strip": {
-    "Scroll on empty strip": ""
+    "Scroll on empty strip": "التمرير على الشريط الفارغ"
   },
   "Scroll shadows": {
-    "Scroll shadows": ""
+    "Scroll shadows": "ظلال التمرير"
   },
   "Scroll song title": {
     "Scroll song title": "تمرير عنوان الأغنية"
@@ -8956,13 +9037,13 @@
     "Search applications...": "البحث عن التطبيقات..."
   },
   "Search city or time zone...": {
-    "Search city or time zone...": ""
+    "Search city or time zone...": "البحث عن مدينة أو منطقة زمنية..."
   },
   "Search devices...": {
     "Search devices...": "البحث عن الأجهزة..."
   },
   "Search domains": {
-    "Search domains": ""
+    "Search domains": "نطاقات البحث"
   },
   "Search or press a shortcut...": {
     "Search or press a shortcut...": "ابحث أو اضغط على اختصار..."
@@ -8989,7 +9070,7 @@
     "Search widgets...": "بحث عن الأدوات..."
   },
   "Search window rules...": {
-    "Search window rules...": ""
+    "Search window rules...": "البحث عن قواعد النافذة..."
   },
   "Second factor (AND)": {
     "Second factor (AND)": "عامل ثانٍ (AND)"
@@ -8998,7 +9079,7 @@
     "Secondary": "ثانوي"
   },
   "Secondary time zone": {
-    "Secondary time zone": ""
+    "Secondary time zone": "منطقة زمنية ثانوية"
   },
   "Section dividers": {
     "Section dividers": "فواصل الأقسام"
@@ -9049,7 +9130,7 @@
     "Select": "تحديد"
   },
   "Select All": {
-    "Select All": ""
+    "Select All": "تحديد الكل"
   },
   "Select Application": {
     "Select Application": "اختر التطبيق"
@@ -9103,13 +9184,13 @@
     "Select network": "تحديد الشبكة"
   },
   "Select settings to import": {
-    "Select settings to import": ""
+    "Select settings to import": "اختر الإعدادات المراد استيرادها"
   },
   "Selected image file not found.": {
     "Selected image file not found.": "ملف الصورة المحدد غير موجود."
   },
   "Semi-transparent fullscreen windows show what is behind them": {
-    "Semi-transparent fullscreen windows show what is behind them": ""
+    "Semi-transparent fullscreen windows show what is behind them": "تظهر النوافذ شبه الشفافة بملء الشاشة ما خلفها"
   },
   "Sends the playing artist and album name to Apple": {
     "Sends the playing artist and album name to Apple": "إرسال اسم الفنان والألبوم قيد التشغيل إلى Apple"
@@ -9136,7 +9217,7 @@
     "Separate light and dark": "فصل الفاتح والداكن"
   },
   "Separate network": {
-    "Separate network": ""
+    "Separate network": "شبكة منفصلة"
   },
   "Separate per display": {
     "Separate per display": "فصل لكل شاشة"
@@ -9154,13 +9235,13 @@
     "Server": "الخادم"
   },
   "Server is not verified without a CA certificate": {
-    "Server is not verified without a CA certificate": ""
+    "Server is not verified without a CA certificate": "الخادم غير موثق بدون شهادة CA"
   },
   "Service": {
     "Service": "خدمة"
   },
   "Service or port, action and source": {
-    "Service or port, action and source": ""
+    "Service or port, action and source": "خدمة أو منفذ، إجراء ومصدر"
   },
   "Session": {
     "Session": "جلسة"
@@ -9172,10 +9253,10 @@
     "Session switching requires loginctl/elogind": "تبديل الجلسة يتطلب loginctl/elogind"
   },
   "Set as default": {
-    "Set as default": ""
+    "Set as default": "تعيين كافتراضي"
   },
   "Set by activity": {
-    "Set by activity": ""
+    "Set by activity": "تعيين حسب النشاط"
   },
   "Set custom device name": {
     "Set custom device name": "تعيين اسم مخصص للجهاز"
@@ -9202,7 +9283,7 @@
     "Set up a Wi-Fi hotspot for sharing this connection.": "إعداد نقطة اتصال Wi-Fi لمشاركة هذا الاتصال."
   },
   "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": {
-    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": ""
+    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": "يضبط لون السمة في متصفحات Chrome وChromium وBrave وEdge وHelium من خلال سياسة النظام. يتطلب صلاحيات المسؤول ويقفل أداة اختيار الألوان الخاصة بالمتصفح"
   },
   "Setting": {
     "Setting": "إعداد"
@@ -9226,10 +9307,10 @@
     "Setup": "الإعداد"
   },
   "Shaded": {
-    "Shaded": ""
+    "Shaded": "مظلل"
   },
   "Shaded + highlight": {
-    "Shaded + highlight": ""
+    "Shaded + highlight": "مظلل + تمييز"
   },
   "Shadow": {
     "Shadow": "ظل"
@@ -9241,7 +9322,7 @@
     "Shadows": "الظلال"
   },
   "Shape of the album cover in the pill": {
-    "Shape of the album cover in the pill": ""
+    "Shape of the album cover in the pill": "شكل غلاف الألبوم في الكبسولة"
   },
   "Shapes use the %1 theme's colors": {
     "Shapes use the %1 theme's colors": "تستخدم الأشكال ألوان سمة %1"
@@ -9262,13 +9343,13 @@
     "Shared shortcuts": "اختصارات مشتركة"
   },
   "Sheet": {
-    "Sheet": ""
+    "Sheet": "ورقة"
   },
   "Shell": {
     "Shell": "الغلاف"
   },
   "Shell animations": {
-    "Shell animations": ""
+    "Shell animations": "رسوم متحركة للغلاف"
   },
   "Shift+Enter to copy": {
     "Shift+Enter to copy": "Shift+Enter للنسخ"
@@ -9280,22 +9361,22 @@
     "Short": "قصير"
   },
   "Short break": {
-    "Short break": ""
+    "Short break": "استراحة قصيرة"
   },
   "Short break duration": {
-    "Short break duration": ""
+    "Short break duration": "مدة الاستراحة القصيرة"
   },
   "Short break in %1": {
-    "Short break in %1": ""
+    "Short break in %1": "استراحة قصيرة في %1"
   },
   "Short break interval": {
-    "Short break interval": ""
+    "Short break interval": "فاصل الاستراحة القصيرة"
   },
   "Short breaks before long break": {
-    "Short breaks before long break": ""
+    "Short breaks before long break": "عدد الاستراحات القصيرة قبل الاستراحة الطويلة"
   },
   "Short name": {
-    "Short name": ""
+    "Short name": "اسم قصير"
   },
   "Shortcut": {
     "Shortcut": "اختصار"
@@ -9304,7 +9385,7 @@
     "Shortcut (%1)": "اختصار (%1)"
   },
   "Shortcut hints": {
-    "Shortcut hints": ""
+    "Shortcut hints": "تلميحات الاختصارات"
   },
   "Shortcuts": {
     "Shortcuts": "اختصارات"
@@ -9313,7 +9394,7 @@
     "Shortcuts (%1)": "الاختصارات (%1)"
   },
   "Shortcuts apps use from any window": {
-    "Shortcuts apps use from any window": ""
+    "Shortcuts apps use from any window": "اختصارات تستخدمها التطبيقات من أي نافذة"
   },
   "Shortcuts, keyboard, mouse": {
     "Shortcuts, keyboard, mouse": "اختصارات، لوحة مفاتيح، فأرة"
@@ -9322,7 +9403,7 @@
     "Shortens the bar at both ends": "يقصّر الشريط من كلا الطرفين"
   },
   "Shorter": {
-    "Shorter": ""
+    "Shorter": "أقصر"
   },
   "Show": {
     "Show": "إظهار"
@@ -9331,19 +9412,19 @@
     "Show \"config reloaded\" toast": "عرض إشعار \"تم إعادة تحميل التكوين\""
   },
   "Show %1": {
-    "Show %1": ""
+    "Show %1": "إظهار %1"
   },
   "Show AM/PM": {
     "Show AM/PM": "عرض صباحاً/مساءً"
   },
   "Show Edit widgets in app context menu": {
-    "Show Edit widgets in app context menu": ""
+    "Show Edit widgets in app context menu": "إظهار أدوات التعديل في قائمة سياق التطبيق"
   },
   "Show Line Numbers": {
     "Show Line Numbers": "إظهار أرقام الأسطر"
   },
   "Show Problems": {
-    "Show Problems": ""
+    "Show Problems": "إظهار المشكلات"
   },
   "Show QR Code": {
     "Show QR Code": "عرض رمز QR"
@@ -9351,26 +9432,29 @@
   "Show Saved Items": {
     "Show Saved Items": "إظهار العناصر المحفوظة"
   },
+  "Show a second time zone beside the clock, or more time zones on hover.": {
+    "Show a second time zone beside the clock, or more time zones on hover.": ""
+  },
   "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
-    "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": ""
+    "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": "عرض مناطق زمنية إضافية عند تمرير المؤشر فوق الساعة، مثل \"UTC\" أو \"Asia/Tokyo\""
   },
   "Show all tags": {
     "Show all tags": "عرض جميع الوسوم"
   },
   "Show all zones": {
-    "Show all zones": ""
+    "Show all zones": "عرض كل المناطق"
   },
   "Show an icon and title in the island; keep the original notification in the notification center": {
-    "Show an icon and title in the island; keep the original notification in the notification center": ""
+    "Show an icon and title in the island; keep the original notification in the notification center": "إظهار أيقونة وعنوان في الجزيرة؛ مع الاحتفاظ بالإشعار الأصلي في مركز الإشعارات"
   },
   "Show app descriptions": {
-    "Show app descriptions": ""
+    "Show app descriptions": "إظهار أوصاف التطبيقات"
   },
   "Show app icons": {
-    "Show app icons": ""
+    "Show app icons": "إظهار أيقونات التطبيقات"
   },
   "Show app name": {
-    "Show app name": ""
+    "Show app name": "إظهار اسم التطبيق"
   },
   "Show apps": {
     "Show apps": "عرض التطبيقات"
@@ -9379,7 +9463,7 @@
     "Show badge": "عرض الشارة"
   },
   "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": {
-    "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": ""
+    "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": "عرض خلفية ضبابية بدلاً من خلفية صلبة. قم بتعطيلها للحماية من احتراق شاشات OLED."
   },
   "Show charge rate": {
     "Show charge rate": "عرض معدل الشحن"
@@ -9457,10 +9541,10 @@
     "Show mount path": "إظهار مسار التثبيت"
   },
   "Show name": {
-    "Show name": ""
+    "Show name": "عرض الاسم"
   },
   "Show notification": {
-    "Show notification": ""
+    "Show notification": "إظهار الإشعار"
   },
   "Show occupied only": {
     "Show occupied only": "عرض المشغول فقط"
@@ -9478,10 +9562,10 @@
     "Show on overview only": "العرض في النظرة العامة فقط"
   },
   "Show on/off indicators": {
-    "Show on/off indicators": ""
+    "Show on/off indicators": "إظهار مؤشرات التشغيل/الإيقاف"
   },
   "Show package source badges": {
-    "Show package source badges": "عرض شارات مصدر الحزمة"
+    "Show package source badges": "عرض شارات مصدر التطبيق"
   },
   "Show percentage": {
     "Show percentage": "عرض النسبة المئوية"
@@ -9505,7 +9589,7 @@
     "Show restart DMS": "عرض إعادة تشغيل DMS"
   },
   "Show running apps": {
-    "Show running apps": ""
+    "Show running apps": "إظهار التطبيقات قيد التشغيل"
   },
   "Show scratchpads": {
     "Show scratchpads": "إظهار لوحات الخدش"
@@ -9532,7 +9616,7 @@
     "Show the text being composed inside the app instead of the candidate window": "عرض النص الذي يتم إنشاؤه داخل التطبيق بدلاً من نافذة المرشحين"
   },
   "Show time zone": {
-    "Show time zone": ""
+    "Show time zone": "إظهار المنطقة الزمنية"
   },
   "Show upgrade in a window": {
     "Show upgrade in a window": "عرض الترقية في نافذة"
@@ -9553,10 +9637,10 @@
     "Show window": "إظهار النافذة"
   },
   "Show window title": {
-    "Show window title": ""
+    "Show window title": "إظهار عنوان النافذة"
   },
   "Show workspace changes in the island instead of the regular OSD": {
-    "Show workspace changes in the island instead of the regular OSD": ""
+    "Show workspace changes in the island instead of the regular OSD": "إظهار تغييرات مساحة العمل في الجزيرة بدلاً من شاشة OSD العادية"
   },
   "Shown only while the microphone, camera or screen sharing is in use": {
     "Shown only while the microphone, camera or screen sharing is in use": "يظهر فقط أثناء استخدام الميكروفون أو الكاميرا أو مشاركة الشاشة"
@@ -9571,10 +9655,10 @@
     "Shows only windows from the dock's own display": "يعرض فقط النوافذ من شاشة القفص (Dock) نفسها"
   },
   "Shows the Skip button on break reminders": {
-    "Shows the Skip button on break reminders": ""
+    "Shows the Skip button on break reminders": "إظهار زر التخطي في تذكيرات الاستراحة"
   },
   "Shows the Snooze button on break reminders": {
-    "Shows the Snooze button on break reminders": ""
+    "Shows the Snooze button on break reminders": "إظهار زر الغفوة في تذكيرات الاستراحة"
   },
   "Shows the dashboard tab bar instead of the sheet handle": {
     "Shows the dashboard tab bar instead of the sheet handle": "يعرض شريط علامات تبويب لوحة المعلومات بدلاً من مقبض الورقة"
@@ -9595,7 +9679,7 @@
     "Shutdown": "إيقاف التشغيل"
   },
   "Sidebar background": {
-    "Sidebar background": ""
+    "Sidebar background": "خلفية الشريط الجانبي"
   },
   "Signal": {
     "Signal": "الإشارة"
@@ -9631,7 +9715,7 @@
     "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": "تخطي كلمة مرور شاشة الترحيب بعد التشغيل حتى تقوم بتسجيل الخروج. لا يتغير إلغاء قفل الشاشة. يسري المفعول عند إعادة التشغيل التالية بعد المزامنة."
   },
   "Skipped": {
-    "Skipped": ""
+    "Skipped": "تم التخطي"
   },
   "Slanted": {
     "Slanted": "مائل"
@@ -9649,7 +9733,7 @@
     "Slots used": "الفتحات المستخدمة"
   },
   "Slowdown": {
-    "Slowdown": ""
+    "Slowdown": "تباطؤ"
   },
   "Small": {
     "Small": "صغير"
@@ -9664,10 +9748,10 @@
     "Smart split": "انقسام ذكي"
   },
   "Smart suppression": {
-    "Smart suppression": ""
+    "Smart suppression": "الكبح الذكي"
   },
   "Smart suppression, sound and media": {
-    "Smart suppression, sound and media": ""
+    "Smart suppression, sound and media": "الكبح الذكي، الصوت والوسائط"
   },
   "Smartcard Authentication": {
     "Smartcard Authentication": "مصادقة البطاقة الذكية"
@@ -9682,10 +9766,10 @@
     "Snap": "محاذاة (Snap)"
   },
   "Snooze": {
-    "Snooze": ""
+    "Snooze": "غفوة"
   },
   "Snoozed": {
-    "Snoozed": ""
+    "Snoozed": "تم الغفوة"
   },
   "Snow": {
     "Snow": "ثلوج"
@@ -9730,7 +9814,7 @@
     "Sound & media": "الصوت والوسائط"
   },
   "Sound alerts": {
-    "Sound alerts": ""
+    "Sound alerts": "تنبيهات صوتية"
   },
   "Sound theme": {
     "Sound theme": "سمة الصوت"
@@ -9739,7 +9823,7 @@
     "Sounds": "الأصوات"
   },
   "Source (optional)": {
-    "Source (optional)": ""
+    "Source (optional)": "المصدر (اختياري)"
   },
   "Source color": {
     "Source color": "لون المصدر"
@@ -9751,10 +9835,10 @@
     "Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.": "مصادر الملحقات والسمات. السجلات هي مستودعات git تحتوي على دليل plugins/ أو themes/."
   },
   "Space reserved for editing\nFinish to apply the selected height.": {
-    "Space reserved for editing\nFinish to apply the selected height.": ""
+    "Space reserved for editing\nFinish to apply the selected height.": "مساحة محجوزة للتحرير. انتهِ لتطبيق الارتفاع المحدد."
   },
   "Space reserved for stable page height": {
-    "Space reserved for stable page height": ""
+    "Space reserved for stable page height": "مساحة محجوزة لارتفاع صفحة ثابت"
   },
   "Space-separated; {image} and {mode} are substituted": {
     "Space-separated; {image} and {mode} are substituted": "مفصولة بمسافات؛ يتم استبدال {image} و {mode}"
@@ -9784,7 +9868,7 @@
     "Speed, scrolling, tap to click": "السرعة، التمرير، النقر للضغط"
   },
   "Spin": {
-    "Spin": ""
+    "Spin": "دوران"
   },
   "Spin-up time": {
     "Spin-up time": "وقت الدوران"
@@ -9817,7 +9901,7 @@
     "Spring": "نابض (Spring)"
   },
   "Spring and ripple effects are disabled while Reduce motion is enabled.": {
-    "Spring and ripple effects are disabled while Reduce motion is enabled.": ""
+    "Spring and ripple effects are disabled while Reduce motion is enabled.": "يتم تعطيل تأثيرات النابض والتموج عند تفعيل خيار تقليل الحركة."
   },
   "Spring damping": {
     "Spring damping": "تخميد النابض"
@@ -9832,13 +9916,13 @@
     "Square": "مربع"
   },
   "Squircle": {
-    "Squircle": ""
+    "Squircle": "شكل دائري مربع"
   },
   "Stable": {
     "Stable": "مستقر"
   },
   "Stable privacy": {
-    "Stable privacy": ""
+    "Stable privacy": "خصوصية مستقرة"
   },
   "Stack": {
     "Stack": "مكدس"
@@ -9847,7 +9931,7 @@
     "Stacked": "مكدس"
   },
   "Stamp": {
-    "Stamp": ""
+    "Stamp": "ختم"
   },
   "Standard": {
     "Standard": "قياسي"
@@ -9871,7 +9955,7 @@
     "Started": "بدأ"
   },
   "Started by %1": {
-    "Started by %1": ""
+    "Started by %1": "بدأ بواسطة %1"
   },
   "Starting hotspot...": {
     "Starting hotspot...": "جاري بدء نقطة الاتصال..."
@@ -9882,23 +9966,26 @@
   "Starting...": {
     "Starting...": "جاري البدء..."
   },
+  "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": {
+    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": ""
+  },
   "Startup Behavior": {
     "Startup Behavior": "سلوك بدء التشغيل"
   },
   "Startup cache": {
-    "Startup cache": ""
+    "Startup cache": "ذاكرة التخزين المؤقت لبدء التشغيل"
   },
   "State": {
     "State": "الحالة"
   },
   "Statistics": {
-    "Statistics": ""
+    "Statistics": "إحصائيات"
   },
   "Statistics & testing": {
-    "Statistics & testing": ""
+    "Statistics & testing": "الإحصائيات والاختبار"
   },
   "Status, zones and rules": {
-    "Status, zones and rules": ""
+    "Status, zones and rules": "الحالة، المناطق والقواعد"
   },
   "Stay awake with the lid closed": {
     "Stay awake with the lid closed": "ابق مستيقظاً مع إغلاق الغطاء"
@@ -9910,7 +9997,7 @@
     "Stays visible while the workspace has no windows": "يبقى مرئياً بينما لا تحتوي مساحة العمل على نوافذ"
   },
   "Stock %1 animations": {
-    "Stock %1 animations": ""
+    "Stock %1 animations": "رسوم متحركة %1 الافتراضية"
   },
   "Stop": {
     "Stop": "قف"
@@ -9919,10 +10006,10 @@
     "Stop ignoring %1": "إلغاء تجاهل %1"
   },
   "Stop managing": {
-    "Stop managing": ""
+    "Stop managing": "إيقاف الإدارة"
   },
   "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": {
-    "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": ""
+    "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": "إيقاف الإدارة يعلق التضمين في ملف تهيئتك %1 ويحتفظ بملف DMS، لكي تتولى إعداداتك الخاصة المسؤولية. الإعداد في الصفحة يعيد تشغيله."
   },
   "Stopped": {
     "Stopped": "متوقف"
@@ -9934,7 +10021,7 @@
     "Stopping": "جاري الإيقاف"
   },
   "Stopping...": {
-    "Stopping...": ""
+    "Stopping...": "جارٍ الإيقاف..."
   },
   "Stops syncing your DMS settings to the greeter. Set up links them again.": {
     "Stops syncing your DMS settings to the greeter. Set up links them again.": "يتوقف عن مزامنة إعدادات DMS الخاصة بك مع شاشة الترحيب. الإعداد يعيد ربطهم."
@@ -9943,7 +10030,7 @@
     "Storage": "التخزين"
   },
   "Strength": {
-    "Strength": ""
+    "Strength": "القوة"
   },
   "Stretch": {
     "Stretch": "تمديد"
@@ -9961,22 +10048,22 @@
     "Style, search, hidden apps": "نمط، بحث، تطبيقات مخفية"
   },
   "Style, speed, bounce": {
-    "Style, speed, bounce": ""
+    "Style, speed, bounce": "النمط، السرعة، الارتداد"
   },
   "Styles outside of Default use more GPU": {
     "Styles outside of Default use more GPU": "الأنماط خارج النمط الافتراضي تستهلك المزيد من طاقة المعالج الرسومي (GPU)"
   },
   "Subnet routes": {
-    "Subnet routes": ""
+    "Subnet routes": "مسارات الشبكة الفرعية"
   },
   "Success": {
     "Success": "نجاح"
   },
   "Suffix": {
-    "Suffix": ""
+    "Suffix": "لاحقة"
   },
   "Summarize matching notifications": {
-    "Summarize matching notifications": ""
+    "Summarize matching notifications": "تلخيص الإشعارات المطابقة"
   },
   "Summary": {
     "Summary": "ملخص"
@@ -9991,7 +10078,7 @@
     "Sun": "شمس"
   },
   "Sunny": {
-    "Sunny": ""
+    "Sunny": "مشمس"
   },
   "Sunrise": {
     "Sunrise": "شروق الشمس"
@@ -10006,13 +10093,13 @@
     "Suppress duplicates": "قمع التكرارات"
   },
   "Suppress during meetings": {
-    "Suppress during meetings": ""
+    "Suppress during meetings": "كبح أثناء الاجتماعات"
   },
   "Suppress events": {
     "Suppress events": "كبح الأحداث"
   },
   "Suppress in fullscreen": {
-    "Suppress in fullscreen": ""
+    "Suppress in fullscreen": "كبح أثناء ملء الشاشة"
   },
   "Surface Border Color": {
     "Surface Border Color": "لون حدود السطح"
@@ -10027,7 +10114,7 @@
     "Surface opacity": "شفافية السطح"
   },
   "Surface tint": {
-    "Surface tint": ""
+    "Surface tint": "تدرج السطح"
   },
   "Surfaces": {
     "Surfaces": "الأسطح"
@@ -10060,7 +10147,7 @@
     "Switch between display configurations": "التبديل بين تكوينات العرض"
   },
   "Switch between saved setups": {
-    "Switch between saved setups": ""
+    "Switch between saved setups": "التبديل بين الإعدادات المحفوظة"
   },
   "Switch between the first input method and the active one": {
     "Switch between the first input method and the active one": "التبديل بين طريقة الإدخال الأولى والطريقة النشطة"
@@ -10075,10 +10162,10 @@
     "Switches to power saver at the low battery threshold": "يتحول إلى وضع توفير الطاقة عند وصول البطارية إلى حد منخفض"
   },
   "Switches workspaces": {
-    "Switches workspaces": ""
+    "Switches workspaces": "تبديل مساحات العمل"
   },
   "Switches workspaces (reversed)": {
-    "Switches workspaces (reversed)": ""
+    "Switches workspaces (reversed)": "تبديل مساحات العمل (معكوس)"
   },
   "Switching to the current workspace returns to the previous one": {
     "Switching to the current workspace returns to the previous one": "التبديل إلى مساحة العمل الحالية يعيد إلى السابقة"
@@ -10090,7 +10177,7 @@
     "Sync": "مزامنة"
   },
   "Sync changes to this profile": {
-    "Sync changes to this profile": ""
+    "Sync changes to this profile": "مزامنة التغييرات مع هذا الملف الشخصي"
   },
   "Sync completed successfully.": {
     "Sync completed successfully.": "تمت المزامنة بنجاح."
@@ -10111,7 +10198,7 @@
     "Sync with portal": "مزامنة مع البوابة"
   },
   "Synchronized": {
-    "Synchronized": ""
+    "Synchronized": "مُزامَن"
   },
   "Syncing...": {
     "Syncing...": "جارٍ المزامنة..."
@@ -10138,7 +10225,7 @@
     "System notification area icons": "أيقونات منطقة إشعارات النظام"
   },
   "System packages": {
-    "System packages": "حزم النظام"
+    "System packages": "برامج النظام"
   },
   "System report": {
     "System report": "تقرير النظام"
@@ -10210,7 +10297,7 @@
     "Tailscale not available": "Tailscale غير متاح"
   },
   "Take screenshot": {
-    "Take screenshot": ""
+    "Take screenshot": "أخذ لقطة شاشة"
   },
   "Tap and drag": {
     "Tap and drag": "النقر والسحب"
@@ -10228,7 +10315,7 @@
     "Teal": "أزرق مخضر"
   },
   "Temp": {
-    "Temp": ""
+    "Temp": "مؤقت"
   },
   "Temperature": {
     "Temperature": "درجة الحرارة"
@@ -10249,13 +10336,13 @@
     "Terminals always dark": "محطات الطرفية داكنة دائماً"
   },
   "Terminals and file managers paste the saved file": {
-    "Terminals and file managers paste the saved file": ""
+    "Terminals and file managers paste the saved file": "تقوم المحطات الطرفية ومديرو الملفات بلصق الملف المحفوظ"
   },
   "Tertiary": {
     "Tertiary": "ثالثي"
   },
   "Test alert sound": {
-    "Test alert sound": ""
+    "Test alert sound": "اختبار صوت التنبيه"
   },
   "Test connection": {
     "Test connection": "اختبار الاتصال"
@@ -10267,7 +10354,7 @@
     "Test page sent to printer": "تم إرسال صفحة الاختبار إلى الطابعة"
   },
   "Testing & preview": {
-    "Testing & preview": ""
+    "Testing & preview": "الاختبار والمعاينة"
   },
   "Testing...": {
     "Testing...": "جاري الاختبار..."
@@ -10282,13 +10369,13 @@
     "Text editor": "محرر النصوص"
   },
   "Text rendering": {
-    "Text rendering": ""
+    "Text rendering": "عرض النص"
   },
   "Text style": {
     "Text style": "نمط النص"
   },
   "The %1 config is valid": {
-    "The %1 config is valid": ""
+    "The %1 config is valid": "ملف إعدادات %1 صالح"
   },
   "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": {
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": "متغير البيئة %1 غير معين أو المقبس غير متوفر. تتطلب إدارة الملحقات المؤتمتة ذلك."
@@ -10306,7 +10393,7 @@
     "The Island takes its place on this bar": "تحل الجزيرة محلها على هذا الشريط"
   },
   "The Wi-Fi adapter could not start access point mode.": {
-    "The Wi-Fi adapter could not start access point mode.": ""
+    "The Wi-Fi adapter could not start access point mode.": "تعذر على محول الواي فاي بدء وضع نقطة الوصول."
   },
   "The arrow points in the direction the wind is blowing. The label shows where it comes from.": {
     "The arrow points in the direction the wind is blowing. The label shows where it comes from.": "يشير السهم إلى اتجاه هبوب الرياح. بينما تظهر التسمية مصدر الرياح."
@@ -10315,7 +10402,7 @@
     "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": "ستقوم الإعدادات أدناه بتعديل إعدادات GTK و Qt الخاصة بك. إذا كنت ترغب في الاحتفاظ بتكويناتك الحالية، فيرجى نسخها احتياطيًا (%1 و %2)."
   },
   "The check failed with exit code %1.": {
-    "The check failed with exit code %1.": ""
+    "The check failed with exit code %1.": "فشل الفحص برمز الخروج %1."
   },
   "The click that focuses a window does not reach the app": {
     "The click that focuses a window does not reach the app": "النقرة التي تركز النافذة لا تصل إلى التطبيق"
@@ -10344,6 +10431,9 @@
   "The key also reaches the focused window": {
     "The key also reaches the focused window": "المفتاح يصل أيضاً إلى النافذة المركزة"
   },
+  "The line changed since the check. Save to check it again.": {
+    "The line changed since the check. Save to check it again.": ""
+  },
   "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": {
     "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": "تتبع شاشة تسجيل الدخول سماتك، خلفيتك، أدواتك وسلوكك بشكل مباشر. فقط تغييرات المصادقة تحتاج إلى تطبيق."
   },
@@ -10354,7 +10444,7 @@
     "The login screen stops following your DMS theme, wallpaper, widgets and settings. greetd, authentication and other users are not affected.": "تتوقف شاشة تسجيل الدخول عن متابعة سمة DMS، الخلفية، الأدوات والإعدادات الخاصة بك. greetd، المصادقة والمستخدمون الآخرون لن يتأثروا."
   },
   "The new profile uses your current settings for the groups selected below": {
-    "The new profile uses your current settings for the groups selected below": ""
+    "The new profile uses your current settings for the groups selected below": "يستخدم الملف الشخصي الجديد إعداداتك الحالية للمجموعات المحددة أدناه"
   },
   "The next enabled provider is used when one fails.": {
     "The next enabled provider is used when one fails.": "يتم استخدام مزود الخدمة المُمكن التالي عند فشل أحدهم."
@@ -10387,16 +10477,16 @@
     "Theme & colors": "السمات والألوان"
   },
   "Theme Colors": {
-    "Theme Colors": ""
+    "Theme Colors": "ألوان السمة"
   },
   "Theme color": {
     "Theme color": "لون السمة"
   },
   "Theme color behind the collapsed island": {
-    "Theme color behind the collapsed island": ""
+    "Theme color behind the collapsed island": "لون السمة خلف الجزيرة المنهارة"
   },
   "Theme color behind the expanded island": {
-    "Theme color behind the expanded island": ""
+    "Theme color behind the expanded island": "لون السمة خلف الجزيرة الموسعة"
   },
   "Theme colors come from this display's wallpaper": {
     "Theme colors come from this display's wallpaper": "تأتي ألوان السمة من خلفية هذه الشاشة"
@@ -10414,7 +10504,7 @@
     "Theme, light and dark, matugen": "السمات، فاتح وداكن، matugen"
   },
   "Themed": {
-    "Themed": ""
+    "Themed": "بنمط"
   },
   "Themes": {
     "Themes": "السمات"
@@ -10438,7 +10528,7 @@
     "Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.": "الملحقات الخارجية يتم إنشاؤها بواسطة المجتمع ولا يتم دعمها رسميًا بواسطة %1.\n\nقد تشكل هذه الملحقات مخاطر أمنية وخصوصية - قم بالتثبيت على مسؤوليتك الخاصة."
   },
   "This Wi-Fi adapter can't host a WPA3 hotspot. Use WPA2.": {
-    "This Wi-Fi adapter can't host a WPA3 hotspot. Use WPA2.": ""
+    "This Wi-Fi adapter can't host a WPA3 hotspot. Use WPA2.": "محول الواي فاي هذا لا يمكنه استضافة نقطة اتصال WPA3. استخدم WPA2."
   },
   "This bar is the Island": {
     "This bar is the Island": "هذا الشريط هو الجزيرة"
@@ -10447,10 +10537,13 @@
     "This bind is overridden by %1": "هذا الربط متجاوز بواسطة %1"
   },
   "This command has options the editor doesn't manage, so edit them in your config file": {
-    "This command has options the editor doesn't manage, so edit them in your config file": ""
+    "This command has options the editor doesn't manage, so edit them in your config file": "يحتوي هذا الأمر على خيارات لا يديرها المحرر، لذا قم بتعديلها في ملف التهيئة الخاص بك"
+  },
+  "This config uses the DMS colors, so they follow your wallpaper.": {
+    "This config uses the DMS colors, so they follow your wallpaper.": ""
   },
   "This connection is temporary and is lost on reboot.": {
-    "This connection is temporary and is lost on reboot.": ""
+    "This connection is temporary and is lost on reboot.": "هذا الاتصال مؤقت وسيتم فقده عند إعادة التشغيل."
   },
   "This device": {
     "This device": "هذا الجهاز"
@@ -10462,7 +10555,7 @@
     "This display does not report VRR support": "هذه الشاشة لا تبلغ عن دعم VRR"
   },
   "This file is not part of a config. Showing the last %1 config checked.": {
-    "This file is not part of a config. Showing the last %1 config checked.": ""
+    "This file is not part of a config. Showing the last %1 config checked.": "هذا الملف ليس جزءاً من ملف إعدادات. يتم عرض آخر ملف إعدادات %1 تم فحصه."
   },
   "This may take a few seconds": {
     "This may take a few seconds": "قد يستغرق هذا بضع ثوانٍ"
@@ -10480,10 +10573,10 @@
     "This system was not started in UEFI mode": "لم يتم بدء تشغيل هذا النظام في وضع UEFI"
   },
   "This theme comes in %1 px": {
-    "This theme comes in %1 px": ""
+    "This theme comes in %1 px": "هذه السمة تأتي بحجم %1 بكسل"
   },
   "This week": {
-    "This week": ""
+    "This week": "هذا الأسبوع"
   },
   "This will delete all unpinned entries. %1 pinned entries will be kept.": {
     "This will delete all unpinned entries. %1 pinned entries will be kept.": "سيؤدي هذا إلى حذف جميع الإدخالات غير المثبتة. سيتم الاحتفاظ بـ %1 من الإدخالات المثبتة."
@@ -10498,7 +10591,7 @@
     "This will permanently remove this saved clipboard item. This action cannot be undone.": "سيؤدي هذا إلى إزالة عنصر الحافظة المحفوظ هذا نهائيًا. لا يمكن التراجع عن هذا الإجراء."
   },
   "This zone is managed by another program, so its rules can't be edited here.": {
-    "This zone is managed by another program, so its rules can't be edited here.": ""
+    "This zone is managed by another program, so its rules can't be edited here.": "هذه المنطقة مدارة بواسطة برنامج آخر، لذا لا يمكن تعديل قواعدها هنا."
   },
   "Threads": {
     "Threads": "سلاسل العمليات"
@@ -10522,10 +10615,10 @@
     "Tile color": "لون البلاطة"
   },
   "Tile finish": {
-    "Tile finish": ""
+    "Tile finish": "إنهاء التبليط"
   },
   "Tile style": {
-    "Tile style": ""
+    "Tile style": "نمط البلاط"
   },
   "Tiled": {
     "Tiled": "مُبلّط"
@@ -10534,7 +10627,7 @@
     "Tiled State": "حالة التبليط"
   },
   "Tiles": {
-    "Tiles": ""
+    "Tiles": "بلاطات"
   },
   "Tiling": {
     "Tiling": "التوزيع"
@@ -10567,7 +10660,7 @@
     "Tint strength": "قوة الصبغة"
   },
   "Tinted": {
-    "Tinted": ""
+    "Tinted": "ملون"
   },
   "Tinted cards and badges across the shell": {
     "Tinted cards and badges across the shell": "بطاقات وشارات ملونة عبر الغلاف"
@@ -10594,7 +10687,7 @@
     "Title regex (optional)": "التعبير النمطي للعنوان (اختياري)"
   },
   "Title template": {
-    "Title template": ""
+    "Title template": "قالب العنوان"
   },
   "To Full": {
     "To Full": "كامل"
@@ -10627,7 +10720,7 @@
     "Toggle Launcher": "تبديل المشغل"
   },
   "Toggle Mute": {
-    "Toggle Mute": ""
+    "Toggle Mute": "تبديل كتم الصوت"
   },
   "Toggle Settings": {
     "Toggle Settings": "تبديل الإعدادات"
@@ -10642,7 +10735,7 @@
     "Toggling...": "جاري التبديل..."
   },
   "Tonal": {
-    "Tonal": ""
+    "Tonal": "نغمي"
   },
   "Tonal Spot": {
     "Tonal Spot": "بقعة لونية"
@@ -10669,7 +10762,7 @@
     "Tools": "الأدوات"
   },
   "Tooltip time zones": {
-    "Tooltip time zones": ""
+    "Tooltip time zones": "المناطق الزمنية في تلميحات الأدوات"
   },
   "Top": {
     "Top": "أعلى"
@@ -10705,7 +10798,7 @@
     "Touchpad": "لوحة اللمس"
   },
   "Touchscreen": {
-    "Touchscreen": ""
+    "Touchscreen": "شاشة اللمس"
   },
   "Track screen time": {
     "Track screen time": "تتبع وقت الشاشة"
@@ -10723,7 +10816,7 @@
     "Transparent": "شفاف"
   },
   "Transparent fullscreen backdrop": {
-    "Transparent fullscreen backdrop": ""
+    "Transparent fullscreen backdrop": "خلفية شفافة لملء الشاشة"
   },
   "Trash": {
     "Trash": "المهملات"
@@ -10762,13 +10855,13 @@
     "Trust": "موثوق"
   },
   "Trust this network?": {
-    "Trust this network?": ""
+    "Trust this network?": "هل تثق بهذه الشبكة؟"
   },
   "Try a different search": {
     "Try a different search": "جرب بحثاً مختلفاً"
   },
   "Turn off a widget to use the bar scroll action over it": {
-    "Turn off a widget to use the bar scroll action over it": ""
+    "Turn off a widget to use the bar scroll action over it": "قم بإيقاف تشغيل أداة لاستخدام إجراء التمرير على الشريط فوقها"
   },
   "Turn off displays after": {
     "Turn off displays after": "إيقاف تشغيل الشاشات بعد"
@@ -10780,7 +10873,7 @@
     "Turn off now": "إيقاف التشغيل الآن"
   },
   "Two tone": {
-    "Two tone": ""
+    "Two tone": "نغمتان"
   },
   "Two-finger": {
     "Two-finger": "إصبعان"
@@ -10798,7 +10891,7 @@
     "Typing reveals the field. Escape hides it again. The editor always shows it.": "الكتابة تظهر الحقل. الهروب يخفيه مرة أخرى. المحرر يظهره دائماً."
   },
   "Typography": {
-    "Typography": ""
+    "Typography": "الطباعة"
   },
   "URL": {
     "URL": "رابط URL"
@@ -10864,7 +10957,7 @@
     "Unknown Track": "مسار غير معروف"
   },
   "Unknown value %1": {
-    "Unknown value %1": ""
+    "Unknown value %1": "قيمة غير معروفة %1"
   },
   "Unlink": {
     "Unlink": "إلغاء الربط"
@@ -10885,7 +10978,7 @@
     "Unlock": "فتح القفل"
   },
   "Unlock to view and change rules.": {
-    "Unlock to view and change rules.": ""
+    "Unlock to view and change rules.": "افتح القفل لعرض وتغيير القواعد."
   },
   "Unmute": {
     "Unmute": "إلغاء الكتم"
@@ -10942,13 +11035,13 @@
     "Up %1": "ارتفاع %1"
   },
   "Up to 17 letters, digits, dashes or underscores": {
-    "Up to 17 letters, digits, dashes or underscores": ""
+    "Up to 17 letters, digits, dashes or underscores": "ما يصل إلى 17 حرفاً، رقماً، شرطة، أو شرطة سفلية"
   },
   "Up to date": {
     "Up to date": "محدث"
   },
   "Upcoming": {
-    "Upcoming": ""
+    "Upcoming": "قادم"
   },
   "Update": {
     "Update": "تحديث"
@@ -10969,13 +11062,13 @@
     "Update failed: %1": "فشل التحديث: %1"
   },
   "Update from current settings": {
-    "Update from current settings": ""
+    "Update from current settings": "التحديث من الإعدادات الحالية"
   },
   "Update plugin": {
     "Update plugin": "تحديث الملحق"
   },
   "Update the dms package with your package manager, then restart the shell.": {
-    "Update the dms package with your package manager, then restart the shell.": "قم بتحديث حزمة dms باستخدام مدير الحزم الخاص بك، ثم أعد تشغيل الغلاف."
+    "Update the dms package with your package manager, then restart the shell.": "قم بتحديث dms باستخدام مدير البرامج الخاص بك، ثم أعد تشغيل الغلاف."
   },
   "Updates, clipboard, %1": {
     "Updates, clipboard, %1": "تحديثات، حافظة، %1"
@@ -11010,6 +11103,9 @@
   "Usage": {
     "Usage": "الاستخدام"
   },
+  "Use DMS Colors": {
+    "Use DMS Colors": ""
+  },
   "Use Dynamic": {
     "Use Dynamic": "استخدام ديناميكي"
   },
@@ -11020,10 +11116,10 @@
     "Use Monospace Font": "استخدام خط أحادي المسافة"
   },
   "Use Tailscale DNS settings": {
-    "Use Tailscale DNS settings": ""
+    "Use Tailscale DNS settings": "استخدام إعدادات Tailscale DNS"
   },
   "Use Tailscale subnets": {
-    "Use Tailscale subnets": ""
+    "Use Tailscale subnets": "استخدام شبكات Tailscale الفرعية"
   },
   "Use a security key for lock screen authentication": {
     "Use a security key for lock screen authentication": "استخدم مفتاح أمان للمصادقة على شاشة القفل"
@@ -11047,7 +11143,7 @@
     "Use fingerprint authentication for the lock screen": "استخدم بصمة الإصبع لقفل الشاشة"
   },
   "Use fully rounded ends for the collapsed island": {
-    "Use fully rounded ends for the collapsed island": ""
+    "Use fully rounded ends for the collapsed island": "استخدام نهايات مستديرة بالكامل للجزيرة المطوية"
   },
   "Use inline expansion": {
     "Use inline expansion": "استخدام التوسيع المضمن"
@@ -11056,7 +11152,7 @@
     "Use keys 1-3 or arrows, Enter/Space to select": "استخدم المفاتيح 1-3 أو الأسهم، Enter/Space للاختيار"
   },
   "Use only for resources on its network": {
-    "Use only for resources on its network": ""
+    "Use only for resources on its network": "استخدام فقط للموارد الموجودة على شبكتها"
   },
   "Use overlay layer": {
     "Use overlay layer": "استخدام طبقة التراكب"
@@ -11071,16 +11167,22 @@
     "Use system PAM authentication": "استخدم مصادقة PAM الخاصة بالنظام"
   },
   "Use system certificates": {
-    "Use system certificates": ""
+    "Use system certificates": "استخدام شهادات النظام"
   },
   "Use the scaled battery level for alert thresholds and percentages": {
     "Use the scaled battery level for alert thresholds and percentages": "استخدم مستوى البطارية المقياس لعتبات التنبيه والنسب المئوية"
   },
   "Use {summary}, {body}, or {appName} to insert notification text": {
-    "Use {summary}, {body}, or {appName} to insert notification text": ""
+    "Use {summary}, {body}, or {appName} to insert notification text": "استخدم {summary} أو {body} أو {appName} لإدراج نص الإشعار"
   },
   "Used": {
     "Used": "مُستخدم"
+  },
+  "Used %1 times": {
+    "Used %1 times": ""
+  },
+  "Used once": {
+    "Used once": ""
   },
   "User": {
     "User": "مستخدم"
@@ -11161,7 +11263,7 @@
     "VPN status and quick connect": "حالة VPN والاتصال السريع"
   },
   "VR headset (DRM lease)": {
-    "VR headset (DRM lease)": ""
+    "VR headset (DRM lease)": "نظارة الواقع الافتراضي (DRM lease)"
   },
   "VRAM": {
     "VRAM": "ذاكرة الفيديو (VRAM)"
@@ -11245,7 +11347,7 @@
     "Virtual": "افتراضي"
   },
   "Virtual machines": {
-    "Virtual machines": ""
+    "Virtual machines": "الأجهزة الافتراضية"
   },
   "Virtualization": {
     "Virtualization": "الافتراضية"
@@ -11266,7 +11368,7 @@
     "Visualizer, album art, excluded players": "المصوّر، صورة الألبوم، المشغلات المستبعدة"
   },
   "Vivid": {
-    "Vivid": ""
+    "Vivid": "حيوي"
   },
   "Volume": {
     "Volume": "مستوى الصوت"
@@ -11296,7 +11398,7 @@
     "Waiting": "في انتظار"
   },
   "Wake on LAN": {
-    "Wake on LAN": ""
+    "Wake on LAN": "الاستيقاظ عبر الشبكة"
   },
   "Wallpaper": {
     "Wallpaper": "خلفية الشاشة"
@@ -11308,7 +11410,7 @@
     "Wallpaper fill mode": "وضع ملء الخلفية"
   },
   "Wallpaper layer": {
-    "Wallpaper layer": ""
+    "Wallpaper layer": "طبقة الخلفية"
   },
   "Wallpaper processing failed": {
     "Wallpaper processing failed": "فشل معالجة الخلفية"
@@ -11317,7 +11419,7 @@
     "Wallpaper processing failed - check wallpaper path": "فشل معالجة الخلفية - تحقق من مسار الخلفية"
   },
   "Wallpaper, colors, typography": {
-    "Wallpaper, colors, typography": ""
+    "Wallpaper, colors, typography": "الخلفية، الألوان، الطباعة"
   },
   "Wallpapers": {
     "Wallpapers": "خلفيات الشاشة"
@@ -11383,10 +11485,10 @@
     "While download and upload are both under 1 KB/s": "بينما يكون كل من التنزيل والتحميل أقل من 1 كيلوبايت/ثانية"
   },
   "While playing": {
-    "While playing": ""
+    "While playing": "أثناء التشغيل"
   },
   "While playing hides the meter when paused, so the pill narrows": {
-    "While playing hides the meter when paused, so the pill narrows": ""
+    "While playing hides the meter when paused, so the pill narrows": "أثناء التشغيل يخفي العداد عند الإيقاف المؤقت، مما يجعل الكبسولة تضيق"
   },
   "White": {
     "White": "أبيض"
@@ -11404,19 +11506,19 @@
     "Wi-Fi & Bluetooth": "Wi-Fi وBluetooth"
   },
   "Wi-Fi QR code for %1": {
-    "Wi-Fi QR code for %1": ""
+    "Wi-Fi QR code for %1": "رمز استجابة سريعة للواي فاي خاص بـ %1"
   },
   "Wi-Fi and Ethernet connection": {
     "Wi-Fi and Ethernet connection": "اتصال Wi-Fi و Ethernet"
   },
   "Wi-Fi disabled": {
-    "Wi-Fi disabled": ""
+    "Wi-Fi disabled": "تم تعطيل الواي فاي"
   },
   "Wi-Fi enabled": {
-    "Wi-Fi enabled": ""
+    "Wi-Fi enabled": "تم تمكين الواي فاي"
   },
   "Wi-Fi is off": {
-    "Wi-Fi is off": ""
+    "Wi-Fi is off": "الواي فاي متوقف"
   },
   "Wi-Fi network": {
     "Wi-Fi network": "شبكة واي فاي"
@@ -11425,7 +11527,7 @@
     "Wi-Fi not available": "شبكة Wi-Fi غير متاحة"
   },
   "Wi-Fi, Ethernet, VPN, Firewall": {
-    "Wi-Fi, Ethernet, VPN, Firewall": ""
+    "Wi-Fi, Ethernet, VPN, Firewall": "Wi-Fi، إيثرنت، VPN، جدار الحماية"
   },
   "Wide (BT2020)": {
     "Wide (BT2020)": "واسع (BT2020)"
@@ -11449,7 +11551,7 @@
     "Widget removed": "تمت إزالة الأداة"
   },
   "Widget scroll": {
-    "Widget scroll": ""
+    "Widget scroll": "تمرير الأداة"
   },
   "Widget settings": {
     "Widget settings": "إعدادات الأداة"
@@ -11470,7 +11572,7 @@
     "Width": "العرض"
   },
   "Wiggle": {
-    "Wiggle": ""
+    "Wiggle": "اهتزاز"
   },
   "Will disconnect \"%1": {
     "Will disconnect \"%1\"": "سيتم قطع اتصال \"%1\""
@@ -11482,10 +11584,10 @@
     "Wind speed in m/s": "سرعة الرياح بالمتر/ثانية"
   },
   "Window": {
-    "Window": ""
+    "Window": "نافذة"
   },
   "Window & Appearance": {
-    "Window & Appearance": ""
+    "Window & Appearance": "النافذة والمظهر"
   },
   "Window Height": {
     "Window Height": "ارتفاع النافذة"
@@ -11518,13 +11620,13 @@
     "Wipe": "مسح"
   },
   "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": {
-    "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": ""
+    "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": "مع Shelly، يمكن فقط تجاهل برامج Flatpak و Homebrew الموجودة في قائمة التحديث الحالية."
   },
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": "بدون شريط، أو نقطة، أو مشغل قفص الاتهام، الاختصارات هي الطريقة الوحيدة للعودة إلى الإعدادات"
   },
   "With windows on 1 and 4, also shows 2 and 3": {
-    "With windows on 1 and 4, also shows 2 and 3": ""
+    "With windows on 1 and 4, also shows 2 and 3": "مع وجود نوافذ على 1 و4، يتم أيضاً عرض 2 و3"
   },
   "Wobble damping": {
     "Wobble damping": "تخميد التذبذب"
@@ -11545,7 +11647,7 @@
     "Word processor": "معالج نصوص"
   },
   "Word synced": {
-    "Word synced": ""
+    "Word synced": "كلمة مُزامنة"
   },
   "Working directory": {
     "Working directory": "دليل العمل"
@@ -11578,7 +11680,7 @@
     "Workspace switcher": "مبدل سطح المكتب"
   },
   "Workspaces": {
-    "Workspaces": ""
+    "Workspaces": "مساحات العمل"
   },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": "يتم عرض مساحات العمل حتى العدد المحدد دائمًا ويمكن فتحها"
@@ -11587,7 +11689,7 @@
     "Wrap the app command. %command% is replaced with the actual executable": "تغليف أمر التطبيق. يتم استبدال %command% بالملف التنفيذي الفعلي"
   },
   "Write": {
-    "Write": ""
+    "Write": "كتابة"
   },
   "Write cache": {
     "Write cache": "ذاكرة التخزين المؤقت للكتابة"
@@ -11617,7 +11719,7 @@
     "Xray options are in Compositor → Layout": "خيارات Xray موجودة في مدير النوافذ ← التخطيط"
   },
   "Year": {
-    "Year": ""
+    "Year": "سنة"
   },
   "Yellow": {
     "Yellow": "أصفر"
@@ -11629,7 +11731,7 @@
     "Yesterday": "أمس"
   },
   "You don't have permission to change this connection.": {
-    "You don't have permission to change this connection.": ""
+    "You don't have permission to change this connection.": "ليس لديك إذن لتغيير هذا الاتصال."
   },
   "You have unsaved changes. Save before continuing?": {
     "You have unsaved changes. Save before continuing?": "لديك تغييرات غير محفوظة. هل تريد الحفظ قبل المتابعة؟"
@@ -11665,19 +11767,19 @@
     "Zombie": "عملية زومبي"
   },
   "Zones": {
-    "Zones": ""
+    "Zones": "المناطق"
   },
   "Zoom": {
-    "Zoom": ""
+    "Zoom": "تكبير/تصغير"
   },
   "Zoom in": {
-    "Zoom in": ""
+    "Zoom in": "تكبير"
   },
   "Zoom out": {
-    "Zoom out": ""
+    "Zoom out": "تصغير"
   },
   "adjective, pointer acceleration profile option, constant speed": {
-    "Flat": ""
+    "Flat": "مسطح"
   },
   "adjective, printer state": {
     "Idle": "خامل"
@@ -11698,10 +11800,10 @@
     "Power": "الطاقة"
   },
   "break plan option, long stretches of work between breaks": {
-    "Focused": ""
+    "Focused": "مركز"
   },
   "break plan option, short and frequent breaks": {
-    "Light": ""
+    "Light": "خفيف"
   },
   "broken": {
     "broken": "معطل"
@@ -11725,8 +11827,8 @@
     "checked just now": "تم الفحص الآن"
   },
   "computer chassis type": {
-    "Desktop": "",
-    "Tablet": ""
+    "Desktop": "سطح المكتب",
+    "Tablet": "جهاز لوحي"
   },
   "copy link": {
     "copy link": "نسخ الرابط"
@@ -11786,19 +11888,19 @@
     "fcitx5 input methods, keybinds, behavior": "طرق إدخال fcitx5، واختصارات لوحة المفاتيح، والسلوك"
   },
   "fcitx5 is not running": {
-    "fcitx5 is not running": ""
+    "fcitx5 is not running": "fcitx5 لا يعمل"
   },
   "featured": {
     "featured": "مميز"
   },
   "firewalld and ufw are both running. They can override each other, so disable one of them.": {
-    "firewalld and ufw are both running. They can override each other, so disable one of them.": ""
+    "firewalld and ufw are both running. They can override each other, so disable one of them.": "كل من firewalld و ufw يعملان. يمكن أن يتجاوز أحدهما الآخر، لذا قم بتعطيل أحدهما."
   },
   "firewalld is not running, so no rules apply. Start it with: %1": {
-    "firewalld is not running, so no rules apply. Start it with: %1": ""
+    "firewalld is not running, so no rules apply. Start it with: %1": "firewalld لا يعمل، لذا لا تطبق أي قواعد. ابدأ تشغيله باستخدام: %1"
   },
   "font weight, thinner than regular": {
-    "Light": ""
+    "Light": "إضاءة"
   },
   "greetd is not using the DMS greeter yet.": {
     "greetd is not using the DMS greeter yet.": "greetd لا تستخدم شاشة ترحيب DMS حتى الآن."
@@ -11810,7 +11912,7 @@
     "last seen %1": "شوهد آخر مرة %1"
   },
   "launcher settings section title, noun": {
-    "Search": ""
+    "Search": "بحث"
   },
   "leave empty for default": {
     "leave empty for default": "اتركه فارغاً ليكون افتراضياً"
@@ -11867,19 +11969,19 @@
     "Override": "تجاوز"
   },
   "noun, brightness response curve": {
-    "Curve": ""
+    "Curve": "منحنى"
   },
   "noun, overflow button position before the first widget": {
     "Start": "بدء"
   },
   "noun, settings card title for idle timeout settings": {
-    "Idle": ""
+    "Idle": "خامل"
   },
   "noun, start time of a schedule or event": {
-    "Start": ""
+    "Start": "ابدأ"
   },
   "noun, window rule editor group of keyboard focus options": {
-    "Focus": ""
+    "Focus": "تركيز"
   },
   "now": {
     "now": "الآن"
@@ -11915,7 +12017,7 @@
     "reviewed": "تمت المراجعة"
   },
   "screenshot draw tool, select and move annotations": {
-    "Select": ""
+    "Select": "تحديد"
   },
   "session %1": {
     "session %1": "جلسة %1"
@@ -11924,10 +12026,10 @@
     "source": "المصدر"
   },
   "system monitor bars: short marker for disk write": {
-    "W": ""
+    "W": "عرض"
   },
   "system monitor layout option: bar meters, not the shell bars": {
-    "Bars": ""
+    "Bars": "أشرطة"
   },
   "the Qt 6 Multimedia QML module": {
     "the Qt 6 Multimedia QML module": "وحدة Qt 6 Multimedia QML"
@@ -11939,7 +12041,7 @@
     "tmux, zellij, and herdr sessions": "جلسات tmux و zellij و herdr"
   },
   "ufw is inactive, so saved rules do not apply. Turn it on with: %1": {
-    "ufw is inactive, so saved rules do not apply. Turn it on with: %1": ""
+    "ufw is inactive, so saved rules do not apply. Turn it on with: %1": "ufw غير نشط، لذا لا تطبق القواعد المحفوظة. قم بتشغيله باستخدام: %1"
   },
   "unmaintained": {
     "unmaintained": "غير مدعوم"
