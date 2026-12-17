@@ -20,6 +20,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/bluez"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/brightness"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/clipboard"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/coredump"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/cups"
 	serverDbus "github.com/duxlabs-dev/dux-shell/core/internal/server/dbus"
 	serverDgop "github.com/duxlabs-dev/dux-shell/core/internal/server/dgop"
@@ -48,7 +49,7 @@ import (
 	"github.com/spf13/afero"
 )
 
-const APIVersion = 47
+const APIVersion = 48
 
 var CLIVersion = "dev"
 
@@ -91,6 +92,7 @@ var locationManager *location.Manager
 var sysUpdateManager *sysupdate.Manager
 var notifyActionsManager *notifyactions.Manager
 var wellbeingManager *wellbeing.Manager
+var coredumpManager *coredump.Manager
 var globalShortcutsManager *globalshortcuts.Manager
 var globalShortcutsProvider interface{ Close() }
 var geoClientInstance geolocation.Client
@@ -524,6 +526,16 @@ func InitializeWellbeingManager() error {
 	return nil
 }
 
+func InitializeCoredumpManager() error {
+	manager, err := coredump.NewManager()
+	if err != nil {
+		return err
+	}
+	coredumpManager = manager
+	log.Info("Coredump manager initialized")
+	return nil
+}
+
 func InitializeLocationManager(geoClient geolocation.Client) error {
 	manager, err := location.NewManager(geoClient)
 	if err != nil {
@@ -690,6 +702,10 @@ func getCapabilities() Capabilities {
 
 	if wellbeingManager != nil {
 		caps = append(caps, "wellbeing")
+	}
+
+	if coredumpManager != nil {
+		caps = append(caps, "coredump")
 	}
 
 	if dbusManager != nil {
@@ -983,6 +999,15 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		}, mgr.Snapshot)
 	}
 
+	if shouldSubscribe("coredump") && coredumpManager != nil {
+		mgr := coredumpManager
+		id := clientID + "-coredump"
+		source := mgr.Subscribe(id)
+		forwardSubscription(&wg, eventChan, stopChan, "coredump", source, func() {
+			mgr.Unsubscribe(id, source)
+		}, mgr.GetState)
+	}
+
 	if shouldSubscribe("sysupdate") && sysUpdateManager != nil {
 		mgr := sysUpdateManager
 		id := clientID + "-sysupdate"
@@ -1151,6 +1176,9 @@ func cleanupManagers() {
 	}
 	if wellbeingManager != nil {
 		wellbeingManager.Close()
+	}
+	if coredumpManager != nil {
+		coredumpManager.Close()
 	}
 	if globalShortcutsProvider != nil {
 		globalShortcutsProvider.Close()
@@ -1456,6 +1484,10 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" wellbeing.logBreak                     - Count one break reminder outcome for today (params: outcome = completed|skipped|snoozed)")
 		log.Info(" wellbeing.breaks                       - Per-day break reminder outcomes ending today (params: days?)")
 		log.Info(" wellbeing.clearBreaks                  - Delete the break reminder statistics")
+		log.Info("Crashes:")
+		log.Info(" coredump.getState                      - Crashed programs not dismissed yet")
+		log.Info(" coredump.dismiss                       - Dismiss one crash, or all of them (params: id?)")
+		log.Info(" coredump.getReport                     - Crash details with the stack trace (params: id)")
 		log.Info("Global shortcuts:")
 		log.Info(" globalshortcuts.getState               - Apps with saved shortcuts and pending prompts")
 		log.Info(" globalshortcuts.submit                 - Answer a prompt (params: token, shortcuts [{id, triggers}])")
@@ -1570,6 +1602,10 @@ func (s *Server) Serve(printDocs bool) error {
 
 	if err := InitializeWellbeingManager(); err != nil {
 		log.Warnf("Wellbeing manager unavailable: %v", err)
+	}
+
+	if err := InitializeCoredumpManager(); err != nil {
+		log.Debugf("Coredump manager unavailable: %v", err)
 	}
 
 	if err := InitializeWallpaperManager(); err != nil {
