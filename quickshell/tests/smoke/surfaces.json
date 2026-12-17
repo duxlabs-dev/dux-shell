@@ -19,7 +19,7 @@
   {"id": "process-list", "mark": "processListModal", "open": "processlist open", "expect": "focus,esc"},
   {"id": "welcome", "mark": "greeterModal", "open": "welcome open", "expect": "focus,esc"},
   {"id": "workspace-rename", "mark": "workspaceRenameModal", "open": "workspace-rename open", "expect": "focus,esc"},
-  {"id": "notepad", "mark": "dms:slideout", "open": "notepad open", "expect": "focus,esc", "close": "notepad close", "known": {"*@mango": "the slideout asks for on-demand keyboard focus, which mango never gives, not even on a click"}},
+  {"id": "notepad", "mark": "dms:slideout", "open": "notepad open", "expect": "focus,esc", "close": "notepad close"},
   {"id": "power-menu-popout", "mark": "dms:power-menu", "open": "widget toggle powerMenuButton", "settings": {"barConfigs": [{"id": "default", "enabled": true, "screenPreferences": ["all"], "rightWidgets": ["colorPicker", "vpn", "layout", "powerMenuButton"]}]}},
   {"id": "vpn", "mark": "dms:vpn", "open": "widget toggle vpn", "settings": {"barConfigs": [{"id": "default", "enabled": true, "screenPreferences": ["all"], "rightWidgets": ["colorPicker", "vpn", "layout", "powerMenuButton"]}]}},
   {"id": "color-picker-popout", "mark": "dms:color-picker", "open": "widget toggle colorPicker", "settings": {"barConfigs": [{"id": "default", "enabled": true, "screenPreferences": ["all"], "rightWidgets": ["colorPicker", "vpn", "layout", "powerMenuButton"]}]}},
