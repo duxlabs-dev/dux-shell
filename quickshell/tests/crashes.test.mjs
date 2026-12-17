@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { loadScript } from "./qml-script.mjs";
+
+const crashes = loadScript(new URL("../Common/Crashes.js", import.meta.url));
+
+test("program names survive Nix wrappers, replaced binaries and a missing exe", () => {
+    assert.equal(crashes.programName({ exe: "/nix/store/x/bin/.niri-wrapped", comm: "niri" }), "niri");
+    assert.equal(crashes.programName({ exe: "/usr/bin/dms (deleted)", comm: "dms" }), "dms");
+    assert.equal(crashes.programName({ comm: "sway" }), "sway");
+});
+
+test("only an entry that starts the crashed binary matches", () => {
+    assert.equal(crashes.startsProgram(["/usr/bin/discord", "--x"], "Discord"), true);
+    assert.equal(crashes.startsProgram(["flatpak", "run", "com.discordapp.Discord"], "Discord"), false);
+    assert.equal(crashes.startsProgram(undefined, "Discord"), false);
+});
+
+test("the short trace is the top of the crashed thread", () => {
+    const report = [
+        "       Message: Process 1 (sh) of user 1000 dumped core.",
+        "                ",
+        "                Stack trace of thread 1:",
+        "                #0  0x00007fc5fa83e8fb kill (libc.so.6 + 0x3e8fb)",
+        "                #1  0x0000557438625b11 n/a (bash + 0xc2b11)",
+        "                ",
+        "                Stack trace of thread 2:",
+        "                #0  0x00007fc5fa83e8fb poll (libc.so.6 + 0x1)"
+    ].join("\n");
+    assert.equal(crashes.shortTrace(report, 5), "#0 kill (libc.so.6 + 0x3e8fb)\n#1 n/a (bash + 0xc2b11)");
+    assert.equal(crashes.shortTrace(report, 1), "#0 kill (libc.so.6 + 0x3e8fb)");
+    assert.equal(crashes.shortTrace("Message: no trace", 5), "");
+});

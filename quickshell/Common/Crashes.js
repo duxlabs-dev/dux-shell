@@ -1,0 +1,32 @@
+.pragma library
+
+function baseName(path) {
+    return path.slice(path.lastIndexOf("/") + 1);
+}
+
+// Nix wraps binaries as .<name>-wrapped, and /proc appends " (deleted)" once an update replaced a running one.
+function programName(crash) {
+    const name = crash.exe ? baseName(crash.exe.replace(/ \(deleted\)$/, "")) : crash.comm;
+    return name.replace(/^\.(.+)-wrapped$/, "$1");
+}
+
+// A desktop entry only belongs to the crash when it starts the same binary; a looser match could reopen another app.
+function startsProgram(command, program) {
+    return !!command?.length && baseName(command[0]).toLowerCase() === program.toLowerCase();
+}
+
+// coredumpctl lists the crashed thread first. Addresses only matter in the full report.
+function shortTrace(report, frames) {
+    const lines = report.split("\n");
+    const start = lines.findIndex(line => line.includes("Stack trace of thread"));
+    if (start < 0)
+        return "";
+    const trace = [];
+    for (const line of lines.slice(start + 1)) {
+        const frame = line.match(/^\s*(#\d+)\s+0x[0-9a-f]+ (.*)$/);
+        if (!frame || trace.length === frames)
+            break;
+        trace.push(frame[1] + " " + frame[2]);
+    }
+    return trace.join("\n");
+}

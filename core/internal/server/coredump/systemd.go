@@ -23,6 +23,7 @@ const (
 	dumpDir         = "/var/lib/systemd/coredump"
 	corePatternPath = "/proc/sys/kernel/core_pattern"
 	reportTimeout   = 30 * time.Second
+	reportRetry     = time.Second
 	reportMaxBytes  = 1 << 20
 )
 
@@ -141,9 +142,28 @@ func addMetadata(crash *Crash, path string, xattr func(path, name string) string
 	crash.SignalName = unix.SignalName(syscall.Signal(signal))
 }
 
+// waitForReport retries because systemd-coredump stores the dump first and logs it only once it has the stack trace,
+// which takes a while for a large one.
+func waitForReport(ctx context.Context, path string) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, reportTimeout)
+	defer cancel()
+	for {
+		report, err := readReport(ctx, path)
+		var exitErr *exec.ExitError
+		if !errors.As(err, &exitErr) {
+			return report, err
+		}
+		select {
+		case <-time.After(reportRetry):
+		case <-ctx.Done():
+			return "", err
+		}
+	}
+}
+
 // readReport works from the journal entry, so it outlives the dump file itself.
 func readReport(ctx context.Context, path string) (string, error) {
-	ctx, cancel := context.WithTimeout(ctx, reportTimeout)
+	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "coredumpctl", "info", "--no-pager", "--quiet", "-1", "COREDUMP_FILENAME="+path)
 	cmd.WaitDelay = 2 * time.Second

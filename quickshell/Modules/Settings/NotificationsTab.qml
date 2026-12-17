@@ -445,6 +445,45 @@ Column {
     }
 
     SettingsDeferred {
+        when: CrashService.available
+
+        SettingsCard {
+            iconName: "bug_report"
+            title: I18n.tr("Crashed apps", "notification settings card title, dialogs about programs that crashed")
+            settingKey: "crashNotifications"
+            tags: ["notification", "crash", "coredump", "bug", "report"]
+
+            SettingsToggleRow {
+                settingKey: "crashDialogEnabled"
+                tags: ["notification", "crash", "coredump", "bug", "report"]
+                text: I18n.tr("Show a dialog when an app crashes", "notification settings toggle")
+                checked: SettingsData.crashDialogEnabled
+                onToggled: checked => SettingsData.set("crashDialogEnabled", checked)
+            }
+
+            Repeater {
+                model: SettingsData.crashMutedPrograms
+
+                delegate: SettingsRow {
+                    required property string modelData
+
+                    title: modelData
+                    subtitle: I18n.tr("Crashes are not shown", "notification settings, subtitle of a program whose crash dialogs are muted")
+                    iconName: "notifications_off"
+                    singleLineTitle: true
+
+                    DActionButton {
+                        iconName: "delete"
+                        iconColor: Theme.error
+                        tooltipText: I18n.tr("Remove")
+                        onClicked: CrashService.setMuted(modelData, false)
+                    }
+                }
+            }
+        }
+    }
+
+    SettingsDeferred {
         SettingsCard {
             iconName: "palette"
             title: I18n.tr("Appearance")

@@ -157,7 +157,7 @@ func (m *Manager) Report(ctx context.Context, id string) (Report, error) {
 	}
 	m.reportMu.Lock()
 	defer m.reportMu.Unlock()
-	text, err := readReport(ctx, filepath.Join(m.dir, id))
+	text, err := waitForReport(ctx, filepath.Join(m.dir, id))
 	return Report{Report: text}, err
 }
 

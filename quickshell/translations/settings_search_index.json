@@ -558,6 +558,30 @@
     ]
   },
   {
+    "section": "crashNotifications",
+    "label": "Crashed apps",
+    "tabIndex": -1,
+    "category": "Notifications",
+    "keywords": [
+      "alert",
+      "alerts",
+      "apps",
+      "bug",
+      "coredump",
+      "crash",
+      "crashed",
+      "messages",
+      "notif",
+      "notification",
+      "notifications",
+      "notifs",
+      "report",
+      "toast"
+    ],
+    "page": "notifications",
+    "icon": "bug_report"
+  },
+  {
     "section": "notificationHistorySaveCritical",
     "label": "Critical",
     "tabIndex": -1,
@@ -1885,6 +1909,31 @@
       "material",
       "shadow"
     ]
+  },
+  {
+    "section": "crashDialogEnabled",
+    "label": "Show a dialog when an app crashes",
+    "tabIndex": -1,
+    "category": "Notifications",
+    "keywords": [
+      "alert",
+      "alerts",
+      "app",
+      "bug",
+      "coredump",
+      "crash",
+      "crashes",
+      "dialog",
+      "messages",
+      "notif",
+      "notification",
+      "notifications",
+      "notifs",
+      "report",
+      "show",
+      "toast"
+    ],
+    "page": "notifications"
   },
   {
     "section": "settingsWindowSidebarTone",

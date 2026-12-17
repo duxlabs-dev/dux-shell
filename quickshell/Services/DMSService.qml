@@ -82,6 +82,7 @@ Singleton {
     signal tailscaleStateUpdate(var data)
     signal firewallStateUpdate(var data)
     signal wellbeingStateUpdate(var data)
+    signal coredumpStateUpdate(var data)
     signal globalShortcutsStateUpdate(var data)
     signal filesEvent(var data)
 
@@ -94,7 +95,7 @@ Singleton {
     property bool screensaverInhibited: false
     property var screensaverInhibitors: []
 
-    property var activeSubscriptions: ["network", "network.credentials", "loginctl", "freedesktop", "freedesktop.screensaver", "gamma", "wallpaper", "bluetooth", "bluetooth.pairing", "brightness", "wlroutput", "evdev", "rfkill", "browser", "dbus", "globalshortcuts"]
+    property var activeSubscriptions: ["network", "network.credentials", "loginctl", "freedesktop", "freedesktop.screensaver", "gamma", "wallpaper", "bluetooth", "bluetooth.pairing", "brightness", "wlroutput", "evdev", "rfkill", "browser", "dbus", "globalshortcuts", "coredump"]
     property var connectionCapabilities: null
 
     Component.onCompleted: {
@@ -401,6 +402,8 @@ Singleton {
             firewallStateUpdate(data);
         } else if (service === "wellbeing") {
             wellbeingStateUpdate(data);
+        } else if (service === "coredump") {
+            coredumpStateUpdate(data);
         } else if (service === "globalshortcuts") {
             globalShortcutsStateUpdate(data);
         } else if (service === "files") {
