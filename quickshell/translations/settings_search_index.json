@@ -1718,6 +1718,31 @@
     ]
   },
   {
+    "section": "crashHistory",
+    "label": "Recent crashes",
+    "tabIndex": -1,
+    "category": "Notifications",
+    "keywords": [
+      "alert",
+      "alerts",
+      "bug",
+      "coredump",
+      "crash",
+      "crashes",
+      "history",
+      "messages",
+      "notif",
+      "notification",
+      "notifications",
+      "notifs",
+      "recent",
+      "report",
+      "toast"
+    ],
+    "page": "notifications",
+    "icon": "history"
+  },
+  {
     "section": "renderControlEnabled",
     "label": "Render control",
     "tabIndex": -1,

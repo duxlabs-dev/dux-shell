@@ -19,6 +19,20 @@ func HandleRequest(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request, m
 			return
 		}
 		conn.Respond(req.ID, models.SuccessResult{Success: true, Message: "crash dismissed"})
+	case "coredump.getHistory":
+		history, err := manager.History()
+		if err != nil {
+			conn.RespondError(req.ID, err.Error())
+			return
+		}
+		conn.Respond(req.ID, history)
+	case "coredump.getIssueTracker":
+		program, err := params.String(req.Params, "program")
+		if err != nil {
+			conn.RespondError(req.ID, err.Error())
+			return
+		}
+		conn.Respond(req.ID, IssueTracker{URL: findIssueURL(dataDirs(), program, params.StringOpt(req.Params, "desktopId", ""))})
 	case "coredump.getReport":
 		id, err := params.String(req.Params, "id")
 		if err != nil {

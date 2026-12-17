@@ -16,6 +16,14 @@ type State struct {
 	Crashes []Crash `json:"crashes"`
 }
 
+type History struct {
+	Crashes []Crash `json:"crashes"`
+}
+
+type IssueTracker struct {
+	URL string `json:"url"`
+}
+
 type Report struct {
 	Report string `json:"report"`
 }

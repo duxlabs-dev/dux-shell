@@ -484,6 +484,60 @@ Column {
     }
 
     SettingsDeferred {
+        when: CrashService.available
+
+        SettingsCard {
+            id: crashHistoryCard
+
+            property var crashes: []
+
+            function refresh() {
+                CrashService.fetchHistory(history => {
+                    if (crashHistoryCard)
+                        crashHistoryCard.crashes = history;
+                });
+            }
+
+            iconName: "history"
+            title: I18n.tr("Recent crashes", "notification settings card title, list of programs that crashed")
+            settingKey: "crashHistory"
+            tags: ["notification", "crash", "coredump", "bug", "report", "history"]
+            collapsible: true
+            expanded: false
+            Component.onCompleted: refresh()
+
+            Connections {
+                target: DMSService
+
+                function onCoredumpStateUpdate() {
+                    crashHistoryCard.refresh();
+                }
+            }
+
+            SettingsRow {
+                visible: crashHistoryCard.crashes.length === 0
+                title: I18n.tr("No crashes", "notification settings, shown when the list of crashed programs is empty")
+            }
+
+            Repeater {
+                model: crashHistoryCard.contentWanted ? crashHistoryCard.crashes : []
+
+                delegate: SettingsRow {
+                    required property var modelData
+
+                    title: CrashService.appName(modelData)
+                    subtitle: CrashService.summary(modelData)
+                    singleLineTitle: true
+                    trailingBadge: modelData.count > 1 ? "×" + modelData.count : ""
+                    clickable: true
+                    showChevron: true
+                    onClicked: CrashService.view(modelData)
+                }
+            }
+        }
+    }
+
+    SettingsDeferred {
         SettingsCard {
             iconName: "palette"
             title: I18n.tr("Appearance")

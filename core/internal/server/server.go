@@ -1487,6 +1487,8 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info("Crashes:")
 		log.Info(" coredump.getState                      - Crashed programs not dismissed yet")
 		log.Info(" coredump.dismiss                       - Dismiss one crash, or all of them (params: id?)")
+		log.Info(" coredump.getHistory                    - Stored crashes, newest first")
+		log.Info(" coredump.getIssueTracker               - Issue tracker of a program (params: program, desktopId?)")
 		log.Info(" coredump.getReport                     - Crash details with the stack trace (params: id)")
 		log.Info("Global shortcuts:")
 		log.Info(" globalshortcuts.getState               - Apps with saved shortcuts and pending prompts")

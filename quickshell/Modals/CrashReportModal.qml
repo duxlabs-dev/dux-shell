@@ -19,6 +19,7 @@ DModal {
     // Kept while the dialog animates out, when the service has already moved on.
     property var crash: null
     property string report: ""
+    property string issueUrl: ""
     property bool loading: false
     property bool expanded: false
     readonly property string shortTrace: Crashes.shortTrace(report, shortTraceFrames)
@@ -44,6 +45,7 @@ DModal {
         }
         crash = CrashService.current;
         report = "";
+        issueUrl = "";
         expanded = false;
         loading = true;
         const crashId = currentId;
@@ -54,6 +56,10 @@ DModal {
                 return;
             loading = false;
             report = response.result?.report ?? "";
+        });
+        CrashService.fetchIssueTracker(crash, url => {
+            if (crashId === currentId)
+                issueUrl = url;
         });
         open();
     }
@@ -68,7 +74,7 @@ DModal {
 
     function dismiss() {
         if (crash)
-            CrashService.dismiss(crash.id);
+            CrashService.close(crash);
     }
 
     DDialog {
@@ -76,14 +82,7 @@ DModal {
 
         maximumWidth: root.modalWidth
         title: root.crash ? CrashService.title(root.crash) : ""
-        supportingText: {
-            if (!root.crash)
-                return "";
-            const date = new Date(root.crash.timestamp);
-            const day = date.toLocaleDateString(I18n.locale(), SettingsData.effectiveRegionDateFormat);
-            const time = date.toLocaleTimeString(I18n.locale(), SettingsData.getEffectiveTimeFormat(date));
-            return [root.crash.signalName, day, time].filter(Boolean).join(" - ");
-        }
+        supportingText: root.crash ? CrashService.summary(root.crash) : ""
         onRejected: root.dismiss()
 
         actions: [
@@ -103,6 +102,15 @@ DModal {
                 onClicked: {
                     Quickshell.clipboardText = root.report;
                     ToastService.showInfo(I18n.tr("Copied to clipboard"));
+                }
+            },
+            DButton {
+                text: I18n.tr("Open issue tracker", "crash dialog button, opens the website where bugs of the crashed app are reported")
+                variant: "text"
+                visible: root.issueUrl !== ""
+                onClicked: {
+                    Qt.openUrlExternally(root.issueUrl);
+                    root.dismiss();
                 }
             },
             DButton {

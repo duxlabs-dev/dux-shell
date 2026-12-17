@@ -2,6 +2,7 @@
 package coredump
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -19,7 +20,8 @@ import (
 )
 
 const (
-	maxGroups = 32
+	maxGroups  = 32
+	maxHistory = 30
 	// Multi-process apps dump several cores at once
 	groupWindow = 15 * time.Second
 	maxAge      = 24 * time.Hour
@@ -152,13 +154,65 @@ func (m *Manager) Report(ctx context.Context, id string) (Report, error) {
 	m.mu.Lock()
 	known := slices.ContainsFunc(m.groups, func(g group) bool { return g.ID == id })
 	m.mu.Unlock()
-	if !known {
+	if !known && !m.isStored(id) {
 		return Report{}, errUnknownCrash
 	}
+	crash, _, _ := parseName(id)
+	wait := m.now().Sub(time.UnixMilli(crash.Timestamp)) < reportDelay
 	m.reportMu.Lock()
 	defer m.reportMu.Unlock()
-	text, err := waitForReport(ctx, filepath.Join(m.dir, id))
+	text, err := waitForReport(ctx, filepath.Join(m.dir, id), wait)
 	return Report{Report: text}, err
+}
+
+// isStored reports whether id names one of the user's dumps, which the history lists without tracking.
+func (m *Manager) isStored(id string) bool {
+	_, uid, ok := parseName(id)
+	if !ok || uid != m.uid || filepath.Base(id) != id {
+		return false
+	}
+	_, err := os.Lstat(filepath.Join(m.dir, id))
+	return err == nil
+}
+
+// History lists the stored dumps, newest first.
+func (m *Manager) History() (History, error) {
+	entries, err := os.ReadDir(m.dir)
+	if err != nil {
+		return History{}, err
+	}
+	var stored []Crash
+	for _, entry := range entries {
+		if crash, ok := m.parse(entry.Name()); ok {
+			stored = append(stored, crash)
+		}
+	}
+	slices.SortFunc(stored, byTime)
+
+	crashes := []Crash{}
+	for _, crash := range stored {
+		i := slices.IndexFunc(crashes, func(c Crash) bool { return sameBurst(c, crash) })
+		if i < 0 {
+			crashes = append(crashes, crash)
+			continue
+		}
+		crashes[i].Count++
+		crashes[i].Timestamp = crash.Timestamp
+	}
+	slices.SortFunc(crashes, func(a, b Crash) int { return byTime(b, a) })
+	return History{Crashes: crashes[:min(len(crashes), maxHistory)]}, nil
+}
+
+func byTime(a, b Crash) int {
+	return cmp.Compare(a.Timestamp, b.Timestamp)
+}
+
+func sameBurst(a, b Crash) bool {
+	if a.Exe != b.Exe || a.Comm != b.Comm && a.Exe == "" {
+		return false
+	}
+	gap := a.Timestamp - b.Timestamp
+	return max(gap, -gap) <= groupWindow.Milliseconds()
 }
 
 func (m *Manager) watch() {
@@ -227,7 +281,7 @@ func (m *Manager) scan() error {
 			crashes = append(crashes, crash)
 		}
 	}
-	slices.SortFunc(crashes, func(a, b Crash) int { return int(a.Timestamp - b.Timestamp) })
+	slices.SortFunc(crashes, byTime)
 	for _, crash := range crashes {
 		m.addLocked(crash)
 	}
@@ -253,10 +307,7 @@ func (m *Manager) addLocked(crash Crash) bool {
 
 	for i := range m.groups {
 		g := &m.groups[i]
-		if g.Exe != crash.Exe || g.Comm != crash.Comm && crash.Exe == "" {
-			continue
-		}
-		if gap := crash.Timestamp - g.Timestamp; max(gap, -gap) > groupWindow.Milliseconds() {
+		if !sameBurst(g.Crash, crash) {
 			continue
 		}
 		g.Count++

@@ -14,9 +14,11 @@ Singleton {
     readonly property bool locked: IdleService.isShellLocked || SessionService.locked
     // Checked only while a crash is waiting. Do Not Disturb also covers screen sharing, through notificationDndWhileScreenSharing.
     readonly property bool held: pending.length > 0 && (locked || SessionData.doNotDisturb || Quickshell.screens.some(screen => CompositorService.fullscreenToplevelOnScreen(screen) || CompositorService.visibleNiriFullscreenToplevelOnScreen(screen)))
-    readonly property var current: held ? null : pending[0] ?? null
+    readonly property var current: locked ? null : viewed ?? (held ? null : pending[0] ?? null)
 
     property var pending: []
+    // Opened from the history, so it shows even while new crashes are held back.
+    property var viewed: null
     property var _dismissed: ({})
 
     Connections {
@@ -52,20 +54,52 @@ Singleton {
         }, null);
     }
 
+    function view(crash) {
+        viewed = crash;
+    }
+
+    function close(crash) {
+        viewed = null;
+        if (pending.some(other => other.id === crash.id))
+            dismiss(crash.id);
+    }
+
+    function fetchHistory(callback) {
+        DMSService.sendRequest("coredump.getHistory", null, response => callback(response.result?.crashes ?? []));
+    }
+
+    function fetchIssueTracker(crash, callback) {
+        DMSService.sendRequest("coredump.getIssueTracker", {
+            "program": Crashes.programName(crash),
+            "desktopId": desktopEntry(crash)?.id ?? ""
+        }, response => callback(response.result?.url ?? ""));
+    }
+
     function desktopEntry(crash) {
         const program = Crashes.programName(crash);
         const entry = DesktopEntries.heuristicLookup(program);
         return Crashes.startsProgram(entry?.command, program) ? entry : null;
     }
 
-    function title(crash) {
+    function appName(crash) {
         const program = Crashes.programName(crash);
-        const name = program === "dms" ? "DMS" : desktopEntry(crash)?.name || program;
-        return I18n.tr("%1 closed unexpectedly", "crash dialog title, %1 is a program name").arg(name);
+        return program === "dms" ? "DMS" : desktopEntry(crash)?.name || program;
+    }
+
+    function title(crash) {
+        return I18n.tr("%1 closed unexpectedly", "crash dialog title, %1 is a program name").arg(appName(crash));
+    }
+
+    function summary(crash) {
+        const date = new Date(crash.timestamp);
+        const day = date.toLocaleDateString(I18n.locale(), SettingsData.effectiveRegionDateFormat);
+        const time = date.toLocaleTimeString(I18n.locale(), SettingsData.getEffectiveTimeFormat(date));
+        return [crash.signalName, day, time].filter(Boolean).join(" - ");
     }
 
     function setMuted(program, muted) {
         const others = (SettingsData.crashMutedPrograms ?? []).filter(name => name !== program);
         SettingsData.set("crashMutedPrograms", muted ? [...others, program] : others);
+        pending.filter(crash => !isWanted(crash)).forEach(crash => dismiss(crash.id));
     }
 }

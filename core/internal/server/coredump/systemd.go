@@ -24,7 +24,9 @@ const (
 	corePatternPath = "/proc/sys/kernel/core_pattern"
 	reportTimeout   = 30 * time.Second
 	reportRetry     = time.Second
-	reportMaxBytes  = 1 << 20
+	// How long after a crash its journal entry may still be missing
+	reportDelay    = 5 * time.Minute
+	reportMaxBytes = 1 << 20
 )
 
 // Highest priority first, as in coredump.conf(5).
@@ -143,14 +145,14 @@ func addMetadata(crash *Crash, path string, xattr func(path, name string) string
 }
 
 // waitForReport retries because systemd-coredump stores the dump first and logs it only once it has the stack trace,
-// which takes a while for a large one.
-func waitForReport(ctx context.Context, path string) (string, error) {
+// which takes a while for a large one. An old crash without an entry never gets one, so wait is false for it.
+func waitForReport(ctx context.Context, path string, wait bool) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, reportTimeout)
 	defer cancel()
 	for {
 		report, err := readReport(ctx, path)
 		var exitErr *exec.ExitError
-		if !errors.As(err, &exitErr) {
+		if !wait || !errors.As(err, &exitErr) {
 			return report, err
 		}
 		select {
