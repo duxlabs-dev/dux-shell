@@ -41,6 +41,8 @@ type options struct {
 	uid       int
 	now       func() time.Time
 	xattr     func(path, name string) string
+	// Blocks until the crash is in the journal, empty when it never shows up
+	cmdline func(ctx context.Context, path string) string
 	// Server URLs, empty when symbols cannot be looked up
 	debuginfod string
 }
@@ -66,6 +68,10 @@ type Manager struct {
 
 	symbolsCancel context.CancelFunc
 
+	// Crashes waiting for their command line
+	unchecked chan Crash
+	stop      context.CancelFunc
+
 	reportMu    sync.Mutex
 	watcher     *fsnotify.Watcher
 	subscribers pubsub.Broker[State]
@@ -82,6 +88,7 @@ func NewManager() (*Manager, error) {
 		uid:        os.Getuid(),
 		now:        time.Now,
 		xattr:      readXattr,
+		cmdline:    waitForCmdline,
 		debuginfod: availableDebuginfod(),
 	})
 }
@@ -96,17 +103,21 @@ func newManager(opts options) (*Manager, error) {
 		_ = watcher.Close()
 		return nil, err
 	}
-	m := &Manager{options: opts, watcher: watcher}
+	m := &Manager{options: opts, watcher: watcher, unchecked: make(chan Crash, maxGroups)}
 	if err := m.scan(); err != nil {
 		_ = watcher.Close()
 		return nil, err
 	}
-	m.wg.Go(m.watch)
+	ctx, cancel := context.WithCancel(context.Background())
+	m.stop = cancel
+	m.wg.Go(func() { m.watch(ctx) })
+	m.wg.Go(func() { m.checkCrashes(ctx) })
 	return m, nil
 }
 
 func (m *Manager) Close() {
 	m.CancelSymbols()
+	m.stop()
 	_ = m.watcher.Close()
 	m.wg.Wait()
 	m.subscribers.Close()
@@ -221,7 +232,7 @@ func sameBurst(a, b Crash) bool {
 	return max(gap, -gap) <= groupWindow.Milliseconds()
 }
 
-func (m *Manager) watch() {
+func (m *Manager) watch(ctx context.Context) {
 	for {
 		select {
 		case event, ok := <-m.watcher.Events:
@@ -229,7 +240,7 @@ func (m *Manager) watch() {
 				return
 			}
 			if event.Has(fsnotify.Create) {
-				m.handleCreated(filepath.Base(event.Name))
+				m.handleCreated(ctx, filepath.Base(event.Name))
 			}
 		case err, ok := <-m.watcher.Errors:
 			if !ok {
@@ -240,11 +251,50 @@ func (m *Manager) watch() {
 	}
 }
 
-func (m *Manager) handleCreated(name string) {
+func (m *Manager) handleCreated(ctx context.Context, name string) {
 	crash, ok := m.parse(name)
 	if !ok {
 		return
 	}
+	if isSessionProgram(crash) {
+		m.add(crash)
+		return
+	}
+	select {
+	case m.unchecked <- crash:
+	case <-ctx.Done():
+	}
+}
+
+// checkCrashes goes one by one, so a crash loop never runs more than one journal lookup.
+func (m *Manager) checkCrashes(ctx context.Context) {
+	for {
+		select {
+		case crash := <-m.unchecked:
+			m.check(ctx, crash)
+		case <-ctx.Done():
+			return
+		}
+	}
+}
+
+// check leaves helper processes to the history: the app survives them, or its main process dumps too.
+func (m *Manager) check(ctx context.Context, crash Crash) {
+	if !m.isGrouped(crash) && isHelper(m.cmdline(ctx, filepath.Join(m.dir, crash.ID))) {
+		return
+	}
+	if ctx.Err() == nil {
+		m.add(crash)
+	}
+}
+
+func (m *Manager) isGrouped(crash Crash) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return slices.ContainsFunc(m.groups, func(g group) bool { return sameBurst(g.Crash, crash) })
+}
+
+func (m *Manager) add(crash Crash) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.addLocked(crash) {

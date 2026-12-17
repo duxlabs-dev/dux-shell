@@ -32,6 +32,9 @@ const (
 // Highest priority first, as in coredump.conf(5).
 var configDirs = []string{"/etc/systemd", "/run/systemd", "/usr/local/lib/systemd", "/usr/lib/systemd"}
 
+// Arguments Chromium, Electron and Firefox start their child processes with.
+var helperArgs = []string{"--type=zygote", "--type=renderer", "--type=gpu-process", "--type=utility", "-contentproc"}
+
 func checkAvailable() error {
 	pattern, err := os.ReadFile(corePatternPath)
 	if err != nil {
@@ -161,6 +164,33 @@ func waitForReport(ctx context.Context, path string, wait bool) (string, error) 
 			return "", err
 		}
 	}
+}
+
+// waitForCmdline follows the journal, as the entry is written only after the dump file.
+func waitForCmdline(ctx context.Context, path string) string {
+	ctx, cancel := context.WithTimeout(ctx, reportTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "journalctl", "--quiet", "--follow", "--lines=1", "--output=cat",
+		"--output-fields=COREDUMP_CMDLINE", "COREDUMP_FILENAME="+path)
+	pipe, err := cmd.StdoutPipe()
+	if err != nil {
+		return ""
+	}
+	if err := cmd.Start(); err != nil {
+		return ""
+	}
+	line, _ := bufio.NewReader(io.LimitReader(pipe, reportMaxBytes)).ReadString('\n')
+	cancel()
+	_ = cmd.Wait()
+	return line
+}
+
+// isHelper takes the command line as systemd-coredump quotes it: each argument, or all of it when the process
+// replaced its own title, as Chromium's children do.
+func isHelper(cmdline string) bool {
+	return slices.ContainsFunc(strings.Fields(cmdline), func(arg string) bool {
+		return slices.Contains(helperArgs, strings.Trim(arg, `$'"`))
+	})
 }
 
 // readReport works from the journal entry, so it outlives the dump file itself.
