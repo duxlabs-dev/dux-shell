@@ -31,6 +31,9 @@ Singleton {
     property string _overviewOriginWindow: ""
     readonly property string focusedOutput: workspaces.find(ws => ws.focused)?.output ?? ""
 
+    property int currentKeyboardLayoutIndex: 0
+    property var keyboardLayoutNames: []
+
     onOverviewOpenChanged: {
         _overviewStepId++;
         _overviewStepPending = false;
@@ -61,7 +64,7 @@ Singleton {
             }
             send({
                 "cmd": "subscribe",
-                "events": ["workspaces", "windows", "outputs", "overview"]
+                "events": ["workspaces", "windows", "outputs", "overview", "keyboard_layout"]
             });
         }
 
@@ -113,6 +116,12 @@ Singleton {
                 }
                 overviewOpen = open;
                 overviewSpread = open && message.data?.mode === "spread";
+                return;
+            }
+        case "keyboard_layout":
+            {
+                keyboardLayoutNames = message.data.names;
+                currentKeyboardLayoutIndex = message.data.current_index;
                 return;
             }
         }
@@ -237,6 +246,17 @@ Singleton {
             "workspace": index,
             "output": output
         });
+    }
+
+    function getCurrentKeyboardLayoutName() {
+        if (currentKeyboardLayoutIndex >= 0 && currentKeyboardLayoutIndex < keyboardLayoutNames.length) {
+            return keyboardLayoutNames[currentKeyboardLayoutIndex];
+        }
+        return "";
+    }
+
+    function cycleKeyboardLayout() {
+        return action("keyboard-layout-next");
     }
 
     function sendAction(name) {

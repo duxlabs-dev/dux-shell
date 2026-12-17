@@ -24,6 +24,7 @@ Singleton {
         case "mango":
         case "hyprland":
         case "sway":
+        case "umbriel":
             return true;
         default:
             return false;
@@ -38,6 +39,8 @@ Singleton {
             return NiriService.keyboardLayoutNames || [];
         case "hyprland":
             return _polledNames;
+        case "umbriel":
+            return UmbrielService.keyboardLayoutNames || [];
         default:
             return [];
         }
@@ -52,6 +55,8 @@ Singleton {
         case "hyprland":
         case "sway":
             return _polledLayout;
+        case "umbriel":
+            return UmbrielService.getCurrentKeyboardLayoutName();
         default:
             return "";
         }
@@ -74,6 +79,8 @@ Singleton {
             return NiriService.keyboardLayoutNames.length;
         case "hyprland":
             return _polledCount;
+        case "umbriel":
+            return UmbrielService.keyboardLayoutNames.length;
         default:
             return 0;
         }
@@ -145,6 +152,9 @@ Singleton {
             return;
         case "sway":
             I3.dispatch("input type:keyboard xkb_switch_layout next");
+            return;
+        case "umbriel":
+            UmbrielService.cycleKeyboardLayout();
             return;
         }
     }
