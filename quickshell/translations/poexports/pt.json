@@ -77,9 +77,6 @@
   "%1 characters": {
     "%1 characters": "%1 caracteres"
   },
-  "%1 checks this config each time you save. Select a problem to go to it.": {
-    "%1 checks this config each time you save. Select a problem to go to it.": ""
-  },
   "%1 class": {
     "%1 class": "Classe %1"
   },
@@ -123,7 +120,7 @@
     "%1 fixes": "%1 correções"
   },
   "%1 found problems in its config.": {
-    "%1 found problems in its config.": ""
+    "%1 found problems in its config.": "%1 encontrou problemas na configuração."
   },
   "%1 h %2 m left": {
     "%1 h %2 m left": "restam %1 h %2 m"
@@ -159,7 +156,7 @@
     "%1 is inactive": "%1 está inativo"
   },
   "%1 is not installed, so the config cannot be checked": {
-    "%1 is not installed, so the config cannot be checked": ""
+    "%1 is not installed, so the config cannot be checked": "%1 não está instalado, então a configuração não pode ser verificada"
   },
   "%1 is not installed. Install the package to manage the greeter.": {
     "%1 is not installed. Install the package to manage the greeter.": "%1 não está instalado. Instale o pacote para gerenciar o greeter."
@@ -252,7 +249,7 @@
     "%1 printers": "%1 impressoras"
   },
   "%1 problems": {
-    "%1 problems": ""
+    "%1 problems": "%1 problemas"
   },
   "%1 process": {
     "%1 process": "%1 processo"
@@ -261,7 +258,7 @@
     "%1 processes": "%1 processos"
   },
   "%1 rejects this config": {
-    "%1 rejects this config": ""
+    "%1 rejects this config": "%1 rejeita esta configuração"
   },
   "%1 second": {
     "%1 second": "%1 segundo"
@@ -315,7 +312,7 @@
     "%1 years": "%1 anos"
   },
   "%1, line %2": {
-    "%1, line %2": ""
+    "%1, line %2": "%1, linha %2"
   },
   "%1: %2": {
     "%1: %2": "%1: %2"
@@ -366,7 +363,7 @@
     "1 notification": "1 notificação"
   },
   "1 problem": {
-    "1 problem": ""
+    "1 problem": "1 problema"
   },
   "1 task": {
     "1 task": "1 tarefa"
@@ -412,6 +409,9 @@
   },
   "A modern desktop shell for Wayland": {
     "A modern desktop shell for Wayland": "Um shell de desktop moderno para Wayland"
+  },
+  "A new window layout with tabs, navigation controls, and a status bar.": {
+    "A new window layout with tabs, navigation controls, and a status bar.": ""
   },
   "A newer dms binary is installed.": {
     "A newer dms binary is installed.": "Um binário dms mais novo está instalado."
@@ -883,6 +883,9 @@
   },
   "Annotate region captures": {
     "Annotate region captures": "Anotar capturas de região"
+  },
+  "Annotation": {
+    "Annotation": ""
   },
   "Anonymous": {
     "Anonymous": "Anônimo"
@@ -1637,6 +1640,9 @@
   "CPU time": {
     "CPU time": "Tempo de CPU"
   },
+  "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": {
+    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": ""
+  },
   "CPU, memory, network, and disk monitoring": {
     "CPU, memory, network, and disk monitoring": "Monitoramento de CPU, memória, rede e disco"
   },
@@ -1860,7 +1866,7 @@
     "Cheatsheet": "Folha de atalhos"
   },
   "Check Config": {
-    "Check Config": ""
+    "Check Config": "Verificar configuração"
   },
   "Check for system updates": {
     "Check for system updates": "Verificar por atualizações de sistema"
@@ -1872,16 +1878,13 @@
     "Check interval": "Intervalo de verificação"
   },
   "Check on Save": {
-    "Check on Save": ""
+    "Check on Save": "Verificar ao salvar"
   },
   "Check on startup": {
     "Check on startup": "Verificar na inicialização"
   },
   "Check status": {
     "Check status": "Verificar status"
-  },
-  "Check this config with the refresh button. Select a problem to go to it.": {
-    "Check this config with the refresh button. Select a problem to go to it.": ""
   },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "Verifique seu comando personalizado em Configurações → Dock → Lixeira."
@@ -1890,7 +1893,7 @@
     "Checking for updates...": "Verificando por atualizações..."
   },
   "Checking the %1 config…": {
-    "Checking the %1 config…": ""
+    "Checking the %1 config…": "Verificando a configuração do %1"
   },
   "Checking whether sudo authentication is needed...": {
     "Checking whether sudo authentication is needed...": "Verificando se a autenticação sudo é necessária..."
@@ -1912,6 +1915,9 @@
   },
   "Choose a power profile": {
     "Choose a power profile": "Escolha um perfil de energia"
+  },
+  "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": {
+    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": ""
   },
   "Choose color": {
     "Choose color": "Escolher cor"
@@ -2166,7 +2172,7 @@
     "Colors from wallpaper": "Cores do papel de parede"
   },
   "Colors in This File": {
-    "Colors in This File": ""
+    "Colors in This File": "Cores Neste Arquivo"
   },
   "Column Display": {
     "Column Display": "Exibição em Coluna"
@@ -2234,11 +2240,11 @@
   "Compositor animations": {
     "Compositor animations": "Animações do compositor"
   },
+  "Compositors": {
+    "Compositors": ""
+  },
   "Compression": {
     "Compression": "Compressão"
-  },
-  "Config": {
-    "Config": ""
   },
   "Config Format": {
     "Config Format": "Formato de Configuração"
@@ -2657,6 +2663,9 @@
   "DMS and system updates": {
     "DMS and system updates": "Atualizações do DMS e do sistema"
   },
+  "DMS can keep this config's colors in sync with your wallpaper.": {
+    "DMS can keep this config's colors in sync with your wallpaper.": ""
+  },
   "DMS chooser": {
     "DMS chooser": "Seletor do DMS"
   },
@@ -2688,7 +2697,7 @@
     "DMS will then manage %1 animations and override animation settings in your config.": "O DMS passará a gerenciar as animações do %1 e substituirá as configurações de animação no seu arquivo de configuração."
   },
   "DMS writes this file. Your changes are replaced the next time the theme or settings change.": {
-    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": ""
+    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": "O DMS grava este arquivo. Suas alterações são substituídas na próxima vez que o tema ou as configurações mudarem."
   },
   "Daemon": {
     "Daemon": "Daemon"
@@ -3239,6 +3248,9 @@
   "Dragged displays line up with neighboring edges without overlapping": {
     "Dragged displays line up with neighboring edges without overlapping": "Telas arrastadas se alinham às bordas vizinhas sem se sobrepor"
   },
+  "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": {
+    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": ""
+  },
   "Draw, highlight and add text on a region before it is saved": {
     "Draw, highlight and add text on a region before it is saved": "Desenhe, destaque e adicione texto em uma região antes dela ser salva"
   },
@@ -3347,6 +3359,9 @@
   "Edge to edge": {
     "Edge to edge": "De borda a borda"
   },
+  "Edit %1": {
+    "Edit %1": ""
+  },
   "Edit App": {
     "Edit App": "Editar Aplicativo"
   },
@@ -3376,6 +3391,9 @@
   },
   "Edit shortcut": {
     "Edit shortcut": "Editar atalho"
+  },
+  "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": {
+    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": ""
   },
   "Edit widgets": {
     "Edit widgets": "Editar widgets"
@@ -3631,6 +3649,9 @@
   },
   "Fade": {
     "Fade": "Esmaecimento"
+  },
+  "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": {
+    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": ""
   },
   "Fade to display off": {
     "Fade to display off": "Esmaecer até desligar a tela"
@@ -4469,6 +4490,12 @@
   "Glow falloff": {
     "Glow falloff": "Decaimento do brilho"
   },
+  "Go to Line": {
+    "Go to Line": ""
+  },
+  "Go to line %1": {
+    "Go to line %1": ""
+  },
   "Golden Hour": {
     "Golden Hour": "Hora Dourada"
   },
@@ -4540,6 +4567,9 @@
   },
   "Group apps": {
     "Group apps": "Agrupar apps"
+  },
+  "Group apps in folders. Browse the icons view and see thumbnails for media files.": {
+    "Group apps in folders. Browse the icons view and see thumbnails for media files.": ""
   },
   "Group by app": {
     "Group by app": "Agrupar por app"
@@ -5115,8 +5145,8 @@
   "Input method settings": {
     "Input method settings": "Configurações do método de entrada"
   },
-  "Insert %1": {
-    "Insert %1": ""
+  "Insert %1 (%2)": {
+    "Insert %1 (%2)": ""
   },
   "Insert your security key...": {
     "Insert your security key...": "Insira sua chave de segurança..."
@@ -5127,8 +5157,14 @@
   "Install": {
     "Install": "Instalar"
   },
+  "Install DMS on Linux Mint and AerynOS with the Dux installer.": {
+    "Install DMS on Linux Mint and AerynOS with the Dux installer.": ""
+  },
   "Install Plugin": {
     "Install Plugin": "Instalar Plugin"
+  },
+  "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": {
+    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": ""
   },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "Instalar temas de cor do registro de temas DMS"
@@ -5184,8 +5220,14 @@
   "Installed: %1": {
     "Installed: %1": "Instalado: %1"
   },
+  "Installed: %1. Turn it on in %2 under Settings, Plugins.": {
+    "Installed: %1. Turn it on in %2 under Settings, Plugins.": ""
+  },
   "Installing: %1": {
     "Installing: %1": "Instalando: %1"
+  },
+  "Installs into %1. Turn it on there under Settings, Plugins.": {
+    "Installs into %1. Turn it on there under Settings, Plugins.": ""
   },
   "Instrumental": {
     "Instrumental": "Instrumental"
@@ -5829,6 +5871,9 @@
   "Manage all connections": {
     "Manage all connections": "Gerenciar todas as conexões"
   },
+  "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": {
+    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": ""
+  },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "Gerenciado pelo Frame no Modo Conectado"
   },
@@ -5921,6 +5966,9 @@
   },
   "Match Criteria": {
     "Match Criteria": "Critérios de Correspondência"
+  },
+  "Match app, folder, and file icons to your Material colors.": {
+    "Match app, folder, and file icons to your Material colors.": ""
   },
   "Match compositor screen-edge gaps": {
     "Match compositor screen-edge gaps": "Igualar espaçamentos de borda do compositor"
@@ -6321,6 +6369,9 @@
   "Multimedia": {
     "Multimedia": "Multimídia"
   },
+  "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": {
+    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": ""
+  },
   "Multiplexers": {
     "Multiplexers": "Multiplexadores"
   },
@@ -6426,6 +6477,9 @@
   "New York, NY": {
     "New York, NY": "Nova York, NY"
   },
+  "New distributions": {
+    "New distributions": ""
+  },
   "New event": {
     "New event": "Novo evento"
   },
@@ -6452,6 +6506,9 @@
   },
   "Next": {
     "Next": "Próximo"
+  },
+  "Next Problem": {
+    "Next Problem": ""
   },
   "Next Transition": {
     "Next Transition": "Próxima Transição"
@@ -6586,7 +6643,10 @@
     "No codecs found": "Nenhum codec encontrado"
   },
   "No colors found": {
-    "No colors found": ""
+    "No colors found": "Nenhuma cor encontrada"
+  },
+  "No config open": {
+    "No config open": ""
   },
   "No configurable settings": {
     "No configurable settings": "Nenhuma configuração disponível"
@@ -6625,7 +6685,7 @@
     "No errors": "Sem erros"
   },
   "No events": {
-    "No events": ""
+    "No events": "Nenhum evento"
   },
   "No excluded apps configured": {
     "No excluded apps configured": "Nenhum app excluído configurado"
@@ -6737,6 +6797,9 @@
   },
   "No printers configured": {
     "No printers configured": "Nenhuma impressora configurada"
+  },
+  "No problems to show": {
+    "No problems to show": ""
   },
   "No profile": {
     "No profile": "Nenhum perfil"
@@ -7041,6 +7104,9 @@
   "On": {
     "On": "Ligado"
   },
+  "On Surface": {
+    "On Surface": ""
+  },
   "On activation": {
     "On activation": "Ao ativar"
   },
@@ -7129,10 +7195,10 @@
     "Open a new note": "Abrir uma nova nota"
   },
   "Open a niri, Hyprland or Mango config to check it.": {
-    "Open a niri, Hyprland or Mango config to check it.": ""
+    "Open a niri, Hyprland or Mango config to check it.": "Abra uma configuração do niri, Hyprland ou Mango para verificá-la."
   },
   "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": {
-    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": ""
+    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": "Abra uma configuração do niri, Hyprland ou Mango. Ela é verificada ao ser aberta e a cada vez que você salva."
   },
   "Open and close": {
     "Open and close": "Abrir e fechar"
@@ -7168,7 +7234,7 @@
     "Open network": "Abrir rede"
   },
   "Open the Dux Forge panel when a save finds problems, instead of a notification": {
-    "Open the Dux Forge panel when a save finds problems, instead of a notification": ""
+    "Open the Dux Forge panel when a save finds problems, instead of a notification": "Abrir o painel do Dux Forge quando um salvamento encontrar problemas, em vez de uma notificação"
   },
   "Open widgets": {
     "Open widgets": "Abrir widgets"
@@ -7576,13 +7642,13 @@
     "Pick Color": "Escolher Cor"
   },
   "Pick Color from Screen": {
-    "Pick Color from Screen": ""
+    "Pick Color from Screen": "Escolher Cor da Tela"
   },
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "Escolha um gerenciador de arquivos diferente em Configurações → Dock → Lixeira."
   },
   "Pick from Screen": {
-    "Pick from Screen": ""
+    "Pick from Screen": "Escolher da Tela"
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "Escolha por quanto tempo pausar as notificações"
@@ -7597,10 +7663,10 @@
     "Pick of the week": "Escolha da semana"
   },
   "Pick on map": {
-    "Pick on map": "Esolher no mapa"
+    "Pick on map": "Escolher no mapa"
   },
   "Picking a color needs the dms command.": {
-    "Picking a color needs the dms command.": ""
+    "Picking a color needs the dms command.": "Escolher uma cor requer o comando dms."
   },
   "Pill": {
     "Pill": "Pílula"
@@ -7730,6 +7796,9 @@
   },
   "Plugins by %1": {
     "Plugins by %1": "Plugins de %1"
+  },
+  "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": {
+    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": ""
   },
   "Plugins shown in All mode without a trigger. Drag to reorder": {
     "Plugins shown in All mode without a trigger. Drag to reorder": "Plugins exibidos no modo Todos sem um gatilho. Arraste para reordenar"
@@ -8457,6 +8526,9 @@
   "Replace": {
     "Replace": "Substituir"
   },
+  "Replace All": {
+    "Replace All": ""
+  },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "Substitua um rótulo de layout exibido por texto personalizado, p. ex. \"am-phonetic-alt\" → \"am\""
   },
@@ -8468,6 +8540,9 @@
   },
   "Replace settings of profile \"%1\"?": {
     "Replace settings of profile \"%1\"?": "Substituir as configurações do perfil \"%1\"?"
+  },
+  "Replace with %1": {
+    "Replace with %1": ""
   },
   "Replacement": {
     "Replacement": "Substituição"
@@ -8522,6 +8597,9 @@
   },
   "Reset Size": {
     "Reset Size": "Restaurar Tamanho"
+  },
+  "Reset a plugin's settings, or disable all plugins and restore them later.": {
+    "Reset a plugin's settings, or disable all plugins and restore them later.": ""
   },
   "Reset all settings for %1 to their default values?": {
     "Reset all settings for %1 to their default values?": "Redefinir todas as configurações de %1 para os valores padrão?"
@@ -8713,7 +8791,7 @@
     "Run full sync": "Executar sincronização completa"
   },
   "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": {
-    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": ""
+    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": "Executar a verificação de configuração do próprio compositor cada vez que uma configuração do niri, Hyprland ou Mango for salva"
   },
   "Run user templates": {
     "Run user templates": "Executar modelos do usuário"
@@ -8770,7 +8848,7 @@
     "Same as workspace change": "Igual à troca de área de trabalho"
   },
   "Same keys as %1": {
-    "Same keys as %1": ""
+    "Same keys as %1": "Mesmas teclas que %1"
   },
   "Satellites": {
     "Satellites": "Satélites"
@@ -8795,6 +8873,9 @@
   },
   "Save and paste": {
     "Save and paste": "Salvar e colar"
+  },
+  "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": {
+    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": ""
   },
   "Save credentials": {
     "Save credentials": "Salvar credenciais"
@@ -9343,13 +9424,16 @@
     "Show Line Numbers": "Mostrar Numeração de Linha"
   },
   "Show Problems": {
-    "Show Problems": ""
+    "Show Problems": "Mostrar Problemas"
   },
   "Show QR Code": {
     "Show QR Code": "Mostrar QR Code"
   },
   "Show Saved Items": {
     "Show Saved Items": "Mostrar Itens Salvos"
+  },
+  "Show a second time zone beside the clock, or more time zones on hover.": {
+    "Show a second time zone beside the clock, or more time zones on hover.": ""
   },
   "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
     "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": "Mostrar fusos horários adicionais ao passar o mouse no relógio, p. ex. \"UTC\" ou \"Asia/Tokyo\""
@@ -9882,6 +9966,9 @@
   "Starting...": {
     "Starting...": "Iniciando..."
   },
+  "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": {
+    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": ""
+  },
   "Startup Behavior": {
     "Startup Behavior": "Comportamento na Inicialização"
   },
@@ -10288,7 +10375,7 @@
     "Text style": "Estilo do texto"
   },
   "The %1 config is valid": {
-    "The %1 config is valid": ""
+    "The %1 config is valid": "A configuração %1 é válida"
   },
   "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": {
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": "A variável de ambiente %1 não está definida ou o socket está indisponível. O gerenciamento automatizado de plugins a exige."
@@ -10315,7 +10402,7 @@
     "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": "As configurações abaixo modificarão suas configurações do GTK e do Qt. Se quiser preservar suas configurações atuais, faça backup delas (%1 e %2)."
   },
   "The check failed with exit code %1.": {
-    "The check failed with exit code %1.": ""
+    "The check failed with exit code %1.": "A verificação falhou com o código de saída %1."
   },
   "The click that focuses a window does not reach the app": {
     "The click that focuses a window does not reach the app": "O clique que foca uma janela não chega ao app"
@@ -10343,6 +10430,9 @@
   },
   "The key also reaches the focused window": {
     "The key also reaches the focused window": "A tecla também chega à janela com foco"
+  },
+  "The line changed since the check. Save to check it again.": {
+    "The line changed since the check. Save to check it again.": ""
   },
   "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": {
     "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": "A tela de login acompanha seu tema, papel de parede, widgets e comportamento em tempo real. Somente alterações de autenticação precisam ser aplicadas."
@@ -10387,7 +10477,7 @@
     "Theme & colors": "Tema e cores"
   },
   "Theme Colors": {
-    "Theme Colors": ""
+    "Theme Colors": "Cores do Tema"
   },
   "Theme color": {
     "Theme color": "Cor do tema"
@@ -10449,6 +10539,9 @@
   "This command has options the editor doesn't manage, so edit them in your config file": {
     "This command has options the editor doesn't manage, so edit them in your config file": "Este comando tem opções que o editor não gerencia, então edite-as no seu arquivo de configurações"
   },
+  "This config uses the DMS colors, so they follow your wallpaper.": {
+    "This config uses the DMS colors, so they follow your wallpaper.": ""
+  },
   "This connection is temporary and is lost on reboot.": {
     "This connection is temporary and is lost on reboot.": "Esta conexão é temporária e é perdida ao reiniciar."
   },
@@ -10462,7 +10555,7 @@
     "This display does not report VRR support": "Esta tela não informa suporte a VRR"
   },
   "This file is not part of a config. Showing the last %1 config checked.": {
-    "This file is not part of a config. Showing the last %1 config checked.": ""
+    "This file is not part of a config. Showing the last %1 config checked.": "Este arquivo não faz parte de uma configuração. Mostrando a última configuração do %1 verificada."
   },
   "This may take a few seconds": {
     "This may take a few seconds": "Isso pode levar alguns segundos"
@@ -10864,7 +10957,7 @@
     "Unknown Track": "Faixa Desconhecida"
   },
   "Unknown value %1": {
-    "Unknown value %1": ""
+    "Unknown value %1": "Valor desconhecido %1"
   },
   "Unlink": {
     "Unlink": "Desvincular"
@@ -10948,7 +11041,7 @@
     "Up to date": "Atualizado"
   },
   "Upcoming": {
-    "Upcoming": ""
+    "Upcoming": "Próximos"
   },
   "Update": {
     "Update": "Atualizar"
@@ -11009,6 +11102,9 @@
   },
   "Usage": {
     "Usage": "Uso"
+  },
+  "Use DMS Colors": {
+    "Use DMS Colors": ""
   },
   "Use Dynamic": {
     "Use Dynamic": "Usar Dinâmico"
@@ -11081,6 +11177,12 @@
   },
   "Used": {
     "Used": "Usado"
+  },
+  "Used %1 times": {
+    "Used %1 times": ""
+  },
+  "Used once": {
+    "Used once": ""
   },
   "User": {
     "User": "Usuário"
@@ -11867,7 +11969,7 @@
     "Override": "Substituição"
   },
   "noun, brightness response curve": {
-    "Curve": ""
+    "Curve": "Curva"
   },
   "noun, overflow button position before the first widget": {
     "Start": "Início"

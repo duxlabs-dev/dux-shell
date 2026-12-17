@@ -182,13 +182,6 @@
     "comment": "plural, notepad status bar character count, %1 is a count"
   },
   {
-    "term": "%1 checks this config each time you save. Select a problem to go to it.",
-    "translation": "",
-    "context": "%1 checks this config each time you save. Select a problem to go to it.",
-    "reference": "",
-    "comment": "Dux Forge panel hint, %1 is niri, Hyprland or Mango"
-  },
-  {
     "term": "%1 class",
     "translation": "",
     "context": "%1 class",
@@ -767,7 +760,7 @@
     "translation": "",
     "context": "%1, line %2",
     "reference": "",
-    "comment": "Dux Forge color tooltip, %1 is the color as written | Dux Forge problem location"
+    "comment": "Dux Forge problem location"
   },
   {
     "term": "%1: %2",
@@ -992,6 +985,13 @@
     "context": "A modern desktop shell for Wayland",
     "reference": "",
     "comment": "greeter welcome page tagline"
+  },
+  {
+    "term": "A new window layout with tabs, navigation controls, and a status bar.",
+    "translation": "",
+    "context": "A new window layout with tabs, navigation controls, and a status bar.",
+    "reference": "",
+    "comment": "release highlight description"
   },
   {
     "term": "A newer dms binary is installed.",
@@ -2105,6 +2105,13 @@
     "context": "Annotate region captures",
     "reference": "",
     "comment": "screenshot settings toggle, open the drawing editor on a selected region before it is saved"
+  },
+  {
+    "term": "Annotation",
+    "translation": "",
+    "context": "Annotation",
+    "reference": "",
+    "comment": "release highlight title"
   },
   {
     "term": "Anonymous",
@@ -3892,6 +3899,13 @@
     "comment": "process column: total CPU time used"
   },
   {
+    "term": "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.",
+    "translation": "",
+    "context": "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.",
+    "reference": "",
+    "comment": "release highlight description"
+  },
+  {
     "term": "CPU, memory, network, and disk monitoring",
     "translation": "",
     "context": "CPU, memory, network, and disk monitoring",
@@ -4473,13 +4487,6 @@
     "comment": "greeter settings button, runs dms-greeter status"
   },
   {
-    "term": "Check this config with the refresh button. Select a problem to go to it.",
-    "translation": "",
-    "context": "Check this config with the refresh button. Select a problem to go to it.",
-    "reference": "",
-    "comment": "Dux Forge panel hint"
-  },
-  {
     "term": "Check your custom command in Settings → Dock → Trash.",
     "translation": "",
     "context": "Check your custom command in Settings → Dock → Trash.",
@@ -4555,6 +4562,13 @@
     "context": "Choose a power profile",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.",
+    "translation": "",
+    "context": "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.",
+    "reference": "",
+    "comment": "release highlight description"
   },
   {
     "term": "Choose color",
@@ -5334,18 +5348,18 @@
     "comment": "settings link to the compositor animations page"
   },
   {
+    "term": "Compositors",
+    "translation": "",
+    "context": "Compositors",
+    "reference": "",
+    "comment": "release highlight title"
+  },
+  {
     "term": "Compression",
     "translation": "",
     "context": "Compression",
     "reference": "",
     "comment": "memory compression (zram) ratio"
-  },
-  {
-    "term": "Config",
-    "translation": "",
-    "context": "Config",
-    "reference": "",
-    "comment": "Dux Forge panel section"
   },
   {
     "term": "Config Format",
@@ -6361,6 +6375,13 @@
     "context": "DMS and system updates",
     "reference": "",
     "comment": "settings sidebar hint for the software updates page"
+  },
+  {
+    "term": "DMS can keep this config's colors in sync with your wallpaper.",
+    "translation": "",
+    "context": "DMS can keep this config's colors in sync with your wallpaper.",
+    "reference": "",
+    "comment": "Dux Forge panel note"
   },
   {
     "term": "DMS chooser",
@@ -7777,6 +7798,13 @@
     "comment": "display arrangement snap toggle description"
   },
   {
+    "term": "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.",
+    "translation": "",
+    "context": "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.",
+    "reference": "",
+    "comment": "release highlight description"
+  },
+  {
     "term": "Draw, highlight and add text on a region before it is saved",
     "translation": "",
     "context": "Draw, highlight and add text on a region before it is saved",
@@ -8029,6 +8057,13 @@
     "comment": "edit hotspot action"
   },
   {
+    "term": "Edit %1",
+    "translation": "",
+    "context": "Edit %1",
+    "reference": "",
+    "comment": "Dux Forge color tooltip, %1 is the color as written"
+  },
+  {
     "term": "Edit App",
     "translation": "",
     "context": "Edit App",
@@ -8097,6 +8132,13 @@
     "context": "Edit shortcut",
     "reference": "",
     "comment": "keybind editor dialog title"
+  },
+  {
+    "term": "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.",
+    "translation": "",
+    "context": "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.",
+    "reference": "",
+    "comment": "release highlight description"
   },
   {
     "term": "Edit widgets",
@@ -8425,7 +8467,7 @@
     "translation": "",
     "context": "Error",
     "reference": "",
-    "comment": "workspace color option"
+    "comment": "theme color role | workspace color option"
   },
   {
     "term": "Errors",
@@ -8692,6 +8734,13 @@
     "context": "Fade",
     "reference": "",
     "comment": "wallpaper transition option"
+  },
+  {
+    "term": "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.",
+    "translation": "",
+    "context": "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.",
+    "reference": "",
+    "comment": "release highlight description"
   },
   {
     "term": "Fade to display off",
@@ -10682,6 +10731,20 @@
     "comment": "Hyprland slider, higher values fade the glow faster"
   },
   {
+    "term": "Go to Line",
+    "translation": "",
+    "context": "Go to Line",
+    "reference": "",
+    "comment": "dialog title"
+  },
+  {
+    "term": "Go to line %1",
+    "translation": "",
+    "context": "Go to line %1",
+    "reference": "",
+    "comment": "Dux Forge problem tooltip"
+  },
+  {
     "term": "Golden Hour",
     "translation": "",
     "context": "Golden Hour",
@@ -10848,6 +10911,13 @@
     "context": "Group apps",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Group apps in folders. Browse the icons view and see thumbnails for media files.",
+    "translation": "",
+    "context": "Group apps in folders. Browse the icons view and see thumbnails for media files.",
+    "reference": "",
+    "comment": "release highlight description"
   },
   {
     "term": "Group by app",
@@ -12243,11 +12313,11 @@
     "comment": "button in the input method bar popout"
   },
   {
-    "term": "Insert %1",
+    "term": "Insert %1 (%2)",
     "translation": "",
-    "context": "Insert %1",
+    "context": "Insert %1 (%2)",
     "reference": "",
-    "comment": "Dux Forge theme color tooltip, %1 is a hex color"
+    "comment": "Dux Forge theme color tooltip, %1 is the color role, %2 a hex color"
   },
   {
     "term": "Insert your security key...",
@@ -12271,11 +12341,25 @@
     "comment": "install action button"
   },
   {
+    "term": "Install DMS on Linux Mint and AerynOS with the Dux installer.",
+    "translation": "",
+    "context": "Install DMS on Linux Mint and AerynOS with the Dux installer.",
+    "reference": "",
+    "comment": "release highlight description"
+  },
+  {
     "term": "Install Plugin",
     "translation": "",
     "context": "Install Plugin",
     "reference": "",
     "comment": "plugin installation dialog title"
+  },
+  {
+    "term": "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.",
+    "translation": "",
+    "context": "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.",
+    "reference": "",
+    "comment": "release highlight description"
   },
   {
     "term": "Install color themes from the DMS theme registry",
@@ -12404,11 +12488,25 @@
     "comment": "installation success | theme install toast, %1 is a list of theme names"
   },
   {
+    "term": "Installed: %1. Turn it on in %2 under Settings, Plugins.",
+    "translation": "",
+    "context": "Installed: %1. Turn it on in %2 under Settings, Plugins.",
+    "reference": "",
+    "comment": "installation success for a plugin of another Dux app, %2 is the app name"
+  },
+  {
     "term": "Installing: %1",
     "translation": "",
     "context": "Installing: %1",
     "reference": "",
     "comment": "installation progress"
+  },
+  {
+    "term": "Installs into %1. Turn it on there under Settings, Plugins.",
+    "translation": "",
+    "context": "Installs into %1. Turn it on there under Settings, Plugins.",
+    "reference": "",
+    "comment": "plugin installation confirmation, note for a plugin of another Dux app, %1 is the app name"
   },
   {
     "term": "Instrumental",
@@ -13958,6 +14056,13 @@
     "comment": "settings link on the network overview to the list of every saved network connection"
   },
   {
+    "term": "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.",
+    "translation": "",
+    "context": "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.",
+    "reference": "",
+    "comment": "release highlight description"
+  },
+  {
     "term": "Managed by Frame in Connected Mode",
     "translation": "",
     "context": "Managed by Frame in Connected Mode",
@@ -14173,6 +14278,13 @@
     "context": "Match Criteria",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Match app, folder, and file icons to your Material colors.",
+    "translation": "",
+    "context": "Match app, folder, and file icons to your Material colors.",
+    "reference": "",
+    "comment": "release highlight description"
   },
   {
     "term": "Match compositor screen-edge gaps",
@@ -15134,6 +15246,13 @@
     "comment": "Multimedia"
   },
   {
+    "term": "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.",
+    "translation": "",
+    "context": "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.",
+    "reference": "",
+    "comment": "release highlight description"
+  },
+  {
     "term": "Multiplexers",
     "translation": "",
     "context": "Multiplexers",
@@ -15400,6 +15519,13 @@
     "comment": ""
   },
   {
+    "term": "New distributions",
+    "translation": "",
+    "context": "New distributions",
+    "reference": "",
+    "comment": "release highlight title"
+  },
+  {
     "term": "New event",
     "translation": "",
     "context": "New event",
@@ -15461,6 +15587,13 @@
     "context": "Next",
     "reference": "",
     "comment": "greeter next button"
+  },
+  {
+    "term": "Next Problem",
+    "translation": "",
+    "context": "Next Problem",
+    "reference": "",
+    "comment": "Dux Forge command that jumps to the next config problem"
   },
   {
     "term": "Next Transition",
@@ -15776,6 +15909,13 @@
     "context": "No colors found",
     "reference": "",
     "comment": "Dux Forge panel hint"
+  },
+  {
+    "term": "No config open",
+    "translation": "",
+    "context": "No config open",
+    "reference": "",
+    "comment": "Dux Forge panel status"
   },
   {
     "term": "No configurable settings",
@@ -16133,6 +16273,13 @@
     "context": "No printers configured",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "No problems to show",
+    "translation": "",
+    "context": "No problems to show",
+    "reference": "",
+    "comment": "Dux Forge toast"
   },
   {
     "term": "No profile",
@@ -16856,6 +17003,13 @@
     "comment": "adjective, enabled state"
   },
   {
+    "term": "On Surface",
+    "translation": "",
+    "context": "On Surface",
+    "reference": "",
+    "comment": "theme color role"
+  },
+  {
     "term": "On activation",
     "translation": "",
     "context": "On activation",
@@ -17406,7 +17560,7 @@
     "translation": "",
     "context": "Outline",
     "reference": "",
-    "comment": "island settings: outlined battery meter style | outline color | surface border color"
+    "comment": "island settings: outlined battery meter style | outline color | surface border color | theme color role"
   },
   {
     "term": "Output",
@@ -18494,6 +18648,13 @@
     "comment": "plugin browser author filter, %1 is the author"
   },
   {
+    "term": "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.",
+    "translation": "",
+    "context": "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.",
+    "reference": "",
+    "comment": "release highlight description"
+  },
+  {
     "term": "Plugins shown in All mode without a trigger. Drag to reorder",
     "translation": "",
     "context": "Plugins shown in All mode without a trigger. Drag to reorder",
@@ -19044,7 +19205,7 @@
     "translation": "",
     "context": "Primary",
     "reference": "",
-    "comment": "battery settings: color option, accent color, red when low, green while charging | button color option | color option | primary color | shadow color option | surface border color | tile color option | workspace color option"
+    "comment": "battery settings: color option, accent color, red when low, green while charging | button color option | color option | primary color | shadow color option | surface border color | theme color role | tile color option | workspace color option"
   },
   {
     "term": "Primary",
@@ -19058,7 +19219,7 @@
     "translation": "",
     "context": "Primary Container",
     "reference": "",
-    "comment": "button color option | surface color option | tile color option | widget background color option | workspace color option"
+    "comment": "button color option | surface color option | theme color role | tile color option | widget background color option | workspace color option"
   },
   {
     "term": "Print Server Management",
@@ -20248,7 +20409,14 @@
     "translation": "",
     "context": "Replace",
     "reference": "",
-    "comment": ""
+    "comment": "Dux Forge color editor button"
+  },
+  {
+    "term": "Replace All",
+    "translation": "",
+    "context": "Replace All",
+    "reference": "",
+    "comment": "Dux Forge color editor button"
   },
   {
     "term": "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"",
@@ -20277,6 +20445,13 @@
     "context": "Replace settings of profile \"%1\"?",
     "reference": "",
     "comment": "confirm dialog message, %1 is the config profile name"
+  },
+  {
+    "term": "Replace with %1",
+    "translation": "",
+    "context": "Replace with %1",
+    "reference": "",
+    "comment": "Dux Forge fix tooltip, %1 is a value the compositor accepts"
   },
   {
     "term": "Replacement",
@@ -20410,6 +20585,13 @@
     "context": "Reset Size",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Reset a plugin's settings, or disable all plugins and restore them later.",
+    "translation": "",
+    "context": "Reset a plugin's settings, or disable all plugins and restore them later.",
+    "reference": "",
+    "comment": "release highlight description"
   },
   {
     "term": "Reset all settings for %1 to their default values?",
@@ -21070,6 +21252,13 @@
     "comment": ""
   },
   {
+    "term": "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.",
+    "translation": "",
+    "context": "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.",
+    "reference": "",
+    "comment": "release highlight description"
+  },
+  {
     "term": "Save credentials",
     "translation": "",
     "context": "Save credentials",
@@ -21557,14 +21746,14 @@
     "translation": "",
     "context": "Secondary",
     "reference": "",
-    "comment": "button color option | color option | secondary color | surface border color | tile color option | workspace color option"
+    "comment": "button color option | color option | secondary color | surface border color | theme color role | tile color option | workspace color option"
   },
   {
     "term": "Secondary Container",
     "translation": "",
     "context": "Secondary Container",
     "reference": "",
-    "comment": "surface color option | widget background color option | workspace color option"
+    "comment": "surface color option | theme color role | widget background color option | workspace color option"
   },
   {
     "term": "Secondary time zone",
@@ -22419,6 +22608,13 @@
     "context": "Show Saved Items",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Show a second time zone beside the clock, or more time zones on hover.",
+    "translation": "",
+    "context": "Show a second time zone beside the clock, or more time zones on hover.",
+    "reference": "",
+    "comment": "release highlight description"
   },
   {
     "term": "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"",
@@ -23688,6 +23884,13 @@
     "comment": "hotspot activation status"
   },
   {
+    "term": "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.",
+    "translation": "",
+    "context": "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.",
+    "reference": "",
+    "comment": "release highlight description"
+  },
+  {
     "term": "Startup Behavior",
     "translation": "",
     "context": "Startup Behavior",
@@ -24007,7 +24210,7 @@
     "translation": "",
     "context": "Surface",
     "reference": "",
-    "comment": "color option | shadow color option | surface color option | widget background color option | workspace color option"
+    "comment": "color option | shadow color option | surface color option | theme color role | widget background color option | workspace color option"
   },
   {
     "term": "Surface Border Color",
@@ -24049,7 +24252,7 @@
     "translation": "",
     "context": "Surface Variant",
     "reference": "",
-    "comment": "button color option | shadow color option | tile color option"
+    "comment": "button color option | shadow color option | theme color role | tile color option"
   },
   {
     "term": "Surface opacity",
@@ -24623,14 +24826,14 @@
     "translation": "",
     "context": "Tertiary",
     "reference": "",
-    "comment": "workspace color option"
+    "comment": "theme color role | workspace color option"
   },
   {
     "term": "Tertiary Container",
     "translation": "",
     "context": "Tertiary Container",
     "reference": "",
-    "comment": "surface color option | widget background color option | workspace color option"
+    "comment": "surface color option | theme color role | widget background color option | workspace color option"
   },
   {
     "term": "Test alert sound",
@@ -24841,6 +25044,13 @@
     "context": "The key also reaches the focused window",
     "reference": "",
     "comment": "keybind option tooltip, hyprland non-consuming flag"
+  },
+  {
+    "term": "The line changed since the check. Save to check it again.",
+    "translation": "",
+    "context": "The line changed since the check. Save to check it again.",
+    "reference": "",
+    "comment": "Dux Forge toast"
   },
   {
     "term": "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.",
@@ -25086,6 +25296,13 @@
     "context": "This command has options the editor doesn't manage, so edit them in your config file",
     "reference": "",
     "comment": "keybind editor notice for a hand-written screenshot bind with extra options"
+  },
+  {
+    "term": "This config uses the DMS colors, so they follow your wallpaper.",
+    "translation": "",
+    "context": "This config uses the DMS colors, so they follow your wallpaper.",
+    "reference": "",
+    "comment": "Dux Forge panel note"
   },
   {
     "term": "This connection is temporary and is lost on reboot.",
@@ -26425,6 +26642,13 @@
     "comment": "chart legend: CPU or GPU utilization"
   },
   {
+    "term": "Use DMS Colors",
+    "translation": "",
+    "context": "Use DMS Colors",
+    "reference": "",
+    "comment": "Dux Forge panel button"
+  },
+  {
     "term": "Use Dynamic",
     "translation": "",
     "context": "Use Dynamic",
@@ -26591,6 +26815,20 @@
     "context": "Used",
     "reference": "",
     "comment": "disk space in use | memory in use"
+  },
+  {
+    "term": "Used %1 times",
+    "translation": "",
+    "context": "Used %1 times",
+    "reference": "",
+    "comment": "Dux Forge color editor"
+  },
+  {
+    "term": "Used once",
+    "translation": "",
+    "context": "Used once",
+    "reference": "",
+    "comment": "Dux Forge color editor"
   },
   {
     "term": "User",

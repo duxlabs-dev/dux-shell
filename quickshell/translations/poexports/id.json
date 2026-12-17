@@ -77,9 +77,6 @@
   "%1 characters": {
     "%1 characters": "%1 karakter"
   },
-  "%1 checks this config each time you save. Select a problem to go to it.": {
-    "%1 checks this config each time you save. Select a problem to go to it.": ""
-  },
   "%1 class": {
     "%1 class": "%1 class"
   },
@@ -123,7 +120,7 @@
     "%1 fixes": "%1 perbaikan"
   },
   "%1 found problems in its config.": {
-    "%1 found problems in its config.": ""
+    "%1 found problems in its config.": "%1 menemukan masalah pada konfigurasinya."
   },
   "%1 h %2 m left": {
     "%1 h %2 m left": "%1 j %2 m lagi"
@@ -159,7 +156,7 @@
     "%1 is inactive": "%1 tidak aktif"
   },
   "%1 is not installed, so the config cannot be checked": {
-    "%1 is not installed, so the config cannot be checked": ""
+    "%1 is not installed, so the config cannot be checked": "%1 tidak terinstal, jadi konfigurasinya tidak bisa dicek"
   },
   "%1 is not installed. Install the package to manage the greeter.": {
     "%1 is not installed. Install the package to manage the greeter.": "%1 tidak terinstal. Instal paketnya untuk mengatur greeter."
@@ -252,7 +249,7 @@
     "%1 printers": "%1 printer"
   },
   "%1 problems": {
-    "%1 problems": ""
+    "%1 problems": "%1 masalah"
   },
   "%1 process": {
     "%1 process": "%1 proses"
@@ -261,7 +258,7 @@
     "%1 processes": "%1 proses"
   },
   "%1 rejects this config": {
-    "%1 rejects this config": ""
+    "%1 rejects this config": "%1 menolak konfigurasi ini"
   },
   "%1 second": {
     "%1 second": "%1 detik"
@@ -315,7 +312,7 @@
     "%1 years": "%1 tahun"
   },
   "%1, line %2": {
-    "%1, line %2": ""
+    "%1, line %2": "%1, baris %2"
   },
   "%1: %2": {
     "%1: %2": "%1: %2"
@@ -351,7 +348,7 @@
     "+ %1 more": "+ %1 lainnya"
   },
   "+%1": {
-    "+%1": ""
+    "+%1": "+%1"
   },
   "+%1 conditions": {
     "+%1 conditions": "+%1 kondisi"
@@ -366,7 +363,7 @@
     "1 notification": "1 notifikasi"
   },
   "1 problem": {
-    "1 problem": ""
+    "1 problem": "1 masalah"
   },
   "1 task": {
     "1 task": "1 tugas"
@@ -412,6 +409,9 @@
   },
   "A modern desktop shell for Wayland": {
     "A modern desktop shell for Wayland": "Shell desktop modern untuk Wayland"
+  },
+  "A new window layout with tabs, navigation controls, and a status bar.": {
+    "A new window layout with tabs, navigation controls, and a status bar.": ""
   },
   "A newer dms binary is installed.": {
     "A newer dms binary is installed.": "Binary DMS yang lebih baru sudah terinstal."
@@ -669,7 +669,7 @@
     "Adds concave curves where the bar meets the screen edge": "Beri lengkungan cekung pada bagian yang bertemu dengan pojokan layar"
   },
   "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": {
-    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": ""
+    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": "Memberikan warna DMS ke Zen dan profil Material Fox lalu menyalakan userChrome. Tutup dan buka lagi browser-nya untuk menerapkan perubahan"
   },
   "Adds them to the %1 group so they can run %2": {
     "Adds them to the %1 group so they can run %2": "Tambahkan akun ke grup %1 supaya bisa menjalankan %2"
@@ -883,6 +883,9 @@
   },
   "Annotate region captures": {
     "Annotate region captures": "Beri anotasi di area tangkapan layar"
+  },
+  "Annotation": {
+    "Annotation": ""
   },
   "Anonymous": {
     "Anonymous": "Anonim"
@@ -1254,7 +1257,7 @@
     "Autostart entries will not run at login because %1 is not active.": "Entri autostart tidak akan berjalan saat masuk karena %1 tidak aktif."
   },
   "Autostart entries will run from the next login": {
-    "Autostart entries will run from the next login": ""
+    "Autostart entries will run from the next login": "Entri autostart akan berjalan saat login berikutnya"
   },
   "Available": {
     "Available": "Tersedia"
@@ -1602,7 +1605,7 @@
     "Browser, terminal, file manager, media": "Browser, terminal, manajer file, media"
   },
   "Browsers": {
-    "Browsers": ""
+    "Browsers": "Browser"
   },
   "Built-in": {
     "Built-in": "Bawaan"
@@ -1611,13 +1614,13 @@
     "Built-in apps": "Aplikasi bawaan"
   },
   "Built-in display": {
-    "Built-in display": ""
+    "Built-in display": "Layar bawaan pabrik"
   },
   "Built-in plugins": {
     "Built-in plugins": "Plugin bawaan"
   },
   "Busy": {
-    "Busy": "Sibuk"
+    "Busy": "Kesibukan"
   },
   "Button areas": {
     "Button areas": "Area tombol"
@@ -1636,6 +1639,9 @@
   },
   "CPU time": {
     "CPU time": "Waktu CPU"
+  },
+  "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": {
+    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": ""
   },
   "CPU, memory, network, and disk monitoring": {
     "CPU, memory, network, and disk monitoring": "Pemantauan CPU, memori, jaringan, dan disk"
@@ -1821,7 +1827,7 @@
     "Changing these replaces the tablet section in your niri config": "Mengganti pengaturan ini akan menggantikan bagian tablet dalam konfigurasi niri Anda"
   },
   "Changing this replaces the touch section in your niri config": {
-    "Changing this replaces the touch section in your niri config": ""
+    "Changing this replaces the touch section in your niri config": "Mengganti pengaturan ini akan menggantikan bagian touch dalam konfigurasi niri Anda"
   },
   "Channel": {
     "Channel": "Saluran"
@@ -1860,7 +1866,7 @@
     "Cheatsheet": "Contekan"
   },
   "Check Config": {
-    "Check Config": ""
+    "Check Config": "Cek Konfigurasi"
   },
   "Check for system updates": {
     "Check for system updates": "Cek pembaruan sistem"
@@ -1872,16 +1878,13 @@
     "Check interval": "Interval pemeriksaan"
   },
   "Check on Save": {
-    "Check on Save": ""
+    "Check on Save": "Periksa saat Menyimpan"
   },
   "Check on startup": {
     "Check on startup": "Periksa saat baru nyala"
   },
   "Check status": {
     "Check status": "Status pemeriksaan"
-  },
-  "Check this config with the refresh button. Select a problem to go to it.": {
-    "Check this config with the refresh button. Select a problem to go to it.": ""
   },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "Periksa perintah kustom Anda di Pengaturan → Dock → Sampah."
@@ -1890,7 +1893,7 @@
     "Checking for updates...": "Memeriksa pembaruan..."
   },
   "Checking the %1 config…": {
-    "Checking the %1 config…": ""
+    "Checking the %1 config…": "Memeriksa konfigurasi %1…"
   },
   "Checking whether sudo authentication is needed...": {
     "Checking whether sudo authentication is needed...": "Memeriksa barangkali autentikasi sudo diperlukan..."
@@ -1912,6 +1915,9 @@
   },
   "Choose a power profile": {
     "Choose a power profile": "Pilih profil daya"
+  },
+  "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": {
+    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": ""
   },
   "Choose color": {
     "Choose color": "Pilih warna"
@@ -1935,7 +1941,7 @@
     "Choose which displays show this widget": "Pilih layar mana yang dipakai untuk menampilkan widget ini"
   },
   "Chromium browsers": {
-    "Chromium browsers": ""
+    "Chromium browsers": "Browser Chromium"
   },
   "Cipher": {
     "Cipher": "Cipher"
@@ -2166,7 +2172,7 @@
     "Colors from wallpaper": "Warna dari wallpaper"
   },
   "Colors in This File": {
-    "Colors in This File": ""
+    "Colors in This File": "Warna pada File Ini"
   },
   "Column Display": {
     "Column Display": "Tampilan Kolom"
@@ -2234,11 +2240,11 @@
   "Compositor animations": {
     "Compositor animations": "Animasi kompositor"
   },
+  "Compositors": {
+    "Compositors": ""
+  },
   "Compression": {
     "Compression": "Kompresi"
-  },
-  "Config": {
-    "Config": ""
   },
   "Config Format": {
     "Config Format": "Format Konfigurasi"
@@ -2544,7 +2550,7 @@
     "Current display": "Layar saat ini"
   },
   "Current pending sectors": {
-    "Current pending sectors": "Sektor yg tertunda"
+    "Current pending sectors": "Sektor tdk stabil yg tertunda"
   },
   "Current period": {
     "Current period": "Periode saat ini"
@@ -2657,6 +2663,9 @@
   "DMS and system updates": {
     "DMS and system updates": "DMS dan pembaruan sistem"
   },
+  "DMS can keep this config's colors in sync with your wallpaper.": {
+    "DMS can keep this config's colors in sync with your wallpaper.": ""
+  },
   "DMS chooser": {
     "DMS chooser": "DMS chooser"
   },
@@ -2688,7 +2697,7 @@
     "DMS will then manage %1 animations and override animation settings in your config.": "DMS akan mengelola animasi %1 dan mengganti setelan animasi di dalam konfigurasi Anda."
   },
   "DMS writes this file. Your changes are replaced the next time the theme or settings change.": {
-    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": ""
+    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": "DMS akan menulis file ini. Perubahan yang Anda lakukan akan diganti setelah tema atau pengaturannya diubah."
   },
   "Daemon": {
     "Daemon": "Daemon"
@@ -3239,6 +3248,9 @@
   "Dragged displays line up with neighboring edges without overlapping": {
     "Dragged displays line up with neighboring edges without overlapping": "Layar yang digeser dapat sejajar dengan bagian pinggir sekitarnya tanpa tertiban-tiban"
   },
+  "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": {
+    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": ""
+  },
   "Draw, highlight and add text on a region before it is saved": {
     "Draw, highlight and add text on a region before it is saved": "Gambar, soroti, dan tambahkan teks pada area sebelum disimpan"
   },
@@ -3347,6 +3359,9 @@
   "Edge to edge": {
     "Edge to edge": "Dari ujung ke ujung"
   },
+  "Edit %1": {
+    "Edit %1": ""
+  },
   "Edit App": {
     "Edit App": "Edit Aplikasi"
   },
@@ -3377,6 +3392,9 @@
   "Edit shortcut": {
     "Edit shortcut": "Ubah pintasan"
   },
+  "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": {
+    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": ""
+  },
   "Edit widgets": {
     "Edit widgets": "Ubah widget"
   },
@@ -3393,7 +3411,7 @@
     "Editing the login screen, shared with the lock screen": "Mengubah layar login, bakalan sama dengan layar kunci"
   },
   "Editor": {
-    "Editor": ""
+    "Editor": "Editor"
   },
   "Education": {
     "Education": "Pendidikan"
@@ -3632,6 +3650,9 @@
   "Fade": {
     "Fade": "Pudar"
   },
+  "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": {
+    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": ""
+  },
   "Fade to display off": {
     "Fade to display off": "Redupkan sebelum layar mati"
   },
@@ -3858,7 +3879,7 @@
     "Failed to save screenshot": "Gagal menyimpan tangkapan layar"
   },
   "Failed to save window rule": {
-    "Failed to save window rule": ""
+    "Failed to save window rule": "Gagal menyimpan aturan window"
   },
   "Failed to set brightness": {
     "Failed to set brightness": "Gagal mengatur kecerahan"
@@ -3885,7 +3906,7 @@
     "Failed to set profile image": "Gagal mengatur foto profil"
   },
   "Failed to set up autostart": {
-    "Failed to set up autostart": ""
+    "Failed to set up autostart": "Gagal menyiapkan autostart"
   },
   "Failed to start connection to %1": {
     "Failed to start connection to %1": "Gagal mengkoneksikan ke %1"
@@ -3993,7 +4014,7 @@
     "Fill": "Isi Penuh"
   },
   "Fill gaps": {
-    "Fill gaps": ""
+    "Fill gaps": "Isikan yang terlewati"
   },
   "Fill mode": {
     "Fill mode": "Mode pengisian"
@@ -4035,7 +4056,7 @@
     "Finish strength": "Kekuatan finishing"
   },
   "Firefox and Zen profiles": {
-    "Firefox and Zen profiles": ""
+    "Firefox and Zen profiles": "Profil Firefox dan Zen"
   },
   "Fires even when an app inhibits shortcuts": {
     "Fires even when an app inhibits shortcuts": "Picu bahkan ketika aplikasi menonaktifkan pintasan"
@@ -4469,6 +4490,12 @@
   "Glow falloff": {
     "Glow falloff": "Peredupan kilauan"
   },
+  "Go to Line": {
+    "Go to Line": ""
+  },
+  "Go to line %1": {
+    "Go to line %1": ""
+  },
   "Golden Hour": {
     "Golden Hour": "Waktu Keemasan"
   },
@@ -4540,6 +4567,9 @@
   },
   "Group apps": {
     "Group apps": "Kelompokkan aplikasi"
+  },
+  "Group apps in folders. Browse the icons view and see thumbnails for media files.": {
+    "Group apps in folders. Browse the icons view and see thumbnails for media files.": ""
   },
   "Group by app": {
     "Group by app": "Kelompokkan dari aplikasi"
@@ -4818,7 +4848,7 @@
     "How long the title stays after a track change": "Seberapa panjang judulnya tetap di tempat sesudah treknya diganti"
   },
   "How much of the wallpaper's color backgrounds take, in the shell and themed apps": {
-    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": ""
+    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": "Seberapa banyak warna wallpaper yang diambil untuk dibikin menjadi background, di shell dan aplikasi bertema"
   },
   "Hue": {
     "Hue": "Hue"
@@ -5115,8 +5145,8 @@
   "Input method settings": {
     "Input method settings": "Pengaturan metode input"
   },
-  "Insert %1": {
-    "Insert %1": ""
+  "Insert %1 (%2)": {
+    "Insert %1 (%2)": ""
   },
   "Insert your security key...": {
     "Insert your security key...": "Masukkan kunci keamanan..."
@@ -5127,8 +5157,14 @@
   "Install": {
     "Install": "Instal"
   },
+  "Install DMS on Linux Mint and AerynOS with the Dux installer.": {
+    "Install DMS on Linux Mint and AerynOS with the Dux installer.": ""
+  },
   "Install Plugin": {
     "Install Plugin": "Instal Plugin"
+  },
+  "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": {
+    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": ""
   },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "Instal warna tema dari theme registry DMS"
@@ -5184,8 +5220,14 @@
   "Installed: %1": {
     "Installed: %1": "Terinstal: %1"
   },
+  "Installed: %1. Turn it on in %2 under Settings, Plugins.": {
+    "Installed: %1. Turn it on in %2 under Settings, Plugins.": ""
+  },
   "Installing: %1": {
     "Installing: %1": "Menginstal: %1"
+  },
+  "Installs into %1. Turn it on there under Settings, Plugins.": {
+    "Installs into %1. Turn it on there under Settings, Plugins.": ""
   },
   "Instrumental": {
     "Instrumental": "Instrumental"
@@ -5335,7 +5377,7 @@
     "Keybinds": "Tetapan Tombol"
   },
   "Keyboard backlight": {
-    "Keyboard backlight": ""
+    "Keyboard backlight": "Lampu keyboard"
   },
   "Keyboard layout": {
     "Keyboard layout": "Layout keyboard"
@@ -5829,6 +5871,9 @@
   "Manage all connections": {
     "Manage all connections": "Atur semua koneksi"
   },
+  "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": {
+    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": ""
+  },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "Dikelola oleh Frame dalam Mode Tersambung"
   },
@@ -5922,8 +5967,11 @@
   "Match Criteria": {
     "Match Criteria": "Kriteria Pencocokan"
   },
+  "Match app, folder, and file icons to your Material colors.": {
+    "Match app, folder, and file icons to your Material colors.": ""
+  },
   "Match compositor screen-edge gaps": {
-    "Match compositor screen-edge gaps": ""
+    "Match compositor screen-edge gaps": "Samakan celah pojokan layar kompositor"
   },
   "Match folder colors to theme": {
     "Match folder colors to theme": "Samakan warna folder dengan tema"
@@ -6274,7 +6322,7 @@
     "Move an interface here": "Pindahkan interface ke sini"
   },
   "Move down": {
-    "Move down": ""
+    "Move down": "Pindah ke bawah"
   },
   "Move here": {
     "Move here": "Pindah ke sini"
@@ -6295,7 +6343,7 @@
     "Move to scratchpad: %1": "Pindah ke scratchpad: %1"
   },
   "Move up": {
-    "Move up": ""
+    "Move up": "Pindah ke atas"
   },
   "Move workspace to this display": {
     "Move workspace to this display": "Pindahkan workspace ke layar ini"
@@ -6320,6 +6368,9 @@
   },
   "Multimedia": {
     "Multimedia": "Multimedia"
+  },
+  "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": {
+    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": ""
   },
   "Multiplexers": {
     "Multiplexers": "Multiplexer"
@@ -6426,6 +6477,9 @@
   "New York, NY": {
     "New York, NY": "New York, NY"
   },
+  "New distributions": {
+    "New distributions": ""
+  },
   "New event": {
     "New event": "Acara baru"
   },
@@ -6452,6 +6506,9 @@
   },
   "Next": {
     "Next": "Selanjutnya"
+  },
+  "Next Problem": {
+    "Next Problem": ""
   },
   "Next Transition": {
     "Next Transition": "Transisi Selanjutnya"
@@ -6586,7 +6643,10 @@
     "No codecs found": "Tidak ada codec"
   },
   "No colors found": {
-    "No colors found": ""
+    "No colors found": "Warna tidak ditemukan"
+  },
+  "No config open": {
+    "No config open": ""
   },
   "No configurable settings": {
     "No configurable settings": "Tidak ada setelan yang bisa dikonfigurasi"
@@ -6625,7 +6685,7 @@
     "No errors": "Tidak ada error"
   },
   "No events": {
-    "No events": ""
+    "No events": "Tidak ada acara"
   },
   "No excluded apps configured": {
     "No excluded apps configured": "Tidak ada aplikasi terkecuali yang diatur"
@@ -6737,6 +6797,9 @@
   },
   "No printers configured": {
     "No printers configured": "Tidak ada printer yang dikonfigurasi"
+  },
+  "No problems to show": {
+    "No problems to show": ""
   },
   "No profile": {
     "No profile": "Tanpa profil"
@@ -7041,6 +7104,9 @@
   "On": {
     "On": "Nyala"
   },
+  "On Surface": {
+    "On Surface": ""
+  },
   "On activation": {
     "On activation": "Saat aktivasi"
   },
@@ -7072,7 +7138,7 @@
     "Once a week": "Sekali seminggu"
   },
   "One tone": {
-    "One tone": ""
+    "One tone": "Satu tone"
   },
   "Ongoing activities kept as small icons beside the island content. 0 hides them": {
     "Ongoing activities kept as small icons beside the island content. 0 hides them": "Aktivitas yang berlangsung akan ditampilkan sebagai ikon kecil di samping isi island. Diatur jadi 0 akan menyembunyikannya"
@@ -7102,7 +7168,7 @@
     "Only when low": "Hanya saat lemah"
   },
   "Only with empty search": {
-    "Only with empty search": ""
+    "Only with empty search": "Hanya jika pencariannya kosong"
   },
   "Opacity": {
     "Opacity": "Opasitas"
@@ -7129,10 +7195,10 @@
     "Open a new note": "Buka catatan baru"
   },
   "Open a niri, Hyprland or Mango config to check it.": {
-    "Open a niri, Hyprland or Mango config to check it.": ""
+    "Open a niri, Hyprland or Mango config to check it.": "Buka konfigurasi niri, Hyprland, atau Mango untuk mengeceknya."
   },
   "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": {
-    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": ""
+    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": "Buka konfigurasi niri, Hyprland, atau Mango. Konfigurasinya akan diperiksa ketika Anda membukanya dan setiap kali disimpan."
   },
   "Open and close": {
     "Open and close": "Buka dan tutup"
@@ -7168,7 +7234,7 @@
     "Open network": "Jaringan terbuka"
   },
   "Open the Dux Forge panel when a save finds problems, instead of a notification": {
-    "Open the Dux Forge panel when a save finds problems, instead of a notification": ""
+    "Open the Dux Forge panel when a save finds problems, instead of a notification": "Buka panel Dux Forge ketika proses menyimpannya nanti ada masalah alih-alih diberitahu dengan notifikasi"
   },
   "Open widgets": {
     "Open widgets": "Buka widget"
@@ -7333,13 +7399,13 @@
     "Override": "Gantikan pengaturan"
   },
   "Override Font Family": {
-    "Override Font Family": ""
+    "Override Font Family": "Gantikan Famili Huruf"
   },
   "Override border size": {
     "Override border size": "Gantikan ukuran border"
   },
   "Override global window opacity": {
-    "Override global window opacity": ""
+    "Override global window opacity": "Gantikan opasitas window global"
   },
   "Override window radius": {
     "Override window radius": "Ganti kebulatan window"
@@ -7576,13 +7642,13 @@
     "Pick Color": "Pilih Warna"
   },
   "Pick Color from Screen": {
-    "Pick Color from Screen": ""
+    "Pick Color from Screen": "Pilih Warna dari Layar"
   },
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "Pilih file manager lain di Pengaturan → Dock → Sampah."
   },
   "Pick from Screen": {
-    "Pick from Screen": ""
+    "Pick from Screen": "Pilih dari Layar"
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "Pilih berapa lama notifikasinya dijeda"
@@ -7600,7 +7666,7 @@
     "Pick on map": "Pilih di peta"
   },
   "Picking a color needs the dms command.": {
-    "Picking a color needs the dms command.": ""
+    "Picking a color needs the dms command.": "Untuk memilih warna harus ada perintah DMS."
   },
   "Pill": {
     "Pill": "Pil"
@@ -7730,6 +7796,9 @@
   },
   "Plugins by %1": {
     "Plugins by %1": "Plugin oleh %1"
+  },
+  "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": {
+    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": ""
   },
   "Plugins shown in All mode without a trigger. Drag to reorder": {
     "Plugins shown in All mode without a trigger. Drag to reorder": "Plugin tampil di semua mode tanpa trigger. Geser untuk mengubah urutannya"
@@ -8209,7 +8278,7 @@
     "Ready": "Siap"
   },
   "Reallocated sectors": {
-    "Reallocated sectors": "Sektor yg dialokasikan ulang"
+    "Reallocated sectors": "Sektor rusak yg dialokasikan ulang"
   },
   "Reason": {
     "Reason": "Alasan"
@@ -8368,7 +8437,7 @@
     "Remove admin": "Hapus admin"
   },
   "Remove all autostart entries?": {
-    "Remove all autostart entries?": ""
+    "Remove all autostart entries?": "Hapus semua entri autostart?"
   },
   "Remove all shortcuts": {
     "Remove all shortcuts": "Hapus semua pintasan"
@@ -8457,6 +8526,9 @@
   "Replace": {
     "Replace": "Ganti"
   },
+  "Replace All": {
+    "Replace All": ""
+  },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "Ubah label layout-nya dengan teks bebas, misalnya \"am-phonetic-alt\" → \"am\""
   },
@@ -8468,6 +8540,9 @@
   },
   "Replace settings of profile \"%1\"?": {
     "Replace settings of profile \"%1\"?": "Gantikan pengaturan dari profil \"%1\"?"
+  },
+  "Replace with %1": {
+    "Replace with %1": ""
   },
   "Replacement": {
     "Replacement": "Pergantian"
@@ -8523,6 +8598,9 @@
   "Reset Size": {
     "Reset Size": "Reset Ukuran"
   },
+  "Reset a plugin's settings, or disable all plugins and restore them later.": {
+    "Reset a plugin's settings, or disable all plugins and restore them later.": ""
+  },
   "Reset all settings for %1 to their default values?": {
     "Reset all settings for %1 to their default values?": "Reset semua setelan %1 menjadi pengaturan bawaannya masing-masing?"
   },
@@ -8530,7 +8608,7 @@
     "Reset to %1": "Reset ke %1"
   },
   "Reset to when applied": {
-    "Reset to when applied": ""
+    "Reset to when applied": "Reset seperti saat diterapkan"
   },
   "Resident": {
     "Resident": "Menetap"
@@ -8713,7 +8791,7 @@
     "Run full sync": "Jalankan sinkronisasi utuh"
   },
   "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": {
-    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": ""
+    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": "Jalankan pemeriksaan konfigurasi kompositor setiap konfigurasi niri, Hyprland, atau Mango disimpan"
   },
   "Run user templates": {
     "Run user templates": "Jalankan template buatan user"
@@ -8770,7 +8848,7 @@
     "Same as workspace change": "Sama seperti pergantian workspace"
   },
   "Same keys as %1": {
-    "Same keys as %1": ""
+    "Same keys as %1": "Tombolnya sama sebagai %1"
   },
   "Satellites": {
     "Satellites": "Satelit"
@@ -8796,6 +8874,9 @@
   "Save and paste": {
     "Save and paste": "Simpan dan paste"
   },
+  "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": {
+    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": ""
+  },
   "Save credentials": {
     "Save credentials": "Simpan kredensial"
   },
@@ -8803,7 +8884,7 @@
     "Save location, format, capture behavior": "Lokasi simpan, format, perilaku pengambilan gambar"
   },
   "Save opened files as you type": {
-    "Save opened files as you type": ""
+    "Save opened files as you type": "Simpan file yang sedang dibuka selagi Anda mengetik"
   },
   "Save password": {
     "Save password": "Simpan kata sandi"
@@ -8998,7 +9079,7 @@
     "Secondary": "Sekunder"
   },
   "Secondary time zone": {
-    "Secondary time zone": ""
+    "Secondary time zone": "Zona waktu sekunder"
   },
   "Section dividers": {
     "Section dividers": "Pemisah bagian"
@@ -9136,7 +9217,7 @@
     "Separate light and dark": "Pisahkan terang dan gelap"
   },
   "Separate network": {
-    "Separate network": ""
+    "Separate network": "Pisahkan jaringan"
   },
   "Separate per display": {
     "Separate per display": "Pisahkan per layar"
@@ -9202,7 +9283,7 @@
     "Set up a Wi-Fi hotspot for sharing this connection.": "Siapkan hotspot Wi-Fi untuk membagikan koneksi ini."
   },
   "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": {
-    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": ""
+    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": "Atur warna tema di Chrome, Chromium, Brave, Edge, dan Helium dari policy sistem. Akses administrator harus ada dan pemilih warna pada browser harus dikunci"
   },
   "Setting": {
     "Setting": "Pengaturan"
@@ -9331,7 +9412,7 @@
     "Show \"config reloaded\" toast": "Tampilkan toast \"konfigurasi dimuat ulang\""
   },
   "Show %1": {
-    "Show %1": ""
+    "Show %1": "Tampilkan %1"
   },
   "Show AM/PM": {
     "Show AM/PM": "Tampilkan AM/PM"
@@ -9343,13 +9424,16 @@
     "Show Line Numbers": "Tampilkan Nomor Baris"
   },
   "Show Problems": {
-    "Show Problems": ""
+    "Show Problems": "Perlihatkan Masalah"
   },
   "Show QR Code": {
     "Show QR Code": "Tampilkan Kode QR"
   },
   "Show Saved Items": {
     "Show Saved Items": "Tampilkan Item yg Tersimpan"
+  },
+  "Show a second time zone beside the clock, or more time zones on hover.": {
+    "Show a second time zone beside the clock, or more time zones on hover.": ""
   },
   "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
     "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": "Tampilkan zona waktu tambahan ketika jamnya di-hover, misalnya \"UTC\" atau \"Asia/Tokyo\""
@@ -9595,7 +9679,7 @@
     "Shutdown": "Mati"
   },
   "Sidebar background": {
-    "Sidebar background": ""
+    "Sidebar background": "Background sidebar"
   },
   "Signal": {
     "Signal": "Sinyal"
@@ -9871,7 +9955,7 @@
     "Started": "Berjalan"
   },
   "Started by %1": {
-    "Started by %1": ""
+    "Started by %1": "Dijalankan oleh %1"
   },
   "Starting hotspot...": {
     "Starting hotspot...": "Menyalakan hotspot..."
@@ -9881,6 +9965,9 @@
   },
   "Starting...": {
     "Starting...": "Menyalakan..."
+  },
+  "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": {
+    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": ""
   },
   "Startup Behavior": {
     "Startup Behavior": "Perilaku saat Baru Nyala"
@@ -10027,7 +10114,7 @@
     "Surface opacity": "Opasitas permukaan"
   },
   "Surface tint": {
-    "Surface tint": ""
+    "Surface tint": "Pewarnaan permukaan"
   },
   "Surfaces": {
     "Surfaces": "Permukaan"
@@ -10288,7 +10375,7 @@
     "Text style": "Style teks"
   },
   "The %1 config is valid": {
-    "The %1 config is valid": ""
+    "The %1 config is valid": "Konfigurasi %1 sesuai"
   },
   "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": {
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": "Environment variable %1 tidak diatur atau soketnya tidak tersedia. Pengelolaan plugin otomatis memerlukannya."
@@ -10315,7 +10402,7 @@
     "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": "Setelan di bawah ini akan memodifikasi setelan GTK dan Qt. Jika Anda mau mengamankan konfigurasi saat ini, mohon salin dan buat cadangannya (%1 dan %2)."
   },
   "The check failed with exit code %1.": {
-    "The check failed with exit code %1.": ""
+    "The check failed with exit code %1.": "Pemeriksaan gagal dengan keterangan exit code %1."
   },
   "The click that focuses a window does not reach the app": {
     "The click that focuses a window does not reach the app": "Klik yang memfokuskan window tidak sampai aplikasi"
@@ -10343,6 +10430,9 @@
   },
   "The key also reaches the focused window": {
     "The key also reaches the focused window": "Tombol juga sampai ke window yang sedang terfokus"
+  },
+  "The line changed since the check. Save to check it again.": {
+    "The line changed since the check. Save to check it again.": ""
   },
   "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": {
     "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": "Layar login mengikuti tema, wallpaper, widget, dan kebiasaan Anda. Hanya perubahan terkait autentikasi saja yang perlu diterapkan."
@@ -10387,7 +10477,7 @@
     "Theme & colors": "Tema & warna"
   },
   "Theme Colors": {
-    "Theme Colors": ""
+    "Theme Colors": "Warna Tema"
   },
   "Theme color": {
     "Theme color": "Warna tema"
@@ -10449,6 +10539,9 @@
   "This command has options the editor doesn't manage, so edit them in your config file": {
     "This command has options the editor doesn't manage, so edit them in your config file": "Perintah ini memiliki opsi yang tidak diatur oleh editor, jadi silakan edit di dalam file konfigurasimu"
   },
+  "This config uses the DMS colors, so they follow your wallpaper.": {
+    "This config uses the DMS colors, so they follow your wallpaper.": ""
+  },
   "This connection is temporary and is lost on reboot.": {
     "This connection is temporary and is lost on reboot.": "Koneksi ini hanya sementara dan akan hilang saat reboot/dinyalakan kembali."
   },
@@ -10462,7 +10555,7 @@
     "This display does not report VRR support": "Layar ini tidak menyediakan info dukungan VRR"
   },
   "This file is not part of a config. Showing the last %1 config checked.": {
-    "This file is not part of a config. Showing the last %1 config checked.": ""
+    "This file is not part of a config. Showing the last %1 config checked.": "File ini bukanlah bagian dari konfigurasi. Menampilkan konfigurasi %1 terakhir yang sempat diperiksa."
   },
   "This may take a few seconds": {
     "This may take a few seconds": "Ini bakalan agak lama"
@@ -10705,7 +10798,7 @@
     "Touchpad": "Touchpad"
   },
   "Touchscreen": {
-    "Touchscreen": ""
+    "Touchscreen": "Layar sentuh"
   },
   "Track screen time": {
     "Track screen time": "Pantau waktu penatapan layar"
@@ -10780,7 +10873,7 @@
     "Turn off now": "Matikan sekarang"
   },
   "Two tone": {
-    "Two tone": ""
+    "Two tone": "Dua tone"
   },
   "Two-finger": {
     "Two-finger": "Dua jari"
@@ -10864,7 +10957,7 @@
     "Unknown Track": "Trek Tidak Diketahui"
   },
   "Unknown value %1": {
-    "Unknown value %1": ""
+    "Unknown value %1": "Nilai tidak diketahui %1"
   },
   "Unlink": {
     "Unlink": "Putuskan hubungan"
@@ -10948,7 +11041,7 @@
     "Up to date": "Terbaru"
   },
   "Upcoming": {
-    "Upcoming": ""
+    "Upcoming": "Mendatang"
   },
   "Update": {
     "Update": "Perbarui"
@@ -11009,6 +11102,9 @@
   },
   "Usage": {
     "Usage": "Pemakaian"
+  },
+  "Use DMS Colors": {
+    "Use DMS Colors": ""
   },
   "Use Dynamic": {
     "Use Dynamic": "Gunakan yang Dinamis"
@@ -11081,6 +11177,12 @@
   },
   "Used": {
     "Used": "Terpakai"
+  },
+  "Used %1 times": {
+    "Used %1 times": ""
+  },
+  "Used once": {
+    "Used once": ""
   },
   "User": {
     "User": "Pengguna"
@@ -11485,7 +11587,7 @@
     "Window": "Window"
   },
   "Window & Appearance": {
-    "Window & Appearance": ""
+    "Window & Appearance": "Window & Penampilan"
   },
   "Window Height": {
     "Window Height": "Tinggi Window"
@@ -11524,7 +11626,7 @@
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": "Saat tidak ada bar, Dot, atau launcher dock, memakai pintasan adalah satu-satunya cara untuk ke pengaturan"
   },
   "With windows on 1 and 4, also shows 2 and 3": {
-    "With windows on 1 and 4, also shows 2 and 3": ""
+    "With windows on 1 and 4, also shows 2 and 3": "Misalnya window ada di 1 dan 4, workspace 2 dan 3 akan muncul"
   },
   "Wobble damping": {
     "Wobble damping": "Redaman goyangan"
@@ -11867,7 +11969,7 @@
     "Override": "Gantikan"
   },
   "noun, brightness response curve": {
-    "Curve": ""
+    "Curve": "Kurva"
   },
   "noun, overflow button position before the first widget": {
     "Start": "Awal"

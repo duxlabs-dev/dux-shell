@@ -77,9 +77,6 @@
   "%1 characters": {
     "%1 characters": "%1 caractères"
   },
-  "%1 checks this config each time you save. Select a problem to go to it.": {
-    "%1 checks this config each time you save. Select a problem to go to it.": ""
-  },
   "%1 class": {
     "%1 class": "%1 classe"
   },
@@ -412,6 +409,9 @@
   },
   "A modern desktop shell for Wayland": {
     "A modern desktop shell for Wayland": "Un shell de bureau moderne pour Wayland"
+  },
+  "A new window layout with tabs, navigation controls, and a status bar.": {
+    "A new window layout with tabs, navigation controls, and a status bar.": ""
   },
   "A newer dms binary is installed.": {
     "A newer dms binary is installed.": "Un binaire dms plus récent est installé."
@@ -883,6 +883,9 @@
   },
   "Annotate region captures": {
     "Annotate region captures": "Annoter les captures de zone"
+  },
+  "Annotation": {
+    "Annotation": ""
   },
   "Anonymous": {
     "Anonymous": "Anonyme"
@@ -1637,6 +1640,9 @@
   "CPU time": {
     "CPU time": "Temps CPU"
   },
+  "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": {
+    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": ""
+  },
   "CPU, memory, network, and disk monitoring": {
     "CPU, memory, network, and disk monitoring": "Surveillance du processeur, de la mémoire, du réseau et du disque"
   },
@@ -1880,9 +1886,6 @@
   "Check status": {
     "Check status": "Vérifier l’état"
   },
-  "Check this config with the refresh button. Select a problem to go to it.": {
-    "Check this config with the refresh button. Select a problem to go to it.": ""
-  },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "Vérifiez votre commande personnalisée dans Paramètres → Dock → Corbeille."
   },
@@ -1912,6 +1915,9 @@
   },
   "Choose a power profile": {
     "Choose a power profile": "Choisir un profil d’alimentation"
+  },
+  "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": {
+    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": ""
   },
   "Choose color": {
     "Choose color": "Choisir une couleur"
@@ -2234,11 +2240,11 @@
   "Compositor animations": {
     "Compositor animations": "Animations du compositeur"
   },
+  "Compositors": {
+    "Compositors": ""
+  },
   "Compression": {
     "Compression": "Compression"
-  },
-  "Config": {
-    "Config": ""
   },
   "Config Format": {
     "Config Format": "Format de configuration"
@@ -2656,6 +2662,9 @@
   },
   "DMS and system updates": {
     "DMS and system updates": "Mises à jour de DMS et du système"
+  },
+  "DMS can keep this config's colors in sync with your wallpaper.": {
+    "DMS can keep this config's colors in sync with your wallpaper.": ""
   },
   "DMS chooser": {
     "DMS chooser": "Sélecteur DMS"
@@ -3239,6 +3248,9 @@
   "Dragged displays line up with neighboring edges without overlapping": {
     "Dragged displays line up with neighboring edges without overlapping": "Les écrans déplacés s’alignent sur les bords voisins sans se chevaucher"
   },
+  "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": {
+    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": ""
+  },
   "Draw, highlight and add text on a region before it is saved": {
     "Draw, highlight and add text on a region before it is saved": "Dessinez, surlignez et ajoutez du texte sur une zone avant son enregistrement"
   },
@@ -3347,6 +3359,9 @@
   "Edge to edge": {
     "Edge to edge": "Bord à bord"
   },
+  "Edit %1": {
+    "Edit %1": ""
+  },
   "Edit App": {
     "Edit App": "Editer appli"
   },
@@ -3376,6 +3391,9 @@
   },
   "Edit shortcut": {
     "Edit shortcut": "Modifier le raccourci"
+  },
+  "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": {
+    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": ""
   },
   "Edit widgets": {
     "Edit widgets": "Modifier les widgets"
@@ -3631,6 +3649,9 @@
   },
   "Fade": {
     "Fade": "Fondu"
+  },
+  "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": {
+    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": ""
   },
   "Fade to display off": {
     "Fade to display off": "Atténuer jusqu’à l’extinction de l’écran"
@@ -4469,6 +4490,12 @@
   "Glow falloff": {
     "Glow falloff": "Atténuation de la lueur"
   },
+  "Go to Line": {
+    "Go to Line": ""
+  },
+  "Go to line %1": {
+    "Go to line %1": ""
+  },
   "Golden Hour": {
     "Golden Hour": "Heure dorée"
   },
@@ -4540,6 +4567,9 @@
   },
   "Group apps": {
     "Group apps": "Grouper les applications"
+  },
+  "Group apps in folders. Browse the icons view and see thumbnails for media files.": {
+    "Group apps in folders. Browse the icons view and see thumbnails for media files.": ""
   },
   "Group by app": {
     "Group by app": "Grouper par application"
@@ -5115,8 +5145,8 @@
   "Input method settings": {
     "Input method settings": ""
   },
-  "Insert %1": {
-    "Insert %1": ""
+  "Insert %1 (%2)": {
+    "Insert %1 (%2)": ""
   },
   "Insert your security key...": {
     "Insert your security key...": "Insérez votre clé de sécurité…"
@@ -5127,8 +5157,14 @@
   "Install": {
     "Install": "Installer"
   },
+  "Install DMS on Linux Mint and AerynOS with the Dux installer.": {
+    "Install DMS on Linux Mint and AerynOS with the Dux installer.": ""
+  },
   "Install Plugin": {
     "Install Plugin": "Installer le plugin"
+  },
+  "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": {
+    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": ""
   },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "Installer des thèmes de couleurs depuis le registre de thèmes DMS"
@@ -5184,8 +5220,14 @@
   "Installed: %1": {
     "Installed: %1": "Installé : %1"
   },
+  "Installed: %1. Turn it on in %2 under Settings, Plugins.": {
+    "Installed: %1. Turn it on in %2 under Settings, Plugins.": ""
+  },
   "Installing: %1": {
     "Installing: %1": "Installation : %1"
+  },
+  "Installs into %1. Turn it on there under Settings, Plugins.": {
+    "Installs into %1. Turn it on there under Settings, Plugins.": ""
   },
   "Instrumental": {
     "Instrumental": "Instrumental"
@@ -5829,6 +5871,9 @@
   "Manage all connections": {
     "Manage all connections": "Gérer toutes les connexions"
   },
+  "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": {
+    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": ""
+  },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "Géré par le cadre en mode connecté"
   },
@@ -5921,6 +5966,9 @@
   },
   "Match Criteria": {
     "Match Criteria": "Critères de correspondance"
+  },
+  "Match app, folder, and file icons to your Material colors.": {
+    "Match app, folder, and file icons to your Material colors.": ""
   },
   "Match compositor screen-edge gaps": {
     "Match compositor screen-edge gaps": ""
@@ -6321,6 +6369,9 @@
   "Multimedia": {
     "Multimedia": "Multimédia"
   },
+  "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": {
+    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": ""
+  },
   "Multiplexers": {
     "Multiplexers": "Multiplexeurs"
   },
@@ -6426,6 +6477,9 @@
   "New York, NY": {
     "New York, NY": "New York, NY"
   },
+  "New distributions": {
+    "New distributions": ""
+  },
   "New event": {
     "New event": "Nouvel événement"
   },
@@ -6452,6 +6506,9 @@
   },
   "Next": {
     "Next": "Suivant"
+  },
+  "Next Problem": {
+    "Next Problem": ""
   },
   "Next Transition": {
     "Next Transition": "Prochaine transition"
@@ -6587,6 +6644,9 @@
   },
   "No colors found": {
     "No colors found": ""
+  },
+  "No config open": {
+    "No config open": ""
   },
   "No configurable settings": {
     "No configurable settings": "Aucun paramètre configurable"
@@ -6737,6 +6797,9 @@
   },
   "No printers configured": {
     "No printers configured": "Aucune imprimante configurée"
+  },
+  "No problems to show": {
+    "No problems to show": ""
   },
   "No profile": {
     "No profile": "Aucun profil"
@@ -7040,6 +7103,9 @@
   },
   "On": {
     "On": "Activé"
+  },
+  "On Surface": {
+    "On Surface": ""
   },
   "On activation": {
     "On activation": "À l’activation"
@@ -7730,6 +7796,9 @@
   },
   "Plugins by %1": {
     "Plugins by %1": "Plugins de %1"
+  },
+  "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": {
+    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": ""
   },
   "Plugins shown in All mode without a trigger. Drag to reorder": {
     "Plugins shown in All mode without a trigger. Drag to reorder": "Plugins affichés en mode Tout sans déclencheur. Glissez pour réordonner"
@@ -8457,6 +8526,9 @@
   "Replace": {
     "Replace": "Remplacer"
   },
+  "Replace All": {
+    "Replace All": ""
+  },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "Remplace un libellé de disposition affiché par un texte personnalisé, ex. : « am-phonetic-alt » → « am »"
   },
@@ -8468,6 +8540,9 @@
   },
   "Replace settings of profile \"%1\"?": {
     "Replace settings of profile \"%1\"?": "Remplacer les paramètres du profil « %1 » ?"
+  },
+  "Replace with %1": {
+    "Replace with %1": ""
   },
   "Replacement": {
     "Replacement": "Remplacement"
@@ -8522,6 +8597,9 @@
   },
   "Reset Size": {
     "Reset Size": "Réinitialiser la taille"
+  },
+  "Reset a plugin's settings, or disable all plugins and restore them later.": {
+    "Reset a plugin's settings, or disable all plugins and restore them later.": ""
   },
   "Reset all settings for %1 to their default values?": {
     "Reset all settings for %1 to their default values?": ""
@@ -8795,6 +8873,9 @@
   },
   "Save and paste": {
     "Save and paste": "Enregistrer et coller"
+  },
+  "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": {
+    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": ""
   },
   "Save credentials": {
     "Save credentials": "Enregistrer les identifiants"
@@ -9351,6 +9432,9 @@
   "Show Saved Items": {
     "Show Saved Items": "Afficher les éléments enregistrés"
   },
+  "Show a second time zone beside the clock, or more time zones on hover.": {
+    "Show a second time zone beside the clock, or more time zones on hover.": ""
+  },
   "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
     "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": ""
   },
@@ -9882,6 +9966,9 @@
   "Starting...": {
     "Starting...": "Démarrage…"
   },
+  "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": {
+    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": ""
+  },
   "Startup Behavior": {
     "Startup Behavior": "Comportement au démarrage"
   },
@@ -10344,6 +10431,9 @@
   "The key also reaches the focused window": {
     "The key also reaches the focused window": "La touche est aussi transmise à la fenêtre active"
   },
+  "The line changed since the check. Save to check it again.": {
+    "The line changed since the check. Save to check it again.": ""
+  },
   "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": {
     "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": "L’écran de connexion suit en direct votre thème, votre fond d’écran, vos widgets et votre comportement. Seules les modifications d’authentification doivent être appliquées."
   },
@@ -10448,6 +10538,9 @@
   },
   "This command has options the editor doesn't manage, so edit them in your config file": {
     "This command has options the editor doesn't manage, so edit them in your config file": "Cette commande comporte des options que l’éditeur ne gère pas ; modifiez-les dans votre fichier de configuration"
+  },
+  "This config uses the DMS colors, so they follow your wallpaper.": {
+    "This config uses the DMS colors, so they follow your wallpaper.": ""
   },
   "This connection is temporary and is lost on reboot.": {
     "This connection is temporary and is lost on reboot.": "Cette connexion est temporaire et sera perdue au redémarrage."
@@ -11010,6 +11103,9 @@
   "Usage": {
     "Usage": "Utilisation"
   },
+  "Use DMS Colors": {
+    "Use DMS Colors": ""
+  },
   "Use Dynamic": {
     "Use Dynamic": "Utiliser le thème dynamique"
   },
@@ -11081,6 +11177,12 @@
   },
   "Used": {
     "Used": "Utilisée"
+  },
+  "Used %1 times": {
+    "Used %1 times": ""
+  },
+  "Used once": {
+    "Used once": ""
   },
   "User": {
     "User": "Utilisateur"
