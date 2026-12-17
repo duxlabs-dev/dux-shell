@@ -8,7 +8,6 @@ DIdleSurface {
     readonly property alias hostItem: hostItem
 
     kind: "tooltip"
-    keepMapped: false
     active: hostItem.children.length > 0
 
     WlrLayershell.namespace: "dms:tooltip"

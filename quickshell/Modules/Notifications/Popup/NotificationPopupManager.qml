@@ -32,8 +32,6 @@ DIdleSurface {
 
     screen: modelData
     active: popupWindows.length > 0
-    // A mapped idle band is blacked out by compositor capture rules matching this namespace.
-    keepMapped: false
     requestedBounds: {
         if (!fitsStack)
             return Qt.rect(0, 0, 0, 0);

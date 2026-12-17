@@ -602,7 +602,7 @@ Item {
             showSurfaceAction.schedule();
 
         animationsEnabled = true;
-        if (!connected && !frameGate.ready && !(surface?.idleSupported ?? false)) {
+        if (!connected && !frameGate.ready) {
             _presentPending = true;
             return;
         }

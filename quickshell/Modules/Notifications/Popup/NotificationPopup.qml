@@ -360,8 +360,6 @@ Item {
             descriptionExpanded = false;
         if (!hasValidData)
             forceExit();
-        if (surface?.idleSupported ?? false)
-            surfaceReady = true;
     }
     onNotificationDataChanged: {
         if (!_isDestroying) {
