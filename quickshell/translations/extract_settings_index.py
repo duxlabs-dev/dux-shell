@@ -101,6 +101,8 @@ CATEGORY_KEYWORDS = {
 TAB_INDEX_MAP = {
     "DateTimeTab.qml": 1,
     "WeatherSettingsTab.qml": 56,
+    "CalendarTab.qml": 97,
+    "IslandClockTab.qml": 98,
     "KeybindsTab.qml": 2,
     "DBarTab.qml": 3,
     "WidgetsTab.qml": 22,
@@ -170,7 +172,7 @@ TAB_INDEX_MAP = {
     "DesktopWidgetTab.qml": 63,
     "DashSysmonCardTab.qml": 91,
     "AudioTab.qml": 29,
-    "LocaleTab.qml": 30,
+    "RegionTab.qml": 30,
     "GreeterTab.qml": 31,
     "MuxTab.qml": 32,
     "DefaultAppsTab.qml": 34,

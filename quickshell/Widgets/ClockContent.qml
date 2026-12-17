@@ -23,6 +23,7 @@ Item {
     property color separatorColor: Theme.outlineButton
     property var locale: I18n.locale()
     property date date: systemClock.date
+    property string dateFormat: SettingsData.getEffectiveDateFormat()
 
     readonly property var _timeFormatOptions: ({
             "use24HourClock": SettingsData.use24HourClock,
@@ -32,10 +33,10 @@ Item {
             "amText": locale?.amText ?? "AM",
             "pmText": locale?.pmText ?? "PM"
         })
-    readonly property string timeText: date.toLocaleTimeString(locale, SettingsData.getEffectiveTimeFormat())
+    readonly property string timeText: date.toLocaleTimeString(locale, SettingsData.getEffectiveTimeFormat(date))
     readonly property string timezoneText: showTimezone ? timeZoneText() : ""
     readonly property string secondaryTimeText: showSecondary ? TimezoneData.formatTimeAtOffset(date, secondaryOffsetMins, _timeFormatOptions) : ""
-    readonly property string dateText: date.toLocaleDateString(locale, SettingsData.getEffectiveDateFormat())
+    readonly property string dateText: date.toLocaleDateString(locale, dateFormat)
     readonly property var timeLines: vertical ? stackedTime() : [timeText]
     readonly property var secondaryTimeLines: showSecondary ? (vertical ? TimezoneData.stackedTimeAtOffset(date, secondaryOffsetMins, _timeFormatOptions) : [secondaryTimeText]) : []
     readonly property var dateLines: vertical ? stackedDate() : [dateText]

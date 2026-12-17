@@ -999,15 +999,8 @@ Singleton {
                 return formatTime(time);
             }
 
-            try {
-                const localeName = (typeof I18n !== "undefined" && I18n.locale) ? I18n.locale().name : "en-US";
-                const weekday = time.toLocaleDateString(localeName, {
-                    weekday: "long"
-                });
-                return `${weekday}, ${formatTime(time)}`;
-            } catch (e) {
-                return formatTime(time);
-            }
+            const day = time.toLocaleDateString(I18n.locale(), daysDiff < 7 ? "dddd" : Locale.ShortFormat);
+            return `${day}, ${formatTime(time)}`;
         }
 
         function formatTime(date) {

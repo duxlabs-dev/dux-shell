@@ -908,6 +908,47 @@ function migrateToVersion(obj, targetVersion) {
         settings.configVersion = 52;
     }
 
+    if (currentVersion < 53 && targetVersion >= 53) {
+        if (settings.showWeekNumber === true) {
+            const options = isObject(settings.dashOptions) ? Object.assign({}, settings.dashOptions) : {};
+            options.calendar = Object.assign({}, isObject(options.calendar) ? options.calendar : {}, {
+                weekNumbers: true
+            });
+            settings.dashOptions = options;
+        }
+        delete settings.showWeekNumber;
+
+        // Existing users keep today's units instead of landing on auto; imperial always showed mph.
+        if (settings.temperatureUnit === undefined)
+            settings.temperatureUnit = settings.useFahrenheit === true ? "f" : "c";
+        if (settings.useFahrenheit === true)
+            settings.windSpeedUnit = "mph";
+        else if (settings.windSpeedUnit !== "ms")
+            settings.windSpeedUnit = "kmh";
+        if (settings.lockDateFormat) {
+            for (const listKey of ["lockScreenWidgetInstances", "greeterWidgetInstances"]) {
+                for (const inst of Array.isArray(settings[listKey]) ? settings[listKey] : []) {
+                    if (inst?.widgetType === "lockDate")
+                        inst.config = Object.assign({}, isObject(inst.config) ? inst.config : {}, {
+                            format: "custom",
+                            customFormat: settings.lockDateFormat
+                        });
+                }
+            }
+        }
+
+        // The dash clock used to show the bar's date format, else "ddd, MMM d"; empty now follows the region.
+        const clock = settings.dashOptions?.clock;
+        if (clock?.date === true && clock.dateFormat === undefined) {
+            settings.dashOptions = Object.assign({}, settings.dashOptions, {
+                clock: Object.assign({}, clock, {
+                    dateFormat: settings.clockDateFormat || "ddd, MMM d"
+                })
+            });
+        }
+        settings.configVersion = 53;
+    }
+
     return settings;
 }
 

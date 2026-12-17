@@ -120,6 +120,7 @@ test("managed settings win over every settings file, on the first load and on ea
         frameMode: "",
         _getSettingsObjectFromFiles: () => JSON.parse(JSON.stringify(files)),
         _mergeSessionState() {},
+        syncUseFahrenheit() {},
         Qt: { callLater() {} },
         checkIconThemeDrift() {},
         applyStoredTheme() {},

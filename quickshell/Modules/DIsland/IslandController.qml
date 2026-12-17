@@ -679,6 +679,7 @@ QtObject {
     readonly property var homeRightGroups: homeGroups("right")
     property string homeStatusContent: "battery"
     property string homeClockDisplay: "both"
+    property string homeClockDateFormat: ""
     property string homeVolumeDisplay: "both"
     property string homeBrightnessDisplay: "both"
 

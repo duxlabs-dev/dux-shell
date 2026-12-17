@@ -435,7 +435,8 @@ Item {
         if (item.islandGroup) {
             if (!item.settings || !parentModal)
                 return;
-            SettingsSearchService.navigateToSection(item.settings.section);
+            if (item.settings.section)
+                SettingsSearchService.navigateToSection(item.settings.section);
             parentModal.navigateTo(item.settings.tab);
             return;
         }
