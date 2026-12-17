@@ -108,7 +108,6 @@ PanelWindow {
         fullscreenMapReleased = !mapHeldByFullscreen;
         KeyboardFocus.registerBarWindow(barWindow);
         SurfaceRecovery.track(barWindow);
-        Smoke.mark("bar", body);
     }
     Component.onDestruction: {
         KeyboardFocus.unregisterBarWindow(barWindow);

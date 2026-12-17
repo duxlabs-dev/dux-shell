@@ -66,27 +66,3 @@ jobs:
           GIT_CONFIG_COUNT: "1"
           GIT_CONFIG_KEY_0: safe.directory
           GIT_CONFIG_VALUE_0: ${{ github.workspace }}
-
-  # Debian 13 ships the oldest Qt we support (dux-qt-base QT_MIN_VERSION).
-  test-qml-oldest-qt:
-    runs-on: ubuntu-latest
-    container: debian:13
-    timeout-minutes: 10
-    steps:
-      - name: Install test dependencies
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends ca-certificates git make nodejs python3 lua5.4 \
-            qt6-declarative-dev-tools qml6-module-qtquick qml6-module-qttest fonts-dejavu-core
-
-      - name: Record runtime versions
-        run: dpkg-query -W qt6-declarative-dev-tools nodejs
-
-      - name: Checkout
-        uses: actions/checkout@v6
-        with:
-          submodules: recursive
-          persist-credentials: false
-
-      - name: Run shell tests
-        run: make test-qml

@@ -576,8 +576,6 @@ Item {
                 width: root.alignedWidth
                 height: root.alignedHeight
 
-                Component.onCompleted: Smoke.mark(root.layerNamespace, modalContainer)
-
                 MouseArea {
                     anchors.fill: parent
                     enabled: root.shouldBeVisible && !root.dragPassthrough

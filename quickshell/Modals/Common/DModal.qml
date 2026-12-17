@@ -114,11 +114,7 @@ Item {
     readonly property bool _desiredConnected: FrameTransitionState.effectiveConnectedFrameModeActive
     property bool _resolvedConnected: false
 
-    // Content may hand focus to this scope (PowerProfileModal).
-    Component.onCompleted: {
-        _loadHost(_desiredConnected);
-        Smoke.mark(layerNamespace, _modalFocusScope);
-    }
+    Component.onCompleted: _loadHost(_desiredConnected)
 
     readonly property bool settingsConnectedFrameModeActive: SettingsData.connectedFrameModeActive
 

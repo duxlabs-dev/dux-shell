@@ -1575,10 +1575,7 @@ Item {
             }
             readonly property real scaleValue: root._fluidMotionActive ? 1 : contentContainer.computedScaleCollapsed + (1.0 - contentContainer.computedScaleCollapsed) * morph.value
 
-            Component.onCompleted: {
-                root._captureChromeAnimTravel();
-                Smoke.mark(root.layerNamespace, contentContainer);
-            }
+            Component.onCompleted: root._captureChromeAnimTravel()
             // Content that loads during the open changes the travel.
             onOffsetXChanged: root._captureChromeAnimTravel()
             onOffsetYChanged: root._captureChromeAnimTravel()

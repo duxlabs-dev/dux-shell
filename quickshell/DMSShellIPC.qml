@@ -1153,7 +1153,11 @@ Item {
                     value = String(value);
                     break;
                 case "object":
-                    // List parsing is broken upstream: https://github.com/quickshell-mirror/quickshell/pull/22
+                    // NOTE: Parsing lists is messed up upstream and not sure if we want
+                    // to make sure objects are well structured or just let people set
+                    // whatever they want but risking messed up settings.
+                    // Objects & Arrays are disabled for now
+                    // https://github.com/quickshell-mirror/quickshell/pull/22
                     throw "Setting Objects and Arrays not supported";
                 default:
                     throw "Unsupported type";
@@ -2290,29 +2294,5 @@ Item {
         }
 
         target: "powerprofile"
-    }
-
-    IpcHandler {
-        function read(id: string): string {
-            return Smoke.read(id);
-        }
-
-        function ready(): string {
-            return loaded && Smoke.ready ? "true" : "false";
-        }
-
-        function info(): string {
-            return JSON.stringify({
-                "renderControl": Quickshell.renderControl === true,
-                "hyprlandFocusGrab": CompositorService.useHyprlandFocusGrab
-            });
-        }
-
-        // IPC answers before DMSShell registers its loaders.
-        property bool loaded: false
-
-        Component.onCompleted: loaded = true
-        enabled: Smoke.enabled
-        target: "smoke"
     }
 }
