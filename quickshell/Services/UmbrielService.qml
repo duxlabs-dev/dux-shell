@@ -257,8 +257,10 @@ Singleton {
         sendAction("overview-close");
     }
 
-    // Closing the spread activates the highlighted window; a focus change while it closes cancels that.
+    // Umbriel has no cancel action and overview-close activates the highlighted spread window, so refocus the one the spread opened on.
     function cancelOverview() {
+        if (!overviewOpen || _overviewClosing)
+            return;
         const origin = overviewSpread ? _overviewOriginWindow : "";
         closeOverview();
         if (!origin || !socket.linkUp)

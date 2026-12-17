@@ -114,15 +114,6 @@ Scope {
                 readonly property string searchText: launcherContent?.searchField?.text ?? ""
                 readonly property bool typeInOverview: overviewScope.typeInOverview
 
-                // The hidden launcher accepts Tab and Return, so captured overview keys go to the scope until it shows.
-                function focusKeyTarget() {
-                    if (overviewScope.captureOverviewTyping && !shouldShowSpotlight) {
-                        overviewKeys.forceActiveFocus();
-                        return;
-                    }
-                    launcherContent?.searchField?.forceActiveFocus();
-                }
-
                 function releaseIdleKeyboardFocus() {
                     if (!typeInOverview || spotlightShown || searchText)
                         return;
@@ -289,7 +280,7 @@ Scope {
                         return;
                     if (launcherContent?.searchField?.Window.active)
                         WlrLayershell.releaseKeyboardFocus();
-                    Qt.callLater(focusKeyTarget);
+                    Qt.callLater(() => launcherContent?.searchField?.forceActiveFocus());
                 }
 
                 onHasActiveModalChanged: {
@@ -321,11 +312,11 @@ Scope {
                         Qt.callLater(hideIfSearchCleared);
                 }
 
-                onLauncherContentChanged: Qt.callLater(focusKeyTarget)
+                onLauncherContentChanged: Qt.callLater(() => launcherContent?.searchField?.forceActiveFocus())
 
                 // Qt only gives an unfocused window an active focus item while no shell window is focused.
                 readonly property bool shellWindowFocused: Application.state === Qt.ApplicationActive
-                onShellWindowFocusedChanged: focusKeyTarget()
+                onShellWindowFocusedChanged: launcherContent?.searchField?.forceActiveFocus()
 
                 anchors {
                     top: true
@@ -428,7 +419,7 @@ Scope {
                         anchors.fill: parent
                         focus: true
 
-                        Window.onActiveChanged: overlayWindow.focusKeyTarget()
+                        Window.onActiveChanged: overlayWindow.launcherContent?.searchField?.forceActiveFocus()
 
                         // Unfocus if the text input is still empty after a key released (for example, an empty ctrl+v)
                         Keys.onReleased: overlayWindow.releaseIdleKeyboardFocus()
@@ -481,6 +472,14 @@ Scope {
                             target: overlayWindow.launcherContent?.searchField ?? null
                             property: "placeholderText"
                             value: ""
+                        }
+
+                        // Tab would otherwise move focus along the hidden launcher's results before this scope sees it.
+                        Binding {
+                            target: overlayWindow.launcherContent?.searchField ?? null
+                            property: "keyForwardTargets"
+                            value: [overviewKeys]
+                            when: overviewScope.captureOverviewTyping && !overlayWindow.shouldShowSpotlight
                         }
 
                         Connections {
