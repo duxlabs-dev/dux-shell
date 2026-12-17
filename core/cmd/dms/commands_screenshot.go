@@ -13,6 +13,7 @@ import (
 	"runtime/debug"
 	"strconv"
 	"strings"
+	"syscall"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/notify"
 	"github.com/duxlabs-dev/dux-shell/core/internal/qsipc"
@@ -41,6 +42,7 @@ var (
 	ssGeometry    bool
 	ssAllowMulti  bool
 	ssHUD         string
+	ssFinishSize  []int
 )
 
 type screenshotMetadata struct {
@@ -93,7 +95,9 @@ Examples:
   dms screenshot -g                  # Print selected region geometry (X,Y WxH) to stdout
   dms screenshot scroll              # Scroll capture, Enter finishes / Esc cancels
   dms screenshot scroll --interval 250
-  dms screenshot draw                # Select a region and draw on it before saving`,
+  dms screenshot draw                # Select a region and draw on it before saving
+  dms screenshot full --annotate     # Draw on the whole screen before saving
+  dms screenshot window --annotate   # Draw on the focused window before saving`,
 }
 
 var ssRegionCmd = &cobra.Command{
@@ -203,13 +207,15 @@ func init() {
 	screenshotCmd.PersistentFlags().BoolVar(&ssClipFile, "clipboard-file", false, "Copy the saved file (path, URI and image) instead of only the image")
 	screenshotCmd.PersistentFlags().BoolVar(&ssNoNotify, "no-notify", false, "Don't show notification")
 	screenshotCmd.PersistentFlags().BoolVar(&ssNoConfirm, "no-confirm", false, "Region mode: capture on mouse release without Enter/Space confirmation")
-	screenshotCmd.PersistentFlags().BoolVar(&ssAnnotate, "annotate", false, "Region mode: draw on the selected region before it is saved")
+	screenshotCmd.PersistentFlags().BoolVar(&ssAnnotate, "annotate", false, "Draw on the capture before it is saved (every mode except scroll)")
 	screenshotCmd.PersistentFlags().BoolVar(&ssReset, "reset", false, "Reset saved last-region preselection before capturing")
 	screenshotCmd.PersistentFlags().BoolVar(&ssStdout, "stdout", false, "Output image to stdout (for piping to swappy, etc.)")
 	screenshotCmd.PersistentFlags().BoolVar(&ssJSON, "json", false, "Print capture metadata as JSON")
 	screenshotCmd.PersistentFlags().BoolVarP(&ssGeometry, "geometry", "g", false, "Print selected region geometry (X,Y WxH) to stdout without capturing an image")
 	screenshotCmd.PersistentFlags().BoolVar(&ssAllowMulti, "allow-multiple", false, "Open a selector even when another one is already open")
 	screenshotCmd.PersistentFlags().StringVar(&ssHUD, "hud", "auto", "HUD overlay scale in region selector (auto, off/0, or integer scale 1-4)")
+
+	ssFinishCmd.Flags().IntSliceVar(&ssFinishSize, "size", nil, "Trim the capture to width,height pixels")
 
 	ssScrollCmd.Flags().IntVar(&ssScrollInterval, "interval", 45, "Capture interval in milliseconds (30-1000)")
 
@@ -226,7 +232,12 @@ func init() {
 
 	screenshotCmd.Run = runScreenshotRegion
 	screenshotCmd.PersistentPreRun = func(cmd *cobra.Command, _ []string) {
+		annotateFlag := cmd.Flags().Changed("annotate")
 		applyScreenshotSettings(shellSettings(), cmd.Flags())
+		// The setting only covers region captures, so full and window binds stay instant.
+		if !annotateFlag && cmd != screenshotCmd && cmd != ssRegionCmd {
+			ssAnnotate = false
+		}
 	}
 }
 
@@ -472,7 +483,82 @@ func runScreenshot(config screenshot.Config) {
 		os.Exit(0)
 	}
 
+	if annotatesCapture(config, result) {
+		err := annotateCapture(config, result)
+		if err == nil {
+			return
+		}
+		fmt.Fprintf(os.Stderr, "Not opening the editor, saving the plain capture: %v\n", err)
+	}
+
 	deliverScreenshot(config, result)
+}
+
+func hasEditorStep(config screenshot.Config) bool {
+	return ssAnnotate && !config.Stdout && !config.Geometry && !ssJSON && (config.SaveFile || config.Clipboard)
+}
+
+// Region mode gets here only as the fallback for a missing overlay.
+func annotatesCapture(config screenshot.Config, result *screenshot.CaptureResult) bool {
+	switch config.Mode {
+	case screenshot.ModeRegion, screenshot.ModeScroll:
+		return false
+	}
+	return hasEditorStep(config) && !result.CopyOnly
+}
+
+// Qt refuses images over 256 MB, and GPUs commonly stop at 16384 px textures.
+const (
+	maxEditorSide   = 16000
+	maxEditorPixels = 64_000_000
+)
+
+func annotateCapture(config screenshot.Config, result *screenshot.CaptureResult) error {
+	// SessionPID alone falls back to a shell on another display, which must not get this capture.
+	if _, ok := shellApp.SessionSocketPath(); !ok {
+		return errShellNotRunning
+	}
+	pid, ok := shellApp.SessionPID()
+	if !ok {
+		return errShellNotRunning
+	}
+	width, height := result.Buffer.Width, result.Buffer.Height
+	if max(width, height) > maxEditorSide || width*height > maxEditorPixels {
+		return fmt.Errorf("%dx%d is too large to edit", width, height)
+	}
+	if result.YInverted {
+		result.Buffer.FlipVertical()
+		result.YInverted = false
+	}
+	buf, format, err := result.SRGBBuffer()
+	if err != nil {
+		return err
+	}
+
+	removeOrphanedEditorFiles()
+	path := filepath.Join(utils.RuntimeDir(), fmt.Sprintf("dms-annotate-%d-%d.ppm", pid, os.Getpid()))
+	err = screenshot.WriteToFileWithFormat(buf, path, screenshot.FormatPPM, 0, format, nil)
+	if err == nil {
+		err = callDrawOverlay(pid, "drawImage", config, path, fmt.Sprintf("--size=%d,%d", width, height))
+	}
+	if err != nil {
+		os.Remove(path)
+	}
+	return err
+}
+
+// The overlay deletes its file when it closes; a crashed shell cannot, and each one holds tens of MB of tmpfs.
+func removeOrphanedEditorFiles() {
+	files, _ := filepath.Glob(filepath.Join(utils.RuntimeDir(), "dms-annotate-*.ppm"))
+	for _, file := range files {
+		var shellPID int
+		if _, err := fmt.Sscanf(filepath.Base(file), "dms-annotate-%d-", &shellPID); err != nil {
+			continue
+		}
+		if errors.Is(syscall.Kill(shellPID, 0), syscall.ESRCH) {
+			os.Remove(file)
+		}
+	}
 }
 
 func deliverScreenshot(config screenshot.Config, result *screenshot.CaptureResult) {
@@ -668,7 +754,7 @@ func bufferToRGBAThumbnail(buf *screenshot.ShmBuffer, maxSize int, pixelFormat u
 func runScreenshotRegion(cmd *cobra.Command, args []string) {
 	config := getScreenshotConfig(screenshot.ModeRegion)
 	// Piped and geometry output have no editor step.
-	if ssAnnotate && !config.Stdout && !config.Geometry && !ssJSON && (config.SaveFile || config.Clipboard) {
+	if hasEditorStep(config) {
 		runScreenshotDraw(cmd, args)
 		return
 	}
@@ -723,17 +809,29 @@ func runScreenshotDraw(cmd *cobra.Command, args []string) {
 		fmt.Fprintln(os.Stderr, "Error: draw needs a file or clipboard destination")
 		os.Exit(1)
 	}
-	if err := openDrawOverlay(config); err != nil {
-		fmt.Fprintf(os.Stderr, "Draw overlay unavailable, using region select: %v\n", err)
-		runScreenshot(config)
+	err := openDrawOverlay(config)
+	// Already open: a second Print press should not stack a plain selector on top.
+	if err == nil || errors.Is(err, errDrawBusy) {
+		return
 	}
+	fmt.Fprintf(os.Stderr, "Draw overlay unavailable, using region select: %v\n", err)
+	runScreenshot(config)
 }
+
+var (
+	errShellNotRunning = errors.New("DMS shell is not running")
+	errDrawBusy        = errors.New("the draw overlay is already open")
+)
 
 func openDrawOverlay(config screenshot.Config) error {
 	pid, ok := shellApp.SessionPID()
 	if !ok {
-		return errors.New("DMS shell is not running")
+		return errShellNotRunning
 	}
+	return callDrawOverlay(pid, "draw", config, "")
+}
+
+func callDrawOverlay(pid int, function string, config screenshot.Config, image string, finishFlags ...string) error {
 	outputDir := config.OutputDir
 	if outputDir == "" {
 		outputDir = screenshot.GetOutputDir()
@@ -745,7 +843,8 @@ func openDrawOverlay(config screenshot.Config) error {
 	}
 	opts, err := json.Marshal(map[string]any{
 		"cursor": config.Cursor == screenshot.CursorOn,
-		"finish": []string{
+		"image":  image,
+		"finish": append([]string{
 			"--format=" + ssFormat,
 			"--quality=" + strconv.Itoa(ssQuality),
 			"--dir=" + outputDir,
@@ -754,18 +853,17 @@ func openDrawOverlay(config screenshot.Config) error {
 			"--no-clipboard=" + strconv.FormatBool(ssNoClipboard),
 			"--clipboard-file=" + strconv.FormatBool(ssClipFile),
 			"--no-notify=" + strconv.FormatBool(ssNoNotify),
-		},
+		}, finishFlags...),
 	})
 	if err != nil {
 		return err
 	}
-	res, _, err := qsipc.Call(qsipc.SocketPathForPID(pid), "screenshot", "draw", []string{string(opts)})
+	res, _, err := qsipc.Call(qsipc.SocketPathForPID(pid), "screenshot", function, []string{string(opts)})
 	switch {
 	case err != nil:
 		return err
 	case res == "DRAW_BUSY":
-		// Already open: a second Print press should not stack a plain selector on top.
-		return nil
+		return errDrawBusy
 	case res != "DRAW_OPENED":
 		return fmt.Errorf("shell could not open the draw overlay: %s", res)
 	}
@@ -791,6 +889,11 @@ func runScreenshotFinish(cmd *cobra.Command, args []string) {
 	os.Remove(args[1])
 	if err != nil {
 		exitScreenshotError(" reading the capture", err)
+	}
+	// On fractional scales the overlay can only grab a pixel or so too much.
+	if len(ssFinishSize) == 2 {
+		buf.Width = min(buf.Width, ssFinishSize[0])
+		buf.Height = min(buf.Height, ssFinishSize[1])
 	}
 	deliverScreenshot(config, &screenshot.CaptureResult{Buffer: buf, Format: uint32(buf.Format)})
 }
