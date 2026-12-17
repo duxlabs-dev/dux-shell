@@ -12,7 +12,7 @@
   {"id": "clipboard-popout", "mark": "dms:clipboard-popout", "open": "widget toggle clipboard"},
   {"id": "control-center", "mark": "dms:control-center", "open": "control-center open"},
   {"id": "dash", "mark": "dms:dash", "open": "dash open overview"},
-  {"id": "process-list-popout", "mark": "dms:process-list-popout", "open": "widget toggle sysmon", "known": {"focus": "compact style: nothing takes item focus", "esc": "compact style: nothing takes item focus, so Esc reaches no handler"}},
+  {"id": "process-list-popout", "mark": "dms:process-list-popout", "open": "widget toggle sysmon"},
   {"id": "notification-popout", "mark": "dms:notification-center-popout", "open": "widget toggle notificationButton"},
   {"id": "battery", "mark": "dms:battery", "open": "widget toggle battery"},
   {"id": "settings", "mark": "settingsModal", "open": "settings open", "expect": "focus", "close": "settings close"},
