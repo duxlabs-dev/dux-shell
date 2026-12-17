@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"runtime/debug"
 	"slices"
 	"sync"
@@ -90,7 +91,7 @@ var sysUpdateManager *sysupdate.Manager
 var notifyActionsManager *notifyactions.Manager
 var wellbeingManager *wellbeing.Manager
 var globalShortcutsManager *globalshortcuts.Manager
-var globalShortcutsProvider *globalshortcuts.GnomeProvider
+var globalShortcutsProvider interface{ Close() }
 var geoClientInstance geolocation.Client
 
 const dbusClientID = "dms-dbus-client"
@@ -536,7 +537,7 @@ func InitializeGlobalShortcutsManager() error {
 	if err != nil {
 		return err
 	}
-	provider, err := globalshortcuts.StartGnomeProvider(manager)
+	provider, err := startGlobalShortcutsProvider(manager)
 	if err != nil {
 		manager.Close()
 		return err
@@ -545,6 +546,17 @@ func InitializeGlobalShortcutsManager() error {
 	globalShortcutsProvider = provider
 	log.Info("Global shortcuts manager initialized")
 	return nil
+}
+
+func startGlobalShortcutsProvider(manager *globalshortcuts.Manager) (interface{ Close() }, error) {
+	gnome, err := globalshortcuts.StartGnomeProvider(manager)
+	switch {
+	case err == nil:
+		return gnome, nil
+	case !errors.Is(err, globalshortcuts.ErrNoGrabSupport) || os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "":
+		return nil, err
+	}
+	return globalshortcuts.StartHyprlandProvider(manager)
 }
 
 func InitializeSysUpdateManager() error {

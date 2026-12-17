@@ -78,7 +78,8 @@ Singleton {
     function conflicts(key, appId, shortcutId, appBinds) {
         if (!key)
             return [];
-        return KeyUtils.getConflictingBinds(key, bindAction(appId, shortcutId), KeybindsService.getFlatBinds().concat(appBinds), KeybindsService.modKey, KeybindsService.modSymbol);
+        const ownAction = "global " + appId + ":" + shortcutId;
+        return KeyUtils.getConflictingBinds(key, bindAction(appId, shortcutId), KeybindsService.getFlatBinds().filter(bind => bind.action !== ownAction).concat(appBinds), KeybindsService.modKey, KeybindsService.modSymbol);
     }
 
     function submit(token, shortcuts) {
