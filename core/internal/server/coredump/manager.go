@@ -41,6 +41,8 @@ type options struct {
 	uid       int
 	now       func() time.Time
 	xattr     func(path, name string) string
+	// Server URLs, empty when symbols cannot be looked up
+	debuginfod string
 }
 
 // group stays listed after dismissal so later dumps of the same burst do not report it again.
@@ -62,6 +64,8 @@ type Manager struct {
 	groups []group
 	seen   int64
 
+	symbolsCancel context.CancelFunc
+
 	reportMu    sync.Mutex
 	watcher     *fsnotify.Watcher
 	subscribers pubsub.Broker[State]
@@ -73,11 +77,12 @@ func NewManager() (*Manager, error) {
 		return nil, err
 	}
 	return newManager(options{
-		dir:       dumpDir,
-		statePath: filepath.Join(utils.XDGStateHome(), "dms", "coredump.json"),
-		uid:       os.Getuid(),
-		now:       time.Now,
-		xattr:     readXattr,
+		dir:        dumpDir,
+		statePath:  filepath.Join(utils.XDGStateHome(), "dms", "coredump.json"),
+		uid:        os.Getuid(),
+		now:        time.Now,
+		xattr:      readXattr,
+		debuginfod: availableDebuginfod(),
 	})
 }
 
@@ -101,6 +106,7 @@ func newManager(opts options) (*Manager, error) {
 }
 
 func (m *Manager) Close() {
+	m.CancelSymbols()
 	_ = m.watcher.Close()
 	m.wg.Wait()
 	m.subscribers.Close()
@@ -121,7 +127,7 @@ func (m *Manager) GetState() State {
 }
 
 func (m *Manager) stateLocked() State {
-	state := State{Crashes: []Crash{}}
+	state := State{Crashes: []Crash{}, Debuginfod: m.debuginfod != ""}
 	for _, g := range m.groups {
 		if !g.dismissed {
 			state.Crashes = append(state.Crashes, g.Crash)

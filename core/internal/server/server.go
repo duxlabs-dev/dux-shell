@@ -1490,6 +1490,8 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" coredump.getHistory                    - Stored crashes, newest first")
 		log.Info(" coredump.getIssueTracker               - Issue tracker of a program (params: program, desktopId?)")
 		log.Info(" coredump.getReport                     - Crash details with the stack trace (params: id)")
+		log.Info(" coredump.getSymbols                    - Function names and source lines from debuginfod (params: id)")
+		log.Info(" coredump.cancelSymbols                 - Stop the running symbol lookup")
 		log.Info("Global shortcuts:")
 		log.Info(" globalshortcuts.getState               - Apps with saved shortcuts and pending prompts")
 		log.Info(" globalshortcuts.submit                 - Answer a prompt (params: token, shortcuts [{id, triggers}])")

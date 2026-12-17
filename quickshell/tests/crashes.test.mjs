@@ -31,3 +31,17 @@ test("the short trace is the top of the crashed thread", () => {
     assert.equal(crashes.shortTrace(report, 1), "#0 kill (libc.so.6 + 0x3e8fb)");
     assert.equal(crashes.shortTrace("Message: no trace", 5), "");
 });
+
+test("symbols fill in frames and keep the module offsets", () => {
+    const report = [
+        "                #0  0x01 n/a (kitty + 0x10)",
+        "                #1  0x02 ns::run(int) (libc.so.6 + 0x20)",
+        "                #2  0x03 n/a (libc.so.6 + 0x30)"
+    ].join("\n");
+    const frames = { "0x01": { name: "main_loop", source: "kitty/glfw.c:3:5" }, "0x02": {} };
+    assert.equal(crashes.addSymbols(report, frames), [
+        "                #0  0x01 main_loop (kitty + 0x10) kitty/glfw.c:3:5",
+        "                #1  0x02 ns::run(int) (libc.so.6 + 0x20)",
+        "                #2  0x03 n/a (libc.so.6 + 0x30)"
+    ].join("\n"));
+});

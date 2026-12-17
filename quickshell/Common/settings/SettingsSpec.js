@@ -1772,6 +1772,9 @@ var LOCAL_SPEC = {
     crashDialogEnabled: {
         def: true
     },
+    crashDebuginfodEnabled: {
+        def: false
+    },
     crashMutedPrograms: {
         def: []
     },

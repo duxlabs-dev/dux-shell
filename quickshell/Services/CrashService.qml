@@ -19,12 +19,15 @@ Singleton {
     property var pending: []
     // Opened from the history, so it shows even while new crashes are held back.
     property var viewed: null
+    property bool debuginfodAvailable: false
+    readonly property string debuginfodNotice: I18n.tr("Adds function names and source lines to crash reports. The symbol server sees which programs and libraries the report is about.", "debug symbol download setting description")
     property var _dismissed: ({})
 
     Connections {
         target: DMSService
 
         function onCoredumpStateUpdate(data) {
+            root.debuginfodAvailable = data?.debuginfod ?? false;
             root.handleState(data?.crashes ?? []);
         }
     }
@@ -73,6 +76,20 @@ Singleton {
             "program": Crashes.programName(crash),
             "desktopId": desktopEntry(crash)?.id ?? ""
         }, response => callback(response.result?.url ?? ""));
+    }
+
+    // Calls back with null when nothing was found.
+    function fetchSymbols(crash, callback) {
+        DMSService.sendRequest("coredump.getSymbols", {
+            "id": crash.id
+        }, response => {
+            const frames = response.result?.frames ?? {};
+            callback(Object.keys(frames).length > 0 ? frames : null);
+        });
+    }
+
+    function cancelSymbols() {
+        DMSService.sendRequest("coredump.cancelSymbols", null, null);
     }
 
     function desktopEntry(crash) {

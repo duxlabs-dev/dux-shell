@@ -787,6 +787,29 @@
     ]
   },
   {
+    "section": "crashDebuginfodEnabled",
+    "label": "Download debug symbols",
+    "tabIndex": -1,
+    "category": "Notifications",
+    "keywords": [
+      "alert",
+      "alerts",
+      "coredump",
+      "crash",
+      "debug",
+      "debuginfod",
+      "download",
+      "messages",
+      "notif",
+      "notifications",
+      "notifs",
+      "symbols",
+      "toast",
+      "trace"
+    ],
+    "page": "notifications"
+  },
+  {
     "section": "controlCenterEditLayout",
     "label": "Edit layout",
     "tabIndex": -1,

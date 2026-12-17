@@ -33,6 +33,21 @@ func HandleRequest(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request, m
 			return
 		}
 		conn.Respond(req.ID, IssueTracker{URL: findIssueURL(dataDirs(), program, params.StringOpt(req.Params, "desktopId", ""))})
+	case "coredump.getSymbols":
+		id, err := params.String(req.Params, "id")
+		if err != nil {
+			conn.RespondError(req.ID, err.Error())
+			return
+		}
+		symbols, err := manager.Symbols(ctx, id)
+		if err != nil {
+			conn.RespondError(req.ID, err.Error())
+			return
+		}
+		conn.Respond(req.ID, symbols)
+	case "coredump.cancelSymbols":
+		manager.CancelSymbols()
+		conn.Respond(req.ID, models.SuccessResult{Success: true, Message: "symbol lookup cancelled"})
 	case "coredump.getReport":
 		id, err := params.String(req.Params, "id")
 		if err != nil {

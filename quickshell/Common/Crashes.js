@@ -30,3 +30,13 @@ function shortTrace(report, frames) {
     }
     return trace.join("\n");
 }
+
+// Fills in what debuginfod knows and keeps the module offsets, which maintainers need for the frames it does not.
+function addSymbols(report, frames) {
+    return report.replace(/^(\s*#\d+\s+)(0x[0-9a-f]+) (.*?)( \([^()]* \+ 0x[0-9a-f]+\))$/gm, (line, number, address, name, module) => {
+        const frame = frames[address];
+        if (!frame)
+            return line;
+        return number + address + " " + (frame.name || name) + module + (frame.source ? " " + frame.source : "");
+    });
+}

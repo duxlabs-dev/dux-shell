@@ -461,6 +461,16 @@ Column {
                 onToggled: checked => SettingsData.set("crashDialogEnabled", checked)
             }
 
+            SettingsToggleRow {
+                settingKey: "crashDebuginfodEnabled"
+                tags: ["crash", "coredump", "debug", "symbols", "debuginfod", "trace"]
+                visible: CrashService.debuginfodAvailable
+                text: I18n.tr("Download debug symbols", "crash dialog button and settings toggle")
+                description: CrashService.debuginfodNotice
+                checked: SettingsData.crashDebuginfodEnabled
+                onToggled: checked => SettingsData.set("crashDebuginfodEnabled", checked)
+            }
+
             Repeater {
                 model: SettingsData.crashMutedPrograms
 

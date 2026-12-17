@@ -14,6 +14,8 @@ type Crash struct {
 
 type State struct {
 	Crashes []Crash `json:"crashes"`
+	// Debuginfod tells whether symbols can be looked up
+	Debuginfod bool `json:"debuginfod"`
 }
 
 type History struct {
@@ -22,6 +24,16 @@ type History struct {
 
 type IssueTracker struct {
 	URL string `json:"url"`
+}
+
+type Symbol struct {
+	Name   string `json:"name,omitempty"`
+	Source string `json:"source,omitempty"`
+}
+
+type Symbols struct {
+	// Frames by address, as written in the report
+	Frames map[string]Symbol `json:"frames"`
 }
 
 type Report struct {
