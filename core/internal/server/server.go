@@ -181,7 +181,7 @@ func InitializeWaylandManager() error {
 	}
 
 	config := wayland.LoadConfig()
-	manager, err := wayland.NewManager(wlContext.Display(), config)
+	manager, err := wayland.NewManager(wlContext, config)
 	if err != nil {
 		log.Errorf("Failed to initialize wayland manager: %v", err)
 		return err
@@ -394,7 +394,7 @@ func InitializeWlrOutputManager() error {
 		wlContext = ctx
 	}
 
-	manager, err := wlroutput.NewManager(wlContext.Display())
+	manager, err := wlroutput.NewManager(wlContext)
 	if err != nil {
 		log.Debug("Failed to initialize wlroutput manager: %v", err)
 		return err
@@ -1047,6 +1047,9 @@ func subscribeCups(wg *sync.WaitGroup, events chan<- ServiceEvent, stop <-chan s
 }
 
 func cleanupManagers() {
+	if wlContext != nil {
+		wlContext.Stop()
+	}
 	if networkManager != nil {
 		networkManager.Close()
 	}
@@ -1638,10 +1641,6 @@ func (s *Server) Serve(printDocs bool) error {
 			log.Warnf("Clipboard manager unavailable: %v", err)
 		} else {
 			notifyCapabilityChange()
-		}
-		if wlContext != nil {
-			wlContext.Start()
-			log.Info("Wayland event dispatcher started")
 		}
 	}()
 

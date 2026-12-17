@@ -25,6 +25,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/proto/wlr_gamma_control"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/wlcontext"
 	"github.com/duxlabs-dev/dux-shell/core/internal/wayland/shm"
 )
 
@@ -41,7 +42,7 @@ const (
 // white point their profile was produced at.
 const noTempTarget = -1
 
-func NewManager(display wlclient.WaylandDisplay, config Config) (*Manager, error) {
+func NewManager(wlCtx wlcontext.WaylandContext, config Config) (*Manager, error) {
 	if err := config.Validate(); err != nil {
 		return nil, err
 	}
@@ -53,8 +54,10 @@ func NewManager(display wlclient.WaylandDisplay, config Config) (*Manager, error
 		config.ElevationDaylight = 3.0
 	}
 
+	display := wlCtx.Display()
 	m := &Manager{
 		config:        config,
+		wlCtx:         wlCtx,
 		display:       display,
 		ctx:           display.Context(),
 		cmdq:          make(chan cmd, 128),
@@ -64,7 +67,7 @@ func NewManager(display wlclient.WaylandDisplay, config Config) (*Manager, error
 		dbusSignal:    make(chan *dbus.Signal, 16),
 	}
 
-	if err := m.setupRegistry(); err != nil {
+	if err := wlCtx.PostAndWait(m.setupRegistry); err != nil {
 		return nil, err
 	}
 
@@ -284,17 +287,36 @@ func (m *Manager) setupRegistry() error {
 
 func (m *Manager) setupOutputControls(outputs []*wlclient.Output, manager *wlr_gamma_control.ZwlrGammaControlManagerV1) error {
 	for _, output := range outputs {
-		control, err := manager.GetGammaControl(output)
+		control, err := m.newGammaControl(manager, output)
+		if isConnectionDeadErr(err) {
+			m.markConnectionDead(err)
+			return err
+		}
 		if err != nil {
 			continue
 		}
 		outputID := output.ID()
 		registryName, _ := m.outputRegNames.Load(outputID)
-		outState := m.controlStateFor(outputID, registryName, output, control)
-		m.setupControlHandlers(outState, control)
-		m.outputs.Store(outputID, outState)
+		m.outputs.Store(outputID, m.controlStateFor(outputID, registryName, output, control))
 	}
 	return nil
+}
+
+// newGammaControl creates the control and attaches its handlers on the
+// dispatcher. The compositor can send events right away, and the dispatcher
+// drops events that have no handler. Never call it from a Wayland handler.
+func (m *Manager) newGammaControl(manager *wlr_gamma_control.ZwlrGammaControlManagerV1, output *wlclient.Output) (*wlr_gamma_control.ZwlrGammaControlV1, error) {
+	var control *wlr_gamma_control.ZwlrGammaControlV1
+	err := m.wlCtx.PostAndWait(func() error {
+		var err error
+		control, err = manager.GetGammaControl(output)
+		if err != nil {
+			return err
+		}
+		m.setupControlHandlers(output.ID(), control)
+		return nil
+	})
+	return control, err
 }
 
 // controlStateFor returns the state a (re)created gamma control is attached to.
@@ -326,13 +348,15 @@ func (m *Manager) controlStateFor(outputID, registryName uint32, output *wlclien
 	return existing
 }
 
-func (m *Manager) setupControlHandlers(state *outputState, control *wlr_gamma_control.ZwlrGammaControlV1) {
-	outputID := state.id
-
+func (m *Manager) setupControlHandlers(outputID uint32, control *wlr_gamma_control.ZwlrGammaControlV1) {
 	control.SetGammaSizeHandler(func(e wlr_gamma_control.ZwlrGammaControlV1GammaSizeEvent) {
 		size := e.Size
 		m.post(func() {
-			if out, ok := m.outputs.Load(outputID); ok {
+			out, ok := m.outputs.Load(outputID)
+			if ok && out.gammaControl != any(control) {
+				return
+			}
+			if ok {
 				out.rampSize = size
 				out.failed = false
 				out.retryCount = 0
@@ -350,11 +374,11 @@ func (m *Manager) setupControlHandlers(state *outputState, control *wlr_gamma_co
 	control.SetFailedHandler(func(_ wlr_gamma_control.ZwlrGammaControlV1FailedEvent) {
 		m.post(func() {
 			out, ok := m.outputs.Load(outputID)
-			if !ok {
+			if !ok || out.gammaControl != any(control) {
 				return
 			}
-			if ctrl, ok := out.gammaControl.(*wlr_gamma_control.ZwlrGammaControlV1); ok && ctrl != nil && !ctrl.IsZombie() {
-				ctrl.Destroy()
+			if !control.IsZombie() {
+				control.Destroy()
 			}
 			out.gammaControl = nil
 			out.markFailed(time.Now())
@@ -511,6 +535,8 @@ func isConnectionDeadErr(err error) bool {
 		return true
 	case errors.Is(err, io.EOF):
 		return true
+	case errors.Is(err, wlcontext.ErrDispatcherStopped):
+		return true
 	}
 	return false
 }
@@ -526,7 +552,7 @@ func (m *Manager) addOutputControl(output *wlclient.Output) error {
 	outputID := output.ID()
 	gammaMgr := m.gammaControl.(*wlr_gamma_control.ZwlrGammaControlManagerV1)
 
-	control, err := gammaMgr.GetGammaControl(output)
+	control, err := m.newGammaControl(gammaMgr, output)
 	if err != nil {
 		if isConnectionDeadErr(err) {
 			m.markConnectionDead(err)
@@ -535,14 +561,12 @@ func (m *Manager) addOutputControl(output *wlclient.Output) error {
 	}
 
 	registryName, _ := m.outputRegNames.Load(outputID)
-	outState := &outputState{
+	m.outputs.Store(outputID, &outputState{
 		id:           outputID,
 		registryName: registryName,
 		output:       output,
 		gammaControl: control,
-	}
-	m.setupControlHandlers(outState, control)
-	m.outputs.Store(outputID, outState)
+	})
 
 	// The name may already be known (hotplug after the output was announced),
 	// in which case the configured profile/temperature attaches right away.
@@ -580,7 +604,7 @@ func (m *Manager) recreateOutputControl(out *outputState) error {
 		out.gammaControl = nil
 	}
 
-	control, err := gammaMgr.GetGammaControl(out.output)
+	control, err := m.newGammaControl(gammaMgr, out.output)
 	if err != nil {
 		if isConnectionDeadErr(err) {
 			m.markConnectionDead(err)
@@ -588,7 +612,6 @@ func (m *Manager) recreateOutputControl(out *outputState) error {
 		return err
 	}
 
-	m.setupControlHandlers(out, control)
 	out.gammaControl = control
 	out.failed = false
 	return nil
