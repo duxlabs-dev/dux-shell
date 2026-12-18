@@ -209,6 +209,7 @@ SIDEBAR_GATE_CONDITIONS = [
     ("greeterOnly", "greeterAvailable"),
     ("dmsOnly", "networkAvailable"),
     ("hyprlandNiriOnly", "isHyprlandOrNiri"),
+    ("includesCapable", "includesCapable"),
     ("clipboardOnly", "dmsConnected"),
     ("inputCapable", "inputCapable"),
     ("pointerCapable", "pointerCapable"),

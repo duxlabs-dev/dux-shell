@@ -19,7 +19,7 @@ QtObject {
     readonly property bool compositorSupported: ConfigIncludeResolve.includeSpec(includeKind, CompositorService.compositor) !== null
     readonly property bool included: status.included === true
     readonly property bool readOnly: CompositorService.isHyprland && !HyprlandService.luaConfigActive
-    readonly property string fragmentLabel: "dms/" + includeKind
+    readonly property string fragmentLabel: "dms/" + includeKind + (CompositorService.isUmbriel ? ".toml" : "")
 
     signal fixed
     signal disabled
@@ -114,8 +114,11 @@ QtObject {
         fixing = true;
         Proc.runCommand("fix-" + procTag, ["sh", "-c", script], (output, exitCode) => {
             fixing = false;
-            if (exitCode !== 0)
+            if (exitCode !== 0) {
+                if (CompositorService.isUmbriel)
+                    ToastService.showError(I18n.tr("Could not update %1", "setup failed toast title, %1 is a dms config file").arg(fragmentLabel), I18n.tr("Check your compositor config and try again.", "setup failed toast body"), "", warningCategory);
                 return;
+            }
             if (autoCheck)
                 check();
             fixed();

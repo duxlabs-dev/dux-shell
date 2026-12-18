@@ -123,6 +123,7 @@ Singleton {
             "isNiriOrUmbriel": () => CompositorService.isNiri || CompositorService.isUmbriel,
             "windowRulesCapable": () => CompositorService.supportsWindowRules,
             "layoutCapable": () => CompositorService.supportsLayoutConfig,
+            "includesCapable": () => CompositorService.supportsLayoutConfig,
             "animationsCapable": () => CompositorService.supportsAnimationsConfig,
             "animationsPopupsCapable": () => CompositorAnimations.groups(CompositorService.compositor).includes("popups"),
             "keybindsAvailable": () => KeybindsService.available,
