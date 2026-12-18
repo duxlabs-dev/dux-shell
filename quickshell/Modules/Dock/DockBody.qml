@@ -577,16 +577,19 @@ FocusScope {
     }
 
     function showTooltipForHoveredButton() {
-        dockTooltip.hide();
-        if (dock.editMode || !dock.hoveredButton || dock.hoveredButton.showsWindowPreview || !dock.reveal || dock.slideRunning)
+        if (dock.editMode || !dock.hoveredButton || dock.hoveredButton.showsWindowPreview || !dock.reveal || dock.slideRunning) {
+            dockTooltip.hide();
             return;
+        }
 
         const btnW = dock.hoveredButton.width;
         const btnH = dock.hoveredButton.height;
         const buttonCenter = dock.hoveredButton.mapToItem(null, btnW / 2, btnH / 2);
         const tooltipText = dock.hoveredButton.tooltipText || "";
-        if (!tooltipText)
+        if (!tooltipText) {
+            dockTooltip.hide();
             return;
+        }
 
         const gap = Theme.spacingS;
         const bgMargin = dockGeometry.bodyEdgeMargin;
