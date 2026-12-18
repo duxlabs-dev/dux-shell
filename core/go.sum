@@ -52,8 +52,8 @@ github.com/duxlabs-dev/dux-go v1.6.3-0.20261216154352-fb41940152d7 h1:/L7BdF0kmJ
 github.com/duxlabs-dev/dux-go v1.6.3-0.20261216154352-fb41940152d7/go.mod h1:b67p+bMQvy+LqsAXCAOERXutm4SbQuTeqKsGeEnqR8w=
 github.com/duxlabs-dev/dux-gop v1.6.3-0.20261215172029-fc878a9776de h1:eA+h6tOvwwgxjRCnE6gfq7NmnTrePNoC6EeiSi/aMl8=
 github.com/duxlabs-dev/dux-gop v1.6.3-0.20261215172029-fc878a9776de/go.mod h1:IYu4GO7zR61w3+tDmjg71dQDInXe5TcP3lHQqJpZYR0=
-github.com/duxlabs-dev/dux-icons v0.4.2-0.20261216031701-a44faa3dfaa1 h1:Zzk/6qHFBbxOeXgHLLEc+3ds9US+EynZrMl5Nr8HsGQ=
-github.com/duxlabs-dev/dux-icons v0.4.2-0.20261216031701-a44faa3dfaa1/go.mod h1:EfEvr/P65HccWrNxE4fxFH92jIYNfm+Z1vL7FkOnLgU=
+github.com/duxlabs-dev/dux-icons v0.4.2-0.20261218165525-ca8465f1ab1d h1:ouuEplzxrT50JL3I0BIedtwepY9ltP/9gAVwvKs+LVk=
+github.com/duxlabs-dev/dux-icons v0.4.2-0.20261218165525-ca8465f1ab1d/go.mod h1:EfEvr/P65HccWrNxE4fxFH92jIYNfm+Z1vL7FkOnLgU=
 github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5MLg=
 github.com/ebitengine/purego v0.11.3/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
 github.com/emirpasic/gods v1.18.1 h1:FXtiHYKDGKCW2KzwZKx0iC0PQmdlorYgdFG9jPXJ1Bc=
