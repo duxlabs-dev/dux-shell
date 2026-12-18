@@ -155,7 +155,7 @@
   {
     "term": "%1 already holds this screen edge",
     "context": "%1 already holds this screen edge",
-    "reference": "Modules/Settings/Widgets/DockSelectionState.qml:170",
+    "reference": "Modules/Settings/Widgets/DockSelectionState.qml:176",
     "comment": "dock conflict warning toast, %1 is a bar or dock name",
     "tags": [
       "settings"
@@ -641,7 +641,7 @@
   {
     "term": "%1 not available",
     "context": "%1 not available",
-    "reference": "Modals/ProcessListModal.qml:219, Modules/Settings/WallpaperFolderTab.qml:101, Modules/Settings/WallpaperFoldersTab.qml:480, Modules/Settings/WallpaperFoldersTab.qml:607, Modules/ControlCenter/Details/DiskUsageDetail.qml:49, Modules/ControlCenter/Widgets/DiskUsageTile.qml:29",
+    "reference": "Modals/ProcessListModal.qml:219, Modules/Settings/WallpaperFolderTab.qml:101, Modules/Settings/WallpaperFoldersTab.qml:478, Modules/Settings/WallpaperFoldersTab.qml:605, Modules/ControlCenter/Details/DiskUsageDetail.qml:49, Modules/ControlCenter/Widgets/DiskUsageTile.qml:29",
     "comment": "%1 is a folder name | %1 is a tool or environment variable name",
     "tags": [
       "settings",
@@ -1006,7 +1006,7 @@
   {
     "term": "%1h",
     "context": "%1h",
-    "reference": "Services/NotificationService.qml:673, Modules/DDash/Wellbeing/WeeklyChart.qml:222, Modules/DDash/Wellbeing/DurationSteppers.qml:22",
+    "reference": "Services/NotificationService.qml:679, Modules/DDash/Wellbeing/WeeklyChart.qml:222, Modules/DDash/Wellbeing/DurationSteppers.qml:22",
     "comment": "hours abbreviation, %1 is a number | timed duration, %1 is a number of hours",
     "tags": [
       "shell"
@@ -1015,7 +1015,7 @@
   {
     "term": "%1h %2m",
     "context": "%1h %2m",
-    "reference": "Services/WellbeingService.qml:199, Services/NotificationService.qml:673, Services/BatteryService.qml:976",
+    "reference": "Services/WellbeingService.qml:199, Services/NotificationService.qml:679, Services/BatteryService.qml:976",
     "comment": "battery time remaining | timed duration, %1 is a number of hours, %2 is a number of minutes",
     "tags": [
       "shell"
@@ -1033,7 +1033,7 @@
   {
     "term": "%1m",
     "context": "%1m",
-    "reference": "Services/WellbeingService.qml:198, Services/NotificationService.qml:673, Services/BatteryService.qml:976, Modules/DDash/Wellbeing/DurationSteppers.qml:30",
+    "reference": "Services/WellbeingService.qml:198, Services/NotificationService.qml:679, Services/BatteryService.qml:976, Modules/DDash/Wellbeing/DurationSteppers.qml:30",
     "comment": "battery time remaining | timed duration, %1 is a number of minutes",
     "tags": [
       "shell"
@@ -1042,7 +1042,7 @@
   {
     "term": "%1m ago",
     "context": "%1m ago",
-    "reference": "Services/NotificationService.qml:982, Modules/Notifications/Center/HistoryNotificationCard.qml:51, Modules/ControlCenter/BuiltinPlugins/TailscaleWidget.qml:55",
+    "reference": "Services/NotificationService.qml:991, Modules/Notifications/Center/HistoryNotificationCard.qml:51, Modules/ControlCenter/BuiltinPlugins/TailscaleWidget.qml:55",
     "comment": "Tailscale peer last seen time, %1 is a number of minutes | notification relative time, %1 is a number of minutes",
     "tags": [
       "shell"
@@ -1587,7 +1587,7 @@
   {
     "term": "Active color",
     "context": "Active color",
-    "reference": "Modules/Settings/DBarAppearanceTab.qml:869, Modules/Settings/DockAppearanceTab.qml:184, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:294",
+    "reference": "Modules/Settings/DBarAppearanceTab.qml:869, Modules/Settings/DockAppearanceTab.qml:229, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:294",
     "comment": "",
     "tags": [
       "settings"
@@ -1841,7 +1841,7 @@
   {
     "term": "Add folder",
     "context": "Add folder",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:713",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:711",
     "comment": "wallpaper folders page, row that adds a folder to the list",
     "tags": [
       "settings"
@@ -2252,7 +2252,7 @@
   {
     "term": "All",
     "context": "All",
-    "reference": "Modals/KeybindsContent.qml:639, Modals/KeybindsContent.qml:655, Services/AppSearchService.qml:826, Services/AppSearchService.qml:843, Modules/DDash/WallpaperTab.qml:251, Modules/ProcessList/ProcessFilterChips.qml:9, Modules/Settings/LauncherTab.qml:46, Modules/Settings/PluginsHubHeader.qml:39, Modules/Settings/PluginBrowser.qml:347, Modules/Settings/WallpaperFoldersTab.qml:638, Modules/Settings/ThemeBrowser.qml:321, Modules/Settings/KeybindsTab.qml:65, Modules/Notifications/Center/HistoryNotificationList.qml:99, Modules/ControlCenter/BuiltinPlugins/TailscaleWidget.qml:190, Modules/Settings/BarWidgetOptions/RunningAppsOptions.qml:34, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:101, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:112, Modules/Settings/DisplayConfig/NiriOutputSettings.qml:87, Modules/Settings/DisplayConfig/NiriOutputSettings.qml:90, Modules/Settings/DisplayConfig/NiriOutputSettings.qml:102, Modals/DLauncherV2/Controller.qml:1503, Modals/DLauncherV2/LauncherContent.qml:314, Modals/DLauncherV2/LauncherContent.qml:616, Modals/DLauncherV2/LauncherContent.qml:619, Modals/Clipboard/ClipboardContent.qml:32, Modals/DLauncherV2/Components/LauncherSearchField.qml:16",
+    "reference": "Modals/KeybindsContent.qml:639, Modals/KeybindsContent.qml:655, Services/AppSearchService.qml:826, Services/AppSearchService.qml:843, Modules/DDash/WallpaperTab.qml:251, Modules/ProcessList/ProcessFilterChips.qml:9, Modules/Settings/LauncherTab.qml:46, Modules/Settings/PluginsHubHeader.qml:39, Modules/Settings/PluginBrowser.qml:347, Modules/Settings/WallpaperFoldersTab.qml:636, Modules/Settings/ThemeBrowser.qml:321, Modules/Settings/KeybindsTab.qml:65, Modules/Notifications/Center/HistoryNotificationList.qml:99, Modules/ControlCenter/BuiltinPlugins/TailscaleWidget.qml:190, Modules/Settings/BarWidgetOptions/RunningAppsOptions.qml:34, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:101, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:112, Modules/Settings/DisplayConfig/NiriOutputSettings.qml:87, Modules/Settings/DisplayConfig/NiriOutputSettings.qml:90, Modules/Settings/DisplayConfig/NiriOutputSettings.qml:102, Modals/DLauncherV2/Controller.qml:1503, Modals/DLauncherV2/LauncherContent.qml:314, Modals/DLauncherV2/LauncherContent.qml:616, Modals/DLauncherV2/LauncherContent.qml:619, Modals/Clipboard/ClipboardContent.qml:32, Modals/DLauncherV2/Components/LauncherSearchField.qml:16",
     "comment": "Running apps workspace filter: show apps from all workspaces | Tailscale filter: all devices | notification history filter | plugin browser category filter | wallpaper folder menu option | wallpaper folder used in both light and dark mode",
     "tags": [
       "settings",
@@ -2698,7 +2698,7 @@
   {
     "term": "Animation style",
     "context": "Animation style",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:111",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:156",
     "comment": "dock setting: magnification curve profile",
     "tags": [
       "settings"
@@ -2845,7 +2845,7 @@
   {
     "term": "App color",
     "context": "App color",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:281, Modules/Settings/ThemeIconsTab.qml:292",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:275, Modules/Settings/ThemeIconsTab.qml:286",
     "comment": "Dux Icons setting, how the tile color is picked from an app's icon | Dux Icons tile color option, each tile takes a color from its app's icon",
     "tags": [
       "settings"
@@ -2863,7 +2863,7 @@
   {
     "term": "App icon style",
     "context": "App icon style",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:196",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:194",
     "comment": "Dux Icons setting, how app icons are colored",
     "tags": [
       "settings"
@@ -2926,7 +2926,7 @@
   {
     "term": "Appearance",
     "context": "Appearance",
-    "reference": "Common/SettingsTabs.qml:16, Common/SettingsTabs.qml:184, Common/SettingsTabs.qml:264, Services/ConfigProfileService.qml:80, Modules/Settings/LauncherTab.qml:177, Modules/Settings/ThemeSurfacesTab.qml:48, Modules/Settings/ClipboardTab.qml:465, Modules/Settings/WallpaperFoldersTab.qml:637, Modules/Settings/GreeterTab.qml:364, Modules/Settings/LockScreenTab.qml:347, Modules/Settings/WorkspaceAppearanceCard.qml:12, Modules/Settings/NotificationsTab.qml:450, Modules/Settings/DesktopWidgetSettings/DesktopWidgetInstanceSettings.qml:48, Modules/Settings/BarWidgetOptions/SystemMonitorOptions.qml:56, Modules/Settings/Widgets/IslandAppearanceCard.qml:37, Modules/DDash/Overview/DashSysmonOptions.qml:32, Modals/Changelog/ChangelogContent.qml:55",
+    "reference": "Common/SettingsTabs.qml:16, Common/SettingsTabs.qml:184, Common/SettingsTabs.qml:264, Services/ConfigProfileService.qml:80, Modules/Settings/LauncherTab.qml:177, Modules/Settings/ThemeSurfacesTab.qml:48, Modules/Settings/ClipboardTab.qml:465, Modules/Settings/WallpaperFoldersTab.qml:635, Modules/Settings/GreeterTab.qml:364, Modules/Settings/LockScreenTab.qml:347, Modules/Settings/WorkspaceAppearanceCard.qml:12, Modules/Settings/NotificationsTab.qml:450, Modules/Settings/DesktopWidgetSettings/DesktopWidgetInstanceSettings.qml:48, Modules/Settings/BarWidgetOptions/SystemMonitorOptions.qml:56, Modules/Settings/Widgets/IslandAppearanceCard.qml:37, Modules/DDash/Overview/DashSysmonOptions.qml:32, Modals/Changelog/ChangelogContent.qml:55",
     "comment": "island settings: shape, colour and opacity card title | settings page and section title for visual options | settings section title for visual options | wallpaper folder option: which light/dark mode the folder is used in",
     "tags": [
       "settings",
@@ -3818,7 +3818,7 @@
   {
     "term": "Automatic cycling",
     "context": "Automatic cycling",
-    "reference": "Common/SettingsTabs.qml:42, Modules/Settings/WallpaperCyclingTab.qml:190, Modules/Settings/WallpaperFoldersTab.qml:888, Modules/Settings/LockScreenTab.qml:585",
+    "reference": "Common/SettingsTabs.qml:42, Modules/Settings/WallpaperCyclingTab.qml:190, Modules/Settings/WallpaperFoldersTab.qml:886, Modules/Settings/LockScreenTab.qml:585",
     "comment": "",
     "tags": [
       "settings",
@@ -4040,7 +4040,7 @@
   {
     "term": "Background color",
     "context": "Background color",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:800, Modules/Settings/WallpaperFoldersTab.qml:831",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:798, Modules/Settings/WallpaperFoldersTab.qml:829",
     "comment": "",
     "tags": [
       "settings"
@@ -4334,7 +4334,7 @@
   {
     "term": "Best match",
     "context": "Best match",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:294",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:287",
     "comment": "Dux Icons app color source option, picks the color the way the wallpaper's theme color is picked",
     "tags": [
       "settings"
@@ -4388,7 +4388,7 @@
   {
     "term": "Black",
     "context": "Black",
-    "reference": "Modules/Settings/ThemeScheduleTab.qml:107, Modules/Settings/WallpaperFoldersTab.qml:807, Modules/Settings/ShadowsTab.qml:64, Modules/Settings/ShadowsTab.qml:66, Modules/Settings/ShadowsTab.qml:83, Modules/Settings/ShadowsTab.qml:362",
+    "reference": "Modules/Settings/ThemeScheduleTab.qml:107, Modules/Settings/WallpaperFoldersTab.qml:805, Modules/Settings/ShadowsTab.qml:64, Modules/Settings/ShadowsTab.qml:66, Modules/Settings/ShadowsTab.qml:83, Modules/Settings/ShadowsTab.qml:362",
     "comment": "dark theme style option | shadow color option | wallpaper background color option",
     "tags": [
       "settings"
@@ -4533,7 +4533,7 @@
   {
     "term": "Blur layer",
     "context": "Blur layer",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:489",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:460",
     "comment": "",
     "tags": [
       "settings"
@@ -4542,7 +4542,7 @@
   {
     "term": "Blur on overview",
     "context": "Blur on overview",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:976",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:974",
     "comment": "",
     "tags": [
       "settings"
@@ -4650,7 +4650,7 @@
   {
     "term": "Border",
     "context": "Border",
-    "reference": "Modules/Settings/DBarAppearanceTab.qml:288, Modules/Settings/DBarAppearanceTab.qml:300, Modules/Settings/LauncherTab.qml:278, Modules/Settings/LauncherTab.qml:289, Modules/Settings/ThemeSurfacesTab.qml:133, Modules/Settings/ThemeSurfacesTab.qml:199, Modules/Settings/DockAppearanceTab.qml:235",
+    "reference": "Modules/Settings/DBarAppearanceTab.qml:288, Modules/Settings/DBarAppearanceTab.qml:300, Modules/Settings/LauncherTab.qml:278, Modules/Settings/LauncherTab.qml:289, Modules/Settings/ThemeSurfacesTab.qml:133, Modules/Settings/ThemeSurfacesTab.qml:199, Modules/Settings/DockAppearanceTab.qml:261",
     "comment": "noun, settings toggle card title for an outline around a surface",
     "tags": [
       "settings"
@@ -4895,7 +4895,7 @@
   {
     "term": "Browse",
     "context": "Browse",
-    "reference": "Modules/DDash/WallpaperTab.qml:222, Modules/Settings/MediaPlayerTab.qml:207, Modules/Settings/ThemeColorsTab.qml:97, Modules/Settings/GammaControlTab.qml:316, Modules/Settings/PluginsHubHeader.qml:547, Modules/Settings/PluginsHubHeader.qml:873, Modules/Settings/WallpaperFoldersTab.qml:717, Modules/Settings/LockScreenTab.qml:574, Modules/Settings/ScreenshotTab.qml:57, Modules/Settings/ScreenshotTab.qml:58, Modules/Settings/DisplayConfig/OutputCard.qml:302, Modules/Settings/Widgets/SettingsWallpaperHero.qml:277, Modules/Settings/Widgets/SettingsWallpaperThumb.qml:184, Modals/DLauncherV2/Controller.qml:434, Modals/DLauncherV2/Controller.qml:2405",
+    "reference": "Modules/DDash/WallpaperTab.qml:222, Modules/Settings/MediaPlayerTab.qml:207, Modules/Settings/ThemeColorsTab.qml:97, Modules/Settings/GammaControlTab.qml:316, Modules/Settings/PluginsHubHeader.qml:547, Modules/Settings/PluginsHubHeader.qml:873, Modules/Settings/WallpaperFoldersTab.qml:715, Modules/Settings/LockScreenTab.qml:574, Modules/Settings/ScreenshotTab.qml:57, Modules/Settings/ScreenshotTab.qml:58, Modules/Settings/DisplayConfig/OutputCard.qml:302, Modules/Settings/Widgets/SettingsWallpaperHero.qml:270, Modules/Settings/Widgets/SettingsWallpaperThumb.qml:172, Modals/DLauncherV2/Controller.qml:434, Modals/DLauncherV2/Controller.qml:2405",
     "comment": "Browse | theme category option | wallpaper folder menu option",
     "tags": [
       "settings",
@@ -4978,7 +4978,7 @@
   {
     "term": "Built-in",
     "context": "Built-in",
-    "reference": "Modules/Settings/SoundsTab.qml:72, Modules/Settings/LauncherTab.qml:746",
+    "reference": "Modules/Settings/SoundsTab.qml:72, Modules/Settings/LauncherTab.qml:746, Modules/Settings/Widgets/MaterialWallpaperCarousel.qml:80",
     "comment": "badge on launcher plugins that ship with DMS | sound theme option, the sounds bundled with the shell",
     "tags": [
       "settings"
@@ -5187,7 +5187,7 @@
   {
     "term": "Cancel",
     "context": "Cancel",
-    "reference": "DMSShell.qml:357, DMSShell.qml:381, Modals/BluetoothPairingModal.qml:269, Modals/WorkspaceRenameModal.qml:90, Modals/GlobalShortcutsModal.qml:138, Modals/PolkitAuthContent.qml:173, Modals/WifiPasswordModal.qml:87, Modules/ProfileCaptureBar.qml:74, Modules/ProcessList/ProcessActionDialog.qml:77, Modules/Settings/WindowRuleEditorDialog.qml:858, Modules/Settings/WeatherSettingsTab.qml:248, Modules/Settings/DockHubHeader.qml:121, Modules/Settings/BarHubHeader.qml:177, Modules/Settings/KeybindEditorDialog.qml:716, Modules/Settings/NetworkWifiConnectTab.qml:74, Modules/Settings/PluginUpdatesDialog.qml:156, Modules/Settings/NetworkHotspotTab.qml:365, Modules/Settings/NetworkTailscaleAddTab.qml:71, Modules/Settings/SoftwareUpdatesTab.qml:204, Modules/Settings/PluginBrowser.qml:799, Modules/Settings/PluginBrowser.qml:883, Modules/Settings/Fcitx5Tab.qml:229, Modules/Settings/WallpaperFoldersTab.qml:232, Modules/Settings/ThemeBrowser.qml:244, Modules/Settings/WallpaperColorsTab.qml:137, Modules/Settings/WallpaperColorsTab.qml:166, Modules/Settings/NotificationRuleEditorDialog.qml:109, Modules/Settings/GreeterTab.qml:37, Modules/Settings/GreeterTab.qml:49, Modules/Settings/GreeterTab.qml:167, Modules/Settings/PrinterTab.qml:177, Modules/Settings/PrinterTab.qml:692, Modules/Settings/NetworkConnectionsTab.qml:162, Modules/Settings/DisplayConfigTab.qml:228, Modules/Settings/DisplayConfigTab.qml:250, Modules/Settings/DisplayConfigTab.qml:298, Modules/Markup/MarkupOverlay.qml:496, Modules/SystemUpdate/SystemUpdatePanel.qml:415, Modules/ControlCenter/BuiltinPlugins/CupsWidget.qml:142, Modules/ControlCenter/Details/VpnProfileDelegate.qml:94, Modules/ControlCenter/Details/VpnProfileDelegate.qml:95, Modules/Settings/BarWidgetOptions/ClockOptions.qml:280, Modules/Settings/Widgets/SettingsShortcutDialog.qml:112, Modules/Settings/Widgets/SettingsPositionDialog.qml:81, Modules/Settings/Widgets/ThemePackManager.qml:83, Modules/Settings/Widgets/ThemePackManager.qml:95, Modules/Settings/Widgets/SettingsRenameDialog.qml:79, Modules/DDash/Overview/CalendarOverviewCard.qml:995, Modules/DDash/Overview/CalendarEventEditor.qml:251, Modals/Common/ConfirmModal.qml:14, Modals/Common/ConfirmModal.qml:32, Modals/Common/ConfirmDialogOverlay.qml:13, Modals/Common/ConfirmDialogOverlay.qml:36, Modals/Common/InputModal.qml:17, Modals/Common/InputModal.qml:28, Modals/Common/InputModal.qml:41, Modals/DLauncherV2/AppEditView.qml:320, Modals/Clipboard/ClipboardEditor.qml:290",
+    "reference": "DMSShell.qml:357, DMSShell.qml:381, Modals/BluetoothPairingModal.qml:269, Modals/WorkspaceRenameModal.qml:90, Modals/GlobalShortcutsModal.qml:138, Modals/PolkitAuthContent.qml:173, Modals/WifiPasswordModal.qml:87, Modules/ProfileCaptureBar.qml:74, Modules/ProcessList/ProcessActionDialog.qml:77, Modules/Settings/WindowRuleEditorDialog.qml:858, Modules/Settings/WeatherSettingsTab.qml:248, Modules/Settings/DockHubHeader.qml:121, Modules/Settings/BarHubHeader.qml:177, Modules/Settings/KeybindEditorDialog.qml:716, Modules/Settings/NetworkWifiConnectTab.qml:74, Modules/Settings/PluginUpdatesDialog.qml:156, Modules/Settings/NetworkHotspotTab.qml:365, Modules/Settings/NetworkTailscaleAddTab.qml:71, Modules/Settings/SoftwareUpdatesTab.qml:204, Modules/Settings/PluginBrowser.qml:799, Modules/Settings/PluginBrowser.qml:883, Modules/Settings/Fcitx5Tab.qml:229, Modules/Settings/WallpaperFoldersTab.qml:232, Modules/Settings/ThemeBrowser.qml:244, Modules/Settings/WallpaperColorsTab.qml:137, Modules/Settings/NotificationRuleEditorDialog.qml:109, Modules/Settings/GreeterTab.qml:37, Modules/Settings/GreeterTab.qml:49, Modules/Settings/GreeterTab.qml:167, Modules/Settings/PrinterTab.qml:177, Modules/Settings/PrinterTab.qml:692, Modules/Settings/NetworkConnectionsTab.qml:162, Modules/Settings/DisplayConfigTab.qml:228, Modules/Settings/DisplayConfigTab.qml:250, Modules/Settings/DisplayConfigTab.qml:298, Modules/Markup/MarkupOverlay.qml:600, Modules/SystemUpdate/SystemUpdatePanel.qml:415, Modules/ControlCenter/BuiltinPlugins/CupsWidget.qml:142, Modules/ControlCenter/Details/VpnProfileDelegate.qml:94, Modules/ControlCenter/Details/VpnProfileDelegate.qml:95, Modules/Settings/BarWidgetOptions/ClockOptions.qml:280, Modules/Settings/Widgets/SettingsShortcutDialog.qml:112, Modules/Settings/Widgets/SettingsPositionDialog.qml:81, Modules/Settings/Widgets/ThemePackManager.qml:83, Modules/Settings/Widgets/ThemePackManager.qml:95, Modules/Settings/Widgets/SettingsRenameDialog.qml:79, Modules/DDash/Overview/CalendarOverviewCard.qml:995, Modules/DDash/Overview/CalendarEventEditor.qml:251, Modals/Common/ConfirmModal.qml:14, Modals/Common/ConfirmModal.qml:32, Modals/Common/ConfirmDialogOverlay.qml:13, Modals/Common/ConfirmDialogOverlay.qml:36, Modals/Common/InputModal.qml:17, Modals/Common/InputModal.qml:28, Modals/Common/InputModal.qml:41, Modals/DLauncherV2/AppEditView.qml:320, Modals/Clipboard/ClipboardEditor.qml:290",
     "comment": "cancel a pending VPN connection | cancel hotspot editing action | screenshot draw, closes without capturing",
     "tags": [
       "settings",
@@ -5390,7 +5390,7 @@
   {
     "term": "Cards",
     "context": "Cards",
-    "reference": "Modules/DDash/WeatherTab.qml:50, Modules/Settings/WallpaperColorsTab.qml:554, Modules/Settings/BarWidgetOptions/WorkspaceSwitcherOptions.qml:30, Modules/Settings/Widgets/IslandAppearanceCard.qml:19",
+    "reference": "Modules/DDash/WeatherTab.qml:50, Modules/Settings/WallpaperColorsTab.qml:525, Modules/Settings/BarWidgetOptions/WorkspaceSwitcherOptions.qml:30, Modules/Settings/Widgets/IslandAppearanceCard.qml:19",
     "comment": "noun, weather forecast display option | workspace indicator style",
     "tags": [
       "settings",
@@ -5893,7 +5893,7 @@
   {
     "term": "Chip",
     "context": "Chip",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:581, Modules/Settings/Widgets/IslandAppearanceCard.qml:20",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:552, Modules/Settings/Widgets/IslandAppearanceCard.qml:20",
     "comment": "surface role",
     "tags": [
       "settings"
@@ -5975,7 +5975,7 @@
   {
     "term": "Choose wallpaper folder",
     "context": "Choose wallpaper folder",
-    "reference": "Modules/DDash/WallpaperTab.qml:950, Modules/DDash/WallpaperTab.qml:1050, Modules/Settings/WallpaperCyclingTab.qml:296, Modules/Settings/WallpaperFoldersTab.qml:1041",
+    "reference": "Modules/DDash/WallpaperTab.qml:950, Modules/DDash/WallpaperTab.qml:1050, Modules/Settings/WallpaperCyclingTab.qml:296, Modules/Settings/WallpaperFoldersTab.qml:1039",
     "comment": "wallpaper folder file browser title",
     "tags": [
       "settings",
@@ -6030,7 +6030,7 @@
   {
     "term": "Circle",
     "context": "Circle",
-    "reference": "Modules/DDash/DashRegistry.qml:147, Modules/Settings/ThemeIconsTab.qml:23, Modules/Settings/DockAppearanceTab.qml:165, Modules/ControlCenter/Components/WidgetConfigOverlay.qml:41, Modules/ControlCenter/Components/WidgetConfigOverlay.qml:182, Modules/Settings/BarWidgetOptions/MusicOptions.qml:98, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:143, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:191, Modules/Settings/Widgets/IslandHomeCard.qml:115",
+    "reference": "Modules/DDash/DashRegistry.qml:147, Modules/Settings/ThemeIconsTab.qml:23, Modules/Settings/DockAppearanceTab.qml:210, Modules/ControlCenter/Components/WidgetConfigOverlay.qml:41, Modules/ControlCenter/Components/WidgetConfigOverlay.qml:182, Modules/Settings/BarWidgetOptions/MusicOptions.qml:98, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:143, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:191, Modules/Settings/Widgets/IslandHomeCard.qml:115",
     "comment": "battery settings: popout power profile style option | dock indicator style option | icon shape | island settings: circular battery meter style",
     "tags": [
       "settings",
@@ -6599,7 +6599,7 @@
   {
     "term": "Color",
     "context": "Color",
-    "reference": "Modules/DDash/DashRegistry.qml:356, Modules/Settings/DBarAppearanceTab.qml:307, Modules/Settings/DBarAppearanceTab.qml:783, Modules/Settings/LauncherTab.qml:311, Modules/Settings/ThemeSurfacesTab.qml:402, Modules/Settings/ThemeIconsTab.qml:36, Modules/Settings/ThemeIconsTab.qml:320, Modules/Settings/DockAppearanceTab.qml:244, Modules/Settings/ShadowsTab.qml:63, Modules/Settings/ShadowsTab.qml:357, Modules/Settings/ShadowsTab.qml:358, Modules/ControlCenter/Components/WidgetConfigOverlay.qml:200, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:50, Modules/Settings/Widgets/IslandHomeCard.qml:146, Modules/Settings/Widgets/SettingsColorPicker.qml:20",
+    "reference": "Modules/DDash/DashRegistry.qml:356, Modules/Settings/DBarAppearanceTab.qml:307, Modules/Settings/DBarAppearanceTab.qml:783, Modules/Settings/LauncherTab.qml:311, Modules/Settings/ThemeSurfacesTab.qml:402, Modules/Settings/ThemeIconsTab.qml:35, Modules/Settings/ThemeIconsTab.qml:311, Modules/Settings/DockAppearanceTab.qml:270, Modules/Settings/ShadowsTab.qml:63, Modules/Settings/ShadowsTab.qml:357, Modules/Settings/ShadowsTab.qml:358, Modules/ControlCenter/Components/WidgetConfigOverlay.qml:200, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:50, Modules/Settings/Widgets/IslandHomeCard.qml:146, Modules/Settings/Widgets/SettingsColorPicker.qml:20",
     "comment": "Dux Icons app icon style option, each app keeps its own colors | Dux Icons files and folders option, colored folders and a color for each file type, like Papirus | battery bar widget: how the battery is colored | noun, settings label for choosing a border, shadow or frame color",
     "tags": [
       "settings",
@@ -6728,7 +6728,7 @@
   {
     "term": "Colorize active",
     "context": "Colorize active",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:176, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:286",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:221, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:286",
     "comment": "",
     "tags": [
       "settings"
@@ -7510,7 +7510,7 @@
   {
     "term": "Copy",
     "context": "Copy",
-    "reference": "Modals/QRGeneratorModal.qml:252, Modules/Toast.qml:286, Modules/ProcessList/DriveCard.qml:306, Modules/Settings/NetworkTailscaleTab.qml:149, Modules/Settings/NetworkTailscaleTab.qml:159, Modules/Settings/NetworkTailscaleTab.qml:203, Modules/Settings/NetworkTailscaleTab.qml:204, Modules/Settings/DesktopWidgetTab.qml:166, Modules/Settings/ClipboardTab.qml:156, Modules/Markup/MarkupOverlay.qml:450, Modules/ColorPicker/ColorPickerContent.qml:251, Modules/ColorPicker/ColorPickerContent.qml:325, Modules/ColorPicker/ColorPickerContent.qml:338, Modules/Notifications/NotificationActions.qml:38, Modules/Notepad/NotepadTextEditor.qml:1143, Modules/ControlCenter/BuiltinPlugins/TailscaleWidget.qml:246, Modules/ControlCenter/BuiltinPlugins/TailscaleWidget.qml:275, Modals/DLauncherV2/Controller.qml:2205, Modals/Clipboard/ClipboardEntry.qml:142, Modals/Clipboard/ClipboardKeyboardHints.qml:41, Modals/Clipboard/ClipboardContextMenu.qml:25",
+    "reference": "Modals/QRGeneratorModal.qml:252, Modules/Toast.qml:286, Modules/ProcessList/DriveCard.qml:306, Modules/Settings/NetworkTailscaleTab.qml:149, Modules/Settings/NetworkTailscaleTab.qml:159, Modules/Settings/NetworkTailscaleTab.qml:203, Modules/Settings/NetworkTailscaleTab.qml:204, Modules/Settings/DesktopWidgetTab.qml:166, Modules/Settings/ClipboardTab.qml:156, Modules/Markup/MarkupOverlay.qml:554, Modules/ColorPicker/ColorPickerContent.qml:251, Modules/ColorPicker/ColorPickerContent.qml:325, Modules/ColorPicker/ColorPickerContent.qml:338, Modules/Notifications/NotificationActions.qml:38, Modules/Notepad/NotepadTextEditor.qml:1143, Modules/ControlCenter/BuiltinPlugins/TailscaleWidget.qml:246, Modules/ControlCenter/BuiltinPlugins/TailscaleWidget.qml:275, Modals/DLauncherV2/Controller.qml:2205, Modals/Clipboard/ClipboardEntry.qml:142, Modals/Clipboard/ClipboardKeyboardHints.qml:41, Modals/Clipboard/ClipboardContextMenu.qml:25",
     "comment": "Copy to clipboard | screenshot markup, copies the annotated image to the clipboard",
     "tags": [
       "settings",
@@ -7692,7 +7692,7 @@
   {
     "term": "Cosine",
     "context": "Cosine",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:116, Modules/Settings/DockAppearanceTab.qml:123, Modules/Settings/DockAppearanceTab.qml:125",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:161, Modules/Settings/DockAppearanceTab.qml:168, Modules/Settings/DockAppearanceTab.qml:170",
     "comment": "magnification animation profile",
     "tags": [
       "settings"
@@ -7765,7 +7765,7 @@
   {
     "term": "Create",
     "context": "Create",
-    "reference": "Modules/Settings/ProfileEditTab.qml:367, Modules/Settings/WallpaperFoldersTab.qml:451, Modules/Settings/WallpaperColorsTab.qml:313, Modules/Settings/DisplayConfigTab.qml:218",
+    "reference": "Modules/Settings/ProfileEditTab.qml:367, Modules/Settings/WallpaperFoldersTab.qml:451, Modules/Settings/WallpaperColorsTab.qml:284, Modules/Settings/DisplayConfigTab.qml:218",
     "comment": "",
     "tags": [
       "settings"
@@ -8048,7 +8048,7 @@
   {
     "term": "Curve",
     "context": "Curve",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:676",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:647",
     "comment": "noun, text renderer option, qt curve rendering",
     "tags": [
       "settings"
@@ -8066,7 +8066,7 @@
   {
     "term": "Custom",
     "context": "Custom",
-    "reference": "Modules/Settings/WellbeingBreaksTab.qml:54, Modules/Settings/DBarAppearanceTab.qml:449, Modules/Settings/DBarAppearanceTab.qml:857, Modules/Settings/DBarAppearanceTab.qml:884, Modules/Settings/ThemeColorsTab.qml:90, Modules/Settings/ThemeColorsTab.qml:881, Modules/Settings/KeybindEditorDialog.qml:71, Modules/Settings/DDotTab.qml:79, Modules/Settings/DDotTab.qml:106, Modules/Settings/DDotTab.qml:136, Modules/Settings/ThemeSurfacesTab.qml:152, Modules/Settings/ThemeSurfacesTab.qml:158, Modules/Settings/ThemeSurfacesTab.qml:169, Modules/Settings/ThemeSurfacesTab.qml:185, Modules/Settings/SoftwareUpdatesTab.qml:54, Modules/Settings/WallpaperFoldersTab.qml:369, Modules/Settings/WallpaperFoldersTab.qml:826, Modules/Settings/LockScreenTab.qml:42, Modules/Settings/WorkspaceAppearanceCard.qml:34, Modules/Settings/CompositorLayoutTab.qml:101, Modules/Settings/CompositorLayoutTab.qml:388, Modules/Settings/CompositorLayoutTab.qml:880, Modules/Settings/ShadowsTab.qml:64, Modules/Settings/ShadowsTab.qml:70, Modules/Settings/ShadowsTab.qml:81, Modules/Settings/ShadowsTab.qml:97, Modules/Settings/ShadowsTab.qml:380, Modules/Settings/DateTimeTab.qml:153, Modules/Settings/DateTimeTab.qml:192, Modules/Settings/DateTimeTab.qml:205, Modules/Settings/DateTimeTab.qml:232, Modules/Settings/DateTimeTab.qml:271, Modules/Settings/DateTimeTab.qml:284, Modules/Settings/BarWidgetOptions/LauncherButtonOptions.qml:45, Modules/Settings/BarWidgetOptions/LauncherButtonOptions.qml:57, Modules/Settings/BarWidgetOptions/LauncherButtonOptions.qml:86, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:146, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:158, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:187, Modules/Settings/DisplayConfig/OutputCard.qml:109, Modules/Settings/Widgets/SurfaceColorRow.qml:37, Modules/Settings/Widgets/SettingsWallpaperThumb.qml:196, Modules/Settings/Widgets/DeviceAliasRow.qml:25, Modules/Settings/Widgets/SettingsColorPicker.qml:47, Modules/Settings/Widgets/WidgetBackgroundRow.qml:35",
+    "reference": "Modules/Settings/WellbeingBreaksTab.qml:54, Modules/Settings/DBarAppearanceTab.qml:449, Modules/Settings/DBarAppearanceTab.qml:857, Modules/Settings/DBarAppearanceTab.qml:884, Modules/Settings/ThemeColorsTab.qml:90, Modules/Settings/ThemeColorsTab.qml:881, Modules/Settings/KeybindEditorDialog.qml:71, Modules/Settings/DDotTab.qml:79, Modules/Settings/DDotTab.qml:106, Modules/Settings/DDotTab.qml:136, Modules/Settings/ThemeSurfacesTab.qml:152, Modules/Settings/ThemeSurfacesTab.qml:158, Modules/Settings/ThemeSurfacesTab.qml:169, Modules/Settings/ThemeSurfacesTab.qml:185, Modules/Settings/SoftwareUpdatesTab.qml:54, Modules/Settings/WallpaperFoldersTab.qml:369, Modules/Settings/WallpaperFoldersTab.qml:824, Modules/Settings/LockScreenTab.qml:42, Modules/Settings/WorkspaceAppearanceCard.qml:34, Modules/Settings/CompositorLayoutTab.qml:101, Modules/Settings/CompositorLayoutTab.qml:388, Modules/Settings/CompositorLayoutTab.qml:880, Modules/Settings/ShadowsTab.qml:64, Modules/Settings/ShadowsTab.qml:70, Modules/Settings/ShadowsTab.qml:81, Modules/Settings/ShadowsTab.qml:97, Modules/Settings/ShadowsTab.qml:380, Modules/Settings/DateTimeTab.qml:153, Modules/Settings/DateTimeTab.qml:192, Modules/Settings/DateTimeTab.qml:205, Modules/Settings/DateTimeTab.qml:232, Modules/Settings/DateTimeTab.qml:271, Modules/Settings/DateTimeTab.qml:284, Modules/Settings/BarWidgetOptions/LauncherButtonOptions.qml:45, Modules/Settings/BarWidgetOptions/LauncherButtonOptions.qml:57, Modules/Settings/BarWidgetOptions/LauncherButtonOptions.qml:86, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:146, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:158, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:187, Modules/Settings/DisplayConfig/OutputCard.qml:109, Modules/Settings/Widgets/SurfaceColorRow.qml:37, Modules/Settings/Widgets/SettingsWallpaperThumb.qml:184, Modules/Settings/Widgets/DeviceAliasRow.qml:25, Modules/Settings/Widgets/SettingsColorPicker.qml:47, Modules/Settings/Widgets/WidgetBackgroundRow.qml:35",
     "comment": "bar length option, the bar spans a percentage of the edge | custom PAM authentication source option | date format option | dropdown option that opens a custom value input | shadow color option | surface border color | surface color option | theme category option | wallpaper source tab, the user's own wallpaper images and folders | widget background color option | workspace color option",
     "tags": [
       "settings"
@@ -8364,7 +8364,7 @@
   {
     "term": "DMS server is outdated (API v%1, expected v%2)",
     "context": "DMS server is outdated (API v%1, expected v%2)",
-    "reference": "Services/DMSService.qml:297, Modules/Settings/WallpaperFoldersTab.qml:480",
+    "reference": "Services/DMSService.qml:297, Modules/Settings/WallpaperFoldersTab.qml:478",
     "comment": "error toast, %1 is current api version, %2 is required version",
     "tags": [
       "settings",
@@ -8392,7 +8392,7 @@
   {
     "term": "DMS stops drawing wallpapers on every display",
     "context": "DMS stops drawing wallpapers on every display",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:472",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:443",
     "comment": "use external wallpaper manager toggle description",
     "tags": [
       "settings"
@@ -8492,7 +8492,7 @@
   {
     "term": "Dark",
     "context": "Dark",
-    "reference": "Modules/ProcessList/SystemView.qml:89, Modules/Settings/WallpaperFoldersTab.qml:311, Modules/Settings/WallpaperFoldersTab.qml:638, Modules/Settings/ThemeIconsTab.qml:51, Modules/ControlCenter/Widgets/DarkModeTile.qml:24",
+    "reference": "Modules/ProcessList/SystemView.qml:89, Modules/Settings/WallpaperFoldersTab.qml:311, Modules/Settings/WallpaperFoldersTab.qml:636, Modules/Settings/ThemeIconsTab.qml:50, Modules/ControlCenter/Widgets/DarkModeTile.qml:24",
     "comment": "adjective, dark color mode, opposite of light | wallpaper folder used in dark mode",
     "tags": [
       "settings",
@@ -8502,7 +8502,7 @@
   {
     "term": "Dark mode",
     "context": "Dark mode",
-    "reference": "Common/SettingsTabs.qml:34, Services/ConfigProfileService.qml:53, Modules/Settings/ThemeScheduleTab.qml:69, Modules/Settings/WallpaperColorsTab.qml:333, Modules/ControlCenter/Models/WidgetModel.qml:311, Modules/ControlCenter/Widgets/DarkModeTile.qml:12",
+    "reference": "Common/SettingsTabs.qml:34, Services/ConfigProfileService.qml:53, Modules/Settings/ThemeScheduleTab.qml:69, Modules/Settings/WallpaperColorsTab.qml:304, Modules/ControlCenter/Models/WidgetModel.qml:311, Modules/ControlCenter/Widgets/DarkModeTile.qml:12",
     "comment": "",
     "tags": [
       "settings",
@@ -8767,7 +8767,7 @@
   {
     "term": "Default",
     "context": "Default",
-    "reference": "Common/Theme.qml:1237, Services/ConfigProfileService.qml:475, Modules/DDash/DashRegistry.qml:281, Modules/Settings/WindowRuleEditorDialog.qml:66, Modules/Settings/WindowRuleEditorDialog.qml:70, Modules/Settings/WindowRuleEditorDialog.qml:320, Modules/Settings/WindowRuleEditorDialog.qml:747, Modules/Settings/DBarAppearanceTab.qml:166, Modules/Settings/DBarAppearanceTab.qml:845, Modules/Settings/ThemeColorsTab.qml:59, Modules/Settings/ProfileInspectTab.qml:54, Modules/Settings/MouseTouchpadTab.qml:133, Modules/Settings/MouseTouchpadTab.qml:157, Modules/Settings/MouseTouchpadTab.qml:265, Modules/Settings/MouseTouchpadTab.qml:289, Modules/Settings/MouseTouchpadTab.qml:307, Modules/Settings/MouseTouchpadTab.qml:369, Modules/Settings/MouseTouchpadTab.qml:371, Modules/Settings/DDotTab.qml:127, Modules/Settings/DDotTab.qml:267, Modules/Settings/Fcitx5Tab.qml:274, Modules/Settings/NotificationRulesTab.qml:64, Modules/Settings/NotificationRulesTab.qml:87, Modules/Settings/NetworkFirewallTab.qml:86, Modules/Settings/WallpaperFoldersTab.qml:872, Modules/Settings/WallpaperColorsTab.qml:710, Modules/Settings/WorkspaceAppearanceCard.qml:46, Modules/Settings/CompositorLayoutTab.qml:534, Modules/ControlCenter/Components/WidgetConfigOverlay.qml:264, Modules/Settings/DesktopWidgetSettings/ClockSettings.qml:39, Modules/Settings/NetworkConnection/ConnectionWireGuardSection.qml:343, Modules/Settings/NetworkConnection/ConnectionEthernetSection.qml:41, Modules/Settings/NetworkConnection/ConnectionGeneralSection.qml:74, Modules/Settings/NetworkConnection/ConnectionGeneralSection.qml:228, Modules/Settings/NetworkConnection/ConnectionGeneralSection.qml:231, Modules/Settings/NetworkConnection/ConnectionIpSection.qml:71, Modules/Settings/NetworkConnection/ConnectionIpSection.qml:83, Modules/Settings/NetworkConnection/ConnectionClonedMacRows.qml:34, Modules/Settings/NetworkConnection/ConnectionWifiSection.qml:60, Modules/Settings/BarWidgetOptions/ClockOptions.qml:167, Modules/Settings/BarWidgetOptions/LauncherButtonOptions.qml:77, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:178, Modules/Settings/DisplayConfig/OutputCard.qml:314, Modules/Settings/DisplayConfig/HyprlandOutputSettings.qml:125, Modules/Settings/DisplayConfig/DisplayConfigState.qml:1551, Modules/Settings/DisplayConfig/NiriOutputSettings.qml:64, Modules/Settings/DisplayConfig/NiriOutputSettings.qml:66, Modules/Settings/Widgets/SurfaceColorRow.qml:10, Modules/Settings/Widgets/IslandAppearanceCard.qml:17, Modules/Settings/Widgets/SettingsColorPicker.qml:31, Modules/Settings/Widgets/WidgetTextStyleRow.qml:8, Modules/Settings/Widgets/WidgetBackgroundRow.qml:10",
+    "reference": "Common/Theme.qml:1237, Services/ConfigProfileService.qml:475, Modules/DDash/DashRegistry.qml:281, Modules/Settings/WindowRuleEditorDialog.qml:66, Modules/Settings/WindowRuleEditorDialog.qml:70, Modules/Settings/WindowRuleEditorDialog.qml:320, Modules/Settings/WindowRuleEditorDialog.qml:747, Modules/Settings/DBarAppearanceTab.qml:166, Modules/Settings/DBarAppearanceTab.qml:845, Modules/Settings/ThemeColorsTab.qml:59, Modules/Settings/ProfileInspectTab.qml:54, Modules/Settings/MouseTouchpadTab.qml:133, Modules/Settings/MouseTouchpadTab.qml:157, Modules/Settings/MouseTouchpadTab.qml:265, Modules/Settings/MouseTouchpadTab.qml:289, Modules/Settings/MouseTouchpadTab.qml:307, Modules/Settings/MouseTouchpadTab.qml:369, Modules/Settings/MouseTouchpadTab.qml:371, Modules/Settings/DDotTab.qml:127, Modules/Settings/DDotTab.qml:267, Modules/Settings/Fcitx5Tab.qml:274, Modules/Settings/NotificationRulesTab.qml:64, Modules/Settings/NotificationRulesTab.qml:87, Modules/Settings/NetworkFirewallTab.qml:86, Modules/Settings/WallpaperFoldersTab.qml:870, Modules/Settings/WallpaperColorsTab.qml:681, Modules/Settings/WorkspaceAppearanceCard.qml:46, Modules/Settings/CompositorLayoutTab.qml:534, Modules/ControlCenter/Components/WidgetConfigOverlay.qml:264, Modules/Settings/DesktopWidgetSettings/ClockSettings.qml:39, Modules/Settings/NetworkConnection/ConnectionWireGuardSection.qml:343, Modules/Settings/NetworkConnection/ConnectionEthernetSection.qml:41, Modules/Settings/NetworkConnection/ConnectionGeneralSection.qml:74, Modules/Settings/NetworkConnection/ConnectionGeneralSection.qml:228, Modules/Settings/NetworkConnection/ConnectionGeneralSection.qml:231, Modules/Settings/NetworkConnection/ConnectionIpSection.qml:71, Modules/Settings/NetworkConnection/ConnectionIpSection.qml:83, Modules/Settings/NetworkConnection/ConnectionClonedMacRows.qml:34, Modules/Settings/NetworkConnection/ConnectionWifiSection.qml:60, Modules/Settings/BarWidgetOptions/ClockOptions.qml:167, Modules/Settings/BarWidgetOptions/LauncherButtonOptions.qml:77, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:178, Modules/Settings/DisplayConfig/OutputCard.qml:314, Modules/Settings/DisplayConfig/HyprlandOutputSettings.qml:125, Modules/Settings/DisplayConfig/DisplayConfigState.qml:1551, Modules/Settings/DisplayConfig/NiriOutputSettings.qml:64, Modules/Settings/DisplayConfig/NiriOutputSettings.qml:66, Modules/Settings/Widgets/SurfaceColorRow.qml:10, Modules/Settings/Widgets/IslandAppearanceCard.qml:17, Modules/Settings/Widgets/SettingsColorPicker.qml:31, Modules/Settings/Widgets/WidgetTextStyleRow.qml:8, Modules/Settings/Widgets/WidgetBackgroundRow.qml:10",
     "comment": "Default | island settings: default surface tone | name of the first config profile | notification rule action option | notification rule urgency option | surface color option | widget background color option | widget style option | workspace color option",
     "tags": [
       "settings",
@@ -8876,7 +8876,7 @@
   {
     "term": "Delete",
     "context": "Delete",
-    "reference": "Modals/MuxModal.qml:456, Modules/Settings/Fcitx5StructItemRow.qml:67, Modules/Settings/ProfileDeleteConfirm.qml:15, Modules/Settings/NetworkVpnTab.qml:108, Modules/Settings/UsersTab.qml:167, Modules/Settings/KeybindRow.qml:92, Modules/Settings/ClipboardTab.qml:156, Modules/Settings/ProfileGrid.qml:154, Modules/Settings/WallpaperFoldersTab.qml:229, Modules/Settings/WallpaperFoldersTab.qml:231, Modules/Settings/WallpaperColorsTab.qml:163, Modules/Settings/WallpaperColorsTab.qml:165, Modules/Settings/PrinterTab.qml:515, Modules/Settings/PrinterTab.qml:520, Modules/Settings/PrinterTab.qml:740, Modules/Settings/PrinterTab.qml:745, Modules/Settings/DisplayConfigTab.qml:241, Modules/Settings/DesktopWidgetsTab.qml:173, Modules/Notepad/NotepadTextEditor.qml:1157, Modules/ControlCenter/Details/VpnDetailContent.qml:63, Modules/ControlCenter/Details/VpnProfileDelegate.qml:131, Modules/Settings/DisplayConfig/OutputCard.qml:71, Modules/Settings/Widgets/SettingsSwatchGrid.qml:165, Modules/Settings/Widgets/SettingsDeleteButton.qml:14, Modules/Settings/Widgets/MaterialWallpaperPresets.qml:140, Modules/Settings/Widgets/SettingsKeyList.qml:62, Modules/DDash/Overview/CalendarEventDetail.qml:199, Modules/DDash/Overview/CalendarOverviewCard.qml:995, Modals/Clipboard/ClipboardEntry.qml:200, Modals/Clipboard/ClipboardKeyboardHints.qml:58, Modals/Clipboard/ClipboardContextMenu.qml:52",
+    "reference": "Modals/MuxModal.qml:456, Modules/Settings/Fcitx5StructItemRow.qml:67, Modules/Settings/ProfileDeleteConfirm.qml:15, Modules/Settings/NetworkVpnTab.qml:108, Modules/Settings/UsersTab.qml:167, Modules/Settings/KeybindRow.qml:92, Modules/Settings/ClipboardTab.qml:156, Modules/Settings/ProfileGrid.qml:154, Modules/Settings/WallpaperFoldersTab.qml:229, Modules/Settings/WallpaperFoldersTab.qml:231, Modules/Settings/PrinterTab.qml:515, Modules/Settings/PrinterTab.qml:520, Modules/Settings/PrinterTab.qml:740, Modules/Settings/PrinterTab.qml:745, Modules/Settings/DisplayConfigTab.qml:241, Modules/Settings/DesktopWidgetsTab.qml:173, Modules/Notepad/NotepadTextEditor.qml:1157, Modules/ControlCenter/Details/VpnDetailContent.qml:63, Modules/ControlCenter/Details/VpnProfileDelegate.qml:131, Modules/Settings/DisplayConfig/OutputCard.qml:71, Modules/Settings/Widgets/SettingsSwatchGrid.qml:165, Modules/Settings/Widgets/SettingsDeleteButton.qml:14, Modules/Settings/Widgets/MaterialWallpaperPresets.qml:118, Modules/Settings/Widgets/SettingsKeyList.qml:62, Modules/DDash/Overview/CalendarEventDetail.qml:199, Modules/DDash/Overview/CalendarOverviewCard.qml:995, Modals/Clipboard/ClipboardEntry.qml:200, Modals/Clipboard/ClipboardKeyboardHints.qml:58, Modals/Clipboard/ClipboardContextMenu.qml:52",
     "comment": "verb, delete button and confirm action",
     "tags": [
       "settings",
@@ -8987,7 +8987,7 @@
   {
     "term": "Delete wallpaper '%1'?",
     "context": "Delete wallpaper '%1'?",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:230, Modules/Settings/WallpaperColorsTab.qml:164",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:230",
     "comment": "material wallpaper delete confirmation",
     "tags": [
       "settings"
@@ -9071,7 +9071,7 @@
   {
     "term": "Desktop",
     "context": "Desktop",
-    "reference": "Modules/ProcessList/SystemView.qml:207, Modules/Settings/PluginBrowser.qml:93, Modules/Settings/WallpaperFoldersTab.qml:319, Modules/Settings/Widgets/SettingsWallpaperHero.qml:208",
+    "reference": "Modules/ProcessList/SystemView.qml:207, Modules/Settings/PluginBrowser.qml:93, Modules/Settings/WallpaperFoldersTab.qml:319, Modules/Settings/Widgets/SettingsWallpaperHero.qml:206",
     "comment": "plugin browser type filter chip, desktop widget plugins | system info section: compositor, themes, fonts",
     "tags": [
       "settings",
@@ -9641,7 +9641,7 @@
   {
     "term": "Display",
     "context": "Display",
-    "reference": "Common/Theme.qml:1241, Modules/ProcessList/SystemView.qml:161, Modules/ProcessList/SystemView.qml:176, Modules/Settings/WeatherSettingsTab.qml:212, Modules/Settings/WindowRulesTab.qml:150, Modules/Settings/WallpaperCyclingTab.qml:150, Modules/Settings/WallpaperFoldersTab.qml:418, Modules/Settings/WallpaperColorsTab.qml:182, Modules/ControlCenter/BuiltinPlugins/DisplayProfilesWidget.qml:40, Modules/ControlCenter/Widgets/CcWidgetCategories.qml:18",
+    "reference": "Common/Theme.qml:1241, Modules/ProcessList/SystemView.qml:161, Modules/ProcessList/SystemView.qml:176, Modules/Settings/WeatherSettingsTab.qml:212, Modules/Settings/WindowRulesTab.qml:150, Modules/Settings/WallpaperCyclingTab.qml:150, Modules/Settings/WallpaperFoldersTab.qml:418, Modules/Settings/WallpaperColorsTab.qml:171, Modules/ControlCenter/BuiltinPlugins/DisplayProfilesWidget.qml:40, Modules/ControlCenter/Widgets/CcWidgetCategories.qml:18",
     "comment": "Display font role option",
     "tags": [
       "settings",
@@ -9696,7 +9696,7 @@
   {
     "term": "Display assignment conflict",
     "context": "Display assignment conflict",
-    "reference": "Modules/Settings/Widgets/DockSelectionState.qml:170, Modules/Settings/Widgets/DockSelectionState.qml:195",
+    "reference": "Modules/Settings/Widgets/DockSelectionState.qml:176, Modules/Settings/Widgets/DockSelectionState.qml:201",
     "comment": "",
     "tags": [
       "settings"
@@ -9878,7 +9878,7 @@
   {
     "term": "Dock",
     "context": "Dock",
-    "reference": "Common/SettingsData.qml:2900, Common/SettingsTabs.qml:239, Services/ConfigProfileService.qml:59, Modules/Notepad/NotepadTextEditor.qml:932, Modals/Greeter/GreeterCompletePage.qml:471",
+    "reference": "Common/SettingsData.qml:2907, Common/SettingsTabs.qml:239, Services/ConfigProfileService.qml:59, Modules/Notepad/NotepadTextEditor.qml:932, Modals/Greeter/GreeterCompletePage.qml:471",
     "comment": "greeter settings link",
     "tags": [
       "shell"
@@ -9887,7 +9887,7 @@
   {
     "term": "Dock %1",
     "context": "Dock %1",
-    "reference": "Common/SettingsData.qml:2903",
+    "reference": "Common/SettingsData.qml:2910",
     "comment": "generated dock name, %1 is a number",
     "tags": [
       "shell"
@@ -9896,7 +9896,7 @@
   {
     "term": "Dock margin, opacity, and border",
     "context": "Dock margin, opacity, and border",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:284",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:310",
     "comment": "",
     "tags": [
       "settings"
@@ -9905,7 +9905,7 @@
   {
     "term": "Dock moved to %1",
     "context": "Dock moved to %1",
-    "reference": "Modules/Settings/Widgets/DockSelectionState.qml:199",
+    "reference": "Modules/Settings/Widgets/DockSelectionState.qml:205",
     "comment": "dock settings toast, %1 is the screen edge name",
     "tags": [
       "settings"
@@ -10032,7 +10032,7 @@
   {
     "term": "Dot",
     "context": "Dot",
-    "reference": "Common/SettingsData.qml:3390, Common/SettingsTabs.qml:193, Modules/Settings/BarHubHeader.qml:228, Modules/Settings/BarWidgetOptions/SystemMonitorOptions.qml:47, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:74",
+    "reference": "Common/SettingsData.qml:3397, Common/SettingsTabs.qml:193, Modules/Settings/BarHubHeader.qml:228, Modules/Settings/BarWidgetOptions/SystemMonitorOptions.qml:47, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:74",
     "comment": "bar layout: free-floating dot that opens island activities | bar system monitor widget separator option | battery bar widget separator: small dot",
     "tags": [
       "settings",
@@ -10441,7 +10441,7 @@
   {
     "term": "Edge Match",
     "context": "Edge Match",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:281",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:275",
     "comment": "Dux Icons tile color option, each tile takes the color of the app icon's own background, and the icon grows to fill it without touching the edge",
     "tags": [
       "settings"
@@ -11035,7 +11035,7 @@
   {
     "term": "Error",
     "context": "Error",
-    "reference": "Services/CompositorService.qml:51, Services/CupsService.qml:720, Modules/ProcessList/DriveCard.qml:120, Modules/Settings/WorkspaceAppearanceCard.qml:47, Modules/Settings/PluginsManageTab.qml:130, Modules/Settings/DockAppearanceTab.qml:197, Modules/SystemUpdate/SystemUpdatePanel.qml:112, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:30, Modules/Settings/DisplayConfig/DisplayConfigState.qml:1573, dms-plugins/DuxForge/DuxForge.qml:48",
+    "reference": "Services/CompositorService.qml:52, Services/CupsService.qml:720, Modules/ProcessList/DriveCard.qml:120, Modules/Settings/WorkspaceAppearanceCard.qml:47, Modules/Settings/PluginsManageTab.qml:130, Modules/Settings/DockAppearanceTab.qml:242, Modules/SystemUpdate/SystemUpdatePanel.qml:112, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:30, Modules/Settings/DisplayConfig/DisplayConfigState.qml:1573, dms-plugins/DuxForge/DuxForge.qml:48",
     "comment": "theme color role | workspace color option",
     "tags": [
       "plugin-duxforge",
@@ -11110,7 +11110,7 @@
   {
     "term": "Every edge of this display is already taken",
     "context": "Every edge of this display is already taken",
-    "reference": "Modules/Settings/DockHubHeader.qml:32, Modules/Settings/Widgets/DockSelectionState.qml:195",
+    "reference": "Modules/Settings/DockHubHeader.qml:32, Modules/Settings/Widgets/DockSelectionState.qml:201",
     "comment": "",
     "tags": [
       "settings"
@@ -11503,7 +11503,7 @@
   {
     "term": "Failed to change display power",
     "context": "Failed to change display power",
-    "reference": "Services/CompositorService.qml:51",
+    "reference": "Services/CompositorService.qml:52",
     "comment": "Error shown when changing monitor power fails",
     "tags": [
       "shell"
@@ -11856,7 +11856,7 @@
   {
     "term": "Failed to parse %1",
     "context": "Failed to parse %1",
-    "reference": "Common/SettingsData.qml:2440, Common/SettingsData.qml:4401, Services/ToastService.qml:188, Services/ConfigProfileService.qml:307",
+    "reference": "Common/SettingsData.qml:2440, Common/SettingsData.qml:4408, Services/ToastService.qml:188, Services/ConfigProfileService.qml:307",
     "comment": "",
     "tags": [
       "shell"
@@ -12073,7 +12073,7 @@
   {
     "term": "Failed to save screenshot",
     "context": "Failed to save screenshot",
-    "reference": "Modules/Markup/MarkupOverlay.qml:52",
+    "reference": "Modules/Markup/MarkupOverlay.qml:90",
     "comment": "error toast, screenshot markup",
     "tags": [
       "shell"
@@ -12471,7 +12471,7 @@
   {
     "term": "Files & folders",
     "context": "Files & folders",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:318",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:310",
     "comment": "Dux Icons setting, how file and folder icons are drawn",
     "tags": [
       "settings"
@@ -12489,7 +12489,7 @@
   {
     "term": "Fill",
     "context": "Fill",
-    "reference": "Modules/Settings/DockWidgetsTab.qml:203, Modules/Settings/WallpaperFoldersTab.qml:763",
+    "reference": "Modules/Settings/DockWidgetsTab.qml:203, Modules/Settings/WallpaperFoldersTab.qml:761",
     "comment": "dock spacer option: take up all free space in the taskbar | wallpaper fill mode",
     "tags": [
       "settings"
@@ -12507,7 +12507,7 @@
   {
     "term": "Fill mode",
     "context": "Fill mode",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:772",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:770",
     "comment": "",
     "tags": [
       "settings"
@@ -12615,7 +12615,7 @@
   {
     "term": "Finish",
     "context": "Finish",
-    "reference": "Modules/Markup/MarkupOverlay.qml:466, Modules/DBar/BarEditor.qml:260, Modules/Dock/DockEditChrome.qml:76, Modules/ControlCenter/Components/CcDockedEditPanel.qml:539, Modules/ControlCenter/Components/CcEditActions.qml:171, Modules/ControlCenter/Widgets/ActionTile.qml:14, Modules/DDash/Overview/DashEditControls.qml:220, Modals/Greeter/GreeterModal.qml:250",
+    "reference": "Modules/Markup/MarkupOverlay.qml:570, Modules/DBar/BarEditor.qml:260, Modules/Dock/DockEditChrome.qml:76, Modules/ControlCenter/Components/CcDockedEditPanel.qml:539, Modules/ControlCenter/Components/CcEditActions.qml:171, Modules/ControlCenter/Widgets/ActionTile.qml:14, Modules/DDash/Overview/DashEditControls.qml:220, Modals/Greeter/GreeterModal.qml:250",
     "comment": "greeter finish button | screenshot draw, captures the selection",
     "tags": [
       "shell"
@@ -12624,7 +12624,7 @@
   {
     "term": "Finish strength",
     "context": "Finish strength",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:224",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:220",
     "comment": "Dux Icons setting, how strong the tile shading and highlight are",
     "tags": [
       "settings"
@@ -12733,7 +12733,7 @@
   {
     "term": "Fit",
     "context": "Fit",
-    "reference": "Modules/Settings/DBarAppearanceTab.qml:453, Modules/Settings/WallpaperFoldersTab.qml:763",
+    "reference": "Modules/Settings/DBarAppearanceTab.qml:453, Modules/Settings/WallpaperFoldersTab.qml:761",
     "comment": "bar length option, the bar spans only its widgets | wallpaper fill mode",
     "tags": [
       "settings"
@@ -12778,7 +12778,7 @@
   {
     "term": "Flat",
     "context": "Flat",
-    "reference": "Modules/Settings/DBarAppearanceTab.qml:693, Modules/Settings/ThemeIconsTab.qml:29",
+    "reference": "Modules/Settings/DBarAppearanceTab.qml:693, Modules/Settings/ThemeIconsTab.qml:28",
     "comment": "Dux Icons tile finish option, plain tiles | adjective, bar widget style option",
     "tags": [
       "settings"
@@ -13139,7 +13139,7 @@
   {
     "term": "Folders",
     "context": "Folders",
-    "reference": "Common/SettingsTabs.qml:53, Modules/Settings/LauncherTab.qml:679, Modules/Settings/WallpaperFoldersTab.qml:589, Modals/DLauncherV2/Controller.qml:1958, Modals/DLauncherV2/Controller.qml:1968, Modals/DLauncherV2/LauncherContent.qml:614, Modals/DLauncherV2/LauncherContent.qml:619, Modals/DLauncherV2/LauncherContent.qml:626",
+    "reference": "Common/SettingsTabs.qml:53, Modules/Settings/LauncherTab.qml:679, Modules/Settings/WallpaperFoldersTab.qml:587, Modals/DLauncherV2/Controller.qml:1958, Modals/DLauncherV2/Controller.qml:1968, Modals/DLauncherV2/LauncherContent.qml:614, Modals/DLauncherV2/LauncherContent.qml:619, Modals/DLauncherV2/LauncherContent.qml:626",
     "comment": "launcher file search section title and filter option | wallpaper folders card title | wallpaper folders settings tab hint",
     "tags": [
       "settings",
@@ -13457,7 +13457,7 @@
   {
     "term": "Frame",
     "context": "Frame",
-    "reference": "Services/ConfigProfileService.qml:58, Modules/Settings/DBarAppearanceTab.qml:45, Modules/Settings/DBarTab.qml:398, Modules/Settings/Widgets/SettingsLayoutPicker.qml:38",
+    "reference": "Services/ConfigProfileService.qml:58, Modules/Settings/DBarAppearanceTab.qml:45, Modules/Settings/DBarTab.qml:398, Modules/Settings/Widgets/SettingsLayoutPicker.qml:39",
     "comment": "noun, bar mode that draws a border around the screen edges",
     "tags": [
       "settings",
@@ -13829,7 +13829,7 @@
   {
     "term": "Gaussian",
     "context": "Gaussian",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:118, Modules/Settings/DockAppearanceTab.qml:123, Modules/Settings/DockAppearanceTab.qml:127",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:163, Modules/Settings/DockAppearanceTab.qml:168, Modules/Settings/DockAppearanceTab.qml:172",
     "comment": "magnification animation profile",
     "tags": [
       "settings"
@@ -13920,7 +13920,7 @@
   {
     "term": "Glass",
     "context": "Glass",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:40",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:39",
     "comment": "Dux Icons app icon style option, every app icon is a frosted glyph on a see-through tinted glass tile",
     "tags": [
       "settings"
@@ -13929,7 +13929,7 @@
   {
     "term": "Glass app tiles keep their own sheen and rim",
     "context": "Glass app tiles keep their own sheen and rim",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:210",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:207",
     "comment": "Dux Icons tile finish description when the Glass app style is picked",
     "tags": [
       "settings"
@@ -14666,7 +14666,7 @@
   {
     "term": "Hide wallpapers that don't fit the display",
     "context": "Hide wallpapers that don't fit the display",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:996",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:994",
     "comment": "wallpaper settings toggle: hide wallpapers whose shape or resolution doesn't suit the display",
     "tags": [
       "settings"
@@ -14738,7 +14738,7 @@
   {
     "term": "High",
     "context": "High",
-    "reference": "Modules/ProcessList/ProcessActions.qml:45, Modules/Settings/ThemeColorsTab.qml:63, Modules/Settings/ThemeAppsTab.qml:172, Modules/Settings/WallpaperColorsTab.qml:710, Modules/DDash/Weather/WeatherMetricCard.qml:72",
+    "reference": "Modules/ProcessList/ProcessActions.qml:45, Modules/Settings/ThemeColorsTab.qml:63, Modules/Settings/ThemeAppsTab.qml:172, Modules/Settings/WallpaperColorsTab.qml:681, Modules/DDash/Weather/WeatherMetricCard.qml:72",
     "comment": "process priority preset | quality level option",
     "tags": [
       "settings",
@@ -14802,7 +14802,7 @@
   {
     "term": "Highlight",
     "context": "Highlight",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:31",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:30",
     "comment": "Dux Icons tile finish option, a thin lit rim just inside each tile edge",
     "tags": [
       "settings"
@@ -14947,7 +14947,7 @@
   {
     "term": "Host",
     "context": "Host",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:527, Modules/Settings/PrinterTab.qml:243, Modules/Settings/Widgets/IslandAppearanceCard.qml:18",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:498, Modules/Settings/PrinterTab.qml:243, Modules/Settings/Widgets/IslandAppearanceCard.qml:18",
     "comment": "Label for printer IP address or hostname input field",
     "tags": [
       "settings"
@@ -15349,7 +15349,7 @@
   {
     "term": "Icon shape",
     "context": "Icon shape",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:182",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:181",
     "comment": "Dux Icons setting, the outline of the tile behind every icon",
     "tags": [
       "settings"
@@ -15358,7 +15358,7 @@
   {
     "term": "Icon size",
     "context": "Icon size",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:30, Modules/Settings/BarWidgetOptions/WorkspaceSwitcherOptions.qml:123, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:319",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:75, Modules/Settings/BarWidgetOptions/WorkspaceSwitcherOptions.qml:123, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:319",
     "comment": "",
     "tags": [
       "settings"
@@ -15394,7 +15394,7 @@
   {
     "term": "Icons",
     "context": "Icons",
-    "reference": "Common/SettingsTabs.qml:66, Services/ConfigProfileService.qml:65, Modules/ProcessList/SystemView.qml:174, Modules/Settings/DBarAppearanceTab.qml:840, Modules/Settings/WorkspaceAppearanceCard.qml:202, Modules/Settings/ThemeIconsTab.qml:137, Modals/DLauncherV2/SectionHeader.qml:40",
+    "reference": "Common/SettingsTabs.qml:66, Services/ConfigProfileService.qml:65, Modules/ProcessList/SystemView.qml:174, Modules/Settings/DBarAppearanceTab.qml:840, Modules/Settings/WorkspaceAppearanceCard.qml:202, Modules/Settings/ThemeIconsTab.qml:136, Modals/DLauncherV2/SectionHeader.qml:40",
     "comment": "icon theme | settings card title for icon theme and icon options | settings page for the icon theme and icon options",
     "tags": [
       "settings",
@@ -15623,7 +15623,7 @@
   {
     "term": "Import",
     "context": "Import",
-    "reference": "Modules/Settings/ProfilesTab.qml:95, Modules/Settings/ProfilesTab.qml:119, Modules/Settings/NetworkWifiTab.qml:270, Modules/Settings/NetworkWifiTab.qml:292, Modules/Settings/WallpaperFoldersTab.qml:459, Modules/Settings/WallpaperFoldersTab.qml:1027, Modules/Settings/WallpaperColorsTab.qml:778, Modules/Settings/NetworkConnectionsTab.qml:265, Modules/ControlCenter/Details/VpnDetailContent.qml:33, Modules/Settings/Widgets/MaterialWallpaperPresets.qml:162",
+    "reference": "Modules/Settings/ProfilesTab.qml:95, Modules/Settings/ProfilesTab.qml:119, Modules/Settings/NetworkWifiTab.qml:270, Modules/Settings/NetworkWifiTab.qml:292, Modules/Settings/WallpaperFoldersTab.qml:459, Modules/Settings/WallpaperFoldersTab.qml:1025, Modules/Settings/WallpaperColorsTab.qml:749, Modules/Settings/NetworkConnectionsTab.qml:265, Modules/ControlCenter/Details/VpnDetailContent.qml:33, Modules/Settings/Widgets/MaterialWallpaperCarousel.qml:161",
     "comment": "verb, button that imports a vpn profile file",
     "tags": [
       "settings",
@@ -15706,7 +15706,7 @@
   {
     "term": "Include subfolders",
     "context": "Include subfolders",
-    "reference": "Modules/Settings/WallpaperCyclingTab.qml:220, Modules/Settings/WallpaperFoldersTab.qml:630",
+    "reference": "Modules/Settings/WallpaperCyclingTab.qml:220, Modules/Settings/WallpaperFoldersTab.qml:628",
     "comment": "wallpaper folder option",
     "tags": [
       "settings"
@@ -15715,7 +15715,7 @@
   {
     "term": "Include transitions",
     "context": "Include transitions",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:944",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:942",
     "comment": "",
     "tags": [
       "settings"
@@ -15805,7 +15805,7 @@
   {
     "term": "Indicator style",
     "context": "Indicator style",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:163",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:208",
     "comment": "",
     "tags": [
       "settings"
@@ -15814,7 +15814,7 @@
   {
     "term": "Indicators",
     "context": "Indicators",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:155, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:280, Modules/Settings/BarWidgetOptions/ControlCenterOptions.qml:139",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:200, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:280, Modules/Settings/BarWidgetOptions/ControlCenterOptions.qml:139",
     "comment": "noun, settings label for status indicator icons",
     "tags": [
       "settings"
@@ -16400,7 +16400,7 @@
   {
     "term": "Invalid JSON format: %1",
     "context": "Invalid JSON format: %1",
-    "reference": "Common/Theme.qml:2496, Modules/Settings/WallpaperFoldersTab.qml:1015, Modules/Settings/WallpaperColorsTab.qml:766",
+    "reference": "Common/Theme.qml:2496, Modules/Settings/WallpaperFoldersTab.qml:1013, Modules/Settings/WallpaperColorsTab.qml:737",
     "comment": "custom theme file error toast, %1 is the error message",
     "tags": [
       "settings",
@@ -16437,7 +16437,7 @@
   {
     "term": "Invalid wallpaper layout",
     "context": "Invalid wallpaper layout",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:196, Modules/Settings/WallpaperFoldersTab.qml:1018, Modules/Settings/WallpaperColorsTab.qml:129, Modules/Settings/WallpaperColorsTab.qml:145, Modules/Settings/WallpaperColorsTab.qml:769",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:196, Modules/Settings/WallpaperFoldersTab.qml:1016, Modules/Settings/WallpaperColorsTab.qml:129, Modules/Settings/WallpaperColorsTab.qml:145, Modules/Settings/WallpaperColorsTab.qml:740",
     "comment": "material wallpaper import error",
     "tags": [
       "settings"
@@ -16473,7 +16473,7 @@
   {
     "term": "Island",
     "context": "Island",
-    "reference": "Common/BarWidgetCatalog.qml:57, Modules/Settings/ProfilesTab.qml:37, Modules/Settings/LauncherTab.qml:88, Modules/Settings/BarHubHeader.qml:88, Modules/Settings/Widgets/SettingsLayoutPicker.qml:42",
+    "reference": "Common/BarWidgetCatalog.qml:57, Modules/Settings/ProfilesTab.qml:37, Modules/Settings/LauncherTab.qml:88, Modules/Settings/BarHubHeader.qml:88, Modules/Settings/Widgets/SettingsLayoutPicker.qml:43",
     "comment": "config profile picker view: opens in the island",
     "tags": [
       "settings",
@@ -17175,7 +17175,7 @@
   {
     "term": "Layer namespace %1, needs a niri blur rule",
     "context": "Layer namespace %1, needs a niri blur rule",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:490",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:461",
     "comment": "blur layer toggle description, %1 is the layer namespace",
     "tags": [
       "settings"
@@ -17403,7 +17403,7 @@
   {
     "term": "Light",
     "context": "Light",
-    "reference": "Modules/ProcessList/SystemView.qml:89, Modules/Settings/WallpaperFoldersTab.qml:311, Modules/Settings/WallpaperFoldersTab.qml:638, Modules/Settings/ThemeIconsTab.qml:56, Modules/ControlCenter/Widgets/DarkModeTile.qml:24",
+    "reference": "Modules/ProcessList/SystemView.qml:89, Modules/Settings/WallpaperFoldersTab.qml:311, Modules/Settings/WallpaperFoldersTab.qml:636, Modules/Settings/ThemeIconsTab.qml:55, Modules/ControlCenter/Widgets/DarkModeTile.qml:24",
     "comment": "adjective, light color mode, opposite of dark | wallpaper folder used in light mode",
     "tags": [
       "settings",
@@ -17539,7 +17539,7 @@
   {
     "term": "Line",
     "context": "Line",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:165, Modules/Markup/MarkupToolbar.qml:29, Modules/Settings/BarWidgetOptions/SystemMonitorOptions.qml:47, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:74, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:180",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:210, Modules/Markup/MarkupToolbar.qml:29, Modules/Settings/BarWidgetOptions/SystemMonitorOptions.qml:47, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:74, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:180",
     "comment": "bar system monitor widget separator option | battery bar widget separator: thin line | battery settings: popout gauge style option | dock indicator style option | screenshot markup tool, draws a straight line",
     "tags": [
       "settings",
@@ -17904,7 +17904,7 @@
   {
     "term": "Lock screen",
     "context": "Lock screen",
-    "reference": "Common/SettingsTabs.qml:679, Services/ConfigProfileService.qml:69, Modules/Settings/WeatherSettingsTab.qml:223, Modules/Settings/WallpaperFoldersTab.qml:340, Modules/Settings/GreeterTab.qml:379, Modules/ControlCenter/Models/WidgetModel.qml:246, Modules/Settings/Widgets/SettingsWallpaperHero.qml:245, Modules/Settings/Widgets/SettingsWallpaperHero.qml:270, Modules/Settings/Widgets/SettingsLockPreview.qml:29, Modules/Settings/Widgets/SettingsLockPreview.qml:47, Modals/Changelog/ChangelogContent.qml:115",
+    "reference": "Common/SettingsTabs.qml:679, Services/ConfigProfileService.qml:69, Modules/Settings/WeatherSettingsTab.qml:223, Modules/Settings/WallpaperFoldersTab.qml:340, Modules/Settings/GreeterTab.qml:379, Modules/ControlCenter/Models/WidgetModel.qml:246, Modules/Settings/Widgets/SettingsWallpaperHero.qml:238, Modules/Settings/Widgets/SettingsWallpaperHero.qml:263, Modules/Settings/Widgets/SettingsLockPreview.qml:29, Modules/Settings/Widgets/SettingsLockPreview.qml:47, Modals/Changelog/ChangelogContent.qml:115",
     "comment": "",
     "tags": [
       "settings",
@@ -18078,7 +18078,7 @@
   {
     "term": "Low",
     "context": "Low",
-    "reference": "Modules/ProcessList/ProcessActions.qml:53, Modules/Settings/ThemeColorsTab.qml:55, Modules/Settings/ThemeAppsTab.qml:172, Modules/Settings/WallpaperColorsTab.qml:710, Modules/Settings/NotificationsTab.qml:217, Modules/Settings/NotificationsTab.qml:424, Modules/DDash/Weather/WeatherMetricCard.qml:72",
+    "reference": "Modules/ProcessList/ProcessActions.qml:53, Modules/Settings/ThemeColorsTab.qml:55, Modules/Settings/ThemeAppsTab.qml:172, Modules/Settings/WallpaperColorsTab.qml:681, Modules/Settings/NotificationsTab.qml:217, Modules/Settings/NotificationsTab.qml:424, Modules/DDash/Weather/WeatherMetricCard.qml:72",
     "comment": "process priority preset | quality level option",
     "tags": [
       "settings",
@@ -18244,7 +18244,7 @@
   {
     "term": "Magnification",
     "context": "Magnification",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:88, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:304",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:133, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:304",
     "comment": "dock setting: enlarge icons near the cursor",
     "tags": [
       "settings"
@@ -18317,7 +18317,7 @@
   {
     "term": "Managed by Frame in Connected Mode",
     "context": "Managed by Frame in Connected Mode",
-    "reference": "Modules/Settings/LauncherTab.qml:279, Modules/Settings/ThemeSurfacesTab.qml:200, Modules/Settings/DockAppearanceTab.qml:285, Modules/Notepad/NotepadSettings.qml:196",
+    "reference": "Modules/Settings/LauncherTab.qml:279, Modules/Settings/ThemeSurfacesTab.qml:200, Modules/Settings/DockAppearanceTab.qml:311, Modules/Notepad/NotepadSettings.qml:196",
     "comment": "",
     "tags": [
       "settings",
@@ -18462,7 +18462,7 @@
   {
     "term": "Margin",
     "context": "Margin",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:69",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:114",
     "comment": "slider label, gap between dock and screen edge",
     "tags": [
       "settings"
@@ -18615,7 +18615,7 @@
   {
     "term": "Match folder colors to theme",
     "context": "Match folder colors to theme",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:331",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:322",
     "comment": "icon theme toggle, recolors the picked icon pack's folders with the theme colors",
     "tags": [
       "settings"
@@ -18688,7 +18688,7 @@
   {
     "term": "Matugen source display",
     "context": "Matugen source display",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:868",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:866",
     "comment": "",
     "tags": [
       "settings"
@@ -19296,7 +19296,7 @@
   {
     "term": "Missing Environment Variables",
     "context": "Missing Environment Variables",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:122",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:121",
     "comment": "qt theme env error title",
     "tags": [
       "settings"
@@ -19452,7 +19452,7 @@
   {
     "term": "Monochrome",
     "context": "Monochrome",
-    "reference": "Common/Theme.qml:300, Modules/Settings/ThemeIconsTab.qml:39, Modules/Settings/BarWidgetOptions/SystemTrayOptions.qml:71",
+    "reference": "Common/Theme.qml:300, Modules/Settings/ThemeIconsTab.qml:38, Modules/Settings/BarWidgetOptions/SystemTrayOptions.qml:71",
     "comment": "Dux Icons app icon style option, every app icon is drawn in near-gray tones | matugen color scheme option",
     "tags": [
       "settings",
@@ -19606,7 +19606,7 @@
   {
     "term": "Most common",
     "context": "Most common",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:294",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:287",
     "comment": "Dux Icons app color source option, picks the color that covers most of the icon",
     "tags": [
       "settings"
@@ -19933,7 +19933,7 @@
   {
     "term": "Muted",
     "context": "Dux Icons tile style option, a near-gray tint of the app's color",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:307",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:299",
     "comment": "",
     "tags": [
       "settings"
@@ -20033,7 +20033,7 @@
   {
     "term": "Native",
     "context": "Native",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:676",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:647",
     "comment": "adjective, text renderer option, native platform rendering",
     "tags": [
       "settings"
@@ -20087,7 +20087,7 @@
   {
     "term": "Nested chip",
     "context": "Nested chip",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:608, Modules/Settings/Widgets/IslandAppearanceCard.qml:21",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:579, Modules/Settings/Widgets/IslandAppearanceCard.qml:21",
     "comment": "surface role",
     "tags": [
       "settings"
@@ -21442,7 +21442,7 @@
   {
     "term": "No wallpapers",
     "context": "No wallpapers",
-    "reference": "Modules/DDash/WallpaperTab.qml:946, Modules/DDash/WallpaperTab.qml:983, Modules/Settings/WallpaperFolderTab.qml:101, Modules/Settings/WallpaperFoldersTab.qml:682",
+    "reference": "Modules/DDash/WallpaperTab.qml:946, Modules/DDash/WallpaperTab.qml:983, Modules/Settings/WallpaperFolderTab.qml:101, Modules/Settings/WallpaperFoldersTab.qml:680",
     "comment": "empty wallpaper folder",
     "tags": [
       "settings",
@@ -21590,7 +21590,7 @@
   {
     "term": "Normal",
     "context": "Normal",
-    "reference": "Modules/ProcessList/ProcessActions.qml:49, Modules/Settings/WindowRuleEditorDialog.qml:316, Modules/Settings/WallpaperColorsTab.qml:710, Modules/Settings/NotificationsTab.qml:226, Modules/Settings/NotificationsTab.qml:432, Modules/Settings/Widgets/IslandHomeCard.qml:161",
+    "reference": "Modules/ProcessList/ProcessActions.qml:49, Modules/Settings/WindowRuleEditorDialog.qml:316, Modules/Settings/WallpaperColorsTab.qml:681, Modules/Settings/NotificationsTab.qml:226, Modules/Settings/NotificationsTab.qml:432, Modules/Settings/Widgets/IslandHomeCard.qml:161",
     "comment": "process priority preset | quality level option",
     "tags": [
       "settings",
@@ -21791,7 +21791,7 @@
   {
     "term": "Notch",
     "context": "Notch",
-    "reference": "Modules/Settings/DBarTab.qml:164",
+    "reference": "Modules/Settings/DBarTab.qml:164, Modules/Settings/DockAppearanceTab.qml:43",
     "comment": "island style option, the island is fused to the screen edge like a notch",
     "tags": [
       "settings"
@@ -22249,7 +22249,7 @@
   {
     "term": "One tone",
     "context": "One tone",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:657",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:628",
     "comment": "settings window sidebar background option",
     "tags": [
       "settings"
@@ -22349,7 +22349,7 @@
   {
     "term": "Opacity",
     "context": "Opacity",
-    "reference": "Modules/Settings/WindowRuleEditorDialog.qml:1266, Modules/Settings/WindowRuleEditorDialog.qml:1267, Modules/Settings/DBarAppearanceTab.qml:322, Modules/Settings/DBarAppearanceTab.qml:632, Modules/Settings/DBarAppearanceTab.qml:633, Modules/Settings/DBarAppearanceTab.qml:716, Modules/Settings/DBarAppearanceTab.qml:717, Modules/Settings/DBarAppearanceTab.qml:801, Modules/Settings/ThemeAppsTab.qml:148, Modules/Settings/WindowRulesTab.qml:135, Modules/Settings/DDotTab.qml:249, Modules/Settings/ThemeSurfacesTab.qml:90, Modules/Settings/ThemeSurfacesTab.qml:103, Modules/Settings/ThemeSurfacesTab.qml:117, Modules/Settings/ThemeSurfacesTab.qml:134, Modules/Settings/ThemeSurfacesTab.qml:505, Modules/Settings/ThemeSurfacesTab.qml:518, Modules/Settings/DockAppearanceTab.qml:260, Modules/Settings/ShadowsTab.qml:51, Modules/Settings/ShadowsTab.qml:271, Modules/ColorPicker/ColorPickerContent.qml:278, Modules/ColorPicker/ColorPickerContent.qml:299, Modules/Notepad/NotepadSettings.qml:178, Modules/Settings/DesktopWidgetSettings/DesktopWidgetInstanceSettings.qml:70, Modules/Settings/Widgets/IslandAppearanceCard.qml:88, Modules/Settings/Widgets/OpacityOverrideRow.qml:22, Modules/Settings/Widgets/OpacityOverrideRow.qml:23",
+    "reference": "Modules/Settings/WindowRuleEditorDialog.qml:1266, Modules/Settings/WindowRuleEditorDialog.qml:1267, Modules/Settings/DBarAppearanceTab.qml:322, Modules/Settings/DBarAppearanceTab.qml:632, Modules/Settings/DBarAppearanceTab.qml:633, Modules/Settings/DBarAppearanceTab.qml:716, Modules/Settings/DBarAppearanceTab.qml:717, Modules/Settings/DBarAppearanceTab.qml:801, Modules/Settings/ThemeAppsTab.qml:148, Modules/Settings/WindowRulesTab.qml:135, Modules/Settings/DDotTab.qml:249, Modules/Settings/ThemeSurfacesTab.qml:90, Modules/Settings/ThemeSurfacesTab.qml:103, Modules/Settings/ThemeSurfacesTab.qml:117, Modules/Settings/ThemeSurfacesTab.qml:134, Modules/Settings/ThemeSurfacesTab.qml:505, Modules/Settings/ThemeSurfacesTab.qml:518, Modules/Settings/DockAppearanceTab.qml:286, Modules/Settings/ShadowsTab.qml:51, Modules/Settings/ShadowsTab.qml:271, Modules/ColorPicker/ColorPickerContent.qml:278, Modules/ColorPicker/ColorPickerContent.qml:299, Modules/Notepad/NotepadSettings.qml:178, Modules/Settings/DesktopWidgetSettings/DesktopWidgetInstanceSettings.qml:70, Modules/Settings/Widgets/IslandAppearanceCard.qml:88, Modules/Settings/Widgets/OpacityOverrideRow.qml:22, Modules/Settings/Widgets/OpacityOverrideRow.qml:23",
     "comment": "island settings: satellite background opacity slider | notepad surface opacity slider label",
     "tags": [
       "settings",
@@ -23244,7 +23244,7 @@
   {
     "term": "Pad",
     "context": "Pad",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:763",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:761",
     "comment": "wallpaper fill mode",
     "tags": [
       "settings"
@@ -23253,7 +23253,7 @@
   {
     "term": "Padding",
     "context": "Padding",
-    "reference": "Modules/Settings/DBarAppearanceTab.qml:734, Modules/Settings/DockAppearanceTab.qml:56",
+    "reference": "Modules/Settings/DBarAppearanceTab.qml:734, Modules/Settings/DockAppearanceTab.qml:101",
     "comment": "noun, spacing setting label",
     "tags": [
       "settings"
@@ -23388,7 +23388,7 @@
   {
     "term": "Parabolic",
     "context": "Parabolic",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:120, Modules/Settings/DockAppearanceTab.qml:123",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:165, Modules/Settings/DockAppearanceTab.qml:168",
     "comment": "magnification animation profile",
     "tags": [
       "settings"
@@ -23608,7 +23608,7 @@
   {
     "term": "Pause video wallpaper on battery",
     "context": "Pause video wallpaper on battery",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:986",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:984",
     "comment": "Settings toggle: stop video wallpaper playback while running on battery power",
     "tags": [
       "settings"
@@ -23743,7 +23743,7 @@
   {
     "term": "Performance",
     "context": "Performance",
-    "reference": "Modals/ProcessListModal.qml:262, Common/Theme.qml:1817, Modules/ProcessList/SystemView.qml:99, Modules/Settings/WallpaperColorsTab.qml:724",
+    "reference": "Modals/ProcessListModal.qml:262, Common/Theme.qml:1817, Modules/ProcessList/SystemView.qml:99, Modules/Settings/WallpaperColorsTab.qml:695",
     "comment": "power profile option",
     "tags": [
       "settings",
@@ -23897,7 +23897,7 @@
   {
     "term": "Pill",
     "context": "Pill",
-    "reference": "Modules/Settings/DBarTab.qml:160, Modules/Settings/LockWidgetSettings/LockAuthSettings.qml:10",
+    "reference": "Modules/Settings/DBarTab.qml:160, Modules/Settings/DockAppearanceTab.qml:39, Modules/Settings/LockWidgetSettings/LockAuthSettings.qml:10",
     "comment": "lock screen password field style",
     "tags": [
       "settings"
@@ -25009,7 +25009,7 @@
   {
     "term": "Primary",
     "context": "Primary",
-    "reference": "Modules/DDash/DashRegistry.qml:25, Modules/Settings/DBarAppearanceTab.qml:18, Modules/Settings/DBarAppearanceTab.qml:848, Modules/Settings/DBarAppearanceTab.qml:872, Modules/Settings/LauncherTab.qml:312, Modules/Settings/DDotTab.qml:130, Modules/Settings/ThemeSurfacesTab.qml:152, Modules/Settings/ThemeSurfacesTab.qml:155, Modules/Settings/ThemeSurfacesTab.qml:163, Modules/Settings/ThemeSurfacesTab.qml:176, Modules/Settings/ThemeSurfacesTab.qml:403, Modules/Settings/ThemeSurfacesTab.qml:405, Modules/Settings/ThemeSurfacesTab.qml:419, Modules/Settings/ThemeSurfacesTab.qml:569, Modules/Settings/ThemeSurfacesTab.qml:618, Modules/Settings/UserAccountsTab.qml:63, Modules/Settings/WallpaperFoldersTab.qml:817, Modules/Settings/WorkspaceAppearanceCard.qml:22, Modules/Settings/WorkspaceAppearanceCard.qml:44, Modules/Settings/DockAppearanceTab.qml:188, Modules/Settings/DockAppearanceTab.qml:245, Modules/Settings/ShadowsTab.qml:64, Modules/Settings/ShadowsTab.qml:68, Modules/Settings/ShadowsTab.qml:77, Modules/Settings/ShadowsTab.qml:88, Modules/Settings/ShadowsTab.qml:372, Modules/Settings/BarWidgetOptions/LauncherButtonOptions.qml:80, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:21, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:181, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:54, Modules/Settings/BarWidgetOptions/SystemTrayOptions.qml:71, Modules/Settings/Widgets/IslandHomeCard.qml:148, Modules/Settings/Widgets/SettingsColorPicker.qml:37, dms-plugins/DuxForge/DuxForge.qml:36",
+    "reference": "Modules/DDash/DashRegistry.qml:25, Modules/Settings/DBarAppearanceTab.qml:18, Modules/Settings/DBarAppearanceTab.qml:848, Modules/Settings/DBarAppearanceTab.qml:872, Modules/Settings/LauncherTab.qml:312, Modules/Settings/DDotTab.qml:130, Modules/Settings/ThemeSurfacesTab.qml:152, Modules/Settings/ThemeSurfacesTab.qml:155, Modules/Settings/ThemeSurfacesTab.qml:163, Modules/Settings/ThemeSurfacesTab.qml:176, Modules/Settings/ThemeSurfacesTab.qml:403, Modules/Settings/ThemeSurfacesTab.qml:405, Modules/Settings/ThemeSurfacesTab.qml:419, Modules/Settings/ThemeSurfacesTab.qml:569, Modules/Settings/ThemeSurfacesTab.qml:618, Modules/Settings/UserAccountsTab.qml:63, Modules/Settings/WallpaperFoldersTab.qml:815, Modules/Settings/WorkspaceAppearanceCard.qml:22, Modules/Settings/WorkspaceAppearanceCard.qml:44, Modules/Settings/DockAppearanceTab.qml:233, Modules/Settings/DockAppearanceTab.qml:271, Modules/Settings/ShadowsTab.qml:64, Modules/Settings/ShadowsTab.qml:68, Modules/Settings/ShadowsTab.qml:77, Modules/Settings/ShadowsTab.qml:88, Modules/Settings/ShadowsTab.qml:372, Modules/Settings/BarWidgetOptions/LauncherButtonOptions.qml:80, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:21, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:181, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:54, Modules/Settings/BarWidgetOptions/SystemTrayOptions.qml:71, Modules/Settings/Widgets/IslandHomeCard.qml:148, Modules/Settings/Widgets/SettingsColorPicker.qml:37, dms-plugins/DuxForge/DuxForge.qml:36",
     "comment": "battery settings: color option, accent color, red when low, green while charging | button color option | color option | primary color | shadow color option | surface border color | theme color role | tile color option | workspace color option",
     "tags": [
       "plugin-duxforge",
@@ -25029,7 +25029,7 @@
   {
     "term": "Primary Container",
     "context": "Primary Container",
-    "reference": "Modules/Settings/ThemeSurfacesTab.qml:573, Modules/Settings/ThemeSurfacesTab.qml:622, Modules/Settings/WorkspaceAppearanceCard.qml:23, Modules/Settings/DockAppearanceTab.qml:194, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:27, Modules/Settings/Widgets/SurfaceColorRow.qml:28, Modules/Settings/Widgets/IslandAppearanceCard.qml:22, Modules/Settings/Widgets/WidgetBackgroundRow.qml:26, dms-plugins/DuxForge/DuxForge.qml:52",
+    "reference": "Modules/Settings/ThemeSurfacesTab.qml:573, Modules/Settings/ThemeSurfacesTab.qml:622, Modules/Settings/WorkspaceAppearanceCard.qml:23, Modules/Settings/DockAppearanceTab.qml:239, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:27, Modules/Settings/Widgets/SurfaceColorRow.qml:28, Modules/Settings/Widgets/IslandAppearanceCard.qml:22, Modules/Settings/Widgets/WidgetBackgroundRow.qml:26, dms-plugins/DuxForge/DuxForge.qml:52",
     "comment": "button color option | surface color option | theme color role | tile color option | widget background color option | workspace color option",
     "tags": [
       "plugin-duxforge",
@@ -25381,7 +25381,7 @@
   {
     "term": "Profiles",
     "context": "Profiles",
-    "reference": "Common/SettingsTabs.qml:103, Modules/DDash/DashRegistry.qml:244, Modules/Settings/WallpaperColorsTab.qml:439, Modules/Settings/DisplayConfigTab.qml:105, Modules/DIsland/DIslandSurface.qml:1032, Modules/ControlCenter/BuiltinPlugins/ConfigProfilesWidget.qml:17, Modules/ControlCenter/BuiltinPlugins/ConfigProfilesWidget.qml:27, Modules/ControlCenter/Models/WidgetModel.qml:497, Modals/Changelog/ChangelogContent.qml:37",
+    "reference": "Common/SettingsTabs.qml:103, Modules/DDash/DashRegistry.qml:244, Modules/Settings/WallpaperColorsTab.qml:410, Modules/Settings/DisplayConfigTab.qml:105, Modules/DIsland/DIslandSurface.qml:1032, Modules/ControlCenter/BuiltinPlugins/ConfigProfilesWidget.qml:17, Modules/ControlCenter/BuiltinPlugins/ConfigProfilesWidget.qml:27, Modules/ControlCenter/Models/WidgetModel.qml:497, Modals/Changelog/ChangelogContent.qml:37",
     "comment": "card title for display configuration profiles | dashboard tab name | island compact face: config profile picker label | settings page for saved setups of DMS settings",
     "tags": [
       "settings",
@@ -25446,7 +25446,7 @@
   {
     "term": "Push neighboring icons",
     "context": "Push neighboring icons",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:137",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:182",
     "comment": "dock setting: shift adjacent icons and expand dock to avoid overlap",
     "tags": [
       "settings"
@@ -25500,7 +25500,7 @@
   {
     "term": "Quality",
     "context": "Quality",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:709, Modules/Settings/ScreenshotTab.qml:82",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:680, Modules/Settings/ScreenshotTab.qml:82",
     "comment": "screenshot JPEG quality slider label | text render quality dropdown label",
     "tags": [
       "settings"
@@ -25644,7 +25644,7 @@
   {
     "term": "Random",
     "context": "Random",
-    "reference": "Common/SessionData.qml:224, Modules/Settings/WallpaperFoldersTab.qml:910, Modules/Settings/WallpaperFoldersTab.qml:913, Modules/Settings/NetworkConnection/ConnectionClonedMacRows.qml:46",
+    "reference": "Common/SessionData.qml:224, Modules/Settings/WallpaperFoldersTab.qml:908, Modules/Settings/WallpaperFoldersTab.qml:911, Modules/Settings/NetworkConnection/ConnectionClonedMacRows.qml:46",
     "comment": "wallpaper transition option",
     "tags": [
       "settings",
@@ -25883,7 +25883,7 @@
   {
     "term": "Recent",
     "context": "Recent",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:487, Modals/Clipboard/ClipboardActions.qml:26",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:485, Modals/Clipboard/ClipboardActions.qml:26",
     "comment": "clipboard button tooltip, switches to recent entries",
     "tags": [
       "settings",
@@ -25974,7 +25974,7 @@
   {
     "term": "Redraws only what changed on screen",
     "context": "Redraws only what changed on screen",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:735",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:706",
     "comment": "render control toggle description",
     "tags": [
       "settings"
@@ -26256,7 +26256,7 @@
   {
     "term": "Remove",
     "context": "Remove",
-    "reference": "Widgets/DGridEditChrome.qml:143, Modules/Settings/WidgetsTabSection.qml:233, Modules/Settings/NetworkTailscaleTab.qml:298, Modules/Settings/MediaPlayerTab.qml:227, Modules/Settings/PaletteInjectTab.qml:99, Modules/Settings/LauncherTab.qml:951, Modules/Settings/UsersTab.qml:114, Modules/Settings/UsersTab.qml:141, Modules/Settings/Fcitx5AddonTab.qml:136, Modules/Settings/AutoStartTab.qml:573, Modules/Settings/GammaControlTab.qml:336, Modules/Settings/GlobalShortcutsTab.qml:34, Modules/Settings/RunningAppsTab.qml:52, Modules/Settings/Fcitx5Tab.qml:489, Modules/Settings/PowerSleepTab.qml:370, Modules/Settings/WallpaperFoldersTab.qml:699, Modules/Settings/WorkspaceAppearanceCard.qml:248, Modules/Settings/WellbeingLimitsTab.qml:113, Modules/Settings/NotificationsTab.qml:316, Modules/Settings/PluginsManageTab.qml:155, Modules/Settings/KeybindsTab.qml:161, Modules/Plugins/ListSettingRemoveButton.qml:20, Modules/SurfaceWidgets/SurfaceStrip.qml:534, Modules/DBar/BarEditor.qml:233, Modules/Notifications/Center/NotificationShortcutSheet.qml:90, Modules/ControlCenter/Components/CcDockedEditPanel.qml:505, Modules/ControlCenter/Components/CcDockedEditPanel.qml:569, Modules/ControlCenter/Components/CcEditActions.qml:184, Modules/Settings/NetworkConnection/ConnectionWireGuardSection.qml:298, Modules/Settings/NetworkConnection/ConnectionIpSection.qml:381, Modules/Settings/BarWidgetOptions/ClockOptions.qml:286, Modules/Settings/BarWidgetOptions/KeyboardLayoutOptions.qml:138, Modules/Settings/DisplayConfig/OutputCard.qml:296, Modules/Settings/Widgets/SettingsMetricList.qml:136, Modules/Settings/Widgets/ThemePackManager.qml:94, Modules/Settings/Widgets/BatteryDeviceEditor.qml:115, Modules/Settings/Widgets/ThemePackPicker.qml:229",
+    "reference": "Widgets/DGridEditChrome.qml:143, Modules/Settings/WidgetsTabSection.qml:233, Modules/Settings/NetworkTailscaleTab.qml:298, Modules/Settings/MediaPlayerTab.qml:227, Modules/Settings/PaletteInjectTab.qml:99, Modules/Settings/LauncherTab.qml:951, Modules/Settings/UsersTab.qml:114, Modules/Settings/UsersTab.qml:141, Modules/Settings/Fcitx5AddonTab.qml:136, Modules/Settings/AutoStartTab.qml:573, Modules/Settings/GammaControlTab.qml:336, Modules/Settings/GlobalShortcutsTab.qml:34, Modules/Settings/RunningAppsTab.qml:52, Modules/Settings/Fcitx5Tab.qml:489, Modules/Settings/PowerSleepTab.qml:370, Modules/Settings/WallpaperFoldersTab.qml:697, Modules/Settings/WorkspaceAppearanceCard.qml:248, Modules/Settings/WellbeingLimitsTab.qml:113, Modules/Settings/NotificationsTab.qml:316, Modules/Settings/PluginsManageTab.qml:155, Modules/Settings/KeybindsTab.qml:161, Modules/Plugins/ListSettingRemoveButton.qml:20, Modules/SurfaceWidgets/SurfaceStrip.qml:534, Modules/DBar/BarEditor.qml:233, Modules/Notifications/Center/NotificationShortcutSheet.qml:90, Modules/ControlCenter/Components/CcDockedEditPanel.qml:505, Modules/ControlCenter/Components/CcDockedEditPanel.qml:569, Modules/ControlCenter/Components/CcEditActions.qml:184, Modules/Settings/NetworkConnection/ConnectionWireGuardSection.qml:298, Modules/Settings/NetworkConnection/ConnectionIpSection.qml:381, Modules/Settings/BarWidgetOptions/ClockOptions.qml:286, Modules/Settings/BarWidgetOptions/KeyboardLayoutOptions.qml:138, Modules/Settings/DisplayConfig/OutputCard.qml:296, Modules/Settings/Widgets/SettingsMetricList.qml:136, Modules/Settings/Widgets/ThemePackManager.qml:94, Modules/Settings/Widgets/BatteryDeviceEditor.qml:115, Modules/Settings/Widgets/ThemePackPicker.qml:229",
     "comment": "battery bar widget: forget a saved device | remove wallpaper folder tooltip | verb, button that removes an item from a list",
     "tags": [
       "settings",
@@ -26492,7 +26492,7 @@
   {
     "term": "Render control",
     "context": "Render control",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:734",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:705",
     "comment": "toggle for the shell's own render loop",
     "tags": [
       "settings"
@@ -26501,7 +26501,7 @@
   {
     "term": "Renderer",
     "context": "Renderer",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:675",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:646",
     "comment": "text rendering engine setting label",
     "tags": [
       "settings"
@@ -26756,7 +26756,7 @@
   {
     "term": "Requires restart",
     "context": "Requires restart",
-    "reference": "Modules/Settings/SoftwareUpdatesTab.qml:193, Modules/Settings/SoftwareUpdatesTab.qml:486, Modules/Settings/WallpaperFoldersTab.qml:773, Modules/Settings/WallpaperColorsTab.qml:735, Modules/Settings/WallpaperColorsTab.qml:748",
+    "reference": "Modules/Settings/SoftwareUpdatesTab.qml:193, Modules/Settings/SoftwareUpdatesTab.qml:486, Modules/Settings/WallpaperFoldersTab.qml:771, Modules/Settings/WallpaperColorsTab.qml:706, Modules/Settings/WallpaperColorsTab.qml:719",
     "comment": "",
     "tags": [
       "settings"
@@ -26792,7 +26792,7 @@
   {
     "term": "Reset",
     "context": "Reset",
-    "reference": "Modules/Settings/WidgetsTab.qml:578, Modules/Settings/PluginSettingsPage.qml:106, Modules/Settings/WallpaperFoldersTab.qml:858, Modules/Settings/KeybindsTab.qml:170, Modules/Settings/WellbeingStatsTab.qml:46, Modules/Settings/Widgets/SettingsPositionDialog.qml:72, Modals/DLauncherV2/AppEditView.qml:312",
+    "reference": "Modules/Settings/WidgetsTab.qml:578, Modules/Settings/PluginSettingsPage.qml:106, Modules/Settings/WallpaperFoldersTab.qml:856, Modules/Settings/KeybindsTab.qml:170, Modules/Settings/WellbeingStatsTab.qml:46, Modules/Settings/Widgets/SettingsPositionDialog.qml:72, Modals/DLauncherV2/AppEditView.qml:312",
     "comment": "verb, button that restores defaults",
     "tags": [
       "settings",
@@ -26949,7 +26949,7 @@
   {
     "term": "Restore",
     "context": "Restore",
-    "reference": "Modules/Settings/PluginsHubHeader.qml:442, Modules/Settings/WallpaperFoldersTab.qml:444, Modules/Dock/DockContextMenu.qml:131, Modules/DBar/Widgets/RunningApps.qml:542, Modules/Settings/Widgets/MaterialWallpaperPresets.qml:178",
+    "reference": "Modules/Settings/PluginsHubHeader.qml:442, Modules/Settings/WallpaperFoldersTab.qml:444, Modules/Dock/DockContextMenu.qml:131, Modules/DBar/Widgets/RunningApps.qml:542, Modules/Settings/Widgets/MaterialWallpaperCarousel.qml:161",
     "comment": "re-enable plugins disabled by Disable All | verb, action restoring a minimized window",
     "tags": [
       "settings",
@@ -27006,7 +27006,7 @@
   {
     "term": "Reuses the compiled interface from the last start",
     "context": "Reuses the compiled interface from the last start",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:748",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:719",
     "comment": "startup cache toggle description",
     "tags": [
       "settings"
@@ -27143,7 +27143,7 @@
   {
     "term": "Ring",
     "context": "Ring",
-    "reference": "Modules/DDash/DashRegistry.qml:354, Modules/Settings/ThemeIconsTab.qml:281, Modules/Settings/BarWidgetOptions/SystemMonitorOptions.qml:62, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:180, Modules/Settings/LockWidgetSettings/LockAuthSettings.qml:10, Modules/Settings/Widgets/SettingsMonitorConfig.qml:20",
+    "reference": "Modules/DDash/DashRegistry.qml:354, Modules/Settings/ThemeIconsTab.qml:275, Modules/Settings/BarWidgetOptions/SystemMonitorOptions.qml:62, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:180, Modules/Settings/LockWidgetSettings/LockAuthSettings.qml:10, Modules/Settings/Widgets/SettingsMonitorConfig.qml:20",
     "comment": "Dux Icons tile color option, a neutral tile with a ring in the app's color | noun, battery widget ring gauge style option | system monitor tile style option",
     "tags": [
       "settings",
@@ -27630,7 +27630,7 @@
   {
     "term": "Save",
     "context": "Save",
-    "reference": "Modals/QRGeneratorModal.qml:239, Modals/GlobalShortcutsModal.qml:145, Modules/Settings/WindowRuleEditorDialog.qml:872, Modules/Settings/NetworkConnectionTab.qml:411, Modules/Settings/DockHubHeader.qml:115, Modules/Settings/BarHubHeader.qml:171, Modules/Settings/KeybindEditorDialog.qml:346, Modules/Settings/KeybindEditorDialog.qml:460, Modules/Settings/KeybindEditorDialog.qml:722, Modules/Settings/ProfileEditTab.qml:367, Modules/Settings/NetworkHotspotTab.qml:385, Modules/Settings/NetworkFirewallRuleTab.qml:194, Modules/Settings/NotificationRuleEditorDialog.qml:114, Modules/Settings/DisplayConfigTab.qml:288, Modules/Markup/MarkupOverlay.qml:458, Modules/ColorPicker/ColorPickerContent.qml:439, Modules/Notepad/NotepadSettings.qml:231, Modules/Notepad/Notepad.qml:694, Modules/Notepad/NotepadTextEditor.qml:862, Modules/Settings/BarWidgetOptions/ClockOptions.qml:271, Modules/Settings/BarWidgetOptions/ClockOptions.qml:272, Modules/Settings/Widgets/SettingsShortcutDialog.qml:16, Modules/Settings/Widgets/SettingsRenameDialog.qml:84, Modules/Settings/Widgets/SettingsKeyListDialog.qml:17, Modules/DDash/Overview/CalendarOverviewCard.qml:1015, Modules/DDash/Overview/CalendarEventEditor.qml:244, Modals/DLauncherV2/AppEditView.qml:327, Modals/Clipboard/ClipboardEditor.qml:302, Modals/Clipboard/ClipboardEditor.qml:309, Modals/Clipboard/ClipboardEditor.qml:321",
+    "reference": "Modals/QRGeneratorModal.qml:239, Modals/GlobalShortcutsModal.qml:145, Modules/Settings/WindowRuleEditorDialog.qml:872, Modules/Settings/NetworkConnectionTab.qml:411, Modules/Settings/DockHubHeader.qml:115, Modules/Settings/BarHubHeader.qml:171, Modules/Settings/KeybindEditorDialog.qml:346, Modules/Settings/KeybindEditorDialog.qml:460, Modules/Settings/KeybindEditorDialog.qml:722, Modules/Settings/ProfileEditTab.qml:367, Modules/Settings/NetworkHotspotTab.qml:385, Modules/Settings/NetworkFirewallRuleTab.qml:194, Modules/Settings/NotificationRuleEditorDialog.qml:114, Modules/Settings/DisplayConfigTab.qml:288, Modules/Markup/MarkupOverlay.qml:562, Modules/ColorPicker/ColorPickerContent.qml:439, Modules/Notepad/NotepadSettings.qml:231, Modules/Notepad/Notepad.qml:694, Modules/Notepad/NotepadTextEditor.qml:862, Modules/Settings/BarWidgetOptions/ClockOptions.qml:271, Modules/Settings/BarWidgetOptions/ClockOptions.qml:272, Modules/Settings/Widgets/SettingsShortcutDialog.qml:16, Modules/Settings/Widgets/SettingsRenameDialog.qml:84, Modules/Settings/Widgets/SettingsKeyListDialog.qml:17, Modules/DDash/Overview/CalendarOverviewCard.qml:1015, Modules/DDash/Overview/CalendarEventEditor.qml:244, Modals/DLauncherV2/AppEditView.qml:327, Modals/Clipboard/ClipboardEditor.qml:302, Modals/Clipboard/ClipboardEditor.qml:309, Modals/Clipboard/ClipboardEditor.qml:321",
     "comment": "save hotspot configuration action | screenshot markup, saves the annotated image to a file",
     "tags": [
       "settings",
@@ -27871,7 +27871,7 @@
   {
     "term": "Scale",
     "context": "Scale",
-    "reference": "Modules/Settings/ThemeFontsTab.qml:89, Modules/Settings/DockAppearanceTab.qml:97, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:305, Modules/Settings/DisplayConfig/OutputCard.qml:160, Modules/Settings/DisplayConfig/DisplayConfigState.qml:1509",
+    "reference": "Modules/Settings/ThemeFontsTab.qml:89, Modules/Settings/DockAppearanceTab.qml:142, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:305, Modules/Settings/DisplayConfig/OutputCard.qml:160, Modules/Settings/DisplayConfig/DisplayConfigState.qml:1509",
     "comment": "noun, font scale slider and display scale setting label",
     "tags": [
       "settings"
@@ -28045,7 +28045,7 @@
   {
     "term": "Scroll",
     "context": "Scroll",
-    "reference": "Modules/Settings/WindowRulesTab.qml:151, Modules/Settings/WallpaperFoldersTab.qml:763, Modules/ControlCenter/Details/ScreenshotDetail.qml:83, Modules/ControlCenter/Widgets/ScreenshotTile.qml:38",
+    "reference": "Modules/Settings/WindowRulesTab.qml:151, Modules/Settings/WallpaperFoldersTab.qml:761, Modules/ControlCenter/Details/ScreenshotDetail.qml:83, Modules/ControlCenter/Widgets/ScreenshotTile.qml:38",
     "comment": "screenshot capture mode | wallpaper fill mode",
     "tags": [
       "settings",
@@ -28338,7 +28338,7 @@
   {
     "term": "Secondary",
     "context": "Secondary",
-    "reference": "Modules/DDash/DashRegistry.qml:29, Modules/Settings/DBarAppearanceTab.qml:18, Modules/Settings/DBarAppearanceTab.qml:851, Modules/Settings/DBarAppearanceTab.qml:875, Modules/Settings/LauncherTab.qml:312, Modules/Settings/ThemeSurfacesTab.qml:152, Modules/Settings/ThemeSurfacesTab.qml:156, Modules/Settings/ThemeSurfacesTab.qml:165, Modules/Settings/ThemeSurfacesTab.qml:179, Modules/Settings/ThemeSurfacesTab.qml:403, Modules/Settings/ThemeSurfacesTab.qml:406, Modules/Settings/ThemeSurfacesTab.qml:413, Modules/Settings/ThemeSurfacesTab.qml:424, Modules/Settings/ThemeSurfacesTab.qml:577, Modules/Settings/ThemeSurfacesTab.qml:626, Modules/Settings/UserAccountsTab.qml:67, Modules/Settings/WorkspaceAppearanceCard.qml:24, Modules/Settings/WorkspaceAppearanceCard.qml:25, Modules/Settings/DockAppearanceTab.qml:191, Modules/Settings/DockAppearanceTab.qml:245, Modules/Settings/ShadowsTab.qml:376, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:24, Modules/Settings/BarWidgetOptions/SystemTrayOptions.qml:71, Modules/Settings/Widgets/SettingsColorPicker.qml:42, dms-plugins/DuxForge/DuxForge.qml:40",
+    "reference": "Modules/DDash/DashRegistry.qml:29, Modules/Settings/DBarAppearanceTab.qml:18, Modules/Settings/DBarAppearanceTab.qml:851, Modules/Settings/DBarAppearanceTab.qml:875, Modules/Settings/LauncherTab.qml:312, Modules/Settings/ThemeSurfacesTab.qml:152, Modules/Settings/ThemeSurfacesTab.qml:156, Modules/Settings/ThemeSurfacesTab.qml:165, Modules/Settings/ThemeSurfacesTab.qml:179, Modules/Settings/ThemeSurfacesTab.qml:403, Modules/Settings/ThemeSurfacesTab.qml:406, Modules/Settings/ThemeSurfacesTab.qml:413, Modules/Settings/ThemeSurfacesTab.qml:424, Modules/Settings/ThemeSurfacesTab.qml:577, Modules/Settings/ThemeSurfacesTab.qml:626, Modules/Settings/UserAccountsTab.qml:67, Modules/Settings/WorkspaceAppearanceCard.qml:24, Modules/Settings/WorkspaceAppearanceCard.qml:25, Modules/Settings/DockAppearanceTab.qml:236, Modules/Settings/DockAppearanceTab.qml:271, Modules/Settings/ShadowsTab.qml:376, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:24, Modules/Settings/BarWidgetOptions/SystemTrayOptions.qml:71, Modules/Settings/Widgets/SettingsColorPicker.qml:42, dms-plugins/DuxForge/DuxForge.qml:40",
     "comment": "button color option | color option | secondary color | surface border color | theme color role | tile color option | workspace color option",
     "tags": [
       "plugin-duxforge",
@@ -28617,7 +28617,7 @@
   {
     "term": "Select Wallpaper",
     "context": "Select Wallpaper",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:1055, Modules/Settings/WallpaperColorsTab.qml:792, Modals/Settings/SettingsModal.qml:344",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:1053, Modules/Settings/WallpaperColorsTab.qml:763, Modals/Settings/SettingsModal.qml:344",
     "comment": "wallpaper file browser title",
     "tags": [
       "settings"
@@ -28690,7 +28690,7 @@
   {
     "term": "Select lock screen background image",
     "context": "Select lock screen background image",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:1070, Modules/Settings/WallpaperColorsTab.qml:807, Modules/Settings/LockScreenTab.qml:176",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:1068, Modules/Settings/WallpaperColorsTab.qml:778, Modules/Settings/LockScreenTab.qml:176",
     "comment": "",
     "tags": [
       "settings"
@@ -28799,7 +28799,7 @@
   {
     "term": "Separate light and dark",
     "context": "Separate light and dark",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:840, Modules/Settings/ThemeIconsTab.qml:143",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:838, Modules/Settings/ThemeIconsTab.qml:142",
     "comment": "",
     "tags": [
       "settings"
@@ -28817,7 +28817,7 @@
   {
     "term": "Separate per display",
     "context": "Separate per display",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:849",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:847",
     "comment": "",
     "tags": [
       "settings"
@@ -28982,7 +28982,7 @@
   {
     "term": "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.",
     "context": "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:122",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:121",
     "comment": "qt theme env error body, %1 is a list of variable assignments, %2 and %3 are package names",
     "tags": [
       "settings"
@@ -29082,7 +29082,7 @@
   {
     "term": "Shaded",
     "context": "Shaded",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:30",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:29",
     "comment": "Dux Icons tile finish option, tiles shaded from lighter at the top to darker at the bottom",
     "tags": [
       "settings"
@@ -29091,7 +29091,7 @@
   {
     "term": "Shaded + highlight",
     "context": "Shaded + highlight",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:32",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:31",
     "comment": "Dux Icons tile finish option, shaded tiles with a lit rim",
     "tags": [
       "settings"
@@ -29390,7 +29390,7 @@
   {
     "term": "Show",
     "context": "Show",
-    "reference": "Modules/Settings/DBarAppearanceTab.qml:559, Modules/Settings/LauncherTab.qml:505, Modules/Settings/DockWidgetsTab.qml:259, Modules/Settings/WallpaperFoldersTab.qml:623, Modules/Settings/DisplayConfigTab.qml:367, Modules/DBar/BarEditor.qml:226, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:131, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:248, Modules/Settings/Widgets/SettingsMetricFields.qml:182, Modules/Settings/Widgets/IslandHomeLayoutEditor.qml:141, Modals/DLauncherV2/Components/LauncherRow.qml:245",
+    "reference": "Modules/Settings/DBarAppearanceTab.qml:559, Modules/Settings/LauncherTab.qml:505, Modules/Settings/DockWidgetsTab.qml:259, Modules/Settings/WallpaperFoldersTab.qml:621, Modules/Settings/DisplayConfigTab.qml:367, Modules/DBar/BarEditor.qml:226, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:131, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:248, Modules/Settings/Widgets/SettingsMetricFields.qml:182, Modules/Settings/Widgets/IslandHomeLayoutEditor.qml:141, Modals/DLauncherV2/Components/LauncherRow.qml:245",
     "comment": "island settings: satellite widgets toggle | island settings: show home group | system monitor: values shown for a metric | wallpaper folder option",
     "tags": [
       "settings",
@@ -30206,7 +30206,7 @@
   {
     "term": "Shuffle",
     "context": "Shuffle",
-    "reference": "Widgets/MediaTransportButton.qml:62, Modules/Settings/WallpaperFoldersTab.qml:493",
+    "reference": "Widgets/MediaTransportButton.qml:62, Modules/Settings/WallpaperFoldersTab.qml:491",
     "comment": "Shuffle media playback",
     "tags": [
       "settings",
@@ -30225,7 +30225,7 @@
   {
     "term": "Sidebar background",
     "context": "Sidebar background",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:656",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:627",
     "comment": "settings window option: whether the sidebar has its own surface",
     "tags": [
       "settings"
@@ -30262,7 +30262,7 @@
   {
     "term": "Size",
     "context": "Size",
-    "reference": "Modules/DDash/WallpaperTab.qml:60, Modules/Settings/WindowRuleEditorDialog.qml:1683, Modules/Settings/DBarAppearanceTab.qml:376, Modules/Settings/LauncherTab.qml:187, Modules/Settings/DDotTab.qml:61, Modules/Settings/ClipboardTab.qml:474, Modules/Settings/DockWidgetsTab.qml:215, Modules/Settings/ThemeCursorTab.qml:112, Modules/Settings/CompositorLayoutTab.qml:148, Modules/Settings/CompositorLayoutTab.qml:447, Modules/Settings/CompositorLayoutTab.qml:462, Modules/Settings/CompositorLayoutTab.qml:662, Modules/Settings/CompositorLayoutTab.qml:939, Modules/Settings/Fcitx5FontControls.qml:79, Modules/Settings/DockAppearanceTab.qml:21, Modules/Settings/BarWidgetOptions/MusicOptions.qml:37, Modules/Settings/BarWidgetOptions/FocusedWindowOptions.qml:43, Modules/Settings/DisplayConfig/ICCProfileInfoModal.qml:102, Modules/Settings/Widgets/IslandHomeCard.qml:160, Modals/DLauncherV2/LauncherContent.qml:657, Modals/DLauncherV2/LauncherContent.qml:662, Modals/DLauncherV2/LauncherContent.qml:669",
+    "reference": "Modules/DDash/WallpaperTab.qml:60, Modules/Settings/WindowRuleEditorDialog.qml:1683, Modules/Settings/DBarAppearanceTab.qml:376, Modules/Settings/LauncherTab.qml:187, Modules/Settings/DDotTab.qml:61, Modules/Settings/ClipboardTab.qml:474, Modules/Settings/DockWidgetsTab.qml:215, Modules/Settings/ThemeCursorTab.qml:112, Modules/Settings/CompositorLayoutTab.qml:148, Modules/Settings/CompositorLayoutTab.qml:447, Modules/Settings/CompositorLayoutTab.qml:462, Modules/Settings/CompositorLayoutTab.qml:662, Modules/Settings/CompositorLayoutTab.qml:939, Modules/Settings/Fcitx5FontControls.qml:79, Modules/Settings/DockAppearanceTab.qml:66, Modules/Settings/BarWidgetOptions/MusicOptions.qml:37, Modules/Settings/BarWidgetOptions/FocusedWindowOptions.qml:43, Modules/Settings/DisplayConfig/ICCProfileInfoModal.qml:102, Modules/Settings/Widgets/IslandHomeCard.qml:160, Modals/DLauncherV2/LauncherContent.qml:657, Modals/DLauncherV2/LauncherContent.qml:662, Modals/DLauncherV2/LauncherContent.qml:669",
     "comment": "Size | font size",
     "tags": [
       "settings",
@@ -30744,7 +30744,7 @@
   {
     "term": "Spacing",
     "context": "Spacing",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:43, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:330",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:88, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:330",
     "comment": "slider label, gap between dock items",
     "tags": [
       "settings"
@@ -31009,7 +31009,7 @@
   {
     "term": "Standard",
     "context": "Standard",
-    "reference": "Modules/Settings/MotionTab.qml:141, Modules/Settings/ThemeScheduleTab.qml:93, Modules/Settings/ThemeIconsTab.qml:320, Modules/Settings/Widgets/SettingsLayoutPicker.qml:34",
+    "reference": "Modules/Settings/MotionTab.qml:141, Modules/Settings/ThemeScheduleTab.qml:93, Modules/Settings/ThemeIconsTab.qml:311, Modules/Settings/Widgets/SettingsLayoutPicker.qml:35",
     "comment": "Dux Icons files and folders option, files and folders sit on the theme tile like every other icon | adjective, panel motion option and bar layout mode option | dark theme style option",
     "tags": [
       "settings"
@@ -31149,7 +31149,7 @@
   {
     "term": "Startup cache",
     "context": "Startup cache",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:747",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:718",
     "comment": "toggle for the compiled interface cache",
     "tags": [
       "settings"
@@ -31332,7 +31332,7 @@
   {
     "term": "Strength",
     "context": "Strength",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:225",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:221",
     "comment": "",
     "tags": [
       "settings"
@@ -31341,7 +31341,7 @@
   {
     "term": "Stretch",
     "context": "Stretch",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:763",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:761",
     "comment": "wallpaper fill mode",
     "tags": [
       "settings"
@@ -31368,7 +31368,7 @@
   {
     "term": "Style",
     "context": "Style",
-    "reference": "Modules/DDash/DashRegistry.qml:272, Modules/DDash/DashRegistry.qml:343, Modules/Settings/CompositorAnimationsTab.qml:178, Modules/Settings/ThemeSurfacesTab.qml:55, Modules/Settings/DockGeneralTab.qml:54, Modules/Settings/WallpaperFoldersTab.qml:436, Modules/Settings/WallpaperColorsTab.qml:326, Modules/Settings/Fcitx5FontControls.qml:70, Modules/Settings/DBarTab.qml:150, Modules/ControlCenter/Components/WidgetConfigOverlay.qml:261, Modules/Settings/BarWidgetOptions/MusicOptions.qml:24, Modules/Settings/BarWidgetOptions/WorkspaceSwitcherOptions.qml:54, Modules/Settings/BarWidgetOptions/SystemMonitorOptions.qml:61, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:179, Modules/Settings/LockWidgetSettings/LockPowerSettings.qml:18, Modules/Settings/LockWidgetSettings/LockAuthSettings.qml:19, Modules/Settings/Widgets/SettingsMonitorConfig.qml:67",
+    "reference": "Modules/DDash/DashRegistry.qml:272, Modules/DDash/DashRegistry.qml:343, Modules/Settings/CompositorAnimationsTab.qml:178, Modules/Settings/ThemeSurfacesTab.qml:55, Modules/Settings/DockGeneralTab.qml:54, Modules/Settings/WallpaperFoldersTab.qml:436, Modules/Settings/WallpaperColorsTab.qml:297, Modules/Settings/Fcitx5FontControls.qml:70, Modules/Settings/DBarTab.qml:150, Modules/Settings/DockAppearanceTab.qml:28, Modules/ControlCenter/Components/WidgetConfigOverlay.qml:261, Modules/Settings/BarWidgetOptions/MusicOptions.qml:24, Modules/Settings/BarWidgetOptions/WorkspaceSwitcherOptions.qml:54, Modules/Settings/BarWidgetOptions/SystemMonitorOptions.qml:61, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:179, Modules/Settings/LockWidgetSettings/LockPowerSettings.qml:18, Modules/Settings/LockWidgetSettings/LockAuthSettings.qml:19, Modules/Settings/Widgets/SettingsMonitorConfig.qml:67",
     "comment": "battery settings: style of the battery popout gauge | font style | noun, visual style option label for a widget or the dock",
     "tags": [
       "settings",
@@ -31414,7 +31414,7 @@
   {
     "term": "Success",
     "context": "Success",
-    "reference": "Modules/Settings/DockAppearanceTab.qml:200, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:33",
+    "reference": "Modules/Settings/DockAppearanceTab.qml:245, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:33",
     "comment": "noun, theme color name in active color dropdown",
     "tags": [
       "settings"
@@ -31551,7 +31551,7 @@
   {
     "term": "Surface",
     "context": "Surface",
-    "reference": "Modules/DDash/DashRegistry.qml:21, Modules/Settings/DBarAppearanceTab.qml:18, Modules/Settings/DBarAppearanceTab.qml:155, Modules/Settings/DDotTab.qml:133, Modules/Settings/DDotTab.qml:225, Modules/Settings/WorkspaceAppearanceCard.qml:29, Modules/Settings/DockAppearanceTab.qml:214, Modules/Settings/DockAppearanceTab.qml:245, Modules/Settings/ShadowsTab.qml:367, Modules/Settings/BarWidgetOptions/LauncherButtonOptions.qml:83, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:184, Modules/Settings/Widgets/SurfaceColorRow.qml:13, Modules/Settings/Widgets/WidgetBackgroundRow.qml:17, dms-plugins/DuxForge/DuxForge.qml:64",
+    "reference": "Modules/DDash/DashRegistry.qml:21, Modules/Settings/DBarAppearanceTab.qml:18, Modules/Settings/DBarAppearanceTab.qml:155, Modules/Settings/DDotTab.qml:133, Modules/Settings/DDotTab.qml:225, Modules/Settings/WorkspaceAppearanceCard.qml:29, Modules/Settings/DockAppearanceTab.qml:21, Modules/Settings/DockAppearanceTab.qml:271, Modules/Settings/ShadowsTab.qml:367, Modules/Settings/BarWidgetOptions/LauncherButtonOptions.qml:83, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:184, Modules/Settings/Widgets/SurfaceColorRow.qml:13, Modules/Settings/Widgets/WidgetBackgroundRow.qml:17, dms-plugins/DuxForge/DuxForge.qml:64",
     "comment": "color option | shadow color option | surface color option | theme color role | widget background color option | workspace color option",
     "tags": [
       "plugin-duxforge",
@@ -31571,7 +31571,7 @@
   {
     "term": "Surface Container",
     "context": "Surface Container",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:822, Modules/Settings/WorkspaceAppearanceCard.qml:30, Modules/Settings/Widgets/SurfaceColorRow.qml:16, Modules/Settings/Widgets/WidgetBackgroundRow.qml:20",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:820, Modules/Settings/WorkspaceAppearanceCard.qml:30, Modules/Settings/Widgets/SurfaceColorRow.qml:16, Modules/Settings/Widgets/WidgetBackgroundRow.qml:20",
     "comment": "surface color option | widget background color option | workspace color option",
     "tags": [
       "settings"
@@ -31635,7 +31635,7 @@
   {
     "term": "Surfaces",
     "context": "Surfaces",
-    "reference": "Modules/Settings/ThemeSurfacesTab.qml:83, Modules/Settings/WallpaperColorsTab.qml:500, Modules/Settings/DBarTab.qml:406",
+    "reference": "Modules/Settings/ThemeSurfacesTab.qml:83, Modules/Settings/WallpaperColorsTab.qml:471, Modules/Settings/DBarTab.qml:406",
     "comment": "plural noun, settings title, shell surfaces like popouts and modals",
     "tags": [
       "settings"
@@ -32456,7 +32456,7 @@
   {
     "term": "Text rendering",
     "context": "Text rendering",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:668",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:639",
     "comment": "settings card title for the text renderer options",
     "tags": [
       "settings"
@@ -32762,7 +32762,7 @@
   {
     "term": "Theme",
     "context": "Theme",
-    "reference": "Services/ConfigProfileService.qml:51, Modules/DDash/DashRegistry.qml:363, Modules/ProcessList/SystemView.qml:174, Modules/Settings/ThemeColorsTab.qml:203, Modules/Settings/ThemeCursorTab.qml:94, Modules/Settings/ThemeIconsTab.qml:152, Modules/Settings/ThemeIconsTab.qml:281, Modules/ControlCenter/Components/WidgetConfigOverlay.qml:202, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:54, Modules/Settings/Widgets/IslandHomeCard.qml:148",
+    "reference": "Services/ConfigProfileService.qml:51, Modules/DDash/DashRegistry.qml:363, Modules/ProcessList/SystemView.qml:174, Modules/Settings/ThemeColorsTab.qml:203, Modules/Settings/ThemeCursorTab.qml:94, Modules/Settings/ThemeIconsTab.qml:151, Modules/Settings/ThemeIconsTab.qml:275, Modules/ControlCenter/Components/WidgetConfigOverlay.qml:202, Modules/Settings/BarWidgetOptions/BatteryOptions.qml:54, Modules/Settings/Widgets/IslandHomeCard.qml:148",
     "comment": "Dux Icons tile color option, tiles take the theme colors | battery settings: plain widget colors, like other bar widgets | battery settings: theme accent indicator colors",
     "tags": [
       "settings",
@@ -32817,7 +32817,7 @@
   {
     "term": "Theme colors come from this display's wallpaper",
     "context": "Theme colors come from this display's wallpaper",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:869",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:867",
     "comment": "matugen source display dropdown description",
     "tags": [
       "settings"
@@ -32862,7 +32862,7 @@
   {
     "term": "Themed",
     "context": "Themed",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:38",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:37",
     "comment": "Dux Icons app icon style option, every app icon is drawn in tones of the theme color",
     "tags": [
       "settings"
@@ -32898,7 +32898,7 @@
   {
     "term": "Thickness",
     "context": "Thickness",
-    "reference": "Modules/Settings/DBarAppearanceTab.qml:64, Modules/Settings/DBarAppearanceTab.qml:334, Modules/Settings/DBarAppearanceTab.qml:813, Modules/Settings/LauncherTab.qml:298, Modules/Settings/WorkspaceAppearanceBorderFields.qml:37, Modules/Settings/ThemeSurfacesTab.qml:388, Modules/Settings/DockAppearanceTab.qml:270",
+    "reference": "Modules/Settings/DBarAppearanceTab.qml:64, Modules/Settings/DBarAppearanceTab.qml:334, Modules/Settings/DBarAppearanceTab.qml:813, Modules/Settings/LauncherTab.qml:298, Modules/Settings/WorkspaceAppearanceBorderFields.qml:37, Modules/Settings/ThemeSurfacesTab.qml:388, Modules/Settings/DockAppearanceTab.qml:296",
     "comment": "slider label, border or outline width in pixels",
     "tags": [
       "settings"
@@ -33161,7 +33161,7 @@
   {
     "term": "Tile",
     "context": "Tile",
-    "reference": "Modules/Settings/WindowRuleEditorDialog.qml:160, Modules/Settings/WindowRulesTab.qml:160, Modules/Settings/WallpaperFoldersTab.qml:763, Modals/DLauncherV2/SectionHeader.qml:45",
+    "reference": "Modules/Settings/WindowRuleEditorDialog.qml:160, Modules/Settings/WindowRulesTab.qml:160, Modules/Settings/WallpaperFoldersTab.qml:761, Modals/DLauncherV2/SectionHeader.qml:45",
     "comment": "wallpaper fill mode",
     "tags": [
       "settings",
@@ -33171,7 +33171,7 @@
   {
     "term": "Tile Horizontally",
     "context": "Tile Horizontally",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:763",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:761",
     "comment": "wallpaper fill mode",
     "tags": [
       "settings"
@@ -33180,7 +33180,7 @@
   {
     "term": "Tile Vertically",
     "context": "Tile Vertically",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:763",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:761",
     "comment": "wallpaper fill mode",
     "tags": [
       "settings"
@@ -33189,7 +33189,7 @@
   {
     "term": "Tile color",
     "context": "Tile color",
-    "reference": "Modules/Settings/ThemeSurfacesTab.qml:613, Modules/Settings/ThemeIconsTab.qml:279",
+    "reference": "Modules/Settings/ThemeSurfacesTab.qml:613, Modules/Settings/ThemeIconsTab.qml:274",
     "comment": "Dux Icons setting, where the color of the tile behind each app icon comes from | control center tile color dropdown label",
     "tags": [
       "settings"
@@ -33198,7 +33198,7 @@
   {
     "term": "Tile finish",
     "context": "Tile finish",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:209",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:206",
     "comment": "Dux Icons setting, how each icon tile is shaded and lit",
     "tags": [
       "settings"
@@ -33207,7 +33207,7 @@
   {
     "term": "Tile style",
     "context": "Tile style",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:305",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:298",
     "comment": "Dux Icons setting, how strong the app's own color is on its tile",
     "tags": [
       "settings"
@@ -33335,7 +33335,7 @@
   {
     "term": "Tinted",
     "context": "Tinted",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:37",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:36",
     "comment": "Dux Icons app icon style option, each app's own icon repainted in two tones of its tile color",
     "tags": [
       "settings"
@@ -33562,7 +33562,7 @@
   {
     "term": "Tonal",
     "context": "Tonal",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:307",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:299",
     "comment": "Dux Icons tile style option, a soft tone of the app's color",
     "tags": [
       "settings"
@@ -33643,7 +33643,7 @@
   {
     "term": "Tooltip",
     "context": "Tooltip",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:635",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:606",
     "comment": "surface role",
     "tags": [
       "settings"
@@ -33789,7 +33789,7 @@
   {
     "term": "Transition",
     "context": "Transition",
-    "reference": "Modules/Settings/ProfilesTab.qml:55, Modules/Settings/WallpaperFoldersTab.qml:907",
+    "reference": "Modules/Settings/ProfilesTab.qml:55, Modules/Settings/WallpaperFoldersTab.qml:905",
     "comment": "noun, wallpaper change animation setting label",
     "tags": [
       "settings"
@@ -33798,7 +33798,7 @@
   {
     "term": "Transition duration",
     "context": "Transition duration",
-    "reference": "Modules/Settings/ProfilesTab.qml:65, Modules/Settings/GammaControlTab.qml:206, Modules/Settings/WallpaperFoldersTab.qml:928",
+    "reference": "Modules/Settings/ProfilesTab.qml:65, Modules/Settings/GammaControlTab.qml:206, Modules/Settings/WallpaperFoldersTab.qml:926",
     "comment": "config profile switch transition length setting | wallpaper transition length setting",
     "tags": [
       "settings"
@@ -33989,7 +33989,7 @@
   {
     "term": "Two tone",
     "context": "Two tone",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:657",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:628",
     "comment": "settings window sidebar background option",
     "tags": [
       "settings"
@@ -34807,7 +34807,7 @@
   {
     "term": "Use default wallpaper",
     "context": "Use default wallpaper",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:856",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:854",
     "comment": "inherit the global wallpaper on this display",
     "tags": [
       "settings"
@@ -34816,7 +34816,7 @@
   {
     "term": "Use desktop wallpaper",
     "context": "Use desktop wallpaper",
-    "reference": "Modules/Settings/WallpaperCyclingTab.qml:200, Modules/Settings/WallpaperFoldersTab.qml:350, Modules/Settings/Widgets/SettingsWallpaperHero.qml:246, Modules/Settings/Widgets/SettingsWallpaperHero.qml:297",
+    "reference": "Modules/Settings/WallpaperCyclingTab.qml:200, Modules/Settings/WallpaperFoldersTab.qml:350, Modules/Settings/Widgets/SettingsWallpaperHero.qml:239, Modules/Settings/Widgets/SettingsWallpaperHero.qml:290",
     "comment": "",
     "tags": [
       "settings"
@@ -34825,7 +34825,7 @@
   {
     "term": "Use external manager",
     "context": "Use external manager",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:471",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:442",
     "comment": "",
     "tags": [
       "settings"
@@ -35343,7 +35343,7 @@
   {
     "term": "Very High",
     "context": "Very High",
-    "reference": "Modules/ProcessList/ProcessActions.qml:41, Modules/Settings/WallpaperColorsTab.qml:710, Modules/DDash/Weather/WeatherMetricCard.qml:72",
+    "reference": "Modules/ProcessList/ProcessActions.qml:41, Modules/Settings/WallpaperColorsTab.qml:681, Modules/DDash/Weather/WeatherMetricCard.qml:72",
     "comment": "process priority preset | quality level option",
     "tags": [
       "settings",
@@ -35517,7 +35517,7 @@
   {
     "term": "Visual effects",
     "context": "Visual effects",
-    "reference": "Modules/Settings/CompositorLayoutTab.qml:522, Modules/Settings/DockAppearanceTab.qml:150, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:275",
+    "reference": "Modules/Settings/CompositorLayoutTab.qml:522, Modules/Settings/DockAppearanceTab.qml:195, Modules/Settings/BarWidgetOptions/AppsDockOptions.qml:275",
     "comment": "",
     "tags": [
       "settings"
@@ -35536,7 +35536,7 @@
   {
     "term": "Vivid",
     "context": "Vivid",
-    "reference": "Modules/Settings/ThemeIconsTab.qml:307",
+    "reference": "Modules/Settings/ThemeIconsTab.qml:299",
     "comment": "Dux Icons tile style option, the app's color as strong as in its icon",
     "tags": [
       "settings"
@@ -35646,7 +35646,7 @@
   {
     "term": "Wallpaper",
     "context": "Wallpaper",
-    "reference": "Services/ConfigProfileService.qml:52, Modules/Settings/ThemeColorsTab.qml:80, Modules/Settings/KeybindEditorDialog.qml:322, Modules/Settings/KeybindEditorDialog.qml:334, Modules/Settings/KeybindEditorDialog.qml:1027, Modules/Settings/ThemeScheduleTab.qml:16, Modules/Settings/DisplayWidgetsTab.qml:34, Modules/Settings/WallpaperFoldersTab.qml:756, Modules/Settings/WallpaperColorsTab.qml:50, Modules/DIsland/DIslandSurface.qml:835, Modals/Greeter/GreeterCompletePage.qml:430",
+    "reference": "Services/ConfigProfileService.qml:52, Modules/Settings/ThemeColorsTab.qml:80, Modules/Settings/KeybindEditorDialog.qml:322, Modules/Settings/KeybindEditorDialog.qml:334, Modules/Settings/KeybindEditorDialog.qml:1027, Modules/Settings/ThemeScheduleTab.qml:16, Modules/Settings/DisplayWidgetsTab.qml:34, Modules/Settings/WallpaperFoldersTab.qml:754, Modules/Settings/WallpaperColorsTab.qml:50, Modules/DIsland/DIslandSurface.qml:835, Modals/Greeter/GreeterCompletePage.qml:430",
     "comment": "greeter settings link | island compact face: wallpaper picker label | theme category option",
     "tags": [
       "settings",
@@ -35674,7 +35674,7 @@
   {
     "term": "Wallpaper layer",
     "context": "Wallpaper layer",
-    "reference": "Modules/Settings/WallpaperColorsTab.qml:464",
+    "reference": "Modules/Settings/WallpaperColorsTab.qml:435",
     "comment": "settings card title for how the wallpaper surface is drawn",
     "tags": [
       "settings"
@@ -35710,7 +35710,7 @@
   {
     "term": "Wallpapers",
     "context": "Wallpapers",
-    "reference": "Common/SettingsTabs.qml:50, Modules/DDash/DashRegistry.qml:161, Modules/Settings/WallpaperFoldersTab.qml:689, Modules/Settings/Widgets/SettingsWallpaperHero.qml:235, Modules/Settings/Widgets/IslandBehaviorCard.qml:123",
+    "reference": "Common/SettingsTabs.qml:50, Modules/DDash/DashRegistry.qml:161, Modules/Settings/WallpaperFoldersTab.qml:687, Modules/Settings/Widgets/SettingsWallpaperHero.qml:221, Modules/Settings/Widgets/IslandBehaviorCard.qml:123",
     "comment": "dashboard tab name | wallpaper folders settings row | wallpaper folders settings tab",
     "tags": [
       "settings",
@@ -35922,7 +35922,7 @@
   {
     "term": "White",
     "context": "White",
-    "reference": "Modules/Settings/WallpaperFoldersTab.qml:812",
+    "reference": "Modules/Settings/WallpaperFoldersTab.qml:810",
     "comment": "wallpaper background color option",
     "tags": [
       "settings"
@@ -37213,7 +37213,7 @@
   {
     "term": "now",
     "context": "now",
-    "reference": "Services/NotificationService.qml:980, Modules/ProcessList/ChartCard.qml:106, Modules/Notifications/Center/HistoryNotificationCard.qml:50, Modules/DBar/Popouts/BatteryHistoryChart.qml:355",
+    "reference": "Services/NotificationService.qml:989, Modules/ProcessList/ChartCard.qml:106, Modules/Notifications/Center/HistoryNotificationCard.qml:50, Modules/DBar/Popouts/BatteryHistoryChart.qml:355",
     "comment": "relative timestamp for the current moment",
     "tags": [
       "shell"
