@@ -102,9 +102,9 @@ func (m Model) runGreeterSetupInTerminal() (tea.Model, tea.Cmd) {
 func (m Model) deployConfigurations() tea.Cmd {
 	return func() tea.Msg {
 		deployer := config.NewConfigDeployer(m.logChan)
-		results, err := deployer.DeployConfigurationsSelectiveWithReinstallsAndSystemd(
+		results, err := deployer.DeployWithInstalledDMS(
 			context.Background(), m.chosenWindowManager(), m.chosenTerminal(),
-			m.dependencies, m.replaceConfigs, m.reinstallItems, m.useSystemdConfig())
+			m.dependencies, m.replaceConfigs, m.useSystemdConfig())
 		return configDeploymentResult{results: results, error: err}
 	}
 }
