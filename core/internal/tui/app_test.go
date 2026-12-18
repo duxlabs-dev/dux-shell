@@ -155,6 +155,20 @@ func TestDetectedDepsPartitionAndOptOut(t *testing.T) {
 	}
 }
 
+func TestStableDMSInstallsTheStableRuntime(t *testing.T) {
+	m := archModel()
+	m.state = StateDetectingDeps
+	updated, _ := m.Update(depsDetectedMsg{deps: []deps.Dependency{
+		{Name: dmsDepName, Required: true, CanToggle: true, Variant: deps.VariantStable},
+		{Name: "dux-qt-runtime", Required: true, CanToggle: true, Status: deps.StatusMissing},
+	}})
+	m = updated.(Model)
+
+	if m.disabledItems["dux-qt-runtime"] || m.dependencies[1].Variant != deps.VariantStable {
+		t.Fatalf("stable dms must get the stable runtime: disabled=%v variant=%v", m.disabledItems["dux-qt-runtime"], m.dependencies[1].Variant)
+	}
+}
+
 func TestPasswordPromptValidation(t *testing.T) {
 	m := archModel()
 	m.state = StatePasswordPrompt
