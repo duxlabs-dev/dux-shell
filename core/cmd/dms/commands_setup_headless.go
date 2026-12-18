@@ -69,7 +69,8 @@ func runSetupHeadless(compositor, terminal string, noSystemd, force, skipExistin
 	}
 
 	refreshHyprlandBinds := !deployCompositor && wm == deps.WindowManagerHyprland
-	if !deployCompositor && !deployTerminal && !refreshHyprlandBinds {
+	replaceNiriBinds := !deployCompositor && stockBinds && wm == deps.WindowManagerNiri
+	if !deployCompositor && !deployTerminal && !refreshHyprlandBinds && !replaceNiriBinds {
 		return nil
 	}
 
@@ -98,6 +99,11 @@ func runSetupHeadless(compositor, terminal string, noSystemd, force, skipExistin
 			results = append(results, result)
 			deployErr = result.Error
 		}
+	}
+	if replaceNiriBinds {
+		result, err := deployer.DeployNiriStockBinds(terminalCommand)
+		results = append(results, result)
+		deployErr = err
 	}
 	if deployCompositor {
 		result, err := deployer.DeployCompositor(wm, terminalCommand, headlessUseSystemd(wm, noSystemd))
