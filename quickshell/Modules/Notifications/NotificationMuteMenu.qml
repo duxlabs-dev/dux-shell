@@ -81,7 +81,7 @@ DContextMenu {
                 type: "item",
                 hidden: !canClear,
                 icon: "cleaning_services",
-                text: I18n.tr("Clear from history"),
+                text: I18n.tr("Clear from history", "notification clear action, removes it from history"),
                 action: () => {
                     hide();
                     clearRequested();
@@ -274,7 +274,7 @@ DContextMenu {
     }
 
     Timer {
-        interval: 3000
+        interval: Timing.holdMedium
         running: root.blockArmed
         onTriggered: root.blockArmed = false
     }

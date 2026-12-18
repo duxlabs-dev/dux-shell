@@ -191,7 +191,7 @@ Item {
                 width: parent.width
                 iconName: "rule_settings"
                 title: I18n.tr("Notification rules", "settings card title, per-app notification rules list")
-                description: I18n.tr("Mute, block and priority rules per app")
+                description: I18n.tr("Mute, block and priority rules per app", "notification rules settings tab description")
                 settingKey: "notificationRules"
                 tags: ["notification", "rules", "mute", "ignore", "priority", "regex", "history"]
 
@@ -279,7 +279,7 @@ Item {
 
                 SettingsRow {
                     visible: root.mutedRules.length === 0
-                    subtitle: I18n.tr("No apps muted. Use Mute Popups in a notification's ⋯ menu to add one here.")
+                    subtitle: I18n.tr("No apps muted. Use Mute Popups in a notification's ⋯ menu to add one here.", "notification rules muted apps card subtitle, empty state")
                 }
 
                 Repeater {
@@ -305,14 +305,14 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 iconName: "block"
-                title: I18n.tr("Blocked apps")
-                description: root.blockedRules.length > 0 ? I18n.tr("Apps whose notifications are dropped entirely. Unblock to remove.") : ""
+                title: I18n.tr("Blocked apps", "notification settings card title, list of blocked apps")
+                description: root.blockedRules.length > 0 ? I18n.tr("Apps whose notifications are dropped entirely. Unblock to remove.", "notification rules blocked apps card subtitle") : ""
                 settingKey: "blockedApps"
                 tags: ["notification", "block", "unblock", "ignore"]
 
                 SettingsRow {
                     visible: root.blockedRules.length === 0
-                    subtitle: I18n.tr("No apps blocked. Use Block in a notification's ⋯ menu to add one here.")
+                    subtitle: I18n.tr("No apps blocked. Use Block in a notification's ⋯ menu to add one here.", "notification rules blocked apps card subtitle, empty state")
                 }
 
                 Repeater {
@@ -325,7 +325,7 @@ Item {
                         singleLineTitle: true
 
                         DButton {
-                            text: I18n.tr("Unblock")
+                            text: I18n.tr("Unblock", "button that removes an app from the blocked list")
                             variant: "text"
                             onClicked: SettingsData.removeNotificationRule(modelData.index)
                         }
