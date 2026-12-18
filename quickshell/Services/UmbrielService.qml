@@ -256,7 +256,7 @@ Singleton {
     }
 
     function cycleKeyboardLayout() {
-        return action("keyboard-layout-next");
+        sendAction("keyboard-layout-next");
     }
 
     function sendAction(name) {
