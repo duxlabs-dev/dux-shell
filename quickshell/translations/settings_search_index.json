@@ -1088,7 +1088,7 @@
     ],
     "page": "notifications",
     "description": "Popups stay on your screen but are left out of screen shares and recordings",
-    "conditionKey": "isNiri"
+    "conditionKey": "isNiriOrUmbriel"
   },
   {
     "section": "notificationHistory",
