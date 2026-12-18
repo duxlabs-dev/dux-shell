@@ -2336,6 +2336,8 @@ Singleton {
                 HyprlandService.generateLayoutConfig(frame);
             if (!frame && root.isMango && typeof MangoService !== "undefined")
                 MangoService.generateLayoutConfig();
+            if (!frame && root.isUmbriel && typeof UmbrielService !== "undefined")
+                UmbrielService.generateLayoutConfig();
         }
 
         function onBlurStrengthRefreshNeeded() {
