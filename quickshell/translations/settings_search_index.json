@@ -22061,11 +22061,12 @@
       "opt out",
       "restore",
       "system",
+      "umbriel",
       "unmanage"
     ],
     "parentLabel": "System & integrations",
     "icon": "description",
-    "conditionKey": "isHyprlandOrNiri"
+    "conditionKey": "includesCapable"
   },
   {
     "section": "configProfilePicker",
