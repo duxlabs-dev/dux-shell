@@ -24,6 +24,7 @@ function create(id, name) {
         spacing: 8,
         itemSpacing: 8,
         margin: 8,
+        notch: false,
         bottomGap: 0,
         transparency: 1,
         followInterfaceStyle: true,
@@ -236,7 +237,10 @@ function allocation(sizes, flexible, available, spacing, centered) {
     const marked = pick(i => centered[i] && !flexible[i]);
     const free = available - span(0, result.length) + spacing;
     if (free <= 0 || !flex.length)
-        return { sizes: result, gaps };
+        return {
+            sizes: result,
+            gaps
+        };
     // Whole pixels, so items between the spacers don't land on half pixels.
     const share = (slots, space, gapAt) => {
         if (!slots.length) {
@@ -248,14 +252,20 @@ function allocation(sizes, flexible, available, spacing, centered) {
     };
     if (!marked.length) {
         share(flex, free);
-        return { sizes: result, gaps };
+        return {
+            sizes: result,
+            gaps
+        };
     }
     const first = flex.filter(i => i < marked[0]).concat(-1).reduce((a, b) => Math.max(a, b)) + 1;
     const last = flex.filter(i => i > marked[0]).concat(result.length).reduce((a, b) => Math.min(a, b)) - 1;
     const before = Math.max(0, Math.min(free, Math.round((available - Math.max(0, span(first, last + 1) - spacing)) / 2 - span(0, first))));
     share(flex.filter(i => i < first), before, first);
     share(flex.filter(i => i > last), free - before, last + 1);
-    return { sizes: result, gaps };
+    return {
+        sizes: result,
+        gaps
+    };
 }
 
 function isFillSpacer(widget) {
@@ -485,6 +495,10 @@ function unitTarget(spans, id, offset) {
 // Lane kept clear beside icons for running indicators.
 function indicatorLane(config) {
     return Math.max(8, Math.round(config.iconSize * 0.18));
+}
+
+function isNotch(config) {
+    return config?.notch === true && config.mode !== "taskbar";
 }
 
 // Thickness is derived, never set: content decides it and padding surrounds it.
