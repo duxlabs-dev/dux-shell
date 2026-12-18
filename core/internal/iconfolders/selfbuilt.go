@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -19,7 +18,7 @@ import (
 )
 
 const (
-	// SelfBuilt is the pack whose own command builds the whole theme in the DMS colors.
+	// SelfBuilt is the pack DMS builds whole, in its own colors, with the linked dux-icons module.
 	SelfBuilt = "dux-icons"
 
 	selfBuiltLabel = "Dux Icons"
@@ -80,32 +79,8 @@ func (o *Options) selfBuiltEngine() selfBuiltEngine {
 	return duxIconsEngine{}
 }
 
-// findInstalledGenerator locates the dux-icons binary on PATH or ~/.local/bin.
-func findInstalledGenerator() string {
-	if path, err := exec.LookPath(SelfBuilt); err == nil {
-		return path
-	}
-	// A session started by systemd often has no ~/.local/bin on PATH.
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return ""
-	}
-	path := filepath.Join(home, ".local", "bin", SelfBuilt)
-	if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() && info.Mode()&0o111 != 0 {
-		return path
-	}
-	return ""
-}
-
-func (o *Options) hasSelfBuilt() bool {
-	return o.engine != nil || findInstalledGenerator() != ""
-}
-
 // applySelfBuilt names the theme after what was built via the in-process dux-icons session.
 func (o *Options) applySelfBuilt(prev State) (State, error) {
-	if !o.hasSelfBuilt() {
-		return State{}, forget(o.StateDir)
-	}
 	// Runs on every theme apply, so with nothing changed neither the source listing nor the build runs.
 	own := o.ownKey()
 	if o.unchangedSince(prev, own) {

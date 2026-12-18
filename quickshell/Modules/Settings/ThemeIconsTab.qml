@@ -22,7 +22,6 @@ Item {
     // In the order of IconFolders.shapes().
     readonly property var iconShapeLabels: [I18n.tr("Circle", "icon shape"), I18n.tr("Squircle", "icon shape"), I18n.tr("Rounded square", "icon shape"), I18n.tr("Square", "icon shape"), I18n.tr("Hexagon", "icon shape"), I18n.tr("Cookie", "icon shape, a circle with a scalloped edge"), I18n.tr("Clover", "icon shape, a square with rounded lobes at its corners")]
     readonly property var iconShapeImages: IconFolders.shapes().map(shape => "svg:" + IconFolders.shapeUrl(shape, Theme.primary.toString()))
-    readonly property bool selfBuiltIconsMissing: pickedSelfBuiltIcons && iconFolderProbeDone && iconFolderProbe?.code === "no-generator"
     readonly property bool offersIconFinishStrength: pickedSelfBuiltIcons && IconFolders.offers(iconFolderProbe, "finish-strength")
     readonly property var iconFinishes: IconFolders.offers(iconFolderProbe, "highlight") ? IconFolders.finishes() : ["flat", "shaded"]
     readonly property var iconFinishLabels: ({
@@ -180,7 +179,6 @@ Item {
                 tags: ["icon", "shape", "tile", "base", "plate", "badge", "circle", "squircle", "rounded", "square", "hexagon", "cookie", "clover", "dux"]
                 settingKey: "iconShape"
                 text: I18n.tr("Icon shape", "Dux Icons setting, the outline of the tile behind every icon")
-                enabled: !root.selfBuiltIconsMissing
                 options: root.iconShapeLabels
                 optionValues: IconFolders.shapes()
                 optionImages: root.iconShapeImages
@@ -194,7 +192,6 @@ Item {
                 tags: ["icon", "app", "style", "color", "colour", "tinted", "duotone", "themed", "monochrome", "mono", "gray", "grey", "tint", "clear", "glass", "translucent", "dux", "dynamic"]
                 settingKey: "iconAppStyle"
                 text: I18n.tr("App icon style", "Dux Icons setting, how app icons are colored")
-                enabled: !root.selfBuiltIconsMissing
                 options: root.iconAppStyles.map(style => root.iconAppStyleLabels[style])
                 optionValues: root.iconAppStyles
                 currentValue: SettingsData.iconAppStyle
@@ -208,7 +205,6 @@ Item {
                 settingKey: "iconFinish"
                 text: I18n.tr("Tile finish", "Dux Icons setting, how each icon tile is shaded and lit")
                 description: SettingsData.iconAppStyle === "glass" ? I18n.tr("Glass app tiles keep their own sheen and rim", "Dux Icons tile finish description when the Glass app style is picked") : ""
-                enabled: !root.selfBuiltIconsMissing
                 options: root.iconFinishes.map(finish => root.iconFinishLabels[finish])
                 optionValues: root.iconFinishes
                 currentValue: SettingsData.iconFinish
@@ -223,7 +219,6 @@ Item {
                 settingKey: "iconFinishStrength"
                 text: I18n.tr("Finish strength", "Dux Icons setting, how strong the tile shading and highlight are")
                 sliderText: I18n.tr("Strength")
-                enabled: !root.selfBuiltIconsMissing
                 checked: SettingsData.iconFinishStrength >= 0
                 value: Math.max(0, SettingsData.iconFinishStrength)
                 minimum: 0
@@ -277,7 +272,6 @@ Item {
                 tags: ["icon", "tile", "base", "plate", "badge", "color", "colour", "app", "theme", "edge", "match", "ring", "dux"]
                 settingKey: "iconTileColor"
                 text: I18n.tr("Tile color", "Dux Icons setting, where the color of the tile behind each app icon comes from")
-                enabled: !root.selfBuiltIconsMissing
                 options: [I18n.tr("Theme", "Dux Icons tile color option, tiles take the theme colors"), I18n.tr("App color", "Dux Icons tile color option, each tile takes a color from its app's icon"), I18n.tr("Edge Match", "Dux Icons tile color option, each tile takes the color of the app icon's own background, and the icon grows to fill it without touching the edge"), I18n.tr("Ring", "Dux Icons tile color option, a neutral tile with a ring in the app's color")]
                 optionValues: ["theme", "app", "edge", "ring"]
                 currentValue: SettingsData.iconTileColor
@@ -290,7 +284,6 @@ Item {
                 tags: ["icon", "tile", "base", "plate", "badge", "color", "colour", "app", "source", "common", "dux"]
                 settingKey: "iconColorSource"
                 text: I18n.tr("App color", "Dux Icons setting, how the tile color is picked from an app's icon")
-                enabled: !root.selfBuiltIconsMissing
                 options: [I18n.tr("Best match", "Dux Icons app color source option, picks the color the way the wallpaper's theme color is picked"), I18n.tr("Most common", "Dux Icons app color source option, picks the color that covers most of the icon")]
                 optionValues: ["score", "common"]
                 currentValue: SettingsData.iconColorSource
@@ -303,7 +296,6 @@ Item {
                 tags: ["icon", "tile", "base", "plate", "badge", "style", "vivid", "muted", "tonal", "app", "dux"]
                 settingKey: "iconTileStyle"
                 text: I18n.tr("Tile style", "Dux Icons setting, how strong the app's own color is on its tile")
-                enabled: !root.selfBuiltIconsMissing
                 options: [I18n.tr("Tonal", "Dux Icons tile style option, a soft tone of the app's color"), I18n.tr("Vivid", "Dux Icons tile style option, the app's color as strong as in its icon"), I18n.tr("Muted", "Dux Icons tile style option, a near-gray tint of the app's color", true)]
                 optionValues: ["tonal", "content", "neutral"]
                 currentValue: SettingsData.iconTileStyle
@@ -316,7 +308,6 @@ Item {
                 tags: ["icon", "file", "files", "folder", "folders", "mime", "type", "color", "colour", "tile", "standard", "base", "papirus", "dux"]
                 settingKey: "iconFileStyle"
                 text: I18n.tr("Files & folders", "Dux Icons setting, how file and folder icons are drawn")
-                enabled: !root.selfBuiltIconsMissing
                 options: [I18n.tr("Standard", "Dux Icons files and folders option, files and folders sit on the theme tile like every other icon"), I18n.tr("Color", "Dux Icons files and folders option, colored folders and a color for each file type, like Papirus")]
                 optionValues: ["standard", "color"]
                 currentValue: SettingsData.iconFileStyle
