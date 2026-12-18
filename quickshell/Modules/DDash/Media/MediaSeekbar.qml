@@ -1,5 +1,4 @@
 import QtQuick
-import qs.Services
 import qs.Widgets
 import qs.Modules.DDash
 
@@ -11,11 +10,19 @@ DSeekbar {
     height: DashMetrics.mediaSeekbarHeight
     activePlayer: root.player.activePlayer
     stableLength: root.player.presentation?.length ?? 0
-    enabled: root.player.stableLength > 0
+    enabled: stableLength > 0
     accentColor: root.player.accent
-    accentTrackColor: MediaAccentService.accentTrack
-    accentSubtleColor: MediaAccentService.accentSubtle
-    focusRingColor: MediaAccentService.focusRing
-    isSeeking: root.player.isSeeking
+    accentTrackColor: root.player.accentTrack
+    accentSubtleColor: root.player.accentSubtle
+    focusRingColor: root.player.focusRing
     onIsSeekingChanged: root.player.isSeeking = isSeeking
+    onSeekRequested: root.player.noteSeek()
+
+    Binding {
+        target: root
+        property: "isSeeking"
+        value: root.player.isSeeking
+        when: !root.isSeeking
+        restoreMode: Binding.RestoreNone
+    }
 }

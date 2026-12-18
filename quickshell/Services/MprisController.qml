@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Mpris
 import qs.Common
+import "../Modules/DDash/Media/MediaSources.js" as MediaSources
 
 Singleton {
     id: root
@@ -34,6 +35,7 @@ Singleton {
     property bool _mprisPublishDirty: false
     property int _mprisConnectionEpoch: 0
     property int positionConsumers: 0
+    property int selectionHoldCount: 0
     property bool refreshingPosition: false
 
     function refreshPosition(player) {
@@ -50,6 +52,16 @@ Singleton {
 
     function removePositionRef() {
         positionConsumers = Math.max(0, positionConsumers - 1);
+    }
+
+    function addSelectionHold(): void {
+        selectionHoldCount++;
+    }
+
+    function removeSelectionHold(): void {
+        selectionHoldCount = Math.max(0, selectionHoldCount - 1);
+        if (selectionHoldCount === 0)
+            _resolveActivePlayer();
     }
 
     Connections {
@@ -310,8 +322,24 @@ Singleton {
         }, player);
     }
 
+    function _findPinnedPlayer(identity: string): MprisPlayer {
+        if (!identity)
+            return null;
+        const candidates = availablePlayers.filter(player => player && !isIdle(player) && !isFirefoxYoutubeHoverPreview(player));
+        if (candidates.length === 0)
+            return null;
+        const pinLower = identity.toLowerCase();
+        const exact = candidates.filter(player => player.identity === identity);
+        const matches = exact.length > 0 ? exact : candidates.filter(player => (player.identity || "").toLowerCase().includes(pinLower));
+        return matches.find(player => player.isPlaying && player.canControl)
+            ?? matches.find(player => player.isPlaying)
+            ?? matches.find(player => player.canControl)
+            ?? matches[0]
+            ?? null;
+    }
+
     function _bestPlayingPlayer(): MprisPlayer {
-        const playing = availablePlayers.filter(player => player.isPlaying);
+        const playing = availablePlayers.filter(player => player.isPlaying && !isFirefoxYoutubeHoverPreview(player));
         if (playing.length === 0)
             return null;
 
@@ -325,7 +353,7 @@ Singleton {
         }
 
         const controllable = playing.filter(player => player.canControl);
-        if (activePlayer?.isPlaying) {
+        if (activePlayer?.isPlaying && !isFirefoxYoutubeHoverPreview(activePlayer)) {
             if (activePlayer.canControl || controllable.length === 0)
                 return activePlayer;
             // Playing but not controllable: only a same-track controllable peer may take over
@@ -333,7 +361,7 @@ Singleton {
             return mirror || activePlayer;
         }
 
-        if (activePlayer?.canControl && activePlayer.playbackState === MprisPlaybackState.Paused) {
+        if (activePlayer?.canControl && activePlayer.playbackState === MprisPlaybackState.Paused && !isFirefoxYoutubeHoverPreview(activePlayer)) {
             const onlyEquivalentMirrors = playing.every(player => isSameTrack(activePlayer, player));
             if (onlyEquivalentMirrors)
                 return null;
@@ -341,7 +369,27 @@ Singleton {
         return controllable[0] || playing[0];
     }
 
+    function _findSuccessor(previous: MprisPlayer): MprisPlayer {
+        if (!previous?.identity)
+            return null;
+        return availablePlayers.find(p => p.identity === previous.identity && !isIdle(p) && !isFirefoxYoutubeHoverPreview(p))
+            ?? availablePlayers.find(p => p.identity === previous.identity && !isFirefoxYoutubeHoverPreview(p))
+            ?? null;
+    }
+
     function _resolveActivePlayer(): void {
+        if (selectionHoldCount > 0 && activePlayer && !isFirefoxYoutubeHoverPreview(activePlayer)) {
+            if (availablePlayers.indexOf(activePlayer) >= 0) {
+                if (!isIdle(activePlayer) || _idleGraceTimer.running)
+                    return;
+            } else {
+                const successor = _findSuccessor(activePlayer);
+                if (successor) {
+                    activePlayer = successor;
+                    return;
+                }
+            }
+        }
         const playing = _bestPlayingPlayer();
         if (playing) {
             if (activePlayer !== playing) {
@@ -350,24 +398,32 @@ Singleton {
             }
             return;
         }
-        if (activePlayer && availablePlayers.indexOf(activePlayer) >= 0 && (!isIdle(activePlayer) || _idleGraceTimer.running))
+        if (activePlayer && !isFirefoxYoutubeHoverPreview(activePlayer) && availablePlayers.indexOf(activePlayer) >= 0 && (!isIdle(activePlayer) || _idleGraceTimer.running))
             return;
-        if (activePlayer && availablePlayers.indexOf(activePlayer) < 0) {
-            const successor = availablePlayers.find(p => p.identity === activePlayer.identity);
+        if (activePlayer && !isFirefoxYoutubeHoverPreview(activePlayer) && availablePlayers.indexOf(activePlayer) < 0) {
+            const successor = _findSuccessor(activePlayer);
             if (successor) {
                 activePlayer = successor;
                 return;
             }
         }
+        if (pinnedIdentity !== "") {
+            const pinned = _findPinnedPlayer(pinnedIdentity);
+            if (pinned) {
+                activePlayer = pinned;
+                _persistIdentity(pinned.identity);
+                return;
+            }
+        }
         const savedId = SessionData.lastPlayerIdentity;
         if (savedId) {
-            const match = availablePlayers.find(p => p.identity === savedId);
-            if (match && !isIdle(match)) {
+            const match = availablePlayers.find(p => p.identity === savedId && !isIdle(p) && !isFirefoxYoutubeHoverPreview(p));
+            if (match) {
                 activePlayer = match;
                 return;
             }
         }
-        activePlayer = availablePlayers.find(p => p.canControl && !isIdle(p)) ?? null;
+        activePlayer = availablePlayers.find(p => p.canControl && !isIdle(p) && !isFirefoxYoutubeHoverPreview(p)) ?? null;
         if (activePlayer)
             _persistIdentity(activePlayer.identity);
     }
@@ -381,6 +437,13 @@ Singleton {
     function setPinned(identity: string): void {
         if (SessionData.pinnedPlayerIdentity !== identity)
             SessionData.set("pinnedPlayerIdentity", identity);
+        if (selectionHoldCount > 0 && identity !== "") {
+            const pinned = _findPinnedPlayer(identity);
+            if (pinned) {
+                setActivePlayer(pinned);
+                return;
+            }
+        }
         _resolveActivePlayer();
     }
 
@@ -562,13 +625,7 @@ Singleton {
     }
 
     function isFirefoxYoutubeHoverPreview(player: MprisPlayer): bool {
-        if (!player)
-            return false;
-        const id = (player.identity || "").toLowerCase();
-        if (!id.includes("firefox"))
-            return false;
-        const url = (player.metadata?.["xesam:url"] || "").toString();
-        return /^https?:\/\/(www\.)?youtube\.com\/?($|\?|#)/i.test(url);
+        return MediaSources.isYoutubeHoverPreview(player);
     }
 
     function play(): void {
