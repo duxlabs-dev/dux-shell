@@ -282,6 +282,9 @@ Singleton {
     property int mangoLayoutGapsOutOverride: Spec.SPEC.mangoLayoutGapsOutOverride.def
     property int mangoLayoutRadiusOverride: Spec.SPEC.mangoLayoutRadiusOverride.def
     property int mangoLayoutBorderSize: Spec.SPEC.mangoLayoutBorderSize.def
+    property int umbrielLayoutGapsOverride: Spec.SPEC.umbrielLayoutGapsOverride.def
+    property int umbrielLayoutRadiusOverride: Spec.SPEC.umbrielLayoutRadiusOverride.def
+    property int umbrielLayoutBorderSize: Spec.SPEC.umbrielLayoutBorderSize.def
     property int focusFollowsMouse: Spec.SPEC.focusFollowsMouse.def
     property bool niriFocusFollowsMouseOutputsOnly: Spec.SPEC.niriFocusFollowsMouseOutputsOnly.def
     property bool niriTabletMapToFocusedWindow: Spec.SPEC.niriTabletMapToFocusedWindow.def
@@ -777,6 +780,9 @@ Singleton {
                 break;
             case "mango":
                 g = mangoLayoutGapsOverride;
+                break;
+            case "umbriel":
+                g = umbrielLayoutGapsOverride;
                 break;
             }
             if (g >= 0)
@@ -2715,6 +2721,7 @@ Singleton {
         `;
 
         Proc.runCommand("detectCursorThemes", ["sh", "-c", script], (output, exitCode) => {
+            const previousDefault = systemDefaultCursorTheme;
             const themes = ["System Default"];
             if (output && output.trim()) {
                 const lines = output.trim().split('\n');
@@ -2729,6 +2736,8 @@ Singleton {
                 }
             }
             availableCursorThemes = themes;
+            if (CompositorService.isUmbriel && cursorSettings?.theme === "System Default" && systemDefaultCursorTheme !== previousDefault)
+                updateCompositorCursor();
             done?.();
         });
     }
