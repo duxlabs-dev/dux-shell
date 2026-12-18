@@ -19394,6 +19394,28 @@
     "parentLabel": "Dock"
   },
   {
+    "section": "dockNotch",
+    "label": "Style",
+    "tabIndex": 58,
+    "category": "Appearance",
+    "keywords": [
+      "appearance",
+      "attached",
+      "corners",
+      "dock",
+      "edge",
+      "flush",
+      "launcher bar",
+      "notch",
+      "panel",
+      "pill",
+      "shape",
+      "style",
+      "taskbar"
+    ],
+    "parentLabel": "Dock"
+  },
+  {
     "section": "dockSurface",
     "label": "Surface",
     "tabIndex": 58,

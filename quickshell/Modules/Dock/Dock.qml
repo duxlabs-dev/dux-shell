@@ -78,6 +78,7 @@ Variants {
         Component.onDestruction: SurfaceRecovery.untrack(dock)
 
         WindowBlur {
+            id: dockBlur
             targetWindow: dock
             blurEnabled: !body.usesConnectedFrameChrome
             surfaceColor: body.surfaceColor
@@ -86,6 +87,19 @@ Variants {
             blurWidth: body.blurWidth
             blurHeight: body.blurHeight
             blurRadius: body.blurRadius
+            extraRegions: notchBlur.item ? [notchBlur.item] : []
+        }
+
+        LazyLoader {
+            id: notchBlur
+            active: body.notch && dockBlur.effectiveRegion !== null
+
+            DockNotchRegion {
+                edge: body.connectedBarSide
+                bodyRect: Qt.rect(body.blurX, body.blurY, body.blurWidth, body.blurHeight)
+                bodyRadius: body.blurRadius
+                joinRadius: body.notchRadius
+            }
         }
 
         mask: body.editMode ? null : bodyMask
