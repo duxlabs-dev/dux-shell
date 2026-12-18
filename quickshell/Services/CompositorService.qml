@@ -35,9 +35,10 @@ Singleton {
     readonly property bool inOverview: (isHyprland && HyprlandService.inOverview) || (isNiri && NiriService.inOverview) || (isMango && MangoService.inOverview) || (isUmbriel && UmbrielService.overviewOpen)
 
     function probeOutputPower() {
-        outputPowerAvailable = false;
-        if (!genericPowerBackend)
+        if (!genericPowerBackend) {
+            outputPowerAvailable = false;
             return;
+        }
         const backend = compositor;
         Proc.runCommand("output-power-probe", [Proc.dmsBin, "dpms", "list"], (output, code) => {
             if (root.compositor === backend && root.genericPowerBackend)
