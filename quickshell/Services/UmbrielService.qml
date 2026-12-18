@@ -20,6 +20,7 @@ Singleton {
     readonly property string configPath: configDir + "/config.toml"
     readonly property string dmsDir: configDir + "/dms"
     readonly property string layoutPath: dmsDir + "/layout.toml"
+    readonly property string cursorPath: dmsDir + "/cursor.toml"
     readonly property string writeFragmentScript: [
         "dir=$1",
         "path=$2",
@@ -56,7 +57,9 @@ Singleton {
 
     property bool active: false
     property var layoutShadowed: []
+    property var cursorShadowed: []
     property bool layoutWriteFailed: false
+    property bool cursorWriteFailed: false
     property int _shadowRevision: 0
     property int _lastGapValue: -1
     property var _fragmentWriting: ({})
@@ -105,7 +108,9 @@ Singleton {
         shadowConfirmTimer.stop();
         _shadowRevision++;
         layoutWriteFailed = false;
+        cursorWriteFailed = false;
         layoutShadowed = [];
+        cursorShadowed = [];
         _fragmentLastContent = ({});
     }
 
@@ -143,6 +148,7 @@ Singleton {
             if (!CompositorService.isUmbriel)
                 return;
             root.generateLayoutConfig();
+            root.generateCursorConfig();
             root.refreshShadowState();
         }
     }
@@ -161,6 +167,7 @@ Singleton {
             if (!SettingsData._hasLoaded)
                 return;
             root.generateLayoutConfig();
+            root.generateCursorConfig();
             root.refreshShadowState();
         }
     }
@@ -403,6 +410,13 @@ Singleton {
         writeFragment("layout", layoutPath, config.content);
     }
 
+    function generateCursorConfig() {
+        if (!CompositorService.isUmbriel || !SettingsData._hasLoaded)
+            return;
+        const config = UmbrielConfig.cursorConfig(SettingsData);
+        writeFragment("cursor", cursorPath, config.content);
+    }
+
     function writeFragment(kind, path, content) {
         if (_fragmentLastContent[kind] === content)
             return;
@@ -439,12 +453,20 @@ Singleton {
             delete _fragmentLastContent[kind];
             const detail = String(output || "").trim() || I18n.tr("Check that Umbriel accepts the generated config", "warning toast when a generated Umbriel config could not be written");
             ToastService.showWarning(I18n.tr("Could not update the generated %1 config", "warning toast when a generated Umbriel config could not be written, %1 is layout or cursor").arg(kind), detail, "", "umbriel-config");
-            layoutWriteFailed = true;
-            layoutShadowed = [];
+            if (kind === "layout") {
+                layoutWriteFailed = true;
+                layoutShadowed = [];
+            } else {
+                cursorWriteFailed = true;
+                cursorShadowed = [];
+            }
             _shadowRevision++;
             shadowConfirmTimer.stop();
         } else {
-            layoutWriteFailed = false;
+            if (kind === "layout")
+                layoutWriteFailed = false;
+            else
+                cursorWriteFailed = false;
             shadowRefreshTimer.restart();
         }
         const pending = _fragmentPending[kind];
@@ -462,6 +484,7 @@ Singleton {
             shadowConfirmTimer.stop();
             _shadowRevision++;
             layoutShadowed = [];
+            cursorShadowed = [];
             return;
         }
         if (confirmed !== true)
@@ -471,6 +494,9 @@ Singleton {
         const layout = UmbrielConfig.layoutConfig(SettingsData, Theme.windowRadius, spacing);
         if (!layoutWriteFailed)
             _checkShadowGroup("layout", "layout.toml", layout.expected, revision, confirmed === true);
+        const cursor = UmbrielConfig.cursorConfig(SettingsData);
+        if (!cursorWriteFailed)
+            _checkShadowGroup("cursor", "cursor.toml", cursor.expected, revision, confirmed === true);
     }
 
     function _checkShadowGroup(group, fragment, expected, revision, confirmed) {
@@ -481,7 +507,10 @@ Singleton {
                 shadowConfirmTimer.restart();
                 return;
             }
-            layoutShadowed = entries;
+            if (group === "layout")
+                layoutShadowed = entries;
+            else
+                cursorShadowed = entries;
         };
         Proc.runCommand(null, [Proc.dmsBin, "config", "resolve-include", "umbriel", fragment], (output, exitCode) => {
             if (revision !== _shadowRevision)

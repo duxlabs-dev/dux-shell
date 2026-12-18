@@ -11,6 +11,48 @@ function clampInt(value, minimum, maximum) {
     return Math.min(maximum, Math.max(minimum, Math.round(number)));
 }
 
+function tomlString(value) {
+    var text = String(value);
+    var out = "\"";
+    for (var i = 0; i < text.length; i++) {
+        var ch = text.charAt(i);
+        var code = text.charCodeAt(i);
+        switch (ch) {
+        case "\\":
+            out += "\\\\";
+            break;
+        case "\"":
+            out += "\\\"";
+            break;
+        case "\b":
+            out += "\\b";
+            break;
+        case "\t":
+            out += "\\t";
+            break;
+        case "\n":
+            out += "\\n";
+            break;
+        case "\f":
+            out += "\\f";
+            break;
+        case "\r":
+            out += "\\r";
+            break;
+        default:
+            if (code < 0x20 || code === 0x7f) {
+                var hex = code.toString(16).toUpperCase();
+                while (hex.length < 4)
+                    hex = "0" + hex;
+                out += "\\u" + hex;
+            } else {
+                out += ch;
+            }
+        }
+    }
+    return out + "\"";
+}
+
 function layoutValues(settings, windowRadius, barSpacing) {
     var s = settings || {};
     var gapsOverride = s.umbrielLayoutGapsOverride ?? -1;
@@ -54,6 +96,55 @@ function layoutConfig(settings, windowRadius, barSpacing) {
 
     return {
         "content": blocks.join("\n\n") + "\n",
+        "expected": expected
+    };
+}
+
+function cursorValues(settings) {
+    var s = settings || {};
+    var cursor = s.cursorSettings || {};
+    var umbriel = cursor.umbriel || {};
+    var theme = cursor.theme === "System Default" ? (s.systemDefaultCursorTheme || "") : (cursor.theme || "");
+    return {
+        "theme": theme,
+        "size": clampInt(cursor.size || 24, 1, 512),
+        "hideTimeoutMs": clampInt(umbriel.hideTimeoutMs || 0, 0, 3600000),
+        "hideWhenTyping": umbriel.hideWhenTyping === true,
+        "hideOnTouch": umbriel.hideOnTouch !== false
+    };
+}
+
+function cursorConfig(settings) {
+    var values = cursorValues(settings);
+    var lines = [HEADER, "", "[input.cursor]"];
+    var expected = {};
+
+    if (values.theme) {
+        lines.push("theme = " + tomlString(values.theme));
+        expected["input.cursor.theme"] = values.theme;
+    }
+    lines.push("size = " + values.size);
+    expected["input.cursor.size"] = values.size;
+
+    if (values.hideTimeoutMs > 0) {
+        lines.push("hide_timeout_ms = " + values.hideTimeoutMs);
+        expected["input.cursor.hide_timeout_ms"] = values.hideTimeoutMs;
+    }
+    if (values.hideWhenTyping) {
+        lines.push("hide_when_typing = true");
+        expected["input.cursor.hide_when_typing"] = true;
+    }
+    if (!values.hideOnTouch) {
+        lines.push("hide_on_touch = false");
+        expected["input.cursor.hide_on_touch"] = false;
+    }
+    // Shadow checks compare effective values, including defaults omitted from the fragment.
+    expected["input.cursor.hide_timeout_ms"] = values.hideTimeoutMs;
+    expected["input.cursor.hide_when_typing"] = values.hideWhenTyping;
+    expected["input.cursor.hide_on_touch"] = values.hideOnTouch;
+
+    return {
+        "content": lines.join("\n") + "\n",
         "expected": expected
     };
 }

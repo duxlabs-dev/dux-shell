@@ -1273,6 +1273,11 @@ var LOCAL_SPEC = {
             },
             mango: {
                 cursorHideTimeout: 0
+            },
+            umbriel: {
+                hideTimeoutMs: 0,
+                hideWhenTyping: false,
+                hideOnTouch: true
             }
         },
         onChange: "updateCompositorCursor"
