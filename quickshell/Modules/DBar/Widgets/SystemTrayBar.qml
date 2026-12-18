@@ -39,6 +39,7 @@ BasePill {
     property bool useAutomaticOverflow: SettingsData.widgetOption("systemTray", widgetData, "trayAutoOverflow")
     property int configuredMaxVisibleItems: SettingsData.widgetOption("systemTray", widgetData, "trayMaxVisibleItems")
     property real configuredIconSpacing: Math.max(0, SettingsData.widgetOption("systemTray", widgetData, "trayIconSpacing"))
+    property bool showTooltips: SettingsData.widgetOption("systemTray", widgetData, "trayShowTooltips")
     property real sectionAvailablePrimarySize: 0
     readonly property var hiddenTrayIds: TrayMenuManager.envHiddenTrayIds
     readonly property var allTrayItems: TrayMenuManager.filterHidden(SystemTray.items.values)
@@ -378,6 +379,33 @@ BasePill {
 
     property bool menuOpen: false
 
+    function trayTooltipText(item) {
+        if (!item)
+            return "";
+        const title = (item.tooltipTitle || "").trim();
+        const description = (item.tooltipDescription || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "").trim();
+        if (title && description)
+            return title + "\n" + description;
+        return title || description;
+    }
+
+    property Item hoveredTrayDelegate: null
+
+    function clearHoveredTrayDelegate(item) {
+        if (root.hoveredTrayDelegate === item)
+            root.hoveredTrayDelegate = null;
+    }
+
+    PillTooltip {
+        pill: root
+        anchorItem: root.hoveredTrayDelegate
+        hovered: root.hoveredTrayDelegate !== null
+        blocked: trayMenuState.showMenu || (root.useOverflowPopup && root.menuOpen)
+        suppressOnPress: false
+        multiline: true
+        text: root.showTooltips ? root.trayTooltipText(root.hoveredTrayDelegate?.trayItem) : ""
+    }
+
     function _openOverflowAt(triggerItem) {
         if (!triggerItem || !root.parentScreen)
             return;
@@ -681,7 +709,11 @@ BasePill {
                 cursorShape: Qt.PointingHandCursor
                 enabled: root.inlineExpanded
 
+                onEntered: root.hoveredTrayDelegate = parent
+                onExited: root.clearHoveredTrayDelegate(parent)
+
                 onPressed: mouse => {
+                    root.hoveredTrayDelegate = null;
                     const pos = mapToItem(inlineVisualContent, mouse.x, mouse.y);
                     inlineItemRipple.trigger(pos.x, pos.y);
                     root.cancelHoverOnPress(mouse);
@@ -797,7 +829,11 @@ BasePill {
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 cursorShape: dragHandler.longPressing ? Qt.DragMoveCursor : Qt.PointingHandCursor
 
+                onEntered: root.hoveredTrayDelegate = delegateRoot
+                onExited: root.clearHoveredTrayDelegate(delegateRoot)
+
                 onPressed: mouse => {
+                    root.hoveredTrayDelegate = null;
                     const pos = mapToItem(visualContent, mouse.x, mouse.y);
                     itemRipple.trigger(pos.x, pos.y);
                     root.cancelHoverOnPress(mouse);

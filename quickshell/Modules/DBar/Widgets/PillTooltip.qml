@@ -13,6 +13,7 @@ Item {
     property bool blocked: false
     property bool hasContent: customContent !== null || text !== ""
     property string text: ""
+    property bool multiline: false
     property bool suppressOnPress: true
     property bool suppressed: false
     readonly property bool pillVisible: pill?.visible ?? false
@@ -100,6 +101,7 @@ Item {
         active: false
         sourceComponent: DTooltip {
             customContent: root.customContent
+            multiline: root.multiline
         }
     }
 }

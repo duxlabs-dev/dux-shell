@@ -229,7 +229,8 @@ var DEFAULTS = {
         trayPopupSingleLine: true,
         trayAutoOverflow: true,
         trayMaxVisibleItems: 0,
-        trayIconSpacing: 0
+        trayIconSpacing: 0,
+        trayShowTooltips: false
     },
     battery: {
         batteryDirection: "horizontal",
