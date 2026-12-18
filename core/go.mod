@@ -11,7 +11,7 @@ require (
 	github.com/dlclark/regexp2/v2 v2.9.1
 	github.com/duxlabs-dev/dux-go v1.6.3-0.20261216154352-fb41940152d7
 	github.com/duxlabs-dev/dux-gop v1.6.3-0.20261215172029-fc878a9776de
-	github.com/duxlabs-dev/dux-icons v0.4.2-0.20261216031701-a44faa3dfaa1
+	github.com/duxlabs-dev/dux-icons v0.4.2-0.20261218165525-ca8465f1ab1d
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/go-git/go-git/v6 v6.0.0-beta.1
 	github.com/godbus/dbus/v5 v5.2.4
