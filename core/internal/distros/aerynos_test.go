@@ -16,13 +16,13 @@ func TestParseMossInstalled(t *testing.T) {
 	}
 }
 
-func TestWithoutUnpublishedSkipsMissingQtBase(t *testing.T) {
-	pkgs := []string{"dux-shell", "dux-qt-base", "niri"}
+func TestWithoutUnpublishedSkipsMissingQtRuntime(t *testing.T) {
+	pkgs := []string{"dux-shell", "dux-qt-runtime", "niri"}
 	keep, skipped := withoutUnpublished(pkgs, map[string]string{"dux-shell": "2.1.2-4", "niri": "26.04-3"})
 	if len(keep) != 2 || keep[0] != "dux-shell" || keep[1] != "niri" || len(skipped) != 1 {
 		t.Fatalf("unstable stream: keep %v, skipped %v", keep, skipped)
 	}
-	keep, _ = withoutUnpublished(pkgs, map[string]string{"dux-shell": "2.1.2-4", "dux-qt-base": "0.4.77-2", "niri": "26.04-3"})
+	keep, _ = withoutUnpublished(pkgs, map[string]string{"dux-shell": "2.1.2-4", "dux-qt-runtime": "0.4.77-2", "niri": "26.04-3"})
 	if len(keep) != 3 {
 		t.Fatalf("volatile stream: keep %v, want all three", keep)
 	}

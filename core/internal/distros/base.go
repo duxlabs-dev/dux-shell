@@ -179,19 +179,17 @@ func (b *BaseDistribution) detectQtRuntimePackage(name string, installed func(st
 	return withGitVariant(b.detectDuxQtRuntime(), gitInstalled)
 }
 
-// MatchQtRuntimeVariant picks the runtime for a fresh install. Stable dms 2.1.x still runs on quickshell, which
-// its package pulls in, so the runtime is skipped; git dms gets the git runtime. An installed runtime is kept,
-// since both variants satisfy every app; G on its row swaps it.
-func MatchQtRuntimeVariant(dependencies []deps.Dependency, disabled map[string]bool) {
+// MatchQtRuntimeVariant gives a fresh install the runtime variant that matches dms. An installed runtime is
+// kept, since both variants satisfy every app; G on its row swaps it.
+func MatchQtRuntimeVariant(dependencies []deps.Dependency) {
 	qtRuntime := slices.IndexFunc(dependencies, func(d deps.Dependency) bool { return d.Name == "dux-qt-runtime" })
 	if qtRuntime < 0 || !dependencies[qtRuntime].CanToggle || dependencies[qtRuntime].Status != deps.StatusMissing {
 		return
 	}
-	dmsGit := slices.ContainsFunc(dependencies, func(d deps.Dependency) bool {
+	dependencies[qtRuntime].Variant = deps.VariantStable
+	if slices.ContainsFunc(dependencies, func(d deps.Dependency) bool {
 		return d.Name == "dms (Dux Shell)" && d.Variant == deps.VariantGit
-	})
-	disabled["dux-qt-runtime"] = !dmsGit
-	if dmsGit {
+	}) {
 		dependencies[qtRuntime].Variant = deps.VariantGit
 	}
 }

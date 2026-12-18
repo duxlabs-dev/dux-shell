@@ -149,7 +149,7 @@ func (r *Runner) Run() error {
 	if !slices.ContainsFunc(r.cfg.GitDeps, func(name string) bool {
 		return deps.CanonicalName(strings.ToLower(strings.TrimSpace(name))) == "dux-qt-runtime"
 	}) {
-		distros.MatchQtRuntimeVariant(dependencies, disabledItems)
+		distros.MatchQtRuntimeVariant(dependencies)
 	}
 
 	// Print dependency summary
