@@ -121,6 +121,8 @@ Singleton {
             "isNiriOrMango": () => CompositorService.isNiri || CompositorService.isMango,
             "isUmbriel": () => CompositorService.isUmbriel,
             "isNiriOrUmbriel": () => CompositorService.isNiri || CompositorService.isUmbriel,
+            "isHyprlandOrUmbriel": () => CompositorService.isHyprland || CompositorService.isUmbriel,
+            "isNiriOrHyprlandOrUmbriel": () => CompositorService.isNiri || CompositorService.isHyprland || CompositorService.isUmbriel,
             "windowRulesCapable": () => CompositorService.supportsWindowRules,
             "layoutCapable": () => CompositorService.supportsLayoutConfig,
             "includesCapable": () => CompositorService.supportsLayoutConfig,

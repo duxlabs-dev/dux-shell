@@ -2721,6 +2721,7 @@ Singleton {
         `;
 
         Proc.runCommand("detectCursorThemes", ["sh", "-c", script], (output, exitCode) => {
+            const previousDefault = systemDefaultCursorTheme;
             const themes = ["System Default"];
             if (output && output.trim()) {
                 const lines = output.trim().split('\n');
@@ -2735,6 +2736,8 @@ Singleton {
                 }
             }
             availableCursorThemes = themes;
+            if (CompositorService.isUmbriel && cursorSettings?.theme === "System Default" && systemDefaultCursorTheme !== previousDefault)
+                updateCompositorCursor();
             done?.();
         });
     }
