@@ -352,7 +352,7 @@ Rectangle {
                             iconName: "cleaning_services"
                             buttonSize: NotificationMetrics.controlSize
                             iconSize: Theme.iconSizeSmall
-                            tooltipText: I18n.tr("Clear from history")
+                            tooltipText: I18n.tr("Clear from history", "notification clear action, removes it from history")
                             onClicked: root.dismissRequested()
                         }
                     }

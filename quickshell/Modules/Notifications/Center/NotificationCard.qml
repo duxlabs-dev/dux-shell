@@ -128,7 +128,7 @@ Item {
         showDismiss: false
         showClose: true
         transientSurfaceTracker: root.transientSurfaceTracker
-        closeTooltip: I18n.tr("Close (keep in history)")
+        closeTooltip: I18n.tr("Close (keep in history)", "notification card close button tooltip")
         onDescriptionExpandedChanged: root.animateResize()
         onExpandRequested: NotificationService.toggleMessageExpansion((notificationData?.notification?.id || "") + "_desc")
         onGroupToggleRequested: root.toggleGroup()
@@ -274,7 +274,7 @@ Item {
                         showDismiss: false
                         showClose: true
                         transientSurfaceTracker: root.transientSurfaceTracker
-                        closeTooltip: I18n.tr("Close (keep in history)")
+                        closeTooltip: I18n.tr("Close (keep in history)", "notification card close button tooltip")
                         onDescriptionExpandedChanged: root.animateResize()
                         onExpandRequested: NotificationService.toggleMessageExpansion((notificationData?.notification?.id || "") + "_desc")
                         onCloseRequested: NotificationService.dismissNotification(row.modelData)

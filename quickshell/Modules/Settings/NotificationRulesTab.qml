@@ -205,7 +205,7 @@ Item {
                 }
 
                 SettingsRow {
-                    subtitle: I18n.tr("Mute, block and priority rules per app")
+                    subtitle: I18n.tr("Mute, block and priority rules per app", "notification rules settings tab description")
                 }
 
                 Repeater {
@@ -275,7 +275,7 @@ Item {
                 tags: ["notification", "mute", "unmute", "popup"]
 
                 SettingsRow {
-                    subtitle: root.mutedRules.length > 0 ? I18n.tr("Apps with notification popups muted. Unmute or delete to remove.") : I18n.tr("No apps muted. Use Mute Popups in a notification's ⋯ menu to add one here.")
+                    subtitle: root.mutedRules.length > 0 ? I18n.tr("Apps with notification popups muted. Unmute or delete to remove.") : I18n.tr("No apps muted. Use Mute Popups in a notification's ⋯ menu to add one here.", "notification rules muted apps card subtitle, empty state")
                 }
 
                 Repeater {
@@ -301,12 +301,12 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 iconName: "block"
-                title: I18n.tr("Blocked apps")
+                title: I18n.tr("Blocked apps", "notification settings card title, list of blocked apps")
                 settingKey: "blockedApps"
                 tags: ["notification", "block", "unblock", "ignore"]
 
                 SettingsRow {
-                    subtitle: root.blockedRules.length > 0 ? I18n.tr("Apps whose notifications are dropped entirely. Unblock to remove.") : I18n.tr("No apps blocked. Use Block in a notification's ⋯ menu to add one here.")
+                    subtitle: root.blockedRules.length > 0 ? I18n.tr("Apps whose notifications are dropped entirely. Unblock to remove.", "notification rules blocked apps card subtitle") : I18n.tr("No apps blocked. Use Block in a notification's ⋯ menu to add one here.", "notification rules blocked apps card subtitle, empty state")
                 }
 
                 Repeater {
@@ -319,7 +319,7 @@ Item {
                         singleLineTitle: true
 
                         DButton {
-                            text: I18n.tr("Unblock")
+                            text: I18n.tr("Unblock", "button that removes an app from the blocked list")
                             variant: "text"
                             onClicked: SettingsData.removeNotificationRule(modelData.index)
                         }
