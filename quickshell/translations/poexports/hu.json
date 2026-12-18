@@ -138,10 +138,10 @@
     "%1 hours": "%1 óra"
   },
   "%1 interface": {
-    "%1 interface": "%1 csatoló"
+    "%1 interface": "%1 interfész"
   },
   "%1 interfaces": {
-    "%1 interfaces": "%1 csatoló"
+    "%1 interfaces": "%1 interfész"
   },
   "%1 is %2 and may use a lot of memory.": {
     "%1 is %2 and may use a lot of memory.": "A(z) %1 értéke %2, és előfordulhat, hogy sok memóriát igényel."
@@ -744,7 +744,7 @@
     "All drives": "Minden meghajtó"
   },
   "All interfaces": {
-    "All interfaces": "Minden csatoló"
+    "All interfaces": "Minden interfész"
   },
   "All plugins": {
     "All plugins": "Minden bővítmény"
@@ -5251,10 +5251,10 @@
     "Interface style": "Felület stílusa"
   },
   "Interfaces": {
-    "Interfaces": "Csatolók"
+    "Interfaces": "Interfészek"
   },
   "Interfaces without their own zone will move to \"%1\".": {
-    "Interfaces without their own zone will move to \"%1\".": "A saját zónával nem rendelkező csatolók átkerülnek ide: „%1”."
+    "Interfaces without their own zone will move to \"%1\".": "A saját zónával nem rendelkező interfészek átkerülnek ide: „%1”."
   },
   "Interlock Open": {
     "Interlock Open": "Retesz nyitva"
@@ -6319,7 +6319,7 @@
     "Mouse behavior": "Egér viselkedése"
   },
   "Move an interface here": {
-    "Move an interface here": "Csatoló áthelyezése ide"
+    "Move an interface here": "Interfész áthelyezése ide"
   },
   "Move down": {
     "Move down": "Mozgatás le"
