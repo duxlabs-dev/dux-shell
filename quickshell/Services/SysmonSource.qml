@@ -61,6 +61,8 @@ QtObject {
         return ids;
     }
     property var heldGpuIds: []
+    // A torn-down host can still run a rebuild queued before its context went away.
+    property bool alive: true
 
     readonly property Connections dgopEvents: Connections {
         target: DgopService
@@ -93,7 +95,10 @@ QtObject {
         syncGpus(gpuIds);
         scheduleRebuild();
     }
-    Component.onDestruction: syncGpus([])
+    Component.onDestruction: {
+        alive = false;
+        syncGpus([]);
+    }
 
     // Paused rows are kept, so a host that pauses as it starts hiding doesn't go blank mid-animation.
     function scheduleRebuild() {
@@ -103,6 +108,8 @@ QtObject {
 
     // Device names only where a type shows more than one device, so a lone GPU reads "GPU".
     function rebuild() {
+        if (!alive)
+            return;
         const shown = active ? (metrics || []).filter(m => m.on) : [];
         rows = shown.map(m => buildRow(m, shown.some(o => o.device !== m.device && Catalog.typeOf(o.device) === Catalog.typeOf(m.device))));
     }

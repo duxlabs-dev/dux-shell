@@ -396,7 +396,7 @@ Singleton {
         case "swap":
             return "swap_horiz";
         case "vram":
-            return "developer_board";
+            return "stacks";
         case "read":
         case "down":
             return "download";
