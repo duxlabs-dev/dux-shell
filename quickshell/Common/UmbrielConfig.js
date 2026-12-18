@@ -94,6 +94,42 @@ function layoutConfig(settings, windowRadius, barSpacing) {
         expected["appearance.blur.radius"] = DEFAULT_BLUR_RADIUS;
     }
 
+    if (settings?.blurEnabled === true) {
+        // DMS requests blur per region over ext-background-effect-v1; only override optimization so a
+        // fullscreen layer host without a client blur region does not blur the whole output.
+        blocks.push([
+            "[[layer_rule]]",
+            "match.namespace = \"^dms:.*\"",
+            "blur_optimized = false"
+        ].join("\n"));
+        // Bar, island and desktop widgets sit on the wallpaper; optimized blur stays cheaper there.
+        blocks.push([
+            "[[layer_rule]]",
+            "match.namespace = \"^dms:(bar|dankisland|desktop-widget:.*)$\"",
+            "blur_optimized = true"
+        ].join("\n"));
+        // Input-only, exclusion and background surfaces do not need blur at all.
+        blocks.push([
+            "[[layer_rule]]",
+            "match.namespace = \"^dms:(blurwallpaper|bar-exclusion|dock-exclusion|frame-exclusion|desktop-input|lock-placement|profile-capture)$\"",
+            "blur = false"
+        ].join("\n"));
+        // Lock and fade overlays only sit above the wallpaper, so use the cached wallpaper blur.
+        blocks.push([
+            "[[layer_rule]]",
+            "match.namespace = \"^dms:(lock-curtain|lock-capture|fade-to-lock|fade-to-dpms)$\"",
+            "blur_optimized = true"
+        ].join("\n"));
+    }
+
+    if (settings?.notificationHideFromScreenShare === true) {
+        blocks.push([
+            "[[layer_rule]]",
+            "match.namespace = \"^dms:notification-popup$\"",
+            "block_capture = true"
+        ].join("\n"));
+    }
+
     return {
         "content": blocks.join("\n\n") + "\n",
         "expected": expected

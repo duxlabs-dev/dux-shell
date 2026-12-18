@@ -163,6 +163,12 @@ Singleton {
             root._lastGapValue = newGaps;
             root.generateLayoutConfig();
         }
+        function onBlurEnabledChanged() {
+            root.generateLayoutConfig();
+        }
+        function onNotificationHideFromScreenShareChanged() {
+            root.generateLayoutConfig();
+        }
         function on_HasLoadedChanged() {
             if (!SettingsData._hasLoaded)
                 return;
