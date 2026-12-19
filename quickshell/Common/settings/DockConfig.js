@@ -1,4 +1,5 @@
 .pragma library
+.import "../LayoutResolver.js" as LayoutResolver
 
 var EDGES = ["top", "bottom", "left", "right"];
 var MAGNIFICATION_PROFILES = ["parabolic", "cosine", "gaussian"];
@@ -146,16 +147,12 @@ function normalize(configs, presets) {
     });
 }
 
-function matches(config, screen) {
-    return config.screenPreferences.some(pref => {
-        if (typeof pref === "string")
-            return pref === screen.name || !!(screen.model && pref === screen.model);
-        return pref.name === screen.name || !!(screen.model && pref.model === screen.model);
-    });
+function matches(config, screen, screens, displayNameMode = "model") {
+    return !!screen && LayoutResolver.screenMatches(screen, config.screenPreferences, screens || [screen], displayNameMode);
 }
 
 function pick(eligible, screen, screens, screenMatches) {
-    const explicit = eligible.find(config => (screenMatches || matches)(config, screen));
+    const explicit = eligible.find(config => (screenMatches || ((config, target) => matches(config, target, screens)))(config, screen));
     if (explicit)
         return explicit;
     const fallback = eligible.find(config => config.screenPreferences.includes("all"));

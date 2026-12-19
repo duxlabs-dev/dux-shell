@@ -15,8 +15,8 @@ QtObject {
     readonly property bool isInstance: instanceId !== "" && instanceData !== null
     readonly property bool syncPositionAcrossScreens: instanceData?.config?.syncPositionAcrossScreens ?? false
     readonly property string screenKey: SettingsData.getScreenDisplayName(screen)
-    readonly property string positionKey: syncPositionAcrossScreens ? "_synced" : screenKey
     readonly property var storedPositions: SessionData.desktopWidgetInstancePositions[instanceId] ?? null
+    readonly property string positionKey: syncPositionAcrossScreens ? "_synced" : (SettingsData.getStoredScreenKey(storedPositions, screen) || screenKey)
     readonly property var anchorKeys: ({
             x: "anchorX",
             y: "anchorY"
@@ -81,11 +81,11 @@ QtObject {
     property var _gridSettingsTrigger: lockScreen ? SessionData.lockScreenWidgetGridSettings : SessionData.desktopWidgetGridSettings
     readonly property int gridSize: {
         void _gridSettingsTrigger;
-        return SessionData.getWidgetGridSetting(lockScreen, screenKey, "size", 40);
+        return SessionData.getWidgetGridSetting(lockScreen, screen, "size", 40);
     }
     readonly property bool gridEnabled: {
         void _gridSettingsTrigger;
-        return SessionData.getWidgetGridSetting(lockScreen, screenKey, "enabled", false);
+        return SessionData.getWidgetGridSetting(lockScreen, screen, "enabled", false);
     }
 
     function snapToGrid(value) {
@@ -117,7 +117,7 @@ QtObject {
     function saveGeometry(updates) {
         if (!isInstance)
             return;
-        SessionData.updateDesktopWidgetInstancePosition(instanceId, positionKey, updates);
+        SessionData.updateDesktopWidgetInstancePosition(instanceId, syncPositionAcrossScreens ? "_synced" : screen, updates);
     }
 
     // Nearest of start edge, center and end edge wins, so a widget dropped near the right grows leftward.

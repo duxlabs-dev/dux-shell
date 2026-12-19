@@ -3235,25 +3235,57 @@ Singleton {
         return !!config?.enabled;
     }
 
+    function getScreenModel(screen) {
+        return ShellLayout.screenModel(screen);
+    }
+
     function getScreenModelIndex(screen) {
-        return LayoutResolver.screenModelIndex(screen, Quickshell.screens);
+        return LayoutResolver.screenModelIndex(ShellLayout.screenIdentity(screen), ShellLayout.screens);
     }
 
     function getScreenDisplayName(screen) {
         if (!screen)
             return "";
-        if (displayNameMode === "model" && screen.model) {
+        const model = getScreenModel(screen);
+        if (displayNameMode === "model" && model) {
             const modelIndex = getScreenModelIndex(screen);
             if (modelIndex >= 0) {
-                return screen.model + "-" + modelIndex;
+                return model + "-" + modelIndex;
             }
-            return screen.model;
+            return model;
         }
         return screen.name;
     }
 
+    function getScreenKeys(screen) {
+        if (!screen)
+            return [];
+        return LayoutResolver.screenKeys(ShellLayout.screenIdentity(screen), ShellLayout.screens, displayNameMode);
+    }
+
+    function screenPreference(screen) {
+        const pref = {
+            name: screen.name,
+            model: getScreenModel(screen)
+        };
+        const modelIndex = getScreenModelIndex(screen);
+        if (modelIndex >= 0)
+            pref.modelIndex = modelIndex;
+        return pref;
+    }
+
+    function getStoredScreenKey(map, screen) {
+        if (!map || !screen)
+            return "";
+        for (const key of getScreenKeys(screen)) {
+            if (map[key] !== undefined)
+                return key;
+        }
+        return "";
+    }
+
     function isScreenInPreferences(screen, prefs) {
-        return LayoutResolver.screenMatches(screen, prefs, Quickshell.screens, displayNameMode);
+        return LayoutResolver.screenMatches(ShellLayout.screenIdentity(screen), prefs, ShellLayout.screens, displayNameMode);
     }
 
     function getFilteredScreens(componentId) {

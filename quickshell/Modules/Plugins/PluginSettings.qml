@@ -287,19 +287,16 @@ Item {
                                 const prefs = root.loadValue("displayPreferences", ["all"]);
                                 if (!Array.isArray(prefs) || prefs.includes("all"))
                                     return false;
-                                return prefs.some(p => p.name === modelData.name);
+                                return SettingsData.isScreenInPreferences(modelData, prefs);
                             }
                             onToggled: isChecked => {
                                 var prefs = root.loadValue("displayPreferences", ["all"]);
                                 if (!Array.isArray(prefs) || prefs.includes("all")) {
                                     prefs = [];
                                 }
-                                prefs = prefs.filter(p => p.name !== modelData.name);
+                                prefs = prefs.filter(p => p !== "all" && !SettingsData.isScreenInPreferences(modelData, [p]));
                                 if (isChecked) {
-                                    prefs.push({
-                                        name: modelData.name,
-                                        model: modelData.model || ""
-                                    });
+                                    prefs.push(SettingsData.screenPreference(modelData));
                                 }
                                 root.saveValue("displayPreferences", prefs);
                             }

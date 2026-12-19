@@ -1,4 +1,5 @@
 import QtQuick
+import qs.Common
 import qs.Modules.ControlCenter.Details
 
 OsdDetailSheet {
@@ -8,6 +9,6 @@ OsdDetailSheet {
         anchors.fill: parent
         initialDeviceName: osd.device?.name ?? ""
         screenName: osd.screen?.name ?? ""
-        screenModel: osd.screen?.model ?? ""
+        screenModel: SettingsData.getScreenModel(osd.screen)
     }
 }

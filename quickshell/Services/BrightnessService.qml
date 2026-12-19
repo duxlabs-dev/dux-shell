@@ -388,11 +388,48 @@ Singleton {
         return (Quickshell.screens || []).find(s => s.name === screen) ?? null;
     }
 
-    function screenPinnedDevices(screen) {
+    function screenPinKeys(screen) {
         const resolved = resolveScreen(screen);
-        if (resolved)
-            return pinnedDevices(SettingsData.getScreenDisplayName(resolved));
-        return typeof screen === "string" ? pinnedDevices(screen) : [];
+        if (!resolved)
+            return typeof screen === "string" && screen ? [screen] : [];
+        return SettingsData.getScreenKeys(resolved);
+    }
+
+    function screenPinnedDevices(screen) {
+        const pins = CacheData.brightnessDevicePins || {};
+        for (const key of screenPinKeys(screen)) {
+            if (pins[key] !== undefined)
+                return pinnedDevices(key);
+        }
+        return [];
+    }
+
+    function migrateScreenPins(screen) {
+        const resolved = resolveScreen(screen);
+        if (!resolved)
+            return typeof screen === "string" ? screen : "";
+        const canonical = SettingsData.getScreenDisplayName(resolved);
+        const pins = JSON.parse(JSON.stringify(CacheData.brightnessDevicePins || {}));
+        const merged = QmlUtils.normalizePinList(pins[canonical]);
+        let changed = false;
+        for (const key of screenPinKeys(resolved)) {
+            if (key === canonical || pins[key] === undefined)
+                continue;
+            for (const id of QmlUtils.normalizePinList(pins[key])) {
+                if (!merged.includes(id))
+                    merged.push(id);
+            }
+            delete pins[key];
+            changed = true;
+        }
+        if (changed) {
+            if (merged.length > 0)
+                pins[canonical] = merged;
+            else
+                delete pins[canonical];
+            CacheData.set("brightnessDevicePins", pins);
+        }
+        return canonical;
     }
 
     function screenMatchedDevice(screen) {
@@ -577,10 +614,11 @@ Singleton {
         case "software": {
             const screens = Quickshell.screens || [];
             const screen = screens.find(s => s.name === tail);
-            if (!screen?.model)
+            const model = SettingsData.getScreenModel(screen);
+            if (!model)
                 return tail;
-            const duplicateModel = screens.filter(s => s.model === screen.model).length > 1;
-            return duplicateModel ? screen.model + " (" + tail + ")" : screen.model;
+            const duplicateModel = screens.filter(s => SettingsData.getScreenModel(s) === model).length > 1;
+            return duplicateModel ? model + " (" + tail + ")" : model;
         }
         case "backlight": {
             const backlights = (devices || []).filter(d => d.class === "backlight");
@@ -591,10 +629,11 @@ Singleton {
             const screens = Quickshell.screens || [];
             const externalScreens = screens.filter(s => !isInternalPanelName(s.name));
             const ddcDevices = (devices || []).filter(d => d.class === "ddc");
-            if (externalScreens.length === 1 && ddcDevices.length === 1 && externalScreens[0].model) {
+            const externalModel = externalScreens.length === 1 ? SettingsData.getScreenModel(externalScreens[0]) : "";
+            if (externalScreens.length === 1 && ddcDevices.length === 1 && externalModel) {
                 const softwareCoversScreen = (devices || []).some(d => d.class === "software" && deviceTail(d) === externalScreens[0].name);
                 if (!softwareCoversScreen)
-                    return externalScreens[0].model;
+                    return externalModel;
             }
             return tail;
         }

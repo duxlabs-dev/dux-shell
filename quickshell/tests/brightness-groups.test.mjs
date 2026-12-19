@@ -21,7 +21,10 @@ function service(globals) {
         I18n: { tr: text => text },
         Quickshell: { screens: [] },
         CompositorService: { getFocusedScreen: () => null },
-        SettingsData: { getScreenDisplayName: screen => screen?.name ?? "" },
+        SettingsData: {
+            getScreenDisplayName: screen => screen?.name ?? "",
+            getScreenKeys: screen => [screen?.name, screen?.model].filter(Boolean)
+        },
         SessionData: {
             lastBrightnessDevice: "",
             getBrightnessExponential: () => false,
@@ -66,7 +69,9 @@ function service(globals) {
         "lastIpcTargets",
         "resolveScreen",
         "pinnedDevices",
+        "screenPinKeys",
         "screenPinnedDevices",
+        "migrateScreenPins",
         "screenMatchedDevice",
         "screenAutoTargets",
         "screenBrightnessTargets",
@@ -145,7 +150,7 @@ test("pins read legacy single-device strings and skip unplugged devices", () => 
 test("each screen targets its own pins and only unpinned screens follow the last target", () => {
     const context = service({
         devices: [{ id: "ddc:i2c-11" }, { id: "ddc:i2c-12" }, { id: "ddc:i2c-13" }, { id: "backlight:a" }],
-        SettingsData: { getScreenDisplayName: screen => screen.name },
+        SettingsData: { getScreenDisplayName: screen => screen.name, getScreenKeys: screen => [screen?.name, screen?.model].filter(Boolean) },
         CacheData: { brightnessDevicePins: { "DP-1": ["ddc:i2c-11"], "DP-2": ["ddc:i2c-12", "ddc:i2c-13"] } },
         lastIpcDevice: "backlight:a"
     });
@@ -162,7 +167,7 @@ test("each screen targets its own pins and only unpinned screens follow the last
 test("only screens that target the changed device react to it", () => {
     const context = service({
         devices: [{ id: "ddc:i2c-11" }, { id: "ddc:i2c-12" }, { id: "ddc:i2c-13" }],
-        SettingsData: { getScreenDisplayName: screen => screen.name },
+        SettingsData: { getScreenDisplayName: screen => screen.name, getScreenKeys: screen => [screen?.name, screen?.model].filter(Boolean) },
         CacheData: { brightnessDevicePins: { "DP-1": ["ddc:i2c-11"], "DP-2": ["ddc:i2c-12", "ddc:i2c-13"] } }
     });
 
@@ -180,7 +185,7 @@ test("pins silence a device that changes on its own but never the keyboard backl
     const devices = [{ id: panel, class: "backlight" }, { id: touchBar, class: "backlight" }, { id: keyboard, class: "leds" }];
     const context = service({
         devices,
-        SettingsData: { getScreenDisplayName: screen => screen.name },
+        SettingsData: { getScreenDisplayName: screen => screen.name, getScreenKeys: screen => [screen?.name, screen?.model].filter(Boolean) },
         CacheData: { brightnessDevicePins: { "eDP-1": [panel] } },
         lastIpcDevice: panel
     });
@@ -276,7 +281,10 @@ test("screenPinnedDevices resolves screen names under displayNameMode model and 
     const hdmi = { name: "HDMI-A-1", model: "Mi Monitor" };
     const context = service({
         Quickshell: { screens: [dp3, hdmi] },
-        SettingsData: { getScreenDisplayName: screen => screen?.model || screen?.name || "" },
+        SettingsData: {
+            getScreenDisplayName: screen => screen?.model || screen?.name || "",
+            getScreenKeys: screen => [screen?.name, screen?.model].filter(Boolean)
+        },
         devices: [{ id: "software:DP-3", class: "software" }, { id: "software:HDMI-A-1", class: "software" }],
         CacheData: { brightnessDevicePins: { G243FW: ["software:DP-3"], "Mi Monitor": ["software:HDMI-A-1"], "DP-9": ["software:DP-3"] } }
     });
@@ -286,6 +294,41 @@ test("screenPinnedDevices resolves screen names under displayNameMode model and 
     assert.deepEqual(plain(context.screenPinnedDevices("DP-3")), ["software:DP-3"]);
     assert.deepEqual(plain(context.screenPinnedDevices(hdmi)), ["software:HDMI-A-1"]);
     assert.deepEqual(plain(context.screenPinnedDevices("DP-9")), ["software:DP-3"]);
+});
+
+test("screenPinnedDevices resolves legacy Unknown pin keys", () => {
+    const screen = { name: "DP-3", model: "Unknown" };
+    const context = service({
+        Quickshell: { screens: [screen] },
+        SettingsData: {
+            getScreenDisplayName: () => "G243FW",
+            getScreenKeys: () => ["G243FW", "DP-3", "Unknown-0", "Unknown"]
+        },
+        devices: [{ id: "software:DP-3", class: "software" }],
+        CacheData: { brightnessDevicePins: { "Unknown-0": ["software:DP-3"] } }
+    });
+    assert.deepEqual(plain(context.screenPinnedDevices("DP-3")), ["software:DP-3"]);
+});
+
+test("migrateScreenPins merges legacy pins into the canonical key", () => {
+    const screen = { name: "DP-3", model: "Unknown" };
+    const context = service({
+        Quickshell: { screens: [screen] },
+        SettingsData: {
+            getScreenDisplayName: () => "G243FW",
+            getScreenKeys: () => ["G243FW", "DP-3", "Unknown-0", "Unknown"]
+        },
+        devices: [{ id: "software:DP-3", class: "software" }, { id: "ddc:i2c-11", class: "ddc" }],
+        CacheData: {
+            brightnessDevicePins: { "Unknown-0": ["software:DP-3"], "G243FW": ["ddc:i2c-11"] },
+            set(key, value) {
+                this[key] = value;
+            }
+        }
+    });
+    assert.equal(context.migrateScreenPins("DP-3"), "G243FW");
+    assert.deepEqual(plain(context.CacheData.brightnessDevicePins), { "G243FW": ["ddc:i2c-11", "software:DP-3"] });
+    assert.deepEqual(plain(context.screenPinnedDevices("DP-3")), ["ddc:i2c-11", "software:DP-3"]);
 });
 
 test("sliderDefaultTargets enforces explicit device, legacy fallback, and pins", () => {

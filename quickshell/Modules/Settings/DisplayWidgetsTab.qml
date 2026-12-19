@@ -155,7 +155,7 @@ Item {
                         title: SettingsData.getScreenDisplayName(modelData)
                         subtitle: {
                             const size = currentMode ? currentMode.width + "×" + currentMode.height + "@" + Math.round(currentMode.refresh / 1000) + "Hz" : modelData.width + "×" + modelData.height;
-                            return size + " · " + (SettingsData.displayNameMode === "system" ? (modelData.model || I18n.tr("Unknown Model")) : modelData.name);
+                            return size + " · " + (SettingsData.displayNameMode === "system" ? (SettingsData.getScreenModel(modelData) || I18n.tr("Unknown Model")) : modelData.name);
                         }
                     }
                 }
