@@ -226,10 +226,15 @@ Item {
         return SettingsData.dockConfiguredReservationForEdge(screen, side);
     }
 
+    function frameOffsetForEdge(side) {
+        return CompositorService.frameWindowVisibleForScreen(screen) ? SettingsData.frameEdgeInsetForSide(screen, side) : 0;
+    }
+
     function edgeInset(side) {
         const dockOffset = dockOffsetForEdge(side);
         const dockShadowClearance = shadowEnabled ? Math.max(0, shadowBuffer - Theme.spacingM) : 0;
-        return Theme.spacingM + Math.max(barEdgeOffsets[side], dockOffset + (dockOffset > 0 ? dockShadowClearance : 0));
+        const dockAndFrameOffset = dockOffset + frameOffsetForEdge(side);
+        return Theme.spacingM + Math.max(barEdgeOffsets[side], dockAndFrameOffset + (dockAndFrameOffset > 0 ? dockShadowClearance : 0));
     }
 
     function placeAlong(align, extent, size, startSide, endSide) {
