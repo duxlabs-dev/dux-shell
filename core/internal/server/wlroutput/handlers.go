@@ -148,25 +148,6 @@ func (m *Manager) configure(heads []HeadConfig, test bool, resultChan chan<- err
 		resultChan <- fmt.Errorf("configuration cancelled (outdated serial)")
 	})
 
-	time.AfterFunc(time.Second, func() {
-		err := m.wlCtx.PostAndWait(func() error {
-			if responded {
-				return nil
-			}
-			responded = true
-			config.Destroy()
-			resultChan <- fmt.Errorf("timeout waiting for configuration response")
-			return nil
-		})
-		if err == nil {
-			return
-		}
-		select {
-		case resultChan <- err:
-		default:
-		}
-	})
-
 	headsByName := make(map[string]*headState)
 	m.heads.Range(func(key uint32, head *headState) bool {
 		if !head.finished {
@@ -266,7 +247,6 @@ func (m *Manager) configure(heads []HeadConfig, test bool, resultChan chan<- err
 	}
 
 	if applyErr != nil {
-		responded = true
 		config.Destroy()
 		action := "apply"
 		if test {
@@ -275,4 +255,23 @@ func (m *Manager) configure(heads []HeadConfig, test bool, resultChan chan<- err
 		resultChan <- fmt.Errorf("failed to %s configuration: %w", action, applyErr)
 		return
 	}
+
+	time.AfterFunc(time.Second, func() {
+		err := m.wlCtx.PostAndWait(func() error {
+			if responded {
+				return nil
+			}
+			responded = true
+			config.Destroy()
+			resultChan <- fmt.Errorf("timeout waiting for configuration response")
+			return nil
+		})
+		if err == nil {
+			return
+		}
+		select {
+		case resultChan <- err:
+		default:
+		}
+	})
 }
