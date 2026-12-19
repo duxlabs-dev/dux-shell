@@ -1171,6 +1171,7 @@ PanelWindow {
         win._scheduleSurfaceRefresh();
         win._scheduleBlurRebuild();
         IdleSurfaces.surfaceFor("popout", win._screenName)?.remap();
+        IdleSurfaces.surfaceFor("popout-private", win._screenName)?.remap();
     }
 
     Component.onCompleted: {
