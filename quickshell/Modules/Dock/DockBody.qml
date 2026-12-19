@@ -532,7 +532,7 @@ FocusScope {
         return dock.dockReserveZone;
     }
 
-    property real animationHeadroom: Math.ceil(dock.config.iconSize * 0.35)
+    property real animationHeadroom: Math.ceil(dock.config.iconSize * 0.65)
     readonly property real stripOverflow: animationHeadroom + dock.config.spacing
 
     readonly property real surfaceImplicitWidth: isVertical ? (Theme.px(dockGeometry.surfaceThickness + dock.config.iconSize * 0.3, _dpr) + animationHeadroom) : 0
