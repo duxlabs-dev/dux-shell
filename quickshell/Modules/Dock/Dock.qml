@@ -87,7 +87,7 @@ Variants {
             blurWidth: body.blurWidth
             blurHeight: body.blurHeight
             blurRadius: body.blurRadius
-            extraRegions: notchBlur.item ? [notchBlur.item] : []
+            extraRegions: (notchBlur.item ? [notchBlur.item] : []).concat(body.iconBlurRegions)
         }
 
         LazyLoader {
