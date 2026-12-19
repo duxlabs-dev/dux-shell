@@ -751,6 +751,11 @@ Item {
                                 event.accepted = true;
                                 return;
                             }
+                            if (root.pam.face.active) {
+                                root.pam.face.stop();
+                                event.accepted = true;
+                                return;
+                            }
                             clear();
                             root.lockHost.setInputRevealed(false);
                             passwordBox.showPassword = false;

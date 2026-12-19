@@ -74,6 +74,20 @@ TestCase {
         compare(pam.passwd.starts, 0);
     }
 
+    function test_activityAuthStartsFaceContextWhenDedicatedServicePresent() {
+        // no face module in the primary stack, but /etc/pam.d/dankshell-face exists (not in the missing list)
+        SettingsData.lockPamExternallyManaged = true;
+        const pam = lockedPam();
+        verify(!pam.faceAuthDetected);
+        verify(pam.faceServiceAvailable);
+        pam.lockSecuredAt = Date.now() - 60000;
+        pam.tryActivityAuth();
+        compare(pam.face.starts, 1);
+        compare(pam.passwd.starts, 0);
+        pam.face.finish(PamResult.Success);
+        compare(pam.unlockInProgress, true);
+    }
+
     function test_pendingRetryCancelled_data() {
         return [
             {

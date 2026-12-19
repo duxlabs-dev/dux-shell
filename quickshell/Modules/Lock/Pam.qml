@@ -18,6 +18,7 @@ Scope {
 
     readonly property alias passwd: passwd
     readonly property alias fprint: fprint
+    readonly property alias face: face
     readonly property alias u2f: u2f
     property string lockMessage
     property string state
@@ -46,6 +47,7 @@ Scope {
     function resetAuthFlows(): void {
         passwd.abort();
         fprint.stop();
+        face.stop();
         u2f.abort();
         u2fErrorRetry.running = false;
         u2fPendingTimeout.running = false;
@@ -144,6 +146,8 @@ Scope {
         return "";
     }
     readonly property bool faceAuthDetected: ["pam_howdy", "pam_sentinel", "pam_face", "pam_gaze", "libbiopass_pam"].some(moduleName => PamStack.moduleEnabled(root.primaryPamText, moduleName))
+    // dedicated face service only runs when the provider is not already in the primary stack (would scan twice)
+    readonly property bool faceServiceAvailable: dankshellFaceWatcher.loaded && !root.faceAuthDetected
 
     FileView {
         id: customPamWatcher
@@ -196,6 +200,13 @@ Scope {
         id: loginPamWatcher
 
         path: "/etc/pam.d/login"
+        printErrors: false
+    }
+
+    FileView {
+        id: dankshellFaceWatcher
+
+        path: "/etc/pam.d/dankshell-face"
         printErrors: false
     }
 
@@ -303,6 +314,7 @@ Scope {
             if (res === PamResult.Success) {
                 if (!root.unlockInProgress) {
                     fprint.stop();
+                    face.stop();
                     root.proceedAfterPrimaryAuth();
                 }
                 return;
@@ -503,6 +515,34 @@ Scope {
         }
     }
 
+    // concurrent with passwd, like fprint: whichever succeeds first wins; a failed scan never blocks the password prompt
+    PamContext {
+        id: face
+
+        readonly property bool available: root.faceServiceAvailable
+
+        function startAttempt(): void {
+            if (!available || active || root.unlockInProgress)
+                return;
+            start();
+        }
+
+        function stop(): void {
+            abort();
+        }
+
+        config: "dankshell-face"
+        configDirectory: "/etc/pam.d"
+
+        onCompleted: res => {
+            if (res === PamResult.Success) {
+                stop();
+                passwd.abort();
+                root.proceedAfterPrimaryAuth();
+            }
+        }
+    }
+
     PamContext {
         id: u2f
 
@@ -632,13 +672,17 @@ Scope {
         const now = Date.now();
         const gap = root.lastActivityAt > 0 ? now - root.lastActivityAt : Timing.lockActivityReturnMs;
         root.lastActivityAt = now;
-        if (!root.lockSecured || passwd.active || root.unlockInProgress || !root.faceAuthDetected)
+        if (!root.lockSecured || passwd.active || face.active || root.unlockInProgress || (!root.faceAuthDetected && !root.faceServiceAvailable))
             return;
         if (now - root.lockSecuredAt < Timing.lockActivityReturnMs || gap < Timing.lockActivityReturnMs)
             return;
         if (root.activityAttempts >= Timing.lockActivityMaxAttempts)
             return;
         root.activityAttempts++;
+        if (root.faceServiceAvailable) {
+            face.startAttempt();
+            return;
+        }
         root.responseSubmitted = false;
         root.awaitingUserInput = false;
         passwd.start();
