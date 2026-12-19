@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Services.Pam
 import qs.Common
 import qs.Services
+import "../../Common/PamStack.js" as PamStack
 
 Scope {
     id: root
@@ -32,6 +33,9 @@ Scope {
     property bool awaitingUserInput: false
     // false until a prompt is answered this attempt; until then the stall guard covers the scan phase
     property bool authAnswered: false
+    property double lockSecuredAt: 0
+    property double lastActivityAt: 0
+    property int activityAttempts: 0
     readonly property bool authBusy: passwd.active && !root.awaitingUserInput
     property var attemptInfoMessages: []
     property bool lockoutAnnouncedThisAttempt: false
@@ -125,6 +129,21 @@ Scope {
     readonly property bool fprintSuppressedByPrimaryPam: !AdminPolicy.disableCustomLockPam && (SettingsData.lockPamExternallyManaged || (customPamActive && SettingsData.lockPamInlineFprint))
     readonly property bool u2fSuppressedByPrimaryPam: !AdminPolicy.disableCustomLockPam && (SettingsData.lockPamExternallyManaged || (customPamActive && SettingsData.lockPamInlineU2f))
     readonly property bool customU2fPamActive: SettingsData.lockU2fPamPath !== "" && customU2fPamWatcher.loaded
+    // mirrors the passwd context config resolution further down
+    readonly property string primaryPamText: {
+        if (AdminPolicy.disableCustomLockPam)
+            return dankshellConfigWatcher.loaded ? dankshellConfigWatcher.text : loginPamWatcher.text;
+        if (root.customPamActive)
+            return customPamWatcher.text;
+        if (SettingsData.lockPamExternallyManaged)
+            return loginPamWatcher.text;
+        if (dankshellConfigWatcher.loaded)
+            return dankshellConfigWatcher.text;
+        if (userPamWatcher.loaded)
+            return userPamWatcher.text;
+        return "";
+    }
+    readonly property bool faceAuthDetected: ["pam_howdy", "pam_sentinel", "pam_face", "pam_gaze", "libbiopass_pam"].some(moduleName => PamStack.moduleEnabled(root.primaryPamText, moduleName))
 
     FileView {
         id: customPamWatcher
@@ -170,6 +189,13 @@ Scope {
         id: userPamWatcher
 
         path: root.userPamDir + "/dankshell"
+        printErrors: false
+    }
+
+    FileView {
+        id: loginPamWatcher
+
+        path: "/etc/pam.d/login"
         printErrors: false
     }
 
@@ -601,15 +627,34 @@ Scope {
             fprint.recover();
     }
 
+    // a passive face scan must not start at lock time (#3775): only return activity after stillness arms it
+    function tryActivityAuth(): void {
+        const now = Date.now();
+        const gap = root.lastActivityAt > 0 ? now - root.lastActivityAt : Timing.lockActivityReturnMs;
+        root.lastActivityAt = now;
+        if (!root.lockSecured || passwd.active || root.unlockInProgress || !root.faceAuthDetected)
+            return;
+        if (now - root.lockSecuredAt < Timing.lockActivityReturnMs || gap < Timing.lockActivityReturnMs)
+            return;
+        if (root.activityAttempts >= Timing.lockActivityMaxAttempts)
+            return;
+        root.activityAttempts++;
+        root.responseSubmitted = false;
+        root.awaitingUserInput = false;
+        passwd.start();
+    }
+
     Connections {
         target: SessionService
 
         function onSessionResumed() {
             fprint.recover();
+            tryActivityAuth();
         }
 
         function onLidOpened() {
             fprint.recover();
+            tryActivityAuth();
         }
     }
 
@@ -682,6 +727,9 @@ Scope {
         root.lockoutAnnouncedThisAttempt = false;
         root.resetAuthFlows();
         root.responseSubmitted = false;
+        root.lockSecuredAt = Date.now();
+        root.lastActivityAt = 0;
+        root.activityAttempts = 0;
         fprint.tries = 0;
         fprint.errorTries = 0;
         fprint.readerRechecked = false;
