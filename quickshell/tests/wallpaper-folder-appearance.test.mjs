@@ -156,7 +156,7 @@ test("materialWallpaperEntry reads per-display inheritance from the target mode'
             "DP-1": { light: { preset: "unused-light" }, dark: { preset: "dp1-dark" } }
         }
     });
-    for (const name of ["_screenByName", "_findMonitorValue", "materialWallpaperEntry"])
+    for (const name of ["_screenByName", "_screenKeys", "_findMonitorValue", "materialWallpaperEntry"])
         vm.runInContext(extractFunction(sessionSource, name), context);
     const target = { screen: "DP-1", key: "DP-1", separate: true, perMonitor: true };
     assert.equal(context.materialWallpaperEntry(Object.assign({ light: true }, target)).preset, "global-light");

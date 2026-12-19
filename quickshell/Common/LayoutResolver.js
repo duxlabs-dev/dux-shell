@@ -10,24 +10,105 @@ function option(config, key, defaults, fallback) {
     return config?.[key] === undefined ? (defaults?.[key] ?? fallback) : config[key];
 }
 
-function screenModelIndex(screen, screens) {
-    if (!screen?.model)
+function usableModel(model) {
+    const value = typeof model === "string" ? model.trim() : "";
+    return value && value.toLowerCase() !== "unknown" ? value : "";
+}
+
+function screenModel(screen, output) {
+    return usableModel(output?.model) || usableModel(screen?.model);
+}
+
+function modelIndexFor(model, screen, screens, modelOf) {
+    if (!model)
         return -1;
-    const matches = screens.filter(candidate => candidate.model === screen.model).slice().sort((a, b) => a.x - b.x || a.y - b.y);
+    const matches = screens.filter(candidate => modelOf(candidate) === model).slice().sort((a, b) => a.x - b.x || a.y - b.y);
     return matches.length > 1 ? matches.findIndex(candidate => candidate.name === screen.name) : -1;
+}
+
+function screenModelIndex(screen, screens) {
+    return modelIndexFor(usableModel(screen?.model), screen, screens, candidate => usableModel(candidate.model));
+}
+
+function legacyModelOf(screen) {
+    if (typeof screen?.legacyModel === "string")
+        return screen.legacyModel;
+    return usableModel(screen?.model) ? "" : (screen?.model || "");
+}
+
+function legacyScreenModelIndex(screen, screens) {
+    return modelIndexFor(legacyModelOf(screen), screen, screens, legacyModelOf);
+}
+
+function screenInfo(screen, screens) {
+    const model = usableModel(screen?.model);
+    const modelIndex = screenModelIndex(screen, screens);
+    const legacyModel = legacyModelOf(screen);
+    const legacyIndex = legacyScreenModelIndex(screen, screens);
+    return {
+        model,
+        modelIndex,
+        modelDisplayName: model ? model + (modelIndex >= 0 ? "-" + modelIndex : "") : "",
+        legacyModel,
+        legacyIndex,
+        legacyDisplayName: legacyModel ? legacyModel + (legacyIndex >= 0 ? "-" + legacyIndex : "") : ""
+    };
+}
+
+function screenKeys(screen, screens, displayNameMode) {
+    if (!screen)
+        return [];
+    const info = screenInfo(screen, screens);
+    const keys = [];
+    const add = key => {
+        if (typeof key === "string" && key && !keys.includes(key))
+            keys.push(key);
+    };
+    add(displayNameMode === "model" ? (info.modelDisplayName || screen.name) : screen.name);
+    add(info.modelDisplayName);
+    add(screen.name);
+    add(info.legacyDisplayName);
+    add(info.model);
+    add(info.legacyModel);
+    add(screen.model);
+    return keys;
 }
 
 function screenMatches(screen, preferences, screens, displayNameMode) {
     if (!screen)
         return false;
-    const modelIndex = screenModelIndex(screen, screens);
-    const displayName = displayNameMode === "model" && screen.model ? screen.model + (modelIndex >= 0 ? "-" + modelIndex : "") : screen.name;
+    const info = screenInfo(screen, screens);
+    const displayName = displayNameMode === "model" ? (info.modelDisplayName || screen.name) : screen.name;
     return preferences.some(pref => {
-        if (typeof pref === "string")
-            return pref === "all" || pref === screen.name || pref === (displayNameMode === "model" ? displayName : screen.model);
-        if (displayNameMode !== "model")
+        if (typeof pref === "string") {
+            if (pref === "all" || pref === screen.name)
+                return true;
+            if (displayNameMode === "model")
+                return pref === displayName || (!!info.legacyDisplayName && pref === info.legacyDisplayName);
+            return pref === info.model || pref === info.modelDisplayName || (!!info.legacyModel && (pref === info.legacyModel || pref === info.legacyDisplayName));
+        }
+        if (displayNameMode !== "model" && pref.name !== undefined)
             return pref.name === screen.name;
-        return !!pref.model && !!screen.model && pref.model === screen.model && (pref.modelIndex === undefined || pref.modelIndex === modelIndex);
+        const prefModel = usableModel(pref.model);
+        if (prefModel) {
+            if (info.model && prefModel === info.model) {
+                if (pref.modelIndex === undefined)
+                    return true;
+                return pref.modelIndex === info.modelIndex;
+            }
+            if (info.legacyModel && prefModel === info.legacyModel) {
+                if (pref.modelIndex !== undefined)
+                    return pref.modelIndex === info.legacyIndex;
+                return pref.name === undefined || pref.name === screen.name;
+            }
+            return pref.name === screen.name;
+        }
+        if (pref.model && pref.model === info.legacyModel) {
+            if (pref.modelIndex !== undefined)
+                return pref.modelIndex === info.legacyIndex;
+            return pref.name === undefined || pref.name === screen.name;
+        }
+        return pref.name === screen.name;
     });
 }
 

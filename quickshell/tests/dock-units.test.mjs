@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import test from "node:test";
+import { loadScript } from "./qml-script.mjs";
 
-const config = vm.createContext({});
-vm.runInContext(readFileSync(new URL("../Common/settings/DockConfig.js", import.meta.url), "utf8").replace(/^\.pragma.*$/m, ""), config);
+const config = loadScript(new URL("../Common/settings/DockConfig.js", import.meta.url));
 const plain = value => JSON.parse(JSON.stringify(value));
 
 const widgets = [{ id: "clock", widgetId: "clock" }, { id: "apps", widgetId: "appsDock" }, { id: "hidden", widgetId: "sysmon", enabled: false }, { id: "launcher", widgetId: "dockLauncher" }, { id: "trash", widgetId: "dockTrash" }];
@@ -95,6 +95,26 @@ test("a dock shown only in the overview resolves onto an edge no enabled dock ho
     assert.equal(config.resolveEdge([{ ...config.create("dock", "Dock"), enabled: false }], screen, [screen], "bottom"), null);
     const enabled = { ...config.create("second", "Second"), enabled: true };
     assert.equal(config.resolveEdge([overviewOnly, enabled], screen, [screen], "bottom"), enabled);
+});
+
+test("dock matching resolves duplicate model indexes and legacy Unknown keys", () => {
+    const screens = [
+        { name: "DP-1", model: "Panel", legacyModel: "Unknown", x: 0, y: 0 },
+        { name: "DP-2", model: "Panel", legacyModel: "Unknown", x: 1920, y: 0 }
+    ];
+    const modelOnly = { ...config.create("dock", "Dock"), screenPreferences: [{ model: "Panel", modelIndex: 1 }] };
+    assert.equal(config.matches(modelOnly, screens[0], screens), false);
+    assert.equal(config.matches(modelOnly, screens[1], screens), true);
+    const legacy = { ...config.create("dock", "Dock"), screenPreferences: ["Unknown-0"] };
+    assert.equal(config.matches(legacy, screens[0], screens), true);
+    assert.equal(config.matches(legacy, screens[1], screens), false);
+    const chosen = { ...config.create("chosen", "Chosen"), screenPreferences: [{ name: "DP-2", model: "Stale" }] };
+    assert.equal(config.resolve([chosen], screens[1], screens), chosen);
+    assert.equal(config.resolve([chosen], screens[0], screens), null);
+    const swapped = [{ ...screens[0], x: 1920 }, { ...screens[1], x: 0 }];
+    const indexed = { ...config.create("indexed", "Indexed"), screenPreferences: [{ name: "DP-1", model: "Panel", modelIndex: 0 }] };
+    assert.equal(config.matches(indexed, swapped[0], swapped), false);
+    assert.equal(config.matches(indexed, swapped[1], swapped), true);
 });
 
 test("settings reorder follows the saved dock order and pins travel with the widget after them", () => {

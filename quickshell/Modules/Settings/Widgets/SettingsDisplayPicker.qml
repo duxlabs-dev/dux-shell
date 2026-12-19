@@ -25,14 +25,7 @@ Column {
     spacing: SettingsMetrics.groupGap
 
     function screenPref(screen) {
-        const pref = {
-            name: screen.name,
-            model: screen.model || ""
-        };
-        const modelIndex = SettingsData.getScreenModelIndex(screen);
-        if (modelIndex >= 0)
-            pref.modelIndex = modelIndex;
-        return pref;
+        return SettingsData.screenPreference(screen);
     }
 
     SettingsToggleRow {
@@ -63,7 +56,7 @@ Column {
             required property var modelData
 
             text: SettingsData.getScreenDisplayName(modelData)
-            description: modelData.width + "×" + modelData.height + " · " + (SettingsData.displayNameMode === "system" ? (modelData.model || I18n.tr("Unknown Model")) : modelData.name)
+            description: modelData.width + "×" + modelData.height + " · " + (SettingsData.displayNameMode === "system" ? (SettingsData.getScreenModel(modelData) || I18n.tr("Unknown Model")) : modelData.name)
             enabled: !root.localAllDisplays
             checked: root.localAllDisplays || SettingsData.isScreenInPreferences(modelData, root.displayPreferences)
             onToggled: checked => {
