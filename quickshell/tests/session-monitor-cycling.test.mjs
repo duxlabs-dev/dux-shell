@@ -30,12 +30,24 @@ function session(initial, options = {}) {
         screens: options.screens ?? [{ name: "DP-1", model: "LG 27" }, { name: "HDMI-A-1", model: "" }],
         displayNameMode: options.displayNameMode ?? "model"
     };
+    const resolvedModels = options.resolvedModels ?? {};
+    const getScreenModel = screen => resolvedModels[screen?.name] ?? screen?.model ?? "";
     const getScreenModelIndex = screen => {
-        if (!screen?.model)
+        const model = getScreenModel(screen);
+        if (!model)
             return -1;
-        const matching = state.screens.filter(s => s.model === screen.model);
+        const matching = state.screens.filter(s => getScreenModel(s) === model);
         return matching.length > 1 ? matching.indexOf(screen) : -1;
     };
+    const getScreenDisplayName = options.getScreenDisplayName ?? (screen => {
+        const model = getScreenModel(screen);
+        if (state.displayNameMode === "model" && model) {
+            const idx = getScreenModelIndex(screen);
+            return idx >= 0 ? `${model}-${idx}` : model;
+        }
+        return screen.name;
+    });
+    const getScreenKeys = options.keysByScreen ? (screen => options.keysByScreen[screen.name] ?? []) : undefined;
     const context = vm.createContext({
         monitorCyclingSettings: initial,
         wallpaperPositions: options.wallpaperPositions ?? {},
@@ -48,13 +60,9 @@ function session(initial, options = {}) {
         SettingsData: {
             wallpaperFillMode: "Fill",
             getScreenModelIndex,
-            getScreenDisplayName: screen => {
-                if (state.displayNameMode === "model" && screen.model) {
-                    const idx = getScreenModelIndex(screen);
-                    return idx >= 0 ? `${screen.model}-${idx}` : screen.model;
-                }
-                return screen.name;
-            }
+            getScreenModel,
+            getScreenDisplayName,
+            ...(getScreenKeys ? { getScreenKeys } : {})
         },
         log: { warn: message => warnings.push(message) },
         saveSettings: () => saves++
@@ -100,6 +108,36 @@ test("unknown screens warn and change nothing", () => {
     assert.equal(context.monitorCyclingSettings, initial);
     assert.equal(warnings.length, 1);
     assert.equal(saved(), 0);
+});
+
+test("resolved model keys are found when the display name is the connector", () => {
+    const screens = [{ name: "DP-1", model: "Unknown", x: 0, y: 0 }];
+    const { context } = session({ "LG 27": { enabled: true, interval: 45 } }, {
+        screens,
+        resolvedModels: { "DP-1": "LG 27" },
+        getScreenDisplayName: screen => screen.name
+    });
+    assert.deepEqual(plain(context._findMonitorValue(context.monitorCyclingSettings, "DP-1")), { enabled: true, interval: 45 });
+});
+
+test("legacy Unknown-N keys are matched and migrated to the current identifier", () => {
+    const screens = [{ name: "DP-1", model: "Unknown", x: 0, y: 0 }, { name: "DP-2", model: "Unknown", x: 1920, y: 0 }];
+    const options = {
+        screens,
+        resolvedModels: { "DP-1": "LG 27", "DP-2": "PG32UCDM" },
+        getScreenDisplayName: screen => screen.name === "DP-1" ? "LG 27" : "PG32UCDM",
+        keysByScreen: {
+            "DP-1": ["LG 27", "DP-1", "Unknown-0", "Unknown"],
+            "DP-2": ["PG32UCDM", "DP-2", "Unknown-1", "Unknown"]
+        }
+    };
+    const found = session({ "Unknown-1": { enabled: true, interval: 60 } }, options);
+    assert.deepEqual(plain(found.context._findMonitorValue(found.context.monitorCyclingSettings, "DP-2")), { enabled: true, interval: 60 });
+    const migrated = session({ "Unknown-1": { enabled: true, mode: "time", interval: 45 }, other: { enabled: true } }, options);
+    migrated.context.setMonitorCyclingRandom("DP-2", true);
+    const result = plain(migrated.context.monitorCyclingSettings);
+    assert.deepEqual(Object.keys(result).sort(), ["PG32UCDM", "other"]);
+    assert.equal(result.PG32UCDM.random, true);
 });
 
 test("duplicate monitor models keep disjoint screenMonitorKeys across DP-1 and DP-2 while preserving primary bare-model fallback", () => {

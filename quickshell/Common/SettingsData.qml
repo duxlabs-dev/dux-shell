@@ -3305,25 +3305,80 @@ Singleton {
         return !!config?.enabled;
     }
 
+    function getScreenModel(screen) {
+        return ShellLayout.screenModel(screen);
+    }
+
     function getScreenModelIndex(screen) {
-        return LayoutResolver.screenModelIndex(screen, Quickshell.screens);
+        return LayoutResolver.screenModelIndex(ShellLayout.screenIdentity(screen), ShellLayout.screens);
     }
 
     function getScreenDisplayName(screen) {
         if (!screen)
             return "";
-        if (displayNameMode === "model" && screen.model) {
+        const model = getScreenModel(screen);
+        if (displayNameMode === "model" && model) {
             const modelIndex = getScreenModelIndex(screen);
             if (modelIndex >= 0) {
-                return screen.model + "-" + modelIndex;
+                return model + "-" + modelIndex;
             }
-            return screen.model;
+            return model;
         }
         return screen.name;
     }
 
+    function getScreenKeys(screen) {
+        if (!screen)
+            return [];
+        return LayoutResolver.screenKeys(ShellLayout.screenIdentity(screen), ShellLayout.screens, displayNameMode);
+    }
+
+    function getScreenMigrationKeys(screen) {
+        if (!screen)
+            return [];
+        const keys = getScreenKeys(screen);
+        const info = LayoutResolver.screenInfo(ShellLayout.screenIdentity(screen), ShellLayout.screens);
+        const shared = new Set();
+        for (const other of ShellLayout.realScreens) {
+            if (!other || other.name === screen.name)
+                continue;
+            for (const key of getScreenKeys(other))
+                shared.add(key);
+        }
+        return keys.filter(key => {
+            if (shared.has(key))
+                return false;
+            if (info.modelIndex >= 0 && key === info.model)
+                return false;
+            if (info.legacyIndex >= 0 && key === info.legacyModel)
+                return false;
+            return true;
+        });
+    }
+
+    function screenPreference(screen) {
+        const pref = {
+            name: screen.name,
+            model: getScreenModel(screen)
+        };
+        const modelIndex = getScreenModelIndex(screen);
+        if (modelIndex >= 0)
+            pref.modelIndex = modelIndex;
+        return pref;
+    }
+
+    function getStoredScreenKey(map, screen) {
+        if (!map || !screen)
+            return "";
+        for (const key of getScreenKeys(screen)) {
+            if (map[key] !== undefined)
+                return key;
+        }
+        return "";
+    }
+
     function isScreenInPreferences(screen, prefs) {
-        return LayoutResolver.screenMatches(screen, prefs, Quickshell.screens, displayNameMode);
+        return LayoutResolver.screenMatches(ShellLayout.screenIdentity(screen), prefs, ShellLayout.screens, displayNameMode);
     }
 
     function getFilteredScreens(componentId) {

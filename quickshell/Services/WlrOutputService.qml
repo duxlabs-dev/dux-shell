@@ -83,6 +83,7 @@ Singleton {
     function handleStateUpdate(state) {
         outputs = state.outputs || [];
         serial = state.serial || 0;
+        CacheData.updateScreenModels(outputs);
 
         if (outputs.length === 0) {
             log.warn("Received empty outputs list");

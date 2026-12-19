@@ -703,17 +703,66 @@ Singleton {
         saveSettings();
     }
 
-    function getWidgetGridSetting(lockScreen, screenKey, property, defaultValue) {
-        const store = lockScreen ? lockScreenWidgetGridSettings : desktopWidgetGridSettings;
-        const val = store?.[screenKey]?.[property];
-        return val !== undefined ? val : defaultValue;
+    function _screenByKey(key) {
+        if (!key)
+            return null;
+        for (const screen of Quickshell.screens.values()) {
+            if (_screenKeys(screen).includes(key))
+                return screen;
+        }
+        return null;
     }
 
-    function setWidgetGridSetting(lockScreen, screenKey, property, value) {
-        const allSettings = JSON.parse(JSON.stringify((lockScreen ? lockScreenWidgetGridSettings : desktopWidgetGridSettings) || {}));
-        if (!allSettings[screenKey])
-            allSettings[screenKey] = {};
-        allSettings[screenKey][property] = value;
+    function _mergeScreenEntry(store, screen, targetKey) {
+        const all = JSON.parse(JSON.stringify(store || {}));
+        const merged = Object.assign({}, all[targetKey] || {});
+        for (const key of _screenKeys(screen)) {
+            if (key === targetKey || !all[key])
+                continue;
+            for (const prop in all[key]) {
+                if (merged[prop] === undefined)
+                    merged[prop] = all[key][prop];
+            }
+        }
+        for (const key of _screenMigrationKeys(screen))
+            delete all[key];
+        all[targetKey] = merged;
+        return all;
+    }
+
+    function _replaceScreenEntry(store, screenKey, value) {
+        const all = Object.assign({}, store || {});
+        const screen = _screenByKey(screenKey);
+        for (const key of _screenMigrationKeys(screen))
+            delete all[key];
+        all[screenKey] = value;
+        return all;
+    }
+
+    function getWidgetGridSetting(lockScreen, screenOrKey, property, defaultValue) {
+        const store = lockScreen ? lockScreenWidgetGridSettings : desktopWidgetGridSettings;
+        const keys = screenOrKey && typeof screenOrKey === "object" ? _screenKeys(screenOrKey) : [screenOrKey];
+        for (const key of keys) {
+            const val = store?.[key]?.[property];
+            if (val !== undefined)
+                return val;
+        }
+        return defaultValue;
+    }
+
+    function setWidgetGridSetting(lockScreen, screenOrKey, property, value) {
+        const store = lockScreen ? lockScreenWidgetGridSettings : desktopWidgetGridSettings;
+        let targetKey = screenOrKey;
+        let allSettings;
+        if (screenOrKey && typeof screenOrKey === "object") {
+            targetKey = typeof SettingsData !== "undefined" ? SettingsData.getScreenDisplayName(screenOrKey) : screenOrKey.name;
+            allSettings = _mergeScreenEntry(store, screenOrKey, targetKey);
+        } else {
+            allSettings = JSON.parse(JSON.stringify(store || {}));
+        }
+        if (!allSettings[targetKey])
+            allSettings[targetKey] = {};
+        allSettings[targetKey][property] = value;
         if (lockScreen)
             lockScreenWidgetGridSettings = allSettings;
         else
@@ -735,11 +784,23 @@ Singleton {
         return merged;
     }
 
-    function updateDesktopWidgetInstancePosition(instanceId, screenKey, positionUpdates) {
+    function updateDesktopWidgetInstancePosition(instanceId, screenOrKey, positionUpdates) {
         const updated = JSON.parse(JSON.stringify(desktopWidgetInstancePositions));
         if (!updated[instanceId])
             updated[instanceId] = {};
-        updated[instanceId][screenKey] = mergedWidgetPosition(updated[instanceId][screenKey], positionUpdates);
+        let targetKey = screenOrKey;
+        if (screenOrKey && typeof screenOrKey === "object") {
+            targetKey = typeof SettingsData !== "undefined" ? SettingsData.getScreenDisplayName(screenOrKey) : screenOrKey.name;
+            const entry = updated[instanceId];
+            const keys = _screenKeys(screenOrKey);
+            const sourceKey = entry[targetKey] !== undefined ? targetKey : keys.find(key => entry[key] !== undefined);
+            const next = mergedWidgetPosition(sourceKey !== undefined ? entry[sourceKey] : {}, positionUpdates);
+            for (const key of _screenMigrationKeys(screenOrKey))
+                delete entry[key];
+            entry[targetKey] = next;
+        } else {
+            updated[instanceId][targetKey] = mergedWidgetPosition(updated[instanceId][targetKey], positionUpdates);
+        }
         desktopWidgetInstancePositions = updated;
         saveSettings();
     }
@@ -761,14 +822,22 @@ Singleton {
 
     function syncDesktopWidgetPositionToAllScreens(instanceId) {
         const positions = desktopWidgetInstancePositions[instanceId] || {};
-        const screenKeys = Object.keys(positions).filter(k => k !== "_synced");
-        if (screenKeys.length === 0)
+        if (Object.keys(positions).filter(k => k !== "_synced").length === 0)
             return;
-        const sourcePos = positions[screenKeys[0]];
-        if (!sourcePos)
-            return;
-        const screen = Array.from(Quickshell.screens.values()).find(s => SettingsData.getScreenDisplayName(s) === screenKeys[0]);
+        let screen = null;
+        let sourceKey = "";
+        for (const candidate of Quickshell.screens.values()) {
+            const key = _screenKeys(candidate).find(k => positions[k] !== undefined);
+            if (key) {
+                screen = candidate;
+                sourceKey = key;
+                break;
+            }
+        }
         if (!screen)
+            return;
+        const sourcePos = positions[sourceKey];
+        if (!sourcePos)
             return;
         const synced = {};
         if (sourcePos.x !== undefined)
@@ -790,19 +859,17 @@ Singleton {
     }
 
     function setGreeterAutoPositions(screenKey, placement) {
-        if (JSON.stringify(greeterAutoPositions[screenKey] ?? null) === JSON.stringify(placement))
+        const keys = _screenMigrationKeys(_screenByKey(screenKey));
+        if (JSON.stringify(greeterAutoPositions[screenKey] ?? null) === JSON.stringify(placement) && keys.every(key => key === screenKey || greeterAutoPositions[key] === undefined))
             return;
-        const updated = Object.assign({}, greeterAutoPositions);
-        updated[screenKey] = placement;
-        greeterAutoPositions = updated;
+        greeterAutoPositions = _replaceScreenEntry(greeterAutoPositions, screenKey, placement);
         saveSettings();
     }
     function setLockScreenAutoPositions(screenKey, placement) {
-        if (JSON.stringify(lockScreenAutoPositions[screenKey] ?? null) === JSON.stringify(placement))
+        const keys = _screenMigrationKeys(_screenByKey(screenKey));
+        if (JSON.stringify(lockScreenAutoPositions[screenKey] ?? null) === JSON.stringify(placement) && keys.every(key => key === screenKey || lockScreenAutoPositions[key] === undefined))
             return;
-        const updated = Object.assign({}, lockScreenAutoPositions);
-        updated[screenKey] = placement;
-        lockScreenAutoPositions = updated;
+        lockScreenAutoPositions = _replaceScreenEntry(lockScreenAutoPositions, screenKey, placement);
         saveSettings();
     }
 
@@ -2043,6 +2110,22 @@ Singleton {
         return null;
     }
 
+    function _screenKeys(screen) {
+        if (!screen)
+            return [];
+        if (typeof SettingsData !== "undefined" && typeof SettingsData.getScreenKeys === "function")
+            return SettingsData.getScreenKeys(screen);
+        return [screen.name, screen.model].filter(Boolean);
+    }
+
+    function _screenMigrationKeys(screen) {
+        if (!screen)
+            return [];
+        if (typeof SettingsData !== "undefined" && typeof SettingsData.getScreenMigrationKeys === "function")
+            return SettingsData.getScreenMigrationKeys(screen);
+        return _screenKeys(screen);
+    }
+
     function _findMonitorValue(map, screenName) {
         const keys = screenMonitorKeys(screenName);
         for (let i = 0; i < keys.length; i++) {
@@ -2094,23 +2177,29 @@ Singleton {
         const screen = _screenByName(screenName);
         if (!screen)
             return screenName ? [screenName] : [];
+        const modelOf = candidate => {
+            if (typeof SettingsData !== "undefined" && typeof SettingsData.getScreenModel === "function")
+                return SettingsData.getScreenModel(candidate) || candidate?.model || "";
+            return candidate?.model || "";
+        };
+        const model = modelOf(screen);
         const monitorId = (typeof SettingsData !== "undefined" && typeof SettingsData.getScreenDisplayName === "function") ? SettingsData.getScreenDisplayName(screen) : screen.name;
         const keys = monitorId ? [monitorId] : [];
-        if (screen.name && keys.indexOf(screen.name) < 0)
-            keys.push(screen.name);
-        if (screen.model) {
+        const add = key => {
+            if (key && keys.indexOf(key) < 0)
+                keys.push(key);
+        };
+        add(screen.name);
+        if (model) {
             const screens = Quickshell.screens;
             const matches = [];
             for (let i = 0; i < screens.length; i++) {
-                if (screens[i].model === screen.model)
+                if (modelOf(screens[i]) === model)
                     matches.push(screens[i]);
             }
             if (matches.length <= 1) {
-                if (keys.indexOf(screen.model) < 0)
-                    keys.push(screen.model);
-                const zeroModel = `${screen.model}-0`;
-                if (keys.indexOf(zeroModel) < 0)
-                    keys.push(zeroModel);
+                add(model);
+                add(`${model}-0`);
             } else {
                 let modelIdx = -1;
                 if (typeof SettingsData !== "undefined" && typeof SettingsData.getScreenModelIndex === "function") {
@@ -2124,15 +2213,19 @@ Singleton {
                         }
                     }
                 }
-                if (modelIdx >= 0) {
-                    const indexedModel = `${screen.model}-${modelIdx}`;
-                    if (keys.indexOf(indexedModel) < 0)
-                        keys.push(indexedModel);
-                }
-                if (modelIdx === 0 && keys.indexOf(screen.model) < 0)
-                    keys.push(screen.model);
+                if (modelIdx >= 0)
+                    add(`${model}-${modelIdx}`);
+                if (modelIdx === 0)
+                    add(model);
             }
         }
+        const migrationKeys = typeof SettingsData !== "undefined"
+            ? (typeof SettingsData.getScreenMigrationKeys === "function"
+                ? SettingsData.getScreenMigrationKeys(screen)
+                : (typeof SettingsData.getScreenKeys === "function" ? SettingsData.getScreenKeys(screen) : []))
+            : [];
+        for (const key of migrationKeys)
+            add(key);
         return keys;
     }
 
