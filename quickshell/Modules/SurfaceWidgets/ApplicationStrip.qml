@@ -258,6 +258,22 @@ Item {
             };
         });
     }
+    readonly property var screenLaunchingIds: {
+        const screenName = dockScreen?.name || "";
+        return Object.keys(SessionService.launchingApps).filter(appId => SessionService.isLaunchingOnScreen(appId, screenName));
+    }
+    readonly property bool hasLaunchingApps: {
+        if (!options.revealOnLaunch)
+            return false;
+        const keys = screenLaunchingIds;
+        if (keys.length === 0)
+            return false;
+        if (options.showRunningApps !== false)
+            return true;
+        return keys.some(appId => items.some(item => item.appId === appId) || !!root.folderForApp(appId));
+    }
+    onScreenLaunchingIdsChanged: modelUpdate.schedule()
+
     function launchApp(appId, core, entry) {
         if (core) {
             AppSearchService.executeCoreApp(core);
@@ -625,6 +641,32 @@ Item {
                     const overflow = ApplicationModel.overflow(baseResult.items, root.maxVisibleApps, root.maxVisibleRunningApps);
                     root.overflowItemCount = overflow.count;
                     let finalItems = overflow.items;
+                    if (root.options.showRunningApps !== false) {
+                        const launchingIds = root.screenLaunchingIds;
+                        if (launchingIds.length > 0) {
+                            const present = new Set(finalItems.filter(item => item.appId && !item.appId.startsWith("__")).map(item => item.appId));
+                            const pending = launchingIds.filter(id => !present.has(id) && !root.folderForApp(id));
+                            if (pending.length > 0) {
+                                const hasSeparator = finalItems.some(item => item.type === "separator");
+                                const hasLeading = finalItems.some(item => item.isPinned || item.type === "launcher");
+                                if (!hasSeparator && hasLeading)
+                                    finalItems.push(ApplicationModel.separator("separator_launching"));
+                                for (const appId of pending) {
+                                    finalItems.push({
+                                        uniqueKey: "launching_" + appId,
+                                        type: "pinned",
+                                        appId,
+                                        toplevel: null,
+                                        isPinned: false,
+                                        isRunning: false,
+                                        isCoreApp: false,
+                                        coreAppData: null,
+                                        isInOverflow: false
+                                    });
+                                }
+                            }
+                        }
+                    }
                     if (root.options.showTrash) {
                         finalItems.push({
                             uniqueKey: "trash_button",
@@ -743,7 +785,10 @@ Item {
     readonly property var visibleWindows: options.currentWorkspace && dockScreen ? CompositorService.filterCurrentWorkspace(CompositorService.sortedToplevels, dockScreen.name) : CompositorService.sortedToplevels
     onVisibleWindowsChanged: modelUpdate.schedule()
     readonly property string windowMetadata: JSON.stringify(visibleWindows.map(toplevel => [toplevel.appId, ["org.quickshell", "dev.duxlabs.shell", "com.danklinux.dms"].includes(toplevel.appId) ? toplevel.title : "", options.isolateDisplays ? (toplevel.screens || []).map(screen => screen.name) : null]))
-    onWindowMetadataChanged: modelUpdate.schedule()
+    onWindowMetadataChanged: {
+        modelUpdate.schedule();
+        SessionService.clearResolvedLaunches();
+    }
     readonly property var searchCoreApps: AppSearchService.coreApps
 
     onSearchCoreAppsChanged: modelUpdate.schedule()

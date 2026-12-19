@@ -35,6 +35,7 @@ function create(id, name) {
         showEditWidgetsInContextMenu: true,
         showOnFullscreen: false,
         openOnOverview: false,
+        revealOnLaunch: false,
         groupByApp: false,
         separatePinnedAndRunningApps: false,
         showRunningApps: true,

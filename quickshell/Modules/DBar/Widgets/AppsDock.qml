@@ -63,7 +63,7 @@ BasePill {
     function focusFirst() {
         stripItem?.focusFirst();
     }
-    readonly property bool interactionActive: appMenu.visible || trashMenu.visible || (stripItem?.requestDockShow ?? false) || (stripItem?.draggedIndex ?? -1) >= 0
+    readonly property bool interactionActive: appMenu.visible || trashMenu.visible || (stripItem?.requestDockShow ?? false) || (stripItem?.hasLaunchingApps ?? false) || (stripItem?.draggedIndex ?? -1) >= 0
     readonly property var hoveredButton: stripItem?.hoveredButton ?? null
     enableBackgroundHover: false
     enableCursor: false
