@@ -17,11 +17,15 @@ RowLayout {
     property string entryType: ""
     property bool active: false
 
-    // The GPU of the opened device when it is one, else the first listed GPU.
+    // The GPU of the opened device when it is one, else the first monitored GPU that is awake, then the first monitored one, then the first listed.
     readonly property var gpuEntry: {
         const own = entryType === "gpu" ? SysmonService.device(deviceKey) : null;
-        const first = (DgopService.availableGpus ?? [])[0];
-        return own ?? (first ? SysmonService.gpuEntry(first) : null);
+        if (own)
+            return own;
+        const gpus = DgopService.availableGpus ?? [];
+        const monitored = gpus.filter(g => Devices.gpuMonitored(DgopService.gpuPciIds, g.pciId, g.busId));
+        const pick = monitored.find(g => g.state !== "suspended") ?? monitored[0] ?? gpus[0];
+        return pick ? SysmonService.gpuEntry(pick) : null;
     }
     readonly property bool hasGpu: gpuEntry !== null
     readonly property var types: hasGpu ? ["cpu", "memory", "gpu", "disk", "net"] : ["cpu", "memory", "disk", "net"]
