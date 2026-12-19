@@ -338,6 +338,12 @@ Singleton {
         });
     }
 
+    // niri announces every window capture it makes for `dms screenshot window`, which sends its own notification.
+    function _isNiriWindowCapture(notif) {
+        // The path is the app icon up to niri 26.04 and the image-path hint after it.
+        return notif.appName === "niri" && [notif.appIcon, notif.image].some(path => /\/dms-window-\d+\.png$/.test(path));
+    }
+
     function _findActiveDuplicate(notif) {
         const key = _notificationDedupKey(notif);
         if (!key)
@@ -734,6 +740,9 @@ Singleton {
         persistenceSupported: true
 
         onNotification: notif => {
+            if (_isNiriWindowCapture(notif))
+                return;
+
             notif.tracked = true;
 
             const policy = _evaluateNotificationPolicy(notif);

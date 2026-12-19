@@ -782,7 +782,8 @@ func TestDeployBindsFileReadErrorPreservesExistingFile(t *testing.T) {
 
 		cd := NewConfigDeployer(nil)
 		cd.SetReplaceBinds(replace)
-		assert.ErrorIs(t, cd.deployBindsFile(path, "stock binds\n"), os.ErrPermission, "replace=%v", replace)
+		_, err = cd.deployBindsFile(path, "stock binds\n")
+		assert.ErrorIs(t, err, os.ErrPermission, "replace=%v", replace)
 		require.NoError(t, os.Chmod(path, 0o600))
 		got, err := os.ReadFile(path)
 		require.NoError(t, err)

@@ -120,9 +120,8 @@ const (
 	CodeNotFound         = "not-found"
 	CodeUnreadable       = "unreadable"
 	CodeNoColoredFolders = "no-colored-folders"
-	// The self-built pack is in the theme colors already; without its command it stays as built.
+	// The self-built pack is in the theme colors already.
 	CodeSelfColored = "self-colored"
-	CodeNoGenerator = "no-generator"
 )
 
 type Probe struct {
@@ -189,9 +188,6 @@ func (o *Options) candidate() (*candidate, Probe) {
 		return nil, Probe{Code: CodeSystemDefault, Reason: "No icon theme is selected"}
 	}
 	if o.IconTheme == SelfBuilt {
-		if !o.hasSelfBuilt() {
-			return nil, Probe{Code: CodeNoGenerator, Reason: "The dux-icons command is not installed"}
-		}
 		return nil, Probe{Code: CodeSelfColored, Reason: "This icon theme already follows the theme colors", Options: o.selfBuiltEngine().capabilities()}
 	}
 	r := o.recipeFor(o.IconTheme)

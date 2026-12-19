@@ -411,7 +411,7 @@
     "A modern desktop shell for Wayland": "Shell desktop modern untuk Wayland"
   },
   "A new window layout with tabs, navigation controls, and a status bar.": {
-    "A new window layout with tabs, navigation controls, and a status bar.": ""
+    "A new window layout with tabs, navigation controls, and a status bar.": "Tata letak window baru dengan tab, kontrol navigasi, dan status bar."
   },
   "A newer dms binary is installed.": {
     "A newer dms binary is installed.": "Binary DMS yang lebih baru sudah terinstal."
@@ -885,7 +885,7 @@
     "Annotate region captures": "Beri anotasi di area tangkapan layar"
   },
   "Annotation": {
-    "Annotation": ""
+    "Annotation": "Anotasi"
   },
   "Anonymous": {
     "Anonymous": "Anonim"
@@ -1917,7 +1917,7 @@
     "Choose a power profile": "Pilih profil daya"
   },
   "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": {
-    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": ""
+    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": "Pilih style animasi niri, Hyprland, atau mangowm. Gunakan scratchpad di niri."
   },
   "Choose color": {
     "Choose color": "Pilih warna"
@@ -2241,7 +2241,7 @@
     "Compositor animations": "Animasi kompositor"
   },
   "Compositors": {
-    "Compositors": ""
+    "Compositors": "Kompositor"
   },
   "Compression": {
     "Compression": "Kompresi"
@@ -3249,7 +3249,7 @@
     "Dragged displays line up with neighboring edges without overlapping": "Layar yang digeser dapat sejajar dengan bagian pinggir sekitarnya tanpa tertiban-tiban"
   },
   "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": {
-    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": ""
+    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": "Menggambar di screenshot atau langsung di layar, dengan nambahin panah, teks, dan disediakan alat untuk menyensor."
   },
   "Draw, highlight and add text on a region before it is saved": {
     "Draw, highlight and add text on a region before it is saved": "Gambar, soroti, dan tambahkan teks pada area sebelum disimpan"
@@ -3342,7 +3342,7 @@
     "Edge": "Pinggiran"
   },
   "Edge Match": {
-    "Edge Match": "Penyesuaian Tepi"
+    "Edge Match": "Samakan dgn Tepi"
   },
   "Edge around popups and modals": {
     "Edge around popups and modals": "Bagian pinggir popup dan modal"
@@ -3360,7 +3360,7 @@
     "Edge to edge": "Dari ujung ke ujung"
   },
   "Edit %1": {
-    "Edit %1": ""
+    "Edit %1": "Ubah %1"
   },
   "Edit App": {
     "Edit App": "Edit Aplikasi"
@@ -3393,7 +3393,7 @@
     "Edit shortcut": "Ubah pintasan"
   },
   "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": {
-    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": ""
+    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": "Edit teks dan Markdown dengan dilengkapi tab, pratinjau, pemeriksa ejaan, dan pemulihan teks saat nge-crash."
   },
   "Edit widgets": {
     "Edit widgets": "Ubah widget"
@@ -4494,7 +4494,7 @@
     "Go to Line": ""
   },
   "Go to line %1": {
-    "Go to line %1": ""
+    "Go to line %1": "Langsung ke baris %1"
   },
   "Golden Hour": {
     "Golden Hour": "Waktu Keemasan"
@@ -5146,7 +5146,7 @@
     "Input method settings": "Pengaturan metode input"
   },
   "Insert %1 (%2)": {
-    "Insert %1 (%2)": ""
+    "Insert %1 (%2)": "Masukkan %1 (%2)"
   },
   "Insert your security key...": {
     "Insert your security key...": "Masukkan kunci keamanan..."
@@ -5158,13 +5158,13 @@
     "Install": "Instal"
   },
   "Install DMS on Linux Mint and AerynOS with the Dux installer.": {
-    "Install DMS on Linux Mint and AerynOS with the Dux installer.": ""
+    "Install DMS on Linux Mint and AerynOS with the Dux installer.": "Instal DMS di Linux Mint dan AerynOS dengan Dux installer."
   },
   "Install Plugin": {
     "Install Plugin": "Instal Plugin"
   },
   "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": {
-    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": ""
+    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": "Instal dan lihat tema kursor, lihat font saat Anda mau memilih, dan berikan tema untuk aplikasi KDE yang dijalankan di luar Plasma."
   },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "Instal warna tema dari theme registry DMS"
@@ -5221,13 +5221,13 @@
     "Installed: %1": "Terinstal: %1"
   },
   "Installed: %1. Turn it on in %2 under Settings, Plugins.": {
-    "Installed: %1. Turn it on in %2 under Settings, Plugins.": ""
+    "Installed: %1. Turn it on in %2 under Settings, Plugins.": "Terinstal: %1. Nyalakan plugin-nya di %2 dalam Setelan, Plugin."
   },
   "Installing: %1": {
     "Installing: %1": "Menginstal: %1"
   },
   "Installs into %1. Turn it on there under Settings, Plugins.": {
-    "Installs into %1. Turn it on there under Settings, Plugins.": ""
+    "Installs into %1. Turn it on there under Settings, Plugins.": "Instal di dalam %1. Nyalakan plugin-nya di Setelan, Plugin."
   },
   "Instrumental": {
     "Instrumental": "Instrumental"
@@ -5872,7 +5872,7 @@
     "Manage all connections": "Atur semua koneksi"
   },
   "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": {
-    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": ""
+    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": "Atur semua koneksi NetworkManager dari Setelan, termasuk jaringan enterprise dan VPN."
   },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "Dikelola oleh Frame dalam Mode Tersambung"
@@ -5968,7 +5968,7 @@
     "Match Criteria": "Kriteria Pencocokan"
   },
   "Match app, folder, and file icons to your Material colors.": {
-    "Match app, folder, and file icons to your Material colors.": ""
+    "Match app, folder, and file icons to your Material colors.": "Samakan warna ikon aplikasi, folder, dan file dengan warna Material-mu."
   },
   "Match compositor screen-edge gaps": {
     "Match compositor screen-edge gaps": "Samakan celah pojokan layar kompositor"
@@ -6331,7 +6331,7 @@
     "Move notification popups below an open bar popout instead of covering it": "Pindahkan popup notifikasi di bawah popout bar yang terbuka alih-alih menutupinya"
   },
   "Move out of scratchpad": {
-    "Move out of scratchpad": "Pindahkan dari scratchpad"
+    "Move out of scratchpad": "Keluarkan dari scratchpad"
   },
   "Move to another zone": {
     "Move to another zone": "Pindah ke zona lain"
@@ -6478,7 +6478,7 @@
     "New York, NY": "New York, NY"
   },
   "New distributions": {
-    "New distributions": ""
+    "New distributions": "Distribusi (Linux) baru"
   },
   "New event": {
     "New event": "Acara baru"
@@ -6508,7 +6508,7 @@
     "Next": "Selanjutnya"
   },
   "Next Problem": {
-    "Next Problem": ""
+    "Next Problem": "Masalah Berikutnya"
   },
   "Next Transition": {
     "Next Transition": "Transisi Selanjutnya"
@@ -6646,7 +6646,7 @@
     "No colors found": "Warna tidak ditemukan"
   },
   "No config open": {
-    "No config open": ""
+    "No config open": "Tidak ada konfigurasi yang dibuka"
   },
   "No configurable settings": {
     "No configurable settings": "Tidak ada setelan yang bisa dikonfigurasi"
@@ -6799,7 +6799,7 @@
     "No printers configured": "Tidak ada printer yang dikonfigurasi"
   },
   "No problems to show": {
-    "No problems to show": ""
+    "No problems to show": "Tidak ada masalah"
   },
   "No profile": {
     "No profile": "Tanpa profil"
@@ -7798,7 +7798,7 @@
     "Plugins by %1": "Plugin oleh %1"
   },
   "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": {
-    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": ""
+    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": "Plugin sekarang bisa menampilkan timer, progres, dan lainnya di dalam island. Kami berencana memakai ini semua untuk rilisan masa mendatang."
   },
   "Plugins shown in All mode without a trigger. Drag to reorder": {
     "Plugins shown in All mode without a trigger. Drag to reorder": "Plugin tampil di semua mode tanpa trigger. Geser untuk mengubah urutannya"
@@ -8527,7 +8527,7 @@
     "Replace": "Ganti"
   },
   "Replace All": {
-    "Replace All": ""
+    "Replace All": "Ganti semua"
   },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "Ubah label layout-nya dengan teks bebas, misalnya \"am-phonetic-alt\" → \"am\""
@@ -8542,7 +8542,7 @@
     "Replace settings of profile \"%1\"?": "Gantikan pengaturan dari profil \"%1\"?"
   },
   "Replace with %1": {
-    "Replace with %1": ""
+    "Replace with %1": "Ganti dengan %1"
   },
   "Replacement": {
     "Replacement": "Pergantian"
@@ -8599,7 +8599,7 @@
     "Reset Size": "Reset Ukuran"
   },
   "Reset a plugin's settings, or disable all plugins and restore them later.": {
-    "Reset a plugin's settings, or disable all plugins and restore them later.": ""
+    "Reset a plugin's settings, or disable all plugins and restore them later.": "Reset pengaturan plugin, atau matikan semua plugin dan kembalikan lagi nanti."
   },
   "Reset all settings for %1 to their default values?": {
     "Reset all settings for %1 to their default values?": "Reset semua setelan %1 menjadi pengaturan bawaannya masing-masing?"
@@ -8875,7 +8875,7 @@
     "Save and paste": "Simpan dan paste"
   },
   "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": {
-    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": ""
+    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": "Simpan dan gonta-ganti profil pengaturan. Cobalah dekorasi (ricing) baru dan balik lagi ke semula kapan saja, atau bagikan rice buatanmu ke orang lain."
   },
   "Save credentials": {
     "Save credentials": "Simpan kredensial"
@@ -9433,7 +9433,7 @@
     "Show Saved Items": "Tampilkan Item yg Tersimpan"
   },
   "Show a second time zone beside the clock, or more time zones on hover.": {
-    "Show a second time zone beside the clock, or more time zones on hover.": ""
+    "Show a second time zone beside the clock, or more time zones on hover.": "Tampilkan zona waktu kedua di sebelah jam, atau zona waktu lainnya pada saat di-hover."
   },
   "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
     "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": "Tampilkan zona waktu tambahan ketika jamnya di-hover, misalnya \"UTC\" atau \"Asia/Tokyo\""
@@ -9967,7 +9967,7 @@
     "Starting...": "Menyalakan..."
   },
   "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": {
-    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": ""
+    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": "Menyala sampai 3x lebih cepat daripada versi 2.1 dan memakai sampai 40% irit pemakaian memori dan 35% irit pemakaian memori GPU."
   },
   "Startup Behavior": {
     "Startup Behavior": "Perilaku saat Baru Nyala"
@@ -10432,7 +10432,7 @@
     "The key also reaches the focused window": "Tombol juga sampai ke window yang sedang terfokus"
   },
   "The line changed since the check. Save to check it again.": {
-    "The line changed since the check. Save to check it again.": ""
+    "The line changed since the check. Save to check it again.": "Ada baris yang berubah sejak diperiksa. Simpan untuk memeriksanya lagi."
   },
   "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": {
     "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": "Layar login mengikuti tema, wallpaper, widget, dan kebiasaan Anda. Hanya perubahan terkait autentikasi saja yang perlu diterapkan."
@@ -10540,7 +10540,7 @@
     "This command has options the editor doesn't manage, so edit them in your config file": "Perintah ini memiliki opsi yang tidak diatur oleh editor, jadi silakan edit di dalam file konfigurasimu"
   },
   "This config uses the DMS colors, so they follow your wallpaper.": {
-    "This config uses the DMS colors, so they follow your wallpaper.": ""
+    "This config uses the DMS colors, so they follow your wallpaper.": "Konfigurasi ini memakai warna DMS, jadi semua warnanya mengikuti warna wallpaper-mu."
   },
   "This connection is temporary and is lost on reboot.": {
     "This connection is temporary and is lost on reboot.": "Koneksi ini hanya sementara dan akan hilang saat reboot/dinyalakan kembali."
@@ -11104,7 +11104,7 @@
     "Usage": "Pemakaian"
   },
   "Use DMS Colors": {
-    "Use DMS Colors": ""
+    "Use DMS Colors": "Gunakan Warna DMS"
   },
   "Use Dynamic": {
     "Use Dynamic": "Gunakan yang Dinamis"
@@ -11179,10 +11179,10 @@
     "Used": "Terpakai"
   },
   "Used %1 times": {
-    "Used %1 times": ""
+    "Used %1 times": "Dipakai %1 kali"
   },
   "Used once": {
-    "Used once": ""
+    "Used once": "Dipakai sekali"
   },
   "User": {
     "User": "Pengguna"

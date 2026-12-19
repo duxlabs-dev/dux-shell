@@ -71,6 +71,15 @@ Singleton {
     property bool isSessionLockSecure: false
     property bool lockPowerOffRequested: false
     property bool sleepBlocked: false
+    property var _knownScreens: []
+    property bool _hotplugPowerOffSent: false
+    property int _hotplugBounces: 0
+    readonly property int maxHotplugBounces: 2
+
+    onMonitorsOffChanged: {
+        _hotplugPowerOffSent = false;
+        _hotplugBounces = 0;
+    }
 
     function _updateSleepBlocked(blockInhibited) {
         if (typeof blockInhibited === "string")
@@ -80,6 +89,27 @@ Singleton {
     function reapplyDpmsIfNeeded() {
         if (monitorsOff)
             CompositorService.powerOffMonitors();
+    }
+
+    // A dock can drop its outputs again on every power off, so the resend stops after a few such bounces (#4685).
+    function _powerOffReconnectedOutputs() {
+        const screens = ShellLayout.realScreens;
+        const connected = screens.some(screen => !_knownScreens.includes(screen));
+        const disconnected = _knownScreens.some(screen => !screens.includes(screen));
+        _knownScreens = screens;
+        if (!monitorsOff)
+            return;
+        if (disconnected && _hotplugPowerOffSent) {
+            _hotplugPowerOffSent = false;
+            _hotplugBounces++;
+            if (_hotplugBounces === maxHotplugBounces)
+                log.warn("Outputs keep disconnecting after power off, leaving reconnected outputs on");
+        }
+        if (!connected || _hotplugBounces >= maxHotplugBounces)
+            return;
+        _hotplugPowerOffSent = true;
+        log.info("Output connected while monitors are off, powering off again");
+        CompositorService.powerOffMonitors();
     }
 
     IdleMonitor {
@@ -179,6 +209,14 @@ Singleton {
     }
 
     Connections {
+        target: ShellLayout
+
+        function onRealScreensChanged() {
+            root._powerOffReconnectedOutputs();
+        }
+    }
+
+    Connections {
         target: DMSService
 
         function onCapabilitiesReceived() {
@@ -230,5 +268,8 @@ Singleton {
         requestSuspend();
     }
 
-    Component.onCompleted: _applyMonitorEnableds()
+    Component.onCompleted: {
+        _knownScreens = ShellLayout.realScreens;
+        _applyMonitorEnableds();
+    }
 }

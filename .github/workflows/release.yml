@@ -318,8 +318,8 @@ jobs:
           - **`dms-distropkg-arm64.gz`** - DMS CLI binary built with distro_package tag for ARM64 systems
           - **`dms-distropkg-freebsd-amd64.gz`** - DMS CLI binary built with distro_package tag for FreeBSD x86_64 systems
           - **`dms-distropkg-freebsd-arm64.gz`** - DMS CLI binary built with distro_package tag for FreeBSD ARM64 systems
-          - **`duxinstall-amd64.gz`** - Installer binary for x86_64 systems
-          - **`duxinstall-arm64.gz`** - Installer binary for ARM64 systems
+          - **`duxinstall-amd64.gz`** - Installer binary for x86_64 systems, rebuilt from master when the installer changes
+          - **`duxinstall-arm64.gz`** - Installer binary for ARM64 systems, rebuilt from master when the installer changes
           - **`dms-cli-<version>.tar.gz`** - Go source code with vendored modules (for distro packaging)
           - **`dms-qml.tar.gz`** - QML source code only
           - **`dms-source.tar.gz`** - Full repository source with bundled DCommon (for distro packaging)
@@ -557,6 +557,7 @@ jobs:
           - dux-greeter
           - dux-files
           - dux-edit
+          - dux-icons
     steps:
       - name: Create GitHub App token
         id: app_token

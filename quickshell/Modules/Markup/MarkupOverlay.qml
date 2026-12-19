@@ -8,11 +8,16 @@ import qs.Services
 import qs.DCommon.Widgets
 
 // Print-screen capture: freezes every output, select a region on one, annotate it in place.
+// Given an image, it annotates that on the focused output instead.
 Scope {
     id: root
 
-    // {cursor, finish} from `dms screenshot draw`; finish holds the output flags for `dms screenshot finish`.
-    property var options: ({})
+    // {cursor, image, finish} from `dms screenshot`; finish holds the output flags for `dms screenshot finish`.
+    property var options: null
+    property string imageScreen: ""
+    property bool open: false
+    readonly property string image: options?.image ?? ""
+    readonly property bool imageScreenLost: image !== "" && !Quickshell.screens.some(s => s.name === imageScreen)
     property var owner: null
     property bool exporting: false
     // Only the grab itself crops the view, so the frozen frame stays whole while dms writes the result.
@@ -20,15 +25,33 @@ Scope {
 
     signal dismissed
 
+    onImageScreenLostChanged: {
+        if (imageScreenLost)
+            dismiss();
+    }
+
+    // Only on the way out, because Image reads the file again when the window learns its scale.
+    Component.onDestruction: {
+        if (image)
+            Quickshell.execDetached(["rm", "-f", image]);
+    }
+
     function start(opts) {
+        imageScreen = CompositorService.getFocusedScreen()?.name ?? "";
+        if (opts.image && !imageScreen)
+            return false;
         options = opts;
+        open = true;
         PopoutManager.screenshotActive = true;
+        return true;
     }
 
     function dismiss() {
+        if (!open)
+            return;
+        open = false;
         owner?.layer.reset();
         owner = null;
-        options = ({});
         PopoutManager.screenshotActive = false;
         dismissed();
     }
@@ -46,25 +69,43 @@ Scope {
             return;
         // Uncompressed: Qt's PNG encoder blocks the UI for most of a second on a 4K region.
         const scratch = Quickshell.env("XDG_RUNTIME_DIR") + "/dms-markup-" + Quickshell.processId + ".ppm";
-        const done = (ok, details) => {
-            exporting = false;
-            if (!ok)
-                return ToastService.showError(I18n.tr("Failed to save screenshot", "error toast, screenshot markup"), details);
-            dismiss();
-        };
         exporting = true;
         grabbing = true;
         owner.grab(result => {
             grabbing = false;
             if (!result?.saveToFile(scratch))
-                return done(false, scratch);
-            // No timeout: dms waits out a stalled clipboard service before serving the copy itself.
-            Proc.runCommand(null, [Proc.dmsBin, "screenshot", "finish", mode, scratch].concat(options.finish), (output, exitCode) => done(exitCode === 0), 0, Proc.noTimeout, root);
+                return delivered(false, scratch);
+            deliver(mode, scratch);
         });
     }
 
+    function deliver(mode, path) {
+        // No timeout: dms waits out a stalled clipboard service before serving the copy itself.
+        Proc.runCommand(null, [Proc.dmsBin, "screenshot", "finish", mode, path].concat(options.finish), (output, exitCode) => delivered(exitCode === 0), 0, Proc.noTimeout, root);
+    }
+
+    function delivered(ok, details) {
+        exporting = false;
+        if (!ok)
+            ToastService.showError(I18n.tr("Failed to save screenshot", "error toast, screenshot markup"), details);
+        // Without an owner there is nothing on screen to retry from.
+        if (ok || !owner)
+            dismiss();
+    }
+
+    function deliverUnedited() {
+        if (exporting)
+            return;
+        exporting = true;
+        deliver("confirm", image);
+    }
+
     Variants {
-        model: Quickshell.screens
+        model: {
+            if (!root.options)
+                return [];
+            return root.image ? Quickshell.screens.filter(s => s.name === root.imageScreen) : Quickshell.screens;
+        }
 
         delegate: PanelWindow {
             id: win
@@ -73,18 +114,52 @@ Scope {
             readonly property alias layer: layer
             readonly property bool isOwner: root.owner === win
             readonly property var selection: pendingSelection ?? (isOwner ? layer.crop : null)
-            readonly property bool ready: shot.hasContent
+            readonly property bool ready: root.image ? photo.status === Image.Ready : shot.hasContent
             property var pendingSelection: null
+            // Shown at native size when that leaves room for the toolbar, scaled down otherwise.
+            readonly property rect fittedRect: {
+                if (!root.image || !ready || width <= 0 || height <= 0)
+                    return Qt.rect(0, 0, 0, 0);
+                const margin = Theme.spacingL;
+                const maxHeight = height - margin - toolbar.height - toolbar.gap * 2;
+                const imageWidth = photo.implicitWidth / layer.pixelRatio;
+                const imageHeight = photo.implicitHeight / layer.pixelRatio;
+                const fit = Math.min(1, (width - margin * 2) / imageWidth, maxHeight / imageHeight);
+                const w = imageWidth * fit;
+                const h = imageHeight * fit;
+                return Qt.rect((width - w) / 2, margin + (maxHeight - h) / 2, w, h);
+            }
+
+            property rect photoRect
+
+            onFittedRectChanged: {
+                // Marks stay where they were drawn, so once there are any the image must not move under them.
+                if (fittedRect.width <= 0 || layer.canUndo || layer.canRedo || layer.draft || layer.editingText)
+                    return;
+                photoRect = fittedRect;
+                root.claim(win);
+                layer.crop = photoRect;
+            }
+
+            onClosed: {
+                if (root.image)
+                    root.dismiss();
+            }
 
             function grab(done) {
                 layer.commitText();
                 // An unfinished drag and the selection box would end up in the image.
                 layer.commitMove();
                 layer.selectedIndex = -1;
-                const sel = layer.crop;
                 // grabToImage scales targetSize by the output scale, so a logical size yields physical pixels.
-                if (!cropBox.grabToImage(done, Qt.size(sel.width, sel.height)))
+                if (!cropBox.grabToImage(done, grabSize()))
                     done(null);
+            }
+
+            function grabSize() {
+                if (!root.image)
+                    return Qt.size(layer.crop.width, layer.crop.height);
+                return Qt.size(Math.ceil(photo.implicitWidth / layer.pixelRatio), Math.ceil(photo.implicitHeight / layer.pixelRatio));
             }
 
             screen: modelData
@@ -135,11 +210,18 @@ Scope {
                 id: cropBox
 
                 readonly property bool cropping: root.grabbing && win.isOwner
+                // Image pixels have to land on whole pixels of the grab, which rounds up on fractional scales.
+                readonly property size overscan: {
+                    if (!root.image || !cropping)
+                        return Qt.size(1, 1);
+                    const grab = win.grabSize();
+                    return Qt.size(Math.round(grab.width * layer.pixelRatio) / photo.implicitWidth, Math.round(grab.height * layer.pixelRatio) / photo.implicitHeight);
+                }
 
                 x: cropping ? layer.crop.x : 0
                 y: cropping ? layer.crop.y : 0
-                width: cropping ? layer.crop.width : parent.width
-                height: cropping ? layer.crop.height : parent.height
+                width: cropping ? layer.crop.width * overscan.width : parent.width
+                height: cropping ? layer.crop.height * overscan.height : parent.height
                 clip: cropping
 
                 Item {
@@ -154,9 +236,32 @@ Scope {
                         id: shot
 
                         anchors.fill: parent
-                        captureSource: win.screen
+                        captureSource: root.image ? null : win.screen
                         live: false
-                        paintCursor: root.options.cursor ?? false
+                        paintCursor: root.options?.cursor ?? false
+                    }
+
+                    Item {
+                        id: photoLayer
+
+                        anchors.fill: parent
+
+                        Image {
+                            id: photo
+
+                            x: win.photoRect.x
+                            y: win.photoRect.y
+                            width: win.photoRect.width
+                            height: win.photoRect.height
+                            source: root.image ? Paths.toFileUrl(root.image) : ""
+                            asynchronous: true
+                            cache: false
+                            mipmap: true
+                            onStatusChanged: {
+                                if (status === Image.Error)
+                                    root.deliverUnedited();
+                            }
+                        }
                     }
 
                     MouseArea {
@@ -166,7 +271,7 @@ Scope {
 
                         anchors.fill: parent
                         acceptedButtons: Qt.LeftButton | Qt.BackButton | Qt.ForwardButton
-                        enabled: win.ready && layer.crop === null
+                        enabled: !root.image && win.ready && layer.crop === null
                         cursorShape: Qt.CrossCursor
 
                         onPressed: mouse => {
@@ -208,7 +313,8 @@ Scope {
                         anchors.fill: parent
                         enabled: win.isOwner && layer.crop !== null && win.pendingSelection === null
                         drawArea: layer.crop
-                        source: shot
+                        source: root.image ? photoLayer : shot
+                        exportScale: win.photoRect.width > 0 ? photo.implicitWidth / (pixelRatio * win.photoRect.width) : 1
                         tool: "pen"
                     }
                 }
@@ -233,9 +339,7 @@ Scope {
                     readonly property bool isVertEdge: modelData.y === 0.5
                     readonly property bool isEdge: isHorizEdge || isVertEdge
 
-                    visible: sel !== null && win.isOwner && !root.exporting
-                        && (!isHorizEdge || sel.width >= 48)
-                        && (!isVertEdge || sel.height >= 48)
+                    visible: !root.image && sel !== null && win.isOwner && !root.exporting && (!isHorizEdge || sel.width >= 48) && (!isVertEdge || sel.height >= 48)
                     x: (sel?.x ?? 0) + (sel?.width ?? 0) * modelData.x - width / 2
                     y: (sel?.y ?? 0) + (sel?.height ?? 0) * modelData.y - height / 2
                     width: isHorizEdge ? Theme.spacingL : (isVertEdge ? 6 : Theme.spacingM)
@@ -314,7 +418,7 @@ Scope {
                 readonly property bool fitsBelow: sel !== null && sel.y + sel.height + height + gap <= win.height
                 readonly property bool toolbarIsBelow: sel !== null && sel.y + sel.height + Theme.spacingS + toolbar.height <= win.height
 
-                visible: sel !== null && win.isOwner && !root.exporting
+                visible: !root.image && sel !== null && win.isOwner && !root.exporting
                 x: Math.max(Theme.spacingS, Math.min(win.width - width - Theme.spacingS, (sel?.x ?? 0) + (sel?.width ?? 0) / 2 - width / 2))
                 y: {
                     if (!sel)

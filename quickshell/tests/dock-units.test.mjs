@@ -115,3 +115,21 @@ test("settings reorder follows the saved dock order and pins travel with the wid
         assert.deepEqual(plain(config.widgetOrder(result.widgets, result.order)), result.widgets.map(widget => widget.id));
     }
 });
+
+test("a notch dock reserves no margin, and taskbar mode or a frame on the screen turns the notch off", () => {
+    const source = readFileSync(new URL("../Common/SettingsData.qml", import.meta.url), "utf8");
+    const code = source.slice(source.indexOf("    function dockUsesNotch("), source.indexOf("    function _screensCoveredBy("));
+    const settings = vm.createContext({ DockConfig: config, framed: [], dock: null });
+    settings.CompositorService = { supportsSmartDock: false, frameWindowVisibleForScreen: screen => settings.framed.includes(screen), usesConnectedFrameChromeForScreen: () => false };
+    settings.dockConfigForScreenEdge = (screen, side) => side === "bottom" ? settings.dock : null;
+    vm.runInContext(code, settings);
+    const reserved = (overrides, screen = "open") => {
+        settings.dock = Object.assign({ enabled: true, mode: "compact", notch: true, iconSize: 40, spacing: 8, margin: 12, bottomGap: 4 }, overrides);
+        return settings.dockReservationForEdge(screen, "bottom");
+    };
+    settings.framed = ["framed"];
+    assert.equal(reserved({}), 60);
+    assert.equal(reserved({ notch: false }), 72);
+    assert.equal(reserved({ mode: "taskbar" }), 56);
+    assert.equal(reserved({}, "framed"), 72);
+});

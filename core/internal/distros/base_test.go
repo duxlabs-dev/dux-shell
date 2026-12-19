@@ -130,30 +130,27 @@ func TestMatchQtRuntimeVariant(t *testing.T) {
 		}
 	}
 	cases := []struct {
-		name        string
-		deps        []deps.Dependency
-		want        deps.PackageVariant
-		wantSkipped bool
+		name string
+		deps []deps.Dependency
+		want deps.PackageVariant
 	}{
-		{"git dms gets the git runtime", list(deps.StatusMissing, deps.VariantGit), deps.VariantGit, false},
-		{"stable dms skips the runtime", list(deps.StatusMissing, deps.VariantStable), deps.VariantStable, true},
-		{"installed runtime is kept", list(deps.StatusInstalled, deps.VariantGit), deps.VariantStable, false},
+		{"git dms gets the git runtime", list(deps.StatusMissing, deps.VariantGit), deps.VariantGit},
+		{"stable dms gets the stable runtime", list(deps.StatusMissing, deps.VariantStable), deps.VariantStable},
+		{"installed runtime is kept", list(deps.StatusInstalled, deps.VariantGit), deps.VariantStable},
 	}
 	for _, tc := range cases {
-		disabled := map[string]bool{}
-		MatchQtRuntimeVariant(tc.deps, disabled)
-		if got := tc.deps[0].Variant; got != tc.want || disabled["dux-qt-runtime"] != tc.wantSkipped {
-			t.Errorf("%s: got %v skipped=%v, want %v skipped=%v", tc.name, got, disabled["dux-qt-runtime"], tc.want, tc.wantSkipped)
+		MatchQtRuntimeVariant(tc.deps)
+		if got := tc.deps[0].Variant; got != tc.want {
+			t.Errorf("%s: got %v, want %v", tc.name, got, tc.want)
 		}
 	}
 
-	disabled := map[string]bool{}
 	toggled := list(deps.StatusMissing, deps.VariantGit)
-	MatchQtRuntimeVariant(toggled, disabled)
+	MatchQtRuntimeVariant(toggled)
 	toggled[1].Variant = deps.VariantStable
-	MatchQtRuntimeVariant(toggled, disabled)
-	if !disabled["dux-qt-runtime"] {
-		t.Error("runtime still installed after dms switched back to stable")
+	MatchQtRuntimeVariant(toggled)
+	if toggled[0].Variant != deps.VariantStable {
+		t.Error("runtime still git after dms switched back to stable")
 	}
 }
 

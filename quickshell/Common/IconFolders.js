@@ -3,7 +3,7 @@
 // The Go core names overlays <Base>-dms-<8 hex>; anything else is not an overlay.
 const OVERLAY = /^(.+)-dms-[0-9a-f]{8}$/;
 const UNMANAGED = "System Default";
-// The pack its own command builds in theme colors; the Go core runs it as a generation.
+// The pack the Go core builds in theme colors, as a generation.
 const SELF = "dux-icons";
 const CLEAR = "clear";
 const APPLY = "apply:";
@@ -48,9 +48,9 @@ function generates(picked, recolor) {
     return picked === SELF || (!!recolor && !!picked && picked !== UNMANAGED);
 }
 
-// Shell line listing the self-built pack once its command is installed, built or not.
+// Shell line listing the self-built pack, built or not.
 function shListSelf() {
-    return `{ command -v ${SELF} || [ -x "$HOME/.local/bin/${SELF}" ]; } >/dev/null 2>&1 && echo ${SELF}`;
+    return `echo ${SELF}`;
 }
 
 function parseState(text) {
@@ -351,12 +351,12 @@ function parseProbe(text) {
     return null;
 }
 
-// Whether the installed Dux Icons command takes an option, as the probe lists them; an older one lists none.
+// Whether the core's Dux Icons build takes an option, as the probe lists them; an older one lists none.
 function offers(probe, option) {
     return !!probe && Array.isArray(probe.options) && probe.options.includes(option);
 }
 
-// The app styles the installed Dux Icons command draws, in settings order.
+// The app styles the core's Dux Icons build draws, in settings order.
 function appStyles(probe) {
     return APP_STYLES.filter(style => !NEWER_APP_STYLES[style] || offers(probe, NEWER_APP_STYLES[style]));
 }

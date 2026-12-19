@@ -9,6 +9,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/gitssh"
 	"github.com/duxlabs-dev/dux-shell/core/internal/registries"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/go-git/go-git/v6"
 	"github.com/spf13/afero"
 )
@@ -157,7 +158,8 @@ type GitClient interface {
 type realGitClient struct{}
 
 func (g *realGitClient) PlainClone(path string, url string) error {
-	_, err := git.PlainClone(path, &git.CloneOptions{
+	// go-git refuses to clone through an absolute symlink.
+	_, err := git.PlainClone(utils.ResolveParent(path), &git.CloneOptions{
 		URL:           url,
 		Progress:      os.Stdout,
 		ClientOptions: gitssh.ClientOptions(),

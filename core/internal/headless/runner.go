@@ -149,7 +149,7 @@ func (r *Runner) Run() error {
 	if !slices.ContainsFunc(r.cfg.GitDeps, func(name string) bool {
 		return deps.CanonicalName(strings.ToLower(strings.TrimSpace(name))) == "dux-qt-runtime"
 	}) {
-		distros.MatchQtRuntimeVariant(dependencies, disabledItems)
+		distros.MatchQtRuntimeVariant(dependencies)
 	}
 
 	// Print dependency summary
@@ -258,15 +258,7 @@ func (r *Runner) Run() error {
 	r.log("Starting configuration deployment")
 
 	deployer := config.NewConfigDeployer(r.logChan)
-	results, err := deployer.DeployConfigurationsSelectiveWithReinstallsAndSystemd(
-		context.Background(),
-		wm,
-		terminal,
-		dependencies,
-		replaceConfigs,
-		reinstallItems,
-		useSystemd,
-	)
+	results, err := deployer.DeployWithInstalledDMS(context.Background(), wm, terminal, dependencies, replaceConfigs, useSystemd)
 	if err != nil {
 		return fmt.Errorf("configuration deployment failed: %w", err)
 	}

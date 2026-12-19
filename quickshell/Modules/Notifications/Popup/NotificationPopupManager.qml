@@ -104,6 +104,7 @@ DIdleSurface {
     property int destroyDelayMs: 100
     property bool _chromeSyncPending: false
     property bool _avoidLowered: false
+    property bool _heldBeside: false
     property bool _syncingVisibleNotifications: false
     property var _enterQueue: []
     property var _exitQueue: []
@@ -388,16 +389,18 @@ DIdleSurface {
         const apart = Theme.popupDistance + (notificationConnectedMode ? Theme.px(Theme.connectedCornerRadius, dpr) : 0);
         const gap = seam ? 0 : apart;
         const offset = Math.max(0, Math.round(r.y + r.height + gap - base));
-        if (base + offset + height <= modelData.height - _frameEdgeInset("bottom"))
-            return {
-                offset: offset,
-                seam: seam,
-                edge: r.y + r.height,
-                dx: 0
-            };
+        const below = {
+            offset: offset,
+            seam: seam,
+            edge: r.y + r.height,
+            dx: 0
+        };
+        const fitsBelow = base + offset + height <= modelData.height - _frameEdgeInset("bottom");
+        if (fitsBelow && !_heldBeside)
+            return below;
         const dx = stackLeft ? r.x + r.width + apart - x : r.x - apart - (x + p.alignedWidth);
         if (x + dx < p.edgeMargin("left") || x + dx + p.alignedWidth > modelData.width - p.edgeMargin("right"))
-            return none;
+            return fitsBelow ? below : none;
         return {
             offset: 0,
             seam: false,
@@ -423,7 +426,15 @@ DIdleSurface {
     }
 
     function _syncActivePopout() {
-        _activePopout = PopoutManager.getActivePopout(modelData);
+        const popout = PopoutManager.getActivePopout(modelData);
+        if (popout === _activePopout)
+            return;
+        _heldBeside = false;
+        _activePopout = popout;
+    }
+
+    function _syncHeldBeside() {
+        _heldBeside = popoutAvoidShiftX !== 0;
     }
 
     function _repositionAll() {
@@ -750,7 +761,11 @@ DIdleSurface {
     onModelDataChanged: _scheduleNotificationChromeSync()
     onTopMarginChanged: _repositionAll()
     onPopoutAvoidOffsetChanged: _repositionAll()
-    onPopoutAvoidShiftXChanged: _repositionAll()
+    onPopoutAvoidShiftXChanged: {
+        // popoutAvoidShiftX reads _heldBeside, so setting it here would be a binding loop.
+        Qt.callLater(_syncHeldBeside);
+        _repositionAll();
+    }
     onPopoutAvoidRectChanged: _scheduleNotificationChromeSync()
 
     onPopupWindowsChanged: {

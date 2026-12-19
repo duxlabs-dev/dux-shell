@@ -151,7 +151,7 @@ func (a *AerynOSDistribution) GetPackageMappingWithVariants(wm deps.WindowManage
 		"xdg-desktop-portal-gtk": system("xdg-desktop-portal-gtk"),
 		"accountsservice":        system("accountsservice"),
 		"dms (Dux Shell)":        system("dux-shell"),
-		"dux-qt-runtime":         system("dux-qt-base"),
+		"dux-qt-runtime":         system("dux-qt-runtime"),
 		"matugen":                system("matugen"),
 		"dux-search":             system("dux-search"),
 		"dux-calendar":           system("dux-calendar"),
@@ -238,11 +238,11 @@ func (a *AerynOSDistribution) runMoss(ctx context.Context, sudoPassword string, 
 	return nil
 }
 
-// dux-qt-base reaches the default unstable stream later than volatile, and moss fails the whole add on one
+// dux-qt-runtime reaches the default unstable stream later than volatile, and moss fails the whole add on one
 // unknown name. dux-shell depends on the runtime it needs, so skipping it here is safe.
 func withoutUnpublished(pkgs []string, available map[string]string) (keep, skipped []string) {
 	for _, pkg := range pkgs {
-		if _, ok := available[pkg]; pkg == "dux-qt-base" && !ok {
+		if _, ok := available[pkg]; pkg == "dux-qt-runtime" && !ok {
 			skipped = append(skipped, pkg)
 			continue
 		}
