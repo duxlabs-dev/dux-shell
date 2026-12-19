@@ -239,6 +239,13 @@ FocusScope {
         }
         return null;
     }
+    readonly property var blurSlots: {
+        layoutRevision;
+        const slots = [];
+        for (let i = 0; i < repeater.count; i++)
+            slots.push(repeater.itemAt(i));
+        return slots;
+    }
     function releaseFocus() {
         for (let i = 0; i < repeater.count; i++) {
             const slot = repeater.itemAt(i);
@@ -346,6 +353,22 @@ FocusScope {
                 required property int index
                 required property var modelData
                 readonly property var widgetItem: appLoader.item ?? loader.item
+                readonly property var blurButton: widgetItem?.dockButton ?? null
+                readonly property real blurTileSize: Math.min(blurButton?.actualIconSize ?? 0, width, height)
+                readonly property rect blurRect: {
+                    if (!visible || blurTileSize <= 0)
+                        return Qt.rect(0, 0, 0, 0);
+                    const s = targetScale;
+                    const origin = root.itemTransformOrigin;
+                    const left = scroll.x + x - scroll.contentX;
+                    const top = scroll.y + y - scroll.contentY;
+                    const bounce = (blurButton?.hoverAnimOffset ?? 0) * s;
+                    const cx = left + (origin === Item.Right ? width - width * s / 2 : origin === Item.Left ? width * s / 2 : width / 2) + (root.vertical ? bounce : 0);
+                    const cy = top + (origin === Item.Bottom ? height - height * s / 2 : origin === Item.Top ? height * s / 2 : height / 2) + (root.vertical ? 0 : bounce);
+                    const size = blurTileSize * s;
+                    return Qt.rect(cx - size / 2, cy - size / 2, size, size);
+                }
+                readonly property real blurRadius: blurTileSize * targetScale * ({ circle: 0.5, square: 0, rounded: 0.22 }[SettingsData.iconShape] ?? 0.27)
                 readonly property bool flexible: root.flexible[index] ?? false
                 readonly property real naturalSize: modelData.enabled === false ? 0 : root.vertical ? (widgetItem?.implicitHeight || widgetItem?.height || 0) : (widgetItem?.implicitWidth || widgetItem?.width || 0)
                 readonly property bool dragging: root.draggingIndex === index

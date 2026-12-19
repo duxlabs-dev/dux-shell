@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
 import qs.Common
 import qs.Services
 import qs.Widgets
@@ -510,6 +511,27 @@ FocusScope {
     readonly property real blurWidth: dock.hasApps && (dock.reveal || dock.slideRunning) ? dockBackground.width : 0
     readonly property real blurHeight: dock.hasApps && (dock.reveal || dock.slideRunning) ? dockBackground.height : 0
     readonly property real blurRadius: dock.animatedSurfaceRadius
+    readonly property real iconBlurOriginX: blurX - dockBackground.x + widgetStrip.x
+    readonly property real iconBlurOriginY: blurY - dockBackground.y + widgetStrip.y
+    property var iconBlurRegions: []
+
+    Instantiator {
+        model: widgetStrip.blurSlots
+        onObjectAdded: (index, region) => dock.iconBlurRegions = dock.iconBlurRegions.concat([region])
+        onObjectRemoved: (index, region) => dock.iconBlurRegions = dock.iconBlurRegions.filter(other => other !== region)
+
+        Region {
+            required property var modelData
+            readonly property rect tileRect: modelData ? modelData.blurRect : Qt.rect(0, 0, 0, 0)
+            readonly property bool shown: dock.blurWidth > 0 && tileRect.width > 0
+
+            x: Math.round(dock.iconBlurOriginX + tileRect.x)
+            y: Math.round(dock.iconBlurOriginY + tileRect.y)
+            width: shown ? Math.round(tileRect.width) : 0
+            height: shown ? Math.round(tileRect.height) : 0
+            radius: shown ? Math.round(modelData.blurRadius) : 0
+        }
+    }
 
     Item {
         id: maskItem
