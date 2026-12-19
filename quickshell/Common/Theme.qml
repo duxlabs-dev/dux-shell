@@ -1877,8 +1877,8 @@ Singleton {
         if (typeof SettingsData !== "undefined" && SettingsData.matugenBrowserProfiles) {
             args.push("--browser-profiles");
         }
-        if (typeof SettingsData !== "undefined" && SettingsData.terminalOpacity < 100) {
-            args.push("--terminal-opacity", SettingsData.terminalOpacity.toString());
+        if (typeof SettingsData !== "undefined" && SettingsData.terminalOpacityEnabled) {
+            args.push("--terminal-opacity", SettingsData.terminalOpacityEffective.toString());
         }
         if (typeof SettingsData !== "undefined" && SettingsData.terminalPalette !== "default") {
             args.push("--terminal-palette", SettingsData.terminalPalette);

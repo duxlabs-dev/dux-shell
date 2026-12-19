@@ -17838,7 +17838,7 @@
     "conditionKey": "matugenAvailable"
   },
   {
-    "section": "terminalOpacity",
+    "section": "terminalOpacityEnabled",
     "label": "Opacity",
     "tabIndex": 50,
     "category": "App theming",
@@ -17856,6 +17856,30 @@
       "transparency"
     ],
     "parentLabel": "Appearance"
+  },
+  {
+    "section": "terminalOpacityOverride",
+    "label": "Override",
+    "tabIndex": 50,
+    "category": "App theming",
+    "keywords": [
+      "alacritty",
+      "app",
+      "appearance",
+      "background",
+      "foot",
+      "ghostty",
+      "interface",
+      "kitty",
+      "opacity",
+      "override",
+      "style",
+      "terminal",
+      "theming",
+      "transparency"
+    ],
+    "parentLabel": "Appearance",
+    "description": "Opacity"
   },
   {
     "section": "applications",
