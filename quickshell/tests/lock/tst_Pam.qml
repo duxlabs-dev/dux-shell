@@ -28,6 +28,7 @@ TestCase {
         SettingsData.maxFprintTries = 2;
         AdminPolicy.disableCustomLockPam = false;
         MockFiles.missing = [];
+        MockFiles.texts = {};
         Log.warnings = [];
         SessionService.preparingForSleep = false;
         IdleService.monitorsOff = false;
@@ -40,6 +41,37 @@ TestCase {
         tryCompare(pam.fprint, "active", true);
         compare(pam.fprint.starts, 1);
         return pam;
+    }
+
+    function test_activityAuthStartsOnReturnActivity() {
+        MockFiles.texts = {"/etc/pam.d/login": "auth sufficient /x/libbiopass_pam.so\n"};
+        SettingsData.lockPamExternallyManaged = true;
+        const pam = lockedPam();
+        tryCompare(pam, "faceAuthDetected", true);
+        pam.lockSecuredAt = Date.now() - 60000;
+        pam.tryActivityAuth();
+        compare(pam.passwd.starts, 1);
+        // already active: further activity does not restart the conversation
+        pam.tryActivityAuth();
+        compare(pam.passwd.starts, 1);
+    }
+
+    function test_activityAuthBlockedWithoutFaceModule() {
+        SettingsData.lockPamExternallyManaged = true;
+        const pam = lockedPam();
+        verify(!pam.faceAuthDetected);
+        pam.lockSecuredAt = Date.now() - 60000;
+        pam.tryActivityAuth();
+        compare(pam.passwd.starts, 0);
+    }
+
+    function test_activityAuthBlockedRightAfterLock() {
+        MockFiles.texts = {"/etc/pam.d/login": "auth sufficient /x/libbiopass_pam.so\n"};
+        SettingsData.lockPamExternallyManaged = true;
+        const pam = lockedPam();
+        tryCompare(pam, "faceAuthDetected", true);
+        pam.tryActivityAuth();
+        compare(pam.passwd.starts, 0);
     }
 
     function test_pendingRetryCancelled_data() {

@@ -723,7 +723,7 @@ Item {
                     }
                     onAllSelectedChanged: allSelected ? passwordDisplay.selectAll() : passwordDisplay.deselect()
                     onAccepted: {
-                        if (!root.demoMode && !root.unlocking && !root.pam.authBusy && !root.pam.u2fPending)
+                        if (!root.demoMode && !root.unlocking && !root.pam.u2fPending)
                             root.pam.submitPassword();
                     }
                     Keys.onPressed: event => handleKey(event)
@@ -733,6 +733,7 @@ Item {
                             return;
 
                         root.pam.retryFprintOnActivity();
+                        root.pam.tryActivityAuth();
 
                         if (root.unlocking) {
                             event.accepted = true;
@@ -758,9 +759,17 @@ Item {
                         }
 
                         if (root.pam.authBusy) {
-                            root.log.debug("PAM is active, ignoring input");
-                            event.accepted = true;
-                            return;
+                            // typing stays live during a scan; the buffer is answered when the prompt arrives
+                            const editing = event.text.length > 0 || (event.modifiers & Qt.ControlModifier)
+                                || event.key === Qt.Key_Return || event.key === Qt.Key_Enter
+                                || event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete
+                                || event.key === Qt.Key_Left || event.key === Qt.Key_Right
+                                || event.key === Qt.Key_Home || event.key === Qt.Key_End;
+                            if (!editing) {
+                                root.log.debug("PAM is active, ignoring input");
+                                event.accepted = true;
+                                return;
+                            }
                         }
 
                         if ((event.modifiers & Qt.ControlModifier) && !(event.modifiers & (Qt.AltModifier | Qt.MetaModifier))) {
