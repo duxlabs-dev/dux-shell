@@ -636,6 +636,8 @@ Item {
                 visible: group.isSystemLevel && group.levelDisplay !== "icon"
                 text: group.vertical ? group.levelPercent : group.levelPercent + "%"
                 reserveText: group.vertical ? group.levelReserve : group.levelReserve + "%"
+                // At the pill's end, the unused reserve goes inside so the edge gap stays even.
+                horizontalAlignment: group.vertical || root.slots.length === 1 ? Text.AlignHCenter : group.slotIndex === root.slots.length - 1 ? Text.AlignRight : group.slotIndex === 0 ? Text.AlignLeft : Text.AlignHCenter
                 color: Theme.surfaceTextSecondary
                 font.pixelSize: root.textSize
             }
