@@ -292,6 +292,7 @@ Item {
             "inputSuspended": host.islandController.inputSuspended,
             "liveActivity": host.islandController.liveActive ? {source: host.islandController.liveEntry?.source, id: host.islandController.liveEntry?.id} : null,
             "stableActivities": host.islandController.stableActivities.map(entry => ({source: entry.source, id: entry.id, position: entry.position})),
+            "stableSlotLengths": host.islandController.stableSlotLengths,
             "queuedEvents": host.islandController.presentationSession?.queue.length ?? 0,
             "launcherAvailable": true,
             "controlCenterAvailable": true,
