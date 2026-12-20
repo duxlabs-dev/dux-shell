@@ -618,3 +618,99 @@ test("Object.prototype names and empty index-0 player keys produce clean labels 
     assert.equal(unnamed[0].key, "mpris:0");
     assert.equal(unnamed[1].key, "mpris:1");
 });
+
+function stripMetricsFor(railWidth, count, gap = 2) {
+    return {
+        gap,
+        fullWidth: count >= 4 ? 48 : 52,
+        minActiveWidth: 112,
+        maxActiveWidth: Math.max(112, Math.round(railWidth * 0.46)),
+        singlePeekWidth: 28,
+        twoPeekWidth: 37,
+        threePeekWidth: 44,
+        maxStackIcons: 3
+    };
+}
+
+test("layoutSourceStrip handles empty counts and populates startup slots when railWidth <= 0", () => {
+    const empty = MediaSources.layoutSourceStrip(0, 0, 260, stripMetricsFor(260, 0), 0);
+    assert.equal(empty.start, 0);
+    assert.equal(empty.end, -1);
+    assert.deepEqual(Array.from(empty.slots), []);
+
+    const preLayout = MediaSources.layoutSourceStrip(4, 2, 0, stripMetricsFor(0, 4), 0);
+    assert.equal(preLayout.start, 0);
+    assert.equal(preLayout.end, 3);
+    assert.equal(preLayout.slots.length, 4);
+    assert.equal(preLayout.slots[2].tier, "active");
+    assert.equal(preLayout.slots[0].tier, "full");
+    assert.deepEqual(Array.from(preLayout.slots[2].stackIndices), [2]);
+});
+
+test("layoutSourceStrip fits all pills without peek stacks when railWidth has room", () => {
+    const res = MediaSources.layoutSourceStrip(3, 1, 320, stripMetricsFor(320, 3), 0);
+    assert.equal(res.start, 0);
+    assert.equal(res.end, 2);
+    assert.deepEqual(Array.from(res.slots, s => s.tier), ["full", "active", "full"]);
+    assert.equal(res.slots[1].targetWidth, 147);
+    assert.equal(res.totalMaxWidth, 147 + 52 * 2 + 2 * 2);
+});
+
+test("layoutSourceStrip builds 2-icon and 3-icon directional stacks and peels one source per click", () => {
+    const w = 260;
+    const m = stripMetricsFor(w, 7, 2);
+
+    const atStart = MediaSources.layoutSourceStrip(7, 0, w, m, 0);
+    assert.equal(atStart.start, 0);
+    assert.equal(atStart.slots[0].tier, "active");
+    assert.equal(atStart.slots[atStart.end].tier, "peek");
+    assert.equal(atStart.slots[atStart.end].side, "right");
+    assert.equal(atStart.slots[atStart.end].targetWidth, 44);
+    assert.deepEqual(
+        Array.from(atStart.slots[atStart.end].stackIndices),
+        [atStart.end, atStart.end + 1, atStart.end + 2]
+    );
+
+    // Clicking the right boundary pill activates its front source and peels the next hidden neighbor into view.
+    const nextIdx = atStart.slots[atStart.end].stackIndices[0];
+    const peeled = MediaSources.layoutSourceStrip(7, nextIdx, w, m, atStart.start);
+    assert.equal(peeled.slots[nextIdx].tier, "active");
+    assert.ok(peeled.end >= nextIdx + 1);
+    assert.equal(peeled.slots[peeled.start].tier, "peek");
+    assert.equal(peeled.slots[peeled.start].side, "left");
+    assert.equal(peeled.slots[peeled.start].stackIndices[0], peeled.start);
+
+    // When only 1 hidden source remains off the left edge (start === 1), left peek renders a 2-icon 37px stack [1, 0].
+    if (peeled.start === 1) {
+        assert.equal(peeled.slots[1].targetWidth, 37);
+        assert.deepEqual(Array.from(peeled.slots[1].stackIndices), [1, 0]);
+        assert.equal(peeled.slots[1].hiddenBeyond, 1);
+    }
+});
+
+test("layoutSourceStrip keeps activeCap monotonic across 2-to-3 stack threshold and never overflows down to 1px", () => {
+    for (const gap of [2, 4]) {
+        let prevCap = 0;
+        for (let w = 170; w <= 225; w++) {
+            const res = MediaSources.layoutSourceStrip(8, 4, w, stripMetricsFor(w, 8, gap), 3);
+            assert.ok(res.totalMaxWidth <= w);
+            assert.ok(res.activeCap >= prevCap);
+            prevCap = res.activeCap;
+        }
+    }
+
+    for (const gap of [2, 4]) {
+        for (let n = 1; n <= 9; n++) {
+            for (const w of [1, 20, 48, 82, 95, 112, 116, 165, 190, 204, 240, 310, 420]) {
+                const m = stripMetricsFor(w, n, gap);
+                for (let ai = 0; ai < n; ai++) {
+                    const r1 = MediaSources.layoutSourceStrip(n, ai, w, m, Math.max(0, ai - 1));
+                    assert.ok(r1.totalMaxWidth <= w);
+                    const r2 = MediaSources.layoutSourceStrip(n, ai, w, m, r1.start);
+                    assert.equal(r2.start, r1.start);
+                    assert.equal(r2.end, r1.end);
+                }
+            }
+        }
+    }
+});

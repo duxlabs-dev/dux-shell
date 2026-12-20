@@ -21,6 +21,9 @@ Item {
     required property var player
     property bool showListeningPrefix: true
 
+    LayoutMirroring.enabled: I18n.isRtl
+    LayoutMirroring.childrenInherit: true
+
     readonly property var sources: root.player.mediaSources ?? []
     readonly property bool multiSource: sources.length >= 2
     readonly property int activeIndex: MediaSources.activeSourceIndex(sources, root.player.activeSourceKey ?? "")
@@ -33,12 +36,77 @@ Item {
     property SourceSegment hoveredSegment: null
     property string suppressedTooltipKey: ""
     property SourceSegment activeTooltipSegment: null
+    property int windowStart: 0
+
+    readonly property real segmentSpacing: Theme.pillControls ? Theme.groupedListGap : Theme.spacingXS
+    readonly property real compactContentWidth: Theme.iconSizeSmall + Theme.spacingXXS + (Theme.iconSizeSmall - Theme.spacingXXS)
+    readonly property real unselectedPadH: sources.length >= 4 ? Theme.spacingS : Theme.spacingS + Theme.spacingXXS
+    readonly property real fullSegmentWidth: Math.round(compactContentWidth + unselectedPadH * 2)
+    readonly property real minActiveSegmentWidth: Theme.buttonHeightM * 2
+    readonly property real maxActiveSegmentWidth: Math.max(minActiveSegmentWidth, Math.round(width * DashMetrics.mediaSourceActiveWidthRatio))
+    readonly property real singlePeekWidth: Theme.iconSizeSmall + (Theme.spacingXS + Theme.spacingXXS) * 2
+    readonly property real twoPeekWidth: singlePeekWidth + DashMetrics.mediaSourceStackStep + Theme.spacingXXS
+    readonly property real threePeekWidth: twoPeekWidth + DashMetrics.mediaSourceStackStep
+    readonly property var stripMetrics: ({
+        gap: segmentSpacing,
+        fullWidth: fullSegmentWidth,
+        minActiveWidth: minActiveSegmentWidth,
+        maxActiveWidth: maxActiveSegmentWidth,
+        singlePeekWidth: singlePeekWidth,
+        twoPeekWidth: twoPeekWidth,
+        threePeekWidth: threePeekWidth,
+        maxStackIcons: DashMetrics.mediaSourceMaxStackIcons
+    })
+    readonly property var stripLayout: MediaSources.layoutSourceStrip(sources.length, activeIndex, width, stripMetrics, windowStart)
+
+    readonly property int visualFirstIndex: {
+        if (segmentRevision < 0 || !multiSource)
+            return -1;
+        for (let i = 0; i < segRepeater.count; i++) {
+            const slot = segRepeater.itemAt(i) as SegmentSlot;
+            if (slot && slot.rawSegWidth > 0)
+                return i;
+        }
+        return -1;
+    }
+    readonly property int visualLastIndex: {
+        if (segmentRevision < 0 || !multiSource)
+            return -1;
+        for (let i = segRepeater.count - 1; i >= 0; i--) {
+            const slot = segRepeater.itemAt(i) as SegmentSlot;
+            if (slot && slot.rawSegWidth > 0)
+                return i;
+        }
+        return -1;
+    }
+    readonly property real rawTotalWidth: {
+        if (segmentRevision < 0 || !multiSource)
+            return 0;
+        let sum = 0;
+        for (let i = 0; i < segRepeater.count; i++) {
+            const slot = segRepeater.itemAt(i) as SegmentSlot;
+            if (slot)
+                sum += slot.rawSlotWidth;
+        }
+        return sum;
+    }
+    readonly property real budgetScale: (width > 0 && rawTotalWidth > width) ? (width / rawTotalWidth) : 1
+    readonly property bool anySpringRunning: {
+        if (segmentRevision < 0 || !multiSource)
+            return false;
+        for (let i = 0; i < segRepeater.count; i++) {
+            const slot = segRepeater.itemAt(i) as SegmentSlot;
+            if (slot && slot.springRunning)
+                return true;
+        }
+        return false;
+    }
 
     readonly property Item primaryButton: {
         if (segmentRevision < 0)
             return null;
         if (multiSource)
-            return segRepeater.itemAt(activeIndex) ?? segRepeater.itemAt(0) ?? null;
+            return segmentAt(activeIndex) ?? segmentAt(stripLayout.start) ?? segmentAt(0);
         return showListeningPrefix ? singlePlayerButton : null;
     }
     readonly property var focusTargets: {
@@ -48,9 +116,9 @@ Item {
             return primaryButton ? [primaryButton] : [];
         const items = [];
         for (let i = 0; i < segRepeater.count; i++) {
-            const item = segRepeater.itemAt(i);
-            if (item && item.visible)
-                items.push(item);
+            const seg = segmentAt(i);
+            if (seg && seg.visible && seg.enabled)
+                items.push(seg);
         }
         return items;
     }
@@ -65,6 +133,7 @@ Item {
     }
 
     onMultiSourceChanged: {
+        syncWindowStart();
         if (!multiSource) {
             animationsReady = false;
             clearHoverState();
@@ -76,18 +145,54 @@ Item {
         });
     }
 
-    onActiveIndexChanged: {
-        if (multiSource)
-            Qt.callLater(railFlick.scrollToActive);
+    onSourcesChanged: syncWindowStart()
+    onActiveIndexChanged: syncWindowStart()
+    onWidthChanged: syncWindowStart()
+    onSegmentSpacingChanged: syncWindowStart()
+
+    onAnySpringRunningChanged: {
+        if (anySpringRunning)
+            stripTooltip.dismiss();
+        else
+            realignStripTooltip();
     }
 
     Component.onCompleted: {
+        syncWindowStart();
         if (multiSource) {
             Qt.callLater(() => {
                 if (root.multiSource)
                     root.animationsReady = true;
             });
         }
+    }
+
+    function segmentAt(idx) {
+        if (segmentRevision < 0 || idx < 0 || idx >= segRepeater.count)
+            return null;
+        const slot = segRepeater.itemAt(idx) as SegmentSlot;
+        return slot?.segment ?? null;
+    }
+
+    function syncWindowStart() {
+        if (!multiSource) {
+            if (windowStart !== 0)
+                windowStart = 0;
+            return;
+        }
+        if (width <= 0)
+            return;
+        const next = MediaSources.layoutSourceStrip(sources.length, activeIndex, width, stripMetrics, windowStart).start;
+        if (next !== windowStart)
+            windowStart = next;
+    }
+
+    function isSourceEntryLive(entry) {
+        if (!entry)
+            return false;
+        if (entry.kind === "mpris" && !!entry.player)
+            return entry.player.playbackState === MprisPlaybackState.Playing;
+        return !!entry.stream && !AudioService.isSilent(entry.stream);
     }
 
     function sourceStatusText(entry, isActiveCenter) {
@@ -128,7 +233,7 @@ Item {
     }
 
     function presentSegmentTooltip(seg) {
-        if (!seg || !seg.visible || !root.multiSource || !root.playerLive)
+        if (!seg || !seg.visible || !seg.enabled || !root.multiSource || !root.playerLive)
             return;
         const tip = seg.hoverTooltipText;
         if (tip === "" || (seg.sourceKey !== "" && seg.sourceKey === root.suppressedTooltipKey))
@@ -140,7 +245,7 @@ Item {
     }
 
     function realignStripTooltip() {
-        if (scrollSpring.running || railFlick.moving)
+        if (root.anySpringRunning)
             return;
         const seg = root.activeTooltipSegment;
         if (!seg || (!seg.visualFocus && root.hoveredSegment !== seg))
@@ -183,16 +288,13 @@ Item {
         if (seg.visualFocus) {
             if (root.suppressedTooltipKey !== "" && root.suppressedTooltipKey !== key)
                 root.suppressedTooltipKey = "";
-            if (root.multiSource && root.playerLive) {
-                railFlick.scrollToSegment(seg);
-                if (seg.hoverTooltipText !== "" && (key === "" || key !== root.suppressedTooltipKey)) {
-                    tooltipDwellTimer.stop();
-                    root.activeTooltipSegment = seg;
-                    if (scrollSpring.running || railFlick.moving)
-                        stripTooltip.dismiss();
-                    else
-                        presentSegmentTooltip(seg);
-                }
+            if (root.multiSource && root.playerLive && seg.hoverTooltipText !== "" && (key === "" || key !== root.suppressedTooltipKey)) {
+                tooltipDwellTimer.stop();
+                root.activeTooltipSegment = seg;
+                if (root.anySpringRunning)
+                    stripTooltip.dismiss();
+                else
+                    presentSegmentTooltip(seg);
             }
             return;
         }
@@ -226,12 +328,46 @@ Item {
             dismissStripTooltip();
     }
 
+    function handleStripHorizontalKey(event) {
+        if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+            return false;
+        if (event.key !== Qt.Key_Left && event.key !== Qt.Key_Right)
+            return false;
+        const backwards = (event.key === Qt.Key_Left) !== I18n.isRtl;
+        const startIdx = root.stripLayout.start;
+        const endIdx = root.stripLayout.end;
+        const startSeg = root.segmentAt(startIdx);
+        const endSeg = root.segmentAt(endIdx);
+        if (backwards && startIdx > 0 && startSeg && FocusNavigation.containsFocus(startSeg)) {
+            const entry = root.sources[startIdx];
+            if (entry) {
+                root.dismissStripTooltip();
+                root.player.activateSource(entry);
+                Qt.callLater(() => FocusNavigation.focusItem(root.segmentAt(startIdx), true));
+            }
+            return true;
+        }
+        if (!backwards && endIdx >= 0 && endIdx < root.sources.length - 1 && endSeg && FocusNavigation.containsFocus(endSeg)) {
+            const entry = root.sources[endIdx];
+            if (entry) {
+                root.dismissStripTooltip();
+                root.player.activateSource(entry);
+                Qt.callLater(() => FocusNavigation.focusItem(root.segmentAt(endIdx), false));
+            }
+            return true;
+        }
+        return FocusNavigation.handleHorizontalKey(event, root.focusTargets, I18n.isRtl);
+    }
+
     Timer {
         id: tooltipDwellTimer
 
         interval: Theme.tooltipDelay
         repeat: false
-        onTriggered: root.presentSegmentTooltip(root.hoveredSegment)
+        onTriggered: {
+            if (!root.anySpringRunning)
+                root.presentSegmentTooltip(root.hoveredSegment);
+        }
     }
 
     DTooltipHost {
@@ -342,159 +478,130 @@ Item {
             elide: Text.ElideRight
         }
 
-        DFlickable {
-            id: railFlick
+        Row {
+            id: segmentRow
 
-            readonly property real focusBleed: Theme.focusRingOffset + Theme.focusRingWidth
-            readonly property real viewportWidth: Math.max(0, width - focusBleed * 2)
-
-            LayoutMirroring.enabled: false
-            LayoutMirroring.childrenInherit: false
-            anchors.left: parent.left
-            anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.leftMargin: -focusBleed
-            anchors.rightMargin: -focusBleed
-            anchors.bottomMargin: -focusBleed
-            height: Theme.buttonHeightXS + focusBleed * 2
-            horizontal: true
-            showScrollBar: false
-            fadeEdges: false
-            wheelEnabled: false
-            clip: segmentRow.width > viewportWidth
-            contentWidth: Math.max(width, segmentRow.width + focusBleed * 2)
-            contentHeight: height
-            interactive: segmentRow.width > viewportWidth
-            property int pendingScrollIndex: -1
+            anchors.horizontalCenter: root.showListeningPrefix ? parent.horizontalCenter : undefined
+            anchors.left: root.showListeningPrefix ? undefined : parent.left
+            height: Theme.buttonHeightXS
+            spacing: 0
+            clip: false
+            Keys.onPressed: event => event.accepted = root.handleStripHorizontalKey(event)
 
-            function scrollToSegment(targetSeg) {
-                if (!targetSeg)
-                    return;
-                for (let i = 0; i < segRepeater.count; i++) {
-                    if (segRepeater.itemAt(i) === targetSeg) {
-                        scrollToIndex(i);
-                        return;
+            Repeater {
+                id: segRepeater
+
+                model: root.sources.length
+                onItemAdded: root.segmentRevision++
+                onItemRemoved: root.segmentRevision++
+
+                delegate: SegmentSlot {
+                    segmentCount: segRepeater.count
+                    segmentHeight: segmentRow.height
+                }
+            }
+        }
+    }
+
+    component SegmentSlot: Item {
+        id: slot
+
+        required property int index
+        required property int segmentCount
+        required property real segmentHeight
+
+        readonly property SourceSegment segment: seg
+        readonly property real rawSegWidth: seg.rawWidth
+        readonly property bool hasTrailingGap: slot.index >= root.visualFirstIndex && slot.index < root.visualLastIndex && rawSegWidth > 0
+        readonly property real rawGap: hasTrailingGap
+            ? Math.round(root.segmentSpacing * Math.min(1, rawSegWidth / Math.max(1, root.singlePeekWidth)))
+            : 0
+        readonly property real rawSlotWidth: rawSegWidth + rawGap
+        readonly property real scaledGap: Math.min(width, Math.floor(rawGap * root.budgetScale))
+        readonly property bool springRunning: seg.springRunning
+
+        width: Math.floor(rawSlotWidth * root.budgetScale)
+        height: segmentHeight
+        visible: seg.targetWidth > 0 || width > 0
+
+        SourceSegment {
+            id: seg
+
+            index: slot.index
+            segmentCount: slot.segmentCount
+            segmentHeight: slot.segmentHeight
+            renderedWidth: Math.max(0, slot.width - slot.scaledGap)
+        }
+    }
+
+    component EdgeIconStack: Item {
+        id: stackRoot
+
+        required property var entries
+        required property color ringColor
+        required property color contentColor
+        required property color dotColor
+        required property bool showLiveDot
+
+        readonly property real ringSize: Theme.iconSizeSmall + Theme.outlineWidth * 2
+        readonly property real dotSize: Theme.spacingXS + Theme.spacingXXS
+
+        implicitWidth: stackRow.implicitWidth
+        implicitHeight: ringSize
+
+        Row {
+            id: stackRow
+
+            anchors.centerIn: parent
+            spacing: -DashMetrics.mediaSourceStackStep
+
+            Repeater {
+                model: stackRoot.entries
+
+                delegate: Item {
+                    id: stackEntry
+
+                    required property var modelData
+
+                    readonly property int depth: stackEntry.modelData.depth ?? 0
+
+                    width: stackRoot.ringSize
+                    height: stackRoot.ringSize
+                    z: DashMetrics.mediaSourceMaxStackIcons - depth
+                    scale: Math.max(0, 1 - depth * DashMetrics.mediaSourceStackScaleStep)
+                    opacity: Math.max(0, 1 - depth * (1 - DashMetrics.mutedAlpha) / 2)
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: width / 2
+                        color: stackRoot.ringColor
+                        border.width: Theme.outlineWidth
+                        border.color: stackRoot.ringColor
+
+                        AppIcon {
+                            anchors.centerIn: parent
+                            appId: stackEntry.modelData.appId ?? ""
+                            iconSize: Theme.iconSizeSmall
+                            fallbackIconName: stackEntry.modelData.isMpris ? "music_note" : "volume_up"
+                            fallbackIconColor: stackRoot.contentColor
+                        }
                     }
                 }
             }
+        }
 
-            function scrollToIndex(targetIdx) {
-                let settledContentWidth = 0;
-                let targetXPos = 0;
-                let targetW = 0;
-                for (let i = 0; i < segRepeater.count; i++) {
-                    const item = segRepeater.itemAt(i) as SourceSegment;
-                    const w = item?.targetWidth ?? 0;
-                    if (i === targetIdx) {
-                        targetXPos = settledContentWidth;
-                        targetW = w;
-                    }
-                    settledContentWidth += w;
-                    if (i + 1 < segRepeater.count)
-                        settledContentWidth += segmentRow.spacing;
-                }
-                if (settledContentWidth <= viewportWidth) {
-                    pendingScrollIndex = -1;
-                    scrollSpring.snapTo(0);
-                    contentX = 0;
-                    return;
-                }
-                if (moving) {
-                    pendingScrollIndex = targetIdx;
-                    return;
-                }
-                if (targetIdx < 0 || targetW <= 0)
-                    return;
-                pendingScrollIndex = -1;
-                const visualX = I18n.isRtl ? settledContentWidth - targetXPos - targetW : targetXPos;
-                const targetScrollX = visualX + targetW / 2 - viewportWidth / 2;
-                const clampedX = Math.max(0, Math.min(settledContentWidth - viewportWidth, Math.round(targetScrollX)));
-                if (Math.abs(contentX - clampedX) < 0.5) {
-                    scrollSpring.snapTo(clampedX);
-                    contentX = clampedX;
-                    return;
-                }
-                if (root.animationsActive) {
-                    if (!scrollSpring.running)
-                        scrollSpring.snapTo(contentX);
-                    scrollSpring.retarget(clampedX);
-                } else {
-                    scrollSpring.snapTo(clampedX);
-                    contentX = clampedX;
-                }
-            }
-
-            function scrollToActive() {
-                scrollToIndex(root.activeIndex);
-            }
-
-            onMovingChanged: {
-                if (moving) {
-                    scrollSpring.snapTo(contentX);
-                    return;
-                }
-                if (pendingScrollIndex >= 0) {
-                    const idx = pendingScrollIndex;
-                    pendingScrollIndex = -1;
-                    scrollToIndex(idx);
-                    return;
-                }
-                root.realignStripTooltip();
-            }
-            onWidthChanged: Qt.callLater(scrollToActive)
-            onContentWidthChanged: {
-                if (segmentRow.width <= viewportWidth) {
-                    scrollSpring.snapTo(0);
-                    contentX = 0;
-                } else if (!scrollSpring.running && !moving) {
-                    const clamped = Math.min(contentX, Math.max(0, contentWidth - width));
-                    scrollSpring.snapTo(clamped);
-                    contentX = clamped;
-                }
-            }
-
-            SpringMotion {
-                id: scrollSpring
-                enabled: root.animationsActive
-                stiffness: root.spatialSpring.stiffness
-                damping: root.spatialSpring.damping
-                positionEpsilon: 0.5
-                velocityEpsilon: 0.5
-                onValueChanged: {
-                    if (running && !railFlick.moving)
-                        railFlick.contentX = Math.max(0, Math.min(Math.max(0, railFlick.contentWidth - railFlick.width), Math.round(value)));
-                }
-                onRunningChanged: {
-                    if (!running)
-                        root.realignStripTooltip();
-                }
-                Component.onCompleted: snapTo(railFlick.contentX)
-            }
-
-            Row {
-                id: segmentRow
-
-                x: railFlick.focusBleed + Math.max(0, Math.round((railFlick.viewportWidth - width) / 2))
-                y: railFlick.focusBleed
-                height: Theme.buttonHeightXS
-                layoutDirection: I18n.isRtl ? Qt.RightToLeft : Qt.LeftToRight
-                spacing: Theme.pillControls ? Theme.groupedListGap : Theme.spacingXS
-                Keys.onPressed: event => event.accepted = FocusNavigation.handleHorizontalKey(event, root.focusTargets, I18n.isRtl)
-
-                Repeater {
-                    id: segRepeater
-
-                    model: root.sources.length
-                    onItemAdded: root.segmentRevision++
-                    onItemRemoved: root.segmentRevision++
-
-                    delegate: SourceSegment {
-                        segmentCount: segRepeater.count
-                        railWidth: railFlick.viewportWidth
-                        segmentHeight: segmentRow.height
-                    }
-                }
-            }
+        Rectangle {
+            visible: stackRoot.showLiveDot
+            width: stackRoot.dotSize
+            height: stackRoot.dotSize
+            radius: width / 2
+            anchors.right: stackRow.right
+            anchors.bottom: stackRow.bottom
+            color: stackRoot.dotColor
+            border.width: Theme.outlineWidth
+            border.color: stackRoot.ringColor
+            z: DashMetrics.mediaSourceMaxStackIcons + 1
         }
     }
 
@@ -503,34 +610,93 @@ Item {
 
         required property int index
         required property int segmentCount
-        required property real railWidth
         required property real segmentHeight
-
-        LayoutMirroring.enabled: I18n.isRtl
-        LayoutMirroring.childrenInherit: true
+        required property real renderedWidth
 
         readonly property string panelId: "players"
         readonly property var sourceEntry: root.sources[index] ?? null
-        readonly property bool isSelected: !!sourceEntry && sourceEntry.key === root.activeKey
+        readonly property var slotInfo: root.stripLayout.slots[index] ?? null
+        readonly property string tier: slotInfo?.tier ?? "hidden"
+        readonly property bool isPeek: tier === "peek"
+        readonly property bool isHidden: tier === "hidden"
+        readonly property bool isSelected: tier === "active" || (!!sourceEntry && sourceEntry.key === root.activeKey && !isHidden && !isPeek)
         readonly property bool isMpris: sourceEntry?.kind === "mpris" && !!sourceEntry?.player
         readonly property bool isPlaying: isMpris && sourceEntry.player.playbackState === MprisPlaybackState.Playing
         readonly property bool isMuted: !isMpris && (!sourceEntry?.stream || AudioService.isSilent(sourceEntry.stream))
         readonly property bool isLive: isMpris ? isPlaying : !isMuted
+        readonly property bool sheetOpen: root.player.panel === panelId
         readonly property string labelText: sourceEntry?.chipLabel ?? root.player.presentation?.identity ?? ""
-        readonly property real maxActiveWidth: Math.max(Theme.buttonHeightM * 2, Math.round(railWidth * DashMetrics.mediaSourceActiveWidthRatio))
-        readonly property real padH: isSelected ? Theme.spacingM : (segmentCount >= 4 ? Theme.spacingS : Theme.spacingS + Theme.spacingXXS)
-        readonly property real compactContentWidth: Theme.iconSizeSmall + Theme.spacingXXS + (Theme.iconSizeSmall - Theme.spacingXXS)
-        readonly property real maxLabelWidth: Math.max(Theme.buttonHeightXS, maxActiveWidth - padH * 2 - compactContentWidth - (Theme.spacingXS - Theme.spacingXXS) - Theme.spacingXS * 2 - Theme.iconSizeSmall)
+        readonly property real activeWidthCap: slotInfo?.targetWidth ?? root.maxActiveSegmentWidth
+        readonly property real padH: isSelected
+            ? Theme.spacingM
+            : (isPeek ? Theme.spacingXS + Theme.spacingXXS : (segmentCount >= 4 ? Theme.spacingS : Theme.spacingS + Theme.spacingXXS))
+        readonly property real compactContentWidth: root.compactContentWidth
+        readonly property real maxLabelWidth: Math.max(
+            0,
+            activeWidthCap - padH * 2 - compactContentWidth - (Theme.spacingXS - Theme.spacingXXS) - Theme.spacingXS * 2 - Theme.iconSizeSmall
+        )
         readonly property real revealedLabelWidth: Math.min(Math.ceil(labelMetrics.advanceWidth), maxLabelWidth)
         readonly property real extraSelectedWidth: (Theme.spacingXS - Theme.spacingXXS) + revealedLabelWidth + Theme.spacingXS * 2 + Theme.iconSizeSmall
         readonly property string sourceKey: sourceEntry?.key ?? ""
-        readonly property string hoverTooltipText: root.sourceStatusText(sourceEntry, isSelected)
-        readonly property real minSegmentWidth: Math.round(compactContentWidth + padH * 2)
-        readonly property real targetWidth: Math.round(compactContentWidth + (isSelected ? extraSelectedWidth : 0) + padH * 2)
+        readonly property int hiddenBeyond: slotInfo?.hiddenBeyond ?? 0
+        readonly property var stackIndices: slotInfo?.stackIndices ?? [index]
+        readonly property string peekSide: slotInfo?.side ?? "none"
+        readonly property var visualStackEntries: {
+            if (!isPeek)
+                return [];
+            const indices = stackIndices;
+            const count = indices.length;
+            const out = [];
+            for (let k = 0; k < count; k++) {
+                const pos = peekSide === "left" ? (count - 1 - k) : k;
+                const srcIdx = indices[pos];
+                const entry = root.sources[srcIdx] ?? null;
+                out.push({
+                    appId: entry?.appId ?? "",
+                    isMpris: entry?.kind === "mpris" && !!entry?.player,
+                    depth: pos
+                });
+            }
+            return out;
+        }
+        readonly property bool isStackLive: {
+            if (!isPeek)
+                return isLive;
+            const indices = stackIndices;
+            for (let k = 0; k < indices.length; k++) {
+                if (root.isSourceEntryLive(root.sources[indices[k]]))
+                    return true;
+            }
+            return false;
+        }
+        readonly property string hoverTooltipText: {
+            const base = root.sourceStatusText(sourceEntry, isSelected);
+            if (isPeek && hiddenBeyond > 0 && base !== "")
+                return [base, "+" + hiddenBeyond].join(" · ");
+            return base;
+        }
+        readonly property real targetWidth: {
+            if (isHidden)
+                return 0;
+            if (isPeek)
+                return slotInfo?.targetWidth ?? root.singlePeekWidth;
+            if (isSelected)
+                return Math.min(activeWidthCap, Math.round(compactContentWidth + extraSelectedWidth + padH * 2));
+            return slotInfo?.targetWidth ?? root.fullSegmentWidth;
+        }
+        readonly property real rawWidth: Math.max(0, Math.round(widthSpring.value))
+        readonly property bool springRunning: widthSpring.running
 
         property real labelReveal: isSelected ? 1 : 0
 
         onTargetWidthChanged: widthSpring.retarget(targetWidth)
+        onIsHiddenChanged: {
+            if (isHidden && seg.activeFocus) {
+                const fallback = root.primaryButton;
+                if (fallback && fallback !== seg)
+                    Qt.callLater(() => fallback.forceActiveFocus(Qt.OtherFocusReason));
+            }
+        }
 
         SpringMotion {
             id: widthSpring
@@ -539,10 +705,6 @@ Item {
             damping: root.spatialSpring.damping
             positionEpsilon: 0.5
             velocityEpsilon: 0.5
-            onRunningChanged: {
-                if (!running && root.activeTooltipSegment === seg)
-                    root.realignStripTooltip();
-            }
             Component.onCompleted: snapTo(seg.targetWidth)
         }
 
@@ -563,10 +725,12 @@ Item {
 
         checkable: false
         checked: seg.isSelected
-        first: seg.index === 0
-        last: seg.index === segmentCount - 1
+        first: seg.index === root.visualFirstIndex
+        last: seg.index === root.visualLastIndex
         height: segmentHeight
-        width: Math.max(minSegmentWidth, Math.round(widthSpring.value))
+        width: seg.renderedWidth
+        visible: seg.targetWidth > 0 || seg.renderedWidth > 0
+        enabled: !seg.isHidden
         animateShape: root.animationsActive
         animateColor: root.animationsActive
         selectedColor: root.player.accentContainer
@@ -593,8 +757,32 @@ Item {
         }
         Component.onDestruction: root.handleSegmentDestroyed(seg)
 
+        Loader {
+            id: peekStackLoader
+
+            readonly property var entries: seg.visualStackEntries
+            readonly property color ringColor: seg.color
+            readonly property color contentColor: seg.contentColor
+            readonly property color dotColor: root.player.accent
+            readonly property bool showLiveDot: seg.isStackLive
+
+            anchors.centerIn: parent
+            active: seg.isPeek && !seg.isHidden
+            visible: active
+            sourceComponent: Component {
+                EdgeIconStack {
+                    entries: peekStackLoader.entries
+                    ringColor: peekStackLoader.ringColor
+                    contentColor: peekStackLoader.contentColor
+                    dotColor: peekStackLoader.dotColor
+                    showLiveDot: peekStackLoader.showLiveDot
+                }
+            }
+        }
+
         Item {
             anchors.centerIn: parent
+            visible: !seg.isPeek && !seg.isHidden
             clip: true
             implicitWidth: Math.min(Math.max(0, seg.width - seg.padH * 2), Math.round(seg.compactContentWidth + seg.extraSelectedWidth * seg.labelReveal))
             implicitHeight: segRow.implicitHeight
@@ -708,7 +896,7 @@ Item {
 
                     DIcon {
                         anchors.centerIn: parent
-                        name: "expand_more"
+                        name: seg.sheetOpen ? "expand_less" : "expand_more"
                         size: Theme.iconSizeSmall
                         opacity: seg.labelReveal
                         color: seg.contentColor
@@ -727,7 +915,7 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            enabled: seg.isMpris ? !!seg.sourceEntry?.player : !!seg.sourceEntry?.stream?.audio
+            enabled: !seg.isHidden && (seg.isMpris ? !!seg.sourceEntry?.player : !!seg.sourceEntry?.stream?.audio)
             acceptedButtons: Qt.MiddleButton | Qt.RightButton
             cursorShape: Qt.PointingHandCursor
             onPressed: root.suppressSegmentTooltip(seg.sourceKey)
@@ -737,5 +925,4 @@ Item {
             }
         }
     }
-
 }

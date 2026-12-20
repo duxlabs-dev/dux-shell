@@ -61,7 +61,7 @@ Row {
         id: playersButton
         panelId: "players"
         tooltipText: I18n.tr("Players", "Media player selection")
-        visible: (root.player.mediaSources?.length || 0) > 0
+        visible: (root.player.mediaSources?.length || 0) === 1
         iconName: "assistant_device"
     }
 

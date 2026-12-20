@@ -49,4 +49,30 @@ TestCase {
         compare(unnamed[0].key, "mpris:0");
         compare(unnamed[1].key, "mpris:1");
     }
+
+    function test_layoutSourceStripWindowingAndEdgeStacksInQv4() {
+        const metrics = {
+            gap: 2,
+            fullWidth: 48,
+            minActiveWidth: 112,
+            maxActiveWidth: 120,
+            singlePeekWidth: 28,
+            twoPeekWidth: 37,
+            threePeekWidth: 44,
+            maxStackIcons: 3
+        };
+        const preLayout = MediaSources.layoutSourceStrip(5, 2, 0, metrics, 0);
+        compare(preLayout.slots.length, 5);
+        compare(preLayout.slots[2].tier, "active");
+
+        const res = MediaSources.layoutSourceStrip(7, 3, 260, metrics, 2);
+        verify(res.totalMaxWidth <= 260);
+        compare(res.slots[3].tier, "active");
+        compare(res.slots[res.start].tier, "peek");
+        compare(res.slots[res.start].side, "left");
+        compare(res.slots[res.start].stackIndices[0], res.start);
+        compare(res.slots[res.end].tier, "peek");
+        compare(res.slots[res.end].side, "right");
+        compare(res.slots[res.end].stackIndices[0], res.end);
+    }
 }
