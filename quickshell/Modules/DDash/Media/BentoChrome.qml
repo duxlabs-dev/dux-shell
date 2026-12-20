@@ -35,7 +35,7 @@ MediaChromeBase {
     surfaceColor: Theme.foregroundColor(Theme.hostSurface)
     baseHeight: Math.max(DashMetrics.tabMinHeight, padding * 2 + columnHeight)
     focusTargets: sourceStrip.focusTargets.concat(root.isStreamView ? [streamVolumeSlider, streamMuteButton] : (seekbar.canSeek && root.hasSeekbar ? [seekbar] : []).concat(transport.focusTargets), optionGroup.segments)
-    panelButtons: [sourceStrip.primaryButton, volumeButton, outputButton].filter(Boolean)
+    panelButtons: sourceStrip.panelButtons.concat([volumeButton, outputButton]).filter(Boolean)
     inlineVolume: root.isStreamView
     inlinePanel: playbackSheet
 

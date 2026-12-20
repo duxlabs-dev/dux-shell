@@ -14,7 +14,7 @@ MediaChromeBase {
     artSize: DashMetrics.mediaArtSizeMaterial
     baseHeight: Math.max(DashMetrics.tabMinHeight, padding * 2 + sourceGroup.height + Theme.spacingL * 2 + artSize + transport.height)
     focusTargets: (root.isStreamView ? [streamVolumeSlider, streamMuteButton] : transport.focusTargets.concat(seekbar.canSeek ? [seekbar] : [])).concat(sourceStrip.focusTargets, sourceGroup.focusTargets)
-    panelButtons: sourceGroup.panelButtons.concat(sourceStrip.primaryButton ?? [])
+    panelButtons: sourceGroup.panelButtons.concat(sourceStrip.panelButtons)
     inlineVolume: root.isStreamView
     inlinePanel: playbackSheet
 

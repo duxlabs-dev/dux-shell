@@ -50,29 +50,43 @@ TestCase {
         compare(unnamed[1].key, "mpris:1");
     }
 
-    function test_layoutSourceStripWindowingAndEdgeStacksInQv4() {
+    function test_layoutSourceStripSlimIconsAndOverflowDotButtonInQv4() {
         const metrics = {
             gap: 2,
-            fullWidth: 48,
+            fullWidth: 32,
+            overflowWidth: 36,
             minActiveWidth: 112,
-            maxActiveWidth: 120,
-            singlePeekWidth: 28,
-            twoPeekWidth: 37,
-            threePeekWidth: 44,
-            maxStackIcons: 3
+            comfortActiveWidth: 140,
+            maxActiveWidth: 161
         };
         const preLayout = MediaSources.layoutSourceStrip(5, 2, 0, metrics, 0);
         compare(preLayout.slots.length, 5);
         compare(preLayout.slots[2].tier, "active");
+        compare(preLayout.showOverflow, false);
 
-        const res = MediaSources.layoutSourceStrip(7, 3, 260, metrics, 2);
-        verify(res.totalMaxWidth <= 260);
-        compare(res.slots[3].tier, "active");
-        compare(res.slots[res.start].tier, "peek");
-        compare(res.slots[res.start].side, "left");
-        compare(res.slots[res.start].stackIndices[0], res.start);
-        compare(res.slots[res.end].tier, "peek");
-        compare(res.slots[res.end].side, "right");
-        compare(res.slots[res.end].stackIndices[0], res.end);
+        const fitSix = MediaSources.layoutSourceStrip(6, 1, 350, metrics, 0);
+        compare(fitSix.showOverflow, false);
+        compare(fitSix.hiddenCount, 0);
+        compare(fitSix.slots[0].targetWidth, 32);
+
+        const overflowEight = MediaSources.layoutSourceStrip(8, 7, 350, metrics, 0);
+        verify(overflowEight.totalMaxWidth <= 350);
+        compare(overflowEight.showOverflow, true);
+        compare(overflowEight.overflowWidth, 36);
+        compare(overflowEight.hiddenCount, 2);
+        compare(overflowEight.slots[7].tier, "active");
+
+        const tightMaterial = MediaSources.layoutSourceStrip(5, 2, 230, {
+            gap: 2,
+            fullWidth: 32,
+            overflowWidth: 36,
+            minActiveWidth: 112,
+            comfortActiveWidth: 140,
+            maxActiveWidth: 112
+        }, 0);
+        compare(tightMaterial.showOverflow, true);
+        compare(tightMaterial.start, 2);
+        compare(tightMaterial.end, 2);
+        compare(tightMaterial.hiddenCount, 4);
     }
 }

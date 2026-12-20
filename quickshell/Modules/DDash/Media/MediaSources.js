@@ -509,45 +509,26 @@ function _clampStripInt(val, lo, hi) {
     return n;
 }
 
-function _buildStackIndices(front, dir, limitIdx, maxIcons) {
-    const out = [front];
-    let cur = front + dir;
-    while (out.length < maxIcons && cur >= 0 && cur <= limitIdx) {
-        out.push(cur);
-        cur += dir;
-    }
-    return out;
-}
-
-function _boundaryPeekWidth(hiddenCount, singleW, twoW, threeW, maxIcons) {
-    const icons = Math.min(maxIcons, 1 + Math.max(0, hiddenCount));
-    if (icons >= 3)
-        return threeW;
-    if (icons === 2)
-        return twoW;
-    return singleW;
-}
-
 function layoutSourceStrip(count, activeIndex, railWidth, metrics, prevStart) {
     const n = Math.max(0, Math.floor(Number(count) || 0));
     const m = metrics || {};
     const gap = Math.max(0, Math.floor(Number(m.gap) || 0));
-    const singlePeekW = Math.max(1, Math.floor(Number(m.singlePeekWidth) || 28));
-    const twoPeekW = Math.max(singlePeekW, Math.floor(Number(m.twoPeekWidth) || 37));
-    const threePeekW = Math.max(twoPeekW, Math.floor(Number(m.threePeekWidth) || 44));
-    const fullW = Math.max(singlePeekW, Math.floor(Number(m.fullWidth) || 48));
+    const fullW = Math.max(1, Math.floor(Number(m.fullWidth) || 32));
+    const overflowW = Math.max(1, Math.floor(Number(m.overflowWidth) || 36));
     const minActiveW = Math.max(fullW, Math.floor(Number(m.minActiveWidth) || 112));
+    const comfortActiveW = Math.max(minActiveW, Math.floor(Number(m.comfortActiveWidth) || 140));
     const w = Math.max(0, Math.floor(Number(railWidth) || 0));
     const maxActiveW = Math.max(minActiveW, Math.floor(Number(m.maxActiveWidth) || minActiveW));
-    const cfgMaxIcons = Math.max(2, Math.floor(Number(m.maxStackIcons) || 3));
-    const maxStackIcons = w >= minActiveW + threePeekW * 2 + gap * 2 ? cfgMaxIcons : 2;
 
     if (n <= 0) {
         return {
             start: 0,
             end: -1,
             activeCap: minActiveW,
-            maxStackIcons: maxStackIcons,
+            showOverflow: false,
+            overflowWidth: 0,
+            hiddenCount: 0,
+            hiddenIndices: [],
             slots: [],
             totalMaxWidth: 0
         };
@@ -562,30 +543,21 @@ function layoutSourceStrip(count, activeIndex, railWidth, metrics, prevStart) {
             initSlots[i] = {
                 index: i,
                 tier: isAct ? "active" : "full",
-                targetWidth: isAct ? minActiveW : fullW,
-                stackIndices: [i],
-                hiddenBeyond: 0,
-                side: "none"
+                targetWidth: isAct ? minActiveW : fullW
             };
         }
         return {
             start: 0,
             end: n - 1,
             activeCap: minActiveW,
-            maxStackIcons: maxStackIcons,
+            showOverflow: false,
+            overflowWidth: 0,
+            hiddenCount: 0,
+            hiddenIndices: [],
             slots: initSlots,
             totalMaxWidth: 0
         };
     }
-
-    const makeHiddenSlot = idx => ({
-        index: idx,
-        tier: "hidden",
-        targetWidth: 0,
-        stackIndices: [],
-        hiddenBeyond: 0,
-        side: "none"
-    });
 
     if (n === 1) {
         const actW = Math.min(maxActiveW, w);
@@ -593,194 +565,151 @@ function layoutSourceStrip(count, activeIndex, railWidth, metrics, prevStart) {
             start: 0,
             end: 0,
             activeCap: actW,
-            maxStackIcons: maxStackIcons,
+            showOverflow: false,
+            overflowWidth: 0,
+            hiddenCount: 0,
+            hiddenIndices: [],
             slots: [{
                 index: 0,
                 tier: "active",
-                targetWidth: actW,
-                stackIndices: [0],
-                hiddenBeyond: 0,
-                side: "none"
+                targetWidth: actW
             }],
             totalMaxWidth: actW
         };
     }
 
-    const fitAllWidth = maxActiveW + (n - 1) * fullW + (n - 1) * gap;
-    if (fitAllWidth <= w) {
+    const siblingCost = (n - 1) * (fullW + gap);
+    const availForActive = w - siblingCost;
+    const fitActiveFloor = n <= 4 ? minActiveW : Math.min(maxActiveW, comfortActiveW);
+    if (availForActive >= fitActiveFloor) {
+        const actCap = Math.min(maxActiveW, availForActive);
         const allSlots = new Array(n);
         for (let i = 0; i < n; i++) {
             const isAct = i === active;
             allSlots[i] = {
                 index: i,
                 tier: isAct ? "active" : "full",
-                targetWidth: isAct ? maxActiveW : fullW,
-                stackIndices: [i],
-                hiddenBeyond: 0,
-                side: "none"
+                targetWidth: isAct ? actCap : fullW
             };
         }
         return {
             start: 0,
             end: n - 1,
-            activeCap: maxActiveW,
-            maxStackIcons: maxStackIcons,
+            activeCap: actCap,
+            showOverflow: false,
+            overflowWidth: 0,
+            hiddenCount: 0,
+            hiddenIndices: [],
             slots: allSlots,
-            totalMaxWidth: fitAllWidth
+            totalMaxWidth: actCap + siblingCost
         };
     }
 
-    const minStart = Math.max(0, active - 1);
-    const minEnd = Math.min(n - 1, active + 1);
-    const minLeftReserve = minStart < active
-        ? (gap + (minStart > 0
-            ? _boundaryPeekWidth(minStart, singlePeekW, twoPeekW, threePeekW, maxStackIcons)
-            : fullW))
-        : 0;
-    const minRightReserve = minEnd > active
-        ? (gap + (minEnd < n - 1
-            ? _boundaryPeekWidth(n - 1 - minEnd, singlePeekW, twoPeekW, threePeekW, maxStackIcons)
-            : fullW))
-        : 0;
+    const makeHiddenSlot = idx => ({
+        index: idx,
+        tier: "hidden",
+        targetWidth: 0
+    });
 
-    let activeCap = Math.min(maxActiveW, Math.max(minActiveW, w - minLeftReserve - minRightReserve));
-    if (activeCap + minLeftReserve + minRightReserve > w)
-        activeCap = Math.max(singlePeekW, Math.min(maxActiveW, w - minLeftReserve - minRightReserve));
-
-    const windowCost = (s, e, actCap, compactOuterFull) => {
-        const visCount = e - s + 1;
-        let sum = Math.max(0, visCount - 1) * gap;
-        for (let i = s; i <= e; i++) {
+    if (w <= gap + 2) {
+        const tinySlots = new Array(n);
+        const tinyHidden = [];
+        for (let i = 0; i < n; i++) {
             if (i === active) {
-                sum += actCap;
-            } else if (i === s && s > 0) {
-                sum += _boundaryPeekWidth(s, singlePeekW, twoPeekW, threePeekW, maxStackIcons);
-            } else if (i === e && e < n - 1) {
-                sum += _boundaryPeekWidth(n - 1 - e, singlePeekW, twoPeekW, threePeekW, maxStackIcons);
-            } else if (compactOuterFull && (i === s || i === e)) {
-                sum += singlePeekW;
+                tinySlots[i] = { index: i, tier: "active", targetWidth: w };
             } else {
-                sum += fullW;
+                tinySlots[i] = makeHiddenSlot(i);
+                tinyHidden.push(i);
             }
         }
-        return sum;
-    };
-
-    const seedPrev = (typeof prevStart === "number" && !Number.isNaN(prevStart))
-        ? _clampStripInt(prevStart, 0, n - 1)
-        : minStart;
-    let start = Math.max(0, Math.min(seedPrev, minStart));
-    let end = Math.max(minEnd, start);
-
-    while (start < minStart && windowCost(start, end, activeCap, false) > w)
-        start++;
-    while (end < n - 1 && windowCost(start, end + 1, activeCap, false) <= w)
-        end++;
-    while (start > 0 && windowCost(start - 1, end, activeCap, false) <= w)
-        start--;
-
-    const baseUsed = windowCost(start, end, activeCap, false);
-    if (baseUsed < w && activeCap < maxActiveW)
-        activeCap = Math.min(maxActiveW, activeCap + (w - baseUsed));
-
-    let compactOuter = false;
-    if (windowCost(start, end, activeCap, false) > w) {
-        compactOuter = true;
-        const compactNeighborCost = windowCost(start, end, 0, true);
-        activeCap = Math.max(singlePeekW, Math.min(maxActiveW, w - compactNeighborCost));
+        return {
+            start: active,
+            end: active,
+            activeCap: w,
+            showOverflow: false,
+            overflowWidth: 0,
+            hiddenCount: tinyHidden.length,
+            hiddenIndices: tinyHidden,
+            slots: tinySlots,
+            totalMaxWidth: w
+        };
     }
 
+    if (w < minActiveW + gap + overflowW) {
+        const avail = w - gap;
+        const ovW = avail >= fullW + overflowW
+            ? overflowW
+            : Math.max(1, Math.floor(avail * (overflowW / (minActiveW + overflowW))));
+        const actW = Math.min(maxActiveW, Math.max(1, avail - ovW));
+        const narrowSlots = new Array(n);
+        const narrowHidden = [];
+        for (let i = 0; i < n; i++) {
+            if (i === active) {
+                narrowSlots[i] = { index: i, tier: "active", targetWidth: actW };
+            } else {
+                narrowSlots[i] = makeHiddenSlot(i);
+                narrowHidden.push(i);
+            }
+        }
+        return {
+            start: active,
+            end: active,
+            activeCap: actW,
+            showOverflow: true,
+            overflowWidth: ovW,
+            hiddenCount: narrowHidden.length,
+            hiddenIndices: narrowHidden,
+            slots: narrowSlots,
+            totalMaxWidth: actW + gap + ovW
+        };
+    }
+
+    const ovW = overflowW;
+    const budget = w - ovW - gap;
+    const rawUnfocused = Math.floor((budget - comfortActiveW) / (fullW + gap));
+    const unfocusedCount = rawUnfocused >= 2 ? Math.min(n - 2, rawUnfocused) : 0;
+    const k = 1 + unfocusedCount;
+    const maxStart = n - k;
+    let start = (typeof prevStart === "number" && !Number.isNaN(prevStart))
+        ? _clampStripInt(prevStart, 0, maxStart)
+        : _clampStripInt(active - Math.floor(k / 2), 0, maxStart);
+    if (active < start)
+        start = active;
+    else if (active >= start + k)
+        start = active - k + 1;
+    const end = start + k - 1;
+    const actW = Math.min(maxActiveW, budget - unfocusedCount * (fullW + gap));
+
     const slots = new Array(n);
+    const hiddenIndices = [];
     for (let i = 0; i < n; i++) {
         if (i < start || i > end) {
             slots[i] = makeHiddenSlot(i);
-            continue;
-        }
-        if (i === active) {
+            hiddenIndices.push(i);
+        } else if (i === active) {
             slots[i] = {
                 index: i,
                 tier: "active",
-                targetWidth: activeCap,
-                stackIndices: [i],
-                hiddenBeyond: 0,
-                side: "none"
-            };
-        } else if (i === start && start > 0) {
-            slots[i] = {
-                index: i,
-                tier: "peek",
-                targetWidth: _boundaryPeekWidth(start, singlePeekW, twoPeekW, threePeekW, maxStackIcons),
-                stackIndices: _buildStackIndices(i, -1, n - 1, maxStackIcons),
-                hiddenBeyond: start,
-                side: "left"
-            };
-        } else if (i === end && end < n - 1) {
-            slots[i] = {
-                index: i,
-                tier: "peek",
-                targetWidth: _boundaryPeekWidth(n - 1 - end, singlePeekW, twoPeekW, threePeekW, maxStackIcons),
-                stackIndices: _buildStackIndices(i, 1, n - 1, maxStackIcons),
-                hiddenBeyond: n - 1 - end,
-                side: "right"
-            };
-        } else if (compactOuter && (i === start || i === end)) {
-            slots[i] = {
-                index: i,
-                tier: "peek",
-                targetWidth: singlePeekW,
-                stackIndices: [i],
-                hiddenBeyond: 0,
-                side: i === start ? "left" : "right"
+                targetWidth: actW
             };
         } else {
             slots[i] = {
                 index: i,
                 tier: "full",
-                targetWidth: fullW,
-                stackIndices: [i],
-                hiddenBeyond: 0,
-                side: "none"
+                targetWidth: fullW
             };
         }
     }
 
-    const visCount = end - start + 1;
-    const gapTotal = Math.max(0, visCount - 1) * gap;
-    let pillSum = 0;
-    for (let i = start; i <= end; i++)
-        pillSum += slots[i].targetWidth;
-
-    if (pillSum + gapTotal > w) {
-        if (visCount > 1 && gapTotal >= w) {
-            for (let i = start; i <= end; i++) {
-                if (i !== active)
-                    slots[i] = makeHiddenSlot(i);
-            }
-            start = active;
-            end = active;
-            slots[active].targetWidth = w;
-            activeCap = w;
-        } else {
-            const avail = Math.max(0, w - gapTotal);
-            const scale = pillSum > 0 ? avail / pillSum : 0;
-            for (let i = start; i <= end; i++) {
-                const sw = Math.max(0, Math.floor(slots[i].targetWidth * scale));
-                slots[i].targetWidth = sw;
-                if (i === active)
-                    activeCap = sw;
-            }
-        }
-    }
-
-    let totalMaxWidth = Math.max(0, end - start) * gap;
-    for (let i = start; i <= end; i++)
-        totalMaxWidth += slots[i].targetWidth;
-
+    const totalMaxWidth = actW + unfocusedCount * (fullW + gap) + gap + ovW;
     return {
         start: start,
         end: end,
-        activeCap: activeCap,
-        maxStackIcons: maxStackIcons,
+        activeCap: actW,
+        showOverflow: true,
+        overflowWidth: ovW,
+        hiddenCount: hiddenIndices.length,
+        hiddenIndices: hiddenIndices,
         slots: slots,
         totalMaxWidth: totalMaxWidth
     };

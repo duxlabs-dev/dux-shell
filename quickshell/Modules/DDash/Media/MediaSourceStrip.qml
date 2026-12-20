@@ -31,31 +31,37 @@ Item {
     property bool animationsReady: false
     readonly property bool animationsActive: root.animationsReady && root.playerLive && !Theme.reduceMotion
     readonly property var spatialSpring: Theme.springPreset("defaultSpatial")
-    property SourceSegment hoveredSegment: null
+    property var hoveredSegment: null
     property string suppressedTooltipKey: ""
-    property SourceSegment activeTooltipSegment: null
+    property var activeTooltipSegment: null
     property int windowStart: 0
 
     readonly property real segmentSpacing: Theme.pillControls ? Theme.groupedListGap : Theme.spacingXS
-    readonly property real compactContentWidth: Theme.iconSizeSmall + Theme.spacingXXS + (Theme.iconSizeSmall - Theme.spacingXXS)
-    readonly property real unselectedPadH: sources.length >= 4 ? Theme.spacingS : Theme.spacingS + Theme.spacingXXS
-    readonly property real fullSegmentWidth: Math.round(compactContentWidth + unselectedPadH * 2)
+    readonly property real compactContentWidth: Theme.iconSizeSmall
+    readonly property real fullSegmentWidth: Theme.iconSizeSmall + Theme.spacingS * 2
+    readonly property real overflowSegmentWidth: Theme.iconSizeSmall + (Theme.spacingS + Theme.spacingXXS) * 2
     readonly property real minActiveSegmentWidth: Theme.buttonHeightM * 2
-    readonly property real maxActiveSegmentWidth: Math.max(minActiveSegmentWidth, Math.round(width * DashMetrics.mediaSourceActiveWidthRatio))
-    readonly property real singlePeekWidth: Theme.iconSizeSmall + (Theme.spacingXS + Theme.spacingXXS) * 2
-    readonly property real twoPeekWidth: singlePeekWidth + DashMetrics.mediaSourceStackStep + Theme.outlineWidth * 2
-    readonly property real threePeekWidth: twoPeekWidth + DashMetrics.mediaSourceStackStep
+    readonly property real comfortActiveSegmentWidth: minActiveSegmentWidth + Theme.spacingM * 2 + Theme.spacingXS
+    readonly property real maxActiveSegmentWidth: Math.max(comfortActiveSegmentWidth, Math.round(width * DashMetrics.mediaSourceActiveWidthRatio))
+    readonly property real liveDotSize: Theme.spacingXS + Theme.spacingXXS
+    readonly property real liveDotOverlap: Theme.spacingXS
     readonly property var stripMetrics: ({
         gap: segmentSpacing,
         fullWidth: fullSegmentWidth,
+        overflowWidth: overflowSegmentWidth,
         minActiveWidth: minActiveSegmentWidth,
-        maxActiveWidth: maxActiveSegmentWidth,
-        singlePeekWidth: singlePeekWidth,
-        twoPeekWidth: twoPeekWidth,
-        threePeekWidth: threePeekWidth,
-        maxStackIcons: DashMetrics.mediaSourceMaxStackIcons
+        comfortActiveWidth: comfortActiveSegmentWidth,
+        maxActiveWidth: maxActiveSegmentWidth
     })
     readonly property var stripLayout: MediaSources.layoutSourceStrip(sources.length, activeIndex, width, stripMetrics, windowStart)
+    readonly property bool anyHiddenSourceLive: {
+        const hidden = stripLayout.hiddenIndices ?? [];
+        for (let i = 0; i < hidden.length; i++) {
+            if (isSourceEntryLive(sources[hidden[i]]))
+                return true;
+        }
+        return false;
+    }
 
     readonly property int visualFirstIndex: {
         if (segmentRevision < 0 || !multiSource)
@@ -77,10 +83,11 @@ Item {
         }
         return -1;
     }
+    readonly property bool overflowVisuallyPresent: multiSource && overflowSlot.rawSegWidth > 0
     readonly property real rawTotalWidth: {
         if (segmentRevision < 0 || !multiSource)
             return 0;
-        let sum = 0;
+        let sum = overflowSlot.rawSegWidth;
         for (let i = 0; i < segRepeater.count; i++) {
             const slot = segRepeater.itemAt(i) as SegmentSlot;
             if (slot)
@@ -92,6 +99,8 @@ Item {
     readonly property bool anySpringRunning: {
         if (segmentRevision < 0 || !multiSource)
             return false;
+        if (overflowSlot.springRunning)
+            return true;
         for (let i = 0; i < segRepeater.count; i++) {
             const slot = segRepeater.itemAt(i) as SegmentSlot;
             if (slot && slot.springRunning)
@@ -107,6 +116,9 @@ Item {
             return segmentAt(activeIndex) ?? segmentAt(stripLayout.start) ?? segmentAt(0);
         return showListeningPrefix ? singlePlayerButton : null;
     }
+    readonly property var panelButtons: multiSource
+        ? [primaryButton, overflowSeg].filter(Boolean)
+        : (primaryButton ? [primaryButton] : [])
     readonly property var focusTargets: {
         if (segmentRevision < 0)
             return [];
@@ -118,6 +130,8 @@ Item {
             if (seg && seg.visible && seg.enabled)
                 items.push(seg);
         }
+        if (overflowSlot.visible && overflowSeg.visible && overflowSeg.enabled)
+            items.push(overflowSeg);
         return items;
     }
 
@@ -337,26 +351,14 @@ Item {
             return false;
         const backwards = (event.key === Qt.Key_Left) !== I18n.isRtl;
         const startIdx = root.stripLayout.start;
-        const endIdx = root.stripLayout.end;
         const startSeg = root.segmentAt(startIdx);
-        const endSeg = root.segmentAt(endIdx);
         if (backwards && startIdx > 0 && startSeg && FocusNavigation.containsFocus(startSeg)) {
-            const targetIdx = startIdx === root.activeIndex ? startIdx - 1 : startIdx;
+            const targetIdx = startIdx - 1;
             const entry = root.sources[targetIdx];
             if (entry) {
                 root.dismissStripTooltip();
                 root.player.activateSource(entry);
                 Qt.callLater(() => FocusNavigation.focusItem(root.segmentAt(targetIdx), true));
-            }
-            return true;
-        }
-        if (!backwards && endIdx >= 0 && endIdx < root.sources.length - 1 && endSeg && FocusNavigation.containsFocus(endSeg)) {
-            const targetIdx = endIdx === root.activeIndex ? endIdx + 1 : endIdx;
-            const entry = root.sources[targetIdx];
-            if (entry) {
-                root.dismissStripTooltip();
-                root.player.activateSource(entry);
-                Qt.callLater(() => FocusNavigation.focusItem(root.segmentAt(targetIdx), false));
             }
             return true;
         }
@@ -501,8 +503,121 @@ Item {
                 onItemRemoved: root.segmentRevision++
 
                 delegate: SegmentSlot {
-                    segmentCount: segRepeater.count
                     segmentHeight: segmentRow.height
+                }
+            }
+
+            Item {
+                id: overflowSlot
+
+                readonly property real targetWidth: root.stripLayout.showOverflow ? root.stripLayout.overflowWidth : 0
+                readonly property real rawSegWidth: Math.max(0, Math.round(overflowWidthSpring.value))
+                readonly property bool springRunning: overflowWidthSpring.running
+
+                onTargetWidthChanged: overflowWidthSpring.retarget(targetWidth)
+
+                width: Math.floor(rawSegWidth * root.budgetScale)
+                height: segmentRow.height
+                visible: targetWidth > 0 || width > 0
+
+                SpringMotion {
+                    id: overflowWidthSpring
+                    enabled: root.animationsActive
+                    stiffness: root.spatialSpring.stiffness
+                    damping: root.spatialSpring.damping
+                    positionEpsilon: 0.5
+                    velocityEpsilon: 0.5
+                    Component.onCompleted: snapTo(overflowSlot.targetWidth)
+                }
+
+                DButtonGroupSegment {
+                    id: overflowSeg
+
+                    readonly property string panelId: "players"
+                    readonly property string sourceKey: "__overflow__"
+                    readonly property bool isHidden: !root.stripLayout.showOverflow
+                    readonly property bool sheetOpen: root.player.panel === panelId && root.player.panelOpener !== overflowSeg && root.player.panelOpener === overflowSeg
+                    readonly property string hoverTooltipText: root.stripLayout.hiddenCount > 0
+                        ? [I18n.tr("Players", "Media player selection"), "+" + root.stripLayout.hiddenCount].join(" · ")
+                        : I18n.tr("Players", "Media player selection")
+
+                    onIsHiddenChanged: {
+                        if (isHidden && overflowSeg.activeFocus) {
+                            Qt.callLater(() => {
+                                const fallback = root.primaryButton;
+                                if (fallback && fallback !== overflowSeg && fallback.visible && fallback.enabled)
+                                    fallback.forceActiveFocus(Qt.OtherFocusReason);
+                            });
+                        }
+                    }
+
+                    anchors.left: parent.left
+                    checkable: false
+                    checked: overflowSeg.sheetOpen
+                    first: root.visualFirstIndex < 0
+                    last: true
+                    height: overflowSlot.height
+                    width: overflowSlot.width
+                    visible: overflowSlot.visible
+                    enabled: !overflowSeg.isHidden
+                    animateShape: root.animationsActive
+                    animateColor: root.animationsActive
+                    selectedColor: root.player.accentContainer
+                    selectedContentColor: root.player.onAccentContainer
+                    unselectedColor: root.player.accentSecondaryContainer
+                    unselectedContentColor: root.player.onAccentSecondaryContainer
+                    focusRingColor: root.player.focusRing
+                    tooltipText: ""
+                    Accessible.role: Accessible.Button
+                    Accessible.name: overflowSeg.hoverTooltipText
+                    onHoveredChanged: root.handleSegmentHover(overflowSeg)
+                    onVisualFocusChanged: root.handleSegmentFocus(overflowSeg)
+                    onHoverTooltipTextChanged: root.handleSegmentTooltipTextChanged(overflowSeg)
+                    onPressedChanged: {
+                        if (overflowSeg.pressed)
+                            root.suppressSegmentTooltip(overflowSeg.sourceKey);
+                    }
+                    onClicked: {
+                        root.suppressSegmentTooltip(overflowSeg.sourceKey);
+                        root.player.togglePanel(panelId, overflowSeg);
+                    }
+                    Component.onDestruction: root.handleSegmentDestroyed(overflowSeg)
+
+                    Item {
+                        anchors.fill: parent
+                        clip: true
+
+                        DIcon {
+                            id: moreIcon
+
+                            anchors.centerIn: parent
+                            name: "more_horiz"
+                            size: Theme.iconSizeSmall
+                            color: overflowSeg.contentColor
+
+                            Behavior on color {
+                                enabled: root.animationsActive
+                                DCommon.DColorAnim {
+                                    duration: Theme.expressiveDurations.expressiveEffects
+                                    easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            visible: root.anyHiddenSourceLive && overflowSeg.width >= Theme.iconSizeSmall
+                            width: root.liveDotSize
+                            height: root.liveDotSize
+                            radius: width / 2
+                            anchors.right: moreIcon.right
+                            anchors.rightMargin: -Theme.spacingXXS
+                            anchors.top: moreIcon.top
+                            anchors.topMargin: -Theme.spacingXXS
+                            color: root.player.accent
+                            border.width: Theme.outlineWidth
+                            border.color: overflowSeg.color
+                        }
+                    }
                 }
             }
         }
@@ -512,14 +627,14 @@ Item {
         id: slot
 
         required property int index
-        required property int segmentCount
         required property real segmentHeight
 
         readonly property SourceSegment segment: seg
         readonly property real rawSegWidth: seg.rawWidth
-        readonly property bool hasTrailingGap: slot.index >= root.visualFirstIndex && slot.index < root.visualLastIndex && rawSegWidth > 0
+        readonly property bool hasTrailingGap: ((slot.index >= root.visualFirstIndex && slot.index < root.visualLastIndex)
+            || (slot.index === root.visualLastIndex && root.overflowVisuallyPresent)) && rawSegWidth > 0
         readonly property real rawGap: hasTrailingGap
-            ? Math.round(root.segmentSpacing * Math.min(1, rawSegWidth / Math.max(1, root.singlePeekWidth)))
+            ? Math.round(root.segmentSpacing * Math.min(1, rawSegWidth / Math.max(1, root.fullSegmentWidth)))
             : 0
         readonly property real rawSlotWidth: rawSegWidth + rawGap
         readonly property real scaledGap: Math.min(width, Math.floor(rawGap * root.budgetScale))
@@ -532,80 +647,10 @@ Item {
         SourceSegment {
             id: seg
 
+            anchors.left: parent.left
             index: slot.index
-            segmentCount: slot.segmentCount
             segmentHeight: slot.segmentHeight
             renderedWidth: Math.max(0, slot.width - slot.scaledGap)
-        }
-    }
-
-    component EdgeIconStack: Item {
-        id: stackRoot
-
-        required property var entries
-        required property color ringColor
-        required property color contentColor
-        required property color dotColor
-        required property bool showLiveDot
-
-        readonly property real ringSize: Theme.iconSizeSmall + Theme.outlineWidth * 2
-        readonly property real dotSize: Theme.spacingXS + Theme.spacingXXS
-
-        implicitWidth: stackRow.implicitWidth
-        implicitHeight: ringSize
-
-        Row {
-            id: stackRow
-
-            anchors.centerIn: parent
-            spacing: -DashMetrics.mediaSourceStackStep
-
-            Repeater {
-                model: stackRoot.entries
-
-                delegate: Item {
-                    id: stackEntry
-
-                    required property var modelData
-
-                    readonly property int depth: stackEntry.modelData.depth ?? 0
-
-                    width: stackRoot.ringSize
-                    height: stackRoot.ringSize
-                    z: DashMetrics.mediaSourceMaxStackIcons - depth
-                    scale: Math.max(0, 1 - depth * DashMetrics.mediaSourceStackScaleStep)
-                    opacity: Math.max(0, 1 - depth * (1 - DashMetrics.mutedAlpha) / 2)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: width / 2
-                        color: stackRoot.ringColor
-                        border.width: Theme.outlineWidth
-                        border.color: stackRoot.ringColor
-
-                        AppIcon {
-                            anchors.centerIn: parent
-                            appId: stackEntry.modelData.appId ?? ""
-                            iconSize: Theme.iconSizeSmall
-                            fallbackIconName: stackEntry.modelData.isMpris ? "music_note" : "volume_up"
-                            fallbackIconColor: stackRoot.contentColor
-                        }
-                    }
-                }
-            }
-        }
-
-        Rectangle {
-            visible: stackRoot.showLiveDot
-            width: stackRoot.dotSize
-            height: stackRoot.dotSize
-            radius: width / 2
-            anchors.right: stackRow.right
-            anchors.bottom: stackRow.bottom
-            color: stackRoot.dotColor
-            border.width: Theme.outlineWidth
-            border.color: stackRoot.ringColor
-            z: DashMetrics.mediaSourceMaxStackIcons + 1
         }
     }
 
@@ -613,7 +658,6 @@ Item {
         id: seg
 
         required property int index
-        required property int segmentCount
         required property real segmentHeight
         required property real renderedWidth
 
@@ -621,9 +665,8 @@ Item {
         readonly property var sourceEntry: root.sources[index] ?? null
         readonly property var slotInfo: root.stripLayout.slots[index] ?? null
         readonly property string tier: slotInfo?.tier ?? "hidden"
-        readonly property bool isPeek: tier === "peek"
         readonly property bool isHidden: tier === "hidden"
-        readonly property bool isSelected: tier === "active" || (!!sourceEntry && sourceEntry.key === root.activeKey && !isHidden && !isPeek)
+        readonly property bool isSelected: tier === "active" || (!!sourceEntry && sourceEntry.key === root.activeKey && !isHidden)
         readonly property bool isMpris: sourceEntry?.kind === "mpris" && !!sourceEntry?.player
         readonly property bool isPlaying: isMpris && sourceEntry.player.playbackState === MprisPlaybackState.Playing
         readonly property bool isMuted: !isMpris && (!sourceEntry?.stream || AudioService.isSilent(sourceEntry.stream))
@@ -631,59 +674,20 @@ Item {
         readonly property bool sheetOpen: root.player.panel === panelId
         readonly property string labelText: sourceEntry?.chipLabel ?? root.player.presentation?.identity ?? ""
         readonly property real activeWidthCap: slotInfo?.targetWidth ?? root.maxActiveSegmentWidth
-        readonly property real padH: isSelected
-            ? Theme.spacingM
-            : (isPeek ? Theme.spacingXS + Theme.spacingXXS : (segmentCount >= 4 ? Theme.spacingS : Theme.spacingS + Theme.spacingXXS))
+        readonly property real padH: isSelected ? Theme.spacingM : Theme.spacingS
         readonly property real compactContentWidth: root.compactContentWidth
+        readonly property real vizSize: Theme.iconSizeSmall - Theme.spacingXXS
         readonly property real maxLabelWidth: Math.max(
             0,
-            activeWidthCap - padH * 2 - compactContentWidth - (Theme.spacingXS - Theme.spacingXXS) - Theme.spacingXS * 2 - Theme.iconSizeSmall
+            activeWidthCap - padH * 2 - compactContentWidth - Theme.spacingXS * 3 - vizSize - Theme.iconSizeSmall
         )
         readonly property real revealedLabelWidth: Math.min(Math.ceil(labelMetrics.advanceWidth), maxLabelWidth)
-        readonly property real extraSelectedWidth: (Theme.spacingXS - Theme.spacingXXS) + revealedLabelWidth + Theme.spacingXS * 2 + Theme.iconSizeSmall
+        readonly property real extraSelectedWidth: Theme.spacingXS * 3 + revealedLabelWidth + vizSize + Theme.iconSizeSmall
         readonly property string sourceKey: sourceEntry?.key ?? ""
-        readonly property int hiddenBeyond: slotInfo?.hiddenBeyond ?? 0
-        readonly property var stackIndices: slotInfo?.stackIndices ?? [index]
-        readonly property string peekSide: slotInfo?.side ?? "none"
-        readonly property var visualStackEntries: {
-            if (!isPeek)
-                return [];
-            const indices = stackIndices;
-            const count = indices.length;
-            const out = [];
-            for (let k = 0; k < count; k++) {
-                const pos = peekSide === "left" ? (count - 1 - k) : k;
-                const srcIdx = indices[pos];
-                const entry = root.sources[srcIdx] ?? null;
-                out.push({
-                    appId: entry?.appId ?? "",
-                    isMpris: entry?.kind === "mpris" && !!entry?.player,
-                    depth: pos
-                });
-            }
-            return out;
-        }
-        readonly property bool isStackLive: {
-            if (!isPeek)
-                return isLive;
-            const indices = stackIndices;
-            for (let k = 0; k < indices.length; k++) {
-                if (root.isSourceEntryLive(root.sources[indices[k]]))
-                    return true;
-            }
-            return false;
-        }
-        readonly property string hoverTooltipText: {
-            const base = root.sourceStatusText(sourceEntry, isSelected);
-            if (isPeek && hiddenBeyond > 0 && base !== "")
-                return [base, "+" + hiddenBeyond].join(" · ");
-            return base;
-        }
+        readonly property string hoverTooltipText: root.sourceStatusText(sourceEntry, isSelected)
         readonly property real targetWidth: {
             if (isHidden)
                 return 0;
-            if (isPeek)
-                return slotInfo?.targetWidth ?? root.singlePeekWidth;
             if (isSelected)
                 return Math.min(activeWidthCap, Math.round(compactContentWidth + extraSelectedWidth + padH * 2));
             return slotInfo?.targetWidth ?? root.fullSegmentWidth;
@@ -732,7 +736,7 @@ Item {
         checkable: false
         checked: seg.isSelected
         first: seg.index === root.visualFirstIndex
-        last: seg.index === root.visualLastIndex
+        last: !root.overflowVisuallyPresent && seg.index === root.visualLastIndex
         height: segmentHeight
         width: seg.renderedWidth
         visible: seg.targetWidth > 0 || seg.renderedWidth > 0
@@ -763,35 +767,11 @@ Item {
         }
         Component.onDestruction: root.handleSegmentDestroyed(seg)
 
-        Loader {
-            id: peekStackLoader
-
-            readonly property var entries: seg.visualStackEntries
-            readonly property color ringColor: seg.color
-            readonly property color contentColor: seg.contentColor
-            readonly property color dotColor: root.player.accent
-            readonly property bool showLiveDot: seg.isStackLive
-
-            anchors.centerIn: parent
-            width: Math.max(0, seg.width - Theme.spacingXXS * 2)
-            height: seg.height
-            clip: true
-            active: seg.isPeek && !seg.isHidden
-            visible: active
-            sourceComponent: Component {
-                EdgeIconStack {
-                    entries: peekStackLoader.entries
-                    ringColor: peekStackLoader.ringColor
-                    contentColor: peekStackLoader.contentColor
-                    dotColor: peekStackLoader.dotColor
-                    showLiveDot: peekStackLoader.showLiveDot
-                }
-            }
-        }
-
         Item {
+            id: contentWrap
+
             anchors.centerIn: parent
-            visible: !seg.isPeek && !seg.isHidden
+            visible: !seg.isHidden
             clip: true
             implicitWidth: Math.min(Math.max(0, seg.width - seg.padH * 2), Math.round(seg.compactContentWidth + seg.extraSelectedWidth * seg.labelReveal))
             implicitHeight: segRow.implicitHeight
@@ -828,7 +808,8 @@ Item {
                 }
 
                 Item {
-                    width: Math.round(Theme.spacingXXS + (Theme.spacingXS - Theme.spacingXXS) * seg.labelReveal)
+                    visible: segLabelSlot.visible
+                    width: Math.round(Theme.spacingXS * seg.labelReveal)
                     height: Theme.outlineWidth
                 }
 
@@ -865,25 +846,36 @@ Item {
                 }
 
                 Item {
-                    visible: segLabelSlot.visible
+                    visible: vizSlot.visible
                     width: Math.round(Theme.spacingXS * seg.labelReveal)
                     height: Theme.outlineWidth
                 }
 
-                AudioVisualization {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Theme.iconSizeSmall - Theme.spacingXXS
-                    height: width
-                    maxBarHeight: Math.max(minBarHeight, height - Theme.spacingXXS)
-                    isPlaying: !seg.isPeek && !seg.isHidden && seg.isPlaying && root.playerLive && !Theme.reduceMotion
-                    idleIconName: root.centerStatusIcon(seg.sourceEntry)
-                    barColor: seg.isSelected ? seg.contentColor : (seg.isLive ? root.player.accent : seg.contentColor)
+                Item {
+                    id: vizSlot
 
-                    Behavior on barColor {
-                        enabled: root.animationsActive
-                        DCommon.DColorAnim {
-                            duration: Theme.expressiveDurations.expressiveEffects
-                            easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: seg.isSelected || seg.labelReveal > 0
+                    width: Math.round(seg.vizSize * seg.labelReveal)
+                    height: seg.vizSize
+                    clip: true
+
+                    AudioVisualization {
+                        anchors.centerIn: parent
+                        width: seg.vizSize
+                        height: seg.vizSize
+                        maxBarHeight: Math.max(minBarHeight, height - Theme.spacingXXS)
+                        isPlaying: seg.isSelected && !seg.isHidden && seg.isPlaying && root.playerLive && !Theme.reduceMotion
+                        idleIconName: root.centerStatusIcon(seg.sourceEntry)
+                        opacity: seg.labelReveal
+                        barColor: seg.contentColor
+
+                        Behavior on barColor {
+                            enabled: root.animationsActive
+                            DCommon.DColorAnim {
+                                duration: Theme.expressiveDurations.expressiveEffects
+                                easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
+                            }
                         }
                     }
                 }
@@ -920,6 +912,23 @@ Item {
                     }
                 }
             }
+        }
+
+        Rectangle {
+            readonly property real dotOpacity: seg.isLive ? Math.max(0, 1 - seg.labelReveal) : 0
+
+            visible: !seg.isHidden && dotOpacity > 0 && seg.width >= Theme.iconSizeSmall
+            opacity: dotOpacity
+            width: root.liveDotSize
+            height: root.liveDotSize
+            radius: width / 2
+            anchors.left: contentWrap.left
+            anchors.leftMargin: Theme.iconSizeSmall - root.liveDotOverlap
+            anchors.bottom: contentWrap.bottom
+            anchors.bottomMargin: -Theme.spacingXXS
+            color: root.player.accent
+            border.width: Theme.outlineWidth
+            border.color: seg.color
         }
 
         MouseArea {
