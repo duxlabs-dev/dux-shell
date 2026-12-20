@@ -1,8 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
-import Quickshell.Widgets
 import Quickshell.Services.Mpris
 import qs.Common
 import qs.Services
@@ -45,7 +43,7 @@ Item {
     readonly property real minActiveSegmentWidth: Theme.buttonHeightM * 2
     readonly property real maxActiveSegmentWidth: Math.max(minActiveSegmentWidth, Math.round(width * DashMetrics.mediaSourceActiveWidthRatio))
     readonly property real singlePeekWidth: Theme.iconSizeSmall + (Theme.spacingXS + Theme.spacingXXS) * 2
-    readonly property real twoPeekWidth: singlePeekWidth + DashMetrics.mediaSourceStackStep + Theme.spacingXXS
+    readonly property real twoPeekWidth: singlePeekWidth + DashMetrics.mediaSourceStackStep + Theme.outlineWidth * 2
     readonly property real threePeekWidth: twoPeekWidth + DashMetrics.mediaSourceStackStep
     readonly property var stripMetrics: ({
         gap: segmentSpacing,
@@ -139,15 +137,15 @@ Item {
             clearHoverState();
             return;
         }
-        Qt.callLater(() => {
-            if (root.multiSource)
-                root.animationsReady = true;
-        });
+        scheduleAnimationsReady();
     }
 
     onSourcesChanged: syncWindowStart()
     onActiveIndexChanged: syncWindowStart()
-    onWidthChanged: syncWindowStart()
+    onWidthChanged: {
+        syncWindowStart();
+        scheduleAnimationsReady();
+    }
     onSegmentSpacingChanged: syncWindowStart()
 
     onAnySpringRunningChanged: {
@@ -159,12 +157,16 @@ Item {
 
     Component.onCompleted: {
         syncWindowStart();
-        if (multiSource) {
-            Qt.callLater(() => {
-                if (root.multiSource)
-                    root.animationsReady = true;
-            });
-        }
+        scheduleAnimationsReady();
+    }
+
+    function scheduleAnimationsReady() {
+        if (animationsReady || !multiSource || width <= 0)
+            return;
+        Qt.callLater(() => {
+            if (root.multiSource && root.width > 0)
+                root.animationsReady = true;
+        });
     }
 
     function segmentAt(idx) {
@@ -215,7 +217,7 @@ Item {
             return "music_note";
         const isMpris = entry.kind === "mpris" && !!entry.player;
         if (isMpris)
-            return entry.player.playbackState === MprisPlaybackState.Playing ? "graphic_eq" : "pause";
+            return entry.player.playbackState === MprisPlaybackState.Playing ? "graphic_eq" : "play_arrow";
         return (!entry.stream || AudioService.isSilent(entry.stream)) ? "volume_off" : "volume_up";
     }
 
@@ -339,20 +341,22 @@ Item {
         const startSeg = root.segmentAt(startIdx);
         const endSeg = root.segmentAt(endIdx);
         if (backwards && startIdx > 0 && startSeg && FocusNavigation.containsFocus(startSeg)) {
-            const entry = root.sources[startIdx];
+            const targetIdx = startIdx === root.activeIndex ? startIdx - 1 : startIdx;
+            const entry = root.sources[targetIdx];
             if (entry) {
                 root.dismissStripTooltip();
                 root.player.activateSource(entry);
-                Qt.callLater(() => FocusNavigation.focusItem(root.segmentAt(startIdx), true));
+                Qt.callLater(() => FocusNavigation.focusItem(root.segmentAt(targetIdx), true));
             }
             return true;
         }
         if (!backwards && endIdx >= 0 && endIdx < root.sources.length - 1 && endSeg && FocusNavigation.containsFocus(endSeg)) {
-            const entry = root.sources[endIdx];
+            const targetIdx = endIdx === root.activeIndex ? endIdx + 1 : endIdx;
+            const entry = root.sources[targetIdx];
             if (entry) {
                 root.dismissStripTooltip();
                 root.player.activateSource(entry);
-                Qt.callLater(() => FocusNavigation.focusItem(root.segmentAt(endIdx), false));
+                Qt.callLater(() => FocusNavigation.focusItem(root.segmentAt(targetIdx), false));
             }
             return true;
         }
@@ -692,9 +696,11 @@ Item {
         onTargetWidthChanged: widthSpring.retarget(targetWidth)
         onIsHiddenChanged: {
             if (isHidden && seg.activeFocus) {
-                const fallback = root.primaryButton;
-                if (fallback && fallback !== seg)
-                    Qt.callLater(() => fallback.forceActiveFocus(Qt.OtherFocusReason));
+                Qt.callLater(() => {
+                    const fallback = root.primaryButton;
+                    if (fallback && fallback !== seg && fallback.visible && fallback.enabled)
+                        fallback.forceActiveFocus(Qt.OtherFocusReason);
+                });
             }
         }
 
@@ -767,6 +773,9 @@ Item {
             readonly property bool showLiveDot: seg.isStackLive
 
             anchors.centerIn: parent
+            width: Math.max(0, seg.width - Theme.spacingXXS * 2)
+            height: seg.height
+            clip: true
             active: seg.isPeek && !seg.isHidden
             visible: active
             sourceComponent: Component {
@@ -820,7 +829,7 @@ Item {
 
                 Item {
                     width: Math.round(Theme.spacingXXS + (Theme.spacingXS - Theme.spacingXXS) * seg.labelReveal)
-                    height: 1
+                    height: Theme.outlineWidth
                 }
 
                 Item {
@@ -858,15 +867,15 @@ Item {
                 Item {
                     visible: segLabelSlot.visible
                     width: Math.round(Theme.spacingXS * seg.labelReveal)
-                    height: 1
+                    height: Theme.outlineWidth
                 }
 
                 AudioVisualization {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Theme.iconSizeSmall - Theme.spacingXXS
                     height: width
-                    maxBarHeight: Math.max(3, height - 2)
-                    isPlaying: seg.isPlaying && root.playerLive && !Theme.reduceMotion
+                    maxBarHeight: Math.max(minBarHeight, height - Theme.spacingXXS)
+                    isPlaying: !seg.isPeek && !seg.isHidden && seg.isPlaying && root.playerLive && !Theme.reduceMotion
                     idleIconName: root.centerStatusIcon(seg.sourceEntry)
                     barColor: seg.isSelected ? seg.contentColor : (seg.isLive ? root.player.accent : seg.contentColor)
 
@@ -882,7 +891,7 @@ Item {
                 Item {
                     visible: chevronSlot.visible
                     width: Math.round(Theme.spacingXS * seg.labelReveal)
-                    height: 1
+                    height: Theme.outlineWidth
                 }
 
                 Item {
