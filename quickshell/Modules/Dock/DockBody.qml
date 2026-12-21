@@ -1060,6 +1060,9 @@ FocusScope {
 
                         Controller {
                             id: dockLauncherController
+
+                            active: dock.launcherOpen
+                            retainResultsOnClose: !SettingsData.dankLauncherV2UnloadOnClose
                         }
 
                         onCloseRequested: dock.closeLauncher()
