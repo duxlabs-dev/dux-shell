@@ -281,9 +281,9 @@ Column {
             SettingsToggleRow {
                 visible: CompositorService.isNiri
                 settingKey: "notificationHideFromScreenShare"
-                tags: ["notification", "popup", "screenshare", "sharing", "screencast", "recording", "privacy", "hide"]
-                text: I18n.tr("Hide popups from screen shares", "niri notification toggle, popups are left out of screen shares")
-                description: NiriService.supports("layer-block-out-kind") ? I18n.tr("Popups stay on your screen but are left out of screen shares and recordings", "hide popups from screen shares toggle description") : I18n.tr("Popups stay on your screen but are blacked out in screen shares and recordings", "hide popups from screen shares toggle description, older niri")
+                tags: ["notification", "popup", "screenshare", "sharing", "screencast", "recording", "privacy", "hide", "clipboard", "notification center"]
+                text: I18n.tr("Hide private content from screen shares", "niri toggle, notification popups, the notification center and the clipboard history are left out of screen shares")
+                description: NiriService.supports("layer-block-out-kind") ? I18n.tr("Notification popups, the notification center and the clipboard history stay on your screen but are left out of screen shares and recordings", "hide private content from screen shares toggle description") : I18n.tr("Notification popups, the notification center and the clipboard history stay on your screen but are blacked out in screen shares and recordings", "hide private content from screen shares toggle description, older niri")
                 checked: SettingsData.notificationHideFromScreenShare
                 onToggled: checked => SettingsData.set("notificationHideFromScreenShare", checked)
             }

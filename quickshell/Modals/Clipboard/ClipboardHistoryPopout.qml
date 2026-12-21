@@ -12,6 +12,7 @@ DPopout {
     id: root
 
     layerNamespace: "dms:clipboard-popout"
+    privateContent: true
 
     property var parentWidget: null
     property var triggerScreen: null
