@@ -3,6 +3,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.Widgets
+import "../../Common/FluidGeometry.js" as FluidGeometry
 import qs.Modules.SurfaceWidgets
 import qs.Modules.DBar
 import qs.Modules.DBar.Widgets as BarWidgets
@@ -273,7 +274,7 @@ FocusScope {
             dockLease.release();
             dockLease.dockId = currentDockId;
         }
-        const presented = dock.geometryReady && !(dock.usesConnectedFrameChrome && dock._switchingPosition) && (hostWindow?.visible ?? true) && (dock.reveal || dock.slideRunning) && dock.hasApps;
+        const presented = dock.geometryReady && !(dock.usesConnectedFrameChrome && dock._switchingPosition) && (hostWindow?.visible ?? true) && (dock.reveal || dock.slideRunning) && dock.hasApps && !dock._launcherMorphActive;
         const phase = !presented ? "hidden" : ((!dock.reveal && dock.slideRunning) ? "closing" : (dock.slideRunning ? "opening" : "open"));
         const bodyX = dock._dockWindowOriginX() + dockBackground.x + dockContainer.x + dockMouseArea.x + dockCore.x;
         const bodyY = dock._dockWindowOriginY() + dockBackground.y + dockContainer.y + dockMouseArea.y + dockCore.y;
@@ -388,6 +389,30 @@ FocusScope {
         return ConnectedModeState.dockRetractActiveForSide(dock._dockScreenName, dock.connectedBarSide);
     }
 
+    // Launcher morphing from this edge keeps the dock anchored while hiding its duplicate chrome and cross-fading icons in lockstep with the morph spring.
+    readonly property bool _launcherMorphActive: {
+        if (!dock._dockScreenName)
+            return false;
+        return ConnectedModeState.dockMorphActiveForSide(dock._dockScreenName, dock.connectedBarSide, dockLease.claimId);
+    }
+    readonly property real _launcherMorphProgress: {
+        if (!dock._launcherMorphActive)
+            return 0;
+        return ConnectedModeState.dockMorphProgressForSide(dock._dockScreenName, dock.connectedBarSide, dockLease.claimId);
+    }
+    // Reclaim the FrameWindow dock silhouette synchronously when morph ends so there is no blank handoff frame.
+    on_LauncherMorphActiveChanged: {
+        if (!_launcherMorphActive) {
+            if (autoHide || smartAutoHideActive) {
+                revealSticky = true;
+                revealHold.restart();
+            }
+            dock._syncDockChromeState();
+        } else {
+            dockChromeSync.schedule();
+        }
+    }
+
     property bool startupRevealDone: false
 
     Timer {
@@ -416,6 +441,9 @@ FocusScope {
 
         if (hiddenForFullscreen || !dock.config.enabled)
             return false;
+
+        if (_launcherMorphActive)
+            return true;
 
         if (smartAutoHideActive)
             return !shouldHideForWindows || hoverOrActive;
@@ -718,7 +746,7 @@ FocusScope {
                 id: dockContainer
                 anchors.fill: parent
                 clip: false
-                opacity: dock.startupRevealDone ? 1 : 0
+                opacity: !dock.startupRevealDone ? 0 : (dock._launcherMorphActive ? FluidGeometry.compactOpacity(dock._launcherMorphProgress) : 1)
 
                 transform: Translate {
                     id: dockSlide
