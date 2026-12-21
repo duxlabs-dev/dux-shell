@@ -722,7 +722,7 @@ FocusScope {
             onClicked: dock.editMode = !dock.editMode
 
             Behavior on height {
-                enabled: !dock._switchingPosition
+                enabled: !dock._switchingPosition && !dock.isVertical
                 NumberAnimation {
                     duration: Theme.expressiveDurations.expressiveDefaultSpatial
                     easing.type: Easing.BezierSpline
@@ -731,7 +731,7 @@ FocusScope {
             }
 
             Behavior on width {
-                enabled: !dock._switchingPosition
+                enabled: !dock._switchingPosition && dock.isVertical
                 NumberAnimation {
                     duration: Theme.expressiveDurations.expressiveDefaultSpatial
                     easing.type: Easing.BezierSpline
