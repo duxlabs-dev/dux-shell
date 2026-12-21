@@ -82,7 +82,8 @@ Loader {
         when: root.item && (!root.widgetEnabled || root.dropsItem)
         property: "visible"
         value: false
-        restoreMode: Binding.RestoreBinding
+        // Most hidden widgets have no visible binding, only the default true, to restore.
+        restoreMode: Binding.RestoreBindingOrValue
     }
 
     // A widget sets surfaceHidden to leave its surface. The bar slides it out (SectionEntry); other hosts drop it at once.
