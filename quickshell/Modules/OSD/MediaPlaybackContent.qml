@@ -20,6 +20,7 @@ Item {
     property real controlPadding: 0
     property bool inlineText: false
     property real backgroundRadius: -1
+    property color foreground: Theme.surfaceText
 
     readonly property var player: root.watcher.player
     readonly property real naturalWidth: contentLoader.item?.naturalWidth ?? 0
@@ -109,7 +110,7 @@ Item {
                         objectName: "previousTrack"
                         iconName: "skip_previous"
                         iconSize: Theme.iconSizeSmall
-                        iconColor: Theme.onSurface
+                        iconColor: root.foreground
                         Accessible.name: I18n.tr("Previous")
                         enabled: root.player?.canGoPrevious ?? false
                         onClicked: {
@@ -142,7 +143,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         iconName: "skip_next"
                         iconSize: Theme.iconSizeSmall
-                        iconColor: Theme.onSurface
+                        iconColor: root.foreground
                         Accessible.name: I18n.tr("Next")
                         enabled: root.player?.canGoNext ?? false
                         onClicked: {
@@ -170,7 +171,7 @@ Item {
                         text: root.player ? (root.watcher.displayTitle || I18n.tr("Unknown Title")) : ""
                         font.pixelSize: Theme.fontSizeMedium
                         font.weight: Theme.fontWeightMedium
-                        color: Theme.surfaceText
+                        color: root.foreground
                         wrapMode: Text.NoWrap
                         elide: Text.ElideRight
                     }
@@ -182,7 +183,7 @@ Item {
                         text: root.player ? ((root.watcher.displayArtist || I18n.tr("Unknown Artist")) + (root.watcher.displayAlbum ? ` • ${root.watcher.displayAlbum}` : "")) : ""
                         font.pixelSize: Theme.fontSizeSmall
                         font.weight: Theme.fontWeight
-                        color: root.inlineText ? Theme.surfaceTextSecondary : Theme.surfaceText
+                        color: root.inlineText ? Theme.withAlpha(root.foreground, Theme.surfaceTextSecondary.a) : root.foreground
                         wrapMode: Text.NoWrap
                         elide: Text.ElideRight
                     }
@@ -239,7 +240,7 @@ Item {
                         buttonSize: face.sideDiameter
                         iconName: "skip_previous"
                         iconSize: Theme.iconSizeSmall
-                        iconColor: Theme.onSurface
+                        iconColor: root.foreground
                         Accessible.name: I18n.tr("Previous")
                         enabled: root.player?.canGoPrevious ?? false
                         onClicked: {
@@ -273,7 +274,7 @@ Item {
                         buttonSize: face.sideDiameter
                         iconName: "skip_next"
                         iconSize: Theme.iconSizeSmall
-                        iconColor: Theme.onSurface
+                        iconColor: root.foreground
                         Accessible.name: I18n.tr("Next")
                         enabled: root.player?.canGoNext ?? false
                         onClicked: {

@@ -404,6 +404,9 @@ Singleton {
     readonly property color hostRecessSurface: lightSurfaces ? Tonal.dropTone(hostSurface, Tonal.LIGHT_RECESS_DROP) : hostSurface
     readonly property color tooltipSurface: typeof SettingsData === "undefined" ? inverseSurface : surfaceRoleColor(SettingsData.tooltipSurfaceColor, SettingsData.tooltipSurfaceCustomColor, inverseSurface)
     readonly property color tooltipText: Contrast.readableOn(tooltipSurface, [inverseOnSurface, surfaceText, (isLightColor(tooltipSurface) ? contrastDark : contrastLight)])
+    // A MacBook camera housing is black glass on every theme, so a surface meant to blend with it is too.
+    readonly property color notchSurface: "#000000"
+    readonly property color notchSurfaceText: Contrast.readableOn(notchSurface, [surfaceText, inverseOnSurface, contrastLight])
     readonly property real containerSaturation: typeof SettingsData === "undefined" ? 1 : SettingsData.containerSaturation / 100
     readonly property real containerTint: (currentThemeData.containerTint ?? Tonal.defaultTint(surfaceContainer)) * containerSaturation
     // softContainer steps below its base on light surfaces, and the dim host is the lowest role there

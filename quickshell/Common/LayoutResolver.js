@@ -38,28 +38,37 @@ function coversScreen(config, screen, screens, displayNameMode) {
     return preferences.includes("all") || screenMatches(screen, preferences, screens, displayNameMode) || ((config?.showOnLastDisplay ?? false) && screens.length === 1);
 }
 
-function islandMetrics(config, defaults) {
+// `notchHeight` is the camera notch under a docked top island, in logical px.
+function islandMetrics(config, defaults, notchHeight = 0) {
     const value = key => config?.[key] ?? defaults[key];
     const strip = Math.max(24, Math.min(128, value("islandReserveThickness")));
     const compact = Math.max(24, Math.min(72, value("islandCompactThickness")));
-    const gap = value("islandNotch") ? 0 : Math.max(0, Math.min(48, value("islandOuterGap")));
-    const thickness = Math.max(strip, gap + compact);
+    const hardwareNotch = notchHeight > 0 ? value("islandHardwareNotch") : "";
+    const clearance = Math.ceil(notchHeight);
+    const wraps = hardwareNotch === "wrap";
+    const below = hardwareNotch === "below";
+    // Below drops the fused style too, or its flat top would hang in mid-air under the camera.
+    const gap = wraps ? 0 : (value("islandNotch") && !below ? 0 : Math.max(0, Math.min(48, value("islandOuterGap")))) + (below ? clearance : 0);
+    const face = wraps ? Math.max(compact, clearance) : compact;
+    const thickness = Math.max(strip, gap + face);
     // The default reservation follows the pill itself, so windows stop right under it at any pill size;
     // the default strip only pads the painted band. Any other value is reserved as set.
     return {
-        reserve: value("islandReserveThickness") === defaults.islandReserveThickness ? gap + compact : strip,
+        reserve: value("islandReserveThickness") === defaults.islandReserveThickness ? gap + face : strip,
         compact,
         gap,
-        thickness
+        thickness,
+        wraps,
+        below
     };
 }
 
-function islandThickness(config, defaults) {
-    return islandMetrics(config, defaults).thickness;
+function islandThickness(config, defaults, notchHeight) {
+    return islandMetrics(config, defaults, notchHeight).thickness;
 }
 
-function islandReserve(config, defaults) {
-    return islandMetrics(config, defaults).reserve;
+function islandReserve(config, defaults, notchHeight) {
+    return islandMetrics(config, defaults, notchHeight).reserve;
 }
 
 function isIsland(config) {

@@ -9,6 +9,7 @@ Item {
 
     required property var systemModel
     required property var controller
+    property alias foreground: content.foreground
 
     readonly property bool isVertical: root.controller.isVertical
     // The controller skips length changes under 2px, so the slack keeps the text from eliding when it does.

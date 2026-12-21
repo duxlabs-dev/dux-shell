@@ -13,6 +13,7 @@ Item {
     property string iconMode: "icon"
     property string iconPath: ""
     property string iconColor: "primary"
+    property color foreground: Theme.surfaceText
 
     readonly property real diameter: Math.min(width, height)
     readonly property real faceSize: Math.max(Theme.fontSizeSmall, Math.round(root.diameter * 0.46))
@@ -22,7 +23,7 @@ Item {
         case "primary":
             return Theme.primary;
         case "surface":
-            return Theme.surfaceText;
+            return root.foreground;
         default:
             return root.iconColor;
         }
@@ -37,7 +38,7 @@ Item {
         sourceComponent: LauncherLogo {
             mode: root.iconMode
             size: root.faceSize
-            colorOverride: root.iconColor
+            colorOverride: root.iconColor === "surface" ? root.foreground.toString() : root.iconColor
             customPath: root.iconPath
         }
     }

@@ -6,7 +6,6 @@ import Quickshell
 import qs.Services
 import "LayoutResolver.js" as Resolver
 import "CornerClearance.js" as CornerClearance
-import "NotchGeometry.js" as NotchGeometry
 
 Singleton {
     id: root
@@ -25,16 +24,18 @@ Singleton {
     property string maximizedScreens: ""
     readonly property var layouts: screens.map(screen => {
         const maximized = !!screen.name && root.maximizedScreens.split("\n").includes(screen.name);
+        const notchHeight = DMSService.notchCutout(screen, screen.scale)?.height ?? 0;
         return Resolver.resolveScreen(SettingsData.barConfigs.map(config => {
             const flattened = maximized && (config.maximizeDetection ?? true);
+            const islandNotch = SettingsData.islandMeetsNotch(config) ? notchHeight : 0;
             return {
                 config,
                 flattened,
                 barThickness: Theme.barThickness(config.innerPadding ?? SettingsData.barInnerPaddingDefault, screen.scale),
                 wingSize: config.gothCornersEnabled && !flattened && root.barSpansEdge(config) ? Math.max(0, config.gothCornerRadiusOverride ? config.gothCornerRadiusValue ?? 12 : Theme.windowRadius) : 0,
                 popupThickness: Theme.barThickness(Resolver.option(config, "innerPadding", root.primaryBar, SettingsData.barInnerPaddingDefault), screen.scale),
-                islandThickness: Resolver.islandThickness(SettingsData.islandSettings(config), SettingsData.islandDefaultsFor(config)),
-                islandReserve: Resolver.islandReserve(SettingsData.islandSettings(config), SettingsData.islandDefaultsFor(config)),
+                islandThickness: Resolver.islandThickness(SettingsData.islandSettings(config), SettingsData.islandDefaultsFor(config), islandNotch),
+                islandReserve: Resolver.islandReserve(SettingsData.islandSettings(config), SettingsData.islandDefaultsFor(config), islandNotch),
                 islandFloating: SettingsData.islandSetting(config, "islandFloating"),
                 islandPlacement: SettingsData.islandFreePlacement(config) ? "free" : "edge",
                 islandSatellites: SettingsData.islandSetting(config, "islandSatellitesEnabled")
@@ -47,9 +48,13 @@ Singleton {
             effectiveConnected: FrameTransitionState.effectiveConnectedFrameModeActive,
             frameThickness: SettingsData.frameThickness,
             frameBarSize: SettingsData.frameBarSize,
-            notchHeight: NotchGeometry.cutout(DMSService.deviceCompatible, screen.width, screen.height, screen.scale)?.height ?? 0
+            notchHeight
         });
     })
+    // The camera notch a docked top island must clear on this screen, in logical px.
+    function islandNotchHeight(screen, scale, config) {
+        return SettingsData.islandMeetsNotch(config) ? DMSService.notchCutout(screen, scale)?.height ?? 0 : 0;
+    }
     // Largest screen-corner radius that clears window corners and floating bars on every screen.
     readonly property real screenCornerLimit: CornerClearance.screenLimit(layouts, Theme.windowCornerLimit, Theme.windowRadius, config => root.barSpansEdge(config))
     readonly property var islandKeys: layouts.reduce((keys, layout) => keys.concat(layout.instances.filter(instance => instance.hostsIsland && !instance.free).map(instance => instance.key)), [])

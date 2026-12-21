@@ -15,6 +15,7 @@ Item {
     required property var mediaModel
 
     property bool dense: false
+    property color foreground: Theme.surfaceText
     property var widgetData: null
     property bool artworkVisible: true
     property string artworkShape: SettingsData.widgetOption("music", widgetData, "mediaArtworkShape")
@@ -28,6 +29,10 @@ Item {
     readonly property string trackTitle: mediaModel.title
     readonly property bool trackAvailable: mediaModel.available
     property real contentScale: 1
+    // Room held open between the artwork and the rest, for a camera notch.
+    property real notchGap: 0
+    readonly property real artworkGap: root.notchGap > 0 ? root.notchGap : Theme.spacingXS
+    readonly property real notchGapCentre: Theme.spacingS + root.artworkSize + root.notchGap / 2
     property bool isVertical: false
     property real artworkSize: Theme.iconSizeLarge
     readonly property real textGutter: Theme.spacingXS
@@ -73,7 +78,7 @@ Item {
     readonly property real chromeWidth: {
         let width = Theme.spacingS + Theme.spacingXS;
         if (root.artworkVisible)
-            width += root.artworkSize + Theme.spacingXS;
+            width += root.artworkSize + root.artworkGap;
         if (wave.retained)
             width += root.cavaWidth + (titleSlot.retained ? Theme.spacingXS : 0);
         if (titleSlot.retained)
@@ -142,7 +147,7 @@ Item {
         iconSize: Math.min(Theme.iconSizeSmall * root.contentScale, root.controlSize - Theme.spacingS)
         round: !control.isPlay
         variant: control.isPlay ? "filled" : "standard"
-        iconColor: control.filled ? control.contentColor : Theme.surfaceText
+        iconColor: control.filled ? control.contentColor : root.foreground
         playing: root.mediaModel.playing
     }
 
@@ -219,7 +224,7 @@ Item {
         visible: !root.isVertical
         anchors {
             left: artwork.right
-            leftMargin: root.artworkVisible ? Theme.spacingXS : 0
+            leftMargin: root.artworkVisible ? root.artworkGap : 0
             right: root.clockVisible ? rightActivity.left : parent.right
             rightMargin: Theme.spacingXS
             verticalCenter: parent.verticalCenter
@@ -265,7 +270,7 @@ Item {
                     width: parent.width - root.textGutter * 2
                     visible: !root.lyricActive
                     text: root.mediaModel.title
-                    color: Theme.surfaceText
+                    color: root.foreground
                     font.pixelSize: Theme.fontSizeSmall * root.contentScale
                     font.weight: Theme.fontWeightMedium
                     active: root.enabled && root.mediaModel.playing && root.titleShown
@@ -281,7 +286,7 @@ Item {
                     height: titleText.height
                     visible: root.lyricActive
                     controller: LyricsService.controller
-                    color: Theme.surfaceText
+                    color: root.foreground
                     font.pixelSize: titleText.font.pixelSize
                     font.weight: titleText.font.weight
                     live: root.enabled
@@ -294,7 +299,7 @@ Item {
                     width: parent.width - root.textGutter * 2
                     visible: !root.dense
                     text: root.mediaModel.artist
-                    color: Theme.surfaceTextSecondary
+                    color: Theme.withAlpha(root.foreground, Theme.surfaceTextSecondary.a)
                     font.pixelSize: Theme.fontSizeXSmall * root.contentScale
                     wrapMode: Text.NoWrap
                     elide: Text.ElideRight
@@ -349,14 +354,14 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: Math.min(Theme.cornerRadiusFull, height / 2)
-            color: clockArea.containsMouse ? Theme.surfaceTextHover : "transparent"
+            color: clockArea.containsMouse ? Theme.withAlpha(root.foreground, Theme.surfaceTextHover.a) : "transparent"
 
             NumericText {
                 id: clockText
 
                 anchors.centerIn: parent
                 text: root.timeText
-                color: Theme.surfaceText
+                color: root.foreground
                 font.pixelSize: Theme.fontSizeSmall * root.contentScale
                 font.weight: Theme.fontWeightMedium
             }
@@ -454,7 +459,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.hourText
                     reserveText: "00"
-                    color: Theme.surfaceText
+                    color: root.foreground
                     font.pixelSize: Theme.fontSizeSmall * root.contentScale
                     font.weight: Theme.fontWeightMedium
                 }
@@ -463,7 +468,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.minuteText
                     reserveText: "00"
-                    color: Theme.surfaceTextMedium
+                    color: Theme.withAlpha(root.foreground, Theme.surfaceTextMedium.a)
                     font.pixelSize: Theme.fontSizeSmall * root.contentScale
                     font.weight: Theme.fontWeightMedium
                 }
