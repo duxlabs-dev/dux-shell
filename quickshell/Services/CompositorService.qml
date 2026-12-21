@@ -142,9 +142,9 @@ Singleton {
     readonly property string dmsFloatingRuleId: "dms-floating-windows"
     property bool dmsWindowFloatingActive: false
     readonly property string dmsOpaqueRuleId: "dms-window-opaque"
-    readonly property bool supportsLayoutConfig: isNiri || isHyprland || isMango
+    readonly property bool supportsLayoutConfig: isNiri || isHyprland || isMango || isUmbriel
     readonly property bool supportsAnimationsConfig: isNiri || isHyprland || isMango
-    readonly property bool supportsCursorConfig: isNiri || isHyprland || isMango
+    readonly property bool supportsCursorConfig: isNiri || isHyprland || isMango || isUmbriel
     readonly property bool supportsDisplayConfig: isNiri || isHyprland || isMango
     readonly property bool supportsBarAutoHideReveal: isNiri || isHyprland || isMango
     readonly property bool supportsWorkspaces: isNiri || isHyprland || isMango || isUmbriel
@@ -2337,6 +2337,8 @@ Singleton {
                 HyprlandService.generateLayoutConfig(frame);
             if (!frame && root.isMango && typeof MangoService !== "undefined")
                 MangoService.generateLayoutConfig();
+            if (!frame && root.isUmbriel && typeof UmbrielService !== "undefined")
+                UmbrielService.generateLayoutConfig();
         }
 
         function onBlurStrengthRefreshNeeded() {
@@ -2365,6 +2367,8 @@ Singleton {
                 MangoService.generateCursorConfig();
                 return;
             }
+            if (root.isUmbriel && typeof UmbrielService !== "undefined")
+                UmbrielService.generateCursorConfig();
         }
 
         function onCompositorAnimationsRefreshNeeded() {
