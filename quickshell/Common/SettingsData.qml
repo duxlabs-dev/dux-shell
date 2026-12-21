@@ -25,7 +25,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 52
+    readonly property int settingsConfigVersion: 53
     property var _pendingRefreshModesMigration: null
 
     enum Position {
@@ -850,7 +850,11 @@ Singleton {
 
     property bool syncModeWithPortal: Spec.SPEC.syncModeWithPortal.def
     property bool terminalsAlwaysDark: Spec.SPEC.terminalsAlwaysDark.def
+    property bool terminalOpacityEnabled: Spec.SPEC.terminalOpacityEnabled.def
+    property bool terminalOpacityOverride: Spec.SPEC.terminalOpacityOverride.def
     property int terminalOpacity: Spec.SPEC.terminalOpacity.def
+    readonly property int terminalOpacityMinimum: 10
+    readonly property int terminalOpacityEffective: terminalOpacityOverride ? terminalOpacity : Math.max(terminalOpacityMinimum, Math.round(popupTransparency * 100))
     property string terminalPalette: Spec.SPEC.terminalPalette.def
 
     property string muxType: Spec.SPEC.muxType.def
@@ -1620,6 +1624,11 @@ Singleton {
         }
     }
 
+    function regenFollowingTerminals() {
+        if (terminalOpacityEnabled && !terminalOpacityOverride)
+            terminalOpacityRegenDebounce.restart();
+    }
+
     function updateCompositorLayout() {
         compositorLayoutRefreshNeeded(false);
     }
@@ -2115,6 +2124,7 @@ Singleton {
             "applyInterfaceStyle": applyInterfaceStyle,
             "applyStoredTheme": applyStoredTheme,
             "regenSystemThemes": regenSystemThemes,
+            "regenFollowingTerminals": regenFollowingTerminals,
             "updateCompositorLayout": updateCompositorLayout,
             "updateCompositorInput": updateCompositorInput,
             "updateBlurStrength": updateBlurStrength,
@@ -4732,6 +4742,14 @@ Singleton {
 
         interval: 3000
         onTriggered: root._rebuildIcons()
+    }
+
+    // The surface opacity slider emits a change per step while dragging, one theme run per settled value
+    Timer {
+        id: terminalOpacityRegenDebounce
+        interval: Timing.debounceSlow
+        repeat: false
+        onTriggered: root.regenSystemThemes()
     }
 
     // The size slider emits a change per step while dragging, one write of the cursor files per settled value

@@ -94,7 +94,8 @@ var LOCAL_SPEC = {
     },
     popupTransparency: {
         def: 1.0,
-        coerce: Util.percentToUnit
+        coerce: Util.percentToUnit,
+        onChange: "regenFollowingTerminals"
     },
     floatingWindowSyncGlobal: {
         def: true
@@ -1447,6 +1448,14 @@ var LOCAL_SPEC = {
         def: true
     },
     terminalsAlwaysDark: {
+        def: false,
+        onChange: "regenSystemThemes"
+    },
+    terminalOpacityEnabled: {
+        def: false,
+        onChange: "regenSystemThemes"
+    },
+    terminalOpacityOverride: {
         def: false,
         onChange: "regenSystemThemes"
     },
