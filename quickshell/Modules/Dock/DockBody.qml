@@ -819,8 +819,8 @@ FocusScope {
                     visible: dock.hasApps
                     // Magnification expansion bypasses the spring so icons and background stay in sync
                     readonly property real alongLength: (dock.isVertical ? surfaceMotion.currentHeight : surfaceMotion.currentWidth) + widgetStrip.totalMagnificationExpansion
-                    // The joins butt against a notch body, so both of its ends sit on device pixels.
-                    readonly property real alongSize: dock.notch ? Theme.snap(alongLength, dock.screenScale) : alongLength
+                    // Keep both ends on device pixels so non-notch docks do not shift on the final settle frame.
+                    readonly property real alongSize: Theme.snap(alongLength, dock.screenScale)
                     // Derive the centred edge from dockCore once so mouseArea + background never suffer double rounding or parent/child lag.
                     readonly property real alongCentre: ((dock.isVertical ? dockCore.height : dockCore.width) - alongSize + dock.primaryStartInset - dock.primaryEndInset) / 2
                     readonly property real alongOrigin: dock.isVertical ? dockMouseArea.y : dockMouseArea.x
