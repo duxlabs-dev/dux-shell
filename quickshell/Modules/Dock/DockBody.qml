@@ -273,7 +273,7 @@ FocusScope {
             dockLease.release();
             dockLease.dockId = currentDockId;
         }
-        const presented = dock.geometryReady && (hostWindow?.visible ?? true) && (dock.reveal || dock.slideRunning) && dock.hasApps;
+        const presented = dock.geometryReady && !(dock.usesConnectedFrameChrome && dock._switchingPosition) && (hostWindow?.visible ?? true) && (dock.reveal || dock.slideRunning) && dock.hasApps;
         const phase = !presented ? "hidden" : ((!dock.reveal && dock.slideRunning) ? "closing" : (dock.slideRunning ? "opening" : "open"));
         const bodyX = dock._dockWindowOriginX() + dockBackground.x + dockContainer.x + dockMouseArea.x + dockCore.x;
         const bodyY = dock._dockWindowOriginY() + dockBackground.y + dockContainer.y + dockMouseArea.y + dockCore.y;
@@ -463,13 +463,17 @@ FocusScope {
 
     onConnectedBarSideChanged: {
         dock._switchingPosition = true;
+        if (dock.usesConnectedFrameChrome)
+            dock._syncDockChromeState();
         slideXSpring.snapTo(dock.isVertical ? dockSlide.targetX : 0);
         slideYSpring.snapTo(!dock.isVertical ? dockSlide.targetY : 0);
         dockChromeSync.schedule();
         Qt.callLater(() => {
-            dock._switchingPosition = false;
-            if (dock.notch)
+            if (dock.notch || dock.usesConnectedFrameChrome)
                 surfaceMotion.snapTo(dock.shapeTarget);
+            dock._switchingPosition = false;
+            if (dock.usesConnectedFrameChrome)
+                dock._syncDockChromeState();
         });
     }
     onUsesConnectedFrameChromeChanged: dock._syncDockChromeState()
