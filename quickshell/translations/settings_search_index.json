@@ -13715,6 +13715,23 @@
     "parentLabel": "Date, time & region"
   },
   {
+    "section": "timeLocale",
+    "label": "Day and month names",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "date",
+      "date,",
+      "day",
+      "locale",
+      "month",
+      "names",
+      "region",
+      "time"
+    ],
+    "parentLabel": "Date, time & region"
+  },
+  {
     "section": "firstDayOfWeek",
     "label": "First day of week",
     "tabIndex": 30,

@@ -509,7 +509,6 @@ Singleton {
     property string clockDateFormat: Spec.SPEC.clockDateFormat.def
     property string regionDateFormat: Spec.SPEC.regionDateFormat.def
     readonly property string effectiveRegionDateFormat: regionDateFormat || DateFormats.DEFAULT_DATE
-    property string lockDateFormat: Spec.SPEC.lockDateFormat.def
     property bool greeterRememberLastSession: Spec.SPEC.greeterRememberLastSession.def
     property bool greeterRememberLastUser: Spec.SPEC.greeterRememberLastUser.def
     property bool greeterAutoLogin: Spec.SPEC.greeterAutoLogin.def

@@ -6,7 +6,6 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 import "../../Common/TimezoneData.js" as TimezoneData
-import "../../Common/DateFormats.js" as DateFormats
 import "../../Common/SkyPath.js" as SkyPath
 
 Item {
@@ -99,7 +98,9 @@ Item {
         onLoaded: item.show(new Date())
 
         sourceComponent: SettingsDatePicker {
-            dayNames: DateFormats.dayNames(I18n.locale())
+            dayNames: Array.from({
+                length: 7
+            }, (_, i) => I18n.locale().dayName((SettingsData.weekStart + i) % 7 || 7, Locale.ShortFormat))
             weekStart: SettingsData.weekStart
             onRejected: root.pickerOpen = false
             onApplied: value => {

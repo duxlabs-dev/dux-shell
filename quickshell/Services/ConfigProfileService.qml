@@ -291,6 +291,7 @@ Singleton {
         if (!Array.isArray(data.groups))
             throw new Error("missing groups");
         data.groups = Profiles.renamed(data.groups);
+        Profiles.upgradeUnits(data.settings);
         data.id = id;
         return data;
     }

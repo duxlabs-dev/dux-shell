@@ -44,11 +44,34 @@ test("v52 to v53 keeps a temperatureUnit already present", () => {
     assert.equal(migrated.temperatureUnit, "auto");
 });
 
-test("session v8 to v9 drops timeLocale", () => {
+test("v52 to v53 gives each date widget and clock the format it showed", () => {
+    const widget = (id, widgetType, config) => ({ id, widgetType, config });
+    const migrate = settings => settingsStore.migrateToVersion({ configVersion: 52, ...settings }, 53);
+    const config = (list, id) => list.find(inst => inst.id === id).config;
+
+    const lock = [widget("date", "lockDate", { format: "short" }), widget("clock", "desktopClock", { showDate: true }), widget("plain", "desktopClock", {})];
+    const desktop = [widget("clock", "desktopClock", {}), widget("hidden", "desktopClock", { showDate: false })];
+    const migrated = migrate({ lockDateFormat: "yyyy.MM.dd", clockDateFormat: "dd/MM", lockScreenWidgetInstances: lock, greeterWidgetInstances: lock, desktopWidgetInstances: desktop });
+
+    for (const key of ["lockScreenWidgetInstances", "greeterWidgetInstances"]) {
+        assert.deepEqual([config(migrated[key], "date").format, config(migrated[key], "date").customFormat], ["custom", "yyyy.MM.dd"]);
+        assert.equal(config(migrated[key], "clock").dateFormat, "yyyy.MM.dd");
+        assert.equal(config(migrated[key], "plain").dateFormat, undefined);
+    }
+    assert.equal(config(migrated.desktopWidgetInstances, "clock").dateFormat, "dd/MM");
+    assert.equal(config(migrated.desktopWidgetInstances, "hidden").dateFormat, undefined);
+    assert.equal("lockDateFormat" in migrated, false);
+
+    const unset = migrate({ lockScreenWidgetInstances: [widget("date", "lockDate", {}), widget("clock", "desktopClock", { showDate: true })], desktopWidgetInstances: [widget("clock", "desktopClock", {})] });
+    assert.equal(config(unset.lockScreenWidgetInstances, "date").format, "long");
+    assert.equal(config(unset.lockScreenWidgetInstances, "clock").dateFormat, "ddd, MMM d");
+    assert.equal(config(unset.desktopWidgetInstances, "clock").dateFormat, "ddd, MMM d");
+});
+
+test("session v8 to v9 keeps timeLocale", () => {
     const migrated = sessionStore.migrateToVersion({ configVersion: 8, timeLocale: "nl_NL", locale: "de" }, 9, null);
 
-    assert.equal(migrated.configVersion, 9);
-    assert.equal("timeLocale" in migrated, false);
+    assert.equal(migrated.timeLocale, "nl_NL");
     assert.equal(migrated.locale, "de");
 });
 

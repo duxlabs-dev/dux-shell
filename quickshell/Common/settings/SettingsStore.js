@@ -1,5 +1,6 @@
 .pragma library
 .import "./SettingsSpec.js" as SpecModule
+.import "../../DCommon/Common/settings/SharedSettingsSpec.js" as Shared
 .import "../../DCommon/Common/settings/SpecUtil.js" as Util
 .import "../../DCommon/Common/Shape.js" as Shape
 .import "./BarWidgetDefaults.js" as WidgetDefaults
@@ -918,24 +919,15 @@ function migrateToVersion(obj, targetVersion) {
         }
         delete settings.showWeekNumber;
 
-        // Existing users keep today's units instead of landing on auto; imperial always showed mph.
         if (settings.temperatureUnit === undefined)
-            settings.temperatureUnit = settings.useFahrenheit === true ? "f" : "c";
-        if (settings.useFahrenheit === true)
-            settings.windSpeedUnit = "mph";
-        else if (settings.windSpeedUnit !== "ms")
-            settings.windSpeedUnit = "kmh";
-        if (settings.lockDateFormat) {
-            for (const listKey of ["lockScreenWidgetInstances", "greeterWidgetInstances"]) {
-                for (const inst of Array.isArray(settings[listKey]) ? settings[listKey] : []) {
-                    if (inst?.widgetType === "lockDate")
-                        inst.config = Object.assign({}, isObject(inst.config) ? inst.config : {}, {
-                            format: "custom",
-                            customFormat: settings.lockDateFormat
-                        });
-                }
-            }
+            legacyUnits(settings);
+        for (const listKey of ["lockScreenWidgetInstances", "greeterWidgetInstances"]) {
+            if (Array.isArray(settings[listKey]))
+                settings[listKey] = Shared.withDateFormats(settings[listKey], settings.lockDateFormat, true);
         }
+        if (Array.isArray(settings.desktopWidgetInstances))
+            settings.desktopWidgetInstances = Shared.withDateFormats(settings.desktopWidgetInstances, settings.clockDateFormat, false);
+        delete settings.lockDateFormat;
 
         // The dash clock used to show the bar's date format, else "ddd, MMM d"; empty now follows the region.
         const clock = settings.dashOptions?.clock;
@@ -950,6 +942,15 @@ function migrateToVersion(obj, targetVersion) {
     }
 
     return settings;
+}
+
+// Settings from before temperatureUnit keep their units instead of landing on auto; imperial always showed mph.
+function legacyUnits(settings) {
+    settings.temperatureUnit = settings.useFahrenheit === true ? "f" : "c";
+    if (settings.useFahrenheit === true)
+        settings.windSpeedUnit = "mph";
+    else if (settings.windSpeedUnit !== "ms")
+        settings.windSpeedUnit = "kmh";
 }
 
 // v52: the overview close setting is shared by every overview-capable compositor, so it is no longer niri's
