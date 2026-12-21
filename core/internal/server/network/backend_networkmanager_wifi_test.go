@@ -334,3 +334,62 @@ func TestAPNeedsCredentials(t *testing.T) {
 		})
 	}
 }
+
+func TestNetworkManagerBackend_UpdateWiFiNetworksDescribesAssociatedAP(t *testing.T) {
+	type apInfo struct {
+		bssid    string
+		strength uint8
+		freq     uint32
+	}
+	strong24 := apInfo{bssid: "AA:00:00:00:00:24", strength: 100, freq: 2437}
+	weak5 := apInfo{bssid: "AA:00:00:00:00:50", strength: 58, freq: 5180}
+
+	for _, tc := range []struct {
+		name       string
+		associated string
+		order      []apInfo
+		want       apInfo
+	}{
+		{name: "associated after stronger", associated: weak5.bssid, order: []apInfo{strong24, weak5}, want: weak5},
+		{name: "associated before stronger", associated: weak5.bssid, order: []apInfo{weak5, strong24}, want: weak5},
+		{name: "not connected", order: []apInfo{weak5, strong24}, want: strong24},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			backend, err := NewNetworkManagerBackend(mock_gonetworkmanager.NewMockNetworkManager(t))
+			require.NoError(t, err)
+			backend.settings = emptySettingsMock(t)
+			wifi := mock_gonetworkmanager.NewMockDeviceWireless(t)
+			backend.wifiDev = wifi
+			if tc.associated != "" {
+				backend.state.WiFiConnected = true
+				backend.state.WiFiSSID = "Home"
+				backend.state.WiFiBSSID = tc.associated
+			}
+
+			var aps []gonetworkmanager.AccessPoint
+			for _, info := range tc.order {
+				ap := mock_gonetworkmanager.NewMockAccessPoint(t)
+				ap.EXPECT().GetPropertySSID().Return("Home", nil)
+				ap.EXPECT().GetPropertyMode().Return(gonetworkmanager.Nm80211ModeInfra, nil)
+				ap.EXPECT().GetPropertyStrength().Return(info.strength, nil)
+				ap.EXPECT().GetPropertyHWAddress().Return(info.bssid, nil)
+				ap.EXPECT().GetPropertyFlags().Return(uint32(0), nil).Maybe()
+				ap.EXPECT().GetPropertyWPAFlags().Return(uint32(0), nil).Maybe()
+				ap.EXPECT().GetPropertyRSNFlags().Return(uint32(0), nil).Maybe()
+				ap.EXPECT().GetPropertyFrequency().Return(info.freq, nil).Maybe()
+				ap.EXPECT().GetPropertyMaxBitrate().Return(uint32(54000), nil).Maybe()
+				aps = append(aps, ap)
+			}
+			wifi.EXPECT().GetAccessPoints().Return(aps, nil)
+			wifi.EXPECT().GetPropertyBitrate().Return(uint32(1297000), nil).Maybe()
+
+			networks, err := backend.updateWiFiNetworks()
+			require.NoError(t, err)
+			require.Len(t, networks, 1)
+			assert.Equal(t, tc.want.bssid, networks[0].BSSID)
+			assert.Equal(t, tc.want.strength, networks[0].Signal)
+			assert.Equal(t, tc.want.freq, networks[0].Frequency)
+			assert.Equal(t, frequencyToChannel(tc.want.freq), networks[0].Channel)
+		})
+	}
+}

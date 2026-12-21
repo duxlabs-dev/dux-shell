@@ -11,8 +11,10 @@ DPopout {
     popupHeight: tray.trayMenuHeight
     content: tray.trayMenuContent
     contentHandlesKeys: true
-    onOpened: {
-        contentLoader.item?.entryStack?.clear();
+
+    function focusInitial() {
         contentLoader.item?.forceActiveFocus();
     }
+
+    onOpened: contentLoader.item?.entryStack?.clear()
 }

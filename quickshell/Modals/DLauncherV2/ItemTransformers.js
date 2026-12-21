@@ -6,6 +6,14 @@ function transformDmenuItem(text, index, opts) {
     var markup = !!opts.markup;
     var row = opts.row || null;
     var display = (row && row.display) || text;
+    var displaySubtitle = "";
+    if (!markup) {
+        var lines = display.split(/\r\n|\r|\n/);
+        if (lines.length > 1) {
+            display = lines[0];
+            displaySubtitle = lines[1];
+        }
+    }
     var icon = (row && row.icon) || "";
     var nonSelectable = !!(row && row.nonSelectable);
     var isHeader = !!(row && row.header);
@@ -13,7 +21,7 @@ function transformDmenuItem(text, index, opts) {
         id: "dmenu-" + index,
         type: "dmenu",
         name: display,
-        subtitle: "",
+        subtitle: displaySubtitle,
         icon: icon || (nonSelectable || isHeader ? "" : "chevron_right"),
         iconType: icon ? "image" : "material",
         section: "dmenu",
@@ -32,7 +40,7 @@ function transformDmenuItem(text, index, opts) {
             urgent: false,
             checked: false
         },
-        keywords: (row && row.meta) ? [row.meta] : [],
+        keywords: (row && row.meta) ? (text !== display ? [row.meta, text] : [row.meta]) : (text !== display ? [text] : []),
         actions: [],
         primaryAction: {
             name: "Select",
@@ -65,7 +73,8 @@ function transformApp(app, override, defaultActions, primaryActionLabel) {
         type: "app",
         name: override?.name || app.name || "",
         subtitle: override?.comment || app.comment || "",
-        icon: override?.icon || app.icon || "",
+        // Dux Icons draws an iconless entry's initials under its desktop ID.
+        icon: override?.icon || app.icon || app.id || "",
         iconType: "image",
         section: "apps",
         data: app,

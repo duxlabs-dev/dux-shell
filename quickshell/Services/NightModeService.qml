@@ -11,6 +11,11 @@ import qs.Services
 Singleton {
     id: root
     readonly property var log: Log.scoped("NightModeService")
+    readonly property int minColorTemperature: 1000
+    readonly property int maxNightTemperature: 6000
+    readonly property int maxColorTemperature: 10000
+    readonly property int neutralColorTemperature: 6500
+    readonly property int defaultNightTemperature: 4000
 
     property bool nightModeEnabled: false
     property bool nightModePaused: false
@@ -32,9 +37,9 @@ Singleton {
     property int gammaHighTemp: gammaState?.config?.HighTemp ?? 0
     property bool gammaAdjustAvailable: gammaControlAvailable && DMSService.apiVersion >= 34
 
-    function _setNightModeEnabled(enabled, quiet, onComplete) {
+    function _setNightModeEnabled(enabled, fromUser, onComplete) {
         if (!gammaControlAvailable) {
-            if (!quiet && enabled)
+            if (fromUser && enabled)
                 ToastService.showWarning(I18n.tr("Night mode failed: DMS gamma control not available"));
             if (onComplete)
                 onComplete(false);
@@ -42,11 +47,12 @@ Singleton {
         }
 
         DMSService.sendRequest("wayland.gamma.setEnabled", {
-            "enabled": enabled
+            "enabled": enabled,
+            "fade": fromUser
         }, response => {
             if (response.error) {
                 log.error(`Failed to ${enabled ? "enable" : "disable"} gamma control:`, response.error);
-                if (!quiet) {
+                if (fromUser) {
                     const title = enabled ? I18n.tr("Failed to enable night mode") : I18n.tr("Failed to disable night mode");
                     ToastService.showError(title, response.error, "", "night-mode");
                 }
@@ -64,7 +70,7 @@ Singleton {
         nightModeEnabled = true;
         SessionData.setNightModeEnabled(true);
 
-        _setNightModeEnabled(true, false, success => {
+        _setNightModeEnabled(true, true, success => {
             if (!success) {
                 nightModeEnabled = false;
                 SessionData.setNightModeEnabled(false);
@@ -84,7 +90,7 @@ Singleton {
         nightModeEnabled = false;
         nightModePaused = false;
         SessionData.setNightModeEnabled(false);
-        _setNightModeEnabled(false, false);
+        _setNightModeEnabled(false, true);
     }
 
     function toggleNightMode() {
@@ -97,7 +103,7 @@ Singleton {
 
     function pauseNightMode() {
         nightModePaused = true;
-        _setNightModeEnabled(false, true, success => {
+        _setNightModeEnabled(false, false, success => {
             if (!success)
                 nightModePaused = false;
         });
@@ -105,7 +111,7 @@ Singleton {
 
     function resumeNightMode() {
         nightModePaused = false;
-        _setNightModeEnabled(true, true, success => {
+        _setNightModeEnabled(true, false, success => {
             if (!success)
                 nightModePaused = true;
         });
@@ -170,7 +176,7 @@ Singleton {
     }
 
     function applyNightModeDirectly() {
-        const temperature = SessionData.nightModeTemperature || 4000;
+        const temperature = SessionData.nightModeTemperature || root.defaultNightTemperature;
 
         DMSService.sendRequest("wayland.gamma.setManualTimes", {
             "sunrise": null,
@@ -222,8 +228,8 @@ Singleton {
     }
 
     function startTimeBasedMode() {
-        const temperature = SessionData.nightModeTemperature || 4000;
-        const highTemp = SessionData.nightModeHighTemperature || 6500;
+        const temperature = SessionData.nightModeTemperature || root.defaultNightTemperature;
+        const highTemp = SessionData.nightModeHighTemperature || root.neutralColorTemperature;
         const sunriseHour = SessionData.nightModeEndHour;
         const sunriseMinute = SessionData.nightModeEndMinute;
         const sunsetHour = SessionData.nightModeStartHour;
@@ -267,8 +273,8 @@ Singleton {
     }
 
     function startLocationBasedMode() {
-        const temperature = SessionData.nightModeTemperature || 4000;
-        const highTemp = SessionData.nightModeHighTemperature || 6500;
+        const temperature = SessionData.nightModeTemperature || root.defaultNightTemperature;
+        const highTemp = SessionData.nightModeHighTemperature || root.neutralColorTemperature;
 
         DMSService.sendRequest("wayland.gamma.setManualTimes", {
             "sunrise": null,
@@ -380,7 +386,7 @@ Singleton {
                     evaluateNightMode();
                     return;
                 }
-                _setNightModeEnabled(!nightModePaused, true, success => {
+                _setNightModeEnabled(!nightModePaused, false, success => {
                     if (!success)
                         return;
                     evaluateNightMode();
@@ -654,13 +660,13 @@ Singleton {
 
         function setTargetTemp(value: string): string {
             if (!value)
-                return "Usage: night setTargetTemp <1000-6000>";
+                return "Usage: night setTargetTemp <" + root.minColorTemperature + "-" + root.maxNightTemperature + ">";
 
             const temp = parseInt(value);
             if (isNaN(temp))
                 return "Invalid temperature: " + value;
-            if (temp < 1000 || temp > 6000)
-                return "Temperature must be between 1000K and 6000K";
+            if (temp < root.minColorTemperature || temp > root.maxNightTemperature)
+                return "Temperature must be between " + root.minColorTemperature + "K and " + root.maxNightTemperature + "K";
 
             const rounded = Math.round(temp / 500) * 500;
             if (rounded > SessionData.nightModeHighTemperature)
@@ -685,13 +691,13 @@ Singleton {
 
         function setDayTemp(value: string): string {
             if (!value)
-                return "Usage: night setDayTemp <1000-6500>";
+                return "Usage: night setDayTemp <" + root.minColorTemperature + "-" + root.neutralColorTemperature + ">";
 
             const temp = parseInt(value);
             if (isNaN(temp))
                 return "Invalid temperature: " + value;
-            if (temp < 1000 || temp > 6500)
-                return "Temperature must be between 1000K and 6500K";
+            if (temp < root.minColorTemperature || temp > root.neutralColorTemperature)
+                return "Temperature must be between " + root.minColorTemperature + "K and " + root.neutralColorTemperature + "K";
 
             const rounded = Math.round(temp / 500) * 500;
             if (rounded < SessionData.nightModeTemperature)

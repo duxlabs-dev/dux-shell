@@ -55,7 +55,7 @@ Item {
     Binding {
         target: root.slideout
         property: "hoverDismissSuspended"
-        value: root.anyModalOpen || textEditor.contextMenuOpen
+        value: root.anyModalOpen || textEditor.contextMenuOpen || root.showSettingsMenu
         when: root.slideout !== null
         restoreMode: Binding.RestoreBindingOrValue
     }
@@ -347,7 +347,7 @@ Item {
                     DIcon {
                         Layout.alignment: Qt.AlignVCenter
                         name: "sync_problem"
-                        size: Theme.iconSize - 2
+                        size: Theme.iconSizeMedium
                         color: Theme.warning
                     }
 
@@ -368,72 +368,33 @@ Item {
                         Accessible.name: I18n.tr("Dismiss")
                         iconSize: Theme.iconSizeSmall
                         iconColor: Theme.surfaceText
-                        buttonSize: 28
+                        buttonSize: Theme.buttonHeightXXS
                         onClicked: root.dismissConflictBanner()
                     }
                 }
 
                 Item {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 32
+                    Layout.preferredHeight: Theme.buttonHeightXS
 
                     Row {
                         id: bannerActions
                         anchors.right: parent.right
                         spacing: Theme.spacingS
 
-                        readonly property real available: parent.width
-
-                        StyledRect {
-                            width: Math.min(keepText.implicitWidth + Theme.spacingM * 2, Math.max(104, (bannerActions.available - bannerActions.spacing) / 2))
-                            height: 32
-                            radius: Theme.cornerRadius
-                            color: "transparent"
-                            border.color: Theme.outlineMedium
-                            border.width: 1
-
-                            StateLayer {
-                                anchors.fill: parent
-                                cornerRadius: parent.radius
-                                stateColor: Theme.surfaceText
-                                onClicked: root.resolveConflictKeepEdits()
-                            }
-
-                            StyledText {
-                                id: keepText
-                                anchors.centerIn: parent
-                                width: parent.width - Theme.spacingM
-                                text: I18n.tr("Keep My Edits")
-                                font.pixelSize: Theme.fontSizeSmall
-                                color: Theme.surfaceText
-                                horizontalAlignment: Text.AlignHCenter
-                                elide: Text.ElideRight
-                            }
+                        DButton {
+                            variant: "outlined"
+                            buttonHeight: Theme.buttonHeightXS
+                            text: I18n.tr("Keep My Edits")
+                            textColor: Theme.surfaceText
+                            onClicked: root.resolveConflictKeepEdits()
                         }
 
-                        StyledRect {
-                            width: Math.min(reloadText.implicitWidth + Theme.spacingM * 2, Math.max(116, (bannerActions.available - bannerActions.spacing) / 2))
-                            height: 32
-                            radius: Theme.cornerRadius
-                            color: Theme.primary
-
-                            StateLayer {
-                                anchors.fill: parent
-                                cornerRadius: parent.radius
-                                stateColor: Theme.background
-                                onClicked: root.resolveConflictReload()
-                            }
-
-                            StyledText {
-                                id: reloadText
-                                anchors.centerIn: parent
-                                width: parent.width - Theme.spacingM
-                                text: I18n.tr("Reload From Disk")
-                                font.pixelSize: Theme.fontSizeSmall
-                                color: Theme.background
-                                horizontalAlignment: Text.AlignHCenter
-                                elide: Text.ElideRight
-                            }
+                        DButton {
+                            variant: "filled"
+                            buttonHeight: Theme.buttonHeightXS
+                            text: I18n.tr("Reload From Disk")
+                            onClicked: root.resolveConflictReload()
                         }
                     }
                 }
@@ -441,7 +402,7 @@ Item {
         }
     }
 
-    Column {
+    ColumnLayout {
         anchors.top: conflictBanner.bottom
         anchors.topMargin: root.conflictBannerVisible ? Theme.spacingM : 0
         anchors.left: parent.left
@@ -451,7 +412,7 @@ Item {
 
         NotepadTabs {
             id: tabBar
-            width: parent.width
+            Layout.fillWidth: true
             contentLoaded: textEditor.contentLoaded
 
             onTabSwitched: tabIndex => {
@@ -469,8 +430,8 @@ Item {
 
         NotepadTextEditor {
             id: textEditor
-            width: parent.width
-            height: parent.height - tabBar.height - Theme.spacingM * 2
+            Layout.fillWidth: true
+            Layout.fillHeight: true
             inPopout: root.inPopout
             surfaceVisible: root.surfaceVisible
 
@@ -547,10 +508,6 @@ Item {
         isVisible: showSettingsMenu
         frameManagesGap: root.slideout?.frameOwnsConnectedChrome ?? false
         onSettingsRequested: showSettingsMenu = !showSettingsMenu
-        onFindRequested: {
-            showSettingsMenu = false;
-            textEditor.showSearch();
-        }
     }
 
     FileView {
@@ -698,158 +655,70 @@ Item {
             id: confirmationDialog
 
             modalWidth: 400
-            modalHeight: contentLoader.item ? contentLoader.item.implicitHeight + Theme.spacingM * 2 : 180
+            modalHeight: contentLoader.item ? contentLoader.item.implicitHeight : 180
             shouldBeVisible: false
             allowStacking: true
             useOverlayLayer: true
 
-            onBackgroundClicked: {
-                close();
+            onBackgroundClicked: close()
+            onDialogClosed: {
                 root.confirmationDialogOpen = false;
+                if (!root.fileDialogOpen) {
+                    root.pendingAction = "";
+                    root.pendingFileUrl = "";
+                }
             }
 
             content: Component {
                 FocusScope {
                     anchors.fill: parent
                     focus: true
-                    implicitHeight: contentColumn.implicitHeight
+                    implicitHeight: confirmContent.implicitHeight + Theme.spacingL * 2
 
-                    Keys.onEscapePressed: event => {
-                        confirmationDialog.close();
-                        root.confirmationDialogOpen = false;
-                        event.accepted = true;
+                    Keys.onPressed: event => {
+                        if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !confirmContent.keyboardNavigation) {
+                            event.accepted = true;
+                            return;
+                        }
+                        confirmContent.handleKey(event);
                     }
 
-                    Column {
-                        id: contentColumn
+                    DConfirmDialogContent {
+                        id: confirmContent
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.top: parent.top
-                        anchors.margins: Theme.spacingM
-                        spacing: Theme.spacingM
-
-                        StyledText {
-                            text: I18n.tr("Unsaved changes")
-                            font.pixelSize: Theme.fontSizeLarge
-                            color: Theme.surfaceText
-                            font.weight: Theme.fontWeightMedium
-                        }
-
-                        StyledText {
-                            text: I18n.tr("You have unsaved changes. Save before continuing?")
-                            font.pixelSize: Theme.fontSizeMedium
-                            color: Theme.surfaceTextMedium
-                            width: parent.width
-                            wrapMode: Text.Wrap
-                        }
-
-                        Item {
-                            width: parent.width
-                            height: 36
-
-                            Row {
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: Theme.spacingM
-
-                                Rectangle {
-                                    width: Math.max(80, discardText.contentWidth + Theme.spacingM * 2)
-                                    height: 36
-                                    radius: Theme.cornerRadius
-                                    color: discardArea.containsMouse ? Theme.surfaceTextHover : Theme.withAlpha(Theme.surfaceTextHover, 0)
-                                    border.color: Theme.surfaceVariantAlpha
-                                    border.width: 1
-
-                                    StyledText {
-                                        id: discardText
-                                        anchors.centerIn: parent
-                                        text: I18n.tr("Don't Save")
-                                        font.pixelSize: Theme.fontSizeMedium
-                                        color: Theme.surfaceText
-                                        font.weight: Theme.fontWeightMedium
-                                    }
-
-                                    MouseArea {
-                                        id: discardArea
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            confirmationDialog.close();
-                                            root.confirmationDialogOpen = false;
-                                            if (root.pendingAction === "new") {
-                                                createNewTab();
-                                            } else if (root.pendingAction === "open") {
-                                                root.fileDialogOpen = true;
-                                                loadBrowserLoader.active = true;
-                                                if (loadBrowserLoader.item)
-                                                    loadBrowserLoader.item.open();
-                                            } else if (root.pendingAction === "load_file") {
-                                                performLoadFromFile(root.pendingFileUrl);
-                                            } else if (root.pendingAction.startsWith("close_tab_")) {
-                                                var tabIndex = parseInt(root.pendingAction.split("_")[2]);
-                                                performCloseTab(tabIndex);
-                                            }
-                                            root.pendingAction = "";
-                                            root.pendingFileUrl = "";
-                                        }
-                                    }
-                                }
-
-                                Rectangle {
-                                    width: Math.max(70, saveAsText.contentWidth + Theme.spacingM * 2)
-                                    height: 36
-                                    radius: Theme.cornerRadius
-                                    color: saveAsArea.containsMouse ? Qt.darker(Theme.primary, 1.1) : Theme.primary
-
-                                    StyledText {
-                                        id: saveAsText
-                                        anchors.centerIn: parent
-                                        text: I18n.tr("Save")
-                                        font.pixelSize: Theme.fontSizeMedium
-                                        color: Theme.background
-                                        font.weight: Theme.fontWeightMedium
-                                    }
-
-                                    MouseArea {
-                                        id: saveAsArea
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            confirmationDialog.close();
-                                            root.confirmationDialogOpen = false;
-                                            root.fileDialogOpen = true;
-                                            saveBrowserLoader.active = true;
-                                            if (saveBrowserLoader.item)
-                                                saveBrowserLoader.item.open();
-                                        }
-                                    }
-
-                                    Behavior on color {
-                                        ColorAnimation {
-                                            duration: Theme.expressiveDurations.expressiveFastEffects
-                                            easing.type: Easing.BezierSpline
-                                            easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
-                                        }
-                                    }
-                                }
+                        anchors.margins: Theme.spacingL
+                        confirmTitle: I18n.tr("Unsaved changes")
+                        confirmMessage: I18n.tr("You have unsaved changes. Save before continuing?")
+                        confirmButtonText: I18n.tr("Save")
+                        cancelButtonText: I18n.tr("Don't Save")
+                        onCancelled: confirmationDialog.close()
+                        onButtonActivated: button => {
+                            if (button === 1) {
+                                root.fileDialogOpen = true;
+                                confirmationDialog.close();
+                                saveBrowserLoader.active = true;
+                                if (saveBrowserLoader.item)
+                                    saveBrowserLoader.item.open();
+                                return;
                             }
-                        }
-                    }
-
-                    DActionButton {
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        anchors.topMargin: Theme.spacingM
-                        anchors.rightMargin: Theme.spacingM
-                        iconName: "close"
-                        Accessible.name: I18n.tr("Close")
-                        iconSize: Theme.iconSize - 4
-                        iconColor: Theme.surfaceText
-                        onClicked: {
+                            const action = root.pendingAction;
+                            const fileUrl = root.pendingFileUrl;
                             confirmationDialog.close();
-                            root.confirmationDialogOpen = false;
+                            if (action === "new") {
+                                createNewTab();
+                            } else if (action === "open") {
+                                root.fileDialogOpen = true;
+                                loadBrowserLoader.active = true;
+                                if (loadBrowserLoader.item)
+                                    loadBrowserLoader.item.open();
+                            } else if (action === "load_file") {
+                                performLoadFromFile(fileUrl);
+                            } else if (action.startsWith("close_tab_")) {
+                                const tabIndex = parseInt(action.split("_")[2]);
+                                performCloseTab(tabIndex);
+                            }
                         }
                     }
                 }

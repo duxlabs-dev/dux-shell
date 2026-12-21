@@ -35,9 +35,16 @@ BasePill {
     property bool compactMode: false
     property var widgetData: null
     readonly property bool adaptiveWidthEnabled: SettingsData.widgetOption("music", widgetData, "mediaAdaptiveWidthEnabled")
+    readonly property bool adaptiveLyricsWidth: adaptiveWidthEnabled && SettingsData.widgetOption("music", widgetData, "mediaAdaptiveLyricsWidth")
     property real allottedPrimarySize: 0
+    property bool layoutShrunk: false
     readonly property real naturalPrimarySize: isVerticalOrientation ? height : Theme.pxCeil((editingPlaceholder ? (contentItem?.implicitWidth ?? 0) : (contentItem?.naturalContentWidth ?? 0)) + horizontalPadding * 2, dpr)
     readonly property real minimumPrimarySize: isVerticalOrientation ? height : Theme.snap((editingPlaceholder ? (contentItem?.implicitWidth ?? 0) : (contentItem?.fixedContentWidth ?? 0)) + horizontalPadding * 2, dpr)
+    onAllottedPrimarySizeChanged: layoutShrunk = allottedPrimarySize > 0 && allottedPrimarySize < naturalPrimarySize
+    onNaturalPrimarySizeChanged: {
+        if (allottedPrimarySize <= 0 || naturalPrimarySize <= allottedPrimarySize)
+            layoutShrunk = false;
+    }
     readonly property bool lyricsEnabled: SettingsData.widgetOption("music", widgetData, "mediaShowLyrics") && LyricsService.allowed
     readonly property bool coverArtEnabled: SettingsData.widgetOption("music", widgetData, "mediaShowCoverArt")
     readonly property string coverArtUrl: coverArtEnabled && activePlayer && TrackArtService.artReadyFor(activePlayer) ? TrackArtService.resolvedArtUrl : ""
@@ -254,21 +261,22 @@ BasePill {
             anchors.centerIn: parent
             name: parent.iconName
             size: 12 * root.contentScale
-            color: root.contentColor
+            color: Theme.widgetIconColor
         }
     }
 
     content: Component {
         Item {
             id: contentRoot
+            // Reads layoutShrunk directly: through another binding it can be stale here and loop with textBudget.
             readonly property real measuredNaturalTextWidth: {
                 if (root.maxTextWidth <= 0)
                     return 0;
-                if (!root.adaptiveWidthEnabled || root.lyricActive)
+                if (!root.adaptiveWidthEnabled)
                     return root.maxTextWidth;
-                if (textContainer.displayText.length === 0)
-                    return 0;
-                const rawWidth = mediaText.implicitTextWidth;
+                if (root.lyricActive && (!root.adaptiveLyricsWidth || root.layoutShrunk))
+                    return root.maxTextWidth;
+                const rawWidth = root.lyricActive ? lyricLine.lineWidth : (textContainer.displayText.length > 0 ? mediaText.implicitTextWidth : 0);
                 if (!isFinite(rawWidth) || rawWidth <= 0)
                     return 0;
                 return Math.min(root.maxTextWidth, Math.ceil(rawWidth));
@@ -285,13 +293,14 @@ BasePill {
                 return measuredNaturalTextWidth > 0 ? measuredNaturalTextWidth : Math.min(root.maxTextWidth, heldTextWidth);
             }
             readonly property real fixedContentWidth: root.badgeExtent + 64 * root.contentScale + Theme.spacingXS * 2
-            readonly property real textBudget: root.allottedPrimarySize > 0 ? Math.max(0, root.allottedPrimarySize - root.horizontalPadding * 2 - fixedContentWidth - Theme.spacingXS) : Infinity
+            readonly property real textBudget: root.layoutShrunk ? Math.max(0, root.allottedPrimarySize - root.horizontalPadding * 2 - fixedContentWidth - Theme.spacingXS) : Infinity
             readonly property real measuredTextWidth: Math.min(naturalTextWidth, textBudget)
             readonly property real naturalContentWidth: fixedContentWidth + (naturalTextWidth > 0 ? naturalTextWidth + Theme.spacingXS : 0)
             readonly property int horizontalContentWidth: fixedContentWidth + (measuredTextWidth > 0 ? measuredTextWidth + Theme.spacingXS : 0)
 
             readonly property Item placeholder: root.isVerticalOrientation ? verticalPlaceholder : horizontalPlaceholder
-            implicitWidth: root.editingPlaceholder ? contentRoot.placeholder.implicitWidth : (root.isVerticalOrientation ? root.currentContentWidth : horizontalContentWidth)
+            // A fractional width flips the centred content a pixel back and forth while the pill resizes.
+            implicitWidth: Theme.snap(root.editingPlaceholder ? contentRoot.placeholder.implicitWidth : (root.isVerticalOrientation ? root.currentContentWidth : horizontalContentWidth), root.dpr)
             implicitHeight: root.editingPlaceholder ? contentRoot.placeholder.implicitHeight : root.currentContentHeight
 
             Column {
@@ -445,7 +454,8 @@ BasePill {
                         }
 
                         anchors.verticalCenter: parent.verticalCenter
-                        width: contentRoot.measuredTextWidth
+                        // Follows the one animated pill width; a second animation here drifts out of step with it.
+                        width: Math.max(0, contentRoot.width - contentRoot.fixedContentWidth - Theme.spacingXS)
                         height: root.widgetThickness
                         visible: root.maxTextWidth > 0
                         clip: true
@@ -464,7 +474,9 @@ BasePill {
                         }
 
                         MediaLyricLine {
-                            width: contentRoot.measuredTextWidth
+                            id: lyricLine
+                            width: parent.width
+                            maxWidth: Math.min(root.maxTextWidth, contentRoot.textBudget)
                             height: parent.height
                             visible: root.lyricActive
                             controller: LyricsService.controller

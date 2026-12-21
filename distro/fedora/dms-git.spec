@@ -39,7 +39,8 @@ BuildRequires:  systemd-rpm-macros
 
 # Core requirements
 Requires:       accountsservice
-Requires:       dux-qt-base-git
+Requires:       (dux-qt-runtime-git or dux-qt-runtime)
+Recommends:     dux-qt-runtime-git
 Requires:       dms-cli = %{epoch}:%{version}-%{release}
 
 # Core utilities (Recommended for DMS functionality)
@@ -126,6 +127,7 @@ install -Dm644 assets/dms-open.desktop %{buildroot}%{_datadir}/applications/dms-
 install -Dm644 assets/dev.duxlabs.shell.desktop %{buildroot}%{_datadir}/applications/dev.duxlabs.shell.desktop
 install -Dm644 assets/dev.duxlabs.shell.notepad.desktop %{buildroot}%{_datadir}/applications/dev.duxlabs.shell.notepad.desktop
 install -Dm644 assets/dev.duxlabs.shell.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
+install -Dm644 assets/polkit/dev.duxlabs.shell.rules %{buildroot}%{_datadir}/polkit-1/rules.d/dev.duxlabs.shell.rules
 
 %files
 %license LICENSE
@@ -136,6 +138,7 @@ install -Dm644 assets/dev.duxlabs.shell.svg %{buildroot}%{_datadir}/icons/hicolo
 %{_datadir}/applications/dev.duxlabs.shell.desktop
 %{_datadir}/applications/dev.duxlabs.shell.notepad.desktop
 %{_datadir}/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
+%{_datadir}/polkit-1/rules.d/dev.duxlabs.shell.rules
 
 %files -n dms-cli
 %{_bindir}/dms

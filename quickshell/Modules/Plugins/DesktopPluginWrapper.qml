@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Services
+import qs.Widgets
 
 Item {
     id: root
@@ -17,7 +18,7 @@ Item {
     readonly property bool showOnOverlay: instanceData?.config?.showOnOverlay ?? false
     readonly property bool showOnOverview: instanceData?.config?.showOnOverview ?? false
     readonly property bool showOnOverviewOnly: instanceData?.config?.showOnOverviewOnly ?? false
-    readonly property bool overviewActive: CompositorService.isNiri && NiriService.inOverview
+    readonly property bool overviewActive: CompositorService.supportsNativeOverview && CompositorService.overviewActiveForScreen(screen?.name ?? "")
     readonly property bool clickThrough: instanceData?.config?.clickThrough ?? false
 
     // Unmapping with the widget still in the last buffer leaves a stale image in
@@ -25,13 +26,28 @@ Item {
     // content, present a transparent frame, then unmap.
     readonly property bool contentShowing: widgetEnabled && content.activeComponent !== null && (!showOnOverviewOnly || overviewActive)
     property bool surfaceLingering: false
+    property bool awaitingFrame: false
+
+    function settlePendingFrame() {
+        if (!awaitingFrame)
+            return;
+        awaitingFrame = false;
+        DesktopWidgetRegistry.pendingRestores = Math.max(0, DesktopWidgetRegistry.pendingRestores - 1);
+    }
+
+    Component.onDestruction: settlePendingFrame()
 
     onContentShowingChanged: {
         if (contentShowing) {
             lingerTimer.stop();
             surfaceLingering = false;
+            if (DesktopWidgetRegistry.restoring && !awaitingFrame && !frameGate.ready) {
+                awaitingFrame = true;
+                DesktopWidgetRegistry.pendingRestores += 1;
+            }
             return;
         }
+        settlePendingFrame();
         surfaceLingering = true;
         lingerTimer.restart();
     }
@@ -111,6 +127,15 @@ Item {
             instanceData: root.instanceData
             screen: root.screen
             geometry: geometry
+        }
+
+        SurfaceFrameGate {
+            id: frameGate
+            surfaceVisible: root.contentShowing
+            onReadyChanged: {
+                if (ready)
+                    root.settlePendingFrame();
+            }
         }
     }
 }

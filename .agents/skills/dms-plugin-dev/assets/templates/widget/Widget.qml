@@ -29,7 +29,7 @@ PluginComponent {
                 id: label
                 anchors.centerIn: parent
                 text: root.displayText
-                color: Theme.surfaceText
+                color: Theme.widgetTextColor
                 font.pixelSize: Theme.fontSizeMedium
             }
         }
@@ -46,7 +46,7 @@ PluginComponent {
                 id: label
                 anchors.centerIn: parent
                 text: root.displayText
-                color: Theme.surfaceText
+                color: Theme.widgetTextColor
                 font.pixelSize: Theme.fontSizeSmall
                 rotation: 90
             }

@@ -14,6 +14,7 @@ Item {
     property var members: []
     property string materialIcon: ""
     property bool receiving: false
+    property real loadScale: 1
 
     readonly property real space: Math.min(width, height)
     readonly property bool neutral: IconThemeService.neutralTiles
@@ -99,6 +100,7 @@ Item {
             name: root.materialIcon
             size: Math.round(root.space - Theme.spacingXS * 4)
             color: root.neutral ? Theme.surfaceText : Theme.accentOnPrimaryContainer
+            smoothTransform: root.loadScale > 1
         }
     }
 
@@ -124,6 +126,7 @@ Item {
                 height: root.miniSize
                 member: modelData
                 iconSize: root.miniSize
+                loadScale: root.loadScale
                 iconColor: root.neutral ? Theme.surfaceText : Theme.onPrimaryContainer
                 fallbackBackgroundColor: Theme.primary
                 fallbackTextColor: Theme.onPrimary

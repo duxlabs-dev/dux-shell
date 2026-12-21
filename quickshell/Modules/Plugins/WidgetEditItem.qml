@@ -20,7 +20,7 @@ Item {
     readonly property var contrastColors: content.item?.contrastColors ?? []
     readonly property real bottomOverflow: content.item?.bottomOverflow ?? 0
     readonly property bool hasSavedPosition: geometry.hasSavedPosition
-    readonly property bool automaticPlacement: lockScreen && widgetType === "desktopClock" && (instanceData?.config?.autoPosition ?? true) && !hasSavedPosition
+    readonly property bool automaticPlacement: lockScreen && widgetType === "desktopClock" && (instanceData?.config?.autoPosition ?? true)
     readonly property bool dragging: editChrome.item?.dragging ?? false
     readonly property real chromeOutset: editChrome.item?.chromeOutset ?? 0
     readonly property var stock: hostLayer.stockRect(widgetType, root)
@@ -116,6 +116,7 @@ Item {
         instanceData: root.instanceData
         screen: root.screen
         lockScreen: root.lockScreen
+        ignoreSavedPosition: root.automaticPlacement
         minWidth: content.contentMinWidth
         minHeight: content.contentMinHeight
         forceSquare: content.contentForceSquare
@@ -148,7 +149,7 @@ Item {
         sourceComponent: Item {
             readonly property bool interacting: dragArea.pressed || chrome.resizing
             readonly property bool dragging: dragArea.pressed
-            readonly property real chromeOutset: chrome.contentInset + Theme.spacingL
+            readonly property real chromeOutset: chrome.contentInset + Theme.spacingS
 
             TapHandler {
                 acceptedButtons: Qt.RightButton
@@ -221,6 +222,7 @@ Item {
                 anchors.margins: -parent.chromeOutset
                 visible: root.selected
                 cornerRadius: Theme.cornerRadius
+                iconSize: Theme.iconSize
                 dragging: dragArea.pressed
                 removable: root.removable
                 hasOptions: true

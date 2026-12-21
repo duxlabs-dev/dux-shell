@@ -18,7 +18,7 @@ Singleton {
             "hint": I18n.tr("Wallpaper, colors, typography", "settings sidebar hint for the appearance page"),
             "tabIndex": 0,
             "hubHeader": "WallpaperColorsTab",
-            "aliases": ["wallpaper", "colors", "wallpaper_colors", "theme_cursor_icons", "appearance", "fonts", "typography"],
+            "aliases": ["wallpaper", "colors", "wallpaper_colors", "theme_cursor_icons", "appearance"],
             "children": [
                 {
                     "id": "theme",
@@ -59,6 +59,28 @@ Singleton {
                     "icon": "folder",
                     "tabIndex": 72,
                     "titleFrom": "selectedWallpaperFolderTitle"
+                },
+                {
+                    "id": "theme_icons",
+                    "hidden": true,
+                    "text": I18n.tr("Icons", "settings page for the icon theme and icon options"),
+                    "icon": "folder",
+                    "tabIndex": 94
+                },
+                {
+                    "id": "theme_cursor",
+                    "hidden": true,
+                    "text": I18n.tr("Cursor", "settings page for the mouse cursor theme and cursor options"),
+                    "icon": "mouse",
+                    "tabIndex": 95
+                },
+                {
+                    "id": "theme_fonts",
+                    "hidden": true,
+                    "aliases": ["fonts", "typography"],
+                    "text": I18n.tr("Typography", "settings page for font families, weight and scale"),
+                    "icon": "text_fields",
+                    "tabIndex": 96
                 },
                 {
                     "id": "theme_apps",
@@ -506,7 +528,7 @@ Singleton {
             "id": "network",
             "text": I18n.tr("Network", "noun, settings page and widget title"),
             "icon": "wifi",
-            "hint": I18n.tr("Wi-Fi, Ethernet, VPN", "settings sidebar hint for the network page"),
+            "hint": I18n.tr("Wi-Fi, Ethernet, VPN, Firewall", "settings sidebar hint for the network page"),
             "dmsOnly": true,
             "children": [
                 {
@@ -590,6 +612,24 @@ Singleton {
                     "text": I18n.tr("Profile"),
                     "icon": "tune",
                     "tabIndex": 85
+                },
+                {
+                    "id": "network_firewall",
+                    "text": I18n.tr("Firewall", "settings submenu for firewall config"),
+                    "icon": "shield",
+                    "tabIndex": 92,
+                    "firewallOnly": true,
+                    "hint": I18n.tr("Status, zones and rules", "settings hint for firewall submenu")
+                },
+                {
+                    "id": "network_firewall_rule",
+                    "hidden": true,
+                    "titleFrom": "selectedFirewallRuleTitle",
+                    "text": I18n.tr("Rule", "name of tab when editing a firewall rule"),
+                    "icon": "shield",
+                    "tabIndex": 93,
+                    "firewallOnly": true,
+                    "hint": I18n.tr("Service or port, action and source", "settings hint for the firewall rule editor page")
                 },
                 {
                     "id": "network_status",
@@ -802,7 +842,6 @@ Singleton {
                 },
                 {
                     "id": "printers",
-                    "advanced": true,
                     "text": I18n.tr("Printers", "settings page name and control center widget title"),
                     "icon": "print",
                     "tabIndex": 8,
@@ -987,11 +1026,7 @@ Singleton {
             GreeterService.ensureDetected();
         if (entry.greeterOnly && !GreeterService.available)
             return false;
-        if (entry.autostartOnly)
-            DesktopService.ensureProbed();
-        if (entry.autostartOnly && !DesktopService.autostartAvailable)
-            return false;
-        if (entry.fcitx5Only && !Fcitx5Service.available)
+        if (entry.fcitx5Only && !Fcitx5Service.configurable)
             return false;
         if (entry.cellularOnly && (NetworkService.cellularDevices?.length ?? 0) === 0)
             return false;
@@ -1002,6 +1037,8 @@ Singleton {
         if (entry.connectionEditorOnly && !NetworkService.connectionEditorSupported)
             return false;
         if (entry.tailscaleOnly && !TailscaleService.available)
+            return false;
+        if (entry.firewallOnly && !FirewallService.available)
             return false;
         if (entry.kind === "hub" && !entry.hubHeader && visibleLeaves(entry.id).length === 0)
             return false;

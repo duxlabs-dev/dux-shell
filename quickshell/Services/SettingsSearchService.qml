@@ -19,6 +19,7 @@ Singleton {
     property var results: []
     property string targetSection: ""
     property string highlightSection: ""
+    property bool _highlightTarget: false
     property var registeredCards: ({})
     property var settingsIndex: []
     property bool indexLoaded: false
@@ -110,6 +111,7 @@ Singleton {
             "isNiri": () => CompositorService.isNiri,
             "pointerCapable": () => CompositorService.supportsPointerConfig,
             "inputCapable": () => CompositorService.supportsInputConfig,
+            "cursorCapable": () => CompositorService.supportsCursorConfig,
             "isHyprland": () => CompositorService.isHyprland,
             "isMango": () => CompositorService.isMango,
             "nativeOverviewCapable": () => CompositorService.supportsNativeOverview,
@@ -117,6 +119,8 @@ Singleton {
             "workspaceFollowFocusCapable": () => CompositorService.supportsWorkspaceFollowFocus,
             "isHyprlandOrNiri": () => CompositorService.isHyprland || CompositorService.isNiri,
             "isNiriOrMango": () => CompositorService.isNiri || CompositorService.isMango,
+            "isUmbriel": () => CompositorService.isUmbriel,
+            "isNiriOrUmbriel": () => CompositorService.isNiri || CompositorService.isUmbriel,
             "windowRulesCapable": () => CompositorService.supportsWindowRules,
             "layoutCapable": () => CompositorService.supportsLayoutConfig,
             "animationsCapable": () => CompositorService.supportsAnimationsConfig,
@@ -140,7 +144,8 @@ Singleton {
             "wifiDeviceAvailable": () => NetworkService.wifiDevicePresent,
             "hotspotAvailable": () => NetworkService.hotspotAvailable,
             "tailscaleAvailable": () => TailscaleService.available,
-            "fcitx5Available": () => Fcitx5Service.available,
+            "firewallAvailable": () => FirewallService.available,
+            "fcitx5Available": () => Fcitx5Service.configurable,
             "dockEnabled": () => (SettingsData.dockConfigs ?? []).some(dock => dock.enabled),
             "notchDisplay": () => root.conditionBarFor("notchDisplay") !== null,
             "shellMotionEnabled": () => !Theme.reduceMotion
@@ -186,7 +191,7 @@ Singleton {
         }
     }
 
-    property var barWidgetLabels: ({})
+    property var barWidgetOptions: ({})
     readonly property var presentBarWidgets: {
         const present = {};
         for (const config of SettingsData.barConfigs) {
@@ -218,17 +223,17 @@ Singleton {
             });
             if (!present)
                 continue;
-            const labels = barWidgetLabels[BarWidgetCatalog.optionsFile(widget.id)] || [];
-            for (const label of labels) {
+            const options = barWidgetOptions[BarWidgetCatalog.optionsFile(widget.id)] || [];
+            for (const option of options) {
                 entries.push({
                     section: "",
-                    label: label,
+                    label: option.label,
                     tabIndex: 22,
                     category: widget.text,
                     keywords: [widget.id, "widget", "bar"],
                     icon: widget.icon,
                     description: "",
-                    conditionKey: "",
+                    conditionKey: option.conditionKey ?? "",
                     runtimeType: "barWidget",
                     runtimeId: widget.id
                 });
@@ -288,14 +293,14 @@ Singleton {
                 indexFile.path = "";
         });
         try {
-            const labels = {};
+            const options = {};
             settingsIndex = JSON.parse(text).filter(entry => {
                 if (entry.runtimeType !== "barWidgetOption")
                     return true;
-                labels[entry.optionFile] = (labels[entry.optionFile] ?? []).concat(entry.label);
+                options[entry.optionFile] = (options[entry.optionFile] ?? []).concat(entry);
                 return false;
             });
-            barWidgetLabels = labels;
+            barWidgetOptions = options;
             indexLoaded = true;
             _startBuild();
         } catch (e) {
@@ -360,13 +365,14 @@ Singleton {
         registeredCards = cards;
     }
 
-    function navigateToSection(section) {
-        targetSection = section;
+    function navigateToSection(section, highlight = false) {
+        targetSection = _entryLevel(section) > 0 ? "" : section;
+        _highlightTarget = highlight;
         _scrollPass = 0;
         _stablePasses = 0;
         _lastGeometry = "";
         scrollTimer.interval = Timing.settleShort;
-        const entry = registeredCards[section];
+        const entry = registeredCards[targetSection];
         if (!entry)
             return;
         _expandFor(entry);
@@ -409,8 +415,10 @@ Singleton {
         flickable.contentY = targetY;
         _appliedY = flickable.contentY;
 
-        highlightSection = targetSection;
-        highlightTimer.restart();
+        if (_highlightTarget) {
+            highlightSection = targetSection;
+            highlightTimer.restart();
+        }
         const geometry = mapped.y + ":" + flickable.contentHeight;
         _stablePasses = geometry === _lastGeometry ? _stablePasses + 1 : 0;
         _lastGeometry = geometry;

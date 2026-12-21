@@ -17,8 +17,10 @@ const (
 	gnomeA11yInterfaceSchema = "org.gnome.desktop.a11y.interface"
 	gnomeAnimationsKey       = "enable-animations"
 	gnomeReducedMotionKey    = "reduced-motion"
+	gnomeIconThemeKey        = "icon-theme"
 
 	dbusPropsInterface = "org.freedesktop.DBus.Properties"
+	dbusBusName        = "org.freedesktop.DBus"
 
 	dbusScreensaverName      = "org.freedesktop.ScreenSaver"
 	dbusScreensaverPath      = "/ScreenSaver"

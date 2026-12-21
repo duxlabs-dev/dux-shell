@@ -10,7 +10,15 @@ Item {
     readonly property var log: Log.scoped("VideoScreensaver")
 
     required property string screenName
+    required property bool surfaceShown
     property bool active: false
+    // Loaded any sooner, the player holds up the lock surface's first frame while the compositor waits for it.
+    readonly property bool playerWanted: active && surfaceShown
+
+    onPlayerWantedChanged: {
+        if (playerWanted)
+            loadPlayer();
+    }
     property string videoSource: ""
     property bool inputEnabled: false
     property point lastMousePos: Qt.point(-1, -1)
@@ -58,7 +66,7 @@ Item {
         property string result: ""
         property string folder: ""
 
-        command: ["sh", "-c", "find '" + folder + "' -maxdepth 1 -type f \\( " + "-iname '*.mp4' -o -iname '*.mkv' -o -iname '*.webm' -o " + "-iname '*.mov' -o -iname '*.avi' -o -iname '*.m4v' " + "\\) 2>/dev/null | shuf -n1"]
+        command: ["sh", "-c", "find \"$1\" -maxdepth 1 -type f \\( " + "-iname '*.mp4' -o -iname '*.mkv' -o -iname '*.webm' -o " + "-iname '*.mov' -o -iname '*.avi' -o -iname '*.m4v' " + "\\) 2>/dev/null | shuf -n1", "sh", folder]
 
         stdout: SplitParser {
             onRead: data => {
@@ -110,13 +118,6 @@ Item {
             return;
         }
 
-        playerLoader.active = true;
-        if (playerLoader.status === Loader.Error) {
-            log.warn("Failed to load video player");
-            playerLoader.active = false;
-            return;
-        }
-
         videoPicker.result = "";
         videoPicker.folder = "";
         inputEnabled = false;
@@ -124,6 +125,15 @@ Item {
         lastMousePos = Qt.point(-1, -1);
         active = true;
         inputEnableTimer.start();
+    }
+
+    function loadPlayer() {
+        playerLoader.active = true;
+        if (playerLoader.status === Loader.Error) {
+            log.warn("Failed to load video player");
+            dismiss();
+            return;
+        }
         fileChecker.running = true;
     }
 

@@ -43,6 +43,7 @@ type addon struct {
 	Category     int32  `json:"category"`
 	Configurable bool   `json:"configurable"`
 	Enabled      bool   `json:"enabled"`
+	Loaded       bool   `json:"loaded"`
 }
 
 type layoutVariant struct {
@@ -96,6 +97,10 @@ func dispatch(req ipc.Request) (any, error) {
 		return renameGroup(req)
 	case "fcitx5.removeGroup":
 		return withName(req, func(name string) (any, error) { return ok(call("RemoveInputMethodGroup", name)) })
+	case "fcitx5.setCurrentIM":
+		return withName(req, func(name string) (any, error) { return ok(call("SetCurrentIM", name)) })
+	case "fcitx5.switchGroup":
+		return withName(req, func(name string) (any, error) { return ok(call("SwitchInputMethodGroup", name)) })
 	case "fcitx5.availableIMs":
 		return availableIMs()
 	case "fcitx5.availableLayouts":
@@ -104,6 +109,8 @@ func dispatch(req ipc.Request) (any, error) {
 		return getAddons()
 	case "fcitx5.setAddonEnabled":
 		return setAddonEnabled(req)
+	case "fcitx5.restart":
+		return restart()
 	case "fcitx5.getConfig":
 		return getConfig(req)
 	case "fcitx5.setConfig":
@@ -397,10 +404,23 @@ func getAddons() (any, error) {
 	if err := c.Store(&raw); err != nil {
 		return nil, err
 	}
+	mu.Lock()
+	if loadedAddons == nil || loadedOwner != owner {
+		loadedOwner = owner
+		loadedAddons = make(map[string]bool, len(raw))
+		for _, r := range raw {
+			loadedAddons[r.UniqueName] = r.Enabled
+		}
+	}
 	out := make([]addon, 0, len(raw))
 	for _, r := range raw {
-		out = append(out, addon{r.UniqueName, r.Name, r.Comment, r.Category, r.Configurable, r.Enabled})
+		loaded, known := loadedAddons[r.UniqueName]
+		if !known {
+			loaded = r.Enabled
+		}
+		out = append(out, addon{r.UniqueName, r.Name, r.Comment, r.Category, r.Configurable, r.Enabled, loaded})
 	}
+	mu.Unlock()
 	return map[string]any{"addons": out}, nil
 }
 
@@ -413,10 +433,31 @@ func setAddonEnabled(req ipc.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	if name == "dbus" && !enabled {
+		return nil, errors.New("the dbus addon is required to configure fcitx5")
+	}
 	state := []struct {
 		Name    string
 		Enabled bool
 	}{{name, enabled}}
 	log.Infof("Fcitx5: addon %s enabled=%t", name, enabled)
 	return ok(call("SetAddonsState", state))
+}
+
+func restart() (any, error) {
+	mu.Lock()
+	old := owner
+	mu.Unlock()
+	_, err := call("Restart")
+	// fcitx5 can drop the connection before replying, so trust its return over the call error
+	if old == "" {
+		return ok(nil, err)
+	}
+	if !waitForNewOwner(old) {
+		if err != nil {
+			return nil, err
+		}
+		return nil, errors.New("fcitx5 did not come back after restarting")
+	}
+	return models.SuccessResult{Success: true}, nil
 }

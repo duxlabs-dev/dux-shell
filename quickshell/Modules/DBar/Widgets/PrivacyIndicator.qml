@@ -60,7 +60,7 @@ BasePill {
                             anchors.centerIn: parent
                             name: modelData
                             size: Theme.iconSizeSmall
-                            color: Theme.surfaceText
+                            color: Theme.widgetIconColor
                         }
                     }
                 }
@@ -86,7 +86,7 @@ BasePill {
                             return "mic";
                         }
                         size: Theme.iconSizeSmall
-                        color: PrivacyService.microphoneActive ? Theme.error : Theme.surfaceText
+                        color: PrivacyService.microphoneActive ? Theme.error : Theme.widgetIconColor
                         filled: PrivacyService.microphoneActive
                         anchors.centerIn: parent
                     }
@@ -101,7 +101,7 @@ BasePill {
                     DIcon {
                         name: "camera_video"
                         size: Theme.iconSizeSmall
-                        color: PrivacyService.cameraActive ? Theme.error : Theme.surfaceText
+                        color: PrivacyService.cameraActive ? Theme.error : Theme.widgetIconColor
                         filled: PrivacyService.cameraActive
                         anchors.centerIn: parent
                     }
@@ -128,7 +128,7 @@ BasePill {
                     DIcon {
                         name: "screen_share"
                         size: Theme.iconSizeSmall
-                        color: PrivacyService.screensharingActive ? Theme.warning : Theme.surfaceText
+                        color: PrivacyService.screensharingActive ? Theme.warning : Theme.widgetIconColor
                         filled: PrivacyService.screensharingActive
                         anchors.centerIn: parent
                     }
@@ -155,7 +155,7 @@ BasePill {
                             return "mic";
                         }
                         size: Theme.iconSizeSmall
-                        color: PrivacyService.microphoneActive ? Theme.error : Theme.surfaceText
+                        color: PrivacyService.microphoneActive ? Theme.error : Theme.widgetIconColor
                         filled: PrivacyService.microphoneActive
                         anchors.centerIn: parent
                     }
@@ -170,7 +170,7 @@ BasePill {
                     DIcon {
                         name: "camera_video"
                         size: Theme.iconSizeSmall
-                        color: PrivacyService.cameraActive ? Theme.error : Theme.surfaceText
+                        color: PrivacyService.cameraActive ? Theme.error : Theme.widgetIconColor
                         filled: PrivacyService.cameraActive
                         anchors.centerIn: parent
                     }
@@ -197,7 +197,7 @@ BasePill {
                     DIcon {
                         name: "screen_share"
                         size: Theme.iconSizeSmall
-                        color: PrivacyService.screensharingActive ? Theme.warning : Theme.surfaceText
+                        color: PrivacyService.screensharingActive ? Theme.warning : Theme.widgetIconColor
                         filled: PrivacyService.screensharingActive
                         anchors.centerIn: parent
                     }

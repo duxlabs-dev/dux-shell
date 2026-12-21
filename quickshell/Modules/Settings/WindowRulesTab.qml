@@ -423,31 +423,15 @@ Item {
                 iconName: "list"
                 title: I18n.tr("Rules (%1)", "window rules settings card title, %1 is a count").arg(root.filteredWindowRules.length)
 
-                SettingsRow {
+                SettingsEmptyRow {
                     visible: root.windowRules.length > 0 && root.filteredWindowRules.length === 0
-                    subtitle: I18n.tr("No matches")
+                    text: I18n.tr("No matches")
                 }
 
-                SettingsRow {
+                SettingsEmptyRow {
                     visible: !root.windowRules || root.windowRules.length === 0
-                    body: Column {
-                        width: parent.width
-                        spacing: Theme.spacingXS
-
-                        DIcon {
-                            name: "select_window"
-                            size: Theme.iconSizeLarge
-                            color: Theme.surfaceVariantText
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
-
-                        StyledText {
-                            text: I18n.tr("No window rules configured")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.surfaceVariantText
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
-                    }
+                    emptyIconName: "select_window"
+                    text: I18n.tr("No window rules configured")
                 }
 
                 SettingsReorderList {

@@ -282,7 +282,7 @@ function adjacentInfo(layout, config, defaults, includeAutoHide) {
                 return sum;
             const spacing = option(other, "spacing", defaults, 4);
             const gap = option(other, "popupGapsAuto", defaults, true) ? Math.max(4, spacing) : option(other, "popupGapsManual", defaults, 4);
-            return sum + input.popupThickness + spacing + gap;
+            return sum + input.popupThickness + spacing + Math.max(-gap, other.bottomGap ?? 0) + gap;
         }, 0);
     }
     return result;
@@ -335,9 +335,10 @@ function surfaceOrigin(layout, width, height, anchors, margins) {
 }
 
 function popupTrigger(pos, screen, thickness, width, spacing, position, config, defaults, connected) {
-    const bottomGap = connected ? 0 : Math.max(0, option(config, "bottomGap", defaults, 0));
     const autoGap = option(config, "popupGapsAuto", defaults, true);
     const gap = connected ? 0 : autoGap ? Math.max(4, spacing) : option(config, "popupGapsManual", defaults, 4);
+    // A negative bottomGap pulls popouts in with the windows, but never over the bar.
+    const bottomGap = connected ? 0 : Math.max(-gap, option(config, "bottomGap", defaults, 0));
     const offset = thickness + (connected ? 0 : spacing) + gap;
     switch (position) {
     case 2:

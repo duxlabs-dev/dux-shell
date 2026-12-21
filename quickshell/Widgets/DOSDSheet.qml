@@ -14,7 +14,12 @@ Item {
     property bool opened: false
     property bool closing: false
     property real shownSheetHeight: sheetHeight
-    readonly property int keyboardFocus: KeyboardFocus.keyboardFocus(opened && !closing)
+    KeyboardFocusState {
+        id: keyboardFocusState
+        active: root.opened && !root.closing
+        windowItem: root.host.surface?.contentItem ?? null
+    }
+    readonly property int keyboardFocus: keyboardFocusState.focus
     readonly property var blurRegion: blur.effectiveRegion
 
     anchors.fill: parent
@@ -185,9 +190,16 @@ Item {
                 fallbackOffset: Theme.spacingXS
                 targetRadius: root.surfaceRadius
                 targetColor: Theme.withAlpha(root.host.surfaceColor, Theme.popupTransparency)
-                borderColor: Theme.outlineVariant
-                borderWidth: 0
                 shadowEnabled: Theme.elevationEnabled && SettingsData.popoutElevationEnabled && Quickshell.env("DMS_DISABLE_LAYER") !== "true" && Quickshell.env("DMS_DISABLE_LAYER") !== "1"
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                z: 1
+                radius: root.surfaceRadius
+                color: "transparent"
+                border.color: BlurService.standaloneBorderColor
+                border.width: BlurService.standaloneBorderWidth
             }
 
             MouseArea {

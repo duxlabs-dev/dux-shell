@@ -275,11 +275,12 @@ BasePill {
 
     readonly property var twoDigitSamples: ({
             "pct": "88%",
-            "temp": "88°"
+            "temp": "88°",
+            "rate": "88.8 MB/s"
         })
 
     function twoDigitReserve(m, kind) {
-        return kind === "temp" || (kind === "pct" && typeOf(m) === "memory");
+        return kind === "temp" || kind === "rate" || (kind === "pct" && typeOf(m) === "memory");
     }
 
     // The widest text a value formats to, so the pill keeps its width as numbers change. The narrow form is the vertical text.
@@ -288,8 +289,8 @@ BasePill {
         const samples = MonitorMetrics.sizeSamples;
         if (showsSize(m, id))
             return narrow ? narrowSize(samples.bytes) : samples.bytes;
-        if (kind === "rate")
-            return narrow || m.compact !== true ? MonitorMetrics.reserveFor("rate", narrow) : samples.compactRate;
+        if (kind === "rate" && !narrow && m.compact === true)
+            return samples.compactRate;
         if (typeOf(m) === "disk" && id === "space" && m.diskMode > 0) {
             const one = m.mount ? samples.mount : samples.drive;
             return narrow ? narrowSize(one) : m.diskMode === 3 ? one + " / " + one : one;

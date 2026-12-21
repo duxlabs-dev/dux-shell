@@ -312,7 +312,7 @@ FocusScope {
 
     function openWidgetPage(widgetData) {
         const section = Sections.sectionFor(widgetData);
-        if (host.expandedSection === section) {
+        if (Sections.normalizedSection(host.expandedSection) === section) {
             goBack();
             return;
         }

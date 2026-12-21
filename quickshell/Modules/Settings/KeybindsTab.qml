@@ -529,9 +529,9 @@ Item {
                             }
                         }
 
-                        SettingsRow {
+                        SettingsEmptyRow {
                             visible: !keybindsTab.initialLoading && keybindsTab._filteredBinds.length === 0
-                            subtitle: I18n.tr("No keybinds found")
+                            text: I18n.tr("No keybinds found")
                         }
                     }
                 }

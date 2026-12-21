@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.Common
 import qs.Services
+import "../Common/DesktopExec.js" as DesktopExec
 
 AppPickerModal {
     id: root
@@ -13,10 +14,6 @@ AppPickerModal {
         SettingsData.set("appPickerViewMode", viewMode);
     }
 
-    function shellEscape(str) {
-        return "'" + str.replace(/'/g, "'\\''") + "'";
-    }
-
     onApplicationSelected: (app, filePath) => {
         if (!app)
             return;
@@ -25,35 +22,18 @@ AppPickerModal {
             SessionService.launchDesktopEntry(entry, false, [filePath]);
             return;
         }
-        let cmd = app.exec || "";
-        const escapedPath = shellEscape(filePath);
-        const escapedUri = shellEscape("file://" + filePath);
+        const script = DesktopExec.shellScript(app.exec, {
+            "f": 1,
+            "F": 1,
+            "u": 2,
+            "U": 2
+        });
 
-        let hasField = false;
-        if (cmd.includes("%f")) {
-            cmd = cmd.replace("%f", escapedPath);
-            hasField = true;
-        } else if (cmd.includes("%F")) {
-            cmd = cmd.replace("%F", escapedPath);
-            hasField = true;
-        } else if (cmd.includes("%u")) {
-            cmd = cmd.replace("%u", escapedUri);
-            hasField = true;
-        } else if (cmd.includes("%U")) {
-            cmd = cmd.replace("%U", escapedUri);
-            hasField = true;
-        }
-
-        cmd = cmd.replace(/%[ikc]/g, "");
-
-        if (!hasField) {
-            cmd += " " + escapedPath;
-        }
-
-        log.debug("FilePicker: Launching", cmd);
+        log.debug("FilePicker: Launching", script, filePath);
 
         Quickshell.execDetached({
-            command: ["sh", "-c", cmd]
+            command: ["sh", "-c", script, "sh", filePath, "file://" + filePath],
+            xdgActivation: true
         });
     }
 }

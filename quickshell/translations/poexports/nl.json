@@ -6,10 +6,10 @@
     "%1 %2": "%1 %2"
   },
   "%1 (%2 %3)": {
-    "%1 (%2 %3)": ""
+    "%1 (%2 %3)": "%1 (%2 %3)"
   },
   "%1 (%2)": {
-    "%1 (%2)": ""
+    "%1 (%2)": "%1 (%2)"
   },
   "%1 (+%2 more)": {
     "%1 (+%2 more)": "%1 (+%2 meer)"
@@ -25,9 +25,6 @@
   },
   "%1 DMS binds may be overridden by config binds that come after the include.": {
     "%1 DMS binds may be overridden by config binds that come after the include.": "%1 DMS-sneltoetsen kunnen worden overschreven door configuratiesneltoetsen die na de include komen."
-  },
-  "%1 Flatpak": {
-    "%1 Flatpak": "%1 Flatpak"
   },
   "%1 KB": {
     "%1 KB": "%1 KB"
@@ -92,9 +89,6 @@
   "%1 cores, %2 threads": {
     "%1 cores, %2 threads": "%1 kernen, %2 threads"
   },
-  "%1 could not be read": {
-    "%1 could not be read": "%1 kon niet worden gelezen"
-  },
   "%1 day": {
     "%1 day": "%1 dag"
   },
@@ -125,14 +119,14 @@
   "%1 fixes": {
     "%1 fixes": "%1 oplossingen"
   },
+  "%1 found problems in its config.": {
+    "%1 found problems in its config.": "%1 heeft problemen gevonden in de configuratie."
+  },
   "%1 h %2 m left": {
     "%1 h %2 m left": "%1 u %2 m resterend"
   },
   "%1 h left": {
     "%1 h left": "%1 u resterend"
-  },
-  "%1 has no folders that can be recolored": {
-    "%1 has no folders that can be recolored": "%1 heeft geen mappen die opnieuw gekleurd kunnen worden"
   },
   "%1 holds this edge, so the dock stays hidden there": {
     "%1 holds this edge, so the dock stays hidden there": "%1 bezet deze rand, dus het dock blijft daar verborgen"
@@ -143,20 +137,29 @@
   "%1 hours": {
     "%1 hours": "%1 uur"
   },
+  "%1 interface": {
+    "%1 interface": "%1 interface"
+  },
+  "%1 interfaces": {
+    "%1 interfaces": "%1 interfaces"
+  },
   "%1 is %2 and may use a lot of memory.": {
     "%1 is %2 and may use a lot of memory.": "%1 is %2 en kan veel geheugen gebruiken."
+  },
+  "%1 is active": {
+    "%1 is active": "%1 is actief"
   },
   "%1 is already installed. Replace it?": {
     "%1 is already installed. Replace it?": "%1 is al geïnstalleerd. Vervangen?"
   },
-  "%1 is not installed": {
-    "%1 is not installed": "%1 is niet geïnstalleerd"
+  "%1 is inactive": {
+    "%1 is inactive": "%1 is inactief"
+  },
+  "%1 is not installed, so the config cannot be checked": {
+    "%1 is not installed, so the config cannot be checked": "%1 is niet geïnstalleerd, dus de configuratie kan niet worden gecontroleerd"
   },
   "%1 is not installed. Install the package to manage the greeter.": {
     "%1 is not installed. Install the package to manage the greeter.": "%1 is niet geïnstalleerd. Installeer het pakket om het aanmeldscherm te beheren."
-  },
-  "%1 is not supported": {
-    "%1 is not supported": "%1 wordt niet ondersteund"
   },
   "%1 is now included in config": {
     "%1 is now included in config": "%1 is nu opgenomen in config"
@@ -245,11 +248,17 @@
   "%1 printers": {
     "%1 printers": "%1 printers"
   },
+  "%1 problems": {
+    "%1 problems": "%1 problemen"
+  },
   "%1 process": {
     "%1 process": "%1 proces"
   },
   "%1 processes": {
     "%1 processes": "%1 processen"
+  },
+  "%1 rejects this config": {
+    "%1 rejects this config": "%1 weigert deze configuratie"
   },
   "%1 second": {
     "%1 second": "%1 seconde"
@@ -285,7 +294,7 @@
     "%1 wallpapers  •  %2 / %3": "%1 achtergronden  •  %2 / %3"
   },
   "%1 weeks ago": {
-    "%1 weeks ago": ""
+    "%1 weeks ago": "%1 weken geleden"
   },
   "%1 will be downloaded and installed via %2.": {
     "%1 will be downloaded and installed via %2.": "%1 wordt gedownload en geïnstalleerd via %2."
@@ -301,6 +310,9 @@
   },
   "%1 years": {
     "%1 years": "%1 jaar"
+  },
+  "%1, line %2": {
+    "%1, line %2": "%1, regel %2"
   },
   "%1: %2": {
     "%1: %2": "%1: %2"
@@ -335,6 +347,9 @@
   "+ %1 more": {
     "+ %1 more": "+ %1 meer"
   },
+  "+%1": {
+    "+%1": "+%1"
+  },
   "+%1 conditions": {
     "+%1 conditions": "+%1 voorwaarden"
   },
@@ -347,6 +362,9 @@
   "1 notification": {
     "1 notification": "1 melding"
   },
+  "1 problem": {
+    "1 problem": "1 probleem"
+  },
   "1 task": {
     "1 task": "1 taak"
   },
@@ -354,7 +372,7 @@
     "10-bit color": "10-bits kleur"
   },
   "12-sided cookie": {
-    "12-sided cookie": ""
+    "12-sided cookie": "12-zijdig koekje"
   },
   "2.4 GHz": {
     "2.4 GHz": "2,4 GHz"
@@ -363,10 +381,10 @@
     "3rd party": "Derden"
   },
   "4-leaf clover": {
-    "4-leaf clover": ""
+    "4-leaf clover": "Klavertjevier"
   },
   "4-sided cookie": {
-    "4-sided cookie": ""
+    "4-sided cookie": "4-zijdig koekje"
   },
   "5 GHz": {
     "5 GHz": "5 GHz"
@@ -378,10 +396,10 @@
     "6 GHz": "6 GHz"
   },
   "7-sided cookie": {
-    "7-sided cookie": ""
+    "7-sided cookie": "7-zijdig koekje"
   },
   "8-leaf clover": {
-    "8-leaf clover": ""
+    "8-leaf clover": "8-bladige klaver"
   },
   "A custom seed color overrides this": {
     "A custom seed color overrides this": "Een aangepaste basiskleur overschrijft dit"
@@ -391,6 +409,9 @@
   },
   "A modern desktop shell for Wayland": {
     "A modern desktop shell for Wayland": "Een moderne desktopshell voor Wayland"
+  },
+  "A new window layout with tabs, navigation controls, and a status bar.": {
+    "A new window layout with tabs, navigation controls, and a status bar.": "Een nieuwe vensterindeling met tabbladen, navigatieknoppen en een statusbalk."
   },
   "A newer dms binary is installed.": {
     "A newer dms binary is installed.": "Er is een nieuwere dms-binary geïnstalleerd."
@@ -447,7 +468,7 @@
     "Access to system controls and settings": "Toegang tot systeembediening en instellingen"
   },
   "Accessibility": {
-    "Accessibility": ""
+    "Accessibility": "Toegankelijkheid"
   },
   "Accounts": {
     "Accounts": "Accounts"
@@ -524,6 +545,9 @@
   "Adaptive": {
     "Adaptive": "Adaptief"
   },
+  "Adaptive lyrics width": {
+    "Adaptive lyrics width": "Adaptieve breedte voor songteksten"
+  },
   "Adaptive width": {
     "Adaptive width": "Adaptieve breedte"
   },
@@ -567,7 +591,7 @@
     "Add entry": "Item toevoegen"
   },
   "Add folder": {
-    "Add folder": ""
+    "Add folder": "Map toevoegen"
   },
   "Add input method": {
     "Add input method": "Invoermethode toevoegen"
@@ -599,6 +623,9 @@
   "Add substitution": {
     "Add substitution": "Vervanging toevoegen"
   },
+  "Add time zone": {
+    "Add time zone": "Tijdzone toevoegen"
+  },
   "Add to %1": {
     "Add to %1": "Toevoegen aan %1"
   },
@@ -606,7 +633,7 @@
     "Add to autostart": "Toevoegen aan autostart"
   },
   "Add to folder": {
-    "Add to folder": ""
+    "Add to folder": "Aan map toevoegen"
   },
   "Add user": {
     "Add user": "Gebruiker toevoegen"
@@ -619,6 +646,9 @@
   },
   "Add window rule": {
     "Add window rule": "Vensterregel toevoegen"
+  },
+  "Add zone": {
+    "Add zone": "Zone toevoegen"
   },
   "Add, remove and configure dock items": {
     "Add, remove and configure dock items": "Dock-items toevoegen, verwijderen en configureren"
@@ -637,6 +667,9 @@
   },
   "Adds concave curves where the bar meets the screen edge": {
     "Adds concave curves where the bar meets the screen edge": "Voegt holle rondingen toe waar de balk de schermrand raakt"
+  },
+  "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": {
+    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": "Voegt de DMS-kleuren toe aan Zen- en Material Fox-profielen en schakelt userChrome in. Herstart de browser om dit toe te passen"
   },
   "Adds them to the %1 group so they can run %2": {
     "Adds them to the %1 group so they can run %2": "Voegt diegene toe aan de groep %1 zodat %2 uitgevoerd kan worden"
@@ -687,7 +720,7 @@
     "Alerts": "Meldingen"
   },
   "Alerts & suppression": {
-    "Alerts & suppression": ""
+    "Alerts & suppression": "Meldingen en onderdrukking"
   },
   "Alignment": {
     "Alignment": "Uitlijning"
@@ -707,8 +740,17 @@
   "All displays": {
     "All displays": "Alle beeldschermen"
   },
+  "All drives": {
+    "All drives": "Alle schijven"
+  },
+  "All interfaces": {
+    "All interfaces": "Alle interfaces"
+  },
   "All plugins": {
     "All plugins": "Alle plug-ins"
+  },
+  "All screens": {
+    "All screens": "Alle schermen"
   },
   "All settings": {
     "All settings": "Alle instellingen"
@@ -743,6 +785,12 @@
   "Allow incoming connections": {
     "Allow incoming connections": "Inkomende verbindingen toestaan"
   },
+  "Allow skipping": {
+    "Allow skipping": "Overslaan toestaan"
+  },
+  "Allow snoozing": {
+    "Allow snoozing": "Uitstellen toestaan"
+  },
   "Allowed IPs": {
     "Allowed IPs": "Toegestane IP's"
   },
@@ -750,13 +798,16 @@
     "Allowed cores": "Toegestane kernen"
   },
   "Already added": {
-    "Already added": ""
+    "Already added": "Al toegevoegd"
   },
   "Already on that session": {
     "Already on that session": "Reeds in die sessie"
   },
   "Already upvoted, click again to remove": {
     "Already upvoted, click again to remove": "Al gestemd, klik nogmaals om je stem in te trekken"
+  },
+  "Also list zones no interface uses": {
+    "Also list zones no interface uses": "Ook zones tonen die door geen enkele interface worden gebruikt"
   },
   "Also runs the templates in your %1": {
     "Also runs the templates in your %1": "Voert ook de sjablonen in je %1 uit"
@@ -833,6 +884,9 @@
   "Annotate region captures": {
     "Annotate region captures": "Schermafdrukken van gebied annoteren"
   },
+  "Annotation": {
+    "Annotation": "Annotatie"
+  },
   "Anonymous": {
     "Anonymous": "Anoniem"
   },
@@ -867,13 +921,13 @@
     "App actions": "App-acties"
   },
   "App color": {
-    "App color": ""
+    "App color": "App-kleur"
   },
   "App customizations": {
     "App customizations": "App-aanpassingen"
   },
   "App icon style": {
-    "App icon style": ""
+    "App icon style": "Stijl van app-pictogrammen"
   },
   "App launcher": {
     "App launcher": "App-starter"
@@ -902,9 +956,6 @@
   "Applications": {
     "Applications": "Applicaties"
   },
-  "Applications and commands to start automatically when you log in": {
-    "Applications and commands to start automatically when you log in": "Applicaties en commando's die automatisch starten wanneer je inlogt"
-  },
   "Applies the saved profile that matches the connected displays": {
     "Applies the saved profile that matches the connected displays": "Past het opgeslagen profiel toe dat bij de aangesloten schermen past"
   },
@@ -919,6 +970,12 @@
   },
   "Apply changes": {
     "Apply changes": "Wijzigingen toepassen"
+  },
+  "Apply this to all incoming traffic that no rule matches?": {
+    "Apply this to all incoming traffic that no rule matches?": "Dit toepassen op al het inkomende verkeer waarvoor geen regel geldt?"
+  },
+  "Apply this to all outgoing traffic that no rule matches?": {
+    "Apply this to all outgoing traffic that no rule matches?": "Dit toepassen op al het uitgaande verkeer waarvoor geen regel geldt?"
   },
   "Apply to": {
     "Apply to": "Toepassen op"
@@ -963,7 +1020,7 @@
     "Arc extender": "Boogverlenger"
   },
   "Arch": {
-    "Arch": ""
+    "Arch": "Boog"
   },
   "Archive": {
     "Archive": "Archief"
@@ -1014,7 +1071,7 @@
     "Audio": "Audio"
   },
   "Audio & playback": {
-    "Audio & playback": ""
+    "Audio & playback": "Audio en afspelen"
   },
   "Audio Codec": {
     "Audio Codec": "Audio-codec"
@@ -1193,14 +1250,14 @@
   "Automatically picks the scheme variant based on the wallpaper.": {
     "Automatically picks the scheme variant based on the wallpaper.": "Kiest automatisch de schemavariant op basis van de achtergrond."
   },
-  "Automatically save changes to opened files as you type": {
-    "Automatically save changes to opened files as you type": "Wijzigingen in geopende bestanden automatisch opslaan terwijl je typt"
-  },
   "Autostart apps": {
     "Autostart apps": "Autostart-apps"
   },
   "Autostart entries will not run at login because %1 is not active.": {
     "Autostart entries will not run at login because %1 is not active.": "Autostart-items worden bij aanmelden niet uitgevoerd omdat %1 niet actief is."
+  },
+  "Autostart entries will run from the next login": {
+    "Autostart entries will run from the next login": "Automatisch gestarte items worden vanaf de volgende aanmelding uitgevoerd"
   },
   "Available": {
     "Available": "Beschikbaar"
@@ -1247,6 +1304,9 @@
   "Background color": {
     "Background color": "Achtergrondkleur"
   },
+  "Background dim": {
+    "Background dim": "Achtergrond dimmen"
+  },
   "Background image": {
     "Background image": "Achtergrondafbeelding"
   },
@@ -1257,7 +1317,7 @@
     "Backlight device": "Achtergrondverlichtingsapparaat"
   },
   "Balance": {
-    "Balance": ""
+    "Balance": "Balans"
   },
   "Balance power and performance": {
     "Balance power and performance": "Balans tussen energie en prestaties"
@@ -1335,7 +1395,7 @@
     "Bento style only": "Alleen Bento-stijl"
   },
   "Best match": {
-    "Best match": ""
+    "Best match": "Beste overeenkomst"
   },
   "Bind keys to region, screen, window and scroll captures": {
     "Bind keys to region, screen, window and scroll captures": "Sneltoetsen koppelen aan gebied-, scherm-, venster- en scrollopnamen"
@@ -1366,6 +1426,9 @@
   },
   "Block out": {
     "Block out": "Afschermen"
+  },
+  "Block out kind": {
+    "Block out kind": "Afschermingstype"
   },
   "Blocked": {
     "Blocked": "Geblokkeerd"
@@ -1402,6 +1465,9 @@
   },
   "Blur on overview": {
     "Blur on overview": "Vervagen in overzicht"
+  },
+  "Blur wallpaper on inactive monitors": {
+    "Blur wallpaper on inactive monitors": "Achtergrond vervagen op inactieve beeldschermen"
   },
   "Blur, shadows, corners": {
     "Blur, shadows, corners": "Vervaging, schaduwen, hoeken"
@@ -1476,19 +1542,22 @@
     "Brackets": "Haken"
   },
   "Break history and previews": {
-    "Break history and previews": ""
+    "Break history and previews": "Pauzegeschiedenis en voorbeelden"
   },
   "Break plan": {
-    "Break plan": ""
+    "Break plan": "Pauzeplan"
   },
   "Break plans and schedule": {
-    "Break plans and schedule": ""
+    "Break plans and schedule": "Pauzeplannen en schema"
+  },
+  "Break reminder": {
+    "Break reminder": "Pauzeherinnering"
   },
   "Break reminders": {
-    "Break reminders": ""
+    "Break reminders": "Pauzeherinneringen"
   },
   "Break schedule": {
-    "Break schedule": ""
+    "Break schedule": "Pauzeschema"
   },
   "Bright": {
     "Bright": "Helder"
@@ -1503,7 +1572,7 @@
     "Brightness control not available": "Helderheidsregeling niet beschikbaar"
   },
   "Brightness step": {
-    "Brightness step": ""
+    "Brightness step": "Helderheidsstap"
   },
   "Brightness style": {
     "Brightness style": "Helderheidsstijl"
@@ -1535,11 +1604,17 @@
   "Browser, terminal, file manager, media": {
     "Browser, terminal, file manager, media": "Browser, terminal, bestandsbeheerder, media"
   },
+  "Browsers": {
+    "Browsers": "Browsers"
+  },
   "Built-in": {
     "Built-in": "Ingebouwd"
   },
   "Built-in apps": {
     "Built-in apps": "Ingebouwde apps"
+  },
+  "Built-in display": {
+    "Built-in display": "Ingebouwd beeldscherm"
   },
   "Built-in plugins": {
     "Built-in plugins": "Ingebouwde plug-ins"
@@ -1560,22 +1635,13 @@
     "CPU": "CPU"
   },
   "CPU clock speed": {
-    "Clock": ""
-  },
-  "CPU temperature": {
-    "CPU temperature": "CPU-temperatuur"
-  },
-  "CPU temperature display": {
-    "CPU temperature display": "Weergave CPU-temperatuur"
+    "Clock": "Kloksnelheid"
   },
   "CPU time": {
     "CPU time": "CPU-tijd"
   },
-  "CPU usage": {
-    "CPU usage": "CPU-gebruik"
-  },
-  "CPU usage indicator": {
-    "CPU usage indicator": "Indicator CPU-gebruik"
+  "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": {
+    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": "CPU, geheugen en meer in één balkwidget en dashboardkaart. Pauzeer processen of wijzig hun prioriteit."
   },
   "CPU, memory, network, and disk monitoring": {
     "CPU, memory, network, and disk monitoring": "CPU-, geheugen-, netwerk- en schijfbewaking"
@@ -1664,14 +1730,17 @@
   "Capture": {
     "Capture": "Opname"
   },
+  "Capture screen, window, or region": {
+    "Capture screen, window, or region": "Scherm, venster of gebied vastleggen"
+  },
+  "Captures show whatever is underneath the window, which may be sensitive": {
+    "Captures show whatever is underneath the window, which may be sensitive": "Schermopnamen tonen wat er onder het venster zit, en dat kan gevoelig zijn"
+  },
   "Card": {
     "Card": "Kaart"
   },
   "Card backgrounds": {
     "Card backgrounds": "Kaartachtergronden"
-  },
-  "Cards": {
-    "Cards": "Kaarten"
   },
   "Carousel": {
     "Carousel": "Carrousel"
@@ -1700,6 +1769,9 @@
   "Center dragged windows": {
     "Center dragged windows": "Gesleepte vensters centreren"
   },
+  "Center on pin": {
+    "Center on pin": "Centreren op speld"
+  },
   "Center section": {
     "Center section": "Middelste sectie"
   },
@@ -1715,38 +1787,47 @@
   "Change Volume": {
     "Change Volume": "Volume wijzigen"
   },
+  "Change firewall default?": {
+    "Change firewall default?": "Standaardinstelling van firewall wijzigen?"
+  },
   "Change shape": {
-    "Change shape": ""
+    "Change shape": "Vorm wijzigen"
   },
   "Change where an activity sits, what it shows when collapsed and what a click opens": {
     "Change where an activity sits, what it shows when collapsed and what a click opens": "Wijzig waar een activiteit staat, wat ze ingeklapt toont en wat een klik opent"
   },
   "Changes display brightness": {
-    "Changes display brightness": ""
+    "Changes display brightness": "Wijzigt schermhelderheid"
   },
   "Changes player volume": {
-    "Changes player volume": ""
+    "Changes player volume": "Wijzigt volume van speler"
   },
   "Changes save to %1": {
     "Changes save to %1": "Wijzigingen worden opgeslagen in %1"
   },
   "Changes song": {
-    "Changes song": ""
+    "Changes song": "Wisselt van nummer"
   },
   "Changes volume": {
-    "Changes volume": ""
+    "Changes volume": "Wijzigt volume"
   },
   "Changes volume and audio devices": {
     "Changes volume and audio devices": "Wijzigt volume en audioapparaten"
   },
   "Changes volume, or brightness over its icon": {
-    "Changes volume, or brightness over its icon": ""
+    "Changes volume, or brightness over its icon": "Wijzigt volume, of helderheid boven het pictogram"
   },
   "Changes volume, or microphone and brightness over their icons": {
-    "Changes volume, or microphone and brightness over their icons": ""
+    "Changes volume, or microphone and brightness over their icons": "Wijzigt volume, of microfoon en helderheid boven hun pictogrammen"
   },
   "Changes volume, or microphone over its icon": {
-    "Changes volume, or microphone over its icon": ""
+    "Changes volume, or microphone over its icon": "Wijzigt volume, of microfoon boven het pictogram"
+  },
+  "Changing these replaces the tablet section in your niri config": {
+    "Changing these replaces the tablet section in your niri config": "Als je dit wijzigt, wordt de tablet-sectie in je niri-configuratie vervangen"
+  },
+  "Changing this replaces the touch section in your niri config": {
+    "Changing this replaces the touch section in your niri config": "Als je dit wijzigt, wordt de touch-sectie in je niri-configuratie vervangen"
   },
   "Channel": {
     "Channel": "Kanaal"
@@ -1772,6 +1853,9 @@
   "Charging": {
     "Charging": "Opladen"
   },
+  "Charging to %1": {
+    "Charging to %1": "Opladen tot %1"
+  },
   "Chart": {
     "Chart": "Grafiek"
   },
@@ -1781,6 +1865,9 @@
   "Cheatsheet": {
     "Cheatsheet": "Spiekbriefje"
   },
+  "Check Config": {
+    "Check Config": "Configuratie controleren"
+  },
   "Check for system updates": {
     "Check for system updates": "Controleren op systeemupdates"
   },
@@ -1789,6 +1876,9 @@
   },
   "Check interval": {
     "Check interval": "Controle-interval"
+  },
+  "Check on Save": {
+    "Check on Save": "Controleren bij opslaan"
   },
   "Check on startup": {
     "Check on startup": "Controleren bij opstarten"
@@ -1802,6 +1892,9 @@
   "Checking for updates...": {
     "Checking for updates...": "Zoeken naar updates..."
   },
+  "Checking the %1 config…": {
+    "Checking the %1 config…": "De %1-configuratie controleren…"
+  },
   "Checking whether sudo authentication is needed...": {
     "Checking whether sudo authentication is needed...": "Controleren of sudo-authenticatie vereist is..."
   },
@@ -1810,9 +1903,6 @@
   },
   "Checks in the background at the check interval. Notifies only when the count grows.": {
     "Checks in the background at the check interval. Notifies only when the count grows.": "Controleert op de achtergrond met het controle-interval. Meldt alleen wanneer het aantal toeneemt."
-  },
-  "Chip": {
-    "Chip": "Chip"
   },
   "Choose Launcher Logo Color": {
     "Choose Launcher Logo Color": "Kleur startpictogram kiezen"
@@ -1825,6 +1915,9 @@
   },
   "Choose a power profile": {
     "Choose a power profile": "Kies een energieprofiel"
+  },
+  "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": {
+    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": "Kies animatiestijlen voor niri, Hyprland of mangowm. Gebruik een kladblok op niri."
   },
   "Choose color": {
     "Choose color": "Kleur kiezen"
@@ -1846,6 +1939,9 @@
   },
   "Choose which displays show this widget": {
     "Choose which displays show this widget": "Kies welke beeldschermen deze widget tonen"
+  },
+  "Chromium browsers": {
+    "Chromium browsers": "Chromium-browsers"
   },
   "Cipher": {
     "Cipher": "Cijfer"
@@ -1889,6 +1985,9 @@
   "Clear badge on open": {
     "Clear badge on open": "Badge wissen bij openen"
   },
+  "Clear camera notch": {
+    "Clear camera notch": "Cameranotch vrijhouden"
+  },
   "Click": {
     "Click": "Klikken"
   },
@@ -1903,6 +2002,9 @@
   },
   "Click actions": {
     "Click actions": "Klikacties"
+  },
+  "Click map to pick": {
+    "Click map to pick": "Klik op de kaart om te kiezen"
   },
   "Click method": {
     "Click method": "Klikmethode"
@@ -1970,8 +2072,8 @@
   "Clock": {
     "Clock": "Klok"
   },
-  "Clock format, calendar, weather location": {
-    "Clock format, calendar, weather location": "Klokopmaak, agenda, weerlocatie"
+  "Clock format, calendar": {
+    "Clock format, calendar": "Klokopmaak, kalender"
   },
   "Clock style": {
     "Clock style": "Klokstijl"
@@ -2069,6 +2171,9 @@
   "Colors from wallpaper": {
     "Colors from wallpaper": "Kleuren van achtergrond"
   },
+  "Colors in This File": {
+    "Colors in This File": "Kleuren in dit bestand"
+  },
   "Column Display": {
     "Column Display": "Kolomweergave"
   },
@@ -2080,6 +2185,9 @@
   },
   "Comfortable": {
     "Comfortable": "Comfortabel"
+  },
+  "Comma separated, the first connected output wins": {
+    "Comma separated, the first connected output wins": "Kommagescheiden, de eerste aangesloten uitvoer wordt gebruikt"
   },
   "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": {
     "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": "Door komma's gescheiden lijst van indelingsnamen. Laat leeg om de systeeminstellingen voor het toetsenbord te gebruiken."
@@ -2131,6 +2239,9 @@
   },
   "Compositor animations": {
     "Compositor animations": "Compositor-animaties"
+  },
+  "Compositors": {
+    "Compositors": "Compositors"
   },
   "Compression": {
     "Compression": "Compressie"
@@ -2303,9 +2414,6 @@
   "Copies the screenshot to the clipboard": {
     "Copies the screenshot to the clipboard": "Kopieert de schermafbeelding naar het klembord"
   },
-  "Copy": {
-    "Copy": "Kopiëren"
-  },
   "Copy %1": {
     "Copy %1": "%1 kopiëren"
   },
@@ -2362,6 +2470,9 @@
   },
   "Cosine": {
     "Cosine": "Cosinus"
+  },
+  "Could not read the firewall rules: %1": {
+    "Could not read the firewall rules: %1": "Kan de firewallregels niet lezen: %1"
   },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": "Kon hotspot-wachtwoord niet laden"
@@ -2474,9 +2585,6 @@
   "Curve": {
     "Curve": "Curve"
   },
-  "Custom": {
-    "Custom": "Aangepast"
-  },
   "Custom / None": {
     "Custom / None": "Aangepast / Geen"
   },
@@ -2516,6 +2624,9 @@
   "Custom radius": {
     "Custom radius": "Aangepaste radius"
   },
+  "Custom rule": {
+    "Custom rule": "Aangepaste regel"
+  },
   "Custom theme loaded from JSON file": {
     "Custom theme loaded from JSON file": "Aangepast thema geladen uit JSON-bestand"
   },
@@ -2532,7 +2643,7 @@
     "Cut": "Knippen"
   },
   "Cycles open windows": {
-    "Cycles open windows": ""
+    "Cycles open windows": "Doorloopt geopende vensters"
   },
   "DDC/CI monitor": {
     "DDC/CI monitor": "DDC/CI-monitor"
@@ -2552,8 +2663,14 @@
   "DMS and system updates": {
     "DMS and system updates": "DMS- en systeemupdates"
   },
+  "DMS can keep this config's colors in sync with your wallpaper.": {
+    "DMS can keep this config's colors in sync with your wallpaper.": "DMS kan de kleuren van deze configuratie synchroon houden met je achtergrond."
+  },
   "DMS chooser": {
     "DMS chooser": "DMS-kiezer"
+  },
+  "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": {
+    "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": "DMS volgt wijzigingen van de invoermethode via dit systeemvakpictogram, dus de OSD en indicatoren voor de invoermethode worden dan niet meer bijgewerkt. Wil je alleen het pictogram uit het systeemvak verwijderen, annuleer dan en schakel in plaats daarvan \"Fcitx5-systeemvakpictogram verbergen\" in."
   },
   "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": {
     "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": "DMS is een moderne, zeer aanpasbare desktopshell die direct na installatie al mooi oogt, zonder dat je de vrijheid verliest om hem helemaal naar je hand te zetten.<br/><br/>Gebouwd met %1 en %2 brengt hij panelen, widgets, systeembediening en meer samen in één samenhangende desktopervaring."
@@ -2579,6 +2696,9 @@
   "DMS will then manage %1 animations and override animation settings in your config.": {
     "DMS will then manage %1 animations and override animation settings in your config.": "DMS beheert dan de animaties van %1 en overschrijft de animatie-instellingen in je configuratie."
   },
+  "DMS writes this file. Your changes are replaced the next time the theme or settings change.": {
+    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": "DMS schrijft dit bestand. Je wijzigingen worden vervangen zodra het thema of de instellingen weer veranderen."
+  },
   "Daemon": {
     "Daemon": "Daemon"
   },
@@ -2589,7 +2709,7 @@
     "Daily limit": "Daglimiet"
   },
   "Daily limit, app limits, history": {
-    "Daily limit, app limits, history": ""
+    "Daily limit, app limits, history": "Daglimiet, app-limieten, geschiedenis"
   },
   "Daily screen time limit reached": {
     "Daily screen time limit reached": "Dagelijkse schermtijdlimiet bereikt"
@@ -2615,9 +2735,6 @@
   "Dark mode starts": {
     "Dark mode starts": "Donkere modus begint"
   },
-  "Dark mode theme": {
-    "Dark mode theme": "Thema donkere modus"
-  },
   "Darken modal background": {
     "Darken modal background": "Achtergrond van dialoogvenster verdonkeren"
   },
@@ -2641,6 +2758,9 @@
   },
   "Date": {
     "Date": "Datum"
+  },
+  "Date & time": {
+    "Date & time": "Datum en tijd"
   },
   "Date first": {
     "Date first": "Datum eerst"
@@ -2687,12 +2807,6 @@
   "Decrease font size": {
     "Decrease font size": "Lettergrootte verkleinen"
   },
-  "Default": {
-    "Default": "Standaard"
-  },
-  "Default (Black)": {
-    "Default (Black)": "Standaard (Zwart)"
-  },
   "Default (Global)": {
     "Default (Global)": "Standaard (Globaal)"
   },
@@ -2716,6 +2830,9 @@
   },
   "Default width (%)": {
     "Default width (%)": "Standaardbreedte (%)"
+  },
+  "Defaults": {
+    "Defaults": "Standaardinstellingen"
   },
   "Defaults, autostart, rules": {
     "Defaults, autostart, rules": "Standaarden, autostart, regels"
@@ -2864,6 +2981,9 @@
   "Disable TLS 1.3": {
     "Disable TLS 1.3": "TLS 1.3 uitschakelen"
   },
+  "Disable anyway": {
+    "Disable anyway": "Toch uitschakelen"
+  },
   "Disable autoconnect": {
     "Disable autoconnect": "Automatisch verbinden uitschakelen"
   },
@@ -2872,6 +2992,9 @@
   },
   "Disable output": {
     "Disable output": "Uitvoer uitschakelen"
+  },
+  "Disable the tray icon plugin?": {
+    "Disable the tray icon plugin?": "Plug-in voor systeemvakpictogram uitschakelen?"
   },
   "Disable when using an external lock screen": {
     "Disable when using an external lock screen": "Uitschakelen bij gebruik van een extern vergrendelscherm"
@@ -2996,9 +3119,6 @@
   "Display family": {
     "Display family": "Displaylettertype"
   },
-  "Display line numbers in editor": {
-    "Display line numbers in editor": "Regelnummers weergeven in editor"
-  },
   "Display setup failed": {
     "Display setup failed": "Scherminstelling mislukt"
   },
@@ -3013,6 +3133,9 @@
   },
   "Displays in \"%1": {
     "Displays in \"%1\"": "Schermen in \"%1\""
+  },
+  "Displays the active fcitx5 input method and opens a menu to change it": {
+    "Displays the active fcitx5 input method and opens a menu to change it": "Toont de actieve fcitx5-invoermethode en opent een menu om deze te wijzigen"
   },
   "Displays the active keyboard layout and allows switching": {
     "Displays the active keyboard layout and allows switching": "Toont de actieve toetsenbordindeling en maakt wisselen mogelijk"
@@ -3052,6 +3175,12 @@
   },
   "Docked": {
     "Docked": "Gedockt"
+  },
+  "Docker bridge": {
+    "Docker bridge": "Docker-bridge"
+  },
+  "Docker is present. Ports published by containers bypass ufw rules.": {
+    "Docker is present. Ports published by containers bypass ufw rules.": "Docker is aanwezig. Poorten die door containers worden gepubliceerd, omzeilen de ufw-regels."
   },
   "Docks": {
     "Docks": "Docks"
@@ -3119,6 +3248,9 @@
   "Dragged displays line up with neighboring edges without overlapping": {
     "Dragged displays line up with neighboring edges without overlapping": "Gesleepte schermen worden uitgelijnd op aangrenzende randen zonder te overlappen"
   },
+  "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": {
+    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": "Teken op schermafdrukken of rechtstreeks op je scherm, met gereedschappen voor pijlen, tekst en pixelering."
+  },
   "Draw, highlight and add text on a region before it is saved": {
     "Draw, highlight and add text on a region before it is saved": "Teken, markeer en voeg tekst toe aan een gebied voordat het wordt opgeslagen"
   },
@@ -3127,6 +3259,9 @@
   },
   "Drizzle": {
     "Drizzle": "Motregen"
+  },
+  "Drop": {
+    "Drop": "Negeren"
   },
   "Drop here": {
     "Drop here": "Hier neerzetten"
@@ -3177,10 +3312,7 @@
     "Dux Greeter docs": "Dux Greeter-documentatie"
   },
   "Dux Icons tile style option, a near-gray tint of the app's color": {
-    "Muted": ""
-  },
-  "Dux app tone": {
-    "Dux app tone": ""
+    "Muted": "Gedempt"
   },
   "Dwindle": {
     "Dwindle": "Dwindle"
@@ -3194,9 +3326,6 @@
   "Dynamic Theming": {
     "Dynamic Theming": "Dynamische thema's"
   },
-  "Dynamic colors from wallpaper": {
-    "Dynamic colors from wallpaper": "Dynamische kleuren van achtergrond"
-  },
   "Dynamic colors parse error: %1": {
     "Dynamic colors parse error: %1": "Fout bij verwerken dynamische kleuren: %1"
   },
@@ -3206,9 +3335,6 @@
   "Dynamic theme is off": {
     "Dynamic theme is off": "Dynamisch thema is uit"
   },
-  "Dynamic width": {
-    "Dynamic width": "Dynamische breedte"
-  },
   "E": {
     "E": "O"
   },
@@ -3216,7 +3342,7 @@
     "Edge": "Rand"
   },
   "Edge Match": {
-    "Edge Match": ""
+    "Edge Match": "Randovereenkomst"
   },
   "Edge around popups and modals": {
     "Edge around popups and modals": "Rand rond pop-ups en dialoogvensters"
@@ -3232,6 +3358,9 @@
   },
   "Edge to edge": {
     "Edge to edge": "Rand tot rand"
+  },
+  "Edit %1": {
+    "Edit %1": "%1 bewerken"
   },
   "Edit App": {
     "Edit App": "App bewerken"
@@ -3263,6 +3392,9 @@
   "Edit shortcut": {
     "Edit shortcut": "Sneltoets bewerken"
   },
+  "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": {
+    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": "Bewerk tekst en Markdown met tabbladen, voorbeeldweergave, spellingcontrole en crashherstel."
+  },
   "Edit widgets": {
     "Edit widgets": "Widgets bewerken"
   },
@@ -3277,6 +3409,9 @@
   },
   "Editing the login screen, shared with the lock screen": {
     "Editing the login screen, shared with the lock screen": "Aanmeldscherm bewerken, gedeeld met het vergrendelscherm"
+  },
+  "Editor": {
+    "Editor": "Editor"
   },
   "Education": {
     "Education": "Onderwijs"
@@ -3308,8 +3443,8 @@
   "Enable plugin to access settings": {
     "Enable plugin to access settings": "Schakel de plug-in in om de instellingen te openen"
   },
-  "Enable weather in Time & Weather to show this shortcut": {
-    "Enable weather in Time & Weather to show this shortcut": "Schakel het weer in bij Tijd & weer om deze snelkoppeling te tonen"
+  "Enable weather in Weather to show this shortcut": {
+    "Enable weather in Weather to show this shortcut": "Schakel het weer in bij Weer om deze snelkoppeling te tonen"
   },
   "Enabled": {
     "Enabled": "Ingeschakeld"
@@ -3431,6 +3566,9 @@
   "Every output and input of this sound card turns off until you enable it again": {
     "Every output and input of this sound card turns off until you enable it again": "Alle uit- en ingangen van deze geluidskaart worden uitgeschakeld totdat je de kaart weer inschakelt"
   },
+  "Everything on \"%1\" will be able to reach this computer.": {
+    "Everything on \"%1\" will be able to reach this computer.": "Alles op \"%1\" kan deze computer bereiken."
+  },
   "Exact": {
     "Exact": "Exact"
   },
@@ -3492,7 +3630,7 @@
     "Extend battery life": "Batterijduur verlengen"
   },
   "Extend to screen edge": {
-    "Extend to screen edge": ""
+    "Extend to screen edge": "Uitbreiden tot schermrand"
   },
   "Extensible architecture": {
     "Extensible architecture": "Uitbreidbare architectuur"
@@ -3511,6 +3649,9 @@
   },
   "Fade": {
     "Fade": "Vervagen"
+  },
+  "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": {
+    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": "Laat het vergrendelscherm in- en uitfaden. Toon een vervaagde achtergrond op inactieve beeldschermen."
   },
   "Fade to display off": {
     "Fade to display off": "Vervagen tot scherm uit"
@@ -3737,6 +3878,9 @@
   "Failed to save screenshot": {
     "Failed to save screenshot": "Opslaan van schermafdruk mislukt"
   },
+  "Failed to save window rule": {
+    "Failed to save window rule": "Opslaan van vensterregel mislukt"
+  },
   "Failed to set brightness": {
     "Failed to set brightness": "Instellen van helderheid mislukt"
   },
@@ -3760,6 +3904,9 @@
   },
   "Failed to set profile image": {
     "Failed to set profile image": "Instellen van profielafbeelding mislukt"
+  },
+  "Failed to set up autostart": {
+    "Failed to set up autostart": "Instellen van automatisch starten mislukt"
   },
   "Failed to start connection to %1": {
     "Failed to start connection to %1": "Starten van verbinding met %1 mislukt"
@@ -3858,13 +4005,16 @@
     "Files": "Bestanden"
   },
   "Files & folders": {
-    "Files & folders": ""
+    "Files & folders": "Bestanden en mappen"
   },
   "Filesystem usage monitoring": {
     "Filesystem usage monitoring": "Bestandssysteemgebruik monitoren"
   },
   "Fill": {
     "Fill": "Vullen"
+  },
+  "Fill gaps": {
+    "Fill gaps": "Gaten opvullen"
   },
   "Fill mode": {
     "Fill mode": "Vulmodus"
@@ -3874,9 +4024,6 @@
   },
   "Filter by type": {
     "Filter by type": "Filteren op type"
-  },
-  "Find in Text": {
-    "Find in Text": "Zoeken in tekst"
   },
   "Find in note...": {
     "Find in note...": "Zoeken in notitie..."
@@ -3905,6 +4052,12 @@
   "Finish": {
     "Finish": "Voltooien"
   },
+  "Finish strength": {
+    "Finish strength": "Sterkte van afwerking"
+  },
+  "Firefox and Zen profiles": {
+    "Firefox and Zen profiles": "Firefox- en Zen-profielen"
+  },
   "Fires even when an app inhibits shortcuts": {
     "Fires even when an app inhibits shortcuts": "Wordt geactiveerd, zelfs als een app sneltoetsen blokkeert"
   },
@@ -3913,6 +4066,12 @@
   },
   "Fires with any modifiers held": {
     "Fires with any modifiers held": "Wordt geactiveerd met willekeurige ingedrukte modificatietoetsen"
+  },
+  "Firewall": {
+    "Firewall": "Firewall"
+  },
+  "Firewall action failed": {
+    "Firewall action failed": "Firewallactie mislukt"
   },
   "Firewall zone": {
     "Firewall zone": "Firewallzone"
@@ -4004,6 +4163,9 @@
   "Focus follows mouse": {
     "Focus follows mouse": "Focus volgt muis"
   },
+  "Focus moves between monitors, not between windows": {
+    "Focus moves between monitors, not between windows": "Focus verplaatst tussen beeldschermen, niet tussen vensters"
+  },
   "Focus on activate": {
     "Focus on activate": "Focus bij activeren"
   },
@@ -4070,6 +4232,9 @@
   "Follow playback": {
     "Follow playback": "Afspelen volgen"
   },
+  "Follow wallpaper": {
+    "Follow wallpaper": "Achtergrond volgen"
+  },
   "Font": {
     "Font": "Lettertype"
   },
@@ -4105,9 +4270,6 @@
   },
   "Force Wide Color": {
     "Force Wide Color": "Breed kleurengamma forceren"
-  },
-  "Force padding": {
-    "Force padding": "Opvulling forceren"
   },
   "Force quit": {
     "Force quit": "Geforceerd afsluiten"
@@ -4172,8 +4334,8 @@
   "From %1": {
     "From %1": "Uit %1"
   },
-  "From an archive or a folder. Nothing inside it is run.": {
-    "From an archive or a folder. Nothing inside it is run.": "Vanuit een archief of map. Er wordt niets uit uitgevoerd."
+  "From anywhere": {
+    "From anywhere": "Vanaf elke locatie"
   },
   "From wallpaper": {
     "From wallpaper": "Van achtergrond"
@@ -4220,20 +4382,14 @@
   "GPU": {
     "GPU": "GPU"
   },
-  "GPU %1": {
-    "GPU %1": "GPU %1"
-  },
   "GPU Monitoring": {
     "GPU Monitoring": "GPU-bewaking"
   },
   "GPU hotspot temperature": {
     "Hotspot": "Hotspot"
   },
-  "GPU temperature": {
-    "GPU temperature": "GPU-temperatuur"
-  },
-  "GPU temperature display": {
-    "GPU temperature display": "GPU-temperatuurweergave"
+  "GPUs": {
+    "GPUs": "GPU's"
   },
   "GTK & Qt": {
     "GTK & Qt": "GTK & Qt"
@@ -4290,7 +4446,7 @@
     "Gaussian": "Gaussiaans"
   },
   "Gem": {
-    "Gem": ""
+    "Gem": "Edelsteen"
   },
   "General": {
     "General": "Algemeen"
@@ -4316,8 +4472,11 @@
   "Get Started": {
     "Get Started": "Aan de slag"
   },
-  "Global fonts can be configured in Settings → Personalization": {
-    "Global fonts can be configured in Settings → Personalization": "Globale lettertypen kunnen worden geconfigureerd in Instellingen → Personalisatie"
+  "Glass": {
+    "Glass": "Glas"
+  },
+  "Glass app tiles keep their own sheen and rim": {
+    "Glass app tiles keep their own sheen and rim": "Glazen app-tegels behouden hun eigen glans en rand"
   },
   "Global shortcuts": {
     "Global shortcuts": "Globale sneltoetsen"
@@ -4330,6 +4489,12 @@
   },
   "Glow falloff": {
     "Glow falloff": "Afname gloed"
+  },
+  "Go to Line": {
+    "Go to Line": "Ga naar regel"
+  },
+  "Go to line %1": {
+    "Go to line %1": "Ga naar regel %1"
   },
   "Golden Hour": {
     "Golden Hour": "Gouden uur"
@@ -4402,6 +4567,9 @@
   },
   "Group apps": {
     "Group apps": "Apps groeperen"
+  },
+  "Group apps in folders. Browse the icons view and see thumbnails for media files.": {
+    "Group apps in folders. Browse the icons view and see thumbnails for media files.": "Groepeer apps in mappen. Blader door de pictogramweergave en bekijk miniaturen van mediabestanden."
   },
   "Group by app": {
     "Group by app": "Groeperen per app"
@@ -4523,23 +4691,35 @@
   "Hide device": {
     "Hide device": "Apparaat verbergen"
   },
+  "Hide fcitx5 tray icon": {
+    "Hide fcitx5 tray icon": "Systeemvakpictogram van fcitx5 verbergen"
+  },
   "Hide installed": {
     "Hide installed": "Geïnstalleerde verbergen"
   },
+  "Hide instead of black out": {
+    "Hide instead of black out": "Verbergen in plaats van zwart maken"
+  },
+  "Hide map": {
+    "Hide map": "Kaart verbergen"
+  },
   "Hide on last display": {
     "Hide on last display": "Verbergen op laatste beeldscherm"
+  },
+  "Hide popups from screen shares": {
+    "Hide popups from screen shares": "Pop-ups verbergen bij schermdelen"
   },
   "Hide until typing": {
     "Hide until typing": "Verbergen tot typen"
   },
   "Hide wallpapers that don't fit the display": {
-    "Hide wallpapers that don't fit the display": ""
+    "Hide wallpapers that don't fit the display": "Achtergronden verbergen die niet bij het scherm passen"
   },
   "Hide when idle": {
     "Hide when idle": "Verbergen bij inactiviteit"
   },
   "Hide when no notifications": {
-    "Hide when no notifications": ""
+    "Hide when no notifications": "Verbergen als er geen meldingen zijn"
   },
   "Hide when no updates": {
     "Hide when no updates": "Verbergen zonder updates"
@@ -4577,6 +4757,9 @@
   "Highest": {
     "Highest": "Hoogst"
   },
+  "Highlight": {
+    "Highlight": "Lichtrand"
+  },
   "Highlight focused app": {
     "Highlight focused app": "App met focus markeren"
   },
@@ -4610,14 +4793,8 @@
   "Horizontal": {
     "Horizontal": "Horizontaal"
   },
-  "Horizontal (Shift + scroll)": {
-    "Horizontal (Shift + scroll)": ""
-  },
   "Horizontal offset": {
     "Horizontal offset": "Horizontale verschuiving"
-  },
-  "Host": {
-    "Host": "Host"
   },
   "Hostname": {
     "Hostname": "Hostnaam"
@@ -4650,7 +4827,7 @@
     "Hourly": "Per uur"
   },
   "Hours": {
-    "Hours": ""
+    "Hours": "Uren"
   },
   "Hover popouts": {
     "Hover popouts": "Uitklappanelen bij aanwijzen"
@@ -4665,10 +4842,13 @@
     "How long a new activity stays open before the island returns to its usual content": "Hoe lang een nieuwe activiteit open blijft voordat het eiland terugkeert naar de gebruikelijke inhoud"
   },
   "How long before a break the heads-up appears": {
-    "How long before a break the heads-up appears": ""
+    "How long before a break the heads-up appears": "Hoe lang voor een pauze de waarschuwing verschijnt"
   },
   "How long the title stays after a track change": {
     "How long the title stays after a track change": "Hoe lang de titel blijft staan na een nummerwissel"
+  },
+  "How much of the wallpaper's color backgrounds take, in the shell and themed apps": {
+    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": "Hoeveel achtergronden van de achtergrondafbeeldingskleur overnemen, in de shell en in apps met thema"
   },
   "Hue": {
     "Hue": "Tint"
@@ -4695,8 +4875,8 @@
     "Hyprland config include missing": "Hyprland config-'include' ontbreekt"
   },
   "Hyprland scrolling layout direction": {
-    "Down": "",
-    "Up": ""
+    "Down": "Omlaag",
+    "Up": "Omhoog"
   },
   "Hyprland website": {
     "Hyprland website": "Hyprland-website"
@@ -4726,7 +4906,7 @@
     "IP address or hostname": "IP-adres of hostnaam"
   },
   "IP method: share this connection with other computers": {
-    "Shared": ""
+    "Shared": "Gedeeld"
   },
   "IP sharing setup failed. Check that %1 is installed.": {
     "IP sharing setup failed. Check that %1 is installed.": "Instellen van IP-delen is mislukt. Controleer of %1 geïnstalleerd is."
@@ -4839,9 +5019,6 @@
   "Import VPN": {
     "Import VPN": "VPN importeren"
   },
-  "In use": {
-    "In use": "In gebruik"
-  },
   "Inactive display color": {
     "Inactive display color": "Kleur inactief scherm"
   },
@@ -4850,6 +5027,9 @@
   },
   "Include Flatpak updates": {
     "Include Flatpak updates": "Flatpak-updates opnemen"
+  },
+  "Include Homebrew updates": {
+    "Include Homebrew updates": "Homebrew-updates meenemen"
   },
   "Include cursor": {
     "Include cursor": "Cursor meenemen"
@@ -4868,6 +5048,9 @@
   },
   "Includes the mouse pointer": {
     "Includes the mouse pointer": "Inclusief de muisaanwijzer"
+  },
+  "Incoming traffic": {
+    "Incoming traffic": "Inkomend verkeer"
   },
   "Incompatible plugins loaded": {
     "Incompatible plugins loaded": "Incompatibele plug-ins geladen"
@@ -4905,8 +5088,8 @@
   "Inherit": {
     "Inherit": "Overnemen"
   },
-  "Inherit Global (Default)": {
-    "Inherit Global (Default)": "Globaal overnemen (Standaard)"
+  "Inherit Global": {
+    "Inherit Global": "Globale instelling overnemen"
   },
   "Inhibitable": {
     "Inhibitable": "Onderdrukbaar"
@@ -4959,20 +5142,29 @@
   "Input method": {
     "Input method": "Invoermethode"
   },
+  "Input method settings": {
+    "Input method settings": "Instellingen voor invoermethode"
+  },
+  "Insert %1 (%2)": {
+    "Insert %1 (%2)": "%1 invoegen (%2)"
+  },
   "Insert your security key...": {
     "Insert your security key...": "Plaats uw beveiligingssleutel..."
   },
   "Inset padding": {
     "Inset padding": "Binnenmarge"
   },
-  "Inset the Notepad from screen edges using the compositor's configured gaps": {
-    "Inset the Notepad from screen edges using the compositor's configured gaps": "Plaats het notitieblok vanaf de schermranden met behulp van de ingestelde tussenruimtes van de compositor"
-  },
   "Install": {
     "Install": "Installeren"
   },
+  "Install DMS on Linux Mint and AerynOS with the Dux installer.": {
+    "Install DMS on Linux Mint and AerynOS with the Dux installer.": "Installeer DMS op Linux Mint en AerynOS met het Dux-installatieprogramma."
+  },
   "Install Plugin": {
     "Install Plugin": "Plug-in installeren"
+  },
+  "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": {
+    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": "Installeer en bekijk cursorthema's, zie lettertypen terwijl je ze kiest en geef KDE-apps buiten Plasma een thema."
   },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "Installeer kleurthema's uit het DMS-themaregister"
@@ -5028,8 +5220,14 @@
   "Installed: %1": {
     "Installed: %1": "Geïnstalleerd: %1"
   },
+  "Installed: %1. Turn it on in %2 under Settings, Plugins.": {
+    "Installed: %1. Turn it on in %2 under Settings, Plugins.": "Geïnstalleerd: %1. Schakel het in %2 in onder Instellingen, Plug-ins."
+  },
   "Installing: %1": {
     "Installing: %1": "Installeren: %1"
+  },
+  "Installs into %1. Turn it on there under Settings, Plugins.": {
+    "Installs into %1. Turn it on there under Settings, Plugins.": "Wordt geïnstalleerd in %1. Schakel het daar in onder Instellingen, Plug-ins."
   },
   "Instrumental": {
     "Instrumental": "Instrumentaal"
@@ -5051,6 +5249,12 @@
   },
   "Interface style": {
     "Interface style": "Interfacestijl"
+  },
+  "Interfaces": {
+    "Interfaces": "Interfaces"
+  },
+  "Interfaces without their own zone will move to \"%1\".": {
+    "Interfaces without their own zone will move to \"%1\".": "Interfaces zonder eigen zone worden verplaatst naar \"%1\"."
   },
   "Interlock Open": {
     "Interlock Open": "Vergrendeling open"
@@ -5075,9 +5279,6 @@
   },
   "Invalid wallpaper layout": {
     "Invalid wallpaper layout": "Ongeldige achtergrondindeling"
-  },
-  "Inverse Surface": {
-    "Inverse Surface": "Omgekeerd oppervlak"
   },
   "Iridescence": {
     "Iridescence": "Iriserend effect"
@@ -5127,6 +5328,9 @@
   "Keep Changes": {
     "Keep Changes": "Wijzigingen behouden"
   },
+  "Keep Control Center open": {
+    "Keep Control Center open": "Bedieningscentrum open houden"
+  },
   "Keep My Edits": {
     "Keep My Edits": "Mijn bewerkingen behouden"
   },
@@ -5172,6 +5376,9 @@
   "Keybinds": {
     "Keybinds": "Sneltoetsen"
   },
+  "Keyboard backlight": {
+    "Keyboard backlight": "Toetsenbordverlichting"
+  },
   "Keyboard layout": {
     "Keyboard layout": "Toetsenbordindeling"
   },
@@ -5210,6 +5417,9 @@
   },
   "Label": {
     "Label": "Label"
+  },
+  "Label (optional)": {
+    "Label (optional)": "Label (optioneel)"
   },
   "Label overrides": {
     "Label overrides": "Labeloverschrijvingen"
@@ -5275,7 +5485,7 @@
     "Last used on this screen": "Laatst gebruikt op dit scherm"
   },
   "Last week": {
-    "Last week": ""
+    "Last week": "Vorige week"
   },
   "Latitude": {
     "Latitude": "Breedtegraad"
@@ -5405,9 +5615,6 @@
   },
   "Light mode starts": {
     "Light mode starts": "Lichte modus begint"
-  },
-  "Light mode theme": {
-    "Light mode theme": "Thema lichte modus"
   },
   "Lightest": {
     "Lightest": "Lichtste"
@@ -5569,13 +5776,13 @@
     "Long Text": "Lange tekst"
   },
   "Long break": {
-    "Long break": ""
+    "Long break": "Lange pauze"
   },
   "Long break duration": {
-    "Long break duration": ""
+    "Long break duration": "Duur lange pauze"
   },
   "Long break in %1": {
-    "Long break in %1": ""
+    "Long break in %1": "Lange pauze over %1"
   },
   "Long press": {
     "Long press": "Lang indrukken"
@@ -5597,6 +5804,9 @@
   },
   "Low Priority": {
     "Low Priority": "Lage prioriteit"
+  },
+  "Low and charging": {
+    "Low and charging": "Laag en opladen"
   },
   "Low notification": {
     "Low notification": "Melding bij laag niveau"
@@ -5661,11 +5871,8 @@
   "Manage all connections": {
     "Manage all connections": "Alle verbindingen beheren"
   },
-  "Manage profiles": {
-    "Manage profiles": "Profielen beheren"
-  },
-  "Manage themes": {
-    "Manage themes": "Thema's beheren"
+  "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": {
+    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": "Beheer al je NetworkManager-verbindingen vanuit Instellingen, inclusief bedrijfsnetwerken en VPN's."
   },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "Beheerd door Frame in Verbonden Modus"
@@ -5702,6 +5909,12 @@
   },
   "Manual show/hide": {
     "Manual show/hide": "Handmatig tonen/verbergen"
+  },
+  "Map to focused window": {
+    "Map to focused window": "Toewijzen aan venster met focus"
+  },
+  "Map to output": {
+    "Map to output": "Toewijzen aan beeldscherm"
   },
   "Map window class names to icon names for proper icon display": {
     "Map window class names to icon names for proper icon display": "Koppel vensterklassennamen aan pictogramnamen voor correcte weergave"
@@ -5754,8 +5967,14 @@
   "Match Criteria": {
     "Match Criteria": "Overeenkomstcriteria"
   },
+  "Match app, folder, and file icons to your Material colors.": {
+    "Match app, folder, and file icons to your Material colors.": "Stem app-, map- en bestandspictogrammen af op je Material-kleuren."
+  },
+  "Match compositor screen-edge gaps": {
+    "Match compositor screen-edge gaps": "Schermrandtussenruimte van compositor overnemen"
+  },
   "Match folder colors to theme": {
-    "Match folder colors to theme": ""
+    "Match folder colors to theme": "Mapkleuren aanpassen aan thema"
   },
   "Match type": {
     "Match type": "Type overeenkomst"
@@ -5774,12 +5993,6 @@
   },
   "Material colors generated from wallpaper": {
     "Material colors generated from wallpaper": "Material-kleuren gegenereerd van achtergrond"
-  },
-  "Material palette": {
-    "Material palette": "Material-palet"
-  },
-  "Matugen Missing": {
-    "Matugen Missing": "Matugen ontbreekt"
   },
   "Matugen palette": {
     "Matugen palette": "Matugen-palet"
@@ -5839,10 +6052,13 @@
     "Maximized and fullscreen": "Gemaximaliseerd en schermvullend"
   },
   "Maximum": {
-    "Maximum": ""
+    "Maximum": "Maximaal"
   },
   "Maximum entries": {
     "Maximum entries": "Maximaal aantal items"
+  },
+  "Maximum entries reached": {
+    "Maximum entries reached": "Maximumaantal items bereikt"
   },
   "Maximum entry size": {
     "Maximum entry size": "Maximale itemgrootte"
@@ -5897,12 +6113,6 @@
   },
   "Memory controller": {
     "Memory controller": "Geheugencontroller"
-  },
-  "Memory usage": {
-    "Memory usage": "Geheugengebruik"
-  },
-  "Memory usage indicator": {
-    "Memory usage indicator": "Indicator geheugengebruik"
   },
   "Message Content": {
     "Message Content": "Berichtinhoud"
@@ -5967,11 +6177,14 @@
   "Minimal palette built around a single hue.": {
     "Minimal palette built around a single hue.": "Minimalistisch palet gebaseerd op één enkele tint."
   },
+  "Minimum size": {
+    "Minimum size": "Minimale grootte"
+  },
   "Minimum workspaces": {
     "Minimum workspaces": "Minimaal aantal werkruimtes"
   },
   "Minutes": {
-    "Minutes": ""
+    "Minutes": "Minuten"
   },
   "Mirror display": {
     "Mirror display": "Scherm spiegelen"
@@ -6017,6 +6230,9 @@
   },
   "Monitoring off": {
     "Monitoring off": "Monitoring uit"
+  },
+  "Monitors only": {
+    "Monitors only": "Alleen beeldschermen"
   },
   "Mono Audio": {
     "Mono Audio": "Mono-audio"
@@ -6073,7 +6289,7 @@
     "Most Vivid": "Meest levendig"
   },
   "Most common": {
-    "Most common": ""
+    "Most common": "Meest voorkomend"
   },
   "Most used apps": {
     "Most used apps": "Meest gebruikte apps"
@@ -6085,7 +6301,7 @@
     "Motion blur": "Bewegingsonscherpte"
   },
   "Motion, density, scrollbars": {
-    "Motion, density, scrollbars": ""
+    "Motion, density, scrollbars": "Beweging, dichtheid, schuifbalken"
   },
   "Mount": {
     "Mount": "Koppelpunt"
@@ -6102,17 +6318,32 @@
   "Mouse behavior": {
     "Mouse behavior": "Muisgedrag"
   },
+  "Move an interface here": {
+    "Move an interface here": "Een interface hierheen verplaatsen"
+  },
+  "Move down": {
+    "Move down": "Omlaag verplaatsen"
+  },
+  "Move here": {
+    "Move here": "Hierheen verplaatsen"
+  },
   "Move notification popups below an open bar popout instead of covering it": {
     "Move notification popups below an open bar popout instead of covering it": "Meldingspop-ups onder een geopende balkpop-out plaatsen in plaats van deze te bedekken"
   },
   "Move out of scratchpad": {
     "Move out of scratchpad": "Uit scratchpad halen"
   },
+  "Move to another zone": {
+    "Move to another zone": "Naar andere zone verplaatsen"
+  },
   "Move to scratchpad": {
     "Move to scratchpad": "Naar scratchpad verplaatsen"
   },
   "Move to scratchpad: %1": {
     "Move to scratchpad: %1": "Naar scratchpad verplaatsen: %1"
+  },
+  "Move up": {
+    "Move up": "Omhoog verplaatsen"
   },
   "Move workspace to this display": {
     "Move workspace to this display": "Werkblad naar dit beeldscherm verplaatsen"
@@ -6126,6 +6357,9 @@
   "Moves focus along with the column": {
     "Moves focus along with the column": "Verplaatst de focus mee met de kolom"
   },
+  "Moves focus along with the window": {
+    "Moves focus along with the window": "Verplaatst de focus mee met het venster"
+  },
   "Moving to Paused": {
     "Moving to Paused": "Overschakelen naar gepauzeerd"
   },
@@ -6134,6 +6368,9 @@
   },
   "Multimedia": {
     "Multimedia": "Multimedia"
+  },
+  "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": {
+    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": "Meerdere pagina's, verbeterde editor, nieuwe tegels voor vliegtuigmodus en schermafdrukken."
   },
   "Multiplexers": {
     "Multiplexers": "Multiplexers"
@@ -6204,9 +6441,6 @@
   "Needs Plugin activities on and the workspace source shown": {
     "Needs Plugin activities on and the workspace source shown": "Vereist dat pluginactiviteiten aan staan en de werkbladbron wordt getoond"
   },
-  "Nested chip": {
-    "Nested chip": "Geneste chip"
-  },
   "Network": {
     "Network": "Netwerk"
   },
@@ -6215,12 +6449,6 @@
   },
   "Network Name (SSID)": {
     "Network Name (SSID)": "Netwerknaam (SSID)"
-  },
-  "Network download and upload speed display": {
-    "Network download and upload speed display": "Weergave van download- en uploadsnelheid"
-  },
-  "Network speed monitor": {
-    "Network speed monitor": "Netwerksnelheidsmonitor"
   },
   "Neutral": {
     "Neutral": "Neutraal"
@@ -6249,6 +6477,9 @@
   "New York, NY": {
     "New York, NY": "New York, NY"
   },
+  "New distributions": {
+    "New distributions": "Nieuwe distributies"
+  },
   "New event": {
     "New event": "Nieuwe afspraak"
   },
@@ -6275,6 +6506,9 @@
   },
   "Next": {
     "Next": "Volgende"
+  },
+  "Next Problem": {
+    "Next Problem": "Volgend probleem"
   },
   "Next Transition": {
     "Next Transition": "Volgende overgang"
@@ -6329,9 +6563,6 @@
   },
   "No DMS shortcuts configured": {
     "No DMS shortcuts configured": "Geen DMS-sneltoetsen geconfigureerd"
-  },
-  "No GPU detected": {
-    "No GPU detected": "Geen GPU gedetecteerd"
   },
   "No History": {
     "No History": "Geen geschiedenis"
@@ -6411,6 +6642,12 @@
   "No codecs found": {
     "No codecs found": "Geen codecs gevonden"
   },
+  "No colors found": {
+    "No colors found": "Geen kleuren gevonden"
+  },
+  "No config open": {
+    "No config open": "Geen configuratie geopend"
+  },
   "No configurable settings": {
     "No configurable settings": "Geen configureerbare instellingen"
   },
@@ -6446,6 +6683,9 @@
   },
   "No errors": {
     "No errors": "Geen fouten"
+  },
+  "No events": {
+    "No events": "Geen afspraken"
   },
   "No excluded apps configured": {
     "No excluded apps configured": "Geen uitgesloten apps geconfigureerd"
@@ -6492,6 +6732,9 @@
   "No input devices found": {
     "No input devices found": "Geen invoerapparaten gevonden"
   },
+  "No interfaces use this zone": {
+    "No interfaces use this zone": "Geen interfaces gebruiken deze zone"
+  },
   "No items added yet": {
     "No items added yet": "Nog geen items toegevoegd"
   },
@@ -6506,9 +6749,6 @@
   },
   "No match criteria": {
     "No match criteria": "Geen overeenkomstcriteria"
-  },
-  "No matches": {
-    "No matches": "Geen overeenkomsten"
   },
   "No matching devices": {
     "No matching devices": "Geen overeenkomende apparaten"
@@ -6558,6 +6798,9 @@
   "No printers configured": {
     "No printers configured": "Geen printers geconfigureerd"
   },
+  "No problems to show": {
+    "No problems to show": "Geen problemen om te tonen"
+  },
   "No profile": {
     "No profile": "Geen profiel"
   },
@@ -6577,10 +6820,13 @@
     "No results found": "Geen resultaten gevonden"
   },
   "No room left on the dashboard": {
-    "No room left on the dashboard": ""
+    "No room left on the dashboard": "Geen ruimte meer op het dashboard"
   },
   "No round": {
     "No round": "Niet afronden"
+  },
+  "No rules": {
+    "No rules": "Geen regels"
   },
   "No saved clipboard entries": {
     "No saved clipboard entries": "Geen opgeslagen klemborditems"
@@ -6614,6 +6860,9 @@
   },
   "No themes installed. Browse themes to install from the registry.": {
     "No themes installed. Browse themes to install from the registry.": "Geen thema's geïnstalleerd. Blader door thema's om te installeren uit het register."
+  },
+  "No tooltip time zones": {
+    "No tooltip time zones": "Geen tijdzones in tooltip"
   },
   "No trigger": {
     "No trigger": "Geen trigger"
@@ -6832,7 +7081,10 @@
     "Off matches the bar's opacity": "Uit volgt de doorzichtigheid van de balk"
   },
   "Off switches show an X, on switches keep their check": {
-    "Off switches show an X, on switches keep their check": ""
+    "Off switches show an X, on switches keep their check": "Uitgeschakelde schakelaars tonen een X, ingeschakelde houden hun vinkje"
+  },
+  "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": {
+    "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": "Biedt dit beeldscherm aan VR-apps aan in plaats van het als bureaubladscherm te gebruiken. Alleen nodig als de headset niet automatisch wordt gedetecteerd."
   },
   "Office": {
     "Office": "Kantoor"
@@ -6851,6 +7103,9 @@
   },
   "On": {
     "On": "Aan"
+  },
+  "On Surface": {
+    "On Surface": "Op oppervlak"
   },
   "On activation": {
     "On activation": "Bij activering"
@@ -6882,6 +7137,9 @@
   "Once a week": {
     "Once a week": "Eens per week"
   },
+  "One tone": {
+    "One tone": "Eén tint"
+  },
   "Ongoing activities kept as small icons beside the island content. 0 hides them": {
     "Ongoing activities kept as small icons beside the island content. 0 hides them": "Lopende activiteiten die als kleine pictogrammen naast de inhoud van het eiland blijven staan. 0 verbergt ze"
   },
@@ -6906,6 +7164,12 @@
   "Only themes in your own icon folder can be removed": {
     "Only themes in your own icon folder can be removed": "Alleen thema's in je eigen pictogrammenmap kunnen worden verwijderd"
   },
+  "Only when low": {
+    "Only when low": "Alleen indien laag"
+  },
+  "Only with empty search": {
+    "Only with empty search": "Alleen bij lege zoekopdracht"
+  },
   "Opacity": {
     "Opacity": "Dekking"
   },
@@ -6929,6 +7193,12 @@
   },
   "Open a new note": {
     "Open a new note": "Een nieuwe notitie openen"
+  },
+  "Open a niri, Hyprland or Mango config to check it.": {
+    "Open a niri, Hyprland or Mango config to check it.": "Open een configuratie van niri, Hyprland of Mango om deze te controleren."
+  },
+  "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": {
+    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": "Open een configuratie van niri, Hyprland of Mango. Deze wordt gecontroleerd wanneer je haar opent en telkens wanneer je opslaat."
   },
   "Open and close": {
     "Open and close": "Openen en sluiten"
@@ -6963,8 +7233,8 @@
   "Open network": {
     "Open network": "Open netwerk"
   },
-  "Open search bar to find text": {
-    "Open search bar to find text": "Zoekbalk openen om tekst te vinden"
+  "Open the Dux Forge panel when a save finds problems, instead of a notification": {
+    "Open the Dux Forge panel when a save finds problems, instead of a notification": "Het Dux Forge-paneel openen als er bij het opslaan problemen worden gevonden, in plaats van een melding te tonen"
   },
   "Open widgets": {
     "Open widgets": "Widgets openen"
@@ -7047,6 +7317,12 @@
   "Other displays show a solid color for OLED burn-in protection": {
     "Other displays show a solid color for OLED burn-in protection": "Andere schermen tonen een effen kleur ter bescherming tegen OLED-inbranden"
   },
+  "Other displays show blurred wallpaper with a solid color fallback": {
+    "Other displays show blurred wallpaper with a solid color fallback": "Andere beeldschermen tonen een vervaagde achtergrond, met een effen kleur als terugvaloptie"
+  },
+  "Other workspaces": {
+    "Other workspaces": "Andere werkbladen"
+  },
   "Out-of-memory score": {
     "Out-of-memory score": "Out-of-memory-score"
   },
@@ -7055,6 +7331,9 @@
   },
   "Outer gaps": {
     "Outer gaps": "Buitenste tussenruimtes"
+  },
+  "Outgoing traffic": {
+    "Outgoing traffic": "Uitgaand verkeer"
   },
   "Outline": {
     "Outline": "Omtrek"
@@ -7111,7 +7390,7 @@
     "Overlay": "Overlay"
   },
   "Overlay placement passes empty strip input through to windows": {
-    "Overlay placement passes empty strip input through to windows": ""
+    "Overlay placement passes empty strip input through to windows": "Bij overlayplaatsing gaat invoer op de lege strook door naar vensters"
   },
   "Overridden by config": {
     "Overridden by config": "Overschreven door config"
@@ -7119,11 +7398,14 @@
   "Override": {
     "Override": "Overschrijven"
   },
+  "Override Font Family": {
+    "Override Font Family": "Lettertypefamilie overschrijven"
+  },
   "Override border size": {
     "Override border size": "Randgrootte overschrijven"
   },
-  "Override floating window transparency for Notepad": {
-    "Override floating window transparency for Notepad": "Transparantie van zwevende vensters overschrijven voor Kladblok"
+  "Override global window opacity": {
+    "Override global window opacity": "Globale vensterdekking overschrijven"
   },
   "Override window radius": {
     "Override window radius": "Vensterradius overschrijven"
@@ -7209,9 +7491,6 @@
   "Palette name": {
     "Palette name": "Paletnaam"
   },
-  "Palette style": {
-    "Palette style": "Paletstijl"
-  },
   "Panel height (rows)": {
     "Panel height (rows)": "Paneelhoogte (rijen)"
   },
@@ -7285,7 +7564,7 @@
     "Pause checks on battery": "Controles pauzeren op accu"
   },
   "Pause media during breaks": {
-    "Pause media during breaks": ""
+    "Pause media during breaks": "Media pauzeren tijdens pauzes"
   },
   "Pause night mode while a fullscreen window has focus": {
     "Pause night mode while a fullscreen window has focus": "Nachtmodus pauzeren zolang een schermvullend venster focus heeft"
@@ -7300,7 +7579,7 @@
     "Paused": "Gepauzeerd"
   },
   "Pauses playing media when a break starts and resumes it after": {
-    "Pauses playing media when a break starts and resumes it after": ""
+    "Pauses playing media when a break starts and resumes it after": "Pauzeert afspelende media wanneer een pauze begint en hervat ze daarna"
   },
   "Peak": {
     "Peak": "Piek"
@@ -7321,7 +7600,7 @@
     "Pending Discharge": "Wachten op ontladen"
   },
   "Pentagon": {
-    "Pentagon": ""
+    "Pentagon": "Vijfhoek"
   },
   "Per display": {
     "Per display": "Per beeldscherm"
@@ -7362,11 +7641,14 @@
   "Pick Color": {
     "Pick Color": "Kleur kiezen"
   },
+  "Pick Color from Screen": {
+    "Pick Color from Screen": "Kleur van scherm kiezen"
+  },
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "Kies een andere bestandsbeheerder in Instellingen → Dock → Prullenbak."
   },
-  "Pick an icon theme first": {
-    "Pick an icon theme first": "Kies eerst een pictogramthema"
+  "Pick from Screen": {
+    "Pick from Screen": "Van scherm kiezen"
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "Kies hoe lang meldingen moeten worden gepauzeerd"
@@ -7379,6 +7661,12 @@
   },
   "Pick of the week": {
     "Pick of the week": "Keuze van de week"
+  },
+  "Pick on map": {
+    "Pick on map": "Kiezen op kaart"
+  },
+  "Picking a color needs the dms command.": {
+    "Picking a color needs the dms command.": "Voor het kiezen van een kleur is de opdracht dms nodig."
   },
   "Pill": {
     "Pill": "Pil"
@@ -7456,7 +7744,7 @@
     "Playing audio": "Speelt audio af"
   },
   "Plays a sound when a break starts or ends": {
-    "Plays a sound when a break starts or ends": ""
+    "Plays a sound when a break starts or ends": "Speelt een geluid af wanneer een pauze begint of eindigt"
   },
   "Please wait...": {
     "Please wait...": "Even geduld..."
@@ -7509,6 +7797,9 @@
   "Plugins by %1": {
     "Plugins by %1": "Plug-ins van %1"
   },
+  "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": {
+    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": "Plug-ins kunnen nu timers, voortgang en meer in het eiland tonen. We zijn van plan dit in toekomstige uitgaven vaker te gebruiken."
+  },
   "Plugins shown in All mode without a trigger. Drag to reorder": {
     "Plugins shown in All mode without a trigger. Drag to reorder": "Plug-ins die zonder trigger in de modus Alles worden getoond. Sleep om de volgorde te wijzigen"
   },
@@ -7548,6 +7839,12 @@
   "Popups hide the message until expanded": {
     "Popups hide the message until expanded": "Pop-ups verbergen het bericht tot ze worden uitgeklapt"
   },
+  "Popups stay on your screen but are blacked out in screen shares and recordings": {
+    "Popups stay on your screen but are blacked out in screen shares and recordings": "Pop-ups blijven zichtbaar op je scherm, maar worden zwart weergegeven in schermdelingen en opnamen"
+  },
+  "Popups stay on your screen but are left out of screen shares and recordings": {
+    "Popups stay on your screen but are left out of screen shares and recordings": "Pop-ups blijven zichtbaar op je scherm, maar worden weggelaten uit schermdelingen en opnamen"
+  },
   "Popups, do not disturb, rules": {
     "Popups, do not disturb, rules": "Pop-ups, niet storen, regels"
   },
@@ -7556,6 +7853,9 @@
   },
   "Port Selection": {
     "Port Selection": "Poortselectie"
+  },
+  "Port or range": {
+    "Port or range": "Poort of bereik"
   },
   "Port switched": {
     "Port switched": "Poort gewisseld"
@@ -7585,10 +7885,10 @@
     "Possible override conflicts": "Mogelijke overschrijvingsconflicten"
   },
   "Postpones breaks while an app is fullscreen": {
-    "Postpones breaks while an app is fullscreen": ""
+    "Postpones breaks while an app is fullscreen": "Stelt pauzes uit zolang een app schermvullend is"
   },
   "Postpones breaks while the microphone is in use": {
-    "Postpones breaks while the microphone is in use": ""
+    "Postpones breaks while the microphone is in use": "Stelt pauzes uit zolang de microfoon in gebruik is"
   },
   "Power": {
     "Power": "Energie"
@@ -7623,9 +7923,6 @@
   "Power profile": {
     "Power profile": "Energieprofiel"
   },
-  "Power profile management available": {
-    "Power profile management available": "Energieprofielbeheer beschikbaar"
-  },
   "Power profiles": {
     "Power profiles": "Energieprofielen"
   },
@@ -7639,7 +7936,7 @@
     "Power-on time": "Inschakelduur"
   },
   "Pre-break warning": {
-    "Pre-break warning": ""
+    "Pre-break warning": "Waarschuwing voor pauze"
   },
   "Pre-release": {
     "Pre-release": "Pre-release"
@@ -7702,16 +7999,10 @@
     "Preview duration": "Voorbeeldduur"
   },
   "Preview fullscreen break": {
-    "Preview fullscreen break": ""
+    "Preview fullscreen break": "Voorbeeld schermvullende pauze"
   },
   "Preview pre-break warning": {
-    "Preview pre-break warning": ""
-  },
-  "Preview, install and remove cursor themes": {
-    "Preview, install and remove cursor themes": "Cursorthema's bekijken, installeren en verwijderen"
-  },
-  "Preview, install and remove icon themes": {
-    "Preview, install and remove icon themes": "Pictogramthema's bekijken, installeren en verwijderen"
+    "Preview pre-break warning": "Voorbeeld waarschuwing voor pauze"
   },
   "Preview: %1": {
     "Preview: %1": "Voorbeeld: %1"
@@ -7736,9 +8027,6 @@
   },
   "Primary": {
     "Primary": "Primair"
-  },
-  "Primary Container": {
-    "Primary Container": "Primaire container"
   },
   "Print Server Management": {
     "Print Server Management": "Printserverbeheer"
@@ -7843,7 +8131,7 @@
     "Profile on battery": "Profiel op accu"
   },
   "Profile picker": {
-    "Profile picker": ""
+    "Profile picker": "Profielkiezer"
   },
   "Profile saved: %1": {
     "Profile saved: %1": "Profiel opgeslagen: %1"
@@ -8038,7 +8326,7 @@
     "Red": "Rood"
   },
   "Redact": {
-    "Redact": ""
+    "Redact": "Afschermen"
   },
   "Redo": {
     "Redo": "Opnieuw"
@@ -8069,6 +8357,9 @@
   },
   "Regular": {
     "Regular": "Normaal"
+  },
+  "Reject": {
+    "Reject": "Weigeren"
   },
   "Reject jobs": {
     "Reject jobs": "Taken weigeren"
@@ -8144,6 +8435,9 @@
   },
   "Remove admin": {
     "Remove admin": "Beheerder ontnemen"
+  },
+  "Remove all autostart entries?": {
+    "Remove all autostart entries?": "Alle items voor automatisch starten verwijderen?"
   },
   "Remove all shortcuts": {
     "Remove all shortcuts": "Alle sneltoetsen verwijderen"
@@ -8232,6 +8526,9 @@
   "Replace": {
     "Replace": "Vervangen"
   },
+  "Replace All": {
+    "Replace All": "Alles vervangen"
+  },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "Vervang een weergegeven indelingslabel door aangepaste tekst, bijv. \"am-phonetic-alt\" → \"am\""
   },
@@ -8243,6 +8540,9 @@
   },
   "Replace settings of profile \"%1\"?": {
     "Replace settings of profile \"%1\"?": "Instellingen van profiel \"%1\" vervangen?"
+  },
+  "Replace with %1": {
+    "Replace with %1": "Vervangen door %1"
   },
   "Replacement": {
     "Replacement": "Vervanging"
@@ -8298,11 +8598,17 @@
   "Reset Size": {
     "Reset Size": "Grootte herstellen"
   },
+  "Reset a plugin's settings, or disable all plugins and restore them later.": {
+    "Reset a plugin's settings, or disable all plugins and restore them later.": "Stel de instellingen van een plug-in opnieuw in, of schakel alle plug-ins uit en herstel ze later."
+  },
+  "Reset all settings for %1 to their default values?": {
+    "Reset all settings for %1 to their default values?": "Alle instellingen van %1 terugzetten naar de standaardwaarden?"
+  },
   "Reset to %1": {
     "Reset to %1": "Herstellen naar %1"
   },
-  "Reset to default": {
-    "Reset to default": "Terugzetten naar standaard"
+  "Reset to when applied": {
+    "Reset to when applied": "Terugzetten naar moment van toepassen"
   },
   "Resident": {
     "Resident": "Resident"
@@ -8409,8 +8715,11 @@
   "Rounded": {
     "Rounded": "Afgerond"
   },
+  "Rounded fit": {
+    "Rounded fit": "Afgerond passend"
+  },
   "Rounded screen corners": {
-    "Rounded screen corners": ""
+    "Rounded screen corners": "Afgeronde schermhoeken"
   },
   "Rounded square": {
     "Rounded square": "Afgeronde vierkant"
@@ -8441,6 +8750,12 @@
   },
   "Rules (%1)": {
     "Rules (%1)": "Regels (%1)"
+  },
+  "Rules are locked": {
+    "Rules are locked": "Regels zijn vergrendeld"
+  },
+  "Rules are unlocked": {
+    "Rules are unlocked": "Regels zijn ontgrendeld"
   },
   "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": {
     "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": "Regels gevonden in je compositor-configuratie. Deze zijn hier alleen-lezen, gebruik 'Converteren naar DMS' om een bewerkbare kopie te maken."
@@ -8474,6 +8789,9 @@
   },
   "Run full sync": {
     "Run full sync": "Volledige synchronisatie uitvoeren"
+  },
+  "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": {
+    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": "De eigen configuratiecontrole van de compositor uitvoeren telkens wanneer een configuratie van niri, Hyprland of Mango wordt opgeslagen"
   },
   "Run user templates": {
     "Run user templates": "Gebruikerssjablonen uitvoeren"
@@ -8529,6 +8847,9 @@
   "Same as workspace change": {
     "Same as workspace change": "Zelfde als bij wisselen van werkblad"
   },
+  "Same keys as %1": {
+    "Same keys as %1": "Zelfde toetsen als %1"
+  },
   "Satellites": {
     "Satellites": "Satellieten"
   },
@@ -8553,11 +8874,17 @@
   "Save and paste": {
     "Save and paste": "Opslaan en plakken"
   },
+  "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": {
+    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": "Bewaar instellingenprofielen en wissel ertussen. Probeer een nieuwe rice uit en ga terug wanneer je wilt, of deel hem met anderen."
+  },
   "Save credentials": {
     "Save credentials": "Inloggegevens opslaan"
   },
   "Save location, format, capture behavior": {
     "Save location, format, capture behavior": "Opslaglocatie, formaat, vastleggedrag"
+  },
+  "Save opened files as you type": {
+    "Save opened files as you type": "Geopende bestanden opslaan terwijl je typt"
   },
   "Save password": {
     "Save password": "Wachtwoord opslaan"
@@ -8631,6 +8958,9 @@
   "Score": {
     "Score": "Score"
   },
+  "Screen / Pinned": {
+    "Screen / Pinned": "Scherm / Vastgemaakt"
+  },
   "Screen sharing": {
     "Screen sharing": "Schermdelen"
   },
@@ -8638,7 +8968,7 @@
     "Screen time": "Schermtijd"
   },
   "Screen time & limits": {
-    "Screen time & limits": ""
+    "Screen time & limits": "Schermtijd en limieten"
   },
   "Screen time and app limits": {
     "Screen time and app limits": "Schermtijd en app-limieten"
@@ -8665,10 +8995,10 @@
     "Scroll capture interval": "Interval voor scrollopname"
   },
   "Scroll in the empty space next to the island and satellite widgets": {
-    "Scroll in the empty space next to the island and satellite widgets": ""
+    "Scroll in the empty space next to the island and satellite widgets": "Scrollen in de lege ruimte naast de eiland- en satellietwidgets"
   },
   "Scroll in the gap between the bar and the display edge": {
-    "Scroll in the gap between the bar and the display edge": ""
+    "Scroll in the gap between the bar and the display edge": "Scrollen in de ruimte tussen de balk en de schermrand"
   },
   "Scroll lyrics": {
     "Scroll lyrics": "Songtekst laten scrollen"
@@ -8677,7 +9007,7 @@
     "Scroll method": "Scrollmethode"
   },
   "Scroll on empty strip": {
-    "Scroll on empty strip": ""
+    "Scroll on empty strip": "Scrollen op lege strook"
   },
   "Scroll shadows": {
     "Scroll shadows": "Scrollschaduwen"
@@ -8705,6 +9035,9 @@
   },
   "Search applications...": {
     "Search applications...": "Applicaties zoeken..."
+  },
+  "Search city or time zone...": {
+    "Search city or time zone...": "Stad of tijdzone zoeken..."
   },
   "Search devices...": {
     "Search devices...": "Apparaten zoeken..."
@@ -8736,14 +9069,17 @@
   "Search widgets...": {
     "Search widgets...": "Widgets zoeken..."
   },
+  "Search window rules...": {
+    "Search window rules...": "Vensterregels zoeken..."
+  },
   "Second factor (AND)": {
     "Second factor (AND)": "Tweede factor (EN)"
   },
   "Secondary": {
     "Secondary": "Secundair"
   },
-  "Secondary Container": {
-    "Secondary Container": "Secundaire container"
+  "Secondary time zone": {
+    "Secondary time zone": "Tweede tijdzone"
   },
   "Section dividers": {
     "Section dividers": "Sectiescheidingslijnen"
@@ -8853,6 +9189,9 @@
   "Selected image file not found.": {
     "Selected image file not found.": "Geselecteerd afbeeldingsbestand niet gevonden."
   },
+  "Semi-transparent fullscreen windows show what is behind them": {
+    "Semi-transparent fullscreen windows show what is behind them": "Halfdoorzichtige vensters op volledig scherm tonen wat erachter ligt"
+  },
   "Sends the playing artist and album name to Apple": {
     "Sends the playing artist and album name to Apple": "Stuurt de naam van de spelende artiest en het album naar Apple"
   },
@@ -8877,6 +9216,9 @@
   "Separate light and dark": {
     "Separate light and dark": "Licht en donker afzonderlijk"
   },
+  "Separate network": {
+    "Separate network": "Apart netwerk"
+  },
   "Separate per display": {
     "Separate per display": "Afzonderlijk per scherm"
   },
@@ -8898,6 +9240,9 @@
   "Service": {
     "Service": "Dienst"
   },
+  "Service or port, action and source": {
+    "Service or port, action and source": "Dienst of poort, actie en bron"
+  },
   "Session": {
     "Session": "Sessie"
   },
@@ -8906,6 +9251,9 @@
   },
   "Session switching requires loginctl/elogind": {
     "Session switching requires loginctl/elogind": "Wisselen van sessie vereist loginctl/elogind"
+  },
+  "Set as default": {
+    "Set as default": "Als standaard instellen"
   },
   "Set by activity": {
     "Set by activity": "Ingesteld door activiteit"
@@ -8928,14 +9276,14 @@
   "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": {
     "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": "Stel een van deze omgevingsvariabelen in en herstart daarna de shell:\n%1\n\nAlleen voor %2 moet %3 geïnstalleerd zijn."
   },
-  "Set under Theme & colors, Derived color": {
-    "Set under Theme & colors, Derived color": "Ingesteld onder Thema & kleuren, Afgeleide kleur"
-  },
   "Set up": {
     "Set up": "Instellen"
   },
   "Set up a Wi-Fi hotspot for sharing this connection.": {
     "Set up a Wi-Fi hotspot for sharing this connection.": "Stel een wifi-hotspot in om deze verbinding te delen."
+  },
+  "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": {
+    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": "Stelt de themakleur in Chrome, Chromium, Brave, Edge en Helium in via een systeembeleid. Vereist beheerdersrechten en vergrendelt de eigen kleurkiezer van de browser"
   },
   "Setting": {
     "Setting": "Instelling"
@@ -8958,8 +9306,11 @@
   "Setup": {
     "Setup": "Instellen"
   },
-  "Shaded icons": {
-    "Shaded icons": "Gearceerde pictogrammen"
+  "Shaded": {
+    "Shaded": "Verloop"
+  },
+  "Shaded + highlight": {
+    "Shaded + highlight": "Verloop + lichtrand"
   },
   "Shadow": {
     "Shadow": "Schaduw"
@@ -9010,19 +9361,22 @@
     "Short": "Kort"
   },
   "Short break": {
-    "Short break": ""
+    "Short break": "Korte pauze"
   },
   "Short break duration": {
-    "Short break duration": ""
+    "Short break duration": "Duur korte pauze"
   },
   "Short break in %1": {
-    "Short break in %1": ""
+    "Short break in %1": "Korte pauze over %1"
   },
   "Short break interval": {
-    "Short break interval": ""
+    "Short break interval": "Interval korte pauze"
   },
   "Short breaks before long break": {
-    "Short breaks before long break": ""
+    "Short breaks before long break": "Korte pauzes vóór lange pauze"
+  },
+  "Short name": {
+    "Short name": "Korte naam"
   },
   "Shortcut": {
     "Shortcut": "Sneltoets"
@@ -9057,6 +9411,9 @@
   "Show \"config reloaded\" toast": {
     "Show \"config reloaded\" toast": "Toastmelding \"configuratie herladen\" tonen"
   },
+  "Show %1": {
+    "Show %1": "%1 tonen"
+  },
   "Show AM/PM": {
     "Show AM/PM": "AM/PM tonen"
   },
@@ -9066,14 +9423,26 @@
   "Show Line Numbers": {
     "Show Line Numbers": "Regelnummers tonen"
   },
+  "Show Problems": {
+    "Show Problems": "Problemen tonen"
+  },
   "Show QR Code": {
     "Show QR Code": "QR-code tonen"
   },
   "Show Saved Items": {
     "Show Saved Items": "Toon opgeslagen items"
   },
+  "Show a second time zone beside the clock, or more time zones on hover.": {
+    "Show a second time zone beside the clock, or more time zones on hover.": "Toon een tweede tijdzone naast de klok, of meer tijdzones bij aanwijzen met de muis."
+  },
+  "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
+    "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": "Toon extra tijdzones wanneer je de muisaanwijzer op de klok plaatst, bijv. \"UTC\" of \"Asia/Tokyo\""
+  },
   "Show all tags": {
     "Show all tags": "Alle tags tonen"
+  },
+  "Show all zones": {
+    "Show all zones": "Alle zones tonen"
   },
   "Show an icon and title in the island; keep the original notification in the notification center": {
     "Show an icon and title in the island; keep the original notification in the notification center": "Toon een pictogram en titel in het eiland; bewaar de oorspronkelijke melding in het meldingencentrum"
@@ -9092,6 +9461,9 @@
   },
   "Show badge": {
     "Show badge": "Badge tonen"
+  },
+  "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": {
+    "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": "Toon een vervaagde achtergrondafbeelding in plaats van een effen achtergrond. Schakel dit uit om OLED-schermen tegen inbranden te beschermen."
   },
   "Show charge rate": {
     "Show charge rate": "Laadvermogen tonen"
@@ -9144,9 +9516,6 @@
   "Show icon": {
     "Show icon": "Pictogram tonen"
   },
-  "Show in GB": {
-    "Show in GB": "Toon in GB"
-  },
   "Show in bar": {
     "Show in bar": "Tonen in balk"
   },
@@ -9171,6 +9540,9 @@
   "Show mount path": {
     "Show mount path": "Mountpad tonen"
   },
+  "Show name": {
+    "Show name": "Naam tonen"
+  },
   "Show notification": {
     "Show notification": "Melding tonen"
   },
@@ -9190,7 +9562,7 @@
     "Show on overview only": "Alleen tonen in overzicht"
   },
   "Show on/off indicators": {
-    "Show on/off indicators": ""
+    "Show on/off indicators": "Aan/uit-indicatoren tonen"
   },
   "Show package source badges": {
     "Show package source badges": "Badges voor pakketbron tonen"
@@ -9234,9 +9606,6 @@
   "Show suspend": {
     "Show suspend": "Slaapstand tonen"
   },
-  "Show swap": {
-    "Show swap": "Swap tonen"
-  },
   "Show switch user": {
     "Show switch user": "Gebruiker wisselen tonen"
   },
@@ -9247,7 +9616,7 @@
     "Show the text being composed inside the app instead of the candidate window": "Toon de tekst die wordt samengesteld in de app in plaats van in het kandidatenvenster"
   },
   "Show time zone": {
-    "Show time zone": ""
+    "Show time zone": "Tijdzone tonen"
   },
   "Show upgrade in a window": {
     "Show upgrade in a window": "Upgrade in een venster tonen"
@@ -9276,9 +9645,6 @@
   "Shown only while the microphone, camera or screen sharing is in use": {
     "Shown only while the microphone, camera or screen sharing is in use": "Alleen getoond terwijl de microfoon, camera of scherm delen in gebruik is"
   },
-  "Shown while no image or color is set": {
-    "Shown while no image or color is set": "Getoond zolang er geen afbeelding of kleur is ingesteld"
-  },
   "Shows all running applications with focus indication": {
     "Shows all running applications with focus indication": "Toont alle actieve applicaties met focusindicatie"
   },
@@ -9287,6 +9653,12 @@
   },
   "Shows only windows from the dock's own display": {
     "Shows only windows from the dock's own display": "Toont alleen vensters van het eigen scherm van het dock"
+  },
+  "Shows the Skip button on break reminders": {
+    "Shows the Skip button on break reminders": "Toont de knop Overslaan bij pauzeherinneringen"
+  },
+  "Shows the Snooze button on break reminders": {
+    "Shows the Snooze button on break reminders": "Toont de knop Sluimeren bij pauzeherinneringen"
   },
   "Shows the dashboard tab bar instead of the sheet handle": {
     "Shows the dashboard tab bar instead of the sheet handle": "Toont de tabbladbalk van het dashboard in plaats van de greep van het blad"
@@ -9305,6 +9677,9 @@
   },
   "Shutdown": {
     "Shutdown": "Afsluiten"
+  },
+  "Sidebar background": {
+    "Sidebar background": "Achtergrond van zijbalk"
   },
   "Signal": {
     "Signal": "Signaal"
@@ -9340,7 +9715,7 @@
     "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": "Sla het greeter-wachtwoord na het opstarten over totdat je uitlogt. Het ontgrendelen van het vergrendelscherm blijft ongewijzigd. Wordt van kracht bij de volgende herstart na synchronisatie."
   },
   "Skipped": {
-    "Skipped": ""
+    "Skipped": "Overgeslagen"
   },
   "Slanted": {
     "Slanted": "Schuin"
@@ -9373,10 +9748,10 @@
     "Smart split": "Slimme splitsing"
   },
   "Smart suppression": {
-    "Smart suppression": ""
+    "Smart suppression": "Slim onderdrukken"
   },
   "Smart suppression, sound and media": {
-    "Smart suppression, sound and media": ""
+    "Smart suppression, sound and media": "Slim onderdrukken, geluid en media"
   },
   "Smartcard Authentication": {
     "Smartcard Authentication": "Smartcard-authenticatie"
@@ -9391,10 +9766,10 @@
     "Snap": "Vastklikken"
   },
   "Snooze": {
-    "Snooze": ""
+    "Snooze": "Uitstellen"
   },
   "Snoozed": {
-    "Snoozed": ""
+    "Snoozed": "Uitgesteld"
   },
   "Snow": {
     "Snow": "Sneeuw"
@@ -9439,13 +9814,16 @@
     "Sound & media": "Geluid & media"
   },
   "Sound alerts": {
-    "Sound alerts": ""
+    "Sound alerts": "Geluidsmeldingen"
   },
   "Sound theme": {
     "Sound theme": "Geluidsthema"
   },
   "Sounds": {
     "Sounds": "Geluiden"
+  },
+  "Source (optional)": {
+    "Source (optional)": "Bron (optioneel)"
   },
   "Source color": {
     "Source color": "Bronkleur"
@@ -9522,6 +9900,9 @@
   "Spring": {
     "Spring": "Vering"
   },
+  "Spring and ripple effects are disabled while Reduce motion is enabled.": {
+    "Spring and ripple effects are disabled while Reduce motion is enabled.": "Veer- en rimpeleffecten zijn uitgeschakeld zolang Beweging verminderen is ingeschakeld."
+  },
   "Spring damping": {
     "Spring damping": "Veringsdemping"
   },
@@ -9549,6 +9930,9 @@
   "Stacked": {
     "Stacked": "Gestapeld"
   },
+  "Stamp": {
+    "Stamp": "Stempel"
+  },
   "Standard": {
     "Standard": "Standaard"
   },
@@ -9570,6 +9954,9 @@
   "Started": {
     "Started": "Gestart"
   },
+  "Started by %1": {
+    "Started by %1": "Gestart door %1"
+  },
   "Starting hotspot...": {
     "Starting hotspot...": "Hotspot starten..."
   },
@@ -9578,6 +9965,9 @@
   },
   "Starting...": {
     "Starting...": "Starten..."
+  },
+  "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": {
+    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": "Start tot 3x sneller op dan 2.1 en gebruikt tot 40% minder geheugen en 35% minder GPU-geheugen."
   },
   "Startup Behavior": {
     "Startup Behavior": "Gedrag bij opstarten"
@@ -9589,10 +9979,13 @@
     "State": "Status"
   },
   "Statistics": {
-    "Statistics": ""
+    "Statistics": "Statistieken"
   },
   "Statistics & testing": {
-    "Statistics & testing": ""
+    "Statistics & testing": "Statistieken en testen"
+  },
+  "Status, zones and rules": {
+    "Status, zones and rules": "Status, zones en regels"
   },
   "Stay awake with the lid closed": {
     "Stay awake with the lid closed": "Wakker blijven met gesloten deksel"
@@ -9635,6 +10028,9 @@
   },
   "Storage": {
     "Storage": "Opslag"
+  },
+  "Strength": {
+    "Strength": "Sterkte"
   },
   "Stretch": {
     "Stretch": "Uitrekken"
@@ -9682,7 +10078,7 @@
     "Sun": "Zon"
   },
   "Sunny": {
-    "Sunny": ""
+    "Sunny": "Zonnig"
   },
   "Sunrise": {
     "Sunrise": "Zonsopgang"
@@ -9697,28 +10093,16 @@
     "Suppress duplicates": "Duplicaten onderdrukken"
   },
   "Suppress during meetings": {
-    "Suppress during meetings": ""
+    "Suppress during meetings": "Onderdrukken tijdens vergaderingen"
   },
   "Suppress events": {
     "Suppress events": "Gebeurtenissen onderdrukken"
   },
   "Suppress in fullscreen": {
-    "Suppress in fullscreen": ""
-  },
-  "Surface": {
-    "Surface": "Oppervlak"
+    "Suppress in fullscreen": "Onderdrukken bij volledig scherm"
   },
   "Surface Border Color": {
     "Surface Border Color": "Randkleur van oppervlak"
-  },
-  "Surface Container": {
-    "Surface Container": "Surface-container"
-  },
-  "Surface High": {
-    "Surface High": "Surface High"
-  },
-  "Surface Highest": {
-    "Surface Highest": "Surface Highest"
   },
   "Surface Text": {
     "Surface Text": "Surface-tekst"
@@ -9728,6 +10112,9 @@
   },
   "Surface opacity": {
     "Surface opacity": "Dekking oppervlak"
+  },
+  "Surface tint": {
+    "Surface tint": "Oppervlaktetint"
   },
   "Surfaces": {
     "Surfaces": "Oppervlakken"
@@ -9775,10 +10162,10 @@
     "Switches to power saver at the low battery threshold": "Schakelt over naar energiebesparing bij de drempel voor lage accu"
   },
   "Switches workspaces": {
-    "Switches workspaces": ""
+    "Switches workspaces": "Wisselt van werkblad"
   },
   "Switches workspaces (reversed)": {
-    "Switches workspaces (reversed)": ""
+    "Switches workspaces (reversed)": "Wisselt van werkblad (omgekeerd)"
   },
   "Switching to the current workspace returns to the previous one": {
     "Switching to the current workspace returns to the previous one": "Wisselen naar het huidige werkblad brengt je terug naar het vorige"
@@ -9954,11 +10341,8 @@
   "Tertiary": {
     "Tertiary": "Tertiair"
   },
-  "Tertiary Container": {
-    "Tertiary Container": "Tertiaire container"
-  },
   "Test alert sound": {
-    "Test alert sound": ""
+    "Test alert sound": "Meldingsgeluid testen"
   },
   "Test connection": {
     "Test connection": "Verbinding testen"
@@ -9970,7 +10354,7 @@
     "Test page sent to printer": "Testpagina verzonden naar printer"
   },
   "Testing & preview": {
-    "Testing & preview": ""
+    "Testing & preview": "Testen en voorbeeld"
   },
   "Testing...": {
     "Testing...": "Testen..."
@@ -9989,6 +10373,9 @@
   },
   "Text style": {
     "Text style": "Tekststijl"
+  },
+  "The %1 config is valid": {
+    "The %1 config is valid": "De %1-configuratie is geldig"
   },
   "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": {
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": "De omgevingsvariabele %1 is niet ingesteld of de socket is niet beschikbaar. Deze is vereist voor automatisch pluginbeheer."
@@ -10013,6 +10400,9 @@
   },
   "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": {
     "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": "Onderstaande instellingen wijzigen je GTK- en Qt-instellingen. Wil je je huidige configuratie bewaren, maak er dan een back-up van (%1 en %2)."
+  },
+  "The check failed with exit code %1.": {
+    "The check failed with exit code %1.": "De controle is mislukt met afsluitcode %1."
   },
   "The click that focuses a window does not reach the app": {
     "The click that focuses a window does not reach the app": "De klik die een venster focus geeft, bereikt de app niet"
@@ -10040,6 +10430,9 @@
   },
   "The key also reaches the focused window": {
     "The key also reaches the focused window": "De toets bereikt ook het venster met focus"
+  },
+  "The line changed since the check. Save to check it again.": {
+    "The line changed since the check. Save to check it again.": "De regel is gewijzigd sinds de controle. Sla op om opnieuw te controleren."
   },
   "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": {
     "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": "Het aanmeldscherm volgt je thema, achtergrond, widgets en gedrag live. Alleen authenticatiewijzigingen moeten worden toegepast."
@@ -10083,6 +10476,9 @@
   "Theme & colors": {
     "Theme & colors": "Thema & kleuren"
   },
+  "Theme Colors": {
+    "Theme Colors": "Themakleuren"
+  },
   "Theme color": {
     "Theme color": "Themakleur"
   },
@@ -10108,7 +10504,7 @@
     "Theme, light and dark, matugen": "Thema, licht en donker, matugen"
   },
   "Themed": {
-    "Themed": ""
+    "Themed": "Thema"
   },
   "Themes": {
     "Themes": "Thema's"
@@ -10143,6 +10539,9 @@
   "This command has options the editor doesn't manage, so edit them in your config file": {
     "This command has options the editor doesn't manage, so edit them in your config file": "Deze opdracht heeft opties die de editor niet beheert, dus bewerk ze in je configuratiebestand"
   },
+  "This config uses the DMS colors, so they follow your wallpaper.": {
+    "This config uses the DMS colors, so they follow your wallpaper.": "Deze configuratie gebruikt de DMS-kleuren, dus ze volgen je achtergrond."
+  },
   "This connection is temporary and is lost on reboot.": {
     "This connection is temporary and is lost on reboot.": "Deze verbinding is tijdelijk en gaat verloren bij herstarten."
   },
@@ -10154,6 +10553,9 @@
   },
   "This display does not report VRR support": {
     "This display does not report VRR support": "Dit scherm meldt geen VRR-ondersteuning"
+  },
+  "This file is not part of a config. Showing the last %1 config checked.": {
+    "This file is not part of a config. Showing the last %1 config checked.": "Dit bestand maakt geen deel uit van een configuratie. De laatst gecontroleerde %1-configuratie wordt getoond."
   },
   "This may take a few seconds": {
     "This may take a few seconds": "Dit kan enkele seconden duren"
@@ -10170,11 +10572,11 @@
   "This system was not started in UEFI mode": {
     "This system was not started in UEFI mode": "Dit systeem is niet in UEFI-modus gestart"
   },
-  "This week": {
-    "This week": ""
+  "This theme comes in %1 px": {
+    "This theme comes in %1 px": "Dit thema is beschikbaar in %1 px"
   },
-  "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": {
-    "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": "Deze widget voorkomt dat de GPU wordt uitgeschakeld, wat de batterijduur op laptops aanzienlijk kan beïnvloeden. Het wordt niet aanbevolen dit te gebruiken op laptops met hybride graphics."
+  "This week": {
+    "This week": "Deze week"
   },
   "This will delete all unpinned entries. %1 pinned entries will be kept.": {
     "This will delete all unpinned entries. %1 pinned entries will be kept.": "Dit verwijdert alle niet-vastgemaakte items. %1 vastgemaakte items blijven bewaard."
@@ -10187,6 +10589,9 @@
   },
   "This will permanently remove this saved clipboard item. This action cannot be undone.": {
     "This will permanently remove this saved clipboard item. This action cannot be undone.": "Dit verwijdert dit opgeslagen klemborditem permanent. Deze actie kan niet ongedaan worden gemaakt."
+  },
+  "This zone is managed by another program, so its rules can't be edited here.": {
+    "This zone is managed by another program, so its rules can't be edited here.": "Deze zone wordt beheerd door een ander programma, dus je kunt de regels hier niet bewerken."
   },
   "Threads": {
     "Threads": "Threads"
@@ -10209,11 +10614,11 @@
   "Tile color": {
     "Tile color": "Tegelkleur"
   },
-  "Tile style": {
-    "Tile style": ""
+  "Tile finish": {
+    "Tile finish": "Tegelafwerking"
   },
-  "Tile tone": {
-    "Tile tone": ""
+  "Tile style": {
+    "Tile style": "Tegelstijl"
   },
   "Tiled": {
     "Tiled": "Getegeld"
@@ -10232,9 +10637,6 @@
   },
   "Time": {
     "Time": "Tijd"
-  },
-  "Time & weather": {
-    "Time & weather": "Tijd & weer"
   },
   "Time and date": {
     "Time and date": "Tijd en datum"
@@ -10258,7 +10660,7 @@
     "Tint strength": "Tintsterkte"
   },
   "Tinted": {
-    "Tinted": ""
+    "Tinted": "Getint"
   },
   "Tinted cards and badges across the shell": {
     "Tinted cards and badges across the shell": "Getinte kaarten en badges in de hele shell"
@@ -10318,13 +10720,10 @@
     "Toggle Launcher": "Starter aan/uit"
   },
   "Toggle Mute": {
-    "Toggle Mute": ""
+    "Toggle Mute": "Dempen aan/uit"
   },
   "Toggle Settings": {
     "Toggle Settings": "Instellingen aan/uit"
-  },
-  "Toggle fonts": {
-    "Toggle fonts": "Lettertypen in-/uitschakelen"
   },
   "Toggle input method": {
     "Toggle input method": "Invoermethode aan/uit"
@@ -10336,7 +10735,7 @@
     "Toggling...": "Schakelen..."
   },
   "Tonal": {
-    "Tonal": ""
+    "Tonal": "Tonaal"
   },
   "Tonal Spot": {
     "Tonal Spot": "Tonaal punt"
@@ -10362,14 +10761,11 @@
   "Tools": {
     "Tools": "Hulpmiddelen"
   },
-  "Tooltip": {
-    "Tooltip": "Tooltip"
+  "Tooltip time zones": {
+    "Tooltip time zones": "Tijdzones in tooltip"
   },
   "Top": {
     "Top": "Boven"
-  },
-  "Top (Default)": {
-    "Top (Default)": "Boven (Standaard)"
   },
   "Top Center": {
     "Top Center": "Middenboven"
@@ -10401,6 +10797,9 @@
   "Touchpad": {
     "Touchpad": "Touchpad"
   },
+  "Touchscreen": {
+    "Touchscreen": "Aanraakscherm"
+  },
   "Track screen time": {
     "Track screen time": "Schermtijd bijhouden"
   },
@@ -10415,6 +10814,9 @@
   },
   "Transparent": {
     "Transparent": "Transparant"
+  },
+  "Transparent fullscreen backdrop": {
+    "Transparent fullscreen backdrop": "Doorzichtige achtergrond bij volledig scherm"
   },
   "Trash": {
     "Trash": "Prullenbak"
@@ -10452,11 +10854,14 @@
   "Trust": {
     "Trust": "Vertrouwen"
   },
+  "Trust this network?": {
+    "Trust this network?": "Dit netwerk vertrouwen?"
+  },
   "Try a different search": {
     "Try a different search": "Probeer een andere zoekopdracht"
   },
   "Turn off a widget to use the bar scroll action over it": {
-    "Turn off a widget to use the bar scroll action over it": ""
+    "Turn off a widget to use the bar scroll action over it": "Schakel een widget uit om de scrollactie van de balk erboven te gebruiken"
   },
   "Turn off displays after": {
     "Turn off displays after": "Schermen uitschakelen na"
@@ -10466,6 +10871,9 @@
   },
   "Turn off now": {
     "Turn off now": "Nu uitschakelen"
+  },
+  "Two tone": {
+    "Two tone": "Tweekleurig"
   },
   "Two-finger": {
     "Two-finger": "Twee vingers"
@@ -10548,6 +10956,9 @@
   "Unknown Track": {
     "Unknown Track": "Onbekend nummer"
   },
+  "Unknown value %1": {
+    "Unknown value %1": "Onbekende waarde %1"
+  },
   "Unlink": {
     "Unlink": "Ontkoppelen"
   },
@@ -10566,8 +10977,8 @@
   "Unlock": {
     "Unlock": "Ontgrendelen"
   },
-  "Unlocking...": {
-    "Unlocking...": "Ontgrendelen..."
+  "Unlock to view and change rules.": {
+    "Unlock to view and change rules.": "Ontgrendel om regels te bekijken en te wijzigen."
   },
   "Unmute": {
     "Unmute": "Dempen opheffen"
@@ -10623,8 +11034,14 @@
   "Up %1": {
     "Up %1": "Actief %1"
   },
+  "Up to 17 letters, digits, dashes or underscores": {
+    "Up to 17 letters, digits, dashes or underscores": "Maximaal 17 letters, cijfers, streepjes of onderstrepingstekens"
+  },
   "Up to date": {
     "Up to date": "Bijgewerkt"
+  },
+  "Upcoming": {
+    "Upcoming": "Binnenkort"
   },
   "Update": {
     "Update": "Bijwerken"
@@ -10685,6 +11102,9 @@
   },
   "Usage": {
     "Usage": "Gebruik"
+  },
+  "Use DMS Colors": {
+    "Use DMS Colors": "DMS-kleuren gebruiken"
   },
   "Use Dynamic": {
     "Use Dynamic": "Dynamisch gebruiken"
@@ -10758,6 +11178,12 @@
   "Used": {
     "Used": "Gebruikt"
   },
+  "Used %1 times": {
+    "Used %1 times": "%1 keer gebruikt"
+  },
+  "Used once": {
+    "Used once": "Eén keer gebruikt"
+  },
   "User": {
     "User": "Gebruiker"
   },
@@ -10806,9 +11232,6 @@
   "Uses your wallpaper, fonts and lock screen settings.": {
     "Uses your wallpaper, fonts and lock screen settings.": "Gebruikt je achtergrond, lettertypen en vergrendelscherminstellingen."
   },
-  "Using global monospace font from Settings → Personalization": {
-    "Using global monospace font from Settings → Personalization": "Gebruikt globaal monospace-lettertype uit Instellingen → Personalisatie"
-  },
   "Using shared settings from Gamma Control": {
     "Using shared settings from Gamma Control": "Gebruikt gedeelde instellingen van Gammaregeling"
   },
@@ -10838,6 +11261,9 @@
   },
   "VPN status and quick connect": {
     "VPN status and quick connect": "VPN-status en snel verbinden"
+  },
+  "VR headset (DRM lease)": {
+    "VR headset (DRM lease)": "VR-headset (DRM-lease)"
   },
   "VRAM": {
     "VRAM": "VRAM"
@@ -10920,6 +11346,9 @@
   "Virtual": {
     "Virtual": "Virtueel"
   },
+  "Virtual machines": {
+    "Virtual machines": "Virtuele machines"
+  },
   "Virtualization": {
     "Virtualization": "Virtualisatie"
   },
@@ -10939,7 +11368,7 @@
     "Visualizer, album art, excluded players": "Visualisatie, albumhoes, uitgesloten spelers"
   },
   "Vivid": {
-    "Vivid": ""
+    "Vivid": "Levendig"
   },
   "Volume": {
     "Volume": "Volume"
@@ -10976,9 +11405,6 @@
   },
   "Wallpaper & colors": {
     "Wallpaper & colors": "Achtergrond & kleuren"
-  },
-  "Wallpaper Error": {
-    "Wallpaper Error": "Achtergrondfout"
   },
   "Wallpaper fill mode": {
     "Wallpaper fill mode": "Vulmodus achtergrond"
@@ -11046,9 +11472,6 @@
   "When locked": {
     "When locked": "Indien vergrendeld"
   },
-  "Where the widget list sits while editing the Control Center": {
-    "Where the widget list sits while editing the Control Center": "Waar de widgetlijst staat tijdens het bewerken van het bedieningscentrum"
-  },
   "Which PAM service the lock screen uses to authenticate": {
     "Which PAM service the lock screen uses to authenticate": "Welke PAM-dienst het vergrendelscherm gebruikt om te authenticeren"
   },
@@ -11103,8 +11526,8 @@
   "Wi-Fi not available": {
     "Wi-Fi not available": "Wifi niet beschikbaar"
   },
-  "Wi-Fi, Ethernet, VPN": {
-    "Wi-Fi, Ethernet, VPN": "Wifi, ethernet, VPN"
+  "Wi-Fi, Ethernet, VPN, Firewall": {
+    "Wi-Fi, Ethernet, VPN, Firewall": "Wifi, ethernet, VPN, firewall"
   },
   "Wide (BT2020)": {
     "Wide (BT2020)": "Breed (BT2020)"
@@ -11128,7 +11551,7 @@
     "Widget removed": "Widget verwijderd"
   },
   "Widget scroll": {
-    "Widget scroll": ""
+    "Widget scroll": "Widgetscrollen"
   },
   "Widget settings": {
     "Widget settings": "Widgetinstellingen"
@@ -11160,6 +11583,12 @@
   "Wind speed in m/s": {
     "Wind speed in m/s": "Windsnelheid in m/s"
   },
+  "Window": {
+    "Window": "Venster"
+  },
+  "Window & Appearance": {
+    "Window & Appearance": "Venster en uiterlijk"
+  },
   "Window Height": {
     "Window Height": "Vensterhoogte"
   },
@@ -11190,11 +11619,14 @@
   "Wipe": {
     "Wipe": "Vegen"
   },
-  "With Shelly, only Flatpak packages in the current update list can be ignored.": {
-    "With Shelly, only Flatpak packages in the current update list can be ignored.": "Met Shelly kunnen alleen Flatpak-pakketten in de huidige updatelijst worden genegeerd."
+  "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": {
+    "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": "Met Shelly kunnen alleen Flatpak- en Homebrew-pakketten in de huidige updatelijst worden genegeerd."
   },
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": "Zonder ingeschakelde balk, Stip of dockstarter zijn sneltoetsen de enige weg terug naar de instellingen"
+  },
+  "With windows on 1 and 4, also shows 2 and 3": {
+    "With windows on 1 and 4, also shows 2 and 3": "Met vensters op 1 en 4 worden ook 2 en 3 getoond"
   },
   "Wobble damping": {
     "Wobble damping": "Wiebeldemping"
@@ -11246,6 +11678,9 @@
   },
   "Workspace switcher": {
     "Workspace switcher": "Werkruimtewisselaar"
+  },
+  "Workspaces": {
+    "Workspaces": "Werkbladen"
   },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": "Werkruimtes tot het aantal worden altijd getoond en kunnen worden geopend"
@@ -11331,8 +11766,20 @@
   "Zombie": {
     "Zombie": "Zombie"
   },
+  "Zones": {
+    "Zones": "Zones"
+  },
+  "Zoom": {
+    "Zoom": "Zoom"
+  },
+  "Zoom in": {
+    "Zoom in": "Inzoomen"
+  },
+  "Zoom out": {
+    "Zoom out": "Uitzoomen"
+  },
   "adjective, pointer acceleration profile option, constant speed": {
-    "Flat": ""
+    "Flat": "Vlak"
   },
   "adjective, printer state": {
     "Idle": "Inactief"
@@ -11353,10 +11800,10 @@
     "Power": "Vermogen"
   },
   "break plan option, long stretches of work between breaks": {
-    "Focused": ""
+    "Focused": "Geconcentreerd"
   },
   "break plan option, short and frequent breaks": {
-    "Light": ""
+    "Light": "Licht"
   },
   "broken": {
     "broken": "defect"
@@ -11380,8 +11827,8 @@
     "checked just now": "zojuist gecontroleerd"
   },
   "computer chassis type": {
-    "Desktop": "",
-    "Tablet": ""
+    "Desktop": "Desktop",
+    "Tablet": "Tablet"
   },
   "copy link": {
     "copy link": "link kopiëren"
@@ -11440,11 +11887,20 @@
   "fcitx5 input methods, keybinds, behavior": {
     "fcitx5 input methods, keybinds, behavior": "fcitx5-invoermethoden, sneltoetsen, gedrag"
   },
+  "fcitx5 is not running": {
+    "fcitx5 is not running": "fcitx5 is niet actief"
+  },
   "featured": {
     "featured": "uitgelicht"
   },
+  "firewalld and ufw are both running. They can override each other, so disable one of them.": {
+    "firewalld and ufw are both running. They can override each other, so disable one of them.": "firewalld en ufw zijn allebei actief. Ze kunnen elkaar overschrijven, dus schakel een van beide uit."
+  },
+  "firewalld is not running, so no rules apply. Start it with: %1": {
+    "firewalld is not running, so no rules apply. Start it with: %1": "firewalld is niet actief, dus er worden geen regels toegepast. Start het met: %1"
+  },
   "font weight, thinner than regular": {
-    "Light": ""
+    "Light": "Licht"
   },
   "greetd is not using the DMS greeter yet.": {
     "greetd is not using the DMS greeter yet.": "greetd gebruikt de DMS-greeter nog niet."
@@ -11456,7 +11912,7 @@
     "last seen %1": "laatst gezien %1"
   },
   "launcher settings section title, noun": {
-    "Search": ""
+    "Search": "Zoeken"
   },
   "leave empty for default": {
     "leave empty for default": "laat leeg voor standaard"
@@ -11512,17 +11968,20 @@
   "noun, badge on a keybind that overrides the default": {
     "Override": "Overschrijving"
   },
+  "noun, brightness response curve": {
+    "Curve": "Curve"
+  },
   "noun, overflow button position before the first widget": {
     "Start": "Begin"
   },
   "noun, settings card title for idle timeout settings": {
-    "Idle": ""
+    "Idle": "Inactief"
   },
   "noun, start time of a schedule or event": {
-    "Start": ""
+    "Start": "Begin"
   },
   "noun, window rule editor group of keyboard focus options": {
-    "Focus": ""
+    "Focus": "Focus"
   },
   "now": {
     "now": "nu"
@@ -11558,7 +12017,7 @@
     "reviewed": "beoordeeld"
   },
   "screenshot draw tool, select and move annotations": {
-    "Select": ""
+    "Select": "Selecteren"
   },
   "session %1": {
     "session %1": "sessie %1"
@@ -11580,6 +12039,9 @@
   },
   "tmux, zellij, and herdr sessions": {
     "tmux, zellij, and herdr sessions": "tmux-, zellij- en herdr-sessies"
+  },
+  "ufw is inactive, so saved rules do not apply. Turn it on with: %1": {
+    "ufw is inactive, so saved rules do not apply. Turn it on with: %1": "ufw is niet actief, dus opgeslagen regels worden niet toegepast. Schakel het in met: %1"
   },
   "unmaintained": {
     "unmaintained": "ononderhouden"

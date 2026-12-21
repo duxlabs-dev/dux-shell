@@ -833,6 +833,62 @@ Item {
 
                 WidgetTextStyleRow {}
 
+                ColorDropdownRow {
+                    tags: ["widget", "icon", "color", "tint", "accent", "primary", "plugin"]
+                    settingKey: "widgetIconColor"
+                    resetKeys: ["widgetIconColor", "widgetIconCustomColor"]
+                    text: I18n.tr("Icons")
+                    pickerTitle: I18n.tr("Choose color", "color picker title")
+                    defaultColor: Theme.surfaceText
+                    options: [({
+                                "value": "default",
+                                "label": I18n.tr("Default")
+                            }), ({
+                                "value": "primary",
+                                "label": I18n.tr("Primary")
+                            }), ({
+                                "value": "secondary",
+                                "label": I18n.tr("Secondary")
+                            }), ({
+                                "value": "tertiary",
+                                "label": I18n.tr("Tertiary")
+                            }), ({
+                                "value": "custom",
+                                "label": I18n.tr("Custom")
+                            })]
+                    currentMode: SettingsData.widgetIconColor
+                    customColor: SettingsData.widgetIconCustomColor
+                    onModeSelected: mode => SettingsData.set("widgetIconColor", mode)
+                    onCustomColorSelected: selectedColor => SettingsData.set("widgetIconCustomColor", selectedColor.toString())
+                }
+
+                ColorDropdownRow {
+                    tags: ["widget", "icon", "active", "state", "color", "accent", "connected", "enabled", "plugin"]
+                    settingKey: "widgetActiveColor"
+                    resetKeys: ["widgetActiveColor", "widgetActiveCustomColor"]
+                    text: I18n.tr("Active color")
+                    options: [({
+                                "value": "primary",
+                                "label": I18n.tr("Primary")
+                            }), ({
+                                "value": "secondary",
+                                "label": I18n.tr("Secondary")
+                            }), ({
+                                "value": "tertiary",
+                                "label": I18n.tr("Tertiary")
+                            }), ({
+                                "value": "none",
+                                "label": I18n.tr("None")
+                            }), ({
+                                "value": "custom",
+                                "label": I18n.tr("Custom")
+                            })]
+                    currentMode: SettingsData.widgetActiveColor
+                    customColor: SettingsData.widgetActiveCustomColor
+                    onModeSelected: mode => SettingsData.set("widgetActiveColor", mode)
+                    onCustomColorSelected: selectedColor => SettingsData.set("widgetActiveCustomColor", selectedColor.toString())
+                }
+
                 WidgetBackgroundRow {
                     enabled: root.widgetBackgroundEnabled
                 }

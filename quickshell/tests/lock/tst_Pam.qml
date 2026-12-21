@@ -287,6 +287,19 @@ TestCase {
         compare(pam.fprint.starts, 1);
     }
 
+    function test_earlyErrorRechecksReaderOncePerLock() {
+        const pam = lockedPam();
+        const refreshes = SettingsData.authRefreshes;
+        pam.fprint.finish(PamResult.Error);
+        compare(SettingsData.authRefreshes, refreshes + 1);
+        SessionService.lidOpened();
+        pam.fprint.finish(PamResult.Error);
+        compare(SettingsData.authRefreshes, refreshes + 1);
+        SettingsData.lockFingerprintReady = false;
+        compare(pam.fprint.status, "disabled");
+        verify(!pam.fprint.retrying);
+    }
+
     function test_errorLimitRecovery_data() {
         return [
             {

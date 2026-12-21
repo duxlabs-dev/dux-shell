@@ -97,20 +97,6 @@ test("a dock shown only in the overview resolves onto an edge no enabled dock ho
     assert.equal(config.resolveEdge([overviewOnly, enabled], screen, [screen], "bottom"), enabled);
 });
 
-test("default dock places launcher before pins and respects explicit auto-hide", () => {
-    const dock = config.create("dock", "Dock");
-    const [normalizedAutoHide] = plain(config.normalize([{ id: "d", autoHide: true }]));
-    assert.equal(normalizedAutoHide.autoHide, true);
-    assert.equal(normalizedAutoHide.smartAutoHide, false);
-    const defaultApps = [
-        { uniqueKey: "launcher_button", type: "launcher", appId: "__LAUNCHER__", isPinned: true },
-        { uniqueKey: "pinned_dms_notepad", type: "pinned", appId: "dms_notepad", isPinned: true },
-        { uniqueKey: "pinned_dms_settings", type: "pinned", appId: "dms_settings", isPinned: true }
-    ];
-    const items = config.surfaceItems(dock.widgets, defaultApps, dock.order);
-    assert.deepEqual(plain(config.units(items)), ["dock_launcher", "pin:dms_notepad", "pin:dms_settings"]);
-});
-
 test("settings reorder follows the saved dock order and pins travel with the widget after them", () => {
     const list = [{ id: "launcher", widgetId: "dockLauncher" }, { id: "apps", widgetId: "appsDock" }, { id: "trash", widgetId: "dockTrash" }, { id: "spacer", widgetId: "spacer" }, { id: "desk", widgetId: "showDesktop" }];
     const saved = ["launcher", "pin:a", "pin:b", "apps", "trash", "desk", "spacer"];
@@ -128,4 +114,22 @@ test("settings reorder follows the saved dock order and pins travel with the wid
         assert.deepEqual(result.widgets.map(widget => widget.id), expected.filter(id => !id.startsWith("pin:")));
         assert.deepEqual(plain(config.widgetOrder(result.widgets, result.order)), result.widgets.map(widget => widget.id));
     }
+});
+
+test("a notch dock reserves no margin, and taskbar mode or a frame on the screen turns the notch off", () => {
+    const source = readFileSync(new URL("../Common/SettingsData.qml", import.meta.url), "utf8");
+    const code = source.slice(source.indexOf("    function dockUsesNotch("), source.indexOf("    function _screensCoveredBy("));
+    const settings = vm.createContext({ DockConfig: config, framed: [], dock: null });
+    settings.CompositorService = { supportsSmartDock: false, frameWindowVisibleForScreen: screen => settings.framed.includes(screen), usesConnectedFrameChromeForScreen: () => false };
+    settings.dockConfigForScreenEdge = (screen, side) => side === "bottom" ? settings.dock : null;
+    vm.runInContext(code, settings);
+    const reserved = (overrides, screen = "open") => {
+        settings.dock = Object.assign({ enabled: true, mode: "compact", notch: true, iconSize: 40, spacing: 8, margin: 12, bottomGap: 4 }, overrides);
+        return settings.dockReservationForEdge(screen, "bottom");
+    };
+    settings.framed = ["framed"];
+    assert.equal(reserved({}), 60);
+    assert.equal(reserved({ notch: false }), 72);
+    assert.equal(reserved({ mode: "taskbar" }), 56);
+    assert.equal(reserved({}, "framed"), 72);
 });

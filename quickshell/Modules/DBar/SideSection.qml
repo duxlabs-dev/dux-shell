@@ -11,6 +11,7 @@ BarSection {
     entryRepeater: layoutItem?.repeater ?? null
     property real contentSize: 0
     property real contentThickness: 0
+    property bool layingOut: false
     onLayoutRequested: rolesTimer.restart()
     onPlaceRequested: updateRoles()
 
@@ -23,6 +24,19 @@ BarSection {
     onSegmentedChanged: rolesTimer.restart()
 
     function updateRoles() {
+        if (layingOut) {
+            rolesTimer.restart();
+            return;
+        }
+        layingOut = true;
+        try {
+            placeEntries();
+        } finally {
+            layingOut = false;
+        }
+    }
+
+    function placeEntries() {
         const repeater = entryRepeater;
         if (!repeater)
             return;

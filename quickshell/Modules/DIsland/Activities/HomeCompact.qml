@@ -72,7 +72,7 @@ Item {
     }
 
     readonly property bool traySlotEnabled: (root.controller.homeLeftGroups.indexOf("tray") !== -1 || root.controller.homeRightGroups.indexOf("tray") !== -1)
-    readonly property var allTrayItems: traySlotEnabled ? TrayMenuManager.filterEnvHidden(SystemTray.items.values) : []
+    readonly property var allTrayItems: traySlotEnabled ? TrayMenuManager.filterHidden(SystemTray.items.values) : []
     readonly property var allSortedTrayItems: TrayMenuManager.sortByPreferredOrder(allTrayItems, SessionData.trayItemOrder)
     // Same options as the bar's tray widget (a satellite entry on island bars)
     readonly property var trayWidgetData: SettingsData.barWidgetEntry(root.controller.barConfig, "systemTray")
@@ -322,7 +322,7 @@ Item {
             if (!NetworkService.wifiAvailable || !NetworkService.networkAvailable)
                 return Theme.surfaceTextMedium;
             if (NetworkService.wifiToggling || NetworkService.isWifiConnecting || NetworkService.wifiConnected)
-                return Theme.primary;
+                return Theme.widgetActiveIconColor;
             if (!NetworkService.wifiEnabled)
                 return Theme.surfaceTextMedium;
             return Theme.surfaceText;
@@ -330,7 +330,7 @@ Item {
 
         if (!BluetoothService.available || !BluetoothService.enabled)
             return Theme.surfaceTextMedium;
-        return (BluetoothService.connected || BluetoothService.connecting) ? Theme.primary : Theme.surfaceText;
+        return (BluetoothService.connected || BluetoothService.connecting) ? Theme.widgetActiveIconColor : Theme.surfaceText;
     }
 
     function connectivityIconOpacity(type) {

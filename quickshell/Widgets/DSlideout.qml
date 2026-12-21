@@ -187,7 +187,8 @@ PanelWindow {
         left: root.slideFromLeft ? root.frameInsetEdge : 0
         right: root.slideFromLeft ? 0 : root.frameInsetEdge
     }
-    WlrLayershell.keyboardFocus: isVisible && !ModalManager.currentModalsByScreen[_slideoutScreenName] ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    // mango never focuses an on-demand layer when it maps.
+    WlrLayershell.keyboardFocus: !isVisible || ModalManager.currentModalsByScreen[_slideoutScreenName] ? WlrKeyboardFocus.None : CompositorService.isMango ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
 
     readonly property real dpr: CompositorService.getScreenScale(root.screen)
     readonly property real alignedWidth: Theme.px(expandable && expandedWidth ? expandedWidthValue : slideoutWidth, dpr)
@@ -216,12 +217,9 @@ PanelWindow {
         id: slideContainer
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.right: root.slideFromLeft ? undefined : parent.right
-        anchors.left: root.slideFromLeft ? parent.left : undefined
         anchors.topMargin: root.alignedEdgeGap
         anchors.bottomMargin: root.alignedEdgeGap
-        anchors.rightMargin: root.alignedEdgeGap
-        anchors.leftMargin: root.alignedEdgeGap
+        x: root.slideFromLeft ? root.alignedEdgeGap : parent.width - width - root.alignedEdgeGap
 
         readonly property var slideSpringParams: Theme.springPreset("defaultSpatial")
         readonly property var widthSpringParams: Theme.springPreset("defaultSpatial")
@@ -300,8 +298,7 @@ PanelWindow {
                 id: contentBody
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                anchors.right: root.slideFromLeft ? undefined : parent.right
-                anchors.left: root.slideFromLeft ? parent.left : undefined
+                x: root.slideFromLeft ? 0 : parent.width - width
                 width: root.alignedWidth
 
                 Column {

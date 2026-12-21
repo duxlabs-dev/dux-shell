@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"runtime/debug"
 	"slices"
 	"sync"
@@ -23,6 +24,8 @@ import (
 	serverDbus "github.com/duxlabs-dev/dux-shell/core/internal/server/dbus"
 	serverDgop "github.com/duxlabs-dev/dux-shell/core/internal/server/dgop"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/evdev"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/fcitx5"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/firewall"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/freedesktop"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/globalshortcuts"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/location"
@@ -45,7 +48,7 @@ import (
 	"github.com/spf13/afero"
 )
 
-const APIVersion = 46
+const APIVersion = 47
 
 var CLIVersion = "dev"
 
@@ -88,12 +91,22 @@ var sysUpdateManager *sysupdate.Manager
 var notifyActionsManager *notifyactions.Manager
 var wellbeingManager *wellbeing.Manager
 var globalShortcutsManager *globalshortcuts.Manager
-var globalShortcutsProvider *globalshortcuts.GnomeProvider
+var globalShortcutsProvider interface{ Close() }
 var geoClientInstance geolocation.Client
 
 const dbusClientID = "dms-dbus-client"
 
 var capabilitySubscribers pubsub.Broker[ServerInfo]
+var firewallMu sync.Mutex
+var firewallManager *firewall.Manager
+var firewallSubscriberCount int
+var firewallRequests int
+var firewallCloseTimer *time.Timer
+
+const firewallCloseGrace = 5 * time.Second
+
+// Serializes construction, which makes blocking D-Bus calls, without holding firewallMu.
+var firewallInitMu sync.Mutex
 var cupsMu sync.Mutex
 var cupsSubscriberCount int
 var cupsEverAvailable bool
@@ -169,7 +182,7 @@ func InitializeWaylandManager() error {
 	}
 
 	config := wayland.LoadConfig()
-	manager, err := wayland.NewManager(wlContext.Display(), config)
+	manager, err := wayland.NewManager(wlContext, config)
 	if err != nil {
 		log.Errorf("Failed to initialize wayland manager: %v", err)
 		return err
@@ -257,6 +270,103 @@ func releaseCupsSubscriber() {
 	mgr.Close()
 }
 
+// In its own goroutine so a slow firewalld can't delay the services subscribed after it.
+func subscribeFirewall(wg *sync.WaitGroup, events chan<- ServiceEvent, stop <-chan struct{}, clientID string) {
+	wg.Go(func() {
+		mgr := acquireFirewallManager()
+		if mgr == nil {
+			releaseFirewallSubscriber()
+			return
+		}
+
+		id := clientID + "-firewall"
+		states := mgr.Subscribe(id)
+		forwardSubscription(wg, events, stop, "firewall", states, func() {
+			mgr.Unsubscribe(id)
+			releaseFirewallSubscriber()
+		}, mgr.GetState)
+	})
+}
+
+func acquireFirewallManager() *firewall.Manager {
+	firewallInitMu.Lock()
+	defer firewallInitMu.Unlock()
+
+	firewallMu.Lock()
+	firewallSubscriberCount++
+	if firewallCloseTimer != nil {
+		firewallCloseTimer.Stop()
+		firewallCloseTimer = nil
+	}
+	mgr := firewallManager
+	firewallMu.Unlock()
+	if mgr != nil {
+		return mgr
+	}
+
+	mgr, err := firewall.NewManager()
+	if err != nil {
+		log.Warnf("Failed to initialize firewall manager: %v", err)
+		return nil
+	}
+	firewallMu.Lock()
+	firewallManager = mgr
+	firewallMu.Unlock()
+	return mgr
+}
+
+// The root helper and D-Bus matches only live while the settings page is open.
+// Closing waits out the grace period because DMSService re-dials on any subscription change.
+func releaseFirewallSubscriber() {
+	firewallMu.Lock()
+	defer firewallMu.Unlock()
+	if firewallSubscriberCount > 0 {
+		firewallSubscriberCount--
+	}
+	scheduleFirewallClose()
+}
+
+// Callers hold firewallMu.
+func scheduleFirewallClose() {
+	if firewallSubscriberCount > 0 || firewallRequests > 0 || firewallManager == nil || firewallCloseTimer != nil {
+		return
+	}
+	firewallCloseTimer = time.AfterFunc(firewallCloseGrace, closeIdleFirewallManager)
+}
+
+func closeIdleFirewallManager() {
+	firewallMu.Lock()
+	firewallCloseTimer = nil
+	if firewallSubscriberCount > 0 || firewallRequests > 0 {
+		firewallMu.Unlock()
+		return
+	}
+	mgr := firewallManager
+	firewallManager = nil
+	firewallMu.Unlock()
+	if mgr != nil {
+		mgr.Close()
+	}
+}
+
+// A request in flight keeps the manager open, since closing would cancel a password prompt
+// the user may still be answering.
+func beginFirewallRequest() *firewall.Manager {
+	firewallMu.Lock()
+	defer firewallMu.Unlock()
+	if firewallManager != nil {
+		firewallRequests++
+	}
+	return firewallManager
+}
+
+func endFirewallRequest() {
+	firewallMu.Lock()
+	defer firewallMu.Unlock()
+	firewallRequests--
+	scheduleFirewallClose()
+}
+
 func InitializeBrightnessManager() error {
 	manager, err := brightness.NewManager()
 	if err != nil {
@@ -285,7 +395,7 @@ func InitializeWlrOutputManager() error {
 		wlContext = ctx
 	}
 
-	manager, err := wlroutput.NewManager(wlContext.Display())
+	manager, err := wlroutput.NewManager(wlContext)
 	if err != nil {
 		log.Debug("Failed to initialize wlroutput manager: %v", err)
 		return err
@@ -427,7 +537,7 @@ func InitializeGlobalShortcutsManager() error {
 	if err != nil {
 		return err
 	}
-	provider, err := globalshortcuts.StartGnomeProvider(manager)
+	provider, err := startGlobalShortcutsProvider(manager)
 	if err != nil {
 		manager.Close()
 		return err
@@ -436,6 +546,17 @@ func InitializeGlobalShortcutsManager() error {
 	globalShortcutsProvider = provider
 	log.Info("Global shortcuts manager initialized")
 	return nil
+}
+
+func startGlobalShortcutsProvider(manager *globalshortcuts.Manager) (interface{ Close() }, error) {
+	gnome, err := globalshortcuts.StartGnomeProvider(manager)
+	switch {
+	case err == nil:
+		return gnome, nil
+	case !errors.Is(err, globalshortcuts.ErrNoGrabSupport) || os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "":
+		return nil, err
+	}
+	return globalshortcuts.StartHyprlandProvider(manager)
 }
 
 func InitializeSysUpdateManager() error {
@@ -480,6 +601,10 @@ func routeRequestRecovered(ctx context.Context, conn *ipc.ConnWriter, req ipc.Re
 func getCapabilities() Capabilities {
 	caps := []string{"plugins", "dgop", "drives", "lyrics", "lyrics.plugins", "weather", "weather.plugins", "fcitx5"}
 
+	if fcitx5.Running() {
+		caps = append(caps, "fcitx5.running")
+	}
+
 	if networkManager != nil {
 		caps = append(caps, "network")
 	}
@@ -510,6 +635,10 @@ func getCapabilities() Capabilities {
 
 	if tailscaleManager != nil && tailscaleManager.IsAvailable() {
 		caps = append(caps, "tailscale")
+	}
+
+	if len(firewall.Installed()) > 0 {
+		caps = append(caps, "firewall")
 	}
 
 	if brightnessManager != nil {
@@ -765,6 +894,11 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		}, mgr.GetState)
 	}
 
+	// Explicit only: an "all" subscriber must not keep firewall watchers running.
+	if slices.Contains(services, "firewall") {
+		subscribeFirewall(&wg, eventChan, stopChan, clientID)
+	}
+
 	if shouldSubscribe("brightness") && brightnessManager != nil {
 		mgr := brightnessManager
 		stateID := clientID + "-brightness-state"
@@ -925,6 +1059,9 @@ func subscribeCups(wg *sync.WaitGroup, events chan<- ServiceEvent, stop <-chan s
 }
 
 func cleanupManagers() {
+	if wlContext != nil {
+		wlContext.Stop()
+	}
 	if networkManager != nil {
 		networkManager.Close()
 	}
@@ -1002,6 +1139,17 @@ func cleanupManagers() {
 	}
 	if tailscaleManager != nil {
 		tailscaleManager.Close()
+	}
+	firewallMu.Lock()
+	if firewallCloseTimer != nil {
+		firewallCloseTimer.Stop()
+		firewallCloseTimer = nil
+	}
+	firewallMgr := firewallManager
+	firewallManager = nil
+	firewallMu.Unlock()
+	if firewallMgr != nil {
+		firewallMgr.Close()
 	}
 	if filesService != nil {
 		filesService.Close()
@@ -1156,7 +1304,7 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" wayland.gamma.setLocation             - Set location (params: latitude, longitude)")
 		log.Info(" wayland.gamma.setManualTimes          - Set manual times (params: sunrise, sunset, durationMinutes)")
 		log.Info(" wayland.gamma.setGamma                - Set gamma and contrast (params: gamma, contrast)")
-		log.Info(" wayland.gamma.setEnabled              - Enable/disable gamma control (params: enabled)")
+		log.Info(" wayland.gamma.setEnabled              - Enable/disable gamma control (params: enabled, fade?)")
 		log.Info(" wayland.gamma.subscribe               - Subscribe to gamma state changes (streaming)")
 		log.Info("Theme automation:")
 		log.Info(" theme.auto.getState                   - Get current theme automation state")
@@ -1182,6 +1330,18 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" bluetooth.pairing.submit              - Submit pairing response (params: token, secrets?, accept?)")
 		log.Info(" bluetooth.pairing.cancel              - Cancel pairing prompt (params: token)")
 		log.Info(" bluetooth.subscribe                   - Subscribe to bluetooth state changes (streaming)")
+		log.Info("Firewall:")
+		log.Info(" firewall.getState                     - Get firewall state")
+		log.Info(" firewall.unlock                       - Ask for the password and reveal rules")
+		log.Info(" firewall.addRule                      - Add rule (params: zone?, kind, action, target, proto?, source?, name?)")
+		log.Info(" firewall.updateRule                   - Replace a rule (params: zone?, id, kind, action, target, proto?, source?, name?)")
+		log.Info(" firewall.removeRule                   - Remove rule (params: zone?, id)")
+		log.Info(" firewall.setDefaults                  - Set defaults (params: zone? or incoming?, outgoing?)")
+		log.Info(" firewall.setInterfaceZone             - Move an interface to a zone (params: interface, zone)")
+		log.Info(" firewall.addZone                      - Add a firewalld zone (params: name)")
+		log.Info(" firewall.renameZone                   - Rename a custom firewalld zone (params: name, newName)")
+		log.Info(" firewall.removeZone                   - Remove a custom firewalld zone (params: name)")
+		log.Info(" firewall.listServices                 - List service or application names")
 		log.Info("CUPS:")
 		log.Info(" cups.getPrinters                      - Get printers list")
 		log.Info(" cups.getJobs                          - Get non-completed jobs list (params: printerName)")
@@ -1204,12 +1364,15 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" fcitx5.getGroups                       - List input method groups and the current one")
 		log.Info(" fcitx5.getGroup                        - Get a group's input methods (params: name)")
 		log.Info(" fcitx5.setGroup                        - Replace a group's input methods (params: name, defaultLayout, items)")
+		log.Info(" fcitx5.setCurrentIM                    - Switch the active input method (params: name)")
+		log.Info(" fcitx5.switchGroup                     - Switch the active group (params: name)")
 		log.Info(" fcitx5.addGroup / removeGroup          - Manage groups (params: name)")
 		log.Info(" fcitx5.renameGroup                     - Rename a group (params: name, newName)")
 		log.Info(" fcitx5.availableIMs                    - List installable input methods")
 		log.Info(" fcitx5.availableLayouts                - List keyboard layouts and variants")
 		log.Info(" fcitx5.getAddons                       - List addons with category, settings and enabled state")
 		log.Info(" fcitx5.setAddonEnabled                 - Enable or disable an addon (params: name, enabled)")
+		log.Info(" fcitx5.restart                         - Restart fcitx5 so addon changes apply, returns once it is back")
 		log.Info(" fcitx5.getConfig                       - Get a config tree and schema (params: uri)")
 		log.Info(" fcitx5.setConfig                       - Apply a full config tree (params: uri, value)")
 		log.Info("WlrOutput:")
@@ -1367,6 +1530,10 @@ func (s *Server) Serve(printDocs bool) error {
 		}()
 	}
 
+	if err := fcitx5.Watch(notifyCapabilityChange); err != nil {
+		log.Warnf("Fcitx5 bus watch unavailable: %v", err)
+	}
+
 	if err := InitializeWellbeingManager(); err != nil {
 		log.Warnf("Wellbeing manager unavailable: %v", err)
 	}
@@ -1484,10 +1651,8 @@ func (s *Server) Serve(printDocs bool) error {
 	go func() {
 		if err := InitializeClipboardManager(); err != nil {
 			log.Warnf("Clipboard manager unavailable: %v", err)
-		}
-		if wlContext != nil {
-			wlContext.Start()
-			log.Info("Wayland event dispatcher started")
+		} else {
+			notifyCapabilityChange()
 		}
 	}()
 

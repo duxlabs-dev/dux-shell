@@ -9,7 +9,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
 
-Column {
+ColumnLayout {
     id: root
 
     Component.onCompleted: {
@@ -20,7 +20,7 @@ Column {
 
     property alias text: textArea.text
     property alias textArea: textArea
-    property alias contextMenuOpen: contextMenu.renderActive
+    readonly property bool contextMenuOpen: contextMenu.renderActive || pathInfoMenu.renderActive
     property double contextMenuLastClosedMs: 0
     property bool contentLoaded: false
     property string lastSavedContent: ""
@@ -45,7 +45,6 @@ Column {
     // holds the full JS-safe integer.
     property var loadedTabId: -1
     property bool applyingShared: false
-    property bool showPathInfo: false
 
     function currentFilePath() {
         if (!currentTab)
@@ -326,14 +325,11 @@ Column {
         textArea.forceActiveFocus();
     }
 
-    function copyPlainTextToClipboard() {
-        if (!inlinePreviewVisible || !textArea.text)
-            return;
-        const content = textArea.text;
-        if (content.length === 0)
+    function copyToClipboard(text) {
+        if (!text || text.length === 0)
             return;
         const proc = clipboardCopyProcComp.createObject(root, {
-            content: content,
+            content: text,
             running: true
         });
         proc.exited.connect(() => {
@@ -342,19 +338,16 @@ Column {
         });
     }
 
+    function copyPlainTextToClipboard() {
+        if (!inlinePreviewVisible || !textArea.text)
+            return;
+        copyToClipboard(textArea.text);
+    }
+
     function copyHtmlToClipboard() {
         if (!inlinePreviewVisible || !pluginHighlightedHtml)
             return;
-        if (pluginHighlightedHtml.length === 0)
-            return;
-        const proc = clipboardCopyProcComp.createObject(root, {
-            content: pluginHighlightedHtml,
-            running: true
-        });
-        proc.exited.connect(() => {
-            ToastService.showInfo(I18n.tr("Copied to clipboard"));
-            proc.destroy();
-        });
+        copyToClipboard(pluginHighlightedHtml);
     }
 
     Component {
@@ -372,8 +365,8 @@ Column {
 
     StyledRect {
         id: searchBar
-        width: parent.width
-        height: 48
+        Layout.fillWidth: true
+        Layout.preferredHeight: Theme.fieldHeight
         visible: searchVisible
         opacity: searchVisible ? 1 : 0
         color: Theme.floatingWindowNestedSurface
@@ -398,6 +391,10 @@ Column {
                 id: searchField
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
+                fieldHeight: Theme.fieldHeight
+                backgroundColor: "transparent"
+                borderWidth: 0
+                focusedBorderWidth: 0
                 leftIconSize: Theme.iconSizeSmall
                 font.pixelSize: Theme.fontSizeMedium
                 placeholderText: I18n.tr("Find in note...")
@@ -427,26 +424,20 @@ Column {
                 Item {
                     id: searchKeyHandler
 
+                    function handleSearchReturn(event) {
+                        if (event.modifiers & Qt.ShiftModifier)
+                            root.findPrevious();
+                        else
+                            root.findNext();
+                        event.accepted = true;
+                    }
+
                     Keys.onEscapePressed: event => {
                         root.hideSearch();
                         event.accepted = true;
                     }
-                    Keys.onReturnPressed: event => {
-                        if (event.modifiers & Qt.ShiftModifier) {
-                            root.findPrevious();
-                        } else {
-                            root.findNext();
-                        }
-                        event.accepted = true;
-                    }
-                    Keys.onEnterPressed: event => {
-                        if (event.modifiers & Qt.ShiftModifier) {
-                            root.findPrevious();
-                        } else {
-                            root.findNext();
-                        }
-                        event.accepted = true;
-                    }
+                    Keys.onReturnPressed: event => handleSearchReturn(event)
+                    Keys.onEnterPressed: event => handleSearchReturn(event)
                 }
             }
 
@@ -488,7 +479,7 @@ Column {
                 Layout.alignment: Qt.AlignVCenter
                 iconName: "close"
                 Accessible.name: I18n.tr("Close")
-                iconSize: Theme.iconSize - 2
+                iconSize: Theme.iconSizeMedium
                 iconColor: Theme.surfaceText
                 onClicked: root.hideSearch()
             }
@@ -496,8 +487,8 @@ Column {
     }
 
     StyledRect {
-        width: parent.width
-        height: parent.height - bottomControls.height - Theme.spacingM - (searchVisible ? searchBar.height + Theme.spacingM : 0)
+        Layout.fillWidth: true
+        Layout.fillHeight: true
         color: Theme.withAlpha(Theme.cardSurface, Theme.notepadTransparency)
         border.color: Theme.outlineMedium
         border.width: Theme.layerOutlineWidth
@@ -521,13 +512,21 @@ Column {
                     id: flickable
                     anchors.fill: parent
                     clip: true
-                    contentWidth: width - 11
+                    contentWidth: width - Theme.spacingM
+
+                    TextMetrics {
+                        id: lineNumberMetrics
+                        font.family: textArea.font.family
+                        font.pixelSize: textArea.font.pixelSize
+                        text: "9999"
+                    }
 
                     Rectangle {
                         id: lineNumberArea
                         anchors.left: parent.left
                         anchors.top: parent.top
-                        width: SettingsData.notepadShowLineNumbers ? Math.max(30, 32 + Theme.spacingXS) : 0
+                        readonly property real gutterWidth: Math.max(Theme.spacingXL, Math.ceil(lineNumberMetrics.width) + Theme.spacingS)
+                        width: SettingsData.notepadShowLineNumbers ? gutterWidth + Theme.spacingXS : 0
                         height: textArea.contentHeight + textArea.topPadding + textArea.bottomPadding
                         color: "transparent"
                         visible: SettingsData.notepadShowLineNumbers
@@ -537,8 +536,8 @@ Column {
                             anchors.top: parent.top
                             anchors.topMargin: textArea.topPadding
                             anchors.right: parent.right
-                            anchors.rightMargin: 2
-                            width: 32
+                            anchors.rightMargin: Theme.spacingXS / 2
+                            width: lineNumberArea.gutterWidth
                             height: textArea.contentHeight
                             model: SettingsData.notepadShowLineNumbers ? root.lineModel : []
                             interactive: false
@@ -548,7 +547,7 @@ Column {
                                 id: lineDelegate
                                 required property int index
                                 required property string modelData
-                                width: 32
+                                width: lineNumberList.width
                                 height: measuringText.contentHeight
 
                                 StyledText {
@@ -562,7 +561,7 @@ Column {
 
                                 StyledText {
                                     anchors.right: parent.right
-                                    anchors.rightMargin: 4
+                                    anchors.rightMargin: Theme.spacingXS
                                     anchors.top: parent.top
                                     text: index + 1
                                     font.family: textArea.font.family
@@ -578,7 +577,7 @@ Column {
                         id: textArea
                         placeholderText: ""
                         placeholderTextColor: Theme.surfaceTextSecondary
-                        font.family: SettingsData.notepadUseMonospace ? SettingsData.monoFontFamily : (SettingsData.notepadFontFamily || SettingsData.fontFamily)
+                        font.family: SettingsData.notepadFontFamily || (SettingsData.notepadUseMonospace ? SettingsData.monoFontFamily : SettingsData.fontFamily)
                         font.pixelSize: SettingsData.notepadFontSize * SettingsData.fontScale
                         font.letterSpacing: 0
                         color: Theme.surfaceText
@@ -744,11 +743,11 @@ Column {
                 }
             }
 
-            Rectangle {
+            DDivider {
                 id: previewDivider
+                vertical: true
                 visible: inlinePreviewVisible && previewMode === "split"
                 Layout.fillHeight: true
-                Layout.preferredWidth: 1
                 color: Theme.outlineMedium
             }
 
@@ -766,7 +765,7 @@ Column {
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    height: 36
+                    height: Theme.buttonHeightS
                     color: Theme.withAlpha(Theme.cardSurface, Theme.notepadTransparency)
                     border.width: Theme.layerOutlineWidth
                     border.color: Theme.outlineMedium
@@ -775,45 +774,35 @@ Column {
                     Row {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.rightMargin: Theme.spacingM
-                        spacing: Theme.spacingS
+                        anchors.rightMargin: Theme.spacingXS
+                        spacing: Theme.spacingXS
 
-                        // Copy plain text button
-                        DActionButton {
+                        DButton {
+                            variant: "text"
+                            buttonHeight: Theme.buttonHeightXS
+                            horizontalPadding: Theme.spacingXS
                             iconName: "content_copy"
-                            Accessible.name: I18n.tr("Copy Text")
-                            iconSize: Theme.iconSize - 4
-                            iconColor: Theme.surfaceTextMedium
-                            onClicked: copyPlainTextToClipboard()
-                        }
-
-                        StyledText {
-                            anchors.verticalCenter: parent.verticalCenter
+                            iconSize: Theme.iconSizeSmall
                             text: I18n.tr("Copy Text")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.surfaceTextMedium
+                            textColor: Theme.surfaceTextMedium
+                            onClicked: copyPlainTextToClipboard()
                         }
 
                         DDivider {
                             vertical: true
-                            height: 20
+                            height: Theme.iconSizeMedium
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
-                        // Copy HTML button
-                        DActionButton {
+                        DButton {
+                            variant: "text"
+                            buttonHeight: Theme.buttonHeightXS
+                            horizontalPadding: Theme.spacingXS
                             iconName: "code"
-                            Accessible.name: I18n.tr("Copy HTML")
-                            iconSize: Theme.iconSize - 4
-                            iconColor: Theme.surfaceTextMedium
-                            onClicked: copyHtmlToClipboard()
-                        }
-
-                        StyledText {
-                            anchors.verticalCenter: parent.verticalCenter
+                            iconSize: Theme.iconSizeSmall
                             text: I18n.tr("Copy HTML")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.surfaceTextMedium
+                            textColor: Theme.surfaceTextMedium
+                            onClicked: copyHtmlToClipboard()
                         }
                     }
                 }
@@ -826,7 +815,7 @@ Column {
                     anchors.bottom: parent.bottom
                     anchors.topMargin: Theme.spacingS
                     clip: true
-                    contentWidth: width - 11
+                    contentWidth: width - Theme.spacingM
                     contentHeight: previewText.paintedHeight + Theme.spacingM * 2
 
                     StyledText {
@@ -850,216 +839,125 @@ Column {
 
     Column {
         id: bottomControls
-        width: parent.width
+        Layout.fillWidth: true
         spacing: Theme.spacingS
 
         Item {
             id: buttonBarItem
             width: parent.width
-            height: 32
+            height: Theme.buttonHeightXS
 
-            Row {
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Theme.spacingL
+            RowLayout {
+                anchors.fill: parent
+                spacing: Theme.spacingXS
 
-                Row {
-                    spacing: Theme.spacingS
-                    DActionButton {
-                        iconName: "save"
-                        Accessible.name: I18n.tr("Save")
-                        iconSize: Theme.iconSize - 2
-                        iconColor: Theme.primary
-                        enabled: currentTab && (hasUnsavedChanges() || textArea.text.length > 0)
-                        onClicked: root.saveRequested()
-                    }
-                    StyledText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: I18n.tr("Save")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceTextMedium
-                    }
+                DButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    variant: "text"
+                    buttonHeight: Theme.buttonHeightXS
+                    horizontalPadding: Theme.spacingS
+                    iconName: "save"
+                    iconSize: Theme.iconSizeMedium
+                    iconColor: Theme.primary
+                    text: I18n.tr("Save")
+                    textColor: Theme.surfaceTextMedium
+                    enabled: currentTab && (hasUnsavedChanges() || textArea.text.length > 0)
+                    onClicked: root.saveRequested()
                 }
 
-                Row {
-                    spacing: Theme.spacingS
-                    DActionButton {
-                        iconName: "folder_open"
-                        Accessible.name: I18n.tr("Open")
-                        iconSize: Theme.iconSize - 2
-                        iconColor: Theme.secondary
-                        onClicked: root.openRequested()
-                    }
-                    StyledText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: I18n.tr("Open")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceTextMedium
-                    }
+                DButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    variant: "text"
+                    buttonHeight: Theme.buttonHeightXS
+                    horizontalPadding: Theme.spacingS
+                    iconName: "folder_open"
+                    iconSize: Theme.iconSizeMedium
+                    iconColor: Theme.secondary
+                    text: I18n.tr("Open")
+                    textColor: Theme.surfaceTextMedium
+                    onClicked: root.openRequested()
                 }
 
-                Row {
-                    spacing: Theme.spacingS
-                    DActionButton {
-                        iconName: "note_add"
-                        Accessible.name: I18n.tr("New")
-                        iconSize: Theme.iconSize - 2
-                        iconColor: Theme.surfaceText
-                        onClicked: root.newRequested()
-                    }
-                    StyledText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: I18n.tr("New")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceTextMedium
-                    }
+                DButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    variant: "text"
+                    buttonHeight: Theme.buttonHeightXS
+                    horizontalPadding: Theme.spacingS
+                    iconName: "note_add"
+                    iconSize: Theme.iconSizeMedium
+                    iconColor: Theme.surfaceText
+                    text: I18n.tr("New")
+                    textColor: Theme.surfaceTextMedium
+                    onClicked: root.newRequested()
                 }
 
-                Row {
-                    spacing: Theme.spacingS
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                DActionButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    iconName: "search"
+                    tooltipText: I18n.tr("Search", "search field placeholder")
+                    iconSize: Theme.iconSizeMedium
+                    iconColor: root.searchVisible ? Theme.primary : Theme.surfaceText
+                    onClicked: root.searchVisible ? root.hideSearch() : root.showSearch()
+                }
+
+                DActionButton {
+                    Layout.alignment: Qt.AlignVCenter
                     visible: PluginService.isPluginLoaded("dankNotepadModule")
-                    DActionButton {
-                        iconName: inlinePreviewVisible ? "visibility" : "visibility_off"
-                        Accessible.name: I18n.tr("Preview")
-                        iconSize: Theme.iconSize - 2
-                        iconColor: Theme.surfaceText
-                        enabled: textArea.text.length > 0
-                        onClicked: root.previewRequested()
-                    }
-                    StyledText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: I18n.tr("Preview")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceTextMedium
-                    }
-                }
-            }
-
-            Row {
-                id: rightButtonRow
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Theme.spacingS
-
-                DActionButton {
-                    iconName: "undo"
-                    tooltipText: I18n.tr("Undo")
-                    iconSize: Theme.iconSize - 2
-                    iconColor: textArea.canUndo ? Theme.surfaceText : Theme.surfaceTextAlpha
-                    enabled: textArea.canUndo
-                    onClicked: textArea.undo()
+                    iconName: inlinePreviewVisible ? "visibility" : "visibility_off"
+                    tooltipText: I18n.tr("Preview", "notepad toolbar button tooltip")
+                    iconSize: Theme.iconSizeMedium
+                    iconColor: inlinePreviewVisible ? Theme.primary : Theme.surfaceText
+                    enabled: textArea.text.length > 0
+                    onClicked: root.previewRequested()
                 }
 
                 DActionButton {
-                    iconName: "redo"
-                    tooltipText: I18n.tr("Redo")
-                    iconSize: Theme.iconSize - 2
-                    iconColor: textArea.canRedo ? Theme.surfaceText : Theme.surfaceTextAlpha
-                    enabled: textArea.canRedo
-                    onClicked: textArea.redo()
-                }
-
-                DDivider {
-                    vertical: true
-                    anchors.verticalCenter: parent.verticalCenter
-                    height: Theme.iconSize - 2
-                    color: Theme.outlineMedium
-                }
-
-                DActionButton {
+                    Layout.alignment: Qt.AlignVCenter
                     visible: !root.inPopout
                     iconName: "open_in_new"
                     tooltipText: I18n.tr("Open as window")
-                    iconSize: Theme.iconSize - 2
+                    iconSize: Theme.iconSizeMedium
                     iconColor: Theme.surfaceText
                     onClicked: root.popoutRequested()
                 }
 
                 DActionButton {
+                    Layout.alignment: Qt.AlignVCenter
                     visible: root.inPopout
                     iconName: "dock_to_right"
                     tooltipText: I18n.tr("Dock")
-                    iconSize: Theme.iconSize - 2
+                    iconSize: Theme.iconSizeMedium
                     iconColor: Theme.surfaceText
                     onClicked: root.dockRequested()
                 }
 
                 DActionButton {
-                    iconName: "more_horiz"
+                    Layout.alignment: Qt.AlignVCenter
+                    iconName: "settings"
                     tooltipText: I18n.tr("Settings")
-                    iconSize: Theme.iconSize - 2
+                    iconSize: Theme.iconSizeMedium
                     iconColor: Theme.surfaceText
                     onClicked: root.settingsRequested()
                 }
             }
-
-            StyledRect {
-                id: pathInfoPopup
-                visible: root.showPathInfo
-                anchors.right: parent.right
-                anchors.bottom: parent.top
-                anchors.bottomMargin: Theme.spacingS
-                width: Math.min(root.width, 360)
-                height: pathInfoRow.implicitHeight + Theme.spacingS * 2
-                radius: Theme.cornerRadius
-                color: Theme.floatingWindowNestedSurface
-                border.color: Theme.outlineMedium
-                border.width: Theme.layerOutlineWidth
-                z: 10
-
-                Row {
-                    id: pathInfoRow
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: Theme.spacingM
-                    anchors.rightMargin: Theme.spacingM
-                    spacing: Theme.spacingS
-
-                    DIcon {
-                        name: currentTab && currentTab.isTemporary ? "draft" : "description"
-                        size: Theme.iconSize - 4
-                        color: Theme.surfaceVariantText
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    StyledText {
-                        width: pathInfoRow.width - (Theme.iconSize - 4) - copyPathButton.width - Theme.spacingS * 2
-                        text: root.currentFilePath()
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceText
-                        elide: Text.ElideMiddle
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    DActionButton {
-                        id: copyPathButton
-                        iconName: "content_copy"
-                        Accessible.name: I18n.tr("Copy path")
-                        iconSize: Theme.iconSize - 6
-                        iconColor: Theme.surfaceTextMedium
-                        anchors.verticalCenter: parent.verticalCenter
-                        onClicked: {
-                            const proc = clipboardCopyProcComp.createObject(root, {
-                                content: root.currentFilePath(),
-                                running: true
-                            });
-                            proc.exited.connect(() => {
-                                ToastService.showInfo(I18n.tr("Copied to clipboard"));
-                                proc.destroy();
-                            });
-                        }
-                    }
-                }
-            }
         }
 
-        Row {
+        RowLayout {
             id: statusRow
-            width: parent.width
-            spacing: Theme.spacingL
+            x: Theme.spacingS
+            width: parent.width - Theme.spacingS
+            spacing: Theme.spacingM
 
             StyledText {
+                Layout.alignment: Qt.AlignVCenter
+                verticalAlignment: Text.AlignVCenter
+                font.features: ({
+                        "tnum": 1
+                    })
                 text: {
                     const len = textArea.text.length;
                     if (len === 0)
@@ -1071,6 +969,11 @@ Column {
             }
 
             StyledText {
+                Layout.alignment: Qt.AlignVCenter
+                verticalAlignment: Text.AlignVCenter
+                font.features: ({
+                        "tnum": 1
+                    })
                 text: textArea.lineCount === 1 ? I18n.tr("Line: %1", "singular, notepad status bar line count, %1 is 1").arg(textArea.lineCount) : I18n.tr("Lines: %1", "plural, notepad status bar line count, %1 is a count").arg(textArea.lineCount)
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.surfaceTextMedium
@@ -1078,46 +981,73 @@ Column {
                 opacity: 1.0
             }
 
-            Row {
+            Item {
+                Layout.fillWidth: true
+            }
+
+            StyledText {
+                Layout.alignment: Qt.AlignVCenter
+                verticalAlignment: Text.AlignVCenter
                 visible: textArea.text.length > 0
-                spacing: Theme.spacingXS
-
-                StyledText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    readonly property bool savingToDisk: autoSaveTimer.running && currentTab && (currentTab.isTemporary || SettingsData.notepadAutoSave)
-                    text: {
-                        if (savingToDisk) {
-                            return I18n.tr("Saving...");
-                        }
-
-                        if (currentTab && currentTab.isTemporary) {
-                            return I18n.tr("Auto saved");
-                        }
-
-                        return hasUnsavedChanges() ? I18n.tr("Unsaved changes") : I18n.tr("Saved", "notepad status, file has no unsaved changes", true);
-                    }
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: {
-                        if (savingToDisk) {
-                            return Theme.primary;
-                        }
-
-                        if (currentTab && currentTab.isTemporary) {
-                            return Theme.success;
-                        }
-
-                        return hasUnsavedChanges() ? Theme.warning : Theme.success;
-                    }
+                readonly property bool savingToDisk: autoSaveTimer.running && currentTab && (currentTab.isTemporary || SettingsData.notepadAutoSave)
+                text: {
+                    if (savingToDisk)
+                        return I18n.tr("Saving...");
+                    if (currentTab && currentTab.isTemporary)
+                        return I18n.tr("Auto saved");
+                    return hasUnsavedChanges() ? I18n.tr("Unsaved changes") : I18n.tr("Saved", "notepad status, file has no unsaved changes", true);
                 }
+                font.pixelSize: Theme.fontSizeSmall
+                color: {
+                    if (savingToDisk)
+                        return Theme.primary;
+                    if (currentTab && currentTab.isTemporary)
+                        return Theme.success;
+                    return hasUnsavedChanges() ? Theme.warning : Theme.success;
+                }
+            }
 
-                DActionButton {
-                    anchors.verticalCenter: parent.verticalCenter
-                    iconName: "info"
-                    tooltipText: I18n.tr("File info")
-                    iconSize: Theme.iconSizeSmall
-                    iconColor: root.showPathInfo ? Theme.primary : Theme.surfaceTextMedium
-                    buttonSize: 20
-                    onClicked: root.showPathInfo = !root.showPathInfo
+            DDivider {
+                vertical: true
+                Layout.alignment: Qt.AlignVCenter
+                Layout.preferredHeight: Theme.iconSizeSmall
+                visible: textArea.text.length > 0
+                color: Theme.outlineMedium
+            }
+
+            DActionButton {
+                Layout.alignment: Qt.AlignVCenter
+                iconName: "undo"
+                tooltipText: I18n.tr("Undo")
+                iconSize: Theme.iconSizeSmall
+                iconColor: textArea.canUndo ? Theme.surfaceText : Theme.surfaceTextAlpha
+                enabled: textArea.canUndo
+                onClicked: textArea.undo()
+            }
+
+            DActionButton {
+                Layout.alignment: Qt.AlignVCenter
+                iconName: "redo"
+                tooltipText: I18n.tr("Redo")
+                iconSize: Theme.iconSizeSmall
+                iconColor: textArea.canRedo ? Theme.surfaceText : Theme.surfaceTextAlpha
+                enabled: textArea.canRedo
+                onClicked: textArea.redo()
+            }
+
+            DActionButton {
+                id: infoButton
+                Layout.alignment: Qt.AlignVCenter
+                visible: textArea.text.length > 0
+                iconName: "info"
+                tooltipText: I18n.tr("File info")
+                iconSize: Theme.iconSizeSmall
+                iconColor: pathInfoMenu.renderActive ? Theme.primary : Theme.surfaceTextMedium
+                onClicked: {
+                    if (pathInfoMenu.renderActive)
+                        pathInfoMenu.hide();
+                    else
+                        pathInfoMenu.openAtItem(infoButton, infoButton.width / 2, 0, false);
                 }
             }
         }
@@ -1265,8 +1195,51 @@ Column {
     }
 
     onSurfaceVisibleChanged: {
-        if (!surfaceVisible)
+        if (!surfaceVisible) {
+            pathInfoMenu.hide();
             contextMenu.hide();
+        }
+    }
+
+    DContextMenu {
+        id: pathInfoMenu
+        menuEdge: "bottom"
+        customContentWidth: Math.min(root.width, 360)
+        customContent: Component {
+            RowLayout {
+                width: parent ? parent.width : 0
+                spacing: Theme.spacingS
+
+                DIcon {
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.leftMargin: Theme.spacingS
+                    name: root.currentTab && root.currentTab.isTemporary ? "draft" : "description"
+                    size: Theme.iconSizeSmall
+                    color: Theme.surfaceVariantText
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                    text: root.currentFilePath()
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.surfaceText
+                    elide: Text.ElideMiddle
+                }
+
+                DActionButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    iconName: "content_copy"
+                    tooltipText: I18n.tr("Copy path")
+                    iconSize: Theme.iconSizeSmall
+                    iconColor: Theme.surfaceTextMedium
+                    onClicked: {
+                        root.copyToClipboard(root.currentFilePath());
+                        pathInfoMenu.hide();
+                    }
+                }
+            }
+        }
     }
 
     DContextMenu {

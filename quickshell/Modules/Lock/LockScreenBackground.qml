@@ -19,8 +19,17 @@ Item {
             return "";
         return "file://" + path.split('/').map(s => encodeURIComponent(s)).join('/');
     }
-    readonly property bool ready: wallpaperBackground.active ? (wallpaperBackground.item?.ready ?? false) : (backdropLoader.item?.ready || backdropLoader.item?.liveReady || false)
     readonly property string renderKey: LockPlacementService.backgroundKey(screenName, width, height)
+    // Decoding and blurring the wallpaper at lock time holds back the lock surface's first frame.
+    readonly property string bakedPath: asynchronous ? "" : LockPlacementService.bakedBackgroundFor(screenName, renderKey)
+    readonly property bool baked: bakedPath !== "" && bakedImage.status !== Image.Error
+    readonly property bool liveReady: wallpaperBackground.active ? (wallpaperBackground.item?.ready ?? false) : (backdropLoader.item?.ready || backdropLoader.item?.liveReady || false)
+    readonly property bool ready: baked || liveReady
+
+    // For the loaders' own bindings: read through a property, the answer is still the old one when their size changes.
+    function bakedNow() {
+        return !asynchronous && bakedImage.status !== Image.Error && LockPlacementService.bakedBackgroundFor(screenName, LockPlacementService.backgroundKey(screenName, width, height)) !== "";
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -31,7 +40,7 @@ Item {
         id: backdropLoader
         anchors.fill: parent
         active: {
-            if (root.hasCustomWallpaper)
+            if (root.bakedNow() || root.hasCustomWallpaper)
                 return false;
             var currentWallpaper = SessionData.getMonitorWallpaperImage(screenName);
             return !currentWallpaper || (currentWallpaper && currentWallpaper.startsWith("#"));
@@ -64,7 +73,7 @@ Item {
         readonly property real screenScale: CompositorService.getScreenScale(Quickshell.screens.find(s => s.name === root.screenName) ?? null)
         readonly property size decodeSize: Qt.size(Math.round(width * screenScale), Math.round(height * screenScale))
 
-        active: wallpaperSource !== "" && width > 0 && height > 0
+        active: !root.bakedNow() && wallpaperSource !== "" && width > 0 && height > 0
         asynchronous: root.asynchronous
 
         sourceComponent: fillModeName === "Scrolling" ? scrollWallpaperComp : plainWallpaperComp
@@ -149,5 +158,13 @@ Item {
         anchors.fill: parent
         color: Theme.screenOffColor
         opacity: Theme.lockScreenScrimAlpha
+        visible: !root.baked
+    }
+
+    Image {
+        id: bakedImage
+        anchors.fill: parent
+        source: root.bakedPath !== "" ? root.encodeFileUrl(root.bakedPath) : ""
+        cache: false
     }
 }

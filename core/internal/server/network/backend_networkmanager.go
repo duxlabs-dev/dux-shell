@@ -70,7 +70,6 @@ type cellularDeviceInfo struct {
 
 type NetworkManagerBackend struct {
 	nmConn          any
-	ethernetDevice  any
 	ethernetDevices map[string]*ethernetDeviceInfo
 	cellularDevice  any
 	cellularDevices map[string]*cellularDeviceInfo
@@ -262,9 +261,6 @@ func (b *NetworkManagerBackend) Initialize() error {
 				permHwAddress: permHwAddr,
 			})
 
-			if b.ethernetDevice == nil {
-				b.ethernetDevice = dev
-			}
 			if err := b.updateEthernetState(); err != nil {
 				continue
 			}
@@ -458,9 +454,8 @@ func (b *NetworkManagerBackend) setCellularDeviceInfo(iface string, info *cellul
 	b.devMutex.Unlock()
 }
 
-// removeEthernetDeviceByPath deletes the device and returns a snapshot of
-// what's left so the caller can pick a replacement without holding devMutex
-func (b *NetworkManagerBackend) removeEthernetDeviceByPath(path dbus.ObjectPath) (removed *ethernetDeviceInfo, remaining map[string]*ethernetDeviceInfo, found bool) {
+// removeEthernetDeviceByPath deletes the device and returns the removed device.
+func (b *NetworkManagerBackend) removeEthernetDeviceByPath(path dbus.ObjectPath) (removed *ethernetDeviceInfo, found bool) {
 	b.devMutex.Lock()
 	defer b.devMutex.Unlock()
 	for iface, info := range b.ethernetDevices {
@@ -468,11 +463,9 @@ func (b *NetworkManagerBackend) removeEthernetDeviceByPath(path dbus.ObjectPath)
 			continue
 		}
 		delete(b.ethernetDevices, iface)
-		remaining = make(map[string]*ethernetDeviceInfo, len(b.ethernetDevices))
-		maps.Copy(remaining, b.ethernetDevices)
-		return info, remaining, true
+		return info, true
 	}
-	return nil, nil, false
+	return nil, false
 }
 
 func (b *NetworkManagerBackend) removeWifiDeviceByPath(path dbus.ObjectPath) (removed *wifiDeviceInfo, remaining map[string]*wifiDeviceInfo, found bool) {

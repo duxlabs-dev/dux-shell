@@ -89,6 +89,33 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "base=$(gh pr view ${{ needs.gate.outputs.pr }} --json baseRefName --jq .baseRefName)" >> "$GITHUB_OUTPUT"
 
+      # Computed here, not by the model: inline only, never a script from the PR checkout.
+      - name: Merge state
+        id: merge
+        env:
+          BASE: ${{ steps.pr.outputs.base }}
+        run: |
+          base="origin/$BASE"
+          behind=$(git rev-list --count "HEAD..$base")
+          mb=$(git merge-base "$base" HEAD)
+          names() { sed -n '1,8p' | paste -sd, - | sed 's/,/, /g'; }
+          files=
+          out=$(git merge-tree --write-tree --name-only --no-messages "$base" HEAD) && rc=0 || rc=$?
+          case $rc in
+            0) line="**Conflicts:** none with \`$BASE\` ($behind behind)." ;;
+            1)
+              files=$(printf '%s\n' "$out" | tail -n +2 | sort)
+              line="**Conflicts:** with \`$BASE\` ($behind behind) in $(printf '%s\n' "$files" | wc -l) files: $(printf '%s\n' "$files" | names). Rebase before merging."
+              ;;
+            *) line="**Conflicts:** could not be computed ($behind behind \`$BASE\`)." ;;
+          esac
+          both=$(comm -12 <(git diff --name-only "$mb" HEAD | sort) <(git diff --name-only "$mb" "$base" | sort) | comm -23 - <(printf '%s\n' "$files"))
+          if [ -n "$both" ]; then
+            line="$line Also changed on \`$BASE\` since the branch point, $(printf '%s\n' "$both" | wc -l) files: $(printf '%s\n' "$both" | names)."
+          fi
+          echo "line=$line" >> "$GITHUB_OUTPUT"
+          echo "mergebase=$mb" >> "$GITHUB_OUTPUT"
+
       - uses: anthropics/claude-code-action@9ca9355b36297178e28d37c799d1c9c8a28e6507
         env:
           CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
@@ -107,22 +134,29 @@ jobs:
             Text after `/claude review` is an optional focus. Honor it but still report anything serious outside it.
             The PR head is checked out and the base branch is fetched as `origin/${{ steps.pr.outputs.base }}`. Use `gh pr view ${{ needs.gate.outputs.pr }}` for title and description.
             Get the diff from git, never `gh pr diff` (GitHub refuses diffs over 20000 lines): `git diff --stat origin/${{ steps.pr.outputs.base }}...HEAD`, then `git diff origin/${{ steps.pr.outputs.base }}...HEAD -- <path>` per file or directory. Read surrounding code as needed. Split a large PR across Task agents by area.
+            A `dux-qml-common` or `dux-qt-runtime` line in the stat is a submodule bump, and its contents are part of this PR: read them with `git diff --submodule=diff origin/${{ steps.pr.outputs.base }}...HEAD -- <submodule>`. If git cannot show them, say so in the summary.
+
+            Merge state, computed by the workflow, which adds it to the summary itself. Do not write it:
+            ${{ steps.merge.outputs.line }}
+            For files changed on both sides, read what the base did with `git diff ${{ steps.merge.outputs.mergebase }} origin/${{ steps.pr.outputs.base }} -- <file>` and check the PR still fits it: a renamed property, a moved handler, a changed signature.
 
             Steps:
             1. Read AGENTS.md and CONTRIBUTING.md. AGENTS.md rules are review criteria, not style.
             2. Read the PR title, description and diff.
-            3. Check existing comments so you don't repeat them: `gh api --method GET repos/${{ github.repository }}/pulls/${{ needs.gate.outputs.pr }}/comments` and `gh pr view ${{ needs.gate.outputs.pr }} --comments`. Skip findings already covered by a comment that still applies.
-            4. Verify each candidate finding against the code. Drop anything you can't confirm.
-            5. Post one inline comment per confirmed finding with `mcp__github_inline_comment__create_inline_comment` (`confirmed: true`). Say what's wrong, why, and the fix. Add a committable suggestion only if it alone fully fixes the issue.
-            6. Replace the body of the in-progress comment with the summary: `gh api -X PATCH repos/${{ github.repository }}/issues/comments/${{ steps.start.outputs.comment }} -f body=...`. Edit only that comment. Never post a new comment or edit any other. Format:
+            3. Audit what the diff removes or moves, in this repo and in a bumped submodule: key handlers (`Keys.on*`, `Qt.Key_*`, shortcuts), focus (`focus:`, `forceActiveFocus`, `KeyboardFocus.`, `WlrKeyboardFocus`), close and outside-click handling, focus rings and highlights, signal handlers, readers of a settings key, options in a list or menu, IPC functions. Find where each went on HEAD with `git grep`. One that is gone with no replacement and no mention in the PR description is a finding.
+            4. Check existing comments so you don't repeat them: `gh api --method GET repos/${{ github.repository }}/pulls/${{ needs.gate.outputs.pr }}/comments` and `gh pr view ${{ needs.gate.outputs.pr }} --comments`. Skip findings already covered by a comment that still applies.
+            5. Verify each candidate finding against the code. Drop anything you can't confirm.
+            6. Post one inline comment per confirmed finding with `mcp__github_inline_comment__create_inline_comment` (`confirmed: true`). Say what's wrong, why, and the fix. Add a committable suggestion only if it alone fully fixes the issue.
+            7. Replace the body of the in-progress comment with the summary: `gh api -X PATCH repos/${{ github.repository }}/issues/comments/${{ steps.start.outputs.comment }} -f body=...`. Edit only that comment. Never post a new comment or edit any other. Format:
 
                ## Claude review
-               <one line verdict>
+               "<N> issues found." or "No issues found."
                - <finding, file:line> per inline comment posted this run
                Docs pending: <items>, only when the PR adds or changes an IPC function, CLI flag or setting and links no dux-docs PR
                Checked: <one line>. Model: claude-opus-5-5.
 
-               No findings: "No issues found." plus what was checked.
+               The first line may add one sentence on what changed since an earlier review. Report issues only: no verdict, and never say whether the PR is good, ready, safe or should be merged.
+               You read code and ran nothing, so never say the PR was run or tested.
 
             Flag only issues introduced by this PR:
             - Bugs: wrong logic, crashes, nil/undefined access, races, leaks (timers, connections, processes, handles), bad Go error handling, edge cases that will clearly be hit.
@@ -131,6 +165,7 @@ jobs:
             - Security: command injection, path traversal, unsafe file permissions, secrets in code.
             - Reuse: a new component or delegate that near-duplicates an existing one. Before accepting a new .qml file, grep quickshell/Widgets, quickshell/Modules/Settings/Widgets and dux-qml-common/DCommon/Widgets for a similar name or role, and suggest extending the existing one.
             - Tokens: a literal number for spacing, size, radius, column count or duration in QML where Theme, SettingsMetrics or DashMetrics already names one.
+            - Test bloat: added tests that would pass on the broken code, restate defaults or tables, cover behavior the PR did not change, or load anything under `Modules/`, `Modals/` or `Widgets/` (AGENTS.md, Tests). A fix needs one test that fails without it. Name the ones to drop.
             - Contract drift: the same rule implemented in Go and QML (path matching, ownership, ordering) that can disagree, and IPC/CLI functions that report success before an async step decides the outcome.
             - CONTRIBUTING.md rules: user-facing strings in `I18n.tr()` with translator context, reuse existing terms from quickshell/translations/en.json; en.json and template.json must not be touched in a PR; mocks under core/internal/mocks/ are regenerated not hand-edited; new dux-qml-common contract properties need the matching library change. The second `I18n.tr()` argument is a translator comment, not a catalog key; only a third `true` argument makes a separate entry.
 
@@ -156,6 +191,17 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh api "repos/${{ github.repository }}/issues/comments/${{ steps.start.outputs.comment }}" --jq .body | grep -q '^## Claude review'
+
+      - name: Add merge state to the summary
+        if: steps.merge.outputs.line != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LINE: ${{ steps.merge.outputs.line }}
+          COMMENT: repos/${{ github.repository }}/issues/comments/${{ steps.start.outputs.comment }}
+        run: |
+          gh api "$COMMENT" --jq .body > "$RUNNER_TEMP/body.md"
+          { head -n 1 "$RUNNER_TEMP/body.md"; printf '\n%s\n\n' "$LINE"; tail -n +2 "$RUNNER_TEMP/body.md"; } > "$RUNNER_TEMP/summary.md"
+          gh api -X PATCH "$COMMENT" -F "body=@$RUNNER_TEMP/summary.md"
 
       - name: Drop the comment of a superseded run
         if: cancelled() && steps.start.outputs.comment != ''

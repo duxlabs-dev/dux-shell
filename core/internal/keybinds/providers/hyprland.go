@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -13,6 +12,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/config"
 	"github.com/duxlabs-dev/dux-shell/core/internal/keybinds"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
 
@@ -102,11 +102,11 @@ func (h *HyprlandProvider) convertSection(section *HyprlandSection, subcategory 
 	}
 }
 
-var luaFunctionActionPattern = regexp.MustCompile(`^(function\s*\(|[A-Za-z_][A-Za-z0-9_.]*$)`)
+var luaFunctionActionPattern = lazyregexp.New(`^(function\s*\(|[A-Za-z_][A-Za-z0-9_.]*$)`)
 
 // A function or named-function action says nothing about what it does; its description does.
 func (h *HyprlandProvider) categorizeBind(kb *HyprlandKeyBinding) string {
-	if kb.Params != "" || !luaFunctionActionPattern.MatchString(kb.Dispatcher) {
+	if kb.Params != "" || !luaFunctionActionPattern().MatchString(kb.Dispatcher) {
 		return h.categorizeByDispatcher(kb.Dispatcher)
 	}
 	if _, known := luaActionStringFromHyprlangAction(kb.Dispatcher); known {
@@ -307,11 +307,11 @@ func (h *HyprlandProvider) validateAction(action string) error {
 	return nil
 }
 
-var luaExprActionPattern = regexp.MustCompile(`^(function\s*\(|hl\.)`)
+var luaExprActionPattern = lazyregexp.New(`^(function\s*\(|hl\.)`)
 
 // The balance check keeps malformed input from corrupting the generated file.
 func isRawLuaActionText(action string) bool {
-	if !luaExprActionPattern.MatchString(action) {
+	if !luaExprActionPattern().MatchString(action) {
 		return false
 	}
 	depth := 0
@@ -362,6 +362,11 @@ func (h *HyprlandProvider) SetBind(key, action, description string, options map[
 		existingBinds = make(map[string]*hyprlandOverrideBind)
 	}
 
+	h.putOverrideBind(existingBinds, h.mainConfigBinds(), key, action, description, options)
+	return h.writeOverrideBinds(existingBinds)
+}
+
+func (h *HyprlandProvider) putOverrideBind(binds map[string]*hyprlandOverrideBind, mainBinds *HyprlandParser, key, action, description string, options map[string]any) {
 	var flags string
 	if options != nil {
 		if f, ok := options["flags"].(string); ok {
@@ -372,12 +377,12 @@ func (h *HyprlandProvider) SetBind(key, action, description string, options map[
 	canonicalKey := canonicalHyprlandOverrideKey(key)
 	normalizedKey := hyprlandOverrideMapKey(canonicalKey)
 	var device string
-	if prev := existingBinds[normalizedKey]; prev != nil {
+	if prev := binds[normalizedKey]; prev != nil {
 		device = prev.Device
 	} else {
-		device = h.mainConfigBindDevice(normalizedKey)
+		device = mainConfigBindDevice(mainBinds, normalizedKey)
 	}
-	existingBinds[normalizedKey] = &hyprlandOverrideBind{
+	binds[normalizedKey] = &hyprlandOverrideBind{
 		Key:          canonicalKey,
 		Action:       action,
 		Description:  description,
@@ -386,13 +391,18 @@ func (h *HyprlandProvider) SetBind(key, action, description string, options map[
 		Options:      options,
 		RawLuaAction: isRawLuaActionText(action),
 	}
-
-	return h.writeOverrideBinds(existingBinds)
 }
 
-func (h *HyprlandProvider) mainConfigBindDevice(normalizedKey string) string {
+func (h *HyprlandProvider) mainConfigBinds() *HyprlandParser {
 	parser := NewHyprlandParser(h.configPath)
 	if _, err := parser.ParseWithDMS(); err != nil {
+		return nil
+	}
+	return parser
+}
+
+func mainConfigBindDevice(parser *HyprlandParser, normalizedKey string) string {
+	if parser == nil {
 		return ""
 	}
 	if kb := parser.bindMap[normalizedKey]; kb != nil && kb.Device != "" {
@@ -428,6 +438,52 @@ func (h *HyprlandProvider) ResetBind(key string) error {
 	}
 	normalizedKey := hyprlandOverrideMapKey(key)
 	delete(existingBinds, normalizedKey)
+	return h.writeOverrideBinds(existingBinds)
+}
+
+// CanWriteBinds reports whether SetBind can write: the main config must be hyprland.lua.
+func (h *HyprlandProvider) CanWriteBinds() bool {
+	return h.ensureWritableConfig() == nil
+}
+
+type BindSpec struct {
+	Key         string
+	Action      string
+	Description string
+}
+
+// ReplaceBindsByActionPrefix swaps every override bind whose action starts with prefix for binds, in one write.
+func (h *HyprlandProvider) ReplaceBindsByActionPrefix(prefix string, binds []BindSpec) error {
+	if err := h.ensureWritableConfig(); err != nil {
+		return err
+	}
+	for _, bind := range binds {
+		if err := h.validateAction(bind.Action); err != nil {
+			return err
+		}
+	}
+	existingBinds, err := h.loadOverrideBinds()
+	if err != nil {
+		return err
+	}
+	removed := false
+	for key, bind := range existingBinds {
+		if bind.Unbind || !strings.HasPrefix(bind.Action, prefix) {
+			continue
+		}
+		delete(existingBinds, key)
+		removed = true
+	}
+	if !removed && len(binds) == 0 {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(h.GetOverridePath()), 0o755); err != nil {
+		return fmt.Errorf("failed to create dms directory: %w", err)
+	}
+	mainBinds := h.mainConfigBinds()
+	for _, bind := range binds {
+		h.putOverrideBind(existingBinds, mainBinds, bind.Key, bind.Action, bind.Description, nil)
+	}
 	return h.writeOverrideBinds(existingBinds)
 }
 

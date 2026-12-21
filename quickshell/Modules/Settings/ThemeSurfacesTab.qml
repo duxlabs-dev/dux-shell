@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
+import qs.DCommon.Settings as DSettings
 import qs.Modules.Settings.Widgets
 
 Column {
@@ -252,6 +253,18 @@ Column {
                 onNavigated: keyboard => root.parentModal?.navigateTo("surface_shadows", keyboard)
                 onToggled: checked => SettingsData.set("m3ElevationEnabled", checked)
             }
+
+            SettingsButtonGroupRow {
+                tab: "theme"
+                tags: ["control", "center", "edit", "mode", "widgets", "add", "panel", "sheet", "docked", "layout", "dash", "dashboard"]
+                settingKey: "controlCenterEditLayout"
+                text: I18n.tr("Edit layout", "control center and dash edit mode widget list placement")
+                model: [I18n.tr("Docked", "control center and dash edit layout option, widget list beside the panel"), I18n.tr("Sheet", "control center and dash edit layout option, widget list in a sheet over the panel")]
+                values: ["docked", "sheet"]
+                value: SettingsData.controlCenterEditLayout
+                fallbackValue: "docked"
+                onValueSelected: value => SettingsData.set("controlCenterEditLayout", value)
+            }
         }
     }
 
@@ -439,6 +452,40 @@ Column {
     SettingsDeferred {
         SettingsCard {
             tab: "theme"
+            tags: ["settings", "window", "layout", "title", "header", "handle", "grip", "hidden", "sidebar"]
+            title: I18n.tr("Settings")
+            settingKey: "settingsWindow"
+
+            SettingsToggleRow {
+                tab: "theme"
+                tags: ["settings", "floating", "window", "title", "bar", "header", "csd", "ssd", "decoration", "compositor", "kwin", "controls"]
+                settingKey: "floatingWindowTitleBars"
+                text: I18n.tr("Title bars")
+                description: I18n.tr("Off lets the compositor decorate DMS windows. Open windows update when reopened.", "theme floating windows section, title bars toggle description")
+                checked: SettingsData.floatingWindowTitleBars
+                onToggled: checked => SettingsData.set("floatingWindowTitleBars", checked)
+            }
+
+            SettingsRow {
+                tab: "theme"
+                tags: ["settings", "window", "layout", "title", "header", "buttons", "integrated", "handle", "grip", "drag", "hidden", "escape", "maximize", "close"]
+                settingKey: "settingsWindowLayout"
+                title: I18n.tr("Layout", "noun, settings section title for arrangement options")
+                visible: SettingsData.floatingWindowTitleBars
+
+                body: DSettings.SettingsWindowLayoutPicker {
+                    value: SettingsData.settingsWindowLayout
+                    sidebarColor: SettingsMetrics.windowSidebarColor
+                    paneColor: SettingsMetrics.windowPaneColor
+                    onChosen: value => SettingsData.set("settingsWindowLayout", value)
+                }
+            }
+        }
+    }
+
+    SettingsDeferred {
+        SettingsCard {
+            tab: "theme"
             tags: ["floating", "window", "settings", "notepad", "authentication", "polkit", "opacity", "transparency", "foreground", "tile", "tiling", "override"]
             title: I18n.tr("Floating windows")
             settingKey: "floatingWindows"
@@ -480,16 +527,6 @@ Column {
 
             SettingsToggleRow {
                 tab: "theme"
-                tags: ["floating", "window", "title", "bar", "header", "csd", "decoration", "compositor", "kwin", "controls"]
-                settingKey: "floatingWindowTitleBars"
-                text: I18n.tr("Title bars")
-                description: I18n.tr("Off lets the compositor decorate DMS windows. Open windows update when reopened.", "theme floating windows section, title bars toggle description")
-                checked: SettingsData.floatingWindowTitleBars
-                onToggled: checked => SettingsData.set("floatingWindowTitleBars", checked)
-            }
-
-            SettingsToggleRow {
-                tab: "theme"
                 tags: ["floating", "window", "tile", "tiling", "compositor", "rule", "niri", "hyprland", "mango"]
                 settingKey: "dmsWindowsFloating"
                 text: I18n.tr("Open floating")
@@ -497,6 +534,8 @@ Column {
                 visible: windowRulesInclude.compositorSupported
                 checked: CompositorService.dmsWindowFloatingActive
                 modified: !checked
+                resetByKeys: false
+                onResetRequested: toggled(true)
                 onToggled: checked => {
                     CompositorService.setDmsWindowFloatingRule(checked);
                     if (checked)
@@ -592,19 +631,6 @@ Column {
                     }
                 ]
                 onModeSelected: mode => SettingsData.set("controlCenterTileColorMode", mode)
-            }
-
-            SettingsButtonGroupRow {
-                tab: "theme"
-                tags: ["control", "center", "edit", "mode", "widgets", "add", "panel", "sheet", "docked", "layout"]
-                settingKey: "controlCenterEditLayout"
-                text: I18n.tr("Edit layout", "control center edit mode widget list placement")
-                description: I18n.tr("Where the widget list sits while editing the Control Center", "control center edit layout setting description")
-                model: [I18n.tr("Docked", "control center edit layout option, widget list beside the panel"), I18n.tr("Sheet", "control center edit layout option, widget list in a sheet over the panel")]
-                values: ["docked", "sheet"]
-                value: SettingsData.controlCenterEditLayout
-                fallbackValue: "docked"
-                onValueSelected: value => SettingsData.set("controlCenterEditLayout", value)
             }
 
             SettingsSliderRow {

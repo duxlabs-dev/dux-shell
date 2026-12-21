@@ -22,6 +22,7 @@ Item {
     readonly property bool selectedIslandFree: bar.selectedBarIsIsland && SettingsData.islandFreePlacement(bar.selectedBarConfig)
     readonly property bool selectedIslandOverlay: bar.selectedBarIsIsland && bar.islandSetting("islandFloating") && !selectedIslandFree
     readonly property bool selectedIslandDocked: bar.selectedBarIsIsland && !selectedIslandFree
+    readonly property bool selectedIslandOverviewToggle: selectedIslandDocked && CompositorService.supportsNativeOverview && !bar.selectedBarFrameStyled
     readonly property bool popupGapsFramed: SettingsData.barUsesConnectedFrameStyle(bar.selectedBarConfig) && !(bar.selectedBarConfig?.useOverlayLayer ?? false)
     readonly property bool popupGapsZeroed: popupGapsFramed || SettingsData.barConnectsPopouts(bar.selectedBarConfig)
     readonly property bool selectedBarHasNotch: !bar.selectedBarIsIsland && (bar.selectedBarConfig?.position ?? SettingsData.Position.Top) === SettingsData.Position.Top && bar.selectedBarScreens.some(screen => NotchGeometry.cutout(DMSService.deviceCompatible, screen.width, screen.height, CompositorService.getScreenScale(screen)) !== null)
@@ -268,7 +269,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: (bar.selectedBarConfig?.enabled ?? false) && (!bar.selectedBarIsIsland || dankBarTab.selectedIslandOverlay)
+            when: (bar.selectedBarConfig?.enabled ?? false) && (!bar.selectedBarIsIsland || dankBarTab.selectedIslandOverlay || dankBarTab.selectedIslandOverviewToggle)
 
             SettingsCard {
                 iconName: "visibility"
@@ -338,8 +339,8 @@ Item {
 
                 SettingsToggleRow {
                     settingKey: "barOpenOnOverview"
-                    tags: ["bar", "overview", "niri", "show"]
-                    visible: CompositorService.supportsNativeOverview && !bar.islandOwnsSelectedBarTop && !bar.selectedBarFrameStyled
+                    tags: ["bar", "overview", "niri", "umbriel", "show"]
+                    visible: CompositorService.supportsNativeOverview && !bar.islandShadowsSelectedBar && !dankBarTab.selectedIslandFree && !bar.selectedBarFrameStyled
                     text: I18n.tr("Show on overview")
                     checked: bar.selectedBarConfig?.openOnOverview ?? false
                     onToggled: toggled => SettingsData.updateBarConfig(bar.selectedBarId, {
@@ -421,7 +422,7 @@ Item {
 
                 SettingsToggleRow {
                     settingKey: "frameShowOnOverview"
-                    tags: ["frame", "overview", "show", "hide", "niri"]
+                    tags: ["frame", "overview", "show", "hide", "niri", "umbriel"]
                     text: I18n.tr("Show on overview")
                     visible: CompositorService.supportsNativeOverview
                     checked: SettingsData.frameShowOnOverview
@@ -715,7 +716,7 @@ Item {
                 }
 
                 SettingsDropdownRow {
-                    text: I18n.tr("Horizontal (Shift + scroll)", "bar scroll wheel horizontal axis label")
+                    text: I18n.tr("Horizontal", "bar scroll wheel horizontal axis label")
                     resetStore: bar
                     resetKeys: ["scrollXBehavior"]
                     options: scrollCard.behaviorLabels

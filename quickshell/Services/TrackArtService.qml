@@ -30,8 +30,8 @@ Singleton {
         })
     property alias _bgArtSource: root.resolvedArtUrl
     property bool loading: false
-    // sha1s of placeholder art to reject (Chrome's own logo, shown before real cover).
-    readonly property var _artHashDenylist: ["764a730860c5b8a7bbee690ee5a443672ae37dc8"]
+    // sha1s of browser logos published as art before the real cover: Chrome, Brave, Brave Origin
+    readonly property var _artHashDenylist: ["764a730860c5b8a7bbee690ee5a443672ae37dc8", "e41a2265fb57a79a93f93c971d18ca6de076cd75", "1a0e138f1c6817d0b68f43d4ff3f8ba64b2ce001"]
 
     function djb2Hash(str) {
         if (!str)

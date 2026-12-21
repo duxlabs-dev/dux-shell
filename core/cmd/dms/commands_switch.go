@@ -19,22 +19,27 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const switchDMSDep = "dms (Dux Shell)"
+const (
+	switchDMSDep     = "dms (Dux Shell)"
+	switchRuntimeDep = "dux-qt-runtime"
+)
 
 // The greeter runs the shell's QML, so it moves with dms or the login screen can break.
-var switchFamily = []string{switchDMSDep, "quickshell", "dux-greeter"}
+var switchFamily = []string{switchDMSDep, switchRuntimeDep, "dux-greeter"}
 
+// quickshell is left out: it is still packaged for other shells, and dms no longer runs on it.
 var switchAliases = map[string]string{
-	"dms":          switchDMSDep,
-	"quickshell":   "quickshell",
-	"dux-greeter":  "dux-greeter",
-	"dms-greeter":  "dux-greeter",
-	"greeter":      "dux-greeter",
-	"dux-calendar": "dux-calendar",
-	"dankcalendar": "dux-calendar",
-	"dux-files":    "dux-files",
-	"dux-search":   "dux-search",
-	"danksearch":   "dux-search",
+	"dms":            switchDMSDep,
+	"dux-qt-runtime": switchRuntimeDep,
+	"runtime":        switchRuntimeDep,
+	"dux-greeter":    "dux-greeter",
+	"dms-greeter":    "dux-greeter",
+	"greeter":        "dux-greeter",
+	"dux-calendar":   "dux-calendar",
+	"dankcalendar":   "dux-calendar",
+	"dux-files":      "dux-files",
+	"dux-search":     "dux-search",
+	"danksearch":     "dux-search",
 }
 
 var switchAssumeYes bool
@@ -44,8 +49,8 @@ var switchCmd = &cobra.Command{
 	Short: "Switch DMS packages between stable and beta builds",
 	Long: `Switch installed DMS packages between stable releases and beta builds.
 
-With no packages, dms, quickshell and dux-greeter switch together. Name packages
-(dms, quickshell, dux-greeter, dux-calendar, dux-search, dux-files) to switch only those.
+With no packages, dms, dux-qt-runtime and dux-greeter switch together. Name packages
+(dms, dux-qt-runtime, dux-greeter, dux-calendar, dux-search, dux-files) to switch only those.
 
 Settings, plugins, themes and session state are backed up before anything changes.
 Settings written by beta can lose options on stable, so switching back to stable
@@ -124,22 +129,11 @@ func runSwitch(channel string, packages []string) error {
 		return nil
 	}
 
-	shellChanges := false
-	snapshotLabel := ""
 	fmt.Printf("\nSwitching to %s:\n", channel)
 	for _, swap := range swaps {
 		fmt.Printf("  %s → %s\n", switchLabel(swap.From), switchLabel(swap.To))
-		switch swap.Dep {
-		case switchDMSDep:
-			shellChanges = true
-			snapshotLabel = "stable"
-			if target == deps.VariantStable {
-				snapshotLabel = "beta"
-			}
-		case "quickshell":
-			shellChanges = true
-		}
 	}
+	shellChanges, snapshotLabel := switchEffects(swaps, target)
 	if snapshotLabel != "" {
 		dir, _ := backup.SnapshotDir()
 		fmt.Printf("\nYour DMS settings will be backed up to %s first.\n", dir)
@@ -187,6 +181,23 @@ func runSwitch(channel string, packages []string) error {
 	}
 	fmt.Println("Done.")
 	return nil
+}
+
+// switchEffects reports whether the running shell must restart and which channel's settings to back up.
+func switchEffects(swaps []distros.VariantSwap, target deps.PackageVariant) (shellChanges bool, snapshotLabel string) {
+	for _, swap := range swaps {
+		switch swap.Dep {
+		case switchDMSDep:
+			shellChanges = true
+			snapshotLabel = "stable"
+			if target == deps.VariantStable {
+				snapshotLabel = "beta"
+			}
+		case switchRuntimeDep:
+			shellChanges = true
+		}
+	}
+	return shellChanges, snapshotLabel
 }
 
 func runSwaps(ctx context.Context, swapper distros.VariantSwapper, swaps []distros.VariantSwap) error {

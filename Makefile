@@ -18,8 +18,15 @@ QMLTESTRUNNER ?=
 SHELL_INSTALL_DIR=$(DATA_DIR)/quickshell/dms
 ASSETS_DIR=assets
 APPLICATIONS_DIR=$(DATA_DIR)/applications
+# polkit before 126 reads only /etc and /usr/share, so a /usr/local install goes to /etc
+POLKIT_RULES_DIR ?= $(if $(filter /usr,$(PREFIX)),$(DATA_DIR),$(DESTDIR)/etc)/polkit-1/rules.d
 
-.PHONY: all build dev run clean lint-qml install install-bin install-completions install-systemd install-icon install-desktop uninstall uninstall-bin uninstall-shell uninstall-completions uninstall-systemd uninstall-icon uninstall-desktop help
+# Embed the dux-qt-runtime when none is installed, so a plain `make` always starts.
+# QTRUNTIME=0 or QTRUNTIME=1 forces either way.
+QTRUNTIME ?= $(or $(QTBASE),$(if $(shell /sbin/ldconfig -p 2>/dev/null | grep -E 'libdux-qt-(runtime|base)\.so\.0'),0,1))
+export QTRUNTIME
+
+.PHONY: all build dev run clean lint-qml install install-bin install-completions install-systemd install-icon install-desktop install-polkit uninstall uninstall-bin uninstall-shell uninstall-completions uninstall-systemd uninstall-icon uninstall-desktop uninstall-polkit help
 
 all: build
 
@@ -46,14 +53,21 @@ lint-qml:
 test-qml:
 	QMLTESTRUNNER="$(QMLTESTRUNNER)" python3 quickshell/tests/run-qml.py
 
-.PHONY: update-common update-qtbase
+.PHONY: update-common update-qtruntime update-go
 update-common:
 	git submodule update --remote --merge dux-qml-common
 	nix --extra-experimental-features 'nix-command flakes' flake update dank-qml-common
 
-update-qtbase:
-	git submodule update --remote --merge dux-qt-base
-	nix --extra-experimental-features 'nix-command flakes' flake update dux-qt-base
+update-qtruntime:
+	git submodule update --remote --merge dux-qt-runtime
+	nix --extra-experimental-features 'nix-command flakes' flake update dux-qt-runtime
+
+DUX_GO_MODULES ?= dux-icons dux-go
+
+# GOWORK=off so a local go.work never leaks checkout paths into go.mod/go.sum.
+update-go:
+	cd core && GOWORK=off GOPROXY=direct go get $(addprefix github.com/duxlabs-dev/,$(addsuffix @master,$(DUX_GO_MODULES)))
+	cd core && GOWORK=off go mod tidy
 
 # Installation targets
 install-bin:
@@ -100,7 +114,12 @@ install-desktop:
 	@update-desktop-database -q $(APPLICATIONS_DIR) 2>/dev/null || true
 	@echo "Desktop entries installed"
 
-install: install-bin install-completions install-systemd install-icon install-desktop
+install-polkit:
+	@echo "Installing polkit rules..."
+	@install -D -m 644 $(ASSETS_DIR)/polkit/dev.duxlabs.shell.rules $(POLKIT_RULES_DIR)/dev.duxlabs.shell.rules
+	@echo "Polkit rules installed"
+
+install: install-bin install-completions install-systemd install-icon install-desktop install-polkit
 	@echo ""
 	@echo "Installation complete!"
 	@echo ""
@@ -147,7 +166,12 @@ uninstall-desktop:
 	@update-desktop-database -q $(APPLICATIONS_DIR) 2>/dev/null || true
 	@echo "Desktop entries removed"
 
-uninstall: uninstall-systemd uninstall-desktop uninstall-icon uninstall-completions uninstall-shell uninstall-bin
+uninstall-polkit:
+	@echo "Removing polkit rules..."
+	@rm -f $(POLKIT_RULES_DIR)/dev.duxlabs.shell.rules
+	@echo "Polkit rules removed"
+
+uninstall: uninstall-systemd uninstall-desktop uninstall-polkit uninstall-icon uninstall-completions uninstall-shell uninstall-bin
 	@echo ""
 	@echo "Uninstallation complete!"
 
@@ -158,11 +182,13 @@ help:
 	@echo "Build:"
 	@echo "  all (default)        - Build the DMS binary"
 	@echo "  build                - Same as 'all'"
+	@echo "                         embeds the dux-qt-runtime when none is installed (QTRUNTIME=0/1 to force)"
 	@echo "  clean                - Clean build artifacts"
 	@echo "  lint-qml             - Run qmllint on shell entrypoints using the Quickshell tooling VFS"
 	@echo "  test-qml             - Run shell logic and Qt unit tests"
 	@echo "  update-common        - Update the dux-qml-common submodule and flake input"
-	@echo "  update-qtbase        - Update the dux-qt-base submodule and flake input"
+	@echo "  update-qtruntime     - Update the dux-qt-runtime submodule and flake input"
+	@echo "  update-go            - Bump dux-icons and dux-go to master (DUX_GO_MODULES=... to pick)"
 	@echo ""
 	@echo "Install:"
 	@echo "  install              - Build and install everything (requires sudo)"
@@ -171,6 +197,7 @@ help:
 	@echo "  install-systemd      - Install only systemd service"
 	@echo "  install-icon         - Install only icon"
 	@echo "  install-desktop      - Install only desktop entry"
+	@echo "  install-polkit       - Install only polkit rules"
 	@echo ""
 	@echo "Uninstall:"
 	@echo "  uninstall            - Remove everything (requires sudo)"
@@ -180,6 +207,7 @@ help:
 	@echo "  uninstall-systemd    - Remove only systemd service"
 	@echo "  uninstall-icon       - Remove only icon"
 	@echo "  uninstall-desktop    - Remove only desktop entry"
+	@echo "  uninstall-polkit     - Remove only polkit rules"
 	@echo ""
 	@echo "Usage:"
 	@echo "  sudo make install              - Build and install DMS"

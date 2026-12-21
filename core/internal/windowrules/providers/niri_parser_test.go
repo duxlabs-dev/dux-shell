@@ -163,6 +163,12 @@ func TestFormatSizeProperty(t *testing.T) {
 			want:     "    default-window-height { proportion 0.5; }",
 		},
 		{
+			name:     "whole proportion",
+			propName: "default-window-height",
+			value:    "proportion 1",
+			want:     "    default-window-height { proportion 1.0; }",
+		},
+		{
 			name:     "invalid format",
 			propName: "default-column-width",
 			value:    "invalid",
@@ -429,5 +435,42 @@ func TestNiriWriteKeepsOverviewLayerRuleOnlyWhenSupported(t *testing.T) {
 				t.Errorf("layer-rule present=%v, want %v\n%s", got, capable, data)
 			}
 		})
+	}
+}
+
+func TestNiriWriteKeepsDisabledOpenActions(t *testing.T) {
+	tmpDir := t.TempDir()
+	provider := NewNiriWritableProvider(tmpDir)
+
+	rule := windowrules.WindowRule{
+		ID:            "off",
+		Name:          "off",
+		MatchCriteria: windowrules.MatchCriteria{AppID: "^app$"},
+		Actions: windowrules.Actions{
+			OpenMaximized:        new(false),
+			OpenMaximizedToEdges: new(false),
+			OpenFullscreen:       new(false),
+		},
+	}
+	if err := provider.SetRule(rule); err != nil {
+		t.Fatal(err)
+	}
+
+	rules, err := provider.LoadDMSRules()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rules) != 1 {
+		t.Fatalf("got %d rules", len(rules))
+	}
+	a := rules[0].Actions
+	for name, got := range map[string]*bool{
+		"open-maximized":          a.OpenMaximized,
+		"open-maximized-to-edges": a.OpenMaximizedToEdges,
+		"open-fullscreen":         a.OpenFullscreen,
+	} {
+		if got == nil || *got {
+			t.Errorf("%s false was not kept", name)
+		}
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/spf13/afero"
 )
 
@@ -30,6 +31,16 @@ func (m *Manager) ensureLockfile() (PluginLockfile, error) {
 	exists, err := store.Exists()
 	if err != nil {
 		return PluginLockfile{}, fmt.Errorf("failed to check plugin lockfile: %w", err)
+	}
+	// An app's lock only records installs made here, so it is never built from what is on disk.
+	if m.app != nil {
+		lock, err := store.Load()
+		// An empty lock with no app claims nothing, so it is taken over.
+		if err == nil && exists && lock.App != m.app.ID && (lock.App != "" || len(lock.Plugins) > 0) {
+			return PluginLockfile{}, fmt.Errorf("%s is not the %s plugin lockfile", store.Path(), m.app.Name)
+		}
+		lock.App = m.app.ID
+		return lock, err
 	}
 	if exists {
 		return store.Load()
@@ -112,7 +123,7 @@ func (m *Manager) lockedPluginFromInstall(pluginPath string) (LockedPlugin, stri
 		if err := validatePluginRepo(repo); err != nil {
 			return LockedPlugin{}, "", err
 		}
-		if !isSafePluginPathComponent(repoDir) {
+		if !utils.IsSafePathComponent(repoDir) {
 			return LockedPlugin{}, "", fmt.Errorf("legacy repository directory is invalid")
 		}
 		if err := validatePluginRepoPath(path); err != nil {
@@ -193,6 +204,9 @@ func (m *Manager) RestoreFromLockfile(sourcePath string, prune bool) error {
 	if err != nil {
 		return err
 	}
+	if target.App != "" {
+		return fmt.Errorf("lockfile is for %s plugins, restore only covers shell plugins", target.App)
+	}
 	current, err := m.ensureLockfile()
 	if err != nil {
 		return err
@@ -211,7 +225,7 @@ func (m *Manager) RestoreFromLockfile(sourcePath string, prune bool) error {
 				return fmt.Errorf("plugin %q is already installed but is not managed by the lockfile", id)
 			}
 			if existing.Repo != wanted.Repo || existing.Path != wanted.Path {
-				if err := m.UninstallByIDOrName(id); err != nil {
+				if err := m.uninstallByID(id); err != nil {
 					return err
 				}
 				installedPath = ""
@@ -221,7 +235,7 @@ func (m *Manager) RestoreFromLockfile(sourcePath string, prune bool) error {
 		plugin := Plugin{ID: id, Name: id, Repo: wanted.Repo, Path: wanted.Path}
 		newlyInstalled := installedPath == ""
 		if installedPath == "" {
-			if err := m.Install(plugin); err != nil {
+			if err := m.install(plugin); err != nil {
 				return fmt.Errorf("failed to restore plugin %q: %w", id, err)
 			}
 		}
@@ -230,13 +244,13 @@ func (m *Manager) RestoreFromLockfile(sourcePath string, prune bool) error {
 		previousCommit, err := m.gitClient.CurrentRevision(repoPath)
 		if err != nil {
 			if newlyInstalled {
-				m.UninstallByIDOrName(id) //nolint:errcheck
+				m.uninstallByID(id) //nolint:errcheck
 			}
 			return fmt.Errorf("failed to read current revision for plugin %q: %w", id, err)
 		}
 		if err := m.gitClient.CheckoutRevision(repoPath, wanted.Commit); err != nil {
 			if newlyInstalled {
-				if rollbackErr := m.UninstallByIDOrName(id); rollbackErr != nil {
+				if rollbackErr := m.uninstallByID(id); rollbackErr != nil {
 					return fmt.Errorf("failed to restore plugin %q at %s: %w (also failed to remove the partial install: %v)", id, wanted.Commit, err, rollbackErr)
 				}
 			}
@@ -244,7 +258,7 @@ func (m *Manager) RestoreFromLockfile(sourcePath string, prune bool) error {
 		}
 		rollback := func(restoreErr error) error {
 			if newlyInstalled {
-				if rollbackErr := m.UninstallByIDOrName(id); rollbackErr != nil {
+				if rollbackErr := m.uninstallByID(id); rollbackErr != nil {
 					return fmt.Errorf("%w (also failed to remove the partial install: %v)", restoreErr, rollbackErr)
 				}
 				return restoreErr
@@ -275,7 +289,7 @@ func (m *Manager) RestoreFromLockfile(sourcePath string, prune bool) error {
 			if _, wanted := target.Plugins[id]; wanted {
 				continue
 			}
-			if err := m.UninstallByIDOrName(id); err != nil {
+			if err := m.uninstallByID(id); err != nil {
 				return fmt.Errorf("failed to prune plugin %q: %w", id, err)
 			}
 		}

@@ -3,7 +3,6 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
-import "../../Common/KeyUtils.js" as KeyUtils
 import "../../Common/LauncherKeybinds.js" as LauncherKeybinds
 
 Item {
@@ -17,9 +16,9 @@ Item {
     readonly property bool spotlightIgnoresRows: SettingsData.launcherStyle === "spotlight" && !SettingsData.connectedFrameModeActive
     // Spotlight and island have no footer or border.
     readonly property bool fullLauncherUnused: SettingsData.launcherStyle !== "full" && !SettingsData.connectedFrameModeActive
-    // The niri overview launcher still uses size and footer when it is set to the full style.
-    readonly property bool niriOverviewUsesFull: CompositorService.isNiri && SettingsData.niriOverviewOverlayEnabled && SettingsData.niriOverviewLauncherStyle !== "spotlight"
-    readonly property bool spotlightIgnoresSize: spotlightIgnoresRows && !niriOverviewUsesFull
+    // The overview launcher still uses size and footer when it is set to the full style.
+    readonly property bool overviewLauncherFullStyle: (CompositorService.isNiri && SettingsData.niriOverviewOverlayEnabled && SettingsData.niriOverviewLauncherStyle !== "spotlight") || (CompositorService.isUmbriel && SettingsData.umbrielOverviewOverlayEnabled && SettingsData.umbrielOverviewLauncherStyle !== "spotlight")
+    readonly property bool spotlightIgnoresSize: spotlightIgnoresRows && !overviewLauncherFullStyle
     readonly property var builtInPluginIds: ["dms_settings", "dms_notepad", "dms_sysmon", "dms_colorpicker", "dms_settings_search", "dms_clipboard_search", "dms_power", "dms_vpn", "dms_qr_generator"]
 
     function lastLaunchedText(lastUsed) {
@@ -50,6 +49,10 @@ Item {
             modePlugins: I18n.tr("Plugins")
         })
 
+    readonly property var launcherKeyNaming: ({
+            chord: event => (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) ? LauncherKeybinds.chordFromEvent(event) : ""
+        })
+
     function setLauncherKeybind(actionId, combos) {
         const updated = Object.assign({}, SettingsData.launcherKeybinds);
         if (combos)
@@ -57,6 +60,11 @@ Item {
         else
             delete updated[actionId];
         SettingsData.set("launcherKeybinds", updated);
+    }
+
+    SettingsKeyListDialog {
+        id: launcherKeyEditor
+        parent: root.parentModal?.dialogHostFor(root) ?? root
     }
 
     SettingsPage {
@@ -94,16 +102,17 @@ Item {
         }
 
         SettingsDeferred {
-            when: CompositorService.isNiri
+            when: CompositorService.isNiri || CompositorService.isUmbriel
 
             SettingsCard {
                 width: parent.width
                 iconName: "overview_key"
                 title: I18n.tr("Overview")
-                settingKey: "launcherNiriOverview"
-                tags: ["launcher", "niri", "overview", "overlay"]
+                settingKey: "launcherOverviewOverlay"
+                tags: ["launcher", "niri", "umbriel", "overview", "overlay"]
 
                 SettingsToggleRow {
+                    visible: CompositorService.isNiri
                     settingKey: "niriOverviewOverlayEnabled"
                     tags: ["launcher", "niri", "overview", "overlay", "enable"]
                     text: I18n.tr("Overlay")
@@ -113,7 +122,7 @@ Item {
                 }
 
                 SettingsButtonGroupRow {
-                    visible: SettingsData.niriOverviewOverlayEnabled
+                    visible: CompositorService.isNiri && SettingsData.niriOverviewOverlayEnabled
                     settingKey: "niriOverviewLauncherStyle"
                     tags: ["launcher", "niri", "overview", "overlay", "style", "spotlight", "full"]
                     text: I18n.tr("Opens")
@@ -124,6 +133,39 @@ Item {
                             return;
                         SettingsData.set("niriOverviewLauncherStyle", index === 1 ? "spotlight" : "full");
                     }
+                }
+
+                SettingsToggleRow {
+                    visible: CompositorService.isUmbriel
+                    settingKey: "umbrielOverviewOverlayEnabled"
+                    tags: ["launcher", "umbriel", "overview", "overlay", "enable"]
+                    text: I18n.tr("Overlay")
+                    description: I18n.tr("Typing in the overview opens the launcher")
+                    checked: SettingsData.umbrielOverviewOverlayEnabled
+                    onToggled: checked => SettingsData.set("umbrielOverviewOverlayEnabled", checked)
+                }
+
+                SettingsButtonGroupRow {
+                    visible: CompositorService.isUmbriel && SettingsData.umbrielOverviewOverlayEnabled
+                    settingKey: "umbrielOverviewLauncherStyle"
+                    tags: ["launcher", "umbriel", "overview", "overlay", "style", "spotlight", "full"]
+                    text: I18n.tr("Opens")
+                    model: [I18n.tr("Full"), I18n.tr("Spotlight")]
+                    currentIndex: SettingsData.umbrielOverviewLauncherStyle === "spotlight" ? 1 : 0
+                    onSelectionChanged: (index, selected) => {
+                        if (!selected)
+                            return;
+                        SettingsData.set("umbrielOverviewLauncherStyle", index === 1 ? "spotlight" : "full");
+                    }
+                }
+
+                SettingsToggleRow {
+                    settingKey: "closeOverviewOnWindowFocus"
+                    tags: ["launcher", "niri", "umbriel", "overview", "window", "focus", "launch", "dock", "settings"]
+                    text: I18n.tr("Close on window focus")
+                    description: I18n.tr("Leaves the overview when DMS launches an app or focuses a window", "niri overview close on window focus toggle description")
+                    checked: SettingsData.closeOverviewOnWindowFocus
+                    onToggled: checked => SettingsData.set("closeOverviewOnWindowFocus", checked)
                 }
             }
         }
@@ -182,7 +224,7 @@ Item {
                     tags: ["launcher", "footer", "hints", "shortcuts", "modes", "filters"]
                     text: I18n.tr("Show footer")
                     checked: SettingsData.dankLauncherV2ShowFooter
-                    enabled: SettingsData.dankLauncherV2Size !== "micro" && (!root.fullLauncherUnused || root.niriOverviewUsesFull)
+                    enabled: SettingsData.dankLauncherV2Size !== "micro" && (!root.fullLauncherUnused || root.overviewLauncherFullStyle)
                     onToggled: checked => SettingsData.set("dankLauncherV2ShowFooter", checked)
                 }
 
@@ -376,52 +418,21 @@ Item {
                         readonly property var combos: LauncherKeybinds.combosFor(modelData, SettingsData.launcherKeybinds)
 
                         title: root.launcherActionLabels[modelData.id]
-                        subtitle: keyCapture.capturing ? I18n.tr("Hold Ctrl, Alt or Super and press a key. Esc cancels.", "launcher shortcut key combination capture hint") : ""
                         modified: SettingsData.launcherKeybinds[modelData.id] !== undefined
                         resetByKeys: false
                         onResetRequested: root.setLauncherKeybind(modelData.id, null)
 
-                        DButton {
-                            id: keyCapture
-
-                            property bool capturing: false
+                        SettingsKeyList {
+                            id: keyList
 
                             anchors.verticalCenter: parent.verticalCenter
-                            text: capturing ? I18n.tr("Press key...") : (keybindRow.combos.join(", ") || I18n.tr("Not bound"))
-                            backgroundColor: capturing ? Theme.selectedContainer : SettingsMetrics.controlColor
-                            textColor: Theme.surfaceText
-                            onClicked: {
-                                capturing = !capturing;
-                                if (capturing)
-                                    forceActiveFocus();
-                            }
-                            onActiveFocusChanged: {
-                                if (!activeFocus)
-                                    capturing = false;
-                            }
-
-                            Keys.onPressed: event => captureKey(event)
-                            // Specific Tab handlers stop Qt focus traversal while capturing.
-                            Keys.onTabPressed: event => captureKey(event)
-                            Keys.onBacktabPressed: event => captureKey(event)
-
-                            function captureKey(event) {
-                                event.accepted = capturing;
-                                if (!capturing || KeyUtils.isModifierKey(event.key))
-                                    return;
-                                if (event.key === Qt.Key_Escape) {
-                                    capturing = false;
-                                    return;
-                                }
-                                // Unmodified keys belong to the search field.
-                                if (!(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
-                                    return;
-                                const chord = LauncherKeybinds.chordFromEvent(event);
-                                if (!chord)
-                                    return;
-                                root.setLauncherKeybind(keybindRow.modelData.id, [chord]);
-                                capturing = false;
-                            }
+                            keys: keybindRow.combos
+                            label: keybindRow.title
+                            hint: I18n.tr("Hold Ctrl, Alt or Super and press a key. Esc cancels.", "launcher shortcut key combination capture hint")
+                            keyNaming: root.launcherKeyNaming
+                            inhibitsShortcuts: false
+                            onEditRequested: index => launcherKeyEditor.edit(keyList, index)
+                            onKeysEdited: keys => root.setLauncherKeybind(keybindRow.modelData.id, keys)
                         }
                     }
                 }
@@ -746,15 +757,9 @@ Item {
                     }
                 }
 
-                SettingsRow {
+                SettingsEmptyRow {
                     visible: pluginVisibilityCard.allLauncherPlugins.length === 0
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("No launcher plugins installed.")
-                        font.pixelSize: Theme.fontSizeMedium
-                        color: Theme.surfaceVariantText
-                        horizontalAlignment: Text.AlignHCenter
-                    }
+                    text: I18n.tr("No launcher plugins installed.")
                 }
             }
         }

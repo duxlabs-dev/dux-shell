@@ -9,13 +9,14 @@ import (
 )
 
 var installCommands = map[distros.DistroFamily]string{
-	distros.FamilyArch:   "sudo pacman -S smartmontools",
-	distros.FamilyFedora: "sudo dnf install smartmontools",
-	distros.FamilyUbuntu: "sudo apt install smartmontools",
-	distros.FamilyDebian: "sudo apt install smartmontools",
-	distros.FamilySUSE:   "sudo zypper install smartmontools",
-	distros.FamilyVoid:   "sudo xbps-install smartmontools",
-	distros.FamilyGentoo: "sudo emerge sys-apps/smartmontools",
+	distros.FamilyArch:    "sudo pacman -S smartmontools",
+	distros.FamilyFedora:  "sudo dnf install smartmontools",
+	distros.FamilyUbuntu:  "sudo apt install smartmontools",
+	distros.FamilyDebian:  "sudo apt install smartmontools",
+	distros.FamilySUSE:    "sudo zypper install smartmontools",
+	distros.FamilyVoid:    "sudo xbps-install smartmontools",
+	distros.FamilyGentoo:  "sudo emerge sys-apps/smartmontools",
+	distros.FamilyAerynOS: "sudo moss -y pkg add smartmontools",
 }
 
 // smartctlPath also checks sbin directories, which are often missing from a user's PATH.

@@ -15,6 +15,7 @@ Singleton {
     readonly property int longTextThreshold: 200
 
     readonly property bool clipboardAvailable: DMSService.isConnected && (DMSService.capabilities.length === 0 || DMSService.capabilities.includes("clipboard"))
+    readonly property bool clipboardUnavailable: DMSService.isConnected && !clipboardAvailable
     property bool pasteSupported: false
     readonly property bool pasteAvailable: clipboardAvailable && pasteSupported
 
@@ -226,6 +227,9 @@ Singleton {
         else
             unpinnedEntries = entries;
 
+        if (pinned !== savedTab)
+            return;
+
         const index = selectedId === undefined ? -1 : entries.findIndex(e => e.id === selectedId);
         if (index >= 0)
             selectedIndex = index;
@@ -299,7 +303,6 @@ Singleton {
         const maxItems = limit > 0 ? limit : 20;
         if (!_launcherCacheValid || _launcherCachedQuery !== trimmed) {
             requestLauncherSearch(trimmed, maxItems);
-            return [];
         }
         return _launcherCachedEntries.slice(0, maxItems);
     }

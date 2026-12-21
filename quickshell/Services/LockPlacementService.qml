@@ -11,6 +11,29 @@ Singleton {
     property var decodedSamples: ({})
     property var layouts: ({})
     property var scrollSamplers: ({})
+    property var bakedBackgrounds: ({})
+
+    Component.onCompleted: Paths.mkdir(Paths.cache)
+
+    // Only a wallpaper image is slow to bring up at lock time; the material backdrop draws faster than a baked file loads.
+    function bakesBackground(screenName) {
+        const source = SettingsData.lockScreenWallpaperPath !== "" ? SettingsData.lockScreenWallpaperPath : SessionData.getMonitorWallpaperImage(screenName);
+        return !!source && !source.startsWith("#");
+    }
+
+    function bakedBackgroundPath(screenName) {
+        return Paths.strip(Paths.cache) + "/lock-background-" + screenName.replace(/[^A-Za-z0-9._-]/g, "_") + ".bmp";
+    }
+
+    function bakedBackgroundFor(screenName, key) {
+        return bakedBackgrounds[screenName] === key ? bakedBackgroundPath(screenName) : "";
+    }
+
+    function storeBakedBackground(screenName, key) {
+        bakedBackgrounds = Object.assign({}, bakedBackgrounds, {
+            [screenName]: key
+        });
+    }
 
     function setScrollSampler(screenName, present) {
         const next = Object.assign({}, scrollSamplers);
@@ -29,12 +52,7 @@ Singleton {
     }
 
     function neededFor(screen) {
-        return SettingsData.lockScreenWidgetInstances.some(instance => {
-            if (instance.widgetType !== "desktopClock" || instance.enabled === false || instance.config?.autoPosition === false || !DesktopWidgetRegistry.showsOnScreen(instance.config?.displayPreferences, screen))
-                return false;
-            const positionKey = instance.config?.syncPositionAcrossScreens ? "_synced" : SettingsData.getScreenDisplayName(screen);
-            return SessionData.desktopWidgetInstancePositions[instance.id]?.[positionKey]?.x === undefined;
-        });
+        return SettingsData.lockScreenWidgetInstances.some(instance => instance.widgetType === "desktopClock" && instance.enabled !== false && instance.config?.autoPosition !== false && DesktopWidgetRegistry.showsOnScreen(instance.config?.displayPreferences, screen));
     }
 
     function backgroundKey(screenName, width, height) {
@@ -72,7 +90,7 @@ Singleton {
 
     function layoutFor(screenName, sample, key, calculate) {
         if (!sample)
-            return {};
+            return layouts[screenName]?.positions ?? {};
         const cached = layouts[screenName];
         if (cached?.sampleKey === sample.key && cached.key === key)
             return cached.positions;

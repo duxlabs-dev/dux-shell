@@ -10,7 +10,9 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/gitssh"
+	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/registries"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/go-git/go-git/v6"
 	"github.com/go-git/go-git/v6/plumbing"
 	"github.com/spf13/afero"
@@ -45,7 +47,8 @@ type GitClient interface {
 type realGitClient struct{}
 
 func (g *realGitClient) PlainClone(path string, url string) error {
-	_, err := git.PlainClone(path, &git.CloneOptions{
+	// go-git refuses to clone through an absolute symlink.
+	_, err := git.PlainClone(utils.ResolveParent(path), &git.CloneOptions{
 		URL:           url,
 		Progress:      os.Stdout,
 		ClientOptions: gitssh.ClientOptions(),
@@ -158,7 +161,7 @@ func (g *realGitClient) CurrentRevision(path string) (string, error) {
 }
 
 func (g *realGitClient) CheckoutRevision(path string, revision string) error {
-	if !gitCommitPattern.MatchString(revision) {
+	if !gitCommitPattern().MatchString(revision) {
 		return fmt.Errorf("invalid git revision %q", revision)
 	}
 
@@ -208,7 +211,7 @@ func NewRegistryWithFs(fs afero.Fs) (*Registry, error) {
 	}
 	return &Registry{
 		fs:         fs,
-		cacheDir:   getCacheDir(),
+		cacheDir:   registries.CacheDir(),
 		registries: sources,
 		git:        &realGitClient{},
 		maxAge:     registryMaxAge,
@@ -224,12 +227,17 @@ func (r *Registry) fresh(src registries.Source) bool {
 		return false
 	}
 	info, err := r.fs.Stat(r.stampPath(src))
-	return err == nil && time.Since(info.ModTime()) < r.maxAge
+	if err != nil {
+		return false
+	}
+	// A stamp from the future (clock change, tampering) would otherwise never expire.
+	age := time.Since(info.ModTime())
+	return age >= 0 && age < r.maxAge
 }
 
 func (r *Registry) touch(src registries.Source) {
 	path := r.stampPath(src)
-	if err := afero.WriteFile(r.fs, path, nil, 0o644); err != nil {
+	if err := afero.WriteFile(r.fs, path, nil, 0o600); err != nil {
 		return
 	}
 	now := time.Now()
@@ -238,10 +246,6 @@ func (r *Registry) touch(src registries.Source) {
 
 func (r *Registry) cacheDirFor(src registries.Source) string {
 	return filepath.Join(r.cacheDir, src.Name)
-}
-
-func getCacheDir() string {
-	return filepath.Join(os.TempDir(), "dankdots-plugin-registry")
 }
 
 // A cached clone is reused only when its origin still matches the configured
@@ -270,7 +274,7 @@ func (r *Registry) updateOne(src registries.Source, force bool) error {
 		}
 	}
 
-	if err := r.fs.MkdirAll(filepath.Dir(dir), 0o755); err != nil {
+	if err := r.fs.MkdirAll(filepath.Dir(dir), 0o700); err != nil {
 		return fmt.Errorf("failed to create cache directory: %w", err)
 	}
 	if err := r.git.PlainClone(dir, src.URL); err != nil {
@@ -282,7 +286,29 @@ func (r *Registry) updateOne(src registries.Source, force bool) error {
 
 // A registry without a plugins/ directory is a valid themes-only registry.
 func (r *Registry) loadPluginsFrom(dir string) ([]Plugin, error) {
-	pluginsDir := filepath.Join(dir, "plugins")
+	plugins, err := r.loadEntries(filepath.Join(dir, "plugins"))
+	if err != nil {
+		return nil, err
+	}
+	// The folder decides the app, not the entry's own capabilities.
+	for i := range plugins {
+		plugins[i].Capabilities = withoutAppIDs(plugins[i].Capabilities)
+	}
+
+	for _, app := range Apps {
+		entries, err := r.loadEntries(filepath.Join(dir, filepath.FromSlash(app.RegistryDir)))
+		if err != nil {
+			log.Warn("failed to read app plugin entries", "app", app.Name, "dir", dir, "err", err)
+		}
+		for _, plugin := range entries {
+			plugin.Capabilities = append(withoutAppIDs(plugin.Capabilities), app.ID)
+			plugins = append(plugins, plugin)
+		}
+	}
+	return plugins, nil
+}
+
+func (r *Registry) loadEntries(pluginsDir string) ([]Plugin, error) {
 	entries, err := afero.ReadDir(r.fs, pluginsDir)
 	if err != nil {
 		if os.IsNotExist(err) {

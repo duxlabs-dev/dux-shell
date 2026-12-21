@@ -17,7 +17,28 @@ FocusScope {
     property bool editMode: false
     // Settings minimap: lays out like the live lock but never publishes positions.
     property bool preview: false
+    // Empty shows every widget; the others still lay out so placement matches the live lock.
+    property var shownTypes: []
     property string selectedInstanceId: ""
+    property int _itemRevision: 0
+    function shows(type) {
+        return shownTypes.length === 0 || shownTypes.indexOf(type) >= 0;
+    }
+
+    readonly property real shownCenterX: {
+        if (!preview)
+            return width / 2;
+        void _itemRevision;
+        let largest = null;
+        for (let i = 0; i < repeater.count; i++) {
+            const item = repeater.itemAt(i);
+            if (!item || !item.visible || !shows(item.widgetType) || item.width <= 0)
+                continue;
+            if (!largest || item.width * item.height > largest.width * largest.height)
+                largest = item;
+        }
+        return largest ? largest.x + largest.width / 2 : width / 2;
+    }
 
     readonly property var screen: Quickshell.screens.find(s => s.name === screenName) ?? null
     readonly property string listKey: greeter ? "greeterWidgetInstances" : (lockScreen ? "lockScreenWidgetInstances" : "desktopWidgetInstances")
@@ -136,15 +157,21 @@ FocusScope {
         return LockPlacementService.layoutFor(screenName, LockPlacementService.sampleFor(screenName, backgroundKey), placementKey, placeClocks);
     }
 
-    // The greeter list never renders outside the editor, so the editor publishes its auto placement.
+    // Settings previews publish too, so turning automatic placement off pins the spot shown there.
     onAutoPositionsChanged: {
-        if (!greeter || !editMode || !completed || interactingItem || width <= 0 || height <= 0)
+        if (!lockScreen || !(editMode || preview) || !completed || interactingItem || width <= 0 || height <= 0)
             return;
-        SessionData.setGreeterAutoPositions(screenKey, {
+        const placement = {
             width: width,
             height: height,
             positions: autoPositions
-        });
+        };
+        if (greeter) {
+            if (editMode)
+                SessionData.setGreeterAutoPositions(screenKey, placement);
+            return;
+        }
+        SessionData.setLockScreenAutoPositions(screenKey, placement);
     }
 
     function refreshPlacement() {
@@ -319,6 +346,15 @@ FocusScope {
             objectProp: "id"
             values: root.instances
         }
+        // Incubated items are not there yet when count changes.
+        onItemAdded: {
+            if (root.preview)
+                root._itemRevision++;
+        }
+        onItemRemoved: {
+            if (root.preview)
+                root._itemRevision++;
+        }
 
         WidgetEditItem {
             required property var modelData
@@ -332,7 +368,17 @@ FocusScope {
             lockHost: root.lockHost
             editMode: root.editMode
             visible: liveInstanceData.enabled !== false && DesktopWidgetRegistry.showsOnScreen(liveInstanceData.config?.displayPreferences, root.screen)
-            z: interacting ? repeater.count + 1 : repeater.count - index
+            opacity: root.shows(widgetType) ? 1 : 0
+
+            Behavior on opacity {
+                enabled: root.preview
+                NumberAnimation {
+                    duration: Theme.shortDuration
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
+                }
+            }
+            z: editMode && (interacting || selected) ? repeater.count + 1 : repeater.count - index
             onRemoveRequested: SettingsData.removeDesktopWidgetInstance(liveInstanceData.id)
             onOptionsRequested: root.optionsRequested(liveInstanceData.id)
         }

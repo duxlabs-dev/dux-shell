@@ -26,8 +26,8 @@ CcTile {
 
             DSlider {
                 width: parent.width
-                minimum: 1000
-                maximum: 6000
+                minimum: NightModeService.minColorTemperature
+                maximum: NightModeService.maxNightTemperature
                 step: 100
                 unit: "K"
                 Accessible.name: I18n.tr("Color Temperature", "Color Temperature")

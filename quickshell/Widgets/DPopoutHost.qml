@@ -34,7 +34,13 @@ Item {
             _publishConnectedChromeState(false);
     }
     readonly property Item maskItem: dragPassthrough ? null : ((shouldBeVisible && backgroundInteractive) ? backgroundDismissalMask : contentMaskRect)
-    readonly property int surfaceKeyboardFocus: dragPassthrough ? WlrKeyboardFocus.None : KeyboardFocus.keyboardFocus(shouldBeVisible && (_keyboardReady || !connected), customKeyboardFocus)
+    KeyboardFocusState {
+        id: keyboardFocusState
+        active: !root.dragPassthrough && root.shouldBeVisible && (root._keyboardReady || !root.connected)
+        customFocus: root.customKeyboardFocus
+        windowItem: root.surface?.contentItem ?? null
+    }
+    readonly property int surfaceKeyboardFocus: keyboardFocusState.focus
     readonly property var blurRegion: dragPassthrough ? null : (chromeLoader.item?.blur?.effectiveRegion ?? null)
     // The frame blurs what it owns from below; this window's own blur does not show above the frame.
     readonly property bool frameBlursSide: frameOwnsConnectedChrome && !joinsBar
@@ -87,6 +93,7 @@ Item {
     }
     property bool _retainedContent: false
     property bool _primeContent: false
+    property bool _screenSwitchReset: false
     property bool _contentRenderActive: root.directionalRevealActive || shouldBeVisible
     // Keyboard focus grabbed one tick after emerge starts, to avoid stalling first frames.
     property bool _keyboardReady: false
@@ -569,8 +576,11 @@ Item {
         _primeContent = true;
         _supersededClose = false;
 
-        if (_openScreen !== null && _openScreen !== screen)
+        if (_openScreen !== null && _openScreen !== screen) {
+            _screenSwitchReset = true;
             root._detach();
+            _screenSwitchReset = false;
+        }
         _lastOpenedScreen = screen;
         if (connected)
             PopoutManager.showPopout(popoutHandle);
@@ -592,7 +602,7 @@ Item {
             showSurfaceAction.schedule();
 
         animationsEnabled = true;
-        if (!connected && !frameGate.ready && !(surface?.idleSupported ?? false)) {
+        if (!connected && !frameGate.ready) {
             _presentPending = true;
             return;
         }
@@ -1098,6 +1108,23 @@ Item {
         return exclusion + Theme.connectedCornerRadius * 2;
     }
 
+    function _slideoutClearance(edge, width, oppositeGap) {
+        const extent = PopoutService.slideoutClearance(screen, edge);
+        if (extent <= 0)
+            return 0;
+        const clearance = extent + Theme.popupDistance;
+        if (clearance + width + oppositeGap > screenWidth)
+            return 0;
+        return clearance;
+    }
+
+    function _horizontalClearances(baseLeft, baseRight, width = 0) {
+        return {
+            "left": Math.max(baseLeft, _slideoutClearance("left", width, baseRight)),
+            "right": Math.max(baseRight, _slideoutClearance("right", width, baseLeft))
+        };
+    }
+
     onAlignedHeightChanged: {
         _retargetBody();
         _queueFullSync();
@@ -1116,21 +1143,22 @@ Item {
         const edgeGapLeft = _edgeGapFor("left", popupGap);
         const edgeGapRight = _edgeGapFor("right", popupGap);
         const anchorX = root.usesConnectedSurfaceChrome ? connectedAnchorX : triggerX;
+        const barLeft = adjacentBarClearance(adjacentBarInfo.leftBar);
+        const barRight = adjacentBarClearance(adjacentBarInfo.rightBar);
+        const clear = _horizontalClearances(effectiveBarPosition === SettingsData.Position.Left ? popupGap : Math.max(edgeGapLeft, barLeft), effectiveBarPosition === SettingsData.Position.Right ? popupGap : Math.max(edgeGapRight, barRight), width);
 
         switch (effectiveBarPosition) {
         case SettingsData.Position.Left:
-            return Math.max(popupGap, Math.min(screenWidth - width - edgeGapRight, anchorX));
+            return Math.max(clear.left, Math.min(screenWidth - width - clear.right, anchorX));
         case SettingsData.Position.Right:
-            return Math.max(edgeGapLeft, Math.min(screenWidth - width - popupGap, anchorX - width));
+            return Math.max(clear.left, Math.min(screenWidth - width - clear.right, anchorX - width));
         default:
             // A satellite popout leans outward so the join clears the island.
             const lean = !joinsBar || joinsNormalBar ? 0 : (triggerSection === "right" ? 1 : triggerSection === "left" ? -1 : 0) * width * satelliteLean;
             const rawX = triggerX + (triggerWidth / 2) - (width / 2) + lean;
-            const clearLeft = adjacentBarClearance(adjacentBarInfo.leftBar);
-            const clearRight = adjacentBarClearance(adjacentBarInfo.rightBar);
-            const minX = Math.max(edgeGapLeft, clearLeft);
-            const maxX = screenWidth - width - Math.max(edgeGapRight, clearRight);
-            return _snapNearFrameBound(Math.max(minX, Math.min(maxX, rawX)), minX, maxX, edgeGapLeft >= clearLeft, edgeGapRight >= clearRight);
+            const minX = clear.left;
+            const maxX = screenWidth - width - clear.right;
+            return _snapNearFrameBound(Math.max(minX, Math.min(maxX, rawX)), minX, maxX, edgeGapLeft >= clear.left, edgeGapRight >= clear.right);
         }
     }
 
@@ -1163,8 +1191,9 @@ Item {
 
     function _standaloneAlignedXFor(width) {
         const popupGap = _standalonePopupGap();
-        const leftGap = _edgeClearance("left", popupGap, adjacentBarInfo.leftBar > 0 ? adjacentBarInfo.leftBar : 0);
-        const rightGap = _edgeClearance("right", popupGap, adjacentBarInfo.rightBar > 0 ? adjacentBarInfo.rightBar : 0);
+        const clear = _horizontalClearances(_edgeClearance("left", popupGap, Math.max(0, adjacentBarInfo.leftBar)), _edgeClearance("right", popupGap, Math.max(0, adjacentBarInfo.rightBar)), width);
+        const leftGap = clear.left;
+        const rightGap = clear.right;
 
         switch (effectiveBarPosition) {
         case SettingsData.Position.Left:
@@ -1231,17 +1260,13 @@ Item {
         }
     }
 
-    readonly property real _startGapX: {
-        if (!connected)
-            return _edgeClearance("left", _standalonePopupGap(), Math.max(0, adjacentBarInfo.leftBar));
-        return Math.max(_edgeGapFor("left", _popupGapValue()), adjacentBarClearance(adjacentBarInfo.leftBar));
+    readonly property var _horizontalGapX: {
+        const baseLeft = connected ? Math.max(_edgeGapFor("left", _popupGapValue()), adjacentBarClearance(adjacentBarInfo.leftBar)) : _edgeClearance("left", _standalonePopupGap(), Math.max(0, adjacentBarInfo.leftBar));
+        const baseRight = connected ? Math.max(_edgeGapFor("right", _popupGapValue()), adjacentBarClearance(adjacentBarInfo.rightBar)) : _edgeClearance("right", _standalonePopupGap(), Math.max(0, adjacentBarInfo.rightBar));
+        return _horizontalClearances(baseLeft, baseRight);
     }
-
-    readonly property real _endGapX: {
-        if (!connected)
-            return _edgeClearance("right", _standalonePopupGap(), Math.max(0, adjacentBarInfo.rightBar));
-        return Math.max(_edgeGapFor("right", _popupGapValue()), adjacentBarClearance(adjacentBarInfo.rightBar));
-    }
+    readonly property real _startGapX: _horizontalGapX.left
+    readonly property real _endGapX: _horizontalGapX.right
 
     readonly property real maxBodyWidth: Math.max(0, _maxBodyWidthFor(_startGapX, _endGapX, connected && usesConnectedSurfaceChrome ? connectedAnchorX : triggerX))
 
@@ -1532,7 +1557,10 @@ Item {
                 }
                 enabled: root.animationsEnabled && !(root.connected && root._fluidMotionActive)
                 reducedMotion: root.animationDuration <= 0
-                positionEpsilon: root._standardMotion ? 0.001 : Math.max(0.001, 0.25 / root.dpr / contentContainer.morphTravelPx)
+                positionEpsilon: {
+                    const span = root.dpr * contentContainer.morphTravelPx;
+                    return span > 0 && span < Infinity ? Math.max(0.001, 0.25 / span) : 0.001;
+                }
                 velocityEpsilon: positionEpsilon * damping / Math.max(0.001, 2 * mass)
                 stiffness: root._geometrySpringParams.stiffness
                 damping: root._geometrySpringParams.damping
@@ -1569,6 +1597,7 @@ Item {
             Loader {
                 id: chromeLoader
                 anchors.fill: parent
+                active: !root._screenSwitchReset
                 sourceComponent: root.connected ? connectedChrome : standaloneChrome
             }
 
@@ -1577,9 +1606,14 @@ Item {
                 parent: chromeLoader.item ? chromeLoader.item.contentWrapper : contentContainer
                 anchors.fill: parent
                 sourceComponent: root.popoutHandle.content
-                active: root._retainedContent || root._primeContent || root.shouldBeVisible || root.attached
+                active: !root._screenSwitchReset && (root._retainedContent || root._primeContent || root.shouldBeVisible || root.attached)
                 visible: root.attached && root._contentRenderActive
                 enabled: root.shouldBeVisible
+
+                // Qt only clears its children-stay-inside cache on a direct parent, so a fixed handler margin keeps the side overflow reachable.
+                HoverHandler {
+                    margin: Math.max(1, root.screenWidth, root.screenHeight)
+                }
             }
         }
 
@@ -1783,7 +1817,7 @@ Item {
                         x: root._supersededClose ? root._supersededContentX : (root._fluidMotionActive ? root.renderedAlignedX - contentContainer.x : Theme.snap(contentContainer.animX, root.dpr))
                         y: root._supersededClose ? root._supersededContentY : (root._fluidMotionActive ? root.renderedAlignedY - contentContainer.y : Theme.snap(contentContainer.animY, root.dpr))
 
-                        layer.enabled: root._fadeWithOpacity && (contentFade.running || publishedOpacity < 1)
+                        layer.enabled: root.attached && root._fadeWithOpacity && (contentFade.running || publishedOpacity < 1)
                         fallbackDevicePixelRatio: root.dpr
 
                         Item {
@@ -1823,7 +1857,7 @@ Item {
             readonly property real clampedAnimX: Math.max(-width, Math.min(contentContainer.animX, width))
             readonly property real clampedAnimY: Math.max(-height, Math.min(contentContainer.animY, height))
             readonly property real revealWidth: {
-                if (!root.directionalRevealActive)
+                if (!root.directionalRevealActive || clampedAnimX === 0)
                     return width;
                 if (contentContainer.barLeft)
                     return Theme.snap(Math.max(0, width + clampedAnimX), root.dpr);
@@ -1832,7 +1866,7 @@ Item {
                 return width;
             }
             readonly property real revealHeight: {
-                if (!root.directionalRevealActive)
+                if (!root.directionalRevealActive || clampedAnimY === 0)
                     return height;
                 if (contentContainer.barTop)
                     return Theme.snap(Math.max(0, height + clampedAnimY), root.dpr);
@@ -1842,6 +1876,12 @@ Item {
             }
             readonly property real revealX: root.directionalRevealActive && contentContainer.barRight ? Theme.snap(width - revealWidth, root.dpr) : 0
             readonly property real revealY: root.directionalRevealActive && contentContainer.barBottom ? Theme.snap(height - revealHeight, root.dpr) : 0
+            readonly property real chromeWidth: root._fluidMotionActive ? fluidBody.width : width
+            readonly property real chromeHeight: (root._fluidMotionActive ? fluidBody.height : height) + root.topOverflow + root.bottomOverflow
+            readonly property real chromeX: root._fluidMotionActive ? fluidBody.x : contentTranslation.x
+            readonly property real chromeY: (root._fluidMotionActive ? fluidBody.y : contentTranslation.y) - root.topOverflow
+            readonly property real chromeOpacity: root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : contentWrapper.publishedOpacity
+            readonly property real chromeScale: root._fluidMotionActive ? 1 : contentWrapper.scale
 
             WindowBlur {
                 id: popoutBlur
@@ -1867,6 +1907,27 @@ Item {
                 clipHeight: root.shouldBeVisible ? (root._fluidMotionActive ? chrome.fluidBody.height : chrome.revealHeight) + root.topOverflow + root.bottomOverflow : 0
             }
 
+            Item {
+                id: shadowClip
+
+                readonly property bool active: root.directionalRevealActive && !root._fluidMotionActive
+                readonly property real pad: Theme.elevationRenderPadding(root.shadowLevel, root.effectiveShadowDirection, root.shadowFallbackOffset, Theme.spacingL, Theme.spacingL)
+
+                z: -1
+                clip: active
+                visible: active
+                x: contentContainer.barLeft ? 0 : -pad
+                y: -root.topOverflow - (contentContainer.barTop ? 0 : pad)
+                width: chrome.width + (contentContainer.barLeft || contentContainer.barRight ? pad : pad * 2)
+                height: chrome.height + root.topOverflow + root.bottomOverflow + (contentContainer.barTop || contentContainer.barBottom ? pad : pad * 2)
+
+                Item {
+                    id: shadowOrigin
+                    x: -shadowClip.x
+                    y: -shadowClip.y
+                }
+            }
+
             SurfaceContentClip {
                 id: contentClip
 
@@ -1885,14 +1946,14 @@ Item {
 
                 // Covers overflow chrome so the shadow and border don't cross the seam.
                 ElevationShadow {
-                    parent: root._fluidMotionActive ? chrome : contentClip.contentItem
+                    parent: root._fluidMotionActive ? chrome : (root.directionalRevealActive ? shadowOrigin : contentClip.contentItem)
                     z: root._fluidMotionActive ? -1 : 0
-                    width: root._fluidMotionActive ? chrome.fluidBody.width : chrome.width
-                    height: (root._fluidMotionActive ? chrome.fluidBody.height : chrome.height) + root.topOverflow + root.bottomOverflow
-                    opacity: root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : contentWrapper.publishedOpacity
-                    scale: root.directionalRevealActive ? 1 : contentWrapper.scale
-                    x: root._fluidMotionActive ? chrome.fluidBody.x : (root.directionalRevealActive ? 0 : contentTranslation.x)
-                    y: (root._fluidMotionActive ? chrome.fluidBody.y : (root.directionalRevealActive ? 0 : contentTranslation.y)) - root.topOverflow
+                    width: chrome.chromeWidth
+                    height: chrome.chromeHeight
+                    opacity: chrome.chromeOpacity
+                    scale: chrome.chromeScale
+                    x: chrome.chromeX
+                    y: chrome.chromeY
                     level: root.shadowLevel
                     direction: root.effectiveShadowDirection
                     fallbackOffset: root.shadowFallbackOffset
@@ -1918,7 +1979,7 @@ Item {
                         y: contentContainer.animY
                     }
 
-                    layer.enabled: !root.directionalRevealActive && !root._fluidMotionActive && root._contentRenderActive && (morph.running || contentFade.running || opacity < 1)
+                    layer.enabled: root.attached && !root.directionalRevealActive && !root._fluidMotionActive && root._contentRenderActive && (morph.running || contentFade.running || opacity < 1)
                     layer.smooth: true
                     fallbackDevicePixelRatio: root.dpr
 
@@ -1929,18 +1990,20 @@ Item {
                         visible: !root._fluidMotionActive
                         radius: Theme.windowRadius
                         color: Theme.readableSurface
+                        border.color: BlurService.borderColor
+                        border.width: BlurService.borderWidth
                     }
                 }
 
                 Rectangle {
                     parent: root._fluidMotionActive ? chrome : contentClip.contentItem
-                    width: root._fluidMotionActive ? chrome.fluidBody.width : chrome.width
-                    height: (root._fluidMotionActive ? chrome.fluidBody.height : chrome.height) + root.topOverflow + root.bottomOverflow
-                    x: root._fluidMotionActive ? chrome.fluidBody.x : (root.directionalRevealActive ? 0 : contentTranslation.x)
-                    y: (root._fluidMotionActive ? chrome.fluidBody.y : (root.directionalRevealActive ? 0 : contentTranslation.y)) - root.topOverflow
-                    opacity: root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : contentWrapper.publishedOpacity
-                    scale: root.directionalRevealActive ? 1 : contentWrapper.scale
-                    visible: contentWrapper.visible
+                    width: chrome.chromeWidth
+                    height: chrome.chromeHeight
+                    x: chrome.chromeX
+                    y: chrome.chromeY
+                    opacity: chrome.chromeOpacity
+                    scale: chrome.chromeScale
+                    visible: root._fluidMotionActive && contentWrapper.visible
                     radius: Theme.windowRadius
                     color: "transparent"
                     border.color: BlurService.borderColor

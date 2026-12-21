@@ -91,174 +91,188 @@ func handleSubscribe(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
 }
 
 func (m *Manager) ApplyConfiguration(heads []HeadConfig, test bool) error {
-	if m.manager == nil {
-		return fmt.Errorf("output manager not initialized")
-	}
-
 	resultChan := make(chan error, 1)
 
-	m.post(func() {
-		m.wlMutex.Lock()
-		defer m.wlMutex.Unlock()
+	err := m.wlCtx.PostAndWait(func() error {
+		m.configure(heads, test, resultChan)
+		return nil
+	})
+	if err != nil {
+		return err
+	}
 
-		config, err := m.manager.CreateConfiguration(m.serial)
-		if err != nil {
-			resultChan <- fmt.Errorf("failed to create configuration: %w", err)
+	return <-resultChan
+}
+
+func (m *Manager) configure(heads []HeadConfig, test bool, resultChan chan<- error) {
+	if m.manager == nil {
+		resultChan <- fmt.Errorf("output manager not initialized")
+		return
+	}
+
+	config, err := m.manager.CreateConfiguration(m.serial)
+	if err != nil {
+		resultChan <- fmt.Errorf("failed to create configuration: %w", err)
+		return
+	}
+
+	responded := false
+
+	config.SetSucceededHandler(func(e wlr_output_management.ZwlrOutputConfigurationV1SucceededEvent) {
+		if responded {
 			return
 		}
+		responded = true
+		log.Info("WlrOutput: configuration succeeded")
+		config.Destroy()
+		resultChan <- nil
+	})
 
-		responded := false
-
-		config.SetSucceededHandler(func(e wlr_output_management.ZwlrOutputConfigurationV1SucceededEvent) {
-			if responded {
-				return
-			}
-			responded = true
-			log.Info("WlrOutput: configuration succeeded")
-			config.Destroy()
-			resultChan <- nil
-		})
-
-		config.SetFailedHandler(func(e wlr_output_management.ZwlrOutputConfigurationV1FailedEvent) {
-			if responded {
-				return
-			}
-			responded = true
-			log.Warn("WlrOutput: configuration failed")
-			config.Destroy()
-			resultChan <- fmt.Errorf("compositor rejected configuration")
-		})
-
-		config.SetCancelledHandler(func(e wlr_output_management.ZwlrOutputConfigurationV1CancelledEvent) {
-			if responded {
-				return
-			}
-			responded = true
-			log.Warn("WlrOutput: configuration cancelled")
-			config.Destroy()
-			resultChan <- fmt.Errorf("configuration cancelled (outdated serial)")
-		})
-
-		time.AfterFunc(time.Second, func() {
-			m.post(func() {
-				if responded {
-					return
-				}
-				responded = true
-				config.Destroy()
-				resultChan <- fmt.Errorf("timeout waiting for configuration response")
-			})
-		})
-
-		headsByName := make(map[string]*headState)
-		m.heads.Range(func(key uint32, head *headState) bool {
-			if !head.finished {
-				headsByName[head.name] = head
-			}
-			return true
-		})
-
-		for _, headCfg := range heads {
-			head, exists := headsByName[headCfg.Name]
-			if !exists {
-				config.Destroy()
-				resultChan <- fmt.Errorf("head not found: %s", headCfg.Name)
-				return
-			}
-
-			if !headCfg.Enabled {
-				if err := config.DisableHead(head.handle); err != nil {
-					config.Destroy()
-					resultChan <- fmt.Errorf("failed to disable head %s: %w", headCfg.Name, err)
-					return
-				}
-				continue
-			}
-
-			headConfig, err := config.EnableHead(head.handle)
-			if err != nil {
-				config.Destroy()
-				resultChan <- fmt.Errorf("failed to enable head %s: %w", headCfg.Name, err)
-				return
-			}
-
-			if headCfg.ModeID != nil {
-				mode, exists := m.modes.Load(*headCfg.ModeID)
-
-				if !exists {
-					config.Destroy()
-					resultChan <- fmt.Errorf("mode not found: %d", *headCfg.ModeID)
-					return
-				}
-
-				if err := headConfig.SetMode(mode.handle); err != nil {
-					config.Destroy()
-					resultChan <- fmt.Errorf("failed to set mode for %s: %w", headCfg.Name, err)
-					return
-				}
-			} else if headCfg.CustomMode != nil {
-				if err := headConfig.SetCustomMode(
-					headCfg.CustomMode.Width,
-					headCfg.CustomMode.Height,
-					headCfg.CustomMode.Refresh,
-				); err != nil {
-					config.Destroy()
-					resultChan <- fmt.Errorf("failed to set custom mode for %s: %w", headCfg.Name, err)
-					return
-				}
-			}
-
-			if headCfg.Position != nil {
-				if err := headConfig.SetPosition(headCfg.Position.X, headCfg.Position.Y); err != nil {
-					config.Destroy()
-					resultChan <- fmt.Errorf("failed to set position for %s: %w", headCfg.Name, err)
-					return
-				}
-			}
-
-			if headCfg.Transform != nil {
-				if err := headConfig.SetTransform(*headCfg.Transform); err != nil {
-					config.Destroy()
-					resultChan <- fmt.Errorf("failed to set transform for %s: %w", headCfg.Name, err)
-					return
-				}
-			}
-
-			if headCfg.Scale != nil {
-				if err := headConfig.SetScale(*headCfg.Scale); err != nil {
-					config.Destroy()
-					resultChan <- fmt.Errorf("failed to set scale for %s: %w", headCfg.Name, err)
-					return
-				}
-			}
-
-			if headCfg.AdaptiveSync != nil {
-				if err := headConfig.SetAdaptiveSync(*headCfg.AdaptiveSync); err != nil {
-					config.Destroy()
-					resultChan <- fmt.Errorf("failed to set adaptive sync for %s: %w", headCfg.Name, err)
-					return
-				}
-			}
-		}
-
-		var applyErr error
-		if test {
-			applyErr = config.Test()
-		} else {
-			applyErr = config.Apply()
-		}
-
-		if applyErr != nil {
-			responded = true
-			config.Destroy()
-			action := "apply"
-			if test {
-				action = "test"
-			}
-			resultChan <- fmt.Errorf("failed to %s configuration: %w", action, applyErr)
+	config.SetFailedHandler(func(e wlr_output_management.ZwlrOutputConfigurationV1FailedEvent) {
+		if responded {
 			return
+		}
+		responded = true
+		log.Warn("WlrOutput: configuration failed")
+		config.Destroy()
+		resultChan <- fmt.Errorf("compositor rejected configuration")
+	})
+
+	config.SetCancelledHandler(func(e wlr_output_management.ZwlrOutputConfigurationV1CancelledEvent) {
+		if responded {
+			return
+		}
+		responded = true
+		log.Warn("WlrOutput: configuration cancelled")
+		config.Destroy()
+		resultChan <- fmt.Errorf("configuration cancelled (outdated serial)")
+	})
+
+	time.AfterFunc(time.Second, func() {
+		err := m.wlCtx.PostAndWait(func() error {
+			if responded {
+				return nil
+			}
+			responded = true
+			config.Destroy()
+			resultChan <- fmt.Errorf("timeout waiting for configuration response")
+			return nil
+		})
+		if err == nil {
+			return
+		}
+		select {
+		case resultChan <- err:
+		default:
 		}
 	})
 
-	return <-resultChan
+	headsByName := make(map[string]*headState)
+	m.heads.Range(func(key uint32, head *headState) bool {
+		if !head.finished {
+			headsByName[head.name] = head
+		}
+		return true
+	})
+
+	for _, headCfg := range heads {
+		head, exists := headsByName[headCfg.Name]
+		if !exists {
+			config.Destroy()
+			resultChan <- fmt.Errorf("head not found: %s", headCfg.Name)
+			return
+		}
+
+		if !headCfg.Enabled {
+			if err := config.DisableHead(head.handle); err != nil {
+				config.Destroy()
+				resultChan <- fmt.Errorf("failed to disable head %s: %w", headCfg.Name, err)
+				return
+			}
+			continue
+		}
+
+		headConfig, err := config.EnableHead(head.handle)
+		if err != nil {
+			config.Destroy()
+			resultChan <- fmt.Errorf("failed to enable head %s: %w", headCfg.Name, err)
+			return
+		}
+
+		if headCfg.ModeID != nil {
+			mode, exists := m.modes.Load(*headCfg.ModeID)
+
+			if !exists {
+				config.Destroy()
+				resultChan <- fmt.Errorf("mode not found: %d", *headCfg.ModeID)
+				return
+			}
+
+			if err := headConfig.SetMode(mode.handle); err != nil {
+				config.Destroy()
+				resultChan <- fmt.Errorf("failed to set mode for %s: %w", headCfg.Name, err)
+				return
+			}
+		} else if headCfg.CustomMode != nil {
+			if err := headConfig.SetCustomMode(
+				headCfg.CustomMode.Width,
+				headCfg.CustomMode.Height,
+				headCfg.CustomMode.Refresh,
+			); err != nil {
+				config.Destroy()
+				resultChan <- fmt.Errorf("failed to set custom mode for %s: %w", headCfg.Name, err)
+				return
+			}
+		}
+
+		if headCfg.Position != nil {
+			if err := headConfig.SetPosition(headCfg.Position.X, headCfg.Position.Y); err != nil {
+				config.Destroy()
+				resultChan <- fmt.Errorf("failed to set position for %s: %w", headCfg.Name, err)
+				return
+			}
+		}
+
+		if headCfg.Transform != nil {
+			if err := headConfig.SetTransform(*headCfg.Transform); err != nil {
+				config.Destroy()
+				resultChan <- fmt.Errorf("failed to set transform for %s: %w", headCfg.Name, err)
+				return
+			}
+		}
+
+		if headCfg.Scale != nil {
+			if err := headConfig.SetScale(*headCfg.Scale); err != nil {
+				config.Destroy()
+				resultChan <- fmt.Errorf("failed to set scale for %s: %w", headCfg.Name, err)
+				return
+			}
+		}
+
+		if headCfg.AdaptiveSync != nil {
+			if err := headConfig.SetAdaptiveSync(*headCfg.AdaptiveSync); err != nil {
+				config.Destroy()
+				resultChan <- fmt.Errorf("failed to set adaptive sync for %s: %w", headCfg.Name, err)
+				return
+			}
+		}
+	}
+
+	var applyErr error
+	if test {
+		applyErr = config.Test()
+	} else {
+		applyErr = config.Apply()
+	}
+
+	if applyErr != nil {
+		responded = true
+		config.Destroy()
+		action := "apply"
+		if test {
+			action = "test"
+		}
+		resultChan <- fmt.Errorf("failed to %s configuration: %w", action, applyErr)
+		return
+	}
 }

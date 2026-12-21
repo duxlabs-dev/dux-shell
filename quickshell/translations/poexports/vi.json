@@ -26,9 +26,6 @@
   "%1 DMS binds may be overridden by config binds that come after the include.": {
     "%1 DMS binds may be overridden by config binds that come after the include.": "%1 Các liên kết DMS có thể bị ghi đè bởi các liên kết cấu hình xuất hiện sau phần bao gồm."
   },
-  "%1 Flatpak": {
-    "%1 Flatpak": "%1 Flatpak"
-  },
   "%1 KB": {
     "%1 KB": "%1 KB"
   },
@@ -92,9 +89,6 @@
   "%1 cores, %2 threads": {
     "%1 cores, %2 threads": "%1 nhân, %2 luồng"
   },
-  "%1 could not be read": {
-    "%1 could not be read": ""
-  },
   "%1 day": {
     "%1 day": "%1 ngày"
   },
@@ -125,14 +119,14 @@
   "%1 fixes": {
     "%1 fixes": "%1 bản sửa lỗi"
   },
+  "%1 found problems in its config.": {
+    "%1 found problems in its config.": ""
+  },
   "%1 h %2 m left": {
     "%1 h %2 m left": "Còn %1 giờ %2 phút"
   },
   "%1 h left": {
     "%1 h left": "Còn %1 giờ"
-  },
-  "%1 has no folders that can be recolored": {
-    "%1 has no folders that can be recolored": ""
   },
   "%1 holds this edge, so the dock stays hidden there": {
     "%1 holds this edge, so the dock stays hidden there": "%1 giữ cạnh này nên dock vẫn ẩn ở đó"
@@ -143,20 +137,29 @@
   "%1 hours": {
     "%1 hours": "%1 giờ"
   },
+  "%1 interface": {
+    "%1 interface": ""
+  },
+  "%1 interfaces": {
+    "%1 interfaces": ""
+  },
   "%1 is %2 and may use a lot of memory.": {
     "%1 is %2 and may use a lot of memory.": "%1 là %2 và có thể sử dụng nhiều bộ nhớ."
+  },
+  "%1 is active": {
+    "%1 is active": ""
   },
   "%1 is already installed. Replace it?": {
     "%1 is already installed. Replace it?": ""
   },
-  "%1 is not installed": {
-    "%1 is not installed": ""
+  "%1 is inactive": {
+    "%1 is inactive": ""
+  },
+  "%1 is not installed, so the config cannot be checked": {
+    "%1 is not installed, so the config cannot be checked": ""
   },
   "%1 is not installed. Install the package to manage the greeter.": {
     "%1 is not installed. Install the package to manage the greeter.": "%1 chưa được cài đặt. Hãy cài gói này để quản lý greeter."
-  },
-  "%1 is not supported": {
-    "%1 is not supported": ""
   },
   "%1 is now included in config": {
     "%1 is now included in config": "%1 hiện đã được bao gồm trong cấu hình"
@@ -245,11 +248,17 @@
   "%1 printers": {
     "%1 printers": "%1 máy in"
   },
+  "%1 problems": {
+    "%1 problems": ""
+  },
   "%1 process": {
     "%1 process": "%1 tiến trình"
   },
   "%1 processes": {
     "%1 processes": "%1 tiến trình"
+  },
+  "%1 rejects this config": {
+    "%1 rejects this config": ""
   },
   "%1 second": {
     "%1 second": "%1 giây"
@@ -302,6 +311,9 @@
   "%1 years": {
     "%1 years": "%1 năm"
   },
+  "%1, line %2": {
+    "%1, line %2": ""
+  },
   "%1: %2": {
     "%1: %2": "%1: %2"
   },
@@ -335,6 +347,9 @@
   "+ %1 more": {
     "+ %1 more": "+ %1 thêm"
   },
+  "+%1": {
+    "+%1": ""
+  },
   "+%1 conditions": {
     "+%1 conditions": "+%1 điều kiện"
   },
@@ -346,6 +361,9 @@
   },
   "1 notification": {
     "1 notification": "1 thông báo"
+  },
+  "1 problem": {
+    "1 problem": ""
   },
   "1 task": {
     "1 task": "1 nhiệm vụ"
@@ -391,6 +409,9 @@
   },
   "A modern desktop shell for Wayland": {
     "A modern desktop shell for Wayland": "Một desktop shell hiện đại cho Wayland"
+  },
+  "A new window layout with tabs, navigation controls, and a status bar.": {
+    "A new window layout with tabs, navigation controls, and a status bar.": ""
   },
   "A newer dms binary is installed.": {
     "A newer dms binary is installed.": "Đã cài đặt bản nhị phân dms mới hơn."
@@ -524,6 +545,9 @@
   "Adaptive": {
     "Adaptive": "Thích ứng"
   },
+  "Adaptive lyrics width": {
+    "Adaptive lyrics width": ""
+  },
   "Adaptive width": {
     "Adaptive width": "Chiều rộng thích ứng"
   },
@@ -599,6 +623,9 @@
   "Add substitution": {
     "Add substitution": "Thêm quy tắc thay thế"
   },
+  "Add time zone": {
+    "Add time zone": ""
+  },
   "Add to %1": {
     "Add to %1": ""
   },
@@ -620,6 +647,9 @@
   "Add window rule": {
     "Add window rule": "Thêm quy tắc cửa sổ"
   },
+  "Add zone": {
+    "Add zone": ""
+  },
   "Add, remove and configure dock items": {
     "Add, remove and configure dock items": "Thêm, xóa và định cấu hình các mục trên đế"
   },
@@ -637,6 +667,9 @@
   },
   "Adds concave curves where the bar meets the screen edge": {
     "Adds concave curves where the bar meets the screen edge": "Thêm các đường cong lõm nơi thanh gặp cạnh màn hình"
+  },
+  "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": {
+    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": ""
   },
   "Adds them to the %1 group so they can run %2": {
     "Adds them to the %1 group so they can run %2": "Thêm họ vào nhóm %1 để họ có thể chạy %2"
@@ -707,8 +740,17 @@
   "All displays": {
     "All displays": "Tất cả màn hình"
   },
+  "All drives": {
+    "All drives": ""
+  },
+  "All interfaces": {
+    "All interfaces": ""
+  },
   "All plugins": {
     "All plugins": "Tất cả plugin"
+  },
+  "All screens": {
+    "All screens": ""
   },
   "All settings": {
     "All settings": "Tất cả cài đặt"
@@ -743,6 +785,12 @@
   "Allow incoming connections": {
     "Allow incoming connections": ""
   },
+  "Allow skipping": {
+    "Allow skipping": ""
+  },
+  "Allow snoozing": {
+    "Allow snoozing": ""
+  },
   "Allowed IPs": {
     "Allowed IPs": ""
   },
@@ -757,6 +805,9 @@
   },
   "Already upvoted, click again to remove": {
     "Already upvoted, click again to remove": "Đã bình chọn, nhấp lần nữa để gỡ"
+  },
+  "Also list zones no interface uses": {
+    "Also list zones no interface uses": ""
   },
   "Also runs the templates in your %1": {
     "Also runs the templates in your %1": "Đồng thời chạy các template trong %1 của bạn"
@@ -833,6 +884,9 @@
   "Annotate region captures": {
     "Annotate region captures": ""
   },
+  "Annotation": {
+    "Annotation": ""
+  },
   "Anonymous": {
     "Anonymous": "Ẩn danh"
   },
@@ -902,9 +956,6 @@
   "Applications": {
     "Applications": "Ứng dụng"
   },
-  "Applications and commands to start automatically when you log in": {
-    "Applications and commands to start automatically when you log in": "Các ứng dụng và lệnh tự động khởi động khi bạn đăng nhập"
-  },
   "Applies the saved profile that matches the connected displays": {
     "Applies the saved profile that matches the connected displays": "Áp dụng cấu hình đã lưu phù hợp với màn hình được kết nối"
   },
@@ -919,6 +970,12 @@
   },
   "Apply changes": {
     "Apply changes": "Áp dụng thay đổi"
+  },
+  "Apply this to all incoming traffic that no rule matches?": {
+    "Apply this to all incoming traffic that no rule matches?": ""
+  },
+  "Apply this to all outgoing traffic that no rule matches?": {
+    "Apply this to all outgoing traffic that no rule matches?": ""
   },
   "Apply to": {
     "Apply to": "Áp dụng cho"
@@ -1193,14 +1250,14 @@
   "Automatically picks the scheme variant based on the wallpaper.": {
     "Automatically picks the scheme variant based on the wallpaper.": "Tự động chọn biến thể sơ đồ dựa trên hình nền."
   },
-  "Automatically save changes to opened files as you type": {
-    "Automatically save changes to opened files as you type": "Tự động lưu các thay đổi vào tập tin đang mở khi bạn nhập"
-  },
   "Autostart apps": {
     "Autostart apps": "Tự động khởi động ứng dụng"
   },
   "Autostart entries will not run at login because %1 is not active.": {
     "Autostart entries will not run at login because %1 is not active.": "Các mục tự khởi động sẽ không chạy khi đăng nhập vì %1 không hoạt động."
+  },
+  "Autostart entries will run from the next login": {
+    "Autostart entries will run from the next login": ""
   },
   "Available": {
     "Available": "Khả dụng"
@@ -1246,6 +1303,9 @@
   },
   "Background color": {
     "Background color": "Màu nền"
+  },
+  "Background dim": {
+    "Background dim": ""
   },
   "Background image": {
     "Background image": "Hình nền"
@@ -1367,6 +1427,9 @@
   "Block out": {
     "Block out": "Chặn ra"
   },
+  "Block out kind": {
+    "Block out kind": ""
+  },
   "Blocked": {
     "Blocked": "Đã chặn"
   },
@@ -1402,6 +1465,9 @@
   },
   "Blur on overview": {
     "Blur on overview": "Làm mờ trên Tổng quan"
+  },
+  "Blur wallpaper on inactive monitors": {
+    "Blur wallpaper on inactive monitors": ""
   },
   "Blur, shadows, corners": {
     "Blur, shadows, corners": "Làm mờ, bóng đổ, bo góc"
@@ -1484,6 +1550,9 @@
   "Break plans and schedule": {
     "Break plans and schedule": ""
   },
+  "Break reminder": {
+    "Break reminder": ""
+  },
   "Break reminders": {
     "Break reminders": ""
   },
@@ -1535,11 +1604,17 @@
   "Browser, terminal, file manager, media": {
     "Browser, terminal, file manager, media": "Trình duyệt, thiết bị đầu cuối, trình quản lý tập tin, phương tiện"
   },
+  "Browsers": {
+    "Browsers": ""
+  },
   "Built-in": {
     "Built-in": "Tích hợp sẵn"
   },
   "Built-in apps": {
     "Built-in apps": "Ứng dụng tích hợp"
+  },
+  "Built-in display": {
+    "Built-in display": ""
   },
   "Built-in plugins": {
     "Built-in plugins": "Các plugin tích hợp"
@@ -1562,20 +1637,11 @@
   "CPU clock speed": {
     "Clock": ""
   },
-  "CPU temperature": {
-    "CPU temperature": "Nhiệt độ CPU"
-  },
-  "CPU temperature display": {
-    "CPU temperature display": "Nhiệt độ CPU"
-  },
   "CPU time": {
     "CPU time": "Thời gian CPU"
   },
-  "CPU usage": {
-    "CPU usage": "Mức sử dụng CPU"
-  },
-  "CPU usage indicator": {
-    "CPU usage indicator": "Chỉ báo mức sử dụng CPU"
+  "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": {
+    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": ""
   },
   "CPU, memory, network, and disk monitoring": {
     "CPU, memory, network, and disk monitoring": "Giám sát CPU, bộ nhớ, mạng và ổ đĩa"
@@ -1664,14 +1730,17 @@
   "Capture": {
     "Capture": ""
   },
+  "Capture screen, window, or region": {
+    "Capture screen, window, or region": ""
+  },
+  "Captures show whatever is underneath the window, which may be sensitive": {
+    "Captures show whatever is underneath the window, which may be sensitive": ""
+  },
   "Card": {
     "Card": ""
   },
   "Card backgrounds": {
     "Card backgrounds": ""
-  },
-  "Cards": {
-    "Cards": "Thẻ"
   },
   "Carousel": {
     "Carousel": "băng chuyền"
@@ -1700,6 +1769,9 @@
   "Center dragged windows": {
     "Center dragged windows": "Căn giữa cửa sổ khi kéo"
   },
+  "Center on pin": {
+    "Center on pin": ""
+  },
   "Center section": {
     "Center section": "Phần trung tâm"
   },
@@ -1714,6 +1786,9 @@
   },
   "Change Volume": {
     "Change Volume": "Thay đổi âm lượng"
+  },
+  "Change firewall default?": {
+    "Change firewall default?": ""
   },
   "Change shape": {
     "Change shape": ""
@@ -1748,6 +1823,12 @@
   "Changes volume, or microphone over its icon": {
     "Changes volume, or microphone over its icon": ""
   },
+  "Changing these replaces the tablet section in your niri config": {
+    "Changing these replaces the tablet section in your niri config": ""
+  },
+  "Changing this replaces the touch section in your niri config": {
+    "Changing this replaces the touch section in your niri config": ""
+  },
   "Channel": {
     "Channel": "Kênh"
   },
@@ -1772,6 +1853,9 @@
   "Charging": {
     "Charging": "Đang sạc"
   },
+  "Charging to %1": {
+    "Charging to %1": ""
+  },
   "Chart": {
     "Chart": "Biểu đồ"
   },
@@ -1781,6 +1865,9 @@
   "Cheatsheet": {
     "Cheatsheet": "Bảng tra cứu nhanh"
   },
+  "Check Config": {
+    "Check Config": ""
+  },
   "Check for system updates": {
     "Check for system updates": "Kiểm tra cập nhật hệ thống"
   },
@@ -1789,6 +1876,9 @@
   },
   "Check interval": {
     "Check interval": "Khoảng thời gian kiểm tra"
+  },
+  "Check on Save": {
+    "Check on Save": ""
   },
   "Check on startup": {
     "Check on startup": "Kiểm tra khi khởi động"
@@ -1802,6 +1892,9 @@
   "Checking for updates...": {
     "Checking for updates...": "Đang kiểm tra bản cập nhật..."
   },
+  "Checking the %1 config…": {
+    "Checking the %1 config…": ""
+  },
   "Checking whether sudo authentication is needed...": {
     "Checking whether sudo authentication is needed...": "Đang kiểm tra xem có cần xác thực sudo hay không..."
   },
@@ -1810,9 +1903,6 @@
   },
   "Checks in the background at the check interval. Notifies only when the count grows.": {
     "Checks in the background at the check interval. Notifies only when the count grows.": "Kiểm tra ngầm theo chu kỳ kiểm tra. Chỉ thông báo khi số lượng tăng lên."
-  },
-  "Chip": {
-    "Chip": "chip"
   },
   "Choose Launcher Logo Color": {
     "Choose Launcher Logo Color": "Chọn màu biểu tượng launcher"
@@ -1825,6 +1915,9 @@
   },
   "Choose a power profile": {
     "Choose a power profile": "Chọn hồ sơ năng lượng"
+  },
+  "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": {
+    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": ""
   },
   "Choose color": {
     "Choose color": "Chọn màu"
@@ -1846,6 +1939,9 @@
   },
   "Choose which displays show this widget": {
     "Choose which displays show this widget": "Chọn màn hình hiển thị tiện ích này"
+  },
+  "Chromium browsers": {
+    "Chromium browsers": ""
   },
   "Cipher": {
     "Cipher": "Mật mã"
@@ -1889,6 +1985,9 @@
   "Clear badge on open": {
     "Clear badge on open": "Xóa huy hiệu khi mở"
   },
+  "Clear camera notch": {
+    "Clear camera notch": ""
+  },
   "Click": {
     "Click": "nhấp chuột"
   },
@@ -1903,6 +2002,9 @@
   },
   "Click actions": {
     "Click actions": "Hành động nhấp chuột"
+  },
+  "Click map to pick": {
+    "Click map to pick": ""
   },
   "Click method": {
     "Click method": "Phương pháp nhấp chuột"
@@ -1970,8 +2072,8 @@
   "Clock": {
     "Clock": "Đồng hồ"
   },
-  "Clock format, calendar, weather location": {
-    "Clock format, calendar, weather location": "Định dạng đồng hồ, lịch, vị trí thời tiết"
+  "Clock format, calendar": {
+    "Clock format, calendar": ""
   },
   "Clock style": {
     "Clock style": "Kiểu đồng hồ"
@@ -2069,6 +2171,9 @@
   "Colors from wallpaper": {
     "Colors from wallpaper": "Màu sắc từ hình nền"
   },
+  "Colors in This File": {
+    "Colors in This File": ""
+  },
   "Column Display": {
     "Column Display": "Hiển thị cột"
   },
@@ -2080,6 +2185,9 @@
   },
   "Comfortable": {
     "Comfortable": "Thoải mái"
+  },
+  "Comma separated, the first connected output wins": {
+    "Comma separated, the first connected output wins": ""
   },
   "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": {
     "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": "Danh sách tên bố cục được phân tách bằng dấu phẩy. Để trống để sử dụng cài đặt bàn phím hệ thống."
@@ -2131,6 +2239,9 @@
   },
   "Compositor animations": {
     "Compositor animations": ""
+  },
+  "Compositors": {
+    "Compositors": ""
   },
   "Compression": {
     "Compression": "Nén"
@@ -2303,9 +2414,6 @@
   "Copies the screenshot to the clipboard": {
     "Copies the screenshot to the clipboard": "Sao chép ảnh chụp màn hình vào clipboard"
   },
-  "Copy": {
-    "Copy": "Sao chép"
-  },
   "Copy %1": {
     "Copy %1": "Sao chép %1"
   },
@@ -2362,6 +2470,9 @@
   },
   "Cosine": {
     "Cosine": "Cosine"
+  },
+  "Could not read the firewall rules: %1": {
+    "Could not read the firewall rules: %1": ""
   },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": "Không thể tải mật khẩu điểm nóng"
@@ -2474,9 +2585,6 @@
   "Curve": {
     "Curve": "Đường cong"
   },
-  "Custom": {
-    "Custom": "Tuỳ chỉnh"
-  },
   "Custom / None": {
     "Custom / None": "Tùy chỉnh / Không có"
   },
@@ -2516,6 +2624,9 @@
   "Custom radius": {
     "Custom radius": "Bán kính tùy chỉnh"
   },
+  "Custom rule": {
+    "Custom rule": ""
+  },
   "Custom theme loaded from JSON file": {
     "Custom theme loaded from JSON file": "Chủ đề tùy chỉnh được tải từ tệp JSON"
   },
@@ -2552,8 +2663,14 @@
   "DMS and system updates": {
     "DMS and system updates": "Cập nhật DMS và hệ thống"
   },
+  "DMS can keep this config's colors in sync with your wallpaper.": {
+    "DMS can keep this config's colors in sync with your wallpaper.": ""
+  },
   "DMS chooser": {
     "DMS chooser": "Trình chọn DMS"
+  },
+  "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": {
+    "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": ""
   },
   "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": {
     "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": "DMS là một desktop shell hiện đại, dễ tùy biến sâu, trông đẹp ngay từ đầu mà vẫn giữ nguyên quyền tự do biến nó thành của riêng bạn.<br/><br/>Được xây dựng bằng %1 và %2, nó gộp các panel, widget, điều khiển hệ thống và nhiều thứ khác thành một trải nghiệm desktop liền mạch."
@@ -2578,6 +2695,9 @@
   },
   "DMS will then manage %1 animations and override animation settings in your config.": {
     "DMS will then manage %1 animations and override animation settings in your config.": ""
+  },
+  "DMS writes this file. Your changes are replaced the next time the theme or settings change.": {
+    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": ""
   },
   "Daemon": {
     "Daemon": "Daemon"
@@ -2615,9 +2735,6 @@
   "Dark mode starts": {
     "Dark mode starts": "Chế độ tối bắt đầu"
   },
-  "Dark mode theme": {
-    "Dark mode theme": "Chủ đề chế độ tối"
-  },
   "Darken modal background": {
     "Darken modal background": "Làm tối nền phương thức"
   },
@@ -2641,6 +2758,9 @@
   },
   "Date": {
     "Date": "Ngày"
+  },
+  "Date & time": {
+    "Date & time": ""
   },
   "Date first": {
     "Date first": "Ngày đầu tiên"
@@ -2687,12 +2807,6 @@
   "Decrease font size": {
     "Decrease font size": ""
   },
-  "Default": {
-    "Default": "Mặc định"
-  },
-  "Default (Black)": {
-    "Default (Black)": "Mặc định (Đen)"
-  },
   "Default (Global)": {
     "Default (Global)": "Mặc định (Toàn cầu)"
   },
@@ -2716,6 +2830,9 @@
   },
   "Default width (%)": {
     "Default width (%)": "Chiều rộng mặc định (%)"
+  },
+  "Defaults": {
+    "Defaults": ""
   },
   "Defaults, autostart, rules": {
     "Defaults, autostart, rules": "Mặc định, tự khởi động, quy tắc"
@@ -2864,6 +2981,9 @@
   "Disable TLS 1.3": {
     "Disable TLS 1.3": ""
   },
+  "Disable anyway": {
+    "Disable anyway": ""
+  },
   "Disable autoconnect": {
     "Disable autoconnect": "Tắt Tự động kết nối"
   },
@@ -2872,6 +2992,9 @@
   },
   "Disable output": {
     "Disable output": "Tắt đầu ra"
+  },
+  "Disable the tray icon plugin?": {
+    "Disable the tray icon plugin?": ""
   },
   "Disable when using an external lock screen": {
     "Disable when using an external lock screen": "Tắt khi sử dụng màn hình khóa bên ngoài"
@@ -2996,9 +3119,6 @@
   "Display family": {
     "Display family": "Hiển thị họ"
   },
-  "Display line numbers in editor": {
-    "Display line numbers in editor": "Hiển thị số dòng trong trình soạn thảo"
-  },
   "Display setup failed": {
     "Display setup failed": "Thiết lập hiển thị không thành công"
   },
@@ -3013,6 +3133,9 @@
   },
   "Displays in \"%1": {
     "Displays in \"%1\"": "Hiển thị trong \" %1 \""
+  },
+  "Displays the active fcitx5 input method and opens a menu to change it": {
+    "Displays the active fcitx5 input method and opens a menu to change it": ""
   },
   "Displays the active keyboard layout and allows switching": {
     "Displays the active keyboard layout and allows switching": "Hiển thị bố cục bàn phím đang dùng và cho phép chuyển đổi"
@@ -3052,6 +3175,12 @@
   },
   "Docked": {
     "Docked": "Đã gắn đế"
+  },
+  "Docker bridge": {
+    "Docker bridge": ""
+  },
+  "Docker is present. Ports published by containers bypass ufw rules.": {
+    "Docker is present. Ports published by containers bypass ufw rules.": ""
   },
   "Docks": {
     "Docks": "bến tàu"
@@ -3119,6 +3248,9 @@
   "Dragged displays line up with neighboring edges without overlapping": {
     "Dragged displays line up with neighboring edges without overlapping": "Màn hình được kéo thẳng hàng với các cạnh lân cận mà không bị chồng chéo"
   },
+  "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": {
+    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": ""
+  },
   "Draw, highlight and add text on a region before it is saved": {
     "Draw, highlight and add text on a region before it is saved": ""
   },
@@ -3127,6 +3259,9 @@
   },
   "Drizzle": {
     "Drizzle": "Mưa phùn"
+  },
+  "Drop": {
+    "Drop": ""
   },
   "Drop here": {
     "Drop here": "Thả ở đây"
@@ -3179,9 +3314,6 @@
   "Dux Icons tile style option, a near-gray tint of the app's color": {
     "Muted": ""
   },
-  "Dux app tone": {
-    "Dux app tone": ""
-  },
   "Dwindle": {
     "Dwindle": "Giảm dần"
   },
@@ -3194,9 +3326,6 @@
   "Dynamic Theming": {
     "Dynamic Theming": "Tạo chủ đề động"
   },
-  "Dynamic colors from wallpaper": {
-    "Dynamic colors from wallpaper": "Màu động từ hình nền"
-  },
   "Dynamic colors parse error: %1": {
     "Dynamic colors parse error: %1": "Lỗi phân tích màu động: %1"
   },
@@ -3205,9 +3334,6 @@
   },
   "Dynamic theme is off": {
     "Dynamic theme is off": "Giao diện động đang tắt"
-  },
-  "Dynamic width": {
-    "Dynamic width": "Chiều rộng động"
   },
   "E": {
     "E": "E"
@@ -3232,6 +3358,9 @@
   },
   "Edge to edge": {
     "Edge to edge": "Cạnh này sang cạnh khác"
+  },
+  "Edit %1": {
+    "Edit %1": ""
   },
   "Edit App": {
     "Edit App": "Chỉnh sửa ứng dụng"
@@ -3263,6 +3392,9 @@
   "Edit shortcut": {
     "Edit shortcut": "Chỉnh sửa phím tắt"
   },
+  "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": {
+    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": ""
+  },
   "Edit widgets": {
     "Edit widgets": "Chỉnh sửa tiện ích"
   },
@@ -3277,6 +3409,9 @@
   },
   "Editing the login screen, shared with the lock screen": {
     "Editing the login screen, shared with the lock screen": "Đang chỉnh sửa màn hình đăng nhập, dùng chung với màn hình khóa"
+  },
+  "Editor": {
+    "Editor": ""
   },
   "Education": {
     "Education": "Giáo dục"
@@ -3308,8 +3443,8 @@
   "Enable plugin to access settings": {
     "Enable plugin to access settings": "Kích hoạt plugin để truy cập cài đặt"
   },
-  "Enable weather in Time & Weather to show this shortcut": {
-    "Enable weather in Time & Weather to show this shortcut": "Bật thời tiết trong Thời gian & Thời tiết để hiển thị phím tắt này"
+  "Enable weather in Weather to show this shortcut": {
+    "Enable weather in Weather to show this shortcut": ""
   },
   "Enabled": {
     "Enabled": "Đã bật"
@@ -3431,6 +3566,9 @@
   "Every output and input of this sound card turns off until you enable it again": {
     "Every output and input of this sound card turns off until you enable it again": "Mọi đầu ra và đầu vào của card âm thanh này sẽ bị tắt cho đến khi bạn bật lại"
   },
+  "Everything on \"%1\" will be able to reach this computer.": {
+    "Everything on \"%1\" will be able to reach this computer.": ""
+  },
   "Exact": {
     "Exact": "Chính xác"
   },
@@ -3511,6 +3649,9 @@
   },
   "Fade": {
     "Fade": "Làm mờ dần"
+  },
+  "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": {
+    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": ""
   },
   "Fade to display off": {
     "Fade to display off": "Làm mờ để tắt hiển thị"
@@ -3737,6 +3878,9 @@
   "Failed to save screenshot": {
     "Failed to save screenshot": ""
   },
+  "Failed to save window rule": {
+    "Failed to save window rule": ""
+  },
   "Failed to set brightness": {
     "Failed to set brightness": "Đặt độ sáng thất bại"
   },
@@ -3760,6 +3904,9 @@
   },
   "Failed to set profile image": {
     "Failed to set profile image": "Không đặt được ảnh hồ sơ"
+  },
+  "Failed to set up autostart": {
+    "Failed to set up autostart": ""
   },
   "Failed to start connection to %1": {
     "Failed to start connection to %1": "Bắt đầu kết nối tới %1 thất bại"
@@ -3866,6 +4013,9 @@
   "Fill": {
     "Fill": "Lấp đầy"
   },
+  "Fill gaps": {
+    "Fill gaps": ""
+  },
   "Fill mode": {
     "Fill mode": "Chế độ điền"
   },
@@ -3874,9 +4024,6 @@
   },
   "Filter by type": {
     "Filter by type": "Lọc theo loại"
-  },
-  "Find in Text": {
-    "Find in Text": "Tìm trong văn bản"
   },
   "Find in note...": {
     "Find in note...": "Tìm trong ghi chú..."
@@ -3905,6 +4052,12 @@
   "Finish": {
     "Finish": "Hoàn tất"
   },
+  "Finish strength": {
+    "Finish strength": ""
+  },
+  "Firefox and Zen profiles": {
+    "Firefox and Zen profiles": ""
+  },
   "Fires even when an app inhibits shortcuts": {
     "Fires even when an app inhibits shortcuts": "Kích hoạt kể cả khi ứng dụng chặn phím tắt"
   },
@@ -3913,6 +4066,12 @@
   },
   "Fires with any modifiers held": {
     "Fires with any modifiers held": "Kích hoạt với bất kỳ phím bổ trợ nào đang giữ"
+  },
+  "Firewall": {
+    "Firewall": ""
+  },
+  "Firewall action failed": {
+    "Firewall action failed": ""
   },
   "Firewall zone": {
     "Firewall zone": ""
@@ -4004,6 +4163,9 @@
   "Focus follows mouse": {
     "Focus follows mouse": "Focus theo chuột"
   },
+  "Focus moves between monitors, not between windows": {
+    "Focus moves between monitors, not between windows": ""
+  },
   "Focus on activate": {
     "Focus on activate": "Focus khi kích hoạt"
   },
@@ -4070,6 +4232,9 @@
   "Follow playback": {
     "Follow playback": "Theo dõi phát lại"
   },
+  "Follow wallpaper": {
+    "Follow wallpaper": ""
+  },
   "Font": {
     "Font": "Phông chữ"
   },
@@ -4105,9 +4270,6 @@
   },
   "Force Wide Color": {
     "Force Wide Color": "Bắt buộc màu rộng"
-  },
-  "Force padding": {
-    "Force padding": "Lực đệm"
   },
   "Force quit": {
     "Force quit": "Buộc thoát"
@@ -4172,8 +4334,8 @@
   "From %1": {
     "From %1": "Từ %1"
   },
-  "From an archive or a folder. Nothing inside it is run.": {
-    "From an archive or a folder. Nothing inside it is run.": ""
+  "From anywhere": {
+    "From anywhere": ""
   },
   "From wallpaper": {
     "From wallpaper": "Từ hình nền"
@@ -4220,20 +4382,14 @@
   "GPU": {
     "GPU": "GPU"
   },
-  "GPU %1": {
-    "GPU %1": "GPU %1"
-  },
   "GPU Monitoring": {
     "GPU Monitoring": "Giám sát GPU"
   },
   "GPU hotspot temperature": {
     "Hotspot": "Điểm nóng"
   },
-  "GPU temperature": {
-    "GPU temperature": "Nhiệt độ GPU"
-  },
-  "GPU temperature display": {
-    "GPU temperature display": "Hiển thị nhiệt độ GPU"
+  "GPUs": {
+    "GPUs": ""
   },
   "GTK & Qt": {
     "GTK & Qt": "GTK & Qt"
@@ -4316,8 +4472,11 @@
   "Get Started": {
     "Get Started": "Bắt đầu"
   },
-  "Global fonts can be configured in Settings → Personalization": {
-    "Global fonts can be configured in Settings → Personalization": "Các phông chữ toàn cầu có thể được cấu hình trong Cài đặt → Cá nhân hóa"
+  "Glass": {
+    "Glass": ""
+  },
+  "Glass app tiles keep their own sheen and rim": {
+    "Glass app tiles keep their own sheen and rim": ""
   },
   "Global shortcuts": {
     "Global shortcuts": ""
@@ -4330,6 +4489,12 @@
   },
   "Glow falloff": {
     "Glow falloff": "Độ tắt dần của ánh sáng"
+  },
+  "Go to Line": {
+    "Go to Line": ""
+  },
+  "Go to line %1": {
+    "Go to line %1": ""
   },
   "Golden Hour": {
     "Golden Hour": "Giờ vàng"
@@ -4402,6 +4567,9 @@
   },
   "Group apps": {
     "Group apps": "Ứng dụng nhóm"
+  },
+  "Group apps in folders. Browse the icons view and see thumbnails for media files.": {
+    "Group apps in folders. Browse the icons view and see thumbnails for media files.": ""
   },
   "Group by app": {
     "Group by app": "Nhóm theo ứng dụng"
@@ -4523,11 +4691,23 @@
   "Hide device": {
     "Hide device": "Ẩn thiết bị"
   },
+  "Hide fcitx5 tray icon": {
+    "Hide fcitx5 tray icon": ""
+  },
   "Hide installed": {
     "Hide installed": "Ẩn đã cài đặt"
   },
+  "Hide instead of black out": {
+    "Hide instead of black out": ""
+  },
+  "Hide map": {
+    "Hide map": ""
+  },
   "Hide on last display": {
     "Hide on last display": "Ẩn trên màn hình cuối cùng"
+  },
+  "Hide popups from screen shares": {
+    "Hide popups from screen shares": ""
   },
   "Hide until typing": {
     "Hide until typing": "Ẩn cho đến khi gõ"
@@ -4577,6 +4757,9 @@
   "Highest": {
     "Highest": ""
   },
+  "Highlight": {
+    "Highlight": ""
+  },
   "Highlight focused app": {
     "Highlight focused app": "Làm nổi bật ứng dụng tập trung"
   },
@@ -4610,14 +4793,8 @@
   "Horizontal": {
     "Horizontal": "Nằm ngang"
   },
-  "Horizontal (Shift + scroll)": {
-    "Horizontal (Shift + scroll)": ""
-  },
   "Horizontal offset": {
     "Horizontal offset": "Độ lệch ngang"
-  },
-  "Host": {
-    "Host": "Máy chủ (Host)"
   },
   "Hostname": {
     "Hostname": "Tên máy chủ"
@@ -4669,6 +4846,9 @@
   },
   "How long the title stays after a track change": {
     "How long the title stays after a track change": ""
+  },
+  "How much of the wallpaper's color backgrounds take, in the shell and themed apps": {
+    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": ""
   },
   "Hue": {
     "Hue": "Huế"
@@ -4839,9 +5019,6 @@
   "Import VPN": {
     "Import VPN": "Nhập VPN"
   },
-  "In use": {
-    "In use": ""
-  },
   "Inactive display color": {
     "Inactive display color": "Màu hiển thị không hoạt động"
   },
@@ -4850,6 +5027,9 @@
   },
   "Include Flatpak updates": {
     "Include Flatpak updates": "Bao gồm các bản cập nhật Flatpak"
+  },
+  "Include Homebrew updates": {
+    "Include Homebrew updates": ""
   },
   "Include cursor": {
     "Include cursor": ""
@@ -4868,6 +5048,9 @@
   },
   "Includes the mouse pointer": {
     "Includes the mouse pointer": "Bao gồm con trỏ chuột"
+  },
+  "Incoming traffic": {
+    "Incoming traffic": ""
   },
   "Incompatible plugins loaded": {
     "Incompatible plugins loaded": "Các plugin không tương thích đã được tải"
@@ -4905,8 +5088,8 @@
   "Inherit": {
     "Inherit": "Kế thừa"
   },
-  "Inherit Global (Default)": {
-    "Inherit Global (Default)": "Kế thừa toàn cầu (Mặc định)"
+  "Inherit Global": {
+    "Inherit Global": ""
   },
   "Inhibitable": {
     "Inhibitable": "Có thể ngăn chặn"
@@ -4959,20 +5142,29 @@
   "Input method": {
     "Input method": "Bộ gõ"
   },
+  "Input method settings": {
+    "Input method settings": ""
+  },
+  "Insert %1 (%2)": {
+    "Insert %1 (%2)": ""
+  },
   "Insert your security key...": {
     "Insert your security key...": "Chèn khóa bảo mật của bạn..."
   },
   "Inset padding": {
     "Inset padding": "Phần đệm bên trong"
   },
-  "Inset the Notepad from screen edges using the compositor's configured gaps": {
-    "Inset the Notepad from screen edges using the compositor's configured gaps": "Thu hẹp Notepad từ các cạnh màn hình bằng cách sử dụng khoảng cách cấu hình của compositor"
-  },
   "Install": {
     "Install": "Cài đặt"
   },
+  "Install DMS on Linux Mint and AerynOS with the Dux installer.": {
+    "Install DMS on Linux Mint and AerynOS with the Dux installer.": ""
+  },
   "Install Plugin": {
     "Install Plugin": "Cài đặt Plugin"
+  },
+  "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": {
+    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": ""
   },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "Cài đặt các chủ đề màu từ kho chủ đề DMS"
@@ -5028,8 +5220,14 @@
   "Installed: %1": {
     "Installed: %1": "Đã cài đặt: %1"
   },
+  "Installed: %1. Turn it on in %2 under Settings, Plugins.": {
+    "Installed: %1. Turn it on in %2 under Settings, Plugins.": ""
+  },
   "Installing: %1": {
     "Installing: %1": "Đang cài đặt: %1"
+  },
+  "Installs into %1. Turn it on there under Settings, Plugins.": {
+    "Installs into %1. Turn it on there under Settings, Plugins.": ""
   },
   "Instrumental": {
     "Instrumental": "nhạc cụ"
@@ -5051,6 +5249,12 @@
   },
   "Interface style": {
     "Interface style": "Kiểu giao diện"
+  },
+  "Interfaces": {
+    "Interfaces": ""
+  },
+  "Interfaces without their own zone will move to \"%1\".": {
+    "Interfaces without their own zone will move to \"%1\".": ""
   },
   "Interlock Open": {
     "Interlock Open": "Khóa liên động mở"
@@ -5075,9 +5279,6 @@
   },
   "Invalid wallpaper layout": {
     "Invalid wallpaper layout": "Bố cục hình nền không hợp lệ"
-  },
-  "Inverse Surface": {
-    "Inverse Surface": "Inverse Surface"
   },
   "Iridescence": {
     "Iridescence": "Ánh ngũ sắc"
@@ -5127,6 +5328,9 @@
   "Keep Changes": {
     "Keep Changes": "Giữ các thay đổi"
   },
+  "Keep Control Center open": {
+    "Keep Control Center open": ""
+  },
   "Keep My Edits": {
     "Keep My Edits": "Giữ các chỉnh sửa của tôi"
   },
@@ -5172,6 +5376,9 @@
   "Keybinds": {
     "Keybinds": "Phím tắt"
   },
+  "Keyboard backlight": {
+    "Keyboard backlight": ""
+  },
   "Keyboard layout": {
     "Keyboard layout": "Bố cục bàn phím"
   },
@@ -5210,6 +5417,9 @@
   },
   "Label": {
     "Label": ""
+  },
+  "Label (optional)": {
+    "Label (optional)": ""
   },
   "Label overrides": {
     "Label overrides": "Ghi đè nhãn"
@@ -5406,9 +5616,6 @@
   "Light mode starts": {
     "Light mode starts": "Chế độ ánh sáng bắt đầu"
   },
-  "Light mode theme": {
-    "Light mode theme": "Chủ đề chế độ ánh sáng"
-  },
   "Lightest": {
     "Lightest": "Nhẹ nhất"
   },
@@ -5598,6 +5805,9 @@
   "Low Priority": {
     "Low Priority": "Ưu tiên thấp"
   },
+  "Low and charging": {
+    "Low and charging": ""
+  },
   "Low notification": {
     "Low notification": "Thông báo thấp"
   },
@@ -5661,11 +5871,8 @@
   "Manage all connections": {
     "Manage all connections": ""
   },
-  "Manage profiles": {
-    "Manage profiles": ""
-  },
-  "Manage themes": {
-    "Manage themes": ""
+  "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": {
+    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": ""
   },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "Được quản lý bởi Khung trong Chế độ kết nối"
@@ -5702,6 +5909,12 @@
   },
   "Manual show/hide": {
     "Manual show/hide": "Hiển thị/ẩn thủ công"
+  },
+  "Map to focused window": {
+    "Map to focused window": ""
+  },
+  "Map to output": {
+    "Map to output": ""
   },
   "Map window class names to icon names for proper icon display": {
     "Map window class names to icon names for proper icon display": "Ánh xạ tên lớp cửa sổ sang tên biểu tượng để hiển thị biểu tượng chính xác"
@@ -5754,6 +5967,12 @@
   "Match Criteria": {
     "Match Criteria": "Tiêu chí khớp"
   },
+  "Match app, folder, and file icons to your Material colors.": {
+    "Match app, folder, and file icons to your Material colors.": ""
+  },
+  "Match compositor screen-edge gaps": {
+    "Match compositor screen-edge gaps": ""
+  },
   "Match folder colors to theme": {
     "Match folder colors to theme": ""
   },
@@ -5774,12 +5993,6 @@
   },
   "Material colors generated from wallpaper": {
     "Material colors generated from wallpaper": "Màu Material được tạo từ hình nền"
-  },
-  "Material palette": {
-    "Material palette": "Bảng màu vật liệu"
-  },
-  "Matugen Missing": {
-    "Matugen Missing": "Thiếu Matugen"
   },
   "Matugen palette": {
     "Matugen palette": "Bảng màu Matugen"
@@ -5844,6 +6057,9 @@
   "Maximum entries": {
     "Maximum entries": "Mục nhập tối đa"
   },
+  "Maximum entries reached": {
+    "Maximum entries reached": ""
+  },
   "Maximum entry size": {
     "Maximum entry size": "Kích thước mục tối đa"
   },
@@ -5897,12 +6113,6 @@
   },
   "Memory controller": {
     "Memory controller": "Bộ điều khiển bộ nhớ"
-  },
-  "Memory usage": {
-    "Memory usage": "Mức sử dụng bộ nhớ"
-  },
-  "Memory usage indicator": {
-    "Memory usage indicator": "Chỉ báo mức sử dụng bộ nhớ"
   },
   "Message Content": {
     "Message Content": "Nội dung tin nhắn"
@@ -5967,6 +6177,9 @@
   "Minimal palette built around a single hue.": {
     "Minimal palette built around a single hue.": "Bảng màu tối thiểu được xây dựng xung quanh một màu sắc duy nhất."
   },
+  "Minimum size": {
+    "Minimum size": ""
+  },
   "Minimum workspaces": {
     "Minimum workspaces": "workspace tối thiểu"
   },
@@ -6017,6 +6230,9 @@
   },
   "Monitoring off": {
     "Monitoring off": "Đã tắt giám sát"
+  },
+  "Monitors only": {
+    "Monitors only": ""
   },
   "Mono Audio": {
     "Mono Audio": "Âm thanh mono"
@@ -6102,17 +6318,32 @@
   "Mouse behavior": {
     "Mouse behavior": ""
   },
+  "Move an interface here": {
+    "Move an interface here": ""
+  },
+  "Move down": {
+    "Move down": ""
+  },
+  "Move here": {
+    "Move here": ""
+  },
   "Move notification popups below an open bar popout instead of covering it": {
     "Move notification popups below an open bar popout instead of covering it": ""
   },
   "Move out of scratchpad": {
     "Move out of scratchpad": "Di chuyển ra khỏi bàn di chuột"
   },
+  "Move to another zone": {
+    "Move to another zone": ""
+  },
   "Move to scratchpad": {
     "Move to scratchpad": "Di chuyển đến bàn di chuột"
   },
   "Move to scratchpad: %1": {
     "Move to scratchpad: %1": "Di chuyển tới bảng ghi nhớ: %1"
+  },
+  "Move up": {
+    "Move up": ""
   },
   "Move workspace to this display": {
     "Move workspace to this display": ""
@@ -6126,6 +6357,9 @@
   "Moves focus along with the column": {
     "Moves focus along with the column": "Focus di chuyển theo cột"
   },
+  "Moves focus along with the window": {
+    "Moves focus along with the window": ""
+  },
   "Moving to Paused": {
     "Moving to Paused": "Đang chuyển sang tạm dừng"
   },
@@ -6134,6 +6368,9 @@
   },
   "Multimedia": {
     "Multimedia": "Đa phương tiện"
+  },
+  "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": {
+    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": ""
   },
   "Multiplexers": {
     "Multiplexers": "Các bộ ghép kênh"
@@ -6204,9 +6441,6 @@
   "Needs Plugin activities on and the workspace source shown": {
     "Needs Plugin activities on and the workspace source shown": ""
   },
-  "Nested chip": {
-    "Nested chip": "Khối lồng nhau"
-  },
   "Network": {
     "Network": "Mạng"
   },
@@ -6215,12 +6449,6 @@
   },
   "Network Name (SSID)": {
     "Network Name (SSID)": "Tên mạng (SSID)"
-  },
-  "Network download and upload speed display": {
-    "Network download and upload speed display": "Hiển thị tốc độ mạng (tải lên & tải xuống)"
-  },
-  "Network speed monitor": {
-    "Network speed monitor": "Trình giám sát tốc độ mạng"
   },
   "Neutral": {
     "Neutral": "Trung tính"
@@ -6249,6 +6477,9 @@
   "New York, NY": {
     "New York, NY": "New York, NY"
   },
+  "New distributions": {
+    "New distributions": ""
+  },
   "New event": {
     "New event": "Sự kiện mới"
   },
@@ -6275,6 +6506,9 @@
   },
   "Next": {
     "Next": "Tiếp theo"
+  },
+  "Next Problem": {
+    "Next Problem": ""
   },
   "Next Transition": {
     "Next Transition": "Hiệu ứng chuyển cảnh tiếp theo"
@@ -6329,9 +6563,6 @@
   },
   "No DMS shortcuts configured": {
     "No DMS shortcuts configured": "Chưa có phím tắt DMS nào được cấu hình"
-  },
-  "No GPU detected": {
-    "No GPU detected": "Không phát hiện GPU"
   },
   "No History": {
     "No History": "Không có lịch sử"
@@ -6411,6 +6642,12 @@
   "No codecs found": {
     "No codecs found": "Không tìm thấy codec nào"
   },
+  "No colors found": {
+    "No colors found": ""
+  },
+  "No config open": {
+    "No config open": ""
+  },
   "No configurable settings": {
     "No configurable settings": "Không có cài đặt cấu hình"
   },
@@ -6446,6 +6683,9 @@
   },
   "No errors": {
     "No errors": "Không có lỗi"
+  },
+  "No events": {
+    "No events": ""
   },
   "No excluded apps configured": {
     "No excluded apps configured": "Chưa cấu hình ứng dụng loại trừ nào"
@@ -6492,6 +6732,9 @@
   "No input devices found": {
     "No input devices found": "Không tìm thấy thiết bị đầu vào nào"
   },
+  "No interfaces use this zone": {
+    "No interfaces use this zone": ""
+  },
   "No items added yet": {
     "No items added yet": "Không có mục nào được thêm"
   },
@@ -6506,9 +6749,6 @@
   },
   "No match criteria": {
     "No match criteria": "Không có tiêu chí khớp"
-  },
-  "No matches": {
-    "No matches": "Không có kết quả phù hợp"
   },
   "No matching devices": {
     "No matching devices": "Không có thiết bị phù hợp"
@@ -6558,6 +6798,9 @@
   "No printers configured": {
     "No printers configured": "Chưa cấu hình máy in nào"
   },
+  "No problems to show": {
+    "No problems to show": ""
+  },
   "No profile": {
     "No profile": "Không có hồ sơ"
   },
@@ -6581,6 +6824,9 @@
   },
   "No round": {
     "No round": "Không bo góc"
+  },
+  "No rules": {
+    "No rules": ""
   },
   "No saved clipboard entries": {
     "No saved clipboard entries": "Không có mục bảng nhớ tạm đã lưu"
@@ -6614,6 +6860,9 @@
   },
   "No themes installed. Browse themes to install from the registry.": {
     "No themes installed. Browse themes to install from the registry.": "Chưa cài đặt chủ đề nào. Hãy duyệt các chủ đề để cài đặt từ kho lưu trữ."
+  },
+  "No tooltip time zones": {
+    "No tooltip time zones": ""
   },
   "No trigger": {
     "No trigger": "Không có bộ kích hoạt"
@@ -6834,6 +7083,9 @@
   "Off switches show an X, on switches keep their check": {
     "Off switches show an X, on switches keep their check": ""
   },
+  "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": {
+    "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": ""
+  },
   "Office": {
     "Office": "Văn phòng"
   },
@@ -6851,6 +7103,9 @@
   },
   "On": {
     "On": "Bật"
+  },
+  "On Surface": {
+    "On Surface": ""
   },
   "On activation": {
     "On activation": "Khi kích hoạt"
@@ -6882,6 +7137,9 @@
   "Once a week": {
     "Once a week": "Mỗi tuần một lần"
   },
+  "One tone": {
+    "One tone": ""
+  },
   "Ongoing activities kept as small icons beside the island content. 0 hides them": {
     "Ongoing activities kept as small icons beside the island content. 0 hides them": ""
   },
@@ -6906,6 +7164,12 @@
   "Only themes in your own icon folder can be removed": {
     "Only themes in your own icon folder can be removed": ""
   },
+  "Only when low": {
+    "Only when low": ""
+  },
+  "Only with empty search": {
+    "Only with empty search": ""
+  },
   "Opacity": {
     "Opacity": "Độ mờ"
   },
@@ -6929,6 +7193,12 @@
   },
   "Open a new note": {
     "Open a new note": "Mở một ghi chú mới"
+  },
+  "Open a niri, Hyprland or Mango config to check it.": {
+    "Open a niri, Hyprland or Mango config to check it.": ""
+  },
+  "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": {
+    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": ""
   },
   "Open and close": {
     "Open and close": ""
@@ -6963,8 +7233,8 @@
   "Open network": {
     "Open network": "Mở mạng"
   },
-  "Open search bar to find text": {
-    "Open search bar to find text": "Mở thanh tìm kiếm"
+  "Open the Dux Forge panel when a save finds problems, instead of a notification": {
+    "Open the Dux Forge panel when a save finds problems, instead of a notification": ""
   },
   "Open widgets": {
     "Open widgets": "Mở tiện ích"
@@ -7047,6 +7317,12 @@
   "Other displays show a solid color for OLED burn-in protection": {
     "Other displays show a solid color for OLED burn-in protection": "Các màn hình khác hiển thị một màu đồng nhất để bảo vệ chống cháy nổ OLED"
   },
+  "Other displays show blurred wallpaper with a solid color fallback": {
+    "Other displays show blurred wallpaper with a solid color fallback": ""
+  },
+  "Other workspaces": {
+    "Other workspaces": ""
+  },
   "Out-of-memory score": {
     "Out-of-memory score": "Điểm hết bộ nhớ (OOM)"
   },
@@ -7055,6 +7331,9 @@
   },
   "Outer gaps": {
     "Outer gaps": "Khoảng trống bên ngoài"
+  },
+  "Outgoing traffic": {
+    "Outgoing traffic": ""
   },
   "Outline": {
     "Outline": "Đường viền"
@@ -7119,11 +7398,14 @@
   "Override": {
     "Override": "Ghi đè"
   },
+  "Override Font Family": {
+    "Override Font Family": ""
+  },
   "Override border size": {
     "Override border size": "Ghi đè kích thước viền"
   },
-  "Override floating window transparency for Notepad": {
-    "Override floating window transparency for Notepad": "Ghi đè độ trong suốt của cửa sổ nổi cho Notepad"
+  "Override global window opacity": {
+    "Override global window opacity": ""
   },
   "Override window radius": {
     "Override window radius": "Ghi đè bán kính bo góc cửa sổ"
@@ -7208,9 +7490,6 @@
   },
   "Palette name": {
     "Palette name": "Tên bảng màu"
-  },
-  "Palette style": {
-    "Palette style": "Kiểu bảng màu"
   },
   "Panel height (rows)": {
     "Panel height (rows)": "Chiều cao của bảng (hàng)"
@@ -7362,11 +7641,14 @@
   "Pick Color": {
     "Pick Color": "Chọn màu"
   },
+  "Pick Color from Screen": {
+    "Pick Color from Screen": ""
+  },
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "Chọn một trình quản lý tệp khác trong Cài đặt → Dock → Thùng rác."
   },
-  "Pick an icon theme first": {
-    "Pick an icon theme first": ""
+  "Pick from Screen": {
+    "Pick from Screen": ""
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "Chọn thời gian tạm dừng thông báo"
@@ -7379,6 +7661,12 @@
   },
   "Pick of the week": {
     "Pick of the week": "Lựa chọn của tuần"
+  },
+  "Pick on map": {
+    "Pick on map": ""
+  },
+  "Picking a color needs the dms command.": {
+    "Picking a color needs the dms command.": ""
   },
   "Pill": {
     "Pill": "Pill"
@@ -7509,6 +7797,9 @@
   "Plugins by %1": {
     "Plugins by %1": "Plugin của %1"
   },
+  "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": {
+    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": ""
+  },
   "Plugins shown in All mode without a trigger. Drag to reorder": {
     "Plugins shown in All mode without a trigger. Drag to reorder": "Các plugin được hiển thị ở chế độ Tất cả mà không cần kích hoạt. Kéo để sắp xếp lại"
   },
@@ -7548,6 +7839,12 @@
   "Popups hide the message until expanded": {
     "Popups hide the message until expanded": "Cửa sổ pop-up ẩn tin nhắn cho đến khi được mở rộng"
   },
+  "Popups stay on your screen but are blacked out in screen shares and recordings": {
+    "Popups stay on your screen but are blacked out in screen shares and recordings": ""
+  },
+  "Popups stay on your screen but are left out of screen shares and recordings": {
+    "Popups stay on your screen but are left out of screen shares and recordings": ""
+  },
   "Popups, do not disturb, rules": {
     "Popups, do not disturb, rules": "Cửa sổ pop-up, không làm phiền, quy tắc"
   },
@@ -7556,6 +7853,9 @@
   },
   "Port Selection": {
     "Port Selection": "Lựa chọn cổng"
+  },
+  "Port or range": {
+    "Port or range": ""
   },
   "Port switched": {
     "Port switched": "Cổng chuyển đổi"
@@ -7622,9 +7922,6 @@
   },
   "Power profile": {
     "Power profile": "Cấu hình nguồn"
-  },
-  "Power profile management available": {
-    "Power profile management available": "Quản lý cấu hình nguồn khả dụng"
   },
   "Power profiles": {
     "Power profiles": "Hồ sơ năng lượng"
@@ -7707,12 +8004,6 @@
   "Preview pre-break warning": {
     "Preview pre-break warning": ""
   },
-  "Preview, install and remove cursor themes": {
-    "Preview, install and remove cursor themes": ""
-  },
-  "Preview, install and remove icon themes": {
-    "Preview, install and remove icon themes": ""
-  },
   "Preview: %1": {
     "Preview: %1": "Xem trước: %1"
   },
@@ -7736,9 +8027,6 @@
   },
   "Primary": {
     "Primary": "Chính"
-  },
-  "Primary Container": {
-    "Primary Container": "Container chính"
   },
   "Print Server Management": {
     "Print Server Management": "Quản lý máy chủ in"
@@ -8070,6 +8358,9 @@
   "Regular": {
     "Regular": ""
   },
+  "Reject": {
+    "Reject": ""
+  },
   "Reject jobs": {
     "Reject jobs": "Từ chối công việc"
   },
@@ -8144,6 +8435,9 @@
   },
   "Remove admin": {
     "Remove admin": "Gỡ quyền quản trị"
+  },
+  "Remove all autostart entries?": {
+    "Remove all autostart entries?": ""
   },
   "Remove all shortcuts": {
     "Remove all shortcuts": ""
@@ -8232,6 +8526,9 @@
   "Replace": {
     "Replace": ""
   },
+  "Replace All": {
+    "Replace All": ""
+  },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "Thay thế nhãn bố cục được hiển thị bằng văn bản tùy chỉnh, ví dụ: \"am-phonetic-alt\" → \"am\""
   },
@@ -8243,6 +8540,9 @@
   },
   "Replace settings of profile \"%1\"?": {
     "Replace settings of profile \"%1\"?": ""
+  },
+  "Replace with %1": {
+    "Replace with %1": ""
   },
   "Replacement": {
     "Replacement": "Thay thế"
@@ -8298,11 +8598,17 @@
   "Reset Size": {
     "Reset Size": "Đặt lại kích thước"
   },
+  "Reset a plugin's settings, or disable all plugins and restore them later.": {
+    "Reset a plugin's settings, or disable all plugins and restore them later.": ""
+  },
+  "Reset all settings for %1 to their default values?": {
+    "Reset all settings for %1 to their default values?": ""
+  },
   "Reset to %1": {
     "Reset to %1": ""
   },
-  "Reset to default": {
-    "Reset to default": "Đặt lại về mặc định"
+  "Reset to when applied": {
+    "Reset to when applied": ""
   },
   "Resident": {
     "Resident": "Thường trú"
@@ -8409,6 +8715,9 @@
   "Rounded": {
     "Rounded": "làm tròn"
   },
+  "Rounded fit": {
+    "Rounded fit": ""
+  },
   "Rounded screen corners": {
     "Rounded screen corners": ""
   },
@@ -8442,6 +8751,12 @@
   "Rules (%1)": {
     "Rules (%1)": "Quy tắc (%1)"
   },
+  "Rules are locked": {
+    "Rules are locked": ""
+  },
+  "Rules are unlocked": {
+    "Rules are unlocked": ""
+  },
   "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": {
     "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": "Các quy tắc được tìm thấy trong cấu hình compositor. Chúng chỉ đọc tại đây, dùng Chuyển sang DMS để tạo bản có thể chỉnh sửa."
   },
@@ -8474,6 +8789,9 @@
   },
   "Run full sync": {
     "Run full sync": "Chạy đồng bộ đầy đủ"
+  },
+  "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": {
+    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": ""
   },
   "Run user templates": {
     "Run user templates": "Chạy mẫu người dùng"
@@ -8529,6 +8847,9 @@
   "Same as workspace change": {
     "Same as workspace change": "Giống khi đổi workspace"
   },
+  "Same keys as %1": {
+    "Same keys as %1": ""
+  },
   "Satellites": {
     "Satellites": "Vệ tinh"
   },
@@ -8553,11 +8874,17 @@
   "Save and paste": {
     "Save and paste": "Lưu và dán"
   },
+  "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": {
+    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": ""
+  },
   "Save credentials": {
     "Save credentials": "Lưu thông tin đăng nhập"
   },
   "Save location, format, capture behavior": {
     "Save location, format, capture behavior": ""
+  },
+  "Save opened files as you type": {
+    "Save opened files as you type": ""
   },
   "Save password": {
     "Save password": "Lưu mật khẩu"
@@ -8630,6 +8957,9 @@
   },
   "Score": {
     "Score": "Điểm số"
+  },
+  "Screen / Pinned": {
+    "Screen / Pinned": ""
   },
   "Screen sharing": {
     "Screen sharing": "Chia sẻ màn hình"
@@ -8706,6 +9036,9 @@
   "Search applications...": {
     "Search applications...": "Tìm kiếm ứng dụng..."
   },
+  "Search city or time zone...": {
+    "Search city or time zone...": ""
+  },
   "Search devices...": {
     "Search devices...": "Tìm kiếm thiết bị..."
   },
@@ -8736,14 +9069,17 @@
   "Search widgets...": {
     "Search widgets...": "Tìm tiện ích..."
   },
+  "Search window rules...": {
+    "Search window rules...": ""
+  },
   "Second factor (AND)": {
     "Second factor (AND)": "Yếu tố thứ hai (VÀ)"
   },
   "Secondary": {
     "Secondary": "Phụ"
   },
-  "Secondary Container": {
-    "Secondary Container": "Thùng chứa Thứ cấp"
+  "Secondary time zone": {
+    "Secondary time zone": ""
   },
   "Section dividers": {
     "Section dividers": "Đường phân cách phần"
@@ -8853,6 +9189,9 @@
   "Selected image file not found.": {
     "Selected image file not found.": "Không tìm thấy tập tin hình ảnh đã chọn."
   },
+  "Semi-transparent fullscreen windows show what is behind them": {
+    "Semi-transparent fullscreen windows show what is behind them": ""
+  },
   "Sends the playing artist and album name to Apple": {
     "Sends the playing artist and album name to Apple": "Gửi nghệ sĩ đang chơi và tên album tới Apple"
   },
@@ -8877,6 +9216,9 @@
   "Separate light and dark": {
     "Separate light and dark": "Tách biệt ánh sáng và bóng tối"
   },
+  "Separate network": {
+    "Separate network": ""
+  },
   "Separate per display": {
     "Separate per display": "Riêng biệt cho mỗi màn hình"
   },
@@ -8898,6 +9240,9 @@
   "Service": {
     "Service": "Dịch vụ"
   },
+  "Service or port, action and source": {
+    "Service or port, action and source": ""
+  },
   "Session": {
     "Session": "Phiên"
   },
@@ -8906,6 +9251,9 @@
   },
   "Session switching requires loginctl/elogind": {
     "Session switching requires loginctl/elogind": "Chuyển phiên yêu cầu loginctl/elogind"
+  },
+  "Set as default": {
+    "Set as default": ""
   },
   "Set by activity": {
     "Set by activity": ""
@@ -8928,14 +9276,14 @@
   "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": {
     "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": "Hãy đặt một trong các biến môi trường sau, rồi khởi động lại shell:\n%1\n\nChỉ %2 yêu cầu cài đặt %3."
   },
-  "Set under Theme & colors, Derived color": {
-    "Set under Theme & colors, Derived color": "Đặt tại Giao diện & màu sắc, mục Màu dẫn xuất"
-  },
   "Set up": {
     "Set up": "Thiết lập"
   },
   "Set up a Wi-Fi hotspot for sharing this connection.": {
     "Set up a Wi-Fi hotspot for sharing this connection.": "Thiết lập điểm phát sóng Wi-Fi để chia sẻ kết nối này."
+  },
+  "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": {
+    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": ""
   },
   "Setting": {
     "Setting": "Cài đặt"
@@ -8958,8 +9306,11 @@
   "Setup": {
     "Setup": "Thiết lập"
   },
-  "Shaded icons": {
-    "Shaded icons": ""
+  "Shaded": {
+    "Shaded": ""
+  },
+  "Shaded + highlight": {
+    "Shaded + highlight": ""
   },
   "Shadow": {
     "Shadow": "Bóng tối"
@@ -9024,6 +9375,9 @@
   "Short breaks before long break": {
     "Short breaks before long break": ""
   },
+  "Short name": {
+    "Short name": ""
+  },
   "Shortcut": {
     "Shortcut": "Phím tắt"
   },
@@ -9057,6 +9411,9 @@
   "Show \"config reloaded\" toast": {
     "Show \"config reloaded\" toast": "Hiển thị Toast \"cấu hình được tải lại\""
   },
+  "Show %1": {
+    "Show %1": ""
+  },
   "Show AM/PM": {
     "Show AM/PM": "Hiện SA/CH"
   },
@@ -9066,14 +9423,26 @@
   "Show Line Numbers": {
     "Show Line Numbers": "Hiển thị số dòng"
   },
+  "Show Problems": {
+    "Show Problems": ""
+  },
   "Show QR Code": {
     "Show QR Code": "Hiển thị mã QR"
   },
   "Show Saved Items": {
     "Show Saved Items": "Hiển thị các mục đã lưu"
   },
+  "Show a second time zone beside the clock, or more time zones on hover.": {
+    "Show a second time zone beside the clock, or more time zones on hover.": ""
+  },
+  "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
+    "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": ""
+  },
   "Show all tags": {
     "Show all tags": "Hiển thị tất cả thẻ"
+  },
+  "Show all zones": {
+    "Show all zones": ""
   },
   "Show an icon and title in the island; keep the original notification in the notification center": {
     "Show an icon and title in the island; keep the original notification in the notification center": ""
@@ -9092,6 +9461,9 @@
   },
   "Show badge": {
     "Show badge": "Hiển thị huy hiệu"
+  },
+  "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": {
+    "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": ""
   },
   "Show charge rate": {
     "Show charge rate": "Hiển thị mức phí"
@@ -9144,9 +9516,6 @@
   "Show icon": {
     "Show icon": "Hiển thị biểu tượng"
   },
-  "Show in GB": {
-    "Show in GB": "Hiển thị theo GB"
-  },
   "Show in bar": {
     "Show in bar": "Hiển thị trong thanh"
   },
@@ -9170,6 +9539,9 @@
   },
   "Show mount path": {
     "Show mount path": "Hiển thị đường dẫn mount"
+  },
+  "Show name": {
+    "Show name": ""
   },
   "Show notification": {
     "Show notification": ""
@@ -9234,9 +9606,6 @@
   "Show suspend": {
     "Show suspend": "Hiển thị Ngủ"
   },
-  "Show swap": {
-    "Show swap": "Hiển thị Swap"
-  },
   "Show switch user": {
     "Show switch user": "Hiển thị nút chuyển người dùng"
   },
@@ -9276,9 +9645,6 @@
   "Shown only while the microphone, camera or screen sharing is in use": {
     "Shown only while the microphone, camera or screen sharing is in use": "Chỉ hiện khi micro, camera hoặc chia sẻ màn hình đang được sử dụng"
   },
-  "Shown while no image or color is set": {
-    "Shown while no image or color is set": "Hiển thị khi chưa đặt ảnh hoặc màu nào"
-  },
   "Shows all running applications with focus indication": {
     "Shows all running applications with focus indication": "Hiển thị tất cả ứng dụng đang chạy kèm chỉ báo ứng dụng đang chọn"
   },
@@ -9287,6 +9653,12 @@
   },
   "Shows only windows from the dock's own display": {
     "Shows only windows from the dock's own display": "Chỉ hiển thị các cửa sổ từ màn hình riêng của dock"
+  },
+  "Shows the Skip button on break reminders": {
+    "Shows the Skip button on break reminders": ""
+  },
+  "Shows the Snooze button on break reminders": {
+    "Shows the Snooze button on break reminders": ""
   },
   "Shows the dashboard tab bar instead of the sheet handle": {
     "Shows the dashboard tab bar instead of the sheet handle": "Hiện thanh tab dashboard thay cho tay nắm của bảng"
@@ -9305,6 +9677,9 @@
   },
   "Shutdown": {
     "Shutdown": "Tắt máy"
+  },
+  "Sidebar background": {
+    "Sidebar background": ""
   },
   "Signal": {
     "Signal": "Tín hiệu"
@@ -9447,6 +9822,9 @@
   "Sounds": {
     "Sounds": "Âm thanh"
   },
+  "Source (optional)": {
+    "Source (optional)": ""
+  },
   "Source color": {
     "Source color": "Màu nguồn"
   },
@@ -9522,6 +9900,9 @@
   "Spring": {
     "Spring": "Mùa xuân"
   },
+  "Spring and ripple effects are disabled while Reduce motion is enabled.": {
+    "Spring and ripple effects are disabled while Reduce motion is enabled.": ""
+  },
   "Spring damping": {
     "Spring damping": "Giảm xóc mùa xuân"
   },
@@ -9549,6 +9930,9 @@
   "Stacked": {
     "Stacked": "Xếp chồng"
   },
+  "Stamp": {
+    "Stamp": ""
+  },
   "Standard": {
     "Standard": "Tiêu chuẩn"
   },
@@ -9570,6 +9954,9 @@
   "Started": {
     "Started": "Thời điểm bắt đầu"
   },
+  "Started by %1": {
+    "Started by %1": ""
+  },
   "Starting hotspot...": {
     "Starting hotspot...": "Đang bắt đầu điểm nóng..."
   },
@@ -9578,6 +9965,9 @@
   },
   "Starting...": {
     "Starting...": "Đang bắt đầu..."
+  },
+  "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": {
+    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": ""
   },
   "Startup Behavior": {
     "Startup Behavior": "Hành vi khởi nghiệp"
@@ -9593,6 +9983,9 @@
   },
   "Statistics & testing": {
     "Statistics & testing": ""
+  },
+  "Status, zones and rules": {
+    "Status, zones and rules": ""
   },
   "Stay awake with the lid closed": {
     "Stay awake with the lid closed": ""
@@ -9635,6 +10028,9 @@
   },
   "Storage": {
     "Storage": "Lưu trữ"
+  },
+  "Strength": {
+    "Strength": ""
   },
   "Stretch": {
     "Stretch": "Kéo giãn"
@@ -9705,20 +10101,8 @@
   "Suppress in fullscreen": {
     "Suppress in fullscreen": ""
   },
-  "Surface": {
-    "Surface": "Bề mặt"
-  },
   "Surface Border Color": {
     "Surface Border Color": "Màu Đường Viền Bề Mặt"
-  },
-  "Surface Container": {
-    "Surface Container": "Thùng chứa Bề mặt"
-  },
-  "Surface High": {
-    "Surface High": "Bề mặt Cao"
-  },
-  "Surface Highest": {
-    "Surface Highest": "Bề mặt Cao nhất"
   },
   "Surface Text": {
     "Surface Text": "Văn bản Bề mặt"
@@ -9728,6 +10112,9 @@
   },
   "Surface opacity": {
     "Surface opacity": "Độ mờ bề mặt"
+  },
+  "Surface tint": {
+    "Surface tint": ""
   },
   "Surfaces": {
     "Surfaces": "Bề mặt"
@@ -9954,9 +10341,6 @@
   "Tertiary": {
     "Tertiary": "Thứ cấp"
   },
-  "Tertiary Container": {
-    "Tertiary Container": "Thùng chứa Thứ cấp"
-  },
   "Test alert sound": {
     "Test alert sound": ""
   },
@@ -9990,6 +10374,9 @@
   "Text style": {
     "Text style": "Kiểu văn bản"
   },
+  "The %1 config is valid": {
+    "The %1 config is valid": ""
+  },
   "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": {
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": "Biến môi trường %1 chưa được đặt hoặc socket không khả dụng. Việc quản lý plugin tự động cần có nó."
   },
@@ -10013,6 +10400,9 @@
   },
   "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": {
     "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": "Các cài đặt bên dưới sẽ thay đổi cài đặt GTK và Qt của bạn. Nếu muốn giữ cấu hình hiện tại, hãy sao lưu chúng (%1 và %2)."
+  },
+  "The check failed with exit code %1.": {
+    "The check failed with exit code %1.": ""
   },
   "The click that focuses a window does not reach the app": {
     "The click that focuses a window does not reach the app": "Cú nhấp để focus cửa sổ không được chuyển tới ứng dụng"
@@ -10040,6 +10430,9 @@
   },
   "The key also reaches the focused window": {
     "The key also reaches the focused window": "Phím cũng được gửi tới cửa sổ đang focus"
+  },
+  "The line changed since the check. Save to check it again.": {
+    "The line changed since the check. Save to check it again.": ""
   },
   "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": {
     "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": "Màn hình đăng nhập theo giao diện, hình nền, widget và hành vi của bạn theo thời gian thực. Chỉ các thay đổi về xác thực mới cần áp dụng."
@@ -10082,6 +10475,9 @@
   },
   "Theme & colors": {
     "Theme & colors": "Chủ đề & Màu"
+  },
+  "Theme Colors": {
+    "Theme Colors": ""
   },
   "Theme color": {
     "Theme color": "Màu giao diện"
@@ -10143,6 +10539,9 @@
   "This command has options the editor doesn't manage, so edit them in your config file": {
     "This command has options the editor doesn't manage, so edit them in your config file": ""
   },
+  "This config uses the DMS colors, so they follow your wallpaper.": {
+    "This config uses the DMS colors, so they follow your wallpaper.": ""
+  },
   "This connection is temporary and is lost on reboot.": {
     "This connection is temporary and is lost on reboot.": ""
   },
@@ -10154,6 +10553,9 @@
   },
   "This display does not report VRR support": {
     "This display does not report VRR support": "Màn hình này không báo cáo hỗ trợ VRR"
+  },
+  "This file is not part of a config. Showing the last %1 config checked.": {
+    "This file is not part of a config. Showing the last %1 config checked.": ""
   },
   "This may take a few seconds": {
     "This may take a few seconds": "Việc này có thể mất vài giây"
@@ -10170,11 +10572,11 @@
   "This system was not started in UEFI mode": {
     "This system was not started in UEFI mode": "Hệ thống này không khởi động ở chế độ UEFI"
   },
+  "This theme comes in %1 px": {
+    "This theme comes in %1 px": ""
+  },
   "This week": {
     "This week": ""
-  },
-  "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": {
-    "This widget prevents GPU power off states, which can significantly impact battery life on laptops. It is not recommended to use this on laptops with hybrid graphics.": "Widget này ngăn GPU tắt nguồn, có thể làm giảm đáng kể thời lượng pin. Không khuyến nghị dùng trên laptop có card hybrid."
   },
   "This will delete all unpinned entries. %1 pinned entries will be kept.": {
     "This will delete all unpinned entries. %1 pinned entries will be kept.": "Việc này sẽ xóa tất cả các mục không được ghim. %1 mục đã ghim sẽ được giữ lại."
@@ -10187,6 +10589,9 @@
   },
   "This will permanently remove this saved clipboard item. This action cannot be undone.": {
     "This will permanently remove this saved clipboard item. This action cannot be undone.": "Việc này sẽ xóa vĩnh viễn mục bảng nhớ tạm đã lưu này. Hành động này không thể hoàn tác."
+  },
+  "This zone is managed by another program, so its rules can't be edited here.": {
+    "This zone is managed by another program, so its rules can't be edited here.": ""
   },
   "Threads": {
     "Threads": "Luồng"
@@ -10209,11 +10614,11 @@
   "Tile color": {
     "Tile color": "Màu ngói"
   },
+  "Tile finish": {
+    "Tile finish": ""
+  },
   "Tile style": {
     "Tile style": ""
-  },
-  "Tile tone": {
-    "Tile tone": ""
   },
   "Tiled": {
     "Tiled": "Được xếp ô"
@@ -10232,9 +10637,6 @@
   },
   "Time": {
     "Time": "Thời gian"
-  },
-  "Time & weather": {
-    "Time & weather": "Thời gian & thời tiết"
   },
   "Time and date": {
     "Time and date": "Ngày và giờ"
@@ -10323,9 +10725,6 @@
   "Toggle Settings": {
     "Toggle Settings": "Bật/tắt Cài đặt"
   },
-  "Toggle fonts": {
-    "Toggle fonts": "Bật tắt phông chữ"
-  },
   "Toggle input method": {
     "Toggle input method": ""
   },
@@ -10362,14 +10761,11 @@
   "Tools": {
     "Tools": "Công cụ"
   },
-  "Tooltip": {
-    "Tooltip": "Tooltip"
+  "Tooltip time zones": {
+    "Tooltip time zones": ""
   },
   "Top": {
     "Top": "Trên"
-  },
-  "Top (Default)": {
-    "Top (Default)": "Trên cùng (Mặc định)"
   },
   "Top Center": {
     "Top Center": "Trên cùng giữa"
@@ -10401,6 +10797,9 @@
   "Touchpad": {
     "Touchpad": "Bàn di chuột"
   },
+  "Touchscreen": {
+    "Touchscreen": ""
+  },
   "Track screen time": {
     "Track screen time": "Theo dõi thời gian sử dụng"
   },
@@ -10415,6 +10814,9 @@
   },
   "Transparent": {
     "Transparent": "Trong suốt"
+  },
+  "Transparent fullscreen backdrop": {
+    "Transparent fullscreen backdrop": ""
   },
   "Trash": {
     "Trash": "Thùng rác"
@@ -10452,6 +10854,9 @@
   "Trust": {
     "Trust": "Tin cậy"
   },
+  "Trust this network?": {
+    "Trust this network?": ""
+  },
   "Try a different search": {
     "Try a different search": "Hãy thử một tìm kiếm khác"
   },
@@ -10466,6 +10871,9 @@
   },
   "Turn off now": {
     "Turn off now": "Tắt ngay"
+  },
+  "Two tone": {
+    "Two tone": ""
   },
   "Two-finger": {
     "Two-finger": "Hai ngón tay"
@@ -10548,6 +10956,9 @@
   "Unknown Track": {
     "Unknown Track": "Bài hát không xác định"
   },
+  "Unknown value %1": {
+    "Unknown value %1": ""
+  },
   "Unlink": {
     "Unlink": "Hủy liên kết"
   },
@@ -10566,8 +10977,8 @@
   "Unlock": {
     "Unlock": "Mở khóa"
   },
-  "Unlocking...": {
-    "Unlocking...": "Đang mở khóa..."
+  "Unlock to view and change rules.": {
+    "Unlock to view and change rules.": ""
   },
   "Unmute": {
     "Unmute": "Bật âm thanh"
@@ -10623,8 +11034,14 @@
   "Up %1": {
     "Up %1": "Hoạt động %1"
   },
+  "Up to 17 letters, digits, dashes or underscores": {
+    "Up to 17 letters, digits, dashes or underscores": ""
+  },
   "Up to date": {
     "Up to date": "Đã cập nhật"
+  },
+  "Upcoming": {
+    "Upcoming": ""
   },
   "Update": {
     "Update": "Cập nhật"
@@ -10685,6 +11102,9 @@
   },
   "Usage": {
     "Usage": "Mức sử dụng"
+  },
+  "Use DMS Colors": {
+    "Use DMS Colors": ""
   },
   "Use Dynamic": {
     "Use Dynamic": "Dùng giao diện động"
@@ -10758,6 +11178,12 @@
   "Used": {
     "Used": "Đã dùng"
   },
+  "Used %1 times": {
+    "Used %1 times": ""
+  },
+  "Used once": {
+    "Used once": ""
+  },
   "User": {
     "User": "Người dùng"
   },
@@ -10806,9 +11232,6 @@
   "Uses your wallpaper, fonts and lock screen settings.": {
     "Uses your wallpaper, fonts and lock screen settings.": "Sử dụng hình nền, phông chữ và cài đặt màn hình khóa của bạn."
   },
-  "Using global monospace font from Settings → Personalization": {
-    "Using global monospace font from Settings → Personalization": "Sử dụng phông chữ đơn cách toàn cầu từ Cài đặt → Cá nhân hóa"
-  },
   "Using shared settings from Gamma Control": {
     "Using shared settings from Gamma Control": "Sử dụng cài đặt chia sẻ từ Điều khiển Gamma"
   },
@@ -10838,6 +11261,9 @@
   },
   "VPN status and quick connect": {
     "VPN status and quick connect": "Trạng thái VPN và kết nối nhanh"
+  },
+  "VR headset (DRM lease)": {
+    "VR headset (DRM lease)": ""
   },
   "VRAM": {
     "VRAM": "VRAM"
@@ -10920,6 +11346,9 @@
   "Virtual": {
     "Virtual": "Ảo"
   },
+  "Virtual machines": {
+    "Virtual machines": ""
+  },
   "Virtualization": {
     "Virtualization": "Ảo hóa"
   },
@@ -10976,9 +11405,6 @@
   },
   "Wallpaper & colors": {
     "Wallpaper & colors": "Hình nền & màu sắc"
-  },
-  "Wallpaper Error": {
-    "Wallpaper Error": "Lỗi hình nền"
   },
   "Wallpaper fill mode": {
     "Wallpaper fill mode": "Chế độ lấp đầy hình nền"
@@ -11046,9 +11472,6 @@
   "When locked": {
     "When locked": "Khi đã khóa"
   },
-  "Where the widget list sits while editing the Control Center": {
-    "Where the widget list sits while editing the Control Center": ""
-  },
   "Which PAM service the lock screen uses to authenticate": {
     "Which PAM service the lock screen uses to authenticate": "PAM service nào màn hình khóa sử dụng để xác thực"
   },
@@ -11103,8 +11526,8 @@
   "Wi-Fi not available": {
     "Wi-Fi not available": "Wi-Fi không khả dụng"
   },
-  "Wi-Fi, Ethernet, VPN": {
-    "Wi-Fi, Ethernet, VPN": "Wi-Fi, Ethernet, VPN"
+  "Wi-Fi, Ethernet, VPN, Firewall": {
+    "Wi-Fi, Ethernet, VPN, Firewall": ""
   },
   "Wide (BT2020)": {
     "Wide (BT2020)": "Rộng (BT2020)"
@@ -11160,6 +11583,12 @@
   "Wind speed in m/s": {
     "Wind speed in m/s": "Tốc độ gió theo m/s"
   },
+  "Window": {
+    "Window": ""
+  },
+  "Window & Appearance": {
+    "Window & Appearance": ""
+  },
   "Window Height": {
     "Window Height": "Chiều cao cửa sổ"
   },
@@ -11190,11 +11619,14 @@
   "Wipe": {
     "Wipe": "Xóa sạch"
   },
-  "With Shelly, only Flatpak packages in the current update list can be ignored.": {
-    "With Shelly, only Flatpak packages in the current update list can be ignored.": "Với Shelly, chỉ có thể bỏ qua các gói Flatpak trong danh sách cập nhật hiện tại."
+  "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": {
+    "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": ""
   },
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": "Khi không bật thanh, Dot hay launcher trên dock, phím tắt là cách duy nhất để quay lại cài đặt"
+  },
+  "With windows on 1 and 4, also shows 2 and 3": {
+    "With windows on 1 and 4, also shows 2 and 3": ""
   },
   "Wobble damping": {
     "Wobble damping": "Độ giảm chấn lung lay"
@@ -11246,6 +11678,9 @@
   },
   "Workspace switcher": {
     "Workspace switcher": "Chuyển không gian làm việc"
+  },
+  "Workspaces": {
+    "Workspaces": ""
   },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": "workspace lên đến số lượng luôn được hiển thị và có thể được mở"
@@ -11330,6 +11765,18 @@
   },
   "Zombie": {
     "Zombie": "Zombie"
+  },
+  "Zones": {
+    "Zones": ""
+  },
+  "Zoom": {
+    "Zoom": ""
+  },
+  "Zoom in": {
+    "Zoom in": ""
+  },
+  "Zoom out": {
+    "Zoom out": ""
   },
   "adjective, pointer acceleration profile option, constant speed": {
     "Flat": ""
@@ -11440,8 +11887,17 @@
   "fcitx5 input methods, keybinds, behavior": {
     "fcitx5 input methods, keybinds, behavior": ""
   },
+  "fcitx5 is not running": {
+    "fcitx5 is not running": ""
+  },
   "featured": {
     "featured": "đặc sắc"
+  },
+  "firewalld and ufw are both running. They can override each other, so disable one of them.": {
+    "firewalld and ufw are both running. They can override each other, so disable one of them.": ""
+  },
+  "firewalld is not running, so no rules apply. Start it with: %1": {
+    "firewalld is not running, so no rules apply. Start it with: %1": ""
   },
   "font weight, thinner than regular": {
     "Light": ""
@@ -11512,6 +11968,9 @@
   "noun, badge on a keybind that overrides the default": {
     "Override": "Ghi đè"
   },
+  "noun, brightness response curve": {
+    "Curve": ""
+  },
   "noun, overflow button position before the first widget": {
     "Start": "Đầu"
   },
@@ -11580,6 +12039,9 @@
   },
   "tmux, zellij, and herdr sessions": {
     "tmux, zellij, and herdr sessions": "phiên tmux, zellij và herdr"
+  },
+  "ufw is inactive, so saved rules do not apply. Turn it on with: %1": {
+    "ufw is inactive, so saved rules do not apply. Turn it on with: %1": ""
   },
   "unmaintained": {
     "unmaintained": "không được duy trì"

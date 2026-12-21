@@ -49,6 +49,28 @@ func TestParseRpmOstreeStatus(t *testing.T) {
 			want: nil,
 		},
 		{
+			name: "update already staged, cached update marked with its deployment",
+			input: `{
+				"deployments": [
+					{"version": "39.20240115.0", "booted": false, "staged": true},
+					{"version": "39.20240101.0", "booted": true}
+				],
+				"cached-update": {"origin": "x", "version": "39.20240115.0", "deployment": "fedora-abc.0"}
+			}`,
+			want: nil,
+		},
+		{
+			name: "update already staged, cached update rewritten by upgrade --check",
+			input: `{
+				"deployments": [
+					{"version": "39.20240115.0", "booted": false, "staged": true},
+					{"version": "39.20240101.0", "booted": true}
+				],
+				"cached-update": {"origin": "x", "version": "39.20240115.0"}
+			}`,
+			want: nil,
+		},
+		{
 			name: "no booted deployment falls back to empty from",
 			input: `{
 				"deployments": [{"version": "39.20240101.0", "booted": false}],

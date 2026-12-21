@@ -78,6 +78,7 @@ Singleton {
     signal locationStateUpdate(var data)
     signal sysupdateStateUpdate(var data)
     signal tailscaleStateUpdate(var data)
+    signal firewallStateUpdate(var data)
     signal wellbeingStateUpdate(var data)
     signal globalShortcutsStateUpdate(var data)
     signal filesEvent(var data)
@@ -239,16 +240,19 @@ Singleton {
         }
     }
 
+    // The server leaves these out of "all", so they must be named.
+    readonly property var explicitSubscriptions: ["mpris.command", "firewall"]
+
     function addSubscription(service) {
         if (activeSubscriptions.includes(service))
             return;
-        if (activeSubscriptions.includes("all") && service !== "mpris.command")
+        if (activeSubscriptions.includes("all") && !explicitSubscriptions.includes(service))
             return;
         subscribe([...activeSubscriptions, service]);
     }
 
     function removeSubscription(service) {
-        if (activeSubscriptions.includes("all") && service !== "mpris.command") {
+        if (activeSubscriptions.includes("all") && !explicitSubscriptions.includes(service)) {
             const allServices = ["network", "loginctl", "freedesktop", "gamma", "bluetooth", "brightness", "browser", "location"];
             const filtered = allServices.filter(s => s !== service);
             subscribe(filtered);
@@ -378,6 +382,8 @@ Singleton {
             sysupdateStateUpdate(data);
         } else if (service === "tailscale") {
             tailscaleStateUpdate(data);
+        } else if (service === "firewall") {
+            firewallStateUpdate(data);
         } else if (service === "wellbeing") {
             wellbeingStateUpdate(data);
         } else if (service === "globalshortcuts") {

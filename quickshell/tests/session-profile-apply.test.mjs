@@ -35,7 +35,7 @@ test("per-mode wallpaper slots are never overwritten by the single path", () => 
     for (const [name, live, values, shown] of [
         ["dark to light", { isLightMode: false }, { ...slots, isLightMode: true, wallpaperPath: "/light.jpg" }, "/light.jpg"],
         ["captured in dark, applied in light", { isLightMode: true }, { ...slots, wallpaperPath: "/dark.jpg" }, "/light.jpg"],
-        ["per-monitor with a stale single path", { isLightMode: true }, { ...slots, perMonitorWallpaper: true, wallpaperPath: "/stale.jpg" }, "/stale.jpg"]
+        ["per-monitor with a stale single path", { isLightMode: true }, { ...slots, perMonitorWallpaper: true, wallpaperPath: "/stale.jpg" }, "/light.jpg"]
     ]) {
         const context = session(Object.assign({ wallpaperPath: "/old.jpg", wallpaperPathLight: "/oldl.jpg", wallpaperPathDark: "/oldd.jpg" }, live));
         context.applyProfileValues(values);

@@ -296,7 +296,8 @@ Singleton {
                     "remotes": [],
                     "netRx": null,
                     "netTx": null,
-                    "netPartial": false
+                    "netPartial": false,
+                    "netAbsent": ""
                 } : {}, noMembers ? {
                     "children": []
                 } : {}));
@@ -977,6 +978,7 @@ Singleton {
             "netRx": proc.netRx ?? null,
             "netTx": proc.netTx ?? null,
             "netPartial": proc.netPartial ?? false,
+            "netAbsent": proc.netAbsent ?? "",
             "displayName": (proc.command && proc.command.length > 15) ? proc.command.substring(0, 15) + "..." : (proc.command || ""),
             "key": memberOf === undefined ? String(proc.pid || 0) : memberOf + "/" + (proc.pid || 0),
             "memberOf": memberOf,

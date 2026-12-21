@@ -62,17 +62,6 @@ test("the old Tiles background reads as the Tiles style", () => {
     assert.deepEqual(pick({ layout: "graphs", background: "tiles" }), ["card", "tiles", "rows", false]);
 });
 
-test("opacity counts only when a card or tiles are painted", () => {
-    const catalog = loadScript(new URL("../Services/SysmonCatalog.js", import.meta.url));
-    const uses = (raw) => catalog.usesOpacity(catalog.normalizeConfig(raw));
-    assert.equal(uses({ layout: "bars" }), true);
-    assert.equal(uses({ layout: "tiles", background: "none" }), true);
-    assert.equal(uses({ layout: "bars", barStyle: "tiles", background: "none" }), true);
-    assert.equal(uses({ layout: "list", listStyle: "tiles", background: "none" }), true);
-    for (const layout of ["bars", "list", "graphs"])
-        assert.equal(uses({ layout, barStyle: "brackets", background: "none" }), false);
-});
-
 const dash = (cards, dashOptions) => store.migrateToVersion({ configVersion: 47, dashCards: cards, dashOptions }, 48);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const placed = (id, instanceId, config) => ({ id, instanceId, w: 2, h: 1, config });

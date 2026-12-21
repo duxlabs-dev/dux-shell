@@ -50,6 +50,9 @@ Column {
     property alias resetKeys: modeRow.resetKeys
     property alias modified: modeRow.modified
     property alias resetByKeys: modeRow.resetByKeys
+    property alias leading: modeRow.leading
+    readonly property alias focusWithin: modeRow.focusWithin
+    property bool linked: false
 
     signal resetRequested
     signal modeSelected(string mode)
@@ -78,6 +81,10 @@ Column {
         return options.length > 0 ? options[0].value : "default";
     }
 
+    function openDropdownMenu() {
+        modeRow.openDropdownMenu();
+    }
+
     function openCustomColorPicker() {
         PopoutService.colorPickerModal.selectedColor = root.customColor;
         PopoutService.colorPickerModal.pickerTitle = root.pickerTitle;
@@ -101,6 +108,7 @@ Column {
         optionColorMap: root.optionColorMap
         currentValue: root.optionLabel(root.currentMode)
         dropdownWidth: root.dropdownWidth
+        highlighted: modeRow.isHighlighted || root.linked
         paintBackground: !(root.parent?.isSettingsGroupHost ?? false)
         onValueChanged: value => root.modeSelected(root.optionValue(value))
     }

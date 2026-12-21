@@ -160,11 +160,11 @@ func TestUpdateConnectionSettings_SecretsMergedAndPatchWins(t *testing.T) {
 			offerSeen = nil
 			mutate := func(s nmSettings) error { return applySettingsPatch(s, tc.patch) }
 			if tc.err != "" {
-				require.EqualError(t, updateConnectionSettingsRemoving(obj, false, secretRemovalsFromPatch(tc.patch), mutate), tc.err)
+				require.EqualError(t, updateConnectionProfileRemoving(obj, false, secretRemovalsFromPatch(tc.patch), mutate), tc.err)
 				return
 			}
 			got := captureUpdate2(obj, 0, nil)
-			require.NoError(t, updateConnectionSettingsRemoving(obj, false, secretRemovalsFromPatch(tc.patch), mutate))
+			require.NoError(t, updateConnectionProfileRemoving(obj, false, secretRemovalsFromPatch(tc.patch), mutate))
 			if tc.held == askAgent {
 				assert.Equal(t, []bool{false, true}, offerSeen, "offered only on the second read")
 				assert.Equal(t, agentHeld, nmAsksAgent().Err, "the offer ends with the write")

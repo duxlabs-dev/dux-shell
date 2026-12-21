@@ -352,7 +352,6 @@ DFloatingWindow {
                             active: processListModal.visible
                             visible: currentTab === 0
                             sourceComponent: ProcessesView {
-                                fullList: true
                                 searchText: processListModal.searchText
                                 expandedPid: processListModal.expandedPid
                                 contextMenu: processContextMenu

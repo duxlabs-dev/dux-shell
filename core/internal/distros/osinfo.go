@@ -3,12 +3,12 @@ package distros
 import (
 	"bufio"
 	"fmt"
-	"os"
 	"runtime"
 	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/config"
 	"github.com/duxlabs-dev/dux-shell/core/internal/errdefs"
 	"github.com/spf13/afero"
 )
@@ -27,6 +27,7 @@ type OSInfo struct {
 	Version         string
 	VersionID       string
 	VersionCodename string
+	UbuntuCodename  string
 	PrettyName      string
 	Architecture    string
 	IDLike          []string
@@ -53,7 +54,7 @@ func GetOSInfo() (*OSInfo, error) {
 func getOSInfo(fs afero.Fs, arch string) (*OSInfo, error) {
 	values := readOSRelease(fs)
 	if len(values) == 0 {
-		return nil, fmt.Errorf("cannot read /etc/os-release")
+		return nil, fmt.Errorf("cannot read /etc/os-release or /usr/lib/os-release")
 	}
 
 	info := &OSInfo{
@@ -61,6 +62,7 @@ func getOSInfo(fs afero.Fs, arch string) (*OSInfo, error) {
 		Version:         values["VERSION"],
 		VersionID:       values["VERSION_ID"],
 		VersionCodename: values["VERSION_CODENAME"],
+		UbuntuCodename:  values["UBUNTU_CODENAME"],
 		PrettyName:      values["PRETTY_NAME"],
 		IDLike:          strings.Fields(values["ID_LIKE"]),
 		VariantID:       values["VARIANT_ID"],
@@ -100,9 +102,12 @@ func registryID(info *OSInfo) string {
 func readOSRelease(fs afero.Fs) map[string]string {
 	values := make(map[string]string)
 
+	// /etc/os-release is optional; AerynOS's moss writes only /usr/lib/os-release.
 	file, err := fs.Open("/etc/os-release")
 	if err != nil {
-		return values
+		if file, err = fs.Open("/usr/lib/os-release"); err != nil {
+			return values
+		}
 	}
 	defer file.Close()
 
@@ -119,8 +124,7 @@ func readOSRelease(fs afero.Fs) map[string]string {
 }
 
 func HasSystemd() bool {
-	_, err := os.Stat("/run/systemd/system")
-	return err == nil
+	return config.SystemdBooted()
 }
 
 // IsUnsupportedDistro checks if a distribution/version combination is supported
@@ -145,6 +149,11 @@ func IsUnsupportedDistro(distroID, versionID string) bool {
 	if IsEnterpriseLinux(distroID) {
 		major, err := strconv.Atoi(strings.SplitN(versionID, ".", 2)[0])
 		return err != nil || major < 10
+	}
+
+	if distroID == "linuxmint" {
+		major, err := strconv.Atoi(strings.SplitN(versionID, ".", 2)[0])
+		return err != nil || major < 27
 	}
 
 	if distroID == "lmde" {

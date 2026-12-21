@@ -20,6 +20,7 @@ Item {
     // A bar battery color mode ("primary", "theme", "lowcharging", "level"), or "accent": the accent, red when low.
     property string colorMode: "accent"
     property color neutralColor: Theme.isLightColor(Theme.primary) === Theme.isLightColor(Theme.surface) ? Theme.surfaceText : Theme.primary
+    property color accentColor: Theme.primary
     property real maxDiameter: 0
     // Longest side the solid body may take; the thickness shrinks to fit.
     property real maxLength: 0
@@ -57,7 +58,7 @@ Item {
             return Theme.onSurface_38;
         if (root.colorMode === "accent")
             return root.lowState ? Theme.error : root.neutralColor;
-        return BatteryService.colorFor(root.colorMode, BatteryService.batteryLevel, root.charging, root.neutralColor, BatteryService.isPluggedIn);
+        return BatteryService.colorFor(root.colorMode, BatteryService.batteryLevel, root.charging, root.neutralColor, BatteryService.isPluggedIn, root.accentColor);
     }
     readonly property color dimColor: Theme.withAlpha(root.fillColor, root.hovered ? 0.6 : 0.48)
     readonly property color trackColor: {

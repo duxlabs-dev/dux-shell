@@ -753,10 +753,6 @@ func (b *NetworkManagerBackend) handleDeviceAdded(devicePath dbus.ObjectPath) {
 			permHwAddress: permHwAddr,
 		})
 
-		if b.ethernetDevice == nil {
-			b.ethernetDevice = dev
-		}
-
 		b.updateAllEthernetDevices()
 		b.updateEthernetState()
 		b.listEthernetConnections()
@@ -832,17 +828,7 @@ func (b *NetworkManagerBackend) handleDeviceRemoved(devicePath dbus.ObjectPath) 
 		)
 	}
 
-	if _, remaining, found := b.removeEthernetDeviceByPath(devicePath); found {
-		if b.ethernetDevice != nil {
-			dev := b.ethernetDevice.(gonetworkmanager.Device)
-			if dev.GetPath() == devicePath {
-				b.ethernetDevice = nil
-				for _, r := range remaining {
-					b.ethernetDevice = r.device
-					break
-				}
-			}
-		}
+	if _, found := b.removeEthernetDeviceByPath(devicePath); found {
 
 		b.updateAllEthernetDevices()
 		b.updateEthernetState()

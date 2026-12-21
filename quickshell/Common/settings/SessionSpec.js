@@ -13,7 +13,7 @@ function coerceWallpaperFolders(value) {
         }));
 }
 
-function coerceWallpaperFolderSelection(value) {
+function coerceStringList(value) {
     return Array.isArray(value) ? value.filter(p => typeof p === "string") : [];
 }
 
@@ -105,7 +105,7 @@ var LOCAL_SPEC = {
     },
     wallpaperFolderSelection: {
         def: [],
-        coerce: coerceWallpaperFolderSelection
+        coerce: coerceStringList
     },
     wallpaperHideMismatched: {
         def: false
@@ -199,6 +199,10 @@ var LOCAL_SPEC = {
     recentColors: {
         def: []
     },
+    recentWallpapers: {
+        def: [],
+        coerce: coerceStringList
+    },
     showThirdPartyPlugins: {
         def: false
     },
@@ -287,6 +291,9 @@ var LOCAL_SPEC = {
     activeConfigProfile: {
         def: ""
     },
+    configProfileOrder: {
+        def: []
+    },
     activeDisplayProfile: {
         def: {}
     },
@@ -333,6 +340,9 @@ var LOCAL_SPEC = {
         def: "apps"
     },
     niriOverviewLastMode: {
+        def: "apps"
+    },
+    umbrielOverviewLastMode: {
         def: "apps"
     },
     showConfigReloadToast: {

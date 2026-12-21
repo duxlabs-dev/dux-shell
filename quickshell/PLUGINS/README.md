@@ -1588,6 +1588,31 @@ function getItems(query) {
 5. **Cleanup**: Destroy temporary objects after use
 6. **Empty Trigger Support**: Consider if your plugin benefits from always being visible
 
+### Live Sections
+
+A launcher plugin can also show a row of cards among the launcher results (not in the app drawer). Opt in with `"launcherSection": true` in `plugin.json` and implement `getSectionItems(query)` (full query, trigger included). It returns items in the `getItems()` format, shown in that order; an empty array hides the section. Each item needs a unique `id`: items without one, and repeated ids, are dropped with a warning. The shell asks once per query and again after `PluginService.requestLauncherUpdate(pluginId)`, which refreshes the cards in place. Sections show in "All" mode and under the plugin's own trigger, also on an empty query in a Spotlight that otherwise hides results until something is typed. `PluginService.launcherSectionsVersion` (`1`) detects support.
+
+Optional properties on the launcher component:
+- `sectionTitle` / `sectionIcon`: header text and icon (default: plugin name and icon)
+- `sectionPriority`: position among sections (default `1.5`, between Pinned `1` and Applications `2`); ties follow the user's order, then the plugin id
+- `sectionWhen`: `"empty"` only on an empty query, `"always"` also while typing at its priority; by default it shows on an empty query and below the ranked results while typing. Under the plugin's own trigger it always shows
+- `sectionMaxCards`: at most this many cards, then a "+N" card that switches to the plugin's trigger, or shows every card if there is none
+- `sectionCard`: a `Component` for each card instead of the default row. It gets `launcherItem`, `selected`, `expanded` and `controller` (`selectIndex()`, `executeItem()`, `collapseExpanded()`...) if it declares them, and an optional `handleKey(event)` gets keys while the card is expanded and selected (return `true` to consume). The shell draws the surface and selection highlight, sizes the row to the tallest `implicitHeight` and animates it, and widens the expanded card, so cards draw only their content and do not animate their height
+
+Extra item keys:
+- `expandable`: Enter toggles the card's expanded state instead of executing; Escape collapses it first. While a card is expanded, selecting another expandable card of the row with Left/Right, a click, the wheel or a drag (one card per gesture) expands that one instead; at the first or last card the wheel goes on to the result list. Leaving the row collapses it
+- `keepOpen`: `executeItem()` is called but the launcher stays open and no history is recorded
+- `preferSelect`: the card takes the initial selection on an empty query (otherwise the first result outside live sections does)
+
+Right-clicking a section header lets the user hide it, limit it to an empty search, or move it among sections of the same priority, overriding `sectionWhen`. A hidden section is not queried and only shows under the plugin's trigger; any section header menu can show it again.
+
+Performance tips for cards:
+- Bind live values (clock, progress) inside the card and call `PluginService.requestLauncherUpdate(pluginId)` only when the set of cards changes
+- Animate with Animators (`OpacityAnimator`, `XAnimator`, ...) or a `ShaderEffect` rather than Timer-driven JavaScript or a per-frame `Canvas`
+- Use `layer.enabled` only where an effect such as `MultiEffect` needs it
+- Give changing numbers tabular digits (`font.features: { "tnum": 1 }`) so text does not jitter
+- Set `sourceSize` and `asynchronous: true` on `Image`
+
 ### Example Plugin
 
 See `PLUGINS/LauncherExample/` for a complete working example demonstrating:
@@ -1958,9 +1983,9 @@ DashTabComponent {
 }
 ```
 
-Import `qs.Modules.DDash` for the grid. Each definition has a stable `id`, a translated `text`, an `icon`, a QML `component`, default `w`/`h` and optional `minW`/`minH`/`maxW`/`maxH`. The grid is 4 columns wide (2 when narrower than `Theme.smallBreakpoint`), independent of the overview column count. Set `enabled: false` to leave a widget in the Add menu initially.
+Import `qs.Modules.DDash` for the grid. While Edit layout is set to Docked, the widget list and drag-in live in the edit panel. Each definition has a stable `id`, a translated `text`, an `icon`, a QML `component`, default `w`/`h` and optional `minW`/`minH`/`maxW`/`maxH`. The grid is 4 columns wide (2 when narrower than `Theme.smallBreakpoint`), independent of the overview column count. Set `enabled: false` to leave a widget in the Add menu initially.
 
-A definition can carry `options`, a list of option specs in the same shape as `dash.options` (`toggle`, `choice`, `number`). Build them with `DashRegistry.toggle(key, text, def)`, `DashRegistry.choice(key, text, def, choices)`, `DashRegistry.number(key, text, def, min, max, step, unit)` or `DashRegistry.toneOption(def)` for the shared Tone choice. In edit mode a widget with options shows an options button that opens them in a sheet. Each widget instance stores its own values, and the widget reads them from `widgetOptions` by key. `id`, `w`, `h`, `col` and `row` are reserved keys.
+A definition can carry `options`, a list of option specs in the same shape as `dash.options` (`toggle`, `choice`, `number`). Build them with `DashRegistry.toggle(key, text, def)`, `DashRegistry.choice(key, text, def, choices)`, `DashRegistry.number(key, text, def, min, max, step, unit)` or `DashRegistry.toneOption(def)` for the shared Tone choice. In edit mode a widget with options shows an options button that opens them in a sheet, or in the edit panel while Edit layout is set to Docked. Each widget instance stores its own values, and the widget reads them from `widgetOptions` by key. `id`, `w`, `h`, `col` and `row` are reserved keys.
 
 ```qml
 definitions: [

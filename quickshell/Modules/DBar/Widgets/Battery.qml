@@ -160,7 +160,7 @@ BasePill {
     // Colors follow the real level, not the charge-limit scaled one.
     function entryColor(item, neutral) {
         const percentage = item.kind === "system" ? BatteryService.batteryLevel : item.percentage;
-        return BatteryService.colorFor(colorMode, percentage, item.charging, neutral, item.kind === "system" && BatteryService.isPluggedIn);
+        return BatteryService.colorFor(colorMode, percentage, item.charging, neutral, item.kind === "system" && BatteryService.isPluggedIn, Theme.widgetActiveIconColor);
     }
 
     property real touchpadAccumulator: 0
@@ -303,6 +303,7 @@ BasePill {
                                     showNumber: battery.percentVisible && battery.percentInMeter
                                     colorMode: battery.colorMode
                                     neutralColor: Theme.widgetIconColor
+                                    accentColor: Theme.widgetActiveIconColor
                                     colorOverride: battery.critical ? battery.criticalForeground : "transparent"
                                     maxDiameter: battery.widgetThickness - Theme.spacingXS
                                     maxLength: battery.meterAcross ? (battery.meterUpright ? Math.min(battery.iconSize, battery.widgetThickness - Theme.spacingXS) : battery.widgetThickness - Theme.spacingXS) : 0

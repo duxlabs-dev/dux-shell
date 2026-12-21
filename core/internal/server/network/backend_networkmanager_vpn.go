@@ -10,13 +10,13 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/Wifx/gonetworkmanager/v2"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/godbus/dbus/v5"
 )
@@ -616,7 +616,7 @@ func (b *NetworkManagerBackend) ensureOpenConnectAgentFlags(conn gonetworkmanage
 }
 
 func (b *NetworkManagerBackend) writeVPNData(conn gonetworkmanager.Connection, data map[string]string) error {
-	err := updateConnectionSettings(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
+	err := UpdateConnectionProfile(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
 		if _, ok := s["vpn"]; !ok {
 			return fmt.Errorf("VPN settings are missing")
 		}
@@ -924,7 +924,7 @@ func (b *NetworkManagerBackend) handleOpenVPNUsernameAuth(targetConn gonetworkma
 		return nil
 	}
 
-	err = updateConnectionSettings(b.nmObject(targetConn.GetPath()), true, func(s nmSettings) error {
+	err = UpdateConnectionProfile(b.nmObject(targetConn.GetPath()), true, func(s nmSettings) error {
 		data := vpnStringMap(s, "data")
 		data["username"] = username
 		setSettingValue(s, "vpn", "data", data)
@@ -1148,7 +1148,7 @@ func (b *NetworkManagerBackend) ClearVPNCredentials(uuidOrName string) error {
 
 		if connUUID == uuidOrName || connID == uuidOrName {
 			if connType == "vpn" {
-				err := updateConnectionSettings(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
+				err := UpdateConnectionProfile(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
 					if _, ok := s["vpn"]; !ok {
 						return nil
 					}
@@ -1312,7 +1312,7 @@ func (b *NetworkManagerBackend) saveVPNCredentials(creds *pendingVPNCredentials)
 		log.Infof("[saveVPNCredentials] Saving %d secret field(s)", len(newSecrets))
 	}
 
-	err := updateConnectionSettings(b.nmObject(dbus.ObjectPath(creds.ConnectionPath)), true, func(s nmSettings) error {
+	err := UpdateConnectionProfile(b.nmObject(dbus.ObjectPath(creds.ConnectionPath)), true, func(s nmSettings) error {
 		data := vpnStringMap(s, "data")
 		if creds.Username != "" {
 			data["username"] = creds.Username
@@ -1503,16 +1503,16 @@ func (b *NetworkManagerBackend) ImportVPN(filePath string, name string) (*VPNImp
 	return b.importVPNWithNmcli(filePath, name)
 }
 
-var wgImportNameRe = regexp.MustCompile(`[^A-Za-z0-9_=+.-]`)
+var wgImportNameRe = lazyregexp.New(`[^A-Za-z0-9_=+.-]`)
 
 // wireGuardImportName returns the interface name libnm will derive from the
 // file name, and whether the file must be copied under that name first.
 func wireGuardImportName(path string) (ifname string, needsCopy bool) {
 	base, hasConf := strings.CutSuffix(filepath.Base(path), ".conf")
-	if hasConf && len(base) >= 1 && len(base) <= 15 && base != "." && base != ".." && !wgImportNameRe.MatchString(base) {
+	if hasConf && len(base) >= 1 && len(base) <= 15 && base != "." && base != ".." && !wgImportNameRe().MatchString(base) {
 		return base, false
 	}
-	clean := wgImportNameRe.ReplaceAllString(base, "")
+	clean := wgImportNameRe().ReplaceAllString(base, "")
 	if len(clean) > 15 {
 		clean = clean[:15]
 	}
@@ -1659,12 +1659,12 @@ func (b *NetworkManagerBackend) importVPNWithNmcli(filePath string, name string)
 	}, nil
 }
 
-var nmcliAddedRe = regexp.MustCompile(`'(.*)' \(([0-9a-fA-F-]{36})\)`)
+var nmcliAddedRe = lazyregexp.New(`'(.*)' \(([0-9a-fA-F-]{36})\)`)
 
 // parseNmcliAddedUUID reads the last "Connection '<name>' (<uuid>)" line of
 // C-locale nmcli add/import output.
 func parseNmcliAddedUUID(output string) (name, uuid string) {
-	matches := nmcliAddedRe.FindAllStringSubmatch(output, -1)
+	matches := nmcliAddedRe().FindAllStringSubmatch(output, -1)
 	if len(matches) == 0 {
 		return "", ""
 	}
@@ -1681,7 +1681,7 @@ func (b *NetworkManagerBackend) renameConnection(uuid, name string) error {
 	if err != nil {
 		return fmt.Errorf("connection %s not found: %w", uuid, err)
 	}
-	return updateConnectionSettings(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
+	return UpdateConnectionProfile(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
 		setSettingValue(s, "connection", "id", name)
 		return nil
 	})
@@ -1801,7 +1801,7 @@ func (b *NetworkManagerBackend) UpdateVPNConfig(connUUID string, updates map[str
 			continue
 		}
 
-		err = updateConnectionSettings(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
+		err = UpdateConnectionProfile(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
 			if name, ok := updates["name"].(string); ok && name != "" {
 				setSettingValue(s, "connection", "id", name)
 			}
@@ -1875,7 +1875,7 @@ func (b *NetworkManagerBackend) SetVPNCredentials(connUUID string, username stri
 			continue
 		}
 
-		err = updateConnectionSettings(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
+		err = UpdateConnectionProfile(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
 			data := vpnStringMap(s, "data")
 			if username != "" {
 				data["username"] = username

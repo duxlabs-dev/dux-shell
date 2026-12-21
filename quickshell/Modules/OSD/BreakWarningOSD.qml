@@ -35,8 +35,15 @@ DOSD {
     }
 
     osdKind: "breakReminder"
-    osdWidth: Math.min(screenWidth - Theme.spacingM * 2, Theme.pxCeil(horizontalPadding * 2 + Theme.buttonHeightS * 3 + itemSpacing * 2 + Theme.spacingXS + labelWidth + 1, dpr))
-    osdHeight: Theme.osdHeight
+    readonly property bool useVertical: isVerticalLayout
+    readonly property real verticalPadding: Theme.spacingS
+    readonly property real verticalSpacing: Theme.spacingM
+    readonly property int actionCount: (SettingsData.wellbeingBreakAllowSnooze ? 1 : 0) + (SettingsData.wellbeingBreakAllowSkip ? 1 : 0)
+    readonly property real actionGap: actionCount === 2 ? Theme.spacingXS : 0
+    readonly property real verticalHeight: Theme.pxCeil(verticalPadding * 2 + Theme.buttonHeightS * (1 + actionCount) + verticalSpacing * (actionCount > 0 ? 2 : 1) + actionGap + labelMeasurer.implicitHeight, dpr)
+
+    osdWidth: useVertical ? Theme.osdHeight : Math.min(screenWidth - Theme.spacingM * 2, Theme.pxCeil(horizontalPadding * 2 + Theme.buttonHeightS * (1 + actionCount) + itemSpacing * (actionCount > 0 ? 2 : 1) + actionGap + labelWidth + 1, dpr))
+    osdHeight: useVertical ? verticalHeight : Theme.osdHeight
     autoHideInterval: Math.max(1, BreakReminderService.warningSeconds) * 1000
     enableMouseInteraction: true
 
@@ -71,10 +78,71 @@ DOSD {
         }
     }
 
+    component ActionIcons: Flow {
+        visible: root.actionCount > 0
+        spacing: Theme.spacingXS
+        flow: root.useVertical ? Flow.TopToBottom : Flow.LeftToRight
+
+        OsdIcon {
+            visible: SettingsData.wellbeingBreakAllowSnooze
+            interactive: true
+            tonal: false
+            iconName: "snooze"
+            iconColor: Theme.surfaceVariantText
+            label: I18n.tr("Snooze", "break reminder action, delay the break by a few minutes")
+            onHoveredChanged: root.setChildHovered(hovered)
+            onClicked: {
+                BreakReminderService.snooze();
+                root.hide();
+            }
+        }
+
+        OsdIcon {
+            visible: SettingsData.wellbeingBreakAllowSkip
+            interactive: true
+            tonal: false
+            iconName: "skip_next"
+            iconColor: Theme.surfaceVariantText
+            label: I18n.tr("Skip")
+            onHoveredChanged: root.setChildHovered(hovered)
+            onClicked: {
+                BreakReminderService.skip();
+                root.hide();
+            }
+        }
+    }
+
     content: Item {
         anchors.fill: parent
 
+        ColumnLayout {
+            visible: root.useVertical
+            anchors.centerIn: parent
+            spacing: root.verticalSpacing
+
+            OsdIcon {
+                Layout.alignment: Qt.AlignHCenter
+                iconName: "self_improvement"
+            }
+
+            StyledText {
+                Layout.alignment: Qt.AlignHCenter
+                text: String(root.remainingSeconds)
+                font.pixelSize: Theme.fontSizeMedium
+                font.weight: Theme.fontWeightMedium
+                font.features: {
+                    "tnum": 1
+                }
+                color: Theme.surfaceText
+            }
+
+            ActionIcons {
+                Layout.alignment: Qt.AlignHCenter
+            }
+        }
+
         RowLayout {
+            visible: !root.useVertical
             anchors {
                 fill: parent
                 leftMargin: root.horizontalPadding
@@ -101,35 +169,8 @@ DOSD {
                 elide: Text.ElideRight
             }
 
-            RowLayout {
+            ActionIcons {
                 Layout.alignment: Qt.AlignVCenter
-                spacing: Theme.spacingXS
-
-                OsdIcon {
-                    interactive: true
-                    tonal: false
-                    iconName: "snooze"
-                    iconColor: Theme.surfaceVariantText
-                    label: I18n.tr("Snooze", "break reminder action, delay the break by a few minutes")
-                    onHoveredChanged: root.setChildHovered(hovered)
-                    onClicked: {
-                        BreakReminderService.snooze();
-                        root.hide();
-                    }
-                }
-
-                OsdIcon {
-                    interactive: true
-                    tonal: false
-                    iconName: "skip_next"
-                    iconColor: Theme.surfaceVariantText
-                    label: I18n.tr("Skip")
-                    onHoveredChanged: root.setChildHovered(hovered)
-                    onClicked: {
-                        BreakReminderService.skip();
-                        root.hide();
-                    }
-                }
             }
         }
     }

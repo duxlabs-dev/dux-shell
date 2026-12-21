@@ -122,7 +122,7 @@ func (b *DDCBackend) scanI2CDevicesInternal(force bool) error {
 		}
 
 		dev.id = id
-		dev.connector = drmConnectorPattern.ReplaceAllString(connectors[i], "")
+		dev.connector = drmConnectorPattern().ReplaceAllString(connectors[i], "")
 		unread := dev.max == 0
 		b.devices.Store(id, dev)
 		log.Debugf("found DDC device on i2c-%d", i)

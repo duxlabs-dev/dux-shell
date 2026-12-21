@@ -1,7 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Services
-import qs.Widgets
+import qs.DCommon.Widgets
 
 DockContextMenuBase {
     id: root
@@ -16,37 +16,32 @@ DockContextMenuBase {
         show(button, dockHeight, dockScreen);
     }
 
-    DockTrashMenuItem {
-        width: parent.width
+    DMenuItem {
         iconName: "folder_open"
         text: I18n.tr("Open Trash")
-        onTriggered: {
+        onClicked: {
             TrashService.openTrash(root.options);
             root.close();
         }
     }
 
-    DockTrashMenuItem {
-        width: parent.width
+    DMenuItem {
         iconName: "delete_forever"
-        isDestructive: true
+        danger: true
         enabled: !TrashService.isEmpty
         text: TrashService.isEmpty ? I18n.tr("Empty Trash") : I18n.tr("Empty Trash (%1)", "verb, dock trash menu action, %1 is the item count").arg(TrashService.count)
-        onTriggered: {
+        onClicked: {
             TrashService.requestEmptyTrash();
             root.close();
         }
     }
 
-    DDivider {
-        color: Theme.outlineHeavy
-    }
+    DMenuDivider {}
 
-    DockTrashMenuItem {
-        width: parent.width
+    DMenuItem {
         iconName: "settings"
         text: I18n.tr("Settings")
-        onTriggered: {
+        onClicked: {
             SettingsSearchService.navigateToSection("dockTrash");
             PopoutService.openSettingsWithTab("dock_widgets");
             root.close();

@@ -7,6 +7,7 @@ import qs.Modules.ControlCenter
 import qs.Modules.ControlCenter.Widgets
 import qs.Modules.DBar.Widgets
 import qs.Modules.DDash
+import qs.Modules.Notifications
 import "../utils/widgets.js" as WidgetUtils
 import "../../../Common/QmlUtils.js" as QmlUtils
 import qs.Services
@@ -30,7 +31,8 @@ Item {
     readonly property string widgetId: String(widgetData?.id ?? "")
     readonly property bool isPlugin: widgetId.startsWith("plugin_")
     readonly property bool isDisk: widgetId === "diskUsage"
-    readonly property bool isIdleInhibitor: widgetId === "idleInhibitor"
+    readonly property bool isDoNotDisturb: widgetId === "doNotDisturb"
+    readonly property bool hasDurationOption: widgetId === "idleInhibitor" || isDoNotDisturb
     readonly property bool isUser: widgetId === "user"
     readonly property bool isGroup: widgetId === WidgetUtils.GROUP_ID
     readonly property bool isBrightness: widgetId === "brightnessSlider"
@@ -109,6 +111,10 @@ Item {
 
     function persistOption(key, value) {
         WidgetUtils.setOption(widgetIndex, key, value);
+    }
+
+    function persistOptions(patch) {
+        WidgetUtils.setOptions(widgetIndex, patch);
     }
 
     DContextMenu {
@@ -232,19 +238,20 @@ Item {
                     iconName: "brightness_6"
                     title: I18n.tr("Device")
                     body: DDropdown {
+                        readonly property string autoKey: "auto"
                         readonly property var devices: root.isBrightness ? (BrightnessService.devices || []) : []
-                        readonly property var names: [""].concat(devices.map(device => device.name))
+                        readonly property string configuredDevice: root.widgetData?.explicitDevice === true && (root.widgetData?.deviceName ?? "") !== "" ? root.widgetData.deviceName : autoKey
 
                         compactMode: true
                         dropdownWidth: parent.width
                         transientSurfaceTracker: contextMenu.transientSurfaceTracker
-                        currentValue: options[Math.max(0, names.indexOf(root.widgetData?.deviceName ?? ""))]
-                        options: [I18n.tr("Auto")].concat(devices.map(device => BrightnessService.deviceTitle(device)))
-                        onValueChanged: value => {
-                            const index = options.indexOf(value);
-                            if (index >= 0)
-                                root.persistOption("deviceName", names[index]);
-                        }
+                        currentValue: configuredDevice
+                        optionValues: [autoKey].concat(devices.map(device => device.name))
+                        options: [I18n.tr("Screen / Pinned", "brightness slider device option: follows the screen's pinned devices or matched monitor")].concat(devices.map(device => BrightnessService.deviceTitle(device)))
+                        onValueChanged: value => root.persistOptions({
+                                "deviceName": value === autoKey ? "" : value,
+                                "explicitDevice": value === autoKey ? undefined : true
+                            })
                     }
                 }
 
@@ -277,11 +284,11 @@ Item {
                 }
 
                 CcListRow {
-                    visible: root.isIdleInhibitor
+                    visible: root.hasDurationOption
                     iconName: "timer"
                     title: I18n.tr("Duration")
                     body: DDropdown {
-                        readonly property var presets: IdleInhibitPresets.presetOptions
+                        readonly property var presets: root.isDoNotDisturb ? DndPresets.presetOptions.filter(p => p.minutes !== undefined) : IdleInhibitPresets.presetOptions
 
                         compactMode: true
                         dropdownWidth: parent.width

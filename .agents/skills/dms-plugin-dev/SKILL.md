@@ -170,7 +170,7 @@ PluginComponent {
                 id: label
                 anchors.centerIn: parent
                 text: "Hello"
-                color: Theme.surfaceText
+                color: Theme.widgetTextColor
                 font.pixelSize: Theme.fontSizeMedium
             }
         }
@@ -187,7 +187,7 @@ PluginComponent {
                 id: label
                 anchors.centerIn: parent
                 text: "Hi"
-                color: Theme.surfaceText
+                color: Theme.widgetTextColor
                 font.pixelSize: Theme.fontSizeSmall
                 rotation: 90
             }
@@ -475,6 +475,7 @@ Always use `Theme.*` properties from `qs.Common` - never hardcode colors or size
 
 **Essential properties:**
 - Colors: `Theme.surfaceContainerHigh`, `Theme.surfaceText`, `Theme.primary`, `Theme.onPrimary`
+- Bar pill content: `Theme.widgetIconColor`, `Theme.widgetTextColor`, and `Theme.widgetActiveIconColor` / `Theme.widgetActiveTextColor` while a state is on. These follow the user's Widget colors settings (active tokens need DMS 2.2)
 - Fonts: `Theme.fontSizeSmall` (12), `Theme.fontSizeMedium` (14), `Theme.fontSizeLarge` (16), `Theme.fontSizeXLarge` (20)
 - Spacing: `Theme.spacingXS`, `Theme.spacingS`, `Theme.spacingM`, `Theme.spacingL`, `Theme.spacingXL`
 - Radius: `Theme.cornerRadius`, `Theme.cornerRadiusSmall`, `Theme.cornerRadiusLarge`
@@ -657,6 +658,7 @@ Plugin IDs are validated against `^[a-zA-Z0-9_\-:]{1,64}$`.
 15. **Timers in dash tabs or cards that ignore `live`** - The dash content outlives the popout; gate on `live`
 16. **Reading `dash.options` from a bar widget** - `options` only reach dash surfaces; share values through `settings` and `pluginData`
 17. **Raw theme colors in a dash card** - Use `accentColor` / `contentColor` / `mutedColor` so the card follows its tone
+18. **Raw `Theme.primary` or `Theme.surfaceText` for bar pill icons and text** - Use the `Theme.widget*Color` tokens so the pill follows the user's Widget colors settings
 
 ## Quick Reference: Imports
 

@@ -45,6 +45,9 @@ Singleton {
         }
     }
     readonly property int borderWidth: (SettingsData.blurBorderEnabled ?? false) ? 1 : 0
+    // A floating surface with no cards inside is its own card, so it takes the layer outline when the surface border is off.
+    readonly property color standaloneBorderColor: borderWidth > 0 ? borderColor : Theme.outlineMedium
+    readonly property int standaloneBorderWidth: borderWidth > 0 ? borderWidth : Theme.layerOutlineWidth
 
     function hoverColor(baseColor, hoverAlpha) {
         if (!enabled)

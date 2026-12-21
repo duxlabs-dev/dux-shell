@@ -98,11 +98,7 @@ Variants {
                     item: niriDesktopMenuArea
                 }
 
-                // Assigned, not bound: upstream quickshell has no inputOnly and a binding would fail the whole window.
-                Component.onCompleted: {
-                    if ("inputOnly" in this)
-                        inputOnly = true;
-                }
+                inputOnly: true
 
                 MouseArea {
                     id: niriDesktopMenuArea
@@ -213,7 +209,7 @@ Variants {
             property string currentSource: ""
             property bool frozenValid: false
             property int _freezeWaitFrames: 0
-            readonly property bool overviewBlurActive: CompositorService.isNiri && SettingsData.blurWallpaperOnOverview && NiriService.inOverview && (currentSource !== "" || showsBackdrop)
+            readonly property bool overviewBlurActive: SettingsData.blurWallpaperOnOverview && CompositorService.overviewActiveOnScreen(modelData) && (currentSource !== "" || showsBackdrop)
             readonly property var backingWindow: Window.window
             readonly property bool showsBackdrop: !source || isColorSource || currentWallpaper.status === Image.Error
 

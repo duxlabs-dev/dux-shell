@@ -64,7 +64,7 @@ Rectangle {
 
         StyledText {
             width: parent.width
-            text: I18n.tr("Feels Like %1°").arg(WeatherService.formatTemp(root.weather.feelsLike ?? root.weather.temp, false) ?? "--")
+            text: I18n.tr("Feels Like %1°").arg(WeatherService.formatTempPair(root.weather.feelsLike ?? root.weather.temp, root.weather.feelsLikeF ?? root.weather.tempF, false) ?? "--")
             color: toneColors.contentColor
             font.pixelSize: Theme.fontSizeSmall
             wrapMode: Text.WordWrap
@@ -129,7 +129,7 @@ Rectangle {
         anchors.leftMargin: Theme.spacingL
         y: root.wide ? (root.height - height) / 2 : details.y + (root.showCity && root.cityText !== "" ? city.height + Theme.spacingXS : 0)
         width: root.wide ? Theme.fontSizeDisplay * 3 : details.width - emblem.width - Theme.spacingS
-        text: WeatherService.formatTemp(root.weather.temp) ?? "--"
+        text: WeatherService.formatTempPair(root.weather.temp, root.weather.tempF) ?? "--"
         color: toneColors.contentColor
         font.pixelSize: Theme.fontSizeDisplay * 1.5
         font.weight: Theme.fontWeightMedium

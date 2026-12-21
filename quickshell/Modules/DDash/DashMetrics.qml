@@ -159,6 +159,7 @@ Singleton {
     readonly property real weatherCompactIconRatio: 0.4
     readonly property real weatherTempSize: Theme.fontSizeXXLarge
     readonly property real weatherChipSize: CcMetrics.baseIconBoxSize
+    readonly property real calendarWideWidth: preferredColumnWidth * 4.5
 
     readonly property real meterBarThickness: Theme.spacingM
     readonly property real overviewPlayWidth: 64

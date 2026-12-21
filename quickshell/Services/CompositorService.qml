@@ -32,12 +32,13 @@ Singleton {
     readonly property bool genericPowerBackend: compositorDetected && !isNiri && !isHyprland && !isMango && !isSway && !isScroll && !isMiracle && !isLabwc && !isUmbriel
     onGenericPowerBackendChanged: probeOutputPower()
 
-    readonly property bool inOverview: (isHyprland && HyprlandService.inOverview) || (isNiri && NiriService.inOverview) || (isMango && MangoService.inOverview)
+    readonly property bool inOverview: (isHyprland && HyprlandService.inOverview) || (isNiri && NiriService.inOverview) || (isMango && MangoService.inOverview) || (isUmbriel && UmbrielService.overviewOpen)
 
     function probeOutputPower() {
-        outputPowerAvailable = false;
-        if (!genericPowerBackend)
+        if (!genericPowerBackend) {
+            outputPowerAvailable = false;
             return;
+        }
         const backend = compositor;
         Proc.runCommand("output-power-probe", [Proc.dmsBin, "dpms", "list"], (output, code) => {
             if (root.compositor === backend && root.genericPowerBackend)
@@ -71,6 +72,7 @@ Singleton {
     }
     readonly property bool frameCompositorLayoutReady: (!isNiri || NiriService.frameLayoutReady) && (!isHyprland || HyprlandService.frameLayoutReady)
     readonly property bool useHyprlandFocusGrab: isHyprland && Quickshell.env("DMS_HYPRLAND_EXCLUSIVE_FOCUS") !== "1"
+    readonly property bool usesOnDemandKeyboardFocus: isUmbriel
 
     readonly property string hyprlandSignature: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
     readonly property string niriSocket: Quickshell.env("NIRI_SOCKET")
@@ -86,8 +88,7 @@ Singleton {
     signal randrDataReady
 
     property var sortedToplevels: []
-    property var _hyprlandSpecialEvents: ({})
-    readonly property var hyprlandVisibleSpecialWorkspaces: isHyprland ? WorkspaceModel.hyprlandVisibleSpecials(Hyprland.monitors?.values ?? [], _hyprlandSpecialEvents) : ({})
+    readonly property var hyprlandVisibleSpecialWorkspaces: isHyprland ? WorkspaceModel.hyprlandVisibleSpecials(Hyprland.monitors?.values ?? []) : ({})
     // windows a toggle brought out of a pad; lost on restart
     property var _niriShownScratchpad: ({})
     // workspace id -> pad name sent to niri but not yet reported back
@@ -164,7 +165,10 @@ Singleton {
         }
     }
     readonly property bool supportsSmartDock: isNiri || isHyprland || isMango
-    readonly property bool supportsNativeOverview: isNiri
+    readonly property bool supportsNativeOverview: isNiri || isUmbriel
+    // sway blanks the outputs between the lock request and the lock surface, so the desktop picture would flash back in.
+    readonly property bool supportsLockEntrance: !isSway && !isScroll
+    readonly property bool supportsUnlockCurtain: isNiri || isSway || isLabwc || (isHyprland && HyprlandService.lockCurtainAnimationExempt)
     readonly property bool supportsPointerConfig: isNiri || isHyprland || isMango
     readonly property bool supportsInputConfig: isNiri || isHyprland || isMango
 
@@ -265,15 +269,21 @@ Singleton {
         return supportsMinimize && toplevel && toplevel.minimized !== undefined;
     }
 
-    function closeNiriOverviewOnWindowFocus() {
-        if (SettingsData.closeNiriOverviewOnWindowFocus && isNiri && NiriService.inOverview)
+    function closeOverviewOnWindowFocus() {
+        if (!SettingsData.closeOverviewOnWindowFocus)
+            return;
+        if (isNiri && NiriService.inOverview) {
             NiriService.closeOverview();
+            return;
+        }
+        if (isUmbriel && UmbrielService.overviewOpen)
+            UmbrielService.closeOverview();
     }
 
     function activateToplevel(toplevel) {
         if (!toplevel)
             return;
-        closeNiriOverviewOnWindowFocus();
+        closeOverviewOnWindowFocus();
         if (isNiri && _niriShowParked(toplevel))
             return;
         if (canMinimize(toplevel) && toplevel.minimized)
@@ -478,10 +488,10 @@ Singleton {
 
         function onRawEvent(event) {
             if (event.name === "monitoraddedv2" || event.name === "monitorremoved" || event.name === "configreloaded") {
-                if (event.name === "monitorremoved")
-                    root._forgetHyprlandSpecialEvent(String(event.data ?? ""));
-                if (event.name === "configreloaded")
+                if (event.name === "configreloaded") {
                     HyprlandService.refreshFollowMouse();
+                    HyprlandService.exemptLockCurtainFromAnimation();
+                }
                 root.refreshHyprlandMonitorLayout();
                 return;
             }
@@ -506,8 +516,6 @@ Singleton {
                     if (event.name === "workspace" || event.name === "workspacev2" || event.name === "focusedmon" || event.name === "focusedmonv2" || event.name === "activespecial")
                         Hyprland.refreshMonitors();
                 } catch (e) {}
-                if (event.name === "activespecial")
-                    root._recordHyprlandSpecialEvent(event);
                 root.scheduleSort();
                 if (event.name === "activewindow" || event.name === "activewindowv2")
                     root.workspaceStateChanged();
@@ -568,37 +576,6 @@ Singleton {
         } catch (e) {
             return fallback;
         }
-    }
-
-    function _hyprlandRawEventParts(event, argumentCount) {
-        if (!event)
-            return [];
-        try {
-            const parsed = event.parse(argumentCount);
-            if (parsed && parsed.length !== undefined)
-                return parsed;
-        } catch (e) {}
-        const data = String(event.data ?? "");
-        return data.length > 0 ? data.split(",") : [];
-    }
-
-    // A re-added monitor gets no activespecial, so its old event would linger
-    function _forgetHyprlandSpecialEvent(monitorName) {
-        if (!Object.prototype.hasOwnProperty.call(_hyprlandSpecialEvents, monitorName))
-            return;
-        const events = Object.assign({}, _hyprlandSpecialEvents);
-        delete events[monitorName];
-        _hyprlandSpecialEvents = events;
-    }
-
-    function _recordHyprlandSpecialEvent(event) {
-        const parts = _hyprlandRawEventParts(event, 2);
-        const monitorName = String(parts[1] ?? Hyprland.focusedMonitor?.name ?? "");
-        if (!monitorName)
-            return;
-        _hyprlandSpecialEvents = Object.assign({}, _hyprlandSpecialEvents, {
-            [monitorName]: WorkspaceModel.hyprlandNormalizeSpecialName(parts[0])
-        });
     }
 
     function sortHyprlandToplevelsSafe() {
@@ -1219,6 +1196,8 @@ Singleton {
     }
 
     function overviewActiveOnScreen(screenOrName) {
+        if (isUmbriel)
+            return UmbrielService.overviewOpen;
         return isNiri && NiriService.inOverview;
     }
 
@@ -1358,13 +1337,21 @@ Singleton {
         }
     }
 
+    function _screenActiveWindow(screenName) {
+        if (compositor !== "niri")
+            return null;
+        return WindowModel.niriScreenActiveWindow(NiriService.windows, NiriService.allWorkspaces, sortedToplevels || [], Array.from(ToplevelManager.toplevels?.values || []), screenName);
+    }
+
     function activeWindowForScreen(screenName, previous, includeLastFocused) {
         const active = ToplevelManager.activeToplevel || _fallbackActiveWindow(screenName, includeLastFocused);
         if (!active)
             return _retainedWindow(screenName, previous);
         if (!screenName || filterCurrentDisplay([active], screenName)?.length > 0)
             return active;
-        return _windowAlive(previous) ? previous : null;
+        if (previous !== active && _windowAlive(previous))
+            return previous;
+        return _screenActiveWindow(screenName);
     }
 
     function windowPid(toplevel) {
@@ -1445,6 +1432,15 @@ Singleton {
             if (!NiriService.inOverview || NiriService.lastFocusedWindowId === null)
                 return null;
             return toplevels.find(t => t.niriWindowId === NiriService.lastFocusedWindowId) ?? null;
+        case "umbriel":
+            if (!UmbrielService.overviewOpen)
+                return null;
+            {
+                const workspace = UmbrielService.workspaces.find(ws => ws.focused === true);
+                const focusedId = workspace?.focused_window ?? "";
+                const window = WindowModel.umbrielFocusedWindow(UmbrielService.windows, focusedId);
+                return window ? WindowModel.umbrielToplevelFor(window, toplevels) : null;
+            }
         default:
             return null;
         }
@@ -2169,7 +2165,7 @@ Singleton {
             });
             return;
         case "umbriel":
-            UmbrielService.action("workspace-switch", String(record.idx), "--output", record.output);
+            UmbrielService.action("workspace-switch", "--index", String(record.idx), "--output", record.output);
             return;
         }
     }
@@ -2222,6 +2218,8 @@ Singleton {
         switch (compositor) {
         case "niri":
             return NiriService.inOverview;
+        case "umbriel":
+            return UmbrielService.overviewOpen;
         case "mango":
             return MangoService.isOutputInOverview(screenName);
         default:
@@ -2243,6 +2241,9 @@ Singleton {
         case "niri":
             NiriService.toggleOverview();
             return;
+        case "umbriel":
+            UmbrielService.sendAction("overview-toggle");
+            return;
         case "mango":
             if (MangoService.getOutputState(screenName))
                 MangoService.dispatchOnOutput(screenName, "toggleoverview");
@@ -2255,6 +2256,7 @@ Singleton {
     function workspaceSecondaryAction(record, screenName) {
         switch (compositor) {
         case "niri":
+        case "umbriel":
             toggleOverview(screenName);
             return;
         case "mango":

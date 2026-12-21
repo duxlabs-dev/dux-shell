@@ -75,6 +75,7 @@ FocusScope {
         id: videoScreensaver
         anchors.fill: parent
         screenName: root.screenName
+        surfaceShown: root.lock.secure
         onDismissed: Qt.callLater(() => lockContent.focusPasswordField())
     }
 

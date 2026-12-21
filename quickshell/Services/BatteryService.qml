@@ -484,17 +484,17 @@ Singleton {
 
     // An unknown reading (0) never counts as low or as a level; `neutral` is what the caller draws for plain text and icons.
     // `pluggedIn` is only passed for the system battery: on AC but not charging it keeps the accent.
-    function colorFor(mode, percentage, charging, neutral, pluggedIn) {
+    function colorFor(mode, percentage, charging, neutral, pluggedIn, accent = Theme.primary) {
         if (!(percentage > 0))
-            return mode === "primary" ? Theme.primary : neutral;
+            return mode === "primary" ? accent : neutral;
 
         const low = BatteryDevices.isLow(percentage, charging, SettingsData.batteryLowThreshold);
 
         switch (mode) {
         case "primary":
-            return low ? Theme.error : charging ? Theme.success : Theme.primary;
+            return low ? Theme.error : charging ? Theme.success : accent;
         case "lowcharging":
-            return low ? Theme.error : charging ? Theme.success : pluggedIn ? Theme.primary : neutral;
+            return low ? Theme.error : charging ? Theme.success : pluggedIn ? accent : neutral;
         case "level":
             return _rampColor(BatteryDevices.levelRamp(percentage, charging, SettingsData.batteryLowThreshold, SettingsData.batteryCriticalThreshold));
         default:
@@ -880,7 +880,7 @@ Singleton {
 
     readonly property bool suggestPowerSaver: false
 
-    readonly property var _peripheralSource: refCount === 0 ? [] : UPower.devices.values.filter(dev => dev && dev.ready && !dev.isLaptopBattery && peripheralIcon(dev.type) !== "")
+    readonly property var _peripheralSource: refCount === 0 ? [] : UPower.devices.values.filter(dev => dev && dev.ready && dev.isPresent && !dev.isLaptopBattery && peripheralIcon(dev.type) !== "")
 
     readonly property var peripheralDevices: {
         const keys = BatteryDevices.deviceKeys(_peripheralSource.map(dev => ({

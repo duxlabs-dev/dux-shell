@@ -91,6 +91,10 @@ Singleton {
     readonly property int indicatorDotLimit: 3
     readonly property var indicatorShapes: ["sunny", "arch", "gem", "slanted", "pentagon", "square", "clover4", "diamond"]
 
+    function indicatorShape(slot) {
+        return indicatorShapes[Math.max(0, slot) % indicatorShapes.length];
+    }
+
     function indicatorRatio(style, key, compact) {
         return (indicatorRatios[style] ?? indicatorRatios.pills)[key] * (compact ? indicatorCompactScale : 1);
     }
@@ -117,8 +121,22 @@ Singleton {
         return Theme.windowRadius;
     }
 
+    function islandSurface(barConfig) {
+        if (SettingsData.islandSetting(barConfig, "islandHighContrast"))
+            return Theme.highContrastSurface;
+        switch (SettingsData.islandSetting(barConfig, "islandPalette")) {
+        case "bright":
+            return Theme.surfaceBright;
+        case "dim":
+            return Theme.surfaceDim;
+        }
+        return SettingsData.barSurfaceColor(barConfig);
+    }
+
     function widgetFill(barConfig) {
         const transparency = SettingsData.barWidgetTransparency(barConfig);
+        if (SettingsData.widgetBackgroundColor === "default" && SettingsData.islandPillsFloat(barConfig))
+            return Theme.withAlpha(islandSurface(barConfig), transparency);
         return Theme.widgetBackgroundHasAlpha ? Theme.blendAlpha(Theme.widgetBaseBackgroundColor, transparency) : Theme.withAlpha(Theme.widgetBaseBackgroundColor, transparency);
     }
 

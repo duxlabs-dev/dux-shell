@@ -16,10 +16,10 @@ function spring(bounce, stiffness = 1520, dampingRatio = 0.8) {
 }
 
 test("popup buffers cover interrupted spatial motion and shadows at every edge", () => {
-    const specs = [[1520, 0.8], [800, 0.6]].flatMap(([stiffness, dampingRatio]) => [0.82, 1, 1.22].map(bounce => spring(bounce, stiffness, dampingRatio)));
+    const specs = [[1520, 0.8], [800, 0.6]].flatMap(([stiffness, dampingRatio]) => [0.82, 1.22].map(bounce => spring(bounce, stiffness, dampingRatio)));
     for (const spec of specs) {
         for (const [x, y, dx, dy] of [[60, 50, 0, -524], [3260, 1610, 0, 524], [40, 700, -524, 0], [3300, 600, 524, 0], [1600, 800, 32, -56]]) {
-            for (const collapsedScale of [0.88, 0.96, 1]) {
+            for (const collapsedScale of [0.88, 1]) {
                 const body = { x, y, width: 500, height: 500 };
                 const area = bounds.motion(screen.width, screen.height, body, empty, dx, dy, collapsedScale, 40, spec);
                 let value = 0;

@@ -32,7 +32,7 @@ BasePill {
     // window at all it shows a desktop icon rather than going blank as the bar slides it out.
     readonly property bool surfaceHidden: !shown
     readonly property string coreIcon: AppSearchService.windowIcon(activeWindow?.appId, activeWindow)
-    property bool isHovered: mouseArea.containsMouse
+    property bool isHovered: isMouseHovered
 
     readonly property string screenName: parentScreen?.name ?? ""
     readonly property bool popoutVisible: focusedWindowPopoutLoader.item?.shouldBeVisible ?? false
@@ -181,7 +181,7 @@ BasePill {
                 anchors.centerIn: parent
                 size: 18
                 name: root.editingPlaceholder ? "window" : "sports_esports"
-                color: root.contentColor
+                color: Theme.widgetIconColor
                 visible: root.isVerticalOrientation && (root.editingPlaceholder || (activeWindow && activeWindow.appId && appIcon.status !== Image.Ready && Paths.isSteamApp(activeWindow.appId)))
             }
 
@@ -243,7 +243,7 @@ BasePill {
                         size: contentRow.iconSize
                         anchors.verticalCenter: parent.verticalCenter
                         name: root.editingPlaceholder ? "window" : "sports_esports"
-                        color: root.contentColor
+                        color: Theme.widgetIconColor
                         visible: root.showIcon && (root.editingPlaceholder || (activeWindow && activeWindow.appId && horizontalAppIcon.status !== Image.Ready && Paths.isSteamApp(activeWindow.appId)))
                     }
 
@@ -319,7 +319,6 @@ BasePill {
         y: -root.topMargin
         width: root.width + root.leftMargin + root.rightMargin
         height: root.height + root.topMargin + root.bottomMargin
-        hoverEnabled: root.isVerticalOrientation
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton
         onClicked: {

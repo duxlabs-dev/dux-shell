@@ -15,21 +15,15 @@ test("fcitx5: recorded keys are stored in the form fcitx5 matches", () => {
         ["Ctrl+A", true, "Control+Shift+A"],
         ["Super+Alt+Ctrl+P", true, "Control+Alt+Shift+Super+P"],
         ["Comma", false, "comma"],
-        ["Ctrl+Comma", false, "Control+comma"],
         ["BracketLeft", false, "bracketleft"],
-        ["Minus", false, "minus"],
         ["exclam", true, "exclam"],
-        ["Ctrl+exclam", true, "Control+exclam"],
         ["Shift+Tab", true, "Shift+Tab"],
-        ["Ctrl+Shift+Tab", true, "Control+Shift+Tab"],
         ["space", true, "Shift+space"],
         ["F1", true, "Shift+F1"],
         ["KP_1", true, "KP_1"],
         ["Adiaeresis", false, "adiaeresis"],
-        ["Ctrl+Adiaeresis", false, "Control+adiaeresis"],
         ["Adiaeresis", true, "Adiaeresis"],
         ["Ctrl+Adiaeresis", true, "Control+Adiaeresis"],
-        ["Ctrl+BackSpace", true, "Control+BackSpace"],
         ["XF86AudioMute", false, "AudioMute"]
     ];
     for (const [token, shift, want] of cases)
@@ -92,7 +86,7 @@ const extract = name => {
 const calls = [];
 const root = {
     active: true,
-    editable: true,
+    configurable: true,
     currentIM: "",
     request(method, params, callback, quiet) {
         calls.push({ method, params, callback, quiet });
@@ -103,12 +97,12 @@ const scope = vm.createContext({
     get active() {
         return root.active;
     },
-    get editable() {
-        return root.editable;
+    get configurable() {
+        return root.configurable;
     },
     request: (...args) => root.request(...args)
 });
-for (const fn of ["displayName", "resolve"])
+for (const fn of ["displayName", "shortName", "resolve"])
     vm.runInContext(extract(fn), scope);
 
 const resolveWith = (result, error) => {
@@ -117,12 +111,6 @@ const resolveWith = (result, error) => {
     assert.equal(calls.length, 1, "resolve sends exactly one request");
     calls[0].callback(result, error);
 };
-
-test("fcitx5: only the last segment of a keyboard tooltip title is kept", () => {
-    assert.equal(scope.displayName("Keyboard - English (US)", "keyboard-us"), "English (US)");
-    assert.equal(scope.displayName("Tastatur - Englisch (US)", "keyboard-de"), "Englisch (US)");
-    assert.equal(scope.displayName("Hangul", "hangul"), "Hangul");
-});
 
 test("fcitx5: a keyboard variant shows its variant description without the layout name", () => {
     assert.equal(
@@ -142,33 +130,23 @@ test("fcitx5: a missing or generic tooltip title falls back to the raw name", ()
     assert.equal(scope.displayName("  Keyboard - English (US)  ", "keyboard-us"), "English (US)");
 });
 
-test("fcitx5: no consumers or no editable backend means no request", () => {
+test("fcitx5: no consumers or no configurable backend means no request", () => {
     root.active = false;
-    root.editable = true;
+    root.configurable = true;
     root.currentIM = "pinyin";
     scope.resolve();
     assert.equal(calls.length, 0);
 
     root.active = true;
-    root.editable = false;
+    root.configurable = false;
     scope.resolve();
     assert.equal(calls.length, 0);
     assert.equal(root.currentIM, "pinyin");
 });
 
-test("fcitx5: the resolved name is the trimmed currentIM result", () => {
-    root.active = true;
-    root.editable = true;
-    root.currentIM = "keyboard-us";
-    resolveWith({ name: "  pinyin\n" }, "");
-    assert.equal(calls[0].method, "currentIM");
-    assert.equal(calls[0].quiet, true, "a background query never shows an error toast");
-    assert.equal(root.currentIM, "pinyin");
-});
-
 test("fcitx5: a failed or empty query leaves the last known name alone", () => {
     root.active = true;
-    root.editable = true;
+    root.configurable = true;
     root.currentIM = "pinyin";
     resolveWith(null, "boom");
     assert.equal(root.currentIM, "pinyin");

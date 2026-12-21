@@ -34,6 +34,7 @@ body:
         - Hyprland
         - MangoWC (dwl)
         - Sway
+        - Umbriel
         - Other (specify below)
     validations:
       required: true

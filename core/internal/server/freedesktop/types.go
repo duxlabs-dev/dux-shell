@@ -48,6 +48,10 @@ type SettingsState struct {
 	ReducedMotion bool   `json:"reducedMotion"`
 	// bumped on every shell push and every external change, so the shell can order a snapshot against its own push
 	ReducedMotionRevision uint64 `json:"reducedMotionRevision"`
+	// org.gnome.desktop.interface icon-theme as the portal serves it; empty when it does not
+	IconTheme string `json:"iconTheme"`
+	// bumped only when the theme changes outside the shell, so a late or reordered push cannot replay an older one
+	IconThemeRevision uint64 `json:"iconThemeRevision"`
 }
 
 type ScreensaverInhibitor struct {
@@ -88,6 +92,16 @@ type Manager struct {
 	selfEchoes                    []colorSchemeEcho
 	motionMu                      sync.Mutex
 	motionSeen                    map[string]motionSourceState
-	// registered on sessionConn by watchSettingsChanges; guarded by stateMutex
+	// registered on sessionConn by subscribeSettingsChanges; guarded by stateMutex
 	settingsSignals chan *dbus.Signal
+	// unique bus name of the settings portal; owned by the settings watcher
+	portalOwner string
+	// reply sequence of the last read of each setting; guarded by stateMutex
+	settingReads map[string]dbus.Sequence
+	// test seam for portal reads
+	readPortal func(dest, namespace, key string) (dbus.Variant, dbus.Sequence, error)
+	// held across a whole icon theme write, so writes land in the order they were made
+	iconThemeWriteMu sync.Mutex
+	iconThemeMu      sync.Mutex
+	iconThemeWrites  []*iconThemeWrite
 }

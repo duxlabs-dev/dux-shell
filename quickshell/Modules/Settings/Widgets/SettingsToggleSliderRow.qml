@@ -21,6 +21,7 @@ Item {
     property alias minimum: sliderRow.minimum
     property alias maximum: sliderRow.maximum
     property alias step: sliderRow.step
+    property alias showStops: sliderRow.showStops
     property alias unit: sliderRow.unit
     property alias decimals: sliderRow.decimals
     property bool userToggled: false

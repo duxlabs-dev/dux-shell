@@ -1,35 +1,59 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Window
-import Quickshell.Widgets
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
 
-Rectangle {
+Item {
     id: root
 
+    property real radius: Theme.cornerRadiusM
     property string path: ""
     property string placeholderIcon: "image"
     property string emptyText: I18n.tr("Not set", "wallpaper not set label")
     property bool showMaterial: false
     property var materialComposition: null
+    property bool materialLight: Theme.isLightMode
     property bool allowColor: true
     property bool clearable: path !== ""
-    property bool showFileName: true
     property string fillModeName: ""
     property real blur: 0
     property real blurMax: 0
-    // Set to make a body click emit activated() instead of browse(); the icon joins the hover actions.
     property string activateIcon: ""
     property string activateText: ""
+    property bool clickActivates: activateIcon !== ""
+    // false shows the picture only: no actions, no click target, no Tab stop.
+    property bool interactive: true
+    property bool showFocusRing: true
+    property bool pointerFocused: false
+    // Set when width / height follows a display, so the crop cache key stays put while the size settles.
+    property real aspectRatio: 0
     default property alias overlay: overlayLayer.data
 
     readonly property bool isColor: path.startsWith("#")
     readonly property bool isImage: path !== "" && !isColor
     readonly property bool isMaterial: showMaterial && path === ""
-    readonly property string fileName: path !== "" ? path.split("/").pop() : (showMaterial ? I18n.tr("Material", "wallpaper type") : emptyText)
+    readonly property string fileName: {
+        if (path !== "")
+            return path.split("/").pop();
+        if (showMaterial)
+            return I18n.tr("Material", "wallpaper type");
+        return emptyText;
+    }
+    readonly property bool keyboardFocused: activeFocus && !pointerFocused
+    readonly property string cropAspect: {
+        if (aspectRatio > 0)
+            return aspectRatio.toFixed(2);
+        if (width <= 0 || height <= 0)
+            return "";
+        return (width / height).toFixed(2);
+    }
+    readonly property bool keyboardInside: activeFocus || activateButton.visualFocus || browseButton.visualFocus || colorButton.visualFocus || clearButton.visualFocus
+    readonly property bool actionsShown: interactive && (hover.hovered || keyboardInside)
 
     signal browse
     signal pickColor
@@ -37,13 +61,36 @@ Rectangle {
     signal activated
 
     height: width * SettingsMetrics.wallpaperThumbRatio
-    radius: Theme.cornerRadiusM
-    color: isColor ? path : SettingsMetrics.controlColor
+    activeFocusOnTab: interactive
+    Accessible.role: interactive ? Accessible.Button : Accessible.Graphic
+    Accessible.name: clickActivates ? activateText : fileName
+    Accessible.onPressAction: activate()
+    Keys.onSpacePressed: activate()
+    Keys.onReturnPressed: activate()
+    Keys.onEnterPressed: activate()
+    onActiveFocusChanged: {
+        if (!activeFocus)
+            pointerFocused = false;
+    }
 
-    ClippingRectangle {
+    function activate() {
+        if (!interactive)
+            return;
+        if (clickActivates)
+            activated();
+        else
+            browse();
+    }
+
+    RoundedClip {
         anchors.fill: parent
         radius: root.radius
-        color: "transparent"
+
+        StyledRect {
+            anchors.fill: parent
+            radius: 0
+            color: root.isColor ? root.path : SettingsMetrics.controlColor
+        }
 
         Item {
             anchors.fill: parent
@@ -62,6 +109,7 @@ Rectangle {
                 active: root.showMaterial && !root.isColor && (!root.isImage || imageLoader.item?.status === Image.Error)
                 sourceComponent: MaterialWallpaper {
                     composition: root.materialComposition
+                    light: root.materialLight
                 }
             }
 
@@ -69,7 +117,7 @@ Rectangle {
                 id: imageLoader
                 anchors.fill: parent
                 active: root.isImage
-                sourceComponent: root.fillModeName !== "" ? fittedImage : cachedImage
+                sourceComponent: root.fillModeName === "" || root.fillModeName === "Fill" ? cachedImage : fittedImage
             }
         }
 
@@ -77,20 +125,108 @@ Rectangle {
             id: overlayLayer
             anchors.fill: parent
         }
+
+        DIcon {
+            anchors.centerIn: parent
+            name: root.placeholderIcon
+            size: Theme.iconSizeLarge
+            color: Theme.surfaceVariantText
+            visible: !root.showMaterial && !root.isColor && (!root.isImage || imageLoader.item?.status === Image.Error)
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.interactive
+            onClicked: {
+                root.pointerFocused = root.activeFocus;
+                root.activate();
+            }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: Theme.withAlpha(Theme.scrimColor, Theme.scrimAlpha)
+            // Focus on the thumb reveals the actions, so Tab can reach them.
+            opacity: root.actionsShown ? 1 : 0
+            visible: opacity > 0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: SettingsMetrics.fadeDuration
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
+                }
+            }
+
+            Row {
+                anchors.centerIn: parent
+                spacing: Theme.spacingS
+
+                DActionButton {
+                    id: browseButton
+                    buttonSize: Theme.iconButtonSize
+                    iconName: "folder_open"
+                    iconSize: Theme.iconSizeMedium
+                    backgroundColor: SettingsMetrics.controlSurface
+                    iconColor: Theme.surfaceText
+                    Accessible.name: I18n.tr("Browse")
+                    onClicked: root.browse()
+                }
+
+                DActionButton {
+                    id: colorButton
+                    buttonSize: Theme.iconButtonSize
+                    iconName: "palette"
+                    iconSize: Theme.iconSizeMedium
+                    backgroundColor: SettingsMetrics.controlSurface
+                    iconColor: Theme.surfaceText
+                    visible: root.allowColor
+                    tooltipText: I18n.tr("Custom")
+                    onClicked: root.pickColor()
+                }
+
+                DActionButton {
+                    id: activateButton
+                    buttonSize: Theme.iconButtonSize
+                    iconName: root.activateIcon
+                    iconSize: Theme.iconSizeMedium
+                    backgroundColor: SettingsMetrics.controlSurface
+                    iconColor: Theme.surfaceText
+                    visible: root.activateIcon !== ""
+                    tooltipText: root.activateText
+                    onClicked: root.activated()
+                }
+
+                DActionButton {
+                    id: clearButton
+                    buttonSize: Theme.iconButtonSize
+                    iconName: "close"
+                    iconSize: Theme.iconSizeMedium
+                    backgroundColor: SettingsMetrics.controlSurface
+                    iconColor: Theme.error
+                    visible: root.clearable
+                    Accessible.name: I18n.tr("Clear")
+                    onClicked: root.clear()
+                }
+            }
+        }
     }
 
     Component {
         id: cachedImage
 
         CachingImage {
-            imagePath: VideoWallpaperService.imageFor(root.path)
+            imagePath: cacheVariant !== "" ? VideoWallpaperService.imageFor(root.path) : ""
             maxCacheSize: SettingsMetrics.wallpaperThumbCache
-            asynchronous: false
+            cacheVariant: root.cropAspect
+            syncCacheHits: true
+            cacheOpaque: true
+            retainWhileLoading: true
             animate: false
         }
     }
 
-    // The thumb cache stores a cropped render keyed by path, so another fill mode would read the wrong crop.
+    // The thumb cache stores a cropped render keyed by path and aspect, so another fill mode would read the wrong crop.
     Component {
         id: fittedImage
 
@@ -99,124 +235,18 @@ Rectangle {
             sourceSize: Qt.size(imageLoader.width * Screen.devicePixelRatio, imageLoader.height * Screen.devicePixelRatio)
             fillMode: Theme.getFillMode(root.fillModeName)
             asynchronous: true
+            retainWhileLoading: true
         }
     }
 
-    DIcon {
-        anchors.centerIn: parent
-        name: root.placeholderIcon
-        size: Theme.iconSizeLarge
-        color: Theme.surfaceVariantText
-        visible: !root.showMaterial && !root.isColor && (!root.isImage || imageLoader.item?.status === Image.Error)
+    FocusRing {
+        visible: root.showFocusRing && root.keyboardFocused
     }
 
-    MouseArea {
-        anchors.fill: parent
-        onClicked: root.activateIcon !== "" ? root.activated() : root.browse()
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        radius: root.radius
-        color: Theme.withAlpha(Theme.scrimColor, Theme.scrimAlpha)
-        opacity: hoverArea.containsMouse ? 1 : 0
-        visible: opacity > 0
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: SettingsMetrics.fadeDuration
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
-            }
-        }
-
-        Row {
-            anchors.centerIn: parent
-            spacing: Theme.spacingS
-
-            DActionButton {
-                buttonSize: Theme.iconButtonSize
-                iconName: root.activateIcon
-                iconSize: Theme.iconSizeMedium
-                backgroundColor: SettingsMetrics.controlSurface
-                iconColor: Theme.surfaceText
-                visible: root.activateIcon !== ""
-                tooltipText: root.activateText
-                onClicked: root.activated()
-            }
-
-            DActionButton {
-                buttonSize: Theme.iconButtonSize
-                iconName: "folder_open"
-                iconSize: Theme.iconSizeMedium
-                backgroundColor: SettingsMetrics.controlSurface
-                iconColor: Theme.surfaceText
-                Accessible.name: I18n.tr("Browse")
-                onClicked: root.browse()
-            }
-
-            DActionButton {
-                buttonSize: Theme.iconButtonSize
-                iconName: "palette"
-                iconSize: Theme.iconSizeMedium
-                backgroundColor: SettingsMetrics.controlSurface
-                iconColor: Theme.surfaceText
-                visible: root.allowColor
-                tooltipText: I18n.tr("Custom")
-                onClicked: root.pickColor()
-            }
-
-            DActionButton {
-                buttonSize: Theme.iconButtonSize
-                iconName: "close"
-                iconSize: Theme.iconSizeMedium
-                backgroundColor: SettingsMetrics.controlSurface
-                iconColor: Theme.error
-                visible: root.clearable
-                Accessible.name: I18n.tr("Clear")
-                onClicked: root.clear()
-            }
-        }
-    }
-
-    Rectangle {
-        id: chip
-
-        anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        anchors.margins: Theme.spacingS
-        // sized from unelided metrics: the elided text's own implicitWidth shrinks with the chip and collapses it
-        width: Math.min(chipMetrics.advanceWidth + Theme.spacingS * 2, parent.width - Theme.spacingS * 2)
-        height: chipText.implicitHeight + Theme.spacingXS * 2
-        radius: Theme.cornerRadiusS
-        color: Theme.withAlpha(Theme.scrimColor, Theme.scrimAlpha)
-        visible: root.showFileName
-
-        TextMetrics {
-            id: chipMetrics
-            font: chipText.font
-            text: root.fileName
-        }
-
-        StyledText {
-            id: chipText
-            anchors.fill: parent
-            anchors.leftMargin: Theme.spacingS
-            anchors.rightMargin: Theme.spacingS
-            text: chipMetrics.text
-            font.pixelSize: Theme.fontSizeSmall
-            color: Theme.contrastLight
-            elide: Text.ElideMiddle
-            maximumLineCount: 1
-            verticalAlignment: Text.AlignVCenter
-        }
-    }
-
-    MouseArea {
-        id: hoverArea
-        anchors.fill: parent
-        hoverEnabled: true
-        acceptedButtons: Qt.NoButton
+    // A MouseArea misses the hover enter when its page arrives under a resting pointer.
+    HoverHandler {
+        id: hover
+        enabled: root.interactive
         cursorShape: Qt.PointingHandCursor
     }
 }

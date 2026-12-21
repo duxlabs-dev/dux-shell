@@ -20,7 +20,7 @@ BasePill {
                 anchors.centerIn: parent
                 name: "palette"
                 size: Theme.barIconSize(root.barThickness, -4, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
-                color: root.isActive ? Theme.primary : Theme.surfaceText
+                color: root.isActive ? Theme.widgetActiveIconColor : Theme.widgetIconColor
             }
         }
     }

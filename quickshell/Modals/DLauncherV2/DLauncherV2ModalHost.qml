@@ -45,8 +45,11 @@ Item {
         id: morph
         enabled: root.spotlight ? root._fluidMotionActive : (root.animationsEnabled && !root.connectedFluidMotion)
         reducedMotion: root.launcherAnimationDuration <= 0
-        positionEpsilon: 0.001
-        velocityEpsilon: 0.001
+        positionEpsilon: {
+            const span = root.dpr * root._morphTravelPx;
+            return span > 0 && span < Infinity ? Math.max(0.001, 0.25 / span) : 0.001;
+        }
+        velocityEpsilon: positionEpsilon * damping / Math.max(0.001, 2 * mass)
         stiffness: root._morphSpringParams.stiffness
         damping: root._morphSpringParams.damping
 
@@ -187,6 +190,8 @@ Item {
     readonly property var launcherAnimationCurve: frameOwnsConnectedChrome ? Theme.expressiveCurves.expressiveEffects : Theme.expressiveCurves.expressiveFastEffects
     readonly property bool _standardMotion: !connected && !Theme.isDirectionalEffect && !Theme.isDepthEffect && !_fluidMotionActive
     readonly property var _morphSpringParams: Theme.springPreset(_standardMotion ? "fastSpatial" : "defaultSpatial")
+    readonly property real _floatingScaleCollapsed: 0.96
+    readonly property real _morphTravelPx: Math.max(1, Math.abs(_frozenMotionX), Math.abs(_frozenMotionY), (1 - Math.min(_floatingScaleCollapsed, Theme.effectScaleCollapsed)) * Math.max(alignedWidth, alignedHeight), _fluidMotionActive ? Math.max(alignedWidth, alignedHeight) : 0)
     readonly property color backgroundColor: connectedSurfaceOverride ? Theme.connectedSurfaceColor : Theme.floatingWindowSurface
     readonly property real cornerRadius: connectedSurfaceOverride ? Theme.connectedSurfaceRadius : spotlight ? LauncherMetrics.spotlightRadius(modalWidth) : Theme.windowRadius
     readonly property real frameBottomRadius: spotlight && !connectedSurfaceOverride ? LauncherMetrics.spotlightBottomRadius(modalWidth, _contentImplicitH) : cornerRadius
@@ -320,9 +325,6 @@ Item {
         _publishModalChromeState();
     }
 
-    property bool _animSyncQueued: false
-    property bool _bodySyncQueued: false
-
     function _queueFullSync() {
         if (!connected)
             return;
@@ -330,29 +332,11 @@ Item {
         if (!_syncTimer.running)
             _syncTimer.restart();
     }
-    function _queueAnimSync() {
-        _animSyncQueued = true;
-        if (!_syncTimer.running)
-            _syncTimer.restart();
-    }
-    function _queueBodySync() {
-        _bodySyncQueued = true;
-        if (!_syncTimer.running)
-            _syncTimer.restart();
-    }
     function _flushSync() {
-        const fullDirty = _fullSyncPending;
-        const animDirty = _animSyncQueued;
-        const bodyDirty = _bodySyncQueued;
+        if (!_fullSyncPending)
+            return;
         _fullSyncPending = false;
-        _animSyncQueued = false;
-        _bodySyncQueued = false;
-        if (fullDirty)
-            _syncModalChromeState();
-        if (animDirty)
-            _syncModalAnim();
-        if (bodyDirty)
-            _syncModalBody();
+        _syncModalChromeState();
     }
 
     function _syncModalAnim() {
@@ -379,10 +363,10 @@ Item {
         _queueFullSync();
     }
 
-    function _queueBodySyncWhenConnected() {
+    function _syncModalBodyWhenConnected() {
         if (!connected)
             return;
-        _queueBodySync();
+        _syncModalBody();
     }
 
     onFrameOwnsConnectedChromeChanged: {
@@ -393,10 +377,10 @@ Item {
     onLauncherArcExtenderActiveChanged: _queueFullSyncWhenConnected()
     onResolvedConnectedBarSideChanged: _queueFullSyncWhenConnected()
     onSpotlightOpenChanged: _queueFullSyncWhenConnected()
-    onAlignedXChanged: _queueBodySyncWhenConnected()
-    onAlignedYChanged: _queueBodySyncWhenConnected()
-    onAlignedWidthChanged: _queueBodySyncWhenConnected()
-    onAlignedHeightChanged: _queueBodySyncWhenConnected()
+    onAlignedXChanged: _syncModalBodyWhenConnected()
+    onAlignedYChanged: _syncModalBodyWhenConnected()
+    onAlignedWidthChanged: _syncModalBodyWhenConnected()
+    onAlignedHeightChanged: _syncModalBodyWhenConnected()
     onFluidBodyChanged: {
         if (!connected)
             return;
@@ -699,6 +683,12 @@ Item {
         }
     }
 
+    KeyboardFocusState {
+        id: keyboardFocusState
+        active: root.keyboardActive
+        windowItem: contentWindow.contentItem
+    }
+
     HyprlandFocusGrab {
         id: focusGrab
         windows: [contentWindow].concat(transientSurfaces.focusWindows)
@@ -761,7 +751,7 @@ Item {
         WlrLayershell.namespace: "dms:spotlight"
         WlrLayershell.layer: root.effectiveLauncherLayer
         WlrLayershell.exclusiveZone: -1
-        WlrLayershell.keyboardFocus: KeyboardFocus.keyboardFocus(root.keyboardActive, null)
+        WlrLayershell.keyboardFocus: keyboardFocusState.focus
 
         anchors {
             left: true
@@ -973,9 +963,9 @@ Item {
                 readonly property real scaleValue: root._fluidMotionActive ? 1 : Theme.effectScaleCollapsed + (1.0 - Theme.effectScaleCollapsed) * morph.value
 
                 onAnimXChanged: if (root.frameOwnsConnectedChrome)
-                    root._queueAnimSync()
+                    root._syncModalAnim()
                 onAnimYChanged: if (root.frameOwnsConnectedChrome)
-                    root._queueAnimSync()
+                    root._syncModalAnim()
 
                 Item {
                     id: directionalClipMask
@@ -1164,7 +1154,7 @@ Item {
                 }
 
                 property real slideOffset: root._fluidMotionActive ? 0 : (root.floatingMotionVisible ? 0 : -root._animHeadroom)
-                property real publishedScale: root._fluidMotionActive || root.spotlight ? 1 : 0.96 + 0.04 * morph.value
+                property real publishedScale: root._fluidMotionActive || root.spotlight ? 1 : root._floatingScaleCollapsed + (1 - root._floatingScaleCollapsed) * morph.value
                 scale: publishedScale
                 opacity: root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : (root.floatingMotionVisible ? 1 : 0)
 

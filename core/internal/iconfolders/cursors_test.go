@@ -288,3 +288,31 @@ func TestRemoveCursorGuards(t *testing.T) {
 		})
 	}
 }
+
+func TestReadSizesListsEachNominalSizeOnce(t *testing.T) {
+	frame := solid(32, 32, 1, 1, 1, 255)
+	comment := cursorImage{kind: 0xfffe0001, nominal: 40, width: 1, height: 1, pixels: []byte{3, 3, 3, 255}}
+	data := xcursor("Xcur", solid(48, 48, 1, 1, 1, 255), frame, solid(24, 24, 1, 1, 1, 255), frame, comment)
+	assert.Equal(t, []int{24, 32, 48}, readSizes(bytes.NewReader(data)), "sorted, animation frames and comments left out")
+	assert.Nil(t, readSizes(bytes.NewReader([]byte("Xcur"))))
+	assert.Nil(t, readSizes(bytes.NewReader(xcursor("Nope", frame))))
+}
+
+func TestListCursorsReportsPointerSizes(t *testing.T) {
+	e := newEnv(t)
+	pointer := string(xcursor("Xcur", solid(24, 24, 5, 5, 5, 255), solid(32, 32, 5, 5, 5, 255), solid(48, 48, 5, 5, 5, 255)))
+	e.write("Plain/cursors/left_ptr", pointer)
+	e.write("Child/cursors/text", pointer)
+	e.write("Child/index.theme", "[Icon Theme]\nInherits=Plain\n")
+	e.write("Hypr/cursors/left_ptr", pointer)
+	e.write("Hypr/manifest.hl", "name = Hypr\n")
+	e.write("Broken/cursors/left_ptr", "Xcur")
+
+	found := map[string][]int{}
+	for _, cursor := range ListCursors(e.opts("")) {
+		found[cursor.Name] = cursor.Sizes
+	}
+	assert.Equal(t, map[string][]int{
+		"Plain": {24, 32, 48}, "Child": {24, 32, 48}, "Hypr": nil, "Broken": nil,
+	}, found, "inherited like the pointer, left out for hyprcursor themes that scale freely")
+}

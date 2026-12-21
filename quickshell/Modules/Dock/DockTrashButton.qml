@@ -2,7 +2,9 @@ import QtQuick
 import Quickshell.Widgets
 import qs.Common
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
+import "../../Common/settings/DockConfig.js" as DockConfig
 
 Item {
     id: root
@@ -14,6 +16,7 @@ Item {
     property var contextMenu: null
     property var parentDockScreen: null
     property real actualIconSize: 40
+    readonly property real iconLoadScale: DockConfig.iconLoadScale(dockApps?.surfaceContext?.config, options)
     readonly property real hoverAnimOffset: hoverBounce.offset
 
     DockHoverBounce {
@@ -75,7 +78,10 @@ Item {
                 id: trashIcon
                 anchors.fill: parent
                 source: parent.iconPath
-                backer.sourceSize: Qt.size(parent.width * 2, parent.height * 2)
+                backer.sourceSize: {
+                    const size = root.iconLoadScale > 1 ? DCommon.Paths.iconSourceSize(trashIcon.source, trashIcon.actualSize, Screen.devicePixelRatio, root.iconLoadScale) : DCommon.Paths.iconLoadSize(trashIcon.source, trashIcon.actualSize, Screen.devicePixelRatio);
+                    return Qt.size(size, size);
+                }
                 smooth: true
                 mipmap: true
                 asynchronous: true
@@ -88,6 +94,7 @@ Item {
                 name: "delete"
                 size: actualIconSize - 8
                 color: TrashService.isEmpty ? Theme.surfaceText : Theme.primary
+                smoothTransform: root.iconLoadScale > 1
             }
         }
     }

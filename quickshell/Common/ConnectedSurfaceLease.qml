@@ -30,6 +30,15 @@ Item {
 
     visible: false
 
+    // owners publish before this binding updates, so a claim made while turning off is released here
+    onEnabledChanged: {
+        if (!enabled) {
+            release();
+            return;
+        }
+        checkRecovery();
+    }
+
     function _nextClaimId() {
         _claimSerial += 1;
         return claimPrefix + ":" + (new Date()).getTime() + ":" + _claimSerial + ":" + Math.floor(Math.random() * 1000000);

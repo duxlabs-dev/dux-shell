@@ -2,9 +2,10 @@ package providers
 
 import (
 	"maps"
-	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 )
 
 // Lua configs can express binds dynamically: variables (mainMod .. " + C"),
@@ -14,12 +15,12 @@ import (
 const luaMaxLoopIterations = 1000
 
 var (
-	luaAssignRE     = regexp.MustCompile(`^(?:local\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$`)
-	luaForRE        = regexp.MustCompile(`^for\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(-?\d+)\s*,\s*(-?\d+)\s*(?:,\s*(-?\d+)\s*)?do\b(.*)$`)
-	luaTostringRE   = regexp.MustCompile(`to(?:string|number)\s*\(\s*("(?:\\.|[^"])*"|'(?:\\.|[^'])*'|-?\d+(?:\.\d+)?)\s*\)`)
-	luaBlockOpenRE  = regexp.MustCompile(`\b(?:function|for|while|if)\b`)
-	luaBlockCloseRE = regexp.MustCompile(`\bend\b`)
-	luaNumberRE     = regexp.MustCompile(`^-?\d+(?:\.\d+)?$`)
+	luaAssignRE     = lazyregexp.New(`^(?:local\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$`)
+	luaForRE        = lazyregexp.New(`^for\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(-?\d+)\s*,\s*(-?\d+)\s*(?:,\s*(-?\d+)\s*)?do\b(.*)$`)
+	luaTostringRE   = lazyregexp.New(`to(?:string|number)\s*\(\s*("(?:\\.|[^"])*"|'(?:\\.|[^'])*'|-?\d+(?:\.\d+)?)\s*\)`)
+	luaBlockOpenRE  = lazyregexp.New(`\b(?:function|for|while|if)\b`)
+	luaBlockCloseRE = lazyregexp.New(`\bend\b`)
+	luaNumberRE     = lazyregexp.New(`^-?\d+(?:\.\d+)?$`)
 )
 
 type luaVarEnv map[string]string
@@ -107,7 +108,7 @@ func expandLuaBlock(lines []string, env luaVarEnv) []string {
 }
 
 func parseLuaStringAssignment(code string, env luaVarEnv) (name, value string, ok bool) {
-	m := luaAssignRE.FindStringSubmatch(code)
+	m := luaAssignRE().FindStringSubmatch(code)
 	if m == nil {
 		return "", "", false
 	}
@@ -119,7 +120,7 @@ func parseLuaStringAssignment(code string, env luaVarEnv) (name, value string, o
 }
 
 func parseLuaForHeader(code string) (luaForHeader, bool) {
-	m := luaForRE.FindStringSubmatch(code)
+	m := luaForRE().FindStringSubmatch(code)
 	if m == nil {
 		return luaForHeader{}, false
 	}
@@ -184,7 +185,7 @@ func expandLuaForLoop(header luaForHeader, body []string, env luaVarEnv) []strin
 
 func luaBlockDelta(line string) int {
 	masked := luaMaskStrings(line)
-	return len(luaBlockOpenRE.FindAllString(masked, -1)) - len(luaBlockCloseRE.FindAllString(masked, -1))
+	return len(luaBlockOpenRE().FindAllString(masked, -1)) - len(luaBlockCloseRE().FindAllString(masked, -1))
 }
 
 func resolveLuaDynamicLine(line string, env luaVarEnv) string {
@@ -196,8 +197,8 @@ func resolveLuaDynamicLine(line string, env luaVarEnv) string {
 }
 
 func normalizeLuaToString(line string) string {
-	return luaTostringRE.ReplaceAllStringFunc(line, func(m string) string {
-		inner := luaTostringRE.FindStringSubmatch(m)[1]
+	return luaTostringRE().ReplaceAllStringFunc(line, func(m string) string {
+		inner := luaTostringRE().FindStringSubmatch(m)[1]
 		if inner[0] == '"' || inner[0] == '\'' {
 			return inner
 		}
@@ -252,7 +253,7 @@ func evalLuaOperand(op string, env luaVarEnv) (string, bool) {
 		s, next, ok := parseLuaStringLiteral(op, 0)
 		return s, next == len(op) && ok
 	}
-	if luaNumberRE.MatchString(op) {
+	if luaNumberRE().MatchString(op) {
 		return op, true
 	}
 	if inner, ok := luaUnwrapCall(op, "tostring"); ok {

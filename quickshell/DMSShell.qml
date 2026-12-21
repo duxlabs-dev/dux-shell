@@ -76,7 +76,7 @@ Item {
     }
 
     Loader {
-        active: DesktopWidgetRegistry.editing
+        active: DesktopWidgetRegistry.editing || DesktopWidgetRegistry.restoring || DesktopWidgetRegistry.pendingRestores > 0
         source: "Modules/DesktopWidgetEditor.qml"
     }
 
@@ -266,7 +266,7 @@ Item {
         PolkitService.polkitAvailable;
         DisplayConfigState.hasOutputBackend;
         PortalService.systemColorScheme;
-        DesktopService.isSystemd;
+        DesktopService.autostartChecking;
         TrashService.count;
         WallpaperCyclingService.cyclingActive;
         ThemeAutoService.active;
@@ -1198,6 +1198,29 @@ Item {
     }
 
     LazyLoader {
+        id: inputMethodPopoutLoader
+
+        active: false
+        source: "Modules/DBar/Popouts/InputMethodPopout.qml"
+
+        Component.onCompleted: {
+            PopoutService.inputMethodPopoutLoader = inputMethodPopoutLoader;
+        }
+        onItemChanged: {
+            if (!item)
+                return;
+            PopoutService.inputMethodPopout = item;
+        }
+    }
+
+    Connections {
+        target: inputMethodPopoutLoader.item
+        function onPopoutClosed() {
+            PopoutService.unloadInputMethodPopout();
+        }
+    }
+
+    LazyLoader {
         id: switchUserModalLoader
 
         active: false
@@ -1360,13 +1383,13 @@ Item {
                 }
 
                 Variants {
-                    model: SettingsData.osdMediaVolumeEnabled ? SettingsData.getFilteredScreens("osd") : []
+                    model: SettingsData.osdMediaVolumeEnabled ? root.legacySystemLevelOsdScreens : []
 
                     delegate: MediaVolumeOSD {}
                 }
 
                 Variants {
-                    model: SettingsData.osdMediaPlaybackEnabled ? SettingsData.getFilteredScreens("osd") : []
+                    model: SettingsData.osdMediaPlaybackEnabled ? root.legacySystemLevelOsdScreens : []
 
                     delegate: MediaPlaybackOSD {}
                 }
@@ -1414,13 +1437,13 @@ Item {
                 }
 
                 Variants {
-                    model: (SettingsData.osdKeyboardLayoutEnabled && KeyboardLayoutService.available) ? SettingsData.getFilteredScreens("osd") : []
+                    model: (SettingsData.osdKeyboardLayoutEnabled && KeyboardLayoutService.available) ? root.legacySystemLevelOsdScreens : []
 
                     delegate: KeyboardLayoutOSD {}
                 }
 
                 Variants {
-                    model: (SettingsData.osdInputMethodEnabled && Fcitx5Service.available) ? SettingsData.getFilteredScreens("osd") : []
+                    model: (SettingsData.osdInputMethodEnabled && Fcitx5Service.available) ? root.legacySystemLevelOsdScreens : []
 
                     delegate: InputMethodOSD {}
                 }
@@ -1438,7 +1461,7 @@ Item {
                 }
 
                 Variants {
-                    model: SettingsData.osdAudioOutputEnabled ? SettingsData.getFilteredScreens("osd") : []
+                    model: SettingsData.osdAudioOutputEnabled ? root.legacySystemLevelOsdScreens : []
 
                     delegate: AudioOutputOSD {}
                 }
@@ -1450,7 +1473,7 @@ Item {
                 }
 
                 Variants {
-                    model: SettingsData.wellbeingBreaksEnabled ? SettingsData.getFilteredScreens("osd") : []
+                    model: SettingsData.wellbeingBreaksEnabled && SettingsData.osdBreakReminderEnabled ? root.legacySystemLevelOsdScreens : []
 
                     delegate: BreakWarningOSD {}
                 }
@@ -1462,6 +1485,12 @@ Item {
         id: niriOverviewOverlayLoader
         active: CompositorService.isNiri && SettingsData.niriOverviewOverlayEnabled
         source: "Modules/WorkspaceOverlays/NiriOverviewOverlay.qml"
+    }
+
+    LazyLoader {
+        id: umbrielOverviewOverlayLoader
+        active: CompositorService.isUmbriel && SettingsData.umbrielOverviewOverlayEnabled
+        source: "Modules/WorkspaceOverlays/UmbrielOverviewOverlay.qml"
     }
 
     Loader {
