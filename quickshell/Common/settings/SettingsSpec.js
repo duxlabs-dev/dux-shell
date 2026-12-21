@@ -2076,7 +2076,7 @@ var LOCAL_SPEC = {
         def: 16
     },
     frameRounding: {
-        def: 16
+        def: -1
     },
     frameScreenPreferences: {
         def: ["all"]

@@ -46,15 +46,17 @@ Item {
                 settingKey: "frameBorder"
                 collapsible: true
 
-                SettingsSliderRow {
+                SettingsToggleSliderRow {
                     settingKey: "frameRounding"
-                    tags: ["frame", "border", "rounding", "radius", "corner"]
-                    text: I18n.tr("Radius", "corner radius slider label")
-                    unit: "px"
+                    tags: ["frame", "border", "rounding", "radius", "corner", "window", "match", "follow", "strength"]
+                    text: I18n.tr("Override frame radius", "toggle: stop the frame radius following the window radius")
+                    sliderText: I18n.tr("Radius", "corner radius slider label")
+                    checked: SettingsData.frameRounding >= 0
+                    value: Theme.frameRadius
                     minimum: 0
                     maximum: Math.min(100, Math.floor(Theme.windowCornerLimit))
-                    step: 1
-                    value: Theme.frameRadius
+                    unit: "px"
+                    onToggled: checked => SettingsData.set("frameRounding", checked ? Math.round(Theme.frameRadius) : -1)
                     onSliderDragFinished: v => SettingsData.set("frameRounding", v)
                 }
 
