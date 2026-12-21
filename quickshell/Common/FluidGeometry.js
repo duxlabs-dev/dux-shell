@@ -40,3 +40,11 @@ function contentOpacity(body, target) {
 function chromeOpacity(progress) {
     return Math.max(0, Math.min(1, progress * 4));
 }
+
+function compactOpacity(progress) {
+    return 1 - Math.max(0, Math.min(1, progress / 0.34));
+}
+
+function expandedOpacity(progress) {
+    return Math.max(0, Math.min(1, (progress - 0.22) / 0.42));
+}

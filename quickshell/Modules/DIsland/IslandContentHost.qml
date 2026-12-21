@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Modules.DIsland.Activities
+import "../../Common/FluidGeometry.js" as FluidGeometry
 
 Item {
     id: root
@@ -113,11 +114,11 @@ Item {
     Keys.onEscapePressed: root.controller.requestCollapse()
 
     function fadeCompact(morph) {
-        return 1 - Math.max(0, Math.min(1, morph / 0.34));
+        return FluidGeometry.compactOpacity(morph);
     }
 
     function fadeExpanded(morph) {
-        return Math.max(0, Math.min(1, (morph - 0.22) / 0.42));
+        return FluidGeometry.expandedOpacity(morph);
     }
 
     function surfaceActive(activity) {
