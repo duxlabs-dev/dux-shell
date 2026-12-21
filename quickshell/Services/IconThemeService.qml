@@ -32,8 +32,13 @@ Singleton {
             return "";
         return IconFolders.tileShape(SettingsData.resolveIconTheme(), SettingsData.iconThemeGenerated, SettingsData.iconFolderState, SettingsData.iconShape);
     }
-    // Those shell tiles turn neutral too when the pack draws every app on one neutral tile.
-    readonly property bool neutralTiles: tileShape !== "" && SettingsData.iconAppStyle === "monochrome"
+    // Those shell tiles turn neutral too when the pack draws every app in neutral gray, tiled or not.
+    readonly property bool neutralTiles: {
+        if (typeof SettingsData === "undefined" || SettingsData.iconAppStyle !== "monochrome")
+            return false;
+        const picked = SettingsData.resolveIconTheme();
+        return IconFolders.indexName(picked, SettingsData.iconThemeGenerated, SettingsData.iconFolderState) !== picked;
+    }
     // The theme draws DMS's own launcher entries, as the self-built pack does.
     readonly property bool drawsShellEntries: {
         if (!managedTheme)
