@@ -1183,7 +1183,12 @@ Singleton {
     }
     // Focus rings draw outside the window, so the border eats into the gap and widens the corner.
     readonly property real windowCornerLimit: compositorOuterGap < 0 ? Infinity : CornerClearance.limit(compositorOuterGap - compositorBorderSize, windowRadius + compositorBorderSize)
-    readonly property real frameRadius: typeof SettingsData === "undefined" ? 0 : Math.min(SettingsData.frameRounding, windowCornerLimit)
+    readonly property real frameRadius: {
+        if (typeof SettingsData === "undefined")
+            return 0;
+        const rounding = SettingsData.frameRounding;
+        return Math.min(rounding >= 0 ? rounding : windowRadius, windowCornerLimit);
+    }
 
     function scaledRadius(radius, limit) {
         return Shape.scaledRadius(radius, limit, shapeScale, fixedRadius);
