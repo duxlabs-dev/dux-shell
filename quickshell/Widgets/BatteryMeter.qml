@@ -19,7 +19,9 @@ Item {
     property string meterStyle: "solid"
     // A bar battery color mode ("primary", "theme", "lowcharging", "level"), or "accent": the accent, red when low.
     property string colorMode: "accent"
-    property color neutralColor: Theme.isLightColor(Theme.primary) === Theme.isLightColor(Theme.surface) ? Theme.surfaceText : Theme.primary
+    // Neutral ink for the glyphs drawn on the host surface rather than on the meter's own fill.
+    property color foreground: Theme.surfaceText
+    property color neutralColor: Theme.isLightColor(Theme.primary) !== Theme.isLightColor(root.foreground) ? root.foreground : Theme.primary
     property color accentColor: Theme.primary
     property real maxDiameter: 0
     // Longest side the solid body may take; the thickness shrinks to fit.
@@ -55,7 +57,7 @@ Item {
         if (root.colorOverride.a > 0)
             return root.colorOverride;
         if (!BatteryService.batteryAvailable)
-            return Theme.onSurface_38;
+            return Theme.withAlpha(root.foreground, Theme.onSurface_38.a);
         if (root.colorMode === "accent")
             return root.lowState ? Theme.error : root.neutralColor;
         return BatteryService.colorFor(root.colorMode, BatteryService.batteryLevel, root.charging, root.neutralColor, BatteryService.isPluggedIn, root.accentColor);
@@ -67,7 +69,7 @@ Item {
         if (root.ring || root.arc)
             return Theme.withAlpha(root.fillColor, root.hovered ? 0.4 : 0.26);
         if (root.outlined)
-            return root.hovered ? Theme.onSurface_12 : "transparent";
+            return root.hovered ? Theme.withAlpha(root.foreground, Theme.onSurface_12.a) : "transparent";
         if (root.singleText)
             return Theme.withAlpha(root.fillColor, 0.5);
         return root.dimColor;
@@ -286,7 +288,7 @@ Item {
                 y: face.glyphInset
                 name: face.networkIcon
                 size: root.ringDiameter - 2 * face.glyphInset
-                color: NetworkService.networkStatus !== "disconnected" ? Theme.surfaceText : Theme.surfaceTextMedium
+                color: NetworkService.networkStatus !== "disconnected" ? root.foreground : Theme.withAlpha(root.foreground, Theme.surfaceTextMedium.a)
 
                 DBlink {
                     target: glyph
@@ -309,7 +311,7 @@ Item {
                     width: face.dotSize
                     height: face.dotSize
                     radius: width / 2
-                    color: dot.lit ? Theme.surfaceText : Theme.withAlpha(Theme.surfaceText, 0.16)
+                    color: dot.lit ? root.foreground : Theme.withAlpha(root.foreground, 0.16)
                 }
             }
         }
@@ -320,7 +322,7 @@ Item {
         x: (root.width - width) / 2
         y: root.textBaseline - baselineOffset
         text: root.numberText
-        color: Theme.surfaceText
+        color: root.foreground
         font.weight: root.glyphWeight
         font.pixelSize: Math.max(1, root.textSize)
     }
@@ -422,7 +424,7 @@ Item {
 
     Glyphs {
         visible: root.numberInside && !root.circular
-        ink: root.singleText ? root.singleInkColor : Theme.surfaceText
+        ink: root.singleText ? root.singleInkColor : root.foreground
     }
 
     Item {
@@ -444,6 +446,6 @@ Item {
         visible: root.boltVisible
         x: root.circular || root.vertical ? (root.width - width) / 2 : root.capOffset
         y: !root.circular && root.vertical ? frame.y + (frame.height - height) / 2 : (root.height - height) / 2
-        fillColor: Theme.surfaceText
+        fillColor: root.foreground
     }
 }

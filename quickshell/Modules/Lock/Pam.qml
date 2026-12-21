@@ -30,6 +30,8 @@ Scope {
     property string authPromptText: ""
     property bool responseSubmitted: false
     property bool awaitingUserInput: false
+    // false until a prompt is answered this attempt; until then the stall guard covers the scan phase
+    property bool authAnswered: false
     readonly property bool authBusy: passwd.active && !root.awaitingUserInput
     property var attemptInfoMessages: []
     property bool lockoutAnnouncedThisAttempt: false
@@ -49,6 +51,7 @@ Scope {
         root.u2fPendingMode = "";
         root.u2fState = "";
         root.unlockInProgress = false;
+        root.authAnswered = false;
     }
 
     function recoverFromAuthStall(newState: string): void {
@@ -64,12 +67,14 @@ Scope {
     function submitPassword(): void {
         root.responseSubmitted = true;
         if (!passwd.active) {
+            root.authAnswered = false;
             passwd.start();
             return;
         }
         if (passwd.responseRequired) {
             root.responseSubmitted = false;
             root.awaitingUserInput = false;
+            root.authAnswered = true;
             passwdActiveTimeout.restart();
             passwd.respond(root.buffer);
         } else {
@@ -221,8 +226,12 @@ Scope {
 
         onMessageChanged: {
             // collected by position, not text, so it works in any locale
-            if (message.length > 0 && !responseRequired)
+            if (message.length > 0 && !responseRequired) {
                 root.attemptInfoMessages = root.attemptInfoMessages.concat([message]);
+                // module progress during the scan phase re-arms the stall guard
+                if (passwd.active && root.responseSubmitted && !root.authAnswered)
+                    passwdActiveTimeout.restart();
+            }
         }
 
         // not responseRequiredChanged: that only fires on change, so two prompts in
@@ -244,6 +253,8 @@ Scope {
             if (root.responseSubmitted) {
                 root.responseSubmitted = false;
                 root.awaitingUserInput = false;
+                root.authAnswered = true;
+                passwdActiveTimeout.restart();
                 respond(root.buffer);
             } else {
                 root.awaitingUserInput = true;
@@ -619,7 +630,7 @@ Scope {
     Timer {
         id: passwdActiveTimeout
 
-        interval: Timing.pamActiveTimeout
+        interval: root.authAnswered ? Timing.pamActiveTimeout : Timing.pamScanTimeout
         onTriggered: {
             if (passwd.active)
                 root.recoverFromAuthStall("error");

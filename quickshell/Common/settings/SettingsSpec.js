@@ -94,7 +94,8 @@ var LOCAL_SPEC = {
     },
     popupTransparency: {
         def: 1.0,
-        coerce: Util.percentToUnit
+        coerce: Util.percentToUnit,
+        onChange: "regenFollowingTerminals"
     },
     floatingWindowSyncGlobal: {
         def: true
@@ -1453,6 +1454,14 @@ var LOCAL_SPEC = {
         def: false,
         onChange: "regenSystemThemes"
     },
+    terminalOpacityEnabled: {
+        def: false,
+        onChange: "regenSystemThemes"
+    },
+    terminalOpacityOverride: {
+        def: false,
+        onChange: "regenSystemThemes"
+    },
     terminalOpacity: {
         def: 100,
         onChange: "regenSystemThemes"
@@ -2079,7 +2088,7 @@ var LOCAL_SPEC = {
         def: 16
     },
     frameRounding: {
-        def: 23
+        def: -1
     },
     frameScreenPreferences: {
         def: ["all"]

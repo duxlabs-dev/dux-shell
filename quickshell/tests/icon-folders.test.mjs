@@ -313,3 +313,29 @@ test("a theme run sends the Dux Icons style only when Dux Icons is the pick", ()
     assert.equal(papirus.command.filter(arg => arg.startsWith("--icon-")).join(" "), "--icon-theme --icon-folders");
     assert.equal(papirus.key, themeRun(true, "").key, "a Dux Icons setting does not change a Papirus run");
 });
+
+test("the None shape draws apps without a tile and drops the tile options", () => {
+    assert.deepEqual(Array.from(IconFolders.shapes(null)), Array.from(IconFolders.shapes({ options: [] })));
+    assert.ok(!IconFolders.shapes(null).includes("none"), "an older core does not offer None");
+    assert.equal(IconFolders.shapes({ options: ["shape-none"] })[0], "none");
+
+    const tile = { color: "edge", source: "common", style: "content", files: "color", strength: 80 };
+    assert.equal(IconFolders.style("tinted", "none", "both", tile), "app-style=tinted,shape=none,file-style=color");
+    assert.equal(IconFolders.style("color", "none", "flat", tile), "shape=none,file-style=color");
+    assert.ok(IconFolders.style("tinted", "squircle", "both", tile).includes("tile-color=edge"));
+    assert.equal(IconFolders.tiledApps("color", "none"), false);
+    assert.equal(IconFolders.tiledApps("color", "squircle"), true);
+    assert.equal(IconFolders.tileStyled("tinted", "edge", "none"), false);
+
+    // Standard folders and file types keep their tiles, and so their finish.
+    const standard = Object.assign({}, tile, { files: "standard" });
+    assert.equal(IconFolders.style("color", "none", "shaded", standard), "gradient,shape=none,no-highlight,finish-strength=80");
+    assert.equal(IconFolders.style("glass", "none", "flat", standard), "app-style=glass,shape=none,no-highlight");
+    assert.equal(IconFolders.tilesDrawn("none", "standard"), true);
+    assert.equal(IconFolders.tilesDrawn("none", "color"), false);
+
+    const generated = { base: "dux-icons", applied: "dux-icons-dms-1a2b3c4d", dir: "/x/dux-icons-dms-1a2b3c4d", icons: {} };
+    assert.equal(IconFolders.tileShape("dux-icons", true, generated, "none"), "");
+    assert.equal(IconFolders.tileShape("dux-icons", true, generated, "clover"), "clover");
+    assert.match(decodeURIComponent(IconFolders.shapeUrl("none", "#fff")), /stroke-dasharray/);
+});

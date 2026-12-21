@@ -10,7 +10,7 @@ const screens = [
     { name: "DP-1", model: "Panel", x: 0, y: 0, width: 1920, height: 1080, scale: 1 },
     { name: "DP-2", model: "Panel", x: 1920, y: 0, width: 1600, height: 900, scale: 1.25 }
 ];
-const islandDefaults = { islandReserveThickness: 40, islandCompactThickness: 38, islandOuterGap: 4 };
+const islandDefaults = { islandReserveThickness: 40, islandCompactThickness: 38, islandOuterGap: 4, islandHardwareNotch: "wrap" };
 const bar = (id, position = 0, values = {}) => ({ id, position, enabled: true, ...values });
 
 function resolve(configs, options = {}, screen = screens[0]) {
@@ -24,12 +24,24 @@ function resolve(configs, options = {}, screen = screens[0]) {
 }
 
 test("island metrics clamp each setting and a default reservation follows the pill", () => {
-    assert.deepEqual(plain(resolver.islandMetrics({}, islandDefaults)), { reserve: 42, compact: 38, gap: 4, thickness: 42 });
-    assert.deepEqual(plain(resolver.islandMetrics({ islandCompactThickness: 60 }, islandDefaults)), { reserve: 64, compact: 60, gap: 4, thickness: 64 });
-    assert.deepEqual(plain(resolver.islandMetrics({ islandReserveThickness: 500, islandCompactThickness: 1, islandOuterGap: -3 }, islandDefaults)), { reserve: 128, compact: 24, gap: 0, thickness: 128 });
+    assert.deepEqual(plain(resolver.islandMetrics({}, islandDefaults)), { reserve: 42, compact: 38, gap: 4, thickness: 42, wraps: false, below: false });
+    assert.deepEqual(plain(resolver.islandMetrics({ islandCompactThickness: 60 }, islandDefaults)), { reserve: 64, compact: 60, gap: 4, thickness: 64, wraps: false, below: false });
+    assert.deepEqual(plain(resolver.islandMetrics({ islandReserveThickness: 500, islandCompactThickness: 1, islandOuterGap: -3 }, islandDefaults)), { reserve: 128, compact: 24, gap: 0, thickness: 128, wraps: false, below: false });
     assert.equal(resolver.islandThickness({ islandReserveThickness: 30, islandCompactThickness: 60, islandOuterGap: 10 }, islandDefaults), 70);
-    assert.deepEqual(plain(resolver.islandMetrics({ islandOuterGap: 10, islandNotch: true }, islandDefaults)), { reserve: 38, compact: 38, gap: 0, thickness: 40 });
-    assert.deepEqual(plain(resolver.islandMetrics({ islandCompactThickness: 32, islandNotch: true }, islandDefaults)), { reserve: 32, compact: 32, gap: 0, thickness: 40 });
+    assert.deepEqual(plain(resolver.islandMetrics({ islandOuterGap: 10, islandNotch: true }, islandDefaults)), { reserve: 38, compact: 38, gap: 0, thickness: 40, wraps: false, below: false });
+    assert.deepEqual(plain(resolver.islandMetrics({ islandCompactThickness: 32, islandNotch: true }, islandDefaults)), { reserve: 32, compact: 32, gap: 0, thickness: 40, wraps: false, below: false });
+});
+
+test("a camera notch wraps the island against the edge or drops it below", () => {
+    const cases = [
+        [{}, 39.4, { reserve: 40, compact: 38, gap: 0, thickness: 40, wraps: true, below: false }],
+        [{ islandCompactThickness: 60 }, 39.4, { reserve: 60, compact: 60, gap: 0, thickness: 60, wraps: true, below: false }],
+        [{ islandHardwareNotch: "below" }, 39.4, { reserve: 82, compact: 38, gap: 44, thickness: 82, wraps: false, below: true }],
+        [{ islandHardwareNotch: "below", islandNotch: true }, 39.4, { reserve: 82, compact: 38, gap: 44, thickness: 82, wraps: false, below: true }],
+        [{}, 0, { reserve: 42, compact: 38, gap: 4, thickness: 42, wraps: false, below: false }]
+    ];
+    for (const [config, notch, expected] of cases)
+        assert.deepEqual(plain(resolver.islandMetrics(config, islandDefaults, notch)), expected, `${JSON.stringify(config)} notch ${notch}`);
 });
 
 test("an island set to reserve less than its pill paints the full pill but reserves only what was set", () => {

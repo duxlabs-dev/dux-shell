@@ -24,6 +24,16 @@ Item {
     property var locale: I18n.locale()
     property date date: systemClock.date
     property string dateFormat: SettingsData.getEffectiveDateFormat()
+    // Opens the first separator into a gap, so the clock can sit across a camera notch.
+    property real splitGap: 0
+    readonly property bool splittable: !vertical && showSlot2
+    readonly property bool split: splittable && splitGap > 0
+    // Summed from the parts: the laid out width settles a polish later and would loop the split plan.
+    readonly property real dotWidth: splitSeparator.dotWidth
+    readonly property real leadWidth: leadSlot.width
+    readonly property real trailWidth: !splittable ? 0 : trailSlot.width + (showSlot3 ? layout.spacing * 2 + dotWidth + lastSlot.width : 0)
+    readonly property real unsplitWidth: splittable ? leadWidth + layout.spacing * 2 + dotWidth + trailWidth : implicitWidth
+    readonly property real splitCentre: leadWidth + layout.spacing + (split ? splitGap : dotWidth) / 2
 
     readonly property var _timeFormatOptions: ({
             "use24HourClock": SettingsData.use24HourClock,
@@ -110,7 +120,10 @@ Item {
     }
 
     component ClockSeparator: Item {
-        width: root.vertical ? root.availableWidth : dot.implicitWidth
+        property real gap: 0
+        readonly property real dotWidth: dot.implicitWidth
+
+        width: root.vertical ? root.availableWidth : gap > 0 ? gap : dot.implicitWidth
         height: root.vertical ? Theme.spacingM : root.fontSize
 
         DDivider {
@@ -122,7 +135,7 @@ Item {
 
         StyledText {
             id: dot
-            visible: !root.vertical
+            visible: !root.vertical && parent.gap <= 0
             anchors.centerIn: parent
             text: "•"
             color: root.separatorColor
@@ -165,14 +178,18 @@ Item {
         verticalItemAlignment: Grid.AlignVCenter
 
         Loader {
+            id: leadSlot
             sourceComponent: root.dateFirst && root.showDate || !root.showTime ? dateComponent : timeComponent
         }
 
         ClockSeparator {
+            id: splitSeparator
             visible: root.showSlot2
+            gap: root.split ? root.splitGap : 0
         }
 
         Loader {
+            id: trailSlot
             active: root.showSlot2
             visible: active
             sourceComponent: root.dateFirst && root.showDate ? timeComponent : (root.showSecondary ? secondaryTimeComponent : dateComponent)
@@ -183,6 +200,7 @@ Item {
         }
 
         Loader {
+            id: lastSlot
             active: root.showSlot3
             visible: active
             sourceComponent: root.dateFirst ? secondaryTimeComponent : dateComponent

@@ -3094,6 +3094,34 @@
     "parentLabel": "Bar"
   },
   {
+    "section": "islandHardwareNotch",
+    "label": "Camera notch",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [
+      "apple",
+      "around",
+      "asahi",
+      "aurora",
+      "bar",
+      "below",
+      "camera",
+      "cutout",
+      "ears",
+      "general",
+      "island",
+      "macbook",
+      "notch",
+      "panel",
+      "statusbar",
+      "taskbar",
+      "topbar",
+      "wrap"
+    ],
+    "parentLabel": "Bar",
+    "conditionKey": "islandNotchDisplay"
+  },
+  {
     "section": "islandChargingPulse",
     "label": "Charging",
     "tabIndex": 3,
@@ -3899,6 +3927,38 @@
     ],
     "parentLabel": "Bar",
     "description": "Off keeps the bar hidden until turned back on or shown over IPC"
+  },
+  {
+    "section": "islandNotchBlend",
+    "label": "Match notch color",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [
+      "bar",
+      "black",
+      "blend",
+      "blends",
+      "camera",
+      "color",
+      "colour",
+      "compact",
+      "fill",
+      "general",
+      "hue",
+      "island",
+      "macbook",
+      "match",
+      "notch",
+      "paints",
+      "panel",
+      "statusbar",
+      "taskbar",
+      "tint",
+      "topbar"
+    ],
+    "parentLabel": "Bar",
+    "description": "Paints the compact island black so it blends with the camera notch",
+    "conditionKey": "islandNotchWraps"
   },
   {
     "section": "barMaximizeDetection",
@@ -5864,13 +5924,17 @@
       "bar",
       "border",
       "corner",
+      "follow",
       "frame",
+      "match",
       "panel",
       "radius",
       "rounding",
       "statusbar",
+      "strength",
       "taskbar",
-      "topbar"
+      "topbar",
+      "window"
     ],
     "parentLabel": "Bar",
     "icon": "border_outer",
@@ -6258,6 +6322,32 @@
     "conditionKey": "islandEnabled"
   },
   {
+    "section": "frameRounding",
+    "label": "Override frame radius",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [
+      "appearance",
+      "bar",
+      "border",
+      "corner",
+      "follow",
+      "frame",
+      "match",
+      "override",
+      "panel",
+      "radius",
+      "rounding",
+      "statusbar",
+      "strength",
+      "taskbar",
+      "topbar",
+      "window"
+    ],
+    "parentLabel": "Bar",
+    "conditionKey": "frameEnabled"
+  },
+  {
     "section": "islandPalette",
     "label": "Palette",
     "tabIndex": 6,
@@ -6366,27 +6456,6 @@
     ],
     "parentLabel": "Bar",
     "conditionKey": "islandEnabled"
-  },
-  {
-    "section": "frameRounding",
-    "label": "Radius",
-    "tabIndex": 6,
-    "category": "Appearance",
-    "keywords": [
-      "appearance",
-      "bar",
-      "border",
-      "corner",
-      "frame",
-      "panel",
-      "radius",
-      "rounding",
-      "statusbar",
-      "taskbar",
-      "topbar"
-    ],
-    "parentLabel": "Bar",
-    "conditionKey": "frameEnabled"
   },
   {
     "section": "islandSatellites",
@@ -17872,7 +17941,7 @@
     "conditionKey": "matugenAvailable"
   },
   {
-    "section": "terminalOpacity",
+    "section": "terminalOpacityEnabled",
     "label": "Opacity",
     "tabIndex": 50,
     "category": "App theming",
@@ -17890,6 +17959,30 @@
       "transparency"
     ],
     "parentLabel": "Appearance"
+  },
+  {
+    "section": "terminalOpacityOverride",
+    "label": "Override",
+    "tabIndex": 50,
+    "category": "App theming",
+    "keywords": [
+      "alacritty",
+      "app",
+      "appearance",
+      "background",
+      "foot",
+      "ghostty",
+      "interface",
+      "kitty",
+      "opacity",
+      "override",
+      "style",
+      "terminal",
+      "theming",
+      "transparency"
+    ],
+    "parentLabel": "Appearance",
+    "description": "Opacity"
   },
   {
     "section": "applications",
@@ -23404,6 +23497,8 @@
       "hexagon",
       "icon",
       "icons",
+      "none",
+      "original",
       "plate",
       "rounded",
       "shape",

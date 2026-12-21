@@ -126,7 +126,7 @@ Item {
         if (root.joinsNormalBar)
             return Theme.barThickness(storedBarConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, dpr) + joinedBarSpacing;
         if (root.joinsBar)
-            return SettingsData.islandStripThickness(storedBarConfig);
+            return SettingsData.islandStripThickness(storedBarConfig, ShellLayout.islandNotchHeight(screen, dpr, storedBarConfig));
         if (root.usesConnectedSurfaceChrome)
             return Math.max(0, storedBarThickness);
         return Theme.barThickness(storedBarConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, dpr) + storedBarSpacing;

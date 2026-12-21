@@ -24,29 +24,29 @@ const unitCases = [
 ];
 
 for (const [fahrenheit, wind, temperatureUnit, windSpeedUnit] of unitCases) {
-    test(`v52 to v53 with useFahrenheit ${fahrenheit} and wind ${wind}`, () => {
-        const settings = { configVersion: 52 };
+    test(`v53 to v54 with useFahrenheit ${fahrenheit} and wind ${wind}`, () => {
+        const settings = { configVersion: 53 };
         if (fahrenheit !== undefined)
             settings.useFahrenheit = fahrenheit;
         if (wind !== undefined)
             settings.windSpeedUnit = wind;
-        const migrated = settingsStore.migrateToVersion(settings, 53);
+        const migrated = settingsStore.migrateToVersion(settings, 54);
 
-        assert.equal(migrated.configVersion, 53);
+        assert.equal(migrated.configVersion, 54);
         assert.equal(migrated.temperatureUnit, temperatureUnit);
         assert.equal(migrated.windSpeedUnit, windSpeedUnit);
     });
 }
 
-test("v52 to v53 keeps a temperatureUnit already present", () => {
-    const migrated = settingsStore.migrateToVersion({ configVersion: 52, useFahrenheit: true, temperatureUnit: "auto" }, 53);
+test("v53 to v54 keeps a temperatureUnit already present", () => {
+    const migrated = settingsStore.migrateToVersion({ configVersion: 53, useFahrenheit: true, temperatureUnit: "auto" }, 54);
 
     assert.equal(migrated.temperatureUnit, "auto");
 });
 
-test("v52 to v53 gives each date widget and clock the format it showed", () => {
+test("v53 to v54 gives each date widget and clock the format it showed", () => {
     const widget = (id, widgetType, config) => ({ id, widgetType, config });
-    const migrate = settings => settingsStore.migrateToVersion({ configVersion: 52, ...settings }, 53);
+    const migrate = settings => settingsStore.migrateToVersion({ configVersion: 53, ...settings }, 54);
     const config = (list, id) => list.find(inst => inst.id === id).config;
 
     const lock = [widget("date", "lockDate", { format: "short" }), widget("clock", "desktopClock", { showDate: true }), widget("plain", "desktopClock", {})];
