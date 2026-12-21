@@ -29,9 +29,9 @@ var resolveIncludeCmd = &cobra.Command{
 	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 		switch len(args) {
 		case 0:
-			return []string{"hyprland", "niri", "mangowc"}, cobra.ShellCompDirectiveNoFileComp
+			return []string{"hyprland", "niri", "mangowc", "umbriel"}, cobra.ShellCompDirectiveNoFileComp
 		case 1:
-			return []string{
+			names := []string{
 				"binds.lua",
 				"binds-user.lua",
 				"colors.lua",
@@ -53,7 +53,11 @@ var resolveIncludeCmd = &cobra.Command{
 				"outputs.conf",
 				"binds.conf",
 				"animations.conf",
-			}, cobra.ShellCompDirectiveNoFileComp
+			}
+			if strings.EqualFold(args[0], "umbriel") {
+				names = append(names, "layout.toml", "cursor.toml")
+			}
+			return names, cobra.ShellCompDirectiveNoFileComp
 		}
 		return nil, cobra.ShellCompDirectiveNoFileComp
 	},
@@ -125,6 +129,8 @@ func runResolveInclude(cmd *cobra.Command, args []string) {
 		result, err = checkNiriInclude(filename)
 	case "mangowc", "mango":
 		result, err = checkMangoWCInclude(filename)
+	case "umbriel":
+		result, err = checkUmbrielInclude(filename)
 	default:
 		log.Fatalf("Unknown compositor: %s", compositor)
 	}

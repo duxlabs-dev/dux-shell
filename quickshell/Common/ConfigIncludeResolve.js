@@ -31,35 +31,92 @@ function commentTokenFor(includeLine) {
 
 const commentPattern = "^[[:space:]]*(//|#|--)";
 
-// ok is 0 inside a TOML table other than [global] or [rule], where Mango reads no source.
-const tablePrefix = "FNR == 1 { ok = 1 } toml && /^[[:space:]]*\\[/ { ok = ($0 ~ /^[[:space:]]*\\[[[:space:]]*(global|rule)[[:space:]]*\\]/) } ";
+// ok is 0 inside a TOML table other than the allowed ones, so lines elsewhere are left alone.
+function tablePrefixFor(toml, tables) {
+    if (!toml)
+        return "FNR == 1 { ok = 1 } ";
+    const names = (tables || ["global", "rule"])
+        .map(name => name.split(".").map(part => `["']?${part}["']?`).join("[[:space:]]*[.][[:space:]]*"))
+        .join("|");
+    return `FNR == 1 { ok = 1 } toml && /^[[:space:]]*[[]/ { ok = ($0 ~ /^[[:space:]]*[[][[:space:]]*(${names})[[:space:]]*[]]/) } `;
+}
 
 function awkVars(token, pattern, toml) {
     return `-v c=${shQuote(token)} -v cm=${shQuote(commentPattern)} -v re=${shQuote(pattern)} -v toml=${toml ? 1 : 0}`;
 }
 
 // Writes through cat so a dotfiles symlink stays a link, and keeps a missing final newline missing;
-// the group fails when no line changed.
-function rewriteCommand(file, awkArgs, program, inputs) {
-    return `{ t=$(mktemp) && awk ${awkArgs} ${shQuote(tablePrefix + program)} ${inputs} > "$t" && if [ -n "$(tail -c 1 ${file})" ]; then printf '%s' "$(cat "$t")" > ${file}; else cat "$t" > ${file}; fi; s=$?; rm -f "$t"; [ "$s" -eq 0 ]; }`;
+// the group fails when no line changed. For Umbriel, validate the candidate when the original
+// config was valid (or missing) so a malformed rewrite never replaces a working config.
+function rewriteCommand(file, awkArgs, program, inputs, toml, tables, verifyToml) {
+    const verify = verifyToml
+        ? ` && { if command -v umbriel >/dev/null 2>&1; then if [ "\${DMS_CREATED_CONFIG:-0}" = 1 ] || [ ! -e ${file} ] || umbriel config validate -c ${file} >/dev/null 2>&1; then if ! umbriel config validate -c "$t" >/dev/null 2>&1; then rm -f "$t"; if [ "\${DMS_CREATED_CONFIG:-0}" = 1 ]; then rm -f ${file}; fi; exit 1; fi; fi; fi; }`
+        : "";
+    // Relative includes resolve against the file's directory, so a candidate that must
+    // validate against the config has to live beside it.
+    const tmpArg = verifyToml ? `"$(dirname -- ${file})/.dms-rewrite.XXXXXX"` : "";
+    return `{ t=$(mktemp ${tmpArg}) && awk ${awkArgs} ${shQuote(tablePrefixFor(toml, tables) + program)} ${inputs} > "$t"${verify} && if [ -n "$(tail -c 1 ${file})" ]; then printf '%s' "$(cat "$t")" > ${file}; else cat "$t" > ${file}; fi; s=$?; rm -f "$t"; [ "$s" -eq 0 ]; }`;
 }
 
-function disableCommand(file, token, pattern, toml) {
+function disableCommand(file, token, pattern, toml, tables, verifyToml) {
     const program = "ok && $0 !~ cm && $0 ~ re { $0 = c \" \" $0; n++ } { print } END { exit (n == 0) }";
-    return rewriteCommand(file, awkVars(token, pattern, toml), program, file);
+    return rewriteCommand(file, awkVars(token, pattern, toml), program, file, toml, tables, verifyToml);
 }
 
 // Only the last commented copy comes back, so an older note of the same line stays a comment.
-function enableCommand(file, token, pattern, toml) {
+function enableCommand(file, token, pattern, toml, tables, verifyToml) {
     const program = "NR == FNR { r = substr($0, length(c) + 2); if (ok && index($0, c \" \") == 1 && r !~ cm && r ~ re) last = FNR; next } FNR == last { $0 = substr($0, length(c) + 2); n++ } { print } END { exit (n == 0) }";
-    return rewriteCommand(file, awkVars(token, pattern, toml), program, file + " " + file);
+    return rewriteCommand(file, awkVars(token, pattern, toml), program, file + " " + file, toml, tables, verifyToml);
 }
 
 // Mango cannot comment out one element of a one-line array, so arrays holding one are split a line per element first.
 // An element with a comma in it would split wrong, so that array stays as it is.
-function splitArrayCommand(file, pattern) {
-    const program = "ok && $0 !~ cm && $0 ~ re && match($0, /^[[:space:]]*source[[:space:]]*=[[:space:]]*\\[/) { head = substr($0, 1, RLENGTH); body = substr($0, RLENGTH + 1); if (body ~ /^[[:space:]]*((\"[^\",]*\"|'[^',]*')[[:space:]]*,[[:space:]]*)*((\"[^\",]*\"|'[^',]*')[[:space:]]*)?\\][[:space:]]*$/) { ind = head; sub(/[^[:space:]].*/, \"\", ind); sub(/[[:space:]]*\\][[:space:]]*$/, \"\", body); print head; k = split(body, parts, \",\"); for (i = 1; i <= k; i++) { e = parts[i]; gsub(/^[[:space:]]+|[[:space:]]+$/, \"\", e); if (e != \"\") print ind \"    \" e \",\" } print ind \"]\"; n++; next } } { print } END { exit (n == 0) }";
-    return rewriteCommand(file, awkVars("#", pattern, true), program, file);
+function splitArrayCommand(file, pattern, tables, key, verifyToml) {
+    const escapedKey = String(key || "source").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const keyPattern = key === "files"
+        ? `((include[[:space:]]*[.][[:space:]]*)?(optional[[:space:]]*[.][[:space:]]*)?)?${escapedKey}`
+        : escapedKey;
+    const program = String.raw`function scan_close(s, from,    i, ch, q, esc) {
+    q = ""; esc = 0
+    for (i = from; i <= length(s); i++) {
+        ch = substr(s, i, 1)
+        if (q != "") {
+            if (q == "\"" && ch == "\\" && !esc) { esc = 1; continue }
+            if (ch == q && !esc) q = ""
+            esc = 0
+            continue
+        }
+        if (ch == "\"" || ch == "'") { q = ch; continue }
+        if (ch == "#") return 0
+        if (ch == "]") return i
+    }
+    return 0
+}
+ok && $0 !~ cm && $0 ~ re && match($0, /^[[:space:]]*${keyPattern}[[:space:]]*=[[:space:]]*\[/) {
+    openPos = index($0, "[")
+    closePos = scan_close($0, openPos + 1)
+    if (closePos > 0) {
+        body = substr($0, openPos + 1, closePos - openPos - 1)
+        if (body ~ /^[[:space:]]*((("[^",]*"|'[^',]*')[[:space:]]*,[[:space:]]*)*("[^",]*"|'[^',]*')[[:space:]]*,?)?[[:space:]]*$/) {
+            head = substr($0, 1, openPos)
+            ind = head
+            sub(/[^[:space:]].*/, "", ind)
+            print head
+            k = split(body, parts, ",")
+            for (i = 1; i <= k; i++) {
+                e = parts[i]
+                gsub(/^[[:space:]]+|[[:space:]]+$/, "", e)
+                if (e != "") print ind "    " e ","
+            }
+            print ind "]" substr($0, closePos + 1)
+            n++
+            next
+        }
+    }
+}
+{ print }
+END { exit (n == 0) }`;
+    return rewriteCommand(file, awkVars("#", pattern, true), program, file, true, tables, verifyToml);
 }
 
 function activeLinesCommand(file) {
@@ -93,8 +150,21 @@ function buildRepairScript(options) {
         commands.push(`mkdir -p ${shQuote(dir)}`);
     if (fragments.length > 0)
         commands.push("touch " + fragments.map(shQuote).join(" "));
+    if (includes.some(include => include.resolveCompositor)) {
+        const file = shQuote(configFile);
+        commands.push(`mkdir -p ${shQuote(dirname(configFile))}`);
+        commands.push(`DMS_CREATED_CONFIG=0; if [ ! -e ${file} ]; then : > ${file}; DMS_CREATED_CONFIG=1; fi`);
+    }
 
     for (const include of includes) {
+        if (include.resolveCompositor) {
+            const resolved = `${shQuote(options.dmsBin || "dms")} config resolve-include ${shQuote(include.resolveCompositor)} ${shQuote(include.resolveFragment)} 2>/dev/null | grep -Fq '"included":true'`;
+            const file = shQuote(configFile);
+            const enable = enableCommand(file, include.commentToken || "#", include.linePattern, true, include.tables, true);
+            const add = umbrielAddIncludeCommand(file, include.fragmentPath);
+            commands.push(`if ! { ${resolved}; }; then if ${enable}; then :; else ${add}; fi; fi`);
+            continue;
+        }
         if (!(include.grepPattern || include.tomlFragment) || !include.includeLine)
             continue;
         const sectionHeader = options.sectionHeader || sectionHeaderFor(include.includeLine);
@@ -113,19 +183,22 @@ function buildRepairScript(options) {
 const compositorDirs = {
     niri: "niri",
     hyprland: "hypr",
-    mango: "mango"
+    mango: "mango",
+    umbriel: "umbriel"
 };
 
 const configNames = {
     niri: "config.kdl",
     hyprland: "hyprland.lua",
-    mango: "config.conf"
+    mango: "config.conf",
+    umbriel: "config.toml"
 };
 
 const fragmentExtensions = {
     niri: "kdl",
     hyprland: "lua",
-    mango: "conf"
+    mango: "conf",
+    umbriel: "toml"
 };
 
 // linePattern is the awk regex for a line that holds only the include, used to comment it out and back in;
@@ -157,6 +230,248 @@ const tomlInclude = fragment => ({
             linePattern: `^[[:space:]]*(source[[:space:]]*=[[:space:]]*)?["']([^"']*/)?dms/${fragment.replace(".", "[.]")}["'][[:space:]]*,?[[:space:]]*(#.*)?$`
         });
 
+// Umbriel arrays live in [include.optional], so the main config keeps precedence and a missing fragment is harmless.
+const umbrielFileKey = "((include[[:space:]]*[.][[:space:]]*)?(optional[[:space:]]*[.][[:space:]]*)?)?";
+const umbrielInclude = name => {
+            const escaped = name.replace(/[.]/g, "[.]");
+            return {
+                resolveCompositor: "umbriel",
+                resolveFragment: name + ".toml",
+                fragmentPath: `dms/${name}.toml`,
+                commentToken: "#",
+                elementPattern: `["']([^"']*/)?dms/${escaped}[.]toml["']`,
+                linePattern: `^[[:space:]]*(["']([^"']*/)?dms/${escaped}[.]toml["'][[:space:]]*,?|${umbrielFileKey}files[[:space:]]*=[[:space:]]*[[][[:space:]]*["']([^"']*/)?dms/${escaped}[.]toml["'][[:space:]]*,?[[:space:]]*[]])[[:space:]]*(#.*)?$`,
+                tables: ["include", "include.optional"],
+                tomlArrayKey: "files"
+            };
+        };
+
+function umbrielAddIncludeCommand(file, fragmentPath) {
+    const element = `"${fragmentPath}"`;
+    const program = String.raw`function trim(s) {
+    sub(/^[[:space:]]+/, "", s)
+    sub(/[[:space:]]+$/, "", s)
+    return s
+}
+function norm_ident(s) {
+    gsub(/[[:space:]]+/, "", s)
+    gsub(/["']/, "", s)
+    return s
+}
+function is_header(s) {
+    return s ~ /^[[:space:]]*\[\[[^]]+\]\][[:space:]]*(#.*)?$/ || s ~ /^[[:space:]]*\[[^]]+\][[:space:]]*(#.*)?$/
+}
+function header_name(s,    h) {
+    h = s
+    sub(/^[[:space:]]*\[+/, "", h)
+    sub(/\].*$/, "", h)
+    return norm_ident(h)
+}
+function add_comma(s,    i, ch, q, esc, hash, p) {
+    q = ""; esc = 0; hash = 0
+    for (i = 1; i <= length(s); i++) {
+        ch = substr(s, i, 1)
+        if (q != "") {
+            if (q == "\"" && ch == "\\" && !esc) { esc = 1; continue }
+            if (ch == q && !esc) q = ""
+            esc = 0
+            continue
+        }
+        if (ch == "\"" || ch == "'") { q = ch; continue }
+        if (ch == "#") { hash = i; break }
+    }
+    p = hash ? hash - 1 : length(s)
+    while (p > 0 && substr(s, p, 1) ~ /[[:space:]]/) p--
+    if (p == 0) return s
+    if (substr(s, p, 1) == ",") return s
+    return substr(s, 1, p) "," substr(s, p + 1)
+}
+function scan_close(s, from,    i, ch, q, esc) {
+    q = ""; esc = 0
+    for (i = from; i <= length(s); i++) {
+        ch = substr(s, i, 1)
+        if (q != "") {
+            if (q == "\"" && ch == "\\" && !esc) { esc = 1; continue }
+            if (ch == q && !esc) q = ""
+            esc = 0
+            continue
+        }
+        if (ch == "\"" || ch == "'") { q = ch; continue }
+        if (ch == "#") return 0
+        if (ch == "]") return i
+    }
+    return 0
+}
+{ lines[++n] = $0 }
+END {
+    target = "include.optional"
+    start = 0
+    fstart = 0
+    ambiguous = 0
+    cur = ""
+    for (i = 1; i <= n; i++) {
+        line = lines[i]
+        if (is_header(line)) {
+            if (line ~ /^[[:space:]]*\[\[/)
+                cur = "#other"
+            else {
+                cur = header_name(line)
+                if (cur == target && start == 0)
+                    start = i
+            }
+            continue
+        }
+        if (cur == "" || cur == "include.optional" || cur == "include") {
+            eq = index(line, "=")
+            if (eq > 0) {
+                key = norm_ident(substr(line, 1, eq - 1))
+                val = substr(line, eq + 1)
+                if (cur == "" && (key == "include" || key == "include.optional")) {
+                    ambiguous = 1
+                } else if (cur == "" && key == "include.files") {
+                    continue
+                } else if ((cur == "include.optional" && key == "files") || (cur == "include" && key == "optional.files") || (cur == "" && key == "include.optional.files")) {
+                    if (val ~ /^[[:space:]]*\[/) {
+                        if (fstart > 0 && fstart != i)
+                            ambiguous = 1
+                        else
+                            fstart = i
+                    } else {
+                        ambiguous = 1
+                    }
+                } else if (cur == "include" && (key == "optional" || key ~ /^optional[.]/)) {
+                    ambiguous = 1
+                }
+            }
+        }
+    }
+    m = 0
+    if (ambiguous) {
+        exit 2
+    }
+    if (start == 0 && fstart == 0) {
+        for (i = 1; i <= n; i++)
+            out[++m] = lines[i]
+        if (n > 0 && lines[n] != "")
+            out[++m] = ""
+        out[++m] = "# DMS Include Configs"
+        out[++m] = "[include.optional]"
+        out[++m] = "files = [" elem "]"
+    } else if (fstart == 0) {
+        for (i = 1; i <= n; i++) {
+            out[++m] = lines[i]
+            if (i == start)
+                out[++m] = "files = [" elem "]"
+        }
+    } else {
+        limit = n + 1
+        for (i = fstart + 1; i <= n; i++) {
+            if (is_header(lines[i])) {
+                limit = i
+                break
+            }
+        }
+        fline = lines[fstart]
+        openPos = index(fline, "[")
+        closePos = scan_close(fline, openPos + 1)
+        single = closePos > 0
+        closeLine = 0
+        multiClosePos = 0
+        if (!single) {
+            for (i = fstart + 1; i < limit; i++) {
+                p = scan_close(lines[i], 1)
+                if (p > 0) {
+                    closeLine = i
+                    multiClosePos = p
+                    break
+                }
+            }
+            if (closeLine == 0)
+                exit 2
+        }
+        for (i = 1; i <= n; i++) {
+            if (i == fstart) {
+                if (single) {
+                    inner = substr(fline, openPos + 1, closePos - openPos - 1)
+                    inner = trim(inner)
+                    if (inner == "") {
+                        out[++m] = substr(fline, 1, openPos) elem substr(fline, closePos)
+                    } else {
+                        prefix = substr(fline, 1, closePos - 1)
+                        sub(/[[:space:]]+$/, "", prefix)
+                        if (substr(prefix, length(prefix), 1) == ",")
+                            out[++m] = prefix " " elem substr(fline, closePos)
+                        else
+                            out[++m] = prefix ", " elem substr(fline, closePos)
+                    }
+                } else {
+                    out[++m] = fline
+                }
+                continue
+            }
+            if (closeLine && i == closeLine) {
+                cl = lines[i]
+                before = substr(cl, 1, multiClosePos - 1)
+                after = substr(cl, multiClosePos)
+                if (before ~ /[^[:space:]]/) {
+                    for (k = m; k >= 1; k--) {
+                        last = out[k]
+                        if (last ~ /^[[:space:]]*(#.*)?$/)
+                            continue
+                        if (last ~ /^[[:space:]]*((include[[:space:]]*[.][[:space:]]*)?(optional[[:space:]]*[.][[:space:]]*)?)?files[[:space:]]*=[[:space:]]*[[]/)
+                            break
+                        out[k] = add_comma(last)
+                        break
+                    }
+                    btrim = before
+                    sub(/[[:space:]]+$/, "", btrim)
+                    btrim = add_comma(btrim)
+                    ind = before
+                    match(ind, /^[[:space:]]*/)
+                    ind = substr(ind, RSTART, RLENGTH)
+                    if (ind == "") {
+                        match(fline, /^[[:space:]]*/)
+                        ind = substr(fline, RSTART, RLENGTH) "    "
+                    }
+                    base = fline
+                    match(base, /^[[:space:]]*/)
+                    base = substr(base, RSTART, RLENGTH)
+                    out[++m] = btrim
+                    out[++m] = ind elem ","
+                    out[++m] = base after
+                } else {
+                    for (k = m; k >= 1; k--) {
+                        last = out[k]
+                        if (last ~ /^[[:space:]]*(#.*)?$/)
+                            continue
+                        if (last ~ /^[[:space:]]*((include[[:space:]]*[.][[:space:]]*)?(optional[[:space:]]*[.][[:space:]]*)?)?files[[:space:]]*=[[:space:]]*[[]/)
+                            break
+                        ind = last
+                        match(ind, /^[[:space:]]*/)
+                        ind = substr(ind, RSTART, RLENGTH)
+                        out[k] = add_comma(last)
+                        break
+                    }
+                    if (ind == "") {
+                        ind = fline
+                        match(ind, /^[[:space:]]*/)
+                        ind = substr(ind, RSTART, RLENGTH) "    "
+                    }
+                    out[++m] = ind elem ","
+                    out[++m] = cl
+                }
+                continue
+            }
+            out[++m] = lines[i]
+        }
+    }
+    for (i = 1; i <= m; i++)
+        print out[i]
+}`;
+    const awkArgs = `-v elem=${shQuote(element)}`;
+    return rewriteCommand(file, awkArgs, program, file, false, null, true);
+}
+
 const includeTable = {
     outputs: {
         niri: [kdlInclude("outputs")],
@@ -166,7 +481,8 @@ const includeTable = {
     layout: {
         niri: [kdlInclude("layout")],
         hyprland: [luaInclude("layout")],
-        mango: [confInclude("layout")]
+        mango: [confInclude("layout")],
+        umbriel: [umbrielInclude("layout")]
     },
     input: {
         niri: [kdlInclude("input")],
@@ -181,7 +497,8 @@ const includeTable = {
     cursor: {
         niri: [kdlInclude("cursor")],
         hyprland: [luaInclude("cursor")],
-        mango: [confInclude("cursor")]
+        mango: [confInclude("cursor")],
+        umbriel: [umbrielInclude("cursor")]
     },
     animations: {
         niri: [kdlInclude("animations")],
@@ -211,7 +528,7 @@ function includeSpec(kind, compositor, configName) {
     return {
         configName: name,
         fragmentNames: fragmentNames,
-        includes: name.endsWith(".toml") ? fragmentNames.map(tomlInclude) : includes
+        includes: compositor === "mango" && name.endsWith(".toml") ? fragmentNames.map(tomlInclude) : includes
     };
 }
 
@@ -247,8 +564,12 @@ function disableScriptFor(kind, compositor, configDir, backupFile, configName) {
     const file = shQuote(paths.configFile);
     const pattern = paths.includes.map(include => "(" + include.linePattern + ")").join("|");
     const elements = paths.includes.filter(include => include.elementPattern).map(include => "(" + include.elementPattern + ")").join("|");
-    const split = elements ? splitArrayCommand(file, elements) + "; " : "";
-    const disable = split + disableCommand(file, commentTokenFor(paths.includes[0].includeLine), pattern, elements !== "");
+    const tables = paths.includes[0].tables;
+    const key = paths.includes[0].tomlArrayKey || "source";
+    const verifyToml = paths.includes.some(include => include.resolveCompositor);
+    const split = elements ? splitArrayCommand(file, elements, tables, key, verifyToml) + "; " : "";
+    const token = paths.includes[0].commentToken || commentTokenFor(paths.includes[0].includeLine);
+    const disable = split + disableCommand(file, token, pattern, elements !== "", tables, verifyToml);
     if (!backupFile)
         return disable;
     return `cp ${file} ${shQuote(backupFile)} 2>/dev/null || true; ${disable}`;
@@ -260,9 +581,11 @@ function optedOutScriptFor(kind, compositor, configDir, configName) {
     if (!paths)
         return "false";
     const pattern = paths.includes.map(include => "(" + include.linePattern + ")").join("|");
-    const toml = paths.includes.some(include => include.tomlFragment);
-    const program = tablePrefix + "{ r = substr($0, length(c) + 2) } ok && index($0, c \" \") == 1 && r !~ cm && r ~ re { found = 1 } END { exit !found }";
-    return `awk ${awkVars(commentTokenFor(paths.includes[0].includeLine), pattern, toml)} ${shQuote(program)} ${shQuote(paths.configFile)}`;
+    const tables = paths.includes[0].tables;
+    const toml = paths.includes.some(include => include.tomlFragment || include.resolveCompositor);
+    const token = paths.includes[0].commentToken || commentTokenFor(paths.includes[0].includeLine);
+    const program = tablePrefixFor(toml, tables) + "{ r = substr($0, length(c) + 2) } ok && index($0, c \" \") == 1 && r !~ cm && r ~ re { found = 1 } END { exit !found }";
+    return `awk ${awkVars(token, pattern, toml)} ${shQuote(program)} ${shQuote(paths.configFile)}`;
 }
 
 function resolveIncludeArgs(kind, compositor) {

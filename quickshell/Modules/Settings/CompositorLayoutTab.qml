@@ -19,7 +19,15 @@ Item {
     ConfigInclude {
         id: layoutInclude
         includeKind: "layout"
-        onFixed: SettingsData.updateCompositorLayout()
+        onFixed: {
+            SettingsData.updateCompositorLayout();
+            UmbrielService.refreshShadowState();
+        }
+    }
+
+    onVisibleChanged: {
+        if (visible && CompositorService.isUmbriel)
+            layoutInclude.check();
     }
 
     function checkXrayConflicts() {
@@ -183,6 +191,87 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                     description: I18n.tr("Blur against the wallpaper even with xray off")
                     checked: NiriService.layoutBarXrayEnabled
                     onToggled: checked => NiriService.setLayoutBarXray(checked)
+                }
+            }
+        }
+
+        SettingsDeferred {
+            when: CompositorService.isUmbriel
+
+            SettingsCard {
+                width: parent.width
+                tags: ["umbriel", "layout", "gaps", "radius", "window", "border"]
+                title: I18n.tr("Layout overrides")
+                settingKey: "umbrielLayout"
+                iconName: "layers"
+
+                SettingsNoteRow {
+                    visible: UmbrielService.layoutShadowed.length > 0
+                    noteIconName: "warning"
+                    text: I18n.tr("Your config.toml overrides DMS layout settings: %1", "warning listing keys from Umbriel's config.toml that override DMS-generated settings").arg(UmbrielService.layoutShadowed.join(", "))
+                }
+
+                SettingsButtonGroupRow {
+                    tags: ["umbriel", "gaps", "override", "unmanaged"]
+                    settingKey: "umbrielLayoutGapsMode"
+                    resetKeys: ["umbrielLayoutGapsOverride"]
+                    text: I18n.tr("Gaps", "noun, window gaps mode in compositor layout settings")
+                    description: I18n.tr("Auto follows bar spacing, Off keeps your %1 config", "gaps mode description, %1 is the compositor name").arg("Umbriel")
+                    model: [I18n.tr("Auto"), I18n.tr("Custom"), I18n.tr("Off")]
+                    currentIndex: {
+                        if (SettingsData.umbrielLayoutGapsOverride === -2)
+                            return 2;
+                        return SettingsData.umbrielLayoutGapsOverride >= 0 ? 1 : 0;
+                    }
+                    onSelectionChanged: (index, selected) => {
+                        if (!selected)
+                            return;
+                        switch (index) {
+                        case 1:
+                            SettingsData.set("umbrielLayoutGapsOverride", Math.max(4, (SettingsData.getPrimaryBarConfig()?.spacing ?? 4)));
+                            return;
+                        case 2:
+                            SettingsData.set("umbrielLayoutGapsOverride", -2);
+                            return;
+                        default:
+                            SettingsData.set("umbrielLayoutGapsOverride", -1);
+                        }
+                    }
+                }
+
+                SettingsSliderRow {
+                    tags: ["umbriel", "gaps", "override"]
+                    settingKey: "umbrielLayoutGapsOverride"
+                    resetKeys: []
+                    text: I18n.tr("Window gaps")
+                    visible: SettingsData.umbrielLayoutGapsOverride >= 0
+                    value: Math.max(0, SettingsData.umbrielLayoutGapsOverride)
+                    minimum: 0
+                    maximum: 50
+                    unit: "px"
+                    onSliderValueChanged: newValue => SettingsData.set("umbrielLayoutGapsOverride", newValue)
+                }
+
+                SettingsControlledBy {
+                    target: "surfaces"
+                    parentModal: root.parentModal
+                    section: "windowRadius"
+                    settingLabel: I18n.tr("Window radius")
+                    reason: Math.round(Theme.windowRadius) + "px"
+                }
+
+                SettingsToggleSliderRow {
+                    tags: ["umbriel", "border", "override", "focus-ring"]
+                    settingKey: "umbrielLayoutBorderSizeEnabled"
+                    text: I18n.tr("Override border size")
+                    sliderText: I18n.tr("Size")
+                    checked: SettingsData.umbrielLayoutBorderSize >= 0
+                    value: Math.max(0, SettingsData.umbrielLayoutBorderSize)
+                    minimum: 0
+                    maximum: 10
+                    unit: "px"
+                    onToggled: checked => SettingsData.set("umbrielLayoutBorderSize", checked ? 2 : -1)
+                    onSliderValueChanged: newValue => SettingsData.set("umbrielLayoutBorderSize", newValue)
                 }
             }
         }

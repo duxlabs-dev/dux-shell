@@ -829,7 +829,7 @@ Singleton {
                     "text": I18n.tr("Managed files", "settings page name, compositor config files dms writes"),
                     "icon": "description",
                     "tabIndex": 74,
-                    "hyprlandNiriOnly": true,
+                    "includesCapable": true,
                     "hint": I18n.tr("Config files DMS writes, stop managing", "settings sidebar hint for the managed compositor files page")
                 },
                 {
@@ -1009,6 +1009,8 @@ Singleton {
         if (entry.soundsOnly && MultimediaService.unavailable)
             return false;
         if (entry.hyprlandNiriOnly && !CompositorService.isNiri && !CompositorService.isHyprland && !CompositorService.isMango)
+            return false;
+        if (entry.includesCapable && !CompositorService.supportsLayoutConfig)
             return false;
         if (entry.animationsCapable && !CompositorService.supportsAnimationsConfig)
             return false;

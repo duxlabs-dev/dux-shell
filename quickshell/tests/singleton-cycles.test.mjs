@@ -11,6 +11,7 @@ const KNOWN_CYCLES = [
     ["CompositorService", "HyprlandService"],
     ["CompositorService", "MangoService"],
     ["CompositorService", "NiriService"],
+    ["CompositorService", "UmbrielService"],
     ["CompositorService", "NiriService", "Theme"]
 ].map(members => members.join(","));
 

@@ -33,6 +33,13 @@ Column {
         }
     }
 
+    SettingsNoteRow {
+        width: parent?.width ?? 0
+        visible: CompositorService.isUmbriel && UmbrielService.layoutShadowed.length > 0
+        noteIconName: "warning"
+        text: I18n.tr("Your config.toml overrides DMS layout settings: %1", "warning listing keys from Umbriel's config.toml that override DMS-generated settings").arg(UmbrielService.layoutShadowed.join(", "))
+    }
+
     function openSurfaceBorderColorPicker() {
         PopoutService.colorPickerModal.selectedColor = SettingsData.blurBorderCustomColor ?? "#ffffff";
         PopoutService.colorPickerModal.pickerTitle = I18n.tr("Surface Border Color");
