@@ -733,7 +733,8 @@ Item {
                             return;
 
                         root.pam.retryFprintOnActivity();
-                        root.pam.tryActivityAuth();
+                        if (event.key !== Qt.Key_Escape)
+                            root.pam.tryActivityAuth();
 
                         if (root.unlocking) {
                             event.accepted = true;

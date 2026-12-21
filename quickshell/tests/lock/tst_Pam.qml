@@ -43,10 +43,18 @@ TestCase {
         return pam;
     }
 
+    // externally managed PAM suppresses the fingerprint context, so it cannot use lockedPam()
+    function lockedPamForFace() {
+        const pam = createTemporaryObject(factory, tests);
+        verify(pam !== null);
+        pam.lockSecured = true;
+        return pam;
+    }
+
     function test_activityAuthStartsOnReturnActivity() {
         MockFiles.texts = {"/etc/pam.d/login": "auth sufficient /x/libbiopass_pam.so\n"};
         SettingsData.lockPamExternallyManaged = true;
-        const pam = lockedPam();
+        const pam = lockedPamForFace();
         tryCompare(pam, "faceAuthDetected", true);
         pam.lockSecuredAt = Date.now() - 60000;
         pam.tryActivityAuth();
@@ -57,27 +65,41 @@ TestCase {
     }
 
     function test_activityAuthBlockedWithoutFaceModule() {
+        MockFiles.missing = ["/etc/pam.d/dankshell-face"];
         SettingsData.lockPamExternallyManaged = true;
-        const pam = lockedPam();
+        const pam = lockedPamForFace();
         verify(!pam.faceAuthDetected);
+        verify(!pam.faceServiceAvailable);
         pam.lockSecuredAt = Date.now() - 60000;
         pam.tryActivityAuth();
         compare(pam.passwd.starts, 0);
+        compare(pam.face.starts, 0);
     }
 
     function test_activityAuthBlockedRightAfterLock() {
         MockFiles.texts = {"/etc/pam.d/login": "auth sufficient /x/libbiopass_pam.so\n"};
         SettingsData.lockPamExternallyManaged = true;
-        const pam = lockedPam();
+        const pam = lockedPamForFace();
         tryCompare(pam, "faceAuthDetected", true);
         pam.tryActivityAuth();
         compare(pam.passwd.starts, 0);
     }
 
+    function test_faceAuthDetectedInsideIncludedStack() {
+        MockFiles.texts = {
+            "/etc/pam.d/login": "auth substack system-auth\n",
+            "/etc/pam.d/system-auth": "auth sufficient /x/libbiopass_pam.so\n",
+        };
+        SettingsData.lockPamExternallyManaged = true;
+        const pam = lockedPamForFace();
+        tryCompare(pam, "faceAuthDetected", true);
+        verify(!pam.faceServiceAvailable);
+    }
+
     function test_activityAuthStartsFaceContextWhenDedicatedServicePresent() {
         // no face module in the primary stack, but /etc/pam.d/dankshell-face exists (not in the missing list)
         SettingsData.lockPamExternallyManaged = true;
-        const pam = lockedPam();
+        const pam = lockedPamForFace();
         verify(!pam.faceAuthDetected);
         verify(pam.faceServiceAvailable);
         pam.lockSecuredAt = Date.now() - 60000;

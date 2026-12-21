@@ -21,7 +21,7 @@ FocusScope {
     signal unlockRequested
 
     HoverHandler {
-        enabled: root.pam.awaitingActivityRetry || root.pam.faceAuthDetected
+        enabled: root.pam.awaitingActivityRetry || root.pam.faceAuthDetected || root.pam.faceServiceAvailable
         onPointChanged: {
             root.pam.retryFprintOnActivity();
             root.pam.tryActivityAuth();
@@ -39,7 +39,8 @@ FocusScope {
 
     Keys.onPressed: event => {
         root.pam.retryFprintOnActivity();
-        root.pam.tryActivityAuth();
+        if (event.key !== Qt.Key_Escape)
+            root.pam.tryActivityAuth();
         if (videoScreensaver.active && videoScreensaver.inputEnabled) {
             videoScreensaver.dismiss();
             event.accepted = true;

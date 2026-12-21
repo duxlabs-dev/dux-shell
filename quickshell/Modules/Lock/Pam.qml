@@ -132,20 +132,44 @@ Scope {
     readonly property bool u2fSuppressedByPrimaryPam: !AdminPolicy.disableCustomLockPam && (SettingsData.lockPamExternallyManaged || (customPamActive && SettingsData.lockPamInlineU2f))
     readonly property bool customU2fPamActive: SettingsData.lockU2fPamPath !== "" && customU2fPamWatcher.loaded
     // mirrors the passwd context config resolution further down
+    readonly property string primaryPamDir: {
+        if (AdminPolicy.disableCustomLockPam || SettingsData.lockPamExternallyManaged)
+            return "/etc/pam.d";
+        if (root.customPamActive) {
+            const idx = SettingsData.lockPamPath.lastIndexOf("/");
+            return idx > 0 ? SettingsData.lockPamPath.slice(0, idx) : "/";
+        }
+        if (dankshellConfigWatcher.loaded)
+            return "/etc/pam.d";
+        if (userPamWatcher.loaded)
+            return root.userPamDir;
+        return Quickshell.shellDir + "/assets/pam";
+    }
     readonly property string primaryPamText: {
         if (AdminPolicy.disableCustomLockPam)
-            return dankshellConfigWatcher.loaded ? dankshellConfigWatcher.text : loginPamWatcher.text;
+            return dankshellConfigWatcher.loaded ? dankshellConfigWatcher.text() : (loginPamWatcher.loaded ? loginPamWatcher.text() : "");
         if (root.customPamActive)
-            return customPamWatcher.text;
+            return customPamWatcher.loaded ? customPamWatcher.text() : "";
         if (SettingsData.lockPamExternallyManaged)
-            return loginPamWatcher.text;
+            return loginPamWatcher.loaded ? loginPamWatcher.text() : "";
         if (dankshellConfigWatcher.loaded)
-            return dankshellConfigWatcher.text;
+            return dankshellConfigWatcher.text();
         if (userPamWatcher.loaded)
-            return userPamWatcher.text;
+            return userPamWatcher.text();
         return "";
     }
-    readonly property bool faceAuthDetected: ["pam_howdy", "pam_sentinel", "pam_face", "pam_gaze", "libbiopass_pam"].some(moduleName => PamStack.moduleEnabled(root.primaryPamText, moduleName))
+    readonly property bool faceAuthDetected: {
+        const includedPamStacks = [
+            ["system-auth", systemAuthPamWatcher.loaded ? systemAuthPamWatcher.text() : ""],
+            ["common-auth", commonAuthPamWatcher.loaded ? commonAuthPamWatcher.text() : ""],
+            ["password-auth", passwordAuthPamWatcher.loaded ? passwordAuthPamWatcher.text() : ""],
+            ["system-login", systemLoginPamWatcher.loaded ? systemLoginPamWatcher.text() : ""],
+            ["system-local-login", systemLocalLoginPamWatcher.loaded ? systemLocalLoginPamWatcher.text() : ""],
+            ["common-auth-pc", commonAuthPcPamWatcher.loaded ? commonAuthPcPamWatcher.text() : ""],
+            ["login", loginPamWatcher.loaded ? loginPamWatcher.text() : ""],
+        ];
+        return ["pam_howdy", "pam_sentinel", "pam_face", "pam_gaze", "libbiopass_pam"].some(moduleName => PamStack.stackHasModule(root.primaryPamText, includedPamStacks, moduleName));
+    }
     // dedicated face service only runs when the provider is not already in the primary stack (would scan twice)
     readonly property bool faceServiceAvailable: dankshellFaceWatcher.loaded && !root.faceAuthDetected
 
@@ -199,7 +223,49 @@ Scope {
     FileView {
         id: loginPamWatcher
 
-        path: "/etc/pam.d/login"
+        path: root.primaryPamDir ? root.primaryPamDir + "/login" : ""
+        printErrors: false
+    }
+
+    FileView {
+        id: systemAuthPamWatcher
+
+        path: root.primaryPamDir ? root.primaryPamDir + "/system-auth" : ""
+        printErrors: false
+    }
+
+    FileView {
+        id: commonAuthPamWatcher
+
+        path: root.primaryPamDir ? root.primaryPamDir + "/common-auth" : ""
+        printErrors: false
+    }
+
+    FileView {
+        id: passwordAuthPamWatcher
+
+        path: root.primaryPamDir ? root.primaryPamDir + "/password-auth" : ""
+        printErrors: false
+    }
+
+    FileView {
+        id: systemLoginPamWatcher
+
+        path: root.primaryPamDir ? root.primaryPamDir + "/system-login" : ""
+        printErrors: false
+    }
+
+    FileView {
+        id: systemLocalLoginPamWatcher
+
+        path: root.primaryPamDir ? root.primaryPamDir + "/system-local-login" : ""
+        printErrors: false
+    }
+
+    FileView {
+        id: commonAuthPcPamWatcher
+
+        path: root.primaryPamDir ? root.primaryPamDir + "/common-auth-pc" : ""
         printErrors: false
     }
 
@@ -784,6 +850,7 @@ Scope {
         // FileView cannot watch a path that does not exist yet; re-read so a
         // dedicated service created after startup is used on the next lock.
         u2fConfigWatcher.reload();
+        dankshellFaceWatcher.reload();
         fprint.checkAvail();
         u2f.checkAvail();
     }
