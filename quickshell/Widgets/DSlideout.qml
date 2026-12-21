@@ -195,8 +195,14 @@ PanelWindow {
     onAlignedWidthChanged: widthSpring.retarget(alignedWidth)
     readonly property real alignedHeight: Theme.px(modelData ? modelData.height : 800, dpr)
     readonly property real alignedEdgeGap: frameOwnsConnectedChrome ? 0 : Theme.px(edgeGap, dpr)
-    readonly property real slideHideDistance: slideContainer.width + alignedEdgeGap
+    readonly property real frameDockInset: frameOwnsConnectedChrome ? Math.max(0, Math.round(Theme.px(SettingsData.dockReservationForEdge(modelData, slideEdge), dpr))) : 0
+    readonly property real slideHideDistance: slideContainer.width + alignedEdgeGap + frameDockInset
     readonly property real slideoutSlideSnapX: Theme.snap(slideContainer.slideOffset, dpr)
+
+    onSlideHideDistanceChanged: {
+        if (!isVisible && !slideSpring.running)
+            slideSpring.snapTo(slideFromLeft ? -slideHideDistance : slideHideDistance);
+    }
 
     onIsVisibleChanged: {
         slideSpring.retarget(isVisible ? 0 : (slideFromLeft ? -slideHideDistance : slideHideDistance));
