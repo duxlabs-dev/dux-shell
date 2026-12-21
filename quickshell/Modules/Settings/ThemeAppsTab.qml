@@ -141,16 +141,32 @@ Item {
                     onToggled: checked => SettingsData.set("terminalsAlwaysDark", checked)
                 }
 
-                SettingsSliderRow {
+                SettingsToggleRow {
                     tab: "theme"
                     tags: ["terminal", "opacity", "transparency", "background", "kitty", "foot", "ghostty", "alacritty"]
-                    settingKey: "terminalOpacity"
+                    settingKey: "terminalOpacityEnabled"
                     text: I18n.tr("Opacity")
+                    checked: SettingsData.terminalOpacityEnabled
+                    enabled: Theme.matugenAvailable
+                    onToggled: checked => SettingsData.set("terminalOpacityEnabled", checked)
+                }
+
+                SettingsToggleSliderRow {
+                    tab: "theme"
+                    visible: SettingsData.terminalOpacityEnabled
+                    tags: ["terminal", "opacity", "transparency", "background", "override", "interface", "style", "kitty", "foot", "ghostty", "alacritty"]
+                    settingKey: "terminalOpacityOverride"
+                    valueKeys: ["terminalOpacity"]
+                    text: I18n.tr("Override", "verb, toggle to override the global setting for this item")
+                    description: I18n.tr("Opacity")
+                    sliderText: I18n.tr("Opacity")
+                    checked: SettingsData.terminalOpacityOverride
                     value: SettingsData.terminalOpacity
-                    minimum: 10
+                    minimum: SettingsData.terminalOpacityMinimum
                     maximum: 100
                     unit: "%"
                     enabled: Theme.matugenAvailable
+                    onToggled: checked => SettingsData.set("terminalOpacityOverride", checked)
                     onSliderDragFinished: finalValue => SettingsData.set("terminalOpacity", finalValue)
                 }
 
