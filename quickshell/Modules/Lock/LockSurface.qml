@@ -67,10 +67,6 @@ FocusScope {
         if (videoScreensaver.active && videoScreensaver.inputEnabled) {
             videoScreensaver.dismiss();
             event.accepted = true;
-            return;
-        }
-        if (!videoScreensaver.active) {
-            lockContent.focusPasswordField();
         }
     }
 
