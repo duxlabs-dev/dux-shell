@@ -3,6 +3,8 @@ import QtQuick
 import Quickshell
 import qs.Common
 import qs.DCommon.Widgets
+import qs.Services
+import "../../Common/IconFolders.js" as IconFolders
 import "../../Common/settings/DockConfig.js" as DockConfig
 
 FocusScope {
@@ -354,7 +356,9 @@ FocusScope {
                 required property var modelData
                 readonly property var widgetItem: appLoader.item ?? loader.item
                 readonly property var blurButton: widgetItem?.dockButton ?? null
-                readonly property real blurTileSize: Math.min(blurButton?.actualIconSize ?? 0, width, height)
+                // [side, radius] of the tile the icon pack draws; null when it draws none.
+                readonly property var blurTile: IconFolders.innerRect(IconThemeService.tileShape)
+                readonly property real blurTileSize: blurTile ? Math.min(blurButton?.actualIconSize ?? 0, width, height) * blurTile[0] : 0
                 readonly property rect blurRect: {
                     if (!visible || blurTileSize <= 0)
                         return Qt.rect(0, 0, 0, 0);
@@ -368,7 +372,7 @@ FocusScope {
                     const size = blurTileSize * s;
                     return Qt.rect(cx - size / 2, cy - size / 2, size, size);
                 }
-                readonly property real blurRadius: blurTileSize * targetScale * ({ circle: 0.5, square: 0, rounded: 0.22 }[SettingsData.iconShape] ?? 0.27)
+                readonly property real blurRadius: blurTile ? blurTileSize * targetScale * blurTile[1] : 0
                 readonly property bool flexible: root.flexible[index] ?? false
                 readonly property real naturalSize: modelData.enabled === false ? 0 : root.vertical ? (widgetItem?.implicitHeight || widgetItem?.height || 0) : (widgetItem?.implicitWidth || widgetItem?.width || 0)
                 readonly property bool dragging: root.draggingIndex === index
