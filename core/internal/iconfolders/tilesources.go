@@ -47,6 +47,9 @@ var dumpWarned atomic.Bool
 // GeneratorOptions names the pack options a settings page can offer, as Probe.Options lists them.
 var GeneratorOptions = duxicons.Capabilities()
 
+// untiledShape draws app icons without a tile, so no app takes a tile color of its own.
+const untiledShape = "none"
+
 // buildTiles constructs in-memory tile overrides for the current style, returning whether source discovery succeeded.
 func (o *Options) buildTiles(sess selfBuiltSession, primary string, ramp Ramp) (*duxicons.TilesConfig, bool) {
 	spec, err := o.tileSpec(primary)
@@ -61,7 +64,7 @@ func (o *Options) buildTiles(sess selfBuiltSession, primary string, ramp Ramp) (
 		cfg.Apps, sourcesOK = o.uniformTiles(sess, spec)
 		cfg.Shell, cfg.Dux = spec.uniformPalettes()
 	default:
-		if spec.color != TileTheme {
+		if spec.color != TileTheme && spec.shape != untiledShape {
 			var apps map[string]duxicons.Tile
 			apps, sourcesOK = o.appTiles(sess, spec)
 			if len(apps) > 0 {
