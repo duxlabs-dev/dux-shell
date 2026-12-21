@@ -118,7 +118,7 @@ Item {
                 SettingsToggleRow {
                     settingKey: "dockRevealOnLaunch"
                     tags: ["dock", "launch", "reveal", "show", "opening", "visibility"]
-                    text: I18n.tr("Show while launching apps")
+                    text: I18n.tr("Show while launching apps", "dock setting to keep an auto-hidden dock visible while an app is starting")
                     description: I18n.tr("Reveals an auto-hidden dock until the launched app opens", "dock reveal on launch toggle description")
                     enabled: (dock.config?.autoHide ?? false) || ((dock.config?.smartAutoHide ?? false) && CompositorService.supportsSmartDock)
                     checked: dock.config?.revealOnLaunch ?? false
