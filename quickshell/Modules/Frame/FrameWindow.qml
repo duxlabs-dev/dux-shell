@@ -256,7 +256,13 @@ PanelWindow {
         const descriptor = win._slideoutDescriptor;
         if (!win._connectedActive || !descriptor.visible)
             return null;
-        const body = win._clampNear(descriptor.barSide, SurfaceGeometry.animatedBodyRect(descriptor, win._dpr));
+        // Clamp against the frame cutout before animating so a same-edge dock band retracts smoothly to 0.
+        const base = win._clampNear(descriptor.barSide, SurfaceGeometry.bodyRect(descriptor, win._dpr));
+        const body = SurfaceGeometry.animatedBodyRect(Object.assign({}, descriptor, {
+            "bodyRect": base,
+            "overflowTop": 0,
+            "overflowBottom": 0
+        }), win._dpr);
         if (body.width < 1 || body.height < 1)
             return null;
         return {
