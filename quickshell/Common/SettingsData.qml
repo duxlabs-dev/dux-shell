@@ -2830,6 +2830,16 @@ Singleton {
         const config = dockConfigForScreenEdge(screen, side);
         if (!config?.enabled || config.autoHide || (config.smartAutoHide && CompositorService.supportsSmartDock))
             return 0;
+        return _dockConfiguredReservation(screen, side, config);
+    }
+
+    function dockConfiguredReservationForEdge(screen, side) {
+        return _dockConfiguredReservation(screen, side, dockConfigForScreenEdge(screen, side));
+    }
+
+    function _dockConfiguredReservation(screen, side, config) {
+        if (!config?.enabled)
+            return 0;
         const thickness = DockConfig.effectiveThickness(config);
         if (config.mode === "taskbar" || (!config.useOverlayLayer && CompositorService.usesConnectedFrameChromeForScreen(screen)))
             return thickness;
