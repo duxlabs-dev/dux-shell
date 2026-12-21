@@ -180,7 +180,7 @@ FocusScope {
         id: surfaceMotion
         enabled: dock.visible
         stiffness: dock.slideSpringParams.stiffness
-        // Critically damp surface resizes so rounding never bounces ±1px at the end of a resize.
+        // Intentionally critically damp dock resize regardless of springBounce so icon strips never overshoot and shiver.
         damping: Math.max(dock.slideSpringParams.damping, 2 * Math.sqrt(dock.slideSpringParams.stiffness))
         Component.onCompleted: snapTo(dock.shapeTarget)
         onRunningChanged: dockChromeSync.schedule()
