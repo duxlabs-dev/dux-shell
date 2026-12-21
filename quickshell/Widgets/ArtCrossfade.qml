@@ -26,13 +26,21 @@ QtObject {
     readonly property bool transitioning: layerA.revealing || layerB.revealing
 
     signal promoted
+    signal artErrored(string failedUrl)
+
+    function _layerSourceMatches(layer) {
+        if (!layer || layer.art === "")
+            return false;
+        const src = layer.imageSource !== undefined ? layer.imageSource : layer.source;
+        return src === undefined || src.toString() === layer.art;
+    }
 
     function _isImageReady(layer) {
-        return !!layer && layer.art !== "" && layer.status === Image.Ready;
+        return _layerSourceMatches(layer) && layer.status === Image.Ready;
     }
 
     function _isErrored(layer) {
-        return !!layer && layer.art !== "" && layer.status === Image.Error;
+        return _layerSourceMatches(layer) && layer.status === Image.Error;
     }
 
     property Timer _promoteTimer: Timer {
@@ -75,10 +83,23 @@ QtObject {
         }
         if (front.art !== curArt) {
             if (back.art === curArt && _isImageReady(back)) {
-                promote(back);
+                promote(back, false);
                 return;
             }
-            front.art = "";
+            if (!front.ready && !_isImageReady(front))
+                front.art = "";
+            if (back.art !== curArt)
+                back.art = curArt;
+            if (_isImageReady(back)) {
+                promote(back, false);
+                return;
+            }
+            if (_isErrored(back)) {
+                handleLayerError(back);
+                return;
+            }
+            retiring = false;
+            return;
         }
         retiring = false;
         if (back.art !== curArt)
@@ -94,7 +115,13 @@ QtObject {
             retiring = false;
             return;
         }
+        if (back.art === curArt && _isImageReady(back)) {
+            promote(back, false);
+            return;
+        }
         front.art = "";
+        if (back.art !== curArt)
+            back.art = "";
         if (!anyReady)
             retiring = false;
     }
@@ -119,6 +146,8 @@ QtObject {
             return;
         }
         if (front.art === curArt) {
+            _promoteTimer.stop();
+            _pendingLayer = null;
             if (front.ready || _isImageReady(front)) {
                 retiring = false;
                 if (!transitioning)
@@ -137,6 +166,8 @@ QtObject {
                 handleLayerError(back);
             return;
         }
+        _promoteTimer.stop();
+        _pendingLayer = null;
         if (transitioning)
             front.finishReveal();
         back.art = curArt;
@@ -166,17 +197,22 @@ QtObject {
     }
 
     function handleLayerError(layer) {
-        if (layer.art !== curArt)
+        if (layer.art !== curArt || curArt === "" || !_isErrored(layer))
             return;
+        const failed = layer.art;
         if (layer !== front)
             layer.art = "";
         artFailed = true;
         retireArt();
+        artErrored(failed);
     }
 
-    function promote(layer) {
+    function promote(layer, allowAnimate) {
         if (curArt === "" || layer !== back || !_isImageReady(layer) || layer.art !== curArt)
             return;
+        _promoteTimer.stop();
+        _pendingLayer = null;
+        const shouldAnimate = allowAnimate !== false;
         const oldFront = front;
         const resumeOpacity = oldFront.revealing ? Math.max(0, Math.min(1, 1 - oldFront.opacity)) : 0;
         const stackReveals = !oldFront.ready && (stackOpacity < 1 || skipInitialReveal);
@@ -184,7 +220,7 @@ QtObject {
         retiring = false;
         oldFront.finishReveal();
         showA = (layer === layerA);
-        if (animate && !stackReveals) {
+        if (shouldAnimate && animate && !stackReveals) {
             layer.reveal(resumeOpacity);
         } else {
             layer.finishReveal();

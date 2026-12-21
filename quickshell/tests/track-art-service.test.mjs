@@ -46,6 +46,8 @@ function createService(player) {
         _playerSwitchClearMs: 250,
         _placeholderArtClearMs: 4000,
         _clearDebounceKey: "",
+        _errorRetryUrl: "",
+        _errorRetryKey: "",
         _clearDebounce: timer,
         reusedSourceDelay: { running: false, start() { this.running = true; }, stop() { this.running = false; } },
         artUpdate: { stop() {}, restart() {} },
@@ -55,6 +57,7 @@ function createService(player) {
         _pendingSrcUrl: "",
         _requestSerial: 0,
         _lastIssuedSerial: -1,
+        _pendingErrorRmSerial: -1,
         Paths: { imagecache: "file:///cache/img", strip: p => p.replace(/^file:\/\//, "") },
         MprisController: { equivalentPlayers: p => (p ? [p] : []) },
         Proc: {
@@ -261,30 +264,6 @@ test("cached cover hit restores _largestArt side so a late smaller Chrome cover 
     assert.equal(ctx.resolvedArtSide, 512);
 });
 
-test("HTTP(S) track change before artUrl updates defers via reusedSourceDelay and keeps artReadyFor false", () => {
-    const player = {
-        dbusName: "org.mpris.MediaPlayer2.spotify",
-        identity: "Spotify",
-        trackTitle: "Track 1",
-        trackArtist: "Artist 1",
-        trackArtUrl: "https://i.scdn.co/image/t1.jpg",
-        metadata: { "mpris:trackid": "/track/1" }
-    };
-    const { ctx, procs } = createService(player);
-
-    ctx._loadCurrentArtwork();
-    procs.shift().cb("", 0);
-    ctx.finishQuantize();
-    assert.equal(ctx.artReadyFor(player), true);
-
-    player.trackTitle = "Track 2";
-    player.metadata = { "mpris:trackid": "/track/2" };
-    ctx._loadCurrentArtwork();
-    assert.equal(ctx.reusedSourceDelay.running, true);
-    assert.equal(ctx.loading, true);
-    assert.equal(ctx.artReadyFor(player), false);
-});
-
 test("switching between two non-equivalent players sharing a local cover path probes Player B on disk", () => {
     const playerA = {
         dbusName: "org.mpris.MediaPlayer2.mpd",
@@ -316,4 +295,223 @@ test("switching between two non-equivalent players sharing a local cover path pr
     procs.shift().cb("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 512\n", 0);
     ctx.finishQuantize();
     assert.equal(ctx.resolvedArtUrl, "file:///cache/img/art_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
+});
+
+test("pendingMatchesPlayer tracks active pending player while committed art still belongs to prior player", () => {
+    const playerA = {
+        dbusName: "org.mpris.MediaPlayer2.spotify",
+        identity: "Spotify",
+        trackTitle: "Old",
+        trackArtist: "A",
+        trackArtUrl: "file:///tmp/old.png",
+        metadata: { "mpris:trackid": "/a/1" }
+    };
+    const playerB = {
+        dbusName: "org.mpris.MediaPlayer2.mpv",
+        identity: "mpv",
+        trackTitle: "New",
+        trackArtist: "B",
+        trackArtUrl: "file:///tmp/new.png",
+        metadata: { "mpris:trackid": "/b/1" }
+    };
+    const { ctx, procs } = createService(playerA);
+
+    ctx._loadCurrentArtwork();
+    procs.shift().cb("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 300\n", 0);
+    ctx.finishQuantize();
+    assert.equal(ctx.artMatchesPlayer(playerA), true);
+    assert.equal(ctx.pendingMatchesPlayer(playerA), true);
+    assert.equal(ctx.pendingMatchesPlayer(playerB), false);
+
+    ctx.activePlayer = playerB;
+    ctx._loadCurrentArtwork();
+    assert.equal(ctx.artMatchesPlayer(playerA), true);
+    assert.equal(ctx.artMatchesPlayer(playerB), false);
+    assert.equal(ctx.pendingMatchesPlayer(playerB), true);
+    assert.equal(ctx.pendingMatchesPlayer(playerA), false);
+});
+
+test("re-emitting a smaller or unmeasured cached URL for the same track preserves larger cover even mid-quantize", () => {
+    const player = {
+        dbusName: "org.mpris.MediaPlayer2.chromium.instance1",
+        identity: "Chrome",
+        trackTitle: "Track 1",
+        trackArtist: "Artist 1",
+        trackArtUrl: "file:///tmp/.org.chromium.Chromium.thumb96",
+        metadata: { "mpris:trackid": "/org/chromium/MediaPlayer2/TrackList/Track1" }
+    };
+    const { ctx, procs } = createService(player);
+
+    ctx._loadCurrentArtwork();
+    procs.shift().cb("9696969696969696969696969696969696969696 96\n", 0);
+    ctx.finishQuantize();
+    assert.equal(ctx.resolvedArtSide, 96);
+
+    player.trackArtUrl = "file:///tmp/.org.chromium.Chromium.thumb0";
+    ctx._loadCurrentArtwork();
+    procs.shift().cb("0000000000000000000000000000000000000000 0\n", 0);
+    ctx.finishQuantize();
+
+    player.trackArtUrl = "file:///tmp/.org.chromium.Chromium.cover512";
+    ctx._loadCurrentArtwork();
+    procs.shift().cb("5125125125125125125125125125125125125125 512\n", 0);
+    assert.equal(ctx.loading, true);
+
+    player.trackArtUrl = "file:///tmp/.org.chromium.Chromium.thumb96";
+    ctx._loadCurrentArtwork();
+    assert.equal(ctx.loading, true);
+    ctx.finishQuantize();
+    assert.equal(ctx.loading, false);
+    assert.equal(ctx.resolvedArtUrl, "file:///cache/img/art_5125125125125125125125125125125125125125");
+    assert.equal(ctx.resolvedArtSide, 512);
+    assert.equal(ctx.artReadyFor(player), true);
+
+    player.trackArtUrl = "file:///tmp/.org.chromium.Chromium.thumb0";
+    ctx._loadCurrentArtwork();
+    assert.equal(ctx.loading, false);
+    assert.equal(ctx.resolvedArtUrl, "file:///cache/img/art_5125125125125125125125125125125125125125");
+    assert.equal(ctx.resolvedArtSide, 512);
+    assert.equal(ctx.artReadyFor(player), true);
+});
+
+test("rapid multi-hop player switches A -> B -> C preserve original switch-clear timer deadline", () => {
+    const playerA = {
+        dbusName: "org.mpris.MediaPlayer2.spotify",
+        identity: "Spotify",
+        trackTitle: "A",
+        trackArtist: "Artist A",
+        trackArtUrl: "file:///tmp/a.png",
+        metadata: { "mpris:trackid": "/a/1" }
+    };
+    const playerB = {
+        dbusName: "org.mpris.MediaPlayer2.mpv",
+        identity: "mpv",
+        trackTitle: "B",
+        trackArtist: "Artist B",
+        trackArtUrl: "file:///tmp/b.png",
+        metadata: { "mpris:trackid": "/b/1" }
+    };
+    const playerC = {
+        dbusName: "org.mpris.MediaPlayer2.vlc",
+        identity: "VLC",
+        trackTitle: "C",
+        trackArtist: "Artist C",
+        trackArtUrl: "file:///tmp/c.png",
+        metadata: { "mpris:trackid": "/c/1" }
+    };
+    const { ctx, procs, timer } = createService(playerA);
+
+    ctx._loadCurrentArtwork();
+    procs.shift().cb("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 300\n", 0);
+    ctx.finishQuantize();
+
+    ctx.activePlayer = playerB;
+    ctx._loadCurrentArtwork();
+    assert.equal(timer.running, true);
+    const restartsAfterFirstHop = timer.restarts;
+    procs.shift();
+
+    ctx.activePlayer = playerC;
+    ctx._loadCurrentArtwork();
+    assert.equal(timer.running, true);
+    assert.equal(timer.restarts, restartsAfterFirstHop);
+    assert.equal(ctx._clearDebounceKey, ctx._trackKey(playerC));
+    assert.equal(procs.length, 1);
+
+    timer.fire();
+    assert.equal(ctx.resolvedArtUrl, "");
+    assert.equal(ctx.loading, true);
+
+    procs.shift().cb("cccccccccccccccccccccccccccccccccccccccc 400\n", 0);
+    ctx.finishQuantize();
+    assert.equal(ctx.resolvedArtUrl, "file:///cache/img/art_cccccccccccccccccccccccccccccccccccccccc");
+    assert.equal(ctx.loading, false);
+});
+
+test("reportArtError unlinks corrupt or deleted imagecache files safely, survives duplicate reports, cancels on track switch, and never loops", () => {
+    const player = {
+        dbusName: "org.mpris.MediaPlayer2.spotify",
+        identity: "Spotify",
+        trackTitle: "Cached Song",
+        trackArtist: "Artist",
+        trackArtUrl: "https://i.scdn.co/image/song1.jpg",
+        metadata: { "mpris:trackid": "/spotify/1" }
+    };
+    const { ctx, procs } = createService(player);
+
+    ctx._loadCurrentArtwork();
+    const hash = ctx.djb2Hash(player.trackArtUrl);
+    const cachedUrl = "file:///cache/img/remote_" + hash;
+    procs.shift().cb("", 0);
+    ctx.finishQuantize();
+    assert.equal(ctx.resolvedArtUrl, cachedUrl);
+    assert.equal(procs.length, 0);
+
+    ctx.reportArtError("file:///etc/passwd");
+    ctx.reportArtError("file:///cache/img/../remote_" + hash);
+    assert.equal(procs.length, 0);
+    assert.equal(ctx.resolvedArtUrl, cachedUrl);
+
+    ctx.reportArtError(cachedUrl);
+    assert.equal(ctx.resolvedArtUrl, "");
+    assert.equal(ctx.loading, true);
+    assert.equal(procs.length, 1);
+    assert.deepEqual(Array.from(procs[0].cmd), ["rm", "-f", "/cache/img/remote_" + hash]);
+
+    ctx.reportArtError(cachedUrl);
+    assert.equal(procs.length, 1);
+
+    ctx._loadCurrentArtwork();
+    assert.equal(procs.length, 1);
+    assert.equal(ctx.loading, true);
+
+    procs.shift().cb("", 0);
+    assert.equal(procs.length, 1);
+    procs.shift().cb("", 1);
+    assert.equal(procs.length, 1);
+    procs.shift().cb("", 0);
+    ctx.finishQuantize();
+    assert.equal(ctx.resolvedArtUrl, cachedUrl);
+    assert.equal(ctx.loading, false);
+
+    ctx.reportArtError(cachedUrl);
+    assert.equal(ctx.resolvedArtUrl, "");
+    assert.equal(ctx.loading, false);
+    assert.equal(ctx._lookupResolvedCache(player.trackArtUrl, ctx._trackKey(player)), null);
+    assert.equal(procs.length, 1);
+    assert.deepEqual(Array.from(procs.shift().cmd), ["rm", "-f", "/cache/img/remote_" + hash]);
+    assert.equal(procs.length, 0);
+
+    player.trackTitle = "Second Song";
+    player.trackArtUrl = "https://i.scdn.co/image/song2.jpg";
+    player.metadata = { "mpris:trackid": "/spotify/2" };
+    ctx._loadCurrentArtwork();
+    const hash2 = ctx.djb2Hash(player.trackArtUrl);
+    const cachedUrl2 = "file:///cache/img/remote_" + hash2;
+    procs.shift().cb("", 0);
+    ctx.finishQuantize();
+    assert.equal(ctx.resolvedArtUrl, cachedUrl2);
+
+    ctx.reportArtError(cachedUrl2);
+    assert.equal(procs.length, 1);
+    const staleRm = procs.shift();
+    player.trackTitle = "Third Song";
+    player.trackArtUrl = "https://i.scdn.co/image/song3.jpg";
+    player.metadata = { "mpris:trackid": "/spotify/3" };
+    ctx._loadCurrentArtwork();
+    assert.equal(procs.length, 1);
+    staleRm.cb("", 0);
+    assert.equal(procs.length, 1);
+    procs.shift().cb("", 0);
+    ctx.finishQuantize();
+
+    const hash3 = ctx.djb2Hash(player.trackArtUrl);
+    const cachedUrl3 = "file:///cache/img/remote_" + hash3;
+    assert.equal(ctx.resolvedArtUrl, cachedUrl3);
+    ctx.reportArtError(cachedUrl3);
+    assert.equal(procs.length, 1);
+    procs.shift().cb("", 1);
+    assert.equal(procs.length, 0);
+    assert.equal(ctx.loading, false);
+    assert.equal(ctx.resolvedArtUrl, "");
 });

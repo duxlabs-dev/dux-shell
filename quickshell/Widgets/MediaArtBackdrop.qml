@@ -50,6 +50,7 @@ Item {
         animate: root.onScreen && !Theme.reduceMotion
         stackOpacity: root.opacity
         onPromoted: root.artReady()
+        onArtErrored: failedUrl => TrackArtService.reportArtError(failedUrl)
     }
 
     Item {
@@ -78,8 +79,10 @@ Item {
     component BgBlurLayer: ClippingRectangle {
         id: blurLayer
         property string art: ""
+        property alias imageSource: layerImg.source
         property alias status: layerImg.status
-        readonly property bool ready: layerImg.status === Image.Ready && art !== ""
+        property string _loadedArt: ""
+        readonly property bool ready: _loadedArt !== "" && _loadedArt === art
         readonly property bool revealing: fadeIn.running
         property bool front: false
 
@@ -90,12 +93,21 @@ Item {
         z: front ? 1 : 0
         visible: ready && (front || root.transitioning)
 
-        function reveal(fromOpacity = 0) {
-            fadeIn.from = fromOpacity;
+        function syncLoaded() {
+            if (art === "" || (status === Image.Error && imageSource.toString() === art) || (_loadedArt !== "" && _loadedArt !== art))
+                _loadedArt = "";
+            if (art !== "" && status === Image.Ready && imageSource.toString() === art)
+                _loadedArt = art;
+        }
+
+        function reveal(fromOpacity) {
+            syncLoaded();
+            fadeIn.from = fromOpacity !== undefined ? fromOpacity : 0;
             fadeIn.restart();
         }
 
         function finishReveal() {
+            syncLoaded();
             fadeIn.stop();
             opacity = 1;
         }
@@ -111,6 +123,8 @@ Item {
             easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
         }
 
+        onArtChanged: syncLoaded()
+
         Image {
             id: layerImg
             width: root.blurExtent
@@ -119,9 +133,13 @@ Item {
             fillMode: Image.PreserveAspectCrop
             sourceSize: Qt.size(root.blurDecodeSize, root.blurDecodeSize)
             asynchronous: true
+            retainWhileLoading: true
             cache: true
             visible: false
-            onStatusChanged: crossfade.notifyLayerStatus(blurLayer)
+            onStatusChanged: {
+                blurLayer.syncLoaded();
+                crossfade.notifyLayerStatus(blurLayer);
+            }
         }
 
         MultiEffect {

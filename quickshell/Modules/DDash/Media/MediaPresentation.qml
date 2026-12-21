@@ -13,9 +13,8 @@ QtObject {
         const source = player.activePlayer;
         if (!source)
             return null;
-        const sourceId = source.dbusName || source.identity || "";
         const artMatchesPlayer = TrackArtService.artMatchesPlayer(source);
-        const pendingCaughtUp = sourceId !== "" && TrackArtService._pendingArtKey.startsWith(sourceId + " ");
+        const pendingCaughtUp = TrackArtService.pendingMatchesPlayer(source);
         const holdingSwitchArt = !artMatchesPlayer && (TrackArtService.loading || !pendingCaughtUp) && !!TrackArtService.resolvedArtUrl && TrackArtService.getArtworkUrl(source) !== "";
         return {
             key: source.dbusName,

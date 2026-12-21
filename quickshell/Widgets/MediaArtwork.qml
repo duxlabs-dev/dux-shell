@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Widgets
 import qs.Common
+import qs.Services
 import qs.DCommon.Widgets
 
 Item {
@@ -84,6 +85,7 @@ Item {
         skipInitialReveal: !root.placeholderLatched
         onArtFailedChanged: root.syncPlaceholderLatch()
         onRetiringChanged: root.syncPlaceholderLatch()
+        onArtErrored: failedUrl => TrackArtService.reportArtError(failedUrl)
     }
 
     ClippingRectangle {
@@ -144,8 +146,9 @@ Item {
 
         property bool front: false
         property string art: ""
-        property bool loaded: false
-        readonly property bool ready: loaded && art !== ""
+        property alias imageSource: artLayer.source
+        property string _loadedArt: ""
+        readonly property bool ready: _loadedArt !== "" && _loadedArt === art
         readonly property bool revealing: fadeIn.running
 
         anchors.fill: parent
@@ -158,16 +161,21 @@ Item {
         z: front ? 1 : 0
         visible: ready && (front || root.transitioning)
 
-        function reveal(fromOpacity = 0) {
-            if (status === Image.Ready && art !== "")
-                loaded = true;
-            fadeIn.from = fromOpacity;
+        function syncLoaded() {
+            if (art === "" || (status === Image.Error && source.toString() === art) || (_loadedArt !== "" && _loadedArt !== art))
+                _loadedArt = "";
+            if (art !== "" && status === Image.Ready && source.toString() === art)
+                _loadedArt = art;
+        }
+
+        function reveal(fromOpacity) {
+            syncLoaded();
+            fadeIn.from = fromOpacity !== undefined ? fromOpacity : 0;
             fadeIn.restart();
         }
 
         function finishReveal() {
-            if (status === Image.Ready && art !== "")
-                loaded = true;
+            syncLoaded();
             fadeIn.stop();
             opacity = 1;
         }
@@ -183,17 +191,11 @@ Item {
             easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
         }
 
-        onArtChanged: {
-            if (art === "")
-                loaded = false;
-        }
+        onArtChanged: syncLoaded()
 
         onStatusChanged: {
             root.syncArtPixelSize();
-            if (status === Image.Ready && art !== "")
-                loaded = true;
-            else if (status === Image.Error)
-                loaded = false;
+            syncLoaded();
             crossfade.notifyLayerStatus(artLayer);
         }
     }

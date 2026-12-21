@@ -77,6 +77,21 @@ Singleton {
         _resolvedCacheOrder = _resolvedCacheOrder.filter(k => k !== ck);
     }
 
+    function _cacheFilePath(url) {
+        if (!url)
+            return "";
+        const cacheDir = Paths.strip(Paths.imagecache).replace(/\/+$/, "");
+        if (cacheDir === "")
+            return "";
+        const prefix = "file://" + cacheDir + "/";
+        if (!url.startsWith(prefix))
+            return "";
+        const name = url.substring(prefix.length);
+        if (!/^(remote_[0-9a-f]{8}|art_[0-9a-f]{40})$/.test(name))
+            return "";
+        return cacheDir + "/" + name;
+    }
+
     function djb2Hash(str) {
         if (!str)
             return "";
@@ -174,12 +189,12 @@ Singleton {
 
     // Replacing a live source makes ColorQuantizer wait for the whole global thread pool on the gui thread.
     function _quantize(url) {
+        const previous = quantizer.source.toString();
         if (_quantizing) {
-            _queuedArtUrl = url;
+            _queuedArtUrl = url !== previous ? url : "";
             return;
         }
         _queuedArtUrl = "";
-        const previous = quantizer.source.toString();
         quantizer.source = url;
         _quantizing = quantizer.source.toString() !== previous;
     }
@@ -328,7 +343,7 @@ Singleton {
         if (!usable) {
             _evictResolvedCache(localUrl, artKey);
             const playerId = activePlayer ? (activePlayer.dbusName || activePlayer.identity || "") : "";
-            const switchedPlayer = resolvedArtUrl !== "" && playerId !== "" && !artMatchesPlayer(activePlayer);
+            const switchedPlayer = resolvedArtUrl !== "" && playerId !== "" && !_keyMatchesPlayer(_committedArtKey, activePlayer);
             _lastArtUrl = "";
             loading = false;
             if (switchedPlayer) {
@@ -345,10 +360,102 @@ Singleton {
         _commit(_largestArt.url, artKey, localUrl);
     }
 
+    function _retryAfterArtError(srcUrl, key, requestSerial, exitCode) {
+        if (_pendingErrorRmSerial === requestSerial)
+            _pendingErrorRmSerial = -1;
+        if (_lastArtUrl !== srcUrl || _requestSerial !== requestSerial)
+            return;
+        if (exitCode !== 0) {
+            _lastArtUrl = "";
+            loading = false;
+            _commit("", "", "");
+            return;
+        }
+        _pendingArtKey = key;
+        _pendingSrcUrl = srcUrl;
+        loadArtwork(srcUrl, key, requestSerial);
+    }
+
+    function reportArtError(failedUrl) {
+        if (!failedUrl)
+            return;
+        let evicted = false;
+        const next = Object.assign({}, _resolvedCache);
+        for (const ck of Object.keys(next)) {
+            if (next[ck]?.url === failedUrl) {
+                delete next[ck];
+                evicted = true;
+            }
+        }
+        if (evicted) {
+            _resolvedCache = next;
+            _resolvedCacheOrder = _resolvedCacheOrder.filter(k => Object.prototype.hasOwnProperty.call(next, k));
+        }
+        if (_quantizedArt.url === failedUrl)
+            _quantizedArt = {
+                url: "",
+                colors: []
+            };
+        if (_largestArt.url === failedUrl)
+            _largestArt = {
+                key: "",
+                url: "",
+                side: 0
+            };
+        if (_candidateArt && _candidateArt.url === failedUrl)
+            _candidateArt = null;
+        const cachedPath = _cacheFilePath(failedUrl);
+        if (resolvedArtUrl !== failedUrl)
+            return;
+        const srcUrl = getArtworkUrl(activePlayer);
+        const key = _trackKey();
+        if (loading && _lastArtUrl !== "" && _lastArtUrl !== failedUrl && _pendingArtKey === key && _pendingSrcUrl === srcUrl)
+            return;
+        const canRetry = (evicted || cachedPath !== "") && srcUrl !== "" && srcUrl !== failedUrl;
+        const alreadyRetried = _errorRetryUrl === failedUrl && _errorRetryKey === key;
+        _clearDebounce.stop();
+        _clearDebounceKey = "";
+        _candidateArt = null;
+        _pendingErrorRmSerial = -1;
+        reusedSourceDelay.stop();
+        if (!canRetry || alreadyRetried) {
+            if (alreadyRetried && cachedPath !== "")
+                Proc.runCommand(null, ["rm", "-f", cachedPath], () => {}, 0, 5000);
+            _lastArtUrl = "";
+            loading = false;
+            _commit("", "", "");
+            return;
+        }
+        _errorRetryUrl = failedUrl;
+        _errorRetryKey = key;
+        _requestSerial++;
+        const serial = _requestSerial;
+        _pendingArtKey = key;
+        _pendingSrcUrl = srcUrl;
+        loading = true;
+        artwork = {
+            url: "",
+            key: "",
+            source: "",
+            colors: []
+        };
+        if (cachedPath !== "") {
+            _lastArtUrl = srcUrl;
+            _lastIssuedSerial = -1;
+            _pendingErrorRmSerial = serial;
+            Proc.runCommand(null, ["rm", "-f", cachedPath], (output, exitCode) => _retryAfterArtError(srcUrl, key, serial, exitCode), 0, 5000);
+            return;
+        }
+        _lastArtUrl = "";
+        loadArtwork(srcUrl, key, serial);
+    }
+
     readonly property int _emptyArtClearMs: 800
-    readonly property int _playerSwitchClearMs: 250
+    readonly property int _playerSwitchClearMs: Timing.settle
     readonly property int _placeholderArtClearMs: 4000
     property string _clearDebounceKey: ""
+    property string _errorRetryUrl: ""
+    property string _errorRetryKey: ""
 
     function _onClearDebounceTriggered() {
         const pendingKey = _clearDebounceKey;
@@ -371,6 +478,7 @@ Singleton {
     property string _pendingSrcUrl: ""
     property int _requestSerial: 0
     property int _lastIssuedSerial: -1
+    property int _pendingErrorRmSerial: -1
 
     onActivePlayerChanged: {
         artUpdate.stop();
@@ -416,9 +524,17 @@ Singleton {
         return playerId + " " + tid + " " + (p.trackTitle || "") + " " + (p.trackArtist || "");
     }
 
-    function artMatchesPlayer(player) {
+    function _keyMatchesPlayer(key, player) {
         const playerId = player ? (player.dbusName || player.identity || "") : "";
-        return resolvedArtUrl !== "" && playerId !== "" && _committedArtKey.startsWith(playerId + " ");
+        return key !== "" && playerId !== "" && key.startsWith(playerId + " ");
+    }
+
+    function artMatchesPlayer(player) {
+        return resolvedArtUrl !== "" && _keyMatchesPlayer(_committedArtKey, player);
+    }
+
+    function pendingMatchesPlayer(player) {
+        return _keyMatchesPlayer(_pendingArtKey, player);
     }
 
     function artReadyFor(player) {
@@ -446,14 +562,21 @@ Singleton {
         const playerId = activePlayer ? (activePlayer.dbusName || activePlayer.identity || "") : "";
         const key = _trackKey();
         const url = getArtworkUrl(activePlayer);
-        const switchedPlayer = _committedArtKey !== "" && playerId !== "" && !_committedArtKey.startsWith(playerId + " ");
+        const switchedPlayer = _committedArtKey !== "" && playerId !== "" && !_keyMatchesPlayer(_committedArtKey, activePlayer);
         if (key !== _pendingArtKey || url !== _pendingSrcUrl) {
+            if (key !== _pendingArtKey) {
+                _errorRetryUrl = "";
+                _errorRetryKey = "";
+            }
             _requestSerial++;
+            _pendingErrorRmSerial = -1;
             _candidateArt = null;
             reusedSourceDelay.stop();
         }
         _pendingArtKey = key;
         _pendingSrcUrl = url;
+        if (_pendingErrorRmSerial === _requestSerial)
+            return;
         if (url === "") {
             _lastArtUrl = "";
             if (switchedPlayer) {
@@ -466,8 +589,10 @@ Singleton {
             loadArtwork("", key, _requestSerial);
             return;
         }
-        const keepSwitchDebounce = switchedPlayer && _clearDebounce.running && _clearDebounceKey === key;
-        if (!keepSwitchDebounce) {
+        const keepSwitchDebounce = switchedPlayer && _clearDebounce.running && _clearDebounceKey !== "";
+        if (keepSwitchDebounce) {
+            _clearDebounceKey = key;
+        } else {
             _clearDebounce.stop();
             _clearDebounceKey = "";
         }
@@ -498,10 +623,17 @@ Singleton {
             _clearDebounceKey = "";
             _lastArtUrl = url;
             _lastIssuedSerial = _requestSerial;
+            const cachedSide = cached.side || 0;
+            const keepLarger = _largestArt.key === key && _largestArt.url !== "" && _largestArt.url !== cached.url && _largestArt.side > cachedSide;
+            if (keepLarger) {
+                loading = true;
+                _commit(_largestArt.url, key, url);
+                return;
+            }
             _largestArt = {
                 key: key,
                 url: cached.url,
-                side: cached.side || 0
+                side: cachedSide
             };
             loading = false;
             _publish({
@@ -513,10 +645,12 @@ Singleton {
             return;
         }
         loadArtwork(url, key, _requestSerial);
-        if (switchedPlayer && resolvedArtUrl !== "" && !keepSwitchDebounce) {
+        if (switchedPlayer && resolvedArtUrl !== "") {
             _clearDebounceKey = key;
-            _clearDebounce.interval = _playerSwitchClearMs;
-            _clearDebounce.restart();
+            if (!keepSwitchDebounce) {
+                _clearDebounce.interval = _playerSwitchClearMs;
+                _clearDebounce.restart();
+            }
         }
     }
 }
