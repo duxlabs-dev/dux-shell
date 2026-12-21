@@ -34,6 +34,8 @@ Item {
 
     OsdLevelRow {
         anchors.fill: parent
+        // The level glyph carries side bearing; give its side less room so the ends look even. The row mirrors this in RTL.
+        anchors.leftMargin: -Theme.spacingXXS
         visible: !root.isVertical
         iconName: root.systemModel.iconName
         tonalIcon: false
