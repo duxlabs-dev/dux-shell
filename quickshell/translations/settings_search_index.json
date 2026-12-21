@@ -3232,6 +3232,34 @@
     "parentLabel": "Bar"
   },
   {
+    "section": "islandHardwareNotch",
+    "label": "Camera notch",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [
+      "apple",
+      "around",
+      "asahi",
+      "aurora",
+      "bar",
+      "below",
+      "camera",
+      "cutout",
+      "ears",
+      "general",
+      "island",
+      "macbook",
+      "notch",
+      "panel",
+      "statusbar",
+      "taskbar",
+      "topbar",
+      "wrap"
+    ],
+    "parentLabel": "Bar",
+    "conditionKey": "islandNotchDisplay"
+  },
+  {
     "section": "islandChargingPulse",
     "label": "Charging",
     "tabIndex": 3,
@@ -4037,6 +4065,38 @@
     ],
     "parentLabel": "Bar",
     "description": "Off keeps the bar hidden until turned back on or shown over IPC"
+  },
+  {
+    "section": "islandNotchBlend",
+    "label": "Match notch color",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [
+      "bar",
+      "black",
+      "blend",
+      "blends",
+      "camera",
+      "color",
+      "colour",
+      "compact",
+      "fill",
+      "general",
+      "hue",
+      "island",
+      "macbook",
+      "match",
+      "notch",
+      "paints",
+      "panel",
+      "statusbar",
+      "taskbar",
+      "tint",
+      "topbar"
+    ],
+    "parentLabel": "Bar",
+    "description": "Paints the compact island black so it blends with the camera notch",
+    "conditionKey": "islandNotchWraps"
   },
   {
     "section": "barMaximizeDetection",

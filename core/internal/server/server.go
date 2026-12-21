@@ -57,10 +57,11 @@ type Capabilities struct {
 }
 
 type ServerInfo struct {
-	APIVersion   int      `json:"apiVersion"`
-	CLIVersion   string   `json:"cliVersion,omitempty"`
-	Capabilities []string `json:"capabilities"`
-	Compatible   []string `json:"compatible,omitempty"`
+	APIVersion   int                    `json:"apiVersion"`
+	CLIVersion   string                 `json:"cliVersion,omitempty"`
+	Capabilities []string               `json:"capabilities"`
+	Compatible   []string               `json:"compatible,omitempty"`
+	Cutouts      map[string]PanelCutout `json:"cutouts,omitempty"`
 }
 
 type ServiceEvent struct {
@@ -707,6 +708,7 @@ func getServerInfo() ServerInfo {
 		CLIVersion:   CLIVersion,
 		Capabilities: getCapabilities().Capabilities,
 		Compatible:   deviceCompatible(),
+		Cutouts:      panelCutouts(),
 	}
 }
 

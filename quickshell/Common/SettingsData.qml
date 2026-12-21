@@ -1134,11 +1134,11 @@ Singleton {
         return !!(getBarConfig(bc?.id) ?? bc)?.connectedPopouts && barCanConnectPopouts(bc);
     }
 
-    function islandStripThickness(bc) {
-        return LayoutResolver.islandThickness(islandSettings(bc), islandDefaultsFor(bc));
+    function islandStripThickness(bc, notchHeight) {
+        return LayoutResolver.islandThickness(islandSettings(bc), islandDefaultsFor(bc), notchHeight);
     }
-    function islandReserveThickness(bc) {
-        return LayoutResolver.islandReserve(islandSettings(bc), islandDefaultsFor(bc));
+    function islandReserveThickness(bc, notchHeight) {
+        return LayoutResolver.islandReserve(islandSettings(bc), islandDefaultsFor(bc), notchHeight);
     }
     readonly property var _islandHomeGroupIds: ["workspaces", "media", "clock", "weather", "status", "volume", "brightness", "notifications", "privacy", "keyboardLayout", "tray"]
     readonly property var _islandHomeLayoutDefault: [
@@ -3434,6 +3434,11 @@ Singleton {
 
     function islandFreePlacement(bc) {
         return isDotBarConfig(bc) || (isIslandBarConfig(bc) && islandSetting(bc, "islandFloating") && islandSetting(bc, "islandPlacement") === "free");
+    }
+
+    // Only a docked island on the top edge can meet a camera notch.
+    function islandMeetsNotch(bc) {
+        return isIslandBarConfig(bc) && !islandFreePlacement(bc) && islandEdge(bc) === "top";
     }
 
     // A hosted island shares its config id with the bar, so last-used cannot tell them apart and would degenerate into always.

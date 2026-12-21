@@ -597,6 +597,10 @@ def visibility_condition(visible_raw):
         return "dockEnabled"
     if "selectedBarHasNotch" in visible_raw:
         return "notchDisplay"
+    if "selectedIslandHasNotch" in visible_raw and '!== "below"' in visible_raw:
+        return "islandNotchWraps"
+    if "selectedIslandHasNotch" in visible_raw:
+        return "islandNotchDisplay"
     if "selectedIslandDocked" in visible_raw or "!root.selectedIslandFree" in visible_raw:
         return "islandDocked"
     if "selectedIslandFree" in visible_raw and "!dankBarTab.selectedIslandFree" not in visible_raw:

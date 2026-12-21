@@ -11,6 +11,8 @@ DestinationCompact {
     id: root
 
     required property var systemModel
+    // surfaceVariantText is tinted for theme surfaces, so any other fill gets the foreground at a similar emphasis.
+    readonly property color variantForeground: Qt.colorEqual(root.foreground, Theme.surfaceText) ? Theme.surfaceVariantText : Theme.withAlpha(root.foreground, Theme.surfaceTextMedium.a)
 
     activityId: root.systemModel.kind
     iconName: root.systemModel.iconName
@@ -46,7 +48,7 @@ DestinationCompact {
                 interactive: true
                 tonal: false
                 iconName: "snooze"
-                iconColor: Theme.surfaceVariantText
+                iconColor: root.variantForeground
                 label: I18n.tr("Snooze", "break reminder action, delay the break by a few minutes")
                 onClicked: root.systemModel.snoozeBreak()
             }
@@ -57,7 +59,7 @@ DestinationCompact {
                 interactive: true
                 tonal: false
                 iconName: "skip_next"
-                iconColor: Theme.surfaceVariantText
+                iconColor: root.variantForeground
                 label: I18n.tr("Skip")
                 onClicked: root.systemModel.skipBreak()
             }
