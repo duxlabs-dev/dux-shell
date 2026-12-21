@@ -24,8 +24,8 @@ DesktopWidgetInstanceSettings {
         readonly property var styles: ["region", "short", "long"]
         readonly property var styleLabels: [I18n.tr("Follow region", "date format option: use the Region page's date format"), I18n.tr("Short", "date format option"), I18n.tr("Long", "date format option")]
         readonly property DateFormatLabels labels: DateFormatLabels {}
-        readonly property string format: root.cfg.format ?? (SettingsData.lockDateFormat ? "custom" : "long")
-        readonly property string customFormat: root.cfg.customFormat || SettingsData.lockDateFormat
+        readonly property string format: root.cfg.format ?? "region"
+        readonly property string customFormat: root.cfg.customFormat ?? ""
         property bool editingCustom: false
         readonly property bool showCustom: format === "custom" && (editingCustom || !customFormat || DateFormats.isCustom(customFormat))
 
@@ -33,7 +33,7 @@ DesktopWidgetInstanceSettings {
         options: styleLabels.concat(labels.presets, [labels.custom])
         currentValue: {
             if (format !== "custom")
-                return styleLabels[styles.indexOf(format)] ?? styleLabels[2];
+                return styleLabels[styles.indexOf(format)] ?? styleLabels[0];
             if (!customFormat)
                 return labels.custom;
             if (showCustom)

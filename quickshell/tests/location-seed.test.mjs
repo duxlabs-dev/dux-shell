@@ -73,13 +73,11 @@ test("custom coordinates without a name do not turn into New York", () => {
     assert.equal(migrated.regionLocation.latitude, 48.85);
 });
 
-test("a migrated New York is saved, not dropped as a default", () => {
-    const root = { sessionConfigVersion: 9 };
-    sessionStore.parse(root, sessionStore.migrateToVersion({ configVersion: 8 }, 9, null));
-    const saved = sessionStore.toJson(root);
+test("a session that never picked a location migrates as unset, not New York", () => {
+    const migrated = sessionStore.migrateToVersion({ configVersion: 8 }, 9, null);
 
-    assert.equal(saved.weatherLocation.name, "New York, NY");
-    assert.deepEqual({ ...saved.regionLocation }, { name: "New York, NY", latitude: 40.7128, longitude: -74.006 });
+    assert.equal(migrated.weatherLocation, null);
+    assert.equal(migrated.regionLocation, null);
 });
 
 test("session v8 to v9 turns the old night mode keys into one location", () => {
@@ -98,6 +96,17 @@ test("a versionless session keeps locations already in the new form", () => {
 
     assert.equal(migrated.weatherLocation.name, "Amsterdam");
     assert.equal(migrated.nightModeLocation.name, "Paris");
+});
+
+test("a versionless session that holds the new keys keeps them on every load", () => {
+    const BERLIN = { name: "Berlin", latitude: 52.52, longitude: 13.4 };
+    const session = { regionLocation: BERLIN, nightModeLocationOverride: true, nightModeLocation: PARIS, nightModeStartHour: 20, themeModeStartHour: 7 };
+    const migrated = sessionStore.migrateToVersion(session, 9, null);
+
+    assert.deepEqual({ ...migrated.regionLocation }, BERLIN);
+    assert.equal(migrated.nightModeLocationOverride, true);
+    assert.equal(migrated.themeModeStartHour, 7);
+    assert.equal(sessionStore.keepsSeededLocation(session), true);
 });
 
 test("a saved location that is 0,0 or incomplete loads as unset", () => {

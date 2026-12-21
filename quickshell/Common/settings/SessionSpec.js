@@ -295,6 +295,9 @@ var LOCAL_SPEC = {
         def: "",
         onChange: "updateLocale"
     },
+    timeLocale: {
+        def: ""
+    },
     notepadLastMode: {
         def: ""
     },

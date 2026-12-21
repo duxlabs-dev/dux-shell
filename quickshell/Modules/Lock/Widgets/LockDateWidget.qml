@@ -29,11 +29,9 @@ Item {
         anchors.centerIn: parent
         scale: root.fitScale
         text: {
-            // The global lockDateFormat predates per-widget formats and only applies to widgets that never picked one.
-            const format = root.cfg.format ?? (SettingsData.lockDateFormat ? "custom" : "long");
-            switch (format) {
+            switch (root.cfg.format ?? "region") {
             case "custom":
-                return systemClock.date.toLocaleDateString(I18n.locale(), root.cfg.customFormat || SettingsData.lockDateFormat || Locale.LongFormat);
+                return systemClock.date.toLocaleDateString(I18n.locale(), root.cfg.customFormat || Locale.LongFormat);
             case "region":
                 return systemClock.date.toLocaleDateString(I18n.locale(), SettingsData.effectiveRegionDateFormat);
             case "short":

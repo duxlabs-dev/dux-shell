@@ -54,6 +54,14 @@ test("an old compositor profile carries the niri overview close choice to the sh
     }
 });
 
+test("a profile saved before temperatureUnit keeps its units", () => {
+    const cases = [[{ useFahrenheit: true, windSpeedUnit: "kmh" }, "f", "mph"], [{ useFahrenheit: false, windSpeedUnit: "ms" }, "c", "ms"], [{ useFahrenheit: true, temperatureUnit: "auto", windSpeedUnit: "auto" }, "auto", "auto"]];
+    for (const [settings, temperatureUnit, windSpeedUnit] of cases) {
+        profiles.upgradeUnits(settings);
+        assert.deepEqual([settings.temperatureUnit, settings.windSpeedUnit], [temperatureUnit, windSpeedUnit]);
+    }
+});
+
 test("a profile saved with the time_weather group keeps its clock and weather values", () => {
     const saved = { groups: ["cursor", "time_weather"], settings: { clockFormat: "24h", useFahrenheit: true } };
     const groups = profiles.renamed(saved.groups);

@@ -220,6 +220,25 @@ Item {
                 }
 
                 SettingsDropdownRow {
+                    readonly property string shellOption: I18n.tr("Same as language", "locale category dropdown, no override of the language")
+
+                    tab: "region"
+                    tags: ["locale", "time", "date", "day", "month", "names"]
+                    settingKey: "timeLocale"
+                    text: I18n.tr("Day and month names", "region setting label, the locale used to write day and month names")
+                    options: [root._systemDefaultLabel, shellOption].concat(Object.keys(I18n.presentLocales).map(root._localeDisplayName))
+                    enableFuzzySearch: true
+                    currentValue: {
+                        if (SessionData.timeLocale === "shell")
+                            return shellOption;
+                        return root._localeDisplayName(SessionData.timeLocale) ?? root._systemDefaultLabel;
+                    }
+                    onValueChanged: value => {
+                        SessionData.set("timeLocale", value === shellOption ? "shell" : root._codeForDisplayName(value));
+                    }
+                }
+
+                SettingsDropdownRow {
                     readonly property string defaultOption: root._resolvedLabel(root._systemDefaultLabel, root._dayNames[Qt.locale().firstDayOfWeek % 7])
 
                     tab: "region"

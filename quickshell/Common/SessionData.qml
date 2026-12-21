@@ -344,6 +344,8 @@ Singleton {
     property var hiddenInputDeviceNames: []
 
     property string locale: ""
+    // Empty follows LC_TIME, "shell" the shell's translation.
+    property string timeLocale: ""
 
     property string notepadLastMode: ""
 
@@ -407,6 +409,7 @@ Singleton {
             if (obj && oldVersion === 0)
                 migrateFromUndefinedToV1(obj);
 
+            const needsSeed = !obj || (oldVersion < 9 && !Store.keepsSeededLocation(obj));
             if (obj && oldVersion < sessionConfigVersion) {
                 const settingsDataRef = (typeof SettingsData !== "undefined") ? SettingsData : null;
                 const migrated = Store.migrateToVersion(obj, sessionConfigVersion, settingsDataRef);
@@ -415,7 +418,7 @@ Singleton {
                     obj = migrated;
                 }
             }
-            locationSeedSource = !obj || oldVersion < 9 ? Store.seedSource(obj) : null;
+            locationSeedSource = needsSeed ? Store.seedSource(obj) : null;
 
             Store.parse(root, obj);
             _applyDndExpirySanity();
@@ -491,6 +494,7 @@ Singleton {
             if (obj && oldVersion === 0)
                 migrateFromUndefinedToV1(obj);
 
+            const needsSeed = !obj || (oldVersion < 9 && !Store.keepsSeededLocation(obj));
             if (obj && oldVersion < sessionConfigVersion) {
                 const settingsDataRef = (typeof SettingsData !== "undefined") ? SettingsData : null;
                 const migrated = Store.migrateToVersion(obj, sessionConfigVersion, settingsDataRef);
@@ -499,7 +503,7 @@ Singleton {
                     obj = migrated;
                 }
             }
-            locationSeedSource = !obj || oldVersion < 9 ? Store.seedSource(obj) : null;
+            locationSeedSource = needsSeed ? Store.seedSource(obj) : null;
 
             Store.parse(root, obj);
             _applyDndExpirySanity();

@@ -90,6 +90,16 @@ DesktopWidgetInstanceSettings {
         onToggled: checked => root.updateConfig("showDate", checked)
     }
 
+    SettingsDateFormatRow {
+        visible: !root.overlap && (root.cfg.showDate ?? !root.lockScreenInstance)
+        text: I18n.tr("Date format", "date format setting label")
+        defaultLabel: I18n.tr("Follow region", "date format option: use the Region page's date format")
+        defaultFormat: SettingsData.effectiveRegionDateFormat
+        format: root.cfg.dateFormat ?? ""
+        placeholderText: "ddd, MMM d"
+        onFormatPicked: format => root.updateConfig("dateFormat", format)
+    }
+
     SettingsToggleRow {
         visible: root.lockScreenInstance
         text: I18n.tr("Automatic placement", "lock screen clock placement")
