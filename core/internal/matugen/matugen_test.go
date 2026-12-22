@@ -1235,7 +1235,7 @@ func TestApplyTerminalTemplate(t *testing.T) {
 		{"ghostty", "ghostty.conf", "a\n", "a\nbackground-opacity = 0.85\n", opts(85, false)},
 		{"alacritty", "alacritty.toml", "a\n", "a\n[window]\nopacity = 0.85\n", opts(85, false)},
 		{"no trailing newline", "foot.ini", "a", "a\nalpha=0.5\n", opts(50, false)},
-		{"100", "kitty.conf", "a\n", "a\n", opts(100, false)},
+		{"100", "kitty.conf", "a\n", "a\nbackground_opacity 1\ndynamic_background_opacity yes\n", opts(100, false)},
 		{"0", "kitty.conf", "a\n", "a\n", opts(0, false)},
 		{"tabs", "kitty-tabs.conf", "a\n", "a\n", opts(85, false)},
 		{"wezterm", "wezterm.toml", "a\n", "a\n", opts(85, false)},

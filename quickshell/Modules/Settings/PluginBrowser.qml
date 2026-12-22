@@ -8,6 +8,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
 import qs.Modules.Settings.Widgets
+import "../../Common/HtmlSanitize.js" as HtmlSanitize
 import "../../Common/PluginRanking.js" as PluginRanking
 
 RegistryBrowserWindow {
@@ -105,6 +106,18 @@ RegistryBrowserWindow {
             value: "lyrics-provider"
         }
     ]
+
+    readonly property var appFilterOptions: {
+        const options = [];
+        for (const plugin of allPlugins) {
+            if (plugin.app && !options.some(option => option.value === plugin.app.id))
+                options.push({
+                    "label": plugin.app.name,
+                    "value": plugin.app.id
+                });
+        }
+        return options;
+    }
 
     readonly property var sortChipOptions: [
         {
@@ -769,6 +782,10 @@ RegistryBrowserWindow {
         ensureSelectedVisible();
     }
 
+    function thirdPartyWarning() {
+        return I18n.tr("Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.", "third-party plugin warning, %1 is the product name").arg("Dux Modular Shell");
+    }
+
     function setThirdPartyVisible(show) {
         if (!show) {
             SessionData.setShowThirdPartyPlugins(false);
@@ -777,7 +794,7 @@ RegistryBrowserWindow {
         }
         thirdPartyConfirm.showWithOptions({
             title: I18n.tr("Third-Party Plugin Warning"),
-            message: I18n.tr("Third-party plugins are created by the community and are not officially supported by %1.\n\nThese plugins may pose security and privacy risks - install at your own risk.", "third-party plugin warning, %1 is the product name").arg("Dux Modular Shell"),
+            message: thirdPartyWarning(),
             confirmText: I18n.tr("I Understand"),
             cancelText: I18n.tr("Cancel"),
             onConfirm: () => {
@@ -785,6 +802,10 @@ RegistryBrowserWindow {
                 root.updateFilteredPlugins();
             }
         });
+    }
+
+    function appName(pluginId) {
+        return allPlugins.find(p => p.id === pluginId)?.app?.name ?? "";
     }
 
     function installPlugin(pluginId, pluginName, enableAfterInstall) {
@@ -798,9 +819,12 @@ RegistryBrowserWindow {
                 return;
             operationPending = false;
             operationFailed = !success;
-            operationMessage = success ? I18n.tr("Installed: %1", "installation success").arg(pluginName) : error;
-            if (!success)
+            if (!success) {
+                operationMessage = error;
                 return;
+            }
+            const app = root.appName(pluginId);
+            operationMessage = app ? I18n.tr("Installed: %1. Turn it on in %2 under Settings, Plugins.", "installation success for a plugin of another Dux app, %2 is the app name").arg(pluginName).arg(app) : I18n.tr("Installed: %1", "installation success").arg(pluginName);
             pendingRevealPluginId = pluginId;
             searchQuery = "";
             typeFilters = [];
@@ -822,27 +846,43 @@ RegistryBrowserWindow {
                 return;
             if (response.error) {
                 loadError = response.error;
+                checkPendingInstall();
                 return;
             }
             allPlugins = response.result || [];
             updateFilteredPlugins();
+            checkPendingInstall();
         }, force === true);
         if (DMSService.apiVersion >= 8)
             DMSService.listInstalled(undefined, force === true);
     }
 
     function checkPendingInstall() {
-        if (!PopoutService.pendingPluginInstall || pendingInstallHandled)
+        if (!PopoutService.pendingPluginInstall || pendingInstallHandled || isLoading)
             return;
         pendingInstallHandled = true;
-        var pluginId = PopoutService.pendingPluginInstall;
+        const pluginId = PopoutService.pendingPluginInstall;
         PopoutService.pendingPluginInstall = "";
+        const plugin = allPlugins.find(p => p.id === pluginId);
+        if (!plugin) {
+            ToastService.showError(I18n.tr("Plugin not found: %1", "plugin settings page error, %1 is the plugin id").arg(pluginId));
+            return;
+        }
+        const name = plugin.name || plugin.id;
+        const lines = [I18n.tr("Install plugin '%1' from the DMS registry?", "plugin installation confirmation").arg(name), I18n.tr("by %1", "author attribution").arg(plugin.author || I18n.tr("Unknown", "unknown author"))];
+        if (plugin.repo)
+            lines.push(plugin.repo);
+        if (!plugin.firstParty)
+            lines.push(thirdPartyWarning());
+        lines.push(plugin.app ? I18n.tr("Installs into %1. Turn it on there under Settings, Plugins.", "plugin installation confirmation, note for a plugin of another Dux app, %1 is the app name").arg(plugin.app.name) : I18n.tr("Plugin is disabled - enable in Plugins settings to use"));
         installConfirm.showWithOptions({
             "title": I18n.tr("Install Plugin", "plugin installation dialog title"),
-            "message": I18n.tr("Install plugin '%1' from the DMS registry?", "plugin installation confirmation").arg(pluginId),
+            "message": lines.join("\n\n"),
+            "reviewUrl": HtmlSanitize.isSafeLink(plugin.repo || "") ? plugin.repo : "",
             "confirmText": I18n.tr("Install", "install action button"),
             "cancelText": I18n.tr("Cancel"),
-            "onConfirm": () => installPlugin(pluginId, pluginId, true),
+            "danger": !plugin.firstParty,
+            "onConfirm": () => installPlugin(plugin.id, name, false),
             "onCancel": () => hide()
         });
     }
@@ -1011,7 +1051,7 @@ RegistryBrowserWindow {
             }
             DFilterChips {
                 width: parent.width
-                model: root.typeFilterOptions
+                model: root.typeFilterOptions.concat(root.appFilterOptions)
                 multiSelect: true
                 selectedValues: root.typeFilters
                 onSelectionToggled: (index, selected) => {

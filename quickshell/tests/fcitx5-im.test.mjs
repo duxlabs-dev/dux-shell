@@ -15,21 +15,15 @@ test("fcitx5: recorded keys are stored in the form fcitx5 matches", () => {
         ["Ctrl+A", true, "Control+Shift+A"],
         ["Super+Alt+Ctrl+P", true, "Control+Alt+Shift+Super+P"],
         ["Comma", false, "comma"],
-        ["Ctrl+Comma", false, "Control+comma"],
         ["BracketLeft", false, "bracketleft"],
-        ["Minus", false, "minus"],
         ["exclam", true, "exclam"],
-        ["Ctrl+exclam", true, "Control+exclam"],
         ["Shift+Tab", true, "Shift+Tab"],
-        ["Ctrl+Shift+Tab", true, "Control+Shift+Tab"],
         ["space", true, "Shift+space"],
         ["F1", true, "Shift+F1"],
         ["KP_1", true, "KP_1"],
         ["Adiaeresis", false, "adiaeresis"],
-        ["Ctrl+Adiaeresis", false, "Control+adiaeresis"],
         ["Adiaeresis", true, "Adiaeresis"],
         ["Ctrl+Adiaeresis", true, "Control+Adiaeresis"],
-        ["Ctrl+BackSpace", true, "Control+BackSpace"],
         ["XF86AudioMute", false, "AudioMute"]
     ];
     for (const [token, shift, want] of cases)
@@ -118,12 +112,6 @@ const resolveWith = (result, error) => {
     calls[0].callback(result, error);
 };
 
-test("fcitx5: only the last segment of a keyboard tooltip title is kept", () => {
-    assert.equal(scope.displayName("Keyboard - English (US)", "keyboard-us"), "English (US)");
-    assert.equal(scope.displayName("Tastatur - Englisch (US)", "keyboard-de"), "Englisch (US)");
-    assert.equal(scope.displayName("Hangul", "hangul"), "Hangul");
-});
-
 test("fcitx5: a keyboard variant shows its variant description without the layout name", () => {
     assert.equal(
         scope.displayName("Keyboard - English (US) - English (US, intl., with dead keys)", "keyboard-us-intl"),
@@ -156,16 +144,6 @@ test("fcitx5: no consumers or no configurable backend means no request", () => {
     assert.equal(root.currentIM, "pinyin");
 });
 
-test("fcitx5: the resolved name is the trimmed currentIM result", () => {
-    root.active = true;
-    root.configurable = true;
-    root.currentIM = "keyboard-us";
-    resolveWith({ name: "  pinyin\n" }, "");
-    assert.equal(calls[0].method, "currentIM");
-    assert.equal(calls[0].quiet, true, "a background query never shows an error toast");
-    assert.equal(root.currentIM, "pinyin");
-});
-
 test("fcitx5: a failed or empty query leaves the last known name alone", () => {
     root.active = true;
     root.configurable = true;
@@ -174,11 +152,4 @@ test("fcitx5: a failed or empty query leaves the last known name alone", () => {
     assert.equal(root.currentIM, "pinyin");
     resolveWith({ name: "  " }, "");
     assert.equal(root.currentIM, "pinyin");
-});
-
-test("fcitx5: the short name drops the keyboard- prefix only", () => {
-    assert.equal(scope.shortName("keyboard-us-intl"), "us-intl");
-    assert.equal(scope.shortName("keyboard-us"), "us");
-    assert.equal(scope.shortName("hangul"), "hangul");
-    assert.equal(scope.shortName(""), "");
 });

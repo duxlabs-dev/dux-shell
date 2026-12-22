@@ -24,6 +24,12 @@ HyprlandFocusGrab {
         onTriggered: root._release()
     }
 
+    // Hyprland refocuses on its own once the grab is gone; activating over a window it picked bounces focus and warps the cursor (#4699)
+    property Timer _restoreTimer: Timer {
+        interval: Timing.settleShort
+        onTriggered: root._restoreToplevel = root.liveToplevel ? null : KeyboardFocus.restoreToplevel(root._restoreToplevel)
+    }
+
     // Hyprland may hand the keyboard to any surface in a grab's first commit, so that commit holds only the keyboard window.
     windows: active ? _keyboardWindows.concat(peerWindows) : _keyboardWindows
 
@@ -42,7 +48,11 @@ HyprlandFocusGrab {
         // Restoring a toplevel from another workspace would drag the user back
         // to the workspace they just navigated away from (#2963)
         const workspaceChanged = String(WorkspaceModel.hyprlandKey(Hyprland.focusedWorkspace)) !== _restoreWorkspace;
-        _restoreToplevel = (_compositorCleared || workspaceChanged) ? null : KeyboardFocus.restoreToplevel(_restoreToplevel);
+        if (_compositorCleared || workspaceChanged) {
+            _restoreToplevel = null;
+            return;
+        }
+        _restoreTimer.restart();
     }
 
     // Hyprland can leave the keyboard unfocused when a grab outlives its keyboard surface (#4383)
@@ -60,6 +70,7 @@ HyprlandFocusGrab {
             return;
         }
         _releaseTimer.stop();
+        _restoreTimer.stop();
         _held = true;
         _compositorCleared = false;
         _restoreToplevel = KeyboardFocus.captureActiveToplevel();

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.Widgets
 
@@ -19,6 +20,8 @@ PanelWindow {
     property string layerNamespace: "dms:dock-context-menu"
     property real menuMaxWidth: 400
     property real menuMinWidth: 180
+    readonly property real menuPadding: DCommon.Style.spacingXS
+    readonly property real menuRadius: DCommon.Style.cornerRadiusL
     // Growing from the top keeps the clicked row under the pointer.
     property real heldY: -1
 
@@ -94,7 +97,7 @@ PanelWindow {
         blurY: menuContainer.y
         blurWidth: root.visible ? menuContainer.width : 0
         blurHeight: root.visible ? menuContainer.height : 0
-        blurRadius: Theme.windowRadius
+        blurRadius: root.menuRadius
     }
 
     WlrLayershell.namespace: root.layerNamespace
@@ -140,12 +143,12 @@ PanelWindow {
             return Math.min(root.height - height - 10, root.anchorPos.y);
         }
 
-        width: Math.min(root.menuMaxWidth, Math.max(root.menuMinWidth, menuColumn.implicitWidth + Theme.spacingS * 2))
-        height: Math.min(root.height - 20, menuColumn.implicitHeight + Theme.spacingS * 2)
-        color: Theme.floatingSurface
-        radius: Theme.windowRadius
-        border.color: BlurService.borderColor
-        border.width: BlurService.borderWidth
+        width: Math.min(root.menuMaxWidth, Math.max(root.menuMinWidth, menuColumn.rowsWidth + root.menuPadding * 2))
+        height: Math.min(root.height - 20, menuColumn.implicitHeight + root.menuPadding * 2)
+        color: Theme.readableSurfaceHigh
+        radius: root.menuRadius
+        border.color: BlurService.standaloneBorderColor
+        border.width: BlurService.standaloneBorderWidth
 
         opacity: root.visible ? 1 : 0
         visible: opacity > 0
@@ -167,31 +170,31 @@ PanelWindow {
             }
         }
 
-        Rectangle {
+        ElevationShadow {
             anchors.fill: parent
-            anchors.topMargin: 4
-            anchors.leftMargin: 2
-            anchors.rightMargin: -2
-            anchors.bottomMargin: -4
-            radius: parent.radius
-            color: Qt.rgba(0, 0, 0, 0.15)
             z: -1
+            level: Theme.elevationLevel2
+            targetRadius: parent.radius
+            targetColor: "transparent"
+            shadowEnabled: Theme.elevationEnabled
         }
 
         DFlickable {
             id: menuFlickable
             anchors.fill: parent
-            anchors.margins: Theme.spacingS
+            anchors.margins: root.menuPadding
             clip: true
             contentWidth: width
             contentHeight: menuColumn.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
             interactive: contentHeight > height + 0.5
 
-            Column {
+            DMenuRows {
                 id: menuColumn
                 width: menuFlickable.width
-                spacing: 1
+                inset: root.menuPadding
+                outerRadius: Math.max(0, root.menuRadius - inset)
+                innerRadius: Math.min(DCommon.Style.cornerRadiusS, outerRadius)
             }
         }
     }

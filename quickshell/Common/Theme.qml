@@ -404,6 +404,9 @@ Singleton {
     readonly property color hostRecessSurface: lightSurfaces ? Tonal.dropTone(hostSurface, Tonal.LIGHT_RECESS_DROP) : hostSurface
     readonly property color tooltipSurface: typeof SettingsData === "undefined" ? inverseSurface : surfaceRoleColor(SettingsData.tooltipSurfaceColor, SettingsData.tooltipSurfaceCustomColor, inverseSurface)
     readonly property color tooltipText: Contrast.readableOn(tooltipSurface, [inverseOnSurface, surfaceText, (isLightColor(tooltipSurface) ? contrastDark : contrastLight)])
+    // A MacBook camera housing is black glass on every theme, so a surface meant to blend with it is too.
+    readonly property color notchSurface: "#000000"
+    readonly property color notchSurfaceText: Contrast.readableOn(notchSurface, [surfaceText, inverseOnSurface, contrastLight])
     readonly property real containerSaturation: typeof SettingsData === "undefined" ? 1 : SettingsData.containerSaturation / 100
     readonly property real containerTint: (currentThemeData.containerTint ?? Tonal.defaultTint(surfaceContainer)) * containerSaturation
     // softContainer steps below its base on light surfaces, and the dim host is the lowest role there
@@ -1183,7 +1186,12 @@ Singleton {
     }
     // Focus rings draw outside the window, so the border eats into the gap and widens the corner.
     readonly property real windowCornerLimit: compositorOuterGap < 0 ? Infinity : CornerClearance.limit(compositorOuterGap - compositorBorderSize, windowRadius + compositorBorderSize)
-    readonly property real frameRadius: typeof SettingsData === "undefined" ? 0 : Math.min(SettingsData.frameRounding, windowCornerLimit)
+    readonly property real frameRadius: {
+        if (typeof SettingsData === "undefined")
+            return 0;
+        const rounding = SettingsData.frameRounding;
+        return Math.min(rounding >= 0 ? rounding : windowRadius, windowCornerLimit);
+    }
 
     function scaledRadius(radius, limit) {
         return Shape.scaledRadius(radius, limit, shapeScale, fixedRadius);
@@ -1877,8 +1885,8 @@ Singleton {
         if (typeof SettingsData !== "undefined" && SettingsData.matugenBrowserProfiles) {
             args.push("--browser-profiles");
         }
-        if (typeof SettingsData !== "undefined" && SettingsData.terminalOpacity < 100) {
-            args.push("--terminal-opacity", SettingsData.terminalOpacity.toString());
+        if (typeof SettingsData !== "undefined" && SettingsData.terminalOpacityEnabled) {
+            args.push("--terminal-opacity", SettingsData.terminalOpacityEffective.toString());
         }
         if (typeof SettingsData !== "undefined" && SettingsData.terminalPalette !== "default") {
             args.push("--terminal-palette", SettingsData.terminalPalette);

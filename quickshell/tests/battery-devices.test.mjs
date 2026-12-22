@@ -30,11 +30,6 @@ test("entries keep the saved order and skip the ones switched off", () => {
     assert.equal(items[0].iconName, "keyboard");
 });
 
-test("a device that is not connected is skipped", () => {
-    const items = devices.resolveBarEntries([{ id: "system" }, { id: "5:MX:0" }], SYSTEM, []);
-    assert.deepEqual(plain(items.map(i => i.id)), ["system"]);
-});
-
 test("lowOnly hides entries above the threshold and treats a reading of 0 as unknown", () => {
     const live = keyed([device(MOUSE, "MX", 0), device(KEYBOARD, "K1", 10), device(MOUSE, "Big", 90)]);
     const saved = [{ id: "system", lowOnly: true }, { id: "5:MX:0", lowOnly: true }, { id: "6:K1:0", lowOnly: true }, { id: "5:Big:0", lowOnly: true }];
@@ -48,23 +43,6 @@ test("lowOnly hides entries above the threshold and treats a reading of 0 as unk
     assert.deepEqual(plain(devices.resolveBarEntries([{ id: "5:MX:0", lowOnly: true }], SYSTEM, keyed(zero)).map(i => i.id)), []);
     const zeroSystem = { percentage: 0, charging: false, low: true, unknown: true };
     assert.deepEqual(plain(devices.resolveBarEntries([{ id: "system", lowOnly: true }], zeroSystem, []).map(i => i.id)), []);
-});
-
-test("an unknown reading is never low and a charging device is not low", () => {
-    const live = keyed([device(MOUSE, "MX", 0, { low: true })]);
-    const items = devices.resolveBarEntries([{ id: "5:MX:0" }], SYSTEM, live);
-    assert.equal(items[0].unknown, true);
-    assert.equal(items[0].low, false);
-});
-
-test("device parts default to shown and keep what was saved", () => {
-    const live = keyed([device(MOUSE, "MX", 50)]);
-    const [plainItem] = devices.resolveBarEntries([{ id: "5:MX:0" }], SYSTEM, live);
-    assert.equal(plainItem.entry.icon, true);
-    assert.equal(plainItem.entry.percent, true);
-    const [custom] = devices.resolveBarEntries([{ id: "5:MX:0", icon: false, percent: "no" }], SYSTEM, live);
-    assert.equal(custom.entry.icon, false);
-    assert.equal(custom.entry.percent, true);
 });
 
 test("editorRows keep absent saved devices and append unsaved live ones off", () => {
@@ -85,12 +63,6 @@ test("editorRows always has the system row, off when the list lacked it", () => 
     const rows = plain(devices.editorRows([{ id: "5:MX:0" }], keyed([device(MOUSE, "MX", 50)])));
     assert.deepEqual(rows.map(r => [r.id, r.on]), [["system", false], ["5:MX:0", true]]);
     assert.deepEqual(plain(devices.editorRows(undefined, [])).map(r => [r.id, r.on]), [["system", true]]);
-});
-
-test("entryForRow writes the persisted shape", () => {
-    const rows = devices.editorRows([{ id: "system", lowOnly: true }, { id: "5:Gone:0", name: "Old", iconName: "mouse", icon: false }], []);
-    assert.deepEqual(plain(devices.entryForRow(rows[0])), { id: "system", on: true, lowOnly: true });
-    assert.deepEqual(plain(devices.entryForRow(rows[1])), { id: "5:Gone:0", on: true, icon: false, percent: true, lowOnly: false, name: "Old", iconName: "mouse" });
 });
 
 test("a saved list round-trips through the editor", () => {

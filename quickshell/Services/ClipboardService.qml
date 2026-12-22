@@ -227,6 +227,9 @@ Singleton {
         else
             unpinnedEntries = entries;
 
+        if (pinned !== savedTab)
+            return;
+
         const index = selectedId === undefined ? -1 : entries.findIndex(e => e.id === selectedId);
         if (index >= 0)
             selectedIndex = index;

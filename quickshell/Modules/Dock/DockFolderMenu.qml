@@ -191,8 +191,8 @@ DockContextMenuBase {
 
     FocusScope {
         id: panel
-        width: Math.max(0, Math.min(root.menuMinWidth, root.menuMaxWidth) - Theme.spacingS * 2)
-        height: content.implicitHeight + (Theme.spacingL - Theme.spacingS) * 2
+        width: Math.max(0, Math.min(root.menuMinWidth, root.menuMaxWidth) - root.menuPadding * 2)
+        height: content.implicitHeight + content.y * 2
         Keys.onEscapePressed: {
             if (root.memberDragActive)
                 root.draggedMember = null;
@@ -202,7 +202,7 @@ DockContextMenuBase {
 
         Rectangle {
             anchors.fill: parent
-            radius: Theme.cornerRadiusM
+            radius: Math.max(0, root.menuRadius - root.menuPadding)
             color: "transparent"
             border.color: Theme.primary
             border.width: Theme.outlineWidth * 2
@@ -248,7 +248,7 @@ DockContextMenuBase {
 
         Column {
             id: content
-            x: Theme.spacingL - Theme.spacingS
+            x: Theme.spacingL - root.menuPadding
             y: x
             width: parent.width - x * 2
             spacing: Theme.spacingS

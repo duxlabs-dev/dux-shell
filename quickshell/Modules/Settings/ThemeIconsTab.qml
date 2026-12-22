@@ -14,18 +14,27 @@ Item {
     property var cachedIconThemes: SettingsData.availableIconThemes
     property bool editLight: SessionData.isLightMode
     readonly property string editThemeKey: SettingsData.iconThemePerMode && editLight ? "iconThemeLight" : "iconThemeDark"
-    // The pack being edited, which is not the active one while the picker targets the other mode.
     readonly property string pickedIconTheme: editThemeKey === "iconThemeLight" ? SettingsData.iconThemeLight : SettingsData.iconThemeDark
-    readonly property string pickedIconMode: SettingsData.iconThemePerMode ? (editLight ? "light" : "dark") : (SessionData.isLightMode ? "light" : "dark")
-    // Dux Icons is built in the theme colors; it has its own options in place of folder recoloring.
+    readonly property bool pickedLight: SettingsData.iconThemePerMode ? editLight : SessionData.isLightMode
+    readonly property string pickedIconMode: pickedLight ? "light" : "dark"
     readonly property bool pickedSelfBuiltIcons: IconFolders.isSelf(pickedIconTheme)
-    readonly property bool tiledAppIcons: IconFolders.tiledApps(SettingsData.iconAppStyle)
-    // In the order of IconFolders.shapes().
-    readonly property var iconShapeLabels: [I18n.tr("Circle", "icon shape"), I18n.tr("Squircle", "icon shape"), I18n.tr("Rounded square", "icon shape"), I18n.tr("Square", "icon shape"), I18n.tr("Hexagon", "icon shape"), I18n.tr("Cookie", "icon shape, a circle with a scalloped edge"), I18n.tr("Clover", "icon shape, a square with rounded lobes at its corners")]
-    readonly property var iconShapeImages: IconFolders.shapes().map(shape => "svg:" + IconFolders.shapeUrl(shape, Theme.primary.toString()))
-    readonly property bool selfBuiltIconsMissing: pickedSelfBuiltIcons && iconFolderProbeDone && iconFolderProbe?.code === "no-generator"
+    readonly property bool untiledAppIcons: IconFolders.untiled(SettingsData.iconShape)
+    readonly property bool iconTilesDrawn: IconFolders.tilesDrawn(SettingsData.iconShape, SettingsData.iconFileStyle)
+    readonly property bool glassAppTiles: SettingsData.iconAppStyle === "glass" && !untiledAppIcons
+    readonly property bool tiledAppIcons: IconFolders.tiledApps(SettingsData.iconAppStyle, SettingsData.iconShape)
+    readonly property var iconShapes: IconFolders.shapes(iconFolderProbe)
+    readonly property var iconShapeLabels: ({
+            "none": I18n.tr("None", "icon shape, app icons drawn without a tile"),
+            "circle": I18n.tr("Circle", "icon shape"),
+            "squircle": I18n.tr("Squircle", "icon shape"),
+            "rounded": I18n.tr("Rounded square", "icon shape"),
+            "square": I18n.tr("Square", "icon shape"),
+            "hexagon": I18n.tr("Hexagon", "icon shape"),
+            "cookie": I18n.tr("Cookie", "icon shape, a circle with a scalloped edge"),
+            "clover": I18n.tr("Clover", "icon shape, a square with rounded lobes at its corners")
+        })
+    readonly property var iconShapeImages: iconShapes.map(shape => "svg:" + IconFolders.shapeUrl(shape, Theme.primary.toString()))
     readonly property bool offersIconFinishStrength: pickedSelfBuiltIcons && IconFolders.offers(iconFolderProbe, "finish-strength")
-    // A pack that cannot turn its highlight off only shades or not.
     readonly property var iconFinishes: IconFolders.offers(iconFolderProbe, "highlight") ? IconFolders.finishes() : ["flat", "shaded"]
     readonly property var iconFinishLabels: ({
             "flat": I18n.tr("Flat", "Dux Icons tile finish option, plain tiles"),
@@ -45,8 +54,8 @@ Item {
     property var iconFolderProbe: null
     property bool iconFolderProbeDone: false
     property bool iconFolderEnabling: false
+    property bool iconFolderProbing: false
     property bool pageActive: false
-    property bool previewsBuilt: false
     readonly property var modeTargets: [
         {
             "value": "dark",
@@ -69,48 +78,23 @@ Item {
         }
         themePacks.loadLibrary();
     }
-    // Empty while folder recoloring can be turned on for the picked pack.
-    readonly property string iconFolderBlocker: {
-        if (pickedIconTheme === "System Default")
-            return iconFolderProbeText("system-default", "");
-        if (!Theme.matugenAvailable)
-            return I18n.tr("Install the %1 package for dynamic theming", "matugen installation hint, %1 is the package name").arg("matugen");
-        if (!iconFolderProbeDone || iconFolderProbe?.supported)
-            return "";
-        return iconFolderProbeText(iconFolderProbe?.code ?? "", iconFolderProbe?.reason ?? "");
-    }
-
-    // The Go probe's English reason is shown only for a code this shell does not know yet.
-    function iconFolderProbeText(code, reason) {
-        const unsupported = I18n.tr("%1 is not supported", "folder recolor toggle, %1 is an icon theme name").arg(pickedIconTheme);
-        switch (code) {
-        case "system-default":
-            return I18n.tr("Pick an icon theme first", "folder recolor toggle, disabled while System Default is selected");
-        case "not-found":
-            return I18n.tr("%1 is not installed", "folder recolor toggle, %1 is an icon theme name").arg(pickedIconTheme);
-        case "unreadable":
-            return I18n.tr("%1 could not be read", "folder recolor toggle, %1 is an icon theme name").arg(pickedIconTheme);
-        case "no-colored-folders":
-            return I18n.tr("%1 has no folders that can be recolored", "folder recolor toggle, %1 is an icon theme name").arg(pickedIconTheme);
-        case "unsupported-pack":
-            return unsupported;
-        }
-        return reason || unsupported;
-    }
+    readonly property bool iconFolderBlocked: pickedIconTheme === "System Default" || !Theme.matugenAvailable || (iconFolderProbeDone && !iconFolderProbe?.supported)
 
     onPickedIconThemeChanged: {
         if (pageActive)
             probeIconFolders(false);
     }
-    // Cached pages stay alive off screen, so the theme list and probe catch up only when shown.
+    Component.onCompleted: {
+        libraryStale = false;
+        themePacks.refresh();
+        probeIconFolders(false);
+    }
+
+    // Cached pages stay alive off screen, so the library and probe catch up when shown again.
     onPageActiveChanged: {
         if (!pageActive)
             return;
-        if (!previewsBuilt) {
-            previewsBuilt = true;
-            libraryStale = false;
-            themePacks.refresh();
-        } else if (libraryStale) {
+        if (libraryStale) {
             libraryStale = false;
             themePacks.loadLibrary();
         }
@@ -124,14 +108,17 @@ Item {
         iconFolderProbe = null;
         iconFolderProbeDone = false;
         iconFolderEnabling = false;
+        iconFolderProbing = false;
         if (theme === "System Default" || !(enable || SettingsData.iconFolderRecolor || IconFolders.isSelf(theme)))
             return;
         iconFolderEnabling = enable;
+        iconFolderProbing = true;
         Proc.runCommand(null, [Proc.dmsBin, "matugen", "icon-folders", "--icon-theme", theme, "--mode", pickedIconMode, "--state-dir", Theme.stateDir, "--probe"], (output, exitCode) => {
             if (theme !== root.iconFolderProbeTheme)
                 return;
             root.iconFolderProbe = exitCode === 0 ? IconFolders.parseProbe(output) : null;
             root.iconFolderProbeDone = true;
+            root.iconFolderProbing = false;
             if (!root.iconFolderEnabling)
                 return;
             root.iconFolderEnabling = false;
@@ -155,6 +142,8 @@ Item {
     }
 
     SettingsPage {
+        loading: !themePacks.loaded || root.iconFolderProbing
+
         SettingsCard {
             tab: "theme"
             tags: ["icon", "theme", "system"]
@@ -177,7 +166,6 @@ Item {
                 packs: themePacks
                 themes: root.cachedIconThemes || []
                 currentValue: root.pickedIconTheme
-                previewsActive: root.previewsBuilt
                 labelOf: name => IconFolders.label(name)
                 detailOf: name => name === "System Default" ? SettingsData.systemDefaultIconTheme : ""
                 previewsOf: name => themePacks.iconLibrary[name === "System Default" ? SettingsData.systemDefaultIconTheme : name]?.icons ?? []
@@ -202,12 +190,11 @@ Item {
             SettingsDropdownRow {
                 visible: root.pickedSelfBuiltIcons
                 tab: "theme"
-                tags: ["icon", "shape", "tile", "base", "plate", "badge", "circle", "squircle", "rounded", "square", "hexagon", "cookie", "clover", "dux"]
+                tags: ["icon", "shape", "tile", "base", "plate", "badge", "none", "original", "circle", "squircle", "rounded", "square", "hexagon", "cookie", "clover", "dux"]
                 settingKey: "iconShape"
                 text: I18n.tr("Icon shape", "Dux Icons setting, the outline of the tile behind every icon")
-                enabled: !root.selfBuiltIconsMissing
-                options: root.iconShapeLabels
-                optionValues: IconFolders.shapes()
+                options: root.iconShapes.map(shape => root.iconShapeLabels[shape])
+                optionValues: root.iconShapes
                 optionImages: root.iconShapeImages
                 currentValue: SettingsData.iconShape
                 onValueChanged: value => SettingsData.set("iconShape", value)
@@ -219,7 +206,6 @@ Item {
                 tags: ["icon", "app", "style", "color", "colour", "tinted", "duotone", "themed", "monochrome", "mono", "gray", "grey", "tint", "clear", "glass", "translucent", "dux", "dynamic"]
                 settingKey: "iconAppStyle"
                 text: I18n.tr("App icon style", "Dux Icons setting, how app icons are colored")
-                enabled: !root.selfBuiltIconsMissing
                 options: root.iconAppStyles.map(style => root.iconAppStyleLabels[style])
                 optionValues: root.iconAppStyles
                 currentValue: SettingsData.iconAppStyle
@@ -227,28 +213,26 @@ Item {
             }
 
             SettingsDropdownRow {
-                visible: root.pickedSelfBuiltIcons
+                visible: root.pickedSelfBuiltIcons && root.iconTilesDrawn
                 tab: "theme"
                 tags: ["icon", "finish", "gradient", "shade", "shaded", "shading", "highlight", "rim", "edge", "shine", "flat", "tile", "base", "plate", "badge", "dux"]
                 settingKey: "iconFinish"
                 text: I18n.tr("Tile finish", "Dux Icons setting, how each icon tile is shaded and lit")
-                description: SettingsData.iconAppStyle === "glass" ? I18n.tr("Glass app tiles keep their own sheen and rim", "Dux Icons tile finish description when the Glass app style is picked") : ""
-                enabled: !root.selfBuiltIconsMissing
+                description: root.glassAppTiles ? I18n.tr("Glass app tiles keep their own sheen and rim", "Dux Icons tile finish description when the Glass app style is picked") : ""
                 options: root.iconFinishes.map(finish => root.iconFinishLabels[finish])
                 optionValues: root.iconFinishes
                 currentValue: SettingsData.iconFinish
                 onValueChanged: value => SettingsData.set("iconFinish", value)
             }
 
-            // -1 is the pack's own strength; quantized stops and debounced commit avoid rebuilding while dragging or stepping.
+            // -1 is the pack's own strength.
             SettingsToggleSliderRow {
-                visible: root.offersIconFinishStrength && (SettingsData.iconFinish !== "flat" || SettingsData.iconAppStyle === "glass")
+                visible: root.offersIconFinishStrength && root.iconTilesDrawn && (SettingsData.iconFinish !== "flat" || root.glassAppTiles)
                 tab: "theme"
                 tags: ["icon", "finish", "strength", "shade", "highlight", "glass", "frost", "frosted", "clear", "liquid", "transparency", "opacity", "dux"]
                 settingKey: "iconFinishStrength"
                 text: I18n.tr("Finish strength", "Dux Icons setting, how strong the tile shading and highlight are")
                 sliderText: I18n.tr("Strength")
-                enabled: !root.selfBuiltIconsMissing
                 checked: SettingsData.iconFinishStrength >= 0
                 value: Math.max(0, SettingsData.iconFinishStrength)
                 minimum: 0
@@ -302,7 +286,6 @@ Item {
                 tags: ["icon", "tile", "base", "plate", "badge", "color", "colour", "app", "theme", "edge", "match", "ring", "dux"]
                 settingKey: "iconTileColor"
                 text: I18n.tr("Tile color", "Dux Icons setting, where the color of the tile behind each app icon comes from")
-                enabled: !root.selfBuiltIconsMissing
                 options: [I18n.tr("Theme", "Dux Icons tile color option, tiles take the theme colors"), I18n.tr("App color", "Dux Icons tile color option, each tile takes a color from its app's icon"), I18n.tr("Edge Match", "Dux Icons tile color option, each tile takes the color of the app icon's own background, and the icon grows to fill it without touching the edge"), I18n.tr("Ring", "Dux Icons tile color option, a neutral tile with a ring in the app's color")]
                 optionValues: ["theme", "app", "edge", "ring"]
                 currentValue: SettingsData.iconTileColor
@@ -315,7 +298,6 @@ Item {
                 tags: ["icon", "tile", "base", "plate", "badge", "color", "colour", "app", "source", "common", "dux"]
                 settingKey: "iconColorSource"
                 text: I18n.tr("App color", "Dux Icons setting, how the tile color is picked from an app's icon")
-                enabled: !root.selfBuiltIconsMissing
                 options: [I18n.tr("Best match", "Dux Icons app color source option, picks the color the way the wallpaper's theme color is picked"), I18n.tr("Most common", "Dux Icons app color source option, picks the color that covers most of the icon")]
                 optionValues: ["score", "common"]
                 currentValue: SettingsData.iconColorSource
@@ -323,12 +305,11 @@ Item {
             }
 
             SettingsDropdownRow {
-                visible: root.pickedSelfBuiltIcons && IconFolders.tileStyled(SettingsData.iconAppStyle, SettingsData.iconTileColor)
+                visible: root.pickedSelfBuiltIcons && IconFolders.tileStyled(SettingsData.iconAppStyle, SettingsData.iconTileColor, SettingsData.iconShape)
                 tab: "theme"
                 tags: ["icon", "tile", "base", "plate", "badge", "style", "vivid", "muted", "tonal", "app", "dux"]
                 settingKey: "iconTileStyle"
                 text: I18n.tr("Tile style", "Dux Icons setting, how strong the app's own color is on its tile")
-                enabled: !root.selfBuiltIconsMissing
                 options: [I18n.tr("Tonal", "Dux Icons tile style option, a soft tone of the app's color"), I18n.tr("Vivid", "Dux Icons tile style option, the app's color as strong as in its icon"), I18n.tr("Muted", "Dux Icons tile style option, a near-gray tint of the app's color", true)]
                 optionValues: ["tonal", "content", "neutral"]
                 currentValue: SettingsData.iconTileStyle
@@ -341,7 +322,6 @@ Item {
                 tags: ["icon", "file", "files", "folder", "folders", "mime", "type", "color", "colour", "tile", "standard", "base", "papirus", "dux"]
                 settingKey: "iconFileStyle"
                 text: I18n.tr("Files & folders", "Dux Icons setting, how file and folder icons are drawn")
-                enabled: !root.selfBuiltIconsMissing
                 options: [I18n.tr("Standard", "Dux Icons files and folders option, files and folders sit on the theme tile like every other icon"), I18n.tr("Color", "Dux Icons files and folders option, colored folders and a color for each file type, like Papirus")]
                 optionValues: ["standard", "color"]
                 currentValue: SettingsData.iconFileStyle
@@ -354,7 +334,7 @@ Item {
                 tags: ["icon", "folder", "color", "recolor", "theme", "matugen", "dynamic"]
                 settingKey: "iconFolderRecolor"
                 text: I18n.tr("Match folder colors to theme", "icon theme toggle, recolors the picked icon pack's folders with the theme colors")
-                enabled: SettingsData.iconFolderRecolor || root.iconFolderBlocker === ""
+                enabled: SettingsData.iconFolderRecolor || !root.iconFolderBlocked
                 toggling: root.iconFolderEnabling
                 checked: SettingsData.iconFolderRecolor
                 onToggled: checked => {

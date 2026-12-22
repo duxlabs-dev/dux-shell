@@ -10,129 +10,146 @@ import qs.Modules.Settings.Widgets
 Column {
     id: root
 
-    readonly property string migrateDocsUrl: Site.docs + "/dms/cli-migrate"
-    readonly property string compositorDocsUrl: Site.docs + "/dms/compositors"
-
     readonly property var features: [
         {
-            "icon": "density_medium",
+            "icon": "memory",
             "shape": "softBurst",
             "hoverShape": "flower",
             "accent": "purple",
-            "heading": "Interface density",
-            "description": "Spacious, Comfortable, Compact, or Dense, with text and fields scaling along",
-            "target": "theme_surfaces"
+            "heading": "dux-qt-runtime",
+            "description": I18n.tr("Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.", "release highlight description"),
+            "target": Site.web + "/blog/v2-2-release#dux-qt-runtime"
         },
         {
-            "icon": "rounded_corner",
+            "icon": "tune",
             "shape": "cookie9",
             "hoverShape": "sunny",
             "accent": "blue",
-            "heading": "DMS Classic",
-            "description": "One corner radius on every control, no pills or press morphing",
-            "target": "theme_surfaces"
+            "heading": I18n.tr("Control Center"),
+            "description": I18n.tr("Multiple pages, improved editor, new Airplane Mode and screenshot tiles.", "release highlight description"),
+            "target": Site.web + "/blog/v2-2-release#control-center"
         },
         {
-            "icon": "lyrics",
+            "icon": "switch_account",
             "shape": "clover4",
             "hoverShape": "cookie4",
-            "accent": "pink",
-            "heading": "Media player",
-            "description": "An Expressive redesign, a reworked Bento layout, and lyrics in the island",
-            "target": "media_player"
+            "accent": "green",
+            "heading": I18n.tr("Profiles"),
+            "description": I18n.tr("Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.", "release highlight description"),
+            "target": "profiles"
         },
         {
-            "icon": "monitor_heart",
+            "icon": "lan",
             "shape": "sunny",
             "hoverShape": "softBurst",
-            "accent": "green",
-            "heading": "System monitor",
-            "description": "Per-device graphs, disk health, process details, and a shareable report",
-            "target": "system_monitor"
+            "accent": "pink",
+            "heading": I18n.tr("Network"),
+            "description": I18n.tr("Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.", "release highlight description"),
+            "target": "network_connections"
         },
         {
-            "icon": "movie",
+            "icon": "palette",
+            "shape": "flower",
+            "hoverShape": "sunny",
+            "accent": "green",
+            "heading": I18n.tr("Appearance"),
+            "description": I18n.tr("Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.", "release highlight description"),
+            "target": "personalization"
+        },
+        {
+            "icon": "draw",
+            "shape": "cookie6",
+            "hoverShape": "gem",
+            "accent": "orange",
+            "heading": I18n.tr("Annotation", "release highlight title"),
+            "description": I18n.tr("Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.", "release highlight description"),
+            "target": "screenshot"
+        },
+        {
+            "icon": "folder_special",
+            "shape": "clover8",
+            "hoverShape": "puffy",
+            "accent": "yellow",
+            "heading": "Dux Files",
+            "description": I18n.tr("A new window layout with tabs, navigation controls, and a status bar.", "release highlight description"),
+            "target": Site.docs + "/dfiles"
+        },
+        {
+            "icon": "edit_note",
             "shape": "gem",
             "hoverShape": "cookie6",
             "accent": "orange",
-            "heading": "Video wallpapers",
-            "description": "Play a video as your wallpaper, paused while locked or covered",
-            "target": "wallpaper"
+            "heading": "Dux Edit",
+            "description": I18n.tr("Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.", "release highlight description"),
+            "target": Site.docs + "/dedit"
         },
         {
-            "icon": "keyboard",
+            "icon": "interests",
             "shape": "puffy",
             "hoverShape": "clover8",
             "accent": "teal",
-            "heading": "New OSDs",
-            "description": "Keyboard layout, Num Lock, and fcitx5 input method changes",
-            "target": "osd"
+            "heading": "Dux Icons",
+            "description": I18n.tr("Match app, folder, and file icons to your Material colors.", "release highlight description"),
+            "target": Site.docs + "/dicons"
         }
     ]
 
     readonly property var additions: [
         {
-            "icon": "space_dashboard",
-            "accent": "purple",
-            "title": "Dash",
-            "subtitle": "A user info card, keyboard navigation, and the tab bar on the island",
-            "target": "dank_dash"
-        },
-        {
-            "icon": "speaker",
-            "accent": "pink",
-            "title": "Audio",
-            "subtitle": "Turn audio cards off, and back on from their own list",
-            "target": "audio"
-        },
-        {
-            "icon": "partly_cloudy_day",
-            "accent": "blue",
-            "title": "Weather",
-            "subtitle": "MET Norway, with an ordered fallback when a provider is down",
-            "target": "weather"
-        },
-        {
-            "icon": "power_settings_new",
-            "accent": "red",
-            "title": "Power menu",
-            "subtitle": "Reboot into firmware setup",
-            "target": "power_sleep"
-        },
-        {
-            "icon": "view_quilt",
-            "accent": "green",
-            "title": "niri",
-            "subtitle": "Ready for the next release: release binds, lone modifier binds, and new window rules",
-            "target": root.compositorDocsUrl + "#next-niri-release"
-        },
-        {
-            "icon": "water_drop",
+            "icon": "folder_open",
             "accent": "teal",
-            "title": "Hyprland",
-            "subtitle": "Lua config only, Hyprland 0.57, and more wobbly window physics",
-            "target": root.compositorDocsUrl + "#hyprland-configuration"
+            "title": I18n.tr("Launcher"),
+            "subtitle": I18n.tr("Group apps in folders. Browse the icons view and see thumbnails for media files.", "release highlight description"),
+            "target": "launcher"
         },
         {
-            "icon": "view_column",
+            "icon": "monitor_heart",
+            "accent": "pink",
+            "title": I18n.tr("System Monitor"),
+            "subtitle": I18n.tr("CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.", "release highlight description"),
+            "target": "system_monitor"
+        },
+        {
+            "icon": "lock",
+            "accent": "purple",
+            "title": I18n.tr("Lock screen"),
+            "subtitle": I18n.tr("Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.", "release highlight description"),
+            "target": "lock_screen"
+        },
+        {
+            "icon": "animation",
+            "accent": "teal",
+            "title": I18n.tr("Compositors", "release highlight title"),
+            "subtitle": I18n.tr("Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.", "release highlight description"),
+            "target": "compositor_animations"
+        },
+        {
+            "icon": "schedule",
             "accent": "orange",
-            "title": "mangowm",
-            "subtitle": "Native config.toml support, for mangowm 0.18 and newer",
-            "target": root.compositorDocsUrl + "#mangowc-configuration"
+            "title": I18n.tr("Clock"),
+            "subtitle": I18n.tr("Show a second time zone beside the clock, or more time zones on hover.", "release highlight description"),
+            "target": "date_time"
         },
         {
-            "icon": "folder_special",
-            "accent": "yellow",
-            "title": "Dux suite",
-            "subtitle": "Folder colors and previews in Dux Files, calendar blur, and new dgop sensors",
-            "target": Site.docs + "/dfiles"
+            "icon": "extension",
+            "accent": "pink",
+            "title": I18n.tr("Plugins"),
+            "subtitle": I18n.tr("Reset a plugin's settings, or disable all plugins and restore them later.", "release highlight description"),
+            "target": "plugins"
+        },
+        {
+            "icon": "timer",
+            "accent": "blue",
+            "title": I18n.tr("Live activities"),
+            "subtitle": I18n.tr("Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.", "release highlight description"),
+            "target": Site.docs + "/dms/island#live-activities"
         },
         {
             "icon": "deployed_code",
-            "accent": "blue",
-            "title": "Fedora Atomic",
-            "subtitle": "The Dux installer supports Silverblue, Bazzite, and other bootc images",
-            "target": Site.docs + "/duxinstall#fedora-atomic--bootc-images"
+            "accent": "green",
+            "title": I18n.tr("New distributions", "release highlight title"),
+            "subtitle": I18n.tr("Install DMS on Linux Mint and AerynOS with the Dux installer.", "release highlight description"),
+            "target": Site.docs + "/duxinstall"
         }
     ]
 
@@ -150,7 +167,7 @@ Column {
 
     spacing: Theme.spacingL
 
-    ReleaseHero {
+    ChangelogHero {
         width: parent.width
     }
 
@@ -223,70 +240,6 @@ Column {
                         color: addition.accentPair?.onContainer ?? Theme.onPrimaryContainer
                     }
                 }
-            }
-        }
-    }
-
-    DCard {
-        width: parent.width
-        height: migrateNote.implicitHeight + pad * 2
-        tone: "tertiary"
-        pad: Theme.spacingL
-        restRadius: Theme.groupedListOuterRadius
-
-        Row {
-            id: migrateNote
-            width: parent.width
-            spacing: Theme.spacingL
-            LayoutMirroring.enabled: I18n.isRtl
-
-            DMaterialShape {
-                width: Theme.buttonHeightM
-                height: width
-                shape: "cookie6"
-                color: Theme.onTertiaryContainer
-
-                DIcon {
-                    anchors.centerIn: parent
-                    name: "move_down"
-                    size: Theme.iconSize
-                    color: Theme.tertiaryContainer
-                }
-            }
-
-            Column {
-                width: parent.width - Theme.buttonHeightM - docsButton.width - parent.spacing * 2
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Theme.spacingXXS
-
-                StyledText {
-                    width: parent.width
-                    text: "Move to the Dux Labs repositories"
-                    font.pixelSize: Theme.fontSizeLarge
-                    font.weight: Theme.fontWeightBold
-                    color: Theme.onTertiaryContainer
-                    wrapMode: Text.WordWrap
-                    horizontalAlignment: Text.AlignLeft
-                }
-
-                StyledText {
-                    width: parent.width
-                    text: "Packaged installs now update from Dux Labs. Run dms migrate dux once, it lists every repository it moves and asks first. On Arch, pacman swaps in dux-shell on its own."
-                    font.pixelSize: Theme.fontSizeMedium
-                    color: Theme.onTertiaryContainer
-                    wrapMode: Text.WordWrap
-                    horizontalAlignment: Text.AlignLeft
-                }
-            }
-
-            DButton {
-                id: docsButton
-                anchors.verticalCenter: parent.verticalCenter
-                text: I18n.tr("Docs")
-                iconName: "open_in_new"
-                backgroundColor: Theme.onTertiaryContainer
-                textColor: Theme.tertiaryContainer
-                onClicked: Qt.openUrlExternally(root.migrateDocsUrl)
             }
         }
     }

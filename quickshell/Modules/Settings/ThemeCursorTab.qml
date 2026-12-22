@@ -11,24 +11,23 @@ Item {
 
     property var parentModal: null
     property var cachedCursorThemes: SettingsData.availableCursorThemes
-    property bool pageActive: false
-    // Previews build the first time the page is on screen, not while it waits in the page cache.
-    property bool previewsBuilt: false
     readonly property string activeCursorTheme: SettingsData.cursorSettings.theme === "System Default" ? SettingsData.systemDefaultCursorTheme : SettingsData.cursorSettings.theme
-    // The sizes the selected cursor theme comes in, empty when it scales freely or is unknown.
     readonly property var cursorSizes: themePacks.cursorLibrary[activeCursorTheme]?.sizes ?? []
 
-    onPageActiveChanged: {
-        if (!pageActive || previewsBuilt)
-            return;
-        previewsBuilt = true;
-        themePacks.refresh();
-    }
+    Component.onCompleted: themePacks.refresh()
 
     ConfigInclude {
         id: cursorInclude
         includeKind: "cursor"
-        onFixed: SettingsData.updateCompositorCursor()
+        onFixed: {
+            SettingsData.updateCompositorCursor();
+            UmbrielService.refreshShadowState();
+        }
+    }
+
+    onVisibleChanged: {
+        if (visible && CompositorService.isUmbriel)
+            cursorInclude.check();
     }
 
     function setCursorHideTimeout(value) {
@@ -39,6 +38,9 @@ Item {
         } else if (CompositorService.isHyprland) {
             updated.hyprland = updated.hyprland || {};
             updated.hyprland.inactiveTimeout = value;
+        } else if (CompositorService.isUmbriel) {
+            updated.umbriel = updated.umbriel || {};
+            updated.umbriel.hideTimeoutMs = value;
         } else {
             updated.mango = updated.mango || {};
             updated.mango.cursorHideTimeout = value;
@@ -51,6 +53,9 @@ Item {
         if (CompositorService.isNiri) {
             updated.niri = updated.niri || {};
             updated.niri.hideWhenTyping = hide;
+        } else if (CompositorService.isUmbriel) {
+            updated.umbriel = updated.umbriel || {};
+            updated.umbriel.hideWhenTyping = hide;
         } else {
             updated.hyprland = updated.hyprland || {};
             updated.hyprland.hideOnKeyPress = hide;
@@ -60,8 +65,13 @@ Item {
 
     function setCursorHideOnTouch(hide) {
         const updated = JSON.parse(JSON.stringify(SettingsData.cursorSettings));
-        updated.hyprland = updated.hyprland || {};
-        updated.hyprland.hideOnTouch = hide;
+        if (CompositorService.isUmbriel) {
+            updated.umbriel = updated.umbriel || {};
+            updated.umbriel.hideOnTouch = hide;
+        } else {
+            updated.hyprland = updated.hyprland || {};
+            updated.hyprland.hideOnTouch = hide;
+        }
         SettingsData.set("cursorSettings", updated);
     }
 
@@ -79,9 +89,11 @@ Item {
     }
 
     SettingsPage {
+        loading: !themePacks.loaded
+
         SettingsNoteRow {
             visible: !CompositorService.supportsCursorConfig
-            text: I18n.tr("This compositor does not take cursor settings from DMS", "cursor settings page note when the compositor has no cursor config support")
+            text: I18n.tr("Unavailable", "cursor settings page note when the compositor has no cursor config support")
         }
 
         SettingsCard {
@@ -94,6 +106,12 @@ Item {
                 include: cursorInclude
             }
 
+            SettingsNoteRow {
+                visible: CompositorService.isUmbriel && UmbrielService.cursorShadowed.length > 0
+                noteIconName: "warning"
+                text: I18n.tr("Your config.toml overrides DMS cursor settings: %1", "warning listing keys from Umbriel's config.toml that override DMS-generated cursor settings").arg(UmbrielService.cursorShadowed.join(", "))
+            }
+
             ThemePackPicker {
                 tab: "theme"
                 tags: ["cursor", "mouse", "pointer", "theme", "install", "remove", "delete", "preview", "archive", "manage"]
@@ -102,7 +120,6 @@ Item {
                 packs: themePacks
                 themes: root.cachedCursorThemes || []
                 currentValue: SettingsData.cursorSettings.theme
-                previewsActive: root.previewsBuilt
                 fallbackIcon: "arrow_selector_tool"
                 detailOf: name => name === "System Default" ? SettingsData.systemDefaultCursorTheme : ""
                 previewsOf: name => themePacks.cursorLibrary[name === "System Default" ? SettingsData.systemDefaultCursorTheme : name]?.cursors ?? []
@@ -125,7 +142,6 @@ Item {
                 unit: "px"
                 modified: SettingsData.cursorSettings.size !== SettingsData.specDefault("cursorSettings").size
                 onResetRequested: SettingsData.setCursorSize(SettingsData.specDefault("cursorSettings").size)
-                // A single step from the buttons or arrow keys goes to the next size the theme has, anything else to the nearest one.
                 onSliderValueChanged: newValue => {
                     const current = SettingsData.cursorSettings.size;
                     const single = !dragging && Math.abs(newValue - current) === 1;
@@ -141,8 +157,12 @@ Item {
                         return SettingsData.cursorSettings.niri?.hideAfterInactiveMs || 0;
                     if (CompositorService.isHyprland)
                         return SettingsData.cursorSettings.hyprland?.inactiveTimeout || 0;
+                    if (CompositorService.isUmbriel)
+                        return SettingsData.cursorSettings.umbriel?.hideTimeoutMs || 0;
                     return SettingsData.cursorSettings.mango?.cursorHideTimeout || 0;
                 }
+                readonly property bool milliseconds: CompositorService.isNiri || CompositorService.isUmbriel
+                readonly property int enabledTimeout: milliseconds ? 1000 : 3
 
                 tab: "theme"
                 tags: ["cursor", "hide", "timeout", "inactive"]
@@ -152,12 +172,12 @@ Item {
                 checked: timeout > 0
                 value: timeout
                 // Timeout 0 means off, so the slider starts above it.
-                minimum: CompositorService.isNiri ? 100 : 1
-                maximum: CompositorService.isNiri ? 5000 : 10
-                unit: CompositorService.isNiri ? "ms" : "s"
+                minimum: milliseconds ? 100 : 1
+                maximum: milliseconds ? 5000 : 10
+                unit: milliseconds ? "ms" : "s"
                 modified: checked
                 onResetRequested: root.setCursorHideTimeout(0)
-                onToggled: checked => root.setCursorHideTimeout(checked ? (CompositorService.isNiri ? 1000 : 3) : 0)
+                onToggled: checked => root.setCursorHideTimeout(checked ? enabledTimeout : 0)
                 onSliderDragFinished: finalValue => root.setCursorHideTimeout(finalValue)
             }
 
@@ -166,9 +186,15 @@ Item {
                 tags: ["cursor", "hide", "typing", "keyboard"]
                 settingKey: "cursorHideWhenTyping"
                 text: I18n.tr("Hide cursor when typing")
-                visible: CompositorService.isNiri || CompositorService.isHyprland
+                visible: CompositorService.isNiri || CompositorService.isHyprland || CompositorService.isUmbriel
                 modified: checked
-                checked: CompositorService.isNiri ? (SettingsData.cursorSettings.niri?.hideWhenTyping || false) : (SettingsData.cursorSettings.hyprland?.hideOnKeyPress || false)
+                checked: {
+                    if (CompositorService.isNiri)
+                        return SettingsData.cursorSettings.niri?.hideWhenTyping || false;
+                    if (CompositorService.isUmbriel)
+                        return SettingsData.cursorSettings.umbriel?.hideWhenTyping || false;
+                    return SettingsData.cursorSettings.hyprland?.hideOnKeyPress || false;
+                }
                 onResetRequested: root.setCursorHideWhenTyping(false)
                 onToggled: checked => root.setCursorHideWhenTyping(checked)
             }
@@ -178,10 +204,10 @@ Item {
                 tags: ["cursor", "hide", "touch"]
                 settingKey: "cursorHideOnTouch"
                 text: I18n.tr("Hide cursor on touch")
-                visible: CompositorService.isHyprland
-                modified: checked
-                checked: SettingsData.cursorSettings.hyprland?.hideOnTouch || false
-                onResetRequested: root.setCursorHideOnTouch(false)
+                visible: CompositorService.isHyprland || CompositorService.isUmbriel
+                modified: CompositorService.isUmbriel ? !checked : checked
+                checked: CompositorService.isUmbriel ? (SettingsData.cursorSettings.umbriel?.hideOnTouch !== false) : (SettingsData.cursorSettings.hyprland?.hideOnTouch || false)
+                onResetRequested: root.setCursorHideOnTouch(CompositorService.isUmbriel)
                 onToggled: checked => root.setCursorHideOnTouch(checked)
             }
 

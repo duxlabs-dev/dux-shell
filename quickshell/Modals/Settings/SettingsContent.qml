@@ -380,7 +380,8 @@ FocusScope {
         }
         _staged = {
             "pages": pages,
-            "shared": shared
+            "shared": shared,
+            "since": Date.now()
         };
     }
 
@@ -501,7 +502,8 @@ FocusScope {
             if (!root._staged)
                 return;
             const pages = root._staged.pages;
-            if (!pages[pages.length - 1].firstScreenReady) {
+            const arriving = pages[pages.length - 1];
+            if (!arriving.firstScreenReady || (arriving.loading && Date.now() - root._staged.since < SettingsMetrics.pageDataWait)) {
                 root._framesWaited = 0;
                 return;
             }
@@ -588,6 +590,7 @@ FocusScope {
             property Item rememberedFocus: null
             property Item scroller: null
             readonly property bool firstScreenReady: scroller?.firstScreenBuilt ?? true
+            readonly property bool loading: scroller?.loading ?? false
             onFirstScreenReadyChanged: {
                 if (firstScreenReady && root._ahead === host)
                     root._shelve();
@@ -818,9 +821,26 @@ FocusScope {
             Item {
                 id: dialogLayer
 
+                readonly property bool showing: {
+                    for (const child of visibleChildren) {
+                        const dialog = child.item ?? child;
+                        if (dialog.visible && (dialog.active ?? true) && dialog.Accessible.role === Accessible.Dialog)
+                            return true;
+                    }
+                    return false;
+                }
+
                 parent: root.dialogHost ?? host
                 anchors.fill: parent
                 visible: host.pageActive
+            }
+
+            // The page's Flickable steals drags that start on a dialog over it, a sheet's drag handle included
+            Binding {
+                target: host.scroller
+                property: "interactive"
+                value: false
+                when: dialogLayer.showing
             }
 
             onPageActiveChanged: {

@@ -96,7 +96,7 @@ func (a *ArchDistribution) DetectDependenciesWithTerminal(ctx context.Context, w
 	// Common detections using base methods
 	dependencies = append(dependencies, a.detectGit())
 	dependencies = append(dependencies, a.detectWindowManager(wm))
-	dependencies = append(dependencies, a.detectQtBasePackage("dux-qt-base", a.packageInstalled))
+	dependencies = append(dependencies, a.detectQtRuntimePackage("dux-qt-runtime", a.packageInstalled))
 	dependencies = append(dependencies, a.detectDMSGreeter())
 	dependencies = append(dependencies, a.detectXDGPortal())
 	dependencies = append(dependencies, a.detectAccountsService())
@@ -217,7 +217,7 @@ func (a *ArchDistribution) GetPackageMappingWithVariants(wm deps.WindowManager, 
 	packages := map[string]PackageMapping{
 		"dms (Dux Shell)":        a.getDMSMapping(variants["dms (Dux Shell)"]),
 		"git":                    {Name: "git", Repository: RepoTypeSystem},
-		"dux-qt-base":            a.getDuxQtBaseMapping(variants["dux-qt-base"]),
+		"dux-qt-runtime":         a.getDuxQtRuntimeMapping(variants["dux-qt-runtime"]),
 		"dux-greeter":            a.getDMSGreeterMapping(variants["dux-greeter"]),
 		"matugen":                a.getMatugenMapping(variants["matugen"]),
 		"ghostty":                {Name: "ghostty", Repository: RepoTypeSystem},
@@ -247,15 +247,15 @@ func (a *ArchDistribution) GetPackageMappingWithVariants(wm deps.WindowManager, 
 	return packages
 }
 
-// extra carries dux-qt-base once dux-shell depends on it; until then it is AUR-only
-func (a *ArchDistribution) getDuxQtBaseMapping(variant deps.PackageVariant) PackageMapping {
+// extra carries dux-qt-runtime once dux-shell depends on it; until then it is AUR-only
+func (a *ArchDistribution) getDuxQtRuntimeMapping(variant deps.PackageVariant) PackageMapping {
 	if variant == deps.VariantGit {
-		return PackageMapping{Name: "dux-qt-base-git", Repository: RepoTypeAUR}
+		return PackageMapping{Name: "dux-qt-runtime-git", Repository: RepoTypeAUR}
 	}
-	if a.isInSystemRepo("dux-qt-base") {
-		return PackageMapping{Name: "dux-qt-base", Repository: RepoTypeSystem}
+	if a.isInSystemRepo("dux-qt-runtime") {
+		return PackageMapping{Name: "dux-qt-runtime", Repository: RepoTypeSystem}
 	}
-	return PackageMapping{Name: "dux-qt-base", Repository: RepoTypeAUR}
+	return PackageMapping{Name: "dux-qt-runtime", Repository: RepoTypeAUR}
 }
 
 func (a *ArchDistribution) getHyprlandMapping(_ deps.PackageVariant) PackageMapping {

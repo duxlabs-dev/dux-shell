@@ -29,6 +29,7 @@ Item {
     property real sideRadius: 0
     // Where the side item's ancestors sit: a Region follows only its item's own geometry, so a change here rebuilds it.
     property point sideOrigin: Qt.point(blurX, blurY)
+    property list<Region> extraRegions
 
     readonly property bool _active: blurEnabled && surfaceColor.a < 1 && BlurService.enabled && !!targetWindow
     readonly property var effectiveRegion: _active ? blurRegion : null
@@ -63,6 +64,10 @@ Item {
             radius: root.sideRadius
             x: root.sideOrigin.x
             y: root.sideOrigin.y
+        }
+
+        Region {
+            regions: root.extraRegions
         }
 
         // Hyprland blurs the whole surface when the region lies entirely outside it

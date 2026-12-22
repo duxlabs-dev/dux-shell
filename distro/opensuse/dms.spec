@@ -17,7 +17,8 @@ BuildRequires:  gzip
 BuildRequires:  systemd-rpm-macros
 
 # Core requirements
-Requires:       (quickshell or quickshell-git)
+Requires:       (libdux-qt-runtime0 or libdux-qt-runtime0-git)
+Recommends:     libdux-qt-runtime0
 Requires:       accountsservice
 
 # Core utilities (Highly recommended for DMS functionality)

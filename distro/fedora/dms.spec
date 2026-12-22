@@ -18,7 +18,8 @@ BuildRequires:  gzip
 BuildRequires:  wget
 BuildRequires:  systemd-rpm-macros
 
-Requires:       (quickshell or quickshell-git)
+Requires:       (dux-qt-runtime or dux-qt-runtime-git)
+Recommends:     dux-qt-runtime
 Requires:       accountsservice
 Requires:       dms-cli = %{version}-%{release}
 

@@ -4,7 +4,6 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
-import "../../Common/NotchGeometry.js" as NotchGeometry
 
 Item {
     id: dankBarTab
@@ -22,9 +21,15 @@ Item {
     readonly property bool selectedIslandFree: bar.selectedBarIsIsland && SettingsData.islandFreePlacement(bar.selectedBarConfig)
     readonly property bool selectedIslandOverlay: bar.selectedBarIsIsland && bar.islandSetting("islandFloating") && !selectedIslandFree
     readonly property bool selectedIslandDocked: bar.selectedBarIsIsland && !selectedIslandFree
+    readonly property bool selectedIslandOverviewToggle: selectedIslandDocked && CompositorService.supportsNativeOverview && !bar.selectedBarFrameStyled
     readonly property bool popupGapsFramed: SettingsData.barUsesConnectedFrameStyle(bar.selectedBarConfig) && !(bar.selectedBarConfig?.useOverlayLayer ?? false)
     readonly property bool popupGapsZeroed: popupGapsFramed || SettingsData.barConnectsPopouts(bar.selectedBarConfig)
-    readonly property bool selectedBarHasNotch: !bar.selectedBarIsIsland && (bar.selectedBarConfig?.position ?? SettingsData.Position.Top) === SettingsData.Position.Top && bar.selectedBarScreens.some(screen => NotchGeometry.cutout(DMSService.deviceCompatible, screen.width, screen.height, CompositorService.getScreenScale(screen)) !== null)
+    readonly property bool selectedBarHasNotch: !bar.selectedBarIsIsland && (bar.selectedBarConfig?.position ?? SettingsData.Position.Top) === SettingsData.Position.Top && bar.selectedBarScreens.some(screen => DMSService.notchCutout(screen, CompositorService.getScreenScale(screen)) !== null)
+    readonly property var selectedIslandNotched: SettingsData.islandMeetsNotch(bar.selectedBarConfig) ? bar.selectedBarScreens.map(screen => DMSService.notchCutout(screen, CompositorService.getScreenScale(screen)) !== null) : []
+    readonly property bool selectedIslandHasNotch: selectedIslandNotched.includes(true)
+    // A notch decides the shape, so Style only matters while a notchless screen shares the island.
+    readonly property bool selectedIslandAllNotched: selectedIslandHasNotch && !selectedIslandNotched.includes(false)
+    readonly property bool selectedIslandWraps: selectedIslandAllNotched && bar.islandSetting("islandHardwareNotch") !== "below"
     readonly property int placementIndex: !bar.islandSetting("islandFloating") ? 0 : (bar.islandSetting("islandPlacement") === "free" ? 2 : 1)
 
     function setBarScreenPreferences(barId, prefs) {
@@ -147,7 +152,7 @@ Item {
                     settingKey: "islandNotch"
                     tags: ["island", "notch", "pill", "shape", "style", "flush", "attached", "edge", "corners", "macbook"]
                     title: I18n.tr("Style")
-                    visible: dankBarTab.selectedIslandDocked
+                    visible: dankBarTab.selectedIslandDocked && !dankBarTab.selectedIslandAllNotched
                     resetStore: bar
                     resetKeys: ["islandNotch"]
 
@@ -166,6 +171,35 @@ Item {
                         selectedKey: bar.islandSetting("islandNotch") ? "notch" : "pill"
                         onSelected: key => bar.apply("islandNotch", key === "notch")
                     }
+                }
+
+                SettingsButtonGroupRow {
+                    settingKey: "islandHardwareNotch"
+                    tags: ["island", "notch", "camera", "cutout", "macbook", "apple", "asahi", "aurora", "wrap", "around", "below", "ears"]
+                    visible: dankBarTab.selectedIslandHasNotch
+                    resetStore: bar
+                    resetKeys: ["islandHardwareNotch"]
+                    text: I18n.tr("Camera notch", "island settings: how the island meets a MacBook camera notch")
+                    model: [I18n.tr("Wrap around", "island settings: the island wraps around the camera notch and uses the space beside it"), I18n.tr("Below", "island settings: the island sits under the camera notch")]
+                    currentIndex: bar.islandSetting("islandHardwareNotch") === "below" ? 1 : 0
+                    onSelectionChanged: (index, selected) => {
+                        if (!selected)
+                            return;
+                        bar.apply("islandHardwareNotch", index === 1 ? "below" : "wrap");
+                        bar.notifyHorizontalBarChange();
+                    }
+                }
+
+                SettingsToggleRow {
+                    settingKey: "islandNotchBlend"
+                    tags: ["island", "notch", "camera", "macbook", "black", "blend", "color", "fill"]
+                    visible: dankBarTab.selectedIslandHasNotch && bar.islandSetting("islandHardwareNotch") !== "below"
+                    resetStore: bar
+                    resetKeys: ["islandNotchBlend"]
+                    text: I18n.tr("Match notch color", "island settings toggle: paint the compact island black around the camera notch")
+                    description: I18n.tr("Paints the compact island black so it blends with the camera notch", "island settings: match notch color toggle description")
+                    checked: bar.islandSetting("islandNotchBlend")
+                    onToggled: checked => bar.apply("islandNotchBlend", checked)
                 }
 
                 SettingsRow {
@@ -197,7 +231,7 @@ Item {
                 SettingsSliderRow {
                     settingKey: "islandOuterGap"
                     tags: ["island", "placement", "gap", "top", "margin"]
-                    visible: dankBarTab.selectedIslandDocked && !bar.islandSetting("islandNotch")
+                    visible: dankBarTab.selectedIslandDocked && !dankBarTab.selectedIslandWraps && (!bar.islandSetting("islandNotch") || dankBarTab.selectedIslandAllNotched)
                     resetStore: bar
                     resetKeys: ["islandOuterGap"]
                     text: I18n.tr("Outer gap", "island settings: gap between screen edge and island")
@@ -268,7 +302,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: (bar.selectedBarConfig?.enabled ?? false) && (!bar.selectedBarIsIsland || dankBarTab.selectedIslandOverlay)
+            when: (bar.selectedBarConfig?.enabled ?? false) && (!bar.selectedBarIsIsland || dankBarTab.selectedIslandOverlay || dankBarTab.selectedIslandOverviewToggle)
 
             SettingsCard {
                 iconName: "visibility"
@@ -338,8 +372,8 @@ Item {
 
                 SettingsToggleRow {
                     settingKey: "barOpenOnOverview"
-                    tags: ["bar", "overview", "niri", "show"]
-                    visible: CompositorService.supportsNativeOverview && !bar.islandOwnsSelectedBarTop && !bar.selectedBarFrameStyled
+                    tags: ["bar", "overview", "niri", "umbriel", "show"]
+                    visible: CompositorService.supportsNativeOverview && !bar.islandShadowsSelectedBar && !dankBarTab.selectedIslandFree && !bar.selectedBarFrameStyled
                     text: I18n.tr("Show on overview")
                     checked: bar.selectedBarConfig?.openOnOverview ?? false
                     onToggled: toggled => SettingsData.updateBarConfig(bar.selectedBarId, {
@@ -421,7 +455,7 @@ Item {
 
                 SettingsToggleRow {
                     settingKey: "frameShowOnOverview"
-                    tags: ["frame", "overview", "show", "hide", "niri"]
+                    tags: ["frame", "overview", "show", "hide", "niri", "umbriel"]
                     text: I18n.tr("Show on overview")
                     visible: CompositorService.supportsNativeOverview
                     checked: SettingsData.frameShowOnOverview

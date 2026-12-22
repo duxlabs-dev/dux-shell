@@ -54,20 +54,21 @@ make run     # dev build, then launch against the live quickshell/ tree
 
 The UI config dir resolves in order: `-c <dir>`, `DMS_SHELL_DIR`, the dir a running instance is using, then the embedded UI. Each candidate must contain `shell.qml`. `make run` uses `-c $(pwd)/quickshell`, so QML edits hot-reload from the working tree.
 
-### Quickshell runtime (dux-qt-base)
+### Quickshell runtime (dux-qt-runtime)
 
-`dms qs` runs the UI on `libdux-qt-base.so.0`, the quickshell fork in the `dux-qt-base` submodule. `make build` embeds it only when none is installed (`QTBASE=0` or `QTBASE=1` forces either way), and `dms` loads the first one it finds:
+`dms qs` runs the UI on `libdux-qt-runtime.so.0`, the quickshell fork in the `dux-qt-runtime` submodule. `make build` embeds it only when none is installed (`QTRUNTIME=0` or `QTRUNTIME=1` forces either way), and `dms` loads the first one it finds:
 
-1. the copy embedded in `dms`, if it was built with `QTBASE=1`
-2. `libdux-qt-base.so.0` next to `dms`, or in `../lib/dms/` relative to it
+1. the copy embedded in `dms`, if it was built with `QTRUNTIME=1`
+2. `libdux-qt-runtime.so.0` next to `dms`, or in `../lib/dms/` relative to it
 3. the dynamic linker search path: `LD_LIBRARY_PATH`, the dirs in `ld.so.conf`, then `/usr/lib` and `/lib` (or their `lib64` variants)
+4. the pre-rename `libdux-qt-base.so.0`, the same way
 
 Without one, `dms run` refuses to start.
 
 To build and install the library from the submodule:
 
 ```bash
-cd dux-qt-base
+cd dux-qt-runtime
 just release        # configures RelWithDebInfo into build/, prefix /usr/local
 sudo just install
 sudo ldconfig
@@ -75,13 +76,13 @@ sudo ldconfig
 
 `/usr/local/lib` is only searched if `ld.so.conf` lists it, which not every distro does.
 
-Pass cmake flags through `just configure`, for example `just configure release -DCMAKE_INSTALL_PREFIX=/usr`, then `just build`. Rebuild and reinstall after every Qt update, the library uses private Qt APIs. See `dux-qt-base/BUILD.md` for options and dependencies.
+Pass cmake flags through `just configure`, for example `just configure release -DCMAKE_INSTALL_PREFIX=/usr`, then `just build`. Rebuild and reinstall after every Qt update, the library uses private Qt APIs. See `dux-qt-runtime/BUILD.md` for options and dependencies.
 
-To embed the runtime in `dms` instead (distro packages depend on the dux-qt-base package rather than embedding):
+To embed the runtime in `dms` instead (distro packages depend on the dux-qt-runtime package rather than embedding):
 
 ```bash
 cd core
-make QTBASE=1 && sudo make install
+make QTRUNTIME=1 && sudo make install
 ```
 
 An embedded copy always wins over an installed one. `dms doctor` shows which runtime is in use.
@@ -165,9 +166,9 @@ This is a monorepo, the easiest thing to do is to open an editor in either `quic
 dms qs tooling -p quickshell
 ```
 
-It does not start a shell. The generated file is a symlink into `/run/user/<uid>`, so run it again after a reboot. A dev shell running from `quickshell/` keeps it current on its own. If your dux-qt-base predates the `tooling` command, `rm -f quickshell/.qmlls.ini && touch quickshell/.qmlls.ini` and run the shell from `quickshell/` once instead.
+It does not start a shell. The generated file is a symlink into `/run/user/<uid>`, so run it again after a reboot. A dev shell running from `quickshell/` keeps it current on its own. If your dux-qt-runtime predates the `tooling` command, `rm -f quickshell/.qmlls.ini && touch quickshell/.qmlls.ini` and run the shell from `quickshell/` once instead.
 
-4. Run `make lint-qml` from the repo root to lint `shell.qml` and `DMSShell.qml`. It runs `dms qs tooling` first, so it works after a reboot without a running shell, and checks against dux-qt-base's `Quickshell` types. Set `DMS=/path/to/dms` to use another `dms`. The script needs the **Qt 6** `qmllint`; it checks `qmllint6`, Fedora's `qmllint-qt6`, `/usr/lib/qt6/bin/qmllint`, then `qmllint` in `PATH`. If your Qt 6 binary lives elsewhere, set `QMLLINT=/path/to/qmllint`.
+4. Run `make lint-qml` from the repo root to lint `shell.qml` and `DMSShell.qml`. It runs `dms qs tooling` first, so it works after a reboot without a running shell, and checks against dux-qt-runtime's `Quickshell` types. Set `DMS=/path/to/dms` to use another `dms`. The script needs the **Qt 6** `qmllint`; it checks `qmllint6`, Fedora's `qmllint-qt6`, `/usr/lib/qt6/bin/qmllint`, then `qmllint` in `PATH`. If your Qt 6 binary lives elsewhere, set `QMLLINT=/path/to/qmllint`.
 
 5. Run `make test-qml` for QML unit tests (`nix develop --command make test-qml` with Nix). These use Qt 6 `qmltestrunner` offscreen and do not require a running shell. Set `QMLTESTRUNNER=/path/to/qmltestrunner` if needed.
 

@@ -6,6 +6,7 @@ import qs.Common
 import qs.Modules.DBar
 import qs.Modules.Plugins
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.Widgets
 import "../../../DCommon/Common/WheelInput.js" as WheelInput
@@ -372,6 +373,10 @@ BasePill {
                         const desktopEntry = DesktopEntries.heuristicLookup(effectiveAppId);
                         return IconThemeService.bareIcon(Paths.getAppIcon(effectiveAppId, desktopEntry));
                     }
+                    backer.sourceSize: {
+                        const size = DCommon.Paths.iconLoadSize(iconImg.source, root.appIconSize, Screen.devicePixelRatio);
+                        return Qt.size(size, size);
+                    }
                     smooth: true
                     mipmap: true
                     asynchronous: true
@@ -510,11 +515,13 @@ BasePill {
 
     function menuAnchorFor(item) {
         const anchor = root.contextMenuAnchor();
-        const center = item.mapToGlobal(item.width / 2, item.height / 2);
+        if (BarWidgetService.registrationForItem(root)?.context?.owner?.overflowAnchor)
+            return anchor;
+        const center = root.screenPoint(item, item.width / 2, item.height / 2);
         if (anchor.isVertical)
-            anchor.y = center.y - (anchor.screen.y || 0) + root.minTooltipY;
+            anchor.y = center.y;
         else
-            anchor.x = center.x - (anchor.screen.x || 0);
+            anchor.x = center.x;
         return anchor;
     }
 

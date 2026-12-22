@@ -32,8 +32,13 @@ Singleton {
             return "";
         return IconFolders.tileShape(SettingsData.resolveIconTheme(), SettingsData.iconThemeGenerated, SettingsData.iconFolderState, SettingsData.iconShape);
     }
-    // Those shell tiles turn neutral too when the pack draws every app on one neutral tile.
-    readonly property bool neutralTiles: tileShape !== "" && SettingsData.iconAppStyle === "monochrome"
+    // Those shell tiles turn neutral too when the pack draws every app in neutral gray, tiled or not.
+    readonly property bool neutralTiles: {
+        if (typeof SettingsData === "undefined" || SettingsData.iconAppStyle !== "monochrome")
+            return false;
+        const picked = SettingsData.resolveIconTheme();
+        return IconFolders.indexName(picked, SettingsData.iconThemeGenerated, SettingsData.iconFolderState) !== picked;
+    }
     // The theme draws DMS's own launcher entries, as the self-built pack does.
     readonly property bool drawsShellEntries: {
         if (!managedTheme)
@@ -45,7 +50,7 @@ Singleton {
         const hct = Hct.toHct(Theme.primary);
         return [96, 80, 32].map(tone => String(Hct.fromHct(hct.hue, hct.chroma, tone)));
     }
-    readonly property var duxApps: ["dev.duxlabs.calendar", "dev.duxlabs.files", "dev.duxlabs.edit", "dev.duxlabs.connect"]
+    readonly property var duxApps: ["dev.duxlabs.calendar", "dev.duxlabs.files", "dev.duxlabs.edit", "dev.duxlabs.connect", "dev.duxlabs.music"]
     readonly property bool tintsDuxApps: !drawsShellEntries && (Theme.currentTheme === Theme.dynamic || Theme.availableThemeNames.includes(Theme.currentTheme))
     property var _duxAppSvgs: ({})
     readonly property var _tintedDuxApps: {

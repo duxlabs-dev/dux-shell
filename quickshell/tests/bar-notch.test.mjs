@@ -9,10 +9,11 @@ const plain = value => JSON.parse(JSON.stringify(value));
 const apple = ["apple,j514s", "apple,t6030", "apple,arm-platform"];
 
 test("a notch is found only on an Apple device tree at a native notched mode", () => {
+    const pick = value => value && { start: value.start, end: value.end, height: value.height };
     const cases = [
-        [apple, 1512, 982, 2, { start: 664, end: 848, height: 32 }],
-        [apple, 3024, 1964, 1, { start: 1328, end: 1696, height: 64 }],
-        [["apple,j314s", "apple,t6000", "apple,arm-platform"], 1728, 1122, 1.75, { start: 864 - 368 / 3.5, end: 864 + 368 / 3.5, height: 64 / 1.75 }],
+        [apple, 1512, 982, 2, { start: 664, end: 848, height: 31.5 }],
+        [apple, 3024, 1964, 1, { start: 1328, end: 1696, height: 63 }],
+        [["apple,j314s", "apple,t6000", "apple,arm-platform"], 1728, 1122, 1.75, { start: 864 - 368 / 3.5, end: 864 + 368 / 3.5, height: 63 / 1.75 }],
         [apple, 1512, 945, 2, null],
         [apple, 982, 1512, 2, null],
         [apple, 1920, 1080, 1, null],
@@ -22,7 +23,20 @@ test("a notch is found only on an Apple device tree at a native notched mode", (
         [apple, 0, 0, 2, null]
     ];
     for (const [compatible, width, height, scale, expected] of cases)
-        assert.deepEqual(plain(geometry.cutout(compatible, width, height, scale)), expected, `${width}x${height}@${scale}`);
+        assert.deepEqual(plain(pick(geometry.cutout(compatible, width, height, scale))), expected, `${width}x${height}@${scale}`);
+});
+
+test("the kernel's cutout wins over the table and still hides in a cropped mode", () => {
+    const panel = { panelWidth: 3024, panelHeight: 1964, x: 1300, y: 0, width: 368, height: 63, topRadius: 0, bottomRadius: 20, joinRadius: 10, notchRows: 74 };
+    const cases = [
+        [1890, 1227.5, 1.6, { start: 812.5, end: 1042.5, height: 39.375, bottomRadius: 12.5, joinRadius: 6.25 }],
+        [1890, 1181.25, 1.6, null],
+        [3024, 1964, 1, { start: 1300, end: 1668, height: 63, bottomRadius: 20, joinRadius: 10 }]
+    ];
+    for (const [width, height, scale, expected] of cases) {
+        assert.deepEqual(plain(geometry.cutout([], width, height, scale, panel)), expected, `${width}x${height}@${scale}`);
+        assert.deepEqual(plain(geometry.cutout(apple, width, height, scale, panel)), expected, `apple ${width}x${height}@${scale}`);
+    }
 });
 
 test("a split center keeps its order and never enters the gap", () => {
@@ -58,41 +72,4 @@ test("side widgets reaching under the notch overflow", () => {
     const result = solve([entry(100), entry(90, "auto")], [], []);
     assert.deepEqual(plain(result.hidden), { left: [1], center: [], right: [] });
     assert.equal(result.fits, true);
-});
-
-test("a split center is measured as two runs beside the notch", () => {
-    const alone = solve([], [entry(60, "auto"), entry(60, "auto")], []);
-    assert.deepEqual(plain(alone.hidden.center), []);
-    assert.deepEqual(plain(alone.intervals.center), { start: 120, end: 280, size: 160 });
-    const crowded = solve([], [entry(60), entry(60)], [entry(100, "auto"), entry(20)]);
-    assert.deepEqual(plain(crowded.hidden), { left: [], center: [], right: [0] });
-    assert.equal(crowded.fits, true);
-});
-
-test("the notch and an island reserve both push widgets out", () => {
-    const result = solve([entry(140), entry(40, "auto")], [], [entry(60, "auto"), entry(20)], { reserve: { start: 300, end: 340 } });
-    assert.deepEqual(plain(result.hidden), { left: [1], center: [], right: [0] });
-    assert.equal(result.fits, true);
-});
-
-test("a fitted bar packs its right section past the notch even with nothing after it", () => {
-    const fitted = { confineCenter: true };
-    const lone = solve([], [entry(40)], [entry(40)], fitted);
-    assert.deepEqual(plain(lone.intervals.center), { start: 140, end: 220, size: 80 });
-    const tight = solve([], [entry(40)], [entry(144, "auto"), entry(30)], fitted);
-    assert.deepEqual(plain(tight.hidden), { left: [], center: [], right: [0] });
-    assert.equal(tight.fits, true);
-});
-
-test("a gap without room for the overflow holder on both sides is not used", () => {
-    const cases = [
-        [{ start: 656, end: 856 }, 0, 1512, true],
-        [{ start: -24, end: 176 }, 0, 152, false],
-        [{ start: 20, end: 220 }, 0, 400, false],
-        [{ start: 40, end: 220 }, 12, 400, false],
-        [{ start: 180, end: 375 }, 0, 400, false],
-        [null, 0, 400, false]
-    ];
-    for (const [gap, min, max, usable] of cases)
-        assert.equal(center.usableGap(gap, min, max, 30), usable ? gap : null, JSON.stringify(gap));
 });

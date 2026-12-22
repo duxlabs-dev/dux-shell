@@ -178,6 +178,19 @@ QtObject {
     // Hosted in a bar: the sheet is flush with the band, so its near corners stay square.
     property bool embedded: false
     property bool notch: false
+    // The camera notch the island wraps: centre offset from the host centre, width and height, in logical px.
+    property var hardwareNotch: null
+    readonly property bool notchWraps: hardwareNotch !== null && !isVertical && !dotMode
+    readonly property real notchClearance: notchWraps ? Math.ceil(hardwareNotch.height) : 0
+    readonly property real notchGap: notchWraps ? Math.ceil(hardwareNotch.width) + Theme.spacingS * 2 : 0
+    // Each splitting face: its notch gap centre from the face centre. A face missing here hangs below the notch.
+    property var faceSplits: ({})
+    // Splits of faces that are not loaded would outlive the notch otherwise.
+    onNotchWrapsChanged: {
+        if (!notchWraps)
+            faceSplits = ({});
+    }
+    readonly property real compactCross: notchWraps ? Math.max(compactFaceThickness, notchClearance) : compactFaceThickness
     property real dotSize: 48
     property real compactThickness: 38
     property string batteryStyle: "duo"
@@ -282,6 +295,33 @@ QtObject {
         if (!isFinite(next) || next <= 0 || Math.abs(next - homeContentLength) < 2)
             return;
         homeContentLength = next;
+    }
+
+    // Level and state kinds share one face, so one split; media playback borrows it but never splits.
+    function splitKey(activityId) {
+        if (activityId === "mediaplayback")
+            return "";
+        return isSystemActivity(activityId) ? "system" : activityId;
+    }
+
+    // NaN withdraws the split.
+    function setFaceSplit(activityId, offset) {
+        const key = splitKey(activityId);
+        if (!key)
+            return;
+        const known = key in faceSplits;
+        if (isNaN(offset) ? !known : known && faceSplits[key] === offset)
+            return;
+        const next = Object.assign({}, faceSplits);
+        if (isNaN(offset))
+            delete next[key];
+        else
+            next[key] = offset;
+        faceSplits = next;
+    }
+
+    function underNotch(along, offsetAlong) {
+        return notchWraps && Math.abs(offsetAlong - hardwareNotch.along) < (along + hardwareNotch.width) / 2;
     }
 
     function setNotificationContentLength(length) {
@@ -437,7 +477,8 @@ QtObject {
     }
 
     function setMediaContentLength(length) {
-        const next = Math.ceil(Math.min(root.mediaCompactMaxLength, length));
+        // A notch gap opened inside the face does not count against its text.
+        const next = Math.ceil(Math.min(root.mediaCompactMaxLength + root.notchGap, length));
         if (!isFinite(next) || next <= 0 || Math.abs(next - mediaContentLength) < 2)
             return;
         mediaContentLength = next;
@@ -722,10 +763,12 @@ QtObject {
 
     function sheetTarget(width, height) {
         const radii = root.sheetRadii();
+        const clearance = root.underNotch(Math.max(width, root.notchGap), root.alongOffset) ? root.notchClearance : 0;
         return {
             "sheet": true,
-            "width": width,
-            "height": height,
+            "width": clearance > 0 ? Math.max(width, root.notchGap) : width,
+            "height": height + clearance,
+            "faceInset": clearance,
             "offsetAlong": root.alongOffset,
             "offsetCross": root.outerGap,
             "topLeftRadius": radii[0],
@@ -777,7 +820,7 @@ QtObject {
     }
 
     readonly property var controlCenterExpandedTarget: controlCenterTargetFor(controlCenterSheetWidth + controlCenterSheetInset)
-    readonly property var systemCompactTarget: pillTarget(root.isVertical ? 240 : (SettingsData.osdAlwaysShowValue ? 330 : 282), compactFaceThickness)
+    readonly property var systemCompactTarget: pillTarget(root.isVertical ? 240 : (SettingsData.osdAlwaysShowValue ? 330 : 282) + notchGap, compactFaceThickness)
     property real systemStateContentLength: 0
     property real mediaPlaybackContentLength: mediaCompactMaxLength
     readonly property var systemStateCompactTarget: pillTarget(Math.ceil(Math.max(compactFaceThickness, systemStateContentLength + destinationCompactEndPad * 2)), compactFaceThickness)
@@ -820,13 +863,45 @@ QtObject {
 
     // Stable slots sit beside the face, so every compact face grows by their length.
     function compactTargetFor(activityId) {
-        const target = compactBodyTargetFor(activityId);
-        if (!stableSlotsLength || usesDotFace(activityId))
-            return target;
-        return Object.assign({}, target, isVertical ? {
-            height: Math.min(dashboardAvailableHeight, target.height + stableSlotsLength)
+        const body = compactBodyTargetFor(activityId);
+        const target = !stableSlotsLength || usesDotFace(activityId) ? body : Object.assign({}, body, isVertical ? {
+            height: Math.min(dashboardAvailableHeight, body.height + stableSlotsLength)
         } : {
-            width: Math.min(dashboardAvailableWidth, target.width + stableSlotsLength)
+            width: Math.min(dashboardAvailableWidth, body.width + stableSlotsLength)
+        });
+        if (!notchWraps || usesDotFace(activityId))
+            return target;
+        // A face that splits opens its gap over the notch; any other hangs below it, unless the offset moves it clear.
+        const split = faceSplits[splitKey(activityId)];
+        if (split !== undefined) {
+            const skew = stableLeadingLength + body.width / 2 + split - target.width / 2 - (hardwareNotch.along - alongOffset);
+            const along = target.width + 2 * Math.abs(skew);
+            // Pad the shorter ear so the pill keeps the sheet's centre and morphs evenly; slide it when that cannot fit.
+            if (!underNotch(target.width, alongOffset) || Math.abs(alongOffset) + along / 2 > dashboardAvailableWidth / 2)
+                return notchTarget(target, target.width, compactCross, alongOffset - skew, 0);
+            const padded = notchTarget(target, along, compactCross, alongOffset, 0);
+            padded.leadPad = Math.max(0, -2 * skew);
+            padded.trailPad = Math.max(0, 2 * skew);
+            return padded;
+        }
+        const offsetAlong = hardwareNotch.along + alongOffset;
+        if (!underNotch(target.width, offsetAlong))
+            return notchTarget(target, target.width, compactFaceThickness, offsetAlong, 0);
+        return notchTarget(target, Math.max(target.width, notchGap), notchClearance + compactFaceThickness, offsetAlong, notchClearance);
+    }
+
+    function notchTarget(target, along, cross, offsetAlong, faceInset) {
+        const radius = Math.min(cross / 2, root.pillRadius);
+        return Object.assign({}, target, {
+            "width": along,
+            "height": cross,
+            "offsetAlong": offsetAlong,
+            "offsetCross": 0,
+            "faceInset": faceInset,
+            "topLeftRadius": 0,
+            "topRightRadius": 0,
+            "bottomLeftRadius": radius,
+            "bottomRightRadius": radius
         });
     }
 

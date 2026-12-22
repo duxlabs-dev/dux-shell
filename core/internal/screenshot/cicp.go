@@ -2,6 +2,7 @@ package screenshot
 
 import (
 	"encoding/binary"
+	"fmt"
 	"hash/crc32"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/proto/wp_color_management"
@@ -12,6 +13,35 @@ import (
 type CICP struct {
 	Primaries uint8
 	TF        uint8
+	// cd/m² of SDR white, 0 when the compositor does not say; not part of the encoding.
+	RefLum float64
+}
+
+func (c *CICP) sameEncoding(o *CICP) bool {
+	return o != nil && c.Primaries == o.Primaries && c.TF == o.TF
+}
+
+func (c *CICP) isPQ2020() bool {
+	return c.Primaries == 9 && c.TF == 16
+}
+
+// SRGBBuffer returns the capture for consumers without color management: Buffer itself when
+// it already is sRGB, a converted copy for HDR.
+func (r *CaptureResult) SRGBBuffer() (*ShmBuffer, uint32, error) {
+	if r.CICP == nil {
+		return r.Buffer, r.Format, nil
+	}
+	if !r.CICP.isPQ2020() || !PixelFormat(r.Format).Is10Bit() {
+		return nil, 0, fmt.Errorf("no sRGB conversion for color primaries %d, transfer %d", r.CICP.Primaries, r.CICP.TF)
+	}
+	buf, err := CreateShmBuffer(r.Buffer.Width, r.Buffer.Height, r.Buffer.Stride)
+	if err != nil {
+		return nil, 0, err
+	}
+	copy(buf.Data(), r.Buffer.Data())
+	buf.Format = PixelFormat(r.Format)
+	buf.ConvertPQ2020ToSRGB(r.CICP.RefLum)
+	return buf, uint32(buf.Format), nil
 }
 
 // wp_color_manager_v1 named encoding -> ITU-T H.273 code point
@@ -89,10 +119,9 @@ func (c *CICP) chunk() []byte {
 	return binary.BigEndian.AppendUint32(chunk, crc32.ChecksumIEEE(payload))
 }
 
-// outputCICP queries the output's image description via wp_color_management_v1.
-// Returns nil unless the output uses a wide-gamut or HDR encoding.
-func (s *Screenshoter) outputCICP(output *WaylandOutput) *CICP {
-	if s.colorMgr == nil {
+// an 8-bit screencopy of an HDR output can hold plain sRGB, so only deep captures get tagged
+func (s *Screenshoter) outputCICP(output *WaylandOutput, deep bool) *CICP {
+	if s.colorMgr == nil || !deep {
 		return nil
 	}
 
@@ -100,5 +129,9 @@ func (s *Screenshoter) outputCICP(output *WaylandOutput) *CICP {
 	if !ok {
 		return nil
 	}
-	return cicpFromNamed(desc.Primaries, desc.TF)
+	cicp := cicpFromNamed(desc.Primaries, desc.TF)
+	if cicp != nil {
+		cicp.RefLum = float64(desc.ReferenceLum)
+	}
+	return cicp
 }

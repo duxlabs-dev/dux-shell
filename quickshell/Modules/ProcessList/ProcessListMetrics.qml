@@ -165,7 +165,7 @@ Singleton {
         return (exe && execEntry(exe, process)) || (process?.command ? DesktopEntries.heuristicLookup(process.command) : null) || execEntry(exe.split("/").pop(), process) || execEntry(process?.command ?? "", process);
     }
 
-    // Apps built on dux-qt-base run "<binary> qs -p <runtime dir>/<app>-shell/..." from their launcher, often without a window.
+    // Apps built on dux-qt-runtime run "<binary> qs -p <runtime dir>/<app>-shell/..." from their launcher, often without a window.
     function isShellApp(process) {
         return /^\S+ qs -p \S+-shell\//.test(process?.fullCommand ?? "");
     }

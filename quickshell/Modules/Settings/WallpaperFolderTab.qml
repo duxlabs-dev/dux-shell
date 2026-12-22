@@ -18,8 +18,9 @@ Item {
     readonly property var entries: folder ? WallpaperLibraryService.folderItems(folder.path) : []
     readonly property var paths: entries.map(item => item.path)
     readonly property bool missing: folder !== null && WallpaperLibraryService.missing.includes(folder.path)
-    readonly property string selectedScreen: SettingsUiState.selectedWallpaperScreen || (Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "")
-    readonly property string currentWallpaper: SessionData.getMonitorWallpaper(selectedScreen)
+    readonly property string selectedScreen: SettingsUiState.wallpaperScreenName
+    readonly property bool editLight: SessionData.perModeWallpaper ? SettingsUiState.wallpaperEditLight : SessionData.isLightMode
+    readonly property string currentWallpaper: SessionData.getMonitorWallpaperForMode(selectedScreen, editLight)
     readonly property string listedCurrent: WallpaperLibraryService.listedPath(currentWallpaper)
     readonly property real thumbCellWidth: SettingsMetrics.contentMaxWidth / SettingsMetrics.wallpaperGridColumns
     readonly property real columnWidth: Math.min(SettingsMetrics.contentMaxWidth, width)
@@ -35,7 +36,7 @@ Item {
 
     function pick(path) {
         if (path)
-            SessionData.applyWallpaperPick(root.selectedScreen, path);
+            SessionData.applyWallpaperPickForMode(root.selectedScreen, path, root.editLight);
     }
 
     Ref {

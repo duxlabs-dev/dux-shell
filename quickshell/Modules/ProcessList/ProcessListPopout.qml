@@ -50,6 +50,7 @@ DPopout {
     positioning: ""
     screen: triggerScreen
     shouldBeVisible: false
+    contentHandlesKeys: true
 
     onBackgroundClicked: {
         processContextMenu.dismiss();
@@ -85,6 +86,15 @@ DPopout {
             focus: true
 
             property Item seenItem: null
+
+            // Some view styles focus their own item.
+            function focusInitial() {
+                for (let item = Window.activeFocusItem; item; item = item.parent) {
+                    if (item === processListContent)
+                        return;
+                }
+                forceActiveFocus();
+            }
 
             function focusOverview() {
                 const overview = styleLoader.item as SysmonOverviewContent;
