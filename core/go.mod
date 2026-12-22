@@ -9,7 +9,7 @@ require (
 	github.com/charmbracelet/bubbletea v1.3.10
 	github.com/charmbracelet/lipgloss v1.1.0
 	github.com/dlclark/regexp2/v2 v2.9.1
-	github.com/duxlabs-dev/dux-go v1.6.3-0.20261216154352-fb41940152d7
+	github.com/duxlabs-dev/dux-go v1.6.3-0.20261222150425-4ce692dc52f0
 	github.com/duxlabs-dev/dux-gop v1.6.3-0.20261215172029-fc878a9776de
 	github.com/duxlabs-dev/dux-icons v0.4.2-0.20261221065125-320eee46d94a
 	github.com/fsnotify/fsnotify v1.10.1
