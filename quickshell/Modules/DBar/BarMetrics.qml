@@ -22,7 +22,7 @@ Singleton {
     readonly property real pillDotSize: Theme.spacingXS - Theme.dividerWidth
     readonly property real mediaControlSize: Theme.iconSizeMedium
     readonly property real menuRowHeight: DCommon.Style.menuRowHeight
-    readonly property real menuPadding: DCommon.Style.menuPadding
+    readonly property real menuPadding: DCommon.Style.spacingXS
     readonly property real menuItemRadius: Theme.cornerRadiusS
     readonly property real popoutRowHeight: Math.max(Theme.listItemHeight + Theme.densityStepM, Theme.buttonHeightS + Theme.spacingXS)
     readonly property real popoutRowTwoLineHeight: Theme.listItemTwoLineHeight + Theme.densityStepM
