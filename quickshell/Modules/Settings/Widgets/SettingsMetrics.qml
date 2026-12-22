@@ -5,7 +5,6 @@ import qs.Common
 import qs.DCommon.Settings as DSettings
 
 DSettings.SettingsTokens {
-    readonly property real sidebarWidth: 336
     readonly property real compactBreakpoint: 700
     readonly property real splitBreakpoint: sidebarWidth + windowMinWidth
     readonly property real mediaMaxWidth: 720
@@ -16,17 +15,11 @@ DSettings.SettingsTokens {
     readonly property real windowMinHeight: 400
     readonly property real formDialogWidth: 640
     readonly property real pagePaddingH: Theme.spacingXL + Theme.spacingL
-    readonly property real paneMargin: Theme.windowInset
     readonly property real panePadding: Theme.spacingXL
     readonly property real paneRadius: Theme.cornerRadiusL
     // Centers the page title on the sidebar search field
     readonly property real pageHeaderHeight: Theme.fieldHeightLarge + paneMargin * 2
     readonly property real heroPadding: rowPaddingV
-    readonly property real navIconSize: Theme.avatarSize
-    readonly property bool navIconBadges: !Theme.classicStyle
-    readonly property real navItemMinHeight: rowMinHeight
-    readonly property real sidebarGroupGap: Theme.spacingM
-    readonly property real searchBarGap: Theme.spacingM
     readonly property real avatarSize: 64
     readonly property real splitDividerHeight: Theme.iconSize
     readonly property real choiceCardPreviewRatio: 10 / 16
@@ -53,8 +46,6 @@ DSettings.SettingsTokens {
     // One tone runs the pane surface under the sidebar too
     readonly property color windowSidebarColor: sidebarTwoTone ? sidebarColor : paneColor
     readonly property color windowPaneColor: paneColor
-    readonly property color sidebarRowColor: rowColor
-    readonly property color selectedRowColor: Theme.selectedContainer
     readonly property int transitionDuration: Theme.expressiveDurations.expressiveFastSpatial
     // M3 transitions stay on the legacy emphasized easing: MaterialFadeThrough and MaterialSharedAxis in material-components-android
     readonly property int pageTransitionDuration: Theme.motionMs(450)

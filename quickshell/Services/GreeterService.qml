@@ -19,22 +19,16 @@ Singleton {
     property string slotState: ""
     property bool syncing: false
     property string syncStatus: ""
-    property bool _detected: false
 
     readonly property bool linked: slotState === "live"
     readonly property bool profileSyncSufficient: configured && inGroup
 
     signal syncFinished
 
-    function refresh() {
-        _detected = true;
-        detectProcess.running = true;
-    }
+    Component.onCompleted: refresh()
 
-    function ensureDetected() {
-        if (_detected)
-            return;
-        refresh();
+    function refresh() {
+        detectProcess.running = true;
     }
 
     function sync() {
