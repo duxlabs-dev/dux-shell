@@ -19817,23 +19817,6 @@
     "parentLabel": "Dock"
   },
   {
-    "section": "usersList",
-    "label": "Accounts",
-    "tabIndex": 60,
-    "category": "Users & accounts",
-    "keywords": [
-      "account",
-      "accounts",
-      "admin",
-      "login",
-      "user",
-      "users"
-    ],
-    "page": "user_accounts",
-    "icon": "group",
-    "conditionKey": "otherAccountsListed"
-  },
-  {
     "section": "userProfile",
     "label": "Profile",
     "tabIndex": 60,
@@ -19841,10 +19824,12 @@
     "keywords": [
       "account",
       "accounts",
+      "admin",
       "avatar",
       "border",
       "color",
       "image",
+      "login",
       "profile",
       "ring",
       "user",

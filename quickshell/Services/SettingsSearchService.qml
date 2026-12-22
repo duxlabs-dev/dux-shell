@@ -133,7 +133,6 @@ Singleton {
             "cupsAvailable": () => CupsService.cupsAvailable,
             "networkAvailable": () => NetworkService.networkAvailable,
             "wallpaperFoldersAdded": () => SessionData.wallpaperFolders.length > 0,
-            "otherAccountsListed": () => PolkitService.polkitAvailable && UsersService.users.some(user => !UsersService.isCurrentUser(user.username)),
             "dmsConnected": () => DMSService.isConnected && DMSService.apiVersion >= 23,
             "matugenAvailable": () => Theme.matugenAvailable,
             "greeterAvailable": () => GreeterService.available,

@@ -597,8 +597,6 @@ def visibility_condition(visible_raw):
         return "dmsConnected"
     if "SessionData.wallpaperFolders" in visible_raw:
         return "wallpaperFoldersAdded"
-    if "root.otherAccounts" in visible_raw:
-        return "otherAccountsListed"
     if "Theme.matugenAvailable" in visible_raw:
         return "matugenAvailable"
     if "dock.config.enabled" in visible_raw:
