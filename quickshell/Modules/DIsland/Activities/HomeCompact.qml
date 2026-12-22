@@ -831,6 +831,7 @@ Item {
                             trayItem: trayItemRoot.trayItem
                             source: root.trayIconSourceFor(trayItemRoot.trayItem)
                             iconSize: root.statusIconSize
+                            iconColor: root.foreground
                             fallbackTextColor: root.secondaryForeground
                         }
                     }

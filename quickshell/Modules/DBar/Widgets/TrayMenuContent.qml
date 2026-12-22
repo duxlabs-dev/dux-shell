@@ -14,6 +14,8 @@ Item {
     property var menuHandle: trayItem?.menu ?? null
     property var anchorWindow: null
     property var bar: null
+    // The menu's own background, which a disabled entry's icon fades into.
+    property color surfaceColor: Theme.readableSurfaceHigh
     property real containerRadius: DCommon.Style.cornerRadiusL
     property real inset: DCommon.Style.spacingXS
 
@@ -145,9 +147,10 @@ Item {
 
                 DMenuItem {
                     id: entryItem
+                    readonly property color appIconColor: Theme.blend(root.surfaceColor, iconColor, iconColor.a)
                     visible: !menuEntryDelegate.isSeparator
                     enabled: menuEntryDelegate.menuEntry?.enabled !== false
-                    appIcon: menuEntryDelegate.menuEntry?.icon ? "image:" + menuEntryDelegate.menuEntry.icon : ""
+                    appIcon: menuEntryDelegate.menuEntry?.icon ? "image:" + TrayMenuManager.coloredIcon(menuEntryDelegate.menuEntry.icon, appIconColor) : ""
                     text: menuEntryDelegate.menuEntry?.text || ""
                     submenu: menuEntryDelegate.menuEntry?.hasChildren ?? false
                     checked: (menuEntryDelegate.menuEntry?.buttonType ?? 0) !== 0 && menuEntryDelegate.menuEntry?.checkState === 2
