@@ -6,6 +6,7 @@ import qs.Common
 import qs.Modules.DBar
 import qs.Modules.Plugins
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.Widgets
 import "../../../DCommon/Common/WheelInput.js" as WheelInput
@@ -371,6 +372,10 @@ BasePill {
                             return "";
                         const desktopEntry = DesktopEntries.heuristicLookup(effectiveAppId);
                         return IconThemeService.bareIcon(Paths.getAppIcon(effectiveAppId, desktopEntry));
+                    }
+                    backer.sourceSize: {
+                        const size = DCommon.Paths.iconLoadSize(iconImg.source, root.appIconSize, Screen.devicePixelRatio);
+                        return Qt.size(size, size);
                     }
                     smooth: true
                     mipmap: true

@@ -8,6 +8,7 @@ import qs.Common
 import qs.Modals.Common
 import qs.Modals.FileBrowser
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.DCommon.Settings as DSettings
 import qs.Modules.Settings.Widgets
@@ -346,6 +347,10 @@ Column {
                         anchors.centerIn: parent
                         implicitSize: Theme.iconSize
                         source: Paths.resolveIconPath("folder")
+                        backer.sourceSize: {
+                            const size = DCommon.Paths.iconLoadSize(folderIcon.source, folderIcon.actualSize, Screen.devicePixelRatio);
+                            return Qt.size(size, size);
+                        }
                         asynchronous: true
                         visible: status === Image.Ready
                     }
