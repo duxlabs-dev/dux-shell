@@ -29,8 +29,6 @@ Item {
     property real modalHeight: modalHandle.modalHeight
     property var targetScreen: modalHandle.targetScreen
     readonly property var effectiveScreen: contentWindow.screen ?? targetScreen
-    // A window reused on another screen can report its previous screen after it maps.
-    property var _requestedScreen: null
     readonly property real screenWidth: effectiveScreen?.width ?? 1920
     readonly property real screenHeight: effectiveScreen?.height ?? 1080
     readonly property real dpr: effectiveScreen ? CompositorService.getScreenScale(effectiveScreen) : 1
@@ -262,7 +260,6 @@ Item {
 
         if (focusedScreen)
             contentWindow.screen = focusedScreen;
-        _requestedScreen = focusedScreen;
 
         ModalManager.openModal(modalHandle);
         if (Theme.isDirectionalEffect)
@@ -277,7 +274,6 @@ Item {
     function _openStandalone() {
         const focusedScreen = root.targetScreen ?? CompositorService.getFocusedScreen();
         const screenChanged = focusedScreen && contentWindow.screen !== focusedScreen;
-        _requestedScreen = focusedScreen;
         if (focusedScreen) {
             if (screenChanged)
                 contentWindow.visible = false;
@@ -379,7 +375,6 @@ Item {
         const newScreen = CompositorService.getFocusedScreen();
         if (newScreen) {
             contentWindow.screen = newScreen;
-            _requestedScreen = newScreen;
         }
     }
 
@@ -495,7 +490,7 @@ Item {
 
     DOtherScreensDismiss {
         id: otherScreens
-        hostScreen: root._requestedScreen ?? root.effectiveScreen
+        hostScreen: root.effectiveScreen
         layer: root.effectiveModalLayer
         active: root.closeOnBackgroundClick && root.shouldBeVisible && !root.dragPassthrough
         onBackgroundClicked: root.backgroundClicked()

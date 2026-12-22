@@ -158,8 +158,6 @@ Item {
 
     readonly property bool useHyprlandFocusGrab: CompositorService.useHyprlandFocusGrab
     readonly property var effectiveScreen: contentWindow.screen
-    // A window reused on another screen can report its previous screen after it maps.
-    property var _requestedScreen: null
     readonly property real screenWidth: effectiveScreen?.width ?? Theme.mediumBreakpoint * 2
     readonly property real screenHeight: effectiveScreen?.height ?? Theme.mediumBreakpoint
     readonly property real dpr: effectiveScreen ? CompositorService.getScreenScale(effectiveScreen) : 1
@@ -578,7 +576,6 @@ Item {
 
         if (focusedScreen) {
             contentWindow.screen = focusedScreen;
-            _requestedScreen = focusedScreen;
         }
 
         if (!preserveFluid) {
@@ -616,7 +613,6 @@ Item {
 
     function _openFloating(query, mode) {
         const focusedScreen = CompositorService.getFocusedScreen();
-        _requestedScreen = focusedScreen;
         if (focusedScreen && contentWindow.screen !== focusedScreen) {
             spotlightOpen = false;
             isClosing = false;
@@ -773,7 +769,7 @@ Item {
 
     DOtherScreensDismiss {
         id: otherScreens
-        hostScreen: root._requestedScreen ?? root.effectiveScreen
+        hostScreen: root.effectiveScreen
         layer: root.effectiveLauncherLayer
         active: root.spotlightOpen
         onBackgroundClicked: root.attemptUserCancel()
@@ -829,7 +825,6 @@ Item {
 
         _releaseModalChrome();
         contentWindow.screen = newScreen;
-        _requestedScreen = newScreen;
     }
 
     PanelWindow {
