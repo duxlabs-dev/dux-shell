@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Widgets
 import qs.Common
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 
 Loader {
@@ -75,6 +76,10 @@ Loader {
                 width: root.glyphSize
                 height: root.glyphSize
                 source: root.iconSource
+                backer.sourceSize: {
+                    const size = DCommon.Paths.iconLoadSize(imageIcon.source, imageIcon.width, Screen.devicePixelRatio);
+                    return Qt.size(size, size);
+                }
                 asynchronous: true
                 // Pixmap-backed items get a new URL on every icon update; keep the old frame instead of flashing the fallback.
                 backer.retainWhileLoading: true

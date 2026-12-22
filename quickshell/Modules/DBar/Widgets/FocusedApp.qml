@@ -6,6 +6,7 @@ import Quickshell.Widgets
 import qs.Common
 import qs.Modules.Plugins
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.Widgets
 
@@ -150,6 +151,10 @@ BasePill {
                         return "";
                     return IconThemeService.bareIcon(root.coreIcon || Paths.getAppIcon(activeWindow.appId, activeDesktopEntry));
                 }
+                backer.sourceSize: {
+                    const size = DCommon.Paths.iconLoadSize(appIcon.source, appIcon.width, Screen.devicePixelRatio);
+                    return Qt.size(size, size);
+                }
                 smooth: true
                 mipmap: true
                 asynchronous: true
@@ -209,6 +214,10 @@ BasePill {
                             if (!activeWindow || !activeWindow.appId)
                                 return "";
                             return IconThemeService.bareIcon(root.coreIcon || Paths.getAppIcon(activeWindow.appId, activeDesktopEntry));
+                        }
+                        backer.sourceSize: {
+                            const size = DCommon.Paths.iconLoadSize(horizontalAppIcon.source, contentRow.iconSize, Screen.devicePixelRatio);
+                            return Qt.size(size, size);
                         }
                         smooth: true
                         mipmap: true

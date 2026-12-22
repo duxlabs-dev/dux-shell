@@ -7,6 +7,7 @@ import qs.Common
 import qs.Modules.DBar
 import qs.Modules.Plugins
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.Widgets
 import "../../../DCommon/Common/WheelInput.js" as WheelInput
@@ -37,6 +38,15 @@ BasePill {
             font.pixelSize: BarMetrics.indicatorLabelMin
             font.weight: Theme.fontWeightMedium
             color: Theme.onPrimary
+        }
+    }
+
+    component AppImage: IconImage {
+        id: appImage
+
+        backer.sourceSize: {
+            const size = DCommon.Paths.iconLoadSize(appImage.source, root.appIconSize, Screen.devicePixelRatio);
+            return Qt.size(size, size);
         }
     }
 
@@ -1441,7 +1451,7 @@ BasePill {
                                         readonly property color appGlyphColor: appHighlightActive ? focusedBorderColor : Theme.primary
                                         readonly property real appOpacity: modelData.active || root.opt("workspaceUnfocusedAppsFullOpacity") ? 1.0 : rowAppHover.hovered ? root.hoveredAppAlpha : root.unfocusedAppAlpha
 
-                                        IconImage {
+                                        AppImage {
                                             id: rowAppIcon
                                             anchors.fill: parent
                                             source: modelData.icon || ""
@@ -1484,7 +1494,7 @@ BasePill {
                                             }
                                         }
 
-                                        IconImage {
+                                        AppImage {
                                             anchors.fill: parent
                                             source: modelData.icon
                                             opacity: appOpacity
@@ -1497,7 +1507,7 @@ BasePill {
                                             }
                                         }
 
-                                        IconImage {
+                                        AppImage {
                                             id: rowSteamIcon
                                             anchors.fill: parent
                                             source: modelData.icon
@@ -1619,7 +1629,7 @@ BasePill {
                                         readonly property color appGlyphColor: appHighlightActive ? focusedBorderColor : Theme.primary
                                         readonly property real appOpacity: modelData.active || root.opt("workspaceUnfocusedAppsFullOpacity") ? 1.0 : colAppHover.hovered ? root.hoveredAppAlpha : root.unfocusedAppAlpha
 
-                                        IconImage {
+                                        AppImage {
                                             id: colAppIcon
                                             anchors.fill: parent
                                             source: modelData.icon || ""
@@ -1662,7 +1672,7 @@ BasePill {
                                             }
                                         }
 
-                                        IconImage {
+                                        AppImage {
                                             anchors.fill: parent
                                             source: modelData.icon
                                             opacity: appOpacity
@@ -1675,7 +1685,7 @@ BasePill {
                                             }
                                         }
 
-                                        IconImage {
+                                        AppImage {
                                             id: colSteamIcon
                                             anchors.fill: parent
                                             source: modelData.icon
