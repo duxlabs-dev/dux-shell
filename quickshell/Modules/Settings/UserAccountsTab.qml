@@ -30,7 +30,7 @@ Column {
     SettingsDeferred {
         SettingsCard {
             settingKey: "userProfile"
-            tags: ["user", "account", "profile", "avatar", "image", "ring", "border", "color"]
+            tags: ["user", "account", "admin", "login", "profile", "avatar", "image", "ring", "border", "color"]
 
             SettingsRow {
                 id: ownRow
@@ -129,8 +129,6 @@ Column {
         SettingsCard {
             title: I18n.tr("Accounts", "settings page name for user accounts")
             iconName: "group"
-            settingKey: "usersList"
-            tags: ["user", "account", "admin", "login"]
 
             SettingsRow {
                 visible: UsersService.refreshing
