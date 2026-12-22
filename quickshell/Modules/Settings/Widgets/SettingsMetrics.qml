@@ -5,7 +5,6 @@ import qs.Common
 import qs.DCommon.Settings as DSettings
 
 DSettings.SettingsTokens {
-    readonly property real sidebarWidth: 336
     readonly property real compactBreakpoint: 700
     readonly property real splitBreakpoint: sidebarWidth + windowMinWidth
     readonly property real mediaMaxWidth: 720
@@ -17,17 +16,11 @@ DSettings.SettingsTokens {
     readonly property real formDialogWidth: 640
     readonly property real searchSheetHeightRatio: 0.85
     readonly property real pagePaddingH: Theme.spacingXL + Theme.spacingL
-    readonly property real paneMargin: Theme.windowInset
     readonly property real panePadding: Theme.spacingXL
     readonly property real paneRadius: Theme.cornerRadiusL
     // Centers the page title on the sidebar search field
     readonly property real pageHeaderHeight: Theme.fieldHeightLarge + paneMargin * 2
     readonly property real heroPadding: rowPaddingV
-    readonly property real navIconSize: Theme.avatarSize
-    readonly property bool navIconBadges: !Theme.classicStyle
-    readonly property real navItemMinHeight: rowMinHeight
-    readonly property real sidebarGroupGap: Theme.spacingM
-    readonly property real searchBarGap: Theme.spacingM
     readonly property real avatarSize: 64
     readonly property real ownAvatarSize: 80
     readonly property real splitDividerHeight: Theme.iconSize
@@ -39,8 +32,7 @@ DSettings.SettingsTokens {
     readonly property int wallpaperThumbCache: 1024
     readonly property int wallpaperGridColumns: 5
     readonly property real wallpaperHeroLockShare: 0.3
-    readonly property int wallpaperStripColumns: 4
-    readonly property real wallpaperStripTileMinWidth: 110
+    readonly property int wallpaperCarouselItems: 5
     readonly property int wallpaperPoolRows: 2
     readonly property real bannerTextMinWidth: 100
     readonly property real fontMenuExtraWidth: 100
@@ -56,16 +48,6 @@ DSettings.SettingsTokens {
     // One tone runs the pane surface under the sidebar too
     readonly property color windowSidebarColor: sidebarTwoTone ? sidebarColor : paneColor
     readonly property color windowPaneColor: paneColor
-    readonly property real windowGripWidth: Theme.spacingXL + Theme.spacingS
-    readonly property real windowGripActiveWidth: Theme.spacingXL * 2
-    readonly property real windowGripThickness: Theme.spacingXS
-    readonly property real windowGripHitWidth: windowGripActiveWidth * 3
-    readonly property real windowGripHitHeight: paneMargin
-    readonly property real windowLayoutTileMinWidth: 150
-    readonly property real windowLayoutPreviewRatio: 0.4
-    readonly property real windowLayoutPreviewSplit: 0.3
-    readonly property color sidebarRowColor: rowColor
-    readonly property color selectedRowColor: Theme.selectedContainer
     readonly property int transitionDuration: Theme.expressiveDurations.expressiveFastSpatial
     // M3 transitions stay on the legacy emphasized easing: MaterialFadeThrough and MaterialSharedAxis in material-components-android
     readonly property int pageTransitionDuration: Theme.motionMs(450)
@@ -82,6 +64,7 @@ DSettings.SettingsTokens {
     readonly property int pageAnticipationDelay: 90
     readonly property int pageTeardownInterval: 50
     readonly property int pageSpinnerDelay: 500
+    readonly property int pageDataWait: 300
     readonly property real fieldWidthXS: Theme.iconButtonSize * 1.5
     readonly property real fieldWidthS: Theme.iconButtonSize * 2
     readonly property real fieldWidthM: Theme.iconButtonSize * 5

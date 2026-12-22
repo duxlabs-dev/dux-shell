@@ -22,7 +22,7 @@ Singleton {
 
     readonly property var _pinKeys: ["brightnessDevicePins", "wifiNetworkPins", "bluetoothDevicePins", "audioInputDevicePins", "audioOutputDevicePins"]
     readonly property var _historyKeys: ["browserUsageHistory", "filePickerUsageHistory"]
-    readonly property var _dataKeys: ["fileBrowserSettings", "processFilterTypes", "pluginViewSort", "pluginViewFilter", "disabledPluginsSnapshot", "disabledDesktopWidgetsSnapshot", "dashFocusCardId", "controlCenterCollapsedCategories", "mediaLyricsOpen", "matugenPreviews", "matugenSeedPreviews", "matugenAppliedKey", "lockScreenPlacementSamples"].concat(_pinKeys, _historyKeys)
+    readonly property var _dataKeys: ["fileBrowserSettings", "processFilterTypes", "pluginViewSort", "pluginViewFilter", "disabledPluginsSnapshot", "disabledDesktopWidgetsSnapshot", "dashFocusCardId", "controlCenterCollapsedCategories", "mediaLyricsOpen", "matugenPreviews", "matugenSeedPreviews", "matugenAppliedKey", "lockScreenPlacementSamples", "sidebarWidths"].concat(_pinKeys, _historyKeys)
 
     property string pluginViewFilter: "all"
     property var disabledPluginsSnapshot: []
@@ -50,6 +50,7 @@ Singleton {
     property var audioOutputDevicePins: ({})
 
     property var fileBrowserSettings: ({})
+    property var sidebarWidths: ({})
 
     Component.onCompleted: {
         loadCache();
@@ -177,6 +178,7 @@ Singleton {
                     };
                 }
                 fileBrowserSettings = withLegacyLastPaths(fileBrowserSettings, cache);
+                sidebarWidths = cache.sidebarWidths && typeof cache.sidebarWidths === "object" && !Array.isArray(cache.sidebarWidths) ? cache.sidebarWidths : {};
 
                 for (const key of _pinKeys.concat(_historyKeys)) {
                     root[key] = cache[key] !== undefined ? cache[key] : {};
@@ -224,6 +226,7 @@ Singleton {
             "matugenAppliedKey": matugenAppliedKey,
             "lockScreenPlacementSamples": lockScreenPlacementSamples,
             "fileBrowserSettings": fileBrowserSettings,
+            "sidebarWidths": sidebarWidths,
             "configVersion": cacheConfigVersion
         };
         for (const key of _pinKeys.concat(_historyKeys)) {

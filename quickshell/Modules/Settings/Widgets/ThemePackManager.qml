@@ -19,20 +19,25 @@ Item {
     property var iconLibrary: ({})
     property var cursorLibrary: ({})
     property bool installing: false
+    property bool themesLoaded: false
+    property bool libraryLoaded: false
+    readonly property bool loaded: themesLoaded && libraryLoaded
     property bool installFolder: false
 
     function loadLibrary() {
         Proc.runCommand(null, [Proc.dmsBin, "icon-theme", "list", "--state-dir", Theme.stateDir], (output, exitCode) => {
             root.iconLibrary = IconFolders.parseLibrary(output);
             root.cursorLibrary = IconFolders.parseCursorLibrary(output);
+            root.libraryLoaded = true;
         }, 0, undefined, root);
     }
 
     function refresh() {
+        const detected = () => root.themesLoaded = true;
         if (isCursor)
-            SettingsData.detectAvailableCursorThemes();
+            SettingsData.detectAvailableCursorThemes(detected);
         else
-            SettingsData.detectAvailableIconThemes();
+            SettingsData.detectAvailableIconThemes(detected);
         loadLibrary();
     }
 

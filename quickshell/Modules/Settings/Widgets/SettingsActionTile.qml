@@ -2,10 +2,8 @@ import QtQuick
 import qs.Common
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
-import qs.Widgets
 
-// Icon-over-label action tile shared by the built-in wallpaper strip and the hub's pinned Creator tile.
-Rectangle {
+DCard {
     id: action
 
     property string iconName: ""
@@ -15,18 +13,16 @@ Rectangle {
     property color iconColor: Theme.primary
     signal activated
 
+    clickable: true
+    pad: Theme.spacingS
     color: SettingsMetrics.controlColor
-    activeFocusOnTab: true
-    Accessible.role: Accessible.Button
+    border.width: 0
     Accessible.name: text
-    Accessible.onPressAction: activated()
-    Keys.onSpacePressed: activated()
-    Keys.onReturnPressed: activated()
-    Keys.onEnterPressed: activated()
+    onClicked: activated()
 
     Column {
         anchors.centerIn: parent
-        width: parent.width - Theme.spacingS * 2
+        width: parent.width
         spacing: Theme.spacingXS
 
         DIcon {
@@ -40,26 +36,10 @@ Rectangle {
             width: parent.width
             text: action.text
             horizontalAlignment: Text.AlignHCenter
-            elide: Text.ElideRight
+            wrapMode: Text.Wrap
             color: Theme.surfaceText
             font.pixelSize: action.labelSize
             font.weight: Theme.fontWeightMedium
-        }
-    }
-
-    FocusRing {
-        id: actionRing
-    }
-
-    StateLayer {
-        anchors.fill: parent
-        cornerRadius: action.radius
-        stateColor: Theme.primary
-        focused: actionRing.visible
-        onClicked: {
-            actionRing.pointerFocused = true;
-            action.forceActiveFocus(Qt.MouseFocusReason);
-            action.activated();
         }
     }
 }

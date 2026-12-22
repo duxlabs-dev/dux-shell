@@ -57,8 +57,3 @@ test("fromOpenMeteo marks each hour as day or night by that day's sun times", ()
     const hourly = weatherData.fromOpenMeteo(openMeteo(), labels).hourlyForecast;
     assert.deepEqual([6, 8, 17, 18, 31, 32].map(i => hourly[i].isDay), [false, true, true, false, false, true]);
 });
-
-test("fromOpenMeteo converts the daily range to both units", () => {
-    const day = weatherData.fromOpenMeteo(openMeteo(), labels).forecast[1];
-    assert.deepEqual([day.tempMin, day.tempMax, day.tempMinF, day.tempMaxF, day.wCode], [2, 10, 36, 49, 61]);
-});

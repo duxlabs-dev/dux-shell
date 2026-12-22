@@ -34,40 +34,40 @@ else
 DIST_ARCHS = $(ARCH)
 endif
 
-.PHONY: all build qtbase clean-qtbase build-distro sync-shell duxinstall dist clean install install-all install-duxinstall uninstall uninstall-all uninstall-duxinstall install-config uninstall-config test fmt vet deps print-version help
+.PHONY: all build qtruntime clean-qtruntime build-distro sync-shell duxinstall dist clean install install-all install-duxinstall uninstall uninstall-all uninstall-duxinstall install-config uninstall-config test fmt vet deps print-version help
 
 # Default target
 all: build
 
-# QTBASE=1 builds the quickshell runtime from the dux-qt-base submodule and embeds it in dms as libdux-qt-base.so,
-# which `dms qs` dlopens. With the default QTBASE=0, `dms qs` dlopens an installed libdux-qt-base.so.0
-# (next to dms or in the system library dirs, e.g. a dux-qt-base package).
-QTBASE ?= 0
-QTBASE_SRC ?= ../dux-qt-base
-QTBASE_BUILD ?= build/dux-qt-base
-QTBASE_LIB = $(QTBASE_BUILD)/src/libdux-qt-base.so.0
-QTBASE_EMBED_DIR = internal/qtbaseembed/lib
+# QTRUNTIME=1 builds the quickshell runtime from the dux-qt-runtime submodule and embeds it in dms as libdux-qt-runtime.so,
+# which `dms qs` dlopens. With the default QTRUNTIME=0, `dms qs` dlopens an installed libdux-qt-runtime.so.0
+# (next to dms or in the system library dirs, e.g. a dux-qt-runtime package).
+QTRUNTIME ?= $(or $(QTBASE),0)
+QTRUNTIME_SRC ?= ../dux-qt-runtime
+QTRUNTIME_BUILD ?= build/dux-qt-runtime
+QTRUNTIME_LIB = $(QTRUNTIME_BUILD)/src/libdux-qt-runtime.so.0
+QTRUNTIME_EMBED_DIR = internal/qtruntimeembed/lib
 # The crash handler needs cpptrace, so it is built only where cpptrace is installed.
-QTBASE_CRASH ?= $(if $(wildcard /usr/lib*/cmake/cpptrace /usr/lib/*/cmake/cpptrace /usr/local/lib*/cmake/cpptrace),ON,OFF)
-ifeq ($(QTBASE),0)
-QTBASE_DEP =
-QTBASE_TAG =
+QTRUNTIME_CRASH ?= $(if $(wildcard /usr/lib*/cmake/cpptrace /usr/lib/*/cmake/cpptrace /usr/local/lib*/cmake/cpptrace),ON,OFF)
+ifeq ($(QTRUNTIME),0)
+QTRUNTIME_DEP =
+QTRUNTIME_TAG =
 else
-QTBASE_DEP = qtbase
-QTBASE_TAG = withqtbase
+QTRUNTIME_DEP = qtruntime
+QTRUNTIME_TAG = withqtruntime
 endif
 
-qtbase:
-	@test -f $(QTBASE_SRC)/CMakeLists.txt || { echo "dux-qt-base missing: run git submodule update --init"; exit 1; }
-	@cmake -S $(QTBASE_SRC) -B $(QTBASE_BUILD) -GNinja -DCMAKE_BUILD_TYPE=Release -DCRASH_HANDLER=$(QTBASE_CRASH) \
-		-DDISTRIBUTOR=$(BINARY_NAME)-source -DGIT_REVISION=$$(git -C $(QTBASE_SRC) rev-parse --short=8 HEAD 2>/dev/null || echo unknown)
-	cmake --build $(QTBASE_BUILD)
-	@mkdir -p $(QTBASE_EMBED_DIR)
-	@strip --strip-unneeded -o $(QTBASE_EMBED_DIR)/libdux-qt-base.so.0 $(QTBASE_LIB)
-	@sha256sum $(QTBASE_EMBED_DIR)/libdux-qt-base.so.0 | cut -c1-16 > $(QTBASE_EMBED_DIR)/.dankrev
+qtruntime:
+	@test -f $(QTRUNTIME_SRC)/CMakeLists.txt || { echo "dux-qt-runtime missing: run git submodule update --init"; exit 1; }
+	@cmake -S $(QTRUNTIME_SRC) -B $(QTRUNTIME_BUILD) -GNinja -DCMAKE_BUILD_TYPE=Release -DDUX_QT_BASE_COMPAT=OFF -DCRASH_HANDLER=$(QTRUNTIME_CRASH) \
+		-DDISTRIBUTOR=$(BINARY_NAME)-source -DGIT_REVISION=$$(git -C $(QTRUNTIME_SRC) rev-parse --short=8 HEAD 2>/dev/null || echo unknown)
+	cmake --build $(QTRUNTIME_BUILD)
+	@mkdir -p $(QTRUNTIME_EMBED_DIR)
+	@strip --strip-unneeded -o $(QTRUNTIME_EMBED_DIR)/libdux-qt-runtime.so.0 $(QTRUNTIME_LIB)
+	@sha256sum $(QTRUNTIME_EMBED_DIR)/libdux-qt-runtime.so.0 | cut -c1-16 > $(QTRUNTIME_EMBED_DIR)/.dankrev
 
-clean-qtbase:
-	@rm -rf $(QTBASE_BUILD)
+clean-qtruntime:
+	@rm -rf $(QTRUNTIME_BUILD)
 
 sync-shell:
 	@test -e $(SHELL_SRC)/DCommon/Widgets/DIcon.qml || { echo "DCommon missing: run git submodule update --init"; exit 1; }
@@ -84,17 +84,17 @@ sync-shell:
 	@cd $(EMBED_DIR) && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16 > .dankrev
 
 # Build the main binary (dms) with the UI and the quickshell runtime embedded
-build: sync-shell $(QTBASE_DEP)
+build: sync-shell $(QTRUNTIME_DEP)
 	@echo "Building $(BINARY_NAME)..."
 	@mkdir -p $(BUILD_DIR)
-	CGO_ENABLED=0 $(GO) build -tags 'withshell $(QTBASE_TAG)' $(BUILD_LDFLAGS) -o $(BUILD_DIR)/$(BINARY_NAME) ./$(SOURCE_DIR)
+	CGO_ENABLED=0 $(GO) build -tags 'withshell $(QTRUNTIME_TAG)' $(BUILD_LDFLAGS) -o $(BUILD_DIR)/$(BINARY_NAME) ./$(SOURCE_DIR)
 	@echo "Build complete: $(BUILD_DIR)/$(BINARY_NAME)"
 
 # Native distro package binary (no update/greeter support), UI and runtime embedded
-build-distro: sync-shell $(QTBASE_DEP)
+build-distro: sync-shell $(QTRUNTIME_DEP)
 	@echo "Building $(BINARY_NAME) for distro packaging..."
 	@mkdir -p $(BUILD_DIR)
-	CGO_ENABLED=0 $(GO) build -tags 'distro_binary withshell $(QTBASE_TAG)' $(BUILD_LDFLAGS) -o $(BUILD_DIR)/$(BINARY_NAME) ./$(SOURCE_DIR)
+	CGO_ENABLED=0 $(GO) build -tags 'distro_binary withshell $(QTRUNTIME_TAG)' $(BUILD_LDFLAGS) -o $(BUILD_DIR)/$(BINARY_NAME) ./$(SOURCE_DIR)
 	@echo "Build complete: $(BUILD_DIR)/$(BINARY_NAME)"
 
 duxinstall:
@@ -155,7 +155,7 @@ uninstall-duxinstall:
 
 clean:
 	@echo "Cleaning build artifacts..."
-	@rm -rf $(BUILD_DIR) $(EMBED_DIR) $(QTBASE_EMBED_DIR)
+	@rm -rf $(BUILD_DIR) $(EMBED_DIR) $(QTRUNTIME_EMBED_DIR)
 	@echo "Clean complete"
 
 test:
@@ -176,10 +176,10 @@ deps:
 	$(GO) mod tidy
 	$(GO) mod download
 
-dev: $(QTBASE_DEP)
+dev: $(QTRUNTIME_DEP)
 	@echo "Building $(BINARY_NAME) for development..."
 	@mkdir -p $(BUILD_DIR)
-	CGO_ENABLED=0 $(GO) build -tags '$(QTBASE_TAG)' -o $(BUILD_DIR)/$(BINARY_NAME) ./$(SOURCE_DIR)
+	CGO_ENABLED=0 $(GO) build -tags '$(QTRUNTIME_TAG)' -o $(BUILD_DIR)/$(BINARY_NAME) ./$(SOURCE_DIR)
 	@echo "Development build complete: $(BUILD_DIR)/$(BINARY_NAME)"
 
 check-go:
@@ -199,13 +199,13 @@ help:
 	@echo "Available targets:"
 	@echo "  all                 - Build the main binary (dms) (default)"
 	@echo "  build               - Build the main binary (dms) with the embedded UI"
-	@echo "                        dms needs an installed dux-qt-base; QTBASE=1 embeds the runtime from the submodule"
-	@echo "  build-distro        - Native build for distro packages (distro_binary tag, same QTBASE switch)"
+	@echo "                        dms needs an installed dux-qt-runtime; QTRUNTIME=1 embeds it from the submodule"
+	@echo "  build-distro        - Native build for distro packages (distro_binary tag, same QTRUNTIME switch)"
 	@echo "  sync-shell          - Copy quickshell/ into the embed dir (runs before tagged builds)"
 	@echo "  duxinstall         - Build duxinstall binary"
 	@echo "  dist                - Build dms for linux/freebsd amd64/arm64 (no update/greeter)"
 	@echo "                        Use ARCH=amd64 or ARCH=arm64 and/or DIST_OSES=linux to narrow"
-	@echo "                        No embedded runtime: dist binaries need an installed dux-qt-base"
+	@echo "                        No embedded runtime: dist binaries need an installed dux-qt-runtime"
 	@echo "  build-all           - Build both binaries"
 	@echo "  install             - Install dms to $(INSTALL_DIR)"
 	@echo "  install-all         - Install both dms and duxinstall to $(INSTALL_DIR)"

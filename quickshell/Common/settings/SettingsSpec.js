@@ -94,7 +94,8 @@ var LOCAL_SPEC = {
     },
     popupTransparency: {
         def: 1.0,
-        coerce: Util.percentToUnit
+        coerce: Util.percentToUnit,
+        onChange: "regenFollowingTerminals"
     },
     floatingWindowSyncGlobal: {
         def: true
@@ -424,6 +425,18 @@ var LOCAL_SPEC = {
         onChange: "updateCompositorLayout"
     },
     mangoLayoutBorderSize: {
+        def: -1,
+        onChange: "updateCompositorLayout"
+    },
+    umbrielLayoutGapsOverride: {
+        def: -1,
+        onChange: "updateCompositorLayout"
+    },
+    umbrielLayoutRadiusOverride: {
+        def: -1,
+        onChange: "updateCompositorLayout"
+    },
+    umbrielLayoutBorderSize: {
         def: -1,
         onChange: "updateCompositorLayout"
     },
@@ -966,7 +979,7 @@ var LOCAL_SPEC = {
     appLauncherIconColumns: {
         def: 5
     },
-    closeNiriOverviewOnWindowFocus: {
+    closeOverviewOnWindowFocus: {
         def: true
     },
     rememberLastQuery: {
@@ -995,6 +1008,12 @@ var LOCAL_SPEC = {
         def: true
     },
     niriOverviewLauncherStyle: {
+        def: "full"
+    },
+    umbrielOverviewOverlayEnabled: {
+        def: false
+    },
+    umbrielOverviewLauncherStyle: {
         def: "full"
     },
     dankLauncherV2Size: {
@@ -1255,6 +1274,11 @@ var LOCAL_SPEC = {
             },
             mango: {
                 cursorHideTimeout: 0
+            },
+            umbriel: {
+                hideTimeoutMs: 0,
+                hideWhenTyping: false,
+                hideOnTouch: true
             }
         },
         onChange: "updateCompositorCursor"
@@ -1441,6 +1465,14 @@ var LOCAL_SPEC = {
         def: true
     },
     terminalsAlwaysDark: {
+        def: false,
+        onChange: "regenSystemThemes"
+    },
+    terminalOpacityEnabled: {
+        def: false,
+        onChange: "regenSystemThemes"
+    },
+    terminalOpacityOverride: {
         def: false,
         onChange: "regenSystemThemes"
     },
@@ -2070,7 +2102,7 @@ var LOCAL_SPEC = {
         def: 16
     },
     frameRounding: {
-        def: 23
+        def: -1
     },
     frameScreenPreferences: {
         def: ["all"]

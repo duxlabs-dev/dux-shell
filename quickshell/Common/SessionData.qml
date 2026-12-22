@@ -360,6 +360,7 @@ Singleton {
     property var launcherQueryHistory: []
     property string appDrawerLastMode: "apps"
     property string niriOverviewLastMode: "apps"
+    property string umbrielOverviewLastMode: "apps"
     property bool showConfigReloadToast: true
 
     Component.onCompleted: {
@@ -576,7 +577,7 @@ Singleton {
         }
 
         // With per-mode wallpapers the stored single path may belong to the other mode; the slots decide.
-        const path = !perModeWallpaper || perMonitorWallpaper ? values.wallpaperPath : undefined;
+        const path = perModeWallpaper ? undefined : values.wallpaperPath;
         if (path !== undefined && path !== wallpaperPath)
             themeChanged = true;
         if (!themeChanged) {
@@ -584,12 +585,10 @@ Singleton {
                 saveSettings();
             return;
         }
-        if (!perModeWallpaper && path !== undefined) {
+        if (path !== undefined) {
             setWallpaper(path);
             return;
         }
-        if (path !== undefined)
-            wallpaperPath = path;
         syncWallpaperForCurrentMode();
         saveSettings();
         if (typeof Theme !== "undefined")
@@ -1056,6 +1055,34 @@ Singleton {
         });
     }
 
+    function getMonitorWallpaperForMode(screenName, light) {
+        if (!perModeWallpaper || light === isLightMode)
+            return getMonitorWallpaper(screenName);
+        const slot = light ? wallpaperPathLight : wallpaperPathDark;
+        if (!perMonitorWallpaper)
+            return slot;
+        return _findMonitorValue(light ? monitorWallpapersLight : monitorWallpapersDark, screenName) ?? slot;
+    }
+
+    function applyWallpaperPickForMode(screenName, path, light) {
+        if (!perModeWallpaper || light === isLightMode) {
+            applyWallpaperPick(screenName, path);
+            return;
+        }
+        addRecentWallpaper(path);
+        if (!perMonitorWallpaper || !screenName) {
+            setWallpaperForMode(path, light);
+            return;
+        }
+        if (!_screenByName(screenName))
+            return;
+        if (light)
+            monitorWallpapersLight = writeMonitorWallpaper(monitorWallpapersLight, screenName, path, !path);
+        else
+            monitorWallpapersDark = writeMonitorWallpaper(monitorWallpapersDark, screenName, path, !path);
+        saveSettings();
+    }
+
     function setWallpaperColor(color) {
         wallpaperPath = color;
         if (perModeWallpaper) {
@@ -1241,9 +1268,7 @@ Singleton {
 
     function setPerMonitorWallpaper(enabled) {
         perMonitorWallpaper = enabled;
-        if (enabled && perModeWallpaper) {
-            syncWallpaperForCurrentMode();
-        }
+        syncWallpaperForCurrentMode();
         saveSettings();
 
         if (typeof Theme !== "undefined") {
@@ -1287,18 +1312,15 @@ Singleton {
             }
         }
 
-        perModeWallpaper = enabled;
         if (enabled) {
-            if (perMonitorWallpaper) {
-                monitorWallpapersLight = Object.assign({}, monitorWallpapers);
-                monitorWallpapersDark = Object.assign({}, monitorWallpapers);
-            } else {
-                wallpaperPathLight = wallpaperPath;
-                wallpaperPathDark = wallpaperPath;
-            }
+            wallpaperPathLight = wallpaperPath;
+            wallpaperPathDark = wallpaperPath;
+            monitorWallpapersLight = Object.assign({}, monitorWallpapers);
+            monitorWallpapersDark = Object.assign({}, monitorWallpapers);
         } else {
             syncWallpaperForCurrentMode();
         }
+        perModeWallpaper = enabled;
         saveSettings();
 
         if (typeof Theme !== "undefined") {
@@ -1989,16 +2011,23 @@ Singleton {
         saveSettings();
     }
 
+    function setUmbrielOverviewLastMode(mode) {
+        umbrielOverviewLastMode = mode;
+        saveSettings();
+    }
+
     function syncWallpaperForCurrentMode(mode) {
         if (!perModeWallpaper)
             return;
-        var light = (mode !== undefined) ? mode : isLightMode;
-        if (perMonitorWallpaper) {
-            monitorWallpapers = light ? Object.assign({}, monitorWallpapersLight) : Object.assign({}, monitorWallpapersDark);
-            return;
+        // Per-mode turned on under per-display never seeded the global slots before 2.2.
+        if (perMonitorWallpaper && wallpaperPath && !wallpaperPathLight && !wallpaperPathDark) {
+            wallpaperPathLight = wallpaperPath;
+            wallpaperPathDark = wallpaperPath;
         }
-
+        const light = mode ?? isLightMode;
         wallpaperPath = light ? wallpaperPathLight : wallpaperPathDark;
+        if (perMonitorWallpaper)
+            monitorWallpapers = Object.assign({}, light ? monitorWallpapersLight : monitorWallpapersDark);
     }
 
     function _screenByName(screenName) {

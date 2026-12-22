@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"runtime/debug"
 	"slices"
 	"sync"
@@ -56,10 +57,11 @@ type Capabilities struct {
 }
 
 type ServerInfo struct {
-	APIVersion   int      `json:"apiVersion"`
-	CLIVersion   string   `json:"cliVersion,omitempty"`
-	Capabilities []string `json:"capabilities"`
-	Compatible   []string `json:"compatible,omitempty"`
+	APIVersion   int                    `json:"apiVersion"`
+	CLIVersion   string                 `json:"cliVersion,omitempty"`
+	Capabilities []string               `json:"capabilities"`
+	Compatible   []string               `json:"compatible,omitempty"`
+	Cutouts      map[string]PanelCutout `json:"cutouts,omitempty"`
 }
 
 type ServiceEvent struct {
@@ -90,7 +92,7 @@ var sysUpdateManager *sysupdate.Manager
 var notifyActionsManager *notifyactions.Manager
 var wellbeingManager *wellbeing.Manager
 var globalShortcutsManager *globalshortcuts.Manager
-var globalShortcutsProvider *globalshortcuts.GnomeProvider
+var globalShortcutsProvider interface{ Close() }
 var geoClientInstance geolocation.Client
 
 const dbusClientID = "dms-dbus-client"
@@ -181,7 +183,7 @@ func InitializeWaylandManager() error {
 	}
 
 	config := wayland.LoadConfig()
-	manager, err := wayland.NewManager(wlContext.Display(), config)
+	manager, err := wayland.NewManager(wlContext, config)
 	if err != nil {
 		log.Errorf("Failed to initialize wayland manager: %v", err)
 		return err
@@ -394,7 +396,7 @@ func InitializeWlrOutputManager() error {
 		wlContext = ctx
 	}
 
-	manager, err := wlroutput.NewManager(wlContext.Display())
+	manager, err := wlroutput.NewManager(wlContext)
 	if err != nil {
 		log.Debug("Failed to initialize wlroutput manager: %v", err)
 		return err
@@ -536,7 +538,7 @@ func InitializeGlobalShortcutsManager() error {
 	if err != nil {
 		return err
 	}
-	provider, err := globalshortcuts.StartGnomeProvider(manager)
+	provider, err := startGlobalShortcutsProvider(manager)
 	if err != nil {
 		manager.Close()
 		return err
@@ -545,6 +547,17 @@ func InitializeGlobalShortcutsManager() error {
 	globalShortcutsProvider = provider
 	log.Info("Global shortcuts manager initialized")
 	return nil
+}
+
+func startGlobalShortcutsProvider(manager *globalshortcuts.Manager) (interface{ Close() }, error) {
+	gnome, err := globalshortcuts.StartGnomeProvider(manager)
+	switch {
+	case err == nil:
+		return gnome, nil
+	case !errors.Is(err, globalshortcuts.ErrNoGrabSupport) || os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "":
+		return nil, err
+	}
+	return globalshortcuts.StartHyprlandProvider(manager)
 }
 
 func InitializeSysUpdateManager() error {
@@ -695,6 +708,7 @@ func getServerInfo() ServerInfo {
 		CLIVersion:   CLIVersion,
 		Capabilities: getCapabilities().Capabilities,
 		Compatible:   deviceCompatible(),
+		Cutouts:      panelCutouts(),
 	}
 }
 
@@ -1047,6 +1061,9 @@ func subscribeCups(wg *sync.WaitGroup, events chan<- ServiceEvent, stop <-chan s
 }
 
 func cleanupManagers() {
+	if wlContext != nil {
+		wlContext.Stop()
+	}
 	if networkManager != nil {
 		networkManager.Close()
 	}
@@ -1290,7 +1307,7 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" wayland.gamma.setLocation             - Set location (params: latitude, longitude)")
 		log.Info(" wayland.gamma.setManualTimes          - Set manual times (params: sunrise, sunset, durationMinutes)")
 		log.Info(" wayland.gamma.setGamma                - Set gamma and contrast (params: gamma, contrast)")
-		log.Info(" wayland.gamma.setEnabled              - Enable/disable gamma control (params: enabled)")
+		log.Info(" wayland.gamma.setEnabled              - Enable/disable gamma control (params: enabled, fade?)")
 		log.Info(" wayland.gamma.subscribe               - Subscribe to gamma state changes (streaming)")
 		log.Info("Theme automation:")
 		log.Info(" theme.auto.getState                   - Get current theme automation state")
@@ -1637,10 +1654,8 @@ func (s *Server) Serve(printDocs bool) error {
 	go func() {
 		if err := InitializeClipboardManager(); err != nil {
 			log.Warnf("Clipboard manager unavailable: %v", err)
-		}
-		if wlContext != nil {
-			wlContext.Start()
-			log.Info("Wayland event dispatcher started")
+		} else {
+			notifyCapabilityChange()
 		}
 	}()
 

@@ -380,7 +380,8 @@ FocusScope {
         }
         _staged = {
             "pages": pages,
-            "shared": shared
+            "shared": shared,
+            "since": Date.now()
         };
     }
 
@@ -501,7 +502,8 @@ FocusScope {
             if (!root._staged)
                 return;
             const pages = root._staged.pages;
-            if (!pages[pages.length - 1].firstScreenReady) {
+            const arriving = pages[pages.length - 1];
+            if (!arriving.firstScreenReady || (arriving.loading && Date.now() - root._staged.since < SettingsMetrics.pageDataWait)) {
                 root._framesWaited = 0;
                 return;
             }
@@ -588,6 +590,7 @@ FocusScope {
             property Item rememberedFocus: null
             property Item scroller: null
             readonly property bool firstScreenReady: scroller?.firstScreenBuilt ?? true
+            readonly property bool loading: scroller?.loading ?? false
             onFirstScreenReadyChanged: {
                 if (firstScreenReady && root._ahead === host)
                     root._shelve();

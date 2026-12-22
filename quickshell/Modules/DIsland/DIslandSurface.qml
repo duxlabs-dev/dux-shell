@@ -90,7 +90,9 @@ Item {
         return Activities.severityRole(root.liveActivity?.severity);
     }
     readonly property string configuredRole: Activities.surfaceRole(SettingsData.islandSetting(root.controller.barConfig, root.controller.expanded ? "islandExpandedColor" : "islandCompactColor"))
-    readonly property string surfaceRole: root.highContrast ? "" : (root.activityRole || root.configuredRole)
+    // Black only while compact: expanded pages are built on the theme surface.
+    readonly property string notchRole: root.controller.notchWraps && !root.controller.expanded && SettingsData.islandSetting(root.controller.barConfig, "islandNotchBlend") ? "notch" : ""
+    readonly property string surfaceRole: root.highContrast ? "" : (root.activityRole || root.configuredRole || root.notchRole)
     readonly property bool ownColor: root.surfaceRole !== ""
     readonly property color surfaceForeground: root.ownColor ? root.controller.roleForeground(root.surfaceRole) : Theme.surfaceText
     readonly property color activityForeground: !root.highContrast && root.activityColors && root.liveActivity?.foreground ? root.controller.roleForeground(root.liveActivity.foreground) : root.surfaceForeground
@@ -168,9 +170,10 @@ Item {
         return Math.max(0, Math.min(1, (currentVisualCross - fadeCompactCross) / span));
     }
 
+    // Where expanded content starts on screen: past the camera notch when the island wraps it.
     readonly property QtObject resizeGeometry: QtObject {
         readonly property real renderedX: root.currentScreenX
-        readonly property real renderedY: root.currentScreenY
+        readonly property real renderedY: root.currentScreenY + (root.controller.expandedTarget?.faceInset ?? 0)
 
         function controlCenterXFor(width) {
             const target = root.resolveTarget(root.controller.controlCenterTargetFor(width));
@@ -183,7 +186,7 @@ Item {
             const target = root.resolveTarget(root.controller.controlCenterTargetFor(root.controller.controlCenterSheetWidth + root.controller.controlCenterSheetInset, height));
             if (root.isVertical)
                 return Math.round((root.alongExtent - target.height) / 2 + target.offsetAlong) + root.hostOriginY;
-            return (root.farEdge ? root.crossExtent - Math.round(target.offsetCross) - target.height : Math.round(target.offsetCross)) + root.hostOriginY;
+            return (root.farEdge ? root.crossExtent - Math.round(target.offsetCross) - target.height : Math.round(target.offsetCross)) + root.hostOriginY + (target.faceInset ?? 0);
         }
 
         function screenXFor(width) {
@@ -704,6 +707,7 @@ Item {
         HomeCompact {
             controller: root.controller
             systemModel: root.systemModel
+            foreground: root.surfaceForeground
         }
     }
 
@@ -742,6 +746,7 @@ Item {
         MediaCompact {
             mediaModel: root.mediaModel
             controller: root.controller
+            foreground: root.surfaceForeground
         }
     }
 
@@ -768,6 +773,7 @@ Item {
             }
 
             controller: root.controller
+            foreground: root.surfaceForeground
             activityId: "launcher"
             label: I18n.tr("Launcher", "island compact face: launcher label")
             leading: LauncherLogo {
@@ -776,7 +782,10 @@ Item {
                 mode: launcherFace.opt("launcherLogoMode")
                 size: Math.max(12, Theme.iconSizeSmall + launcherFace.opt("launcherLogoSizeOffset"))
                 appsIconColor: faceLogo.resolvedColor
-                colorOverride: launcherFace.opt("launcherLogoColorOverride") || "surface"
+                colorOverride: {
+                    const mode = launcherFace.opt("launcherLogoColorOverride") || "surface";
+                    return mode === "surface" ? launcherFace.foreground.toString() : mode;
+                }
                 brightness: launcherFace.opt("launcherLogoBrightness")
                 contrast: launcherFace.opt("launcherLogoContrast")
                 customPath: launcherFace.opt("launcherLogoCustomPath")
@@ -794,7 +803,7 @@ Item {
             transientSurfaceTracker: root.launcherTransientSurfaceTracker
             effectiveScreen: root.effectiveScreen
             alignedX: root.targetScreenX
-            alignedY: root.targetScreenY
+            alignedY: root.targetScreenY + (root.controller.launcherExpandedTarget.faceInset ?? 0)
         }
     }
 
@@ -803,6 +812,7 @@ Item {
 
         DestinationCompact {
             controller: root.controller
+            foreground: root.surfaceForeground
             activityId: "controlcenter"
             iconName: "tune"
             label: I18n.tr("Control Center", "island compact face: control center label")
@@ -818,9 +828,9 @@ Item {
             onScreenshotRequested: mode => root.openAfterCollapse("screenshot", mode)
             effectiveScreen: root.effectiveScreen
             alignedX: root.targetScreenX
-            alignedY: root.targetScreenY
+            alignedY: root.targetScreenY + (root.controller.controlCenterExpandedTarget.faceInset ?? 0)
             alignedWidth: root.targetVisualWidth
-            alignedHeight: root.targetVisualHeight
+            alignedHeight: root.targetVisualHeight - (root.controller.controlCenterExpandedTarget.faceInset ?? 0)
             resizeGeometry: root.resizeGeometry
         }
     }
@@ -830,6 +840,7 @@ Item {
 
         DestinationCompact {
             controller: root.controller
+            foreground: root.surfaceForeground
             activityId: "wallpaper"
             iconName: "wallpaper"
             label: I18n.tr("Wallpaper", "island compact face: wallpaper picker label")
@@ -852,6 +863,7 @@ Item {
 
         DestinationCompact {
             controller: root.controller
+            foreground: root.surfaceForeground
             activityId: "weather"
             iconName: "partly_cloudy_day"
             label: I18n.tr("Weather", "island compact face: weather label")
@@ -873,6 +885,7 @@ Item {
 
         DestinationCompact {
             controller: root.controller
+            foreground: root.surfaceForeground
             activityId: "wellbeing"
             iconName: "digital_wellbeing"
             label: I18n.tr("Screen time", "dashboard card and settings card title, time spent in apps")
@@ -903,6 +916,7 @@ Item {
         MediaPlaybackCompact {
             systemModel: root.systemModel
             controller: root.controller
+            foreground: root.surfaceForeground
         }
     }
 
@@ -912,6 +926,7 @@ Item {
         BreakReminderCompact {
             systemModel: root.systemModel
             controller: root.controller
+            foreground: root.surfaceForeground
         }
     }
 
@@ -920,6 +935,8 @@ Item {
 
         SystemLevelCompact {
             systemModel: root.systemModel
+            controller: root.controller
+            foreground: root.surfaceForeground
             isVertical: root.isVertical
             iconSize: root.controller.compactIconSize
         }
@@ -931,6 +948,7 @@ Item {
         SystemStateCompact {
             systemModel: root.systemModel
             controller: root.controller
+            foreground: root.surfaceForeground
         }
     }
 
@@ -964,6 +982,7 @@ Item {
             readonly property int unreadCount: NotificationService.notifications.length
 
             controller: root.controller
+            foreground: root.surfaceForeground
             activityId: "notificationcenter"
             iconName: notificationCenterFace.unreadCount > 0 ? "notifications_active" : "notifications"
             label: notificationCenterFace.unreadCount > 0 ? I18n.tr("%1 notifications", "island compact face: unread notification count").arg(notificationCenterFace.unreadCount) : I18n.tr("Notifications", "island compact face: notification center label")
@@ -985,6 +1004,7 @@ Item {
 
         DestinationCompact {
             controller: root.controller
+            foreground: root.surfaceForeground
             activityId: "clipboard"
             iconName: "content_paste"
             label: I18n.tr("Clipboard")
@@ -999,7 +1019,7 @@ Item {
             transientSurfaceTracker: root.launcherTransientSurfaceTracker
             effectiveScreen: root.effectiveScreen
             alignedX: root.targetScreenX
-            alignedY: root.targetScreenY
+            alignedY: root.targetScreenY + (root.controller.clipboardExpandedTarget.faceInset ?? 0)
         }
     }
 
@@ -1008,6 +1028,7 @@ Item {
 
         DestinationCompact {
             controller: root.controller
+            foreground: root.surfaceForeground
             activityId: "powermenu"
             iconName: "power_settings_new"
             label: I18n.tr("Power menu", "island compact face: power menu label")
@@ -1027,6 +1048,7 @@ Item {
 
         DestinationCompact {
             controller: root.controller
+            foreground: root.surfaceForeground
             activityId: "profiles"
             iconName: "style"
             label: I18n.tr("Profiles", "island compact face: config profile picker label")

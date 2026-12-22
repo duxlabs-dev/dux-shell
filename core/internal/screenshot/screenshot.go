@@ -588,7 +588,7 @@ func (s *Screenshoter) captureAllScreens() (*CaptureResult, error) {
 		if format == 0 {
 			format = e.result.Format
 		}
-		if cicp != nil && (e.result.CICP == nil || *e.result.CICP != *cicp) {
+		if cicp != nil && !cicp.sameEncoding(e.result.CICP) {
 			cicp = nil
 		}
 		s.blitBufferScaled(composite, e.result.Buffer,

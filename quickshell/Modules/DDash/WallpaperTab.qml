@@ -211,6 +211,7 @@ Item {
 
     function openFolderSettings() {
         PopoutService.closeDankDash();
+        SettingsSearchService.navigateToSection("wallpaperFolderList");
         PopoutService.openSettingsWithTab("wallpaper_folders");
     }
 
@@ -701,7 +702,10 @@ Item {
                 root.setCurrentWallpaper(paths[0]);
                 root.wallpaperDir = paths[0].substring(0, paths[0].lastIndexOf('/'));
             }
-            onDialogClosed: root.keyForwardTarget?.focusInitial()
+            onDialogClosed: {
+                root.keyForwardTarget?.focusInitial();
+                Qt.callLater(() => wallpaperBrowserLoader.active = false);
+            }
         }
     }
 

@@ -15,6 +15,8 @@ Item {
     property real strokeSize: 4
     // On-screen pixels per content unit, so sizes and hit slop stay constant on screen.
     property real viewScale: 1
+    // Exported pixels per on-screen pixel, above 1 when the host shows its content scaled down.
+    property real exportScale: 1
     // Presses outside this rect fall through to whatever is beneath; null accepts everywhere.
     property var drawArea: null
     // Image that pixelate and zoom sample, laid out one to one with this layer; without one those tools are hidden.
@@ -136,10 +138,12 @@ Item {
     }
 
     function commit(nextShapes, nextCrop) {
-        undoStack = undoStack.concat([{
+        undoStack = undoStack.concat([
+            {
                 shapes: shapes,
                 crop: crop
-            }]);
+            }
+        ]);
         redoStack = [];
         shapes = nextShapes;
         crop = nextCrop;
@@ -151,10 +155,12 @@ Item {
         if (!canUndo)
             return;
         moving = null;
-        redoStack = redoStack.concat([{
+        redoStack = redoStack.concat([
+            {
                 shapes: shapes,
                 crop: crop
-            }]);
+            }
+        ]);
         const prev = undoStack[undoStack.length - 1];
         undoStack = undoStack.slice(0, -1);
         shapes = prev.shapes;
@@ -167,10 +173,12 @@ Item {
         if (!canRedo)
             return;
         moving = null;
-        undoStack = undoStack.concat([{
+        undoStack = undoStack.concat([
+            {
                 shapes: shapes,
                 crop: crop
-            }]);
+            }
+        ]);
         const next = redoStack[redoStack.length - 1];
         redoStack = redoStack.slice(0, -1);
         shapes = next.shapes;
@@ -197,7 +205,8 @@ Item {
         textAnchor = null;
         if (text.trim() === "")
             return;
-        commit(shapes.concat([{
+        commit(shapes.concat([
+            {
                 type: "text",
                 color: root.strokeColor.toString(),
                 size: fontSize,
@@ -206,7 +215,8 @@ Item {
                 y: anchor.y,
                 w: textInput.contentWidth,
                 h: textInput.contentHeight
-            }]), crop);
+            }
+        ]), crop);
     }
 
     function hits(shape, p, tolerance) {
@@ -405,18 +415,25 @@ Item {
             width: Math.abs((v1?.x ?? 0) - (v0?.x ?? 0))
             height: Math.abs((v1?.y ?? 0) - (v0?.y ?? 0))
 
-            sourceComponent: ClippingRectangle {
-                color: "transparent"
-                radius: Math.min((Theme.cornerRadius + (annotation.shape.width ?? 1) / 2) / root.viewScale, Math.min(width, height) / 2)
-                border.color: annotation.shape.color ?? "transparent"
-                border.width: annotation.shape.width ?? 1
-                contentUnderBorder: true
+            // Laid out at export size and scaled back, because ClippingRectangle renders through a texture of its own size.
+            sourceComponent: Item {
+                ClippingRectangle {
+                    width: parent.width * root.exportScale
+                    height: parent.height * root.exportScale
+                    scale: 1 / root.exportScale
+                    transformOrigin: Item.TopLeft
+                    color: "transparent"
+                    radius: Math.min((Theme.cornerRadius + (annotation.shape.width ?? 1) / 2) / root.viewScale * root.exportScale, Math.min(width, height) / 2)
+                    border.color: annotation.shape.color ?? "transparent"
+                    border.width: (annotation.shape.width ?? 1) * root.exportScale
+                    contentUnderBorder: true
 
-                ShaderEffectSource {
-                    anchors.fill: parent
-                    sourceItem: root.source
-                    sourceRect: Qt.rect(annotation.rectX, annotation.rectY, annotation.rectW, annotation.rectH)
-                    textureSize: Qt.size(Math.ceil(width * root.viewScale * root.pixelRatio), Math.ceil(height * root.viewScale * root.pixelRatio))
+                    ShaderEffectSource {
+                        anchors.fill: parent
+                        sourceItem: root.source
+                        sourceRect: Qt.rect(annotation.rectX, annotation.rectY, annotation.rectW, annotation.rectH)
+                        textureSize: Qt.size(Math.ceil(width * root.viewScale * root.pixelRatio), Math.ceil(height * root.viewScale * root.pixelRatio))
+                    }
                 }
             }
         }

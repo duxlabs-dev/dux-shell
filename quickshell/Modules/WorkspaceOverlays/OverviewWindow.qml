@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Common
+import qs.DCommon.Common as DCommon
 import qs.Services
 
 Item {
@@ -130,7 +131,7 @@ Item {
                 Image {
                     id: windowIcon
                     property var iconSize: {
-                        return Math.min(targetWindowWidth, targetWindowHeight) * (root.compactMode ? root.iconToWindowRatioCompact : root.iconToWindowRatio) / (root.monitorData?.scale ?? 1);
+                        return Math.max(1, Math.round(Math.min(targetWindowWidth, targetWindowHeight) * (root.compactMode ? root.iconToWindowRatioCompact : root.iconToWindowRatio) / (root.monitorData?.scale ?? 1)));
                     }
 
                     SpringMotion {
@@ -158,9 +159,13 @@ Item {
 
                     Layout.alignment: Qt.AlignHCenter
                     source: root.iconPath
-                    width: iconWidthSpring.value
-                    height: iconHeightSpring.value
-                    sourceSize: Qt.size(iconSize, iconSize)
+                    Layout.preferredWidth: iconWidthSpring.value
+                    Layout.preferredHeight: iconHeightSpring.value
+                    fillMode: Image.PreserveAspectFit
+                    sourceSize: {
+                        const size = DCommon.Paths.iconLoadSize(windowIcon.source, windowIcon.iconSize, Screen.devicePixelRatio);
+                        return Qt.size(size, size);
+                    }
                 }
             }
         }

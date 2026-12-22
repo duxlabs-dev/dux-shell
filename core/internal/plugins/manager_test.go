@@ -2,6 +2,7 @@ package plugins
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -42,10 +43,9 @@ func TestManagerUpdate(t *testing.T) {
 	t.Run("returns error when plugin not installed", func(t *testing.T) {
 		manager, _, _ := setupTestManager(t)
 
-		plugin := Plugin{ID: "non-existent", Name: "NonExistent"}
-		err := manager.Update(plugin)
+		err := manager.UpdateByIDOrName("non-existent", nil)
 		assert.Error(t, err)
-		assert.Contains(t, err.Error(), "not installed")
+		assert.Contains(t, err.Error(), "not found")
 	})
 }
 
@@ -58,7 +58,7 @@ func TestUninstall(t *testing.T) {
 		err := fs.MkdirAll(pluginPath, 0o755)
 		require.NoError(t, err)
 
-		err = manager.Uninstall(plugin)
+		err = manager.UninstallByIDOrName(plugin.ID, nil)
 		assert.NoError(t, err)
 
 		exists, _ := afero.DirExists(fs, pluginPath)
@@ -68,10 +68,9 @@ func TestUninstall(t *testing.T) {
 	t.Run("returns error when plugin not installed", func(t *testing.T) {
 		manager, _, _ := setupTestManager(t)
 
-		plugin := Plugin{ID: "non-existent", Name: "NonExistent"}
-		err := manager.Uninstall(plugin)
+		err := manager.UninstallByIDOrName("non-existent", nil)
 		assert.Error(t, err)
-		assert.Contains(t, err.Error(), "not installed")
+		assert.Contains(t, err.Error(), "not found")
 	})
 }
 
@@ -135,7 +134,7 @@ func TestUpdateRefreshesLockedCommit(t *testing.T) {
 		revisionFunc: func(string) (string, error) { return newCommit, nil },
 	}
 
-	require.NoError(t, manager.Update(plugin))
+	require.NoError(t, manager.UpdateByIDOrName(plugin.ID, nil))
 	lock, err := manager.lockStore().Load()
 	require.NoError(t, err)
 	assert.Equal(t, newCommit, lock.Plugins[plugin.ID].Commit)
@@ -166,7 +165,7 @@ func TestUpdateResolvesRenamedPluginDirectory(t *testing.T) {
 		revisionFunc: func(string) (string, error) { return testCommit, nil },
 	}
 
-	require.NoError(t, manager.Update(plugin))
+	require.NoError(t, manager.UpdateByIDOrName(plugin.ID, nil))
 	assert.Equal(t, pluginPath, pulledPath)
 }
 
@@ -183,7 +182,7 @@ func TestUninstallRemovesLockedPlugin(t *testing.T) {
 		},
 	}))
 
-	require.NoError(t, manager.Uninstall(plugin))
+	require.NoError(t, manager.UninstallByIDOrName(plugin.ID, nil))
 	lock, err := manager.lockStore().Load()
 	require.NoError(t, err)
 	assert.NotContains(t, lock.Plugins, plugin.ID)
@@ -336,4 +335,297 @@ func TestRestoreFailedRevisionRemovesPartialInstall(t *testing.T) {
 	lock, loadErr := manager.lockStore().Load()
 	require.NoError(t, loadErr)
 	assert.NotContains(t, lock.Plugins, "broken")
+}
+
+const forgeRepo = "https://github.com/test/forge.git"
+
+var forge = Plugin{ID: "duxForge", Name: "Dux Forge", Capabilities: []string{"dux-edit"}, Repo: forgeRepo}
+
+// setupEditor adds a Dux Edit folder and a git client whose clones carry the folder name as id.
+func setupEditor(t *testing.T) (*Manager, *Manager, afero.Fs) {
+	t.Helper()
+	manager, fs, _ := setupTestManager(t)
+	git := &mockGitClient{
+		cloneFunc: func(path, _ string) error {
+			require.NoError(t, fs.MkdirAll(path, 0o755))
+			return afero.WriteFile(fs, filepath.Join(path, "plugin.json"), []byte(`{"id":"`+filepath.Base(path)+`"}`), 0o644)
+		},
+		revisionFunc: func(string) (string, error) { return testCommit, nil },
+	}
+	manager.gitClient = git
+	editor := &Manager{fs: fs, pluginsDir: "/test-edit-plugins", lockPath: "/config/edit.lock.json", systemDir: "/test-edit-system", gitClient: git, app: &App{ID: "dux-edit"}}
+	manager.apps = []*Manager{editor}
+	return manager, editor, fs
+}
+
+func writeManifest(t *testing.T, fs afero.Fs, dir, manifest string) string {
+	t.Helper()
+	require.NoError(t, fs.MkdirAll(dir, 0o755))
+	path := filepath.Join(dir, "plugin.json")
+	require.NoError(t, afero.WriteFile(fs, path, []byte(manifest), 0o644))
+	return path
+}
+
+func requireExists(t *testing.T, fs afero.Fs, path string, want bool) {
+	t.Helper()
+	exists, err := afero.Exists(fs, path)
+	require.NoError(t, err)
+	require.Equal(t, want, exists, path)
+}
+
+func TestDuxEditPluginInstallsIntoEditorDir(t *testing.T) {
+	manager, editor, fs := setupEditor(t)
+
+	require.NoError(t, manager.Install(forge))
+
+	requireExists(t, fs, filepath.Join(editor.pluginsDir, "duxForge", "plugin.json"), true)
+	requireExists(t, fs, filepath.Join(manager.pluginsDir, "duxForge"), false)
+	installed, err := manager.IsInstalled(forge)
+	require.NoError(t, err)
+	assert.True(t, installed)
+	ids, err := manager.ListInstalled()
+	require.NoError(t, err)
+	assert.Equal(t, []string{"duxForge"}, ids)
+
+	require.NoError(t, manager.UninstallByIDOrName("duxForge", nil))
+	requireExists(t, fs, filepath.Join(editor.pluginsDir, "duxForge"), false)
+}
+
+func TestRestorePruneLeavesEditorPluginsAlone(t *testing.T) {
+	manager, editor, fs := setupEditor(t)
+	shared := Plugin{ID: "shared", Capabilities: []string{"dux-edit"}, Repo: forgeRepo}
+	require.NoError(t, manager.Install(shared))
+	shellPath := filepath.Join(manager.pluginsDir, "shared")
+	writeManifest(t, fs, shellPath, `{"id":"shared"}`)
+	require.NoError(t, manager.lockStore().Write(PluginLockfile{
+		LockfileVersion: 1,
+		Plugins: map[string]LockedPlugin{
+			"shared": {Repo: "https://github.com/test/shared.git", Commit: testCommit},
+		},
+	}))
+	require.NoError(t, NewLockStore(fs, "/empty.lock.json").Write(NewPluginLockfile()))
+
+	require.NoError(t, manager.RestoreFromLockfile("/empty.lock.json", true))
+
+	requireExists(t, fs, shellPath, false)
+	requireExists(t, fs, filepath.Join(editor.pluginsDir, "shared", "plugin.json"), true)
+	lock, err := editor.lockStore().Load()
+	require.NoError(t, err)
+	assert.Contains(t, lock.Plugins, "shared")
+}
+
+func TestHandInstalledEditorPluginIsLeftAlone(t *testing.T) {
+	manager, editor, fs := setupEditor(t)
+	manager.gitClient.(*mockGitClient).hasUpdatesFunc = func(string) (bool, string, string, error) {
+		return true, testCommit, testCommit, nil
+	}
+	manifest := writeManifest(t, fs, filepath.Join(editor.pluginsDir, "duxForge"), `{"id":"duxForge"}`)
+	listed := []Plugin{forge}
+
+	require.ErrorIs(t, manager.UpdateByIDOrName("duxForge", listed), ErrNotManaged)
+	require.ErrorIs(t, manager.UninstallByIDOrName("duxForge", listed), ErrNotManaged)
+	hasUpdates, _, err := manager.HasUpdates("duxForge", listed)
+	require.NoError(t, err)
+	assert.False(t, hasUpdates)
+
+	requireExists(t, fs, manifest, true)
+	requireExists(t, fs, editor.lockPath, false)
+}
+
+func TestReplacedEditorPluginIsLeftAlone(t *testing.T) {
+	// Each replacement returns the id the folder then answers to.
+	for name, replace := range map[string]func(*Manager, afero.Fs, string) string{
+		"another manifest id": func(_ *Manager, fs afero.Fs, path string) string {
+			writeManifest(t, fs, path, `{"id":"mine"}`)
+			return "mine"
+		},
+		"another app's lock": func(editor *Manager, _ afero.Fs, _ string) string {
+			lock, err := editor.lockStore().Load()
+			require.NoError(t, err)
+			lock.App = "dux-files"
+			require.NoError(t, editor.lockStore().Write(lock))
+			return "duxForge"
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			manager, editor, fs := setupEditor(t)
+			require.NoError(t, manager.Install(forge))
+			path := filepath.Join(editor.pluginsDir, "duxForge")
+
+			id := replace(editor, fs, path)
+
+			require.ErrorIs(t, manager.UninstallByIDOrName(id, []Plugin{forge}), ErrNotManaged)
+			require.ErrorIs(t, manager.UpdateByIDOrName(id, []Plugin{forge}), ErrNotManaged)
+			requireExists(t, fs, filepath.Join(path, "plugin.json"), true)
+		})
+	}
+}
+
+func TestEditorMonorepoPluginKeepsNoSidecar(t *testing.T) {
+	dir := t.TempDir()
+	fs := afero.NewOsFs()
+	git := &mockGitClient{
+		cloneFunc: func(path, _ string) error {
+			require.NoError(t, os.MkdirAll(filepath.Join(path, "forge"), 0o755))
+			return os.WriteFile(filepath.Join(path, "forge", "plugin.json"), []byte(`{"id":"duxForge"}`), 0o644)
+		},
+		revisionFunc: func(string) (string, error) { return testCommit, nil },
+	}
+	editor := &Manager{fs: fs, pluginsDir: filepath.Join(dir, "edit"), lockPath: filepath.Join(dir, "edit.lock.json"), gitClient: git, app: &App{ID: "dux-edit"}}
+	manager := &Manager{fs: fs, pluginsDir: filepath.Join(dir, "shell"), lockPath: filepath.Join(dir, "shell.lock.json"), gitClient: git, apps: []*Manager{editor}}
+	plugin := forge
+	plugin.Path = "forge"
+
+	require.NoError(t, manager.Install(plugin))
+	requireExists(t, fs, filepath.Join(editor.pluginsDir, "duxForge", "plugin.json"), true)
+	requireExists(t, fs, filepath.Join(editor.pluginsDir, "duxForge.meta"), false)
+
+	require.NoError(t, manager.UninstallByIDOrName("duxForge", nil))
+	requireExists(t, fs, filepath.Join(editor.pluginsDir, "duxForge"), false)
+}
+
+func TestEditorPluginUnderAnotherManifestIDIsNotInstalled(t *testing.T) {
+	manager, editor, fs := setupEditor(t)
+	manager.gitClient.(*mockGitClient).cloneFunc = func(path, _ string) error {
+		writeManifest(t, fs, path, `{"id":"other"}`)
+		return nil
+	}
+
+	require.Error(t, manager.Install(forge))
+
+	requireExists(t, fs, filepath.Join(editor.pluginsDir, "duxForge"), false)
+}
+
+func TestPluginGoesToItsOwnApp(t *testing.T) {
+	manager, editor, fs := setupEditor(t)
+	files := &Manager{fs: fs, pluginsDir: "/test-files-plugins", lockPath: "/config/files.lock.json", gitClient: manager.gitClient, app: &App{ID: "dux-files"}}
+	manager.apps = append(manager.apps, files)
+	plugin := Plugin{ID: "tagger", Name: "Tagger", Capabilities: []string{"dux-files"}, Repo: forgeRepo}
+
+	require.NoError(t, manager.Install(plugin))
+
+	requireExists(t, fs, filepath.Join(files.pluginsDir, "tagger", "plugin.json"), true)
+	requireExists(t, fs, editor.pluginsDir, false)
+
+	require.NoError(t, manager.UninstallByIDOrName("tagger", nil))
+	requireExists(t, fs, filepath.Join(files.pluginsDir, "tagger"), false)
+}
+
+func TestUninstallPrefersAnIDOverAFolderOrDisplayName(t *testing.T) {
+	manager, editor, fs := setupEditor(t)
+	shellManifest := writeManifest(t, fs, filepath.Join(manager.pluginsDir, "handMade"), `{"id":"other","name":"handMade"}`)
+	require.NoError(t, manager.Install(Plugin{ID: "handMade", Capabilities: []string{"dux-edit"}, Repo: forgeRepo}))
+	listed := []Plugin{{ID: "other", Name: "handMade"}}
+
+	require.NoError(t, manager.UninstallByIDOrName("handMade", listed))
+
+	requireExists(t, fs, shellManifest, true)
+	requireExists(t, fs, filepath.Join(editor.pluginsDir, "handMade"), false)
+}
+
+func TestWriteByANameTwoPluginsShareIsRefused(t *testing.T) {
+	manager, editor, fs := setupEditor(t)
+	shell := writeManifest(t, fs, filepath.Join(manager.pluginsDir, "one"), `{"id":"one","name":"Manual"}`)
+	other := writeManifest(t, fs, filepath.Join(editor.pluginsDir, "two"), `{"id":"two","name":"Manual"}`)
+
+	require.ErrorContains(t, manager.UninstallByIDOrName("Manual", nil), "more than one")
+
+	requireExists(t, fs, shell, true)
+	requireExists(t, fs, other, true)
+}
+
+func TestWriteByARegistryNameTwoPluginsShareIsRefused(t *testing.T) {
+	manager, fs, pluginsDir := setupTestManager(t)
+	one := writeManifest(t, fs, filepath.Join(pluginsDir, "one"), `{"id":"one","name":"Old One"}`)
+	two := writeManifest(t, fs, filepath.Join(pluginsDir, "two"), `{"id":"two","name":"Old Two"}`)
+	listed := []Plugin{{ID: "one", Name: "Shared Name"}, {ID: "two", Name: "Shared Name"}}
+
+	require.ErrorContains(t, manager.UninstallByIDOrName("Shared Name", listed), "more than one")
+
+	requireExists(t, fs, one, true)
+	requireExists(t, fs, two, true)
+}
+
+func TestInstallRefusesAnIDTheFolderUsesItself(t *testing.T) {
+	manager, _, fs := setupEditor(t)
+
+	require.Error(t, manager.Install(Plugin{ID: "tagger.meta", Capabilities: []string{"dux-edit"}, Repo: forgeRepo}))
+
+	requireExists(t, fs, "/test-edit-plugins/tagger.meta", false)
+}
+
+func TestUninstallByANameWithASlash(t *testing.T) {
+	manager, fs, pluginsDir := setupTestManager(t)
+	path := filepath.Join(pluginsDir, "ioMonitor")
+	writeManifest(t, fs, path, `{"id":"ioMonitor","name":"I/O Monitor"}`)
+
+	require.NoError(t, manager.UninstallByIDOrName("I/O Monitor", nil))
+
+	requireExists(t, fs, path, false)
+}
+
+func TestUninstallOfAnEmptyNameMatchesNothing(t *testing.T) {
+	manager, fs, pluginsDir := setupTestManager(t)
+	bare := filepath.Join(pluginsDir, "bare")
+	require.NoError(t, fs.MkdirAll(bare, 0o755))
+
+	require.Error(t, manager.UninstallByIDOrName("", nil))
+
+	requireExists(t, fs, bare, true)
+}
+
+func TestUpdateCheckByNameUsesTheLockedRepository(t *testing.T) {
+	manager, fs, pluginsDir := setupTestManager(t)
+	repo := "https://github.com/test/suite.git"
+	writeManifest(t, fs, filepath.Join(pluginsDir, "mono"), `{"id":"mono","name":"Mono Name"}`)
+	require.NoError(t, manager.lockStore().Write(PluginLockfile{
+		LockfileVersion: 1,
+		Plugins:         map[string]LockedPlugin{"mono": {Repo: repo, Path: "plugins/mono", Commit: testCommit}},
+	}))
+	var checked string
+	manager.gitClient = &mockGitClient{hasUpdatesFunc: func(path string) (bool, string, string, error) {
+		checked = path
+		return false, "", "", nil
+	}}
+
+	_, _, err := manager.HasUpdates("Mono Name", nil)
+
+	require.NoError(t, err)
+	assert.Equal(t, filepath.Join(pluginsDir, ".repos", manager.getRepoName(repo)), checked)
+}
+
+func TestWriteToAnIDInTwoAppsIsRefused(t *testing.T) {
+	manager, editor, fs := setupEditor(t)
+	require.NoError(t, manager.Install(Plugin{ID: "shared", Capabilities: []string{"dux-edit"}, Repo: forgeRepo}))
+	shell := writeManifest(t, fs, filepath.Join(manager.pluginsDir, "shared"), `{"id":"shared"}`)
+
+	require.ErrorContains(t, manager.UninstallByIDOrName("shared", nil), "more than one")
+	require.ErrorContains(t, manager.UpdateByIDOrName("shared", nil), "more than one")
+
+	requireExists(t, fs, shell, true)
+	requireExists(t, fs, filepath.Join(editor.pluginsDir, "shared", "plugin.json"), true)
+}
+
+func TestHandPlacedNamesakeDoesNotBlockTheShellPlugin(t *testing.T) {
+	manager, editor, fs := setupEditor(t)
+	shellPath := filepath.Join(manager.pluginsDir, "shared")
+	writeManifest(t, fs, shellPath, `{"id":"shared"}`)
+	editorManifest := writeManifest(t, fs, filepath.Join(editor.pluginsDir, "shared"), `{"id":"shared"}`)
+
+	require.NoError(t, manager.UninstallByIDOrName("shared", nil))
+
+	requireExists(t, fs, shellPath, false)
+	requireExists(t, fs, editorManifest, true)
+}
+
+func TestRestoreRejectsAnAppLockfile(t *testing.T) {
+	manager, _, fs := setupEditor(t)
+	lock := NewPluginLockfile()
+	lock.App = "dux-edit"
+	lock.Plugins["duxForge"] = LockedPlugin{Repo: forgeRepo, Commit: testCommit}
+	require.NoError(t, NewLockStore(fs, "/edit.lock.json").Write(lock))
+
+	require.Error(t, manager.RestoreFromLockfile("/edit.lock.json", false))
+
+	requireExists(t, fs, filepath.Join(manager.pluginsDir, "duxForge"), false)
 }

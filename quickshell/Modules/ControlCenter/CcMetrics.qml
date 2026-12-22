@@ -152,7 +152,6 @@ Singleton {
     readonly property int dockedPanelColumns: 4
     readonly property real removeOverlayOpacity: 0.7
     readonly property real configMenuWidth: 260
-    readonly property real vpnPopoutListHeight: 200
     readonly property real headerDropdownWidth: 120
     readonly property real rowDropdownWidth: 160
     readonly property real headerPopupWidth: 200

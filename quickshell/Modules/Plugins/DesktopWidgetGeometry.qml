@@ -48,7 +48,8 @@ QtObject {
         return anchoredPosition(storedGeometry(anchorKeys[key]), syncPositionAcrossScreens ? offset * extent : offset, extent, size);
     }
 
-    readonly property bool hasSavedPosition: storedGeometry("x") !== undefined
+    property bool ignoreSavedPosition: false
+    readonly property bool hasSavedPosition: !ignoreSavedPosition && storedGeometry("x") !== undefined
     readonly property bool hasSavedSize: storedGeometry("width") !== undefined
 
     property real defaultWidth: 280
@@ -56,8 +57,8 @@ QtObject {
     property real defaultX: screenWidth / 2 - savedWidth / 2
     property real defaultY: screenHeight / 2 - savedHeight / 2
 
-    readonly property real savedX: storedCoordinate("x", screenWidth, widgetWidth, defaultX)
-    readonly property real savedY: storedCoordinate("y", screenHeight, widgetHeight, defaultY)
+    readonly property real savedX: ignoreSavedPosition ? defaultX : storedCoordinate("x", screenWidth, widgetWidth, defaultX)
+    readonly property real savedY: ignoreSavedPosition ? defaultY : storedCoordinate("y", screenHeight, widgetHeight, defaultY)
     readonly property real savedWidth: storedGeometry("width") ?? defaultWidth
     readonly property real savedHeight: forceSquare ? savedWidth : (storedGeometry("height") ?? defaultHeight)
 

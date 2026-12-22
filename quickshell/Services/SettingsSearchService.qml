@@ -9,7 +9,6 @@ import qs.Services
 import qs.Modules.DDash
 import qs.DCommon.Common as DC
 import "../Common/CompositorAnimations.js" as CompositorAnimations
-import "../Common/NotchGeometry.js" as NotchGeometry
 
 Singleton {
     id: root
@@ -19,6 +18,7 @@ Singleton {
     property var results: []
     property string targetSection: ""
     property string highlightSection: ""
+    property bool _highlightTarget: false
     property var registeredCards: ({})
     property var settingsIndex: []
     property bool indexLoaded: false
@@ -118,8 +118,13 @@ Singleton {
             "workspaceFollowFocusCapable": () => CompositorService.supportsWorkspaceFollowFocus,
             "isHyprlandOrNiri": () => CompositorService.isHyprland || CompositorService.isNiri,
             "isNiriOrMango": () => CompositorService.isNiri || CompositorService.isMango,
+            "isUmbriel": () => CompositorService.isUmbriel,
+            "isNiriOrUmbriel": () => CompositorService.isNiri || CompositorService.isUmbriel,
+            "isHyprlandOrUmbriel": () => CompositorService.isHyprland || CompositorService.isUmbriel,
+            "isNiriOrHyprlandOrUmbriel": () => CompositorService.isNiri || CompositorService.isHyprland || CompositorService.isUmbriel,
             "windowRulesCapable": () => CompositorService.supportsWindowRules,
             "layoutCapable": () => CompositorService.supportsLayoutConfig,
+            "includesCapable": () => CompositorService.supportsLayoutConfig,
             "animationsCapable": () => CompositorService.supportsAnimationsConfig,
             "animationsPopupsCapable": () => CompositorAnimations.groups(CompositorService.compositor).includes("popups"),
             "keybindsAvailable": () => KeybindsService.available,
@@ -128,6 +133,7 @@ Singleton {
             "cupsAvailable": () => CupsService.cupsAvailable,
             "networkAvailable": () => NetworkService.networkAvailable,
             "wallpaperFoldersAdded": () => SessionData.wallpaperFolders.length > 0,
+            "otherAccountsListed": () => PolkitService.polkitAvailable && UsersService.users.some(user => !UsersService.isCurrentUser(user.username)),
             "dmsConnected": () => DMSService.isConnected && DMSService.apiVersion >= 23,
             "matugenAvailable": () => Theme.matugenAvailable,
             "greeterAvailable": () => GreeterService.available,
@@ -145,6 +151,8 @@ Singleton {
             "fcitx5Available": () => Fcitx5Service.configurable,
             "dockEnabled": () => (SettingsData.dockConfigs ?? []).some(dock => dock.enabled),
             "notchDisplay": () => root.conditionBarFor("notchDisplay") !== null,
+            "islandNotchDisplay": () => root.conditionBarFor("islandNotchDisplay") !== null,
+            "islandNotchWraps": () => root.conditionBarFor("islandNotchWraps") !== null,
             "shellMotionEnabled": () => !Theme.reduceMotion
         })
 
@@ -154,13 +162,13 @@ Singleton {
             "islandDocked": cfg => !SettingsData.islandFreePlacement(cfg)
         })
 
-    function notchBarConfigs() {
+    function notchBarConfigs(islands) {
         const ids = [];
         for (const layout of ShellLayout.layouts) {
-            if (!NotchGeometry.cutout(DMSService.deviceCompatible, layout.screen.width, layout.screen.height, layout.screen.scale))
+            if (!DMSService.notchCutout(layout.screen, layout.screen.scale))
                 continue;
             for (const instance of layout.instances) {
-                if (instance.edge === "top" && instance.kind !== "island")
+                if (instance.edge === "top" && !instance.free && (instance.kind === "island") === islands)
                     ids.push(instance.barId);
             }
         }
@@ -170,7 +178,7 @@ Singleton {
     // Bar rows show only for the selected bar, so pick one that meets the condition.
     function conditionBarFor(conditionKey, preferredId) {
         const filter = islandBarFilters[conditionKey];
-        const bars = filter ? SettingsData.enabledIslandBarConfigs.filter(filter) : conditionKey === "notchDisplay" ? notchBarConfigs() : [];
+        const bars = filter ? SettingsData.enabledIslandBarConfigs.filter(filter) : conditionKey === "notchDisplay" ? notchBarConfigs(false) : conditionKey === "islandNotchDisplay" ? notchBarConfigs(true) : conditionKey === "islandNotchWraps" ? notchBarConfigs(true).filter(cfg => SettingsData.islandSetting(cfg, "islandHardwareNotch") !== "below") : [];
         return bars.find(cfg => cfg.id === preferredId) ?? bars[0] ?? null;
     }
 
@@ -362,8 +370,9 @@ Singleton {
         registeredCards = cards;
     }
 
-    function navigateToSection(section) {
+    function navigateToSection(section, highlight = false) {
         targetSection = _entryLevel(section) > 0 ? "" : section;
+        _highlightTarget = highlight;
         _scrollPass = 0;
         _stablePasses = 0;
         _lastGeometry = "";
@@ -411,8 +420,10 @@ Singleton {
         flickable.contentY = targetY;
         _appliedY = flickable.contentY;
 
-        highlightSection = targetSection;
-        highlightTimer.restart();
+        if (_highlightTarget) {
+            highlightSection = targetSection;
+            highlightTimer.restart();
+        }
         const geometry = mapped.y + ":" + flickable.contentHeight;
         _stablePasses = geometry === _lastGeometry ? _stablePasses + 1 : 0;
         _lastGeometry = geometry;

@@ -26,6 +26,7 @@ Item {
     property bool searchActive: searchField.text.length > 0
     property bool searchFocused: false
     property int searchSelectedIndex: 0
+    property bool searchStepped: false
     property string keyboardHighlightId: ""
     readonly property var categoryStructure: SettingsTabs.structure
     readonly property var navGroups: {
@@ -190,7 +191,7 @@ Item {
         if (conditionBar)
             SettingsUiState.selectedBarId = conditionBar.id;
         if (result.section)
-            SettingsSearchService.navigateToSection(result.section);
+            SettingsSearchService.navigateToSection(result.section, true);
         const page = result.page || SettingsTabs.pageForTabIndex(result.tabIndex);
         if (page)
             pageRequested(page);
@@ -201,6 +202,7 @@ Item {
     function navigateSearchResults(delta) {
         if (SettingsSearchService.results.length === 0)
             return;
+        searchStepped = true;
         searchSelectedIndex = Math.max(0, Math.min(searchSelectedIndex + delta, SettingsSearchService.results.length - 1));
         Qt.callLater(ensureSearchResultVisible);
     }
@@ -263,6 +265,7 @@ Item {
         onTextChanged: {
             SettingsSearchService.search(text);
             root.searchSelectedIndex = 0;
+            root.searchStepped = false;
             sidebarFlickable.contentY = 0;
             Qt.callLater(root.ensureSearchResultVisible);
         }
@@ -357,6 +360,7 @@ Item {
                 ringWidth: Theme.avatarRingWidth
                 ringColor: Theme.avatarRingColor
                 imageSource: PortalService.profileImage
+                asynchronous: false
                 fallbackIcon: imageSource ? "material:person" : ""
                 fallbackText: (UserInfoService.fullName || I18n.tr("User")).charAt(0).toLocaleUpperCase()
             }
@@ -414,7 +418,8 @@ Item {
                             title: modelData.label
                             hint: modelData.category
                             accent: SettingsTabs.accentFor(modelData.page || SettingsTabs.pageForTabIndex(modelData.tabIndex))
-                            active: root.searchSelectedIndex === index
+                            highlighted: root.searchSelectedIndex === index
+                            highlightRing: root.searchStepped
                             onClicked: keyboard => {
                                 root.searchSelectedIndex = index;
                                 root.selectSearchResult(modelData, keyboard);
@@ -505,6 +510,7 @@ Item {
                                     accent: SettingsTabs.accentFor(modelData.id)
                                     active: root.activeCategoryId === modelData.id && !SettingsTabs.isPluginPage(root.currentPage)
                                     highlighted: isHighlighted
+                                    highlightRing: true
                                     onClicked: {
                                         root.keyboardHighlightId = "";
                                         root.pageRequested(modelData.id);

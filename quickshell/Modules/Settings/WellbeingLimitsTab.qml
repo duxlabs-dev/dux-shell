@@ -78,10 +78,9 @@ Item {
                     onClicked: appBrowser.show()
                 }
 
-                SettingsRow {
+                SettingsEmptyRow {
                     visible: root.limitedApps.length === 0
-                    title: I18n.tr("No app limits", "empty state, per-app screen time limits list")
-                    titleColor: Theme.surfaceVariantText
+                    text: I18n.tr("No app limits", "empty state, per-app screen time limits list")
                 }
 
                 Repeater {

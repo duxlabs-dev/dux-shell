@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Modules.DIsland.Activities
+import "../../Common/FluidGeometry.js" as FluidGeometry
 
 Item {
     id: root
@@ -70,8 +71,10 @@ Item {
     readonly property bool systemSurfaceActive: root.controller.systemActivities.some(id => root.surfaceActive(id))
     // Pinned to the compact target's slot like the faces, so the slots hold still while the island morphs.
     readonly property var stableTarget: root.freeMode ? root.controller.compactTarget : root.resolveTarget(root.controller.compactTarget)
-    readonly property real stableSpan: root.controller.isVertical ? stableTarget.height : stableTarget.width
-    readonly property real stableStart: root.freeMode ? ((root.controller.isVertical ? height : width) - stableSpan) / 2 : root.snap(root.slotAlong(stableTarget)) - root.snap(root.controller.isVertical ? root.islandY : root.islandX)
+    readonly property real stableLeadPad: root.stableTarget.leadPad ?? 0
+    readonly property real stableSpan: (root.controller.isVertical ? stableTarget.height : stableTarget.width) - stableLeadPad - (root.stableTarget.trailPad ?? 0)
+    readonly property real stableInset: root.stableTarget.faceInset ?? 0
+    readonly property real stableStart: root.freeMode ? ((root.controller.isVertical ? height : width) - stableSpan) / 2 : root.snap(root.slotAlong(stableTarget) + stableLeadPad) - root.snap(root.controller.isVertical ? root.islandY : root.islandX)
 
     component StableSlots: IslandActivitySlots {
         property real start: 0
@@ -80,7 +83,7 @@ Item {
         width: implicitWidth
         height: implicitHeight
         x: controller.isVertical ? (parent.width - width) / 2 : root.stableStart + start
-        y: controller.isVertical ? root.stableStart + start : (parent.height - height) / 2
+        y: controller.isVertical ? root.stableStart + start : root.stableInset + (parent.height - root.stableInset - height) / 2
         opacity: root.compactFade
         visible: occupied && opacity > 0.001
         enabled: opacity >= 0.5
@@ -113,11 +116,11 @@ Item {
     Keys.onEscapePressed: root.controller.requestCollapse()
 
     function fadeCompact(morph) {
-        return 1 - Math.max(0, Math.min(1, morph / 0.34));
+        return FluidGeometry.compactOpacity(morph);
     }
 
     function fadeExpanded(morph) {
-        return Math.max(0, Math.min(1, (morph - 0.22) / 0.42));
+        return FluidGeometry.expandedOpacity(morph);
     }
 
     function surfaceActive(activity) {
@@ -227,14 +230,16 @@ Item {
         readonly property var target: root.freeMode ? root.controller.compactTargetFor(activity) : root.resolveTarget(root.controller.compactTargetFor(activity))
         readonly property bool isVertical: root.controller.isVertical
         readonly property real slotsLength: root.controller.usesDotFace(activity) ? 0 : root.controller.stableSlotsLength
-        readonly property real leadingLength: root.controller.usesDotFace(activity) ? 0 : root.controller.stableLeadingLength
+        readonly property real leadingLength: (root.controller.usesDotFace(activity) ? 0 : root.controller.stableLeadingLength) + (target.leadPad ?? 0)
+        readonly property real padding: (target.leadPad ?? 0) + (target.trailPad ?? 0)
         readonly property real alongPos: !active || root.freeMode ? 0 : root.snap(root.slotAlong(target) + leadingLength) - root.snap(isVertical ? root.islandY : root.islandX)
-        readonly property real crossPos: !active || root.freeMode ? 0 : root.snap(root.slotCross(target)) - root.snap(isVertical ? root.islandX : root.islandY)
+        readonly property real faceInset: target.faceInset ?? 0
+        readonly property real crossPos: !active || root.freeMode ? 0 : root.snap(root.slotCross(target) + faceInset) - root.snap(isVertical ? root.islandX : root.islandY)
 
         x: root.freeMode ? root.snap((parent.width - (isVertical ? width : target.width)) / 2 + (isVertical ? 0 : leadingLength)) : (isVertical ? crossPos : alongPos)
         y: root.freeMode ? root.snap((parent.height - (isVertical ? target.height : height)) / 2 + (isVertical ? leadingLength : 0)) : (isVertical ? alongPos : crossPos)
-        width: isVertical ? target.width : Math.max(root.controller.compactFaceThickness, target.width - slotsLength)
-        height: isVertical ? Math.max(root.controller.compactFaceThickness, target.height - slotsLength) : target.height
+        width: isVertical ? target.width : Math.max(root.controller.compactFaceThickness, target.width - slotsLength - padding)
+        height: isVertical ? Math.max(root.controller.compactFaceThickness, target.height - slotsLength) : target.height - faceInset
         asynchronous: false
         sourceComponent: root.compactFaceOverride && root.controller.usesDotFace(activity) ? root.compactFaceOverride : face
         opacity: !active ? 0 : root.controller.isSystemActivity(activity) ? root.systemOpacity(root.compactOpacity) : root.compactOpacity(activity)
@@ -250,14 +255,15 @@ Item {
         readonly property bool placed: active && visible
         readonly property var slot: placed ? root.resolveTarget(target) : target
         readonly property bool isVertical: root.controller.isVertical
-        readonly property real inset: root.controller.farEdge ? 0 : root.expandedInset
+        readonly property real faceInset: target.faceInset ?? 0
+        readonly property real inset: (root.controller.farEdge ? 0 : root.expandedInset) + faceInset
         readonly property real alongPos: !placed ? 0 : root.snap(root.slotAlong(slot)) - root.snap(isVertical ? root.islandY : root.islandX)
         readonly property real crossPos: !placed ? 0 : root.snap(root.slotCross(slot) + inset) - root.snap(isVertical ? root.islandX : root.islandY)
 
         x: isVertical ? crossPos : alongPos
         y: isVertical ? alongPos : crossPos
         width: target.width
-        height: target.height
+        height: target.height - faceInset
         opacity: !active ? 0 : root.controller.isSystemActivity(activity) ? root.systemOpacity(root.expandedOpacity) : root.expandedOpacity(activity)
         visible: opacity > 0.001
         enabled: opacity >= 0.5

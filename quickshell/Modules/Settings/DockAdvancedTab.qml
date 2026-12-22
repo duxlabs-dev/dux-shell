@@ -44,9 +44,9 @@ Item {
 
                 SettingsToggleRow {
                     settingKey: "dockOpenOnOverview"
-                    tags: ["dock", "overview", "niri"]
+                    tags: ["dock", "overview", "niri", "umbriel"]
                     text: I18n.tr("Show on overview")
-                    visible: CompositorService.isNiri
+                    visible: CompositorService.supportsNativeOverview
                     checked: dock.config?.openOnOverview ?? false
                     onToggled: checked => dock.setOption("openOnOverview", checked)
                 }

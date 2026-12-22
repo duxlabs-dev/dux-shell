@@ -62,7 +62,8 @@ func HandleInstall(conn *ipc.ConnWriter, req ipc.Request) {
 	}
 
 	conn.Respond(req.ID, SuccessResult{
-		Success: true,
-		Message: fmt.Sprintf("plugin installed: %s", plugin.Name),
+		Success:  true,
+		Message:  fmt.Sprintf("plugin installed: %s", plugin.Name),
+		External: plugins.AppFor(*plugin) != nil,
 	})
 }

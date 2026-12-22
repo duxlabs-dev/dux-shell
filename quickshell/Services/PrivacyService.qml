@@ -25,20 +25,12 @@ Singleton {
             return false;
         }
 
-        for (let i = 0; i < AudioService.pipewireNodes.length; i++) {
-            const node = AudioService.pipewireNodes[i];
-            if (!node) {
+        for (const node of AudioService.pipewireNodes) {
+            const props = node?.properties;
+            if (props?.["media.class"] !== "Stream/Input/Audio" || node.audio?.muted)
                 continue;
-            }
-
-            if (node.properties?.["media.class"] === "Stream/Input/Audio") {
-                if (!looksLikeSystemVirtualMic(node)) {
-                    if (node.audio && node.audio.muted) {
-                        return false;
-                    }
-                    return true;
-                }
-            }
+            if (!looksLikeSystemVirtualMic(node.name, props))
+                return true;
         }
         return false;
     }
@@ -113,15 +105,21 @@ Singleton {
 
     readonly property bool anyPrivacyActive: microphoneActive || cameraActive || screensharingActive
 
-    function looksLikeSystemVirtualMic(node) {
-        if (!node) {
+    function looksLikeSystemVirtualMic(name, props) {
+        const combined = (name || "") + " " + (props["media.name"] || "") + " " + (props["application.name"] || "");
+        if (/cava|monitor|system/i.test(combined))
+            return true;
+
+        // A recorder can also be passive and virtual. Only skip the input side of a paired source.
+        const group = props["node.link-group"];
+        const client = props["client.id"];
+        if (!group || !client || props["node.passive"] !== "true" || props["node.virtual"] !== "true")
             return false;
-        }
-        const name = (node.name || "").toLowerCase();
-        const mediaName = (node.properties && node.properties["media.name"] || "").toLowerCase();
-        const appName = (node.properties && node.properties["application.name"] || "").toLowerCase();
-        const combined = name + " " + mediaName + " " + appName;
-        return /cava|monitor|system/.test(combined);
+
+        return AudioService.pipewireNodes.some(node => {
+            const peer = node?.properties;
+            return peer?.["media.class"] === "Audio/Source" && peer["client.id"] === client && peer["node.link-group"] === group;
+        });
     }
 
     function looksLikeScreencast(node) {
