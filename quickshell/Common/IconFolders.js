@@ -3,7 +3,7 @@
 // The Go core names overlays <Base>-dms-<8 hex>; anything else is not an overlay.
 const OVERLAY = /^(.+)-dms-[0-9a-f]{8}$/;
 const UNMANAGED = "System Default";
-// The pack its own command builds in theme colors; the Go core runs it as a generation.
+// The pack the Go core builds in theme colors, as a generation.
 const SELF = "dux-icons";
 const CLEAR = "clear";
 const APPLY = "apply:";
@@ -20,6 +20,8 @@ const OUTLINES = {
     clover: '<path d="M29.14 5.10A4.0 4.0 0 0 0 34.86 5.10A17.0 17.0 0 1 1 58.90 29.14A4.0 4.0 0 0 0 58.90 34.86A17.0 17.0 0 1 1 34.86 58.90A4.0 4.0 0 0 0 29.14 58.90A17.0 17.0 0 1 1 5.10 34.86A4.0 4.0 0 0 0 5.10 29.14A17.0 17.0 0 1 1 29.14 5.10Z"/>'
 };
 const SHAPES = Object.keys(OUTLINES);
+// The shape that draws app icons without a tile.
+const NO_SHAPE = "none";
 
 function isOverlay(name) {
     return OVERLAY.test(name || "");
@@ -48,9 +50,9 @@ function generates(picked, recolor) {
     return picked === SELF || (!!recolor && !!picked && picked !== UNMANAGED);
 }
 
-// Shell line listing the self-built pack once its command is installed, built or not.
+// Shell line listing the self-built pack, built or not.
 function shListSelf() {
-    return `{ command -v ${SELF} || [ -x "$HOME/.local/bin/${SELF}" ]; } >/dev/null 2>&1 && echo ${SELF}`;
+    return `echo ${SELF}`;
 }
 
 function parseState(text) {
@@ -101,7 +103,7 @@ function iconUrl(found, name) {
 
 // Outline the generated Dux Icons pack draws app tiles in; "" while that pack is not in use.
 function tileShape(picked, enabled, state, shape) {
-    if (indexName(picked, enabled, state) === picked)
+    if (indexName(picked, enabled, state) === picked || shape === NO_SHAPE)
         return "";
     return SHAPES.includes(shape) ? shape : SHAPES[0];
 }
@@ -129,11 +131,14 @@ function backupScript(quotedFile, readCommand, quotedPicked) {
     return `b=${quotedFile}; [ -e "$b" ] && exit 0; cur=$(${readCommand}); cur=${shBase("cur")}; case "$cur" in ''|${quotedPicked}) ;; *) mkdir -p "$(dirname "$b")" && printf '%s\\n' "$cur" > "$b" ;; esac`;
 }
 
-function shapes() {
-    return SHAPES;
+// The shapes the core's Dux Icons build draws, in settings order.
+function shapes(probe) {
+    return offers(probe, "shape-none") ? [NO_SHAPE].concat(SHAPES) : SHAPES;
 }
 
 function shapeUrl(shape, color) {
+    if (shape === NO_SHAPE)
+        return "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="8 6"/></svg>`);
     return "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="${color}">${OUTLINES[shape]}</svg>`);
 }
 
@@ -221,14 +226,24 @@ function colorApps(appStyle) {
     return !APP_STYLES.includes(appStyle) || appStyle === APP_STYLES[0];
 }
 
+// Whether app icons are drawn without a tile, leaving the tile finish and colors unused.
+function untiled(shape) {
+    return shape === NO_SHAPE;
+}
+
+// Whether anything is drawn on a tile: app icons, or folders and file types in the Standard style.
+function tilesDrawn(shape, files) {
+    return !untiled(shape) || files !== "color";
+}
+
 // Whether each app has a tile of its own; only then do the tile color, app color and tile style apply.
-function tiledApps(appStyle) {
-    return colorApps(appStyle) || appStyle === "tinted";
+function tiledApps(appStyle, shape) {
+    return !untiled(shape) && (colorApps(appStyle) || appStyle === "tinted");
 }
 
 // Only seed-made tiles take a tile style; Edge Match in Tinted repaints the logo, so its own plate would not match.
-function tileStyled(appStyle, tileColor) {
-    if (!tiledApps(appStyle))
+function tileStyled(appStyle, tileColor, shape) {
+    if (!tiledApps(appStyle, shape))
         return false;
     return tileColor === "app" || (tileColor === "edge" && appStyle === "tinted");
 }
@@ -239,31 +254,33 @@ function tileStyled(appStyle, tileColor) {
 function style(appStyle, shape, finish, tile) {
     const parts = [];
     const colored = colorApps(appStyle);
-    const tiled = tiledApps(appStyle);
+    const tiled = tiledApps(appStyle, shape);
+    const bare = untiled(shape);
+    const options = tile || {};
+    const finished = tilesDrawn(shape, options.files);
     const chosen = FINISHES[finish] ? finish : DEFAULT_FINISH;
     const look = FINISHES[chosen];
     if (!colored)
         parts.push("app-style=" + appStyle);
-    if (look.gradient)
+    if (look.gradient && finished)
         parts.push("gradient");
-    if (SHAPES.includes(shape))
+    if (SHAPES.includes(shape) || bare)
         parts.push("shape=" + shape);
-    const options = tile || {};
     if (tiled && TILE_COLORS.includes(options.color)) {
         parts.push("tile-color=" + options.color);
         if (COLOR_SOURCES.includes(options.source) && options.source !== COLOR_SOURCES[0])
             parts.push("color-source=" + options.source);
-        if (tileStyled(appStyle, options.color) && TILE_STYLES.includes(options.style) && options.style !== TILE_STYLES[0])
+        if (tileStyled(appStyle, options.color, shape) && TILE_STYLES.includes(options.style) && options.style !== TILE_STYLES[0])
             parts.push("tile-style=" + options.style);
     }
     if (FILE_STYLES.includes(options.files) && options.files !== FILE_STYLES[0])
         parts.push("file-style=" + options.files);
     // The highlight is on in the generator, so only turning it off is sent.
-    if (!look.highlight)
+    if (!look.highlight && finished)
         parts.push("no-highlight");
     // The strength only sets a finish that is drawn, and how frosted glass tiles are; 50 is the pack's default.
     const strength = tone(options.strength, 0, 100);
-    if (strength >= 0 && strength !== DEFAULT_FINISH_STRENGTH && (chosen !== "flat" || appStyle === "glass"))
+    if (finished && strength >= 0 && strength !== DEFAULT_FINISH_STRENGTH && (chosen !== "flat" || (appStyle === "glass" && !bare)))
         parts.push("finish-strength=" + strength);
     return parts.join(",");
 }
@@ -351,12 +368,12 @@ function parseProbe(text) {
     return null;
 }
 
-// Whether the installed Dux Icons command takes an option, as the probe lists them; an older one lists none.
+// Whether the core's Dux Icons build takes an option, as the probe lists them; an older one lists none.
 function offers(probe, option) {
     return !!probe && Array.isArray(probe.options) && probe.options.includes(option);
 }
 
-// The app styles the installed Dux Icons command draws, in settings order.
+// The app styles the core's Dux Icons build draws, in settings order.
 function appStyles(probe) {
     return APP_STYLES.filter(style => !NEWER_APP_STYLES[style] || offers(probe, NEWER_APP_STYLES[style]));
 }

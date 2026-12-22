@@ -1,0 +1,65 @@
+name: Update installer
+
+on:
+  push:
+    branches: [master]
+    # Templates ship with dms, so embedded/ is left out; anything else rides along with the next build.
+    paths:
+      - "core/cmd/duxinstall/**"
+      - "core/internal/tui/**"
+      - "core/internal/headless/**"
+      - "core/internal/distros/**"
+      - "core/internal/deps/**"
+      - "core/internal/config/**"
+      - "!core/internal/config/embedded/**"
+      - "!core/**/*_test.go"
+      - "core/install.sh"
+      - ".github/workflows/installer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'duxlabs-dev/dux-shell' && github.ref == 'refs/heads/master'
+    # Queued rather than canceled: a canceled upload leaves the release without an installer.
+    concurrency:
+      group: rolling-installer
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: core
+    env:
+      SHA: ${{ github.sha }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: ./core/go.mod
+          cache-dependency-path: core/go.sum
+
+      - name: Test
+        run: go test ./internal/tui/... ./internal/headless/... ./internal/distros/... ./internal/deps/... ./internal/config/...
+
+      - name: Build duxinstall
+        run: |
+          set -eux
+          for arch in amd64 arm64; do
+            GOOS=linux GOARCH=$arch CGO_ENABLED=0 go build -trimpath \
+              -ldflags "-s -w -X main.Version=master-${SHA::7}" -o duxinstall-$arch ./cmd/duxinstall
+            gzip -9 duxinstall-$arch
+            sha256sum duxinstall-$arch.gz > duxinstall-$arch.gz.sha256
+          done
+
+      - name: Replace the installer on the latest release
+        run: |
+          set -eux
+          TAG=$(gh release view --json tagName --jq .tagName)
+          gh release upload "$TAG" duxinstall-*.gz duxinstall-*.gz.sha256 --clobber

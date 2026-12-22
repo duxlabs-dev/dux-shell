@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.Widgets
 
@@ -123,11 +124,15 @@ DFloatingWindow {
                                 spacing: Theme.spacingM
 
                                 Image {
+                                    id: appImage
+
                                     width: Theme.iconSizeMedium + Theme.spacingS
                                     height: Theme.iconSizeMedium + Theme.spacingS
                                     source: Paths.resolveIconUrl(modelData.icon || "application-x-executable")
-                                    sourceSize.width: 28
-                                    sourceSize.height: 28
+                                    sourceSize: {
+                                        const size = DCommon.Paths.iconLoadSize(appImage.source, appImage.width, Screen.devicePixelRatio);
+                                        return Qt.size(size, size);
+                                    }
                                     fillMode: Image.PreserveAspectFit
                                     anchors.verticalCenter: parent.verticalCenter
                                     onStatusChanged: {

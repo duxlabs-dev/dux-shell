@@ -339,10 +339,9 @@ Item {
                 }
             }
 
-            SettingsRow {
+            SettingsEmptyRow {
                 visible: !SettingsData.nightModeExcludedApps?.length
-                title: I18n.tr("No excluded apps configured", "night mode exceptions empty list placeholder")
-                titleColor: Theme.surfaceVariantText
+                text: I18n.tr("No excluded apps configured", "night mode exceptions empty list placeholder")
             }
         }
     }

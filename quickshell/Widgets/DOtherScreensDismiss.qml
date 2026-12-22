@@ -23,7 +23,7 @@ Variants {
     // Bars (auto-hide ones included) and the dock stay clickable so they can switch or reveal.
     function edgeInset(screen, side) {
         const band = ShellLayout.forScreen(screen)?.edges[side];
-        return Math.max(band?.occupancy ?? 0, band?.reservation ?? 0) + SettingsData.dockExtentForEdge(screen, side);
+        return Math.max(band?.occupancy ?? 0, band?.reservation ?? 0) + SettingsData.dockConfiguredReservationForEdge(screen, side);
     }
 
     PanelWindow {

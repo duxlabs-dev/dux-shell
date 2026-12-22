@@ -146,20 +146,6 @@ func TestManager_NotifySubscribersNonBlocking(t *testing.T) {
 	assert.Len(t, m.dirty, 1)
 }
 
-func TestManager_PostQueueFull(t *testing.T) {
-	m := &Manager{
-		cmdq:     make(chan cmd, 2),
-		stopChan: make(chan struct{}),
-	}
-
-	m.post(func() {})
-	m.post(func() {})
-	m.post(func() {})
-	m.post(func() {})
-
-	assert.Len(t, m.cmdq, 2)
-}
-
 func TestManager_GetStateNilState(t *testing.T) {
 	m := &Manager{}
 

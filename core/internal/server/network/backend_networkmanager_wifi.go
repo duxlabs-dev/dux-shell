@@ -554,6 +554,29 @@ func (b *NetworkManagerBackend) updateWiFiNetworks() ([]WiFiNetwork, error) {
 	wifiBSSID := b.state.WiFiBSSID
 	b.stateMutex.RUnlock()
 
+	networks := nmWiFiNetworks(w, apPaths, savedProfiles, nmWiFiLink{
+		connected: wifiConnected,
+		ssid:      currentSSID,
+		bssid:     wifiBSSID,
+		signal:    wifiSignal,
+	}, "")
+
+	b.stateMutex.Lock()
+	b.state.WiFiNetworks = networks
+	b.setSavedWiFiNetworksLocked(savedProfiles)
+	b.stateMutex.Unlock()
+
+	return networks, nil
+}
+
+type nmWiFiLink struct {
+	connected bool
+	ssid      string
+	bssid     string
+	signal    uint8
+}
+
+func nmWiFiNetworks(w gonetworkmanager.DeviceWireless, apPaths []gonetworkmanager.AccessPoint, savedProfiles map[string]savedWiFiProfile, link nmWiFiLink, device string) []WiFiNetwork {
 	seenSSIDs := make(map[string]int)
 	networks := make([]WiFiNetwork, 0, len(apPaths)+1)
 
@@ -567,26 +590,18 @@ func (b *NetworkManagerBackend) updateWiFiNetworks() ([]WiFiNetwork, error) {
 			continue
 		}
 
-		if existingIndex, exists := seenSSIDs[ssid]; exists {
-			existing := &networks[existingIndex]
-			strength, _ := ap.GetPropertyStrength()
-			if strength > existing.Signal {
-				existing.Signal = strength
-				freq, _ := ap.GetPropertyFrequency()
-				existing.Frequency = freq
-				bssid, _ := ap.GetPropertyHWAddress()
-				existing.BSSID = bssid
-			}
+		strength, _ := ap.GetPropertyStrength()
+		bssid, _ := ap.GetPropertyHWAddress()
+		existingIndex, exists := seenSSIDs[ssid]
+		if exists && !preferWiFiAP(bssid, strength, networks[existingIndex], link.bssid) {
 			continue
 		}
 
-		strength, _ := ap.GetPropertyStrength()
 		flags, _ := ap.GetPropertyFlags()
 		wpaFlags, _ := ap.GetPropertyWPAFlags()
 		rsnFlags, _ := ap.GetPropertyRSNFlags()
 		freq, _ := ap.GetPropertyFrequency()
 		maxBitrate, _ := ap.GetPropertyMaxBitrate()
-		bssid, _ := ap.GetPropertyHWAddress()
 
 		secured := apNeedsCredentials(flags, wpaFlags, rsnFlags)
 
@@ -599,15 +614,11 @@ func (b *NetworkManagerBackend) updateWiFiNetworks() ([]WiFiNetwork, error) {
 			modeStr = "adhoc"
 		case gonetworkmanager.Nm80211ModeInfra:
 			modeStr = "infrastructure"
-		case gonetworkmanager.Nm80211ModeAp:
-			modeStr = "ap"
 		default:
 			modeStr = "unknown"
 		}
 
-		channel := frequencyToChannel(freq)
-
-		isConnected := ssid == currentSSID
+		isConnected := link.connected && ssid == link.ssid
 		rate := maxBitrate / 1000
 		if isConnected {
 			if devBitrate, err := w.GetPropertyBitrate(); err == nil && devBitrate > 0 {
@@ -629,40 +640,36 @@ func (b *NetworkManagerBackend) updateWiFiNetworks() ([]WiFiNetwork, error) {
 			Frequency:   freq,
 			Mode:        modeStr,
 			Rate:        rate,
-			Channel:     channel,
+			Channel:     frequencyToChannel(freq),
+			Device:      device,
 		}
 
+		if exists {
+			networks[existingIndex] = network
+			continue
+		}
 		networks = append(networks, network)
 		seenSSIDs[ssid] = len(networks) - 1
 	}
 
-	if wifiConnected && currentSSID != "" {
-		if _, exists := seenSSIDs[currentSSID]; !exists {
-			profile, saved := savedProfiles[currentSSID]
-			hiddenNetwork := WiFiNetwork{
-				SSID:        currentSSID,
-				BSSID:       wifiBSSID,
-				Signal:      wifiSignal,
-				Secured:     true,
-				Connected:   true,
-				Saved:       saved,
-				Autoconnect: profile.Autoconnect,
-				Hidden:      true,
-				Mode:        "infrastructure",
-			}
-			networks = append(networks, hiddenNetwork)
-			seenSSIDs[currentSSID] = len(networks) - 1
-		}
+	if _, exists := seenSSIDs[link.ssid]; link.connected && link.ssid != "" && !exists {
+		profile, saved := savedProfiles[link.ssid]
+		networks = append(networks, WiFiNetwork{
+			SSID:        link.ssid,
+			BSSID:       link.bssid,
+			Signal:      link.signal,
+			Secured:     true,
+			Connected:   true,
+			Saved:       saved,
+			Autoconnect: profile.Autoconnect,
+			Hidden:      true,
+			Mode:        "infrastructure",
+			Device:      device,
+		})
 	}
 
 	sortWiFiNetworks(networks)
-
-	b.stateMutex.Lock()
-	b.state.WiFiNetworks = networks
-	b.setSavedWiFiNetworksLocked(savedProfiles)
-	b.stateMutex.Unlock()
-
-	return networks, nil
+	return networks
 }
 
 func (b *NetworkManagerBackend) updateSavedWiFiNetworks() error {
@@ -1193,109 +1200,12 @@ func (b *NetworkManagerBackend) updateAllWiFiDevices() {
 		apPaths, err := devInfo.wireless.GetAccessPoints()
 		var networks []WiFiNetwork
 		if err == nil {
-			seenSSIDs := make(map[string]int)
-			networks = make([]WiFiNetwork, 0, len(apPaths)+1)
-			for _, ap := range apPaths {
-				apSSID, err := ap.GetPropertySSID()
-				if err != nil || apSSID == "" {
-					continue
-				}
-				mode, _ := ap.GetPropertyMode()
-				if mode == gonetworkmanager.Nm80211ModeAp {
-					continue
-				}
-
-				if existingIndex, exists := seenSSIDs[apSSID]; exists {
-					existing := &networks[existingIndex]
-					strength, _ := ap.GetPropertyStrength()
-					if strength > existing.Signal {
-						existing.Signal = strength
-						freq, _ := ap.GetPropertyFrequency()
-						existing.Frequency = freq
-						apBSSID, _ := ap.GetPropertyHWAddress()
-						existing.BSSID = apBSSID
-					}
-					continue
-				}
-
-				strength, _ := ap.GetPropertyStrength()
-				flags, _ := ap.GetPropertyFlags()
-				wpaFlags, _ := ap.GetPropertyWPAFlags()
-				rsnFlags, _ := ap.GetPropertyRSNFlags()
-				freq, _ := ap.GetPropertyFrequency()
-				maxBitrate, _ := ap.GetPropertyMaxBitrate()
-				apBSSID, _ := ap.GetPropertyHWAddress()
-
-				secured := apNeedsCredentials(flags, wpaFlags, rsnFlags)
-
-				enterprise := (rsnFlags&uint32(gonetworkmanager.Nm80211APSecKeyMgmt8021X) != 0) ||
-					(wpaFlags&uint32(gonetworkmanager.Nm80211APSecKeyMgmt8021X) != 0)
-
-				var modeStr string
-				switch mode {
-				case gonetworkmanager.Nm80211ModeAdhoc:
-					modeStr = "adhoc"
-				case gonetworkmanager.Nm80211ModeInfra:
-					modeStr = "infrastructure"
-				case gonetworkmanager.Nm80211ModeAp:
-					modeStr = "ap"
-				default:
-					modeStr = "unknown"
-				}
-
-				channel := frequencyToChannel(freq)
-
-				isConnected := connected && apSSID == ssid
-				rate := maxBitrate / 1000
-				if isConnected {
-					if devBitrate, err := devInfo.wireless.GetPropertyBitrate(); err == nil && devBitrate > 0 {
-						rate = devBitrate / 1000
-					}
-				}
-
-				profile, saved := savedProfiles[apSSID]
-				network := WiFiNetwork{
-					SSID:        apSSID,
-					BSSID:       apBSSID,
-					Signal:      strength,
-					Secured:     secured,
-					Enterprise:  enterprise,
-					Connected:   isConnected,
-					Saved:       saved,
-					Autoconnect: profile.Autoconnect,
-					Hidden:      profile.Hidden,
-					Frequency:   freq,
-					Mode:        modeStr,
-					Rate:        rate,
-					Channel:     channel,
-					Device:      name,
-				}
-
-				networks = append(networks, network)
-				seenSSIDs[apSSID] = len(networks) - 1
-			}
-
-			if connected && ssid != "" {
-				if _, exists := seenSSIDs[ssid]; !exists {
-					profile, saved := savedProfiles[ssid]
-					hiddenNetwork := WiFiNetwork{
-						SSID:        ssid,
-						BSSID:       bssid,
-						Signal:      signal,
-						Secured:     true,
-						Connected:   true,
-						Saved:       saved,
-						Autoconnect: profile.Autoconnect,
-						Hidden:      true,
-						Mode:        "infrastructure",
-						Device:      name,
-					}
-					networks = append(networks, hiddenNetwork)
-					seenSSIDs[ssid] = len(networks) - 1
-				}
-			}
-
-			sortWiFiNetworks(networks)
+			networks = nmWiFiNetworks(devInfo.wireless, apPaths, savedProfiles, nmWiFiLink{
+				connected: connected,
+				ssid:      ssid,
+				bssid:     bssid,
+				signal:    signal,
+			}, name)
 		}
 
 		apCapable, _ := isAPCapableWiFiDevice(devInfo)

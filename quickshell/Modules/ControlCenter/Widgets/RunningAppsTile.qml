@@ -5,6 +5,7 @@ import Quickshell
 import qs.Common
 import qs.Modules.ControlCenter
 import qs.DCommon.Widgets
+import qs.Widgets
 
 CcTile {
     id: root
@@ -33,7 +34,7 @@ CcTile {
     Component {
         id: leadingApp
 
-        CcAppIcon {
+        AppIcon {
             appId: root.appIds[0] ?? ""
             iconSize: CcMetrics.runningAppsIconSize
         }
@@ -97,7 +98,7 @@ CcTile {
                         radius: Theme.fullRadius(width, height)
                         color: CcMetrics.iconBoxInactiveColor
 
-                        CcAppIcon {
+                        AppIcon {
                             anchors.centerIn: parent
                             appId: parent.modelData
                             iconSize: Math.min(CcMetrics.runningAppsIconSize, parent.width)

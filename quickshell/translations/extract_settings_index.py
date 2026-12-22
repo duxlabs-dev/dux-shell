@@ -131,6 +131,9 @@ TAB_INDEX_MAP = {
     "PrinterTab.qml": 8,
     "LauncherTab.qml": 9,
     "ThemeColorsTab.qml": 10,
+    "ThemeIconsTab.qml": 94,
+    "ThemeCursorTab.qml": 95,
+    "ThemeFontsTab.qml": 96,
     "ThemeAppsTab.qml": 50,
     "ThemeScheduleTab.qml": 51,
     "WallpaperCyclingTab.qml": 52,
@@ -206,6 +209,7 @@ SIDEBAR_GATE_CONDITIONS = [
     ("greeterOnly", "greeterAvailable"),
     ("dmsOnly", "networkAvailable"),
     ("hyprlandNiriOnly", "isHyprlandOrNiri"),
+    ("includesCapable", "includesCapable"),
     ("clipboardOnly", "dmsConnected"),
     ("inputCapable", "inputCapable"),
     ("pointerCapable", "pointerCapable"),
@@ -234,6 +238,9 @@ FILE_PAGE_MAP = {
 
 # The Appearance page's rows stay findable by what the page holds, which its name no longer says
 PAGE_TAGS = {"personalization": "wallpaper colors"}
+
+# Untitled cards that share a page with others, so the page label alone would not tell them apart
+CARD_LABELS = {"materialPresets": "Material"}
 
 TAB_META_DEFAULT = ("Settings", None, None)
 
@@ -555,12 +562,22 @@ def visibility_condition(visible_raw):
         return "pointerCapable"
     if "CompositorService.supportsInputConfig" in visible_raw:
         return "inputCapable"
+    if "CompositorService.supportsCursorConfig" in visible_raw:
+        return "cursorCapable"
     if all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isHyprland", "CompositorService.isMango")):
         return "windowRulesCapable"
+    if all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isHyprland", "CompositorService.isUmbriel")):
+        return "isNiriOrHyprlandOrUmbriel"
     if all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isHyprland")):
         return "isHyprlandOrNiri"
     if all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isMango")):
         return "isNiriOrMango"
+    if all(c in visible_raw for c in ("CompositorService.isNiri", "CompositorService.isUmbriel")):
+        return "isNiriOrUmbriel"
+    if all(c in visible_raw for c in ("CompositorService.isHyprland", "CompositorService.isUmbriel")):
+        return "isHyprlandOrUmbriel"
+    if "CompositorService.isUmbriel" in visible_raw:
+        return "isUmbriel"
     if "CompositorService.isNiri" in visible_raw:
         return "isNiri"
     if "CompositorService.isHyprland" in visible_raw:
@@ -585,6 +602,10 @@ def visibility_condition(visible_raw):
         return "dockEnabled"
     if "selectedBarHasNotch" in visible_raw:
         return "notchDisplay"
+    if "selectedIslandHasNotch" in visible_raw and '!== "below"' in visible_raw:
+        return "islandNotchWraps"
+    if "selectedIslandHasNotch" in visible_raw:
+        return "islandNotchDisplay"
     if "selectedIslandDocked" in visible_raw or "!root.selectedIslandFree" in visible_raw:
         return "islandDocked"
     if "selectedIslandFree" in visible_raw and "!dankBarTab.selectedIslandFree" not in visible_raw:
@@ -619,6 +640,10 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                 setting_key = setting_key.strip("\"'")
 
             if not setting_key or not re.fullmatch(r"\w+", setting_key):
+                # An unindexed card still hides its rows
+                if component == "SettingsCard":
+                    visible_raw = own_visible(content, match.start(), own_scope(block))
+                    card_conditions.append((match.start(), block_end, visibility_condition(visible_raw) if visible_raw else None))
                 continue
 
             tab_index = file_tab_index
@@ -631,6 +656,8 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                 label = extract_i18n_string(title_raw)
             if not label and text_raw:
                 label = extract_i18n_string(text_raw)
+            if not label and component == "SettingsCard":
+                label = CARD_LABELS.get(setting_key)
             if not label and component == "SettingsCard":
                 page_label = hub_meta.get(file_page) if file_page else tab_meta.get(file_tab_index, TAB_META_DEFAULT)
                 label = page_label[0]
@@ -659,12 +686,14 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
 
             visible_raw = own_visible(content, match.start(), own)
             page_meta = hub_meta.get(file_page) if file_page else None
-            condition_key = page_meta[2] if page_meta else tab_meta.get(tab_index, TAB_META_DEFAULT)[2]
+            page_condition = page_meta[2] if page_meta else tab_meta.get(tab_index, TAB_META_DEFAULT)[2]
+            own_condition = visibility_condition(visible_raw) if visible_raw else None
+            condition_key = page_condition
             if visible_raw:
                 if filename == "WorkspacesTab.qml" and setting_key == "workspaceFollowFocus":
                     condition_key = "workspaceFollowFocusCapable"
                 else:
-                    condition_key = visibility_condition(visible_raw) or condition_key
+                    condition_key = own_condition or condition_key
             if filename in BAR_TAB_FILES and not condition_key:
                 if setting_key.startswith("frame"):
                     condition_key = "frameEnabled"
@@ -677,8 +706,10 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                 condition_key = "dotEnabled"
             if component == "SettingsCard":
                 card_conditions.append((match.start(), block_end, condition_key if visible_raw else None))
-            elif not condition_key:
-                condition_key = next((cond for start, end, cond in card_conditions if start < match.start() < end), None)
+            elif not own_condition:
+                card_condition = next((cond for start, end, cond in card_conditions if start < match.start() < end), None)
+                if card_condition:
+                    condition_key = card_condition
 
             category, parent_label, _ = page_meta if page_meta else tab_meta.get(tab_index, TAB_META_DEFAULT)
             page_phrase = PAGE_TAGS.get(file_page, "")

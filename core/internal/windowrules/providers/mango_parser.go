@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/mangoconf"
 	"github.com/duxlabs-dev/dux-shell/core/internal/windowrules"
 )
@@ -19,9 +19,9 @@ type MangoWindowRule struct {
 	Fields map[string]string
 }
 
-var mangoWindowRuleRegex = regexp.MustCompile(`^window_rule\s*=\s*(.+)$`)
-var mangoMetaCommentRegex = regexp.MustCompile(`^#\s*@id=(\S*)\s*@name=(.*)$`)
-var mangoOnceRuleRegex = regexp.MustCompile(`^window_rule_once\s*=`)
+var mangoWindowRuleRegex = lazyregexp.New(`^window_rule\s*=\s*(.+)$`)
+var mangoMetaCommentRegex = lazyregexp.New(`^#\s*@id=(\S*)\s*@name=(.*)$`)
+var mangoOnceRuleRegex = lazyregexp.New(`^window_rule_once\s*=`)
 
 // Fields the editor models; anything else on a DMS rule line is carried through saves.
 var mangoModeledFields = map[string]bool{
@@ -285,17 +285,17 @@ func (p *MangoWritableProvider) LoadDMSRules() ([]windowrules.WindowRule, error)
 	p.onceLines = nil
 	for line := range strings.SplitSeq(string(data), "\n") {
 		trimmed := strings.TrimSpace(line)
-		if m := mangoMetaCommentRegex.FindStringSubmatch(trimmed); m != nil {
+		if m := mangoMetaCommentRegex().FindStringSubmatch(trimmed); m != nil {
 			curID = m[1]
 			curName = strings.TrimSpace(m[2])
 			continue
 		}
-		if mangoOnceRuleRegex.MatchString(trimmed) {
+		if mangoOnceRuleRegex().MatchString(trimmed) {
 			p.onceLines = append(p.onceLines, trimmed)
 			curID, curName = "", ""
 			continue
 		}
-		if m := mangoWindowRuleRegex.FindStringSubmatch(trimmed); m != nil {
+		if m := mangoWindowRuleRegex().FindStringSubmatch(trimmed); m != nil {
 			converted := ConvertMangoRulesToWindowRules([]MangoWindowRule{{Source: "dms/windowrules.conf", Fields: parseMangoWindowRuleLine(m[1])}})
 			wr := converted[0]
 			if curID != "" {

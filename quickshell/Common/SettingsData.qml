@@ -25,7 +25,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 51
+    readonly property int settingsConfigVersion: 53
     property var _pendingRefreshModesMigration: null
 
     enum Position {
@@ -181,11 +181,15 @@ Singleton {
     property real matugenContrast: Spec.SPEC.matugenContrast.def
     property string matugenSeedColor: Spec.SPEC.matugenSeedColor.def
     property string matugenSpec: Spec.SPEC.matugenSpec.def
+    property string matugenSurfaceTint: Spec.SPEC.matugenSurfaceTint.def
     property bool runUserMatugenTemplates: Spec.SPEC.runUserMatugenTemplates.def
     property string matugenTargetMonitor: Spec.SPEC.matugenTargetMonitor.def
     property real popupTransparency: Spec.SPEC.popupTransparency.def
     property bool floatingWindowSyncGlobal: Spec.SPEC.floatingWindowSyncGlobal.def
     property bool floatingWindowTitleBars: Spec.SPEC.floatingWindowTitleBars.def
+    property string settingsWindowLayout: Spec.SPEC.settingsWindowLayout.def
+    property string settingsWindowSidebarTone: Spec.SPEC.settingsWindowSidebarTone.def
+    property string darkSurfaceStyle: Spec.SPEC.darkSurfaceStyle.def
     property real floatingWindowTransparency: Spec.SPEC.floatingWindowTransparency.def
     property bool floatingWindowForegroundLayers: Spec.SPEC.floatingWindowForegroundLayers.def
     property real floatingWindowForegroundTransparency: Spec.SPEC.floatingWindowForegroundTransparency.def
@@ -278,6 +282,9 @@ Singleton {
     property int mangoLayoutGapsOutOverride: Spec.SPEC.mangoLayoutGapsOutOverride.def
     property int mangoLayoutRadiusOverride: Spec.SPEC.mangoLayoutRadiusOverride.def
     property int mangoLayoutBorderSize: Spec.SPEC.mangoLayoutBorderSize.def
+    property int umbrielLayoutGapsOverride: Spec.SPEC.umbrielLayoutGapsOverride.def
+    property int umbrielLayoutRadiusOverride: Spec.SPEC.umbrielLayoutRadiusOverride.def
+    property int umbrielLayoutBorderSize: Spec.SPEC.umbrielLayoutBorderSize.def
     property int focusFollowsMouse: Spec.SPEC.focusFollowsMouse.def
     property bool niriFocusFollowsMouseOutputsOnly: Spec.SPEC.niriFocusFollowsMouseOutputsOnly.def
     property bool niriTabletMapToFocusedWindow: Spec.SPEC.niriTabletMapToFocusedWindow.def
@@ -305,6 +312,7 @@ Singleton {
     property string touchpadScrollMethod: Spec.SPEC.touchpadScrollMethod.def
     property bool touchpadTapAndDrag: Spec.SPEC.touchpadTapAndDrag.def
     property bool touchpadTapToClick: Spec.SPEC.touchpadTapToClick.def
+    property string touchscreenMapToOutput: Spec.SPEC.touchscreenMapToOutput.def
 
     property string keyboardLayouts: Spec.SPEC.keyboardLayouts.def
     property string keyboardVariants: Spec.SPEC.keyboardVariants.def
@@ -512,7 +520,7 @@ Singleton {
     property bool sortAppsAlphabetically: Spec.SPEC.sortAppsAlphabetically.def
     property int appLauncherGridColumns: Spec.SPEC.appLauncherGridColumns.def
     property int appLauncherIconColumns: Spec.SPEC.appLauncherIconColumns.def
-    property bool closeNiriOverviewOnWindowFocus: Spec.SPEC.closeNiriOverviewOnWindowFocus.def
+    property bool closeOverviewOnWindowFocus: Spec.SPEC.closeOverviewOnWindowFocus.def
     property bool rememberLastQuery: Spec.SPEC.rememberLastQuery.def
     property bool launcherHistoryEnabled: Spec.SPEC.launcherHistoryEnabled.def
     property string launcherEnterAction: Spec.SPEC.launcherEnterAction.def
@@ -521,8 +529,12 @@ Singleton {
     onSpotlightSectionViewModesChanged: saveSettings()
     property var appDrawerSectionViewModes: Spec.SPEC.appDrawerSectionViewModes.def
     onAppDrawerSectionViewModesChanged: saveSettings()
+    property var launcherSectionSettings: Spec.SPEC.launcherSectionSettings.def
+    onLauncherSectionSettingsChanged: saveSettings()
     property bool niriOverviewOverlayEnabled: Spec.SPEC.niriOverviewOverlayEnabled.def
     property string niriOverviewLauncherStyle: Spec.SPEC.niriOverviewLauncherStyle.def
+    property bool umbrielOverviewOverlayEnabled: Spec.SPEC.umbrielOverviewOverlayEnabled.def
+    property string umbrielOverviewLauncherStyle: Spec.SPEC.umbrielOverviewLauncherStyle.def
     property string dankLauncherV2Size: Spec.SPEC.dankLauncherV2Size.def
     property bool dankLauncherV2ShowSourceBadges: Spec.SPEC.dankLauncherV2ShowSourceBadges.def
     property bool dankLauncherV2ShowAppIcons: Spec.SPEC.dankLauncherV2ShowAppIcons.def
@@ -769,6 +781,9 @@ Singleton {
             case "mango":
                 g = mangoLayoutGapsOverride;
                 break;
+            case "umbriel":
+                g = umbrielLayoutGapsOverride;
+                break;
             }
             if (g >= 0)
                 return g;
@@ -841,7 +856,11 @@ Singleton {
 
     property bool syncModeWithPortal: Spec.SPEC.syncModeWithPortal.def
     property bool terminalsAlwaysDark: Spec.SPEC.terminalsAlwaysDark.def
+    property bool terminalOpacityEnabled: Spec.SPEC.terminalOpacityEnabled.def
+    property bool terminalOpacityOverride: Spec.SPEC.terminalOpacityOverride.def
     property int terminalOpacity: Spec.SPEC.terminalOpacity.def
+    readonly property int terminalOpacityMinimum: 10
+    readonly property int terminalOpacityEffective: terminalOpacityOverride ? terminalOpacity : Math.max(terminalOpacityMinimum, Math.round(popupTransparency * 100))
     property string terminalPalette: Spec.SPEC.terminalPalette.def
 
     property string muxType: Spec.SPEC.muxType.def
@@ -863,7 +882,11 @@ Singleton {
     property bool matugenTemplateZenBrowser: Spec.SPEC.matugenTemplateZenBrowser.def
     property bool matugenTemplateVesktop: Spec.SPEC.matugenTemplateVesktop.def
     property bool matugenTemplateVencord: Spec.SPEC.matugenTemplateVencord.def
+    property bool matugenTemplateEquicord: Spec.SPEC.matugenTemplateEquicord.def
+    property bool matugenTemplateBetterDiscord: Spec.SPEC.matugenTemplateBetterDiscord.def
     property bool matugenTemplateEquibop: Spec.SPEC.matugenTemplateEquibop.def
+    property bool matugenChromiumPolicy: Spec.SPEC.matugenChromiumPolicy.def
+    property bool matugenBrowserProfiles: Spec.SPEC.matugenBrowserProfiles.def
     property bool matugenTemplateGhostty: Spec.SPEC.matugenTemplateGhostty.def
     property bool matugenTemplateKitty: Spec.SPEC.matugenTemplateKitty.def
     property bool matugenTemplateFoot: Spec.SPEC.matugenTemplateFoot.def
@@ -1117,11 +1140,11 @@ Singleton {
         return !!(getBarConfig(bc?.id) ?? bc)?.connectedPopouts && barCanConnectPopouts(bc);
     }
 
-    function islandStripThickness(bc) {
-        return LayoutResolver.islandThickness(islandSettings(bc), islandDefaultsFor(bc));
+    function islandStripThickness(bc, notchHeight) {
+        return LayoutResolver.islandThickness(islandSettings(bc), islandDefaultsFor(bc), notchHeight);
     }
-    function islandReserveThickness(bc) {
-        return LayoutResolver.islandReserve(islandSettings(bc), islandDefaultsFor(bc));
+    function islandReserveThickness(bc, notchHeight) {
+        return LayoutResolver.islandReserve(islandSettings(bc), islandDefaultsFor(bc), notchHeight);
     }
     readonly property var _islandHomeGroupIds: ["workspaces", "media", "clock", "weather", "status", "volume", "brightness", "notifications", "privacy", "keyboardLayout", "tray"]
     readonly property var _islandHomeLayoutDefault: [
@@ -1607,6 +1630,11 @@ Singleton {
         }
     }
 
+    function regenFollowingTerminals() {
+        if (terminalOpacityEnabled && !terminalOpacityOverride)
+            terminalOpacityRegenDebounce.restart();
+    }
+
     function updateCompositorLayout() {
         compositorLayoutRefreshNeeded(false);
     }
@@ -2025,6 +2053,7 @@ Singleton {
         if (who[key])
             return;
         AppUsageHistoryData.clear();
+        DmenuFrequencyData.clear();
         SessionData.clearLauncherHistory();
     }
 
@@ -2101,6 +2130,7 @@ Singleton {
             "applyInterfaceStyle": applyInterfaceStyle,
             "applyStoredTheme": applyStoredTheme,
             "regenSystemThemes": regenSystemThemes,
+            "regenFollowingTerminals": regenFollowingTerminals,
             "updateCompositorLayout": updateCompositorLayout,
             "updateCompositorInput": updateCompositorInput,
             "updateBlurStrength": updateBlurStrength,
@@ -2500,8 +2530,7 @@ Singleton {
         return Store.toJson(root, new Set());
     }
 
-    // A key in scope but missing from values goes back to its default. Like a save, a default stays
-    // out of the files unless a file already holds that key.
+    // A scoped key missing from values resets to its default, which stays out of files that lack the key.
     function applyProfileSettings(values, scope) {
         if (_parseError || !_hasLoaded || _loading)
             return false;
@@ -2644,7 +2673,7 @@ Singleton {
             updateBarConfigs();
     }
 
-    function detectAvailableIconThemes() {
+    function detectAvailableIconThemes(done) {
         const xdgDataDirs = Quickshell.env("XDG_DATA_DIRS") || "";
         const localData = Paths.strip(StandardPaths.writableLocation(StandardPaths.GenericDataLocation));
         const homeDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.HomeLocation));
@@ -2675,10 +2704,11 @@ Singleton {
             else if (found.systemDefault !== null)
                 systemDefaultIconTheme = found.systemDefault;
             availableIconThemes = found.themes;
+            done?.();
         });
     }
 
-    function detectAvailableCursorThemes() {
+    function detectAvailableCursorThemes(done) {
         const xdgDataDirs = Quickshell.env("XDG_DATA_DIRS") || "";
         const localData = Paths.strip(StandardPaths.writableLocation(StandardPaths.GenericDataLocation));
         const homeDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.HomeLocation));
@@ -2701,6 +2731,7 @@ Singleton {
         `;
 
         Proc.runCommand("detectCursorThemes", ["sh", "-c", script], (output, exitCode) => {
+            const previousDefault = systemDefaultCursorTheme;
             const themes = ["System Default"];
             if (output && output.trim()) {
                 const lines = output.trim().split('\n');
@@ -2715,6 +2746,9 @@ Singleton {
                 }
             }
             availableCursorThemes = themes;
+            if (CompositorService.isUmbriel && cursorSettings?.theme === "System Default" && systemDefaultCursorTheme !== previousDefault)
+                updateCompositorCursor();
+            done?.();
         });
     }
 
@@ -2807,19 +2841,28 @@ Singleton {
         return DockConfig.effectiveThickness(config) + frameInset;
     }
 
-    // Distance from the screen edge to the dock's far side when shown.
-    function dockExtentForEdge(screen, side) {
-        const config = dockConfigForScreenEdge(screen, side);
-        if (!config?.enabled)
-            return 0;
-        return Math.max(0, DockConfig.effectiveThickness(config) + (config.mode === "taskbar" || (!config.useOverlayLayer && CompositorService.usesConnectedFrameChromeForScreen(screen)) ? 0 : config.margin + config.bottomGap));
+    function dockUsesNotch(screen, config) {
+        return DockConfig.isNotch(config) && !CompositorService.frameWindowVisibleForScreen(screen);
     }
 
     function dockReservationForEdge(screen, side) {
         const config = dockConfigForScreenEdge(screen, side);
         if (!config?.enabled || config.autoHide || (config.smartAutoHide && CompositorService.supportsSmartDock))
             return 0;
-        return dockExtentForEdge(screen, side);
+        return _dockConfiguredReservation(screen, side, config);
+    }
+
+    function dockConfiguredReservationForEdge(screen, side) {
+        return _dockConfiguredReservation(screen, side, dockConfigForScreenEdge(screen, side));
+    }
+
+    function _dockConfiguredReservation(screen, side, config) {
+        if (!config?.enabled)
+            return 0;
+        const thickness = DockConfig.effectiveThickness(config);
+        if (config.mode === "taskbar" || (!config.useOverlayLayer && CompositorService.usesConnectedFrameChromeForScreen(screen)))
+            return thickness;
+        return Math.max(0, thickness + (dockUsesNotch(screen, config) ? 0 : config.margin) + config.bottomGap);
     }
 
     function _screensCoveredBy(preferences) {
@@ -3216,7 +3259,6 @@ Singleton {
         return position >= 0 && (ShellLayout.forScreen(screen)?.bars.some(input => input.config.position === position) ?? false);
     }
 
-    // Check if a dock occupies the specified screen edge.
     function dockOccupiesSide(screen, side) {
         const config = dockConfigForScreenEdge(screen, side);
         return !!config?.enabled;
@@ -3401,6 +3443,11 @@ Singleton {
 
     function islandFreePlacement(bc) {
         return isDotBarConfig(bc) || (isIslandBarConfig(bc) && islandSetting(bc, "islandFloating") && islandSetting(bc, "islandPlacement") === "free");
+    }
+
+    // Only a docked island on the top edge can meet a camera notch.
+    function islandMeetsNotch(bc) {
+        return isIslandBarConfig(bc) && !islandFreePlacement(bc) && islandEdge(bc) === "top";
     }
 
     // A hosted island shares its config id with the bar, so last-used cannot tell them apart and would degenerate into always.
@@ -3684,9 +3731,7 @@ Singleton {
         updateCompositorCursor();
     }
 
-    // This solution for xwayland cursor themes is from the xwls discussion:
-    // https://github.com/Supreeeme/xwayland-satellite/issues/104
-    // no idea if this matters on other compositors but we also set XCURSOR stuff in the launcher
+    // XWayland cursor theme workaround from https://github.com/Supreeeme/xwayland-satellite/issues/104
     function updateCompositorCursor() {
         compositorCursorRefreshNeeded();
     }
@@ -3736,8 +3781,7 @@ Singleton {
         Quickshell.execDetached(["sh", "-c", script]);
     }
 
-    // GTK reads the cursor from settings.ini under XWayland, so a theme picked here
-    // only reaches those apps once the GTK files carry it too
+    // XWayland GTK apps read the cursor from settings.ini, so a pick only reaches them through the GTK files.
     function updateGtkCursor() {
         const homeDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.HomeLocation));
         const themeName = cursorSettings.theme === "System Default" ? systemDefaultCursorTheme : cursorSettings.theme;
@@ -3749,8 +3793,7 @@ Singleton {
         Quickshell.execDetached(["sh", "-c", _gtkCursorScript(), "sh", themeName, String(size), _configDir, homeDir]);
     }
 
-    // Arguments: theme, size, config dir, home dir. settings.ini gets the entries
-    // added, ~/.gtkrc-2.0 and xsettingsd are only updated where they already set a cursor.
+    // settings.ini gains the entries; ~/.gtkrc-2.0 and xsettingsd change only where they already set a cursor.
     function _gtkCursorScript() {
         return `theme="$1"; size="$2"; config_dir="$3"; home_dir="$4"
 
@@ -3812,8 +3855,7 @@ Singleton {
         const size = String(cursorSettings.size || 24);
         const env = {};
 
-        // Started from systemd the shell inherits no XCURSOR_SIZE from the compositor
-        // XWayland children would size their cursor from the display instead
+        // Started from systemd there is no inherited XCURSOR_SIZE, so XWayland children would size from the display.
         if (!isDefaultSize || !Quickshell.env("XCURSOR_SIZE")) {
             env["XCURSOR_SIZE"] = size;
             env["HYPRCURSOR_SIZE"] = size;
@@ -4012,21 +4054,12 @@ Singleton {
         return rule.bypassDnd === true;
     }
 
-    // Timed mute rules carry an expiresAt timestamp (ms since epoch); 0 or
-    // absent means the mute never expires. Only the mute lapses: a DND bypass
-    // or urgency on the same rule stays in force, and
-    // pruneExpiredNotificationRules() clears the lapsed mute from the
-    // persisted rule. nowMs is optional (defaults to the current time);
-    // reactive callers pass NotificationService.notificationRuleNowMs so
-    // their bindings refresh as rules expire instead of freezing on a stale
-    // Date.now().
+    // Only the mute lapses; reactive callers pass NotificationService.notificationRuleNowMs or bindings freeze on Date.now().
     function isNotificationRuleExpired(rule, nowMs) {
         return RuleExpiry.isRuleExpired(rule, nowMs);
     }
 
-    // True while any rule carries an expiry timestamp. Gates the expiry
-    // clock and sweeper in NotificationService so they only run when a
-    // timed rule can actually expire.
+    // Gates NotificationService's expiry clock and sweeper so they only run while a timed rule exists.
     readonly property bool hasTimedNotificationRules: RuleExpiry.hasTimedRule(notificationRules)
 
     function _appRuleIndex(rules, appName, desktopEntry, predicate) {
@@ -4081,8 +4114,7 @@ Singleton {
     }
 
     function addMuteRuleForApp(appName, desktopEntry, expiresAt) {
-        // Re-muting edits the app's existing no-action or mute rule (including an
-        // expired one not yet swept) so duplicates never accumulate.
+        // Re-muting edits the existing no-action or mute rule, even an unswept expired one, so duplicates never pile up.
         const changes = {
             action: "mute",
             expiresAt: expiresAt || 0
@@ -4095,18 +4127,14 @@ Singleton {
         return _appRuleIndex(notificationRules || [], appName, desktopEntry, rule => rule.enabled !== false && _isMuteRule(rule) && !isNotificationRuleExpired(rule, nowMs)) !== -1;
     }
 
-    // ExpiresAt of the active mute rule for an app (ms since epoch),
-    // or 0 when the app is not muted or the mute is permanent.
+    // 0 when the app is not muted or the mute is permanent.
     function muteExpiresAt(appName, desktopEntry, nowMs) {
         const rules = notificationRules || [];
         const index = _appRuleIndex(rules, appName, desktopEntry, rule => rule.enabled !== false && _isMuteRule(rule) && !isNotificationRuleExpired(rule, nowMs));
         return index === -1 ? 0 : (rules[index].expiresAt || 0);
     }
 
-    // Clears lapsed timed mutes from the persisted list so the settings UI
-    // stays truthful. Only the mute goes; the rule is dropped once nothing
-    // else is left on it. The idle sweep must stay cheap, so nothing is
-    // copied unless a rule actually expired.
+    // Only the lapsed mute goes, and nothing is copied unless a rule expired, so the idle sweep stays cheap.
     function pruneExpiredNotificationRules() {
         const rules = notificationRules || [];
         if (!rules.some(rule => isNotificationRuleExpired(rule)))
@@ -4728,6 +4756,14 @@ Singleton {
 
         interval: 3000
         onTriggered: root._rebuildIcons()
+    }
+
+    // The surface opacity slider emits a change per step while dragging, one theme run per settled value
+    Timer {
+        id: terminalOpacityRegenDebounce
+        interval: Timing.debounceSlow
+        repeat: false
+        onTriggered: root.regenSystemThemes()
     }
 
     // The size slider emits a change per step while dragging, one write of the cursor files per settled value

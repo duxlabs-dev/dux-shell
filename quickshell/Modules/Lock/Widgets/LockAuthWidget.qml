@@ -672,6 +672,10 @@ Item {
                     }
 
                     function deleteWordBackward() {
+                        if (!passwordBox.showPassword) {
+                            deleteToLineStart();
+                            return;
+                        }
                         if (deleteSelection())
                             return;
                         clampCursorPosition();
@@ -1054,7 +1058,7 @@ Item {
                 LockActionButton {
                     id: revealButton
 
-                    activeFocusOnTab: false
+                    focusPolicy: Qt.NoFocus
                     Accessible.name: parent.showPassword ? I18n.tr("Hide password") : I18n.tr("Show password")
 
                     anchors.right: virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)))
@@ -1070,7 +1074,7 @@ Item {
                 LockActionButton {
                     id: securityKeyButton
 
-                    activeFocusOnTab: false
+                    focusPolicy: Qt.NoFocus
 
                     anchors.right: enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)
                     anchors.rightMargin: 0
@@ -1085,6 +1089,8 @@ Item {
 
                 LockActionButton {
                     id: virtualKeyboardButton
+
+                    focusPolicy: Qt.TabFocus
                     Keys.onEscapePressed: {
                         keyboardController.hide();
                         passwordField.forceActiveFocus();
@@ -1150,7 +1156,7 @@ Item {
                 LockActionButton {
                     id: enterButton
 
-                    activeFocusOnTab: false
+                    focusPolicy: Qt.NoFocus
                     Accessible.name: I18n.tr("Unlock", "verb, lock screen submit button")
 
                     anchors.right: parent.right

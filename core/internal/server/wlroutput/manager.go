@@ -8,78 +8,28 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/proto/wlr_output_management"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/wlcontext"
 )
 
-func NewManager(display wlclient.WaylandDisplay) (*Manager, error) {
+func NewManager(wlCtx wlcontext.WaylandContext) (*Manager, error) {
+	display := wlCtx.Display()
 	m := &Manager{
+		wlCtx:      wlCtx,
 		display:    display,
 		ctx:        display.Context(),
-		cmdq:       make(chan cmd, 512),
 		stopChan:   make(chan struct{}),
 		dirty:      make(chan struct{}, 1),
 		fatalError: make(chan error, 1),
 	}
 
-	m.wg.Add(1)
-	go m.waylandActor()
-
-	if err := m.setupRegistry(); err != nil {
-		close(m.stopChan)
-		m.wg.Wait()
+	if err := wlCtx.PostAndWait(m.setupRegistry); err != nil {
 		return nil, err
 	}
-
-	m.updateState()
 
 	m.notifierWg.Add(1)
 	go m.notifier()
 
 	return m, nil
-}
-
-func (m *Manager) post(fn func()) {
-	select {
-	case m.cmdq <- cmd{fn: fn}:
-	default:
-		log.Warn("WlrOutput actor command queue full, dropping command")
-	}
-}
-
-func (m *Manager) waylandActor() {
-	defer m.wg.Done()
-	defer func() {
-		if r := recover(); r != nil {
-			err := fmt.Errorf("waylandActor panic: %v", r)
-			log.Errorf("WlrOutput: %v", err)
-
-			select {
-			case m.fatalError <- err:
-			default:
-			}
-
-			select {
-			case <-m.stopChan:
-			default:
-				close(m.stopChan)
-			}
-		}
-	}()
-
-	for {
-		select {
-		case <-m.stopChan:
-			return
-		case c := <-m.cmdq:
-			func() {
-				defer func() {
-					if r := recover(); r != nil {
-						log.Errorf("WlrOutput: command execution panic: %v", r)
-					}
-				}()
-				c.fn()
-			}()
-		}
-	}
 }
 
 func (m *Manager) setupRegistry() error {
@@ -104,9 +54,7 @@ func (m *Manager) setupRegistry() error {
 			manager.SetDoneHandler(func(e wlr_output_management.ZwlrOutputManagerV1DoneEvent) {
 				log.Debugf("WlrOutput: done event received (serial=%d)", e.Serial)
 				m.serial = e.Serial
-				m.post(func() {
-					m.updateState()
-				})
+				m.updateState()
 			})
 
 			manager.SetFinishedHandler(func(e wlr_output_management.ZwlrOutputManagerV1FinishedEvent) {
@@ -144,26 +92,20 @@ func (m *Manager) handleHead(e wlr_output_management.ZwlrOutputManagerV1HeadEven
 		log.Debugf("WlrOutput: Head %d name: %s", headID, e.Name)
 		head.name = e.Name
 		head.ready = true
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetDescriptionHandler(func(e wlr_output_management.ZwlrOutputHeadV1DescriptionEvent) {
 		log.Debugf("WlrOutput: Head %d description: %s", headID, e.Description)
 		head.description = e.Description
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetPhysicalSizeHandler(func(e wlr_output_management.ZwlrOutputHeadV1PhysicalSizeEvent) {
 		log.Debugf("WlrOutput: Head %d physical size: %dx%d", headID, e.Width, e.Height)
 		head.physicalWidth = e.Width
 		head.physicalHeight = e.Height
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetModeHandler(func(e wlr_output_management.ZwlrOutputHeadV1ModeEvent) {
@@ -173,76 +115,58 @@ func (m *Manager) handleHead(e wlr_output_management.ZwlrOutputManagerV1HeadEven
 	handle.SetEnabledHandler(func(e wlr_output_management.ZwlrOutputHeadV1EnabledEvent) {
 		log.Debugf("WlrOutput: Head %d enabled: %d", headID, e.Enabled)
 		head.enabled = e.Enabled != 0
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetCurrentModeHandler(func(e wlr_output_management.ZwlrOutputHeadV1CurrentModeEvent) {
 		modeID := e.Mode.ID()
 		log.Debugf("WlrOutput: Head %d current mode: %d", headID, modeID)
 		head.currentModeID = modeID
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetPositionHandler(func(e wlr_output_management.ZwlrOutputHeadV1PositionEvent) {
 		log.Debugf("WlrOutput: Head %d position: %d,%d", headID, e.X, e.Y)
 		head.x = e.X
 		head.y = e.Y
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetTransformHandler(func(e wlr_output_management.ZwlrOutputHeadV1TransformEvent) {
 		log.Debugf("WlrOutput: Head %d transform: %d", headID, e.Transform)
 		head.transform = e.Transform
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetScaleHandler(func(e wlr_output_management.ZwlrOutputHeadV1ScaleEvent) {
 		log.Debugf("WlrOutput: Head %d scale: %f", headID, e.Scale)
 		head.scale = e.Scale
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetMakeHandler(func(e wlr_output_management.ZwlrOutputHeadV1MakeEvent) {
 		log.Debugf("WlrOutput: Head %d make: %s", headID, e.Make)
 		head.make = e.Make
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetModelHandler(func(e wlr_output_management.ZwlrOutputHeadV1ModelEvent) {
 		log.Debugf("WlrOutput: Head %d model: %s", headID, e.Model)
 		head.model = e.Model
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetSerialNumberHandler(func(e wlr_output_management.ZwlrOutputHeadV1SerialNumberEvent) {
 		log.Debugf("WlrOutput: Head %d serial: %s", headID, e.SerialNumber)
 		head.serialNumber = e.SerialNumber
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetAdaptiveSyncHandler(func(e wlr_output_management.ZwlrOutputHeadV1AdaptiveSyncEvent) {
 		log.Debugf("WlrOutput: Head %d adaptive sync: %d", headID, e.State)
 		head.adaptiveSync = e.State
 		head.adaptiveSyncSupported = true
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetFinishedHandler(func(e wlr_output_management.ZwlrOutputHeadV1FinishedEvent) {
@@ -251,13 +175,9 @@ func (m *Manager) handleHead(e wlr_output_management.ZwlrOutputManagerV1HeadEven
 
 		m.heads.Delete(headID)
 
-		m.wlMutex.Lock()
 		handle.Release()
-		m.wlMutex.Unlock()
 
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 }
 
@@ -283,25 +203,19 @@ func (m *Manager) handleMode(headID uint32, e wlr_output_management.ZwlrOutputHe
 		log.Debugf("WlrOutput: Mode %d size: %dx%d", modeID, e.Width, e.Height)
 		mode.width = e.Width
 		mode.height = e.Height
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetRefreshHandler(func(e wlr_output_management.ZwlrOutputModeV1RefreshEvent) {
 		log.Debugf("WlrOutput: Mode %d refresh: %d", modeID, e.Refresh)
 		mode.refresh = e.Refresh
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetPreferredHandler(func(e wlr_output_management.ZwlrOutputModeV1PreferredEvent) {
 		log.Debugf("WlrOutput: Mode %d preferred", modeID)
 		mode.preferred = true
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 
 	handle.SetFinishedHandler(func(e wlr_output_management.ZwlrOutputModeV1FinishedEvent) {
@@ -310,13 +224,9 @@ func (m *Manager) handleMode(headID uint32, e wlr_output_management.ZwlrOutputHe
 
 		m.modes.Delete(modeID)
 
-		m.wlMutex.Lock()
 		handle.Release()
-		m.wlMutex.Unlock()
 
-		m.post(func() {
-			m.updateState()
-		})
+		m.updateState()
 	})
 }
 
@@ -425,7 +335,6 @@ func (m *Manager) notifier() {
 
 func (m *Manager) Close() {
 	close(m.stopChan)
-	m.wg.Wait()
 	m.notifierWg.Wait()
 
 	m.subscribers.Close()

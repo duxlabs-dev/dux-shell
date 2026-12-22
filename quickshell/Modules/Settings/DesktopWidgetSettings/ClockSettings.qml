@@ -98,6 +98,8 @@ DesktopWidgetInstanceSettings {
         onToggled: checked => {
             if (checked)
                 SessionData.resetDesktopWidgetInstanceGeometry(root.instanceId, ["x", "y"]);
+            else
+                SessionData.pinPublishedLockPosition(root.instanceId, root.instanceId, root.cfg.syncPositionAcrossScreens ?? false);
             root.updateConfig("autoPosition", checked);
         }
     }

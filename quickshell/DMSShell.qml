@@ -266,7 +266,7 @@ Item {
         PolkitService.polkitAvailable;
         DisplayConfigState.hasOutputBackend;
         PortalService.systemColorScheme;
-        DesktopService.isSystemd;
+        DesktopService.autostartChecking;
         TrashService.count;
         WallpaperCyclingService.cyclingActive;
         ThemeAutoService.active;
@@ -1485,6 +1485,12 @@ Item {
         id: niriOverviewOverlayLoader
         active: CompositorService.isNiri && SettingsData.niriOverviewOverlayEnabled
         source: "Modules/WorkspaceOverlays/NiriOverviewOverlay.qml"
+    }
+
+    LazyLoader {
+        id: umbrielOverviewOverlayLoader
+        active: CompositorService.isUmbriel && SettingsData.umbrielOverviewOverlayEnabled
+        source: "Modules/WorkspaceOverlays/UmbrielOverviewOverlay.qml"
     }
 
     Loader {

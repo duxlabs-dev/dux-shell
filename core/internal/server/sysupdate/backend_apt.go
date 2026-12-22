@@ -4,15 +4,16 @@ import (
 	"context"
 	"fmt"
 	"os/exec"
-	"regexp"
 	"strings"
+
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 )
 
 func init() {
 	RegisterSystemBackend(func() Backend { return &aptBackend{} })
 }
 
-var aptUpgradableLine = regexp.MustCompile(`^([^/]+)/\S+\s+(\S+)\s+\S+\s+\[upgradable from:\s+([^\]]+)\]`)
+var aptUpgradableLine = lazyregexp.New(`^([^/]+)/\S+\s+(\S+)\s+\S+\s+\[upgradable from:\s+([^\]]+)\]`)
 
 type aptBackend struct{}
 
@@ -121,7 +122,7 @@ func parseAptUpgradable(text string) []Package {
 		if line == "" {
 			continue
 		}
-		m := aptUpgradableLine.FindStringSubmatch(line)
+		m := aptUpgradableLine().FindStringSubmatch(line)
 		if m == nil {
 			continue
 		}

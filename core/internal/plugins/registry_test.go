@@ -239,6 +239,24 @@ func TestLoadPlugins(t *testing.T) {
 	})
 }
 
+func TestLoadPluginsReadsEditorEntries(t *testing.T) {
+	registry, fs, tmpDir := setupTestRegistry(t)
+	createTestPlugin(t, fs, tmpDir, "shell.json", Plugin{ID: "shellPlugin", Capabilities: []string{"dankbar-widget", "dux-edit"}})
+	createTestPlugin(t, fs, filepath.Join(tmpDir, "edit"), "forge.json", Plugin{ID: "duxForge"})
+
+	plugins, err := registry.loadPluginsFrom(tmpDir)
+	require.NoError(t, err)
+
+	byID := map[string][]string{}
+	for _, plugin := range plugins {
+		byID[plugin.ID] = plugin.Capabilities
+	}
+	assert.Equal(t, map[string][]string{
+		"shellPlugin": {"dankbar-widget"},
+		"duxForge":    {"dux-edit"},
+	}, byID)
+}
+
 func TestList(t *testing.T) {
 	t.Run("updates and loads plugins when cache is empty", func(t *testing.T) {
 		registry, fs, _ := setupTestRegistry(t)

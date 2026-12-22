@@ -37,8 +37,13 @@ Loader {
         active = true;
     }
     onWhenChanged: {
-        if (when)
-            page?.buildFirstScreen();
+        if (!when) {
+            // Cancelling a running incubation leaves a half-deleted root behind.
+            if (status !== Loader.Loading)
+                active = false;
+            return;
+        }
+        page?.buildFirstScreen();
     }
     onLoaded: page?.cardBuilt()
 

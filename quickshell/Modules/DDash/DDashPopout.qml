@@ -727,9 +727,12 @@ DPopout {
                                 id: host
 
                                 required property string modelData
+                                readonly property real settledLength: pages.implicitHeight + root.editGutter * 2 + Math.max(0, pages.bodyHeight - pages.implicitHeight)
+                                property real exitLength: 0
 
                                 width: pages.width
-                                height: pages.height + Math.max(0, pages.bodyHeight - pages.implicitHeight)
+                                // Laid out at the size the panel settles to, so a resize reveals the tab instead of reflowing it every frame.
+                                height: isCurrent ? settledLength : exitLength
                                 contentPadding: root.editGutter
                                 entry: DashRegistry.entry(modelData)
                                 dashHost: root
@@ -738,6 +741,11 @@ DPopout {
                                 contentViewport: pages
                                 isCurrent: root.activeTabId === modelData
                                 holdExit: root.activeTabId !== "" && !pages.currentBuilt
+
+                                onSettledLengthChanged: {
+                                    if (root.activeTabId === modelData)
+                                        exitLength = settledLength;
+                                }
 
                                 onIsCurrentChanged: {
                                     if (isCurrent) {
@@ -749,6 +757,7 @@ DPopout {
                                 }
 
                                 Component.onCompleted: {
+                                    exitLength = settledLength;
                                     if (isCurrent)
                                         pages.currentHost = host;
                                 }

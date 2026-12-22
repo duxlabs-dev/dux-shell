@@ -880,7 +880,7 @@ Singleton {
 
     readonly property bool suggestPowerSaver: false
 
-    readonly property var _peripheralSource: refCount === 0 ? [] : UPower.devices.values.filter(dev => dev && dev.ready && !dev.isLaptopBattery && peripheralIcon(dev.type) !== "")
+    readonly property var _peripheralSource: refCount === 0 ? [] : UPower.devices.values.filter(dev => dev && dev.ready && dev.isPresent && !dev.isLaptopBattery && peripheralIcon(dev.type) !== "")
 
     readonly property var peripheralDevices: {
         const keys = BatteryDevices.deviceKeys(_peripheralSource.map(dev => ({

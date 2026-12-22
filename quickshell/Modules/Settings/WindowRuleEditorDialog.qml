@@ -722,8 +722,14 @@ DDialog {
         Proc.runCommand(isEditMode ? "update-windowrule" : "add-windowrule", args, (output, exitCode) => {
             root.submitting = false;
             root.applying = false;
-            if (exitCode !== 0)
+            if (exitCode !== 0) {
+                let detail = output.trim();
+                try {
+                    detail = JSON.parse(detail).error || detail;
+                } catch (e) {}
+                ToastService.showError(I18n.tr("Failed to save window rule"), detail, "", "windowrules");
                 return;
+            }
             CompositorService.reloadAfterWindowRuleWrite();
             if (keepOpen)
                 root.ruleApplied();

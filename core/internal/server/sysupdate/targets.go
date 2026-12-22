@@ -1,14 +1,14 @@
 package sysupdate
 
-import "regexp"
+import "github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 
-var safePkgName = regexp.MustCompile(`^[A-Za-z0-9@._+:/.-]+$`)
+var safePkgName = lazyregexp.New(`^[A-Za-z0-9@._+:/.-]+$`)
 
 // shellSafeNames drops names unsafe to interpolate into the apt/zypper sh -c scripts.
 func shellSafeNames(names []string) []string {
 	out := make([]string, 0, len(names))
 	for _, n := range names {
-		if safePkgName.MatchString(n) {
+		if safePkgName().MatchString(n) {
 			out = append(out, n)
 		}
 	}

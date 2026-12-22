@@ -106,14 +106,14 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    visible: CompositorService.isNiri && !root.lockScreenInstance
+                    visible: CompositorService.supportsNativeOverview && !root.lockScreenInstance
                     text: I18n.tr("Show on overview")
                     checked: root.cfg.showOnOverview ?? false
                     onToggled: checked => root.updateConfig("showOnOverview", checked)
                 }
 
                 SettingsToggleRow {
-                    visible: CompositorService.isNiri && !root.lockScreenInstance
+                    visible: CompositorService.supportsNativeOverview && !root.lockScreenInstance
                     text: I18n.tr("Show on overview only")
                     checked: root.cfg.showOnOverviewOnly ?? false
                     onToggled: checked => root.updateConfig("showOnOverviewOnly", checked)

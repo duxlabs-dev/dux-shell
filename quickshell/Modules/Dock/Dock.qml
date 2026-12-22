@@ -63,7 +63,7 @@ Variants {
         readonly property bool mapHeldByFullscreen: !fullscreenMapReleased && WlrLayershell.layer === WlrLayer.Top && CompositorService.fullscreenCoversTopLayer(dock.targetScreen)
         onMapHeldByFullscreenChanged: if (!mapHeldByFullscreen)
             fullscreenMapReleased = true
-        visible: !mapHeldByFullscreen && !!resolvedConfig && (resolvedConfig.enabled || (resolvedConfig.openOnOverview && CompositorService.isNiri))
+        visible: !mapHeldByFullscreen && !!resolvedConfig && (resolvedConfig.enabled || (resolvedConfig.openOnOverview && CompositorService.supportsNativeOverview))
         WlrLayershell.keyboardFocus: PopoutManager.screenshotActive ? WlrKeyboardFocus.None : body.editMode ? WlrKeyboardFocus.Exclusive : body.interactionActive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
         implicitWidth: body.surfaceImplicitWidth
@@ -78,6 +78,7 @@ Variants {
         Component.onDestruction: SurfaceRecovery.untrack(dock)
 
         WindowBlur {
+            id: dockBlur
             targetWindow: dock
             blurEnabled: !body.usesConnectedFrameChrome
             surfaceColor: body.surfaceColor
@@ -86,6 +87,19 @@ Variants {
             blurWidth: body.blurWidth
             blurHeight: body.blurHeight
             blurRadius: body.blurRadius
+            extraRegions: notchBlur.item ? [notchBlur.item] : []
+        }
+
+        LazyLoader {
+            id: notchBlur
+            active: body.notch && dockBlur.effectiveRegion !== null
+
+            DockNotchRegion {
+                edge: body.connectedBarSide
+                bodyRect: Qt.rect(body.blurX, body.blurY, body.blurWidth, body.blurHeight)
+                bodyRadius: body.blurRadius
+                joinRadius: body.notchRadius
+            }
         }
 
         mask: body.editMode ? null : bodyMask

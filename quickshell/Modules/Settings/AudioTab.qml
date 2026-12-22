@@ -289,157 +289,72 @@ Item {
                     }
                 }
 
-                SettingsRow {
+                SettingsEmptyRow {
                     visible: root.shownOutputDevices.length === 0 && root.hiddenOutputDevices.length === 0 && AudioService.disabledOutputCards.length === 0
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("No output devices found", "Audio settings empty state")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        horizontalAlignment: Text.AlignHCenter
-                        topPadding: Theme.spacingM
-                    }
+                    text: I18n.tr("No output devices found", "Audio settings empty state")
                 }
 
-                SettingsRow {
+                SettingsFoldRow {
                     visible: root.hiddenOutputDevices.length > 0
-                    body: Column {
-                        width: parent.width
-                        spacing: 0
+                    iconName: "visibility_off"
+                    title: I18n.tr("Hidden (%1)", "count of hidden audio devices").arg(root.hiddenOutputDevices.length)
+                    open: root.showHiddenOutputDevices
+                    onToggled: root.showHiddenOutputDevices = !root.showHiddenOutputDevices
+                }
 
-                        Item {
-                            width: parent.width
-                            height: 36
+                Column {
+                    width: parent.width
+                    spacing: 0
+                    visible: root.hiddenOutputDevices.length > 0 && root.showHiddenOutputDevices
 
-                            Row {
-                                anchors.left: parent.left
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: Theme.spacingS
+                    Repeater {
+                        model: root.hiddenOutputDevices
 
-                                DIcon {
-                                    name: "visibility_off"
-                                    size: Theme.iconSizeMedium
-                                    color: Theme.surfaceVariantText
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
+                        delegate: DeviceAliasRow {
+                            required property var modelData
+                            deviceNode: modelData
+                            deviceType: "output"
+                            isHidden: true
+                            showHideButton: true
 
-                                StyledText {
-                                    text: I18n.tr("Hidden (%1)", "count of hidden audio devices").arg(root.hiddenOutputDevices.length)
-                                    font.pixelSize: Theme.fontSizeSmall
-                                    color: Theme.surfaceVariantText
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                            }
-
-                            DIcon {
-                                name: root.showHiddenOutputDevices ? "expand_less" : "expand_more"
-                                size: Theme.iconSizeMedium
-                                color: Theme.surfaceVariantText
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.showHiddenOutputDevices = !root.showHiddenOutputDevices
-                            }
-                        }
-
-                        Column {
-                            width: parent.width
-                            spacing: 0
-                            visible: root.showHiddenOutputDevices
-
-                            Repeater {
-                                model: root.hiddenOutputDevices
-
-                                delegate: DeviceAliasRow {
-                                    required property var modelData
-                                    deviceNode: modelData
-                                    deviceType: "output"
-                                    isHidden: true
-                                    showHideButton: true
-
-                                    onHideRequested: device => {
-                                        root.persistHiddenOutputDeviceNames(root.hiddenOutputDeviceNames.filter(n => n !== device.name));
-                                    }
-                                }
+                            onHideRequested: device => {
+                                root.persistHiddenOutputDeviceNames(root.hiddenOutputDeviceNames.filter(n => n !== device.name));
                             }
                         }
                     }
                 }
 
-                SettingsRow {
+                SettingsFoldRow {
                     visible: AudioService.disabledOutputCards.length > 0
-                    body: Column {
-                        width: parent.width
-                        spacing: 0
+                    iconName: "power_off"
+                    title: I18n.tr("Disabled (%1)", "count of disabled audio output cards").arg(AudioService.disabledOutputCards.length)
+                    open: root.showDisabledOutputCards
+                    onToggled: root.showDisabledOutputCards = !root.showDisabledOutputCards
+                }
 
-                        Item {
-                            width: parent.width
-                            height: 36
+                Column {
+                    width: parent.width
+                    spacing: 0
+                    visible: AudioService.disabledOutputCards.length > 0 && root.showDisabledOutputCards
 
-                            Row {
-                                anchors.left: parent.left
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: Theme.spacingS
+                    Repeater {
+                        model: AudioService.disabledOutputCards
 
-                                DIcon {
-                                    name: "power_off"
-                                    size: Theme.iconSizeMedium
-                                    color: Theme.surfaceVariantText
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
+                        delegate: SettingsRow {
+                            required property var modelData
 
-                                StyledText {
-                                    text: I18n.tr("Disabled (%1)", "count of disabled audio output cards").arg(AudioService.disabledOutputCards.length)
-                                    font.pixelSize: Theme.fontSizeSmall
-                                    color: Theme.surfaceVariantText
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                            }
+                            iconName: "speaker"
+                            title: modelData.cardDescription
+                            subtitle: modelData.cardName
 
-                            DIcon {
-                                name: root.showDisabledOutputCards ? "expand_less" : "expand_more"
-                                size: Theme.iconSizeMedium
-                                color: Theme.surfaceVariantText
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.showDisabledOutputCards = !root.showDisabledOutputCards
-                            }
-                        }
-
-                        Column {
-                            width: parent.width
-                            spacing: 0
-                            visible: root.showDisabledOutputCards
-
-                            Repeater {
-                                model: AudioService.disabledOutputCards
-
-                                delegate: SettingsRow {
-                                    required property var modelData
-
-                                    iconName: "speaker"
-                                    title: modelData.cardDescription
-                                    subtitle: modelData.cardName
-
-                                    DActionButton {
-                                        iconName: "power_settings_new"
-                                        iconSize: Theme.iconSizeMedium
-                                        tooltipText: I18n.tr("Enable card", "audio settings button that turns a disabled sound card back on")
-                                        onClicked: AudioService.setCardProfile(modelData.cardName, modelData.profile, (ok, message) => {
-                                            if (!ok)
-                                                ToastService.showToast(message, ToastService.levelError);
-                                        })
-                                    }
-                                }
+                            DActionButton {
+                                iconName: "power_settings_new"
+                                iconSize: Theme.iconSizeMedium
+                                tooltipText: I18n.tr("Enable card", "audio settings button that turns a disabled sound card back on")
+                                onClicked: AudioService.setCardProfile(modelData.cardName, modelData.profile, (ok, message) => {
+                                    if (!ok)
+                                        ToastService.showToast(message, ToastService.levelError);
+                                })
                             }
                         }
                     }
@@ -456,111 +371,64 @@ Item {
                 iconName: "mic"
 
                 SettingsRow {
-                    body: Column {
+                    body: StyledText {
                         width: parent.width
-                        spacing: Theme.spacingM
+                        text: I18n.tr("Set custom names for your audio input devices", "Audio settings description")
+                        font.pixelSize: Theme.fontSizeSmall
+                        color: Theme.surfaceVariantText
+                        wrapMode: Text.WordWrap
+                        horizontalAlignment: Text.AlignLeft
+                    }
+                }
 
-                        StyledText {
-                            width: parent.width
-                            text: I18n.tr("Set custom names for your audio input devices", "Audio settings description")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.surfaceVariantText
-                            wrapMode: Text.WordWrap
-                            horizontalAlignment: Text.AlignLeft
+                Repeater {
+                    model: root.shownInputDevices
+
+                    delegate: DeviceAliasRow {
+                        required property var modelData
+
+                        deviceNode: modelData
+                        deviceType: "input"
+                        showHideButton: true
+
+                        onEditRequested: device => root.openRenameDialog(device, "input")
+
+                        onHideRequested: device => {
+                            root.persistHiddenInputDeviceNames([...root.hiddenInputDeviceNames, device.name]);
                         }
+                    }
+                }
 
-                        Repeater {
-                            model: root.shownInputDevices
+                SettingsEmptyRow {
+                    visible: root.shownInputDevices.length === 0 && root.hiddenInputDevices.length === 0
+                    text: I18n.tr("No input devices found", "Audio settings empty state")
+                }
 
-                            delegate: DeviceAliasRow {
-                                required property var modelData
+                SettingsFoldRow {
+                    visible: root.hiddenInputDevices.length > 0
+                    iconName: "visibility_off"
+                    title: I18n.tr("Hidden (%1)", "count of hidden audio devices").arg(root.hiddenInputDevices.length)
+                    open: root.showHiddenInputDevices
+                    onToggled: root.showHiddenInputDevices = !root.showHiddenInputDevices
+                }
 
-                                deviceNode: modelData
-                                deviceType: "input"
-                                showHideButton: true
+                Column {
+                    width: parent.width
+                    spacing: 0
+                    visible: root.hiddenInputDevices.length > 0 && root.showHiddenInputDevices
 
-                                onEditRequested: device => root.openRenameDialog(device, "input")
+                    Repeater {
+                        model: root.hiddenInputDevices
 
-                                onHideRequested: device => {
-                                    root.persistHiddenInputDeviceNames([...root.hiddenInputDeviceNames, device.name]);
-                                }
-                            }
-                        }
+                        delegate: DeviceAliasRow {
+                            required property var modelData
+                            deviceNode: modelData
+                            deviceType: "input"
+                            isHidden: true
+                            showHideButton: true
 
-                        StyledText {
-                            width: parent.width
-                            text: I18n.tr("No input devices found", "Audio settings empty state")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.surfaceVariantText
-                            horizontalAlignment: Text.AlignHCenter
-                            visible: root.shownInputDevices.length === 0 && root.hiddenInputDevices.length === 0
-                            topPadding: Theme.spacingM
-                        }
-
-                        Column {
-                            width: parent.width
-                            spacing: 0
-                            visible: root.hiddenInputDevices.length > 0
-
-                            Item {
-                                width: parent.width
-                                height: 36
-
-                                Row {
-                                    anchors.left: parent.left
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    spacing: Theme.spacingS
-
-                                    DIcon {
-                                        name: "visibility_off"
-                                        size: Theme.iconSizeMedium
-                                        color: Theme.surfaceVariantText
-                                        anchors.verticalCenter: parent.verticalCenter
-                                    }
-
-                                    StyledText {
-                                        text: I18n.tr("Hidden (%1)", "count of hidden audio devices").arg(root.hiddenInputDevices.length)
-                                        font.pixelSize: Theme.fontSizeSmall
-                                        color: Theme.surfaceVariantText
-                                        anchors.verticalCenter: parent.verticalCenter
-                                    }
-                                }
-
-                                DIcon {
-                                    name: root.showHiddenInputDevices ? "expand_less" : "expand_more"
-                                    size: Theme.iconSizeMedium
-                                    color: Theme.surfaceVariantText
-                                    anchors.right: parent.right
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.showHiddenInputDevices = !root.showHiddenInputDevices
-                                }
-                            }
-
-                            Column {
-                                width: parent.width
-                                spacing: 0
-                                visible: root.showHiddenInputDevices
-
-                                Repeater {
-                                    model: root.hiddenInputDevices
-
-                                    delegate: DeviceAliasRow {
-                                        required property var modelData
-                                        deviceNode: modelData
-                                        deviceType: "input"
-                                        isHidden: true
-                                        showHideButton: true
-
-                                        onHideRequested: device => {
-                                            root.persistHiddenInputDeviceNames(root.hiddenInputDeviceNames.filter(n => n !== device.name));
-                                        }
-                                    }
-                                }
+                            onHideRequested: device => {
+                                root.persistHiddenInputDeviceNames(root.hiddenInputDeviceNames.filter(n => n !== device.name));
                             }
                         }
                     }

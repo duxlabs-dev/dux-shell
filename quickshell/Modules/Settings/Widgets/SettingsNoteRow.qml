@@ -10,6 +10,7 @@ SettingsRow {
     property color tint: Theme.warning
     property color tintBackground: Theme.warningHover
     property bool monospace: false
+    property bool outlined: false
     property real maxHeight: 0
 
     body: Rectangle {
@@ -19,6 +20,8 @@ SettingsRow {
         height: root.maxHeight > 0 ? Math.min(root.maxHeight, naturalHeight) : naturalHeight
         radius: Theme.cornerRadius
         color: root.tintBackground
+        border.color: Theme.outlineVariant
+        border.width: root.outlined ? Theme.outlineWidth : 0
 
         DFlickable {
             anchors.fill: parent

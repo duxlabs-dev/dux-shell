@@ -1,11 +1,13 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"regexp"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/plugins"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server"
@@ -187,7 +189,7 @@ var pluginsUpdateCmd = &cobra.Command{
 var pluginsLockCmd = &cobra.Command{
 	Use:   "lock",
 	Short: "Record installed plugins and their exact revisions",
-	Long:  "Write a portable plugins.lock.json containing every managed user plugin and its current Git commit.",
+	Long:  "Write a portable plugins.lock.json containing every managed user plugin and its current Git commit. Covers shell plugins only, not plugins installed into other Dux apps.",
 	Args:  cobra.NoArgs,
 	Run: func(cmd *cobra.Command, args []string) {
 		output, _ := cmd.Flags().GetString("output")
@@ -200,7 +202,7 @@ var pluginsLockCmd = &cobra.Command{
 var pluginsRestoreCmd = &cobra.Command{
 	Use:   "restore [lockfile]",
 	Short: "Restore plugins from exact revisions in a lockfile",
-	Long:  "Install or reset all plugins in a portable plugins.lock.json. Existing managed plugins are retained unless --prune is specified.",
+	Long:  "Install or reset all shell plugins in a portable plugins.lock.json. Existing managed plugins are retained unless --prune is specified.",
 	Args:  cobra.MaximumNArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
 		path := ""
@@ -239,7 +241,7 @@ func formatVersion(version string) string {
 	return fmt.Sprintf("dms %s", version)
 }
 
-var baseVersionRe = regexp.MustCompile(`^([\d.]+)`)
+var baseVersionRe = lazyregexp.New(`^([\d.]+)`)
 
 // Installed UI trees, for builds without an embedded UI.
 var shellVersionPaths = []string{
@@ -267,7 +269,7 @@ func getBaseVersion() string {
 }
 
 func parseBaseVersion(raw string) string {
-	matches := baseVersionRe.FindStringSubmatch(strings.TrimPrefix(strings.TrimSpace(raw), "v"))
+	matches := baseVersionRe().FindStringSubmatch(strings.TrimPrefix(strings.TrimSpace(raw), "v"))
 	if matches == nil {
 		return ""
 	}
@@ -392,7 +394,7 @@ func listInstalledPlugins() error {
 	for _, id := range installedNames {
 		if plugin, ok := pluginMap[id]; ok {
 			hasUpdateStr := ""
-			if hasUpdates, _, err := manager.HasUpdates(id, plugin); err == nil && hasUpdates {
+			if hasUpdates, _, err := manager.HasUpdates(id, allPlugins); err == nil && hasUpdates {
 				hasUpdateStr = " (update available)"
 			}
 			fmt.Printf("  %s%s\n", plugin.Name, hasUpdateStr)
@@ -543,27 +545,8 @@ func uninstallPluginCLI(idOrName string) error {
 	}
 
 	pluginList, _ := registry.List()
-	plugin := plugins.FindByIDOrName(idOrName, pluginList)
-
-	if plugin != nil {
-		installed, err := manager.IsInstalled(*plugin)
-		if err != nil {
-			return fmt.Errorf("failed to check install status: %w", err)
-		}
-		if !installed {
-			return fmt.Errorf("plugin not installed: %s", plugin.Name)
-		}
-
-		fmt.Printf("Uninstalling plugin: %s (ID: %s)\n", plugin.Name, plugin.ID)
-		if err := manager.Uninstall(*plugin); err != nil {
-			return fmt.Errorf("failed to uninstall plugin: %w", err)
-		}
-		fmt.Printf("Plugin uninstalled successfully: %s\n", plugin.Name)
-		return nil
-	}
-
 	fmt.Printf("Uninstalling plugin: %s\n", idOrName)
-	if err := manager.UninstallByIDOrName(idOrName); err != nil {
+	if err := manager.UninstallByIDOrName(idOrName, pluginList); err != nil {
 		return err
 	}
 	fmt.Printf("Plugin uninstalled successfully: %s\n", idOrName)
@@ -582,27 +565,8 @@ func updatePluginCLI(idOrName string) error {
 	}
 
 	pluginList, _ := registry.List()
-	plugin := plugins.FindByIDOrName(idOrName, pluginList)
-
-	if plugin != nil {
-		installed, err := manager.IsInstalled(*plugin)
-		if err != nil {
-			return fmt.Errorf("failed to check install status: %w", err)
-		}
-		if !installed {
-			return fmt.Errorf("plugin not installed: %s", plugin.Name)
-		}
-
-		fmt.Printf("Updating plugin: %s (ID: %s)\n", plugin.Name, plugin.ID)
-		if err := manager.Update(*plugin); err != nil {
-			return fmt.Errorf("failed to update plugin: %w", err)
-		}
-		fmt.Printf("Plugin updated successfully: %s\n", plugin.Name)
-		return nil
-	}
-
 	fmt.Printf("Updating plugin: %s\n", idOrName)
-	if err := manager.UpdateByIDOrName(idOrName); err != nil {
+	if err := manager.UpdateByIDOrName(idOrName, pluginList); err != nil {
 		return err
 	}
 	fmt.Printf("Plugin updated successfully: %s\n", idOrName)
@@ -629,29 +593,17 @@ func updateAllPluginsCLI() error {
 
 	var errs []error
 	for _, pluginID := range installed {
-		plugin := plugins.FindByIDOrName(pluginID, pluginList)
-		if plugin != nil {
-			fmt.Printf("Updating plugin: %s (ID: %s)\n", plugin.Name, plugin.ID)
-			if err := manager.Update(*plugin); err != nil {
-				if strings.Contains(err.Error(), "cannot update system plugin") {
-					fmt.Printf("Skipping system plugin: %s\n", plugin.Name)
-				} else {
-					errs = append(errs, fmt.Errorf("failed to update %s: %w", plugin.Name, err))
-				}
-			} else {
-				fmt.Printf("Plugin updated successfully: %s\n", plugin.Name)
-			}
-		} else {
-			fmt.Printf("Updating plugin: %s\n", pluginID)
-			if err := manager.UpdateByIDOrName(pluginID); err != nil {
-				if strings.Contains(err.Error(), "cannot update system plugin") {
-					fmt.Printf("Skipping system plugin: %s\n", pluginID)
-				} else {
-					errs = append(errs, fmt.Errorf("failed to update %s: %w", pluginID, err))
-				}
-			} else {
-				fmt.Printf("Plugin updated successfully: %s\n", pluginID)
-			}
+		fmt.Printf("Updating plugin: %s\n", pluginID)
+		err := manager.UpdateByIDOrName(pluginID, pluginList)
+		switch {
+		case err == nil:
+			fmt.Printf("Plugin updated successfully: %s\n", pluginID)
+		case strings.Contains(err.Error(), "cannot update system plugin"):
+			fmt.Printf("Skipping system plugin: %s\n", pluginID)
+		case errors.Is(err, plugins.ErrNotManaged):
+			fmt.Printf("Skipping plugin not installed by dms: %s\n", pluginID)
+		default:
+			errs = append(errs, fmt.Errorf("failed to update %s: %w", pluginID, err))
 		}
 	}
 
@@ -677,32 +629,7 @@ func checkPluginCLI(idOrName string) error {
 	}
 
 	pluginList, _ := registry.List()
-	plugin := plugins.FindByIDOrName(idOrName, pluginList)
-
-	if plugin != nil {
-		installed, err := manager.IsInstalled(*plugin)
-		if err != nil {
-			return fmt.Errorf("failed to check install status: %w", err)
-		}
-		if !installed {
-			return fmt.Errorf("plugin not installed: %s", plugin.Name)
-		}
-
-		hasUpdates, _, err := manager.HasUpdates(plugin.ID, *plugin)
-		if err != nil {
-			return fmt.Errorf("failed to check updates: %w", err)
-		}
-
-		if hasUpdates {
-			fmt.Printf("Update available for plugin: %s (ID: %s)\n", plugin.Name, plugin.ID)
-		} else {
-			fmt.Printf("Plugin is up to date: %s\n", plugin.Name)
-		}
-		return nil
-	}
-
-	dummyPlugin := plugins.Plugin{ID: idOrName}
-	hasUpdates, _, err := manager.HasUpdates(idOrName, dummyPlugin)
+	hasUpdates, _, err := manager.HasUpdates(idOrName, pluginList)
 	if err != nil {
 		return fmt.Errorf("failed to check updates: %w", err)
 	}
@@ -735,21 +662,8 @@ func checkAllPluginsCLI() error {
 
 	var count int
 	for _, pluginID := range installed {
-		plugin := plugins.FindByIDOrName(pluginID, pluginList)
-		var hasUpdates bool
-		var name string
-
-		if plugin != nil {
-			name = plugin.Name
-			hasUpdates, _, _ = manager.HasUpdates(pluginID, *plugin)
-		} else {
-			name = pluginID
-			dummyPlugin := plugins.Plugin{ID: pluginID}
-			hasUpdates, _, _ = manager.HasUpdates(pluginID, dummyPlugin)
-		}
-
-		if hasUpdates {
-			fmt.Printf("Update available for plugin: %s (ID: %s)\n", name, pluginID)
+		if hasUpdates, _, _ := manager.HasUpdates(pluginID, pluginList); hasUpdates {
+			fmt.Printf("Update available for plugin: %s\n", pluginID)
 			count++
 		}
 	}
@@ -771,6 +685,7 @@ func getCommonCommands() []*cobra.Command {
 		debugSrvCmd,
 		sysmonHelperCmd,
 		firewallHelperCmd,
+		browserPolicyCmd,
 		pluginsCmd,
 		registryCmd,
 		profileCmd,

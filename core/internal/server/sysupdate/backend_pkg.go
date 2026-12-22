@@ -4,9 +4,10 @@ import (
 	"context"
 	"errors"
 	"os/exec"
-	"regexp"
 	"runtime"
 	"strings"
+
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 )
 
 func init() {
@@ -31,7 +32,7 @@ func (pkgBackend) IsAvailable(_ context.Context) bool {
 //	nano: 8.6 -> 8.7 [FreeBSD]
 //
 // Keep the parser deliberately tolerant of repository names and whitespace.
-var pkgUpgradeLine = regexp.MustCompile(`^\s*([^:\s][^:]*):\s+(\S+)\s+->\s+(\S+)(?:\s+\[[^]]+\])?\s*$`)
+var pkgUpgradeLine = lazyregexp.New(`^\s*([^:\s][^:]*):\s+(\S+)\s+->\s+(\S+)(?:\s+\[[^]]+\])?\s*$`)
 
 func (pkgBackend) CheckUpdates(ctx context.Context) ([]Package, error) {
 	out, err := Capture(ctx, []string{"pkg", "upgrade", "-n", "-q"})
@@ -48,7 +49,7 @@ func parsePkgUpgradeDryRun(text string) []Package {
 	var pkgs []Package
 	seen := make(map[string]bool)
 	for _, raw := range strings.Split(text, "\n") {
-		m := pkgUpgradeLine.FindStringSubmatch(raw)
+		m := pkgUpgradeLine().FindStringSubmatch(raw)
 		if m == nil {
 			continue
 		}
@@ -84,7 +85,7 @@ func (pkgBackend) Upgrade(ctx context.Context, opts UpgradeOptions, onLine func(
 	}
 	argv := []string{"pkg", "upgrade", "-y"}
 	for _, p := range opts.Targets {
-		if p.Backend != "pkg" || ignored[p.Name] || !safePkgName.MatchString(p.Name) {
+		if p.Backend != "pkg" || ignored[p.Name] || !safePkgName().MatchString(p.Name) {
 			continue
 		}
 		argv = append(argv, p.Name)

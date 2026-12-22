@@ -158,17 +158,19 @@ Item {
         targetWindow: root.surface
         applyToWindow: false
         surfaceColor: Theme.withAlpha(root.surfaceColor, osdContainer.popupSurfaceAlpha)
-        blurX: root.frameX + root.shadowBuffer - (root.surface?.bandX ?? 0)
-        blurY: root.frameY + root.shadowBuffer - (root.surface?.bandY ?? 0)
-        blurWidth: root.presented ? root.alignedWidth : 0
-        blurHeight: root.presented ? root.alignedHeight : 0
-        blurRadius: root.surfaceRadius
+        readonly property real visibleScale: Math.min(1, osdContainer.scale) * osdContainer.opacity
+        blurX: root.frameX + root.shadowBuffer + root.alignedWidth * (1 - visibleScale) * 0.5 - (root.surface?.bandX ?? 0)
+        blurY: root.frameY + root.shadowBuffer + root.alignedHeight * (1 - visibleScale) * 0.5 - (root.surface?.bandY ?? 0)
+        blurWidth: root.presented ? root.alignedWidth * visibleScale : 0
+        blurHeight: root.presented ? root.alignedHeight * visibleScale : 0
+        blurRadius: root.surfaceRadius * visibleScale
     }
 
     readonly property real dpr: CompositorService.getScreenScale(screen)
     readonly property real screenWidth: screen?.width ?? 0
     readonly property real screenHeight: screen?.height ?? 0
     readonly property real shadowBuffer: Theme.elevationRenderPadding(Theme.elevationLevel2, Theme.elevationLightDirection, Theme.spacingXS, Theme.spacingS, Theme.spacingL)
+    readonly property bool shadowEnabled: Theme.elevationEnabled && SettingsData.popoutElevationEnabled && Quickshell.env("DMS_DISABLE_LAYER") !== "true" && Quickshell.env("DMS_DISABLE_LAYER") !== "1"
     readonly property real alignedWidth: Theme.px(osdWidth, dpr)
     readonly property real alignedHeight: Theme.px(osdHeight, dpr)
 
@@ -221,11 +223,18 @@ Item {
     }
 
     function dockOffsetForEdge(side) {
-        return SettingsData.dockReservationForEdge(screen, side);
+        return SettingsData.dockConfiguredReservationForEdge(screen, side);
+    }
+
+    function frameOffsetForEdge(side) {
+        return CompositorService.frameWindowVisibleForScreen(screen) ? SettingsData.frameEdgeInsetForSide(screen, side) : 0;
     }
 
     function edgeInset(side) {
-        return Theme.spacingM + Math.max(barEdgeOffsets[side], dockOffsetForEdge(side));
+        const dockOffset = dockOffsetForEdge(side);
+        const dockShadowClearance = shadowEnabled ? Math.max(0, shadowBuffer - Theme.spacingM) : 0;
+        const dockAndFrameOffset = dockOffset + frameOffsetForEdge(side);
+        return Theme.spacingM + Math.max(barEdgeOffsets[side], dockAndFrameOffset + (dockAndFrameOffset > 0 ? dockShadowClearance : 0));
     }
 
     function placeAlong(align, extent, size, startSide, endSide) {
@@ -351,7 +360,7 @@ Item {
                 fallbackOffset: Theme.spacingXS
                 targetRadius: root.surfaceRadius
                 targetColor: Theme.withAlpha(root.surfaceColor, osdContainer.popupSurfaceAlpha)
-                shadowEnabled: Theme.elevationEnabled && SettingsData.popoutElevationEnabled && Quickshell.env("DMS_DISABLE_LAYER") !== "true" && Quickshell.env("DMS_DISABLE_LAYER") !== "1"
+                shadowEnabled: root.shadowEnabled
             }
 
             Rectangle {

@@ -34,7 +34,13 @@ Item {
             _publishConnectedChromeState(false);
     }
     readonly property Item maskItem: dragPassthrough ? null : ((shouldBeVisible && backgroundInteractive) ? backgroundDismissalMask : contentMaskRect)
-    readonly property int surfaceKeyboardFocus: dragPassthrough ? WlrKeyboardFocus.None : KeyboardFocus.keyboardFocus(shouldBeVisible && (_keyboardReady || !connected), customKeyboardFocus)
+    KeyboardFocusState {
+        id: keyboardFocusState
+        active: !root.dragPassthrough && root.shouldBeVisible && (root._keyboardReady || !root.connected)
+        customFocus: root.customKeyboardFocus
+        windowItem: root.surface?.contentItem ?? null
+    }
+    readonly property int surfaceKeyboardFocus: keyboardFocusState.focus
     readonly property var blurRegion: dragPassthrough ? null : (chromeLoader.item?.blur?.effectiveRegion ?? null)
     // The frame blurs what it owns from below; this window's own blur does not show above the frame.
     readonly property bool frameBlursSide: frameOwnsConnectedChrome && !joinsBar
@@ -120,7 +126,7 @@ Item {
         if (root.joinsNormalBar)
             return Theme.barThickness(storedBarConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, dpr) + joinedBarSpacing;
         if (root.joinsBar)
-            return SettingsData.islandStripThickness(storedBarConfig);
+            return SettingsData.islandStripThickness(storedBarConfig, ShellLayout.islandNotchHeight(screen, dpr, storedBarConfig));
         if (root.usesConnectedSurfaceChrome)
             return Math.max(0, storedBarThickness);
         return Theme.barThickness(storedBarConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, dpr) + storedBarSpacing;
@@ -596,7 +602,7 @@ Item {
             showSurfaceAction.schedule();
 
         animationsEnabled = true;
-        if (!connected && !frameGate.ready && !(surface?.idleSupported ?? false)) {
+        if (!connected && !frameGate.ready) {
             _presentPending = true;
             return;
         }
@@ -1551,7 +1557,10 @@ Item {
                 }
                 enabled: root.animationsEnabled && !(root.connected && root._fluidMotionActive)
                 reducedMotion: root.animationDuration <= 0
-                positionEpsilon: root._standardMotion ? 0.001 : Math.max(0.001, 0.25 / root.dpr / contentContainer.morphTravelPx)
+                positionEpsilon: {
+                    const span = root.dpr * contentContainer.morphTravelPx;
+                    return span > 0 && span < Infinity ? Math.max(0.001, 0.25 / span) : 0.001;
+                }
                 velocityEpsilon: positionEpsilon * damping / Math.max(0.001, 2 * mass)
                 stiffness: root._geometrySpringParams.stiffness
                 damping: root._geometrySpringParams.damping

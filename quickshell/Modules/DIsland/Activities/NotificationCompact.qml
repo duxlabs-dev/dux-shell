@@ -44,6 +44,8 @@ Item {
     Row {
         visible: !root.isVertical
         anchors.centerIn: parent
+        // measuredWidth keeps spacingXS of slack after left-aligned text; split it so the ink centres.
+        anchors.horizontalCenterOffset: summaryLabel.effectiveHorizontalAlignment === Text.AlignLeft && root.measuredWidth <= parent.width ? Theme.spacingXS / 2 : 0
         width: Math.min(parent.width, root.measuredWidth) - Theme.spacingS * 2
         height: parent.height
         spacing: Theme.spacingS

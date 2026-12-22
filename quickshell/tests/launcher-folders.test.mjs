@@ -42,13 +42,6 @@ test("dissolveFolder removes only that folder", () => {
     assert.equal(folders.dissolveFolder(before, "nope"), before);
 });
 
-test("createFolder stores a non-negative integer slot, defaulting to 0", () => {
-    assert.equal(folders.createFolder([], "A", ["x"], 7).folders[0].slot, 7);
-    assert.equal(folders.createFolder([], "A", ["x"]).folders[0].slot, 0);
-    assert.equal(folders.createFolder([], "A", ["x"], -3).folders[0].slot, 0);
-    assert.equal(folders.createFolder([], "A", ["x"], 2.9).folders[0].slot, 2);
-});
-
 test("setFolderSlot moves a folder and keeps identity when unchanged or unknown", () => {
     const before = seed().map((f, i) => Object.assign(f, { slot: i }));
     const moved = folders.setFolderSlot(before, "b", 5);

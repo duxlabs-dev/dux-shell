@@ -690,6 +690,8 @@ Item {
                     color: !appData ? "transparent" : (dotFocused ? Theme.primary : Theme.surfaceTextSecondary)
 
                     Behavior on width {
+                        enabled: root.dockApps?.surfaceContext?.live ?? true
+
                         NumberAnimation {
                             duration: Theme.expressiveDurations.expressiveDefaultSpatial
                             easing.type: Easing.BezierSpline
@@ -697,6 +699,8 @@ Item {
                         }
                     }
                     Behavior on color {
+                        enabled: root.dockApps?.surfaceContext?.live ?? true
+
                         ColorAnimation {
                             duration: Theme.expressiveDurations.expressiveFastEffects
                             easing.type: Easing.BezierSpline
@@ -753,6 +757,8 @@ Item {
                     color: !appData ? "transparent" : (dotFocused ? Theme.primary : Theme.surfaceTextSecondary)
 
                     Behavior on height {
+                        enabled: root.dockApps?.surfaceContext?.live ?? true
+
                         NumberAnimation {
                             duration: Theme.expressiveDurations.expressiveDefaultSpatial
                             easing.type: Easing.BezierSpline
@@ -760,6 +766,8 @@ Item {
                         }
                     }
                     Behavior on color {
+                        enabled: root.dockApps?.surfaceContext?.live ?? true
+
                         ColorAnimation {
                             duration: Theme.expressiveDurations.expressiveFastEffects
                             easing.type: Easing.BezierSpline

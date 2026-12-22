@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"regexp"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/deps"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/privesc"
 )
 
@@ -66,7 +66,7 @@ func (a *AerynOSDistribution) DetectDependenciesWithTerminal(ctx context.Context
 		a.detectSpecificTerminal(terminal),
 		a.detectGit(),
 		compositor,
-		a.detectDuxQtBase(),
+		a.detectDuxQtRuntime(),
 		a.detectPackage("xdg-desktop-portal-gtk", "Desktop integration portal for GTK", has("xdg-desktop-portal-gtk")),
 		a.detectPackage("accountsservice", "D-Bus interface for user account query and manipulation", has("accountsservice")),
 	}
@@ -109,7 +109,7 @@ func (a *AerynOSDistribution) detectDMS(installed map[string]string) deps.Depend
 	return dep
 }
 
-var ansiEscape = regexp.MustCompile(`\x1b\[[0-9;]*m`)
+var ansiEscape = lazyregexp.New(`\x1b\[[0-9;]*m`)
 
 // mossPackages maps each package moss lists to its version. moss exits non-zero on an empty list.
 func mossPackages(ctx context.Context, filter string) map[string]string {
@@ -125,7 +125,7 @@ func mossPackages(ctx context.Context, filter string) map[string]string {
 // Lines read "<name>   <version>-<release> - <summary>".
 func parseMossList(out string) map[string]string {
 	installed := make(map[string]string)
-	for line := range strings.Lines(ansiEscape.ReplaceAllString(out, "")) {
+	for line := range strings.Lines(ansiEscape().ReplaceAllString(out, "")) {
 		fields := strings.Fields(line)
 		if len(fields) < 2 {
 			continue
@@ -151,7 +151,7 @@ func (a *AerynOSDistribution) GetPackageMappingWithVariants(wm deps.WindowManage
 		"xdg-desktop-portal-gtk": system("xdg-desktop-portal-gtk"),
 		"accountsservice":        system("accountsservice"),
 		"dms (Dux Shell)":        system("dux-shell"),
-		"dux-qt-base":            system("dux-qt-base"),
+		"dux-qt-runtime":         system("dux-qt-runtime"),
 		"matugen":                system("matugen"),
 		"dux-search":             system("dux-search"),
 		"dux-calendar":           system("dux-calendar"),
@@ -238,11 +238,11 @@ func (a *AerynOSDistribution) runMoss(ctx context.Context, sudoPassword string, 
 	return nil
 }
 
-// dux-qt-base reaches the default unstable stream later than volatile, and moss fails the whole add on one
+// dux-qt-runtime reaches the default unstable stream later than volatile, and moss fails the whole add on one
 // unknown name. dux-shell depends on the runtime it needs, so skipping it here is safe.
 func withoutUnpublished(pkgs []string, available map[string]string) (keep, skipped []string) {
 	for _, pkg := range pkgs {
-		if _, ok := available[pkg]; pkg == "dux-qt-base" && !ok {
+		if _, ok := available[pkg]; pkg == "dux-qt-runtime" && !ok {
 			skipped = append(skipped, pkg)
 			continue
 		}

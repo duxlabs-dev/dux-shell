@@ -34,9 +34,17 @@ function oneOf(values) {
     return v => values.indexOf(v) >= 0 ? v : undefined;
 }
 
+// An unknown value loads as the first, the default, instead of keeping whatever was loaded before
+function oneOfOrFirst(values) {
+    return v => values.indexOf(v) >= 0 ? v : values[0];
+}
+
 var BATTERY_COLORS = ["primary", "theme", "lowcharging", "level"];
 var BATTERY_POPOUT_STYLES = ["line", "ring", "card"];
 var BATTERY_POPOUT_POWER_STYLES = ["circle", "segments"];
+var SETTINGS_WINDOW_LAYOUTS = ["integrated", "handle", "hidden"];
+var SETTINGS_WINDOW_SIDEBAR_TONES = ["one", "two"];
+var DARK_SURFACE_STYLES = ["standard", "black"];
 
 var LOCAL_SPEC = {
     dockConfigs: {
@@ -69,6 +77,10 @@ var LOCAL_SPEC = {
         def: "2021",
         onChange: "regenSystemThemes"
     },
+    matugenSurfaceTint: {
+        def: "default",
+        onChange: "regenSystemThemes"
+    },
     runUserMatugenTemplates: {
         def: true,
         onChange: "regenSystemThemes"
@@ -82,13 +94,26 @@ var LOCAL_SPEC = {
     },
     popupTransparency: {
         def: 1.0,
-        coerce: Util.percentToUnit
+        coerce: Util.percentToUnit,
+        onChange: "regenFollowingTerminals"
     },
     floatingWindowSyncGlobal: {
         def: true
     },
     floatingWindowTitleBars: {
         def: true
+    },
+    settingsWindowLayout: {
+        def: SETTINGS_WINDOW_LAYOUTS[0],
+        coerce: oneOfOrFirst(SETTINGS_WINDOW_LAYOUTS)
+    },
+    settingsWindowSidebarTone: {
+        def: SETTINGS_WINDOW_SIDEBAR_TONES[0],
+        coerce: oneOfOrFirst(SETTINGS_WINDOW_SIDEBAR_TONES)
+    },
+    darkSurfaceStyle: {
+        def: DARK_SURFACE_STYLES[0],
+        coerce: oneOfOrFirst(DARK_SURFACE_STYLES)
     },
     floatingWindowTransparency: {
         def: 1.0,
@@ -403,6 +428,18 @@ var LOCAL_SPEC = {
         def: -1,
         onChange: "updateCompositorLayout"
     },
+    umbrielLayoutGapsOverride: {
+        def: -1,
+        onChange: "updateCompositorLayout"
+    },
+    umbrielLayoutRadiusOverride: {
+        def: -1,
+        onChange: "updateCompositorLayout"
+    },
+    umbrielLayoutBorderSize: {
+        def: -1,
+        onChange: "updateCompositorLayout"
+    },
     focusFollowsMouse: {
         def: -1,
         onChange: "updateCompositorInput"
@@ -509,6 +546,10 @@ var LOCAL_SPEC = {
     },
     touchpadTapToClick: {
         def: true,
+        onChange: "updateCompositorInput"
+    },
+    touchscreenMapToOutput: {
+        def: "",
         onChange: "updateCompositorInput"
     },
     keyboardLayouts: {
@@ -648,15 +689,6 @@ var LOCAL_SPEC = {
     sectionDividerOpacity: {
         def: 0.1,
         coerce: Util.percentToUnit
-    },
-    focusRingEnabled: {
-        def: true
-    },
-    focusRingWidth: {
-        def: 1.5
-    },
-    focusRingColor: {
-        def: "primary"
     },
     blurredWallpaperLayer: {
         def: false
@@ -947,7 +979,7 @@ var LOCAL_SPEC = {
     appLauncherIconColumns: {
         def: 5
     },
-    closeNiriOverviewOnWindowFocus: {
+    closeOverviewOnWindowFocus: {
         def: true
     },
     rememberLastQuery: {
@@ -969,10 +1001,19 @@ var LOCAL_SPEC = {
     appDrawerSectionViewModes: {
         def: {}
     },
+    launcherSectionSettings: {
+        def: {}
+    },
     niriOverviewOverlayEnabled: {
         def: true
     },
     niriOverviewLauncherStyle: {
+        def: "full"
+    },
+    umbrielOverviewOverlayEnabled: {
+        def: false
+    },
+    umbrielOverviewLauncherStyle: {
         def: "full"
     },
     dankLauncherV2Size: {
@@ -1233,6 +1274,11 @@ var LOCAL_SPEC = {
             },
             mango: {
                 cursorHideTimeout: 0
+            },
+            umbriel: {
+                hideTimeoutMs: 0,
+                hideWhenTyping: false,
+                hideOnTouch: true
             }
         },
         onChange: "updateCompositorCursor"
@@ -1422,6 +1468,14 @@ var LOCAL_SPEC = {
         def: false,
         onChange: "regenSystemThemes"
     },
+    terminalOpacityEnabled: {
+        def: false,
+        onChange: "regenSystemThemes"
+    },
+    terminalOpacityOverride: {
+        def: false,
+        onChange: "regenSystemThemes"
+    },
     terminalOpacity: {
         def: 100,
         onChange: "regenSystemThemes"
@@ -1484,8 +1538,22 @@ var LOCAL_SPEC = {
     matugenTemplateVencord: {
         def: true
     },
+    matugenTemplateEquicord: {
+        def: true
+    },
+    matugenTemplateBetterDiscord: {
+        def: true
+    },
     matugenTemplateEquibop: {
         def: true
+    },
+    matugenChromiumPolicy: {
+        def: false,
+        onChange: "regenSystemThemes"
+    },
+    matugenBrowserProfiles: {
+        def: false,
+        onChange: "regenSystemThemes"
     },
     matugenTemplateGhostty: {
         def: true
@@ -2034,7 +2102,7 @@ var LOCAL_SPEC = {
         def: 16
     },
     frameRounding: {
-        def: 23
+        def: -1
     },
     frameScreenPreferences: {
         def: ["all"]

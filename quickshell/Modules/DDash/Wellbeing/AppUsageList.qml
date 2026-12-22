@@ -5,7 +5,7 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.DDash
-import qs.Modules.ControlCenter.Widgets
+import qs.Widgets
 import "Wellbeing.js" as Wellbeing
 
 DCard {
@@ -73,7 +73,7 @@ DCard {
             Accessible.name: WellbeingService.appName(appId)
             onClicked: root.limitRequested(appId)
 
-            CcAppIcon {
+            AppIcon {
                 id: icon
                 anchors.left: parent.left
                 anchors.leftMargin: Theme.spacingM

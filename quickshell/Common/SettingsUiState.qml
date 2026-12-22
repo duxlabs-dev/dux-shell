@@ -10,7 +10,14 @@ Singleton {
 
     property string selectedBarId: "default"
     property string selectedWallpaperScreen: ""
+    readonly property string wallpaperScreenName: {
+        const screens = Quickshell.screens;
+        if (screens.some(screen => screen.name === selectedWallpaperScreen))
+            return selectedWallpaperScreen;
+        return screens[0]?.name ?? "";
+    }
     property string selectedWallpaperFolder: ""
+    property bool wallpaperEditLight: SessionData.isLightMode
     readonly property string selectedWallpaperFolderTitle: WallpaperLibraryService.folderName(selectedWallpaperFolder)
     // Which dock the Dock hub pages are editing.
     property string dockHubSelection: ""

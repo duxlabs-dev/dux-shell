@@ -16,7 +16,6 @@ func setupRealEnv(t *testing.T) (opts Options, iconsDir, stateDir string) {
 	home := filepath.Join(root, "home")
 	dataHome := filepath.Join(root, "data")
 	cacheHome := filepath.Join(root, "cache")
-	binDir := filepath.Join(root, "bin")
 	stateDir = filepath.Join(root, "state")
 	iconsDir = filepath.Join(dataHome, "icons")
 	sysData := filepath.Join(root, "sys")
@@ -26,7 +25,6 @@ func setupRealEnv(t *testing.T) (opts Options, iconsDir, stateDir string) {
 		filepath.Join(dataHome, "applications"),
 		filepath.Join(dataHome, "icons/hicolor/scalable/apps"),
 		cacheHome,
-		binDir,
 		stateDir,
 		iconsDir,
 		sysData,
@@ -46,7 +44,6 @@ func setupRealEnv(t *testing.T) (opts Options, iconsDir, stateDir string) {
 	t.Setenv("XDG_DATA_HOME", dataHome)
 	t.Setenv("XDG_CACHE_HOME", cacheHome)
 	t.Setenv("XDG_DATA_DIRS", sysData)
-	t.Setenv("PATH", binDir)
 
 	opts = NewOptions()
 	opts.StateDir = stateDir
@@ -63,14 +60,6 @@ func setupRealEnv(t *testing.T) (opts Options, iconsDir, stateDir string) {
 
 func TestRealSelfBuiltEngineEndToEnd(t *testing.T) {
 	opts, _, _ := setupRealEnv(t)
-
-	// Modular PATH gate: missing dux-icons executable disables Dux Icons.
-	missingProbe := ProbeTheme(opts)
-	assert.Equal(t, CodeNoGenerator, missingProbe.Code)
-
-	// Creating the executable on PATH activates the linked in-process engine.
-	binDir := filepath.Join(filepath.Dir(opts.StateDir), "bin")
-	require.NoError(t, os.WriteFile(filepath.Join(binDir, SelfBuilt), []byte("#!/bin/sh\nexit 0\n"), 0o755))
 
 	readyProbe := ProbeTheme(opts)
 	assert.Equal(t, CodeSelfColored, readyProbe.Code)

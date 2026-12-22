@@ -8,10 +8,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"syscall"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
@@ -23,7 +23,7 @@ func init() {
 	RegisterSystemBackend(func() Backend { return &pacmanBackend{} })
 }
 
-var archUpdateLine = regexp.MustCompile(`^(\S+)\s+(\S+)\s+->\s+(\S+)`)
+var archUpdateLine = lazyregexp.New(`^(\S+)\s+(\S+)\s+->\s+(\S+)`)
 
 type pacmanBackend struct{}
 
@@ -296,7 +296,7 @@ func parseArchUpdates(text, backendID string, repo RepoKind) []Package {
 		if strings.HasSuffix(line, "[ignored]") {
 			continue
 		}
-		m := archUpdateLine.FindStringSubmatch(line)
+		m := archUpdateLine().FindStringSubmatch(line)
 		if m == nil {
 			continue
 		}
