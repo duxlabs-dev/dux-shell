@@ -5,7 +5,6 @@ import qs.Common
 import qs.Modules.DIsland
 import qs.Services
 import qs.Widgets
-import "../../Common/NotchGeometry.js" as NotchGeometry
 
 Item {
     id: barWindow
@@ -40,7 +39,8 @@ Item {
     readonly property bool islandFree: isIsland && SettingsData.islandFreePlacement(barConfig)
     readonly property bool islandOverlay: isIsland && (islandHost?.floating ?? SettingsData.islandSetting(barConfig, "islandFloating")) && !islandFree
     readonly property var islandHost: islandLoader.item
-    readonly property real islandStripThickness: isIsland ? SettingsData.islandStripThickness(barConfig) : 0
+    readonly property real islandNotchHeight: isIsland ? ShellLayout.islandNotchHeight(screen, _dpr, barConfig) : 0
+    readonly property real islandStripThickness: isIsland ? SettingsData.islandStripThickness(barConfig, islandNotchHeight) : 0
     readonly property string islandSatellitePosition: isIsland ? SettingsData.islandSetting(barConfig, "islandSatellitePosition") : "edges"
     readonly property bool islandSatellitesEnabled: !isIsland || SettingsData.islandSetting(barConfig, "islandSatellitesEnabled")
     readonly property bool islandSatellitesHugIsland: isIsland && islandSatellitePosition === "island"
@@ -61,7 +61,7 @@ Item {
     readonly property real islandFlareClearance: ((islandHost?.notch ?? false) ? islandHost.surface.joinRadius * 2.5 : 0) + islandSatelliteSweep
     // Satellites centre on the idle pill face, not the strip; backed ones reach its far edge instead.
     readonly property bool islandSatellitesTrackPill: isIsland && !!islandHost && !islandFree
-    readonly property real islandPillFace: islandSatellitesTrackPill ? islandHost.islandController.compactFaceThickness : 0
+    readonly property real islandPillFace: islandSatellitesTrackPill ? islandHost.islandController.compactCross : 0
     readonly property real islandSatelliteDepth: islandSatellitesTrackPill ? Theme.px(Math.min(islandStripThickness, islandHost.outerGap + islandPillFace), _dpr) : islandStripThickness
     readonly property real islandSatelliteCrossCenter: !islandSatellitesTrackPill || islandSatelliteBackground ? islandSatelliteDepth / 2 : islandHost.outerGap + islandPillFace / 2
     readonly property real islandSatelliteCrossShift: Theme.px(islandSatelliteCrossCenter - islandStripThickness / 2, _dpr) * (axis.isFar ? -1 : 1)
@@ -624,7 +624,7 @@ Item {
             if (FrameTransitionState.effectiveFrameEnabled && barWindow.usesFrameBarChrome)
                 return;
 
-            const widgets = barWindow._blurWidgetItems.filter(w => w && w.visible && w.width > 0 && w.height > 0);
+            const widgets = barWindow.contentRevealed ? barWindow._blurWidgetItems.filter(w => w && w.visible && w.width > 0 && w.height > 0) : [];
             const hasBar = barHasTransparency;
             if (!hasBar && widgets.length === 0 && !islandTranslucent && !satelliteTranslucent)
                 return;
@@ -1046,7 +1046,7 @@ Item {
 
     readonly property real surfaceExclusiveZone: {
         if (isIsland)
-            return (islandFree || (islandHost?.floating ?? SettingsData.islandSetting(barConfig, "islandFloating"))) ? 0 : SettingsData.islandReserveThickness(barConfig);
+            return (islandFree || (islandHost?.floating ?? SettingsData.islandSetting(barConfig, "islandFloating"))) ? 0 : SettingsData.islandReserveThickness(barConfig, islandNotchHeight);
         if (!(barConfig?.visible ?? true) || ((barConfig?.autoHide ?? false) && !barWindow.reserveExclusiveWhenAutoHidden))
             return -1;
         const zone = barWindow.effectiveBarThickness + effectiveSpacing + (usesFrameBarChrome ? 0 : (barConfig?.bottomGap ?? 0));
@@ -1054,7 +1054,7 @@ Item {
         return floor > 0 && zone >= 0 ? Math.max(zone, floor) : zone;
     }
 
-    readonly property var screenNotch: !isVertical && !isIsland && barPos === SettingsData.Position.Top && (barConfig?.avoidNotch ?? true) ? NotchGeometry.cutout(DMSService.deviceCompatible, screen?.width ?? 0, screen?.height ?? 0, _dpr) : null
+    readonly property var screenNotch: !isVertical && !isIsland && barPos === SettingsData.Position.Top && (barConfig?.avoidNotch ?? true) ? DMSService.notchCutout(screen, _dpr) : null
     // A bar stacked below the first row already clears the notch.
     readonly property var topNotch: screenNotch && (layoutInstance?.rowOffset ?? 0) < screenNotch.height ? screenNotch : null
     // A fitted bar's center section is pinned to the start of its free length.
@@ -1111,6 +1111,14 @@ Item {
     readonly property var _leftSection: topBarContent ? (barWindow.isVertical ? topBarContent.vLeftSection : topBarContent.hLeftSection) : null
     readonly property var _centerSection: topBarContent ? (barWindow.isVertical ? topBarContent.vCenterSection : topBarContent.hCenterSection) : null
     readonly property var _rightSection: topBarContent ? (barWindow.isVertical ? topBarContent.vRightSection : topBarContent.hRightSection) : null
+    readonly property bool sectionsPopulated: !!_leftSection?.populated && !!_centerSection?.populated && !!_rightSection?.populated
+    property bool contentRevealed: false
+    onSectionsPopulatedChanged: {
+        if (sectionsPopulated)
+            contentRevealed = true;
+    }
+    onContentRevealedChanged: _blurRebuildTimer.restart()
+
     readonly property real _revealProgress: topBarSlide.x + topBarSlide.y
 
     function containsGlobalPoint(gx, gy, padding) {
@@ -1561,6 +1569,7 @@ Item {
                         centerWidgetsModel: barWindow.isIsland ? null : barWindow.centerWidgetsModel
                         rightWidgetsModel: barWindow.rightWidgetsModel
                         visible: barWindow.islandSatellitesEnabled
+                        opacity: barWindow.contentRevealed ? 1 : 0
                         leadingSectionOffset: barWindow.islandLeadingOffset
                         trailingSectionOffset: barWindow.islandTrailingOffset
                         sectionCrossOffset: barWindow.islandSatelliteCrossShift

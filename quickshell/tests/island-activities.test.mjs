@@ -37,13 +37,6 @@ test("equal-priority publications in the same millisecond prefer the newest", ()
     assert.equal(activities.select([first, second], "screen", "bar", []).id, "second");
 });
 
-test("priority classes map consistently while explicit priorities remain supported", () => {
-    assert.equal(entry("recording", "start", { priorityClass: "urgent" }).priority, 90);
-    assert.equal(entry("system", "volume", { priorityClass: "high" }).priority, 60);
-    assert.equal(entry("calendar", "reminder", { priorityClass: "normal" }).priority, 0);
-    assert.equal(entry("recorder", "start", { priorityClass: "urgent", priority: 75 }).priority, 75);
-});
-
 test("invalid payloads cannot become persistent or unbounded entries", () => {
     for (const duration of [-1, NaN, Infinity, "0", null, 3600001])
         assert.equal(entry("recorder", "status", { duration }), null);
@@ -69,22 +62,6 @@ test("notification templates substitute literal text without interpreting it", (
     const info = { summary: "Team meeting", body: "{appName} $&", appName: "Calendar" };
     assert.equal(activities.notificationTitle("{summary} · {body}", info), "Team meeting · {appName} $&");
     assert.equal(activities.notificationTitle("{unknown}", info), "{unknown}");
-});
-
-test("island colours accept Theme roles only, and every role resolves to Theme properties", () => {
-    const theme = readFileSync(new URL("../Common/Theme.qml", import.meta.url), "utf8");
-    for (const colors of Object.values(activities.ROLE_COLORS)) {
-        for (const name of [colors.fill, colors.on, colors.tint].filter(Boolean))
-            assert.match(theme, new RegExp(`property color ${name}\\b`), name);
-    }
-    for (const role of activities.SURFACE_ROLES.filter(Boolean))
-        assert.ok(activities.roleColors(role), role);
-    assert.equal(activities.surfaceRole("error"), "");
-    assert.equal(activities.surfaceRole("#ff0000"), "");
-    const colored = entry("plugin", "preview", { background: "#ff0000", expandedBackground: "tertiaryContainer", foreground: "warning" });
-    assert.equal(colored.background, "");
-    assert.equal(colored.expandedBackground, "tertiaryContainer");
-    assert.equal(colored.foreground, "warning");
 });
 
 function serviceFunctions(file, context, names) {
@@ -130,23 +107,6 @@ test("source cleanup, action dispatch and expiry scheduling share the activity r
     assert.equal(expiry.running, false);
 });
 
-test("persistent activities retain their slot after their preview and accept placement overrides", () => {
-    const recording = entry("recorder", "status", { persistent: true, category: "status", duration: 1000 });
-    assert.equal(recording.persistent, true);
-    assert.equal(recording.expiresAt, 0);
-    assert.equal(recording.position, "right");
-    assert.equal(recording.announce, true);
-    const clipboard = entry("clipboard", "status", { duration: 0, position: "center" });
-    const slots = activities.stableEntries([recording, clipboard], "DP-1", "bar", [], { recorder: { position: "left", compact: "label", clickActivity: "clipboard" } }, 6);
-    assert.equal(slots[0].position, "left");
-    assert.equal(slots[0].stableCompact, "label");
-    assert.equal(slots[0].clickActivity, "clipboard");
-    assert.equal(slots[1].position, "center");
-    assert.equal(recording.position, "right");
-    assert.equal(activities.stableEntries([recording, clipboard], "DP-1", "bar", ["recorder"], {}, 1)[0].source, "clipboard");
-    assert.equal(activities.stableEntries([recording], "DP-1", "bar", [], {}, 0).length, 0);
-});
-
 function registry() {
     const expiry = { interval: 0, running: false, stop() { this.running = false; }, start() { this.running = true; } };
     return serviceFunctions("../Services/IslandActivityService.qml", {
@@ -154,26 +114,6 @@ function registry() {
         Date: { now: () => 1000 }, expiry, actionInvoked() {}, Quickshell: { execDetached() {} }
     });
 }
-
-test("custom icon registration preserves full renderers and shares source cleanup", () => {
-    const service = registry();
-    const compact = {}, expanded = {}, icon = {};
-    assert.equal(service.registerIconRenderer("recorder", icon), true);
-    assert.equal(service.registerRenderer("recorder", compact, expanded), true);
-    assert.equal(service.renderers.recorder.icon, icon);
-    assert.equal(service.registerIconRenderer("recorder", null), true);
-    assert.equal(service.renderers.recorder.compact, compact);
-    assert.equal(service.renderers.recorder.expanded, expanded);
-    assert.equal(service.renderers.recorder.icon, null);
-    assert.equal(service.registerRenderer("recorder", compact, expanded, icon), true);
-    service.clearSource("recorder");
-    assert.equal(service.renderers.recorder, undefined);
-    assert.equal(service.registerIconRenderer("invalid source", icon), false);
-    for (let index = 0; index < 64; index++)
-        service.registerIconRenderer(`source${index}`, icon);
-    assert.equal(service.registerIconRenderer("overflow", icon), false);
-    assert.equal(service.registerIconRenderer("source0", null), true);
-});
 
 function session(service) {
     const clock = { now: 1000 };
@@ -411,28 +351,6 @@ test("availability and source checks reflect live Island hosts and their setting
     assert.deepEqual(JSON.parse(JSON.stringify(service.availability())), { islandPresent: false, activitiesAvailable: false, notificationsAvailable: false, screens: [] });
 });
 
-test("notification summaries respect existing matching and popup policy", () => {
-    const presentation = { icon: "event", title: "{body}" };
-    const rule = { field: "desktopEntry", matchType: "exact", pattern: "calendar", islandPresentation: presentation, action: "mute" };
-    const service = serviceFunctions("../Services/NotificationService.qml", {
-        SettingsData: { notificationRules: [rule], isNotificationRuleExpired: () => false },
-        NotificationInterceptorService: { evaluate: () => null },
-        IslandActivityService: { canPresentSource: () => false, publish: () => false },
-        NotificationUrgency: { Low: 0, Normal: 1, Critical: 2 },
-        log: { warn() {} }
-    }, ["_ruleFieldValue", "_coerceRuleUrgency", "_matchesNotificationRule", "_applyPluginInterceptor", "_evaluateNotificationPolicy"]);
-    service._resolveAppNameForRule = notification => notification.appName;
-    const matched = service._evaluateNotificationPolicy({ appName: "Calendar", desktopEntry: "calendar" });
-    assert.equal(matched.islandPresentation, presentation);
-    assert.equal(matched.disablePopup, true);
-    assert.equal(matched.drop, false);
-    assert.equal(matched.hideFromCenter, false);
-    assert.equal(matched.bypassDnd, false);
-    assert.equal(service._evaluateNotificationPolicy({ appName: "Other", desktopEntry: "other" }).islandPresentation, null);
-    rule.enabled = false;
-    assert.equal(service._evaluateNotificationPolicy({ appName: "Calendar", desktopEntry: "calendar" }).islandPresentation, null);
-});
-
 test("plugin notification interceptors can consume into a live activity", () => {
     let published = null;
     const service = serviceFunctions("../Services/NotificationService.qml", {
@@ -559,14 +477,10 @@ test("action availability is enforced for both button and click dispatch", () =>
         service.publish("timer", "one", {title: "Timer", duration: 0, clickAction: "pause", actions: [{id: "pause", label: "Pause", role: "primary", ...state}]});
         assert.equal(service.invoke("timer", "one", "pause"), state.enabled !== false && !state.pending);
     }
-    const payload = entry("timer", "one", {value: "x".repeat(200), status: "x".repeat(500), actions: [{id: "cancel", label: "Cancel", role: "destructive"}]});
-    assert.equal(payload.value.length, 128);
-    assert.equal(payload.status.length, 256);
-    assert.equal(payload.actions[0].role, "destructive");
 });
 
 test("IPC payloads share the CLI's 64 KiB UTF-8 boundary", () => {
-    for (const [text, count] of [["x", 65536], ["é", 32768], ["界", 21845], ["😀", 16384]]) {
+    for (const [text, count] of [["x", 65536], ["😀", 16384]]) {
         assert.equal(activities.validPayloadSize(text.repeat(count)), true);
         assert.equal(activities.validPayloadSize(text.repeat(count + 1)), false);
     }

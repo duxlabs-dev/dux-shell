@@ -7,6 +7,8 @@ import { loadScript } from "./qml-script.mjs";
 const source = readFileSync(new URL("../Common/SettingsData.qml", import.meta.url), "utf8");
 const portalSource = readFileSync(new URL("../Services/PortalService.qml", import.meta.url), "utf8");
 const serviceSource = readFileSync(new URL("../Services/IconThemeService.qml", import.meta.url), "utf8");
+const traySource = readFileSync(new URL("../Common/TrayMenuManager.qml", import.meta.url), "utf8");
+const iconUrl = loadScript(new URL("../DCommon/Common/IconUrl.js", import.meta.url));
 const iconFolders = loadScript(new URL("../Common/IconFolders.js", import.meta.url));
 
 function slice(text, methods, context) {
@@ -206,4 +208,21 @@ test("a push that releases a managed theme takes the pushed theme without spawni
     context.push("breeze-dark");
     assert.equal(spawned.length, 0);
     assert.equal(context.systemProbedTheme, "breeze-dark");
+});
+
+test("a tray icon asks for its surface's color only as a plain theme icon, on a runtime that draws it", () => {
+    const context = vm.createContext({ IconUrl: iconUrl, Quickshell: { iconThemeRevision: 2 }, _iconColorSupported: true });
+    slice(traySource, ["coloredIcon"], context);
+    const text = { a: 1, toString: () => "#e6e9ef" };
+    const faded = { a: 0.38, toString: () => "#61e6e9ef" };
+    const clear = { a: 0, toString: () => "#00000000" };
+
+    assert.equal(context.coloredIcon("image://icon/application-exit", text), "image://icon/application-exit?color=e6e9ef&rev=2");
+    assert.equal(context.coloredIcon("image://icon/a?fallback=b", faded), "image://icon/a?fallback=b&color=e6e9ef&rev=2");
+    assert.equal(context.coloredIcon("image://icon/application-exit", clear), "image://icon/application-exit?rev=2");
+    for (const url of ["", "file:///opt/a.svg", "image://icon//opt/a.svg", "image://icon/a?path=/opt", "image://icon/a?fallback=b&rev=1", "image://icon/a?fallback=/opt/b.svg", "image://icon/a#b", "image://service.sni/1/0"])
+        assert.equal(context.coloredIcon(url, text), url);
+
+    context._iconColorSupported = false;
+    assert.equal(context.coloredIcon("image://icon/application-exit", text), "image://icon/application-exit");
 });

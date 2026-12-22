@@ -187,17 +187,25 @@ PanelWindow {
         left: root.slideFromLeft ? root.frameInsetEdge : 0
         right: root.slideFromLeft ? 0 : root.frameInsetEdge
     }
-    WlrLayershell.keyboardFocus: isVisible && !ModalManager.currentModalsByScreen[_slideoutScreenName] ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    // mango never focuses an on-demand layer when it maps.
+    WlrLayershell.keyboardFocus: !isVisible || ModalManager.currentModalsByScreen[_slideoutScreenName] ? WlrKeyboardFocus.None : CompositorService.isMango ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
 
     readonly property real dpr: CompositorService.getScreenScale(root.screen)
     readonly property real alignedWidth: Theme.px(expandable && expandedWidth ? expandedWidthValue : slideoutWidth, dpr)
     onAlignedWidthChanged: widthSpring.retarget(alignedWidth)
     readonly property real alignedHeight: Theme.px(modelData ? modelData.height : 800, dpr)
     readonly property real alignedEdgeGap: frameOwnsConnectedChrome ? 0 : Theme.px(edgeGap, dpr)
+    readonly property real frameDockInset: frameOwnsConnectedChrome ? Math.max(0, Math.round(Theme.px(SettingsData.dockReservationForEdge(modelData, slideEdge), dpr))) : 0
+    readonly property real slideHideDistance: slideContainer.width + alignedEdgeGap + frameDockInset
     readonly property real slideoutSlideSnapX: Theme.snap(slideContainer.slideOffset, dpr)
 
+    onSlideHideDistanceChanged: {
+        if (!isVisible && !slideSpring.running)
+            slideSpring.snapTo(slideFromLeft ? -slideHideDistance : slideHideDistance);
+    }
+
     onIsVisibleChanged: {
-        slideSpring.retarget(isVisible ? 0 : (slideFromLeft ? -slideContainer.width : slideContainer.width));
+        slideSpring.retarget(isVisible ? 0 : (slideFromLeft ? -slideHideDistance : slideHideDistance));
         if (isVisible || slideSpring.running)
             return;
         mappedVisible = false;
@@ -230,9 +238,9 @@ PanelWindow {
             velocityEpsilon: 0.05
             stiffness: slideContainer.slideSpringParams.stiffness
             damping: slideContainer.slideSpringParams.damping
-            value: root.slideFromLeft ? -root.alignedWidth : root.alignedWidth
+            value: root.slideFromLeft ? -root.slideHideDistance : root.slideHideDistance
 
-            Component.onCompleted: snapTo(root.slideFromLeft ? -root.alignedWidth : root.alignedWidth)
+            Component.onCompleted: snapTo(root.slideFromLeft ? -root.slideHideDistance : root.slideHideDistance)
 
             onRunningChanged: {
                 if (running)

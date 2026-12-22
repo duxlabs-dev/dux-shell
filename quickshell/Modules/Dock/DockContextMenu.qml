@@ -1,8 +1,7 @@
 import QtQuick
-import Quickshell.Widgets
 import qs.Common
 import qs.Services
-import qs.Widgets
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import "../../Common/settings/DockPins.js" as DockPins
 import "../../Common/settings/AppFolders.js" as AppFolders
@@ -83,190 +82,91 @@ DockContextMenuBase {
             return (root.appData.allWindows || []).map(w => w.toplevel).filter(t => t != null);
         }
 
-        Rectangle {
-            implicitWidth: Theme.spacingS + windowTitle.implicitWidth + Theme.spacingXS + (minimizeButton.visible ? minimizeButton.width + 2 : 0) + closeButton.width + Theme.spacingXS
+        Item {
+            id: windowRow
+
+            required property var modelData
+            readonly property string title: modelData?.title || I18n.tr("(Unnamed)", "dock menu fallback for a window without a title")
+
             width: parent.width
-            height: 28
-            radius: Theme.cornerRadius
-            color: windowArea.containsMouse ? BlurService.hoverColor(Theme.widgetBaseHoverColor) : Theme.withAlpha(BlurService.hoverColor(Theme.widgetBaseHoverColor), 0)
+            height: windowEntry.height
+            LayoutMirroring.enabled: I18n.isRtl
+            LayoutMirroring.childrenInherit: true
+
+            DMenuItem {
+                id: windowEntry
+                implicitWidth: Math.ceil(DCommon.Style.spacingM + windowTitle.implicitWidth + DCommon.Style.spacingS + windowControls.implicitWidth + DCommon.Style.spacingXS)
+                Accessible.name: windowRow.title
+                onClicked: {
+                    CompositorService.activateToplevel(windowRow.modelData);
+                    root.close();
+                }
+            }
 
             StyledText {
                 id: windowTitle
                 anchors.left: parent.left
-                anchors.leftMargin: Theme.spacingS
-                anchors.right: minimizeButton.visible ? minimizeButton.left : closeButton.left
-                anchors.rightMargin: Theme.spacingXS
+                anchors.leftMargin: DCommon.Style.spacingM
+                anchors.right: windowControls.left
+                anchors.rightMargin: DCommon.Style.spacingS
                 anchors.verticalCenter: parent.verticalCenter
-                text: (modelData && modelData.title) ? modelData.title : I18n.tr("(Unnamed)", "dock menu fallback for a window without a title")
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.surfaceText
-                font.weight: Theme.fontWeight
+                text: windowRow.title
+                color: windowEntry.contentColor
+                font.pixelSize: DCommon.Style.fontSizeMedium
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 wrapMode: Text.NoWrap
             }
 
-            Rectangle {
-                id: minimizeButton
-                Accessible.role: Accessible.Button
-                Accessible.name: modelData.minimized ? I18n.tr("Restore", "verb, action restoring a minimized window") : I18n.tr("Minimize", "verb, action minimizing a window")
-                visible: CompositorService.canMinimize(modelData)
-                anchors.right: closeButton.left
-                anchors.rightMargin: 2
-                anchors.verticalCenter: parent.verticalCenter
-                width: 20
-                height: 20
-                radius: Theme.cornerRadiusS
-                color: minimizeMouseArea.containsMouse ? BlurService.hoverColor(Theme.widgetBaseHoverColor) : "transparent"
-
-                DIcon {
-                    anchors.centerIn: parent
-                    name: modelData.minimized ? "expand_content" : "minimize"
-                    size: 12
-                    color: Theme.surfaceText
-                }
-
-                MouseArea {
-                    id: minimizeMouseArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (modelData.minimized) {
-                            CompositorService.activateToplevel(modelData);
-                        } else {
-                            modelData.minimized = true;
-                        }
-                        root.close();
-                    }
-                }
-            }
-
-            Rectangle {
-                id: closeButton
-                Accessible.role: Accessible.Button
-                Accessible.name: I18n.tr("Close Window")
+            Row {
+                id: windowControls
                 anchors.right: parent.right
-                anchors.rightMargin: Theme.spacingXS
+                anchors.rightMargin: DCommon.Style.spacingXS
                 anchors.verticalCenter: parent.verticalCenter
-                width: 20
-                height: 20
-                radius: Theme.cornerRadiusS
-                color: closeMouseArea.containsMouse ? Theme.errorPressed : Theme.withAlpha(Theme.errorPressed, 0)
 
-                DIcon {
-                    anchors.centerIn: parent
-                    name: "close"
-                    size: 12
-                    color: closeMouseArea.containsMouse ? Theme.error : Theme.surfaceText
-                }
-
-                MouseArea {
-                    id: closeMouseArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                DActionButton {
+                    visible: CompositorService.canMinimize(windowRow.modelData)
+                    iconName: windowRow.modelData.minimized ? "expand_content" : "minimize"
+                    iconSize: DCommon.Style.iconSizeSmall
+                    Accessible.name: windowRow.modelData.minimized ? I18n.tr("Restore", "verb, action restoring a minimized window") : I18n.tr("Minimize", "verb, action minimizing a window")
                     onClicked: {
-                        if (modelData && modelData.close) {
-                            modelData.close();
-                        }
+                        if (windowRow.modelData.minimized)
+                            CompositorService.activateToplevel(windowRow.modelData);
+                        else
+                            windowRow.modelData.minimized = true;
                         root.close();
                     }
                 }
-            }
 
-            DRipple {
-                id: windowRipple
-                rippleColor: Theme.surfaceText
-                cornerRadius: Theme.cornerRadius
-            }
-
-            MouseArea {
-                id: windowArea
-                anchors.fill: parent
-                anchors.rightMargin: minimizeButton.visible ? 46 : 24
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onPressed: mouse => windowRipple.trigger(mouse.x, mouse.y)
-                onClicked: {
-                    CompositorService.activateToplevel(modelData);
-                    root.close();
+                DActionButton {
+                    iconName: "close"
+                    iconSize: DCommon.Style.iconSizeSmall
+                    stateColor: DCommon.Style.error
+                    Accessible.name: I18n.tr("Close Window")
+                    onClicked: {
+                        windowRow.modelData?.close?.();
+                        root.close();
+                    }
                 }
             }
         }
     }
 
-    DDivider {
-        visible: {
-            if (!root.appData)
-                return false;
-            if (root.appData.type !== "grouped")
-                return false;
-            return root.appData.windowCount > 0;
-        }
-        color: Theme.outlineHeavy
+    DMenuDivider {
+        visible: root.appData?.type === "grouped" && root.appData.windowCount > 0
     }
 
     Repeater {
-        model: root.desktopEntry && root.desktopEntry.actions ? root.desktopEntry.actions : []
+        model: root.desktopEntry?.actions ?? []
 
-        Rectangle {
-            implicitWidth: Theme.spacingS * 2 + (actionIcon.visible ? actionIcon.width + Theme.spacingXS : 0) + actionLabel.implicitWidth
-            width: parent.width
-            height: 28
-            radius: Theme.cornerRadius
-            color: actionArea.containsMouse ? BlurService.hoverColor(Theme.widgetBaseHoverColor) : Theme.withAlpha(BlurService.hoverColor(Theme.widgetBaseHoverColor), 0)
+        DMenuItem {
+            required property var modelData
 
-            Item {
-                id: actionIcon
-                anchors.left: parent.left
-                anchors.leftMargin: Theme.spacingS
-                anchors.verticalCenter: parent.verticalCenter
-                width: 16
-                height: 16
-                visible: modelData.icon && modelData.icon !== ""
-
-                IconImage {
-                    anchors.fill: parent
-                    source: modelData.icon ? Paths.resolveIconPath(modelData.icon) : ""
-                    smooth: true
-                    asynchronous: true
-                    visible: status === Image.Ready
-                }
-            }
-
-            StyledText {
-                id: actionLabel
-                anchors.left: actionIcon.visible ? actionIcon.right : parent.left
-                anchors.leftMargin: actionIcon.visible ? Theme.spacingXS : Theme.spacingS
-                anchors.right: parent.right
-                anchors.rightMargin: Theme.spacingS
-                anchors.verticalCenter: parent.verticalCenter
-                text: modelData.name || ""
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.surfaceText
-                font.weight: Theme.fontWeight
-                elide: Text.ElideRight
-                wrapMode: Text.NoWrap
-            }
-
-            DRipple {
-                id: actionRipple
-                rippleColor: Theme.surfaceText
-                cornerRadius: Theme.cornerRadius
-            }
-
-            MouseArea {
-                id: actionArea
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onPressed: mouse => actionRipple.trigger(mouse.x, mouse.y)
-                onClicked: {
-                    if (modelData) {
-                        SessionService.launchDesktopAction(root.desktopEntry, modelData);
-                    }
-                    root.close();
-                }
+            appIcon: modelData.icon || ""
+            text: modelData.name || ""
+            onClicked: {
+                SessionService.launchDesktopAction(root.desktopEntry, modelData);
+                root.close();
             }
         }
     }
@@ -281,23 +181,20 @@ DockContextMenuBase {
             required property int index
 
             width: parent.width
-            spacing: 1
 
-            DDivider {
+            DMenuDivider {
                 visible: jumpGroup.index > 0
-                color: Theme.outlineHeavy
             }
 
             Repeater {
                 model: jumpGroup.modelData
 
-                DockTrashMenuItem {
+                DMenuItem {
                     required property var modelData
 
-                    width: parent.width
                     text: modelData.text
                     iconName: modelData.icon
-                    onTriggered: {
+                    onClicked: {
                         PopoutService.openSettingsWithTab(modelData.id);
                         root.close();
                     }
@@ -306,95 +203,47 @@ DockContextMenuBase {
         }
     }
 
-    DDivider {
+    DMenuDivider {
         visible: root.settingsJumpGroups.length > 0 && !root.hidePin
-        color: Theme.outlineHeavy
     }
 
-    DDivider {
+    DMenuDivider {
         visible: {
-            if (!root.desktopEntry?.actions || root.desktopEntry.actions.length === 0) {
+            if (!root.desktopEntry?.actions || root.desktopEntry.actions.length === 0)
                 return false;
-            }
             return !root.hidePin || (!root.isDmsWindow && root.desktopEntry && SessionService.nvidiaCommand);
         }
-        color: Theme.outlineHeavy
     }
 
-    Rectangle {
+    DMenuItem {
         visible: !root.hidePin
-        implicitWidth: Theme.spacingS * 2 + pinIcon.width + Theme.spacingXS + pinLabel.implicitWidth
-        width: parent.width
-        height: 28
-        radius: Theme.cornerRadius
-        color: pinArea.containsMouse ? BlurService.hoverColor(Theme.widgetBaseHoverColor) : Theme.withAlpha(BlurService.hoverColor(Theme.widgetBaseHoverColor), 0)
-
-        DIcon {
-            id: pinIcon
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.spacingS
-            anchors.verticalCenter: parent.verticalCenter
-            name: root.appPinned ? "keep_off" : "push_pin"
-            size: 14
-            color: Theme.surfaceText
-            opacity: 0.7
-        }
-
-        StyledText {
-            id: pinLabel
-            anchors.left: pinIcon.right
-            anchors.leftMargin: Theme.spacingXS
-            anchors.right: parent.right
-            anchors.rightMargin: Theme.spacingS
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.appPinned ? I18n.tr("Unpin from Dock") : I18n.tr("Pin to Dock")
-            font.pixelSize: Theme.fontSizeSmall
-            color: Theme.surfaceText
-            font.weight: Theme.fontWeight
-            elide: Text.ElideRight
-            wrapMode: Text.NoWrap
-        }
-
-        DRipple {
-            id: pinRipple
-            rippleColor: Theme.surfaceText
-            cornerRadius: Theme.cornerRadius
-        }
-
-        MouseArea {
-            id: pinArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onPressed: mouse => pinRipple.trigger(mouse.x, mouse.y)
-            onClicked: {
-                if (!root.appData)
-                    return;
-
-                if (root.appPinned) {
-                    root.dockApps.removePinnedApp(root.appData.appId);
-                } else {
-                    root.dockApps.addPinnedApp(root.appData.appId);
-                }
-                root.close();
-            }
+        iconName: root.appPinned ? "keep_off" : "push_pin"
+        text: root.appPinned ? I18n.tr("Unpin from Dock") : I18n.tr("Pin to Dock")
+        onClicked: {
+            if (!root.appData)
+                return;
+            if (root.appPinned)
+                root.dockApps.removePinnedApp(root.appData.appId);
+            else
+                root.dockApps.addPinnedApp(root.appData.appId);
+            root.close();
         }
     }
 
     Repeater {
         model: root.folderActions
 
-        DockTrashMenuItem {
+        DMenuItem {
             id: folderActionItem
             required property var modelData
 
-            width: parent.width
+            x: modelData.indent ?? 0
+            width: parent.width - x
             visible: !modelData.hidden
             text: modelData.text
             iconName: modelData.icon
-            trailingIcon: modelData.trailingIcon ?? ""
-            indent: modelData.indent ?? 0
-            onTriggered: {
+            trailingIconName: modelData.trailingIcon ?? ""
+            onClicked: {
                 if (folderActionItem.modelData.keepOpen) {
                     folderActionItem.modelData.action();
                     return;
@@ -416,7 +265,7 @@ DockContextMenuBase {
         }
     }
 
-    DDivider {
+    DMenuDivider {
         visible: {
             const hasNvidia = !root.isDmsWindow && root.desktopEntry && SessionService.nvidiaCommand;
             const hasWindow = root.appData && (root.appData.type === "window" || (root.appData.type === "grouped" && root.appData.windowCount > 0));
@@ -424,127 +273,38 @@ DockContextMenuBase {
             const hasContentAbove = hasPinOption || hasNvidia;
             return hasContentAbove && hasWindow;
         }
-        color: Theme.outlineHeavy
     }
 
-    Rectangle {
+    DMenuItem {
         visible: !root.isDmsWindow && root.desktopEntry && SessionService.nvidiaCommand
-        implicitWidth: Theme.spacingS * 2 + nvidiaIcon.width + Theme.spacingXS + nvidiaLabel.implicitWidth
-        width: parent.width
-        height: 28
-        radius: Theme.cornerRadius
-        color: nvidiaArea.containsMouse ? BlurService.hoverColor(Theme.widgetBaseHoverColor) : Theme.withAlpha(BlurService.hoverColor(Theme.widgetBaseHoverColor), 0)
-
-        DIcon {
-            id: nvidiaIcon
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.spacingS
-            anchors.verticalCenter: parent.verticalCenter
-            name: "memory"
-            size: 14
-            color: Theme.surfaceText
-            opacity: 0.7
-        }
-
-        StyledText {
-            id: nvidiaLabel
-            anchors.left: nvidiaIcon.right
-            anchors.leftMargin: Theme.spacingXS
-            anchors.right: parent.right
-            anchors.rightMargin: Theme.spacingS
-            anchors.verticalCenter: parent.verticalCenter
-            text: I18n.tr("Launch on dGPU")
-            font.pixelSize: Theme.fontSizeSmall
-            color: Theme.surfaceText
-            font.weight: Theme.fontWeight
-            elide: Text.ElideRight
-            wrapMode: Text.NoWrap
-        }
-
-        DRipple {
-            id: nvidiaRipple
-            rippleColor: Theme.surfaceText
-            cornerRadius: Theme.cornerRadius
-        }
-
-        MouseArea {
-            id: nvidiaArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onPressed: mouse => nvidiaRipple.trigger(mouse.x, mouse.y)
-            onClicked: {
-                if (root.desktopEntry) {
-                    SessionService.launchDesktopEntry(root.desktopEntry, true);
-                }
-                root.close();
-            }
+        iconName: "memory"
+        text: I18n.tr("Launch on dGPU")
+        onClicked: {
+            if (root.desktopEntry)
+                SessionService.launchDesktopEntry(root.desktopEntry, true);
+            root.close();
         }
     }
 
-    Rectangle {
+    DMenuItem {
         visible: root.appData && (root.appData.type === "window" || (root.appData.type === "grouped" && root.appData.windowCount > 0))
-        implicitWidth: Theme.spacingS * 2 + closeIcon.width + Theme.spacingXS + closeLabel.implicitWidth
-        width: parent.width
-        height: 28
-        radius: Theme.cornerRadius
-        color: closeArea.containsMouse ? Theme.errorHover : Theme.withAlpha(Theme.errorHover, 0)
-
-        DIcon {
-            id: closeIcon
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.spacingS
-            anchors.verticalCenter: parent.verticalCenter
-            name: "close"
-            size: 14
-            color: closeArea.containsMouse ? Theme.error : Theme.surfaceText
-            opacity: 0.7
-        }
-
-        StyledText {
-            id: closeLabel
-            anchors.left: closeIcon.right
-            anchors.leftMargin: Theme.spacingXS
-            anchors.right: parent.right
-            anchors.rightMargin: Theme.spacingS
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.appData && root.appData.type === "grouped" ? I18n.tr("Close All Windows") : I18n.tr("Close Window")
-            font.pixelSize: Theme.fontSizeSmall
-            color: closeArea.containsMouse ? Theme.error : Theme.surfaceText
-            font.weight: Theme.fontWeight
-            elide: Text.ElideRight
-            wrapMode: Text.NoWrap
-        }
-
-        DRipple {
-            id: closeRipple
-            rippleColor: Theme.error
-            cornerRadius: Theme.cornerRadius
-        }
-
-        MouseArea {
-            id: closeArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onPressed: mouse => closeRipple.trigger(mouse.x, mouse.y)
-            onClicked: {
-                if (root.appData?.type === "window") {
-                    root.appData?.toplevel?.close();
-                } else if (root.appData?.type === "grouped") {
-                    root.appData?.allWindows?.forEach(window => window.toplevel?.close());
-                }
-                root.close();
-            }
+        danger: true
+        iconName: "close"
+        text: root.appData && root.appData.type === "grouped" ? I18n.tr("Close All Windows") : I18n.tr("Close Window")
+        onClicked: {
+            if (root.appData?.type === "window")
+                root.appData?.toplevel?.close();
+            else if (root.appData?.type === "grouped")
+                root.appData?.allWindows?.forEach(window => window.toplevel?.close());
+            root.close();
         }
     }
 
-    DockTrashMenuItem {
+    DMenuItem {
         visible: root.dockApps?.surfaceContext?.kind === "dock" && root.options.showEditWidgetsInContextMenu !== false
-        width: parent.width
-        text: I18n.tr("Edit widgets")
         iconName: "edit"
-        onTriggered: {
+        text: I18n.tr("Edit widgets")
+        onClicked: {
             root.dockApps.surfaceContext.host.editMode = true;
             root.close();
         }

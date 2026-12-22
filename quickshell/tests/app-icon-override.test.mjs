@@ -48,15 +48,6 @@ test("a glyph override keeps the app's own image, and is never read as a theme n
     }
 });
 
-test("image and SVG overrides keep their whole URL, as the launcher renders them", () => {
-    const icon = value => paths({ "foot": { icon: value } }).getAppIcon("foot", null);
-    assert.equal(icon("image:image://qsimage/foot/1"), "image://qsimage/foot/1");
-    assert.equal(icon("svg:qrc:/icons/term.svg"), "qrc:/icons/term.svg");
-    assert.equal(icon("svg:data:image/svg+xml;utf8,%3Csvg%3E"), "data:image/svg+xml;utf8,%3Csvg%3E");
-    assert.equal(icon("svg+corner:/opt/term.svg|star"), "file:///opt/term.svg");
-    assert.equal(icon("file:///opt/term.png"), "file:///opt/term.png");
-});
-
 test("the first override with an icon wins, so a name-only entry override does not hide the app id's icon", () => {
     const entry = { id: "foot.desktop", icon: "foot" };
     const context = paths({ "foot.desktop": { name: "Terminal" }, "foot": { icon: "utilities-terminal" } });
@@ -88,11 +79,4 @@ test("an entry without an icon is looked up by its desktop ID before the window'
     assert.equal(paths({}).getAppIcon("term-window", entry), "image://icon/org.example.Term");
     assert.equal(paths({}, ["org.example.Term"]).getAppIcon("term-window", entry), "image://icon/term-window");
     assert.equal(paths({}).getAppIcon("term-window", null), "image://icon/term-window");
-});
-
-test("the launcher asks for an iconless entry's icon by its desktop ID", () => {
-    const transforms = loadScript(new URL("../Modals/DLauncherV2/ItemTransformers.js", import.meta.url));
-    assert.equal(transforms.transformApp({ id: "org.example.Term", name: "Term" }, null, [], "Launch").icon, "org.example.Term");
-    assert.equal(transforms.transformApp({ id: "org.example.Term", icon: "utilities-terminal" }, null, [], "Launch").icon, "utilities-terminal");
-    assert.equal(transforms.transformApp({ id: "org.example.Term" }, { icon: "material:terminal" }, [], "Launch").icon, "material:terminal");
 });

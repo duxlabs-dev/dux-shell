@@ -134,24 +134,13 @@ done
                             }
                         }
 
-                        Item {
+                        DLinearProgress {
                             width: parent.width
-                            height: Theme.spacingXS
-
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: Theme.fullRadius(width, height)
-                                color: Theme.withAlpha(root.batteryStatusColor, Theme.tonalTintAlpha)
-                            }
-
-                            Rectangle {
-                                anchors.left: parent.left
-                                width: parent.width * Math.max(0, Math.min(1, BatteryService.displayBatteryLevel / 100))
-                                height: parent.height
-                                radius: Theme.fullRadius(width, height)
-                                color: root.batteryStatusColor
-                                visible: BatteryService.batteryAvailable
-                            }
+                            thickness: Theme.spacingXS
+                            value: BatteryService.batteryAvailable ? BatteryService.displayBatteryLevel / 100 : 0
+                            color: root.batteryStatusColor
+                            trackColor: Theme.withAlpha(root.batteryStatusColor, Theme.tonalTintAlpha)
+                            showStopIndicator: false
                         }
 
                         Row {

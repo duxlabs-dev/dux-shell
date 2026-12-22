@@ -1022,7 +1022,7 @@ func appendTerminalConfig(opts *Options, cfgFile *os.File, tmpDir string, checkC
 }
 
 func terminalOpacityManaged(opts *Options) bool {
-	return opts.TerminalOpacity >= 1 && opts.TerminalOpacity <= 99
+	return opts.TerminalOpacity >= 1 && opts.TerminalOpacity <= 100
 }
 
 func applyTerminalTemplate(name, content string, opts *Options) string {

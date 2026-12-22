@@ -1686,11 +1686,12 @@ Singleton {
         installingPlugins = Object.assign({}, installingPlugins, {
             [pluginId]: true
         });
-        const finish = (success, error) => {
+        const finish = (success, error, external) => {
             const pending = Object.assign({}, installingPlugins);
             delete pending[pluginId];
             installingPlugins = pending;
-            registryInstallFinished(pluginId, success);
+            if (!external)
+                registryInstallFinished(pluginId, success);
             if (onDone) {
                 onDone(success, error);
                 return;
@@ -1701,6 +1702,11 @@ Singleton {
         DMSService.install(pluginId, response => {
             if (response.error) {
                 finish(false, I18n.tr("Install failed: %1", "installation error").arg(response.error));
+                return;
+            }
+            // A plugin installed into another app never shows up in the shell's scan or settings.
+            if (response.result?.external) {
+                finish(true, "", true);
                 return;
             }
             scanPlugins();

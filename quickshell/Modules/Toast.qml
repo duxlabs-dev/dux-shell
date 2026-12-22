@@ -11,15 +11,13 @@ DIdleSurface {
     id: root
 
     WlrLayershell.namespace: "dms:toast"
-    // Maps per show, so it stacks above overlay surfaces mapped since the last one.
-    keepMapped: false
     // Covers the level-3 shadow and the copy tooltips centered on edge buttons.
     readonly property real renderPadding: Theme.elevationRenderPadding(Theme.elevationLevel3, Theme.elevationLightDirection, 6, Theme.spacingS, Theme.spacingL)
     requestedBounds: Qt.rect(surfaceX + shadowBuffer - renderPadding, surfaceY + shadowBuffer - renderPadding, toastWidth + renderPadding * 2, toastHeight + renderPadding * 2)
 
     property var modelData
     property bool shouldBeVisible: false
-    readonly property bool presented: shouldBeVisible && (idleSupported || frameGate.ready)
+    readonly property bool presented: shouldBeVisible && frameGate.ready
     property real frozenWidth: 0
     readonly property string copiedText: I18n.tr("Copied!", "toast feedback after copying text to clipboard")
 

@@ -168,7 +168,7 @@ Rectangle {
 
                 Repeater {
                     id: actionRepeater
-                    model: root.actions
+                    model: root.expanded || root.height > 0 ? root.actions : []
 
                     DButton {
                         id: actionButton

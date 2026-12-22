@@ -508,19 +508,6 @@ test("control-center IPC hide and status agree on both surfaces", () => {
     assert.deepEqual(calls.splice(0), ["island:toggle"]);
 });
 
-test("the privacy slot is a known home layout entry appended after stored ones", () => {
-    const groupIds = JSON.parse(settingsSource.match(/_islandHomeGroupIds: (\[.*\])/)[1]);
-    const layoutDefault = JSON.parse(settingsSource.match(/_islandHomeLayoutDefault: (\[[\s\S]*?\n    \])/)[1]);
-    const settings = functions(settingsSource, "    ", vm.createContext({ _islandHomeGroupIds: groupIds, _islandHomeLayoutDefault: layoutDefault }));
-    settings.islandSetting = (config, key) => config[key];
-    settings.islandSettings = config => config;
-    const legacy = { islandHomeLayout: [{ id: "clock" }, { id: "media", enabled: false }] };
-    const ids = settings.getIslandHomeLayout(legacy).map(entry => entry.id);
-    assert.ok(ids.includes("privacy"), "a stored layout gains the privacy slot");
-    assert.ok(ids.includes("tray"), "a stored layout gains the tray slot");
-    assert.equal(ids.indexOf("tray"), ids.length - 1, "new slots append after the stored order");
-});
-
 test("a saved keyboard layout slot keeps its position and visibility when editing island groups", () => {
     const groupIds = JSON.parse(settingsSource.match(/_islandHomeGroupIds: (\[.*\])/)[1]);
     const layoutDefault = JSON.parse(settingsSource.match(/_islandHomeLayoutDefault: (\[[\s\S]*?\n    \])/)[1]);

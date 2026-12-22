@@ -26,6 +26,14 @@ func XDGConfigHome() string { return paths.XDGConfigHome() }
 
 func ExpandPath(path string) (string, error) { return paths.ExpandPath(path) }
 
+func ResolveParent(path string) string {
+	parent, err := filepath.EvalSymlinks(filepath.Dir(path))
+	if err != nil {
+		return path
+	}
+	return filepath.Join(parent, filepath.Base(path))
+}
+
 // IsSafePathComponent rejects ids that aren't a single path component, so filepath.Join can't
 // resolve (and later RemoveAll) outside the directory they are joined to.
 func IsSafePathComponent(s string) bool {

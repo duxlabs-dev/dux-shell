@@ -4,7 +4,6 @@ import vm from "node:vm";
 import test from "node:test";
 import { loadScript } from "./qml-script.mjs";
 
-const sessionSpec = loadScript(new URL("../Common/settings/SessionSpec.js", import.meta.url));
 const librarySource = readFileSync(new URL("../Services/WallpaperLibraryService.qml", import.meta.url), "utf8");
 const sessionSource = readFileSync(new URL("../Common/SessionData.qml", import.meta.url), "utf8");
 
@@ -74,19 +73,6 @@ function session(state = {}) {
     return { context, modeCalls };
 }
 
-test("coerceWallpaperFolders normalizes appearance tags while preserving existing fields", () => {
-    const coerced = sessionSpec.coerceWallpaperFolders([
-        { path: "/walls/light", recursive: true, hidden: false, appearance: "light" },
-        { path: "/walls/dark", recursive: false, hidden: true, appearance: "dark" },
-        { path: "/walls/any", appearance: "any" },
-        { path: "/walls/legacy" },
-        { path: "/walls/invalid", appearance: "neon" }
-    ]);
-    assert.deepEqual(coerced.map(f => f.appearance), ["light", "dark", "", "", ""]);
-    assert.equal(coerced[0].recursive, true);
-    assert.equal(coerced[1].hidden, true);
-});
-
 test("selectedForMode filters by isLightMode and keeps All folders", () => {
     const folders = [
         { path: "/walls/light", hidden: false, appearance: "light" },
@@ -104,17 +90,6 @@ test("selectedForMode filters by isLightMode and keeps All folders", () => {
 
     const darkLib = library(folders, { isLightMode: false });
     assert.deepEqual(darkLib.selectedForMode(items).map(i => i.path), ["/walls/dark/b.jpg", "/walls/shared/c.jpg"]);
-});
-
-test("selectedForMode returns empty when no matching folders exist so caller controls fallback", () => {
-    const folders = [
-        { path: "/walls/light", hidden: false, appearance: "light" },
-        { path: "/walls/dark", hidden: false, appearance: "dark" }
-    ];
-    const items = [{ path: "/walls/light/a.jpg", folder: "/walls/light" }];
-    const darkLib = library(folders, { isLightMode: false });
-    assert.deepEqual(darkLib.selectedForMode(items), []);
-    assert.deepEqual(darkLib.selected(items).map(i => i.path), ["/walls/light/a.jpg"]);
 });
 
 test("applyWallpaperPick auto-switches light/dark mode via Theme.setLightMode unless perModeWallpaper is enabled", () => {

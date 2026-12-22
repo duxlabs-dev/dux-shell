@@ -1,6 +1,6 @@
-//go:build withqtbase
+//go:build withqtruntime
 
-package qtbaseembed
+package qtruntimeembed
 
 import "embed"
 

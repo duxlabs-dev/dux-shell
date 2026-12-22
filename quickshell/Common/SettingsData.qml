@@ -25,7 +25,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 51
+    readonly property int settingsConfigVersion: 53
     property var _pendingRefreshModesMigration: null
 
     enum Position {
@@ -282,6 +282,9 @@ Singleton {
     property int mangoLayoutGapsOutOverride: Spec.SPEC.mangoLayoutGapsOutOverride.def
     property int mangoLayoutRadiusOverride: Spec.SPEC.mangoLayoutRadiusOverride.def
     property int mangoLayoutBorderSize: Spec.SPEC.mangoLayoutBorderSize.def
+    property int umbrielLayoutGapsOverride: Spec.SPEC.umbrielLayoutGapsOverride.def
+    property int umbrielLayoutRadiusOverride: Spec.SPEC.umbrielLayoutRadiusOverride.def
+    property int umbrielLayoutBorderSize: Spec.SPEC.umbrielLayoutBorderSize.def
     property int focusFollowsMouse: Spec.SPEC.focusFollowsMouse.def
     property bool niriFocusFollowsMouseOutputsOnly: Spec.SPEC.niriFocusFollowsMouseOutputsOnly.def
     property bool niriTabletMapToFocusedWindow: Spec.SPEC.niriTabletMapToFocusedWindow.def
@@ -518,7 +521,7 @@ Singleton {
     property bool sortAppsAlphabetically: Spec.SPEC.sortAppsAlphabetically.def
     property int appLauncherGridColumns: Spec.SPEC.appLauncherGridColumns.def
     property int appLauncherIconColumns: Spec.SPEC.appLauncherIconColumns.def
-    property bool closeNiriOverviewOnWindowFocus: Spec.SPEC.closeNiriOverviewOnWindowFocus.def
+    property bool closeOverviewOnWindowFocus: Spec.SPEC.closeOverviewOnWindowFocus.def
     property bool rememberLastQuery: Spec.SPEC.rememberLastQuery.def
     property bool launcherHistoryEnabled: Spec.SPEC.launcherHistoryEnabled.def
     property string launcherEnterAction: Spec.SPEC.launcherEnterAction.def
@@ -531,6 +534,8 @@ Singleton {
     onLauncherSectionSettingsChanged: saveSettings()
     property bool niriOverviewOverlayEnabled: Spec.SPEC.niriOverviewOverlayEnabled.def
     property string niriOverviewLauncherStyle: Spec.SPEC.niriOverviewLauncherStyle.def
+    property bool umbrielOverviewOverlayEnabled: Spec.SPEC.umbrielOverviewOverlayEnabled.def
+    property string umbrielOverviewLauncherStyle: Spec.SPEC.umbrielOverviewLauncherStyle.def
     property string dankLauncherV2Size: Spec.SPEC.dankLauncherV2Size.def
     property bool dankLauncherV2ShowSourceBadges: Spec.SPEC.dankLauncherV2ShowSourceBadges.def
     property bool dankLauncherV2ShowAppIcons: Spec.SPEC.dankLauncherV2ShowAppIcons.def
@@ -777,6 +782,9 @@ Singleton {
             case "mango":
                 g = mangoLayoutGapsOverride;
                 break;
+            case "umbriel":
+                g = umbrielLayoutGapsOverride;
+                break;
             }
             if (g >= 0)
                 return g;
@@ -849,7 +857,11 @@ Singleton {
 
     property bool syncModeWithPortal: Spec.SPEC.syncModeWithPortal.def
     property bool terminalsAlwaysDark: Spec.SPEC.terminalsAlwaysDark.def
+    property bool terminalOpacityEnabled: Spec.SPEC.terminalOpacityEnabled.def
+    property bool terminalOpacityOverride: Spec.SPEC.terminalOpacityOverride.def
     property int terminalOpacity: Spec.SPEC.terminalOpacity.def
+    readonly property int terminalOpacityMinimum: 10
+    readonly property int terminalOpacityEffective: terminalOpacityOverride ? terminalOpacity : Math.max(terminalOpacityMinimum, Math.round(popupTransparency * 100))
     property string terminalPalette: Spec.SPEC.terminalPalette.def
 
     property string muxType: Spec.SPEC.muxType.def
@@ -1129,11 +1141,11 @@ Singleton {
         return !!(getBarConfig(bc?.id) ?? bc)?.connectedPopouts && barCanConnectPopouts(bc);
     }
 
-    function islandStripThickness(bc) {
-        return LayoutResolver.islandThickness(islandSettings(bc), islandDefaultsFor(bc));
+    function islandStripThickness(bc, notchHeight) {
+        return LayoutResolver.islandThickness(islandSettings(bc), islandDefaultsFor(bc), notchHeight);
     }
-    function islandReserveThickness(bc) {
-        return LayoutResolver.islandReserve(islandSettings(bc), islandDefaultsFor(bc));
+    function islandReserveThickness(bc, notchHeight) {
+        return LayoutResolver.islandReserve(islandSettings(bc), islandDefaultsFor(bc), notchHeight);
     }
     readonly property var _islandHomeGroupIds: ["workspaces", "media", "clock", "weather", "status", "volume", "brightness", "notifications", "privacy", "keyboardLayout", "tray"]
     readonly property var _islandHomeLayoutDefault: [
@@ -1617,6 +1629,11 @@ Singleton {
         if (typeof Theme !== "undefined") {
             Theme.generateSystemThemesFromCurrentTheme();
         }
+    }
+
+    function regenFollowingTerminals() {
+        if (terminalOpacityEnabled && !terminalOpacityOverride)
+            terminalOpacityRegenDebounce.restart();
     }
 
     function updateCompositorLayout() {
@@ -2114,6 +2131,7 @@ Singleton {
             "applyInterfaceStyle": applyInterfaceStyle,
             "applyStoredTheme": applyStoredTheme,
             "regenSystemThemes": regenSystemThemes,
+            "regenFollowingTerminals": regenFollowingTerminals,
             "updateCompositorLayout": updateCompositorLayout,
             "updateCompositorInput": updateCompositorInput,
             "updateBlurStrength": updateBlurStrength,
@@ -2664,7 +2682,7 @@ Singleton {
             updateBarConfigs();
     }
 
-    function detectAvailableIconThemes() {
+    function detectAvailableIconThemes(done) {
         const xdgDataDirs = Quickshell.env("XDG_DATA_DIRS") || "";
         const localData = Paths.strip(StandardPaths.writableLocation(StandardPaths.GenericDataLocation));
         const homeDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.HomeLocation));
@@ -2695,10 +2713,11 @@ Singleton {
             else if (found.systemDefault !== null)
                 systemDefaultIconTheme = found.systemDefault;
             availableIconThemes = found.themes;
+            done?.();
         });
     }
 
-    function detectAvailableCursorThemes() {
+    function detectAvailableCursorThemes(done) {
         const xdgDataDirs = Quickshell.env("XDG_DATA_DIRS") || "";
         const localData = Paths.strip(StandardPaths.writableLocation(StandardPaths.GenericDataLocation));
         const homeDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.HomeLocation));
@@ -2721,6 +2740,7 @@ Singleton {
         `;
 
         Proc.runCommand("detectCursorThemes", ["sh", "-c", script], (output, exitCode) => {
+            const previousDefault = systemDefaultCursorTheme;
             const themes = ["System Default"];
             if (output && output.trim()) {
                 const lines = output.trim().split('\n');
@@ -2735,6 +2755,9 @@ Singleton {
                 }
             }
             availableCursorThemes = themes;
+            if (CompositorService.isUmbriel && cursorSettings?.theme === "System Default" && systemDefaultCursorTheme !== previousDefault)
+                updateCompositorCursor();
+            done?.();
         });
     }
 
@@ -2827,11 +2850,28 @@ Singleton {
         return DockConfig.effectiveThickness(config) + frameInset;
     }
 
+    function dockUsesNotch(screen, config) {
+        return DockConfig.isNotch(config) && !CompositorService.frameWindowVisibleForScreen(screen);
+    }
+
     function dockReservationForEdge(screen, side) {
         const config = dockConfigForScreenEdge(screen, side);
         if (!config?.enabled || config.autoHide || (config.smartAutoHide && CompositorService.supportsSmartDock))
             return 0;
-        return Math.max(0, DockConfig.effectiveThickness(config) + (config.mode === "taskbar" || (!config.useOverlayLayer && CompositorService.usesConnectedFrameChromeForScreen(screen)) ? 0 : config.margin + config.bottomGap));
+        return _dockConfiguredReservation(screen, side, config);
+    }
+
+    function dockConfiguredReservationForEdge(screen, side) {
+        return _dockConfiguredReservation(screen, side, dockConfigForScreenEdge(screen, side));
+    }
+
+    function _dockConfiguredReservation(screen, side, config) {
+        if (!config?.enabled)
+            return 0;
+        const thickness = DockConfig.effectiveThickness(config);
+        if (config.mode === "taskbar" || (!config.useOverlayLayer && CompositorService.usesConnectedFrameChromeForScreen(screen)))
+            return thickness;
+        return Math.max(0, thickness + (dockUsesNotch(screen, config) ? 0 : config.margin) + config.bottomGap);
     }
 
     function _screensCoveredBy(preferences) {
@@ -3412,6 +3452,11 @@ Singleton {
 
     function islandFreePlacement(bc) {
         return isDotBarConfig(bc) || (isIslandBarConfig(bc) && islandSetting(bc, "islandFloating") && islandSetting(bc, "islandPlacement") === "free");
+    }
+
+    // Only a docked island on the top edge can meet a camera notch.
+    function islandMeetsNotch(bc) {
+        return isIslandBarConfig(bc) && !islandFreePlacement(bc) && islandEdge(bc) === "top";
     }
 
     // A hosted island shares its config id with the bar, so last-used cannot tell them apart and would degenerate into always.
@@ -4720,6 +4765,14 @@ Singleton {
 
         interval: 3000
         onTriggered: root._rebuildIcons()
+    }
+
+    // The surface opacity slider emits a change per step while dragging, one theme run per settled value
+    Timer {
+        id: terminalOpacityRegenDebounce
+        interval: Timing.debounceSlow
+        repeat: false
+        onTriggered: root.regenSystemThemes()
     }
 
     // The size slider emits a change per step while dragging, one write of the cursor files per settled value

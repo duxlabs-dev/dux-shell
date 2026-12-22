@@ -103,7 +103,7 @@ func init() {
 		cmd.Flags().Bool("chromium-policy", false, "Set the theme color in Chromium-family browsers through a managed policy (asks for admin rights through pkexec)")
 		cmd.Flags().Bool("browser-profiles", false, "Wire the generated CSS into Zen and Material Fox profiles of Firefox-family browsers")
 		cmd.Flags().Bool("terminals-always-dark", false, "Force terminal themes to dark variant")
-		cmd.Flags().Int("terminal-opacity", 0, "Terminal background opacity percent, 1-99 (0 or 100 leaves the terminal's own setting)")
+		cmd.Flags().Int("terminal-opacity", 0, "Terminal background opacity percent, 1-100 (0 leaves the terminal's own setting)")
 		cmd.Flags().String("terminal-palette", "", "Terminal palette: default, low, medium or high")
 		cmd.Flags().String("skip-templates", "", "Comma-separated list of templates to skip")
 		cmd.Flags().Bool("icon-folders", false, "Recolor the icon theme's folders to the theme colors")

@@ -46,6 +46,7 @@ Item {
                 anchors.fill: parent
                 imagePath: VideoWallpaperService.imageFor(root.path)
                 maxCacheSize: 256
+                cacheOpaque: true
                 animate: false
                 opacity: status !== Image.Ready ? 0 : root.mismatched ? root.mismatchedOpacity : 1
 

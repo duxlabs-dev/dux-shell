@@ -16,8 +16,15 @@ Card {
     property bool showEventDetails: false
     property date selectedDate: systemClock.date
     property var selectedDateEvents: []
+    property var upcomingEvents: []
     readonly property bool hasEvents: selectedDateEvents && selectedDateEvents.length > 0
     readonly property bool canCreate: CalendarService.canCreateEvents
+    readonly property int upcomingScanDays: 7
+    readonly property int upcomingMaxItems: 6
+    readonly property bool wide: width >= DashMetrics.calendarWideWidth
+    readonly property real contentWidth: Math.max(0, width - pad * 2)
+    readonly property real leftPaneWidth: wide ? Math.min(Math.round(contentWidth * 0.55), DashMetrics.preferredColumnWidth * 3 + Theme.spacingM * 2) : contentWidth
+    readonly property real rightPaneWidth: wide ? Math.max(0, contentWidth - leftPaneWidth - Theme.spacingM * 2 - Theme.outlineWidth) : contentWidth
 
     property int eventsRevision: 0
 
@@ -26,7 +33,7 @@ Card {
     signal editorRequested(var eventData, var initialDate)
 
     focusTarget: root
-    blocksTabNavigation: showEventDetails
+    blocksTabNavigation: (!wide && showEventDetails) || taskInput.inputFocused || taskInput.activeFocus || isEditingTask()
     activeFocusOnTab: interactive
 
     entryId: "calendar"
@@ -62,16 +69,52 @@ Card {
     }
 
     function eventColorsFor(date) {
-        if (!CalendarService.calendarAvailable || !CalendarService.hasEventsForDate(date))
-            return [];
         return CalendarService.getEventsForDate(date).map(event => event.color?.length ? event.color : Theme.primary);
     }
 
     function updateSelectedDateEvents() {
-        const events = CalendarService.calendarAvailable ? CalendarService.getEventsForDate(selectedDate) : [];
-        if (JSON.stringify(events) === JSON.stringify(selectedDateEvents))
+        const events = CalendarService.getEventsForDate(selectedDate);
+        if (JSON.stringify(events) !== JSON.stringify(selectedDateEvents))
+            selectedDateEvents = events;
+        updateUpcomingEvents();
+    }
+
+    function formatEventTime(data, includeCalendar = false) {
+        if (!data)
+            return "";
+        const cal = includeCalendar && data.calendar?.length ? " · " + data.calendar : "";
+        if (data.allDay)
+            return I18n.tr("All day", "calendar task with no specific time") + cal;
+        if (!data.start || !data.end)
+            return "";
+        const timeFormat = SettingsData.use24HourClock ? "HH:mm" : "h:mm AP";
+        const startTime = Qt.formatTime(data.start, timeFormat);
+        if (data.start.getTime() !== data.end.getTime())
+            return startTime + " – " + Qt.formatTime(data.end, timeFormat) + cal;
+        return startTime + cal;
+    }
+
+    function updateUpcomingEvents() {
+        if (!wide || hasEvents) {
+            if (upcomingEvents.length > 0)
+                upcomingEvents = [];
             return;
-        selectedDateEvents = events;
+        }
+        const base = DateOnly.fromDate(selectedDate);
+        const list = [];
+        for (let i = 1; i <= upcomingScanDays && list.length < upcomingMaxItems; ++i) {
+            const d = base.addDays(i).toDate();
+            const dayEvents = CalendarService.getEventsForDate(d);
+            for (let j = 0; j < dayEvents.length && list.length < upcomingMaxItems; ++j) {
+                list.push({
+                    "date": d,
+                    "dateLabel": d.toLocaleDateString(I18n.locale(), "ddd, MMM d"),
+                    "event": dayEvents[j]
+                });
+            }
+        }
+        if (JSON.stringify(list) !== JSON.stringify(upcomingEvents))
+            upcomingEvents = list;
     }
 
     function loadEventsForMonth() {
@@ -97,18 +140,26 @@ Card {
         root.selectedDate = dayDate;
     }
 
-    function moveSelection(days) {
-        const moved = DateOnly.fromDate(calendarGrid.selectedDate).addDays(days);
-        const d = moved.toDate();
+    function selectDateAndSyncMonth(d) {
         selectDay(d);
-        if (moved.month === calendarGrid.displayDate.getMonth() && moved.year === calendarGrid.displayDate.getFullYear())
+        if (d.getMonth() === calendarGrid.displayDate.getMonth() && d.getFullYear() === calendarGrid.displayDate.getFullYear())
             return;
         calendarGrid.displayDate = d;
         loadEventsForMonth();
     }
 
+    function moveSelection(days) {
+        const moved = DateOnly.fromDate(calendarGrid.selectedDate).addDays(days);
+        selectDateAndSyncMonth(moved.toDate());
+    }
+
     function shiftMonth(delta) {
-        calendarGrid.displayDate = DateOnly.fromDate(calendarGrid.displayDate).addMonths(delta).toDate();
+        const next = DateOnly.fromDate(calendarGrid.displayDate).addMonths(delta);
+        const now = systemClock.date;
+        const isCurrentMonth = next.year === now.getFullYear() && next.month === now.getMonth();
+        const target = isCurrentMonth ? now : DateOnly.firstOfMonth(next.year, next.month).toDate();
+        calendarGrid.displayDate = target;
+        selectDay(target);
         loadEventsForMonth();
     }
 
@@ -116,10 +167,39 @@ Card {
         root.editorRequested(eventData, root.selectedDate);
     }
 
+    function isEditingTask() {
+        for (let i = 0; i < repeater.count; i++) {
+            const item = repeater.itemAt(i) as EventRow;
+            if (item && item.isEditing)
+                return true;
+        }
+        return false;
+    }
+
+    function cancelTaskInput() {
+        taskInput.text = "";
+        if (!wide && showEventDetails) {
+            showEventDetails = false;
+            return;
+        }
+        const focused = Window.window?.activeFocusItem;
+        if (focused && focused !== root)
+            focused.focus = false;
+        root.forceActiveFocus(Qt.OtherFocusReason);
+    }
+
     function handleKeyEvent(event) {
         if (!interactive)
             return false;
-        if (showEventDetails) {
+        if (isEditingTask())
+            return false;
+        if (taskInput.inputFocused || taskInput.activeFocus) {
+            if (event.key !== Qt.Key_Escape)
+                return false;
+            cancelTaskInput();
+            return true;
+        }
+        if (!wide && showEventDetails) {
             if (event.key !== Qt.Key_Escape)
                 return false;
             showEventDetails = false;
@@ -155,13 +235,27 @@ Card {
         case Qt.Key_Enter:
         case Qt.Key_Space:
             root.selectedDate = calendarGrid.selectedDate;
-            showEventDetails = true;
+            if (wide)
+                taskInput.forceActiveFocus();
+            else
+                showEventDetails = true;
             return true;
         }
         return false;
     }
 
-    onSelectedDateChanged: updateSelectedDateEvents()
+    onSelectedDateChanged: {
+        flickableArea.contentY = 0;
+        updateSelectedDateEvents();
+    }
+
+    onWideChanged: {
+        if (wide) {
+            showEventDetails = false;
+            loadEventsForMonth();
+        }
+        updateUpcomingEvents();
+    }
 
     onShowEventDetailsChanged: {
         if (showEventDetails) {
@@ -250,8 +344,11 @@ Card {
         height: DashMetrics.monthNavSize
 
         Item {
-            anchors.fill: parent
-            visible: !root.showEventDetails
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: root.wide ? root.leftPaneWidth : parent.width
+            visible: root.wide || !root.showEventDetails
 
             NavButton {
                 anchors.left: parent.left
@@ -299,20 +396,27 @@ Card {
         }
 
         Item {
-            anchors.fill: parent
-            visible: root.showEventDetails
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: root.wide ? root.rightPaneWidth : parent.width
+            visible: root.wide || root.showEventDetails
 
             NavButton {
                 anchors.left: parent.left
+                visible: !root.wide
                 iconName: I18n.isRtl ? "arrow_forward" : "arrow_back"
                 onClicked: root.showEventDetails = false
             }
 
             StyledText {
-                anchors.centerIn: parent
-                width: parent.width - DashMetrics.monthNavSize * 2 - Theme.spacingS * 2
+                anchors.left: parent.left
+                anchors.leftMargin: root.wide ? 0 : DashMetrics.monthNavSize + Theme.spacingS
+                anchors.right: root.wide && addEventButton.visible ? addEventButton.left : parent.right
+                anchors.rightMargin: root.wide ? (addEventButton.visible ? Theme.spacingS : 0) : DashMetrics.monthNavSize + Theme.spacingS
+                anchors.verticalCenter: parent.verticalCenter
                 text: {
-                    const dateStr = Qt.formatDate(root.selectedDate, "MMM d");
+                    const dateStr = root.selectedDate.toLocaleDateString(I18n.locale(), "MMM d");
                     if (!root.hasEvents)
                         return dateStr;
                     const count = root.selectedDateEvents.length;
@@ -322,11 +426,12 @@ Card {
                 font.pixelSize: Theme.fontSizeMedium
                 font.weight: Theme.fontWeightMedium
                 color: Theme.surfaceText
-                horizontalAlignment: Text.AlignHCenter
+                horizontalAlignment: root.wide ? Text.AlignLeft : Text.AlignHCenter
                 elide: Text.ElideRight
             }
 
             NavButton {
+                id: addEventButton
                 anchors.right: parent.right
                 iconName: "add"
                 visible: root.canCreate
@@ -334,6 +439,16 @@ Card {
                 onClicked: root.openEditor(null)
             }
         }
+    }
+
+    Rectangle {
+        visible: root.wide
+        anchors.left: parent.left
+        anchors.leftMargin: root.leftPaneWidth + Theme.spacingM
+        anchors.top: header.top
+        anchors.bottom: body.bottom
+        width: Theme.outlineWidth
+        color: Theme.outlineVariant
     }
 
     Item {
@@ -348,8 +463,11 @@ Card {
         DMonthGrid {
             id: calendarGrid
 
-            anchors.fill: parent
-            visible: !root.showEventDetails
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: root.wide ? root.leftPaneWidth : parent.width
+            visible: root.wide || !root.showEventDetails
             displayDate: systemClock.date
             selectedDate: systemClock.date
             today: systemClock.date
@@ -370,14 +488,18 @@ Card {
             interactive: root.interactive
             onDayClicked: date => {
                 root.forceActiveFocus(Qt.MouseFocusReason);
-                root.selectDay(date);
-                root.showEventDetails = true;
+                root.selectDateAndSyncMonth(date);
+                if (!root.wide)
+                    root.showEventDetails = true;
             }
         }
 
         Column {
-            anchors.fill: parent
-            visible: root.showEventDetails
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: root.wide ? root.rightPaneWidth : parent.width
+            visible: root.wide || root.showEventDetails
             spacing: Theme.spacingS
 
             DFlickable {
@@ -387,7 +509,7 @@ Card {
                 height: parent.height - taskInput.height - parent.spacing
                 clip: true
                 contentWidth: width
-                contentHeight: listViewContainer.height
+                contentHeight: root.hasEvents ? listViewContainer.height : upcomingColumn.implicitHeight
                 interactive: listViewContainer.draggedItem === null
 
                 Item {
@@ -488,6 +610,71 @@ Card {
                         delegate: EventRow {}
                     }
                 }
+
+                Column {
+                    id: upcomingColumn
+                    width: parent.width
+                    spacing: Theme.groupedListGap
+                    visible: !root.hasEvents
+
+                    StyledText {
+                        width: parent.width
+                        text: root.wide && root.upcomingEvents.length > 0 ? I18n.tr("Upcoming", "calendar agenda section header for upcoming events") : I18n.tr("No events", "calendar agenda empty state for selected day")
+                        font.pixelSize: Theme.fontSizeSmall
+                        font.weight: Theme.fontWeightMedium
+                        color: Theme.surfaceVariantText
+                    }
+
+                    Repeater {
+                        model: root.wide ? root.upcomingEvents : []
+
+                        delegate: AgendaRowChrome {
+                            id: upcomingItem
+
+                            required property var modelData
+                            readonly property var ev: modelData.event
+                            readonly property string timeText: root.formatEventTime(ev)
+
+                            width: upcomingColumn.width
+                            height: Math.max(DashMetrics.eventRowMinHeight, upcomingTextCol.implicitHeight + Theme.spacingS * 2)
+                            accentColor: ev?.color?.length ? ev.color : Theme.primary
+
+                            onActivated: {
+                                root.selectDateAndSyncMonth(modelData.date);
+                                root.forceActiveFocus();
+                            }
+
+                            Column {
+                                id: upcomingTextCol
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.leftMargin: Theme.spacingM + DashMetrics.eventAccentWidth + Theme.spacingM
+                                anchors.rightMargin: Theme.spacingS
+                                spacing: Theme.spacingXXS
+
+                                StyledText {
+                                    width: parent.width
+                                    text: upcomingItem.ev?.title ?? ""
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    font.weight: Theme.fontWeightMedium
+                                    color: Theme.surfaceText
+                                    elide: Text.ElideRight
+                                    maximumLineCount: 1
+                                }
+
+                                StyledText {
+                                    width: parent.width
+                                    text: upcomingItem.modelData.dateLabel + (upcomingItem.timeText !== "" ? " · " + upcomingItem.timeText : "")
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    color: Theme.onSurfaceVariant
+                                    elide: Text.ElideRight
+                                    maximumLineCount: 1
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             DTextField {
@@ -514,7 +701,7 @@ Card {
                     id: taskKeyHandler
 
                     Keys.onEscapePressed: event => {
-                        root.showEventDetails = false;
+                        root.cancelTaskInput();
                         event.accepted = true;
                     }
                 }
@@ -528,7 +715,53 @@ Card {
         iconColor: Theme.primary
     }
 
-    component EventRow: Rectangle {
+    component AgendaRowChrome: Rectangle {
+        id: chrome
+
+        property color accentColor: Theme.primary
+        property bool rowDisabled: false
+
+        signal activated
+
+        width: parent ? parent.width : 0
+        radius: Theme.cornerRadiusS
+        color: Theme.foregroundColor(Theme.chipSurface, Theme.isFloatingWindow(root))
+        activeFocusOnTab: !rowDisabled && root.interactive
+
+        Keys.onPressed: event => {
+            if (!activeFocusOnTab)
+                return;
+            switch (event.key) {
+            case Qt.Key_Space:
+            case Qt.Key_Return:
+            case Qt.Key_Enter:
+                activated();
+                event.accepted = true;
+                break;
+            }
+        }
+
+        StateLayer {
+            cornerRadius: chrome.radius
+            stateColor: chrome.accentColor
+            disabled: chrome.rowDisabled || !root.interactive
+            onClicked: chrome.activated()
+        }
+
+        FocusRing {}
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.leftMargin: Theme.spacingM
+            anchors.verticalCenter: parent.verticalCenter
+            width: DashMetrics.eventAccentWidth
+            height: parent.height - Theme.spacingM * 2
+            radius: Theme.fullRadius(width, height)
+            color: chrome.accentColor
+        }
+    }
+
+    component EventRow: AgendaRowChrome {
         id: taskItem
 
         required property int index
@@ -557,7 +790,7 @@ Card {
             return modelData.url || "";
         }
         readonly property color baseAccent: (isLocalTask || !modelData?.color?.length) ? Theme.primary : modelData.color
-        readonly property color accentColor: completed ? Theme.withAlpha(baseAccent, Theme.stateLayerDrag) : baseAccent
+        accentColor: completed ? Theme.withAlpha(baseAccent, Theme.stateLayerDrag) : baseAccent
         readonly property real leadingWidth: Theme.spacingM + DashMetrics.eventAccentWidth + Theme.spacingM + (isLocalTask ? DashMetrics.eventActionSize + Theme.spacingXS : 0) + (isTask ? DashMetrics.eventActionSize + Theme.spacingXS : 0)
         readonly property real trailingWidth: {
             if (canModify)
@@ -567,42 +800,18 @@ Card {
             return Theme.spacingS;
         }
 
-        width: parent ? parent.width : 0
         height: Math.max(DashMetrics.eventRowMinHeight, eventContent.implicitHeight + Theme.spacingS * 2)
-        radius: Theme.cornerRadiusS
         color: isDragging ? Theme.withAlpha(Theme.primary, Theme.stateLayerDrag) : Theme.foregroundColor(Theme.chipSurface, Theme.isFloatingWindow(root))
         z: isDragging ? 100 : visualIndex
-        activeFocusOnTab: !!modelData && !isEditing && root.interactive
+        rowDisabled: !modelData || isEditing
 
-        function activate() {
+        onActivated: {
             if (isTask && canModify) {
                 CalendarService.toggleTask(taskId);
                 return;
             }
             root.detailRequested(modelData);
         }
-
-        Keys.onPressed: event => {
-            if (!activeFocusOnTab)
-                return;
-            switch (event.key) {
-            case Qt.Key_Space:
-            case Qt.Key_Return:
-            case Qt.Key_Enter:
-                activate();
-                event.accepted = true;
-                break;
-            }
-        }
-
-        StateLayer {
-            cornerRadius: taskItem.radius
-            stateColor: taskItem.accentColor
-            disabled: !taskItem.modelData || taskItem.isEditing || !root.interactive
-            onClicked: taskItem.activate()
-        }
-
-        FocusRing {}
 
         onIndexChanged: visualIndex = index
 
@@ -639,16 +848,7 @@ Card {
             if (txt !== "" && taskItem.taskId !== "")
                 CalendarService.editTask(taskItem.taskId, txt);
             taskItem.isEditing = false;
-        }
-
-        Rectangle {
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.spacingM
-            anchors.verticalCenter: parent.verticalCenter
-            width: DashMetrics.eventAccentWidth
-            height: parent.height - Theme.spacingM * 2
-            radius: Theme.fullRadius(width, height)
-            color: taskItem.accentColor
+            taskItem.forceActiveFocus();
         }
 
         DIcon {
@@ -733,21 +933,7 @@ Card {
 
             StyledText {
                 width: parent.width
-                text: {
-                    const data = taskItem.modelData;
-                    if (!data)
-                        return "";
-                    const cal = data.calendar?.length ? " · " + data.calendar : "";
-                    if (data.allDay)
-                        return I18n.tr("All day", "calendar task with no specific time") + cal;
-                    if (!data.start || !data.end)
-                        return "";
-                    const timeFormat = SettingsData.use24HourClock ? "HH:mm" : "h:mm AP";
-                    const startTime = Qt.formatTime(data.start, timeFormat);
-                    if (data.start.getTime() !== data.end.getTime())
-                        return startTime + " – " + Qt.formatTime(data.end, timeFormat) + cal;
-                    return startTime + cal;
-                }
+                text: root.formatEventTime(taskItem.modelData, true)
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.onSurfaceVariant
                 visible: text !== "" && !taskItem.isLocalTask
@@ -778,6 +964,7 @@ Card {
 
                 Keys.onEscapePressed: event => {
                     taskItem.isEditing = false;
+                    taskItem.forceActiveFocus();
                     event.accepted = true;
                 }
             }

@@ -32,12 +32,13 @@ Singleton {
     readonly property bool genericPowerBackend: compositorDetected && !isNiri && !isHyprland && !isMango && !isSway && !isScroll && !isMiracle && !isLabwc && !isUmbriel
     onGenericPowerBackendChanged: probeOutputPower()
 
-    readonly property bool inOverview: (isHyprland && HyprlandService.inOverview) || (isNiri && NiriService.inOverview) || (isMango && MangoService.inOverview)
+    readonly property bool inOverview: (isHyprland && HyprlandService.inOverview) || (isNiri && NiriService.inOverview) || (isMango && MangoService.inOverview) || (isUmbriel && UmbrielService.overviewOpen)
 
     function probeOutputPower() {
-        outputPowerAvailable = false;
-        if (!genericPowerBackend)
+        if (!genericPowerBackend) {
+            outputPowerAvailable = false;
             return;
+        }
         const backend = compositor;
         Proc.runCommand("output-power-probe", [Proc.dmsBin, "dpms", "list"], (output, code) => {
             if (root.compositor === backend && root.genericPowerBackend)
@@ -71,6 +72,7 @@ Singleton {
     }
     readonly property bool frameCompositorLayoutReady: (!isNiri || NiriService.frameLayoutReady) && (!isHyprland || HyprlandService.frameLayoutReady)
     readonly property bool useHyprlandFocusGrab: isHyprland && Quickshell.env("DMS_HYPRLAND_EXCLUSIVE_FOCUS") !== "1"
+    readonly property bool usesOnDemandKeyboardFocus: isUmbriel
 
     readonly property string hyprlandSignature: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
     readonly property string niriSocket: Quickshell.env("NIRI_SOCKET")
@@ -140,9 +142,9 @@ Singleton {
     readonly property string dmsFloatingRuleId: "dms-floating-windows"
     property bool dmsWindowFloatingActive: false
     readonly property string dmsOpaqueRuleId: "dms-window-opaque"
-    readonly property bool supportsLayoutConfig: isNiri || isHyprland || isMango
+    readonly property bool supportsLayoutConfig: isNiri || isHyprland || isMango || isUmbriel
     readonly property bool supportsAnimationsConfig: isNiri || isHyprland || isMango
-    readonly property bool supportsCursorConfig: isNiri || isHyprland || isMango
+    readonly property bool supportsCursorConfig: isNiri || isHyprland || isMango || isUmbriel
     readonly property bool supportsDisplayConfig: isNiri || isHyprland || isMango
     readonly property bool supportsBarAutoHideReveal: isNiri || isHyprland || isMango
     readonly property bool supportsWorkspaces: isNiri || isHyprland || isMango || isUmbriel
@@ -163,7 +165,7 @@ Singleton {
         }
     }
     readonly property bool supportsSmartDock: isNiri || isHyprland || isMango
-    readonly property bool supportsNativeOverview: isNiri
+    readonly property bool supportsNativeOverview: isNiri || isUmbriel
     // sway blanks the outputs between the lock request and the lock surface, so the desktop picture would flash back in.
     readonly property bool supportsLockEntrance: !isSway && !isScroll
     readonly property bool supportsUnlockCurtain: isNiri || isSway || isLabwc || (isHyprland && HyprlandService.lockCurtainAnimationExempt)
@@ -267,15 +269,21 @@ Singleton {
         return supportsMinimize && toplevel && toplevel.minimized !== undefined;
     }
 
-    function closeNiriOverviewOnWindowFocus() {
-        if (SettingsData.closeNiriOverviewOnWindowFocus && isNiri && NiriService.inOverview)
+    function closeOverviewOnWindowFocus() {
+        if (!SettingsData.closeOverviewOnWindowFocus)
+            return;
+        if (isNiri && NiriService.inOverview) {
             NiriService.closeOverview();
+            return;
+        }
+        if (isUmbriel && UmbrielService.overviewOpen)
+            UmbrielService.closeOverview();
     }
 
     function activateToplevel(toplevel) {
         if (!toplevel)
             return;
-        closeNiriOverviewOnWindowFocus();
+        closeOverviewOnWindowFocus();
         if (isNiri && _niriShowParked(toplevel))
             return;
         if (canMinimize(toplevel) && toplevel.minimized)
@@ -1231,6 +1239,8 @@ Singleton {
     }
 
     function overviewActiveOnScreen(screenOrName) {
+        if (isUmbriel)
+            return UmbrielService.overviewOpen;
         return isNiri && NiriService.inOverview;
     }
 
@@ -1465,6 +1475,15 @@ Singleton {
             if (!NiriService.inOverview || NiriService.lastFocusedWindowId === null)
                 return null;
             return toplevels.find(t => t.niriWindowId === NiriService.lastFocusedWindowId) ?? null;
+        case "umbriel":
+            if (!UmbrielService.overviewOpen)
+                return null;
+            {
+                const workspace = UmbrielService.workspaces.find(ws => ws.focused === true);
+                const focusedId = workspace?.focused_window ?? "";
+                const window = WindowModel.umbrielFocusedWindow(UmbrielService.windows, focusedId);
+                return window ? WindowModel.umbrielToplevelFor(window, toplevels) : null;
+            }
         default:
             return null;
         }
@@ -2189,7 +2208,7 @@ Singleton {
             });
             return;
         case "umbriel":
-            UmbrielService.action("workspace-switch", String(record.idx), "--output", record.output);
+            UmbrielService.action("workspace-switch", "--index", String(record.idx), "--output", record.output);
             return;
         }
     }
@@ -2242,6 +2261,8 @@ Singleton {
         switch (compositor) {
         case "niri":
             return NiriService.inOverview;
+        case "umbriel":
+            return UmbrielService.overviewOpen;
         case "mango":
             return MangoService.isOutputInOverview(screenName);
         default:
@@ -2263,6 +2284,9 @@ Singleton {
         case "niri":
             NiriService.toggleOverview();
             return;
+        case "umbriel":
+            UmbrielService.sendAction("overview-toggle");
+            return;
         case "mango":
             if (MangoService.getOutputState(screenName))
                 MangoService.dispatchOnOutput(screenName, "toggleoverview");
@@ -2275,6 +2299,7 @@ Singleton {
     function workspaceSecondaryAction(record, screenName) {
         switch (compositor) {
         case "niri":
+        case "umbriel":
             toggleOverview(screenName);
             return;
         case "mango":
@@ -2355,6 +2380,8 @@ Singleton {
                 HyprlandService.generateLayoutConfig(frame);
             if (!frame && root.isMango && typeof MangoService !== "undefined")
                 MangoService.generateLayoutConfig();
+            if (!frame && root.isUmbriel && typeof UmbrielService !== "undefined")
+                UmbrielService.generateLayoutConfig();
         }
 
         function onBlurStrengthRefreshNeeded() {
@@ -2383,6 +2410,8 @@ Singleton {
                 MangoService.generateCursorConfig();
                 return;
             }
+            if (root.isUmbriel && typeof UmbrielService !== "undefined")
+                UmbrielService.generateCursorConfig();
         }
 
         function onCompositorAnimationsRefreshNeeded() {

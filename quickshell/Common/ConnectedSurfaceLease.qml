@@ -18,7 +18,14 @@ Item {
     property bool active: false
     property bool presented: false
     property bool dockBlocked: false
+    property bool dockMorph: false
+    property string dockMorphOwnerId: ""
     property string dockSide: ""
+    onDockBlockedChanged: _syncDockRetract()
+    onPresentedChanged: _syncDockRetract()
+    onDockSideChanged: _syncDockRetract()
+    onDockMorphChanged: _syncDockRetract()
+    onDockMorphOwnerIdChanged: _syncDockRetract()
     property bool renewTokenOnRecovery: true
 
     property string claimId: ""
@@ -88,9 +95,15 @@ Item {
         if (!claimId || !retractsDock)
             return;
         if (dockBlocked && presented && dockSide)
-            ConnectedModeState.requestDockRetract(claimId, screenName, dockSide);
+            ConnectedModeState.requestDockRetract(claimId, screenName, dockSide, dockMorph, dockMorphOwnerId);
         else
             ConnectedModeState.releaseDockRetract(claimId);
+    }
+
+    function updateDockMorphProgress(progress) {
+        if (!claimId || !retractsDock || !dockMorph)
+            return false;
+        return ConnectedModeState.setDockMorphProgress(claimId, progress);
     }
 
     function publish(state, forceClaim) {
@@ -143,13 +156,16 @@ Item {
         });
     }
 
-    function updateBody(bodyX, bodyY, bodyW, bodyH) {
-        return _updateMotion({
+    function updateBody(bodyX, bodyY, bodyW, bodyH, surfaceRadius) {
+        const patch = {
             "bodyX": bodyX,
             "bodyY": bodyY,
             "bodyW": bodyW,
             "bodyH": bodyH
-        });
+        };
+        if (surfaceRadius !== undefined)
+            patch.surfaceRadius = surfaceRadius;
+        return _updateMotion(patch);
     }
 
     function release() {

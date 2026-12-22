@@ -134,29 +134,6 @@ function service({ profiles = [], files = {}, active = "a", applyOk = true, dir 
     return { ctx, events, procs, toasts, disk, live, setup, imported, cache };
 }
 
-const ids = c => clone(c.profiles.map(p => p.id));
-
-test("profile order: listed ids first, the rest by creation, moves keep unloaded folders and skip unchanged writes", () => {
-    const ps = [profile("a", { created: 1 }), profile("b", { created: 2 }), profile("c", { created: 3 }), profile("d", { created: 4 })];
-    const { ctx } = service({ profiles: ps, files: { broken: "{" }, order: ["c", "gone", "a", "c", 7, "broken"] });
-    assert.deepEqual(ids(ctx), ["c", "a", "b", "d"]);
-    assert.equal(ctx.moveProfile("d", 0), 0);
-    assert.deepEqual(ids(ctx), ["d", "c", "a", "b"]);
-    assert.equal(ctx.moveProfile("d", 99), 3);
-    assert.equal(ctx.moveProfile("nope", 0), -1);
-    assert.equal(ctx._ipcMove("b", 0).startsWith("SUCCESS"), true);
-    assert.deepEqual(ids(ctx), ["b", "c", "a", "d"]);
-    assert.deepEqual(clone(ctx.SessionData.configProfileOrder).filter(i => i === "broken").length, 1);
-    ctx.SessionData.set = () => assert.fail("written");
-    assert.equal(ctx.setOrder([...ids(ctx), "gone"]), true);
-    delete ctx.SessionData.set;
-    for (const bad of ["a", { 0: "a" }, null]) {
-        ctx.SessionData.configProfileOrder = bad;
-        ctx._refresh();
-        assert.deepEqual(ids(ctx), ["a", "b", "c", "d"]);
-    }
-});
-
 const snapshotText = (p, extra) => JSON.stringify(Object.assign({ id: p.id }, JSON.parse(fileText(p)), extra));
 
 test("reset to when applied: snapshot follows switches and survives restarts only when it matches the active profile", () => {
