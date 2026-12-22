@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/duxlabs-dev/dux-go/ipc"
 	mockdbus "github.com/duxlabs-dev/dux-shell/core/internal/mocks/github.com/godbus/dbus/v5"
 	"github.com/godbus/dbus/v5"
 	"github.com/stretchr/testify/assert"
@@ -81,6 +82,24 @@ func TestManager_HandleDBusSignal_Unlock(t *testing.T) {
 			assert.Equal(t, tt.wantLockedHint, manager.state.LockedHint)
 		})
 	}
+}
+
+func TestManager_LockMergedWithRefusalIsAChange(t *testing.T) {
+	manager := &Manager{
+		state: &SessionState{},
+		dirty: make(chan struct{}, 1),
+	}
+	lock := &dbus.Signal{Name: "org.freedesktop.login1.Session.Lock"}
+
+	manager.handleDBusSignal(lock)
+	published := manager.snapshotState()
+	HandleRequest(ipc.NewConnWriter(newMockNetConn()), ipc.Request{ID: 1, Method: "loginctl.lockRefused"}, manager)
+	assert.False(t, manager.snapshotState().Locked)
+	manager.handleDBusSignal(lock)
+	merged := manager.snapshotState()
+
+	assert.True(t, merged.Locked)
+	assert.True(t, stateChangedMeaningfully(&published, &merged))
 }
 
 func lockedHintCall(lockedHint bool) *dbus.Call {
