@@ -83,7 +83,14 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.layer: dBarLayer
-    WlrLayershell.namespace: isIsland ? "dms:dankisland" : "dms:bar"
+    // A layer surface keeps the namespace it was created with, so a bar switched to an island and back keeps it too.
+    readonly property string _wantedNamespace: isIsland ? "dms:dankisland" : "dms:bar"
+    property string layerNamespace: _wantedNamespace
+    WlrLayershell.namespace: layerNamespace
+    onVisibleChanged: {
+        if (!visible)
+            layerNamespace = _wantedNamespace;
+    }
     WlrLayershell.keyboardFocus: islandChrome.keyboardFocusPolicy
 
     IslandHostChrome {
@@ -104,7 +111,14 @@ PanelWindow {
 
     BackgroundEffect.blurRegion: BlurService.enabled ? body.blurRegion : null
 
+    BlurMask {
+        targetWindow: barWindow
+        fillAlpha: body.blurFillAlpha
+        shadowAlpha: body.blurShadowAlpha
+    }
+
     Component.onCompleted: {
+        layerNamespace = _wantedNamespace;
         fullscreenMapReleased = !mapHeldByFullscreen;
         KeyboardFocus.registerBarWindow(barWindow);
         SurfaceRecovery.track(barWindow);

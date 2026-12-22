@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import qs.Common
 import qs.Modules.DIsland
 import qs.Services
+import qs.Widgets
 import "../../Common/ConnectorGeometry.js" as ConnectorGeometry
 import "../../Common/ConnectedSurfaceGeometry.js" as SurfaceGeometry
 
@@ -678,8 +679,11 @@ PanelWindow {
         readonly property int height: _active ? Math.round(win._notifBodyGeometry.height) : 0
     }
 
-    Region {
+    BlurRegion {
         id: _staticBlurRegion
+        targetWindow: win
+        fillAlpha: win._surfaceColor.a
+        backdropAlpha: win._dockEditActive ? Theme.scrimAlpha : 0
         x: 0
         y: 0
         width: win._windowRegionWidth
@@ -1001,6 +1005,12 @@ PanelWindow {
             bodyActive: _modalBodyBlurAnchor._active
             connectorRadius: win._effectiveModalFarEndCcr
         }
+    }
+
+    BlurMask {
+        targetWindow: win
+        fillAlpha: win._blurSurfacesActive ? win._surfaceColor.a : 1
+        backdropAlpha: win._dockEditActive ? Theme.scrimAlpha : 0
     }
 
     // Whether a detached notification corner joins the popout above it.

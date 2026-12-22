@@ -13,6 +13,8 @@ Item {
     property bool applyToWindow: true
     property bool blurEnabled: true
     property color surfaceColor: "transparent"
+    // Alpha of a backdrop painted across the whole window, under the surface.
+    property real backdropAlpha: 0
     property real blurX: 0
     property real blurY: 0
     property real blurWidth: 0
@@ -34,8 +36,26 @@ Item {
     readonly property bool _active: blurEnabled && surfaceColor.a < 1 && BlurService.enabled && !!targetWindow
     readonly property var effectiveRegion: _active ? blurRegion : null
 
-    Region {
+    readonly property real _blurredAlpha: blurEnabled ? surfaceColor.a : -1
+    // Deferred because blurEnabled and surfaceColor can change together, in either order.
+    on_BlurredAlphaChanged: Qt.callLater(_reportAlpha)
+
+    function _reportAlpha() {
+        if (_blurredAlpha >= 0)
+            blurMask.fillAlpha = _blurredAlpha;
+    }
+
+    BlurMask {
+        id: blurMask
+        targetWindow: root.targetWindow
+        backdropAlpha: root.backdropAlpha
+    }
+
+    BlurRegion {
         id: blurRegion
+        targetWindow: root.targetWindow
+        fillAlpha: root.surfaceColor.a
+        backdropAlpha: root.backdropAlpha
         x: root.blurX
         y: root.blurY
         width: root.blurWidth
@@ -87,7 +107,10 @@ Item {
     on_ActiveChanged: _apply()
     onTargetWindowChanged: _apply()
 
-    Component.onCompleted: _apply()
+    Component.onCompleted: {
+        _apply();
+        _reportAlpha();
+    }
     Component.onDestruction: {
         if (applyToWindow && targetWindow && targetWindow.BackgroundEffect)
             targetWindow.BackgroundEffect.blurRegion = null;

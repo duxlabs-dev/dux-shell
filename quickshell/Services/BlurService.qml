@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import qs.Common
 import qs.Services
 import "../Common/BlurStrength.js" as BlurStrength
@@ -48,6 +49,126 @@ Singleton {
     // A floating surface with no cards inside is its own card, so it takes the layer outline when the surface border is off.
     readonly property color standaloneBorderColor: borderWidth > 0 ? borderColor : Theme.outlineMedium
     readonly property int standaloneBorderWidth: borderWidth > 0 ? borderWidth : Theme.layerOutlineWidth
+
+    // Hyprland's ignore_alpha layer rule cuts blur to the painted pixels, so regions can grow past each shape.
+    // Older runtimes lack Region.margin.
+    readonly property bool maskAvailable: enabled && CompositorService.isHyprland && "margin" in marginProbe
+    // At least the strongest elevation shadow, so shadows stay unblurred.
+    readonly property real maskShadowFloor: Math.max(0.25, Theme.elevationEnabled ? Theme.elevationShadowAlpha(Theme.elevationLevel3) : 0)
+    readonly property int maskMarginPx: 3
+    // How far a shape's own threshold may sit above the window's to still get the margin.
+    readonly property real maskHeadroom: 0.1
+    // Confirmed threshold per namespace. A larger region without the rule shows blur around the shape.
+    property var maskedThresholds: ({})
+    property var _maskEntries: new Map()
+    property var _maskThresholds: ({})
+    property var _maskSent: ({})
+    property var _maskConfirmed: ({})
+    property bool _maskBusy: false
+    property int _maskGeneration: 0
+
+    onMaskAvailableChanged: Qt.callLater(_syncMasks)
+
+    Region {
+        id: marginProbe
+    }
+
+    // A Rectangle paints its border instead of its fill, which leaves a translucent border too faint for the mask.
+    function borderOver(fill, border) {
+        const alpha = border.a + fill.a * (1 - border.a);
+        const share = alpha > 0 ? border.a / alpha : 0;
+        const mix = (top, bottom) => top * share + bottom * (1 - share);
+        return Qt.rgba(mix(border.r, fill.r), mix(border.g, fill.g), mix(border.b, fill.b), alpha);
+    }
+
+    // Lowest alpha that gets blur, 1 without any. A fill at 0 has none.
+    function lowestAlpha(alphas) {
+        return Math.min(1, ...alphas.filter(alpha => alpha > 0));
+    }
+
+    // Empty for app and popup windows, which layer rules don't match.
+    function maskNamespace(window) {
+        const layerNamespace = maskAvailable ? window?.WlrLayershell?.namespace ?? "" : "";
+        return HyprlandService.isMaskableNamespace(layerNamespace) ? layerNamespace : "";
+    }
+
+    // An edge pixel with coverage c is off by 1-c when blurred and by c(1-A) when not, which is equal at alpha A/(2-A).
+    // Returns 0 when no threshold fits between the shadow and the fill.
+    function maskThreshold(fillAlpha, backdropAlpha, shadowAlpha) {
+        const threshold = Math.max(fillAlpha / (2 - fillAlpha), maskShadowFloor, shadowAlpha);
+        if (fillAlpha - threshold < 0.005)
+            return 0;
+        return 1 - (1 - backdropAlpha) * (1 - threshold);
+    }
+
+    // Logical pixels a shape's region grows by. A shape well above the window's threshold keeps its exact region, or it gets a bright rim.
+    function maskMargin(window, fillAlpha, backdropAlpha, shadowAlpha) {
+        const confirmed = maskedThresholds[maskNamespace(window)] ?? 0;
+        const threshold = maskThreshold(fillAlpha, backdropAlpha, shadowAlpha);
+        return threshold > 0 && threshold <= confirmed + maskHeadroom ? maskMarginPx : 0;
+    }
+
+    function reportMask(owner, layerNamespace, threshold) {
+        _maskEntries.set(owner, {
+            layerNamespace: layerNamespace,
+            threshold: threshold
+        });
+        Qt.callLater(_syncMasks);
+    }
+
+    function dropMask(owner) {
+        if (_maskEntries.delete(owner))
+            Qt.callLater(_syncMasks);
+    }
+
+    // A config reload drops every rule set at runtime.
+    function reapplyMasks() {
+        _maskGeneration++;
+        _maskSent = {};
+        _maskConfirmed = {};
+        _syncMasks();
+    }
+
+    function _syncMasks() {
+        // A threshold at or above a fill's alpha removes its blur, so the lowest one wins.
+        const lowest = {};
+        for (const entry of _maskEntries.values())
+            lowest[entry.layerNamespace] = Math.min(entry.threshold, lowest[entry.layerNamespace] ?? 1);
+        Object.assign(_maskThresholds, lowest);
+
+        const masked = {};
+        const changes = [];
+        for (const layerNamespace in _maskThresholds) {
+            const threshold = maskAvailable ? _maskThresholds[layerNamespace] : 0;
+            const sent = _maskSent[layerNamespace];
+            if (threshold > 0 && _maskConfirmed[layerNamespace])
+                masked[layerNamespace] = _maskConfirmed[layerNamespace];
+            if (threshold !== sent && (maskAvailable || sent))
+                changes.push({
+                    layerNamespace: layerNamespace,
+                    threshold: threshold
+                });
+        }
+        maskedThresholds = masked;
+        if (_maskBusy || changes.length === 0)
+            return;
+
+        const generation = _maskGeneration;
+        _maskBusy = true;
+        for (const change of changes) {
+            _maskSent[change.layerNamespace] = change.threshold;
+            if (change.threshold === 0)
+                _maskConfirmed[change.layerNamespace] = 0;
+        }
+        HyprlandService.setBlurMasks(changes, ok => {
+            _maskBusy = false;
+            if (generation === _maskGeneration) {
+                for (const change of changes)
+                    _maskConfirmed[change.layerNamespace] = ok ? change.threshold : 0;
+            }
+            _syncMasks();
+        });
+    }
 
     function hoverColor(baseColor, hoverAlpha) {
         if (!enabled)

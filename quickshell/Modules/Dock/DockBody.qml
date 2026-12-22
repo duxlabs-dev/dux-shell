@@ -198,6 +198,19 @@ FocusScope {
     readonly property bool atFarEdge: dock.config.position === SettingsData.Position.Bottom || dock.config.position === SettingsData.Position.Right
     onNotchChanged: Qt.callLater(() => surfaceMotion.snapTo(dock.shapeTarget))
     readonly property int borderThickness: dock.config.borderEnabled && !notch ? dock.config.borderThickness : 0
+    readonly property color borderColor: {
+        const opacity = dock.config.borderOpacity;
+        switch (dock.config.borderColor) {
+        case "secondary":
+            return Theme.withAlpha(Theme.secondary, opacity);
+        case "primary":
+            return Theme.withAlpha(Theme.primary, opacity);
+        default:
+            return Theme.withAlpha(Theme.surfaceText, opacity);
+        }
+    }
+    // The border sits outside the body. An opaque one needs no blur under it.
+    readonly property int blurredBorder: !edgeAttached && borderColor.a > 0 && borderColor.a < 1 ? borderThickness : 0
     readonly property string connectedBarSide: dock.config.position === SettingsData.Position.Top ? "top" : dock.config.position === SettingsData.Position.Bottom ? "bottom" : dock.config.position === SettingsData.Position.Left ? "left" : "right"
     readonly property bool frameDockExclusionActive: dockGeometry.frameExclusionActive
     readonly property real connectedJoinInset: dockGeometry.connectedJoinInset
@@ -538,11 +551,11 @@ FocusScope {
     readonly property real surfaceImplicitWidth: isVertical ? (Theme.px(dockGeometry.surfaceThickness + dock.config.iconSize * 0.3, _dpr) + animationHeadroom) : 0
     readonly property real surfaceImplicitHeight: !isVertical ? (Theme.px(dockGeometry.surfaceThickness + dock.config.iconSize * 0.3, _dpr) + animationHeadroom) : 0
 
-    readonly property real blurX: dockBackground.x + dockContainer.x + dockMouseArea.x + dockCore.x + dockSlide.x
-    readonly property real blurY: dockBackground.y + dockContainer.y + dockMouseArea.y + dockCore.y + dockSlide.y
-    readonly property real blurWidth: dock.hasApps && (dock.reveal || dock.slideRunning) ? dockBackground.width : 0
-    readonly property real blurHeight: dock.hasApps && (dock.reveal || dock.slideRunning) ? dockBackground.height : 0
-    readonly property real blurRadius: dock.animatedSurfaceRadius
+    readonly property real blurX: dockBackground.x + dockContainer.x + dockMouseArea.x + dockCore.x + dockSlide.x - blurredBorder
+    readonly property real blurY: dockBackground.y + dockContainer.y + dockMouseArea.y + dockCore.y + dockSlide.y - blurredBorder
+    readonly property real blurWidth: dock.hasApps && (dock.reveal || dock.slideRunning) ? dockBackground.width + blurredBorder * 2 : 0
+    readonly property real blurHeight: dock.hasApps && (dock.reveal || dock.slideRunning) ? dockBackground.height + blurredBorder * 2 : 0
+    readonly property real blurRadius: dock.animatedSurfaceRadius + blurredBorder
 
     Item {
         id: maskItem
@@ -883,21 +896,11 @@ FocusScope {
                     y: dockBackground.y - borderThickness
                     width: dockBackground.width + borderThickness * 2
                     height: dockBackground.height + borderThickness * 2
-                    visible: dock.config.borderEnabled && dock.hasApps && !dock.edgeAttached
+                    visible: dock.config.borderEnabled && dock.borderColor.a > 0 && dock.hasApps && !dock.edgeAttached
                     radius: dock.surfaceRadius + borderThickness
                     color: "transparent"
                     border.width: borderThickness
-                    border.color: {
-                        const opacity = dock.config.borderOpacity;
-                        switch (dock.config.borderColor) {
-                        case "secondary":
-                            return Theme.withAlpha(Theme.secondary, opacity);
-                        case "primary":
-                            return Theme.withAlpha(Theme.primary, opacity);
-                        default:
-                            return Theme.withAlpha(Theme.surfaceText, opacity);
-                        }
-                    }
+                    border.color: BlurService.borderOver(dock.surfaceColor, dock.borderColor)
                 }
 
                 SurfaceStrip {

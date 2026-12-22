@@ -505,6 +505,7 @@ Item {
             targetWindow: contentWindow
             blurEnabled: root.showSurface && !root.frameOwnsConnectedChrome && !root.dragPassthrough
             surfaceColor: root.effectiveBackgroundColor
+            backdropAlpha: root.useBackground ? root.backgroundOpacity : 0
             readonly property real s: Math.min(1, modalContainer.scaleValue)
             readonly property real op: Math.max(0, Math.min(1, (morph.value - 0.06) * 2))
             readonly property real visibleScale: root.connected ? s : s * op

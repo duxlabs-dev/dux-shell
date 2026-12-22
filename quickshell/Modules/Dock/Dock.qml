@@ -82,6 +82,7 @@ Variants {
             targetWindow: dock
             blurEnabled: !body.usesConnectedFrameChrome
             surfaceColor: body.surfaceColor
+            backdropAlpha: body.editMode ? Theme.scrimAlpha : 0
             blurX: body.blurX
             blurY: body.blurY
             blurWidth: body.blurWidth
