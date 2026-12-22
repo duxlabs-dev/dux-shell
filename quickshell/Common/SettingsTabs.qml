@@ -1024,8 +1024,6 @@ Singleton {
             return false;
         if (entry.clipboardOnly && (!DMSService.isConnected || DMSService.apiVersion < 23))
             return false;
-        if (entry.greeterOnly)
-            GreeterService.ensureDetected();
         if (entry.greeterOnly && !GreeterService.available)
             return false;
         if (entry.fcitx5Only && !Fcitx5Service.configurable)
