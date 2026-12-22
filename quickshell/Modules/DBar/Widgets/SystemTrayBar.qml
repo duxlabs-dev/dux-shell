@@ -1078,6 +1078,7 @@ BasePill {
                     anchorWindow: root.trayMenuPopoutRef?.contentWindow ?? null
                     containerRadius: Theme.windowRadius
                     inset: BarMetrics.menuPadding
+                    surfaceColor: root.trayMenuPopoutRef?.surfaceColor ?? Theme.readableSurface
                     bar: root
                     onCloseRequested: trayMenuState.close()
                     onActionTriggered: pendingActionCloseTimer.restart()

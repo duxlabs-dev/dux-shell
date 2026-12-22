@@ -75,7 +75,7 @@ Loader {
                 anchors.centerIn: parent
                 width: root.glyphSize
                 height: root.glyphSize
-                source: root.iconSource
+                source: TrayMenuManager.coloredIcon(root.iconSource, root.iconColor)
                 backer.sourceSize: {
                     const size = DCommon.Paths.iconLoadSize(imageIcon.source, imageIcon.width, Screen.devicePixelRatio);
                     return Qt.size(size, size);
