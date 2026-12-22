@@ -702,6 +702,10 @@ Singleton {
         sendRequest("loginctl.unlock", null, callback);
     }
 
+    function lockRefused(callback) {
+        sendRequest("loginctl.lockRefused", null, callback);
+    }
+
     function setLockedHint(locked, callback) {
         sendRequest("loginctl.setLockedHint", {
             "locked": locked

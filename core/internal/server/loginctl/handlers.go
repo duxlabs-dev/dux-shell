@@ -30,6 +30,8 @@ func HandleRequest(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
 		handleSetKeepAwake(conn, req, manager)
 	case "loginctl.lockerReady":
 		handleLockerReady(conn, req, manager)
+	case "loginctl.lockRefused":
+		handleLockRefused(conn, req, manager)
 	case "loginctl.terminate":
 		handleTerminate(conn, req, manager)
 	case "loginctl.subscribe":
@@ -135,6 +137,11 @@ func handleSetKeepAwake(conn *ipc.ConnWriter, req ipc.Request, manager *Manager)
 		return
 	}
 	conn.Respond(req.ID, models.SuccessResult{Success: true, Message: "keep awake set"})
+}
+
+func handleLockRefused(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
+	manager.clearLocked()
+	conn.Respond(req.ID, models.SuccessResult{Success: true, Message: "lock cleared"})
 }
 
 func handleLockerReady(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
