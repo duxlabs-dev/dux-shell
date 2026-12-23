@@ -226,7 +226,8 @@ Singleton {
     // Checks if the active popout is pinned for auto-dismissal
     function isActivePopoutPinned(screen) {
         const p = getActivePopout(screen);
-        if (!p || !p.shouldBeVisible)
+        // A popout that is still opening isn't visible yet, but a click has already pinned it.
+        if (!p || p.isClosing || _isStale(p))
             return false;
         const dismissSuspended = p.effectiveHoverDismissSuspended ?? p.hoverDismissSuspended;
         return p.hoverDismissEnabled === false || dismissSuspended === true;
