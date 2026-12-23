@@ -80,7 +80,7 @@ Item {
     }
     Connections {
         target: root.pendingOpen?.loader ?? null
-        function onLoaded() {
+        function onItemChanged() {
             const request = root.pendingOpen;
             root.pendingOpen = null;
             if (!request?.loader?.item)
