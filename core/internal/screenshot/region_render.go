@@ -214,15 +214,19 @@ func overlayDelta(prev, cur *overlay) (dim, bright []dirtyRect) {
 	}
 	if prev != nil {
 		dim = append(prev.full().minus(curInterior), prev.label.minus(curInterior)...)
-		if prev.showHandles && !slices.Equal(prev.handleRects(), curHandles) {
-			for _, h := range prev.handleRects() {
+		prevHandles := prev.handleRects()
+		if prev.showHandles && !slices.Equal(prevHandles, curHandles) {
+			for _, h := range prevHandles {
 				dim = append(dim, h.minus(curInterior)...)
+				if inner := h.intersect(curInterior); !inner.empty() {
+					bright = append(bright, inner)
+				}
 			}
 		}
 		prevInner = prev.inner()
 	}
 	if cur != nil {
-		bright = cur.interior.minus(prevInner)
+		bright = append(bright, cur.interior.minus(prevInner)...)
 	}
 	return dim, bright
 }
@@ -481,7 +485,23 @@ func (r *RegionSelector) drawCornerHandles(data []byte, stride, bufW, bufH int, 
 	}
 }
 
+func cornerHandleFitsOuter(cx, cy, bufW, bufH, radius int, handle resizeHandle) bool {
+	switch handle {
+	case handleTopLeft:
+		return cx >= radius && cy >= radius
+	case handleTopRight:
+		return bufW-1-cx >= radius && cy >= radius
+	case handleBottomLeft:
+		return cx >= radius && bufH-1-cy >= radius
+	case handleBottomRight:
+		return bufW-1-cx >= radius && bufH-1-cy >= radius
+	default:
+		return true
+	}
+}
+
 func (r *RegionSelector) drawCornerHandle(data []byte, stride, bufW, bufH, cx, cy, radius int, handle resizeHandle) {
+	skipInner := cornerHandleFitsOuter(cx, cy, bufW, bufH, radius, handle)
 	radSq := radius * radius
 	for dy := -radius; dy <= radius; dy++ {
 		py := cy + dy
@@ -497,22 +517,25 @@ func (r *RegionSelector) drawCornerHandle(data []byte, stride, bufW, bufH, cx, c
 			if dx*dx+dy*dy > radSq {
 				continue
 			}
-			switch handle {
-			case handleTopLeft:
-				if dx >= 0 && dy >= 0 {
-					continue
-				}
-			case handleTopRight:
-				if dx <= 0 && dy >= 0 {
-					continue
-				}
-			case handleBottomLeft:
-				if dx >= 0 && dy <= 0 {
-					continue
-				}
-			case handleBottomRight:
-				if dx <= 0 && dy <= 0 {
-					continue
+			// Keep the outer 3/4-disk when it fits; otherwise include the inner quadrant so edge handles stay visible.
+			if skipInner {
+				switch handle {
+				case handleTopLeft:
+					if dx >= 0 && dy >= 0 {
+						continue
+					}
+				case handleTopRight:
+					if dx <= 0 && dy >= 0 {
+						continue
+					}
+				case handleBottomLeft:
+					if dx >= 0 && dy <= 0 {
+						continue
+					}
+				case handleBottomRight:
+					if dx <= 0 && dy <= 0 {
+						continue
+					}
 				}
 			}
 			off := rowOff + px*4
