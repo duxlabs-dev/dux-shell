@@ -25,15 +25,16 @@ Item {
     readonly property var frameBar: SettingsData.frameBarConfig
     readonly property string connectedPopoutsReason: {
         const disabledBy = I18n.tr("Disabled by %1", "reason a setting is greyed out, %1 is a setting label or environment variable name");
+        const requires = I18n.tr("Requires %1", "reason a setting is greyed out, %1 is a setting label");
         switch (SettingsData.barPopoutsBlocker(bar.selectedBarConfig)) {
         case "hidden":
-            return disabledBy.arg(I18n.tr("Manual show/hide"));
+            return requires.arg(I18n.tr("Manual show/hide"));
         case "layerEnv":
             return disabledBy.arg(SettingsData.barLayerEnv(bar.selectedBarConfig));
         case "opacity":
             return disabledBy.arg(I18n.tr("Opacity"));
         case "background":
-            return I18n.tr("Requires %1", "reason a setting is greyed out, %1 is a setting label").arg(I18n.tr("Background", "island settings: satellite background toggle"));
+            return requires.arg(I18n.tr("Background", "island settings: satellite background toggle"));
         default:
             return "";
         }
