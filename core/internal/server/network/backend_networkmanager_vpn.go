@@ -447,7 +447,7 @@ func (b *NetworkManagerBackend) ConnectVPN(uuidOrName string, singleActive bool)
 				return err
 			case strings.Contains(errMsg, "not installed"):
 				return fmt.Errorf("gp-saml-gui is not installed (required for GlobalProtect SAML/SSO VPN)")
-			case strings.Contains(errMsg, "timed out") || strings.Contains(errMsg, "cancelled"):
+			case errors.Is(err, context.DeadlineExceeded):
 				return fmt.Errorf("GlobalProtect SAML authentication timed out — please try again")
 			case strings.Contains(errMsg, "no cookie"):
 				return fmt.Errorf("GlobalProtect SAML login did not complete — browser was closed before authentication finished")
