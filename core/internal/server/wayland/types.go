@@ -146,9 +146,12 @@ type Manager struct {
 	scheduleMutex sync.RWMutex
 	gammaState    GammaState
 
-	cachedIPLat   *float64
-	cachedIPLon   *float64
-	locationMutex sync.RWMutex
+	cachedIPLat      *float64
+	cachedIPLon      *float64
+	locating         bool
+	locationFailures int
+	locationRetryAt  time.Time
+	locationMutex    sync.RWMutex
 
 	subscribers pubsub.Broker[State]
 	dirty       chan struct{}

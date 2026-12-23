@@ -18,6 +18,8 @@ const (
 	defaultEndMinute         = 0
 	defaultElevationTwilight = -6.0
 	defaultElevationDaylight = 3.0
+
+	noLocationRecheck = 10 * time.Minute
 )
 
 type Manager struct {
@@ -32,6 +34,8 @@ type Manager struct {
 	locationMutex sync.RWMutex
 	cachedIPLat   *float64
 	cachedIPLon   *float64
+	// consecutive failed lookups, guarded by locationMutex
+	locationFailures int
 
 	geoClient geolocation.Client
 
@@ -187,6 +191,7 @@ func (m *Manager) WatchLoginctl(lm *loginctl.Manager) {
 	ch := lm.Subscribe("thememode")
 	m.wg.Go(func() {
 		defer lm.Unsubscribe("thememode", ch)
+		slept := false
 		for {
 			select {
 			case <-m.stopChan:
@@ -196,7 +201,12 @@ func (m *Manager) WatchLoginctl(lm *loginctl.Manager) {
 					return
 				}
 				if state.PreparingForSleep {
+					slept = true
 					continue
+				}
+				if slept {
+					slept = false
+					m.resetLocationRetry()
 				}
 				m.TriggerUpdate()
 			}
@@ -298,7 +308,10 @@ func (m *Manager) getConfig() Config {
 }
 
 func (m *Manager) SetGeoClient(client geolocation.Client) {
+	m.locationMutex.Lock()
 	m.geoClient = client
+	m.locationMutex.Unlock()
+	m.TriggerUpdate()
 }
 
 func (m *Manager) getLocation(config Config) (*float64, *float64) {
@@ -308,11 +321,9 @@ func (m *Manager) getLocation(config Config) (*float64, *float64) {
 	if !config.UseIPLocation {
 		return nil, nil
 	}
-	if m.geoClient == nil {
-		return nil, nil
-	}
 
 	m.locationMutex.RLock()
+	client := m.geoClient
 	if m.cachedIPLat != nil && m.cachedIPLon != nil {
 		lat, lon := m.cachedIPLat, m.cachedIPLon
 		m.locationMutex.RUnlock()
@@ -320,17 +331,36 @@ func (m *Manager) getLocation(config Config) (*float64, *float64) {
 	}
 	m.locationMutex.RUnlock()
 
-	location, err := m.geoClient.GetLocation()
-	if err != nil {
+	if client == nil {
 		return nil, nil
 	}
+	location, err := client.GetLocation()
 
 	m.locationMutex.Lock()
+	defer m.locationMutex.Unlock()
+	if err != nil {
+		m.locationFailures++
+		return nil, nil
+	}
+	m.locationFailures = 0
 	m.cachedIPLat = &location.Latitude
 	m.cachedIPLon = &location.Longitude
-	m.locationMutex.Unlock()
+	return &location.Latitude, &location.Longitude
+}
 
-	return m.cachedIPLat, m.cachedIPLon
+func (m *Manager) locationRetryDelay(config Config) time.Duration {
+	m.locationMutex.RLock()
+	defer m.locationMutex.RUnlock()
+	if !config.UseIPLocation || m.locationFailures == 0 {
+		return noLocationRecheck
+	}
+	return geolocation.RetryDelay(m.locationFailures)
+}
+
+func (m *Manager) resetLocationRetry() {
+	m.locationMutex.Lock()
+	defer m.locationMutex.Unlock()
+	m.locationFailures = 0
 }
 
 func statesEqual(a, b *State) bool {
@@ -396,7 +426,7 @@ func (m *Manager) computeLocationSchedule(now time.Time, config Config) (bool, t
 			currentIsLight = m.state.IsLight
 		}
 		m.stateMutex.RUnlock()
-		return currentIsLight, now.Add(10 * time.Minute)
+		return currentIsLight, now.Add(m.locationRetryDelay(config))
 	}
 
 	times, cond := wayland.CalculateSunTimesWithTwilight(*lat, *lon, now, config.ElevationTwilight, config.ElevationDaylight)
