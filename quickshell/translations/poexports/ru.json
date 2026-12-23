@@ -311,6 +311,9 @@
   "%1 years": {
     "%1 years": ""
   },
+  "%1 · %2": {
+    "%1 · %2": ""
+  },
   "%1, line %2": {
     "%1, line %2": ""
   },
@@ -334,6 +337,9 @@
   },
   "%1m ago": {
     "%1m ago": "%1 мин. назад"
+  },
+  "%1× guideline": {
+    "%1× guideline": ""
   },
   "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.": {
     "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.": "В режиме «Альтернатива» для разблокировки достаточно ключа. В режиме «Второй фактор» сначала требуется пароль или отпечаток пальца, затем ключ."
@@ -433,6 +439,9 @@
   },
   "AC power": {
     "AC power": "От сети"
+  },
+  "AQI": {
+    "AQI": ""
   },
   "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": {
     "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": "AUR-помощники интерактивны — следите за запросами в окне терминала. Это окно вернётся в режим ожидания после завершения обновления."
@@ -706,6 +715,9 @@
   },
   "Afternoon": {
     "Afternoon": "День"
+  },
+  "Air Quality": {
+    "Air Quality": ""
   },
   "Airplane mode": {
     "Airplane mode": ""
@@ -1391,6 +1403,9 @@
   "Behavior": {
     "Behavior": "Поведение"
   },
+  "Below": {
+    "Below": ""
+  },
   "Bento style only": {
     "Bento style only": ""
   },
@@ -1679,6 +1694,9 @@
   "Camera": {
     "Camera": "Камера"
   },
+  "Camera notch": {
+    "Camera notch": ""
+  },
   "Cancel all jobs for \"%1\"?": {
     "Cancel all jobs for \"%1\"?": "Отменить все задания принтера «%1»?"
   },
@@ -1885,6 +1903,12 @@
   },
   "Check status": {
     "Check status": "Проверить состояние"
+  },
+  "Check that Umbriel accepts the generated config": {
+    "Check that Umbriel accepts the generated config": ""
+  },
+  "Check your compositor config and try again.": {
+    "Check your compositor config and try again.": ""
   },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "Проверьте пользовательскую команду в Настройки → Док → Корзина."
@@ -2474,6 +2498,12 @@
   "Could not read the firewall rules: %1": {
     "Could not read the firewall rules: %1": ""
   },
+  "Could not update %1": {
+    "Could not update %1": ""
+  },
+  "Could not update the generated %1 config": {
+    "Could not update the generated %1 config": ""
+  },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": "Не удалось загрузить пароль точки доступа"
   },
@@ -3014,6 +3044,9 @@
   "Disabled (%1)": {
     "Disabled (%1)": ""
   },
+  "Disabled by %1": {
+    "Disabled by %1": ""
+  },
   "Disabled by Auto": {
     "Disabled by Auto": ""
   },
@@ -3338,6 +3371,9 @@
   "E": {
     "E": "В"
   },
+  "EAQI": {
+    "EAQI": ""
+  },
   "Edge": {
     "Edge": "По краю"
   },
@@ -3545,6 +3581,12 @@
   "Ethernet": {
     "Ethernet": "Ethernet"
   },
+  "European (EAQI)": {
+    "European (EAQI)": ""
+  },
+  "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.": {
+    "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.": ""
+  },
   "Evenly space tabs": {
     "Evenly space tabs": "Равномерно распределять вкладки"
   },
@@ -3646,6 +3688,9 @@
   },
   "Extreme": {
     "Extreme": "Экстремальный"
+  },
+  "Extremely poor": {
+    "Extremely poor": ""
   },
   "Fade": {
     "Fade": "Плавный переход"
@@ -3964,6 +4009,9 @@
   },
   "Faint edge on cards, pills and widgets": {
     "Faint edge on cards, pills and widgets": "Лёгкая обводка карточек, плашек и виджетов"
+  },
+  "Fair": {
+    "Fair": ""
   },
   "Family": {
     "Family": "Основной шрифт"
@@ -4499,6 +4547,9 @@
   "Golden Hour": {
     "Golden Hour": "Золотой час"
   },
+  "Good": {
+    "Good": ""
+  },
   "Goth corners": {
     "Goth corners": "Вогнутые углы"
   },
@@ -4604,6 +4655,9 @@
   "Hardware": {
     "Hardware": ""
   },
+  "Hazardous": {
+    "Hazardous": ""
+  },
   "Haze": {
     "Haze": "Дымка"
   },
@@ -4648,9 +4702,6 @@
   },
   "Hibernate failed": {
     "Hibernate failed": "Сбой гибернации"
-  },
-  "Hidden": {
-    "Hidden": "Скрытый"
   },
   "Hidden (%1)": {
     "Hidden (%1)": "Скрыто (%1)"
@@ -5070,6 +5121,9 @@
   "Index numbers": {
     "Index numbers": "Показывать номера"
   },
+  "Index scale": {
+    "Index scale": ""
+  },
   "Indicator style": {
     "Indicator style": "Форма индикаторов"
   },
@@ -5111,9 +5165,6 @@
   },
   "Injected palettes": {
     "Injected palettes": "Внешние палитры"
-  },
-  "Inline": {
-    "Inline": "Внутри дока"
   },
   "Inner authentication": {
     "Inner authentication": "Внутренняя аутентификация"
@@ -5525,9 +5576,6 @@
   },
   "Layers, fullscreen, exclusive zone": {
     "Layers, fullscreen, exclusive zone": "Слои, полноэкранные окна, отступы окон"
-  },
-  "Layout": {
-    "Layout": "Макет"
   },
   "Layout overrides": {
     "Layout overrides": "Свои параметры размещения"
@@ -5976,6 +6024,9 @@
   "Match folder colors to theme": {
     "Match folder colors to theme": ""
   },
+  "Match notch color": {
+    "Match notch color": ""
+  },
   "Match type": {
     "Match type": "Способ сравнения"
   },
@@ -6074,6 +6125,9 @@
   },
   "Maximum title width": {
     "Maximum title width": ""
+  },
+  "Mean PM2.5 of the past 24 hours in µg/m³": {
+    "Mean PM2.5 of the past 24 hours in µg/m³": ""
   },
   "Media / Launcher": {
     "Media / Launcher": "Плеер / запуск приложений"
@@ -7404,6 +7458,9 @@
   "Override border size": {
     "Override border size": "Своя толщина рамки"
   },
+  "Override frame radius": {
+    "Override frame radius": ""
+  },
   "Override global window opacity": {
     "Override global window opacity": ""
   },
@@ -7443,6 +7500,9 @@
   "PIN": {
     "PIN": "PIN"
   },
+  "PM2.5 %1 µg/m³": {
+    "PM2.5 %1 µg/m³": ""
+  },
   "Package name (e.g., docker)": {
     "Package name (e.g., docker)": "Имя пакета (например, docker)"
   },
@@ -7466,6 +7526,9 @@
   },
   "Paged grid": {
     "Paged grid": ""
+  },
+  "Paints the compact island black so it blends with the camera notch": {
+    "Paints the compact island black so it blends with the camera notch": ""
   },
   "Pair": {
     "Pair": "Сопрячь"
@@ -7814,6 +7877,9 @@
   },
   "Polkit integration is disabled. User management requires Polkit to elevate privileges.": {
     "Polkit integration is disabled. User management requires Polkit to elevate privileges.": "Интеграция с Polkit отключена. Для управления пользователями нужен Polkit, чтобы получать права администратора."
+  },
+  "Poor": {
+    "Poor": ""
   },
   "Popout": {
     "Popout": "Всплывающее окно"
@@ -9056,9 +9122,6 @@
   },
   "Search sessions...": {
     "Search sessions...": "Поиск сеансов..."
-  },
-  "Search settings": {
-    "Search settings": "Поиск настроек"
   },
   "Search shortcuts...": {
     "Search shortcuts...": "Поиск сочетаний клавиш…"
@@ -10425,6 +10488,9 @@
   "The highlighted marker shows the UV category: low, moderate, high, very high, or extreme.": {
     "The highlighted marker shows the UV category: low, moderate, high, very high, or extreme.": "Выделенный маркер показывает уровень УФ-индекса: низкий, умеренный, высокий, очень высокий или экстремальный."
   },
+  "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.": {
+    "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.": ""
+  },
   "The job queue of this printer is empty": {
     "The job queue of this printer is empty": "Очередь заданий этого принтера пуста"
   },
@@ -10896,6 +10962,12 @@
   "URL": {
     "URL": "URL"
   },
+  "US (AQI)": {
+    "US (AQI)": ""
+  },
+  "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.": {
+    "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.": ""
+  },
   "UV Index": {
     "UV Index": "УФ-индекс"
   },
@@ -10916,6 +10988,12 @@
   },
   "Ungrouped": {
     "Ungrouped": "Без группы"
+  },
+  "Unhealthy": {
+    "Unhealthy": ""
+  },
+  "Unhealthy for sensitive groups": {
+    "Unhealthy for sensitive groups": ""
   },
   "Uninstall": {
     "Uninstall": "Удалить"
@@ -11310,6 +11388,12 @@
   "Very High": {
     "Very High": "Очень высокое"
   },
+  "Very poor": {
+    "Very poor": ""
+  },
+  "Very unhealthy": {
+    "Very unhealthy": ""
+  },
   "Vibrant": {
     "Vibrant": "Яркий"
   },
@@ -11393,6 +11477,12 @@
   },
   "W": {
     "W": "W"
+  },
+  "WHO": {
+    "WHO": ""
+  },
+  "WHO guideline": {
+    "WHO guideline": ""
   },
   "Waiting": {
     "Waiting": ""
@@ -11628,6 +11718,9 @@
   "With windows on 1 and 4, also shows 2 and 3": {
     "With windows on 1 and 4, also shows 2 and 3": ""
   },
+  "Within guideline": {
+    "Within guideline": ""
+  },
   "Wobble damping": {
     "Wobble damping": ""
   },
@@ -11684,6 +11777,9 @@
   },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": "Рабочие пространства до указанного номера всегда видны и доступны для перехода."
+  },
+  "Wrap around": {
+    "Wrap around": ""
   },
   "Wrap the app command. %command% is replaced with the actual executable": {
     "Wrap the app command. %command% is replaced with the actual executable": "Команда-обёртка для приложения. Вместо %command% подставляется исполняемый файл приложения."
@@ -11751,6 +11847,12 @@
   "Your compositor does not support ext-background blur": {
     "Your compositor does not support ext-background blur": "Композитор не поддерживает размытие ext-background"
   },
+  "Your config.toml overrides DMS cursor settings: %1": {
+    "Your config.toml overrides DMS cursor settings: %1": ""
+  },
+  "Your config.toml overrides DMS layout settings: %1": {
+    "Your config.toml overrides DMS layout settings: %1": ""
+  },
   "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": {
     "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": "Будут удалены ваша конфигурация экрана входа и ссылки из его кэша в домашний каталог. Могут потребоваться права администратора. Чтобы восстановить связь, нажмите «Настроить»."
   },
@@ -11789,6 +11891,9 @@
   },
   "adverb, wallpaper changes every day at a set time": {
     "Daily": "Ежедневно"
+  },
+  "air quality category": {
+    "Moderate": ""
   },
   "and %1 more": {
     "and %1 more": "и ещё %1"

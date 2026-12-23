@@ -756,6 +756,13 @@
     "comment": "duration in years, %1 is a number"
   },
   {
+    "term": "%1 · %2",
+    "translation": "",
+    "context": "%1 · %2",
+    "reference": "",
+    "comment": "air quality index scale abbreviation, then its category, e.g. EAQI · Good"
+  },
+  {
     "term": "%1, line %2",
     "translation": "",
     "context": "%1, line %2",
@@ -810,6 +817,13 @@
     "context": "%1m ago",
     "reference": "",
     "comment": "Tailscale peer last seen time, %1 is a number of minutes | notification relative time, %1 is a number of minutes"
+  },
+  {
+    "term": "%1× guideline",
+    "translation": "",
+    "context": "%1× guideline",
+    "reference": "",
+    "comment": "WHO air quality reading as a multiple of the guideline value"
   },
   {
     "term": "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.",
@@ -1048,6 +1062,13 @@
     "context": "AM",
     "reference": "",
     "comment": "12 hour clock suffix before noon in time setting"
+  },
+  {
+    "term": "AQI",
+    "translation": "",
+    "context": "AQI",
+    "reference": "",
+    "comment": "US Air Quality Index abbreviation"
   },
   {
     "term": "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.",
@@ -1692,6 +1713,13 @@
     "context": "Afternoon",
     "reference": "",
     "comment": "time of day period name in weather view"
+  },
+  {
+    "term": "Air Quality",
+    "translation": "",
+    "context": "Air Quality",
+    "reference": "",
+    "comment": "weather air quality index metric label"
   },
   {
     "term": "Airplane mode",
@@ -3325,6 +3353,13 @@
     "comment": "island settings: behavior card title | settings card title: config profile picker options"
   },
   {
+    "term": "Below",
+    "translation": "",
+    "context": "Below",
+    "reference": "",
+    "comment": "island settings: the island sits under the camera notch"
+  },
+  {
     "term": "Bento style only",
     "translation": "",
     "context": "Bento style only",
@@ -3990,6 +4025,13 @@
     "comment": "toggle for the camera indicator icon"
   },
   {
+    "term": "Camera notch",
+    "translation": "",
+    "context": "Camera notch",
+    "reference": "",
+    "comment": "island settings: how the island meets a MacBook camera notch"
+  },
+  {
     "term": "Cancel",
     "translation": "",
     "context": "Cancel",
@@ -4485,6 +4527,20 @@
     "context": "Check status",
     "reference": "",
     "comment": "greeter settings button, runs dms-greeter status"
+  },
+  {
+    "term": "Check that Umbriel accepts the generated config",
+    "translation": "",
+    "context": "Check that Umbriel accepts the generated config",
+    "reference": "",
+    "comment": "warning toast when a generated Umbriel config could not be written"
+  },
+  {
+    "term": "Check your compositor config and try again.",
+    "translation": "",
+    "context": "Check your compositor config and try again.",
+    "reference": "",
+    "comment": "setup failed toast body"
   },
   {
     "term": "Check your custom command in Settings → Dock → Trash.",
@@ -5915,6 +5971,20 @@
     "comment": "firewall info message"
   },
   {
+    "term": "Could not update %1",
+    "translation": "",
+    "context": "Could not update %1",
+    "reference": "",
+    "comment": "setup failed toast title, %1 is a dms config file"
+  },
+  {
+    "term": "Could not update the generated %1 config",
+    "translation": "",
+    "context": "Could not update the generated %1 config",
+    "reference": "",
+    "comment": "warning toast when a generated Umbriel config could not be written, %1 is layout or cursor"
+  },
+  {
     "term": "Couldn't load hotspot password",
     "translation": "",
     "context": "Couldn't load hotspot password",
@@ -7238,6 +7308,13 @@
     "comment": "count of disabled audio output cards"
   },
   {
+    "term": "Disabled by %1",
+    "translation": "",
+    "context": "Disabled by %1",
+    "reference": "",
+    "comment": "reason a setting is greyed out, %1 is a setting label or environment variable name"
+  },
+  {
     "term": "Disabled by Auto",
     "translation": "",
     "context": "Disabled by Auto",
@@ -8001,6 +8078,13 @@
     "comment": "East compass direction"
   },
   {
+    "term": "EAQI",
+    "translation": "",
+    "context": "EAQI",
+    "reference": "",
+    "comment": "European Air Quality Index abbreviation"
+  },
+  {
     "term": "Edge",
     "translation": "",
     "context": "Edge",
@@ -8491,6 +8575,20 @@
     "comment": "network status"
   },
   {
+    "term": "European (EAQI)",
+    "translation": "",
+    "context": "European (EAQI)",
+    "reference": "",
+    "comment": "air quality index scale option"
+  },
+  {
+    "term": "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.",
+    "translation": "",
+    "context": "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Evenly space tabs",
     "translation": "",
     "context": "Evenly space tabs",
@@ -8727,6 +8825,13 @@
     "context": "Extreme",
     "reference": "",
     "comment": "uv index category"
+  },
+  {
+    "term": "Extremely poor",
+    "translation": "",
+    "context": "Extremely poor",
+    "reference": "",
+    "comment": "air quality category"
   },
   {
     "term": "Fade",
@@ -9469,6 +9574,13 @@
     "context": "Faint edge on cards, pills and widgets",
     "reference": "",
     "comment": "surface layer outline toggle description"
+  },
+  {
+    "term": "Fair",
+    "translation": "",
+    "context": "Fair",
+    "reference": "",
+    "comment": "air quality category"
   },
   {
     "term": "Family",
@@ -10752,6 +10864,13 @@
     "comment": ""
   },
   {
+    "term": "Good",
+    "translation": "",
+    "context": "Good",
+    "reference": "",
+    "comment": "air quality category"
+  },
+  {
     "term": "Goth corners",
     "translation": "",
     "context": "Goth corners",
@@ -10995,6 +11114,13 @@
     "context": "Hardware",
     "reference": "",
     "comment": "system info section"
+  },
+  {
+    "term": "Hazardous",
+    "translation": "",
+    "context": "Hazardous",
+    "reference": "",
+    "comment": "air quality category"
   },
   {
     "term": "Haze",
@@ -12136,6 +12262,13 @@
     "context": "Index numbers",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Index scale",
+    "translation": "",
+    "context": "Index scale",
+    "reference": "",
+    "comment": "weather air quality widget option label for the air quality index scale"
   },
   {
     "term": "Indicator style",
@@ -14301,6 +14434,13 @@
     "comment": "icon theme toggle, recolors the picked icon pack's folders with the theme colors"
   },
   {
+    "term": "Match notch color",
+    "translation": "",
+    "context": "Match notch color",
+    "reference": "",
+    "comment": "island settings toggle: paint the compact island black around the camera notch"
+  },
+  {
     "term": "Match type",
     "translation": "",
     "context": "Match type",
@@ -14537,6 +14677,13 @@
     "context": "Maximum title width",
     "reference": "",
     "comment": "media widget settings"
+  },
+  {
+    "term": "Mean PM2.5 of the past 24 hours in µg/m³",
+    "translation": "",
+    "context": "Mean PM2.5 of the past 24 hours in µg/m³",
+    "reference": "",
+    "comment": "unit of the WHO air quality reading"
   },
   {
     "term": "Media",
@@ -14880,6 +15027,13 @@
     "context": "Moderate",
     "reference": "",
     "comment": "uv index category"
+  },
+  {
+    "term": "Moderate",
+    "translation": "",
+    "context": "air quality category",
+    "reference": "",
+    "comment": ""
   },
   {
     "term": "Modes this display does not report support for are hidden",
@@ -16566,7 +16720,7 @@
     "translation": "",
     "context": "None",
     "reference": "",
-    "comment": "Tailscale exit node: none selected | bar click action | bar system monitor widget label: nothing | desktop widget background option | island activity settings | no secondary time zone selected | wallpaper transition option | workspace color option"
+    "comment": "Tailscale exit node: none selected | bar click action | bar system monitor widget label: nothing | desktop widget background option | icon shape, app icons drawn without a tile | island activity settings | no secondary time zone selected | wallpaper transition option | workspace color option"
   },
   {
     "term": "None active",
@@ -17724,6 +17878,13 @@
     "comment": ""
   },
   {
+    "term": "Override frame radius",
+    "translation": "",
+    "context": "Override frame radius",
+    "reference": "",
+    "comment": "toggle: stop the frame radius following the window radius"
+  },
+  {
     "term": "Override global window opacity",
     "translation": "",
     "context": "Override global window opacity",
@@ -17822,6 +17983,13 @@
     "comment": "12 hour clock suffix after noon in time setting"
   },
   {
+    "term": "PM2.5 %1 µg/m³",
+    "translation": "",
+    "context": "PM2.5 %1 µg/m³",
+    "reference": "",
+    "comment": "fine particulate matter concentration"
+  },
+  {
     "term": "Package name (e.g., docker)",
     "translation": "",
     "context": "Package name (e.g., docker)",
@@ -17876,6 +18044,13 @@
     "context": "Paged grid",
     "reference": "",
     "comment": "wallpaper tab layout option"
+  },
+  {
+    "term": "Paints the compact island black so it blends with the camera notch",
+    "translation": "",
+    "context": "Paints the compact island black so it blends with the camera notch",
+    "reference": "",
+    "comment": "island settings: match notch color toggle description"
   },
   {
     "term": "Pair",
@@ -18688,6 +18863,13 @@
     "context": "Polkit integration is disabled. User management requires Polkit to elevate privileges.",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Poor",
+    "translation": "",
+    "context": "Poor",
+    "reference": "",
+    "comment": "air quality category"
   },
   {
     "term": "Popout",
@@ -20486,7 +20668,7 @@
     "translation": "",
     "context": "Requires %1",
     "reference": "",
-    "comment": "missing program | version requirement"
+    "comment": "missing program | reason a setting is greyed out, %1 is a setting label | version requirement"
   },
   {
     "term": "Requires %1",
@@ -21389,7 +21571,7 @@
     "translation": "",
     "context": "Scale",
     "reference": "",
-    "comment": "noun, font scale slider and display scale setting label"
+    "comment": "noun, font scale slider and display scale setting label | wallpaper zoom scale slider"
   },
   {
     "term": "Scale battery level to charge limit",
@@ -25032,6 +25214,13 @@
     "comment": ""
   },
   {
+    "term": "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.",
+    "translation": "",
+    "context": "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "The job queue of this printer is empty",
     "translation": "",
     "context": "The job queue of this printer is empty",
@@ -26145,6 +26334,20 @@
     "comment": "Plugin registry repository address"
   },
   {
+    "term": "US (AQI)",
+    "translation": "",
+    "context": "US (AQI)",
+    "reference": "",
+    "comment": "air quality index scale option"
+  },
+  {
+    "term": "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.",
+    "translation": "",
+    "context": "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "UV Index",
     "translation": "",
     "context": "UV Index",
@@ -26170,7 +26373,7 @@
     "translation": "",
     "context": "Undo",
     "reference": "",
-    "comment": "reinstall the plugin that was just uninstalled | screenshot markup, reverts the last edit"
+    "comment": "reinstall the plugin that was just uninstalled | revert last wallpaper position change | screenshot markup, reverts the last edit"
   },
   {
     "term": "Unfocused color",
@@ -26192,6 +26395,20 @@
     "context": "Ungrouped",
     "reference": "",
     "comment": "section header for desktop widgets without a group"
+  },
+  {
+    "term": "Unhealthy",
+    "translation": "",
+    "context": "Unhealthy",
+    "reference": "",
+    "comment": "air quality category"
+  },
+  {
+    "term": "Unhealthy for sensitive groups",
+    "translation": "",
+    "context": "Unhealthy for sensitive groups",
+    "reference": "",
+    "comment": "air quality category"
   },
   {
     "term": "Uninstall",
@@ -27125,6 +27342,20 @@
     "comment": "process priority preset | quality level option"
   },
   {
+    "term": "Very poor",
+    "translation": "",
+    "context": "Very poor",
+    "reference": "",
+    "comment": "air quality category"
+  },
+  {
+    "term": "Very unhealthy",
+    "translation": "",
+    "context": "Very unhealthy",
+    "reference": "",
+    "comment": "air quality category"
+  },
+  {
     "term": "Vibrant",
     "translation": "",
     "context": "Vibrant",
@@ -27333,6 +27564,20 @@
     "context": "system monitor bars: short marker for disk write",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "WHO",
+    "translation": "",
+    "context": "WHO",
+    "reference": "",
+    "comment": "World Health Organization abbreviation"
+  },
+  {
+    "term": "WHO guideline",
+    "translation": "",
+    "context": "WHO guideline",
+    "reference": "",
+    "comment": "air quality scale option, the World Health Organization's PM2.5 guideline"
   },
   {
     "term": "Waiting",
@@ -27881,6 +28126,13 @@
     "comment": "workspace switcher fill gaps toggle description"
   },
   {
+    "term": "Within guideline",
+    "translation": "",
+    "context": "Within guideline",
+    "reference": "",
+    "comment": "WHO air quality category"
+  },
+  {
     "term": "Wobble damping",
     "translation": "",
     "context": "Wobble damping",
@@ -28019,6 +28271,13 @@
     "context": "Workspaces up to the count are always shown and can be opened",
     "reference": "",
     "comment": "workspace switcher minimum workspaces description on compositors with persistent workspaces"
+  },
+  {
+    "term": "Wrap around",
+    "translation": "",
+    "context": "Wrap around",
+    "reference": "",
+    "comment": "island settings: the island wraps around the camera notch and uses the space beside it"
   },
   {
     "term": "Wrap the app command. %command% is replaced with the actual executable",
@@ -28173,6 +28432,20 @@
     "context": "Your compositor does not support ext-background blur",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Your config.toml overrides DMS cursor settings: %1",
+    "translation": "",
+    "context": "Your config.toml overrides DMS cursor settings: %1",
+    "reference": "",
+    "comment": "warning listing keys from Umbriel's config.toml that override DMS-generated cursor settings"
+  },
+  {
+    "term": "Your config.toml overrides DMS layout settings: %1",
+    "translation": "",
+    "context": "Your config.toml overrides DMS layout settings: %1",
+    "reference": "",
+    "comment": "warning listing keys from Umbriel's config.toml that override DMS-generated settings"
   },
   {
     "term": "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.",
