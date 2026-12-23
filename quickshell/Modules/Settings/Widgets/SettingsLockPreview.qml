@@ -19,8 +19,21 @@ Item {
     readonly property var display: Quickshell.screens.find(screen => screen.name === screenName) ?? Quickshell.screens[0] ?? null
     readonly property string displayName: display?.name ?? ""
     readonly property string lockPath: SettingsData.lockScreenWallpaperPath
+    readonly property bool hasCustomLockWallpaper: lockPath !== ""
     readonly property real aspect: display ? display.width / display.height : Math.max(1, width) / Math.max(1, height)
     readonly property real focusX: thumb.x + minimap.focusX
+    readonly property var wallpaperPos: {
+        if (hasCustomLockWallpaper)
+            return {
+                x: 50,
+                y: 50,
+                scale: 1
+            };
+        SessionData.wallpaperPositions;
+        SettingsUiState.liveWallpaperPosition;
+        SessionData.perMonitorWallpaper;
+        return SettingsUiState.getLiveWallpaperPosition(displayName, thumb.path);
+    }
 
     signal openSettings
     signal browse
@@ -46,10 +59,13 @@ Item {
             activateIcon: "settings"
             activateText: I18n.tr("Lock screen")
             placeholderIcon: "lock"
-            showMaterial: root.lockPath === ""
+            showMaterial: !root.hasCustomLockWallpaper
             materialComposition: SessionData.getMonitorMaterialWallpaper(root.displayName)
             path: root.lockPath || SessionData.getMonitorWallpaperImage(root.displayName) || ""
-            fillModeName: SettingsData.lockScreenWallpaperFillMode || (root.lockPath !== "" ? "Fill" : SessionData.getMonitorWallpaperFillMode(root.displayName))
+            fillModeName: SettingsData.lockScreenWallpaperFillMode || (root.hasCustomLockWallpaper ? "Fill" : SessionData.getMonitorWallpaperFillMode(root.displayName))
+            posX: root.wallpaperPos.x
+            posY: root.wallpaperPos.y
+            zoomScale: root.wallpaperPos.scale
             onActivated: root.openSettings()
             onBrowse: root.browse()
 
