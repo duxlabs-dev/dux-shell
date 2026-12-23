@@ -692,9 +692,13 @@ func (m *Manager) recalcSchedule(now time.Time) {
 }
 
 func (m *Manager) SetGeoClient(client geolocation.Client) {
+	m.locationMutex.Lock()
 	m.geoClient = client
+	m.locationMutex.Unlock()
+	m.triggerUpdate()
 }
 
+// getLocation must not block, it runs under scheduleMutex and on the wayland actor.
 func (m *Manager) getLocation() (*float64, *float64) {
 	config := m.configSnapshot()
 
@@ -704,28 +708,66 @@ func (m *Manager) getLocation() (*float64, *float64) {
 	if !config.UseIPLocation {
 		return nil, nil
 	}
-	if m.geoClient == nil {
-		return nil, nil
-	}
 
 	m.locationMutex.RLock()
-	if m.cachedIPLat != nil && m.cachedIPLon != nil {
-		lat, lon := m.cachedIPLat, m.cachedIPLon
-		m.locationMutex.RUnlock()
-		return lat, lon
-	}
-	m.locationMutex.RUnlock()
+	defer m.locationMutex.RUnlock()
+	return m.cachedIPLat, m.cachedIPLon
+}
 
-	location, err := m.geoClient.GetLocation()
-	if err != nil {
-		return nil, nil
+func (m *Manager) needsIPLocation() bool {
+	m.configMutex.RLock()
+	defer m.configMutex.RUnlock()
+	return m.config.UseIPLocation &&
+		(m.config.Latitude == nil || m.config.Longitude == nil) &&
+		(m.config.ManualSunrise == nil || m.config.ManualSunset == nil)
+}
+
+// requestLocation starts a due lookup, or returns how long until the next one is due.
+func (m *Manager) requestLocation() time.Duration {
+	if !m.needsIPLocation() {
+		return 0
 	}
 
 	m.locationMutex.Lock()
+	defer m.locationMutex.Unlock()
+	if m.geoClient == nil || m.cachedIPLat != nil || m.locating {
+		return 0
+	}
+	if wait := time.Until(m.locationRetryAt); wait > 0 {
+		return wait
+	}
+	m.locating = true
+	go m.lookupLocation(m.geoClient)
+	return 0
+}
+
+func (m *Manager) resetLocationRetry() {
+	m.locationMutex.Lock()
+	m.locationFailures = 0
+	m.locationRetryAt = time.Time{}
+	pending := m.cachedIPLat == nil
+	m.locationMutex.Unlock()
+	if pending && m.needsIPLocation() {
+		m.triggerUpdate()
+	}
+}
+
+func (m *Manager) lookupLocation(client geolocation.Client) {
+	defer m.triggerUpdate()
+	location, err := client.GetLocation()
+
+	m.locationMutex.Lock()
+	defer m.locationMutex.Unlock()
+	m.locating = false
+	if err != nil {
+		log.Warnf("gamma: location lookup failed: %v", err)
+		m.locationFailures++
+		m.locationRetryAt = time.Now().Add(geolocation.RetryDelay(m.locationFailures))
+		return
+	}
+	m.locationFailures = 0
 	m.cachedIPLat = &location.Latitude
 	m.cachedIPLon = &location.Longitude
-	m.locationMutex.Unlock()
-	return m.cachedIPLat, m.cachedIPLon
 }
 
 func (m *Manager) hasValidSchedule() bool {
@@ -890,6 +932,7 @@ func (m *Manager) schedulerLoop() {
 		m.configMutex.RUnlock()
 
 		now := time.Now()
+		locationRetry := m.requestLocation()
 		m.recalcSchedule(now)
 		// publish independent of output readiness so night status never
 		// presents a stale schedule while applies are blocked (#2967)
@@ -901,6 +944,9 @@ func (m *Manager) schedulerLoop() {
 			if waitDur = time.Until(deadline); waitDur < time.Second {
 				waitDur = time.Second
 			}
+		}
+		if locationRetry > 0 {
+			waitDur = min(waitDur, locationRetry)
 		}
 		timer.Reset(waitDur)
 
@@ -1227,6 +1273,7 @@ func (m *Manager) handleDBusSignal(sig *dbus.Signal) {
 	if !ok || preparing {
 		return
 	}
+	m.resetLocationRetry()
 	if !m.needsControls() {
 		return
 	}
@@ -1328,6 +1375,8 @@ func (m *Manager) SetUseIPLocation(use bool) {
 		m.locationMutex.Lock()
 		m.cachedIPLat = nil
 		m.cachedIPLon = nil
+		m.locationFailures = 0
+		m.locationRetryAt = time.Time{}
 		m.locationMutex.Unlock()
 	}
 	m.triggerUpdate()
