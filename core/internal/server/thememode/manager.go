@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/geolocation"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/localtime"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/loginctl"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wayland"
@@ -60,7 +61,7 @@ func NewManager() *Manager {
 		updateTrigger: make(chan struct{}, 1),
 	}
 
-	m.updateState(time.Now())
+	m.updateState(localtime.Now())
 
 	m.wg.Add(1)
 	go m.schedulerLoop()
@@ -220,7 +221,7 @@ func (m *Manager) schedulerLoop() {
 	var timer *time.Timer
 	for {
 		config := m.getConfig()
-		now := time.Now()
+		now := localtime.Now()
 		var isLight bool
 		var next time.Time
 		if config.Enabled {

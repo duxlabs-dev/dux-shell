@@ -1,12 +1,14 @@
 package wallpaper
 
 import (
+	"maps"
 	"reflect"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/localtime"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/loginctl"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
 )
@@ -150,9 +152,10 @@ func (m *Manager) schedulerLoop() {
 	resets := map[string]bool{}
 	var seq uint64
 	var timer *time.Timer
+	zone := localtime.Now().Location()
 
 	for {
-		now := time.Now()
+		now := localtime.Now()
 		config := m.getConfig()
 		active := activeSchedules(config)
 
@@ -160,6 +163,11 @@ func (m *Manager) schedulerLoop() {
 			if _, ok := active[key]; !ok {
 				delete(schedules, key)
 			}
+		}
+		// Rebuilding a daily schedule moves it to the new zone and still catches up on a time that already passed there.
+		if now.Location() != zone {
+			zone = now.Location()
+			maps.DeleteFunc(schedules, func(_ string, s *activeSchedule) bool { return s.cfg.Mode == "time" })
 		}
 		firesDirty := false
 		for key, cfg := range active {

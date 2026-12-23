@@ -63,7 +63,7 @@ test("a profile saved before temperatureUnit keeps its units", () => {
 });
 
 test("a profile saved with the time_weather group keeps its clock and weather values", () => {
-    const saved = { groups: ["cursor", "time_weather"], settings: { clockFormat: "24h", useFahrenheit: true } };
+    const saved = { groups: ["cursor", "time_weather"], settings: { clockFormat: "24h", temperatureUnit: "f" } };
     const groups = profiles.renamed(saved.groups);
     assert.deepEqual(plain(groups), ["cursor", "date_time", "weather"]);
     assert.deepEqual(plain(profiles.scoped({ ...saved, groups }).settings), saved.settings);

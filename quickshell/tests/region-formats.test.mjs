@@ -1,11 +1,16 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
+import vm from "node:vm";
 import { loadScript } from "./qml-script.mjs";
 
 const settingsStore = loadScript(new URL("../Common/settings/SettingsStore.js", import.meta.url));
 const sessionStore = loadScript(new URL("../Common/settings/SessionStore.js", import.meta.url));
 const units = loadScript(new URL("../Common/Units.js", import.meta.url));
 const dateFormats = loadScript(new URL("../Common/DateFormats.js", import.meta.url));
+
+const spec = loadScript(new URL("../Common/settings/SettingsSpec.js", import.meta.url));
+const settingsDataSource = readFileSync(new URL("../Common/SettingsData.qml", import.meta.url), "utf8");
 
 const METRIC = 0;
 const IMPERIAL_US = 1;
@@ -44,7 +49,41 @@ test("v51 to v52 keeps a temperatureUnit already present", () => {
     assert.equal(migrated.temperatureUnit, "auto");
 });
 
-test("v52 to v53 gives each date widget and clock the format it showed", () => {
+function settingsData(names, globals) {
+    const context = vm.createContext({ Store: settingsStore, Spec: spec, AdminPolicy: { lockSettings: {} }, Qt: { callLater() {} }, log: { warn() {} }, ...globals });
+    context.root = context;
+    for (const name of names)
+        vm.runInContext(settingsDataSource.match(new RegExp(`^    function ${name}\\([^\\n]*\\) \\{\\n[\\s\\S]*?^    \\}`, "m"))[0], context);
+    return context;
+}
+
+test("a file without a version keeps its useFahrenheit across a load", () => {
+    const cases = [
+        [{ useFahrenheit: true, windSpeedUnit: "kmh" }, "f"],
+        [{ useFahrenheit: false }, "c"],
+        [{ useFahrenheit: true, temperatureUnit: "auto" }, "auto"],
+        [{ useFahrenheit: true, configVersion: 54 }, "auto"],
+        [{}, "auto"]
+    ];
+    for (const [file, unit] of cases) {
+        const context = settingsData(["_loadSettings"], {
+            SettingsData: { Stage: { Partial: 2, Ready: 3 } },
+            settingsConfigVersion: 54,
+            _hasLoaded: true,
+            _settingsStage: 3,
+            _parseError: false,
+            frameEnabled: false,
+            frameMode: "",
+            _getSettingsObjectFromFiles: () => ({ ...file })
+        });
+
+        assert.equal(context._loadSettings(true), false, "a read-only file must not become an unsaved change");
+        assert.equal(context.temperatureUnit, unit);
+        assert.equal(context.windSpeedUnit, file.windSpeedUnit ?? "auto");
+    }
+});
+
+test("v53 to v54 gives each date widget and clock the format it showed", () => {
     const widget = (id, widgetType, config) => ({ id, widgetType, config });
     const migrate = settings => settingsStore.migrateToVersion({ configVersion: 52, ...settings }, 53);
     const config = (list, id) => list.find(inst => inst.id === id).config;

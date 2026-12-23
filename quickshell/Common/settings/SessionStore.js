@@ -1,6 +1,7 @@
 .pragma library
 .import "./SessionSpec.js" as SpecModule
 .import "../Coordinates.js" as Coordinates
+.import "../../DCommon/Common/settings/SharedSessionSpec.js" as Shared
 .import "../../DCommon/Common/settings/SpecUtil.js" as Util
 
 function parse(root, jsonObj) {
@@ -157,7 +158,7 @@ function migrateToVersion(obj, targetVersion, settingsData) {
         delete session.themeModeShareGammaSettings;
         // A missing key was the New York placeholder, never a real location: it migrates as unset.
         convertLocations(session);
-        if (!(currentVersion === 0 && hasAny(session, SEEDED_KEYS)))
+        if (!keepsSeededLocation(obj))
             seedLocation(session, false);
         session.configVersion = 9;
     }
@@ -181,15 +182,13 @@ function coordinatesNear(aLat, aLon, bLat, bLon) {
 }
 
 var THEME_SCHEDULE_KEYS = ["themeModeStartHour", "themeModeStartMinute", "themeModeEndHour", "themeModeEndMinute"];
-var SEEDED_KEYS = ["regionLocation", "regionLocationAuto", "weatherLocationOverride", "nightModeLocationOverride", "themeModeLocationOverride", "themeModeUseIPLocation", "themeModeLocation"];
 
 function hasAny(session, keys) {
     return keys.some(key => session[key] !== undefined);
 }
 
-// A versionless session, like one Home Manager writes, migrates on every load; once it holds the new keys, seeding would overwrite them.
 function keepsSeededLocation(session) {
-    return !!session && !session.configVersion && hasAny(session, SEEDED_KEYS);
+    return Shared.keepsSeededLocation(session);
 }
 
 var SEED_SOURCE_KEYS = ["weatherLocation", "nightModeLocation", "nightModeUseIPLocation", "nightModeAutoMode", "themeModeAutoMode"];
