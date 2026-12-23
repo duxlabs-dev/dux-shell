@@ -343,7 +343,7 @@ Singleton {
     property bool showSeconds: Spec.SPEC.showSeconds.def
     property bool padHours12Hour: Spec.SPEC.padHours12Hour.def
     property bool showAmPm: Spec.SPEC.showAmPm.def
-    property bool useFahrenheit: Spec.SPEC.useFahrenheit.def
+    readonly property bool useFahrenheit: Units.fahrenheit(temperatureUnit, Qt.locale().measurementSystem)
     property string windSpeedUnit: Spec.SPEC.windSpeedUnit.def
     property string temperatureUnit: Spec.SPEC.temperatureUnit.def
     property int motionDuration: Spec.SPEC.motionDuration.def
@@ -2149,8 +2149,7 @@ Singleton {
             "scheduleAuthApply": scheduleAuthApply,
             "scheduleGreeterAutoLoginSync": scheduleGreeterAutoLoginSync,
             "markGreeterSyncPending": markGreeterSyncPending,
-            "syncLauncherHistory": syncLauncherHistory,
-            "syncUseFahrenheit": syncUseFahrenheit
+            "syncLauncherHistory": syncLauncherHistory
         })
 
     function set(key, value) {
@@ -2313,8 +2312,8 @@ Singleton {
         const prevFrameEnabled = frameEnabled;
         const prevFrameMode = frameMode;
         unsavedChanges = loadedSettings !== JSON.stringify(obj);
+        Store.adoptTemperatureUnit(obj);
         Store.parse(root, Object.assign(obj, AdminPolicy.lockSettings));
-        syncUseFahrenheit();
 
         // set() enforces this pair, but a hand-edited settings bypass set() entirely.
         if (frameEnabled)
@@ -2372,7 +2371,6 @@ Singleton {
             Qt.callLater(_initIconFolders);
         }
         pruneGreeterSyncPending();
-        syncUseFahrenheit();
         const seedSource = SessionData.locationSeedSource;
         if (seedSource) {
             SessionData.locationSeedSource = null;
@@ -2776,13 +2774,6 @@ Singleton {
 
     function getEffectiveDateFormat() {
         return clockDateFormat || effectiveRegionDateFormat;
-    }
-
-    // useFahrenheit stays a stored bool because the greeter and plugins read it; temperatureUnit adds "auto".
-    function syncUseFahrenheit() {
-        if (isManaged("useFahrenheit"))
-            return;
-        useFahrenheit = Units.fahrenheit(temperatureUnit, Qt.locale().measurementSystem);
     }
 
     function effectiveWindSpeedUnit() {

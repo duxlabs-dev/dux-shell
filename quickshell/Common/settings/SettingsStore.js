@@ -958,6 +958,10 @@ function legacyUnits(settings) {
         settings.windSpeedUnit = "kmh";
 }
 
+function adoptTemperatureUnit(settings) {
+    Shared.adoptTemperatureUnit(settings);
+}
+
 // v53: DMS controls the terminal opacity only when asked to, and follows the surface opacity unless overridden. A custom terminal opacity stays as an override.
 function migrateTerminalOpacityOverride(settings) {
     if (settings.terminalOpacityEnabled !== undefined)

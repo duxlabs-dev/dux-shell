@@ -45,7 +45,8 @@ Singleton {
     property int retryAttempts: 0
     property int maxRetryAttempts: 3
     property int retryDelay: 30000
-    property int lastFetchTime: 0
+    // Date.now() overflows an int.
+    property real lastFetchTime: 0
     property int minFetchInterval: 30000
     property int persistentRetryCount: 0
     property int _geocodeReqId: 0
@@ -727,7 +728,7 @@ Singleton {
         }
 
         const now = Date.now();
-        if (!moved && now - root.lastFetchTime < root.minFetchInterval) {
+        if (!moved && root.weather.available && now - root.lastFetchTime < root.minFetchInterval) {
             return;
         }
 
@@ -1000,7 +1001,7 @@ Singleton {
         running: false
         repeat: false
         onTriggered: {
-            root.fetchWeather();
+            root.forceRefresh();
         }
     }
 
@@ -1013,7 +1014,7 @@ Singleton {
             if (!root.weather.available) {
                 root.weather.loading = true;
             }
-            root.fetchWeather();
+            root.forceRefresh();
         }
     }
 

@@ -29,6 +29,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/freedesktop"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/globalshortcuts"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/locale"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/localtime"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/location"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/loginctl"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/network"
@@ -444,9 +445,31 @@ func InitializeTimedateManager() error {
 		return err
 	}
 	timedateManager = manager
+	go followTimezone(manager.Subscribe("localtime"))
 
 	log.Info("Timedate manager initialized")
 	return nil
+}
+
+func followTimezone(states <-chan timedate.State) {
+	for state := range states {
+		changed, err := localtime.SetZone(state.Timezone)
+		if err != nil {
+			log.Warnf("Failed to load time zone %q: %v", state.Timezone, err)
+		}
+		if !changed {
+			continue
+		}
+		if waylandManager != nil {
+			waylandManager.TriggerUpdate()
+		}
+		if themeModeManager != nil {
+			themeModeManager.TriggerUpdate()
+		}
+		if wallpaperManager != nil {
+			wallpaperManager.TriggerUpdate()
+		}
+	}
 }
 
 func InitializeLocaleManager() error {
