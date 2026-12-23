@@ -5854,7 +5854,8 @@
       "taskbar",
       "topbar"
     ],
-    "parentLabel": "Bar"
+    "parentLabel": "Bar",
+    "conditionKey": "frameDisabled"
   },
   {
     "section": "connectedPopoutsSatellites",
@@ -5877,7 +5878,7 @@
       "widgets"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled"
+    "conditionKey": "islandUnframed"
   },
   {
     "section": "barCornerStyle",
