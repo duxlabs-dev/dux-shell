@@ -23,6 +23,21 @@ Item {
     readonly property bool selectedIslandNotch: bar.selectedBarIsIsland && !root.selectedIslandFree && bar.islandSetting("islandNotch")
     readonly property int frameInsetPaddingDisplay: Math.round(SettingsData.frameBarContentGap)
     readonly property var frameBar: SettingsData.frameBarConfig
+    readonly property string connectedPopoutsReason: {
+        const disabledBy = I18n.tr("Disabled by %1", "reason a setting is greyed out, %1 is a setting label or environment variable name");
+        switch (SettingsData.barPopoutsBlocker(bar.selectedBarConfig)) {
+        case "hidden":
+            return disabledBy.arg(I18n.tr("Manual show/hide"));
+        case "layerEnv":
+            return disabledBy.arg(SettingsData.barLayerEnv(bar.selectedBarConfig));
+        case "opacity":
+            return disabledBy.arg(I18n.tr("Opacity"));
+        case "background":
+            return I18n.tr("Requires %1", "reason a setting is greyed out, %1 is a setting label").arg(I18n.tr("Background", "island settings: satellite background toggle"));
+        default:
+            return "";
+        }
+    }
 
     function updateFrameBar(updates) {
         if (!frameBar)
@@ -267,7 +282,8 @@ Item {
                     settingKey: "connectedPopouts"
                     tags: ["connected", "popout", "popup", "gaps"]
                     text: I18n.tr("Connected popouts", "bar settings: popouts join the bar or satellite background")
-                    visible: !bar.selectedBarFrameSanitized && !bar.islandOwnsSelectedBarTop
+                    visible: !SettingsData.frameEnabled && !bar.islandOwnsSelectedBarTop
+                    description: root.connectedPopoutsReason
                     enabled: SettingsData.barCanConnectPopouts(bar.selectedBarConfig)
                     checked: bar.selectedBarConfig?.connectedPopouts ?? false
                     onToggled: checked => SettingsData.updateBarConfig(bar.selectedBarId, {
@@ -620,7 +636,8 @@ Item {
                     tags: ["island", "satellite", "connected", "popout", "popup", "widgets"]
                     text: I18n.tr("Connected popouts", "bar settings: popouts join the bar or satellite background")
                     checked: bar.selectedBarConfig?.connectedPopouts ?? false
-                    visible: bar.islandSetting("islandSatellitesEnabled")
+                    visible: !SettingsData.frameEnabled && bar.islandSetting("islandSatellitesEnabled")
+                    description: root.connectedPopoutsReason
                     enabled: SettingsData.barCanConnectPopouts(bar.selectedBarConfig)
                     onToggled: checked => bar.apply("connectedPopouts", checked)
                 }
