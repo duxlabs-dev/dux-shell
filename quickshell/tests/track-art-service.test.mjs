@@ -611,7 +611,9 @@ test("same-URL corrupt cache retry re-quantizes cleanly without waitForDone incl
     other.procs.shift().cb("", 1);
     other.procs.shift().cb("", 0);
     assert.equal(other.ctx._queuedArtUrl, cachedUrl2);
+    other.ctx._quantizedArt = { url: "file:///cache/img/art_sentinel", colors: ["#445566"] };
     other.ctx.finishQuantize([]);
+    assert.equal(other.ctx._quantizedArt.url, "file:///cache/img/art_sentinel");
     other.ctx.finishQuantize(["#112233"]);
     assert.equal(other.ctx.resolvedArtUrl, cachedUrl2);
     assert.equal(other.ctx.loading, false);
@@ -737,6 +739,27 @@ test("stale late probe cannot publish or poison _largestArt after track clears o
         assert.equal(ctx.resolvedArtUrl, "file:///cache/img/art_2562562562562562562562562562562562562562");
         assert.equal(ctx.resolvedArtSide, 256);
     }
+
+    const racePlayer = {
+        dbusName: "org.mpris.MediaPlayer2.chromium.instance1",
+        identity: "Chrome",
+        trackTitle: "Track 1",
+        trackArtist: "Artist 1",
+        trackArtUrl: "file:///tmp/slow512.png",
+        metadata: { "mpris:trackid": "/t/1" }
+    };
+    const race = createService(racePlayer);
+    race.ctx._loadCurrentArtwork();
+    const probe512 = race.procs.shift();
+    racePlayer.trackArtUrl = "file:///tmp/logo.png";
+    race.ctx._loadCurrentArtwork();
+    const probeLogo = race.procs.shift();
+    probe512.cb("5125125125125125125125125125125125125125 512\n", 0);
+    probeLogo.cb(denylist[0] + " 256\n", 0);
+    race.ctx.finishQuantize(["#abcdef"]);
+    assert.equal(race.ctx.resolvedArtUrl, "");
+    assert.equal(race.timer.running, true);
+    assert.equal(race.ctx._lookupResolvedCache("file:///tmp/logo.png", race.ctx._trackKey()), null);
 });
 
 test("outgoing reportArtError preserves in-flight late larger Chrome cover and keepLarger never pulses loading", () => {
@@ -798,6 +821,7 @@ test("outgoing reportArtError preserves in-flight late larger Chrome cover and k
 
     player.trackTitle = "Track 1";
     ctx.artwork = { url: largeUrl, key: ctx._trackKey(), source: "file:///tmp/cover512.png", colors: ["#224466"] };
+    ctx._recordResolvedCache("file:///tmp/thumb96.png", ctx._trackKey(), smallUrl, ["#112233"], 96);
     player.trackArtUrl = "file:///tmp/thumb96.png";
     ctx._loadCurrentArtwork();
     assert.equal(loadingTransitions, 0);

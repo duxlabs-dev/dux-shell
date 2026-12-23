@@ -50,8 +50,8 @@ Item {
         }
     }
 
-    onWidthChanged: syncArtPixelSize()
-    onHeightChanged: syncArtPixelSize()
+    onWidthChanged: Qt.callLater(syncArtPixelSize)
+    onHeightChanged: Qt.callLater(syncArtPixelSize)
     onRenderScaleChanged: syncArtPixelSize()
     onFreezePixelSizeChanged: syncArtPixelSize()
     onArtUrlChanged: syncPlaceholderLatch()

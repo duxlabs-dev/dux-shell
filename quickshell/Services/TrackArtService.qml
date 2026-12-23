@@ -145,7 +145,9 @@ Singleton {
     }
 
     function _publish(candidate, colors) {
-        if (candidate.url !== "" && (candidate.key !== _trackKey() || candidate.source !== getArtworkUrl(activePlayer)))
+        if (candidate.url !== "" && (candidate.key !== _trackKey() || candidate.source !== getArtworkUrl(activePlayer)
+                || (candidate.key === _rejectedArtKey && candidate.source === _rejectedArtUrl)
+                || (candidate.key === _failedArtKey && candidate.source === _failedArtUrl)))
             return;
         _clearDebounce.stop();
         _clearDebounceKey = "";
@@ -377,6 +379,7 @@ Singleton {
             const playerId = activePlayer ? (activePlayer.dbusName || activePlayer.identity || "") : "";
             const switchedPlayer = resolvedArtUrl !== "" && playerId !== "" && !_keyMatchesPlayer(_committedArtKey, activePlayer);
             _lastArtUrl = "";
+            _candidateArt = null;
             loading = false;
             if (switchedPlayer) {
                 _clearDebounce.stop();
