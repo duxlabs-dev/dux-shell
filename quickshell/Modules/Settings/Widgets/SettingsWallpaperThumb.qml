@@ -7,6 +7,7 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
+import "../../../Common/WallpaperPosition.js" as WallpaperPosition
 
 Item {
     id: root
@@ -21,6 +22,12 @@ Item {
     property bool allowColor: true
     property bool clearable: path !== ""
     property string fillModeName: ""
+    property real posX: 50
+    property real posY: 50
+    property real zoomScale: 1.0
+    property bool repositionable: false
+    property bool canUndo: false
+    property string monitorKey: ""
     property real blur: 0
     property real blurMax: 0
     property string activateIcon: ""
@@ -44,6 +51,11 @@ Item {
             return I18n.tr("Material", "wallpaper type");
         return emptyText;
     }
+    readonly property string activeOverflowAxis: imageLoader.item?.overflowAxis ?? "none"
+    readonly property bool usesPositionedPreview: isImage && !VideoWallpaperService.isVideo(path) && (repositionable || !WallpaperPosition.isDefault(posX, posY, zoomScale))
+    readonly property bool useCachedThumb: (fillModeName === "" || fillModeName === "Fill") && !usesPositionedPreview
+    readonly property bool canDrag: interactive && repositionable && isImage && (imageLoader.item?.interactionReady ?? false) && activeOverflowAxis !== "none"
+    readonly property bool dragging: dragArea.dragging
     readonly property bool keyboardFocused: activeFocus && !pointerFocused
     readonly property string cropAspect: {
         if (aspectRatio > 0)
@@ -52,13 +64,17 @@ Item {
             return "";
         return (width / height).toFixed(2);
     }
-    readonly property bool keyboardInside: activeFocus || activateButton.visualFocus || browseButton.visualFocus || colorButton.visualFocus || clearButton.visualFocus
-    readonly property bool actionsShown: interactive && (hover.hovered || keyboardInside)
+    readonly property bool keyboardInside: keyboardFocused || undoButton.visualFocus || browseButton.visualFocus || colorButton.visualFocus || activateButton.visualFocus || clearButton.visualFocus
+    readonly property bool actionsShown: interactive && !dragArea.dragging && (hover.hovered || keyboardInside)
 
     signal browse
     signal pickColor
     signal clear
     signal activated
+    signal positionDragged(real posX, real posY)
+    signal positionCommitted(real posX, real posY)
+    signal dragCanceled
+    signal undoRequested
 
     height: width * SettingsMetrics.wallpaperThumbRatio
     activeFocusOnTab: interactive
@@ -73,6 +89,29 @@ Item {
             pointerFocused = false;
     }
 
+    Keys.onPressed: event => {
+        const mods = event.modifiers & ~Qt.KeypadModifier;
+        if (!root.canDrag || mods !== Qt.ShiftModifier)
+            return;
+        const canX = root.activeOverflowAxis === "x" || root.activeOverflowAxis === "both";
+        const canY = root.activeOverflowAxis === "y" || root.activeOverflowAxis === "both";
+        let nextX = root.posX;
+        let nextY = root.posY;
+        if (event.key === Qt.Key_Left && canX)
+            nextX = WallpaperPosition.clamp(root.posX - 5, root.posX);
+        else if (event.key === Qt.Key_Right && canX)
+            nextX = WallpaperPosition.clamp(root.posX + 5, root.posX);
+        else if (event.key === Qt.Key_Up && canY)
+            nextY = WallpaperPosition.clamp(root.posY - 5, root.posY);
+        else if (event.key === Qt.Key_Down && canY)
+            nextY = WallpaperPosition.clamp(root.posY + 5, root.posY);
+        else
+            return;
+        event.accepted = true;
+        if (nextX !== root.posX || nextY !== root.posY)
+            root.positionCommitted(nextX, nextY);
+    }
+
     function activate() {
         if (!interactive)
             return;
@@ -80,6 +119,40 @@ Item {
             activated();
         else
             browse();
+    }
+
+    function cancelDrag() {
+        if (dragArea.dragging || dragArea.pressed) {
+            dragArea.dragging = false;
+            dragArea.aborted = true;
+            dragArea.snappedCenterX = false;
+            dragArea.snappedCenterY = false;
+            root.dragCanceled();
+        }
+    }
+
+    onPathChanged: {
+        cancelDrag();
+        imageLoader.item?.requestSync?.();
+    }
+    onFillModeNameChanged: {
+        cancelDrag();
+        imageLoader.item?.requestSync?.();
+    }
+    onMonitorKeyChanged: {
+        cancelDrag();
+        imageLoader.item?.requestSync?.();
+    }
+    onPosXChanged: imageLoader.item?.requestSync?.()
+    onPosYChanged: imageLoader.item?.requestSync?.()
+    onZoomScaleChanged: imageLoader.item?.requestSync?.()
+    onCanDragChanged: {
+        if (!canDrag)
+            cancelDrag();
+    }
+    onVisibleChanged: {
+        if (!visible)
+            cancelDrag();
     }
 
     RoundedClip {
@@ -117,7 +190,7 @@ Item {
                 id: imageLoader
                 anchors.fill: parent
                 active: root.isImage
-                sourceComponent: root.fillModeName === "" || root.fillModeName === "Fill" ? cachedImage : fittedImage
+                sourceComponent: root.useCachedThumb ? cachedImage : fittedImage
             }
         }
 
@@ -131,21 +204,127 @@ Item {
             name: root.placeholderIcon
             size: Theme.iconSizeLarge
             color: Theme.surfaceVariantText
-            visible: !root.showMaterial && !root.isColor && (!root.isImage || imageLoader.item?.status === Image.Error)
+            visible: !root.showMaterial && !root.isColor && (!root.isImage || imageLoader.item?.status === Image.Error || (imageLoader.item?.emptyResolved ?? false))
+        }
+
+        Rectangle {
+            visible: dragArea.dragging && dragArea.snappedCenterX
+            x: Math.round(parent.width / 2)
+            y: 0
+            width: Theme.dividerWidth
+            height: parent.height
+            color: Theme.withAlpha(Theme.contrastLight, 0.7)
+        }
+
+        Rectangle {
+            visible: dragArea.dragging && dragArea.snappedCenterY
+            x: 0
+            y: Math.round(parent.height / 2)
+            width: parent.width
+            height: Theme.dividerWidth
+            color: Theme.withAlpha(Theme.contrastLight, 0.7)
         }
 
         MouseArea {
+            id: dragArea
+
+            property bool dragging: false
+            property bool aborted: false
+            property real pressX: 0
+            property real pressY: 0
+            property real startPosX: 50
+            property real startPosY: 50
+            property real livePosX: 50
+            property real livePosY: 50
+            property bool snappedCenterX: false
+            property bool snappedCenterY: false
+
             anchors.fill: parent
             enabled: root.interactive
-            onClicked: {
-                root.pointerFocused = root.activeFocus;
+            preventStealing: root.canDrag
+            cursorShape: dragging ? Qt.ClosedHandCursor : (root.canDrag ? Qt.OpenHandCursor : Qt.PointingHandCursor)
+
+            onPressed: mouse => {
+                if (root.canDrag) {
+                    root.pointerFocused = true;
+                    root.forceActiveFocus(Qt.MouseFocusReason);
+                } else {
+                    root.pointerFocused = root.activeFocus;
+                }
+                pressX = mouse.x;
+                pressY = mouse.y;
+                startPosX = root.posX;
+                startPosY = root.posY;
+                livePosX = root.posX;
+                livePosY = root.posY;
+                dragging = false;
+                aborted = false;
+                snappedCenterX = false;
+                snappedCenterY = false;
+            }
+
+            onPositionChanged: mouse => {
+                if (!pressed || aborted || !root.canDrag)
+                    return;
+                const dx = mouse.x - pressX;
+                const dy = mouse.y - pressY;
+                if (!dragging) {
+                    if (Math.hypot(dx, dy) < Qt.styleHints.startDragDistance)
+                        return;
+                    dragging = true;
+                }
+                const geom = imageLoader.item?.geom;
+                const paintedW = geom?.width ?? width;
+                const paintedH = geom?.height ?? height;
+                const nextX = WallpaperPosition.dragDelta(startPosX, dx, paintedW, width, 1.5, 5);
+                const nextY = WallpaperPosition.dragDelta(startPosY, dy, paintedH, height, 1.5, 5);
+                livePosX = nextX;
+                livePosY = nextY;
+                snappedCenterX = paintedW > width + 0.5 && Math.abs(nextX - 50) < 0.05;
+                snappedCenterY = paintedH > height + 0.5 && Math.abs(nextY - 50) < 0.05;
+                root.positionDragged(nextX, nextY);
+            }
+
+            onReleased: mouse => {
+                if (aborted) {
+                    aborted = false;
+                    return;
+                }
+                if (dragging) {
+                    dragging = false;
+                    snappedCenterX = false;
+                    snappedCenterY = false;
+                    root.positionCommitted(livePosX, livePosY);
+                    return;
+                }
+                if (mouse.x < 0 || mouse.x > width || mouse.y < 0 || mouse.y > height)
+                    return;
                 root.activate();
+            }
+
+            onCanceled: {
+                if (aborted || !visible) {
+                    aborted = false;
+                    if (dragging) {
+                        dragging = false;
+                        snappedCenterX = false;
+                        snappedCenterY = false;
+                        root.dragCanceled();
+                    }
+                    return;
+                }
+                if (!dragging)
+                    return;
+                dragging = false;
+                snappedCenterX = false;
+                snappedCenterY = false;
+                root.positionCommitted(livePosX, livePosY);
             }
         }
 
         Rectangle {
             anchors.fill: parent
-            color: Theme.withAlpha(Theme.scrimColor, Theme.scrimAlpha)
+            color: root.canDrag ? "transparent" : Theme.withAlpha(Theme.scrimColor, Theme.scrimAlpha)
             // Focus on the thumb reveals the actions, so Tab can reach them.
             opacity: root.actionsShown ? 1 : 0
             visible: opacity > 0
@@ -159,8 +338,27 @@ Item {
             }
 
             Row {
-                anchors.centerIn: parent
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.margins: Theme.spacingS
                 spacing: Theme.spacingS
+
+                HoverHandler {
+                    enabled: parent.visible
+                    cursorShape: Qt.PointingHandCursor
+                }
+
+                DActionButton {
+                    id: undoButton
+                    buttonSize: Theme.iconButtonSize
+                    iconName: "undo"
+                    iconSize: Theme.iconSizeMedium
+                    backgroundColor: SettingsMetrics.controlSurface
+                    iconColor: Theme.surfaceText
+                    visible: root.canUndo && root.repositionable
+                    tooltipText: I18n.tr("Undo", "revert last wallpaper position change")
+                    onClicked: root.undoRequested()
+                }
 
                 DActionButton {
                     id: browseButton
@@ -210,6 +408,53 @@ Item {
                 }
             }
         }
+
+        Rectangle {
+            id: dragBadge
+
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: Theme.spacingS
+            width: Theme.iconSize
+            height: Theme.iconSize
+            radius: Theme.cornerRadiusS
+            color: Theme.withAlpha(Theme.scrimColor, Theme.scrimAlpha)
+            visible: root.canDrag && hover.hovered && !dragArea.dragging
+
+            DIcon {
+                anchors.centerIn: parent
+                name: "open_with"
+                size: Theme.iconSizeSmall
+                color: Theme.contrastLight
+            }
+        }
+
+        Rectangle {
+            id: posBadge
+
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: Theme.spacingS
+            width: posBadgeText.implicitWidth + Theme.spacingS * 2
+            height: posBadgeText.implicitHeight + Theme.spacingXS * 2
+            radius: Theme.cornerRadiusS
+            color: Theme.withAlpha(Theme.scrimColor, Theme.scrimAlpha)
+            visible: dragArea.dragging
+
+            StyledText {
+                id: posBadgeText
+                anchors.centerIn: parent
+                text: {
+                    if (root.activeOverflowAxis === "both")
+                        return Math.round(root.posX) + "% · " + Math.round(root.posY) + "%";
+                    if (root.activeOverflowAxis === "y")
+                        return Math.round(root.posY) + "%";
+                    return Math.round(root.posX) + "%";
+                }
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.contrastLight
+            }
+        }
     }
 
     Component {
@@ -230,12 +475,247 @@ Item {
     Component {
         id: fittedImage
 
-        Image {
-            source: "file://" + VideoWallpaperService.imageFor(root.path).split("/").map(encodeURIComponent).join("/")
-            sourceSize: Qt.size(imageLoader.width * Screen.devicePixelRatio, imageLoader.height * Screen.devicePixelRatio)
-            fillMode: Theme.getFillMode(root.fillModeName)
-            asynchronous: true
-            retainWhileLoading: true
+        Item {
+            id: stage
+
+            readonly property string resolvedPath: VideoWallpaperService.imageFor(root.path)
+            readonly property bool emptyResolved: resolvedPath === "" && !VideoWallpaperService.framePending(root.path)
+            readonly property url targetUrl: resolvedPath ? "file://" + resolvedPath.split("/").map(encodeURIComponent).join("/") : ""
+            readonly property string targetUrlKey: targetUrl.toString()
+            readonly property int thumbDecodeDim: Math.min(8192, Math.max(1024, Math.round(SettingsMetrics.wallpaperThumbCache * Screen.devicePixelRatio)))
+            property int activeSlot: 0
+            property bool _completed: false
+            property bool _syncQueued: false
+            property string _pendingUrlKey: ""
+            readonly property var activeItem: activeSlot === 0 ? slotA : slotB
+            readonly property var stagingItem: activeSlot === 0 ? slotB : slotA
+            readonly property bool interactionReady: _pendingUrlKey === "" && activeItem.readyForDisplay
+            readonly property string overflowAxis: activeItem.overflowAxis
+            readonly property int status: activeItem.status
+            readonly property var geom: activeItem.geom
+
+            onTargetUrlKeyChanged: requestSync()
+
+            function _applyConfig(slot) {
+                slot.fillModeName = root.fillModeName || "Fill";
+                slot.posX = root.posX;
+                slot.posY = root.posY;
+                slot.zoomScale = root.zoomScale;
+            }
+
+            function requestSync() {
+                if (!_completed)
+                    return;
+                if (dragArea.dragging && _pendingUrlKey === "" && activeItem.source.toString() === targetUrlKey) {
+                    _applyConfig(activeItem);
+                    return;
+                }
+                if (_syncQueued)
+                    return;
+                _syncQueued = true;
+                Qt.callLater(_flushSync);
+            }
+
+            function _onSlotSettled(slotIndex, slot) {
+                if (!_pendingUrlKey || activeSlot === slotIndex || slot.source.toString() !== _pendingUrlKey)
+                    return;
+                if (slot.status === Image.Error) {
+                    _pendingUrlKey = "";
+                    activeSlot = slotIndex;
+                    activeItem.opacity = 1;
+                    activeItem.z = 1;
+                    stagingItem.opacity = 0;
+                    stagingItem.z = 0;
+                    stagingItem.source = "";
+                    return;
+                }
+                if (!slot.readyForDisplay)
+                    return;
+                _pendingUrlKey = "";
+                activeSlot = slotIndex;
+                _applyConfig(activeItem);
+                crossfadeAnim.from = 0;
+                crossfadeAnim.duration = SettingsMetrics.fadeDuration;
+                crossfadeAnim.target = activeItem;
+                crossfadeAnim.restart();
+            }
+
+            function _finishCrossfade() {
+                activeItem.opacity = 1;
+                activeItem.z = 1;
+                stagingItem.opacity = 0;
+                stagingItem.z = 0;
+                stagingItem.source = "";
+            }
+
+            function _finishFadeOut() {
+                stagingItem.opacity = 0;
+                stagingItem.z = 0;
+                stagingItem.source = "";
+                activeItem.opacity = 1;
+                activeItem.z = 1;
+            }
+
+            function _flushSync() {
+                _syncQueued = false;
+                if (!targetUrlKey) {
+                    crossfadeAnim.stop();
+                    fadeOutAnim.stop();
+                    _pendingUrlKey = "";
+                    activeSlot = 0;
+                    slotA.source = "";
+                    slotA.opacity = 1;
+                    slotA.z = 1;
+                    slotB.source = "";
+                    slotB.opacity = 0;
+                    slotB.z = 0;
+                    return;
+                }
+
+                if (targetUrlKey === activeItem.source.toString()) {
+                    crossfadeAnim.stop();
+                    _pendingUrlKey = "";
+                    _applyConfig(activeItem);
+                    if (activeItem.status === Image.Error) {
+                        activeItem.source = "";
+                        activeItem.source = targetUrl;
+                    }
+                    activeItem.opacity = 1;
+                    activeItem.z = 1;
+                    if (!fadeOutAnim.running) {
+                        stagingItem.opacity = 0;
+                        stagingItem.z = 0;
+                        stagingItem.source = "";
+                    }
+                    return;
+                }
+
+                if (targetUrlKey === stagingItem.source.toString() && stagingItem.readyForDisplay) {
+                    if (stagingItem.opacity >= 0.99) {
+                        crossfadeAnim.stop();
+                        fadeOutAnim.stop();
+                        _pendingUrlKey = "";
+                        activeSlot = activeSlot === 0 ? 1 : 0;
+                        _applyConfig(activeItem);
+                        if (stagingItem.opacity <= 0) {
+                            _finishFadeOut();
+                            return;
+                        }
+                        activeItem.opacity = 1;
+                        activeItem.z = 1;
+                        stagingItem.z = 2;
+                        fadeOutAnim.from = stagingItem.opacity;
+                        fadeOutAnim.duration = Math.max(1, Math.round(SettingsMetrics.fadeDuration * stagingItem.opacity));
+                        fadeOutAnim.target = stagingItem;
+                        fadeOutAnim.restart();
+                        return;
+                    }
+                    if (fadeOutAnim.running && activeItem.opacity >= 0.99) {
+                        crossfadeAnim.stop();
+                        fadeOutAnim.stop();
+                        _pendingUrlKey = "";
+                        activeSlot = activeSlot === 0 ? 1 : 0;
+                        _applyConfig(activeItem);
+                        activeItem.z = 2;
+                        stagingItem.opacity = 1;
+                        stagingItem.z = 1;
+                        crossfadeAnim.from = activeItem.opacity;
+                        crossfadeAnim.duration = Math.max(1, Math.round(SettingsMetrics.fadeDuration * (1 - activeItem.opacity)));
+                        crossfadeAnim.target = activeItem;
+                        crossfadeAnim.restart();
+                        return;
+                    }
+                }
+
+                crossfadeAnim.stop();
+                fadeOutAnim.stop();
+                if (!activeItem.source.toString()) {
+                    _pendingUrlKey = "";
+                    _applyConfig(activeItem);
+                    activeItem.opacity = 1;
+                    activeItem.z = 1;
+                    activeItem.source = targetUrl;
+                    stagingItem.opacity = 0;
+                    stagingItem.z = 0;
+                    stagingItem.source = "";
+                    return;
+                }
+
+                activeItem.opacity = 1;
+                activeItem.z = 1;
+                const nextSlot = stagingItem;
+                const nextIdx = activeSlot === 0 ? 1 : 0;
+                _pendingUrlKey = targetUrlKey;
+                _applyConfig(nextSlot);
+                nextSlot.opacity = 0;
+                nextSlot.z = 2;
+                if (nextSlot.source.toString() && (nextSlot.source.toString() !== targetUrlKey || nextSlot.status === Image.Error))
+                    nextSlot.source = "";
+                if (nextSlot.source.toString() !== targetUrlKey)
+                    nextSlot.source = targetUrl;
+                if (_pendingUrlKey === targetUrlKey && (nextSlot.readyForDisplay || nextSlot.status === Image.Error))
+                    _onSlotSettled(nextIdx, nextSlot);
+            }
+
+            Component.onCompleted: {
+                _completed = true;
+                activeSlot = 0;
+                slotA.opacity = 1;
+                slotA.z = 1;
+                slotB.opacity = 0;
+                slotB.z = 0;
+                if (targetUrlKey) {
+                    _applyConfig(slotA);
+                    slotA.source = targetUrl;
+                }
+            }
+
+            NumberAnimation {
+                id: crossfadeAnim
+                property: "opacity"
+                from: 0
+                to: 1
+                duration: SettingsMetrics.fadeDuration
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
+                onFinished: stage._finishCrossfade()
+            }
+
+            NumberAnimation {
+                id: fadeOutAnim
+                property: "opacity"
+                to: 0
+                duration: SettingsMetrics.fadeDuration
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
+                onFinished: stage._finishFadeOut()
+            }
+
+            PositionedWallpaper {
+                id: slotA
+
+                anchors.fill: parent
+                fixedSourceSize: Qt.size(stage.thumbDecodeDim, stage.thumbDecodeDim)
+                pixelRatio: Screen.devicePixelRatio
+                asynchronous: true
+                retainWhileLoading: true
+
+                onReadyForDisplayChanged: stage._onSlotSettled(0, slotA)
+                onStatusChanged: stage._onSlotSettled(0, slotA)
+            }
+
+            PositionedWallpaper {
+                id: slotB
+
+                anchors.fill: parent
+                fixedSourceSize: Qt.size(stage.thumbDecodeDim, stage.thumbDecodeDim)
+                pixelRatio: Screen.devicePixelRatio
+                asynchronous: true
+                retainWhileLoading: true
+
+                onReadyForDisplayChanged: stage._onSlotSettled(1, slotB)
+                onStatusChanged: stage._onSlotSettled(1, slotB)
+            }
         }
     }
 
@@ -247,6 +727,5 @@ Item {
     HoverHandler {
         id: hover
         enabled: root.interactive
-        cursorShape: Qt.PointingHandCursor
     }
 }

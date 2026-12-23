@@ -12,6 +12,7 @@ import qs.Modules.Settings.Widgets
 import qs.Widgets
 import "../../DCommon/Common/MaterialWallpaper.js" as Art
 import "../../Common/WallpaperFormats.js" as WallpaperFormats
+import "../../Common/WallpaperPosition.js" as WallpaperPosition
 
 Item {
     id: root
@@ -56,6 +57,17 @@ Item {
     readonly property real displayAspectRatio: selectedDisplay ? selectedDisplay.width / selectedDisplay.height : Art.designWidth / Art.designHeight
     readonly property string currentWallpaper: SessionData.getMonitorWallpaper(selectedScreen)
     readonly property string fillModeName: SessionData.getMonitorWallpaperFillMode(selectedScreen)
+    readonly property bool wallpaperIsStaticImage: wallpaperIsImage && !WallpaperFormats.isVideo(editWallpaper)
+    readonly property var currentPos: {
+        SessionData.wallpaperPositions;
+        SettingsUiState.liveWallpaperPosition;
+        SessionData.perMonitorWallpaper;
+        return SettingsUiState.getLiveWallpaperPosition(selectedScreen, editWallpaper);
+    }
+    readonly property bool positionModified: !WallpaperPosition.isDefault(currentPos.x, currentPos.y, currentPos.scale)
+    readonly property bool showPositionRow: wallpaperIsStaticImage && WallpaperPosition.supportsPosition(fillModeName)
+    property bool _editorClaimed: false
+    readonly property bool editorVisible: root.visible && root.pageActive && (root.parentModal?.shouldBeVisible ?? true)
     readonly property bool cyclingEnabled: perMonitor ? SessionData.getMonitorCyclingSettings(selectedScreen).enabled : SessionData.wallpaperCyclingEnabled
     readonly property real thumbCellWidth: SettingsMetrics.contentMaxWidth / SettingsMetrics.wallpaperGridColumns
 
@@ -83,8 +95,36 @@ Item {
             pickedSource = "custom";
     }
 
+    function _syncEditorClaim(active) {
+        if (active === _editorClaimed)
+            return;
+        _editorClaimed = active;
+        if (active)
+            SettingsUiState.acquireWallpaperEditor();
+        else
+            SettingsUiState.releaseWallpaperEditor();
+    }
+
+    onEditorVisibleChanged: {
+        if (!editorVisible)
+            SettingsUiState.clearLiveWallpaperPosition();
+        _syncEditorClaim(editorVisible);
+    }
+    onSelectedScreenChanged: SettingsUiState.clearLiveWallpaperPosition()
+    onCurrentWallpaperChanged: SettingsUiState.clearLiveWallpaperPosition()
+    onEditWallpaperChanged: SettingsUiState.clearLiveWallpaperPosition()
+    onPerMonitorChanged: SettingsUiState.clearLiveWallpaperPosition()
+    onFillModeNameChanged: SettingsUiState.clearLiveWallpaperPosition()
+    Component.onDestruction: {
+        SettingsUiState.clearLiveWallpaperPosition();
+        _syncEditorClaim(false);
+    }
+
     onSearchTargetChanged: showSearchTarget()
-    Component.onCompleted: showSearchTarget()
+    Component.onCompleted: {
+        _syncEditorClaim(editorVisible);
+        showSearchTarget();
+    }
 
     function loadSuggestions() {
         if (!root.pageActive || !root.connected)
@@ -280,14 +320,50 @@ Item {
                             spacing: Theme.spacingS
 
                             SettingsWallpaperThumb {
+                                id: modeThumb
+
+                                readonly property string modePath: root.modeWallpaper(modePreview.modelData)
+                                readonly property bool modeIsStaticImage: modePath !== "" && !modePath.startsWith("#") && !WallpaperFormats.isVideo(modePath)
+                                readonly property bool modeRepositionable: modeIsStaticImage && WallpaperPosition.supportsPosition(root.fillModeName)
+                                readonly property var modePos: {
+                                    SessionData.wallpaperPositions;
+                                    SettingsUiState.liveWallpaperPosition;
+                                    SessionData.perMonitorWallpaper;
+                                    return SettingsUiState.getLiveWallpaperPosition(root.selectedScreen, modePath);
+                                }
+                                readonly property bool modeCanUndo: {
+                                    SettingsUiState.wallpaperPositionUndoStack;
+                                    SessionData.perMonitorWallpaper;
+                                    return SettingsUiState.canUndoWallpaperPosition(root.selectedScreen, modePath);
+                                }
+
                                 width: parent.width
                                 height: previews.previewHeight
                                 radius: Theme.cornerRadiusL
                                 showMaterial: true
-                                path: root.modeWallpaper(modePreview.modelData)
+                                path: modePath
                                 materialComposition: root.modeMaterial(modePreview.modelData)
                                 materialLight: modePreview.modelData
                                 fillModeName: root.fillModeName
+                                posX: modePos.x
+                                posY: modePos.y
+                                zoomScale: modePos.scale
+                                monitorKey: root.selectedScreen
+                                repositionable: modeRepositionable
+                                canUndo: modeCanUndo && modeRepositionable
+                                onPositionDragged: (x, y) => {
+                                    root.editMode(modePreview.modelData);
+                                    SettingsUiState.setLiveWallpaperPosition(root.selectedScreen, modeThumb.modePath, x, y, modeThumb.modePos.scale);
+                                }
+                                onPositionCommitted: (x, y) => {
+                                    root.editMode(modePreview.modelData);
+                                    SettingsUiState.commitWallpaperPosition(root.selectedScreen, modeThumb.modePath, x, y, modeThumb.modePos.scale);
+                                }
+                                onDragCanceled: SettingsUiState.clearLiveWallpaperPosition()
+                                onUndoRequested: {
+                                    root.editMode(modePreview.modelData);
+                                    SettingsUiState.undoWallpaperPosition(root.selectedScreen, modeThumb.modePath);
+                                }
                                 onBrowse: root.openWallpaperBrowser(modePreview.modelData)
                                 onPickColor: root.pickColor(modePreview.modelData)
                                 onClear: root.clearWallpaper(modePreview.modelData)
@@ -788,6 +864,30 @@ Item {
                         }
                         SettingsData.set("wallpaperFillMode", fillModes[idx]);
                     }
+                }
+
+                SettingsSliderRow {
+                    id: scaleRow
+
+                    tab: "wallpaper"
+                    tags: ["background", "position", "scale", "zoom", "crop", "align", "center", "offset"]
+                    settingKey: "wallpaperPosition"
+                    visible: root.showPositionRow
+                    text: I18n.tr("Scale", "wallpaper zoom scale slider")
+                    minimum: 100
+                    maximum: 300
+                    step: 5
+                    unit: "%"
+                    value: Math.round(root.currentPos.scale * 100)
+                    resetByKeys: false
+                    modified: root.positionModified
+                    onSliderValueChanged: newValue => SettingsUiState.setLiveWallpaperPosition(root.selectedScreen, root.editWallpaper, root.currentPos.x, root.currentPos.y, newValue / 100)
+                    onSliderDragFinished: finalValue => SettingsUiState.commitWallpaperPosition(root.selectedScreen, root.editWallpaper, root.currentPos.x, root.currentPos.y, finalValue / 100)
+                    onDraggingChanged: {
+                        if (!scaleRow.dragging && SettingsUiState.isLiveWallpaperPositionFor(root.selectedScreen, root.editWallpaper))
+                            SettingsUiState.commitWallpaperPosition(root.selectedScreen, root.editWallpaper, root.currentPos.x, root.currentPos.y, scaleRow.currentValue / 100);
+                    }
+                    onResetRequested: SettingsUiState.resetWallpaperPosition(root.selectedScreen, root.editWallpaper)
                 }
 
                 ColorDropdownRow {
