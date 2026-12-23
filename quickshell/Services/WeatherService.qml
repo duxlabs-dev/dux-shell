@@ -123,6 +123,15 @@ Singleton {
         root.forceRefresh();
     }
 
+    // Only asked for while the weather layout has the tile; adding it fetches it right away.
+    readonly property bool airQuality: WeatherData.wantsAirQuality(SettingsData.dashOptions)
+    onAirQualityChanged: {
+        if (!airQuality)
+            return;
+        root.cancelFetch();
+        root.forceRefresh();
+    }
+
     // Keep saved entries of plugins that are not loaded right now.
     function saveProviders(rows) {
         const saved = Array.isArray(SettingsData.weatherProviders) ? SettingsData.weatherProviders : [];
@@ -754,7 +763,8 @@ Singleton {
         root._weatherRequestId = DMSService.sendRequest("weather.get", {
             "latitude": lat,
             "longitude": lon,
-            "providers": root.enabledProviders
+            "providers": root.enabledProviders,
+            "air_quality": root.airQuality
         }, response => root.receiveWeather(token, response), root._requestTimeout) ?? null;
     }
 
@@ -778,7 +788,9 @@ Singleton {
                 formatTime: root.formatTime,
                 formatDay: root.formatForecastDay,
                 city: root.location?.city || I18n.tr("Unknown"),
-                country: root.location?.country || I18n.tr("Unknown")
+                country: root.location?.country || I18n.tr("Unknown"),
+                latitude: root._weatherCoords?.latitude,
+                longitude: root._weatherCoords?.longitude
             });
         } catch (e) {
             root.handleWeatherFailure(e.message);
