@@ -133,6 +133,10 @@ type NetworkManagerBackend struct {
 	cachedWiFiSecretMu sync.Mutex
 	// Guarded by stateMutex.
 	vpnUnaskedFields []string
+	// The activation ConnectVPN started, empty until ActivateConnection returns,
+	// and a count telling attempts apart. Both guarded by stateMutex.
+	connectingVPNPath    dbus.ObjectPath
+	connectingVPNAttempt uint64
 
 	// The one browser VPN login (Fortinet or GlobalProtect SAML) allowed at a time.
 	browserLogin *browserLogin
