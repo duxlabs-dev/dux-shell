@@ -26,7 +26,7 @@ FocusScope {
         interval: Timing.debounce
         repeat: false
         onTriggered: {
-            if (root.isLocked && root.visible && !videoScreensaver.active) {
+            if (root.isLocked && root.visible && !videoScreensaver.active && !lockContent.powerMenuOpen) {
                 lockContent.focusPasswordField();
             }
         }
