@@ -21914,6 +21914,29 @@
     "parentLabel": "Appearance"
   },
   {
+    "section": "wallpaperPosition",
+    "label": "Scale",
+    "tabIndex": 71,
+    "category": "Wallpapers",
+    "keywords": [
+      "align",
+      "appearance",
+      "background",
+      "bg",
+      "center",
+      "crop",
+      "desktop",
+      "image",
+      "offset",
+      "picture",
+      "position",
+      "scale",
+      "wallpapers",
+      "zoom"
+    ],
+    "parentLabel": "Appearance"
+  },
+  {
     "section": "perModeWallpaper",
     "label": "Separate light and dark",
     "tabIndex": 71,

@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import qs.Common
 import qs.Services
+import "WallpaperPosition.js" as WallpaperPosition
 
 Singleton {
     id: root
@@ -19,6 +20,102 @@ Singleton {
     property string selectedWallpaperFolder: ""
     property bool wallpaperEditLight: SessionData.isLightMode
     readonly property string selectedWallpaperFolderTitle: WallpaperLibraryService.folderName(selectedWallpaperFolder)
+    property var liveWallpaperPosition: null
+    property var wallpaperPositionUndoStack: ({})
+    property int _wallpaperEditorRefs: 0
+    readonly property bool wallpaperEditorActive: _wallpaperEditorRefs > 0
+
+    function acquireWallpaperEditor() {
+        _wallpaperEditorRefs++;
+    }
+
+    function releaseWallpaperEditor() {
+        _wallpaperEditorRefs = Math.max(0, _wallpaperEditorRefs - 1);
+    }
+
+    function _wallpaperHistoryKey(screenName, path) {
+        const targetPath = SessionData.targetWallpaperPath(screenName, path);
+        const screen = SessionData._screenByName(screenName);
+        const monitorKey = SessionData.perMonitorWallpaper ? (screen ? screen.name : (screenName || "")) : "";
+        return WallpaperPosition.historyKey(targetPath, monitorKey, SessionData.perMonitorWallpaper);
+    }
+
+    function getLiveWallpaperPosition(screenName, path) {
+        const targetPath = SessionData.targetWallpaperPath(screenName, path);
+        return WallpaperPosition.resolveWithLive(SessionData.wallpaperPositions, liveWallpaperPosition, targetPath, SessionData.screenMonitorKeys(screenName), SessionData.perMonitorWallpaper);
+    }
+
+    function isLiveWallpaperPositionFor(screenName, path) {
+        const targetPath = SessionData.targetWallpaperPath(screenName, path);
+        return WallpaperPosition.isLiveTarget(liveWallpaperPosition, targetPath, SessionData.screenMonitorKeys(screenName), SessionData.perMonitorWallpaper);
+    }
+
+    function setLiveWallpaperPosition(screenName, path, x, y, scale) {
+        const targetPath = SessionData.targetWallpaperPath(screenName, path);
+        const key = WallpaperPosition.normalizePath(targetPath);
+        if (!key)
+            return;
+        if (SessionData.perMonitorWallpaper && !SessionData.screenMonitorIdentifier(screenName))
+            return;
+        liveWallpaperPosition = {
+            path: key,
+            monitorKeys: SessionData.perMonitorWallpaper ? SessionData.screenMonitorKeys(screenName) : [],
+            x: WallpaperPosition.clamp(x, WallpaperPosition.DEFAULT_X),
+            y: WallpaperPosition.clamp(y, WallpaperPosition.DEFAULT_Y),
+            scale: WallpaperPosition.clampScale(scale, WallpaperPosition.DEFAULT_SCALE)
+        };
+    }
+
+    function clearLiveWallpaperPosition() {
+        if (liveWallpaperPosition !== null)
+            liveWallpaperPosition = null;
+    }
+
+    function canUndoWallpaperPosition(screenName, path) {
+        return WallpaperPosition.hasUndo(wallpaperPositionUndoStack, _wallpaperHistoryKey(screenName, path));
+    }
+
+    function commitWallpaperPosition(screenName, path, x, y, scale) {
+        const targetPath = SessionData.targetWallpaperPath(screenName, path);
+        const hKey = _wallpaperHistoryKey(screenName, targetPath);
+        if (!hKey)
+            return;
+        const prev = SessionData.getWallpaperPosition(screenName, targetPath);
+        const nextState = {
+            x: WallpaperPosition.clamp(x, WallpaperPosition.DEFAULT_X),
+            y: WallpaperPosition.clamp(y, WallpaperPosition.DEFAULT_Y),
+            scale: WallpaperPosition.clampScale(scale, WallpaperPosition.DEFAULT_SCALE)
+        };
+        if (!WallpaperPosition.sameState(prev, nextState))
+            wallpaperPositionUndoStack = WallpaperPosition.pushUndo(wallpaperPositionUndoStack, hKey, prev);
+        liveWallpaperPosition = null;
+        SessionData.setWallpaperPosition(screenName, targetPath, x, y, scale);
+    }
+
+    function undoWallpaperPosition(screenName, path) {
+        const targetPath = SessionData.targetWallpaperPath(screenName, path);
+        const hKey = _wallpaperHistoryKey(screenName, targetPath);
+        if (!hKey)
+            return;
+        const popped = WallpaperPosition.popUndo(wallpaperPositionUndoStack, hKey);
+        if (!popped.state)
+            return;
+        wallpaperPositionUndoStack = popped.stack;
+        liveWallpaperPosition = null;
+        SessionData.setWallpaperPosition(screenName, targetPath, popped.state.x, popped.state.y, popped.state.scale);
+    }
+
+    function resetWallpaperPosition(screenName, path) {
+        const targetPath = SessionData.targetWallpaperPath(screenName, path);
+        const hKey = _wallpaperHistoryKey(screenName, targetPath);
+        if (!hKey)
+            return;
+        const prev = SessionData.getWallpaperPosition(screenName, targetPath);
+        if (!WallpaperPosition.isDefault(prev.x, prev.y, prev.scale))
+            wallpaperPositionUndoStack = WallpaperPosition.pushUndo(wallpaperPositionUndoStack, hKey, prev);
+        liveWallpaperPosition = null;
+        SessionData.resetWallpaperPosition(screenName, targetPath);
+    }
     // Which dock the Dock hub pages are editing.
     property string dockHubSelection: ""
     // Set only while the widget settings page is showing a dock-hosted widget; empty means bar-hosted.
