@@ -78,7 +78,8 @@ Item {
             SettingsCard {
                 SettingsLocationPicker {
                     id: picker
-                    autoDetect: SessionData.regionLocationAuto
+                    autoDetect: LocationService.region.auto
+                    autoDetectManaged: LocationService.regionAutoManaged
                     location: SessionData.regionLocation
                     onAutoToggled: checked => SessionData.set("regionLocationAuto", checked)
                     onPicked: location => SessionData.set("regionLocation", location)

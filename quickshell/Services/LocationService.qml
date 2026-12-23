@@ -10,9 +10,12 @@ import "../Common/Coordinates.js" as Coordinates
 Singleton {
     id: root
 
+    // The Region toggle is a session key, so a policy on useAutoLocation has to be applied here.
+    readonly property bool regionAutoManaged: SettingsData.isManaged("useAutoLocation")
+
     // Each is {auto, location}; location is {name, latitude, longitude}, or null when unset.
     readonly property var region: ({
-            "auto": SessionData.regionLocationAuto,
+            "auto": regionAutoManaged ? SettingsData.useAutoLocation : SessionData.regionLocationAuto,
             "location": SessionData.regionLocation
         })
     readonly property var weather: SessionData.weatherLocationOverride ? ({

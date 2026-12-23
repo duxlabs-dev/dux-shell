@@ -12,6 +12,7 @@ import (
 type IpClient struct {
 	mu           sync.Mutex
 	currLocation Location
+	lookedUpAt   time.Time
 }
 
 type ipLocationResult struct {
@@ -55,7 +56,17 @@ func (c *IpClient) GetLocation() (Location, error) {
 	}
 
 	c.currLocation = result.Location
+	c.lookedUpAt = time.Now()
 	return c.currLocation, nil
+}
+
+func (c *IpClient) ForgetIPLocation() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if lookedUpRecently(c.lookedUpAt) {
+		return
+	}
+	c.currLocation = Location{}
 }
 
 func fetchIPLocation() (ipLocationResult, error) {

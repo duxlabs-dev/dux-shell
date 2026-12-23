@@ -73,10 +73,10 @@ Item {
         return territory ? name + " (" + territory + ")" : name;
     }
 
-    function _setSystemLocale(variable, value) {
+    function _setSystemLocale(variable, value, row) {
         if ((LocaleService.locale[variable] ?? "") === value)
             return;
-        LocaleService.setVariable(variable, value);
+        LocaleService.setVariable(variable, value, () => row.resync());
     }
 
     readonly property var _dayNames: DateFormats.dayNames(I18n.locale())
@@ -98,7 +98,8 @@ Item {
                 iconName: "location_on"
 
                 SettingsLocationPicker {
-                    autoDetect: SessionData.regionLocationAuto
+                    autoDetect: LocationService.region.auto
+                    autoDetectManaged: LocationService.regionAutoManaged
                     location: SessionData.regionLocation
                     onAutoToggled: checked => SessionData.set("regionLocationAuto", checked)
                     onPicked: location => SessionData.set("regionLocation", location)
@@ -116,6 +117,7 @@ Item {
                 visible: LocaleService.available
 
                 SettingsDropdownRow {
+                    id: systemLanguageRow
                     tab: "region"
                     tags: ["locale", "system", "language", "lang"]
                     text: I18n.tr("Language", "system locale language dropdown label")
@@ -124,7 +126,7 @@ Item {
                     options: root._systemLocaleLabels
                     optionValues: root._systemLocaleCodes
                     currentValue: LocaleService.locale.LANG ?? ""
-                    onValueChanged: value => root._setSystemLocale("LANG", value)
+                    onValueChanged: value => root._setSystemLocale("LANG", value, systemLanguageRow)
                 }
 
                 Repeater {
@@ -152,6 +154,7 @@ Item {
                     ]
 
                     SettingsDropdownRow {
+                        id: categoryRow
                         required property var modelData
 
                         tab: "region"
@@ -164,7 +167,7 @@ Item {
                         options: LocaleService.locale.LANG ? [emptyText].concat(root._categoryLocaleLabels) : root._categoryLocaleLabels
                         optionValues: LocaleService.locale.LANG ? [""].concat(root._categoryLocaleCodes) : root._categoryLocaleCodes
                         currentValue: LocaleService.locale[modelData.variable] ?? ""
-                        onValueChanged: value => root._setSystemLocale(modelData.variable, value)
+                        onValueChanged: value => root._setSystemLocale(modelData.variable, value, categoryRow)
                     }
                 }
 

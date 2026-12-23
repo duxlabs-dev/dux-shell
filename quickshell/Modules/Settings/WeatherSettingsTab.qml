@@ -37,6 +37,7 @@ Item {
                 overridable: true
                 overridden: SessionData.weatherLocationOverride
                 autoDetect: SettingsData.useAutoLocation
+                autoDetectManaged: LocationService.regionAutoManaged
                 onOverrideToggled: checked => SessionData.set("weatherLocationOverride", checked)
                 onAutoToggled: checked => SettingsData.set("useAutoLocation", checked)
                 location: SessionData.weatherLocation

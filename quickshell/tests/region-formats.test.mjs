@@ -57,15 +57,15 @@ function settingsData(names, globals) {
     return context;
 }
 
-test("a file without a version keeps its useFahrenheit across a load", () => {
+test("a file without a version keeps its legacy settings across a load", () => {
     const cases = [
-        [{ useFahrenheit: true, windSpeedUnit: "kmh" }, "f"],
+        [{ useFahrenheit: true, windSpeedUnit: "kmh" }, "f", "mph"],
         [{ useFahrenheit: false }, "c"],
         [{ useFahrenheit: true, temperatureUnit: "auto" }, "auto"],
         [{ useFahrenheit: true, configVersion: 54 }, "auto"],
         [{}, "auto"]
     ];
-    for (const [file, unit] of cases) {
+    for (const [file, unit, wind = "auto"] of cases) {
         const context = settingsData(["_loadSettings"], {
             SettingsData: { Stage: { Partial: 2, Ready: 3 } },
             settingsConfigVersion: 54,
@@ -74,12 +74,15 @@ test("a file without a version keeps its useFahrenheit across a load", () => {
             _parseError: false,
             frameEnabled: false,
             frameMode: "",
-            _getSettingsObjectFromFiles: () => ({ ...file })
+            _getSettingsObjectFromFiles: () => ({ showWeekNumber: true, lockDateFormat: "yyyy-MM-dd", ...file })
         });
 
         assert.equal(context._loadSettings(true), false, "a read-only file must not become an unsaved change");
         assert.equal(context.temperatureUnit, unit);
-        assert.equal(context.windSpeedUnit, file.windSpeedUnit ?? "auto");
+        assert.equal(context.windSpeedUnit, wind);
+        const legacy = file.configVersion === undefined;
+        assert.equal(context.dashOptions.calendar?.weekNumbers, legacy ? true : undefined);
+        assert.equal(context.lockScreenWidgetInstances.find(inst => inst.widgetType === "lockDate").config.customFormat, legacy ? "yyyy-MM-dd" : undefined);
     }
 });
 
@@ -105,6 +108,12 @@ test("v53 to v54 gives each date widget and clock the format it showed", () => {
     assert.equal(config(unset.lockScreenWidgetInstances, "date").format, "long");
     assert.equal(config(unset.lockScreenWidgetInstances, "clock").dateFormat, "ddd, MMM d");
     assert.equal(config(unset.desktopWidgetInstances, "clock").dateFormat, "ddd, MMM d");
+});
+
+test("v53 to v54 keeps lockDateFormat when the lock widgets are the unsaved defaults", () => {
+    const migrated = settingsStore.migrateToVersion({ configVersion: 53, lockDateFormat: "yyyy.MM.dd" }, 54);
+
+    assert.equal(migrated.lockScreenWidgetInstances.find(inst => inst.widgetType === "lockDate").config.customFormat, "yyyy.MM.dd");
 });
 
 test("session v8 to v9 keeps timeLocale", () => {

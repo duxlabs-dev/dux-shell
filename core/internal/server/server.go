@@ -1660,9 +1660,15 @@ func (s *Server) Serve(printDocs bool) error {
 
 		if err := InitializeLocationManager(geoClient); err != nil {
 			log.Warnf("Location manager unavailable: %v", err)
-		} else {
-			notifyCapabilityChange()
+			return
 		}
+		notifyCapabilityChange()
+
+		<-loginctlReady
+		if loginctlManager == nil {
+			return
+		}
+		locationManager.WatchLoginctl(loginctlManager)
 	}()
 
 	go func() {

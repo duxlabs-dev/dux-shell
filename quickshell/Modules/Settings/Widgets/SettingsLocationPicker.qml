@@ -16,6 +16,7 @@ Column {
     property bool overridable: false
     property bool overridden: false
     property bool autoDetect: false
+    property bool autoDetectManaged: false
     readonly property bool manualShown: !overridable || overridden
     // While detecting automatically, the disabled coordinate fields show the detected location.
     readonly property var shownLocation: autoDetect ? LocationService.resolve({
@@ -25,7 +26,7 @@ Column {
     readonly property string shownLongitude: !shownLocation ? "" : autoDetect ? shownLocation.longitude.toFixed(4) : String(shownLocation.longitude)
     property bool _holdsLocationRef: false
 
-    readonly property var inputLocation: Coordinates.parse(latitudeField.text + "," + longitudeField.text)
+    readonly property var inputLocation: Coordinates.fromText(latitudeField.text, longitudeField.text)
     readonly property bool validInput: inputLocation !== null
     readonly property bool edited: !autoDetect && (Number(latitudeField.text) !== (location?.latitude ?? 0) || Number(longitudeField.text) !== (location?.longitude ?? 0))
 
@@ -78,6 +79,8 @@ Column {
     SettingsToggleRow {
         visible: root.manualShown
         text: I18n.tr("Detect location automatically", "toggle, detect the location instead of entering one manually")
+        description: root.autoDetectManaged ? I18n.tr("Managed by administrator policy", "settings note: the administrator lock policy sets this value") : ""
+        enabled: !root.autoDetectManaged
         checked: root.autoDetect
         onToggled: checked => root.autoToggled(checked)
     }

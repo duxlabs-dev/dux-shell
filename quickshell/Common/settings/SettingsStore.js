@@ -915,17 +915,13 @@ function migrateToVersion(obj, targetVersion) {
     }
 
     if (currentVersion < 54 && targetVersion >= 54) {
-        if (settings.showWeekNumber === true) {
-            const options = isObject(settings.dashOptions) ? Object.assign({}, settings.dashOptions) : {};
-            options.calendar = Object.assign({}, isObject(options.calendar) ? options.calendar : {}, {
-                weekNumbers: true
-            });
-            settings.dashOptions = options;
-        }
-        delete settings.showWeekNumber;
+        moveWeekNumbers(settings);
 
         if (settings.temperatureUnit === undefined)
             legacyUnits(settings);
+        // Default widgets are not saved, but still need the format.
+        if (settings.lockDateFormat && !Array.isArray(settings.lockScreenWidgetInstances))
+            settings.lockScreenWidgetInstances = Shared.lockWidgetDefaults();
         for (const listKey of ["lockScreenWidgetInstances", "greeterWidgetInstances"]) {
             if (Array.isArray(settings[listKey]))
                 settings[listKey] = Shared.withDateFormats(settings[listKey], settings.lockDateFormat, true);
@@ -958,8 +954,28 @@ function legacyUnits(settings) {
         settings.windSpeedUnit = "kmh";
 }
 
-function adoptTemperatureUnit(settings) {
+function moveWeekNumbers(settings) {
+    if (settings.showWeekNumber === true) {
+        const options = isObject(settings.dashOptions) ? Object.assign({}, settings.dashOptions) : {};
+        options.calendar = Object.assign({
+            weekNumbers: true
+        }, isObject(options.calendar) ? options.calendar : {});
+        settings.dashOptions = options;
+    }
+    delete settings.showWeekNumber;
+}
+
+// Versionless files skip the migrations, so the keys v54 replaced are converted on every load, only where present.
+function adoptLegacyKeys(settings) {
+    const versionless = settings.configVersion === undefined;
+    const imperial = versionless && settings.useFahrenheit === true && settings.temperatureUnit === undefined;
     Shared.adoptTemperatureUnit(settings);
+    if (!versionless)
+        return;
+    if (imperial)
+        settings.windSpeedUnit = "mph";
+    Shared.adoptLockDateFormat(settings);
+    moveWeekNumbers(settings);
 }
 
 // v53: DMS controls the terminal opacity only when asked to, and follows the surface opacity unless overridden. A custom terminal opacity stays as an override.

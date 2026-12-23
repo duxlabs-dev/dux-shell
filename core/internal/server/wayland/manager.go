@@ -731,7 +731,7 @@ func (m *Manager) requestLocation() time.Duration {
 
 	m.locationMutex.Lock()
 	defer m.locationMutex.Unlock()
-	if m.geoClient == nil || m.cachedIPLat != nil || m.locating {
+	if m.geoClient == nil || m.locating || (m.cachedIPLat != nil && !m.locationStale) {
 		return 0
 	}
 	if wait := time.Until(m.locationRetryAt); wait > 0 {
@@ -742,25 +742,36 @@ func (m *Manager) requestLocation() time.Duration {
 	return 0
 }
 
-func (m *Manager) resetLocationRetry() {
+// refreshLocation keeps using the cached location until the new lookup succeeds.
+func (m *Manager) refreshLocation() {
 	m.locationMutex.Lock()
+	m.locationStale = true
 	m.locationFailures = 0
 	m.locationRetryAt = time.Time{}
-	pending := m.cachedIPLat == nil
 	m.locationMutex.Unlock()
-	if pending && m.needsIPLocation() {
+	if m.needsIPLocation() {
 		m.TriggerUpdate()
 	}
 }
 
 func (m *Manager) lookupLocation(client geolocation.Client) {
 	defer m.TriggerUpdate()
+
+	// Cleared up front, a resume during the lookup marks it stale again.
+	m.locationMutex.Lock()
+	stale := m.locationStale
+	m.locationStale = false
+	m.locationMutex.Unlock()
+	if stale {
+		client.ForgetIPLocation()
+	}
 	location, err := client.GetLocation()
 
 	m.locationMutex.Lock()
 	defer m.locationMutex.Unlock()
 	m.locating = false
 	if err != nil {
+		m.locationStale = m.locationStale || stale
 		log.Warnf("gamma: location lookup failed: %v", err)
 		m.locationFailures++
 		m.locationRetryAt = time.Now().Add(geolocation.RetryDelay(m.locationFailures))
@@ -1274,7 +1285,7 @@ func (m *Manager) handleDBusSignal(sig *dbus.Signal) {
 	if !ok || preparing {
 		return
 	}
-	m.resetLocationRetry()
+	m.refreshLocation()
 	if !m.needsControls() {
 		return
 	}
