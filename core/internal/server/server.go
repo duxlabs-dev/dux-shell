@@ -1346,6 +1346,7 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" loginctl.setLockBeforeSuspend - Set lock before suspend (params: enabled)")
 		log.Info(" loginctl.setSleepInhibitorEnabled - Enable/disable sleep inhibitor (params: enabled)")
 		log.Info(" loginctl.lockerReady        - Signal locker UI is ready (releases sleep inhibitor)")
+		log.Info(" loginctl.lockRefused        - Signal the compositor refused the lock (clears locked)")
 		log.Info(" loginctl.terminate          - Terminate session")
 		log.Info(" loginctl.subscribe          - Subscribe to session state changes (streaming)")
 		log.Info("Freedesktop:")

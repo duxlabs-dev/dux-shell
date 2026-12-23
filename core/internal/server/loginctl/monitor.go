@@ -13,6 +13,7 @@ func (m *Manager) handleDBusSignal(sig *dbus.Signal) {
 	case dbusSessionInterface + ".Lock":
 		m.stateMutex.Lock()
 		m.state.Locked = true
+		m.state.LockRequests++
 		m.state.LockedHint = true
 		m.stateMutex.Unlock()
 		m.notifySubscribers()
@@ -38,13 +39,7 @@ func (m *Manager) handleDBusSignal(sig *dbus.Signal) {
 			}
 			m.notifySubscribers()
 		} else {
-			lockedHint := m.sessionLockedHint()
-			m.stateMutex.Lock()
-			m.state.Locked = false
-			m.state.LockedHint = lockedHint
-			m.stateMutex.Unlock()
-			m.notifySubscribers()
-			m.prelockedReady.Store(false)
+			m.clearLocked()
 		}
 
 		// Cancel the lock timer if it's still running
@@ -118,6 +113,19 @@ func (m *Manager) handleDBusSignal(sig *dbus.Signal) {
 			}
 		}
 	}
+}
+
+func (m *Manager) clearLocked() {
+	m.prelockedReady.Store(false)
+	m.stateMutex.Lock()
+	m.state.Locked = false
+	m.stateMutex.Unlock()
+
+	lockedHint := m.sessionLockedHint()
+	m.stateMutex.Lock()
+	m.state.LockedHint = lockedHint
+	m.stateMutex.Unlock()
+	m.notifySubscribers()
 }
 
 // logind's Unlock does not clear LockedHint, the locker does. Report logind's
