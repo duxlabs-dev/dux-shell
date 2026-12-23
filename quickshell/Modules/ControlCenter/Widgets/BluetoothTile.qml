@@ -11,7 +11,7 @@ CcTile {
     readonly property bool adapterOn: !!(BluetoothService.available && adapter && adapter.enabled)
 
     readonly property var primaryDevice: {
-        if (!adapterOn || !adapter.devices)
+        if (!live || !adapterOn || !adapter.devices)
             return null;
         return adapter.devices.values.find(dev => dev && (dev.paired || dev.trusted) && dev.connected) || null;
     }
