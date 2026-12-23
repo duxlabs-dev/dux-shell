@@ -325,7 +325,7 @@ Singleton {
             "profile": loaded
         };
         _refresh();
-        const migrated = Profiles.migrate(loaded, SettingsData.settingsConfigVersion, SessionData.sessionConfigVersion);
+        const migrated = Profiles.migrate(loaded, SettingsData.settingsConfigVersion, SessionData.sessionConfigVersion, SessionData);
         if (migrated)
             _write(migrated);
     }
@@ -831,7 +831,7 @@ Singleton {
                 } else {
                     const loaded = _parseProfile(data?.id, text);
                     if (!_isNewer(loaded))
-                        _snapshot = Profiles.migrate(loaded, SettingsData.settingsConfigVersion, SessionData.sessionConfigVersion) || loaded;
+                        _snapshot = Profiles.migrate(loaded, SettingsData.settingsConfigVersion, SessionData.sessionConfigVersion, SessionData) || loaded;
                 }
             } else if (error) {
                 log.warn("Failed to read", _snapshotFile, error);
@@ -854,7 +854,7 @@ Singleton {
         if (_snapshot?.id === profile.id && idOnly === newer)
             return;
         // At startup the active profile can still be unmigrated: its migration is written after ready turns true.
-        const stored = newer ? null : Profiles.migrate(profile, SettingsData.settingsConfigVersion, SessionData.sessionConfigVersion) || profile;
+        const stored = newer ? null : Profiles.migrate(profile, SettingsData.settingsConfigVersion, SessionData.sessionConfigVersion, SessionData) || profile;
         _snapshot = newer ? {
             "id": profile.id
         } : SpecUtil.cloneDef(stored);

@@ -5,6 +5,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/geolocation"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/loginctl"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
 )
 
@@ -12,6 +13,7 @@ func NewManager(client geolocation.Client) (*Manager, error) {
 	m := &Manager{
 		client:   client,
 		dirty:    make(chan struct{}, 1),
+		refresh:  make(chan struct{}, 1),
 		stopChan: make(chan struct{}),
 		state:    &State{},
 	}
@@ -25,24 +27,73 @@ func NewManager(client geolocation.Client) (*Manager, error) {
 // The geolocation client may fetch IP location on first use, so nothing
 // touches it until a consumer actually asks for location data.
 func (m *Manager) ensureStarted() {
-	m.startOnce.Do(func() { go m.watch() })
+	m.startOnce.Do(func() {
+		m.stale.Store(false)
+		go m.watch()
+	})
 }
 
 // Close does not wait for watch, a lookup can hold it for seconds.
 func (m *Manager) Close() {
 	close(m.stopChan)
 	m.notifierWg.Wait()
+	m.watchWg.Wait()
 
 	m.subscribers.Close()
 }
 
 func (m *Manager) Subscribe(id string) chan State {
 	m.ensureStarted()
-	return m.subscribers.Subscribe(id)
+	ch := m.subscribers.Subscribe(id)
+	m.refreshIfWanted()
+	return ch
 }
 
 func (m *Manager) Unsubscribe(id string, ch chan State) {
 	m.subscribers.Unsubscribe(id, ch)
+}
+
+// WatchLoginctl looks up the IP location again after a resume, the machine may have moved.
+func (m *Manager) WatchLoginctl(lm *loginctl.Manager) {
+	ch := lm.Subscribe("location")
+	m.watchWg.Go(func() {
+		defer lm.Unsubscribe("location", ch)
+		slept := false
+		for {
+			select {
+			case <-m.stopChan:
+				return
+			case state, ok := <-ch:
+				if !ok {
+					return
+				}
+				if state.PreparingForSleep {
+					slept = true
+					continue
+				}
+				if slept {
+					slept = false
+					m.markStale()
+				}
+			}
+		}
+	})
+}
+
+func (m *Manager) markStale() {
+	m.stale.Store(true)
+	m.refreshIfWanted()
+}
+
+// Without subscribers the lookup waits for the next one.
+func (m *Manager) refreshIfWanted() {
+	if !m.stale.Load() || m.subscribers.Len() == 0 {
+		return
+	}
+	select {
+	case m.refresh <- struct{}{}:
+	default:
+	}
 }
 
 // watch retries failed lookups until one succeeds or the client reports a location.
@@ -64,6 +115,13 @@ func (m *Manager) watch() {
 			}
 			lookup.Stop()
 			m.handleLocationChange(location)
+		case <-m.refresh:
+			if !m.stale.Swap(false) {
+				continue
+			}
+			m.client.ForgetIPLocation()
+			failures = 0
+			lookup.Reset(0)
 		case <-lookup.C:
 			if failures > 0 && m.subscribers.Len() == 0 {
 				lookup.Reset(geolocation.RetryDelay(failures))

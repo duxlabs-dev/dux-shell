@@ -13,7 +13,12 @@ function location(name, latitude, longitude) {
 // Parses "lat,lon" into a location, or null when it is unreadable.
 function parse(text, name) {
     const parts = String(text ?? "").split(",");
-    if (parts.length < 2 || parts[0].trim() === "" || parts[1].trim() === "")
+    return parts.length === 2 ? fromText(parts[0], parts[1], name) : null;
+}
+
+// Number("") is 0, so blank text has to be rejected separately.
+function fromText(latitude, longitude, name) {
+    if (latitude.trim() === "" || longitude.trim() === "")
         return null;
-    return location(name, Number(parts[0]), Number(parts[1]));
+    return location(name, Number(latitude), Number(longitude));
 }

@@ -200,6 +200,9 @@ PAGE_PART_FILES = {
     "UserAccountForm.qml": ("CreateUserTab.qml", "PolkitService.polkitAvailable"),
 }
 
+# Whole pages that only work while a feature is on, though the sidebar does not gate them.
+PAGE_CONDITIONS = {"IslandClockTab.qml": "islandEnabled"}
+
 # Extra sidebar tabIndexes that reuse a file already in TAB_INDEX_MAP.
 TAB_INDEX_ALIASES = {70}
 
@@ -605,9 +608,32 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta, co
                 description = extract_i18n_string(desc_raw)
                 description_args = literal_args(desc_raw)
 
-            replaced_label = None
-            if label == GENERIC_LABEL and desc_raw and re.fullmatch(PLAIN_TR, desc_raw):
-                replaced_label, label, description = label, description, None
+            visible_raw = own_visible(content, match.start(), own)
+            page_meta = hub_meta.get(file_page) if file_page else None
+            page_condition = page_meta[2] if page_meta else tab_meta.get(tab_index, TAB_META_DEFAULT)[2]
+            own_condition = visibility_condition(visible_raw) if visible_raw else None
+            condition_key = page_condition or PAGE_CONDITIONS.get(filename)
+            if visible_raw:
+                if filename == "WorkspacesTab.qml" and setting_key == "workspaceFollowFocus":
+                    condition_key = "workspaceFollowFocusCapable"
+                else:
+                    condition_key = own_condition or condition_key
+            if filename in BAR_TAB_FILES and not condition_key:
+                if setting_key.startswith("frame"):
+                    condition_key = "frameEnabled"
+                elif setting_key.startswith("island"):
+                    condition_key = "islandEnabled"
+            # Mango has no Popups row
+            if filename == "CompositorAnimationsTab.qml" and setting_key == "compositorAnimationPopups":
+                condition_key = "animationsPopupsCapable"
+            if filename == "DDotTab.qml" and not condition_key and setting_key != "dotEnabled":
+                condition_key = "dotEnabled"
+            if component == "SettingsCard":
+                card_conditions.append((match.start(), block_end, condition_key if visible_raw else None))
+            elif not own_condition:
+                card_condition = next((cond for start, end, cond in card_conditions if start < match.start() < end), None)
+                if card_condition:
+                    condition_key = card_condition
 
             condition = condition_of(setting_key)
             # A shared part's row that this page switches off. Under the parts' own prefix the key is still a setting's name

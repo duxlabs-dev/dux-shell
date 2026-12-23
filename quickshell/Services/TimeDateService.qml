@@ -161,10 +161,10 @@ Singleton {
         });
     }
 
-    function setTimezone(tz) {
+    function setTimezone(tz, onError) {
         sendAction("timedate.setTimezone", {
             "timezone": tz
-        });
+        }, onError);
     }
 
     function setTime(date) {
@@ -179,7 +179,7 @@ Singleton {
         });
     }
 
-    function sendAction(method, params) {
+    function sendAction(method, params, onError) {
         pending++;
         // wait for 5 minutes, same as polkit prompt expiry time
         DMSService.sendRequest(method, params, response => {
@@ -189,6 +189,8 @@ Singleton {
             root.log.warn(method + " failed: " + response.error);
             ToastService.showError(I18n.tr("Could not change date and time settings", "toast title when a system time zone or NTP change is rejected"), response.error);
             root.getState();
+            // Last, since it throws when the page that asked is already gone.
+            onError?.();
         }, 300000);
     }
 }

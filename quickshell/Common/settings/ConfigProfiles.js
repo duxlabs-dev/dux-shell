@@ -196,8 +196,11 @@ function isNewer(profile, settingsVersion, sessionVersion) {
     return (profile.configVersion || 0) > settingsVersion || (profile.sessionConfigVersion || 0) > sessionVersion;
 }
 
-// Null when current or newer; migration steps see defaults for keys outside the profile's groups.
-function migrate(profile, settingsVersion, sessionVersion) {
+var NIGHT_SCHEDULE_KEYS = ["nightModeStartHour", "nightModeStartMinute", "nightModeEndHour", "nightModeEndMinute"];
+
+// Null when current or newer; migration steps see defaults for keys outside the profile's groups, except the night mode
+// schedule: profiles never store it, but a dark mode schedule shared with it has to take over the live one.
+function migrate(profile, settingsVersion, sessionVersion, liveSession) {
     if (isNewer(profile, settingsVersion, sessionVersion))
         return null;
     const settingsOld = (profile.configVersion || 0) < settingsVersion;
@@ -210,7 +213,7 @@ function migrate(profile, settingsVersion, sessionVersion) {
     }, profile.settings), settingsVersion) : profile.settings;
     const session = sessionOld ? SessionStore.migrateToVersion(Object.assign({
         configVersion: profile.sessionConfigVersion || 0
-    }, profile.session), sessionVersion, null) : profile.session;
+    }, pick(liveSession, NIGHT_SCHEDULE_KEYS), profile.session), sessionVersion, null) : profile.session;
     out.settings = pick(settings, settingsKeys(profile.groups));
     out.session = pick(session, sessionKeys(profile.groups));
     out.configVersion = settingsVersion;

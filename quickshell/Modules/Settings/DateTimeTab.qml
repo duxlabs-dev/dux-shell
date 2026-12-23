@@ -264,6 +264,7 @@ Item {
                 }
 
                 SettingsDropdownRow {
+                    id: timezoneRow
                     tab: "time"
                     tags: ["time", "timezone", "zone", "region", "city"]
                     settingKey: "timezone"
@@ -276,7 +277,7 @@ Item {
                     onValueChanged: value => {
                         const id = TimeDateService.timezones.find(z => root.zoneLabel(z) === value);
                         if (id && id !== TimeDateService.timezone)
-                            TimeDateService.setTimezone(id);
+                            TimeDateService.setTimezone(id, () => timezoneRow.resync());
                     }
                 }
 

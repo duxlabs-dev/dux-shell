@@ -20738,7 +20738,8 @@
       "watch"
     ],
     "parentLabel": "Bar",
-    "icon": "schedule"
+    "icon": "schedule",
+    "conditionKey": "islandEnabled"
   },
   {
     "section": "islandHomeClockDisplay",
@@ -20760,7 +20761,8 @@
       "topbar",
       "watch"
     ],
-    "parentLabel": "Bar"
+    "parentLabel": "Bar",
+    "conditionKey": "islandEnabled"
   },
   {
     "section": "islandHomeClockDateFormat",
@@ -20780,6 +20782,7 @@
       "topbar",
       "watch"
     ],
-    "parentLabel": "Bar"
+    "parentLabel": "Bar",
+    "conditionKey": "islandEnabled"
   }
 ]
