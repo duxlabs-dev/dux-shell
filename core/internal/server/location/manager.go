@@ -11,7 +11,7 @@ import (
 func NewManager(client geolocation.Client) (*Manager, error) {
 	m := &Manager{
 		client:   client,
-		dirty:    make(chan struct{}),
+		dirty:    make(chan struct{}, 1),
 		stopChan: make(chan struct{}),
 		state:    &State{},
 	}
@@ -25,24 +25,13 @@ func NewManager(client geolocation.Client) (*Manager, error) {
 // The geolocation client may fetch IP location on first use, so nothing
 // touches it until a consumer actually asks for location data.
 func (m *Manager) ensureStarted() {
-	m.startOnce.Do(func() {
-		go func() {
-			currLocation, err := m.client.GetLocation()
-			if err != nil {
-				log.Warnf("Failed to get initial location: %v", err)
-			} else {
-				m.handleLocationChange(currLocation)
-			}
-			m.startSignalPump()
-		}()
-	})
+	m.startOnce.Do(func() { go m.watch() })
 }
 
+// Close does not wait for watch, a lookup can hold it for seconds.
 func (m *Manager) Close() {
 	close(m.stopChan)
 	m.notifierWg.Wait()
-
-	m.sigWG.Wait()
 
 	m.subscribers.Close()
 }
@@ -56,25 +45,41 @@ func (m *Manager) Unsubscribe(id string, ch chan State) {
 	m.subscribers.Unsubscribe(id, ch)
 }
 
-func (m *Manager) startSignalPump() {
-	m.sigWG.Go(func() {
+// watch retries failed lookups until one succeeds or the client reports a location.
+func (m *Manager) watch() {
+	updates := m.client.Subscribe("locationManager")
+	defer m.client.Unsubscribe("locationManager")
 
-		subscription := m.client.Subscribe("locationManager")
-		defer m.client.Unsubscribe("locationManager")
+	lookup := time.NewTimer(0)
+	defer lookup.Stop()
 
-		for {
-			select {
-			case <-m.stopChan:
+	failures := 0
+	for {
+		select {
+		case <-m.stopChan:
+			return
+		case location, ok := <-updates:
+			if !ok {
 				return
-			case location, ok := <-subscription:
-				if !ok {
-					return
-				}
-
-				m.handleLocationChange(location)
 			}
+			lookup.Stop()
+			m.handleLocationChange(location)
+		case <-lookup.C:
+			if failures > 0 && m.subscribers.Len() == 0 {
+				lookup.Reset(geolocation.RetryDelay(failures))
+				continue
+			}
+			location, err := m.client.GetLocation()
+			if err != nil {
+				failures++
+				delay := geolocation.RetryDelay(failures)
+				log.Warnf("Location lookup failed, retrying in %s: %v", delay, err)
+				lookup.Reset(delay)
+				continue
+			}
+			m.handleLocationChange(location)
 		}
-	})
+	}
 }
 
 func (m *Manager) handleLocationChange(location geolocation.Location) {

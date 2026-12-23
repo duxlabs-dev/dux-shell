@@ -20,7 +20,6 @@ type Manager struct {
 	startOnce sync.Once
 
 	stopChan chan struct{}
-	sigWG    sync.WaitGroup
 
 	subscribers pubsub.Broker[State]
 	dirty       chan struct{}
