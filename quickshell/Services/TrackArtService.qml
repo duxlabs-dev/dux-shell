@@ -187,6 +187,15 @@ Singleton {
     property bool _quantizing: false
     property string _queuedArtUrl: ""
 
+    function _dropQuantizeUrl(url) {
+        if (!url)
+            return;
+        if (_queuedArtUrl === url)
+            _queuedArtUrl = "";
+        if (quantizer.source.toString() === url)
+            quantizer.source = "";
+    }
+
     // Replacing a live source makes ColorQuantizer wait for the whole global thread pool on the gui thread.
     function _quantize(url) {
         const previous = quantizer.source.toString();
@@ -195,6 +204,12 @@ Singleton {
             return;
         }
         _queuedArtUrl = "";
+        if (url === previous) {
+            const candidate = _candidateArt;
+            if (candidate && candidate.serial === _requestSerial && candidate.url === url)
+                _publish(candidate, Array.from(quantizer.colors));
+            return;
+        }
         quantizer.source = url;
         _quantizing = quantizer.source.toString() !== previous;
     }
@@ -204,23 +219,28 @@ Singleton {
             _quantize(_queuedArtUrl);
     }
 
+    function _onQuantizerColorsChanged() {
+        const finishedUrl = quantizer.source.toString();
+        _quantizing = false;
+        if (finishedUrl !== "") {
+            _quantizedArt = {
+                url: finishedUrl,
+                colors: Array.from(quantizer.colors)
+            };
+            const candidate = _candidateArt;
+            if (candidate && candidate.serial === _requestSerial && candidate.url === finishedUrl)
+                _publish(candidate, _quantizedArt.colors);
+        }
+        // colorsChanged fires twice per run; start the queued source after both have seen this one.
+        if (_queuedArtUrl !== "")
+            Qt.callLater(_startQueued);
+    }
+
     ColorQuantizer {
         id: quantizer
         depth: 4
         rescaleSize: 64
-        onColorsChanged: {
-            root._quantizing = false;
-            root._quantizedArt = {
-                url: source.toString(),
-                colors: Array.from(colors)
-            };
-            const candidate = root._candidateArt;
-            if (candidate && candidate.serial === root._requestSerial && candidate.url === source.toString())
-                root._publish(candidate, root._quantizedArt.colors);
-            // colorsChanged fires twice per run; start the queued source after both have seen this one.
-            if (root._queuedArtUrl !== "")
-                Qt.callLater(root._startQueued);
-        }
+        onColorsChanged: root._onQuantizerColorsChanged()
     }
 
     // Chrome can attach the previous track's late, smaller cover to the new track.
@@ -326,21 +346,33 @@ Singleton {
         };
         const current = _lastArtUrl === localUrl && _requestSerial === requestSerial;
         const usable = exitCode === 0 && _artHashDenylist.indexOf(sha) === -1;
-        if (usable)
-            _noteLargestArt(artKey, art, current);
         if (!current) {
+            const activeSrc = getArtworkUrl(activePlayer);
+            const blocked = activeSrc === "" || (artKey === _rejectedArtKey && activeSrc === _rejectedArtUrl) || (artKey === _failedArtKey && activeSrc === _failedArtUrl);
+            if (!usable || blocked || artKey !== _pendingArtKey || artKey !== _trackKey())
+                return;
+            _noteLargestArt(artKey, art, false);
             // probes finish in any order, so the larger cover can land after the late one was picked
-            if (usable && art.url === _largestArt.url && artKey === _pendingArtKey)
-                _commit(art.url, artKey, getArtworkUrl(activePlayer));
+            if (art.url === _largestArt.url) {
+                _commit(art.url, artKey, activeSrc);
+                if (_candidateArt !== null)
+                    loading = true;
+            }
             return;
         }
+        if (usable)
+            _noteLargestArt(artKey, art, true);
         if (exitCode !== 0) {
+            _failedArtKey = artKey;
+            _failedArtUrl = localUrl;
             _evictResolvedCache(localUrl, artKey);
             _lastArtUrl = "";
             _commit("", "", "");
             return;
         }
         if (!usable) {
+            _rejectedArtKey = artKey;
+            _rejectedArtUrl = localUrl;
             _evictResolvedCache(localUrl, artKey);
             const playerId = activePlayer ? (activePlayer.dbusName || activePlayer.identity || "") : "";
             const switchedPlayer = resolvedArtUrl !== "" && playerId !== "" && !_keyMatchesPlayer(_committedArtKey, activePlayer);
@@ -366,6 +398,8 @@ Singleton {
         if (_lastArtUrl !== srcUrl || _requestSerial !== requestSerial)
             return;
         if (exitCode !== 0) {
+            _failedArtKey = key;
+            _failedArtUrl = srcUrl;
             _lastArtUrl = "";
             loading = false;
             _commit("", "", "");
@@ -404,12 +438,15 @@ Singleton {
             };
         if (_candidateArt && _candidateArt.url === failedUrl)
             _candidateArt = null;
+        _dropQuantizeUrl(failedUrl);
         const cachedPath = _cacheFilePath(failedUrl);
         if (resolvedArtUrl !== failedUrl)
             return;
         const srcUrl = getArtworkUrl(activePlayer);
         const key = _trackKey();
         if (loading && _lastArtUrl !== "" && _lastArtUrl !== failedUrl && _pendingArtKey === key && _pendingSrcUrl === srcUrl)
+            return;
+        if ((loading || _quantizing) && _candidateArt && _candidateArt.key === key && _candidateArt.url !== "" && _candidateArt.url !== failedUrl && _candidateArt.serial === _requestSerial)
             return;
         const canRetry = (evicted || cachedPath !== "") && srcUrl !== "" && srcUrl !== failedUrl;
         const alreadyRetried = _errorRetryUrl === failedUrl && _errorRetryKey === key;
@@ -421,6 +458,8 @@ Singleton {
         if (!canRetry || alreadyRetried) {
             if (alreadyRetried && cachedPath !== "")
                 Proc.runCommand(null, ["rm", "-f", cachedPath], () => {}, 0, 5000);
+            _failedArtKey = key;
+            _failedArtUrl = srcUrl;
             _lastArtUrl = "";
             loading = false;
             _commit("", "", "");
@@ -456,6 +495,10 @@ Singleton {
     property string _clearDebounceKey: ""
     property string _errorRetryUrl: ""
     property string _errorRetryKey: ""
+    property string _failedArtKey: ""
+    property string _failedArtUrl: ""
+    property string _rejectedArtKey: ""
+    property string _rejectedArtUrl: ""
 
     function _onClearDebounceTriggered() {
         const pendingKey = _clearDebounceKey;
@@ -568,6 +611,14 @@ Singleton {
                 _errorRetryUrl = "";
                 _errorRetryKey = "";
             }
+            if (key !== _failedArtKey || url !== _failedArtUrl) {
+                _failedArtKey = "";
+                _failedArtUrl = "";
+            }
+            if (key !== _rejectedArtKey || url !== _rejectedArtUrl) {
+                _rejectedArtKey = "";
+                _rejectedArtUrl = "";
+            }
             _requestSerial++;
             _pendingErrorRmSerial = -1;
             _candidateArt = null;
@@ -590,15 +641,20 @@ Singleton {
             return;
         }
         const keepSwitchDebounce = switchedPlayer && _clearDebounce.running && _clearDebounceKey !== "";
+        const keepRejectedDebounce = key !== "" && key === _rejectedArtKey && url === _rejectedArtUrl;
         if (keepSwitchDebounce) {
             _clearDebounceKey = key;
-        } else {
+        } else if (!keepRejectedDebounce) {
             _clearDebounce.stop();
             _clearDebounceKey = "";
         }
-        if (key !== "" && key === _committedArtKey && url === _committedSrcUrl) {
+        if (key !== "" && ((key === _committedArtKey && url === _committedSrcUrl) || (key === _failedArtKey && url === _failedArtUrl))) {
             _clearDebounce.stop();
             _clearDebounceKey = "";
+            loading = false;
+            return;
+        }
+        if (keepRejectedDebounce) {
             loading = false;
             return;
         }
@@ -626,8 +682,9 @@ Singleton {
             const cachedSide = cached.side || 0;
             const keepLarger = _largestArt.key === key && _largestArt.url !== "" && _largestArt.url !== cached.url && _largestArt.side > cachedSide;
             if (keepLarger) {
-                loading = true;
                 _commit(_largestArt.url, key, url);
+                if (_candidateArt !== null)
+                    loading = true;
                 return;
             }
             _largestArt = {

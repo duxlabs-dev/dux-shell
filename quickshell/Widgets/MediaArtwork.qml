@@ -41,10 +41,12 @@ Item {
 
     function syncPlaceholderLatch() {
         if (root.visible || root.keepLoaded) {
-            if (root.artUrl === "" || crossfade.artFailed || crossfade.retiring)
+            if (root.artUrl === "" || !root.anyReady || crossfade.artFailed || crossfade.retiring)
                 root.placeholderLatched = true;
+            else if (root.coverOpaque)
+                root.placeholderLatched = false;
         } else {
-            root.placeholderLatched = (root.artUrl === "");
+            root.placeholderLatched = (root.artUrl === "" || !root.anyReady);
         }
     }
 
@@ -53,6 +55,7 @@ Item {
     onRenderScaleChanged: syncArtPixelSize()
     onFreezePixelSizeChanged: syncArtPixelSize()
     onArtUrlChanged: syncPlaceholderLatch()
+    onAnyReadyChanged: syncPlaceholderLatch()
     onCoverOpaqueChanged: {
         if (coverOpaque)
             placeholderLatched = false;
@@ -126,8 +129,6 @@ Item {
                     easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
                 }
             }
-
-            onOpacityChanged: crossfade.handleStackFadeOut()
 
             ArtLayer {
                 id: layerA

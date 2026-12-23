@@ -39,7 +39,6 @@ Item {
         }
     }
 
-    onOpacityChanged: crossfade.handleStackFadeOut()
     Component.onCompleted: crossfade.syncArt()
 
     ArtCrossfade {

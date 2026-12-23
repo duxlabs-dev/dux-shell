@@ -70,6 +70,8 @@ QtObject {
             settle();
     }
 
+    onStackOpacityChanged: handleStackFadeOut()
+
     function settle() {
         _promoteTimer.stop();
         _pendingLayer = null;
@@ -219,10 +221,11 @@ QtObject {
         artFailed = false;
         retiring = false;
         oldFront.finishReveal();
-        showA = (layer === layerA);
         if (shouldAnimate && animate && !stackReveals) {
             layer.reveal(resumeOpacity);
+            showA = (layer === layerA);
         } else {
+            showA = (layer === layerA);
             layer.finishReveal();
             oldFront.art = "";
         }

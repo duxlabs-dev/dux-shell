@@ -25,9 +25,25 @@ function createService(player) {
             ctx._onClearDebounceTriggered();
         }
     };
+    let mSource = "";
+    let bColors = [];
+    let liveOperation = null;
+    const callLaterQueue = [];
     const quantizer = {
-        source: "",
-        colors: ["#112233"]
+        waitForDoneCalls: 0,
+        get source() { return mSource; },
+        set source(value) {
+            const next = value === null || value === undefined ? "" : String(value);
+            if (next === mSource)
+                return;
+            mSource = next;
+            if (mSource !== "") {
+                if (liveOperation !== null)
+                    this.waitForDoneCalls++;
+                liveOperation = { source: mSource };
+            }
+        },
+        get colors() { return bColors; }
     };
     ctx = vm.createContext({
         _lastArtUrl: "",
@@ -48,6 +64,10 @@ function createService(player) {
         _clearDebounceKey: "",
         _errorRetryUrl: "",
         _errorRetryKey: "",
+        _failedArtKey: "",
+        _failedArtUrl: "",
+        _rejectedArtKey: "",
+        _rejectedArtUrl: "",
         _clearDebounce: timer,
         reusedSourceDelay: { running: false, start() { this.running = true; }, stop() { this.running = false; } },
         artUpdate: { stop() {}, restart() {} },
@@ -58,6 +78,12 @@ function createService(player) {
         _requestSerial: 0,
         _lastIssuedSerial: -1,
         _pendingErrorRmSerial: -1,
+        Qt: {
+            callLater(fn) {
+                if (!callLaterQueue.includes(fn))
+                    callLaterQueue.push(fn);
+            }
+        },
         Paths: { imagecache: "file:///cache/img", strip: p => p.replace(/^file:\/\//, "") },
         MprisController: { equivalentPlayers: p => (p ? [p] : []) },
         Proc: {
@@ -74,17 +100,22 @@ function createService(player) {
         _committedSrcUrl: { get: () => ctx.artwork.source }
     });
     vm.runInContext(functions.join("\n"), ctx);
-    ctx.finishQuantize = () => {
-        ctx._quantizing = false;
-        ctx._quantizedArt = { url: String(quantizer.source), colors: quantizer.colors.slice() };
-        const c = ctx._candidateArt;
-        if (c && c.serial === ctx._requestSerial && c.url === String(quantizer.source))
-            ctx._publish(c, ctx._quantizedArt.colors);
+    ctx.finishQuantize = (nextColors = ["#112233"]) => {
+        assert.notEqual(liveOperation, null, "finishQuantize called with no live ColorQuantizer operation");
+        const next = Array.from(nextColors);
+        const changed = next.length !== bColors.length || next.some((c, i) => c !== bColors[i]);
+        bColors = next;
+        liveOperation = null;
+        ctx._onQuantizerColorsChanged();
+        if (changed)
+            ctx._onQuantizerColorsChanged();
+        while (callLaterQueue.length > 0)
+            callLaterQueue.shift()();
     };
-    return { ctx, procs, timer };
+    return { ctx, procs, timer, quantizer };
 }
 
-test("failed local art probe clears loading and allows retrying the same track", () => {
+test("failed local art probe clears loading, skips repeat failures, and retries when url changes", () => {
     const player = {
         dbusName: "org.mpris.MediaPlayer2.mpd",
         identity: "MPD",
@@ -103,6 +134,12 @@ test("failed local art probe clears loading and allows retrying the same track",
     assert.equal(ctx.loading, false);
     assert.equal(ctx.resolvedArtUrl, "");
 
+    ctx._loadCurrentArtwork();
+    ctx._loadCurrentArtwork();
+    assert.equal(procs.length, 0);
+    assert.equal(ctx.loading, false);
+
+    player.trackArtUrl = "file:///tmp/cover-retry.png";
     ctx._loadCurrentArtwork();
     assert.equal(procs.length, 1);
     assert.equal(ctx.loading, true);
@@ -514,4 +551,258 @@ test("reportArtError unlinks corrupt or deleted imagecache files safely, survive
     assert.equal(procs.length, 0);
     assert.equal(ctx.loading, false);
     assert.equal(ctx.resolvedArtUrl, "");
+});
+
+test("same-URL corrupt cache retry re-quantizes cleanly without waitForDone including mid-quantize errors", () => {
+    const player = {
+        dbusName: "org.mpris.MediaPlayer2.spotify",
+        identity: "Spotify",
+        trackTitle: "Corrupt Song",
+        trackArtist: "Artist",
+        trackArtUrl: "https://i.scdn.co/image/corrupt1.jpg",
+        metadata: { "mpris:trackid": "/spotify/corrupt1" }
+    };
+    const { ctx, procs, quantizer } = createService(player);
+    const hash = ctx.djb2Hash(player.trackArtUrl);
+    const cachedUrl = "file:///cache/img/remote_" + hash;
+
+    ctx._loadCurrentArtwork();
+    procs.shift().cb("", 0);
+    ctx.finishQuantize([]);
+    assert.equal(ctx.resolvedArtUrl, cachedUrl);
+    assert.equal(ctx.loading, false);
+    assert.deepEqual(Array.from(ctx.artwork.colors), []);
+
+    ctx.reportArtError(cachedUrl);
+    assert.equal(quantizer.source, "");
+    procs.shift().cb("", 0);
+    procs.shift().cb("", 1);
+    procs.shift().cb("", 0);
+    ctx.finishQuantize(["#112233"]);
+    assert.equal(ctx.resolvedArtUrl, cachedUrl);
+    assert.equal(ctx.loading, false);
+    assert.deepEqual(Array.from(ctx.artwork.colors), ["#112233"]);
+    assert.equal(quantizer.waitForDoneCalls, 0);
+
+    const other = createService({
+        dbusName: "org.mpris.MediaPlayer2.spotify",
+        identity: "Spotify",
+        trackTitle: "Queued Song",
+        trackArtist: "Artist",
+        trackArtUrl: "https://i.scdn.co/image/corrupt2.jpg",
+        metadata: { "mpris:trackid": "/spotify/corrupt2" }
+    });
+    const hash2 = other.ctx.djb2Hash(other.ctx.activePlayer.trackArtUrl);
+    const cachedUrl2 = "file:///cache/img/remote_" + hash2;
+    other.ctx._loadCurrentArtwork();
+    other.procs.shift().cb("", 0);
+    other.ctx.artwork = {
+        url: cachedUrl2,
+        key: other.ctx._trackKey(),
+        source: other.ctx.activePlayer.trackArtUrl,
+        colors: []
+    };
+    other.ctx.loading = false;
+    other.ctx._queuedArtUrl = cachedUrl2;
+    other.ctx.reportArtError(cachedUrl2);
+    assert.equal(other.ctx._queuedArtUrl, "");
+    assert.equal(other.quantizer.source, "");
+    other.procs.shift().cb("", 0);
+    other.procs.shift().cb("", 1);
+    other.procs.shift().cb("", 0);
+    assert.equal(other.ctx._queuedArtUrl, cachedUrl2);
+    other.ctx.finishQuantize([]);
+    other.ctx.finishQuantize(["#112233"]);
+    assert.equal(other.ctx.resolvedArtUrl, cachedUrl2);
+    assert.equal(other.ctx.loading, false);
+    assert.deepEqual(Array.from(other.ctx.artwork.colors), ["#112233"]);
+    assert.equal(other.quantizer.waitForDoneCalls, 0);
+});
+
+test("terminal remote failure suppresses downloads on repeated metadata churn", () => {
+    const player = {
+        dbusName: "org.mpris.MediaPlayer2.spotify",
+        identity: "Spotify",
+        trackTitle: "Broken Remote",
+        trackArtist: "Artist",
+        trackArtUrl: "https://i.scdn.co/image/broken.jpg",
+        metadata: { "mpris:trackid": "/spotify/broken" }
+    };
+    const { ctx, procs } = createService(player);
+    const hash = ctx.djb2Hash(player.trackArtUrl);
+    const cachedUrl = "file:///cache/img/remote_" + hash;
+
+    ctx._loadCurrentArtwork();
+    procs.shift().cb("", 0);
+    ctx.finishQuantize([]);
+    assert.equal(ctx.resolvedArtUrl, cachedUrl);
+
+    ctx.reportArtError(cachedUrl);
+    procs.shift().cb("", 0);
+    procs.shift().cb("", 1);
+    procs.shift().cb("", 0);
+    ctx.finishQuantize([]);
+    assert.equal(ctx.resolvedArtUrl, cachedUrl);
+
+    ctx.reportArtError(cachedUrl);
+    assert.equal(ctx.resolvedArtUrl, "");
+    assert.equal(ctx.loading, false);
+    assert.deepEqual(Array.from(procs.shift().cmd), ["rm", "-f", "/cache/img/remote_" + hash]);
+    assert.equal(procs.length, 0);
+
+    ctx._loadCurrentArtwork();
+    ctx._loadCurrentArtwork();
+    ctx._loadCurrentArtwork();
+    assert.equal(procs.length, 0);
+    assert.equal(ctx.loading, false);
+    assert.equal(ctx.resolvedArtUrl, "");
+});
+
+test("denylisted browser logo preserves 4000ms debounce across live-stream churn", () => {
+    const player = {
+        dbusName: "org.mpris.MediaPlayer2.chromium.instance1",
+        identity: "Chrome",
+        trackTitle: "Track 0",
+        trackArtist: "Artist",
+        trackArtUrl: "file:///tmp/real.png",
+        metadata: { "mpris:trackid": "/t/0" }
+    };
+    const { ctx, procs, timer } = createService(player);
+
+    ctx._loadCurrentArtwork();
+    procs.shift().cb("1111111111111111111111111111111111111111 512\n", 0);
+    ctx.finishQuantize();
+    assert.equal(ctx.resolvedArtUrl, "file:///cache/img/art_1111111111111111111111111111111111111111");
+
+    player.trackTitle = "Live Stream";
+    player.trackArtUrl = "file:///tmp/browser-logo.png";
+    player.metadata = { "mpris:trackid": "/t/1" };
+    ctx._loadCurrentArtwork();
+    procs.shift().cb(denylist[0] + " 256\n", 0);
+    assert.equal(timer.running, true);
+    assert.equal(timer.interval, 4000);
+    assert.equal(ctx.loading, false);
+    const restartsAfterLogo = timer.restarts;
+
+    ctx._loadCurrentArtwork();
+    ctx._loadCurrentArtwork();
+    ctx._loadCurrentArtwork();
+    assert.equal(timer.running, true);
+    assert.equal(timer.restarts, restartsAfterLogo);
+    assert.equal(procs.length, 0);
+    assert.equal(ctx.loading, false);
+
+    timer.fire();
+    assert.equal(ctx.resolvedArtUrl, "");
+    assert.equal(ctx.loading, false);
+
+    ctx._loadCurrentArtwork();
+    assert.equal(procs.length, 0);
+    assert.equal(ctx.loading, false);
+});
+
+test("stale late probe cannot publish or poison _largestArt after track clears or hits logo", () => {
+    for (const mode of ["empty", "logo"]) {
+        const player = {
+            dbusName: "org.mpris.MediaPlayer2.chromium.instance1",
+            identity: "Chrome",
+            trackTitle: "Track 1",
+            trackArtist: "Artist 1",
+            trackArtUrl: "file:///tmp/slow512.png",
+            metadata: { "mpris:trackid": "/t/1" }
+        };
+        const { ctx, procs, timer } = createService(player);
+
+        ctx._loadCurrentArtwork();
+        const slowProbe = procs.shift();
+
+        if (mode === "empty") {
+            player.trackArtUrl = "";
+            ctx._loadCurrentArtwork();
+        } else {
+            player.trackArtUrl = "file:///tmp/logo.png";
+            ctx._loadCurrentArtwork();
+            procs.shift().cb(denylist[0] + " 256\n", 0);
+            assert.equal(timer.running, true);
+        }
+
+        slowProbe.cb("5125125125125125125125125125125125125125 512\n", 0);
+        assert.equal(ctx.resolvedArtUrl, "");
+        assert.equal(ctx._largestArt.side, 0);
+
+        player.trackArtUrl = "file:///tmp/valid256.png";
+        ctx._loadCurrentArtwork();
+        procs.shift().cb("2562562562562562562562562562562562562562 256\n", 0);
+        ctx.finishQuantize();
+        assert.equal(ctx.resolvedArtUrl, "file:///cache/img/art_2562562562562562562562562562562562562562");
+        assert.equal(ctx.resolvedArtSide, 256);
+    }
+});
+
+test("outgoing reportArtError preserves in-flight late larger Chrome cover and keepLarger never pulses loading", () => {
+    const player = {
+        dbusName: "org.mpris.MediaPlayer2.chromium.instance1",
+        identity: "Chrome",
+        trackTitle: "Track 1",
+        trackArtist: "Artist 1",
+        trackArtUrl: "file:///tmp/thumb96.png",
+        metadata: { "mpris:trackid": "/t/1" }
+    };
+    const { ctx, procs } = createService(player);
+    const smallUrl = "file:///cache/img/art_9696969696969696969696969696969696969696";
+    const largeUrl = "file:///cache/img/art_5125125125125125125125125125125125125125";
+
+    ctx._loadCurrentArtwork();
+    procs.shift().cb("9696969696969696969696969696969696969696 96\n", 0);
+    ctx.finishQuantize();
+    assert.equal(ctx.resolvedArtUrl, smallUrl);
+
+    player.trackArtUrl = "file:///tmp/cover512.png";
+    ctx._loadCurrentArtwork();
+    const largeProbe = procs.shift();
+
+    player.trackArtUrl = "file:///tmp/thumb96.png";
+    ctx._loadCurrentArtwork();
+    assert.equal(ctx.resolvedArtUrl, smallUrl);
+    assert.equal(ctx.loading, false);
+
+    largeProbe.cb("5125125125125125125125125125125125125125 512\n", 0);
+    assert.equal(ctx.loading, true);
+    assert.equal(ctx._candidateArt.url, largeUrl);
+
+    ctx.reportArtError(smallUrl);
+    assert.equal(ctx._candidateArt.url, largeUrl);
+    assert.equal(procs.length, 0);
+
+    ctx.loading = false;
+    ctx.reportArtError(smallUrl);
+    assert.equal(ctx._candidateArt.url, largeUrl);
+    assert.equal(procs.length, 0);
+
+    ctx.finishQuantize(["#224466"]);
+    assert.equal(ctx.resolvedArtUrl, largeUrl);
+    assert.equal(ctx.resolvedArtSide, 512);
+    assert.equal(ctx.loading, false);
+
+    let loadingValue = ctx.loading;
+    let loadingTransitions = 0;
+    Object.defineProperty(ctx, "loading", {
+        get: () => loadingValue,
+        set: v => {
+            if (v !== loadingValue)
+                loadingTransitions++;
+            loadingValue = v;
+        },
+        configurable: true
+    });
+
+    player.trackTitle = "Track 1";
+    ctx.artwork = { url: largeUrl, key: ctx._trackKey(), source: "file:///tmp/cover512.png", colors: ["#224466"] };
+    player.trackArtUrl = "file:///tmp/thumb96.png";
+    ctx._loadCurrentArtwork();
+    assert.equal(loadingTransitions, 0);
+    assert.equal(procs.length, 0);
+    assert.equal(ctx.loading, false);
+    assert.equal(ctx.resolvedArtUrl, largeUrl);
+    assert.equal(ctx.resolvedArtSide, 512);
 });
