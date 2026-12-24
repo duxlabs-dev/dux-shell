@@ -128,6 +128,13 @@ function tomlIncludedCommand(fragment, dmsBin) {
     return `${shQuote(dmsBin || "dms")} config resolve-include mangowc ${shQuote(fragment)} 2>/dev/null | grep -Fq '"included":true'`;
 }
 
+// Exit code of a repair that found no main config file and left it uncreated.
+const missingConfigExit = 4;
+
+function isMissingConfigExit(exitCode) {
+    return exitCode === missingConfigExit;
+}
+
 function buildRepairScript(options) {
     const configFile = options.configFile;
     const backupFile = options.backupFile;
@@ -140,6 +147,8 @@ function buildRepairScript(options) {
     ];
 
     const commands = [];
+    if (options.requireConfig)
+        commands.push(`[ -e ${shQuote(configFile)} ] || exit ${missingConfigExit}`);
     if (backupFile)
         commands.push(`cp ${shQuote(configFile)} ${shQuote(backupFile)} 2>/dev/null || true`);
 
@@ -505,6 +514,11 @@ const includeTable = {
         hyprland: [luaInclude("animations")],
         mango: [confInclude("animations")]
     },
+    environment: {
+        niri: [kdlInclude("environment")],
+        hyprland: [luaInclude("environment")],
+        mango: [confInclude("environment")]
+    },
     binds: {
         niri: [kdlInclude("binds")],
         hyprland: [luaInclude("binds"), luaInclude("binds-user")],
@@ -553,7 +567,9 @@ function repairScriptFor(kind, compositor, configDir, backupFile, configName, dm
         backupFile: backupFile,
         fragmentFiles: paths.fragmentFiles,
         includes: paths.includes,
-        dmsBin: dmsBin
+        dmsBin: dmsBin,
+        // Creating the main config would shadow a system-wide one (/etc/niri, /etc/mango) and drop its binds.
+        requireConfig: kind === "environment"
     });
 }
 

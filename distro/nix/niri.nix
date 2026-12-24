@@ -46,6 +46,7 @@ in {
             "binds"
             "colors"
             "cursor"
+            "environment"
             "layout"
             "outputs"
             "windowrules"

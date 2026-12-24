@@ -39,7 +39,12 @@ Item {
         return Theme.warning;
     }
 
+    QtPlatformThemeSetup {
+        id: qtTheme
+    }
+
     Component.onCompleted: {
+        qtTheme.refresh();
         Proc.runCommand("template-check", [Proc.dmsBin, "matugen", "check"], (output, exitCode) => {
             if (exitCode !== 0)
                 return;
@@ -63,7 +68,7 @@ Item {
 
             SettingsCard {
                 tab: "theme"
-                tags: ["system", "app", "theming", "gtk", "qt"]
+                tags: ["system", "app", "theming", "gtk", "qt", "qtengine", "qt5ct", "qt6ct", "platform"]
                 title: I18n.tr("GTK & Qt")
                 settingKey: "systemAppTheming"
                 iconName: "brush"
@@ -86,9 +91,55 @@ Item {
                             iconName: "settings"
                             text: I18n.tr("Apply Qt colors")
                             variant: "tonal"
-                            onClicked: Theme.applyQtColors()
+                            enabled: !qtTheme.running
+                            onClicked: qtTheme.apply()
                         }
                     }
+                }
+
+                SettingsDropdownRow {
+                    id: qtThemeRow
+                    tab: "theme"
+                    resetKeys: []
+                    text: I18n.tr("Qt theme engine", "Qt platform theme plugin, e.g. qtengine")
+                    visible: qtTheme.choiceAvailable
+                    enabled: !qtTheme.running
+                    currentValue: qtTheme.dropdownValues.includes(qtTheme.answer) ? qtTheme.answer : ""
+                    options: qtTheme.dropdownLabels
+                    optionValues: qtTheme.dropdownValues
+                    onValueChanged: value => qtTheme.change(value)
+
+                    Connections {
+                        target: qtTheme
+                        function onSettled() {
+                            qtThemeRow.resync();
+                        }
+                    }
+                }
+
+                SettingsDropdownRow {
+                    id: qtStyleRow
+                    tab: "theme"
+                    resetKeys: []
+                    text: I18n.tr("Qt theme", "Qt widget style, e.g. Breeze")
+                    visible: qtTheme.styles.length > 0
+                    enabled: !qtTheme.running
+                    currentValue: qtTheme.style
+                    options: qtTheme.styles
+                    optionValues: qtTheme.styles
+                    onValueChanged: value => qtTheme.changeStyle(value)
+
+                    Connections {
+                        target: qtTheme
+                        function onSettled() {
+                            qtStyleRow.resync();
+                        }
+                    }
+                }
+
+                IncludeSetupBanner {
+                    include: qtTheme.include
+                    visibleCondition: qtTheme.picked !== "" && qtTheme.status?.platformTheme !== qtTheme.picked && !qtTheme.include.readOnly && !qtTheme.running
                 }
 
                 SettingsRow {

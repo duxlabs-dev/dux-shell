@@ -10,6 +10,19 @@ import test from "node:test";
 const resolve = vm.createContext({});
 vm.runInContext(readFileSync(new URL("../Common/ConfigIncludeResolve.js", import.meta.url), "utf8").replace(/^\.pragma.*$/m, ""), resolve);
 
+test("environment repair never creates a missing main config, the other kinds still do", t => {
+    const directory = mkdtempSync(join(tmpdir(), "dms-includes-"));
+    t.after(() => rmSync(directory, { recursive: true, force: true }));
+    for (const [compositor, kind, created] of [["niri", "environment", false], ["hyprland", "environment", false], ["mango", "environment", false], ["niri", "outputs", true]]) {
+        const configDir = join(directory, compositor + kind);
+        const paths = resolve.includePaths(kind, compositor, configDir);
+        const result = spawnSync("sh", ["-c", resolve.repairScriptFor(kind, compositor, configDir, paths.configFile + ".backup")]);
+        assert.equal(existsSync(paths.configFile), created, compositor + " " + kind);
+        assert.equal(resolve.isMissingConfigExit(result.status), !created, compositor + " " + kind);
+        assert.equal(existsSync(paths.fragmentFiles[0]), created, compositor + " " + kind + " fragment");
+    }
+});
+
 test("repair preserves config and fragments, backs up, and adds live includes only once", t => {
     const directory = mkdtempSync(join(tmpdir(), "dms-includes-"));
     t.after(() => rmSync(directory, { recursive: true, force: true }));

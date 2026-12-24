@@ -6,6 +6,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-go/ipc"
 	"github.com/duxlabs-dev/dux-shell/core/internal/matugen"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/models"
 )
 
 type MatugenQueueResult struct {
@@ -103,4 +104,21 @@ func handleMatugenStatus(conn *ipc.ConnWriter, req ipc.Request) {
 		"pending":        queue.HasPending(),
 		"smartSupported": matugen.SupportsSmart(),
 	})
+}
+
+func handleQtPlatformThemeStatus(conn *ipc.ConnWriter, req ipc.Request) {
+	conn.Respond(req.ID, matugen.CurrentQtPlatformThemeStatus(req.GetOr("styles", false)))
+}
+
+func handleQtPlatformThemeSetStyle(conn *ipc.ConnWriter, req ipc.Request) {
+	style := req.GetOr("style", "")
+	if style == "" {
+		conn.RespondError(req.ID, "style is required")
+		return
+	}
+	if err := matugen.SetQtStyle(style); err != nil {
+		conn.RespondError(req.ID, err.Error())
+		return
+	}
+	conn.Respond(req.ID, models.SuccessResult{Success: true})
 }

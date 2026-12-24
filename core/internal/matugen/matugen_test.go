@@ -828,32 +828,16 @@ func TestSyncQtengineConfig(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			tempDir := t.TempDir()
-			configDir := filepath.Join(tempDir, "config")
-			dataHome := filepath.Join(tempDir, "data")
-			t.Setenv("XDG_CONFIG_HOME", configDir)
-			t.Setenv("XDG_DATA_HOME", dataHome)
+			sb := isolateQtengine(t)
+			path := ResolveQtengineConfig("").Path
+			assert.Equal(t, sb.userConfig(), path)
 
-			path := QtengineConfigPath()
-			assert.Equal(t, filepath.Join(configDir, "qtengine", "config.json"), path)
-
-			scheme := filepath.Join(dataHome, "color-schemes", "DankMatugen.colors")
+			var scheme string
 			if !tc.noColorScheme {
-				if err := os.MkdirAll(filepath.Dir(scheme), 0o755); err != nil {
-					t.Fatalf("failed to create color-schemes dir: %v", err)
-				}
-				if err := os.WriteFile(scheme, []byte("[Colors:Window]\n"), 0o644); err != nil {
-					t.Fatalf("failed to write color scheme: %v", err)
-				}
+				scheme = sb.writeColorScheme(t)
 			}
-
 			if tc.existing != "" || tc.writeEmpty {
-				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-					t.Fatalf("failed to create qtengine config dir: %v", err)
-				}
-				if err := os.WriteFile(path, []byte(tc.existing), 0o644); err != nil {
-					t.Fatalf("failed to write existing config: %v", err)
-				}
+				writeQtengineFile(t, path, tc.existing)
 			}
 
 			err := SyncQtengineConfig(tc.iconTheme)
@@ -880,14 +864,7 @@ func TestSyncQtengineConfig(t *testing.T) {
 			}
 			assert.True(t, strings.HasSuffix(string(data), "}\n"), "config should be indented JSON with a trailing newline, got %q", string(data))
 
-			var cfg map[string]any
-			if err := json.Unmarshal(data, &cfg); err != nil {
-				t.Fatalf("written config is not valid JSON: %v", err)
-			}
-			theme, ok := cfg["theme"].(map[string]any)
-			if !ok {
-				t.Fatalf("written config has no theme object: %#v", cfg["theme"])
-			}
+			cfg, theme := readQtengineConfig(t, path)
 			if !tc.noColorScheme {
 				assert.Equal(t, scheme, theme["colorScheme"])
 			}
@@ -900,42 +877,19 @@ func TestSyncQtengineConfig(t *testing.T) {
 }
 
 func TestSyncQtengineConfigAtUsesExplicitConfigDir(t *testing.T) {
-	tempDir := t.TempDir()
-	xdgConfigDir := filepath.Join(tempDir, "xdg-config")
-	explicitConfigDir := filepath.Join(tempDir, "explicit-config")
-	dataHome := filepath.Join(tempDir, "data")
-	t.Setenv("XDG_CONFIG_HOME", xdgConfigDir)
-	t.Setenv("XDG_DATA_HOME", dataHome)
-
-	scheme := filepath.Join(dataHome, "color-schemes", "DankMatugen.colors")
-	if err := os.MkdirAll(filepath.Dir(scheme), 0o755); err != nil {
-		t.Fatalf("failed to create color-schemes dir: %v", err)
-	}
-	if err := os.WriteFile(scheme, []byte("[Colors:Window]\n"), 0o644); err != nil {
-		t.Fatalf("failed to write color scheme: %v", err)
-	}
+	sb := isolateQtengine(t)
+	explicitConfigDir := filepath.Join(t.TempDir(), "explicit-config")
+	scheme := sb.writeColorScheme(t)
 
 	if err := SyncQtengineConfigAt(explicitConfigDir, "Papirus-Dark"); err != nil {
 		t.Fatalf("sync with explicit config dir failed: %v", err)
 	}
 
-	explicitPath := filepath.Join(explicitConfigDir, "qtengine", "config.json")
-	data, err := os.ReadFile(explicitPath)
-	if err != nil {
-		t.Fatalf("failed to read config from explicit directory: %v", err)
-	}
-	var cfg map[string]any
-	if err := json.Unmarshal(data, &cfg); err != nil {
-		t.Fatalf("written config is not valid JSON: %v", err)
-	}
-	theme, ok := cfg["theme"].(map[string]any)
-	if !ok {
-		t.Fatalf("written config has no theme object: %#v", cfg["theme"])
-	}
+	_, theme := readQtengineConfig(t, filepath.Join(explicitConfigDir, "qtengine", "config.json"))
 	assert.Equal(t, scheme, theme["colorScheme"])
 	assert.Equal(t, "Papirus-Dark", theme["iconTheme"])
 
-	_, err = os.Stat(filepath.Join(xdgConfigDir, "qtengine", "config.json"))
+	_, err := os.Stat(sb.userConfig())
 	assert.ErrorIs(t, err, os.ErrNotExist, "explicit config dir must take precedence over XDG_CONFIG_HOME")
 }
 
@@ -973,15 +927,11 @@ func TestCheckTemplatesIncludesQtengine(t *testing.T) {
 }
 
 func TestSyncQtengineConfigBumpsMtime(t *testing.T) {
-	tempDir := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", filepath.Join(tempDir, "config"))
-	t.Setenv("XDG_DATA_HOME", filepath.Join(tempDir, "data"))
+	path := isolateQtengine(t).userConfig()
 
 	if err := SyncQtengineConfig("Papirus-Dark"); err != nil {
 		t.Fatalf("first sync failed: %v", err)
 	}
-
-	path := QtengineConfigPath()
 	before, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("failed to read written config: %v", err)
@@ -1007,6 +957,129 @@ func TestSyncQtengineConfigBumpsMtime(t *testing.T) {
 		t.Fatalf("failed to re-read config: %v", err)
 	}
 	assert.Equal(t, string(before), string(after))
+}
+
+// qtengineSandbox points every location qtengine or the sync reads at temp paths.
+type qtengineSandbox struct {
+	home, configHome, dataHome, systemDir, example, plugins string
+}
+
+func isolateQtengine(t *testing.T) qtengineSandbox {
+	t.Helper()
+	tmp := t.TempDir()
+	s := qtengineSandbox{
+		home:       filepath.Join(tmp, "home"),
+		configHome: filepath.Join(tmp, "config"),
+		dataHome:   filepath.Join(tmp, "data"),
+		systemDir:  filepath.Join(tmp, "etc-xdg"),
+		example:    filepath.Join(tmp, "example", "config.example.json"),
+	}
+	t.Setenv("HOME", s.home)
+	t.Setenv("XDG_CONFIG_HOME", s.configHome)
+	t.Setenv("XDG_DATA_HOME", s.dataHome)
+	t.Setenv("XDG_CONFIG_DIRS", "")
+	t.Setenv("QTENGINE_CONFIG", "")
+	origSystem, origExample := qtengineSystemConfigDir, qtengineExampleConfig
+	qtengineSystemConfigDir, qtengineExampleConfig = s.systemDir, s.example
+	t.Cleanup(func() { qtengineSystemConfigDir, qtengineExampleConfig = origSystem, origExample })
+	s.plugins = isolatePluginDirs(t)
+	return s
+}
+
+func (s qtengineSandbox) userConfig() string {
+	return filepath.Join(s.configHome, "qtengine", "config.json")
+}
+
+func (s qtengineSandbox) writeColorScheme(t *testing.T) string {
+	t.Helper()
+	scheme := filepath.Join(s.dataHome, "color-schemes", "DankMatugen.colors")
+	writeQtengineFile(t, scheme, "[Colors:Window]\n")
+	return scheme
+}
+
+func writeQtengineFile(t *testing.T, path, content string) {
+	t.Helper()
+	require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
+	require.NoError(t, os.WriteFile(path, []byte(content), 0o644))
+}
+
+func readQtengineConfig(t *testing.T, path string) (map[string]any, map[string]any) {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	require.NoError(t, err)
+	var cfg map[string]any
+	require.NoError(t, json.Unmarshal(data, &cfg))
+	theme, ok := cfg["theme"].(map[string]any)
+	require.True(t, ok, "written config has no theme object: %#v", cfg["theme"])
+	return cfg, theme
+}
+
+func TestSyncQtengineConfigWritesThroughSymlinks(t *testing.T) {
+	s := isolateQtengine(t)
+	real := filepath.Join(s.home, "dotfiles", "qtengine.json")
+	require.NoError(t, os.MkdirAll(filepath.Dir(s.userConfig()), 0o755))
+	require.NoError(t, os.Symlink(real, s.userConfig()))
+
+	require.NoError(t, SyncQtengineConfig("Papirus-Dark"))
+
+	info, err := os.Lstat(s.userConfig())
+	require.NoError(t, err)
+	assert.NotZero(t, info.Mode()&os.ModeSymlink, "the link must survive the write")
+	_, theme := readQtengineConfig(t, real)
+	assert.Equal(t, "Papirus-Dark", theme["iconTheme"])
+}
+
+func TestReadOnlyQtengineConfig(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root bypasses permission checks")
+	}
+	tests := []struct {
+		name      string
+		content   string
+		iconTheme string
+		wantErr   bool
+	}{
+		{"other colors", `{"theme": {"colorScheme": "/old/Old.colors"}}`, "Papirus-Dark", true},
+		{"colors already right", `{"theme": {"colorScheme": "SCHEME"}}`, "", false},
+		{"colors right, icons differ", `{"theme": {"colorScheme": "SCHEME", "iconTheme": "breeze"}}`, "Papirus-Dark", true},
+		{"colors and icons right", `{"theme": {"colorScheme": "SCHEME", "iconTheme": "Papirus-Dark"}}`, "Papirus-Dark", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := isolateQtengine(t)
+			content := strings.ReplaceAll(tt.content, "SCHEME", s.writeColorScheme(t))
+			realDir := filepath.Join(t.TempDir(), "store")
+			real := filepath.Join(realDir, "config.json")
+			writeQtengineFile(t, real, content)
+			require.NoError(t, os.MkdirAll(filepath.Dir(s.userConfig()), 0o755))
+			require.NoError(t, os.Symlink(real, s.userConfig()))
+			require.NoError(t, os.Chmod(realDir, 0o555))
+			t.Cleanup(func() { os.Chmod(realDir, 0o755) })
+
+			err := SyncQtengineConfig(tt.iconTheme)
+
+			if tt.wantErr {
+				assert.ErrorIs(t, err, ErrQtengineConfigReadOnly)
+			} else {
+				assert.NoError(t, err)
+			}
+			after, readErr := os.ReadFile(real)
+			require.NoError(t, readErr)
+			assert.Equal(t, content, string(after))
+		})
+	}
+}
+
+func TestQtengineSyncWithoutColorsKeepsColorScheme(t *testing.T) {
+	s := isolateQtengine(t)
+	s.writeColorScheme(t)
+	writeQtengineFile(t, s.userConfig(), `{"theme": {"colorScheme": "/old/Old.colors"}}`)
+
+	require.NoError(t, syncQtengineConfig("", "Papirus-Dark", false))
+
+	_, theme := readQtengineConfig(t, s.userConfig())
+	assert.Equal(t, "/old/Old.colors", theme["colorScheme"])
+	assert.Equal(t, "Papirus-Dark", theme["iconTheme"])
 }
 
 func TestResolveSmartMode(t *testing.T) {
@@ -1366,4 +1439,94 @@ func TestIconFolderOptionsCarryEveryIconSetting(t *testing.T) {
 		TileColor: "edge", ColorSource: "common", TileStyle: "content", TileTone: 70, OwnTone: 0,
 		FileStyle: "color", NoHighlight: true, OwnTile: "theme", NoInitials: true,
 	}, opts.iconFolderOptions())
+}
+
+func TestSetQtStyleQtengine(t *testing.T) {
+	styles := []string{"Fusion", "Breeze"}
+
+	t.Run("config qtengine doesn't read", func(t *testing.T) {
+		s := isolateQtengine(t)
+		writeQtengineFile(t, s.example, `{"theme": {"style": "Breeze", "colorScheme": "/usr/share/BreezeDark.colors"}}`)
+		scheme := s.writeColorScheme(t)
+
+		assert.Equal(t, "", qtengineReadStyle(), "qtengine ignores the example, so it runs Fusion")
+		require.NoError(t, setQtStyle(qtStyleQtengine, "Fusion", styles))
+
+		_, theme := readQtengineConfig(t, s.userConfig())
+		assert.Equal(t, "Fusion", theme["style"])
+		assert.Equal(t, scheme, theme["colorScheme"])
+	})
+
+	t.Run("keeps other keys", func(t *testing.T) {
+		s := isolateQtengine(t)
+		writeQtengineFile(t, s.userConfig(), `{"misc": {"x": 1}, "theme": {"iconTheme": "a", "style": "Fusion"}}`)
+
+		require.NoError(t, setQtStyle(qtStyleQtengine, "breeze", styles))
+
+		cfg, theme := readQtengineConfig(t, s.userConfig())
+		assert.Equal(t, "Breeze", theme["style"])
+		assert.Equal(t, "a", theme["iconTheme"])
+		assert.Contains(t, cfg, "misc")
+	})
+
+	t.Run("unknown style", func(t *testing.T) {
+		s := isolateQtengine(t)
+		content := `{"theme": {"style": "Fusion"}}`
+		writeQtengineFile(t, s.userConfig(), content)
+
+		assert.Error(t, setQtStyle(qtStyleQtengine, "Evil\nstyle", styles))
+
+		after, _ := os.ReadFile(s.userConfig())
+		assert.Equal(t, content, string(after))
+	})
+
+	t.Run("read-only", func(t *testing.T) {
+		if os.Geteuid() == 0 {
+			t.Skip("root bypasses permission checks")
+		}
+		s := isolateQtengine(t)
+		content := `{"theme": {"style": "Fusion"}}`
+		realDir := filepath.Join(t.TempDir(), "store")
+		real := filepath.Join(realDir, "config.json")
+		writeQtengineFile(t, real, content)
+		require.NoError(t, os.MkdirAll(filepath.Dir(s.userConfig()), 0o755))
+		require.NoError(t, os.Symlink(real, s.userConfig()))
+		require.NoError(t, os.Chmod(realDir, 0o555))
+		t.Cleanup(func() { os.Chmod(realDir, 0o755) })
+
+		assert.ErrorIs(t, setQtStyle(qtStyleQtengine, "Breeze", styles), ErrQtengineConfigReadOnly)
+		assert.NoError(t, setQtStyle(qtStyleQtengine, "Fusion", styles), "the style it already has isn't a change")
+	})
+}
+
+func TestSetQtStyleQtct(t *testing.T) {
+	const kept = "[Fonts]\nstyle=Bold\n\n[Interface]\nstyle_sheets=a.qss\n"
+	tests := []struct {
+		name, before, want string
+	}{
+		{"replaces in Appearance only",
+			"[Appearance]\ncolor_scheme_path=/c\nstyle=Fusion\n\n" + kept,
+			"[Appearance]\ncolor_scheme_path=/c\nstyle=Breeze\n\n" + kept},
+		{"adds the key to the section",
+			"[Appearance]\ncustom_palette=true\n\n" + kept,
+			"[Appearance]\nstyle=Breeze\ncustom_palette=true\n\n" + kept},
+		{"adds the section", kept, kept + "\n[Appearance]\nstyle=Breeze\n"},
+		{"new file", "", "[Appearance]\nstyle=Breeze\n"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := isolateQtengine(t)
+			conf := filepath.Join(s.configHome, "qt6ct", "qt6ct.conf")
+			if tt.before != "" {
+				writeQtengineFile(t, conf, tt.before)
+			}
+
+			require.NoError(t, setQtStyle(qtStyleQtct, "Breeze", []string{"Fusion", "Breeze"}))
+
+			after, err := os.ReadFile(conf)
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, string(after))
+			assert.Equal(t, "Breeze", qtctStyle(conf))
+		})
+	}
 }

@@ -2284,41 +2284,73 @@ Singleton {
         });
     }
 
-    function applyQtColors() {
+    function reportQtColors(result) {
+        // -1 on both: matugen was unavailable and already reported.
+        if (typeof ToastService === "undefined" || (result.qtExit === -1 && result.qtengineExit === -1))
+            return;
+        const qtengineOk = result.qtengineExit === -1 || result.qtengineExit === 0;
+        // qt.sh exits 3 when there is no qt5ct, qt6ct or kwriteconfig; qtengine alone is enough then.
+        const qtOk = result.qtExit === 0 || (result.qtExit === 3 && result.qtengineExit !== -1);
+        if (qtOk && qtengineOk) {
+            ToastService.showInfo(I18n.tr("Qt colors applied successfully"));
+            return;
+        }
+        const title = I18n.tr("Failed to apply %1 colors", "error toast, %1 is GTK or Qt").arg("Qt");
+        if (!qtOk)
+            ToastService.showError(title, result.qtOutput.trim());
+        else if (result.qtengineExit === 2)
+            ToastService.showWarning(title, result.qtengineOutput.trim());
+        else
+            ToastService.showError(title, result.qtengineOutput.trim());
+    }
+
+    function applyQtColors(forceQtengine, done) {
         if (!matugenAvailable) {
             if (typeof ToastService !== "undefined") {
                 ToastService.showError(I18n.tr("%1 not available or disabled - cannot apply %2 colors", "error toast, %1 is matugen, %2 is GTK or Qt").arg("matugen").arg("Qt"));
             }
+            if (done) {
+                done({
+                    "qtExit": -1,
+                    "qtOutput": "",
+                    "qtengineExit": -1,
+                    "qtengineOutput": ""
+                });
+            }
             return;
         }
 
-        const isQtengineActive = SettingsData.qtengineActive;
-        let pendingAppliers = isQtengineActive ? 2 : 1;
-        let anyApplierSucceeded = false;
-        let qtengineFailed = false;
+        const runQtengine = SettingsData.qtengineActive || forceQtengine === true;
+        let pendingAppliers = runQtengine ? 2 : 1;
+        const result = {
+            "qtExit": -1,
+            "qtOutput": "",
+            "qtengineExit": -1,
+            "qtengineOutput": ""
+        };
 
-        const finishApplyQtColors = succeeded => {
-            anyApplierSucceeded = anyApplierSucceeded || succeeded;
+        const finishApplyQtColors = () => {
             pendingAppliers -= 1;
             if (pendingAppliers !== 0)
                 return;
-            if (typeof ToastService === "undefined")
+            if (done) {
+                done(result);
                 return;
-            if (anyApplierSucceeded && !qtengineFailed) {
-                ToastService.showInfo(I18n.tr("Qt colors applied successfully"));
-            } else {
-                ToastService.showError(I18n.tr("Failed to apply %1 colors").arg("Qt"));
             }
+            root.reportQtColors(result);
         };
 
         Proc.runCommand("qtApplier", ["bash", shellDir + "/scripts/qt.sh", configDir], (output, exitCode) => {
-            finishApplyQtColors(exitCode === 0);
+            result.qtExit = exitCode;
+            result.qtOutput = output || "";
+            finishApplyQtColors();
         });
 
-        if (isQtengineActive) {
+        if (runQtengine) {
             Proc.runCommand("qtengineApplier", [Proc.dmsBin, "matugen", "qtengine", "--config-dir", configDir], (output, exitCode) => {
-                qtengineFailed = exitCode !== 0;
-                finishApplyQtColors(exitCode === 0);
+                result.qtengineExit = exitCode;
+                result.qtengineOutput = output || "";
+                finishApplyQtColors();
             });
         }
     }

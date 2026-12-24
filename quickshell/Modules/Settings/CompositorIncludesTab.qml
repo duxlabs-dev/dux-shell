@@ -20,6 +20,7 @@ Item {
 
         required property string kind
         required property string page
+        property bool shownWhen: true
         readonly property var spec: ConfigIncludeResolve.includeSpec(kind, CompositorService.compositor, CompositorService.isMango ? MangoService.configName : "")
         readonly property ConfigInclude include: ConfigInclude {
             includeKind: row.kind
@@ -30,10 +31,11 @@ Item {
             }
         }
 
-        visible: spec !== null
-        // Pages stay alive under the stack, so Setup on another page only shows here after a recheck
-        onVisibleChanged: {
-            if (visible && !include.checking)
+        // Pages stay alive under the stack, so this rechecks when the page shows. A row hidden by shownWhen never would.
+        readonly property bool checkable: spec !== null && root.visible
+        visible: spec !== null && shownWhen
+        onCheckableChanged: {
+            if (checkable && !include.checking)
                 include.check();
         }
         iconName: SettingsTabs.page(page)?.icon ?? ""
@@ -114,6 +116,13 @@ Item {
                     kind: "binds"
                     page: "keybinds"
                     title: I18n.tr("Keybinds")
+                }
+
+                IncludeRow {
+                    kind: "environment"
+                    page: "theme_apps"
+                    title: I18n.tr("Environment Variables")
+                    shownWhen: SettingsData.qtPlatformTheme === "qtengine" || SettingsData.qtPlatformTheme === "qt5ct" || include.included
                 }
             }
         }
