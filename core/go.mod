@@ -3,6 +3,7 @@ module github.com/duxlabs-dev/dux-shell/core
 go 1.27.3
 
 require (
+	github.com/BurntSushi/toml v1.5.0
 	github.com/Wifx/gonetworkmanager/v2 v2.2.0
 	github.com/alecthomas/chroma/v2 v2.27.0
 	github.com/charmbracelet/bubbles v1.0.0

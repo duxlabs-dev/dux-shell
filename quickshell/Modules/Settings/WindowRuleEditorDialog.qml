@@ -20,6 +20,7 @@ DDialog {
     readonly property bool isNiri: CompositorService.isNiri
     readonly property bool isHyprland: CompositorService.isHyprland
     readonly property bool isMango: CompositorService.isMango
+    readonly property bool isUmbriel: CompositorService.isUmbriel
     readonly property bool niriVrrFullscreenOnly: isNiri && NiriService.supports("rule-vrr-fullscreen-only")
     readonly property bool niriOnXdgActivate: isNiri && NiriService.supports("rule-on-xdg-activate")
     readonly property bool niriPinchSensitivity: isNiri && NiriService.supports("rule-pinch-sensitivity")
@@ -54,6 +55,7 @@ DDialog {
     property string windowHeightUnit: WindowRuleSize.PIXELS
     property var storedMatch: ({})
     property var storedActions: ({})
+    property var storedRawFields: ({})
     property var hyprEffectFlags: []
     property int focusOnActivateTri: 0
     property bool scrollingWidthOn: false
@@ -114,7 +116,7 @@ DDialog {
     readonly property var blockOutOptions: ["", "screencast", "screen-capture"]
     readonly property var columnDisplayOptions: ["", "tabbed"]
     readonly property var xdgActivateOptions: ["", "ignore", "set-urgent", "focus"]
-    readonly property var anchorOptions: ["top-left", "top-right", "bottom-left", "bottom-right", "top", "bottom", "left", "right"]
+    readonly property var anchorOptions: root.isUmbriel ? ["top-left", "top-right", "bottom-left", "bottom-right", "top", "bottom", "left", "right", "center"] : ["top-left", "top-right", "bottom-left", "bottom-right", "top", "bottom", "left", "right"]
     readonly property var openingOptions: {
         const options = [
             {
@@ -372,6 +374,7 @@ DDialog {
         xrayCond.triState = 0;
         storedMatch = {};
         storedActions = {};
+        storedRawFields = {};
         hyprEffectFlags = [];
         focusOnActivateTri = 0;
         scrollingWidthOn = false;
@@ -413,6 +416,7 @@ DDialog {
 
         const actions = rule.actions || {};
         storedActions = actions;
+        storedRawFields = rule.rawFields || {};
         const flags = [];
         if (actions.openFloating)
             flags.push("float");
@@ -559,6 +563,8 @@ DDialog {
             keys.push("pinchSensitivity");
         if (isNiri)
             return keys.concat(["openMaximizedToEdges", "openFocused", "openOnOutput", "openOnWorkspace", "minWidth", "maxWidth", "minHeight", "maxHeight", "defaultColumnWidth", "defaultWindowHeight", "variableRefreshRate", "clipToGeometry", "tiledState", "drawBorderWithBackground", "blockOutFrom", "blockOutKind", "defaultColumnDisplay", "scrollFactor", "backgroundBlur", "backgroundXray", "backgroundNoise", "backgroundSaturation", "defaultFloatingX", "defaultFloatingY", "defaultFloatingRelativeTo"]);
+        if (isUmbriel)
+            return keys.concat(["openMaximizedToEdges", "openFocused", "openOnOutput", "openOnWorkspace", "backgroundBlur", "defaultFloatingX", "defaultFloatingY", "defaultFloatingRelativeTo"]);
         if (isHyprland)
             return keys.concat(hyprOptions.map(option => option.value), hyprEffectOptions.map(option => option.value), ["sizeWidth", "sizeHeight", "moveX", "moveY", "monitor", "workspace", "focusOnActivate", "scrollingWidth", "tonemap", "borderColor", "suppressEvent"]);
         if (isMango)
@@ -571,7 +577,7 @@ DDialog {
         const has = value => openingFlags.includes(value);
         if (opacityOn)
             actions.opacity = opacityValue / 100;
-        if (isNiri) {
+        if (isNiri || isUmbriel) {
             applyCond(actions, "openFloating", floatingTri);
             for (const cond of openingConditions)
                 applyCond(actions, cond.key, cond.triState);
@@ -584,9 +590,9 @@ DDialog {
                 actions.openFullscreen = true;
         }
         const outputs = niriOutputList ? outputInput.text.split(",").map(output => output.trim()).filter(output => output) : [outputInput.text.trim()].filter(output => output);
-        if (isNiri && outputs.length > 0)
+        if ((isNiri || isUmbriel) && outputs.length > 0)
             actions.openOnOutput = outputs;
-        if (isNiri && workspaceInput.text.trim())
+        if ((isNiri || isUmbriel) && workspaceInput.text.trim())
             actions.openOnWorkspace = workspaceInput.text.trim();
         if (cornerRadiusOn)
             actions.cornerRadius = cornerRadiusValue;
@@ -641,12 +647,16 @@ DDialog {
                 actions.backgroundNoise = noiseValue / 100;
             if (saturationOn)
                 actions.backgroundSaturation = saturationValue / 100;
+        }
+        if (isUmbriel)
+            applyCond(actions, "backgroundBlur", blurCond.triState);
+        if (isNiri || isUmbriel) {
             const floatX = parseInt(floatingXInput.text);
             const floatY = parseInt(floatingYInput.text);
             if (!isNaN(floatX) && !isNaN(floatY)) {
                 actions.defaultFloatingX = floatX;
                 actions.defaultFloatingY = floatY;
-                if (floatingRelativeValue !== "top-left")
+                if (isUmbriel || floatingRelativeValue !== "top-left")
                     actions.defaultFloatingRelativeTo = floatingRelativeValue;
             }
         }
@@ -708,6 +718,8 @@ DDialog {
             actions: collectActions(),
             enabled: true
         };
+        if (isUmbriel && storedRawFields && Object.keys(storedRawFields).length > 0)
+            ruleData.rawFields = storedRawFields;
         if (isNiri && extraMatchModel.count > 0)
             ruleData.matches = matches;
         // No exclude editor yet; carry existing excludes through so an edit doesn't delete them (#2996)
@@ -980,7 +992,7 @@ DDialog {
 
     SettingsCard {
         title: I18n.tr("Match Conditions")
-        visible: root.isNiri || root.isHyprland
+        visible: root.isNiri || root.isHyprland || root.isUmbriel
 
         SettingsRow {
             subtitle: I18n.tr("Optional state-based conditions applied to the first match.")
@@ -1006,7 +1018,7 @@ DDialog {
                     id: condFocused
                     key: "isFocused"
                     label: I18n.tr("Focused", "adjective, window rule match condition for the focused window")
-                    visible: root.isNiri || root.isHyprland
+                    visible: root.isNiri || root.isHyprland || root.isUmbriel
                 }
                 MatchCond {
                     id: condActiveInColumn
@@ -1018,7 +1030,7 @@ DDialog {
                     id: condCastTarget
                     key: "isWindowCastTarget"
                     label: I18n.tr("Cast target")
-                    visible: root.isNiri
+                    visible: root.isNiri || root.isUmbriel
                 }
                 MatchCond {
                     id: condUrgent
@@ -1030,7 +1042,7 @@ DDialog {
                     id: condAtStartup
                     key: "atStartup"
                     label: I18n.tr("At startup")
-                    visible: root.isNiri
+                    visible: root.isNiri || root.isUmbriel
                 }
                 MatchCond {
                     id: condXwayland
@@ -1042,13 +1054,13 @@ DDialog {
                     id: condFullscreen
                     key: "fullscreen"
                     label: I18n.tr("Fullscreen", "adjective, window rule match condition for fullscreen windows")
-                    visible: root.isHyprland
+                    visible: root.isHyprland || root.isUmbriel
                 }
                 MatchCond {
                     id: condPinned
                     key: "pinned"
                     label: I18n.tr("Pinned", "adjective, state of a pinned window, clipboard entry or item")
-                    visible: root.isHyprland
+                    visible: root.isHyprland || root.isUmbriel
                 }
                 MatchCond {
                     id: condGroup
@@ -1149,9 +1161,9 @@ DDialog {
         title: I18n.tr("Window Opening")
 
         SettingsButtonGroupRow {
-            visible: root.isNiri
+            visible: root.isNiri || root.isUmbriel
             text: I18n.tr("Float")
-            description: I18n.tr("Default leaves it to niri, which floats dialogs and fixed-size windows and tiles the rest", "window rule float option, explains the Default choice")
+            description: root.isUmbriel ? I18n.tr("Default leaves it to Umbriel, which floats dialogs and tiles the rest", "window rule float option, explains the Default choice") : I18n.tr("Default leaves it to niri, which floats dialogs and fixed-size windows and tiles the rest", "window rule float option, explains the Default choice")
             model: root.triLabels
             currentIndex: root.floatingTri
             enabled: root.fieldsEnabled
@@ -1162,7 +1174,7 @@ DDialog {
         }
 
         SettingsRow {
-            visible: root.isNiri
+            visible: root.isNiri || root.isUmbriel
             body: Flow {
                 width: parent.width
                 spacing: Theme.spacingS
@@ -1195,7 +1207,7 @@ DDialog {
         }
 
         SettingsRow {
-            visible: !root.isNiri
+            visible: !root.isNiri && !root.isUmbriel
             body: DFilterChips {
                 width: parent.width
                 multiSelect: true
@@ -1208,7 +1220,7 @@ DDialog {
         }
 
         FieldRow {
-            visible: root.isNiri
+            visible: root.isNiri || root.isUmbriel
 
             Field {
                 id: outputInput
@@ -1260,7 +1272,7 @@ DDialog {
 
     SettingsCard {
         title: I18n.tr("Dynamic Properties")
-        visible: root.isNiri || root.isHyprland
+        visible: root.isNiri || root.isHyprland || root.isUmbriel
 
         SettingsToggleSliderRow {
             text: I18n.tr("Opacity")
@@ -1359,9 +1371,10 @@ DDialog {
 
     SettingsCard {
         title: I18n.tr("Background Effect")
-        visible: root.isNiri
+        visible: root.isNiri || root.isUmbriel
 
         SettingsRow {
+            visible: root.isNiri
             subtitle: I18n.tr("Xray blurs only the wallpaper (efficient) and is the default when Blur is on. Set Xray to Off for regular full blur of everything beneath the window (more expensive).")
         }
 
@@ -1380,11 +1393,13 @@ DDialog {
                     id: xrayCond
                     label: I18n.tr("X-Ray", "window rule background xray effect option")
                     unsetLabel: I18n.tr("Inherit")
+                    visible: root.isNiri
                 }
             }
         }
 
         SettingsToggleSliderRow {
+            visible: root.isNiri
             text: I18n.tr("Noise", "window rule background noise effect checkbox")
             sliderText: I18n.tr("Amount")
             checked: root.noiseOn
@@ -1396,6 +1411,7 @@ DDialog {
         }
 
         SettingsToggleSliderRow {
+            visible: root.isNiri
             text: I18n.tr("Saturation", "window rule background color saturation checkbox")
             sliderText: I18n.tr("Amount")
             checked: root.saturationOn
@@ -1410,7 +1426,7 @@ DDialog {
 
     SettingsCard {
         title: I18n.tr("Floating Position")
-        visible: root.isNiri
+        visible: root.isNiri || root.isUmbriel
 
         SettingsRow {
             subtitle: I18n.tr("Initial position for floating windows. Set both X and Y; anchor controls which corner/edge they're relative to.")
