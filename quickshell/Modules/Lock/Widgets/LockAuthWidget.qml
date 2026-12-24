@@ -1050,7 +1050,7 @@ Item {
                         x: passwordDisplay.x + passwordDisplay.cursorRectangle.x
                         y: passwordDisplay.y + passwordDisplay.cursorRectangle.y
                         height: passwordDisplay.cursorRectangle.height
-                        shown: !root.demoMode && root.showPasswordField && !root.ring && passwordField.activeFocus && !(root.pam?.authBusy ?? false) && !(root.pam?.u2fPending ?? false) && !root.unlocking && root.failedLength === 0
+                        shown: !root.demoMode && root.showPasswordField && !root.ring && passwordField.activeFocus && !(root.pam?.inputBusy ?? false) && !(root.pam?.u2fPending ?? false) && !root.unlocking && root.failedLength === 0
 
                         readonly property int fieldCursorPosition: passwordField.cursorPosition
                         readonly property string fieldText: passwordField.text
@@ -1075,7 +1075,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: parent.showPassword ? "visibility_off" : "visibility"
                     buttonSize: Theme.buttonHeightXS
-                    visible: !root.demoMode && !root.ring && !root.minimal && root.passwordBuffer.length > 0 && !(root.pam?.authBusy ?? false) && !root.unlocking
+                    visible: !root.demoMode && !root.ring && !root.minimal && root.passwordBuffer.length > 0 && !(root.pam?.inputBusy ?? false) && !root.unlocking
                     enabled: visible
                     onClicked: parent.showPassword = !parent.showPassword
                 }
@@ -1114,7 +1114,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "keyboard"
                     buttonSize: Theme.buttonHeightXS
-                    visible: !root.demoMode && !root.ring && !root.minimal && !(root.pam?.authBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)
+                    visible: !root.demoMode && !root.ring && !root.minimal && !(root.pam?.inputBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)
                     enabled: visible && root.showPasswordField
                     onClicked: {
                         if (keyboardController.isKeyboardActive)
@@ -1173,7 +1173,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "keyboard_return"
                     buttonSize: Theme.buttonHeightXS
-                    visible: !root.ring && !root.minimal && (root.demoMode || (!(root.pam?.authBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)))
+                    visible: !root.ring && !root.minimal && (root.demoMode || (!(root.pam?.inputBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)))
                     enabled: !root.demoMode && root.showPasswordField
                     onClicked: {
                         if (!root.demoMode && !root.unlocking && !root.pam.u2fPending)

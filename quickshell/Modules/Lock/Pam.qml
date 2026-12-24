@@ -39,6 +39,7 @@ Scope {
     property double lastActivityAt: 0
     property int activityAttempts: 0
     readonly property bool authBusy: passwd.active && !root.awaitingUserInput
+    readonly property bool inputBusy: authBusy && (root.authAnswered || root.responseSubmitted)
     property var attemptInfoMessages: []
     property bool lockoutAnnouncedThisAttempt: false
 
@@ -591,6 +592,18 @@ Scope {
         config: "dankshell-face"
         configDirectory: "/etc/pam.d"
 
+        onActiveChanged: {
+            if (active)
+                faceActiveTimeout.restart();
+            else
+                faceActiveTimeout.stop();
+        }
+
+        onPamMessage: {
+            if (responseRequired)
+                stop();
+        }
+
         onCompleted: res => {
             if (res === PamResult.Success) {
                 stop();
@@ -803,6 +816,13 @@ Scope {
     }
 
     Timer {
+        id: faceActiveTimeout
+
+        interval: Timing.pamScanTimeout
+        onTriggered: face.stop()
+    }
+
+    Timer {
         id: unlockRequestTimeout
 
         interval: Timing.timeout
@@ -857,10 +877,20 @@ Scope {
             SettingsData.refreshAuthAvailability();
         if (!SettingsData.lockPamExternallyManaged && !dankshellConfigWatcher.loaded && !userPamWatcher.loaded)
             ensureUserPamConfig();
-        // FileView cannot watch a path that does not exist yet; re-read so a
-        // dedicated service created after startup is used on the next lock.
+        // FileView cannot watch a path that does not exist yet; re-read so
+        // dedicated services and PAM changes made after startup are used on the next lock.
         u2fConfigWatcher.reload();
         dankshellFaceWatcher.reload();
+        customPamWatcher.reload();
+        dankshellConfigWatcher.reload();
+        userPamWatcher.reload();
+        loginPamWatcher.reload();
+        systemAuthPamWatcher.reload();
+        commonAuthPamWatcher.reload();
+        passwordAuthPamWatcher.reload();
+        systemLoginPamWatcher.reload();
+        systemLocalLoginPamWatcher.reload();
+        commonAuthPcPamWatcher.reload();
         fprint.checkAvail();
         u2f.checkAvail();
     }
