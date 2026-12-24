@@ -258,6 +258,28 @@ PanelWindow {
         win._surfaceRevision;
         return ConnectedModeState.surfaceDescriptor(win._screenName, "slideout");
     }
+    function _slideoutEdgeFused(side, body, edge) {
+        if (side !== "left" && side !== "right")
+            return true;
+        const eps = 1;
+        if (edge === "top" && body.y <= win.cutoutTopInset + eps)
+            return true;
+        if (edge === "bottom" && body.y + body.height >= win.height - win.cutoutBottomInset - eps)
+            return true;
+        const edgeY = edge === "top" ? body.y : body.y + body.height;
+        const innerX = side === "right" ? body.x : body.x + body.width;
+        for (const d of win._dockSurfaces) {
+            if (!d.descriptor.visible || d.body.width <= 0 || d.body.height <= 0 || d.descriptor.barSide !== edge)
+                continue;
+            const db = d.body;
+            const dockY = edge === "top" ? db.y + db.height : db.y;
+            const inset = Math.max(0, d.radius - eps);
+            if (Math.abs(edgeY - dockY) <= eps && innerX >= db.x + inset && innerX <= db.x + db.width - inset)
+                return true;
+        }
+        return false;
+    }
+
     readonly property var _slideoutSurface: {
         const descriptor = win._slideoutDescriptor;
         if (!win._connectedActive || !descriptor.visible)
@@ -274,6 +296,8 @@ PanelWindow {
         return {
             descriptor: descriptor,
             body: body,
+            startFused: win._slideoutEdgeFused(descriptor.barSide, body, "top"),
+            endFused: win._slideoutEdgeFused(descriptor.barSide, body, "bottom"),
             radii: SurfaceGeometry.connectorRadii(descriptor, body, win._ccr, win._surfaceRadius, win._dpr, true)
         };
     }
@@ -391,22 +415,26 @@ PanelWindow {
         const omitE = s.radii.farEndCr > 0;
         const bodyR = s.radii.surfaceRadius;
         const nearS = omitS || s.detached ? bodyR : 0, nearE = omitE || s.detached ? bodyR : 0;
-        const farS = omitS ? 0 : bodyR, farE = omitE ? 0 : bodyR;
+        const farStartFused = s.farStartFused !== false;
+        const farEndFused = s.farEndFused !== false;
+        const farS = omitS && farStartFused ? 0 : bodyR, farE = omitE && farEndFused ? 0 : bodyR;
         // A detached corner away from the popout edge stays round; a fillet would bridge a gap the blur leaves out.
         const kS = s.detached && !s.startFused ? 0 : omitS ? fc : sc;
         const kE = s.detached && !s.endFused ? 0 : omitE ? fc : ec;
+        const farKS = farStartFused ? fc : 0;
+        const farKE = farEndFused ? fc : 0;
         let ks, cr;
         if (s.side === "top") {
-            ks = [kS, kE, fc, fc];
+            ks = [kS, kE, farKE, farKS];
             cr = [nearS, nearE, farE, farS];
         } else if (s.side === "bottom") {
-            ks = [fc, fc, kE, kS];
+            ks = [farKS, farKE, kE, kS];
             cr = [farS, farE, nearE, nearS];
         } else if (s.side === "left") {
-            ks = [kS, fc, fc, kE];
+            ks = [kS, farKS, farKE, kE];
             cr = [nearS, farS, farE, nearE];
         } else {
-            ks = [fc, kS, kE, fc];
+            ks = [farKS, kS, kE, farKE];
             cr = [farS, nearS, nearE, farE];
         }
         return {
@@ -573,6 +601,8 @@ PanelWindow {
         return win._sdfSlot({
             "side": slideout.descriptor.barSide,
             "body": slideout.body,
+            "farStartFused": slideout.startFused,
+            "farEndFused": slideout.endFused,
             "radii": {
                 "farCr": slideout.radii.far,
                 "startCr": slideout.radii.start,
@@ -895,27 +925,64 @@ PanelWindow {
             id: _slideoutBodyBlurAnchor
 
             readonly property bool _active: win._blurSurfacesActive && win._slideoutSurface !== null
+            readonly property bool _hasFreeFarCorner: _active && (!win._slideoutSurface.startFused || !win._slideoutSurface.endFused)
 
             readonly property var _blur: win._seamPaddedBlurRect(win._slideoutSurface?.body ?? win._emptyRect)
 
+            radius: _hasFreeFarCorner ? win._surfaceRadius : 0
             x: _active ? _blur.x : 0
             y: _active ? _blur.y : 0
             width: _active ? _blur.width : 0
             height: _active ? _blur.height : 0
+        }
+        Region {
+            id: _slideoutBodyBlurCapEdge
+
+            readonly property string _side: win._slideoutDescriptor.barSide
+            readonly property bool _active: _slideoutBodyBlurAnchor._hasFreeFarCorner && _slideoutBodyBlurAnchor.width > 0 && _slideoutBodyBlurAnchor.height > 0
+            readonly property int _capWidth: (_side === "left" || _side === "right") ? Math.round(Math.min(win._surfaceRadius, _slideoutBodyBlurAnchor.width)) : _slideoutBodyBlurAnchor.width
+            readonly property int _capHeight: (_side === "top" || _side === "bottom") ? Math.round(Math.min(win._surfaceRadius, _slideoutBodyBlurAnchor.height)) : _slideoutBodyBlurAnchor.height
+
+            x: !_active ? 0 : (_side === "right" ? _slideoutBodyBlurAnchor.x + _slideoutBodyBlurAnchor.width - _capWidth : _slideoutBodyBlurAnchor.x)
+            y: !_active ? 0 : (_side === "bottom" ? _slideoutBodyBlurAnchor.y + _slideoutBodyBlurAnchor.height - _capHeight : _slideoutBodyBlurAnchor.y)
+            width: _active ? _capWidth : 0
+            height: _active ? _capHeight : 0
+        }
+        Region {
+            id: _slideoutBodyBlurCapStart
+
+            readonly property bool _active: _slideoutBodyBlurAnchor._hasFreeFarCorner && win._slideoutSurface.startFused && _slideoutBodyBlurAnchor.width > 0 && _slideoutBodyBlurAnchor.height > 0
+            readonly property int _capHeight: Math.round(Math.min(win._surfaceRadius, _slideoutBodyBlurAnchor.height))
+
+            x: _active ? _slideoutBodyBlurAnchor.x : 0
+            y: _active ? _slideoutBodyBlurAnchor.y : 0
+            width: _active ? _slideoutBodyBlurAnchor.width : 0
+            height: _active ? _capHeight : 0
+        }
+        Region {
+            id: _slideoutBodyBlurCapEnd
+
+            readonly property bool _active: _slideoutBodyBlurAnchor._hasFreeFarCorner && win._slideoutSurface.endFused && _slideoutBodyBlurAnchor.width > 0 && _slideoutBodyBlurAnchor.height > 0
+            readonly property int _capHeight: Math.round(Math.min(win._surfaceRadius, _slideoutBodyBlurAnchor.height))
+
+            x: _active ? _slideoutBodyBlurAnchor.x : 0
+            y: _active ? _slideoutBodyBlurAnchor.y + _slideoutBodyBlurAnchor.height - _capHeight : 0
+            width: _active ? _slideoutBodyBlurAnchor.width : 0
+            height: _active ? _capHeight : 0
         }
         ConnectorBlurRegion {
             barSide: win._slideoutDescriptor.barSide
             body: win._slideoutSurface?.body ?? win._emptyRect
             placement: "left"
             far: true
-            connectorRadius: _slideoutBodyBlurAnchor._active ? Math.min(win._slideoutSurface.radii.farStart, win._slideoutSurface.body.width) : 0
+            connectorRadius: _slideoutBodyBlurAnchor._active && win._slideoutSurface.startFused ? Math.min(win._slideoutSurface.radii.farStart, win._slideoutSurface.body.width) : 0
         }
         ConnectorBlurRegion {
             barSide: win._slideoutDescriptor.barSide
             body: win._slideoutSurface?.body ?? win._emptyRect
             placement: "right"
             far: true
-            connectorRadius: _slideoutBodyBlurAnchor._active ? Math.min(win._slideoutSurface.radii.farEnd, win._slideoutSurface.body.width) : 0
+            connectorRadius: _slideoutBodyBlurAnchor._active && win._slideoutSurface.endFused ? Math.min(win._slideoutSurface.radii.farEnd, win._slideoutSurface.body.width) : 0
         }
 
         Region {
