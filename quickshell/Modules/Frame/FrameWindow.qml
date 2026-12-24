@@ -282,7 +282,8 @@ PanelWindow {
             const db = d.body;
             const dockY = edge === "top" ? db.y + db.height : db.y;
             const inset = Math.max(0, d.radius - eps);
-            if (Math.abs(edgeY - dockY) <= eps && innerX >= db.x + inset && innerX <= db.x + db.width - inset)
+            const touches = edge === "top" ? edgeY <= dockY + eps : edgeY >= dockY - eps;
+            if (touches && innerX >= db.x + inset && innerX <= db.x + db.width - inset)
                 return true;
         }
         return false;
@@ -429,20 +430,18 @@ PanelWindow {
         // A detached corner away from the popout edge stays round; a fillet would bridge a gap the blur leaves out.
         const kS = s.detached && !s.startFused ? 0 : omitS ? fc : sc;
         const kE = s.detached && !s.endFused ? 0 : omitE ? fc : ec;
-        const farKS = farStartFused ? fc : 0;
-        const farKE = farEndFused ? fc : 0;
         let ks, cr;
         if (s.side === "top") {
-            ks = [kS, kE, farKE, farKS];
+            ks = [kS, kE, fc, fc];
             cr = [nearS, nearE, farE, farS];
         } else if (s.side === "bottom") {
-            ks = [farKS, farKE, kE, kS];
+            ks = [fc, fc, kE, kS];
             cr = [farS, farE, nearE, nearS];
         } else if (s.side === "left") {
-            ks = [kS, farKS, farKE, kE];
+            ks = [kS, fc, fc, kE];
             cr = [nearS, farS, farE, nearE];
         } else {
-            ks = [farKS, kS, kE, farKE];
+            ks = [fc, kS, kE, fc];
             cr = [farS, nearS, nearE, farE];
         }
         return {
