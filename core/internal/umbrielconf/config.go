@@ -99,7 +99,7 @@ func WalkFiles(filePath string, visit func(absPath, content string)) {
 	walk(filePath, 0)
 }
 
-func keySegments(raw string) []string {
+func KeySegments(raw string) []string {
 	var parts []string
 	var quote byte
 	escaped := false
@@ -173,7 +173,7 @@ func IncludeFiles(content string) []string {
 		}
 		if strings.HasPrefix(trimmed, "[") {
 			if end := strings.IndexByte(trimmed, ']'); end > 0 {
-				section = keySegments(trimmed[1:end])
+				section = KeySegments(trimmed[1:end])
 			}
 			inRoot = false
 			continue
@@ -182,7 +182,7 @@ func IncludeFiles(content string) []string {
 		if eq < 0 {
 			continue
 		}
-		key := keySegments(trimmed[:eq])
+		key := KeySegments(trimmed[:eq])
 		var isRequired, isOptional bool
 		switch {
 		case inRoot:

@@ -1590,11 +1590,13 @@
       "style",
       "tile",
       "tiling",
+      "umbriel",
       "window",
       "windows"
     ],
     "page": "theme_surfaces",
-    "description": "Adds a compositor window rule so DMS windows such as Settings open floating"
+    "description": "Adds a compositor window rule so DMS windows such as Settings open floating",
+    "conditionKey": "windowRulesCapable"
   },
   {
     "section": "notificationOverlayEnabled",
