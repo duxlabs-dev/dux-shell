@@ -830,7 +830,10 @@ ColumnLayout {
                         font.pixelSize: Theme.fontSizeMedium
                         linkColor: Theme.primary
 
-                        onLinkActivated: url => Qt.openUrlExternally(url)
+                        onLinkActivated: url => {
+                            if (/^(https?:\/\/|mailto:)/i.test(url))
+                                Qt.openUrlExternally(url);
+                        }
                     }
                 }
             }

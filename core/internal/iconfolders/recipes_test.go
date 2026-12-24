@@ -463,3 +463,24 @@ func TestPapirusPaletteNeedsACompleteColorSet(t *testing.T) {
 	palette := paletteOf("folder-blue", map[string]bool{"folder-blue": true, "folder-new": true, "folder-open": true})
 	assert.False(t, palette("folder-new"), "with nothing to compare against, every folder-<word> would pass for a color and none be carried")
 }
+
+func TestPluginRecipesReadExactKeys(t *testing.T) {
+	dir := t.TempDir()
+	settings := filepath.Join(dir, "plugin_settings.json")
+	require.NoError(t, os.WriteFile(settings, []byte(`{"on": {"enabled": true}, "off": {"enabled": false, "Enabled": true}, "other": 3}`), 0o644))
+	const folders = `[{"themes": ["Demo"], "icons": ["folder"], "colors": {"#112233": "front"}}]`
+	for name, manifest := range map[string]string{
+		"on":       `{"id": "on", "iconFolders": ` + folders + `}`,
+		"off":      `{"id": "off", "iconFolders": ` + folders + `}`,
+		"idcase":   `{"id": "off", "ID": "on", "iconFolders": ` + folders + `}`,
+		"listcase": `{"id": "on", "IconFolders": ` + folders + `}`,
+	} {
+		path := filepath.Join(dir, "plugins", name, "plugin.json")
+		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
+		require.NoError(t, os.WriteFile(path, []byte(manifest), 0o644))
+	}
+	options := &Options{PluginDirs: []string{filepath.Join(dir, "plugins")}, PluginSettings: settings}
+	recipes := options.pluginRecipes()
+	require.Len(t, recipes, 1)
+	assert.Equal(t, "plugin:on:0", recipes[0].name)
+}

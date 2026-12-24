@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -197,27 +198,6 @@ func (m *Manager) Subscribe(owner *ipc.ConnWriter, clientID, bus, sender, path, 
 	}
 
 	subID := generateSubscriptionID()
-
-	parts := []string{"type='signal'"}
-	if sender != "" {
-		parts = append(parts, fmt.Sprintf("sender='%s'", sender))
-	}
-	if path != "" {
-		parts = append(parts, fmt.Sprintf("path='%s'", path))
-	}
-	if iface != "" {
-		parts = append(parts, fmt.Sprintf("interface='%s'", iface))
-	}
-	if member != "" {
-		parts = append(parts, fmt.Sprintf("member='%s'", member))
-	}
-	matchRule := strings.Join(parts, ",")
-
-	call := conn.BusObject().Call("org.freedesktop.DBus.AddMatch", 0, matchRule)
-	if call.Err != nil {
-		return nil, fmt.Errorf("failed to add match rule: %w", call.Err)
-	}
-
 	sub := &signalSubscription{
 		Bus:       bus,
 		Sender:    sender,
@@ -227,11 +207,43 @@ func (m *Manager) Subscribe(owner *ipc.ConnWriter, clientID, bus, sender, path, 
 		ClientID:  clientID,
 		Owner:     owner,
 	}
+
+	rules := sub.matchRules()
+	for i, rule := range rules {
+		if call := conn.BusObject().Call("org.freedesktop.DBus.AddMatch", 0, rule); call.Err != nil {
+			removeMatches(conn, rules[:i])
+			return nil, fmt.Errorf("failed to add match rule: %w", call.Err)
+		}
+	}
+	// Stored before the owner is asked for, so that a change meanwhile is not missed.
 	m.subscriptions.Store(subID, sub)
 
-	log.Debugf("dbus: subscribed %s to %s", subID, matchRule)
+	if sub.byName() {
+		call := conn.BusObject().Call("org.freedesktop.DBus.GetNameOwner", 0, sender)
+		var unique string
+		err := call.Store(&unique)
+		var dbusErr dbus.Error
+		if errors.As(err, &dbusErr) && dbusErr.Name == "org.freedesktop.DBus.Error.NameHasNoOwner" {
+			err = nil
+		}
+		if err != nil {
+			_ = m.Unsubscribe(subID)
+			return nil, fmt.Errorf("failed to find the owner of %s: %w", sender, err)
+		}
+		sub.setSenderOwner(unique, call.ResponseSequence)
+	}
+
+	log.Debugf("dbus: subscribed %s to %s", subID, rules[0])
 
 	return &SubscribeResult{SubscriptionID: subID}, nil
+}
+
+func removeMatches(conn *dbus.Conn, rules []string) {
+	for _, rule := range rules {
+		if call := conn.BusObject().Call("org.freedesktop.DBus.RemoveMatch", 0, rule); call.Err != nil {
+			log.Warnf("dbus: failed to remove match rule: %v", call.Err)
+		}
+	}
 }
 
 func (m *Manager) Unsubscribe(subID string) error {
@@ -245,25 +257,7 @@ func (m *Manager) Unsubscribe(subID string) error {
 		return err
 	}
 
-	parts := []string{"type='signal'"}
-	if sub.Sender != "" {
-		parts = append(parts, fmt.Sprintf("sender='%s'", sub.Sender))
-	}
-	if sub.Path != "" {
-		parts = append(parts, fmt.Sprintf("path='%s'", sub.Path))
-	}
-	if sub.Interface != "" {
-		parts = append(parts, fmt.Sprintf("interface='%s'", sub.Interface))
-	}
-	if sub.Member != "" {
-		parts = append(parts, fmt.Sprintf("member='%s'", sub.Member))
-	}
-	matchRule := strings.Join(parts, ",")
-
-	call := conn.BusObject().Call("org.freedesktop.DBus.RemoveMatch", 0, matchRule)
-	if call.Err != nil {
-		log.Warnf("dbus: failed to remove match rule: %v", call.Err)
-	}
+	removeMatches(conn, sub.matchRules())
 
 	log.Debugf("dbus: unsubscribed %s", subID)
 
@@ -348,11 +342,18 @@ func (m *Manager) dispatchSignal(bus string, sig *dbus.Signal) {
 		member = sig.Name[idx+1:]
 	}
 
+	if sig.Sender == busDriver && sig.Name == busDriver+".NameOwnerChanged" {
+		m.updateSenderOwners(bus, sig)
+	}
+
 	m.subscriptions.Range(func(subID string, sub *signalSubscription) bool {
 		if sub.Bus != bus {
 			return true
 		}
-		if sub.Path != "" && sub.Path != path && !strings.HasPrefix(path, sub.Path) {
+		if !sub.isFrom(sig.Sender) {
+			return true
+		}
+		if sub.Path != "" && sub.Path != path {
 			return true
 		}
 		if sub.Interface != "" && sub.Interface != iface {
@@ -382,6 +383,19 @@ func (m *Manager) dispatchSignal(bus string, sig *dbus.Signal) {
 			log.Warnf("dbus: channel full for %s, dropping signal", subID)
 		}
 
+		return true
+	})
+}
+
+func (m *Manager) updateSenderOwners(bus string, sig *dbus.Signal) {
+	var name, before, after string
+	if err := dbus.Store(sig.Body, &name, &before, &after); err != nil {
+		return
+	}
+	m.subscriptions.Range(func(_ string, sub *signalSubscription) bool {
+		if sub.Bus == bus && sub.Sender == name {
+			sub.setSenderOwner(after, sig.Sequence)
+		}
 		return true
 	})
 }

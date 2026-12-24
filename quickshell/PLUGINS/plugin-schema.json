@@ -171,9 +171,109 @@
       "description": "Material Design icon name"
     },
     "settings": {
-      "type": "string",
-      "description": "Path to settings component QML file",
-      "pattern": "^\\./.*\\.qml$"
+      "description": "Plugin settings: a list of rows the shell draws and stores (see PLUGINS/SANDBOX.md), or the path to a settings component QML file.",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^\\./.*\\.qml$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "type"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$",
+                "not": {
+                  "enum": [
+                    "enabled",
+                    "variants"
+                  ]
+                },
+                "description": "Setting key, read as pluginData.<key>"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "toggle",
+                  "string",
+                  "choice",
+                  "number",
+                  "color",
+                  "file",
+                  "folder"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "description": "Row label, translated through the plugin catalog"
+              },
+              "description": {
+                "type": "string",
+                "description": "Secondary text under the row, translated through the plugin catalog"
+              },
+              "def": {
+                "description": "Default value: boolean for toggle, a choice value for choice, number for number, '#rrggbb' for color, text otherwise"
+              },
+              "placeholder": {
+                "type": "string"
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "value"
+                  ],
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "unit": {
+                "type": "string"
+              },
+              "showWhen": {
+                "type": "object",
+                "description": "Show the row only while another setting has this value",
+                "required": [
+                  "key",
+                  "equals"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "equals": {}
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
     },
     "startupCheck": {
       "type": "string",
@@ -201,14 +301,232 @@
     },
     "permissions": {
       "type": "array",
-      "description": "Required capabilities",
+      "description": "What the plugin may reach outside of its own settings. The shell holds a plugin that runs outside of it to these, and to the ones it finds its code using; see SANDBOX.md. Other names are shown to the user and change nothing.",
       "items": {
         "type": "string",
-        "enum": [
+        "examples": [
           "settings_read",
           "settings_write",
           "process",
-          "network"
+          "shell_execute",
+          "dbus",
+          "network",
+          "filesystem_read",
+          "filesystem_write",
+          "clipboard_read"
+        ]
+      }
+    },
+    "renderer": {
+      "type": "string",
+      "enum": [
+        "software"
+      ],
+      "description": "A plugin that runs outside of the shell renders on the GPU. 'software' makes it draw on the CPU instead, without ShaderEffect and MultiEffect, for less memory."
+    },
+    "grants": {
+      "type": "array",
+      "maxItems": 32,
+      "description": "Optional. A plugin runs in a process of its own, outside of the shell, with the access the user's account has. A plugin that lists grants is confined instead: it reaches nothing outside of its process but what the list names. An empty list is a plugin that needs nothing.",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "id",
+              "argv"
+            ],
+            "properties": {
+              "kind": {
+                "const": "exec"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,63}$",
+                "description": "Name of the grant, shown in logs. PluginHost.exec(id, args, callback) calls it by this name; a Process or execDetached whose command line fits argv uses it without naming it."
+              },
+              "argv": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 32,
+                "items": {
+                  "type": "string"
+                },
+                "description": "The command line, run on the host without a shell. The first element is a program on PATH or an absolute path. Later elements may hold placeholders, {name:string}, {name:int}, {name:number} or {name:path}, which the plugin fills per call."
+              },
+              "timeout": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "description": "Milliseconds before the command is stopped. Default 10000 for PluginHost.exec. A Process the plugin starts itself runs until the plugin stops it unless this is set."
+              },
+              "env": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+                },
+                "description": "Environment variables the plugin may set for the command. Any other variable a Process sets is dropped. A variable that makes the program load or run something, such as LD_PRELOAD or PATH, makes the grant full access."
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Shown to the user next to the grant, translated through the plugin catalog"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "mode"
+            ],
+            "properties": {
+              "kind": {
+                "const": "clipboard"
+              },
+              "mode": {
+                "enum": [
+                  "write",
+                  "read"
+                ],
+                "description": "'write' lets the plugin copy text. 'read' lets it read what is on the clipboard, and is listed apart for the user."
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Shown to the user next to the grant, translated through the plugin catalog"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "hosts"
+            ],
+            "properties": {
+              "kind": {
+                "const": "network"
+              },
+              "hosts": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 32,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Host names the plugin may reach over https on port 443: with XMLHttpRequest, image sources and PluginHost.fetch. '*.example.com' covers subdomains, '*' every public host. Never this machine or its local network."
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Shown to the user next to the grant, translated through the plugin catalog"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "path",
+              "mode"
+            ],
+            "properties": {
+              "kind": {
+                "const": "fs"
+              },
+              "path": {
+                "type": "string",
+                "description": "A directory, '~/...' or absolute. Never the shell's own files or the whole home directory."
+              },
+              "mode": {
+                "enum": [
+                  "read",
+                  "write"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Shown to the user next to the grant, translated through the plugin catalog"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "bus",
+              "name"
+            ],
+            "properties": {
+              "kind": {
+                "const": "dbus"
+              },
+              "bus": {
+                "enum": [
+                  "session",
+                  "system"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "description": "The service the plugin may call, read properties of and hear signals from, like 'org.kde.kdeconnect'. 'org.example.*' covers every name under it. systemd, the secret service, portals and the like are full access."
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Shown to the user next to the grant, translated through the plugin catalog"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "names"
+            ],
+            "properties": {
+              "kind": {
+                "const": "state"
+              },
+              "names": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "apps",
+                    "audio",
+                    "battery",
+                    "compositor",
+                    "display",
+                    "media",
+                    "network",
+                    "notifications",
+                    "session",
+                    "system",
+                    "wallpaper",
+                    "weather"
+                  ]
+                },
+                "description": "Parts of what the shell knows that the plugin reads through the shell's services, such as BatteryService or WeatherService, and the few changes each lets it make. See SANDBOX.md for what each name covers."
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Shown to the user next to the grant, translated through the plugin catalog"
+              }
+            },
+            "additionalProperties": false
+          }
         ]
       }
     }

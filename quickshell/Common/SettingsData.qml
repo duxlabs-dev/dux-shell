@@ -14,6 +14,7 @@ import qs.Services
 import "GSettings.js" as GSettings
 import "IconFolders.js" as IconFolders
 import "LayoutResolver.js" as LayoutResolver
+import "PluginPermissions.js" as PluginPermissions
 import "NotificationRuleExpiry.js" as RuleExpiry
 import "settings/SettingsSpec.js" as Spec
 import "settings/SettingsStore.js" as Store
@@ -111,6 +112,9 @@ Singleton {
     }
 
     property bool clipboardClickToPaste: Spec.SPEC.clipboardClickToPaste.def
+    // Plugins run in worker processes, held to what the user allowed each. Off, they run
+    // inside the shell as they always have, and nothing about access is asked or kept.
+    property bool pluginsOutsideShell: Spec.SPEC.pluginsOutsideShell.def
     property bool clipboardEnterToPaste: Spec.SPEC.clipboardEnterToPaste.def
     property bool clipboardRememberTypeFilter: Spec.SPEC.clipboardRememberTypeFilter.def
     property bool clipboardUseOverlayLayer: Spec.SPEC.clipboardUseOverlayLayer.def
@@ -4352,7 +4356,7 @@ Singleton {
         const settings = pluginSettings[pluginId];
         if (!settings)
             return false;
-        return Object.keys(settings).some(key => key !== "enabled" && key !== "variants");
+        return Object.keys(settings).some(key => key !== "enabled" && key !== "variants" && PluginPermissions.RECORD_KEYS.indexOf(key) === -1);
     }
 
     function clearPluginSettings(pluginId) {

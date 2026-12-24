@@ -361,6 +361,105 @@ Item {
         }
     }
 
+    // One question at a time: the dialog has room for one, and each has to be answered.
+    LazyLoader {
+        id: pluginAccessLoader
+        active: false
+        source: "Modals/PluginAccessModal.qml"
+        readonly property var loadedModal: item
+
+        // [{ pluginId, plugin, permissions, kind, token }] for a plugin that is being started,
+        // [{ pluginId, plugin, need }] for one that is running.
+        property var waiting: []
+        property var current: null
+
+        function add(request) {
+            request.plugin = PluginService.availablePlugins[request.pluginId];
+            waiting = waiting.concat([request]);
+            next();
+        }
+
+        // Nobody waits for the answer any more.
+        function drop(pluginId, running) {
+            const about = request => request?.pluginId === pluginId && !!request.need === running;
+            waiting = waiting.filter(request => !about(request));
+            if (!about(current))
+                return;
+            current = null;
+            loadedModal?.withdraw();
+            Qt.callLater(next);
+        }
+
+        function answer(answer) {
+            const request = current;
+            current = null;
+            if (request?.need)
+                PluginService.answerAsk(request.pluginId, request.need, answer);
+            else if (request)
+                PluginService.answerAccess(request.pluginId, answer, request.token);
+            Qt.callLater(next);
+        }
+
+        function next() {
+            if (current || waiting.length === 0)
+                return;
+            current = waiting[0];
+            waiting = waiting.slice(1);
+            // Gone, or another version of itself by now, which asks for itself.
+            if (PluginService.availablePlugins[current.pluginId] !== current.plugin) {
+                answer("");
+                return;
+            }
+            active = true;
+            const show = () => {
+                if (!current)
+                    return;
+                if (loadedModal)
+                    loadedModal.ask(PluginService.accessQuestion(current));
+                else
+                    answer("");
+            };
+            if (loadedModal)
+                show();
+            else
+                Qt.callLater(show);
+        }
+    }
+
+    Binding {
+        target: PluginService
+        property: "asking"
+        value: pluginAccessLoader.current !== null || pluginAccessLoader.waiting.length > 0
+    }
+
+    Connections {
+        target: pluginAccessLoader.loadedModal
+        function onAnswered(answer) {
+            pluginAccessLoader.answer(answer);
+        }
+    }
+
+    Connections {
+        target: PluginService
+        function onAccessRequested(pluginId, permissions, kind, token) {
+            pluginAccessLoader.add({
+                pluginId: pluginId,
+                permissions: permissions,
+                kind: kind,
+                token: token
+            });
+        }
+        function onAccessDropped(pluginId, running) {
+            pluginAccessLoader.drop(pluginId, running);
+        }
+        function onAccessAsked(pluginId, need) {
+            pluginAccessLoader.add({
+                pluginId: pluginId,
+                need: need
+            });
+        }
+    }
+
     LazyLoader {
         id: uninstallAppConfirmLoader
         active: false

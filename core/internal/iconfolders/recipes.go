@@ -17,6 +17,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
 
 // recipe decides which of a pack's icons carry its folder color and how they take the ramp.
@@ -228,9 +229,7 @@ func defaultPluginDirs() ([]string, string) {
 
 // pluginRecipes reads the iconFolders block of every enabled plugin on each call, so a switch in the shell needs no restart.
 func (o *Options) pluginRecipes() []*recipe {
-	settings := map[string]struct {
-		Enabled bool `json:"enabled"`
-	}{}
+	settings := map[string]json.RawMessage{}
 	if data, err := readPlain(o.PluginSettings); err == nil {
 		_ = json.Unmarshal(data, &settings)
 	}
@@ -240,21 +239,20 @@ func (o *Options) pluginRecipes() []*recipe {
 	for _, dir := range o.PluginDirs {
 		entries, _ := os.ReadDir(dir)
 		for _, entry := range entries {
-			var manifest struct {
-				ID          string            `json:"id"`
-				IconFolders []json.RawMessage `json:"iconFolders"`
-			}
+			var id string
+			var iconFolders []json.RawMessage
 			data, err := readPlain(filepath.Join(dir, entry.Name(), "plugin.json"))
-			if err != nil || json.Unmarshal(data, &manifest) != nil || len(manifest.IconFolders) == 0 {
+			if err != nil || utils.UnmarshalExact(data, map[string]any{"id": &id, "iconFolders": &iconFolders}) != nil || len(iconFolders) == 0 {
 				continue
 			}
-			if !settings[manifest.ID].Enabled {
+			enabled := false
+			if utils.UnmarshalExact(settings[id], map[string]any{"enabled": &enabled}) != nil || !enabled {
 				continue
 			}
-			for i, raw := range manifest.IconFolders {
-				r, err := parseRecipe(fmt.Sprintf("plugin:%s:%d", manifest.ID, i), raw)
+			for i, raw := range iconFolders {
+				r, err := parseRecipe(fmt.Sprintf("plugin:%s:%d", id, i), raw)
 				if err != nil {
-					log.Warnf("icon folders: skipping recipe %d of plugin %s: %v", i, manifest.ID, err)
+					log.Warnf("icon folders: skipping recipe %d of plugin %s: %v", i, id, err)
 					continue
 				}
 				found = append(found, r)

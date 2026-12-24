@@ -27,6 +27,28 @@ type mockGitClient struct {
 	hasUpdatesFunc func(path string) (bool, string, string, error)
 	revisionFunc   func(path string) (string, error)
 	checkoutFunc   func(path string, revision string) error
+	fetchFunc      func(path string) (string, error)
+	// ReadFile reads from fs, or returns manifest without one.
+	manifest string
+	fs       afero.Fs
+}
+
+func (m *mockGitClient) Fetch(path string) (string, error) {
+	if m.fetchFunc != nil {
+		return m.fetchFunc(path)
+	}
+	return m.CurrentRevision(path)
+}
+
+func (m *mockGitClient) ReadFile(dir, _, path string) ([]byte, error) {
+	if m.fs != nil {
+		return afero.ReadFile(m.fs, filepath.Join(dir, path))
+	}
+	return []byte(m.manifest), nil
+}
+
+func (m *mockGitClient) FastForward(string, string) error {
+	return nil
 }
 
 func (m *mockGitClient) PlainClone(path string, url string) error {

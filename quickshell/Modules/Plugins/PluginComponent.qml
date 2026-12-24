@@ -130,7 +130,7 @@ Item {
             variants = [];
             return;
         }
-        pluginData = SettingsData.getPluginSettingsForPlugin(pluginId);
+        pluginData = PluginService.pluginSettings(pluginId);
         variants = pluginService.getPluginVariants(pluginId);
     }
 

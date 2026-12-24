@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Modules.DDash.Overview
+import qs.Services
 
 Card {
     id: root
@@ -34,7 +35,7 @@ Card {
             pluginData = {};
             return;
         }
-        pluginData = SettingsData.getPluginSettingsForPlugin(pluginId);
+        pluginData = PluginService.pluginSettings(pluginId);
     }
 
     function getData(key, defaultValue) {

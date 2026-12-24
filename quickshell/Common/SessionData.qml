@@ -298,6 +298,8 @@ Singleton {
     property var recentColors: []
     property var recentWallpapers: []
     property bool showThirdPartyPlugins: false
+    // True once the shell keeps a record of what each plugin may reach.
+    property bool pluginAccessRecorded: false
     property bool pluginBrowserInstalledFirst: false
     property bool pluginBrowserHideInstalled: true
     property string pluginBrowserSortMode: "default"
@@ -1677,6 +1679,15 @@ Singleton {
             return;
         recentColors = recent;
         saveSettings();
+    }
+
+    // False, and true from then on, the first time it is asked after the session was read.
+    function takePluginAccessRecorded() {
+        if (!_hasLoaded || pluginAccessRecorded)
+            return true;
+        pluginAccessRecorded = true;
+        saveSettings();
+        return false;
     }
 
     function setShowThirdPartyPlugins(enabled) {

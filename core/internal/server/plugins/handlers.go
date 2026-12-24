@@ -20,6 +20,10 @@ func HandleRequest(conn *ipc.ConnWriter, req ipc.Request) {
 		HandleUpdate(conn, req)
 	case "plugins.search":
 		HandleSearch(conn, req)
+	case "plugins.fetch":
+		HandleFetch(conn, req)
+	case "plugins.picture":
+		HandlePicture(conn, req)
 	default:
 		conn.RespondError(req.ID, fmt.Sprintf("unknown method: %s", req.Method))
 	}

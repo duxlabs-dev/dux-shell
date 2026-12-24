@@ -13767,6 +13767,28 @@
     "icon": "folder"
   },
   {
+    "section": "pluginIsolation",
+    "label": "Isolation",
+    "tabIndex": 28,
+    "category": "Manage Registries",
+    "keywords": [
+      "addon",
+      "addons",
+      "extend",
+      "extensions",
+      "isolation",
+      "manage",
+      "permissions",
+      "plugins",
+      "registries",
+      "sandbox",
+      "security",
+      "widgets"
+    ],
+    "parentLabel": "Plugins",
+    "icon": "shield"
+  },
+  {
     "section": "_tab_28",
     "label": "Manage Registries",
     "tabIndex": 28,
@@ -13808,6 +13830,43 @@
     ],
     "parentLabel": "Plugins",
     "icon": "cloud_download"
+  },
+  {
+    "section": "pluginsOutsideShell",
+    "label": "Run plugins outside the shell",
+    "tabIndex": 28,
+    "category": "Manage Registries",
+    "keywords": [
+      "account",
+      "addon",
+      "addons",
+      "allow",
+      "enable",
+      "everything",
+      "extend",
+      "extensions",
+      "inside",
+      "isolation",
+      "manage",
+      "outside",
+      "permissions",
+      "plugin",
+      "plugins",
+      "process",
+      "reach",
+      "reaches",
+      "registries",
+      "run",
+      "runs",
+      "sandbox",
+      "security",
+      "separate",
+      "shell",
+      "what",
+      "widgets"
+    ],
+    "parentLabel": "Plugins",
+    "description": "Each plugin runs in a separate process and reaches only what you allow it when you enable it. Off, plugins run inside the shell and reach everything your account can."
   },
   {
     "section": "_tab_29",

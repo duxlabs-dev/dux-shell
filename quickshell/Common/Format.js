@@ -115,6 +115,50 @@ function minutesUntilTomorrowMorning(now) {
     return Math.max(1, Math.round((target.getTime() - current.getTime()) / 60000));
 }
 
+// Tags that shape text and load nothing.
+const TEXT_TAGS = ["a", "b", "strong", "i", "em", "u", "s", "del", "strike", "code", "pre", "tt", "p", "br", "hr", "ul", "ol", "li", "h1", "h2", "h3", "h4", "h5", "h6", "font", "span", "div", "blockquote", "big", "small", "sub", "sup", "table", "thead", "tbody", "tr", "td", "th"];
+const TEXT_STYLES = ["color", "background-color", "font-family", "font-size", "font-style", "font-weight", "text-decoration", "text-align", "white-space", "margin", "margin-top", "margin-bottom", "margin-left", "margin-right", "padding"];
+const _TAG = /<!--[\s\S]*?(?:-->|$)|<(style|script|head|title)\b[\s\S]*?(?:<\/\1\s*>|$)|<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s+[a-zA-Z-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>]+))?)*)\s*\/?>|</gi;
+const _ATTRIBUTE = /([a-zA-Z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))/g;
+
+function _textStyle(value) {
+    return value.split(";").map(part => {
+        const colon = part.indexOf(":");
+        const name = part.substring(0, colon).trim().toLowerCase();
+        const set = part.substring(colon + 1).trim();
+        return colon !== -1 && TEXT_STYLES.indexOf(name) !== -1 && /^([a-zA-Z0-9 ,.%#-]|rgba?\([0-9 ,.%]+\))+$/.test(set) ? name + ":" + set : "";
+    }).filter(Boolean).join(";");
+}
+
+// Markup from somewhere that is not trusted, for the shell to draw. What draws it fetches the
+// pictures and style sheets it names, so it is written again from the tags that only shape
+// text, with the attributes that only do; everything else of it is gone or is text. `links`
+// keeps the links, which open when clicked.
+function textMarkup(text, links) {
+    return String(text ?? "").replace(_TAG, (whole, hidden, closing, name, attributes) => {
+        if (whole === "<")
+            return "&lt;";
+        const tag = (name ?? "").toLowerCase();
+        if (TEXT_TAGS.indexOf(tag) === -1 || (tag === "a" && !links))
+            return "";
+        if (closing)
+            return "</" + tag + ">";
+        let out = "<" + tag;
+        _ATTRIBUTE.lastIndex = 0;
+        for (let match = _ATTRIBUTE.exec(attributes); match; match = _ATTRIBUTE.exec(attributes)) {
+            const key = match[1].toLowerCase();
+            const value = (match[2] ?? match[3] ?? match[4]).replace(/"/g, "&quot;");
+            if (key === "href" && tag === "a" && /^(https?:\/\/|mailto:)/i.test(value))
+                out += ' href="' + value + '"';
+            else if (key === "color" && tag === "font" && /^#?[a-zA-Z0-9]+$/.test(value))
+                out += ' color="' + value + '"';
+            else if (key === "style" && _textStyle(value))
+                out += ' style="' + _textStyle(value) + '"';
+        }
+        return out + ">";
+    });
+}
+
 function escapeHtml(text) {
-    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }

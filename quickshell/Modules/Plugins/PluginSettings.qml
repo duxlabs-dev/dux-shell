@@ -1,14 +1,11 @@
 import QtQuick
 import Quickshell
 import qs.Common
-import qs.Services
 import qs.Widgets
 import qs.DCommon.Widgets
 
 Item {
     id: root
-    readonly property var log: Log.scoped("PluginSettings")
-
     required property string pluginId
     property var pluginService: null
     default property list<QtObject> content
@@ -18,7 +15,7 @@ Item {
     property var variants: []
     property alias variantsModel: variantsListModel
 
-    implicitHeight: hasPermission ? settingsColumn.implicitHeight : errorText.implicitHeight
+    implicitHeight: settingsColumn.implicitHeight
     height: implicitHeight
 
     readonly property bool isDesktopPlugin: {
@@ -26,16 +23,6 @@ Item {
             return false;
         const plugin = pluginService.availablePlugins[pluginId];
         return !!plugin?.surfaces?.includes("desktop");
-    }
-
-    readonly property bool hasPermission: {
-        if (!pluginService?.availablePlugins || !pluginId)
-            return true;
-        const plugin = pluginService.availablePlugins[pluginId];
-        if (!plugin)
-            return true;
-        const permissions = Array.isArray(plugin.permissions) ? plugin.permissions : [];
-        return permissions.indexOf("settings_write") !== -1;
     }
 
     Component.onCompleted: {
@@ -133,10 +120,6 @@ Item {
         if (!pluginService) {
             return;
         }
-        if (!hasPermission) {
-            log.warn("Plugin", pluginId, "does not have settings_write permission");
-            return;
-        }
         if (pluginService.savePluginData) {
             pluginService.savePluginData(pluginId, key, value);
             settingChanged();
@@ -201,21 +184,8 @@ Item {
         }
     }
 
-    StyledText {
-        id: errorText
-        visible: pluginService && !root.hasPermission
-        anchors.fill: parent
-        text: I18n.tr("This plugin does not have '%1' permission.\n\nAdd %2 to %3", "plugin settings write warning, %1 is a permission name, %2 a manifest snippet, %3 the manifest file").arg("settings_write").arg('"permissions": ["settings_read", "settings_write"]').arg("plugin.json")
-        color: Theme.error
-        font.pixelSize: Theme.fontSizeMedium
-        wrapMode: Text.WordWrap
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-    }
-
     Column {
         id: settingsColumn
-        visible: root.hasPermission
         width: parent.width
         spacing: Theme.spacingM
 

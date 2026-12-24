@@ -75,8 +75,8 @@ QtObject {
 
     readonly property real widgetX: Math.max(0, Math.min(effectiveX, screenWidth - widgetWidth))
     readonly property real widgetY: Math.max(0, Math.min(effectiveY, screenHeight - widgetHeight))
-    readonly property real widgetWidth: Math.max(minWidth, Math.min(effectiveW, screenWidth))
-    readonly property real widgetHeight: Math.max(minHeight, Math.min(effectiveH, screenHeight))
+    readonly property real widgetWidth: Math.min(screenWidth, Math.max(minWidth, effectiveW))
+    readonly property real widgetHeight: Math.min(screenHeight, Math.max(minHeight, effectiveH))
 
     property var _gridSettingsTrigger: lockScreen ? SessionData.lockScreenWidgetGridSettings : SessionData.desktopWidgetGridSettings
     readonly property int gridSize: {

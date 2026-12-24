@@ -166,6 +166,15 @@ Singleton {
         localeApplied();
     }
 
+    // The names of the files the translations are from, empty for English.
+    function catalogs() {
+        const name = path => String(path).split("/").pop();
+        return {
+            app: name(_selectedPath),
+            common: name(_commonSelectedPath)
+        };
+    }
+
     function localeCandidates() {
         return _candidates;
     }

@@ -90,6 +90,7 @@ var shellSwitchEnv = map[string]string{
 	"disable_custom_lock_pam":  "DMS_POLICY_DISABLE_CUSTOM_LOCK_PAM",
 	"disable_user_plugins":     "DMS_POLICY_DISABLE_USER_PLUGINS",
 	"disable_settings_ipc_set": "DMS_POLICY_DISABLE_SETTINGS_IPC_SET",
+	"sandboxed_plugins_only":   "DMS_POLICY_SANDBOXED_PLUGINS_ONLY",
 }
 
 func TestShellEnv(t *testing.T) {

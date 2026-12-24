@@ -35,6 +35,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipboard"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	serverclipboard "github.com/duxlabs-dev/dux-shell/core/internal/server/clipboard"
+	serverplugins "github.com/duxlabs-dev/dux-shell/core/internal/server/plugins"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/spf13/cobra"
 )
@@ -58,6 +59,7 @@ var (
 	clipCopyPasteOnce  bool
 	clipCopyType       string
 	clipCopyDownload   bool
+	clipCopyPublic     bool
 	clipJSONOutput     bool
 )
 
@@ -205,6 +207,8 @@ func init() {
 	clipCopyCmd.Flags().BoolVarP(&clipCopyPasteOnce, "paste-once", "o", false, "Exit after first paste")
 	clipCopyCmd.Flags().StringVarP(&clipCopyType, "type", "t", "text/plain;charset=utf-8", "MIME type")
 	clipCopyCmd.Flags().BoolVarP(&clipCopyDownload, "download", "d", false, "Download URL as image and copy as file")
+	clipCopyCmd.Flags().BoolVar(&clipCopyPublic, "public", false, "With --download, only fetch https from public hosts")
+	_ = clipCopyCmd.Flags().MarkHidden("public")
 
 	clipWatchCmd.Flags().BoolVar(&clipJSONOutput, "json", false, "Output as JSON")
 	clipHistoryCmd.Flags().BoolVar(&clipJSONOutput, "json", false, "Output as JSON")
@@ -254,7 +258,7 @@ func runClipCopy(cmd *cobra.Command, args []string) {
 	}
 
 	if clipCopyDownload {
-		filePath, err := downloadToTempFile(strings.TrimSpace(string(data)))
+		filePath, err := downloadToTempFile(strings.TrimSpace(string(data)), clipCopyPublic)
 		if err != nil {
 			log.Fatalf("download: %v", err)
 		}
@@ -1065,9 +1069,26 @@ func detectMimeType(data []byte) string {
 	return "text/plain"
 }
 
-func downloadToTempFile(rawURL string) (string, error) {
+const (
+	// publicDownloadLimit is the most taken of an address a plugin named.
+	publicDownloadLimit = 64 << 20
+
+	// What is kept of all such downloads.
+	publicDownloadsSize  = 128 << 20
+	publicDownloadsFiles = 100
+)
+
+// downloadToTempFile fetches a picture or video to a file. With public, the address is one
+// a sandboxed plugin gave the shell: it is fetched as that plugin's own requests are, from
+// public hosts only, and no more than publicDownloadLimit of it.
+func downloadToTempFile(rawURL string, public bool) (string, error) {
 	if !strings.HasPrefix(rawURL, "http://") && !strings.HasPrefix(rawURL, "https://") {
 		return "", fmt.Errorf("invalid URL: %s", rawURL)
+	}
+	if public {
+		if err := serverplugins.CheckPublicURL(rawURL); err != nil {
+			return "", err
+		}
 	}
 
 	parsedURL, err := url.Parse(rawURL)
@@ -1081,6 +1102,11 @@ func downloadToTempFile(rawURL string) (string, error) {
 	}
 
 	client := &http.Client{Timeout: 30 * time.Second}
+	var body func(io.Reader) io.Reader = func(r io.Reader) io.Reader { return r }
+	if public {
+		client = serverplugins.PublicClient(30 * time.Second)
+		body = func(r io.Reader) io.Reader { return io.LimitReader(r, publicDownloadLimit+1) }
+	}
 
 	var data []byte
 	var contentType string
@@ -1111,11 +1137,14 @@ func downloadToTempFile(rawURL string) (string, error) {
 			continue
 		}
 
-		data, err = io.ReadAll(resp.Body)
+		data, err = io.ReadAll(body(resp.Body))
 		resp.Body.Close()
 		if err != nil {
 			lastErr = fmt.Errorf("read response (attempt %d): %w", attempt+1, err)
 			continue
+		}
+		if public && len(data) > publicDownloadLimit {
+			return "", fmt.Errorf("download is larger than %d MiB", publicDownloadLimit>>20)
 		}
 
 		contentType = resp.Header.Get("Content-Type")
@@ -1141,13 +1170,25 @@ func downloadToTempFile(rawURL string) (string, error) {
 		}
 	}
 
+	return saveDownload(data, ext, public)
+}
+
+// saveDownload keeps what plugins had downloaded in a directory of its own, where the oldest
+// make room for the new. The user's own downloads stay.
+func saveDownload(data []byte, ext string, public bool) (string, error) {
 	cacheDir, err := os.UserCacheDir()
 	if err != nil {
 		cacheDir = "/tmp"
 	}
 	clipDir := filepath.Join(cacheDir, "dms", "clipboard")
+	if public {
+		clipDir = filepath.Join(clipDir, "public")
+	}
 	if err := os.MkdirAll(clipDir, 0o700); err != nil {
 		return "", fmt.Errorf("create cache dir: %w", err)
+	}
+	if public {
+		serverplugins.MakeRoom(clipDir, int64(len(data)), publicDownloadsSize, publicDownloadsFiles)
 	}
 
 	filePath := filepath.Join(clipDir, fmt.Sprintf("%d%s", time.Now().UnixNano(), ext))

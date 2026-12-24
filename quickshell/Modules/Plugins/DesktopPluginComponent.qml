@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Services
 
 Item {
     id: root
@@ -21,7 +22,9 @@ Item {
     readonly property bool isInstance: instanceId !== "" && instanceData !== null
     readonly property var instanceConfig: instanceData?.config ?? {}
 
-    property var pluginData: isInstance ? instanceConfig : _globalPluginData
+    // What is set for this one widget comes before what is set for the plugin.
+    readonly property var _data: isInstance ? Object.assign({}, _globalPluginData, instanceConfig) : _globalPluginData
+    property var pluginData: _data
     property var _globalPluginData: ({})
 
     Component.onCompleted: loadPluginData()
@@ -30,7 +33,7 @@ Item {
     onInstanceDataChanged: {
         if (isInstance)
             Qt.callLater(() => {
-                pluginData = instanceConfig;
+                pluginData = _data;
             });
     }
 
@@ -50,11 +53,9 @@ Item {
             _globalPluginData = {};
             return;
         }
-        if (isInstance) {
-            pluginData = instanceConfig;
-            return;
-        }
-        _globalPluginData = SettingsData.getPluginSettingsForPlugin(pluginId);
+        _globalPluginData = PluginService.pluginSettings(pluginId);
+        if (isInstance)
+            pluginData = _data;
     }
 
     function getData(key, defaultValue) {

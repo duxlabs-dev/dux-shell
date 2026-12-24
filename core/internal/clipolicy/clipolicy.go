@@ -27,6 +27,7 @@ type File struct {
 	DisableCustomLockPAM  *bool     `json:"disable_custom_lock_pam"`
 	DisableUserPlugins    *bool     `json:"disable_user_plugins"`
 	DisableSettingsIPCSet *bool     `json:"disable_settings_ipc_set"`
+	SandboxedPluginsOnly  *bool     `json:"sandboxed_plugins_only"`
 
 	LockSettings map[string]json.RawMessage `json:"lock_settings"`
 }
@@ -41,6 +42,7 @@ var shellSwitches = []struct {
 	{"disable_custom_lock_pam", func(p *File) *bool { return p.DisableCustomLockPAM }},
 	{"disable_user_plugins", func(p *File) *bool { return p.DisableUserPlugins }},
 	{"disable_settings_ipc_set", func(p *File) *bool { return p.DisableSettingsIPCSet }},
+	{"sandboxed_plugins_only", func(p *File) *bool { return p.SandboxedPluginsOnly }},
 }
 
 // lockSettingKeys are the shell settings lock_settings may manage.

@@ -286,8 +286,8 @@ Column {
     function setEnabled(row, enabled) {
         actionError = "";
         if (enabled) {
-            PluginService.enablePlugin(row.pluginId, ok => {
-                if (ok)
+            PluginService.enablePlugin(row.pluginId, (ok, reason) => {
+                if (ok || reason === "cancelled")
                     return;
                 const error = PluginService.pluginLoadErrors[row.pluginId];
                 actionError = error ? [error.title, error.details].filter(Boolean).join("\n") : I18n.tr("Failed to enable plugin: %1").arg(row.text);
@@ -766,11 +766,27 @@ Column {
                                         Accessible.name: I18n.tr("Version %1", "accessible name of plugin version badge, %1 is the version number").arg(text)
                                     }
 
-                                    StyledText {
+                                    DBadge {
+                                        id: accessBadge
+                                        readonly property bool full: PluginService.hasFullAccess(installedCard.modelData.pluginId)
+
                                         anchors.left: versionBadge.visible ? versionBadge.right : parent.left
                                         anchors.leftMargin: versionBadge.visible ? Theme.spacingXS : 0
+                                        anchors.top: parent.top
+                                        text: full ? I18n.tr("Full access", "plugin access level") : I18n.tr("Confined", "plugin access level")
+                                        visible: installedCard.loaded && PluginService.confinesPlugins
+                                        maximumWidth: Math.max(0, parent.width - x)
+                                        color: installedCard.chipColor
+                                        textColor: full ? Theme.warning : Theme.primary
+                                    }
+
+                                    StyledText {
+                                        readonly property Item before: accessBadge.visible ? accessBadge : versionBadge.visible ? versionBadge : null
+
+                                        anchors.left: before ? before.right : parent.left
+                                        anchors.leftMargin: before ? Theme.spacingXS : 0
                                         anchors.baseline: versionBadge.visible ? versionBadge.baseline : undefined
-                                        width: Math.max(0, parent.width - (versionBadge.visible ? versionBadge.width + Theme.spacingXS : 0))
+                                        width: Math.max(0, parent.width - (before ? before.x + before.width + Theme.spacingXS : 0))
                                         visible: root.sortKeys[root.sortIndex] === "author"
                                         text: I18n.tr("by %1", "author attribution").arg(installedCard.plugin.author || I18n.tr("Unknown", "unknown author"))
                                         font.pixelSize: Theme.fontSizeSmall

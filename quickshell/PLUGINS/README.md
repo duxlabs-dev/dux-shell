@@ -92,18 +92,11 @@ The manifest file defines plugin metadata and configuration.
 
 **Optional Fields:**
 - `icon`: Material Design icon name (displayed in UI)
-- `settings`: Path to settings component (enables settings UI)
+- `settings`: Path to settings component (enables settings UI), or a list of rows the shell draws itself (see [SANDBOX.md](SANDBOX.md#settings-as-data))
+- `grants`: Optional. What the plugin may reach, for a plugin that wants to be confined to it (see [SANDBOX.md](SANDBOX.md#confined-plugins))
 - `requires_dms`: Minimum DMS version requirement (e.g., ">=0.1.18", ">0.1.0")
 - `requires`: Array of required system tools/dependencies (e.g., ["curl", "jq"])
-- `permissions`: Required DMS permissions (e.g., ["settings_read", "settings_write"])
-
-**Permissions:**
-
-The plugin system enforces permissions when settings are accessed:
-- `settings_read`: Required to read plugin settings (currently not enforced)
-- `settings_write`: **Required** to use PluginSettings component and save settings
-
-If your plugin includes a settings component but doesn't declare `settings_write` permission, users will see an error message instead of the settings UI.
+- `permissions`: What the plugin may reach (e.g., ["settings_read", "network"]). The shell enforces `process`, `shell_execute`, `dbus`, `network`, `filesystem_read`, `filesystem_write`, `clipboard_read`, `compositor` and the others SANDBOX.md lists for a plugin that runs outside of it, and adds the ones it finds the code using; see [Security Considerations](#security-considerations)
 
 ### Widget Component
 
@@ -1264,15 +1257,17 @@ Look for lines prefixed with:
 
 ## Security Considerations
 
-Plugins run with full QML runtime access. Only install plugins from trusted sources.
+The shell runs a plugin outside of itself where it can, and there the plugin reaches only what its permissions allow: the ones in its manifest and the ones the shell finds its code using. A plugin that runs commands, calls the session bus, or runs inside the shell has the access your account has. The plugin's page in Settings says which it is and lets you take permissions away. See [SANDBOX.md](SANDBOX.md). Only install plugins from sources you trust.
 
-**Permissions System:**
-- `settings_read`: Read plugin configuration (not currently enforced)
-- `settings_write`: **Required** to use PluginSettings - write plugin configuration (enforced)
-- `process`: Execute system commands (not currently enforced)
-- `network`: Network access (not currently enforced)
+The `permissions` list below is enforced for the names SANDBOX.md lists. Declare what the plugin uses: the shell finds commands and network use in the code either way, and what it does not find is asked about when the plugin does it. A plugin can ask for a permission itself with `PluginService.requestPermission(pluginId, name, callback)`; see [Asking](SANDBOX.md#asking).
 
-Currently, only `settings_write` is enforced by the PluginSettings component.
+**Permissions:**
+- `settings_read`: Read plugin configuration
+- `settings_write`: Write plugin configuration
+- `process`: Execute system commands
+- `network`: Network access
+
+A plugin that lists `grants` is held to those instead. While "Run plugins outside the shell" is off, nothing is enforced.
 
 ## API Stability
 
@@ -1280,8 +1275,6 @@ The plugin API is currently **experimental**. Breaking changes may occur in mino
 
 **Roadmap:**
 - Plugin marketplace/repository
-- Sandboxed plugin execution
-- Enhanced permission system
 - Plugin update notifications
 - Inter-plugin communication
 
@@ -2127,7 +2120,7 @@ Each surface is a separate object, so share runtime state through:
 
 - Declare a single top-level `settings` component; it configures every surface.
 - Composite plugins respect the **enable toggle** in Settings → Plugins (they are not
-  auto-loaded). A pure `desktop` plugin still auto-loads for backwards compatibility.
+  auto-loaded). A pure `desktop` plugin still auto-loads for backwards compatibility, unless it was disabled.
 - The legacy single `type` + `component` form is unchanged and fully supported — it is
   treated internally as a one-entry `components` map.
 

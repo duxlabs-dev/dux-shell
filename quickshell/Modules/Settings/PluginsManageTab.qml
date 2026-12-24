@@ -43,6 +43,25 @@ FocusScope {
 
         SettingsDeferred {
             SettingsCard {
+                iconName: "shield"
+                title: I18n.tr("Isolation", "plugin settings card title, running plugins outside of the shell")
+                settingKey: "pluginIsolation"
+
+                SettingsToggleRow {
+                    tab: "plugins_manage"
+                    tags: ["plugins", "sandbox", "isolation", "permissions", "security"]
+                    settingKey: "pluginsOutsideShell"
+                    text: I18n.tr("Run plugins outside the shell", "plugin setting")
+                    description: PluginSandboxService.unavailableReason() || I18n.tr("Each plugin runs in a separate process and reaches only what you allow it when you enable it. Off, plugins run inside the shell and reach everything your account can.", "plugin setting description")
+                    enabled: !PluginSandboxService.unavailableReason()
+                    checked: SettingsData.pluginsOutsideShell
+                    onToggled: checked => SettingsData.set("pluginsOutsideShell", checked)
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
                 iconName: "folder"
                 title: I18n.tr("Directory", "plugin settings card title, folder where plugins are placed")
                 settingKey: "pluginDirectory"

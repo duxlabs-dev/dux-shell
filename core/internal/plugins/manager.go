@@ -366,28 +366,15 @@ func (m *Manager) install(plugin Plugin) error {
 		repoName := m.getRepoName(plugin.Repo)
 		repoPath = filepath.Join(reposDir, repoName)
 
-		repoExists, err := m.lexists(repoPath)
+		idsKept := m.idsKept(repoPath)
+		err := m.refreshRepository(repoPath, plugin.Repo, func(dir, revision string) error {
+			if err := idsKept(dir, revision); err != nil {
+				return err
+			}
+			return m.idIsFree(dir, revision, plugin.Path)
+		})
 		if err != nil {
-			return fmt.Errorf("failed to check if repo exists: %w", err)
-		}
-
-		if !repoExists {
-			if err := m.gitClient.PlainClone(repoPath, plugin.Repo); err != nil {
-				m.fs.RemoveAll(repoPath) //nolint:errcheck
-				return fmt.Errorf("failed to clone repository: %w", err)
-			}
-		} else {
-			// Pull latest changes if repo already exists
-			if err := m.gitClient.Pull(repoPath); err != nil {
-				// If pull fails (e.g., corrupted shallow clone), delete and re-clone
-				if err := m.fs.RemoveAll(repoPath); err != nil {
-					return fmt.Errorf("failed to remove corrupted repository: %w", err)
-				}
-
-				if err := m.gitClient.PlainClone(repoPath, plugin.Repo); err != nil {
-					return fmt.Errorf("failed to re-clone repository: %w", err)
-				}
-			}
+			return err
 		}
 
 		sourcePath := filepath.Join(repoPath, plugin.Path)
@@ -412,9 +399,11 @@ func (m *Manager) install(plugin Plugin) error {
 		}
 
 	} else {
-		if err := m.gitClient.PlainClone(pluginPath, plugin.Repo); err != nil {
-			m.fs.RemoveAll(pluginPath) //nolint:errcheck
-			return fmt.Errorf("failed to clone plugin: %w", err)
+		err := m.cloneRepository(pluginPath, plugin.Repo, func(dir, revision string) error {
+			return m.idIsFree(dir, revision, "")
+		})
+		if err != nil {
+			return err
 		}
 	}
 
@@ -504,13 +493,8 @@ func (m *Manager) updateAt(plugin Plugin, pluginPath string) error {
 	if plugin.Path != "" {
 		repoPath = m.repositoryPath(plugin.ID, LockedPlugin{Repo: plugin.Repo, Path: plugin.Path})
 	}
-	if err := m.gitClient.Pull(repoPath); err != nil {
-		if err := m.fs.RemoveAll(repoPath); err != nil {
-			return fmt.Errorf("failed to remove corrupted plugin repository: %w", err)
-		}
-		if err := m.gitClient.PlainClone(repoPath, plugin.Repo); err != nil {
-			return fmt.Errorf("failed to re-clone plugin repository: %w", err)
-		}
+	if err := m.refreshRepository(repoPath, plugin.Repo, m.idsKept(repoPath)); err != nil {
+		return err
 	}
 
 	if err := m.recordInstalledPlugin(plugin, repoPath); err != nil {
@@ -690,11 +674,20 @@ func (m *Manager) listInstalled() ([]string, error) {
 
 // getPluginID reads the plugin.json file and returns the plugin ID
 func (m *Manager) getPluginID(pluginPath string) string {
-	manifest := m.getPluginManifest(pluginPath)
-	if manifest == nil {
+	data, err := afero.ReadFile(m.fs, filepath.Join(pluginPath, "plugin.json"))
+	if err != nil {
 		return ""
 	}
-	return manifest.ID
+	return manifestID(data)
+}
+
+// manifestID is read apart from the other fields: the shell takes a plugin whatever they hold.
+func manifestID(data []byte) string {
+	var id string
+	if err := utils.UnmarshalExact(data, map[string]any{"id": &id}); err != nil {
+		return ""
+	}
+	return id
 }
 
 func (m *Manager) getPluginManifest(pluginPath string) *pluginManifest {
@@ -713,10 +706,38 @@ func (m *Manager) getPluginManifest(pluginPath string) *pluginManifest {
 }
 
 type pluginManifest struct {
-	ID      string           `json:"id"`
-	Name    string           `json:"name"`
-	Lyrics  *LyricsProvider  `json:"lyrics"`
-	Weather *WeatherProvider `json:"weather"`
+	ID      string
+	Name    string
+	Grants  json.RawMessage
+	Lyrics  *LyricsProvider
+	Weather *WeatherProvider
+}
+
+func (m *pluginManifest) UnmarshalJSON(data []byte) error {
+	return utils.UnmarshalExact(data, map[string]any{
+		"id":      &m.ID,
+		"name":    &m.Name,
+		"grants":  &m.Grants,
+		"lyrics":  &m.Lyrics,
+		"weather": &m.Weather,
+	})
+}
+
+// providerCommand is the program a manifest names for the daemon to run, inside the
+// plugin's own directory. A path that leads out of it names something else's program.
+func providerCommand(pluginDir, command string) (string, bool) {
+	joined := filepath.Join(pluginDir, command)
+	rel, err := filepath.Rel(pluginDir, joined)
+	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(command) {
+		return "", false
+	}
+	return joined, true
+}
+
+// confined plugins list what they may reach, and the shell holds them to it. A provider
+// command would run outside of that, so their manifests cannot name one.
+func (m *pluginManifest) confined() bool {
+	return len(m.Grants) > 0 && string(m.Grants) != "null"
 }
 
 func (m *Manager) GetPluginsDir() string {
@@ -820,8 +841,14 @@ func (m *Manager) updateFound(pluginPath, idOrName string, listed *Plugin) error
 		return fmt.Errorf("cannot update monorepo plugin without registry info: %s", idOrName)
 	}
 
-	// Standalone plugin - just pull
-	if err := m.gitClient.Pull(pluginPath); err != nil {
+	revision, err := m.gitClient.Fetch(pluginPath)
+	if err != nil {
+		return fmt.Errorf("failed to update plugin: %w", err)
+	}
+	if err := m.idsKept(pluginPath)(pluginPath, revision); err != nil {
+		return err
+	}
+	if err := m.gitClient.FastForward(pluginPath, revision); err != nil {
 		return fmt.Errorf("failed to update plugin: %w", err)
 	}
 	if manifest == nil {

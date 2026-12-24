@@ -207,6 +207,9 @@ var LOCAL_SPEC = {
     showThirdPartyPlugins: {
         def: false
     },
+    pluginAccessRecorded: {
+        def: false
+    },
     pluginBrowserInstalledFirst: {
         def: false
     },

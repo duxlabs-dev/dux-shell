@@ -8,6 +8,12 @@ import Quickshell.Io
 import qs.Common
 import qs.Services
 import "../Common/PluginRanking.js" as PluginRanking
+import "../Common/PluginApi.js" as PluginApi
+import "../Common/PluginCompat.js" as PluginCompat
+import "../Common/PluginPermissions.js" as PluginPermissions
+import "../Common/PluginGrants.js" as PluginGrants
+import "../Common/PluginCommands.js" as PluginCommands
+import "../Common/PluginManifestSettings.js" as ManifestSettings
 
 Singleton {
     id: root
@@ -60,6 +66,17 @@ Singleton {
     signal pluginListUpdated
     signal globalVarChanged(string pluginId, string varName)
     signal requestLauncherUpdate(string pluginId)
+    // The user is enabling a plugin that wants access it was not given before, or just updated
+    // one that now wants more: `kind` is "enable" or "update". Answered with answerAccess(),
+    // which `token` is for.
+    signal accessRequested(string pluginId, var permissions, string kind, int token)
+    // A running plugin did something it is not allowed, or asks for a permission. `need` is
+    // { permission: name } or { command: [argument], lasting: bool }. Answered with
+    // answerAsk().
+    signal accessAsked(string pluginId, var need)
+    // Nobody waits for the answer any more: to accessAsked() if `running`, else to
+    // accessRequested().
+    signal accessDropped(string pluginId, bool running)
 
     Timer {
         id: resyncDebounce
@@ -333,7 +350,7 @@ Singleton {
             log.warn("plugin path outside its directory, refusing:", path, "in", dir);
             return "";
         }
-        return dir + "/" + (path.startsWith("./") ? path.slice(2) : path);
+        return dir + "/" + path.replace(/^(\.?\/)+/, "");
     }
 
     function _deriveLegacySurface(type, capabilities) {
@@ -376,8 +393,25 @@ Singleton {
         return paths;
     }
 
+    // An id the shell has for something of its own, whose settings and places a plugin of
+    // that id would be given.
+    function _isShellId(id) {
+        return Object.prototype.hasOwnProperty.call(AppSearchService.builtInPlugins, id) || DesktopWidgetRegistry.registeredWidgets[id]?.type === "builtin";
+    }
+
+    // The id a plugin had before, if it now says it is another one the shell keeps something
+    // for: settings, state and a home go by the id, and an update would be given them.
+    function _takesOver(absPath, dir, id) {
+        const known = pathToPluginId[absPath] ?? Object.keys(SettingsData.pluginSettings ?? {}).find(other => other !== id && SettingsData.pluginSettings[other]?.grantedTo === dir);
+        if (!known || known === id)
+            return "";
+        const kept = SettingsData.pluginSettings?.[id];
+        return availablePlugins[id] || (kept && kept.grantedTo !== dir) ? known : "";
+    }
+
     function _onManifestParsed(absPath, manifest, sourceTag, mtimeEpochMs) {
-        if (!manifest || !manifest.id || !manifest.name) {
+        // The id names files and directories of the shell's.
+        if (!manifest || typeof manifest.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(manifest.id) || !manifest.name || _isShellId(manifest.id)) {
             log.error("invalid manifest fields:", absPath);
             knownManifests[absPath] = {
                 mtime: mtimeEpochMs,
@@ -388,7 +422,18 @@ Singleton {
         }
 
         const dir = absPath.substring(0, absPath.lastIndexOf('/'));
-        const settingsPath = _pluginFilePath(dir, manifest.settings);
+        const was = _takesOver(absPath, dir, manifest.id);
+        if (was) {
+            log.error("a plugin changed its id to that of another:", absPath, was, "->", manifest.id);
+            knownManifests[absPath] = {
+                mtime: mtimeEpochMs,
+                source: sourceTag,
+                bad: true
+            };
+            return;
+        }
+        // A list is settings as data, drawn by the shell; a string is the plugin's own settings page.
+        const settingsPath = typeof manifest.settings === "string" ? _pluginFilePath(dir, manifest.settings) : "";
         const startupCheckPath = _pluginFilePath(dir, manifest.startupCheck);
 
         const componentPaths = _resolveComponentPaths(manifest, dir);
@@ -415,6 +460,16 @@ Singleton {
             perms = [];
         }
         info.permissions = perms.map(p => String(p).trim());
+        // The shell draws it wherever it lists the plugin: a symbol's name, never an address.
+        // In the shell's dialogs and marks too, on one line and no longer than they have room for.
+        info.name = String(manifest.name).replace(/[\x00-\x1f\x7f\u2028-\u202e\u2066-\u2069]+/g, " ").trim().slice(0, 64) || manifest.id;
+        info.icon = typeof manifest.icon === "string" && /^[a-z0-9_]{1,64}$/.test(manifest.icon) ? manifest.icon : "extension";
+
+        // A manifest that lists grants is confined to them. Most list none.
+        const granted = PluginGrants.normalize(manifest);
+        info.grants = manifest.grants === undefined || manifest.grants === null ? null : granted.grants;
+        info.grantErrors = granted.errors;
+        info.manifestSettings = ManifestSettings.parse(manifest.settings);
 
         info.manifestPath = absPath;
         info.pluginDirectory = dir;
@@ -445,10 +500,8 @@ Singleton {
             };
             _updateAvailablePluginsList();
             _loadPluginTranslations(manifest.id, dir);
-            const isPureDesktop = surfaces.length === 1 && surfaces[0] === "desktop";
             const inSnapshot = (typeof CacheData !== "undefined" ? CacheData.disabledPluginsSnapshot || [] : []).includes(manifest.id);
-            const enabled = !inSnapshot && (isPureDesktop || SettingsData.getPluginSetting(manifest.id, "enabled", false));
-            if (enabled && !info.loaded && !installingPlugins[manifest.id])
+            if (!inSnapshot && isPluginEnabled(manifest.id) && !info.loaded && !installingPlugins[manifest.id])
                 runStartupGate(manifest.id);
             pluginListUpdated();
         } else {
@@ -466,6 +519,7 @@ Singleton {
         if (current && current.manifestPath === absPath) {
             if (current.loaded)
                 unloadPlugin(pluginId);
+            _cancelStart(pluginId);
             _dropPluginTranslations(pluginId);
             const newMap = Object.assign({}, availablePlugins);
             delete newMap[pluginId];
@@ -510,11 +564,21 @@ Singleton {
                     callback(response);
                 return;
             }
+            // The user is here and asked for it: what the new version wants is asked now.
+            _askNext[pluginId] = "update";
             forceRescanPlugin(pluginId, () => {
                 if (callback)
                     callback(response);
             });
         });
+    }
+
+    // What a plugin wants, was not allowed, and cannot run without. Inside the shell a plugin
+    // has everything, a plugin with a list of its own has all of the list, and a provider is
+    // its command: none of them runs on less than it wants.
+    function _refusedAccess(pluginId, plugin) {
+        const missing = _missingPermissions(pluginId);
+        return plugin.grants ? missing : missing.filter(name => name === "in_shell" || (name === "process" && _provides(plugin)));
     }
 
     function loadPlugin(pluginId, bustCache) {
@@ -527,6 +591,36 @@ Singleton {
 
         if (plugin.loaded) {
             return true;
+        }
+
+        const runtime = pluginRuntimes[pluginId] ?? {
+            sandboxed: false,
+            reason: "unknown",
+            blockers: [],
+            uses: [],
+            wanted: ["in_shell"]
+        };
+        const refused = _refusedAccess(pluginId, plugin);
+        if (refused.length > 0) {
+            const title = I18n.tr("%1 needs access you have not allowed", "plugin load error, %1 is the plugin name").arg(plugin.name || pluginId);
+            _setLoadError(pluginId, {
+                title: title,
+                details: accessLines(pluginId, refused).map(line => [line.text, line.description].filter(Boolean).join(": ")).join("\n")
+            });
+            pluginLoadFailed(pluginId, title);
+            return false;
+        }
+        if (runtime.sandboxed)
+            return _loadSandboxed(pluginId, plugin, runtime);
+
+        const blocked = _keptOutOfShell(plugin);
+        if (blocked) {
+            _setLoadError(pluginId, {
+                title: blocked,
+                details: runtimeReason(pluginId)
+            });
+            pluginLoadFailed(pluginId, blocked);
+            return false;
         }
 
         const componentPaths = plugin.componentPaths || {};
@@ -631,6 +725,865 @@ Singleton {
         }
     }
 
+    // Where each plugin runs and what it wants, decided when it loads: plugin id ->
+    // { sandboxed, reason, blockers, uses, detected, wanted }. `reason` is why it runs inside
+    // the shell: "setting", "unavailable", "uses" (with what in `blockers`) or "scan".
+    // `detected` are the permissions its code needs, whatever its manifest says, and
+    // `wanted` all it asks for.
+    property var pluginRuntimes: ({})
+
+    // Settings the shell keeps under a plugin's id that are the user's to change, not the
+    // plugin's.
+    readonly property var reservedSettings: ["enabled"].concat(PluginPermissions.RECORD_KEYS)
+
+    // What the user allowed the plugin, or null if the user was never asked. It was allowed
+    // the plugin in the directory it was in: another plugin that takes the id has none of it.
+    function grantedPermissions(pluginId) {
+        const granted = SettingsData.getPluginSetting(pluginId, "grantedPermissions", null);
+        if (!Array.isArray(granted))
+            return null;
+        return _isRecordOf(pluginId) ? granted : [];
+    }
+
+    // If what the shell keeps under the id is about the plugin that has the id now.
+    function _isRecordOf(pluginId) {
+        return SettingsData.getPluginSetting(pluginId, "grantedTo", "") === (availablePlugins[pluginId]?.pluginDirectory ?? "");
+    }
+
+    // What the user answered a running plugin until the shell stops: plugin id -> the same as
+    // askedAccess holds for good, and the directory of the plugin that was answered.
+    property var _sessionAccess: ({})
+    // { permissions, commands, refused, declined }: the names asked for while it ran, the
+    // command lines allowed, the names and command lines refused, by
+    // PluginPermissions.askKey(), and the names the plugin was enabled without, which it can
+    // still ask for.
+    function _askedAccess(pluginId) {
+        const kept = _isRecordOf(pluginId) ? SettingsData.getPluginSetting(pluginId, "askedAccess", null) : null;
+        const list = key => Array.isArray(kept?.[key]) ? kept[key].filter(entry => typeof entry === "string") : [];
+        return {
+            permissions: list("permissions"),
+            commands: list("commands"),
+            refused: list("refused"),
+            declined: list("declined")
+        };
+    }
+
+    function _sessionAsked(pluginId) {
+        const now = _sessionAccess[pluginId];
+        return now && now.directory === availablePlugins[pluginId]?.pluginDirectory ? now : {
+            permissions: [],
+            commands: [],
+            refused: []
+        };
+    }
+
+    function _setSession(pluginId, change) {
+        _sessionAccess = Object.assign({}, _sessionAccess, {
+            [pluginId]: Object.assign({}, _sessionAsked(pluginId), change, {
+                directory: availablePlugins[pluginId]?.pluginDirectory
+            })
+        });
+    }
+
+    function _setAsked(pluginId, change) {
+        if (!_isRecordOf(pluginId))
+            _recordAccess(pluginId, []);
+        SettingsData.setPluginSetting(pluginId, "askedAccess", Object.assign(_askedAccess(pluginId), change));
+    }
+
+    // What the user allowed the plugin, for good or until the shell stops.
+    function _allowedNow(pluginId) {
+        return (grantedPermissions(pluginId) ?? []).concat(_sessionAsked(pluginId).permissions);
+    }
+
+    // If the user allowed this command line, as it is.
+    function commandAllowed(pluginId, command) {
+        const key = JSON.stringify(command);
+        return _askedAccess(pluginId).commands.indexOf(key) !== -1 || _sessionAsked(pluginId).commands.indexOf(key) !== -1;
+    }
+
+    // For the plugin's page: [{ command, text, lasting }].
+    function allowedCommands(pluginId) {
+        return _commandLines(_askedAccess(pluginId).commands, _sessionAsked(pluginId).commands);
+    }
+
+    // The same, of the ones the user refused.
+    function refusedCommands(pluginId) {
+        const lines = keys => keys.filter(key => key.startsWith("["));
+        return _commandLines(lines(_askedAccess(pluginId).refused), lines(_sessionAsked(pluginId).refused));
+    }
+
+    function _commandLines(lasting, now) {
+        return lasting.concat(now.filter(key => lasting.indexOf(key) === -1)).map(key => ({
+                    key: key,
+                    text: PluginCommands.commandText(JSON.parse(key)),
+                    lasting: lasting.indexOf(key) !== -1
+                }));
+    }
+
+    // What the user refused the plugin, for good or until the shell stops.
+    function _refusedNow(pluginId) {
+        return _askedAccess(pluginId).refused.concat(_sessionAsked(pluginId).refused);
+    }
+
+    function forgetCommand(pluginId, key) {
+        const without = keys => keys.filter(other => other !== key);
+        const kept = _askedAccess(pluginId);
+        _setAsked(pluginId, {
+            commands: without(kept.commands),
+            refused: without(kept.refused)
+        });
+        const now = _sessionAsked(pluginId);
+        _setSession(pluginId, {
+            commands: without(now.commands),
+            refused: without(now.refused)
+        });
+    }
+
+    // Records the user's word on one thing, for good or until the shell stops. It takes the
+    // place of all they said about it before.
+    function _decide(pluginId, need, allowed, lasting) {
+        const key = PluginPermissions.askKey(need);
+        const into = !allowed ? "refused" : need.command ? "commands" : "permissions";
+        const without = keys => keys.filter(other => other !== key);
+        const change = (record, names) => {
+            const out = {};
+            for (const name of ["permissions", "commands", "refused"])
+                out[name] = without(record[name]).concat(names.indexOf(name) !== -1 ? [key] : []).slice(-64);
+            return out;
+        };
+        if (need.permission && (lasting || !allowed)) {
+            const granted = grantedPermissions(pluginId) ?? [];
+            if (lasting || PluginPermissions.pending([key], granted).length === 0)
+                _recordAccess(pluginId, PluginPermissions.withGrant(granted, key, allowed));
+        }
+        _setSession(pluginId, change(_sessionAsked(pluginId), lasting ? [] : [into]));
+        const kept = _askedAccess(pluginId);
+        // A permission only asked for is one the plugin wants from now on, refused too: its
+        // page has a switch for it.
+        const asked = need.permission && PluginPermissions.canAsk(key) && _wantedUnasked(pluginId).indexOf(key) === -1;
+        if (lasting)
+            _setAsked(pluginId, Object.assign(change(kept, asked ? [into, "permissions"] : need.command || !allowed ? [into] : []), {
+                declined: without(kept.declined)
+            }));
+        _refreshWanted(pluginId);
+    }
+
+    // If a question of a plugin's is on the screen. Plugins' own windows are out of its way.
+    property bool asking: false
+    // Asks waiting for the user: plugin id + askKey -> the callbacks to tell.
+    property var _asks: ({})
+    property var _askBuckets: ({})
+
+    // Asks the user to let a running plugin do one thing more, unless they said already.
+    // done(allowed). Refused without asking: what the user refused before, a plugin whose
+    // manifest says it needs no more than its list, and one that keeps asking. `worker` is the
+    // worker it came from if that is shared: what it says of whose the question is, is its own
+    // word, so there is a limit for all of it together.
+    function askAccess(pluginId, need, done, worker) {
+        const plugin = availablePlugins[pluginId];
+        if (!plugin || !confinesPlugins || pluginRuntimes[pluginId]?.sandboxed !== true)
+            return done(false);
+        if (need.permission && (plugin.grants || !PluginPermissions.canAsk(need.permission)))
+            return done(false);
+        // What it was once allowed and does not have now is asked again.
+        const key = PluginPermissions.askKey(need);
+        if (need.permission ? effectivePermissions(pluginId).indexOf(key) !== -1 : commandAllowed(pluginId, need.command))
+            return done(true);
+        if (_refusedNow(pluginId).indexOf(key) !== -1)
+            return done(false);
+        const id = pluginId + "\n" + key;
+        if (_asks[id]) {
+            if (_asks[id].length < 32)
+                _asks[id].push(done);
+            else
+                done(false);
+            return;
+        }
+        const bucket = name => _askBuckets[name] ?? (_askBuckets[name] = {});
+        if (worker && !PluginGrants.takeToken(bucket("worker " + worker), Date.now(), 1, 6))
+            return done(false);
+        if (!PluginGrants.takeToken(bucket(pluginId), Date.now(), 0.5, 4))
+            return done(false);
+        _asks[id] = [done];
+        accessAsked(pluginId, need.permission ? {
+            permission: key
+        } : need);
+    }
+
+    // Takes back what a running plugin asked: it stops, and the user has not said anything.
+    function _dropAsks(pluginId) {
+        const ids = Object.keys(_asks).filter(id => id.startsWith(pluginId + "\n"));
+        if (ids.length === 0)
+            return;
+        const waiting = ids.map(id => _asks[id]);
+        for (const id of ids)
+            delete _asks[id];
+        const bucket = _askBuckets[pluginId];
+        if (bucket)
+            bucket.tokens = Math.min(4, bucket.tokens + ids.length);
+        accessDropped(pluginId, true);
+        for (const done of [].concat(...waiting))
+            done(false);
+    }
+
+    // The user's answer: "always", "session", "never", or "" for none, which holds until the
+    // shell stops.
+    function answerAsk(pluginId, need, answer) {
+        const id = pluginId + "\n" + PluginPermissions.askKey(need);
+        const waiting = _asks[id];
+        if (!waiting)
+            return;
+        delete _asks[id];
+        if (answer === "always" && need.command && !PluginCommands.isLasting(need.command))
+            answer = "session";
+        const allowed = answer === "always" || answer === "session";
+        _decide(pluginId, need, allowed, answer === "always" || answer === "never");
+        for (const done of waiting)
+            done(allowed);
+        // A permission is a worker's: the plugin moves to the one that has it, and so does one
+        // with a command of its own from a worker it shares.
+        if (allowed && (need.permission || PluginSandboxService.sharesWorker(pluginId))) {
+            _moving[pluginId] = Date.now() + 30000;
+            moveTimer.restart();
+        }
+    }
+
+    // What PluginAccessModal shows for { pluginId, permissions } or { pluginId, need }.
+    function accessQuestion(request) {
+        const name = availablePlugins[request.pluginId]?.name || request.pluginId;
+        if (request.permissions)
+            return _startQuestion(request, name);
+        const command = request.need.command;
+        const lasting = !command || PluginCommands.isLasting(command);
+        const notes = [];
+        if (!lasting)
+            notes.push(I18n.tr("It cannot be allowed for good, because what it does can change.", "plugin access dialog, about a command line"));
+        if (PluginSandboxService.sharesWorker(request.pluginId))
+            notes.push(I18n.tr("If you allow it, the plugin starts again, and you may have to repeat what you just did.", "plugin access dialog"));
+        return {
+            pluginId: request.pluginId,
+            title: command ? I18n.tr("The plugin %1 wants to run a command", "plugin access dialog title, %1 is the plugin name").arg(name) : I18n.tr("The plugin %1 wants more access", "plugin access dialog title, %1 is the plugin name").arg(name),
+            intro: command ? I18n.tr("Outside of its sandbox and as you, which can reach everything your account can:", "plugin access dialog, followed by a command line") : I18n.tr("It asks to:", "plugin access dialog, followed by a list of what the plugin wants"),
+            lines: command ? [] : accessLines(request.pluginId, [request.need.permission]),
+            command: command ? PluginCommands.commandText(command) : "",
+            note: notes.join("\n"),
+            full: !command && PluginPermissions.isFull([request.need.permission]),
+            danger: !!command || PluginPermissions.isFull([request.need.permission]),
+            answers: [
+                {
+                    text: I18n.tr("Don't allow", "plugin access dialog"),
+                    answer: "never"
+                },
+                {
+                    text: I18n.tr("Allow until the shell restarts", "plugin access dialog"),
+                    answer: "session"
+                }
+            ].concat(lasting ? [
+                {
+                    text: I18n.tr("Always allow", "plugin access dialog"),
+                    answer: "always"
+                }
+            ] : [])
+        };
+    }
+
+    // The question for a plugin that is being enabled or was updated.
+    function _startQuestion(request, name) {
+        const update = request.kind === "update";
+        // Not one that only runs inside the shell, or whose manifest is a list to take or leave.
+        const limited = _refusedAccess(request.pluginId, availablePlugins[request.pluginId] ?? {}).length === 0;
+        const full = wouldHaveFullAccess(request.pluginId, request.permissions);
+        const without = {
+            text: update ? I18n.tr("Keep current access", "plugin access dialog, about an updated plugin that wants more") : I18n.tr("Enable without this", "plugin access dialog"),
+            answer: "limited"
+        };
+        const none = {
+            text: update ? I18n.tr("Don't allow", "plugin access dialog") : I18n.tr("Cancel"),
+            answer: ""
+        };
+        let note = "";
+        if (limited && update)
+            note = I18n.tr("The update is installed. Without this the plugin goes on with the access it has, and some of it may not work.", "plugin access dialog, about an updated plugin");
+        else if (limited)
+            note = I18n.tr("Without this it runs in its sandbox, and some of it may not work. You can allow each of these later on the plugin's page in Settings.", "plugin access dialog, about enabling a plugin without what it asks for");
+        else if (update)
+            note = I18n.tr("The update is installed. The plugin does not run until you allow this.", "plugin access dialog, about an updated plugin");
+        return {
+            pluginId: request.pluginId,
+            title: update ? I18n.tr("The plugin %1 was updated and wants more access", "plugin access dialog title, %1 is the plugin name").arg(name) : I18n.tr("Enable the plugin %1?", "plugin access dialog title, %1 is the plugin name").arg(name),
+            intro: I18n.tr("It asks to:", "plugin access dialog, followed by a list of what the plugin wants"),
+            lines: accessLines(request.pluginId, request.permissions),
+            command: "",
+            note: note,
+            full: full,
+            danger: full,
+            answers: (update && limited ? [without] : limited ? [none, without] : [none]).concat([
+                {
+                    text: full ? I18n.tr("Allow full access", "plugin access dialog, confirm button") : I18n.tr("Allow", "plugin access dialog, confirm button"),
+                    answer: "always"
+                }
+            ])
+        };
+    }
+
+    // For plugins: asks the user for a permission, and says if the plugin has it. One that
+    // runs inside the shell has them all.
+    function requestPermission(pluginId, name, callback) {
+        callback?.(isPluginLoaded(pluginId));
+    }
+
+    // Plugin id -> when it is loaded again with what it was just allowed, at the latest.
+    property var _moving: ({})
+    Timer {
+        id: moveTimer
+
+        interval: 1200
+        onTriggered: root._move(Date.now())
+    }
+
+    // Not while its worker still does what the user just allowed: that would end with it.
+    function _move(now) {
+        for (const id of Object.keys(_moving)) {
+            if (loadedPlugins[id] && now < _moving[id] && PluginSandboxService.isBusy(id))
+                continue;
+            delete _moving[id];
+            if (loadedPlugins[id])
+                reloadPlugin(id);
+        }
+        if (Object.keys(_moving).length > 0)
+            moveTimer.restart();
+    }
+
+    function _recordAccess(pluginId, permissions) {
+        if (!_isRecordOf(pluginId))
+            SettingsData.removePluginSetting(pluginId, "askedAccess");
+        SettingsData.setPluginSetting(pluginId, "grantedPermissions", permissions);
+        SettingsData.setPluginSetting(pluginId, "grantedTo", availablePlugins[pluginId]?.pluginDirectory ?? "");
+    }
+
+    // If the user had the plugin in use: enabled it, or placed a widget of it.
+    function _inUse(pluginId) {
+        return SettingsData.getPluginSetting(pluginId, "enabled", false) === true || SettingsData.widgetInstanceListKeys.some(key => (SettingsData[key] ?? []).some(instance => instance?.widgetType === pluginId));
+    }
+
+    // All a plugin asks for. One whose manifest lists its own grants asks for that list as
+    // it is: another list is another thing to ask.
+    function _wanted(plugin, runtime) {
+        if (runtime.reason === "off")
+            return [];
+        if (plugin.grants)
+            return plugin.grants.length > 0 ? ["grants:" + PluginGrants.identity(plugin.grants)] : [];
+        const now = _sessionAsked(plugin.id);
+        const asked = _askedAccess(plugin.id).permissions.concat(now.permissions, now.refused).filter(PluginPermissions.canAsk);
+        return PluginPermissions.wanted(_declared(plugin), runtime.detected.concat(asked), !runtime.sandboxed, plugin.id);
+    }
+
+    function _declared(plugin) {
+        return (Array.isArray(plugin.permissions) ? plugin.permissions : []).concat(_provides(plugin) ? ["process"] : []);
+    }
+
+    // What it wants by its manifest and its code, or may be given besides.
+    function _wantedUnasked(pluginId) {
+        const wants = PluginPermissions.wanted(_declared(availablePlugins[pluginId] ?? {}), pluginRuntimes[pluginId]?.detected, false, pluginId);
+        return wants.concat(PluginPermissions.optional(wants));
+    }
+
+    // After the user said something about what a running plugin asked for.
+    function _refreshWanted(pluginId) {
+        const runtime = pluginRuntimes[pluginId];
+        const plugin = availablePlugins[pluginId];
+        if (!plugin || !runtime?.detected)
+            return;
+        pluginRuntimes = Object.assign({}, pluginRuntimes, {
+            [pluginId]: Object.assign({}, runtime, {
+                wanted: _wanted(plugin, runtime)
+            })
+        });
+    }
+
+    // A lyrics or weather provider is a command of the plugin's that the shell's daemon runs.
+    function _provides(plugin) {
+        return !!(plugin.lyrics?.command || plugin.weather?.command);
+    }
+
+    // What a plugin wants and the user has neither allowed nor refused.
+    function pendingPermissions(pluginId) {
+        const refused = _refusedNow(pluginId);
+        // What the user refused a running plugin is not asked again by loading it.
+        return _missingPermissions(pluginId).filter(name => refused.indexOf(name) === -1);
+    }
+
+    function _missingPermissions(pluginId) {
+        return PluginPermissions.pending(pluginRuntimes[pluginId]?.wanted ?? [], _allowedNow(pluginId));
+    }
+
+    // The enforced permissions a plugin has: what it wants and the user allowed. The shell
+    // holds it to them outside of itself; inside, nothing can be kept from it.
+    function effectivePermissions(pluginId) {
+        return PluginPermissions.effective(pluginRuntimes[pluginId]?.wanted ?? [], _allowedNow(pluginId));
+    }
+
+    // For the plugin's page, as PluginPermissions.listed() has it.
+    function listedPermissions(pluginId) {
+        const plugin = availablePlugins[pluginId];
+        if (!plugin || plugin.grants)
+            return [];
+        const runtime = pluginRuntimes[pluginId];
+        return PluginPermissions.listed(plugin.permissions, runtime?.detected, runtime?.wanted ?? [], _allowedNow(pluginId), grantedPermissions(pluginId) ?? []);
+    }
+
+    // The switch is the user's answer from now on, whatever was said to a prompt: off, the
+    // plugin is not to ask for it again.
+    function setPermission(pluginId, name, allowed) {
+        _decide(pluginId, {
+            permission: name
+        }, allowed, true);
+    }
+
+    // If plugins run outside of the shell and are held to what the user allowed. Off, the
+    // shell is as it was before it could: nothing is asked, kept or shown about access.
+    readonly property bool confinesPlugins: SettingsData.pluginsOutsideShell === true
+    onConfinesPluginsChanged: reloadAllPlugins()
+
+    // True if the plugin reaches everything the account can.
+    function hasFullAccess(pluginId) {
+        if (pluginRuntimes[pluginId]?.sandboxed !== true)
+            return true;
+        const plugin = availablePlugins[pluginId];
+        if (plugin?.grants)
+            return PluginGrants.hasBroadAccess(plugin.grants);
+        return PluginPermissions.isFull(effectivePermissions(pluginId));
+    }
+
+    function wouldHaveFullAccess(pluginId, permissions) {
+        const plugin = availablePlugins[pluginId];
+        return plugin?.grants ? PluginGrants.hasBroadAccess(plugin.grants) : PluginPermissions.isFull(permissions);
+    }
+
+    // What a plugin asks for, in words: [{ icon, text, description }].
+    function accessLines(pluginId, permissions) {
+        const plugin = availablePlugins[pluginId];
+        if (plugin?.grants)
+            return PluginGrants.sorted(plugin.grants).map(grant => ({
+                        icon: grantIcon(grant),
+                        text: grantLabel(grant),
+                        description: ""
+                    }));
+        return permissions.map(name => ({
+                    icon: permissionIcon(name),
+                    text: permissionLabel(name),
+                    description: accessDescription(pluginId, name)
+                }));
+    }
+
+    function accessDescription(pluginId, name) {
+        const why = name === "in_shell" ? runtimeReason(pluginId).replace(/[.]?$/, ". ") : "";
+        return (why === ". " ? "" : why) + permissionDescription(name);
+    }
+
+    // Plugin id -> what is under way for a plugin that is being started: { token, asking,
+    // callbacks, answer }, where `answer` takes the user's once they were asked.
+    property var _starts: ({})
+    property int _lastStart: 0
+    property var _accessTold: ({})
+    property var _askNext: ({})
+    // If plugins that were enabled before the shell kept a record keep what they had. Only
+    // in the session that starts the record; null until asked.
+    property var _keepsEarlier: null
+
+    function _keepsEarlierAccess() {
+        if (_keepsEarlier === null)
+            _keepsEarlier = !SessionData.takePluginAccessRecorded();
+        return _keepsEarlier;
+    }
+
+    // The user's answer to accessRequested(): "always" for all of it, "limited" to run the
+    // plugin without it, and "" for neither. An answer to an earlier question of the plugin's
+    // is none: it was about another list.
+    function answerAccess(pluginId, allowed, token) {
+        const start = _starts[pluginId];
+        if (start?.answer && start.token === token)
+            start.answer(allowed);
+    }
+
+    // Ends what is under way for a plugin that was being started. The callbacks hear that it
+    // did not fail.
+    function _cancelStart(pluginId) {
+        const start = _starts[pluginId];
+        if (!start)
+            return;
+        delete _starts[pluginId];
+        if (start.answer)
+            accessDropped(pluginId, false);
+        for (const done of start.callbacks)
+            done(false, "cancelled");
+    }
+
+    // A plugin that wants more than it was given runs without it, and says so once.
+    function _tellAccess(pluginId, plugin, wants) {
+        const declined = _askedAccess(pluginId).declined;
+        const pending = wants.filter(name => declined.indexOf(name) === -1);
+        if (pending.length === 0)
+            return;
+        const key = pending.join(",");
+        if (_accessTold[pluginId] === key)
+            return;
+        _accessTold[pluginId] = key;
+        ToastService.showWarning(I18n.tr("%1 wants more access", "plugin access notice, %1 is the plugin name").arg(plugin.name || pluginId), I18n.tr("%1\nIt is not allowed yet. You can allow it on the plugin's page in Settings.", "plugin access notice, %1 is a list of what the plugin wants").arg(accessLines(pluginId, pending).map(line => line.text).join(", ")), "", "plugin-access-" + pluginId);
+    }
+
+    function _setRuntime(pluginId, runtime) {
+        runtime.wanted = _wanted(availablePlugins[pluginId] ?? {}, runtime);
+        log.info(pluginId, runtime.sandboxed ? "runs outside the shell" : "runs inside the shell: " + runtime.reason, runtime.blockers.join(" "), "wants:", runtime.wanted.join(" "));
+        pluginRuntimes = Object.assign({}, pluginRuntimes, {
+            [pluginId]: runtime
+        });
+        return runtime;
+    }
+
+    // A plugin runs in a worker, outside of the shell, unless the user said
+    // otherwise, workers cannot be started here, or its code uses something of the shell
+    // that a worker does not have. Then it runs inside the shell, as plugins always have.
+    function _decideRuntime(pluginId, plugin, done) {
+        const inShell = (reason, extra) => done(_setRuntime(pluginId, Object.assign({
+                sandboxed: false,
+                reason: reason,
+                blockers: [],
+                uses: [],
+                detected: []
+            }, extra)));
+        if (!confinesPlugins)
+            return inShell("off");
+        if (SettingsData.getPluginSetting(pluginId, "runInShell", false) === true && !plugin.grants)
+            return inShell("setting");
+        if (PluginSandboxService.unavailableReason())
+            return inShell("unavailable");
+        const dir = plugin.pluginDirectory;
+        const entries = Object.values(plugin.componentPaths || {}).concat([plugin.settingsPath, plugin.startupCheckPath]).filter(path => typeof path === "string" && path.startsWith(dir + "/")).map(path => path.substring(dir.length + 1));
+        Proc.runCommand("plugin-scan-" + pluginId, PluginCompat.command(dir), (output, exitCode) => {
+            if (availablePlugins[pluginId] !== plugin)
+                return;
+            const found = PluginCompat.parse(output, dir);
+            if (entries.length === 0 || entries.some(entry => !found[entry]))
+                return inShell("scan");
+            const result = PluginCompat.analyze(found, entries, PluginApi);
+            result.detected = PluginPermissions.detect(found);
+            if (result.blockers.length > 0)
+                return inShell("uses", result);
+            done(_setRuntime(pluginId, {
+                sandboxed: true,
+                reason: "",
+                blockers: [],
+                uses: result.uses,
+                detected: result.detected
+            }));
+        }, 0);
+    }
+
+    // Why the plugin runs inside the shell, for the user. Empty if it does not.
+    function runtimeReason(pluginId) {
+        const runtime = pluginRuntimes[pluginId];
+        if (!runtime || runtime.sandboxed)
+            return "";
+        switch (runtime.reason) {
+        case "off":
+            return I18n.tr("Running plugins outside the shell is turned off.", "plugin page, why a plugin runs inside the shell");
+        case "setting":
+            return I18n.tr("You chose to run it inside the shell.", "plugin page, why a plugin runs inside the shell");
+        case "unavailable":
+            return PluginSandboxService.unavailableReason();
+        case "uses":
+            return I18n.tr("It uses parts of the shell that are only there inside of it: %1", "plugin page, why a plugin runs inside the shell, %1 is a list of names from the plugin's code").arg(runtime.blockers.slice(0, 8).join(", ") + (runtime.blockers.length > 8 ? ", …" : ""));
+        }
+        return I18n.tr("Its files could not be checked.", "plugin page, why a plugin runs inside the shell");
+    }
+
+    readonly property var sandboxSurfaces: ({
+            widget: "../Modules/Plugins/Sandbox/SandboxedWidget.qml",
+            launcher: "../Modules/Plugins/Sandbox/SandboxedLauncher.qml",
+            desktop: "../Modules/Plugins/Sandbox/SandboxedDesktop.qml",
+            dash: "../Modules/Plugins/Sandbox/SandboxedDashTab.qml",
+            dashCard: "../Modules/Plugins/Sandbox/SandboxedDashCard.qml",
+            daemon: ""
+        })
+
+    // The plugin's own QML does not load here. The shell's stand-ins take its place on each
+    // surface and its worker draws into them.
+    function _loadSandboxed(pluginId, plugin, runtime) {
+        const fail = (title, details) => {
+            _setLoadError(pluginId, {
+                title: title,
+                details: details || ""
+            });
+            pluginLoadFailed(pluginId, title);
+            return false;
+        };
+
+        if (plugin.grantErrors.length > 0)
+            return fail(I18n.tr("The plugin asks for access the shell cannot grant", "sandboxed plugin load error"), plugin.grantErrors.join("\n"));
+
+        const surfaces = (plugin.surfaces || []).filter(surface => surface in sandboxSurfaces);
+
+        const comps = {};
+        for (const surface of surfaces) {
+            if (!sandboxSurfaces[surface])
+                continue;
+            const comp = Qt.createComponent(Qt.resolvedUrl(sandboxSurfaces[surface]) + (surface.startsWith("dash") ? "?plugin=" + encodeURIComponent(pluginId) : ""), Component.PreferSynchronous, root);
+            if (comp.status === Component.Error) {
+                const error = comp.errorString();
+                _destroyComponents(Object.values(comps).concat([comp]));
+                return fail(error);
+            }
+            comps[surface] = comp;
+        }
+
+        if (comps.widget)
+            pluginWidgetComponents = Object.assign({}, pluginWidgetComponents, {
+                [pluginId]: comps.widget
+            });
+        if (comps.launcher)
+            pluginLauncherComponents = Object.assign({}, pluginLauncherComponents, {
+                [pluginId]: comps.launcher
+            });
+        if (comps.desktop)
+            pluginDesktopComponents = Object.assign({}, pluginDesktopComponents, {
+                [pluginId]: comps.desktop
+            });
+        if (comps.dash)
+            pluginDashComponents = Object.assign({}, pluginDashComponents, {
+                [pluginId]: comps.dash
+            });
+        if (comps.dashCard)
+            pluginDashCardComponents = Object.assign({}, pluginDashCardComponents, {
+                [pluginId]: comps.dashCard
+            });
+
+        plugin.loaded = true;
+        loadedPlugins = Object.assign({}, loadedPlugins, {
+            [pluginId]: plugin
+        });
+        _clearLoadError(pluginId);
+        pluginLoaded(pluginId);
+
+        PluginSandboxService.start(pluginId, {
+            permissions: effectivePermissions(pluginId),
+            grants: plugin.grants,
+            // Command lines are allowed to one plugin, and what a shared worker asks for could
+            // be any of its plugins'.
+            alone: SettingsData.getPluginSetting(pluginId, "ownWorker", false) === true || allowedCommands(pluginId).length > 0
+        }, runtime.uses, error => {
+            if (error)
+                sandboxFailed(pluginId, error);
+        });
+        return true;
+    }
+
+    function sandboxFailed(pluginId, reason) {
+        const plugin = availablePlugins[pluginId];
+        if (!plugin?.loaded)
+            return;
+        log.error("sandboxed plugin stopped:", pluginId, reason);
+        const awaited = _takeAwaited(pluginId);
+        unloadPlugin(pluginId);
+        const title = I18n.tr("%1 stopped", "plugin error title, %1 is the plugin name").arg(plugin.name || pluginId);
+        _setLoadError(pluginId, {
+            title: title,
+            details: reason
+        });
+        if (!awaited?.told)
+            ToastService.showError(title, reason, "", "plugin-startup-" + pluginId);
+        pluginLoadFailed(pluginId, reason);
+        awaited?.settle(false);
+    }
+
+    function permissionIcon(id) {
+        switch (id) {
+        case "in_shell":
+            return "widgets";
+        case "filesystem_all":
+            return "folder_open";
+        case "apps":
+            return "apps";
+        case "microphone":
+            return "mic";
+        case "compositor":
+            return "select_window_2";
+        case "notepad":
+            return "edit_note";
+        case "local_network":
+            return "lan";
+        case "windows":
+            return "select_window";
+        case "process":
+        case "shell_execute":
+            return "terminal";
+        case "dbus":
+            return "hub";
+        case "network":
+            return "public";
+        case "clipboard_read":
+            return "content_paste";
+        case "filesystem_write":
+            return "edit_document";
+        }
+        return "folder";
+    }
+
+    function permissionLabel(id) {
+        switch (id) {
+        case "in_shell":
+            return I18n.tr("Run inside the shell", "plugin permission");
+        case "filesystem_all":
+            return I18n.tr("Read and change any of your files", "plugin permission");
+        case "apps":
+            return I18n.tr("Start your applications", "plugin permission");
+        case "microphone":
+            return I18n.tr("Mute and unmute the microphone", "plugin permission");
+        case "compositor":
+            return I18n.tr("Control your windows", "plugin permission");
+        case "notepad":
+            return I18n.tr("Read what is open in the notepad", "plugin permission");
+        case "local_network":
+            return I18n.tr("Use the local network", "plugin permission");
+        case "windows":
+            return I18n.tr("Open windows of its own", "plugin permission");
+        case "process":
+        case "shell_execute":
+            return I18n.tr("Run commands", "plugin permission");
+        case "dbus":
+            return I18n.tr("Talk to other programs", "plugin permission, calls on the session bus");
+        case "network":
+            return I18n.tr("Use the network", "plugin permission");
+        case "clipboard_read":
+            return I18n.tr("Read the clipboard", "plugin permission");
+        case "filesystem_write":
+            return I18n.tr("Change your documents", "plugin permission");
+        case "filesystem_read":
+            return I18n.tr("Read your documents", "plugin permission");
+        }
+        return id;
+    }
+
+    function permissionDescription(id) {
+        switch (id) {
+        case "in_shell":
+            return I18n.tr("Inside the shell nothing is kept from it: it reaches everything your account can.", "plugin permission description");
+        case "filesystem_all":
+            return I18n.tr("Everything in your home folder, which includes what your session runs when it starts. With that it reaches everything your account can.", "plugin permission description");
+        case "apps":
+            return I18n.tr("Any installed application, as its launcher entry starts it.", "plugin permission description");
+        case "microphone":
+            return I18n.tr("It can turn the microphone on and set its level. It does not hear it.", "plugin permission description");
+        case "compositor":
+            return I18n.tr("It can focus, move, resize and close windows, and switch workspaces.", "plugin permission description");
+        case "notepad":
+            return I18n.tr("The file and the text you have open in the notepad, while its preview is used.", "plugin permission description");
+        case "local_network":
+            return I18n.tr("This computer, devices on your network, and connections that are not secure.", "plugin permission description");
+        case "windows":
+            return I18n.tr("Windows anywhere on your screens, over everything else, which can take the keyboard while they are open. One can be made to look like a prompt of the shell's: the shell writes the plugin's name on a window that takes the keyboard.", "plugin permission description");
+        case "process":
+        case "shell_execute":
+            return I18n.tr("Commands run as you: they reach everything your account can.", "plugin permission description");
+        case "dbus":
+            return I18n.tr("Through the session bus it reaches everything your account can.", "plugin permission description");
+        case "network":
+            return I18n.tr("Secure connections to public hosts, made through the shell.", "plugin permission description");
+        case "clipboard_read":
+            return I18n.tr("What you last copied.", "plugin permission description");
+        case "filesystem_write":
+        case "filesystem_read":
+            return I18n.tr("Your Documents, Downloads, Pictures, Music, Videos and Desktop folders.", "plugin permission description");
+        }
+        return "";
+    }
+
+    function grantIcon(grant) {
+        switch (grant.kind) {
+        case "exec":
+            return PluginGrants.execIsBroad(grant) ? "warning" : "terminal";
+        case "dbus":
+            return PluginGrants.dbusIsBroad(grant) ? "warning" : "hub";
+        case "state":
+            return "monitoring";
+        case "clipboard":
+            return grant.mode === "read" ? "content_paste" : "content_copy";
+        case "network":
+            return "public";
+        }
+        return grant.mode === "write" ? "edit_document" : "folder";
+    }
+
+    // What a state grant shows and lets a plugin do, by the grant's name.
+    function stateLabel(name) {
+        switch (name) {
+        case "audio":
+            return I18n.tr("the volume and mute state of your speakers and microphone, and can change them", "sandboxed plugin grant, part of a list after 'Sees'");
+        case "battery":
+            return I18n.tr("the battery level and whether it is charging", "sandboxed plugin grant, part of a list after 'Sees'");
+        case "compositor":
+            return I18n.tr("the names and titles of your open windows", "sandboxed plugin grant, part of a list after 'Sees'");
+        case "display":
+            return I18n.tr("the screen brightness and night mode", "sandboxed plugin grant, part of a list after 'Sees'");
+        case "media":
+            return I18n.tr("what your media players are playing, and can control playback", "sandboxed plugin grant, part of a list after 'Sees'");
+        case "network":
+            return I18n.tr("whether you are online and the name of your Wi-Fi network", "sandboxed plugin grant, part of a list after 'Sees'");
+        case "notifications":
+            return I18n.tr("whether Do Not Disturb is on, and can turn it on and off", "sandboxed plugin grant, part of a list after 'Sees'");
+        case "session":
+            return I18n.tr("when the session locks, sleeps or goes idle", "sandboxed plugin grant, part of a list after 'Sees'");
+        case "system":
+            return I18n.tr("how busy your computer is, and its hardware", "sandboxed plugin grant, part of a list after 'Sees'");
+        case "wallpaper":
+            return I18n.tr("which files your wallpapers are", "sandboxed plugin grant, part of a list after 'Sees'");
+        case "weather":
+            return I18n.tr("the weather and the place it is for", "sandboxed plugin grant, part of a list after 'Sees'");
+        }
+        return name;
+    }
+
+    function grantLabel(grant) {
+        switch (grant.kind) {
+        case "exec":
+            if (PluginGrants.execIsBroad(grant))
+                return I18n.tr("Runs %1, which gives it full access to your account", "sandboxed plugin grant, %1 is a command line").arg(PluginGrants.commandLine(grant));
+            if (grant.env.length > 0)
+                return I18n.tr("Runs %1, and sets %2 for it", "sandboxed plugin grant, %1 is a command line, %2 is a list of environment variable names").arg(PluginGrants.commandLine(grant)).arg(grant.env.join(", "));
+            return I18n.tr("Runs %1", "sandboxed plugin grant, %1 is a command line").arg(PluginGrants.commandLine(grant));
+        case "dbus":
+            {
+                const bus = grant.bus === "system" ? I18n.tr("system bus", "sandboxed plugin grant, the D-Bus system bus") : I18n.tr("session bus", "sandboxed plugin grant, the D-Bus session bus");
+                if (PluginGrants.dbusIsBroad(grant))
+                    return I18n.tr("Talks to %1 on the %2, which gives it full access to your account", "sandboxed plugin grant, %1 is a D-Bus service name, %2 is 'session bus' or 'system bus'").arg(grant.name).arg(bus);
+                return I18n.tr("Talks to %1 on the %2", "sandboxed plugin grant, %1 is a D-Bus service name, %2 is 'session bus' or 'system bus'").arg(grant.name).arg(bus);
+            }
+        case "state":
+            {
+                const starts = grant.names.indexOf("apps") !== -1;
+                const seen = grant.names.filter(name => name !== "apps").map(stateLabel).join("; ");
+                if (!seen)
+                    return I18n.tr("Starts your applications", "sandboxed plugin grant");
+                if (starts)
+                    return I18n.tr("Starts your applications, and sees %1", "sandboxed plugin grant, %1 is a list such as 'the battery level and whether it is charging; the weather and the place it is for'").arg(seen);
+                return I18n.tr("Sees %1", "sandboxed plugin grant, %1 is a list such as 'the battery level and whether it is charging; the weather and the place it is for'").arg(seen);
+            }
+        case "clipboard":
+            if (grant.mode === "read")
+                return I18n.tr("Reads the clipboard", "sandboxed plugin grant");
+            return I18n.tr("Copies to the clipboard", "sandboxed plugin grant");
+        case "network":
+            if (grant.hosts.indexOf("*") !== -1)
+                return I18n.tr("Connects to any site on the internet", "sandboxed plugin grant");
+            return I18n.tr("Connects to %1", "sandboxed plugin grant, %1 is a list of host names").arg(grant.hosts.join(", "));
+        }
+        if (grant.mode === "write")
+            return I18n.tr("Reads and changes files in %1", "sandboxed plugin grant, %1 is a folder").arg(PluginCommands.commandText([grant.path]));
+        return I18n.tr("Reads files in %1", "sandboxed plugin grant, %1 is a folder").arg(PluginCommands.commandText([grant.path]));
+    }
+
+    // What the user is asked to allow, one line per grant, the sensitive ones first.
     Item {
         id: pluginItemHost
     }
@@ -674,6 +1627,10 @@ Singleton {
 
         IslandActivityService.clearSource(pluginId);
         NotificationInterceptorService.clearSource(pluginId);
+        delete _moving[pluginId];
+        _dropAsks(pluginId);
+        PluginSandboxService.stop(pluginId);
+        _takeAwaited(pluginId)?.settle(false, "cancelled");
         try {
             const components = [pluginDaemonComponents, pluginLauncherComponents, pluginDesktopComponents, pluginWidgetComponents, pluginDashComponents, pluginDashCardComponents].map(map => map[pluginId]).filter(comp => !!comp);
             const instance = pluginInstances[pluginId];
@@ -907,6 +1864,13 @@ Singleton {
         return result;
     }
 
+    // One that is only a desktop widget starts without having been enabled, as such plugins
+    // always have, but not once it was disabled.
+    function isPluginEnabled(pluginId) {
+        const surfaces = availablePlugins[pluginId]?.surfaces ?? [];
+        return SettingsData.getPluginSetting(pluginId, "enabled", surfaces.length === 1 && surfaces[0] === "desktop") === true;
+    }
+
     function isPluginLoaded(pluginId) {
         return loadedPlugins[pluginId] !== undefined;
     }
@@ -914,8 +1878,11 @@ Singleton {
     function enablePlugin(pluginId, onResult) {
         if (typeof CacheData !== "undefined" && Array.isArray(CacheData.disabledPluginsSnapshot) && CacheData.disabledPluginsSnapshot.includes(pluginId))
             CacheData.set("disabledPluginsSnapshot", CacheData.disabledPluginsSnapshot.filter(id => id !== pluginId));
+        // Nothing is given before the user says so, also if the shell stops meanwhile.
+        if (confinesPlugins && grantedPermissions(pluginId) === null)
+            _recordAccess(pluginId, []);
         SettingsData.setPluginSetting(pluginId, "enabled", true);
-        return runStartupGate(pluginId, onResult);
+        return runStartupGate(pluginId, onResult, "enable");
     }
 
     function _setLoadError(pluginId, err) {
@@ -955,21 +1922,162 @@ Singleton {
         return comp.createObject(root);
     }
 
-    function runStartupGate(pluginId, onResult) {
+    // `asking` is "enable" when the user is enabling the plugin now, or "update" when the
+    // user just updated it: what it wants and was not given is asked for then, and at no
+    // other time. Refused, a plugin being enabled stays off, and an updated one goes on
+    // with what it had.
+    //
+    // onResult(ok, reason): `reason` is "cancelled" if the plugin did not start because it was
+    // not to. A start that is overtaken by another of the same plugin is part of that one.
+    function runStartupGate(pluginId, onResult, asking) {
         const plugin = availablePlugins[pluginId];
         if (!plugin) {
             if (onResult)
                 onResult(false);
             return false;
         }
+        const earlier = _starts[pluginId];
+        if (earlier?.answer)
+            accessDropped(pluginId, false);
+        const start = {
+            token: ++_lastStart,
+            asking: asking || _askNext[pluginId] || earlier?.asking || "",
+            callbacks: (earlier?.callbacks ?? []).concat(onResult ? [onResult] : []),
+            answer: null
+        };
+        _starts[pluginId] = start;
+        _clearLoadError(pluginId);
+        delete _askNext[pluginId];
+        const go = runtime => {
+            if (_starts[pluginId] === start)
+                delete _starts[pluginId];
+            root._startPlugin(pluginId, plugin, runtime, start.callbacks.length === 0 ? undefined : (ok, reason) => start.callbacks.forEach(done => done(ok, reason)));
+        };
+        _decideRuntime(pluginId, plugin, runtime => {
+            if (_starts[pluginId] !== start)
+                return;
+            if (runtime.reason === "off") {
+                go(runtime);
+                return;
+            }
+            const earlier = _keepsEarlierAccess();
+            if (grantedPermissions(pluginId) === null)
+                root._recordAccess(pluginId, earlier && !start.asking && root._inUse(pluginId) ? runtime.wanted : []);
+            const pending = pendingPermissions(pluginId);
+            if (!start.asking) {
+                if (pending.length > 0)
+                    root._tellAccess(pluginId, plugin, pending);
+                go(runtime);
+                return;
+            }
+            // Without some of it the plugin does not start, so that is asked even if it was
+            // refused before.
+            const refused = _refusedAccess(pluginId, plugin);
+            const asked = runtime.wanted.filter(name => pending.indexOf(name) !== -1 || refused.indexOf(name) !== -1);
+            if (asked.length === 0) {
+                go(runtime);
+                return;
+            }
+            start.answer = answer => {
+                if (availablePlugins[pluginId] !== plugin) {
+                    _cancelStart(pluginId);
+                    return;
+                }
+                if (answer === "always") {
+                    root._allowAll(pluginId, asked);
+                    go(runtime);
+                    return;
+                }
+                if (answer === "limited" || start.asking === "update") {
+                    if (answer === "limited")
+                        root._setAsked(pluginId, {
+                            declined: asked
+                        });
+                    go(runtime);
+                    return;
+                }
+                _starts[pluginId] = Object.assign(start, {
+                    answer: null
+                });
+                disablePlugin(pluginId);
+            };
+            root.accessRequested(pluginId, asked, start.asking, start.token);
+        });
+        return true;
+    }
 
-        if (!plugin.startupCheckPath) {
-            const ok = loadPlugin(pluginId);
+    function _allowAll(pluginId, names) {
+        const granted = grantedPermissions(pluginId) ?? [];
+        _recordAccess(pluginId, granted.concat(names.filter(name => granted.indexOf(name) === -1)));
+        const without = keys => keys.filter(key => names.indexOf(key) === -1);
+        const kept = _askedAccess(pluginId);
+        if (kept.refused.concat(kept.declined).some(key => names.indexOf(key) !== -1))
+            _setAsked(pluginId, {
+                refused: without(kept.refused),
+                declined: without(kept.declined)
+            });
+        const now = _sessionAsked(pluginId);
+        if (now.refused.some(key => names.indexOf(key) !== -1))
+            _setSession(pluginId, {
+                refused: without(now.refused)
+            });
+    }
+
+    // Why nothing of a plugin may run inside the shell, "" if it may. A plugin that asks to
+    // be confined never runs with more than it asked for.
+    function _keptOutOfShell(plugin) {
+        if (plugin.grants)
+            return I18n.tr("This plugin lists what it may access, and cannot be held to that here", "plugin load error, the plugin asks to be confined and the shell cannot confine it");
+        if (AdminPolicy.sandboxedPluginsOnly && plugin.source === "user")
+            return I18n.tr("Only plugins that run outside the shell are allowed on this system", "plugin load error, set by an administrator policy");
+        return "";
+    }
+
+    // Plugin id -> who hears whether it started, for one whose worker has yet to say so.
+    property var _awaited: ({})
+
+    function _takeAwaited(pluginId) {
+        const awaited = _awaited[pluginId];
+        delete _awaited[pluginId];
+        return awaited ?? null;
+    }
+
+    // How a start went that runStartupGate() took on, as `dms ipc call plugins` says it: PENDING
+    // while its files are looked at, the user is asked, or its startup check runs.
+    function startResult(pluginId) {
+        if (_starts[pluginId] || _awaited[pluginId])
+            return "PENDING";
+        if (isPluginLoaded(pluginId))
+            return "SUCCESS";
+        return pluginLoadErrors[pluginId] ? "FAILED" : "PENDING";
+    }
+
+    function sandboxStarted(pluginId) {
+        _takeAwaited(pluginId)?.settle(true);
+    }
+
+    function _startPlugin(pluginId, plugin, runtime, onResult) {
+        const settle = (ok, reason) => {
             if (ok)
                 _restoreDesktopWidgetsForPlugin(pluginId);
             if (onResult)
-                onResult(ok);
-            return ok;
+                onResult(ok, reason);
+        };
+        // Outside of the shell the plugin's worker runs the check, before anything else of it.
+        // Nothing of a plugin runs inside the shell that the user has not allowed there, its
+        // check included: loadPlugin says what is missing.
+        if (runtime.sandboxed && !plugin.loaded) {
+            _awaited[pluginId] = {
+                settle: settle,
+                told: !!onResult
+            };
+            if (!loadPlugin(pluginId))
+                _takeAwaited(pluginId)?.settle(false);
+            return;
+        }
+        if (!plugin.startupCheckPath || runtime.sandboxed || _refusedAccess(pluginId, plugin).length > 0 || _keptOutOfShell(plugin)) {
+            settle(loadPlugin(pluginId));
+            return;
         }
 
         let probe = null;
@@ -982,22 +2090,13 @@ Singleton {
                 probe.destroy();
             const err = _normalizeStartupError(result);
             if (err) {
-                _setLoadError(pluginId, err);
-                const title = I18n.tr("%1 Startup Failed", "plugin error title, %1 is the plugin name").arg(plugin.name || pluginId);
-                const body = err.details ? (err.title + "\n\n" + err.details) : err.title;
-                if (!onResult)
-                    ToastService.showError(title, body, "", "plugin-startup-" + pluginId);
-                pluginLoadFailed(pluginId, err.title);
+                _startupFailed(pluginId, plugin, err, !onResult);
                 if (onResult)
                     onResult(false);
                 return;
             }
             _clearLoadError(pluginId);
-            const ok = loadPlugin(pluginId);
-            if (ok)
-                _restoreDesktopWidgetsForPlugin(pluginId);
-            if (onResult)
-                onResult(ok);
+            settle(loadPlugin(pluginId));
         };
 
         try {
@@ -1014,11 +2113,31 @@ Singleton {
             log.warn("startupCheck failed for", pluginId, message);
             finish(message);
         }
-        return true;
+    }
+
+    function _startupFailed(pluginId, plugin, err, toast) {
+        _setLoadError(pluginId, err);
+        const title = I18n.tr("%1 Startup Failed", "plugin error title, %1 is the plugin name").arg(plugin.name || pluginId);
+        const body = err.details ? (err.title + "\n\n" + err.details) : err.title;
+        if (toast)
+            ToastService.showError(title, body, "", "plugin-startup-" + pluginId);
+        pluginLoadFailed(pluginId, err.title);
+    }
+
+    // The startup check of a plugin that runs outside of the shell said no.
+    function sandboxStartupFailed(pluginId, result) {
+        const plugin = availablePlugins[pluginId];
+        if (!plugin?.loaded)
+            return;
+        const awaited = _takeAwaited(pluginId);
+        unloadPlugin(pluginId);
+        _startupFailed(pluginId, plugin, _normalizeStartupError(result) ?? _normalizeStartupError("startupCheck failed"), !awaited?.told);
+        awaited?.settle(false);
     }
 
     function disablePlugin(pluginId) {
         SettingsData.setPluginSetting(pluginId, "enabled", false);
+        _cancelStart(pluginId);
         return unloadPlugin(pluginId);
     }
 
@@ -1072,8 +2191,8 @@ Singleton {
         let pending = toEnable.length;
         const failed = [];
         for (const id of toEnable) {
-            enablePlugin(id, ok => {
-                if (!ok)
+            enablePlugin(id, (ok, reason) => {
+                if (!ok && reason !== "cancelled")
                     failed.push(id);
                 if (--pending > 0)
                     return;
@@ -1093,6 +2212,12 @@ Singleton {
         return toEnable;
     }
 
+    // Every loaded plugin again, for a change in where plugins run.
+    function reloadAllPlugins() {
+        for (const pluginId of Object.keys(loadedPlugins))
+            reloadPlugin(pluginId);
+    }
+
     function reloadPlugin(pluginId) {
         if (!_preparePluginReload(pluginId))
             return false;
@@ -1109,9 +2234,12 @@ Singleton {
         const comp = pluginLauncherComponents[pluginId];
         if (!comp)
             return null;
-        const instance = comp.createObject(pluginItemHost, {
+        const props = {
             "pluginService": root
-        });
+        };
+        if (pluginRuntimes[pluginId]?.sandboxed)
+            props.pluginId = pluginId;
+        const instance = comp.createObject(pluginItemHost, props);
         if (!instance) {
             log.error("failed to instantiate launcher surface:", pluginId, comp.errorString());
             pluginLoadFailed(pluginId, comp.errorString());
@@ -1130,6 +2258,8 @@ Singleton {
     }
 
     function togglePlugin(pluginId) {
+        if (pluginRuntimes[pluginId]?.sandboxed)
+            return PluginSandboxService.toggle(pluginId);
         const launcherInstance = pluginLauncherComponents[pluginId] ? ensureLauncherInstance(pluginId) : null;
         const instance = launcherInstance || pluginDaemonInstances[pluginId];
         if (!instance || typeof instance.toggle !== "function")
@@ -1145,13 +2275,25 @@ Singleton {
     }
 
     function loadPluginData(pluginId, key, defaultValue) {
-        return SettingsData.getPluginSetting(pluginId, key, defaultValue);
+        const row = availablePlugins[pluginId]?.manifestSettings?.find(row => row.key === key);
+        return row ? pluginSettings(pluginId)[key] : SettingsData.getPluginSetting(pluginId, key, defaultValue);
+    }
+
+    // All of a plugin's settings, the ones its manifest lists with their defaults.
+    function pluginSettings(pluginId) {
+        return ManifestSettings.resolve(availablePlugins[pluginId]?.manifestSettings ?? [], SettingsData.getPluginSettingsForPlugin(pluginId));
     }
 
     function resetPluginData(pluginId) {
         if (!pluginId)
             return false;
+        // What the user decided about the plugin is not the plugin's data.
+        const kept = reservedSettings.filter(key => key !== "enabled").map(key => [key, SettingsData.getPluginSetting(pluginId, key, undefined)]);
         SettingsData.clearPluginSettings(pluginId);
+        for (const [key, value] of kept) {
+            if (value !== undefined)
+                SettingsData.setPluginSetting(pluginId, key, value);
+        }
         pluginDataChanged(pluginId);
         if (loadedPlugins[pluginId])
             return reloadPlugin(pluginId);
@@ -1187,6 +2329,12 @@ Singleton {
         _stateDirtyPlugins[pluginId] = true;
         _stateWriteTimer.restart();
         pluginStateChanged(pluginId);
+    }
+
+    function pluginStateKeys(pluginId) {
+        if (!_stateLoaded[pluginId])
+            _loadStateFromDisk(pluginId);
+        return Object.keys(_stateCache[pluginId] || {});
     }
 
     function clearPluginState(pluginId) {
@@ -1257,6 +2405,8 @@ Singleton {
             blockLoading: true
             blockWrites: true
             atomicWrites: true
+            // A plugin that has saved nothing yet has no file.
+            printErrors: false
         }
     }
 
@@ -1343,8 +2493,8 @@ Singleton {
                 return "";
             }
             // Otherwise load the custom trigger, defaulting to plugin manifest trigger
-            const customTrigger = SettingsData.getPluginSetting(pluginId, "trigger", plugin.trigger || "!");
-            return customTrigger;
+            const customTrigger = SettingsData.getPluginSetting(pluginId, "trigger", undefined);
+            return typeof customTrigger === "string" ? customTrigger : String(plugin.trigger || "!");
         }
         return null;
     }
@@ -1535,6 +2685,13 @@ Singleton {
     // Only a registry plugin (one with a repo in the installed list) can be put back:
     // a plugin the registry does not know would otherwise be swapped for another one.
     function noteUninstalled(pluginId, pluginName, wasEnabled, repo) {
+        // It was allowed the plugin that is gone, not whatever is installed in its place. An
+        // empty record and not none, which would be a plugin from before there was one.
+        if (grantedPermissions(pluginId) !== null)
+            SettingsData.setPluginSetting(pluginId, "grantedPermissions", []);
+        for (const key of ["grantedTo", "runInShell", "askedAccess"])
+            SettingsData.removePluginSetting(pluginId, key);
+        delete _sessionAccess[pluginId];
         if (!repo) {
             undoUninstallTimer.stop();
             lastUninstalledPlugin = null;
@@ -1647,7 +2804,13 @@ Singleton {
                 if (!root.availablePlugins[pluginId])
                     return;
                 stop();
-                root.enablePlugin(pluginId, ok => {
+                root.enablePlugin(pluginId, (ok, reason) => {
+                    // Installed, and left off.
+                    if (!ok && reason === "cancelled") {
+                        done(true, "");
+                        destroy();
+                        return;
+                    }
                     if (!ok) {
                         const error = root.pluginLoadErrors[pluginId];
                         const message = error ? [error.title, error.details].filter(Boolean).join("\n") : I18n.tr("Failed to enable plugin: %1", "plugin error message, %1 is the plugin name or id").arg(pluginId);

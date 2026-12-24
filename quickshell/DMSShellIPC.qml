@@ -1395,12 +1395,10 @@ Item {
                 return `PLUGIN_NOT_FOUND: ${pluginId}`;
 
             if (!PluginService.isPluginLoaded(pluginId)) {
-                const success = PluginService.enablePlugin(pluginId);
-                return success ? `PLUGIN_RELOAD_SUCCESS: ${pluginId}` : `PLUGIN_RELOAD_FAILED: ${pluginId}`;
+                return `PLUGIN_RELOAD_${PluginService.enablePlugin(pluginId) ? PluginService.startResult(pluginId) : "FAILED"}: ${pluginId}`;
             }
 
-            const success = PluginService.reloadPlugin(pluginId);
-            return success ? `PLUGIN_RELOAD_SUCCESS: ${pluginId}` : `PLUGIN_RELOAD_FAILED: ${pluginId}`;
+            return `PLUGIN_RELOAD_${PluginService.reloadPlugin(pluginId) ? PluginService.startResult(pluginId) : "FAILED"}: ${pluginId}`;
         }
 
         function enable(pluginId: string): string {
@@ -1410,8 +1408,7 @@ Item {
             if (!PluginService.availablePlugins[pluginId])
                 return `PLUGIN_NOT_FOUND: ${pluginId}`;
 
-            const success = PluginService.enablePlugin(pluginId);
-            return success ? `PLUGIN_ENABLE_SUCCESS: ${pluginId}` : `PLUGIN_ENABLE_FAILED: ${pluginId}`;
+            return `PLUGIN_ENABLE_${PluginService.enablePlugin(pluginId) ? PluginService.startResult(pluginId) : "FAILED"}: ${pluginId}`;
         }
 
         function disable(pluginId: string): string {

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -15,6 +16,8 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/go-git/go-git/v6"
 	"github.com/go-git/go-git/v6/plumbing"
+	"github.com/go-git/go-git/v6/plumbing/filemode"
+	"github.com/go-git/go-git/v6/plumbing/object"
 	"github.com/spf13/afero"
 )
 
@@ -42,6 +45,13 @@ type GitClient interface {
 	HasUpdates(path string) (hasUpdates bool, localHash string, remoteHash string, err error)
 	CurrentRevision(path string) (string, error)
 	CheckoutRevision(path string, revision string) error
+	// Fetch gets what the remote has now and returns the revision to move to, which is the
+	// current one if there is nothing new. The checkout stays as it is.
+	Fetch(path string) (revision string, err error)
+	// ReadFile reads a file of a revision that need not be checked out.
+	ReadFile(path string, revision string, name string) ([]byte, error)
+	// FastForward moves the checkout to a fetched revision, unless it has local changes.
+	FastForward(path string, revision string) error
 }
 
 type realGitClient struct{}
@@ -187,6 +197,141 @@ func (g *realGitClient) CheckoutRevision(path string, revision string) error {
 		return err
 	}
 	return worktree.Reset(&git.ResetOptions{Commit: hash, Mode: git.HardReset})
+}
+
+func (g *realGitClient) Fetch(path string) (string, error) {
+	repo, err := git.PlainOpen(path)
+	if err != nil {
+		return "", err
+	}
+	head, err := repo.Head()
+	if err != nil {
+		return "", err
+	}
+	remote, err := repo.Remote("origin")
+	if err != nil {
+		return "", err
+	}
+	refs, err := remote.List(&git.ListOptions{ClientOptions: gitssh.ClientOptions()})
+	if err != nil {
+		return "", err
+	}
+	hash := remoteHead(refs)
+	if hash.IsZero() {
+		return "", errors.New("origin remote has no HEAD")
+	}
+
+	err = repo.Fetch(&git.FetchOptions{ClientOptions: gitssh.ClientOptions()})
+	if err != nil && !errors.Is(err, git.NoErrAlreadyUpToDate) {
+		return "", err
+	}
+	theirs, err := repo.CommitObject(hash)
+	if err != nil {
+		return "", err
+	}
+	ours, err := repo.CommitObject(head.Hash())
+	if err != nil {
+		return "", err
+	}
+	if contained, err := theirs.IsAncestor(ours); err != nil || contained {
+		return head.Hash().String(), err
+	}
+	behind, err := ours.IsAncestor(theirs)
+	if err != nil {
+		return "", err
+	}
+	if !behind {
+		return "", git.ErrNonFastForwardUpdate
+	}
+	return hash.String(), nil
+}
+
+func remoteHead(refs []*plumbing.Reference) plumbing.Hash {
+	hashes := make(map[plumbing.ReferenceName]plumbing.Hash, len(refs))
+	var head *plumbing.Reference
+	for _, ref := range refs {
+		if ref.Name() == plumbing.HEAD {
+			head = ref
+		}
+		hashes[ref.Name()] = ref.Hash()
+	}
+	if head != nil && head.Type() == plumbing.SymbolicReference {
+		return hashes[head.Target()]
+	}
+	return hashes[plumbing.HEAD]
+}
+
+func (g *realGitClient) ReadFile(path string, revision string, name string) ([]byte, error) {
+	repo, err := git.PlainOpen(path)
+	if err != nil {
+		return nil, err
+	}
+	commit, err := repo.CommitObject(plumbing.NewHash(revision))
+	if err != nil {
+		return nil, err
+	}
+	tree, err := commit.Tree()
+	if err != nil {
+		return nil, err
+	}
+
+	parts := strings.Split(filepath.ToSlash(filepath.Clean(name)), "/")
+	for i, part := range parts {
+		// Every step has to be what the checkout makes of it: a link would lead to another
+		// file, and of two entries with one name either could end up on disk.
+		var found *object.TreeEntry
+		for j := range tree.Entries {
+			if tree.Entries[j].Name != part {
+				continue
+			}
+			if found != nil {
+				return nil, fmt.Errorf("%s is ambiguous", name)
+			}
+			found = &tree.Entries[j]
+		}
+		if found == nil {
+			return nil, fmt.Errorf("%s: %w", name, fs.ErrNotExist)
+		}
+		if i < len(parts)-1 {
+			if found.Mode != filemode.Dir {
+				return nil, fmt.Errorf("%s is not in a plain directory", name)
+			}
+			if tree, err = object.GetTree(repo.Storer, found.Hash); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		if !found.Mode.IsRegular() && found.Mode != filemode.Executable {
+			return nil, fmt.Errorf("%s is not a plain file", name)
+		}
+		file, err := tree.TreeEntryFile(found)
+		if err != nil {
+			return nil, err
+		}
+		content, err := file.Contents()
+		return []byte(content), err
+	}
+	return nil, fs.ErrNotExist
+}
+
+func (g *realGitClient) FastForward(path string, revision string) error {
+	repo, err := git.PlainOpen(path)
+	if err != nil {
+		return err
+	}
+	head, err := repo.Head()
+	if err != nil {
+		return err
+	}
+	hash := plumbing.NewHash(revision)
+	if head.Hash() == hash {
+		return nil
+	}
+	worktree, err := repo.Worktree()
+	if err != nil {
+		return err
+	}
+	return worktree.Reset(&git.ResetOptions{Commit: hash, Mode: git.MergeReset})
 }
 
 type Registry struct {

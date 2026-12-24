@@ -67,4 +67,4 @@ repos:
         entry: bash -c 'if grep -nE "console\.(log|error|info|warn|debug)" "$@"; then echo "Use the Log service (log.info/warn/error/debug/fatal) instead of console.*" >&2; exit 1; fi' --
         language: system
         files: ^quickshell/.*\.qml$
-        exclude: ^quickshell/(Services/Log\.qml$|dms-plugins/|PLUGINS/|tests/)
+        exclude: ^quickshell/(Services/Log\.qml$|PluginRuntime/Services/Log\.qml$|dms-plugins/|PLUGINS/|tests/)

@@ -2032,6 +2032,9 @@ var LOCAL_SPEC = {
     clipboardClickToPaste: {
         def: false
     },
+    pluginsOutsideShell: {
+        def: false
+    },
     clipboardEnterToPaste: {
         def: false
     },

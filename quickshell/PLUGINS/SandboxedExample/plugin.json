@@ -1,0 +1,56 @@
+{
+    "id": "sandboxedExample",
+    "name": "Sandboxed Example",
+    "description": "A bar widget and a launcher that run confined, with two declared grants",
+    "version": "1.0.0",
+    "author": "Dux Labs",
+    "icon": "shield",
+    "type": "composite",
+    "capabilities": ["dankbar-widget", "launcher"],
+    "components": {
+        "widget": "./Widget.qml",
+        "launcher": "./Launcher.qml"
+    },
+    "trigger": "sx",
+    "settings": [
+        {
+            "key": "label",
+            "type": "string",
+            "text": "Label",
+            "description": "Shown next to the icon in the bar",
+            "def": "up"
+        },
+        {
+            "key": "drawPill",
+            "type": "toggle",
+            "text": "Draw the pill",
+            "description": "Replace the standard pill with one the plugin draws itself",
+            "def": false
+        },
+        {
+            "key": "bars",
+            "type": "number",
+            "text": "Bars",
+            "min": 3,
+            "max": 12,
+            "def": 6,
+            "showWhen": {
+                "key": "drawPill",
+                "equals": true
+            }
+        }
+    ],
+    "grants": [
+        {
+            "kind": "exec",
+            "id": "uptime",
+            "argv": ["uptime", "-p"],
+            "reason": "Show how long the system has been up"
+        },
+        {
+            "kind": "clipboard",
+            "mode": "write",
+            "reason": "Copy the uptime"
+        }
+    ]
+}

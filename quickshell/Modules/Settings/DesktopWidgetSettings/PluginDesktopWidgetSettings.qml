@@ -15,6 +15,8 @@ DesktopWidgetInstanceSettings {
         return path.startsWith("/") ? "file://" + path : path;
     }
 
+    readonly property var runtime: PluginService.pluginRuntimes[widgetType] ?? null
+
     showAppearance: false
     showPlacement: true
 
@@ -52,9 +54,18 @@ DesktopWidgetInstanceSettings {
         }
     }
 
+    // A plugin's settings are its code: one that runs outside of the shell draws them there.
     Loader {
         width: parent.width
-        active: root.settingsPath !== ""
+        active: root.runtime?.sandboxed === true && !!PluginService.availablePlugins[root.widgetType]?.settingsPath && (Window.window?.visible ?? false)
+        visible: active
+        source: active ? Qt.resolvedUrl("../../Plugins/Sandbox/SandboxedSettings.qml") : ""
+        onLoaded: item.pluginId = Qt.binding(() => root.widgetType)
+    }
+
+    Loader {
+        width: parent.width
+        active: root.settingsPath !== "" && root.runtime?.sandboxed === false
         source: root.settingsPath
 
         onLoaded: {
