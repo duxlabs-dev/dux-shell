@@ -118,7 +118,7 @@ Item {
     }
 
     function canStartSecurityKeyUnlock() {
-        return !demoMode && pam && pam.u2f && pam.u2f.available && SettingsData.enableU2f && SettingsData.u2fMode === "or" && !pam.authBusy && !pam.u2f.active && !pam.u2fPending && !unlocking;
+        return !demoMode && pam && pam.u2f && pam.u2f.available && SettingsData.enableU2f && SettingsData.u2fMode === "or" && !(pam.authBusy && pam.authAnswered) && !pam.u2f.active && !pam.u2fPending && !unlocking;
     }
 
     function triggerSecurityKeyUnlock() {
@@ -171,7 +171,8 @@ Item {
 
         // onStateChanged only fires when the conversation ends, too late between prompts
         function onAwaitingUserInputChanged() {
-            if (root.pam.awaitingUserInput)
+            // keep text typed during a primary-stack scan; only clear after an answered prompt
+            if (root.pam.awaitingUserInput && root.pam.authAnswered)
                 passwordField.clear();
         }
     }
@@ -723,7 +724,7 @@ Item {
                     }
                     onAllSelectedChanged: allSelected ? passwordDisplay.selectAll() : passwordDisplay.deselect()
                     onAccepted: {
-                        if (!root.demoMode && !root.unlocking && !root.pam.u2fPending)
+                        if (!root.demoMode && !root.unlocking && !(root.pam.authBusy && root.pam.authAnswered) && !root.pam.u2fPending)
                             root.pam.submitPassword();
                     }
                     Keys.onPressed: event => handleKey(event)
@@ -733,8 +734,6 @@ Item {
                             return;
 
                         root.pam.retryFprintOnActivity();
-                        if (event.key !== Qt.Key_Escape)
-                            root.pam.tryActivityAuth();
 
                         if (root.unlocking) {
                             event.accepted = true;
@@ -764,7 +763,16 @@ Item {
                             return;
                         }
 
-                        if (root.pam.authBusy) {
+                        if ((event.modifiers & Qt.ControlModifier) && !(event.modifiers & (Qt.AltModifier | Qt.MetaModifier))
+                            && root.securityKeyShortcutMatches(event) && root.canStartSecurityKeyUnlock()) {
+                            root.triggerSecurityKeyUnlock();
+                            event.accepted = true;
+                            return;
+                        }
+
+                        root.pam.tryActivityAuth();
+
+                        if (root.pam.authBusy && root.pam.authAnswered) {
                             // typing stays live during a scan; the buffer is answered when the prompt arrives
                             const editing = event.text.length > 0 || (event.modifiers & Qt.ControlModifier)
                                 || event.key === Qt.Key_Return || event.key === Qt.Key_Enter
@@ -779,12 +787,6 @@ Item {
                         }
 
                         if ((event.modifiers & Qt.ControlModifier) && !(event.modifiers & (Qt.AltModifier | Qt.MetaModifier))) {
-                            if (root.securityKeyShortcutMatches(event) && root.canStartSecurityKeyUnlock()) {
-                                root.triggerSecurityKeyUnlock();
-                                event.accepted = true;
-                                return;
-                            }
-
                             switch (event.key) {
                             case Qt.Key_A:
                                 selectAll();
@@ -892,7 +894,7 @@ Item {
                                     return;
                                 const committed = text;
                                 text = "";
-                                if (root.demoMode || root.unlocking || root.pam.authBusy)
+                                if (root.demoMode || root.unlocking || (root.pam.authBusy && root.pam.authAnswered))
                                     return;
                                 passwordField.insertText(committed);
                             }

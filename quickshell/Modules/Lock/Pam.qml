@@ -7,6 +7,7 @@ import Quickshell.Services.Pam
 import qs.Common
 import qs.Services
 import "../../Common/PamStack.js" as PamStack
+import "../../Common/LockActivity.js" as LockActivity
 
 Scope {
     id: root
@@ -94,6 +95,7 @@ Scope {
             root.unlockInProgress = true;
             passwd.abort();
             fprint.stop();
+            face.stop();
             u2f.abort();
             u2fErrorRetry.running = false;
             u2fPendingTimeout.running = false;
@@ -168,7 +170,7 @@ Scope {
             ["common-auth-pc", commonAuthPcPamWatcher.loaded ? commonAuthPcPamWatcher.text() : ""],
             ["login", loginPamWatcher.loaded ? loginPamWatcher.text() : ""],
         ];
-        return ["pam_howdy", "pam_sentinel", "pam_face", "pam_gaze", "libbiopass_pam"].some(moduleName => PamStack.stackHasModule(root.primaryPamText, includedPamStacks, moduleName));
+        return PamStack.faceModuleDetected(root.primaryPamText, includedPamStacks);
     }
     // dedicated face service only runs when the provider is not already in the primary stack (would scan twice)
     readonly property bool faceServiceAvailable: dankshellFaceWatcher.loaded && !root.faceAuthDetected
@@ -549,6 +551,7 @@ Scope {
             switch (res) {
             case PamResult.Success:
                 stop();
+                face.stop();
                 passwd.abort();
                 root.proceedAfterPrimaryAuth();
                 return;
@@ -603,6 +606,7 @@ Scope {
         onCompleted: res => {
             if (res === PamResult.Success) {
                 stop();
+                fprint.stop();
                 passwd.abort();
                 root.proceedAfterPrimaryAuth();
             }
@@ -638,8 +642,10 @@ Scope {
         }
 
         function startForAlternativeAuth(): void {
-            if (!available || !SettingsData.enableU2f || root.u2fSuppressedByPrimaryPam || SettingsData.u2fMode !== "or" || root.unlockInProgress || root.authBusy || active)
+            if (!available || !SettingsData.enableU2f || root.u2fSuppressedByPrimaryPam || SettingsData.u2fMode !== "or" || root.unlockInProgress || (root.authBusy && root.authAnswered) || active)
                 return;
+            if (root.authBusy)
+                passwd.abort();
             abort();
             root.u2fPending = true;
             root.u2fPendingMode = "or";
@@ -736,21 +742,37 @@ Scope {
     // a passive face scan must not start at lock time (#3775): only return activity after stillness arms it
     function tryActivityAuth(): void {
         const now = Date.now();
-        const gap = root.lastActivityAt > 0 ? now - root.lastActivityAt : Timing.lockActivityReturnMs;
+        const lastActivityAt = root.lastActivityAt;
         root.lastActivityAt = now;
-        if (!root.lockSecured || passwd.active || face.active || root.unlockInProgress || (!root.faceAuthDetected && !root.faceServiceAvailable))
-            return;
-        if (now - root.lockSecuredAt < Timing.lockActivityReturnMs || gap < Timing.lockActivityReturnMs)
-            return;
-        if (root.activityAttempts >= Timing.lockActivityMaxAttempts)
+        if (!LockActivity.activityAllowed({
+            now: now,
+            lastActivityAt: lastActivityAt,
+            lockSecured: root.lockSecured,
+            lockSecuredAt: root.lockSecuredAt,
+            activityReturnMs: Timing.lockActivityReturnMs,
+            activityAttempts: root.activityAttempts,
+            maxAttempts: Timing.lockActivityMaxAttempts,
+            passwdActive: passwd.active,
+            awaitingUserInput: root.awaitingUserInput,
+            authAnswered: root.authAnswered,
+            buffer: root.buffer,
+            faceActive: face.active,
+            unlockInProgress: root.unlockInProgress,
+            u2fPending: root.u2fPending,
+            faceAuthDetected: root.faceAuthDetected,
+            faceServiceAvailable: root.faceServiceAvailable
+        }))
             return;
         root.activityAttempts++;
         if (root.faceServiceAvailable) {
             face.startAttempt();
             return;
         }
+        if (passwd.active)
+            passwd.abort();
         root.responseSubmitted = false;
         root.awaitingUserInput = false;
+        root.authAnswered = false;
         passwd.start();
     }
 

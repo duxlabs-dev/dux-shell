@@ -48,6 +48,26 @@ test("stackHasModule reaches included stacks only through live include lines", (
     assert.equal(pam.stackHasModule(fedora, [], "pam_fprintd"), true, "module in the primary stack itself");
 });
 
+test("stackHasModule follows includes transitively and avoids cycles", () => {
+    const login = "auth substack system-local-login\n";
+    const systemLocal = "auth include system-login\n";
+    const systemLogin = "auth substack system-auth\n";
+    const systemAuth = "auth sufficient /usr/lib/security/pam_howdy.so\n";
+    const included = [["system-local-login", systemLocal], ["system-login", systemLogin], ["system-auth", systemAuth]];
+    assert.equal(pam.stackHasModule(login, included, "pam_howdy"), true, "login -> system-local-login -> system-login -> system-auth");
+    assert.equal(pam.faceModuleDetected(login, included), true, "face module found across the Arch include chain");
+    const cycleA = "auth include b\n";
+    const cycleB = "auth include a\n";
+    assert.equal(pam.stackHasModule(cycleA, [["a", cycleA], ["b", cycleB]], "pam_howdy"), false, "cyclic includes terminate");
+    assert.equal(pam.stackHasModule(login, [["login", systemAuth], ["system-local-login", ""]], "pam_howdy"), false, "include target matches whole filename only");
+});
+
+test("faceModuleDetected recognizes every supported face module", () => {
+    for (const module of ["pam_howdy.so", "pam_sentinel.so", "pam_face.so", "pam_gaze.so", "libbiopass_pam.so"])
+        assert.equal(pam.faceModuleDetected(`auth sufficient ${module}`, []), true, module);
+    assert.equal(pam.faceModuleDetected("auth required pam_unix.so", []), false, "password-only stack");
+});
+
 test("usesLockoutPolicy and pamDenyValue read faillock and tally lines", () => {
     assert.equal(pam.usesLockoutPolicy(arch), true, "Arch stack with pam_faillock");
     assert.equal(pam.usesLockoutPolicy(tallyNoDeny), true, "pam_tally2 line");
