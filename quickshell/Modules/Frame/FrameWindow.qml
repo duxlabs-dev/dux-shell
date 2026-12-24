@@ -156,6 +156,21 @@ PanelWindow {
             height: _active ? Math.round(connectorBlur.connectorRadius * 2) : 0
         }
     }
+    component EdgeBlurCap: Region {
+        required property var anchor
+        required property string side
+        required property real thickness
+        property bool active: true
+
+        readonly property bool _active: active && thickness > 0 && anchor.width > 0 && anchor.height > 0
+        readonly property int _capWidth: (side === "left" || side === "right") ? Math.round(Math.min(thickness, anchor.width)) : anchor.width
+        readonly property int _capHeight: (side === "top" || side === "bottom") ? Math.round(Math.min(thickness, anchor.height)) : anchor.height
+
+        x: !_active ? 0 : (side === "right" ? anchor.x + anchor.width - _capWidth : anchor.x)
+        y: !_active ? 0 : (side === "bottom" ? anchor.y + anchor.height - _capHeight : anchor.y)
+        width: _active ? _capWidth : 0
+        height: _active ? _capHeight : 0
+    }
     component DockBlurRegion: Region {
         id: dockBlur
         required property var dockSurface
@@ -180,18 +195,11 @@ PanelWindow {
             width: _active ? _blur.width : 0
             height: _active ? _blur.height : 0
         }
-        Region {
-            id: _dockBodyBlurCap
-
-            readonly property string _side: dockBlur.descriptor.barSide
-            readonly property bool _active: _dockBodyBlurAnchor._active && _dockBodyBlurAnchor.width > 0 && _dockBodyBlurAnchor.height > 0
-            readonly property int _capWidth: (_side === "left" || _side === "right") ? Math.round(Math.min(dockBlur.connectorRadius, _dockBodyBlurAnchor.width)) : _dockBodyBlurAnchor.width
-            readonly property int _capHeight: (_side === "top" || _side === "bottom") ? Math.round(Math.min(dockBlur.connectorRadius, _dockBodyBlurAnchor.height)) : _dockBodyBlurAnchor.height
-
-            x: !_active ? 0 : (_side === "right" ? _dockBodyBlurAnchor.x + _dockBodyBlurAnchor.width - _capWidth : _dockBodyBlurAnchor.x)
-            y: !_active ? 0 : (_side === "bottom" ? _dockBodyBlurAnchor.y + _dockBodyBlurAnchor.height - _capHeight : _dockBodyBlurAnchor.y)
-            width: _active ? _capWidth : 0
-            height: _active ? _capHeight : 0
+        EdgeBlurCap {
+            anchor: _dockBodyBlurAnchor
+            side: dockBlur.descriptor.barSide
+            thickness: dockBlur.connectorRadius
+            active: _dockBodyBlurAnchor._active
         }
         ConnectorBlurRegion {
             barSide: dockBlur.descriptor.barSide
@@ -258,6 +266,29 @@ PanelWindow {
         win._surfaceRevision;
         return ConnectedModeState.surfaceDescriptor(win._screenName, "slideout");
     }
+    function _slideoutEdgeFused(side, body, edge) {
+        if (side !== "left" && side !== "right")
+            return true;
+        const eps = 1;
+        if (edge === "top" && body.y <= win.cutoutTopInset + eps)
+            return true;
+        if (edge === "bottom" && body.y + body.height >= win.height - win.cutoutBottomInset - eps)
+            return true;
+        const edgeY = edge === "top" ? body.y : body.y + body.height;
+        const innerX = side === "right" ? body.x : body.x + body.width;
+        for (const d of win._dockSurfaces) {
+            if (!d.descriptor.visible || d.body.width <= 0 || d.body.height <= 0 || d.descriptor.barSide !== edge)
+                continue;
+            const db = d.body;
+            const dockY = edge === "top" ? db.y + db.height : db.y;
+            const inset = Math.max(0, d.radius - eps);
+            const touches = edge === "top" ? edgeY <= dockY + eps : edgeY >= dockY - eps;
+            if (touches && innerX >= db.x + inset && innerX <= db.x + db.width - inset)
+                return true;
+        }
+        return false;
+    }
+
     readonly property var _slideoutSurface: {
         const descriptor = win._slideoutDescriptor;
         if (!win._connectedActive || !descriptor.visible)
@@ -274,6 +305,8 @@ PanelWindow {
         return {
             descriptor: descriptor,
             body: body,
+            startFused: win._slideoutEdgeFused(descriptor.barSide, body, "top"),
+            endFused: win._slideoutEdgeFused(descriptor.barSide, body, "bottom"),
             radii: SurfaceGeometry.connectorRadii(descriptor, body, win._ccr, win._surfaceRadius, win._dpr, true)
         };
     }
@@ -391,7 +424,9 @@ PanelWindow {
         const omitE = s.radii.farEndCr > 0;
         const bodyR = s.radii.surfaceRadius;
         const nearS = omitS || s.detached ? bodyR : 0, nearE = omitE || s.detached ? bodyR : 0;
-        const farS = omitS ? 0 : bodyR, farE = omitE ? 0 : bodyR;
+        const farStartFused = s.farStartFused !== false;
+        const farEndFused = s.farEndFused !== false;
+        const farS = omitS && farStartFused ? 0 : bodyR, farE = omitE && farEndFused ? 0 : bodyR;
         // A detached corner away from the popout edge stays round; a fillet would bridge a gap the blur leaves out.
         const kS = s.detached && !s.startFused ? 0 : omitS ? fc : sc;
         const kE = s.detached && !s.endFused ? 0 : omitE ? fc : ec;
@@ -573,6 +608,8 @@ PanelWindow {
         return win._sdfSlot({
             "side": slideout.descriptor.barSide,
             "body": slideout.body,
+            "farStartFused": slideout.startFused,
+            "farEndFused": slideout.endFused,
             "radii": {
                 "farCr": slideout.radii.far,
                 "startCr": slideout.radii.start,
@@ -895,27 +932,47 @@ PanelWindow {
             id: _slideoutBodyBlurAnchor
 
             readonly property bool _active: win._blurSurfacesActive && win._slideoutSurface !== null
+            readonly property bool _hasFreeFarCorner: _active && (!win._slideoutSurface.startFused || !win._slideoutSurface.endFused)
 
             readonly property var _blur: win._seamPaddedBlurRect(win._slideoutSurface?.body ?? win._emptyRect)
 
+            radius: _hasFreeFarCorner ? win._surfaceRadius : 0
             x: _active ? _blur.x : 0
             y: _active ? _blur.y : 0
             width: _active ? _blur.width : 0
             height: _active ? _blur.height : 0
+        }
+        EdgeBlurCap {
+            anchor: _slideoutBodyBlurAnchor
+            side: win._slideoutDescriptor.barSide
+            thickness: win._surfaceRadius
+            active: _slideoutBodyBlurAnchor._hasFreeFarCorner
+        }
+        EdgeBlurCap {
+            anchor: _slideoutBodyBlurAnchor
+            side: "top"
+            thickness: win._surfaceRadius
+            active: _slideoutBodyBlurAnchor._hasFreeFarCorner && win._slideoutSurface.startFused
+        }
+        EdgeBlurCap {
+            anchor: _slideoutBodyBlurAnchor
+            side: "bottom"
+            thickness: win._surfaceRadius
+            active: _slideoutBodyBlurAnchor._hasFreeFarCorner && win._slideoutSurface.endFused
         }
         ConnectorBlurRegion {
             barSide: win._slideoutDescriptor.barSide
             body: win._slideoutSurface?.body ?? win._emptyRect
             placement: "left"
             far: true
-            connectorRadius: _slideoutBodyBlurAnchor._active ? Math.min(win._slideoutSurface.radii.farStart, win._slideoutSurface.body.width) : 0
+            connectorRadius: _slideoutBodyBlurAnchor._active && win._slideoutSurface.startFused ? Math.min(win._slideoutSurface.radii.farStart, win._slideoutSurface.body.width) : 0
         }
         ConnectorBlurRegion {
             barSide: win._slideoutDescriptor.barSide
             body: win._slideoutSurface?.body ?? win._emptyRect
             placement: "right"
             far: true
-            connectorRadius: _slideoutBodyBlurAnchor._active ? Math.min(win._slideoutSurface.radii.farEnd, win._slideoutSurface.body.width) : 0
+            connectorRadius: _slideoutBodyBlurAnchor._active && win._slideoutSurface.endFused ? Math.min(win._slideoutSurface.radii.farEnd, win._slideoutSurface.body.width) : 0
         }
 
         Region {
@@ -931,19 +988,11 @@ PanelWindow {
             width: _active ? _blur.width : 0
             height: _active ? _blur.height : 0
         }
-        Region {
-            id: _modalBodyBlurCap
-
-            readonly property string _side: win._modalDescriptor.barSide
-            readonly property real _capThickness: win._modalBlurCapThickness()
-            readonly property bool _active: _modalBodyBlurAnchor._active && _capThickness > 0 && _modalBodyBlurAnchor.width > 0 && _modalBodyBlurAnchor.height > 0
-            readonly property int _capWidth: (_side === "left" || _side === "right") ? Math.round(Math.min(_capThickness, _modalBodyBlurAnchor.width)) : _modalBodyBlurAnchor.width
-            readonly property int _capHeight: (_side === "top" || _side === "bottom") ? Math.round(Math.min(_capThickness, _modalBodyBlurAnchor.height)) : _modalBodyBlurAnchor.height
-
-            x: !_active ? 0 : (_side === "right" ? _modalBodyBlurAnchor.x + _modalBodyBlurAnchor.width - _capWidth : _modalBodyBlurAnchor.x)
-            y: !_active ? 0 : (_side === "bottom" ? _modalBodyBlurAnchor.y + _modalBodyBlurAnchor.height - _capHeight : _modalBodyBlurAnchor.y)
-            width: _active ? _capWidth : 0
-            height: _active ? _capHeight : 0
+        EdgeBlurCap {
+            anchor: _modalBodyBlurAnchor
+            side: win._modalDescriptor.barSide
+            thickness: win._modalBlurCapThickness()
+            active: _modalBodyBlurAnchor._active
         }
         ConnectorBlurRegion {
             barSide: win._modalDescriptor.barSide
