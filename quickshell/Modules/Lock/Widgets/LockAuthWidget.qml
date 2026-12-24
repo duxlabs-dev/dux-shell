@@ -773,17 +773,9 @@ Item {
                         root.pam.tryActivityAuth();
 
                         if (root.pam.authBusy && root.pam.authAnswered) {
-                            // typing stays live during a scan; the buffer is answered when the prompt arrives
-                            const editing = event.text.length > 0 || (event.modifiers & Qt.ControlModifier)
-                                || event.key === Qt.Key_Return || event.key === Qt.Key_Enter
-                                || event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete
-                                || event.key === Qt.Key_Left || event.key === Qt.Key_Right
-                                || event.key === Qt.Key_Home || event.key === Qt.Key_End;
-                            if (!editing) {
-                                root.log.debug("PAM is active, ignoring input");
-                                event.accepted = true;
-                                return;
-                            }
+                            root.log.debug("PAM is verifying, ignoring input");
+                            event.accepted = true;
+                            return;
                         }
 
                         if ((event.modifiers & Qt.ControlModifier) && !(event.modifiers & (Qt.AltModifier | Qt.MetaModifier))) {

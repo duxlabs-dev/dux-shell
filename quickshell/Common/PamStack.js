@@ -31,14 +31,23 @@ function moduleEnabled(text, moduleName) {
     return liveLines(text).some(line => line.includes(moduleName));
 }
 
-function includeTarget(line) {
+function directiveType(line) {
+    const fields = (line || "").split(/\s+/);
+    const first = fields[0] || "";
+    return first.startsWith("-") ? first.slice(1) : first;
+}
+
+function includeTarget(line, filterType) {
     if (!line)
         return "";
     const fields = line.split(/\s+/);
     if (fields[0] === "@include")
         return fields[1] || "";
-    if (fields.length >= 3 && (fields[1] === "include" || fields[1] === "substack" || fields[1] === "@include"))
+    if (fields.length >= 3 && (fields[1] === "include" || fields[1] === "substack" || fields[1] === "@include")) {
+        if (filterType && directiveType(line) !== filterType)
+            return "";
         return fields[2] || "";
+    }
     return "";
 }
 
@@ -53,7 +62,13 @@ function includesFile(text, filename) {
 
 const FACE_MODULES = ["pam_howdy", "pam_sentinel", "pam_face", "pam_gaze", "libbiopass_pam"];
 
-// follows includes transitively with a visited set, like resolveService in core/internal/pam
+function authModuleEnabled(text, moduleName) {
+    if (!moduleName)
+        return false;
+    return liveLines(text).some(line => directiveType(line) === "auth" && line.includes(moduleName));
+}
+
+// follows auth includes transitively with a visited set, like resolveService in core/internal/pam
 function stackHasModule(primaryText, includedStacks, moduleName) {
     if (!moduleName)
         return false;
@@ -66,10 +81,10 @@ function stackHasModule(primaryText, includedStacks, moduleName) {
     function scan(text) {
         if (!text)
             return false;
-        if (moduleEnabled(text, moduleName))
+        if (authModuleEnabled(text, moduleName))
             return true;
         return liveLines(text).some(line => {
-            const target = includeTarget(line);
+            const target = includeTarget(line, "auth");
             if (!target)
                 return false;
             for (const [filename, includedText] of texts) {

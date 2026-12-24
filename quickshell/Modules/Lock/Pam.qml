@@ -134,19 +134,7 @@ Scope {
     readonly property bool u2fSuppressedByPrimaryPam: !AdminPolicy.disableCustomLockPam && (SettingsData.lockPamExternallyManaged || (customPamActive && SettingsData.lockPamInlineU2f))
     readonly property bool customU2fPamActive: SettingsData.lockU2fPamPath !== "" && customU2fPamWatcher.loaded
     // mirrors the passwd context config resolution further down
-    readonly property string primaryPamDir: {
-        if (AdminPolicy.disableCustomLockPam || SettingsData.lockPamExternallyManaged)
-            return "/etc/pam.d";
-        if (root.customPamActive) {
-            const idx = SettingsData.lockPamPath.lastIndexOf("/");
-            return idx > 0 ? SettingsData.lockPamPath.slice(0, idx) : "/";
-        }
-        if (dankshellConfigWatcher.loaded)
-            return "/etc/pam.d";
-        if (userPamWatcher.loaded)
-            return root.userPamDir;
-        return Quickshell.shellDir + "/assets/pam";
-    }
+    readonly property string primaryPamDir: passwd.configDirectory
     readonly property string primaryPamText: {
         if (AdminPolicy.disableCustomLockPam)
             return dankshellConfigWatcher.loaded ? dankshellConfigWatcher.text() : (loginPamWatcher.loaded ? loginPamWatcher.text() : "");

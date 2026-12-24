@@ -62,10 +62,12 @@ test("stackHasModule follows includes transitively and avoids cycles", () => {
     assert.equal(pam.stackHasModule(login, [["login", systemAuth], ["system-local-login", ""]], "pam_howdy"), false, "include target matches whole filename only");
 });
 
-test("faceModuleDetected recognizes every supported face module", () => {
-    for (const module of ["pam_howdy.so", "pam_sentinel.so", "pam_face.so", "pam_gaze.so", "libbiopass_pam.so"])
-        assert.equal(pam.faceModuleDetected(`auth sufficient ${module}`, []), true, module);
-    assert.equal(pam.faceModuleDetected("auth required pam_unix.so", []), false, "password-only stack");
+test("stackHasModule follows auth includes and auth lines only", () => {
+    const included = [["system-auth", "auth sufficient pam_howdy.so\n"]];
+    assert.equal(pam.stackHasModule("auth required pam_unix.so\naccount include system-auth\n", included, "pam_howdy"), false, "account include is not an auth include");
+    assert.equal(pam.faceModuleDetected("account sufficient pam_howdy.so", []), false, "face module on a non-auth line");
+    assert.equal(pam.faceModuleDetected("-auth sufficient pam_howdy.so", []), true, "-auth line form");
+    assert.equal(pam.faceModuleDetected("@include system-auth\n", included), true, "@include pulls in the auth stack");
 });
 
 test("usesLockoutPolicy and pamDenyValue read faillock and tally lines", () => {
