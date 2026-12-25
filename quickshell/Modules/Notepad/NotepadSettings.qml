@@ -172,6 +172,15 @@ Item {
                         }
                     }
 
+                    SettingsToggleRow {
+                        visible: SettingsData.notepadDefaultMode !== "popout"
+                        text: I18n.tr("Use overlay layer")
+                        checked: SettingsData.notepadUseOverlayLayer
+                        onToggled: checked => {
+                            SettingsData.notepadUseOverlayLayer = checked;
+                        }
+                    }
+
                     SettingsToggleSliderRow {
                         text: I18n.tr("Surface opacity")
                         description: I18n.tr("Override global window opacity")

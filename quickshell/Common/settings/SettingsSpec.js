@@ -1315,6 +1315,9 @@ var LOCAL_SPEC = {
     notepadSlideoutSide: {
         def: "right"
     },
+    notepadUseOverlayLayer: {
+        def: false
+    },
     notepadDefaultMode: {
         def: "slideout"
     },
