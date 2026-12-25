@@ -368,12 +368,19 @@ Item {
     }
 
     function handleExpandedKey(event) {
+        const item = controller?.selectedItem;
+        // No search starts with a space, so in the empty field Space opens or closes the selected card
+        const space = event.key === Qt.Key_Space && event.modifiers === Qt.NoModifier && controller?.searchQuery === "" && !controller.activeFolderId && focusReturnTarget?.inputFocused && Live.isLive(item?.section);
+        const toggles = space && !!item.data?.expandable;
         try {
-            return controller?.selectedItem?.id === controller?.expandedItemId && typeof mainListView.currentItem?.stripCard?.item?.handleKey === "function" && mainListView.currentItem.stripCard.item.handleKey(event) === true;
+            if ((item?.id === controller?.expandedItemId && !(toggles && event.isAutoRepeat) || space && !toggles) && typeof mainListView.currentItem?.stripCard?.item?.handleKey === "function" && mainListView.currentItem.stripCard.item.handleKey(event) === true)
+                return true;
         } catch (e) {
             controller.log.warn("Launcher section card handleKey failed:", e);
-            return false;
         }
+        if (toggles && !event.isAutoRepeat)
+            controller.executeItem(item);
+        return toggles;
     }
 
     function _rebuildVisualModel() {
