@@ -266,13 +266,31 @@ PanelWindow {
         win._surfaceRevision;
         return ConnectedModeState.surfaceDescriptor(win._screenName, "slideout");
     }
+    readonly property var _oppositeEdges: ({
+            top: "bottom",
+            bottom: "top",
+            left: "right",
+            right: "left"
+        })
+
+    function _bodyTouchesCutoutEdge(body, edge, eps) {
+        const tol = eps ?? 1;
+        if (edge === "top")
+            return body.y <= win.cutoutTopInset + tol;
+        if (edge === "bottom")
+            return body.y + body.height >= win.height - win.cutoutBottomInset - tol;
+        if (edge === "left")
+            return body.x <= win.cutoutLeftInset + tol;
+        if (edge === "right")
+            return body.x + body.width >= win.width - win.cutoutRightInset - tol;
+        return false;
+    }
+
     function _slideoutEdgeFused(side, body, edge) {
         if (side !== "left" && side !== "right")
             return true;
         const eps = 1;
-        if (edge === "top" && body.y <= win.cutoutTopInset + eps)
-            return true;
-        if (edge === "bottom" && body.y + body.height >= win.height - win.cutoutBottomInset - eps)
+        if (win._bodyTouchesCutoutEdge(body, edge, eps))
             return true;
         const edgeY = edge === "top" ? body.y : body.y + body.height;
         const innerX = side === "right" ? body.x : body.x + body.width;
@@ -426,7 +444,8 @@ PanelWindow {
         const nearS = omitS || s.detached ? bodyR : 0, nearE = omitE || s.detached ? bodyR : 0;
         const farStartFused = s.farStartFused !== false;
         const farEndFused = s.farEndFused !== false;
-        const farS = omitS && farStartFused ? 0 : bodyR, farE = omitE && farEndFused ? 0 : bodyR;
+        const farFused = !s.detached && win._bodyTouchesCutoutEdge(b, win._oppositeEdges[s.side] ?? "");
+        const farS = (omitS && farStartFused) || farFused ? 0 : bodyR, farE = (omitE && farEndFused) || farFused ? 0 : bodyR;
         // A detached corner away from the popout edge stays round; a fillet would bridge a gap the blur leaves out.
         const kS = s.detached && !s.startFused ? 0 : omitS ? fc : sc;
         const kE = s.detached && !s.endFused ? 0 : omitE ? fc : ec;
