@@ -31,18 +31,31 @@ PanelWindow {
     readonly property bool slideFromLeft: slideEdge === "left"
     // Opt-in: the frame has a single slideout slot per screen.
     property bool frameSurfaceEnabled: false
-    readonly property var _activeOtherFullscreenToplevel: (!CompositorService.isHyprland && !CompositorService.isNiri) ? CompositorService.activeFullscreenToplevelOnScreen(modelData) : null
-    property var _latchedFullscreenToplevel: null
+    readonly property Toplevel _activeOtherFullscreenToplevel: (!CompositorService.isHyprland && !CompositorService.isNiri) ? CompositorService.activeFullscreenToplevelOnScreen(modelData) : null
+    readonly property Toplevel _activeToplevelOnScreen: {
+        const active = ToplevelManager.activeToplevel;
+        const screenName = modelData?.name ?? "";
+        if (!active || !screenName || CompositorService.isHyprland || CompositorService.isNiri)
+            return null;
+        return active.screens?.some(s => s.name === screenName) ? active : null;
+    }
+    property Toplevel _latchedFullscreenToplevel: null
     on_ActiveOtherFullscreenToplevelChanged: {
         if (mappedVisible && _activeOtherFullscreenToplevel)
             _latchedFullscreenToplevel = _activeOtherFullscreenToplevel;
+    }
+    on_ActiveToplevelOnScreenChanged: {
+        if (_activeToplevelOnScreen && _activeToplevelOnScreen !== _latchedFullscreenToplevel)
+            _latchedFullscreenToplevel = null;
     }
     readonly property bool _fullscreenCoversTop: {
         if (CompositorService.isHyprland)
             return CompositorService.fullscreenCoversTopLayer(modelData);
         if (CompositorService.isNiri)
             return CompositorService.visibleNiriFullscreenToplevelOnScreen(modelData);
-        return Boolean(_latchedFullscreenToplevel?.fullscreen) || Boolean(_activeOtherFullscreenToplevel);
+        const screenName = modelData?.name ?? "";
+        const latchedValid = Boolean(_latchedFullscreenToplevel?.fullscreen) && Boolean(_latchedFullscreenToplevel?.screens?.some(s => s.name === screenName));
+        return latchedValid || Boolean(_activeOtherFullscreenToplevel);
     }
     readonly property bool inFrameMode: frameSurfaceEnabled && CompositorService.usesConnectedFrameChromeForScreen(modelData)
     readonly property bool frameOwnsConnectedChrome: inFrameMode && mappedVisible && !_fullscreenCoversTop
