@@ -1966,11 +1966,11 @@ Singleton {
             if (_starts[pluginId] !== start)
                 return;
             // Where no worker can start, the plugin's code was not looked at: what it had
-            // before is recorded once one can. Being inside the shell is never kept.
+            // before is recorded once one can.
             if (runtime.reason !== "unavailable") {
                 const earlier = _keepsEarlierAccess();
                 if (grantedPermissions(pluginId) === null)
-                    root._recordAccess(pluginId, earlier && !start.asking && root._inUse(pluginId) ? runtime.wanted.filter(name => name !== "in_shell") : []);
+                    root._recordAccess(pluginId, earlier && !start.asking && root._inUse(pluginId) ? runtime.wanted : []);
             }
             const pending = pendingPermissions(pluginId);
             if (!start.asking) {

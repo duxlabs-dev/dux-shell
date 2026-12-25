@@ -14,7 +14,7 @@ A plugin wants the permissions its manifest declares in `permissions`, and the o
 - A running plugin that does something it is not allowed is not refused outright: what it does waits, and the shell asks you. See [Asking](#asking).
 - A plugin has what it wants only as far as you allowed it. If an update makes it want more, it keeps running on what it had, a notice says so, and the plugin's page in Settings has a switch for each permission.
 - A plugin that only runs inside the shell, or whose manifest lists its own [grants](#confined-plugins), does not run until you allowed that.
-- Plugins that were enabled, or had a widget placed, before the shell kept this record keep the permissions they had. Running inside the shell is not among them: that is asked for.
+- Plugins that were enabled, or had a widget placed, before the shell kept this record are allowed what they want without being asked, also to run inside the shell if they need that. Where workers cannot be started, that waits until they can.
 - What you allowed is kept for the plugin in the directory it is in, until you uninstall it. A plugin somewhere else that uses the same id has none of it, and an update cannot change a plugin's id to one the shell keeps something for.
 
 | permission | what the shell lets the plugin do |
@@ -86,7 +86,7 @@ A fault in one plugin stops the worker it is in. The shell starts it again, a fe
 
 ## Which plugins run in a worker
 
-When a plugin loads, the shell reads what its code mentions, without running it. The plugin runs in a worker unless one of these holds. Then it can only run inside the shell, and does not run at all until you allow that, when you enable it or on its page in Settings:
+When a plugin loads, the shell reads what its code mentions, without running it. The plugin runs in a worker unless one of these holds. Then it can only run inside the shell, and does not run at all until that is allowed, when you enable it or on its page in Settings:
 
 - It uses something of the shell that a worker does not have. A worker has stand-ins for the parts of the shell that plugins use most, not for all of them. The plugin's page in Settings names what it was.
 - Workers cannot be started on this system: `bwrap` (Bubblewrap) is missing, unprivileged user namespaces are off, or the installed dux-qt-runtime has no worker support. This is true of every plugin then, and the shell says so once, and in Settings under Plugins, Manage Registries.

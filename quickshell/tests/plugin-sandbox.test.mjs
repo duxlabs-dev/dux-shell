@@ -984,8 +984,7 @@ test("running inside the shell needs a permission", () => {
     const sources = { "Widget.qml": "import Quickshell.Hyprland\nItem {\n}\n" };
     assert.equal(load({ sources, granted: ["in_shell"] }).context.hasFullAccess("p"), true);
 
-    // One in use from before plugins were sandboxed is asked about too.
-    const later = load({ sources });
+    const later = load({ sources, earlier: false });
     assert.deepEqual([later.runtime.wanted, later.settings.grantedPermissions, later.calls.toasts.length], [["in_shell"], [], 1]);
     assert.equal(later.result, false);
     assert.deepEqual(later.calls.components, []);
@@ -1116,8 +1115,7 @@ test("unreachable files do not block sandboxing", () => {
 
 test("inside the shell only plugins the user allowed there run", () => {
     for (const [options, reason] of [[{ unavailable: "bubblewrap (bwrap) is not installed" }, "unavailable"], [{ runInShell: true }, "setting"], [{ sources: {} }, "scan"]]) {
-        // One that was in use before plugins were sandboxed too.
-        const refused = load(options);
+        const refused = load(Object.assign({ earlier: false }, options));
         assert.deepEqual([refused.result, refused.runtime.sandboxed, refused.runtime.reason], [false, false, reason]);
         assert.deepEqual([refused.calls.started, refused.calls.components], [[], []]);
 
@@ -1127,6 +1125,15 @@ test("inside the shell only plugins the user allowed there run", () => {
     }
     // Allowed or not, it runs outside of the shell where it can.
     assert.equal(load({ granted: ["in_shell"] }).runtime.sandboxed, true);
+});
+
+test("a plugin that was in use before keeps running inside the shell if it has to", () => {
+    const sources = { "Widget.qml": "import Quickshell.Hyprland\nItem {\n}\n" };
+    const kept = load({ sources });
+    assert.equal(kept.result, true);
+    assert.deepEqual([kept.settings.grantedPermissions, kept.calls.asked, kept.calls.toasts], [["in_shell"], [], []]);
+    // Installed but not used until now: enabling it asks.
+    assert.deepEqual(load({ sources, inUse: false }, {}, true).calls.asked, [["in_shell"]]);
 });
 
 test("without workers, what a plugin had is not decided yet", () => {
