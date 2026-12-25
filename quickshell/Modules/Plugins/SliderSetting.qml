@@ -23,10 +23,13 @@ Column {
     width: parent.width
     spacing: Theme.spacingS
 
+    property bool isInitialized: false
+
     function loadValue() {
         const settings = QmlUtils.findSettings(root.parent);
         if (settings && settings.pluginService) {
             value = settings.loadValue(settingKey, defaultValue);
+            isInitialized = true;
         }
     }
 
@@ -35,6 +38,8 @@ Column {
     }
 
     onValueChanged: {
+        if (!isInitialized)
+            return;
         const settings = QmlUtils.findSettings(root.parent);
         if (settings) {
             settings.saveValue(settingKey, value);
