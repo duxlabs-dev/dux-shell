@@ -47,7 +47,7 @@ BasePill {
 
     function prepareNotepadInstance(instance) {
         if (instance)
-            instance.triggerUsesOverlayLayer = root.barUsesOverlayLayer;
+            instance.triggerUsesOverlayLayer = (root.barConfig?.useOverlayLayer ?? false);
         return instance;
     }
 
