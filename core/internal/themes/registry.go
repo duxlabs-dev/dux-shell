@@ -147,6 +147,26 @@ type Theme struct {
 	WCAG        *ThemeWCAG     `json:"wcag,omitempty"`
 	PreviewPath string         `json:"-"`
 	SourceDir   string         `json:"sourceDir,omitempty"`
+
+	source []byte
+}
+
+// Installs keep the registry's own JSON, so keys this struct does not know survive.
+func (t Theme) installJSON() ([]byte, error) {
+	if t.source == nil {
+		return json.MarshalIndent(t, "", "  ")
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(t.source, &doc); err != nil {
+		return nil, err
+	}
+	doc["id"] = t.ID
+	doc["sourceDir"] = t.SourceDir
+	delete(doc, "wcag")
+	if t.WCAG != nil {
+		doc["wcag"] = t.WCAG
+	}
+	return json.MarshalIndent(doc, "", "  ")
 }
 
 type GitClient interface {
@@ -294,6 +314,7 @@ func (r *Registry) loadThemesFrom(dir string) ([]Theme, error) {
 			theme.ID = entry.Name()
 		}
 		theme.SourceDir = entry.Name()
+		theme.source = data
 		theme.WCAG = loadThemeWCAG(r.fs, themeDir)
 
 		previewPath := filepath.Join(themeDir, "preview.svg")
