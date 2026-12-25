@@ -1145,6 +1145,10 @@ Item {
                             }
                             Accessible.role: Accessible.ListItem
                             Accessible.name: cardItem?.name ?? ""
+                            // Cards coming and going around the open card move it without resizing it
+                            readonly property rect span: Qt.rect(x, 0, strip.width, strip.contentWidth)
+                            onSpanChanged: if (selected && !strip.moving)
+                                widthChanged()
                             // ApplyRange does not follow a current card widening; kept clear of the fades after the strip relayouts
                             onWidthChanged: if (expanded)
                                 Qt.callLater(() => {
