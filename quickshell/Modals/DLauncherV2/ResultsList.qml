@@ -1091,8 +1091,14 @@ Item {
                             readonly property bool selected: strip.currentIndex === index
                             readonly property bool expanded: index >= 0 && strip.expandedIndex === index
                             readonly property alias item: cardLoader.item
+                            property real cardHeight: cardLoader.item?.implicitHeight ?? 0
+                            // A growing card is clipped to the animated row; a shrinking one has to animate with it
+                            Behavior on cardHeight {
+                                enabled: targetValue < card.cardHeight && !Theme.reduceMotion
+                                DCommon.DAnim {}
+                            }
                             // A card shorter than the row keeps its own surface height, top-aligned
-                            readonly property real surfaceHeight: Math.min(height, Math.max(LauncherMetrics.rowHeight + LauncherMetrics.rowGap, (cardLoader.item?.implicitHeight ?? 0) + LauncherMetrics.tileGap)) - LauncherMetrics.tileGap
+                            readonly property real surfaceHeight: Math.min(height, Math.max(LauncherMetrics.rowHeight + LauncherMetrics.rowGap, cardHeight + LauncherMetrics.tileGap)) - LauncherMetrics.tileGap
                             // Where the card shows once masked against the keylines, in strip coordinates
                             readonly property real maskX: strip.keyline(x - strip.contentX)
                             readonly property real maskWidth: strip.keyline(x - strip.contentX + width) - maskX
