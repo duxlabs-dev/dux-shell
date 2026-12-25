@@ -45,3 +45,9 @@ func TestMatugenQueueOptionsIconTiles(t *testing.T) {
 	assert.True(t, opts.IconShadow)
 	assert.Equal(t, 80, opts.IconFinishStrength)
 }
+
+func TestMatugenQueueOptionsTerminalColors(t *testing.T) {
+	colors := `{"dark":["#090618"]}`
+	opts := matugenQueueOptions(ipc.Request{Params: map[string]any{"terminalColors": colors}})
+	assert.Equal(t, colors, opts.TerminalColors)
+}
