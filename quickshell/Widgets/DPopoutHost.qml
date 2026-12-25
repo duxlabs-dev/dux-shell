@@ -1113,7 +1113,9 @@ Item {
         const extent = PopoutService.slideoutClearance(screen, edge);
         if (extent <= 0)
             return 0;
-        const clearance = extent + Theme.popupDistance;
+        // Sit flush against the slideout for horizontal bars in connected frame mode so both surfaces fuse cleanly without a gap.
+        const horizontalBar = effectiveBarPosition === SettingsData.Position.Top || effectiveBarPosition === SettingsData.Position.Bottom;
+        const clearance = extent + (root.usesConnectedSurfaceChrome && horizontalBar ? 0 : Theme.popupDistance);
         if (clearance + width + oppositeGap > screenWidth)
             return 0;
         return clearance;

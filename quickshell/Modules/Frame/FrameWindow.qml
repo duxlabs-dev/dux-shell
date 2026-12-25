@@ -576,7 +576,28 @@ PanelWindow {
         const clamped = win._clampedPopoutBody;
         if (!clamped)
             return { start: false, end: false, startRadius: 0, endRadius: 0 };
-        return win._oppositeEdgeCornerFusion(win._popoutDescriptor.barSide, clamped);
+        const side = win._popoutDescriptor.barSide;
+        const base = win._oppositeEdgeCornerFusion(side, clamped);
+        const sl = win._slideoutSurface;
+        if (!sl || !SurfaceGeometry.isHorizontal(side))
+            return base;
+        const sb = sl.body;
+        const slSide = sl.descriptor.barSide;
+        const tol = win._edgeFuseTolerance;
+        const farY = win._farEdgeCoord(side, clamped);
+        const inVerticalSpan = farY >= sb.y - tol && farY <= sb.y + sb.height + tol;
+        if (!inVerticalSpan)
+            return base;
+        const touchStart = slSide === "left" && clamped.x <= sb.x + sb.width + tol && clamped.x >= sb.x - tol;
+        const touchEnd = slSide === "right" && clamped.x + clamped.width >= sb.x - tol && clamped.x + clamped.width <= sb.x + sb.width + tol;
+        if (!touchStart && !touchEnd)
+            return base;
+        return {
+            start: base.start || touchStart,
+            end: base.end || touchEnd,
+            startRadius: touchStart ? Math.max(base.startRadius, win._effectivePopoutFarCcr) : base.startRadius,
+            endRadius: touchEnd ? Math.max(base.endRadius, win._effectivePopoutFarCcr) : base.endRadius
+        };
     }
 
     readonly property var _popoutSdfSlot: {
