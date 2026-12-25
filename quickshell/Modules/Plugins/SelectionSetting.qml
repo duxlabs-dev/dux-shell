@@ -25,7 +25,7 @@ Column {
     }
 
     Component.onCompleted: {
-        loadValue();
+        Qt.callLater(loadValue);
     }
 
     readonly property var optionLabels: {

@@ -31,7 +31,7 @@ Column {
     }
 
     Component.onCompleted: {
-        loadValue();
+        Qt.callLater(loadValue);
     }
 
     onValueChanged: {
