@@ -1044,6 +1044,7 @@ Singleton {
             return notification.appName || "app";
         }
         readonly property string desktopEntry: notification?.desktopEntry ?? ""
+        readonly property bool startExpanded: !!notification?.hints?.["x-dms-expanded"]
         readonly property string ruleAppName: root._resolveAppNameForRule(notification)
         readonly property string image: notification?.image ?? ""
         readonly property string cleanImage: root.notificationCleanImage(image)
