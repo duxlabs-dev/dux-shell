@@ -1116,7 +1116,7 @@ Item {
         const targetExtent = PopoutService.slideoutTargetClearance(screen, edge);
         if (targetExtent + Theme.popupDistance + width + oppositeGap > screenWidth)
             return 0;
-        return extent + Theme.popupDistance;
+        return Math.min(extent, targetExtent) + Theme.popupDistance;
     }
 
     function _horizontalClearances(baseLeft, baseRight, width = 0) {
