@@ -460,6 +460,16 @@ Singleton {
     property bool frameCloseGaps: Spec.SPEC.frameCloseGaps.def
     onFrameCloseGapsChanged: saveSettings()
     property string frameLauncherEmergeSide: Spec.SPEC.frameLauncherEmergeSide.def
+    function launcherEmergeSide(screen) {
+        if (launcherStyle === "dock") {
+            const target = screen ?? CompositorService.getFocusedScreen();
+            for (const side of ["bottom", "top", "left", "right"]) {
+                if (dockOccupiesSide(target, side))
+                    return side;
+            }
+        }
+        return frameLauncherEmergeSide || "bottom";
+    }
     onFrameLauncherEmergeSideChanged: saveSettings()
     property bool frameLauncherArcExtender: Spec.SPEC.frameLauncherArcExtender.def
     onFrameLauncherArcExtenderChanged: saveSettings()

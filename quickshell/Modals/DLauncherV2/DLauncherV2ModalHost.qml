@@ -179,16 +179,7 @@ Item {
     readonly property int modalWidth: Math.min(spotlight ? (_dmenuSizeOverride ? LauncherMetrics.sizeWidth(_dmenuSizeOverride) : LauncherMetrics.spotlightWidth) : baseWidth, screenWidth - LauncherMetrics.screenMargin)
     readonly property int modalHeight: spotlight ? _contentImplicitH : Math.min(baseHeight, screenHeight - LauncherMetrics.screenMargin)
 
-    readonly property string preferredConnectedBarSide: {
-        if (SettingsData.launcherStyle === "dock") {
-            const screen = effectiveScreen ?? CompositorService.getFocusedScreen();
-            for (const side of ["bottom", "top", "left", "right"]) {
-                if (SettingsData.dockOccupiesSide(screen, side))
-                    return side;
-            }
-        }
-        return SettingsData.frameLauncherEmergeSide;
-    }
+    readonly property string preferredConnectedBarSide: SettingsData.launcherEmergeSide(effectiveScreen)
 
     readonly property bool frameConnectedMode: connected && FrameTransitionState.effectiveFrameEnabled && Theme.isConnectedEffect && !!effectiveScreen && SettingsData.isScreenInPreferences(effectiveScreen, SettingsData.frameScreenPreferences)
     readonly property bool frameConnected: CompositorService.usesConnectedFrameChromeForScreen(effectiveScreen)
