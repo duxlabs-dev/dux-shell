@@ -262,7 +262,7 @@ DModal {
                             // Off, the first would lose the focus.
                             enabled: index === 0 || root.armed
                             variant: "tonal"
-                            danger: root.danger && (modelData.answer === "always" || modelData.answer === "session")
+                            danger: root.danger && ["always", "session", "program"].includes(modelData.answer)
                             KeyNavigation.tab: buttons.itemAt((index + 1) % buttons.count)
                             KeyNavigation.down: buttons.itemAt((index + 1) % buttons.count)
                             KeyNavigation.up: buttons.itemAt((index + buttons.count - 1) % buttons.count)

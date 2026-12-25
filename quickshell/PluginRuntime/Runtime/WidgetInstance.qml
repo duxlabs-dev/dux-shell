@@ -122,6 +122,10 @@ Scope {
     function runAction(action, data) {
         if (typeof action !== "function")
             return;
+        if (Number.isFinite(data?.x) && Number.isFinite(data.y))
+            Bridge.pill = Object.assign({
+                screen: props.parentScreen?.name ?? ""
+            }, data);
         try {
             if (action.length === 0)
                 action();

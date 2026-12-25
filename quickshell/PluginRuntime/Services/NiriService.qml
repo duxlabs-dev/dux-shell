@@ -7,7 +7,7 @@ import qs.Runtime
 
 // The shell's NiriService as a sandboxed plugin sees it, with the `compositor` state grant:
 // niri's workspaces, outputs and windows as the shell knows them, and the calls that move
-// the focus. Not `send`: niri starts programs for whoever asks it to.
+// the focus and a window. Not the rest of `send`: niri starts programs for whoever asks it to.
 Singleton {
     id: root
 
@@ -53,6 +53,36 @@ Singleton {
         if (currentKeyboardLayoutIndex >= 0 && currentKeyboardLayoutIndex < keyboardLayoutNames.length)
             return keyboardLayoutNames[currentKeyboardLayoutIndex];
         return "";
+    }
+
+    // Whether it was asked for. The actions known here are asked of the shell under their own
+    // names, or as the command of niri's that does the same.
+    function send(request) {
+        const focus = request?.Action?.FocusWorkspace?.reference;
+        const move = request?.Action?.MoveWindowToMonitor;
+        if (Number.isInteger(focus?.Id)) {
+            const workspace = allWorkspaces.find(candidate => candidate.id === focus.Id);
+            return !!workspace && send({
+                "Action": {
+                    "FocusWorkspace": {
+                        "reference": workspace.name ? {
+                            "Name": workspace.name
+                        } : {
+                            "Index": workspace.idx
+                        }
+                    }
+                }
+            });
+        }
+        if (Number.isInteger(focus?.Index) || typeof focus?.Name === "string") {
+            Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", String(focus.Index ?? focus.Name)]);
+            return true;
+        }
+        if (Number.isInteger(move?.id) && typeof move.output === "string") {
+            Quickshell.execDetached(["niri", "msg", "action", "move-window-to-monitor", "--id", String(move.id), move.output]);
+            return true;
+        }
+        return false;
     }
 
     function fetchOutputs() {

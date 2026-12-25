@@ -8,6 +8,7 @@ import QtQuick
 import Quickshell
 import "../DCommon/Common/Shape.js" as Shape
 import "../DCommon/Common/Accents.js" as Accents
+import "../DCommon/Common/Surface.js" as Surface
 import qs.DCommon.Common as DCommon
 import qs.Runtime
 
@@ -20,7 +21,23 @@ Singleton {
     readonly property var accents: Accents.derive(primary, isLightMode, currentThemeData?.accents ?? null)
     readonly property real _elevDiagRatio: 0.55
 
+    readonly property string dynamic: "dynamic"
+    readonly property string custom: "custom"
+
     signal matugenCompleted(string mode, string result)
+
+    // The shell's colors, made from a picture the plugin has.
+    function setDesiredTheme(kind, value, isLight, iconTheme, matugenType, stockColors) {
+        Bridge.act("Theme", "setDesiredTheme", [String(kind), String(value ?? ""), isLight === true, String(matugenType || "scheme-tonal-spot")]);
+    }
+
+    function setLightMode(light, savePrefs = true, enableTransition = false) {
+        Bridge.act("Theme", "setLightMode", [light === true]);
+    }
+
+    function generateSystemThemesFromCurrentTheme() {
+        Bridge.act("Theme", "generateSystemThemesFromCurrentTheme", []);
+    }
 
     readonly property Connections hostEvents: Connections {
         target: Bridge
@@ -724,6 +741,17 @@ Singleton {
         }
     }
 
+    function surfaceRoleColor(mode, customColor, fallback) {
+        switch (mode ?? "default") {
+        case "default":
+            return fallback;
+        case "custom":
+            return Qt.color(customColor);
+        default:
+            return roleColor(mode);
+        }
+    }
+
     function snap(value, dpr) {
         const s = dpr || 1;
         return Math.round(value * s) / s;
@@ -751,5 +779,32 @@ Singleton {
             "damping": spec[1] / springScale * dampingScale,
             "mass": 1
         };
+    }
+
+    function isFloatingWindow(item) {
+        return Surface.isFloatingWindow(item);
+    }
+
+    function getFillMode(modeName) {
+        switch (modeName) {
+        case "Stretch":
+            return Image.Stretch;
+        case "Fit":
+        case "PreserveAspectFit":
+            return Image.PreserveAspectFit;
+        case "Fill":
+        case "PreserveAspectCrop":
+            return Image.PreserveAspectCrop;
+        case "Tile":
+            return Image.Tile;
+        case "TileVertically":
+            return Image.TileVertically;
+        case "TileHorizontally":
+            return Image.TileHorizontally;
+        case "Pad":
+            return Image.Pad;
+        default:
+            return Image.PreserveAspectCrop;
+        }
     }
 }

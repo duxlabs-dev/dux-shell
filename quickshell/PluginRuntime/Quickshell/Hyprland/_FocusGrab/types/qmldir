@@ -1,0 +1,2 @@
+module Standins.FocusGrab
+HyprlandFocusGrab 0.1 HyprlandFocusGrab.qml

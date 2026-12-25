@@ -1,0 +1,2 @@
+module Quickshell.Hyprland._Ipc
+prefer /Quickshell/Hyprland/_Ipc/types/

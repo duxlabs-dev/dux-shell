@@ -14,6 +14,61 @@ Singleton {
     readonly property bool idleInhibited: d.idleInhibited ?? false
     readonly property bool locked: d.locked ?? false
     readonly property bool preparingForSleep: d.preparingForSleep ?? false
+    readonly property bool idleHint: d.idleHint ?? false
+    readonly property bool sleepRequested: d.sleepRequested ?? false
+
+    readonly property bool hibernateSupported: d.hibernateSupported ?? false
+    readonly property bool softRebootSupported: d.softRebootSupported ?? false
+    // The ones the user added in the settings are the user's commands, and not shown.
+    readonly property var extraPowerActions: []
+
+    function isPowerActionSupported(action) {
+        switch (action) {
+        case "hibernate":
+            return hibernateSupported;
+        case "softreboot":
+            return softRebootSupported;
+        default:
+            return true;
+        }
+    }
+
+    function getPowerActionData(action) {
+        return d.powerActions?.[action] ?? {
+            "icon": "help",
+            "label": action,
+            "key": "?"
+        };
+    }
+
+    function executePowerAction(action) {
+        Bridge.act("SessionService", "executePowerAction", [String(action)]);
+        return true;
+    }
+
+    function logout() {
+        executePowerAction("logout");
+    }
+
+    function suspend() {
+        executePowerAction("suspend");
+    }
+
+    function hibernate() {
+        executePowerAction("hibernate");
+    }
+
+    function reboot() {
+        executePowerAction("reboot");
+    }
+
+    function softReboot() {
+        executePowerAction("softreboot");
+    }
+
+    function poweroff() {
+        executePowerAction("poweroff");
+    }
 
     function enableIdleInhibit(durationMinutes) {
         Bridge.act("SessionService", "enableIdleInhibit", Number.isFinite(durationMinutes) ? [durationMinutes] : []);

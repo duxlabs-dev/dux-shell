@@ -22,10 +22,14 @@ Singleton {
     readonly property bool isUmbriel: d.isUmbriel ?? false
     readonly property bool isKwin: d.isKwin ?? false
     readonly property string compositor: d.compositor ?? "unknown"
+    readonly property bool useHyprlandFocusGrab: false
     readonly property bool compositorDetected: compositor !== "unknown"
-    // { appId, title, pid, activated, maximized, minimized, fullscreen } each: what the
-    // windows are, without the handles to act on them.
-    readonly property var sortedToplevels: d.sortedToplevels ?? []
+    // The windows as Toplevel objects, which stay the same for as long as the window is there.
+    readonly property Rows windows: Rows {
+        type: "file:///Quickshell/Wayland/_ToplevelManagement/types/Toplevel.qml"
+        rows: root.d.sortedToplevels ?? []
+    }
+    readonly property var sortedToplevels: windows.values
 
     readonly property string focusedScreenName: d.focusedScreenName ?? ""
     readonly property var screenScales: d.screenScales ?? ({})
@@ -69,5 +73,21 @@ Singleton {
 
     function windowPid(toplevel) {
         return toplevel?.pid ?? 0;
+    }
+
+    function powerOffMonitors() {
+        Bridge.act("CompositorService", "powerOffMonitors", []);
+    }
+
+    function powerOnMonitors() {
+        Bridge.act("CompositorService", "powerOnMonitors", []);
+    }
+
+    function activateToplevel(toplevel) {
+        toplevel?.activate();
+    }
+
+    function toggleToplevel(toplevel) {
+        toplevel?.act("toggle");
     }
 }

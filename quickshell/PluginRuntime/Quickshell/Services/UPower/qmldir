@@ -1,0 +1,2 @@
+module Quickshell.Services.UPower
+prefer /Quickshell/Services/UPower/types/

@@ -15,7 +15,7 @@ QtObject {
     // The SandboxSession this works for.
     required property var session
 
-    // The one chooser the plugin has open: { request, modal } for a file, { request, ticket }
+    // The one chooser the plugin has open: { request, modal, saving } for a file, { request, ticket }
     // for a color.
     property var filePick: null
     property var colorPick: null
@@ -52,6 +52,8 @@ QtObject {
             closeDankDash: "",
             openSettings: "",
             openSettingsWithTab: "text",
+            focusOrToggleSettingsWithTab: "text",
+            openSwitchUser: "",
             openDankLauncherV2WithQuery: "text",
             toggleDankLauncherV2WithQuery: "text",
             closeSettings: "",
@@ -80,7 +82,11 @@ QtObject {
             openNotepad: "",
             closeNotepad: "",
             toggleNotepad: "",
-            showKeybindsModal: ""
+            showKeybindsModal: "",
+            controlCenterPopout: "instant",
+            dankDashPopout: "instant",
+            batteryPopout: "instant",
+            processListPopout: "instant"
         })
 
     readonly property Component browser: Component {
@@ -121,15 +127,16 @@ QtObject {
         if (!pick)
             return;
         filePick = null;
-        pick.modal.destroy(1000);
+        pick.modal?.destroy(1000);
         if (!pick.request.pending)
             return;
+        const answer = given => given.length > 0 ? pick.request.reply({
+                paths: given
+            }) : pick.request.fail("cancelled");
         if (paths && paths.length > 0)
-            pick.request.reply({
-                paths: paths.slice(0, 64).map(String)
-            });
+            session.chosen.give(pick.request, paths.map(path => String(path).replace(/^file:\/\//, "")), pick.saving, answer);
         else
-            pick.request.fail("cancelled");
+            answer([]);
     }
 
     function _pickFile(request) {
@@ -140,26 +147,39 @@ QtObject {
         const args = request.args ?? {};
         const filters = Array.isArray(args.filters) ? args.filters.filter(filter => typeof filter === "string" && /^[*.A-Za-z0-9_-]{1,32}$/.test(filter)).slice(0, 32) : [];
         const name = typeof args.defaultName === "string" && !args.defaultName.includes("/") ? args.defaultName.slice(0, 255) : "";
+        const saving = args.mode === "save";
+        const start = PluginGrants.isCleanPath(args.startPath) ? args.startPath : "";
+        request.hold();
+        filePick = {
+            request: request,
+            modal: null,
+            saving: saving
+        };
+        // It opens in a folder, with no file chosen already.
+        PluginSandboxService.lookAt(start ? [start] : [], found => {
+            if (filePick?.request === request)
+                _browse(args, filters, name, found[start]?.folder === false && !saving ? start.substring(0, start.lastIndexOf("/")) || "/" : start);
+        });
+    }
+
+    function _browse(args, filters, name, start) {
         const modal = browser.createObject(session, {
             browserTitle: _title(args.title),
             browserType: "generic",
             folderMode: args.mode === "openFolder",
-            saveMode: args.mode === "save",
+            saveMode: filePick.saving,
             multiple: args.multiple === true,
             fileExtensions: filters,
             defaultFileName: name,
-            revealPath: PluginGrants.isCleanPath(args.startPath) ? args.startPath : "",
+            revealPath: start,
             showHiddenFiles: args.showHidden === true
         });
         if (!modal) {
-            request.fail("the file browser could not be opened");
+            filePick.request.fail("the file browser could not be opened");
+            filePick = null;
             return;
         }
-        request.hold();
-        filePick = {
-            request: request,
-            modal: modal
-        };
+        filePick.modal = modal;
         modal.accepted.connect(paths => root._settleFile(paths));
         modal.rejected.connect(() => root._settleFile(null));
         modal.open();
@@ -201,8 +221,10 @@ QtObject {
 
     // Closes whatever the plugin has open.
     function cancel() {
-        if (filePick)
+        if (filePick?.modal)
             filePick.modal.close();
+        else
+            _settleFile(null);
         if (colorPick)
             PopoutService.colorPickerModal?.hide();
     }
@@ -216,6 +238,11 @@ QtObject {
         }
         if (!PluginGrants.takeToken(popoutBucket, Date.now(), 60, 10)) {
             request.fail("too many requests");
+            return;
+        }
+        if (kind === "instant") {
+            PopoutService[name]?.instantClose?.();
+            request.reply();
             return;
         }
         const given = Array.isArray(request.args.args) ? request.args.args.slice() : [];
@@ -232,6 +259,10 @@ QtObject {
             if (screen && numbers && ["left", "center", "right"].includes(given[3]))
                 args.push(given[0], given[1], given[2], given[3], screen);
         }
+        // Some are only loaded when they are first opened, which is up to whoever opens them.
+        const loader = /^(open|toggle)(Battery|ProcessList|Vpn)$/.exec(name)?.[2];
+        if (loader)
+            PopoutService[loader.charAt(0).toLowerCase() + loader.slice(1) + "PopoutLoader"].active = true;
         PopoutService[name](...args);
         request.reply();
     }

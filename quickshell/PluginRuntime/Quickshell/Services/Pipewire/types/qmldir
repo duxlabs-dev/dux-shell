@@ -1,0 +1,6 @@
+module Standins.Pipewire
+singleton Pipewire 0.1 Pipewire.qml
+singleton PwNodeType 0.1 PwNodeType.qml
+PwNode 0.1 PwNode.qml
+PwNodeAudio 0.1 PwNodeAudio.qml
+PwObjectTracker 0.1 PwObjectTracker.qml

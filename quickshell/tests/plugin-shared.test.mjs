@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { loadScript } from "./qml-script.mjs";
 
@@ -16,8 +19,13 @@ function source(...candidates) {
     throw new Error("none of " + candidates.join(", ") + " exists");
 }
 
-const shellSource = service => source(`../Services/${service}.qml`, `../Common/${service}.qml`);
-const sandboxSource = service => source(`../PluginRuntime/Services/${service}.qml`, `../PluginRuntime/Common/${service}.qml`);
+// Not singletons of the shell's own: the module of the runtime they are of, or the service
+// their data is from.
+const MODULES = { Hyprland: "Hyprland/_Ipc", Pipewire: "Services/Pipewire", PowerProfiles: "Services/UPower", UPower: "Services/UPower" };
+// Parts of a singleton that are sent on their own.
+const PARTS = { BarSettings: "SettingsData", HiddenDevices: "SessionData" };
+const shellSource = service => source(`../Services/${service}.qml`, `../Common/${PARTS[service] ?? service}.qml`, `../Modules/DDash/${service}.qml`);
+const sandboxSource = service => source(`../PluginRuntime/Services/${service}.qml`, `../PluginRuntime/Common/${PARTS[service] ?? service}.qml`, `../PluginRuntime/Modules/DDash/${service}.qml`, `../PluginRuntime/Quickshell/${MODULES[service]}/types/${service}.qml`);
 const hasProperty = (text, name) => new RegExp(`^    (?:readonly )?property [\\w<>.]+ ${name}\\b`, "m").test(text);
 const hasSignal = (text, name) => new RegExp(`^    signal ${name}\\b`, "m").test(text);
 const hasFunction = (text, name) => new RegExp(`^    function ${name}\\(`, "m").test(text);
@@ -62,15 +70,18 @@ test("nodes, players and windows are reduced to plain fields", () => {
     assert.equal(media.activePlayer.isPlaying, true);
     assert.equal(media.activePlayer.canGoNext, true);
     assert.equal(media.activePlayer.canSeek, false);
-    assert.equal("metadata" in media.activePlayer, false);
+    // Not where the user keeps their music.
+    assert.deepEqual(media.activePlayer.metadata, {});
+    const stream = { dbusName: "x", metadata: { "xesam:url": "https://example.org/song", "mpris:trackid": "/track/1", "xesam:comment": "x" } };
+    assert.deepEqual(plain(Shared.read("MprisController", { activePlayer: stream, availablePlayers: [] }, ["media"])).activePlayer.metadata, { "xesam:url": "https://example.org/song", "mpris:trackid": "/track/1" });
     assert.equal("position" in media.activePlayer, false);
     assert.equal(media.availablePlayers.length, 2);
     assert.equal(media.availablePlayers[1], null);
     assert.equal(plain(Shared.read("MprisController", { activePlayer: null, availablePlayers: [] }, ["media"])).activePlayer, null);
 
-    const compositor = { sortedToplevels: [{ appId: "firefox", title: "Bank", activated: true, wayland: {} }, null], windowPid: toplevel => toplevel.appId === "firefox" ? 4242 : 0, getFocusedScreenName: () => "", getScreenScale: () => 1, fullscreenToplevelOnScreen: () => false, maximizedWindowOnScreen: () => false };
+    const compositor = { sortedToplevels: [{ appId: "firefox", title: "Bank", activated: true, wayland: {} }, null], windowKey: () => "window:1", windowPid: toplevel => toplevel.appId === "firefox" ? 4242 : 0, getFocusedScreenName: () => "", getScreenScale: () => 1, fullscreenToplevelOnScreen: () => false, maximizedWindowOnScreen: () => false };
     const windows = plain(Shared.read("CompositorService", compositor, ["compositor"]));
-    assert.deepEqual(windows.sortedToplevels, [{ appId: "firefox", title: "Bank", pid: 4242, activated: true, maximized: false, minimized: false, fullscreen: false }]);
+    assert.deepEqual(windows.sortedToplevels, [{ id: "window:1", appId: "firefox", title: "Bank", pid: 4242, activated: true, maximized: false, minimized: false, fullscreen: false }]);
 });
 
 test("calls need a granted permission and valid arguments", () => {
@@ -99,7 +110,7 @@ test("calls need a granted permission and valid arguments", () => {
         ["AudioService", "setSoundTheme", ["x"], ["audio"]],
         ["BatteryService", "setVolume", [40], ["audio"]],
         ["MprisController", "player", ["x".repeat(300), "next"], ["media"]],
-        ["WeatherService", "forceRefresh", [], ["weather"]]
+        ["WeatherService", "forceRefresh", [], ["battery"]]
     ])
         assert.equal(allowed(service, method, args, names), null, `${service}.${method}(${JSON.stringify(args)})`);
 });
@@ -127,6 +138,61 @@ test("calls reach the service and the named player", () => {
     Shared.invoke("MprisController", controller, "player", ["one", "seek", -500]);
     assert.equal(first.position, 0);
     assert.equal(second.position, 95);
+});
+
+test("a player is only asked for what it can do", () => {
+    const player = { dbusName: "one", length: 100, position: 5, canSeek: false, volume: 0.5, volumeSupported: true, loopState: 0, loopSupported: false };
+    const chosen = [];
+    const controller = { availablePlayers: [player], setActivePlayer: player => chosen.push(player.dbusName) };
+    const ask = (...args) => Shared.invoke("MprisController", controller, "player", ["one", ...args]);
+    assert.equal(Shared.invoke("MprisController", controller, "playerPosition", ["one"]), 5);
+    assert.equal(Shared.invoke("MprisController", controller, "playerPosition", ["two"]), false);
+    ask("position", 50);
+    ask("loop", 2);
+    ask("volume", 7);
+    assert.deepEqual([player.position, player.loopState, player.volume], [5, 0, 1]);
+    assert.equal(ask("volume"), false);
+    ask("activate");
+    assert.deepEqual(chosen, ["one"]);
+});
+
+test("windows and recording need a permission, playback does not", () => {
+    assert.equal(Shared.guardOf("CompositorService", "window"), "compositor");
+    assert.equal(Shared.guardOf("Pipewire", "setInputVolume"), "microphone");
+    assert.equal(Shared.guardOf("Pipewire", "setInputMuted"), "microphone");
+    assert.equal(Shared.guardOf("Pipewire", "setOutputVolume"), "");
+
+    // A microphone is not to be had by calling it an output.
+    const node = (id, isSink) => ({ id, isSink, audio: { volume: 0.5, muted: true } });
+    const nodes = [node(1, true), node(2, false), { id: 3, isSink: true }];
+    const service = { allNodes: nodes, setNodeVolume: (node, volume) => node.audio.volume = volume };
+    assert.equal(Shared.invoke("Pipewire", service, "setOutputMuted", [2, false]), false);
+    assert.equal(Shared.invoke("Pipewire", service, "setOutputVolume", [2, 1]), false);
+    assert.equal(nodes[1].audio.muted, true);
+    assert.equal(Shared.invoke("Pipewire", service, "setOutputVolume", [1, 9]), true);
+    assert.equal(nodes[0].audio.volume, 2);
+    assert.equal(Shared.invoke("Pipewire", service, "setInputMuted", [2, false]), true);
+    assert.equal(nodes[1].audio.muted, false);
+    assert.equal(Shared.invoke("Pipewire", service, "setOutputVolume", [3, 1]), false);
+
+    const done = [];
+    const toplevel = { close: () => done.push("close"), minimized: false };
+    const compositor = { sortedToplevels: [toplevel], windowKey: () => "window:1", activateToplevel: () => done.push("activate") };
+    assert.equal(Shared.invoke("CompositorService", compositor, "window", ["window:1", "activate"]), true);
+    assert.equal(Shared.invoke("CompositorService", compositor, "window", ["window:1", "minimized"]), true);
+    assert.equal(Shared.invoke("CompositorService", compositor, "window", ["window:2", "close"]), false);
+    assert.equal(Shared.invoke("CompositorService", compositor, "window", ["window:1", "destroy"]), false);
+    assert.deepEqual([done, toplevel.minimized], [["activate"], true]);
+});
+
+test("a node says what program it is, without serial numbers", () => {
+    const service = { pipewireReady: true, sink: { id: 1 }, source: null, allNodes: [
+        { id: 1, name: "out", isSink: true, type: 17, audio: { volume: 1, muted: false }, properties: { "device.api": "alsa", "device.serial": "secret" } },
+        { id: 2, name: "camera", audio: null }
+    ] };
+    const shown = plain(Shared.read("Pipewire", service, ["audio"]));
+    assert.deepEqual(shown.nodes.map(node => [node.id, node.properties]), [[1, { "device.api": "alsa" }]]);
+    assert.deepEqual([shown.defaultSink, shown.defaultSource], [1, null]);
 });
 
 test("signal arguments become plain data", () => {
@@ -222,6 +288,81 @@ test("calls can only name the worker's own plugins, files and entries", () => {
     assert.deepEqual(allowed("NiriService", "focusWindow", [12], ["compositor"]), [12]);
 });
 
+test("a bar is shown without what the user put on it, but for the plugin's own widgets", () => {
+    const bar = {
+        id: "main", position: 2, transparency: 0.8,
+        leftWidgets: ["clock", "mine", { id: "theirs", token: "secret" }],
+        centerWidgets: [{ id: "mine:left", size: 3 }],
+        rightWidgets: null,
+        clickThroughSecret: "x"
+    };
+    const settings = { barConfigs: [bar, null], barConfigCoversScreen: (config, screen) => screen.name === "DP-1", controlCenterWidgets: [{ id: "wifi" }, { id: "mine", width: 50 }], barIpcRevealStates: { main: true } };
+    const context = { plugins: ["mine"], screens: [{ name: "DP-1" }, { name: "eDP-1" }] };
+    const shown = plain(Shared.read("BarSettings", settings, ["own"], context));
+    assert.deepEqual(shown.barConfigs, [{ id: "main", position: 2, transparency: 0.8, leftWidgets: ["mine"], centerWidgets: [{ id: "mine:left", size: 3 }], rightWidgets: [] }]);
+    assert.deepEqual(shown.controlCenterWidgets, [{ id: "mine", width: 50 }]);
+    assert.deepEqual(shown.barScreens, { main: ["DP-1"] });
+    assert.deepEqual(shown.revealedBars, ["main"]);
+    const open = plain(Shared.read("BarSettings", settings, ["own"], { ...context, open: true }));
+    assert.equal(open.barConfigs[0].leftWidgets.length, 3);
+});
+
+test("notifications and programs are shown to a plugin that may see them, without what else they carry", () => {
+    const notifications = { historyList: [{ id: 4, appName: "Mail", summary: "Hi", body: "x".repeat(5000), image: "/home/u/face.png", timestamp: 7 }], allWrappers: [null, { notification: { id: 9 }, appName: "Chat", summary: "Yo", time: new Date(5), actions: ["reply"] }] };
+    const names = ["own", "more", "notifications"];
+    assert.equal(plain(Shared.read("NotificationService", notifications, names)).historyList, undefined);
+    const shown = plain(Shared.read("NotificationService", notifications, names.concat(["notifications_read"])));
+    assert.equal(shown.historyList[0].body.length, 2048);
+    assert.deepEqual(shown.shown, [{ id: "9", appName: "Chat", desktopEntry: "", summary: "Yo", body: "", urgency: 1, timestamp: 5 }]);
+    assert.ok(!("image" in shown.historyList[0]));
+
+    const dgop = { allProcesses: [{ pid: 1, command: "sh", fullCommand: "sh -c x", environ: "TOKEN=1" }] };
+    assert.equal(plain(Shared.read("DgopService", dgop, ["system", "more"])).allProcesses, undefined);
+    const [process] = plain(Shared.read("DgopService", dgop, ["system", "processes"])).allProcesses;
+    assert.equal(process.fullCommand, "sh -c x");
+    assert.ok(!("environ" in process));
+});
+
+test("a call does no more than what it is there for", () => {
+    const calls = [];
+    const made = (...names) => Object.fromEntries(names.map(name => [name, (...args) => (calls.push([name, ...args]), true)]));
+    const did = (service, object, method, args) => {
+        calls.length = 0;
+        const result = Shared.invoke(service, object, method, args, "Papirus");
+        return result === false ? false : plain(calls);
+    };
+    // mango starts programs for whoever asks it to.
+    const mango = { ...made("dispatch"), available: true };
+    assert.deepEqual(did("MangoService", mango, "dispatch", ["focusid client,12"]), [["dispatch", "focusid client,12"]]);
+    for (const command of ["spawn sh", "focusid client,12;spawn sh", "focusid client,12\nspawn sh", "quit"])
+        assert.equal(did("MangoService", mango, "dispatch", [command]), false, command);
+
+    const settings = { ...made("updateDesktopWidgetInstance", "createDesktopWidgetInstance"), desktopWidgetInstances: [] };
+    assert.deepEqual(did("SettingsData", settings, "updateDesktopWidgetInstance", ["dw_1", { enabled: false, widgetType: "theirs", config: {} }]), [["updateDesktopWidgetInstance", "dw_1", { enabled: false }]]);
+    assert.equal(did("SettingsData", settings, "updateDesktopWidgetInstance", ["dw_1", { widgetType: "theirs" }]), false);
+    settings.desktopWidgetInstances = new Array(8).fill({ widgetType: "mine" });
+    assert.equal(did("SettingsData", settings, "createDesktopWidgetInstance", ["mine", "One more", {}]), false);
+    assert.equal(did("SettingsData", settings, "createDesktopWidgetInstance", ["other", "Its first", {}]).length, 1);
+
+    const theme = made("setDesiredTheme");
+    assert.deepEqual(did("Theme", theme, "setDesiredTheme", ["image", "/home/u/a.png", true, "scheme-tonal-spot"]), [["setDesiredTheme", "image", "/home/u/a.png", true, "Papirus", "scheme-tonal-spot", null]]);
+    assert.equal(did("Theme", theme, "setDesiredTheme", ["image", "/home/u/a.png", true, "x; rm"]), false);
+
+    const island = made("publish");
+    assert.deepEqual(did("IslandActivityService", island, "publish", ["mine", "a", { text: "Hi", image: "https://a.example/x", clickAction: "ipc", clickTarget: "theirs", clickMethod: "run" }]), [["publish", "mine", "a", { text: "Hi" }, true]]);
+});
+
+test("what a call leaves behind is undone when the worker stops", () => {
+    assert.deepEqual(plain(Shared.leftBy("BarSettings", "setBarIpcReveal", ["main", true])), { method: "setBarIpcReveal", args: ["main", false] });
+    assert.deepEqual(plain(Shared.leftBy("IslandActivityService", "publish", ["mine", "a", {}])), { method: "clearSource", args: ["mine"] });
+    assert.equal(Shared.leftBy("AudioService", "setVolume", [4]), null);
+    const cava = { refCount: 1 };
+    Shared.invoke("CavaService", cava, "hold", []);
+    assert.equal(cava.refCount, 2);
+    Shared.invoke("CavaService", cava, "letGo", []);
+    assert.equal(cava.refCount, 1);
+});
+
 test("worker paths map to host paths", () => {
     const granted = ["/home/u/Pictures", "/home/u/.config/dms/plugins"];
     const at = path => Shared.hostPath(path, "/home/u/.local/share/dms/plugin-homes/shared", "/home/u", granted);
@@ -234,6 +375,48 @@ test("worker paths map to host paths", () => {
     // Full access: no home of its own.
     assert.equal(Shared.hostPath("/tmp/a.png", "", "/home/u", []), "/tmp/a.png");
     assert.equal(Shared.hostPath("/home/u/a/../b.png", "", "/home/u", []), null);
+});
+
+test("a file the user chose is put where the plugin is told it is", () => {
+    const plan = (paths, saving, options = {}) => plain(Shared.chosenPlan(paths.map(path => ({ path, real: path, folder: false, size: 10, ...options })), saving, "/home/u", ["/code/p", "/home/u/Pictures"], ["/home/u/Notes"], 7));
+    assert.deepEqual(plan(["/home/u/Downloads/a.png"], false), { paths: ["/home/u/Downloads/a.png"], files: [{ from: "/home/u/Downloads/a.png", to: "/home/u/Downloads/a.png" }], late: false });
+    // What the plugin has already, and what it can only have once it starts again.
+    assert.deepEqual(plan(["/home/u/Pictures/a.png", "/home/u/Notes/a.txt"], false), { paths: ["/home/u/Pictures/a.png", "/home/u/Notes/a.txt"], files: [], late: false });
+    assert.deepEqual([plan(["/mnt/usb/a.png"], false), plan(["/home/u/Work"], false, { folder: true }), plan(["/home/u/film.mkv"], false, { size: 1e10 })].map(({ files, late }) => [files, late]), Array(3).fill([[], true]));
+    // Gone meanwhile.
+    assert.deepEqual(plan(["/home/u/secret"], false, { real: "" }), { paths: [], files: [], late: false });
+
+    assert.deepEqual(plan(["/home/u/out.txt"], true).files, [{ from: "/home/u/out.txt", to: "/home/u/out.txt" }]);
+    assert.deepEqual(plan(["/home/u/Notes/out.txt"], true).files, []);
+    // Nowhere to save to.
+    assert.deepEqual(plan(["/home/u/gone/out.txt"], true, { real: "" }).paths, []);
+    // Where the plugin cannot write a file of that name, it is told of another place.
+    for (const path of ["/home/u/Pictures/out.png", "/mnt/usb/out.png"])
+        assert.deepEqual(plan([path], true), { paths: ["/home/u/.saved/7/out.png"], files: [{ from: "/home/u/.saved/7/out.png", to: path }], late: false });
+});
+
+test("only the file that was chosen is copied, not what a link in its place leads to", { skip: existsSync("/proc/self/fd") ? false : "needs /proc" }, t => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "plugin-files-")));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const at = name => join(dir, name);
+    const text = name => readFileSync(at(name), "utf8");
+    const run = ({ command: [program, ...args] }) => spawnSync(program, args).status;
+    writeFileSync(at("a b.txt"), "chosen");
+    writeFileSync(at("private.txt"), "private");
+    symlinkSync(at("private.txt"), at("link.txt"));
+
+    assert.equal(run(Shared.givesFiles([{ from: at("a b.txt"), to: at("copy.txt") }])), 0);
+    assert.equal(text("copy.txt"), "chosen");
+    assert.notEqual(run(Shared.givesFiles([{ from: at("link.txt"), to: at("other.txt") }])), 0);
+    assert.equal(existsSync(at("other.txt")), false);
+
+    assert.equal(run(Shared.savesFile({ from: at("a b.txt"), to: at("new.txt") })), 0);
+    assert.equal(text("new.txt"), "chosen");
+    writeFileSync(at("new.txt"), "something longer than that");
+    assert.equal(run(Shared.savesFile({ from: at("a b.txt"), to: at("new.txt") })), 0);
+    assert.equal(text("new.txt"), "chosen");
+    assert.notEqual(run(Shared.savesFile({ from: at("a b.txt"), to: at("link.txt") })), 0);
+    assert.equal(text("private.txt"), "private");
 });
 
 test("ref calls are paired with their release", () => {
@@ -258,22 +441,23 @@ test("everything in the tables exists in the shell and the sandbox", () => {
     for (const name in Shared.STATE) {
         for (const service in Shared.STATE[name]) {
             const entry = Shared.STATE[name][service];
-            const shell = shellSource(service);
+            const shell = service in MODULES ? null : shellSource(service);
             const sandbox = sandboxSource(service);
+            assert.ok(shell !== null || (!entry.props && !entry.read), service);
             for (const prop of (entry.props ?? []).concat(Object.keys(entry.read ?? {}))) {
                 assert.ok(hasProperty(shell, prop), `${service}.${prop} is not a property of the shell's`);
                 assert.ok(hasProperty(sandbox, prop), `${service}.${prop} is not a property of the sandbox's`);
             }
             for (const prop in entry.derive ?? {})
-                assert.match(sandbox, new RegExp(`\\b(d|_sent)\\.${prop}\\b|^    property var ${prop}:`, "m"), `${service}.${prop} is not read by the sandbox's`);
+                assert.match(sandbox, new RegExp(`\\b(d|_sent|_bars|${service}\\?)\\.${prop}\\b|^    property var ${prop}:`, "m"), `${service}.${prop} is not read by the sandbox's`);
             for (const signal of entry.signals ?? []) {
-                assert.ok(hasSignal(shell, signal), `${service}.${signal} is not a signal of the shell's`);
+                assert.ok(!shell || hasSignal(shell, signal), `${service}.${signal} is not a signal of the shell's`);
                 assert.ok(hasSignal(sandbox, signal), `${service}.${signal} is not a signal of the sandbox's`);
             }
             for (const method in entry.calls ?? {}) {
-                if (service === "MprisController" && method === "player")
+                if (Shared.OWN_CALLS[service]?.includes(method))
                     continue;
-                assert.ok(hasFunction(shell, method), `${service}.${method} is not a function of the shell's`);
+                assert.ok(!shell || hasFunction(shell, method), `${service}.${method} is not a function of the shell's`);
                 assert.ok(hasFunction(sandbox, method), `${service}.${method} is not a function of the sandbox's`);
             }
         }

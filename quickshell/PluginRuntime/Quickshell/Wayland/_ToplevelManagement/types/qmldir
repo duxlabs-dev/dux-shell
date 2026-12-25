@@ -1,0 +1,3 @@
+module Standins.Toplevels
+singleton ToplevelManager 0.1 ToplevelManager.qml
+Toplevel 0.1 Toplevel.qml

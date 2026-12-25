@@ -1,0 +1,2 @@
+module Quickshell.Wayland._IdleNotify
+prefer /Quickshell/Wayland/_IdleNotify/types/

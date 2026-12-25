@@ -768,16 +768,16 @@ Column {
 
                                     DBadge {
                                         id: accessBadge
-                                        readonly property bool full: PluginService.hasFullAccess(installedCard.modelData.pluginId)
+                                        readonly property string level: PluginService.accessLevel(installedCard.modelData.pluginId)
 
                                         anchors.left: versionBadge.visible ? versionBadge.right : parent.left
                                         anchors.leftMargin: versionBadge.visible ? Theme.spacingXS : 0
                                         anchors.top: parent.top
-                                        text: full ? I18n.tr("Full access", "plugin access level") : I18n.tr("Confined", "plugin access level")
+                                        text: PluginService.accessLevelLabel(level)
                                         visible: installedCard.loaded
                                         maximumWidth: Math.max(0, parent.width - x)
                                         color: installedCard.chipColor
-                                        textColor: full ? Theme.warning : Theme.primary
+                                        textColor: level === "full" ? Theme.warning : Theme.primary
                                     }
 
                                     StyledText {

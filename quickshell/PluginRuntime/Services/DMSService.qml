@@ -3,10 +3,12 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import qs.Common
 import qs.Runtime
 
 // The shell's DMSService as a sandboxed plugin sees it. Of what the daemon does, a plugin
-// gets D-Bus, for the services its dbus grants name; the shell makes each call for it.
+// gets D-Bus, for the services its dbus grants name, and the requests in the shell's
+// PluginCompat.REQUESTS; the shell makes each call for it.
 Singleton {
     id: root
 
@@ -70,11 +72,58 @@ Singleton {
         }
     }
 
+    property int _lastRequest: 0
+    // Request id -> who waits for its answer.
+    property var _waiting: ({})
+
+    // The answer may wait for the user, which is no part of `timeoutMs`: the shell gives up on
+    // the daemon by itself.
     function sendRequest(method, params, callback, timeoutMs) {
+        const id = ++_lastRequest;
+        const files = Bridge.files();
         if (callback)
-            callback({
-                error: "not available to a sandboxed plugin: " + method
+            _waiting[id] = callback;
+        const ask = (values, done) => Bridge.call("request", {
+                files: files,
+                method: String(method),
+                params: values ?? {}
+            }, (response, error) => {
+                const waiting = _waiting[id];
+                delete _waiting[id];
+                done?.();
+                waiting?.(error ? {
+                    error: error
+                } : (response ?? {}));
             });
+        if (method === "clipboard.copyFile" || method === "clipboard.copyFileContents")
+            _withFiles(params, id, ask);
+        else
+            ask(params);
+        return id;
+    }
+
+    function cancelRequest(id) {
+        delete _waiting[id];
+    }
+
+    // The shell sees nothing of the worker's /tmp: a file in it is put where it does until the
+    // shell has taken it. ask(params, done).
+    function _withFiles(params, id, ask) {
+        const list = Array.isArray(params?.filePaths) ? params.filePaths : [params?.filePath];
+        const apart = list.filter(path => typeof path === "string" && path.startsWith("/tmp/"));
+        if (apart.length === 0) {
+            ask(params);
+            return;
+        }
+        const dir = Paths.strip(Paths.cache) + "/clipboard-files-" + id;
+        const moved = path => apart.indexOf(path) === -1 ? path : dir + "/" + path.substring(path.lastIndexOf("/") + 1);
+        Proc.runCommand(null, ["sh", "-c", "d=$1; shift; mkdir -p -- \"$d\" && cp -- \"$@\" \"$d/\"", "copy", dir].concat(apart), () => {
+            ask(Array.isArray(params.filePaths) ? Object.assign({}, params, {
+                filePaths: list.map(moved)
+            }) : Object.assign({}, params, {
+                filePath: moved(params.filePath)
+            }), () => Quickshell.execDetached(["rm", "-rf", "--", dir]));
+        }, 0);
     }
 
     // The answer comes as it does from the daemon: { result } or { error }.

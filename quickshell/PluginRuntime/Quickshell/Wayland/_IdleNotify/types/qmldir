@@ -1,0 +1,2 @@
+module Standins.IdleNotify
+IdleMonitor 0.1 IdleMonitor.qml

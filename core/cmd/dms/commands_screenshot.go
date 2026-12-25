@@ -30,6 +30,8 @@ var (
 	ssQuality     int
 	ssOutputDir   string
 	ssFilename    string
+	ssWriteTo     string
+	ssShownPath   string
 	ssNoClipboard bool
 	ssNoFile      bool
 	ssClipFile    bool
@@ -202,6 +204,10 @@ func init() {
 	screenshotCmd.PersistentFlags().IntVarP(&ssQuality, "quality", "q", 90, "JPEG quality (1-100)")
 	screenshotCmd.PersistentFlags().StringVarP(&ssOutputDir, "dir", "d", "", "Output directory")
 	screenshotCmd.PersistentFlags().StringVar(&ssFilename, "filename", "", "Output filename (auto-generated if empty)")
+	screenshotCmd.PersistentFlags().StringVar(&ssWriteTo, "write-to", "", "Write to this file and make no directory")
+	screenshotCmd.PersistentFlags().StringVar(&ssShownPath, "shown-path", "", "With --write-to, the path that is printed")
+	_ = screenshotCmd.PersistentFlags().MarkHidden("write-to")
+	_ = screenshotCmd.PersistentFlags().MarkHidden("shown-path")
 	screenshotCmd.PersistentFlags().BoolVar(&ssNoClipboard, "no-clipboard", false, "Don't copy to clipboard")
 	screenshotCmd.PersistentFlags().BoolVar(&ssNoFile, "no-file", false, "Don't save to file")
 	screenshotCmd.PersistentFlags().BoolVar(&ssClipFile, "clipboard-file", false, "Copy the saved file (path, URI and image) instead of only the image")
@@ -561,6 +567,15 @@ func removeOrphanedEditorFiles() {
 	}
 }
 
+// The shell takes a sandboxed plugin's screenshot into a file it opened for it,
+// which the plugin knows by another path.
+func shownPath(path string) string {
+	if ssWriteTo != "" && ssShownPath != "" {
+		return ssShownPath
+	}
+	return path
+}
+
 func deliverScreenshot(config screenshot.Config, result *screenshot.CaptureResult) {
 	if result.Buffer != nil {
 		defer result.Buffer.Close()
@@ -597,14 +612,16 @@ func deliverScreenshot(config screenshot.Config, result *screenshot.CaptureResul
 		}
 
 		filePath = filepath.Join(outputDir, filename)
-		if err := os.MkdirAll(filepath.Dir(filePath), 0o755); err != nil {
+		if ssWriteTo != "" {
+			filePath = ssWriteTo
+		} else if err := os.MkdirAll(filepath.Dir(filePath), 0o755); err != nil {
 			exitScreenshotError(" creating directory", err)
 		}
 		if err := screenshot.WriteToFileWithFormat(result.Buffer, filePath, config.Format, config.Quality, result.Format, result.CICP); err != nil {
 			exitScreenshotError(" writing file", err)
 		}
 		if !ssJSON {
-			fmt.Println(filePath)
+			fmt.Println(shownPath(filePath))
 		}
 	}
 
@@ -644,7 +661,7 @@ func deliverScreenshot(config screenshot.Config, result *screenshot.CaptureResul
 			}
 			writeScreenshotJSON(screenshotMetadata{
 				Status: "success",
-				Path:   filePath,
+				Path:   shownPath(filePath),
 				Width:  result.Buffer.Width,
 				Height: result.Buffer.Height,
 				Scale:  scale,

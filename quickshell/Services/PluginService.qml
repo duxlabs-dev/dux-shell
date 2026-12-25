@@ -13,6 +13,7 @@ import "../Common/PluginCompat.js" as PluginCompat
 import "../Common/PluginPermissions.js" as PluginPermissions
 import "../Common/PluginGrants.js" as PluginGrants
 import "../Common/PluginCommands.js" as PluginCommands
+import "../Common/PluginScan.js" as PluginScan
 import "../Common/PluginManifestSettings.js" as ManifestSettings
 
 Singleton {
@@ -71,8 +72,8 @@ Singleton {
     // which `token` is for.
     signal accessRequested(string pluginId, var permissions, string kind, int token)
     // A running plugin did something it is not allowed, or asks for a permission. `need` is
-    // { permission: name } or { command: [argument], lasting: bool }. Answered with
-    // answerAsk().
+    // { permission: name }, or { command: [argument], program: name } where `name` is the
+    // permission for all that the command's program does. Answered with answerAsk().
     signal accessAsked(string pluginId, var need)
     // Nobody waits for the answer any more: to accessAsked() if `running`, else to
     // accessRequested().
@@ -884,6 +885,10 @@ Singleton {
         const plugin = availablePlugins[pluginId];
         if (!plugin || pluginRuntimes[pluginId]?.sandboxed !== true)
             return done(false);
+        if (need.permission)
+            need = {
+                permission: PluginPermissions.spelled(need.permission, PluginSandboxService.home)
+            };
         if (need.permission && (plugin.grants || !PluginPermissions.canAsk(need.permission)))
             return done(false);
         // What it was once allowed and does not have now is asked again.
@@ -911,6 +916,83 @@ Singleton {
         } : need);
     }
 
+    // Asks for the files and folders the user named in the plugin's settings.
+    function askForNamed(pluginId) {
+        const plugin = availablePlugins[pluginId];
+        if (!plugin || plugin.grants || pluginRuntimes[pluginId]?.sandboxed !== true)
+            return;
+        const has = effectivePermissions(pluginId);
+        const refused = _refusedNow(pluginId);
+        const names = PluginPermissions.named(pluginSettings(pluginId), PluginSandboxService.home).filter(name => refused.indexOf(name) === -1 && !PluginPermissions.covers(has, name, PluginSandboxService.documentFolders()));
+        const pathOf = name => PluginGrants.expandHome(PluginPermissions.folderOf(name).path, PluginSandboxService.home);
+        PluginSandboxService.lookAt(names.map(pathOf), found => {
+            const name = names.find(name => found[pathOf(name)]);
+            if (name)
+                askAccess(pluginId, {
+                    permission: name
+                }, allowed => {
+                    // The next of them. One that is allowed starts the plugin again, which comes here.
+                    if (!allowed && _refusedNow(pluginId).indexOf(name) !== -1)
+                        askForNamed(pluginId);
+                });
+        });
+    }
+
+    // How many files the user can choose for a plugin at once.
+    readonly property int mostChosen: 64
+
+    // What the user chose for the plugin in a file browser: done([{ path, real, folder, size,
+    // permission, ask }]). Choosing it is the user's word on it, except for what gives more than a
+    // file does, like a key: `ask` is true for that. `real` is "" for what is not handed over. A
+    // chosen folder can be written, unless programs follow what is in it.
+    function lookAtChosen(pluginId, paths, saving, done) {
+        const home = PluginSandboxService.home;
+        const folderOf = path => path.substring(0, path.lastIndexOf("/")) || "/";
+        const clean = paths.filter(path => PluginGrants.isCleanPath(path) && path !== "/");
+        const kept = PluginSandboxService.reservedPaths();
+        PluginSandboxService.lookAt(clean.concat(saving ? clean.map(folderOf) : []), found => {
+            const has = effectivePermissions(pluginId);
+            const folders = PluginSandboxService.documentFolders();
+            const named = (path, mode) => "fs:" + (path.startsWith(home + "/") ? "~" + path.substring(home.length) : path) + ":" + mode;
+            done(paths.map(path => {
+                const at = clean.indexOf(path) !== -1 ? found[path] : null;
+                const parent = saving && !at && clean.indexOf(path) !== -1 ? found[folderOf(path)]?.real : "";
+                const real = at?.real ?? (parent ? parent.replace(/\/$/, "") + path.substring(path.lastIndexOf("/")) : "");
+                const folder = at?.folder === true;
+                const full = mode => [path, real].some(where => PluginPermissions.isFullAccess(named(where, mode), _identity(pluginId)));
+                const permission = named(path, saving || (folder && !full("write")) ? "write" : "read");
+                const given = real !== "" && !(saving && folder) && PluginPermissions.canAsk(permission) && ![path, real].some(where => kept.some(other => PluginGrants.isBeneath(where, other)));
+                return {
+                    path: path,
+                    real: given ? real : "",
+                    folder: folder,
+                    size: at?.size ?? 0,
+                    permission: given ? permission : "",
+                    ask: given && full(saving ? "write" : "read") && !PluginPermissions.covers(has, permission, folders)
+                };
+            }));
+        });
+    }
+
+    // Lets the plugin have what the user chose from now on, by the names lookAtChosen() has. `late`:
+    // if it has to start again for it.
+    function allowChosen(pluginId, permissions, late) {
+        const plugin = availablePlugins[pluginId];
+        if (!plugin || plugin.grants || pluginRuntimes[pluginId]?.sandboxed !== true)
+            return;
+        const has = effectivePermissions(pluginId);
+        for (const permission of permissions) {
+            if (permission && !PluginPermissions.covers(has, permission, PluginSandboxService.documentFolders()))
+                _decide(pluginId, {
+                    permission: permission
+                }, true, true);
+        }
+        if (!late)
+            return;
+        _moving[pluginId] = "closed";
+        moveTimer.restart();
+    }
+
     // Takes back what a running plugin asked: it stops, and the user has not said anything.
     function _dropAsks(pluginId) {
         const ids = Object.keys(_asks).filter(id => id.startsWith(pluginId + "\n"));
@@ -927,8 +1009,8 @@ Singleton {
             done(false);
     }
 
-    // The user's answer: "always", "session", "never", or "" for none, which holds until the
-    // shell stops.
+    // The user's answer: "always", "session", "never", "program" for all that the program of a
+    // command does and for good, or "" for none, which holds until the shell stops.
     function answerAsk(pluginId, need, answer) {
         const id = pluginId + "\n" + PluginPermissions.askKey(need);
         const waiting = _asks[id];
@@ -937,14 +1019,17 @@ Singleton {
         delete _asks[id];
         if (answer === "always" && need.command && !PluginCommands.isLasting(need.command))
             answer = "session";
-        const allowed = answer === "always" || answer === "session";
-        _decide(pluginId, need, allowed, answer === "always" || answer === "never");
+        const all = answer === "program" && !!need.program;
+        const allowed = all || answer === "always" || answer === "session";
+        _decide(pluginId, all ? {
+            permission: need.program
+        } : need, allowed, all || answer === "always" || answer === "never");
         for (const done of waiting)
             done(allowed);
         // A permission is a worker's: the plugin moves to the one that has it, and so does one
         // with a command of its own from a worker it shares.
-        if (allowed && (need.permission || PluginSandboxService.sharesWorker(pluginId))) {
-            _moving[pluginId] = Date.now() + 30000;
+        if (allowed && (all || need.permission || PluginSandboxService.sharesWorker(pluginId))) {
+            _moving[pluginId] = true;
             moveTimer.restart();
         }
     }
@@ -968,8 +1053,8 @@ Singleton {
             lines: command ? [] : accessLines(request.pluginId, [request.need.permission]),
             command: command ? PluginCommands.commandText(command) : "",
             note: notes.join("\n"),
-            full: !command && PluginPermissions.isFull([request.need.permission]),
-            danger: !!command || PluginPermissions.isFull([request.need.permission]),
+            full: !command && wouldHaveFullAccess(request.pluginId, [request.need.permission]),
+            danger: !!command || wouldHaveFullAccess(request.pluginId, [request.need.permission]),
             answers: [
                 {
                     text: I18n.tr("Don't allow", "plugin access dialog"),
@@ -984,6 +1069,11 @@ Singleton {
                     text: I18n.tr("Always allow", "plugin access dialog"),
                     answer: "always"
                 }
+            ] : []).concat(command && request.need.program ? [
+                {
+                    text: I18n.tr("Full access: always allow anything it does with %1", "plugin access dialog, button that gives full access, %1 is what the command runs: the name of a program, or 'a terminal'").arg(programLabel(request.need.program.substring(4))),
+                    answer: "program"
+                }
             ] : [])
         };
     }
@@ -994,6 +1084,7 @@ Singleton {
         // Not one that only runs inside the shell, or whose manifest is a list to take or leave.
         const limited = _refusedAccess(request.pluginId, availablePlugins[request.pluginId] ?? {}).length === 0;
         const full = wouldHaveFullAccess(request.pluginId, request.permissions);
+        const later = (pluginRuntimes[request.pluginId]?.mayRun ?? []).map(name => programLabel(name.substring(4)));
         const without = {
             text: update ? I18n.tr("Keep current access", "plugin access dialog, about an updated plugin that wants more") : I18n.tr("Enable without this", "plugin access dialog"),
             answer: "limited"
@@ -1009,6 +1100,8 @@ Singleton {
             note = I18n.tr("Without this it runs in its sandbox, and some of it may not work. You can allow each of these later on the plugin's page in Settings.", "plugin access dialog, about enabling a plugin without what it asks for");
         else if (update)
             note = I18n.tr("The update is installed. The plugin does not run until you allow this.", "plugin access dialog, about an updated plugin");
+        if (later.length > 0 && !update)
+            note += "\n" + I18n.tr("Some of what it does takes %1. You are asked when it gets there.", "plugin access dialog, %1 is a list of programs a plugin runs outside of its sandbox").arg(later.join(", "));
         return {
             pluginId: request.pluginId,
             title: update ? I18n.tr("The plugin %1 was updated and wants more access", "plugin access dialog title, %1 is the plugin name").arg(name) : I18n.tr("Enable the plugin %1?", "plugin access dialog title, %1 is the plugin name").arg(name),
@@ -1033,19 +1126,20 @@ Singleton {
         callback?.(isPluginLoaded(pluginId));
     }
 
-    // Plugin id -> when it is loaded again with what it was just allowed, at the latest.
+    // Plugin id -> true if it is to be loaded again with what it was just allowed, or "closed" if
+    // that waits until nothing of it is open, which would close.
     property var _moving: ({})
     Timer {
         id: moveTimer
 
         interval: 1200
-        onTriggered: root._move(Date.now())
+        onTriggered: root._move()
     }
 
     // Not while its worker still does what the user just allowed: that would end with it.
-    function _move(now) {
+    function _move() {
         for (const id of Object.keys(_moving)) {
-            if (loadedPlugins[id] && now < _moving[id] && PluginSandboxService.isBusy(id))
+            if (loadedPlugins[id] && (PluginSandboxService.isBusy(id) || (_moving[id] === "closed" && PluginSandboxService.isShowing(id))))
                 continue;
             delete _moving[id];
             if (loadedPlugins[id])
@@ -1060,11 +1154,26 @@ Singleton {
             SettingsData.removePluginSetting(pluginId, "askedAccess");
         SettingsData.setPluginSetting(pluginId, "grantedPermissions", permissions);
         SettingsData.setPluginSetting(pluginId, "grantedTo", availablePlugins[pluginId]?.pluginDirectory ?? "");
+        SettingsData.setPluginSetting(pluginId, "accessVersion", accessVersion);
+    }
+
+    // What the names in grantedPermissions mean: with 2 there is one for each program, folder and
+    // service, where one name was for all of them.
+    readonly property int accessVersion: 2
+
+    // A plugin in use that was allowed everything by the earlier names has what it wants by the
+    // ones there are now, once. One that is not in use is asked for them when it is enabled.
+    function _carryOver(pluginId, runtime) {
+        const granted = grantedPermissions(pluginId);
+        if (granted === null || !_isRecordOf(pluginId) || SettingsData.getPluginSetting(pluginId, "accessVersion", 1) === accessVersion)
+            return;
+        _recordAccess(pluginId, PluginPermissions.carriedOver(granted, _inUse(pluginId) ? runtime.wanted.concat(runtime.mayRun ?? []) : null));
     }
 
     // If the user had the plugin in use: enabled it, or placed a widget of it.
     function _inUse(pluginId) {
-        return SettingsData.getPluginSetting(pluginId, "enabled", false) === true || SettingsData.widgetInstanceListKeys.some(key => (SettingsData[key] ?? []).some(instance => instance?.widgetType === pluginId));
+        const enabled = SettingsData.getPluginSetting(pluginId, "enabled", null);
+        return enabled === true || enabled === null && SettingsData.widgetInstanceListKeys.some(key => (SettingsData[key] ?? []).some(instance => instance?.widgetType === pluginId));
     }
 
     // All a plugin asks for. One whose manifest lists its own grants asks for that list as
@@ -1076,17 +1185,39 @@ Singleton {
             return plugin.grants.length > 0 ? ["grants:" + PluginGrants.identity(plugin.grants)] : [];
         const now = _sessionAsked(plugin.id);
         const asked = _askedAccess(plugin.id).permissions.concat(now.permissions, now.refused).filter(PluginPermissions.canAsk);
-        return PluginPermissions.wanted(_declared(plugin), runtime.detected.concat(asked), !runtime.sandboxed, plugin.id);
+        return PluginPermissions.wanted(_declared(plugin), _detected(plugin, runtime).concat(asked), !runtime.sandboxed, plugin.id);
     }
 
     function _declared(plugin) {
-        return (Array.isArray(plugin.permissions) ? plugin.permissions : []).concat(_provides(plugin) ? ["process"] : []);
+        return Array.isArray(plugin.permissions) ? plugin.permissions.map(name => PluginPermissions.spelled(name, PluginSandboxService.home)) : [];
+    }
+
+    // What the code shows, and what the plugin is for.
+    function _detected(plugin, runtime) {
+        return (runtime?.detected ?? []).concat(_provides(plugin) ? ["process"] : []);
+    }
+
+    // What PluginPermissions tells a plugin's own files by.
+    function _identity(pluginId) {
+        return {
+            id: pluginId,
+            name: availablePlugins[pluginId]?.name ?? "",
+            programs: pluginRuntimes[pluginId]?.programs ?? []
+        };
+    }
+
+    // What the user can allow besides what the plugin wants.
+    function _offered(pluginId) {
+        const runtime = pluginRuntimes[pluginId];
+        return runtime?.sandboxed ? PluginPermissions.optional(runtime.wanted ?? [], runtime.runs === true, runtime.mayRun) : [];
     }
 
     // What it wants by its manifest and its code, or may be given besides.
     function _wantedUnasked(pluginId) {
-        const wants = PluginPermissions.wanted(_declared(availablePlugins[pluginId] ?? {}), pluginRuntimes[pluginId]?.detected, false, pluginId);
-        return wants.concat(PluginPermissions.optional(wants));
+        const plugin = availablePlugins[pluginId] ?? {};
+        const runtime = pluginRuntimes[pluginId];
+        const wants = PluginPermissions.wanted(_declared(plugin), _detected(plugin, runtime), false, pluginId);
+        return wants.concat(PluginPermissions.optional(wants, runtime?.runs === true, runtime?.mayRun));
     }
 
     // After the user said something about what a running plugin asked for.
@@ -1121,7 +1252,7 @@ Singleton {
     // The enforced permissions a plugin has: what it wants and the user allowed. The shell
     // holds it to them outside of itself; inside, nothing can be kept from it.
     function effectivePermissions(pluginId) {
-        return PluginPermissions.effective(pluginRuntimes[pluginId]?.wanted ?? [], _allowedNow(pluginId));
+        return PluginPermissions.effective(pluginRuntimes[pluginId]?.wanted ?? [], _allowedNow(pluginId), _offered(pluginId));
     }
 
     // For the plugin's page, as PluginPermissions.listed() has it.
@@ -1130,7 +1261,7 @@ Singleton {
         if (!plugin || plugin.grants)
             return [];
         const runtime = pluginRuntimes[pluginId];
-        return PluginPermissions.listed(plugin.permissions, runtime?.detected, runtime?.wanted ?? [], _allowedNow(pluginId), grantedPermissions(pluginId) ?? []);
+        return PluginPermissions.listed(_declared(plugin), _detected(plugin, runtime), runtime?.wanted ?? [], _allowedNow(pluginId), grantedPermissions(pluginId) ?? [], _offered(pluginId));
     }
 
     // The switch is the user's answer from now on, whatever was said to a prompt: off, the
@@ -1148,12 +1279,31 @@ Singleton {
         const plugin = availablePlugins[pluginId];
         if (plugin?.grants)
             return PluginGrants.hasBroadAccess(plugin.grants);
-        return PluginPermissions.isFull(effectivePermissions(pluginId));
+        return PluginPermissions.isFull(effectivePermissions(pluginId), _identity(pluginId));
+    }
+
+    // What the user can tell the plugin's access by: "full" if it reaches everything the account
+    // can, "extra" if it has something besides what every plugin has, or "".
+    function accessLevel(pluginId) {
+        if (hasFullAccess(pluginId))
+            return "full";
+        const plugin = availablePlugins[pluginId];
+        return (plugin?.grants ?? effectivePermissions(pluginId)).length > 0 ? "extra" : "";
+    }
+
+    function accessLevelLabel(level) {
+        switch (level) {
+        case "full":
+            return I18n.tr("Full access", "plugin access level");
+        case "extra":
+            return I18n.tr("Sandboxed, with extra access", "plugin access level");
+        }
+        return I18n.tr("Sandboxed", "plugin access level");
     }
 
     function wouldHaveFullAccess(pluginId, permissions) {
         const plugin = availablePlugins[pluginId];
-        return plugin?.grants ? PluginGrants.hasBroadAccess(plugin.grants) : PluginPermissions.isFull(permissions);
+        return plugin?.grants ? PluginGrants.hasBroadAccess(plugin.grants) : PluginPermissions.isFull(permissions, _identity(pluginId));
     }
 
     // What a plugin asks for, in words: [{ icon, text, description }].
@@ -1174,7 +1324,7 @@ Singleton {
 
     function accessDescription(pluginId, name) {
         const why = name === "in_shell" ? runtimeReason(pluginId).replace(/[.]?$/, ". ") : "";
-        return (why === ". " ? "" : why) + permissionDescription(name);
+        return (why === ". " ? "" : why) + permissionDescription(name, wouldHaveFullAccess(pluginId, [name]));
     }
 
     // Plugin id -> what is under way for a plugin that is being started: { token, asking,
@@ -1264,25 +1414,72 @@ Singleton {
         if (PluginSandboxService.unavailableReason())
             return inShell("unavailable");
         const dir = plugin.pluginDirectory;
-        const entries = Object.values(plugin.componentPaths || {}).concat([plugin.settingsPath, plugin.startupCheckPath]).filter(path => typeof path === "string" && path.startsWith(dir + "/")).map(path => path.substring(dir.length + 1));
+        const entries = Object.values(plugin.componentPaths || {}).concat([plugin.settingsPath, plugin.startupCheckPath]).filter(path => typeof path === "string" && path.startsWith(dir + "/")).map(path => path.substring(dir.length + 1).replace(/^\/+/, "").replace(/\?.*$/, ""));
+        const current = () => availablePlugins[pluginId] === plugin;
         Proc.runCommand("plugin-scan-" + pluginId, PluginCompat.command(dir), (output, exitCode) => {
-            if (availablePlugins[pluginId] !== plugin)
+            if (!current())
                 return;
             const found = PluginCompat.parse(output, dir);
             if (entries.length === 0 || entries.some(entry => !found[entry]))
                 return inShell("scan");
-            const result = PluginCompat.analyze(found, entries, PluginApi);
-            result.detected = PluginPermissions.detect(found);
-            if (result.blockers.length > 0)
-                return inShell("uses", result);
-            done(_setRuntime(pluginId, {
-                sandboxed: true,
-                reason: "",
-                blockers: [],
-                uses: result.uses,
-                detected: result.detected
-            }));
+            const result = PluginCompat.analyze(found, entries, PluginApi, !!plugin.componentPaths?.desktop);
+            Proc.runCommand("plugin-read-" + pluginId, PluginScan.command(dir), text => {
+                if (!current())
+                    return;
+                const lines = PluginScan.parse(text);
+                const names = PluginPermissions.detect(found, lines, {
+                    id: pluginId,
+                    name: plugin.name
+                });
+                _onThisComputer(pluginId, names, (detected, programs) => {
+                    if (!current())
+                        return;
+                    // A program that is run with any arguments reaches everything: that is asked
+                    // when the plugin runs it, and not all at once before anything was done.
+                    const runs = name => name.startsWith("run:");
+                    result.detected = detected.filter(name => !runs(name));
+                    result.mayRun = detected.filter(runs);
+                    result.programs = programs;
+                    result.runs = result.mayRun.length > 0 || PluginScan.read(lines).runs.length > 0;
+                    if (result.blockers.length > 0)
+                        return inShell("uses", result);
+                    done(_setRuntime(pluginId, {
+                        sandboxed: true,
+                        reason: "",
+                        blockers: [],
+                        uses: result.uses,
+                        detected: result.detected,
+                        mayRun: result.mayRun,
+                        programs: programs,
+                        runs: result.runs
+                    }));
+                });
+            }, 0);
         }, 0);
+    }
+
+    // `names` with the files and folders as they are here, and without the ones that are not,
+    // and the ones the plugin's settings name: done(names, programs), where `programs` are the
+    // folders that are called as a program is, whose own they are then.
+    function _onThisComputer(pluginId, names, done) {
+        const home = PluginSandboxService.home;
+        const folder = name => PluginPermissions.folderOf(name);
+        const located = names.map(name => folder(name) ? PluginSandboxService.located(name) : name).concat(PluginPermissions.named(pluginSettings(pluginId), home));
+        const paths = located.filter(folder).map(name => PluginGrants.expandHome(folder(name).path, home));
+        PluginSandboxService.lookAt(paths, found => {
+            const made = name => name.endsWith(":write") && PluginSandboxService.canMake(PluginGrants.expandHome(folder(name).path, home));
+            const there = located.filter(name => !folder(name) || !!found[PluginGrants.expandHome(folder(name).path, home)] || made(name))
+            // Only a folder can be given to be changed.
+            .map(name => folder(name) && found[PluginGrants.expandHome(folder(name).path, home)] && !found[PluginGrants.expandHome(folder(name).path, home)].folder ? name.replace(/:write$/, ":read") : name);
+            const words = path => path.substring(path.lastIndexOf("/") + 1).replace(/^\./, "");
+            const hidden = there.map(folder).filter(entry => entry && entry.path.startsWith("~/.")).map(entry => entry.path);
+            if (hidden.length === 0)
+                return done(there, []);
+            Proc.runCommand(null, ["sh", "-c", 'for p in "$@"; do command -v -- "$p" >/dev/null 2>&1 && echo "$p"; done; exit 0', "plugin-programs"].concat(hidden.map(words)), output => {
+                const programs = String(output ?? "").split("\n");
+                done(there, hidden.filter(path => programs.indexOf(words(path)) !== -1));
+            }, 0);
+        });
     }
 
     // Why the plugin runs inside the shell, for the user. Empty if it does not.
@@ -1399,7 +1596,102 @@ Singleton {
         awaited?.settle(false);
     }
 
+    // A program or a kind of program, as the end of a sentence.
+    function programLabel(name) {
+        switch (name) {
+        case "administrator":
+            return I18n.tr("administrator rights", "what a plugin wants to run, as the end of a sentence");
+        case "terminal":
+            return I18n.tr("a terminal", "what a plugin wants to run, as the end of a sentence");
+        case "typing":
+            return I18n.tr("your keyboard and mouse", "what a plugin wants to use, as the end of a sentence");
+        }
+        return name;
+    }
+
+    // What a permission for one thing is for: { icon, label, description }, or null.
+    function _exactPermission(id, full) {
+        const parts = PluginPermissions.parts(id);
+        if (!parts)
+            return null;
+        const make = (icon, label, description) => ({
+                    icon: icon,
+                    label: label,
+                    description: description
+                });
+        switch (id) {
+        case "use:brightness":
+            return make("brightness_6", I18n.tr("Change the screen brightness", "plugin permission"), I18n.tr("The brightness and the color temperature of your screens.", "plugin permission description"));
+        case "use:power-profile":
+            return make("speed", I18n.tr("Change the power profile", "plugin permission"), I18n.tr("How fast your computer runs and how much power it takes.", "plugin permission description"));
+        case "use:power":
+            return make("power_settings_new", I18n.tr("Lock, suspend and shut down", "plugin permission"), I18n.tr("It can do so at any time, also with work that is not saved.", "plugin permission description"));
+        case "use:networks":
+            return make("wifi", I18n.tr("Control your networks and VPN", "plugin permission"), I18n.tr("It can connect, disconnect, join new ones and change how they are set up, also which server looks up names.", "plugin permission description"));
+        case "use:bluetooth":
+            return make("bluetooth", I18n.tr("Control Bluetooth", "plugin permission"), I18n.tr("It can turn it on and off, and pair, connect and remove devices.", "plugin permission description"));
+        case "use:services":
+            return make("settings_applications", I18n.tr("Start and stop services", "plugin permission"), I18n.tr("The services that are installed, and what they have logged.", "plugin permission description"));
+        case "use:containers":
+            return make("deployed_code", I18n.tr("Start and stop containers", "plugin permission"), I18n.tr("The containers that are there, and what they have logged. It cannot make one or run anything in one.", "plugin permission description"));
+        case "use:container-cleanup":
+            return make("delete_sweep", I18n.tr("Delete containers, images and volumes", "plugin permission"), I18n.tr("What was in them is gone then.", "plugin permission description"));
+        case "use:terminal-sessions":
+            return make("terminal", I18n.tr("Start, switch and end your terminal sessions", "plugin permission"), I18n.tr("The sessions of tmux and zellij, by their names. It cannot write in them.", "plugin permission description"));
+        case "use:virtual-machines":
+            return make("computer", I18n.tr("Start and stop virtual machines", "plugin permission"), "");
+        case "use:modem":
+            return make("cell_tower", I18n.tr("Use your mobile connection", "plugin permission"), I18n.tr("It can read and send text messages, make calls, and see where the modem is.", "plugin permission description"));
+        case "use:devices":
+            return make("devices_other", I18n.tr("Control your devices and their lights", "plugin permission"), I18n.tr("Headsets, mice, fans and lights that are set up on this computer.", "plugin permission description"));
+        case "use:play":
+            return make("volume_up", I18n.tr("Play sound and video", "plugin permission"), "");
+        case "use:record-sound":
+            return make("mic", I18n.tr("Listen to sound", "plugin permission"), I18n.tr("What your computer plays, and what your microphone hears, at any time.", "plugin permission description"));
+        case "use:record-screen":
+            return make("screen_record", I18n.tr("Record the screen", "plugin permission"), I18n.tr("It sees everything that is on your screens and hears your microphone, at any time.", "plugin permission description"));
+        case "use:drives":
+            return make("hard_drive", I18n.tr("Mount and eject drives", "plugin permission"), "");
+        case "use:phone":
+            return make("smartphone", I18n.tr("Use your phone through KDE Connect", "plugin permission"), I18n.tr("It can ring it, lock it, send it text and links, see its notifications, and pair other phones.", "plugin permission description"));
+        case "use:screenshot":
+            return make("screenshot_monitor", I18n.tr("Take screenshots", "plugin permission"), I18n.tr("It sees everything that is on your screens, at any time.", "plugin permission description"));
+        case "use:paste":
+            return make("content_paste_go", I18n.tr("Paste for you", "plugin permission"), I18n.tr("It can put text into the window you are using, also into a terminal. It cannot press Enter or any other key.", "plugin permission description"));
+        case "use:calendar":
+            return make("calendar_month", I18n.tr("Use your calendar", "plugin permission"), I18n.tr("It can read your events and tasks, add new ones and mark tasks as done.", "plugin permission description"));
+        case "use:audio-effects":
+            return make("graphic_eq", I18n.tr("Change your audio effects", "plugin permission"), I18n.tr("The presets of Easy Effects.", "plugin permission description"));
+        case "run:administrator":
+            return make("admin_panel_settings", I18n.tr("Run commands as administrator", "plugin permission"), I18n.tr("Your password is still asked for as it is set up. What runs then can change anything on this computer.", "plugin permission description"));
+        case "run:terminal":
+            return make("terminal", I18n.tr("Open terminals and run commands in them", "plugin permission"), I18n.tr("Commands in a terminal are out of the sandbox: they reach everything your account can.", "plugin permission description"));
+        case "run:typing":
+            return make("keyboard", I18n.tr("Type and click for you", "plugin permission"), I18n.tr("In any window. It can do what you can do with your keyboard and mouse, which is everything your account can.", "plugin permission description"));
+        }
+        const reaches = I18n.tr("With it the plugin can reach everything your account can.", "plugin permission description");
+        const folder = PluginPermissions.folderOf(id);
+        const signsIn = folder && PluginPermissions.signsIn(folder.path) ? I18n.tr("What signs you in is kept in there: the plugin can use that account as you.", "plugin permission description, about a folder of a program's") : "";
+        if (folder)
+            return folder.mode === "write" ? make("edit_document", I18n.tr("Read and change %1", "plugin permission, %1 is a file or folder").arg(folder.path), full ? I18n.tr("Other programs do what is written in there.", "plugin permission description, about a folder") + " " + reaches : signsIn) : make("folder", I18n.tr("Read %1", "plugin permission, %1 is a file or folder").arg(folder.path), full ? I18n.tr("Keys or passwords are kept in there.", "plugin permission description, about a folder") + " " + reaches : signsIn);
+        switch (parts.kind) {
+        case "run":
+            return make("terminal", I18n.tr("Run %1 with any options", "plugin permission, %1 is the name of a program").arg(parts.value), I18n.tr("It runs out of the sandbox.", "plugin permission description, about a program") + " " + reaches);
+        case "dbus":
+            {
+                const service = parts.value.substring(parts.value.indexOf(":") + 1);
+                return make("hub", I18n.tr("Use the service %1", "plugin permission, %1 is the name of a D-Bus service").arg(service), !full ? I18n.tr("Whatever that program does for others it does for the plugin.", "plugin permission description, about a D-Bus service") : PluginGrants.servesAnything(service) ? reaches : I18n.tr("What that program does for others is not known here. It can be everything your account can do.", "plugin permission description, about a D-Bus service"));
+            }
+        case "secret":
+            return make("key", I18n.tr("Read and change the passwords saved as %1", "plugin permission, %1 is what a saved password is kept under").arg(parts.value), I18n.tr("It can also replace and delete them, for every account that is saved like this.", "plugin permission description, about saved passwords"));
+        }
+        return null;
+    }
+
     function permissionIcon(id) {
+        const exact = _exactPermission(id, false);
+        if (exact)
+            return exact.icon;
         switch (id) {
         case "in_shell":
             return "widgets";
@@ -1409,6 +1701,14 @@ Singleton {
             return "apps";
         case "microphone":
             return "mic";
+        case "camera":
+            return "photo_camera";
+        case "notifications_read":
+            return "notifications";
+        case "processes":
+            return "memory";
+        case "appearance":
+            return "palette";
         case "compositor":
             return "select_window_2";
         case "notepad":
@@ -1433,6 +1733,9 @@ Singleton {
     }
 
     function permissionLabel(id) {
+        const exact = _exactPermission(id, false);
+        if (exact)
+            return exact.label;
         switch (id) {
         case "in_shell":
             return I18n.tr("Run inside the shell", "plugin permission");
@@ -1440,6 +1743,14 @@ Singleton {
             return I18n.tr("Read and change any of your files", "plugin permission");
         case "apps":
             return I18n.tr("Start your applications", "plugin permission");
+        case "camera":
+            return I18n.tr("Use the camera", "plugin permission");
+        case "notifications_read":
+            return I18n.tr("Read your notifications", "plugin permission");
+        case "processes":
+            return I18n.tr("See your running programs", "plugin permission");
+        case "appearance":
+            return I18n.tr("Change the shell's colors", "plugin permission");
         case "microphone":
             return I18n.tr("Mute and unmute the microphone", "plugin permission");
         case "compositor":
@@ -1452,7 +1763,7 @@ Singleton {
             return I18n.tr("Open windows of its own", "plugin permission");
         case "process":
         case "shell_execute":
-            return I18n.tr("Run commands", "plugin permission");
+            return I18n.tr("Run any command", "plugin permission");
         case "dbus":
             return I18n.tr("Talk to other programs", "plugin permission, calls on the session bus");
         case "network":
@@ -1467,7 +1778,11 @@ Singleton {
         return id;
     }
 
-    function permissionDescription(id) {
+    // `full` if it is enough to reach everything the account can.
+    function permissionDescription(id, full) {
+        const exact = _exactPermission(id, full);
+        if (exact)
+            return exact.description;
         switch (id) {
         case "in_shell":
             return I18n.tr("Inside the shell nothing is kept from it: it reaches everything your account can.", "plugin permission description");
@@ -1475,6 +1790,14 @@ Singleton {
             return I18n.tr("Everything in your home folder, which includes what your session runs when it starts. With that it reaches everything your account can.", "plugin permission description");
         case "apps":
             return I18n.tr("Any installed application, as its launcher entry starts it.", "plugin permission description");
+        case "camera":
+            return I18n.tr("It can turn the camera on and see through it at any time while it runs.", "plugin permission description");
+        case "notifications_read":
+            return I18n.tr("What the notifications you get say, also the earlier ones, which can have codes and messages in them. It can dismiss them.", "plugin permission description");
+        case "processes":
+            return I18n.tr("Every program that runs and the command line it was started with, which can have file names and passwords in it.", "plugin permission description");
+        case "appearance":
+            return I18n.tr("It can switch between light and dark, make the colors from a picture, and set how warm night mode is.", "plugin permission description");
         case "microphone":
             return I18n.tr("It can turn the microphone on and set its level. It does not hear it.", "plugin permission description");
         case "compositor":
@@ -1487,13 +1810,13 @@ Singleton {
             return I18n.tr("Windows anywhere on your screens, over everything else, which can take the keyboard while they are open. One can be made to look like a prompt of the shell's: the shell writes the plugin's name on a window that takes the keyboard.", "plugin permission description");
         case "process":
         case "shell_execute":
-            return I18n.tr("Commands run as you: they reach everything your account can.", "plugin permission description");
+            return I18n.tr("Out of the sandbox and as you, for commands you write yourself. With it the plugin reaches everything your account can.", "plugin permission description");
         case "dbus":
             return I18n.tr("Through the session bus it reaches everything your account can.", "plugin permission description");
         case "network":
             return I18n.tr("Secure connections to public hosts, made through the shell.", "plugin permission description");
         case "clipboard_read":
-            return I18n.tr("What you last copied.", "plugin permission description");
+            return I18n.tr("What you copied last, and what is kept of what you copied before.", "plugin permission description");
         case "filesystem_write":
         case "filesystem_read":
             return I18n.tr("Your Documents, Downloads, Pictures, Music, Videos and Desktop folders.", "plugin permission description");
@@ -1883,6 +2206,8 @@ Singleton {
         // Nothing is given before the user says so, also if the shell stops meanwhile.
         if (grantedPermissions(pluginId) === null)
             _recordAccess(pluginId, []);
+        else if (!_inUse(pluginId))
+            _carryOver(pluginId, null);
         SettingsData.setPluginSetting(pluginId, "enabled", true);
         return runStartupGate(pluginId, onResult, "enable");
     }
@@ -1970,7 +2295,9 @@ Singleton {
             if (runtime.reason !== "unavailable") {
                 const earlier = _keepsEarlierAccess();
                 if (grantedPermissions(pluginId) === null)
-                    root._recordAccess(pluginId, earlier && !start.asking && root._inUse(pluginId) ? runtime.wanted : []);
+                    root._recordAccess(pluginId, earlier && !start.asking && root._inUse(pluginId) ? runtime.wanted.concat(runtime.mayRun ?? []) : []);
+                else
+                    root._carryOver(pluginId, runtime);
             }
             const pending = pendingPermissions(pluginId);
             if (!start.asking) {

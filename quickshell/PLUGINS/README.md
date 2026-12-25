@@ -96,7 +96,7 @@ The manifest file defines plugin metadata and configuration.
 - `grants`: Optional. What the plugin may reach, for a plugin that wants to be confined to it (see [SANDBOX.md](SANDBOX.md#confined-plugins))
 - `requires_dms`: Minimum DMS version requirement (e.g., ">=0.1.18", ">0.1.0")
 - `requires`: Array of required system tools/dependencies (e.g., ["curl", "jq"])
-- `permissions`: What the plugin may reach (e.g., ["settings_read", "network"]). The shell enforces `process`, `shell_execute`, `dbus`, `network`, `filesystem_read`, `filesystem_write`, `clipboard_read`, `compositor` and the others SANDBOX.md lists for a plugin that runs outside of it, and adds the ones it finds the code using; see [Security Considerations](#security-considerations)
+- `permissions`: What the plugin may reach (e.g., ["settings_read", "network"]). The shell enforces `network`, `filesystem_read`, `clipboard_read`, `compositor`, `fs:<path>:read`, `use:bluetooth` and the others SANDBOX.md lists for a plugin that runs outside of it, and adds the ones it finds the code using; see [Security Considerations](#security-considerations)
 
 ### Widget Component
 
@@ -1257,14 +1257,14 @@ Look for lines prefixed with:
 
 ## Security Considerations
 
-The shell runs plugins outside of itself, and there a plugin reaches only what its permissions allow: the ones in its manifest and the ones the shell finds its code using. A plugin that runs commands, calls the session bus, or that you let run inside the shell has the access your account has. The plugin's page in Settings says which it is and lets you take permissions away. See [SANDBOX.md](SANDBOX.md). Only install plugins from sources you trust.
+The shell runs plugins outside of itself, and there a plugin reaches only what its permissions allow: the ones in its manifest and the ones the shell finds its code using. Its commands and scripts run in its sandbox, and what they need outside of it is asked for one thing at a time: one folder, one service, what one kind of command does. A few of these are enough to reach everything your account can, like running containers with any options or running inside the shell. The question says so, and the plugin's page in Settings, where you can take permissions away. See [SANDBOX.md](SANDBOX.md). Only install plugins from sources you trust.
 
 The `permissions` list below is enforced for the names SANDBOX.md lists. Declare what the plugin uses: the shell finds commands and network use in the code either way, and what it does not find is asked about when the plugin does it. A plugin can ask for a permission itself with `PluginService.requestPermission(pluginId, name, callback)`; see [Asking](SANDBOX.md#asking).
 
 **Permissions:**
 - `settings_read`: Read plugin configuration
 - `settings_write`: Write plugin configuration
-- `process`: Execute system commands
+- `process`: Execute system commands. Says too little to be enforced: the shell asks for what the commands do
 - `network`: Network access
 
 A plugin that lists `grants` is held to those instead.

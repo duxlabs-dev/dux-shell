@@ -2,8 +2,7 @@ import QtQuick
 import qs.Runtime
 
 // The shell's file browser, asked for from inside a sandbox. The shell shows it and answers
-// with what the user picked. A picked path is a name: the plugin can open it only where an
-// fs grant covers it.
+// with what the user picked, once the plugin can use it.
 Item {
     id: root
 
@@ -27,6 +26,7 @@ Item {
     property var parentPopout: null
     property bool shouldBeVisible: false
     property bool allowStacking: false
+    property bool keepPopoutsOpen: false
     property int asked: 0
 
     signal accepted(var paths)
@@ -44,6 +44,7 @@ Item {
         shouldBeVisible = true;
         opened();
         Bridge.call("pick.file", {
+            files: Bridge.files(),
             mode: mode,
             title: browserTitle,
             filters: Array.isArray(filters) ? filters.map(String) : [],

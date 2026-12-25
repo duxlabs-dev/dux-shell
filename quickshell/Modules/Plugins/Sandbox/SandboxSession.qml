@@ -41,6 +41,10 @@ QtObject {
     // Instance id -> where the shell shows it; instance id -> what the worker reports for it.
     property var instances: ({})
     property var instanceStates: ({})
+    // What of it the user opened and has not closed, which closes if the plugin starts again: a
+    // popout, a detail page.
+    property var _places: ({})
+    readonly property bool showing: Object.keys(_places).length > 0
     // The last report for each kind of instance. A new instance starts from it: the shell asks
     // what a plugin's widget has (a popout, a detail page) the moment it creates one.
     property var kindStates: ({})
@@ -96,6 +100,8 @@ QtObject {
         const next = Object.assign({}, instances);
         delete next[id];
         instances = next;
+        for (const place of Object.keys(_places).filter(place => place.startsWith(id + "\n")))
+            _place(place, false);
         const states = Object.assign({}, instanceStates);
         delete states[id];
         instanceStates = states;
@@ -104,7 +110,19 @@ QtObject {
         });
     }
 
+    function _place(place, open) {
+        if (place in _places === open)
+            return;
+        const next = Object.assign({}, _places);
+        delete next[place];
+        _places = open ? Object.assign(next, {
+            [place]: true
+        }) : next;
+    }
+
     function sendEvent(id, name, data) {
+        if (name === "open" || name === "close")
+            _place(id + "\n" + data?.name, name === "open");
         worker.send("instance.event", {
             id: id,
             name: name,

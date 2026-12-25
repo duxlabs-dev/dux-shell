@@ -1,7 +1,6 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
-import QtQml
 import QtQuick
 import Quickshell
 import qs.Runtime
@@ -12,89 +11,18 @@ Singleton {
     id: root
 
     readonly property var d: Bridge.shared.MprisController ?? ({})
-    readonly property QtObject activePlayer: d.activePlayer ? active : null
+    // The players as MprisPlayer objects, which stay the same for as long as the player is there.
+    readonly property Rows players: Rows {
+        type: "file:///Quickshell/Services/Mpris/types/MprisPlayer.qml"
+        key: "dbusName"
+        rows: root.d.availablePlayers ?? []
+    }
+    readonly property var availablePlayers: players.values
+    readonly property QtObject activePlayer: availablePlayers.find(player => player.dbusName === d.activePlayer?.dbusName) ?? null
     readonly property real activePlayerStableLength: d.activePlayerStableLength ?? 0
     readonly property string stableTitle: d.stableTitle ?? ""
     readonly property string stableArtist: d.stableArtist ?? ""
     readonly property string stableAlbum: d.stableAlbum ?? ""
-    readonly property var availablePlayers: {
-        const out = [];
-        for (let i = 0; i < players.count; i++)
-            out.push(players.objectAt(i));
-        return out;
-    }
-
-    // A media player as the shell reports it. The position is not followed: it is where the
-    // track was when something else about the player last changed.
-    component Player: QtObject {
-        property var player: ({})
-        readonly property string identity: player.identity ?? ""
-        readonly property string dbusName: player.dbusName ?? ""
-        readonly property string desktopEntry: player.desktopEntry ?? ""
-        readonly property string trackTitle: player.trackTitle ?? ""
-        readonly property string trackArtist: player.trackArtist ?? ""
-        readonly property string trackAlbum: player.trackAlbum ?? ""
-        readonly property string trackArtUrl: player.trackArtUrl ?? ""
-        readonly property int playbackState: player.playbackState ?? 0
-        readonly property bool isPlaying: player.isPlaying ?? false
-        readonly property real length: player.length ?? 0
-        readonly property real volume: player.volume ?? 0
-        readonly property bool canPlay: player.canPlay ?? false
-        readonly property bool canPause: player.canPause ?? false
-        readonly property bool canTogglePlaying: player.canTogglePlaying ?? false
-        readonly property bool canGoNext: player.canGoNext ?? false
-        readonly property bool canGoPrevious: player.canGoPrevious ?? false
-        readonly property bool canSeek: player.canSeek ?? false
-        property real position: 0
-
-        function act(action, seconds) {
-            Bridge.act("MprisController", "player", seconds === undefined ? [dbusName, action] : [dbusName, action, seconds]);
-        }
-
-        function play() {
-            act("play");
-        }
-
-        function pause() {
-            act("pause");
-        }
-
-        function togglePlaying() {
-            act("togglePlaying");
-        }
-
-        function stop() {
-            act("stop");
-        }
-
-        function next() {
-            act("next");
-        }
-
-        function previous() {
-            act("previous");
-        }
-
-        function seek(seconds) {
-            act("seek", Number(seconds) || 0);
-        }
-    }
-
-    // Stays the same object while there is an active player, so that a plugin can connect to it.
-    Player {
-        id: active
-        player: root.d.activePlayer ?? ({})
-    }
-
-    Instantiator {
-        id: players
-        model: root.d.availablePlayers ?? []
-
-        delegate: Player {
-            required property var modelData
-            player: modelData
-        }
-    }
 
     function play() {
         Bridge.act("MprisController", "play", []);
@@ -124,7 +52,29 @@ Singleton {
         Bridge.act("MprisController", "previousOrRewind", []);
     }
 
-    // MprisPlaybackState.Stopped, which a worker has no module to name.
+    // The one the shell shows and its keys control.
+    function setActivePlayer(player) {
+        if (player?.dbusName)
+            Bridge.act("MprisController", "player", [player.dbusName, "activate"]);
+    }
+
+    // A player keeps its position current by itself.
+    function addPositionRef() {
+    }
+
+    function removePositionRef() {
+    }
+
+    function refreshPosition(player) {
+        if (player?.positionSupported)
+            player.positionChanged();
+    }
+
+    function isFirefoxYoutubeHoverPreview(player) {
+        return (player?.identity ?? "").toLowerCase().includes("firefox") && /^https?:\/\/(www\.)?youtube\.com\/?($|\?|#)/i.test(player.metadata["xesam:url"] ?? "");
+    }
+
+    // MprisPlaybackState.Stopped
     function isIdle(player) {
         return !!player && player.playbackState === 0;
     }

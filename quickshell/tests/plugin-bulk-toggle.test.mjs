@@ -54,6 +54,7 @@ function createService({ availablePlugins, loadedPlugins, desktopWidgetInstances
             return context.loadedPlugins[id] !== undefined;
         },
         grantedPermissions: () => [],
+        _inUse: () => true,
         disablePlugin(id) {
             calls.disabled.push(id);
             delete context.loadedPlugins[id];

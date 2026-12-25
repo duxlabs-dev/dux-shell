@@ -92,7 +92,7 @@ Singleton {
                 return props;
             found = found ?? props;
         }
-        return found;
+        return found ?? Bridge.shared.DashRegistry?.entries?.[id] ?? null;
     }
 
     function entry(id) {
@@ -109,6 +109,21 @@ Singleton {
 
     function optionSpecs(id) {
         return _shown(id)?.optionSpecs ?? [];
+    }
+
+    function sheetOptionSpecs(id, tabScope = false) {
+        return optionSpecs(id).filter(spec => spec.settingsOnly !== true && !(tabScope && spec.cardOnly === true));
+    }
+
+    // The shell keeps what is one of the options the plugin declares.
+    function setOptions(id, values, instanceId = "") {
+        Bridge.act("DashRegistry", "setOptions", [String(id), JSON.parse(JSON.stringify(values ?? {})), String(instanceId)]);
+    }
+
+    function setOption(id, key, value, instanceId = "") {
+        setOptions(id, {
+            [key]: value
+        }, instanceId);
     }
 
     function hasOptions(id) {

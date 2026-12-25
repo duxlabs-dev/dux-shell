@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Services
 import "../../../Common/PluginGrants.js" as PluginGrants
+import "../../../Common/PluginPermissions.js" as PluginPermissions
 
 // A plugin's D-Bus calls, for the services its dbus grants name. The calls are made by the
 // shell's daemon, as the shell's own are.
@@ -132,19 +133,43 @@ QtObject {
             return true;
         }
         const checked = PluginGrants.dbusRequest(session.granted, what, request.args);
-        if (!checked.error)
+        if (!checked.error) {
             _carry(request, what, checked, false);
-        else if (session.derived && PluginGrants.DBUS_REQUESTS.indexOf(what) !== -1)
-            session.ask(request, {
-                permission: "dbus"
-            }, () => _carry(request, what, Object.assign({}, request.args), true), () => request.fail(checked.error));
-        else
-            request.fail(checked.error);
+            return true;
+        }
+        // The services there are, as far as they are its business.
+        if (what === "listNames" && session.derived) {
+            request.reply({
+                result: {
+                    names: []
+                }
+            });
+            return true;
+        }
+        const permission = session.derived ? _missing(what, request.args) : "";
+        session.ask(request, permission ? {
+            permission: permission
+        } : null, () => {
+            const allowed = PluginGrants.dbusRequest(session.granted.concat(PluginPermissions.grants([permission]).filter(grant => grant.kind === "dbus")), what, request.args);
+            if (allowed.error)
+                request.fail(allowed.error);
+            else
+                _carry(request, what, allowed, false);
+        }, () => request.fail(checked.error));
         return true;
     }
 
-    // `open` for a plugin that is not confined, or that the user just allowed the bus: that is
-    // passed on as it asked, as it is inside the shell.
+    // The permission for the service a request is about, "" if it is not about one.
+    function _missing(what, args) {
+        const peer = what === "subscribe" ? args?.sender : args?.dest;
+        const name = peer === PluginGrants.DBUS_DRIVER ? PluginGrants.askedOfDriver(args) : peer;
+        const permission = PluginPermissions.servicePermission(args?.bus, name);
+        // One that is allowed already was refused for something else.
+        return permission && PluginGrants.dbusAllowed(session.granted, args.bus, name) ? "" : permission;
+    }
+
+    // `open` for a plugin that is not confined: that is passed on as it asked, as it is inside
+    // the shell.
     function _carry(request, what, checked, open) {
         switch (what) {
         case "call":

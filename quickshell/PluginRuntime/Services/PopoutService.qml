@@ -25,6 +25,140 @@ Singleton {
         _call(name, tab === undefined ? args : [tab].concat(args));
     }
 
+    readonly property var d: Bridge.shared.PopoutService ?? ({})
+    readonly property bool islandControlCenterOpen: d.islandControlCenterOpen ?? false
+    readonly property Popout controlCenterPopout: Popout {
+        name: "controlCenterPopout"
+        shown: root.d.controlCenterShown ?? false
+        closing: root.d.controlCenterClosing ?? false
+        onOpenAsked: root.openControlCenter()
+        onCloseAsked: root.closeControlCenter()
+    }
+    readonly property QtObject controlCenterLoader: QtObject {
+        property bool active: true
+        readonly property var item: root.controlCenterPopout
+    }
+    readonly property PlacedPopout batteryPopout: PlacedPopout {
+        name: "batteryPopout"
+        shown: root.d.batteryShown ?? false
+        onAsked: (what, at) => root[what + "Battery"](...at)
+    }
+    readonly property QtObject batteryPopoutLoader: QtObject {
+        property bool active: true
+        readonly property var item: root.batteryPopout
+    }
+    readonly property PlacedPopout processListPopout: PlacedPopout {
+        name: "processListPopout"
+        shown: root.d.processListShown ?? false
+        onAsked: (what, at) => root[what + "ProcessList"](...at)
+    }
+    readonly property QtObject processListPopoutLoader: QtObject {
+        property bool active: true
+        readonly property var item: root.processListPopout
+    }
+    readonly property Popout dankDashPopout: Popout {
+        property bool dashVisible: false
+
+        onShownChanged: dashVisible = shown
+        onDashVisibleChanged: {
+            if (shown && !dashVisible)
+                root.closeDankDash();
+        }
+        name: "dankDashPopout"
+        shown: root.d.dashShown ?? false
+        closing: root.d.dashClosing ?? false
+        onOpenAsked: root.openDankDash()
+        onCloseAsked: root.closeDankDash()
+
+        function requestTab(tab) {
+            root.openDankDash(tab);
+        }
+    }
+    readonly property QtObject settingsModal: QtObject {
+        function show() {
+            root.openSettings();
+        }
+
+        function hide() {
+            root.closeSettings();
+        }
+
+        function toggle() {
+            root.toggleSettings();
+        }
+
+        function openPluginSettings(pluginId) {
+            root.openSettingsWithTab("plugin:" + pluginId);
+        }
+    }
+
+    // One of the shell's popouts, as far as a plugin gets to know of it: whether it is open.
+    component Popout: QtObject {
+        id: popout
+
+        required property string name
+        property bool shown: false
+        property bool closing: false
+        readonly property bool shouldBeVisible: shown
+        readonly property bool isClosing: closing
+        readonly property bool anyModalOpen: false
+        readonly property var contentWindow: null
+        readonly property var transientSurfaceTracker: null
+        property var customKeyboardFocus: null
+
+        signal openAsked
+        signal closeAsked
+
+        function open() {
+            openAsked();
+        }
+
+        function close() {
+            closeAsked();
+        }
+
+        function toggle() {
+            if (shouldBeVisible)
+                close();
+            else
+                open();
+        }
+
+        // Without the animation, for what must not see it.
+        function instantClose() {
+            root._call(name, []);
+        }
+    }
+
+    // One that a plugin places before it opens it.
+    component PlacedPopout: Popout {
+        id: placed
+
+        property var at: []
+        property var screen: null
+        property string triggerSection: ""
+
+        signal asked(string what, var at)
+
+        onOpenAsked: asked("open", at)
+        onCloseAsked: asked("close", [])
+
+        function setBarContext(position, bottomGap) {
+        }
+
+        function setTriggerPosition(x, y, width, section, targetScreen) {
+            screen = targetScreen;
+            triggerSection = String(section ?? "");
+            at = [x, y, width, section, targetScreen];
+        }
+    }
+
+    function closeIslandActivity(activityId) {
+        if (activityId === "controlcenter")
+            closeControlCenter();
+        return false;
+    }
+
     function openControlCenter(x, y, width, section, screen) {
         _at("openControlCenter", x, y, width, section, screen);
     }
@@ -127,6 +261,14 @@ Singleton {
 
     function openSettingsWithTab(tabName) {
         _call("openSettingsWithTab", [String(tabName ?? "")]);
+    }
+
+    function focusOrToggleSettingsWithTab(tabName) {
+        _call("focusOrToggleSettingsWithTab", [String(tabName ?? "")]);
+    }
+
+    function openSwitchUser() {
+        _call("openSwitchUser", []);
     }
 
     function openDankLauncherV2WithQuery(query) {

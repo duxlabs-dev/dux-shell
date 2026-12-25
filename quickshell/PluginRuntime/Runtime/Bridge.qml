@@ -37,6 +37,10 @@ Singleton {
     property var state: ({})
     property var builtIn: ({})
 
+    // The widget that was last clicked, as the shell said where it is: { x, y, width, screen }.
+    // A pill does not know its place, which is in a window of the shell's.
+    property var pill: null
+
     readonly property ListModel instances: ListModel {}
     // Instance id -> what the shell says about where it is shown.
     property var instanceProps: ({})
@@ -191,6 +195,15 @@ Singleton {
         builtIn = _with(builtIn, id, undefined);
     }
 
+    // Only made for a plugin that has the user choose a file.
+    property var _picked: null
+
+    function _take(pick) {
+        if (!_picked)
+            _picked = Qt.createComponent("Picked.qml").createObject(root);
+        _picked.take(pick);
+    }
+
     // The plugins the worker started with. Called by the entry once it listens.
     function begin() {
         const initial = start.plugins ?? {};
@@ -226,6 +239,9 @@ Singleton {
                 return;
             case "instance.remove":
                 root._removeInstance(data.id);
+                return;
+            case "picked":
+                root._take(data);
                 return;
             case "instance.event":
                 root.instanceEvent(data.id, data.name, data.data);

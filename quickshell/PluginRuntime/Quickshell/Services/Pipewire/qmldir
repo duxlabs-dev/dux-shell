@@ -1,0 +1,2 @@
+module Quickshell.Services.Pipewire
+prefer /Quickshell/Services/Pipewire/types/

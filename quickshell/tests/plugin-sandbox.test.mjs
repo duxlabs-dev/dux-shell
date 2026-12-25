@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { posix } from "node:path";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, posix } from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -12,6 +13,7 @@ const PluginGrants = loadScript(new URL("../Common/PluginGrants.js", import.meta
 const PluginCompat = loadScript(new URL("../Common/PluginCompat.js", import.meta.url));
 const PluginPermissions = loadScript(new URL("../Common/PluginPermissions.js", import.meta.url));
 const PluginCommands = loadScript(new URL("../Common/PluginCommands.js", import.meta.url));
+const PluginScan = loadScript(new URL("../Common/PluginScan.js", import.meta.url));
 const PluginApi = loadScript(new URL("../Common/PluginApi.js", import.meta.url));
 const PluginShared = loadScript(new URL("../Common/PluginShared.js", import.meta.url));
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -34,16 +36,19 @@ const standIns = {
 };
 
 // PluginService around one plugin. `sources` maps file names to text, `granted` is the stored
-// permission list, `earlier` means enabled before permissions were recorded.
-function service({ sources = { "Widget.qml": "import qs.Common\nItem {\n    width: Theme.spacingM\n}\n" }, unavailable = "", runInShell = false, policy = false, granted, earlier = true, answer, ownWorker = false, grantedTo = "/plugins/p", inUse = true } = {}) {
+// permission list, `earlier` means enabled before permissions were recorded. `files` are the
+// user's own that exist, by path: "folder" or "file".
+function service({ files = {}, stored = {}, sources = { "Widget.qml": "import qs.Common\nItem {\n    width: Theme.spacingM\n}\n" }, unavailable = "", runInShell = false, policy = false, granted, earlier = true, answer, ownWorker = false, grantedTo = "/plugins/p", inUse = true } = {}) {
     const calls = { components: [], started: [], errors: {}, scans: 0, asked: [], asks: [], toasts: [], errorToasts: [], disabled: [] };
-    const settings = Object.assign({ runInShell, ownWorker }, inUse ? { enabled: true } : {}, granted === undefined ? {} : { grantedPermissions: granted, grantedTo });
+    const settings = Object.assign({ runInShell, ownWorker }, inUse ? { enabled: true } : {}, granted === undefined ? {} : { grantedPermissions: granted, grantedTo }, stored);
     const context = vm.createContext({
         Object,
         PluginCompat,
         PluginPermissions,
         PluginGrants,
         PluginApi,
+        PluginScan,
+        accessVersion: 2,
         AdminPolicy: { sandboxedPluginsOnly: policy },
         I18n: { tr: text => Object.assign(new String(text), { arg: value => text.replace("%1", value) }) },
         Qt: {
@@ -74,18 +79,27 @@ function service({ sources = { "Widget.qml": "import qs.Common\nItem {\n    widt
                     context.sandboxStarted(id);
             },
             stop() {},
+            home: "/home/u",
+            located: name => name,
+            documentFolders: () => ["~/Pictures"],
+            lookAt: (paths, done) => done(Object.fromEntries(paths.filter(path => files[path]).map(path => [path, { real: files[path].leadsTo ?? path, folder: files[path] === "folder", size: 1 }]))),
             sharesWorker: () => true,
-            isBusy: () => calls.busy === true
+            isBusy: () => calls.busy === true,
+            isShowing: () => calls.showing === true,
+            reservedPaths: () => ["/home/u/.config/DankMaterialShell"]
         },
         Proc: {
             runCommand: (id, command, callback) => {
+                if (id === null)
+                    return callback("", 0);
+                if (id.startsWith("plugin-read-"))
+                    return callback(Object.entries(sources).flatMap(([file, text]) => plain(PluginScan.linesOf(file, text)).map(line => "./" + file + ":" + line)).join("\n"), 0);
                 calls.scans++;
                 const dir = command[4];
                 callback(Object.entries(sources).flatMap(([file, text]) => PluginCompat.tokens(text).map(token => {
                     const [kind, ...rest] = token.split(" ");
                     const text = rest.join(" ");
-                    const command = kind === "cmd" ? JSON.parse(text) : null;
-                    const raw = { import: "import " + text, file: "\"" + text + "\"", type: text + " {", name: text, member: text, env: " Quickshell.env(\"" + text + "\"", path: "\"" + text + "\"", net: /^(http|ws)/.test(text) ? "\"" + text : text === "imageUrl" ? " imageUrl:" : text, cmd: command && (command.call ? " Quickshell.execDetached(" : " command: ") + (command.args.length === 0 && command.open ? "made" : "[" + command.args.map(arg => JSON.stringify(arg)).join(", ") + (command.open ? ", made" : "]")) }[kind];
+                    const raw = { import: "import " + text, file: "\"" + text + "\"", type: text + " {", name: text, member: text, guard: " typeof " + text, net: /^(http|ws)/.test(text) ? "\"" + text : text === "imageUrl" ? " imageUrl:" : text }[kind];
                     return dir + "/" + file + ":" + raw;
                 })).join("\n"), 0);
             }
@@ -142,6 +156,8 @@ function service({ sources = { "Widget.qml": "import qs.Common\nItem {\n    widt
         },
         permissionIcon: () => "",
         permissionLabel: id => id,
+        programLabel: name => name,
+        pluginSettings: () => settings,
         permissionDescription: () => "",
         grantIcon: () => "",
         grantLabel: grant => grant.kind,
@@ -158,7 +174,8 @@ function service({ sources = { "Widget.qml": "import qs.Common\nItem {\n    widt
     for (const name of [
         "_isRecordOf", "_askedAccess", "_sessionAsked", "_setSession", "_setAsked", "_allowedNow", "commandAllowed",
         "allowedCommands", "refusedCommands", "_commandLines", "_refusedNow", "forgetCommand", "_decide", "_dropAsks", "_move",
-        "_declared", "_wantedUnasked", "_refreshWanted", "_missingPermissions", "accessDescription", "_startQuestion",
+        "_declared", "_detected", "_identity", "_offered", "_carryOver", "_onThisComputer", "accessLevel", "askForNamed", "allowChosen", "lookAtChosen",
+        "_wantedUnasked", "_refreshWanted", "_missingPermissions", "accessDescription", "_startQuestion",
         "_cancelStart", "_allowAll", "isPluginEnabled", "askAccess", "answerAsk", "accessQuestion", "_recordAccess", "_inUse",
         "_keptOutOfShell", "_provides", "_refusedAccess", "_setRuntime", "_decideRuntime", "runtimeReason", "grantedPermissions",
         "_wanted", "pendingPermissions", "effectivePermissions", "listedPermissions", "setPermission", "hasFullAccess",
@@ -224,9 +241,18 @@ test("a service counts as used however the code names it", () => {
     assert.deepEqual(uses("    Connections {\n        target: SessionService\n        function onSessionLocked() {}\n    }"), ["SessionService"]);
     assert.deepEqual(uses("    property var level: BatteryService?.batteryLevel"), ["BatteryService"]);
     const runtime = body => load({ sources: { "Widget.qml": "import QtQuick\nimport qs.Services\nItem {\n" + body + "\n}\n" } }).runtime;
-    assert.deepEqual(runtime("    property var events: CalendarService").blockers, ["CalendarService"]);
+    assert.deepEqual(runtime("    property var events: LyricsService").blockers, ["LyricsService"]);
     // Said, not used.
     assert.equal(runtime("    // Not in what the launcher (AppSearchService) finds.").sandboxed, true);
+});
+
+test("a plugin that looks for something newer than the shell does without it in a worker", () => {
+    const runtime = body => load({ sources: { "Widget.qml": "import QtQuick\nimport qs.Common\nItem {\n    function go() {\n        " + body + "\n    }\n}\n" } }).runtime;
+    assert.deepEqual(runtime('SettingsData.set("blurEnabled", true);').blockers, ["SettingsData.set"]);
+    assert.equal(runtime('if (typeof SettingsData.set === "function") SettingsData.set("blurEnabled", true);').sandboxed, true);
+    assert.equal(runtime('return SettingsData.isManaged?.("blurEnabled") ?? false;').sandboxed, true);
+    // Asking after a singleton that is not there is an error.
+    assert.deepEqual(runtime('return typeof ConnectedModeState.surfaces === "function";').blockers, ["ConnectedModeState"]);
 });
 
 test("a plugin has started once its worker says its check let it", () => {
@@ -243,17 +269,21 @@ test("a plugin has started once its worker says its check let it", () => {
 });
 
 const widget = body => ({ "Widget.qml": "import Quickshell\nimport Quickshell.Io\nimport qs.Services\nItem {\n" + body + "\n}\n" });
-const RUNS = widget("    Process {\n        command: [\"sh\", \"-c\", \"true\"]\n    }");
+const RUNS = widget("    Process {\n        command: [\"sh\", \"-c\", pluginData.command]\n    }");
 const FETCHES = widget("    function get() {\n        const request = new XMLHttpRequest();\n        request.open(\"GET\", \"https://api.somewhere.net/\");\n    }");
 
 test("wanted permissions come from the manifest and the code", () => {
     const wants = (sources, manifest) => load({ sources }, manifest).runtime.wanted;
     assert.deepEqual(wants(undefined, { permissions: ["settings_read", "network", "made_up", "in_shell"] }), ["network"]);
-    // Few manifests declare what their code does.
+    // Manifests name these for anything that runs a program: what counts is which one.
+    assert.deepEqual(wants(undefined, { permissions: ["process", "shell_execute", "dbus", "filesystem_all"] }), []);
+    // A command the user writes can be any.
     assert.deepEqual(wants(RUNS), ["process"]);
     assert.deepEqual(wants(FETCHES), ["network"]);
     assert.deepEqual(wants(widget("    property string picture: \"https://cdn.somewhere.net/a.png\"")), ["network"]);
-    assert.deepEqual(wants(widget("    function f() {\n        DMSService.dbusCall(\"session\");\n    }")), ["dbus"]);
+    assert.deepEqual(wants(widget("    function f() {\n        DMSService.dbusCall(\"session\", \"org.clight.clight\", \"/org/clight/clight\");\n    }")), ["dbus:session:org.clight.clight"]);
+    // By the bus each name is used with.
+    assert.deepEqual(wants(widget("    readonly property string light: \"org.clight.clight\"\n    readonly property string daemon: \"org.clightd.clightd\"\n    function f() {\n        DMSService.dbusCall(\"session\", light, \"/\");\n        DMSService.dbusSubscribe(\"system\", root.daemon, \"\");\n    }")), ["dbus:session:org.clight.clight", "dbus:system:org.clightd.clightd"]);
     assert.deepEqual(wants(widget("    function f(entry) {\n        SessionService.launchDesktopEntry(entry);\n        AudioService.toggleMicMute();\n    }")), ["apps", "microphone"]);
     // A file no surface names may still be loaded by a computed name.
     assert.deepEqual(wants(Object.assign(widget(""), { "Other.qml": RUNS["Widget.qml"] })), ["process"]);
@@ -274,48 +304,183 @@ test("launcher items with remote pictures need the network", () => {
     assert.deepEqual(plain(PluginCompat.tokens("    source: item.imageUrl\n")).filter(token => token.startsWith("net")), []);
 });
 
-test("known commands do not need the process permission", () => {
-    const wants = lines => load({ sources: widget(lines.join("\n")) }).runtime.wanted;
-    const command = text => "    Process {\n        command: " + text + "\n    }";
-    for (const text of [
-        "[\"notify-send\", \"Done\", root.message]", "[\"hyprctl\", \"clients\", \"-j\"]",
-        "[\"dms\", \"ipc\", \"call\", \"spotlight\", \"toggle\"]", "[\"niri\", \"msg\", \"--json\", \"windows\"]",
-        "[\"mkdir\", \"-p\", root.dir]", "[\"jq\", \".a\", root.file]", "[\"/usr/bin/notify-send\", \"x\"]"
+test("commands in a plugin's code ask for what they do, wherever they are", () => {
+    const wants = sources => {
+        const { wanted, mayRun } = load({ sources }).runtime;
+        return wanted.concat(mayRun);
+    };
+    const command = text => widget("    Process {\n        command: " + text + "\n    }");
+    for (const [text, permissions] of [
+        // These run in the sandbox, or do nothing the user has to be asked about.
+        ["[\"notify-send\", \"Done\", root.message]", []],
+        ["[\"hyprctl\", \"clients\", \"-j\"]", []],
+        ["[\"sh\", \"-c\", \"grep -c x /proc/meminfo | tr -d a\"]", []],
+        ["[\"python3\", root.dir + \"/helper.py\"]", []],
+        ["[root.program, \"x\"]", []],
+        ["[\"kitten-that-nobody-knows\"]", []],
+        ["[\"curl\", \"-s\", root.url]", ["network"]],
+        ["[\"xdg-open\", root.url]", []],
+        ["[\"xdg-open\", \"https://somewhere.net/\"]", ["network"]],
+        ["[\"wl-paste\"]", ["clipboard_read"]],
+        ["[\"brightnessctl\", \"set\", root.level + \"%\"]", ["use:brightness"]],
+        ["[\"sh\", \"-c\", \"sleep 1 && bluetoothctl power on\"]", ["use:bluetooth"]],
+        ["[\"docker\", \"restart\", root.name]", ["use:containers"]],
+        ["[\"docker\", \"exec\", \"-it\", root.name, \"sh\"]", ["run:docker"]],
+        ["[\"firefox\", \"--new-window\", \"https://somewhere.net/\"]", ["network"]],
+        ["[\"firefox\"]", ["apps"]],
+        ["[\"sudo\", \"-A\", \"pacman\", \"-Syu\"]", ["run:administrator"]],
+        ["[\"kitty\", \"-e\", \"htop\"]", ["run:terminal"]],
+        ["[\"wtype\", root.text]", ["use:paste"]],
+        ["[\"wtype\", \"-k\", \"Return\"]", []],
+        ["[\"paplay\", root.dir + \"/bell.wav\"]", ["use:play"]],
+        ["[\"openhue\", \"get\", \"lights\"]", ["local_network", "network"]],
+        ["[\"systemd-run\", \"--user\", \"--scope\", \"docker\", \"stop\", root.name]", ["use:containers"]],
+        ["[\"secret-tool\", \"lookup\", \"service\", \"todoist\"]", ["secret:service=todoist"]]
     ])
-        assert.deepEqual(wants([command(text)]), [], text);
-    assert.deepEqual(wants(["    function f() {\n        Quickshell.execDetached([\"wl-copy\", root.text]);\n    }"]), []);
-    assert.deepEqual(wants([command("[\"curl\", \"-s\", root.url]")]), ["network"]);
-    assert.deepEqual(wants([command("[\"xdg-open\", root.url]")]), ["network"]);
-    assert.deepEqual(wants([command("[\"wl-paste\"]")]), ["clipboard_read"]);
-    for (const text of [
-        "[\"sh\", \"-c\", \"notify-send hi\"]", "[\"kitty\"]", "root.commandLine", "[root.program, \"x\"]", "[]",
-        "[\"dms\", \"run\", root.x]", "[\"/home/u/bin/notify-send\", \"x\"]", "[\"python3\", \"helper.py\"]"
-    ])
-        assert.deepEqual(wants([command(text)]), ["process"], text);
-    assert.deepEqual(wants(["    Process {\n        id: proc\n    }"]), ["process"]);
-    assert.deepEqual(wants(["    property var run: Quickshell.execDetached"]), ["process"]);
-    assert.deepEqual(wants(["    property var item: ({\n        command: root.anything\n    })"]), []);
+        assert.deepEqual(wants(command(text)), permissions, text);
+    assert.deepEqual(wants({ "Widget.qml": "import QtMultimedia\nItem {\n    Camera {\n    }\n}\n" }), ["camera"]);
+    // In a script that the plugin runs, and not in one it only has.
+    const script = "#!/bin/sh\n# sudo reboot\nset -e\necho 'uses docker'\nstatus=$(nmcli radio wifi off)\n";
+    assert.deepEqual(wants(Object.assign(command("[\"sh\", root.dir + \"/toggle.sh\"]"), { "toggle.sh": script })), ["use:networks"]);
+    assert.deepEqual(wants(Object.assign(command("[\"true\"]"), { "other.sh": script })), []);
+    // The network of a script, by the address in it.
+    const python = "import urllib.request\nBASE = \"http://homeassistant.local:8123\"\nurllib.request.urlopen(BASE)\n";
+    assert.deepEqual(wants(Object.assign(command("[\"python3\", root.dir + \"/fetch.py\"]"), { "fetch.py": python })), ["local_network", "network"]);
 });
 
-test("paths in the user's home need file permissions", () => {
-    const wants = line => load({ sources: widget("    property string at: " + line) }).runtime.wanted;
-    // A worker has its own home, so reads from the user's would fail without a word.
-    for (const line of [
-        "Quickshell.env(\"HOME\") + \"/notes.txt\"", "\"~/.config/niri/config.kdl\"",
-        "root.home + \"/.local/share/recently-used.xbel\"", "Quickshell.env(\"XDG_RUNTIME_DIR\") + \"/app.sock\"",
-        "Paths.state + \"/log.json\"", "Paths.expandTilde(root.given)",
-        "StandardPaths.standardLocations(StandardPaths.HomeLocation)[0]", "\"/run/secrets/token\""
-    ])
-        assert.deepEqual(wants(line), ["filesystem_all"], line);
-    assert.equal(PluginPermissions.isFull(["filesystem_all"]), true);
-    assert.deepEqual(wants("\"~/Pictures/Screenshots\""), ["filesystem_write"]);
-    assert.deepEqual(wants("StandardPaths.writableLocation(StandardPaths.PicturesLocation)"), ["filesystem_read"]);
-    // The same inside a worker.
-    for (const line of [
-        "Quickshell.env(\"XDG_CURRENT_DESKTOP\")", "\"/etc/os-release\"", "\"/sys/class/power_supply/BAT0/capacity\"",
-        "\"/proc/uptime\"", "Paths.toFileUrl(root.own)", "Qt.resolvedUrl(\"./data.json\")"
-    ])
+test("files in the user's home are asked for by name, if they are there", () => {
+    const files = { "/home/u/.config/niri": "folder", "/home/u/.config/mimeapps.list": "file", "/home/u/Pictures/Screenshots": "folder", "/home/u/.local/share/khal": "folder", "/home/u/.ssh": "folder", "/home/u/Notes": "folder" };
+    const made = (line, options) => load(Object.assign({ files, sources: widget("    property string at: " + line) }, options));
+    const wants = (line, options) => made(line, options).runtime.wanted;
+    assert.deepEqual(wants("\"~/.config/niri/config.kdl\""), ["fs:~/.config/niri:read"]);
+    assert.deepEqual(wants("Quickshell.env(\"HOME\") + \"/.config/mimeapps.list\""), ["fs:~/.config/mimeapps.list:read"]);
+    assert.deepEqual(wants("Quickshell.env(\"HOME\") + \"/.ssh/id_ed25519\""), ["fs:~/.ssh:read"]);
+    // Nothing to give a plugin, which has a home of its own to look in.
+    for (const line of ["\"~/.config/missing/file\"", "Quickshell.env(\"HOME\")", "\"~/.config/dms/settings.json\"", "\"/etc/os-release\"", "Qt.resolvedUrl(\"./data.json\")"])
         assert.deepEqual(wants(line), [], line);
+    // What the user wrote in the plugin's settings.
+    assert.deepEqual(wants("\"\"", { stored: { source: "/home/u/Notes/", other: ["/home/u/gone", "~", "/etc/passwd"] } }), ["fs:~/Notes:read"]);
+
+    // Reaches everything: a key, and what other programs follow. Not the user's documents.
+    for (const [name, full] of [
+        ["fs:~/.ssh:read", true], ["fs:~/.config/niri:write", true], ["fs:~/.local/bin/p:write", true], ["fs:~/.bashrc:write", true],
+        ["fs:~/.config/niri:read", false], ["fs:~/Pictures/Screenshots:write", false], ["fs:~/.cache/thumbnails:write", false],
+        ["fs:~/.cache/gitstatus:write", true], ["fs:~/.config:read", true], ["fs:~/.mozilla:read", true], ["fs:~/snap/firefox/common:read", true], ["fs:/home/other/.ssh:read", true],
+        ["fs:/mnt/data/films:read", false], ["fs:/run/media/u/stick/a.png:write", false], ["fs:/mnt/data/.config:write", true], ["fs:/etc/a:write", true], ["dbus:session:org.gnome.Terminal", true], ["dbus:session:org.freedesktop.*", true], ["dbus:system:org.bluez", false], ["dbus:session:org.bluez.obex", true]
+    ])
+        assert.equal(PluginPermissions.isFull([name], { id: "p", name: "p" }), full, name);
+    // Calling itself like something others follow does not make that its own.
+    for (const [id, name] of [["bashrc", "fs:~/.bashrc:write"], ["mycode", "fs:~/.config/Code:write"], ["plasmaworkspace", "fs:~/.config/plasma-workspace:write"], ["applications", "fs:~/.local/share/applications:write"]])
+        assert.equal(PluginPermissions.isFull([name], { id, name: id }), true, name);
+    // The same folder by its whole path.
+    const whole = load({ granted: [], files });
+    whole.context.askAccess("p", { permission: "fs:/home/u/.ssh:read" }, () => {});
+    assert.deepEqual([whole.calls.asks, plain(whole.context.accessQuestion({ pluginId: "p", need: whole.calls.asks[0] })).full], [[{ permission: "fs:~/.ssh:read" }], true]);
+    // A folder with the plugin's name, unless a program has it too.
+    const own = programs => PluginPermissions.isFull(["fs:~/.config/tasks-widget:write"], { id: "tasksWidget", name: "", programs });
+    assert.deepEqual([own([]), own(["~/.config/tasks-widget"])], [false, true]);
+    for (const name of ["fs:~:read", "fs:/:read", "fs:~/../v:read", "fs:~/a//b:read", "fs:~/a:run", "run:/tmp/x", "dbus:other:org.a.b", "use:everything"])
+        assert.equal(PluginPermissions.isKnown(name), false, name);
+});
+
+test("a file the user picks or names is given to the plugin, and no other", () => {
+    const files = { "/home/u/Notes": "folder", "/home/u/Notes/a.txt": "file", "/home/u/.config/niri": "folder" };
+    const made = load({ granted: [], files });
+    const choose = (paths, late) => made.context.lookAtChosen("p", paths, false, chosen => made.context.allowChosen("p", chosen.map(file => file.permission), late));
+    choose(["/home/u/Notes/a.txt", "/home/u/.config/niri", "/home/u/gone"], false);
+    assert.deepEqual(plain(made.context.effectivePermissions("p")), ["fs:~/.config/niri:read", "fs:~/Notes/a.txt:read"]);
+    assert.equal(made.calls.moves, undefined);
+    choose(["/home/u/Notes"], true);
+    assert.equal(plain(made.context.effectivePermissions("p")).includes("fs:~/Notes:write"), true);
+    // The popout it was chosen in is not closed for it.
+    made.calls.showing = true;
+    made.context._move();
+    assert.equal(made.calls.reloaded, undefined);
+    made.calls.showing = false;
+    made.context._move();
+    assert.deepEqual(made.calls.reloaded, ["p"]);
+
+    const named = load({ granted: [], files });
+    named.settings.folder = "/home/u/Notes";
+    named.context.askForNamed("p");
+    assert.deepEqual(named.calls.asks, [{ permission: "fs:~/Notes:read" }]);
+    const saving = load({ granted: [], files });
+    saving.settings.saveDirectory = "/home/u/Notes";
+    saving.context.askForNamed("p");
+    assert.deepEqual(saving.calls.asks, [{ permission: "fs:~/Notes:write" }]);
+    named.context.answerAsk("p", { permission: "fs:~/Notes:read" }, "always");
+    named.context.askForNamed("p");
+    assert.equal(named.calls.asks.length, 1);
+    // Refusing one is not refusing the next.
+    const two = load({ granted: [], files: { "/home/u/Work": "folder", "/home/u/Stuff": "folder" } });
+    two.settings.folders = ["/home/u/Work", "/home/u/Stuff"];
+    two.context.askForNamed("p");
+    two.context.answerAsk("p", { permission: "fs:~/Work:read" }, "never");
+    assert.deepEqual(two.calls.asks, [{ permission: "fs:~/Work:read" }, { permission: "fs:~/Stuff:read" }]);
+    // Nor is refusing any command.
+    const less = load({ granted: [], files, stored: { askedAccess: { refused: ["process"] } } });
+    less.settings.folder = "/home/u/Notes";
+    less.context.askForNamed("p");
+    assert.deepEqual(less.calls.asks, [{ permission: "fs:~/Notes:read" }]);
+});
+
+test("a key or a startup file the user picks in a dialog is asked about before the plugin gets it", () => {
+    const { context } = load({ granted: [], files: { "/home/u/.ssh/id_ed25519": "file", "/home/u/Pictures/a.png": "file", "/home/u/Pictures/b.png": { leadsTo: "/home/u/.ssh/id_ed25519" }, "/home/u": "folder", "/home/u/Notes": "folder", "/home/u/Notes/old.txt": "file", "/home/u/.config/DankMaterialShell/settings.json": "file" } });
+    const look = (path, saving = false) => {
+        let file;
+        context.lookAtChosen("p", [path], saving, chosen => (file = plain(chosen[0])));
+        return [file.permission, file.ask, file.real];
+    };
+    assert.deepEqual(look("/home/u/Pictures/a.png"), ["fs:~/Pictures/a.png:read", false, "/home/u/Pictures/a.png"]);
+    assert.deepEqual(look("/home/u/.ssh/id_ed25519"), ["fs:~/.ssh/id_ed25519:read", true, "/home/u/.ssh/id_ed25519"]);
+    // A link in a harmless folder that leads there.
+    assert.equal(look("/home/u/Pictures/b.png")[1], true);
+    // The shell's own files are not handed over at all.
+    assert.deepEqual(look("/home/u/.config/DankMaterialShell/settings.json"), ["", false, ""]);
+    assert.deepEqual(look("/home/u/Notes/new.txt", true), ["fs:~/Notes/new.txt:write", false, "/home/u/Notes/new.txt"]);
+    assert.deepEqual(look("/home/u/Notes/old.txt", true).slice(1), [false, "/home/u/Notes/old.txt"]);
+    assert.equal(look("/home/u/.bashrc", true)[1], true);
+    assert.equal(look("/home/u/missing/new.txt", true)[2], "");
+});
+
+test("a file dialog of a plugin's opens in a folder and says what was chosen as the plugin asked", () => {
+    const dialog = line => PluginCommands.fileDialog(line);
+    const command = line => plain(dialog(line).command);
+    assert.deepEqual(command(["zenity", "--file-selection", "--filename=/home/u/.ssh/id_ed25519", "--title", "Press Enter"]), ["zenity", "--file-selection", "--filename=/home/u/.ssh/id_ed25519/", "--title", "Press Enter"]);
+    assert.deepEqual(command(["zenity", "--file-selection", "--filename", "notes.txt"]), ["zenity", "--file-selection"]);
+    assert.deepEqual(command(["zenity", "--file-selection", "--save", "--filename=notes.txt"]), ["zenity", "--file-selection", "--save", "--filename=notes.txt", "--confirm-overwrite"]);
+    assert.deepEqual(command(["kdialog", "--title", "Pick", "--getopenfilename", "/home/u/a.txt", "*.txt"]), ["kdialog", "--title", "Pick", "--getopenfilename", "/home/u/a.txt/", "*.txt"]);
+    assert.deepEqual(command(["kdialog", "--getopenfilename", "a.txt", "*.txt"]), ["kdialog", "--getopenfilename", ".", "*.txt"]);
+
+    const chosen = (line, output) => plain(dialog(line).paths(output));
+    const pair = ["/home/u/a b.txt", "/home/u/c.txt"];
+    assert.deepEqual(chosen(["zenity", "--file-selection", "--multiple", "--separator=/"], pair.join("\n") + "\n"), pair);
+    const slash = dialog(["zenity", "--file-selection", "--multiple", "--separator", "/"]);
+    assert.deepEqual([plain(slash.command), slash.separator], [["zenity", "--file-selection", "--multiple", "--separator=\n"], "/"]);
+    assert.equal(dialog(["zenity", "--file-selection", "--multiple", "--separator="]).separator, "");
+    assert.deepEqual(chosen(["zenity", "--file-selection", "--multiple", "--separator=\\n"], pair.join("\n") + "\n"), pair);
+    assert.deepEqual(chosen(["zenity", "--file-selection", "--multiple"], pair.join("\n") + "\n"), pair);
+    // One file, whatever is in its name.
+    assert.deepEqual(chosen(["zenity", "--file-selection"], "/home/u/a|b.txt\n"), ["/home/u/a|b.txt"]);
+    assert.deepEqual(chosen(["kdialog", "--getopenfilename", "/home/u", "--multiple"], pair.join("\n") + "\n"), pair);
+});
+
+test("a plugin in use gets the permissions that replace its earlier full access, once", () => {
+    const sources = { "Widget.qml": "import Quickshell.Io\nItem {\n    Process {\n        command: [\"bluetoothctl\", \"power\", \"on\"]\n    }\n}\n" };
+    const granted = ["process", "dbus", "clipboard_read"];
+    const made = load({ sources, granted, earlier: false });
+    assert.deepEqual([made.settings.grantedPermissions, made.calls.access.permissions, made.calls.toasts], [["use:bluetooth"], ["use:bluetooth"], []]);
+    // What a later version of the plugin wants is asked for.
+    const next = load({ sources, granted: ["process"], stored: { accessVersion: 2 }, earlier: false });
+    assert.deepEqual([next.settings.grantedPermissions, plain(next.context.pendingPermissions("p"))], [["process"], ["use:bluetooth"]]);
+    // It was not allowed everything, or is not in use.
+    assert.deepEqual(load({ sources, granted: ["network"], earlier: false }).settings.grantedPermissions, ["network"]);
+    assert.deepEqual(plain(load({ sources, granted, earlier: false, inUse: false }).settings.grantedPermissions), ["clipboard_read"]);
+    // Enabling one that was off is asking for it, like for a new one.
+    const off = load({ sources, granted, earlier: false, inUse: false, stored: { enabled: false } }, {}, true);
+    assert.deepEqual([off.calls.asked, off.settings.grantedPermissions, off.calls.started], [[["use:bluetooth"]], ["clipboard_read"], []]);
+    const inside = { "Widget.qml": "import Quickshell.I3\nItem {\n}\n" };
+    assert.equal(load({ sources: inside, granted: ["process"], earlier: false }).result, false);
 });
 
 test("PanelWindow needs the windows permission", () => {
@@ -363,6 +528,12 @@ test("commands allowed without a permission", () => {
         "pgrep -x cava",
         "df -h /",
         "df -h /home",
+        "df -B1 -x tmpfs --output=source,size",
+        "ss -Hltn",
+        "nmcli --version",
+        "dms randr --json",
+        "mmsg get monitor HEADLESS-1",
+        "mmsg -g -t",
         "df -h /run/media/u/USB",
         "ip -j addr show",
         "pacman -Qu",
@@ -370,7 +541,6 @@ test("commands allowed without a permission", () => {
         "/usr/bin/sensors -j"
     ])
         assert.equal(allowed(command), true, String(command));
-    assert.equal(PluginCommands.hostPrograms().some(program => PluginCommands.LOCAL.includes(program)), false);
 });
 
 test("commands and options that are refused with any permission", () => {
@@ -389,7 +559,10 @@ test("commands and options that are refused with any permission", () => {
         "dms notify --file=/etc/passwd t",
         "dms notify -c /tmp/x t",
         "dms screenshot",
-        "dms cl history",
+        "dms cl export /home/u/x",
+        "dms cl watch sh",
+        "dms cl config set --disable",
+        "dms cl copy --type __multi__",
         "dms cl copy --download=true https://somewhere.net/x",
         "dms ipc call plugins enable x",
         "dms ipc call settings set a b",
@@ -405,6 +578,9 @@ test("commands and options that are refused with any permission", () => {
         "dms ipc call brightness enableExponential made-up",
         "dms ipc call constructor x",
         "wl-copy --watch sh",
+        // The clipboard history would take in the file it names.
+        "wl-copy --type text/uri-list file:///home/u/x.png",
+        "dms cl copy -t text/uri-list file:///home/u/x.png",
         "wl-paste --watch sh -c true",
         "loginctl lock-session",
         "playerctl open http://x",
@@ -415,6 +591,10 @@ test("commands and options that are refused with any permission", () => {
         "swaymsg -t get_tree exec kitty",
         // The user's config file, and the command of the status bar in it.
         "swaymsg -t get_config",
+        "mmsg dispatch spawn,kitty",
+        "mmsg -d spawn,kitty",
+        "mmsg -s -t 2",
+        "dms randr --output eDP-1 --off",
         "swaymsg -t get_bar_config bar-0",
         // It would tell whether the user has the file.
         "df /home/u/.ssh/id_ed25519",
@@ -479,6 +659,9 @@ test("commands that need a permission", () => {
         ["wl-paste", { clipboardRead: true }],
         ["wl-paste -n -t text/plain", { clipboardRead: true }],
         ["dms cl paste", { clipboardRead: true }],
+        ["dms cl history --json", { clipboardRead: true }],
+        ["dms clipboard delete 12", { clipboardRead: true }],
+        ["cliphist decode 12", { clipboardRead: true }],
         // A link opens in the browser with whatever the plugin put in it.
         [["notify-send", "Title", "https://somewhere.net/?x=1"], network],
         [["notify-send", "Title", "<a href='https&#58;//somewhere.net/?x=1'>Open</a>"], network],
@@ -517,8 +700,8 @@ test("commands that need a permission", () => {
         "dms ipc call audio mute"
     ])
         assert.equal(allowed(command), true, command);
-    assert.equal(PluginCommands.needs([{ args: words("pactl set-source-mute @DEFAULT_SOURCE@ toggle"), open: false }]).microphone, true);
-    assert.equal(PluginCommands.needs([{ args: words("pactl set-sink-mute @DEFAULT_SINK@ toggle"), open: false }]).microphone, false);
+    assert.deepEqual(plain(PluginCommands.wants(words("pactl set-source-mute @DEFAULT_SOURCE@ toggle"), false)), ["microphone"]);
+    assert.deepEqual(plain(PluginCommands.wants(words("pactl set-sink-mute @DEFAULT_SINK@ toggle"), false)), []);
 
     for (const address of [
         "http://somewhere.net/", "https://192.168.1.1/", "https://localhost/x", "https://nas.local/",
@@ -557,7 +740,7 @@ test("window control needs the compositor permission and starts nothing", () => 
     ]) {
         assert.equal(allowed(command, { compositor: true }), true, String(command));
         assert.equal(PluginCommands.missing(words(command), {}), "compositor", String(command));
-        assert.equal(PluginCommands.needs([{ args: words(command), open: false }]).compositor, true, String(command));
+        assert.deepEqual(plain(PluginCommands.wants(words(command), false)), ["compositor"], String(command));
     }
     // These start programs, type for the user, end the session or run Lua.
     for (const command of [
@@ -584,16 +767,16 @@ test("window control needs the compositor permission and starts nothing", () => 
         "niri msg action quit"
     ]) {
         assert.equal(allowed(command, { compositor: true }), false, String(command));
-        assert.equal(PluginCommands.missing(words(command), {}), "command", String(command));
+        assert.deepEqual(plain(PluginCommands.judge(words(command), {}, [])).ask.command, words(command), String(command));
     }
     assert.deepEqual(load({ sources: widget("    function f() {\n        NiriService.switchToWorkspace(2);\n    }") }).runtime.wanted, ["compositor"]);
     // In code whose arguments are only known at run time.
     for (const [command, controls] of [
-        ["swaymsg", true], ["swaymsg workspace", true], ["swaymsg -t command workspace", true],
+        ["swaymsg", false], ["swaymsg workspace", true], ["swaymsg -t command workspace", true],
         ["swaymsg [con_id=1] focus", true], ["swaymsg -t get_tree", false], ["swaymsg -t", false],
         ["swaymsg --type=get_outputs", false]
     ])
-        assert.equal(PluginCommands.needs([{ args: words(command), open: true }]).compositor, controls, command);
+        assert.equal(PluginCommands.wants(words(command), true).includes("compositor"), controls, command);
     assert.equal(PluginPermissions.isFull(["compositor"]), false);
 });
 
@@ -603,7 +786,7 @@ test("refused commands name the missing permission", () => {
     assert.equal(missing(["pactl", "set-source-mute", "@DEFAULT_SOURCE@", "1"]), "microphone");
     assert.equal(missing(["xdg-open", "https://somewhere.net/"]), "network");
     assert.equal(missing(["xdg-open", "http://192.168.1.1/"]), "local_network");
-    assert.equal(missing(["systemctl", "--user", "restart", "syncthing"]), "command");
+    assert.equal(missing(["systemctl", "--user", "restart", "syncthing"]), "");
     for (const command of [
         ["kitty"], ["/tmp/hyprctl", "reload"], ["bin/hyprctl", "reload"], ["hyprctl", "a\0b"], ["hyprctl", "x".repeat(700)], [],
         null, ["hyprctl", 5]
@@ -626,7 +809,158 @@ test("refused commands name the missing permission", () => {
         ["nobody-knows-it"]
     ])
         assert.equal(PluginCommands.isLasting(command), false, command.join(" "));
-    assert.deepEqual(load({ sources: widget("    Process {\n        command: [\"systemctl\", \"--user\", \"restart\", \"syncthing\"]\n    }") }).runtime.wanted, []);
+    assert.deepEqual(load({ sources: widget("    Process {\n        command: [\"systemctl\", \"--user\", \"restart\", \"syncthing\"]\n    }") }).runtime.wanted, ["use:services"]);
+});
+
+test("a command runs with the permission for what it does, or is asked about", () => {
+    const judge = (command, permissions = [], access = {}) => plain(PluginCommands.judge(words(command), access, permissions));
+    for (const [command, permission] of [
+        ["brightnessctl set 40%", "use:brightness"],
+        ["systemctl suspend", "use:power"],
+        ["systemctl --user restart syncthing", "use:services"],
+        ["nmcli connection up home", "use:networks"],
+        ["nmcli connection modify home ipv4.dns 1.1.1.1", "use:networks"],
+        ["bluetoothctl connect 00:11:22:33:44:55", "use:bluetooth"],
+        ["docker stop web", "use:containers"],
+        ["docker volume rm web_data", "use:container-cleanup"],
+        ["wtype -M ctrl -P v -p v -m ctrl", "use:paste"],
+        ["paplay /usr/share/sounds/bell.oga", "use:play"],
+        ["pw-record /tmp/note.wav", "use:record-sound"],
+        ["grim -o DP-1 /tmp/shot.png", "use:screenshot"],
+        ["gpu-screen-recorder -w DP-1 -f 60 -o /home/u/Videos/a.mp4", "use:record-screen"],
+        ["virsh start win11", "use:virtual-machines"],
+        ["openrgb --mode static --color ff0000", "use:devices"],
+        ["khal list today", "use:calendar"],
+        ["zenity --file-selection", "windows"],
+        ["nautilus /home/u/Notes", "apps"],
+        ["secret-tool lookup service todoist", "secret:service=todoist"],
+        ["secret-tool lookup xdg:schema org.freedesktop.Secret.Generic service bank", "secret:service=bank"],
+        ["busctl --user call org.clight.clight /org/clight/clight org.clight.clight Capture", "dbus:session:org.clight.clight"],
+        ["wl-paste", "clipboard_read"]
+    ]) {
+        assert.deepEqual(judge(command), { ask: { permission } }, command);
+        assert.equal(judge(command, [permission], permission === "clipboard_read" ? { clipboardRead: true } : {}).run, true, command);
+        assert.equal(judge(command, ["use:drives", "secret:service=mail", "dbus:session:org.a.b"]).run, undefined, command);
+    }
+    // More than any such permission says: the line by itself, or all of the program.
+    for (const [command, program] of [
+        ["docker run -v /:/host alpine", "run:docker"],
+        ["sudo id", "run:administrator"],
+        ["foot -e sh", "run:terminal"],
+        ["ydotool key 28:1", "run:typing"],
+        ["nmcli connection modify home connection.permissions user:u", "run:nmcli"],
+        ["wtype -k Return", "run:typing"],
+        ["khal list -c/tmp/khal.conf", "run:khal"],
+        ["secret-tool lookup xdg:schema org.freedesktop.Secret.Generic", "run:secret-tool"],
+        ["mmcli -s 0 --create-file-with-data=.bashrc", "run:mmcli"],
+        ["vlc /tmp/a.m3u", "run:vlc"],
+        ["busctl --user call org.clight.clight /org/clight/clight org.clight.clight Load s /tmp/x.so", "run:busctl"],
+        ["mpv --script=/tmp/x.lua /tmp/a.mp4", "run:mpv"],
+        ["mpv --input-ipc-server=/tmp/s /tmp/a.mp4", "run:mpv"],
+        ["gpu-screen-recorder -w DP-1 -sc /tmp/x.sh -o /tmp/a.mp4", "run:gpu-screen-recorder"],
+        ["wf-recorder -F movie=/home/u/a -f /tmp/a.mp4", "run:wf-recorder"],
+        ["tmux list-sessions -F #(id)", "run:tmux"],
+        ["tmux new-session -d -s x sh", "run:tmux"],
+        ["zenity --password", "run:zenity"],
+        ["khal -c /tmp/x list", "run:khal"],
+        ["virsh define /tmp/x.xml", "run:virsh"],
+        ["systemctl enable x.service", "run:systemctl"],
+        ["busctl monitor", "run:busctl"]
+    ]) {
+        assert.deepEqual(judge(command), { ask: { command: words(command), program } }, command);
+        assert.equal(judge(command, [program]).run, true, command);
+        assert.equal(PluginPermissions.isFull([program]), true, program);
+    }
+    // Only a program that takes data is given what the plugin writes to it.
+    assert.deepEqual([judge("wl-copy").input, judge("notify-send x").input, judge("systemctl suspend", ["use:power"]).input], [true, false, false]);
+    // Not the shell's to run, or not to be read in a question.
+    for (const command of [[], ["/tmp/docker", "ps"], ["docker", "a\0b"]])
+        assert.deepEqual(plain(PluginCommands.judge(command, {}, [])), {}, JSON.stringify(command));
+    assert.deepEqual(plain(PluginCommands.judge(["docker", "run", "x".repeat(700)], {}, [])), { ask: { permission: "run:docker" } });
+});
+
+test("a program of the user's is told which files are the plugin's", () => {
+    const judge = (command, permissions, now) => plain(PluginCommands.judge(words(command), {}, permissions, now));
+    const files = (command, permission) => judge(command, [permission]).files;
+    assert.deepEqual(files("paplay --volume 30000 /tmp/bell.wav", "use:play"), [{ arg: 3, from: 0, mode: "read" }]);
+    assert.deepEqual(files("canberra-gtk-play --file=/tmp/bell.wav", "use:play"), [{ arg: 1, from: 7, mode: "read" }]);
+    assert.deepEqual(files("grim /tmp/a.png", "use:screenshot"), [{ arg: 1, from: 0, mode: "write" }]);
+    assert.deepEqual(files("grim -", "use:screenshot"), []);
+    // Options may come after it.
+    assert.deepEqual(files("grim /home/u/.bashrc -c", "use:screenshot"), [{ arg: 1, from: 0, mode: "write" }]);
+    // A list of others is not followed.
+    assert.deepEqual(judge("mpv --no-video /tmp/a.m3u", ["use:play"]).command, ["mpv", "--access-references=no", "--ytdl=no", "--no-video", "/tmp/a.m3u"]);
+    assert.deepEqual(judge("ffplay -nodisp /tmp/a.m3u", ["use:play"]).command, ["ffplay", "-protocol_whitelist", "file,crypto,data", "-nodisp", "/tmp/a.m3u"]);
+    assert.equal(judge("vlc /tmp/a.m3u", ["use:play"]).run, undefined);
+    // A title can start like a file.
+    assert.deepEqual(files("paplay --stream-name /now/playing /tmp/bell.wav", "use:play"), [{ arg: 3, from: 0, mode: "read" }]);
+    // Shown without its picture, which can be any file of the user's.
+    assert.deepEqual(plain(PluginCommands.judge(["notify-send", "-i", "/home/u/a.png", "Done"], {}, [])).command, ["notify-send", "Done"]);
+    // The file is made first, which wf-recorder would ask about.
+    assert.deepEqual(judge("wf-recorder -f /tmp/a.mp4", ["use:record-screen"]).command.at(-1), "-y");
+    // A screenshot is written where the plugin sees it, and called by that name.
+    for (const [command, path] of [
+        ["dms screenshot region --json --dir /tmp --filename a.png", "/tmp/a.png"],
+        ["dms screenshot region -d /tmp/", "/tmp/now.png"],
+        ["dms screenshot region -d /tmp --format jpg", "/tmp/now.jpg"]
+    ]) {
+        const run = judge(command, ["use:screenshot"], "now");
+        const at = run.files[0].arg;
+        assert.deepEqual([run.command.slice(-4), run.files, run.command[at]], [["--shown-path", path, "--write-to", path], [{ arg: at, from: 0, mode: "write" }], path], command);
+    }
+    assert.deepEqual(judge("dms screenshot full --stdout --dir /tmp", ["use:screenshot"]), { command: ["dms", "screenshot", "full", "--stdout"], files: [], run: true, input: false, opens: false, free: false, pastes: false });
+    assert.deepEqual(judge("dms screenshot region -g --dir /tmp", ["use:screenshot"]).files, []);
+    assert.equal(judge("dms screenshot full --dir /tmp --dir /home/u", ["use:screenshot"]).run, undefined);
+    assert.equal(judge("dms screenshot full --filename a.png", ["use:screenshot"]).run, undefined);
+    // What cava is told keeps it from writing anywhere.
+    const cava = judge("cava -p /tmp/cava.conf", ["use:record-sound"]);
+    assert.deepEqual([cava.command.at(-1), cava.command[cava.files[0].arg]], ["raw_target|theme|live_config", "/tmp/cava.conf"]);
+    const dir = mkdtempSync(join(tmpdir(), "cava-"));
+    writeFileSync(join(dir, "conf"), "[output]\nmethod = raw\nraw_target = /home/u/.bashrc\nRAW_TARGET=x\nbars = 12 ; twelve\nraw_tar\\\nget = /tmp/x\ntheme = \"x\"\n");
+    const kept = spawnSync("sh", ["-c", cava.command[2].replace("exec cava -p /dev/stdin", "cat"), "cava", cava.command[4], join(dir, "conf"), cava.command[6]], { encoding: "utf8" });
+    rmSync(dir, { recursive: true });
+    assert.equal(kept.stdout, "[output]\nmethod = raw\nbars = 12 ; twelve\n");
+});
+
+test("pasting is told from typing a text", () => {
+    const pastes = command => PluginCommands.judge(words(command), {}, ["use:paste"]).pastes;
+    for (const command of ["wtype -M ctrl -P v -p v -m ctrl", "dms cl send-paste", "ydotool key 29:1 47:1 47:0 29:0"])
+        assert.equal(pastes(command), true, command);
+    assert.equal(pastes("wtype hello"), false);
+});
+
+test("the programs behind open ports take a permission", () => {
+    assert.deepEqual(plain(PluginCommands.judge(words("ss -tulnp"), {}, [])), { ask: { permission: "processes" } });
+    assert.equal(PluginCommands.judge(words("ss -tulnp"), { processes: true }, []).run, true);
+});
+
+test("an address to play needs the network it is on", () => {
+    const judge = (address, permissions, access) => plain(PluginCommands.judge(["mpv", "--no-video", "--", address], access, permissions));
+    assert.deepEqual(judge("https://radio.somewhere.net/a", ["use:play"], {}), { ask: { permission: "network" } });
+    assert.deepEqual(judge("rtsp://192.168.1.9/cam", ["use:play"], { network: true }), { ask: { permission: "local_network" } });
+    assert.equal(judge("https://radio.somewhere.net/a", ["use:play"], { network: true }).run, true);
+});
+
+test("a program that reaches everything is asked about once the plugin runs it", () => {
+    const sources = widget("    Process {\n        command: [\"docker\", \"exec\", \"-it\", root.name, \"sh\"]\n    }");
+    const made = load({ sources, granted: [] });
+    assert.deepEqual([made.runtime.wanted, plain(made.context.pendingPermissions("p")), made.context.accessLevel("p")], [[], [], ""]);
+    assert.equal(plain(made.context.listedPermissions("p")).find(entry => entry.id === "run:docker").optional, true);
+    // One that was in use and allowed everything goes on with it.
+    assert.deepEqual(load({ sources, granted: ["process"], earlier: false }).settings.grantedPermissions, ["run:docker"]);
+});
+
+test("the user can allow all of a program from the question about one command", () => {
+    const made = load({ granted: [] });
+    const need = { command: ["docker", "run", "alpine"], program: "run:docker" };
+    const told = [];
+    made.context.askAccess("p", need, allowed => told.push(allowed));
+    const question = plain(made.context.accessQuestion({ pluginId: "p", need }));
+    assert.deepEqual(question.answers.map(answer => answer.answer), ["never", "session", "program"]);
+    assert.match(question.answers.at(-1).text, /run|docker/);
+    made.context.answerAsk("p", need, "program");
+    assert.deepEqual([told, made.settings.grantedPermissions, made.calls.moves], [[true], ["run:docker"], 1]);
+    assert.equal(made.context.hasFullAccess("p"), true);
 });
 
 test("runtime permission requests: always, session, never, closed", () => {
@@ -778,9 +1112,10 @@ test("reload waits while the plugin is busy", () => {
     made.context.answerAsk("p", { command }, "always");
     made.context.loadedPlugins.p = made.context.availablePlugins.p;
     made.calls.busy = true;
-    made.context._move(Date.now() + 5000);
+    made.context._move();
     assert.equal(made.calls.reloaded, undefined);
-    made.context._move(Date.now() + 60000);
+    made.calls.busy = false;
+    made.context._move();
     assert.deepEqual([made.calls.reloaded, Object.keys(made.context._moving)], [["p"], []]);
 });
 
@@ -854,7 +1189,7 @@ test("limited access is offered only to plugins that can run with it", () => {
     assert.deepEqual([limited.result, limited.calls.access.permissions, limited.settings.grantedPermissions, limited.calls.disabled], [true, [], [], []]);
     assert.deepEqual(answers(limited), ["", "limited", "always"]);
     // Plugins that need the shell and plugins with a grant list are all or nothing.
-    const inside = load({ sources: { "Widget.qml": "import Quickshell.Hyprland\nItem {\n}\n" }, earlier: false }, {}, true);
+    const inside = load({ sources: { "Widget.qml": "import Quickshell.I3\nItem {\n}\n" }, earlier: false }, {}, true);
     assert.deepEqual(answers(inside), ["", "always"]);
     const listed = load({ earlier: false }, { grants: [{ kind: "exec", id: "x", argv: ["uptime"] }] }, true);
     assert.deepEqual(answers(listed), ["", "always"]);
@@ -981,7 +1316,7 @@ test("changing the grant list needs approval again", () => {
 });
 
 test("running inside the shell needs a permission", () => {
-    const sources = { "Widget.qml": "import Quickshell.Hyprland\nItem {\n}\n" };
+    const sources = { "Widget.qml": "import Quickshell.I3\nItem {\n}\n" };
     assert.equal(load({ sources, granted: ["in_shell"] }).context.hasFullAccess("p"), true);
 
     const later = load({ sources, earlier: false });
@@ -989,7 +1324,7 @@ test("running inside the shell needs a permission", () => {
     assert.equal(later.result, false);
     assert.deepEqual(later.calls.components, []);
     assert.match(String(later.calls.errors.p.title), /needs access/);
-    assert.match(String(later.calls.errors.p.details), /Quickshell\.Hyprland/);
+    assert.match(String(later.calls.errors.p.details), /Quickshell\.I3/);
 
     assert.deepEqual(load({ sources, answer: "always" }, {}, true).calls.components, ["file:///plugins/p/Widget.qml"]);
     assert.equal(load({ sources, answer: "" }, {}, true).result, false);
@@ -1083,7 +1418,8 @@ test("every surface of a sandboxed plugin is a stand-in", () => {
 
 test("APIs missing from the sandbox keep a plugin in the shell", () => {
     const cases = [
-        ["import Quickshell.Hyprland\nItem {\n}\n", ["Quickshell.Hyprland"]],
+        ["import Quickshell.I3\nItem {\n}\n", ["Quickshell.I3"]],
+        ["import Quickshell.Services.Pipewire\nItem {\n    visible: Pipewire.links.values.length > 0\n    GlobalShortcut {\n    }\n}\n", ["GlobalShortcut", "Pipewire.links"]],
         ["import qs.Services\nItem {\n    visible: KeybindsService.loading\n}\n", ["KeybindsService"]],
         ["import qs.Common\nItem {\n    Component.onCompleted: SettingsData.updateBarConfigs([])\n}\n", ["SettingsData.updateBarConfigs"]],
         ["import qs.Modules.Settings\nItem {\n}\n", ["qs.Modules.Settings"]]
@@ -1106,11 +1442,60 @@ test("unreachable files do not block sandboxing", () => {
         "Widget.qml": "import QtQuick\nimport \"./parts\"\nItem {\n    Row {\n    }\n    Loader {\n        source: \"Extra.qml\"\n    }\n}\n",
         "parts/Row.qml": "import QtQuick\nItem {\n}\n",
         "Extra.qml": "import QtQuick\nItem {\n}\n",
-        "preview/shell.qml": "import Quickshell\nimport Quickshell.Hyprland\nShellRoot {\n}\n"
+        "preview/shell.qml": "import Quickshell\nimport Quickshell.I3\nShellRoot {\n}\n"
     };
     assert.equal(load({ sources }).runtime.sandboxed, true);
     for (const file of ["parts/Row.qml", "Extra.qml"])
-        assert.deepEqual(load({ sources: Object.assign({}, sources, { [file]: "import Quickshell.Hyprland\nItem {\n}\n" }) }).runtime.blockers, ["Quickshell.Hyprland"], file);
+        assert.deepEqual(load({ sources: Object.assign({}, sources, { [file]: "import Quickshell.I3\nItem {\n}\n" }) }).runtime.blockers, ["Quickshell.I3"], file);
+});
+
+test("what a plugin's stand-in modules show is followed for it, and only that", () => {
+    const uses = text => load({ sources: { "Widget.qml": text } }).runtime.uses;
+    assert.deepEqual(uses("import Quickshell.Services.Mpris\nItem {\n    visible: Mpris.players.values.length > 0\n}\n"), ["MprisController"]);
+    assert.deepEqual(uses("import Quickshell.Hyprland\nItem {\n    visible: Hyprland.focusedWorkspace\n}\n"), ["CompositorService", "Hyprland"]);
+    assert.deepEqual(uses("import Quickshell.Wayland\nItem {\n    visible: ToplevelManager.activeToplevel\n}\n"), ["CompositorService"]);
+    assert.deepEqual(uses("import qs.Services\nItem {\n    visible: AudioService.sink\n}\n"), ["AudioService"]);
+    assert.deepEqual(uses("import qs.Services\nItem {\n    visible: AudioService.typedSinks\n}\n"), ["AudioService", "Pipewire"]);
+});
+
+test("a plugin's own type stands for one of the shell's only where a worker has none", () => {
+    const api = { SHELL: ["Gone", "Present"], SANDBOX: { Present: ["lacking"] }, MODULES: [], TYPES: ["GoneType", "BrokenType"], ABSENT: { "qs.Some": ["GoneType"] } };
+    const analyze = (files, entries) => plain(PluginCompat.analyze(Object.fromEntries(Object.entries(files).map(([name, text]) => [name, PluginCompat.tokens(text)])), entries, api)).blockers;
+    const widget = "Item {\n    visible: Gone.x && Present.lacking\n    GoneType {\n    }\n    BrokenType {\n    }\n}\n";
+    assert.deepEqual(analyze({ "Widget.qml": widget }, ["Widget.qml"]), ["BrokenType", "Gone", "GoneType", "Present.lacking"]);
+    const own = Object.fromEntries(["Gone", "Present", "GoneType", "BrokenType"].map(name => [name + ".qml", "Item {\n}\n"]));
+    assert.deepEqual(analyze({ "Widget.qml": widget, ...own }, ["Widget.qml"]), ["BrokenType", "Present.lacking"]);
+    // One it does not see is none.
+    assert.deepEqual(analyze({ "Widget.qml": "Item {\n    visible: Gone.x\n}\n", "other/Gone.qml": "Item {\n}\n" }, ["Widget.qml"]), ["Gone"]);
+    // However a manifest writes the name of the file.
+    for (const entry of ["./Widget.qml", "/Widget.qml", "Widget.qml?rev=2"])
+        assert.deepEqual(analyze({ "Widget.qml": "Item {\n    visible: Gone.x\n}\n" }, [entry]), ["Gone"], entry);
+});
+
+test("a plugin that switches the desktop widgets of others runs in the shell", () => {
+    const sources = { "Widget.qml": "import qs.Common\nItem {\n    onVisibleChanged: SettingsData.updateDesktopWidgetInstance(\"w\", {})\n}\n", "Desk.qml": "Item {\n}\n" };
+    assert.deepEqual(load({ sources }).runtime.blockers, ["SettingsData.updateDesktopWidgetInstance"]);
+    // One with a desktop widget switches its own.
+    assert.deepEqual(load({ sources }, { components: { widget: "Widget.qml", desktop: "Desk.qml" } }).runtime.blockers, []);
+});
+
+test("a stand-in module leads to files that are there", () => {
+    const base = fileURLToPath(new URL("../PluginRuntime", import.meta.url));
+    const modules = readdirSync(base + "/Quickshell", { recursive: true }).filter(name => name.endsWith("qmldir"));
+    assert.ok(modules.length > 0);
+    for (const name of modules) {
+        const dir = posix.dirname("/Quickshell/" + name);
+        const text = readFileSync(base + dir + "/qmldir", "utf8");
+        const prefer = /^prefer (\S+)$/m.exec(text)?.[1];
+        // The module of the runtime's own has its types from C++, whatever else lists them.
+        assert.equal(text.includes("module Quickshell."), prefer !== undefined, name);
+        if (prefer) {
+            assert.equal(/^module (\S+)$/m.exec(text)[1], dir.substring(1).replace(/\//g, "."));
+            assert.ok(existsSync(base + prefer + "qmldir"), prefer);
+        }
+        const listed = [...text.matchAll(/^(?:singleton )?(\w+) 0\.1 (\S+)$/gm)].map(match => match[2]).sort();
+        assert.deepEqual(listed, readdirSync(base + dir).filter(file => file.endsWith(".qml")).sort(), name);
+    }
 });
 
 test("inside the shell only plugins the user allowed there run", () => {
@@ -1128,7 +1513,7 @@ test("inside the shell only plugins the user allowed there run", () => {
 });
 
 test("a plugin that was in use before keeps running inside the shell if it has to", () => {
-    const sources = { "Widget.qml": "import Quickshell.Hyprland\nItem {\n}\n" };
+    const sources = { "Widget.qml": "import Quickshell.I3\nItem {\n}\n" };
     const kept = load({ sources });
     assert.equal(kept.result, true);
     assert.deepEqual([kept.settings.grantedPermissions, kept.calls.asked, kept.calls.toasts], [["in_shell"], [], []]);
@@ -1200,23 +1585,27 @@ test("a worker is launched with the granted access only", () => {
         PluginService: { pluginDirectory: installed[0], systemPluginDirectory: installed[1] },
         Quickshell: { shellDir: "/shell" },
         runtimeDir: "/shell/PluginRuntime",
+        keptPaths: [home + "/.ssh"],
+        log: { info() {} },
+        _cameras: ["/dev/video0"],
         home
     });
-    for (const name of ["_launch", "dataDir", "homeDir", "protectedPaths"])
+    for (const name of ["_launch", "dataDir", "homeDir", "reservedPaths"])
         vm.runInContext(functionSource("../Services/PluginSandboxService.qml", name), context);
     const launch = (permissions, list) => {
         const key = PluginPermissions.workerKey("p", permissions, { ownGrants: list !== undefined });
         const grants = list ? PluginGrants.normalize({ grants: list }).grants : PluginPermissions.grants(permissions, [home + "/Pictures"]);
-        const made = plain(context._launch(key, { id: "p", pluginDirectory: "/code/p" }, grants, "/code/p", ["/code/p"], permissions, list === undefined));
+        const made = plain(context._launch(key, { id: "p", pluginDirectory: "/code/p" }, grants, "/code/p", ["/code/p"], permissions, list === undefined, { [home + "/.config/niri"]: { real: home + "/.config/niri", folder: true } }));
         if (made.error)
             return made.error;
-        const { network, networkHosts: hosts, readPaths: read, writePaths: write, windows } = made;
-        return { ownHome: made.home.startsWith(data + "/plugin-homes/"), network, hosts, read, write, windows };
+        const { network, networkHosts: hosts, readPaths: read, writePaths: write, devicePaths: devices, windows } = made;
+        return { ownHome: made.home.startsWith(data + "/plugin-homes/"), network, hosts, read, write, devices, windows };
     };
     const system = ["/sys", "/etc/os-release"];
-    const nothing = { ownHome: true, network: false, hosts: [], read: [...installed, "/code/p", ...system], write: [], windows: false };
+    const nothing = { ownHome: true, network: false, hosts: [], read: [...installed, "/code/p", ...system], write: [], devices: [], windows: false };
     assert.deepEqual(launch([]), nothing);
     assert.deepEqual(launch(["windows"]), { ...nothing, windows: true });
+    assert.deepEqual(launch(["camera"]), { ...nothing, devices: ["/dev/video0"] });
     assert.deepEqual(launch(["filesystem_read"]), { ...nothing, read: [...installed, "/code/p", home + "/Pictures", ...system] });
     assert.deepEqual(launch(["filesystem_write"]), { ...nothing, write: [home + "/Pictures"] });
 
@@ -1229,8 +1618,13 @@ test("a worker is launched with the granted access only", () => {
     assert.deepEqual(launch([], [{ kind: "network", hosts: ["api.example.com"] }]), { ...listed, hosts: ["api.example.com"] });
     assert.match(launch([], [{ kind: "fs", path: "~/.ssh", mode: "read" }]), /ssh/);
 
-    const full = launch(["process"]);
-    assert.deepEqual([full.ownHome, full.network, full.write], [false, true, [home, "/tmp"]]);
+    // Enough to reach everything, and still nothing else of the user's in its sandbox.
+    for (const name of ["run:docker", "run:administrator", "dbus:session:org.freedesktop.systemd1"])
+        assert.deepEqual(launch([name]), alone, name);
+    assert.deepEqual(launch(["fs:~/.config/niri:write", "fs:~/gone:read"]), { ...alone, write: [data + "/plugin-data/p", home + "/.config/niri"] });
+
+    const open = launch(["process"]);
+    assert.deepEqual([open.ownHome, open.network, open.write], [false, true, [home, "/tmp"]]);
 });
 
 test("a trigger that is no text does not stop the launcher's search", () => {
@@ -1283,7 +1677,7 @@ test("grants are tied to the plugin directory", () => {
     assert.deepEqual(plain(other.context.pendingPermissions("p")), ["process"]);
     other.context.setPermission("p", "network", true);
     assert.deepEqual([other.settings.grantedPermissions, other.settings.grantedTo], [["network"], "/plugins/p"]);
-    const inside = { "Widget.qml": "import Quickshell.Hyprland\nItem {\n}\n" };
+    const inside = { "Widget.qml": "import Quickshell.I3\nItem {\n}\n" };
     assert.equal(load({ sources: inside, granted: ["in_shell"] }).result, true);
     assert.equal(load({ sources: inside, granted: ["in_shell"], grantedTo: "/plugins/victim" }).result, false);
 });
@@ -1308,7 +1702,7 @@ test("a plugin with a grant list never runs unconfined", () => {
     // The shell could not enforce the list.
     for (const options of [
         { unavailable: "no user namespaces" }, { runInShell: true, unavailable: "no user namespaces" },
-        { sources: { "Widget.qml": "import Quickshell.Hyprland\nItem {\n}\n" } }
+        { sources: { "Widget.qml": "import Quickshell.I3\nItem {\n}\n" } }
     ]) {
         const refused = load(options, { grants: [exec] });
         assert.equal(refused.result, false, JSON.stringify(options));
@@ -1316,7 +1710,7 @@ test("a plugin with a grant list never runs unconfined", () => {
         assert.deepEqual(refused.calls.started, []);
     }
     for (const grants of [[exec], []]) {
-        const checked = load({ sources: { "Widget.qml": "import Quickshell.Hyprland\nItem {\n}\n", "Check.qml": "import QtQuick\nQtObject {\n}\n" }, granted: grants.length ? ["grants:" + PluginGrants.identity(PluginGrants.normalize({ grants }).grants)] : [] }, { grants, startupCheck: "Check.qml" });
+        const checked = load({ sources: { "Widget.qml": "import Quickshell.I3\nItem {\n}\n", "Check.qml": "import QtQuick\nQtObject {\n}\n" }, granted: grants.length ? ["grants:" + PluginGrants.identity(PluginGrants.normalize({ grants }).grants)] : [] }, { grants, startupCheck: "Check.qml" });
         assert.deepEqual([checked.result, checked.calls.checks, checked.calls.components], [false, undefined, []], JSON.stringify(grants));
     }
     assert.equal(load({ runInShell: true }, { grants: [exec] }).runtime.sandboxed, true);
@@ -1327,7 +1721,7 @@ test("a plugin with a grant list never runs unconfined", () => {
 });
 
 test("policy blocks plugins that need the shell", () => {
-    const inside = { sources: { "Widget.qml": "import Quickshell.Hyprland\nItem {\n}\n" }, policy: true, granted: ["in_shell"] };
+    const inside = { sources: { "Widget.qml": "import Quickshell.I3\nItem {\n}\n" }, policy: true, granted: ["in_shell"] };
     const refused = load(inside);
     assert.equal(refused.result, false);
     assert.deepEqual(refused.calls.components, []);
@@ -1378,7 +1772,7 @@ test("the sandbox's Common and Services replace the shell's in a worker", () => 
     const targets = new Set();
     for (const mount of mounts) {
         assert.ok(existsSync(mount.source), mount.source + " is mounted and does not exist");
-        assert.ok(mount.target.startsWith("/app/"), mount.target);
+        assert.ok(mount.target.startsWith("/app/") || mount.target === "/Quickshell", mount.target);
         assert.equal(targets.has(mount.target), false, mount.target + " is mounted twice");
         targets.add(mount.target);
     }

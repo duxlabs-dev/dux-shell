@@ -1,0 +1,8 @@
+module Standins.UPower
+singleton UPower 0.1 UPower.qml
+singleton UPowerDeviceState 0.1 UPowerDeviceState.qml
+singleton UPowerDeviceType 0.1 UPowerDeviceType.qml
+singleton PowerProfiles 0.1 PowerProfiles.qml
+singleton PowerProfile 0.1 PowerProfile.qml
+singleton PerformanceDegradationReason 0.1 PerformanceDegradationReason.qml
+UPowerDevice 0.1 UPowerDevice.qml

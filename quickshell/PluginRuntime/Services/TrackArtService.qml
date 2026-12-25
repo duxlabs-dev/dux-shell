@@ -10,6 +10,10 @@ import qs.Services
 Singleton {
     readonly property string resolvedArtUrl: getArtworkUrl(MprisController.activePlayer)
 
+    function artReadyFor(player) {
+        return getArtworkUrl(player) !== "" && player === MprisController.activePlayer;
+    }
+
     function getArtworkUrl(player) {
         return player?.trackArtUrl ?? "";
     }

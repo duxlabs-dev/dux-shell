@@ -9,6 +9,7 @@ import qs.Services
 import "../../../Common/PluginGrants.js" as PluginGrants
 import "../../../Common/PluginCommands.js" as PluginCommands
 import "../../../Common/PluginApi.js" as PluginApi
+import "../../../Common/PluginShared.js" as PluginShared
 
 // One worker process, and the shell's side of everything it asks for. The plugins in it are
 // its members, and they all have the same access: what arrives is checked against the
@@ -20,11 +21,13 @@ Scope {
     readonly property var log: Log.scoped("PluginSandbox")
 
     required property string key
-    // All the worker's plugins may reach, in PluginGrants' form. Null for plugins that run
-    // commands: they reach everything, and the shell does what they ask.
+    // All the worker's plugins may reach, in PluginGrants' form. Null for plugins that may run
+    // any command: they reach everything, and the shell does what they ask.
     required property var grants
     readonly property bool open: grants === null
     readonly property var granted: grants ?? []
+    // The same as the user allowed it, by the names PluginPermissions has.
+    required property var permissions
     // True if the grants are what the plugins' permissions come to, not a manifest's own
     // list. Then the shell's state is followed for what the plugins' code mentions.
     required property bool derived
@@ -101,8 +104,20 @@ Scope {
         },
         BrokerPickers {
             session: root
+        },
+        BrokerRequests {
+            session: root
+        },
+        BrokerIdle {
+            session: root
+        },
+        BrokerFiles {
+            id: chosenFiles
+
+            session: root
         }
     ]
+    readonly property alias chosen: chosenFiles
 
     // What the worker is shown of the shell's services, as it is first told.
     function sharedSnapshot() {
@@ -294,23 +309,47 @@ Scope {
         });
     }
 
-    function _copyText(text) {
+    // Why it may not be copied, or "". `request` is answered with `answer` once it is on the
+    // clipboard: a plugin may paste it next.
+    function _copyText(text, request, answer) {
         if (!open && !PluginGrants.clipboardAllowed(granted, "write"))
             return "no clipboard grant";
         if (typeof text !== "string" || text.length > maxClipboard)
             return "not text that fits the clipboard limit";
         if (!PluginGrants.takeToken(_clipboardBucket, Date.now(), 120, 20))
             return "too many clipboard requests";
-        Quickshell.execDetached([Proc.dmsBin, "cl", "copy", "--", text]);
+        if (!copies(_keys.test(text)))
+            return "not while it pastes";
+        request?.hold();
+        Proc.runCommand(null, [Proc.dmsBin, "cl", "copy", "--", text], (output, exitCode) => {
+            if (!request?.pending)
+                return;
+            if (exitCode === 0)
+                request.reply(answer ?? null);
+            else
+                request.fail("not copied");
+        }, 0);
         return "";
     }
 
+    // Something the plugins put on the clipboard. With more than one line, or a character that is
+    // a key, pasting it may run it: so nothing like that is copied while it pastes, and the user
+    // is asked before it is pasted.
+    readonly property var _keys: /[\x00-\x08\x0a-\x1f\x7f]/
+    property bool _copiedKeys: false
+    property real _pasted: 0
+
+    function copies(keys) {
+        if (keys && !open && Date.now() - _pasted < 1000)
+            return false;
+        _copiedKeys = keys;
+        return true;
+    }
+
     function _copy(request) {
-        const error = _copyText(request.args?.text);
+        const error = _copyText(request.args?.text, request);
         if (error)
             request.fail(error);
-        else
-            request.reply();
     }
 
     function _paste(request, extra) {
@@ -404,7 +443,9 @@ Scope {
     // what opens a browser, and what the user gave the plugin full access for. Any other is
     // still the worker's to answer for: it counts, ends after a while, and ends with it. With
     // `unread` the program gets nothing the plugin writes to it.
-    function _spawn(request, argv, environment, cwd, timeout, free, unread) {
+    // `files` are the arguments that are files as the plugin sees them, which the runtime opens in
+    // its place.
+    function _spawn(request, argv, environment, cwd, timeout, free, unread, files) {
         const detached = request.args.detached === true;
         if ((!detached && _processes >= maxProcesses) || !PluginGrants.takeToken(_processBucket, Date.now(), 600, 40)) {
             request.fail("too many commands");
@@ -420,7 +461,8 @@ Scope {
             timeout: detached && !free ? timeout || 60000 : timeout,
             detached: detached,
             tracked: detached && !free,
-            input: unread !== true
+            input: unread !== true,
+            files: files ?? []
         });
         if (detached || !request.pending)
             return;
@@ -443,6 +485,8 @@ Scope {
             _spawn(request, command.slice(), args.environment && typeof args.environment === "object" ? args.environment : ({}), typeof args.workingDirectory === "string" ? args.workingDirectory : "", 0, true);
             return;
         }
+        if (chosen.carry(request, command))
+            return;
         // A toast by way of the shell's IPC is a toast of the plugin's like its others.
         const toast = PluginCommands.toast(command);
         if (toast && derived) {
@@ -452,15 +496,19 @@ Scope {
             });
             return;
         }
+        // By where the shell finds it: a file of the plugin's has another path there.
+        const wallpaper = PluginCommands.wallpaper(command);
+        if (wallpaper && derived) {
+            brokers[0].setWallpaper(request, wallpaper);
+            return;
+        }
         const clipboard = PluginGrants.clipboardCommand(command);
         if (clipboard?.mode === "write" && clipboard.text !== undefined) {
-            const error = _copyText(clipboard.text);
+            const error = _copyText(clipboard.text, request, {
+                exitCode: 0
+            });
             if (error)
                 _refuse(request, command, error);
-            else
-                request.reply({
-                    exitCode: 0
-                });
             return;
         }
         // One the user allowed as it is.
@@ -475,37 +523,15 @@ Scope {
                 argv: clipboard.argv,
                 grant: null
             };
-        else if (clipboard?.url !== undefined && PluginGrants.clipboardAllowed(granted, "write") && !PluginGrants.checkUrl(extra === "network" ? everyHost : granted, clipboard.url).error)
+        else if (clipboard?.url !== undefined && PluginGrants.clipboardAllowed(granted, "write") && !PluginGrants.checkUrl(extra === "network" ? everyHost : granted, clipboard.url).error && copies(true))
             match = {
                 argv: clipboard.argv,
                 grant: null
             };
         else
             match = PluginGrants.matchArgv(granted, command, launch.pathRoots);
-        // Not a command of a manifest's own list: one of the few the shell runs for any
-        // plugin, as it is written and with nothing of the plugin's environment. Never the
-        // clipboard's, which run as the shell writes them or not at all.
-        if (match.error && !clipboard && derived && PluginCommands.allowed(command, _access(extra))) {
-            const program = PluginCommands.programName(command[0]);
-            const opens = program === "xdg-open";
-            if (opens && !PluginGrants.takeToken(_openBucket, Date.now(), 6, 3)) {
-                request.fail("too many pages opened");
-                return;
-            }
-            _spawn(request, [program].concat(command.slice(1)), ({}), "", 0, opens);
-            return;
-        }
         if (match.error) {
-            const refuse = () => _refuse(request, command, derived ? "the plugin may not run this on this computer" : match.error);
-            const missing = extra ? "" : PluginCommands.missing(command, derived ? _access("") : {});
-            if (missing === "command" || (missing && !derived && !clipboard))
-                ask(request, {
-                    command: command
-                }, () => _runAsked(request, command), refuse);
-            else
-                ask(request, missing && derived ? {
-                    permission: missing
-                } : null, () => _process(request, missing), refuse);
+            _judge(request, command, match.error, extra);
             return;
         }
         if (!linked && match.grant && PluginCommands.linksOut(match.argv)) {
@@ -517,6 +543,103 @@ Scope {
         _withinRoots(request, (match.paths ?? []).concat(cwd ? [cwd] : []), () => {
             _spawn(request, match.argv.slice(), match.grant ? PluginGrants.allowedEnv(match.grant, args.environment) : ({}), cwd || launch.pluginDir, match.grant?.timeoutSet ? match.grant.timeout : 0, !!match.grant && PluginGrants.execIsBroad(match.grant));
         });
+    }
+
+    // A command line that no grant is for: what the plugin's permissions say about it, which is
+    // the same for one from a script of the plugin's. It runs as it is written, with nothing of
+    // the plugin's environment. The clipboard's run as the shell writes them or not at all.
+    function _judge(request, command, error, extra) {
+        const refuse = () => _refuse(request, command, derived ? "the plugin may not run this on this computer" : error);
+        const verdict = PluginCommands.judge(command, derived ? _access(extra) : {}, derived ? permissions.concat(extra ? [extra] : []) : [], "screenshot_" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_hh-mm-ss"));
+        // A manifest's own list is all there is to such a plugin: past it, one line at a time.
+        if (!derived) {
+            const readable = verdict.ask && !PluginGrants.clipboardCommand(command) && PluginCommands.commandText(command).length <= PluginCommands.MAX_ASKED;
+            ask(request, readable ? {
+                command: command
+            } : null, () => _runAsked(request, command), refuse);
+            return;
+        }
+        if (verdict.run && !PluginGrants.clipboardCommand(command)) {
+            if (verdict.opens && !PluginGrants.takeToken(_openBucket, Date.now(), 6, 3)) {
+                request.fail("too many pages opened");
+                return;
+            }
+            if (verdict.pastes) {
+                if (_copiedKeys) {
+                    ask(request, {
+                        command: command
+                    }, () => _runAsked(request, command), refuse);
+                    return;
+                }
+                _pasted = Date.now();
+            }
+            // What it is given as input was not looked at.
+            if (PluginCommands.copiesInput(command) && !copies(true)) {
+                request.fail("not while it pastes");
+                return;
+            }
+            if (PluginCommands.choosesFiles(verdict.command) && !verdict.any) {
+                _choose(request, verdict.command);
+                return;
+            }
+            const run = () => _spawn(request, _named(verdict.command), ({}), "", 0, verdict.free, !verdict.input, verdict.any ? _ownFiles(command) : verdict.files);
+            if (!verdict.folder) {
+                run();
+                return;
+            }
+            request.hold();
+            PluginSandboxService.lookAt([verdict.folder], found => {
+                if (!request.pending)
+                    return;
+                if (found[verdict.folder]?.folder)
+                    run();
+                else
+                    _refuse(request, command, "not a folder");
+            });
+            return;
+        }
+        if (extra || !verdict.ask)
+            refuse();
+        else if (verdict.ask.command)
+            ask(request, verdict.ask, () => _runAsked(request, command), refuse);
+        else
+            ask(request, verdict.ask, () => _process(request, verdict.ask.permission), refuse);
+    }
+
+    function _named(command) {
+        return [PluginCommands.programName(command[0])].concat(command.slice(1));
+    }
+
+    // The arguments that are files of the plugin's own, which the program finds nowhere under
+    // that name: those of its private home and of its /tmp.
+    function _ownFiles(command) {
+        if (!launch.home)
+            return [];
+        const out = [];
+        command.forEach((arg, i) => {
+            const from = /^--?[A-Za-z][A-Za-z-]*=\//.test(arg) ? arg.indexOf("=") + 1 : 0;
+            const path = arg.substring(from);
+            if (i > 0 && path.startsWith("/") && (path.startsWith("/tmp/") || PluginShared.hostPath(path, launch.home, Paths.strip(Paths.home), launch.readPaths.concat(launch.writePaths)) === launch.home + path.substring(Paths.strip(Paths.home).length)))
+                out.push({
+                    arg: i,
+                    from: from,
+                    mode: "path"
+                });
+        });
+        return out;
+    }
+
+    // Has the user choose files in a dialog of another program's, which is allowing those to the
+    // plugin as in the shell's own.
+    function _choose(request, command) {
+        const dialog = PluginCommands.fileDialog(command);
+        request.hold();
+        Proc.runCommand(null, _named(dialog.command), (output, exitCode) => {
+            if (!request.pending)
+                return;
+            const paths = exitCode === 0 ? dialog.paths(String(output ?? "").slice(0, maxValue)) : [];
+            chosen.give(request, paths, dialog.saving, given => _spawn(request, given.length > 0 ? ["printf", "%s\n", given.join(dialog.separator)] : ["false"], ({}), "", 0, false, true));
+        }, 0, Proc.noTimeout);
     }
 
     readonly property var everyHost: [
@@ -534,16 +657,17 @@ Scope {
             localNetwork: launch.network === true,
             clipboardRead: PluginGrants.clipboardAllowed(granted, "read"),
             microphone: has("microphone"),
-            compositor: has("compositor")
+            compositor: has("compositor"),
+            processes: permissions.indexOf("processes") !== -1
         };
-        if (extra)
+        if (PluginCommands.ACCESS[extra])
             out[PluginCommands.ACCESS[extra]] = true;
         return out;
     }
 
     // The line is all the user saw of it, so it is all the program is told.
     function _runAsked(request, command) {
-        _spawn(request, [PluginCommands.programName(command[0])].concat(command.slice(1)), ({}), "", 0, false, true);
+        _spawn(request, _named(command), ({}), "", 0, false, true, _ownFiles(command));
     }
 
     function _requestPermission(request) {
@@ -609,13 +733,14 @@ Scope {
         mounts: root.launch.mounts
         readPaths: root.launch.readPaths
         writePaths: root.launch.writePaths
+        devicePaths: root.launch.devicePaths
         softwareRenderer: root.launch.softwareRenderer
         home: root.launch.home
         hostProcesses: true
         hostPrograms: root.launch.hostPrograms
         ipcTargets: true
         layerSurfaces: root.launch.windows === true
-        // A plugin that reaches everything has nothing to gain from a window that looks like
+        // A plugin that runs what it likes has nothing to gain from a window that looks like
         // the shell's.
         layerMark: root.open ? null : mark
         // Nothing of a plugin's covers what the user is asked, or moves under their pointer.
@@ -624,6 +749,8 @@ Scope {
         network: root.launch.network
         networkHosts: root.launch.networkHosts
         memoryLimit: root.launch.shared ? 2048 : 512
+
+        onClipboardCopied: text => root._copyText(text)
 
         onRequest: request => {
             switch (request.name) {

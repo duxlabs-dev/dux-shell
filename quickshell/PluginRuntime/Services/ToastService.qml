@@ -11,6 +11,13 @@ Singleton {
     readonly property int levelInfo: 0
     readonly property int levelWarn: 1
     readonly property int levelError: 2
+    // What the shell is showing, which is not the plugin's to know.
+    readonly property bool toastVisible: false
+    readonly property string currentCategory: ""
+    readonly property var toastQueue: []
+
+    function stopTimer() {
+    }
 
     function _show(level, message, details) {
         Bridge.send("toast", {

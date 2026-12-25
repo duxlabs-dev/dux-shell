@@ -11,7 +11,10 @@ import qs.Runtime
 Singleton {
     id: root
 
-    readonly property var _sent: Object.assign({}, Bridge.shell.session, Bridge.shared.SessionData)
+    // The devices the user hid come under a name of their own, for a plugin that reads them.
+    readonly property var _sent: Object.assign({
+        suppressOSD: false
+    }, Bridge.shell.session, Bridge.shared.SessionData, Bridge.shared.HiddenDevices)
     on_SentChanged: _take(_sent)
 
     property bool isLightMode: false
@@ -185,6 +188,30 @@ Singleton {
 
     function setMonitorWallpaper(screenName, path) {
         Bridge.act("SessionData", "setMonitorWallpaper", [String(screenName ?? ""), String(path ?? "")]);
+    }
+
+    function setMonitorWallpaperFillMode(screenName, mode) {
+        Bridge.act("SessionData", "setMonitorWallpaperFillMode", [String(screenName ?? ""), String(mode ?? "")]);
+    }
+
+    function setNightModeTemperature(temperature) {
+        Bridge.act("SessionData", "setNightModeTemperature", [Number(temperature)]);
+    }
+
+    function setNightModeHighTemperature(temperature) {
+        Bridge.act("SessionData", "setNightModeHighTemperature", [Number(temperature)]);
+    }
+
+    function setNightModeAutoEnabled(enabled) {
+        Bridge.act("SessionData", "setNightModeAutoEnabled", [enabled === true]);
+    }
+
+    function setNightModeAutoMode(mode) {
+        Bridge.act("SessionData", "setNightModeAutoMode", [String(mode ?? "")]);
+    }
+
+    function resolveTerminal() {
+        return terminalOverride || Bridge.shared.MuxService?.terminal || "";
     }
 
     function setPerMonitorWallpaper(enabled) {

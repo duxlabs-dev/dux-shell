@@ -34,6 +34,10 @@ Singleton {
     property var pluginDaemonInstances: ({})
     // Plugin id -> its launcher, or what the plugin itself keeps here for its surfaces.
     property var pluginInstances: ({})
+    // A plugin that changes on disk is loaded again by the shell, in a new worker.
+    property var _componentRevisions: ({})
+    property string pendingSettingsRevealPluginId: ""
+    readonly property var pluginLoadErrors: ({})
 
     signal pluginDataChanged(string pluginId)
     signal pluginStateChanged(string pluginId)
@@ -150,6 +154,10 @@ Singleton {
             value: value
         });
         pluginStateChanged(pluginId);
+    }
+
+    // The shell has every state as soon as it is saved here.
+    function _flushDirtyStates() {
     }
 
     function loadPluginState(pluginId, key, defaultValue) {

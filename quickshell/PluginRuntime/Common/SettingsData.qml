@@ -61,7 +61,9 @@ Singleton {
         Ready = 3
     }
 
-    readonly property var _sent: Object.assign({}, Bridge.shell.settings, Bridge.shared.SettingsData)
+    // The bars and the frame come under a name of their own, for a plugin that reads them.
+    readonly property var _bars: Bridge.shared.BarSettings ?? ({})
+    readonly property var _sent: Object.assign({}, Bridge.shell.settings, Bridge.shared.SettingsData, _bars)
     on_SentChanged: _take(_sent)
 
     readonly property bool isReadOnly: true
@@ -1248,6 +1250,7 @@ Singleton {
     property string dateFormat: "locale"
     property int fileNameSize: 0
     property int motionEffect: 0
+    property int osdPosition: SettingsData.Position.BottomCenter
 
     function _take(values) {
         for (const name in values) {
@@ -1273,6 +1276,36 @@ Singleton {
         if (!launcherPluginVisibility[pluginId])
             return true;
         return launcherPluginVisibility[pluginId].allowWithoutTrigger !== false;
+    }
+
+    function getBarConfig(barId) {
+        return barConfigs.find(cfg => cfg.id === barId) || null;
+    }
+
+    function isIslandBarConfig(bc) {
+        return !!bc && (bc.island === true || bc.dot === true);
+    }
+
+    function getBarKindConfigs() {
+        return barConfigs.filter(cfg => !isIslandBarConfig(cfg));
+    }
+
+    function getPrimaryBarConfig() {
+        const bars = getBarKindConfigs();
+        if (bars.length > 0)
+            return bars[0];
+        const fallback = getBarConfig("default");
+        return isIslandBarConfig(fallback) ? null : fallback;
+    }
+
+    function barTransparency(config) {
+        if (config?.followInterfaceStyle !== false)
+            return popupTransparency;
+        return config?.transparency ?? 1.0;
+    }
+
+    function barSurfaceColor(config) {
+        return Theme.surfaceRoleColor(config?.surfaceColor, config?.surfaceCustomColor, Theme.hostSurface);
     }
 
     function getPluginSetting(pluginId, key, defaultValue) {
@@ -1320,6 +1353,70 @@ Singleton {
     // The settings of a desktop widget of one of this worker's plugins.
     function updateDesktopWidgetInstanceConfig(instanceId, configUpdates) {
         Bridge.act("SettingsData", "updateDesktopWidgetInstanceConfig", [String(instanceId), JSON.parse(JSON.stringify(configUpdates ?? {}))]);
+    }
+
+    // Whether a desktop widget of one of this worker's plugins is shown, its name and where.
+    function updateDesktopWidgetInstance(instanceId, updates) {
+        Bridge.act("SettingsData", "updateDesktopWidgetInstance", [String(instanceId), JSON.parse(JSON.stringify(updates ?? {}))]);
+    }
+
+    function createDesktopWidgetInstance(widgetType, name, config) {
+        Bridge.act("SettingsData", "createDesktopWidgetInstance", [String(widgetType), String(name ?? ""), JSON.parse(JSON.stringify(config ?? {}))]);
+    }
+
+    // What is on a bar is the user's to arrange, in the settings.
+    function updateBarConfig(barId, updates) {
+        console.warn("a sandboxed plugin cannot change a bar");
+    }
+
+    function setMatugenTargetMonitor(monitorName) {
+        Bridge.act("SettingsData", "setMatugenTargetMonitor", [String(monitorName ?? "")]);
+    }
+
+    function osdPositionFor(kind) {
+        return osdPosition;
+    }
+
+    function barConfigCoversScreen(config, screen) {
+        return (_bars.barScreens?.[config?.id] ?? []).indexOf(screen?.name) !== -1;
+    }
+
+    function barWidgetTransparency(config) {
+        return config?.widgetFollowInterfaceStyle === false ? config?.widgetTransparency ?? 1 : Theme.foregroundAlpha;
+    }
+
+    function isBarIpcRevealed(barId) {
+        return (_bars.revealedBars ?? []).indexOf(barId) !== -1;
+    }
+
+    // For as long as the plugin runs, at most.
+    function setBarIpcReveal(barId, revealed) {
+        Bridge.act("BarSettings", "setBarIpcReveal", [String(barId ?? ""), revealed === true]);
+    }
+
+    // Where a popout opens for a widget of a bar. A plugin gives where its widget is in its
+    // window, which is one of the worker's: the shell said where it is when it was clicked.
+    function getPopupTriggerPosition(pos, screen, barThickness, widgetWidth, barSpacing, barPosition, barConfig) {
+        const pill = Bridge.pill;
+        if (pill && (!pill.screen || pill.screen === screen?.name))
+            return {
+                "x": pill.x,
+                "y": pill.y,
+                "width": pill.width || widgetWidth
+            };
+        const width = screen?.width ?? 0;
+        const height = screen?.height ?? 0;
+        const offset = barThickness + (barSpacing ?? 4) + Math.max(4, barSpacing ?? 4);
+        return {
+            "x": barPosition === 2 ? offset : barPosition === 3 ? width - offset : (width - widgetWidth) / 2,
+            "y": barPosition === 1 ? height - offset : barPosition === 2 || barPosition === 3 ? height / 2 : offset,
+            "width": widgetWidth
+        };
+    }
+
+    // The room a dock takes at an edge of a screen.
+    function dockReservationForEdge(screen, side) {
+        return ShellLayout.edge(screen, side)?.dock ?? 0;
     }
 
     function getScreenDisplayName(screen) {

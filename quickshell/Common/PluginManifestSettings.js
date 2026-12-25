@@ -7,7 +7,7 @@ const TYPES = ["toggle", "string", "choice", "number", "color", "file", "folder"
 const KEY = /^[a-zA-Z][a-zA-Z0-9_]{0,63}$/;
 // Keys the shell keeps in the same store: its own, and what the user decided about the plugin
 // (PluginService.reservedSettings), which a row drawn for the plugin must not be a switch for.
-const RESERVED = ["enabled", "variants", "runInShell", "grantedPermissions", "grantedTo", "askedAccess", "ownWorker"];
+const RESERVED = ["enabled", "variants", "runInShell", "grantedPermissions", "grantedTo", "askedAccess", "ownWorker", "accessVersion"];
 const COLOR = /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 
 function _list(value) {

@@ -44,7 +44,7 @@ FocusScope {
         return runtime !== null ? PluginService.listedPermissions(pluginId) : [];
     }
     readonly property bool isEnabled: PluginService.isPluginEnabled(pluginId)
-    readonly property bool hasFullAccess: PluginService.hasFullAccess(pluginId)
+    readonly property string accessLevel: PluginService.accessLevel(pluginId)
     readonly property bool sharesWorker: PluginSandboxService.sessions[pluginId]?.worker.launch.shared === true
     readonly property bool hasManifestSettings: (pluginData?.manifestSettings?.length ?? 0) > 0
     // The settings page of a plugin that runs outside of the shell is drawn by its worker.
@@ -352,12 +352,12 @@ FocusScope {
                 settingKey: "pluginAccess"
 
                 SettingsRow {
-                    readonly property bool confined: root.isSandboxed && !root.hasFullAccess
+                    readonly property bool full: root.accessLevel === "full"
 
-                    iconName: confined ? "shield" : "lock_open"
-                    iconColor: confined ? Theme.primary : Theme.warning
-                    title: confined ? I18n.tr("Confined", "plugin access level") : I18n.tr("Full access", "plugin access level")
-                    subtitle: confined ? I18n.tr("Runs outside the shell. Your files, the network and other programs are out of its reach, apart from what is allowed here.", "plugin access level description") : root.isSandboxed ? I18n.tr("Runs outside the shell, and reaches everything your account can through what is allowed here.", "plugin access level description") : I18n.tr("Runs inside the shell. It reaches everything your account can, and the shell itself.", "plugin access level description")
+                    iconName: full ? "lock_open" : "shield"
+                    iconColor: full ? Theme.warning : Theme.primary
+                    title: PluginService.accessLevelLabel(root.accessLevel)
+                    subtitle: !full ? I18n.tr("Your files, the network and other programs are out of its reach, apart from what is allowed here.", "plugin access level description") : root.isSandboxed ? I18n.tr("It runs in its sandbox, but something allowed here is enough to reach everything your account can.", "plugin access level description") : I18n.tr("Runs inside the shell. It reaches everything your account can, and the shell itself.", "plugin access level description")
                     visible: root.runtime !== null && root.isLoaded
                 }
 

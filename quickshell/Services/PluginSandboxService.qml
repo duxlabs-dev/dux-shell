@@ -52,8 +52,47 @@ Singleton {
     }
 
     // Paths no plugin is ever given, in whole or in part.
-    function protectedPaths() {
-        return [Paths.strip(Paths.config), Paths.strip(Paths.state), Paths.strip(Paths.cache), Paths.strip(Paths.data), PluginService.pluginDirectory, PluginService.systemPluginDirectory, Quickshell.shellDir, home + "/.ssh", home + "/.gnupg", home + "/.local/share/keyrings", home + "/.config/systemd", home + "/.config/autostart", home + "/.config/environment.d"];
+    function reservedPaths() {
+        return [Paths.strip(Paths.config), Paths.strip(Paths.state), Paths.strip(Paths.cache), Paths.strip(Paths.data), PluginService.pluginDirectory, PluginService.systemPluginDirectory, Quickshell.shellDir];
+    }
+
+    // Paths a plugin is only given if the user allows them by their name.
+    readonly property var keptPaths: ["/.ssh", "/.gnupg", "/.local/share/keyrings", "/.config/systemd", "/.config/autostart", "/.config/environment.d"].map(path => home + path)
+
+    // What there is at some paths: done({ path: { real, folder, size } }), without the ones where
+    // there is nothing.
+    function lookAt(paths, done) {
+        if (paths.length === 0) {
+            done({});
+            return;
+        }
+        const script = 'n=0; for p in "$@"; do if [ -d "$p" ]; then k=d; elif [ -f "$p" ]; then k=f; else k=; fi; [ -n "$k" ] && echo "$n $k $(stat -Lc %s -- "$p") $(realpath -- "$p")"; n=$((n + 1)); done; exit 0';
+        Proc.runCommand(null, ["sh", "-c", script, "plugin-paths"].concat(paths), output => {
+            const out = {};
+            for (const line of String(output ?? "").split("\n")) {
+                const match = /^(\d+) ([df]) (\d*) (\/.*)$/.exec(line);
+                if (match)
+                    out[paths[match[1]]] = {
+                        real: match[4],
+                        folder: match[2] === "d",
+                        size: Number(match[3])
+                    };
+            }
+            done(out);
+        }, 0);
+    }
+
+    // If a folder that is not there is made for a plugin that may write in it: among the user's
+    // documents, where a plugin would have made it itself.
+    function canMake(path) {
+        return _folders().some(folder => path !== folder && PluginGrants.isBeneath(path, folder)) && !/\.[A-Za-z0-9]{1,5}$/.test(path);
+    }
+
+    function _makeFolders(paths, done) {
+        if (paths.length === 0)
+            done();
+        else
+            Proc.runCommand(null, ["mkdir", "-p", "--"].concat(paths), () => done(), 0);
     }
 
     function dataDir(pluginId) {
@@ -223,7 +262,13 @@ Singleton {
 
     // If its worker is doing something the user was asked about and allowed.
     function isBusy(pluginId) {
-        return (sessions[pluginId]?.worker.asked ?? 0) > 0;
+        const worker = sessions[pluginId]?.worker;
+        return !!worker && (worker.asked > 0 || worker.chosen.busy() || (!worker.launch.shared && worker.sandbox.trackedPrograms > 0));
+    }
+
+    // If something of it is open that would close if it started again.
+    function isShowing(pluginId) {
+        return sessions[pluginId]?.showing === true;
     }
 
     function sharesWorker(pluginId) {
@@ -237,10 +282,27 @@ Singleton {
         return Paths.strip(Paths.data) + "/plugin-homes/" + PluginPermissions.homeName(key);
     }
 
+    readonly property var _documents: ({
+            Documents: StandardPaths.DocumentsLocation,
+            Downloads: StandardPaths.DownloadLocation,
+            Pictures: StandardPaths.PicturesLocation,
+            Music: StandardPaths.MusicLocation,
+            Videos: StandardPaths.MoviesLocation,
+            Desktop: StandardPaths.DesktopLocation
+        })
+
+    // The permission for a file or folder where it is here: the document folders have a name in
+    // the user's language, and plugins the English one.
+    function located(permission) {
+        const match = /^fs:~\/([A-Za-z]+)(\/.*)?:(read|write)$/.exec(permission);
+        const real = match && _documents[match[1]] !== undefined ? Paths.strip(StandardPaths.standardLocations(_documents[match[1]])[0] ?? "") : "";
+        return real.startsWith(home + "/") ? "fs:~" + real.substring(home.length) + (match[2] ?? "") + ":" + match[3] : permission;
+    }
+
     // The user's document folders, which the two file permissions are about.
     function _folders() {
         const out = [];
-        for (const location of [StandardPaths.DocumentsLocation, StandardPaths.DownloadLocation, StandardPaths.PicturesLocation, StandardPaths.MusicLocation, StandardPaths.MoviesLocation, StandardPaths.DesktopLocation]) {
+        for (const location of Object.values(_documents)) {
             const path = Paths.strip(StandardPaths.standardLocations(location)[0] ?? "");
             if (path && path !== home && path.startsWith(home + "/") && out.indexOf(path) === -1)
                 out.push(path);
@@ -254,7 +316,7 @@ Singleton {
     // Plugins that reach everything get the user's files and the network, as inside the
     // shell. Any other get a home directory of the worker's own, the network through the
     // shell if they may use it, and the folders their grants name.
-    function _launch(key, plugin, grants, realDir, pluginDirs, permissions, derived) {
+    function _launch(key, plugin, grants, realDir, pluginDirs, permissions, derived, found) {
         const shared = PluginPermissions.isShared(key);
         const launch = {
             mounts: PluginShared.runtimeMounts(Quickshell.shellDir, runtimeDir),
@@ -262,11 +324,12 @@ Singleton {
             shared: shared,
             pluginDir: shared ? "" : realDir,
             windows: permissions.indexOf("windows") !== -1,
-            // The programs the shell runs for plugins held to their permissions; what else
-            // they run stays in the sandbox. None: every command comes to the shell, which
-            // runs it for plugins that may run commands and checks it against a manifest's
-            // own list.
-            hostPrograms: grants && derived ? PluginCommands.hostPrograms() : []
+            devicePaths: !grants || permissions.indexOf("camera") !== -1 ? _cameras : [],
+            // The programs the shell runs for plugins held to their permissions, also from
+            // their scripts; what else they run stays in the sandbox. None: every command
+            // comes to the shell, which runs it for plugins that may run any and checks it
+            // against a manifest's own list.
+            hostPrograms: grants && derived ? PluginCommands.hostPrograms(PluginPermissions.programs(permissions)) : []
         };
         // Every installed plugin's code for a worker that plugins join and leave, and only
         // its own for a plugin's own worker.
@@ -280,7 +343,9 @@ Singleton {
                 writePaths: [home, "/tmp"],
                 pathRoots: ["/"]
             });
-        const fs = PluginGrants.resolveFs(grants, home, protectedPaths());
+        const fs = PluginGrants.resolveFs(grants, home, reservedPaths(), keptPaths, found);
+        if (fs.skipped.length > 0)
+            log.info(plugin.id, "runs without", fs.skipped.join(" "), "which is not there, or not a plugin's to have");
         if (fs.errors.length > 0)
             return {
                 error: fs.errors.join("; ")
@@ -301,6 +366,13 @@ Singleton {
             pictureRoots: fs.read.concat(fs.write)
         });
     }
+
+    // The names cameras have. The ones that are there when a worker starts are shown to it.
+    readonly property var _cameras: Array.from({
+        length: 16
+    }, (_, i) => "/dev/video" + i).concat(Array.from({
+        length: 8
+    }, (_, i) => "/dev/media" + i))
 
     // Makes the directories a worker for `key` needs, and says where the plugin's code
     // really is, a stamp that changes when its files do, and which of the user's folders
@@ -328,6 +400,27 @@ Singleton {
 
     property var _starting: ({})
 
+    // Plugin id -> true for one whose settings changed, which may name a file of the user's. Not
+    // looked at while the user is still typing.
+    property var _named: ({})
+
+    Timer {
+        id: namedTimer
+
+        interval: 2000
+        onTriggered: {
+            const ids = Object.keys(root._named);
+            root._named = ({});
+            for (const pluginId of ids)
+                PluginService.askForNamed(pluginId);
+        }
+    }
+
+    // The same as permissions name them.
+    function documentFolders() {
+        return _folders().map(path => "~" + path.substring(home.length));
+    }
+
     // Starts the plugin in the worker its access puts it in, which is started if it is not
     // running. access: { permissions, grants, alone }, where `grants` is the manifest's own
     // list or null. onResult(error): empty when the plugin has a worker.
@@ -350,7 +443,7 @@ Singleton {
         });
         const token = {};
         _starting[pluginId] = token;
-        _prepare(pluginId, key, plugin, (realDir, stamp, translated, folders) => {
+        const go = (realDir, stamp, translated, grants, found) => {
             if (_starting[pluginId] !== token)
                 return;
             delete _starting[pluginId];
@@ -363,8 +456,7 @@ Singleton {
             const dirs = roots.some(root => PluginGrants.isBeneath(realDir, root)) ? [] : [realDir];
             let worker = workers[key] ?? null;
             if (!worker) {
-                const grants = access.grants ?? PluginPermissions.grants(access.permissions, folders);
-                const launch = _launch(key, plugin, grants, realDir, dirs, access.permissions, access.grants === null);
+                const launch = _launch(key, plugin, grants, realDir, dirs, access.permissions, access.grants === null, found);
                 if (launch.error) {
                     onResult(launch.error);
                     return;
@@ -372,6 +464,7 @@ Singleton {
                 worker = _make("SandboxWorker.qml", {
                     key: key,
                     grants: grants,
+                    permissions: access.permissions,
                     derived: access.grants === null,
                     launch: launch,
                     contextProvider: root._context
@@ -408,7 +501,11 @@ Singleton {
             created.started.connect(() => PluginService.sandboxStarted(pluginId));
             created.failed.connect(reason => PluginService.sandboxFailed(pluginId, reason));
             created.startupFailed.connect(result => PluginService.sandboxStartupFailed(pluginId, result));
-            created.settingRequested.connect((key, value) => PluginService.savePluginData(pluginId, key, value));
+            created.settingRequested.connect((key, value) => {
+                PluginService.savePluginData(pluginId, key, value);
+                _named[pluginId] = true;
+                namedTimer.restart();
+            });
             created.stateRequested.connect((key, value, remove) => remove ? PluginService.removePluginStateKey(pluginId, key) : PluginService.savePluginState(pluginId, key, value));
             sessions = Object.assign({}, sessions, {
                 [pluginId]: created
@@ -418,6 +515,16 @@ Singleton {
             // One that nothing is asked of yet has no worker to wait for.
             if (!created.standing)
                 PluginService.sandboxStarted(pluginId);
+        };
+        _prepare(pluginId, key, plugin, (realDir, stamp, translated, folders) => {
+            const grants = access.grants ?? PluginPermissions.grants(access.permissions, folders);
+            const asked = (grants ?? []).filter(grant => grant.asked).map(grant => ({
+                        path: PluginGrants.expandHome(grant.path, home),
+                        write: grant.mode === "write"
+                    }));
+            _makeFolders(asked.filter(entry => entry.write && canMake(entry.path)).map(entry => entry.path), () => {
+                lookAt(asked.map(entry => entry.path), found => go(realDir, stamp, translated, grants, found));
+            });
         });
     }
 

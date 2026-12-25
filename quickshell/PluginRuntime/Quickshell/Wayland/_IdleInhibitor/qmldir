@@ -1,0 +1,2 @@
+module Quickshell.Wayland._IdleInhibitor
+prefer /Quickshell/Wayland/_IdleInhibitor/types/

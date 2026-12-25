@@ -1,0 +1,2 @@
+module Quickshell.Services.Mpris
+prefer /Quickshell/Services/Mpris/types/

@@ -95,17 +95,39 @@ test("only https URLs on granted hosts can be fetched", () => {
 });
 
 test("directories that overlap the shell's own files are refused", () => {
-    const resolve = (path, mode) => Grants.resolveFs(grantsOf([{ kind: "fs", path, mode }]), home, reserved);
-    assert.deepEqual(plain(resolve("~/Pictures", "read")), { read: ["/home/user/Pictures"], write: [], errors: [] });
-    assert.deepEqual(plain(resolve("~/Pictures/Screenshots", "write")), { read: [], write: ["/home/user/Pictures/Screenshots"], errors: [] });
+    const resolve = (path, mode) => Grants.resolveFs(grantsOf([{ kind: "fs", path, mode }]), home, reserved, ["/home/user/.ssh"]);
+    assert.deepEqual(plain(resolve("~/Pictures", "read")), { read: ["/home/user/Pictures"], write: [], skipped: [], errors: [] });
+    assert.deepEqual(plain(resolve("~/Pictures/Screenshots", "write")), { read: [], write: ["/home/user/Pictures/Screenshots"], skipped: [], errors: [] });
     assert.deepEqual(plain(resolve("/usr/share/backgrounds", "read")).read, ["/usr/share/backgrounds"]);
     assert.deepEqual(plain(resolve("~/.config/niri", "read")).read, ["/home/user/.config/niri"]);
-    for (const path of ["~", "/home", "~/.config", "~/.config/dms", "~/.config/dms/plugins/other", "~/.local/state/dms", "~/.local", "~/.cache/dms/x", "/usr", "/usr/share/quickshell/dms/Common"])
+    for (const path of ["~", "~/.ssh", "/home", "~/.config", "~/.config/dms", "~/.config/dms/plugins/other", "~/.local/state/dms", "~/.local", "~/.cache/dms/x", "/usr", "/usr/share/quickshell/dms/Common"])
         assert.equal(resolve(path, "read").errors.length, 1, path);
     for (const path of ["~/.config/niri", "~/.local/bin", "~/.bashrc", "/etc/profile.d", "/tmp/x", "/usr/local/bin"])
         assert.equal(resolve(path, "write").errors.length, 1, path);
     for (const path of ["", "Pictures", "~/a/../b", "~/a//b", "/", "~user/x", "~/a/"])
         assert.equal(errorsOf([{ kind: "fs", path, mode: "read" }]).length, 1, path);
+});
+
+test("a folder the user allowed is given as it is on this computer, and what it leads to is checked", () => {
+    const at = (real, folder = true) => ({ real, folder });
+    const resolve = (path, mode, found) => plain(Grants.resolveFs([{ kind: "fs", path, mode, asked: true }], home, reserved, ["/home/user/.ssh"], found));
+    const given = (path, mode, real, folder) => {
+        const { read, write, skipped, errors } = resolve(path, mode, { [Grants.expandHome(path, home)]: at(real ?? Grants.expandHome(path, home), folder) });
+        return [read, write, skipped.length + errors.length];
+    };
+    assert.deepEqual(given("~/.config/niri", "write"), [[], ["/home/user/.config/niri"], 0]);
+    assert.deepEqual(given("~/.config/niri", "read", "/home/user/dotfiles/niri"), [["/home/user/.config/niri"], [], 0]);
+    assert.deepEqual(given("~/.ssh", "read"), [["/home/user/.ssh"], [], 0]);
+    // A file can only be read.
+    assert.deepEqual(given("~/notes.txt", "write", undefined, false), [["/home/user/notes.txt"], [], 0]);
+    // Another plugin that may write the folder can have put a link there.
+    assert.deepEqual(given("~/Pictures/x", "read", "/home/user/.ssh/id_ed25519"), [[], [], 1]);
+    assert.deepEqual(given("~/Pictures/x", "read", "/home/user"), [[], [], 1]);
+    assert.deepEqual(given("~/Pictures/x", "write", "/home/user/.config/dms/plugins"), [[], [], 1]);
+    for (const path of ["~/.config", "~/.config/dms/plugins/other", "~", "/"])
+        assert.deepEqual(given(path, "read"), [[], [], 1], path);
+    // Gone since.
+    assert.deepEqual(resolve("~/Notes", "read", {}).skipped, ["~/Notes"]);
 });
 
 test("the rate limit allows a burst, then one per interval", () => {
@@ -351,9 +373,9 @@ test("unknown and privileged D-Bus services are full access", () => {
     const broad = (name, bus = "session") => Grants.isBroad(grantsOf([{ kind: "dbus", bus, name }])[0]);
     for (const name of ["org.freedesktop.DBus", "org.freedesktop.systemd1", "org.freedesktop.secrets", "org.freedesktop.portal.Desktop", "org.freedesktop.impl.portal.desktop.gtk", "org.freedesktop.*", "org.freedesktop.portal.*", "org.gnome.keyring.*", "org.freedesktop.login1"])
         assert.equal(broad(name), true, name);
-    for (const name of ["org.freedesktop.Notifications", "org.kde.kdeconnect.*", "org.mpris.MediaPlayer2.*", "org.freedesktop.UPower"])
+    for (const name of ["org.freedesktop.Notifications", "org.kde.kdeconnect.*", "org.mpris.MediaPlayer2.*", "org.freedesktop.UPower", "org.clight.clight"])
         assert.equal(broad(name), false, name);
-    for (const name of ["org.clight.clight", "ca.desrt.dconf", "org.kde.plasmashell", "org.kde.*", "org.freedesktop.systemd1x", "org.freedesktop.NetworkManager"])
+    for (const name of ["org.gnome.Terminal", "ca.desrt.dconf", "org.kde.plasmashell", "org.kde.*", "org.freedesktop.systemd1x", "org.freedesktop.NetworkManager"])
         assert.equal(broad(name), true, name);
     assert.equal(Grants.hasBroadAccess(grantsOf([{ kind: "clipboard", mode: "write" }, { kind: "dbus", bus: "system", name: "org.freedesktop.systemd1" }])), true);
     assert.equal(Grants.hasBroadAccess(grantsOf([{ kind: "exec", id: "x", argv: ["uptime"] }, { kind: "dbus", bus: "session", name: "org.mpris.MediaPlayer2.*" }])), false);

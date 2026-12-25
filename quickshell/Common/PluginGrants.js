@@ -20,7 +20,7 @@ const MAX_TIMEOUT = 60000;
 const BROAD_PROGRAMS = ["sh", "bash", "zsh", "fish", "dash", "ksh", "csh", "tcsh", "busybox", "env", "sudo", "doas", "pkexec", "su", "xargs", "find", "nohup", "setsid", "timeout", "nice", "ionice", "stdbuf", "script", "watch", "strace", "gdb", "perl", "ruby", "node", "deno", "bun", "lua", "luajit", "php", "tclsh", "awk", "gawk", "mawk", "sed", "make", "systemd-run", "systemctl", "flatpak", "distrobox", "toolbox", "nix", "nix-shell", "docker", "podman", "ssh", "scp", "rsync", "curl", "wget", "nc", "ncat", "socat", "telnet", "ftp", "dms", "qs", "quickshell", "busctl", "dbus-send", "gdbus", "qdbus", "qdbus6", "gio", "xdg-open", "kitty", "foot", "alacritty", "wezterm", "ghostty", "tmux", "screen", "git", "tar", "vim", "nvim", "emacs", "tee", "dd", "cp", "mv", "ln", "install", "chmod", "rm"];
 const SYSTEM_PREFIXES = ["/usr/", "/bin/", "/sbin/", "/opt/", "/nix/store/", "/run/current-system/", "/gnu/store/"];
 // Services whose calls are about one thing each.
-const NARROW_BUS_NAMES = ["org.mpris.MediaPlayer2", "org.kde.kdeconnect", "org.freedesktop.UPower", "org.bluez", "org.freedesktop.Notifications", "org.freedesktop.hostname1", "org.freedesktop.timedate1", "net.hadess.PowerProfiles", "org.freedesktop.GeoClue2"];
+const NARROW_BUS_NAMES = ["org.mpris.MediaPlayer2", "org.kde.kdeconnect", "org.freedesktop.UPower", "org.bluez", "org.freedesktop.Notifications", "org.freedesktop.hostname1", "org.freedesktop.timedate1", "net.hadess.PowerProfiles", "org.freedesktop.UPower.PowerProfiles", "org.freedesktop.GeoClue2", "net.hadess.SensorProxy", "org.kde.StatusNotifierItem", "org.kde.StatusNotifierWatcher", "org.freedesktop.FileManager1", "org.freedesktop.ScreenSaver", "org.fcitx.Fcitx5", "org.clight.clight", "org.clightd.clightd", "xyz.ljones.Asusd", "org.scx.Loader", "ca.andyholmes.Valent", "dev.duxlabs.connect.daemon", "org.gnome.Mutter.IdleMonitor", "org.gnome.SettingsDaemon.Color"];
 // dms subcommands that do one thing with their arguments. The rest of dms can run anything.
 const NARROW_DMS = ["notify", "color"];
 // Variables that make a program load or run something of the caller's choosing.
@@ -28,7 +28,7 @@ const LOADER_ENV = /^(LD_|DYLD_|PATH$|HOME$|SHELL$|IFS$|ENV$|BASH_ENV$|PROMPT_CO
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 const BUS_NAME = /^([A-Za-z_][A-Za-z0-9_-]*)(\.[A-Za-z_][A-Za-z0-9_-]*)+(\.\*)?$/;
 // Services that hand out whatever their caller asks for: units to run, secrets, other sandboxes.
-const BROAD_BUS_NAMES = ["org.freedesktop.DBus", "org.freedesktop.systemd1", "org.freedesktop.secrets", "org.freedesktop.Flatpak", "org.freedesktop.PolicyKit1", "org.freedesktop.impl.portal", "org.freedesktop.portal", "org.gnome.keyring", "org.kde.kwalletd", "org.gnome.Shell", "org.freedesktop.login1", "org.freedesktop.PackageKit", "org.freedesktop.UDisks2"];
+const BROAD_BUS_NAMES = ["org.freedesktop.DBus", "org.freedesktop.systemd1", "org.freedesktop.secrets", "org.freedesktop.Flatpak", "org.freedesktop.PolicyKit1", "org.freedesktop.impl.portal", "org.freedesktop.portal", "org.gnome.keyring", "org.kde.kwalletd", "org.gnome.Shell", "org.freedesktop.login1", "org.freedesktop.PackageKit", "org.freedesktop.UDisks2", "org.bluez.obex"];
 // What the shell knows that a plugin has to ask for. Each name is one group in PluginShared.js.
 const STATE_NAMES = ["apps", "audio", "battery", "compositor", "display", "media", "network", "notifications", "session", "system", "wallpaper", "weather"];
 
@@ -334,12 +334,19 @@ function _lineIsBroad(argv) {
     return BROAD_PROGRAMS.indexOf(name) !== -1 || !PluginCommands.isNarrow(name, args);
 }
 
-// A service that does for its caller what the caller could not do from inside a sandbox.
+// A service that does for its caller what the caller could not do from inside a sandbox, or that
+// nobody looked at.
 function dbusIsBroad(grant) {
     const name = grant.name.endsWith(".*") ? grant.name.slice(0, -2) : grant.name;
     if (!NARROW_BUS_NAMES.some(narrow => name === narrow || name.startsWith(narrow + ".")))
         return true;
     return BROAD_BUS_NAMES.some(broad => name === broad || name.startsWith(broad + ".") || (grant.name.endsWith(".*") && broad.startsWith(name + ".")));
+}
+
+// One that is known to do anything it is asked, by its name.
+function servesAnything(name) {
+    const base = name.endsWith(".*") ? name.slice(0, -2) : name;
+    return BROAD_BUS_NAMES.some(broad => base === broad || base.startsWith(broad + "."));
 }
 
 function isBroad(grant) {
@@ -664,6 +671,12 @@ function _dbusDriverRequest(grants, what, a, out) {
 // What a D-Bus request of a plugin comes to, checked against its grants: the fields to pass
 // on, or { error }. Every name, path and member is of the form D-Bus gives them, so none of
 // them can add to the match rule a subscription is made of. `what` is one of DBUS_REQUESTS.
+// The service a call to the bus itself is about, "" if it is about none.
+function askedOfDriver(args) {
+    const name = ["NameHasOwner", "GetNameOwner", "StartServiceByName"].indexOf(args?.method) !== -1 ? _list(args.args)?.[0] : "";
+    return typeof name === "string" && name !== DBUS_DRIVER ? name : "";
+}
+
 function dbusRequest(grants, what, args) {
     const a = _isObject(args) ? args : {};
     if (DBUS_REQUESTS.indexOf(what) === -1)
@@ -706,6 +719,10 @@ function dbusRequest(grants, what, args) {
                 error: "not a D-Bus " + field
             };
     }
+    if (what === "call" && (PluginCommands.DBUS_LOADS[peer] ?? []).indexOf(out.method) !== -1)
+        return {
+            error: "a plugin may not call " + out.method + " of " + peer
+        };
     if (what === "call") {
         const list = a.args === undefined || a.args === null ? [] : _list(a.args);
         if (!list || list.length > 32)
@@ -943,23 +960,38 @@ function expandHome(path, home) {
 }
 
 // The directories the fs grants name, as { read: [path], write: [path], errors: [text] }.
-// protectedPaths are never granted, in whole or in part, nor is anything that contains one:
-// the shell's own files, where approvals are kept, and other plugins.
-function resolveFs(grants, home, protectedPaths) {
+// `reserved` is never granted, in whole or in part, nor is anything that contains it: the
+// shell's own files, where approvals are kept, and other plugins. `kept`, which is what
+// programs keep keys in and what the session runs, a manifest's own list cannot name; the user
+// can allow it by its name. `found` has what there is at each path the user allowed,
+// { path: { real, folder } }: one that is not there is left out, as is one that leads to
+// something else that is not the plugin's to have.
+function resolveFs(grants, home, reserved, kept, found) {
+    const near = (path, others) => others.some(other => isBeneath(path, other) || isBeneath(other, path));
     const out = {
         read: [],
         write: [],
+        skipped: [],
         errors: []
     };
     for (const grant of grants) {
         if (grant.kind !== "fs")
             continue;
         const path = expandHome(grant.path, home);
+        if (grant.asked) {
+            const at = found?.[path];
+            const led = at && kept.some(other => isBeneath(at.real, other) && !isBeneath(path, other));
+            if (!at || led || path === "/" || isBeneath(home, path) || near(path, reserved) || near(at.real, reserved) || isBeneath(home, at.real))
+                out.skipped.push(grant.path);
+            else
+                out[grant.mode === "write" && at.folder ? "write" : "read"].push(path);
+            continue;
+        }
         if (!isCleanPath(path) || path === "/" || isBeneath(home, path)) {
             out.errors.push("'" + grant.path + "' cannot be granted");
             continue;
         }
-        if (protectedPaths.some(reserved => isBeneath(path, reserved) || isBeneath(reserved, path))) {
+        if (near(path, reserved.concat(kept))) {
             out.errors.push("'" + grant.path + "' holds files of the shell or of another plugin");
             continue;
         }

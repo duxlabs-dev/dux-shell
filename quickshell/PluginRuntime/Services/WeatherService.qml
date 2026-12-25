@@ -14,6 +14,11 @@ Singleton {
 
     readonly property var weather: Bridge.shared.WeatherService?.weather ?? emptyWeather()
     property var selectedDate: new Date()
+    // Not where exactly, which the weather does not say either.
+    readonly property var location: weather.city ? ({
+            city: weather.city,
+            country: weather.country ?? ""
+        }) : null
 
     property var weatherIcons: ({
             "0": "clear_day",
@@ -237,6 +242,8 @@ Singleton {
     function removeRef() {
     }
 
+    // Now rather than when it is due, a few times at most.
     function forceRefresh() {
+        Bridge.act("WeatherService", "forceRefresh", []);
     }
 }

@@ -2,7 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Services.UPower
 import qs.Common
+import qs.Modules.DDash
 import qs.Services
 import "../../../Common/PluginGrants.js" as PluginGrants
 import "../../../Common/PluginPermissions.js" as PluginPermissions
@@ -19,19 +22,26 @@ QtObject {
 
     // The state names the plugins may use: every one where their access is what their
     // permissions come to, the ones a manifest's own state grants name otherwise. "own" is
-    // what every plugin is shown about itself, and "dbus" is for one that may make D-Bus calls.
-    readonly property var allowed: (session.open ? PluginGrants.STATE_NAMES : PluginGrants.STATE_NAMES.filter(name => PluginGrants.stateAllowed(root.session.granted, name))).concat(["own"], session.open || session.granted.some(grant => grant.kind === "dbus") ? ["dbus"] : [])
+    // what every plugin is shown about itself, "dbus" is for one that may make D-Bus calls, and
+    // "more" for one whose access is what its permissions come to. The guarded ones that are
+    // no state names need the permission of that name.
+    readonly property var allowed: (session.open ? PluginGrants.STATE_NAMES : PluginGrants.STATE_NAMES.filter(name => PluginGrants.stateAllowed(root.session.granted, name))).concat(["own"], session.open || session.granted.some(grant => grant.kind === "dbus") ? ["dbus"] : [], byUse ? ["more"] : [], PluginPermissions.GUARDED_STATE.filter(name => PluginGrants.STATE_NAMES.indexOf(name) === -1 && (root.session.open || root.session.permissions.indexOf(name) !== -1)))
     // Followed only for code that mentions the service, where the shell knows what the code
     // mentions.
     readonly property bool byUse: session.open || session.derived
     // The ones that are followed for it.
     readonly property var names: byUse ? allowed.filter(name => PluginShared.services([name]).some(service => root.session.uses.indexOf(service) !== -1)) : allowed
-    readonly property string nameList: names.join(",")
+    // Of a name with several services, those that are used.
+    readonly property var followed: PluginShared.services(names).filter(service => !root.byUse || root.session.uses.indexOf(service) !== -1)
+    readonly property string nameList: names.concat(followed).join(",")
     // What the tables' functions are given of the shell: its screens and the worker's plugins.
     readonly property var context: ({
             screens: Quickshell.screens,
             plugins: session.memberIds,
-            open: session.open
+            open: session.open,
+            windowKey: toplevel => CompositorService.windowKey(toplevel),
+            dockReservation: (screen, side) => SettingsData.dockReservationForEdge(screen, side),
+            vpnType: profile => VPNService.getVpnTypeFromProfile(profile)
         })
     // What the worker holds of the shell's services until it lets go: [{ service, release, args }].
     property var held: []
@@ -44,6 +54,7 @@ QtObject {
     property var changed: ({})
     property var disconnects: []
     property var callBucket: ({})
+    property var weatherBucket: ({})
     property bool holdsWeather: false
 
     // The shell's own singleton by its name. Each is only made when a plugin was granted it.
@@ -51,24 +62,65 @@ QtObject {
         switch (service) {
         case "AudioService":
             return AudioService;
+        case "BarSettings":
+            return SettingsData;
+        case "BarWidgetService":
+            return BarWidgetService;
         case "BatteryService":
             return BatteryService;
         case "BlurService":
             return BlurService;
+        case "BluetoothService":
+            return BluetoothService;
+        case "BrightnessService":
+            return BrightnessService;
+        case "CalendarService":
+            return CalendarService;
+        case "CavaService":
+            return CavaService;
         case "CompositorService":
             return CompositorService;
+        case "DashRegistry":
+            return DashRegistry;
+        case "DesktopWidgetRegistry":
+            return DesktopWidgetRegistry;
         case "DisplayService":
             return DisplayService;
         case "DMSService":
             return DMSService;
         case "DMSNetworkService":
             return DMSNetworkService;
+        case "HiddenDevices":
+            return SessionData;
+        case "Hyprland":
+            // Connects to it when it is first named.
+            return CompositorService.isHyprland ? Hyprland : null;
         case "IdleService":
             return IdleService;
+        case "IslandActivityService":
+            return IslandActivityService;
+        case "MangoService":
+            return MangoService;
+        case "MediaAccentService":
+            return MediaAccentService;
         case "MprisController":
             return MprisController;
+        case "MuxService":
+            return MuxService;
+        case "NightModeService":
+            return NightModeService;
+        case "NotificationService":
+            return NotificationService;
         case "NetworkService":
             return NetworkService;
+        case "Pipewire":
+            return AudioService;
+        case "PopoutService":
+            return PopoutService;
+        case "PowerProfiles":
+            return PowerProfiles;
+        case "PrivacyService":
+            return PrivacyService;
         case "SessionData":
             return SessionData;
         case "SessionService":
@@ -77,24 +129,40 @@ QtObject {
             return NiriService;
         case "DgopService":
             return DgopService;
+        case "ShellLayout":
+            return ShellLayout;
+        case "SystemUpdateService":
+            return SystemUpdateService;
+        case "TailscaleService":
+            return TailscaleService;
+        case "Theme":
+            return Theme;
+        case "TrashService":
+            return TrashService;
+        case "UPower":
+            return UPower;
         case "UserInfoService":
             return UserInfoService;
         case "SettingsData":
             return SettingsData;
         case "WeatherService":
             return WeatherService;
+        case "WlrOutputService":
+            return WlrOutputService;
         }
         return null;
     }
 
     function watch() {
         const made = {};
-        for (const service of PluginShared.services(names)) {
+        for (const service of followed) {
             const target = singleton(service);
             made[service] = watcher.createObject(root, {
                 service: service,
                 target: target
             });
+            if (!target)
+                continue;
             for (const name of PluginShared.signals(service, names)) {
                 // What changed with the signal goes first: its handlers read the new values.
                 const forward = function (...args) {
@@ -103,7 +171,13 @@ QtObject {
                     root.session.send("shared.signal", {
                         service: service,
                         signal: name,
-                        args: PluginShared.plainArguments(args)
+                        // Hyprland's event is an object that is only good until the handler returns.
+                        args: PluginShared.plainArguments(service === "Hyprland" ? [
+                            {
+                                name: args[0].name,
+                                data: args[0].data
+                            }
+                        ] : args)
                     });
                 };
                 target[name].connect(forward);
@@ -136,7 +210,7 @@ QtObject {
         held = [];
         for (const entry of all) {
             try {
-                singleton(entry.service)[entry.release](...entry.args);
+                PluginShared.invoke(entry.service, singleton(entry.service), entry.release, entry.args);
             } catch (e) {
                 session.log.warn("could not release", entry.service, entry.release, e);
             }
@@ -153,6 +227,12 @@ QtObject {
             plugin: id => root.session.open || root.session.memberIds.indexOf(id) !== -1 ? id : null,
             instance: id => SettingsData.widgetInstanceListKeys.some(key => (SettingsData[key] ?? []).some(instance => instance?.id === id && (root.session.open || root.session.memberIds.indexOf(instance.widgetType) !== -1))) ? id : null,
             entry: id => DesktopEntries.byId(id) ?? null,
+            dash: id => {
+                const pluginId = DashRegistry.entry(id)?.pluginId;
+                return pluginId && (root.session.open || root.session.memberIds.indexOf(pluginId) !== -1) ? id : null;
+            },
+            screen: name => Quickshell.screens.some(screen => screen.name === name) ? name : null,
+            bar: id => SettingsData.getBarConfig(id) ? id : null,
             image: path => root.image(path)
         })
 
@@ -209,13 +289,13 @@ QtObject {
             return true;
         }
         // Following what a service knows is not yet doing all that it can.
-        const guard = checked(allowed) ? PluginPermissions.guardOf(service, method) : PluginShared.stateOf(service, method);
+        const guard = checked(allowed) ? PluginPermissions.guardOf(service, method) || PluginShared.guardOf(service, method) : PluginShared.stateOf(service, method);
         // A manifest's own list has the state of the windows and nothing for controlling them.
         if (!asks && !session.open && guard === "compositor") {
             request.fail("the plugin may not do this");
             return true;
         }
-        if (asks && guard && !session.granted.some(grant => grant.kind === guard)) {
+        if (asks && guard && !session.granted.some(grant => grant.kind === guard) && session.permissions.indexOf(guard) === -1) {
             session.ask(request, {
                 permission: guard
             }, () => _allowed(request, service, method, args), () => request.fail("the plugin may not do this"));
@@ -238,12 +318,22 @@ QtObject {
         return "";
     }
 
+    // Shows a picture of the plugin's as the wallpaper, for a command line that asks the shell to.
+    function setWallpaper(request, path) {
+        const args = PluginShared.callArguments("SessionData", "setWallpaper", [path], ["wallpaper"], resolve);
+        if (args)
+            _allowed(request, "SessionData", "setWallpaper", args);
+        else
+            request.fail("not a picture the plugin has");
+    }
+
     function _allowed(request, service, method, args) {
         if (!session.open && method === "updateDesktopWidgetInstanceConfig" && PluginShared.PLACEMENT_KEYS.some(key => Object.prototype.hasOwnProperty.call(args[1] ?? {}, key))) {
             request.fail("where a widget is shown is the user's to set");
             return;
         }
-        if (!PluginGrants.takeToken(callBucket, Date.now(), 120, 20)) {
+        // Asking for the weather is a request to its provider, whoever wants it.
+        if (!PluginGrants.takeToken(callBucket, Date.now(), 120, 20) || (method === "forceRefresh" && !PluginGrants.takeToken(weatherBucket, Date.now(), 1, 3))) {
             request.fail("too many calls");
             return;
         }
@@ -282,8 +372,17 @@ QtObject {
             request.fail(ref.releases ? "nothing to let go of" : "too much held");
             return;
         }
+        let result = null;
+        const leaves = PluginShared.leftBy(service, method, args);
+        const leftKey = leaves ? JSON.stringify(leaves.args) : "";
+        const leftIndex = leaves ? held.findIndex(entry => entry.service === service && entry.release === leaves.method && JSON.stringify(entry.args) === leftKey) : -1;
+        if (leaves && leftIndex === -1 && held.length >= maxHeld) {
+            request.fail("too much held");
+            return;
+        }
         try {
-            if (PluginShared.invoke(service, singleton(service), method, args) === false) {
+            result = PluginShared.invoke(service, singleton(service), method, args, SettingsData.iconTheme);
+            if (result === false) {
                 request.fail("nothing to make the call on");
                 return;
             }
@@ -301,7 +400,15 @@ QtObject {
                     args: args
                 }
             ]);
-        request.reply();
+        if (leaves && leftIndex === -1)
+            held = held.concat([
+                {
+                    service: service,
+                    release: leaves.method,
+                    args: leaves.args
+                }
+            ]);
+        request.reply(result === true ? null : result);
     }
 
     // True if the message was one of this broker's.
@@ -326,7 +433,11 @@ QtObject {
 
             onDataChanged: {
                 root.changed[service] = true;
-                root.throttle.start();
+                // A few numbers that are drawn as they come, and look broken at the pace of the rest.
+                if (service === "CavaService")
+                    root.flush();
+                else
+                    root.throttle.start();
             }
         }
     }

@@ -25,6 +25,20 @@ Singleton {
     readonly property real batteryCapacity: d.batteryCapacity ?? 0
     readonly property real batteryEnergy: d.batteryEnergy ?? 0
     readonly property string displayBatteryLevelText: d.displayBatteryLevelText ?? displayBatteryLevel.toString()
+    readonly property var peripheralDevices: d.peripheralDevices ?? []
+    readonly property var bluetoothDevices: d.bluetoothDevices ?? []
+    property int refCount: 0
+
+    // The shell looks for the batteries of what is connected while a plugin holds a reference.
+    function addRef() {
+        refCount++;
+        Bridge.act("BatteryService", "addRef", []);
+    }
+
+    function removeRef() {
+        refCount = Math.max(0, refCount - 1);
+        Bridge.act("BatteryService", "removeRef", []);
+    }
 
     // Worked out by the shell's own, which knows the battery.
     function formatTimeRemaining() {

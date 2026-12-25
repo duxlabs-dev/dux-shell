@@ -1,0 +1,5 @@
+module Standins.Hyprland
+singleton Hyprland 0.1 Hyprland.qml
+HyprlandMonitor 0.1 HyprlandMonitor.qml
+HyprlandToplevel 0.1 HyprlandToplevel.qml
+HyprlandWorkspace 0.1 HyprlandWorkspace.qml

@@ -1,0 +1,2 @@
+module Quickshell.Wayland._ToplevelManagement
+prefer /Quickshell/Wayland/_ToplevelManagement/types/
