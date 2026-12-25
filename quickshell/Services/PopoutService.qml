@@ -1424,9 +1424,9 @@ Singleton {
             return 0;
         for (let i = 0; i < notepadSlideouts.length; i++) {
             const s = notepadSlideouts[i];
-            if (!s || !s.isVisible || s.modelData?.name !== screenName || s.slideEdge !== edge)
+            if (!s || !s.mappedVisible || s.modelData?.name !== screenName || s.slideEdge !== edge)
                 continue;
-            return s.frameInsetEdge + s.alignedEdgeGap + s.alignedWidth;
+            return s.currentClearance;
         }
         return 0;
     }
