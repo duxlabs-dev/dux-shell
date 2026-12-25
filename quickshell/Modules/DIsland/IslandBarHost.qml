@@ -210,8 +210,16 @@ Item {
         const modal = ModalManager.currentModalsByScreen[root.screenName] ?? null;
         return modal?.keepPopoutsOpen ? null : modal;
     }
+    readonly property QtObject screenDockLauncher: {
+        for (const host of PopoutService.dockLauncherHosts) {
+            if (host?.launcherOpen && (!root.screenName || host.modelData?.name === root.screenName))
+                return host;
+        }
+        return null;
+    }
     onScreenPopoutChanged: root.collapseForSurface(root.screenPopout)
     onScreenModalChanged: root.collapseForSurface(root.screenModal)
+    onScreenDockLauncherChanged: root.collapseForSurface(root.screenDockLauncher)
 
     function collapseForSurface(surfaceObject) {
         if (root.embedded || !surfaceObject)

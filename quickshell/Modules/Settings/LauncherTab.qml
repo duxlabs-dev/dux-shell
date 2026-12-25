@@ -79,14 +79,15 @@ Item {
 
                 SettingsButtonGroupRow {
                     readonly property bool islandOffered: SettingsData.dankIslandEnabled || SettingsData.launcherStyle === "island"
+                    readonly property bool dockOffered: SettingsData.dockConfigs.some(cfg => cfg.enabled) || SettingsData.launcherStyle === "dock"
                     readonly property bool spotlightOffered: !SettingsData.connectedFrameModeActive
 
                     settingKey: "launcherStyleSelector"
-                    tags: ["launcher", "style", "default", "spotlight", "full", "minimal", "island", "dankisland"]
+                    tags: ["launcher", "style", "default", "spotlight", "full", "minimal", "island", "dankisland", "dock"]
                     resetKeys: ["launcherStyle"]
                     text: I18n.tr("Opens", "verb, row label, which launcher style the shortcut opens")
-                    model: [I18n.tr("Full", "adjective, full size launcher style option")].concat(spotlightOffered ? [I18n.tr("Spotlight", "launcher style option, small centered search bar")] : []).concat(islandOffered ? [I18n.tr("Island")] : [])
-                    values: ["full"].concat(spotlightOffered ? ["spotlight"] : []).concat(islandOffered ? ["island"] : [])
+                    model: [I18n.tr("Full", "adjective, full size launcher style option")].concat(spotlightOffered ? [I18n.tr("Spotlight", "launcher style option, small centered search bar")] : []).concat(islandOffered ? [I18n.tr("Island")] : []).concat(dockOffered ? [I18n.tr("Dock")] : [])
+                    values: ["full"].concat(spotlightOffered ? ["spotlight"] : []).concat(islandOffered ? ["island"] : []).concat(dockOffered ? ["dock"] : [])
                     value: SettingsData.launcherStyle
                     fallbackValue: "full"
                     onValueSelected: value => SettingsData.set("launcherStyle", value)

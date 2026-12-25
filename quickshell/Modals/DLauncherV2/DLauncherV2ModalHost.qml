@@ -179,7 +179,7 @@ Item {
     readonly property int modalWidth: Math.min(spotlight ? (_dmenuSizeOverride ? LauncherMetrics.sizeWidth(_dmenuSizeOverride) : LauncherMetrics.spotlightWidth) : baseWidth, screenWidth - LauncherMetrics.screenMargin)
     readonly property int modalHeight: spotlight ? _contentImplicitH : Math.min(baseHeight, screenHeight - LauncherMetrics.screenMargin)
 
-    readonly property string preferredConnectedBarSide: SettingsData.frameLauncherEmergeSide
+    readonly property string preferredConnectedBarSide: SettingsData.launcherEmergeSide(effectiveScreen)
 
     readonly property bool frameConnectedMode: connected && FrameTransitionState.effectiveFrameEnabled && Theme.isConnectedEffect && !!effectiveScreen && SettingsData.isScreenInPreferences(effectiveScreen, SettingsData.frameScreenPreferences)
     readonly property bool frameConnected: CompositorService.usesConnectedFrameChromeForScreen(effectiveScreen)
