@@ -1109,20 +1109,21 @@ Item {
         return exclusion + Theme.connectedCornerRadius * 2;
     }
 
-    function _slideoutClearance(edge, width, oppositeGap) {
-        const extent = PopoutService.slideoutClearance(screen, edge);
-        if (extent <= 0)
-            return 0;
+    function _slideoutClearance(edge, width, oppositeGap, useTarget = false) {
         const targetExtent = PopoutService.slideoutTargetClearance(screen, edge);
-        if (targetExtent + Theme.popupDistance + width + oppositeGap > screenWidth)
+        const targetClearance = targetExtent + Theme.popupDistance;
+        if (targetExtent <= 0 || targetClearance + width + oppositeGap > screenWidth)
             return 0;
-        return Math.min(extent, targetExtent) + Theme.popupDistance;
+        if (useTarget)
+            return targetClearance;
+        const extent = PopoutService.slideoutClearance(screen, edge);
+        return extent > 0 ? Math.min(extent, targetExtent) + Theme.popupDistance : 0;
     }
 
-    function _horizontalClearances(baseLeft, baseRight, width = 0) {
+    function _horizontalClearances(baseLeft, baseRight, width = 0, useTarget = false) {
         return {
-            "left": Math.max(baseLeft, _slideoutClearance("left", width, baseRight)),
-            "right": Math.max(baseRight, _slideoutClearance("right", width, baseLeft))
+            "left": Math.max(baseLeft, _slideoutClearance("left", width, baseRight, useTarget)),
+            "right": Math.max(baseRight, _slideoutClearance("right", width, baseLeft, useTarget))
         };
     }
 
@@ -1264,7 +1265,7 @@ Item {
     readonly property var _horizontalGapX: {
         const baseLeft = connected ? Math.max(_edgeGapFor("left", _popupGapValue()), adjacentBarClearance(adjacentBarInfo.leftBar)) : _edgeClearance("left", _standalonePopupGap(), Math.max(0, adjacentBarInfo.leftBar));
         const baseRight = connected ? Math.max(_edgeGapFor("right", _popupGapValue()), adjacentBarClearance(adjacentBarInfo.rightBar)) : _edgeClearance("right", _standalonePopupGap(), Math.max(0, adjacentBarInfo.rightBar));
-        return _horizontalClearances(baseLeft, baseRight);
+        return _horizontalClearances(baseLeft, baseRight, 0, true);
     }
     readonly property real _startGapX: _horizontalGapX.left
     readonly property real _endGapX: _horizontalGapX.right
