@@ -4,7 +4,7 @@ The shell runs plugins outside of itself, in worker processes, and holds each to
 
 A plugin outside of the shell cannot crash or stall the shell and cannot reach into the shell's own objects. What it draws shows in the shell as before. What it can reach of your computer is what its permissions say, and nothing else exists for it: not your files, not the network, not the session bus, not the programs on your system.
 
-This is off unless "Run plugins outside the shell" is turned on in Settings, under Plugins, Manage. Off, plugins run inside the shell as they always have, with everything your account can reach, and nothing below applies.
+There is no setting that turns this off. A plugin that has to run inside the shell needs your permission for that like for anything else, one plugin at a time.
 
 ## Permissions
 
@@ -14,7 +14,7 @@ A plugin wants the permissions its manifest declares in `permissions`, and the o
 - A running plugin that does something it is not allowed is not refused outright: what it does waits, and the shell asks you. See [Asking](#asking).
 - A plugin has what it wants only as far as you allowed it. If an update makes it want more, it keeps running on what it had, a notice says so, and the plugin's page in Settings has a switch for each permission.
 - A plugin that only runs inside the shell, or whose manifest lists its own [grants](#confined-plugins), does not run until you allowed that.
-- Plugins that were enabled, or had a widget placed, before the shell kept this record keep what they had.
+- Plugins that were enabled, or had a widget placed, before the shell kept this record keep the permissions they had. Running inside the shell is not among them: that is asked for.
 - What you allowed is kept for the plugin in the directory it is in, until you uninstall it. A plugin somewhere else that uses the same id has none of it, and an update cannot change a plugin's id to one the shell keeps something for.
 
 | permission | what the shell lets the plugin do |
@@ -86,10 +86,10 @@ A fault in one plugin stops the worker it is in. The shell starts it again, a fe
 
 ## Which plugins run in a worker
 
-When a plugin loads, the shell reads what its code mentions, without running it. The plugin runs in a worker unless one of these holds, and then it runs inside the shell, as plugins always have:
+When a plugin loads, the shell reads what its code mentions, without running it. The plugin runs in a worker unless one of these holds. Then it can only run inside the shell, and does not run at all until you allow that, when you enable it or on its page in Settings:
 
 - It uses something of the shell that a worker does not have. A worker has stand-ins for the parts of the shell that plugins use most, not for all of them. The plugin's page in Settings names what it was.
-- Workers cannot be started on this system: `bwrap` (Bubblewrap) is missing, unprivileged user namespaces are off, or the installed dux-qt-runtime has no worker support.
+- Workers cannot be started on this system: `bwrap` (Bubblewrap) is missing, unprivileged user namespaces are off, or the installed dux-qt-runtime has no worker support. This is true of every plugin then, and the shell says so once, and in Settings under Plugins, Manage Registries.
 - You turned on "Run inside the shell" on the plugin's page.
 
 Inside the shell nothing is enforced: the plugin has full access whatever it declares, and its page says so. `sandboxed_plugins_only` in `cli-policy.json` stops user plugins that would run inside the shell from loading.

@@ -29,7 +29,7 @@ Variants {
                 continue;
             if ((CacheData.disabledPluginsSnapshot || []).includes(pluginId))
                 continue;
-            PluginService.enablePlugin(pluginId);
+            PluginService.startPlacedPlugin(pluginId);
         }
     }
 

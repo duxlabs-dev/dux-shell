@@ -35,8 +35,8 @@ const standIns = {
 
 // PluginService around one plugin. `sources` maps file names to text, `granted` is the stored
 // permission list, `earlier` means enabled before permissions were recorded.
-function service({ sources = { "Widget.qml": "import qs.Common\nItem {\n    width: Theme.spacingM\n}\n" }, unavailable = "", runInShell = false, policy = false, granted, earlier = true, answer, ownWorker = false, off = false, grantedTo = "/plugins/p", inUse = true } = {}) {
-    const calls = { components: [], started: [], errors: {}, scans: 0, asked: [], asks: [], toasts: [], disabled: [] };
+function service({ sources = { "Widget.qml": "import qs.Common\nItem {\n    width: Theme.spacingM\n}\n" }, unavailable = "", runInShell = false, policy = false, granted, earlier = true, answer, ownWorker = false, grantedTo = "/plugins/p", inUse = true } = {}) {
+    const calls = { components: [], started: [], errors: {}, scans: 0, asked: [], asks: [], toasts: [], errorToasts: [], disabled: [] };
     const settings = Object.assign({ runInShell, ownWorker }, inUse ? { enabled: true } : {}, granted === undefined ? {} : { grantedPermissions: granted, grantedTo });
     const context = vm.createContext({
         Object,
@@ -54,7 +54,6 @@ function service({ sources = { "Widget.qml": "import qs.Common\nItem {\n    widt
             }
         },
         Component: { PreferSynchronous: 0, Error: 3 },
-        confinesPlugins: !off,
         SettingsData: {
             widgetInstanceListKeys: ["desktopWidgetInstances"],
             desktopWidgetInstances: [],
@@ -63,7 +62,7 @@ function service({ sources = { "Widget.qml": "import qs.Common\nItem {\n    widt
             removePluginSetting: (id, key) => delete settings[key]
         },
         SessionData: { takePluginAccessRecorded: () => !earlier },
-        ToastService: { showError() {}, showWarning: (title, details) => calls.toasts.push(String(details)) },
+        ToastService: { showError: (title, details) => calls.errorToasts.push(String(details)), showWarning: (title, details) => calls.toasts.push(String(details)) },
         PluginSandboxService: {
             unavailableReason: () => unavailable,
             start: (id, access, uses) => {
@@ -121,6 +120,7 @@ function service({ sources = { "Widget.qml": "import qs.Common\nItem {\n    widt
         _accessTold: {},
         _askNext: {},
         _keepsEarlier: null,
+        _unavailableTold: false,
         _sessionAccess: {},
         _asks: {},
         _askBuckets: {},
@@ -162,8 +162,8 @@ function service({ sources = { "Widget.qml": "import qs.Common\nItem {\n    widt
         "_cancelStart", "_allowAll", "isPluginEnabled", "askAccess", "answerAsk", "accessQuestion", "_recordAccess", "_inUse",
         "_keptOutOfShell", "_provides", "_refusedAccess", "_setRuntime", "_decideRuntime", "runtimeReason", "grantedPermissions",
         "_wanted", "pendingPermissions", "effectivePermissions", "listedPermissions", "setPermission", "hasFullAccess",
-        "wouldHaveFullAccess", "accessLines", "answerAccess", "_tellAccess", "_keepsEarlierAccess", "_loadSandboxed",
-        "loadPlugin", "runStartupGate", "_startPlugin", "enablePlugin", "startResult", "sandboxStarted", "_takeAwaited",
+        "wouldHaveFullAccess", "accessLines", "answerAccess", "_tellAccess", "_tellUnavailable", "_keepsEarlierAccess", "_loadSandboxed",
+        "loadPlugin", "runStartupGate", "_startPlugin", "enablePlugin", "startPlacedPlugin", "startResult", "sandboxStarted", "_takeAwaited",
         "sandboxStartupFailed", "_startupFailed", "isPluginLoaded"
     ])
         vm.runInContext(functionSource("../Services/PluginService.qml", name), context);
@@ -980,27 +980,13 @@ test("changing the grant list needs approval again", () => {
         assert.equal(load({ granted: agreed }, { grants }).result, false, JSON.stringify(grants));
 });
 
-test("with sandboxing off, plugins without grants load in the shell", () => {
-    for (const enabling of [false, true]) {
-        const made = load({ off: true, sources: RUNS, earlier: false }, {}, enabling);
-        assert.equal(made.result, true);
-        assert.deepEqual([made.runtime.sandboxed, made.runtime.reason, made.runtime.wanted], [false, "off", []]);
-        assert.deepEqual([made.calls.scans, made.calls.asked, made.calls.toasts, made.calls.started], [0, [], [], []]);
-        assert.equal("grantedPermissions" in made.settings, false);
-        assert.deepEqual(made.calls.components, ["file:///plugins/p/Widget.qml"]);
-        assert.equal(made.context.hasFullAccess("p"), true);
-    }
-    // A plugin with a grant list is held to it anyway.
-    assert.equal(load({ off: true }, { grants: [{ kind: "exec", id: "uptime", argv: ["uptime"] }] }).result, false);
-});
-
 test("running inside the shell needs a permission", () => {
     const sources = { "Widget.qml": "import Quickshell.Hyprland\nItem {\n}\n" };
-    const kept = load({ sources });
-    assert.deepEqual([kept.result, kept.runtime.wanted, kept.settings.grantedPermissions], [true, ["in_shell"], ["in_shell"]]);
-    assert.equal(kept.context.hasFullAccess("p"), true);
+    assert.equal(load({ sources, granted: ["in_shell"] }).context.hasFullAccess("p"), true);
 
-    const later = load({ sources, earlier: false });
+    // One in use from before plugins were sandboxed is asked about too.
+    const later = load({ sources });
+    assert.deepEqual([later.runtime.wanted, later.settings.grantedPermissions, later.calls.toasts.length], [["in_shell"], [], 1]);
     assert.equal(later.result, false);
     assert.deepEqual(later.calls.components, []);
     assert.match(String(later.calls.errors.p.title), /needs access/);
@@ -1104,7 +1090,7 @@ test("APIs missing from the sandbox keep a plugin in the shell", () => {
         ["import qs.Modules.Settings\nItem {\n}\n", ["qs.Modules.Settings"]]
     ];
     for (const [text, blockers] of cases) {
-        const { calls, result, runtime, context } = load({ sources: { "Widget.qml": text } });
+        const { calls, result, runtime, context } = load({ sources: { "Widget.qml": text }, granted: ["in_shell"] });
         assert.equal(result, true, text);
         assert.deepEqual([runtime.sandboxed, runtime.reason, runtime.blockers], [false, "uses", blockers]);
         assert.deepEqual(calls.started, []);
@@ -1128,17 +1114,37 @@ test("unreachable files do not block sandboxing", () => {
         assert.deepEqual(load({ sources: Object.assign({}, sources, { [file]: "import Quickshell.Hyprland\nItem {\n}\n" }) }).runtime.blockers, ["Quickshell.Hyprland"], file);
 });
 
-test("plugins run in the shell without a worker or by setting", () => {
-    for (const [options, reason] of [[{ unavailable: "bubblewrap (bwrap) is not installed" }, "unavailable"], [{ runInShell: true }, "setting"]]) {
-        const { calls, result, runtime } = load(options);
-        assert.equal(result, true);
-        assert.deepEqual([runtime.sandboxed, runtime.reason], [false, reason]);
-        assert.equal(calls.scans, 0);
-        assert.deepEqual(calls.started, []);
-        assert.deepEqual(calls.components, ["file:///plugins/p/Widget.qml"]);
+test("inside the shell only plugins the user allowed there run", () => {
+    for (const [options, reason] of [[{ unavailable: "bubblewrap (bwrap) is not installed" }, "unavailable"], [{ runInShell: true }, "setting"], [{ sources: {} }, "scan"]]) {
+        // One that was in use before plugins were sandboxed too.
+        const refused = load(options);
+        assert.deepEqual([refused.result, refused.runtime.sandboxed, refused.runtime.reason], [false, false, reason]);
+        assert.deepEqual([refused.calls.started, refused.calls.components], [[], []]);
+
+        const allowed = load(Object.assign({ granted: ["in_shell"] }, options));
+        assert.equal(allowed.result, true);
+        assert.deepEqual([allowed.calls.started, allowed.calls.components], [[], ["file:///plugins/p/Widget.qml"]]);
     }
-    // Files that could not be read.
-    assert.deepEqual(load({ sources: {} }).runtime.reason, "scan");
+    // Allowed or not, it runs outside of the shell where it can.
+    assert.equal(load({ granted: ["in_shell"] }).runtime.sandboxed, true);
+});
+
+test("without workers, what a plugin had is not decided yet", () => {
+    const made = load({ unavailable: "no user namespaces", sources: RUNS });
+    assert.equal("grantedPermissions" in made.settings, false);
+    assert.equal(made.calls.toasts.length, 0);
+    assert.equal(made.calls.errorToasts.length, 1);
+});
+
+test("a placed widget starts its plugin without asking for anything", () => {
+    for (const unavailable of [undefined, "no user namespaces"]) {
+        const made = service({ unavailable, sources: RUNS, earlier: false });
+        made.context.availablePlugins.p = plugin("p");
+        made.context.startPlacedPlugin("p");
+        assert.deepEqual([made.calls.asked, made.calls.started.length], [[], unavailable ? 0 : 1]);
+        made.context.enablePlugin("p");
+        assert.equal(made.calls.asked.length, 1);
+    }
 });
 
 test("a worker is launched with the granted access only", () => {
@@ -1201,7 +1207,7 @@ test("a trigger that is no text does not stop the launcher's search", () => {
     assert.deepEqual(plain(context.getAllPluginTriggers()), { "#": "p", zq: "q" });
 });
 
-test("an own worker finds a linked plugin where its files are", () => {
+test("a worker finds a linked plugin where its files are", () => {
     const context = vm.createContext({
         PluginGrants,
         PluginService: {
@@ -1220,8 +1226,6 @@ test("an own worker finds a linked plugin where its files are", () => {
         return [dir, components.widget, components.startupCheck];
     };
     assert.deepEqual(files("/repos/x/p"), ["/repos/x/p", "/repos/x/p/Widget.qml", "/repos/x/p/Check.qml"]);
-    // One that plugins share is shown the directory with the links.
-    assert.deepEqual(files(""), ["/plugins/p", "/plugins/p/Widget.qml", "/plugins/p/Check.qml"]);
 });
 
 test("only the notepad plugin can read the notepad", () => {
@@ -1245,16 +1249,14 @@ test("grants are tied to the plugin directory", () => {
 });
 
 test("only plugins already in use keep their old access", () => {
-    const inside = { "Widget.qml": "import Quickshell.Hyprland\nItem {\n}\n" };
-    assert.deepEqual(load({ sources: inside }).settings.grantedPermissions, ["in_shell"]);
+    assert.deepEqual(load({ sources: RUNS }).settings.grantedPermissions, ["process"]);
     // Desktop widgets load without having been enabled.
-    const unused = load({ sources: inside, inUse: false });
-    assert.deepEqual([unused.settings.grantedPermissions, unused.result, unused.calls.components], [[], false, []]);
-    const placed = service({ sources: inside, inUse: false });
+    assert.deepEqual(load({ sources: RUNS, inUse: false }).settings.grantedPermissions, []);
+    const placed = service({ sources: RUNS, inUse: false });
     placed.context.SettingsData.desktopWidgetInstances.push({ id: "dw_1", widgetType: "p" });
     placed.context.availablePlugins.p = plugin("p");
     placed.context.runStartupGate("p");
-    assert.deepEqual(placed.settings.grantedPermissions, ["in_shell"]);
+    assert.deepEqual(placed.settings.grantedPermissions, ["process"]);
 });
 
 test("a plugin with a grant list never runs unconfined", () => {
@@ -1285,7 +1287,7 @@ test("a plugin with a grant list never runs unconfined", () => {
 });
 
 test("policy blocks plugins that need the shell", () => {
-    const inside = { sources: { "Widget.qml": "import Quickshell.Hyprland\nItem {\n}\n" }, policy: true };
+    const inside = { sources: { "Widget.qml": "import Quickshell.Hyprland\nItem {\n}\n" }, policy: true, granted: ["in_shell"] };
     const refused = load(inside);
     assert.equal(refused.result, false);
     assert.deepEqual(refused.calls.components, []);

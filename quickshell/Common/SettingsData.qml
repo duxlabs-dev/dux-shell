@@ -114,7 +114,6 @@ Singleton {
     property bool clipboardClickToPaste: Spec.SPEC.clipboardClickToPaste.def
     // Plugins run in worker processes, held to what the user allowed each. Off, they run
     // inside the shell as they always have, and nothing about access is asked or kept.
-    property bool pluginsOutsideShell: Spec.SPEC.pluginsOutsideShell.def
     property bool clipboardEnterToPaste: Spec.SPEC.clipboardEnterToPaste.def
     property bool clipboardRememberTypeFilter: Spec.SPEC.clipboardRememberTypeFilter.def
     property bool clipboardUseOverlayLayer: Spec.SPEC.clipboardUseOverlayLayer.def

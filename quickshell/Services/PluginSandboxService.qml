@@ -152,9 +152,9 @@ Singleton {
     function _entry(session) {
         const pluginId = session.pluginId;
         const plugin = PluginService.availablePlugins[pluginId] ?? {};
-        // A link to the plugin is not there in a worker that is shown its code and no other.
+        // By where its files are: a link to them may lead through what a worker is not shown.
         const dir = plugin.pluginDirectory ?? "";
-        const seen = path => session.codeDir && PluginGrants.isBeneath(path, dir) ? session.codeDir + path.substring(dir.length) : path;
+        const seen = path => PluginGrants.isBeneath(path, dir) ? session.codeDir + path.substring(dir.length) : path;
         const components = Object.assign({}, plugin.componentPaths, plugin.settingsPath ? {
             settings: plugin.settingsPath
         } : {}, plugin.startupCheckPath ? {
@@ -380,7 +380,7 @@ Singleton {
                 pluginName: plugin.name ?? pluginId,
                 uses: uses,
                 stamp: stamp,
-                codeDir: PluginPermissions.isShared(key) ? "" : realDir,
+                codeDir: realDir,
                 translated: translated,
                 standing: !!(plugin.componentPaths?.daemon || plugin.startupCheckPath),
                 worker: worker

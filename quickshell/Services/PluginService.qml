@@ -882,7 +882,7 @@ Singleton {
     // word, so there is a limit for all of it together.
     function askAccess(pluginId, need, done, worker) {
         const plugin = availablePlugins[pluginId];
-        if (!plugin || !confinesPlugins || pluginRuntimes[pluginId]?.sandboxed !== true)
+        if (!plugin || pluginRuntimes[pluginId]?.sandboxed !== true)
             return done(false);
         if (need.permission && (plugin.grants || !PluginPermissions.canAsk(need.permission)))
             return done(false);
@@ -1141,11 +1141,6 @@ Singleton {
         }, allowed, true);
     }
 
-    // If plugins run outside of the shell and are held to what the user allowed. Off, the
-    // shell is as it was before it could: nothing is asked, kept or shown about access.
-    readonly property bool confinesPlugins: SettingsData.pluginsOutsideShell === true
-    onConfinesPluginsChanged: reloadAllPlugins()
-
     // True if the plugin reaches everything the account can.
     function hasFullAccess(pluginId) {
         if (pluginRuntimes[pluginId]?.sandboxed !== true)
@@ -1220,6 +1215,16 @@ Singleton {
             done(false, "cancelled");
     }
 
+    property bool _unavailableTold: false
+
+    // No plugin can start in a worker here, which is said once and not for each of them.
+    function _tellUnavailable() {
+        if (_unavailableTold)
+            return;
+        _unavailableTold = true;
+        ToastService.showError(I18n.tr("Plugins are off", "plugin error title, no plugin can run in its sandbox"), I18n.tr("%1\nA plugin can still run inside the shell, with full access, if you allow it on its page in Settings.", "plugin error details, %1 is why plugins cannot be sandboxed").arg(PluginSandboxService.unavailableReason()), "", "plugins-unavailable");
+    }
+
     // A plugin that wants more than it was given runs without it, and says so once.
     function _tellAccess(pluginId, plugin, wants) {
         const declined = _askedAccess(pluginId).declined;
@@ -1244,7 +1249,8 @@ Singleton {
 
     // A plugin runs in a worker, outside of the shell, unless the user said
     // otherwise, workers cannot be started here, or its code uses something of the shell
-    // that a worker does not have. Then it runs inside the shell, as plugins always have.
+    // that a worker does not have. Then it can only run inside the shell, which is an access
+    // like any other: it does not run until the user allows it.
     function _decideRuntime(pluginId, plugin, done) {
         const inShell = (reason, extra) => done(_setRuntime(pluginId, Object.assign({
                 sandboxed: false,
@@ -1253,8 +1259,6 @@ Singleton {
                 uses: [],
                 detected: []
             }, extra)));
-        if (!confinesPlugins)
-            return inShell("off");
         if (SettingsData.getPluginSetting(pluginId, "runInShell", false) === true && !plugin.grants)
             return inShell("setting");
         if (PluginSandboxService.unavailableReason())
@@ -1287,8 +1291,6 @@ Singleton {
         if (!runtime || runtime.sandboxed)
             return "";
         switch (runtime.reason) {
-        case "off":
-            return I18n.tr("Running plugins outside the shell is turned off.", "plugin page, why a plugin runs inside the shell");
         case "setting":
             return I18n.tr("You chose to run it inside the shell.", "plugin page, why a plugin runs inside the shell");
         case "unavailable":
@@ -1879,10 +1881,17 @@ Singleton {
         if (typeof CacheData !== "undefined" && Array.isArray(CacheData.disabledPluginsSnapshot) && CacheData.disabledPluginsSnapshot.includes(pluginId))
             CacheData.set("disabledPluginsSnapshot", CacheData.disabledPluginsSnapshot.filter(id => id !== pluginId));
         // Nothing is given before the user says so, also if the shell stops meanwhile.
-        if (confinesPlugins && grantedPermissions(pluginId) === null)
+        if (grantedPermissions(pluginId) === null)
             _recordAccess(pluginId, []);
         SettingsData.setPluginSetting(pluginId, "enabled", true);
         return runStartupGate(pluginId, onResult, "enable");
+    }
+
+    // For a widget that is already placed: the user is not enabling anything now, so nothing
+    // is asked. What the plugin still needs is on its page in Settings.
+    function startPlacedPlugin(pluginId) {
+        SettingsData.setPluginSetting(pluginId, "enabled", true);
+        return runStartupGate(pluginId);
     }
 
     function _setLoadError(pluginId, err) {
@@ -1956,16 +1965,18 @@ Singleton {
         _decideRuntime(pluginId, plugin, runtime => {
             if (_starts[pluginId] !== start)
                 return;
-            if (runtime.reason === "off") {
-                go(runtime);
-                return;
+            // Where no worker can start, the plugin's code was not looked at: what it had
+            // before is recorded once one can. Being inside the shell is never kept.
+            if (runtime.reason !== "unavailable") {
+                const earlier = _keepsEarlierAccess();
+                if (grantedPermissions(pluginId) === null)
+                    root._recordAccess(pluginId, earlier && !start.asking && root._inUse(pluginId) ? runtime.wanted.filter(name => name !== "in_shell") : []);
             }
-            const earlier = _keepsEarlierAccess();
-            if (grantedPermissions(pluginId) === null)
-                root._recordAccess(pluginId, earlier && !start.asking && root._inUse(pluginId) ? runtime.wanted : []);
             const pending = pendingPermissions(pluginId);
             if (!start.asking) {
-                if (pending.length > 0)
+                if (runtime.reason === "unavailable" && _refusedAccess(pluginId, plugin).length > 0)
+                    root._tellUnavailable();
+                else if (pending.length > 0)
                     root._tellAccess(pluginId, plugin, pending);
                 go(runtime);
                 return;
@@ -2210,12 +2221,6 @@ Singleton {
             });
         }
         return toEnable;
-    }
-
-    // Every loaded plugin again, for a change in where plugins run.
-    function reloadAllPlugins() {
-        for (const pluginId of Object.keys(loadedPlugins))
-            reloadPlugin(pluginId);
     }
 
     function reloadPlugin(pluginId) {

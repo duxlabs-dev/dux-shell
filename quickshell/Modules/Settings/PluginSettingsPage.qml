@@ -350,7 +350,6 @@ FocusScope {
             SettingsCard {
                 title: I18n.tr("Access", "plugin settings page, what the plugin can reach on this computer")
                 settingKey: "pluginAccess"
-                visible: PluginService.confinesPlugins
 
                 SettingsRow {
                     readonly property bool confined: root.isSandboxed && !root.hasFullAccess

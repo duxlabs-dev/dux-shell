@@ -1257,7 +1257,7 @@ Look for lines prefixed with:
 
 ## Security Considerations
 
-The shell runs a plugin outside of itself where it can, and there the plugin reaches only what its permissions allow: the ones in its manifest and the ones the shell finds its code using. A plugin that runs commands, calls the session bus, or runs inside the shell has the access your account has. The plugin's page in Settings says which it is and lets you take permissions away. See [SANDBOX.md](SANDBOX.md). Only install plugins from sources you trust.
+The shell runs plugins outside of itself, and there a plugin reaches only what its permissions allow: the ones in its manifest and the ones the shell finds its code using. A plugin that runs commands, calls the session bus, or that you let run inside the shell has the access your account has. The plugin's page in Settings says which it is and lets you take permissions away. See [SANDBOX.md](SANDBOX.md). Only install plugins from sources you trust.
 
 The `permissions` list below is enforced for the names SANDBOX.md lists. Declare what the plugin uses: the shell finds commands and network use in the code either way, and what it does not find is asked about when the plugin does it. A plugin can ask for a permission itself with `PluginService.requestPermission(pluginId, name, callback)`; see [Asking](SANDBOX.md#asking).
 
@@ -1267,7 +1267,7 @@ The `permissions` list below is enforced for the names SANDBOX.md lists. Declare
 - `process`: Execute system commands
 - `network`: Network access
 
-A plugin that lists `grants` is held to those instead. While "Run plugins outside the shell" is off, nothing is enforced.
+A plugin that lists `grants` is held to those instead.
 
 ## API Stability
 

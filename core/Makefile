@@ -59,7 +59,7 @@ endif
 
 qtruntime:
 	@test -f $(QTRUNTIME_SRC)/CMakeLists.txt || { echo "dux-qt-runtime missing: run git submodule update --init"; exit 1; }
-	@cmake -S $(QTRUNTIME_SRC) -B $(QTRUNTIME_BUILD) -GNinja -DCMAKE_BUILD_TYPE=Release -DDUX_QT_BASE_COMPAT=OFF -DCRASH_HANDLER=$(QTRUNTIME_CRASH) \
+	@cmake -S $(QTRUNTIME_SRC) -B $(QTRUNTIME_BUILD) -GNinja -DCMAKE_BUILD_TYPE=Release -DDUX_QT_BASE_COMPAT=OFF -DNO_PCH=ON -DCRASH_HANDLER=$(QTRUNTIME_CRASH) \
 		-DDISTRIBUTOR=$(BINARY_NAME)-source -DGIT_REVISION=$$(git -C $(QTRUNTIME_SRC) rev-parse --short=8 HEAD 2>/dev/null || echo unknown)
 	cmake --build $(QTRUNTIME_BUILD)
 	@mkdir -p $(QTRUNTIME_EMBED_DIR)

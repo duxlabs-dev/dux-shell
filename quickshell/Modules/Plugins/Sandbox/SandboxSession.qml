@@ -19,7 +19,7 @@ QtObject {
     required property var uses
     // Changes when the plugin's files do.
     required property string stamp
-    // Where its code is for a worker of its own, "" for one that is shown every plugin's.
+    // Where its code really is, which is how its worker knows it.
     required property string codeDir
     // Whether its translations are files of its own, which the worker may be shown.
     required property bool translated
@@ -430,7 +430,7 @@ QtObject {
             launcherItems(data.seq, query, items, categories, section);
             return;
         }
-        const roots = [PluginService.availablePlugins[pluginId]?.pluginDirectory].filter(Boolean).concat(worker.launch.pathRoots, worker.launch.pictureRoots ?? []);
+        const roots = [codeDir].concat(worker.launch.pathRoots, worker.launch.pictureRoots ?? []);
         const shown = _shown[kind] = {
             kind: kind,
             seq: data.seq,

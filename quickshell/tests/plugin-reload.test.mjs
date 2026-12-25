@@ -17,13 +17,13 @@ function service({ enabled = true, type = "widget" } = {}) {
     const failures = [];
     const destroyed = [];
     const manifest = { id: "fixture", name: "Fixture", type, component: "./Widget.qml", settings: "./Settings.qml" };
-    const stored = { enabled };
+    // It runs inside the shell, where these tests can see what became of it.
+    const stored = { enabled, grantedPermissions: ["in_shell"], grantedTo: "/plugins/fixture" };
     const context = vm.createContext({
         Date, Object,
         PluginGrants, ManifestSettings, PluginPermissions,
         SessionData: { takePluginAccessRecorded: () => false },
-        _starts: {}, _awaited: {}, _lastStart: 0, _accessTold: {}, _askNext: {}, _keepsEarlier: null, _sessionAccess: {}, _asks: {}, _askBuckets: {}, _moving: {},
-        confinesPlugins: true,
+        _starts: {}, _awaited: {}, _lastStart: 0, _accessTold: {}, _askNext: {}, _keepsEarlier: null, _unavailableTold: false, _sessionAccess: {}, _asks: {}, _askBuckets: {}, _moving: {},
         accessRequested: (id, permissions, kind, token) => context.answerAccess(id, "always", token),
         accessDropped() {},
         AdminPolicy: { sandboxedPluginsOnly: false },

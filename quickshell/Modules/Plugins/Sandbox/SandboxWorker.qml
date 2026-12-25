@@ -353,7 +353,7 @@ Scope {
             try {
                 path = decodeURIComponent(path);
             } catch (e) {}
-            const id = memberIds.find(id => PluginGrants.isBeneath(path, PluginService.availablePlugins[id]?.pluginDirectory || "/none"));
+            const id = memberIds.find(id => PluginGrants.isBeneath(path, members[id].codeDir));
             if (id)
                 return id;
         }

@@ -774,7 +774,7 @@ Column {
                                         anchors.leftMargin: versionBadge.visible ? Theme.spacingXS : 0
                                         anchors.top: parent.top
                                         text: full ? I18n.tr("Full access", "plugin access level") : I18n.tr("Confined", "plugin access level")
-                                        visible: installedCard.loaded && PluginService.confinesPlugins
+                                        visible: installedCard.loaded
                                         maximumWidth: Math.max(0, parent.width - x)
                                         color: installedCard.chipColor
                                         textColor: full ? Theme.warning : Theme.primary

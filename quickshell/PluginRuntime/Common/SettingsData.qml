@@ -70,7 +70,6 @@ Singleton {
     readonly property var pluginSettings: Bridge.settings
 
     property bool clipboardClickToPaste: false
-    property bool pluginsOutsideShell: false
     property bool clipboardEnterToPaste: false
     property bool clipboardRememberTypeFilter: false
     property bool clipboardUseOverlayLayer: false

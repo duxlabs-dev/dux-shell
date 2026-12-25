@@ -42,20 +42,14 @@ FocusScope {
         id: mainColumn
 
         SettingsDeferred {
-            SettingsCard {
-                iconName: "shield"
-                title: I18n.tr("Isolation", "plugin settings card title, running plugins outside of the shell")
-                settingKey: "pluginIsolation"
+            when: PluginSandboxService.unavailableReason() !== ""
 
-                SettingsToggleRow {
-                    tab: "plugins_manage"
-                    tags: ["plugins", "sandbox", "isolation", "permissions", "security"]
-                    settingKey: "pluginsOutsideShell"
-                    text: I18n.tr("Run plugins outside the shell", "plugin setting")
-                    description: PluginSandboxService.unavailableReason() || I18n.tr("Each plugin runs in a separate process and reaches only what you allow it when you enable it. Off, plugins run inside the shell and reach everything your account can.", "plugin setting description")
-                    enabled: !PluginSandboxService.unavailableReason()
-                    checked: SettingsData.pluginsOutsideShell
-                    onToggled: checked => SettingsData.set("pluginsOutsideShell", checked)
+            SettingsCard {
+                iconName: "gpp_maybe"
+                title: I18n.tr("Plugins are off", "plugin error title, no plugin can run in its sandbox")
+
+                SettingsNoteRow {
+                    text: I18n.tr("%1\nA plugin can still run inside the shell, with full access, if you allow it on its page in Settings.", "plugin error details, %1 is why plugins cannot be sandboxed").arg(PluginSandboxService.unavailableReason())
                 }
             }
         }
