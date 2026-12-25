@@ -190,6 +190,7 @@ PanelWindow {
     component DockBlurRegion: Region {
         id: dockBlur
         required property var dockSurface
+        property int dockIndex: -1
         readonly property var descriptor: dockSurface?.descriptor ?? ({
                 visible: false,
                 barSide: "bottom"
@@ -197,6 +198,9 @@ PanelWindow {
         readonly property var geometry: dockSurface?.body ?? Qt.rect(0, 0, 0, 0)
         readonly property real bodyRadius: dockSurface?.radius ?? 0
         readonly property real connectorRadius: dockSurface?.connector ?? 0
+        readonly property bool _startCovered: win._dockCornerKeyHas(dockBlur.dockIndex, true)
+        readonly property bool _endCovered: win._dockCornerKeyHas(dockBlur.dockIndex, false)
+        readonly property string _oppositeBarSide: win._oppositeEdges[dockBlur.descriptor.barSide] ?? ""
 
         Region {
             id: _dockBodyBlurAnchor
@@ -222,14 +226,14 @@ PanelWindow {
             body: dockBlur.geometry
             placement: "left"
             radius: dockBlur.bodyRadius
-            active: _dockBodyBlurAnchor._active && win._dockFarCornerCovered(dockBlur.descriptor.barSide, dockBlur.geometry, true)
+            active: _dockBodyBlurAnchor._active && dockBlur._startCovered
         }
         FarBodyBlurCap {
             barSide: dockBlur.descriptor.barSide
             body: dockBlur.geometry
             placement: "right"
             radius: dockBlur.bodyRadius
-            active: _dockBodyBlurAnchor._active && win._dockFarCornerCovered(dockBlur.descriptor.barSide, dockBlur.geometry, false)
+            active: _dockBodyBlurAnchor._active && dockBlur._endCovered
         }
         ConnectorBlurRegion {
             barSide: dockBlur.descriptor.barSide
@@ -243,6 +247,20 @@ PanelWindow {
             body: dockBlur.geometry
             placement: "right"
             bodyActive: _dockBodyBlurAnchor._active
+            connectorRadius: dockBlur.connectorRadius
+        }
+        ConnectorBlurRegion {
+            barSide: dockBlur._oppositeBarSide
+            body: dockBlur.geometry
+            placement: "left"
+            bodyActive: _dockBodyBlurAnchor._active && barSide !== "" && dockBlur._startCovered
+            connectorRadius: dockBlur.connectorRadius
+        }
+        ConnectorBlurRegion {
+            barSide: dockBlur._oppositeBarSide
+            body: dockBlur.geometry
+            placement: "right"
+            bodyActive: _dockBodyBlurAnchor._active && barSide !== "" && dockBlur._endCovered
             connectorRadius: dockBlur.connectorRadius
         }
     }
@@ -340,24 +358,26 @@ PanelWindow {
             const spanEnd = horizontal ? db.x + db.width : db.y + db.height;
             const inset = Math.max(0, d.radius - tol);
             if (touches && cross >= spanStart + inset && cross <= spanEnd - inset)
-                return true;
+                return d;
         }
-        return false;
+        return null;
     }
 
     function _oppositeEdgeCornerFusion(side, body) {
         const edge = win._oppositeEdges[side] ?? "";
         if (!edge)
-            return { start: false, end: false };
+            return { start: false, end: false, startRadius: 0, endRadius: 0 };
         if (win._bodyTouchesCutoutEdge(body, edge))
-            return { start: true, end: true };
+            return { start: true, end: true, startRadius: win._effectivePopoutFarCcr, endRadius: win._effectivePopoutFarCcr };
         const horizontal = SurfaceGeometry.isHorizontal(side);
         const edgeAlong = win._farEdgeCoord(side, body);
-        const startCross = horizontal ? body.x : body.y;
-        const endCross = horizontal ? body.x + body.width : body.y + body.height;
+        const startDock = win._pointFusedToDockEdge(edge, edgeAlong, horizontal ? body.x : body.y);
+        const endDock = win._pointFusedToDockEdge(edge, edgeAlong, horizontal ? body.x + body.width : body.y + body.height);
         return {
-            start: win._pointFusedToDockEdge(edge, edgeAlong, startCross),
-            end: win._pointFusedToDockEdge(edge, edgeAlong, endCross)
+            start: startDock !== null,
+            end: endDock !== null,
+            startRadius: startDock ? startDock.connector : 0,
+            endRadius: endDock ? endDock.connector : 0
         };
     }
 
@@ -368,7 +388,7 @@ PanelWindow {
             return true;
         const edgeY = edge === "top" ? body.y : body.y + body.height;
         const innerX = side === "right" ? body.x : body.x + body.width;
-        return win._pointFusedToDockEdge(edge, edgeY, innerX);
+        return win._pointFusedToDockEdge(edge, edgeY, innerX) !== null;
     }
 
     readonly property var _slideoutSurface: {
@@ -555,7 +575,7 @@ PanelWindow {
     readonly property var _popoutOppositeFused: {
         const clamped = win._clampedPopoutBody;
         if (!clamped)
-            return { start: false, end: false };
+            return { start: false, end: false, startRadius: 0, endRadius: 0 };
         return win._oppositeEdgeCornerFusion(win._popoutDescriptor.barSide, clamped);
     }
 
@@ -654,10 +674,34 @@ PanelWindow {
         return touches && cornerCross >= popStart - tol && cornerCross <= popEnd + tol;
     }
 
+    readonly property string _dockCoveredCornersKey: {
+        const parts = [];
+        for (let i = 0; i < win._dockSurfaces.length; i++) {
+            const surface = win._dockSurfaces[i];
+            const dk = surface.body;
+            if (!surface.descriptor.visible || dk.width <= 0 || dk.height <= 0)
+                continue;
+            const side = surface.descriptor.barSide;
+            if (win._dockFarCornerCovered(side, dk, true))
+                parts.push(i + ":s");
+            if (win._dockFarCornerCovered(side, dk, false))
+                parts.push(i + ":e");
+        }
+        return parts.join(",");
+    }
+
+    function _dockCornerKeyHas(index, isStart) {
+        if (index < 0 || !win._dockCoveredCornersKey)
+            return false;
+        const token = index + (isStart ? ":s" : ":e");
+        return ("," + win._dockCoveredCornersKey + ",").indexOf("," + token + ",") !== -1;
+    }
+
     readonly property var _dockSdfSlots: {
         win._surfaceRevision;
         const out = [];
-        for (const surface of win._dockSurfaces) {
+        for (let i = 0; i < win._dockSurfaces.length; i++) {
+            const surface = win._dockSurfaces[i];
             const dk = surface.body;
             if (!win._connectedActive || !surface.descriptor.visible || dk.width <= 0 || dk.height <= 0)
                 continue;
@@ -669,8 +713,8 @@ PanelWindow {
                     "width": dk.width,
                     "height": dk.height
                 },
-                "fuseOppositeStart": win._dockFarCornerCovered(surface.descriptor.barSide, dk, true),
-                "fuseOppositeEnd": win._dockFarCornerCovered(surface.descriptor.barSide, dk, false),
+                "fuseOppositeStart": win._dockCornerKeyHas(i, true),
+                "fuseOppositeEnd": win._dockCornerKeyHas(i, false),
                 "radii": {
                     "farCr": surface.connector,
                     "startCr": surface.connector,
@@ -940,18 +984,36 @@ PanelWindow {
             bodyActive: _popoutBodyBlurAnchor._active
             connectorRadius: win._effectivePopoutFarEndCcr
         }
+        ConnectorBlurRegion {
+            barSide: win._oppositeEdges[win._popoutDescriptor.barSide] ?? ""
+            body: win._popoutBodyGeometry
+            placement: "left"
+            bodyActive: _popoutBodyBlurAnchor._active && barSide !== "" && win._popoutOppositeFused.start
+            connectorRadius: win._popoutOppositeFused.startRadius
+        }
+        ConnectorBlurRegion {
+            barSide: win._oppositeEdges[win._popoutDescriptor.barSide] ?? ""
+            body: win._popoutBodyGeometry
+            placement: "right"
+            bodyActive: _popoutBodyBlurAnchor._active && barSide !== "" && win._popoutOppositeFused.end
+            connectorRadius: win._popoutOppositeFused.endRadius
+        }
 
         DockBlurRegion {
             dockSurface: win._dockSurfaces[0] ?? null
+            dockIndex: 0
         }
         DockBlurRegion {
             dockSurface: win._dockSurfaces[1] ?? null
+            dockIndex: 1
         }
         DockBlurRegion {
             dockSurface: win._dockSurfaces[2] ?? null
+            dockIndex: 2
         }
         DockBlurRegion {
             dockSurface: win._dockSurfaces[3] ?? null
+            dockIndex: 3
         }
         DockBlurRegion {
             dockSurface: win._islandSurface
