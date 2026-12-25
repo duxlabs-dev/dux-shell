@@ -32,8 +32,8 @@ PanelWindow {
     // Opt-in: the frame has a single slideout slot per screen.
     property bool frameSurfaceEnabled: false
     readonly property bool _fullscreenCoversTop: CompositorService.fullscreenCoversTopLayer(modelData) || CompositorService.visibleNiriFullscreenToplevelOnScreen(modelData)
-    readonly property bool _inFrameMode: frameSurfaceEnabled && CompositorService.usesConnectedFrameChromeForScreen(modelData)
-    readonly property bool frameOwnsConnectedChrome: _inFrameMode && mappedVisible && !_fullscreenCoversTop
+    readonly property bool inFrameMode: frameSurfaceEnabled && CompositorService.usesConnectedFrameChromeForScreen(modelData)
+    readonly property bool frameOwnsConnectedChrome: inFrameMode && mappedVisible && !_fullscreenCoversTop
     readonly property int frameInsetTop: _frameInset("top")
     readonly property int frameInsetBottom: _frameInset("bottom")
     readonly property int frameInsetEdge: _frameInset(slideEdge)
@@ -87,7 +87,7 @@ PanelWindow {
     }
 
     function _frameInset(edge) {
-        if (!_inFrameMode || !mappedVisible)
+        if (!inFrameMode || !mappedVisible)
             return 0;
         return Math.max(0, Math.round(Theme.px(SettingsData.frameEdgeReservation(modelData, edge) + SettingsData.dockReservationForEdge(modelData, edge), dpr)));
     }
@@ -182,7 +182,7 @@ PanelWindow {
 
     WlrLayershell.layer: (!suppressOverlayLayer && (preferOverlayLayer || triggerUsesOverlayLayer || (CompositorService.framePeerSurfacesUseOverlayForScreen(modelData) && !_fullscreenCoversTop))) ? WlrLayershell.Overlay : WlrLayershell.Top
     // Frame-owned: sit exactly in the frame cutout so the claimed body matches the frame's own geometry.
-    WlrLayershell.exclusiveZone: (frameOwnsConnectedChrome || (_inFrameMode && _fullscreenCoversTop)) ? -1 : 0
+    WlrLayershell.exclusiveZone: (frameOwnsConnectedChrome || (inFrameMode && _fullscreenCoversTop)) ? -1 : 0
 
     margins {
         top: root.frameInsetTop
@@ -197,8 +197,8 @@ PanelWindow {
     readonly property real alignedWidth: Theme.px(expandable && expandedWidth ? expandedWidthValue : slideoutWidth, dpr)
     onAlignedWidthChanged: widthSpring.retarget(alignedWidth)
     readonly property real alignedHeight: Theme.px(modelData ? modelData.height : 800, dpr)
-    readonly property real alignedEdgeGap: _inFrameMode ? 0 : Theme.px(edgeGap, dpr)
-    readonly property real frameDockInset: _inFrameMode ? Math.max(0, Math.round(Theme.px(SettingsData.dockReservationForEdge(modelData, slideEdge), dpr))) : 0
+    readonly property real alignedEdgeGap: inFrameMode ? 0 : Theme.px(edgeGap, dpr)
+    readonly property real frameDockInset: inFrameMode ? Math.max(0, Math.round(Theme.px(SettingsData.dockReservationForEdge(modelData, slideEdge), dpr))) : 0
     readonly property real slideHideDistance: slideContainer.width + alignedEdgeGap + frameDockInset
     readonly property real slideoutSlideSnapX: Theme.snap(slideContainer.slideOffset, dpr)
 
@@ -300,7 +300,7 @@ PanelWindow {
 
             Rectangle {
                 anchors.fill: parent
-                color: (contentRect.standaloneFallback || (Theme.isConnectedEffect && !root.frameOwnsConnectedChrome)) ? contentRect.slideoutSurfaceColor : "transparent"
+                color: Theme.isConnectedEffect && !root.frameOwnsConnectedChrome && !contentRect.standaloneFallback ? contentRect.slideoutSurfaceColor : "transparent"
                 radius: (Theme.isConnectedEffect && !contentRect.standaloneFallback) ? Theme.connectedSurfaceRadius : Theme.windowRadius
                 border.color: (Theme.isConnectedEffect && !contentRect.standaloneFallback) ? Theme.withAlpha(BlurService.borderColor, 0) : BlurService.borderColor
                 border.width: (Theme.isConnectedEffect && !contentRect.standaloneFallback) ? 0 : BlurService.borderWidth

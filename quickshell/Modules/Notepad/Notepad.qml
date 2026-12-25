@@ -506,7 +506,7 @@ Item {
         id: notepadSettings
         anchors.fill: parent
         isVisible: showSettingsMenu
-        frameManagesGap: root.slideout?.frameOwnsConnectedChrome ?? false
+        frameManagesGap: root.slideout?.inFrameMode ?? false
         onSettingsRequested: showSettingsMenu = !showSettingsMenu
     }
 

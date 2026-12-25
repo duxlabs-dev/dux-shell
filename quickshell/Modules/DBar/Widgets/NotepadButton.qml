@@ -47,7 +47,7 @@ BasePill {
 
     function prepareNotepadInstance(instance) {
         if (instance)
-            instance.triggerUsesOverlayLayer = (root.barConfig?.useOverlayLayer ?? false);
+            instance.triggerUsesOverlayLayer = LayerShell.envUsesOverlay("DMS_DANKBAR_LAYER", root.barConfig?.useOverlayLayer ?? false);
         return instance;
     }
 
