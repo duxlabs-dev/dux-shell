@@ -28,6 +28,11 @@ func TestSeedCacheLookupInvalidation(t *testing.T) {
 	_, ok = cache.lookup(img, "dominant", "4.3.0")
 	assert.False(t, ok, "matugen version is part of the key")
 
+	cache.userConfig = "[config]\nfallback_color = '#00ff00'\n"
+	_, ok = cache.lookup(img, "dominant", "4.2.0")
+	assert.False(t, ok, "the user's [config] is part of the key")
+	cache.userConfig = ""
+
 	assert.NoError(t, os.WriteFile(img, []byte("ab"), 0o644))
 	_, ok = cache.lookup(img, "dominant", "4.2.0")
 	assert.False(t, ok, "rewritten file must miss")

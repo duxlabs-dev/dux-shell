@@ -715,6 +715,8 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                 card_condition = next((cond for start, end, cond in card_conditions if start < match.start() < end), None)
                 if card_condition:
                     condition_key = card_condition
+            if not own_condition and "!SettingsData.frameEnabled" in (visible_raw or ""):
+                condition_key = "islandUnframed" if condition_key == "islandEnabled" else "frameDisabled"
 
             category, parent_label, _ = page_meta if page_meta else tab_meta.get(tab_index, TAB_META_DEFAULT)
             page_phrase = PAGE_TAGS.get(file_page, "")

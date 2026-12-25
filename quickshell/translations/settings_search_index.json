@@ -1597,11 +1597,13 @@
       "style",
       "tile",
       "tiling",
+      "umbriel",
       "window",
       "windows"
     ],
     "page": "theme_surfaces",
-    "description": "Adds a compositor window rule so DMS windows such as Settings open floating"
+    "description": "Adds a compositor window rule so DMS windows such as Settings open floating",
+    "conditionKey": "windowRulesCapable"
   },
   {
     "section": "notificationOverlayEnabled",
@@ -5752,7 +5754,8 @@
       "taskbar",
       "topbar"
     ],
-    "parentLabel": "Bar"
+    "parentLabel": "Bar",
+    "conditionKey": "frameDisabled"
   },
   {
     "section": "connectedPopoutsSatellites",
@@ -5775,7 +5778,7 @@
       "widgets"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled"
+    "conditionKey": "islandUnframed"
   },
   {
     "section": "barCornerStyle",

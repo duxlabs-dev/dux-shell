@@ -29,22 +29,22 @@ const unitCases = [
 ];
 
 for (const [fahrenheit, wind, temperatureUnit, windSpeedUnit] of unitCases) {
-    test(`v53 to v54 with useFahrenheit ${fahrenheit} and wind ${wind}`, () => {
-        const settings = { configVersion: 53 };
+    test(`v54 to v55 with useFahrenheit ${fahrenheit} and wind ${wind}`, () => {
+        const settings = { configVersion: 54 };
         if (fahrenheit !== undefined)
             settings.useFahrenheit = fahrenheit;
         if (wind !== undefined)
             settings.windSpeedUnit = wind;
-        const migrated = settingsStore.migrateToVersion(settings, 54);
+        const migrated = settingsStore.migrateToVersion(settings, 55);
 
-        assert.equal(migrated.configVersion, 54);
+        assert.equal(migrated.configVersion, 55);
         assert.equal(migrated.temperatureUnit, temperatureUnit);
         assert.equal(migrated.windSpeedUnit, windSpeedUnit);
     });
 }
 
-test("v53 to v54 keeps a temperatureUnit already present", () => {
-    const migrated = settingsStore.migrateToVersion({ configVersion: 53, useFahrenheit: true, temperatureUnit: "auto" }, 54);
+test("v54 to v55 keeps a temperatureUnit already present", () => {
+    const migrated = settingsStore.migrateToVersion({ configVersion: 54, useFahrenheit: true, temperatureUnit: "auto" }, 55);
 
     assert.equal(migrated.temperatureUnit, "auto");
 });
@@ -62,13 +62,13 @@ test("a file without a version keeps its legacy settings across a load", () => {
         [{ useFahrenheit: true, windSpeedUnit: "kmh" }, "f", "mph"],
         [{ useFahrenheit: false }, "c"],
         [{ useFahrenheit: true, temperatureUnit: "auto" }, "auto"],
-        [{ useFahrenheit: true, configVersion: 54 }, "auto"],
+        [{ useFahrenheit: true, configVersion: 55 }, "auto"],
         [{}, "auto"]
     ];
     for (const [file, unit, wind = "auto"] of cases) {
         const context = settingsData(["_loadSettings"], {
             SettingsData: { Stage: { Partial: 2, Ready: 3 } },
-            settingsConfigVersion: 54,
+            settingsConfigVersion: 55,
             _hasLoaded: true,
             _settingsStage: 3,
             _parseError: false,
@@ -86,9 +86,9 @@ test("a file without a version keeps its legacy settings across a load", () => {
     }
 });
 
-test("v53 to v54 gives each date widget and clock the format it showed", () => {
+test("v54 to v55 gives each date widget and clock the format it showed", () => {
     const widget = (id, widgetType, config) => ({ id, widgetType, config });
-    const migrate = settings => settingsStore.migrateToVersion({ configVersion: 53, ...settings }, 54);
+    const migrate = settings => settingsStore.migrateToVersion({ configVersion: 54, ...settings }, 55);
     const config = (list, id) => list.find(inst => inst.id === id).config;
 
     const lock = [widget("date", "lockDate", { format: "short" }), widget("clock", "desktopClock", { showDate: true }), widget("plain", "desktopClock", {})];
@@ -110,8 +110,8 @@ test("v53 to v54 gives each date widget and clock the format it showed", () => {
     assert.equal(config(unset.desktopWidgetInstances, "clock").dateFormat, "ddd, MMM d");
 });
 
-test("v53 to v54 keeps lockDateFormat when the lock widgets are the unsaved defaults", () => {
-    const migrated = settingsStore.migrateToVersion({ configVersion: 53, lockDateFormat: "yyyy.MM.dd" }, 54);
+test("v54 to v55 keeps lockDateFormat when the lock widgets are the unsaved defaults", () => {
+    const migrated = settingsStore.migrateToVersion({ configVersion: 54, lockDateFormat: "yyyy.MM.dd" }, 55);
 
     assert.equal(migrated.lockScreenWidgetInstances.find(inst => inst.widgetType === "lockDate").config.customFormat, "yyyy.MM.dd");
 });

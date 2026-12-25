@@ -1141,7 +1141,7 @@ FocusScope {
                         editMode: root.host.editMode
                         configIndex: root.configIndex
                         model: widgetModel
-                        live: root.host.shouldBeVisible && shown
+                        live: root.live && shown
                         expandedSection: holdsBand ? detailBand.shownSection : ""
                         bandHeight: holdsBand ? detailBand.height : 0
                         bandTargetHeight: holdsBand ? detailBand.targetHeight : 0

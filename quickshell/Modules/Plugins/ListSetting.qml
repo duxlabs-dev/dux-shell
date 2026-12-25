@@ -19,7 +19,7 @@ Column {
     width: parent.width
     spacing: Theme.spacingM
 
-    Component.onCompleted: loadValue()
+    Component.onCompleted: Qt.callLater(loadValue)
 
     function loadValue() {
         const settings = QmlUtils.findSettings(root.parent);

@@ -803,7 +803,7 @@ function migrateToVersion(obj, targetVersion) {
 
     if (currentVersion < 30 && targetVersion >= 30) {
         if (settings.dmsWindowsFloating === false)
-            settings.dmsWindowsFloatingSeeded = ["niri", "hyprland", "mango"];
+            settings.dmsWindowsFloatingSeeded = ["niri", "hyprland", "mango", "umbriel"];
         delete settings.dmsWindowsFloating;
         settings.configVersion = 30;
     }
@@ -915,6 +915,13 @@ function migrateToVersion(obj, targetVersion) {
     }
 
     if (currentVersion < 54 && targetVersion >= 54) {
+        const seeded = settings.dmsWindowsFloatingSeeded;
+        if (Array.isArray(seeded) && ["niri", "hyprland", "mango"].every(name => seeded.includes(name)) && !seeded.includes("umbriel"))
+            settings.dmsWindowsFloatingSeeded = seeded.concat(["umbriel"]);
+        settings.configVersion = 54;
+    }
+
+    if (currentVersion < 55 && targetVersion >= 55) {
         moveWeekNumbers(settings);
 
         if (settings.temperatureUnit === undefined)
@@ -939,7 +946,7 @@ function migrateToVersion(obj, targetVersion) {
                 })
             });
         }
-        settings.configVersion = 54;
+        settings.configVersion = 55;
     }
 
     return settings;
@@ -965,7 +972,7 @@ function moveWeekNumbers(settings) {
     delete settings.showWeekNumber;
 }
 
-// Versionless files skip the migrations, so the keys v54 replaced are converted on every load, only where present.
+// Versionless files skip the migrations, so the keys v55 replaced are converted on every load, only where present.
 function adoptLegacyKeys(settings) {
     const versionless = settings.configVersion === undefined;
     const imperial = versionless && settings.useFahrenheit === true && settings.temperatureUnit === undefined;

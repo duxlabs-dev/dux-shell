@@ -258,7 +258,8 @@ func getLstar(hex string) float64 {
 	rgb := HexToRGB(hex)
 	col := colorful.Color{R: rgb.R, G: rgb.G, B: rgb.B}
 	L, _, _ := col.Lab()
-	return L * 100.0 // go-colorful uses 0-1, we need 0-100 for DPS
+	// Black rounds to just under 0, which makes every DPS contrast NaN
+	return math.Max(0, L*100.0)
 }
 
 // Lab to hex, clamping if needed
@@ -785,6 +786,36 @@ type VariantOptions struct {
 	UseDPS          bool
 	IsLightMode     bool
 	Profile         string
+	FixedDark       *Palette
+	FixedLight      *Palette
+}
+
+func NewPalette(hex [16]string) Palette {
+	return Palette{
+		Color0:  NewColorInfo(hex[0]),
+		Color1:  NewColorInfo(hex[1]),
+		Color2:  NewColorInfo(hex[2]),
+		Color3:  NewColorInfo(hex[3]),
+		Color4:  NewColorInfo(hex[4]),
+		Color5:  NewColorInfo(hex[5]),
+		Color6:  NewColorInfo(hex[6]),
+		Color7:  NewColorInfo(hex[7]),
+		Color8:  NewColorInfo(hex[8]),
+		Color9:  NewColorInfo(hex[9]),
+		Color10: NewColorInfo(hex[10]),
+		Color11: NewColorInfo(hex[11]),
+		Color12: NewColorInfo(hex[12]),
+		Color13: NewColorInfo(hex[13]),
+		Color14: NewColorInfo(hex[14]),
+		Color15: NewColorInfo(hex[15]),
+	}
+}
+
+func fixedOrGenerated(fixed *Palette, primary string, opts PaletteOptions) Palette {
+	if fixed != nil {
+		return *fixed
+	}
+	return GeneratePalette(primary, opts)
 }
 
 func mergeColorInfo(dark, light ColorInfo, isLightMode bool) VariantColorInfo {
@@ -804,8 +835,8 @@ func GenerateVariantPalette(opts VariantOptions) VariantPalette {
 	darkOpts := PaletteOptions{IsLight: false, Background: opts.BackgroundDark, Container: opts.ContainerDark, UseDPS: opts.UseDPS, Profile: opts.Profile}
 	lightOpts := PaletteOptions{IsLight: true, Background: opts.BackgroundLight, Container: opts.ContainerLight, UseDPS: opts.UseDPS, Profile: opts.Profile}
 
-	dark := GeneratePalette(opts.PrimaryDark, darkOpts)
-	light := GeneratePalette(opts.PrimaryLight, lightOpts)
+	dark := fixedOrGenerated(opts.FixedDark, opts.PrimaryDark, darkOpts)
+	light := fixedOrGenerated(opts.FixedLight, opts.PrimaryLight, lightOpts)
 
 	return VariantPalette{
 		Color0:  mergeColorInfo(dark.Color0, light.Color0, opts.IsLightMode),
