@@ -760,6 +760,7 @@ Singleton {
     property bool notepadShowLineNumbers: Spec.SPEC.notepadShowLineNumbers.def
     property bool notepadAutoSave: Spec.SPEC.notepadAutoSave.def
     property string notepadSlideoutSide: Spec.SPEC.notepadSlideoutSide.def
+    property bool notepadUseOverlayLayer: Spec.SPEC.notepadUseOverlayLayer.def
     property string notepadDefaultMode: Spec.SPEC.notepadDefaultMode.def
     property real notepadTransparencyOverride: Spec.SPEC.notepadTransparencyOverride.def
     property real notepadLastCustomTransparency: Spec.SPEC.notepadLastCustomTransparency.def
@@ -798,6 +799,7 @@ Singleton {
     onNotepadShowLineNumbersChanged: saveSettings()
     onNotepadAutoSaveChanged: saveSettings()
     onNotepadSlideoutSideChanged: saveSettings()
+    onNotepadUseOverlayLayerChanged: saveSettings()
     onNotepadDefaultModeChanged: saveSettings()
     onNotepadUseCompositorGapChanged: saveSettings()
     onNotepadEdgeGapChanged: saveSettings()
