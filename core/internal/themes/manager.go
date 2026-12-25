@@ -84,7 +84,7 @@ func (m *Manager) Install(theme Theme, registryThemeDir string) error {
 		return fmt.Errorf("failed to create theme directory: %w", err)
 	}
 
-	data, err := json.MarshalIndent(theme, "", "  ")
+	data, err := theme.installJSON()
 	if err != nil {
 		return fmt.Errorf("failed to marshal theme: %w", err)
 	}
@@ -153,7 +153,7 @@ func (m *Manager) Update(theme Theme) error {
 		return fmt.Errorf("theme not installed: %s", theme.Name)
 	}
 
-	data, err := json.MarshalIndent(theme, "", "  ")
+	data, err := theme.installJSON()
 	if err != nil {
 		return fmt.Errorf("failed to marshal theme: %w", err)
 	}
