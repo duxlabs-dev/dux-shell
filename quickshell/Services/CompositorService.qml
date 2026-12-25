@@ -783,18 +783,22 @@ Singleton {
         };
     }
 
-    function fullscreenToplevelOnScreen(screenOrName) {
+    function activeFullscreenToplevelOnScreen(screenOrName) {
         const screenName = _screenName(screenOrName);
         if (!screenName || !ToplevelManager.toplevels?.values)
-            return false;
+            return null;
 
         const toplevels = ToplevelManager.toplevels.values;
         for (let i = 0; i < toplevels.length; i++) {
             const toplevel = toplevels[i];
             if (toplevel?.fullscreen && toplevel.activated && _toplevelOnScreen(toplevel, screenName))
-                return true;
+                return toplevel;
         }
-        return false;
+        return null;
+    }
+
+    function fullscreenToplevelOnScreen(screenOrName) {
+        return !!activeFullscreenToplevelOnScreen(screenOrName);
     }
 
     function visibleNiriFullscreenToplevelOnScreen(screenOrName) {

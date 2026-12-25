@@ -799,6 +799,7 @@ Singleton {
     onNotepadShowLineNumbersChanged: saveSettings()
     onNotepadAutoSaveChanged: saveSettings()
     onNotepadSlideoutSideChanged: saveSettings()
+    onNotepadUseOverlayLayerChanged: saveSettings()
     onNotepadDefaultModeChanged: saveSettings()
     onNotepadUseCompositorGapChanged: saveSettings()
     onNotepadEdgeGapChanged: saveSettings()
