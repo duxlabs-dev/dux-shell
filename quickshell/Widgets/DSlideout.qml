@@ -229,6 +229,7 @@ PanelWindow {
     readonly property real frameDockInset: inFrameMode ? Math.max(0, Math.round(Theme.px(SettingsData.dockReservationForEdge(modelData, slideEdge), dpr))) : 0
     readonly property real slideHideDistance: slideContainer.width + alignedEdgeGap + frameDockInset
     readonly property real slideoutSlideSnapX: Theme.snap(slideContainer.slideOffset, dpr)
+    readonly property real targetClearance: frameInsetEdge + alignedEdgeGap + alignedWidth
     readonly property real currentClearance: {
         if (!mappedVisible)
             return 0;
