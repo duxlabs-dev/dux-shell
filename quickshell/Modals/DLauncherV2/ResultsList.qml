@@ -787,12 +787,34 @@ Item {
                 lastInGroup: gridRow || !card && (row?.lastInGroup ?? true)
                 readonly property real cellWidth: gridRow ? Math.floor(mainListView.width / row.cols) : mainListView.width
                 readonly property int column: gridRow ? row.items.findIndex(entry => entry.flatIndex === root.controller?.selectedFlatIndex) : 0
-                x: card ? card.maskX + LauncherMetrics.rowCardGap / 2 : gridRow ? (I18n.isRtl ? mainListView.width - (column + 1) * cellWidth : column * cellWidth) + LauncherMetrics.tileGap / 2 : 0
+                x: card ? LauncherMetrics.rowCardGap / 2 : gridRow ? (I18n.isRtl ? mainListView.width - (column + 1) * cellWidth : column * cellWidth) + LauncherMetrics.tileGap / 2 : 0
                 y: (mainListView.currentItem?.y ?? 0) + (tiled ? LauncherMetrics.tileGap / 2 : 0)
                 width: card ? card.maskWidth - LauncherMetrics.rowCardGap : cellWidth - (gridRow ? LauncherMetrics.tileGap : 0)
                 height: card ? card.surfaceHeight : Math.max(0, (mainListView.currentItem?.height ?? 0) - (tiled ? LauncherMetrics.tileGap : LauncherMetrics.rowGap))
                 visible: row?.type === "list_item" || gridRow && column >= 0 || card !== null
                 ring: card !== null
+
+                // Cards move while the row resizes, so the ring sits on its card and only the way from the last one is animated
+                property Item lastCard
+                property real slide
+                transform: Translate {
+                    x: (card?.maskX ?? 0) + slide
+                }
+                // A refresh of the row changes the current card and changes it back in one go
+                onCardChanged: Qt.callLater(follow)
+                function follow() {
+                    if (card === lastCard)
+                        return;
+                    slide = animate && !Theme.reduceMotion ? (lastCard?.maskX ?? 0) + slide - (card?.maskX ?? 0) : 0;
+                    lastCard = card;
+                    settle.restart();
+                }
+                DCommon.DAnim on slide {
+                    id: settle
+                    to: 0
+                    duration: Theme.expressiveDurations.expressiveFastEffects
+                    easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
+                }
             }
 
             delegate: Item {
