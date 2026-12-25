@@ -31,7 +31,14 @@ PanelWindow {
     readonly property bool slideFromLeft: slideEdge === "left"
     // Opt-in: the frame has a single slideout slot per screen.
     property bool frameSurfaceEnabled: false
-    readonly property bool _fullscreenCoversTop: CompositorService.fullscreenCoversTopLayer(modelData) || CompositorService.visibleNiriFullscreenToplevelOnScreen(modelData)
+    property bool _latchedOtherFullscreen: false
+    readonly property bool _fullscreenCoversTop: {
+        if (CompositorService.isHyprland)
+            return CompositorService.fullscreenCoversTopLayer(modelData);
+        if (CompositorService.isNiri)
+            return CompositorService.visibleNiriFullscreenToplevelOnScreen(modelData);
+        return _latchedOtherFullscreen || CompositorService.fullscreenToplevelOnScreen(modelData);
+    }
     readonly property bool inFrameMode: frameSurfaceEnabled && CompositorService.usesConnectedFrameChromeForScreen(modelData)
     readonly property bool frameOwnsConnectedChrome: inFrameMode && mappedVisible && !_fullscreenCoversTop
     readonly property int frameInsetTop: _frameInset("top")
@@ -48,10 +55,15 @@ PanelWindow {
     property alias loadedItem: contentLoader.item
     property real customTransparency: -1
     property bool mappedVisible: false
+    onMappedVisibleChanged: {
+        if (!mappedVisible)
+            _latchedOtherFullscreen = false;
+    }
     signal aboutToHide
     signal revealed
 
     function show() {
+        _latchedOtherFullscreen = !CompositorService.isHyprland && !CompositorService.isNiri && CompositorService.fullscreenToplevelOnScreen(modelData);
         contentRequested = true;
         mappedVisible = true;
         Qt.callLater(() => {
