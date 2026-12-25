@@ -595,6 +595,10 @@ Item {
                 height: 0
             };
         }
+        // A new search starts at the top; else sections coming back above the first row stay out of view
+        function onSearchQueryChanged() {
+            root.resetScroll();
+        }
         function onSectionExpanded(sectionId) {
             root._pendingSectionId = sectionId;
             rebuildTimer.restart();
