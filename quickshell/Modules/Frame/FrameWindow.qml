@@ -286,25 +286,48 @@ PanelWindow {
         return false;
     }
 
-    function _slideoutEdgeFused(side, body, edge) {
-        if (side !== "left" && side !== "right")
-            return true;
-        const eps = 1;
-        if (win._bodyTouchesCutoutEdge(body, edge, eps))
-            return true;
-        const edgeY = edge === "top" ? body.y : body.y + body.height;
-        const innerX = side === "right" ? body.x : body.x + body.width;
+    function _pointFusedToDockEdge(edge, edgeAlong, cross, eps) {
+        const tol = eps ?? 1;
         for (const d of win._dockSurfaces) {
             if (!d.descriptor.visible || d.body.width <= 0 || d.body.height <= 0 || d.descriptor.barSide !== edge)
                 continue;
             const db = d.body;
-            const dockY = edge === "top" ? db.y + db.height : db.y;
-            const inset = Math.max(0, d.radius - eps);
-            const touches = edge === "top" ? edgeY <= dockY + eps : edgeY >= dockY - eps;
-            if (touches && innerX >= db.x + inset && innerX <= db.x + db.width - inset)
+            const horizontal = edge === "top" || edge === "bottom";
+            const dockAlong = edge === "top" ? db.y + db.height : (edge === "bottom" ? db.y : (edge === "left" ? db.x + db.width : db.x));
+            const touches = (edge === "top" || edge === "left") ? edgeAlong <= dockAlong + tol : edgeAlong >= dockAlong - tol;
+            const spanStart = horizontal ? db.x : db.y;
+            const spanEnd = horizontal ? db.x + db.width : db.y + db.height;
+            const inset = Math.max(0, d.radius - tol);
+            if (touches && cross >= spanStart + inset && cross <= spanEnd - inset)
                 return true;
         }
         return false;
+    }
+
+    function _oppositeEdgeCornerFusion(side, body) {
+        const edge = win._oppositeEdges[side] ?? "";
+        if (!edge)
+            return { start: false, end: false };
+        if (win._bodyTouchesCutoutEdge(body, edge, 1))
+            return { start: true, end: true };
+        const horizontal = side === "top" || side === "bottom";
+        const edgeAlong = side === "top" ? body.y + body.height : (side === "bottom" ? body.y : (side === "left" ? body.x + body.width : body.x));
+        const startCross = horizontal ? body.x : body.y;
+        const endCross = horizontal ? body.x + body.width : body.y + body.height;
+        return {
+            start: win._pointFusedToDockEdge(edge, edgeAlong, startCross, 1),
+            end: win._pointFusedToDockEdge(edge, edgeAlong, endCross, 1)
+        };
+    }
+
+    function _slideoutEdgeFused(side, body, edge) {
+        if (side !== "left" && side !== "right")
+            return true;
+        if (win._bodyTouchesCutoutEdge(body, edge, 1))
+            return true;
+        const edgeY = edge === "top" ? body.y : body.y + body.height;
+        const innerX = side === "right" ? body.x : body.x + body.width;
+        return win._pointFusedToDockEdge(edge, edgeY, innerX, 1);
     }
 
     readonly property var _slideoutSurface: {
@@ -444,8 +467,8 @@ PanelWindow {
         const nearS = omitS || s.detached ? bodyR : 0, nearE = omitE || s.detached ? bodyR : 0;
         const farStartFused = s.farStartFused !== false;
         const farEndFused = s.farEndFused !== false;
-        const farFused = !s.detached && win._bodyTouchesCutoutEdge(b, win._oppositeEdges[s.side] ?? "");
-        const farS = (omitS && farStartFused) || farFused ? 0 : bodyR, farE = (omitE && farEndFused) || farFused ? 0 : bodyR;
+        const farS = (omitS && farStartFused) || s.fuseOppositeStart ? 0 : bodyR;
+        const farE = (omitE && farEndFused) || s.fuseOppositeEnd ? 0 : bodyR;
         // A detached corner away from the popout edge stays round; a fillet would bridge a gap the blur leaves out.
         const kS = s.detached && !s.startFused ? 0 : omitS ? fc : sc;
         const kE = s.detached && !s.endFused ? 0 : omitE ? fc : ec;
@@ -479,6 +502,15 @@ PanelWindow {
         })
 
     // Slots 0-3 hold popout, modal, notification and docks; each kind is cached separately so animating one doesn't rebuild static slots.
+    readonly property var _popoutOppositeFused: {
+        win._surfaceRevision;
+        const p = win._popoutBodyGeometry;
+        if (!win._popoutDescriptor.visible || win._popoutDescriptor.screenName !== win._screenName || p.width <= 0 || p.height <= 0)
+            return { start: false, end: false };
+        const clamped = win._clampNear(win._popoutDescriptor.barSide, p);
+        return win._oppositeEdgeCornerFusion(win._popoutDescriptor.barSide, clamped);
+    }
+
     readonly property var _popoutSdfSlot: {
         win._surfaceRevision;
         const p = win._popoutBodyGeometry;
@@ -492,6 +524,8 @@ PanelWindow {
                 "width": p.width,
                 "height": p.height
             },
+            "fuseOppositeStart": win._popoutOppositeFused.start,
+            "fuseOppositeEnd": win._popoutOppositeFused.end,
             "radii": {
                 "farCr": win._effectivePopoutFarCcr,
                 "startCr": win._effectivePopoutStartCcr,
@@ -788,6 +822,12 @@ PanelWindow {
             y: !_active ? 0 : (_side === "bottom" ? _popoutBodyBlurAnchor.y + _popoutBodyBlurAnchor.height - _capHeight : _popoutBodyBlurAnchor.y)
             width: _active ? _capWidth : 0
             height: _active ? _capHeight : 0
+        }
+        EdgeBlurCap {
+            anchor: _popoutBodyBlurAnchor
+            side: win._oppositeEdges[win._popoutDescriptor.barSide] ?? ""
+            thickness: win._surfaceRadius
+            active: _popoutBodyBlurAnchor._active && win._popoutOppositeFused.start && win._popoutOppositeFused.end
         }
         ConnectorBlurRegion {
             barSide: win._popoutDescriptor.barSide
