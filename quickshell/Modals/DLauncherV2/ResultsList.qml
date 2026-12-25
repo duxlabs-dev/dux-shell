@@ -1212,7 +1212,7 @@ Item {
                                     height: parent.height
                                     sourceComponent: PluginService.pluginInstances[card.cardItem?.pluginId]?.sectionCard ?? defaultCard
                                     onLoaded: {
-                                        for (const [prop, value] of [["launcherItem", () => card.cardItem], ["selected", () => card.selected], ["expanded", () => card.expanded], ["controller", () => root.controller]]) {
+                                        for (const [prop, value] of [["launcherItem", () => card.cardItem], ["selected", () => card.selected], ["expanded", () => card.expanded], ["controller", () => root.controller], ["visibleX", () => -cardLoader.x], ["visibleWidth", () => cardLoader.parent.width]]) {
                                             if (prop in item)
                                                 item[prop] = Qt.binding(value);
                                         }
