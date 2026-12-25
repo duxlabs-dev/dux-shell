@@ -105,3 +105,7 @@ func handleMatugenStatus(conn *ipc.ConnWriter, req ipc.Request) {
 		"smartSupported": matugen.SupportsSmart(),
 	})
 }
+
+func handleQtPlatformThemeStatus(conn *ipc.ConnWriter, req ipc.Request) {
+	conn.Respond(req.ID, matugen.CurrentQtPlatformThemeStatus())
+}

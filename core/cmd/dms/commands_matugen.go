@@ -387,8 +387,16 @@ func runMatugenQtengine(cmd *cobra.Command, args []string) {
 	configDir, _ := cmd.Flags().GetString("config-dir")
 	iconTheme, _ := cmd.Flags().GetString("icon-theme")
 
-	if err := matugen.SyncQtengineConfigAt(configDir, iconTheme); err != nil {
-		log.Fatalf("Failed to sync qtengine config: %v", err)
+	err := matugen.SyncQtengineConfigAt(configDir, iconTheme)
+	if iconTheme == "" {
+		matugen.SyncKdeWidgetStyle(configDir)
+	}
+	if errors.Is(err, matugen.ErrQtengineConfigReadOnly) {
+		fmt.Println(err)
+		os.Exit(2)
+	}
+	if err != nil {
+		exitWithStdoutError(err)
 	}
 }
 

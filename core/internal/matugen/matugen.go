@@ -569,11 +569,12 @@ func buildOnce(opts *Options) (bool, error) {
 	// Before the gate: a newly picked icon theme needs its overlay even when the colors did not move.
 	iconTheme, regenerated := syncIconFolders(opts)
 	syncQtengine := func() {
-		// qtengine points at the .colors file kcolorscheme writes, so it is skipped along with it.
-		if opts.ShouldSkipTemplate("qtengine") || opts.ShouldSkipTemplate("kcolorscheme") || !QtengineActive() {
+		if opts.ShouldSkipTemplate("qtengine") || !QtengineActive() {
 			return
 		}
-		if err := SyncQtengineConfigAt(opts.ConfigDir, iconTheme); err != nil {
+		// colorScheme points at the .colors file the kcolorscheme template writes.
+		colors := !opts.ShouldSkipTemplate("kcolorscheme")
+		if err := syncQtengineConfig(opts.ConfigDir, iconTheme, colors); err != nil {
 			log.Warnf("Failed to sync qtengine config: %v", err)
 		}
 	}
