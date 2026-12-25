@@ -122,7 +122,7 @@ Item {
                     anchors.fill: parent
                     padding: 0
                     radius: Theme.cornerRadius
-                    color: hovered || pressed ? Theme.surfaceTextHover : "transparent"
+                    color: hovered || pressed ? Theme.withAlpha(face.foreground, Theme.surfaceTextHover.a) : "transparent"
                     Accessible.name: face.activity?.title ?? ""
                     Accessible.description: face.activity?.subtitle ?? ""
                     onPressed: root.controller.hoverOpenTimer.stop()

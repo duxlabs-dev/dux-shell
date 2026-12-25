@@ -7,6 +7,7 @@ import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.DCommon.Common as DCommon
+import "../Common/NotchGeometry.js" as NotchGeometry
 
 Singleton {
     id: root
@@ -17,6 +18,7 @@ Singleton {
     property int apiVersion: 0
     property string cliVersion: ""
     property var deviceCompatible: []
+    property var panelCutouts: ({})
     readonly property int expectedApiVersion: 1
     property var availablePlugins: []
     property var installedPlugins: []
@@ -177,6 +179,11 @@ Singleton {
         }
     }
 
+    // The camera notch on this screen in logical px, or null when it has none or the mode hides it.
+    function notchCutout(screen, scale) {
+        return NotchGeometry.cutout(root.deviceCompatible, screen?.width ?? 0, screen?.height ?? 0, scale, root.panelCutouts[screen?.name ?? ""]);
+    }
+
     function refreshMatugenStatus() {
         sendRequest("matugen.status", null, response => {
             if (!response.error && response.result)
@@ -290,6 +297,7 @@ Singleton {
             cliVersion = data.cliVersion || "";
             capabilities = data.capabilities || [];
             deviceCompatible = data.compatible || [];
+            panelCutouts = data.cutouts || {};
 
             log.info("Connected (API v" + apiVersion + ", CLI " + cliVersion + ") -", JSON.stringify(capabilities));
 
@@ -692,6 +700,10 @@ Singleton {
 
     function unlockSession(callback) {
         sendRequest("loginctl.unlock", null, callback);
+    }
+
+    function lockRefused(callback) {
+        sendRequest("loginctl.lockRefused", null, callback);
     }
 
     function setLockedHint(locked, callback) {

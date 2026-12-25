@@ -170,3 +170,59 @@ func BenchmarkDrawOverlayFull(b *testing.B) {
 		r.drawOverlay(os, buf, nil, cur)
 	}
 }
+
+func TestCornerHandleInnerFallback(t *testing.T) {
+	const w, h = 100, 80
+	r, os := newOverlayFixture(t, w, h)
+	r.ctrlHeld = true
+	incr := newFrameBuffer(t, r, os)
+
+	// Full-screen selection puts all 4 handles at screen edges; inner quadrants must render.
+	r.selectRect(0, 0, w-1, h-1)
+	shown := r.overlayFor(os, incr)
+	if !shown.showHandles {
+		t.Fatal("expected showHandles=true when ctrlHeld")
+	}
+	r.drawOverlay(os, incr, nil, shown)
+
+	corners := [][2]int{{2, 2}, {w - 3, 2}, {2, h - 3}, {w - 3, h - 3}}
+	for _, pt := range corners {
+		off := pt[1]*incr.Stride + pt[0]*4
+		got := incr.Data()[off : off+4]
+		if got[0] != 255 || got[1] != 255 || got[2] != 255 || got[3] != 255 {
+			t.Errorf("inner handle pixel at (%d,%d) = %v, want [255 255 255 255]", pt[0], pt[1], got)
+		}
+	}
+
+	// Releasing Ctrl must cleanly erase inner handle pixels without empty delta rects.
+	r.ctrlHeld = false
+	hidden := r.overlayFor(os, incr)
+	_, bright := overlayDelta(shown, hidden)
+	for _, b := range bright {
+		if b.empty() {
+			t.Errorf("overlayDelta emitted empty bright rect %v", b)
+		}
+	}
+	r.drawOverlay(os, incr, shown, hidden)
+
+	full := newFrameBuffer(t, r, os)
+	r.drawOverlay(os, full, nil, hidden)
+	if !bytes.Equal(incr.Data(), full.Data()) {
+		t.Fatal("incremental redraw after hiding inner handles differs from full render")
+	}
+
+	// Single-edge clipping keeps unclipped outer pixels and also fills the inner quadrant.
+	const rad = 10
+	edgeBuf := make([]byte, h*w*4)
+	r.drawCornerHandle(edgeBuf, w*4, w, h, 2, 40, rad, handleTopLeft)
+	if edgeBuf[38*w*4+4*4+3] != 255 || edgeBuf[42*w*4+4*4+3] != 255 {
+		t.Error("expected both outer-top and inner pixels to be drawn for left-edge handle")
+	}
+
+	// Away from edges, original 3/4-disk outer style is unchanged (inner quadrant stays clear).
+	buf := make([]byte, h*w*4)
+	r.drawCornerHandle(buf, w*4, w, h, 40, 40, rad, handleTopLeft)
+	if buf[42*w*4+42*4+3] != 0 || buf[38*w*4+38*4+3] != 255 {
+		t.Error("expected outer-only 3/4-disk for non-edge handle")
+	}
+}

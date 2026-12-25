@@ -5,7 +5,6 @@ import qs.Common
 import qs.Modules.DIsland
 import qs.Services
 import qs.Widgets
-import "../../Common/NotchGeometry.js" as NotchGeometry
 
 Item {
     id: barWindow
@@ -40,7 +39,8 @@ Item {
     readonly property bool islandFree: isIsland && SettingsData.islandFreePlacement(barConfig)
     readonly property bool islandOverlay: isIsland && (islandHost?.floating ?? SettingsData.islandSetting(barConfig, "islandFloating")) && !islandFree
     readonly property var islandHost: islandLoader.item
-    readonly property real islandStripThickness: isIsland ? SettingsData.islandStripThickness(barConfig) : 0
+    readonly property real islandNotchHeight: isIsland ? ShellLayout.islandNotchHeight(screen, _dpr, barConfig) : 0
+    readonly property real islandStripThickness: isIsland ? SettingsData.islandStripThickness(barConfig, islandNotchHeight) : 0
     readonly property string islandSatellitePosition: isIsland ? SettingsData.islandSetting(barConfig, "islandSatellitePosition") : "edges"
     readonly property bool islandSatellitesEnabled: !isIsland || SettingsData.islandSetting(barConfig, "islandSatellitesEnabled")
     readonly property bool islandSatellitesHugIsland: isIsland && islandSatellitePosition === "island"
@@ -61,7 +61,7 @@ Item {
     readonly property real islandFlareClearance: ((islandHost?.notch ?? false) ? islandHost.surface.joinRadius * 2.5 : 0) + islandSatelliteSweep
     // Satellites centre on the idle pill face, not the strip; backed ones reach its far edge instead.
     readonly property bool islandSatellitesTrackPill: isIsland && !!islandHost && !islandFree
-    readonly property real islandPillFace: islandSatellitesTrackPill ? islandHost.islandController.compactFaceThickness : 0
+    readonly property real islandPillFace: islandSatellitesTrackPill ? islandHost.islandController.compactCross : 0
     readonly property real islandSatelliteDepth: islandSatellitesTrackPill ? Theme.px(Math.min(islandStripThickness, islandHost.outerGap + islandPillFace), _dpr) : islandStripThickness
     readonly property real islandSatelliteCrossCenter: !islandSatellitesTrackPill || islandSatelliteBackground ? islandSatelliteDepth / 2 : islandHost.outerGap + islandPillFace / 2
     readonly property real islandSatelliteCrossShift: Theme.px(islandSatelliteCrossCenter - islandStripThickness / 2, _dpr) * (axis.isFar ? -1 : 1)
@@ -895,7 +895,6 @@ Item {
 
     readonly property real barSurfaceThickness: Theme.px(effectiveBarThickness + surfaceSpacing + ((renderBarConfig?.gothCornersEnabled ?? false) && !hasMaximizedToplevel && spansEdge ? _wingR : 0), _dpr) + _shadowBuffer
     readonly property bool islandSheetOut: islandHost?.sheetOut ?? false
-    property bool islandRoomHeld: false
     readonly property real islandSatelliteShadowBuffer: isIsland && islandSatellitesEnabled && !islandSatelliteBackground ? _shadowBuffer : 0
     // A grown layer surface jumps to its new origin before the client draws at the new size, so a far-edge host never grows for the sheet.
     readonly property bool islandReservesSheet: !!islandHost && axis.isFar
@@ -905,56 +904,11 @@ Item {
     readonly property bool popoutOut: barChromeLoader.item?.popoutActive ?? false
     // A far-edge window would jump while growing, above, so it keeps room.
     readonly property bool popoutRoomAlwaysHeld: axis.isFar
-    // The window sits below hostThickness until the small buffer is out, so the room being released stays held meanwhile.
-    property bool roomShrinking: false
-    property bool popoutRoomShrinking: false
-    readonly property bool popoutRoomHeld: barPaintsPopouts && (popoutRoomAlwaysHeld || popoutOut || popoutRoomState !== "" || popoutRoomShrinking)
+    readonly property bool popoutRoomHeld: barPaintsPopouts && (popoutRoomAlwaysHeld || popoutOut || popoutRoomState !== "")
     readonly property real popoutHostThickness: !popoutRoomHeld ? 0 : ((isVertical ? modelData?.width : modelData?.height) ?? 0) - (layoutInstance?.manualPlacement ? layoutInstance.rowOffset : 0)
     readonly property bool popoutRoomFits: popoutRoomHeld && (isVertical ? hostWindow.width : hostWindow.height) >= popoutHostThickness - 1
-    readonly property real idleHostThickness: isIsland ? Math.max(islandHost?.hostThickness ?? 0, islandStripThickness + islandSatelliteShadowBuffer) : Math.max(barSurfaceThickness, islandRoomHeld || islandReservesSheet ? islandHost?.hostThickness ?? 0 : 0)
+    readonly property real idleHostThickness: isIsland ? Math.max(islandHost?.hostThickness ?? 0, islandStripThickness + islandSatelliteShadowBuffer) : Math.max(barSurfaceThickness, islandSheetOut || islandReservesSheet ? islandHost?.hostThickness ?? 0 : 0)
     readonly property real hostThickness: Math.max(idleHostThickness, popoutHostThickness)
-
-    function _setWindowThickness(thickness) {
-        const win = barWindow.Window.window;
-        if (isVertical)
-            win.width = thickness;
-        else
-            win.height = thickness;
-    }
-
-    // Hyprland squeezes the old buffer into a shrunken layer surface until the next commit, which blanks the bar for a frame.
-    // A plain commit resizes the surface to its buffer, so the buffer goes small first. False when nothing has to shrink.
-    function _shrinkWindow(thickness) {
-        const win = barWindow.Window.window;
-        if (!CompositorService.isHyprland || !win?.visible || (isVertical ? win.width : win.height) <= thickness)
-            return false;
-        roomShrinking = true;
-        _setWindowThickness(thickness);
-        return true;
-    }
-
-    onIslandSheetOutChanged: {
-        if (islandSheetOut) {
-            islandRoomHeld = true;
-            return;
-        }
-        if (CompositorService.isHyprland && !isIsland && !frameHosted && !islandReservesSheet)
-            islandRoomRelease.restart();
-        else
-            islandRoomHeld = false;
-    }
-
-    // Waits out the collapse's last frame.
-    Timer {
-        id: islandRoomRelease
-        interval: Timing.settle
-        onTriggered: {
-            if (barWindow.islandSheetOut)
-                return;
-            if (!barWindow._shrinkWindow(Math.max(barWindow.barSurfaceThickness, barWindow.popoutHostThickness)))
-                barWindow.islandRoomHeld = false;
-        }
-    }
 
     // A window that already has the room draws nothing on its own, and the grant below waits for a frame.
     onPopoutRoomStateChanged: {
@@ -972,30 +926,11 @@ Item {
         }
     }
 
-    Connections {
-        target: barWindow.Window.window
-        enabled: barWindow.roomShrinking
-
-        function onFrameSwapped() {
-            barWindow.roomShrinking = false;
-            barWindow.popoutRoomShrinking = false;
-            if (!barWindow.islandSheetOut && !islandRoomRelease.running)
-                barWindow.islandRoomHeld = false;
-            const win = barWindow.Window.window;
-            if (barWindow.hostThickness > (barWindow.isVertical ? win.width : win.height))
-                barWindow._setWindowThickness(barWindow.hostThickness);
-        }
-    }
-
     // Outlives the close so moving between popouts doesn't resize the window.
     Timer {
         interval: Timing.settleSlow
         running: barWindow.popoutRoomState !== "" && !barWindow.popoutOut
-        onTriggered: {
-            if (!barWindow.popoutRoomAlwaysHeld)
-                barWindow.popoutRoomShrinking = barWindow._shrinkWindow(barWindow.idleHostThickness);
-            ConnectedModeState.setBarRoom(barWindow.popoutRoomKey, "");
-        }
+        onTriggered: ConnectedModeState.setBarRoom(barWindow.popoutRoomKey, "")
     }
     // The host reserves the expanded island's height, so sliding by it would move a compact island off-screen within a frame.
     readonly property real islandCompactThickness: Math.max(islandStripThickness + islandSatelliteShadowBuffer, (islandHost?.outerGap ?? 0) + (islandHost?.compactThickness ?? 0) + (islandHost?.shadowPadding ?? 0))
@@ -1046,7 +981,7 @@ Item {
 
     readonly property real surfaceExclusiveZone: {
         if (isIsland)
-            return (islandFree || (islandHost?.floating ?? SettingsData.islandSetting(barConfig, "islandFloating"))) ? 0 : SettingsData.islandReserveThickness(barConfig);
+            return (islandFree || (islandHost?.floating ?? SettingsData.islandSetting(barConfig, "islandFloating"))) ? 0 : SettingsData.islandReserveThickness(barConfig, islandNotchHeight);
         if (!(barConfig?.visible ?? true) || ((barConfig?.autoHide ?? false) && !barWindow.reserveExclusiveWhenAutoHidden))
             return -1;
         const zone = barWindow.effectiveBarThickness + effectiveSpacing + (usesFrameBarChrome ? 0 : (barConfig?.bottomGap ?? 0));
@@ -1054,7 +989,7 @@ Item {
         return floor > 0 && zone >= 0 ? Math.max(zone, floor) : zone;
     }
 
-    readonly property var screenNotch: !isVertical && !isIsland && barPos === SettingsData.Position.Top && (barConfig?.avoidNotch ?? true) ? NotchGeometry.cutout(DMSService.deviceCompatible, screen?.width ?? 0, screen?.height ?? 0, _dpr) : null
+    readonly property var screenNotch: !isVertical && !isIsland && barPos === SettingsData.Position.Top && (barConfig?.avoidNotch ?? true) ? DMSService.notchCutout(screen, _dpr) : null
     // A bar stacked below the first row already clears the notch.
     readonly property var topNotch: screenNotch && (layoutInstance?.rowOffset ?? 0) < screenNotch.height ? screenNotch : null
     // A fitted bar's center section is pinned to the start of its free length.

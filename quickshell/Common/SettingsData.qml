@@ -7,6 +7,7 @@ import QtQuick
 import "../DCommon/Common/Shape.js" as Shape
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import qs.Common
 import qs.Common.settings
 import qs.Services
@@ -25,7 +26,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 53
+    readonly property int settingsConfigVersion: 54
     property var _pendingRefreshModesMigration: null
 
     enum Position {
@@ -282,6 +283,9 @@ Singleton {
     property int mangoLayoutGapsOutOverride: Spec.SPEC.mangoLayoutGapsOutOverride.def
     property int mangoLayoutRadiusOverride: Spec.SPEC.mangoLayoutRadiusOverride.def
     property int mangoLayoutBorderSize: Spec.SPEC.mangoLayoutBorderSize.def
+    property int umbrielLayoutGapsOverride: Spec.SPEC.umbrielLayoutGapsOverride.def
+    property int umbrielLayoutRadiusOverride: Spec.SPEC.umbrielLayoutRadiusOverride.def
+    property int umbrielLayoutBorderSize: Spec.SPEC.umbrielLayoutBorderSize.def
     property int focusFollowsMouse: Spec.SPEC.focusFollowsMouse.def
     property bool niriFocusFollowsMouseOutputsOnly: Spec.SPEC.niriFocusFollowsMouseOutputsOnly.def
     property bool niriTabletMapToFocusedWindow: Spec.SPEC.niriTabletMapToFocusedWindow.def
@@ -778,6 +782,9 @@ Singleton {
             case "mango":
                 g = mangoLayoutGapsOverride;
                 break;
+            case "umbriel":
+                g = umbrielLayoutGapsOverride;
+                break;
             }
             if (g >= 0)
                 return g;
@@ -1120,25 +1127,53 @@ Singleton {
         return edge === "left" || edge === "right";
     }
 
-    // Popouts hold a snapshot of their bar's config, so this reads the live one.
-    function barCanConnectPopouts(bc) {
+    function barLayerEnv(bc) {
+        return bc?.island === true ? "DMS_DANKISLAND_LAYER" : "DMS_DANKBAR_LAYER";
+    }
+
+    function barLayer(bc) {
         const config = getBarConfig(bc?.id) ?? bc;
-        if (frameEnabled || !config || config.visible === false || config.enabled === false)
-            return false;
+        const island = config?.island === true;
+        const overlay = island ? islandSetting(config, "islandUseOverlayLayer") : config?.useOverlayLayer;
+        return LayerShell.fromEnv(barLayerEnv(config), overlay ? WlrLayer.Overlay : WlrLayer.Top);
+    }
+
+    // Empty when the bar can join its popouts, else what stops it.
+    // Popouts hold a snapshot of their bar's config, so this reads the live one.
+    function barPopoutsBlocker(bc) {
+        const config = getBarConfig(bc?.id) ?? bc;
+        if (frameEnabled)
+            return "frame";
+        if (!config || config.enabled === false)
+            return "disabled";
+        if (config.visible === false)
+            return "hidden";
+        // The bar paints the popout's background, so it can't sit below the app windows.
+        const layer = barLayer(config);
+        if (layer !== WlrLayer.Top && layer !== WlrLayer.Overlay)
+            return "layerEnv";
         if (!isIslandBarConfig(config))
-            return !config.useOverlayLayer && barTransparency(config) > 0;
-        return !isDotBarConfig(config) && !islandSetting(config, "islandUseOverlayLayer") && islandSetting(config, "islandSatellitesEnabled") && islandSetting(config, "islandSatelliteBackground") && islandSatelliteTransparency(config) > 0;
+            return barTransparency(config) > 0 ? "" : "opacity";
+        if (isDotBarConfig(config) || !islandSetting(config, "islandSatellitesEnabled"))
+            return "noSatellites";
+        if (!islandSetting(config, "islandSatelliteBackground"))
+            return "background";
+        return islandSatelliteTransparency(config) > 0 ? "" : "opacity";
+    }
+
+    function barCanConnectPopouts(bc) {
+        return barPopoutsBlocker(bc) === "";
     }
 
     function barConnectsPopouts(bc) {
         return !!(getBarConfig(bc?.id) ?? bc)?.connectedPopouts && barCanConnectPopouts(bc);
     }
 
-    function islandStripThickness(bc) {
-        return LayoutResolver.islandThickness(islandSettings(bc), islandDefaultsFor(bc));
+    function islandStripThickness(bc, notchHeight) {
+        return LayoutResolver.islandThickness(islandSettings(bc), islandDefaultsFor(bc), notchHeight);
     }
-    function islandReserveThickness(bc) {
-        return LayoutResolver.islandReserve(islandSettings(bc), islandDefaultsFor(bc));
+    function islandReserveThickness(bc, notchHeight) {
+        return LayoutResolver.islandReserve(islandSettings(bc), islandDefaultsFor(bc), notchHeight);
     }
     readonly property var _islandHomeGroupIds: ["workspaces", "media", "clock", "weather", "status", "volume", "brightness", "notifications", "privacy", "keyboardLayout", "tray"]
     readonly property var _islandHomeLayoutDefault: [
@@ -2725,6 +2760,7 @@ Singleton {
         `;
 
         Proc.runCommand("detectCursorThemes", ["sh", "-c", script], (output, exitCode) => {
+            const previousDefault = systemDefaultCursorTheme;
             const themes = ["System Default"];
             if (output && output.trim()) {
                 const lines = output.trim().split('\n');
@@ -2739,6 +2775,8 @@ Singleton {
                 }
             }
             availableCursorThemes = themes;
+            if (CompositorService.isUmbriel && cursorSettings?.theme === "System Default" && systemDefaultCursorTheme !== previousDefault)
+                updateCompositorCursor();
             done?.();
         });
     }
@@ -3434,6 +3472,11 @@ Singleton {
 
     function islandFreePlacement(bc) {
         return isDotBarConfig(bc) || (isIslandBarConfig(bc) && islandSetting(bc, "islandFloating") && islandSetting(bc, "islandPlacement") === "free");
+    }
+
+    // Only a docked island on the top edge can meet a camera notch.
+    function islandMeetsNotch(bc) {
+        return isIslandBarConfig(bc) && !islandFreePlacement(bc) && islandEdge(bc) === "top";
     }
 
     // A hosted island shares its config id with the bar, so last-used cannot tell them apart and would degenerate into always.

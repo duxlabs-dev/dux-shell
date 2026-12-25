@@ -137,14 +137,16 @@ Singleton {
     readonly property bool workspaceReorderSupported: isNiri
 
     readonly property bool isKnownCompositor: configKey !== ""
-    readonly property bool supportsWindowRules: isNiri || isHyprland || isMango
+    readonly property bool supportsWindowRules: isNiri || isHyprland || isMango || isUmbriel
     property bool niriWindowRulesIncluded: false
     readonly property string dmsFloatingRuleId: "dms-floating-windows"
     property bool dmsWindowFloatingActive: false
+    property bool dmsWindowFloatingRuleExists: false
+    property bool dmsWindowRulesIncluded: true
     readonly property string dmsOpaqueRuleId: "dms-window-opaque"
-    readonly property bool supportsLayoutConfig: isNiri || isHyprland || isMango
+    readonly property bool supportsLayoutConfig: isNiri || isHyprland || isMango || isUmbriel
     readonly property bool supportsAnimationsConfig: isNiri || isHyprland || isMango
-    readonly property bool supportsCursorConfig: isNiri || isHyprland || isMango
+    readonly property bool supportsCursorConfig: isNiri || isHyprland || isMango || isUmbriel
     readonly property bool supportsDisplayConfig: isNiri || isHyprland || isMango
     readonly property bool supportsBarAutoHideReveal: isNiri || isHyprland || isMango
     readonly property bool supportsWorkspaces: isNiri || isHyprland || isMango || isUmbriel
@@ -1636,10 +1638,12 @@ Singleton {
                 return;
             }
             let rules;
+            let included = true;
             try {
                 const parsed = JSON.parse(output.trim());
                 rules = parsed.rules || [];
                 niriWindowRulesIncluded = isNiri && !!parsed.dmsStatus?.included;
+                included = parsed.dmsStatus?.included !== false;
             } catch (e) {
                 log.warn("failed to parse window rules", e);
                 return;
@@ -1651,7 +1655,7 @@ Singleton {
                         if (isNiri)
                             NiriService.ensureOverviewRule();
                     });
-            });
+            }, included);
         });
     }
 
@@ -1659,9 +1663,12 @@ Singleton {
         return (rule.matchCriteria?.appId || "").includes("duxlabs");
     }
 
-    function syncDmsWindowFloatingRule(rules, onDone) {
+    function syncDmsWindowFloatingRule(rules, onDone, included) {
+        if (included !== undefined)
+            dmsWindowRulesIncluded = included;
         const rule = rules.find(rule => rule.id === dmsFloatingRuleId && rule.enabled !== false && rule.actions?.openFloating === true);
-        dmsWindowFloatingActive = rule !== undefined;
+        dmsWindowFloatingRuleExists = rule !== undefined;
+        dmsWindowFloatingActive = isUmbriel ? (dmsWindowRulesIncluded && dmsWindowFloatingRuleExists) : dmsWindowFloatingRuleExists;
         if (!rule || dmsRuleMatchesCurrentAppId(rule)) {
             onDone?.();
             return;
@@ -1705,7 +1712,8 @@ Singleton {
                 "openFloating": true
             }
         } : null, () => {
-            dmsWindowFloatingActive = enabled;
+            dmsWindowFloatingRuleExists = enabled;
+            dmsWindowFloatingActive = isUmbriel ? (enabled && dmsWindowRulesIncluded) : enabled;
             onDone?.();
         });
     }
@@ -2337,6 +2345,8 @@ Singleton {
                 HyprlandService.generateLayoutConfig(frame);
             if (!frame && root.isMango && typeof MangoService !== "undefined")
                 MangoService.generateLayoutConfig();
+            if (!frame && root.isUmbriel && typeof UmbrielService !== "undefined")
+                UmbrielService.generateLayoutConfig();
         }
 
         function onBlurStrengthRefreshNeeded() {
@@ -2365,6 +2375,8 @@ Singleton {
                 MangoService.generateCursorConfig();
                 return;
             }
+            if (root.isUmbriel && typeof UmbrielService !== "undefined")
+                UmbrielService.generateCursorConfig();
         }
 
         function onCompositorAnimationsRefreshNeeded() {

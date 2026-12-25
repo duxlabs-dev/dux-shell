@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import qs.Common
 import qs.Widgets
 import qs.Services
+import "../Common/WallpaperPosition.js" as WallpaperPosition
 
 Variants {
     readonly property var log: Log.scoped("BlurredWallpaperBackground")
@@ -64,6 +65,35 @@ Variants {
             property string _frozenSource: ""
             property bool loadFailed: false
             property int _freezeWaitFrames: 0
+            property bool _initialized: false
+
+            readonly property var wallpaperPos: {
+                SessionData.wallpaperPositions;
+                SessionData.perMonitorWallpaper;
+                return SessionData.getWallpaperPosition(modelData.name, root.source);
+            }
+            readonly property real wallpaperPosX: wallpaperPos.x
+            readonly property real wallpaperPosY: wallpaperPos.y
+            readonly property real wallpaperPosScale: wallpaperPos.scale
+
+            Timer {
+                id: positionRegenTimer
+                interval: Timing.debounceSlow
+                repeat: false
+                onTriggered: root.regenerate()
+            }
+
+            function handlePositionChanged() {
+                if (!_initialized || !displaySource)
+                    return;
+                if (!WallpaperPosition.supportsPosition(SessionData.getMonitorWallpaperFillMode(modelData.name)))
+                    return;
+                positionRegenTimer.restart();
+            }
+
+            onWallpaperPosXChanged: handlePositionChanged()
+            onWallpaperPosYChanged: handlePositionChanged()
+            onWallpaperPosScaleChanged: handlePositionChanged()
 
             readonly property var backingWindow: Window.window
             readonly property bool showsBackdrop: !source || isColorSource || loadFailed
@@ -73,6 +103,7 @@ Variants {
             readonly property int textureHeight: Math.min(modelData.height, maxTextureSize)
 
             Component.onCompleted: {
+                _initialized = true;
                 if (!displaySource) {
                     contentReady = true;
                     return;
@@ -124,6 +155,8 @@ Variants {
             }
 
             function completeFreeze() {
+                if (positionRegenTimer.running)
+                    return;
                 const live = liveLoader.item;
                 if (!live || !live.stable)
                     return;

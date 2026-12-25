@@ -26,6 +26,7 @@ Item {
     property bool searchActive: searchField.text.length > 0
     property bool searchFocused: false
     property int searchSelectedIndex: 0
+    property bool searchStepped: false
     property string keyboardHighlightId: ""
     readonly property var categoryStructure: SettingsTabs.structure
     readonly property var navGroups: {
@@ -201,6 +202,7 @@ Item {
     function navigateSearchResults(delta) {
         if (SettingsSearchService.results.length === 0)
             return;
+        searchStepped = true;
         searchSelectedIndex = Math.max(0, Math.min(searchSelectedIndex + delta, SettingsSearchService.results.length - 1));
         Qt.callLater(ensureSearchResultVisible);
     }
@@ -263,6 +265,7 @@ Item {
         onTextChanged: {
             SettingsSearchService.search(text);
             root.searchSelectedIndex = 0;
+            root.searchStepped = false;
             sidebarFlickable.contentY = 0;
             Qt.callLater(root.ensureSearchResultVisible);
         }
@@ -415,7 +418,8 @@ Item {
                             title: modelData.label
                             hint: modelData.category
                             accent: SettingsTabs.accentFor(modelData.page || SettingsTabs.pageForTabIndex(modelData.tabIndex))
-                            active: root.searchSelectedIndex === index
+                            highlighted: root.searchSelectedIndex === index
+                            highlightRing: root.searchStepped
                             onClicked: keyboard => {
                                 root.searchSelectedIndex = index;
                                 root.selectSearchResult(modelData, keyboard);
@@ -506,6 +510,7 @@ Item {
                                     accent: SettingsTabs.accentFor(modelData.id)
                                     active: root.activeCategoryId === modelData.id && !SettingsTabs.isPluginPage(root.currentPage)
                                     highlighted: isHighlighted
+                                    highlightRing: true
                                     onClicked: {
                                         root.keyboardHighlightId = "";
                                         root.pageRequested(modelData.id);

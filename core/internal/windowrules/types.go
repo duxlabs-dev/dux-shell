@@ -133,6 +133,9 @@ type WindowRule struct {
 	Excludes      []MatchCriteria `json:"excludes,omitempty"`
 	Actions       Actions         `json:"actions"`
 	Source        string          `json:"source,omitempty"`
+	// RawFields carries provider-specific fields that are not modeled by the
+	// editor so copying an external rule into a DMS file does not drop them.
+	RawFields map[string]any `json:"rawFields,omitempty"`
 }
 
 type DMSRulesStatus struct {

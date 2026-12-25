@@ -57,10 +57,11 @@ type Capabilities struct {
 }
 
 type ServerInfo struct {
-	APIVersion   int      `json:"apiVersion"`
-	CLIVersion   string   `json:"cliVersion,omitempty"`
-	Capabilities []string `json:"capabilities"`
-	Compatible   []string `json:"compatible,omitempty"`
+	APIVersion   int                    `json:"apiVersion"`
+	CLIVersion   string                 `json:"cliVersion,omitempty"`
+	Capabilities []string               `json:"capabilities"`
+	Compatible   []string               `json:"compatible,omitempty"`
+	Cutouts      map[string]PanelCutout `json:"cutouts,omitempty"`
 }
 
 type ServiceEvent struct {
@@ -707,6 +708,7 @@ func getServerInfo() ServerInfo {
 		CLIVersion:   CLIVersion,
 		Capabilities: getCapabilities().Capabilities,
 		Compatible:   deviceCompatible(),
+		Cutouts:      panelCutouts(),
 	}
 }
 
@@ -1286,6 +1288,7 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" loginctl.setLockBeforeSuspend - Set lock before suspend (params: enabled)")
 		log.Info(" loginctl.setSleepInhibitorEnabled - Enable/disable sleep inhibitor (params: enabled)")
 		log.Info(" loginctl.lockerReady        - Signal locker UI is ready (releases sleep inhibitor)")
+		log.Info(" loginctl.lockRefused        - Signal the compositor refused the lock (clears locked)")
 		log.Info(" loginctl.terminate          - Terminate session")
 		log.Info(" loginctl.subscribe          - Subscribe to session state changes (streaming)")
 		log.Info("Freedesktop:")

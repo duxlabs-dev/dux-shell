@@ -21,9 +21,7 @@ import (
 	"github.com/godbus/dbus/v5"
 )
 
-const nmVPNStateFailed = 6
-
-// vpnFailureMessage maps NMVpnConnectionStateReason to a user-facing message.
+// vpnFailureMessage maps NMActiveConnectionStateReason to a user-facing message.
 // unasked are login fields DMS left to NetworkManager because their flags say it stores them.
 func vpnFailureMessage(reason uint32, unasked []string) string {
 	switch reason {
@@ -449,7 +447,7 @@ func (b *NetworkManagerBackend) ConnectVPN(uuidOrName string, singleActive bool)
 				return err
 			case strings.Contains(errMsg, "not installed"):
 				return fmt.Errorf("gp-saml-gui is not installed (required for GlobalProtect SAML/SSO VPN)")
-			case strings.Contains(errMsg, "timed out") || strings.Contains(errMsg, "cancelled"):
+			case errors.Is(err, context.DeadlineExceeded):
 				return fmt.Errorf("GlobalProtect SAML authentication timed out — please try again")
 			case strings.Contains(errMsg, "no cookie"):
 				return fmt.Errorf("GlobalProtect SAML login did not complete — browser was closed before authentication finished")
@@ -505,6 +503,9 @@ func (b *NetworkManagerBackend) ConnectVPN(uuidOrName string, singleActive bool)
 	b.stateMutex.Lock()
 	b.state.IsConnectingVPN = true
 	b.state.ConnectingVPNUUID = targetUUID
+	b.connectingVPNPath = ""
+	b.connectingVPNAttempt++
+	attempt := b.connectingVPNAttempt
 	b.stateMutex.Unlock()
 
 	if b.onStateChange != nil {
@@ -512,11 +513,13 @@ func (b *NetworkManagerBackend) ConnectVPN(uuidOrName string, singleActive bool)
 	}
 
 	nm := b.nmConn.(gonetworkmanager.NetworkManager)
-	_, err = nm.ActivateConnection(targetConn, nil, nil)
+	activeConn, err := nm.ActivateConnection(targetConn, nil, nil)
 	if err != nil {
 		b.stateMutex.Lock()
-		b.state.IsConnectingVPN = false
-		b.state.ConnectingVPNUUID = ""
+		if b.connectingVPNAttempt == attempt {
+			b.state.IsConnectingVPN = false
+			b.state.ConnectingVPNUUID = ""
+		}
 		b.stateMutex.Unlock()
 
 		if b.onStateChange != nil {
@@ -526,7 +529,50 @@ func (b *NetworkManagerBackend) ConnectVPN(uuidOrName string, singleActive bool)
 		return fmt.Errorf("failed to activate VPN: %w", err)
 	}
 
+	b.stateMutex.Lock()
+	current := b.connectingVPNAttempt == attempt
+	if current {
+		b.connectingVPNPath = activeConn.GetPath()
+	}
+	b.stateMutex.Unlock()
+
+	// The activation may have failed and gone already, with no further signal to come.
+	if current {
+		b.updateVPNConnectionState()
+		if b.onStateChange != nil {
+			b.onStateChange()
+		}
+	}
+
 	return nil
+}
+
+// endConnectingVPN ends the connecting state with its result, unless the attempt
+// was cancelled or replaced while its caller was asking NM.
+func (b *NetworkManagerBackend) endConnectingVPN(attempt uint64, failed bool) bool {
+	b.stateMutex.Lock()
+	defer b.stateMutex.Unlock()
+	uuid := b.state.ConnectingVPNUUID
+	if uuid == "" || b.connectingVPNAttempt != attempt {
+		return false
+	}
+	b.state.IsConnectingVPN = false
+	b.state.ConnectingVPNUUID = ""
+
+	if failed {
+		b.state.LastError = "VPN connection failed"
+		if b.state.VPNError == "" {
+			b.state.VPNError = "VPN connection failed"
+		}
+		b.state.VPNErrorUuid = uuid
+		return true
+	}
+	b.state.LastError = ""
+	if b.state.VPNErrorUuid == uuid {
+		b.state.VPNError = ""
+		b.state.VPNErrorUuid = ""
+	}
+	return true
 }
 
 func detectVPNAuthAction(serviceType string, data map[string]string) string {
@@ -1179,6 +1225,8 @@ func (b *NetworkManagerBackend) updateVPNConnectionState() {
 	b.stateMutex.RLock()
 	isConnectingVPN := b.state.IsConnectingVPN
 	connectingVPNUUID := b.state.ConnectingVPNUUID
+	activated := b.connectingVPNPath != ""
+	attempt := b.connectingVPNAttempt
 	b.stateMutex.RUnlock()
 
 	if !isConnectingVPN || connectingVPNUUID == "" {
@@ -1216,13 +1264,9 @@ func (b *NetworkManagerBackend) updateVPNConnectionState() {
 			switch state {
 			case 2:
 				log.Infof("[updateVPNConnectionState] VPN connection successful: %s", connUUID)
-				b.stateMutex.Lock()
-				b.state.IsConnectingVPN = false
-				b.state.ConnectingVPNUUID = ""
-				b.state.LastError = ""
-				b.state.VPNError = ""
-				b.state.VPNErrorUuid = ""
-				b.stateMutex.Unlock()
+				if !b.endConnectingVPN(attempt, false) {
+					return
+				}
 
 				// Clear cached one-shot authentication values on success.
 				b.cachedPKCS11Mu.Lock()
@@ -1243,15 +1287,9 @@ func (b *NetworkManagerBackend) updateVPNConnectionState() {
 				return
 			case 4:
 				log.Warnf("[updateVPNConnectionState] VPN connection failed/deactivated: %s (state=%d, flags=%d)", connUUID, state, stateReason)
-				b.stateMutex.Lock()
-				b.state.IsConnectingVPN = false
-				b.state.ConnectingVPNUUID = ""
-				b.state.LastError = "VPN connection failed"
-				if b.state.VPNError == "" {
-					b.state.VPNError = "VPN connection failed"
+				if !b.endConnectingVPN(attempt, true) {
+					return
 				}
-				b.state.VPNErrorUuid = connectingVPNUUID
-				b.stateMutex.Unlock()
 
 				// Clear cached one-shot authentication values on failure.
 				b.cachedPKCS11Mu.Lock()
@@ -1268,17 +1306,12 @@ func (b *NetworkManagerBackend) updateVPNConnectionState() {
 		}
 	}
 
-	if !foundConnection {
+	// Until ActivateConnection returns, NM may not have added the activation yet.
+	if !foundConnection && activated {
 		log.Warnf("[updateVPNConnectionState] VPN connection no longer exists: %s", connectingVPNUUID)
-		b.stateMutex.Lock()
-		b.state.IsConnectingVPN = false
-		b.state.ConnectingVPNUUID = ""
-		b.state.LastError = "VPN connection failed"
-		if b.state.VPNError == "" {
-			b.state.VPNError = "VPN connection failed"
+		if !b.endConnectingVPN(attempt, true) {
+			return
 		}
-		b.state.VPNErrorUuid = connectingVPNUUID
-		b.stateMutex.Unlock()
 
 		// Clear cached one-shot authentication values.
 		b.cachedPKCS11Mu.Lock()

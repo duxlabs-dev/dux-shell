@@ -320,15 +320,18 @@ func (b *NetworkManagerBackend) handleDBusSignal(sig *dbus.Signal) {
 	}
 
 	if sig.Name == dbusNMVPNConnInterface+".VpnStateChanged" {
-		if len(sig.Body) >= 2 {
-			state, _ := sig.Body[0].(uint32)
-			reason, _ := sig.Body[1].(uint32)
-			b.handleVPNStateChange(state, reason)
-		}
+		b.handleActiveConnectionStateChange()
 		return
 	}
 
 	if sig.Name == dbusNMActiveConnInterface+".StateChanged" {
+		if len(sig.Body) >= 2 {
+			state, _ := sig.Body[0].(uint32)
+			reason, _ := sig.Body[1].(uint32)
+			if gonetworkmanager.NmActiveConnectionState(state) == gonetworkmanager.NmActiveConnectionStateDeactivated {
+				b.setConnectingVPNError(sig.Path, reason)
+			}
+		}
 		b.handleActiveConnectionStateChange()
 		return
 	}
@@ -471,17 +474,16 @@ func (b *NetworkManagerBackend) handleActiveConnectionStateChange() {
 	}
 }
 
-func (b *NetworkManagerBackend) handleVPNStateChange(state, reason uint32) {
-	if state == nmVPNStateFailed {
-		b.stateMutex.Lock()
-		if uuid := b.state.ConnectingVPNUUID; uuid != "" {
-			b.state.VPNError = vpnFailureMessage(reason, b.vpnUnaskedFields)
-			b.state.VPNErrorUuid = uuid
-		}
-		b.stateMutex.Unlock()
+// setConnectingVPNError keeps NM's reason if path is the connecting VPN's activation.
+// VpnStateChanged carries it too, but arrives after the attempt has ended.
+func (b *NetworkManagerBackend) setConnectingVPNError(path dbus.ObjectPath, reason uint32) {
+	b.stateMutex.Lock()
+	defer b.stateMutex.Unlock()
+	if b.state.ConnectingVPNUUID == "" || path != b.connectingVPNPath {
+		return
 	}
-
-	b.handleActiveConnectionStateChange()
+	b.state.VPNError = vpnFailureMessage(reason, b.vpnUnaskedFields)
+	b.state.VPNErrorUuid = b.state.ConnectingVPNUUID
 }
 
 func (b *NetworkManagerBackend) handleDeviceChange(devicePath dbus.ObjectPath, changes map[string]dbus.Variant) {

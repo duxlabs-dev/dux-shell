@@ -311,6 +311,9 @@
   "%1 years": {
     "%1 years": "%1 tahun"
   },
+  "%1 · %2": {
+    "%1 · %2": ""
+  },
   "%1, line %2": {
     "%1, line %2": "%1, baris %2"
   },
@@ -334,6 +337,9 @@
   },
   "%1m ago": {
     "%1m ago": "%1m yang lalu"
+  },
+  "%1× guideline": {
+    "%1× guideline": ""
   },
   "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.": {
     "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.": "'Alternatif' nanti kuncinya bisa terbuka sendiri. 'Faktor kedua' nanti memerlukan kata sandi atau sidik jari terlebih dulu, kemudian kuncinya."
@@ -433,6 +439,9 @@
   },
   "AC power": {
     "AC power": "Listrik AC"
+  },
+  "AQI": {
+    "AQI": ""
   },
   "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": {
     "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": "AUR helper bisa interaktif — lihat petunjuk yang ada di window terminal. Popout ini akan kembali ke keadaan diam setelah proses upgrade selesai."
@@ -555,7 +564,7 @@
     "Add": "Tambah"
   },
   "Add \"%1\" to the %2 group?": {
-    "Add \"%1\" to the %2 group?": "Tambahkan %1 ke grup %2?"
+    "Add \"%1\" to the %2 group?": "Tambahkan \"%1\" ke grup %2?"
   },
   "Add \"%1\" to the %2 group? They must log out and back in, then run %3 to publish their login-screen theme.": {
     "Add \"%1\" to the %2 group? They must log out and back in, then run %3 to publish their login-screen theme.": "Tambahkan \"%1\" ke grup %2? Akunnya harus dikeluarkan dulu dan masuk lagi, kemudian jalankan %3 untuk mempublikasikan tema layar login-nya."
@@ -706,6 +715,9 @@
   },
   "Afternoon": {
     "Afternoon": "Sore"
+  },
+  "Air Quality": {
+    "Air Quality": ""
   },
   "Airplane mode": {
     "Airplane mode": "Mode pesawat"
@@ -1391,6 +1403,9 @@
   "Behavior": {
     "Behavior": "Perilaku"
   },
+  "Below": {
+    "Below": ""
+  },
   "Bento style only": {
     "Bento style only": "Hanya style Bento saja"
   },
@@ -1641,7 +1656,7 @@
     "CPU time": "Waktu CPU"
   },
   "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": {
-    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": ""
+    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": "CPU, memori, dan lainnya di dalam satu widget bar dan card dashboard. Bisa dipakai menjeda proses atau pengganti prioritas prosesnya."
   },
   "CPU, memory, network, and disk monitoring": {
     "CPU, memory, network, and disk monitoring": "Pemantauan CPU, memori, jaringan, dan disk"
@@ -1678,6 +1693,9 @@
   },
   "Camera": {
     "Camera": "Kamera"
+  },
+  "Camera notch": {
+    "Camera notch": ""
   },
   "Cancel all jobs for \"%1\"?": {
     "Cancel all jobs for \"%1\"?": "Batalkan semua tugas printing untuk \"%1\"?"
@@ -1885,6 +1903,12 @@
   },
   "Check status": {
     "Check status": "Status pemeriksaan"
+  },
+  "Check that Umbriel accepts the generated config": {
+    "Check that Umbriel accepts the generated config": ""
+  },
+  "Check your compositor config and try again.": {
+    "Check your compositor config and try again.": ""
   },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "Periksa perintah kustom Anda di Pengaturan → Dock → Sampah."
@@ -2154,7 +2178,7 @@
     "Color space": "Color space"
   },
   "Color theme from DMS registry": {
-    "Color theme from DMS registry": "Warna tema dari registry DMS"
+    "Color theme from DMS registry": "Warna tema dari DMS registry"
   },
   "Colorful": {
     "Colorful": "Warna-warni"
@@ -2474,6 +2498,12 @@
   "Could not read the firewall rules: %1": {
     "Could not read the firewall rules: %1": "Tidak bisa membaca aturan firewall: %1"
   },
+  "Could not update %1": {
+    "Could not update %1": ""
+  },
+  "Could not update the generated %1 config": {
+    "Could not update the generated %1 config": ""
+  },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": "Tidak bisa memuat kata sandi hotspot"
   },
@@ -2664,7 +2694,7 @@
     "DMS and system updates": "DMS dan pembaruan sistem"
   },
   "DMS can keep this config's colors in sync with your wallpaper.": {
-    "DMS can keep this config's colors in sync with your wallpaper.": ""
+    "DMS can keep this config's colors in sync with your wallpaper.": "DMS bisa menyinkronkan konfigurasi warna ini dengan wallpaper-mu."
   },
   "DMS chooser": {
     "DMS chooser": "DMS chooser"
@@ -3014,6 +3044,9 @@
   "Disabled (%1)": {
     "Disabled (%1)": "Dimatikan (%1)"
   },
+  "Disabled by %1": {
+    "Disabled by %1": ""
+  },
   "Disabled by Auto": {
     "Disabled by Auto": "Dimatikan saat memilih Otomatis"
   },
@@ -3338,6 +3371,9 @@
   "E": {
     "E": "T"
   },
+  "EAQI": {
+    "EAQI": ""
+  },
   "Edge": {
     "Edge": "Pinggiran"
   },
@@ -3545,6 +3581,12 @@
   "Ethernet": {
     "Ethernet": "Ethernet"
   },
+  "European (EAQI)": {
+    "European (EAQI)": ""
+  },
+  "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.": {
+    "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.": ""
+  },
   "Evenly space tabs": {
     "Evenly space tabs": "Atur jarak tab dengan merata"
   },
@@ -3647,11 +3689,14 @@
   "Extreme": {
     "Extreme": "Ekstrem"
   },
+  "Extremely poor": {
+    "Extremely poor": ""
+  },
   "Fade": {
     "Fade": "Pudar"
   },
   "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": {
-    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": ""
+    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": "Layar kunci bisa fade in dan fade out. Tampilkan wallpaper yang di-blur pada monitor yang tidak aktif."
   },
   "Fade to display off": {
     "Fade to display off": "Redupkan sebelum layar mati"
@@ -3964,6 +4009,9 @@
   },
   "Faint edge on cards, pills and widgets": {
     "Faint edge on cards, pills and widgets": "Pinggiran yang samar di card, pil, dan widget"
+  },
+  "Fair": {
+    "Fair": ""
   },
   "Family": {
     "Family": "Famili huruf"
@@ -4416,7 +4464,7 @@
     "Gamma control": "Kontrol gama"
   },
   "Gamma control not available. Requires DMS API v6+.": {
-    "Gamma control not available. Requires DMS API v6+.": "Kontrol gamma tidak tersedia. Memerlukan API DMS v6+."
+    "Gamma control not available. Requires DMS API v6+.": "Kontrol gamma tidak tersedia. Memerlukan DMS API v6+."
   },
   "Gap": {
     "Gap": "Celah"
@@ -4491,13 +4539,16 @@
     "Glow falloff": "Peredupan kilauan"
   },
   "Go to Line": {
-    "Go to Line": ""
+    "Go to Line": "Lihat Baris"
   },
   "Go to line %1": {
     "Go to line %1": "Langsung ke baris %1"
   },
   "Golden Hour": {
     "Golden Hour": "Waktu Keemasan"
+  },
+  "Good": {
+    "Good": ""
   },
   "Goth corners": {
     "Goth corners": "Tepian goth"
@@ -4569,7 +4620,7 @@
     "Group apps": "Kelompokkan aplikasi"
   },
   "Group apps in folders. Browse the icons view and see thumbnails for media files.": {
-    "Group apps in folders. Browse the icons view and see thumbnails for media files.": ""
+    "Group apps in folders. Browse the icons view and see thumbnails for media files.": "Kelompokkan aplikasi ke dalam folder. Bisa ditelusur dengan tampilan ikon dan bisa melihat thumbnail file media."
   },
   "Group by app": {
     "Group by app": "Kelompokkan dari aplikasi"
@@ -4603,6 +4654,9 @@
   },
   "Hardware": {
     "Hardware": "Hardware"
+  },
+  "Hazardous": {
+    "Hazardous": ""
   },
   "Haze": {
     "Haze": "Kabut"
@@ -4648,9 +4702,6 @@
   },
   "Hibernate failed": {
     "Hibernate failed": "Hibernate gagal"
-  },
-  "Hidden": {
-    "Hidden": "Tersembunyi"
   },
   "Hidden (%1)": {
     "Hidden (%1)": "Tersembunyi (%1)"
@@ -5070,6 +5121,9 @@
   "Index numbers": {
     "Index numbers": "Nomor urut"
   },
+  "Index scale": {
+    "Index scale": ""
+  },
   "Indicator style": {
     "Indicator style": "Style indikator"
   },
@@ -5111,9 +5165,6 @@
   },
   "Injected palettes": {
     "Injected palettes": "Palet yang disisipkan"
-  },
-  "Inline": {
-    "Inline": "Sebaris"
   },
   "Inner authentication": {
     "Inner authentication": "Autentikasi inner"
@@ -5167,7 +5218,7 @@
     "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": "Instal dan lihat tema kursor, lihat font saat Anda mau memilih, dan berikan tema untuk aplikasi KDE yang dijalankan di luar Plasma."
   },
   "Install color themes from the DMS theme registry": {
-    "Install color themes from the DMS theme registry": "Instal warna tema dari theme registry DMS"
+    "Install color themes from the DMS theme registry": "Instal warna tema dari DMS theme registry"
   },
   "Install cursor theme": {
     "Install cursor theme": "Instal tema kursor"
@@ -5308,7 +5359,7 @@
     "It runs in a terminal; restart it from there.": "Programnya jalan di terminal; restart-lah dari sini."
   },
   "Italic": {
-    "Italic": "Huruf miring"
+    "Italic": "Miring"
   },
   "JSON output path": {
     "JSON output path": "Path output JSON"
@@ -5525,9 +5576,6 @@
   },
   "Layers, fullscreen, exclusive zone": {
     "Layers, fullscreen, exclusive zone": "Layer, layar penuh, zona eksklusif"
-  },
-  "Layout": {
-    "Layout": "Tata Letak"
   },
   "Layout overrides": {
     "Layout overrides": "Penggantian layout"
@@ -5976,6 +6024,9 @@
   "Match folder colors to theme": {
     "Match folder colors to theme": "Samakan warna folder dengan tema"
   },
+  "Match notch color": {
+    "Match notch color": ""
+  },
   "Match type": {
     "Match type": "Jenis pencocokan"
   },
@@ -6074,6 +6125,9 @@
   },
   "Maximum title width": {
     "Maximum title width": "Lebar judul maksimal"
+  },
+  "Mean PM2.5 of the past 24 hours in µg/m³": {
+    "Mean PM2.5 of the past 24 hours in µg/m³": ""
   },
   "Media / Launcher": {
     "Media / Launcher": "Media / Launcher"
@@ -6370,7 +6424,7 @@
     "Multimedia": "Multimedia"
   },
   "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": {
-    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": ""
+    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": "Bisa banyak halaman, editornya lebih dibaguskan lagi, Mode Pesawat, dan kisi pilihan screenshot."
   },
   "Multiplexers": {
     "Multiplexers": "Multiplexer"
@@ -6568,7 +6622,7 @@
     "No History": "Jangan Ada Histori"
   },
   "No Media": {
-    "No Media": "Media Tidak Ada"
+    "No Media": "Tidak Ada Media"
   },
   "No Rounding": {
     "No Rounding": "Tidak Nge-bulat"
@@ -7105,7 +7159,7 @@
     "On": "Nyala"
   },
   "On Surface": {
-    "On Surface": ""
+    "On Surface": "Di Permukaan"
   },
   "On activation": {
     "On activation": "Saat aktivasi"
@@ -7404,6 +7458,9 @@
   "Override border size": {
     "Override border size": "Gantikan ukuran border"
   },
+  "Override frame radius": {
+    "Override frame radius": ""
+  },
   "Override global window opacity": {
     "Override global window opacity": "Gantikan opasitas window global"
   },
@@ -7443,6 +7500,9 @@
   "PIN": {
     "PIN": "PIN"
   },
+  "PM2.5 %1 µg/m³": {
+    "PM2.5 %1 µg/m³": ""
+  },
   "Package name (e.g., docker)": {
     "Package name (e.g., docker)": "Nama paket (misalnya docker)"
   },
@@ -7466,6 +7526,9 @@
   },
   "Paged grid": {
     "Paged grid": "Kisi berhalaman"
+  },
+  "Paints the compact island black so it blends with the camera notch": {
+    "Paints the compact island black so it blends with the camera notch": ""
   },
   "Pair": {
     "Pair": "Hubungkan"
@@ -7814,6 +7877,9 @@
   },
   "Polkit integration is disabled. User management requires Polkit to elevate privileges.": {
     "Polkit integration is disabled. User management requires Polkit to elevate privileges.": "Integrasi Polkit-nya mati. Pengelolaan user memerlukan Polkit untuk menaikkan hak aksesnya."
+  },
+  "Poor": {
+    "Poor": ""
   },
   "Popout": {
     "Popout": "Popout"
@@ -9056,9 +9122,6 @@
   },
   "Search sessions...": {
     "Search sessions...": "Cari sesi..."
-  },
-  "Search settings": {
-    "Search settings": "Cari pengaturan"
   },
   "Search shortcuts...": {
     "Search shortcuts...": "Cari pintasan..."
@@ -10425,6 +10488,9 @@
   "The highlighted marker shows the UV category: low, moderate, high, very high, or extreme.": {
     "The highlighted marker shows the UV category: low, moderate, high, very high, or extreme.": "Penanda yang disorot menunjukkan kategori UV: rendah, menengah, tinggi, tinggi banget, atau ekstrem."
   },
+  "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.": {
+    "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.": ""
+  },
   "The job queue of this printer is empty": {
     "The job queue of this printer is empty": "Antrean tugas printer ini kosong"
   },
@@ -10896,6 +10962,12 @@
   "URL": {
     "URL": "URL"
   },
+  "US (AQI)": {
+    "US (AQI)": ""
+  },
+  "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.": {
+    "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.": ""
+  },
   "UV Index": {
     "UV Index": "Indeks UV"
   },
@@ -10916,6 +10988,12 @@
   },
   "Ungrouped": {
     "Ungrouped": "Tidak Berkelompok"
+  },
+  "Unhealthy": {
+    "Unhealthy": ""
+  },
+  "Unhealthy for sensitive groups": {
+    "Unhealthy for sensitive groups": ""
   },
   "Uninstall": {
     "Uninstall": "Copot"
@@ -11146,7 +11224,7 @@
     "Use fully rounded ends for the collapsed island": "Buat ujungnya membulat banget untuk island yang mengecil"
   },
   "Use inline expansion": {
-    "Use inline expansion": "Gunakan pelebaran sebaris"
+    "Use inline expansion": "Gunakan pelebaran yang menyatu"
   },
   "Use keys 1-3 or arrows, Enter/Space to select": {
     "Use keys 1-3 or arrows, Enter/Space to select": "Gunakan tombol 1-3 atau panah, Enter/Space untuk memilih"
@@ -11155,7 +11233,7 @@
     "Use only for resources on its network": "Gunakan hanya untuk sumber daya di jaringannya"
   },
   "Use overlay layer": {
-    "Use overlay layer": "Gunakan layer overlay"
+    "Use overlay layer": "Gunakan lapisan overlay"
   },
   "Use standard OSDs": {
     "Use standard OSDs": "Gunakan OSD standar"
@@ -11310,6 +11388,12 @@
   "Very High": {
     "Very High": "Sangat Tinggi"
   },
+  "Very poor": {
+    "Very poor": ""
+  },
+  "Very unhealthy": {
+    "Very unhealthy": ""
+  },
   "Vibrant": {
     "Vibrant": "Cerah"
   },
@@ -11393,6 +11477,12 @@
   },
   "W": {
     "W": "B"
+  },
+  "WHO": {
+    "WHO": ""
+  },
+  "WHO guideline": {
+    "WHO guideline": ""
   },
   "Waiting": {
     "Waiting": "Menunggu"
@@ -11628,6 +11718,9 @@
   "With windows on 1 and 4, also shows 2 and 3": {
     "With windows on 1 and 4, also shows 2 and 3": "Misalnya window ada di 1 dan 4, workspace 2 dan 3 akan muncul"
   },
+  "Within guideline": {
+    "Within guideline": ""
+  },
   "Wobble damping": {
     "Wobble damping": "Redaman goyangan"
   },
@@ -11684,6 +11777,9 @@
   },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": "Jumlah workspace yang ditentukan akan selalu tampil dan bisa dibuka"
+  },
+  "Wrap around": {
+    "Wrap around": ""
   },
   "Wrap the app command. %command% is replaced with the actual executable": {
     "Wrap the app command. %command% is replaced with the actual executable": "Bungkus perintah aplikasi. %command% bisa diganti dengan file executable yang sesungguhnya"
@@ -11751,6 +11847,12 @@
   "Your compositor does not support ext-background blur": {
     "Your compositor does not support ext-background blur": "Kompositormu tidak mendukung background blur eksternal"
   },
+  "Your config.toml overrides DMS cursor settings: %1": {
+    "Your config.toml overrides DMS cursor settings: %1": ""
+  },
+  "Your config.toml overrides DMS layout settings: %1": {
+    "Your config.toml overrides DMS layout settings: %1": ""
+  },
   "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": {
     "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": "Slot greeter dan bekas hubungan menuju home Anda sudah dihapus. Akses administrator mungkin diperlukan. Kalau disiapkan nanti bakal terhubung lagi."
   },
@@ -11789,6 +11891,9 @@
   },
   "adverb, wallpaper changes every day at a set time": {
     "Daily": "Harian"
+  },
+  "air quality category": {
+    "Moderate": ""
   },
   "and %1 more": {
     "and %1 more": "dan %1 lainnya"

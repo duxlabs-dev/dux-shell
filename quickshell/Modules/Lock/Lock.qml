@@ -32,6 +32,7 @@ Scope {
                 abandonCapture();
             return;
         }
+        clearLockedHint();
         dropEntrance();
         if (!releasing)
             return;
@@ -45,6 +46,8 @@ Scope {
     readonly property int maxLockRetries: 3
     property int lockRetryAttempts: 0
     property bool lockRetryPending: false
+    property bool lockConfirmed: false
+    property bool lockedHintSet: false
     property bool lockPowerOffArmed: false
     property bool customLockerSpawned: false
     readonly property bool powerOffOnLock: SettingsData.lockScreenPowerOffMonitorsOnLock || IdleService.lockPowerOffRequested
@@ -203,6 +206,13 @@ Scope {
             followLoginctlLock();
     }
 
+    function clearLockedHint() {
+        if (!lockedHintSet)
+            return;
+        lockedHintSet = false;
+        notifyLockedHint(false);
+    }
+
     function notifyLockedHint(locked: bool) {
         if (!SettingsData.loginctlLockIntegration || !DMSService.isConnected)
             return;
@@ -216,6 +226,12 @@ Scope {
             DMSService.lockSession(() => {});
         else
             DMSService.unlockSession(() => {});
+    }
+
+    function notifyLockRefused() {
+        if (!SettingsData.loginctlLockIntegration || !DMSService.isConnected)
+            return;
+        DMSService.lockRefused(() => {});
     }
 
     function spawnCustomLocker() {
@@ -326,6 +342,8 @@ Scope {
     }
 
     function forceReset() {
+        if (!sessionLock.secure)
+            notifyLockRefused();
         lockInitiatedLocally = false;
         pendingLock = false;
         shouldLock = false;
@@ -407,8 +425,11 @@ Scope {
         }
 
         function onMonitorsOffChanged() {
-            if (!IdleService.monitorsOff)
-                root.resetPowerOffFade();
+            if (IdleService.monitorsOff)
+                return;
+            root.resetPowerOffFade();
+            if (shouldLock && !sessionLock.locked && !lockRetryPending)
+                handleLockLost();
         }
     }
 
@@ -551,9 +572,14 @@ Scope {
 
         function onSecureChanged() {
             IdleService.isSessionLockSecure = sessionLock.secure;
-            notifyLockedHint(sessionLock.secure);
-            if (!sessionLock.secure)
+            if (!sessionLock.secure) {
+                if (!shouldLock)
+                    clearLockedHint();
                 return;
+            }
+            notifyLockedHint(true);
+            lockedHintSet = true;
+            lockConfirmed = true;
             SessionService.onSessionLockSecured();
             entranceLifetime.restart();
             IdleService.dismissFadeToLock();
@@ -567,7 +593,13 @@ Scope {
         function onLockedChanged() {
             if (sessionLock.locked)
                 return;
-            if (shouldLock && (IdleService.monitorsOff || lockPowerOffArmed || IdleService.lockPowerOffRequested))
+            const refused = !lockConfirmed;
+            lockConfirmed = false;
+            if (shouldLock && refused) {
+                handleLockLost();
+                return;
+            }
+            if (shouldLock && IdleService.monitorsOff)
                 return;
             resetPowerOffFade();
             if (IdleService.monitorsOff) {
@@ -716,7 +748,7 @@ Scope {
         interval: Timing.settleSlow
         repeat: false
         onTriggered: {
-            if (!root.shouldLock || sessionLock.locked)
+            if (!root.shouldLock || sessionLock.locked || root.lockRetryPending)
                 return;
             if (IdleService.monitorsOff || root.lockPowerOffArmed || IdleService.lockPowerOffRequested)
                 return;

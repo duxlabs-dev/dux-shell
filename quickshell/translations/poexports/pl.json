@@ -45,10 +45,10 @@
     "%1 active sessions": "%1 aktywne sesje"
   },
   "%1 adapter, none connected": {
-    "%1 adapter, none connected": ""
+    "%1 adapter, none connected": "%1 adapter, żaden nie jest podłączony"
   },
   "%1 adapters, none connected": {
-    "%1 adapters, none connected": ""
+    "%1 adapters, none connected": "%1 adapterów, żaden nie jest podłączony"
   },
   "%1 already holds this screen edge": {
     "%1 already holds this screen edge": ""
@@ -114,7 +114,7 @@
     "%1 features": ""
   },
   "%1 filtered": {
-    "%1 filtered": ""
+    "%1 filtered": "%1 przefiltrowane"
   },
   "%1 fixes": {
     "%1 fixes": ""
@@ -311,6 +311,9 @@
   "%1 years": {
     "%1 years": ""
   },
+  "%1 · %2": {
+    "%1 · %2": ""
+  },
   "%1, line %2": {
     "%1, line %2": ""
   },
@@ -334,6 +337,9 @@
   },
   "%1m ago": {
     "%1m ago": "%1m temu"
+  },
+  "%1× guideline": {
+    "%1× guideline": ""
   },
   "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.": {
     "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.": ""
@@ -434,6 +440,9 @@
   "AC power": {
     "AC power": ""
   },
+  "AQI": {
+    "AQI": ""
+  },
   "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": {
     "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": ""
   },
@@ -492,7 +501,7 @@
     "Activate input method": ""
   },
   "Activate the DMS greeter? A terminal will open for sudo authentication. Run Sync after activation to apply your settings.": {
-    "Activate the DMS greeter? A terminal will open for sudo authentication. Run Sync after activation to apply your settings.": ""
+    "Activate the DMS greeter? A terminal will open for sudo authentication. Run Sync after activation to apply your settings.": "Aktywować greeter DMS? Otworzy się okno terminala w celu uwierzytelnienia sudo. Uruchom Sync po aktywacji, by zastosować ustawienia."
   },
   "Activates immediately": {
     "Activates immediately": "Atywuje natychmiastowo"
@@ -555,7 +564,7 @@
     "Add": "Dodaj"
   },
   "Add \"%1\" to the %2 group?": {
-    "Add \"%1\" to the %2 group?": ""
+    "Add \"%1\" to the %2 group?": "Dodać \"%1\" do grupy %2?"
   },
   "Add \"%1\" to the %2 group? They must log out and back in, then run %3 to publish their login-screen theme.": {
     "Add \"%1\" to the %2 group? They must log out and back in, then run %3 to publish their login-screen theme.": ""
@@ -707,6 +716,9 @@
   "Afternoon": {
     "Afternoon": "Popołudnie"
   },
+  "Air Quality": {
+    "Air Quality": ""
+  },
   "Airplane mode": {
     "Airplane mode": ""
   },
@@ -777,7 +789,7 @@
     "Allow greeter access?": "Zezwolić na dostęp do greeter?"
   },
   "Allow greeter login access": {
-    "Allow greeter login access": ""
+    "Allow greeter login access": "Zezwól na dostęp do logowania greetera"
   },
   "Allow in Do Not Disturb": {
     "Allow in Do Not Disturb": ""
@@ -909,7 +921,7 @@
     "App ID (e.g. firefox)": "Identyfikator aplikacji (np. firefox)"
   },
   "App ID regex": {
-    "App ID regex": ""
+    "App ID regex": "Regex ID aplikacji"
   },
   "App ID regex (e.g. ^firefox$)": {
     "App ID regex (e.g. ^firefox$)": "Regex ID Aplikacji (np. ^firefox$)"
@@ -1056,7 +1068,7 @@
     "At least one group must remain selected": ""
   },
   "At least one output must remain enabled": {
-    "At least one output must remain enabled": ""
+    "At least one output must remain enabled": "Przynajmniej jedno wyjście musi pozostać włączone"
   },
   "At start": {
     "At start": ""
@@ -1125,7 +1137,7 @@
     "Authentication changes apply automatically": ""
   },
   "Authentication changes need sudo. Opening terminal so you can use password or fingerprint.": {
-    "Authentication changes need sudo. Opening terminal so you can use password or fingerprint.": ""
+    "Authentication changes need sudo. Opening terminal so you can use password or fingerprint.": "Zmiany uwierzytelniania wymagają sudo. Otwieranie terminala w celu użycia hasła lub odcisku palca."
   },
   "Authentication source": {
     "Authentication source": ""
@@ -1296,7 +1308,7 @@
     "Background Effect": "Efekt Tła"
   },
   "Background authentication sync failed. Trying terminal mode.": {
-    "Background authentication sync failed. Trying terminal mode.": ""
+    "Background authentication sync failed. Trying terminal mode.": "Synchronizacja uwierzytelniania w tle nieudana. Próbowanie w terminalu."
   },
   "Background blur": {
     "Background blur": ""
@@ -1320,7 +1332,7 @@
     "Balance": ""
   },
   "Balance power and performance": {
-    "Balance power and performance": ""
+    "Balance power and performance": "Balans między wydajnością a oszczędzaniem energii"
   },
   "Balanced": {
     "Balanced": "Zbalansowane"
@@ -1390,6 +1402,9 @@
   },
   "Behavior": {
     "Behavior": "Zachowanie"
+  },
+  "Below": {
+    "Below": ""
   },
   "Bento style only": {
     "Bento style only": ""
@@ -1679,8 +1694,11 @@
   "Camera": {
     "Camera": "Kamera"
   },
+  "Camera notch": {
+    "Camera notch": ""
+  },
   "Cancel all jobs for \"%1\"?": {
-    "Cancel all jobs for \"%1\"?": ""
+    "Cancel all jobs for \"%1\"?": "Anulować wszystkie zadania dla \"%1\"?"
   },
   "Canceled": {
     "Canceled": "Anulowane"
@@ -1698,13 +1716,13 @@
     "Cannot delete the only administrator": "Nie można usunąć jedynego administratora"
   },
   "Cannot disable the only output": {
-    "Cannot disable the only output": ""
+    "Cannot disable the only output": "Nie można wyłączyć jedynego wyjścia"
   },
   "Cannot open trash: '%1' is not installed": {
-    "Cannot open trash: '%1' is not installed": ""
+    "Cannot open trash: '%1' is not installed": "Nie można otworzyć kosza: '%1' nie jest zainstalowany"
   },
   "Cannot open trash: no custom command set": {
-    "Cannot open trash: no custom command set": ""
+    "Cannot open trash: no custom command set": "Nie można otworzyć kosza: nie ustawiono niestandardowej komendy"
   },
   "Cannot pair": {
     "Cannot pair": "Parowanie nie powiodło się"
@@ -1875,7 +1893,7 @@
     "Check for updates": ""
   },
   "Check interval": {
-    "Check interval": ""
+    "Check interval": "Interwał sprawdzania"
   },
   "Check on Save": {
     "Check on Save": ""
@@ -1885,6 +1903,12 @@
   },
   "Check status": {
     "Check status": ""
+  },
+  "Check that Umbriel accepts the generated config": {
+    "Check that Umbriel accepts the generated config": ""
+  },
+  "Check your compositor config and try again.": {
+    "Check your compositor config and try again.": ""
   },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": ""
@@ -1956,7 +1980,7 @@
     "Class": ""
   },
   "Class regex (e.g. ^firefox$)": {
-    "Class regex (e.g. ^firefox$)": ""
+    "Class regex (e.g. ^firefox$)": "Regex klasy (np. ^firefox$)"
   },
   "Classes": {
     "Classes": ""
@@ -2052,10 +2076,10 @@
     "Client fullscreen state": ""
   },
   "Clip": {
-    "Clip": ""
+    "Clip": "Przytnij"
   },
   "Clip to Geometry": {
-    "Clip to Geometry": ""
+    "Clip to Geometry": "Przytnij do geometrii"
   },
   "Clipboard": {
     "Clipboard": "Schowek"
@@ -2175,7 +2199,7 @@
     "Colors in This File": ""
   },
   "Column Display": {
-    "Column Display": ""
+    "Column Display": "Wyświetlanie kolumn"
   },
   "Column Width": {
     "Column Width": "Szerokość kolumny"
@@ -2193,7 +2217,7 @@
     "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": ""
   },
   "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": {
-    "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": ""
+    "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": "Lista nazw sesji do ukrycia, oddzielona przecinkami. Otocz ukośnikami w celu wpisania regexu (np./^_.*/)."
   },
   "Comma-separated plugin or IPC source IDs that never show here": {
     "Comma-separated plugin or IPC source IDs that never show here": ""
@@ -2391,7 +2415,7 @@
     "Controls media players": ""
   },
   "Convert to DMS": {
-    "Convert to DMS": ""
+    "Convert to DMS": "Konwertuj na DMS"
   },
   "Convertible": {
     "Convertible": ""
@@ -2473,6 +2497,12 @@
   },
   "Could not read the firewall rules: %1": {
     "Could not read the firewall rules: %1": ""
+  },
+  "Could not update %1": {
+    "Could not update %1": ""
+  },
+  "Could not update the generated %1 config": {
+    "Could not update the generated %1 config": ""
   },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": "Nie można wczytać hasła hotspot"
@@ -2631,7 +2661,7 @@
     "Custom theme loaded from JSON file": "Niestandardowy motyw załadowany z pliku JSON"
   },
   "Custom update command": {
-    "Custom update command": ""
+    "Custom update command": "Niestandardowe polecenie aktualizacji"
   },
   "Custom, based on %1": {
     "Custom, based on %1": ""
@@ -2838,7 +2868,7 @@
     "Defaults, autostart, rules": ""
   },
   "Define rules for window behavior. Saves to %1": {
-    "Define rules for window behavior. Saves to %1": ""
+    "Define rules for window behavior. Saves to %1": "Zdefiniuj zasady zachowania okna. Zapisywane do %1"
   },
   "Delete": {
     "Delete": "Usuń"
@@ -2928,7 +2958,7 @@
     "Device connections": "Połączone urządzenia"
   },
   "Device names updated": {
-    "Device names updated": ""
+    "Device names updated": "Zaktualizowano nazwy urządzeń"
   },
   "Device paired": {
     "Device paired": "Urządzenie sparowane"
@@ -3013,6 +3043,9 @@
   },
   "Disabled (%1)": {
     "Disabled (%1)": ""
+  },
+  "Disabled by %1": {
+    "Disabled by %1": ""
   },
   "Disabled by Auto": {
     "Disabled by Auto": ""
@@ -3258,7 +3291,7 @@
     "Driver": "Sterownik"
   },
   "Drizzle": {
-    "Drizzle": ""
+    "Drizzle": "Mżawka"
   },
   "Drop": {
     "Drop": ""
@@ -3337,6 +3370,9 @@
   },
   "E": {
     "E": ""
+  },
+  "EAQI": {
+    "EAQI": ""
   },
   "Edge": {
     "Edge": ""
@@ -3477,7 +3513,7 @@
     "Enter PIN for %1": ""
   },
   "Enter a new name for session \"%1": {
-    "Enter a new name for session \"%1\"": ""
+    "Enter a new name for session \"%1\"": "Wprowadź nową nazwę dla sesji \"%1\""
   },
   "Enter a new name for this workspace": {
     "Enter a new name for this workspace": "Wprowadź nową nazwę dla tej przestrzeni roboczej"
@@ -3544,6 +3580,12 @@
   },
   "Ethernet": {
     "Ethernet": "Ethernet"
+  },
+  "European (EAQI)": {
+    "European (EAQI)": ""
+  },
+  "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.": {
+    "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.": ""
   },
   "Evenly space tabs": {
     "Evenly space tabs": ""
@@ -3627,13 +3669,13 @@
     "Extend %1 with powerful plugins for widgets, launchers, and more": ""
   },
   "Extend battery life": {
-    "Extend battery life": ""
+    "Extend battery life": "Wydłuż czas pracy"
   },
   "Extend to screen edge": {
     "Extend to screen edge": ""
   },
   "Extensible architecture": {
-    "Extensible architecture": ""
+    "Extensible architecture": "Rozszerzalna architektura"
   },
   "External palette commands, namespaces": {
     "External palette commands, namespaces": ""
@@ -3647,8 +3689,11 @@
   "Extreme": {
     "Extreme": ""
   },
+  "Extremely poor": {
+    "Extremely poor": ""
+  },
   "Fade": {
-    "Fade": ""
+    "Fade": "Zanikanie"
   },
   "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": {
     "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": ""
@@ -3819,16 +3864,16 @@
     "Failed to print test page": "Nie udało się wydrukować strony testowej"
   },
   "Failed to read theme file: %1": {
-    "Failed to read theme file: %1": ""
+    "Failed to read theme file: %1": "Nie udało się odczytać pliku motywu: %1"
   },
   "Failed to reboot to firmware setup": {
     "Failed to reboot to firmware setup": ""
   },
   "Failed to reload plugin: %1": {
-    "Failed to reload plugin: %1": ""
+    "Failed to reload plugin: %1": "Nie udało się przeładować wtyczki: %1"
   },
   "Failed to remove QR code at %1: %2": {
-    "Failed to remove QR code at %1: %2": ""
+    "Failed to remove QR code at %1: %2": "Nie udało się usunąć kodu QR w %1: %2"
   },
   "Failed to remove device": {
     "Failed to remove device": "Nie udało się usunąć urządzenia"
@@ -3840,7 +3885,7 @@
     "Failed to restart %1": ""
   },
   "Failed to restart audio system": {
-    "Failed to restart audio system": ""
+    "Failed to restart audio system": "Nie udało się zrestartować systemu audio"
   },
   "Failed to restart job": {
     "Failed to restart job": "Nie udało się uruchomić ponownie zadania"
@@ -3858,7 +3903,7 @@
     "Failed to save VPN credentials": ""
   },
   "Failed to save audio config": {
-    "Failed to save audio config": ""
+    "Failed to save audio config": "Nie udało się zrestartować konfiguracji audio"
   },
   "Failed to save clipboard setting": {
     "Failed to save clipboard setting": "Zapisanie konfiguracji schowka nie powiodło się"
@@ -3960,10 +4005,13 @@
     "Failed to write temp file for validation": "Zapisanie pliku tymczasowego do walidacji nie powiodło się"
   },
   "Failed: %1": {
-    "Failed: %1": ""
+    "Failed: %1": "Niepowodzenie: %1"
   },
   "Faint edge on cards, pills and widgets": {
     "Faint edge on cards, pills and widgets": ""
+  },
+  "Fair": {
+    "Fair": ""
   },
   "Family": {
     "Family": ""
@@ -3981,7 +4029,7 @@
     "Fidelity": ""
   },
   "Field": {
-    "Field": ""
+    "Field": "Pole"
   },
   "File changed on disk": {
     "File changed on disk": ""
@@ -4041,13 +4089,13 @@
     "Fingerprint error": "Błąd odcisku palca"
   },
   "Fingerprint not recognized (%1/%2). Please try again or use password.": {
-    "Fingerprint not recognized (%1/%2). Please try again or use password.": ""
+    "Fingerprint not recognized (%1/%2). Please try again or use password.": "Nie rozpoznano odcisku palca (%1/%2). Spróbuj ponownie lub użyj hasła."
   },
   "Fingerprint reader detected, but no prints are enrolled yet. You can enable this now and enroll later.": {
-    "Fingerprint reader detected, but no prints are enrolled yet. You can enable this now and enroll later.": ""
+    "Fingerprint reader detected, but no prints are enrolled yet. You can enable this now and enroll later.": "Wykryto czytnik odcisków palców, ale nie są zarejestrowane żadne odciski palców. Możesz włączyć tą opcję i zarejestrować je później."
   },
   "Fingerprint reader detected, but no prints are enrolled yet. You can enable this now and run Sync later.": {
-    "Fingerprint reader detected, but no prints are enrolled yet. You can enable this now and run Sync later.": ""
+    "Fingerprint reader detected, but no prints are enrolled yet. You can enable this now and run Sync later.": "Wykryto czytnik odcisków palców, ale nie są zarejestrowane żadne odciski palców. Możesz włączyć tą opcję i uruchomić synchronizację później."
   },
   "Finish": {
     "Finish": "Zakończ"
@@ -4122,7 +4170,7 @@
     "Flipped 90°": "Odwrócony o 90°"
   },
   "Float": {
-    "Float": ""
+    "Float": "Pływanie"
   },
   "Float X": {
     "Float X": ""
@@ -4296,7 +4344,7 @@
     "Forget": "Zapomnij"
   },
   "Forget \"%1\"?": {
-    "Forget \"%1\"?": ""
+    "Forget \"%1\"?": "Zapomnieć \"%1\"?"
   },
   "Forget Device": {
     "Forget Device": "Zapomnij urządzenie"
@@ -4326,7 +4374,7 @@
     "Frees the launcher when closed and rebuilds it on open": ""
   },
   "Freezing Drizzle": {
-    "Freezing Drizzle": ""
+    "Freezing Drizzle": "Marznąca mżawka"
   },
   "Frequency": {
     "Frequency": "Częstotliwość"
@@ -4347,7 +4395,7 @@
     "Fruit Salad": ""
   },
   "Full": {
-    "Full": ""
+    "Full": "Pełny"
   },
   "Full SMART report": {
     "Full SMART report": ""
@@ -4499,6 +4547,9 @@
   "Golden Hour": {
     "Golden Hour": "Złota godzina"
   },
+  "Good": {
+    "Good": ""
+  },
   "Goth corners": {
     "Goth corners": ""
   },
@@ -4542,7 +4593,7 @@
     "Greeter": "Greeter"
   },
   "Greeter activated. greetd is now enabled.": {
-    "Greeter activated. greetd is now enabled.": ""
+    "Greeter activated. greetd is now enabled.": "Greeter aktywowany. greetd jest teraz włączony. "
   },
   "Greeter sync complete": {
     "Greeter sync complete": "Synchronizacja greeter zakończona"
@@ -4604,6 +4655,9 @@
   "Hardware": {
     "Hardware": ""
   },
+  "Hazardous": {
+    "Hazardous": ""
+  },
   "Haze": {
     "Haze": ""
   },
@@ -4648,9 +4702,6 @@
   },
   "Hibernate failed": {
     "Hibernate failed": "Nieudana hibernacja"
-  },
-  "Hidden": {
-    "Hidden": "Ukryte"
   },
   "Hidden (%1)": {
     "Hidden (%1)": "Ukryty (%1)"
@@ -4978,7 +5029,7 @@
     "Ignore": ""
   },
   "Ignore Completely": {
-    "Ignore Completely": ""
+    "Ignore Completely": "Zignoruj całkowicie"
   },
   "Ignore app-requested timeout": {
     "Ignore app-requested timeout": ""
@@ -5070,6 +5121,9 @@
   "Index numbers": {
     "Index numbers": ""
   },
+  "Index scale": {
+    "Index scale": ""
+  },
   "Indicator style": {
     "Indicator style": ""
   },
@@ -5111,9 +5165,6 @@
   },
   "Injected palettes": {
     "Injected palettes": ""
-  },
-  "Inline": {
-    "Inline": ""
   },
   "Inner authentication": {
     "Inner authentication": ""
@@ -5461,13 +5512,13 @@
     "Last launched %1 days ago": "Ostatnio uruchomiono %1 dni temu"
   },
   "Last launched %1 hour ago": {
-    "Last launched %1 hour ago": ""
+    "Last launched %1 hour ago": "Ostatnio uruchomiony %1 godzinę temu"
   },
   "Last launched %1 hours ago": {
-    "Last launched %1 hours ago": ""
+    "Last launched %1 hours ago": "Ostatnio uruchomiony %1 godzin temu"
   },
   "Last launched %1 minute ago": {
-    "Last launched %1 minute ago": ""
+    "Last launched %1 minute ago": "Ostatnio uruchomiony %1 minuty temu"
   },
   "Last launched %1 minutes ago": {
     "Last launched %1 minutes ago": "Ostatnio uruchomiono %1 minut temu"
@@ -5525,9 +5576,6 @@
   },
   "Layers, fullscreen, exclusive zone": {
     "Layers, fullscreen, exclusive zone": ""
-  },
-  "Layout": {
-    "Layout": "Układ"
   },
   "Layout overrides": {
     "Layout overrides": ""
@@ -5734,7 +5782,7 @@
     "Lock": "Zablokuj"
   },
   "Lock at startup": {
-    "Lock at startup": ""
+    "Lock at startup": "Zablokuj po uruchomieniu"
   },
   "Lock before suspend": {
     "Lock before suspend": "Zablokuj przed wstrzymaniem"
@@ -5896,7 +5944,7 @@
     "Mango service not available": "Usługa Mango nie dostępna"
   },
   "Manual": {
-    "Manual": ""
+    "Manual": "Ręcznie"
   },
   "Manual Coordinates": {
     "Manual Coordinates": "Ręczne współrzędne"
@@ -5917,7 +5965,7 @@
     "Map to output": ""
   },
   "Map window class names to icon names for proper icon display": {
-    "Map window class names to icon names for proper icon display": ""
+    "Map window class names to icon names for proper icon display": "Powiąż nazwy klas okien z nazwami ikon, aby poprawnie wyświetlać ikony"
   },
   "Maps": {
     "Maps": "Mapy"
@@ -5975,6 +6023,9 @@
   },
   "Match folder colors to theme": {
     "Match folder colors to theme": ""
+  },
+  "Match notch color": {
+    "Match notch color": ""
   },
   "Match type": {
     "Match type": ""
@@ -6064,7 +6115,7 @@
     "Maximum entry size": ""
   },
   "Maximum fingerprint attempts reached. Please use password.": {
-    "Maximum fingerprint attempts reached. Please use password.": ""
+    "Maximum fingerprint attempts reached. Please use password.": "Osiągnięto maksymalną liczbę prób użycia odcisku palca. Zamiast tego użyj hasła."
   },
   "Maximum pinned entries": {
     "Maximum pinned entries": ""
@@ -6074,6 +6125,9 @@
   },
   "Maximum title width": {
     "Maximum title width": ""
+  },
+  "Mean PM2.5 of the past 24 hours in µg/m³": {
+    "Mean PM2.5 of the past 24 hours in µg/m³": ""
   },
   "Media / Launcher": {
     "Media / Launcher": "Media / Launcher"
@@ -6382,7 +6436,7 @@
     "Mute": ""
   },
   "Mute Popups": {
-    "Mute Popups": ""
+    "Mute Popups": "Wycisz wyskakujące okna"
   },
   "Mute during media playback": {
     "Mute during media playback": ""
@@ -6472,7 +6526,7 @@
     "New Session": "Nowa sesja"
   },
   "New Window Rule": {
-    "New Window Rule": ""
+    "New Window Rule": "Nowa zasada okna"
   },
   "New York, NY": {
     "New York, NY": "Nowy Jork, NY"
@@ -6571,7 +6625,7 @@
     "No Media": "Brak mediów"
   },
   "No Rounding": {
-    "No Rounding": ""
+    "No Rounding": "Brak zaokrąglania"
   },
   "No VPN profiles": {
     "No VPN profiles": "Brak profili VPN"
@@ -6601,7 +6655,7 @@
     "No anim": ""
   },
   "No app customizations.": {
-    "No app customizations.": ""
+    "No app customizations.": "Brak opcji dostosowania aplikacji"
   },
   "No app limits": {
     "No app limits": ""
@@ -6613,7 +6667,7 @@
     "No apps found": "Nie znaleziono aplikacji"
   },
   "No apps have been launched yet.": {
-    "No apps have been launched yet.": ""
+    "No apps have been launched yet.": "Nie uruchomiono jeszcze żadnych aplikacji."
   },
   "No apps muted. Right-click a notification and choose \"Mute popups\" to add one here.": {
     "No apps muted. Right-click a notification and choose \"Mute popups\" to add one here.": ""
@@ -6718,7 +6772,7 @@
     "No icon theme found there": ""
   },
   "No info items": {
-    "No info items": ""
+    "No info items": "Brak elementów informacji"
   },
   "No information available": {
     "No information available": ""
@@ -6748,7 +6802,7 @@
     "No launcher plugins installed.": "Brak zainstalowanych wtyczek launchera."
   },
   "No match criteria": {
-    "No match criteria": ""
+    "No match criteria": "Brak kryteriów dopasowania"
   },
   "No matching devices": {
     "No matching devices": ""
@@ -6847,7 +6901,7 @@
     "No shadow": ""
   },
   "No status output.": {
-    "No status output.": ""
+    "No status output.": "Brak wyjścia statusu."
   },
   "No supported package manager found.": {
     "No supported package manager found.": "Nie znaleziono obsługiwanego menadżera pakietów."
@@ -6901,7 +6955,7 @@
     "No widgets match your search": "Żaden widżet nie pasuje do wyszukiwania"
   },
   "No window rules configured": {
-    "No window rules configured": ""
+    "No window rules configured": "Brak skonfigurowanych zasad okien"
   },
   "No wireless devices available": {
     "No wireless devices available": ""
@@ -6916,7 +6970,7 @@
     "No writable charge threshold file was found under /sys/class/power_supply.": ""
   },
   "Noise": {
-    "Noise": ""
+    "Noise": "Szum"
   },
   "Non-consuming": {
     "Non-consuming": ""
@@ -6955,7 +7009,7 @@
     "Not available - install or configure %1, or configure %2 PAM": ""
   },
   "Not bound": {
-    "Not bound": ""
+    "Not bound": "Nie przypisano"
   },
   "Not connected": {
     "Not connected": "Nie połączono"
@@ -7120,7 +7174,7 @@
     "On change shows the song title for a moment when the track changes": ""
   },
   "On indefinitely": {
-    "On indefinitely": ""
+    "On indefinitely": "Włączony w nieskończoność"
   },
   "On-demand": {
     "On-demand": ""
@@ -7174,7 +7228,7 @@
     "Opacity": "Przezroczystość"
   },
   "Opaque": {
-    "Opaque": ""
+    "Opaque": "Nieprzezroczysty"
   },
   "Open Appearance": {
     "Open Appearance": ""
@@ -7306,7 +7360,7 @@
     "Orientation": ""
   },
   "Original: %1": {
-    "Original: %1": ""
+    "Original: %1": "Oryginał: %1"
   },
   "Other": {
     "Other": "Inne"
@@ -7336,7 +7390,7 @@
     "Outgoing traffic": ""
   },
   "Outline": {
-    "Outline": ""
+    "Outline": "Obrys"
   },
   "Output": {
     "Output": "Wyjście"
@@ -7372,7 +7426,7 @@
     "Overcast": "Pochmurnie"
   },
   "Overflow": {
-    "Overflow": ""
+    "Overflow": "Przepełnienie"
   },
   "Overflow button position": {
     "Overflow button position": ""
@@ -7404,6 +7458,9 @@
   "Override border size": {
     "Override border size": ""
   },
+  "Override frame radius": {
+    "Override frame radius": ""
+  },
   "Override global window opacity": {
     "Override global window opacity": ""
   },
@@ -7426,7 +7483,7 @@
     "PAM already provides fingerprint auth. Enable this to show it at login.": ""
   },
   "PAM already provides security-key auth. Enable this to show it at login.": {
-    "PAM already provides security-key auth. Enable this to show it at login.": ""
+    "PAM already provides security-key auth. Enable this to show it at login.": "PAM już zapewnia uwierzytelnianie kluczem bezpieczeństwa. Włącz tą opcję, by pokazywać przy logowaniu."
   },
   "PDF reader": {
     "PDF reader": ""
@@ -7442,6 +7499,9 @@
   },
   "PIN": {
     "PIN": "PIN"
+  },
+  "PM2.5 %1 µg/m³": {
+    "PM2.5 %1 µg/m³": ""
   },
   "Package name (e.g., docker)": {
     "Package name (e.g., docker)": "Nazwa paczki (np. docker)"
@@ -7466,6 +7526,9 @@
   },
   "Paged grid": {
     "Paged grid": ""
+  },
+  "Paints the compact island black so it blends with the camera notch": {
+    "Paints the compact island black so it blends with the camera notch": ""
   },
   "Pair": {
     "Pair": "Paruj"
@@ -7528,7 +7591,7 @@
     "Password cannot be empty": "Hasło nie może być puste"
   },
   "Password change failed (exit %1)": {
-    "Password change failed (exit %1)": ""
+    "Password change failed (exit %1)": "Nie udało się zmienić hasła (kod wyjścia %1)"
   },
   "Password field": {
     "Password field": ""
@@ -7537,7 +7600,7 @@
     "Password must be 8 to 63 characters, or a 64-digit hex key.": ""
   },
   "Password set": {
-    "Password set": ""
+    "Password set": "Ustawiono hasło"
   },
   "Password updated": {
     "Password updated": "Zaktualizowana hasło"
@@ -7555,7 +7618,7 @@
     "Path": ""
   },
   "Pattern": {
-    "Pattern": ""
+    "Pattern": "Wzór"
   },
   "Pause": {
     "Pause": "Wstrzymaj"
@@ -7612,7 +7675,7 @@
     "Per window": ""
   },
   "Per-screen config": {
-    "Per-screen config": ""
+    "Per-screen config": "Konfiguracja dla każdego ekranu"
   },
   "Percentage": {
     "Percentage": "Procent"
@@ -7624,7 +7687,7 @@
     "Permanent": ""
   },
   "Permanently delete %1 item(s)? This cannot be undone.": {
-    "Permanently delete %1 item(s)? This cannot be undone.": ""
+    "Permanently delete %1 item(s)? This cannot be undone.": "Usunąć %1 przedmiot(ów)? Ta akcja nie może być cofnięta."
   },
   "Permission denied to set profile image.": {
     "Permission denied to set profile image.": "Odmowa uprawnień do ustawienia zdjęcia profilowego."
@@ -7645,13 +7708,13 @@
     "Pick Color from Screen": ""
   },
   "Pick a different file manager in Settings → Dock → Trash.": {
-    "Pick a different file manager in Settings → Dock → Trash.": ""
+    "Pick a different file manager in Settings → Dock → Trash.": "Wybierz inny menedżer plików w Ustawienia → Dock → Kosz."
   },
   "Pick from Screen": {
     "Pick from Screen": ""
   },
   "Pick how long to pause notifications": {
-    "Pick how long to pause notifications": ""
+    "Pick how long to pause notifications": "Wybierz, na ile wstrzymać powiadomienia"
   },
   "Pick how long to stay awake": {
     "Pick how long to stay awake": ""
@@ -7696,7 +7759,7 @@
     "Pinned": "Przypięte"
   },
   "Pinned and running apps with drag-and-drop": {
-    "Pinned and running apps with drag-and-drop": ""
+    "Pinned and running apps with drag-and-drop": "Przypięte i uruchomione aplikacje z funkcją przeciągnij-i-upuść"
   },
   "Pixelate": {
     "Pixelate": "Pikselacja"
@@ -7815,6 +7878,9 @@
   "Polkit integration is disabled. User management requires Polkit to elevate privileges.": {
     "Polkit integration is disabled. User management requires Polkit to elevate privileges.": ""
   },
+  "Poor": {
+    "Poor": ""
+  },
   "Popout": {
     "Popout": ""
   },
@@ -7828,10 +7894,10 @@
     "Popular Plugins": "Popularne Wtyczki"
   },
   "Popup Only": {
-    "Popup Only": ""
+    "Popup Only": "Tylko wyskakujące okienko"
   },
   "Popup behavior, position": {
-    "Popup behavior, position": ""
+    "Popup behavior, position": "Zachowanie, pozycja okienka"
   },
   "Popups": {
     "Popups": "Wyskakujące okienka"
@@ -7978,7 +8044,7 @@
     "Press Ctrl+key to set. Esc cancels.": "Naciśnij Ctrl+klawisz żeby ustawić. Esc anuluje."
   },
   "Press Enter and the audio system will restart to apply the change": {
-    "Press Enter and the audio system will restart to apply the change": ""
+    "Press Enter and the audio system will restart to apply the change": "Naciśnij Enter, by zrestartować system audio w celu zapisania zmian"
   },
   "Press Enter or Space to capture. Off captures when the mouse is released.": {
     "Press Enter or Space to capture. Off captures when the mouse is released.": ""
@@ -8167,7 +8233,7 @@
     "QR Generator": "Generator QR"
   },
   "Qt colors applied successfully": {
-    "Qt colors applied successfully": ""
+    "Qt colors applied successfully": "Kolory QT zastosowane pomyślnie"
   },
   "Qt theme": {
     "Qt theme": ""
@@ -8215,7 +8281,7 @@
     "R": ""
   },
   "Radius": {
-    "Radius": ""
+    "Radius": "Promień"
   },
   "Radius strength": {
     "Radius strength": ""
@@ -8425,13 +8491,13 @@
     "Remove": "Usuń"
   },
   "Remove \"%1\" from the %2 group?": {
-    "Remove \"%1\" from the %2 group?": ""
+    "Remove \"%1\" from the %2 group?": "Usunąć \"%1\" z grupy %2?"
   },
   "Remove '%1' from your icon folder?": {
     "Remove '%1' from your icon folder?": ""
   },
   "Remove Shortcut?": {
-    "Remove Shortcut?": ""
+    "Remove Shortcut?": "Usunąć skrót?"
   },
   "Remove admin": {
     "Remove admin": "Usuń admin"
@@ -8458,7 +8524,7 @@
     "Remove from recent colors": ""
   },
   "Remove greeter access?": {
-    "Remove greeter access?": ""
+    "Remove greeter access?": "Usunąć dostęp do greetera?"
   },
   "Remove greeter login access": {
     "Remove greeter login access": ""
@@ -8476,7 +8542,7 @@
     "Remove override": ""
   },
   "Remove the shortcut %1?": {
-    "Remove the shortcut %1?": ""
+    "Remove the shortcut %1?": "Usunąć skrót %1?"
   },
   "Remove the shortcut %1? An unbind entry will be saved to %2 so it stays removed across DMS updates.": {
     "Remove the shortcut %1? An unbind entry will be saved to %2 so it stays removed across DMS updates.": ""
@@ -8566,7 +8632,7 @@
     "Requires DMS %1": "Wymaga DMS %1"
   },
   "Requires DMS server with sysupdate capability": {
-    "Requires DMS server with sysupdate capability": ""
+    "Requires DMS server with sysupdate capability": "Wymaga serwera DMS z możliwością sysupdate."
   },
   "Requires MangoWC compositor": {
     "Requires MangoWC compositor": ""
@@ -8809,7 +8875,7 @@
     "Running greeter sync...": ""
   },
   "Running in terminal": {
-    "Running in terminal": ""
+    "Running in terminal": "Uruchamianie w terminalu"
   },
   "Runs in a terminal.": {
     "Runs in a terminal.": ""
@@ -9057,9 +9123,6 @@
   "Search sessions...": {
     "Search sessions...": "Szukanie sesji..."
   },
-  "Search settings": {
-    "Search settings": ""
-  },
   "Search shortcuts...": {
     "Search shortcuts...": ""
   },
@@ -9109,7 +9172,7 @@
     "Security key at login": ""
   },
   "Security key mode": {
-    "Security key mode": ""
+    "Security key mode": "Tryb klucza zabezpieczeń"
   },
   "Security key shortcut": {
     "Security key shortcut": ""
@@ -9265,10 +9328,10 @@
     "Set custom name": "Ustaw niestandardową nazwę"
   },
   "Set custom names for your audio input devices": {
-    "Set custom names for your audio input devices": ""
+    "Set custom names for your audio input devices": "Ustaw własne nazwy urządzeń wejścia audio"
   },
   "Set custom names for your audio output devices": {
-    "Set custom names for your audio output devices": ""
+    "Set custom names for your audio output devices": "Ustaw własne nazwy urządzeń wyjścia audio"
   },
   "Set notification rules": {
     "Set notification rules": "Ustaw reguły powiadomień"
@@ -9286,7 +9349,7 @@
     "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": ""
   },
   "Setting": {
-    "Setting": ""
+    "Setting": "Ustawienie"
   },
   "Setting up...": {
     "Setting up...": "Ustawianie..."
@@ -9430,7 +9493,7 @@
     "Show QR Code": ""
   },
   "Show Saved Items": {
-    "Show Saved Items": ""
+    "Show Saved Items": "Pokaż zapisane rzeczy"
   },
   "Show a second time zone beside the clock, or more time zones on hover.": {
     "Show a second time zone beside the clock, or more time zones on hover.": ""
@@ -9694,7 +9757,7 @@
     "Size & spacing": ""
   },
   "Size Constraints": {
-    "Size Constraints": ""
+    "Size Constraints": "Ograniczenia rozmiaru"
   },
   "Size offset": {
     "Size offset": ""
@@ -9763,7 +9826,7 @@
     "Smooth lyrics highlight": ""
   },
   "Snap": {
-    "Snap": ""
+    "Snap": "Przyciąganie"
   },
   "Snooze": {
     "Snooze": ""
@@ -10039,7 +10102,7 @@
     "Strict auto-hide": "Restrykcyjne autoukrywanie"
   },
   "Stripes": {
-    "Stripes": ""
+    "Stripes": "Paski"
   },
   "Style": {
     "Style": ""
@@ -10108,7 +10171,7 @@
     "Surface Text": ""
   },
   "Surface Variant": {
-    "Surface Variant": ""
+    "Surface Variant": "Wariant powierzchni"
   },
   "Surface opacity": {
     "Surface opacity": ""
@@ -10144,7 +10207,7 @@
     "Swaying Square": ""
   },
   "Switch between display configurations": {
-    "Switch between display configurations": ""
+    "Switch between display configurations": "Przełączaj między konfiguracjami wyświetlacza"
   },
   "Switch between saved setups": {
     "Switch between saved setups": ""
@@ -10183,13 +10246,13 @@
     "Sync completed successfully.": "Synchronizacja zakończona pomyślnie."
   },
   "Sync failed in background mode. Trying terminal mode so you can authenticate interactively.": {
-    "Sync failed in background mode. Trying terminal mode so you can authenticate interactively.": ""
+    "Sync failed in background mode. Trying terminal mode so you can authenticate interactively.": "Synchronizacja w tle nie powiodła się. Próbowanie w terminalu w celu interaktywnego uwierzytelnienia."
   },
   "Sync inset padding": {
     "Sync inset padding": ""
   },
   "Sync needs sudo authentication. Opening terminal so you can use password or fingerprint.": {
-    "Sync needs sudo authentication. Opening terminal so you can use password or fingerprint.": ""
+    "Sync needs sudo authentication. Opening terminal so you can use password or fingerprint.": "Synchronizacja potrzebuje uwierzytelnienia sudo. Otwieranie terminala w celu użycia hasła lub odcisku palca."
   },
   "Sync position across displays": {
     "Sync position across displays": ""
@@ -10324,7 +10387,7 @@
     "Terminal": "Terminal"
   },
   "Terminal additional parameters": {
-    "Terminal additional parameters": ""
+    "Terminal additional parameters": "Dodatkowe parametry terminala"
   },
   "Terminal fallback failed. Install one of the supported terminal emulators or run '%1' manually.": {
     "Terminal fallback failed. Install one of the supported terminal emulators or run '%1' manually.": ""
@@ -10424,6 +10487,9 @@
   },
   "The highlighted marker shows the UV category: low, moderate, high, very high, or extreme.": {
     "The highlighted marker shows the UV category: low, moderate, high, very high, or extreme.": ""
+  },
+  "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.": {
+    "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.": ""
   },
   "The job queue of this printer is empty": {
     "The job queue of this printer is empty": "Kolejka zadań tej drukarki jest pusta"
@@ -10561,7 +10627,7 @@
     "This may take a few seconds": "To może potrwać kilka sekund"
   },
   "This output is disabled in the current profile": {
-    "This output is disabled in the current profile": ""
+    "This output is disabled in the current profile": "To wyjście jest wyłączone w bieżącym profilu"
   },
   "This plugin does not have '%1' permission.\n\nAdd %2 to %3": {
     "This plugin does not have '%1' permission.\n\nAdd %2 to %3": ""
@@ -10588,7 +10654,7 @@
     "This will permanently delete all clipboard history.": "To trwale usunie całą historię schowka."
   },
   "This will permanently remove this saved clipboard item. This action cannot be undone.": {
-    "This will permanently remove this saved clipboard item. This action cannot be undone.": ""
+    "This will permanently remove this saved clipboard item. This action cannot be undone.": "To działanie trwale usunie ten przedmiot ze schowka. Ta akcja jest nieodwracalna."
   },
   "This zone is managed by another program, so its rules can't be edited here.": {
     "This zone is managed by another program, so its rules can't be edited here.": ""
@@ -10684,7 +10750,7 @@
     "Title padding": ""
   },
   "Title regex (optional)": {
-    "Title regex (optional)": ""
+    "Title regex (optional)": "Regex tytułu (opcjonalnie)"
   },
   "Title template": {
     "Title template": ""
@@ -10786,13 +10852,13 @@
     "Top section": ""
   },
   "Total": {
-    "Total": ""
+    "Total": "Razem"
   },
   "Total jobs": {
     "Total jobs": ""
   },
   "Touch your security key...": {
-    "Touch your security key...": ""
+    "Touch your security key...": "Dotknij klucza zabezpieczeń..."
   },
   "Touchpad": {
     "Touchpad": ""
@@ -10858,7 +10924,7 @@
     "Trust this network?": ""
   },
   "Try a different search": {
-    "Try a different search": ""
+    "Try a different search": "Spróbuj innych kryteriów wyszukiwania"
   },
   "Turn off a widget to use the bar scroll action over it": {
     "Turn off a widget to use the bar scroll action over it": ""
@@ -10896,6 +10962,12 @@
   "URL": {
     "URL": ""
   },
+  "US (AQI)": {
+    "US (AQI)": ""
+  },
+  "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.": {
+    "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.": ""
+  },
   "UV Index": {
     "UV Index": ""
   },
@@ -10915,7 +10987,13 @@
     "Unfocused displays": ""
   },
   "Ungrouped": {
-    "Ungrouped": ""
+    "Ungrouped": "Niezgrupowany"
+  },
+  "Unhealthy": {
+    "Unhealthy": ""
+  },
+  "Unhealthy for sensitive groups": {
+    "Unhealthy for sensitive groups": ""
   },
   "Uninstall": {
     "Uninstall": ""
@@ -10981,7 +11059,7 @@
     "Unlock to view and change rules.": ""
   },
   "Unmute": {
-    "Unmute": ""
+    "Unmute": "Wyłącz wyciszenie"
   },
   "Unmute popups for %1": {
     "Unmute popups for %1": ""
@@ -11011,13 +11089,13 @@
     "Until %1": "Przed %1"
   },
   "Until 8 AM": {
-    "Until 8 AM": ""
+    "Until 8 AM": "Do 8 rano"
   },
   "Until I turn it off": {
-    "Until I turn it off": ""
+    "Until I turn it off": "Dopóki wyłączę"
   },
   "Until tomorrow, 8:00 AM": {
-    "Until tomorrow, 8:00 AM": ""
+    "Until tomorrow, 8:00 AM": "Do jutra, 8:00"
   },
   "Untitled": {
     "Untitled": "Bez tytułu"
@@ -11059,7 +11137,7 @@
     "Update available": ""
   },
   "Update failed: %1": {
-    "Update failed: %1": ""
+    "Update failed: %1": "Aktualizacja zakończona niepowodzeniem: %1"
   },
   "Update from current settings": {
     "Update from current settings": ""
@@ -11200,7 +11278,7 @@
     "User created with administrator privileges": "Utworzona użytkownika z uprawnieniami administratora"
   },
   "User created with greeter login access": {
-    "User created with greeter login access": ""
+    "User created with greeter login access": "Utworzono użytkownika z dostępem do logowania greetera"
   },
   "User deleted": {
     "User deleted": "Użytkownik usunięty"
@@ -11218,7 +11296,7 @@
     "Username": "Nazwa użytkownika"
   },
   "Username must start with a lowercase letter or underscore and contain only lowercase letters, digits, hyphens, or underscores.": {
-    "Username must start with a lowercase letter or underscore and contain only lowercase letters, digits, hyphens, or underscores.": ""
+    "Username must start with a lowercase letter or underscore and contain only lowercase letters, digits, hyphens, or underscores.": "Nazwa użytkownika musi zaczynać się małą literą i zawierać tylko małe litery, cyfry, myślniki lub znaki podkreślenia."
   },
   "Users": {
     "Users": "Użytkownicy"
@@ -11310,6 +11388,12 @@
   "Very High": {
     "Very High": "Bardzo wysoka"
   },
+  "Very poor": {
+    "Very poor": ""
+  },
+  "Very unhealthy": {
+    "Very unhealthy": ""
+  },
   "Vibrant": {
     "Vibrant": "Żywy"
   },
@@ -11394,6 +11478,12 @@
   "W": {
     "W": "W"
   },
+  "WHO": {
+    "WHO": ""
+  },
+  "WHO guideline": {
+    "WHO guideline": ""
+  },
   "Waiting": {
     "Waiting": ""
   },
@@ -11470,7 +11560,7 @@
     "What's New": ""
   },
   "When locked": {
-    "When locked": ""
+    "When locked": "Gdy zablokowany"
   },
   "Which PAM service the lock screen uses to authenticate": {
     "Which PAM service the lock screen uses to authenticate": ""
@@ -11593,7 +11683,7 @@
     "Window Height": "Wysokość okna"
   },
   "Window Opening": {
-    "Window Opening": ""
+    "Window Opening": "Otwieranie okna"
   },
   "Window gaps": {
     "Window gaps": ""
@@ -11627,6 +11717,9 @@
   },
   "With windows on 1 and 4, also shows 2 and 3": {
     "With windows on 1 and 4, also shows 2 and 3": ""
+  },
+  "Within guideline": {
+    "Within guideline": ""
   },
   "Wobble damping": {
     "Wobble damping": ""
@@ -11684,6 +11777,9 @@
   },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": ""
+  },
+  "Wrap around": {
+    "Wrap around": ""
   },
   "Wrap the app command. %command% is replaced with the actual executable": {
     "Wrap the app command. %command% is replaced with the actual executable": ""
@@ -11751,6 +11847,12 @@
   "Your compositor does not support ext-background blur": {
     "Your compositor does not support ext-background blur": ""
   },
+  "Your config.toml overrides DMS cursor settings: %1": {
+    "Your config.toml overrides DMS cursor settings: %1": ""
+  },
+  "Your config.toml overrides DMS layout settings: %1": {
+    "Your config.toml overrides DMS layout settings: %1": ""
+  },
   "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": {
     "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": ""
   },
@@ -11789,6 +11891,9 @@
   },
   "adverb, wallpaper changes every day at a set time": {
     "Daily": ""
+  },
+  "air quality category": {
+    "Moderate": ""
   },
   "and %1 more": {
     "and %1 more": ""

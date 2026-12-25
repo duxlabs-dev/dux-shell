@@ -15,9 +15,11 @@ Item {
     property string iconLabel: ""
     property bool iconInteractive: false
     property bool tonalIcon: true
+    property bool showIcon: true
     property color iconColor: Theme.onSecondaryContainer
     property color iconBackgroundColor: Theme.secondaryContainer
     property color fillColor: Theme.primary
+    property color textColor: Theme.onSurface
     property int value: 0
     property int minimum: 0
     property int maximum: 100
@@ -42,6 +44,7 @@ Item {
     readonly property real itemSpacing: vertical && showEndIcon ? Theme.spacingM : Theme.spacingS
     readonly property real labelExtent: showValueColumn ? (vertical ? valueLabel.implicitHeight : valueLabel.reservedWidth) : 0
     readonly property real endIconExtent: showEndIcon ? iconExtent : 0
+    readonly property real iconRun: showIcon ? iconExtent + itemSpacing : 0
     readonly property real valueExtent: (showValueColumn ? labelExtent + itemSpacing : 0) + (showEndIcon ? endIconExtent + itemSpacing : 0)
 
     signal sliderValueChanged(int newValue)
@@ -59,6 +62,7 @@ Item {
 
         x: root.vertical ? (parent.width - width) / 2 : root.mirrored ? parent.width - width - root.endPadding : root.endPadding
         y: root.vertical ? root.endPadding : (parent.height - height) / 2
+        visible: root.showIcon
         width: root.iconExtent
         height: width
         iconName: root.iconName
@@ -74,9 +78,9 @@ Item {
     Item {
         id: sliderSlot
 
-        x: root.vertical ? root.effectiveHorizontalPadding : root.mirrored ? root.endPadding + root.valueExtent : root.endPadding + icon.width + root.itemSpacing
+        x: root.vertical ? root.effectiveHorizontalPadding : root.mirrored ? root.endPadding + root.valueExtent : root.endPadding + root.iconRun
         y: root.vertical ? icon.y + icon.height + root.itemSpacing : 0
-        width: Math.max(0, root.vertical ? parent.width - root.effectiveHorizontalPadding * 2 : parent.width - root.endPadding * 2 - icon.width - root.itemSpacing - root.valueExtent)
+        width: Math.max(0, root.vertical ? parent.width - root.effectiveHorizontalPadding * 2 : parent.width - root.endPadding * 2 - root.iconRun - root.valueExtent)
         height: Math.max(0, root.vertical ? parent.height - y - root.endPadding - root.valueExtent : parent.height)
 
         DSlider {
@@ -127,7 +131,7 @@ Item {
             height: root.vertical ? valueLabel.implicitHeight : parent.height
             text: !root.showEndIcon && root.displayText.length > 0 ? root.displayText : Math.round(root.value) + root.unit
             reserveText: Math.round(root.maximum) + root.unit
-            color: Theme.onSurface
+            color: root.textColor
             font.pixelSize: Theme.fontSizeSmall
             font.weight: Theme.fontWeightMedium
             horizontalAlignment: root.vertical || root.showEndIcon ? Text.AlignHCenter : Text.AlignRight

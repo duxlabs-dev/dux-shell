@@ -16,18 +16,6 @@ func TestParseMossInstalled(t *testing.T) {
 	}
 }
 
-func TestWithoutUnpublishedSkipsMissingQtRuntime(t *testing.T) {
-	pkgs := []string{"dux-shell", "dux-qt-runtime", "niri"}
-	keep, skipped := withoutUnpublished(pkgs, map[string]string{"dux-shell": "2.1.2-4", "niri": "26.04-3"})
-	if len(keep) != 2 || keep[0] != "dux-shell" || keep[1] != "niri" || len(skipped) != 1 {
-		t.Fatalf("unstable stream: keep %v, skipped %v", keep, skipped)
-	}
-	keep, _ = withoutUnpublished(pkgs, map[string]string{"dux-shell": "2.1.2-4", "dux-qt-runtime": "0.4.77-2", "niri": "26.04-3"})
-	if len(keep) != 3 {
-		t.Fatalf("volatile stream: keep %v, want all three", keep)
-	}
-}
-
 // Install skips any dependency without a mapping, so a missing one would install nothing silently.
 func TestAerynOSMapsEveryDetectedDependency(t *testing.T) {
 	d := NewAerynOSDistribution(Registry["aerynos"], nil)

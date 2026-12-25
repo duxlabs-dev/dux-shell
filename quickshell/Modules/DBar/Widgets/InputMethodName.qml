@@ -39,6 +39,7 @@ BasePill {
                     iconSize: root.iconSize
                     trayItem: Fcitx5Service.fcitxItem
                     source: root.iconSource
+                    iconColor: root.contentColor
                     visible: root.showIcon
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
@@ -64,6 +65,7 @@ BasePill {
                     iconSize: root.iconSize
                     trayItem: Fcitx5Service.fcitxItem
                     source: root.iconSource
+                    iconColor: root.contentColor
                     visible: root.showIcon
                     anchors.verticalCenter: parent.verticalCenter
                 }

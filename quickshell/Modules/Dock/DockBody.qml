@@ -255,7 +255,8 @@ FocusScope {
         id: surfaceMotion
         enabled: dock.visible
         stiffness: dock.slideSpringParams.stiffness
-        damping: dock._launcherClosing ? Math.max(dock.slideSpringParams.damping, 2 * Math.sqrt(dock.slideSpringParams.stiffness)) : dock.slideSpringParams.damping
+        // Intentionally critically damp dock resize regardless of springBounce so icon strips never overshoot and shiver.
+        damping: Math.max(dock.slideSpringParams.damping, 2 * Math.sqrt(dock.slideSpringParams.stiffness))
         Component.onCompleted: snapTo(dock.shapeTarget)
         onRunningChanged: {
             if (!running && !dock.launcherOpen && dock._launcherClosing)
@@ -818,7 +819,7 @@ FocusScope {
             onClicked: dock.editMode = !dock.editMode
 
             Behavior on height {
-                enabled: !dock._switchingPosition && !dock.dockLauncherExpanded
+                enabled: !dock._switchingPosition && !dock.isVertical && !dock.dockLauncherExpanded
                 NumberAnimation {
                     duration: Theme.expressiveDurations.expressiveDefaultSpatial
                     easing.type: Easing.BezierSpline
@@ -827,7 +828,7 @@ FocusScope {
             }
 
             Behavior on width {
-                enabled: !dock._switchingPosition && !dock.dockLauncherExpanded
+                enabled: !dock._switchingPosition && dock.isVertical && !dock.dockLauncherExpanded
                 NumberAnimation {
                     duration: Theme.expressiveDurations.expressiveDefaultSpatial
                     easing.type: Easing.BezierSpline
@@ -914,11 +915,12 @@ FocusScope {
                     visible: dock.hasApps
                     // Magnification expansion bypasses the spring so icons and background stay in sync
                     readonly property real alongLength: (dock.isVertical ? surfaceMotion.currentHeight : surfaceMotion.currentWidth) + (dock.dockLauncherExpanded ? 0 : widgetStrip.totalMagnificationExpansion)
-                    // The joins butt against a notch body, so both of its ends sit on device pixels.
-                    readonly property real alongSize: dock.notch ? Theme.snap(alongLength, dock.screenScale) : alongLength
-                    readonly property real alongCentre: ((dock.isVertical ? parent.height : parent.width) - alongSize + dock.primaryStartInset - dock.primaryEndInset) / 2
+                    // Keep both ends on device pixels so non-notch docks do not shift on the final settle frame.
+                    readonly property real alongSize: Theme.snap(alongLength, dock.screenScale)
+                    // Derive the centred edge from dockCore once so mouseArea + background never suffer double rounding or parent/child lag.
+                    readonly property real alongCentre: ((dock.isVertical ? dockCore.height : dockCore.width) - alongSize + dock.primaryStartInset - dock.primaryEndInset) / 2
                     readonly property real alongOrigin: dock.isVertical ? dockMouseArea.y : dockMouseArea.x
-                    readonly property real alongStart: dock.notch ? Theme.snap(alongOrigin + alongCentre, dock.screenScale) - alongOrigin : Math.round(alongCentre)
+                    readonly property real alongStart: Theme.snap(alongCentre, dock.screenScale) - alongOrigin
                     x: !dock.isVertical ? alongStart : (dock.config.position === SettingsData.Position.Right ? parent.width - width - dockGeometry.bodyEdgeMargin : dockGeometry.bodyEdgeMargin)
                     y: dock.isVertical ? alongStart : (dock.config.position === SettingsData.Position.Bottom ? parent.height - height - dockGeometry.bodyEdgeMargin : dockGeometry.bodyEdgeMargin)
 

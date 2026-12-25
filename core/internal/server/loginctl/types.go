@@ -14,6 +14,7 @@ type SessionState struct {
 	SessionID         string `json:"sessionId"`
 	SessionPath       string `json:"sessionPath"`
 	Locked            bool   `json:"locked"`
+	LockRequests      uint64 `json:"lockRequests"`
 	Active            bool   `json:"active"`
 	IdleHint          bool   `json:"idleHint"`
 	IdleSinceHint     uint64 `json:"idleSinceHint"`
