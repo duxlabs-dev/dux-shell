@@ -572,7 +572,8 @@ PanelWindow {
         return (clamped.width > 0 && clamped.height > 0) ? clamped : null;
     }
 
-    readonly property var _popoutOppositeFused: {
+    // Covers far corners fused against the opposite cutout edge/dock or a flush perpendicular slideout.
+    readonly property var _popoutFarCornerFusion: {
         const clamped = win._clampedPopoutBody;
         if (!clamped)
             return { start: false, end: false, startRadius: 0, endRadius: 0 };
@@ -613,8 +614,8 @@ PanelWindow {
                 "width": p.width,
                 "height": p.height
             },
-            "fuseOppositeStart": win._popoutOppositeFused.start,
-            "fuseOppositeEnd": win._popoutOppositeFused.end,
+            "fuseOppositeStart": win._popoutFarCornerFusion.start,
+            "fuseOppositeEnd": win._popoutFarCornerFusion.end,
             "radii": {
                 "farCr": win._effectivePopoutFarCcr,
                 "startCr": win._effectivePopoutStartCcr,
@@ -959,7 +960,7 @@ PanelWindow {
             anchor: _popoutBodyBlurAnchor
             side: win._oppositeEdges[win._popoutDescriptor.barSide] ?? ""
             thickness: win._surfaceRadius
-            active: _popoutBodyBlurAnchor._active && win._popoutOppositeFused.start && win._popoutOppositeFused.end
+            active: _popoutBodyBlurAnchor._active && win._popoutFarCornerFusion.start && win._popoutFarCornerFusion.end
         }
         ConnectorBlurRegion {
             barSide: win._popoutDescriptor.barSide
@@ -979,14 +980,14 @@ PanelWindow {
             barSide: win._popoutDescriptor.barSide
             body: win._popoutBodyGeometry
             placement: "left"
-            radius: Math.max(win._effectivePopoutFarStartCcr, (win._popoutOppositeFused.start && !win._popoutOppositeFused.end) ? win._surfaceRadius : 0)
+            radius: Math.max(win._effectivePopoutFarStartCcr, (win._popoutFarCornerFusion.start && !win._popoutFarCornerFusion.end) ? win._surfaceRadius : 0)
             active: _popoutBodyBlurAnchor._active
         }
         FarBodyBlurCap {
             barSide: win._popoutDescriptor.barSide
             body: win._popoutBodyGeometry
             placement: "right"
-            radius: Math.max(win._effectivePopoutFarEndCcr, (win._popoutOppositeFused.end && !win._popoutOppositeFused.start) ? win._surfaceRadius : 0)
+            radius: Math.max(win._effectivePopoutFarEndCcr, (win._popoutFarCornerFusion.end && !win._popoutFarCornerFusion.start) ? win._surfaceRadius : 0)
             active: _popoutBodyBlurAnchor._active
         }
         ConnectorBlurRegion {
@@ -1009,15 +1010,15 @@ PanelWindow {
             barSide: win._oppositeEdges[win._popoutDescriptor.barSide] ?? ""
             body: win._popoutBodyGeometry
             placement: "left"
-            bodyActive: _popoutBodyBlurAnchor._active && barSide !== "" && win._popoutOppositeFused.start
-            connectorRadius: win._popoutOppositeFused.startRadius
+            bodyActive: _popoutBodyBlurAnchor._active && barSide !== "" && win._popoutFarCornerFusion.start
+            connectorRadius: win._popoutFarCornerFusion.startRadius
         }
         ConnectorBlurRegion {
             barSide: win._oppositeEdges[win._popoutDescriptor.barSide] ?? ""
             body: win._popoutBodyGeometry
             placement: "right"
-            bodyActive: _popoutBodyBlurAnchor._active && barSide !== "" && win._popoutOppositeFused.end
-            connectorRadius: win._popoutOppositeFused.endRadius
+            bodyActive: _popoutBodyBlurAnchor._active && barSide !== "" && win._popoutFarCornerFusion.end
+            connectorRadius: win._popoutFarCornerFusion.endRadius
         }
 
         DockBlurRegion {
