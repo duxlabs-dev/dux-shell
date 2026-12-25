@@ -118,6 +118,9 @@ FocusScope {
             return true;
         }
         _launcherSavedPrimary = dockBackground.targetPrimary;
+        ModalManager.closeAllModalsExcept(null);
+        PopoutManager.closeAllPopouts();
+        TrayMenuManager.closeAllMenus();
         launcherOpen = true;
         return true;
     }
@@ -130,6 +133,14 @@ FocusScope {
         launcherOpen = false;
         if (!surfaceMotion.running)
             _finishLauncherClose();
+    }
+
+    Connections {
+        target: ModalManager
+        function onCloseAllModalsExcept() {
+            if (dock.launcherOpen)
+                dock.closeLauncher();
+        }
     }
 
     onHiddenForFullscreenChanged: if (hiddenForFullscreen && launcherOpen) closeLauncher()

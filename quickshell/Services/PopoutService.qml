@@ -58,7 +58,7 @@ Singleton {
 
     function dockLauncherHostForScreen(screen) {
         const name = screen?.name ?? "";
-        const eligible = dockLauncherHosts.filter(host => host && host.hasApps && host.config?.enabled && !host.usesConnectedFrameChrome && !host.hiddenForFullscreen && (host.hostWindow?.visible ?? true) && (!name || host.modelData?.name === name));
+        const eligible = dockLauncherHosts.filter(host => host && host.hasApps && host.config?.enabled && !host.usesConnectedFrameChrome && !host.hiddenForFullscreen && !(host.fullscreenOnScreen && !host.usesOverlayLayer && !SettingsData.launcherUseOverlayLayer) && (host.hostWindow?.visible ?? true) && (!name || host.modelData?.name === name));
         if (eligible.length === 0)
             return null;
         return eligible.find(host => host.config.mode !== "taskbar") ?? eligible[0];
