@@ -31,13 +31,18 @@ PanelWindow {
     readonly property bool slideFromLeft: slideEdge === "left"
     // Opt-in: the frame has a single slideout slot per screen.
     property bool frameSurfaceEnabled: false
+    readonly property var _activeOtherFullscreenToplevel: (!CompositorService.isHyprland && !CompositorService.isNiri) ? CompositorService.activeFullscreenToplevelOnScreen(modelData) : null
     property var _latchedFullscreenToplevel: null
+    on_ActiveOtherFullscreenToplevelChanged: {
+        if (mappedVisible && _activeOtherFullscreenToplevel)
+            _latchedFullscreenToplevel = _activeOtherFullscreenToplevel;
+    }
     readonly property bool _fullscreenCoversTop: {
         if (CompositorService.isHyprland)
             return CompositorService.fullscreenCoversTopLayer(modelData);
         if (CompositorService.isNiri)
             return CompositorService.visibleNiriFullscreenToplevelOnScreen(modelData);
-        return Boolean(_latchedFullscreenToplevel?.fullscreen) || CompositorService.fullscreenToplevelOnScreen(modelData);
+        return Boolean(_latchedFullscreenToplevel?.fullscreen) || Boolean(_activeOtherFullscreenToplevel);
     }
     readonly property bool inFrameMode: frameSurfaceEnabled && CompositorService.usesConnectedFrameChromeForScreen(modelData)
     readonly property bool frameOwnsConnectedChrome: inFrameMode && mappedVisible && !_fullscreenCoversTop
@@ -56,15 +61,12 @@ PanelWindow {
     property real customTransparency: -1
     property bool mappedVisible: false
     onMappedVisibleChanged: {
-        if (!mappedVisible)
-            _latchedFullscreenToplevel = null;
+        _latchedFullscreenToplevel = mappedVisible ? _activeOtherFullscreenToplevel : null;
     }
     signal aboutToHide
     signal revealed
 
     function show() {
-        if (!mappedVisible && !CompositorService.isHyprland && !CompositorService.isNiri)
-            _latchedFullscreenToplevel = CompositorService.activeFullscreenToplevelOnScreen(modelData);
         contentRequested = true;
         mappedVisible = true;
         Qt.callLater(() => {
