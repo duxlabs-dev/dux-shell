@@ -548,7 +548,9 @@ FocusScope {
     property var iconBlurRegions: []
 
     Instantiator {
-        model: widgetStrip.blurSlots
+        model: ScriptModel {
+            values: widgetStrip.blurSlots
+        }
         onObjectAdded: (index, region) => dock.iconBlurRegions = dock.iconBlurRegions.concat([region])
         onObjectRemoved: (index, region) => dock.iconBlurRegions = dock.iconBlurRegions.filter(other => other !== region)
 
