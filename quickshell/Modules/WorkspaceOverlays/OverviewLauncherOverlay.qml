@@ -114,10 +114,10 @@ Scope {
                 readonly property string searchText: launcherContent?.searchField?.text ?? ""
                 readonly property bool typeInOverview: overviewScope.typeInOverview
 
-                function releaseIdleKeyboardFocus() {
+                function releaseIdleKeyboardFocus(ignoreWindowActive) {
                     if (!typeInOverview || spotlightShown || searchText)
                         return;
-                    if (launcherContent?.searchField?.Window.active)
+                    if (ignoreWindowActive || launcherContent?.searchField?.Window.active)
                         WlrLayershell.releaseKeyboardFocus();
                 }
 
@@ -242,12 +242,38 @@ Scope {
                 }
 
                 function updateFocusOnMap() {
-                    if (typeInOverview)
-                        WlrLayershell.focusOnMap = false;
+                    WlrLayershell.focusOnMap = !typeInOverview;
+                }
+
+                property bool _releaseFocusPending: false
+                property bool _releaseFocusFramePassed: false
+
+                function queueReleaseIdleKeyboardFocus() {
+                    _releaseFocusFramePassed = false;
+                    _releaseFocusPending = true;
+                }
+
+                // Wait a frame for the OnDemand keyboardFocus commit before releasing focus.
+                FrameAnimation {
+                    running: overlayWindow._releaseFocusPending
+                    onTriggered: {
+                        if (!overlayWindow._releaseFocusFramePassed) {
+                            overlayWindow._releaseFocusFramePassed = true;
+                            return;
+                        }
+                        overlayWindow._releaseFocusPending = false;
+                        overlayWindow.releaseIdleKeyboardFocus(true);
+                    }
                 }
 
                 Component.onCompleted: updateFocusOnMap()
-                onTypeInOverviewChanged: updateFocusOnMap()
+                onTypeInOverviewChanged: {
+                    updateFocusOnMap();
+                    if (typeInOverview)
+                        queueReleaseIdleKeyboardFocus();
+                    else
+                        _releaseFocusPending = false;
+                }
 
                 mask: Region {
                     item: overlayVisible && spotlightShown ? spotlightContainer : null

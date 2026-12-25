@@ -36,6 +36,14 @@ test("layout fragment writes gaps auto/custom/off, borders, radius and blur", ()
     assert.doesNotMatch(off.content, /block_capture/);
 });
 
+test("layout fragment adds the overview focus-on-type layer rule only when Umbriel supports it", () => {
+    const supported = Umbriel.layoutConfig({}, 10, 6, true);
+    assert.match(supported.content, /\[\[layer_rule\]\]\nmatch\.namespace = "\^dms:umbriel-overview-spotlight\$"\nfocus_on_type_in_overview = true/);
+
+    assert.doesNotMatch(Umbriel.layoutConfig({}, 10, 6).content, /focus_on_type_in_overview/);
+    assert.doesNotMatch(Umbriel.layoutConfig({}, 10, 6, false).content, /focus_on_type_in_overview/);
+});
+
 test("layout fragment adds DMS layer rules for live blur and notification capture protection", () => {
     const config = Umbriel.layoutConfig({ blurEnabled: true, notificationHideFromScreenShare: true }, 10, 6);
     assert.match(config.content, /\[\[layer_rule\]\]\nmatch\.namespace = "\^dms:\.\*"\nblur_optimized = false/);

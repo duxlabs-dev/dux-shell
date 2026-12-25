@@ -72,7 +72,7 @@ function layoutValues(settings, windowRadius, barSpacing) {
     };
 }
 
-function layoutConfig(settings, windowRadius, barSpacing) {
+function layoutConfig(settings, windowRadius, barSpacing, typeInOverviewSupported) {
     var values = layoutValues(settings, windowRadius, barSpacing);
     var blocks = [HEADER];
     var expected = {};
@@ -92,6 +92,14 @@ function layoutConfig(settings, windowRadius, barSpacing) {
         expected["appearance.blur.radius"] = values.blurRadius;
     } else {
         expected["appearance.blur.radius"] = DEFAULT_BLUR_RADIUS;
+    }
+
+    if (typeInOverviewSupported === true) {
+        blocks.push([
+            "[[layer_rule]]",
+            "match.namespace = \"^dms:umbriel-overview-spotlight$\"",
+            "focus_on_type_in_overview = true"
+        ].join("\n"));
     }
 
     if (settings?.blurEnabled === true) {

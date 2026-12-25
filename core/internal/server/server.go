@@ -695,12 +695,14 @@ func getCapabilities() Capabilities {
 	}
 
 	caps = append(caps, niriCapabilities()...)
+	caps = append(caps, umbrielCapabilities()...)
 
 	return Capabilities{Capabilities: caps}
 }
 
 // Probed once per process, so these never change after the first getServerInfo.
 var niriCapabilities = config.NiriCapabilities
+var umbrielCapabilities = config.UmbrielCapabilities
 
 func getServerInfo() ServerInfo {
 	return ServerInfo{

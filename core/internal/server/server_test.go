@@ -38,6 +38,14 @@ func TestGetCapabilities(t *testing.T) {
 		caps := getCapabilities()
 		assert.Contains(t, caps.Capabilities, "niri.type-in-overview")
 	})
+
+	t.Run("umbriel capabilities from the probe", func(t *testing.T) {
+		original := umbrielCapabilities
+		defer func() { umbrielCapabilities = original }()
+		umbrielCapabilities = func() []string { return []string{config.UmbrielCapTypeInOverview} }
+		caps := getCapabilities()
+		assert.Contains(t, caps.Capabilities, "umbriel.type-in-overview")
+	})
 }
 
 func TestCupsCapabilityIsSticky(t *testing.T) {

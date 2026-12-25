@@ -5,7 +5,8 @@ import qs.Services
 
 Scope {
     OverviewLauncherOverlay {
-        layerNamespace: "dms:umbriel-overview-spotlight"
+        typeInOverview: UmbrielService.focusOnTypeInOverviewRuleActive
+        layerNamespace: UmbrielService.overviewLayerNamespace
         overviewOpen: UmbrielService.overviewOpen
         activeOutput: UmbrielService.focusedOutput
         launcherStyle: SettingsData.umbrielOverviewLauncherStyle
