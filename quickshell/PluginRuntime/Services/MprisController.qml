@@ -58,11 +58,34 @@ Singleton {
             Bridge.act("MprisController", "player", [player.dbusName, "activate"]);
     }
 
-    // A player keeps its position current by itself.
+    // While something shows the position, as the shell's own does it.
+    property int _positionRefs: 0
+
     function addPositionRef() {
+        _positionRefs++;
     }
 
     function removePositionRef() {
+        _positionRefs = Math.max(0, _positionRefs - 1);
+    }
+
+    Timer {
+        interval: 1000
+        running: root._positionRefs > 0 && root.activePlayer?.isPlaying === true
+        repeat: true
+        onTriggered: root.refreshPosition(root.activePlayer)
+    }
+
+    signal positionJumped(string dbusName, real position)
+    onPositionJumped: (dbusName, position) => availablePlayers.find(player => player.dbusName === dbusName)?.locate(position)
+
+    Connections {
+        target: Bridge
+
+        function onHostEvent(name, data) {
+            if (name === "shared.signal" && data.service === "MprisController" && typeof root[data.signal] === "function")
+                root[data.signal](...(data.args ?? []));
+        }
     }
 
     function refreshPosition(player) {

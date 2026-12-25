@@ -35,6 +35,8 @@ Singleton {
     property int _mprisConnectionEpoch: 0
     property int positionConsumers: 0
     property bool refreshingPosition: false
+    // A track is at another position than it would have come to by playing.
+    signal positionJumped(string dbusName, real position)
 
     function refreshPosition(player) {
         if (!player?.positionSupported)
@@ -218,6 +220,7 @@ Singleton {
             readonly property string playerTrackArtist: modelData.trackArtist
             readonly property string playerTrackAlbum: modelData.trackAlbum
             readonly property var playerMetadata: modelData.metadata
+            readonly property real playerPosition: modelData.position
             function syncMeta() {
                 if (playerIsPlaying)
                     root._resolveActivePlayer();
@@ -232,6 +235,10 @@ Singleton {
             onPlayerTrackArtistChanged: syncMeta()
             onPlayerTrackAlbumChanged: syncMeta()
             onPlayerMetadataChanged: syncMeta()
+            onPlayerPositionChanged: {
+                if (!root.refreshingPosition)
+                    root.positionJumped(modelData.dbusName, playerPosition);
+            }
         }
     }
 

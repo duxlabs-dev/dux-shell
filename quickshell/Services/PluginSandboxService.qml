@@ -263,7 +263,7 @@ Singleton {
     // If its worker is doing something the user was asked about and allowed.
     function isBusy(pluginId) {
         const worker = sessions[pluginId]?.worker;
-        return !!worker && (worker.asked > 0 || worker.chosen.busy() || (!worker.launch.shared && worker.sandbox.trackedPrograms > 0));
+        return !!worker && (worker.asked > 0 || worker.chosen.busy || (!worker.launch.shared && worker.sandbox.trackedPrograms > 0));
     }
 
     // If something of it is open that would close if it started again.

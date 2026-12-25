@@ -989,8 +989,7 @@ Singleton {
         }
         if (!late)
             return;
-        _moving[pluginId] = "closed";
-        moveTimer.restart();
+        _setMoving(pluginId, "closed");
     }
 
     // Takes back what a running plugin asked: it stops, and the user has not said anything.
@@ -1028,10 +1027,8 @@ Singleton {
             done(allowed);
         // A permission is a worker's: the plugin moves to the one that has it, and so does one
         // with a command of its own from a worker it shares.
-        if (allowed && (all || need.permission || PluginSandboxService.sharesWorker(pluginId))) {
-            _moving[pluginId] = true;
-            moveTimer.restart();
-        }
+        if (allowed && (all || need.permission || PluginSandboxService.sharesWorker(pluginId)))
+            _setMoving(pluginId, true);
     }
 
     // What PluginAccessModal shows for { pluginId, permissions } or { pluginId, need }.
@@ -1129,24 +1126,45 @@ Singleton {
     // Plugin id -> true if it is to be loaded again with what it was just allowed, or "closed" if
     // that waits until nothing of it is open, which would close.
     property var _moving: ({})
+    readonly property bool _movable: Object.keys(_moving).some(id => _canMove(id))
+    on_MovableChanged: {
+        if (_movable)
+            moveTimer.restart();
+    }
     Timer {
         id: moveTimer
 
+        // What the user just allowed is first started, and what is over told of.
         interval: 1200
         onTriggered: root._move()
     }
 
     // Not while its worker still does what the user just allowed: that would end with it.
+    function _canMove(pluginId) {
+        return !loadedPlugins[pluginId] || !(PluginSandboxService.isBusy(pluginId) || (_moving[pluginId] === "closed" && PluginSandboxService.isShowing(pluginId)));
+    }
+
+    function _setMoving(pluginId, how) {
+        _moving = Object.assign({}, _moving, {
+            [pluginId]: how
+        });
+        moveTimer.restart();
+    }
+
+    function _dropMoving(pluginIds) {
+        const left = Object.assign({}, _moving);
+        for (const id of pluginIds)
+            delete left[id];
+        _moving = left;
+    }
+
     function _move() {
-        for (const id of Object.keys(_moving)) {
-            if (loadedPlugins[id] && (PluginSandboxService.isBusy(id) || (_moving[id] === "closed" && PluginSandboxService.isShowing(id))))
-                continue;
-            delete _moving[id];
+        const ready = Object.keys(_moving).filter(id => _canMove(id));
+        _dropMoving(ready);
+        for (const id of ready) {
             if (loadedPlugins[id])
                 reloadPlugin(id);
         }
-        if (Object.keys(_moving).length > 0)
-            moveTimer.restart();
     }
 
     function _recordAccess(pluginId, permissions) {
@@ -1952,7 +1970,7 @@ Singleton {
 
         IslandActivityService.clearSource(pluginId);
         NotificationInterceptorService.clearSource(pluginId);
-        delete _moving[pluginId];
+        _dropMoving([pluginId]);
         _dropAsks(pluginId);
         PluginSandboxService.stop(pluginId);
         _takeAwaited(pluginId)?.settle(false, "cancelled");

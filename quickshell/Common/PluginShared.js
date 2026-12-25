@@ -477,6 +477,7 @@ const STATE = {
                 activePlayer: _player,
                 availablePlayers: _players
             },
+            signals: ["positionJumped"],
             calls: {
                 play: [],
                 pause: [],

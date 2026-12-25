@@ -173,7 +173,7 @@ function service({ files = {}, stored = {}, sources = { "Widget.qml": "import qs
     context.root = context;
     for (const name of [
         "_isRecordOf", "_askedAccess", "_sessionAsked", "_setSession", "_setAsked", "_allowedNow", "commandAllowed",
-        "allowedCommands", "refusedCommands", "_commandLines", "_refusedNow", "forgetCommand", "_decide", "_dropAsks", "_move",
+        "allowedCommands", "refusedCommands", "_commandLines", "_refusedNow", "forgetCommand", "_decide", "_dropAsks", "_move", "_canMove", "_setMoving", "_dropMoving",
         "_declared", "_detected", "_identity", "_offered", "_carryOver", "_onThisComputer", "accessLevel", "askForNamed", "allowChosen", "lookAtChosen",
         "_wantedUnasked", "_refreshWanted", "_missingPermissions", "accessDescription", "_startQuestion",
         "_cancelStart", "_allowAll", "isPluginEnabled", "askAccess", "answerAsk", "accessQuestion", "_recordAccess", "_inUse",
@@ -1114,7 +1114,10 @@ test("reload waits while the plugin is busy", () => {
     made.calls.busy = true;
     made.context._move();
     assert.equal(made.calls.reloaded, undefined);
+    // What starts the wait again once it is over.
+    assert.equal(made.context._canMove("p"), false);
     made.calls.busy = false;
+    assert.equal(made.context._canMove("p"), true);
     made.context._move();
     assert.deepEqual([made.calls.reloaded, Object.keys(made.context._moving)], [["p"], []]);
 });

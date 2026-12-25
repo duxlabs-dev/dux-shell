@@ -1,10 +1,16 @@
 import QtQuick
+import Quickshell.Sandbox
 import qs.Runtime
 
 // A media player as the shell reports it. What a plugin sets is asked of the shell, and shown
-// as set until the shell says what came of it.
-QtObject {
+// as set until the shell says what came of it. The position is counted here, from where the shell
+// said it was when the track started, stopped or jumped.
+PlaybackPosition {
     id: root
+
+    playing: isPlaying
+    speed: rate
+    duration: length
 
     property var row: ({})
     readonly property string identity: row.identity ?? ""
@@ -43,15 +49,11 @@ QtObject {
     property real volume: 0
     property bool shuffle: false
     property int loopState: 0
-    property real position: 0
 
     // True while a value is the shell's and not one the plugin sets.
     property bool _taking: false
-    // Where the track was at `_since`, and what `position` was last made of it.
-    property real _known: 0
-    property real _since: 0
-    property real _shown: 0
-    property real _asked: 0
+    // Number of the last question where the track is. What the plugin sets makes its answer old.
+    property int _asked: 0
     readonly property string _track: [trackTitle, trackArtist, metadata["mpris:trackid"] ?? "", length].join("\n")
 
     onRowChanged: {
@@ -68,19 +70,8 @@ QtObject {
     onIsPlayingChanged: _locate()
     Component.onCompleted: _locate()
 
-    // Emitted by the plugin as well, which is how it has the position read again.
-    onPositionChanged: {
-        if (_taking)
-            return;
-        if (position === _shown) {
-            _show();
-            return;
-        }
-        _known = position;
-        _since = Date.now();
-        _shown = position;
-        // What the shell still says of where it was is no longer true.
-        _asked = _since;
+    onPositionSet: position => {
+        _asked++;
         act("position", position);
     }
 
@@ -93,41 +84,14 @@ QtObject {
             act(action, value);
     }
 
-    // The shell does not send the position, which moves all the time: it is asked for when it
-    // jumps, and counted from there.
     function _locate() {
         if (!positionSupported || !dbusName)
             return;
-        _asked = Date.now();
-        const asked = _asked;
+        const asked = ++_asked;
         Bridge.act("MprisController", "playerPosition", [dbusName], result => {
-            if (asked !== root._asked || typeof result !== "number")
-                return;
-            root._known = result;
-            root._since = Date.now();
-            root._show();
+            if (asked === root._asked && typeof result === "number")
+                root.locate(result);
         });
-    }
-
-    function _show() {
-        const at = _known + (isPlaying ? (Date.now() - _since) / 1000 * rate : 0);
-        _taking = true;
-        _shown = length > 0 ? Math.min(length, at) : at;
-        position = _shown;
-        _taking = false;
-    }
-
-    // Often enough for lyrics that read the position by themselves.
-    readonly property Timer _clock: Timer {
-        interval: 250
-        repeat: true
-        running: root.isPlaying && root.positionSupported
-        onTriggered: {
-            root._show();
-            // Another program may have moved it.
-            if (Date.now() - root._asked > 10000)
-                root._locate();
-        }
     }
 
     function play() {

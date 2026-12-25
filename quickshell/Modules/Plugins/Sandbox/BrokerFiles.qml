@@ -22,13 +22,11 @@ QtObject {
     property var _coming: ({})
     // The same -> { from, to } of a file to save to, for as long as the worker runs.
     property var _saves: ({})
-    // Until when a file that was chosen to save to is waited for.
-    property real _saving: 0
+    // If a file that was chosen to save to is still waited for.
+    property bool _saving: false
 
     // If the worker is needed for a file the user chose.
-    function busy() {
-        return Object.keys(_coming).length > 0 || Date.now() < _saving;
-    }
+    readonly property bool busy: _saving || Object.keys(_coming).length > 0
 
     // done(paths): what the plugin may be told of `paths`, once it can use them. What reaches more
     // than a file does is asked about first, and left out if the user refuses it.
@@ -81,12 +79,15 @@ QtObject {
         const id = String(_count);
         if (saving) {
             plan.files.forEach((file, i) => _saves[id + "/" + i] = file);
-            _saving = Date.now() + 60000;
+            _saving = true;
+            unsaved.restart();
         }
-        _coming[id] = {
-            files: saving ? [] : plan.files,
-            done: answer
-        };
+        _coming = Object.assign({}, _coming, {
+            [id]: {
+                files: saving ? [] : plan.files,
+                done: answer
+            }
+        });
         session.send("picked", {
             id: id,
             saving: saving,
@@ -99,8 +100,10 @@ QtObject {
     }
 
     function _come(id, there) {
-        const pick = _coming[id];
-        delete _coming[id];
+        const coming = Object.assign({}, _coming);
+        const pick = coming[id];
+        delete coming[id];
+        _coming = coming;
         pick?.done(there);
     }
 
@@ -119,7 +122,7 @@ QtObject {
         const run = picked ? PluginShared.givesFiles(files) : PluginShared.savesFile(files[0]);
         session._spawn(request, run.command, ({}), "", 0, false, true, run.files);
         if (!picked && request.pending)
-            request.pendingChanged.connect(() => root._saving = 0);
+            request.pendingChanged.connect(() => root._saving = false);
         return true;
     }
 
@@ -159,6 +162,12 @@ QtObject {
         }
     }
 
+    // Nor does one that never writes the file it was given.
+    readonly property Timer unsaved: Timer {
+        interval: 60000
+        onTriggered: root._saving = false
+    }
+
     readonly property Connections stopped: Connections {
         target: root.session.sandbox
 
@@ -167,7 +176,7 @@ QtObject {
                 return;
             root._coming = ({});
             root._saves = ({});
-            root._saving = 0;
+            root._saving = false;
         }
     }
 }
