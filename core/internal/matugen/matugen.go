@@ -121,6 +121,7 @@ type Options struct {
 	TerminalsAlwaysDark bool
 	TerminalOpacity     int
 	TerminalPalette     string
+	TerminalColors      string
 	SkipTemplates       string
 	IconFolders         bool
 	IconAppStyle        string // color, tinted, themed, monochrome or glass
@@ -461,8 +462,8 @@ func buildOnce(opts *Options) (bool, error) {
 			primaryLight = primaryDark
 		}
 
-		dank16JSON = generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, "")
-		dank16TermJSON := generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, opts.TerminalPalette)
+		dank16JSON = generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, "", themePalettes{})
+		dank16TermJSON := generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, opts.TerminalPalette, parseTerminalColors(opts.TerminalColors))
 		importData := fmt.Sprintf(`{"colors": %s, "dank16": %s, "dank16term": %s}`, opts.StockColors, dank16JSON, dank16TermJSON)
 		importArgs = []string{"--import-json-string", importData}
 
@@ -534,9 +535,9 @@ func buildOnce(opts *Options) (bool, error) {
 			primaryLight = primaryDark
 		}
 
-		dank16JSON = generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, "")
+		dank16JSON = generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, "", themePalettes{})
 		// The terminal palette only reaches the terminal templates; editor themes and user templates keep dank16.
-		dank16Term := paletteInjection{Namespace: "dank16term", JSON: generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, opts.TerminalPalette)}
+		dank16Term := paletteInjection{Namespace: "dank16term", JSON: generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, opts.TerminalPalette, themePalettes{})}
 		injections := append([]paletteInjection{dank16Term}, InjectedPalettes(opts.ConfigDir, sourceImage, opts.Mode)...)
 		importArgs = []string{"--import-json-string", buildImportData(dank16JSON, sourceImage, specColors, injections)}
 
@@ -1632,7 +1633,53 @@ func extractNestedColor(jsonStr, colorName, variant string) string {
 	return color
 }
 
-func generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight string, mode ColorMode, profile string) string {
+type themePalettes struct {
+	dark, light *dank16.Palette
+}
+
+// A theme's own terminal palettes; a missing or invalid one falls back to dank16.
+func parseTerminalColors(raw string) themePalettes {
+	if raw == "" {
+		return themePalettes{}
+	}
+	var modes map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(raw), &modes); err != nil {
+		log.Warnf("Ignoring terminal colors: %v", err)
+		return themePalettes{}
+	}
+	return themePalettes{
+		dark:  parseTerminalPalette("dark", modes["dark"]),
+		light: parseTerminalPalette("light", modes["light"]),
+	}
+}
+
+func parseTerminalPalette(mode string, raw json.RawMessage) *dank16.Palette {
+	if len(raw) == 0 || string(raw) == "null" {
+		return nil
+	}
+	var colors []string
+	if err := json.Unmarshal(raw, &colors); err != nil {
+		log.Warnf("Ignoring %s terminal colors: %v", mode, err)
+		return nil
+	}
+	var hex [16]string
+	if len(colors) != len(hex) {
+		log.Warnf("Ignoring %s terminal colors: got %d, need %d", mode, len(colors), len(hex))
+		return nil
+	}
+	for i, color := range colors {
+		normalized, err := NormalizeHexColor(color)
+		if err != nil {
+			log.Warnf("Ignoring %s terminal colors: color %d: %v", mode, i, err)
+			return nil
+		}
+		hex[i] = normalized
+	}
+	palette := dank16.NewPalette(hex)
+	return &palette
+}
+
+func generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight string, mode ColorMode, profile string, fixed themePalettes) string {
 	variantOpts := dank16.VariantOptions{
 		PrimaryDark:     primaryDark,
 		PrimaryLight:    primaryLight,
@@ -1643,6 +1690,8 @@ func generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight
 		UseDPS:          true,
 		IsLightMode:     mode == ColorModeLight,
 		Profile:         profile,
+		FixedDark:       fixed.dark,
+		FixedLight:      fixed.light,
 	}
 	variantColors := dank16.GenerateVariantPalette(variantOpts)
 	return dank16.GenerateVariantJSON(variantColors)

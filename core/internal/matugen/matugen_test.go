@@ -1234,7 +1234,7 @@ func TestAppendTerminalConfigOpacity(t *testing.T) {
 
 func TestGenerateDank16VariantsProfile(t *testing.T) {
 	gen := func(profile string) map[string]any {
-		out := generateDank16Variants("#8ad0ee", "#1c5070", "#0f1417", "#f5fafd", "#1b2023", "#e9eef2", ColorModeDark, profile)
+		out := generateDank16Variants("#8ad0ee", "#1c5070", "#0f1417", "#f5fafd", "#1b2023", "#e9eef2", ColorModeDark, profile, themePalettes{})
 		var m map[string]any
 		if err := json.Unmarshal([]byte(out), &m); err != nil {
 			t.Fatal(err)
@@ -1244,6 +1244,45 @@ func TestGenerateDank16VariantsProfile(t *testing.T) {
 	def, high := gen(""), gen("high")
 	assert.NotEqual(t, def["color1"], high["color1"])
 	assert.Equal(t, def["color0"], high["color0"])
+}
+
+func TestThemeTerminalColors(t *testing.T) {
+	list := func(n int, format string) string {
+		colors := make([]string, n)
+		for i := range colors {
+			colors[i] = fmt.Sprintf(format, i)
+		}
+		out, err := json.Marshal(colors)
+		require.NoError(t, err)
+		return string(out)
+	}
+	gen := func(raw string) map[string]map[string]map[string]string {
+		out := generateDank16Variants("#8ad0ee", "#1c5070", "#0f1417", "#f5fafd", "#1b2023", "#e9eef2", ColorModeLight, "high", parseTerminalColors(raw))
+		var m map[string]map[string]map[string]string
+		require.NoError(t, json.Unmarshal([]byte(out), &m))
+		return m
+	}
+	generated := gen("")
+
+	both := gen(`{"dark":` + list(16, "#C340%02X") + `,"light":` + list(16, "957f%02x") + `}`)
+	for i := range 16 {
+		slot := both[fmt.Sprintf("color%d", i)]
+		assert.Equal(t, fmt.Sprintf("#c340%02x", i), slot["dark"]["hex"])
+		assert.Equal(t, fmt.Sprintf("#957f%02x", i), slot["light"]["hex"])
+		assert.Equal(t, fmt.Sprintf("957f%02x", i), slot["default"]["hex_stripped"])
+	}
+
+	darkOnly := gen(`{"dark":` + list(16, "#c340%02x") + `}`)
+	assert.Equal(t, "#c34005", darkOnly["color5"]["dark"]["hex"])
+	assert.Equal(t, generated["color5"]["light"], darkOnly["color5"]["light"], "a dark palette must not land on a light background")
+
+	lastInvalid := strings.Replace(list(16, "#c340%02x"), "#c3400f", "red", 1)
+	for _, bad := range []string{list(15, "#c340%02x"), list(17, "#c340%02x"), lastInvalid, `"#c34043"`, `null`} {
+		got := gen(`{"dark":` + bad + `,"light":` + list(16, "#957f%02x") + `}`)
+		assert.Equal(t, generated["color5"]["dark"], got["color5"]["dark"], bad)
+		assert.Equal(t, "#957f05", got["color5"]["light"]["hex"], bad)
+	}
+	assert.Equal(t, generated, gen("not json"))
 }
 
 func TestTerminalPaletteOnlyReachesTerminalTemplates(t *testing.T) {
