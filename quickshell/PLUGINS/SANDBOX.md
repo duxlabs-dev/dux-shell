@@ -115,6 +115,16 @@ What keeps a plugin inside the shell today:
 
 `Common/PluginApi.js` is the list, generated from the shell's sources by `scripts/gen-plugin-runtime.mjs`. Adding a stand-in to `PluginRuntime/` and running the script moves the plugins that needed it into workers.
 
+To see which plugins are in a worker now:
+
+```
+$ dms ipc call plugins sandboxed
+calculator [running] pid=48213 access=network
+dockerManager [idle] pid=- access=process
+```
+
+Plugins that share a worker have the same `pid`, the Bubblewrap process that everything in that sandbox runs under. A worker that nothing on screen needs is `idle`: it has no process.
+
 ## What differs in a worker
 
 - The stand-ins hold what the shell tells them. `SettingsData` and `SessionData` are read only, apart from the plugin's own settings. Services are followed only if the plugin's code mentions them.

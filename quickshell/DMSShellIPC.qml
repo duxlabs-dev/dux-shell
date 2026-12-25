@@ -1440,6 +1440,13 @@ Item {
             return plugins.map(p => `${p.id} [${p.loaded ? "loaded" : "disabled"}]`).join("\n");
         }
 
+        function sandboxed(): string {
+            const plugins = PluginSandboxService.sandboxed();
+            if (plugins.length === 0)
+                return "No sandboxed plugins";
+            return plugins.map(p => `${p.id} [${p.state}] pid=${p.processId || "-"} access=${PluginService.effectivePermissions(p.id).join(",") || "-"}`).join("\n");
+        }
+
         function status(pluginId: string): string {
             if (!pluginId)
                 return "ERROR: No plugin ID specified";

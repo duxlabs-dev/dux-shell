@@ -206,6 +206,21 @@ Singleton {
         };
     }
 
+    // The plugins that run outside of the shell. Those that share a worker have one process
+    // id, which is 0 while the worker is not running. A worker starts once it is needed.
+    function sandboxed() {
+        return Object.keys(sessions).sort().map(pluginId => {
+            const session = sessions[pluginId];
+            const running = session.worker.running;
+            const failed = (session.failure || session.worker.failure) !== "";
+            return {
+                id: pluginId,
+                state: failed ? "failed" : !running ? "idle" : session.ready ? "running" : "starting",
+                processId: running ? session.sandbox.processId ?? 0 : 0
+            };
+        });
+    }
+
     // If its worker is doing something the user was asked about and allowed.
     function isBusy(pluginId) {
         return (sessions[pluginId]?.worker.asked ?? 0) > 0;

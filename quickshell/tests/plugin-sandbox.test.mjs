@@ -1147,6 +1147,39 @@ test("a placed widget starts its plugin without asking for anything", () => {
     }
 });
 
+test("the sandboxed plugins are listed with their state and process", () => {
+    const worker = (running, failure = "") => ({ running, failure });
+    const session = (worker, ready, processId) => ({ worker, ready, failure: "", sandbox: { processId } });
+    const shared = worker(true);
+    const context = vm.createContext({
+        sessions: {
+            notes: session(shared, true, 41),
+            clock: session(shared, true, 41),
+            docker: session(worker(false), false, 0),
+            lyrics: session(worker(true), false, 43),
+            broken: session(worker(false, "the worker crashed"), false, 0),
+            // A runtime that does not say the process.
+            older: session(worker(true), true, undefined)
+        },
+        PluginService: { effectivePermissions: id => id === "docker" ? ["process", "network"] : [] }
+    });
+    vm.runInContext(functionSource("../Services/PluginSandboxService.qml", "sandboxed"), context);
+    context.PluginSandboxService = { sandboxed: context.sandboxed };
+    const source = readFileSync(new URL("../DMSShellIPC.qml", import.meta.url), "utf8");
+    const handler = source.match(/function sandboxed\(\): string (\{[\s\S]*?\n        \})/)[1];
+    const print = vm.runInContext("(function () " + handler + ")", context);
+    assert.deepEqual(print().split("\n"), [
+        "broken [failed] pid=- access=-",
+        "clock [running] pid=41 access=-",
+        "docker [idle] pid=- access=process,network",
+        "lyrics [starting] pid=43 access=-",
+        "notes [running] pid=41 access=-",
+        "older [running] pid=- access=-"
+    ]);
+    context.sessions = {};
+    assert.equal(print(), "No sandboxed plugins");
+});
+
 test("a worker is launched with the granted access only", () => {
     const home = "/home/u";
     const data = home + "/.local/share/dms";
