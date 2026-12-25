@@ -96,6 +96,21 @@ DockContextMenuBase {
         }
         close();
     }
+    function middleClick(member) {
+        if ((anchorItem?.options?.middleClickAction ?? "close") === "launch") {
+            strip?.launchApp(member.appId, member.core, member.entry);
+            return;
+        }
+        const toplevels = memberWindows(member);
+        if (!toplevels.length) {
+            const separate = strip?.options?.separatePinnedAndRunningApps && strip?.options?.showRunningApps !== false;
+            if (!strip?.groupByApp || separate)
+                strip?.launchApp(member.appId, member.core, member.entry);
+            return;
+        }
+        const focused = toplevels.findIndex(toplevel => anchorItem?.isToplevelFocused(toplevel) ?? false);
+        toplevels[focused >= 0 ? focused : 0]?.close();
+    }
     function memberAt(point) {
         const viewport = list.mapFromItem(null, point.x, point.y);
         if (!list.contains(viewport))
@@ -533,7 +548,7 @@ DockContextMenuBase {
         MouseArea {
             id: pointer
             anchors.fill: parent
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             hoverEnabled: true
             enabled: !root.screenshotActive
             cursorShape: tile.dragSource ? Qt.DragMoveCursor : Qt.PointingHandCursor
@@ -581,7 +596,9 @@ DockContextMenuBase {
             onClicked: mouse => {
                 if (root.memberDragActive)
                     return;
-                if (mouse.button === Qt.RightButton)
+                if (mouse.button === Qt.MiddleButton)
+                    root.middleClick(tile.modelData);
+                else if (mouse.button === Qt.RightButton)
                     root.openActions(pointer, mouse.x, mouse.y, tile.modelData.id);
                 else if (!lifted)
                     root.launch(tile.modelData);
