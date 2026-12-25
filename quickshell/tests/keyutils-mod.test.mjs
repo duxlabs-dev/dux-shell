@@ -78,3 +78,16 @@ test("release and pass-through follow niri's trigger rules", () => {
         assert.equal(keys.isScrollTrigger(key), scroll, key);
     }
 });
+
+test("keyboard backlight brightness keys resolve for shortcut capture and search", () => {
+    assert.equal(keys.chordToken(16777397, 0, [], 0, "Super", "Mod"), "XF86KbdBrightnessUp");
+    assert.equal(keys.chordToken(16777398, 0, [], 0, "Super", "Mod"), "XF86KbdBrightnessDown");
+    assert.equal(
+        keys.shortcutFromSearchKey({ key: 16777397, modifiers: 0, text: "", nativeScanCode: 0 }, "Super", "Mod"),
+        "XF86KbdBrightnessUp"
+    );
+    assert.equal(
+        keys.shortcutFromSearchKey({ key: 16777398, modifiers: 0, text: "", nativeScanCode: 0 }, "Super", "Mod"),
+        "XF86KbdBrightnessDown"
+    );
+});
