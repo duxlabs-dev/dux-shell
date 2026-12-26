@@ -726,14 +726,11 @@ Item {
         if (query.startsWith("/")) {
             var prefix = Utils.parseFileSearchPrefix(query);
             var explicitType = prefix && prefix.type !== null ? prefix.type : null;
-            var targetType = explicitType !== null ? explicitType : (SessionData.launcherLastFileSearchType || "all");
+            var targetType = explicitType !== null ? explicitType : "all";
             if (searchMode !== "files") {
                 setMode("files", true, targetType);
             } else if (fileSearchType !== targetType) {
                 fileSearchType = targetType;
-            }
-            if (explicitType !== null && SessionData.launcherLastFileSearchType !== explicitType) {
-                SessionData.setLauncherLastFileSearchType(explicitType);
             }
         }
 
@@ -766,7 +763,7 @@ Item {
         searchMode = mode;
         if (mode === "files") {
             DSearchService.recheck();
-            fileSearchType = fileTypeOverride !== undefined ? fileTypeOverride : (SessionData.launcherLastFileSearchType || "all");
+            fileSearchType = fileTypeOverride !== undefined ? fileTypeOverride : (viewModeContext === "spotlight" ? "all" : (SessionData.launcherLastFileSearchType || "all"));
         }
         modeChanged(mode, !isAutoSwitch && notPersist !== true);
         performSearch();
@@ -850,7 +847,7 @@ Item {
         historyIndex = -1;
         previousSearchMode = "all";
         autoSwitchedToFiles = false;
-        fileSearchType = SessionData.launcherLastFileSearchType || "all";
+        fileSearchType = viewModeContext === "spotlight" ? "all" : (SessionData.launcherLastFileSearchType || "all");
         fileSearchExt = "";
         fileSearchFolder = "";
         fileSearchSort = "score";
