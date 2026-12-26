@@ -24,6 +24,7 @@ const (
 	checkTimeout           = 5 * time.Minute
 	retryIntervalSeconds   = 5 * 60
 	upgradeTimeout         = 30 * time.Minute
+	publishInterval        = 150 * time.Millisecond
 )
 
 // A var so tests can skip the linger.
@@ -740,8 +741,26 @@ func (m *Manager) notifier() {
 		case <-m.stopChan:
 			return
 		case <-m.notifyDirty:
-			m.subscribers.Publish(m.GetState())
+			state := m.GetState()
+			m.subscribers.PublishLatest(state)
+			if state.Phase != PhaseUpgrading {
+				continue
+			}
 		}
+		select {
+		case <-m.stopChan:
+			m.publishPending()
+			return
+		case <-time.After(publishInterval):
+		}
+	}
+}
+
+func (m *Manager) publishPending() {
+	select {
+	case <-m.notifyDirty:
+		m.subscribers.PublishLatest(m.GetState())
+	default:
 	}
 }
 
