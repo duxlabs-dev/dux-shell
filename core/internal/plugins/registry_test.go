@@ -384,7 +384,6 @@ func TestRegistriesDisabledByPolicy(t *testing.T) {
 func TestUpdate(t *testing.T) {
 	t.Run("skips the pull while the clone is fresh", func(t *testing.T) {
 		registry, fs, tmpDir := setupTestRegistry(t)
-		registry.maxAge = registryMaxAge
 		dir := filepath.Join(tmpDir, "test")
 		require.NoError(t, fs.MkdirAll(dir, 0o755))
 
@@ -409,12 +408,12 @@ func TestUpdate(t *testing.T) {
 
 	t.Run("pulls when the stamp is dated in the future", func(t *testing.T) {
 		registry, fs, tmpDir := setupTestRegistry(t)
-		registry.maxAge = registryMaxAge
 		src := registry.registries[0]
 		require.NoError(t, fs.MkdirAll(filepath.Join(tmpDir, src.Name), 0o755))
-		require.NoError(t, afero.WriteFile(fs, registry.stampPath(src), nil, 0o600))
+		stamp := filepath.Join(tmpDir, src.Name+".pulled")
+		require.NoError(t, afero.WriteFile(fs, stamp, nil, 0o600))
 		future := time.Now().Add(24 * time.Hour)
-		require.NoError(t, fs.Chtimes(registry.stampPath(src), future, future))
+		require.NoError(t, fs.Chtimes(stamp, future, future))
 
 		pulls := 0
 		registry.git = &mockGitClient{

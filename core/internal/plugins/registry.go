@@ -314,10 +314,7 @@ type Registry struct {
 	registries []registries.Source
 	plugins    []Plugin
 	git        GitClient
-	maxAge     time.Duration
 }
-
-const registryMaxAge = 5 * time.Minute
 
 func NewRegistry() (*Registry, error) {
 	return NewRegistryWithFs(afero.NewOsFs())
@@ -333,74 +330,7 @@ func NewRegistryWithFs(fs afero.Fs) (*Registry, error) {
 		cacheDir:   registries.CacheDir(),
 		registries: sources,
 		git:        &realGitClient{},
-		maxAge:     registryMaxAge,
 	}, nil
-}
-
-func (r *Registry) stampPath(src registries.Source) string {
-	return r.cacheDirFor(src) + ".pulled"
-}
-
-func (r *Registry) fresh(src registries.Source) bool {
-	if r.maxAge <= 0 {
-		return false
-	}
-	info, err := r.fs.Stat(r.stampPath(src))
-	if err != nil {
-		return false
-	}
-	// A stamp from the future (clock change, tampering) would otherwise never expire.
-	age := time.Since(info.ModTime())
-	return age >= 0 && age < r.maxAge
-}
-
-func (r *Registry) touch(src registries.Source) {
-	path := r.stampPath(src)
-	if err := afero.WriteFile(r.fs, path, nil, 0o600); err != nil {
-		return
-	}
-	now := time.Now()
-	_ = r.fs.Chtimes(path, now, now)
-}
-
-func (r *Registry) cacheDirFor(src registries.Source) string {
-	return filepath.Join(r.cacheDir, src.Name)
-}
-
-// A cached clone is reused only when its origin still matches the configured
-// URL; renamed or re-pointed registries re-clone instead of pulling from the
-// stale remote. A clone pulled within maxAge is used as is unless forced.
-func (r *Registry) updateOne(src registries.Source, force bool) error {
-	dir := r.cacheDirFor(src)
-	exists, err := afero.DirExists(r.fs, dir)
-	if err != nil {
-		return fmt.Errorf("failed to check cache directory: %w", err)
-	}
-
-	if exists {
-		origin, originErr := r.git.OriginURL(dir)
-		if originErr == nil && origin == src.URL {
-			if !force && r.fresh(src) {
-				return nil
-			}
-			if r.git.Pull(dir) == nil {
-				r.touch(src)
-				return nil
-			}
-		}
-		if err := r.fs.RemoveAll(dir); err != nil {
-			return fmt.Errorf("failed to remove stale registry cache: %w", err)
-		}
-	}
-
-	if err := r.fs.MkdirAll(filepath.Dir(dir), 0o700); err != nil {
-		return fmt.Errorf("failed to create cache directory: %w", err)
-	}
-	if err := r.git.PlainClone(dir, src.URL); err != nil {
-		return fmt.Errorf("failed to clone: %w", err)
-	}
-	r.touch(src)
-	return nil
 }
 
 // A registry without a plugins/ directory is a valid themes-only registry.
@@ -461,14 +391,6 @@ func (r *Registry) loadEntries(pluginsDir string) ([]Plugin, error) {
 	return plugins, nil
 }
 
-// Pre-multi-registry caches were a single clone at the base dir; the per-name
-// layout nests under it, so a leftover clone is deleted wholesale first.
-func (r *Registry) resetLegacyCache() {
-	if exists, _ := afero.DirExists(r.fs, filepath.Join(r.cacheDir, ".git")); exists {
-		_ = r.fs.RemoveAll(r.cacheDir)
-	}
-}
-
 // Update refreshes every configured registry, aggregating plugins in
 // declaration order (first occurrence of an ID wins). A failing registry is
 // reported in the joined error but does not block the others.
@@ -482,25 +404,13 @@ func (r *Registry) Refresh() error {
 }
 
 func (r *Registry) update(force bool) error {
-	unlock, err := registries.LockCache()
-	if err != nil {
-		return err
-	}
-	defer unlock()
-
-	r.resetLegacyCache()
 	r.plugins = []Plugin{}
 	seen := make(map[string]struct{})
-	var errs []error
-	for _, src := range r.registries {
-		if err := r.updateOne(src, force); err != nil {
-			errs = append(errs, fmt.Errorf("registry %s: %w", src.Name, err))
-			continue
-		}
-		plugins, err := r.loadPluginsFrom(r.cacheDirFor(src))
+	cache := registries.Cache{Fs: r.fs, Dir: r.cacheDir, Git: r.git}
+	return cache.Update(r.registries, force, func(dir string) error {
+		plugins, err := r.loadPluginsFrom(dir)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("registry %s: %w", src.Name, err))
-			continue
+			return err
 		}
 		for _, p := range plugins {
 			if _, dup := seen[p.ID]; dup {
@@ -509,8 +419,8 @@ func (r *Registry) update(force bool) error {
 			seen[p.ID] = struct{}{}
 			r.plugins = append(r.plugins, p)
 		}
-	}
-	return errors.Join(errs...)
+		return nil
+	})
 }
 
 func (r *Registry) List() ([]Plugin, error) {
