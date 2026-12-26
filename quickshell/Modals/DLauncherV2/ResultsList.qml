@@ -368,12 +368,19 @@ Item {
     }
 
     function handleExpandedKey(event) {
+        const item = controller?.selectedItem;
+        // No search starts with a space, so in the empty field Space opens or closes the selected card
+        const space = event.key === Qt.Key_Space && event.modifiers === Qt.NoModifier && controller?.searchQuery === "" && !controller.activeFolderId && focusReturnTarget?.inputFocused && Live.isLive(item?.section);
+        const toggles = space && !!item.data?.expandable;
         try {
-            return controller?.selectedItem?.id === controller?.expandedItemId && typeof mainListView.currentItem?.stripCard?.item?.handleKey === "function" && mainListView.currentItem.stripCard.item.handleKey(event) === true;
+            if ((item?.id === controller?.expandedItemId && !(toggles && event.isAutoRepeat) || space && !toggles) && typeof mainListView.currentItem?.stripCard?.item?.handleKey === "function" && mainListView.currentItem.stripCard.item.handleKey(event) === true)
+                return true;
         } catch (e) {
             controller.log.warn("Launcher section card handleKey failed:", e);
-            return false;
         }
+        if (toggles && !event.isAutoRepeat)
+            controller.executeItem(item);
+        return toggles;
     }
 
     function _rebuildVisualModel() {
@@ -595,6 +602,10 @@ Item {
                 height: 0
             };
         }
+        // A new search starts at the top; else sections coming back above the first row stay out of view
+        function onSearchQueryChanged() {
+            root.resetScroll();
+        }
         function onSectionExpanded(sectionId) {
             root._pendingSectionId = sectionId;
             rebuildTimer.restart();
@@ -787,12 +798,34 @@ Item {
                 lastInGroup: gridRow || !card && (row?.lastInGroup ?? true)
                 readonly property real cellWidth: gridRow ? Math.floor(mainListView.width / row.cols) : mainListView.width
                 readonly property int column: gridRow ? row.items.findIndex(entry => entry.flatIndex === root.controller?.selectedFlatIndex) : 0
-                x: card ? card.maskX + LauncherMetrics.rowCardGap / 2 : gridRow ? (I18n.isRtl ? mainListView.width - (column + 1) * cellWidth : column * cellWidth) + LauncherMetrics.tileGap / 2 : 0
+                x: card ? LauncherMetrics.rowCardGap / 2 : gridRow ? (I18n.isRtl ? mainListView.width - (column + 1) * cellWidth : column * cellWidth) + LauncherMetrics.tileGap / 2 : 0
                 y: (mainListView.currentItem?.y ?? 0) + (tiled ? LauncherMetrics.tileGap / 2 : 0)
                 width: card ? card.maskWidth - LauncherMetrics.rowCardGap : cellWidth - (gridRow ? LauncherMetrics.tileGap : 0)
                 height: card ? card.surfaceHeight : Math.max(0, (mainListView.currentItem?.height ?? 0) - (tiled ? LauncherMetrics.tileGap : LauncherMetrics.rowGap))
                 visible: row?.type === "list_item" || gridRow && column >= 0 || card !== null
                 ring: card !== null
+
+                // Cards move while the row resizes, so the ring sits on its card and only the way from the last one is animated
+                property Item lastCard
+                property real slide
+                transform: Translate {
+                    x: (card?.maskX ?? 0) + slide
+                }
+                // A refresh of the row changes the current card and changes it back in one go
+                onCardChanged: Qt.callLater(follow)
+                function follow() {
+                    if (card === lastCard)
+                        return;
+                    slide = animate && !Theme.reduceMotion ? (lastCard?.maskX ?? 0) + slide - (card?.maskX ?? 0) : 0;
+                    lastCard = card;
+                    settle.restart();
+                }
+                DCommon.DAnim on slide {
+                    id: settle
+                    to: 0
+                    duration: Theme.expressiveDurations.expressiveFastEffects
+                    easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
+                }
             }
 
             delegate: Item {
@@ -1091,8 +1124,14 @@ Item {
                             readonly property bool selected: strip.currentIndex === index
                             readonly property bool expanded: index >= 0 && strip.expandedIndex === index
                             readonly property alias item: cardLoader.item
+                            property real cardHeight: cardLoader.item?.implicitHeight ?? 0
+                            // A growing card is clipped to the animated row; a shrinking one has to animate with it
+                            Behavior on cardHeight {
+                                enabled: targetValue < card.cardHeight && !Theme.reduceMotion
+                                DCommon.DAnim {}
+                            }
                             // A card shorter than the row keeps its own surface height, top-aligned
-                            readonly property real surfaceHeight: Math.min(height, Math.max(LauncherMetrics.rowHeight + LauncherMetrics.rowGap, (cardLoader.item?.implicitHeight ?? 0) + LauncherMetrics.tileGap)) - LauncherMetrics.tileGap
+                            readonly property real surfaceHeight: Math.min(height, Math.max(LauncherMetrics.rowHeight + LauncherMetrics.rowGap, cardHeight + LauncherMetrics.tileGap)) - LauncherMetrics.tileGap
                             // Where the card shows once masked against the keylines, in strip coordinates
                             readonly property real maskX: strip.keyline(x - strip.contentX)
                             readonly property real maskWidth: strip.keyline(x - strip.contentX + width) - maskX
@@ -1106,6 +1145,10 @@ Item {
                             }
                             Accessible.role: Accessible.ListItem
                             Accessible.name: cardItem?.name ?? ""
+                            // Cards coming and going around the open card move it without resizing it
+                            readonly property rect span: Qt.rect(x, 0, strip.width, strip.contentWidth)
+                            onSpanChanged: if (selected && !strip.moving)
+                                widthChanged()
                             // ApplyRange does not follow a current card widening; kept clear of the fades after the strip relayouts
                             onWidthChanged: if (expanded)
                                 Qt.callLater(() => {
@@ -1173,7 +1216,7 @@ Item {
                                     height: parent.height
                                     sourceComponent: PluginService.pluginInstances[card.cardItem?.pluginId]?.sectionCard ?? defaultCard
                                     onLoaded: {
-                                        for (const [prop, value] of [["launcherItem", () => card.cardItem], ["selected", () => card.selected], ["expanded", () => card.expanded], ["controller", () => root.controller]]) {
+                                        for (const [prop, value] of [["launcherItem", () => card.cardItem], ["selected", () => card.selected], ["expanded", () => card.expanded], ["controller", () => root.controller], ["visibleX", () => -cardLoader.x], ["visibleWidth", () => cardLoader.parent.width]]) {
                                             if (prop in item)
                                                 item[prop] = Qt.binding(value);
                                         }
