@@ -102,6 +102,8 @@ type DDCBackend struct {
 	debounceMutex   sync.Mutex
 	debounceTimers  map[string]*time.Timer
 	debouncePending map[string]ddcPendingSet
+	writing         map[string]ddcPendingSet
+	writeGeneration uint64
 	debounceWg      sync.WaitGroup
 
 	ioMutex   sync.Mutex
@@ -111,8 +113,9 @@ type DDCBackend struct {
 }
 
 type ddcPendingSet struct {
-	percent  int
-	callback func()
+	percent    int
+	generation uint64
+	callback   func()
 }
 
 type ddcDevice struct {
