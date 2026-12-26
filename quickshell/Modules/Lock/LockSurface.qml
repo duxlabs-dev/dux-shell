@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Wayland
 import qs.Common
+import qs.Services
 import qs.Modules.ScreenCorners
 
 FocusScope {
@@ -19,6 +20,35 @@ FocusScope {
 
     signal passwordChanged(string newPassword)
     signal unlockRequested
+
+    Timer {
+        id: focusPasswordTimer
+        interval: Timing.debounce
+        repeat: false
+        onTriggered: {
+            if (root.isLocked && root.visible && !videoScreensaver.active && !lockContent.powerMenuOpen) {
+                lockContent.focusPasswordField();
+            }
+        }
+    }
+
+    Connections {
+        target: root.lock
+        function onSecureChanged() {
+            if (root.lock.secure && !videoScreensaver.active) {
+                focusPasswordTimer.restart();
+            }
+        }
+    }
+
+    Connections {
+        target: SessionService
+        function onSessionResumed() {
+            if (root.isLocked && !videoScreensaver.active) {
+                focusPasswordTimer.restart();
+            }
+        }
+    }
 
     HoverHandler {
         enabled: root.pam.awaitingActivityRetry
@@ -85,7 +115,17 @@ FocusScope {
         sourceComponent: ScreenCornerShape {}
     }
 
-    Component.onCompleted: forceActiveFocus()
+    Component.onCompleted: {
+        forceActiveFocus();
+        focusPasswordTimer.restart();
+    }
+
+    onVisibleChanged: {
+        if (visible && isLocked && !videoScreensaver.active) {
+            forceActiveFocus();
+            focusPasswordTimer.restart();
+        }
+    }
 
     onIsLockedChanged: {
         if (isLocked) {
@@ -93,6 +133,9 @@ FocusScope {
             lockContent.resetLockState();
             if (SettingsData.lockScreenVideoEnabled) {
                 videoScreensaver.start();
+            } else {
+                Qt.callLater(() => lockContent.focusPasswordField());
+                focusPasswordTimer.restart();
             }
             return;
         }

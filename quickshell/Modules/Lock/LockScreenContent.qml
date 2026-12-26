@@ -47,6 +47,8 @@ FocusScope {
             pam.lockMessage = "";
     }
 
+    readonly property bool powerMenuOpen: powerMenu.isVisible
+
     function focusPasswordField() {
         if (demoMode)
             return;
