@@ -1203,7 +1203,16 @@ func (s *Server) Listen() error { return s.ipc.Listen() }
 func (s *Server) SocketPath() string { return s.ipc.SocketPath() }
 
 func (s *Server) Close() {
+	FlushWellbeing()
 	s.ipc.Close()
+}
+
+// The process can exit before Serve's deferred cleanup has run.
+func FlushWellbeing() {
+	if wellbeingManager == nil {
+		return
+	}
+	wellbeingManager.Flush()
 }
 
 func Start(printDocs bool) error {

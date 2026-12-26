@@ -22,6 +22,14 @@ type DayUsage struct {
 	Apps   map[string]int64 `json:"apps"`
 }
 
+func (d *DayUsage) credit(appID string, seconds int64) {
+	d.Active += seconds
+	if appID == "" {
+		return
+	}
+	d.Apps[appID] += seconds
+}
+
 type Limits struct {
 	Daily int64            `json:"daily"`
 	Apps  map[string]int64 `json:"apps"`
@@ -67,6 +75,7 @@ type Manager struct {
 	limits    Limits
 	limitsSet bool
 	alerted   alertRecord
+	pending   map[string]map[string]int64
 
 	subscribers pubsub.Broker[State]
 	wake        chan struct{}

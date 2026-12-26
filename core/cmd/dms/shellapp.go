@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/duxlabs-dev/dux-go/shellapp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipolicy"
@@ -31,7 +32,7 @@ var shellApp = shellapp.New(shellapp.Config{
 	Boot:                   bootBackend,
 	PreLaunch:              preLaunch,
 	ExtraEnv:               dmsExtraEnv,
-	OnUIExit:               logStartupFailure,
+	OnUIExit:               onUIExit,
 	SessionRestartExitCode: dmsSessionRestartExitCode,
 	TryManagedRestart:      trySystemdRestart,
 })
@@ -81,6 +82,11 @@ func bootBackend(ctx context.Context) (shellapp.Backend, error) {
 	}()
 
 	return backend, nil
+}
+
+func onUIExit(exitCode int, uptime time.Duration, stderrTail string) {
+	server.FlushWellbeing()
+	logStartupFailure(exitCode, uptime, stderrTail)
 }
 
 func preLaunch() {
