@@ -1605,7 +1605,7 @@ func (s *Server) Serve(printDocs bool) error {
 			waylandManager.SetGeoClient(geoClient)
 		}
 		if themeModeManager != nil {
-			themeModeManager.SetGeoClient(geoClient)
+			themeModeManager.SetGeoClient(geolocation.NonBlocking(geoClient, themeModeManager.TriggerUpdate))
 		}
 
 		if err := InitializeLocationManager(geoClient); err != nil {
