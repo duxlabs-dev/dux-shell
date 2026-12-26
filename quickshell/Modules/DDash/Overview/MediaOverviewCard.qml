@@ -205,8 +205,9 @@ Card {
                 id: elapsed
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
+                horizontalAlignment: Text.AlignLeft
                 visible: root.showTimes
-                text: Format.formatDuration(seekbar.value * MprisController.activePlayerStableLength)
+                text: Format.formatDuration(seekbar.value * MprisController.activePlayerStableLength, true)
                 reserveText: duration.text
             }
 
@@ -216,7 +217,7 @@ Card {
                 anchors.bottom: parent.bottom
                 horizontalAlignment: Text.AlignRight
                 visible: root.showTimes
-                text: Format.formatDuration(MprisController.activePlayerStableLength)
+                text: Format.formatDuration(MprisController.activePlayerStableLength, true)
             }
         }
 
