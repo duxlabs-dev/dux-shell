@@ -114,6 +114,10 @@ Singleton {
         return isDankActive ? dankBackend.defaultCalendar() : null;
     }
 
+    function retryDankCalendar() {
+        dankBackend.retry();
+    }
+
     function launchDankCalendar() {
         dankBackend.launch();
     }
