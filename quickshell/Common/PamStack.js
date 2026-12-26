@@ -31,16 +31,79 @@ function moduleEnabled(text, moduleName) {
     return liveLines(text).some(line => line.includes(moduleName));
 }
 
+function directiveType(line) {
+    const fields = (line || "").split(/\s+/);
+    const first = fields[0] || "";
+    return first.startsWith("-") ? first.slice(1) : first;
+}
+
+function includeTarget(line, filterType) {
+    if (!line)
+        return "";
+    const fields = line.split(/\s+/);
+    if (fields[0] === "@include")
+        return fields[1] || "";
+    if (fields.length >= 3 && (fields[1] === "include" || fields[1] === "substack" || fields[1] === "@include")) {
+        if (filterType && directiveType(line) !== filterType)
+            return "";
+        return fields[2] || "";
+    }
+    return "";
+}
+
 function includesFile(text, filename) {
     if (!filename)
         return false;
-    return liveLines(text).some(line => line.includes(filename) && (line.includes("include") || line.includes("substack") || line.startsWith("@include")));
+    return liveLines(text).some(line => {
+        const target = includeTarget(line);
+        return target === filename || target.endsWith("/" + filename);
+    });
 }
 
+const FACE_MODULES = ["pam_howdy", "pam_sentinel", "pam_face", "pam_gaze", "libbiopass_pam"];
+
+function authModuleEnabled(text, moduleName) {
+    if (!moduleName)
+        return false;
+    return liveLines(text).some(line => directiveType(line) === "auth" && line.includes(moduleName));
+}
+
+// follows auth includes transitively with a visited set, like resolveService in core/internal/pam
 function stackHasModule(primaryText, includedStacks, moduleName) {
-    if (moduleEnabled(primaryText, moduleName))
-        return true;
-    return includedStacks.some(([filename, text]) => includesFile(primaryText, filename) && moduleEnabled(text, moduleName));
+    if (!moduleName)
+        return false;
+    const texts = new Map();
+    for (const [filename, text] of includedStacks || []) {
+        if (filename)
+            texts.set(filename, text || "");
+    }
+    const visited = new Set();
+    function scan(text) {
+        if (!text)
+            return false;
+        if (authModuleEnabled(text, moduleName))
+            return true;
+        return liveLines(text).some(line => {
+            const target = includeTarget(line, "auth");
+            if (!target)
+                return false;
+            for (const [filename, includedText] of texts) {
+                if (visited.has(filename))
+                    continue;
+                if (target !== filename && !target.endsWith("/" + filename))
+                    continue;
+                visited.add(filename);
+                if (scan(includedText))
+                    return true;
+            }
+            return false;
+        });
+    }
+    return scan(primaryText);
+}
+
+function faceModuleDetected(primaryText, includedStacks) {
+    return FACE_MODULES.some(moduleName => stackHasModule(primaryText, includedStacks, moduleName));
 }
 
 function usesLockoutPolicy(text) {

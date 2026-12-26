@@ -6,6 +6,8 @@ import Quickshell.Io
 import Quickshell.Services.Pam
 import qs.Common
 import qs.Services
+import "../../Common/PamStack.js" as PamStack
+import "../../Common/LockActivity.js" as LockActivity
 
 Scope {
     id: root
@@ -17,6 +19,7 @@ Scope {
 
     readonly property alias passwd: passwd
     readonly property alias fprint: fprint
+    readonly property alias face: face
     readonly property alias u2f: u2f
     property string lockMessage
     property string state
@@ -32,7 +35,11 @@ Scope {
     property bool awaitingUserInput: false
     // false until a prompt is answered this attempt; until then the stall guard covers the scan phase
     property bool authAnswered: false
+    property double lockSecuredAt: 0
+    property double lastActivityAt: 0
+    property int activityAttempts: 0
     readonly property bool authBusy: passwd.active && !root.awaitingUserInput
+    readonly property bool inputBusy: authBusy && (root.authAnswered || root.responseSubmitted)
     property var attemptInfoMessages: []
     property bool lockoutAnnouncedThisAttempt: false
 
@@ -42,6 +49,7 @@ Scope {
     function resetAuthFlows(): void {
         passwd.abort();
         fprint.stop();
+        face.stop();
         u2f.abort();
         u2fErrorRetry.running = false;
         u2fPendingTimeout.running = false;
@@ -88,6 +96,7 @@ Scope {
             root.unlockInProgress = true;
             passwd.abort();
             fprint.stop();
+            face.stop();
             u2f.abort();
             u2fErrorRetry.running = false;
             u2fPendingTimeout.running = false;
@@ -125,6 +134,35 @@ Scope {
     readonly property bool fprintSuppressedByPrimaryPam: !AdminPolicy.disableCustomLockPam && (SettingsData.lockPamExternallyManaged || (customPamActive && SettingsData.lockPamInlineFprint))
     readonly property bool u2fSuppressedByPrimaryPam: !AdminPolicy.disableCustomLockPam && (SettingsData.lockPamExternallyManaged || (customPamActive && SettingsData.lockPamInlineU2f))
     readonly property bool customU2fPamActive: SettingsData.lockU2fPamPath !== "" && customU2fPamWatcher.loaded
+    // mirrors the passwd context config resolution further down
+    readonly property string primaryPamDir: passwd.configDirectory
+    readonly property string primaryPamText: {
+        if (AdminPolicy.disableCustomLockPam)
+            return dankshellConfigWatcher.loaded ? dankshellConfigWatcher.text() : (loginPamWatcher.loaded ? loginPamWatcher.text() : "");
+        if (root.customPamActive)
+            return customPamWatcher.loaded ? customPamWatcher.text() : "";
+        if (SettingsData.lockPamExternallyManaged)
+            return loginPamWatcher.loaded ? loginPamWatcher.text() : "";
+        if (dankshellConfigWatcher.loaded)
+            return dankshellConfigWatcher.text();
+        if (userPamWatcher.loaded)
+            return userPamWatcher.text();
+        return "";
+    }
+    readonly property bool faceAuthDetected: {
+        const includedPamStacks = [
+            ["system-auth", systemAuthPamWatcher.loaded ? systemAuthPamWatcher.text() : ""],
+            ["common-auth", commonAuthPamWatcher.loaded ? commonAuthPamWatcher.text() : ""],
+            ["password-auth", passwordAuthPamWatcher.loaded ? passwordAuthPamWatcher.text() : ""],
+            ["system-login", systemLoginPamWatcher.loaded ? systemLoginPamWatcher.text() : ""],
+            ["system-local-login", systemLocalLoginPamWatcher.loaded ? systemLocalLoginPamWatcher.text() : ""],
+            ["common-auth-pc", commonAuthPcPamWatcher.loaded ? commonAuthPcPamWatcher.text() : ""],
+            ["login", loginPamWatcher.loaded ? loginPamWatcher.text() : ""],
+        ];
+        return PamStack.faceModuleDetected(root.primaryPamText, includedPamStacks);
+    }
+    // dedicated face service only runs when the provider is not already in the primary stack (would scan twice)
+    readonly property bool faceServiceAvailable: dankshellFaceWatcher.loaded && !root.faceAuthDetected && (AdminPolicy.disableCustomLockPam || !SettingsData.lockPamExternallyManaged)
 
     FileView {
         id: customPamWatcher
@@ -170,6 +208,62 @@ Scope {
         id: userPamWatcher
 
         path: root.userPamDir + "/dankshell"
+        printErrors: false
+    }
+
+    FileView {
+        id: loginPamWatcher
+
+        path: root.primaryPamDir ? root.primaryPamDir + "/login" : ""
+        printErrors: false
+    }
+
+    FileView {
+        id: systemAuthPamWatcher
+
+        path: root.primaryPamDir ? root.primaryPamDir + "/system-auth" : ""
+        printErrors: false
+    }
+
+    FileView {
+        id: commonAuthPamWatcher
+
+        path: root.primaryPamDir ? root.primaryPamDir + "/common-auth" : ""
+        printErrors: false
+    }
+
+    FileView {
+        id: passwordAuthPamWatcher
+
+        path: root.primaryPamDir ? root.primaryPamDir + "/password-auth" : ""
+        printErrors: false
+    }
+
+    FileView {
+        id: systemLoginPamWatcher
+
+        path: root.primaryPamDir ? root.primaryPamDir + "/system-login" : ""
+        printErrors: false
+    }
+
+    FileView {
+        id: systemLocalLoginPamWatcher
+
+        path: root.primaryPamDir ? root.primaryPamDir + "/system-local-login" : ""
+        printErrors: false
+    }
+
+    FileView {
+        id: commonAuthPcPamWatcher
+
+        path: root.primaryPamDir ? root.primaryPamDir + "/common-auth-pc" : ""
+        printErrors: false
+    }
+
+    FileView {
+        id: dankshellFaceWatcher
+
+        path: "/etc/pam.d/dankshell-face"
         printErrors: false
     }
 
@@ -277,6 +371,7 @@ Scope {
             if (res === PamResult.Success) {
                 if (!root.unlockInProgress) {
                     fprint.stop();
+                    face.stop();
                     root.proceedAfterPrimaryAuth();
                 }
                 return;
@@ -445,6 +540,7 @@ Scope {
             switch (res) {
             case PamResult.Success:
                 stop();
+                face.stop();
                 passwd.abort();
                 root.proceedAfterPrimaryAuth();
                 return;
@@ -473,6 +569,55 @@ Scope {
                 fprintStateReset.restart();
                 startAttempt();
                 return;
+            }
+        }
+    }
+
+    // concurrent with passwd, like fprint: whichever succeeds first wins; a failed scan never blocks the password prompt
+    PamContext {
+        id: face
+
+        readonly property bool available: root.faceServiceAvailable
+        readonly property bool allowed: available && root.lockSecured && !root.unlockInProgress && !root.u2fPending && !SessionService.preparingForSleep && !SessionService.sleepRequested
+
+        function startAttempt(): void {
+            if (!allowed || active)
+                return;
+            start();
+        }
+
+        function stop(): void {
+            abort();
+        }
+
+        config: "dankshell-face"
+        configDirectory: "/etc/pam.d"
+
+        onAllowedChanged: {
+            if (!allowed)
+                stop();
+        }
+
+        onActiveChanged: {
+            if (active)
+                faceActiveTimeout.restart();
+            else
+                faceActiveTimeout.stop();
+        }
+
+        onPamMessage: {
+            if (responseRequired)
+                stop();
+        }
+
+        onCompleted: res => {
+            if (!allowed)
+                return;
+            if (res === PamResult.Success) {
+                stop();
+                fprint.stop();
+                passwd.abort();
+                root.proceedAfterPrimaryAuth();
             }
         }
     }
@@ -506,8 +651,10 @@ Scope {
         }
 
         function startForAlternativeAuth(): void {
-            if (!available || !SettingsData.enableU2f || root.u2fSuppressedByPrimaryPam || SettingsData.u2fMode !== "or" || root.unlockInProgress || root.authBusy || active)
+            if (!available || !SettingsData.enableU2f || root.u2fSuppressedByPrimaryPam || SettingsData.u2fMode !== "or" || root.unlockInProgress || (root.authBusy && root.authAnswered) || active)
                 return;
+            if (root.authBusy)
+                passwd.abort();
             abort();
             root.u2fPending = true;
             root.u2fPendingMode = "or";
@@ -601,16 +748,74 @@ Scope {
             fprint.recover();
     }
 
+    // a passive face scan must not start at lock time (#3775): only return activity after stillness arms it
+    function tryActivityAuth(): void {
+        if (SessionService.preparingForSleep || SessionService.sleepRequested)
+            return;
+        const now = Date.now();
+        const lastActivityAt = root.lastActivityAt;
+        root.lastActivityAt = now;
+        if (!LockActivity.activityAllowed({
+            now: now,
+            lastActivityAt: lastActivityAt,
+            lockSecured: root.lockSecured,
+            lockSecuredAt: root.lockSecuredAt,
+            activityReturnMs: Timing.lockActivityReturnMs,
+            activityAttempts: root.activityAttempts,
+            maxAttempts: Timing.lockActivityMaxAttempts,
+            passwdActive: passwd.active,
+            awaitingUserInput: root.awaitingUserInput,
+            authAnswered: root.authAnswered,
+            buffer: root.buffer,
+            faceActive: face.active,
+            unlockInProgress: root.unlockInProgress,
+            u2fPending: root.u2fPending,
+            faceAuthDetected: root.faceAuthDetected,
+            faceServiceAvailable: root.faceServiceAvailable
+        }))
+            return;
+        root.activityAttempts++;
+        if (root.faceServiceAvailable) {
+            face.startAttempt();
+            return;
+        }
+        if (passwd.active)
+            passwd.abort();
+        root.responseSubmitted = false;
+        root.awaitingUserInput = false;
+        root.authAnswered = false;
+        passwd.start();
+        if (passwd.active)
+            passwdActiveTimeout.restart();
+    }
+
     Connections {
         target: SessionService
 
+        function onPreparingForSleepChanged() {
+            root.stopUnansweredScanForSleep();
+        }
+
+        function onSleepRequestedChanged() {
+            root.stopUnansweredScanForSleep();
+        }
+
         function onSessionResumed() {
             fprint.recover();
+            tryActivityAuth();
         }
 
         function onLidOpened() {
             fprint.recover();
+            tryActivityAuth();
         }
+    }
+
+    function stopUnansweredScanForSleep(): void {
+        if (!SessionService.preparingForSleep && !SessionService.sleepRequested)
+            return;
+        if (passwd.active && !root.responseSubmitted && !root.authAnswered)
+            passwd.abort();
     }
 
     Timer {
@@ -635,6 +840,13 @@ Scope {
             if (passwd.active)
                 root.recoverFromAuthStall("error");
         }
+    }
+
+    Timer {
+        id: faceActiveTimeout
+
+        interval: Timing.pamScanTimeout
+        onTriggered: face.stop()
     }
 
     Timer {
@@ -682,6 +894,9 @@ Scope {
         root.lockoutAnnouncedThisAttempt = false;
         root.resetAuthFlows();
         root.responseSubmitted = false;
+        root.lockSecuredAt = Date.now();
+        root.lastActivityAt = 0;
+        root.activityAttempts = 0;
         fprint.tries = 0;
         fprint.errorTries = 0;
         fprint.readerRechecked = false;
@@ -689,9 +904,20 @@ Scope {
             SettingsData.refreshAuthAvailability();
         if (!SettingsData.lockPamExternallyManaged && !dankshellConfigWatcher.loaded && !userPamWatcher.loaded)
             ensureUserPamConfig();
-        // FileView cannot watch a path that does not exist yet; re-read so a
-        // dedicated service created after startup is used on the next lock.
+        // FileView cannot watch a path that does not exist yet; re-read so
+        // dedicated services and PAM changes made after startup are used on the next lock.
         u2fConfigWatcher.reload();
+        dankshellFaceWatcher.reload();
+        customPamWatcher.reload();
+        dankshellConfigWatcher.reload();
+        userPamWatcher.reload();
+        loginPamWatcher.reload();
+        systemAuthPamWatcher.reload();
+        commonAuthPamWatcher.reload();
+        passwordAuthPamWatcher.reload();
+        systemLoginPamWatcher.reload();
+        systemLocalLoginPamWatcher.reload();
+        commonAuthPcPamWatcher.reload();
         fprint.checkAvail();
         u2f.checkAvail();
     }

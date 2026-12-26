@@ -28,6 +28,7 @@ TestCase {
         SettingsData.maxFprintTries = 2;
         AdminPolicy.disableCustomLockPam = false;
         MockFiles.missing = [];
+        MockFiles.texts = {};
         Log.warnings = [];
         SessionService.preparingForSleep = false;
         IdleService.monitorsOff = false;
