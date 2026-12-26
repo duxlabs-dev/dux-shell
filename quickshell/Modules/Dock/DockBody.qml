@@ -548,8 +548,24 @@ FocusScope {
     readonly property real iconBlurOriginX: blurX - dockBackground.x + widgetStrip.x
     readonly property real iconBlurOriginY: blurY - dockBackground.y + widgetStrip.y
     property var iconBlurRegions: []
+    readonly property Region iconBlurRegion: Region {
+        regions: dock.iconBlurRegions.concat([stripClip])
+    }
+
+    Region {
+        id: stripClip
+        readonly property rect bounds: widgetStrip.clipRect
+        readonly property bool clipped: bounds.width > 0
+
+        intersection: Intersection.Intersect
+        x: clipped ? Math.round(dock.iconBlurOriginX + bounds.x) : 0
+        y: clipped ? Math.round(dock.iconBlurOriginY + bounds.y) : 0
+        width: clipped ? Math.round(bounds.width) : dock.width
+        height: clipped ? Math.round(bounds.height) : dock.height
+    }
 
     Instantiator {
+        active: !dock.usesConnectedFrameChrome
         model: ScriptModel {
             values: widgetStrip.blurSlots
         }
