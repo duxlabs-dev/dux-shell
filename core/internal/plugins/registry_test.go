@@ -3,6 +3,7 @@ package plugins
 import (
 	"encoding/json"
 	"errors"
+	"net"
 	"os"
 	"path/filepath"
 	"testing"
@@ -11,11 +12,13 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipolicy"
 	"github.com/duxlabs-dev/dux-shell/core/internal/registries"
 	"github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/config"
 	"github.com/go-git/go-git/v6/plumbing"
 	"github.com/go-git/go-git/v6/plumbing/object"
 	"github.com/spf13/afero"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/crypto/ssh/agent"
 )
 
 const testRegistryURL = "https://example.com/test-registry.git"
@@ -69,6 +72,10 @@ func (m *mockGitClient) CheckoutRevision(path string, revision string) error {
 		return m.checkoutFunc(path, revision)
 	}
 	return nil
+}
+
+func (m *mockGitClient) LocalChanges(string) (bool, bool, error) {
+	return false, false, nil
 }
 
 func TestRealGitClientRevisionCheckout(t *testing.T) {
@@ -728,6 +735,67 @@ func TestRealGitClientHasUpdatesIgnoresLocalAheadAfterRemoteRewind(t *testing.T)
 	assert.False(t, updated)
 	assert.Equal(t, second.String(), localHash)
 	assert.Equal(t, first.String(), remoteHash)
+}
+
+func TestSilentServerTimesOut(t *testing.T) {
+	dir := t.TempDir()
+	agentSocket, err := net.Listen("unix", filepath.Join(dir, "agent"))
+	require.NoError(t, err)
+	defer agentSocket.Close()
+	go func() {
+		for {
+			conn, err := agentSocket.Accept()
+			if err != nil {
+				return
+			}
+			go agent.ServeAgent(agent.NewKeyring(), conn) //nolint:errcheck
+		}
+	}()
+	knownHosts := filepath.Join(dir, "known_hosts")
+	require.NoError(t, os.WriteFile(knownHosts, nil, 0o600))
+	t.Setenv("SSH_AUTH_SOCK", agentSocket.Addr().String())
+	t.Setenv("SSH_KNOWN_HOSTS", knownHosts)
+	silent, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	defer silent.Close()
+	client := &realGitClient{timeout: 50 * time.Millisecond}
+
+	for _, scheme := range []string{"http", "ssh"} {
+		url := scheme + "://" + silent.Addr().String() + "/plugin"
+		cloned := filepath.Join(dir, scheme)
+		pulled, base := setupUpstream(t, "plugin")
+		repo, err := git.PlainOpen(pulled)
+		require.NoError(t, err)
+		_, err = repo.CreateRemote(&config.RemoteConfig{Name: "origin", URLs: []string{url}})
+		require.NoError(t, err)
+		calls := map[string]func() error{
+			"clone": func() error { return client.PlainClone(cloned, url) },
+			"pull":  func() error { return client.Pull(pulled) },
+			"fetch": func() error { return client.CheckoutRevision(pulled, testCommit) },
+		}
+		if scheme == "ssh" {
+			calls["list"] = func() error {
+				_, _, _, err := client.HasUpdates(pulled)
+				return err
+			}
+		}
+		for name, call := range calls {
+			t.Run(scheme+" "+name, func(t *testing.T) {
+				done := make(chan error, 1)
+				go func() { done <- call() }()
+				select {
+				case err := <-done:
+					var netErr net.Error
+					require.ErrorAs(t, err, &netErr)
+					require.True(t, netErr.Timeout(), err)
+				case <-time.After(5 * time.Second):
+					t.Fatal("still waiting for a silent server")
+				}
+			})
+		}
+		require.NoDirExists(t, cloned)
+		require.Equal(t, base, headOf(t, pulled))
+	}
 }
 
 func TestNewRegistryCachesPerUser(t *testing.T) {

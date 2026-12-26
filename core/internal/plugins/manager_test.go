@@ -5,7 +5,10 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
+	"github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/plumbing/object"
 	"github.com/spf13/afero"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -13,6 +16,7 @@ import (
 
 func setupTestManager(t *testing.T) (*Manager, afero.Fs, string) {
 	t.Helper()
+	t.Setenv("XDG_RUNTIME_DIR", t.TempDir())
 	fs := afero.NewMemMapFs()
 	pluginsDir := "/test-plugins"
 	manager := &Manager{
@@ -140,6 +144,151 @@ func TestUpdateRefreshesLockedCommit(t *testing.T) {
 	assert.Equal(t, newCommit, lock.Plugins[plugin.ID].Commit)
 }
 
+func failingGitClient() *mockGitClient {
+	return &mockGitClient{
+		pullFunc:  func(string) error { return errors.New("offline") },
+		cloneFunc: func(string, string) error { return errors.New("offline") },
+	}
+}
+
+func TestFailedUpdateKeepsStandalonePlugin(t *testing.T) {
+	manager, _, fs := setupEditor(t)
+	plugin := Plugin{ID: "alone", Repo: "https://github.com/test/alone.git"}
+	require.NoError(t, manager.Install(plugin))
+	manager.gitClient = failingGitClient()
+
+	require.ErrorContains(t, manager.UpdateByIDOrName("alone", nil), "offline")
+
+	requireExists(t, fs, filepath.Join(manager.pluginsDir, "alone", "plugin.json"), true)
+}
+
+func TestFailedUpdateKeepsSharedRepository(t *testing.T) {
+	manager, _, _ := setupTestManager(t)
+	fs := afero.NewOsFs()
+	manager.fs, manager.pluginsDir, manager.lockPath = fs, t.TempDir(), filepath.Join(t.TempDir(), "plugins.lock.json")
+	manager.gitClient = &mockGitClient{cloneFunc: func(path, _ string) error {
+		writeManifest(t, fs, filepath.Join(path, "one"), `{"id":"one"}`)
+		writeManifest(t, fs, filepath.Join(path, "two"), `{"id":"two"}`)
+		return nil
+	}}
+	for _, id := range []string{"one", "two"} {
+		require.NoError(t, manager.Install(Plugin{ID: id, Repo: "https://github.com/test/suite.git", Path: id}))
+	}
+	manager.gitClient = failingGitClient()
+
+	require.ErrorContains(t, manager.UpdateByIDOrName("one", nil), "offline")
+
+	requireExists(t, fs, filepath.Join(manager.pluginsDir, "one", "plugin.json"), true)
+	requireExists(t, fs, filepath.Join(manager.pluginsDir, "two", "plugin.json"), true)
+}
+
+func commitFile(t *testing.T, repoPath, content string) {
+	t.Helper()
+	repo, err := git.PlainOpen(repoPath)
+	require.NoError(t, err)
+	worktree, err := repo.Worktree()
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(filepath.Join(repoPath, "value.txt"), []byte(content), 0o644))
+	require.NoError(t, worktree.AddGlob("."))
+	signature := &object.Signature{Name: "DMS Test", Email: "test@example.com", When: time.Unix(1, 0)}
+	_, err = worktree.Commit(content, &git.CommitOptions{Author: signature})
+	require.NoError(t, err)
+}
+
+func setupClonedPlugin(t *testing.T) (manager *Manager, upstream, valuePath string) {
+	t.Helper()
+	manager, _, _ = setupTestManager(t)
+	upstream = t.TempDir()
+	_, err := git.PlainInit(upstream, false)
+	require.NoError(t, err)
+	writeManifest(t, afero.NewOsFs(), upstream, `{"id":"cloned"}`)
+	commitFile(t, upstream, "base")
+	manager.fs, manager.pluginsDir, manager.lockPath = afero.NewOsFs(), t.TempDir(), filepath.Join(t.TempDir(), "plugins.lock.json")
+	manager.gitClient = &realGitClient{}
+	require.NoError(t, manager.Install(Plugin{ID: "cloned", Repo: upstream}))
+	return manager, upstream, filepath.Join(manager.pluginsDir, "cloned", "value.txt")
+}
+
+func stageFile(t *testing.T, path, content string) {
+	t.Helper()
+	require.NoError(t, os.WriteFile(path, []byte(content), 0o644))
+	repo, err := git.PlainOpen(filepath.Dir(path))
+	require.NoError(t, err)
+	worktree, err := repo.Worktree()
+	require.NoError(t, err)
+	_, err = worktree.Add(filepath.Base(path))
+	require.NoError(t, err)
+}
+
+func blockLockfileWrites(t *testing.T, manager *Manager) {
+	t.Helper()
+	require.NoError(t, os.Mkdir(manager.lockPath+".tmp", 0o755))
+}
+
+func requireContent(t *testing.T, path, want string) {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	require.NoError(t, err)
+	require.Equal(t, want, string(data))
+}
+
+func TestUpdateKeepsTrackedEdit(t *testing.T) {
+	manager, upstream, valuePath := setupClonedPlugin(t)
+	commitFile(t, upstream, "newer")
+	require.NoError(t, os.WriteFile(valuePath, []byte("mine"), 0o644))
+
+	err := manager.UpdateByIDOrName("cloned", nil)
+
+	requireContent(t, valuePath, "mine")
+	require.ErrorContains(t, err, "plugin has local changes")
+}
+
+func TestForcePushedUpstreamReplacesOnlyACleanPlugin(t *testing.T) {
+	manager, upstream, valuePath := setupClonedPlugin(t)
+	client := &realGitClient{}
+	base, err := client.CurrentRevision(upstream)
+	require.NoError(t, err)
+	forcePush := func(content string) {
+		require.NoError(t, client.CheckoutRevision(upstream, base))
+		commitFile(t, upstream, content)
+	}
+	commitFile(t, upstream, "first")
+	require.NoError(t, manager.UpdateByIDOrName("cloned", nil))
+
+	forcePush("second")
+	require.NoError(t, manager.UpdateByIDOrName("cloned", nil))
+	requireContent(t, valuePath, "second")
+
+	commitFile(t, filepath.Dir(valuePath), "mine")
+	forcePush("third")
+	err = manager.UpdateByIDOrName("cloned", nil)
+
+	requireContent(t, valuePath, "mine")
+	require.ErrorContains(t, err, "plugin has local changes")
+}
+
+func TestUpdateKeepsStagedEditOfHandClonedPlugin(t *testing.T) {
+	manager, upstream, valuePath := setupClonedPlugin(t)
+	require.NoError(t, manager.lockStore().Write(NewPluginLockfile()))
+	commitFile(t, upstream, "newer")
+	stageFile(t, valuePath, "mine")
+
+	err := manager.UpdateByIDOrName("cloned", nil)
+
+	requireContent(t, valuePath, "mine")
+	require.ErrorIs(t, err, ErrLocalChanges)
+}
+
+func TestFailedLockfileWriteKeepsTrackedEdit(t *testing.T) {
+	manager, _, valuePath := setupClonedPlugin(t)
+	require.NoError(t, os.WriteFile(valuePath, []byte("mine"), 0o644))
+	blockLockfileWrites(t, manager)
+
+	require.ErrorContains(t, manager.UpdateByIDOrName("cloned", nil), "temporary plugin lockfile")
+
+	requireContent(t, valuePath, "mine")
+}
+
 func TestUpdateResolvesRenamedPluginDirectory(t *testing.T) {
 	manager, fs, pluginsDir := setupTestManager(t)
 	plugin := Plugin{ID: "test-plugin", Name: "Test Plugin", Repo: "https://github.com/test/plugin.git"}
@@ -215,6 +364,152 @@ func TestRestoreFromLockfileInstallsExactCommit(t *testing.T) {
 	lock, err := manager.lockStore().Load()
 	require.NoError(t, err)
 	assert.Equal(t, wantedCommit, lock.Plugins["restored"].Commit)
+}
+
+func TestFailedRestoreFromAnotherRepoKeepsPlugin(t *testing.T) {
+	manager, _, fs := setupEditor(t)
+	require.NoError(t, manager.Install(Plugin{ID: "moved", Repo: "https://github.com/test/old.git"}))
+	marker := filepath.Join(manager.pluginsDir, "moved", "old")
+	require.NoError(t, afero.WriteFile(fs, marker, nil, 0o644))
+	before, err := manager.lockStore().Load()
+	require.NoError(t, err)
+	incoming := NewPluginLockfile()
+	incoming.Plugins["moved"] = LockedPlugin{Repo: "https://github.com/test/new.git", Commit: testCommit}
+	require.NoError(t, NewLockStore(fs, "/incoming.lock.json").Write(incoming))
+	badRevision := *manager.gitClient.(*mockGitClient)
+	badRevision.checkoutFunc = func(string, string) error { return errors.New("offline") }
+
+	for _, client := range []*mockGitClient{failingGitClient(), &badRevision} {
+		manager.gitClient = client
+
+		require.ErrorContains(t, manager.RestoreFromLockfile("/incoming.lock.json", false), "offline")
+
+		requireExists(t, fs, marker, true)
+		after, err := manager.lockStore().Load()
+		require.NoError(t, err)
+		require.Equal(t, before, after)
+	}
+}
+
+func setupUpstream(t *testing.T, ids ...string) (upstream, revision string) {
+	t.Helper()
+	upstream = t.TempDir()
+	_, err := git.PlainInit(upstream, false)
+	require.NoError(t, err)
+	for _, id := range ids {
+		writeManifest(t, afero.NewOsFs(), filepath.Join(upstream, id), `{"id":"`+id+`"}`)
+	}
+	commitFile(t, upstream, "base")
+	return upstream, headOf(t, upstream)
+}
+
+func headOf(t *testing.T, repoPath string) string {
+	t.Helper()
+	revision, err := (&realGitClient{}).CurrentRevision(repoPath)
+	require.NoError(t, err)
+	return revision
+}
+
+func restore(t *testing.T, manager *Manager, wanted map[string]LockedPlugin) error {
+	t.Helper()
+	lock := NewPluginLockfile()
+	lock.Plugins = wanted
+	path := filepath.Join(t.TempDir(), "incoming.lock.json")
+	require.NoError(t, NewLockStore(manager.fs, path).Write(lock))
+	return manager.RestoreFromLockfile(path, false)
+}
+
+func TestFailedRestoreOfRenamedPluginKeepsUnrelatedFiles(t *testing.T) {
+	manager, upstream, valuePath := setupClonedPlugin(t)
+	unrelated := filepath.Dir(valuePath)
+	renamed := filepath.Join(manager.pluginsDir, "renamed")
+	require.NoError(t, os.Rename(unrelated, renamed))
+	require.NoError(t, os.WriteFile(unrelated, []byte("notes"), 0o644))
+	require.NoError(t, os.WriteFile(unrelated+".meta", []byte("notes"), 0o644))
+
+	require.Error(t, restore(t, manager, map[string]LockedPlugin{
+		"cloned": {Repo: "file://" + upstream, Commit: headOf(t, upstream)},
+	}))
+
+	requireContent(t, unrelated, "notes")
+	requireContent(t, unrelated+".meta", "notes")
+	requireContent(t, filepath.Join(renamed, "value.txt"), "base")
+}
+
+func TestRestoreKeepsLocalChanges(t *testing.T) {
+	for name, test := range map[string]struct {
+		file        string
+		otherSource bool
+		sameCommit  bool
+		want        error
+	}{
+		"edit at the locked commit":     {file: "value.txt", sameCommit: true},
+		"edit at another commit":        {file: "value.txt", want: ErrLocalChanges},
+		"edit under another source":     {file: "value.txt", otherSource: true, sameCommit: true, want: ErrLocalChanges},
+		"new file under another source": {file: "notes.txt", otherSource: true, sameCommit: true, want: ErrLocalChanges},
+	} {
+		t.Run(name, func(t *testing.T) {
+			manager, upstream, valuePath := setupClonedPlugin(t)
+			wanted := LockedPlugin{Repo: upstream, Commit: headOf(t, upstream)}
+			if !test.sameCommit {
+				commitFile(t, upstream, "newer")
+				wanted.Commit = headOf(t, upstream)
+			}
+			if test.otherSource {
+				wanted.Repo = "file://" + upstream
+			}
+			edited := filepath.Join(filepath.Dir(valuePath), test.file)
+			require.NoError(t, os.WriteFile(edited, []byte("mine"), 0o644))
+
+			err := restore(t, manager, map[string]LockedPlugin{"cloned": wanted})
+
+			require.ErrorIs(t, err, test.want)
+			requireContent(t, edited, "mine")
+		})
+	}
+}
+
+func TestRestoreIntoSharedRepositoryKeepsEditOfAnotherPlugin(t *testing.T) {
+	manager, _, _ := setupClonedPlugin(t)
+	suite, base := setupUpstream(t, "cloned", "other")
+	commitFile(t, suite, "newer")
+	require.NoError(t, manager.Install(Plugin{ID: "other", Repo: suite, Path: "other"}))
+	before, err := manager.lockStore().Load()
+	require.NoError(t, err)
+	edited := filepath.Join(manager.pluginsDir, "other", "plugin.json")
+	require.NoError(t, os.WriteFile(edited, []byte(`{"id":"other","name":"Mine"}`), 0o644))
+
+	err = restore(t, manager, map[string]LockedPlugin{"cloned": {Repo: suite, Path: "cloned", Commit: base}})
+
+	require.ErrorIs(t, err, ErrLocalChanges)
+	requireContent(t, edited, `{"id":"other","name":"Mine"}`)
+	after, err := manager.lockStore().Load()
+	require.NoError(t, err)
+	require.Equal(t, before, after)
+}
+
+func TestFailedRestorePutsSharedRepositoryBack(t *testing.T) {
+	for name, breakRestore := range map[string]func(*testing.T, *Manager){
+		"missing revision":   func(*testing.T, *Manager) {},
+		"read-only lockfile": blockLockfileWrites,
+	} {
+		t.Run(name, func(t *testing.T) {
+			manager, _, _ := setupClonedPlugin(t)
+			suite, base := setupUpstream(t, "cloned", "other")
+			require.NoError(t, manager.Install(Plugin{ID: "other", Repo: suite, Path: "other"}))
+			commitFile(t, suite, "newer")
+			breakRestore(t, manager)
+
+			require.Error(t, restore(t, manager, map[string]LockedPlugin{
+				"cloned": {Repo: suite, Path: "cloned", Commit: testCommit},
+			}))
+
+			lock, err := manager.lockStore().Load()
+			require.NoError(t, err)
+			require.Equal(t, base, lock.Plugins["other"].Commit)
+			require.Equal(t, base, headOf(t, filepath.Join(manager.pluginsDir, ".repos", manager.getRepoName(suite))))
+		})
+	}
 }
 
 func TestSnapshotLockfileMigratesLegacyMonorepoMetadata(t *testing.T) {
@@ -462,6 +757,7 @@ func TestReplacedEditorPluginIsLeftAlone(t *testing.T) {
 }
 
 func TestEditorMonorepoPluginKeepsNoSidecar(t *testing.T) {
+	t.Setenv("XDG_RUNTIME_DIR", t.TempDir())
 	dir := t.TempDir()
 	fs := afero.NewOsFs()
 	git := &mockGitClient{

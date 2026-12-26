@@ -1,10 +1,12 @@
 package plugins
 
 import (
+	"errors"
 	"fmt"
 	"path/filepath"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/registries"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/spf13/afero"
 )
@@ -207,6 +209,12 @@ func (m *Manager) RestoreFromLockfile(sourcePath string, prune bool) error {
 	if target.App != "" {
 		return fmt.Errorf("lockfile is for %s plugins, restore only covers shell plugins", target.App)
 	}
+	unlock, err := m.lockFolders()
+	if err != nil {
+		return err
+	}
+	defer unlock()
+
 	current, err := m.ensureLockfile()
 	if err != nil {
 		return err
@@ -214,20 +222,32 @@ func (m *Manager) RestoreFromLockfile(sourcePath string, prune bool) error {
 
 	for _, id := range target.IDs() {
 		wanted := target.Plugins[id]
+		removeInstall := func() error { return m.uninstallByID(id) }
+		discardReplaced := func() {}
 		installedPath, err := m.findInstalledPath(id)
 		if err != nil {
 			return err
 		}
 
+		if wanted.Path != "" {
+			sharedRepo := m.repositoryPath(id, wanted)
+			if edited, _, err := m.gitClient.LocalChanges(sharedRepo); err == nil && edited && !m.isAt(sharedRepo, wanted.Commit) {
+				return fmt.Errorf("failed to restore plugin %q: %w: %s", id, ErrLocalChanges, sharedRepo)
+			}
+		}
+
+		replacing := false
 		if installedPath != "" {
 			existing, managed := current.Plugins[id]
 			if !managed {
 				return fmt.Errorf("plugin %q is already installed but is not managed by the lockfile", id)
 			}
 			if existing.Repo != wanted.Repo || existing.Path != wanted.Path {
-				if err := m.uninstallByID(id); err != nil {
+				removeInstall, discardReplaced, err = m.setAside(id, installedPath, current, wanted)
+				if err != nil {
 					return err
 				}
+				replacing = true
 				installedPath = ""
 			}
 		}
@@ -236,6 +256,9 @@ func (m *Manager) RestoreFromLockfile(sourcePath string, prune bool) error {
 		newlyInstalled := installedPath == ""
 		if installedPath == "" {
 			if err := m.install(plugin); err != nil {
+				if replacing {
+					err = errors.Join(err, removeInstall())
+				}
 				return fmt.Errorf("failed to restore plugin %q: %w", id, err)
 			}
 		}
@@ -244,13 +267,13 @@ func (m *Manager) RestoreFromLockfile(sourcePath string, prune bool) error {
 		previousCommit, err := m.gitClient.CurrentRevision(repoPath)
 		if err != nil {
 			if newlyInstalled {
-				m.uninstallByID(id) //nolint:errcheck
+				removeInstall() //nolint:errcheck
 			}
 			return fmt.Errorf("failed to read current revision for plugin %q: %w", id, err)
 		}
-		if err := m.gitClient.CheckoutRevision(repoPath, wanted.Commit); err != nil {
+		if err := m.checkout(repoPath, wanted.Commit); err != nil {
 			if newlyInstalled {
-				if rollbackErr := m.uninstallByID(id); rollbackErr != nil {
+				if rollbackErr := removeInstall(); rollbackErr != nil {
 					return fmt.Errorf("failed to restore plugin %q at %s: %w (also failed to remove the partial install: %v)", id, wanted.Commit, err, rollbackErr)
 				}
 			}
@@ -258,12 +281,12 @@ func (m *Manager) RestoreFromLockfile(sourcePath string, prune bool) error {
 		}
 		rollback := func(restoreErr error) error {
 			if newlyInstalled {
-				if rollbackErr := m.uninstallByID(id); rollbackErr != nil {
+				if rollbackErr := removeInstall(); rollbackErr != nil {
 					return fmt.Errorf("%w (also failed to remove the partial install: %v)", restoreErr, rollbackErr)
 				}
 				return restoreErr
 			}
-			if rollbackErr := m.gitClient.CheckoutRevision(repoPath, previousCommit); rollbackErr != nil {
+			if rollbackErr := m.checkout(repoPath, previousCommit); rollbackErr != nil {
 				return fmt.Errorf("%w (also failed to restore revision %s: %v)", restoreErr, previousCommit, rollbackErr)
 			}
 			return restoreErr
@@ -278,6 +301,7 @@ func (m *Manager) RestoreFromLockfile(sourcePath string, prune bool) error {
 		if err := m.recordInstalledPlugin(plugin, repoPath); err != nil {
 			return rollback(err)
 		}
+		discardReplaced()
 		current, err = m.lockStore().Load()
 		if err != nil {
 			return err
@@ -305,6 +329,90 @@ func (m *Manager) RestoreFromLockfile(sourcePath string, prune bool) error {
 		merged.Plugins[id] = plugin
 	}
 	return m.lockStore().Write(merged)
+}
+
+// setAside makes room for another source of an installed plugin. Call one of putBack and discard.
+func (m *Manager) setAside(id, installedPath string, current PluginLockfile, wanted LockedPlugin) (putBack func() error, discard func(), err error) {
+	if m.isSystemPlugin(installedPath) {
+		return nil, nil, fmt.Errorf("cannot replace system plugin: %s", id)
+	}
+	newPath := filepath.Join(m.pluginsDir, id)
+	if installedPath != newPath {
+		for _, path := range []string{newPath, newPath + ".meta"} {
+			exists, err := m.lexists(path)
+			if err != nil {
+				return nil, nil, fmt.Errorf("failed to check %s: %w", path, err)
+			}
+			if exists {
+				return nil, nil, fmt.Errorf("cannot replace plugin %q: %s is in the way", id, path)
+			}
+		}
+	}
+	existing := current.Plugins[id]
+	if err := m.requireDiscardable(id, existing, wanted); err != nil {
+		return nil, nil, err
+	}
+	wantedRepo := m.repositoryPath(id, wanted)
+	wantedRepoCommit, wantedRepoErr := m.gitClient.CurrentRevision(wantedRepo)
+	sidecar, sidecarErr := afero.ReadFile(m.fs, installedPath+".meta")
+	previous, err := registries.SetAside(m.fs, installedPath)
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to set plugin %q aside: %w", id, err)
+	}
+	removeUnusedRepo := func(plugin LockedPlugin) {
+		if plugin.Path == "" {
+			return
+		}
+		if unused, err := m.shouldCleanupRepo(plugin.Repo, ""); err == nil && unused {
+			m.fs.RemoveAll(m.repositoryPath(id, plugin)) //nolint:errcheck
+		}
+	}
+
+	putBack = func() error {
+		if err := errors.Join(m.fs.RemoveAll(newPath), m.fs.RemoveAll(newPath+".meta"), m.fs.Rename(previous, installedPath)); err != nil {
+			return err
+		}
+		if sidecarErr == nil {
+			err = afero.WriteFile(m.fs, installedPath+".meta", sidecar, 0o644)
+		}
+		err = errors.Join(err, m.lockStore().Write(current))
+		if wantedRepoErr == nil && !m.isAt(wantedRepo, wantedRepoCommit) {
+			return errors.Join(err, m.checkout(wantedRepo, wantedRepoCommit))
+		}
+		if wantedRepoErr != nil && err == nil {
+			removeUnusedRepo(wanted)
+		}
+		return err
+	}
+	discard = func() {
+		m.fs.RemoveAll(previous) //nolint:errcheck
+		if wanted.Path == "" {
+			m.fs.Remove(installedPath + ".meta") //nolint:errcheck
+		}
+		removeUnusedRepo(existing)
+	}
+	return putBack, discard, nil
+}
+
+func (m *Manager) requireDiscardable(id string, existing, wanted LockedPlugin) error {
+	if existing.Path != "" {
+		unused, err := m.shouldCleanupRepo(existing.Repo, id)
+		if err != nil {
+			return fmt.Errorf("failed to check repo cleanup: %w", err)
+		}
+		if !unused || (existing.Repo == wanted.Repo && wanted.Path != "") {
+			return nil
+		}
+	}
+	repoPath := m.repositoryPath(id, existing)
+	edited, untracked, err := m.gitClient.LocalChanges(repoPath)
+	if err != nil {
+		return fmt.Errorf("failed to check %s for local changes: %w", repoPath, err)
+	}
+	if edited || untracked {
+		return fmt.Errorf("cannot replace plugin %q: %w: %s", id, ErrLocalChanges, repoPath)
+	}
+	return nil
 }
 
 func (m *Manager) repositoryPath(pluginID string, plugin LockedPlugin) string {
