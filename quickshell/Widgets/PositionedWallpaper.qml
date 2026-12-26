@@ -72,10 +72,12 @@ Item {
         return Qt.size(Math.round(g.sourceWidth * scaleUp), Math.round(g.sourceHeight * scaleUp));
     }
 
-    readonly property bool readyForDisplay: {
-        if (!_sourceKey || img.status !== Image.Ready || _loadedSource !== _sourceKey)
-            return false;
-        return _loadedSourceSize.width === targetSourceSize.width && _loadedSourceSize.height === targetSourceSize.height;
+    // Not a binding: change handlers can resize or reload this item, which would re-enter it.
+    property bool readyForDisplay: false
+
+    function _syncReadyForDisplay() {
+        const imageCurrent = _sourceKey !== "" && img.status === Image.Ready && _loadedSource === _sourceKey;
+        readyForDisplay = imageCurrent && _loadedSourceSize.width === targetSourceSize.width && _loadedSourceSize.height === targetSourceSize.height;
     }
 
     property bool _completed: false
@@ -110,8 +112,7 @@ Item {
                     }
                 }
                 const settled = _computeTargetSourceSize();
-                const imgMatches = !_completed || !srcKey || img.source.toString() !== srcKey
-                    || (img.sourceSize.width === settled.width && img.sourceSize.height === settled.height);
+                const imgMatches = !_completed || !srcKey || img.source.toString() !== srcKey || (img.sourceSize.width === settled.width && img.sourceSize.height === settled.height);
                 if (settled.width === targetSourceSize.width && settled.height === targetSourceSize.height && imgMatches)
                     break;
             }
@@ -152,6 +153,11 @@ Item {
         _syncImageState();
         _syncSourceSize();
     }
+
+    on_SourceKeyChanged: _syncReadyForDisplay()
+    on_LoadedSourceChanged: _syncReadyForDisplay()
+    on_LoadedSourceSizeChanged: _syncReadyForDisplay()
+    onTargetSourceSizeChanged: _syncReadyForDisplay()
 
     onBypassPositionChanged: _syncSourceSize()
     onFillModeNameChanged: _syncSourceSize()
@@ -257,6 +263,9 @@ Item {
         smooth: root.smooth
         cache: root.cache
 
-        onStatusChanged: root._syncImageState()
+        onStatusChanged: {
+            root._syncImageState();
+            root._syncReadyForDisplay();
+        }
     }
 }
