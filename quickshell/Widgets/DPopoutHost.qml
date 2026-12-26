@@ -82,10 +82,16 @@ Item {
         const padding = Theme.elevationRenderPadding(shadowLevel, effectiveShadowDirection, shadowFallbackOffset, Theme.connectedCornerRadius + inputMargin, Theme.spacingL) + Theme.fluidOvershootLimit;
         const reservedWidth = Theme.px(Math.min(minimumSurfaceWidth, screenWidth), dpr);
         const reserved = reservedWidth > alignedWidth;
+        const posWidth = reserved ? reservedWidth : popupWidth;
+        const bodyWidth = reserved ? reservedWidth : alignedWidth;
+        const targetX = alignedXFor(posWidth, "target");
+        const noneX = alignedXFor(posWidth, "none");
+        const minBodyX = Math.min(targetX, noneX);
+        const maxBodyX = Math.max(targetX, noneX);
         const body = {
-            x: (reserved ? alignedXFor(reservedWidth) : alignedX) - leftOverflow,
+            x: minBodyX - leftOverflow,
             y: alignedY - topOverflow - sideTopOverflow,
-            width: (reserved ? reservedWidth : alignedWidth) + leftOverflow + rightOverflow,
+            width: (maxBodyX - minBodyX) + bodyWidth + leftOverflow + rightOverflow,
             height: alignedHeight + topOverflow + bottomOverflow + sideTopOverflow + sideBottomOverflow
         };
         const area = PopoutBounds.motion(screenWidth, screenHeight, body, _surfaceMotionOrigin, _fluidMotionActive ? 0 : contentContainer.offsetX, _fluidMotionActive ? 0 : contentContainer.offsetY, _fluidMotionActive ? 1 : animationScaleCollapsed, padding, _geometrySpringParams);
@@ -1109,20 +1115,23 @@ Item {
         return exclusion + Theme.connectedCornerRadius * 2;
     }
 
-    function _slideoutClearance(edge, width, oppositeGap) {
+    function _slideoutClearance(edge, width, oppositeGap, clearanceMode = "live") {
+        if (clearanceMode === "none")
+            return 0;
+        const targetExtent = PopoutService.slideoutTargetClearance(screen, edge);
+        const targetClearance = targetExtent + Theme.popupDistance;
+        if (targetExtent <= 0 || targetClearance + width + oppositeGap > screenWidth)
+            return 0;
+        if (clearanceMode === "target")
+            return targetClearance;
         const extent = PopoutService.slideoutClearance(screen, edge);
-        if (extent <= 0)
-            return 0;
-        const clearance = extent + Theme.popupDistance;
-        if (clearance + width + oppositeGap > screenWidth)
-            return 0;
-        return clearance;
+        return extent > 0 ? Math.min(extent, targetExtent) + Theme.popupDistance : 0;
     }
 
-    function _horizontalClearances(baseLeft, baseRight, width = 0) {
+    function _horizontalClearances(baseLeft, baseRight, width = 0, clearanceMode = "live") {
         return {
-            "left": Math.max(baseLeft, _slideoutClearance("left", width, baseRight)),
-            "right": Math.max(baseRight, _slideoutClearance("right", width, baseLeft))
+            "left": Math.max(baseLeft, _slideoutClearance("left", width, baseRight, clearanceMode)),
+            "right": Math.max(baseRight, _slideoutClearance("right", width, baseLeft, clearanceMode))
         };
     }
 
@@ -1139,14 +1148,14 @@ Item {
             closeAnimationFinished();
     }
 
-    function _connectedAlignedXFor(width) {
+    function _connectedAlignedXFor(width, clearanceMode = "live") {
         const popupGap = _popupGapValue();
         const edgeGapLeft = _edgeGapFor("left", popupGap);
         const edgeGapRight = _edgeGapFor("right", popupGap);
         const anchorX = root.usesConnectedSurfaceChrome ? connectedAnchorX : triggerX;
         const barLeft = adjacentBarClearance(adjacentBarInfo.leftBar);
         const barRight = adjacentBarClearance(adjacentBarInfo.rightBar);
-        const clear = _horizontalClearances(effectiveBarPosition === SettingsData.Position.Left ? popupGap : Math.max(edgeGapLeft, barLeft), effectiveBarPosition === SettingsData.Position.Right ? popupGap : Math.max(edgeGapRight, barRight), width);
+        const clear = _horizontalClearances(effectiveBarPosition === SettingsData.Position.Left ? popupGap : Math.max(edgeGapLeft, barLeft), effectiveBarPosition === SettingsData.Position.Right ? popupGap : Math.max(edgeGapRight, barRight), width, clearanceMode);
 
         switch (effectiveBarPosition) {
         case SettingsData.Position.Left:
@@ -1190,9 +1199,9 @@ Item {
         return useAutoGaps ? Math.max(4, storedBarSpacing) : manualGapValue;
     }
 
-    function _standaloneAlignedXFor(width) {
+    function _standaloneAlignedXFor(width, clearanceMode = "live") {
         const popupGap = _standalonePopupGap();
-        const clear = _horizontalClearances(_edgeClearance("left", popupGap, Math.max(0, adjacentBarInfo.leftBar)), _edgeClearance("right", popupGap, Math.max(0, adjacentBarInfo.rightBar)), width);
+        const clear = _horizontalClearances(_edgeClearance("left", popupGap, Math.max(0, adjacentBarInfo.leftBar)), _edgeClearance("right", popupGap, Math.max(0, adjacentBarInfo.rightBar)), width, clearanceMode);
         const leftGap = clear.left;
         const rightGap = clear.right;
 
@@ -1227,8 +1236,8 @@ Item {
         }
     }
 
-    function alignedXFor(width) {
-        return Theme.snap(connected ? _connectedAlignedXFor(width) : _standaloneAlignedXFor(width), dpr);
+    function alignedXFor(width, clearanceMode = "live") {
+        return Theme.snap(connected ? _connectedAlignedXFor(width, clearanceMode) : _standaloneAlignedXFor(width, clearanceMode), dpr);
     }
 
     readonly property real alignedX: alignedXFor(popupWidth)
@@ -1264,7 +1273,7 @@ Item {
     readonly property var _horizontalGapX: {
         const baseLeft = connected ? Math.max(_edgeGapFor("left", _popupGapValue()), adjacentBarClearance(adjacentBarInfo.leftBar)) : _edgeClearance("left", _standalonePopupGap(), Math.max(0, adjacentBarInfo.leftBar));
         const baseRight = connected ? Math.max(_edgeGapFor("right", _popupGapValue()), adjacentBarClearance(adjacentBarInfo.rightBar)) : _edgeClearance("right", _standalonePopupGap(), Math.max(0, adjacentBarInfo.rightBar));
-        return _horizontalClearances(baseLeft, baseRight);
+        return _horizontalClearances(baseLeft, baseRight, 0, "target");
     }
     readonly property real _startGapX: _horizontalGapX.left
     readonly property real _endGapX: _horizontalGapX.right
