@@ -48,11 +48,11 @@ func HandleSearch(conn *ipc.ConnWriter, req ipc.Request) {
 		return
 	}
 
+	isInstalled := manager.InstalledChecker()
 	result := make([]PluginInfo, len(searchResults))
 	for i, p := range searchResults {
-		installed, _ := manager.IsInstalled(p)
 		info := pluginInfoFromPlugin(p)
-		info.Installed = installed
+		info.Installed = isInstalled(p)
 		result[i] = info
 	}
 
