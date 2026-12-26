@@ -15,14 +15,18 @@ test("file search input accepts slash and home paths", () => {
 test("direct path parsing keeps type prefixes out of normal searches", () => {
     const cases = [
         ["/work/owo", "/work/owo"],
+        ["/work/owo ", "/work/owo"],
         ["/home/nil/work/owo", "/home/nil/work/owo"],
         ["~/work/owo", "~/work/owo"],
+        ["~/work/owo ", "~/work/owo"],
         ["/f /work/owo", "/work/owo"],
+        ["/f ~/work/owo", "~/work/owo"],
         ["/d work/owo", "work/owo"],
         ["/f owo", null],
         ["/d owo", null],
         ["/f", null],
         ["/", null],
+        ["~", null],
         ["owo", null],
         ["", null]
     ];
@@ -36,9 +40,10 @@ test("path candidates try the literal path before the home fallback", () => {
         ["work/owo", "/home/nil", ["/work/owo", "/home/nil/work/owo"]],
         ["work/owo/", "/home/nil/", ["/work/owo", "/home/nil/work/owo"]],
         ["~/work/owo", "/home/nil", ["/home/nil/work/owo"]],
-        ["~", "/home/nil", ["/home/nil"]],
         ["/home/nil/work/owo/", "/home/nil", ["/home/nil/work/owo"]],
         ["/home/nil", "/home/nil/", ["/home/nil"]],
+        ["/", "/home/nil", ["/"]],
+        ["//", "/home/nil", ["/"]],
         ["owo", "", ["/owo"]]
     ];
     for (const [path, home, expected] of cases)

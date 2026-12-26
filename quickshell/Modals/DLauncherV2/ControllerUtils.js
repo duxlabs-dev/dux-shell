@@ -239,29 +239,31 @@ function isFileSearchInput(query) {
 }
 
 function parseDirectPathQuery(query) {
-    if (!isFileSearchInput(query) || query === "/")
+    var trimmed = query ? query.trim() : "";
+    if (!isFileSearchInput(trimmed) || trimmed === "/")
         return null;
-    if (query.startsWith("~/"))
-        return query;
-    var rest = query.substring(1);
+    if (trimmed.startsWith("~/"))
+        return trimmed;
+    var rest = trimmed.substring(1);
     var isTypePrefix = rest === "d" || rest.startsWith("d ") || rest.startsWith("d\t") || rest === "f" || rest.startsWith("f ") || rest.startsWith("f\t");
     if (!isTypePrefix)
-        return query;
+        return trimmed;
     var path = rest.substring(1).trim();
     return path.indexOf("/") >= 0 ? path : null;
 }
 
 function normalizePath(path) {
-    if (!path || path === "/")
-        return path || "";
-    return path.replace(/\/+$/, "");
+    if (!path)
+        return "";
+    var normalized = path.replace(/\/+$/, "");
+    return normalized || "/";
 }
 
 function resolvePathCandidates(path, homeDir) {
     if (!path)
         return [];
     var home = normalizePath(homeDir || "");
-    if (path === "~" || path.startsWith("~/")) {
+    if (path.startsWith("~/")) {
         if (!home)
             return [];
         return [normalizePath(home + path.substring(1))];
@@ -269,7 +271,7 @@ function resolvePathCandidates(path, homeDir) {
     var direct = normalizePath(path.startsWith("/") ? path : "/" + path);
     var candidates = [direct];
     // Slash-prefixed shorthand like /work/owo may name a folder under home, after failing as an absolute path.
-    if (home && direct !== home && !direct.startsWith(home + "/")) {
+    if (home && direct !== "/" && direct !== home && !direct.startsWith(home + "/")) {
         var homePath = normalizePath(path.startsWith("/") ? home + path : home + "/" + path);
         if (homePath !== direct)
             candidates.push(homePath);

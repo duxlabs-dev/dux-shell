@@ -635,18 +635,22 @@ Item {
 
     property bool _searchPending: false
 
+    function _invalidateFileSearch() {
+        _fileSearchRequest++;
+        fileSearchDebounce.stop();
+        isFileSearching = false;
+    }
+
     function _cancelSearch() {
         _searchVersion++;
-        _fileSearchRequest++;
+        _invalidateFileSearch();
         searchDebounce.stop();
         pluginPhaseTimer.stop();
-        fileSearchDebounce.stop();
         _searchPending = false;
         _pluginPhasePending = false;
         _pluginPhaseForceFirst = false;
         _phase1Items = [];
         isSearching = false;
-        isFileSearching = false;
     }
 
     // Leading-edge debounce: search immediately when idle, coalesce bursts
@@ -766,6 +770,7 @@ Item {
         folderRenamePending = false;
         folderOriginFlatIndex = -1;
         searchMode = mode;
+        _invalidateFileSearch();
         if (mode === "files") {
             DSearchService.recheck();
             fileSearchType = fileTypeOverride !== undefined ? fileTypeOverride : (SessionData.launcherLastFileSearchType || "all");
@@ -783,6 +788,7 @@ Item {
             return;
         autoSwitchedToFiles = false;
         searchMode = previousSearchMode;
+        _invalidateFileSearch();
         modeChanged(previousSearchMode, false);
         performSearch();
     }
@@ -1491,7 +1497,8 @@ Item {
         if (searchMode === "files") {
             var prefixInfo = Utils.parseFileSearchPrefix(searchQuery);
             var fileQuery = prefixInfo ? prefixInfo.query : searchQuery.trim();
-            isFileSearching = fileQuery.length >= 2 && DSearchService.dsearchAvailable;
+            var hasDirectPath = !fileSearchExt && !fileSearchFolder && Utils.parseDirectPathQuery(searchQuery) !== null;
+            isFileSearching = hasDirectPath || (fileQuery.length >= 2 && DSearchService.dsearchAvailable);
             sections = [];
             flatModel = [];
             selectedFlatIndex = 0;
@@ -1873,8 +1880,9 @@ Item {
 
         if (directCandidates.length > 0) {
             isFileSearching = true;
-            const probeScript = "for p do if [ -d \"$p\" ]; then printf 'dir\\n%s' \"$p\"; exit 0; elif [ -e \"$p\" ]; then printf 'file\\n%s' \"$p\"; exit 0; fi; done; exit 1";
-            Proc.runCommand(null, ["sh", "-c", probeScript, "sh"].concat(directCandidates), function (output, exitCode) {
+            var probeType = effectiveType === "dir" || effectiveType === "file" ? effectiveType : "all";
+            const probeScript = "want=$1; shift; for p do if [ -d \"$p\" ]; then k=dir; elif [ -e \"$p\" ]; then k=file; else continue; fi; if [ \"$want\" = all ] || [ \"$want\" = \"$k\" ]; then printf '%s\\n%s' \"$k\" \"$p\"; exit 0; fi; done; exit 1";
+            Proc.runCommand(null, ["sh", "-c", probeScript, "sh", probeType].concat(directCandidates), function (output, exitCode) {
                 if (!root.active || request !== root._fileSearchRequest || currentVersion !== root._searchVersion || currentMode !== root.searchMode)
                     return;
                 var probed = Utils.parseDirectPathProbe(output, exitCode);
@@ -1969,7 +1977,7 @@ Item {
         var filesPriority = filesOrderIdx !== -1 ? 2.6 + filesOrderIdx * 0.01 : 4;
         var foldersPriority = foldersOrderIdx !== -1 ? 2.6 + foldersOrderIdx * 0.01 : 4.1;
 
-        if (showType === "all" && DSearchService.supportsTypeFilter) {
+        if (showType === "all" && (DSearchService.supportsTypeFilter || fileItems.length === 1)) {
             var onlyFiles = [];
             var onlyDirs = [];
             for (var j = 0; j < fileItems.length; j++) {
