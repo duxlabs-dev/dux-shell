@@ -483,6 +483,7 @@ Item {
     property string fileSearchExt: ""
     property string fileSearchFolder: ""
     property string fileSearchSort: "score"
+    property int _fileSearchRequest: 0
 
     property string pluginFilter: ""
     property string activePluginName: ""
@@ -634,17 +635,22 @@ Item {
 
     property bool _searchPending: false
 
+    function _invalidateFileSearch() {
+        _fileSearchRequest++;
+        fileSearchDebounce.stop();
+        isFileSearching = false;
+    }
+
     function _cancelSearch() {
         _searchVersion++;
+        _invalidateFileSearch();
         searchDebounce.stop();
         pluginPhaseTimer.stop();
-        fileSearchDebounce.stop();
         _searchPending = false;
         _pluginPhasePending = false;
         _pluginPhaseForceFirst = false;
         _phase1Items = [];
         isSearching = false;
-        isFileSearching = false;
     }
 
     // Leading-edge debounce: search immediately when idle, coalesce bursts
@@ -718,12 +724,12 @@ Item {
         expandedItemId = "";
         requestSearch();
 
-        if (autoSwitchedToFiles && !query.startsWith("/")) {
+        if (autoSwitchedToFiles && !Utils.isFileSearchInput(query)) {
             restorePreviousMode();
             return;
         }
 
-        if (query.startsWith("/")) {
+        if (Utils.isFileSearchInput(query)) {
             var prefix = Utils.parseFileSearchPrefix(query);
             var explicitType = prefix && prefix.type !== null ? prefix.type : null;
             var targetType = explicitType !== null ? explicitType : (SessionData.launcherLastFileSearchType || "all");
@@ -738,7 +744,7 @@ Item {
         }
 
         var filesInAll = searchMode === "all" && (SettingsData.dankLauncherV2IncludeFilesInAll || SettingsData.dankLauncherV2IncludeFoldersInAll);
-        if (searchMode !== "plugins" && (searchMode === "files" || query.startsWith("/") || filesInAll) && query.length > 0) {
+        if (searchMode !== "plugins" && (searchMode === "files" || Utils.isFileSearchInput(query) || filesInAll) && query.length > 0) {
             fileSearchDebounce.restart();
         }
     }
@@ -764,6 +770,7 @@ Item {
         folderRenamePending = false;
         folderOriginFlatIndex = -1;
         searchMode = mode;
+        _invalidateFileSearch();
         if (mode === "files") {
             DSearchService.recheck();
             fileSearchType = fileTypeOverride !== undefined ? fileTypeOverride : (SessionData.launcherLastFileSearchType || "all");
@@ -781,6 +788,7 @@ Item {
             return;
         autoSwitchedToFiles = false;
         searchMode = previousSearchMode;
+        _invalidateFileSearch();
         modeChanged(previousSearchMode, false);
         performSearch();
     }
@@ -1489,7 +1497,8 @@ Item {
         if (searchMode === "files") {
             var prefixInfo = Utils.parseFileSearchPrefix(searchQuery);
             var fileQuery = prefixInfo ? prefixInfo.query : searchQuery.trim();
-            isFileSearching = fileQuery.length >= 2 && DSearchService.dsearchAvailable;
+            var hasDirectPath = !fileSearchExt && !fileSearchFolder && Utils.parseDirectPathQuery(searchQuery) !== null;
+            isFileSearching = hasDirectPath || (fileQuery.length >= 2 && DSearchService.dsearchAvailable);
             sections = [];
             flatModel = [];
             selectedFlatIndex = 0;
@@ -1839,7 +1848,7 @@ Item {
     }
 
     function performFileSearch() {
-        if (!active || !DSearchService.dsearchAvailable)
+        if (!active)
             return;
         var fileQuery = "";
         var effectiveType = fileSearchType || "all";
@@ -1863,6 +1872,42 @@ Item {
             return;
         }
 
+        var request = ++_fileSearchRequest;
+        const currentVersion = _searchVersion;
+        const currentMode = searchMode;
+        var directPath = !fileSearchExt && !fileSearchFolder ? Utils.parseDirectPathQuery(searchQuery) : null;
+        var directCandidates = directPath ? Utils.resolvePathCandidates(directPath, Paths.strip(Paths.home)) : [];
+
+        if (directCandidates.length > 0) {
+            isFileSearching = true;
+            var probeType = effectiveType === "dir" || effectiveType === "file" ? effectiveType : "all";
+            const probeScript = "want=$1; shift; for p do if [ -d \"$p\" ]; then k=dir; elif [ -e \"$p\" ]; then k=file; else continue; fi; if [ \"$want\" = all ] || [ \"$want\" = \"$k\" ]; then printf '%s\\n%s' \"$k\" \"$p\"; exit 0; fi; done; exit 1";
+            Proc.runCommand(null, ["sh", "-c", probeScript, "sh", probeType].concat(directCandidates), function (output, exitCode) {
+                if (!root.active || request !== root._fileSearchRequest || currentVersion !== root._searchVersion || currentMode !== root.searchMode)
+                    return;
+                var probed = Utils.parseDirectPathProbe(output, exitCode);
+                if (probed && (effectiveType === "all" || effectiveType === probed.kind)) {
+                    isFileSearching = false;
+                    _applyFileSearchResults([transformFileResult({
+                        path: probed.path,
+                        score: 1000,
+                        is_dir: probed.kind === "dir"
+                    })], effectiveType);
+                    return;
+                }
+                _runFileSearch(fileQuery, effectiveType, request, currentVersion, currentMode);
+            }, 0, 1000, root);
+            return;
+        }
+
+        _runFileSearch(fileQuery, effectiveType, request, currentVersion, currentMode);
+    }
+
+    function _runFileSearch(fileQuery, effectiveType, request, currentVersion, currentMode) {
+        if (!DSearchService.dsearchAvailable) {
+            isFileSearching = false;
+            return;
+        }
         if (fileQuery.length < 2) {
             isFileSearching = false;
             return;
@@ -1870,12 +1915,12 @@ Item {
 
         isFileSearching = true;
 
-        var splitBothTypes = searchMode === "all" && includeFiles && includeFolders && DSearchService.supportsTypeFilter;
+        var includeFiles = SettingsData.dankLauncherV2IncludeFilesInAll;
+        var includeFolders = SettingsData.dankLauncherV2IncludeFoldersInAll;
+        var splitBothTypes = currentMode === "all" && includeFiles && includeFolders && DSearchService.supportsTypeFilter;
         var queryTypes = splitBothTypes ? ["file", "dir"] : [effectiveType];
         var pending = queryTypes.length;
         var aggregatedItems = [];
-        const currentVersion = _searchVersion;
-        const currentMode = searchMode;
 
         for (var t = 0; t < queryTypes.length; t++) {
             var queryType = queryTypes[t];
@@ -1897,7 +1942,7 @@ Item {
             }
 
             DSearchService.search(fileQuery, params, function (response) {
-                if (!root.active || currentVersion !== root._searchVersion || currentMode !== root.searchMode)
+                if (!root.active || request !== root._fileSearchRequest || currentVersion !== root._searchVersion || currentMode !== root.searchMode)
                     return;
                 pending--;
                 if (!response.error) {
@@ -1932,7 +1977,7 @@ Item {
         var filesPriority = filesOrderIdx !== -1 ? 2.6 + filesOrderIdx * 0.01 : 4;
         var foldersPriority = foldersOrderIdx !== -1 ? 2.6 + foldersOrderIdx * 0.01 : 4.1;
 
-        if (showType === "all" && DSearchService.supportsTypeFilter) {
+        if (showType === "all" && (DSearchService.supportsTypeFilter || fileItems.length === 1)) {
             var onlyFiles = [];
             var onlyDirs = [];
             for (var j = 0; j < fileItems.length; j++) {
