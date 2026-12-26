@@ -277,6 +277,8 @@
                 lua
                 python3
                 matugen
+                ninja
+                cmake
 
                 prek
                 uv # for prek
