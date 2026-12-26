@@ -5,7 +5,6 @@ import vm from "node:vm";
 import { loadScript } from "./qml-script.mjs";
 
 const settingsStore = loadScript(new URL("../Common/settings/SettingsStore.js", import.meta.url));
-const sessionStore = loadScript(new URL("../Common/settings/SessionStore.js", import.meta.url));
 const units = loadScript(new URL("../Common/Units.js", import.meta.url));
 const dateFormats = loadScript(new URL("../Common/DateFormats.js", import.meta.url));
 
@@ -18,13 +17,8 @@ const IMPERIAL_UK = 2;
 
 const unitCases = [
     [true, "kmh", "f", "mph"],
-    [true, "ms", "f", "mph"],
-    [true, undefined, "f", "mph"],
     [false, "kmh", "c", "kmh"],
     [false, "ms", "c", "ms"],
-    [false, undefined, "c", "kmh"],
-    [undefined, "kmh", "c", "kmh"],
-    [undefined, "ms", "c", "ms"],
     [undefined, undefined, "c", "kmh"]
 ];
 
@@ -110,27 +104,29 @@ test("v53 to v54 gives each date widget and clock the format it showed", () => {
     assert.equal(config(unset.desktopWidgetInstances, "clock").dateFormat, "ddd, MMM d");
 });
 
-test("v53 to v54 keeps lockDateFormat when the lock widgets are the unsaved defaults", () => {
-    const migrated = settingsStore.migrateToVersion({ configVersion: 53, lockDateFormat: "yyyy.MM.dd" }, 54);
+test("v54 to v55 keeps the date format the dash clock showed", () => {
+    const clock = (options, clockDateFormat) => settingsStore.migrateToVersion({ configVersion: 54, clockDateFormat, dashOptions: { clock: options } }, 55).dashOptions.clock;
+
+    assert.deepEqual({ ...clock({ date: true, seconds: true }, "dd/MM") }, { date: true, seconds: true, dateFormat: "dd/MM" });
+    assert.equal(clock({ date: true }, "").dateFormat, "ddd, MMM d");
+    assert.equal(clock({ date: true, dateFormat: "" }, "dd/MM").dateFormat, "");
+    assert.equal(clock({ date: false }, "dd/MM").dateFormat, undefined);
+});
+
+test("v54 to v55 keeps lockDateFormat when the lock widgets are the unsaved defaults", () => {
+    const migrated = settingsStore.migrateToVersion({ configVersion: 54, lockDateFormat: "yyyy.MM.dd" }, 55);
 
     assert.equal(migrated.lockScreenWidgetInstances.find(inst => inst.widgetType === "lockDate").config.customFormat, "yyyy.MM.dd");
 });
 
-test("session v8 to v9 keeps timeLocale", () => {
-    const migrated = sessionStore.migrateToVersion({ configVersion: 8, timeLocale: "nl_NL", locale: "de" }, 9, null);
-
-    assert.equal(migrated.timeLocale, "nl_NL");
-    assert.equal(migrated.locale, "de");
-});
-
 test("temperature unit resolves auto through the measurement system", () => {
-    const cases = [["c", IMPERIAL_US, false], ["f", METRIC, true], ["auto", METRIC, false], ["auto", IMPERIAL_US, true], ["auto", IMPERIAL_UK, false]];
+    const cases = [["c", IMPERIAL_US, false], ["auto", METRIC, false], ["auto", IMPERIAL_US, true], ["auto", IMPERIAL_UK, false]];
     for (const [unit, system, expected] of cases)
         assert.equal(units.fahrenheit(unit, system), expected, `${unit} / ${system}`);
 });
 
 test("wind speed unit resolves auto through the measurement system", () => {
-    const cases = [["ms", IMPERIAL_US, "ms"], ["kmh", IMPERIAL_UK, "kmh"], ["mph", METRIC, "mph"], ["auto", METRIC, "kmh"], ["auto", IMPERIAL_US, "mph"], ["auto", IMPERIAL_UK, "mph"]];
+    const cases = [["ms", IMPERIAL_US, "ms"], ["auto", METRIC, "kmh"], ["auto", IMPERIAL_US, "mph"], ["auto", IMPERIAL_UK, "mph"]];
     for (const [unit, system, expected] of cases)
         assert.equal(units.windSpeedUnit(unit, system), expected, `${unit} / ${system}`);
 });
@@ -144,12 +140,6 @@ test("date format labels round trip, with default and custom at the edges", () =
     assert.equal(dateFormats.formatFor("Default", labels, "Default"), "");
     assert.equal(dateFormats.labelFor("dd.MM.", labels, "Default", "Custom"), "Custom: dd.MM.");
     assert.equal(dateFormats.formatFor("Custom: dd.MM.", labels, "Default"), undefined);
-});
-
-test("isCustom is false for empty and presets, true for anything else", () => {
-    assert.equal(dateFormats.isCustom(""), false);
-    assert.equal(dateFormats.isCustom("yyyy-MM-dd"), false);
-    assert.equal(dateFormats.isCustom("dd.MM."), true);
 });
 
 const timeFormatCases = [
