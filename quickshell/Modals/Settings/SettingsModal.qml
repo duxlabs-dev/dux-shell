@@ -44,7 +44,7 @@ DFloatingWindow {
     property var forwardHistory: []
     readonly property int currentTabIndex: SettingsTabs.tabIndexForPage(currentPage)
     readonly property string currentParentId: SettingsTabs.parentOf(currentPage)
-    readonly property string activeCategoryId: currentParentId || currentPage
+    readonly property string activeCategoryId: SettingsTabs.activeCategoryFor(currentPage, pageHistory)
     readonly property bool isPluginPage: SettingsTabs.isPluginPage(currentPage)
     readonly property bool canGoUp: currentParentId !== "" && (isPluginPage || SettingsTabs.visibleLeaves(currentParentId).length > 1 || !!SettingsTabs.page(currentParentId)?.hubHeader)
     // Tab history is for the mouse Back button only; the header arrow means there is a page above this one
