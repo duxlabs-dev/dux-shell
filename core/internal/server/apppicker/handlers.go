@@ -16,7 +16,7 @@ func HandleRequest(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
 }
 
 func handleOpen(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
-	log.Infof("AppPicker: Received %s request with params: %+v", req.Method, req.Params)
+	log.Infof("AppPicker: Received %s request", req.Method)
 
 	target, ok := req.Get[string]("target")
 	if !ok {
@@ -43,7 +43,7 @@ func handleOpen(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
 		}
 	}
 
-	log.Infof("AppPicker: Broadcasting event: %+v", event)
+	log.Infof("AppPicker: Broadcasting event: type=%s mime=%s categories=%v", event.RequestType, event.MimeType, event.Categories)
 	manager.RequestOpen(event)
 	conn.Respond(req.ID, "ok")
 	log.Infof("AppPicker: Request handled successfully")
