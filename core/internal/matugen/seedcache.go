@@ -11,8 +11,9 @@ import (
 
 const (
 	seedCacheFile    = "matugen-seeds.json"
-	seedCacheEntries = 8
+	seedCacheEntries = 256
 	smartVariantKey  = "smart-variant"
+	smartModeKey     = "smart-mode"
 )
 
 type seedEntry struct {
@@ -44,7 +45,7 @@ func loadSeedCache(stateDir string) *seedCache {
 }
 
 func (c *seedCache) key(imagePath, sourceMode, matugenVersion string) string {
-	if sourceMode != SourceModeColorful && sourceMode != smartVariantKey && !matugenPreferValues[sourceMode] {
+	if sourceMode != SourceModeColorful && sourceMode != smartVariantKey && sourceMode != smartModeKey && !matugenPreferValues[sourceMode] {
 		sourceMode = SourceModeDominant
 	}
 	key := imagePath + "|" + sourceMode + "|" + matugenVersion

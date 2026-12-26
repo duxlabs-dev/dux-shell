@@ -397,13 +397,13 @@ func buildOnce(opts *Options) (bool, error) {
 		return false, err
 	}
 	defer cleanup()
-	smartRun, err := resolveSmartMode(opts, flags)
-	if err != nil {
-		return false, err
-	}
 	seeds := loadSeedCache(opts.StateDir)
 	if hasUserConfig(opts) {
 		seeds.userConfig = userConfigSection(opts)
+	}
+	smartRun, err := resolveSmartMode(opts, seeds, sourceImage, flags)
+	if err != nil {
+		return false, err
 	}
 	smartRun = resolveSmartVariant(opts, seeds, sourceImage, flags.version, smartRun)
 
@@ -1545,7 +1545,7 @@ func extractTopLevelString(jsonStr, key string) string {
 	return ""
 }
 
-func resolveSmartMode(opts *Options, flags matugenFlags) (dryRun, error) {
+func resolveSmartMode(opts *Options, seeds *seedCache, sourceImage string, flags matugenFlags) (dryRun, error) {
 	if opts.MatugenType == schemeSmart && !flags.isV42 {
 		return dryRun{}, fmt.Errorf("scheme-smart requires matugen 4.2+")
 	}
@@ -1559,13 +1559,21 @@ func resolveSmartMode(opts *Options, flags matugenFlags) (dryRun, error) {
 		opts.Mode = ColorModeDark
 		return dryRun{}, nil
 	}
-	run, err := runMatugenDryRun(opts)
+	var run dryRun
+	resolved, err := seeds.resolve(sourceImage, smartModeKey, flags.version, func() (string, error) {
+		var err error
+		run, err = runMatugenDryRun(opts)
+		if err != nil {
+			return "", err
+		}
+		mode := extractTopLevelString(run.json, "mode")
+		if mode != string(ColorModeLight) && mode != string(ColorModeDark) {
+			return "", fmt.Errorf("unexpected mode %q", mode)
+		}
+		return mode, nil
+	})
 	if err != nil {
 		return dryRun{}, fmt.Errorf("smart mode resolution failed: %w", err)
-	}
-	resolved := extractTopLevelString(run.json, "mode")
-	if resolved != string(ColorModeLight) && resolved != string(ColorModeDark) {
-		return dryRun{}, fmt.Errorf("smart mode resolution returned unexpected mode %q", resolved)
 	}
 	log.Infof("Smart mode resolved to %s", resolved)
 	opts.Mode = ColorMode(resolved)
