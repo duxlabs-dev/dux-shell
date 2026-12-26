@@ -132,7 +132,7 @@ Item {
                 m[String.fromCharCode(97 + c)] = Qt.Key_A + c;
             for (var d = 0; d <= 9; d++)
                 m[String(d)] = Qt.Key_0 + d;
-            for (var f = 1; f <= 12; f++)
+            for (var f = 1; f <= 24; f++)
                 m["f" + f] = Qt.Key_F1 + (f - 1);
             m["return"] = Qt.Key_Return;
             m["enter"] = Qt.Key_Enter;

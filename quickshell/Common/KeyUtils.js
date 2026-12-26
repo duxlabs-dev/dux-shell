@@ -39,6 +39,8 @@ const KEY_MAP = {
     16777328: "XF86AudioLowerVolume",
     16777329: "XF86AudioMute",
     16842808: "XF86AudioMicMute",
+    16777457: "XF86Tools", // inet(evdev) sends this on physical F13, so capture has to name them
+    16777491: "XF86AudioMicMute", // and F20 too
     16777488: "XF86TouchpadToggle",
     16777489: "XF86TouchpadOn",
     16777490: "XF86TouchpadOff",
@@ -493,7 +495,7 @@ function qtKeyFromName(name) {
         return Qt.Key_0 + (n.charCodeAt(0) - 48);
     if (n.length >= 2 && n[0] === "F") {
         var f = parseInt(n.slice(1), 10);
-        if (f >= 1 && f <= 12)
+        if (f >= 1 && f <= 24)
             return Qt.Key_F1 + (f - 1);
     }
     var named = {
