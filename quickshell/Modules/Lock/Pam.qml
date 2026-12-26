@@ -578,9 +578,10 @@ Scope {
         id: face
 
         readonly property bool available: root.faceServiceAvailable
+        readonly property bool allowed: available && root.lockSecured && !root.unlockInProgress && !root.u2fPending && !SessionService.preparingForSleep && !SessionService.sleepRequested
 
         function startAttempt(): void {
-            if (!available || active || root.unlockInProgress)
+            if (!allowed || active)
                 return;
             start();
         }
@@ -591,6 +592,11 @@ Scope {
 
         config: "dankshell-face"
         configDirectory: "/etc/pam.d"
+
+        onAllowedChanged: {
+            if (!allowed)
+                stop();
+        }
 
         onActiveChanged: {
             if (active)
@@ -605,6 +611,8 @@ Scope {
         }
 
         onCompleted: res => {
+            if (!allowed)
+                return;
             if (res === PamResult.Success) {
                 stop();
                 fprint.stop();
@@ -742,6 +750,8 @@ Scope {
 
     // a passive face scan must not start at lock time (#3775): only return activity after stillness arms it
     function tryActivityAuth(): void {
+        if (SessionService.preparingForSleep || SessionService.sleepRequested)
+            return;
         const now = Date.now();
         const lastActivityAt = root.lastActivityAt;
         root.lastActivityAt = now;
@@ -782,6 +792,14 @@ Scope {
     Connections {
         target: SessionService
 
+        function onPreparingForSleepChanged() {
+            root.stopUnansweredScanForSleep();
+        }
+
+        function onSleepRequestedChanged() {
+            root.stopUnansweredScanForSleep();
+        }
+
         function onSessionResumed() {
             fprint.recover();
             tryActivityAuth();
@@ -791,6 +809,13 @@ Scope {
             fprint.recover();
             tryActivityAuth();
         }
+    }
+
+    function stopUnansweredScanForSleep(): void {
+        if (!SessionService.preparingForSleep && !SessionService.sleepRequested)
+            return;
+        if (passwd.active && !root.responseSubmitted && !root.authAnswered)
+            passwd.abort();
     }
 
     Timer {
