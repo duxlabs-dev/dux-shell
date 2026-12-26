@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
 import qs.Common
 import qs.Services
 import qs.Widgets
@@ -504,7 +505,9 @@ FocusScope {
         return dock.dockReserveZone;
     }
 
-    property real animationHeadroom: Math.ceil(dock.config.iconSize * 0.35)
+    readonly property real restHeadroom: Math.ceil(dock.config.iconSize * 0.35)
+    // Reach of a fully magnified icon past the dock edge, with its hover bounce of a fifth of the icon.
+    property real animationHeadroom: dock.config.magnification ? Math.max(restHeadroom, Math.ceil(dock.config.iconSize * (widgetStrip.maxMagnification * 1.2 - 1) - dock.config.spacing)) : restHeadroom
     readonly property real stripOverflow: animationHeadroom + dock.config.spacing
 
     readonly property real surfaceImplicitWidth: isVertical ? (Theme.px(dockGeometry.surfaceThickness + dock.config.iconSize * 0.3, _dpr) + animationHeadroom) : 0
@@ -515,6 +518,45 @@ FocusScope {
     readonly property real blurWidth: dock.hasApps && (dock.reveal || dock.slideRunning) ? dockBackground.width : 0
     readonly property real blurHeight: dock.hasApps && (dock.reveal || dock.slideRunning) ? dockBackground.height : 0
     readonly property real blurRadius: dock.animatedSurfaceRadius
+    readonly property real iconBlurOriginX: blurX - dockBackground.x + widgetStrip.x
+    readonly property real iconBlurOriginY: blurY - dockBackground.y + widgetStrip.y
+    property var iconBlurRegions: []
+    readonly property Region iconBlurRegion: Region {
+        regions: dock.iconBlurRegions.concat([stripClip])
+    }
+
+    Region {
+        id: stripClip
+        readonly property rect bounds: widgetStrip.clipRect
+        readonly property bool clipped: bounds.width > 0
+
+        intersection: Intersection.Intersect
+        x: clipped ? Math.round(dock.iconBlurOriginX + bounds.x) : 0
+        y: clipped ? Math.round(dock.iconBlurOriginY + bounds.y) : 0
+        width: clipped ? Math.round(bounds.width) : dock.width
+        height: clipped ? Math.round(bounds.height) : dock.height
+    }
+
+    Instantiator {
+        active: !dock.usesConnectedFrameChrome
+        model: ScriptModel {
+            values: widgetStrip.blurSlots
+        }
+        onObjectAdded: (index, region) => dock.iconBlurRegions = dock.iconBlurRegions.concat([region])
+        onObjectRemoved: (index, region) => dock.iconBlurRegions = dock.iconBlurRegions.filter(other => other !== region)
+
+        Region {
+            required property var modelData
+            readonly property rect tileRect: modelData ? modelData.blurRect : Qt.rect(0, 0, 0, 0)
+            readonly property bool shown: dock.blurWidth > 0 && tileRect.width > 0
+
+            x: Math.round(dock.iconBlurOriginX + tileRect.x)
+            y: Math.round(dock.iconBlurOriginY + tileRect.y)
+            width: shown ? Math.round(tileRect.width) : 0
+            height: shown ? Math.round(tileRect.height) : 0
+            radius: shown ? Math.round(modelData.blurRadius) : 0
+        }
+    }
 
     Item {
         id: maskItem
@@ -522,14 +564,15 @@ FocusScope {
         readonly property bool expanded: dock.reveal
         readonly property bool chrome: dock.usesConnectedFrameChrome
         readonly property bool atEndEdge: dock.config.position === SettingsData.Position.Bottom || dock.config.position === SettingsData.Position.Right
-        readonly property real innerReach: borderThickness + animationHeadroom
+        // Not animationHeadroom: a taller band would take clicks meant for the window behind.
+        readonly property real innerReach: borderThickness + restHeadroom
         readonly property real bodyX: dockBackground.x + dockContainer.x + dockMouseArea.x + dockCore.x + dockSlide.x
         readonly property real bodyY: dockBackground.y + dockContainer.y + dockMouseArea.y + dockCore.y + dockSlide.y
         x: {
             if (chrome) {
                 const baseX = dockCore.x + dockMouseArea.x;
                 if (isVertical && atEndEdge)
-                    return baseX - (expanded ? animationHeadroom + borderThickness + dock.horizontalConnectorExtent : 0);
+                    return baseX - (expanded ? restHeadroom + borderThickness + dock.horizontalConnectorExtent : 0);
                 return baseX - (expanded ? borderThickness + dock.horizontalConnectorExtent : 0);
             }
             if (!isVertical)
@@ -542,7 +585,7 @@ FocusScope {
             if (chrome) {
                 const baseY = dockCore.y + dockMouseArea.y;
                 if (!isVertical && atEndEdge)
-                    return baseY - (expanded ? animationHeadroom + borderThickness + dock.verticalConnectorExtent : 0);
+                    return baseY - (expanded ? restHeadroom + borderThickness + dock.verticalConnectorExtent : 0);
                 return baseY - (expanded ? borderThickness + dock.verticalConnectorExtent : 0);
             }
             if (isVertical)
@@ -555,7 +598,7 @@ FocusScope {
             if (dock.hiddenForFullscreen && !expanded)
                 return 0;
             if (chrome)
-                return dockMouseArea.width + (isVertical && expanded ? animationHeadroom : 0) + (expanded ? borderThickness * 2 + dock.horizontalConnectorExtent * 2 : 0);
+                return dockMouseArea.width + (isVertical && expanded ? restHeadroom : 0) + (expanded ? borderThickness * 2 + dock.horizontalConnectorExtent * 2 : 0);
             if (!isVertical)
                 return dockMouseArea.width + (expanded ? borderThickness * 2 : 0);
             if (!expanded)
@@ -566,7 +609,7 @@ FocusScope {
             if (dock.hiddenForFullscreen && !expanded)
                 return 0;
             if (chrome)
-                return dockMouseArea.height + (!isVertical && expanded ? animationHeadroom : 0) + (expanded ? borderThickness * 2 + dock.verticalConnectorExtent * 2 : 0);
+                return dockMouseArea.height + (!isVertical && expanded ? restHeadroom : 0) + (expanded ? borderThickness * 2 + dock.verticalConnectorExtent * 2 : 0);
             if (isVertical)
                 return dockMouseArea.height + (expanded ? borderThickness * 2 : 0);
             if (!expanded)
