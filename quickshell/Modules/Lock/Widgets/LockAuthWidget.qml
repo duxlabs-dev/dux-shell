@@ -772,7 +772,7 @@ Item {
 
                         root.pam.tryActivityAuth();
 
-                        if (root.pam.authBusy && root.pam.authAnswered) {
+                        if (root.pam.inputBusy) {
                             root.log.debug("PAM is verifying, ignoring input");
                             event.accepted = true;
                             return;
@@ -886,7 +886,7 @@ Item {
                                     return;
                                 const committed = text;
                                 text = "";
-                                if (root.demoMode || root.unlocking || (root.pam.authBusy && root.pam.authAnswered))
+                                if (root.demoMode || root.unlocking || root.pam.inputBusy)
                                     return;
                                 passwordField.insertText(committed);
                             }
