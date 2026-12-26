@@ -5380,6 +5380,36 @@
     "conditionKey": "dockEnabled"
   },
   {
+    "section": "dockRevealOnLaunch",
+    "label": "Show while launching apps",
+    "tabIndex": 5,
+    "category": "General",
+    "keywords": [
+      "apps",
+      "auto",
+      "dock",
+      "general",
+      "hidden",
+      "launch",
+      "launched",
+      "launcher bar",
+      "launching",
+      "opening",
+      "opens",
+      "panel",
+      "reveal",
+      "reveals",
+      "show",
+      "taskbar",
+      "until",
+      "visibility",
+      "while"
+    ],
+    "parentLabel": "Dock",
+    "description": "Reveals an auto-hidden dock until the launched app opens",
+    "conditionKey": "dockEnabled"
+  },
+  {
     "section": "dockSmartAutoHide",
     "label": "Smart auto-hide",
     "tabIndex": 5,

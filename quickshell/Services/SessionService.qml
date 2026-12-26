@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.I3
+import Quickshell.Wayland
 import qs.Common
 import qs.Services
 import "../Common/SleepLock.js" as SleepLock
@@ -336,10 +337,137 @@ printf 'uwsm=%s\nelogind=%s\nloginctl=%s\nsystemctl=%s\nusermgr=%s\nhibernate=%s
         });
     }
 
+    readonly property int launchTimeoutMs: 10000
+    property var launchingApps: ({})
+
+    function matchesLaunchEntry(toplevel, appId, wmClass) {
+        if (!toplevel)
+            return false;
+        const rawId = toplevel.appId || "";
+        if (Paths.moddedAppId(rawId || "unknown") === appId)
+            return true;
+        if (wmClass && rawId && rawId.toLowerCase() === wmClass)
+            return true;
+        if (rawId) {
+            // Guard against empty appId: heuristicLookup("") matches entries without StartupWMClass.
+            const entry = DesktopEntries.heuristicLookup(rawId);
+            if (entry?.id && Paths.moddedAppId(entry.id) === appId)
+                return true;
+        }
+        return false;
+    }
+
+    function isLaunchingOnScreen(appId, screenName) {
+        const entry = launchingApps[appId];
+        if (!entry)
+            return false;
+        return !entry.screenName || !screenName || entry.screenName === screenName;
+    }
+
+    function markAppLaunching(desktopEntry) {
+        const appId = desktopEntry?.id ? Paths.moddedAppId(desktopEntry.id) : "";
+        if (!appId || desktopEntry?.runInTerminal)
+            return;
+        const existing = launchingApps[appId];
+        const wmClass = (desktopEntry?.startupClass || existing?.wmClass || "").toLowerCase();
+        const existingKeys = existing ? existing.existingKeys : new Set();
+        const activatedKeys = existing ? existing.activatedKeys : new Set();
+        if (!existing) {
+            const active = ToplevelManager.activeToplevel;
+            const toplevels = CompositorService.sortedToplevels || [];
+            for (const toplevel of toplevels) {
+                if (!matchesLaunchEntry(toplevel, appId, wmClass))
+                    continue;
+                const key = CompositorService.windowKey(toplevel);
+                existingKeys.add(key);
+                if (toplevel.activated || toplevel === active)
+                    activatedKeys.add(key);
+            }
+        }
+        const next = Object.assign({}, launchingApps);
+        next[appId] = {
+            wmClass,
+            existingKeys,
+            activatedKeys,
+            screenName: CompositorService.getFocusedScreenName() || "",
+            startedAt: Date.now()
+        };
+        launchingApps = next;
+        scheduleLaunchCleanup();
+    }
+
+    function clearResolvedLaunches() {
+        const keys = Object.keys(launchingApps);
+        if (keys.length === 0)
+            return;
+        const now = Date.now();
+        const active = ToplevelManager.activeToplevel;
+        const toplevels = CompositorService.sortedToplevels || [];
+        let changed = false;
+        const next = {};
+        for (const appId of keys) {
+            const entry = launchingApps[appId];
+            let resolved = now - entry.startedAt >= launchTimeoutMs;
+            if (!resolved) {
+                for (const toplevel of toplevels) {
+                    if (!matchesLaunchEntry(toplevel, appId, entry.wmClass))
+                        continue;
+                    const key = CompositorService.windowKey(toplevel);
+                    if (!entry.existingKeys.has(key) || ((toplevel.activated || toplevel === active) && !entry.activatedKeys.has(key))) {
+                        resolved = true;
+                        break;
+                    }
+                }
+            }
+            if (resolved) {
+                changed = true;
+                continue;
+            }
+            next[appId] = entry;
+        }
+        if (changed)
+            launchingApps = next;
+        scheduleLaunchCleanup();
+    }
+
+    function scheduleLaunchCleanup() {
+        const keys = Object.keys(launchingApps);
+        if (keys.length === 0) {
+            launchTimeoutTimer.stop();
+            return;
+        }
+        let earliest = Infinity;
+        for (const appId of keys)
+            earliest = Math.min(earliest, launchingApps[appId].startedAt);
+        launchTimeoutTimer.interval = Math.max(50, launchTimeoutMs - (Date.now() - earliest));
+        launchTimeoutTimer.restart();
+    }
+
+    Timer {
+        id: launchTimeoutTimer
+        repeat: false
+        onTriggered: root.clearResolvedLaunches()
+    }
+
+    Connections {
+        target: CompositorService
+        function onSortedToplevelsChanged() {
+            root.clearResolvedLaunches();
+        }
+    }
+
+    Connections {
+        target: ToplevelManager
+        function onActiveToplevelChanged() {
+            root.clearResolvedLaunches();
+        }
+    }
+
     function launchDesktopEntry(desktopEntry, useNvidia, args, applyOverride = true) {
         if (!desktopEntry || !desktopEntry.command)
             return;
         CompositorService.closeOverviewOnWindowFocus();
+        markAppLaunching(desktopEntry);
         let cmd = args?.length ? [...desktopEntry.command, ...args] : desktopEntry.command;
 
         const appId = desktopEntry.id || desktopEntry.execString || desktopEntry.exec || "";
@@ -386,6 +514,7 @@ printf 'uwsm=%s\nelogind=%s\nloginctl=%s\nsystemctl=%s\nusermgr=%s\nhibernate=%s
         if (!desktopEntry || !action || !action.command)
             return;
         CompositorService.closeOverviewOnWindowFocus();
+        markAppLaunching(desktopEntry);
         let cmd = action.command;
 
         const appId = desktopEntry.id || desktopEntry.execString || desktopEntry.exec || "";

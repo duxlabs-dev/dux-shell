@@ -24,6 +24,7 @@ Item {
     property int targetIndex: -1
     property int originalIndex: -1
     readonly property bool isFolder: appData?.type === "folder"
+    readonly property bool isLaunching: !isFolder && !!appData?.appId && SessionService.isLaunchingOnScreen(appData.appId, root.parentDockScreen?.name || "")
     readonly property bool receivingApp: dockApps?.folderDropIndex === index && index >= 0
     readonly property bool folderRenamePending: isFolder && (dockApps?.pendingFolderRename ?? "") === appData.folder.id
     onFolderRenamePendingChanged: {
@@ -314,7 +315,7 @@ Item {
                 root.showContextMenu();
                 break;
             case "pinned":
-                if (!appData.appId)
+                if (!appData.appId || (root.isLaunching && !appData.isPinned))
                     return;
                 if (appData.isCoreApp && appData.coreAppData) {
                     AppSearchService.executeCoreApp(appData.coreAppData);
@@ -616,6 +617,25 @@ Item {
                     color: Theme.surfaceText
                     opacity: root.isMinimized ? 0.4 : 1
                     smoothTransform: root.iconLoadScale > 1
+                }
+            }
+
+            Loader {
+                id: launchBadge
+                readonly property real badgeSize: Math.max(Theme.iconSizeSmall, Math.round(root.actualIconSize * 0.44))
+                active: root.isLaunching
+                visible: active
+                width: badgeSize
+                height: badgeSize
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.rightMargin: Math.max(0, (parent.width - root.actualIconSize) / 2 - width * 0.15)
+                anchors.bottomMargin: Math.max(0, (parent.height - root.actualIconSize) / 2 - height * 0.15)
+                sourceComponent: DLoadingIndicator {
+                    size: launchBadge.badgeSize
+                    contained: true
+                    Accessible.role: Accessible.ProgressBar
+                    Accessible.name: I18n.tr("Loading...")
                 }
             }
         }
