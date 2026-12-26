@@ -540,6 +540,7 @@ Item {
             powerMenuExpandedComponent: expandedPowerMenuComponent
             profilesCompactComponent: compactProfilesComponent
             profilesExpandedComponent: expandedProfilesComponent
+            pluginExpandedComponent: expandedPluginComponent
         }
 
         HoverHandler {
@@ -1059,6 +1060,17 @@ Item {
         id: expandedProfilesComponent
 
         ProfilePickerExpanded {
+            controller: root.controller
+            onWindowRequested: windowName => root.openAfterCollapse(windowName)
+            resizeGeometry: root.resizeGeometry
+            effectiveScreen: root.effectiveScreen
+        }
+    }
+
+    Component {
+        id: expandedPluginComponent
+
+        PluginTabExpanded {
             controller: root.controller
             onWindowRequested: windowName => root.openAfterCollapse(windowName)
             resizeGeometry: root.resizeGeometry

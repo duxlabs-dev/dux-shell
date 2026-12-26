@@ -62,6 +62,7 @@ Item {
     required property Component powerMenuExpandedComponent
     required property Component profilesCompactComponent
     required property Component profilesExpandedComponent
+    required property Component pluginExpandedComponent
 
     readonly property real compactFade: root.fadeCompact(root.morphProgress)
     readonly property real expandedFade: root.fadeExpanded(root.morphProgress)
@@ -151,6 +152,7 @@ Item {
             "clipboard": clipboardExpandedLoader,
             "powermenu": powerMenuExpandedLoader,
             "profiles": profilesExpandedLoader,
+            "plugin": pluginExpandedLoader,
             "controlcenter": controlCenterExpandedLoader
         })
 
@@ -454,6 +456,15 @@ Item {
         active: root.controller.visualsRequested("profiles")
         asynchronous: true
         sourceComponent: root.profilesExpandedComponent
+    }
+
+    ExpandedFace {
+        id: pluginExpandedLoader
+
+        activity: "plugin"
+        active: root.controller.visualsRequested("plugin")
+        asynchronous: true
+        sourceComponent: root.pluginExpandedComponent
     }
 
     CompactFace {

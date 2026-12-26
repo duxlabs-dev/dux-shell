@@ -1855,7 +1855,7 @@ The dash popout (`dms ipc call dash open`) is a set of entries. Each entry can h
 
 Only enabled plugins show up. A disabled plugin has no tab, no card, no row under Settings → Dashboard and no entry in the Add widget menu. Its saved placement is kept, so re-enabling it puts the card back where it was.
 
-A plugin tab is enabled in the tab bar as soon as the plugin loads. Users hide it under Settings → Dashboard → Tabs. Cards are never placed automatically: users add them from the dash (hover the selected page icon → click the pencil → Add widget). A plugin with both surfaces gets one interaction for free: clicking its card opens its tab, and a tab hidden from the bar opens as a detail page. It has a back button when enabled destinations exist; otherwise it opens standalone.
+A plugin tab is enabled in the tab bar as soon as the plugin loads, also in an island with Dashboard tabs on. Users hide it under Settings → Dashboard → Tabs. Cards are never placed automatically: users add them from the dash (hover the selected page icon → click the pencil → Add widget). A plugin with both surfaces gets one interaction for free: clicking its card opens its tab, and a tab hidden from the bar opens as a detail page. It has a back button when enabled destinations exist; otherwise it opens standalone.
 
 Both surfaces load lazily. A tab is created when it becomes current and destroyed when the user switches away. Cards are created with the overview grid. The dash content stays alive after the popout closes, so gate timers, animations and service refs on `live`.
 
@@ -1930,7 +1930,7 @@ Injected by the host:
 
 - `pluginId`, `pluginService`, `popoutService`
 - `entryId`: the registry id (`plugin_<pluginId>`)
-- `dashHost`: the popout, with `dashVisible`, `requestTab(id)` and `editMode`
+- `dashHost`: the popout or the island, with `dashVisible`, `requestTab(id)`, `close()` and `editMode`
 - `editMode`: bound to the dash edit mode
 - `live`: bound to "this tab is current and the dash is visible"
 - `targetScreen`, `active` and `rowBudget` (the number of 96 px rows that fit on the screen), when the tab declares those properties

@@ -276,7 +276,7 @@ QtObject {
     readonly property int dashboardColumnCap: DashMetrics.columnCapFor(dashboardAvailableWidth - PopoutMetrics.editOverflow * 2 - dashDockReserve, SettingsData.showWeekNumber)
     readonly property real dashboardMaxWidth: Math.min(dashboardAvailableWidth, DashMetrics.widthFor(SettingsData.showWeekNumber, undefined, editingActivity !== "" ? dashboardColumnCap : DashRegistry.widestPanelColumns) + dashDockReserve)
     property var dashboardContentHeights: ({})
-    // Plugin tabs have no island face, and the media face needs a player.
+    // The media face needs a player.
     readonly property var dashTabIds: dashTabs ? DashRegistry.navigationIds.filter(id => DashRegistry.isAction(id) || dashActivityFor(id) !== "") : []
     readonly property var dashTabBarModel: dashTabIds.length === 0 ? [] : DashRegistry.tabBarModel.filter((_, index) => dashTabIds.indexOf(DashRegistry.navigationIds[index]) >= 0)
     readonly property real dashChromeHeight: DashMetrics.islandChromeHeight(dashTabIds.length > 1 ? Theme.navigationHeight : 0)
@@ -340,8 +340,19 @@ QtObject {
         });
     }
 
+    // Every plugin tab shares the "plugin" face, which shows this one.
+    property string pluginTabId: ""
+    readonly property bool pluginTabGone: activeActivity === "plugin" && !DashRegistry.hasTab(pluginTabId)
+    onPluginTabGoneChanged: {
+        if (pluginTabGone)
+            Qt.callLater(requestCollapse);
+    }
+    onPluginTabIdChanged: syncDashEditPage()
+
     function dashEntryIdFor(activityId) {
         switch (activityId) {
+        case "plugin":
+            return pluginTabId;
         case "home":
             return DashRegistry.overviewId;
         case "notificationcenter":
@@ -364,7 +375,14 @@ QtObject {
         case "profiles":
             return entryId;
         }
-        return "";
+        return DashRegistry.entry(entryId)?.isPlugin ? "plugin" : "";
+    }
+
+    function selectDashActivity(entryId) {
+        const activityId = dashActivityFor(entryId);
+        if (activityId === "plugin")
+            pluginTabId = entryId;
+        return activityId;
     }
 
     function isDashActivity(activityId) {
@@ -381,14 +399,14 @@ QtObject {
         dashNavigationFocused = fromNavigation === true;
         if (entryId === "notifications")
             return requestNotificationCenter(false);
-        const activityId = dashActivityFor(entryId);
+        const activityId = selectDashActivity(entryId);
         return activityId !== "" && requestActivity(activityId, true, true);
     }
 
     function dashDefaultActivity() {
         if (dashDefaultTab === DashRegistry.overviewId || !DashRegistry.isSelectable(dashDefaultTab))
             return "";
-        return dashActivityFor(dashDefaultTab);
+        return selectDashActivity(dashDefaultTab);
     }
 
     function cycleDashTab(direction, fromNavigation) {
@@ -493,7 +511,7 @@ QtObject {
         powerMenuContentWidth = next;
     }
 
-    readonly property var destinations: ["launcher", "controlcenter", "wallpaper", "weather", "wellbeing", "notificationcenter", "clipboard", "powermenu", "profiles"]
+    readonly property var destinations: ["launcher", "controlcenter", "wallpaper", "weather", "wellbeing", "notificationcenter", "clipboard", "powermenu", "profiles", "plugin"]
     readonly property var blankClickOwners: ["live", "launcher", "controlcenter", "wallpaper", "notificationcenter", "clipboard", "powermenu"]
     readonly property var destinationDefaults: ({
             "launcher": {
@@ -529,6 +547,10 @@ QtObject {
                 "contentHeight": 0
             },
             "profiles": {
+                "contentLength": 130,
+                "contentHeight": 0
+            },
+            "plugin": {
                 "contentLength": 130,
                 "contentHeight": 0
             }
