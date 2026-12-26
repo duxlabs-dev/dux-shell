@@ -155,7 +155,7 @@ function outlinePath(shape) {
 // A centered rounded rect that stays inside each outline, for blur regions that take only a rect and a radius:
 // side and corner radius as fractions of the tile; the hexagon, cookie and clover get their inscribed circle.
 const INNER_RECTS = {
-    circle: [1, 0.5],
+    circle: [62 / 64, 0.5],
     squircle: [1, 0.27],
     rounded: [1, 14 / 64],
     square: [1, 0],
