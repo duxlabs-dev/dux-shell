@@ -284,6 +284,7 @@ func (m *Manager) updateStateWithValues(config Config, isLight bool, next time.T
 		Config:         config,
 		IsLight:        isLight,
 		NextTransition: next,
+		Pending:        m.isPending(config),
 	}
 
 	m.stateMutex.Lock()
@@ -295,6 +296,19 @@ func (m *Manager) updateStateWithValues(config Config, isLight bool, next time.T
 	m.stateMutex.Unlock()
 
 	m.notifySubscribers()
+}
+
+// isPending reports that IsLight is a placeholder, not a computed mode.
+func (m *Manager) isPending(config Config) bool {
+	if !config.Enabled {
+		return true
+	}
+	if config.Mode != "location" || !config.UseIPLocation {
+		return false
+	}
+	m.locationMutex.RLock()
+	defer m.locationMutex.RUnlock()
+	return m.cachedIPLat == nil
 }
 
 func (m *Manager) notifySubscribers() {
@@ -367,7 +381,7 @@ func statesEqual(a, b *State) bool {
 	if a == nil || b == nil {
 		return a == b
 	}
-	if a.IsLight != b.IsLight || !a.NextTransition.Equal(b.NextTransition) {
+	if a.IsLight != b.IsLight || a.Pending != b.Pending || !a.NextTransition.Equal(b.NextTransition) {
 		return false
 	}
 	return a.Config == b.Config

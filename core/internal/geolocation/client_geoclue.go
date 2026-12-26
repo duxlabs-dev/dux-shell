@@ -35,6 +35,8 @@ const (
 // GetClient can stay unanswered until geoclue quits, 60s later.
 const geoClueSetupTimeout = 3 * time.Second
 
+const geoClueFixTimeout = 5 * time.Second
+
 type GeoClueClient struct {
 	currLocation  *Location
 	locationMutex sync.RWMutex
@@ -46,6 +48,9 @@ type GeoClueClient struct {
 
 	stopChan chan struct{}
 	sigWG    sync.WaitGroup
+
+	settled chan struct{}
+	settle  func()
 
 	subscribers syncmap.Map[string, chan Location]
 }
@@ -60,12 +65,14 @@ func newGeoClueClient() (*GeoClueClient, error) {
 		dbusConn: dbusConn,
 		stopChan: make(chan struct{}),
 		signals:  make(chan *dbus.Signal, 256),
+		settled:  make(chan struct{}),
 
 		currLocation: &Location{
 			Latitude:  0.0,
 			Longitude: 0.0,
 		},
 	}
+	c.settle = sync.OnceFunc(func() { close(c.settled) })
 
 	if err := c.setupClient(); err != nil {
 		return nil, err
@@ -144,13 +151,19 @@ func (c *GeoClueClient) startSignalPump() error {
 	c.sigWG.Go(func() {
 
 		clientObj := c.dbusConn.Object(dbusGeoClueService, c.clientPath)
-		clientObj.Call(dbusGeoClueClientTimeStart, 0)
+		started := clientObj.Go(dbusGeoClueClientTimeStart, 0, make(chan *dbus.Call, 1)).Done
 		defer clientObj.Call(dbusGeoClueClientTimeStop, 0)
+		time.AfterFunc(geoClueFixTimeout, c.settle)
 
 		for {
 			select {
 			case <-c.stopChan:
 				return
+			case call := <-started:
+				if call.Err != nil {
+					log.Warnf("GeoClue: Start failed: %v", call.Err)
+					c.settle()
+				}
 			case sig, ok := <-c.signals:
 				if !ok {
 					return
@@ -204,6 +217,7 @@ func (c *GeoClueClient) handleLocationUpdated(path dbus.ObjectPath) error {
 	c.currLocation.Longitude = dbusutil.AsOr(long, 0.0)
 	c.locationMutex.Unlock()
 
+	c.settle()
 	c.notifySubscribers()
 	return nil
 }
@@ -239,6 +253,12 @@ func (c *GeoClueClient) seedLocation(loc Location) Location {
 func (c *GeoClueClient) GetLocation() (Location, error) {
 	if loc := c.currentLocation(); loc.known() {
 		return loc, nil
+	}
+
+	select {
+	case <-c.settled:
+	case <-c.stopChan:
+		return Location{}, errClosed
 	}
 
 	c.seedMutex.Lock()
