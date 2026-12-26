@@ -19,6 +19,10 @@ Item {
         if (playerWanted)
             loadPlayer();
     }
+
+    readonly property bool monitorsOff: IdleService.monitorsOff
+    onMonitorsOffChanged: syncPlayback()
+
     property string videoSource: ""
     property bool inputEnabled: false
     property point lastMousePos: Qt.point(-1, -1)
@@ -49,7 +53,7 @@ Item {
                 });
                 if (root.videoSource) {
                     item.source = root.videoSource;
-                    item.play();
+                    root.syncPlayback();
                 }
             }
         }
@@ -152,8 +156,14 @@ Item {
     onVideoSourceChanged: {
         if (videoSource && active && videoPlayer) {
             videoPlayer.source = videoSource;
-            videoPlayer.play();
+            syncPlayback();
         }
+    }
+
+    function syncPlayback() {
+        if (!active || !videoSource || !videoPlayer)
+            return;
+        monitorsOff ? videoPlayer.pause() : videoPlayer.play();
     }
 
     MouseArea {
