@@ -121,7 +121,6 @@ Item {
     function retry() {
         if (!enabled || connected || discoverProcess.running)
             return;
-        _rediscoverMisses = 0;
         discoverProcess.running = true;
     }
 
