@@ -1119,13 +1119,16 @@ Item {
         if (clearanceMode === "none")
             return 0;
         const targetExtent = PopoutService.slideoutTargetClearance(screen, edge);
-        const targetClearance = targetExtent + Theme.popupDistance;
+        // Sit flush against the slideout when the frame owns a horizontal-bar popout so both surfaces fuse without a gap.
+        const horizontalBar = effectiveBarPosition === SettingsData.Position.Top || effectiveBarPosition === SettingsData.Position.Bottom;
+        const slideoutGap = root.frameOwnsConnectedChrome && !root.joinsBar && horizontalBar ? 0 : Theme.popupDistance;
+        const targetClearance = targetExtent + slideoutGap;
         if (targetExtent <= 0 || targetClearance + width + oppositeGap > screenWidth)
             return 0;
         if (clearanceMode === "target")
             return targetClearance;
         const extent = PopoutService.slideoutClearance(screen, edge);
-        return extent > 0 ? Math.min(extent, targetExtent) + Theme.popupDistance : 0;
+        return extent > 0 ? Math.min(extent, targetExtent) + slideoutGap : 0;
     }
 
     function _horizontalClearances(baseLeft, baseRight, width = 0, clearanceMode = "live") {
