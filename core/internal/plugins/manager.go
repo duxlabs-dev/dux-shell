@@ -270,6 +270,29 @@ func (m *Manager) IsInstalled(plugin Plugin) (bool, error) {
 	return m.scope(plugin).isInstalled(plugin)
 }
 
+func (m *Manager) InstalledChecker() func(Plugin) bool {
+	byScope := make(map[*Manager]map[string]bool)
+	return func(plugin Plugin) bool {
+		if !utils.IsSafePathComponent(plugin.ID) {
+			return false
+		}
+		scoped := m.scope(plugin)
+		if byScope[scoped] == nil {
+			byScope[scoped] = scoped.installedKeys()
+		}
+		return byScope[scoped][plugin.ID]
+	}
+}
+
+func (m *Manager) installedKeys() map[string]bool {
+	keys := make(map[string]bool)
+	for _, entry := range m.entries() {
+		keys[filepath.Base(entry.path)] = true
+		keys[entry.id] = true
+	}
+	return keys
+}
+
 func (m *Manager) isInstalled(plugin Plugin) (bool, error) {
 	path, err := m.findInstalledPath(plugin.ID)
 	if err != nil {

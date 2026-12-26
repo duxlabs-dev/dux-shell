@@ -35,11 +35,11 @@ func HandleList(conn *ipc.ConnWriter, req ipc.Request) {
 		feedback = plugins.FetchFeedback(refresh)
 	}
 
+	isInstalled := manager.InstalledChecker()
 	result := make([]PluginInfo, len(pluginList))
 	for i, p := range pluginList {
-		installed, _ := manager.IsInstalled(p)
 		info := pluginInfoFromPlugin(p)
-		info.Installed = installed
+		info.Installed = isInstalled(p)
 		applyFeedback(&info, feedback[p.ID])
 		result[i] = info
 	}
