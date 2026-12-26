@@ -513,6 +513,13 @@ function iconLoadScale(config, options) {
     return Math.max(1, magnified * enlarged);
 }
 
+// Hover bounce (0.2x plus spring overshoot) shifts inside the magnified slot, so scale multiplies both.
+function hoverHeadroom(config) {
+    const iconSize = config?.iconSize ?? 42;
+    const scale = iconLoadScale(config, config);
+    return Math.ceil(iconSize * (scale * 0.35 + (scale - 1)));
+}
+
 // Proximity magnification influence radius per profile curve.
 function magnificationRadius(baseSize, profile) {
     const size = baseSize > 0 ? baseSize : 42;
