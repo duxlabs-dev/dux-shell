@@ -650,8 +650,10 @@ Singleton {
         });
     }
 
-    function listThemes(callback) {
-        sendRequest("themes.list", null, response => {
+    function listThemes(callback, refresh = false) {
+        sendRequest("themes.list", refresh ? {
+            "refresh": true
+        } : null, response => {
             if (response.result) {
                 availableThemes = response.result;
                 themesListReceived(response.result);

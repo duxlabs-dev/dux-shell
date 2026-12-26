@@ -21,15 +21,9 @@ func HandleInstall(conn *ipc.ConnWriter, req ipc.Request) {
 		return
 	}
 
-	themeList, err := registry.List()
+	theme, err := registry.GetOrRefresh(idOrName)
 	if err != nil {
-		conn.RespondError(req.ID, fmt.Sprintf("failed to list themes: %v", err))
-		return
-	}
-
-	theme := themes.FindByIDOrName(idOrName, themeList)
-	if theme == nil {
-		conn.RespondError(req.ID, fmt.Sprintf("theme not found: %s", idOrName))
+		conn.RespondError(req.ID, err.Error())
 		return
 	}
 
