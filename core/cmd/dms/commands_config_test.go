@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -24,13 +25,37 @@ func TestNiriFindIncludeNestedRelativeToIncludingFile(t *testing.T) {
 
 	for _, name := range []string{"binds.kdl", "outputs.kdl"} {
 		target := filepath.Join(dir, "dms", name)
-		if !niriFindInclude(filepath.Join(dir, "config.kdl"), target, map[string]bool{}) {
+		if !niriFindInclude(filepath.Join(dir, "config.kdl"), target, map[string]bool{}, new([]string)) {
 			t.Errorf("%s included through dms/dms.kdl not detected", name)
 		}
 	}
 
-	if niriFindInclude(filepath.Join(dir, "config.kdl"), filepath.Join(dir, "dms", "layout.kdl"), map[string]bool{}) {
+	if niriFindInclude(filepath.Join(dir, "config.kdl"), filepath.Join(dir, "dms", "layout.kdl"), map[string]bool{}, new([]string)) {
 		t.Error("layout.kdl reported included without an include line")
+	}
+}
+
+func TestCheckNiriIncludeReportsOutputBlocksAboveDMS(t *testing.T) {
+	xdg := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", xdg)
+	dir := filepath.Join(xdg, "niri")
+	writeConfigFile(t, filepath.Join(dir, "config.kdl"), `// output "commented" {}
+/-output "slashdashed" {}
+output "eDP-1" {
+}
+include "extra.kdl"
+include optional=true "dms/outputs.kdl"
+output "after" {}
+`)
+	writeConfigFile(t, filepath.Join(dir, "extra.kdl"), "  output\t\"Dell Inc. U2720Q Unknown\" { off; }\n")
+	writeConfigFile(t, filepath.Join(dir, "dms", "outputs.kdl"), "output \"dms\" {}\n")
+
+	got, err := checkNiriInclude("outputs.kdl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"eDP-1", "Dell Inc. U2720Q Unknown"}; !got.Included || !slices.Equal(got.OutputBlocks, want) {
+		t.Errorf("got %+v, want included with output blocks %q", got, want)
 	}
 }
 

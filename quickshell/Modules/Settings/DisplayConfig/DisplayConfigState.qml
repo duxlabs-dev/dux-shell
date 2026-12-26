@@ -31,6 +31,8 @@ Singleton {
     readonly property bool readOnly: include.readOnly
     readonly property bool checkingInclude: include.checking
     readonly property bool fixingInclude: include.fixing
+    // niri takes the first output block matching a monitor, by connector or model, whatever the name format
+    readonly property var overridingOutputBlocks: (includeStatus.outputBlocks || []).filter(id => Object.keys(outputs).some(name => OutputModel.niriOutputNameMatches(id, outputs[name], name)))
 
     property var pendingChanges: ({})
     property var pendingNiriChanges: ({})

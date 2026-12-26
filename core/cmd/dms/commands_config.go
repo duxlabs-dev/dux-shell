@@ -6,6 +6,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/config"
@@ -24,7 +26,7 @@ var configCmd = &cobra.Command{
 var resolveIncludeCmd = &cobra.Command{
 	Use:   "resolve-include <compositor> <filename>",
 	Short: "Check if a file is included in compositor config",
-	Long:  "Recursively check if a file is included/sourced in compositor configuration. Returns JSON with exists and included status.",
+	Long:  "Recursively check if a file is included/sourced in compositor configuration. Returns JSON with exists and included status, plus for niri the names of output blocks that override the included file.",
 	Args:  cobra.ExactArgs(2),
 	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 		switch len(args) {
@@ -113,6 +115,8 @@ func mangoMonitorRules(dir string) []string {
 type IncludeResult struct {
 	Exists   bool `json:"exists"`
 	Included bool `json:"included"`
+	// niri only: names of the output blocks that win over the ones in the included file.
+	OutputBlocks []string `json:"outputBlocks,omitempty"`
 }
 
 func runResolveInclude(cmd *cobra.Command, args []string) {
@@ -186,12 +190,18 @@ func checkNiriInclude(filename string) (IncludeResult, error) {
 		return result, err
 	}
 
-	processed := make(map[string]bool)
-	result.Included = niriFindInclude(mainConfig, targetAbs, processed)
+	var outputBlocks []string
+	result.Included = niriFindInclude(mainConfig, targetAbs, map[string]bool{}, &outputBlocks)
+	if result.Included {
+		result.OutputBlocks = outputBlocks
+	}
 	return result, nil
 }
 
-func niriFindInclude(filePath, target string, processed map[string]bool) bool {
+var niriOutputBlockRe = regexp.MustCompile(`^output\s+"([^"]+)"`)
+
+// niriFindInclude also appends to outputBlocks the output names it passes before reaching target.
+func niriFindInclude(filePath, target string, processed map[string]bool, outputBlocks *[]string) bool {
 	absPath, err := filepath.Abs(filePath)
 	if err != nil {
 		return false
@@ -216,6 +226,10 @@ func niriFindInclude(filePath, target string, processed map[string]bool) bool {
 			continue
 		}
 
+		if m := niriOutputBlockRe.FindStringSubmatch(trimmed); m != nil && !slices.Contains(*outputBlocks, m[1]) {
+			*outputBlocks = append(*outputBlocks, m[1])
+		}
+
 		if !strings.HasPrefix(trimmed, "include") {
 			continue
 		}
@@ -234,7 +248,7 @@ func niriFindInclude(filePath, target string, processed map[string]bool) bool {
 			continue
 		}
 
-		if fullPath == target || niriFindInclude(fullPath, target, processed) {
+		if fullPath == target || niriFindInclude(fullPath, target, processed, outputBlocks) {
 			return true
 		}
 	}
