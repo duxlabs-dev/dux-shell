@@ -553,7 +553,6 @@ func TestUpdateWiFiNetworksFiltersAPModeAccessPoints(t *testing.T) {
 	mockNM := mock_gonetworkmanager.NewMockNetworkManager(t)
 	mockSettings := mock_gonetworkmanager.NewMockSettings(t)
 	mockWiFi := mock_gonetworkmanager.NewMockDeviceWireless(t)
-	mockAP := mock_gonetworkmanager.NewMockAccessPoint(t)
 
 	backend, err := NewNetworkManagerBackend(mockNM)
 	require.NoError(t, err)
@@ -561,10 +560,11 @@ func TestUpdateWiFiNetworksFiltersAPModeAccessPoints(t *testing.T) {
 	backend.wifiDevice = mockWiFi
 	backend.wifiDev = mockWiFi
 
-	mockWiFi.EXPECT().GetAccessPoints().Return([]gonetworkmanager.AccessPoint{mockAP}, nil).Once()
+	hotspot := accessPointFixture("DMS Hotspot", "00:11:22:33:44:66", 75, 2412)
+	hotspot["Mode"] = dbus.MakeVariant(uint32(gonetworkmanager.Nm80211ModeAp))
+	aps := expectAccessPointReads(t, backend, 1, hotspot)
+	mockWiFi.EXPECT().GetAccessPoints().Return(aps, nil).Once()
 	mockSettings.EXPECT().ListConnections().Return([]gonetworkmanager.Connection{}, nil).Once()
-	mockAP.EXPECT().GetPropertySSID().Return("DMS Hotspot", nil).Once()
-	mockAP.EXPECT().GetPropertyMode().Return(gonetworkmanager.Nm80211ModeAp, nil).Once()
 
 	networks, err := backend.updateWiFiNetworks()
 	require.NoError(t, err)

@@ -321,6 +321,12 @@ func (b *NetworkManagerBackend) Initialize() error {
 		}
 	}
 
+	// Set after setWifiDeviceInfo: it would add match rules that startSignalPump adds again.
+	b.dbusConn, err = dbus.SystemBus()
+	if err != nil {
+		return err
+	}
+
 	wifiEnabled, err := nm.GetPropertyWirelessEnabled()
 	if err == nil {
 		b.stateMutex.Lock()
