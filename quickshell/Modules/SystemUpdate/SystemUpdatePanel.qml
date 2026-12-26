@@ -342,6 +342,18 @@ FocusScope {
             }
         }
 
+        StyledText {
+            Layout.fillWidth: true
+            visible: updaterPanel.showPackages && text !== ""
+            text: SystemUpdateService.removalNotice
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.warning
+            horizontalAlignment: Text.AlignLeft
+            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+            maximumLineCount: 4
+            elide: Text.ElideRight
+        }
+
         DButton {
             Layout.fillWidth: true
             visible: updaterPanel.showIgnored

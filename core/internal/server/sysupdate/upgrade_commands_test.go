@@ -172,7 +172,7 @@ func TestDropPacmanRepoIgnoresKeepsAURHolds(t *testing.T) {
 		{Name: "linux", Repo: RepoSystem},
 		{Name: "librewolf", Repo: RepoAUR},
 	}
-	got := dropPacmanRepoIgnores([]string{"linux", "librewolf", "not-pending"}, pending)
+	got := dropRepoIgnores([]string{"linux", "librewolf", "not-pending"}, pending)
 	want := []string{"librewolf", "not-pending"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("ignored = %#v, want %#v", got, want)
