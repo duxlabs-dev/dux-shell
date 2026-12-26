@@ -104,7 +104,7 @@ Row {
                 width: Theme.iconSizeSmall
                 height: Theme.iconSize
                 anchors.verticalCenter: parent.verticalCenter
-                readonly property bool live: visible && (Window.window?.visible ?? false) && MprisController.activePlayer?.playbackState === MprisPlaybackState.Playing
+                readonly property bool live: visible && (Window.window?.visible ?? false) && MprisController.activePlayer?.playbackState === MprisPlaybackState.Playing && !IdleService.monitorsOff
 
                 Loader {
                     active: visualizer.live
