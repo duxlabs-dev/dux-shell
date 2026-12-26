@@ -111,6 +111,9 @@ var cupsMu sync.Mutex
 var cupsSubscriberCount int
 var cupsEverAvailable bool
 
+// Serializes construction, which makes blocking IPP requests, without holding cupsMu.
+var cupsInitMu sync.Mutex
+
 var appPaths = utils.App()
 
 func GetSocketPath() string {
@@ -214,35 +217,46 @@ func InitializeAppPickerManager() error {
 	return nil
 }
 
-// Reports whether the cups capability was newly gained, not whether a manager was created.
-func initializeCupsManagerLocked() (bool, error) {
-	if cupsManager != nil {
-		return false, nil
+func initializeCupsManager() (*cups.Manager, error) {
+	cupsInitMu.Lock()
+	defer cupsInitMu.Unlock()
+
+	cupsMu.Lock()
+	mgr := cupsManager
+	cupsMu.Unlock()
+	if mgr != nil {
+		return mgr, nil
 	}
-	manager, err := cups.NewManager()
+
+	mgr, err := cups.NewManager()
 	if err != nil {
 		log.Warnf("Failed to initialize cups manager: %v", err)
-		return false, err
+		return nil, err
 	}
-	cupsManager = manager
+	cupsMu.Lock()
+	cupsManager = mgr
+	cupsMu.Unlock()
 	log.Info("CUPS manager initialized")
-	gained := !cupsEverAvailable
-	cupsEverAvailable = true
-	return gained, nil
+	return mgr, nil
 }
 
 func ensureCupsManager() (*cups.Manager, error) {
-	cupsMu.Lock()
-	gained, err := initializeCupsManagerLocked()
-	mgr := cupsManager
-	cupsMu.Unlock()
+	mgr, err := initializeCupsManager()
 	if err != nil {
 		return nil, err
 	}
+	announceCupsAvailable()
+	return mgr, nil
+}
+
+func announceCupsAvailable() {
+	cupsMu.Lock()
+	gained := !cupsEverAvailable
+	cupsEverAvailable = true
+	cupsMu.Unlock()
 	if gained {
 		notifyCapabilityChange()
 	}
-	return mgr, nil
 }
 
 // Sticky: the manager is torn down when nobody is subscribed, but CUPS itself stays available.
@@ -1035,27 +1049,35 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 func subscribeCups(wg *sync.WaitGroup, events chan<- ServiceEvent, stop <-chan struct{}, clientID string) {
 	cupsMu.Lock()
 	cupsSubscriberCount++
-	gained, err := initializeCupsManagerLocked()
-	mgr := cupsManager
 	cupsMu.Unlock()
 
-	if err != nil {
-		log.Warnf("Failed to initialize CUPS manager for subscription: %v", err)
-	}
-	if gained {
-		notifyCapabilityChange()
-	}
-	if mgr == nil {
-		releaseCupsSubscriber()
-		return
-	}
+	wg.Go(func() {
+		mgr, err := initializeCupsManager()
+		if err != nil {
+			releaseCupsSubscriber()
+			return
+		}
 
-	id := clientID + "-cups"
-	states := mgr.Subscribe(id)
-	forwardSubscription(wg, events, stop, "cups", states, func() {
-		mgr.Unsubscribe(id, states)
-		releaseCupsSubscriber()
-	}, mgr.GetState)
+		select {
+		case <-stop:
+			releaseCupsSubscriber()
+			return
+		default:
+		}
+
+		id := clientID + "-cups"
+		states := mgr.Subscribe(id)
+		// DMSService re-dials when the capability arrives before the state.
+		select {
+		case events <- ServiceEvent{Service: "cups", Data: mgr.GetState()}:
+			announceCupsAvailable()
+		case <-stop:
+		}
+		forwardSubscription(wg, events, stop, "cups", states, func() {
+			mgr.Unsubscribe(id, states)
+			releaseCupsSubscriber()
+		}, nil)
+	})
 }
 
 func cleanupManagers() {

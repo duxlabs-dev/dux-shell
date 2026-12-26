@@ -217,7 +217,13 @@ Singleton {
         return activeSubscriptions.includes("all") || activeSubscriptions.includes(capability);
     }
 
-    // Only a capability that was missing when this connection was made can be worth re-dialing for.
+    function _markServed(service) {
+        if (!connectionCapabilities || connectionCapabilities.includes(service))
+            return;
+        connectionCapabilities = [...connectionCapabilities, service];
+    }
+
+    // Only a capability this connection neither started with nor has received state for is worth re-dialing for.
     function _hasNewNeededCapability(newCapabilities) {
         if (!connectionCapabilities)
             return false;
@@ -284,6 +290,7 @@ Singleton {
 
         const service = response.result.service;
         const data = response.result.data;
+        _markServed(service);
 
         if (service === "server") {
             apiVersion = data.apiVersion || 0;

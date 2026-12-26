@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/url"
 	"os/exec"
+	"slices"
 	"strings"
 	"time"
 
@@ -68,6 +69,8 @@ func (m *Manager) GetPrinters() ([]Printer, error) {
 			printers = append(printers, printer)
 		}
 	}
+
+	slices.SortFunc(printers, func(a, b Printer) int { return strings.Compare(a.Name, b.Name) })
 
 	return printers, nil
 }
