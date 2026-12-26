@@ -1017,6 +1017,10 @@ Singleton {
             alpha: alpha
         };
     }
+    // Key and ambient shadow at full strength, rounded up to an 8-bit alpha.
+    function elevationShadowAlpha(level, keyAlpha = elevationShadowColor(level).a) {
+        return Math.ceil((1 - (1 - keyAlpha) * (1 - elevationAmbient(level).alpha)) * 255) / 255;
+    }
 
     readonly property var motionDurationScales: [0.5, 0.75, 1, 1.5, 2]
     readonly property bool motionOff: typeof SettingsData !== "undefined" && SettingsData.motionDuration < 0

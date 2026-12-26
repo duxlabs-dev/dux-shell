@@ -1172,6 +1172,7 @@ Item {
             WindowBlur {
                 targetWindow: contentWindow
                 surfaceColor: root.backgroundColor
+                backdropAlpha: root.useBackgroundDarken ? Theme.scrimAlpha : 0
                 readonly property real s: Math.min(1, modalContainer.publishedScale)
                 readonly property real op: Math.max(0, Math.min(1, (modalContainer.opacity - 0.06) * 2))
                 readonly property real visibleScale: s * op

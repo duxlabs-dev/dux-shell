@@ -675,7 +675,7 @@ Item {
             sourceHeight: Math.max(0, content.height - (content.cardInset * 2))
             targetRadius: win.connectedFrameMode ? Theme.connectedSurfaceRadius : NotificationMetrics.popupRadius
             targetColor: win.popupSurfaceColor
-            borderColor: win.notificationData && win.notificationData.urgency === NotificationUrgency.Critical ? Theme.withAlpha(Theme.primary, Theme.stateLayerPressed) : Theme.outlineVariant
+            borderColor: win.notificationData && win.notificationData.urgency === NotificationUrgency.Critical ? BlurService.borderOver(targetColor, Theme.withAlpha(Theme.primary, Theme.stateLayerPressed)) : Theme.outlineVariant
             borderWidth: win.notificationData && win.notificationData.urgency === NotificationUrgency.Critical ? Theme.outlineWidthFocused : 0
         }
 

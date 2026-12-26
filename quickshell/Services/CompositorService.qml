@@ -493,6 +493,7 @@ Singleton {
                 if (event.name === "configreloaded") {
                     HyprlandService.refreshFollowMouse();
                     HyprlandService.exemptLockCurtainFromAnimation();
+                    BlurService.reapplyMasks();
                 }
                 root.refreshHyprlandMonitorLayout();
                 return;

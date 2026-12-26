@@ -308,6 +308,25 @@ Item {
 
     property var blurRegion: null
     property var _blurWidgetItems: []
+    // Alpha of what the pills sit on (bar or island satellites), 0 if nothing.
+    readonly property real _blurSurfaceAlpha: !isIsland ? _backgroundAlpha : islandSatelliteBackground && islandSatellitesEnabled ? islandSatelliteOpacity : 0
+    readonly property real blurShadowAlpha: isIsland ? 0 : barBackground.shadowAlpha
+    // Lowest settled alpha among the translucent fills blurRegion covers, 1 without any.
+    readonly property real blurFillAlpha: {
+        if (FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome)
+            return 1;
+        const setting = key => SettingsData.islandSetting(barConfig, key);
+        const alphas = [_blurSurfaceAlpha];
+        if (hostsIsland && !islandFree && !(isIsland && setting("islandHighContrast"))) {
+            alphas.push(SettingsData.barTransparency(barConfig));
+            // Without a color of its own, an island in a normal bar wears the bar's fill.
+            if (isIsland || setting("islandExpandedColor") || setting("islandActivityColors"))
+                alphas.push(setting("islandExpandedOpacity"));
+        }
+        if (_blurSurfaceAlpha <= 0 && _blurWidgetItems.length > 0)
+            alphas.push(BarMetrics.widgetFill(barConfig).a);
+        return BlurService.lowestAlpha(alphas);
+    }
 
     function registerBlurWidget(item) {
         if (_blurWidgetItems.indexOf(item) >= 0)
@@ -347,15 +366,37 @@ Item {
             BarWidgetService.stopBarEdit();
     }
 
+    component SurfaceBlurRegion: BlurRegion {
+        targetWindow: barWindow.hostWindow
+        fillAlpha: barWindow._blurSurfaceAlpha
+        shadowAlpha: barWindow.blurShadowAlpha
+    }
+
     Component {
         id: blurRegionComp
         Region {}
     }
 
     Component {
+        id: blurBarRegionComp
+
+        SurfaceBlurRegion {
+            x: topBarMouseArea.x + barUnitInset.x + topBarSlide.x
+            y: topBarMouseArea.y + barUnitInset.y + topBarSlide.y
+            width: barUnitInset.width
+            height: barUnitInset.height
+            radius: barBackground.rt
+        }
+    }
+
+    Component {
         id: blurSubRegionComp
-        Region {
+        BlurRegion {
             property Item w
+
+            targetWindow: barWindow.hostWindow
+            fillAlpha: BarMetrics.widgetFill(barWindow.barConfig).a
+            backdropAlpha: barWindow._blurSurfaceAlpha
             item: w
             radius: w?.blurRadius ?? Theme.cornerRadius
             topLeftRadius: w?.blurTopLeftRadius ?? radius
@@ -368,17 +409,17 @@ Item {
     Component {
         id: blurWingRegionComp
 
-        Region {
+        SurfaceBlurRegion {
             id: wingRegion
 
-            property Item wing
+            property var wing
 
             readonly property real sx: topBarMouseArea.x + barUnitInset.x + topBarSlide.x + barBackground.x
             readonly property real sy: topBarMouseArea.y + barUnitInset.y + topBarSlide.y + barBackground.y
 
             x: sx + wing.x
             y: sy + wing.y
-            width: wing.width
+            width: wing.shaped ? wing.width : 0
             height: wing.height
 
             Region {
@@ -396,7 +437,9 @@ Item {
         id: blurIslandRegionComp
 
         // Region geometry is int; round inward so the region stays inside the antialiased fill.
-        Region {
+        SurfaceBlurRegion {
+            fillAlpha: barWindow.islandHost?.surfaceOpacity ?? 1
+
             readonly property real left: topBarMouseArea.x + islandLoader.x + topBarSlide.x + (barWindow.islandHost?.currentVisualX ?? 0)
             readonly property real top: topBarMouseArea.y + islandLoader.y + topBarSlide.y + (barWindow.islandHost?.currentVisualY ?? 0)
 
@@ -415,8 +458,10 @@ Item {
         id: blurIslandJoinRegionComp
 
         // Overlaps the island body by a pixel on the join side so the body's inward rounding leaves no unblurred seam.
-        Region {
+        SurfaceBlurRegion {
             id: joinRegion
+
+            fillAlpha: barWindow.islandHost?.surfaceOpacity ?? 1
 
             property Item corner
             property bool trailing: false
@@ -452,7 +497,7 @@ Item {
     Component {
         id: blurChromeRegionComp
 
-        Region {
+        SurfaceBlurRegion {
             property Item chrome
             property string rectKey
             property string cornerKey
@@ -478,7 +523,7 @@ Item {
     Component {
         id: blurChromeFilletComp
 
-        Region {
+        SurfaceBlurRegion {
             property Item chrome
             property string filletKey
 
@@ -506,7 +551,7 @@ Item {
         id: blurSatelliteRegionComp
 
         // Sweeps hang off the body's integer bounds; converting each rect on its own could open a seam between them.
-        Region {
+        SurfaceBlurRegion {
             id: satelliteRegion
 
             property Item surface
@@ -583,7 +628,7 @@ Item {
         id: blurCornerRegionComp
 
         // The surface paints square corners at the attached edge and the wing roots (#2975); re-add what the body radius rounds off
-        Region {
+        SurfaceBlurRegion {
             id: cornerRegion
 
             property bool atRight: false
@@ -611,8 +656,8 @@ Item {
 
         readonly property bool barHasTransparency: !barWindow.isIsland && barWindow._backgroundAlpha > 0 && barWindow._backgroundAlpha < 1
         readonly property bool islandTranslucent: !!barWindow.islandHost && barWindow.islandHost.surfaceOpacity > 0 && barWindow.islandHost.surfaceOpacity < 1
-        readonly property bool islandNotch: barWindow.islandHost?.notch ?? false
-        readonly property bool satelliteTranslucent: barWindow.islandSatelliteBackground && barWindow.islandSatellitesEnabled && barWindow.islandSatelliteOpacity > 0 && barWindow.islandSatelliteOpacity < 1
+        readonly property list<Item> islandJoinCorners: barWindow.islandHost?.surface.joinCorners ?? []
+        readonly property bool satelliteTranslucent: barWindow.isIsland && barWindow._blurSurfaceAlpha > 0 && barWindow._blurSurfaceAlpha < 1
 
         function rebuild() {
             teardown();
@@ -635,23 +680,16 @@ Item {
                 return;
             }
 
-            if (hasBar) {
-                region.x = Qt.binding(() => topBarMouseArea.x + barUnitInset.x + topBarSlide.x);
-                region.y = Qt.binding(() => topBarMouseArea.y + barUnitInset.y + topBarSlide.y);
-                region.width = Qt.binding(() => barUnitInset.width);
-                region.height = Qt.binding(() => barUnitInset.height);
-                region.radius = Qt.binding(() => barBackground.rt);
-            }
-
             const subRegions = [];
+            if (hasBar)
+                subRegions.push(blurBarRegionComp.createObject(region));
             if (islandTranslucent) {
                 const islandSub = blurIslandRegionComp.createObject(region);
                 if (islandSub)
                     subRegions.push(islandSub);
-                const joinCorners = barWindow.islandHost.notch ? barWindow.islandHost.surface.joinCorners : [];
-                for (let i = 0; i < joinCorners.length; i++) {
+                for (let i = 0; i < islandJoinCorners.length; i++) {
                     const sub = blurIslandJoinRegionComp.createObject(region, {
-                        corner: joinCorners[i],
+                        corner: islandJoinCorners[i],
                         trailing: i === 1
                     });
                     if (sub)
@@ -696,8 +734,6 @@ Item {
 
             if (hasBar && barBackground.gothEnabled && barWindow._wingR > 0) {
                 for (const wingItem of [barBackground.leadingWing, barBackground.trailingWing]) {
-                    if (!wingItem.shaped)
-                        continue;
                     const wing = blurWingRegionComp.createObject(region, {
                         wing: wingItem
                     });
@@ -734,7 +770,7 @@ Item {
 
         onBarHasTransparencyChanged: _blurRebuildTimer.restart()
         onIslandTranslucentChanged: _blurRebuildTimer.restart()
-        onIslandNotchChanged: _blurRebuildTimer.restart()
+        onIslandJoinCornersChanged: _blurRebuildTimer.restart()
         onSatelliteTranslucentChanged: _blurRebuildTimer.restart()
 
         readonly property bool blurServiceEnabled: BlurService.enabled
