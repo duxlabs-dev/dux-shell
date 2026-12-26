@@ -233,3 +233,61 @@ function parseFileSearchPrefix(query) {
         query: rest.trim()
     };
 }
+
+function isFileSearchInput(query) {
+    return !!query && (query.startsWith("/") || query.startsWith("~/"));
+}
+
+function parseDirectPathQuery(query) {
+    if (!isFileSearchInput(query) || query === "/")
+        return null;
+    if (query.startsWith("~/"))
+        return query;
+    var rest = query.substring(1);
+    var isTypePrefix = rest === "d" || rest.startsWith("d ") || rest.startsWith("d\t") || rest === "f" || rest.startsWith("f ") || rest.startsWith("f\t");
+    if (!isTypePrefix)
+        return query;
+    var path = rest.substring(1).trim();
+    return path.indexOf("/") >= 0 ? path : null;
+}
+
+function normalizePath(path) {
+    if (!path || path === "/")
+        return path || "";
+    return path.replace(/\/+$/, "");
+}
+
+function resolvePathCandidates(path, homeDir) {
+    if (!path)
+        return [];
+    var home = normalizePath(homeDir || "");
+    if (path === "~" || path.startsWith("~/")) {
+        if (!home)
+            return [];
+        return [normalizePath(home + path.substring(1))];
+    }
+    var direct = normalizePath(path.startsWith("/") ? path : "/" + path);
+    var candidates = [direct];
+    // Slash-prefixed shorthand like /work/owo may name a folder under home, after failing as an absolute path.
+    if (home && direct !== home && !direct.startsWith(home + "/")) {
+        var homePath = normalizePath(path.startsWith("/") ? home + path : home + "/" + path);
+        if (homePath !== direct)
+            candidates.push(homePath);
+    }
+    return candidates;
+}
+
+function parseDirectPathProbe(output, exitCode) {
+    if (exitCode !== 0 || !output)
+        return null;
+    var newline = output.indexOf("\n");
+    if (newline < 0)
+        return null;
+    var kind = output.substring(0, newline);
+    if ((kind !== "dir" && kind !== "file") || newline === output.length - 1)
+        return null;
+    return {
+        kind: kind,
+        path: output.substring(newline + 1)
+    };
+}
