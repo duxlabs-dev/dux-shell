@@ -198,6 +198,7 @@ Singleton {
     readonly property real mediaArtPlaceholderIcon: Theme.buttonHeightM
     readonly property real mediaArtColumnRatio: 0.5
     readonly property real mediaArtLyricsScale: 0.88
+    readonly property real mediaSourceActiveWidthRatio: 0.46
     readonly property int mediaArtRotationDuration: 30000
     readonly property int mediaArtDiscRotationDuration: 20000
     readonly property real mediaArtSwayAngle: 10

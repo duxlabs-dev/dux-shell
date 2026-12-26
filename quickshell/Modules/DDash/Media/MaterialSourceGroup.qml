@@ -22,15 +22,15 @@ Row {
 
     DIconButton {
         id: lyricsButton
-        focusRingColor: MediaAccentService.focusRing
+        focusRingColor: root.player.focusRing
         variant: "outlined"
         checkable: true
         checked: root.player.lyricsOpen
-        containerColor: MediaAccentService.accentContainer
-        contentColor: MediaAccentService.onAccentContainer
+        containerColor: root.player.accentContainer
+        contentColor: root.player.onAccentContainer
         iconName: "notes"
         visible: root.player.lyricsEnabled
-        enabled: !!root.presentation
+        enabled: !!root.presentation && !root.presentation.isStream
         tooltipText: I18n.tr("Lyrics", "Media player lyrics button")
         onClicked: root.player.toggleLyrics(lyricsButton)
     }
@@ -40,7 +40,7 @@ Row {
         panelId: "volume"
         iconName: root.player.getVolumeIcon()
         enabled: root.player.volumeAvailable
-        tooltipText: (root.player.usePlayerVolume ? I18n.tr("Media volume") : I18n.tr("Volume")) + ": " + Math.round(root.player.currentVolume * 100) + "%"
+        tooltipText: ((root.player.streamFocused || root.player.usePlayerVolume) ? I18n.tr("Media volume") : I18n.tr("Volume")) + ": " + Math.round(root.player.currentVolume * 100) + "%"
 
         MediaVolumeWheel {
             player: root.player
@@ -61,22 +61,24 @@ Row {
         id: playersButton
         panelId: "players"
         tooltipText: I18n.tr("Players", "Media player selection")
-        visible: (root.player.allPlayers?.length || 0) > 0
+        visible: (root.player.mediaSources?.length || 0) === 1
         iconName: "assistant_device"
     }
 
     component GroupButton: DIconButton {
+        id: groupButton
+
         required property string panelId
 
-        focusRingColor: MediaAccentService.focusRing
+        focusRingColor: root.player.focusRing
 
         readonly property bool active: root.player.panel === panelId
 
         variant: "outlined"
         checkable: true
         checked: active
-        containerColor: MediaAccentService.accentContainer
-        contentColor: MediaAccentService.onAccentContainer
-        onClicked: root.player.togglePanel(panelId)
+        containerColor: root.player.accentContainer
+        contentColor: root.player.onAccentContainer
+        onClicked: root.player.togglePanel(panelId, groupButton)
     }
 }

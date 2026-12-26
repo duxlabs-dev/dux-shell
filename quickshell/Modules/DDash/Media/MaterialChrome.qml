@@ -9,23 +9,23 @@ import "../../../Common/Format.js" as Format
 MediaChromeBase {
     id: root
 
+    readonly property bool isStreamView: !!root.presentation?.isStream
+
     artSize: DashMetrics.mediaArtSizeMaterial
     baseHeight: Math.max(DashMetrics.tabMinHeight, padding * 2 + sourceGroup.height + Theme.spacingL * 2 + artSize + transport.height)
-    focusTargets: transport.focusTargets.concat(seekbar.canSeek ? [seekbar] : [], sourceGroup.focusTargets)
-    panelButtons: sourceGroup.panelButtons
+    focusTargets: (root.isStreamView ? [streamVolumeSlider, streamMuteButton] : transport.focusTargets.concat(seekbar.canSeek ? [seekbar] : [])).concat(sourceStrip.focusTargets, sourceGroup.focusTargets)
+    panelButtons: sourceGroup.panelButtons.concat(sourceStrip.panelButtons)
+    inlineVolume: root.isStreamView
     inlinePanel: playbackSheet
 
-    StyledText {
+    MediaSourceStrip {
+        id: sourceStrip
         anchors.left: parent.left
         anchors.right: sourceGroup.left
         anchors.rightMargin: Theme.spacingM
         y: (sourceGroup.height - height) / 2
-        text: root.presentation?.identity ?? ""
-        color: Theme.onSurfaceVariant
-        font.pixelSize: Theme.fontSizeMedium
-        font.weight: Theme.fontWeightMedium
-        wrapMode: Text.NoWrap
-        elide: Text.ElideRight
+        player: root.player
+        showListeningPrefix: false
     }
 
     MaterialSourceGroup {
@@ -69,8 +69,9 @@ MediaChromeBase {
             anchors.left: parent.left
             anchors.right: art.left
             anchors.rightMargin: Theme.spacingL
-            y: Math.round(root.player.lyricsOpen ? (seekBlock.y - height) / 2 : seekBlock.y - Theme.spacingM - height)
+            y: Math.round(root.player.lyricsOpen ? (seekBlock.y - height) / 2 : (root.isStreamView ? streamVolumeSlider.y : seekBlock.y) - Theme.spacingM - height)
             spacing: Theme.spacingXS
+            opacity: root.sourceFadeOpacity
 
             StyledText {
                 width: parent.width
@@ -108,7 +109,8 @@ MediaChromeBase {
             anchors.rightMargin: Theme.spacingL
             anchors.bottom: parent.bottom
             height: Math.max(DashMetrics.mediaSeekbarHeight, timeReadout.implicitHeight)
-            visible: root.hasSeekbar
+            visible: root.hasSeekbar && !root.isStreamView
+            opacity: root.sourceFadeOpacity
 
             MediaSeekbar {
                 id: seekbar
@@ -134,6 +136,26 @@ MediaChromeBase {
                 font.weight: Theme.fontWeightMedium
             }
         }
+
+        MediaVolumeSlider {
+            id: streamVolumeSlider
+            anchors.left: parent.left
+            anchors.right: art.left
+            anchors.rightMargin: Theme.spacingL
+            anchors.bottom: parent.bottom
+            visible: root.isStreamView
+            opacity: root.sourceFadeOpacity
+            volume: root.player.currentVolume
+            muted: root.player.volumeMuted
+            maximumVolume: root.player.maxVolumePercent
+            enabled: root.player.volumeAvailable
+            accent: root.player.accent
+            accentText: root.player.onAccent
+            trackColor: root.player.accentTrack
+            focusRingColor: root.player.focusRing
+            onVolumeChangedByUser: volume => root.player.setVolume(volume)
+            onMuteRequested: root.player.toggleMute()
+        }
     }
 
     MaterialTransport {
@@ -141,7 +163,26 @@ MediaChromeBase {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
+        visible: !root.isStreamView
+        opacity: root.sourceFadeOpacity
         player: root.player
+    }
+
+    DButton {
+        id: streamMuteButton
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        visible: root.isStreamView
+        opacity: root.sourceFadeOpacity
+        enabled: root.player.volumeAvailable
+        buttonHeight: Theme.buttonHeightM
+        variant: "tonal"
+        iconName: root.player.volumeMuted ? "volume_up" : "volume_off"
+        text: root.player.volumeMuted ? I18n.tr("Unmute", "Unmute media volume") : I18n.tr("Mute", "Mute media volume")
+        backgroundColor: root.player.accentContainer
+        textColor: root.player.onAccentContainer
+        focusRingColor: root.player.focusRing
+        onClicked: root.player.toggleMute()
     }
 
     // Takes the hero's place, so opening it never moves the source row or the transport.

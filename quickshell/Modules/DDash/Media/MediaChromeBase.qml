@@ -34,12 +34,52 @@ Item {
     readonly property bool hasSeekbar: seekbarEnabled && !!presentation && presentation.length > 0
     readonly property bool panelOpen: !!inlinePanel?.opened
     readonly property bool scrolling: root.player.live && !!presentation?.playing && !panelOpen
+    readonly property string activeSourceKey: root.player.activeSourceKey ?? ""
+    readonly property bool playerLive: !!root.player.live
+    property real sourceFadeOpacity: 1
+    property string _lastSourceKey: ""
     readonly property var availableFocusTargets: [root.player.lyricsFocusTarget, root.player.lyricsSourceButton].filter(Boolean).concat(focusTargets)
 
     readonly property Item focusTarget: panelOpen ? inlinePanel.focusTarget : availableFocusTargets.find(item => item?.visible && item.enabled) ?? null
     readonly property Item previousFocusTarget: panelOpen ? inlinePanel.focusTarget : availableFocusTargets.filter(item => item?.visible && item.enabled).slice(-1)[0] ?? null
 
     implicitHeight: root.baseHeight
+
+    onActiveSourceKeyChanged: {
+        const prev = _lastSourceKey;
+        _lastSourceKey = activeSourceKey;
+        if (prev === "" || activeSourceKey === "" || prev === activeSourceKey)
+            return;
+        if (!playerLive || Theme.reduceMotion || !DashMetrics.animationsEnabled) {
+            sourceFadeAnim.stop();
+            sourceFadeOpacity = 1;
+            return;
+        }
+        sourceFadeAnim.restart();
+    }
+
+    onPlayerLiveChanged: {
+        if (!playerLive) {
+            sourceFadeAnim.stop();
+            sourceFadeOpacity = 1;
+            _lastSourceKey = "";
+            return;
+        }
+        _lastSourceKey = activeSourceKey;
+    }
+
+    Component.onCompleted: _lastSourceKey = playerLive ? activeSourceKey : ""
+
+    NumberAnimation {
+        id: sourceFadeAnim
+        target: root
+        property: "sourceFadeOpacity"
+        from: 0
+        to: 1
+        duration: DashMetrics.fadeDuration
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
+    }
 
     function cycleFocus(backwards) {
         if (panelOpen)
@@ -74,7 +114,7 @@ Item {
 
             anchors.fill: parent
             anchors.margins: Theme.layerOutlineWidth
-            active: root.player.wallpaperEnabled && !!root.presentation
+            active: root.player.wallpaperEnabled && root.player.live && !!root.presentation
 
             sourceComponent: MediaArtBackdrop {
                 radius: root.backdropRadius - Theme.layerOutlineWidth
