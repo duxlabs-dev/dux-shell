@@ -507,7 +507,11 @@ Item {
         anchors.fill: parent
         isVisible: showSettingsMenu
         frameManagesGap: root.slideout?.inFrameMode ?? false
-        onSettingsRequested: showSettingsMenu = !showSettingsMenu
+        onSettingsRequested: {
+            showSettingsMenu = !showSettingsMenu;
+            if (!showSettingsMenu)
+                Qt.callLater(() => textEditor.textArea.forceActiveFocus());
+        }
     }
 
     FileView {

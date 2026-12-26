@@ -10,6 +10,16 @@ Item {
     id: root
 
     property bool isVisible: false
+    onIsVisibleChanged: {
+        if (isVisible)
+            forceActiveFocus();
+    }
+    Keys.onEscapePressed: event => {
+        if (!root.isVisible)
+            return;
+        root.settingsRequested();
+        event.accepted = true;
+    }
     property bool frameManagesGap: false
     property bool customFontRequested: false
     readonly property bool customFontEnabled: customFontRequested || SettingsData.notepadFontFamily !== ""
