@@ -311,6 +311,12 @@ Item {
             title: I18n.tr("Arrangement", "card title for monitor arrangement")
             visible: DisplayConfigState.hasOutputBackend
 
+            SettingsNoteRow {
+                visible: DisplayConfigState.overridingOutputBlocks.length > 0
+                noteIconName: "warning"
+                text: I18n.tr("Remove these output blocks from your niri config, they override the settings here: %1", "display arrangement warning, %1 is a list of monitor names taken from niri output blocks").arg(DisplayConfigState.overridingOutputBlocks.join(", "))
+            }
+
             SettingsToggleRow {
                 settingKey: "displaySnapToEdge"
                 visible: monitorCanvas.filteredOutputs.length > 1
