@@ -255,11 +255,11 @@ Singleton {
             return;
         }
 
-        const isLedDevice = deviceInfo?.class === "leds";
+        const showsOsdAtOnce = ["leds", "ddc", "software"].includes(deviceInfo?.class);
 
         if (suppressOsd) {
             markDeviceUserControlled(actualDevice);
-        } else if (!isLedDevice) {
+        } else if (!showsOsdAtOnce) {
             markDevicePendingOsd(actualDevice);
         }
 
@@ -268,7 +268,7 @@ Singleton {
         deviceBrightness = newBrightness;
         brightnessVersion++;
 
-        if (isLedDevice && !suppressOsd) {
+        if (showsOsdAtOnce && !suppressOsd) {
             brightnessChanged(true, [actualDevice]);
         }
 

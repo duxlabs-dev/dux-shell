@@ -52,6 +52,7 @@ func newDDCBackend(onReread func()) (*DDCBackend, error) {
 		scanInterval:    30 * time.Second,
 		debounceTimers:  make(map[string]*time.Timer),
 		debouncePending: make(map[string]ddcPendingSet),
+		writing:         make(map[string]ddcPendingSet),
 		onReread:        onReread,
 		stop:            make(chan struct{}),
 	}
@@ -353,19 +354,44 @@ func (b *DDCBackend) GetDevices() ([]Device, error) {
 	b.ioMutex.Lock()
 	defer b.ioMutex.Unlock()
 	b.devices.Range(func(id string, dev *ddcDevice) bool {
+		current, percent := dev.lastBrightness, ddcPercentFromRaw(dev.lastBrightness, dev.max)
+		if requested, ok := b.requestedPercent(id); ok {
+			current, percent = ddcRawFromPercent(requested, dev.max), min(requested, 100)
+		}
 		devices = append(devices, Device{
 			Class:          ClassDDC,
 			ID:             id,
 			Name:           dev.name,
-			Current:        dev.lastBrightness,
+			Current:        current,
 			Max:            dev.max,
-			CurrentPercent: ddcPercentFromRaw(dev.lastBrightness, dev.max),
+			CurrentPercent: percent,
 			Backend:        "ddc",
 		})
 		return true
 	})
 
 	return devices, nil
+}
+
+// Called with ioMutex held: never take ioMutex while holding debounceMutex.
+func (b *DDCBackend) requestedPercent(id string) (int, bool) {
+	b.debounceMutex.Lock()
+	defer b.debounceMutex.Unlock()
+
+	if pending, ok := b.debouncePending[id]; ok {
+		return pending.percent, true
+	}
+	writing, ok := b.writing[id]
+	return writing.percent, ok
+}
+
+func (b *DDCBackend) finishWrite(id string, generation uint64) {
+	b.debounceMutex.Lock()
+	defer b.debounceMutex.Unlock()
+
+	if b.writing[id].generation == generation {
+		delete(b.writing, id)
+	}
 }
 
 // ControlledOutputs returns the output names (DP-2, ...) of monitors whose brightness is driven over DDC/CI.
@@ -403,9 +429,11 @@ func (b *DDCBackend) SetBrightnessWithExponent(id string, value int, exponential
 	}
 
 	b.debounceMutex.Lock()
+	b.writeGeneration++
 	b.debouncePending[id] = ddcPendingSet{
-		percent:  value,
-		callback: callback,
+		percent:    value,
+		generation: b.writeGeneration,
+		callback:   callback,
 	}
 
 	if existing, exists := b.debounceTimers[id]; exists {
@@ -420,6 +448,9 @@ func (b *DDCBackend) SetBrightnessWithExponent(id string, value int, exponential
 
 		b.debounceMutex.Lock()
 		pending, hasPending := b.debouncePending[id]
+		if hasPending {
+			b.writing[id] = pending
+		}
 		delete(b.debouncePending, id)
 		delete(b.debounceTimers, id)
 		b.debounceMutex.Unlock()
@@ -431,6 +462,7 @@ func (b *DDCBackend) SetBrightnessWithExponent(id string, value int, exponential
 		if err := b.setBrightnessImmediateWithExponent(id, pending.percent); err != nil {
 			log.Debugf("Failed to set brightness for %s: %v", id, err)
 		}
+		b.finishWrite(id, pending.generation)
 
 		if pending.callback != nil {
 			pending.callback()
