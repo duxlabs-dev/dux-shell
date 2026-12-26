@@ -293,7 +293,6 @@ func (b *NetworkManagerBackend) stopSignalPump() {
 
 	if b.signals != nil {
 		b.dbusConn.RemoveSignal(b.signals)
-		close(b.signals)
 	}
 
 	b.sigWG.Wait()

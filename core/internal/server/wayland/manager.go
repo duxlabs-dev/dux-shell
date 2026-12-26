@@ -1253,9 +1253,10 @@ func (m *Manager) dbusMonitor() {
 		select {
 		case <-m.stopChan:
 			return
-		case sig := <-m.dbusSignal:
-			if sig == nil {
-				continue
+		case sig, ok := <-m.dbusSignal:
+			if !ok {
+				log.Warn("System bus connection lost, gamma will not be reapplied on resume until restart")
+				return
 			}
 			m.handleDBusSignal(sig)
 		}

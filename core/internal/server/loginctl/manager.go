@@ -666,7 +666,6 @@ func (m *Manager) stopSignalPump() {
 	)
 
 	m.conn.RemoveSignal(m.signals)
-	close(m.signals)
 
 	m.sigWG.Wait()
 }

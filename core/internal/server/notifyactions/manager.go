@@ -71,7 +71,6 @@ func (m *Manager) Close() {
 	m.conn.RemoveSignal(m.signals)
 	_ = m.conn.RemoveMatchSignal(dbus.WithMatchObjectPath(notifyPath), dbus.WithMatchInterface(notifyInterface))
 	_ = m.conn.RemoveMatchSignal(dbus.WithMatchInterface(dbusInterface), dbus.WithMatchMember(nameOwnerChanged), dbus.WithMatchArg(0, notifyInterface))
-	close(m.signals)
 }
 
 func (m *Manager) loop() {

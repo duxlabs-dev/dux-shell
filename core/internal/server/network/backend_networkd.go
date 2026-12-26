@@ -153,7 +153,6 @@ func (b *SystemdNetworkdBackend) Close() {
 		return
 	}
 	b.conn.RemoveSignal(b.signals)
-	close(b.signals)
 	for _, rule := range networkdMatchRules {
 		b.conn.BusObject().Call("org.freedesktop.DBus.RemoveMatch", 0, rule)
 	}

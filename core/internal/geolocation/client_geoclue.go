@@ -85,7 +85,6 @@ func (c *GeoClueClient) Close() {
 
 	if c.signals != nil {
 		c.dbusConn.RemoveSignal(c.signals)
-		close(c.signals)
 	}
 
 	c.subscribers.Range(func(key string, ch chan Location) bool {
