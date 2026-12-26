@@ -232,3 +232,75 @@ test("vertical workspace arrows keep directional focus and workspace fallback", 
         context.focusOverviewDirection(direction);
     assert.deepEqual(plain(actions), ["window-focus-left", "window-focus-right", "window-focus-or-workspace-up", "window-focus-or-workspace-down"]);
 });
+
+test("focus-on-type config lookup suppresses duplicates and ignores stale or irrelevant callbacks", () => {
+    const commands = [];
+    const callbacks = [];
+    const parsed = [];
+    const context = vm.createContext({
+        active: false,
+        typeInOverviewSupported: true,
+        SettingsData: { umbrielOverviewOverlayEnabled: true },
+        DMSService: { capabilities: ["umbriel.type-in-overview"] },
+        _focusOnTypeRuleRequestId: 0,
+        _focusOnTypeRuleQueryPending: false,
+        _focusOnTypeRuleActive: false,
+        Proc: {
+            runCommand: (_name, args, callback) => {
+                commands.push(args);
+                callbacks.push(callback);
+            }
+        },
+        UmbrielLayerRules: {
+            configEnablesFocusOnTypeInOverview: (text, exitCode, capabilities) => {
+                parsed.push([text, exitCode, capabilities]);
+                return text === "enabled" && exitCode === 0 && Array.isArray(capabilities) && capabilities.includes("umbriel.type-in-overview");
+            }
+        }
+    });
+    context.root = context;
+    for (const name of ["_focusOnTypeRuleRelevant", "_cancelFocusOnTypeRuleQuery", "_refreshFocusOnTypeRule"])
+        vm.runInContext(functionSource(name), context);
+
+    context._refreshFocusOnTypeRule();
+    assert.equal(commands.length, 0, "an irrelevant state spawns nothing");
+    assert.equal(context._focusOnTypeRuleActive, false);
+
+    context.active = true;
+    context._refreshFocusOnTypeRule();
+    context._refreshFocusOnTypeRule();
+    assert.deepEqual(plain(commands), [["umbriel", "config", "get", "layer_rule", "--json"]], "an in-flight query suppresses duplicates");
+    callbacks.shift()("enabled", 0);
+    assert.equal(context._focusOnTypeRuleActive, true);
+    assert.equal(context._focusOnTypeRuleQueryPending, false);
+    assert.deepEqual(plain(parsed), [["enabled", 0, ["umbriel.type-in-overview"]]]);
+
+    context._refreshFocusOnTypeRule();
+    const stale = callbacks.shift();
+    context._cancelFocusOnTypeRuleQuery();
+    assert.equal(context._focusOnTypeRuleActive, false);
+    stale("enabled", 0);
+    assert.equal(context._focusOnTypeRuleActive, false, "a cancelled callback cannot re-enable the rule");
+
+    context._refreshFocusOnTypeRule();
+    const irrelevant = callbacks.shift();
+    context.typeInOverviewSupported = false;
+    irrelevant("enabled", 0);
+    assert.equal(context._focusOnTypeRuleActive, false, "a callback that loses relevance leaves the rule off");
+    assert.equal(parsed.length, 1, "an irrelevant callback does not parse");
+});
+
+test("focused output prefers the outputs event and falls back to workspaces", () => {
+    const context = vm.createContext({});
+    context.root = context;
+    vm.runInContext(functionSource("_focusedOutputName"), context);
+    assert.equal(context._focusedOutputName(
+        [{ name: "DP-2", focused: true }, { name: "DP-1", focused: false }],
+        [{ output: "DP-1", focused: true }]
+    ), "DP-2");
+    assert.equal(context._focusedOutputName(
+        [{ name: "DP-1", focused: false }],
+        [{ output: "DP-2", focused: true }]
+    ), "DP-2");
+    assert.equal(context._focusedOutputName([], []), "");
+});
