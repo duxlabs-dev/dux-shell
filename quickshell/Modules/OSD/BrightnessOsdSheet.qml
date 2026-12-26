@@ -8,6 +8,5 @@ OsdDetailSheet {
         anchors.fill: parent
         initialDeviceName: osd.device?.name ?? ""
         screenName: osd.screen?.name ?? ""
-        screenModel: osd.screen?.model ?? ""
     }
 }

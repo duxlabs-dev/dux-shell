@@ -11,15 +11,34 @@ Singleton {
     id: root
 
     property var realScreens: []
-    readonly property var screens: realScreens.map(screen => ({
-                name: screen.name,
-                model: screen.model,
-                x: screen.x,
-                y: screen.y,
-                width: screen.width,
-                height: screen.height,
-                scale: CompositorService.getScreenScale(screen)
-            }))
+    readonly property var screens: {
+        WlrOutputService.outputs;
+        CacheData.screenModels;
+        return realScreens.map(screen => root.screenIdentity(screen));
+    }
+
+    function screenModel(screen) {
+        if (!screen)
+            return "";
+        const cached = (CacheData.screenModels || {})[screen.name] || "";
+        return Resolver.screenModel(screen, WlrOutputService.getOutput(screen.name), cached);
+    }
+
+    function screenIdentity(screen) {
+        if (!screen)
+            return null;
+        const legacyModel = typeof screen.legacyModel === "string" ? screen.legacyModel : (typeof screen.model === "string" ? screen.model : "");
+        return {
+            name: screen.name,
+            model: root.screenModel(screen),
+            legacyModel: legacyModel,
+            x: screen.x,
+            y: screen.y,
+            width: screen.width,
+            height: screen.height,
+            scale: CompositorService.getScreenScale(screen)
+        };
+    }
     readonly property var primaryBar: SettingsData.getPrimaryBarConfig()
     property string maximizedScreens: ""
     readonly property var layouts: screens.map(screen => {
@@ -136,7 +155,7 @@ Singleton {
     }
 
     function coversScreen(config, screen) {
-        return Resolver.coversScreen(config, screen, screens, SettingsData.displayNameMode);
+        return Resolver.coversScreen(config, root.screenIdentity(screen), screens, SettingsData.displayNameMode);
     }
 
     function standaloneScreens(barId) {
