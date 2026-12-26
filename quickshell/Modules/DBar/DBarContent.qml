@@ -521,9 +521,8 @@ Item {
                 overrideAxisLayout: true
                 forceVerticalLayout: false
                 live: !barWindow.axis.isVertical
+                x: OverflowLayout.exact(parent.width - topBarContent.trailingSectionOffset) - width
                 anchors {
-                    right: parent.right
-                    rightMargin: topBarContent.trailingSectionOffset
                     verticalCenter: parent.verticalCenter
                     verticalCenterOffset: topBarContent.sectionCrossOffset
                 }
@@ -597,9 +596,8 @@ Item {
                 live: barWindow.axis.isVertical
                 width: parent.width
                 height: implicitHeight
+                y: OverflowLayout.exact(parent.height - topBarContent.trailingSectionOffset) - height
                 anchors {
-                    bottom: parent.bottom
-                    bottomMargin: topBarContent.trailingSectionOffset
                     horizontalCenter: parent.horizontalCenter
                     horizontalCenterOffset: topBarContent.sectionCrossOffset
                 }

@@ -19,8 +19,7 @@ BarSection {
     property bool layingOut: false
     entryRepeater: centerRepeater
     onLayoutRequested: layoutTimer.restart()
-    // A timer would place the neighbours one frame after an animated widget resized.
-    onInlineResized: updateLayout()
+    onPlaceRequested: updateLayout()
 
     onBoundsChanged: layoutTimer.restart()
     onGapStartChanged: layoutTimer.restart()
@@ -85,9 +84,10 @@ BarSection {
             start: gapStart,
             end: gapEnd
         };
-        const layout = CenterLayout.resolve(inline.sizes, length, widgetSpacing, SettingsData.centeringMode, bounds, inline.anchor, gap);
+        const layout = CenterLayout.resolve(inline.sizes, length, widgetSpacing, SettingsData.centeringMode, bounds, inline.anchor, gap, inline.presences);
         applyRoles(entries, participating, layout.split ?? -1);
         splitEnd = layout.split === undefined ? NaN : gap.end;
+        assignHiddenRoom(inline.indices, layout.positions, inline.sizes);
         for (let index = 0; index < inline.indices.length; index++) {
             if (inline.indices[index] === -1) {
                 overflowButtonPosition = layout.positions[index];
@@ -156,8 +156,6 @@ BarSection {
             sectionContext: root
             itemData: modelData
             occurrenceOrder: index
-            onParticipatesChanged: root.requestLayout()
-            onItemWidthChanged: root.requestLayout()
             onItemHeightChanged: root.requestLayout()
             onActiveChanged: layoutTimer.restart()
         }

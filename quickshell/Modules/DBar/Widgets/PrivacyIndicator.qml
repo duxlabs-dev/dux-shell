@@ -20,63 +20,27 @@ BasePill {
 
     readonly property bool hasActivePrivacy: showMicIcon || showCameraIcon || showScreenSharingIcon || PrivacyService.anyPrivacyActive
     readonly property bool editingPlaceholder: editingBar && !hasActivePrivacy
-    readonly property bool shown: hasActivePrivacy || editingBar
+    readonly property bool surfaceHidden: !editingBar && !hasActivePrivacy
     function slotSpan(count) {
         return count > 0 ? count * BarMetrics.iconSlot + (count - 1) * Theme.spacingXS : 0;
     }
 
-    readonly property int activeCount: (showMicIcon ? 1 : PrivacyService.microphoneActive) + (showCameraIcon ? 1 : PrivacyService.cameraActive) + (showScreenSharingIcon ? 1 : PrivacyService.screensharingActive)
-    readonly property real contentWidth: hasActivePrivacy ? slotSpan(activeCount) : (editingPlaceholder ? slotSpan(isVerticalOrientation ? 1 : 2) : 0)
-    readonly property real contentHeight: hasActivePrivacy ? slotSpan(activeCount) : (editingPlaceholder ? slotSpan(isVerticalOrientation ? 2 : 1) : 0)
-
-    opacity: shown ? 1 : 0
+    // With nothing in use the pill shows the idle microphone, as with Always show, rather than going blank as the bar
+    // slides it out.
+    readonly property bool micShown: showMicIcon || PrivacyService.microphoneActive || !hasActivePrivacy
+    readonly property int activeCount: (micShown ? 1 : 0) + (showCameraIcon ? 1 : PrivacyService.cameraActive) + (showScreenSharingIcon ? 1 : PrivacyService.screensharingActive)
+    readonly property int shownSlots: editingPlaceholder ? 2 : activeCount
+    readonly property real contentWidth: slotSpan(editingPlaceholder && isVerticalOrientation ? 1 : shownSlots)
+    readonly property real contentHeight: slotSpan(editingPlaceholder && !isVerticalOrientation ? 1 : shownSlots)
 
     Ref {
         service: PrivacyService
     }
 
-    states: [
-        State {
-            name: "hidden_horizontal"
-            when: !shown && !isVerticalOrientation
-            PropertyChanges {
-                target: root
-                width: 0
-            }
-        },
-        State {
-            name: "hidden_vertical"
-            when: !shown && isVerticalOrientation
-            PropertyChanges {
-                target: root
-                height: 0
-            }
-        }
-    ]
-
-    transitions: [
-        Transition {
-            NumberAnimation {
-                properties: "width,height"
-                duration: Theme.expressiveDurations.expressiveDefaultSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
-            }
-        }
-    ]
-
-    Behavior on opacity {
-        NumberAnimation {
-            duration: Theme.expressiveDurations.expressiveFastEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
-        }
-    }
-
     content: Component {
         Item {
-            implicitWidth: root.shown ? root.contentWidth : 0
-            implicitHeight: root.shown ? root.contentHeight : 0
+            implicitWidth: root.contentWidth
+            implicitHeight: root.contentHeight
 
             Grid {
                 anchors.centerIn: parent
@@ -105,12 +69,12 @@ BasePill {
             Column {
                 anchors.centerIn: parent
                 spacing: Theme.spacingXS
-                visible: root.isVerticalOrientation && root.hasActivePrivacy
+                visible: root.isVerticalOrientation && !root.editingPlaceholder
 
                 Item {
                     width: BarMetrics.iconSlot
                     height: BarMetrics.iconSlot
-                    visible: root.showMicIcon || PrivacyService.microphoneActive
+                    visible: root.micShown
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     DIcon {
@@ -174,12 +138,12 @@ BasePill {
             Row {
                 anchors.centerIn: parent
                 spacing: Theme.spacingXS
-                visible: !root.isVerticalOrientation && root.hasActivePrivacy
+                visible: !root.isVerticalOrientation && !root.editingPlaceholder
 
                 Item {
                     width: BarMetrics.iconSlot
                     height: BarMetrics.iconSlot
-                    visible: root.showMicIcon || PrivacyService.microphoneActive
+                    visible: root.micShown
                     anchors.verticalCenter: parent.verticalCenter
 
                     DIcon {
