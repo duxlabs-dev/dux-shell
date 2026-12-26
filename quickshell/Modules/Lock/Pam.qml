@@ -162,7 +162,7 @@ Scope {
         return PamStack.faceModuleDetected(root.primaryPamText, includedPamStacks);
     }
     // dedicated face service only runs when the provider is not already in the primary stack (would scan twice)
-    readonly property bool faceServiceAvailable: dankshellFaceWatcher.loaded && !root.faceAuthDetected
+    readonly property bool faceServiceAvailable: dankshellFaceWatcher.loaded && !root.faceAuthDetected && (AdminPolicy.disableCustomLockPam || !SettingsData.lockPamExternallyManaged)
 
     FileView {
         id: customPamWatcher
@@ -775,6 +775,8 @@ Scope {
         root.awaitingUserInput = false;
         root.authAnswered = false;
         passwd.start();
+        if (passwd.active)
+            passwdActiveTimeout.restart();
     }
 
     Connections {
