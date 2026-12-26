@@ -149,13 +149,13 @@ FocusScope {
             return Item.Center;
         }
     }
-    readonly property real hoverCursorX: stripHoverHandler.point.position.x + scroll.contentX - (root.vertical ? root.crossOverflow : 0)
-    readonly property real hoverCursorY: stripHoverHandler.point.position.y + scroll.contentY - (root.vertical ? 0 : root.crossOverflow)
+    readonly property real hoverCursorX: stripHoverHandler.point.position.x + scroll.contentX - (root.vertical ? root.crossOverflow : root.alongOverflow)
+    readonly property real hoverCursorY: stripHoverHandler.point.position.y + scroll.contentY - (root.vertical ? root.alongOverflow : root.crossOverflow)
     // Strip origin in scene coordinates, latched while the dock is at rest; the dock moves its origin as it grows.
     property real restOriginX: 0
     property real restOriginY: 0
-    readonly property real restCursorX: stripHoverHandler.point.scenePosition.x - restOriginX + scroll.contentX - (root.vertical ? root.crossOverflow : 0)
-    readonly property real restCursorY: stripHoverHandler.point.scenePosition.y - restOriginY + scroll.contentY - (root.vertical ? 0 : root.crossOverflow)
+    readonly property real restCursorX: stripHoverHandler.point.scenePosition.x - restOriginX + scroll.contentX - (root.vertical ? root.crossOverflow : root.alongOverflow)
+    readonly property real restCursorY: stripHoverHandler.point.scenePosition.y - restOriginY + scroll.contentY - (root.vertical ? root.alongOverflow : root.crossOverflow)
     Binding {
         target: root
         property: "restOriginX"
@@ -222,6 +222,8 @@ FocusScope {
     readonly property real preferredLength: restLength + totalMagnificationExpansion
     readonly property real baseContentLength: allocatedSizes.reduce((sum, size) => sum + size, 0) + allocated.gaps.reduce((sum, gap) => sum + gap, 0) + gapSpace
     readonly property real contentLength: baseContentLength + totalMagnificationExpansion
+    readonly property bool clipsContent: contentLength > availableSize
+    readonly property real alongOverflow: magnificationEnabled && !clipsContent ? Math.ceil(baseSlotSize * (maxMagnification - 1) / 2) : 0
     readonly property bool interactionActive: {
         layoutRevision;
         if (dragActive)
@@ -240,6 +242,33 @@ FocusScope {
                 return button;
         }
         return null;
+    }
+    readonly property bool bounceActive: {
+        layoutRevision;
+        for (let i = 0; i < repeater.count; i++) {
+            if (repeater.itemAt(i)?.widgetItem?.dockButton?.bounceActive)
+                return true;
+        }
+        return false;
+    }
+    readonly property bool anySlotMagnified: {
+        if (!magnificationEnabled || (!hoverActive && magnificationProgress <= 0.001))
+            return false;
+        layoutRevision;
+        const cursor = vertical ? (magnificationExpand ? restCursorY : hoverCursorY) : (magnificationExpand ? restCursorX : hoverCursorX);
+        for (let i = 0; i < repeater.count; i++) {
+            if (!participating[i] || flexible[i])
+                continue;
+            const slot = repeater.itemAt(i);
+            if ((slot?.targetScale ?? 1) > 1.001)
+                return true;
+            if (hoverActive) {
+                const center = magnificationExpand ? ((unalignedPositions[i] ?? 0) + (allocatedSizes[i] ?? 0) / 2) : (((vertical ? (slot?.y ?? 0) + (slot?.height ?? 0) / 2 : (slot?.x ?? 0) + (slot?.width ?? 0) / 2)) - alongOverflow);
+                if (Math.abs(center - cursor) < influenceRadius)
+                    return true;
+            }
+        }
+        return false;
     }
     // Where an overfull strip cuts its slots; empty while it cuts none.
     readonly property rect clipRect: scroll.clip ? Qt.rect(scroll.x, scroll.y, scroll.width, scroll.height) : Qt.rect(0, 0, 0, 0)
@@ -268,7 +297,7 @@ FocusScope {
 
     function contentPosition(item, x, y) {
         const point = item.mapToItem(scroll.contentItem, x, y);
-        return vertical ? point.y : (I18n.isRtl ? scroll.contentWidth - point.x : point.x);
+        return (vertical ? point.y : (I18n.isRtl ? scroll.contentWidth - point.x : point.x)) - root.alongOverflow;
     }
 
     function dropIndex(item, x, y, accepts) {
@@ -333,16 +362,16 @@ FocusScope {
     }
     DFlickable {
         id: scroll
-        x: root.vertical ? -root.crossOverflow : 0
-        y: root.vertical ? 0 : -root.crossOverflow
-        width: root.width + (root.vertical ? root.crossOverflow * 2 : 0)
-        height: root.height + (root.vertical ? 0 : root.crossOverflow * 2)
-        clip: root.contentLength > root.availableSize
-        contentWidth: root.vertical ? width : root.contentLength
-        contentHeight: root.vertical ? root.contentLength : height
+        x: root.vertical ? -root.crossOverflow : -root.alongOverflow
+        y: root.vertical ? -root.alongOverflow : -root.crossOverflow
+        width: root.width + (root.vertical ? root.crossOverflow : root.alongOverflow) * 2
+        height: root.height + (root.vertical ? root.alongOverflow : root.crossOverflow) * 2
+        clip: root.clipsContent
+        contentWidth: root.vertical ? width : root.contentLength + root.alongOverflow * 2
+        contentHeight: root.vertical ? root.contentLength + root.alongOverflow * 2 : height
         flickableDirection: root.vertical ? Flickable.VerticalFlick : Flickable.HorizontalFlick
         boundsBehavior: Flickable.StopAtBounds
-        interactive: !root.dragActive && root.contentLength > root.availableSize
+        interactive: !root.dragActive && root.clipsContent
 
         HoverHandler {
             id: stripHoverHandler
@@ -389,7 +418,7 @@ FocusScope {
                         return 1.0;
                     if (root.magnificationExpand)
                         return root.magnificationScales[index] ?? 1.0;
-                    const center = root.vertical ? (slot.y + slot.height / 2) : (slot.x + slot.width / 2);
+                    const center = (root.vertical ? slot.y + slot.height / 2 : slot.x + slot.width / 2) - root.alongOverflow;
                     const cursor = root.vertical ? root.hoverCursorY : root.hoverCursorX;
                     const dist = Math.abs(center - cursor);
                     const factor = DockConfig.magnificationFactor(dist, root.influenceRadius, root.magnificationProfile);
@@ -400,14 +429,14 @@ FocusScope {
                 Binding {
                     target: slot
                     property: "x"
-                    value: root.vertical ? root.crossOverflow : (I18n.isRtl ? scroll.contentWidth - slot.layoutPosition - slot.width : slot.layoutPosition)
+                    value: root.vertical ? root.crossOverflow : (I18n.isRtl ? scroll.contentWidth - root.alongOverflow - slot.layoutPosition - slot.width : root.alongOverflow + slot.layoutPosition)
                     when: !slot.dragging
                     restoreMode: Binding.RestoreNone
                 }
                 Binding {
                     target: slot
                     property: "y"
-                    value: root.vertical ? slot.layoutPosition : root.crossOverflow
+                    value: root.vertical ? root.alongOverflow + slot.layoutPosition : root.crossOverflow
                     when: !slot.dragging
                     restoreMode: Binding.RestoreNone
                 }
@@ -522,34 +551,37 @@ FocusScope {
                     border.width: slot.activeFocus ? Theme.focusRingWidth : 0
                     border.color: Theme.focusRingColor
                 }
-                MouseArea {
-                    property real pressPosition: 0
-
+                // Load only during editMode: an always-instantiated hidden MouseArea with hoverEnabled resets slot hover bounds in Qt 6.
+                Loader {
                     anchors.fill: parent
-                    visible: root.surfaceContext.editMode
-                    enabled: visible
-                    hoverEnabled: true
-                    preventStealing: true
-                    cursorShape: slot.unitDragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                    onPressed: mouse => {
-                        pressPosition = root.contentPosition(this, mouse.x, mouse.y);
-                        root.dragOffset = 0;
-                        root.draggingUnit = slot.unitId;
-                        root.targetUnit = slot.unitId;
+                    active: root.surfaceContext.editMode
+                    sourceComponent: MouseArea {
+                        id: editDragArea
+                        property real pressPosition: 0
+
+                        hoverEnabled: true
+                        preventStealing: true
+                        cursorShape: slot.unitDragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                        onPressed: mouse => {
+                            pressPosition = root.contentPosition(editDragArea, mouse.x, mouse.y);
+                            root.dragOffset = 0;
+                            root.draggingUnit = slot.unitId;
+                            root.targetUnit = slot.unitId;
+                        }
+                        onPositionChanged: mouse => {
+                            if (!slot.unitDragging)
+                                return;
+                            root.dragOffset = root.clampedUnitOffset(slot.unitId, root.contentPosition(editDragArea, mouse.x, mouse.y) - pressPosition);
+                            root.targetUnit = root.unitTarget(slot.unitId, root.dragOffset);
+                        }
+                        onReleased: {
+                            if (slot.unitDragging && root.targetUnit !== root.draggingUnit)
+                                root.reorderRequested(root.draggingUnit, root.targetUnit);
+                            root.cancelDrag();
+                        }
+                        onCanceled: root.cancelDrag()
+                        onWheel: wheel => wheel.accepted = false
                     }
-                    onPositionChanged: mouse => {
-                        if (!slot.unitDragging)
-                            return;
-                        root.dragOffset = root.clampedUnitOffset(slot.unitId, root.contentPosition(this, mouse.x, mouse.y) - pressPosition);
-                        root.targetUnit = root.unitTarget(slot.unitId, root.dragOffset);
-                    }
-                    onReleased: {
-                        if (slot.unitDragging && root.targetUnit !== root.draggingUnit)
-                            root.reorderRequested(root.draggingUnit, root.targetUnit);
-                        root.cancelDrag();
-                    }
-                    onCanceled: root.cancelDrag()
-                    onWheel: wheel => wheel.accepted = false
                 }
                 Loader {
                     active: root.surfaceContext.editMode && slot.modelData.widgetId !== "application" && (root.participating[slot.index] ?? false)
