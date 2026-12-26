@@ -225,7 +225,7 @@ func TestShellyUpgradeHolds(t *testing.T) {
 			}
 		})
 	}
-	if !isPacmanFamily(shellyBackend{}) {
+	if !repoUpgradesTogether(shellyBackend{}) {
 		t.Fatal("Shelly must enforce repository hold restrictions")
 	}
 }

@@ -438,6 +438,16 @@ Item {
     }
 
     readonly property real hoverAnimOffset: hoverBounce.offset
+    readonly property alias iconShift: iconTransform
+    // Side of the icon pack tile drawn here; 0 for a custom icon, a glyph or the letter fallback, which have none.
+    readonly property real tileSize: {
+        if (isFolder)
+            return actualIconSize;
+        if (coreIcon.active)
+            return IconThemeService.bareIconValue(coreIcon.iconValue) !== coreIcon.iconValue ? actualIconSize : 0;
+        const source = iconImg.source.toString();
+        return IconThemeService.bareIcon(source) !== source ? iconImg.displaySize : 0;
+    }
 
     DockHoverBounce {
         id: hoverBounce

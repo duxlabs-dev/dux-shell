@@ -238,7 +238,8 @@ MediaChromeBase {
                                 MediaTimeLabel {
                                     id: elapsed
                                     anchors.left: parent.left
-                                    text: Format.formatDuration(seekbar.value * (root.presentation?.length ?? 0))
+                                    horizontalAlignment: Text.AlignLeft
+                                    text: Format.formatDuration(seekbar.value * (root.presentation?.length ?? 0), true)
                                     reserveText: duration.text
                                 }
 
@@ -246,7 +247,7 @@ MediaChromeBase {
                                     id: duration
                                     anchors.right: parent.right
                                     horizontalAlignment: Text.AlignRight
-                                    text: Format.formatDuration(root.presentation?.length ?? 0)
+                                    text: Format.formatDuration(root.presentation?.length ?? 0, true)
                                 }
                             }
                         }

@@ -56,8 +56,8 @@ func pacmanUpgradeArgv(opts UpgradeOptions) []string {
 	return privilegedArgv(opts, withAutoYes(opts, []string{"pacman", "-Syu", "--needed"}, "--noconfirm")...)
 }
 
-// Arch repository packages must upgrade together; AUR packages may be held.
-func dropPacmanRepoIgnores(ignored []string, pending []Package) []string {
+// Arch and moss repository packages must upgrade together; AUR packages may be held.
+func dropRepoIgnores(ignored []string, pending []Package) []string {
 	if len(ignored) == 0 {
 		return ignored
 	}
@@ -77,12 +77,12 @@ func dropPacmanRepoIgnores(ignored []string, pending []Package) []string {
 	return out
 }
 
-func isPacmanFamily(b Backend) bool {
+func repoUpgradesTogether(b Backend) bool {
 	if b == nil {
 		return false
 	}
 	switch b.ID() {
-	case "pacman", "paru", "yay", "shelly":
+	case "pacman", "paru", "yay", "shelly", "moss":
 		return true
 	default:
 		return false
@@ -254,13 +254,17 @@ func copyFile(src, dst string) error {
 	return os.Chtimes(dst, fi.ModTime(), fi.ModTime())
 }
 
-func pacmanPrivateDB() (string, error) {
-	// The runtime dir is cleared at logout: a db.lck left by a killed pacman would otherwise block every later refresh.
+// The runtime dir is cleared at logout, so leftovers of a killed check (pacman's db.lck, moss roots) don't outlive the session.
+func privateStateBase() string {
 	base := os.Getenv("XDG_RUNTIME_DIR")
 	if base == "" {
 		base = utils.XDGCacheHome()
 	}
-	dir := filepath.Join(base, utils.AppDirName, "checkup-db")
+	return filepath.Join(base, utils.AppDirName)
+}
+
+func pacmanPrivateDB() (string, error) {
+	dir := filepath.Join(privateStateBase(), "checkup-db")
 	if err := utils.EnsurePrivateDir(dir); err != nil {
 		return "", err
 	}

@@ -576,9 +576,9 @@ PanelWindow {
     readonly property var _popoutFarCornerFusion: {
         const clamped = win._clampedPopoutBody;
         if (!clamped)
-            return { start: false, end: false, startRadius: 0, endRadius: 0 };
+            return { start: false, end: false, startRadius: 0, endRadius: 0, slideoutStartRadius: 0, slideoutEndRadius: 0 };
         const side = win._popoutDescriptor.barSide;
-        const base = win._oppositeEdgeCornerFusion(side, clamped);
+        const base = Object.assign({ slideoutStartRadius: 0, slideoutEndRadius: 0 }, win._oppositeEdgeCornerFusion(side, clamped));
         const sl = win._slideoutSurface;
         if (!sl || !SurfaceGeometry.isHorizontal(side))
             return base;
@@ -596,8 +596,10 @@ PanelWindow {
         return {
             start: base.start || touchStart,
             end: base.end || touchEnd,
-            startRadius: touchStart ? Math.max(base.startRadius, win._effectivePopoutFarCcr) : base.startRadius,
-            endRadius: touchEnd ? Math.max(base.endRadius, win._effectivePopoutFarCcr) : base.endRadius
+            startRadius: base.startRadius,
+            endRadius: base.endRadius,
+            slideoutStartRadius: touchStart ? win._effectivePopoutFarCcr : 0,
+            slideoutEndRadius: touchEnd ? win._effectivePopoutFarCcr : 0
         };
     }
 
@@ -996,7 +998,7 @@ PanelWindow {
             placement: "left"
             far: true
             bodyActive: _popoutBodyBlurAnchor._active
-            connectorRadius: win._effectivePopoutFarStartCcr
+            connectorRadius: Math.max(win._effectivePopoutFarStartCcr, win._popoutFarCornerFusion.slideoutStartRadius)
         }
         ConnectorBlurRegion {
             barSide: win._popoutDescriptor.barSide
@@ -1004,7 +1006,7 @@ PanelWindow {
             placement: "right"
             far: true
             bodyActive: _popoutBodyBlurAnchor._active
-            connectorRadius: win._effectivePopoutFarEndCcr
+            connectorRadius: Math.max(win._effectivePopoutFarEndCcr, win._popoutFarCornerFusion.slideoutEndRadius)
         }
         ConnectorBlurRegion {
             barSide: win._oppositeEdges[win._popoutDescriptor.barSide] ?? ""

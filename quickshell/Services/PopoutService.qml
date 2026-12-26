@@ -1418,17 +1418,24 @@ Singleton {
         return notepadSlideouts[0];
     }
 
-    function slideoutClearance(screen, edge) {
+    function _slideoutForEdge(screen, edge) {
         const screenName = screen?.name ?? "";
         if (!screenName || !notepadSlideouts)
-            return 0;
+            return null;
         for (let i = 0; i < notepadSlideouts.length; i++) {
             const s = notepadSlideouts[i];
-            if (!s || !s.isVisible || s.modelData?.name !== screenName || s.slideEdge !== edge)
-                continue;
-            return s.frameInsetEdge + s.alignedEdgeGap + s.alignedWidth;
+            if (s && s.mappedVisible && s.modelData?.name === screenName && s.slideEdge === edge)
+                return s;
         }
-        return 0;
+        return null;
+    }
+
+    function slideoutClearance(screen, edge) {
+        return _slideoutForEdge(screen, edge)?.currentClearance ?? 0;
+    }
+
+    function slideoutTargetClearance(screen, edge) {
+        return _slideoutForEdge(screen, edge)?.targetClearance ?? 0;
     }
 
     // The remembered mode wins until the user changes the default in settings.

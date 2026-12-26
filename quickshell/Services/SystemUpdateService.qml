@@ -67,6 +67,10 @@ Singleton {
     property string migrateCommand: "dms migrate dux"
 
     readonly property int updateCount: availableUpdates.length
+    readonly property string removalNotice: {
+        const names = useCustomCommand ? [] : _rawUpdates.filter(p => p.uninstall).map(p => p.name);
+        return names.length > 0 ? I18n.tr("%1 will be removed from your system.", "modal confirmation text for uninstalling an app").arg(names.join(", ")) : "";
+    }
     readonly property var systemUpdates: availableUpdates.filter(p => !shellUpdate || p.name !== shellUpdate.name)
     // The feed never flips this: DMS only updates through the package manager.
     readonly property bool shellUpdateAvailable: shellUpdate !== null
@@ -86,8 +90,8 @@ Singleton {
     readonly property bool helperAvailable: sysupdateAvailable && backends.length > 0
     readonly property bool useCustomCommand: SettingsData.updaterUseCustomCommand && (SettingsData.updaterCustomCommand || "").trim().length > 0
 
-    // Arch repository packages must upgrade together.
-    readonly property bool systemHoldsAllowed: !["pacman", "paru", "yay", "shelly"].includes(pkgManager)
+    // Arch and moss repository packages must upgrade together.
+    readonly property bool systemHoldsAllowed: !["pacman", "paru", "yay", "shelly", "moss"].includes(pkgManager)
 
     function canIgnorePackage(pkg) {
         if (!pkg)
@@ -337,6 +341,8 @@ Singleton {
 
     function _filterUpdates(pkgs) {
         return (pkgs || []).filter(p => {
+            if (p.uninstall)
+                return false;
             if (!SettingsData.updaterAllowAUR && p.repo === "aur")
                 return false;
             if (!SettingsData.updaterIncludeFlatpak && p.repo === "flatpak")

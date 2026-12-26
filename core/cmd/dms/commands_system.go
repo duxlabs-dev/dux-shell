@@ -127,18 +127,19 @@ func runSystemUpdateCheck() {
 			"backends": backendResults(backends, allPkgs),
 			"packages": allPkgs,
 			"error":    errOrEmpty(firstErr),
-			"count":    len(allPkgs),
+			"count":    sysupdate.CountUpdates(allPkgs),
 		}, "", "  ")
 		fmt.Println(string(out))
 		return
 	}
 
 	printBackends(backends)
-	fmt.Printf("Updates: %d\n", len(allPkgs))
+	updates := sysupdate.CountUpdates(allPkgs)
+	fmt.Printf("Updates: %d\n", updates)
 	if firstErr != nil {
 		fmt.Printf("Error:   %v\n", firstErr)
 	}
-	if len(allPkgs) == 0 {
+	if updates == 0 {
 		return
 	}
 	fmt.Println()
@@ -158,7 +159,7 @@ func backendResults(backends []sysupdate.Backend, pkgs []sysupdate.Package) []ba
 	for _, b := range backends {
 		var backendPkgs []sysupdate.Package
 		for _, p := range pkgs {
-			if sysupdate.BackendHasTargets(b, []sysupdate.Package{p}, true, true) {
+			if p.Backend == b.ID() || sysupdate.BackendHasTargets(b, []sysupdate.Package{p}, true, true) {
 				backendPkgs = append(backendPkgs, p)
 			}
 		}
@@ -185,8 +186,9 @@ func runSystemUpdateApply() {
 	}
 
 	printBackends(backends)
-	fmt.Printf("Updates: %d\n", len(pkgs))
-	if len(pkgs) == 0 {
+	updates := sysupdate.CountUpdates(pkgs)
+	fmt.Printf("Updates: %d\n", updates)
+	if updates == 0 {
 		fmt.Println("Nothing to upgrade.")
 		return
 	}
@@ -264,7 +266,10 @@ func filterUpdateTargets(pkgs []sysupdate.Package) []sysupdate.Package {
 			continue
 		}
 		if sysupdate.IsPackageIgnored(p.Name, sysUpdateIgnore) {
-			continue
+			if p.Backend != "moss" {
+				continue
+			}
+			fmt.Fprintf(os.Stderr, "Moss cannot hold packages, not ignoring %s\n", p.Name)
 		}
 		out = append(out, p)
 	}
@@ -361,8 +366,12 @@ var (
 )
 
 func printPackage(p sysupdate.Package) {
+	to := defaultIfEmpty(p.ToVersion, "?")
+	if p.Uninstall {
+		to = "removed"
+	}
 	if !stdoutIsTTY() {
-		fmt.Printf("  [%s] %s  %s -> %s\n", p.Repo, p.Name, defaultIfEmpty(p.FromVersion, "?"), defaultIfEmpty(p.ToVersion, "?"))
+		fmt.Printf("  [%s] %s  %s -> %s\n", p.Repo, p.Name, defaultIfEmpty(p.FromVersion, "?"), to)
 		return
 	}
 	fmt.Printf("  %s %s  %s %s %s\n",
@@ -370,7 +379,7 @@ func printPackage(p sysupdate.Package) {
 		styleName.Render(p.Name),
 		styleFrom.Render(defaultIfEmpty(p.FromVersion, "?")),
 		styleArrow.Render("->"),
-		styleTo.Render(defaultIfEmpty(p.ToVersion, "?")),
+		styleTo.Render(to),
 	)
 }
 
