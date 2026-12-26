@@ -116,8 +116,7 @@ Singleton {
             }
         }
 
-        const procId = "dsearch-search-" + (params?.type || "all");
-        Proc.runCommand(procId, args, (stdout, exitCode) => {
+        Proc.runCommand(null, args, (stdout, exitCode) => {
             if (exitCode === 0) {
                 try {
                     const response = JSON.parse(stdout);
@@ -153,6 +152,6 @@ Singleton {
                     });
                 }
             }
-        }, 100, 5000);
+        }, 0, 5000);
     }
 }

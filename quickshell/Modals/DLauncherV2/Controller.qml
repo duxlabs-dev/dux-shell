@@ -1207,7 +1207,8 @@ Item {
         if (fileSearchExt === ext)
             return;
         fileSearchExt = ext;
-        performFileSearch();
+        _searchVersion++;
+        fileSearchDebounce.restart();
     }
 
     function setFileSearchFolder(folder) {
@@ -1874,7 +1875,7 @@ Item {
         var queryTypes = splitBothTypes ? ["file", "dir"] : [effectiveType];
         var pending = queryTypes.length;
         var aggregatedItems = [];
-        const currentVersion = _searchVersion;
+        const currentVersion = ++_searchVersion;
         const currentMode = searchMode;
 
         for (var t = 0; t < queryTypes.length; t++) {
