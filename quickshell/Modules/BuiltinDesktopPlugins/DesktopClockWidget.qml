@@ -26,6 +26,7 @@ DClockWidget {
 
     SystemClock {
         id: systemClock
+        enabled: !TimeDateService.clockResetting
         precision: root.needsSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 
