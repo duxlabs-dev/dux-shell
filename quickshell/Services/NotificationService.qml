@@ -226,10 +226,24 @@ Singleton {
             historyLoaded = true;
             if ((maxAgeMs > 0 && loaded.length !== (historyAdapter.notifications || []).length) || needsRewrite)
                 saveHistory();
+            _sweepOrphanedImages();
         } catch (e) {
             log.warn("load history failed:", e);
             historyLoaded = true;
         }
+    }
+
+    function _sweepOrphanedImages() {
+        // An unparseable history file also reaches onLoaded, with no entries.
+        if (!historyAdapter.notifications?.length)
+            return;
+        const command = ["find", imageCacheDir, "-maxdepth", "1", "-type", "f", "-name", "notif_*.png", "-mmin", "+60"];
+        for (const item of historyList) {
+            const name = item.image.split("/").pop();
+            if (/^notif_\d+_\d+\.png$/.test(name))
+                command.push("!", "-name", name);
+        }
+        Quickshell.execDetached([...command, "-delete"]);
     }
 
     function _deleteCachedImage(imagePath) {
@@ -240,6 +254,12 @@ Singleton {
         if (!filePath.startsWith(imageCacheDir + "/") || !/^notif_\d+_\d+\.png$/.test(fileName))
             return;
         Quickshell.execDetached(["rm", "-f", filePath]);
+    }
+
+    function findHistoryEntry(wrapper) {
+        const sourceId = wrapper.notification.id.toString();
+        const timestamp = wrapper.time.getTime();
+        return historyList.find(item => item.sourceNotificationId === sourceId && item.timestamp === timestamp);
     }
 
     function removeFromHistory(notificationId) {
@@ -393,12 +413,6 @@ Singleton {
             notificationQueue.splice(idx, 1);
         }
         notificationQueue = [...notificationQueue, wrapper];
-    }
-
-    function _initWrapperPersistence(wrapper) {
-        const timeoutMs = wrapper.timer ? wrapper.timer.interval : 5000;
-        const isCritical = wrapper && wrapper.urgency === NotificationUrgency.Critical;
-        wrapper.isPersistent = isCritical || (timeoutMs === 0);
     }
 
     function _shouldSaveToHistory(urgency, forceDisable) {
@@ -833,10 +847,6 @@ Singleton {
                         root.addToHistory(wrapper);
                     }
                 }
-                Qt.callLater(() => {
-                    _initWrapperPersistence(wrapper);
-                });
-
                 if (shouldShowPopup) {
                     _enqueuePopup(wrapper);
                     processQueue();
@@ -936,7 +946,7 @@ Singleton {
 
         property bool popup: false
         property bool removedByLimit: false
-        property bool isPersistent: true
+        property bool releasePending: false
         property bool bypassDnd: false
         property var islandPresentation: null
         property int seq: 0
@@ -1203,9 +1213,7 @@ Singleton {
     function permanentlyDismissNotification(wrapper) {
         if (!wrapper?.notification)
             return;
-        const sourceId = wrapper.notification.id.toString();
-        const timestamp = wrapper.time.getTime();
-        const historyEntry = historyList.find(item => item.sourceNotificationId === sourceId && item.timestamp === timestamp);
+        const historyEntry = findHistoryEntry(wrapper);
         if (historyEntry)
             removeFromHistory(historyEntry.id);
         dismissNotification(wrapper);
@@ -1282,13 +1290,29 @@ Singleton {
     function releaseWrapper(w) {
         visibleNotifications = visibleNotifications.filter(n => n !== w);
         notificationQueue = notificationQueue.filter(n => n !== w);
+    }
 
-        if (w && w.destroy && !w.isPersistent && notifications.indexOf(w) === -1) {
-            Qt.callLater(() => {
-                try {
-                    w.destroy();
-                } catch (e) {}
-            });
+    onVisibleNotificationsChanged: releaseTimer.start()
+    onNotificationQueueChanged: releaseTimer.start()
+
+    // Two passes: one could cut an exit animation, and restart() would starve under a steady stream.
+    Timer {
+        id: releaseTimer
+        interval: Math.max(Timing.hold, Theme.extraLongDuration + Theme.longDuration)
+        onTriggered: root._expireReleasedWrappers()
+    }
+
+    function _expireReleasedWrappers() {
+        allWrappers = allWrappers.filter(w => w?.notification);
+        const inUse = new Set([...notifications, ...visibleNotifications, ...notificationQueue, ..._dismissQueue]);
+        const released = allWrappers.filter(w => !inUse.has(w));
+        for (const w of released) {
+            if (w.releasePending) {
+                w.notification.expire();
+                continue;
+            }
+            w.releasePending = true;
+            releaseTimer.start();
         }
     }
 

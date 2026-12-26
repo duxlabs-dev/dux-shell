@@ -74,6 +74,8 @@ Rectangle {
         const image = data.image || "";
         if (!image.startsWith("image://qsimage/") && !NotificationService.notificationIconFromImage(image).startsWith("/"))
             return;
+        if (!NotificationService.findHistoryEntry(data))
+            return;
         const path = NotificationService.getImageCachePath(data);
         contentImage.grabToImage(result => {
             if (root.notificationData !== data || data.image !== image || !result.saveToFile(path))
