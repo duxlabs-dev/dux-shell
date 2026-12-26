@@ -532,7 +532,9 @@ FocusScope {
         return dock.dockReserveZone;
     }
 
-    property real animationHeadroom: Math.ceil(dock.config.iconSize * (dock.config.magnification ? 0.65 : 0.35))
+    readonly property real restHeadroom: Math.ceil(dock.config.iconSize * 0.35)
+    // Reach of a fully magnified icon past the dock edge, with its hover bounce of a fifth of the icon.
+    property real animationHeadroom: dock.config.magnification ? Math.max(restHeadroom, Math.ceil(dock.config.iconSize * (widgetStrip.maxMagnification * 1.2 - 1) - dock.config.spacing)) : restHeadroom
     readonly property real stripOverflow: animationHeadroom + dock.config.spacing
 
     readonly property real surfaceImplicitWidth: isVertical ? (Theme.px(dockGeometry.surfaceThickness + dock.config.iconSize * 0.3, _dpr) + animationHeadroom) : 0
@@ -573,14 +575,15 @@ FocusScope {
         readonly property bool expanded: dock.reveal
         readonly property bool chrome: dock.usesConnectedFrameChrome
         readonly property bool atEndEdge: dock.config.position === SettingsData.Position.Bottom || dock.config.position === SettingsData.Position.Right
-        readonly property real innerReach: borderThickness + animationHeadroom
+        // Not animationHeadroom: a taller band would take clicks meant for the window behind.
+        readonly property real innerReach: borderThickness + restHeadroom
         readonly property real bodyX: dockBackground.x + dockContainer.x + dockMouseArea.x + dockCore.x + dockSlide.x
         readonly property real bodyY: dockBackground.y + dockContainer.y + dockMouseArea.y + dockCore.y + dockSlide.y
         x: {
             if (chrome) {
                 const baseX = dockCore.x + dockMouseArea.x;
                 if (isVertical && atEndEdge)
-                    return baseX - (expanded ? animationHeadroom + borderThickness + dock.horizontalConnectorExtent : 0);
+                    return baseX - (expanded ? restHeadroom + borderThickness + dock.horizontalConnectorExtent : 0);
                 return baseX - (expanded ? borderThickness + dock.horizontalConnectorExtent : 0);
             }
             if (!isVertical)
@@ -593,7 +596,7 @@ FocusScope {
             if (chrome) {
                 const baseY = dockCore.y + dockMouseArea.y;
                 if (!isVertical && atEndEdge)
-                    return baseY - (expanded ? animationHeadroom + borderThickness + dock.verticalConnectorExtent : 0);
+                    return baseY - (expanded ? restHeadroom + borderThickness + dock.verticalConnectorExtent : 0);
                 return baseY - (expanded ? borderThickness + dock.verticalConnectorExtent : 0);
             }
             if (isVertical)
@@ -606,7 +609,7 @@ FocusScope {
             if (dock.hiddenForFullscreen && !expanded)
                 return 0;
             if (chrome)
-                return dockMouseArea.width + (isVertical && expanded ? animationHeadroom : 0) + (expanded ? borderThickness * 2 + dock.horizontalConnectorExtent * 2 : 0);
+                return dockMouseArea.width + (isVertical && expanded ? restHeadroom : 0) + (expanded ? borderThickness * 2 + dock.horizontalConnectorExtent * 2 : 0);
             if (!isVertical)
                 return dockMouseArea.width + (expanded ? borderThickness * 2 : 0);
             if (!expanded)
@@ -617,7 +620,7 @@ FocusScope {
             if (dock.hiddenForFullscreen && !expanded)
                 return 0;
             if (chrome)
-                return dockMouseArea.height + (!isVertical && expanded ? animationHeadroom : 0) + (expanded ? borderThickness * 2 + dock.verticalConnectorExtent * 2 : 0);
+                return dockMouseArea.height + (!isVertical && expanded ? restHeadroom : 0) + (expanded ? borderThickness * 2 + dock.verticalConnectorExtent * 2 : 0);
             if (isVertical)
                 return dockMouseArea.height + (expanded ? borderThickness * 2 : 0);
             if (!expanded)
