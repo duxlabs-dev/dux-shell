@@ -920,8 +920,8 @@ FocusScope {
             "audio": "AudioTab.qml",
             "locale": "LocaleTab.qml",
             "multiplexers": "MuxTab.qml",
-            "users": "UsersTab.qml",
             "user_create": "CreateUserTab.qml",
+            "user_detail": "UserDetailTab.qml",
             "greeter_auth": "GreeterAuthTab.qml",
             "autostart": "AutoStartTab.qml",
             "battery": "BatteryTab.qml",
@@ -941,7 +941,7 @@ FocusScope {
             "profile_inspect": "ProfileInspectTab.qml"
         })
 
-    readonly property var pagesWithParentModal: ["dankbar_widgets", "window_rules", "notification_rules", "display_config", "users", "date_time", "weather", "lock_screen", "greeter", "dank_dash", "wallpaper_cycling", "wallpaper_folders", "wallpaper_folder", "theme_schedule", "surface_shadows", "keybinds", "dankbar_settings", "dankbar_appearance", "bar_widget", "dock_general", "dock_widgets", "dock_appearance", "dock_advanced", "fcitx5", "global_shortcuts", "launcher", "theme", "theme_icons", "theme_cursor", "theme_fonts", "theme_apps", "media_player", "desktop_widgets", "desktop_widget", "dash_sysmon_card", "autostart", "compositor_layout", "compositor_includes", "motion", "updater", "display_gamma", "about", "profiles", "profile_edit", "profile_inspect", "network_connections", "network_connection", "network_ethernet", "network_wifi", "network_hotspot", "network_wifi_connect", "network_vpn", "network_cellular", "network_tailscale", "network_tailscale_add", "screenshot", "osd", "network_firewall"]
+    readonly property var pagesWithParentModal: ["dankbar_widgets", "window_rules", "notification_rules", "display_config", "date_time", "weather", "lock_screen", "greeter", "dank_dash", "wallpaper_cycling", "wallpaper_folders", "wallpaper_folder", "theme_schedule", "surface_shadows", "keybinds", "dankbar_settings", "dankbar_appearance", "bar_widget", "dock_general", "dock_widgets", "dock_appearance", "dock_advanced", "fcitx5", "global_shortcuts", "launcher", "theme", "theme_icons", "theme_cursor", "theme_fonts", "theme_apps", "media_player", "desktop_widgets", "desktop_widget", "dash_sysmon_card", "autostart", "compositor_layout", "compositor_includes", "motion", "updater", "display_gamma", "about", "profiles", "profile_edit", "profile_inspect", "network_connections", "network_connection", "network_ethernet", "network_wifi", "network_hotspot", "network_wifi_connect", "network_vpn", "network_cellular", "network_tailscale", "network_tailscale_add", "screenshot", "osd", "network_firewall", "user_detail", "user_create"]
 
     // The page scroller stops at the Loader edges; wheel over the header and gutters lands here instead
     WheelHandler {

@@ -2,6 +2,7 @@ package freedesktop
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"image"
 	_ "image/jpeg"
@@ -150,20 +151,29 @@ func (m *Manager) SetLocation(location string) error {
 	return nil
 }
 
-func (m *Manager) GetUserIconFile(username string) (string, error) {
+// accountsUser looks a user up by name; flags go to FindUserByName.
+func (m *Manager) accountsUser(username string, flags dbus.Flags) (dbus.BusObject, error) {
 	if m.systemConn == nil {
-		return "", fmt.Errorf("accounts service not available")
+		return nil, fmt.Errorf("accounts service not available")
 	}
 
 	accountsManager := m.systemConn.Object(dbusAccountsDest, dbus.ObjectPath(dbusAccountsPath))
 
 	var userPath dbus.ObjectPath
-	err := accountsManager.Call(dbusAccountsInterface+".FindUserByName", 0, username).Store(&userPath)
+	err := accountsManager.Call(dbusAccountsInterface+".FindUserByName", flags, username).Store(&userPath)
 	if err != nil {
-		return "", fmt.Errorf("user not found: %w", err)
+		return nil, fmt.Errorf("user not found: %w", err)
 	}
 
-	userObj := m.systemConn.Object(dbusAccountsDest, userPath)
+	return m.systemConn.Object(dbusAccountsDest, userPath), nil
+}
+
+func (m *Manager) GetUserIconFile(username string) (string, error) {
+	userObj, err := m.accountsUser(username, 0)
+	if err != nil {
+		return "", err
+	}
+
 	variant, err := userObj.GetProperty(dbusAccountsUserInterface + ".IconFile")
 	if err != nil {
 		return "", err
@@ -175,4 +185,39 @@ func (m *Manager) GetUserIconFile(username string) (string, error) {
 	}
 
 	return iconFile, nil
+}
+
+// GetUser reads another account's avatar and lock state. An icon file that is
+// only the icons directory means no avatar and is returned as "".
+func (m *Manager) GetUser(username string) (UserInfo, error) {
+	userObj, err := m.accountsUser(username, dbus.FlagNoAutoStart)
+	if err != nil {
+		var dbusErr dbus.Error
+		if errors.As(err, &dbusErr) && (dbusErr.Name == "org.freedesktop.DBus.Error.ServiceUnknown" || dbusErr.Name == "org.freedesktop.DBus.Error.NameHasNoOwner") {
+			return UserInfo{}, fmt.Errorf("accounts service not available")
+		}
+		return UserInfo{}, err
+	}
+
+	var props map[string]dbus.Variant
+	err = userObj.Call("org.freedesktop.DBus.Properties.GetAll", dbus.FlagNoAutoStart, dbusAccountsUserInterface).Store(&props)
+	if err != nil {
+		return UserInfo{}, fmt.Errorf("failed to read user: %w", err)
+	}
+
+	var info UserInfo
+	if v, ok := props["IconFile"]; ok {
+		if err := v.Store(&info.IconFile); err != nil {
+			return UserInfo{}, fmt.Errorf("failed to read user: %w", err)
+		}
+	}
+	if v, ok := props["Locked"]; ok {
+		if err := v.Store(&info.Locked); err != nil {
+			return UserInfo{}, fmt.Errorf("failed to read user: %w", err)
+		}
+	}
+	if info.IconFile == accountsIconsDir {
+		info.IconFile = ""
+	}
+	return info, nil
 }

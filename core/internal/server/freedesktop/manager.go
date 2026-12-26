@@ -21,9 +21,11 @@ func NewManager() (*Manager, error) {
 	if systemErr != nil && sessionErr != nil {
 		return nil, fmt.Errorf("failed to connect to system or session bus: %w", errors.Join(systemErr, sessionErr))
 	}
+	var systemObjects busObjectSource
 	if systemErr != nil {
 		log.Warnf("Accounts service unavailable: %v", systemErr)
-		systemConn = nil
+	} else {
+		systemObjects = systemConn
 	}
 	if sessionErr != nil {
 		sessionConn = nil
@@ -37,7 +39,7 @@ func NewManager() (*Manager, error) {
 		},
 		stateMutex:  sync.RWMutex{},
 		motionSeen:  map[string]motionSourceState{},
-		systemConn:  systemConn,
+		systemConn:  systemObjects,
 		sessionConn: sessionConn,
 		currentUID:  uint64(os.Getuid()),
 	}

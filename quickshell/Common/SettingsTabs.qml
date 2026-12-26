@@ -647,24 +647,30 @@ Singleton {
         },
         {
             "id": "user_accounts",
+            "aliases": ["users"],
             "text": I18n.tr("Users & accounts", "settings sidebar category"),
             "icon": "account_circle",
             "hubHeader": "UserAccountsTab",
             "tabIndex": 60,
+            "hint": [I18n.tr("Accounts", "settings page name for user accounts"), I18n.tr("Add user", "button and settings page title, creates a new user account")].join(", "),
             "children": [
-                {
-                    "id": "users",
-                    "text": I18n.tr("Accounts", "settings page name for user accounts"),
-                    "icon": "manage_accounts",
-                    "tabIndex": 35,
-                    "hint": I18n.tr("Users", "hint under the accounts settings sidebar entry")
-                },
                 {
                     "id": "user_create",
                     "hidden": true,
+                    "backPage": "user_accounts",
                     "text": I18n.tr("Add user", "button and settings page title, creates a new user account"),
                     "icon": "person_add",
                     "tabIndex": 61
+                },
+                {
+                    "id": "user_detail",
+                    "hidden": true,
+                    "backPage": "user_accounts",
+                    "searchable": false,
+                    "titleFrom": "selectedUserTitle",
+                    "text": I18n.tr("Accounts", "settings page name for user accounts"),
+                    "icon": "manage_accounts",
+                    "tabIndex": 99
                 }
             ]
         },
@@ -1072,7 +1078,8 @@ Singleton {
     }
 
     function hubHint(entry) {
-        return entry.hint || visibleLeaves(entry.id).filter(child => entry.hubHeader || !child.hidden).map(child => child.text).join(", ");
+        // A titleFrom page's text is only a fallback title, never a name of its own.
+        return entry.hint || visibleLeaves(entry.id).filter(child => (entry.hubHeader || !child.hidden) && !child.titleFrom).map(child => child.text).join(", ");
     }
 
     function hubMainRows(hubId) {

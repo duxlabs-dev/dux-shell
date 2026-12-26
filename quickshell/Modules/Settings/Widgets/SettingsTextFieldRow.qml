@@ -70,11 +70,11 @@ SettingsRow {
                     anchors.rightMargin: Theme.spacingXS
                     y: field.containerTop + (field.containerHeight - height) / 2
                     buttonSize: field.accessorySize
-                    iconName: "restart_alt"
+                    iconName: root.resetIconName
                     iconSize: Theme.iconSize
                     iconColor: Theme.surfaceVariantText
-                    tooltipText: I18n.tr("Reset to default")
-                    Accessible.name: I18n.tr("Reset to default")
+                    tooltipText: root.resetText
+                    Accessible.name: root.resetText
                     visible: root.modified
                     enabled: root.enabled
                     onClicked: root.resetRequested()
