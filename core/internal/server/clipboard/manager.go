@@ -461,6 +461,13 @@ func (m *Manager) bindDataDevice() bool {
 		go m.readAndStore(r, preferredMime, altR, altMime)
 	})
 
+	dataDevice.SetPrimarySelectionHandler(func(e ext_data_control.ExtDataControlDeviceV1PrimarySelectionEvent) {
+		if e.Id == nil {
+			return
+		}
+		m.releaseOffer(e.Id)
+	})
+
 	m.initialized = false
 	m.dataDevice = dataDevice
 	m.deviceBound.Store(true)
