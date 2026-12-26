@@ -57,18 +57,29 @@ QtObject {
         }
         return 0;
     }
-    readonly property string brightnessDeviceId: BrightnessService.screenLeadDevice(controller.screen)
+    property var _osdBrightnessTargets: []
+    readonly property var brightnessTargets: _osdBrightnessTargets.length > 0 ? _osdBrightnessTargets : BrightnessService.screenTargets(controller.screen)
+    readonly property string brightnessDeviceId: brightnessTargets[0] ?? ""
     readonly property var brightnessDevice: BrightnessService.getCurrentDeviceInfoByName(brightnessDeviceId)
     readonly property real maximum: {
         switch (kind) {
         case "volume":
             return AudioService.sinkMaxVolume;
         case "brightness":
+            brightnessExponential;
             return BrightnessService.brightnessMaximum(brightnessDevice);
         }
         return 100;
     }
     readonly property int minimum: brightnessActivity ? BrightnessService.brightnessMinimum(brightnessDevice) : 0
+    readonly property bool brightnessExponential: Boolean(brightnessDeviceId && SessionData.getBrightnessExponential(brightnessDeviceId))
+    readonly property int trackStep: brightnessActivity ? BrightnessService.sliderStep(brightnessDevice) : 1
+    readonly property int trackMaximum: {
+        brightnessExponential;
+        return brightnessActivity ? BrightnessService.sliderMaximum(brightnessDevice) : Math.round(maximum);
+    }
+    readonly property int trackValue: brightnessActivity ? BrightnessService.toSliderValue(value, brightnessDevice) : Math.round(value)
+    readonly property bool trackShowStops: brightnessActivity && BrightnessService.sliderShowStops(brightnessDevice)
     readonly property real ratio: maximum > 0 ? Math.max(0, Math.min(1, value / maximum)) : 0
     readonly property string title: {
         switch (kind) {
@@ -107,7 +118,10 @@ QtObject {
         }
         return "";
     }
-    readonly property string unit: brightnessActivity ? BrightnessService.brightnessUnit(brightnessDevice) : "%"
+    readonly property string unit: {
+        brightnessExponential;
+        return brightnessActivity ? BrightnessService.brightnessUnit(brightnessDevice) : "%";
+    }
     readonly property string displayValue: {
         switch (kind) {
         case "capslock":
@@ -271,15 +285,17 @@ QtObject {
         }
     }
 
-    function show(activityKind) {
+    function show(activityKind, targets = []) {
         if (!enabled || SessionData.suppressOSD)
             return false;
-        return open(activityKind);
+        return open(activityKind, targets);
     }
 
-    function open(activityKind) {
+    function open(activityKind, targets = []) {
         if (!controller.requestSystemActivity(activityKind))
             return false;
+        if (activityKind === "brightness")
+            _osdBrightnessTargets = targets;
         kind = activityKind;
         return true;
     }
@@ -299,7 +315,7 @@ QtObject {
                 mediaPlayer.volume = clampedRatio;
             return;
         case "brightness":
-            BrightnessService.setGroupBrightness(Math.round(clampedRatio * maximum), BrightnessService.screenTargets(controller.screen), true);
+            BrightnessService.setGroupBrightness(Math.round(clampedRatio * maximum), brightnessTargets, true);
             return;
         }
     }
@@ -446,8 +462,11 @@ QtObject {
         enabled: root.enabled
 
         function onBrightnessChanged(showOsd, deviceIds) {
-            if (showOsd && SettingsData.osdBrightnessEnabled && BrightnessService.screenShowsOsd(root.controller.screen, deviceIds))
-                root.show("brightness");
+            if (!showOsd || !SettingsData.osdBrightnessEnabled || !BrightnessService.screenShowsOsd(root.controller.screen, deviceIds))
+                return;
+            const ids = deviceIds || [];
+            const ledTargets = ids.length > 0 && ids.every(id => BrightnessService.getCurrentDeviceInfoByName(id)?.class === "leds") ? ids : [];
+            root.show("brightness", ledTargets);
         }
     }
 

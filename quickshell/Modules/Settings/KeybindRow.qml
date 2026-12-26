@@ -30,7 +30,7 @@ SettingsRow {
     signal editRequested(int keyIndex)
     signal removeRequested(string key)
 
-    title: bindData.desc || bindData.action || I18n.tr("No action")
+    title: bindData.desc || KeybindsService.getActionLabel(bindData.action) || bindData.action || I18n.tr("No action")
     singleLineTitle: true
     subtitle: [bindData.category || "", releaseText, statusText].filter(part => part !== "").join(" · ")
     subtitleColor: hasConfigConflict ? Theme.primary : Theme.surfaceVariantText

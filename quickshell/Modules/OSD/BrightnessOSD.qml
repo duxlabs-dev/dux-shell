@@ -8,6 +8,7 @@ LevelOSD {
     osdKind: "brightness"
 
     readonly property var device: BrightnessService.getCurrentDeviceInfo()
+    readonly property bool exponential: Boolean(device && SessionData.getBrightnessExponential(device.id))
     property int displayLevel: BrightnessService.brightnessLevel
 
     iconName: BrightnessService.brightnessIconName(device, displayLevel)
@@ -26,15 +27,29 @@ LevelOSD {
     iconColor: Theme.onPrimary
     value: displayLevel
     minimum: BrightnessService.brightnessMinimum(device)
-    maximum: BrightnessService.brightnessMaximum(device)
-    unit: BrightnessService.brightnessUnit(device)
+    maximum: {
+        exponential;
+        return BrightnessService.brightnessMaximum(device);
+    }
+    trackValue: BrightnessService.toSliderValue(displayLevel, device)
+    trackMaximum: {
+        exponential;
+        return BrightnessService.sliderMaximum(device);
+    }
+    step: BrightnessService.sliderStep(device)
+    showStops: BrightnessService.sliderShowStops(device)
+    unit: {
+        exponential;
+        return BrightnessService.brightnessUnit(device);
+    }
     available: BrightnessService.brightnessAvailable
 
     sheetSource: Qt.resolvedUrl("BrightnessOsdSheet.qml")
 
     onLevelRequested: level => {
-        displayLevel = level;
-        BrightnessService.setGroupBrightness(level, BrightnessService.lastIpcTargets(), true);
+        const pct = BrightnessService.fromSliderValue(level, device);
+        displayLevel = pct;
+        BrightnessService.setGroupBrightness(pct, BrightnessService.lastIpcTargets(), true);
     }
 
     Connections {

@@ -303,7 +303,7 @@ Item {
         if (!root.brightnessDevice)
             return;
         SessionData.suppressOSDTemporarily();
-        const next = Math.max(BrightnessService.brightnessMinimum(root.brightnessDevice), Math.min(root.brightnessMaximum, root.brightnessLevel + direction * 5));
+        const next = BrightnessService.stepDeviceBrightness(root.brightnessLevel, 5, direction, root.brightnessDevice);
         BrightnessService.setGroupBrightness(next, BrightnessService.screenTargets(root.controller.screen), true);
     }
 

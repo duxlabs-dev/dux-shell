@@ -42,6 +42,34 @@ func TestSysfsBackend_PercentConversions(t *testing.T) {
 			wantValue: 127,
 			tolerance: 2,
 		},
+		{
+			name:      "discrete led max=2 50% is level 1",
+			device:    &sysfsDevice{maxBrightness: 2, minValue: 0, class: ClassLED},
+			percent:   50,
+			wantValue: 1,
+			tolerance: 0,
+		},
+		{
+			name:      "discrete led max=3 33% is level 1",
+			device:    &sysfsDevice{maxBrightness: 3, minValue: 0, class: ClassLED},
+			percent:   33,
+			wantValue: 1,
+			tolerance: 0,
+		},
+		{
+			name:      "discrete led max=4 25% is level 1",
+			device:    &sysfsDevice{maxBrightness: 4, minValue: 0, class: ClassLED},
+			percent:   25,
+			wantValue: 1,
+			tolerance: 0,
+		},
+		{
+			name:      "discrete led max=4 75% is level 3",
+			device:    &sysfsDevice{maxBrightness: 4, minValue: 0, class: ClassLED},
+			percent:   75,
+			wantValue: 3,
+			tolerance: 0,
+		},
 	}
 
 	b := &SysfsBackend{}
@@ -90,6 +118,24 @@ func TestSysfsBackend_ValueToPercent(t *testing.T) {
 			value:       0,
 			wantPercent: 0,
 		},
+		{
+			name:        "discrete led max=2 level 1",
+			device:      &sysfsDevice{maxBrightness: 2, minValue: 0, class: ClassLED},
+			value:       1,
+			wantPercent: 50,
+		},
+		{
+			name:        "discrete led max=3 level 1",
+			device:      &sysfsDevice{maxBrightness: 3, minValue: 0, class: ClassLED},
+			value:       1,
+			wantPercent: 33,
+		},
+		{
+			name:        "discrete led max=4 level 1",
+			device:      &sysfsDevice{maxBrightness: 4, minValue: 0, class: ClassLED},
+			value:       1,
+			wantPercent: 25,
+		},
 	}
 
 	b := &SysfsBackend{}
@@ -101,6 +147,17 @@ func TestSysfsBackend_ValueToPercent(t *testing.T) {
 				t.Errorf("valueToPercent() = %v, want %v", got, tt.wantPercent)
 			}
 		})
+	}
+}
+
+func TestSysfsBackend_ExponentialLEDNonZeroFloor(t *testing.T) {
+	b := &SysfsBackend{}
+	dev := &sysfsDevice{maxBrightness: 255, minValue: 0, class: ClassLED}
+	if got := b.PercentToValueWithExponent(1, dev, true, 2.0); got != 1 {
+		t.Errorf("PercentToValueWithExponent(1%%) = %d, want 1", got)
+	}
+	if got := b.PercentToValueWithExponent(0, dev, true, 2.0); got != 0 {
+		t.Errorf("PercentToValueWithExponent(0%%) = %d, want 0", got)
 	}
 }
 

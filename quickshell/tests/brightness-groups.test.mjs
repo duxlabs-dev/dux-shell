@@ -81,6 +81,18 @@ function service(globals) {
         "screenAutoTargets",
         "screenBrightnessTargets",
         "sliderDefaultTargets",
+        "isKeyboardBacklight",
+        "keyboardBacklightDevices",
+        "resolveIpcTargets",
+        "isDiscreteLedDevice",
+        "supportsExponential",
+        "quantizeDeviceBrightness",
+        "sliderStep",
+        "sliderMaximum",
+        "sliderShowStops",
+        "toSliderValue",
+        "fromSliderValue",
+        "stepDeviceBrightness",
         "getPreferredDevices",
         "adjustScreenBrightness",
         "screenTargets",
@@ -550,4 +562,176 @@ test("osdBrightnessExternalEnabled=false suppresses OSD for external backlight u
     });
     assert.deepEqual(events.at(-1), { showOsd: true, deviceIds: ["backlight:intel_backlight"] });
     assert.equal(context.pendingOsdDevices["backlight:intel_backlight"], undefined);
+});
+
+test("resolveIpcTargets maps kbd to matching LED backlights only", () => {
+    const context = service({
+        devices: [
+            { id: "backlight:intel_backlight", class: "backlight" },
+            { id: "leds:input21::misc", class: "leds" }
+        ]
+    });
+
+    assert.deepEqual(plain(context.resolveIpcTargets("kbd")), []);
+    assert.deepEqual(plain(context.resolveIpcTargets("backlight:intel_backlight")), ["backlight:intel_backlight"]);
+
+    context.devices = [
+        { id: "backlight:intel_backlight", class: "backlight" },
+        { id: "leds:input21::misc", class: "leds" },
+        { id: "leds:ASUS::KBD_BACKLIGHT", class: "leds" },
+        { id: "leds:smc::kbd_backlight", class: "leds" }
+    ];
+    assert.deepEqual(plain(context.resolveIpcTargets("kbd")), ["leds:ASUS::KBD_BACKLIGHT", "leds:smc::kbd_backlight"]);
+});
+
+test("stepDeviceBrightness steps discrete LEDs one level per press in both directions", () => {
+    const context = service({
+        SessionData: { getBrightnessExponential: () => false }
+    });
+
+    const cases = [
+        { info: { id: "leds:kbd", class: "leds", max: 1 }, step: 5, up: [0, 100], down: [100, 0] },
+        { info: { id: "leds:kbd", class: "leds", max: 2 }, step: 5, up: [0, 50, 100], down: [100, 50, 0] },
+        { info: { id: "leds:kbd", class: "leds", max: 3 }, step: 10, up: [0, 33, 67, 100], down: [100, 67, 33, 0] }
+    ];
+
+    for (const c of cases) {
+        let cur = c.up[0];
+        for (const want of c.up.slice(1)) {
+            cur = context.stepDeviceBrightness(cur, c.step, 1, c.info);
+            assert.equal(cur, want, `max=${c.info.max} up`);
+        }
+        cur = c.down[0];
+        for (const want of c.down.slice(1)) {
+            cur = context.stepDeviceBrightness(cur, c.step, -1, c.info);
+            assert.equal(cur, want, `max=${c.info.max} down`);
+        }
+    }
+    assert.equal(context.stepDeviceBrightness(50, NaN, 1, { id: "leds:kbd", class: "leds", max: 2 }), 50);
+    assert.equal(context.stepDeviceBrightness(50, 0, 1, { id: "leds:kbd", class: "leds", max: 2 }), 50);
+    assert.equal(context.stepDeviceBrightness(50, 10, 0, { id: "leds:kbd", class: "leds", max: 2 }), 50);
+});
+
+test("sliderDefaultTargets ignores keyboard backlight as last currentDevice", () => {
+    const context = service({
+        Quickshell: { screens: [{ name: "DP-3" }] },
+        devices: [
+            { id: "ddc:i2c-1", class: "ddc" },
+            { id: "ddc:i2c-2", class: "ddc" },
+            { id: "leds:tpacpi::kbd_backlight", class: "leds" }
+        ],
+        CacheData: { brightnessDevicePins: {} },
+        currentDevice: "leds:tpacpi::kbd_backlight"
+    });
+
+    assert.deepEqual(plain(context.sliderDefaultTargets("DP-3", "")), ["ddc:i2c-1"]);
+});
+
+test("discrete LED slider and quantization helpers map exact hardware stops", () => {
+    let exp = false;
+    const context = service({
+        SessionData: { getBrightnessExponential: () => exp }
+    });
+
+    const led2 = { id: "leds:dell::kbd_backlight", class: "leds", max: 2 };
+    assert.equal(context.sliderStep(led2), 100);
+    assert.equal(context.sliderMaximum(led2), 200);
+    assert.equal(context.sliderShowStops(led2), true);
+    assert.equal(context.quantizeDeviceBrightness(0, led2), 0);
+    assert.equal(context.quantizeDeviceBrightness(24, led2), 0);
+    assert.equal(context.quantizeDeviceBrightness(25, led2), 50);
+    assert.equal(context.quantizeDeviceBrightness(74, led2), 50);
+    assert.equal(context.quantizeDeviceBrightness(75, led2), 100);
+    assert.equal(context.quantizeDeviceBrightness(100, led2), 100);
+    assert.deepEqual([0, 50, 100].map(p => context.toSliderValue(p, led2)), [0, 100, 200]);
+    assert.deepEqual([0, 100, 200].map(v => context.fromSliderValue(v, led2)), [0, 50, 100]);
+
+    const led1 = { id: "leds:kbd", class: "leds", max: 1 };
+    assert.equal(context.sliderStep(led1), 100);
+    assert.equal(context.sliderMaximum(led1), 100);
+    assert.equal(context.sliderShowStops(led1), true);
+    assert.deepEqual([0, 100].map(p => context.toSliderValue(p, led1)), [0, 100]);
+    assert.deepEqual([0, 100].map(v => context.fromSliderValue(v, led1)), [0, 100]);
+
+    const led3 = { id: "leds:asus::kbd_backlight", class: "leds", max: 3 };
+    assert.equal(context.sliderStep(led3), 100);
+    assert.equal(context.sliderMaximum(led3), 300);
+    assert.equal(context.sliderShowStops(led3), true);
+    assert.deepEqual([0, 33, 67, 100].map(p => context.toSliderValue(p, led3)), [0, 100, 200, 300]);
+    assert.deepEqual([0, 100, 200, 300].map(v => context.fromSliderValue(v, led3)), [0, 33, 67, 100]);
+
+    const led15 = { id: "leds:kbd15", class: "leds", max: 15 };
+    assert.equal(context.sliderStep(led15), 10);
+    assert.equal(context.sliderMaximum(led15), 150);
+    assert.equal(context.sliderShowStops(led15), false);
+    assert.equal(context.toSliderValue(20, led15), 30);
+    assert.equal(context.fromSliderValue(30, led15), 20);
+
+    const led255 = { id: "leds:kbd255", class: "leds", max: 255 };
+    const backlight = { id: "backlight:intel_backlight", class: "backlight", max: 120000 };
+    assert.equal(context.quantizeDeviceBrightness(0, backlight), 1);
+
+    exp = true;
+    assert.equal(context.supportsExponential(led2), false);
+    assert.equal(context.supportsExponential(led255), true);
+    assert.equal(context.supportsExponential({ id: "software:eDP-1", class: "software" }), false);
+    assert.equal(context.sliderStep(led2), 100);
+    assert.equal(context.sliderMaximum(led2), 200);
+    assert.equal(context.sliderShowStops(led2), true);
+    assert.equal(context.brightnessMinimum(led2), 0);
+    assert.equal(context.quantizeDeviceBrightness(25, led2), 50);
+    assert.equal(context.brightnessMinimum(led255), 0);
+});
+
+test("unpinned screenTargets and screenLeadDevice ignore keyboard backlight lastIpcDevice", () => {
+    const context = service({
+        Quickshell: { screens: [{ name: "eDP-1" }] },
+        devices: [
+            { id: "backlight:intel_backlight", class: "backlight" },
+            { id: "ddc:i2c-1", class: "ddc" },
+            { id: "leds:dell::kbd_backlight", class: "leds", max: 2 }
+        ],
+        CacheData: { brightnessDevicePins: {} },
+        lastIpcDevice: "leds:dell::kbd_backlight"
+    });
+
+    assert.deepEqual(plain(context.screenTargets({ name: "eDP-1" })), ["backlight:intel_backlight"]);
+    assert.equal(context.screenLeadDevice({ name: "eDP-1" }), "backlight:intel_backlight");
+
+    context.lastIpcDevice = "ddc:i2c-1";
+    assert.deepEqual(plain(context.screenTargets({ name: "eDP-1" })), ["ddc:i2c-1"]);
+    assert.equal(context.screenLeadDevice({ name: "eDP-1" }), "ddc:i2c-1");
+});
+
+test("adjustScreenBrightness steps pinned discrete LEDs by hardware level instead of raw percent", () => {
+    const calls = [];
+    const context = service({
+        Quickshell: { screens: [{ name: "eDP-1" }] },
+        SessionData: {
+            getBrightnessExponential: () => false,
+            setLastBrightnessDevice() {}
+        },
+        devices: [
+            { id: "leds:dell::kbd_backlight", class: "leds", max: 2 },
+            { id: "leds:asus::kbd_backlight", class: "leds", max: 3 }
+        ],
+        deviceBrightness: { "leds:dell::kbd_backlight": 0, "leds:asus::kbd_backlight": 0 },
+        CacheData: { brightnessDevicePins: { "eDP-1": ["leds:dell::kbd_backlight"] } },
+        setBrightness(value, id, suppressOsd) {
+            calls.push([value, id, suppressOsd]);
+            context.deviceBrightness[id] = value;
+        }
+    });
+
+    assert.equal(context.adjustScreenBrightness({ name: "eDP-1" }, 5, 1), true);
+    assert.equal(context.adjustScreenBrightness({ name: "eDP-1" }, 5, 1), true);
+    assert.equal(context.adjustScreenBrightness({ name: "eDP-1" }, 5, -1), true);
+    assert.deepEqual(calls.map(c => c[0]), [50, 100, 50]);
+
+    calls.length = 0;
+    context.CacheData.brightnessDevicePins = { "eDP-1": ["leds:asus::kbd_backlight"] };
+    assert.equal(context.adjustScreenBrightness({ name: "eDP-1" }, 5, 1), true);
+    assert.equal(context.adjustScreenBrightness({ name: "eDP-1" }, 5, 1), true);
+    assert.equal(context.adjustScreenBrightness({ name: "eDP-1" }, 5, 1), true);
+    assert.deepEqual(calls.map(c => c[0]), [33, 67, 100]);
 });

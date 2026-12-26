@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Common
+import qs.Services
 import qs.DCommon.Widgets
 
 Item {
@@ -33,7 +34,11 @@ Item {
                 }
 
                 StyledText {
-                    text: root.systemModel.mutable ? I18n.tr("Click the icon to mute", "island volume face: hint under the title") : I18n.tr("Display brightness control", "island brightness face: hint under the title")
+                    text: root.systemModel.mutable
+                        ? I18n.tr("Click the icon to mute", "island volume face: hint under the title")
+                        : (BrightnessService.isKeyboardBacklight(root.systemModel.brightnessDevice)
+                            ? BrightnessService.deviceTitle(root.systemModel.brightnessDevice)
+                            : I18n.tr("Display brightness control", "island brightness face: hint under the title"))
                     color: Theme.surfaceTextSecondary
                     font.pixelSize: Theme.fontSizeSmall
                 }
@@ -61,7 +66,9 @@ Item {
             Accessible.name: root.systemModel.title
             onInsetIconClicked: root.systemModel.toggleMute()
             minimum: root.systemModel.minimum
-            maximum: Math.max(root.systemModel.minimum + 1, Math.round(root.systemModel.maximum))
+            maximum: Math.max(root.systemModel.minimum + 1, root.systemModel.trackMaximum)
+            step: root.systemModel.trackStep
+            showStops: root.systemModel.trackShowStops
             visible: root.systemModel.levelActivity
             enabled: root.systemModel.available
             showValue: false
@@ -70,7 +77,7 @@ Item {
             onSliderValueChanged: newValue => root.systemModel.setRatio(newValue / maximum)
 
             Binding on value {
-                value: Math.round(root.systemModel.value)
+                value: root.systemModel.trackValue
                 restoreMode: Binding.RestoreNone
                 when: !levelSlider.isDragging
             }

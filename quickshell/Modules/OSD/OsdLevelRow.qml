@@ -23,6 +23,10 @@ Item {
     property int value: 0
     property int minimum: 0
     property int maximum: 100
+    property int trackValue: -1
+    property int trackMaximum: -1
+    property int step: 1
+    property bool showStops: false
     property string unit: "%"
     property string displayText: ""
     property bool sliderEnabled: true
@@ -95,7 +99,9 @@ Item {
             insetIconPosition: root.vertical ? "end" : "start"
             insetIconRotation: root.vertical ? 90 : 0
             minimum: root.minimum
-            maximum: Math.max(root.minimum + 1, root.maximum)
+            maximum: Math.max(root.minimum + 1, root.trackMaximum > 0 ? root.trackMaximum : root.maximum)
+            step: root.step
+            showStops: root.showStops
             enabled: root.sliderEnabled
             showValue: false
             unit: root.unit
@@ -104,7 +110,7 @@ Item {
             onSliderValueChanged: newValue => root.sliderValueChanged(newValue)
 
             Binding on value {
-                value: root.value
+                value: root.trackValue >= 0 ? root.trackValue : root.value
                 restoreMode: Binding.RestoreNone
                 when: !levelSlider.isDragging
             }

@@ -19,6 +19,10 @@ DOSD {
     property int value: 0
     property int minimum: 0
     property int maximum: 100
+    property int trackValue: -1
+    property int trackMaximum: -1
+    property int step: 1
+    property bool showStops: false
     property string unit: "%"
     property string displayText: ""
     property bool available: true
@@ -98,6 +102,10 @@ DOSD {
         value: root.value
         minimum: root.minimum
         maximum: root.maximum
+        trackValue: root.trackValue
+        trackMaximum: root.trackMaximum
+        step: root.step
+        showStops: root.showStops
         unit: root.unit
         displayText: root.displayText
         sliderEnabled: root.available

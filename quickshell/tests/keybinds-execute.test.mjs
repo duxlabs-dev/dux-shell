@@ -94,3 +94,29 @@ test("dms actions gated on a list of compositors show on each of them only", () 
     const offered = (isNiri, isHyprland) => Actions.getDmsActions(isNiri, isHyprland).some(action => action.id === 'spawn dms ipc call scratchpad toggle ""');
     assert.deepEqual([offered(true, false), offered(false, true), offered(false, false)], [true, true, false]);
 });
+
+test("brightness actions round-trip device targets and format labels", () => {
+    const Actions = loadScript(new URL("../Common/KeybindActions.js", import.meta.url));
+    const cases = [
+        ['spawn dms ipc call brightness increment 5 ""', "", "5", "Brightness Up (5%)"],
+        ["spawn dms ipc call brightness increment 10 kbd", "kbd", "10", "Keyboard Brightness Up (10%)"],
+        ["spawn dms ipc call brightness increment 25 leds:smc::kbd_backlight", "leds:smc::kbd_backlight", "25", "Keyboard Brightness Up (25%)"],
+        ["spawn dms ipc call brightness increment 5 ddc:i2c-4", "ddc:i2c-4", "5", "Brightness Up (5%) · i2c-4"]
+    ];
+    for (const [action, device, amount, label] of cases) {
+        const parsed = Actions.parseDmsActionArgs(action);
+        assert.equal(parsed.args.device ?? "", device, action);
+        assert.equal(parsed.args.amount, amount, action);
+        assert.equal(Actions.buildDmsAction(parsed.base, parsed.args), action, action);
+        assert.equal(Actions.getActionLabel(action, "niri"), label, action);
+    }
+    assert.equal(Actions.buildDmsAction("brightness increment", { amount: "5", device: "my dev" }), 'spawn dms ipc call brightness increment 5 "my dev"');
+    for (const label of ["Keyboard Brightness Up (10%)", "Keyboard Brightness Down (10%)"]) {
+        const entry = Actions.getDmsActions(true, false).find(a => a.label === label);
+        assert.ok(entry, label);
+        assert.equal(Actions.getActionLabel(entry.id, "niri"), label);
+    }
+    assert.equal(Actions.getActionLabel('spawn dms ipc call brightness toggleExponential ""', "niri"), "Brightness: Toggle Exponential");
+    assert.equal(Actions.getActionLabel("spawn dms ipc call brightness toggleExponential kbd", "niri"), "Keyboard Brightness: Toggle Exponential");
+    assert.equal(Actions.getActionLabel("spawn dms ipc call brightness toggleExponential ddc:i2c-4", "niri"), "Brightness: Toggle Exponential · i2c-4");
+});

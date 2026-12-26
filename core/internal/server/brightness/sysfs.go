@@ -223,26 +223,38 @@ func (b *SysfsBackend) PercentToValue(percent int, dev *sysfsDevice, exponential
 }
 
 func (b *SysfsBackend) PercentToValueWithExponent(percent int, dev *sysfsDevice, exponential bool, exponent float64) int {
-	if percent == 0 {
+	if percent <= 0 {
 		return dev.minValue
 	}
 
 	usableRange := dev.maxBrightness - dev.minValue
-	var value int
+	if usableRange <= 0 {
+		return dev.maxBrightness
+	}
 
-	if exponential {
+	var value int
+	if dev.minValue == 0 {
+		if exponential {
+			value = int(math.Round(math.Pow(float64(percent)/100.0, exponent) * float64(usableRange)))
+			if value == 0 && dev.maxBrightness > 0 {
+				value = 1
+			}
+		} else {
+			value = int(math.Round(float64(percent) * float64(usableRange) / 100.0))
+		}
+	} else if exponential {
 		normalizedPercent := float64(percent-1) / 99.0
 		hardwarePercent := math.Pow(normalizedPercent, exponent)
 		value = dev.minValue + int(math.Round(hardwarePercent*float64(usableRange)))
 	} else {
-		value = dev.minValue + ((percent - 1) * usableRange / 99)
+		value = dev.minValue + int(math.Round(float64(percent-1)*float64(usableRange)/99.0))
 	}
 
 	if value < dev.minValue {
-		value = dev.minValue
+		return dev.minValue
 	}
 	if value > dev.maxBrightness {
-		value = dev.maxBrightness
+		return dev.maxBrightness
 	}
 
 	return value
@@ -266,8 +278,13 @@ func (b *SysfsBackend) ValueToPercentWithExponent(value int, dev *sysfsDevice, e
 	}
 
 	var percent int
-
-	if exponential {
+	if dev.minValue == 0 {
+		if exponential {
+			percent = int(math.Round(math.Pow(float64(value)/float64(usableRange), 1.0/exponent) * 100.0))
+		} else {
+			percent = int(math.Round(float64(value) * 100.0 / float64(usableRange)))
+		}
+	} else if exponential {
 		hardwarePercent := float64(value-dev.minValue) / float64(usableRange)
 		normalizedPercent := math.Pow(hardwarePercent, 1.0/exponent)
 		percent = 1 + int(math.Round(normalizedPercent*99.0))
@@ -276,10 +293,10 @@ func (b *SysfsBackend) ValueToPercentWithExponent(value int, dev *sysfsDevice, e
 	}
 
 	if percent > 100 {
-		percent = 100
+		return 100
 	}
 	if percent < 1 {
-		percent = 1
+		return 1
 	}
 
 	return percent

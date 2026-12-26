@@ -462,6 +462,14 @@ const DMS_ACTIONS = [
         label: "Brightness: Toggle Exponential"
     },
     {
+        id: "spawn dms ipc call brightness increment 10 kbd",
+        label: "Keyboard Brightness Up (10%)"
+    },
+    {
+        id: "spawn dms ipc call brightness decrement 10 kbd",
+        label: "Keyboard Brightness Down (10%)"
+    },
+    {
         id: "spawn dms ipc call theme toggle",
         label: "Theme: Toggle Light/Dark"
     },
@@ -3598,15 +3606,24 @@ const DMS_AMOUNT_LABELS = {
     "brightness decrement": "Brightness Down"
 };
 
+function isKbdBrightnessArg(device) {
+    return device === "kbd" || (Boolean(device) && device.startsWith("leds:") && device.toLowerCase().includes("kbd"));
+}
+
 function getDmsAmountLabel(action) {
     var parsed = parseDmsActionArgs(action);
     var label = DMS_AMOUNT_LABELS[parsed.base];
     if (!label)
         return null;
+    var isBrightness = parsed.base === "brightness increment" || parsed.base === "brightness decrement";
+    var device = isBrightness ? (parsed.args?.device || "") : "";
+    if (isKbdBrightnessArg(device))
+        label = "Keyboard " + label;
     var amount = parsed.args?.amount;
-    if (amount === undefined || amount === null || amount === "")
-        return label;
-    return label + " (" + amount + "%)";
+    var out = (amount === undefined || amount === null || amount === "") ? label : label + " (" + amount + "%)";
+    if (device && !isKbdBrightnessArg(device))
+        return out + " · " + device.split(":").pop();
+    return out;
 }
 
 function getActionTypes() {
@@ -3685,9 +3702,17 @@ function getActionLabel(action, compositor) {
         return dmsAct.label;
 
     var dmsKey = findDmsArgKey(action);
-    var baseAct = dmsKey ? findDmsAction(DMS_ACTION_ARGS[dmsKey].base) : null;
-    if (baseAct)
+    var baseAct = dmsKey ? (findDmsAction(DMS_ACTION_ARGS[dmsKey].base) || findDmsAction(buildDmsAction(dmsKey, {}))) : null;
+    if (baseAct) {
+        if (dmsKey === "brightness toggleExponential") {
+            var expDevice = parseDmsActionArgs(action).args?.device || "";
+            if (isKbdBrightnessArg(expDevice))
+                return "Keyboard " + baseAct.label;
+            if (expDevice)
+                return baseAct.label + " · " + expDevice.split(":").pop();
+        }
         return baseAct.label;
+    }
 
     if (compositor) {
         var compAct = findCompositorAction(compositor, action);
@@ -4361,6 +4386,8 @@ function buildDmsAction(baseKey, args) {
 
         if (argDef.type === "text" && value === "") {
             parts.push('""');
+        } else if (argDef.type === "text" && /\s/.test(String(value))) {
+            parts.push('"' + String(value).replace(/"/g, "") + '"');
         } else if (value !== "") {
             parts.push(value);
         } else {
