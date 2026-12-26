@@ -1,9 +1,12 @@
 package plugins
 
 import (
+	"cmp"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
@@ -15,6 +18,9 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/go-git/go-git/v6"
 	"github.com/go-git/go-git/v6/plumbing"
+	"github.com/go-git/go-git/v6/plumbing/client"
+	"github.com/go-git/go-git/v6/plumbing/format/config"
+	"github.com/go-git/go-git/v6/plumbing/format/index"
 	"github.com/spf13/afero"
 )
 
@@ -42,16 +48,37 @@ type GitClient interface {
 	HasUpdates(path string) (hasUpdates bool, localHash string, remoteHash string, err error)
 	CurrentRevision(path string) (string, error)
 	CheckoutRevision(path string, revision string) error
+	LocalChanges(path string) (edited bool, untracked bool, err error)
 }
 
-type realGitClient struct{}
+const networkTimeout = 5 * time.Minute
+
+type realGitClient struct {
+	timeout time.Duration
+}
+
+func (g *realGitClient) network() (context.Context, context.CancelFunc, []client.Option) {
+	ctx, cancel := context.WithTimeout(context.Background(), cmp.Or(g.timeout, networkTimeout))
+	deadline, _ := ctx.Deadline()
+	// go-git stops watching ctx once an ssh connection is open.
+	dial := func(dialCtx context.Context, network, address string) (net.Conn, error) {
+		conn, err := (&net.Dialer{}).DialContext(dialCtx, network, address)
+		if err != nil {
+			return nil, err
+		}
+		return conn, conn.SetDeadline(deadline)
+	}
+	return ctx, cancel, append(gitssh.ClientOptions(), client.WithDialer(dial))
+}
 
 func (g *realGitClient) PlainClone(path string, url string) error {
+	ctx, cancel, options := g.network()
+	defer cancel()
 	// go-git refuses to clone through an absolute symlink.
-	_, err := git.PlainClone(utils.ResolveParent(path), &git.CloneOptions{
+	_, err := git.PlainCloneContext(ctx, utils.ResolveParent(path), &git.CloneOptions{
 		URL:           url,
 		Progress:      os.Stdout,
-		ClientOptions: gitssh.ClientOptions(),
+		ClientOptions: options,
 	})
 	return err
 }
@@ -67,8 +94,20 @@ func (g *realGitClient) Pull(path string) error {
 		return err
 	}
 
-	err = worktree.Pull(&git.PullOptions{ClientOptions: gitssh.ClientOptions()})
+	head, err := repo.Head()
+	if err != nil {
+		return err
+	}
+	tracking, trackingErr := repo.Reference(plumbing.NewRemoteReferenceName("origin", head.Name().Short()), true)
+	ctx, cancel, options := g.network()
+	defer cancel()
+	err = worktree.PullContext(ctx, &git.PullOptions{ClientOptions: options})
 	if err != nil && !errors.Is(err, git.NoErrAlreadyUpToDate) {
+		// go-git leaves both refs moved, which LocalChanges would take for the user's work.
+		_ = worktree.Reset(&git.ResetOptions{Commit: head.Hash(), Mode: git.SoftReset})
+		if trackingErr == nil {
+			_ = repo.Storer.SetReference(tracking)
+		}
 		return err
 	}
 
@@ -107,7 +146,9 @@ func (g *realGitClient) HasUpdates(path string) (bool, string, string, error) {
 		return false, "", "", err
 	}
 
-	refs, err := remote.List(&git.ListOptions{ClientOptions: gitssh.ClientOptions()})
+	_, cancel, options := g.network()
+	defer cancel()
+	refs, err := remote.List(&git.ListOptions{ClientOptions: options})
 	if err != nil {
 		return false, "", "", err
 	}
@@ -174,7 +215,9 @@ func (g *realGitClient) CheckoutRevision(path string, revision string) error {
 		if _, remoteErr := repo.Remote("origin"); remoteErr != nil {
 			return fmt.Errorf("revision %s is not available in repository: %w", revision, objectErr)
 		}
-		fetchErr := repo.Fetch(&git.FetchOptions{ClientOptions: gitssh.ClientOptions()})
+		ctx, cancel, options := g.network()
+		defer cancel()
+		fetchErr := repo.FetchContext(ctx, &git.FetchOptions{ClientOptions: options})
 		if fetchErr != nil && fetchErr != git.NoErrAlreadyUpToDate {
 			return fmt.Errorf("failed to fetch locked revision: %w", fetchErr)
 		}
@@ -187,6 +230,82 @@ func (g *realGitClient) CheckoutRevision(path string, revision string) error {
 		return err
 	}
 	return worktree.Reset(&git.ResetOptions{Commit: hash, Mode: git.HardReset})
+}
+
+func (g *realGitClient) LocalChanges(path string) (edited bool, untracked bool, err error) {
+	repo, err := git.PlainOpen(path)
+	if err != nil {
+		return false, false, err
+	}
+	fetched, err := headWasFetched(repo)
+	if err != nil {
+		return false, false, err
+	}
+	worktree, err := repo.Worktree()
+	if err != nil {
+		return false, false, err
+	}
+	status, err := worktree.Status()
+	if err != nil {
+		return false, false, err
+	}
+	index, err := repo.Storer.Index()
+	if err != nil {
+		return false, false, err
+	}
+
+	edited = !fetched
+	for name, file := range status {
+		switch {
+		case file.Worktree == git.Untracked:
+			untracked = true
+		case file.Staging == git.Unmodified && file.Worktree == git.Modified && onlyModeChanged(index, path, name):
+		default:
+			edited = true
+		}
+	}
+	return edited, untracked, nil
+}
+
+func headWasFetched(repo *git.Repository) (bool, error) {
+	head, err := repo.Head()
+	if err != nil {
+		return false, err
+	}
+	headCommit, err := repo.CommitObject(head.Hash())
+	if err != nil {
+		return false, err
+	}
+	refs, err := repo.References()
+	if err != nil {
+		return false, err
+	}
+	fetched := false
+	err = refs.ForEach(func(ref *plumbing.Reference) error {
+		if fetched || !ref.Name().IsRemote() || ref.Type() != plumbing.HashReference {
+			return nil
+		}
+		remoteCommit, err := repo.CommitObject(ref.Hash())
+		if err != nil {
+			return err
+		}
+		fetched, err = headCommit.IsAncestor(remoteCommit)
+		return err
+	})
+	return fetched, err
+}
+
+func onlyModeChanged(index *index.Index, path, name string) bool {
+	entry, err := index.Entry(name)
+	if err != nil {
+		return false
+	}
+	data, err := os.ReadFile(filepath.Join(path, name))
+	if err != nil {
+		return false
+	}
+	hash, err := plumbing.FromObjectFormat(config.SHA1).Compute(plumbing.BlobObject, data)
+	return err == nil && hash == entry.Hash
 }
 
 type Registry struct {

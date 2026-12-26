@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/registries"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/spf13/afero"
 )
@@ -20,6 +21,8 @@ const systemPluginsDir = "/etc/xdg/quickshell/dms-plugins"
 
 // ErrNotManaged is a hand-placed plugin in another app's folder, which is left alone.
 var ErrNotManaged = errors.New("plugin was not installed by dms")
+
+var ErrLocalChanges = errors.New("plugin has local changes")
 
 type Manager struct {
 	fs         afero.Fs
@@ -98,6 +101,22 @@ func (m *Manager) scope(plugin Plugin) *Manager {
 
 func (m *Manager) scopes() []*Manager {
 	return append([]*Manager{m}, m.apps...)
+}
+
+// Taken once per operation: a nested call would wait on itself.
+func (m *Manager) lockFolders() (unlock func(), err error) {
+	unlock, err = registries.LockPlugins()
+	if err != nil {
+		return nil, err
+	}
+	for _, scoped := range m.scopes() {
+		for _, dir := range []string{scoped.pluginsDir, filepath.Join(scoped.pluginsDir, ".repos")} {
+			if err := registries.RecoverClones(m.fs, dir); err != nil {
+				log.Warn("failed to recover interrupted plugin updates", "dir", dir, "err", err)
+			}
+		}
+	}
+	return unlock, nil
 }
 
 // entries lists what is in the plugin folders, read from disk so nothing is matched by path.
@@ -320,6 +339,12 @@ func (m *Manager) findInDir(dir, pluginID string) (string, error) {
 }
 
 func (m *Manager) Install(plugin Plugin) error {
+	unlock, err := m.lockFolders()
+	if err != nil {
+		return err
+	}
+	defer unlock()
+
 	return m.scope(plugin).install(plugin)
 }
 
@@ -337,7 +362,7 @@ func (m *Manager) install(plugin Plugin) error {
 		return fmt.Errorf("failed to check if plugin exists: %w", err)
 	}
 
-	if exists {
+	if exists && !m.isLinkToMissingRepo(pluginPath) {
 		return fmt.Errorf("plugin already installed: %s", plugin.Name)
 	}
 	if strings.TrimSpace(plugin.Repo) == "" {
@@ -351,6 +376,12 @@ func (m *Manager) install(plugin Plugin) error {
 	}
 	if _, err := m.ensureLockfile(); err != nil {
 		return err
+	}
+
+	if exists {
+		if err := m.fs.Remove(pluginPath); err != nil {
+			return fmt.Errorf("failed to remove broken plugin link: %w", err)
+		}
 	}
 
 	if err := m.fs.MkdirAll(m.pluginsDir, 0o755); err != nil {
@@ -376,18 +407,8 @@ func (m *Manager) install(plugin Plugin) error {
 				m.fs.RemoveAll(repoPath) //nolint:errcheck
 				return fmt.Errorf("failed to clone repository: %w", err)
 			}
-		} else {
-			// Pull latest changes if repo already exists
-			if err := m.gitClient.Pull(repoPath); err != nil {
-				// If pull fails (e.g., corrupted shallow clone), delete and re-clone
-				if err := m.fs.RemoveAll(repoPath); err != nil {
-					return fmt.Errorf("failed to remove corrupted repository: %w", err)
-				}
-
-				if err := m.gitClient.PlainClone(repoPath, plugin.Repo); err != nil {
-					return fmt.Errorf("failed to re-clone repository: %w", err)
-				}
-			}
+		} else if err := m.refresh(repoPath, plugin.Repo, true); err != nil {
+			return err
 		}
 
 		sourcePath := filepath.Join(repoPath, plugin.Path)
@@ -465,6 +486,19 @@ func (m *Manager) lexists(path string) (bool, error) {
 	return err == nil, err
 }
 
+func (m *Manager) isLinkToMissingRepo(path string) bool {
+	reader, ok := m.fs.(afero.LinkReader)
+	if !ok {
+		return false
+	}
+	target, err := reader.ReadlinkIfPossible(path)
+	if err != nil || !strings.HasPrefix(target, filepath.Join(m.pluginsDir, ".repos")+string(filepath.Separator)) {
+		return false
+	}
+	exists, err := afero.Exists(m.fs, path)
+	return err == nil && !exists
+}
+
 func (m *Manager) getRepoName(repoURL string) string {
 	hash := sha256.Sum256([]byte(repoURL))
 	return hex.EncodeToString(hash[:])[:16]
@@ -475,6 +509,59 @@ func (m *Manager) createSymlink(source, dest string) error {
 		return symlinkFs.SymlinkIfPossible(source, dest)
 	}
 	return os.Symlink(source, dest)
+}
+
+// refresh pulls repoPath, or clones it again when that fails and would lose nothing of the user's.
+func (m *Manager) refresh(repoPath, repo string, managed bool) error {
+	edited, untracked, err := m.gitClient.LocalChanges(repoPath)
+	if err != nil && !managed {
+		return fmt.Errorf("failed to check %s for local changes: %w", repoPath, err)
+	}
+	if edited {
+		return m.requireNothingNew(repoPath, repo)
+	}
+	pullErr := m.gitClient.Pull(repoPath)
+	if pullErr == nil {
+		return nil
+	}
+	if untracked {
+		return fmt.Errorf("%w: a new clone of %s would delete untracked files in %s: %w", ErrLocalChanges, repo, repoPath, pullErr)
+	}
+	if err := registries.ReplaceClone(m.fs, m.gitClient, repoPath, repo); err != nil {
+		return fmt.Errorf("failed to re-clone plugin repository: %w", err)
+	}
+	return nil
+}
+
+// Checked instead of pulling, because a pull drops staged edits without an error.
+func (m *Manager) requireNothingNew(repoPath, repo string) error {
+	hasUpdates, _, remoteHash, err := m.gitClient.HasUpdates(repoPath)
+	if err != nil {
+		return fmt.Errorf("failed to check %s for updates: %w", repo, err)
+	}
+	if hasUpdates || remoteHash == "" {
+		return fmt.Errorf("%w: %s, the clone of %s, was not updated", ErrLocalChanges, repoPath, repo)
+	}
+	return nil
+}
+
+func (m *Manager) checkout(repoPath, commit string) error {
+	edited, _, err := m.gitClient.LocalChanges(repoPath)
+	if err != nil {
+		return fmt.Errorf("failed to check %s for local changes: %w", repoPath, err)
+	}
+	if !edited {
+		return m.gitClient.CheckoutRevision(repoPath, commit)
+	}
+	if m.isAt(repoPath, commit) {
+		return nil
+	}
+	return fmt.Errorf("%w: %s", ErrLocalChanges, repoPath)
+}
+
+func (m *Manager) isAt(repoPath, commit string) bool {
+	current, err := m.gitClient.CurrentRevision(repoPath)
+	return err == nil && strings.EqualFold(current, commit)
 }
 
 func (m *Manager) updateAt(plugin Plugin, pluginPath string) error {
@@ -489,7 +576,8 @@ func (m *Manager) updateAt(plugin Plugin, pluginPath string) error {
 	if err != nil {
 		return err
 	}
-	if locked, ok := lock.Plugins[plugin.ID]; ok {
+	locked, managed := lock.Plugins[plugin.ID]
+	if managed {
 		plugin.Repo = locked.Repo
 		plugin.Path = locked.Path
 	}
@@ -504,18 +592,13 @@ func (m *Manager) updateAt(plugin Plugin, pluginPath string) error {
 	if plugin.Path != "" {
 		repoPath = m.repositoryPath(plugin.ID, LockedPlugin{Repo: plugin.Repo, Path: plugin.Path})
 	}
-	if err := m.gitClient.Pull(repoPath); err != nil {
-		if err := m.fs.RemoveAll(repoPath); err != nil {
-			return fmt.Errorf("failed to remove corrupted plugin repository: %w", err)
-		}
-		if err := m.gitClient.PlainClone(repoPath, plugin.Repo); err != nil {
-			return fmt.Errorf("failed to re-clone plugin repository: %w", err)
-		}
+	if err := m.refresh(repoPath, plugin.Repo, managed || plugin.Path != ""); err != nil {
+		return err
 	}
 
 	if err := m.recordInstalledPlugin(plugin, repoPath); err != nil {
-		if locked, ok := lock.Plugins[plugin.ID]; ok {
-			m.gitClient.CheckoutRevision(repoPath, locked.Commit) //nolint:errcheck
+		if managed {
+			m.checkout(repoPath, locked.Commit) //nolint:errcheck
 		}
 		return err
 	}
@@ -724,6 +807,12 @@ func (m *Manager) GetPluginsDir() string {
 }
 
 func (m *Manager) UninstallByIDOrName(idOrName string, listed []Plugin) error {
+	unlock, err := m.lockFolders()
+	if err != nil {
+		return err
+	}
+	defer unlock()
+
 	found, err := m.resolve(idOrName, listed)
 	if err != nil {
 		return err
@@ -783,6 +872,12 @@ func (m *Manager) uninstallFound(pluginPath, idOrName string, listed *Plugin) er
 }
 
 func (m *Manager) UpdateByIDOrName(idOrName string, listed []Plugin) error {
+	unlock, err := m.lockFolders()
+	if err != nil {
+		return err
+	}
+	defer unlock()
+
 	found, err := m.resolve(idOrName, listed)
 	if err != nil {
 		return err
@@ -820,16 +915,22 @@ func (m *Manager) updateFound(pluginPath, idOrName string, listed *Plugin) error
 		return fmt.Errorf("cannot update monorepo plugin without registry info: %s", idOrName)
 	}
 
-	// Standalone plugin - just pull
+	repo, err := m.gitClient.OriginURL(pluginPath)
+	if err != nil {
+		return fmt.Errorf("failed to read plugin origin: %w", err)
+	}
+	edited, _, err := m.gitClient.LocalChanges(pluginPath)
+	if err != nil {
+		return fmt.Errorf("failed to check %s for local changes: %w", pluginPath, err)
+	}
+	if edited {
+		return m.requireNothingNew(pluginPath, repo)
+	}
 	if err := m.gitClient.Pull(pluginPath); err != nil {
 		return fmt.Errorf("failed to update plugin: %w", err)
 	}
 	if manifest == nil {
 		return nil
-	}
-	repo, err := m.gitClient.OriginURL(pluginPath)
-	if err != nil {
-		return fmt.Errorf("failed to read plugin origin: %w", err)
 	}
 	return m.recordInstalledPlugin(Plugin{ID: manifest.ID, Name: manifest.Name, Repo: repo}, pluginPath)
 }
