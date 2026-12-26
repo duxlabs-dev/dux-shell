@@ -47,8 +47,8 @@ var SETTINGS_MAP = {
     fonts_motion: ["fontFamily", "monoFontFamily", "displayFontFamily", "fontWeight", "fontScale", "textRenderType", "textRenderQuality", "motionDuration", "enableRippleEffects", "reduceMotion", "springBounce", "motionEffect"],
     icons: ["iconThemeDark", "iconThemeLight", "iconThemePerMode", "iconFolderRecolor", "iconAppStyle", "iconShape", "iconFinish", "iconFinishStrength", "iconTileColor", "iconColorSource", "iconTileStyle", "iconFileStyle"],
     cursor: ["cursorSettings"],
-    date_time: ["clockFormat", "showSeconds", "padHours12Hour", "lockDateFormat", "firstDayOfWeek", "showWeekNumber", "clockDateFormat", "showAmPm"],
-    weather: ["weatherProviders", "weatherEnabled", "useFahrenheit", "windSpeedUnit", "useAutoLocation"],
+    date_time: ["clockFormat", "showSeconds", "padHours12Hour", "firstDayOfWeek", "clockDateFormat", "showAmPm", "regionDateFormat"],
+    weather: ["weatherProviders", "weatherEnabled", "windSpeedUnit", "temperatureUnit", "useAutoLocation"],
     lock_screen: ["lockScreenBlurInactiveBackground", "lockScreenBlurStrength", "lockScreenScrimOpacity", "lockScreenAnimations", "lockScreenWidgetInstances", "lockScreenShowPowerActions", "lockScreenShowProfileImage", "lockScreenShowWeather", "lockScreenFontFamily", "lockScreenVideoEnabled", "lockScreenVideoCycling"],
     launcher: ["browserPickerViewMode", "appPickerViewMode", "sortAppsAlphabetically", "appLauncherGridColumns", "appLauncherIconColumns", "rememberLastQuery", "rememberLastMode", "spotlightSectionViewModes", "appDrawerSectionViewModes", "launcherSectionSettings", "niriOverviewOverlayEnabled", "niriOverviewLauncherStyle", "umbrielOverviewOverlayEnabled", "umbrielOverviewLauncherStyle", "dankLauncherV2Size", "dankLauncherV2ShowSourceBadges", "dankLauncherV2ShowAppIcons", "dankLauncherV2ShowAppDescriptions", "dankLauncherV2ShowFooter", "dankLauncherV2UnloadOnClose", "dankLauncherV2IncludeFilesInAll", "dankLauncherV2IncludeFoldersInAll", "launcherUseOverlayLayer", "launcherStyle", "spotlightBarShowModeChips", "launcherPluginVisibility", "launcherPluginOrder", "launcherKeybinds", "launcherEnterAction"],
     notifications: ["notificationSummaryFontSize", "notificationBodyFontSize", "notificationOverlayEnabled", "notificationPopupPrivacyMode", "notificationPopupBodyInvokesAction", "notificationTimeoutLow", "notificationTimeoutNormal", "notificationTimeoutCritical", "notificationIgnoreAppTimeout", "notificationCompactMode", "notificationShowTimeoutBar", "notificationDedupeEnabled", "notificationPopupPosition", "notificationHistorySaveLow", "notificationHistorySaveNormal", "notificationHistorySaveCritical", "notificationRules", "notificationDndAllowCritical", "notificationDndWhileScreenSharing", "notificationHideFromScreenShare", "notificationFocusedMonitor", "notificationLeadingShortcut", "notificationTrailingShortcut", "notificationPopupAvoidPopouts"],
@@ -61,17 +61,23 @@ var SETTINGS_MAP = {
 
 var SESSION_MAP = {
     wallpaper: ["materialWallpapers", "materialWallpaperProfiles", "wallpaperPath", "perMonitorWallpaper", "perModeWallpaper", "monitorWallpapers", "monitorWallpaperFillModes", "wallpaperPathLight", "wallpaperPathDark", "monitorWallpapersLight", "monitorWallpapersDark", "wallpaperTransition", "wallpaperTransitionDuration", "includedTransitions", "wallpaperCyclingEnabled", "wallpaperCyclingRandom", "wallpaperCyclingRecursive", "wallpaperCyclingMode", "wallpaperCyclingInterval", "wallpaperCyclingTime", "wallpaperCyclingFolderPath", "monitorCyclingSettings", "wallpaperCyclingVideoEnd", "wallpaperHideMismatched"],
-    dark_mode: ["isLightMode", "themeModeAutoEnabled", "themeModeAutoMode", "themeModeStartHour", "themeModeStartMinute", "themeModeEndHour", "themeModeEndMinute", "themeModeShareGammaSettings"],
+    dark_mode: ["isLightMode", "themeModeAutoEnabled", "themeModeAutoMode", "themeModeStartHour", "themeModeStartMinute", "themeModeEndHour", "themeModeEndMinute"],
     bar: ["barPinnedApps", "hiddenTrayIds", "trayItemOrder", "islandFreePositions"],
     dock: ["dockPins"],
     desktop_widgets: ["desktopWidgetInstancePositions", "desktopWidgetGridSettings"],
     lock_screen: ["lockScreenAutoPositions", "lockScreenWidgetGridSettings"],
-    never: ["repoMoveNoticeVersion", "wallpaperFolders", "wallpaperFolderSelection", "wallpaperPositions", "weatherLocation", "weatherCoordinates", "greeterAutoPositions", "doNotDisturb", "doNotDisturbUntil", "doNotDisturbHeldByScreenShare", "screenShareDndDismissed", "screenShareDismissedIds", "idleInhibited", "idleInhibitedUntil", "updaterNotifiedUnix", "updaterNotifiedCount", "terminalOverride", "nightModeEnabled", "nightModeTemperature", "nightModeHighTemperature", "nightModeAutoEnabled", "nightModeAutoMode", "nightModeStartHour", "nightModeStartMinute", "nightModeEndHour", "nightModeEndMinute", "nightModeTransitionMinutes", "displayGamma", "displayContrast", "latitude", "longitude", "nightModeUseIPLocation", "nightModeLocationName", "recentColors", "recentWallpapers", "showThirdPartyPlugins", "pluginBrowserInstalledFirst", "pluginBrowserSortMode", "lastBrightnessDevice", "brightnessExponentialDevices", "brightnessUserSetValues", "brightnessExponentValues", "nvidiaGpuTempEnabled", "nonNvidiaGpuTempEnabled", "enabledGpuPciIds", "wifiDeviceOverride", "hiddenApps", "appOverrides", "launcherFolders", "searchAppActions", "vpnLastConnected", "bluetoothAdapterOverride", "lastPlayerIdentity", "pinnedPlayerIdentity", "deviceMaxVolumes", "deviceBalances", "hiddenOutputDeviceNames", "hiddenInputDeviceNames", "locale", "timeLocale", "notepadLastMode", "niriOutputSettings", "hyprlandOutputSettings", "activeConfigProfile", "configProfileOrder", "activeDisplayProfile", "activeDisplayProfileModes", "builtInPluginState", "greeterSyncPending", "greeterSyncBaseline", "lastAppliedIconTheme", "iconFoldersPresent", "launcherLastMode", "launcherLastFileSearchType", "launcherLastQuery", "launcherQueryHistory", "appDrawerLastMode", "niriOverviewLastMode", "umbrielOverviewLastMode", "showConfigReloadToast", "notificationKeyHintsShown"]
+    never: ["repoMoveNoticeVersion", "wallpaperFolders", "wallpaperFolderSelection", "wallpaperPositions", "weatherLocation", "greeterAutoPositions", "doNotDisturb", "doNotDisturbUntil", "doNotDisturbHeldByScreenShare", "screenShareDndDismissed", "screenShareDismissedIds", "idleInhibited", "idleInhibitedUntil", "updaterNotifiedUnix", "updaterNotifiedCount", "terminalOverride", "nightModeEnabled", "nightModeTemperature", "nightModeHighTemperature", "nightModeAutoEnabled", "nightModeAutoMode", "nightModeStartHour", "nightModeStartMinute", "nightModeEndHour", "nightModeEndMinute", "nightModeTransitionMinutes", "displayGamma", "displayContrast", "nightModeUseIPLocation", "nightModeLocation", "nightModeLocationOverride", "themeModeLocationOverride", "themeModeUseIPLocation", "themeModeLocation", "regionLocationAuto", "regionLocation", "weatherLocationOverride", "timezoneAuto", "timezoneLocationOverride", "timezoneLocationAuto", "timezoneLocation", "recentColors", "recentWallpapers", "showThirdPartyPlugins", "pluginBrowserInstalledFirst", "pluginBrowserSortMode", "lastBrightnessDevice", "brightnessExponentialDevices", "brightnessUserSetValues", "brightnessExponentValues", "nvidiaGpuTempEnabled", "nonNvidiaGpuTempEnabled", "enabledGpuPciIds", "wifiDeviceOverride", "hiddenApps", "appOverrides", "launcherFolders", "searchAppActions", "vpnLastConnected", "bluetoothAdapterOverride", "lastPlayerIdentity", "pinnedPlayerIdentity", "deviceMaxVolumes", "deviceBalances", "hiddenOutputDeviceNames", "hiddenInputDeviceNames", "locale", "timeLocale", "notepadLastMode", "niriOutputSettings", "hyprlandOutputSettings", "activeConfigProfile", "configProfileOrder", "activeDisplayProfile", "activeDisplayProfileModes", "builtInPluginState", "greeterSyncPending", "greeterSyncBaseline", "lastAppliedIconTheme", "iconFoldersPresent", "launcherLastMode", "launcherLastFileSearchType", "launcherLastQuery", "launcherQueryHistory", "appDrawerLastMode", "niriOverviewLastMode", "umbrielOverviewLastMode", "showConfigReloadToast", "notificationKeyHintsShown"]
 };
 
 // !TODO: drop once profiles saved with the time_weather group are gone.
 function renamed(groups) {
     return groups.reduce((all, g) => all.concat(g === "time_weather" ? ["date_time", "weather"] : [g]), []);
+}
+
+// !TODO: drop with renamed(); profiles never run the settings migrations.
+function upgradeUnits(settings) {
+    if (settings && settings.useFahrenheit !== undefined && settings.temperatureUnit === undefined)
+        SettingsStore.legacyUnits(settings);
 }
 
 function normalize(groups) {
@@ -190,8 +196,11 @@ function isNewer(profile, settingsVersion, sessionVersion) {
     return (profile.configVersion || 0) > settingsVersion || (profile.sessionConfigVersion || 0) > sessionVersion;
 }
 
-// Null when current or newer; migration steps see defaults for keys outside the profile's groups.
-function migrate(profile, settingsVersion, sessionVersion) {
+var NIGHT_SCHEDULE_KEYS = ["nightModeStartHour", "nightModeStartMinute", "nightModeEndHour", "nightModeEndMinute"];
+
+// Null when current or newer; migration steps see defaults for keys outside the profile's groups, except the night mode
+// schedule: profiles never store it, but a dark mode schedule shared with it has to take over the live one.
+function migrate(profile, settingsVersion, sessionVersion, liveSession) {
     if (isNewer(profile, settingsVersion, sessionVersion))
         return null;
     const settingsOld = (profile.configVersion || 0) < settingsVersion;
@@ -204,7 +213,7 @@ function migrate(profile, settingsVersion, sessionVersion) {
     }, profile.settings), settingsVersion) : profile.settings;
     const session = sessionOld ? SessionStore.migrateToVersion(Object.assign({
         configVersion: profile.sessionConfigVersion || 0
-    }, profile.session), sessionVersion, null) : profile.session;
+    }, pick(liveSession, NIGHT_SCHEDULE_KEYS), profile.session), sessionVersion, null) : profile.session;
     out.settings = pick(settings, settingsKeys(profile.groups));
     out.session = pick(session, sessionKeys(profile.groups));
     out.configVersion = settingsVersion;

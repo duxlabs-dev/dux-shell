@@ -975,3 +975,24 @@ func TestFailedLocationLookupBacksOff(t *testing.T) {
 	assert.Positive(t, m.requestLocation(), "a trigger during the backoff must not look up again")
 	assert.False(t, m.locating)
 }
+
+func TestResumeRefreshesCachedLocation(t *testing.T) {
+	m := locationTestManager()
+	lat, lon := 52.37, 4.9
+	m.cachedIPLat, m.cachedIPLon = &lat, &lon
+	client := mocks_geolocation.NewMockClient(t)
+	client.EXPECT().ForgetIPLocation().Twice()
+	client.EXPECT().GetLocation().Return(geolocation.Location{}, errors.New("offline")).Once()
+	client.EXPECT().GetLocation().Return(geolocation.Location{Latitude: 40.71, Longitude: -74.01}, nil).Once()
+	m.geoClient = client
+
+	m.refreshLocation()
+	m.lookupLocation(client)
+	got, _ := m.getLocation()
+	assert.Equal(t, 52.37, *got, "the old location stays while offline")
+	assert.Positive(t, m.requestLocation(), "a failed refresh must be retried")
+
+	m.lookupLocation(client)
+	got, _ = m.getLocation()
+	assert.Equal(t, 40.71, *got)
+}

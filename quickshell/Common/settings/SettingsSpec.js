@@ -591,9 +591,6 @@ var LOCAL_SPEC = {
     firstDayOfWeek: {
         def: -1
     },
-    showWeekNumber: {
-        def: false
-    },
     calendarBackend: {
         def: "auto"
     },
@@ -607,7 +604,8 @@ var LOCAL_SPEC = {
         def: false
     },
     windSpeedUnit: {
-        def: "kmh"
+        def: "auto",
+        coerce: oneOf(["auto", "kmh", "ms", "mph"])
     },
     qmlCacheEnabled: {
         def: true

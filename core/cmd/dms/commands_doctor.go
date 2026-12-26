@@ -22,6 +22,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/qtruntimeembed"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/duxlabs-dev/dux-go/dbusutil"
 	"github.com/duxlabs-dev/dux-shell/core/internal/autostart"
 	"github.com/duxlabs-dev/dux-shell/core/internal/blur"
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipboard"
@@ -240,6 +241,7 @@ func runDoctor(cmd *cobra.Command, args []string) {
 		checkAutostart(),
 		checkSettingsPortal(),
 		checkSecretService(),
+		checkTimeAndLocale(),
 		checkNiriGlobalShortcuts(),
 		checkHyprlandGlobalShortcuts(),
 		checkEnvironmentVars(),
@@ -2000,6 +2002,50 @@ func checkSettingsPortal() []checkResult {
 	}
 	hint := "Apps cannot follow light/dark mode. The portal is D-Bus activated and needs graphical-session.target; without systemd, or a compositor that never starts that target (Mango before 0.17.1), exec the portal backend and xdg-desktop-portal at session start."
 	return []checkResult{{catServices, "xdg-desktop-portal", statusWarn, "Settings portal unreachable", hint, doctorDocsURL + "#services"}}
+}
+
+// The Date & time and Language settings write through these system services.
+func checkTimeAndLocale() []checkResult {
+	url := doctorDocsURL + "#services"
+	conn, err := dbus.SystemBus()
+	if err != nil {
+		return []checkResult{{catServices, "timedated", statusInfo, "Unable to verify", err.Error(), url}}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	getAll := func(name string) (map[string]dbus.Variant, error) {
+		var props map[string]dbus.Variant
+		err := conn.Object("org.freedesktop."+name, dbus.ObjectPath("/org/freedesktop/"+name)).
+			CallWithContext(ctx, "org.freedesktop.DBus.Properties.GetAll", 0, "org.freedesktop."+name).
+			Store(&props)
+		return props, err
+	}
+
+	timedate, err := getAll("timedate1")
+	results := timedatedResults(timedate, err)
+	_, err = getAll("locale1")
+	return append(results, localedResults(err)...)
+}
+
+func timedatedResults(props map[string]dbus.Variant, err error) []checkResult {
+	url := doctorDocsURL + "#services"
+	if err != nil {
+		return []checkResult{{catServices, "timedated", statusWarn, "systemd-timedated unavailable", "Timezone and clock cannot be changed from DMS. " + err.Error(), url}}
+	}
+	results := []checkResult{{catServices, "timedated", statusOK, "Available", "", url}}
+	if !dbusutil.GetOr(props, "CanNTP", false) {
+		return append(results, checkResult{catServices, "timesyncd", statusWarn, "No NTP service installed", "Automatic time cannot be toggled from DMS. Install systemd-timesyncd, chrony or ntpd.", url})
+	}
+	return append(results, checkResult{catServices, "timesyncd", statusOK, "Available", "", url})
+}
+
+func localedResults(err error) []checkResult {
+	url := doctorDocsURL + "#services"
+	if err != nil {
+		return []checkResult{{catServices, "localed", statusWarn, "systemd-localed unavailable", "The system locale cannot be changed from DMS. " + err.Error(), url}}
+	}
+	return []checkResult{{catServices, "localed", statusOK, "Available", "", url}}
 }
 
 func checkSecretService() []checkResult {

@@ -9,6 +9,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/godbus/dbus/v5"
 )
 
 func TestQuickshellVersionFailureDetails(t *testing.T) {
@@ -580,5 +582,13 @@ func TestRetiredGreeterPackagesInstalled(t *testing.T) {
 				t.Fatalf("got %v, want %v", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestTimedatedResultsWithoutNTP(t *testing.T) {
+	props := map[string]dbus.Variant{"CanNTP": dbus.MakeVariant(false)}
+	got := timedatedResults(props, nil)
+	if len(got) != 2 || got[0].status != statusOK || got[1].status != statusWarn {
+		t.Fatalf("unexpected results: %+v", got)
 	}
 }

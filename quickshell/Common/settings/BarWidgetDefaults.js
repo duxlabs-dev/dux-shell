@@ -78,6 +78,7 @@ var ISLAND_DEFAULTS = {
     islandChargingPulse: true,
     islandHomeCompactTight: false,
     islandHomeClockDisplay: "both",
+    islandHomeClockDateFormat: "",
     islandHomeVolumeDisplay: "both",
     islandHomeBrightnessDisplay: "both",
     islandHomeStatusContent: "battery",

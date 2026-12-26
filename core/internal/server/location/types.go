@@ -2,6 +2,7 @@ package location
 
 import (
 	"sync"
+	"sync/atomic"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/geolocation"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
@@ -18,11 +19,13 @@ type Manager struct {
 
 	client    geolocation.Client
 	startOnce sync.Once
+	stale     atomic.Bool
+	refresh   chan struct{}
 
 	stopChan chan struct{}
-	sigWG    sync.WaitGroup
 
 	subscribers pubsub.Broker[State]
 	dirty       chan struct{}
 	notifierWg  sync.WaitGroup
+	watchWg     sync.WaitGroup
 }

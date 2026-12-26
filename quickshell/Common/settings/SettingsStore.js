@@ -1,5 +1,6 @@
 .pragma library
 .import "./SettingsSpec.js" as SpecModule
+.import "../../DCommon/Common/settings/SharedSettingsSpec.js" as Shared
 .import "../../DCommon/Common/settings/SpecUtil.js" as Util
 .import "../../DCommon/Common/Shape.js" as Shape
 .import "./BarWidgetDefaults.js" as WidgetDefaults
@@ -920,7 +921,68 @@ function migrateToVersion(obj, targetVersion) {
         settings.configVersion = 54;
     }
 
+    if (currentVersion < 55 && targetVersion >= 55) {
+        moveWeekNumbers(settings);
+
+        if (settings.temperatureUnit === undefined)
+            legacyUnits(settings);
+        // Default widgets are not saved, but still need the format.
+        if (settings.lockDateFormat && !Array.isArray(settings.lockScreenWidgetInstances))
+            settings.lockScreenWidgetInstances = Shared.lockWidgetDefaults();
+        for (const listKey of ["lockScreenWidgetInstances", "greeterWidgetInstances"]) {
+            if (Array.isArray(settings[listKey]))
+                settings[listKey] = Shared.withDateFormats(settings[listKey], settings.lockDateFormat, true);
+        }
+        if (Array.isArray(settings.desktopWidgetInstances))
+            settings.desktopWidgetInstances = Shared.withDateFormats(settings.desktopWidgetInstances, settings.clockDateFormat, false);
+        delete settings.lockDateFormat;
+
+        // The dash clock used to show the bar's date format, else "ddd, MMM d"; empty now follows the region.
+        const clock = settings.dashOptions?.clock;
+        if (clock?.date === true && clock.dateFormat === undefined) {
+            settings.dashOptions = Object.assign({}, settings.dashOptions, {
+                clock: Object.assign({}, clock, {
+                    dateFormat: settings.clockDateFormat || "ddd, MMM d"
+                })
+            });
+        }
+        settings.configVersion = 55;
+    }
+
     return settings;
+}
+
+// Settings from before temperatureUnit keep their units instead of landing on auto; imperial always showed mph.
+function legacyUnits(settings) {
+    settings.temperatureUnit = settings.useFahrenheit === true ? "f" : "c";
+    if (settings.useFahrenheit === true)
+        settings.windSpeedUnit = "mph";
+    else if (settings.windSpeedUnit !== "ms")
+        settings.windSpeedUnit = "kmh";
+}
+
+function moveWeekNumbers(settings) {
+    if (settings.showWeekNumber === true) {
+        const options = isObject(settings.dashOptions) ? Object.assign({}, settings.dashOptions) : {};
+        options.calendar = Object.assign({
+            weekNumbers: true
+        }, isObject(options.calendar) ? options.calendar : {});
+        settings.dashOptions = options;
+    }
+    delete settings.showWeekNumber;
+}
+
+// Versionless files skip the migrations, so the keys v55 replaced are converted on every load, only where present.
+function adoptLegacyKeys(settings) {
+    const versionless = settings.configVersion === undefined;
+    const imperial = versionless && settings.useFahrenheit === true && settings.temperatureUnit === undefined;
+    Shared.adoptTemperatureUnit(settings);
+    if (!versionless)
+        return;
+    if (imperial)
+        settings.windSpeedUnit = "mph";
+    Shared.adoptLockDateFormat(settings);
+    moveWeekNumbers(settings);
 }
 
 // v53: DMS controls the terminal opacity only when asked to, and follows the surface opacity unless overridden. A custom terminal opacity stays as an override.

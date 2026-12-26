@@ -104,10 +104,10 @@ Singleton {
         }
     }
 
+    // Day and month names; Qt.locale() takes them from LC_TIME.
     function locale() {
-        if (SessionData.timeLocale)
-            return Qt.locale(SessionData.timeLocale);
-        return Qt.locale();
+        const code = SessionData.timeLocale === "shell" ? _resolvedLocale : SessionData.timeLocale;
+        return code ? Qt.locale(code) : Qt.locale();
     }
 
     function _loadPresentLocales() {

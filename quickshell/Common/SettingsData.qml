@@ -21,12 +21,14 @@ import "../DCommon/Common/settings/SpecUtil.js" as SpecUtil
 import "settings/BarWidgetDefaults.js" as WidgetDefaults
 import "settings/DockConfig.js" as DockConfig
 import "settings/DensityPresets.js" as DensityPresets
+import "Units.js" as Units
+import "DateFormats.js" as DateFormats
 
 Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 54
+    readonly property int settingsConfigVersion: 55
     property var _pendingRefreshModesMigration: null
 
     enum Position {
@@ -326,7 +328,9 @@ Singleton {
     property bool keyboardNumlock: Spec.SPEC.keyboardNumlock.def
 
     property int firstDayOfWeek: Spec.SPEC.firstDayOfWeek.def
-    property bool showWeekNumber: Spec.SPEC.showWeekNumber.def
+    readonly property int weekStart: firstDayOfWeek >= 0 && firstDayOfWeek < 7 ? firstDayOfWeek : Qt.locale().firstDayOfWeek % 7
+    // The calendar card's week column widens the whole dash.
+    readonly property bool showWeekNumber: Array.isArray(dashCards) && dashCards.some(c => c?.id === "calendar") && dashOptions?.calendar?.weekNumbers === true
     property string calendarBackend: Spec.SPEC.calendarBackend.def
     property string defaultTaskCalendarId: Spec.SPEC.defaultTaskCalendarId.def
     property bool audioShowStreamDevices: Spec.SPEC.audioShowStreamDevices.def
@@ -340,8 +344,9 @@ Singleton {
     property bool showSeconds: Spec.SPEC.showSeconds.def
     property bool padHours12Hour: Spec.SPEC.padHours12Hour.def
     property bool showAmPm: Spec.SPEC.showAmPm.def
-    property bool useFahrenheit: Spec.SPEC.useFahrenheit.def
+    readonly property bool useFahrenheit: Units.fahrenheit(temperatureUnit, Qt.locale().measurementSystem)
     property string windSpeedUnit: Spec.SPEC.windSpeedUnit.def
+    property string temperatureUnit: Spec.SPEC.temperatureUnit.def
     property int motionDuration: Spec.SPEC.motionDuration.def
     property bool qmlCacheEnabled: Spec.SPEC.qmlCacheEnabled.def
     property bool renderControlEnabled: Spec.SPEC.renderControlEnabled.def
@@ -516,7 +521,8 @@ Singleton {
     property var appIdSubstitutions: Spec.SPEC.appIdSubstitutions.def
     property string centeringMode: Spec.SPEC.centeringMode.def
     property string clockDateFormat: Spec.SPEC.clockDateFormat.def
-    property string lockDateFormat: Spec.SPEC.lockDateFormat.def
+    property string regionDateFormat: Spec.SPEC.regionDateFormat.def
+    readonly property string effectiveRegionDateFormat: regionDateFormat || DateFormats.DEFAULT_DATE
     property bool greeterRememberLastSession: Spec.SPEC.greeterRememberLastSession.def
     property bool greeterRememberLastUser: Spec.SPEC.greeterRememberLastUser.def
     property bool greeterAutoLogin: Spec.SPEC.greeterAutoLogin.def
@@ -566,11 +572,9 @@ Singleton {
     property string keybindsModifierStyle: Spec.SPEC.keybindsModifierStyle.def
     onKeybindsModifierStyleChanged: saveSettings()
 
-    property string _legacyWeatherLocation: "New York, NY"
-    property string _legacyWeatherCoordinates: "40.7128,-74.0060"
+    property string _legacyWeatherLocation: ""
+    property string _legacyWeatherCoordinates: ""
     property string _legacyVpnLastConnected: ""
-    readonly property string weatherLocation: SessionData.weatherLocation
-    readonly property string weatherCoordinates: SessionData.weatherCoordinates
     property bool useAutoLocation: Spec.SPEC.useAutoLocation.def
     property bool weatherEnabled: Spec.SPEC.weatherEnabled.def
     property var weatherProviders: Spec.SPEC.weatherProviders.def
@@ -1123,6 +1127,10 @@ Singleton {
     function islandClockDisplay(bc) {
         const value = islandSetting(bc, "islandHomeClockDisplay");
         return value === "time" || value === "date" || value === "both" ? value : "both";
+    }
+
+    function islandClockDateFormat(bc) {
+        return islandSetting(bc, "islandHomeClockDateFormat") || getEffectiveDateFormat();
     }
 
     function islandHomeStatusContent(bc) {
@@ -2345,6 +2353,7 @@ Singleton {
         const prevFrameEnabled = frameEnabled;
         const prevFrameMode = frameMode;
         unsavedChanges = loadedSettings !== JSON.stringify(obj);
+        Store.adoptLegacyKeys(obj);
         Store.parse(root, Object.assign(obj, AdminPolicy.lockSettings));
 
         // set() enforces this pair, but a hand-edited settings bypass set() entirely.
@@ -2403,6 +2412,12 @@ Singleton {
             Qt.callLater(_initIconFolders);
         }
         pruneGreeterSyncPending();
+        const seedSource = SessionData.locationSeedSource;
+        if (seedSource) {
+            SessionData.locationSeedSource = null;
+            if (useAutoLocation)
+                SessionData.reseedLocation(seedSource, true);
+        }
 
         const pluginState = SessionData.builtInPluginState || {};
         if (Object.keys(pluginState).length > 0) {
@@ -2793,17 +2808,17 @@ Singleton {
         });
     }
 
-    function getEffectiveTimeFormat() {
-        const seconds = showSeconds ? ":ss" : "";
-        if (use24HourClock)
-            return "hh:mm" + seconds;
-        return (padHours12Hour ? "hh" : "h") + ":mm" + seconds + (showAmPm ? " AP" : "");
+    // The format depends on the hour being shown, so pass the date it formats.
+    function getEffectiveTimeFormat(date) {
+        return DateFormats.timeFormat(date ?? new Date(), use24HourClock, padHours12Hour, showSeconds, showAmPm);
     }
 
-    function getEffectiveDateFormat(fallback) {
-        if (clockDateFormat && clockDateFormat.length > 0)
-            return clockDateFormat;
-        return fallback || "ddd d";
+    function getEffectiveDateFormat() {
+        return clockDateFormat || effectiveRegionDateFormat;
+    }
+
+    function effectiveWindSpeedUnit() {
+        return Units.windSpeedUnit(windSpeedUnit, Qt.locale().measurementSystem);
     }
 
     function initializeListModels() {
@@ -3725,10 +3740,6 @@ Singleton {
 
     function setCornerRadius(radius) {
         return set("radiusStrength", Shape.strengthFromRadius(radius));
-    }
-
-    function setWeatherLocation(displayName, coordinates) {
-        SessionData.setWeatherLocation(displayName, coordinates);
     }
 
     function setIconThemeForMode(themeName, light) {

@@ -455,6 +455,7 @@ Item {
     component IslandClock: ClockContent {
         vertical: root.isVertical
         displayMode: root.clockDisplay
+        dateFormat: root.controller.homeClockDateFormat
         fontSize: root.textSize
         availableWidth: root.width
         textColor: root.foreground

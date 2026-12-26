@@ -1,36 +1,126 @@
 import QtQuick
+import Quickshell
+import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
+import "../../Common/TimezoneData.js" as TimezoneData
+import "../../Common/SkyPath.js" as SkyPath
 
 Item {
     id: root
 
     property var parentModal: null
+    property bool pageActive: false
 
-    readonly property string _systemDefaultLabel: I18n.tr("System default")
-    readonly property var presetDateFormats: ["ddd d", "ddd MMM d", "MMM d", "M/d", "d/M", "ddd d MMM yyyy", "yyyy-MM-dd", "dddd, MMMM d"]
-    property bool editingBarFormat: false
-    property bool editingLockFormat: false
-
-    function isCustomFormat(format) {
-        return !!format && !presetDateFormats.includes(format);
+    readonly property var _zoneLabels: {
+        const labels = {};
+        for (const entry of TimezoneData.TIMEZONES)
+            labels[entry.id] = entry.label;
+        return labels;
     }
 
-    function weekStartQt() {
-        if (SettingsData.firstDayOfWeek < 0 || SettingsData.firstDayOfWeek >= 7)
-            return Qt.locale().firstDayOfWeek;
-        return SettingsData.firstDayOfWeek;
+    function zoneLabel(id) {
+        return _zoneLabels[id] || id.replace(/_/g, " ");
     }
 
-    function weekStartJs() {
-        return weekStartQt() % 7;
+    function utcOffsetText(date) {
+        const minutes = -date.getTimezoneOffset();
+        const sign = minutes < 0 ? "-" : "+";
+        const abs = Math.abs(minutes);
+        return "UTC" + sign + String(Math.floor(abs / 60)).padStart(2, "0") + ":" + String(abs % 60).padStart(2, "0");
     }
 
-    function _dayNames() {
-        // Local noon on Sunday 1 March 2026 onwards; a UTC midnight is the day before west of UTC.
-        return Array(7).fill(0).map((_, i) => new Date(2026, 2, 1 + i, 12, 0, 0).toLocaleDateString(I18n.locale(), "dddd")).map(d => d[0].toUpperCase() + d.slice(1));
+    readonly property bool wantsDetectedLocation: pageActive && LocationService.timezone.auto
+    property bool _holdsLocationRef: false
+
+    function syncLocationRef(wanted) {
+        if (wanted === _holdsLocationRef)
+            return;
+        _holdsLocationRef = wanted;
+        LocationService.refCount += wanted ? 1 : -1;
+    }
+
+    onWantsDetectedLocationChanged: syncLocationRef(wantsDetectedLocation)
+
+    Component.onCompleted: {
+        TimeDateService.refCount++;
+        syncLocationRef(wantsDetectedLocation);
+    }
+    Component.onDestruction: {
+        TimeDateService.refCount--;
+        syncLocationRef(false);
+    }
+
+    readonly property var homeLocation: LocationService.resolve(LocationService.timezone)
+    readonly property var sunLocation: homeLocation ?? SkyPath.zoneLocation(zoneTable.text(), zone)
+
+    FileView {
+        id: zoneTable
+        path: (Quickshell.env("TZDIR") || "/usr/share/zoneinfo") + "/zone.tab"
+        blockLoading: true
+    }
+
+    readonly property string systemZone: TimeDateService.timezone
+    property string zone: ""
+    // The JS time zone has to be reset before anything recomputes dates for the new zone.
+    onSystemZoneChanged: {
+        Date.timeZoneUpdated();
+        zone = systemZone;
+    }
+    readonly property int minuteStamp: clock.date.getTime() / 60000
+
+    function hourText(date) {
+        const hours = SettingsData.use24HourClock ? date.getHours() : date.getHours() % 12 || 12;
+        return SettingsData.use24HourClock || SettingsData.padHours12Hour ? String(hours).padStart(2, "0") : String(hours);
+    }
+
+    function dateLine(date) {
+        const day = date.toLocaleDateString(I18n.locale(), Locale.LongFormat);
+        if (SettingsData.use24HourClock || !SettingsData.showAmPm)
+            return day;
+        return date.toLocaleTimeString(I18n.locale(), "AP") + "  " + day;
+    }
+
+    readonly property bool timedateAvailable: TimeDateService.available
+    onTimedateAvailableChanged: TimeDateService.loadTimezones()
+
+    property bool pickerOpen: false
+
+    readonly property bool timezoneLocationSet: LocationService.resolve(LocationService.timezone) !== null
+
+    Loader {
+        parent: root.parentModal?.dialogHostFor(root) ?? root
+        anchors.fill: parent
+        z: 100
+        active: root.pickerOpen
+        onLoaded: item.show(new Date())
+
+        sourceComponent: SettingsDatePicker {
+            dayNames: Array.from({
+                length: 7
+            }, (_, i) => I18n.locale().dayName((SettingsData.weekStart + i) % 7 || 7, Locale.ShortFormat))
+            weekStart: SettingsData.weekStart
+            onRejected: root.pickerOpen = false
+            onApplied: value => {
+                TimeDateService.setTime(value);
+                root.pickerOpen = false;
+            }
+        }
+    }
+
+    Timer {
+        interval: Timing.pollFast
+        repeat: true
+        running: root.pageActive && TimeDateService.ntp && !TimeDateService.ntpSynchronized
+        onTriggered: TimeDateService.getState()
+    }
+
+    SystemClock {
+        id: clock
+        precision: SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
+        enabled: root.pageActive && !TimeDateService.clockResetting
     }
 
     SettingsPage {
@@ -39,311 +129,86 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 tab: "time"
-                tags: ["time", "clock", "format", "24hour"]
-                title: I18n.tr("Time")
-                settingKey: "timeFormat"
+                tags: ["time", "date", "overview", "timezone"]
+                settingKey: "timeOverview"
                 iconName: "schedule"
 
-                SettingsDropdownRow {
-                    tab: "time"
-                    tags: ["time", "24hour", "12hour", "format", "locale"]
-                    settingKey: "clockFormat"
-                    text: I18n.tr("Format", "noun, time or date format setting label")
-                    readonly property var _sample: new Date(2000, 0, 1, 13, 0, 0)
-                    readonly property string _twelve: Qt.formatTime(_sample, "h:mm AP")
-                    readonly property string _twentyFour: Qt.formatTime(_sample, "HH:mm")
-                    options: [I18n.tr("System default"), _twelve, _twentyFour]
-                    currentValue: {
-                        switch (SettingsData.clockFormat) {
-                        case "12h":
-                            return _twelve;
-                        case "24h":
-                            return _twentyFour;
-                        default:
-                            return I18n.tr("System default");
-                        }
-                    }
-                    onValueChanged: value => {
-                        if (value === _twelve) {
-                            SettingsData.set("clockFormat", "12h");
-                            return;
-                        }
-                        if (value === _twentyFour) {
-                            SettingsData.set("clockFormat", "24h");
-                            return;
-                        }
-                        SettingsData.set("clockFormat", "auto");
-                    }
-                }
-
-                SettingsToggleRow {
-                    tab: "time"
-                    tags: ["time", "seconds", "clock"]
-                    settingKey: "showSeconds"
-                    text: I18n.tr("Show seconds")
-                    checked: SettingsData.showSeconds
-                    onToggled: checked => SettingsData.set("showSeconds", checked)
-                }
-
-                SettingsToggleRow {
-                    enabled: !SettingsData.use24HourClock
-                    tab: "time"
-                    tags: ["time", "12hour", "format", "padding", "leading", "zero"]
-                    settingKey: "padHours12Hour"
-                    text: I18n.tr("Leading zero on hours")
-                    checked: SettingsData.padHours12Hour
-                    onToggled: checked => SettingsData.set("padHours12Hour", checked)
-                }
-
-                SettingsToggleRow {
-                    enabled: !SettingsData.use24HourClock
-                    tab: "time"
-                    tags: ["time", "12hour", "format", "am", "pm", "meridiem"]
-                    settingKey: "showAmPm"
-                    text: I18n.tr("Show AM/PM")
-                    checked: SettingsData.showAmPm
-                    onToggled: checked => SettingsData.set("showAmPm", checked)
-                }
-            }
-        }
-
-        SettingsDeferred {
-            SettingsCard {
-                tab: "time"
-                tags: ["date", "format", "calendar"]
-                title: I18n.tr("Date")
-                settingKey: "dateFormat"
-                iconName: "calendar_today"
-
-                SettingsToggleRow {
-                    tab: "time"
-                    tags: ["show", "week"]
-                    settingKey: "showWeekNumber"
-                    text: I18n.tr("Show week number")
-                    checked: SettingsData.showWeekNumber
-                    onToggled: checked => SettingsData.set("showWeekNumber", checked)
-                }
-
-                SettingsDropdownRow {
-                    tab: "time"
-                    tags: ["first", "day", "week"]
-                    settingKey: "firstDayOfWeek"
-                    text: I18n.tr("First day of week")
-                    options: [root._systemDefaultLabel].concat(root._dayNames())
-                    currentValue: {
-                        if (SettingsData.firstDayOfWeek < 0 || SettingsData.firstDayOfWeek >= 7)
-                            return root._systemDefaultLabel;
-                        return root._dayNames()[root.weekStartJs()];
-                    }
-                    onValueChanged: value => {
-                        if (value === root._systemDefaultLabel) {
-                            SettingsData.set("firstDayOfWeek", -1);
-                            return;
-                        }
-                        SettingsData.set("firstDayOfWeek", root._dayNames().indexOf(value));
-                    }
-                }
-
-                SettingsDropdownRow {
-                    tab: "time"
-                    tags: ["date", "format", "topbar"]
-                    settingKey: "clockDateFormat"
-                    text: I18n.tr("Bar format")
-                    description: I18n.tr("Preview: %1", "date format setting description, %1 is the current date formatted").arg(SettingsData.clockDateFormat ? new Date().toLocaleDateString(I18n.locale(), SettingsData.clockDateFormat) : new Date().toLocaleDateString(I18n.locale(), "ddd d"))
-                    options: [I18n.tr("System default", "date format option"), I18n.tr("Day date", "date format option"), I18n.tr("Day month date", "date format option"), I18n.tr("Month date", "date format option"), I18n.tr("Numeric (M/D)", "date format option"), I18n.tr("Numeric (D/M)", "date format option"), I18n.tr("Full with year", "date format option"), I18n.tr("ISO date", "date format option"), I18n.tr("Full day & month", "date format option"), I18n.tr("Custom", "date format option") + "…"]
-                    currentValue: {
-                        if (!SettingsData.clockDateFormat || SettingsData.clockDateFormat.length === 0)
-                            return I18n.tr("System default", "date format option");
-                        const presets = [
-                            {
-                                "format": "ddd d",
-                                "label": I18n.tr("Day date", "date format option")
-                            },
-                            {
-                                "format": "ddd MMM d",
-                                "label": I18n.tr("Day month date", "date format option")
-                            },
-                            {
-                                "format": "MMM d",
-                                "label": I18n.tr("Month date", "date format option")
-                            },
-                            {
-                                "format": "M/d",
-                                "label": I18n.tr("Numeric (M/D)", "date format option")
-                            },
-                            {
-                                "format": "d/M",
-                                "label": I18n.tr("Numeric (D/M)", "date format option")
-                            },
-                            {
-                                "format": "ddd d MMM yyyy",
-                                "label": I18n.tr("Full with year", "date format option")
-                            },
-                            {
-                                "format": "yyyy-MM-dd",
-                                "label": I18n.tr("ISO date", "date format option")
-                            },
-                            {
-                                "format": "dddd, MMMM d",
-                                "label": I18n.tr("Full day & month", "date format option")
-                            }
-                        ];
-                        const match = presets.find(p => p.format === SettingsData.clockDateFormat);
-                        return match ? match.label : I18n.tr("Custom") + ": " + SettingsData.clockDateFormat;
-                    }
-                    onValueChanged: value => {
-                        const formatMap = {};
-                        formatMap[I18n.tr("System default", "date format option")] = "";
-                        formatMap[I18n.tr("Day date", "date format option")] = "ddd d";
-                        formatMap[I18n.tr("Day month date", "date format option")] = "ddd MMM d";
-                        formatMap[I18n.tr("Month date", "date format option")] = "MMM d";
-                        formatMap[I18n.tr("Numeric (M/D)", "date format option")] = "M/d";
-                        formatMap[I18n.tr("Numeric (D/M)", "date format option")] = "d/M";
-                        formatMap[I18n.tr("Full with year", "date format option")] = "ddd d MMM yyyy";
-                        formatMap[I18n.tr("ISO date", "date format option")] = "yyyy-MM-dd";
-                        formatMap[I18n.tr("Full day & month", "date format option")] = "dddd, MMMM d";
-                        root.editingBarFormat = value === I18n.tr("Custom", "date format option") + "…";
-                        if (root.editingBarFormat)
-                            return;
-                        SettingsData.set("clockDateFormat", formatMap[value]);
-                    }
-                }
-
-                DTextField {
-                    id: customFormatInput
-                    outlined: true
-                    leftIconName: "calendar_today"
-                    labelText: I18n.tr("Format")
-                    visible: root.editingBarFormat || root.isCustomFormat(SettingsData.clockDateFormat)
-                    placeholderText: I18n.tr("Enter custom top bar format (e.g., ddd MMM d)")
-                    text: SettingsData.clockDateFormat
-                    onTextChanged: {
-                        if (visible && text)
-                            SettingsData.set("clockDateFormat", text);
-                    }
-                }
-
-                SettingsDropdownRow {
-                    tab: "time"
-                    tags: ["date", "format", "lock", "screen"]
-                    settingKey: "lockDateFormat"
-                    text: I18n.tr("Lock screen format")
-                    description: I18n.tr("Preview: %1").arg(SettingsData.lockDateFormat ? new Date().toLocaleDateString(I18n.locale(), SettingsData.lockDateFormat) : new Date().toLocaleDateString(I18n.locale(), Locale.LongFormat))
-                    options: [I18n.tr("System default", "date format option"), I18n.tr("Day date", "date format option"), I18n.tr("Day month date", "date format option"), I18n.tr("Month date", "date format option"), I18n.tr("Numeric (M/D)", "date format option"), I18n.tr("Numeric (D/M)", "date format option"), I18n.tr("Full with year", "date format option"), I18n.tr("ISO date", "date format option"), I18n.tr("Full day & month", "date format option"), I18n.tr("Custom", "date format option") + "…"]
-                    currentValue: {
-                        if (!SettingsData.lockDateFormat || SettingsData.lockDateFormat.length === 0)
-                            return I18n.tr("System default", "date format option");
-                        const presets = [
-                            {
-                                "format": "ddd d",
-                                "label": I18n.tr("Day date", "date format option")
-                            },
-                            {
-                                "format": "ddd MMM d",
-                                "label": I18n.tr("Day month date", "date format option")
-                            },
-                            {
-                                "format": "MMM d",
-                                "label": I18n.tr("Month date", "date format option")
-                            },
-                            {
-                                "format": "M/d",
-                                "label": I18n.tr("Numeric (M/D)", "date format option")
-                            },
-                            {
-                                "format": "d/M",
-                                "label": I18n.tr("Numeric (D/M)", "date format option")
-                            },
-                            {
-                                "format": "ddd d MMM yyyy",
-                                "label": I18n.tr("Full with year", "date format option")
-                            },
-                            {
-                                "format": "yyyy-MM-dd",
-                                "label": I18n.tr("ISO date", "date format option")
-                            },
-                            {
-                                "format": "dddd, MMMM d",
-                                "label": I18n.tr("Full day & month", "date format option")
-                            }
-                        ];
-                        const match = presets.find(p => p.format === SettingsData.lockDateFormat);
-                        return match ? match.label : I18n.tr("Custom") + ": " + SettingsData.lockDateFormat;
-                    }
-                    onValueChanged: value => {
-                        const formatMap = {};
-                        formatMap[I18n.tr("System default", "date format option")] = "";
-                        formatMap[I18n.tr("Day date", "date format option")] = "ddd d";
-                        formatMap[I18n.tr("Day month date", "date format option")] = "ddd MMM d";
-                        formatMap[I18n.tr("Month date", "date format option")] = "MMM d";
-                        formatMap[I18n.tr("Numeric (M/D)", "date format option")] = "M/d";
-                        formatMap[I18n.tr("Numeric (D/M)", "date format option")] = "d/M";
-                        formatMap[I18n.tr("Full with year", "date format option")] = "ddd d MMM yyyy";
-                        formatMap[I18n.tr("ISO date", "date format option")] = "yyyy-MM-dd";
-                        formatMap[I18n.tr("Full day & month", "date format option")] = "dddd, MMMM d";
-                        root.editingLockFormat = value === I18n.tr("Custom", "date format option") + "…";
-                        if (root.editingLockFormat)
-                            return;
-                        SettingsData.set("lockDateFormat", formatMap[value]);
-                    }
-                }
-
-                DTextField {
-                    id: customLockFormatInput
-                    outlined: true
-                    leftIconName: "calendar_today"
-                    labelText: I18n.tr("Format")
-                    visible: root.editingLockFormat || root.isCustomFormat(SettingsData.lockDateFormat)
-                    placeholderText: I18n.tr("Enter custom lock screen format (e.g., dddd, MMMM d)")
-                    text: SettingsData.lockDateFormat
-                    onTextChanged: {
-                        if (visible && text)
-                            SettingsData.set("lockDateFormat", text);
-                    }
-                }
-
                 SettingsRow {
-                    visible: customFormatInput.visible || customLockFormatInput.visible
                     body: Column {
                         width: parent.width
-                        spacing: Theme.spacingXS
+                        spacing: Theme.spacingM
 
-                        StyledText {
-                            text: I18n.tr("Format legend")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.primary
-                            font.weight: Theme.fontWeightMedium
-                        }
-
-                        Grid {
-                            id: formatLegend
-
-                            readonly property string day: I18n.tr("Day", "date format legend, calendar day")
-                            readonly property string month: I18n.tr("Month", "date format legend, calendar month")
-                            readonly property string year: I18n.tr("Year", "date format legend, calendar year")
-                            readonly property string thisYear: new Date().getFullYear().toString()
-                            readonly property var entries: [["d", day, "1-31"], ["dd", day, "01-31"], ["ddd", day, I18n.locale().dayName(1, Locale.ShortFormat)], ["dddd", day, I18n.locale().dayName(1, Locale.LongFormat)], ["M", month, "1-12"], ["MM", month, "01-12"], ["MMM", month, I18n.locale().monthName(0, Locale.ShortFormat)], ["MMMM", month, I18n.locale().monthName(0, Locale.LongFormat)], ["yy", year, thisYear.slice(-2)], ["yyyy", year, thisYear]]
-
+                        Row {
                             width: parent.width
-                            columns: 2
-                            rows: 5
-                            flow: Grid.TopToBottom
-                            columnSpacing: Theme.spacingL
-                            rowSpacing: Theme.spacingXXS
+                            spacing: Theme.spacingL
 
-                            Repeater {
-                                model: formatLegend.entries
+                            DAnalogClock {
+                                id: dial
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Theme.buttonHeightM * 2
+                                height: width
+                                hours: clock.date.getHours()
+                                minutes: clock.date.getMinutes()
+                                seconds: clock.date.getSeconds()
+                                showSeconds: SettingsData.showSeconds
+                                color: Theme.primary
+                                backgroundColor: Theme.surfaceContainerHighest
+                                facePadding: 0
+                            }
+
+                            Column {
+                                id: timeColumn
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - dial.width - zoneColumn.width - parent.spacing * 2
+                                spacing: Theme.spacingXS
+
+                                DClockFace {
+                                    // Sized to the digits, since the face centers them in its width.
+                                    width: Math.min(timeColumn.width, Math.ceil(height / inkRatio * (SettingsData.showSeconds ? fullAdvance : rowAdvance)))
+                                    height: Theme.buttonHeightM
+                                    hours: root.hourText(clock.date)
+                                    minutes: String(clock.date.getMinutes()).padStart(2, "0")
+                                    seconds: SettingsData.showSeconds ? String(clock.date.getSeconds()).padStart(2, "0") : ""
+                                    color: Theme.surfaceText
+                                    minutesColor: Theme.primary
+                                }
 
                                 StyledText {
-                                    required property var modelData
+                                    width: parent.width
+                                    text: root.dateLine(clock.date)
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    color: Theme.surfaceVariantText
+                                    elide: Text.ElideRight
+                                }
+                            }
 
-                                    width: (formatLegend.width - formatLegend.columnSpacing) / 2
-                                    text: "• %1 - %2 (%3)".arg(modelData[0]).arg(modelData[1]).arg(modelData[2])
+                            Column {
+                                id: zoneColumn
+                                spacing: Theme.spacingXXS
+
+                                StyledText {
+                                    anchors.right: parent.right
+                                    text: TimeDateService.timezone ? root.zoneLabel(TimeDateService.timezone) : ""
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    color: Theme.surfaceText
+                                }
+
+                                StyledText {
+                                    anchors.right: parent.right
+                                    text: root.utcOffsetText(clock.date) + " / " + clock.date.toLocaleTimeString(I18n.locale(), "t").trim()
                                     font.pixelSize: Theme.fontSizeSmall
                                     color: Theme.surfaceVariantText
                                 }
                             }
                         }
+
+                        SettingsSkyView {
+                            width: parent.width
+                            visible: root.sunLocation !== null
+                            location: root.sunLocation
+                            now: root.minuteStamp * 60000
+                            zone: root.zone
+                        }
                     }
                 }
             }
@@ -352,45 +217,94 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 tab: "time"
-                title: I18n.tr("Calendar")
-                settingKey: "calendarSettings"
-                iconName: "event"
-                tags: ["calendar", "backend", "tasks", "events"]
+                tags: ["time", "timezone", "ntp", "sync", "system"]
+                title: I18n.tr("System", "settings section title for system clock settings")
+                settingKey: "timeSystem"
+                iconName: "dns"
+                visible: TimeDateService.available
 
-                SettingsDropdownRow {
+                SettingsToggleRow {
+                    visible: TimeDateService.canNtp
                     tab: "time"
-                    tags: ["calendar", "backend", "daemon", "khal", "dankcalendar", "events"]
-                    settingKey: "calendarBackend"
-                    text: I18n.tr("Calendar backend")
-                    readonly property var _backendValues: ["auto", "khal", "dankcal"]
-                    readonly property var _backendLabels: [I18n.tr("Auto", "calendar backend option"), "khal", I18n.tr("Dux Calendar", "calendar backend option")]
-                    options: _backendLabels
-                    currentValue: _backendLabels[Math.max(0, _backendValues.indexOf(SettingsData.calendarBackend))]
-                    onValueChanged: value => {
-                        const idx = _backendLabels.indexOf(value);
-                        if (idx < 0)
-                            return;
-                        SettingsData.set("calendarBackend", _backendValues[idx]);
+                    tags: ["time", "ntp", "sync", "automatic", "network"]
+                    settingKey: "ntp"
+                    text: I18n.tr("Set time automatically", "toggle, sync the system clock with a time server (NTP)")
+                    // The kernel keeps reporting synced for a while after NTP stops, so the status only means something while it is on.
+                    description: !TimeDateService.ntp ? "" : TimeDateService.ntpSynchronized ? I18n.tr("Synced with time server", "NTP status, system clock is synchronized with a time server") : I18n.tr("Not synced", "NTP status, system clock is not synchronized with a time server")
+                    checked: TimeDateService.ntp
+                    enabled: !TimeDateService.busy
+                    onToggled: checked => TimeDateService.setNtp(checked)
+                }
+
+                SettingsToggleRow {
+                    tab: "time"
+                    tags: ["time", "timezone", "zone", "automatic", "location", "travel"]
+                    settingKey: "timezoneAuto"
+                    text: I18n.tr("Set time zone automatically", "toggle, update the system time zone from the location")
+                    description: {
+                        if (!SessionData.timezoneAuto)
+                            return I18n.tr("Picks the time zone from your location", "automatic time zone toggle description while it is off");
+                        if (!root.timezoneLocationSet)
+                            return I18n.tr("No location set", "automatic time zone status when no location is configured");
+                        return TimeDateService.autoFailed ? I18n.tr("Could not change the time zone automatically", "automatic time zone status when the system refused the change") : "";
                     }
+                    checked: SessionData.timezoneAuto
+                    onToggled: checked => SessionData.set("timezoneAuto", checked)
+                }
+
+                SettingsLocationPicker {
+                    visible: SessionData.timezoneAuto
+                    overridable: true
+                    overridden: SessionData.timezoneLocationOverride
+                    autoDetect: SessionData.timezoneLocationAuto
+                    location: SessionData.timezoneLocation
+                    onOverrideToggled: checked => SessionData.set("timezoneLocationOverride", checked)
+                    onAutoToggled: checked => SessionData.set("timezoneLocationAuto", checked)
+                    onPicked: location => SessionData.set("timezoneLocation", location)
                 }
 
                 SettingsDropdownRow {
+                    id: timezoneRow
                     tab: "time"
-                    tags: ["calendar", "tasks", "list", "default", "caldav", "todo"]
-                    settingKey: "defaultTaskCalendarId"
-                    visible: CalendarService.isDankActive && _taskLists.length > 0
-                    text: I18n.tr("Default task list")
-                    readonly property var _taskLists: (CalendarService.calendars || []).filter(c => c.holdsTasks && !c.readOnly && !c.hidden)
-                    readonly property var _labels: [I18n.tr("Auto")].concat(_taskLists.map(c => c.name))
-                    options: _labels
-                    currentValue: {
-                        const idx = _taskLists.findIndex(c => c.id === SettingsData.defaultTaskCalendarId);
-                        return idx >= 0 ? _labels[idx + 1] : I18n.tr("Auto");
-                    }
+                    tags: ["time", "timezone", "zone", "region", "city"]
+                    settingKey: "timezone"
+                    text: I18n.tr("Time zone", "settings row label, system time zone")
+                    enableFuzzySearch: true
+                    description: SessionData.timezoneAuto ? I18n.tr("Turn off automatic time zone to change manually", "time zone row note while the automatic time zone is on") : ""
+                    enabled: !TimeDateService.busy && !SessionData.timezoneAuto
+                    options: TimeDateService.timezones.map(id => root.zoneLabel(id))
+                    currentValue: TimeDateService.timezone ? root.zoneLabel(TimeDateService.timezone) : ""
                     onValueChanged: value => {
-                        const idx = _labels.indexOf(value);
-                        SettingsData.set("defaultTaskCalendarId", idx > 0 ? _taskLists[idx - 1].id : "");
+                        const id = TimeDateService.timezones.find(z => root.zoneLabel(z) === value);
+                        if (id && id !== TimeDateService.timezone)
+                            TimeDateService.setTimezone(id, () => timezoneRow.resync());
                     }
+                }
+
+                SettingsRow {
+                    tab: "time"
+                    tags: ["time", "date", "manual", "set", "clock"]
+                    settingKey: "manualTime"
+                    title: I18n.tr("Set date and time manually", "settings row title, opens the manual date and time picker")
+                    subtitle: TimeDateService.ntp ? I18n.tr("Turn off automatic time to change manually", "manual date and time row note while NTP sync is on") : ""
+                    clickable: true
+                    enabled: !TimeDateService.ntp && !TimeDateService.busy
+                    onClicked: root.pickerOpen = true
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
+                tab: "time"
+                tags: ["format", "date", "time", "region", "locale"]
+                settingKey: "timeFormats"
+
+                SettingsNavRow {
+                    iconName: "globe"
+                    title: I18n.tr("Region", "settings page name for language, formats and location")
+                    hint: SettingsTabs.page("region")?.hint ?? ""
+                    onClicked: keyboard => root.parentModal?.navigateTo("region", keyboard)
                 }
             }
         }

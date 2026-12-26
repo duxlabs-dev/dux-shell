@@ -101,6 +101,8 @@ CATEGORY_KEYWORDS = {
 TAB_INDEX_MAP = {
     "DateTimeTab.qml": 1,
     "WeatherSettingsTab.qml": 56,
+    "CalendarTab.qml": 97,
+    "IslandClockTab.qml": 98,
     "KeybindsTab.qml": 2,
     "DBarTab.qml": 3,
     "WidgetsTab.qml": 22,
@@ -170,7 +172,7 @@ TAB_INDEX_MAP = {
     "DesktopWidgetTab.qml": 63,
     "DashSysmonCardTab.qml": 91,
     "AudioTab.qml": 29,
-    "LocaleTab.qml": 30,
+    "RegionTab.qml": 30,
     "GreeterTab.qml": 31,
     "MuxTab.qml": 32,
     "DefaultAppsTab.qml": 34,
@@ -194,6 +196,9 @@ PAGE_PART_FILES = {
     "DisplayConfig/NiriOutputSettings.qml": ("DisplayConfigTab.qml", "isNiri"),
     "DisplayConfig/HyprlandOutputSettings.qml": ("DisplayConfigTab.qml", "isHyprland"),
 }
+
+# Whole pages that only work while a feature is on, though the sidebar does not gate them.
+PAGE_CONDITIONS = {"IslandClockTab.qml": "islandEnabled"}
 
 # Extra sidebar tabIndexes that reuse a file already in TAB_INDEX_MAP.
 TAB_INDEX_ALIASES = {70}
@@ -688,7 +693,7 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
             page_meta = hub_meta.get(file_page) if file_page else None
             page_condition = page_meta[2] if page_meta else tab_meta.get(tab_index, TAB_META_DEFAULT)[2]
             own_condition = visibility_condition(visible_raw) if visible_raw else None
-            condition_key = page_condition
+            condition_key = page_condition or PAGE_CONDITIONS.get(filename)
             if visible_raw:
                 if filename == "WorkspacesTab.qml" and setting_key == "workspaceFollowFocus":
                     condition_key = "workspaceFollowFocusCapable"

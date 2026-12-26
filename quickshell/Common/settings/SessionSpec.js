@@ -150,17 +150,38 @@ var LOCAL_SPEC = {
     displayContrast: {
         def: 1.0
     },
-    latitude: {
-        def: 0.0
-    },
-    longitude: {
-        def: 0.0
-    },
     nightModeUseIPLocation: {
         def: false
     },
-    nightModeLocationName: {
-        def: ""
+    nightModeLocation: {
+        def: null,
+        coerce: Shared.coerceLocation
+    },
+    nightModeLocationOverride: {
+        def: false
+    },
+    themeModeLocationOverride: {
+        def: false
+    },
+    themeModeUseIPLocation: {
+        def: false
+    },
+    themeModeLocation: {
+        def: null,
+        coerce: Shared.coerceLocation
+    },
+    timezoneAuto: {
+        def: false
+    },
+    timezoneLocationOverride: {
+        def: false
+    },
+    timezoneLocationAuto: {
+        def: false
+    },
+    timezoneLocation: {
+        def: null,
+        coerce: Shared.coerceLocation
     },
     themeModeAutoEnabled: {
         def: false
@@ -179,9 +200,6 @@ var LOCAL_SPEC = {
     },
     themeModeEndMinute: {
         def: 0
-    },
-    themeModeShareGammaSettings: {
-        def: true
     },
     dockPins: {
         def: {

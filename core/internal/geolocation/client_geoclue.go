@@ -37,6 +37,7 @@ const geoClueSetupTimeout = 3 * time.Second
 
 type GeoClueClient struct {
 	currLocation  *Location
+	seededAt      time.Time // when currLocation came from the IP lookup, zero for a GeoClue fix
 	locationMutex sync.RWMutex
 	seedMutex     sync.Mutex
 
@@ -203,6 +204,7 @@ func (c *GeoClueClient) handleLocationUpdated(path dbus.ObjectPath) error {
 	c.locationMutex.Lock()
 	c.currLocation.Latitude = dbusutil.AsOr(lat, 0.0)
 	c.currLocation.Longitude = dbusutil.AsOr(long, 0.0)
+	c.seededAt = time.Time{}
 	c.locationMutex.Unlock()
 
 	c.notifySubscribers()
@@ -234,6 +236,7 @@ func (c *GeoClueClient) seedLocation(loc Location) Location {
 	}
 	log.Info("Seeded GeoClue2 with IP location")
 	*c.currLocation = loc
+	c.seededAt = time.Now()
 	return loc
 }
 
@@ -253,6 +256,16 @@ func (c *GeoClueClient) GetLocation() (Location, error) {
 		return Location{}, fmt.Errorf("GeoClue2 has no fix, IP location seed failed: %w", err)
 	}
 	return c.seedLocation(ipLoc.Location), nil
+}
+
+func (c *GeoClueClient) ForgetIPLocation() {
+	c.locationMutex.Lock()
+	defer c.locationMutex.Unlock()
+	if c.seededAt.IsZero() || lookedUpRecently(c.seededAt) {
+		return
+	}
+	*c.currLocation = Location{}
+	c.seededAt = time.Time{}
 }
 
 func (c *GeoClueClient) currentLocation() Location {

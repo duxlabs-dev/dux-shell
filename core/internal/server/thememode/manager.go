@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/geolocation"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/localtime"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/loginctl"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wayland"
@@ -60,7 +61,7 @@ func NewManager() *Manager {
 		updateTrigger: make(chan struct{}, 1),
 	}
 
-	m.updateState(time.Now())
+	m.updateState(localtime.Now())
 
 	m.wg.Add(1)
 	go m.schedulerLoop()
@@ -192,10 +193,17 @@ func (m *Manager) WatchLoginctl(lm *loginctl.Manager) {
 	m.wg.Go(func() {
 		defer lm.Unsubscribe("thememode", ch)
 		slept := false
+		refresh := time.NewTimer(0)
+		refresh.Stop()
+		defer refresh.Stop()
 		for {
 			select {
 			case <-m.stopChan:
 				return
+			case <-refresh.C:
+				if retry := m.refreshLocation(); retry > 0 {
+					refresh.Reset(retry)
+				}
 			case state, ok := <-ch:
 				if !ok {
 					return
@@ -207,6 +215,7 @@ func (m *Manager) WatchLoginctl(lm *loginctl.Manager) {
 				if slept {
 					slept = false
 					m.resetLocationRetry()
+					refresh.Reset(0)
 				}
 				m.TriggerUpdate()
 			}
@@ -220,7 +229,7 @@ func (m *Manager) schedulerLoop() {
 	var timer *time.Timer
 	for {
 		config := m.getConfig()
-		now := time.Now()
+		now := localtime.Now()
 		var isLight bool
 		var next time.Time
 		if config.Enabled {
@@ -355,6 +364,41 @@ func (m *Manager) locationRetryDelay(config Config) time.Duration {
 		return noLocationRecheck
 	}
 	return geolocation.RetryDelay(m.locationFailures)
+}
+
+// refreshLocation looks the IP location up again and returns when to retry, or 0 when done.
+// The schedule keeps the cached location until the lookup succeeds.
+func (m *Manager) refreshLocation() time.Duration {
+	m.locationMutex.RLock()
+	client := m.geoClient
+	m.locationMutex.RUnlock()
+	if client == nil {
+		return 0
+	}
+	client.ForgetIPLocation()
+
+	config := m.getConfig()
+	if !config.Enabled || config.Mode != "location" || !config.UseIPLocation {
+		m.locationMutex.Lock()
+		m.cachedIPLat = nil
+		m.cachedIPLon = nil
+		m.locationMutex.Unlock()
+		return 0
+	}
+
+	location, err := client.GetLocation()
+
+	m.locationMutex.Lock()
+	defer m.locationMutex.Unlock()
+	if err != nil {
+		m.locationFailures++
+		return geolocation.RetryDelay(m.locationFailures)
+	}
+	m.locationFailures = 0
+	m.cachedIPLat = &location.Latitude
+	m.cachedIPLon = &location.Longitude
+	m.TriggerUpdate()
+	return 0
 }
 
 func (m *Manager) resetLocationRetry() {
