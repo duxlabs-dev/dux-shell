@@ -120,7 +120,7 @@ Item {
     SystemClock {
         id: clock
         precision: SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
-        enabled: root.pageActive
+        enabled: root.pageActive && !TimeDateService.clockResetting
     }
 
     SettingsPage {

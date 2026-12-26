@@ -189,7 +189,7 @@ Item {
     SystemClock {
         id: systemClock
 
-        enabled: root.enabled && root.visible && root.clockVisible
+        enabled: root.enabled && root.visible && root.clockVisible && !TimeDateService.clockResetting
         precision: SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 

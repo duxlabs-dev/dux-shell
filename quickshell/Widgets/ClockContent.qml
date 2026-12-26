@@ -236,7 +236,7 @@ Item {
 
     SystemClock {
         id: systemClock
-        enabled: root.live
+        enabled: root.live && !TimeDateService.clockResetting
         precision: SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 

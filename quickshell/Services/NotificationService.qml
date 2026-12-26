@@ -654,7 +654,7 @@ Singleton {
     SystemClock {
         id: minuteClock
         precision: SystemClock.Minutes
-        enabled: root.relativeTimesShown || SettingsData.hasTimedNotificationRules
+        enabled: !TimeDateService.clockResetting && (root.relativeTimesShown || SettingsData.hasTimedNotificationRules)
     }
 
     // Views that show relative times without calling onOverlayOpen(), such

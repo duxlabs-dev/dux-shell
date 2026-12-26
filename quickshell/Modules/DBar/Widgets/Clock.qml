@@ -107,7 +107,7 @@ BasePill {
 
     SystemClock {
         id: systemClock
-        enabled: root.tooltipClockActive || (root.visible && root.secondaryNeedsOffset)
+        enabled: !TimeDateService.clockResetting && (root.tooltipClockActive || (root.visible && root.secondaryNeedsOffset))
         precision: root.tooltipClockActive ? (SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes) : SystemClock.Hours
         onDateChanged: {
             if (root.tooltipClockActive || (root.visible && root.secondaryNeedsOffset))

@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.Common
+import qs.Services
 import qs.DCommon.Widgets
 
 Item {
@@ -21,6 +22,7 @@ Item {
 
     SystemClock {
         id: systemClock
+        enabled: !TimeDateService.clockResetting
         precision: SystemClock.Minutes
     }
 

@@ -1020,7 +1020,7 @@ Card {
 
     SystemClock {
         id: systemClock
-        enabled: root.live
+        enabled: root.live && !TimeDateService.clockResetting
         precision: SystemClock.Hours
     }
 

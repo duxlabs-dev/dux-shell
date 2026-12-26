@@ -26,15 +26,25 @@ Singleton {
     property string lookupKey: ""
     property string lookupZone: ""
     readonly property bool busy: pending > 0
+    property bool clockResetting: false
 
     onRefCountChanged: syncSubscription()
     onAvailableChanged: {
         syncSubscription();
         syncAutoTimezone(true);
     }
-    onTimezoneChanged: Date.timeZoneUpdated()
+    onTimezoneChanged: {
+        Date.timeZoneUpdated();
+        refreshClocks();
+    }
+    onNtpSynchronizedChanged: refreshClocks()
 
     Component.onCompleted: syncAutoTimezone()
+
+    function refreshClocks() {
+        clockResetting = true;
+        clockResetting = false;
+    }
 
     function syncSubscription() {
         const subscribed = DMSService.activeSubscriptions.includes("timedate");
@@ -170,7 +180,7 @@ Singleton {
     function setTime(date) {
         sendAction("timedate.setTime", {
             "usec": date.getTime() * 1000
-        });
+        }, undefined, refreshClocks);
     }
 
     function setNtp(enabled) {
@@ -179,13 +189,15 @@ Singleton {
         });
     }
 
-    function sendAction(method, params, onError) {
+    function sendAction(method, params, onError, onSuccess) {
         pending++;
         // wait for 5 minutes, same as polkit prompt expiry time
         DMSService.sendRequest(method, params, response => {
             pending--;
-            if (!response.error)
+            if (!response.error) {
+                onSuccess?.();
                 return;
+            }
             root.log.warn(method + " failed: " + response.error);
             ToastService.showError(I18n.tr("Could not change date and time settings", "toast title when a system time zone or NTP change is rejected"), response.error);
             root.getState();
