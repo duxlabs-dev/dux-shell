@@ -45,7 +45,7 @@ Singleton {
     property int retryAttempts: 0
     property int maxRetryAttempts: 3
     property int retryDelay: 30000
-    property int lastFetchTime: 0
+    property real lastFetchTime: 0
     property int minFetchInterval: 30000
     property int persistentRetryCount: 0
     property int _geocodeReqId: 0
@@ -748,12 +748,12 @@ Singleton {
             root.cancelFetch();
         }
 
-        const now = Date.now();
-        if (!moved && now - root.lastFetchTime < root.minFetchInterval) {
+        const age = Date.now() - root.lastFetchTime;
+        if (!moved && age >= 0 && age < root.minFetchInterval) {
             return;
         }
 
-        root.lastFetchTime = now;
+        root.lastFetchTime = 0;
         root._weatherCoords = {
             latitude: lat,
             longitude: lon
@@ -797,6 +797,7 @@ Singleton {
             return;
         }
         root.lastFetchError = "";
+        root.lastFetchTime = Date.now();
         root.handleWeatherSuccess();
     }
 
@@ -999,12 +1000,6 @@ Singleton {
                 }
             }
         }
-
-        onExited: exitCode => {
-            if (exitCode !== 0) {
-                root.handleWeatherFailure();
-            }
-        }
     }
 
     Process {
@@ -1041,12 +1036,6 @@ Singleton {
                 } catch (e) {
                     root.handleWeatherFailure();
                 }
-            }
-        }
-
-        onExited: exitCode => {
-            if (exitCode !== 0) {
-                root.handleWeatherFailure();
             }
         }
     }
@@ -1098,6 +1087,22 @@ Singleton {
                 return;
             }
             root.getLocationFromCoords(data.latitude, data.longitude);
+        }
+    }
+
+    Connections {
+        target: NetworkService
+        enabled: root.refCount > 0 && SettingsData.weatherEnabled
+
+        function onNetworkStatusChanged() {
+            const retrying = retryTimer.running || persistentRetryTimer.running;
+            if ((root.weather.available && root.location && !retrying) || NetworkService.networkStatus === "disconnected")
+                return;
+            retryTimer.stop();
+            persistentRetryTimer.stop();
+            root.retryAttempts = 0;
+            root.persistentRetryCount = 0;
+            root.forceRefresh();
         }
     }
 
