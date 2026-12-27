@@ -177,6 +177,9 @@ func (g *realGitClient) PlainClone(path string, url string) error {
 		URL:           url,
 		Progress:      os.Stdout,
 		ClientOptions: gitssh.ClientOptions(),
+		Depth:         1,
+		SingleBranch:  true,
+		Tags:          git.NoTags,
 	})
 	return err
 }
@@ -192,8 +195,11 @@ func (g *realGitClient) Pull(path string) error {
 		return err
 	}
 
-	err = worktree.Pull(&git.PullOptions{ClientOptions: gitssh.ClientOptions()})
-	if err != nil && err.Error() != "already up-to-date" {
+	err = worktree.Pull(&git.PullOptions{
+		ClientOptions: gitssh.ClientOptions(),
+		Depth:         1,
+	})
+	if err != nil && !errors.Is(err, git.NoErrAlreadyUpToDate) {
 		return err
 	}
 
