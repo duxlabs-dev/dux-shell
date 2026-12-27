@@ -3,7 +3,7 @@
 #
 # Usage: port.sh <target-branch> <sha> [<sha>...]
 #
-# Already-ported commits are skipped. Conflicts get a port/<sha>-<ver>
+# Commits already on the target are skipped. Conflicts get a port/<sha>-<ver>
 # branch and a comment on the "Port status: <target>" tracking issue.
 #
 # Requires: full-history checkout, git identity, push access, gh auth.
@@ -50,6 +50,12 @@ already_ported() {
     return 0
   fi
   return 1
+}
+
+# True when a stopped cherry-pick has nothing left to apply: the target already has the change
+pick_is_empty() {
+  git rev-parse --verify --quiet CHERRY_PICK_HEAD >/dev/null || return 1
+  [ "$(git write-tree 2>/dev/null)" = "$(git rev-parse 'HEAD^{tree}')" ]
 }
 
 report_conflict() {
@@ -115,8 +121,14 @@ for sha in "${shas[@]}"; do
     log "picked ${short}"
     picked=$((picked + 1))
   else
+    empty=false
+    if pick_is_empty; then empty=true; fi
     git cherry-pick --abort || { log "could not abort ${short}; stopping"; exit 1; }
-    report_conflict "$sha"
+    if $empty; then
+      log "skip ${short}: already on ${TARGET}"
+    else
+      report_conflict "$sha"
+    fi
   fi
 done
 
