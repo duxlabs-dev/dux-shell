@@ -2,18 +2,40 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Window
 import Quickshell
 import qs.Common
 import qs.Services
 import qs.Widgets
 import qs.DCommon.Session
+import "../../Common/LockWallpaper.js" as LockWallpaper
 import "../../Common/WallpaperPosition.js" as WallpaperPosition
 
 Item {
     id: root
+    readonly property var log: Log.scoped("LockScreenBackground")
     property string screenName: ""
     property bool asynchronous: false
+    // Placement and offscreen copies render only the still frame.
+    property bool allowVideo: true
     readonly property bool hasCustomWallpaper: SettingsData.lockScreenWallpaperPath !== ""
+    readonly property string desktopWallpaper: SessionData.getMonitorWallpaper(screenName)
+    readonly property string wallpaperPath: LockWallpaper.source(SettingsData.lockScreenWallpaperPath, desktopWallpaper)
+    readonly property bool isVideoWallpaper: LockWallpaper.usesVideo(SettingsData.lockScreenWallpaperPath, desktopWallpaper)
+    readonly property string wallpaperImage: VideoWallpaperService.imageFor(wallpaperPath)
+    readonly property string wallpaperSource: {
+        const w = root.wallpaperImage;
+        return (w && !w.startsWith("#")) ? encodeFileUrl(w) : "";
+    }
+    readonly property string fillModeName: {
+        if (SettingsData.lockScreenWallpaperFillMode !== "")
+            return SettingsData.lockScreenWallpaperFillMode;
+        return root.hasCustomWallpaper ? "Fill" : SessionData.getMonitorWallpaperFillMode(root.screenName);
+    }
+    readonly property bool videoPausedOnBattery: SettingsData.pauseVideoWallpaperOnBattery && BatteryService.batteryAvailable && !BatteryService.isPluggedIn
+    readonly property bool videoActive: allowVideo && !asynchronous && isVideoWallpaper && wallpaperPath !== "" && width > 0 && height > 0
+    readonly property bool videoShouldPlay: videoActive && visible && (Window.window?.visible ?? false) && !IdleService.monitorsOff && !videoPausedOnBattery
+    readonly property bool videoShown: videoLoader.item?.shown ?? false
 
     function encodeFileUrl(path) {
         if (!path)
@@ -24,7 +46,7 @@ Item {
     // Decoding and blurring the wallpaper at lock time holds back the lock surface's first frame.
     readonly property string bakedPath: asynchronous ? "" : LockPlacementService.bakedBackgroundFor(screenName, renderKey)
     readonly property bool baked: bakedPath !== "" && bakedImage.status !== Image.Error
-    readonly property bool liveReady: wallpaperBackground.active ? (wallpaperBackground.item?.ready ?? false) : (backdropLoader.item?.ready || backdropLoader.item?.liveReady || false)
+    readonly property bool liveReady: (wallpaperBackground.active ? (wallpaperBackground.item?.ready ?? false) : (backdropLoader.item?.ready || backdropLoader.item?.liveReady || false)) || videoShown
     readonly property bool ready: baked || liveReady
 
     // For the loaders' own bindings: read through a property, the answer is still the old one when their size changes.
@@ -43,8 +65,8 @@ Item {
         active: {
             if (root.bakedNow() || root.hasCustomWallpaper)
                 return false;
-            var currentWallpaper = SessionData.getMonitorWallpaperImage(screenName);
-            return !currentWallpaper || (currentWallpaper && currentWallpaper.startsWith("#"));
+            var currentWallpaper = root.wallpaperImage;
+            return !currentWallpaper || currentWallpaper.startsWith("#");
         }
         asynchronous: root.asynchronous
 
@@ -59,7 +81,7 @@ Item {
         id: wallpaperBackground
         anchors.fill: parent
 
-        readonly property string monitorWallpaperImage: root.hasCustomWallpaper ? "" : (SessionData.getMonitorWallpaperImage(root.screenName) || "")
+        readonly property string monitorWallpaperImage: root.hasCustomWallpaper ? "" : root.wallpaperImage
         readonly property var wallpaperPos: {
             if (root.hasCustomWallpaper)
                 return { x: 50, y: 50, scale: 1 };
@@ -67,16 +89,8 @@ Item {
             SessionData.perMonitorWallpaper;
             return SessionData.getWallpaperPosition(root.screenName, monitorWallpaperImage);
         }
-        readonly property string wallpaperSource: {
-            if (root.hasCustomWallpaper)
-                return root.encodeFileUrl(SettingsData.lockScreenWallpaperPath);
-            return (monitorWallpaperImage && !monitorWallpaperImage.startsWith("#")) ? root.encodeFileUrl(monitorWallpaperImage) : "";
-        }
-        readonly property string fillModeName: {
-            if (SettingsData.lockScreenWallpaperFillMode !== "")
-                return SettingsData.lockScreenWallpaperFillMode;
-            return root.hasCustomWallpaper ? "Fill" : SessionData.getMonitorWallpaperFillMode(root.screenName);
-        }
+        readonly property string wallpaperSource: root.wallpaperSource
+        readonly property string fillModeName: root.fillModeName
 
         readonly property real screenScale: CompositorService.getScreenScale(Quickshell.screens.find(s => s.name === root.screenName) ?? null)
         readonly property size decodeSize: Qt.size(Math.round(width * screenScale), Math.round(height * screenScale))
@@ -182,5 +196,76 @@ Item {
         anchors.fill: parent
         source: root.bakedPath !== "" ? root.encodeFileUrl(root.bakedPath) : ""
         cache: false
+    }
+
+    Loader {
+        id: videoLoader
+        anchors.fill: parent
+        active: root.videoActive
+        // By url, so without QtMultimedia only this layer fails and the still frame stays.
+        source: "../VideoWallpaperLayer.qml"
+        onStatusChanged: {
+            if (status === Loader.Error)
+                root.log.warn("QtMultimedia not available, lock screen video wallpaper shows its still frame");
+        }
+
+        layer.enabled: Theme.lockScreenBlur > 0
+        layer.effect: MultiEffect {
+            autoPaddingEnabled: false
+            blurEnabled: true
+            blur: Theme.lockScreenBlur
+            blurMax: Theme.lockScreenBlurMax
+            blurMultiplier: 1
+        }
+
+        Binding {
+            target: videoLoader.item
+            property: "screenName"
+            value: root.screenName
+            when: videoLoader.item !== null
+        }
+
+        Binding {
+            target: videoLoader.item
+            property: "wantedSource"
+            value: root.wallpaperPath
+            when: videoLoader.item !== null
+        }
+
+        Binding {
+            target: videoLoader.item
+            property: "fillMode"
+            value: root.fillModeName
+            when: videoLoader.item !== null
+        }
+
+        Binding {
+            target: videoLoader.item
+            property: "settled"
+            value: true
+            when: videoLoader.item !== null
+        }
+
+        Binding {
+            target: videoLoader.item
+            property: "shouldPlay"
+            value: root.videoShouldPlay
+            when: videoLoader.item !== null
+        }
+
+        Binding {
+            target: videoLoader.item
+            property: "advancesOnEnd"
+            value: false
+            when: videoLoader.item !== null
+        }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.screenOffColor
+        // Follows the video fade so the baked still underneath is not dimmed twice.
+        opacity: Theme.lockScreenScrimAlpha * (videoLoader.item?.opacity ?? 0)
+        visible: opacity > 0
     }
 }

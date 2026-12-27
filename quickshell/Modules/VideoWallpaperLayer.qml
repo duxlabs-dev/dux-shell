@@ -16,6 +16,7 @@ Item {
     // True once the still frame transition below is done, so the video plays out uncovered.
     property bool settled: false
     property bool shouldPlay: false
+    property bool advancesOnEnd: true
 
     // Switched only when settled.
     property string playingSource: ""
@@ -67,7 +68,7 @@ Item {
         id: player
         source: root.playingSource ? "file://" + root.playingSource.split('/').map(s => encodeURIComponent(s)).join('/') : ""
         videoOutput: videoOutput
-        loops: WallpaperCyclingService.advancesOnVideoEnd(root.screenName) ? 1 : MediaPlayer.Infinite
+        loops: root.advancesOnEnd && WallpaperCyclingService.advancesOnVideoEnd(root.screenName) ? 1 : MediaPlayer.Infinite
 
         onSourceChanged: {
             if (root.wantsPlay)
@@ -76,7 +77,8 @@ Item {
         onMediaStatusChanged: {
             if (mediaStatus !== MediaPlayer.EndOfMedia || !root.current)
                 return;
-            WallpaperCyclingService.handleVideoEnded(root.screenName);
+            if (root.advancesOnEnd)
+                WallpaperCyclingService.handleVideoEnded(root.screenName);
             // Replays when cycling is off or picked the same file; a new pick replaces it.
             if (root.wantsPlay)
                 play();

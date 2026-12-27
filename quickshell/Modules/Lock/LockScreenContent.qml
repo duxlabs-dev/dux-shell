@@ -21,6 +21,7 @@ FocusScope {
     }
     property bool demoMode: false
     property bool greeterPreview: false
+    property bool videoPlaybackEnabled: true
     property var pam: demoPam
     property string screenName: ""
     property bool unlocking: false
@@ -28,6 +29,7 @@ FocusScope {
     property bool lockerReadySent: false
     property bool lockerReadyArmed: false
     property var sessionLock: null
+    readonly property bool backgroundVideoEnabled: videoPlaybackEnabled && (sessionLock === null || sessionLock.secure)
     property Item authWidget: null
     readonly property Item backgroundItem: background
     readonly property bool backgroundReady: background.ready
@@ -140,6 +142,7 @@ FocusScope {
         id: background
         anchors.fill: parent
         screenName: root.screenName
+        allowVideo: root.backgroundVideoEnabled
     }
 
     Keys.onPressed: event => {

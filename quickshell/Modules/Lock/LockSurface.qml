@@ -17,6 +17,7 @@ FocusScope {
     signal inputRevealRequested(bool revealed)
 
     required property bool isLocked
+    property bool screenActive: true
 
     signal passwordChanged(string newPassword)
     signal unlockRequested
@@ -98,6 +99,7 @@ FocusScope {
         anchors.fill: parent
         demoMode: false
         sessionLock: root.lock
+        videoPlaybackEnabled: root.screenActive && !videoScreensaver.active
         pam: root.pam
         passwordBuffer: root.sharedPasswordBuffer
         inputRevealed: root.inputRevealed
