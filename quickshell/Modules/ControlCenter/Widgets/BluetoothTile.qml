@@ -19,11 +19,11 @@ CcTile {
     readonly property var connectingDevice: {
         if (!live || !adapterOn || !adapter.devices)
             return null;
-        return adapter.devices.values.find(dev => dev && dev.state === BluetoothDeviceState.Connecting) || null;
+        return adapter.devices.values.find(dev => dev && (dev.pairing || dev.state === BluetoothDeviceState.Connecting)) || null;
     }
 
-    function deviceName(device) {
-        return device.name || device.alias || device.deviceName || I18n.tr("Connected Device", "bluetooth status");
+    function deviceName(device, fallback) {
+        return device.name || device.alias || device.deviceName || (fallback !== undefined ? fallback : I18n.tr("Connected Device", "bluetooth status"));
     }
 
     function deviceBattery(device) {
@@ -52,10 +52,10 @@ CcTile {
             return I18n.tr("Bluetooth", "bluetooth status");
         if (!adapter)
             return I18n.tr("No adapter", "bluetooth status");
-        if (!adapter.enabled)
+        if (!adapterOn)
             return I18n.tr("Bluetooth is off", "bluetooth status");
         if (BluetoothService.connecting)
-            return connectingDevice ? deviceName(connectingDevice) : I18n.tr("Bluetooth", "bluetooth status");
+            return (connectingDevice && deviceName(connectingDevice, "")) || I18n.tr("Bluetooth", "bluetooth status");
         return primaryDevice ? deviceName(primaryDevice) : I18n.tr("Not connected", "bluetooth status");
     }
     denseTitle: {
