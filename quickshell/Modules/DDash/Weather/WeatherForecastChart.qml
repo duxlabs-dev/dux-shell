@@ -15,6 +15,7 @@ Item {
 
     property bool daily: false
     property int startIndex: 0
+    property int defaultStartIndex: 0
     property int visibleCount: daily ? DashMetrics.dailyVisibleCount : DashMetrics.chartHourlyCount
 
     signal pageRequested(int delta)
@@ -25,21 +26,13 @@ Item {
     readonly property var slice: source.slice(start, start + visibleCount)
     readonly property var temps: slice.map(f => Number(daily ? f.tempMax : f.temp) || 0)
     readonly property var lows: daily ? slice.map(f => Number(f.tempMin) || 0) : []
-    readonly property int nowIndex: (daily ? 0 : (WeatherService.weather.currentHourIndex ?? new Date().getHours())) - start
+    readonly property int nowIndex: defaultStartIndex - start
     readonly property real columnWidth: slice.length > 0 ? (width - Theme.spacingM * 2) / slice.length : 0
     readonly property real chartTop: Theme.spacingM + header.height + Theme.spacingS
     readonly property real chartBottom: height - Theme.spacingM - footer.height - Theme.spacingS
 
     function visualIndex(index) {
         return I18n.isRtl ? slice.length - 1 - index : index;
-    }
-
-    function step(delta) {
-        const next = Math.max(0, Math.min(maxStart, start + delta));
-        if (next === start)
-            return false;
-        startIndex = next;
-        return true;
     }
 
     function labelFor(f, index) {
