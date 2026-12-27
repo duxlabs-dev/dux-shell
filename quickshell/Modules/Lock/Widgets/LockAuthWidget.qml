@@ -118,7 +118,7 @@ Item {
     }
 
     function canStartSecurityKeyUnlock() {
-        return !demoMode && pam && pam.u2f && pam.u2f.available && SettingsData.enableU2f && SettingsData.u2fMode === "or" && !pam.authBusy && !pam.u2f.active && !pam.u2fPending && !unlocking;
+        return !demoMode && pam && pam.u2f && pam.u2f.available && SettingsData.enableU2f && SettingsData.u2fMode === "or" && !pam.inputBusy && !pam.u2f.active && !pam.u2fPending && !unlocking;
     }
 
     function triggerSecurityKeyUnlock() {
@@ -171,7 +171,8 @@ Item {
 
         // onStateChanged only fires when the conversation ends, too late between prompts
         function onAwaitingUserInputChanged() {
-            if (root.pam.awaitingUserInput)
+            // keep text typed during a primary-stack scan; only clear after an answered prompt
+            if (root.pam.awaitingUserInput && root.pam.authAnswered)
                 passwordField.clear();
         }
     }
@@ -723,7 +724,7 @@ Item {
                     }
                     onAllSelectedChanged: allSelected ? passwordDisplay.selectAll() : passwordDisplay.deselect()
                     onAccepted: {
-                        if (!root.demoMode && !root.unlocking && !root.pam.authBusy && !root.pam.u2fPending)
+                        if (!root.demoMode && !root.unlocking && !root.pam.inputBusy && !root.pam.u2fPending)
                             root.pam.submitPassword();
                     }
                     Keys.onPressed: event => handleKey(event)
@@ -750,6 +751,16 @@ Item {
                                 event.accepted = true;
                                 return;
                             }
+                            if (root.pam.face.active) {
+                                root.pam.face.stop();
+                                event.accepted = true;
+                                return;
+                            }
+                            if (root.pam.authBusy && !root.pam.inputBusy) {
+                                root.pam.passwd.abort();
+                                event.accepted = true;
+                                return;
+                            }
                             clear();
                             root.lockHost.setInputRevealed(false);
                             passwordBox.showPassword = false;
@@ -757,19 +768,22 @@ Item {
                             return;
                         }
 
-                        if (root.pam.authBusy) {
-                            root.log.debug("PAM is active, ignoring input");
+                        if ((event.modifiers & Qt.ControlModifier) && !(event.modifiers & (Qt.AltModifier | Qt.MetaModifier))
+                            && root.securityKeyShortcutMatches(event) && root.canStartSecurityKeyUnlock()) {
+                            root.triggerSecurityKeyUnlock();
+                            event.accepted = true;
+                            return;
+                        }
+
+                        root.pam.tryActivityAuth();
+
+                        if (root.pam.inputBusy) {
+                            root.log.debug("PAM is verifying, ignoring input");
                             event.accepted = true;
                             return;
                         }
 
                         if ((event.modifiers & Qt.ControlModifier) && !(event.modifiers & (Qt.AltModifier | Qt.MetaModifier))) {
-                            if (root.securityKeyShortcutMatches(event) && root.canStartSecurityKeyUnlock()) {
-                                root.triggerSecurityKeyUnlock();
-                                event.accepted = true;
-                                return;
-                            }
-
                             switch (event.key) {
                             case Qt.Key_A:
                                 selectAll();
@@ -877,7 +891,7 @@ Item {
                                     return;
                                 const committed = text;
                                 text = "";
-                                if (root.demoMode || root.unlocking || root.pam.authBusy)
+                                if (root.demoMode || root.unlocking || root.pam.inputBusy)
                                     return;
                                 passwordField.insertText(committed);
                             }
@@ -902,7 +916,7 @@ Item {
 
                     anchors.left: lockIconContainer.right
                     anchors.leftMargin: root.minimal ? 0 : Theme.spacingM
-                    anchors.right: (revealButton.visible ? revealButton.left : (virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)))))
+                    anchors.right: (revealButton.visible ? revealButton.left : (virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (loadingSpinner.visible ? loadingSpinner.left : (enterButton.visible ? enterButton.left : parent.right)))))
                     anchors.rightMargin: Theme.spacingXXS
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !root.dots && !root.ring
@@ -969,7 +983,7 @@ Item {
 
                     anchors.left: lockIconContainer.right
                     anchors.leftMargin: root.minimal ? 0 : Theme.spacingM
-                    anchors.right: (revealButton.visible ? revealButton.left : (virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)))))
+                    anchors.right: (revealButton.visible ? revealButton.left : (virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (loadingSpinner.visible ? loadingSpinner.left : (enterButton.visible ? enterButton.left : parent.right)))))
                     anchors.rightMargin: Theme.spacingXXS
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
@@ -1041,7 +1055,7 @@ Item {
                         x: passwordDisplay.x + passwordDisplay.cursorRectangle.x
                         y: passwordDisplay.y + passwordDisplay.cursorRectangle.y
                         height: passwordDisplay.cursorRectangle.height
-                        shown: !root.demoMode && root.showPasswordField && !root.ring && passwordField.activeFocus && !(root.pam?.authBusy ?? false) && !(root.pam?.u2fPending ?? false) && !root.unlocking && root.failedLength === 0
+                        shown: !root.demoMode && root.showPasswordField && !root.ring && passwordField.activeFocus && !(root.pam?.inputBusy ?? false) && !(root.pam?.u2fPending ?? false) && !root.unlocking && root.failedLength === 0
 
                         readonly property int fieldCursorPosition: passwordField.cursorPosition
                         readonly property string fieldText: passwordField.text
@@ -1061,12 +1075,12 @@ Item {
                     focusPolicy: Qt.NoFocus
                     Accessible.name: parent.showPassword ? I18n.tr("Hide password") : I18n.tr("Show password")
 
-                    anchors.right: virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)))
+                    anchors.right: virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (loadingSpinner.visible ? loadingSpinner.left : (enterButton.visible ? enterButton.left : parent.right)))
                     anchors.rightMargin: 0
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: parent.showPassword ? "visibility_off" : "visibility"
                     buttonSize: Theme.buttonHeightXS
-                    visible: !root.demoMode && !root.ring && !root.minimal && root.passwordBuffer.length > 0 && !(root.pam?.authBusy ?? false) && !root.unlocking
+                    visible: !root.demoMode && !root.ring && !root.minimal && root.passwordBuffer.length > 0 && !(root.pam?.inputBusy ?? false) && !root.unlocking
                     enabled: visible
                     onClicked: parent.showPassword = !parent.showPassword
                 }
@@ -1076,7 +1090,7 @@ Item {
 
                     focusPolicy: Qt.NoFocus
 
-                    anchors.right: enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)
+                    anchors.right: loadingSpinner.visible ? loadingSpinner.left : (enterButton.visible ? enterButton.left : parent.right)
                     anchors.rightMargin: 0
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "passkey"
@@ -1100,12 +1114,12 @@ Item {
                     KeyNavigation.backtab: passwordField
                     Accessible.name: I18n.tr("On-screen keyboard")
 
-                    anchors.right: securityKeyButton.visible ? securityKeyButton.left : (enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right))
+                    anchors.right: securityKeyButton.visible ? securityKeyButton.left : (loadingSpinner.visible ? loadingSpinner.left : (enterButton.visible ? enterButton.left : parent.right))
                     anchors.rightMargin: securityKeyButton.visible || enterButton.visible ? 0 : Theme.spacingS
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "keyboard"
                     buttonSize: Theme.buttonHeightXS
-                    visible: !root.demoMode && !root.ring && !root.minimal && !(root.pam?.authBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)
+                    visible: !root.demoMode && !root.ring && !root.minimal && !(root.pam?.inputBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)
                     enabled: visible && root.showPasswordField
                     onClicked: {
                         if (keyboardController.isKeyboardActive)
@@ -1164,7 +1178,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "keyboard_return"
                     buttonSize: Theme.buttonHeightXS
-                    visible: !root.ring && !root.minimal && (root.demoMode || (!(root.pam?.authBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)))
+                    visible: !root.ring && !root.minimal && (root.demoMode || (!(root.pam?.inputBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)))
                     enabled: !root.demoMode && root.showPasswordField
                     onClicked: {
                         if (!root.demoMode && !root.unlocking && !root.pam.u2fPending)
