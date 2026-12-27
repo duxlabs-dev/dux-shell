@@ -1709,6 +1709,9 @@ var LOCAL_SPEC = {
     lockScreenVideoEnabled: {
         def: false
     },
+    lockScreenVideoWallpaperEnabled: {
+        def: false
+    },
     lockScreenVideoPath: {
         def: ""
     },

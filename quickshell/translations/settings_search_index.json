@@ -7156,6 +7156,33 @@
     ]
   },
   {
+    "section": "lockScreenVideoWallpaperEnabled",
+    "label": "Play video wallpaper",
+    "tabIndex": 11,
+    "category": "Lock screen",
+    "keywords": [
+      "animated",
+      "background",
+      "bg",
+      "desktop",
+      "image",
+      "lock",
+      "lockscreen",
+      "login",
+      "password",
+      "picture",
+      "play",
+      "screen",
+      "security",
+      "video",
+      "visible",
+      "wallpaper",
+      "while"
+    ],
+    "parentLabel": "Security",
+    "description": "Play the desktop video wallpaper while the lock screen is visible"
+  },
+  {
     "section": "lockScreenPowerOffMonitorsOnLock",
     "label": "Power off displays on lock",
     "tabIndex": 11,

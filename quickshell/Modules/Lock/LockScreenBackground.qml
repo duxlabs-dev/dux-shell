@@ -33,7 +33,7 @@ Item {
         return root.hasCustomWallpaper ? "Fill" : SessionData.getMonitorWallpaperFillMode(root.screenName);
     }
     readonly property bool videoPausedOnBattery: SettingsData.pauseVideoWallpaperOnBattery && BatteryService.batteryAvailable && !BatteryService.isPluggedIn
-    readonly property bool videoActive: allowVideo && !asynchronous && isVideoWallpaper && wallpaperPath !== "" && width > 0 && height > 0
+    readonly property bool videoActive: LockWallpaper.shouldPlayVideo(SettingsData.lockScreenVideoWallpaperEnabled, allowVideo, asynchronous, isVideoWallpaper, wallpaperPath) && width > 0 && height > 0
     readonly property bool videoShouldPlay: videoActive && visible && (Window.window?.visible ?? false) && !IdleService.monitorsOff && !videoPausedOnBattery
     readonly property bool videoShown: videoLoader.item?.shown ?? false
 
