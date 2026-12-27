@@ -407,6 +407,7 @@ Item {
     function _normalizeEvent(e) {
         const allDay = !!e.allDay;
         const id = e.id || "";
+        const repeats = (e.recurrence?.rrule?.length ?? 0) + (e.recurrence?.rdate?.length ?? 0) > 0;
         if (id.startsWith("task_") || id.startsWith("vtodo_"))
             log.warn("daemon event id collides with task prefix:", id);
         return {
@@ -422,6 +423,7 @@ Item {
             "allDay": allDay,
             "status": e.status || "confirmed",
             "recurringId": e.recurringId || "",
+            "occurrenceStart": repeats ? e.start : "",
             "attendees": e.attendees || [],
             "organizer": e.organizer || null,
             "reminders": e.reminders || []
@@ -507,10 +509,13 @@ Item {
         });
     }
 
-    function updateEvent(id, fields, callback) {
+    // All days of a series share its id. With occurrenceStart an edit still changes the whole series, but keeps its first day.
+    function updateEvent(id, fields, callback, occurrenceStart) {
         const params = Object.assign({
             "id": id
         }, fields);
+        if (occurrenceStart)
+            params.occurrenceStart = occurrenceStart;
         sendRequest("events.update", params, response => {
             if (response.error)
                 lastError = response.error;
@@ -521,10 +526,14 @@ Item {
         });
     }
 
-    function deleteEvent(id, callback) {
-        sendRequest("events.delete", {
+    // With occurrenceStart only that day of a series is deleted.
+    function deleteEvent(id, callback, occurrenceStart) {
+        const params = {
             "id": id
-        }, response => {
+        };
+        if (occurrenceStart)
+            params.occurrenceStart = occurrenceStart;
+        sendRequest("events.delete", params, response => {
             if (response.error)
                 lastError = response.error;
             else

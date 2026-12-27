@@ -133,9 +133,9 @@ Singleton {
             });
     }
 
-    function updateEvent(id, fields, callback) {
+    function updateEvent(id, fields, callback, occurrenceStart) {
         if (isDankActive) {
-            dankBackend.updateEvent(id, fields, callback);
+            dankBackend.updateEvent(id, fields, callback, occurrenceStart);
             return;
         }
         if (callback)
@@ -144,9 +144,9 @@ Singleton {
             });
     }
 
-    function deleteEvent(id, callback) {
+    function deleteEvent(id, callback, occurrenceStart) {
         if (isDankActive) {
-            dankBackend.deleteEvent(id, callback);
+            dankBackend.deleteEvent(id, callback, occurrenceStart);
             return;
         }
         if (callback)
