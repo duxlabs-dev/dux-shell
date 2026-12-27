@@ -118,7 +118,7 @@ Item {
     }
 
     function canStartSecurityKeyUnlock() {
-        return !demoMode && pam && pam.u2f && pam.u2f.available && SettingsData.enableU2f && SettingsData.u2fMode === "or" && !(pam.authBusy && pam.authAnswered) && !pam.u2f.active && !pam.u2fPending && !unlocking;
+        return !demoMode && pam && pam.u2f && pam.u2f.available && SettingsData.enableU2f && SettingsData.u2fMode === "or" && !pam.inputBusy && !pam.u2f.active && !pam.u2fPending && !unlocking;
     }
 
     function triggerSecurityKeyUnlock() {
@@ -724,7 +724,7 @@ Item {
                     }
                     onAllSelectedChanged: allSelected ? passwordDisplay.selectAll() : passwordDisplay.deselect()
                     onAccepted: {
-                        if (!root.demoMode && !root.unlocking && !(root.pam.authBusy && root.pam.authAnswered) && !root.pam.u2fPending)
+                        if (!root.demoMode && !root.unlocking && !root.pam.inputBusy && !root.pam.u2fPending)
                             root.pam.submitPassword();
                     }
                     Keys.onPressed: event => handleKey(event)
@@ -753,6 +753,11 @@ Item {
                             }
                             if (root.pam.face.active) {
                                 root.pam.face.stop();
+                                event.accepted = true;
+                                return;
+                            }
+                            if (root.pam.passwd.active && !root.pam.authAnswered && !root.pam.responseSubmitted) {
+                                root.pam.passwd.abort();
                                 event.accepted = true;
                                 return;
                             }

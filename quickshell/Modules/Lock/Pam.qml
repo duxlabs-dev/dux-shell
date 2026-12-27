@@ -134,8 +134,18 @@ Scope {
     readonly property bool fprintSuppressedByPrimaryPam: !AdminPolicy.disableCustomLockPam && (SettingsData.lockPamExternallyManaged || (customPamActive && SettingsData.lockPamInlineFprint))
     readonly property bool u2fSuppressedByPrimaryPam: !AdminPolicy.disableCustomLockPam && (SettingsData.lockPamExternallyManaged || (customPamActive && SettingsData.lockPamInlineU2f))
     readonly property bool customU2fPamActive: SettingsData.lockU2fPamPath !== "" && customU2fPamWatcher.loaded
-    // mirrors the passwd context config resolution further down
-    readonly property string primaryPamDir: passwd.configDirectory
+    // custom stacks live outside /etc/pam.d; libpam still resolves includes
+    // from the standard search dirs, so search the custom dir first, then base dirs
+    readonly property var pamIncludeDirs: {
+        const dirs = [];
+        if (!AdminPolicy.disableCustomLockPam && root.customPamActive && passwd.configDirectory)
+            dirs.push(passwd.configDirectory);
+        for (const dir of ["/etc/pam.d", "/usr/lib/pam.d", "/usr/share/pam.d", "/usr/local/etc/pam.d"]) {
+            if (!dirs.includes(dir))
+                dirs.push(dir);
+        }
+        return dirs;
+    }
     readonly property string primaryPamText: {
         if (AdminPolicy.disableCustomLockPam)
             return dankshellConfigWatcher.loaded ? dankshellConfigWatcher.text() : (loginPamWatcher.loaded ? loginPamWatcher.text() : "");
@@ -162,7 +172,30 @@ Scope {
         return PamStack.faceModuleDetected(root.primaryPamText, includedPamStacks);
     }
     // dedicated face service only runs when the provider is not already in the primary stack (would scan twice)
-    readonly property bool faceServiceAvailable: dankshellFaceWatcher.loaded && !root.faceAuthDetected && (AdminPolicy.disableCustomLockPam || !SettingsData.lockPamExternallyManaged)
+    readonly property bool faceServiceAvailable: dankshellFaceWatcher.loaded && !root.faceAuthDetected && (AdminPolicy.disableCustomLockPam || (!SettingsData.lockPamExternallyManaged && !root.customPamActive))
+
+    component PamIncludeFile: FileView {
+        id: includeFile
+
+        required property string service
+        property int dirIndex: 0
+        readonly property var searchDirs: root.pamIncludeDirs
+
+        path: dirIndex < searchDirs.length ? searchDirs[dirIndex] + "/" + service : ""
+        printErrors: false
+
+        onLoadFailed: {
+            if (dirIndex < searchDirs.length - 1)
+                dirIndex++;
+        }
+
+        onSearchDirsChanged: refresh()
+
+        function refresh(): void {
+            dirIndex = 0;
+            reload();
+        }
+    }
 
     FileView {
         id: customPamWatcher
@@ -211,53 +244,46 @@ Scope {
         printErrors: false
     }
 
-    FileView {
+    PamIncludeFile {
         id: loginPamWatcher
 
-        path: root.primaryPamDir ? root.primaryPamDir + "/login" : ""
-        printErrors: false
+        service: "login"
     }
 
-    FileView {
+    PamIncludeFile {
         id: systemAuthPamWatcher
 
-        path: root.primaryPamDir ? root.primaryPamDir + "/system-auth" : ""
-        printErrors: false
+        service: "system-auth"
     }
 
-    FileView {
+    PamIncludeFile {
         id: commonAuthPamWatcher
 
-        path: root.primaryPamDir ? root.primaryPamDir + "/common-auth" : ""
-        printErrors: false
+        service: "common-auth"
     }
 
-    FileView {
+    PamIncludeFile {
         id: passwordAuthPamWatcher
 
-        path: root.primaryPamDir ? root.primaryPamDir + "/password-auth" : ""
-        printErrors: false
+        service: "password-auth"
     }
 
-    FileView {
+    PamIncludeFile {
         id: systemLoginPamWatcher
 
-        path: root.primaryPamDir ? root.primaryPamDir + "/system-login" : ""
-        printErrors: false
+        service: "system-login"
     }
 
-    FileView {
+    PamIncludeFile {
         id: systemLocalLoginPamWatcher
 
-        path: root.primaryPamDir ? root.primaryPamDir + "/system-local-login" : ""
-        printErrors: false
+        service: "system-local-login"
     }
 
-    FileView {
+    PamIncludeFile {
         id: commonAuthPcPamWatcher
 
-        path: root.primaryPamDir ? root.primaryPamDir + "/common-auth-pc" : ""
-        printErrors: false
+        service: "common-auth-pc"
     }
 
     FileView {
@@ -578,7 +604,7 @@ Scope {
         id: face
 
         readonly property bool available: root.faceServiceAvailable
-        readonly property bool allowed: available && root.lockSecured && !root.unlockInProgress && !root.u2fPending && !SessionService.preparingForSleep && !SessionService.sleepRequested
+        readonly property bool allowed: available && root.lockSecured && !root.unlockInProgress && !root.u2fPending && !SessionService.preparingForSleep && !SessionService.sleepRequested && !IdleService.monitorsOff
 
         function startAttempt(): void {
             if (!allowed || active)
@@ -651,10 +677,12 @@ Scope {
         }
 
         function startForAlternativeAuth(): void {
-            if (!available || !SettingsData.enableU2f || root.u2fSuppressedByPrimaryPam || SettingsData.u2fMode !== "or" || root.unlockInProgress || (root.authBusy && root.authAnswered) || active)
+            if (!available || !SettingsData.enableU2f || root.u2fSuppressedByPrimaryPam || SettingsData.u2fMode !== "or" || root.unlockInProgress || root.inputBusy || active)
                 return;
-            if (root.authBusy)
+            if (root.authBusy) {
                 passwd.abort();
+                root.responseSubmitted = false;
+            }
             abort();
             root.u2fPending = true;
             root.u2fPendingMode = "or";
@@ -911,13 +939,13 @@ Scope {
         customPamWatcher.reload();
         dankshellConfigWatcher.reload();
         userPamWatcher.reload();
-        loginPamWatcher.reload();
-        systemAuthPamWatcher.reload();
-        commonAuthPamWatcher.reload();
-        passwordAuthPamWatcher.reload();
-        systemLoginPamWatcher.reload();
-        systemLocalLoginPamWatcher.reload();
-        commonAuthPcPamWatcher.reload();
+        loginPamWatcher.refresh();
+        systemAuthPamWatcher.refresh();
+        commonAuthPamWatcher.refresh();
+        passwordAuthPamWatcher.refresh();
+        systemLoginPamWatcher.refresh();
+        systemLocalLoginPamWatcher.refresh();
+        commonAuthPcPamWatcher.refresh();
         fprint.checkAvail();
         u2f.checkAvail();
     }
