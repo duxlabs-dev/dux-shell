@@ -611,7 +611,7 @@ TestCase {
         compare(pam.face.starts, 0);
         verify(pam.passwd.active);
         compare(pam.passwd.starts, 1);
-        verify(!pam.passwd.responseSubmitted);
+        verify(!pam.responseSubmitted);
         verify(!pam.authAnswered);
     }
 

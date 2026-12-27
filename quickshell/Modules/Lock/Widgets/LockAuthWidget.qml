@@ -756,7 +756,7 @@ Item {
                                 event.accepted = true;
                                 return;
                             }
-                            if (root.pam.passwd.active && !root.pam.authAnswered && !root.pam.responseSubmitted) {
+                            if (root.pam.authBusy && !root.pam.inputBusy) {
                                 root.pam.passwd.abort();
                                 event.accepted = true;
                                 return;
