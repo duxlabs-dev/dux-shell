@@ -14,16 +14,30 @@ Singleton {
     property bool daemonRunning: true
 
     readonly property bool available: daemonRunning
+    readonly property string daemonName: "org.freedesktop.UPower.PowerProfiles"
 
     function checkDaemon() {
         if (!DMSService.isConnected || !DMSService.capabilities.includes("dbus"))
             return;
 
-        DMSService.dbusCall("system", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner", ["org.freedesktop.UPower.PowerProfiles"], response => {
-            if (response.error || !response.result)
+        // Answers once the daemon is up or can't be started. NameHasOwner says no while it is still starting.
+        askBus("StartServiceByName", [daemonName, 0], response => {
+            if (!response.error) {
+                root.daemonRunning = true;
                 return;
-            root.daemonRunning = response.result.values?.[0] === true;
+            }
+
+            // Also fails for a daemon that runs without a D-Bus service file.
+            askBus("NameHasOwner", [daemonName], response => {
+                if (response.error || !response.result)
+                    return;
+                root.daemonRunning = response.result.values?.[0] === true;
+            });
         });
+    }
+
+    function askBus(method: string, args: var, callback: var) {
+        DMSService.dbusCall("system", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", method, args, callback);
     }
 
     readonly property var availableProfiles: {
