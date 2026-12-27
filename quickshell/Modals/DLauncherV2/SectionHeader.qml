@@ -200,6 +200,7 @@ Item {
 
     TapHandler {
         acceptedButtons: Qt.RightButton
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onTapped: eventPoint => root.rightClicked(eventPoint.scenePosition.x, eventPoint.scenePosition.y)
     }
 }
