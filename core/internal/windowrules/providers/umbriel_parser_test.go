@@ -160,6 +160,31 @@ border_width = 0
 
 func boolPtr(v bool) *bool { return &v }
 
+func TestUmbrielWindowRuleClearsFloatingSize(t *testing.T) {
+	xdg := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", xdg)
+	dir := filepath.Join(xdg, "umbriel")
+	writeUmbrielFile(t, filepath.Join(dir, "dms", "windowrules.toml"), `# @id=existing @name=Existing
+[[window_rule]]
+match.app_id = "^app$"
+default_floating_size_px = { width = 800, height = 600 }
+`)
+	if err := NewUmbrielWritableProvider(dir).SetRule(windowrules.WindowRule{
+		ID:            "existing",
+		MatchCriteria: windowrules.MatchCriteria{AppID: "^app$"},
+		RawFields:     map[string]any{"match.app_id": "^app$"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "dms", "windowrules.toml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), "default_floating_size") {
+		t.Errorf("cleared size was kept:\n%s", data)
+	}
+}
+
 func TestUmbrielWindowRuleWriterQuotesBraceStrings(t *testing.T) {
 	xdg := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", xdg)
