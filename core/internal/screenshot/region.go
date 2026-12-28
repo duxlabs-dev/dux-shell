@@ -517,8 +517,12 @@ func (r *RegionSelector) preCaptureAllOutputs() error {
 		pc := &PreCapture{}
 		r.preCapture[output] = pc
 
-		r.preCaptureOutput(output, pc, true, func() { done <- struct{}{} })
-		r.preCaptureOutput(output, pc, false, func() { done <- struct{}{} })
+		// wlroots draws the cursor into the whole output while a with-cursor capture is pending,
+		// so the clean frame has to finish first.
+		r.preCaptureOutput(output, pc, false, func() {
+			done <- struct{}{}
+			r.preCaptureOutput(output, pc, true, func() { done <- struct{}{} })
+		})
 	}
 
 	for i := 0; i < pending; i++ {
@@ -594,9 +598,7 @@ func (r *RegionSelector) preCaptureOutput(output *WaylandOutput, pc *PreCapture,
 	})
 
 	frame.SetFlagsHandler(func(e wlr_screencopy.ZwlrScreencopyFrameV1FlagsEvent) {
-		if withCursor {
-			pc.yInverted = (e.Flags & 1) != 0
-		}
+		pc.yInverted = (e.Flags & 1) != 0
 	})
 
 	frame.SetReadyHandler(func(e wlr_screencopy.ZwlrScreencopyFrameV1ReadyEvent) {
