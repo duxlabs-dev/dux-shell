@@ -428,6 +428,7 @@ Item {
         anchors.leftMargin: PopoutMetrics.contentPadding
         anchors.rightMargin: PopoutMetrics.contentPadding
         anchors.bottomMargin: PopoutMetrics.contentPadding
+        clip: true
         active: modal.showKeyboardHints
         height: item ? item.implicitHeight : 0
 
