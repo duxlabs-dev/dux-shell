@@ -387,3 +387,79 @@ test("i3 scroll order, active workspace, focus and windows", () => {
     assert.deepEqual(pick(model.i3WindowsOnWorkspace(raw.windows, { id: "chat" }), "appId"), ["zathura"]);
     assert.deepEqual(plain(model.i3WindowsOnWorkspace(raw.windows, { id: 1 })), []);
 });
+
+test("umbriel reorder visits the dragged workspace and puts every output's view back", () => {
+    const ws = (id, index, output, active, focused) => ({ id, index, output, active, focused, persistent: true, occupied: false });
+    const list = [ws("a", 1, "DP-1", true, true), ws("b", 2, "DP-1", false, false), ws("c", 3, "DP-1", false, false), ws("x", 1, "DP-2", true, false), ws("y", 2, "DP-2", false, false)];
+    const steps = (id, target, from = list) => plain(model.umbrielReorderActions(from, id, target)).map(m => m.window ?? (m.action === "workspace-switch" ? `${m.output}:${m.workspace}` : m.action.replace("workspace-move-", "")));
+    assert.deepEqual(steps("a", 3), ["down", "down"]);
+    assert.deepEqual(steps("c", 1), ["DP-1:3", "up", "up", "DP-1:2"]);
+    assert.deepEqual(steps("b", 3), ["DP-1:2", "down", "DP-1:1"]);
+    assert.deepEqual(steps("y", 1), ["DP-2:2", "up", "DP-2:2", "DP-1:1"]);
+    assert.deepEqual(steps("b", 2), []);
+    assert.deepEqual(steps("gone", 1), []);
+    assert.deepEqual(steps("c", 1, list.map(w => ({ ...w, focused_window: `win-${w.id}` }))), ["DP-1:3", "up", "up", "win-a"]);
+    assert.deepEqual(steps("y", 1, list.map(w => ({ ...w, focused_window: `win-${w.id}` }))), ["DP-2:2", "up", "win-x", "DP-1:1"]);
+    const dynamic = list.map(w => ({ ...w, persistent: false, occupied: w.id !== "c" }));
+    assert.deepEqual(steps("a", 3, dynamic), ["down"]);
+    assert.deepEqual(steps("b", 3, dynamic), []);
+    assert.deepEqual(steps("c", 1, dynamic), []);
+});
+
+test("umbriel reorder ignores a drop on something that is not a workspace", () => {
+    const list = [1, 2].map(index => ({ id: `w${index}`, index, output: "DP-1", active: index === 1, focused: index === 1, persistent: true, occupied: true }));
+    for (const target of [null, undefined, 9])
+        assert.deepEqual(plain(model.umbrielReorderActions(list, "w1", target)), []);
+});
+
+// Follows WorkspaceGroup in Umbriel 1.1: an animated switch keeps the empty workspace it left until the next move.
+function umbrielAfter(list, actions, { emptyAbove, animated }) {
+    const items = list.map(ws => ({ ...ws }));
+    let active = items.find(ws => ws.active);
+    const prune = () => {
+        for (const ws of items.slice()) {
+            const kept = ws.occupied || ws === active || ws === items.at(-1) || (emptyAbove && ws === items[0]);
+            if (!kept)
+                items.splice(items.indexOf(ws), 1);
+        }
+    };
+    for (const { action, workspace, window } of actions) {
+        if (action === "workspace-switch" || action === "window-focus") {
+            active = window ? items.find(ws => ws.focused_window === window) : items[workspace - 1] ?? items.at(-1);
+            if (!animated)
+                prune();
+            continue;
+        }
+        const from = items.indexOf(active);
+        const to = from + (action === "workspace-move-down" ? 1 : -1);
+        const reserved = to === items.length - 1 || (emptyAbove && to === 0);
+        if (!items[to] || (reserved && !items[to].occupied))
+            continue;
+        [items[from], items[to]] = [items[to], items[from]];
+        prune();
+    }
+    prune();
+    return { order: items.filter(ws => ws.occupied).map(ws => ws.id).join(""), active };
+}
+
+test("umbriel reorder lands on the drop target around empty workspaces", () => {
+    // Upper case is occupied, lower case is empty.
+    const layout = (ids, activeId) => [...ids].map((id, i) => ({ id, index: i + 1, output: "DP-1", active: id === activeId, focused: id === activeId, persistent: false, named: false, occupied: id !== id.toLowerCase(), focused_window: id !== id.toLowerCase() ? `win-${id}` : "" }));
+    const check = (ids, activeId, id, target, order, emptyAbove = false) => {
+        for (const animated of [true, false]) {
+            const list = layout(ids, activeId);
+            const after = umbrielAfter(list, plain(model.umbrielReorderActions(list, id, target)), { emptyAbove, animated });
+            assert.equal(after.order, order, `${ids} ${id}->${target} animated=${animated}`);
+            assert.equal(after.active.occupied, false, `${ids} ${id}->${target} animated=${animated} view`);
+            if (emptyAbove)
+                assert.equal(after.active.id, activeId);
+        }
+    };
+    check("AsCDz", "s", "A", 3, "CAD");
+    check("ABsCDz", "s", "A", 4, "BCAD");
+    check("AsCDz", "s", "D", 1, "DAC");
+    check("AsCz", "s", "C", 1, "CA");
+    check("AsCDz", "s", "C", 4, "ADC");
+    check("AsCDz", "s", "A", 2, "ACD");
+    check("eBCz", "e", "C", 1, "CB", true);
+});

@@ -208,7 +208,6 @@ SIDEBAR_GATE_CONDITIONS = [
     ("cupsOnly", "cupsAvailable"),
     ("greeterOnly", "greeterAvailable"),
     ("dmsOnly", "networkAvailable"),
-    ("hyprlandNiriOnly", "isHyprlandOrNiri"),
     ("includesCapable", "includesCapable"),
     ("clipboardOnly", "dmsConnected"),
     ("inputCapable", "inputCapable"),
@@ -550,6 +549,8 @@ def visibility_condition(visible_raw):
         return "smartDockCapable"
     if "CompositorService.supportsNativeOverview" in visible_raw:
         return "nativeOverviewCapable"
+    if "CompositorService.workspaceReorderSupported" in visible_raw:
+        return "isNiriOrUmbriel"
     if "CompositorService.supportsWorkspaceFollowFocus" in visible_raw:
         return "workspaceFollowFocusCapable"
     if "CompositorService.supportsWindowRules" in visible_raw or "CompositorService.supportsBarAutoHideReveal" in visible_raw:

@@ -10,6 +10,7 @@ import qs.Services
 import qs.DCommon.Common as DCommon
 import "../Common/UmbrielConfig.js" as UmbrielConfig
 import "../Common/WindowModel.js" as WindowModel
+import "../Common/WorkspaceModel.js" as WorkspaceModel
 
 Singleton {
     id: root
@@ -382,6 +383,15 @@ Singleton {
         });
     }
 
+    function moveWorkspaceToIndex(workspaceId, targetIndex) {
+        if (!socket.linkUp)
+            return;
+        for (const message of WorkspaceModel.umbrielReorderActions(workspaces, workspaceId, targetIndex))
+            socket.send(Object.assign({
+                "cmd": "action"
+            }, message));
+    }
+
     function getCurrentKeyboardLayoutName() {
         if (currentKeyboardLayoutIndex >= 0 && currentKeyboardLayoutIndex < keyboardLayoutNames.length) {
             return keyboardLayoutNames[currentKeyboardLayoutIndex];
@@ -435,13 +445,17 @@ Singleton {
             return false;
         if (windowId === focusedId)
             return true;
-        if (focusedId)
+        if (focusedId) {
             socket.send({
                 "cmd": "action",
                 "action": "window-focus",
                 "window": focusedId
             });
-        else if (workspace)
+            return true;
+        }
+        // Switching to the workspace already shown would trigger back_and_forth.
+        const win = windows.find(w => w.id === windowId);
+        if (workspace && win?.output === workspace.output && win.workspace !== workspace.id)
             switchWorkspace(workspace.index, workspace.output);
         return true;
     }

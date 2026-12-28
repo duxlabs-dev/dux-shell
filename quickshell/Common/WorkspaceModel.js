@@ -710,3 +710,66 @@ function umbrielWindowsOnWorkspace(windows, workspace) {
 function umbrielWorkspaceUrgent(windows, workspace) {
     return windows.some(win => win.workspace === workspace.id && win.urgent === true);
 }
+
+// Umbriel only moves the focused workspace, one step at a time, so another one is visited and the view put back after.
+function umbrielReorderActions(workspaces, id, dropIndex) {
+    const source = workspaces.find(ws => ws.id === id);
+    if (!source)
+        return [];
+    const siblings = workspaces.filter(ws => ws.output === source.output);
+    const target = siblings.find(ws => ws.index === dropIndex);
+    const disposable = ws => !ws.persistent && !ws.occupied;
+    // An empty dynamic workspace is dropped once it is left, so moving a hidden one does nothing.
+    if (!target || (disposable(source) && !source.active))
+        return [];
+    const last = siblings.reduce((a, b) => b.index > a.index ? b : a);
+    const isSpare = ws => disposable(ws) && !ws.named;
+    // Nothing moves past the empty workspace Umbriel keeps at the end when their count is not fixed.
+    const targetIndex = target === last && target !== source && isSpare(target) ? dropIndex - 1 : dropIndex;
+    if (source.index === targetIndex)
+        return [];
+    const step = targetIndex > source.index ? 1 : -1;
+    const isPassed = ws => step > 0 ? ws.index > source.index && ws.index <= targetIndex : ws.index < source.index && ws.index >= targetIndex;
+    const show = (ws, index) => ({
+            action: "workspace-switch",
+            workspace: index,
+            output: ws.output
+        });
+    const move = (direction, count) => Array.from({
+            length: count
+        }, () => ({
+                action: direction > 0 ? "workspace-move-down" : "workspace-move-up"
+            }));
+    const focused = workspaces.find(ws => ws.focused);
+    const shown = siblings.find(ws => ws.active);
+    // An empty workspace in first place may be the one empty_above keeps.
+    const vanishes = !!shown && shown !== source && disposable(shown) && !(isSpare(shown) && (shown === last || shown.index === 1));
+    const actions = [];
+    let steps = Math.abs(targetIndex - source.index);
+    if (vanishes && isPassed(shown)) {
+        steps--;
+        if (steps === 0)
+            return [];
+        // Animations decide whether it vanishes before or after the first step, so take it out of the way first.
+        if (focused !== shown)
+            actions.push(show(shown, shown.index));
+        actions.push(...move(-step, Math.abs(shown.index - source.index)), show(source, source.index + step));
+    } else if (focused !== source) {
+        actions.push(show(source, source.index));
+    }
+    actions.push(...move(step, steps));
+    if (vanishes) {
+        if (isSpare(last))
+            actions.push(show(last, last.index));
+    } else if (shown && shown !== source) {
+        const keepsIndex = !isPassed(shown) || (shown.index === 1 && isSpare(shown));
+        actions.push(shown.focused_window ? {
+            action: "window-focus",
+            window: shown.focused_window
+        } : show(shown, keepsIndex ? shown.index : shown.index - step));
+    }
+    // window-focus does not bring the pointer back from another output.
+    if (focused && focused !== source && focused !== shown)
+        actions.push(show(focused, focused.index));
+    return actions;
+}

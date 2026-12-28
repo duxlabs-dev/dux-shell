@@ -1116,7 +1116,7 @@ BasePill {
                             const sourceWs = root.recordOf(root.workspaceList[root.dragSourceIndex]);
                             const targetWs = root.recordOf(root.workspaceList[root.dragTargetIndex]);
 
-                            if (sourceWs && targetWs && sourceWs.id !== undefined && targetWs.idx !== undefined) {
+                            if (sourceWs && targetWs && !targetWs.placeholder && sourceWs.id !== undefined && targetWs.idx !== undefined) {
                                 root.suppressShiftAnimation = true;
                                 CompositorService.moveWorkspace(sourceWs, targetWs);
                                 Qt.callLater(() => root.suppressShiftAnimation = false);
