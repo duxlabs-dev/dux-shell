@@ -286,6 +286,7 @@ Singleton {
     property int umbrielLayoutGapsOverride: Spec.SPEC.umbrielLayoutGapsOverride.def
     property int umbrielLayoutRadiusOverride: Spec.SPEC.umbrielLayoutRadiusOverride.def
     property int umbrielLayoutBorderSize: Spec.SPEC.umbrielLayoutBorderSize.def
+    property var umbrielOptions: Spec.SPEC.umbrielOptions.def
     property int focusFollowsMouse: Spec.SPEC.focusFollowsMouse.def
     property bool niriFocusFollowsMouseOutputsOnly: Spec.SPEC.niriFocusFollowsMouseOutputsOnly.def
     property bool niriTabletMapToFocusedWindow: Spec.SPEC.niriTabletMapToFocusedWindow.def

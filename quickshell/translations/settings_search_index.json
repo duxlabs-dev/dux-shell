@@ -14682,6 +14682,23 @@
     "conditionKey": "isHyprland"
   },
   {
+    "section": "umbrielBehavior",
+    "label": "Behavior",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "behavior",
+      "focus",
+      "integrations",
+      "resize",
+      "system",
+      "umbriel",
+      "workspace"
+    ],
+    "icon": "tune",
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "hyprlandBlurVariant",
     "label": "Blur",
     "tabIndex": 37,
@@ -14754,6 +14771,23 @@
     "conditionKey": "isHyprland"
   },
   {
+    "section": "umbrielScrollingCenterFocused",
+    "label": "Center focused column",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "center",
+      "column",
+      "focus",
+      "focused",
+      "integrations",
+      "scrolling",
+      "system",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "hyprlandBlurAcrylicClarity",
     "label": "Clarity",
     "tabIndex": 37,
@@ -14784,6 +14818,21 @@
     "conditionKey": "isHyprland"
   },
   {
+    "section": "umbrielScrollingColumnWidth",
+    "label": "Column Width",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "column",
+      "integrations",
+      "scrolling",
+      "system",
+      "umbriel",
+      "width"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "hyprlandScrollingDirection",
     "label": "Direction",
     "tabIndex": 37,
@@ -14796,6 +14845,24 @@
       "system"
     ],
     "conditionKey": "isHyprland"
+  },
+  {
+    "section": "umbrielFocusOnActivate",
+    "label": "Focus windows that ask for attention",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "activate",
+      "ask",
+      "attention",
+      "focus",
+      "integrations",
+      "system",
+      "umbriel",
+      "urgent",
+      "windows"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "hyprlandScrollingFollowFocus",
@@ -14989,29 +15056,12 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [
-      "auto",
-      "config",
-      "follows",
-      "gap",
       "gaps",
       "integrations",
-      "keeps",
-      "margin",
-      "margins",
       "override",
-      "padding",
-      "panel",
-      "spacing",
-      "statusbar",
       "system",
-      "taskbar",
-      "topbar",
       "umbriel",
       "unmanaged"
-    ],
-    "description": "Auto follows bar spacing, Off keeps your %1 config",
-    "descriptionArgs": [
-      "Umbriel"
     ],
     "conditionKey": "isUmbriel"
   },
@@ -15062,6 +15112,23 @@
       "window"
     ],
     "conditionKey": "isHyprland"
+  },
+  {
+    "section": "umbrielTabHideWhenSingle",
+    "label": "Hide with one window",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "hide",
+      "integrations",
+      "one",
+      "single",
+      "system",
+      "tabs",
+      "umbriel",
+      "window"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "hyprlandLayoutGapsOverride",
@@ -15260,6 +15327,20 @@
     "conditionKey": "isHyprland"
   },
   {
+    "section": "umbrielMasterPosition",
+    "label": "Master position",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "integrations",
+      "master",
+      "position",
+      "system",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "hyprlandMasterSize",
     "label": "Master size",
     "tabIndex": 37,
@@ -15274,6 +15355,22 @@
       "system"
     ],
     "conditionKey": "isHyprland"
+  },
+  {
+    "section": "umbrielMasterWidth",
+    "label": "Master size",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "integrations",
+      "master",
+      "ratio",
+      "size",
+      "system",
+      "umbriel",
+      "width"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "hyprlandGroupbarMiddleClickClose",
@@ -15291,6 +15388,23 @@
       "system"
     ],
     "conditionKey": "isHyprland"
+  },
+  {
+    "section": "umbrielTabMiddleClickClose",
+    "label": "Middle click closes",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "click",
+      "close",
+      "closes",
+      "integrations",
+      "middle",
+      "system",
+      "tabs",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "hyprlandMotionBlurEnabled",
@@ -15331,6 +15445,23 @@
       "windows"
     ],
     "conditionKey": "isHyprland"
+  },
+  {
+    "section": "umbrielMasterNewBecomesMaster",
+    "label": "New windows become master",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "become",
+      "integrations",
+      "master",
+      "new",
+      "system",
+      "umbriel",
+      "window",
+      "windows"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "hyprlandMasterNewOnTop",
@@ -15494,6 +15625,21 @@
     "conditionKey": "isHyprland"
   },
   {
+    "section": "umbrielDwindlePreserveSplit",
+    "label": "Preserve split",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "dwindle",
+      "integrations",
+      "preserve",
+      "split",
+      "system",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "hyprlandBlurRippleStrength",
     "label": "Refraction",
     "tabIndex": 37,
@@ -15545,6 +15691,23 @@
     "conditionKey": "isHyprland"
   },
   {
+    "section": "umbrielTiledEdgeResize",
+    "label": "Resize on border",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "border",
+      "edge",
+      "integrations",
+      "mouse",
+      "resize",
+      "system",
+      "tiled",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "showConfigReloadToast",
     "label": "Show \"config reloaded\" toast",
     "tabIndex": 37,
@@ -15581,6 +15744,25 @@
     ],
     "description": "Split direction follows the cursor position in the window",
     "conditionKey": "isHyprland"
+  },
+  {
+    "section": "umbrielStackingDropZones",
+    "label": "Snap to screen edges",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "corner",
+      "drag",
+      "edge",
+      "edges",
+      "integrations",
+      "screen",
+      "snap",
+      "stacking",
+      "system",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "hyprlandBlurAuroraSpeed",
@@ -15646,6 +15828,22 @@
     "conditionKey": "isHyprland"
   },
   {
+    "section": "umbrielDwindleSplitTowardCursor",
+    "label": "Split toward cursor",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "cursor",
+      "dwindle",
+      "integrations",
+      "split",
+      "system",
+      "toward",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "hyprlandBellSound",
     "label": "System bell",
     "tabIndex": 37,
@@ -15661,6 +15859,38 @@
       "system"
     ],
     "conditionKey": "isHyprland"
+  },
+  {
+    "section": "umbrielTabPosition",
+    "label": "Tab position",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "integrations",
+      "position",
+      "system",
+      "tab",
+      "tabs",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "umbrielTabStyle",
+    "label": "Tab style",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "indicator",
+      "integrations",
+      "style",
+      "system",
+      "tab",
+      "tabs",
+      "titles",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "hyprlandTilingLayout",
@@ -15680,6 +15910,25 @@
     ],
     "icon": "view_quilt",
     "conditionKey": "isHyprland"
+  },
+  {
+    "section": "umbrielTilingLayout",
+    "label": "Tiling layout",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "dwindle",
+      "integrations",
+      "layout",
+      "master",
+      "scrolling",
+      "stacking",
+      "system",
+      "tiling",
+      "umbriel"
+    ],
+    "icon": "view_quilt",
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "hyprlandGroupbarTextPadding",
@@ -15805,6 +16054,23 @@
     "conditionKey": "isHyprland"
   },
   {
+    "section": "umbrielTabs",
+    "label": "Window tabs",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "group",
+      "integrations",
+      "system",
+      "tab bar",
+      "tabs",
+      "umbriel",
+      "window"
+    ],
+    "icon": "tab",
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "hyprlandWobbleDamping",
     "label": "Wobble damping",
     "tabIndex": 37,
@@ -15912,6 +16178,25 @@
     ],
     "description": "Switching to the current workspace returns to the previous one",
     "conditionKey": "isHyprland"
+  },
+  {
+    "section": "umbrielWorkspaceBackAndForth",
+    "label": "Workspace back and forth",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "back",
+      "desktop",
+      "forth",
+      "integrations",
+      "previous",
+      "system",
+      "toggle",
+      "umbriel",
+      "virtual",
+      "workspace"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "hyprlandLayoutXrayEnabled",

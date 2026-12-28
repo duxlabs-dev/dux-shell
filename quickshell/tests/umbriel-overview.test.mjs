@@ -5,9 +5,9 @@ import vm from "node:vm";
 
 const plain = value => JSON.parse(JSON.stringify(value));
 
-function functionSource(name) {
+function functionSource(name, indent = "    ") {
     const source = readFileSync(new URL("../Services/UmbrielService.qml", import.meta.url), "utf8");
-    const found = source.match(new RegExp(`^    function ${name}\\([^)]*\\)(?:: \\w+)? \\{\\n[\\s\\S]*?^    \\}`, "m"));
+    const found = source.match(new RegExp(`^${indent}function ${name}\\([^)]*\\)(?:: \\w+)? \\{\\n[\\s\\S]*?^${indent}\\}`, "m"));
     if (!found)
         throw new Error(`${name} not found in UmbrielService.qml`);
     return found[0];
@@ -231,4 +231,99 @@ test("vertical workspace arrows keep directional focus and workspace fallback", 
     for (const direction of ["left", "right", "up", "down"])
         context.focusOverviewDirection(direction);
     assert.deepEqual(plain(actions), ["window-focus-left", "window-focus-right", "window-focus-or-workspace-up", "window-focus-or-workspace-down"]);
+});
+
+test("a new choice discards the option check still in flight, so the row is not briefly locked", () => {
+    const callbacks = [];
+    const timer = () => ({ restart() {}, stop() {} });
+    const context = vm.createContext({
+        CompositorService: { isUmbriel: true },
+        SettingsData: { umbrielOptions: { "appearance.tab_bar.style": "titles" } },
+        UmbrielConfig: {
+            OPTION_TABLES: [],
+            parseActiveOptions: output => ({ style: output }),
+            lockedOptions: (active, stored) => active.style === stored["appearance.tab_bar.style"] ? [] : ["appearance.tab_bar.style"]
+        },
+        Proc: { runCommand: (id, command, callback) => callbacks.push(callback) },
+        log: { warn() {} },
+        shadowRefreshTimer: timer(),
+        shadowConfirmTimer: timer(),
+        optionsConfirmTimer: timer(),
+        writeFragmentScript: "",
+        dmsDir: "",
+        optionsWanted: true,
+        optionSchema: {},
+        layoutIncluded: true,
+        activeOptions: {},
+        lockedOptions: [],
+        _shadowRevision: 0,
+        _fragmentWriting: {},
+        _fragmentPending: {},
+        _fragmentLastContent: {}
+    });
+    for (const name of ["refreshActiveOptions", "writeFragment", "runFragmentWrite"])
+        vm.runInContext(functionSource(name), context);
+
+    context.refreshActiveOptions(true);
+    context.SettingsData.umbrielOptions = { "appearance.tab_bar.style": "indicator" };
+    context.writeFragment("layout", "layout.toml", "new");
+    callbacks[0]("titles", 0);
+    assert.deepEqual(plain(context.lockedOptions), []);
+
+    context.refreshActiveOptions(true);
+    callbacks.at(-1)("titles", 0);
+    assert.deepEqual(plain(context.lockedOptions), ["appearance.tab_bar.style"], "a settled mismatch still locks");
+});
+
+test("resetting an option shows its default right away, but not over a value config.toml sets", () => {
+    const toggle = "layout.dwindle.new_toward_cursor";
+    const split = "layout.dwindle.preserve_split";
+    const context = vm.createContext({
+        SettingsData: {
+            umbrielOptions: { [toggle]: true, [split]: false },
+            set(key, value) {
+                this[key] = value;
+            }
+        },
+        optionSchema: { [toggle]: { def: false }, [split]: { def: false } },
+        activeOptions: { [toggle]: true, [split]: true },
+        lockedOptions: [split]
+    });
+    context.root = context;
+    for (const name of ["defaultFor", "isLocked", "setting", "apply", "isDefault", "resetToDefault"])
+        vm.runInContext(functionSource(name, "        "), context);
+    context.resetToDefault([toggle, split]);
+    assert.deepEqual(plain(context.SettingsData.umbrielOptions), {});
+    assert.equal(context.setting(toggle), false);
+    assert.equal(context.setting(split), true);
+
+    context.apply(toggle, true);
+    assert.equal(context.isDefault([toggle]), false);
+    context.apply(toggle, false);
+    assert.equal(context.isDefault([toggle]), true, "no reset button once the value is back at its default");
+    assert.deepEqual(plain(context.SettingsData.umbrielOptions), {});
+});
+
+test("saved options wait for the schema, so the first write already has them", () => {
+    const written = [];
+    let reply;
+    const context = vm.createContext({
+        CompositorService: { isUmbriel: true },
+        SettingsData: { _hasLoaded: true, umbrielOptions: { "layout.mode": "master" }, getPrimaryBarConfig: () => null },
+        Theme: { windowRadius: 10 },
+        UmbrielConfig: { parseOptionSchema: JSON.parse, layoutConfig: (settings, radius, spacing, schema) => ({ content: Object.keys(schema) }) },
+        Proc: { runCommand: (id, command, callback) => (reply = callback) },
+        log: { warn() {} },
+        layoutPath: "",
+        writeFragment: (kind, path, content) => written.push(content),
+        optionSchema: null,
+        _optionSchemaWaiters: []
+    });
+    for (const name of ["generateLayoutConfig", "_withOptionSchema"])
+        vm.runInContext(functionSource(name), context);
+    context.generateLayoutConfig();
+    context.generateLayoutConfig();
+    assert.deepEqual(written, []);
+    reply('{"layout.mode":{}}', 0);
+    assert.deepEqual(plain(written), [["layout.mode"]]);
 });

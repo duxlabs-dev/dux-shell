@@ -440,6 +440,10 @@ var LOCAL_SPEC = {
         def: -1,
         onChange: "updateCompositorLayout"
     },
+    umbrielOptions: {
+        def: {},
+        onChange: "updateCompositorLayout"
+    },
     focusFollowsMouse: {
         def: -1,
         onChange: "updateCompositorInput"
