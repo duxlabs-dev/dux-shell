@@ -188,6 +188,10 @@ func HandleListInstalled(conn *ipc.ConnWriter, req ipc.Request) {
 		conn.RespondError(req.ID, fmt.Sprintf("failed to list installed themes: %v", err))
 		return
 	}
+	if len(installedIDs) == 0 {
+		conn.Respond(req.ID, []ThemeInfo{})
+		return
+	}
 
 	themeMap := make(map[string]themes.Theme)
 	if registry, err := themes.NewRegistry(); err == nil {

@@ -1,9 +1,15 @@
 package themes
 
 import (
+	"io"
+	"net"
+	"os"
+	"path/filepath"
 	"testing"
 
+	"github.com/duxlabs-dev/dux-go/ipc"
 	"github.com/duxlabs-dev/dux-shell/core/internal/themes"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -53,4 +59,24 @@ func TestPaletteInfoOverlaysDefaultOptionOnBase(t *testing.T) {
 
 	require.Equal(t, map[string]string{"primary": "#000000", "secondary": "#0000ff"}, palette.Dark)
 	require.Equal(t, map[string]string{"primary": "#0000aa"}, palette.Light)
+}
+
+func TestHandleListInstalledEmptySkipsRegistry(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	cacheDir := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cacheDir)
+
+	server, client := net.Pipe()
+	defer client.Close()
+	go func() {
+		defer server.Close()
+		HandleListInstalled(ipc.NewConnWriter(server), ipc.Request{ID: 8})
+	}()
+
+	body, err := io.ReadAll(client)
+	require.NoError(t, err)
+	require.JSONEq(t, `{"id":8,"result":[]}`, string(body))
+
+	_, err = os.Stat(filepath.Join(cacheDir, "dms", "registries"))
+	assert.True(t, os.IsNotExist(err), "empty installed list must not touch registry cache")
 }

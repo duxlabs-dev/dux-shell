@@ -55,6 +55,7 @@ const networkTimeout = 5 * time.Minute
 
 type realGitClient struct {
 	timeout time.Duration
+	shallow bool
 }
 
 func (g *realGitClient) network() (context.Context, context.CancelFunc, []client.Option) {
@@ -75,11 +76,17 @@ func (g *realGitClient) PlainClone(path string, url string) error {
 	ctx, cancel, options := g.network()
 	defer cancel()
 	// go-git refuses to clone through an absolute symlink.
-	_, err := git.PlainCloneContext(ctx, utils.ResolveParent(path), &git.CloneOptions{
+	opts := &git.CloneOptions{
 		URL:           url,
 		Progress:      os.Stdout,
 		ClientOptions: options,
-	})
+	}
+	if g.shallow {
+		opts.Depth = 1
+		opts.SingleBranch = true
+		opts.Tags = git.NoTags
+	}
+	_, err := git.PlainCloneContext(ctx, utils.ResolveParent(path), opts)
 	return err
 }
 
@@ -101,7 +108,11 @@ func (g *realGitClient) Pull(path string) error {
 	tracking, trackingErr := repo.Reference(plumbing.NewRemoteReferenceName("origin", head.Name().Short()), true)
 	ctx, cancel, options := g.network()
 	defer cancel()
-	err = worktree.PullContext(ctx, &git.PullOptions{ClientOptions: options})
+	opts := &git.PullOptions{ClientOptions: options}
+	if g.shallow {
+		opts.Depth = 1
+	}
+	err = worktree.PullContext(ctx, opts)
 	if err != nil && !errors.Is(err, git.NoErrAlreadyUpToDate) {
 		// go-git leaves both refs moved, which LocalChanges would take for the user's work.
 		_ = worktree.Reset(&git.ResetOptions{Commit: head.Hash(), Mode: git.SoftReset})
@@ -329,7 +340,7 @@ func NewRegistryWithFs(fs afero.Fs) (*Registry, error) {
 		fs:         fs,
 		cacheDir:   registries.CacheDir(),
 		registries: sources,
-		git:        &realGitClient{},
+		git:        &realGitClient{shallow: true},
 	}, nil
 }
 
