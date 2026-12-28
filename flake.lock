@@ -3,11 +3,11 @@
     "dank-qml-common": {
       "flake": false,
       "locked": {
-        "lastModified": 1798309455,
-        "narHash": "sha256-l75Jw3ieNVP1DoNRr66N8SOldkZZCpReF7FsznWbEkc=",
+        "lastModified": 1798422812,
+        "narHash": "sha256-bO5KbqAtDE+mPrRq4IQpg4xk/KKl3YJ7mV4Ym4nBTVw=",
         "owner": "duxlabs-dev",
         "repo": "dux-qml-common",
-        "rev": "5ebb9d476fee16d557db1a005c957b05537b210e",
+        "rev": "1f9fdecad78cf85effc599bfa5c813eea7370dbf",
         "type": "github"
       },
       "original": {
@@ -23,11 +23,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798298258,
-        "narHash": "sha256-X5/+SQlL5aICbR+mOROk8NcG0ZKg5lHvjkMAliJhzZg=",
+        "lastModified": 1798416727,
+        "narHash": "sha256-9XK2fLMhEbb33PVfpTSt091GM/4zeD/aXrASINo+yU4=",
         "owner": "duxlabs-dev",
         "repo": "dux-qt-runtime",
-        "rev": "528880a2ffa180828925fd9fc07595a1c2f0f69e",
+        "rev": "51a3ab84cba01acddb65b238c724315e63912f61",
         "type": "github"
       },
       "original": {
