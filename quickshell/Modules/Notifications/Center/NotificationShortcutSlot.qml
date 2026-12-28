@@ -58,6 +58,7 @@ DIconButton {
 
     TapHandler {
         acceptedButtons: Qt.RightButton
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onTapped: root.editRequested()
     }
 
