@@ -886,6 +886,7 @@ Singleton {
     property bool matugenTemplateNiri: Spec.SPEC.matugenTemplateNiri.def
     property bool matugenTemplateHyprland: Spec.SPEC.matugenTemplateHyprland.def
     property bool matugenTemplateMangowc: Spec.SPEC.matugenTemplateMangowc.def
+    property bool matugenTemplateUmbriel: Spec.SPEC.matugenTemplateUmbriel.def
     property bool matugenTemplateQt5ct: Spec.SPEC.matugenTemplateQt5ct.def
     property bool matugenTemplateQt6ct: Spec.SPEC.matugenTemplateQt6ct.def
     property bool matugenTemplateFcitx5: Spec.SPEC.matugenTemplateFcitx5.def

@@ -501,6 +501,12 @@ const includeTable = {
         mango: [confInclude("cursor")],
         umbriel: [umbrielInclude("cursor")]
     },
+    colors: {
+        niri: [kdlInclude("colors")],
+        hyprland: [luaInclude("colors")],
+        mango: [confInclude("colors")],
+        umbriel: [umbrielInclude("colors")]
+    },
     animations: {
         niri: [kdlInclude("animations")],
         hyprland: [luaInclude("animations")],

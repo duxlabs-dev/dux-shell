@@ -1514,6 +1514,9 @@ var LOCAL_SPEC = {
     matugenTemplateMangowc: {
         def: true
     },
+    matugenTemplateUmbriel: {
+        def: true
+    },
     matugenTemplateQt5ct: {
         def: true
     },

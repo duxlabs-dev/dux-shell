@@ -18165,6 +18165,22 @@
     "parentLabel": "Appearance"
   },
   {
+    "section": "matugenTemplateUmbriel",
+    "label": "Umbriel",
+    "tabIndex": 50,
+    "category": "App theming",
+    "keywords": [
+      "app",
+      "appearance",
+      "matugen",
+      "template",
+      "theming",
+      "umbriel"
+    ],
+    "parentLabel": "Appearance",
+    "conditionKey": "matugenAvailable"
+  },
+  {
     "section": "matugenTemplateVscode",
     "label": "VS Code",
     "tabIndex": 50,
