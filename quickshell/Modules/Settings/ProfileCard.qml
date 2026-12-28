@@ -85,6 +85,7 @@ DCard {
 
     TapHandler {
         acceptedButtons: Qt.RightButton
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onTapped: eventPoint => card.menuRequested(eventPoint.position.x, eventPoint.position.y, false)
     }
 

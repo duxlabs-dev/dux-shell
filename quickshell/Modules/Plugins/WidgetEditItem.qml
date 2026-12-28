@@ -153,6 +153,7 @@ Item {
 
             TapHandler {
                 acceptedButtons: Qt.RightButton
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                 gesturePolicy: TapHandler.WithinBounds
                 onTapped: {
                     root.forceActiveFocus();
