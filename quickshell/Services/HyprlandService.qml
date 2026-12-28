@@ -728,12 +728,6 @@ ${stackLoop}\tend,
 \t\tend
 \t\tlocal area = ctx.area
 \t\tlocal slaves = n - 1
-\t\tif slaves == 1 then
-\t\t\tlocal side = ${side}
-\t\t\tctx.targets[1]:place({ x = area.x + area.w * side, y = area.y, w = area.w * (1 - 2 * side), h = area.h })
-\t\t\tctx.targets[2]:place(ctx:split(area, "right", side))
-\t\t\treturn
-\t\tend
 \t\tlocal side = ${side}
 \t\tlocal left = ctx:split(area, "left", side)
 \t\tlocal right = ctx:split(area, "right", side)
