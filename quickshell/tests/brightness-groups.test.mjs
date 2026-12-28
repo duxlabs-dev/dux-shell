@@ -751,7 +751,6 @@ test("setGroupBrightness emits full group atomically, updateSingleDevice preserv
     const context = service({
         devices: [kbdA, kbdB, bl, ddc],
         deviceBrightness: { [kbdA.id]: 0, [kbdB.id]: 0, [bl.id]: 50, [ddc.id]: 50 },
-        SettingsData: { getScreenDisplayName: screen => screen.name },
         CacheData: { brightnessDevicePins: { "DP-1": [ddc.id] } },
         clearDevicePendingOsd(id) {
             delete context.pendingOsdDevices[id];
