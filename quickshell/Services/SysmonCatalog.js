@@ -181,7 +181,7 @@ function defaultDashConfig() {
 const enums = {
     layout: ["tiles", "list", "bars", "graphs"],
     style: ["icon", "meter", "ring", "graph"],
-    barStyle: ["brackets", "tiles"],
+    barStyle: ["tiles", "brackets", "grouped"],
     listStyle: ["rows", "tiles"],
     graphInterval: [60, 300, 600, 900, 1800],
     legend: ["off", "inline", "list"],

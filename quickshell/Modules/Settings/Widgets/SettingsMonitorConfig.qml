@@ -21,8 +21,8 @@ Column {
                 "values": ["icon", "meter", "ring", "graph"]
             },
             "barStyle": {
-                "labels": [I18n.tr("Tiles", "system monitor layout and style option"), I18n.tr("Brackets", "system monitor bars style option")],
-                "values": ["tiles", "brackets"]
+                "labels": [I18n.tr("Tiles", "system monitor layout and style option"), I18n.tr("Brackets", "system monitor bars style option"), I18n.tr("Group", "noun, system monitor bars style option")],
+                "values": ["tiles", "brackets", "grouped"]
             },
             "listStyle": {
                 "labels": [I18n.tr("Rows", "system monitor list style option"), I18n.tr("Tiles", "system monitor layout and style option")],
