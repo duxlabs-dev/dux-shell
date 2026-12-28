@@ -1365,13 +1365,21 @@ Singleton {
         return WindowModel.niriScreenActiveWindow(NiriService.windows, NiriService.allWorkspaces, sortedToplevels || [], Array.from(ToplevelManager.toplevels?.values || []), screenName);
     }
 
+    function _windowOnOtherScreen(screenName, toplevel) {
+        if (compositor !== "niri" || !screenName || !toplevel)
+            return false;
+        return WindowModel.niriWindowOnOtherScreen(NiriService.windows, NiriService.allWorkspaces, WindowModel.sortedWindowFor(sortedToplevels || [], toplevel), screenName);
+    }
+
     function activeWindowForScreen(screenName, previous, includeLastFocused) {
         const active = ToplevelManager.activeToplevel || _fallbackActiveWindow(screenName, includeLastFocused);
+        // Toplevel activation can outrun niri's output change, so previous may belong to another screen.
+        const foreign = _windowOnOtherScreen(screenName, previous);
         if (!active)
-            return _retainedWindow(screenName, previous);
+            return foreign ? _screenActiveWindow(screenName) : _retainedWindow(screenName, previous);
         if (!screenName || filterCurrentDisplay([active], screenName)?.length > 0)
             return active;
-        if (previous !== active && _windowAlive(previous))
+        if (!foreign && previous !== active && _windowAlive(previous))
             return previous;
         return _screenActiveWindow(screenName);
     }

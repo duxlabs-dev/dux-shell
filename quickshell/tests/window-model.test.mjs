@@ -52,7 +52,7 @@ function facade(compositor, globals) {
         filterCurrentDisplay,
         ...globals
     });
-    for (const name of ["_windowAlive", "_fallbackActiveWindow", "_retainedWindow", "_screenActiveWindow", "activeWindowForScreen", "windowPid", "windowOnActiveWorkspace", "windowsHideBar", "windowsOverlapDock", "maximizedWindowOnScreen", "specialWorkspaceName"])
+    for (const name of ["_windowAlive", "_fallbackActiveWindow", "_retainedWindow", "_screenActiveWindow", "_windowOnOtherScreen", "activeWindowForScreen", "windowPid", "windowOnActiveWorkspace", "windowsHideBar", "windowsOverlapDock", "maximizedWindowOnScreen", "specialWorkspaceName"])
         lift(compositorService, name, context);
     return context;
 }
@@ -136,6 +136,19 @@ test("niri active window: focused window on the bar's screen wins, foreign activ
     assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, null, { appId: "dead", title: "dead" }), { activeWindow: null, onActiveWorkspace: false, pid: 0 });
     assert.deepEqual(focusedAppNiri(s, "DP-3", false, s.toplevels[3], null), { activeWindow: 3, onActiveWorkspace: true, pid: 0 });
     assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, s.toplevels[0], s.toplevels[0]), { activeWindow: 1, onActiveWorkspace: true, pid: 102 });
+});
+
+test("niri previous window from another screen is never retained", () => {
+    const s = niriState("twoScreens");
+    const own = { activeWindow: 1, onActiveWorkspace: true, pid: 102 };
+    // Opening the popout takes focus, leaving no active toplevel.
+    assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, null, s.toplevels[0]), own);
+    assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", true, null, s.toplevels[0]), own);
+    // Focus moved on to a third window, on yet another screen.
+    assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, s.toplevels[3], s.toplevels[0]), own);
+    // The remembered window itself was moved to another screen.
+    s.windows.find(w => w.id === 13).workspace_id = 1;
+    assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, null, s.toplevels[2]), own);
 });
 
 test("niri last-focused fallback applies only while the popout is open, ghosts on empty workspaces are dropped", () => {

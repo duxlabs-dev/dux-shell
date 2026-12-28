@@ -80,6 +80,12 @@ function niriScreenActiveWindow(windows, allWorkspaces, sortedToplevels, topleve
     return win ? niriToplevelFor(win, sortedToplevels, toplevels) : null;
 }
 
+function niriWindowOnOtherScreen(windows, allWorkspaces, sortedWindow, screenName) {
+    const win = windows.find(w => w.id === sortedWindow?.niriWindowId);
+    const output = win ? allWorkspaces.find(ws => ws.id === win.workspace_id)?.output : null;
+    return !!output && output !== screenName;
+}
+
 function niriActiveWorkspaceOccupied(windows, allWorkspaces, screenName) {
     const workspaceId = niriActiveWorkspaceId(allWorkspaces, screenName);
     return workspaceId !== null && windows.some(w => w.workspace_id === workspaceId);
