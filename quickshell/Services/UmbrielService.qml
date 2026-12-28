@@ -127,7 +127,7 @@ Singleton {
         running: false
         onTriggered: {
             root.refreshShadowState();
-            root._refreshScratchpads();
+            root.refreshScratchpads();
         }
     }
 
@@ -414,7 +414,8 @@ Singleton {
         });
     }
 
-    function _refreshScratchpads() {
+    // Umbriel does not announce config reloads, so callers also refresh when they need the names.
+    function refreshScratchpads() {
         Proc.runCommand("umbriel-scratchpads", ["umbriel", "config", "get", "scratchpad"], (output, exitCode) => {
             // The key does not exist until a scratchpad is declared.
             let names = [];
@@ -435,13 +436,13 @@ Singleton {
     }
 
     function toggleScratchpad(name) {
-        _sendScratchpadAction("scratchpad-toggle", name, "", "");
+        return _sendScratchpadAction("scratchpad-toggle", _scratchpadTarget(name), "", "");
     }
 
     function moveToScratchpad(windowId, name) {
         const workspace = workspaces.find(ws => ws.focused);
         const focusedId = activeWindow()?.id ?? "";
-        if (!_sendScratchpadAction("window-move-to-scratchpad", name, windowId, focusedId))
+        if (!_sendScratchpadAction("window-move-to-scratchpad", _scratchpadTarget(name), windowId, focusedId))
             return false;
         if (windowId === focusedId)
             return true;
@@ -464,10 +465,16 @@ Singleton {
         _sendScratchpadAction("window-restore-from-scratchpad", win.scratchpad, win.id, activeWindow()?.id ?? "");
     }
 
-    function _sendScratchpadAction(action, name, windowId, focusedId) {
-        if (!socket.linkUp)
-            return false;
+    function _scratchpadTarget(name) {
         const target = WindowModel.umbrielScratchpadTarget(scratchpads, name);
+        if (target === null)
+            refreshScratchpads();
+        return target;
+    }
+
+    function _sendScratchpadAction(action, target, windowId, focusedId) {
+        if (!socket.linkUp || target === null)
+            return false;
         for (const message of WindowModel.umbrielScratchpadActions(action, target, windowId, focusedId))
             socket.send(Object.assign({
                 "cmd": "action"

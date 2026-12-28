@@ -293,7 +293,9 @@ test("umbriel scratchpad requests resolve to a name the config accepts", () => {
     assert.equal(target(["music", "default"], "special"), "default");
     assert.equal(target(["music", "special"], "special"), "special");
     assert.equal(target(["music", "term"], "special:term"), "term");
-    assert.equal(target(["music"], "unknown"), "unknown");
+    assert.equal(target([], "default"), "");
+    for (const [declared, name] of [[["music"], "musci"], [["music"], "default"], [[], "music"]])
+        assert.equal(target(declared, name), null);
 });
 
 test("umbriel scratchpad moves focus the window first unless it already is", () => {

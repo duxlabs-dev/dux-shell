@@ -1977,7 +1977,8 @@ Item {
             }
             if (!CompositorService.supportsScratchpads)
                 return "SCRATCHPAD_UNSUPPORTED_COMPOSITOR";
-            CompositorService.toggleSpecialWorkspace(name);
+            if (CompositorService.toggleSpecialWorkspace(name) === "failed")
+                return "SCRATCHPAD_TOGGLE_FAILED";
             return "SCRATCHPAD_TOGGLED";
         }
 

@@ -277,12 +277,13 @@ function umbrielOnActiveWorkspace(win, workspaces, screenName) {
 }
 
 // Declaring any scratchpad removes Umbriel's unnamed one, so an unnamed request then needs a declared name.
+// Null means Umbriel would reject the name.
 function umbrielScratchpadTarget(declared, name) {
     const bare = String(name ?? "").replace(/^special:/, "");
     if (declared.includes(bare))
         return bare;
-    if (bare && bare !== "special")
-        return bare;
+    if (bare && bare !== "special" && (bare !== "default" || declared.length > 0))
+        return null;
     return declared.includes("default") ? "default" : declared[0] ?? "";
 }
 
