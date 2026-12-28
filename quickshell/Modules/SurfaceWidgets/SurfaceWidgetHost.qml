@@ -10,6 +10,7 @@ Loader {
     property var overflowSurface: null
     property bool live: true
     property real allottedPrimarySize: 0
+    property real drawnPrimarySize: 0
     property string instanceId: widgetData?.id ?? widgetId
     readonly property string registrationId: (surfaceContext?.kind ?? "bar") + ":" + (surfaceContext?.configId ?? barConfig?.id ?? "") + ":" + section + ":" + instanceId
     property int occurrenceOrder: 0
@@ -106,7 +107,7 @@ Loader {
         restoreMode: Binding.RestoreBinding
     }
 
-    readonly property var forwardedProperties: ["parentScreen", "section", "widgetThickness", "barThickness", "barSpacing", "barConfig", "blurBarWindow", "axis", "widgetData", "isFirst", "isLast", "sectionSpacing", "sectionAvailablePrimarySize", "isLeftBarEdge", "isRightBarEdge", "isTopBarEdge", "isBottomBarEdge", "crossEdgeExtension", "segmentRole", "surfaceContext", "hostContext", "allottedPrimarySize", "editingBar"]
+    readonly property var forwardedProperties: ["parentScreen", "section", "widgetThickness", "barThickness", "barSpacing", "barConfig", "blurBarWindow", "axis", "widgetData", "isFirst", "isLast", "sectionSpacing", "sectionAvailablePrimarySize", "isLeftBarEdge", "isRightBarEdge", "isTopBarEdge", "isBottomBarEdge", "crossEdgeExtension", "segmentRole", "surfaceContext", "hostContext", "allottedPrimarySize", "drawnPrimarySize", "editingBar"]
 
     function forwardProperty(name) {
         if (!item || !(name in item))
@@ -199,6 +200,7 @@ Loader {
     }
     onHostContextChanged: forwardProperty("hostContext")
     onAllottedPrimarySizeChanged: forwardProperty("allottedPrimarySize")
+    onDrawnPrimarySizeChanged: forwardProperty("drawnPrimarySize")
     onEditingBarChanged: forwardProperty("editingBar")
     onRegistrationIdChanged: registerWidgetIfEligible()
     onWidgetIdChanged: registerWidgetIfEligible()

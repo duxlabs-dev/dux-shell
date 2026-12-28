@@ -51,6 +51,11 @@ Item {
                 center: [],
                 right: []
             },
+            caps: {
+                left: [],
+                center: [],
+                right: []
+            },
             fits: true
         })
     readonly property var overflowSections: _barIsVertical ? [vLeftSection, vCenterSection, vRightSection] : [hLeftSection, hCenterSection, hRightSection]
@@ -97,9 +102,12 @@ Item {
             confineCenter: fitToWidgets,
             restoreMargin: Theme.spacingS
         }, overflowPlan.hidden);
+        const caps = {};
+        for (const name of names)
+            caps[name] = result.sizes[name].map((size, i) => size < sections[name][i].size ? size : 0);
         const next = {
             hidden: result.hidden,
-            sizes: result.sizes,
+            caps,
             fits: result.fits
         };
         if (JSON.stringify(next) !== JSON.stringify(overflowPlan))
