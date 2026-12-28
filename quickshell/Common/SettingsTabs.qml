@@ -984,6 +984,11 @@ Singleton {
         return page(id)?.parentId ?? "";
     }
 
+    function activeCategoryFor(currentPage, pageHistory) {
+        const origin = (pageHistory && pageHistory.length > 0 && pageHistory[0]) || currentPage || "";
+        return parentOf(origin) || origin;
+    }
+
     function tabIndexForPage(id) {
         const entry = page(id);
         if (!entry || entry.tabIndex === undefined)
