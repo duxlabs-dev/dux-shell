@@ -94,6 +94,8 @@ Singleton {
     // workspace id -> pad name sent to niri but not yet reported back
     property var _niriPendingPads: ({})
     property bool _sortScheduled: false
+    property string _hyprlandActiveAddress: ""
+    property bool _hyprlandActiveRetitled: false
 
     signal toplevelsChanged
     signal workspaceStateChanged
@@ -489,6 +491,20 @@ Singleton {
         enabled: isHyprland
 
         function onRawEvent(event) {
+            // After a new title of the focused window Hyprland repeats activewindow and activewindowv2, though nothing else changed
+            if (event.name === "windowtitlev2") {
+                root._hyprlandActiveRetitled = root._hyprlandActiveAddress !== "" && event.data.startsWith(root._hyprlandActiveAddress + ",");
+                return;
+            }
+            if (root._hyprlandActiveRetitled) {
+                if (event.name === "activewindow")
+                    return;
+                root._hyprlandActiveRetitled = false;
+                if (event.name === "activewindowv2" && event.data === root._hyprlandActiveAddress)
+                    return;
+            }
+            if (event.name === "activewindowv2")
+                root._hyprlandActiveAddress = event.data;
             if (event.name === "monitoraddedv2" || event.name === "monitorremoved" || event.name === "configreloaded") {
                 if (event.name === "configreloaded") {
                     HyprlandService.refreshFollowMouse();
@@ -512,7 +528,7 @@ Singleton {
                 root.scheduleSort();
                 return;
             }
-            if (event.name === "openwindow" || event.name === "closewindow" || event.name === "movewindow" || event.name === "movewindowv2" || event.name === "workspace" || event.name === "workspacev2" || event.name === "focusedmon" || event.name === "focusedmonv2" || event.name === "activewindow" || event.name === "activewindowv2" || event.name === "changefloatingmode" || event.name === "fullscreen" || event.name === "moveintogroup" || event.name === "moveoutofgroup" || event.name === "activespecial") {
+            if (event.name === "openwindow" || event.name === "closewindow" || event.name === "movewindow" || event.name === "movewindowv2" || event.name === "workspace" || event.name === "workspacev2" || event.name === "focusedmon" || event.name === "focusedmonv2" || event.name === "activewindow" || event.name === "activewindowv2" || event.name === "changefloatingmode" || event.name === "fullscreen" || event.name === "moveintogroup" || event.name === "moveoutofgroup" || event.name === "togglegroup" || event.name === "pin" || event.name === "activespecial") {
                 try {
                     Hyprland.refreshToplevels();
                     if (event.name === "workspace" || event.name === "workspacev2" || event.name === "focusedmon" || event.name === "focusedmonv2" || event.name === "activespecial")
