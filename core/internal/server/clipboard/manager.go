@@ -23,6 +23,7 @@ import (
 	"sync/atomic"
 	"syscall"
 	"time"
+	"unicode/utf8"
 
 	"hash/fnv"
 
@@ -715,7 +716,10 @@ func decodeEntryFields(data []byte, withData bool) (Entry, error) {
 	var e Entry
 
 	e.ID = r.uint64()
-	e.Data = r.bytes(withData)
+	rawData := r.next(r.uint32())
+	if withData {
+		e.Data = slices.Clone(rawData)
+	}
 	e.MimeType = string(r.next(r.uint32()))
 	e.Preview = string(r.next(r.uint32()))
 	e.Size = int(int32(r.uint32()))
@@ -730,6 +734,9 @@ func decodeEntryFields(data []byte, withData bool) (Entry, error) {
 	}
 
 	e.IsImage = r.byte() == 1
+	if !e.IsImage && !utf8.ValidString(e.Preview) && utf8.Valid(rawData) {
+		e.Preview = formatTextPreview(rawData)
+	}
 
 	if r.remaining() >= 8 {
 		e.Hash = r.uint64()
@@ -853,15 +860,25 @@ func (m *Manager) isImageMimeType(mime string) bool {
 	return strings.HasPrefix(mime, "image/")
 }
 
-func (m *Manager) textPreview(data []byte) string {
+const textPreviewMaxRunes = 100
+
+func formatTextPreview(data []byte) string {
 	text := string(data)
 	text = strings.TrimSpace(text)
 	text = strings.Join(strings.Fields(text), " ")
 
-	if len(text) > 100 {
-		return text[:100] + "…"
+	count := 0
+	for i := range text {
+		if count == textPreviewMaxRunes {
+			return text[:i] + "…"
+		}
+		count++
 	}
 	return text
+}
+
+func (m *Manager) textPreview(data []byte) string {
+	return formatTextPreview(data)
 }
 
 func (m *Manager) imagePreview(data []byte, format string) string {
