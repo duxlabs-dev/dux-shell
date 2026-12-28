@@ -58,7 +58,8 @@ QtObject {
         return 0;
     }
     property var _osdBrightnessTargets: []
-    readonly property var brightnessTargets: _osdBrightnessTargets.length > 0 ? _osdBrightnessTargets : BrightnessService.screenTargets(controller.screen)
+    readonly property var _validOsdBrightnessTargets: _osdBrightnessTargets.length > 0 ? _osdBrightnessTargets.filter(id => Boolean(BrightnessService.getCurrentDeviceInfoByName(id))) : []
+    readonly property var brightnessTargets: brightnessActivity && _validOsdBrightnessTargets.length > 0 ? _validOsdBrightnessTargets : BrightnessService.screenTargets(controller.screen)
     readonly property string brightnessDeviceId: brightnessTargets[0] ?? ""
     readonly property var brightnessDevice: BrightnessService.getCurrentDeviceInfoByName(brightnessDeviceId)
     readonly property real maximum: {
@@ -294,8 +295,7 @@ QtObject {
     function open(activityKind, targets = []) {
         if (!controller.requestSystemActivity(activityKind))
             return false;
-        if (activityKind === "brightness")
-            _osdBrightnessTargets = targets;
+        _osdBrightnessTargets = activityKind === "brightness" ? targets : [];
         kind = activityKind;
         return true;
     }

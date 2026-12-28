@@ -7,7 +7,10 @@ LevelOSD {
 
     osdKind: "brightness"
 
-    readonly property var device: BrightnessService.getCurrentDeviceInfo()
+    property var _osdTargets: []
+    readonly property var _validOsdTargets: _osdTargets.length > 0 ? _osdTargets.filter(id => Boolean(BrightnessService.getCurrentDeviceInfoByName(id))) : []
+    readonly property var osdTargets: _validOsdTargets.length > 0 ? _validOsdTargets : BrightnessService.lastIpcTargets()
+    readonly property var device: _validOsdTargets.length > 0 ? BrightnessService.getCurrentDeviceInfoByName(_validOsdTargets[0]) : BrightnessService.getCurrentDeviceInfo()
     readonly property bool exponential: Boolean(device && SessionData.getBrightnessExponential(device.id))
     property int displayLevel: BrightnessService.brightnessLevel
 
@@ -49,16 +52,19 @@ LevelOSD {
     onLevelRequested: level => {
         const pct = BrightnessService.fromSliderValue(level, device);
         displayLevel = pct;
-        BrightnessService.setGroupBrightness(pct, BrightnessService.lastIpcTargets(), true);
+        BrightnessService.setGroupBrightness(pct, osdTargets, true);
     }
 
     Connections {
         target: BrightnessService
 
         function onBrightnessChanged(showOsd, deviceIds) {
-            root.displayLevel = BrightnessService.brightnessLevel;
-            if (showOsd && BrightnessService.screenShowsOsd(root.screen, deviceIds))
-                root.show();
+            if (!showOsd || SessionData.suppressOSD || root.expanded || !BrightnessService.screenShowsOsd(root.screen, deviceIds))
+                return;
+            const ids = (deviceIds || []).filter(id => Boolean(BrightnessService.getCurrentDeviceInfoByName(id)));
+            root._osdTargets = ids;
+            root.displayLevel = ids.length > 0 ? BrightnessService.getDeviceBrightness(ids[0]) : BrightnessService.brightnessLevel;
+            root.show();
         }
     }
 }

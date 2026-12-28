@@ -45,7 +45,12 @@ function service(globals) {
         suppressOsd: false,
         currentDevice: "",
         lastIpcGroup: [],
+        _groupWriteTargets: [],
         lastIpcDevice: "",
+        DMSService: { isConnected: true, sendRequest() {} },
+        ToastService: { showError() {}, dismissCategory() {} },
+        log: { warn() {}, error() {} },
+        markDeviceUserControlled() {},
         linearToExponential: value => value,
         deviceSwitched() {},
         brightnessChanged() {}
@@ -67,6 +72,7 @@ function service(globals) {
         "isInternalPanelName",
         "internalPanelDevice",
         "getDefaultDevice",
+        "setBrightness",
         "setGroupBrightness",
         "lastIpcTargets",
         "resolveScreen",
@@ -734,4 +740,58 @@ test("adjustScreenBrightness steps pinned discrete LEDs by hardware level instea
     assert.equal(context.adjustScreenBrightness({ name: "eDP-1" }, 5, 1), true);
     assert.equal(context.adjustScreenBrightness({ name: "eDP-1" }, 5, 1), true);
     assert.deepEqual(calls.map(c => c[0]), [33, 67, 100]);
+});
+
+test("setGroupBrightness emits full group atomically, updateSingleDevice preserves pending groups and clears external ones, and screenShowsOsd respects mixed groups", () => {
+    const kbdA = { id: "leds:tpacpi::kbd_backlight", class: "leds", max: 2, currentPercent: 0 };
+    const kbdB = { id: "leds:asus::kbd_backlight", class: "leds", max: 3, currentPercent: 0 };
+    const bl = { id: "backlight:intel_backlight", class: "backlight", max: 100, currentPercent: 50 };
+    const ddc = { id: "ddc:i2c-1", class: "ddc", max: 100, currentPercent: 50 };
+    const events = [];
+    const context = service({
+        devices: [kbdA, kbdB, bl, ddc],
+        deviceBrightness: { [kbdA.id]: 0, [kbdB.id]: 0, [bl.id]: 50, [ddc.id]: 50 },
+        SettingsData: { getScreenDisplayName: screen => screen.name },
+        CacheData: { brightnessDevicePins: { "DP-1": [ddc.id] } },
+        clearDevicePendingOsd(id) {
+            delete context.pendingOsdDevices[id];
+        },
+        brightnessChanged(showOsd, ids) {
+            events.push({ showOsd, ids: plain(ids), targetsDuringEmit: plain(context.lastIpcTargets()) });
+        }
+    });
+
+    context.setGroupBrightness(50, [kbdA.id, kbdB.id], false);
+    assert.deepEqual(events[0], {
+        showOsd: true,
+        ids: [kbdA.id, kbdB.id],
+        targetsDuringEmit: [kbdA.id, kbdB.id]
+    });
+
+    events.length = 0;
+    context.setGroupBrightness(50, [bl.id, ddc.id], false);
+    context.updateSingleDevice({ id: bl.id, class: "backlight", max: 100, currentPercent: 50 });
+    assert.deepEqual(events[0], {
+        showOsd: true,
+        ids: [bl.id, ddc.id],
+        targetsDuringEmit: [bl.id, ddc.id]
+    });
+
+    context.updateSingleDevice({ id: bl.id, class: "backlight", max: 100, currentPercent: 65 });
+    assert.deepEqual(plain(context.lastIpcTargets()), [bl.id]);
+
+    context.setGroupBrightness(50, [kbdA.id, kbdB.id], false);
+    context.updateSingleDevice({ id: bl.id, class: "backlight", max: 100, currentPercent: 70 });
+    assert.deepEqual(plain(context.lastIpcTargets()), [bl.id]);
+
+    events.length = 0;
+    context.setGroupBrightness(50, [bl.id, ddc.id], false);
+    context.setGroupBrightness(50, [kbdA.id, kbdB.id], false);
+    events.length = 0;
+    context.updateSingleDevice({ id: bl.id, class: "backlight", max: 100, currentPercent: 55 });
+    assert.deepEqual(events[0], { showOsd: true, ids: [bl.id], targetsDuringEmit: [bl.id] });
+    assert.deepEqual(plain(context.lastIpcTargets()), [bl.id]);
+
+    assert.equal(context.screenShowsOsd({ name: "DP-1" }, [kbdA.id, bl.id]), false);
+    assert.equal(context.screenShowsOsd({ name: "DP-1" }, [kbdA.id, kbdB.id]), true);
 });

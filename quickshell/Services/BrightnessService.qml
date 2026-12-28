@@ -23,6 +23,7 @@ Singleton {
     property string currentDevice: ""
     property string lastIpcDevice: ""
     property var lastIpcGroup: []
+    property var _groupWriteTargets: []
     property int brightnessLevel: {
         brightnessVersion;
         const deviceToUse = lastIpcDevice === "" ? getDefaultDevice() : (lastIpcDevice || currentDevice);
@@ -144,7 +145,14 @@ Singleton {
         const isPendingOsd = isDevicePendingOsd(device.id);
         if (isPendingOsd) {
             clearDevicePendingOsd(device.id);
-            brightnessChanged(true, [device.id]);
+            if (lastIpcDevice === device.id && lastIpcGroup.length > 1 && lastIpcGroup[0] === device.id) {
+                brightnessChanged(true, lastIpcGroup);
+            } else {
+                lastIpcDevice = device.id;
+                if (lastIpcGroup.length > 0)
+                    lastIpcGroup = [];
+                brightnessChanged(true, [device.id]);
+            }
             return;
         }
         if (pendingOsdDevices[device.id]) {
@@ -157,6 +165,9 @@ Singleton {
         if (suppressOsd) {
             return;
         }
+        lastIpcDevice = device.id;
+        if (lastIpcGroup.length > 0)
+            lastIpcGroup = [];
         brightnessChanged(SettingsData.osdBrightnessExternalEnabled !== false, [device.id]);
     }
 
@@ -253,11 +264,18 @@ Singleton {
             return;
         }
 
-        if (actualDevice !== lastIpcDevice) {
-            lastIpcDevice = actualDevice;
+        const isGroupFollower = _groupWriteTargets.length > 1 && _groupWriteTargets[0] !== actualDevice && _groupWriteTargets.includes(actualDevice);
+        const groupTargets = _groupWriteTargets.length > 1 && _groupWriteTargets[0] === actualDevice ? _groupWriteTargets : [];
+        if (!isGroupFollower) {
+            if (actualDevice !== lastIpcDevice) {
+                lastIpcDevice = actualDevice;
+            }
+            if (groupTargets.length > 0) {
+                lastIpcGroup = groupTargets;
+            } else if (lastIpcGroup.length > 0) {
+                lastIpcGroup = [];
+            }
         }
-        if (lastIpcGroup.length > 0)
-            lastIpcGroup = [];
 
         const deviceInfo = getCurrentDeviceInfoByName(actualDevice);
         const isExponential = supportsExponential(deviceInfo) && SessionData.getBrightnessExponential(actualDevice);
@@ -289,7 +307,7 @@ Singleton {
         brightnessVersion++;
 
         if (showsOsdAtOnce && !suppressOsd) {
-            brightnessChanged(true, [actualDevice]);
+            brightnessChanged(true, groupTargets.length > 0 ? groupTargets : [actualDevice]);
         }
 
         if (isExponential) {
@@ -325,12 +343,17 @@ Singleton {
         const leadMax = brightnessMaximum(lead);
         const ratio = leadMax > leadMin ? Math.max(0, Math.min(1, (percentage - leadMin) / (leadMax - leadMin))) : 1;
 
-        for (const id of deviceIds.slice(1)) {
-            const info = getCurrentDeviceInfoByName(id);
-            const min = brightnessMinimum(info);
-            setBrightness(Math.round(min + ratio * (brightnessMaximum(info) - min)), id, true);
+        _groupWriteTargets = deviceIds;
+        try {
+            for (const id of deviceIds.slice(1)) {
+                const info = getCurrentDeviceInfoByName(id);
+                const min = brightnessMinimum(info);
+                setBrightness(Math.round(min + ratio * (brightnessMaximum(info) - min)), id, true);
+            }
+            setBrightness(percentage, deviceIds[0], suppressOsd);
+        } finally {
+            _groupWriteTargets = [];
         }
-        setBrightness(percentage, deviceIds[0], suppressOsd);
         lastIpcGroup = deviceIds;
     }
 
@@ -670,7 +693,10 @@ Singleton {
         const pinned = screenPinnedDevices(screen);
         if (pinned.length === 0)
             return true;
-        return (deviceIds || []).some(id => pinned.includes(id) || getCurrentDeviceInfoByName(id)?.class === "leds");
+        const ids = deviceIds || [];
+        if (ids.some(id => pinned.includes(id)))
+            return true;
+        return ids.length > 0 && ids.every(id => getCurrentDeviceInfoByName(id)?.class === "leds");
     }
 
     function screenLeadDevice(screen) {
