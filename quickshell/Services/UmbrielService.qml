@@ -628,16 +628,17 @@ Singleton {
         if (!_optionSchemaWaiters.includes(callback))
             _optionSchemaWaiters.push(callback);
         Proc.runCommand("umbriel-option-schema", ["umbriel", "config", "schema", "--json"], (output, exitCode) => {
-            let schema = {};
-            try {
-                if (exitCode === 0)
-                    schema = UmbrielConfig.parseOptionSchema(output);
-            } catch (e) {
-                log.warn("Could not read the Umbriel config schema:", e);
-            }
-            optionSchema = schema;
             const waiters = _optionSchemaWaiters;
             _optionSchemaWaiters = [];
+            // Left null on failure: the next caller retries, and layout.toml keeps the saved options until then.
+            try {
+                if (exitCode !== 0)
+                    throw new Error("exit code " + exitCode);
+                optionSchema = UmbrielConfig.parseOptionSchema(output);
+            } catch (e) {
+                log.warn("Could not read the Umbriel config schema:", e);
+                return;
+            }
             waiters.forEach(waiter => waiter());
         }, 0);
     }

@@ -353,3 +353,23 @@ test("picking a hot corner action saves it with the switch that enables it, in o
     context.resetToDefault([enabled, action]);
     assert.deepEqual(writes, [{ [enabled]: true, [action]: "overview-open" }, {}]);
 });
+
+test("a failed schema read is retried and does not rewrite the layout without the saved options", () => {
+    const replies = [["", 1], ["not json", 0], ["{}", 0]];
+    let runs = 0;
+    const context = vm.createContext({
+        log: { warn() {} },
+        optionSchema: null,
+        _optionSchemaWaiters: [],
+        UmbrielConfig: { parseOptionSchema: output => JSON.parse(output) },
+        Proc: { runCommand: (_id, _command, callback) => callback(...replies[runs++]) }
+    });
+    vm.runInContext(functionSource("_withOptionSchema"), context);
+    let written = 0;
+    const write = () => written++;
+    context._withOptionSchema(write);
+    context._withOptionSchema(write);
+    assert.deepEqual([written, context.optionSchema], [0, null]);
+    context._withOptionSchema(write);
+    assert.deepEqual([written, runs], [1, 3]);
+});
