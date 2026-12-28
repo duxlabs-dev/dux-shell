@@ -279,17 +279,6 @@ Singleton {
             _closePopout(otherPopout);
         }
 
-        if (currentPopout && currentPopout !== popout) {
-            if (_isStale(currentPopout)) {
-                currentPopoutsByScreen[screenName] = null;
-                currentPopoutTriggers[screenName] = null;
-            } else {
-                if (hoverRequest && typeof currentPopout.beginSupersededClose === "function")
-                    currentPopout.beginSupersededClose();
-                _closePopout(currentPopout);
-            }
-        }
-
         if (alreadyPresented && !movedFromOtherScreen) {
             const sameDefinedTrigger = triggerId !== undefined && currentPopoutTriggers[screenName] === triggerId;
             if (hoverRequest && sameDefinedTrigger)
@@ -310,9 +299,16 @@ Singleton {
             return;
         }
 
+        // Register before closing so shared surfaces keep focus across the handoff.
         currentPopoutTriggers[screenName] = triggerId;
         currentPopoutsByScreen[screenName] = popout;
         popoutChanged();
+
+        if (currentPopout && currentPopout !== popout && !_isStale(currentPopout)) {
+            if (hoverRequest && typeof currentPopout.beginSupersededClose === "function")
+                currentPopout.beginSupersededClose();
+            _closePopout(currentPopout);
+        }
 
         if (tabIndex !== undefined && popout.currentTabIndex !== undefined) {
             popout.currentTabIndex = tabIndex;
