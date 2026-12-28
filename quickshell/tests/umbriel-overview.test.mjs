@@ -290,7 +290,9 @@ test("resetting an option shows its default right away, but not over a value con
         lockedOptions: [split]
     });
     context.root = context;
-    for (const name of ["defaultFor", "isLocked", "setting", "apply", "isDefault", "resetToDefault"])
+    // Qt's JS engine lacks it
+    vm.runInContext("delete Object.fromEntries", context);
+    for (const name of ["defaultFor", "isLocked", "setting", "apply", "applyAll", "isDefault", "resetToDefault"])
         vm.runInContext(functionSource(name, "        "), context);
     context.resetToDefault([toggle, split]);
     assert.deepEqual(plain(context.SettingsData.umbrielOptions), {});
@@ -326,4 +328,28 @@ test("saved options wait for the schema, so the first write already has them", (
     assert.deepEqual(written, []);
     reply('{"layout.mode":{}}', 0);
     assert.deepEqual(plain(written), [["layout.mode"]]);
+});
+
+test("picking a hot corner action saves it with the switch that enables it, in one write", () => {
+    const enabled = "hot_corners.top_right.enabled";
+    const action = "hot_corners.top_right.action";
+    const writes = [];
+    const context = vm.createContext({
+        SettingsData: {
+            umbrielOptions: {},
+            set(key, value) {
+                this[key] = value;
+                writes.push(plain(value));
+            }
+        },
+        optionSchema: { [enabled]: { def: false }, [action]: { def: null } },
+        activeOptions: { [enabled]: false, [action]: null },
+        lockedOptions: []
+    });
+    context.root = context;
+    for (const name of ["defaultFor", "isLocked", "applyAll", "resetToDefault"])
+        vm.runInContext(functionSource(name, "        "), context);
+    context.applyAll({ [enabled]: true, [action]: "overview-open" });
+    context.resetToDefault([enabled, action]);
+    assert.deepEqual(writes, [{ [enabled]: true, [action]: "overview-open" }, {}]);
 });

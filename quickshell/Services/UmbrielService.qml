@@ -170,23 +170,19 @@ Singleton {
         }
 
         function apply(path, value) {
-            if (value === defaultFor(path)) {
-                resetToDefault([path]);
-                return;
-            }
-            SettingsData.set("umbrielOptions", Object.assign({}, SettingsData.umbrielOptions, {
+            applyAll({
                 [path]: value
-            }));
+            });
         }
 
-        function isDefault(paths) {
-            return paths.every(path => (SettingsData.umbrielOptions?.[path] ?? defaultFor(path)) === defaultFor(path));
-        }
-
-        function resetToDefault(paths) {
+        function applyAll(values) {
             const next = Object.assign({}, SettingsData.umbrielOptions);
             const active = Object.assign({}, root.activeOptions);
-            for (const path of paths) {
+            for (const path in values) {
+                if (values[path] !== defaultFor(path)) {
+                    next[path] = values[path];
+                    continue;
+                }
                 delete next[path];
                 // Show the default now; the check after the write corrects it if config.toml sets something else.
                 if (!isLocked(path))
@@ -194,6 +190,17 @@ Singleton {
             }
             root.activeOptions = active;
             SettingsData.set("umbrielOptions", next);
+        }
+
+        function isDefault(paths) {
+            return paths.every(path => (SettingsData.umbrielOptions?.[path] ?? defaultFor(path)) === defaultFor(path));
+        }
+
+        function resetToDefault(paths) {
+            const values = {};
+            for (const path of paths)
+                values[path] = defaultFor(path);
+            applyAll(values);
         }
     }
 

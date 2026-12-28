@@ -14649,6 +14649,22 @@
     "runtimeType": "pageLabel"
   },
   {
+    "section": "umbrielTitleBarAlign",
+    "label": "Alignment",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "align",
+      "alignment",
+      "integrations",
+      "system",
+      "title",
+      "title bar",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "hyprlandGroupbarBlur",
     "label": "Background blur",
     "tabIndex": 37,
@@ -14746,6 +14762,70 @@
     "conditionKey": "isHyprland"
   },
   {
+    "section": "umbrielOverviewBlur",
+    "label": "Blur on overview",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "background",
+      "blur",
+      "integrations",
+      "overview",
+      "system",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "umbrielHotCornerBottomLeft",
+    "label": "Bottom Left",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "action",
+      "bottom",
+      "hot corner",
+      "integrations",
+      "left",
+      "overview",
+      "system",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "umbrielHotCornerBottomRight",
+    "label": "Bottom Right",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "action",
+      "bottom",
+      "hot corner",
+      "integrations",
+      "overview",
+      "right",
+      "system",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "umbrielTitleBarButtons",
+    "label": "Button position",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "button",
+      "integrations",
+      "position",
+      "system",
+      "title bar",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "hyprlandDragCenterWindow",
     "label": "Center dragged windows",
     "tabIndex": 37,
@@ -14830,6 +14910,23 @@
       "system",
       "umbriel",
       "width"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "umbrielDimUnfocused",
+    "label": "Dim unfocused windows",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "darken",
+      "dim",
+      "inactive",
+      "integrations",
+      "system",
+      "umbriel",
+      "unfocused",
+      "windows"
     ],
     "conditionKey": "isUmbriel"
   },
@@ -15132,6 +15229,28 @@
     "conditionKey": "isUmbriel"
   },
   {
+    "section": "umbrielHotCorners",
+    "label": "Hot corners",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "corners",
+      "edge",
+      "hot",
+      "hot corners",
+      "integrations",
+      "overview",
+      "radius",
+      "round",
+      "rounded",
+      "screen",
+      "system",
+      "umbriel"
+    ],
+    "icon": "select_all",
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "hyprlandLayoutGapsOverride",
     "label": "Inner gaps",
     "tabIndex": 37,
@@ -15197,6 +15316,22 @@
       "system"
     ],
     "conditionKey": "isHyprland"
+  },
+  {
+    "section": "umbrielWobbleIntensity",
+    "label": "Intensity",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "integrations",
+      "intensity",
+      "system",
+      "umbriel",
+      "windows",
+      "wobble",
+      "wobbly"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "hyprlandBlurHazeIridescence",
@@ -15501,6 +15636,39 @@
     "conditionKey": "isNiriOrMango"
   },
   {
+    "section": "umbrielDragOpacity",
+    "label": "Opacity while dragging",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "drag",
+      "dragging",
+      "integrations",
+      "opacity",
+      "system",
+      "transparent",
+      "umbriel",
+      "while"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "umbrielHotCornerDelay",
+    "label": "Open delay",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "delay",
+      "hot corner",
+      "integrations",
+      "open",
+      "system",
+      "time",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "hyprlandLayoutGapsOutOverride",
     "label": "Outer gaps",
     "tabIndex": 37,
@@ -15602,6 +15770,23 @@
       "system",
       "umbriel"
     ],
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "umbrielOverview",
+    "label": "Overview",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "integrations",
+      "overview",
+      "system",
+      "umbriel",
+      "windows",
+      "workspaces",
+      "zoom"
+    ],
+    "icon": "overview_key",
     "conditionKey": "isUmbriel"
   },
   {
@@ -15724,6 +15909,40 @@
       "toast"
     ],
     "conditionKey": "isNiriOrMango"
+  },
+  {
+    "section": "umbrielOverviewCloseButtons",
+    "label": "Show close buttons",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "button",
+      "buttons",
+      "close",
+      "integrations",
+      "overview",
+      "show",
+      "system",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "umbrielOverviewTitles",
+    "label": "Show window titles",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "integrations",
+      "overview",
+      "show",
+      "system",
+      "title",
+      "titles",
+      "umbriel",
+      "window"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "hyprlandDwindleSmartSplit",
@@ -15932,6 +16151,50 @@
     "conditionKey": "isUmbriel"
   },
   {
+    "section": "umbrielTitleBarMode",
+    "label": "Title bars",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "bars",
+      "csd",
+      "decorations",
+      "integrations",
+      "panel",
+      "ssd",
+      "statusbar",
+      "system",
+      "taskbar",
+      "title",
+      "title bar",
+      "topbar",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "umbrielTitleBars",
+    "label": "Title bars",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "bars",
+      "buttons",
+      "decorations",
+      "integrations",
+      "panel",
+      "statusbar",
+      "system",
+      "taskbar",
+      "title",
+      "title bar",
+      "topbar",
+      "umbriel"
+    ],
+    "icon": "toolbar",
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "hyprlandGroupbarTextPadding",
     "label": "Title padding",
     "tabIndex": 37,
@@ -15947,6 +16210,40 @@
       "title"
     ],
     "conditionKey": "isHyprland"
+  },
+  {
+    "section": "umbrielHotCornerTopLeft",
+    "label": "Top Left",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "action",
+      "hot corner",
+      "integrations",
+      "left",
+      "overview",
+      "system",
+      "top",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "umbrielHotCornerTopRight",
+    "label": "Top Right",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "action",
+      "hot corner",
+      "integrations",
+      "overview",
+      "right",
+      "system",
+      "top",
+      "umbriel"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "niriLayoutTransparentBackdrop",
@@ -15990,6 +16287,47 @@
     ],
     "icon": "auto_awesome",
     "conditionKey": "isHyprland"
+  },
+  {
+    "section": "umbrielEffects",
+    "label": "Visual effects",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "dim",
+      "effects",
+      "integrations",
+      "opacity",
+      "shadow",
+      "system",
+      "umbriel",
+      "visual",
+      "wobbly"
+    ],
+    "icon": "auto_awesome",
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "umbrielOverviewWallpaper",
+    "label": "Wallpaper in workspace previews",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "background",
+      "bg",
+      "desktop",
+      "image",
+      "integrations",
+      "overview",
+      "picture",
+      "previews",
+      "system",
+      "umbriel",
+      "virtual",
+      "wallpaper",
+      "workspace"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "niriLayoutGapsOverride",
@@ -16055,6 +16393,67 @@
     "conditionKey": "isHyprland"
   },
   {
+    "section": "umbrielShadows",
+    "label": "Window shadows",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "integrations",
+      "shadow",
+      "shadows",
+      "system",
+      "umbriel",
+      "window"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "umbrielSpreadAllOutputs",
+    "label": "Window spread shows all displays",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "all",
+      "displays",
+      "integrations",
+      "monitor",
+      "monitors",
+      "output",
+      "outputs",
+      "overview",
+      "screen",
+      "screens",
+      "shows",
+      "spread",
+      "system",
+      "umbriel",
+      "window"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
+    "section": "umbrielSpreadAllWorkspaces",
+    "label": "Window spread shows all workspaces",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "all",
+      "desktop",
+      "desktops",
+      "integrations",
+      "overview",
+      "shows",
+      "spread",
+      "system",
+      "umbriel",
+      "virtual",
+      "window",
+      "workspace",
+      "workspaces"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "umbrielTabs",
     "label": "Window tabs",
     "tabIndex": 37,
@@ -16085,6 +16484,21 @@
       "wobble"
     ],
     "conditionKey": "isHyprland"
+  },
+  {
+    "section": "umbrielWobbleDamping",
+    "label": "Wobble damping",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "damping",
+      "integrations",
+      "spring",
+      "system",
+      "umbriel",
+      "wobble"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "hyprlandWobbleMass",
@@ -16141,6 +16555,21 @@
     "conditionKey": "isHyprland"
   },
   {
+    "section": "umbrielWobbleStiffness",
+    "label": "Wobble stiffness",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "integrations",
+      "spring",
+      "stiffness",
+      "system",
+      "umbriel",
+      "wobble"
+    ],
+    "conditionKey": "isUmbriel"
+  },
+  {
     "section": "hyprlandWobbleEnabled",
     "label": "Wobbly windows",
     "tabIndex": 37,
@@ -16155,6 +16584,23 @@
       "wobbly"
     ],
     "conditionKey": "isHyprland"
+  },
+  {
+    "section": "umbrielWobble",
+    "label": "Wobbly windows",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "drag",
+      "integrations",
+      "jelly",
+      "system",
+      "umbriel",
+      "windows",
+      "wobble",
+      "wobbly"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "hyprlandWorkspaceBackAndForth",
@@ -16254,6 +16700,22 @@
     ],
     "description": "Blurred surfaces show the wallpaper, not the windows beneath",
     "conditionKey": "isNiri"
+  },
+  {
+    "section": "umbrielOverviewZoom",
+    "label": "Zoom",
+    "tabIndex": 37,
+    "category": "System & integrations",
+    "keywords": [
+      "integrations",
+      "overview",
+      "size",
+      "system",
+      "umbriel",
+      "workspace",
+      "zoom"
+    ],
+    "conditionKey": "isUmbriel"
   },
   {
     "section": "windowRules",

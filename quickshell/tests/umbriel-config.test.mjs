@@ -59,13 +59,23 @@ test("layout fragment writes only the options the user touched", () => {
     assert.doesNotMatch(content, /back_and_forth|removed/, "an option or value this Umbriel lacks would get the file rejected");
 });
 
+test("an appearance option shares the table with the border settings, since TOML rejects a repeated table", () => {
+    const shadowSchema = Umbriel.parseOptionSchema(JSON.stringify({ options: [{ path: "appearance.drag_opacity", default: 0.75 }] }));
+    const { content } = Umbriel.layoutConfig({ umbrielOptions: { "appearance.drag_opacity": 0.5 } }, 10, 6, shadowSchema);
+    assert.equal(content.match(/^\[appearance\]$/gm).length, 1, content);
+    assert.match(content, /drag_opacity = 0\.5\nborder_width = 2\ncorner_radius = 10/);
+});
+
 test("options set by config.toml are locked, ones DMS wrote or left alone are not", () => {
     const active = Umbriel.parseActiveOptions([
         '{"mode":"dwindle","scrolling":{"center_focused":"never","default_extent_fraction":null},"dwindle":{"preserve_split":true,"new_toward_cursor":true},"master":{"position":"left","default_width_fraction":0.55,"new_becomes_master":false},"stacking":{"drop_zones":true},"tabs":{"middle_click_closes":false}}',
-        '{"position":"top","style":"titles","hide_when_single":false}',
+        '{"tab_bar":{"position":"top","style":"titles","hide_when_single":false}}',
         '{"back_and_forth":false}',
         '{"tiled_edge_resize":true}',
-        '{"focus_on_activate":false}'
+        '{"focus_on_activate":false}',
+        "null",
+        "null",
+        "null"
     ].join("\n"), schema);
     assert.equal(active["layout.dwindle.new_toward_cursor"], true);
     const stored = { "layout.dwindle.new_toward_cursor": true, "appearance.tab_bar.style": "indicator" };

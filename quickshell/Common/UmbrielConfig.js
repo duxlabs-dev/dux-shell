@@ -89,10 +89,39 @@ var OPTIONS = [
     "appearance.tab_bar.hide_when_single",
     "workspaces.back_and_forth",
     "input.tiled_edge_resize",
-    "general.focus_on_activate"
+    "general.focus_on_activate",
+    "animation.windows_drag.physics",
+    "animation.windows_drag.pointer_response",
+    "animation.windows_drag.stiffness",
+    "animation.windows_drag.damping",
+    "animation.dim_unfocused.dim",
+    "appearance.drag_opacity",
+    "appearance.shadow.enabled",
+    "appearance.title_bar.mode",
+    "appearance.title_bar.button_position",
+    "appearance.title_bar.title_align",
+    "hot_corners.top_left.enabled",
+    "hot_corners.top_left.action",
+    "hot_corners.top_left.delay_ms",
+    "hot_corners.top_right.enabled",
+    "hot_corners.top_right.action",
+    "hot_corners.top_right.delay_ms",
+    "hot_corners.bottom_left.enabled",
+    "hot_corners.bottom_left.action",
+    "hot_corners.bottom_left.delay_ms",
+    "hot_corners.bottom_right.enabled",
+    "hot_corners.bottom_right.action",
+    "hot_corners.bottom_right.delay_ms",
+    "overview.zoom",
+    "overview.titles",
+    "overview.close_buttons",
+    "overview.workspace_wallpaper",
+    "overview.background_blur",
+    "overview.spread.all_workspaces",
+    "overview.spread.all_outputs"
 ];
 
-var OPTION_TABLES = ["layout", "appearance.tab_bar", "workspaces", "input", "general"];
+var OPTION_TABLES = ["layout", "appearance", "workspaces", "input", "general", "animation", "hot_corners", "overview"];
 
 // Maps each option this Umbriel version knows to its default and allowed values.
 function parseOptionSchema(output) {
@@ -164,13 +193,10 @@ function layoutConfig(settings, windowRadius, barSpacing, optionSchema) {
     if (values.manageGaps)
         options["layout.gap"] = values.gaps;
     Object.assign(options, touchedOptions(settings?.umbrielOptions, optionSchema));
+    options["appearance.border_width"] = values.borderSize;
+    options["appearance.corner_radius"] = values.radius;
     Object.assign(expected, options);
     blocks = blocks.concat(tableBlocks(options));
-
-    var appearance = ["[appearance]", "border_width = " + values.borderSize, "corner_radius = " + values.radius];
-    blocks.push(appearance.join("\n"));
-    expected["appearance.border_width"] = values.borderSize;
-    expected["appearance.corner_radius"] = values.radius;
 
     if (values.blurRadius !== null) {
         blocks.push("[appearance.blur]\nradius = " + values.blurRadius);
