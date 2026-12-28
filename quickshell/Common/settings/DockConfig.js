@@ -1,4 +1,5 @@
 .pragma library
+.import "./ColorValue.js" as ColorValue
 
 var EDGES = ["top", "bottom", "left", "right"];
 var MAGNIFICATION_PROFILES = ["parabolic", "cosine", "gaussian"];
@@ -101,6 +102,7 @@ function normalize(configs, presets) {
         const defaults = Object.assign(create(config.id, config.id), presets);
         const result = Object.assign({}, defaults, clone(config));
         result.name = typeof config.name === "string" && config.name.trim() ? config.name : config.id;
+        result.launcherLogoColorOverride = ColorValue.stringify(result.launcherLogoColorOverride);
         result.position = Number.isInteger(config.position) && config.position >= 0 && config.position < 4 ? config.position : 1;
         result.mode = config.mode === "taskbar" ? "taskbar" : "compact";
         result.middleClickAction = ["close", "launch"].includes(config.middleClickAction) ? config.middleClickAction : defaults.middleClickAction;
