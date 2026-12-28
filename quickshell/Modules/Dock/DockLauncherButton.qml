@@ -29,7 +29,11 @@ Item {
     MouseArea {
         id: mouseArea
 
-        anchors.fill: parent
+        x: hoverBounce.hitX
+        y: hoverBounce.hitY
+        width: parent.width + hoverBounce.hitExtraWidth
+        height: parent.height + hoverBounce.hitExtraHeight
+        containmentMask: hoverBounce
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -43,9 +47,11 @@ Item {
     }
 
     readonly property real hoverAnimOffset: hoverBounce.offset
+    readonly property bool bounceActive: hoverBounce.active
 
     DockHoverBounce {
         id: hoverBounce
+        target: root
         hovered: root.isHovered
         suppressed: mouseArea.pressed
         barHosted: root.dockApps?.barHosted ?? false

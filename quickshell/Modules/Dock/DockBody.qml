@@ -516,7 +516,10 @@ FocusScope {
 
     readonly property bool overviewReveal: dock.config.openOnOverview && CompositorService.overviewActiveForScreen(dock._dockScreenName)
     readonly property bool windowPreviewOpen: appProvider.item?.stripItem?.previewOpen ?? false
-    readonly property bool hoverOrActive: dockMouseArea.containsMouse || dock.interactionActive || contextMenuOpen || revealSticky || windowPreviewOpen
+    readonly property bool magnificationHoverActive: widgetStrip.hoverActive && widgetStrip.magnificationEnabled
+    readonly property bool buttonHoverActive: dock.hoveredButton !== null
+    readonly property bool holdOpenActive: dockMouseArea.containsMouse || magnificationHoverActive || buttonHoverActive || dock.interactionActive || contextMenuOpen || windowPreviewOpen
+    readonly property bool hoverOrActive: holdOpenActive || revealSticky
     property bool _overviewSnapPending: false
 
     onOverviewRevealChanged: _overviewSnapPending = overviewReveal && usesConnectedFrameChrome && !reveal && !_modalRetractActive
@@ -543,18 +546,26 @@ FocusScope {
         return !autoHide || hoverOrActive;
     }
 
-    onContextMenuOpenChanged: {
-        if (!contextMenuOpen && autoHide && !dockMouseArea.containsMouse) {
-            revealSticky = true;
-            revealHold.restart();
+    onAutoHideChanged: {
+        if (!autoHide) {
+            revealHold.stop();
+            revealSticky = false;
         }
     }
 
-    onWindowPreviewOpenChanged: {
-        if (!windowPreviewOpen && autoHide && !dockMouseArea.containsMouse) {
-            revealSticky = true;
-            revealHold.restart();
+    onHoldOpenActiveChanged: {
+        if (!autoHide) {
+            revealHold.stop();
+            revealSticky = false;
+            return;
         }
+        if (holdOpenActive) {
+            revealSticky = true;
+            revealHold.stop();
+            return;
+        }
+        revealSticky = true;
+        revealHold.restart();
     }
 
     Component.onCompleted: dockChromeSync.schedule()
@@ -634,6 +645,8 @@ FocusScope {
     readonly property real restHeadroom: Math.ceil(dock.config.iconSize * 0.35)
     // Reach of a fully magnified icon past the dock edge, with its hover bounce of a fifth of the icon.
     property real animationHeadroom: dock.config.magnification ? Math.max(restHeadroom, Math.ceil(dock.config.iconSize * (widgetStrip.maxMagnification * 1.2 - 1) - dock.config.spacing)) : restHeadroom
+    readonly property real activeHeadroom: widgetStrip.anySlotMagnified ? animationHeadroom : (buttonHoverActive || widgetStrip.bounceActive || widgetStrip.dragActive ? restHeadroom : 0)
+    readonly property real activeAlongHeadroom: widgetStrip.anySlotMagnified ? Math.max(0, widgetStrip.alongOverflow - ((isVertical ? dockMouseArea.height - widgetStrip.height : dockMouseArea.width - widgetStrip.width) / 2)) : 0
     readonly property real stripOverflow: animationHeadroom + dock.config.spacing
 
     readonly property real _baseImplicitWidth: Theme.px(dockGeometry.surfaceThickness + dock.config.iconSize * 0.3, _dpr) + animationHeadroom
@@ -692,19 +705,19 @@ FocusScope {
         readonly property bool expanded: dock.reveal
         readonly property bool chrome: dock.usesConnectedFrameChrome
         readonly property bool atEndEdge: dock.config.position === SettingsData.Position.Bottom || dock.config.position === SettingsData.Position.Right
-        // Not animationHeadroom: a taller band would take clicks meant for the window behind.
-        readonly property real innerReach: borderThickness + restHeadroom
+        // Flush with the bar while idle so windows behind keep clicks; expands only while icons lift or magnify.
+        readonly property real innerReach: borderThickness + activeHeadroom
         readonly property real bodyX: dockBackground.x + dockContainer.x + dockMouseArea.x + dockCore.x + dockSlide.x
         readonly property real bodyY: dockBackground.y + dockContainer.y + dockMouseArea.y + dockCore.y + dockSlide.y
         x: {
             if (chrome) {
                 const baseX = dockCore.x + dockMouseArea.x;
-                if (isVertical && atEndEdge)
-                    return baseX - (expanded ? restHeadroom + borderThickness + dock.horizontalConnectorExtent : 0);
-                return baseX - (expanded ? borderThickness + dock.horizontalConnectorExtent : 0);
+                if (isVertical)
+                    return baseX - (expanded ? (atEndEdge ? activeHeadroom : 0) + borderThickness + dock.horizontalConnectorExtent : 0);
+                return baseX - (expanded ? activeAlongHeadroom + borderThickness + dock.horizontalConnectorExtent : 0);
             }
             if (!isVertical)
-                return dockCore.x + dockMouseArea.x - (expanded ? borderThickness : 0);
+                return dockCore.x + dockMouseArea.x - (expanded ? activeAlongHeadroom + borderThickness : 0);
             if (!atEndEdge)
                 return 0;
             return expanded ? Math.min(bodyX - innerReach, dock.width - 1) : dock.width - 1;
@@ -712,12 +725,12 @@ FocusScope {
         y: {
             if (chrome) {
                 const baseY = dockCore.y + dockMouseArea.y;
-                if (!isVertical && atEndEdge)
-                    return baseY - (expanded ? restHeadroom + borderThickness + dock.verticalConnectorExtent : 0);
-                return baseY - (expanded ? borderThickness + dock.verticalConnectorExtent : 0);
+                if (!isVertical)
+                    return baseY - (expanded ? (atEndEdge ? activeHeadroom : 0) + borderThickness + dock.verticalConnectorExtent : 0);
+                return baseY - (expanded ? activeAlongHeadroom + borderThickness + dock.verticalConnectorExtent : 0);
             }
             if (isVertical)
-                return dockCore.y + dockMouseArea.y - (expanded ? borderThickness : 0);
+                return dockCore.y + dockMouseArea.y - (expanded ? activeAlongHeadroom + borderThickness : 0);
             if (!atEndEdge)
                 return 0;
             return expanded ? Math.min(bodyY - innerReach, dock.height - 1) : dock.height - 1;
@@ -726,9 +739,9 @@ FocusScope {
             if (dock.hiddenForFullscreen && !expanded)
                 return 0;
             if (chrome)
-                return dockMouseArea.width + (isVertical && expanded ? restHeadroom : 0) + (expanded ? borderThickness * 2 + dock.horizontalConnectorExtent * 2 : 0);
+                return dockMouseArea.width + (expanded ? (isVertical ? activeHeadroom : activeAlongHeadroom * 2) + borderThickness * 2 + dock.horizontalConnectorExtent * 2 : 0);
             if (!isVertical)
-                return dockMouseArea.width + (expanded ? borderThickness * 2 : 0);
+                return dockMouseArea.width + (expanded ? (activeAlongHeadroom + borderThickness) * 2 : 0);
             if (!expanded)
                 return 1;
             return atEndEdge ? dock.width - x : Math.max(bodyX + dockBackground.width + innerReach, 1);
@@ -737,9 +750,9 @@ FocusScope {
             if (dock.hiddenForFullscreen && !expanded)
                 return 0;
             if (chrome)
-                return dockMouseArea.height + (!isVertical && expanded ? restHeadroom : 0) + (expanded ? borderThickness * 2 + dock.verticalConnectorExtent * 2 : 0);
+                return dockMouseArea.height + (expanded ? (!isVertical ? activeHeadroom : activeAlongHeadroom * 2) + borderThickness * 2 + dock.verticalConnectorExtent * 2 : 0);
             if (isVertical)
-                return dockMouseArea.height + (expanded ? borderThickness * 2 : 0);
+                return dockMouseArea.height + (expanded ? (activeAlongHeadroom + borderThickness) * 2 : 0);
             if (!expanded)
                 return 1;
             return atEndEdge ? dock.height - y : Math.max(bodyY + dockBackground.height + innerReach, 1);
@@ -836,16 +849,6 @@ FocusScope {
 
         MouseArea {
             id: dockMouseArea
-            onContainsMouseChanged: {
-                if (containsMouse) {
-                    dock.revealSticky = true;
-                    revealHold.stop();
-                } else {
-                    if (dock.autoHide && !dock.contextMenuOpen) {
-                        revealHold.restart();
-                    }
-                }
-            }
             property var currentScreen: modelData ? modelData : dock.screen
             property real screenWidth: currentScreen ? currentScreen.width : 1920
             property real screenHeight: currentScreen ? currentScreen.height : 1080

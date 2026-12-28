@@ -264,7 +264,11 @@ Item {
     MouseArea {
         id: mouseArea
 
-        anchors.fill: parent
+        x: hoverBounce.hitX
+        y: hoverBounce.hitY
+        width: parent.width + hoverBounce.hitExtraWidth
+        height: parent.height + hoverBounce.hitExtraHeight
+        containmentMask: hoverBounce
         hoverEnabled: true
         enabled: true
         preventStealing: mouseDrag || root.dragging || root.longPressing
@@ -274,7 +278,7 @@ Item {
         onPressed: mouse => {
             if (mouse.button === Qt.LeftButton && appData && appData.isPinned) {
                 mouseDrag = !!root.dockApps?.mixedStrip && mouse.source === Qt.MouseEventNotSynthesized;
-                dragStartPos = Qt.point(mouse.x, mouse.y);
+                dragStartPos = Qt.point(mouse.x + mouseArea.x, mouse.y + mouseArea.y);
                 longPressTimer.start();
             }
         }
@@ -373,8 +377,10 @@ Item {
             }
         }
         onPositionChanged: mouse => {
+            const rootX = mouse.x + mouseArea.x;
+            const rootY = mouse.y + mouseArea.y;
             if (!root.dragging && (pressedButtons & Qt.LeftButton) && root.appData?.isPinned) {
-                const distance = Math.hypot(mouse.x - root.dragStartPos.x, mouse.y - root.dragStartPos.y);
+                const distance = Math.hypot(rootX - root.dragStartPos.x, rootY - root.dragStartPos.y);
                 if ((mouseDrag || root.longPressing) && distance >= drag.threshold) {
                     longPressTimer.stop();
                     dragging = true;
@@ -392,7 +398,7 @@ Item {
             if (!dragging || !dockApps)
                 return;
 
-            const axisOffset = isVertical ? (mouse.y - dragStartPos.y) : (mouse.x - dragStartPos.x);
+            const axisOffset = isVertical ? (rootY - dragStartPos.y) : (rootX - dragStartPos.x);
             dragAxisOffset = axisOffset;
             dockApps.updateMixedDrag(mouseArea, mouse.x, mouse.y);
 
@@ -438,6 +444,7 @@ Item {
     }
 
     readonly property real hoverAnimOffset: hoverBounce.offset
+    readonly property bool bounceActive: hoverBounce.active
     readonly property alias iconShift: iconTransform
     // Side of the icon pack tile drawn here; 0 for a custom icon, a glyph or the letter fallback, which have none.
     readonly property real tileSize: {
@@ -451,6 +458,7 @@ Item {
 
     DockHoverBounce {
         id: hoverBounce
+        target: root
         hovered: root.isHovered
         suppressed: mouseArea.pressed || root.dragging
         barHosted: root.dockApps?.barHosted ?? false
