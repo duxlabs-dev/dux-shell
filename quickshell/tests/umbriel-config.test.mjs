@@ -55,7 +55,7 @@ test("layout fragment writes only the options the user touched", () => {
         umbrielOptions: { "layout.mode": "master", "layout.master.default_width_fraction": 0.6, "input.tiled_edge_resize": false, "workspaces.back_and_forth": true, "appearance.tab_bar.style": "removed" }
     }, 10, 6, schema);
     assert.ok(content.includes('[layout]\ngap = 8\nmode = "master"\n\n[layout.master]\ndefault_width_fraction = 0.6\n\n[input]\ntiled_edge_resize = false\n\n[appearance]'), content);
-    assert.equal(expected["layout.mode"], "master");
+    assert.deepEqual(Object.keys(expected), ["layout.gap", "appearance.border_width", "appearance.corner_radius", "appearance.blur.radius"], "every expected key starts a process on each check");
     assert.doesNotMatch(content, /back_and_forth|removed/, "an option or value this Umbriel lacks would get the file rejected");
 });
 

@@ -192,10 +192,10 @@ function layoutConfig(settings, windowRadius, barSpacing, optionSchema) {
     var options = {};
     if (values.manageGaps)
         options["layout.gap"] = values.gaps;
-    Object.assign(options, touchedOptions(settings?.umbrielOptions, optionSchema));
-    options["appearance.border_width"] = values.borderSize;
-    options["appearance.corner_radius"] = values.radius;
     Object.assign(expected, options);
+    Object.assign(options, touchedOptions(settings?.umbrielOptions, optionSchema));
+    options["appearance.border_width"] = expected["appearance.border_width"] = values.borderSize;
+    options["appearance.corner_radius"] = expected["appearance.corner_radius"] = values.radius;
     blocks = blocks.concat(tableBlocks(options));
 
     if (values.blurRadius !== null) {

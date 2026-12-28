@@ -386,7 +386,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                     option: "layout.scrolling.center_focused"
                     shown: root.umbrielLayoutMode === "scrolling"
                     text: I18n.tr("Center focused column", "Umbriel scrolling layout option, when the view centers on the focused column")
-                    model: [I18n.tr("Never"), I18n.tr("When needed", "Umbriel center focused column option, only when the column does not fit next to the previous one"), I18n.tr("Always")]
+                    model: [I18n.tr("Never"), I18n.tr("When needed", "Umbriel center focused column option, only when the column does not fit next to the previous one"), I18n.tr("Always", "Umbriel center focused column option, the focused column is always centered")]
                 }
 
                 UmbrielSliderRow {
@@ -762,7 +762,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                     settingKey: "umbrielTitleBarMode"
                     option: "appearance.title_bar.mode"
                     text: I18n.tr("Title bars")
-                    model: [I18n.tr("Off"), I18n.tr("On request", "Umbriel title bar mode"), I18n.tr("On"), I18n.tr("Always")]
+                    model: [I18n.tr("Off"), I18n.tr("On request", "Umbriel title bar mode"), I18n.tr("On"), I18n.tr("Always", "Umbriel title bar mode, also on apps that draw their own")]
                     hint: {
                         switch (titleBarCard.mode) {
                         case "negotiated":
