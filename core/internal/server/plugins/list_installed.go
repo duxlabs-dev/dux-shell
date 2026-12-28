@@ -6,10 +6,15 @@ import (
 
 	"github.com/duxlabs-dev/dux-go/ipc"
 	"github.com/duxlabs-dev/dux-shell/core/internal/plugins"
+	"github.com/spf13/afero"
 )
 
 func HandleListInstalled(conn *ipc.ConnWriter, req ipc.Request) {
-	manager, err := plugins.NewManager()
+	handleListInstalled(conn, req, afero.NewOsFs())
+}
+
+func handleListInstalled(conn *ipc.ConnWriter, req ipc.Request, fs afero.Fs) {
+	manager, err := plugins.NewManagerWithFs(fs)
 	if err != nil {
 		conn.RespondError(req.ID, fmt.Sprintf("failed to create manager: %v", err))
 		return
@@ -20,8 +25,13 @@ func HandleListInstalled(conn *ipc.ConnWriter, req ipc.Request) {
 		conn.RespondError(req.ID, fmt.Sprintf("failed to list installed plugins: %v", err))
 		return
 	}
+	if len(installedNames) == 0 {
+		_ = manager.EnsureLockfile()
+		conn.Respond(req.ID, []PluginInfo{})
+		return
+	}
 
-	registry, err := plugins.NewRegistry()
+	registry, err := plugins.NewRegistryWithFs(fs)
 	if err != nil {
 		conn.RespondError(req.ID, fmt.Sprintf("failed to create registry: %v", err))
 		return

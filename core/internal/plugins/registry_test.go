@@ -4,8 +4,13 @@ import (
 	"encoding/json"
 	"errors"
 	"net"
+	"net/http"
+	"net/http/cgi"
+	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -804,4 +809,82 @@ func TestNewRegistryCachesPerUser(t *testing.T) {
 	registry, err := NewRegistryWithFs(afero.NewMemMapFs())
 	require.NoError(t, err)
 	assert.Equal(t, filepath.Join(cache, "dms", "registries"), registry.cacheDir)
+}
+
+func TestRealGitClientShallowRegistrySync(t *testing.T) {
+	gitBin, err := exec.LookPath("git")
+	if err != nil {
+		t.Skip("git binary not available")
+	}
+	execPathOut, err := exec.Command(gitBin, "--exec-path").Output()
+	require.NoError(t, err)
+	httpBackend := filepath.Join(strings.TrimSpace(string(execPathOut)), "git-http-backend")
+	if _, err := os.Stat(httpBackend); err != nil {
+		t.Skip("git-http-backend not available")
+	}
+
+	root := t.TempDir()
+	t.Setenv("GIT_CONFIG_GLOBAL", "")
+	t.Setenv("GIT_CONFIG_SYSTEM", "")
+	t.Setenv("XDG_CONFIG_HOME", root)
+	t.Setenv("XDG_CACHE_HOME", root)
+
+	runGit := func(dir string, args ...string) string {
+		t.Helper()
+		cmd := exec.Command(gitBin, append([]string{"-C", dir}, args...)...)
+		out, err := cmd.CombinedOutput()
+		require.NoError(t, err, "git %v failed: %s", args, out)
+		return strings.TrimSpace(string(out))
+	}
+
+	work := filepath.Join(root, "work")
+	bare := filepath.Join(root, "repo.git")
+	require.NoError(t, os.MkdirAll(work, 0o755))
+	runGit(work, "init", "-b", "master")
+
+	commit := func(content string) {
+		t.Helper()
+		require.NoError(t, os.WriteFile(filepath.Join(work, "value.txt"), []byte(content), 0o644))
+		runGit(work, "add", "value.txt")
+		runGit(work, "-c", "user.name=DMS Test", "-c", "user.email=test@example.com", "commit", "-m", content)
+	}
+
+	commit("v1")
+	commit("v2")
+	runGit(work, "tag", "v2.0")
+	runGit(work, "branch", "other")
+	runGit(root, "clone", "--bare", "--quiet", work, bare)
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		(&cgi.Handler{
+			Path: httpBackend,
+			Env:  []string{"GIT_PROJECT_ROOT=" + root, "GIT_HTTP_EXPORT_ALL=1"},
+		}).ServeHTTP(w, r)
+	}))
+	defer srv.Close()
+	url := srv.URL + "/repo.git"
+
+	registry, err := NewRegistryWithFs(afero.NewMemMapFs())
+	require.NoError(t, err)
+
+	shallowDir := filepath.Join(t.TempDir(), "shallow")
+	require.NoError(t, registry.git.PlainClone(shallowDir, url))
+	assert.Equal(t, "1", runGit(shallowDir, "rev-list", "--count", "HEAD"))
+	assert.Empty(t, runGit(shallowDir, "tag", "-l"))
+	assert.NotContains(t, runGit(shallowDir, "for-each-ref", "--format=%(refname)", "refs/remotes"), "other")
+
+	commit("v3")
+	commit("v4")
+	runGit(work, "push", "--quiet", bare, "HEAD")
+	require.NoError(t, registry.git.Pull(shallowDir))
+	assert.Equal(t, "1", runGit(shallowDir, "rev-list", "--count", "HEAD"))
+	data, err := os.ReadFile(filepath.Join(shallowDir, "value.txt"))
+	require.NoError(t, err)
+	assert.Equal(t, "v4", string(data))
+
+	manager, err := NewManagerWithFs(afero.NewMemMapFs())
+	require.NoError(t, err)
+	pluginDir := filepath.Join(t.TempDir(), "plugin")
+	require.NoError(t, manager.gitClient.PlainClone(pluginDir, url))
+	assert.Equal(t, "4", runGit(pluginDir, "rev-list", "--count", "HEAD"))
 }
