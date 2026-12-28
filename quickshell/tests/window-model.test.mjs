@@ -284,3 +284,21 @@ test("umbriel active workspace keeps pinned windows and shown scratchpads, per o
     assert.equal(on({ scratchpad: "term", visible: true }), true);
     assert.equal(on({ scratchpad: "term" }), false);
 });
+
+test("umbriel scratchpad requests resolve to a name the config accepts", () => {
+    const target = (declared, name) => model.umbrielScratchpadTarget(declared, name);
+    assert.equal(target([], ""), "");
+    assert.equal(target([], "special"), "");
+    assert.equal(target(["music", "term"], ""), "music");
+    assert.equal(target(["music", "default"], "special"), "default");
+    assert.equal(target(["music", "special"], "special"), "special");
+    assert.equal(target(["music", "term"], "special:term"), "term");
+    assert.equal(target(["music"], "unknown"), "unknown");
+});
+
+test("umbriel scratchpad moves focus the window first unless it already is", () => {
+    const steps = (...args) => JSON.parse(JSON.stringify(model.umbrielScratchpadActions(...args)));
+    assert.deepEqual(steps("window-move-to-scratchpad", "music", "a", "b"), [{ action: "window-focus", window: "a" }, { action: "window-move-to-scratchpad", scratchpad: "music" }]);
+    assert.deepEqual(steps("window-move-to-scratchpad", "", "a", "a"), [{ action: "window-move-to-scratchpad" }]);
+    assert.deepEqual(steps("scratchpad-toggle", "music", "", ""), [{ action: "scratchpad-toggle", scratchpad: "music" }]);
+});

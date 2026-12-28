@@ -169,6 +169,7 @@ Singleton {
         }
     }
     readonly property bool supportsWindowCapture: isNiri || isHyprland || isMango || isUmbriel
+    readonly property bool supportsScratchpads: isNiri || isHyprland || isUmbriel
     readonly property bool supportsSmartDock: isNiri || isHyprland || isMango
     readonly property bool supportsNativeOverview: isNiri || isUmbriel
     // sway blanks the outputs between the lock request and the lock surface, so the desktop picture would flash back in.
@@ -917,6 +918,8 @@ Singleton {
     readonly property var specialWorkspaceNames: {
         if (isNiri)
             return _niriPadNamesKey.split("\n");
+        if (isUmbriel)
+            return UmbrielService.scratchpads.length > 0 ? UmbrielService.scratchpads : ["special"];
         if (!isHyprland)
             return [];
         const names = ["special"];
@@ -943,6 +946,10 @@ Singleton {
     function toggleSpecialWorkspace(name) {
         if (isNiri)
             return _niriTogglePad(WorkspaceModel.niriScratchpadWorkspaceName(name));
+        if (isUmbriel) {
+            UmbrielService.toggleScratchpad(name);
+            return "";
+        }
         if (!isHyprland)
             return "";
         const bare = _scratchpadName(name);
@@ -968,6 +975,8 @@ Singleton {
                 return "";
             return WorkspaceModel.niriScratchpadName(_niriShownScratchpad[win.id] || NiriService.workspaces[win.workspace_id]?.name);
         }
+        if (isUmbriel)
+            return _umbrielWindowFor(window)?.scratchpad ?? "";
         if (!isHyprland)
             return "";
         const t = _hyprlandToplevelFor(window);
@@ -981,6 +990,12 @@ Singleton {
             _niriRestore(_niriWindowFor(window));
             return;
         }
+        if (isUmbriel) {
+            const win = _umbrielWindowFor(window);
+            if (win?.scratchpad)
+                UmbrielService.restoreFromScratchpad(win);
+            return;
+        }
         const t = _hyprlandToplevelFor(window);
         if (!t?.address)
             return;
@@ -991,6 +1006,10 @@ Singleton {
     function moveWindowToSpecial(window, name) {
         if (isNiri)
             return _niriMoveToPad(_niriWindowFor(window), WorkspaceModel.niriScratchpadWorkspaceName(name));
+        if (isUmbriel) {
+            const win = _umbrielWindowFor(window);
+            return !!win && UmbrielService.moveToScratchpad(win.id, name);
+        }
         const address = hyprlandAddressFor(window);
         if (!address)
             return;
@@ -1001,7 +1020,17 @@ Singleton {
     function scratchpadFocusedWindow() {
         if (isNiri)
             return NiriService.windows.find(w => w.is_focused) ?? null;
+        if (isUmbriel)
+            return UmbrielService.activeWindow();
         return ToplevelManager.activeToplevel;
+    }
+
+    function _umbrielWindowFor(window) {
+        if (!window)
+            return null;
+        if (window.app_id !== undefined)
+            return window;
+        return WindowModel.umbrielPairs(UmbrielService.windows, ToplevelManager.toplevels.values).get(window) ?? null;
     }
 
     function _niriWindowFor(window) {

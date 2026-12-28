@@ -275,3 +275,28 @@ function umbrielOnActiveWorkspace(win, workspaces, screenName) {
         return true;
     return (workspaces || []).some(ws => ws.id === win.workspace && ws.active === true);
 }
+
+// Declaring any scratchpad removes Umbriel's unnamed one, so an unnamed request then needs a declared name.
+function umbrielScratchpadTarget(declared, name) {
+    const bare = String(name ?? "").replace(/^special:/, "");
+    if (declared.includes(bare))
+        return bare;
+    if (bare && bare !== "special")
+        return bare;
+    return declared.includes("default") ? "default" : declared[0] ?? "";
+}
+
+// The scratchpad actions only take the focused window, so another one is focused first.
+function umbrielScratchpadActions(action, scratchpad, windowId, focusedId) {
+    const actions = windowId && windowId !== focusedId ? [{
+            action: "window-focus",
+            window: windowId
+        }] : [];
+    actions.push(scratchpad ? {
+        action,
+        scratchpad
+    } : {
+        action
+    });
+    return actions;
+}
