@@ -9,6 +9,7 @@ Item {
     id: root
 
     property string iconName: ""
+    property Component iconComponent: null
     property string title: ""
     property string subtitle: ""
     property string statusText: ""
@@ -158,16 +159,27 @@ Item {
                 width: parent.width
                 spacing: Theme.spacingM
 
+                readonly property bool hasIcon: root.iconComponent !== null || root.iconName !== ""
+
+                Loader {
+                    active: root.iconComponent !== null
+                    visible: active
+                    sourceComponent: root.iconComponent
+                    width: Theme.iconSizeLarge
+                    height: Theme.iconSizeLarge
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
                 DIcon {
                     name: root.iconName
                     size: Theme.iconSizeLarge
                     color: Theme.primary
-                    visible: name !== ""
+                    visible: root.iconComponent === null && name !== ""
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
                 Column {
-                    width: parent.width - (root.iconName !== "" ? Theme.iconSizeLarge + parent.spacing : 0)
+                    width: parent.width - (header.hasIcon ? Theme.iconSizeLarge + parent.spacing : 0)
                     spacing: Theme.spacingXXS
                     anchors.verticalCenter: parent.verticalCenter
 
