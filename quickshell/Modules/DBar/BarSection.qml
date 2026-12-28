@@ -72,7 +72,7 @@ Item {
         }
         return entries;
     }
-    readonly property var allottedSizes: barContent?.overflowPlan?.sizes?.[section] ?? []
+    readonly property var allottedSizes: barContent?.overflowPlan?.caps?.[section] ?? []
     readonly property var hiddenEntries: {
         root.entryRevision;
         const entries = [];
@@ -138,6 +138,7 @@ Item {
         }
         stepping = true;
         const coefficients = !spring ? null : dt <= 0 ? [1, 0, 0, 1] : DCommon.SpringSolver.frameCoefficients(spring.stiffness, spring.damping, spring.mass, dt / 1000);
+        const dpr = parentScreen ? CompositorService.getScreenScale(parentScreen) : 1;
         let still = true;
         for (let index = 0; index < (entryRepeater?.count ?? 0); index++) {
             const wrapper = entryRepeater.itemAt(index);
@@ -149,8 +150,8 @@ Item {
             wrapper.motionState = state;
             const shown = BarMotion.reveal(state, wrapper.sized, wrapper.minimumOwnSize);
             wrapper.presence = shown.presence;
-            wrapper.revealed = shown.revealed;
-            wrapper.given = shown.given;
+            wrapper.revealed = Theme.snap(shown.revealed, dpr);
+            wrapper.given = Theme.snap(shown.given, dpr);
             wrapper.sliding = shown.sliding;
             if (state && !BarMotion.settled(state, target))
                 still = false;

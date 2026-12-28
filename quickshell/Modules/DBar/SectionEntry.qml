@@ -27,7 +27,7 @@ Item {
     readonly property bool wanted: loaded && (sectionContext.editing || widgetItem.surfaceHidden !== true) && (sized ? naturalSize > 0 : itemVisible && drawnSize > 0 && itemHeight > 0)
     readonly property var motionTarget: ({
             wanted: wanted,
-            length: !sized ? drawnSize : allottedSize > 0 ? allottedSize : naturalSize,
+            length: !sized ? drawnSize : allottedSize > 0 ? Math.min(naturalSize, allottedSize) : naturalSize,
             instant: !sized
         })
     // A widget that draws its own length is followed in the same frame, or it is drawn over its neighbour for a frame.
@@ -111,7 +111,8 @@ Item {
             isTopBarEdge: !root.inOverflow && isInColumn && section === "left" && root.sectionContext.edgeIsScreenEdge
             isBottomBarEdge: !root.inOverflow && isInColumn && section === "right" && root.sectionContext.edgeIsScreenEdge
             crossEdgeExtension: !root.inOverflow && !isInColumn && section !== "center" ? root.sectionContext.crossEdgeExtension : 0
-            allottedPrimarySize: root.inOverflow ? 0 : root.given
+            allottedPrimarySize: root.inOverflow ? 0 : root.allottedSize
+            drawnPrimarySize: root.inOverflow ? 0 : root.given
             overflowAnchor: root.inOverflow ? root.sectionContext.overflowButton : null
             overflowSurface: root.inOverflow ? root.sectionContext.overflowSurface : null
         }
