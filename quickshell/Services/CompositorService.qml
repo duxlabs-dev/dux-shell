@@ -168,6 +168,7 @@ Singleton {
             return !reservesDesktopInput;
         }
     }
+    readonly property bool supportsWindowCapture: isNiri || isHyprland || isMango || isUmbriel
     readonly property bool supportsSmartDock: isNiri || isHyprland || isMango
     readonly property bool supportsNativeOverview: isNiri || isUmbriel
     // sway blanks the outputs between the lock request and the lock surface, so the desktop picture would flash back in.
@@ -265,6 +266,7 @@ Singleton {
             root.workspaceStateChanged();
         }
         function onWindowsChanged() {
+            root.scheduleSort();
             root.workspaceStateChanged();
         }
     }
@@ -579,6 +581,9 @@ Singleton {
         if (isHyprland)
             return sortHyprlandToplevelsSafe();
 
+        if (isUmbriel)
+            return WindowModel.umbrielSortToplevels(UmbrielService.windows, UmbrielService.workspaces, ToplevelManager.toplevels.values);
+
         return Array.from(ToplevelManager.toplevels.values);
     }
 
@@ -754,7 +759,19 @@ Singleton {
             return MangoService.filterCurrentWorkspace(toplevels, screen);
         if (isHyprland)
             return filterHyprlandCurrentWorkspaceSafe(toplevels, screen);
+        if (isUmbriel)
+            return _filterUmbrielCurrentWorkspace(toplevels, _screenName(screen));
         return toplevels;
+    }
+
+    function _filterUmbrielCurrentWorkspace(toplevels, screenName) {
+        if (!toplevels || !screenName || UmbrielService.windows.length === 0)
+            return toplevels;
+        const pairs = WindowModel.umbrielPairs(UmbrielService.windows, ToplevelManager.toplevels.values);
+        return toplevels.filter(toplevel => {
+            const win = pairs.get(toplevel);
+            return !!win && WindowModel.umbrielOnActiveWorkspace(win, UmbrielService.workspaces, screenName);
+        });
     }
 
     readonly property string toplevelKey: {
@@ -1403,6 +1420,8 @@ Singleton {
             } catch (e) {
                 return false;
             }
+        case "umbriel":
+            return _filterUmbrielCurrentWorkspace([toplevel], screenName).length > 0;
         default:
             return true;
         }

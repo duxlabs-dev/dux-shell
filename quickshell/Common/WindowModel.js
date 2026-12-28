@@ -231,3 +231,47 @@ function umbrielToplevelFor(win, toplevels) {
         return null;
     return (toplevels || []).find(t => t && t.appId === win.app_id && t.title === win.title) ?? null;
 }
+
+// Neither side shares an id. The active twin pairs first, and an app id match covers a title still in flight.
+function umbrielPairs(windows, toplevels) {
+    const pairs = new Map();
+    const rest = new Set((windows || []).filter(win => win));
+    const pair = matches => {
+        for (const toplevel of toplevels || []) {
+            if (!toplevel || pairs.has(toplevel))
+                continue;
+            for (const win of rest) {
+                if (win.app_id !== toplevel.appId || !matches(win, toplevel))
+                    continue;
+                pairs.set(toplevel, win);
+                rest.delete(win);
+                break;
+            }
+        }
+    };
+    pair((win, toplevel) => win.title === toplevel.title && win.active === true && toplevel.activated === true);
+    pair((win, toplevel) => win.title === toplevel.title);
+    pair(() => true);
+    return pairs;
+}
+
+function umbrielSortToplevels(windows, workspaces, toplevels) {
+    const pairs = umbrielPairs(windows, toplevels);
+    const indexes = new Map((workspaces || []).map(ws => [ws.id, ws.index]));
+    const compare = (a, b) => {
+        const left = pairs.get(a);
+        const right = pairs.get(b);
+        if (!left || !right)
+            return (left ? 0 : 1) - (right ? 0 : 1);
+        return left.output.localeCompare(right.output) || (indexes.get(left.workspace) ?? 1e6) - (indexes.get(right.workspace) ?? 1e6) || left.x - right.x || left.y - right.y || left.id.localeCompare(right.id);
+    };
+    return Array.from(toplevels || []).sort(compare);
+}
+
+function umbrielOnActiveWorkspace(win, workspaces, screenName) {
+    if (win.output !== screenName)
+        return false;
+    if (win.visible === true && (win.pinned === true || !!win.scratchpad))
+        return true;
+    return (workspaces || []).some(ws => ws.id === win.workspace && ws.active === true);
+}

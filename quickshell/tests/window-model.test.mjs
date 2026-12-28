@@ -249,3 +249,38 @@ test("niri maximized: counts while its column is viewed or a floating window is 
     assert.equal(niriMaximized(s, 11), false);
     assert.equal(niriMaximized(s, 12), true);
 });
+
+test("umbriel pairs same-titled windows by activation and survives a title still in flight", () => {
+    const windows = [
+        { id: "a", app_id: "foot", title: "sh", active: false },
+        { id: "b", app_id: "foot", title: "sh", active: true },
+        { id: "c", app_id: "firefox", title: "old", active: false }
+    ];
+    const toplevels = [
+        { appId: "foot", title: "sh", activated: true },
+        { appId: "foot", title: "sh", activated: false },
+        { appId: "firefox", title: "new", activated: false },
+        { appId: "unknown", title: "", activated: false }
+    ];
+    const pairs = model.umbrielPairs(windows, toplevels);
+    assert.deepEqual(toplevels.map(t => pairs.get(t)?.id), ["b", "a", "c", undefined]);
+});
+
+test("umbriel sorts by output, workspace index and position, unmatched windows last", () => {
+    const workspaces = [{ id: "ws-2", index: 2 }, { id: "ws-10", index: 10 }];
+    const win = (id, output, workspace, x, y) => ({ id, app_id: id, title: id, output, workspace, x, y });
+    const windows = [win("e", "DP-2", "ws-2", 0, 0), win("d", "DP-1", "ws-10", 0, 0), win("c", "DP-1", "ws-2", 500, 0), win("b", "DP-1", "ws-2", 0, 600), win("a", "DP-1", "ws-2", 0, 0)];
+    const toplevels = ["new", "e", "d", "c", "b", "a"].map(id => ({ appId: id, title: id }));
+    assert.equal(model.umbrielSortToplevels(windows, workspaces, toplevels).map(t => t.appId).join(), "a,b,c,d,e,new");
+});
+
+test("umbriel active workspace keeps pinned windows and shown scratchpads, per output", () => {
+    const workspaces = [{ id: "ws-1", active: true }, { id: "ws-2", active: false }];
+    const on = win => model.umbrielOnActiveWorkspace({ output: "DP-1", workspace: "ws-2", visible: false, pinned: false, scratchpad: "", ...win }, workspaces, "DP-1");
+    assert.equal(on({ workspace: "ws-1" }), true);
+    assert.equal(on({}), false);
+    assert.equal(on({ workspace: "ws-1", output: "DP-2" }), false);
+    assert.equal(on({ pinned: true, visible: true }), true);
+    assert.equal(on({ scratchpad: "term", visible: true }), true);
+    assert.equal(on({ scratchpad: "term" }), false);
+});
