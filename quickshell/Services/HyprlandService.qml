@@ -680,76 +680,47 @@ hl.layer_rule({
         // ctx:split returns plain geometry; the compositor insets gaps/borders itself
         const fact = Math.round((SettingsData.hyprlandMasterSize / 100) * 10000) / 10000;
         const rest = Math.round((1 - fact) * 10000) / 10000;
+        const tileSides = {
+            tile: ["left", "right", "top", "bottom"],
+            right_tile: ["right", "left", "top", "bottom"],
+            vertical_tile: ["top", "bottom", "left", "right"],
+            deck: ["left", "right"]
+        };
+        const sides = tileSides[layout];
+        if (sides) {
+            const [masterSide, stackSide, firstSide, lastSide] = sides;
+            const stackLoop = firstSide
+                ? `\t\tfor k = 2, n do
+\t\t\tlocal remaining = n - k + 1
+\t\t\tctx.targets[k]:place(ctx:split(stack, "${firstSide}", 1 / remaining))
+\t\t\tstack = ctx:split(stack, "${lastSide}", 1 - 1 / remaining)
+\t\tend
+`
+                : `\t\tfor k = 2, n do
+\t\t\tctx.targets[k]:place(stack)
+\t\tend
+`;
+            return `\nhl.layout.register("dms:${layout}", {
+\trecalculate = function(ctx)
+\t\tlocal n = #ctx.targets
+\t\tif n == 0 then
+\t\t\treturn
+\t\tend
+\t\tlocal area = ctx.area
+\t\tif n == 1 then
+\t\t\tctx.targets[1]:place(area)
+\t\t\treturn
+\t\tend
+\t\tlocal stack = ctx:split(area, "${stackSide}", ${rest})
+\t\tctx.targets[1]:place(ctx:split(area, "${masterSide}", ${fact}))
+${stackLoop}\tend,
+})
+`;
+        }
+        if (layout !== "center_tile")
+            return "";
         const side = Math.round(((1 - fact) / 2) * 10000) / 10000;
-        switch (layout) {
-        case "tile":
-            return `\nhl.layout.register("dms:tile", {
-\trecalculate = function(ctx)
-\t\tlocal n = #ctx.targets
-\t\tif n == 0 then
-\t\t\treturn
-\t\tend
-\t\tlocal area = ctx.area
-\t\tif n == 1 then
-\t\t\tctx.targets[1]:place(area)
-\t\t\treturn
-\t\tend
-\t\tlocal stack = ctx:split(area, "right", ${rest})
-\t\tctx.targets[1]:place(ctx:split(area, "left", ${fact}))
-\t\tfor k = 2, n do
-\t\t\tlocal remaining = n - k + 1
-\t\t\tctx.targets[k]:place(ctx:split(stack, "top", 1 / remaining))
-\t\t\tstack = ctx:split(stack, "bottom", 1 - 1 / remaining)
-\t\tend
-\tend,
-})
-`;
-        case "right_tile":
-            return `\nhl.layout.register("dms:right_tile", {
-\trecalculate = function(ctx)
-\t\tlocal n = #ctx.targets
-\t\tif n == 0 then
-\t\t\treturn
-\t\tend
-\t\tlocal area = ctx.area
-\t\tif n == 1 then
-\t\t\tctx.targets[1]:place(area)
-\t\t\treturn
-\t\tend
-\t\tlocal stack = ctx:split(area, "left", ${rest})
-\t\tctx.targets[1]:place(ctx:split(area, "right", ${fact}))
-\t\tfor k = 2, n do
-\t\t\tlocal remaining = n - k + 1
-\t\t\tctx.targets[k]:place(ctx:split(stack, "top", 1 / remaining))
-\t\t\tstack = ctx:split(stack, "bottom", 1 - 1 / remaining)
-\t\tend
-\tend,
-})
-`;
-        case "vertical_tile":
-            return `\nhl.layout.register("dms:vertical_tile", {
-\trecalculate = function(ctx)
-\t\tlocal n = #ctx.targets
-\t\tif n == 0 then
-\t\t\treturn
-\t\tend
-\t\tlocal area = ctx.area
-\t\tif n == 1 then
-\t\t\tctx.targets[1]:place(area)
-\t\t\treturn
-\t\tend
-\t\tlocal stack = ctx:split(area, "bottom", ${rest})
-\t\tctx.targets[1]:place(ctx:split(area, "top", ${fact}))
-\t\tfor k = 2, n do
-\t\t\tlocal remaining = n - k + 1
-\t\t\tctx.targets[k]:place(ctx:split(stack, "left", 1 / remaining))
-\t\t\tstack = ctx:split(stack, "right", 1 - 1 / remaining)
-\t\tend
-\tend,
-})
-`;
-        case "center_tile":
-            return `\nhl.layout.register("dms:center_tile", {
+        return `\nhl.layout.register("dms:center_tile", {
 \trecalculate = function(ctx)
 \t\tlocal n = #ctx.targets
 \t\tif n == 0 then
@@ -789,29 +760,6 @@ hl.layer_rule({
 \tend,
 })
 `;
-        case "deck":
-            return `\nhl.layout.register("dms:deck", {
-\trecalculate = function(ctx)
-\t\tlocal n = #ctx.targets
-\t\tif n == 0 then
-\t\t\treturn
-\t\tend
-\t\tlocal area = ctx.area
-\t\tif n == 1 then
-\t\t\tctx.targets[1]:place(area)
-\t\t\treturn
-\t\tend
-\t\tlocal stack = ctx:split(area, "right", ${rest})
-\t\tctx.targets[1]:place(ctx:split(area, "left", ${fact}))
-\t\tfor k = 2, n do
-\t\t\tctx.targets[k]:place(stack)
-\t\tend
-\tend,
-})
-`;
-        default:
-            return "";
-        }
     }
 
     function luaTable(name, lines) {
