@@ -1211,7 +1211,6 @@ FocusScope {
                     coverage: Math.max(codecSelectorLoader.item?.presence ?? 0, portSelectorLoader.item?.presence ?? 0)
                     model: widgetModel
                     screenName: root.host.triggerScreen?.name || ""
-                    screenModel: root.host.triggerScreen?.model || ""
                     transientSurfaceTracker: root.host.transientSurfaceTracker
                     runningToplevels: root.runningToplevels
                     onCodecSelectorRequested: device => root.showCodecSelector(device)
