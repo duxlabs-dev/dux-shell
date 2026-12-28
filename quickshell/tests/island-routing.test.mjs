@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
+import { loadScript } from "./qml-script.mjs";
 
 function functions(source, indent, context) {
     const pattern = new RegExp(`^${indent}function (\\w+)\\(([^)]*)\\)(?:: \\w+)? \\{([\\s\\S]*?)^${indent}\\}`, "gm");
@@ -13,8 +14,7 @@ function functions(source, indent, context) {
 }
 
 const settingsSource = readFileSync(new URL("../Common/SettingsData.qml", import.meta.url), "utf8");
-const widgetDefaults = vm.createContext({});
-vm.runInContext(readFileSync(new URL("../Common/settings/BarWidgetDefaults.js", import.meta.url), "utf8").replace(/^\.pragma.*$/m, ""), widgetDefaults);
+const widgetDefaults = loadScript(new URL("../Common/settings/BarWidgetDefaults.js", import.meta.url));
 const plain = value => JSON.parse(JSON.stringify(value));
 const islandDashActivities = ["home", "media", "weather", "wallpaper"];
 
