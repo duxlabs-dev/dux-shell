@@ -32,7 +32,7 @@ DIdleSurface {
     // Keep keyboard focus on the shared surface while handing off to another popout,
     // instead of dropping to None and briefly focusing the window underneath.
     readonly property int _handoffKeyboardFocus: {
-        if (!activeHost || !_currentPopout || _currentPopout === activeHost.popoutHandle)
+        if (!activeHost || !_currentPopout || (_currentPopout === activeHost.popoutHandle && !(activeHost._presentPending && hostCount > 1)))
             return WlrKeyboardFocus.None;
         try {
             if (!("customKeyboardFocus" in _currentPopout) || _currentPopout.dragPassthrough === true)

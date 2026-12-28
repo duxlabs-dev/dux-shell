@@ -617,8 +617,8 @@ Item {
     }
 
     function _present() {
-        _presentPending = false;
         shouldBeVisible = true;
+        _presentPending = false;
         if (morphTravelEnabled)
             _retargetMorphTravel();
         const targetSurface = IdleSurfaces.surfaceFor("popout", root.screen?.name ?? "");
