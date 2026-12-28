@@ -1101,7 +1101,7 @@ BasePill {
         if (registration?.context?.owner?.overflowAnchor)
             registration.context.surface.positionPopout(root.trayMenuPopout(), root, root.section);
         else
-            root.trayMenuPopout().setTriggerPosition(pos.x, pos.y, pos.width, root.section, screen, barPosition, root.barThickness, root.barSpacing, root.barConfig);
+            root.trayMenuPopout().setTriggerPosition(pos.x, pos.y, pos.width, root.section, screen, barPosition, root.barThickness, root.barSpacing, root.barConfig, root);
 
         trayMenuState.trayItem = item;
         trayMenuState.menuHandle = item?.menu ?? null;

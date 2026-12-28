@@ -516,7 +516,21 @@ FocusScope {
 
     readonly property bool overviewReveal: dock.config.openOnOverview && CompositorService.overviewActiveForScreen(dock._dockScreenName)
     readonly property bool windowPreviewOpen: appProvider.item?.stripItem?.previewOpen ?? false
-    readonly property bool hoverOrActive: dockMouseArea.containsMouse || dock.interactionActive || contextMenuOpen || revealSticky || windowPreviewOpen
+    property var _activePopout: null
+    readonly property bool popoutPinsReveal: dock.config.widgetExpansion === "inline" && !!(_activePopout?.sourceDock === dock && _activePopout?.shouldBeVisible)
+
+    function _syncActivePopout() {
+        _activePopout = PopoutManager.currentPopoutsByScreen[dock._dockScreenName] ?? null;
+    }
+
+    Connections {
+        target: PopoutManager
+        function onPopoutChanged() {
+            dock._syncActivePopout();
+        }
+    }
+
+    readonly property bool hoverOrActive: dockMouseArea.containsMouse || dock.interactionActive || contextMenuOpen || revealSticky || windowPreviewOpen || popoutPinsReveal
     property bool _overviewSnapPending: false
 
     onOverviewRevealChanged: _overviewSnapPending = overviewReveal && usesConnectedFrameChrome && !reveal && !_modalRetractActive
@@ -557,13 +571,19 @@ FocusScope {
         }
     }
 
-    Component.onCompleted: dockChromeSync.schedule()
+    Component.onCompleted: {
+        dockChromeSync.schedule();
+        dock._syncActivePopout();
+    }
     Component.onDestruction: {
         dockChromeSync.cancel();
         dockLease.release();
     }
 
-    on_DockScreenNameChanged: dockChromeSync.schedule()
+    on_DockScreenNameChanged: {
+        dockChromeSync.schedule();
+        dock._syncActivePopout();
+    }
     onRevealChanged: {
         if (!reveal)
             editMode = false;
