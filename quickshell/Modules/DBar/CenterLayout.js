@@ -34,6 +34,13 @@ function usableGap(gap, min, max, room) {
     return gap;
 }
 
+// A widget sliding in or out carries one spacing, the one before it or after it when it leads, so
+// its neighbours don't jump by the spacing when it joins or leaves.
+function spacingBefore(position, indices, spacing, presences) {
+    const lead = position === 1 ? (presences?.[indices[0]] ?? 1) : 1;
+    return spacing * (presences?.[indices[position]] ?? 1) * lead;
+}
+
 // The extent spans the gap so the next section clears it.
 function split(sizes, indices, offsets, gaps, gap) {
     const positions = sizes.map(() => null);
@@ -55,29 +62,22 @@ function split(sizes, indices, offsets, gaps, gap) {
     };
 }
 
-// An entry narrower than the spacing brings that share of its gap, else neighbours jump the spacing as it reaches 0.
-function presence(size, spacing) {
-    return spacing > 0 ? Math.min(1, size / spacing) : 1;
-}
-
-function resolve(sizes, length, spacing, mode, bounds, anchor, gap) {
+// presences: optional, how far each widget has appeared (0..1).
+function resolve(sizes, length, spacing, mode, bounds, anchor, gap, presences) {
     const indices = [];
     const offsets = [];
     const gaps = [];
     const positions = sizes.map(() => null);
     let totalSize = 0;
-    let leadingPresence = 0;
     for (let index = 0; index < sizes.length; index++) {
         if (sizes[index] === null)
             continue;
-        const entryPresence = presence(sizes[index], spacing);
-        const entryGap = indices.length > 0 ? spacing * Math.min(entryPresence, leadingPresence) : 0;
-        totalSize += entryGap;
         indices.push(index);
+        const entryGap = indices.length > 1 ? spacingBefore(indices.length - 1, indices, spacing, presences) : 0;
+        totalSize += entryGap;
         gaps.push(entryGap);
         offsets.push(totalSize);
         totalSize += sizes[index];
-        leadingPresence = Math.max(leadingPresence, entryPresence);
     }
 
     if (indices.length === 0)
