@@ -71,3 +71,42 @@ test("group durations never leave the slider range", () => {
         }
     }
 });
+
+test("umbriel never gets a duration next to a spring, which it rejects, and stock stays out of its way", () => {
+    assert.equal(Anim.generate("umbriel", { compositorAnimationPreset: "stock" }).trim().split("\n").length, 1);
+    for (const preset of Anim.PRESETS) {
+        for (const slowdown of [Anim.SLOWDOWN_MIN, 1, Anim.SLOWDOWN_MAX]) {
+            for (const duration of [null, Anim.DURATION_MIN, Anim.DURATION_MAX]) {
+                const overrides = {};
+                for (const group of duration ? Anim.groups("umbriel") : [])
+                    overrides[group] = { duration, bounce: Anim.BOUNCE_MAX };
+                const tables = Anim.umbrielTables({ compositorAnimationPreset: preset, compositorAnimationSlowdown: slowdown, compositorAnimationOverrides: overrides });
+                for (const [name, table] of Object.entries(tables)) {
+                    const spring = table.curve.match(/^spring:([\d.]+),(\d+)$/);
+                    assert.equal("duration_ms" in table, !spring, `${preset} ${name}`);
+                    if (spring)
+                        assert.ok(spring[1] >= 0.01 && spring[2] >= 1 && spring[2] <= 10000, `${preset} ${name}: ${table.curve}`);
+                }
+            }
+        }
+    }
+});
+
+test("umbriel reports the animation tables config.toml overrides", () => {
+    const active = settings => {
+        const out = { enabled: true, curve: null, duration_ms: 250 };
+        for (const event of ["windows_in", "windows_out", "windows_move", "windows_resize", "workspaces", "overview", "scratchpad"])
+            out[event] = { enabled: true, curve: null, duration_ms: 250 };
+        for (const [name, table] of Object.entries(plain(Anim.umbrielTables(settings))))
+            Object.assign(name === "animation" ? out : out[name.slice(10)] ??= {}, table);
+        return out;
+    };
+    for (const preset of Anim.PRESETS) {
+        const settings = { compositorAnimationPreset: preset };
+        assert.deepEqual(plain(Anim.umbrielShadowed(active(settings), settings)), [], preset);
+        const overridden = active(settings);
+        overridden.windows_move.curve = "mine";
+        overridden.workspaces.enabled = false;
+        assert.deepEqual(plain(Anim.umbrielShadowed(overridden, settings)), ["animation.windows_move", "animation.workspaces"], preset);
+    }
+});

@@ -9144,6 +9144,7 @@
       "niri",
       "spring",
       "transition",
+      "umbriel",
       "window"
     ],
     "icon": "animation",
@@ -22420,7 +22421,8 @@
       "spring",
       "style",
       "system",
-      "transition"
+      "transition",
+      "umbriel"
     ],
     "parentLabel": "System & integrations",
     "icon": "animation",

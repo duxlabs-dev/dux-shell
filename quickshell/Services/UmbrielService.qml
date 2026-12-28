@@ -8,6 +8,7 @@ import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.DCommon.Common as DCommon
+import "../Common/CompositorAnimations.js" as CompositorAnimations
 import "../Common/UmbrielConfig.js" as UmbrielConfig
 
 Singleton {
@@ -21,6 +22,7 @@ Singleton {
     readonly property string dmsDir: configDir + "/dms"
     readonly property string layoutPath: dmsDir + "/layout.toml"
     readonly property string cursorPath: dmsDir + "/cursor.toml"
+    readonly property string animationsPath: dmsDir + "/animations.toml"
     readonly property string writeFragmentScript: [
         "dir=$1",
         "path=$2",
@@ -58,10 +60,13 @@ Singleton {
     property bool active: false
     property var layoutShadowed: []
     property var cursorShadowed: []
+    property var animationsShadowed: []
     property bool layoutWriteFailed: false
     property bool cursorWriteFailed: false
+    property bool animationsWriteFailed: false
     property bool layoutIncluded: true
     property bool optionsWanted: false
+    property bool animationsWanted: false
     property var optionSchema: null
     property var _optionSchemaWaiters: []
     property var activeOptions: ({})
@@ -118,8 +123,10 @@ Singleton {
         _shadowRevision++;
         layoutWriteFailed = false;
         cursorWriteFailed = false;
+        animationsWriteFailed = false;
         layoutShadowed = [];
         cursorShadowed = [];
+        animationsShadowed = [];
         _fragmentLastContent = ({});
     }
 
@@ -136,6 +143,11 @@ Singleton {
             _withOptionSchema(() => refreshActiveOptions(true));
         else
             optionsConfirmTimer.stop();
+    }
+
+    onAnimationsWantedChanged: {
+        if (animationsWanted)
+            _checkAnimationsShadow(_shadowRevision, true);
     }
 
     // Reset store for the option rows; keys are Umbriel config paths.
@@ -513,6 +525,13 @@ Singleton {
         writeFragment("cursor", cursorPath, config.content);
     }
 
+    function generateAnimationsConfig() {
+        if (!CompositorService.isUmbriel || !SettingsData._hasLoaded)
+            return;
+        delete _fragmentLastContent.animations;
+        writeFragment("animations", animationsPath, CompositorAnimations.generate("umbriel", SettingsData));
+    }
+
     function writeFragment(kind, path, content) {
         if (_fragmentLastContent[kind] === content)
             return;
@@ -553,21 +572,13 @@ Singleton {
         if (failed) {
             delete _fragmentLastContent[kind];
             const detail = String(output || "").trim() || I18n.tr("Check that Umbriel accepts the generated config", "warning toast when a generated Umbriel config could not be written");
-            ToastService.showWarning(I18n.tr("Could not update the generated %1 config", "warning toast when a generated Umbriel config could not be written, %1 is layout or cursor").arg(kind === "layout" ? I18n.tr("Layout") : I18n.tr("Cursor")), detail, "", "umbriel-config");
-            if (kind === "layout") {
-                layoutWriteFailed = true;
-                layoutShadowed = [];
-            } else {
-                cursorWriteFailed = true;
-                cursorShadowed = [];
-            }
+            ToastService.showWarning(I18n.tr("Could not update the generated %1 config", "warning toast when a generated Umbriel config could not be written, %1 is layout or cursor").arg(kind === "layout" ? I18n.tr("Layout") : kind === "cursor" ? I18n.tr("Cursor") : I18n.tr("Animations")), detail, "", "umbriel-config");
+            root[kind + "WriteFailed"] = true;
+            root[kind + "Shadowed"] = [];
             _shadowRevision++;
             shadowConfirmTimer.stop();
         } else {
-            if (kind === "layout")
-                layoutWriteFailed = false;
-            else
-                cursorWriteFailed = false;
+            root[kind + "WriteFailed"] = false;
         }
         const pending = _fragmentPending[kind];
         if (pending) {
@@ -599,6 +610,7 @@ Singleton {
         const cursor = UmbrielConfig.cursorConfig(SettingsData);
         if (!cursorWriteFailed)
             _checkShadowGroup("cursor", "cursor.toml", cursor.expected, revision, confirmed === true);
+        _checkAnimationsShadow(revision, confirmed === true);
     }
 
     function _withOptionSchema(callback) {
@@ -642,6 +654,27 @@ Singleton {
                 return;
             }
             lockedOptions = locked;
+        }, 0);
+    }
+
+    function _checkAnimationsShadow(revision, confirmed) {
+        if (!animationsWanted || animationsWriteFailed || !CompositorService.isUmbriel)
+            return;
+        Proc.runCommand("umbriel-active-animations", ["umbriel", "config", "get", "animation"], (output, exitCode) => {
+            if (exitCode !== 0 || revision !== _shadowRevision)
+                return;
+            let entries = [];
+            try {
+                entries = CompositorAnimations.umbrielShadowed(JSON.parse(output), SettingsData);
+            } catch (e) {
+                log.warn("Could not read the active Umbriel animations:", e);
+                return;
+            }
+            if (entries.length > 0 && !confirmed) {
+                shadowConfirmTimer.restart();
+                return;
+            }
+            animationsShadowed = entries;
         }, 0);
     }
 

@@ -510,7 +510,8 @@ const includeTable = {
     animations: {
         niri: [kdlInclude("animations")],
         hyprland: [luaInclude("animations")],
-        mango: [confInclude("animations")]
+        mango: [confInclude("animations")],
+        umbriel: [umbrielInclude("animations")]
     },
     binds: {
         niri: [kdlInclude("binds")],
