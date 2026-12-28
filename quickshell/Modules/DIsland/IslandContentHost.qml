@@ -62,6 +62,7 @@ Item {
     required property Component powerMenuExpandedComponent
     required property Component profilesCompactComponent
     required property Component profilesExpandedComponent
+    required property Component pluginCompactComponent
     required property Component pluginExpandedComponent
 
     readonly property real compactFade: root.fadeCompact(root.morphProgress)
@@ -456,6 +457,12 @@ Item {
         active: root.controller.visualsRequested("profiles")
         asynchronous: true
         sourceComponent: root.profilesExpandedComponent
+    }
+
+    CompactFace {
+        active: root.surfaceActive("plugin")
+        activity: "plugin"
+        face: root.pluginCompactComponent
     }
 
     ExpandedFace {

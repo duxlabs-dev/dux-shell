@@ -540,6 +540,7 @@ Item {
             powerMenuExpandedComponent: expandedPowerMenuComponent
             profilesCompactComponent: compactProfilesComponent
             profilesExpandedComponent: expandedProfilesComponent
+            pluginCompactComponent: compactPluginComponent
             pluginExpandedComponent: expandedPluginComponent
         }
 
@@ -1064,6 +1065,20 @@ Item {
             onWindowRequested: windowName => root.openAfterCollapse(windowName)
             resizeGeometry: root.resizeGeometry
             effectiveScreen: root.effectiveScreen
+        }
+    }
+
+    Component {
+        id: compactPluginComponent
+
+        DestinationCompact {
+            readonly property var entry: DashRegistry.entry(root.controller.pluginTabId)
+
+            controller: root.controller
+            foreground: root.surfaceForeground
+            activityId: "plugin"
+            iconName: entry?.icon ?? ""
+            label: entry?.text ?? ""
         }
     }
 

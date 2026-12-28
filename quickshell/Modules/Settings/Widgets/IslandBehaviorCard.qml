@@ -16,7 +16,7 @@ SettingsCard {
     readonly property var routingValues: ["normal", "always", "last-used"]
     readonly property var interactionModeValues: ["click", "hybrid"]
     // Dash tabs that have an island face; see IslandController.dashActivityFor.
-    readonly property var dashTabValues: ["overview", "media", "weather", "wellbeing", "wallpaper", "notifications", "profiles"]
+    readonly property var dashTabValues: ["overview", "media", "weather", "wellbeing", "wallpaper", "notifications", "profiles"].concat(DashRegistry.pluginEntries.filter(e => e.tab).map(e => e.id))
     readonly property var dashTabLabels: dashTabValues.map(id => DashRegistry.entry(id)?.text ?? id)
     readonly property var routeActivities: ["launcher", "controlcenter", "notificationcenter", "clipboard", "powermenu", "home", "media", "weather", "wallpaper"]
     readonly property var routeKeys: routeActivities.map(activity => SettingsData.islandRouteKey(activity))
@@ -195,9 +195,10 @@ SettingsCard {
         text: I18n.tr("Dashboard opens to", "island settings: dash tab the home face expands into")
         description: I18n.tr("Clicking or hovering the home face opens this tab", "island settings: default dashboard tab description")
         options: root.dashTabLabels
+        optionValues: root.dashTabValues
         dropdownWidth: Theme.smallBreakpoint / 2
-        currentValue: options[Math.max(0, root.dashTabValues.indexOf(root.store.setting("islandDashDefaultTab")))]
-        onValueChanged: value => root.store.apply("islandDashDefaultTab", root.dashTabValues[options.indexOf(value)] ?? "overview")
+        currentValue: root.dashTabValues.includes(root.store.setting("islandDashDefaultTab")) ? root.store.setting("islandDashDefaultTab") : "overview"
+        onValueChanged: value => root.store.apply("islandDashDefaultTab", value)
     }
 
     SettingsToggleRow {

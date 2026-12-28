@@ -11,7 +11,6 @@ DashTabFace {
 
     activityId: "plugin"
     entryId: root.controller.pluginTabId
-    tabComponent: PluginService.pluginDashComponents[DashRegistry.entry(entryId)?.pluginId] ?? null
 
     onTabChanged: inject(tab)
 
