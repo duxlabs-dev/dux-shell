@@ -60,7 +60,7 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 width: parent.width
-                tags: ["niri", "hyprland", "mango", "include", "config", "compositor", "manage", "unmanage", "opt out", "restore", "manual", "files"]
+                tags: ["niri", "hyprland", "mango", "umbriel", "include", "config", "compositor", "manage", "unmanage", "opt out", "restore", "manual", "files"]
                 settingKey: "compositorIncludes"
                 iconName: "description"
 

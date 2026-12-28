@@ -8,7 +8,6 @@ import qs.Modules.ControlCenter
 import qs.Modules.ControlCenter.Widgets
 import qs.Services
 import qs.DCommon.Widgets
-import "../../../Common/QmlUtils.js" as QmlUtils
 
 Item {
     id: root
@@ -22,7 +21,6 @@ Item {
     property string widgetDeviceName: ""
     property bool widgetExplicitDevice: false
     property string screenName: ""
-    property string screenModel: ""
     property string expandedCurveDevice: ""
 
     readonly property string title: I18n.tr("Brightness")
@@ -40,7 +38,7 @@ Item {
     }
 
     readonly property Item headerActions: DActionButton {
-        visible: root.showPins && QmlUtils.normalizePinList((CacheData.brightnessDevicePins || {})[root.getScreenPinKey()]).length > 0
+        visible: root.showPins && root.hasScreenPins()
         buttonSize: CcMetrics.headerActionSize
         iconSize: CcMetrics.headerActionIconSize
         iconName: "keep_off"
@@ -50,15 +48,8 @@ Item {
         onClicked: root.clearScreenPins()
     }
 
-    function getScreenPinKey() {
-        if (!screenName)
-            return "";
-        const screen = BrightnessService.resolveScreen(screenName);
-        if (screen)
-            return SettingsData.getScreenDisplayName(screen);
-        if (SettingsData.displayNameMode === "model" && screenModel)
-            return screenModel;
-        return screenName;
+    function hasScreenPins() {
+        return !!screenName && BrightnessService.screenPinnedDevices(screenName).length > 0;
     }
 
     function toggleCurveExpanded(deviceName) {
@@ -66,23 +57,19 @@ Item {
     }
 
     function isDevicePinnedToScreen(deviceName) {
-        const pinKey = getScreenPinKey();
-        if (!pinKey || !deviceName)
-            return false;
-        return QmlUtils.normalizePinList((CacheData.brightnessDevicePins || {})[pinKey]).includes(deviceName);
+        return !!screenName && !!deviceName && BrightnessService.screenPinnedDevices(screenName).includes(deviceName);
     }
 
     function togglePinForDevice(deviceName) {
-        const pinKey = getScreenPinKey();
-        if (!pinKey || !deviceName)
+        if (!screenName || !deviceName)
             return;
-        CacheData.set("brightnessDevicePins", QmlUtils.togglePinEntry(CacheData.brightnessDevicePins, pinKey, deviceName, Infinity));
+        BrightnessService.toggleScreenPin(screenName, deviceName);
     }
 
     function clearScreenPins() {
-        const pins = JSON.parse(JSON.stringify(CacheData.brightnessDevicePins || {}));
-        delete pins[getScreenPinKey()];
-        CacheData.set("brightnessDevicePins", pins);
+        if (!screenName)
+            return;
+        BrightnessService.clearScreenPins(screenName);
     }
 
     DFlickable {

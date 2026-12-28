@@ -32,6 +32,7 @@ func matugenQueueOptions(req ipc.Request) matugen.Options {
 		TerminalsAlwaysDark: req.GetOr("terminalsAlwaysDark", false),
 		TerminalOpacity:     int(req.GetOr("terminalOpacity", 0.0)),
 		TerminalPalette:     req.GetOr("terminalPalette", ""),
+		TerminalColors:      req.GetOr("terminalColors", ""),
 		SkipTemplates:       req.GetOr("skipTemplates", ""),
 		IconFolders:         req.GetOr("iconFolders", false),
 		IconAppStyle:        req.GetOr("iconAppStyle", ""),

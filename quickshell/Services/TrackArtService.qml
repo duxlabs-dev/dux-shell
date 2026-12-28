@@ -170,6 +170,16 @@ Singleton {
         };
     }
 
+    property bool _pruned: false
+
+    // Only call once a load has refreshed its cover's mtime, or the prune can delete it before it shows.
+    function _pruneOnce() {
+        if (_pruned)
+            return;
+        _pruned = true;
+        Proc.runCommand(null, ["find", Paths.strip(Paths.imagecache), "-maxdepth", "1", "-type", "f", "(", "-name", "art_*", "-o", "-name", "remote_*", ")", "-mtime", "+30", "-delete"], () => {}, 50, 10000);
+    }
+
     function loadArtwork(url, artKey, requestSerial) {
         if (!url || url === "") {
             // Keep stale art; only blank once the empty url debounce settles.
@@ -196,11 +206,15 @@ Singleton {
             const filePath = cacheDir + "/remote_" + hash;
             const localFileUrl = "file://" + filePath;
 
-            Proc.runCommand(null, ["test", "-f", filePath], (output, exitCode) => {
+            // A failed touch exits nonzero but is still a hit, so read the output instead.
+            Proc.runCommand(null, ["sh", "-c", '[ -f "$1" ] && echo hit && exec touch -c "$1"', "sh", filePath], (output, exitCode) => {
+                const hit = output.trim() === "hit";
+                if (!hit || exitCode === 0)
+                    _pruneOnce();
                 if (_lastArtUrl !== targetUrl || _requestSerial !== requestSerial)
                     return;
 
-                if (exitCode === 0) {
+                if (hit) {
                     _commit(localFileUrl, artKey, targetUrl);
                 } else {
                     const dlCmd = "\"$0\" dl -o \"$1\" \"$2\" >/dev/null && mv \"$1\" \"$3\" || { rm -f \"$1\"; exit 1; }";
@@ -246,11 +260,12 @@ Singleton {
         const filePath = url.startsWith("file://") ? url.substring(7) : url;
         const cacheDir = Paths.strip(Paths.imagecache);
         // Cover lands after metadata, so poll; commit a content-addressed copy so identical bytes keep an identical url
-        const script = "f=\"$1\"; d=\"$2\"; i=0; while [ ! -f \"$f\" ] && [ \"$i\" -lt 20 ]; do sleep 0.15; i=$((i + 1)); done; mkdir -p \"$d\" && cp \"$f\" \"$d/in.$$\" || exit 1; s=$(sha1sum \"$d/in.$$\" | cut -c1-40); if [ -f \"$d/art_$s\" ]; then rm -f \"$d/in.$$\"; else mv \"$d/in.$$\" \"$d/art_$s\" || exit 1; fi; set -- $(od -An -tu1 -j12 -N12 \"$d/art_$s\"); p=0; if [ \"$1 $2 $3 $4\" = \"73 72 68 82\" ]; then w=$(( $5 << 24 | $6 << 16 | $7 << 8 | $8 )); h=$(( $9 << 24 | ${10} << 16 | ${11} << 8 | ${12} )); p=$(( w > h ? w : h )); fi; echo \"$s $p\"";
+        const script = "f=\"$1\"; d=\"$2\"; i=0; while [ ! -f \"$f\" ] && [ \"$i\" -lt 20 ]; do sleep 0.15; i=$((i + 1)); done; mkdir -p \"$d\" && cp \"$f\" \"$d/in.$$\" || exit 1; s=$(sha1sum \"$d/in.$$\" | cut -c1-40); mv -f \"$d/in.$$\" \"$d/art_$s\" || { rm -f \"$d/in.$$\"; [ -f \"$d/art_$s\" ] || exit 1; }; set -- $(od -An -tu1 -j12 -N12 \"$d/art_$s\"); p=0; if [ \"$1 $2 $3 $4\" = \"73 72 68 82\" ]; then w=$(( $5 << 24 | $6 << 16 | $7 << 8 | $8 )); h=$(( $9 << 24 | ${10} << 16 | ${11} << 8 | ${12} )); p=$(( w > h ? w : h )); fi; echo \"$s $p\"";
         Proc.runCommand(null, ["sh", "-c", script, "sh", filePath, cacheDir], (output, exitCode) => _artProbed(localUrl, artKey, requestSerial, output, exitCode), 0, 5000);
     }
 
     function _artProbed(localUrl, artKey, requestSerial, output, exitCode) {
+        _pruneOnce();
         const [sha, sideText] = (output || "").trim().split(" ");
         const art = {
             url: "file://" + Paths.strip(Paths.imagecache) + "/art_" + sha,

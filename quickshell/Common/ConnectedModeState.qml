@@ -14,6 +14,7 @@ Singleton {
     property var surfaceMotion: ({})
     property var surfaceRevisions: ({})
     property var dockRetractRequests: ({})
+    property var dockMorphProgressMap: ({})
     property var popoutMotionHandoff: null
 
     // One notifying object per claimed slot keeps animation frames from invalidating every descriptor binding.
@@ -27,8 +28,18 @@ Singleton {
                     "bodyW": 0,
                     "bodyH": 0,
                     "animX": 0,
-                    "animY": 0
+                    "animY": 0,
+                    "surfaceRadius": -1
                 })
+        }
+    }
+
+    // Separate per-requester notifier so morph progress frames never invalidate dockRetractRequests bindings.
+    Component {
+        id: morphProgressComponent
+
+        QtObject {
+            property real progress: 0
         }
     }
 
@@ -138,7 +149,8 @@ Singleton {
             "bodyW": next.bodyRect.width,
             "bodyH": next.bodyRect.height,
             "animX": next.animationOffset.x,
-            "animY": next.animationOffset.y
+            "animY": next.animationOffset.y,
+            "surfaceRadius": next.surfaceRadius
         };
         if (!surfaceMotion[key])
             surfaceMotion = Object.assign({}, surfaceMotion, {
@@ -215,34 +227,92 @@ Singleton {
         return handoff;
     }
 
-    function requestDockRetract(requesterId, screenName, side) {
+    function requestDockRetract(requesterId, screenName, side, morph, dockOwnerId) {
         if (!requesterId || !screenName || !side)
             return false;
+        const shouldMorph = !!morph;
+        const targetOwner = shouldMorph ? String(dockOwnerId || "") : "";
         const existing = dockRetractRequests[requesterId];
-        if (existing && existing.screenName === screenName && existing.side === side)
+        if (existing && existing.screenName === screenName && existing.side === side && !!existing.morph === shouldMorph && (existing.dockOwnerId || "") === targetOwner)
             return true;
         dockRetractRequests = Object.assign({}, dockRetractRequests, {
             [requesterId]: {
                 "screenName": screenName,
-                "side": side
+                "side": side,
+                "morph": shouldMorph,
+                "dockOwnerId": targetOwner
             }
         });
+        if (shouldMorph && !dockMorphProgressMap[requesterId]) {
+            const tracker = morphProgressComponent.createObject(root);
+            dockMorphProgressMap = Object.assign({}, dockMorphProgressMap, {
+                [requesterId]: tracker
+            });
+        } else if (!shouldMorph && dockMorphProgressMap[requesterId]) {
+            _dropMorphProgress(requesterId);
+        }
         return true;
     }
 
-    function releaseDockRetract(requesterId) {
-        if (!requesterId || !dockRetractRequests[requesterId])
+    function setDockMorphProgress(requesterId, progress) {
+        const tracker = dockMorphProgressMap[requesterId];
+        if (!tracker)
             return false;
+        const clamped = Math.max(0, Math.min(1, Number(progress) || 0));
+        if (tracker.progress !== clamped)
+            tracker.progress = clamped;
+        return true;
+    }
+
+    function _dropMorphProgress(requesterId) {
+        const tracker = dockMorphProgressMap[requesterId];
+        if (!tracker)
+            return;
+        const next = Object.assign({}, dockMorphProgressMap);
+        delete next[requesterId];
+        dockMorphProgressMap = next;
+        tracker.destroy();
+    }
+
+    function releaseDockRetract(requesterId) {
+        if (!requesterId)
+            return false;
+        const hadTracker = !!dockMorphProgressMap[requesterId];
+        _dropMorphProgress(requesterId);
+        if (!dockRetractRequests[requesterId])
+            return hadTracker;
         const next = Object.assign({}, dockRetractRequests);
         delete next[requesterId];
         dockRetractRequests = next;
         return true;
     }
 
+    function _matchesDockMorphRequest(request, screenName, side, dockOwnerId) {
+        if (request.screenName !== screenName || request.side !== side || !request.morph)
+            return false;
+        return !request.dockOwnerId || request.dockOwnerId === dockOwnerId;
+    }
+
     function dockRetractActiveForSide(screenName, side) {
         if (!screenName || !side)
             return false;
-        return Object.values(dockRetractRequests).some(request => request.screenName === screenName && request.side === side);
+        return Object.values(dockRetractRequests).some(request => request.screenName === screenName && request.side === side && !request.morph);
+    }
+
+    function dockMorphActiveForSide(screenName, side, dockOwnerId) {
+        if (!screenName || !side)
+            return false;
+        return Object.values(dockRetractRequests).some(request => _matchesDockMorphRequest(request, screenName, side, dockOwnerId));
+    }
+
+    function dockMorphProgressForSide(screenName, side, dockOwnerId) {
+        if (!screenName || !side)
+            return 0;
+        for (const requesterId in dockRetractRequests) {
+            if (_matchesDockMorphRequest(dockRetractRequests[requesterId], screenName, side, dockOwnerId))
+                return dockMorphProgressMap[requesterId]?.progress ?? 0;
+        }
+        return 0;
     }
 
     function _pruneKeyed(dict, keep) {
@@ -288,6 +358,10 @@ Singleton {
         const retract = _pruneKeyed(dockRetractRequests, (_, request) => live.has(request.screenName));
         if (retract)
             dockRetractRequests = retract;
+        for (const requesterId of Object.keys(dockMorphProgressMap)) {
+            if (!dockRetractRequests[requesterId])
+                _dropMorphProgress(requesterId);
+        }
         _dropMotion(Object.keys(surfaceMotion).filter(key => !live.has(key.split("|")[0])));
         _pruneOrphanDocks();
     }

@@ -18,6 +18,7 @@ PanelWindow {
     property bool hoverDismissSuspended: false
     property var targetScreen: null
     property var modelData: null
+    property bool preferOverlayLayer: false
     property bool triggerUsesOverlayLayer: false
     // Drop off the Overlay layer (back to Top) while an overlay modal
     property bool suppressOverlayLayer: false
@@ -30,7 +31,34 @@ PanelWindow {
     readonly property bool slideFromLeft: slideEdge === "left"
     // Opt-in: the frame has a single slideout slot per screen.
     property bool frameSurfaceEnabled: false
-    readonly property bool frameOwnsConnectedChrome: frameSurfaceEnabled && mappedVisible && CompositorService.canShareConnectedFrameChromeForScreen(modelData)
+    readonly property Toplevel _activeOtherFullscreenToplevel: (!CompositorService.isHyprland && !CompositorService.isNiri) ? CompositorService.activeFullscreenToplevelOnScreen(modelData) : null
+    readonly property Toplevel _activeToplevelOnScreen: {
+        const active = ToplevelManager.activeToplevel;
+        const screenName = modelData?.name ?? "";
+        if (!active || !screenName || CompositorService.isHyprland || CompositorService.isNiri)
+            return null;
+        return active.screens?.some(s => s.name === screenName) ? active : null;
+    }
+    property Toplevel _latchedFullscreenToplevel: null
+    on_ActiveOtherFullscreenToplevelChanged: {
+        if (mappedVisible && _activeOtherFullscreenToplevel)
+            _latchedFullscreenToplevel = _activeOtherFullscreenToplevel;
+    }
+    on_ActiveToplevelOnScreenChanged: {
+        if (_activeToplevelOnScreen && _activeToplevelOnScreen !== _latchedFullscreenToplevel)
+            _latchedFullscreenToplevel = null;
+    }
+    readonly property bool _fullscreenCoversTop: {
+        if (CompositorService.isHyprland)
+            return CompositorService.fullscreenCoversTopLayer(modelData);
+        if (CompositorService.isNiri)
+            return CompositorService.visibleNiriFullscreenToplevelOnScreen(modelData);
+        const screenName = modelData?.name ?? "";
+        const latchedValid = Boolean(_latchedFullscreenToplevel?.fullscreen) && Boolean(_latchedFullscreenToplevel?.screens?.some(s => s.name === screenName));
+        return latchedValid || Boolean(_activeOtherFullscreenToplevel);
+    }
+    readonly property bool inFrameMode: frameSurfaceEnabled && CompositorService.usesConnectedFrameChromeForScreen(modelData)
+    readonly property bool frameOwnsConnectedChrome: inFrameMode && mappedVisible && !_fullscreenCoversTop
     readonly property int frameInsetTop: _frameInset("top")
     readonly property int frameInsetBottom: _frameInset("bottom")
     readonly property int frameInsetEdge: _frameInset(slideEdge)
@@ -45,6 +73,9 @@ PanelWindow {
     property alias loadedItem: contentLoader.item
     property real customTransparency: -1
     property bool mappedVisible: false
+    onMappedVisibleChanged: {
+        _latchedFullscreenToplevel = mappedVisible ? _activeOtherFullscreenToplevel : null;
+    }
     signal aboutToHide
     signal revealed
 
@@ -84,7 +115,7 @@ PanelWindow {
     }
 
     function _frameInset(edge) {
-        if (!frameOwnsConnectedChrome)
+        if (!inFrameMode || !mappedVisible)
             return 0;
         return Math.max(0, Math.round(Theme.px(SettingsData.frameEdgeReservation(modelData, edge) + SettingsData.dockReservationForEdge(modelData, edge), dpr)));
     }
@@ -177,9 +208,9 @@ PanelWindow {
 
     readonly property string _slideoutScreenName: modelData?.name ?? ""
 
-    WlrLayershell.layer: (!suppressOverlayLayer && (triggerUsesOverlayLayer || CompositorService.framePeerSurfacesUseOverlayForScreen(modelData))) ? WlrLayershell.Overlay : WlrLayershell.Top
+    WlrLayershell.layer: (!suppressOverlayLayer && (preferOverlayLayer || triggerUsesOverlayLayer || (CompositorService.framePeerSurfacesUseOverlayForScreen(modelData) && !_fullscreenCoversTop))) ? WlrLayershell.Overlay : WlrLayershell.Top
     // Frame-owned: sit exactly in the frame cutout so the claimed body matches the frame's own geometry.
-    WlrLayershell.exclusiveZone: frameOwnsConnectedChrome ? -1 : 0
+    WlrLayershell.exclusiveZone: (frameOwnsConnectedChrome || (inFrameMode && _fullscreenCoversTop)) ? -1 : 0
 
     margins {
         top: root.frameInsetTop
@@ -194,11 +225,25 @@ PanelWindow {
     readonly property real alignedWidth: Theme.px(expandable && expandedWidth ? expandedWidthValue : slideoutWidth, dpr)
     onAlignedWidthChanged: widthSpring.retarget(alignedWidth)
     readonly property real alignedHeight: Theme.px(modelData ? modelData.height : 800, dpr)
-    readonly property real alignedEdgeGap: frameOwnsConnectedChrome ? 0 : Theme.px(edgeGap, dpr)
+    readonly property real alignedEdgeGap: inFrameMode ? 0 : Theme.px(edgeGap, dpr)
+    readonly property real frameDockInset: inFrameMode ? Math.max(0, Math.round(Theme.px(SettingsData.dockReservationForEdge(modelData, slideEdge), dpr))) : 0
+    readonly property real slideHideDistance: slideContainer.width + alignedEdgeGap + frameDockInset
     readonly property real slideoutSlideSnapX: Theme.snap(slideContainer.slideOffset, dpr)
+    readonly property real targetClearance: frameInsetEdge + alignedEdgeGap + alignedWidth
+    readonly property real currentClearance: {
+        if (!mappedVisible)
+            return 0;
+        const shown = Math.max(0, slideContainer.width - (slideFromLeft ? -slideoutSlideSnapX : slideoutSlideSnapX));
+        return shown > 0 ? frameInsetEdge + alignedEdgeGap + shown : 0;
+    }
+
+    onSlideHideDistanceChanged: {
+        if (!isVisible && !slideSpring.running)
+            slideSpring.snapTo(slideFromLeft ? -slideHideDistance : slideHideDistance);
+    }
 
     onIsVisibleChanged: {
-        slideSpring.retarget(isVisible ? 0 : (slideFromLeft ? -slideContainer.width : slideContainer.width));
+        slideSpring.retarget(isVisible ? 0 : (slideFromLeft ? -slideHideDistance : slideHideDistance));
         if (isVisible || slideSpring.running)
             return;
         mappedVisible = false;
@@ -231,9 +276,9 @@ PanelWindow {
             velocityEpsilon: 0.05
             stiffness: slideContainer.slideSpringParams.stiffness
             damping: slideContainer.slideSpringParams.damping
-            value: root.slideFromLeft ? -root.alignedWidth : root.alignedWidth
+            value: root.slideFromLeft ? -root.slideHideDistance : root.slideHideDistance
 
-            Component.onCompleted: snapTo(root.slideFromLeft ? -root.alignedWidth : root.alignedWidth)
+            Component.onCompleted: snapTo(root.slideFromLeft ? -root.slideHideDistance : root.slideHideDistance)
 
             onRunningChanged: {
                 if (running)
@@ -264,8 +309,10 @@ PanelWindow {
             id: contentRect
             clip: true
 
+            readonly property bool standaloneFallback: !root.frameOwnsConnectedChrome && root._fullscreenCoversTop
+
             readonly property color slideoutSurfaceColor: {
-                if (Theme.isConnectedEffect)
+                if (Theme.isConnectedEffect && !standaloneFallback)
                     return Theme.connectedSurfaceColor;
                 if (root.customTransparency >= 0)
                     return Theme.withAlpha(Theme.hostSurface, root.customTransparency);
@@ -279,7 +326,7 @@ PanelWindow {
 
             ElevationShadow {
                 anchors.fill: parent
-                visible: !Theme.isConnectedEffect
+                visible: !Theme.isConnectedEffect || contentRect.standaloneFallback
                 level: Theme.elevationLevel2
                 targetRadius: Theme.windowRadius
                 targetColor: contentRect.slideoutSurfaceColor
@@ -288,10 +335,10 @@ PanelWindow {
 
             Rectangle {
                 anchors.fill: parent
-                color: Theme.isConnectedEffect && !root.frameOwnsConnectedChrome ? contentRect.slideoutSurfaceColor : "transparent"
-                radius: Theme.isConnectedEffect ? Theme.connectedSurfaceRadius : Theme.windowRadius
-                border.color: Theme.isConnectedEffect ? Theme.withAlpha(BlurService.borderColor, 0) : BlurService.borderColor
-                border.width: Theme.isConnectedEffect ? 0 : BlurService.borderWidth
+                color: Theme.isConnectedEffect && !root.frameOwnsConnectedChrome && !contentRect.standaloneFallback ? contentRect.slideoutSurfaceColor : "transparent"
+                radius: (Theme.isConnectedEffect && !contentRect.standaloneFallback) ? Theme.connectedSurfaceRadius : Theme.windowRadius
+                border.color: (Theme.isConnectedEffect && !contentRect.standaloneFallback) ? Theme.withAlpha(BlurService.borderColor, 0) : BlurService.borderColor
+                border.width: (Theme.isConnectedEffect && !contentRect.standaloneFallback) ? 0 : BlurService.borderWidth
             }
 
             Item {
@@ -393,6 +440,6 @@ PanelWindow {
         blurY: root.slideoutBlurActive ? slideContainer.y : 0
         blurWidth: root.slideoutBlurActive ? slideContainer.width : 0
         blurHeight: root.slideoutBlurActive ? slideContainer.height : 0
-        blurRadius: Theme.isConnectedEffect ? Theme.connectedSurfaceRadius : Theme.windowRadius
+        blurRadius: (Theme.isConnectedEffect && !contentRect.standaloneFallback) ? Theme.connectedSurfaceRadius : Theme.windowRadius
     }
 }

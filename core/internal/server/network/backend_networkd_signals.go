@@ -41,9 +41,10 @@ func (b *SystemdNetworkdBackend) signalLoop() {
 		select {
 		case <-b.stopChan:
 			return
-		case sig := <-b.signals:
-			if sig == nil {
-				continue
+		case sig, ok := <-b.signals:
+			if !ok {
+				log.Warn("networkd: system bus connection lost, network state will not update until restart")
+				return
 			}
 
 			if sig.Name == "org.freedesktop.DBus.Properties.PropertiesChanged" {

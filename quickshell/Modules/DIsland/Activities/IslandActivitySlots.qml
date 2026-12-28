@@ -15,12 +15,12 @@ Item {
     readonly property bool vertical: controller.isVertical
     readonly property bool occupied: slotModel.count > 0
     readonly property bool activityColors: SettingsData.islandSetting(controller.barConfig, "islandActivityColors") && !SettingsData.islandSetting(controller.barConfig, "islandHighContrast")
-    readonly property real endPadding: slotModel.count ? Theme.spacingM : 0
+    readonly property real endPadding: (vertical ? layout.implicitHeight : layout.implicitWidth) > 0 ? Theme.spacingM : 0
     implicitWidth: vertical ? controller.compactFaceThickness : layout.implicitWidth + endPadding
     implicitHeight: vertical ? layout.implicitHeight + endPadding : controller.compactFaceThickness
 
     function updateLength() {
-        controller.setStableSlotLength(position, slotModel.count ? (vertical ? implicitHeight : implicitWidth) : 0);
+        controller.setStableSlotLength(position, vertical ? implicitHeight : implicitWidth);
     }
     function indexOf(key) {
         for (let i = 0; i < slotModel.count; i++) {
@@ -86,8 +86,9 @@ Item {
                 required property string entryKey
                 required property string payload
                 shown: root.entries.some(entry => JSON.stringify([entry.source, entry.id]) === entryKey)
-                onOpacityChanged: {
-                    if (!shown && opacity <= 0.001) {
+                // A slot hidden before its fade-in starts never changes opacity, so watch retained.
+                onRetainedChanged: {
+                    if (!retained) {
                         const key = entryKey;
                         Qt.callLater(() => root.removeRetiredSlot(key));
                     }
@@ -121,7 +122,7 @@ Item {
                     anchors.fill: parent
                     padding: 0
                     radius: Theme.cornerRadius
-                    color: hovered || pressed ? Theme.surfaceTextHover : "transparent"
+                    color: hovered || pressed ? Theme.withAlpha(face.foreground, Theme.surfaceTextHover.a) : "transparent"
                     Accessible.name: face.activity?.title ?? ""
                     Accessible.description: face.activity?.subtitle ?? ""
                     onPressed: root.controller.hoverOpenTimer.stop()

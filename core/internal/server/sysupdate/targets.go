@@ -15,6 +15,16 @@ func shellSafeNames(names []string) []string {
 	return out
 }
 
+func CountUpdates(pkgs []Package) int {
+	n := 0
+	for _, p := range pkgs {
+		if !p.Uninstall {
+			n++
+		}
+	}
+	return n
+}
+
 func BackendHasTargets(b Backend, targets []Package, includeAUR, includeFlatpak bool) bool {
 	if b == nil || len(targets) == 0 {
 		return false
@@ -22,6 +32,9 @@ func BackendHasTargets(b Backend, targets []Package, includeAUR, includeFlatpak 
 	id := b.ID()
 	repo := b.Repo()
 	for _, p := range targets {
+		if p.Uninstall {
+			continue
+		}
 		switch p.Repo {
 		case RepoFlatpak:
 			if !includeFlatpak {

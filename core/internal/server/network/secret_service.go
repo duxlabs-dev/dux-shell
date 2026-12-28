@@ -82,11 +82,17 @@ func (s *secretServiceSession) unlock(items []dbus.ObjectPath) error {
 	ch := make(chan *dbus.Signal, 10)
 	s.conn.Signal(ch)
 
+	busLost := false
 	go func() {
 		defer s.conn.RemoveSignal(ch)
 		for {
 			select {
-			case v := <-ch:
+			case v, ok := <-ch:
+				if !ok {
+					busLost = true
+					cancel()
+					return
+				}
 				if v.Path == prompt && v.Name == secretPromptIface+".Completed" {
 					if len(v.Body) < 2 {
 						log.Debugf("[SecretAgent] Unlock prompt Completed signal has %d body element(s), expected >= 2", len(v.Body))
@@ -114,6 +120,9 @@ func (s *secretServiceSession) unlock(items []dbus.ObjectPath) error {
 	if ctx.Err() == context.DeadlineExceeded {
 		promptObj.Call(secretPromptIface+".Dismiss", 0)
 		return fmt.Errorf("timed out waiting for unlock prompt")
+	}
+	if busLost {
+		return fmt.Errorf("session bus connection lost during unlock prompt")
 	}
 	return nil
 }

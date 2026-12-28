@@ -18,6 +18,8 @@ Item {
     readonly property var log: Log.scoped("DLauncherV2ModalHost")
 
     property bool _fluidMotionActive: false
+    property var _dockMorphSnapshot: null
+    readonly property bool _dockMorphActive: _dockMorphSnapshot !== null && frameOwnsConnectedChrome && _dockBlocksEmergence
     readonly property bool connectedFluidMotion: _fluidMotionActive && frameOwnsConnectedChrome
     readonly property rect fluidTarget: Qt.rect(0, 0, alignedWidth, contentSurfaceHeight)
     readonly property string fluidSide: frameOwnsConnectedChrome ? resolvedConnectedBarSide : ""
@@ -26,9 +28,73 @@ Item {
 
     readonly property Item contentContainer: surfaceChrome.item?.contentContainer ?? null
     readonly property rect fluidTravelTarget: Qt.rect(0, 0, alignedWidth, contentSurfaceHeight)
-    readonly property rect fluidTravelCollapsedRect: Qt.rect(contentContainer?.collapsedMotionX ?? 0, contentContainer?.collapsedMotionY ?? 0, alignedWidth, contentSurfaceHeight)
-    readonly property real connectedFluidX: connectedFluidMotion ? fluidMotion.value.x : 0
-    readonly property real connectedFluidY: connectedFluidMotion ? fluidMotion.value.y : 0
+    readonly property rect _dockMorphLocalRect: _dockMorphSnapshot ? Qt.rect(_dockMorphSnapshot.x - _connectedChromeX, _dockMorphSnapshot.y - _connectedChromeY, _dockMorphSnapshot.width, _dockMorphSnapshot.height) : fluidTarget
+    readonly property rect fluidTravelCollapsedRect: _dockMorphActive ? _dockMorphLocalRect : Qt.rect(contentContainer?.collapsedMotionX ?? 0, contentContainer?.collapsedMotionY ?? 0, alignedWidth, contentSurfaceHeight)
+    readonly property real connectedFluidX: connectedFluidMotion && !_dockMorphActive ? fluidMotion.value.x : 0
+    readonly property real connectedFluidY: connectedFluidMotion && !_dockMorphActive ? fluidMotion.value.y : 0
+
+    readonly property real _dockMorphProgress: {
+        if (!_dockMorphActive)
+            return 1;
+        const dw = fluidTarget.width - _dockMorphLocalRect.width;
+        const dh = fluidTarget.height - _dockMorphLocalRect.height;
+        const span = Math.abs(dw) >= Math.abs(dh) ? dw : dh;
+        if (Math.abs(span) < 1)
+            return 1;
+        const cur = Math.abs(dw) >= Math.abs(dh) ? (fluidMotion.value.width - _dockMorphLocalRect.width) : (fluidMotion.value.height - _dockMorphLocalRect.height);
+        return Math.max(0, Math.min(1, cur / span));
+    }
+
+    readonly property real _dockMorphRadius: {
+        if (!_dockMorphActive)
+            return -1;
+        const fromR = _dockMorphSnapshot.radius >= 0 ? _dockMorphSnapshot.radius : Theme.connectedSurfaceRadius;
+        return fromR + (Theme.connectedSurfaceRadius - fromR) * _dockMorphProgress;
+    }
+
+    function _captureSameEdgeDock() {
+        if (!frameOwnsConnectedChrome || !resolvedConnectedBarSide || !_dockOccupiesSide(resolvedConnectedBarSide)) {
+            _dockMorphSnapshot = null;
+            return;
+        }
+        const screenName = _currentScreenName();
+        if (!screenName) {
+            _dockMorphSnapshot = null;
+            return;
+        }
+        const list = ConnectedModeState.surfaceDescriptorsOfKind(screenName, "dock");
+        const dock = list.find(d => d && d.visible && d.phase === "open" && d.barSide === resolvedConnectedBarSide && d.bodyRect && d.bodyRect.width > 0 && d.bodyRect.height > 0);
+        if (!dock) {
+            _dockMorphSnapshot = null;
+            return;
+        }
+        const rect = dock.bodyRect;
+        const off = dock.animationOffset;
+        _dockMorphSnapshot = {
+            "ownerId": dock.ownerId || "",
+            "x": rect.x + (off?.x ?? 0),
+            "y": rect.y + (off?.y ?? 0),
+            "width": rect.width,
+            "height": rect.height,
+            "radius": dock.surfaceRadius
+        };
+    }
+
+    function _activeModalBodyGeometry() {
+        const activeBody = root._dockMorphActive ? fluidMotion.value : fluidBody;
+        return {
+            "x": _connectedChromeX + activeBody.x,
+            "y": _connectedChromeY + activeBody.y,
+            "width": Math.max(0, activeBody.width),
+            "height": Math.max(0, activeBody.height),
+            "surfaceRadius": root._dockMorphActive ? root._dockMorphRadius : -1
+        };
+    }
+
+    on_DockBlocksEmergenceChanged: {
+        if (!_dockBlocksEmergence && !isClosing)
+            _dockMorphSnapshot = null;
+    }
 
     RectSpringMotion {
         id: fluidMotion
@@ -38,6 +104,10 @@ Item {
         velocityEpsilon: positionEpsilon * damping / Math.max(0.001, 2 * mass)
         stiffness: Theme.springPreset("defaultSpatial").stiffness
         damping: Theme.springPreset("defaultSpatial").damping
+        onValueChanged: {
+            if (root._dockMorphActive)
+                root._syncModalBody();
+        }
         onRunningChanged: root._finishFluidClose()
     }
 
@@ -109,7 +179,7 @@ Item {
     readonly property int modalWidth: Math.min(spotlight ? (_dmenuSizeOverride ? LauncherMetrics.sizeWidth(_dmenuSizeOverride) : LauncherMetrics.spotlightWidth) : baseWidth, screenWidth - LauncherMetrics.screenMargin)
     readonly property int modalHeight: spotlight ? _contentImplicitH : Math.min(baseHeight, screenHeight - LauncherMetrics.screenMargin)
 
-    readonly property string preferredConnectedBarSide: SettingsData.frameLauncherEmergeSide
+    readonly property string preferredConnectedBarSide: SettingsData.launcherEmergeSide(effectiveScreen)
 
     readonly property bool frameConnectedMode: connected && FrameTransitionState.effectiveFrameEnabled && Theme.isConnectedEffect && !!effectiveScreen && SettingsData.isScreenInPreferences(effectiveScreen, SettingsData.frameScreenPreferences)
     readonly property bool frameConnected: CompositorService.usesConnectedFrameChromeForScreen(effectiveScreen)
@@ -275,6 +345,8 @@ Item {
             active: root.spotlightOpen
             presented: root.spotlightOpen || contentWindow.visible
             dockBlocked: root._dockBlocksEmergence
+            dockMorphOwnerId: root._dockMorphSnapshot?.ownerId ?? ""
+            dockMorph: root._dockMorphActive
             dockSide: root.resolvedConnectedBarSide
             onRecoveryRequested: root._queueFullSync()
         }
@@ -286,15 +358,16 @@ Item {
             return false;
         const presented = spotlightOpen || contentWindow.visible;
         const phase = !presented ? "hidden" : (isClosing ? "closing" : (!contentWindow.visible ? "opening" : "open"));
+        const geom = root._activeModalBodyGeometry();
         const bodyRect = {
-            "x": _connectedChromeX + fluidBody.x,
-            "y": _connectedChromeY + fluidBody.y,
-            "width": fluidBody.width,
-            "height": fluidBody.height
+            "x": geom.x,
+            "y": geom.y,
+            "width": geom.width,
+            "height": geom.height
         };
         const animationOffset = {
-            "x": contentContainer ? contentContainer.animX : 0,
-            "y": contentContainer ? contentContainer.animY : 0
+            "x": root._dockMorphActive ? 0 : (contentContainer ? contentContainer.animX : 0),
+            "y": root._dockMorphActive ? 0 : (contentContainer ? contentContainer.animY : 0)
         };
         const state = {
             "kind": "launcher",
@@ -307,6 +380,7 @@ Item {
             "bodyRect": bodyRect,
             "animationOffset": animationOffset,
             "scale": 1,
+            "surfaceRadius": geom.surfaceRadius,
             "opacity": Theme.connectedSurfaceColor.a,
             "bodyX": bodyRect.x,
             "bodyY": bodyRect.y,
@@ -350,7 +424,10 @@ Item {
     function _syncModalBody() {
         if (!frameOwnsConnectedChrome)
             return;
-        modalChrome.item?.updateBody(_connectedChromeX + fluidBody.x, _connectedChromeY + fluidBody.y, fluidBody.width, fluidBody.height);
+        const geom = root._activeModalBodyGeometry();
+        modalChrome.item?.updateBody(geom.x, geom.y, geom.width, geom.height, geom.surfaceRadius);
+        if (root._dockMorphActive)
+            modalChrome.item?.updateDockMorphProgress(root._dockMorphProgress);
     }
 
     function _releaseModalChrome() {
@@ -501,6 +578,12 @@ Item {
             contentWindow.screen = focusedScreen;
         }
 
+        if (!preserveFluid) {
+            _captureSameEdgeDock();
+            if (_dockMorphSnapshot !== null)
+                _fluidMotionActive = true;
+        }
+
         if (!preserveFluid)
             _motionActive = false;
 
@@ -630,6 +713,7 @@ Item {
         contentVisible = false;
         contentWindow.visible = false;
         _fluidMotionActive = false;
+        _dockMorphSnapshot = null;
         _renderActive = false;
         if (unloadContentOnClose)
             launcherContentLoader.active = false;
@@ -1031,7 +1115,7 @@ Item {
 
                             readonly property real publishedOpacity: opacity
 
-                            opacity: root.connectedFluidMotion ? 1 : (root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : ((Theme.isDirectionalEffect && !Theme.isConnectedEffect) ? 1 : (root.launcherMotionVisible ? 1 : 0)))
+                            opacity: root._dockMorphActive ? FluidGeometry.expandedOpacity(root._dockMorphProgress) : (root.connectedFluidMotion ? 1 : (root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : ((Theme.isDirectionalEffect && !Theme.isConnectedEffect) ? 1 : (root.launcherMotionVisible ? 1 : 0))))
                             visible: root._renderActive
                             scale: contentContainer.scaleValue
                             x: Theme.snap(contentContainer.animX + (parent.width - width) * (1 - contentContainer.scaleValue) * 0.5, root.dpr)

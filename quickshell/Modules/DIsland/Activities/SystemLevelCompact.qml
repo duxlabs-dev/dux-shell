@@ -9,8 +9,26 @@ Item {
     id: root
 
     required property var systemModel
+    property var controller: null
     property bool isVertical: false
     property real iconSize: 36
+    property color foreground: Theme.surfaceText
+    // Without its container, onSecondaryContainer only reads on the theme's own surfaces.
+    readonly property color iconColor: Qt.colorEqual(root.foreground, Theme.surfaceText) ? Theme.onSecondaryContainer : root.foreground
+
+    // Around a camera notch the mute icon takes one ear and the slider the other.
+    readonly property real notchGap: root.controller?.notchGap ?? 0
+    readonly property bool ears: !root.isVertical && root.notchGap > 0
+    readonly property real earLength: Math.max(0, (root.width - root.notchGap) / 2)
+    readonly property string kind: root.systemModel.kind
+
+    function pushSplit() {
+        root.controller?.setFaceSplit(root.kind, root.ears ? 0 : NaN);
+    }
+
+    onEarsChanged: root.pushSplit()
+    onKindChanged: root.pushSplit()
+    Component.onCompleted: root.pushSplit()
 
     readonly property int maximum: Math.max(root.systemModel.minimum + 1, Math.round(root.systemModel.maximum))
     readonly property real fillRatio: Math.max(0, Math.min(1, (root.systemModel.value - root.systemModel.minimum) / Math.max(1, root.maximum - root.systemModel.minimum)))
@@ -32,9 +50,32 @@ Item {
         root.systemModel.setRatio(level / Math.max(1, root.maximum));
     }
 
+    OsdIcon {
+        readonly property real inset: Theme.spacingS - Theme.spacingXXS
+
+        x: I18n.isRtl ? root.width - width - inset : inset
+        anchors.verticalCenter: parent.verticalCenter
+        visible: root.ears
+        width: Theme.iconSize
+        height: width
+        iconName: root.systemModel.iconName
+        tonal: false
+        iconColor: root.iconColor
+        interactive: root.systemModel.mutable
+        available: root.systemModel.available
+        label: root.systemModel.muted ? I18n.tr("Unmute") : I18n.tr("Mute")
+        onClicked: root.systemModel.toggleMute()
+    }
+
     OsdLevelRow {
-        anchors.fill: parent
+        // The level glyph carries side bearing; give its side less room so the ends look even. The row mirrors this in RTL.
+        x: !root.ears ? -Theme.spacingXXS : I18n.isRtl ? 0 : root.earLength + root.notchGap
+        width: root.ears ? root.earLength : parent.width + Theme.spacingXXS
+        height: parent.height
         visible: !root.isVertical
+        showIcon: !root.ears
+        iconColor: root.iconColor
+        textColor: root.foreground
         iconName: root.systemModel.iconName
         tonalIcon: false
         iconInteractive: root.systemModel.mutable
@@ -65,7 +106,7 @@ Item {
             anchors.top: parent.top
             name: root.systemModel.iconName
             size: Math.min(Theme.iconSize, root.iconSize)
-            color: root.systemModel.mutable ? Theme.surfaceText : Theme.primary
+            color: root.systemModel.mutable ? root.foreground : Theme.primary
 
             MouseArea {
                 anchors.fill: parent
@@ -81,7 +122,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             text: root.systemModel.displayValue.length > 0 ? root.systemModel.displayValue : (Math.round(root.systemModel.value) + root.systemModel.unit)
-            color: Theme.surfaceText
+            color: root.foreground
             font.pixelSize: Theme.fontSizeSmall
             font.weight: Theme.fontWeightMedium
         }
@@ -117,7 +158,7 @@ Item {
                     radius: Theme.cornerRadius
                     topLeftRadius: 0
                     topRightRadius: 0
-                    color: root.systemModel.available ? Theme.primary : Theme.withAlpha(Theme.surfaceText, 0.12)
+                    color: root.systemModel.available ? Theme.primary : Theme.withAlpha(root.foreground, 0.12)
                 }
             }
 
@@ -127,7 +168,7 @@ Item {
                 width: root.handleBreadth
                 height: root.handleThickness
                 radius: Theme.cornerRadius
-                color: root.systemModel.available ? Theme.primary : Theme.withAlpha(Theme.surfaceText, 0.12)
+                color: root.systemModel.available ? Theme.primary : Theme.withAlpha(root.foreground, 0.12)
             }
 
             MouseArea {

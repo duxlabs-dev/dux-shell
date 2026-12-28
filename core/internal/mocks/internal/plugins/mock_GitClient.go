@@ -35,23 +35,80 @@ func (_m *MockGitClient) EXPECT() *MockGitClient_Expecter {
 	return &MockGitClient_Expecter{mock: &_m.Mock}
 }
 
-// HasUpdates provides a mock function for the type MockGitClient
-func (_mock *MockGitClient) HasUpdates(path string) (bool, error) {
+// CheckoutRevision provides a mock function for the type MockGitClient
+func (_mock *MockGitClient) CheckoutRevision(path string, revision string) error {
+	ret := _mock.Called(path, revision)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CheckoutRevision")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(string, string) error); ok {
+		r0 = returnFunc(path, revision)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockGitClient_CheckoutRevision_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CheckoutRevision'
+type MockGitClient_CheckoutRevision_Call struct {
+	*mock.Call
+}
+
+// CheckoutRevision is a helper method to define mock.On call
+//   - path string
+//   - revision string
+func (_e *MockGitClient_Expecter) CheckoutRevision(path any, revision any) *MockGitClient_CheckoutRevision_Call {
+	return &MockGitClient_CheckoutRevision_Call{Call: _e.mock.On("CheckoutRevision", path, revision)}
+}
+
+func (_c *MockGitClient_CheckoutRevision_Call) Run(run func(path string, revision string)) *MockGitClient_CheckoutRevision_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockGitClient_CheckoutRevision_Call) Return(err error) *MockGitClient_CheckoutRevision_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockGitClient_CheckoutRevision_Call) RunAndReturn(run func(path string, revision string) error) *MockGitClient_CheckoutRevision_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CurrentRevision provides a mock function for the type MockGitClient
+func (_mock *MockGitClient) CurrentRevision(path string) (string, error) {
 	ret := _mock.Called(path)
 
 	if len(ret) == 0 {
-		panic("no return value specified for HasUpdates")
+		panic("no return value specified for CurrentRevision")
 	}
 
-	var r0 bool
+	var r0 string
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string) (bool, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(string) (string, error)); ok {
 		return returnFunc(path)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string) bool); ok {
+	if returnFunc, ok := ret.Get(0).(func(string) string); ok {
 		r0 = returnFunc(path)
 	} else {
-		r0 = ret.Get(0).(bool)
+		r0 = ret.Get(0).(string)
 	}
 	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
 		r1 = returnFunc(path)
@@ -59,6 +116,78 @@ func (_mock *MockGitClient) HasUpdates(path string) (bool, error) {
 		r1 = ret.Error(1)
 	}
 	return r0, r1
+}
+
+// MockGitClient_CurrentRevision_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CurrentRevision'
+type MockGitClient_CurrentRevision_Call struct {
+	*mock.Call
+}
+
+// CurrentRevision is a helper method to define mock.On call
+//   - path string
+func (_e *MockGitClient_Expecter) CurrentRevision(path any) *MockGitClient_CurrentRevision_Call {
+	return &MockGitClient_CurrentRevision_Call{Call: _e.mock.On("CurrentRevision", path)}
+}
+
+func (_c *MockGitClient_CurrentRevision_Call) Run(run func(path string)) *MockGitClient_CurrentRevision_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockGitClient_CurrentRevision_Call) Return(s string, err error) *MockGitClient_CurrentRevision_Call {
+	_c.Call.Return(s, err)
+	return _c
+}
+
+func (_c *MockGitClient_CurrentRevision_Call) RunAndReturn(run func(path string) (string, error)) *MockGitClient_CurrentRevision_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// HasUpdates provides a mock function for the type MockGitClient
+func (_mock *MockGitClient) HasUpdates(path string) (bool, string, string, error) {
+	ret := _mock.Called(path)
+
+	if len(ret) == 0 {
+		panic("no return value specified for HasUpdates")
+	}
+
+	var r0 bool
+	var r1 string
+	var r2 string
+	var r3 error
+	if returnFunc, ok := ret.Get(0).(func(string) (bool, string, string, error)); ok {
+		return returnFunc(path)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) bool); ok {
+		r0 = returnFunc(path)
+	} else {
+		r0 = ret.Get(0).(bool)
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) string); ok {
+		r1 = returnFunc(path)
+	} else {
+		r1 = ret.Get(1).(string)
+	}
+	if returnFunc, ok := ret.Get(2).(func(string) string); ok {
+		r2 = returnFunc(path)
+	} else {
+		r2 = ret.Get(2).(string)
+	}
+	if returnFunc, ok := ret.Get(3).(func(string) error); ok {
+		r3 = returnFunc(path)
+	} else {
+		r3 = ret.Error(3)
+	}
+	return r0, r1, r2, r3
 }
 
 // MockGitClient_HasUpdates_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'HasUpdates'
@@ -85,12 +214,138 @@ func (_c *MockGitClient_HasUpdates_Call) Run(run func(path string)) *MockGitClie
 	return _c
 }
 
-func (_c *MockGitClient_HasUpdates_Call) Return(b bool, err error) *MockGitClient_HasUpdates_Call {
-	_c.Call.Return(b, err)
+func (_c *MockGitClient_HasUpdates_Call) Return(hasUpdates bool, localHash string, remoteHash string, err error) *MockGitClient_HasUpdates_Call {
+	_c.Call.Return(hasUpdates, localHash, remoteHash, err)
 	return _c
 }
 
-func (_c *MockGitClient_HasUpdates_Call) RunAndReturn(run func(path string) (bool, error)) *MockGitClient_HasUpdates_Call {
+func (_c *MockGitClient_HasUpdates_Call) RunAndReturn(run func(path string) (bool, string, string, error)) *MockGitClient_HasUpdates_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// LocalChanges provides a mock function for the type MockGitClient
+func (_mock *MockGitClient) LocalChanges(path string) (bool, bool, error) {
+	ret := _mock.Called(path)
+
+	if len(ret) == 0 {
+		panic("no return value specified for LocalChanges")
+	}
+
+	var r0 bool
+	var r1 bool
+	var r2 error
+	if returnFunc, ok := ret.Get(0).(func(string) (bool, bool, error)); ok {
+		return returnFunc(path)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) bool); ok {
+		r0 = returnFunc(path)
+	} else {
+		r0 = ret.Get(0).(bool)
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) bool); ok {
+		r1 = returnFunc(path)
+	} else {
+		r1 = ret.Get(1).(bool)
+	}
+	if returnFunc, ok := ret.Get(2).(func(string) error); ok {
+		r2 = returnFunc(path)
+	} else {
+		r2 = ret.Error(2)
+	}
+	return r0, r1, r2
+}
+
+// MockGitClient_LocalChanges_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'LocalChanges'
+type MockGitClient_LocalChanges_Call struct {
+	*mock.Call
+}
+
+// LocalChanges is a helper method to define mock.On call
+//   - path string
+func (_e *MockGitClient_Expecter) LocalChanges(path any) *MockGitClient_LocalChanges_Call {
+	return &MockGitClient_LocalChanges_Call{Call: _e.mock.On("LocalChanges", path)}
+}
+
+func (_c *MockGitClient_LocalChanges_Call) Run(run func(path string)) *MockGitClient_LocalChanges_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockGitClient_LocalChanges_Call) Return(edited bool, untracked bool, err error) *MockGitClient_LocalChanges_Call {
+	_c.Call.Return(edited, untracked, err)
+	return _c
+}
+
+func (_c *MockGitClient_LocalChanges_Call) RunAndReturn(run func(path string) (bool, bool, error)) *MockGitClient_LocalChanges_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// OriginURL provides a mock function for the type MockGitClient
+func (_mock *MockGitClient) OriginURL(path string) (string, error) {
+	ret := _mock.Called(path)
+
+	if len(ret) == 0 {
+		panic("no return value specified for OriginURL")
+	}
+
+	var r0 string
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) (string, error)); ok {
+		return returnFunc(path)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) string); ok {
+		r0 = returnFunc(path)
+	} else {
+		r0 = ret.Get(0).(string)
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(path)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockGitClient_OriginURL_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'OriginURL'
+type MockGitClient_OriginURL_Call struct {
+	*mock.Call
+}
+
+// OriginURL is a helper method to define mock.On call
+//   - path string
+func (_e *MockGitClient_Expecter) OriginURL(path any) *MockGitClient_OriginURL_Call {
+	return &MockGitClient_OriginURL_Call{Call: _e.mock.On("OriginURL", path)}
+}
+
+func (_c *MockGitClient_OriginURL_Call) Run(run func(path string)) *MockGitClient_OriginURL_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockGitClient_OriginURL_Call) Return(s string, err error) *MockGitClient_OriginURL_Call {
+	_c.Call.Return(s, err)
+	return _c
+}
+
+func (_c *MockGitClient_OriginURL_Call) RunAndReturn(run func(path string) (string, error)) *MockGitClient_OriginURL_Call {
 	_c.Call.Return(run)
 	return _c
 }

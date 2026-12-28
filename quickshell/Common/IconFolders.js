@@ -20,6 +20,8 @@ const OUTLINES = {
     clover: '<path d="M29.14 5.10A4.0 4.0 0 0 0 34.86 5.10A17.0 17.0 0 1 1 58.90 29.14A4.0 4.0 0 0 0 58.90 34.86A17.0 17.0 0 1 1 34.86 58.90A4.0 4.0 0 0 0 29.14 58.90A17.0 17.0 0 1 1 5.10 34.86A4.0 4.0 0 0 0 5.10 29.14A17.0 17.0 0 1 1 29.14 5.10Z"/>'
 };
 const SHAPES = Object.keys(OUTLINES);
+// The shape that draws app icons without a tile.
+const NO_SHAPE = "none";
 
 function isOverlay(name) {
     return OVERLAY.test(name || "");
@@ -101,7 +103,7 @@ function iconUrl(found, name) {
 
 // Outline the generated Dux Icons pack draws app tiles in; "" while that pack is not in use.
 function tileShape(picked, enabled, state, shape) {
-    if (indexName(picked, enabled, state) === picked)
+    if (indexName(picked, enabled, state) === picked || shape === NO_SHAPE)
         return "";
     return SHAPES.includes(shape) ? shape : SHAPES[0];
 }
@@ -129,11 +131,14 @@ function backupScript(quotedFile, readCommand, quotedPicked) {
     return `b=${quotedFile}; [ -e "$b" ] && exit 0; cur=$(${readCommand}); cur=${shBase("cur")}; case "$cur" in ''|${quotedPicked}) ;; *) mkdir -p "$(dirname "$b")" && printf '%s\\n' "$cur" > "$b" ;; esac`;
 }
 
-function shapes() {
-    return SHAPES;
+// The shapes the core's Dux Icons build draws, in settings order.
+function shapes(probe) {
+    return offers(probe, "shape-none") ? [NO_SHAPE].concat(SHAPES) : SHAPES;
 }
 
 function shapeUrl(shape, color) {
+    if (shape === NO_SHAPE)
+        return "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="8 6"/></svg>`);
     return "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="${color}">${OUTLINES[shape]}</svg>`);
 }
 
@@ -145,6 +150,22 @@ function outlinePath(shape) {
         return "M0 0H64V64H0Z";
     const found = /\bd="([^"]+)"/.exec(OUTLINES[shape] || "");
     return found ? found[1] : "";
+}
+
+// A centered rounded rect that stays inside each outline, for blur regions that take only a rect and a radius:
+// side and corner radius as fractions of the tile; the hexagon, cookie and clover get their inscribed circle.
+const INNER_RECTS = {
+    circle: [62 / 64, 0.5],
+    squircle: [1, 0.27],
+    rounded: [1, 14 / 64],
+    square: [1, 0],
+    hexagon: [0.887, 0.5],
+    cookie: [0.9, 0.5],
+    clover: [0.79, 0.5]
+};
+
+function innerRect(shape) {
+    return INNER_RECTS[shape] || null;
 }
 
 // Fraction of the tile from its center to each outline's farthest point.
@@ -221,14 +242,24 @@ function colorApps(appStyle) {
     return !APP_STYLES.includes(appStyle) || appStyle === APP_STYLES[0];
 }
 
+// Whether app icons are drawn without a tile, leaving the tile finish and colors unused.
+function untiled(shape) {
+    return shape === NO_SHAPE;
+}
+
+// Whether anything is drawn on a tile: app icons, or folders and file types in the Standard style.
+function tilesDrawn(shape, files) {
+    return !untiled(shape) || files !== "color";
+}
+
 // Whether each app has a tile of its own; only then do the tile color, app color and tile style apply.
-function tiledApps(appStyle) {
-    return colorApps(appStyle) || appStyle === "tinted";
+function tiledApps(appStyle, shape) {
+    return !untiled(shape) && (colorApps(appStyle) || appStyle === "tinted");
 }
 
 // Only seed-made tiles take a tile style; Edge Match in Tinted repaints the logo, so its own plate would not match.
-function tileStyled(appStyle, tileColor) {
-    if (!tiledApps(appStyle))
+function tileStyled(appStyle, tileColor, shape) {
+    if (!tiledApps(appStyle, shape))
         return false;
     return tileColor === "app" || (tileColor === "edge" && appStyle === "tinted");
 }
@@ -239,31 +270,33 @@ function tileStyled(appStyle, tileColor) {
 function style(appStyle, shape, finish, tile) {
     const parts = [];
     const colored = colorApps(appStyle);
-    const tiled = tiledApps(appStyle);
+    const tiled = tiledApps(appStyle, shape);
+    const bare = untiled(shape);
+    const options = tile || {};
+    const finished = tilesDrawn(shape, options.files);
     const chosen = FINISHES[finish] ? finish : DEFAULT_FINISH;
     const look = FINISHES[chosen];
     if (!colored)
         parts.push("app-style=" + appStyle);
-    if (look.gradient)
+    if (look.gradient && finished)
         parts.push("gradient");
-    if (SHAPES.includes(shape))
+    if (SHAPES.includes(shape) || bare)
         parts.push("shape=" + shape);
-    const options = tile || {};
     if (tiled && TILE_COLORS.includes(options.color)) {
         parts.push("tile-color=" + options.color);
         if (COLOR_SOURCES.includes(options.source) && options.source !== COLOR_SOURCES[0])
             parts.push("color-source=" + options.source);
-        if (tileStyled(appStyle, options.color) && TILE_STYLES.includes(options.style) && options.style !== TILE_STYLES[0])
+        if (tileStyled(appStyle, options.color, shape) && TILE_STYLES.includes(options.style) && options.style !== TILE_STYLES[0])
             parts.push("tile-style=" + options.style);
     }
     if (FILE_STYLES.includes(options.files) && options.files !== FILE_STYLES[0])
         parts.push("file-style=" + options.files);
     // The highlight is on in the generator, so only turning it off is sent.
-    if (!look.highlight)
+    if (!look.highlight && finished)
         parts.push("no-highlight");
     // The strength only sets a finish that is drawn, and how frosted glass tiles are; 50 is the pack's default.
     const strength = tone(options.strength, 0, 100);
-    if (strength >= 0 && strength !== DEFAULT_FINISH_STRENGTH && (chosen !== "flat" || appStyle === "glass"))
+    if (finished && strength >= 0 && strength !== DEFAULT_FINISH_STRENGTH && (chosen !== "flat" || (appStyle === "glass" && !bare)))
         parts.push("finish-strength=" + strength);
     return parts.join(",");
 }

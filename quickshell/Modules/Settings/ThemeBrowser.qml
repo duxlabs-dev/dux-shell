@@ -204,12 +204,13 @@ RegistryBrowserWindow {
         });
     }
 
-    function refreshThemes() {
+    function refreshThemes(force) {
         isLoading = true;
         loadError = "";
         DMSService.listThemes(response => {
             if (!root)
                 return;
+            refreshInstalledThemes();
             isLoading = false;
             if (!visible)
                 return;
@@ -219,7 +220,10 @@ RegistryBrowserWindow {
             }
             allThemes = response.result || [];
             updateFilteredThemes();
-        });
+        }, force === true);
+    }
+
+    function refreshInstalledThemes() {
         DMSService.listInstalledThemes(response => {
             if (!root)
                 return;
@@ -256,8 +260,8 @@ RegistryBrowserWindow {
         return PopoutService.pendingThemeInstall || "";
     }
 
-    function refresh() {
-        refreshThemes();
+    function refresh(force) {
+        refreshThemes(force);
     }
 
     function applySearch() {

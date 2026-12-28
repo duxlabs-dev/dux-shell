@@ -10,24 +10,113 @@ function option(config, key, defaults, fallback) {
     return config?.[key] === undefined ? (defaults?.[key] ?? fallback) : config[key];
 }
 
-function screenModelIndex(screen, screens) {
-    if (!screen?.model)
+function usableModel(model) {
+    const value = typeof model === "string" ? model.trim() : "";
+    return value && value.toLowerCase() !== "unknown" ? value : "";
+}
+
+function screenModel(screen, output, cachedModel) {
+    return usableModel(output?.model) || usableModel(screen?.model) || (output ? "" : usableModel(cachedModel));
+}
+
+function modelIndexFor(model, screen, screens, modelOf) {
+    if (!model)
         return -1;
-    const matches = screens.filter(candidate => candidate.model === screen.model).slice().sort((a, b) => a.x - b.x || a.y - b.y);
+    const matches = screens.filter(candidate => modelOf(candidate) === model).slice().sort((a, b) => a.x - b.x || a.y - b.y);
     return matches.length > 1 ? matches.findIndex(candidate => candidate.name === screen.name) : -1;
+}
+
+function screenModelIndex(screen, screens) {
+    return modelIndexFor(usableModel(screen?.model), screen, screens, candidate => usableModel(candidate.model));
+}
+
+function legacyModelOf(screen) {
+    if (typeof screen?.legacyModel === "string")
+        return screen.legacyModel;
+    return usableModel(screen?.model) ? "" : (screen?.model || "");
+}
+
+function legacyScreenModelIndex(screen, screens) {
+    return modelIndexFor(legacyModelOf(screen), screen, screens, legacyModelOf);
+}
+
+function screenInfo(screen, screens) {
+    const model = usableModel(screen?.model);
+    const modelIndex = screenModelIndex(screen, screens);
+    const legacyModel = legacyModelOf(screen);
+    const legacyIndex = legacyScreenModelIndex(screen, screens);
+    return {
+        model,
+        modelIndex,
+        modelDisplayName: model ? model + (modelIndex >= 0 ? "-" + modelIndex : "") : "",
+        legacyModel,
+        legacyIndex,
+        legacyDisplayName: legacyModel ? legacyModel + (legacyIndex >= 0 ? "-" + legacyIndex : "") : ""
+    };
+}
+
+function screenKeys(screen, screens, displayNameMode) {
+    if (!screen)
+        return [];
+    const info = screenInfo(screen, screens);
+    const keys = [];
+    const add = key => {
+        if (typeof key === "string" && key && !keys.includes(key))
+            keys.push(key);
+    };
+    add(displayNameMode === "model" ? (info.modelDisplayName || screen.name) : screen.name);
+    add(info.modelDisplayName);
+    add(screen.name);
+    add(info.legacyDisplayName);
+    add(info.model);
+    add(info.legacyModel);
+    add(screen.model);
+    return keys;
 }
 
 function screenMatches(screen, preferences, screens, displayNameMode) {
     if (!screen)
         return false;
-    const modelIndex = screenModelIndex(screen, screens);
-    const displayName = displayNameMode === "model" && screen.model ? screen.model + (modelIndex >= 0 ? "-" + modelIndex : "") : screen.name;
+    const info = screenInfo(screen, screens);
+    const displayName = displayNameMode === "model" ? (info.modelDisplayName || screen.name) : screen.name;
     return preferences.some(pref => {
-        if (typeof pref === "string")
-            return pref === "all" || pref === screen.name || pref === (displayNameMode === "model" ? displayName : screen.model);
-        if (displayNameMode !== "model")
+        if (typeof pref === "string") {
+            if (pref === "all" || pref === screen.name)
+                return true;
+            if (displayNameMode === "model")
+                return pref === displayName || (!!info.legacyDisplayName && pref === info.legacyDisplayName);
+            return pref === info.model || pref === info.modelDisplayName || (!!info.legacyModel && (pref === info.legacyModel || pref === info.legacyDisplayName));
+        }
+        if (displayNameMode !== "model" && pref.name !== undefined)
             return pref.name === screen.name;
-        return !!pref.model && !!screen.model && pref.model === screen.model && (pref.modelIndex === undefined || pref.modelIndex === modelIndex);
+        const prefModel = usableModel(pref.model);
+        if (prefModel) {
+            if (info.model) {
+                if (prefModel === info.model) {
+                    if (pref.modelIndex === undefined)
+                        return true;
+                    return pref.modelIndex === info.modelIndex;
+                }
+                if (info.legacyModel && prefModel === info.legacyModel) {
+                    if (pref.modelIndex !== undefined)
+                        return pref.modelIndex === info.legacyIndex;
+                    return pref.name === undefined || pref.name === screen.name;
+                }
+                return false;
+            }
+            if (info.legacyModel && prefModel === info.legacyModel) {
+                if (pref.modelIndex !== undefined)
+                    return pref.modelIndex === info.legacyIndex;
+                return pref.name === undefined || pref.name === screen.name;
+            }
+            return pref.name === screen.name;
+        }
+        if (pref.model && pref.model === info.legacyModel) {
+            if (pref.modelIndex !== undefined)
+                return pref.modelIndex === info.legacyIndex;
+            return pref.name === undefined || pref.name === screen.name;
+        }
+        return pref.name === screen.name;
     });
 }
 
@@ -38,28 +127,37 @@ function coversScreen(config, screen, screens, displayNameMode) {
     return preferences.includes("all") || screenMatches(screen, preferences, screens, displayNameMode) || ((config?.showOnLastDisplay ?? false) && screens.length === 1);
 }
 
-function islandMetrics(config, defaults) {
+// `notchHeight` is the camera notch under a docked top island, in logical px.
+function islandMetrics(config, defaults, notchHeight = 0) {
     const value = key => config?.[key] ?? defaults[key];
     const strip = Math.max(24, Math.min(128, value("islandReserveThickness")));
     const compact = Math.max(24, Math.min(72, value("islandCompactThickness")));
-    const gap = value("islandNotch") ? 0 : Math.max(0, Math.min(48, value("islandOuterGap")));
-    const thickness = Math.max(strip, gap + compact);
+    const hardwareNotch = notchHeight > 0 ? value("islandHardwareNotch") : "";
+    const clearance = Math.ceil(notchHeight);
+    const wraps = hardwareNotch === "wrap";
+    const below = hardwareNotch === "below";
+    // Below drops the fused style too, or its flat top would hang in mid-air under the camera.
+    const gap = wraps ? 0 : (value("islandNotch") && !below ? 0 : Math.max(0, Math.min(48, value("islandOuterGap")))) + (below ? clearance : 0);
+    const face = wraps ? Math.max(compact, clearance) : compact;
+    const thickness = Math.max(strip, gap + face);
     // The default reservation follows the pill itself, so windows stop right under it at any pill size;
     // the default strip only pads the painted band. Any other value is reserved as set.
     return {
-        reserve: value("islandReserveThickness") === defaults.islandReserveThickness ? gap + compact : strip,
+        reserve: value("islandReserveThickness") === defaults.islandReserveThickness ? gap + face : strip,
         compact,
         gap,
-        thickness
+        thickness,
+        wraps,
+        below
     };
 }
 
-function islandThickness(config, defaults) {
-    return islandMetrics(config, defaults).thickness;
+function islandThickness(config, defaults, notchHeight) {
+    return islandMetrics(config, defaults, notchHeight).thickness;
 }
 
-function islandReserve(config, defaults) {
-    return islandMetrics(config, defaults).reserve;
+function islandReserve(config, defaults, notchHeight) {
+    return islandMetrics(config, defaults, notchHeight).reserve;
 }
 
 function isIsland(config) {

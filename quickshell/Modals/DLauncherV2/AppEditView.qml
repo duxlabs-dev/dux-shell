@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 
 FocusScope {
@@ -125,11 +126,15 @@ FocusScope {
             }
 
             Image {
+                id: appImage
+
                 width: Theme.buttonHeightS
                 height: Theme.buttonHeightS
                 source: Paths.resolveIconUrl(root.editingApp?.icon || "application-x-executable")
-                sourceSize.width: Theme.buttonHeightS
-                sourceSize.height: Theme.buttonHeightS
+                sourceSize: {
+                    const size = DCommon.Paths.iconLoadSize(appImage.source, appImage.width, Screen.devicePixelRatio);
+                    return Qt.size(size, size);
+                }
                 fillMode: Image.PreserveAspectFit
                 anchors.verticalCenter: parent.verticalCenter
             }

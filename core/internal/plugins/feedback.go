@@ -9,7 +9,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/site"
 )
 
-const feedbackURL = site.API + "/plugins"
+var feedbackURL = site.API + "/plugins"
 
 type Feedback struct {
 	Upvotes     int
@@ -23,17 +23,22 @@ type Feedback struct {
 	UpdatedAt   string
 }
 
-const feedbackMaxAge = 5 * time.Minute
+const (
+	feedbackMaxAge     = 5 * time.Minute
+	feedbackRetryDelay = time.Minute
+)
 
 var feedbackCache struct {
 	sync.Mutex
-	at   time.Time
-	data map[string]Feedback
+	at       time.Time
+	failedAt time.Time
+	data     map[string]Feedback
 }
 
 // FetchFeedback retrieves community upvotes, moderator status and directory metadata
 // (version, icon, permissions, dates) from the directory API, reusing the last
-// answer for feedbackMaxAge unless refresh is set.
+// answer for feedbackMaxAge and waiting feedbackRetryDelay after a failure, unless
+// refresh is set.
 // Best-effort: a failed fetch returns the last answer, or nil when there is none.
 func FetchFeedback(refresh bool) map[string]Feedback {
 	feedbackCache.Lock()
@@ -41,11 +46,16 @@ func FetchFeedback(refresh bool) map[string]Feedback {
 	if !refresh && feedbackCache.data != nil && time.Since(feedbackCache.at) < feedbackMaxAge {
 		return feedbackCache.data
 	}
+	if !refresh && time.Since(feedbackCache.failedAt) < feedbackRetryDelay {
+		return feedbackCache.data
+	}
 	data := fetchFeedback()
 	if data == nil {
+		feedbackCache.failedAt = time.Now()
 		return feedbackCache.data
 	}
 	feedbackCache.at = time.Now()
+	feedbackCache.failedAt = time.Time{}
 	feedbackCache.data = data
 	return data
 }

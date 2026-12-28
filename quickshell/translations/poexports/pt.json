@@ -311,6 +311,9 @@
   "%1 years": {
     "%1 years": "%1 anos"
   },
+  "%1 · %2": {
+    "%1 · %2": ""
+  },
   "%1, line %2": {
     "%1, line %2": "%1, linha %2"
   },
@@ -334,6 +337,9 @@
   },
   "%1m ago": {
     "%1m ago": "%1m atrás"
+  },
+  "%1× guideline": {
+    "%1× guideline": ""
   },
   "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.": {
     "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.": "'Alternativo' permite que a chave desbloqueie sozinha. 'Segundo fator' exige senha ou impressão digital primeiro, depois a chave."
@@ -411,7 +417,7 @@
     "A modern desktop shell for Wayland": "Um shell de desktop moderno para Wayland"
   },
   "A new window layout with tabs, navigation controls, and a status bar.": {
-    "A new window layout with tabs, navigation controls, and a status bar.": ""
+    "A new window layout with tabs, navigation controls, and a status bar.": "Um novo layout de janela com abas, controles de navegação e barra de status."
   },
   "A newer dms binary is installed.": {
     "A newer dms binary is installed.": "Um binário dms mais novo está instalado."
@@ -433,6 +439,9 @@
   },
   "AC power": {
     "AC power": "Energia CA"
+  },
+  "AQI": {
+    "AQI": ""
   },
   "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": {
     "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": "Os auxiliares AUR são interativos — veja a janela do terminal para instruções. Este popout voltará ao estado ocioso quando a atualização terminar."
@@ -707,6 +716,9 @@
   "Afternoon": {
     "Afternoon": "Tarde"
   },
+  "Air Quality": {
+    "Air Quality": ""
+  },
   "Airplane mode": {
     "Airplane mode": "Modo avião"
   },
@@ -885,7 +897,7 @@
     "Annotate region captures": "Anotar capturas de região"
   },
   "Annotation": {
-    "Annotation": ""
+    "Annotation": "Anotação"
   },
   "Anonymous": {
     "Anonymous": "Anônimo"
@@ -1391,6 +1403,9 @@
   "Behavior": {
     "Behavior": "Comportamento"
   },
+  "Below": {
+    "Below": ""
+  },
   "Bento style only": {
     "Bento style only": "Somente estilo Bento"
   },
@@ -1641,7 +1656,7 @@
     "CPU time": "Tempo de CPU"
   },
   "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": {
-    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": ""
+    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": "CPU, memória e mais em um único widget da barra e cartão do painel. Pause processos ou altere a prioridade deles."
   },
   "CPU, memory, network, and disk monitoring": {
     "CPU, memory, network, and disk monitoring": "Monitoramento de CPU, memória, rede e disco"
@@ -1678,6 +1693,9 @@
   },
   "Camera": {
     "Camera": "Câmera"
+  },
+  "Camera notch": {
+    "Camera notch": ""
   },
   "Cancel all jobs for \"%1\"?": {
     "Cancel all jobs for \"%1\"?": "Cancelar todos os trabalhos para \"%1\"?"
@@ -1886,6 +1904,12 @@
   "Check status": {
     "Check status": "Verificar status"
   },
+  "Check that Umbriel accepts the generated config": {
+    "Check that Umbriel accepts the generated config": ""
+  },
+  "Check your compositor config and try again.": {
+    "Check your compositor config and try again.": ""
+  },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "Verifique seu comando personalizado em Configurações → Dock → Lixeira."
   },
@@ -1917,7 +1941,7 @@
     "Choose a power profile": "Escolha um perfil de energia"
   },
   "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": {
-    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": ""
+    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": "Escolha estilos de animação para niri, Hyprland ou mangowm. Use um scratchpad no niri."
   },
   "Choose color": {
     "Choose color": "Escolher cor"
@@ -2241,7 +2265,7 @@
     "Compositor animations": "Animações do compositor"
   },
   "Compositors": {
-    "Compositors": ""
+    "Compositors": "Compositores"
   },
   "Compression": {
     "Compression": "Compressão"
@@ -2474,6 +2498,12 @@
   "Could not read the firewall rules: %1": {
     "Could not read the firewall rules: %1": "Não foi possível ler as regras do firewall: %1"
   },
+  "Could not update %1": {
+    "Could not update %1": ""
+  },
+  "Could not update the generated %1 config": {
+    "Could not update the generated %1 config": ""
+  },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": "Não foi possível carregar a senha do hotspot"
   },
@@ -2664,7 +2694,7 @@
     "DMS and system updates": "Atualizações do DMS e do sistema"
   },
   "DMS can keep this config's colors in sync with your wallpaper.": {
-    "DMS can keep this config's colors in sync with your wallpaper.": ""
+    "DMS can keep this config's colors in sync with your wallpaper.": "O DMS pode manter as cores desta configuração sincronizadas com seu papel de parede."
   },
   "DMS chooser": {
     "DMS chooser": "Seletor do DMS"
@@ -3014,6 +3044,9 @@
   "Disabled (%1)": {
     "Disabled (%1)": "Desativado (%1)"
   },
+  "Disabled by %1": {
+    "Disabled by %1": ""
+  },
   "Disabled by Auto": {
     "Disabled by Auto": "Desativado por Automático"
   },
@@ -3249,7 +3282,7 @@
     "Dragged displays line up with neighboring edges without overlapping": "Telas arrastadas se alinham às bordas vizinhas sem se sobrepor"
   },
   "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": {
-    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": ""
+    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": "Desenhe em capturas de tela ou direto na tela, com ferramentas de seta, texto e pixelização."
   },
   "Draw, highlight and add text on a region before it is saved": {
     "Draw, highlight and add text on a region before it is saved": "Desenhe, destaque e adicione texto em uma região antes dela ser salva"
@@ -3338,6 +3371,9 @@
   "E": {
     "E": "L"
   },
+  "EAQI": {
+    "EAQI": ""
+  },
   "Edge": {
     "Edge": "Borda"
   },
@@ -3360,7 +3396,7 @@
     "Edge to edge": "De borda a borda"
   },
   "Edit %1": {
-    "Edit %1": ""
+    "Edit %1": "Editar %1"
   },
   "Edit App": {
     "Edit App": "Editar Aplicativo"
@@ -3393,7 +3429,7 @@
     "Edit shortcut": "Editar atalho"
   },
   "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": {
-    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": ""
+    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": "Edite texto e Markdown com abas, pré-visualização, verificação ortográfica e recuperação após falhas."
   },
   "Edit widgets": {
     "Edit widgets": "Editar widgets"
@@ -3545,6 +3581,12 @@
   "Ethernet": {
     "Ethernet": "Ethernet"
   },
+  "European (EAQI)": {
+    "European (EAQI)": ""
+  },
+  "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.": {
+    "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.": ""
+  },
   "Evenly space tabs": {
     "Evenly space tabs": "Espaçar abas uniformemente"
   },
@@ -3647,11 +3689,14 @@
   "Extreme": {
     "Extreme": "Extremo"
   },
+  "Extremely poor": {
+    "Extremely poor": ""
+  },
   "Fade": {
     "Fade": "Esmaecimento"
   },
   "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": {
-    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": ""
+    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": "Transição suave ao entrar e sair da tela de bloqueio. Papel de parede desfocado nos monitores inativos."
   },
   "Fade to display off": {
     "Fade to display off": "Esmaecer até desligar a tela"
@@ -3964,6 +4009,9 @@
   },
   "Faint edge on cards, pills and widgets": {
     "Faint edge on cards, pills and widgets": "Borda sutil em cartões, pílulas e widgets"
+  },
+  "Fair": {
+    "Fair": ""
   },
   "Family": {
     "Family": "Família"
@@ -4491,13 +4539,16 @@
     "Glow falloff": "Decaimento do brilho"
   },
   "Go to Line": {
-    "Go to Line": ""
+    "Go to Line": "Ir para a linha"
   },
   "Go to line %1": {
-    "Go to line %1": ""
+    "Go to line %1": "Ir para a linha %1"
   },
   "Golden Hour": {
     "Golden Hour": "Hora Dourada"
+  },
+  "Good": {
+    "Good": ""
   },
   "Goth corners": {
     "Goth corners": "Cantos góticos"
@@ -4569,7 +4620,7 @@
     "Group apps": "Agrupar apps"
   },
   "Group apps in folders. Browse the icons view and see thumbnails for media files.": {
-    "Group apps in folders. Browse the icons view and see thumbnails for media files.": ""
+    "Group apps in folders. Browse the icons view and see thumbnails for media files.": "Agrupe aplicativos em pastas. Navegue pela visualização em ícones e veja miniaturas de arquivos de mídia."
   },
   "Group by app": {
     "Group by app": "Agrupar por app"
@@ -4603,6 +4654,9 @@
   },
   "Hardware": {
     "Hardware": "Hardware"
+  },
+  "Hazardous": {
+    "Hazardous": ""
   },
   "Haze": {
     "Haze": "Névoa"
@@ -4648,9 +4702,6 @@
   },
   "Hibernate failed": {
     "Hibernate failed": "Falha ao hibernar"
-  },
-  "Hidden": {
-    "Hidden": "Oculto"
   },
   "Hidden (%1)": {
     "Hidden (%1)": "Oculto (%1)"
@@ -5070,6 +5121,9 @@
   "Index numbers": {
     "Index numbers": "Números do índice"
   },
+  "Index scale": {
+    "Index scale": ""
+  },
   "Indicator style": {
     "Indicator style": "Estilo do indicador"
   },
@@ -5112,9 +5166,6 @@
   "Injected palettes": {
     "Injected palettes": "Paletas injetadas"
   },
-  "Inline": {
-    "Inline": "Em linha"
-  },
   "Inner authentication": {
     "Inner authentication": "Autenticação interna"
   },
@@ -5146,7 +5197,7 @@
     "Input method settings": "Configurações do método de entrada"
   },
   "Insert %1 (%2)": {
-    "Insert %1 (%2)": ""
+    "Insert %1 (%2)": "Inserir %1 (%2)"
   },
   "Insert your security key...": {
     "Insert your security key...": "Insira sua chave de segurança..."
@@ -5158,13 +5209,13 @@
     "Install": "Instalar"
   },
   "Install DMS on Linux Mint and AerynOS with the Dux installer.": {
-    "Install DMS on Linux Mint and AerynOS with the Dux installer.": ""
+    "Install DMS on Linux Mint and AerynOS with the Dux installer.": "Instale o DMS no Linux Mint e no AerynOS com o instalador do Dux."
   },
   "Install Plugin": {
     "Install Plugin": "Instalar Plugin"
   },
   "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": {
-    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": ""
+    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": "Instale e pré-visualize temas de cursor, veja as fontes enquanto escolhe e aplique temas em aplicativos KDE fora do Plasma."
   },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "Instalar temas de cor do registro de temas DMS"
@@ -5221,13 +5272,13 @@
     "Installed: %1": "Instalado: %1"
   },
   "Installed: %1. Turn it on in %2 under Settings, Plugins.": {
-    "Installed: %1. Turn it on in %2 under Settings, Plugins.": ""
+    "Installed: %1. Turn it on in %2 under Settings, Plugins.": "Instalado: %1. Ative-o no %2 em Configurações, Plugins."
   },
   "Installing: %1": {
     "Installing: %1": "Instalando: %1"
   },
   "Installs into %1. Turn it on there under Settings, Plugins.": {
-    "Installs into %1. Turn it on there under Settings, Plugins.": ""
+    "Installs into %1. Turn it on there under Settings, Plugins.": "Será instalado no %1. Ative-o lá em Configurações, Plugins."
   },
   "Instrumental": {
     "Instrumental": "Instrumental"
@@ -5526,9 +5577,6 @@
   "Layers, fullscreen, exclusive zone": {
     "Layers, fullscreen, exclusive zone": "Camadas, tela cheia, zona exclusiva"
   },
-  "Layout": {
-    "Layout": "Layout"
-  },
   "Layout overrides": {
     "Layout overrides": "Substituições de layout"
   },
@@ -5788,7 +5836,7 @@
     "Long press": "Pressionar e segurar"
   },
   "Longer": {
-    "Longer": "Mais longa"
+    "Longer": "Mais longo"
   },
   "Longer titles scroll inside this width": {
     "Longer titles scroll inside this width": "Títulos mais longos rolam dentro desta largura"
@@ -5872,7 +5920,7 @@
     "Manage all connections": "Gerenciar todas as conexões"
   },
   "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": {
-    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": ""
+    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": "Gerencie todas as suas conexões do NetworkManager pelas Configurações, incluindo redes corporativas e VPNs."
   },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "Gerenciado pelo Frame no Modo Conectado"
@@ -5968,13 +6016,16 @@
     "Match Criteria": "Critérios de Correspondência"
   },
   "Match app, folder, and file icons to your Material colors.": {
-    "Match app, folder, and file icons to your Material colors.": ""
+    "Match app, folder, and file icons to your Material colors.": "Combine os ícones de aplicativos, pastas e arquivos com suas cores Material."
   },
   "Match compositor screen-edge gaps": {
     "Match compositor screen-edge gaps": "Igualar espaçamentos de borda do compositor"
   },
   "Match folder colors to theme": {
     "Match folder colors to theme": "Combinar as cores das pastas com o tema"
+  },
+  "Match notch color": {
+    "Match notch color": ""
   },
   "Match type": {
     "Match type": "Tipo de correspondência"
@@ -6074,6 +6125,9 @@
   },
   "Maximum title width": {
     "Maximum title width": "Largura máxima do título"
+  },
+  "Mean PM2.5 of the past 24 hours in µg/m³": {
+    "Mean PM2.5 of the past 24 hours in µg/m³": ""
   },
   "Media / Launcher": {
     "Media / Launcher": "Mídia / Lançador"
@@ -6370,7 +6424,7 @@
     "Multimedia": "Multimídia"
   },
   "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": {
-    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": ""
+    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": "Várias páginas, editor aprimorado e novos blocos de modo avião e captura de tela."
   },
   "Multiplexers": {
     "Multiplexers": "Multiplexadores"
@@ -6478,7 +6532,7 @@
     "New York, NY": "Nova York, NY"
   },
   "New distributions": {
-    "New distributions": ""
+    "New distributions": "Novas distribuições"
   },
   "New event": {
     "New event": "Novo evento"
@@ -6508,7 +6562,7 @@
     "Next": "Próximo"
   },
   "Next Problem": {
-    "Next Problem": ""
+    "Next Problem": "Próximo problema"
   },
   "Next Transition": {
     "Next Transition": "Próxima Transição"
@@ -6646,7 +6700,7 @@
     "No colors found": "Nenhuma cor encontrada"
   },
   "No config open": {
-    "No config open": ""
+    "No config open": "Nenhuma configuração aberta"
   },
   "No configurable settings": {
     "No configurable settings": "Nenhuma configuração disponível"
@@ -6799,7 +6853,7 @@
     "No printers configured": "Nenhuma impressora configurada"
   },
   "No problems to show": {
-    "No problems to show": ""
+    "No problems to show": "Nenhum problema para mostrar"
   },
   "No profile": {
     "No profile": "Nenhum perfil"
@@ -7105,7 +7159,7 @@
     "On": "Ligado"
   },
   "On Surface": {
-    "On Surface": ""
+    "On Surface": "Sobre superfície"
   },
   "On activation": {
     "On activation": "Ao ativar"
@@ -7404,6 +7458,9 @@
   "Override border size": {
     "Override border size": "Substituir tamanho da borda"
   },
+  "Override frame radius": {
+    "Override frame radius": ""
+  },
   "Override global window opacity": {
     "Override global window opacity": "Substituir a opacidade global das janelas"
   },
@@ -7443,6 +7500,9 @@
   "PIN": {
     "PIN": "PIN"
   },
+  "PM2.5 %1 µg/m³": {
+    "PM2.5 %1 µg/m³": ""
+  },
   "Package name (e.g., docker)": {
     "Package name (e.g., docker)": "Nome do pacote (ex.: docker)"
   },
@@ -7466,6 +7526,9 @@
   },
   "Paged grid": {
     "Paged grid": "Grade paginada"
+  },
+  "Paints the compact island black so it blends with the camera notch": {
+    "Paints the compact island black so it blends with the camera notch": ""
   },
   "Pair": {
     "Pair": "Parear"
@@ -7798,7 +7861,7 @@
     "Plugins by %1": "Plugins de %1"
   },
   "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": {
-    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": ""
+    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": "Plugins agora podem mostrar temporizadores, progresso e mais na ilha. Pretendemos usar isso mais nas próximas versões."
   },
   "Plugins shown in All mode without a trigger. Drag to reorder": {
     "Plugins shown in All mode without a trigger. Drag to reorder": "Plugins exibidos no modo Todos sem um gatilho. Arraste para reordenar"
@@ -7814,6 +7877,9 @@
   },
   "Polkit integration is disabled. User management requires Polkit to elevate privileges.": {
     "Polkit integration is disabled. User management requires Polkit to elevate privileges.": "A integração com o Polkit está desativada. O gerenciamento de usuários requer o Polkit para elevar privilégios."
+  },
+  "Poor": {
+    "Poor": ""
   },
   "Popout": {
     "Popout": "Popout"
@@ -8527,7 +8593,7 @@
     "Replace": "Substituir"
   },
   "Replace All": {
-    "Replace All": ""
+    "Replace All": "Substituir tudo"
   },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "Substitua um rótulo de layout exibido por texto personalizado, p. ex. \"am-phonetic-alt\" → \"am\""
@@ -8542,7 +8608,7 @@
     "Replace settings of profile \"%1\"?": "Substituir as configurações do perfil \"%1\"?"
   },
   "Replace with %1": {
-    "Replace with %1": ""
+    "Replace with %1": "Substituir por %1"
   },
   "Replacement": {
     "Replacement": "Substituição"
@@ -8599,7 +8665,7 @@
     "Reset Size": "Restaurar Tamanho"
   },
   "Reset a plugin's settings, or disable all plugins and restore them later.": {
-    "Reset a plugin's settings, or disable all plugins and restore them later.": ""
+    "Reset a plugin's settings, or disable all plugins and restore them later.": "Redefina as configurações de um plugin, ou desative todos os plugins e restaure-os depois."
   },
   "Reset all settings for %1 to their default values?": {
     "Reset all settings for %1 to their default values?": "Redefinir todas as configurações de %1 para os valores padrão?"
@@ -8875,7 +8941,7 @@
     "Save and paste": "Salvar e colar"
   },
   "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": {
-    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": ""
+    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": "Salve e alterne perfis de configurações. Experimente um novo visual e volte quando quiser, ou compartilhe com outras pessoas."
   },
   "Save credentials": {
     "Save credentials": "Salvar credenciais"
@@ -9056,9 +9122,6 @@
   },
   "Search sessions...": {
     "Search sessions...": "Pesquisar sessões..."
-  },
-  "Search settings": {
-    "Search settings": "Pesquisar configurações"
   },
   "Search shortcuts...": {
     "Search shortcuts...": "Pesquisar atalhos..."
@@ -9403,7 +9466,7 @@
     "Shortens the bar at both ends": "Encurta a barra nas duas extremidades"
   },
   "Shorter": {
-    "Shorter": "Mais curta"
+    "Shorter": "Mais curto"
   },
   "Show": {
     "Show": "Mostrar"
@@ -9433,7 +9496,7 @@
     "Show Saved Items": "Mostrar Itens Salvos"
   },
   "Show a second time zone beside the clock, or more time zones on hover.": {
-    "Show a second time zone beside the clock, or more time zones on hover.": ""
+    "Show a second time zone beside the clock, or more time zones on hover.": "Mostre um segundo fuso horário ao lado do relógio, ou mais fusos ao passar o mouse."
   },
   "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
     "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": "Mostrar fusos horários adicionais ao passar o mouse no relógio, p. ex. \"UTC\" ou \"Asia/Tokyo\""
@@ -9967,7 +10030,7 @@
     "Starting...": "Iniciando..."
   },
   "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": {
-    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": ""
+    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": "Inicia até 3x mais rápido que a 2.1 e usa até 40% menos memória e 35% menos memória de GPU."
   },
   "Startup Behavior": {
     "Startup Behavior": "Comportamento na Inicialização"
@@ -10425,6 +10488,9 @@
   "The highlighted marker shows the UV category: low, moderate, high, very high, or extreme.": {
     "The highlighted marker shows the UV category: low, moderate, high, very high, or extreme.": "O marcador destacado mostra a categoria de UV: baixo, moderado, alto, muito alto ou extremo."
   },
+  "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.": {
+    "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.": ""
+  },
   "The job queue of this printer is empty": {
     "The job queue of this printer is empty": "A fila de trabalhos dessa impressora está vazia"
   },
@@ -10432,7 +10498,7 @@
     "The key also reaches the focused window": "A tecla também chega à janela com foco"
   },
   "The line changed since the check. Save to check it again.": {
-    "The line changed since the check. Save to check it again.": ""
+    "The line changed since the check. Save to check it again.": "A linha mudou desde a verificação. Salve para verificá-la de novo."
   },
   "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": {
     "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": "A tela de login acompanha seu tema, papel de parede, widgets e comportamento em tempo real. Somente alterações de autenticação precisam ser aplicadas."
@@ -10540,7 +10606,7 @@
     "This command has options the editor doesn't manage, so edit them in your config file": "Este comando tem opções que o editor não gerencia, então edite-as no seu arquivo de configurações"
   },
   "This config uses the DMS colors, so they follow your wallpaper.": {
-    "This config uses the DMS colors, so they follow your wallpaper.": ""
+    "This config uses the DMS colors, so they follow your wallpaper.": "Esta configuração usa as cores do DMS, então elas acompanham seu papel de parede."
   },
   "This connection is temporary and is lost on reboot.": {
     "This connection is temporary and is lost on reboot.": "Esta conexão é temporária e é perdida ao reiniciar."
@@ -10765,7 +10831,7 @@
     "Tooltip time zones": "Fusos horários na dica"
   },
   "Top": {
-    "Top": "Topo"
+    "Top": "Superior"
   },
   "Top Center": {
     "Top Center": "Centro Superior"
@@ -10896,6 +10962,12 @@
   "URL": {
     "URL": "URL"
   },
+  "US (AQI)": {
+    "US (AQI)": ""
+  },
+  "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.": {
+    "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.": ""
+  },
   "UV Index": {
     "UV Index": "Índice UV"
   },
@@ -10916,6 +10988,12 @@
   },
   "Ungrouped": {
     "Ungrouped": "Sem Grupo"
+  },
+  "Unhealthy": {
+    "Unhealthy": ""
+  },
+  "Unhealthy for sensitive groups": {
+    "Unhealthy for sensitive groups": ""
   },
   "Uninstall": {
     "Uninstall": "Desinstalar"
@@ -10999,7 +11077,7 @@
     "Unsafe shutdowns": "Desligamentos inseguros"
   },
   "Unsaved changes": {
-    "Unsaved changes": "Mudanças não salvas"
+    "Unsaved changes": "Alterações não salvas"
   },
   "Unset": {
     "Unset": "Não definido"
@@ -11104,7 +11182,7 @@
     "Usage": "Uso"
   },
   "Use DMS Colors": {
-    "Use DMS Colors": ""
+    "Use DMS Colors": "Usar cores do DMS"
   },
   "Use Dynamic": {
     "Use Dynamic": "Usar Dinâmico"
@@ -11179,10 +11257,10 @@
     "Used": "Usado"
   },
   "Used %1 times": {
-    "Used %1 times": ""
+    "Used %1 times": "Usada %1 vezes"
   },
   "Used once": {
-    "Used once": ""
+    "Used once": "Usada uma vez"
   },
   "User": {
     "User": "Usuário"
@@ -11310,6 +11388,12 @@
   "Very High": {
     "Very High": "Muito Alto"
   },
+  "Very poor": {
+    "Very poor": ""
+  },
+  "Very unhealthy": {
+    "Very unhealthy": ""
+  },
   "Vibrant": {
     "Vibrant": "Vibrante"
   },
@@ -11393,6 +11477,12 @@
   },
   "W": {
     "W": "W"
+  },
+  "WHO": {
+    "WHO": ""
+  },
+  "WHO guideline": {
+    "WHO guideline": ""
   },
   "Waiting": {
     "Waiting": "Aguardando"
@@ -11628,6 +11718,9 @@
   "With windows on 1 and 4, also shows 2 and 3": {
     "With windows on 1 and 4, also shows 2 and 3": "Com janelas na 1 e na 4, também mostra a 2 e a 3"
   },
+  "Within guideline": {
+    "Within guideline": ""
+  },
   "Wobble damping": {
     "Wobble damping": "Amortecimento do balanço"
   },
@@ -11685,6 +11778,9 @@
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": "As áreas de trabalho até a contagem são sempre exibidas e podem ser abertas"
   },
+  "Wrap around": {
+    "Wrap around": ""
+  },
   "Wrap the app command. %command% is replaced with the actual executable": {
     "Wrap the app command. %command% is replaced with the actual executable": "Envolver o comando do aplicativo. %command% é substituído pelo executável real"
   },
@@ -11734,7 +11830,7 @@
     "You don't have permission to change this connection.": "Você não possui permissão para alterar esta conexão"
   },
   "You have unsaved changes. Save before continuing?": {
-    "You have unsaved changes. Save before continuing?": "Você tem mudanças não salvas. Deseja salvar antes de continuar?"
+    "You have unsaved changes. Save before continuing?": "Você tem alterações não salvas. Deseja salvar antes de continuar?"
   },
   "You'll enter your password at the greeter after the next reboot.": {
     "You'll enter your password at the greeter after the next reboot.": "Você inserirá sua senha no greeter após o próximo reinício."
@@ -11750,6 +11846,12 @@
   },
   "Your compositor does not support ext-background blur": {
     "Your compositor does not support ext-background blur": "Seu compositor não suporta o desfoque ext-background"
+  },
+  "Your config.toml overrides DMS cursor settings: %1": {
+    "Your config.toml overrides DMS cursor settings: %1": ""
+  },
+  "Your config.toml overrides DMS layout settings: %1": {
+    "Your config.toml overrides DMS layout settings: %1": ""
   },
   "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": {
     "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": "O slot do seu greeter e quaisquer links de cache para a sua home são removidos. Pode ser necessário acesso de administrador. Configurar os vincula novamente."
@@ -11789,6 +11891,9 @@
   },
   "adverb, wallpaper changes every day at a set time": {
     "Daily": "Diariamente"
+  },
+  "air quality category": {
+    "Moderate": ""
   },
   "and %1 more": {
     "and %1 more": "e mais %1"

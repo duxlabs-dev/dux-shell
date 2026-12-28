@@ -12,8 +12,10 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -682,6 +684,36 @@ func TestTextPreview(t *testing.T) {
 	preview := m.textPreview(longText)
 	assert.True(t, len(preview) > 100)
 	assert.Contains(t, preview, "…")
+
+	// 50 Chinese characters (150 UTF-8 bytes) stay intact without truncation.
+	mediumChinese := strings.Repeat("中", 50)
+	assert.Equal(t, mediumChinese, m.textPreview([]byte(mediumChinese)))
+
+	// >100 Chinese characters truncate on a rune boundary with valid UTF-8.
+	longChinese := strings.Repeat("剪贴板测试", 30)
+	chinesePreview := m.textPreview([]byte(longChinese))
+	assert.True(t, utf8.ValidString(chinesePreview))
+	assert.Equal(t, strings.Repeat("剪贴板测试", 20)+"…", chinesePreview)
+}
+
+func TestDecodeEntryRepairsInvalidUTF8Preview(t *testing.T) {
+	raw := strings.Repeat("中文预览测试", 25)
+	broken := Entry{
+		ID:        1,
+		Data:      []byte(raw),
+		MimeType:  "text/plain",
+		Preview:   raw[:100] + "…",
+		Size:      len(raw),
+		Timestamp: time.Now().Truncate(time.Second),
+	}
+	require.False(t, utf8.ValidString(broken.Preview))
+
+	encoded, err := encodeEntry(broken)
+	require.NoError(t, err)
+	decoded, err := decodeEntryFields(encoded, false)
+	require.NoError(t, err)
+	assert.True(t, utf8.ValidString(decoded.Preview))
+	assert.Equal(t, formatTextPreview([]byte(raw)), decoded.Preview)
 }
 
 // zero padding in a fresh db, never a valid page

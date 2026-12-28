@@ -15,7 +15,6 @@ BasePill {
     property var popoutTarget: null
     property var widgetData: null
     property string screenName: ""
-    property string screenModel: ""
     property bool showNetworkIcon: SettingsData.widgetOption("controlCenterButton", widgetData, "showNetworkIcon")
     property bool showBluetoothIcon: SettingsData.widgetOption("controlCenterButton", widgetData, "showBluetoothIcon")
     property bool showAudioIcon: SettingsData.widgetOption("controlCenterButton", widgetData, "showAudioIcon")
@@ -201,21 +200,8 @@ BasePill {
         return BrightnessService.brightnessIconName(BrightnessService.getCurrentDeviceInfoByName(deviceName), BrightnessService.getDeviceBrightness(deviceName));
     }
 
-    function getScreenPinKey() {
-        if (!root.screenName)
-            return "";
-        const screen = Quickshell.screens.find(s => s.name === root.screenName);
-        if (screen) {
-            return SettingsData.getScreenDisplayName(screen);
-        }
-        if (SettingsData.displayNameMode === "model" && root.screenModel && root.screenModel.length > 0) {
-            return root.screenModel;
-        }
-        return root.screenName;
-    }
-
     function getBrightnessTargets() {
-        const pinned = BrightnessService.pinnedDevices(getScreenPinKey());
+        const pinned = BrightnessService.screenPinnedDevices(root.parentScreen ?? root.screenName);
         if (pinned.length > 0)
             return pinned;
         const targets = BrightnessService.screenBrightnessTargets(root.parentScreen ?? root.screenName);

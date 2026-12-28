@@ -5,11 +5,13 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"sync"
 	"time"
 )
 
 type IpClient struct {
-	currLocation *Location
+	mu           sync.Mutex
+	currLocation Location
 }
 
 type ipLocationResult struct {
@@ -25,9 +27,7 @@ type ipAPIResponse struct {
 }
 
 func newIpClient() *IpClient {
-	return &IpClient{
-		currLocation: &Location{},
-	}
+	return &IpClient{}
 }
 
 func (c *IpClient) Subscribe(id string) chan Location {
@@ -43,8 +43,10 @@ func (c *IpClient) Unsubscribe(id string) {}
 func (c *IpClient) Close() {}
 
 func (c *IpClient) GetLocation() (Location, error) {
-	if c.currLocation.Latitude != 0 || c.currLocation.Longitude != 0 {
-		return *c.currLocation, nil
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.currLocation.known() {
+		return c.currLocation, nil
 	}
 
 	result, err := fetchIPLocation()
@@ -52,9 +54,8 @@ func (c *IpClient) GetLocation() (Location, error) {
 		return Location{}, err
 	}
 
-	c.currLocation.Latitude = result.Latitude
-	c.currLocation.Longitude = result.Longitude
-	return *c.currLocation, nil
+	c.currLocation = result.Location
+	return c.currLocation, nil
 }
 
 func fetchIPLocation() (ipLocationResult, error) {

@@ -829,7 +829,7 @@ Singleton {
                     "text": I18n.tr("Managed files", "settings page name, compositor config files dms writes"),
                     "icon": "description",
                     "tabIndex": 74,
-                    "hyprlandNiriOnly": true,
+                    "includesCapable": true,
                     "hint": I18n.tr("Config files DMS writes, stop managing", "settings sidebar hint for the managed compositor files page")
                 },
                 {
@@ -984,6 +984,11 @@ Singleton {
         return page(id)?.parentId ?? "";
     }
 
+    function activeCategoryFor(currentPage, pageHistory) {
+        const origin = (pageHistory && pageHistory.length > 0 && pageHistory[0]) || currentPage || "";
+        return parentOf(origin) || origin;
+    }
+
     function tabIndexForPage(id) {
         const entry = page(id);
         if (!entry || entry.tabIndex === undefined)
@@ -1010,6 +1015,8 @@ Singleton {
             return false;
         if (entry.hyprlandNiriOnly && !CompositorService.isNiri && !CompositorService.isHyprland && !CompositorService.isMango)
             return false;
+        if (entry.includesCapable && !CompositorService.supportsLayoutConfig)
+            return false;
         if (entry.animationsCapable && !CompositorService.supportsAnimationsConfig)
             return false;
         if (entry.windowRulesCapable && !CompositorService.supportsWindowRules)
@@ -1022,8 +1029,6 @@ Singleton {
             return false;
         if (entry.clipboardOnly && (!DMSService.isConnected || DMSService.apiVersion < 23))
             return false;
-        if (entry.greeterOnly)
-            GreeterService.ensureDetected();
         if (entry.greeterOnly && !GreeterService.available)
             return false;
         if (entry.fcitx5Only && !Fcitx5Service.configurable)

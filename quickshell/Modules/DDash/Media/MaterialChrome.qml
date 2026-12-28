@@ -122,11 +122,12 @@ MediaChromeBase {
             NumericText {
                 id: timeReadout
 
-                readonly property string durationText: (root.presentation?.length ?? 0) > 0 ? Format.formatDuration(root.presentation.length) : "--:--"
+                readonly property string durationText: (root.presentation?.length ?? 0) > 0 ? Format.formatDuration(root.presentation.length, true) : "--:--"
 
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                text: Format.formatDuration(Math.max(0, Math.min(root.activePlayer?.position ?? 0, root.player.stableLength || Infinity))) + " / " + durationText
+                horizontalAlignment: Text.AlignRight
+                text: Format.formatDuration(Math.max(0, Math.min(root.activePlayer?.position ?? 0, root.player.stableLength || Infinity)), true) + " / " + durationText
                 reserveText: durationText + " / " + durationText
                 color: Theme.surfaceText
                 font.pixelSize: Theme.fontSizeSmall

@@ -44,9 +44,9 @@ Variants {
         color: "transparent"
 
         WlrLayershell.namespace: "dms:dock"
-        WlrLayershell.layer: body.editMode || body.usesOverlayLayer ? WlrLayer.Overlay : WlrLayer.Top
+        WlrLayershell.layer: body.editMode || body.usesOverlayLayer || (body.dockLauncherExpanded && SettingsData.launcherUseOverlayLayer) ? WlrLayer.Overlay : WlrLayer.Top
 
-        // Edit mode grows the window over the whole screen so the scrim captures every click.
+        // Edit mode expands anchors over the whole screen; dock launcher grows implicit size so exclusiveZone stays locked and tiled windows never shift.
         anchors {
             top: body.editMode || (!body.isVertical ? (dock.config.position === SettingsData.Position.Top) : true)
             bottom: body.editMode || (!body.isVertical ? (dock.config.position === SettingsData.Position.Bottom) : true)
@@ -64,7 +64,7 @@ Variants {
         onMapHeldByFullscreenChanged: if (!mapHeldByFullscreen)
             fullscreenMapReleased = true
         visible: !mapHeldByFullscreen && !!resolvedConfig && (resolvedConfig.enabled || (resolvedConfig.openOnOverview && CompositorService.supportsNativeOverview))
-        WlrLayershell.keyboardFocus: PopoutManager.screenshotActive ? WlrKeyboardFocus.None : body.editMode ? WlrKeyboardFocus.Exclusive : body.interactionActive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: PopoutManager.screenshotActive ? WlrKeyboardFocus.None : (body.editMode || body.launcherOpen) ? WlrKeyboardFocus.Exclusive : body.interactionActive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
         implicitWidth: body.surfaceImplicitWidth
         implicitHeight: body.surfaceImplicitHeight
@@ -74,8 +74,12 @@ Variants {
         Component.onCompleted: {
             fullscreenMapReleased = !mapHeldByFullscreen;
             SurfaceRecovery.track(dock);
+            PopoutService.registerDockLauncherHost(body);
         }
-        Component.onDestruction: SurfaceRecovery.untrack(dock)
+        Component.onDestruction: {
+            PopoutService.unregisterDockLauncherHost(body);
+            SurfaceRecovery.untrack(dock);
+        }
 
         WindowBlur {
             id: dockBlur
@@ -87,7 +91,7 @@ Variants {
             blurWidth: body.blurWidth
             blurHeight: body.blurHeight
             blurRadius: body.blurRadius
-            extraRegions: notchBlur.item ? [notchBlur.item] : []
+            extraRegions: notchBlur.item ? [notchBlur.item, body.iconBlurRegion] : [body.iconBlurRegion]
         }
 
         LazyLoader {
@@ -102,7 +106,7 @@ Variants {
             }
         }
 
-        mask: body.editMode ? null : bodyMask
+        mask: body.editMode || body.launcherOpen ? null : bodyMask
 
         Region {
             id: bodyMask

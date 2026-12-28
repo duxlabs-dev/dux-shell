@@ -1,12 +1,14 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
+import QtCore
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.DCommon.Common as DCommon
+import "../Common/UmbrielConfig.js" as UmbrielConfig
 
 Singleton {
     id: root
@@ -14,7 +16,55 @@ Singleton {
 
     readonly property string socketPath: Quickshell.env("UMBRIEL_SOCKET")
 
+    readonly property string configDir: Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation)) + "/umbriel"
+    readonly property string configPath: configDir + "/config.toml"
+    readonly property string dmsDir: configDir + "/dms"
+    readonly property string layoutPath: dmsDir + "/layout.toml"
+    readonly property string cursorPath: dmsDir + "/cursor.toml"
+    readonly property string writeFragmentScript: [
+        "dir=$1",
+        "path=$2",
+        "content=$3",
+        "mkdir -p -- \"$dir\" || exit 1",
+        "target=$path",
+        "if [ -L \"$path\" ]; then",
+        "  resolved=$(readlink -f -- \"$path\" 2>/dev/null || true)",
+        "  if [ -z \"$resolved\" ]; then",
+        "    link=$(readlink -- \"$path\" 2>/dev/null || true)",
+        "    case \"$link\" in",
+        "      /*) resolved=$link ;;",
+        "      \"\") resolved=\"\" ;;",
+        "      *) resolved=$(dirname -- \"$path\")/$link ;;",
+        "    esac",
+        "  fi",
+        "  if [ -n \"$resolved\" ]; then target=$resolved; fi",
+        "fi",
+        "target_dir=$(dirname -- \"$target\")",
+        "mkdir -p -- \"$target_dir\" || exit 1",
+        "tmp=$(mktemp \"$target_dir/.dms-fragment.XXXXXX\") || exit 1",
+        "if ! printf \"%s\" \"$content\" > \"$tmp\"; then rm -f -- \"$tmp\"; exit 1; fi",
+        "if [ -f \"$target\" ] && cmp -s -- \"$tmp\" \"$target\"; then rm -f -- \"$tmp\"; exit 3; fi",
+        "if command -v umbriel >/dev/null 2>&1; then",
+        "  if ! validate_out=$(umbriel config validate -c \"$tmp\" 2>&1); then",
+        "    printf \"%s\\n\" \"$validate_out\"",
+        "    rm -f -- \"$tmp\"",
+        "    exit 4",
+        "  fi",
+        "fi",
+        "chmod 0644 -- \"$tmp\" || { rm -f -- \"$tmp\"; exit 1; }",
+        "mv -f -- \"$tmp\" \"$target\" || { rm -f -- \"$tmp\"; exit 1; }"
+    ].join("\n")
+
     property bool active: false
+    property var layoutShadowed: []
+    property var cursorShadowed: []
+    property bool layoutWriteFailed: false
+    property bool cursorWriteFailed: false
+    property int _shadowRevision: 0
+    property int _lastGapValue: -1
+    property var _fragmentWriting: ({})
+    property var _fragmentPending: ({})
+    property var _fragmentLastContent: ({})
     property bool overviewOpen: false
     property bool overviewSpread: false
     property var workspaces: []
@@ -30,6 +80,9 @@ Singleton {
     property bool _overviewClosing: false
     property string _overviewOriginWindow: ""
     readonly property string focusedOutput: workspaces.find(ws => ws.focused)?.output ?? ""
+
+    property int currentKeyboardLayoutIndex: 0
+    property var keyboardLayoutNames: []
 
     onOverviewOpenChanged: {
         _overviewStepId++;
@@ -49,6 +102,85 @@ Singleton {
             _refreshOverviewAxis();
     }
 
+    onActiveChanged: {
+        if (active) {
+            shadowRefreshTimer.restart();
+            return;
+        }
+        shadowRefreshTimer.stop();
+        shadowConfirmTimer.stop();
+        _shadowRevision++;
+        layoutWriteFailed = false;
+        cursorWriteFailed = false;
+        layoutShadowed = [];
+        cursorShadowed = [];
+        _fragmentLastContent = ({});
+    }
+
+    Timer {
+        id: shadowRefreshTimer
+        interval: 250
+        repeat: false
+        running: false
+        onTriggered: root.refreshShadowState()
+    }
+
+    // Umbriel reloads watched fragments asynchronously, so a mismatch is confirmed before warning.
+    Timer {
+        id: shadowConfirmTimer
+        interval: 400
+        repeat: false
+        running: false
+        onTriggered: root.refreshShadowState(true)
+    }
+
+    FileView {
+        id: configWatcher
+        path: CompositorService.isUmbriel ? root.configPath : ""
+        watchChanges: CompositorService.isUmbriel
+        printErrors: false
+        onFileChanged: {
+            configWatcher.reload();
+            shadowRefreshTimer.restart();
+        }
+    }
+
+    Connections {
+        target: CompositorService
+        function onIsUmbrielChanged() {
+            if (!CompositorService.isUmbriel)
+                return;
+            root.generateLayoutConfig();
+            root.generateCursorConfig();
+            root.refreshShadowState();
+        }
+    }
+
+    Connections {
+        target: typeof SettingsData !== "undefined" ? SettingsData : null
+        enabled: CompositorService.isUmbriel
+        function onBarConfigsChanged() {
+            const newGaps = Math.max(4, (SettingsData.getPrimaryBarConfig()?.spacing ?? 4));
+            if (newGaps === root._lastGapValue)
+                return;
+            root._lastGapValue = newGaps;
+            root.generateLayoutConfig();
+        }
+        function onBlurEnabledChanged() {
+            root.generateLayoutConfig();
+        }
+        function onNotificationHideFromScreenShareChanged() {
+            root.generateLayoutConfig();
+        }
+        function on_HasLoadedChanged() {
+            if (!SettingsData._hasLoaded)
+                return;
+            root.generateLayoutConfig();
+            root.generateCursorConfig();
+            root.refreshShadowState();
+        }
+    }
+
     DCommon.DSocket {
         id: socket
         path: root.socketPath
@@ -61,7 +193,7 @@ Singleton {
             }
             send({
                 "cmd": "subscribe",
-                "events": ["workspaces", "windows", "outputs", "overview"]
+                "events": ["workspaces", "windows", "outputs", "overview", "keyboard_layout"]
             });
         }
 
@@ -113,6 +245,12 @@ Singleton {
                 }
                 overviewOpen = open;
                 overviewSpread = open && message.data?.mode === "spread";
+                return;
+            }
+        case "keyboard_layout":
+            {
+                keyboardLayoutNames = message.data.names;
+                currentKeyboardLayoutIndex = message.data.current_index;
                 return;
             }
         }
@@ -239,6 +377,17 @@ Singleton {
         });
     }
 
+    function getCurrentKeyboardLayoutName() {
+        if (currentKeyboardLayoutIndex >= 0 && currentKeyboardLayoutIndex < keyboardLayoutNames.length) {
+            return keyboardLayoutNames[currentKeyboardLayoutIndex];
+        }
+        return "";
+    }
+
+    function cycleKeyboardLayout() {
+        sendAction("keyboard-layout-next");
+    }
+
     function sendAction(name) {
         if (!socket.linkUp) {
             action(name);
@@ -276,6 +425,159 @@ Singleton {
         Proc.runCommand(null, ["umbriel", "msg", ...words], (output, exitCode) => {
             if (exitCode !== 0)
                 log.warn("umbriel msg", words.join(" "), "exited with", exitCode);
+        }, 0);
+    }
+
+    function generateLayoutConfig() {
+        if (!CompositorService.isUmbriel || !SettingsData._hasLoaded)
+            return;
+        const spacing = Math.max(4, (SettingsData.getPrimaryBarConfig()?.spacing ?? 4));
+        const config = UmbrielConfig.layoutConfig(SettingsData, Theme.windowRadius, spacing);
+        writeFragment("layout", layoutPath, config.content);
+    }
+
+    function generateCursorConfig() {
+        if (!CompositorService.isUmbriel || !SettingsData._hasLoaded)
+            return;
+        const config = UmbrielConfig.cursorConfig(SettingsData);
+        writeFragment("cursor", cursorPath, config.content);
+    }
+
+    function writeFragment(kind, path, content) {
+        if (_fragmentLastContent[kind] === content)
+            return;
+        _fragmentLastContent[kind] = content;
+        if (_fragmentWriting[kind]) {
+            _fragmentPending[kind] = {
+                "path": path,
+                "content": content
+            };
+            return;
+        }
+        _fragmentWriting[kind] = true;
+        runFragmentWrite(kind, path, content);
+    }
+
+    function runFragmentWrite(kind, path, content) {
+        Proc.runCommand("umbriel-write-" + kind, ["sh", "-c", writeFragmentScript, "sh", dmsDir, path, content], (output, exitCode) => {
+            if (exitCode === 4) {
+                log.warn("Umbriel rejected generated", kind, "config:", output);
+                fragmentWriteFinished(kind, true, output);
+                return;
+            }
+            if (exitCode !== 0 && exitCode !== 3) {
+                log.warn("Failed to write", kind, "config:", output);
+                fragmentWriteFinished(kind, true, output);
+                return;
+            }
+            fragmentWriteFinished(kind, false, "");
+        }, 100);
+    }
+
+    function fragmentWriteFinished(kind, failed, output) {
+        if (failed) {
+            delete _fragmentLastContent[kind];
+            const detail = String(output || "").trim() || I18n.tr("Check that Umbriel accepts the generated config", "warning toast when a generated Umbriel config could not be written");
+            ToastService.showWarning(I18n.tr("Could not update the generated %1 config", "warning toast when a generated Umbriel config could not be written, %1 is layout or cursor").arg(kind === "layout" ? I18n.tr("Layout") : I18n.tr("Cursor")), detail, "", "umbriel-config");
+            if (kind === "layout") {
+                layoutWriteFailed = true;
+                layoutShadowed = [];
+            } else {
+                cursorWriteFailed = true;
+                cursorShadowed = [];
+            }
+            _shadowRevision++;
+            shadowConfirmTimer.stop();
+        } else {
+            if (kind === "layout")
+                layoutWriteFailed = false;
+            else
+                cursorWriteFailed = false;
+            shadowRefreshTimer.restart();
+        }
+        const pending = _fragmentPending[kind];
+        if (pending) {
+            delete _fragmentPending[kind];
+            _fragmentLastContent[kind] = pending.content;
+            runFragmentWrite(kind, pending.path, pending.content);
+            return;
+        }
+        delete _fragmentWriting[kind];
+    }
+
+    function refreshShadowState(confirmed) {
+        if (!CompositorService.isUmbriel || !active || !SettingsData._hasLoaded) {
+            shadowConfirmTimer.stop();
+            _shadowRevision++;
+            layoutShadowed = [];
+            cursorShadowed = [];
+            return;
+        }
+        if (confirmed !== true)
+            shadowConfirmTimer.stop();
+        const revision = ++_shadowRevision;
+        const spacing = Math.max(4, (SettingsData.getPrimaryBarConfig()?.spacing ?? 4));
+        const layout = UmbrielConfig.layoutConfig(SettingsData, Theme.windowRadius, spacing);
+        if (!layoutWriteFailed)
+            _checkShadowGroup("layout", "layout.toml", layout.expected, revision, confirmed === true);
+        const cursor = UmbrielConfig.cursorConfig(SettingsData);
+        if (!cursorWriteFailed)
+            _checkShadowGroup("cursor", "cursor.toml", cursor.expected, revision, confirmed === true);
+    }
+
+    function _checkShadowGroup(group, fragment, expected, revision, confirmed) {
+        const apply = entries => {
+            if (revision !== _shadowRevision)
+                return;
+            if (entries.length > 0 && !confirmed) {
+                shadowConfirmTimer.restart();
+                return;
+            }
+            if (group === "layout")
+                layoutShadowed = entries;
+            else
+                cursorShadowed = entries;
+        };
+        Proc.runCommand(null, [Proc.dmsBin, "config", "resolve-include", "umbriel", fragment], (output, exitCode) => {
+            if (revision !== _shadowRevision)
+                return;
+            let included = false;
+            if (exitCode === 0) {
+                try {
+                    included = JSON.parse(String(output).trim()).included === true;
+                } catch (e) {}
+            }
+            if (!included) {
+                apply([]);
+                return;
+            }
+            const keys = Object.keys(expected);
+            if (keys.length === 0) {
+                apply([]);
+                return;
+            }
+            const shadowed = [];
+            let index = 0;
+            const next = () => {
+                if (revision !== _shadowRevision)
+                    return;
+                if (index >= keys.length) {
+                    apply(shadowed);
+                    return;
+                }
+                const key = keys[index++];
+                Proc.runCommand(null, ["umbriel", "config", "get", key], (text, code) => {
+                    if (revision !== _shadowRevision)
+                        return;
+                    if (code === 0) {
+                        const effective = String(text).trim();
+                        if (effective !== UmbrielConfig.expectedText(expected[key]))
+                            shadowed.push(key + " = " + effective);
+                    }
+                    next();
+                }, 0);
+            };
+            next();
         }, 0);
     }
 }

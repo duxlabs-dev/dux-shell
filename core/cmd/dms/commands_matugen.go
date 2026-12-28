@@ -103,8 +103,9 @@ func init() {
 		cmd.Flags().Bool("chromium-policy", false, "Set the theme color in Chromium-family browsers through a managed policy (asks for admin rights through pkexec)")
 		cmd.Flags().Bool("browser-profiles", false, "Wire the generated CSS into Zen and Material Fox profiles of Firefox-family browsers")
 		cmd.Flags().Bool("terminals-always-dark", false, "Force terminal themes to dark variant")
-		cmd.Flags().Int("terminal-opacity", 0, "Terminal background opacity percent, 1-99 (0 or 100 leaves the terminal's own setting)")
+		cmd.Flags().Int("terminal-opacity", 0, "Terminal background opacity percent, 1-100 (0 leaves the terminal's own setting)")
 		cmd.Flags().String("terminal-palette", "", "Terminal palette: default, low, medium or high")
+		cmd.Flags().String("terminal-colors", "", "The theme's own terminal colors, JSON with 16 hex colors under dark and light (needs --stock-colors, replaces --terminal-palette)")
 		cmd.Flags().String("skip-templates", "", "Comma-separated list of templates to skip")
 		cmd.Flags().Bool("icon-folders", false, "Recolor the icon theme's folders to the theme colors")
 		cmd.Flags().String("icon-app-style", "color", "With --icon-folders and Dux Icons, app icons: color (each logo in its own colors), tinted (each logo repainted in its tile's tones), themed (a glyph on one theme-colored tile), monochrome (a glyph on one neutral tile) or glass (a glyph on one tile of tinted glass)")
@@ -174,6 +175,7 @@ func buildMatugenOptions(cmd *cobra.Command) matugen.Options {
 	terminalsAlwaysDark, _ := cmd.Flags().GetBool("terminals-always-dark")
 	terminalOpacity, _ := cmd.Flags().GetInt("terminal-opacity")
 	terminalPalette, _ := cmd.Flags().GetString("terminal-palette")
+	terminalColors, _ := cmd.Flags().GetString("terminal-colors")
 	skipTemplates, _ := cmd.Flags().GetString("skip-templates")
 	iconFolders, _ := cmd.Flags().GetBool("icon-folders")
 	iconAppStyle, _ := cmd.Flags().GetString("icon-app-style")
@@ -214,6 +216,7 @@ func buildMatugenOptions(cmd *cobra.Command) matugen.Options {
 		TerminalsAlwaysDark: terminalsAlwaysDark,
 		TerminalOpacity:     terminalOpacity,
 		TerminalPalette:     terminalPalette,
+		TerminalColors:      terminalColors,
 		SkipTemplates:       skipTemplates,
 		IconFolders:         iconFolders,
 		IconAppStyle:        iconAppStyle,
@@ -273,6 +276,7 @@ func runMatugenQueue(cmd *cobra.Command, args []string) {
 			"terminalsAlwaysDark": opts.TerminalsAlwaysDark,
 			"terminalOpacity":     opts.TerminalOpacity,
 			"terminalPalette":     opts.TerminalPalette,
+			"terminalColors":      opts.TerminalColors,
 			"skipTemplates":       opts.SkipTemplates,
 			"iconFolders":         opts.IconFolders,
 			"iconAppStyle":        opts.IconAppStyle,

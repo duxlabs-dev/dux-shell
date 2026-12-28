@@ -7,6 +7,7 @@ import QtQuick
 import "../DCommon/Common/Shape.js" as Shape
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import qs.Common
 import qs.Common.settings
 import qs.Services
@@ -25,7 +26,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 52
+    readonly property int settingsConfigVersion: 54
     property var _pendingRefreshModesMigration: null
 
     enum Position {
@@ -282,6 +283,9 @@ Singleton {
     property int mangoLayoutGapsOutOverride: Spec.SPEC.mangoLayoutGapsOutOverride.def
     property int mangoLayoutRadiusOverride: Spec.SPEC.mangoLayoutRadiusOverride.def
     property int mangoLayoutBorderSize: Spec.SPEC.mangoLayoutBorderSize.def
+    property int umbrielLayoutGapsOverride: Spec.SPEC.umbrielLayoutGapsOverride.def
+    property int umbrielLayoutRadiusOverride: Spec.SPEC.umbrielLayoutRadiusOverride.def
+    property int umbrielLayoutBorderSize: Spec.SPEC.umbrielLayoutBorderSize.def
     property int focusFollowsMouse: Spec.SPEC.focusFollowsMouse.def
     property bool niriFocusFollowsMouseOutputsOnly: Spec.SPEC.niriFocusFollowsMouseOutputsOnly.def
     property bool niriTabletMapToFocusedWindow: Spec.SPEC.niriTabletMapToFocusedWindow.def
@@ -456,6 +460,16 @@ Singleton {
     property bool frameCloseGaps: Spec.SPEC.frameCloseGaps.def
     onFrameCloseGapsChanged: saveSettings()
     property string frameLauncherEmergeSide: Spec.SPEC.frameLauncherEmergeSide.def
+    function launcherEmergeSide(screen) {
+        if (launcherStyle === "dock") {
+            const target = screen ?? CompositorService.getFocusedScreen();
+            for (const side of ["bottom", "top", "left", "right"]) {
+                if (dockOccupiesSide(target, side))
+                    return side;
+            }
+        }
+        return frameLauncherEmergeSide || "bottom";
+    }
     onFrameLauncherEmergeSideChanged: saveSettings()
     property bool frameLauncherArcExtender: Spec.SPEC.frameLauncherArcExtender.def
     onFrameLauncherArcExtenderChanged: saveSettings()
@@ -756,6 +770,7 @@ Singleton {
     property bool notepadShowLineNumbers: Spec.SPEC.notepadShowLineNumbers.def
     property bool notepadAutoSave: Spec.SPEC.notepadAutoSave.def
     property string notepadSlideoutSide: Spec.SPEC.notepadSlideoutSide.def
+    property bool notepadUseOverlayLayer: Spec.SPEC.notepadUseOverlayLayer.def
     property string notepadDefaultMode: Spec.SPEC.notepadDefaultMode.def
     property real notepadTransparencyOverride: Spec.SPEC.notepadTransparencyOverride.def
     property real notepadLastCustomTransparency: Spec.SPEC.notepadLastCustomTransparency.def
@@ -778,6 +793,9 @@ Singleton {
             case "mango":
                 g = mangoLayoutGapsOverride;
                 break;
+            case "umbriel":
+                g = umbrielLayoutGapsOverride;
+                break;
             }
             if (g >= 0)
                 return g;
@@ -791,6 +809,7 @@ Singleton {
     onNotepadShowLineNumbersChanged: saveSettings()
     onNotepadAutoSaveChanged: saveSettings()
     onNotepadSlideoutSideChanged: saveSettings()
+    onNotepadUseOverlayLayerChanged: saveSettings()
     onNotepadDefaultModeChanged: saveSettings()
     onNotepadUseCompositorGapChanged: saveSettings()
     onNotepadEdgeGapChanged: saveSettings()
@@ -850,7 +869,11 @@ Singleton {
 
     property bool syncModeWithPortal: Spec.SPEC.syncModeWithPortal.def
     property bool terminalsAlwaysDark: Spec.SPEC.terminalsAlwaysDark.def
+    property bool terminalOpacityEnabled: Spec.SPEC.terminalOpacityEnabled.def
+    property bool terminalOpacityOverride: Spec.SPEC.terminalOpacityOverride.def
     property int terminalOpacity: Spec.SPEC.terminalOpacity.def
+    readonly property int terminalOpacityMinimum: 10
+    readonly property int terminalOpacityEffective: terminalOpacityOverride ? terminalOpacity : Math.max(terminalOpacityMinimum, Math.round(popupTransparency * 100))
     property string terminalPalette: Spec.SPEC.terminalPalette.def
 
     property string muxType: Spec.SPEC.muxType.def
@@ -1116,25 +1139,53 @@ Singleton {
         return edge === "left" || edge === "right";
     }
 
-    // Popouts hold a snapshot of their bar's config, so this reads the live one.
-    function barCanConnectPopouts(bc) {
+    function barLayerEnv(bc) {
+        return bc?.island === true ? "DMS_DANKISLAND_LAYER" : "DMS_DANKBAR_LAYER";
+    }
+
+    function barLayer(bc) {
         const config = getBarConfig(bc?.id) ?? bc;
-        if (frameEnabled || !config || config.visible === false || config.enabled === false)
-            return false;
+        const island = config?.island === true;
+        const overlay = island ? islandSetting(config, "islandUseOverlayLayer") : config?.useOverlayLayer;
+        return LayerShell.fromEnv(barLayerEnv(config), overlay ? WlrLayer.Overlay : WlrLayer.Top);
+    }
+
+    // Empty when the bar can join its popouts, else what stops it.
+    // Popouts hold a snapshot of their bar's config, so this reads the live one.
+    function barPopoutsBlocker(bc) {
+        const config = getBarConfig(bc?.id) ?? bc;
+        if (frameEnabled)
+            return "frame";
+        if (!config || config.enabled === false)
+            return "disabled";
+        if (config.visible === false)
+            return "hidden";
+        // The bar paints the popout's background, so it can't sit below the app windows.
+        const layer = barLayer(config);
+        if (layer !== WlrLayer.Top && layer !== WlrLayer.Overlay)
+            return "layerEnv";
         if (!isIslandBarConfig(config))
-            return !config.useOverlayLayer && barTransparency(config) > 0;
-        return !isDotBarConfig(config) && !islandSetting(config, "islandUseOverlayLayer") && islandSetting(config, "islandSatellitesEnabled") && islandSetting(config, "islandSatelliteBackground") && islandSatelliteTransparency(config) > 0;
+            return barTransparency(config) > 0 ? "" : "opacity";
+        if (isDotBarConfig(config) || !islandSetting(config, "islandSatellitesEnabled"))
+            return "noSatellites";
+        if (!islandSetting(config, "islandSatelliteBackground"))
+            return "background";
+        return islandSatelliteTransparency(config) > 0 ? "" : "opacity";
+    }
+
+    function barCanConnectPopouts(bc) {
+        return barPopoutsBlocker(bc) === "";
     }
 
     function barConnectsPopouts(bc) {
         return !!(getBarConfig(bc?.id) ?? bc)?.connectedPopouts && barCanConnectPopouts(bc);
     }
 
-    function islandStripThickness(bc) {
-        return LayoutResolver.islandThickness(islandSettings(bc), islandDefaultsFor(bc));
+    function islandStripThickness(bc, notchHeight) {
+        return LayoutResolver.islandThickness(islandSettings(bc), islandDefaultsFor(bc), notchHeight);
     }
-    function islandReserveThickness(bc) {
-        return LayoutResolver.islandReserve(islandSettings(bc), islandDefaultsFor(bc));
+    function islandReserveThickness(bc, notchHeight) {
+        return LayoutResolver.islandReserve(islandSettings(bc), islandDefaultsFor(bc), notchHeight);
     }
     readonly property var _islandHomeGroupIds: ["workspaces", "media", "clock", "weather", "status", "volume", "brightness", "notifications", "privacy", "keyboardLayout", "tray"]
     readonly property var _islandHomeLayoutDefault: [
@@ -1618,6 +1669,11 @@ Singleton {
         if (typeof Theme !== "undefined") {
             Theme.generateSystemThemesFromCurrentTheme();
         }
+    }
+
+    function regenFollowingTerminals() {
+        if (terminalOpacityEnabled && !terminalOpacityOverride)
+            terminalOpacityRegenDebounce.restart();
     }
 
     function updateCompositorLayout() {
@@ -2115,6 +2171,7 @@ Singleton {
             "applyInterfaceStyle": applyInterfaceStyle,
             "applyStoredTheme": applyStoredTheme,
             "regenSystemThemes": regenSystemThemes,
+            "regenFollowingTerminals": regenFollowingTerminals,
             "updateCompositorLayout": updateCompositorLayout,
             "updateCompositorInput": updateCompositorInput,
             "updateBlurStrength": updateBlurStrength,
@@ -2715,6 +2772,7 @@ Singleton {
         `;
 
         Proc.runCommand("detectCursorThemes", ["sh", "-c", script], (output, exitCode) => {
+            const previousDefault = systemDefaultCursorTheme;
             const themes = ["System Default"];
             if (output && output.trim()) {
                 const lines = output.trim().split('\n');
@@ -2729,6 +2787,8 @@ Singleton {
                 }
             }
             availableCursorThemes = themes;
+            if (CompositorService.isUmbriel && cursorSettings?.theme === "System Default" && systemDefaultCursorTheme !== previousDefault)
+                updateCompositorCursor();
             done?.();
         });
     }
@@ -2829,6 +2889,16 @@ Singleton {
     function dockReservationForEdge(screen, side) {
         const config = dockConfigForScreenEdge(screen, side);
         if (!config?.enabled || config.autoHide || (config.smartAutoHide && CompositorService.supportsSmartDock))
+            return 0;
+        return _dockConfiguredReservation(screen, side, config);
+    }
+
+    function dockConfiguredReservationForEdge(screen, side) {
+        return _dockConfiguredReservation(screen, side, dockConfigForScreenEdge(screen, side));
+    }
+
+    function _dockConfiguredReservation(screen, side, config) {
+        if (!config?.enabled)
             return 0;
         const thickness = DockConfig.effectiveThickness(config);
         if (config.mode === "taskbar" || (!config.useOverlayLayer && CompositorService.usesConnectedFrameChromeForScreen(screen)))
@@ -3235,25 +3305,80 @@ Singleton {
         return !!config?.enabled;
     }
 
+    function getScreenModel(screen) {
+        return ShellLayout.screenModel(screen);
+    }
+
     function getScreenModelIndex(screen) {
-        return LayoutResolver.screenModelIndex(screen, Quickshell.screens);
+        return LayoutResolver.screenModelIndex(ShellLayout.screenIdentity(screen), ShellLayout.screens);
     }
 
     function getScreenDisplayName(screen) {
         if (!screen)
             return "";
-        if (displayNameMode === "model" && screen.model) {
+        const model = getScreenModel(screen);
+        if (displayNameMode === "model" && model) {
             const modelIndex = getScreenModelIndex(screen);
             if (modelIndex >= 0) {
-                return screen.model + "-" + modelIndex;
+                return model + "-" + modelIndex;
             }
-            return screen.model;
+            return model;
         }
         return screen.name;
     }
 
+    function getScreenKeys(screen) {
+        if (!screen)
+            return [];
+        return LayoutResolver.screenKeys(ShellLayout.screenIdentity(screen), ShellLayout.screens, displayNameMode);
+    }
+
+    function getScreenMigrationKeys(screen) {
+        if (!screen)
+            return [];
+        const keys = getScreenKeys(screen);
+        const info = LayoutResolver.screenInfo(ShellLayout.screenIdentity(screen), ShellLayout.screens);
+        const shared = new Set();
+        for (const other of ShellLayout.realScreens) {
+            if (!other || other.name === screen.name)
+                continue;
+            for (const key of getScreenKeys(other))
+                shared.add(key);
+        }
+        return keys.filter(key => {
+            if (shared.has(key))
+                return false;
+            if (info.modelIndex >= 0 && key === info.model)
+                return false;
+            if (info.legacyIndex >= 0 && key === info.legacyModel)
+                return false;
+            return true;
+        });
+    }
+
+    function screenPreference(screen) {
+        const pref = {
+            name: screen.name,
+            model: getScreenModel(screen)
+        };
+        const modelIndex = getScreenModelIndex(screen);
+        if (modelIndex >= 0)
+            pref.modelIndex = modelIndex;
+        return pref;
+    }
+
+    function getStoredScreenKey(map, screen) {
+        if (!map || !screen)
+            return "";
+        for (const key of getScreenKeys(screen)) {
+            if (map[key] !== undefined)
+                return key;
+        }
+        return "";
+    }
+
     function isScreenInPreferences(screen, prefs) {
-        return LayoutResolver.screenMatches(screen, prefs, Quickshell.screens, displayNameMode);
+        return LayoutResolver.screenMatches(ShellLayout.screenIdentity(screen), prefs, ShellLayout.screens, displayNameMode);
     }
 
     function getFilteredScreens(componentId) {
@@ -3414,6 +3539,11 @@ Singleton {
 
     function islandFreePlacement(bc) {
         return isDotBarConfig(bc) || (isIslandBarConfig(bc) && islandSetting(bc, "islandFloating") && islandSetting(bc, "islandPlacement") === "free");
+    }
+
+    // Only a docked island on the top edge can meet a camera notch.
+    function islandMeetsNotch(bc) {
+        return isIslandBarConfig(bc) && !islandFreePlacement(bc) && islandEdge(bc) === "top";
     }
 
     // A hosted island shares its config id with the bar, so last-used cannot tell them apart and would degenerate into always.
@@ -4722,6 +4852,14 @@ Singleton {
 
         interval: 3000
         onTriggered: root._rebuildIcons()
+    }
+
+    // The surface opacity slider emits a change per step while dragging, one theme run per settled value
+    Timer {
+        id: terminalOpacityRegenDebounce
+        interval: Timing.debounceSlow
+        repeat: false
+        onTriggered: root.regenSystemThemes()
     }
 
     // The size slider emits a change per step while dragging, one write of the cursor files per settled value

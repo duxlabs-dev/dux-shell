@@ -1,7 +1,9 @@
 package sysupdate
 
 import (
+	"bytes"
 	"context"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -37,6 +39,9 @@ func GitBuildCount(version string) int {
 	return 0
 }
 
+// Each moss transaction archives the previous /usr, and /proc/self/exe follows the running binary there.
+var mossArchivedUsrRe = lazyregexp.New(`^/\.moss/root/[^/]+/usr/`)
+
 // "/usr/bin/dms (deleted)" after a package upgrade.
 func dmsBinaryPath() string {
 	path, err := os.Executable()
@@ -47,26 +52,56 @@ func dmsBinaryPath() string {
 		}
 	}
 	path = strings.TrimSuffix(path, " (deleted)")
+	path = mossArchivedUsrRe().ReplaceAllString(path, "/usr/")
 	if resolved, err := filepath.EvalSymlinks(path); err == nil {
 		return resolved
 	}
 	return path
 }
 
-// Package managers unlink+create, so a different inode than /proc/self/exe means a new build.
+// Package managers unlink+create, so the same inode as /proc/self/exe means the same build.
+// A new inode doesn't mean a new one: every moss transaction recreates all of /usr.
 func binaryReplaced(path string) bool {
 	if path == "" {
 		return false
 	}
-	running, err := os.Stat("/proc/self/exe")
+	running, err := os.Open("/proc/self/exe")
 	if err != nil {
 		return false
 	}
-	onDisk, err := os.Stat(path)
+	defer running.Close()
+	onDisk, err := os.Open(path)
 	if err != nil {
 		return false
 	}
-	return !os.SameFile(running, onDisk)
+	defer onDisk.Close()
+
+	runningInfo, err := running.Stat()
+	if err != nil {
+		return false
+	}
+	onDiskInfo, err := onDisk.Stat()
+	if err != nil {
+		return false
+	}
+	if os.SameFile(runningInfo, onDiskInfo) {
+		return false
+	}
+	return runningInfo.Size() != onDiskInfo.Size() || !sameContent(running, onDisk)
+}
+
+func sameContent(a, b io.Reader) bool {
+	bufA, bufB := make([]byte, 256*1024), make([]byte, 256*1024)
+	for {
+		n, errA := io.ReadFull(a, bufA)
+		m, errB := io.ReadFull(b, bufB)
+		if !bytes.Equal(bufA[:n], bufB[:m]) {
+			return false
+		}
+		if errA != nil || errB != nil {
+			return errA == errB
+		}
+	}
 }
 
 func unprobedShell(running string) ShellInfo {
@@ -113,6 +148,12 @@ func packageOwner(ctx context.Context, path string) (InstallMethod, string, stri
 	defer cancel()
 
 	switch {
+	case mossManaged():
+		name := parseMossFileOwner(runOutput(ctx, "moss", "search-file", path), path)
+		if name == "" {
+			return "", "", ""
+		}
+		return InstallMoss, name, parseMossVersion(runOutput(ctx, "moss", "pkg", "list", "--installed"), name)
 	case commandExists("pacman"):
 		// "/usr/bin/dms is owned by dux-shell-git 2.0.0+git4915-1"
 		out := runOutput(ctx, "pacman", "-Qo", path)
@@ -165,6 +206,9 @@ func findShellPackage(pkgs []Package, ownerName string) *Package {
 	var fallback *Package
 	for i := range pkgs {
 		p := pkgs[i]
+		if p.Uninstall {
+			continue
+		}
 		if ownerName != "" && p.Name == ownerName {
 			return &p
 		}

@@ -13,6 +13,8 @@ Item {
     property bool active: false
     property bool presented: false
     property bool dockBlocked: false
+    property bool dockMorph: false
+    property string dockMorphOwnerId: ""
     property string dockSide: ""
 
     property alias claimId: lease.claimId
@@ -33,6 +35,8 @@ Item {
         active: root.active
         presented: root.presented
         dockBlocked: root.dockBlocked
+        dockMorph: root.dockMorph
+        dockMorphOwnerId: root.dockMorphOwnerId
         dockSide: root.dockSide
         isCurrentOwner: name => ModalManager.isCurrentModal(modalHandle, name)
         onRecoveryRequested: root.recoveryRequested()
@@ -47,12 +51,16 @@ Item {
         }), false);
     }
 
+    function updateDockMorphProgress(progress) {
+        return lease.updateDockMorphProgress(progress);
+    }
+
     function updateAnim(animX, animY) {
         return lease.updateAnim(animX, animY);
     }
 
-    function updateBody(bodyX, bodyY, bodyW, bodyH) {
-        return lease.updateBody(bodyX, bodyY, bodyW, bodyH);
+    function updateBody(bodyX, bodyY, bodyW, bodyH, surfaceRadius) {
+        return lease.updateBody(bodyX, bodyY, bodyW, bodyH, surfaceRadius);
     }
 
     function release() {

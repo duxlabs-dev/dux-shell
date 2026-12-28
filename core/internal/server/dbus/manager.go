@@ -395,11 +395,9 @@ func (m *Manager) Close() {
 
 	if m.systemConn != nil {
 		m.systemConn.RemoveSignal(m.systemSignals)
-		close(m.systemSignals)
 	}
 	if m.sessionConn != nil {
 		m.sessionConn.RemoveSignal(m.sessionSignals)
-		close(m.sessionSignals)
 	}
 }
 

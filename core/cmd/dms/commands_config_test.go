@@ -123,6 +123,106 @@ source = ["./vars.conf", "$dms/${name}.conf"]
 	}
 }
 
+func TestCheckUmbrielIncludeReadsOptionalFilesAndIgnoresComments(t *testing.T) {
+	xdg := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", xdg)
+	dir := filepath.Join(xdg, "umbriel")
+	writeConfigFile(t, filepath.Join(dir, "config.toml"), `[include]
+files = ["dms/other.toml"]
+
+[include.optional]
+files = [
+    "dms/layout.toml", # layout
+    # "dms/cursor.toml",
+]
+`)
+	for name, want := range map[string]bool{"layout.toml": true, "cursor.toml": false, "missing.toml": false} {
+		got, err := checkUmbrielInclude(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Included != want {
+			t.Errorf("%s included = %v, want %v", name, got.Included, want)
+		}
+	}
+}
+
+func TestCheckUmbrielIncludeFollowsNestedAndExpandedPaths(t *testing.T) {
+	xdg := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", xdg)
+	dir := filepath.Join(xdg, "umbriel")
+	writeConfigFile(t, filepath.Join(dir, "config.toml"), `[include]
+files = ["dms/extra.toml"]
+[include.optional]
+files = ["$XDG_CONFIG_HOME/umbriel/dms/layout.toml", "~/missing.toml"]
+`)
+	writeConfigFile(t, filepath.Join(dir, "dms", "extra.toml"), "[include.optional]\nfiles = [\"cursor.toml\"]\n")
+
+	for name, want := range map[string]bool{"layout.toml": true, "cursor.toml": true, "missing.toml": false} {
+		got, err := checkUmbrielInclude(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Included != want {
+			t.Errorf("%s included = %v, want %v", name, got.Included, want)
+		}
+	}
+}
+
+func TestCheckUmbrielIncludeReportsFragmentExists(t *testing.T) {
+	xdg := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", xdg)
+	dir := filepath.Join(xdg, "umbriel")
+	writeConfigFile(t, filepath.Join(dir, "config.toml"), "[include.optional]\nfiles = [\"dms/layout.toml\"]\n")
+	writeConfigFile(t, filepath.Join(dir, "dms", "layout.toml"), "[layout]\ngap = 8\n")
+
+	got, err := checkUmbrielInclude("layout.toml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.Exists || !got.Included {
+		t.Fatalf("got %+v, want exists and included", got)
+	}
+}
+
+func TestCheckUmbrielIncludeRootDottedAndSymlinkedPath(t *testing.T) {
+	xdg := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", xdg)
+	dir := filepath.Join(xdg, "umbriel")
+	writeConfigFile(t, filepath.Join(dir, "config.toml"), `include.optional.files = [
+  "dms/layout.toml",
+]
+`)
+	writeConfigFile(t, filepath.Join(dir, "dms", "layout.toml"), "[layout]\ngap = 8\n")
+
+	got, err := checkUmbrielInclude("layout.toml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.Included {
+		t.Fatal("root-level dotted include was not detected")
+	}
+
+	realDir := filepath.Join(xdg, "dotfiles")
+	writeConfigFile(t, filepath.Join(realDir, "cursor.toml"), "[input.cursor]\nsize = 24\n")
+	if err := os.RemoveAll(filepath.Join(dir, "dms")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(realDir, filepath.Join(dir, "dms")); err != nil {
+		t.Fatal(err)
+	}
+	writeConfigFile(t, filepath.Join(dir, "config.toml"), `[include.optional]
+files = ["dms/cursor.toml"]
+`)
+	got, err = checkUmbrielInclude("cursor.toml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.Exists || !got.Included {
+		t.Fatalf("symlinked dms directory: got %+v, want exists and included", got)
+	}
+}
+
 func TestMangoMonitorRulesReadsConfigToml(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.toml")
 	writeConfigFile(t, path, `[[rule.monitor_rule]]

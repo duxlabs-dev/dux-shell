@@ -126,7 +126,8 @@ Item {
         return SettingsData.islandSetting(root.barConfig, key);
     }
 
-    readonly property var islandMetrics: Resolver.islandMetrics(SettingsData.islandSettings(root.barConfig), SettingsData.islandDefaultsFor(root.barConfig))
+    readonly property var screenNotch: root.embedded || !SettingsData.islandMeetsNotch(root.barConfig) ? null : DMSService.notchCutout(root.screen, CompositorService.getScreenScale(root.screen))
+    readonly property var islandMetrics: Resolver.islandMetrics(SettingsData.islandSettings(root.barConfig), SettingsData.islandDefaultsFor(root.barConfig), root.screenNotch?.height ?? 0)
     readonly property bool freeMode: SettingsData.islandFreePlacement(root.barConfig)
     readonly property bool dotMode: SettingsData.isDotBarConfig(root.barConfig)
     readonly property real dotSize: Math.max(24, Math.min(160, root.setting("islandFreeSize")))
@@ -135,7 +136,7 @@ Item {
     readonly property int compactThickness: root.embedded ? root.bandFit.compact : root.dotMode ? Math.max(24, Math.min(72, root.dotSize)) : root.islandMetrics.compact
     readonly property string screenName: root.screen?.name ?? ""
     readonly property bool floating: root.setting("islandFloating")
-    readonly property bool notch: !root.embedded && !root.freeMode && !root.dotMode && root.setting("islandNotch")
+    readonly property bool notch: !root.embedded && !root.freeMode && !root.dotMode && (root.setting("islandNotch") && !root.islandMetrics.below || root.islandMetrics.wraps)
     readonly property bool usesOverlayLayer: root.dotMode || CompositorService.framePeerSurfacesUseOverlayForScreen(root.screen) || LayerShell.envUsesOverlay("DMS_DANKISLAND_LAYER", root.setting("islandUseOverlayLayer"))
     // A free island's position only picks the orientation; a dot is always a circle.
     readonly property bool isVertical: !root.dotMode && SettingsData.islandVertical(root.barConfig)
@@ -170,11 +171,11 @@ Item {
     readonly property var springDampingRange: [10, 100]
     readonly property var springMassRange: [0.25, 3]
     readonly property int destinationMaxHeight: Math.max(destinationMinHeight, Math.min(destinationMaxHeightLimit, (root.screen?.height ?? referenceScreenHeight) - screenMargin))
-    readonly property int maxActivityHeight: Math.max(root.heldEditSurfaceHeight, controller.dashboardHeight, controller.controlCenterHeight, controller.launcherMaxHeight, controller.clipboardExpandedTarget.height, controller.powerMenuExpandedTarget.height, destinationMaxHeight)
+    readonly property int maxActivityHeight: Math.max(root.heldEditSurfaceHeight, controller.dashboardHeight, controller.controlCenterHeight, controller.launcherMaxHeight, controller.clipboardExpandedTarget.height - (controller.clipboardExpandedTarget.faceInset ?? 0), controller.powerMenuExpandedTarget.height - (controller.powerMenuExpandedTarget.faceInset ?? 0), destinationMaxHeight)
     readonly property int maxActivityWidth: Math.max(controller.dashboardMaxWidth, controller.controlCenterMaxWidth, controller.launcherExpandedTarget.width, controller.clipboardExpandedTarget.width, controller.powerMenuExpandedTarget.width, Math.min(activityMaxWidth, Math.max(activityMinWidth, (root.screen?.width ?? referenceScreenWidth) - screenMargin)))
     readonly property real shadowPadding: surface.shadowEnabled ? Theme.elevationRenderPadding(Theme.elevationLevel2, surface.effectiveShadowDirection, Theme.spacingXS, Theme.spacingS, Theme.spacingL) : 0
     // Off the device grid, the compositor resamples the whole surface.
-    readonly property int hostThickness: PopoutBounds.alignExtent(outerGap + nearInset + (root.isVertical ? maxActivityWidth : maxActivityHeight) + Theme.spacingS + shadowPadding, PopoutBounds.deviceStep(surface.dpr))
+    readonly property int hostThickness: PopoutBounds.alignExtent(outerGap + nearInset + controller.notchClearance + (root.isVertical ? maxActivityWidth : maxActivityHeight) + Theme.spacingS + shadowPadding, PopoutBounds.deviceStep(surface.dpr))
     readonly property real maximumAlongOffset: root.isVertical ? Math.max(0, (height - maxActivityHeight) / 2 - Theme.spacingS - shadowPadding) : Math.max(0, (width - maxActivityWidth) / 2 - Theme.spacingS - shadowPadding)
     readonly property bool scrollEnabled: root.barConfig?.scrollEnabled ?? true
     readonly property bool scrollEmptyStrip: root.setting("islandScrollEmptyStrip")
@@ -209,8 +210,16 @@ Item {
         const modal = ModalManager.currentModalsByScreen[root.screenName] ?? null;
         return modal?.keepPopoutsOpen ? null : modal;
     }
+    readonly property QtObject screenDockLauncher: {
+        for (const host of PopoutService.dockLauncherHosts) {
+            if (host?.launcherOpen && (!root.screenName || host.modelData?.name === root.screenName))
+                return host;
+        }
+        return null;
+    }
     onScreenPopoutChanged: root.collapseForSurface(root.screenPopout)
     onScreenModalChanged: root.collapseForSurface(root.screenModal)
+    onScreenDockLauncherChanged: root.collapseForSurface(root.screenDockLauncher)
 
     function collapseForSurface(surfaceObject) {
         if (root.embedded || !surfaceObject)
@@ -425,6 +434,11 @@ Item {
         dotMode: root.dotMode
         embedded: root.embedded
         notch: root.notch
+        hardwareNotch: root.islandMetrics.wraps ? {
+            "along": (root.screenNotch.start + root.screenNotch.end) / 2 - root.hostOriginX - surface.alongExtent / 2,
+            "width": root.screenNotch.end - root.screenNotch.start,
+            "height": root.screenNotch.height
+        } : null
         dotSize: root.dotSize * root.freeScale
         interactionMode: !root.freeMode && root.setting("islandInteractionMode") === "hybrid" ? "hybrid" : "click"
         inputSuspended: PopoutManager.screenshotActive
@@ -455,7 +469,7 @@ Item {
         liveCandidate: activitySession.current?.kind === "activity" ? activitySession.current : null
         launcherCycleEnabled: SettingsData.launcherStyle === "island"
         dashboardAvailableWidth: Math.max(0, (root.screen?.width ?? root.referenceScreenWidth) - (root.isVertical ? root.crossInsetStart + root.crossInsetEnd + root.outerGap + root.nearInset : root.alongInset) - Theme.spacingL * 2)
-        dashboardAvailableHeight: Math.max(0, (root.screen?.height ?? root.referenceScreenHeight) - (root.isVertical ? root.alongInset : root.crossInsetStart + root.crossInsetEnd + root.outerGap + root.nearInset) - Theme.spacingL * 2)
+        dashboardAvailableHeight: Math.max(0, (root.screen?.height ?? root.referenceScreenHeight) - (root.isVertical ? root.alongInset : root.crossInsetStart + root.crossInsetEnd + root.outerGap + root.nearInset + controller.notchClearance) - Theme.spacingL * 2)
         notificationExpandAllowed: root.setting("islandNotificationExpand")
         unreadNotificationCount: root.setting("islandNotificationBadgeClearOnOpen") ? NotificationService.unreadCount : NotificationService.notifications.length
         hoverOpenDelay: Math.max(0, Math.min(root.maxHoverDelay, root.setting("islandHoverOpenDelay")))
@@ -575,6 +589,7 @@ Item {
             iconMode: root.setting("islandFreeIconMode")
             iconPath: root.setting("islandFreeIconPath")
             iconColor: root.setting("islandFreeIconColor")
+            foreground: surface.surfaceForeground
         }
     }
 

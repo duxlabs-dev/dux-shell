@@ -23,6 +23,7 @@ Item {
     property var currentTab: NotepadStorageService.tabs.length > NotepadStorageService.currentTabIndex ? NotepadStorageService.tabs[NotepadStorageService.currentTabIndex] : null
     property bool showSettingsMenu: false
     property string pendingSaveContent: ""
+    property bool lastSaveSucceeded: false
     readonly property bool conflictBannerVisible: currentTab !== null && NotepadStorageService.conflictTabId === currentTab.id
     readonly property bool anyModalOpen: fileDialogOpen || confirmationDialogOpen
     property var slideout: null
@@ -152,7 +153,7 @@ Item {
 
     function saveToFile(fileUrl) {
         if (!currentTab)
-            return;
+            return false;
         var content = textEditor.text;
         var filePath = fileUrl.toString().replace(/^file:\/\//, '');
 
@@ -161,7 +162,9 @@ Item {
         pendingSaveContent = content;
         saveFileView.path = filePath;
 
+        lastSaveSucceeded = false;
         saveFileView.setText(content);
+        return lastSaveSucceeded;
     }
 
     function saveExternalWithFreshnessCheck() {
@@ -506,8 +509,12 @@ Item {
         id: notepadSettings
         anchors.fill: parent
         isVisible: showSettingsMenu
-        frameManagesGap: root.slideout?.frameOwnsConnectedChrome ?? false
-        onSettingsRequested: showSettingsMenu = !showSettingsMenu
+        frameManagesGap: root.slideout?.inFrameMode ?? false
+        onSettingsRequested: {
+            showSettingsMenu = !showSettingsMenu;
+            if (!showSettingsMenu)
+                Qt.callLater(() => textEditor.textArea.forceActiveFocus());
+        }
     }
 
     FileView {
@@ -518,7 +525,10 @@ Item {
         printErrors: true
 
         onSaved: {
+            root.lastSaveSucceeded = true;
             if (currentTab && saveFileView.path) {
+                if (NotepadStorageService.tabFullPath(currentTab) !== saveFileView.path)
+                    NotepadStorageService.saveTabAs(NotepadStorageService.currentTabIndex, saveFileView.path);
                 NotepadStorageService.updateTabMetadata(NotepadStorageService.currentTabIndex, {
                     hasUnsavedChanges: false,
                     lastSavedContent: pendingSaveContent
@@ -580,11 +590,10 @@ Item {
                 root.currentFileUrl = fileUrl;
                 textEditor.externalWatchPaused = true;
 
-                if (currentTab) {
-                    NotepadStorageService.saveTabAs(NotepadStorageService.currentTabIndex, cleanPath);
+                if (!saveToFile(fileUrl)) {
+                    root.pendingAction = "";
+                    return;
                 }
-
-                saveToFile(fileUrl);
 
                 if (root.pendingAction === "new") {
                     Qt.callLater(() => {

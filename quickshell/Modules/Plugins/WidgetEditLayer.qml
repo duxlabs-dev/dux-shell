@@ -47,11 +47,11 @@ FocusScope {
     property var _gridSettingsTrigger: lockScreen ? SessionData.lockScreenWidgetGridSettings : SessionData.desktopWidgetGridSettings
     readonly property int gridSize: {
         void _gridSettingsTrigger;
-        return SessionData.getWidgetGridSetting(lockScreen, screenKey, "size", 40);
+        return SessionData.getWidgetGridSetting(lockScreen, screen, "size", 40);
     }
     readonly property bool gridEnabled: {
         void _gridSettingsTrigger;
-        return SessionData.getWidgetGridSetting(lockScreen, screenKey, "enabled", false);
+        return SessionData.getWidgetGridSetting(lockScreen, screen, "enabled", false);
     }
 
     signal focusStolen
@@ -95,11 +95,11 @@ FocusScope {
     }
 
     function toggleGrid() {
-        SessionData.setWidgetGridSetting(lockScreen, screenKey, "enabled", !gridEnabled);
+        SessionData.setWidgetGridSetting(lockScreen, screen, "enabled", !gridEnabled);
     }
 
     function stepGrid(delta) {
-        SessionData.setWidgetGridSetting(lockScreen, screenKey, "size", Math.max(10, Math.min(200, gridSize + delta)));
+        SessionData.setWidgetGridSetting(lockScreen, screen, "size", Math.max(10, Math.min(200, gridSize + delta)));
     }
 
     // Called by the common ancestor of this layer and the editor bar, since either side can hold focus.

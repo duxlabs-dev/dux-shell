@@ -1061,6 +1061,7 @@ Item {
             expandedWidthValue: 960
             edgeGap: SettingsData.notepadEffectiveEdgeGap
             frameSurfaceEnabled: true
+            preferOverlayLayer: SettingsData.notepadUseOverlayLayer
             slideEdge: SettingsData.notepadSlideoutSide
             customTransparency: Theme.notepadTransparency
 

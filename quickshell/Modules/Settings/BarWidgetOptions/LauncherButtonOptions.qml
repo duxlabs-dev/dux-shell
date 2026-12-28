@@ -101,7 +101,7 @@ Column {
                 if (!root.colorCustom)
                     root.page.set("launcherLogoColorOverride", "#ffffff");
             }
-            onCustomColorSelected: selectedColor => root.page.set("launcherLogoColorOverride", selectedColor)
+            onCustomColorSelected: selectedColor => root.page.set("launcherLogoColorOverride", selectedColor.toString())
         }
 
         SettingsSliderRow {

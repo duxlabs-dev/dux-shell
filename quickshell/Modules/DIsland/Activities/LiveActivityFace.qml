@@ -124,6 +124,8 @@ Item {
         id: content
         visible: !root.customFace
         anchors.centerIn: parent
+        // Glyphs carry side bearing, so the icon side looks wider; nudge toward it.
+        anchors.horizontalCenterOffset: root.iconOnly || root.expanded ? 0 : -Theme.spacingXXS / 2
         contentInset: root.expanded ? Theme.spacingL : Theme.spacingM
         width: root.iconOnly ? root.controller.compactIconSize : availableWidth
 

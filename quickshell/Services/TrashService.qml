@@ -154,6 +154,6 @@ Singleton {
             if (exitCode !== 0)
                 ToastService.showError(I18n.tr("Failed to empty trash"), output || "");
             refreshCount();
-        });
+        }, 0, Proc.noTimeout);
     }
 }

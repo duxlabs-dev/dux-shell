@@ -57,10 +57,11 @@ type Capabilities struct {
 }
 
 type ServerInfo struct {
-	APIVersion   int      `json:"apiVersion"`
-	CLIVersion   string   `json:"cliVersion,omitempty"`
-	Capabilities []string `json:"capabilities"`
-	Compatible   []string `json:"compatible,omitempty"`
+	APIVersion   int                    `json:"apiVersion"`
+	CLIVersion   string                 `json:"cliVersion,omitempty"`
+	Capabilities []string               `json:"capabilities"`
+	Compatible   []string               `json:"compatible,omitempty"`
+	Cutouts      map[string]PanelCutout `json:"cutouts,omitempty"`
 }
 
 type ServiceEvent struct {
@@ -110,6 +111,9 @@ var firewallInitMu sync.Mutex
 var cupsMu sync.Mutex
 var cupsSubscriberCount int
 var cupsEverAvailable bool
+
+// Serializes construction, which makes blocking IPP requests, without holding cupsMu.
+var cupsInitMu sync.Mutex
 
 var appPaths = utils.App()
 
@@ -214,35 +218,46 @@ func InitializeAppPickerManager() error {
 	return nil
 }
 
-// Reports whether the cups capability was newly gained, not whether a manager was created.
-func initializeCupsManagerLocked() (bool, error) {
-	if cupsManager != nil {
-		return false, nil
+func initializeCupsManager() (*cups.Manager, error) {
+	cupsInitMu.Lock()
+	defer cupsInitMu.Unlock()
+
+	cupsMu.Lock()
+	mgr := cupsManager
+	cupsMu.Unlock()
+	if mgr != nil {
+		return mgr, nil
 	}
-	manager, err := cups.NewManager()
+
+	mgr, err := cups.NewManager()
 	if err != nil {
 		log.Warnf("Failed to initialize cups manager: %v", err)
-		return false, err
+		return nil, err
 	}
-	cupsManager = manager
+	cupsMu.Lock()
+	cupsManager = mgr
+	cupsMu.Unlock()
 	log.Info("CUPS manager initialized")
-	gained := !cupsEverAvailable
-	cupsEverAvailable = true
-	return gained, nil
+	return mgr, nil
 }
 
 func ensureCupsManager() (*cups.Manager, error) {
-	cupsMu.Lock()
-	gained, err := initializeCupsManagerLocked()
-	mgr := cupsManager
-	cupsMu.Unlock()
+	mgr, err := initializeCupsManager()
 	if err != nil {
 		return nil, err
 	}
+	announceCupsAvailable()
+	return mgr, nil
+}
+
+func announceCupsAvailable() {
+	cupsMu.Lock()
+	gained := !cupsEverAvailable
+	cupsEverAvailable = true
+	cupsMu.Unlock()
 	if gained {
 		notifyCapabilityChange()
 	}
-	return mgr, nil
 }
 
 // Sticky: the manager is torn down when nobody is subscribed, but CUPS itself stays available.
@@ -707,6 +722,7 @@ func getServerInfo() ServerInfo {
 		CLIVersion:   CLIVersion,
 		Capabilities: getCapabilities().Capabilities,
 		Compatible:   deviceCompatible(),
+		Cutouts:      panelCutouts(),
 	}
 }
 
@@ -1035,27 +1051,35 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 func subscribeCups(wg *sync.WaitGroup, events chan<- ServiceEvent, stop <-chan struct{}, clientID string) {
 	cupsMu.Lock()
 	cupsSubscriberCount++
-	gained, err := initializeCupsManagerLocked()
-	mgr := cupsManager
 	cupsMu.Unlock()
 
-	if err != nil {
-		log.Warnf("Failed to initialize CUPS manager for subscription: %v", err)
-	}
-	if gained {
-		notifyCapabilityChange()
-	}
-	if mgr == nil {
-		releaseCupsSubscriber()
-		return
-	}
+	wg.Go(func() {
+		mgr, err := initializeCupsManager()
+		if err != nil {
+			releaseCupsSubscriber()
+			return
+		}
 
-	id := clientID + "-cups"
-	states := mgr.Subscribe(id)
-	forwardSubscription(wg, events, stop, "cups", states, func() {
-		mgr.Unsubscribe(id, states)
-		releaseCupsSubscriber()
-	}, mgr.GetState)
+		select {
+		case <-stop:
+			releaseCupsSubscriber()
+			return
+		default:
+		}
+
+		id := clientID + "-cups"
+		states := mgr.Subscribe(id)
+		// DMSService re-dials when the capability arrives before the state.
+		select {
+		case events <- ServiceEvent{Service: "cups", Data: mgr.GetState()}:
+			announceCupsAvailable()
+		case <-stop:
+		}
+		forwardSubscription(wg, events, stop, "cups", states, func() {
+			mgr.Unsubscribe(id, states)
+			releaseCupsSubscriber()
+		}, nil)
+	})
 }
 
 func cleanupManagers() {
@@ -1181,7 +1205,16 @@ func (s *Server) Listen() error { return s.ipc.Listen() }
 func (s *Server) SocketPath() string { return s.ipc.SocketPath() }
 
 func (s *Server) Close() {
+	FlushWellbeing()
 	s.ipc.Close()
+}
+
+// The process can exit before Serve's deferred cleanup has run.
+func FlushWellbeing() {
+	if wellbeingManager == nil {
+		return
+	}
+	wellbeingManager.Flush()
 }
 
 func Start(printDocs bool) error {
@@ -1286,6 +1319,7 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" loginctl.setLockBeforeSuspend - Set lock before suspend (params: enabled)")
 		log.Info(" loginctl.setSleepInhibitorEnabled - Enable/disable sleep inhibitor (params: enabled)")
 		log.Info(" loginctl.lockerReady        - Signal locker UI is ready (releases sleep inhibitor)")
+		log.Info(" loginctl.lockRefused        - Signal the compositor refused the lock (clears locked)")
 		log.Info(" loginctl.terminate          - Terminate session")
 		log.Info(" loginctl.subscribe          - Subscribe to session state changes (streaming)")
 		log.Info("Freedesktop:")
@@ -1571,7 +1605,7 @@ func (s *Server) Serve(printDocs bool) error {
 			waylandManager.SetGeoClient(geoClient)
 		}
 		if themeModeManager != nil {
-			themeModeManager.SetGeoClient(geoClient)
+			themeModeManager.SetGeoClient(geolocation.NonBlocking(geoClient, themeModeManager.TriggerUpdate))
 		}
 
 		if err := InitializeLocationManager(geoClient); err != nil {

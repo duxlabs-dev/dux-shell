@@ -18,10 +18,22 @@ Item {
     readonly property bool pickedLight: SettingsData.iconThemePerMode ? editLight : SessionData.isLightMode
     readonly property string pickedIconMode: pickedLight ? "light" : "dark"
     readonly property bool pickedSelfBuiltIcons: IconFolders.isSelf(pickedIconTheme)
-    readonly property bool tiledAppIcons: IconFolders.tiledApps(SettingsData.iconAppStyle)
-    // In the order of IconFolders.shapes().
-    readonly property var iconShapeLabels: [I18n.tr("Circle", "icon shape"), I18n.tr("Squircle", "icon shape"), I18n.tr("Rounded square", "icon shape"), I18n.tr("Square", "icon shape"), I18n.tr("Hexagon", "icon shape"), I18n.tr("Cookie", "icon shape, a circle with a scalloped edge"), I18n.tr("Clover", "icon shape, a square with rounded lobes at its corners")]
-    readonly property var iconShapeImages: IconFolders.shapes().map(shape => "svg:" + IconFolders.shapeUrl(shape, Theme.primary.toString()))
+    readonly property bool untiledAppIcons: IconFolders.untiled(SettingsData.iconShape)
+    readonly property bool iconTilesDrawn: IconFolders.tilesDrawn(SettingsData.iconShape, SettingsData.iconFileStyle)
+    readonly property bool glassAppTiles: SettingsData.iconAppStyle === "glass" && !untiledAppIcons
+    readonly property bool tiledAppIcons: IconFolders.tiledApps(SettingsData.iconAppStyle, SettingsData.iconShape)
+    readonly property var iconShapes: IconFolders.shapes(iconFolderProbe)
+    readonly property var iconShapeLabels: ({
+            "none": I18n.tr("None", "icon shape, app icons drawn without a tile"),
+            "circle": I18n.tr("Circle", "icon shape"),
+            "squircle": I18n.tr("Squircle", "icon shape"),
+            "rounded": I18n.tr("Rounded square", "icon shape"),
+            "square": I18n.tr("Square", "icon shape"),
+            "hexagon": I18n.tr("Hexagon", "icon shape"),
+            "cookie": I18n.tr("Cookie", "icon shape, a circle with a scalloped edge"),
+            "clover": I18n.tr("Clover", "icon shape, a square with rounded lobes at its corners")
+        })
+    readonly property var iconShapeImages: iconShapes.map(shape => "svg:" + IconFolders.shapeUrl(shape, Theme.primary.toString()))
     readonly property bool offersIconFinishStrength: pickedSelfBuiltIcons && IconFolders.offers(iconFolderProbe, "finish-strength")
     readonly property var iconFinishes: IconFolders.offers(iconFolderProbe, "highlight") ? IconFolders.finishes() : ["flat", "shaded"]
     readonly property var iconFinishLabels: ({
@@ -176,11 +188,11 @@ Item {
             SettingsDropdownRow {
                 visible: root.pickedSelfBuiltIcons
                 tab: "theme"
-                tags: ["icon", "shape", "tile", "base", "plate", "badge", "circle", "squircle", "rounded", "square", "hexagon", "cookie", "clover", "dux"]
+                tags: ["icon", "shape", "tile", "base", "plate", "badge", "none", "original", "circle", "squircle", "rounded", "square", "hexagon", "cookie", "clover", "dux"]
                 settingKey: "iconShape"
                 text: I18n.tr("Icon shape", "Dux Icons setting, the outline of the tile behind every icon")
-                options: root.iconShapeLabels
-                optionValues: IconFolders.shapes()
+                options: root.iconShapes.map(shape => root.iconShapeLabels[shape])
+                optionValues: root.iconShapes
                 optionImages: root.iconShapeImages
                 currentValue: SettingsData.iconShape
                 onValueChanged: value => SettingsData.set("iconShape", value)
@@ -199,12 +211,12 @@ Item {
             }
 
             SettingsDropdownRow {
-                visible: root.pickedSelfBuiltIcons
+                visible: root.pickedSelfBuiltIcons && root.iconTilesDrawn
                 tab: "theme"
                 tags: ["icon", "finish", "gradient", "shade", "shaded", "shading", "highlight", "rim", "edge", "shine", "flat", "tile", "base", "plate", "badge", "dux"]
                 settingKey: "iconFinish"
                 text: I18n.tr("Tile finish", "Dux Icons setting, how each icon tile is shaded and lit")
-                description: SettingsData.iconAppStyle === "glass" ? I18n.tr("Glass app tiles keep their own sheen and rim", "Dux Icons tile finish description when the Glass app style is picked") : ""
+                description: root.glassAppTiles ? I18n.tr("Glass app tiles keep their own sheen and rim", "Dux Icons tile finish description when the Glass app style is picked") : ""
                 options: root.iconFinishes.map(finish => root.iconFinishLabels[finish])
                 optionValues: root.iconFinishes
                 currentValue: SettingsData.iconFinish
@@ -213,7 +225,7 @@ Item {
 
             // -1 is the pack's own strength.
             SettingsToggleSliderRow {
-                visible: root.offersIconFinishStrength && (SettingsData.iconFinish !== "flat" || SettingsData.iconAppStyle === "glass")
+                visible: root.offersIconFinishStrength && root.iconTilesDrawn && (SettingsData.iconFinish !== "flat" || root.glassAppTiles)
                 tab: "theme"
                 tags: ["icon", "finish", "strength", "shade", "highlight", "glass", "frost", "frosted", "clear", "liquid", "transparency", "opacity", "dux"]
                 settingKey: "iconFinishStrength"
@@ -291,7 +303,7 @@ Item {
             }
 
             SettingsDropdownRow {
-                visible: root.pickedSelfBuiltIcons && IconFolders.tileStyled(SettingsData.iconAppStyle, SettingsData.iconTileColor)
+                visible: root.pickedSelfBuiltIcons && IconFolders.tileStyled(SettingsData.iconAppStyle, SettingsData.iconTileColor, SettingsData.iconShape)
                 tab: "theme"
                 tags: ["icon", "tile", "base", "plate", "badge", "style", "vivid", "muted", "tonal", "app", "dux"]
                 settingKey: "iconTileStyle"

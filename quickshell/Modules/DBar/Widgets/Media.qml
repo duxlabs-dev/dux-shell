@@ -20,7 +20,8 @@ BasePill {
     readonly property bool playerAvailable: activePlayer !== null
     property bool editingBar: false
     readonly property bool editingPlaceholder: editingBar && !playerAvailable
-    readonly property bool shown: playerAvailable || editingPlaceholder
+    // With no player the pill keeps its note, controls and last title width rather than collapsing as it slides out.
+    readonly property bool surfaceHidden: !editingBar && !playerAvailable
     readonly property bool _hoverPreview: MprisController.isFirefoxYoutubeHoverPreview(activePlayer)
     readonly property bool _isPlaying: !!activePlayer && activePlayer.playbackState === 1 && !_hoverPreview
 
@@ -37,8 +38,8 @@ BasePill {
     readonly property bool adaptiveLyricsWidth: adaptiveWidthEnabled && SettingsData.widgetOption("music", widgetData, "mediaAdaptiveLyricsWidth")
     property real allottedPrimarySize: 0
     property bool layoutShrunk: false
-    readonly property real naturalPrimarySize: isVerticalOrientation ? height : !shown ? 0 : Theme.pxCeil((editingPlaceholder ? (contentItem?.implicitWidth ?? 0) : (contentItem?.naturalContentWidth ?? 0)) + horizontalPadding * 2, dpr)
-    readonly property real minimumPrimarySize: isVerticalOrientation ? height : !shown ? 0 : Theme.snap((editingPlaceholder ? (contentItem?.implicitWidth ?? 0) : (contentItem?.fixedContentWidth ?? 0)) + horizontalPadding * 2, dpr)
+    readonly property real naturalPrimarySize: isVerticalOrientation ? height : Theme.pxCeil((editingPlaceholder ? (contentItem?.implicitWidth ?? 0) : (contentItem?.naturalContentWidth ?? 0)) + horizontalPadding * 2, dpr)
+    readonly property real minimumPrimarySize: isVerticalOrientation ? height : Theme.snap((editingPlaceholder ? (contentItem?.implicitWidth ?? 0) : (contentItem?.fixedContentWidth ?? 0)) + horizontalPadding * 2, dpr)
     onAllottedPrimarySizeChanged: layoutShrunk = allottedPrimarySize > 0 && allottedPrimarySize < naturalPrimarySize
     onNaturalPrimarySizeChanged: {
         if (allottedPrimarySize <= 0 || naturalPrimarySize <= allottedPrimarySize)
@@ -50,7 +51,7 @@ BasePill {
     readonly property bool hasCoverArt: coverArtUrl !== ""
     readonly property bool visualizerEnabled: CavaService.cavaAvailable && SettingsData.audioVisualizerEnabled
     // With the visualizer the cover slot stays reserved while art loads, so skipping tracks never resizes the pill.
-    readonly property bool showCoverSlot: hasCoverArt || (coverArtEnabled && visualizerEnabled && playerAvailable)
+    readonly property bool showCoverSlot: hasCoverArt || (coverArtEnabled && visualizerEnabled)
     readonly property bool showIconSlot: visualizerEnabled || !hasCoverArt
     readonly property real badgeSize: BarMetrics.mediaControlSize * contentScale
     readonly property real badgeExtent: (showCoverSlot ? badgeSize + Theme.spacingXS : 0) + (showIconSlot ? badgeSize + Theme.spacingXS : 0)
@@ -64,7 +65,6 @@ BasePill {
         const parts = controller.lines[controller.activeIndex]?.parts ?? [];
         return parts.some(part => LyricLayout.hasWords(part.x));
     }
-    readonly property bool lyricFitted: lyricActive && adaptiveLyricsWidth
     readonly property int maxTextWidth: {
         const size = SettingsData.widgetOption("music", widgetData, "mediaSize");
         switch (size) {
@@ -196,7 +196,6 @@ BasePill {
     component PlayButton: Item {
         width: Theme.iconSize * root.contentScale
         height: width
-        visible: root.playerAvailable
 
         MediaTransportButton {
             anchors.centerIn: parent
@@ -224,7 +223,6 @@ BasePill {
         height: width
         buttonSize: width
         iconSize: 12 * root.contentScale
-        visible: root.playerAvailable
         iconColor: root.contentColor
     }
 
@@ -272,7 +270,7 @@ BasePill {
             id: contentRoot
             // Reads layoutShrunk directly: through another binding it can be stale here and loop with textBudget.
             readonly property real measuredNaturalTextWidth: {
-                if (!root.playerAvailable || root.maxTextWidth <= 0)
+                if (root.maxTextWidth <= 0)
                     return 0;
                 if (!root.adaptiveWidthEnabled)
                     return root.maxTextWidth;
@@ -290,7 +288,7 @@ BasePill {
                     heldTextWidth = measuredNaturalTextWidth;
             }
             readonly property real naturalTextWidth: {
-                if (!root.playerAvailable || root.maxTextWidth <= 0)
+                if (root.maxTextWidth <= 0)
                     return 0;
                 return measuredNaturalTextWidth > 0 ? measuredNaturalTextWidth : Math.min(root.maxTextWidth, heldTextWidth);
             }
@@ -300,36 +298,10 @@ BasePill {
             readonly property real naturalContentWidth: fixedContentWidth + (naturalTextWidth > 0 ? naturalTextWidth + Theme.spacingXS : 0)
             readonly property int horizontalContentWidth: fixedContentWidth + (measuredTextWidth > 0 ? measuredTextWidth + Theme.spacingXS : 0)
 
-            property real animatedWidth: root.editingPlaceholder ? (root.isVerticalOrientation ? verticalPlaceholder.implicitWidth : horizontalPlaceholder.implicitWidth) : (root.playerAvailable ? (root.isVerticalOrientation ? root.currentContentWidth : horizontalContentWidth) : 0)
+            readonly property Item placeholder: root.isVerticalOrientation ? verticalPlaceholder : horizontalPlaceholder
             // A fractional width flips the centred content a pixel back and forth while the pill resizes.
-            implicitWidth: Theme.snap(animatedWidth, root.dpr)
-            implicitHeight: root.editingPlaceholder ? (root.isVerticalOrientation ? verticalPlaceholder.implicitHeight : horizontalPlaceholder.implicitHeight) : (root.playerAvailable ? root.currentContentHeight : 0)
-            opacity: root.shown ? 1 : 0
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Theme.expressiveDurations.expressiveFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
-                }
-            }
-
-            Behavior on animatedWidth {
-                NumberAnimation {
-                    // A spatial curve overshoots, which reads as a bounce when every lyric line resizes the pill.
-                    duration: root.lyricFitted ? Theme.expressiveDurations.expressiveSlowEffects : Theme.expressiveDurations.expressiveDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root.lyricFitted ? Theme.expressiveCurves.expressiveSlowEffects : Theme.expressiveCurves.expressiveDefaultSpatial
-                }
-            }
-
-            Behavior on implicitHeight {
-                NumberAnimation {
-                    duration: Theme.expressiveDurations.expressiveDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theme.expressiveCurves.expressiveDefaultSpatial
-                }
-            }
+            implicitWidth: Theme.snap(root.editingPlaceholder ? contentRoot.placeholder.implicitWidth : (root.isVerticalOrientation ? root.currentContentWidth : horizontalContentWidth), root.dpr)
+            implicitHeight: root.editingPlaceholder ? contentRoot.placeholder.implicitHeight : root.currentContentHeight
 
             Column {
                 id: verticalPlaceholder

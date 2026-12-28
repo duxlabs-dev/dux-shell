@@ -334,8 +334,7 @@ func ensureFontCache() {
 	}
 
 	if len(missing) > 0 {
-		log.Warnf("Font(s) not found in cache: %s — rebuilding...", strings.Join(missing, ", "))
-		rebuildFontCache()
+		log.Warnf("Font(s) not found: %s. If installed, try running 'fc-cache -fv'.", strings.Join(missing, ", "))
 	}
 }
 

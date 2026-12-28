@@ -802,7 +802,7 @@ function migrateToVersion(obj, targetVersion) {
 
     if (currentVersion < 30 && targetVersion >= 30) {
         if (settings.dmsWindowsFloating === false)
-            settings.dmsWindowsFloatingSeeded = ["niri", "hyprland", "mango"];
+            settings.dmsWindowsFloatingSeeded = ["niri", "hyprland", "mango", "umbriel"];
         delete settings.dmsWindowsFloating;
         settings.configVersion = 30;
     }
@@ -908,7 +908,29 @@ function migrateToVersion(obj, targetVersion) {
         settings.configVersion = 52;
     }
 
+    if (currentVersion < 53 && targetVersion >= 53) {
+        migrateTerminalOpacityOverride(settings);
+        settings.configVersion = 53;
+    }
+
+    if (currentVersion < 54 && targetVersion >= 54) {
+        const seeded = settings.dmsWindowsFloatingSeeded;
+        if (Array.isArray(seeded) && ["niri", "hyprland", "mango"].every(name => seeded.includes(name)) && !seeded.includes("umbriel"))
+            settings.dmsWindowsFloatingSeeded = seeded.concat(["umbriel"]);
+        settings.configVersion = 54;
+    }
+
     return settings;
+}
+
+// v53: DMS controls the terminal opacity only when asked to, and follows the surface opacity unless overridden. A custom terminal opacity stays as an override.
+function migrateTerminalOpacityOverride(settings) {
+    if (settings.terminalOpacityEnabled !== undefined)
+        return;
+    if ((settings.terminalOpacity ?? 100) < 100) {
+        settings.terminalOpacityEnabled = true;
+        settings.terminalOpacityOverride = true;
+    }
 }
 
 // v52: the overview close setting is shared by every overview-capable compositor, so it is no longer niri's

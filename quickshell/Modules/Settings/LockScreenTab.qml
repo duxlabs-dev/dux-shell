@@ -356,17 +356,29 @@ Item {
                         id: lockThumb
 
                         readonly property var previewScreen: Quickshell.screens[0] ?? null
+                        readonly property bool hasCustomLockWallpaper: SettingsData.lockScreenWallpaperPath !== ""
 
                         width: Math.min(parent.width, SettingsMetrics.lockPreviewMaxWidth)
                         height: previewScreen ? width * previewScreen.height / previewScreen.width : width * SettingsMetrics.wallpaperThumbRatio
                         anchors.horizontalCenter: parent.horizontalCenter
                         placeholderIcon: "lock"
                         allowColor: false
-                        showMaterial: SettingsData.lockScreenWallpaperPath === ""
+                        showMaterial: !hasCustomLockWallpaper
                         materialComposition: SessionData.getMonitorMaterialWallpaper(previewScreen?.name ?? "")
                         path: SettingsData.lockScreenWallpaperPath || SessionData.getMonitorWallpaperImage(previewScreen?.name ?? "") || ""
-                        clearable: SettingsData.lockScreenWallpaperPath !== ""
-                        fillModeName: SettingsData.lockScreenWallpaperFillMode || (SettingsData.lockScreenWallpaperPath !== "" ? "Fill" : SessionData.getMonitorWallpaperFillMode(previewScreen?.name ?? ""))
+                        clearable: hasCustomLockWallpaper
+                        readonly property var wallpaperPos: {
+                            if (hasCustomLockWallpaper)
+                                return { x: 50, y: 50, scale: 1 };
+                            SessionData.wallpaperPositions;
+                            SettingsUiState.liveWallpaperPosition;
+                            SessionData.perMonitorWallpaper;
+                            return SettingsUiState.getLiveWallpaperPosition(previewScreen?.name ?? "", path);
+                        }
+                        fillModeName: SettingsData.lockScreenWallpaperFillMode || (hasCustomLockWallpaper ? "Fill" : SessionData.getMonitorWallpaperFillMode(previewScreen?.name ?? ""))
+                        posX: wallpaperPos.x
+                        posY: wallpaperPos.y
+                        zoomScale: wallpaperPos.scale
                         blur: blurRow.currentValue / 100
                         blurMax: previewScreen ? Theme.lockScreenBlurMax * width / previewScreen.width : 0
                         activateIcon: "edit"

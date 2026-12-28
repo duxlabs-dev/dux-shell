@@ -155,7 +155,8 @@ Item {
     }
 
     function applyTarget() {
-        if (width <= 0 || height <= 0 || !visible) {
+        // The window is sized by the compositor after it maps: its first real size has nothing to grow from.
+        if (width <= 0 || height <= 0 || !visible || motion.currentWidth <= 0 || motion.currentHeight <= 0) {
             motion.snapTo(shapeTarget);
             return;
         }

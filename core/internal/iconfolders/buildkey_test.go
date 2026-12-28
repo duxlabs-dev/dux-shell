@@ -239,3 +239,19 @@ func TestSelfBuiltModeFlipReusesKeptPreviousPack(t *testing.T) {
 	assert.Equal(t, dark.Applied, rebuiltDark.Applied)
 	assert.DirExists(t, rebuiltDark.Dir)
 }
+
+func TestSelfBuiltNoneShapeSamplesNoAppTiles(t *testing.T) {
+	e := newSelfEnv(t)
+	e.colors("#69b2ff", "#003055")
+	e.eng.fp = fingerprintA
+	e.setSources(map[string]string{"org.red.App": "/nowhere/red.png"})
+
+	o := e.tiledOpts()
+	o.Shape = untiledShape
+	e.applyOpts(o)
+	require.Equal(t, 1, e.eng.buildCalls)
+	assert.Equal(t, 0, e.eng.dumpCalls, "apps without a tile take no tile color")
+	if e.eng.lastTiles != nil {
+		assert.Empty(t, e.eng.lastTiles.Apps)
+	}
+}

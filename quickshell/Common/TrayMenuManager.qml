@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Services.SystemTray
 import QtQuick
 import qs.Common
+import "../DCommon/Common/IconUrl.js" as IconUrl
 import "../Services/IconThemeIndex.js" as IconIndex
 
 Singleton {
@@ -14,6 +15,7 @@ Singleton {
     property var _trayKeyByItem: new Map()
     property var _iconFallbacks: ({})
     property var _iconFallbackWaiters: ({})
+    readonly property bool _iconColorSupported: Quickshell.hasVersion(0, 4, ["icon-color"])
 
     readonly property var envHiddenTrayIds: {
         const envValue = Quickshell.env("DMS_HIDE_TRAYIDS") || "";
@@ -209,6 +211,14 @@ Singleton {
         return icon;
     }
 
+    // Only an icon theme's own files follow the text color; the URL of anything else stays as it is.
+    function coloredIcon(url, color) {
+        if (!_iconColorSupported || !/^image:\/\/icon\/[^/?&#]+(\?fallback=[^/?&#]+)?$/.test(url))
+            return url;
+        const query = color.a > 0 ? `${url.includes("?") ? "&" : "?"}color=${String(color).slice(-6)}` : "";
+        return IconUrl.withRevision(url + query, Quickshell.iconThemeRevision);
+    }
+
     function resolveIconFallback(icon, callback) {
         const request = iconRequest(icon);
         if (!request || !/^[\w.+-]+$/.test(request.name)) {
@@ -233,7 +243,8 @@ Singleton {
                     IconIndex.add(index, path, [request.dir], [request.dir]);
             }
             const found = index.paths.get(request.name);
-            const url = found ? Paths.toFileUrl(found) : Paths.themedIconPath(request.name);
+            const themed = !found && _iconColorSupported ? Quickshell.iconPath(request.name, true) : "";
+            const url = found ? Paths.toFileUrl(found) : themed || Paths.themedIconPath(request.name);
             if (url)
                 _iconFallbacks[icon] = url;
             const pending = _iconFallbackWaiters[icon] || [];

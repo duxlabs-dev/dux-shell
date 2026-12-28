@@ -8,6 +8,7 @@ import qs.Common
 import qs.Modals.Common
 import qs.Modals.FileBrowser
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.DCommon.Settings as DSettings
 import qs.Modules.Settings.Widgets
@@ -16,6 +17,7 @@ import "../../Common/IconFolders.js" as IconFolders
 import "../../Common/ThemePalette.js" as ThemePalette
 import "../../DCommon/Common/MaterialWallpaper.js" as Art
 import "../../Common/WallpaperFormats.js" as WallpaperFormats
+import "../../Common/WallpaperPosition.js" as WallpaperPosition
 
 Column {
     id: root
@@ -35,6 +37,23 @@ Column {
     readonly property bool dynamicTheme: Theme.currentTheme === Theme.dynamic && Theme.currentThemeCategory !== "registry"
     readonly property var selectedDisplay: Quickshell.screens.find(screen => screen.name === selectedScreen) ?? null
     readonly property real displayAspectRatio: selectedDisplay ? selectedDisplay.width / selectedDisplay.height : Art.designWidth / Art.designHeight
+    readonly property bool wallpaperIsImage: currentWallpaper !== "" && !currentWallpaper.startsWith("#")
+    readonly property bool wallpaperIsStaticImage: wallpaperIsImage && !WallpaperFormats.isVideo(currentWallpaper)
+    readonly property string effectiveFillMode: SessionData.getMonitorWallpaperFillMode(selectedScreen)
+    readonly property var currentPos: {
+        SessionData.wallpaperPositions;
+        SettingsUiState.liveWallpaperPosition;
+        SessionData.perMonitorWallpaper;
+        return SettingsUiState.getLiveWallpaperPosition(selectedScreen, currentWallpaper);
+    }
+    readonly property bool canUndoPosition: {
+        SettingsUiState.wallpaperPositionUndoStack;
+        SessionData.perMonitorWallpaper;
+        return SettingsUiState.canUndoWallpaperPosition(selectedScreen, currentWallpaper);
+    }
+    readonly property bool showPositionControls: wallpaperIsStaticImage && WallpaperPosition.supportsPosition(effectiveFillMode)
+    property bool _editorClaimed: false
+    readonly property bool editorVisible: root.visible && (root.parentModal?.shouldBeVisible ?? true)
     readonly property var themePalette: ThemePalette.pick({
         "primary": Theme.primary,
         "secondary": Theme.secondary,
@@ -73,7 +92,34 @@ Column {
     width: parent?.width ?? 0
     spacing: Theme.spacingL
 
-    Component.onCompleted: WallpaperCyclingService.cyclingActive
+    function _syncEditorClaim(active) {
+        if (active === _editorClaimed)
+            return;
+        _editorClaimed = active;
+        if (active)
+            SettingsUiState.acquireWallpaperEditor();
+        else
+            SettingsUiState.releaseWallpaperEditor();
+    }
+
+    onEditorVisibleChanged: {
+        if (!editorVisible)
+            SettingsUiState.clearLiveWallpaperPosition();
+        _syncEditorClaim(editorVisible);
+    }
+    onSelectedScreenChanged: SettingsUiState.clearLiveWallpaperPosition()
+    onCurrentWallpaperChanged: SettingsUiState.clearLiveWallpaperPosition()
+    onPerMonitorChanged: SettingsUiState.clearLiveWallpaperPosition()
+    onEffectiveFillModeChanged: SettingsUiState.clearLiveWallpaperPosition()
+    Component.onDestruction: {
+        SettingsUiState.clearLiveWallpaperPosition();
+        _syncEditorClaim(false);
+    }
+
+    Component.onCompleted: {
+        _syncEditorClaim(editorVisible);
+        WallpaperCyclingService.cyclingActive;
+    }
 
     function openBrowser() {
         wallpaperBrowserLoader.active = true;
@@ -182,8 +228,18 @@ Column {
                     screenName: root.selectedDisplay?.name ?? ""
                     homePath: root.currentWallpaper
                     homeComposition: SessionData.getMonitorMaterialWallpaper(root.selectedScreen)
+                    homeFillModeName: root.effectiveFillMode
+                    homePosX: root.currentPos.x
+                    homePosY: root.currentPos.y
+                    homeZoomScale: root.currentPos.scale
+                    homeRepositionable: root.showPositionControls
+                    homeCanUndo: root.canUndoPosition && root.showPositionControls
                     aspectRatio: root.displayAspectRatio
                     active: root.parentModal?.shouldBeVisible ?? true
+                    onHomePositionDragged: (x, y) => SettingsUiState.setLiveWallpaperPosition(root.selectedScreen, root.currentWallpaper, x, y, root.currentPos.scale)
+                    onHomePositionCommitted: (x, y) => SettingsUiState.commitWallpaperPosition(root.selectedScreen, root.currentWallpaper, x, y, root.currentPos.scale)
+                    onHomeDragCanceled: SettingsUiState.clearLiveWallpaperPosition()
+                    onHomeUndoRequested: SettingsUiState.undoWallpaperPosition(root.selectedScreen, root.currentWallpaper)
                     onBrowse: root.openBrowser()
                     onPickColor: root.pickColor()
                     onClear: root.clearWallpaper()
@@ -346,6 +402,10 @@ Column {
                         anchors.centerIn: parent
                         implicitSize: Theme.iconSize
                         source: Paths.resolveIconPath("folder")
+                        backer.sourceSize: {
+                            const size = DCommon.Paths.iconLoadSize(folderIcon.source, folderIcon.actualSize, Screen.devicePixelRatio);
+                            return Qt.size(size, size);
+                        }
                         asynchronous: true
                         visible: status === Image.Ready
                     }

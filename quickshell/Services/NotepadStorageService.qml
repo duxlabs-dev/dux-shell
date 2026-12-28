@@ -368,11 +368,8 @@ Singleton {
         var tab = tabs[tabIndex];
         var fileName = userPath.split('/').pop();
 
-        if (tab.isTemporary) {
-            var tempPath = baseDir + "/" + tab.filePath;
-            copyFile(tempPath, userPath);
-            deleteFile(tempPath);
-        }
+        if (tab.isTemporary)
+            deleteFile(tabFullPath(tab));
 
         var newTabs = tabs.slice();
         newTabs[tabIndex] = Object.assign({}, tab, {
@@ -490,10 +487,6 @@ Singleton {
             if (callback)
                 callback();
         });
-    }
-
-    function copyFile(source, destination) {
-        Proc.runCommand("", ["cp", source, destination], null);
     }
 
     function deleteFile(path) {

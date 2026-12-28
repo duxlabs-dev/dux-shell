@@ -156,9 +156,41 @@ PanelWindow {
             height: _active ? Math.round(connectorBlur.connectorRadius * 2) : 0
         }
     }
+    component EdgeBlurCap: Region {
+        required property var anchor
+        required property string side
+        required property real thickness
+        property bool active: true
+
+        readonly property bool _active: active && thickness > 0 && anchor.width > 0 && anchor.height > 0
+        readonly property int _capWidth: (side === "left" || side === "right") ? Math.round(Math.min(thickness, anchor.width)) : anchor.width
+        readonly property int _capHeight: (side === "top" || side === "bottom") ? Math.round(Math.min(thickness, anchor.height)) : anchor.height
+
+        x: !_active ? 0 : (side === "right" ? anchor.x + anchor.width - _capWidth : anchor.x)
+        y: !_active ? 0 : (side === "bottom" ? anchor.y + anchor.height - _capHeight : anchor.y)
+        width: _active ? _capWidth : 0
+        height: _active ? _capHeight : 0
+    }
+    component FarBodyBlurCap: Region {
+        required property string barSide
+        required property var body
+        required property string placement
+        required property real radius
+        property bool active: true
+
+        readonly property bool _active: active && radius > 0
+        readonly property var _rect: SurfaceGeometry.farBodyCapRect(barSide, body, placement, radius, win._dpr)
+        readonly property var _blur: win._seamPaddedBlurRect(_rect)
+
+        x: _active ? _blur.x : 0
+        y: _active ? _blur.y : 0
+        width: _active ? _blur.width : 0
+        height: _active ? _blur.height : 0
+    }
     component DockBlurRegion: Region {
         id: dockBlur
         required property var dockSurface
+        property int dockIndex: -1
         readonly property var descriptor: dockSurface?.descriptor ?? ({
                 visible: false,
                 barSide: "bottom"
@@ -166,6 +198,9 @@ PanelWindow {
         readonly property var geometry: dockSurface?.body ?? Qt.rect(0, 0, 0, 0)
         readonly property real bodyRadius: dockSurface?.radius ?? 0
         readonly property real connectorRadius: dockSurface?.connector ?? 0
+        readonly property bool _startCovered: win._dockCornerKeyHas(dockBlur.dockIndex, true)
+        readonly property bool _endCovered: win._dockCornerKeyHas(dockBlur.dockIndex, false)
+        readonly property string _oppositeBarSide: win._oppositeEdges[dockBlur.descriptor.barSide] ?? ""
 
         Region {
             id: _dockBodyBlurAnchor
@@ -180,18 +215,25 @@ PanelWindow {
             width: _active ? _blur.width : 0
             height: _active ? _blur.height : 0
         }
-        Region {
-            id: _dockBodyBlurCap
-
-            readonly property string _side: dockBlur.descriptor.barSide
-            readonly property bool _active: _dockBodyBlurAnchor._active && _dockBodyBlurAnchor.width > 0 && _dockBodyBlurAnchor.height > 0
-            readonly property int _capWidth: (_side === "left" || _side === "right") ? Math.round(Math.min(dockBlur.connectorRadius, _dockBodyBlurAnchor.width)) : _dockBodyBlurAnchor.width
-            readonly property int _capHeight: (_side === "top" || _side === "bottom") ? Math.round(Math.min(dockBlur.connectorRadius, _dockBodyBlurAnchor.height)) : _dockBodyBlurAnchor.height
-
-            x: !_active ? 0 : (_side === "right" ? _dockBodyBlurAnchor.x + _dockBodyBlurAnchor.width - _capWidth : _dockBodyBlurAnchor.x)
-            y: !_active ? 0 : (_side === "bottom" ? _dockBodyBlurAnchor.y + _dockBodyBlurAnchor.height - _capHeight : _dockBodyBlurAnchor.y)
-            width: _active ? _capWidth : 0
-            height: _active ? _capHeight : 0
+        EdgeBlurCap {
+            anchor: _dockBodyBlurAnchor
+            side: dockBlur.descriptor.barSide
+            thickness: dockBlur.connectorRadius
+            active: _dockBodyBlurAnchor._active
+        }
+        FarBodyBlurCap {
+            barSide: dockBlur.descriptor.barSide
+            body: dockBlur.geometry
+            placement: "left"
+            radius: dockBlur.bodyRadius
+            active: _dockBodyBlurAnchor._active && dockBlur._startCovered
+        }
+        FarBodyBlurCap {
+            barSide: dockBlur.descriptor.barSide
+            body: dockBlur.geometry
+            placement: "right"
+            radius: dockBlur.bodyRadius
+            active: _dockBodyBlurAnchor._active && dockBlur._endCovered
         }
         ConnectorBlurRegion {
             barSide: dockBlur.descriptor.barSide
@@ -207,15 +249,35 @@ PanelWindow {
             bodyActive: _dockBodyBlurAnchor._active
             connectorRadius: dockBlur.connectorRadius
         }
+        ConnectorBlurRegion {
+            barSide: dockBlur._oppositeBarSide
+            body: dockBlur.geometry
+            placement: "left"
+            bodyActive: _dockBodyBlurAnchor._active && barSide !== "" && dockBlur._startCovered
+            connectorRadius: dockBlur.connectorRadius
+        }
+        ConnectorBlurRegion {
+            barSide: dockBlur._oppositeBarSide
+            body: dockBlur.geometry
+            placement: "right"
+            bodyActive: _dockBodyBlurAnchor._active && barSide !== "" && dockBlur._endCovered
+            connectorRadius: dockBlur.connectorRadius
+        }
+    }
+
+    function _dockConnectorLimit(side, rect, radius) {
+        const r = Math.max(0, Math.min(radius, rect.width / 2, rect.height / 2));
+        const thickness = SurfaceGeometry.isVertical(side) ? rect.width : rect.height;
+        return Math.max(0, Math.min(win._ccr, r, thickness - r - win._seamOverlap));
     }
 
     readonly property var _dockSurfaces: {
         win._surfaceRevision;
         return ConnectedModeState.surfaceDescriptorsOfKind(win._screenName, "dock").map(descriptor => {
             const body = SurfaceGeometry.translatedBodyRect(descriptor, win._dpr);
-            const radius = Math.max(0, Math.min(descriptor.surfaceRadius >= 0 ? descriptor.surfaceRadius : win._surfaceRadius, body.width / 2, body.height / 2));
-            const thickness = SurfaceGeometry.isVertical(descriptor.barSide) ? body.width : body.height;
-            const connector = Math.max(0, Math.min(win._ccr, radius, thickness - radius - win._seamOverlap));
+            const rawRadius = descriptor.surfaceRadius >= 0 ? descriptor.surfaceRadius : win._surfaceRadius;
+            const radius = Math.max(0, Math.min(rawRadius, body.width / 2, body.height / 2));
+            const connector = win._dockConnectorLimit(descriptor.barSide, body, rawRadius);
             return {
                 descriptor: descriptor,
                 body: body,
@@ -252,16 +314,101 @@ PanelWindow {
         win._surfaceRevision;
         return ConnectedModeState.surfaceDescriptor(win._screenName, "slideout");
     }
+    readonly property real _edgeFuseTolerance: 1
+    readonly property var _oppositeEdges: ({
+            top: "bottom",
+            bottom: "top",
+            left: "right",
+            right: "left"
+        })
+
+    function _bodyTouchesCutoutEdge(body, edge, eps) {
+        const tol = eps ?? win._edgeFuseTolerance;
+        if (edge === "top")
+            return body.y <= win.cutoutTopInset + tol;
+        if (edge === "bottom")
+            return body.y + body.height >= win.height - win.cutoutBottomInset - tol;
+        if (edge === "left")
+            return body.x <= win.cutoutLeftInset + tol;
+        if (edge === "right")
+            return body.x + body.width >= win.width - win.cutoutRightInset - tol;
+        return false;
+    }
+
+    function _farEdgeCoord(side, rect) {
+        if (side === "top")
+            return rect.y + rect.height;
+        if (side === "bottom")
+            return rect.y;
+        if (side === "left")
+            return rect.x + rect.width;
+        return rect.x;
+    }
+
+    function _pointFusedToDockEdge(edge, edgeAlong, cross, eps) {
+        const tol = eps ?? win._edgeFuseTolerance;
+        const horizontal = SurfaceGeometry.isHorizontal(edge);
+        for (const d of win._dockSurfaces) {
+            if (!d.descriptor.visible || d.body.width <= 0 || d.body.height <= 0 || d.descriptor.barSide !== edge)
+                continue;
+            const db = d.body;
+            const dockAlong = win._farEdgeCoord(edge, db);
+            const touches = (edge === "top" || edge === "left") ? edgeAlong <= dockAlong + tol : edgeAlong >= dockAlong - tol;
+            const spanStart = horizontal ? db.x : db.y;
+            const spanEnd = horizontal ? db.x + db.width : db.y + db.height;
+            const inset = Math.max(0, d.radius - tol);
+            if (touches && cross >= spanStart + inset && cross <= spanEnd - inset)
+                return d;
+        }
+        return null;
+    }
+
+    function _oppositeEdgeCornerFusion(side, body) {
+        const edge = win._oppositeEdges[side] ?? "";
+        if (!edge)
+            return { start: false, end: false, startRadius: 0, endRadius: 0 };
+        if (win._bodyTouchesCutoutEdge(body, edge))
+            return { start: true, end: true, startRadius: win._effectivePopoutFarCcr, endRadius: win._effectivePopoutFarCcr };
+        const horizontal = SurfaceGeometry.isHorizontal(side);
+        const edgeAlong = win._farEdgeCoord(side, body);
+        const startDock = win._pointFusedToDockEdge(edge, edgeAlong, horizontal ? body.x : body.y);
+        const endDock = win._pointFusedToDockEdge(edge, edgeAlong, horizontal ? body.x + body.width : body.y + body.height);
+        return {
+            start: startDock !== null,
+            end: endDock !== null,
+            startRadius: startDock ? startDock.connector : 0,
+            endRadius: endDock ? endDock.connector : 0
+        };
+    }
+
+    function _slideoutEdgeFused(side, body, edge) {
+        if (side !== "left" && side !== "right")
+            return true;
+        if (win._bodyTouchesCutoutEdge(body, edge))
+            return true;
+        const edgeY = edge === "top" ? body.y : body.y + body.height;
+        const innerX = side === "right" ? body.x : body.x + body.width;
+        return win._pointFusedToDockEdge(edge, edgeY, innerX) !== null;
+    }
+
     readonly property var _slideoutSurface: {
         const descriptor = win._slideoutDescriptor;
         if (!win._connectedActive || !descriptor.visible)
             return null;
-        const body = win._clampNear(descriptor.barSide, SurfaceGeometry.animatedBodyRect(descriptor, win._dpr));
+        // Clamp against the frame cutout before animating so a same-edge dock band retracts smoothly to 0.
+        const base = win._clampNear(descriptor.barSide, SurfaceGeometry.bodyRect(descriptor, win._dpr));
+        const body = SurfaceGeometry.animatedBodyRect(Object.assign({}, descriptor, {
+            "bodyRect": base,
+            "overflowTop": 0,
+            "overflowBottom": 0
+        }), win._dpr);
         if (body.width < 1 || body.height < 1)
             return null;
         return {
             descriptor: descriptor,
             body: body,
+            startFused: win._slideoutEdgeFused(descriptor.barSide, body, "top"),
+            endFused: win._slideoutEdgeFused(descriptor.barSide, body, "bottom"),
             radii: SurfaceGeometry.connectorRadii(descriptor, body, win._ccr, win._surfaceRadius, win._dpr, true)
         };
     }
@@ -326,11 +473,20 @@ PanelWindow {
     readonly property real _effectiveNotifFarEndCcr: win._notifFarRadii.farEnd
     readonly property real _effectiveNotifMaxCcr: Math.max(win._effectiveNotifStartCcr, win._effectiveNotifEndCcr)
     readonly property real _effectiveNotifFarExtent: Math.max(win._effectiveNotifFarStartCcr, win._effectiveNotifFarEndCcr)
-    readonly property var _modalRadii: SurfaceGeometry.connectorRadii(win._modalDescriptor, win._modalBodyGeometry, win._ccr, win._surfaceRadius, win._dpr, true)
-    readonly property real _effectiveModalCcr: win._modalRadii.near
+    readonly property real _modalSurfaceRadius: {
+        const r = win._modalDescriptor.surfaceRadius;
+        return r >= 0 ? r : win._surfaceRadius;
+    }
+    readonly property var _modalRadii: SurfaceGeometry.connectorRadii(win._modalDescriptor, win._modalBodyGeometry, win._ccr, win._modalSurfaceRadius, win._dpr, true)
+    readonly property real _modalDockConnectorLimit: {
+        if (win._modalDescriptor.surfaceRadius < 0)
+            return win._ccr;
+        return win._dockConnectorLimit(win._modalDescriptor.barSide, win._modalBodyGeometry, win._modalSurfaceRadius);
+    }
+    readonly property real _effectiveModalCcr: Math.min(win._modalRadii.near, win._modalDockConnectorLimit)
     readonly property real _effectiveModalFarCcr: win._modalRadii.far
-    readonly property real _effectiveModalStartCcr: win._modalRadii.start
-    readonly property real _effectiveModalEndCcr: win._modalRadii.end
+    readonly property real _effectiveModalStartCcr: Math.min(win._modalRadii.start, win._modalDockConnectorLimit)
+    readonly property real _effectiveModalEndCcr: Math.min(win._modalRadii.end, win._modalDockConnectorLimit)
     readonly property real _effectiveModalFarStartCcr: win._modalRadii.farStart
     readonly property real _effectiveModalFarEndCcr: win._modalRadii.farEnd
     readonly property real _effectiveModalFarExtent: Math.max(win._effectiveModalFarStartCcr, win._effectiveModalFarEndCcr)
@@ -370,7 +526,10 @@ PanelWindow {
         const omitE = s.radii.farEndCr > 0;
         const bodyR = s.radii.surfaceRadius;
         const nearS = omitS || s.detached ? bodyR : 0, nearE = omitE || s.detached ? bodyR : 0;
-        const farS = omitS ? 0 : bodyR, farE = omitE ? 0 : bodyR;
+        const farStartFused = s.farStartFused !== false;
+        const farEndFused = s.farEndFused !== false;
+        const farS = (omitS && farStartFused) || s.fuseOppositeStart ? 0 : bodyR;
+        const farE = (omitE && farEndFused) || s.fuseOppositeEnd ? 0 : bodyR;
         // A detached corner away from the popout edge stays round; a fillet would bridge a gap the blur leaves out.
         const kS = s.detached && !s.startFused ? 0 : omitS ? fc : sc;
         const kE = s.detached && !s.endFused ? 0 : omitE ? fc : ec;
@@ -404,6 +563,46 @@ PanelWindow {
         })
 
     // Slots 0-3 hold popout, modal, notification and docks; each kind is cached separately so animating one doesn't rebuild static slots.
+    readonly property var _clampedPopoutBody: {
+        win._surfaceRevision;
+        const p = win._popoutBodyGeometry;
+        if (!win._popoutDescriptor.visible || win._popoutDescriptor.screenName !== win._screenName || p.width <= 0 || p.height <= 0)
+            return null;
+        const clamped = win._clampNear(win._popoutDescriptor.barSide, p);
+        return (clamped.width > 0 && clamped.height > 0) ? clamped : null;
+    }
+
+    // Covers far corners fused against the opposite cutout edge/dock or a flush perpendicular slideout.
+    readonly property var _popoutFarCornerFusion: {
+        const clamped = win._clampedPopoutBody;
+        if (!clamped)
+            return { start: false, end: false, startRadius: 0, endRadius: 0, slideoutStartRadius: 0, slideoutEndRadius: 0 };
+        const side = win._popoutDescriptor.barSide;
+        const base = Object.assign({ slideoutStartRadius: 0, slideoutEndRadius: 0 }, win._oppositeEdgeCornerFusion(side, clamped));
+        const sl = win._slideoutSurface;
+        if (!sl || !SurfaceGeometry.isHorizontal(side))
+            return base;
+        const sb = sl.body;
+        const slSide = sl.descriptor.barSide;
+        const tol = win._edgeFuseTolerance;
+        const farY = win._farEdgeCoord(side, clamped);
+        const inVerticalSpan = farY >= sb.y - tol && farY <= sb.y + sb.height + tol;
+        if (!inVerticalSpan)
+            return base;
+        const touchStart = slSide === "left" && clamped.x <= sb.x + sb.width + tol && clamped.x >= sb.x - tol;
+        const touchEnd = slSide === "right" && clamped.x + clamped.width >= sb.x - tol && clamped.x + clamped.width <= sb.x + sb.width + tol;
+        if (!touchStart && !touchEnd)
+            return base;
+        return {
+            start: base.start || touchStart,
+            end: base.end || touchEnd,
+            startRadius: base.startRadius,
+            endRadius: base.endRadius,
+            slideoutStartRadius: touchStart ? win._effectivePopoutFarCcr : 0,
+            slideoutEndRadius: touchEnd ? win._effectivePopoutFarCcr : 0
+        };
+    }
+
     readonly property var _popoutSdfSlot: {
         win._surfaceRevision;
         const p = win._popoutBodyGeometry;
@@ -417,6 +616,8 @@ PanelWindow {
                 "width": p.width,
                 "height": p.height
             },
+            "fuseOppositeStart": win._popoutFarCornerFusion.start,
+            "fuseOppositeEnd": win._popoutFarCornerFusion.end,
             "radii": {
                 "farCr": win._effectivePopoutFarCcr,
                 "startCr": win._effectivePopoutStartCcr,
@@ -447,7 +648,7 @@ PanelWindow {
                 "endCr": win._effectiveModalEndCcr,
                 "farStartCr": win._effectiveModalFarStartCcr,
                 "farEndCr": win._effectiveModalFarEndCcr,
-                "surfaceRadius": win._surfaceRadius
+                "surfaceRadius": win._modalSurfaceRadius
             }
         });
     }
@@ -480,10 +681,51 @@ PanelWindow {
         });
     }
 
+    function _dockFarCornerCovered(dockSide, dk, isStart) {
+        const opp = win._oppositeEdges[dockSide] ?? "";
+        const pb = win._clampedPopoutBody;
+        if (!opp || !pb || win._popoutDescriptor.barSide !== opp)
+            return false;
+        const tol = win._edgeFuseTolerance;
+        const horizontal = SurfaceGeometry.isHorizontal(dockSide);
+        const cornerCross = horizontal ? (isStart ? dk.x : dk.x + dk.width) : (isStart ? dk.y : dk.y + dk.height);
+        const popStart = horizontal ? pb.x : pb.y;
+        const popEnd = horizontal ? pb.x + pb.width : pb.y + pb.height;
+        const popFar = win._farEdgeCoord(opp, pb);
+        const dockFar = win._farEdgeCoord(dockSide, dk);
+        const touches = (dockSide === "bottom" || dockSide === "right") ? popFar >= dockFar - tol : popFar <= dockFar + tol;
+        // Match against the popout's flat edge so the dock corner turns sharp whenever the popout covers it.
+        return touches && cornerCross >= popStart - tol && cornerCross <= popEnd + tol;
+    }
+
+    readonly property string _dockCoveredCornersKey: {
+        const parts = [];
+        for (let i = 0; i < win._dockSurfaces.length; i++) {
+            const surface = win._dockSurfaces[i];
+            const dk = surface.body;
+            if (!surface.descriptor.visible || dk.width <= 0 || dk.height <= 0)
+                continue;
+            const side = surface.descriptor.barSide;
+            if (win._dockFarCornerCovered(side, dk, true))
+                parts.push(i + ":s");
+            if (win._dockFarCornerCovered(side, dk, false))
+                parts.push(i + ":e");
+        }
+        return parts.join(",");
+    }
+
+    function _dockCornerKeyHas(index, isStart) {
+        if (index < 0 || !win._dockCoveredCornersKey)
+            return false;
+        const token = index + (isStart ? ":s" : ":e");
+        return ("," + win._dockCoveredCornersKey + ",").indexOf("," + token + ",") !== -1;
+    }
+
     readonly property var _dockSdfSlots: {
         win._surfaceRevision;
         const out = [];
-        for (const surface of win._dockSurfaces) {
+        for (let i = 0; i < win._dockSurfaces.length; i++) {
+            const surface = win._dockSurfaces[i];
             const dk = surface.body;
             if (!win._connectedActive || !surface.descriptor.visible || dk.width <= 0 || dk.height <= 0)
                 continue;
@@ -495,6 +737,8 @@ PanelWindow {
                     "width": dk.width,
                     "height": dk.height
                 },
+                "fuseOppositeStart": win._dockCornerKeyHas(i, true),
+                "fuseOppositeEnd": win._dockCornerKeyHas(i, false),
                 "radii": {
                     "farCr": surface.connector,
                     "startCr": surface.connector,
@@ -552,6 +796,8 @@ PanelWindow {
         return win._sdfSlot({
             "side": slideout.descriptor.barSide,
             "body": slideout.body,
+            "farStartFused": slideout.startFused,
+            "farEndFused": slideout.endFused,
             "radii": {
                 "farCr": slideout.radii.far,
                 "startCr": slideout.radii.start,
@@ -712,6 +958,12 @@ PanelWindow {
             width: _active ? _capWidth : 0
             height: _active ? _capHeight : 0
         }
+        EdgeBlurCap {
+            anchor: _popoutBodyBlurAnchor
+            side: win._oppositeEdges[win._popoutDescriptor.barSide] ?? ""
+            thickness: win._surfaceRadius
+            active: _popoutBodyBlurAnchor._active && win._popoutFarCornerFusion.start && win._popoutFarCornerFusion.end
+        }
         ConnectorBlurRegion {
             barSide: win._popoutDescriptor.barSide
             body: win._popoutBodyGeometry
@@ -726,31 +978,19 @@ PanelWindow {
             bodyActive: _popoutBodyBlurAnchor._active
             connectorRadius: win._popoutConnectorRadiusRight
         }
-        Region {
-            id: _popoutFarStartBodyBlurCap
-
-            readonly property real _radius: win._effectivePopoutFarStartCcr
-            readonly property bool _active: _popoutBodyBlurAnchor._active && _radius > 0
-            readonly property var _rect: SurfaceGeometry.farBodyCapRect(win._popoutDescriptor.barSide, win._popoutBodyGeometry, "left", _radius, win._dpr)
-            readonly property var _blur: win._seamPaddedBlurRect(_rect)
-
-            x: _active ? _blur.x : 0
-            y: _active ? _blur.y : 0
-            width: _active ? _blur.width : 0
-            height: _active ? _blur.height : 0
+        FarBodyBlurCap {
+            barSide: win._popoutDescriptor.barSide
+            body: win._popoutBodyGeometry
+            placement: "left"
+            radius: Math.max(win._effectivePopoutFarStartCcr, (win._popoutFarCornerFusion.start && !win._popoutFarCornerFusion.end) ? win._surfaceRadius : 0)
+            active: _popoutBodyBlurAnchor._active
         }
-        Region {
-            id: _popoutFarEndBodyBlurCap
-
-            readonly property real _radius: win._effectivePopoutFarEndCcr
-            readonly property bool _active: _popoutBodyBlurAnchor._active && _radius > 0
-            readonly property var _rect: SurfaceGeometry.farBodyCapRect(win._popoutDescriptor.barSide, win._popoutBodyGeometry, "right", _radius, win._dpr)
-            readonly property var _blur: win._seamPaddedBlurRect(_rect)
-
-            x: _active ? _blur.x : 0
-            y: _active ? _blur.y : 0
-            width: _active ? _blur.width : 0
-            height: _active ? _blur.height : 0
+        FarBodyBlurCap {
+            barSide: win._popoutDescriptor.barSide
+            body: win._popoutBodyGeometry
+            placement: "right"
+            radius: Math.max(win._effectivePopoutFarEndCcr, (win._popoutFarCornerFusion.end && !win._popoutFarCornerFusion.start) ? win._surfaceRadius : 0)
+            active: _popoutBodyBlurAnchor._active
         }
         ConnectorBlurRegion {
             barSide: win._popoutDescriptor.barSide
@@ -758,7 +998,7 @@ PanelWindow {
             placement: "left"
             far: true
             bodyActive: _popoutBodyBlurAnchor._active
-            connectorRadius: win._effectivePopoutFarStartCcr
+            connectorRadius: Math.max(win._effectivePopoutFarStartCcr, win._popoutFarCornerFusion.slideoutStartRadius)
         }
         ConnectorBlurRegion {
             barSide: win._popoutDescriptor.barSide
@@ -766,20 +1006,38 @@ PanelWindow {
             placement: "right"
             far: true
             bodyActive: _popoutBodyBlurAnchor._active
-            connectorRadius: win._effectivePopoutFarEndCcr
+            connectorRadius: Math.max(win._effectivePopoutFarEndCcr, win._popoutFarCornerFusion.slideoutEndRadius)
+        }
+        ConnectorBlurRegion {
+            barSide: win._oppositeEdges[win._popoutDescriptor.barSide] ?? ""
+            body: win._popoutBodyGeometry
+            placement: "left"
+            bodyActive: _popoutBodyBlurAnchor._active && barSide !== "" && win._popoutFarCornerFusion.start
+            connectorRadius: win._popoutFarCornerFusion.startRadius
+        }
+        ConnectorBlurRegion {
+            barSide: win._oppositeEdges[win._popoutDescriptor.barSide] ?? ""
+            body: win._popoutBodyGeometry
+            placement: "right"
+            bodyActive: _popoutBodyBlurAnchor._active && barSide !== "" && win._popoutFarCornerFusion.end
+            connectorRadius: win._popoutFarCornerFusion.endRadius
         }
 
         DockBlurRegion {
             dockSurface: win._dockSurfaces[0] ?? null
+            dockIndex: 0
         }
         DockBlurRegion {
             dockSurface: win._dockSurfaces[1] ?? null
+            dockIndex: 1
         }
         DockBlurRegion {
             dockSurface: win._dockSurfaces[2] ?? null
+            dockIndex: 2
         }
         DockBlurRegion {
             dockSurface: win._dockSurfaces[3] ?? null
+            dockIndex: 3
         }
         DockBlurRegion {
             dockSurface: win._islandSurface
@@ -874,27 +1132,47 @@ PanelWindow {
             id: _slideoutBodyBlurAnchor
 
             readonly property bool _active: win._blurSurfacesActive && win._slideoutSurface !== null
+            readonly property bool _hasFreeFarCorner: _active && (!win._slideoutSurface.startFused || !win._slideoutSurface.endFused)
 
             readonly property var _blur: win._seamPaddedBlurRect(win._slideoutSurface?.body ?? win._emptyRect)
 
+            radius: _hasFreeFarCorner ? win._surfaceRadius : 0
             x: _active ? _blur.x : 0
             y: _active ? _blur.y : 0
             width: _active ? _blur.width : 0
             height: _active ? _blur.height : 0
+        }
+        EdgeBlurCap {
+            anchor: _slideoutBodyBlurAnchor
+            side: win._slideoutDescriptor.barSide
+            thickness: win._surfaceRadius
+            active: _slideoutBodyBlurAnchor._hasFreeFarCorner
+        }
+        EdgeBlurCap {
+            anchor: _slideoutBodyBlurAnchor
+            side: "top"
+            thickness: win._surfaceRadius
+            active: _slideoutBodyBlurAnchor._hasFreeFarCorner && win._slideoutSurface.startFused
+        }
+        EdgeBlurCap {
+            anchor: _slideoutBodyBlurAnchor
+            side: "bottom"
+            thickness: win._surfaceRadius
+            active: _slideoutBodyBlurAnchor._hasFreeFarCorner && win._slideoutSurface.endFused
         }
         ConnectorBlurRegion {
             barSide: win._slideoutDescriptor.barSide
             body: win._slideoutSurface?.body ?? win._emptyRect
             placement: "left"
             far: true
-            connectorRadius: _slideoutBodyBlurAnchor._active ? Math.min(win._slideoutSurface.radii.farStart, win._slideoutSurface.body.width) : 0
+            connectorRadius: _slideoutBodyBlurAnchor._active && win._slideoutSurface.startFused ? Math.min(win._slideoutSurface.radii.farStart, win._slideoutSurface.body.width) : 0
         }
         ConnectorBlurRegion {
             barSide: win._slideoutDescriptor.barSide
             body: win._slideoutSurface?.body ?? win._emptyRect
             placement: "right"
             far: true
-            connectorRadius: _slideoutBodyBlurAnchor._active ? Math.min(win._slideoutSurface.radii.farEnd, win._slideoutSurface.body.width) : 0
+            connectorRadius: _slideoutBodyBlurAnchor._active && win._slideoutSurface.endFused ? Math.min(win._slideoutSurface.radii.farEnd, win._slideoutSurface.body.width) : 0
         }
 
         Region {
@@ -910,19 +1188,11 @@ PanelWindow {
             width: _active ? _blur.width : 0
             height: _active ? _blur.height : 0
         }
-        Region {
-            id: _modalBodyBlurCap
-
-            readonly property string _side: win._modalDescriptor.barSide
-            readonly property real _capThickness: win._modalBlurCapThickness()
-            readonly property bool _active: _modalBodyBlurAnchor._active && _capThickness > 0 && _modalBodyBlurAnchor.width > 0 && _modalBodyBlurAnchor.height > 0
-            readonly property int _capWidth: (_side === "left" || _side === "right") ? Math.round(Math.min(_capThickness, _modalBodyBlurAnchor.width)) : _modalBodyBlurAnchor.width
-            readonly property int _capHeight: (_side === "top" || _side === "bottom") ? Math.round(Math.min(_capThickness, _modalBodyBlurAnchor.height)) : _modalBodyBlurAnchor.height
-
-            x: !_active ? 0 : (_side === "right" ? _modalBodyBlurAnchor.x + _modalBodyBlurAnchor.width - _capWidth : _modalBodyBlurAnchor.x)
-            y: !_active ? 0 : (_side === "bottom" ? _modalBodyBlurAnchor.y + _modalBodyBlurAnchor.height - _capHeight : _modalBodyBlurAnchor.y)
-            width: _active ? _capWidth : 0
-            height: _active ? _capHeight : 0
+        EdgeBlurCap {
+            anchor: _modalBodyBlurAnchor
+            side: win._modalDescriptor.barSide
+            thickness: win._modalBlurCapThickness()
+            active: _modalBodyBlurAnchor._active
         }
         ConnectorBlurRegion {
             barSide: win._modalDescriptor.barSide
@@ -1021,7 +1291,7 @@ PanelWindow {
 
     function _modalBlurCapThickness() {
         const extent = win._modalArcExtent;
-        return Math.max(0, Math.min(win._effectiveModalCcr, extent - win._surfaceRadius));
+        return Math.max(0, Math.min(win._effectiveModalCcr, extent - win._modalSurfaceRadius));
     }
 
     function _popoutBlurCapThickness() {

@@ -1,8 +1,10 @@
 package geolocation
 
 import (
+	"context"
 	"fmt"
 	"sync"
+	"time"
 
 	"github.com/duxlabs-dev/dux-go/dbusutil"
 	"github.com/duxlabs-dev/dux-go/syncmap"
@@ -14,14 +16,13 @@ const (
 	dbusGeoClueService   = "org.freedesktop.GeoClue2"
 	dbusGeoCluePath      = "/org/freedesktop/GeoClue2"
 	dbusGeoClueInterface = dbusGeoClueService
+	dbusPropertiesSet    = "org.freedesktop.DBus.Properties.Set"
 
 	dbusGeoClueManagerPath      = dbusGeoCluePath + "/Manager"
 	dbusGeoClueManagerInterface = dbusGeoClueInterface + ".Manager"
 	dbusGeoClueManagerGetClient = dbusGeoClueManagerInterface + ".GetClient"
 
 	dbusGeoClueClientInterface       = dbusGeoClueInterface + ".Client"
-	dbusGeoClueClientDesktopId       = dbusGeoClueClientInterface + ".DesktopId"
-	dbusGeoClueClientTimeThreshold   = dbusGeoClueClientInterface + ".TimeThreshold"
 	dbusGeoClueClientTimeStart       = dbusGeoClueClientInterface + ".Start"
 	dbusGeoClueClientTimeStop        = dbusGeoClueClientInterface + ".Stop"
 	dbusGeoClueClientLocationUpdated = dbusGeoClueClientInterface + ".LocationUpdated"
@@ -31,10 +32,15 @@ const (
 	dbusGeoClueLocationLongitude = dbusGeoClueLocationInterface + ".Longitude"
 )
 
+// GetClient can stay unanswered until geoclue quits, 60s later.
+const geoClueSetupTimeout = 3 * time.Second
+
+const geoClueFixTimeout = 5 * time.Second
+
 type GeoClueClient struct {
 	currLocation  *Location
 	locationMutex sync.RWMutex
-	seedOnce      sync.Once
+	seedMutex     sync.Mutex
 
 	dbusConn   *dbus.Conn
 	clientPath dbus.ObjectPath
@@ -42,6 +48,9 @@ type GeoClueClient struct {
 
 	stopChan chan struct{}
 	sigWG    sync.WaitGroup
+
+	settled chan struct{}
+	settle  func()
 
 	subscribers syncmap.Map[string, chan Location]
 }
@@ -56,12 +65,14 @@ func newGeoClueClient() (*GeoClueClient, error) {
 		dbusConn: dbusConn,
 		stopChan: make(chan struct{}),
 		signals:  make(chan *dbus.Signal, 256),
+		settled:  make(chan struct{}),
 
 		currLocation: &Location{
 			Latitude:  0.0,
 			Longitude: 0.0,
 		},
 	}
+	c.settle = sync.OnceFunc(func() { close(c.settled) })
 
 	if err := c.setupClient(); err != nil {
 		return nil, err
@@ -81,7 +92,6 @@ func (c *GeoClueClient) Close() {
 
 	if c.signals != nil {
 		c.dbusConn.RemoveSignal(c.signals)
-		close(c.signals)
 	}
 
 	c.subscribers.Range(func(key string, ch chan Location) bool {
@@ -106,16 +116,21 @@ func (c *GeoClueClient) Unsubscribe(id string) {
 func (c *GeoClueClient) setupClient() error {
 	managerObj := c.dbusConn.Object(dbusGeoClueService, dbusGeoClueManagerPath)
 
-	if err := managerObj.Call(dbusGeoClueManagerGetClient, 0).Store(&c.clientPath); err != nil {
+	ctx, cancel := context.WithTimeout(context.Background(), geoClueSetupTimeout)
+	defer cancel()
+	if err := managerObj.CallWithContext(ctx, dbusGeoClueManagerGetClient, 0).Store(&c.clientPath); err != nil {
 		return fmt.Errorf("failed to create GeoClue2 client: %w", err)
 	}
 
 	clientObj := c.dbusConn.Object(dbusGeoClueService, c.clientPath)
-	if err := clientObj.SetProperty(dbusGeoClueClientDesktopId, "dms"); err != nil {
+	setProperty := func(name string, value any) error {
+		return clientObj.CallWithContext(ctx, dbusPropertiesSet, 0, dbusGeoClueClientInterface, name, dbus.MakeVariant(value)).Err
+	}
+	if err := setProperty("DesktopId", "dms"); err != nil {
 		return fmt.Errorf("failed to set desktop ID: %w", err)
 	}
 
-	if err := clientObj.SetProperty(dbusGeoClueClientTimeThreshold, uint(10)); err != nil {
+	if err := setProperty("TimeThreshold", uint(10)); err != nil {
 		return fmt.Errorf("failed to set time threshold: %w", err)
 	}
 
@@ -136,13 +151,19 @@ func (c *GeoClueClient) startSignalPump() error {
 	c.sigWG.Go(func() {
 
 		clientObj := c.dbusConn.Object(dbusGeoClueService, c.clientPath)
-		clientObj.Call(dbusGeoClueClientTimeStart, 0)
+		started := clientObj.Go(dbusGeoClueClientTimeStart, 0, make(chan *dbus.Call, 1)).Done
 		defer clientObj.Call(dbusGeoClueClientTimeStop, 0)
+		time.AfterFunc(geoClueFixTimeout, c.settle)
 
 		for {
 			select {
 			case <-c.stopChan:
 				return
+			case call := <-started:
+				if call.Err != nil {
+					log.Warnf("GeoClue: Start failed: %v", call.Err)
+					c.settle()
+				}
 			case sig, ok := <-c.signals:
 				if !ok {
 					return
@@ -196,13 +217,14 @@ func (c *GeoClueClient) handleLocationUpdated(path dbus.ObjectPath) error {
 	c.currLocation.Longitude = dbusutil.AsOr(long, 0.0)
 	c.locationMutex.Unlock()
 
+	c.settle()
 	c.notifySubscribers()
 	return nil
 }
 
 func (c *GeoClueClient) notifySubscribers() {
-	currentLocation, err := c.GetLocation()
-	if err != nil {
+	currentLocation := c.currentLocation()
+	if !currentLocation.known() {
 		return
 	}
 
@@ -216,30 +238,40 @@ func (c *GeoClueClient) notifySubscribers() {
 	})
 }
 
-func (c *GeoClueClient) SeedLocation(loc Location) {
+// seedLocation keeps a GeoClue fix that arrived during the IP lookup.
+func (c *GeoClueClient) seedLocation(loc Location) Location {
 	c.locationMutex.Lock()
 	defer c.locationMutex.Unlock()
-	c.currLocation.Latitude = loc.Latitude
-	c.currLocation.Longitude = loc.Longitude
+	if c.currLocation.known() {
+		return *c.currLocation
+	}
+	log.Info("Seeded GeoClue2 with IP location")
+	*c.currLocation = loc
+	return loc
 }
 
 func (c *GeoClueClient) GetLocation() (Location, error) {
-	loc := c.currentLocation()
-	if loc.Latitude != 0 || loc.Longitude != 0 {
+	if loc := c.currentLocation(); loc.known() {
 		return loc, nil
 	}
 
-	c.seedOnce.Do(func() {
-		ipLoc, err := fetchIPLocation()
-		if err != nil {
-			log.Warnf("GeoClue2 has no fix, IP location seed failed: %v", err)
-			return
-		}
-		log.Info("Seeded GeoClue2 with IP location")
-		c.SeedLocation(Location{Latitude: ipLoc.Latitude, Longitude: ipLoc.Longitude})
-	})
+	select {
+	case <-c.settled:
+	case <-c.stopChan:
+		return Location{}, errClosed
+	}
 
-	return c.currentLocation(), nil
+	c.seedMutex.Lock()
+	defer c.seedMutex.Unlock()
+	if loc := c.currentLocation(); loc.known() {
+		return loc, nil
+	}
+
+	ipLoc, err := fetchIPLocation()
+	if err != nil {
+		return Location{}, fmt.Errorf("GeoClue2 has no fix, IP location seed failed: %w", err)
+	}
+	return c.seedLocation(ipLoc.Location), nil
 }
 
 func (c *GeoClueClient) currentLocation() Location {
