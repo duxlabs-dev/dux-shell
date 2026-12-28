@@ -128,7 +128,7 @@ DFloatingWindow {
 
             DFab {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Let's go"
+                text: I18n.tr("Close")
                 iconName: "check"
                 colorRole: "primary"
                 onClicked: root.dismiss()

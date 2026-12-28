@@ -5,10 +5,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipolicy"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/spf13/afero"
 )
 
@@ -28,7 +29,13 @@ func (s Source) Official() bool {
 	return s.Name == OfficialName
 }
 
-var nameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
+var nameRe = lazyregexp.New(`^[a-z0-9][a-z0-9-]{0,31}$`)
+
+// CacheDir holds the registry clones shared by the plugin and theme registries. It sits in the
+// user's cache dir, not the shared temp dir, so another local user cannot plant a clone there.
+func CacheDir() string {
+	return filepath.Join(utils.XDGCacheHome(), utils.AppDirName, "registries")
+}
 
 func configPath() (string, error) {
 	configDir, err := os.UserConfigDir()
@@ -56,7 +63,7 @@ func Load(fs afero.Fs) []Source {
 		return sources
 	}
 	for _, s := range extras {
-		if !nameRe.MatchString(s.Name) || s.Name == OfficialName || s.URL == "" {
+		if !nameRe().MatchString(s.Name) || s.Name == OfficialName || s.URL == "" {
 			continue
 		}
 		sources = append(sources, s)
@@ -101,7 +108,7 @@ func Add(fs afero.Fs, name, url string) error {
 	name = strings.TrimSpace(name)
 	url = strings.TrimSpace(url)
 
-	if !nameRe.MatchString(name) {
+	if !nameRe().MatchString(name) {
 		return fmt.Errorf("invalid registry name %q: use 1-32 lowercase letters, digits or hyphens", name)
 	}
 	if name == OfficialName {

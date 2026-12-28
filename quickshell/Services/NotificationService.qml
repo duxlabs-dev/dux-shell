@@ -8,6 +8,7 @@ import Quickshell.Services.Notifications
 import qs.Common
 import qs.Services
 import "../Common/Format.js" as Format
+import "../Common/HtmlSanitize.js" as HtmlSanitize
 import "../Common/IslandActivities.js" as Activities
 import "../Common/markdown2html.js" as Markdown2Html
 
@@ -197,10 +198,7 @@ Singleton {
                     continue;
                 const urg = typeof item.urgency === "number" ? item.urgency : 1;
                 const body = item.body || "";
-                let htmlBody = item.htmlBody || _resolveHtmlBody(body);
-                if (htmlBody) {
-                    htmlBody = htmlBody.replace(/<img\b[^>]*>/gi, "");
-                }
+                const htmlBody = item.htmlBody ? HtmlSanitize.sanitize(item.htmlBody) : _resolveHtmlBody(body);
                 const sourceNotificationId = (item.sourceNotificationId || item.id || "").toString();
                 let historyId = (item.id || "").toString();
                 if (!historyId || seenIds[historyId]) {
@@ -228,19 +226,40 @@ Singleton {
             historyLoaded = true;
             if ((maxAgeMs > 0 && loaded.length !== (historyAdapter.notifications || []).length) || needsRewrite)
                 saveHistory();
+            _sweepOrphanedImages();
         } catch (e) {
             log.warn("load history failed:", e);
             historyLoaded = true;
         }
     }
 
+    function _sweepOrphanedImages() {
+        // An unparseable history file also reaches onLoaded, with no entries.
+        if (!historyAdapter.notifications?.length)
+            return;
+        const command = ["find", imageCacheDir, "-maxdepth", "1", "-type", "f", "-name", "notif_*.png", "-mmin", "+60"];
+        for (const item of historyList) {
+            const name = item.image.split("/").pop();
+            if (/^notif_\d+_\d+\.png$/.test(name))
+                command.push("!", "-name", name);
+        }
+        Quickshell.execDetached([...command, "-delete"]);
+    }
+
     function _deleteCachedImage(imagePath) {
         if (!imagePath || !imagePath.startsWith("file://"))
             return;
-        const filePath = imagePath.replace("file://", "");
-        if (filePath.startsWith(imageCacheDir)) {
-            Quickshell.execDetached(["rm", "-f", filePath]);
-        }
+        const filePath = imagePath.slice("file://".length);
+        const fileName = filePath.slice(imageCacheDir.length + 1);
+        if (!filePath.startsWith(imageCacheDir + "/") || !/^notif_\d+_\d+\.png$/.test(fileName))
+            return;
+        Quickshell.execDetached(["rm", "-f", filePath]);
+    }
+
+    function findHistoryEntry(wrapper) {
+        const sourceId = wrapper.notification.id.toString();
+        const timestamp = wrapper.time.getTime();
+        return historyList.find(item => item.sourceNotificationId === sourceId && item.timestamp === timestamp);
     }
 
     function removeFromHistory(notificationId) {
@@ -339,6 +358,12 @@ Singleton {
         });
     }
 
+    // niri announces every window capture it makes for `dms screenshot window`, which sends its own notification.
+    function _isNiriWindowCapture(notif) {
+        // The path is the app icon up to niri 26.04 and the image-path hint after it.
+        return notif.appName === "niri" && [notif.appIcon, notif.image].some(path => /\/dms-window-\d+\.png$/.test(path));
+    }
+
     function _findActiveDuplicate(notif) {
         const key = _notificationDedupKey(notif);
         if (!key)
@@ -388,12 +413,6 @@ Singleton {
             notificationQueue.splice(idx, 1);
         }
         notificationQueue = [...notificationQueue, wrapper];
-    }
-
-    function _initWrapperPersistence(wrapper) {
-        const timeoutMs = wrapper.timer ? wrapper.timer.interval : 5000;
-        const isCritical = wrapper && wrapper.urgency === NotificationUrgency.Critical;
-        wrapper.isPersistent = isCritical || (timeoutMs === 0);
     }
 
     function _shouldSaveToHistory(urgency, forceDisable) {
@@ -735,6 +754,9 @@ Singleton {
         persistenceSupported: true
 
         onNotification: notif => {
+            if (_isNiriWindowCapture(notif))
+                return;
+
             notif.tracked = true;
 
             const policy = _evaluateNotificationPolicy(notif);
@@ -825,10 +847,6 @@ Singleton {
                         root.addToHistory(wrapper);
                     }
                 }
-                Qt.callLater(() => {
-                    _initWrapperPersistence(wrapper);
-                });
-
                 if (shouldShowPopup) {
                     _enqueuePopup(wrapper);
                     processQueue();
@@ -928,7 +946,7 @@ Singleton {
 
         property bool popup: false
         property bool removedByLimit: false
-        property bool isPersistent: true
+        property bool releasePending: false
         property bool bypassDnd: false
         property var islandPresentation: null
         property int seq: 0
@@ -978,9 +996,9 @@ Singleton {
 
             if (hours < 1) {
                 if (minutes < 1) {
-                    return "now";
+                    return I18n.tr("now", "relative timestamp for the current moment");
                 }
-                return `${minutes}m ago`;
+                return I18n.tr("%1m ago", "notification relative time, %1 is a number of minutes").arg(minutes);
             }
 
             const nowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1195,9 +1213,7 @@ Singleton {
     function permanentlyDismissNotification(wrapper) {
         if (!wrapper?.notification)
             return;
-        const sourceId = wrapper.notification.id.toString();
-        const timestamp = wrapper.time.getTime();
-        const historyEntry = historyList.find(item => item.sourceNotificationId === sourceId && item.timestamp === timestamp);
+        const historyEntry = findHistoryEntry(wrapper);
         if (historyEntry)
             removeFromHistory(historyEntry.id);
         dismissNotification(wrapper);
@@ -1274,13 +1290,29 @@ Singleton {
     function releaseWrapper(w) {
         visibleNotifications = visibleNotifications.filter(n => n !== w);
         notificationQueue = notificationQueue.filter(n => n !== w);
+    }
 
-        if (w && w.destroy && !w.isPersistent && notifications.indexOf(w) === -1) {
-            Qt.callLater(() => {
-                try {
-                    w.destroy();
-                } catch (e) {}
-            });
+    onVisibleNotificationsChanged: releaseTimer.start()
+    onNotificationQueueChanged: releaseTimer.start()
+
+    // Two passes: one could cut an exit animation, and restart() would starve under a steady stream.
+    Timer {
+        id: releaseTimer
+        interval: Math.max(Timing.hold, Theme.extraLongDuration + Theme.longDuration)
+        onTriggered: root._expireReleasedWrappers()
+    }
+
+    function _expireReleasedWrappers() {
+        allWrappers = allWrappers.filter(w => w?.notification);
+        const inUse = new Set([...notifications, ...visibleNotifications, ...notificationQueue, ..._dismissQueue]);
+        const released = allWrappers.filter(w => !inUse.has(w));
+        for (const w of released) {
+            if (w.releasePending) {
+                w.notification.expire();
+                continue;
+            }
+            w.releasePending = true;
+            releaseTimer.start();
         }
     }
 
@@ -1382,8 +1414,7 @@ Singleton {
             }
         }
 
-        // Strip out image tags to prevent IP tracking
-        return result.replace(/<img\b[^>]*>/gi, "");
+        return HtmlSanitize.sanitize(result);
     }
 
     function getGroupKey(wrapper) {

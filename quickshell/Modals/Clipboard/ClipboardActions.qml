@@ -63,7 +63,7 @@ Item {
 
         DActionButton {
             Keys.forwardTo: [actions.modal.modalFocusScope]
-            visible: !actions.modal.popout
+            visible: !actions.modal.popout || actions.modal.clipboardUnavailable
             iconName: "close"
             tooltipText: I18n.tr("Close")
             onClicked: actions.modal.hide()

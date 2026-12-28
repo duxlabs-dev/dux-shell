@@ -838,17 +838,29 @@ Singleton {
         }
     }
 
+    // Background screen readers that niri lists as casts but that share nothing.
+    readonly property var backgroundCastProcesses: ["wluma"]
+
+    FileView {
+        id: castProcessName
+        blockAllReads: true
+        printErrors: false
+    }
+
     // niri reports the shell's own window previews as casts once they request a second frame.
-    function isOwnCast(cast) {
-        return cast.pid === Quickshell.processId;
+    function isHiddenCast(cast) {
+        if (cast.pid === Quickshell.processId)
+            return true;
+        castProcessName.path = "/proc/" + cast.pid + "/comm";
+        return backgroundCastProcesses.includes(castProcessName.text().trim());
     }
 
     function handleCastsChanged(data) {
-        casts = (data.casts || []).filter(cast => !isOwnCast(cast));
+        casts = (data.casts || []).filter(cast => !isHiddenCast(cast));
     }
 
     function handleCastStartedOrChanged(data) {
-        if (!data.cast || isOwnCast(data.cast))
+        if (!data.cast || isHiddenCast(data.cast))
             return;
         const cast = data.cast;
         const existingIndex = casts.findIndex(c => c.stream_id === cast.stream_id);
@@ -1915,6 +1927,11 @@ window-rule {
                 inputContent += "        left-handed\n";
             inputContent += "    }\n";
         }
+
+        // Same whole-section replacement as tablet
+        const touchOutput = typeof SettingsData !== "undefined" ? SettingsData.touchscreenMapToOutput : "";
+        if (touchOutput)
+            inputContent += `    touch {\n        map-to-output ${kdlString(touchOutput)}\n    }\n`;
 
         // Keyboard block — emitted only when configured so untouched settings keep
         // niri's locale1 fallback and any keyboard block in the user's own config.

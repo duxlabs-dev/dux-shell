@@ -10,6 +10,7 @@ DOSD {
     id: root
 
     property string iconName: ""
+    property string iconSource: ""
     property string label: ""
     property bool autoShowOnLabelChange: false
     property string changeKey: label
@@ -73,6 +74,7 @@ DOSD {
                 Layout.preferredWidth: Theme.buttonHeightS
                 Layout.preferredHeight: Theme.buttonHeightS
                 iconName: root.iconName
+                iconSource: root.iconSource
             }
 
             StyledText {

@@ -91,6 +91,12 @@ Item {
     }
 
     readonly property bool connectedFrameModeActive: SettingsData.connectedFrameModeActive && !(config?.useOverlayLayer ?? false)
+    readonly property var assignedScreens: config ? ShellLayout.assignedScreens(config) : []
+    readonly property var notchScreens: assignedScreens.filter(screen => SettingsData.dockUsesNotch(screen, Object.assign({}, config, {
+            notch: true
+        })))
+    readonly property bool notchSelectable: notchScreens.length > 0
+    readonly property bool notch: notchSelectable && config.notch && notchScreens.length === assignedScreens.length
     readonly property bool paintsOwnSurface: !!config && (!connectedFrameModeActive || ShellLayout.assignedScreens(config).some(screen => !CompositorService.usesConnectedFrameChromeForScreen(screen)))
     readonly property bool smartAutoHideActive: (config?.smartAutoHide ?? false) && CompositorService.supportsSmartDock
     readonly property bool connectedPersistentDock: connectedFrameModeActive && (config?.enabled ?? false) && !(config?.autoHide ?? false) && !smartAutoHideActive

@@ -50,6 +50,7 @@ Item {
                 anchors.fill: parent
                 imagePath: VideoWallpaperService.imageFor(root.paths[root.currentIndex] ?? "")
                 maxCacheSize: DashMetrics.wallpaperThumbCache * 2
+                cacheOpaque: true
                 animate: false
                 opacity: DashMetrics.carouselBackdropAlpha
             }
@@ -141,6 +142,7 @@ Item {
                         anchors.fill: parent
                         imagePath: VideoWallpaperService.imageFor(slide.modelData)
                         maxCacheSize: DashMetrics.wallpaperThumbCache * 2
+                        cacheOpaque: true
                         animate: false
                         opacity: status === Image.Ready ? 1 : 0
 

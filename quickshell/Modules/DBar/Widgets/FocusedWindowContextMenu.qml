@@ -161,13 +161,10 @@ DPopout {
                     spacing: Theme.spacingS
                     height: implicitHeight + Theme.spacingS
 
-                    IconImage {
-                        width: Theme.iconSizeMedium
-                        height: Theme.iconSizeMedium
-                        source: AppSearchService.windowIcon(root.appId, root.currentWindow) || (root.appId ? Paths.getAppIcon(root.appId, DesktopEntries.heuristicLookup(root.appId)) : "")
-                        asynchronous: true
-                        mipmap: true
-                        smooth: true
+                    AppIcon {
+                        appId: root.appId
+                        window: root.currentWindow
+                        iconSize: Theme.iconSizeMedium
                     }
 
                     StyledText {

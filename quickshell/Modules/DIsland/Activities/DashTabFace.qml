@@ -32,6 +32,7 @@ FocusScope {
     readonly property bool popoverShown: popoverMode && panelMode && (editSession.popoverRequested || editSession.selection !== null)
     readonly property DashEditPanel editPanel: panelLoader.item as DashEditPanel
     readonly property var tab: tabLoader.item
+    readonly property string tabSource: DashRegistry.tabSourceFor(root.entryId)
     readonly property real tabHeight: tab?.implicitHeight ?? 0
     readonly property real contentHeight: DashMetrics.panelHeightFor(entryId, tabHeight)
     readonly property bool tabsShown: root.controller.dashTabsShownFor(root.activityId)
@@ -307,7 +308,7 @@ FocusScope {
                 width: pages.width
                 height: Math.max(pages.height - y, root.tabHeight)
                 active: root.contentStaged
-                asynchronous: true
+                asynchronous: !DashRegistry.builtSources[root.tabSource]
                 visible: status === Loader.Ready
                 sourceComponent: root.tabComponent
                 onActiveFocusChanged: {
@@ -315,6 +316,7 @@ FocusScope {
                         root.controller.dashNavigationFocused = false;
                 }
                 onLoaded: {
+                    DashRegistry.markBuilt(root.tabSource);
                     root.reportHeight();
                     if (root.live)
                         root.focusFace();
@@ -335,7 +337,7 @@ FocusScope {
 
             anchors.fill: parent
             anchors.margins: PopoutMetrics.panelChromeInset - contentInset
-            z: 2
+            z: -1
             visible: root.editMode
             edgeResize: true
             removable: false
@@ -344,11 +346,30 @@ FocusScope {
             iconSize: PopoutMetrics.chromeIconSize
             resizing: root.panelResizer.resizing
             atDefault: root.panelColumns === DashMetrics.defaultGridColumns && root.panelRows === DashMetrics.defaultPanelRows(root.entryId, root.contentRows)
-            sizeText: root.panelColumns + "×" + root.panelRows
+            sizeText: ""
             onResizeStarted: (px, py, signX) => root.panelResizer.begin(px, py, signX)
             onResizeMoved: (px, py) => root.panelResizer.move(px, py)
             onResizeEnded: root.panelResizer.end()
             onResizeCanceled: root.panelResizer.cancel()
+        }
+
+        Rectangle {
+            anchors.centerIn: panelChrome
+            z: 1
+            width: panelSizeLabel.implicitWidth + Theme.spacingM * 2
+            height: PopoutMetrics.chromeButtonSize
+            radius: Theme.fullRadius(width, height)
+            color: panelChrome.atDefault ? Theme.primary : Theme.chipSurface
+            visible: root.editMode && root.panelResizer.resizing
+
+            StyledText {
+                id: panelSizeLabel
+                anchors.centerIn: parent
+                text: root.panelColumns + "×" + root.panelRows
+                font.pixelSize: Theme.fontSizeMedium
+                font.weight: Theme.fontWeightMedium
+                color: panelChrome.atDefault ? Theme.onPrimary : Theme.surfaceText
+            }
         }
 
         DSpinner {

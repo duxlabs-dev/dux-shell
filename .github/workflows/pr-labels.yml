@@ -5,6 +5,8 @@ name: PR Labels
 on:
   pull_request_target:
     types: [opened, edited, reopened, synchronize]
+  push:
+    branches: [master]
 
 permissions:
   contents: read
@@ -12,11 +14,12 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: pr-labels-${{ github.event.pull_request.number }}
+  group: pr-labels-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   label:
+    if: github.event_name == 'pull_request_target'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@v7
@@ -79,3 +82,53 @@ jobs:
               labels: missing,
             });
             core.info(`added: ${missing.join(", ")}`);
+
+  # A push to master can put any open PR into conflict, so that event rechecks them all.
+  conflicts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const name = "conflicts";
+            const numbers = context.payload.pull_request
+              ? [context.payload.pull_request.number]
+              : (await github.paginate(github.rest.pulls.list, { ...context.repo, state: "open", per_page: 100 })).map(pr => pr.number);
+
+            // GitHub computes mergeable on request: the first read starts it and returns null.
+            const read = async pending => {
+              const done = [];
+              for (const number of pending) {
+                const { data } = await github.rest.pulls.get({ ...context.repo, pull_number: number });
+                if (data.mergeable !== null) done.push(data);
+              }
+              return done;
+            };
+            let pending = numbers;
+            const prs = [];
+            for (let attempt = 0; attempt < 6 && pending.length; attempt++) {
+              if (attempt) await new Promise(resolve => setTimeout(resolve, 10000));
+              const done = await read(pending);
+              prs.push(...done);
+              const seen = new Set(done.map(pr => pr.number));
+              pending = pending.filter(number => !seen.has(number));
+            }
+            if (pending.length) core.warning(`merge state unknown: ${pending.join(", ")}`);
+
+            const conflicting = prs.filter(pr => pr.mergeable === false && !pr.labels.some(l => l.name === name));
+            const resolved = prs.filter(pr => pr.mergeable === true && pr.labels.some(l => l.name === name));
+            if (conflicting.length) {
+              try {
+                await github.rest.issues.getLabel({ ...context.repo, name });
+              } catch (error) {
+                if (error.status !== 404) throw error;
+                await github.rest.issues.createLabel({ ...context.repo, name, description: "Conflicts with the base branch, needs a rebase", color: "d93f0b" });
+              }
+            }
+            for (const pr of conflicting) {
+              await github.rest.issues.addLabels({ ...context.repo, issue_number: pr.number, labels: [name] });
+            }
+            for (const pr of resolved) {
+              await github.rest.issues.removeLabel({ ...context.repo, issue_number: pr.number, name });
+            }
+            core.info(`labeled: ${conflicting.map(pr => pr.number).join(", ") || "none"}; cleared: ${resolved.map(pr => pr.number).join(", ") || "none"}`);

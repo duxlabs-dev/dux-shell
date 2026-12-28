@@ -95,7 +95,9 @@ func (q *Queue) runWorker() {
 		}
 
 		log.Infof("Processing theme: %s %s (%s)", job.Options.Kind, job.Options.Value, job.Options.Mode)
-		err := Run(job.Options)
+		opts := job.Options
+		opts.asyncBrowsers = true
+		err := Run(opts)
 
 		var result Result
 		switch {

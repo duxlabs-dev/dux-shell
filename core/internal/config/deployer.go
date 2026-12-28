@@ -65,78 +65,23 @@ func (cd *ConfigDeployer) DeployConfigurationsSelectiveWithReinstallsAndSystemd(
 func (cd *ConfigDeployer) deployConfigurationsInternal(_ context.Context, wm deps.WindowManager, terminal deps.Terminal, installedDeps []deps.Dependency, replaceConfigs map[string]bool, _ map[string]bool, useSystemd bool) ([]DeploymentResult, error) {
 	var results []DeploymentResult
 
-	// Primary config file paths used to detect fresh installs.
-	configPrimaryPaths := map[string][]string{
-		"Niri": {
-			filepath.Join(os.Getenv("HOME"), ".config", "niri", "config.kdl"),
-		},
-		"Hyprland": {
-			filepath.Join(HyprlandConfigDir(), "hyprland.lua"),
-		},
-		"Mango": mangoconf.MainConfigs(mangoconf.Dir()),
-		"Ghostty": {
-			filepath.Join(os.Getenv("HOME"), ".config", "ghostty", "config"),
-		},
-		"Kitty": {
-			filepath.Join(os.Getenv("HOME"), ".config", "kitty", "kitty.conf"),
-		},
-		"Alacritty": {
-			filepath.Join(os.Getenv("HOME"), ".config", "alacritty", "alacritty.toml"),
-		},
-	}
-
-	shouldReplaceConfig := func(configType string) bool {
-		if replaceConfigs == nil {
-			return true
-		}
-		replace, exists := replaceConfigs[configType]
-		if !exists || replace {
-			return true
-		}
-		// Config is explicitly set to "don't replace" — but still deploy
-		// if the config file doesn't exist yet (fresh install scenario).
-		if primaryPaths, ok := configPrimaryPaths[configType]; ok {
-			exists := false
-			for _, primaryPath := range primaryPaths {
-				if _, err := os.Stat(primaryPath); err == nil {
-					exists = true
-					break
-				}
-			}
-			if !exists {
-				return true
-			}
-		}
-		return false
-	}
-
 	terminalCommand := terminal.Command()
 	if replaceConfigs != nil {
 		cd.replaceBinds = replaceConfigs[BindsConfigType]
 	}
 	switch wm {
 	case deps.WindowManagerNiri:
-		if shouldReplaceConfig("Niri") {
+		if shouldReplaceConfig(replaceConfigs, "Niri") {
 			result, err := cd.deployNiriConfig(terminalCommand, useSystemd)
 			results = append(results, result)
 			if err != nil {
 				return results, fmt.Errorf("failed to deploy Niri config: %w", err)
 			}
 		} else if cd.replaceBinds {
-			bindsPath := filepath.Join(os.Getenv("HOME"), ".config", "niri", "dms", "binds.kdl")
-			if err := os.MkdirAll(filepath.Dir(bindsPath), 0o755); err != nil {
-				return results, fmt.Errorf("failed to create niri binds directory: %w", err)
-			}
-			stockBinds := strings.ReplaceAll(NiriBindsConfig, "{{TERMINAL_COMMAND}}", terminalCommand)
-			err := cd.deployBindsFile(bindsPath, stockBinds)
-			results = append(results, DeploymentResult{
-				ConfigType: BindsConfigType,
-				Path:       bindsPath,
-				Deployed:   err == nil,
-				Error:      err,
-			})
+			result, err := cd.DeployNiriStockBinds(terminalCommand)
+			results = append(results, result)
 			if err != nil {
-				return results, fmt.Errorf("failed to deploy Niri keybinds: %w", err)
+				return results, err
 			}
 		}
 	case deps.WindowManagerHyprland:
@@ -145,7 +90,7 @@ func (cd *ConfigDeployer) deployConfigurationsInternal(_ context.Context, wm dep
 				cd.hyprlandVersion = dep.Version
 			}
 		}
-		if shouldReplaceConfig("Hyprland") {
+		if shouldReplaceConfig(replaceConfigs, "Hyprland") {
 			result, err := cd.deployHyprlandConfig(terminalCommand, useSystemd)
 			results = append(results, result)
 			if err != nil {
@@ -158,7 +103,7 @@ func (cd *ConfigDeployer) deployConfigurationsInternal(_ context.Context, wm dep
 			}
 		}
 	case deps.WindowManagerMango:
-		if shouldReplaceConfig("Mango") {
+		if shouldReplaceConfig(replaceConfigs, "Mango") {
 			result, err := cd.deployMangoConfig(terminalCommand, useSystemd)
 			results = append(results, result)
 			if err != nil {
@@ -167,34 +112,73 @@ func (cd *ConfigDeployer) deployConfigurationsInternal(_ context.Context, wm dep
 		}
 	}
 
-	switch terminal {
-	case deps.TerminalGhostty:
-		if shouldReplaceConfig("Ghostty") {
-			ghosttyResults, err := cd.deployGhosttyConfig()
-			results = append(results, ghosttyResults...)
-			if err != nil {
-				return results, fmt.Errorf("failed to deploy Ghostty config: %w", err)
-			}
-		}
-	case deps.TerminalKitty:
-		if shouldReplaceConfig("Kitty") {
-			kittyResults, err := cd.deployKittyConfig()
-			results = append(results, kittyResults...)
-			if err != nil {
-				return results, fmt.Errorf("failed to deploy Kitty config: %w", err)
-			}
-		}
-	case deps.TerminalAlacritty:
-		if shouldReplaceConfig("Alacritty") {
-			alacrittyResults, err := cd.deployAlacrittyConfig()
-			results = append(results, alacrittyResults...)
-			if err != nil {
-				return results, fmt.Errorf("failed to deploy Alacritty config: %w", err)
-			}
+	terminalResults, err := cd.deployTerminalSelective(terminal, replaceConfigs)
+	return append(results, terminalResults...), err
+}
+
+func configPrimaryPaths(configType string) []string {
+	configDir := filepath.Join(os.Getenv("HOME"), ".config")
+	switch configType {
+	case "Niri":
+		return []string{filepath.Join(configDir, "niri", "config.kdl")}
+	case "Hyprland":
+		return []string{filepath.Join(HyprlandConfigDir(), "hyprland.lua")}
+	case "Mango":
+		return mangoconf.MainConfigs(mangoconf.Dir())
+	case "Ghostty":
+		return []string{filepath.Join(configDir, "ghostty", "config")}
+	case "Kitty":
+		return []string{filepath.Join(configDir, "kitty", "kitty.conf")}
+	case "Alacritty":
+		return []string{filepath.Join(configDir, "alacritty", "alacritty.toml")}
+	}
+	return nil
+}
+
+func shouldReplaceConfig(replaceConfigs map[string]bool, configType string) bool {
+	if replace, ok := replaceConfigs[configType]; !ok || replace {
+		return true
+	}
+	for _, path := range configPrimaryPaths(configType) {
+		if _, err := os.Stat(path); err == nil {
+			return false
 		}
 	}
+	return true
+}
 
+func (cd *ConfigDeployer) deployTerminalSelective(terminal deps.Terminal, replaceConfigs map[string]bool) ([]DeploymentResult, error) {
+	name := map[deps.Terminal]string{deps.TerminalGhostty: "Ghostty", deps.TerminalKitty: "Kitty", deps.TerminalAlacritty: "Alacritty"}[terminal]
+	if name == "" || !shouldReplaceConfig(replaceConfigs, name) {
+		return nil, nil
+	}
+	results, err := cd.DeployTerminal(terminal)
+	if err != nil {
+		return results, fmt.Errorf("failed to deploy %s config: %w", name, err)
+	}
 	return results, nil
+}
+
+// DeployNiriStockBinds replaces dms/binds.kdl and keeps the rest of the niri config.
+func (cd *ConfigDeployer) DeployNiriStockBinds(terminalCommand string) (DeploymentResult, error) {
+	return cd.writeNiriBinds(strings.ReplaceAll(NiriBindsConfig, "{{TERMINAL_COMMAND}}", terminalCommand))
+}
+
+func (cd *ConfigDeployer) writeNiriBinds(binds string) (DeploymentResult, error) {
+	bindsPath := filepath.Join(os.Getenv("HOME"), ".config", "niri", "dms", "binds.kdl")
+	result := DeploymentResult{ConfigType: BindsConfigType, Path: bindsPath}
+	if err := os.MkdirAll(filepath.Dir(bindsPath), 0o755); err != nil {
+		result.Error = err
+		return result, fmt.Errorf("failed to create niri binds directory: %w", err)
+	}
+	backup, err := cd.deployBindsFile(bindsPath, binds)
+	result.BackupPath = backup
+	if err != nil {
+		result.Error = err
+		return result, fmt.Errorf("failed to deploy Niri keybinds: %w", err)
+	}
+	result.Deployed = true
+	return result, nil
 }
 
 func (cd *ConfigDeployer) DeployCompositor(wm deps.WindowManager, terminalCommand string, useSystemd bool) (DeploymentResult, error) {
@@ -300,38 +284,38 @@ func (cd *ConfigDeployer) deployNiriConfig(terminalCommand string, useSystemd bo
 
 // deployBindsFile writes stock binds when the file is missing or empty. An
 // existing file is always backed up, then kept unless replaceBinds is set.
-func (cd *ConfigDeployer) deployBindsFile(path, stock string) error {
+func (cd *ConfigDeployer) deployBindsFile(path, stock string) (backup string, err error) {
 	name := filepath.Base(path)
 	data, err := os.ReadFile(path)
 	if err != nil && !os.IsNotExist(err) {
-		return fmt.Errorf("failed to read %s: %w", name, err)
+		return "", fmt.Errorf("failed to read %s: %w", name, err)
 	}
 	if err != nil || len(data) == 0 {
 		if err := os.WriteFile(path, []byte(stock), 0o644); err != nil {
-			return fmt.Errorf("failed to write %s: %w", name, err)
+			return "", fmt.Errorf("failed to write %s: %w", name, err)
 		}
 		cd.log("Deployed " + name)
-		return nil
+		return "", nil
 	}
-	backup := path + ".backup." + time.Now().Format("2006-01-02_15-04-05")
+	backup = path + ".backup." + time.Now().Format("2006-01-02_15-04-05")
 	if err := os.WriteFile(backup, data, 0o644); err != nil {
-		return fmt.Errorf("failed to back up %s: %w", name, err)
+		return "", fmt.Errorf("failed to back up %s: %w", name, err)
 	}
 	cd.log(fmt.Sprintf("Backed up existing binds to %s", backup))
 	if !cd.replaceBinds {
 		cd.log("Keeping existing " + name)
-		return nil
+		return backup, nil
 	}
 	if err := os.WriteFile(path, []byte(stock), 0o644); err != nil {
-		return fmt.Errorf("failed to write %s: %w", name, err)
+		return backup, fmt.Errorf("failed to write %s: %w", name, err)
 	}
 	cd.log("Deployed DMS stock " + name)
-	return nil
+	return backup, nil
 }
 
 func (cd *ConfigDeployer) deployNiriDmsConfigs(dmsDir, terminalCommand string) error {
 	stockBinds := strings.ReplaceAll(NiriBindsConfig, "{{TERMINAL_COMMAND}}", terminalCommand)
-	if err := cd.deployBindsFile(filepath.Join(dmsDir, "binds.kdl"), stockBinds); err != nil {
+	if _, err := cd.deployBindsFile(filepath.Join(dmsDir, "binds.kdl"), stockBinds); err != nil {
 		return err
 	}
 	configs := []struct {

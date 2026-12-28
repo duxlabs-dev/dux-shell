@@ -701,6 +701,25 @@ func (r *RegionSelector) setupKeyboardHandlers() {
 	})
 }
 
+func (r *RegionSelector) hasConfirmableHover() bool {
+	return r.hoveredTarget != nil && r.activeSurface != nil && (!r.selection.hasSelection || r.selection.fromPreSelect)
+}
+
+func (r *RegionSelector) canConfirmSelection() bool {
+	return r.hasConfirmableHover() || r.selection.hasSelection
+}
+
+func (r *RegionSelector) confirmSelection() {
+	if r.hasConfirmableHover() {
+		t := r.hoveredTarget
+		r.hoveredTarget = nil
+		r.snapToTarget(t)
+		r.finishSelection()
+	} else if r.selection.hasSelection {
+		r.finishSelection()
+	}
+}
+
 func (r *RegionSelector) handleKey(sym string, state uint32) {
 	held := state != 0
 	switch sym {
@@ -717,6 +736,15 @@ func (r *RegionSelector) handleKey(sym string, state uint32) {
 	case "Alt_L", "Alt_R":
 		r.altHeld = held
 	}
+	if state == 0 && r.pendingConfirmSym != "" && sym == r.pendingConfirmSym {
+		r.pendingConfirmSym = ""
+		if r.phase == phaseScroll {
+			r.finishScroll()
+		} else {
+			r.confirmSelection()
+		}
+		return
+	}
 	if state != 1 {
 		return
 	}
@@ -724,12 +752,16 @@ func (r *RegionSelector) handleKey(sym string, state uint32) {
 	if r.phase == phaseScroll {
 		switch sym {
 		case "Escape":
+			r.pendingConfirmSym = ""
 			r.cancelled = true
 			r.running = false
 		case "Return", "KP_Enter":
-			r.finishScroll()
+			if r.pendingConfirmSym == "" {
+				r.pendingConfirmSym = sym
+			}
 		case "c", "C":
 			if r.ctrlHeld {
+				r.pendingConfirmSym = ""
 				r.copyOnly = true
 				r.finishScroll()
 			}
@@ -739,6 +771,7 @@ func (r *RegionSelector) handleKey(sym string, state uint32) {
 
 	switch sym {
 	case "Escape":
+		r.pendingConfirmSym = ""
 		r.cancelled = true
 		r.running = false
 	case "p":
@@ -747,16 +780,12 @@ func (r *RegionSelector) handleKey(sym string, state uint32) {
 			r.redrawSurface(os)
 		}
 	case "Return", "space", "KP_Enter":
-		if r.hoveredTarget != nil && r.activeSurface != nil && (!r.selection.hasSelection || r.selection.fromPreSelect) {
-			t := r.hoveredTarget
-			r.hoveredTarget = nil
-			r.snapToTarget(t)
-			r.finishSelection()
-		} else if r.selection.hasSelection {
-			r.finishSelection()
+		if r.pendingConfirmSym == "" && r.canConfirmSelection() {
+			r.pendingConfirmSym = sym
 		}
 	case "c", "C":
 		if r.ctrlHeld {
+			r.pendingConfirmSym = ""
 			if r.clickedTarget != nil {
 				t := r.clickedTarget
 				r.clickedTarget = nil
@@ -767,7 +796,7 @@ func (r *RegionSelector) handleKey(sym string, state uint32) {
 				r.finishSelection()
 				return
 			}
-			if r.hoveredTarget != nil && r.activeSurface != nil && (!r.selection.hasSelection || r.selection.fromPreSelect) {
+			if r.hasConfirmableHover() {
 				t := r.hoveredTarget
 				r.hoveredTarget = nil
 				r.snapToTarget(t)

@@ -1,0 +1,31 @@
+// Let local admins (wheel/sudo) in an active session set the timezone without a prompt,
+// so DMS can follow the automatic timezone through systemd-timedated.
+polkit.addRule(function (action, subject) {
+    if (action.id === "org.freedesktop.timedate1.set-timezone" &&
+        subject.local &&
+        subject.active &&
+        (subject.isInGroup("wheel") || subject.isInGroup("sudo"))) {
+        return polkit.Result.YES;
+    }
+});
+
+// The Chromium theme color policy: only a hex color and known browser names pass.
+polkit.addRule(function (action, subject) {
+    if (action.id !== "org.freedesktop.policykit.exec" ||
+        !subject.local || !subject.active ||
+        !(subject.isInGroup("wheel") || subject.isInGroup("sudo"))) {
+        return polkit.Result.NOT_HANDLED;
+    }
+    var program = action.lookup("program") || "";
+    var cmdline = action.lookup("command_line") || "";
+    if (!/^\/usr(\/local)?\/bin\/dms$/.test(program)) {
+        return polkit.Result.NOT_HANDLED;
+    }
+    var browser = "(chromium|chrome|brave|edge)";
+    var allowed = new RegExp("^" + program.replace(/\//g, "\\/") +
+        " browser-policy (clear|set [0-9a-f]{6} " + browser + "(," + browser + ")*)$");
+    if (allowed.test(cmdline)) {
+        return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

@@ -16,7 +16,9 @@ var ROLE_COLORS = {
     "tertiaryContainer": {fill: "tertiaryContainer", on: "onTertiaryContainer"},
     "error": {fill: "errorContainer", on: "onErrorContainer"},
     // Theme has no warning container; tint a chip the way Theme derives missing containers.
-    "warning": {fill: "chipSurface", tint: "warning", tintRatio: 0.35, on: "surfaceText"}
+    "warning": {fill: "chipSurface", tint: "warning", tintRatio: 0.35, on: "surfaceText"},
+    // Painted by the island itself around a camera notch, never offered as a choice.
+    "notch": {fill: "notchSurface", on: "notchSurfaceText"}
 };
 // "" keeps the island's own surface; the settings dropdown offers these in order.
 var SURFACE_ROLES = ["", "hostSurface", "cardSurface", "chipSurface", "chipSurfaceNested", "primaryContainer", "secondaryContainer", "tertiaryContainer"];

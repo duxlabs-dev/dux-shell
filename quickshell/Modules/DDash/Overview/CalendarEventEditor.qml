@@ -114,7 +114,7 @@ Column {
             root.saved();
         };
         if (eventData && eventData.id)
-            CalendarService.updateEvent(eventData.id, fields, cb);
+            CalendarService.updateEvent(eventData.id, fields, cb, eventData.occurrenceStart);
         else
             CalendarService.createEvent(fields, cb);
     }

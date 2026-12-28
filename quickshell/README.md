@@ -28,7 +28,7 @@ dms qs -p quickshell/
 ```bash
 qmlfmt -t 4 -i 4 -b 250 -w path/to/file.qml
 make lint-qml  # Run from repo root; writes quickshell/.qmlls.ini with `dms qs tooling`, no running shell needed
-               # UPSTREAM=1 checks against upstream quickshell instead of dux-qt-base's types.
+               # UPSTREAM=1 checks against upstream quickshell instead of dux-qt-runtime's types.
                # Uses Qt 6 qmllint. Override path with QMLLINT=/path/to/qmllint if needed.
                # Auto-detects `qmllint6`, Fedora's `qmllint-qt6`, `/usr/lib/qt6/bin/qmllint`, then `qmllint`.
 ```

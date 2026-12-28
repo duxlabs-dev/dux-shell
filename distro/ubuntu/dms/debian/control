@@ -11,7 +11,7 @@ Vcs-Git: https://github.com/duxlabs-dev/dux-shell.git
 Package: dms
 Architecture: any
 Depends: ${misc:Depends},
-         quickshell | quickshell-git,
+         libdux-qt-runtime0 | libdux-qt-runtime0-git,
          accountsservice,
          cava,
          dux-search | danksearch,

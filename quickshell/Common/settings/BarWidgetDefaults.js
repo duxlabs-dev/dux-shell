@@ -1,4 +1,5 @@
 .pragma library
+.import "./ColorValue.js" as ColorValue
 
 // Bar widget ids that settings v49 merged into one sysmon widget.
 var SYSMON_LEGACY_IDS = ["cpuUsage", "memUsage", "diskUsage", "cpuTemp", "gpuTemp", "network_speed_monitor"];
@@ -42,6 +43,8 @@ var ISLAND_DEFAULTS = {
     islandCompactThickness: 38,
     islandOuterGap: 4,
     islandNotch: false,
+    islandHardwareNotch: "wrap",
+    islandNotchBlend: true,
     islandAlongOffset: 0,
     islandInteractionMode: "hybrid",
     islandHoverOpenDelay: 150,
@@ -166,6 +169,8 @@ var DEFAULTS = {
         clockCompactMode: false,
         clockDateOrder: "timeFirst",
         clockShowTimezone: false,
+        clockSecondaryTimezone: "",
+        clockSecondaryTimezoneLabel: "",
         clockNotificationBadge: false,
         clockClickAction: "dash",
         clockClickCommand: "",
@@ -175,6 +180,7 @@ var DEFAULTS = {
         mediaStyle: "controls",
         mediaSize: 1,
         mediaAdaptiveWidthEnabled: true,
+        mediaAdaptiveLyricsWidth: false,
         mediaShowLyrics: true,
         mediaSmoothLyrics: false,
         mediaScrollLyrics: false,
@@ -274,6 +280,11 @@ var DEFAULTS = {
         keyboardLayoutNameShowIcon: false,
         keyboardLayoutNameLabelOverrides: {}
     },
+    input_method_name: {
+        inputMethodNameShowName: true,
+        inputMethodNameShortMode: false,
+        inputMethodNameShowIcon: false
+    },
     sysmon: {
         metrics: [
             {
@@ -356,7 +367,7 @@ function removedGlobals() {
 
 function option(widgetType, data, key) {
     if (data && data[key] !== undefined)
-        return data[key];
+        return key === "launcherLogoColorOverride" ? ColorValue.stringify(data[key]) : data[key];
     var defaults = DEFAULTS[widgetType];
     return defaults ? defaults[key] : undefined;
 }

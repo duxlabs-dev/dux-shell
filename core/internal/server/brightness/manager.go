@@ -121,6 +121,9 @@ func stateChanged(old, new State) bool {
 		if oldDev.Current != newDev.Current || oldDev.Max != newDev.Max {
 			return true
 		}
+		if newDev.Class == ClassDDC && oldDev.CurrentPercent != newDev.CurrentPercent {
+			return true
+		}
 	}
 
 	return false
@@ -207,7 +210,7 @@ func (m *Manager) SetBrightnessWithExponent(deviceID string, percent int, expone
 
 	newDevices := make([]Device, len(currentState.Devices))
 	copy(newDevices, currentState.Devices)
-	newDevices[deviceIndex].CurrentPercent = percent
+	newDevices[deviceIndex].CurrentPercent = min(percent, 100)
 	m.state = State{Devices: newDevices}
 	m.stateMutex.Unlock()
 

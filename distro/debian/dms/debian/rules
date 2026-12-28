@@ -73,6 +73,9 @@ override_dh_auto_install:
 		echo "Contents of current directory:" && ls -la && \
 		exit 1; \
 	fi
+	if [ -f DankMaterialShell-$(UPSTREAM_VERSION)/assets/polkit/dev.duxlabs.shell.rules ]; then \
+		install -Dm644 DankMaterialShell-$(UPSTREAM_VERSION)/assets/polkit/dev.duxlabs.shell.rules debian/dms/usr/share/polkit-1/rules.d/dev.duxlabs.shell.rules; \
+	fi
 
 override_dh_auto_clean:
 	rm -f dms

@@ -75,10 +75,21 @@ Singleton {
         return binds;
     }
 
+    function globalBindAction(action) {
+        if (!action?.startsWith("global "))
+            return "";
+        const rest = action.slice(7);
+        const colon = rest.indexOf(":");
+        return colon < 0 ? "" : rest.slice(0, colon) + "\n" + rest.slice(colon + 1);
+    }
+
     function conflicts(key, appId, shortcutId, appBinds) {
         if (!key)
             return [];
-        return KeyUtils.getConflictingBinds(key, bindAction(appId, shortcutId), KeybindsService.getFlatBinds().concat(appBinds), KeybindsService.modKey, KeybindsService.modSymbol);
+        const ownAction = "global " + appId + ":" + shortcutId;
+        const covered = new Set(appBinds.map(bind => bind.action));
+        const flat = KeybindsService.getFlatBinds().filter(bind => bind.action !== ownAction && !covered.has(globalBindAction(bind.action)));
+        return KeyUtils.getConflictingBinds(key, bindAction(appId, shortcutId), flat.concat(appBinds), KeybindsService.modKey, KeybindsService.modSymbol);
     }
 
     function submit(token, shortcuts) {

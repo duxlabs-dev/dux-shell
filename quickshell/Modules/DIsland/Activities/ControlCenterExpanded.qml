@@ -175,7 +175,7 @@ FocusScope {
         target: hostContract
 
         function onLockRequested() {
-            IdleService.lockRequested();
+            IdleService.interactiveLockRequested();
         }
 
         function onShouldBeVisibleChanged() {

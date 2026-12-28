@@ -154,7 +154,7 @@ func wpaFlagsEnterprise(flags string) bool {
 	return strings.Contains(flags, "-EAP")
 }
 
-func wpaWiFiNetworksFromScanResults(results []wpaScanResult) []WiFiNetwork {
+func wpaWiFiNetworksFromScanResults(results []wpaScanResult, associatedBSSID string) []WiFiNetwork {
 	best := make(map[string]WiFiNetwork, len(results))
 	for _, result := range results {
 		if result.SSID == "" {
@@ -177,7 +177,7 @@ func wpaWiFiNetworksFromScanResults(results []wpaScanResult) []WiFiNetwork {
 			Mode:       mode,
 		}
 
-		if existing, ok := best[result.SSID]; ok && existing.Signal >= network.Signal {
+		if existing, ok := best[result.SSID]; ok && !preferWiFiAP(network.BSSID, network.Signal, existing, associatedBSSID) {
 			continue
 		}
 		best[result.SSID] = network
@@ -505,7 +505,6 @@ func (b *WpaSupplicantBackend) updateWiFiNetworks() ([]WiFiNetwork, error) {
 	if err != nil {
 		return nil, fmt.Errorf("SCAN_RESULTS failed: %w", err)
 	}
-	visibleNetworks := wpaWiFiNetworksFromScanResults(parseWpaScanResults(reply))
 
 	profiles, ids, err := b.fetchSavedProfiles()
 	if err != nil {
@@ -518,7 +517,10 @@ func (b *WpaSupplicantBackend) updateWiFiNetworks() ([]WiFiNetwork, error) {
 	currentSSID := b.state.WiFiSSID
 	wifiConnected := b.state.WiFiConnected
 	wifiSignal := b.state.WiFiSignal
+	wifiBSSID := b.state.WiFiBSSID
 	b.stateMutex.RUnlock()
+
+	visibleNetworks := wpaWiFiNetworksFromScanResults(parseWpaScanResults(reply), wifiBSSID)
 
 	networks, savedNetworks := refreshSavedWiFiState(visibleNetworks, profiles, currentSSID, wifiConnected)
 	networks = appendConnectedHiddenFallback(networks, profiles, currentSSID, wifiConnected, wifiSignal)

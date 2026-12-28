@@ -20,6 +20,12 @@ pkgs.testers.runNixOSTest {
       enable = true;
       systemd.enable = true;
       lockscreen.securityKey.enable = true;
+      lockscreen.faceAuth = {
+        enable = true;
+        # Stand-in face provider: only the generated service wiring is asserted.
+        package = pkgs.pam_u2f;
+        module = "pam_u2f.so";
+      };
       plugins = {
         TestPlugin = {
           src = pkgs.emptyDirectory;
@@ -40,6 +46,7 @@ pkgs.testers.runNixOSTest {
     machine.succeed("test -d /etc/xdg/quickshell/dms-plugins")
     machine.succeed("test -f /run/current-system/sw/lib/systemd/user/dms.service")
     machine.succeed("grep -q 'lib/security/pam_u2f.so cue' /etc/pam.d/dankshell-u2f")
+    machine.succeed("grep -q 'lib/security/pam_u2f.so' /etc/pam.d/dankshell-face")
 
     payload = json.loads(machine.succeed("su -- danklinux -c 'dms doctor --json'"))
     t.assertIn("summary", payload)

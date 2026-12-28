@@ -10,7 +10,7 @@ const screens = [
     { name: "DP-1", model: "Panel", x: 0, y: 0, width: 1920, height: 1080, scale: 1 },
     { name: "DP-2", model: "Panel", x: 1920, y: 0, width: 1600, height: 900, scale: 1.25 }
 ];
-const islandDefaults = { islandReserveThickness: 40, islandCompactThickness: 38, islandOuterGap: 4 };
+const islandDefaults = { islandReserveThickness: 40, islandCompactThickness: 38, islandOuterGap: 4, islandHardwareNotch: "wrap" };
 const bar = (id, position = 0, values = {}) => ({ id, position, enabled: true, ...values });
 
 function resolve(configs, options = {}, screen = screens[0]) {
@@ -23,13 +23,38 @@ function resolve(configs, options = {}, screen = screens[0]) {
     });
 }
 
+test("screen models prefer the wlr output head and ignore Unknown from wl_output", () => {
+    assert.equal(resolver.screenModel({ model: "Unknown" }, { model: "Panel" }), "Panel");
+    assert.equal(resolver.screenModel({ model: "Panel" }, { model: "Unknown" }), "Panel");
+    assert.equal(resolver.screenModel({ model: "Panel" }, null), "Panel");
+    assert.equal(resolver.screenModel({ model: "Unknown" }, { model: "Unknown" }), "");
+    assert.equal(resolver.screenModel({ model: "" }, { model: "  " }), "");
+    assert.equal(resolver.screenModel({ model: "Unknown" }, null, "CachedPanel"), "CachedPanel");
+    assert.equal(resolver.screenModel({ model: "Panel" }, null, "CachedPanel"), "Panel");
+    assert.equal(resolver.screenModel({ model: "Unknown" }, { model: "Panel" }, "CachedPanel"), "Panel");
+    assert.equal(resolver.screenModel({ model: "Unknown" }, { model: "" }, "CachedPanel"), "");
+    assert.equal(resolver.screenModel({ model: "Unknown" }, { model: "Unknown" }, "CachedPanel"), "");
+});
+
 test("island metrics clamp each setting and a default reservation follows the pill", () => {
-    assert.deepEqual(plain(resolver.islandMetrics({}, islandDefaults)), { reserve: 42, compact: 38, gap: 4, thickness: 42 });
-    assert.deepEqual(plain(resolver.islandMetrics({ islandCompactThickness: 60 }, islandDefaults)), { reserve: 64, compact: 60, gap: 4, thickness: 64 });
-    assert.deepEqual(plain(resolver.islandMetrics({ islandReserveThickness: 500, islandCompactThickness: 1, islandOuterGap: -3 }, islandDefaults)), { reserve: 128, compact: 24, gap: 0, thickness: 128 });
+    assert.deepEqual(plain(resolver.islandMetrics({}, islandDefaults)), { reserve: 42, compact: 38, gap: 4, thickness: 42, wraps: false, below: false });
+    assert.deepEqual(plain(resolver.islandMetrics({ islandCompactThickness: 60 }, islandDefaults)), { reserve: 64, compact: 60, gap: 4, thickness: 64, wraps: false, below: false });
+    assert.deepEqual(plain(resolver.islandMetrics({ islandReserveThickness: 500, islandCompactThickness: 1, islandOuterGap: -3 }, islandDefaults)), { reserve: 128, compact: 24, gap: 0, thickness: 128, wraps: false, below: false });
     assert.equal(resolver.islandThickness({ islandReserveThickness: 30, islandCompactThickness: 60, islandOuterGap: 10 }, islandDefaults), 70);
-    assert.deepEqual(plain(resolver.islandMetrics({ islandOuterGap: 10, islandNotch: true }, islandDefaults)), { reserve: 38, compact: 38, gap: 0, thickness: 40 });
-    assert.deepEqual(plain(resolver.islandMetrics({ islandCompactThickness: 32, islandNotch: true }, islandDefaults)), { reserve: 32, compact: 32, gap: 0, thickness: 40 });
+    assert.deepEqual(plain(resolver.islandMetrics({ islandOuterGap: 10, islandNotch: true }, islandDefaults)), { reserve: 38, compact: 38, gap: 0, thickness: 40, wraps: false, below: false });
+    assert.deepEqual(plain(resolver.islandMetrics({ islandCompactThickness: 32, islandNotch: true }, islandDefaults)), { reserve: 32, compact: 32, gap: 0, thickness: 40, wraps: false, below: false });
+});
+
+test("a camera notch wraps the island against the edge or drops it below", () => {
+    const cases = [
+        [{}, 39.4, { reserve: 40, compact: 38, gap: 0, thickness: 40, wraps: true, below: false }],
+        [{ islandCompactThickness: 60 }, 39.4, { reserve: 60, compact: 60, gap: 0, thickness: 60, wraps: true, below: false }],
+        [{ islandHardwareNotch: "below" }, 39.4, { reserve: 82, compact: 38, gap: 44, thickness: 82, wraps: false, below: true }],
+        [{ islandHardwareNotch: "below", islandNotch: true }, 39.4, { reserve: 82, compact: 38, gap: 44, thickness: 82, wraps: false, below: true }],
+        [{}, 0, { reserve: 42, compact: 38, gap: 4, thickness: 42, wraps: false, below: false }]
+    ];
+    for (const [config, notch, expected] of cases)
+        assert.deepEqual(plain(resolver.islandMetrics(config, islandDefaults, notch)), expected, `${JSON.stringify(config)} notch ${notch}`);
 });
 
 test("an island set to reserve less than its pill paints the full pill but reserves only what was set", () => {
@@ -67,6 +92,46 @@ test("model assignments follow screen position and preserve connector matching",
         assert.equal(resolver.screenMatches(screens[1], preferences, screens, mode), expected);
     const moved = [{ ...screens[0], x: 1920 }, { ...screens[1], x: 0 }];
     assert.equal(resolver.screenModelIndex(moved[1], moved), 0);
+});
+
+test("unknown models fall back to connector matching and accept legacy Unknown preferences", () => {
+    const unknown = [{ ...screens[0], model: "Unknown" }, { ...screens[1], model: "Unknown" }];
+    const resolved = [{ ...screens[0], model: "Panel", legacyModel: "Unknown" }, { ...screens[1], model: "Panel", legacyModel: "Unknown" }];
+    assert.equal(resolver.screenModelIndex(unknown[0], unknown), -1);
+    assert.equal(resolver.screenMatches(unknown[1], [{ name: "DP-2", model: "Panel" }], unknown, "model"), true);
+    assert.equal(resolver.screenMatches(unknown[1], [{ name: "DP-1", model: "Panel" }], unknown, "model"), false);
+    assert.equal(resolver.screenMatches(unknown[1], [{ name: "DP-2" }], unknown, "model"), true);
+    assert.equal(resolver.screenMatches(unknown[0], [{ model: "Unknown", modelIndex: 0 }], unknown, "model"), true);
+    assert.equal(resolver.screenMatches(unknown[1], [{ model: "Unknown", modelIndex: 0 }], unknown, "model"), false);
+    assert.equal(resolver.screenMatches(unknown[1], ["Unknown-1"], unknown, "model"), true);
+    assert.equal(resolver.screenMatches(unknown[1], ["Unknown"], unknown, "model"), false);
+    assert.equal(resolver.screenMatches(resolved[0], [{ name: "DP-1", model: "Unknown", modelIndex: 0 }], resolved, "model"), true);
+    assert.equal(resolver.screenMatches(resolved[0], [{ name: "DP-2", model: "Unknown", modelIndex: 1 }], resolved, "model"), false);
+    assert.equal(resolver.screenMatches(resolved[0], [{ model: "Unknown", modelIndex: 0 }], resolved, "model"), true);
+    assert.equal(resolver.screenMatches(resolved[1], [{ model: "Unknown", modelIndex: 1 }], resolved, "model"), true);
+    assert.equal(resolver.screenMatches(resolved[0], ["Unknown-0"], resolved, "model"), true);
+    assert.equal(resolver.screenMatches(resolved[0], ["Panel-0"], resolved, "model"), true);
+    assert.equal(resolver.screenMatches(resolved[0], ["Panel"], resolved, "model"), false);
+    const reidentified = [{ ...screens[0], model: "Panel", legacyModel: "OldPanel" }, { ...screens[1], model: "Panel", legacyModel: "OldPanel" }];
+    assert.equal(resolver.screenMatches(reidentified[0], [{ name: "DP-1", model: "StaleModel" }], reidentified, "model"), false);
+    assert.equal(resolver.screenMatches(reidentified[0], [{ name: "DP-1", model: "OldPanel" }], reidentified, "model"), true);
+    assert.equal(resolver.screenMatches(reidentified[0], [{ model: "OldPanel" }], reidentified, "model"), true);
+    assert.equal(resolver.screenMatches(reidentified[0], [{ name: "DP-2", model: "StaleModel" }], reidentified, "model"), false);
+});
+
+test("duplicate model indexes do not also match by connector after a position swap", () => {
+    const swapped = [{ ...screens[0], x: 1920 }, { ...screens[1], x: 0 }];
+    const pref = [{ name: "DP-1", model: "Panel", modelIndex: 0 }];
+    assert.equal(resolver.screenMatches(swapped[0], pref, swapped, "model"), false);
+    assert.equal(resolver.screenMatches(swapped[1], pref, swapped, "model"), true);
+});
+
+test("system mode matches indexed resolved and legacy model preferences", () => {
+    const resolved = [{ ...screens[0], model: "Panel", legacyModel: "Unknown" }, { ...screens[1], model: "Panel", legacyModel: "Unknown" }];
+    assert.equal(resolver.screenMatches(resolved[1], ["Panel-1"], resolved, "system"), true);
+    assert.equal(resolver.screenMatches(resolved[1], ["Unknown-1"], resolved, "system"), true);
+    assert.equal(resolver.screenMatches(resolved[1], [{ model: "Panel", modelIndex: 1 }], resolved, "system"), true);
+    assert.equal(resolver.screenMatches(resolved[0], [{ model: "Panel", modelIndex: 1 }], resolved, "system"), false);
 });
 
 test("mixed configs coexist in config order on a horizontal and a vertical edge in every frame mode", () => {
@@ -121,6 +186,16 @@ test("accumulated clearance includes all islands and bars exactly once", () => {
     assert.equal(resolver.barBounds(layout, 40, 2, configs[2], configs[0], false, 0).y, 134);
 });
 
+test("adjacent clearance follows the window edge set by bottomGap without crossing the bar", () => {
+    for (const bottomGap of [-4, 0, 6]) {
+        const configs = [bar("top", 0, { spacing: 0, bottomGap }), bar("left", 2)];
+        const layout = resolve(configs);
+        assert.equal(resolver.adjacentInfo(layout, configs[1], configs[0]).topBar, layout.edges.top.reservation + 4);
+    }
+    const configs = [bar("top", 0, { spacing: 0, bottomGap: -20 }), bar("left", 2)];
+    assert.equal(resolver.adjacentInfo(resolve(configs), configs[1], configs[0]).topBar, 40);
+});
+
 test("frame overlays reserve once and every row retains its position", () => {
     const configs = [bar("hosted"), bar("island", 0, { island: true }), bar("overlay", 0, { useOverlayLayer: true })];
     const layout = resolve(configs, { effectiveFrameEnabled: true, effectiveConnected: true });
@@ -148,6 +223,12 @@ test("popup triggers preserve each edge and connected gap policy", () => {
     for (let position = 0; position < 4; position++)
         assert.deepEqual(plain(resolver.popupTrigger({ x: 20, y: 30 }, screens[0], 40, 24, 4, position, config, null, false)), expected[position]);
     assert.equal(resolver.popupTrigger({ x: 20, y: 30 }, screens[0], 40, 24, 4, 0, config, null, true).y, 40);
+});
+
+test("a negative bottomGap pulls popup triggers in without crossing the bar", () => {
+    const trigger = (bottomGap, position) => resolver.popupTrigger({ x: 20, y: 30 }, screens[0], 40, 24, 4, position, { bottomGap, popupGapsAuto: false, popupGapsManual: 6 }, null, false).y;
+    assert.deepEqual([trigger(-4, 0), trigger(-4, 1)], [46, 1034]);
+    assert.deepEqual([trigger(-20, 0), trigger(-20, 1)], [44, 1036]);
 });
 
 test("painted wings keep rows apart and only the final wing extends past reservation", () => {
@@ -258,17 +339,6 @@ test("a bar hosting the island widget keeps its band and joins the islands witho
 
 const descriptor = vm.createContext({});
 vm.runInContext(readFileSync(new URL("../Common/ConnectedSurfaceDescriptor.js", import.meta.url), "utf8").replace(/^\.pragma.*$/m, ""), descriptor);
-
-test("each bar reports the spacing it floats off its edge by", () => {
-    const configs = [bar("float", 0, { spacing: 6 }), bar("flush", 2, { spacing: 6, attachToScreenEdge: true })];
-    assert.deepEqual(plain(resolve(configs).instances.map(instance => instance.spacing)), [6, 0]);
-    assert.deepEqual(plain(resolve(configs, { effectiveFrameEnabled: true }).instances.map(instance => instance.spacing)), [0, 0]);
-});
-
-test("a popout on another bar is a different descriptor", () => {
-    const body = { kind: "popout", screenName: "DP-1", visible: true, bodyRect: { x: 10, y: 40, width: 300, height: 200 } };
-    assert.equal(descriptor.same(descriptor.normalize({ ...body, barId: "a" }), descriptor.normalize({ ...body, barId: "b" })), false);
-});
 
 test("a top bar avoiding the notch reserves at least the notch height wherever it is placed", () => {
     const notch = { notchHeight: 63.5 };

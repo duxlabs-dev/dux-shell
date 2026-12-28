@@ -14,6 +14,16 @@ function getCmd(schema, key) {
     return "{ { " + backendIsDconf() + " && dconf read " + path(schema, key) + " 2>/dev/null | grep .; } || gsettings get " + schema + " " + key + " 2>/dev/null; } | tr -d \"'\"";
 }
 
+function shellQuote(text) {
+    return "'" + String(text).replace(/'/g, "'\\''") + "'";
+}
+
+// GVariant text form of a string, which both dconf write and gsettings set parse.
+function variantString(value) {
+    return "'" + String(value).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
+}
+
 function setCmd(schema, key, value) {
-    return "{ " + backendIsDconf() + " && dconf write " + path(schema, key) + " \"'" + value + "'\" 2>/dev/null; } || gsettings set " + schema + " " + key + " '" + value + "'";
+    const variant = shellQuote(variantString(value));
+    return "{ " + backendIsDconf() + " && dconf write " + path(schema, key) + " " + variant + " 2>/dev/null; } || gsettings set " + schema + " " + key + " " + variant;
 }

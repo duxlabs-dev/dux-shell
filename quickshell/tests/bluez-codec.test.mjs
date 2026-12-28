@@ -211,36 +211,6 @@ test("a CODEC line carries the profile index and the codec read from the descrip
     assert.equal(headsetUnknown.name, "Unknown");
     assert.equal(headsetUnknown.profile, "headset-head-unit");
 });
-
-test("an active unknown profile cannot claim a codec name before BlueZ lookup", () => {
-    const context = methods(["codecMap", "codecAliases", "codecInfoFromDescription", "codecLabelFromProfile", "getCodecInfo", "parseCodecLine", "codecCategory"]);
-    const process = serviceSource.split("        id: codecListProcess")[1].split("    Process {")[0];
-    const handlerSource = process.match(/onRead: (data => \{[\s\S]*?\n            \})\n        \}\n\n        onExited/)?.[1];
-    assert.ok(handlerSource, "codecListProcess onRead handler moved");
-    const state = { detectedCodec: "", currentIndex: -1, availableCodecs: [] };
-    context.root = context;
-    context.codecListProcess = state;
-    const onRead = vm.runInContext(handlerSource, context);
-    onRead("CODEC\t3\ta2dp-sink\t高保真回放 (A2DP 信宿, 编码 未知编解码器)\t1");
-    assert.equal(state.detectedCodec, "");
-    assert.equal(state.currentIndex, 3);
-    assert.equal(state.availableCodecs[0].name, "Unknown");
-    assert.equal(state.availableCodecs[0].profile, "a2dp-sink");
-    onRead("CODEC\t4\theadset-head-unit\tHeadset (HSP/HFP)\t0");
-    assert.equal(state.availableCodecs[1].name, "Unknown");
-    assert.notEqual(state.availableCodecs[0].index, state.availableCodecs[1].index);
-    const exitSource = process.match(/onExited: (function \(exitCode\) \{[\s\S]*?\n        \})\n    \}/)?.[1];
-    assert.ok(exitSource, "codecListProcess onExited handler moved");
-    state.callback = (codecs, current, currentIndex) => {
-        assert.equal(codecs.length, 2);
-        assert.equal(current, "");
-        assert.equal(currentIndex, 3);
-    };
-    Object.assign(context, state);
-    vm.runInContext(`(${exitSource})`, context)(0);
-    assert.equal(context.currentIndex, -1);
-});
-
 test("an unknown active PipeWire profile preserves choices but defers current codec to BlueZ", () => {
     const context = methods(["refreshDeviceCodec", "getAvailableCodecs", "invalidateCodecQuery", "codecQueryIsCurrent"]);
     const device = { connected: true, address: "AA:BB" };

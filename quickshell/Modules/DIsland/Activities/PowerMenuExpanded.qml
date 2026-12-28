@@ -47,7 +47,7 @@ FocusScope {
         }
         onLockRequested: {
             PopoutService.closeControlCenter();
-            IdleService.lockRequested();
+            IdleService.interactiveLockRequested();
         }
         onSwitchUserRequested: PopoutService.openSwitchUser()
         onCloseRequested: root.controller.requestCollapse()

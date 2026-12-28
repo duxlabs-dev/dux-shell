@@ -51,8 +51,8 @@ Item {
 
             SettingsCard {
 
-                SettingsRow {
-                    subtitle: I18n.tr("Apps that register global shortcuts appear here.", "global shortcuts settings page empty state")
+                SettingsEmptyRow {
+                    text: I18n.tr("Apps that register global shortcuts appear here.", "global shortcuts settings page empty state")
                 }
             }
         }

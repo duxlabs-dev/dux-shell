@@ -404,11 +404,7 @@ func (b *IWDBackend) signalHandler(sigChan chan *dbus.Signal) {
 
 										if nowState == "connected" && nowConn == tgt {
 											b.finalizeAttempt(attLocal, "")
-											b.attemptMutex.Lock()
-											if b.curAttempt == attLocal {
-												b.curAttempt = nil
-											}
-											b.attemptMutex.Unlock()
+											b.clearAttempt(attLocal)
 										}
 									}(att, targetPath)
 								}
@@ -419,11 +415,7 @@ func (b *IWDBackend) signalHandler(sigChan chan *dbus.Signal) {
 									if wasConnectedToTarget || isTarget {
 										code := b.classifyAttempt(att)
 										b.finalizeAttempt(att, code)
-										b.attemptMutex.Lock()
-										if b.curAttempt == att {
-											b.curAttempt = nil
-										}
-										b.attemptMutex.Unlock()
+										b.clearAttempt(att)
 									}
 								}
 

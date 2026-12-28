@@ -90,18 +90,25 @@ Card {
 
         MediaArtSurface {
             id: artwork
+
+            readonly property real maxExtent: root.showArtwork ? Math.max(0, Math.min(DashMetrics.overviewArtHero, parent.width / 3, seekBlock.y - Theme.spacingM)) : 0
+            readonly property real fitRatio: artStyle === "fit" ? overviewArtwork.aspectRatio : 1
+
             anchors.right: parent.right
             anchors.top: parent.top
-            width: root.showArtwork ? Math.max(0, Math.min(DashMetrics.overviewArtHero, parent.width / 3, seekBlock.y - Theme.spacingM)) : 0
-            height: width
+            width: fitRatio < 1 ? maxExtent * fitRatio : maxExtent
+            height: fitRatio > 1 ? maxExtent / fitRatio : maxExtent
             artStyle: root.options.artStyle
             playing: root.playing
             live: root.live
             visible: root.showArtwork
 
             MediaArtwork {
+                id: overviewArtwork
+
                 anchors.fill: parent
                 cornerRadius: 0
+                fillMode: artwork.artStyle === "fit" ? Image.PreserveAspectFit : Image.PreserveAspectCrop
                 artUrl: root.artUrl
             }
         }
@@ -198,8 +205,9 @@ Card {
                 id: elapsed
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
+                horizontalAlignment: Text.AlignLeft
                 visible: root.showTimes
-                text: Format.formatDuration(seekbar.value * MprisController.activePlayerStableLength)
+                text: Format.formatDuration(seekbar.value * MprisController.activePlayerStableLength, true)
                 reserveText: duration.text
             }
 
@@ -209,7 +217,7 @@ Card {
                 anchors.bottom: parent.bottom
                 horizontalAlignment: Text.AlignRight
                 visible: root.showTimes
-                text: Format.formatDuration(MprisController.activePlayerStableLength)
+                text: Format.formatDuration(MprisController.activePlayerStableLength, true)
             }
         }
 

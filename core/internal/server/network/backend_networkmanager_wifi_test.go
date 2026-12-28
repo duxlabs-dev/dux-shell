@@ -3,6 +3,7 @@ package network
 import (
 	"bufio"
 	"errors"
+	"fmt"
 	"os/exec"
 	"sync"
 	"testing"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/Wifx/gonetworkmanager/v2"
 	mock_gonetworkmanager "github.com/duxlabs-dev/dux-shell/core/internal/mocks/github.com/Wifx/gonetworkmanager/v2"
+	mock_dbus "github.com/duxlabs-dev/dux-shell/core/internal/mocks/github.com/godbus/dbus/v5"
 	"github.com/godbus/dbus/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -63,17 +65,12 @@ func TestNetworkManagerBackend_ScanWiFi_RecoversDevice(t *testing.T) {
 			wifi.EXPECT().GetPropertyManaged().Return(true, nil)
 			wifi.EXPECT().GetPropertyWirelessCapabilities().Return(uint32(0), nil)
 			wifi.EXPECT().RequestScan().Return(nil).Once()
-			ap := mock_gonetworkmanager.NewMockAccessPoint(t)
-			wifi.EXPECT().GetAccessPoints().Return([]gonetworkmanager.AccessPoint{ap}, nil)
-			ap.EXPECT().GetPropertySSID().Return("Recovered", nil)
-			ap.EXPECT().GetPropertyMode().Return(gonetworkmanager.Nm80211ModeInfra, nil)
-			ap.EXPECT().GetPropertyStrength().Return(uint8(75), nil)
-			ap.EXPECT().GetPropertyFlags().Return(uint32(0), nil)
-			ap.EXPECT().GetPropertyWPAFlags().Return(uint32(0), nil)
-			ap.EXPECT().GetPropertyRSNFlags().Return(uint32(0), nil)
-			ap.EXPECT().GetPropertyFrequency().Return(uint32(2412), nil)
-			ap.EXPECT().GetPropertyMaxBitrate().Return(uint32(54000), nil)
-			ap.EXPECT().GetPropertyHWAddress().Return("00:11:22:33:44:66", nil)
+			reads := 2
+			if tc.device != "" {
+				reads = 1
+			}
+			aps := expectAccessPointReads(t, backend, reads, accessPointFixture("Recovered", "00:11:22:33:44:66", 75, 2412))
+			wifi.EXPECT().GetAccessPoints().Return(aps, nil)
 
 			if tc.busy {
 				require.ErrorContains(t, backend.ScanWiFi(), "scan temporarily unavailable")
@@ -121,6 +118,41 @@ func TestNetworkManagerBackend_ScanWiFi_RecoversDevice(t *testing.T) {
 			}
 		})
 	}
+}
+
+func accessPointFixture(ssid, bssid string, strength uint8, freq uint32) map[string]dbus.Variant {
+	return map[string]dbus.Variant{
+		"Ssid":       dbus.MakeVariant([]byte(ssid)),
+		"HwAddress":  dbus.MakeVariant(bssid),
+		"Strength":   dbus.MakeVariant(strength),
+		"Frequency":  dbus.MakeVariant(freq),
+		"Mode":       dbus.MakeVariant(uint32(gonetworkmanager.Nm80211ModeInfra)),
+		"Flags":      dbus.MakeVariant(uint32(0)),
+		"WpaFlags":   dbus.MakeVariant(uint32(0)),
+		"RsnFlags":   dbus.MakeVariant(uint32(0)),
+		"MaxBitrate": dbus.MakeVariant(uint32(54000)),
+	}
+}
+
+func expectAccessPointReads(t *testing.T, backend *NetworkManagerBackend, reads int, fixtures ...map[string]dbus.Variant) []gonetworkmanager.AccessPoint {
+	t.Helper()
+	objects := make(map[dbus.ObjectPath]dbus.BusObject, len(fixtures))
+	aps := make([]gonetworkmanager.AccessPoint, 0, len(fixtures))
+	for i, props := range fixtures {
+		path := dbus.ObjectPath(fmt.Sprintf("/org/freedesktop/NetworkManager/AccessPoint/%d", i+1))
+		obj := mock_dbus.NewMockBusObject(t)
+		obj.EXPECT().Call(dbusPropsInterface+".GetAll", dbus.Flags(0), dbusNMAccessPointInterface).
+			Return(&dbus.Call{Body: []any{props}}).Times(reads)
+		objects[path] = obj
+		ap := mock_gonetworkmanager.NewMockAccessPoint(t)
+		ap.EXPECT().GetPath().Return(path)
+		aps = append(aps, ap)
+	}
+	backend.nmObjectFn = func(path dbus.ObjectPath) dbus.BusObject {
+		require.Contains(t, objects, path)
+		return objects[path]
+	}
+	return aps
 }
 
 func privateNetworkTestBus(t *testing.T) *dbus.Conn {
@@ -331,6 +363,56 @@ func TestAPNeedsCredentials(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equal(t, tt.want, apNeedsCredentials(tt.flags, tt.wpaFlags, tt.rsnFlags))
+		})
+	}
+}
+
+func TestNetworkManagerBackend_UpdateWiFiNetworksDescribesAssociatedAP(t *testing.T) {
+	type apInfo struct {
+		bssid    string
+		strength uint8
+		freq     uint32
+	}
+	strong24 := apInfo{bssid: "AA:00:00:00:00:24", strength: 100, freq: 2437}
+	weak5 := apInfo{bssid: "AA:00:00:00:00:50", strength: 58, freq: 5180}
+
+	for _, tc := range []struct {
+		name       string
+		associated string
+		order      []apInfo
+		want       apInfo
+	}{
+		{name: "associated after stronger", associated: weak5.bssid, order: []apInfo{strong24, weak5}, want: weak5},
+		{name: "associated before stronger", associated: weak5.bssid, order: []apInfo{weak5, strong24}, want: weak5},
+		{name: "not connected", order: []apInfo{weak5, strong24}, want: strong24},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			backend, err := NewNetworkManagerBackend(mock_gonetworkmanager.NewMockNetworkManager(t))
+			require.NoError(t, err)
+			backend.settings = emptySettingsMock(t)
+			wifi := mock_gonetworkmanager.NewMockDeviceWireless(t)
+			backend.wifiDev = wifi
+			if tc.associated != "" {
+				backend.state.WiFiConnected = true
+				backend.state.WiFiSSID = "Home"
+				backend.state.WiFiBSSID = tc.associated
+			}
+
+			var fixtures []map[string]dbus.Variant
+			for _, info := range tc.order {
+				fixtures = append(fixtures, accessPointFixture("Home", info.bssid, info.strength, info.freq))
+			}
+			aps := expectAccessPointReads(t, backend, 1, fixtures...)
+			wifi.EXPECT().GetAccessPoints().Return(aps, nil)
+			wifi.EXPECT().GetPropertyBitrate().Return(uint32(1297000), nil).Maybe()
+
+			networks, err := backend.updateWiFiNetworks()
+			require.NoError(t, err)
+			require.Len(t, networks, 1)
+			assert.Equal(t, tc.want.bssid, networks[0].BSSID)
+			assert.Equal(t, tc.want.strength, networks[0].Signal)
+			assert.Equal(t, tc.want.freq, networks[0].Frequency)
+			assert.Equal(t, frequencyToChannel(tc.want.freq), networks[0].Channel)
 		})
 	}
 }

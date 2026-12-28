@@ -257,7 +257,7 @@ Singleton {
                 "info": printer.info || "",
                 "makeModel": printer.makeModel || "",
                 "accepting": printer.accepting !== false,
-                "jobs": []
+                "jobs": printers[printer.name]?.jobs ?? []
             };
         }
         printers = printersObj;
@@ -285,9 +285,9 @@ Singleton {
         };
 
         DMSService.sendRequest("cups.getJobs", params, response => {
-            if (response.result && printers[printerName]) {
+            if (printers[printerName]) {
                 let updatedPrinters = Object.assign({}, printers);
-                updatedPrinters[printerName].jobs = response.result;
+                updatedPrinters[printerName].jobs = response.result ?? [];
                 printers = updatedPrinters;
             }
         });

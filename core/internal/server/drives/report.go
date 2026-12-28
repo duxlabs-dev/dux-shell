@@ -6,9 +6,10 @@ import (
 	"io"
 	"os"
 	"os/exec"
-	"regexp"
 	"sync"
 	"time"
+
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 )
 
 const (
@@ -18,7 +19,7 @@ const (
 
 var reportMu sync.Mutex
 
-var wholeDiskPath = regexp.MustCompile(`^/dev/[A-Za-z0-9]+$`)
+var wholeDiskPath = lazyregexp.New(`^/dev/[A-Za-z0-9]+$`)
 
 // Report is smartctl's JSON output for one drive. smartctl sets exit bits for drive warnings too, so the output is
 // worth reading whatever ExitCode says.
@@ -30,7 +31,7 @@ type Report struct {
 // FullReport runs `smartctl -x --json` on a block device. The system monitor's root helper calls it, so the device
 // must be a plain /dev path of a block device.
 func FullReport(device string) (*Report, error) {
-	if !wholeDiskPath.MatchString(device) {
+	if !wholeDiskPath().MatchString(device) {
 		return nil, errors.New("invalid device")
 	}
 	fi, err := os.Stat(device)

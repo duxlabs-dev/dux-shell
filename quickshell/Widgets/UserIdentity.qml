@@ -129,7 +129,7 @@ Item {
                     id: avatarMask
 
                     anchors.fill: parent
-                    layer.enabled: shaped.hasImage
+                    layer.enabled: root.avatarSource !== ""
                     visible: false
 
                     AvatarShape {}
@@ -148,7 +148,7 @@ Item {
                     sourceSize.width: Math.max(1, Math.ceil(width * Screen.devicePixelRatio))
                     sourceSize.height: Math.max(1, Math.ceil(height * Screen.devicePixelRatio))
                     source: root.avatarSource
-                    layer.enabled: shaped.hasImage
+                    layer.enabled: root.avatarSource !== ""
                     layer.effect: MultiEffect {
                         maskEnabled: true
                         maskSource: avatarMask

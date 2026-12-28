@@ -15,7 +15,7 @@ DIdleSurface {
     readonly property var dismissWindows: dismissalLoader.item ? [dismissalLoader.item] : []
 
     requestedBounds: {
-        if (!idleSupported || !active)
+        if (!boundsSupported || !active)
             return Qt.rect(0, 0, 0, 0);
         let bounds = {
             x: 0,
@@ -33,8 +33,6 @@ DIdleSurface {
     }
 
     kind: "popout"
-    // A full-screen idle surface is blacked out whole by compositor capture rules matching this namespace.
-    compactWhenIdle: true
     active: hostCount > 0
     maskItem: activeHost?.maskItem ?? null
 
@@ -45,7 +43,7 @@ DIdleSurface {
 
     Loader {
         id: dismissalLoader
-        active: root.idleSupported
+        active: root.boundsSupported
         sourceComponent: DIdleSurface {
             id: dismissal
             screen: root.screen

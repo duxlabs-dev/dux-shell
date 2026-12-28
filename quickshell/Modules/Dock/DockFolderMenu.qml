@@ -96,6 +96,21 @@ DockContextMenuBase {
         }
         close();
     }
+    function middleClick(member) {
+        if ((anchorItem?.options?.middleClickAction ?? "close") === "launch") {
+            strip?.launchApp(member.appId, member.core, member.entry);
+            return;
+        }
+        const toplevels = memberWindows(member);
+        if (!toplevels.length) {
+            const separate = strip?.options?.separatePinnedAndRunningApps && strip?.options?.showRunningApps !== false;
+            if (!strip?.groupByApp || separate)
+                strip?.launchApp(member.appId, member.core, member.entry);
+            return;
+        }
+        const focused = toplevels.findIndex(toplevel => anchorItem?.isToplevelFocused(toplevel) ?? false);
+        toplevels[focused >= 0 ? focused : 0]?.close();
+    }
     function memberAt(point) {
         const viewport = list.mapFromItem(null, point.x, point.y);
         if (!list.contains(viewport))
@@ -191,8 +206,8 @@ DockContextMenuBase {
 
     FocusScope {
         id: panel
-        width: Math.max(0, Math.min(root.menuMinWidth, root.menuMaxWidth) - Theme.spacingS * 2)
-        height: content.implicitHeight + (Theme.spacingL - Theme.spacingS) * 2
+        width: Math.max(0, Math.min(root.menuMinWidth, root.menuMaxWidth) - root.menuPadding * 2)
+        height: content.implicitHeight + content.y * 2
         Keys.onEscapePressed: {
             if (root.memberDragActive)
                 root.draggedMember = null;
@@ -202,7 +217,7 @@ DockContextMenuBase {
 
         Rectangle {
             anchors.fill: parent
-            radius: Theme.cornerRadiusM
+            radius: Math.max(0, root.menuRadius - root.menuPadding)
             color: "transparent"
             border.color: Theme.primary
             border.width: Theme.outlineWidth * 2
@@ -248,7 +263,7 @@ DockContextMenuBase {
 
         Column {
             id: content
-            x: Theme.spacingL - Theme.spacingS
+            x: Theme.spacingL - root.menuPadding
             y: x
             width: parent.width - x * 2
             spacing: Theme.spacingS
@@ -533,7 +548,7 @@ DockContextMenuBase {
         MouseArea {
             id: pointer
             anchors.fill: parent
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             hoverEnabled: true
             enabled: !root.screenshotActive
             cursorShape: tile.dragSource ? Qt.DragMoveCursor : Qt.PointingHandCursor
@@ -581,7 +596,9 @@ DockContextMenuBase {
             onClicked: mouse => {
                 if (root.memberDragActive)
                     return;
-                if (mouse.button === Qt.RightButton)
+                if (mouse.button === Qt.MiddleButton)
+                    root.middleClick(tile.modelData);
+                else if (mouse.button === Qt.RightButton)
                     root.openActions(pointer, mouse.x, mouse.y, tile.modelData.id);
                 else if (!lifted)
                     root.launch(tile.modelData);

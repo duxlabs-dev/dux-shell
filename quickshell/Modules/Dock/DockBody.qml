@@ -1,8 +1,12 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
 import qs.Common
+import qs.Modals.DLauncherV2
+import qs.Modals.DLauncherV2.Components
 import qs.Services
 import qs.Widgets
+import "../../Common/FluidGeometry.js" as FluidGeometry
 import qs.Modules.SurfaceWidgets
 import qs.Modules.DBar
 import qs.Modules.DBar.Widgets as BarWidgets
@@ -21,6 +25,7 @@ FocusScope {
         widgetLibraryOpen = false;
         if (!editMode)
             return;
+        closeLauncher();
         closeExpansion();
         dockTooltip.hide();
         forceActiveFocus();
@@ -65,6 +70,83 @@ FocusScope {
         PopoutService.openSettingsWithTab("dock_widgets");
     }
     property var expansionOwner: null
+    property bool launcherOpen: false
+    property bool _launcherClosing: false
+    property real _launcherSavedPrimary: 0
+    property string _launcherPendingQuery: ""
+    property string _launcherPendingMode: ""
+    readonly property bool dockLauncherExpanded: launcherOpen || _launcherClosing
+    readonly property real _launcherTargetWidth: {
+        const maxW = Math.max(240, (screen?.width ?? 1920) - dockGeometry.bodyEdgeMargin * 2 - Theme.spacingXL * 2);
+        return Math.min(LauncherMetrics.sizeWidth(SettingsData.dankLauncherV2Size), maxW);
+    }
+    readonly property real _launcherTargetHeight: {
+        const maxH = Math.max(200, (screen?.height ?? 1080) - dockGeometry.bodyEdgeMargin * 2 - Theme.spacingXL * 2);
+        return Math.min(LauncherMetrics.sizeHeight(SettingsData.dankLauncherV2Size, 0, false), maxH);
+    }
+    readonly property real _dockLauncherProgress: {
+        if (!dockLauncherExpanded)
+            return 0;
+        const dockCross = effectiveBarThickness;
+        const launcherCross = isVertical ? _launcherTargetWidth : _launcherTargetHeight;
+        const span = launcherCross - dockCross;
+        if (Math.abs(span) < 1)
+            return launcherOpen ? 1 : 0;
+        const curCross = isVertical ? surfaceMotion.currentWidth : surfaceMotion.currentHeight;
+        return Math.max(0, Math.min(1, (curCross - dockCross) / span));
+    }
+
+    function _finishLauncherClose() {
+        _launcherClosing = false;
+        _launcherSavedPrimary = 0;
+        if (autoHide || smartAutoHideActive) {
+            revealSticky = true;
+            revealHold.restart();
+        }
+    }
+
+    function openLauncher(query, mode) {
+        if (!hasApps || !config?.enabled || usesConnectedFrameChrome || hiddenForFullscreen)
+            return false;
+        if (expansionOwner)
+            closeExpansion();
+        editMode = false;
+        _launcherClosing = false;
+        _launcherPendingQuery = query || "";
+        _launcherPendingMode = mode || "";
+        if (launcherOpen) {
+            launcherLoader.item?.openSession(true);
+            return true;
+        }
+        _launcherSavedPrimary = dockBackground.targetPrimary;
+        ModalManager.closeAllModalsExcept(null);
+        PopoutManager.closeAllPopouts();
+        TrayMenuManager.closeAllMenus();
+        launcherOpen = true;
+        return true;
+    }
+
+    function closeLauncher() {
+        if (!launcherOpen)
+            return;
+        launcherLoader.item?.closeTransientUi?.();
+        _launcherClosing = true;
+        launcherOpen = false;
+        if (!surfaceMotion.running)
+            _finishLauncherClose();
+    }
+
+    Connections {
+        target: ModalManager
+        function onCloseAllModalsExcept() {
+            if (dock.launcherOpen)
+                dock.closeLauncher();
+        }
+    }
+
+    onHiddenForFullscreenChanged: if (hiddenForFullscreen && launcherOpen) closeLauncher()
+    on_ModalRetractActiveChanged: if (_modalRetractActive && launcherOpen) closeLauncher()
+
     readonly property string chromeOwnerId: dockLease.claimId
     readonly property real expansionExtent: expansionOwner ? Math.min(320, (isVertical ? screen.width : screen.height) / 2) : 0
     readonly property real effectiveBarThickness: DockConfig.effectiveThickness(config)
@@ -89,6 +171,8 @@ FocusScope {
     function openExpansion(item) {
         if (!item?.attachedContent)
             return false;
+        if (launcherOpen)
+            closeLauncher();
         if (expansionOwner === item) {
             closeExpansion();
             return true;
@@ -103,7 +187,9 @@ FocusScope {
         owner?.forceActiveFocus();
     }
     Keys.onEscapePressed: event => {
-        if (expansionOwner)
+        if (launcherOpen)
+            closeLauncher();
+        else if (expansionOwner)
             closeExpansion();
         else
             editMode = false;
@@ -112,6 +198,8 @@ FocusScope {
     onConfigChanged: {
         if (expansionOwner && !config.widgets.some(item => item.enabled !== false && item.id === expansionOwner.widgetInstanceId))
             closeExpansion();
+        if (!config?.enabled && launcherOpen)
+            closeLauncher();
     }
     AxisContext {
         id: dockAxis
@@ -161,7 +249,7 @@ FocusScope {
             return 0;
         return Math.max(config.mode === "taskbar" ? 0 : dockGeometry.frameInset, SettingsData.taskbarInsetForEdge(screen, isVertical ? "bottom" : "right"));
     }
-    readonly property real availablePrimary: Math.max(0, (isVertical ? height : width) - ((config.mode === "taskbar" ? 0 : config.margin) + (usesConnectedFrameChrome ? 0 : borderThickness)) * 2 - primaryStartInset - primaryEndInset)
+    readonly property real availablePrimary: Math.max(0, (isVertical ? height : width) - (dockGeometry.margin + (usesConnectedFrameChrome ? 0 : borderThickness) + notchRadius) * 2 - primaryStartInset - primaryEndInset)
     readonly property var shapeTarget: ({
             width: dockBackground.targetWidth,
             height: dockBackground.targetHeight,
@@ -173,14 +261,20 @@ FocusScope {
             bottomRightRadius: surfaceBottomRightRadius
         })
     onShapeTargetChanged: surfaceMotion.setTarget(shapeTarget)
-    readonly property bool motionRunning: surfaceMotion.running || slideXSpring.running || slideYSpring.running
+    readonly property bool slideRunning: slideXSpring.running || slideYSpring.running
+    readonly property bool motionRunning: surfaceMotion.running || slideRunning
     VectorSpringMotion {
         id: surfaceMotion
         enabled: dock.visible
         stiffness: dock.slideSpringParams.stiffness
-        damping: dock.slideSpringParams.damping
+        // Intentionally critically damp dock resize regardless of springBounce so icon strips never overshoot and shiver.
+        damping: Math.max(dock.slideSpringParams.damping, 2 * Math.sqrt(dock.slideSpringParams.stiffness))
         Component.onCompleted: snapTo(dock.shapeTarget)
-        onRunningChanged: dockChromeSync.schedule()
+        onRunningChanged: {
+            if (!running && !dock.launcherOpen && dock._launcherClosing)
+                dock._finishLauncherClose();
+            dockChromeSync.schedule();
+        }
     }
     readonly property bool isVertical: dock.config.position === SettingsData.Position.Left || dock.config.position === SettingsData.Position.Right
 
@@ -188,7 +282,13 @@ FocusScope {
     property bool autoHide: dock.config.autoHide || smartAutoHideActive
     property real backgroundTransparency: SettingsData.barTransparency(dock.config)
     property bool groupByApp: dock.config.groupByApp
-    readonly property int borderThickness: dock.config.borderEnabled ? dock.config.borderThickness : 0
+    readonly property bool notch: SettingsData.dockUsesNotch(dock.screen, dock.config)
+    readonly property bool edgeAttached: usesConnectedFrameChrome || notch
+    readonly property real notchRadius: notch ? Math.floor(Math.min(Theme.windowRadius, effectiveBarThickness / 2)) : 0
+    readonly property real hoverPad: Math.max(dock.config.spacing, notchRadius)
+    readonly property bool atFarEdge: dock.config.position === SettingsData.Position.Bottom || dock.config.position === SettingsData.Position.Right
+    onNotchChanged: Qt.callLater(() => surfaceMotion.snapTo(dock.shapeTarget))
+    readonly property int borderThickness: dock.config.borderEnabled && !notch ? dock.config.borderThickness : 0
     readonly property string connectedBarSide: dock.config.position === SettingsData.Position.Top ? "top" : dock.config.position === SettingsData.Position.Bottom ? "bottom" : dock.config.position === SettingsData.Position.Left ? "left" : "right"
     readonly property bool frameDockExclusionActive: dockGeometry.frameExclusionActive
     readonly property real connectedJoinInset: dockGeometry.connectedJoinInset
@@ -197,10 +297,10 @@ FocusScope {
     onAnimatedSurfaceRadiusChanged: dockChromeSync.schedule()
     readonly property real surfaceRadius: config.mode === "taskbar" ? (usesConnectedFrameChrome ? Theme.connectedSurfaceRadius : 0) : Theme.windowRadius
     readonly property color surfaceColor: usesConnectedFrameChrome ? Theme.connectedSurfaceColor : Theme.withAlpha(Theme.hostSurface, backgroundTransparency)
-    readonly property real surfaceTopLeftRadius: usesConnectedFrameChrome && (dock.config.position === SettingsData.Position.Top || dock.config.position === SettingsData.Position.Left) ? 0 : surfaceRadius
-    readonly property real surfaceTopRightRadius: usesConnectedFrameChrome && (dock.config.position === SettingsData.Position.Top || dock.config.position === SettingsData.Position.Right) ? 0 : surfaceRadius
-    readonly property real surfaceBottomLeftRadius: usesConnectedFrameChrome && (dock.config.position === SettingsData.Position.Bottom || dock.config.position === SettingsData.Position.Left) ? 0 : surfaceRadius
-    readonly property real surfaceBottomRightRadius: usesConnectedFrameChrome && (dock.config.position === SettingsData.Position.Bottom || dock.config.position === SettingsData.Position.Right) ? 0 : surfaceRadius
+    readonly property real surfaceTopLeftRadius: edgeAttached && (dock.config.position === SettingsData.Position.Top || dock.config.position === SettingsData.Position.Left) ? 0 : surfaceRadius
+    readonly property real surfaceTopRightRadius: edgeAttached && (dock.config.position === SettingsData.Position.Top || dock.config.position === SettingsData.Position.Right) ? 0 : surfaceRadius
+    readonly property real surfaceBottomLeftRadius: edgeAttached && (dock.config.position === SettingsData.Position.Bottom || dock.config.position === SettingsData.Position.Left) ? 0 : surfaceRadius
+    readonly property real surfaceBottomRightRadius: edgeAttached && (dock.config.position === SettingsData.Position.Bottom || dock.config.position === SettingsData.Position.Right) ? 0 : surfaceRadius
     readonly property real horizontalConnectorExtent: usesConnectedFrameChrome && !isVertical ? Theme.connectedCornerRadius : 0
     readonly property real verticalConnectorExtent: usesConnectedFrameChrome && isVertical ? Theme.connectedCornerRadius : 0
 
@@ -217,6 +317,7 @@ FocusScope {
     readonly property real effectiveDockMargin: dockGeometry.effectiveMargin
     readonly property real joinedEdgeMargin: dockGeometry.joinedEdgeMargin
     readonly property real _dpr: (dock.screen && dock.screen.devicePixelRatio) ? dock.screen.devicePixelRatio : 1
+    readonly property real screenScale: CompositorService.getScreenScale(dock.screen)
     DockGeometry {
         id: dockGeometry
 
@@ -229,7 +330,7 @@ FocusScope {
         overlay: dock.config.useOverlayLayer
         borderThickness: dock.borderThickness
         exclusiveOffset: dock.config.mode === "taskbar" ? 0 : dock.config.bottomGap
-        margin: dock.config.mode === "taskbar" ? 0 : dock.config.margin
+        margin: dock.config.mode === "taskbar" || dock.notch ? 0 : dock.config.margin
         barSpacing: dock.barSpacing
         dpr: dock._dpr
     }
@@ -265,8 +366,8 @@ FocusScope {
             dockLease.release();
             dockLease.dockId = currentDockId;
         }
-        const presented = dock.geometryReady && (hostWindow?.visible ?? true) && (dock.reveal || slideXSpring.running || slideYSpring.running) && dock.hasApps;
-        const phase = !presented ? "hidden" : ((!dock.reveal && (slideXSpring.running || slideYSpring.running)) ? "closing" : ((slideXSpring.running || slideYSpring.running) ? "opening" : "open"));
+        const presented = dock.geometryReady && !(dock.usesConnectedFrameChrome && dock._switchingPosition) && (hostWindow?.visible ?? true) && (dock.reveal || dock.slideRunning) && dock.hasApps && !dock._launcherMorphActive;
+        const phase = !presented ? "hidden" : ((!dock.reveal && dock.slideRunning) ? "closing" : (dock.slideRunning ? "opening" : "open"));
         const bodyX = dock._dockWindowOriginX() + dockBackground.x + dockContainer.x + dockMouseArea.x + dockCore.x;
         const bodyY = dock._dockWindowOriginY() + dockBackground.y + dockContainer.y + dockMouseArea.y + dockCore.y;
         const bodyW = dock.hasApps ? dockBackground.width : 0;
@@ -326,20 +427,14 @@ FocusScope {
     }
 
     DeferredAction {
-        id: dockSlideSync
-        enabled: dock.usesConnectedFrameChrome
-        onTriggered: dock._syncDockSlide()
-    }
-
-    function _queueSlideSync() {
-        if (!dock.usesConnectedFrameChrome)
-            return;
-        dockSlideSync.schedule();
-    }
-
-    DeferredAction {
         id: dockChromeSync
         onTriggered: dock._syncDockChromeState()
+    }
+
+    onSlideRunningChanged: {
+        dock._syncDockChromeState();
+        if (!slideRunning)
+            dock.showTooltipForHoveredButton();
     }
 
     readonly property var slideSpringParams: Theme.springPreset(dock.usesConnectedFrameChrome ? "defaultSpatial" : "fastSpatial")
@@ -351,13 +446,6 @@ FocusScope {
         stiffness: dock.slideSpringParams.stiffness
         damping: dock.slideSpringParams.damping
         value: dockSlide.targetX
-
-        onRunningChanged: {
-            if (running)
-                return;
-            dock._syncDockChromeState();
-            dock.showTooltipForHoveredButton();
-        }
     }
 
     SpringMotion {
@@ -367,13 +455,6 @@ FocusScope {
         stiffness: dock.slideSpringParams.stiffness
         damping: dock.slideSpringParams.damping
         value: dockSlide.targetY
-
-        onRunningChanged: {
-            if (running)
-                return;
-            dock._syncDockChromeState();
-            dock.showTooltipForHoveredButton();
-        }
     }
 
     property bool contextMenuOpen: !!(widgetStrip.interactionActive || (dock.contextMenu && dock.contextMenu.visible && dock.contextMenu.surfaceContext?.host === dock) || (dock.trashContextMenu && dock.trashContextMenu.visible && dock.trashContextMenu.surfaceContext?.host === dock))
@@ -400,6 +481,30 @@ FocusScope {
         return ConnectedModeState.dockRetractActiveForSide(dock._dockScreenName, dock.connectedBarSide);
     }
 
+    // Launcher morphing from this edge keeps the dock anchored while hiding its duplicate chrome and cross-fading icons in lockstep with the morph spring.
+    readonly property bool _launcherMorphActive: {
+        if (!dock._dockScreenName)
+            return false;
+        return ConnectedModeState.dockMorphActiveForSide(dock._dockScreenName, dock.connectedBarSide, dockLease.claimId);
+    }
+    readonly property real _launcherMorphProgress: {
+        if (!dock._launcherMorphActive)
+            return 0;
+        return ConnectedModeState.dockMorphProgressForSide(dock._dockScreenName, dock.connectedBarSide, dockLease.claimId);
+    }
+    // Reclaim the FrameWindow dock silhouette synchronously when morph ends so there is no blank handoff frame.
+    on_LauncherMorphActiveChanged: {
+        if (!_launcherMorphActive) {
+            if (autoHide || smartAutoHideActive) {
+                revealSticky = true;
+                revealHold.restart();
+            }
+            dock._syncDockChromeState();
+        } else {
+            dockChromeSync.schedule();
+        }
+    }
+
     property bool startupRevealDone: false
 
     Timer {
@@ -411,15 +516,24 @@ FocusScope {
 
     readonly property bool overviewReveal: dock.config.openOnOverview && CompositorService.overviewActiveForScreen(dock._dockScreenName)
     readonly property bool windowPreviewOpen: appProvider.item?.stripItem?.previewOpen ?? false
-    readonly property bool hoverOrActive: dockMouseArea.containsMouse || dock.interactionActive || contextMenuOpen || revealSticky || windowPreviewOpen
+    property var _activePopout: null
+    readonly property bool popoutPinsReveal: dock.config.widgetExpansion === "inline" && !!(_activePopout?.sourceDock === dock && _activePopout?.shouldBeVisible)
 
-    onOverviewRevealChanged: {
-        if (overviewReveal && usesConnectedFrameChrome) {
-            slideXSpring.snapTo(dockSlide.targetX);
-            slideYSpring.snapTo(dockSlide.targetY);
-            dock._syncDockChromeState();
+    function _syncActivePopout() {
+        _activePopout = PopoutManager.currentPopoutsByScreen[dock._dockScreenName] ?? null;
+    }
+
+    Connections {
+        target: PopoutManager
+        function onPopoutChanged() {
+            dock._syncActivePopout();
         }
     }
+
+    readonly property bool hoverOrActive: dockMouseArea.containsMouse || dock.interactionActive || contextMenuOpen || revealSticky || windowPreviewOpen || popoutPinsReveal
+    property bool _overviewSnapPending: false
+
+    onOverviewRevealChanged: _overviewSnapPending = overviewReveal && usesConnectedFrameChrome && !reveal && !_modalRetractActive
 
     property bool reveal: {
         if ((!startupRevealDone && !overviewReveal) || !dock.geometryReady || !(hostWindow?.visible ?? true))
@@ -433,6 +547,9 @@ FocusScope {
 
         if (hiddenForFullscreen || !dock.config.enabled)
             return false;
+
+        if (_launcherMorphActive || dockLauncherExpanded)
+            return true;
 
         if (smartAutoHideActive)
             return !shouldHideForWindows || hoverOrActive;
@@ -454,18 +571,23 @@ FocusScope {
         }
     }
 
-    Component.onCompleted: dockChromeSync.schedule()
+    Component.onCompleted: {
+        dockChromeSync.schedule();
+        dock._syncActivePopout();
+    }
     Component.onDestruction: {
         dockChromeSync.cancel();
-        dockSlideSync.cancel();
         dockLease.release();
     }
 
-    on_DockScreenNameChanged: dockChromeSync.schedule()
+    on_DockScreenNameChanged: {
+        dockChromeSync.schedule();
+        dock._syncActivePopout();
+    }
     onRevealChanged: {
         if (!reveal)
             editMode = false;
-        dock._syncDockChromeState();
+        dockChromeSync.schedule();
         if (!reveal) {
             dockTooltip.hide();
             return;
@@ -475,20 +597,34 @@ FocusScope {
     onHoveredButtonChanged: showTooltipForHoveredButton()
     onWidthChanged: dock._syncDockChromeState()
     onHeightChanged: dock._syncDockChromeState()
-    onVisibleChanged: dock._syncDockChromeState()
+    onVisibleChanged: {
+        if (!visible && _launcherClosing)
+            _finishLauncherClose();
+        dock._syncDockChromeState();
+    }
     onHasAppsChanged: dock._syncDockChromeState()
     property bool _switchingPosition: false
 
     onConnectedBarSideChanged: {
         dock._switchingPosition = true;
+        if (dock.usesConnectedFrameChrome)
+            dock._syncDockChromeState();
         slideXSpring.snapTo(dock.isVertical ? dockSlide.targetX : 0);
         slideYSpring.snapTo(!dock.isVertical ? dockSlide.targetY : 0);
         dockChromeSync.schedule();
         Qt.callLater(() => {
+            if (dock.notch || dock.usesConnectedFrameChrome)
+                surfaceMotion.snapTo(dock.shapeTarget);
             dock._switchingPosition = false;
+            if (dock.usesConnectedFrameChrome)
+                dock._syncDockChromeState();
         });
     }
-    onUsesConnectedFrameChromeChanged: dock._syncDockChromeState()
+    onUsesConnectedFrameChromeChanged: {
+        if (usesConnectedFrameChrome && launcherOpen)
+            closeLauncher();
+        dock._syncDockChromeState();
+    }
 
     Connections {
         target: BarWidgetService
@@ -501,7 +637,6 @@ FocusScope {
     readonly property bool settingsConnectedFrameModeActive: SettingsData.connectedFrameModeActive
 
     onSettingsConnectedFrameModeActiveChanged: {
-        dockSlideSync.cancel();
         dock._syncDockChromeState();
     }
 
@@ -516,17 +651,60 @@ FocusScope {
         return dock.dockReserveZone;
     }
 
-    property real animationHeadroom: Math.ceil(dock.config.iconSize * 0.35)
+    readonly property real restHeadroom: Math.ceil(dock.config.iconSize * 0.35)
+    // Reach of a fully magnified icon past the dock edge, with its hover bounce of a fifth of the icon.
+    property real animationHeadroom: dock.config.magnification ? Math.max(restHeadroom, Math.ceil(dock.config.iconSize * (widgetStrip.maxMagnification * 1.2 - 1) - dock.config.spacing)) : restHeadroom
     readonly property real stripOverflow: animationHeadroom + dock.config.spacing
 
-    readonly property real surfaceImplicitWidth: isVertical ? (Theme.px(dockGeometry.surfaceThickness + dock.config.iconSize * 0.3, _dpr) + animationHeadroom) : 0
-    readonly property real surfaceImplicitHeight: !isVertical ? (Theme.px(dockGeometry.surfaceThickness + dock.config.iconSize * 0.3, _dpr) + animationHeadroom) : 0
+    readonly property real _baseImplicitWidth: Theme.px(dockGeometry.surfaceThickness + dock.config.iconSize * 0.3, _dpr) + animationHeadroom
+    readonly property real _baseImplicitHeight: Theme.px(dockGeometry.surfaceThickness + dock.config.iconSize * 0.3, _dpr) + animationHeadroom
+    readonly property real surfaceImplicitWidth: isVertical ? (dockLauncherExpanded ? (screen?.width ?? _baseImplicitWidth) : _baseImplicitWidth) : 0
+    readonly property real surfaceImplicitHeight: !isVertical ? (dockLauncherExpanded ? (screen?.height ?? _baseImplicitHeight) : _baseImplicitHeight) : 0
 
     readonly property real blurX: dockBackground.x + dockContainer.x + dockMouseArea.x + dockCore.x + dockSlide.x
     readonly property real blurY: dockBackground.y + dockContainer.y + dockMouseArea.y + dockCore.y + dockSlide.y
-    readonly property real blurWidth: dock.hasApps && dock.reveal ? dockBackground.width : 0
-    readonly property real blurHeight: dock.hasApps && dock.reveal ? dockBackground.height : 0
+    readonly property real blurWidth: dock.hasApps && (dock.reveal || dock.slideRunning) ? dockBackground.width : 0
+    readonly property real blurHeight: dock.hasApps && (dock.reveal || dock.slideRunning) ? dockBackground.height : 0
     readonly property real blurRadius: dock.animatedSurfaceRadius
+    readonly property real iconBlurOriginX: blurX - dockBackground.x + widgetStrip.x
+    readonly property real iconBlurOriginY: blurY - dockBackground.y + widgetStrip.y
+    property var iconBlurRegions: []
+    readonly property Region iconBlurRegion: Region {
+        regions: dock.iconBlurRegions.concat([stripClip])
+    }
+
+    Region {
+        id: stripClip
+        readonly property rect bounds: widgetStrip.clipRect
+        readonly property bool clipped: bounds.width > 0
+
+        intersection: Intersection.Intersect
+        x: clipped ? Math.round(dock.iconBlurOriginX + bounds.x) : 0
+        y: clipped ? Math.round(dock.iconBlurOriginY + bounds.y) : 0
+        width: clipped ? Math.round(bounds.width) : dock.width
+        height: clipped ? Math.round(bounds.height) : dock.height
+    }
+
+    Instantiator {
+        active: !dock.usesConnectedFrameChrome
+        model: ScriptModel {
+            values: widgetStrip.blurSlots
+        }
+        onObjectAdded: (index, region) => dock.iconBlurRegions = dock.iconBlurRegions.concat([region])
+        onObjectRemoved: (index, region) => dock.iconBlurRegions = dock.iconBlurRegions.filter(other => other !== region)
+
+        Region {
+            required property var modelData
+            readonly property rect tileRect: modelData ? modelData.blurRect : Qt.rect(0, 0, 0, 0)
+            readonly property bool shown: dock.blurWidth > 0 && tileRect.width > 0
+
+            x: Math.round(dock.iconBlurOriginX + tileRect.x)
+            y: Math.round(dock.iconBlurOriginY + tileRect.y)
+            width: shown ? Math.round(tileRect.width) : 0
+            height: shown ? Math.round(tileRect.height) : 0
+            radius: shown ? Math.round(modelData.blurRadius) : 0
+        }
+    }
 
     Item {
         id: maskItem
@@ -534,14 +712,15 @@ FocusScope {
         readonly property bool expanded: dock.reveal
         readonly property bool chrome: dock.usesConnectedFrameChrome
         readonly property bool atEndEdge: dock.config.position === SettingsData.Position.Bottom || dock.config.position === SettingsData.Position.Right
-        readonly property real innerReach: borderThickness + animationHeadroom
+        // Not animationHeadroom: a taller band would take clicks meant for the window behind.
+        readonly property real innerReach: borderThickness + restHeadroom
         readonly property real bodyX: dockBackground.x + dockContainer.x + dockMouseArea.x + dockCore.x + dockSlide.x
         readonly property real bodyY: dockBackground.y + dockContainer.y + dockMouseArea.y + dockCore.y + dockSlide.y
         x: {
             if (chrome) {
                 const baseX = dockCore.x + dockMouseArea.x;
                 if (isVertical && atEndEdge)
-                    return baseX - (expanded ? animationHeadroom + borderThickness + dock.horizontalConnectorExtent : 0);
+                    return baseX - (expanded ? restHeadroom + borderThickness + dock.horizontalConnectorExtent : 0);
                 return baseX - (expanded ? borderThickness + dock.horizontalConnectorExtent : 0);
             }
             if (!isVertical)
@@ -554,7 +733,7 @@ FocusScope {
             if (chrome) {
                 const baseY = dockCore.y + dockMouseArea.y;
                 if (!isVertical && atEndEdge)
-                    return baseY - (expanded ? animationHeadroom + borderThickness + dock.verticalConnectorExtent : 0);
+                    return baseY - (expanded ? restHeadroom + borderThickness + dock.verticalConnectorExtent : 0);
                 return baseY - (expanded ? borderThickness + dock.verticalConnectorExtent : 0);
             }
             if (isVertical)
@@ -567,7 +746,7 @@ FocusScope {
             if (dock.hiddenForFullscreen && !expanded)
                 return 0;
             if (chrome)
-                return dockMouseArea.width + (isVertical && expanded ? animationHeadroom : 0) + (expanded ? borderThickness * 2 + dock.horizontalConnectorExtent * 2 : 0);
+                return dockMouseArea.width + (isVertical && expanded ? restHeadroom : 0) + (expanded ? borderThickness * 2 + dock.horizontalConnectorExtent * 2 : 0);
             if (!isVertical)
                 return dockMouseArea.width + (expanded ? borderThickness * 2 : 0);
             if (!expanded)
@@ -578,7 +757,7 @@ FocusScope {
             if (dock.hiddenForFullscreen && !expanded)
                 return 0;
             if (chrome)
-                return dockMouseArea.height + (!isVertical && expanded ? animationHeadroom : 0) + (expanded ? borderThickness * 2 + dock.verticalConnectorExtent * 2 : 0);
+                return dockMouseArea.height + (!isVertical && expanded ? restHeadroom : 0) + (expanded ? borderThickness * 2 + dock.verticalConnectorExtent * 2 : 0);
             if (isVertical)
                 return dockMouseArea.height + (expanded ? borderThickness * 2 : 0);
             if (!expanded)
@@ -603,16 +782,19 @@ FocusScope {
     }
 
     function showTooltipForHoveredButton() {
-        dockTooltip.hide();
-        if (dock.editMode || !dock.hoveredButton || dock.hoveredButton.showsWindowPreview || !dock.reveal || slideXSpring.running || slideYSpring.running)
+        if (dock.editMode || !dock.hoveredButton || dock.hoveredButton.showsWindowPreview || !dock.reveal || dock.slideRunning) {
+            dockTooltip.hide();
             return;
+        }
 
         const btnW = dock.hoveredButton.width;
         const btnH = dock.hoveredButton.height;
         const buttonCenter = dock.hoveredButton.mapToItem(null, btnW / 2, btnH / 2);
         const tooltipText = dock.hoveredButton.tooltipText || "";
-        if (!tooltipText)
+        if (!tooltipText) {
+            dockTooltip.hide();
             return;
+        }
 
         const gap = Theme.spacingS;
         const bgMargin = dockGeometry.bodyEdgeMargin;
@@ -636,6 +818,13 @@ FocusScope {
         const tooltipX = isLeft ? totalFromEdge : (screenWidth - totalFromEdge);
         const screenRelativeY = buttonCenter.y + adjacentTopBarHeight;
         dockTooltip.show(tooltipText, tooltipX, screenRelativeY, dock.screen, isLeft, !isLeft);
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        enabled: dock.launcherOpen
+        visible: dock.launcherOpen
+        onClicked: dock.closeLauncher()
     }
 
     Rectangle {
@@ -686,7 +875,7 @@ FocusScope {
             height: {
                 if (dock.isVertical) {
                     const h = dockBackground.height;
-                    return Math.min(h + dock.config.spacing * 2, dock.availablePrimary);
+                    return Math.min(h + dock.hoverPad * 2, dock.availablePrimary + dock.notchRadius * 2);
                 }
                 return dock.reveal ? Theme.px(dockGeometry.motionThickness, _dpr) : 1;
             }
@@ -695,16 +884,16 @@ FocusScope {
                     return dock.reveal ? Theme.px(dockGeometry.motionThickness, _dpr) : 1;
                 }
                 const w = dockBackground.width;
-                return Math.min(w + dock.config.spacing * 2, dock.availablePrimary);
+                return Math.min(w + dock.hoverPad * 2, dock.availablePrimary + dock.notchRadius * 2);
             }
             x: !dock.isVertical ? Math.round((parent.width - width + dock.primaryStartInset - dock.primaryEndInset) / 2) : (dock.config.position === SettingsData.Position.Right ? parent.width - width : 0)
             y: dock.isVertical ? Math.round((parent.height - height + dock.primaryStartInset - dock.primaryEndInset) / 2) : (dock.config.position === SettingsData.Position.Bottom ? parent.height - height : 0)
             hoverEnabled: true
-            acceptedButtons: dock.config.editOnRightClick ? Qt.RightButton : Qt.NoButton
+            acceptedButtons: dock.config.editOnRightClick && !dock.dockLauncherExpanded ? Qt.RightButton : Qt.NoButton
             onClicked: dock.editMode = !dock.editMode
 
             Behavior on height {
-                enabled: !dock._switchingPosition
+                enabled: !dock._switchingPosition && !dock.isVertical && !dock.dockLauncherExpanded
                 NumberAnimation {
                     duration: Theme.expressiveDurations.expressiveDefaultSpatial
                     easing.type: Easing.BezierSpline
@@ -713,7 +902,7 @@ FocusScope {
             }
 
             Behavior on width {
-                enabled: !dock._switchingPosition
+                enabled: !dock._switchingPosition && dock.isVertical && !dock.dockLauncherExpanded
                 NumberAnimation {
                     duration: Theme.expressiveDurations.expressiveDefaultSpatial
                     easing.type: Easing.BezierSpline
@@ -728,7 +917,7 @@ FocusScope {
                 id: dockContainer
                 anchors.fill: parent
                 clip: false
-                opacity: dock.startupRevealDone ? 1 : 0
+                opacity: !dock.startupRevealDone ? 0 : (dock._launcherMorphActive ? FluidGeometry.compactOpacity(dock._launcherMorphProgress) : 1)
 
                 transform: Translate {
                     id: dockSlide
@@ -766,29 +955,55 @@ FocusScope {
                         }
                     }
 
-                    x: dock.isVertical ? slideXSpring.value : 0
-                    y: !dock.isVertical ? slideYSpring.value : 0
+                    // A notch has no margin to hide the spring's overshoot in, so it never passes its edge.
+                    function edgeBound(value) {
+                        if (!dock.notch)
+                            return value;
+                        return dock.atFarEdge ? Math.max(0, value) : Math.min(0, value);
+                    }
 
-                    onTargetXChanged: slideXSpring.retarget(targetX)
-                    onTargetYChanged: slideYSpring.retarget(targetY)
+                    x: dock.isVertical ? edgeBound(slideXSpring.value) : 0
+                    y: !dock.isVertical ? edgeBound(slideYSpring.value) : 0
 
-                    onXChanged: dock._queueSlideSync()
-                    onYChanged: dock._queueSlideSync()
+                    // Snap on target change rather than onOverviewRevealChanged so dock.reveal has already updated target to 0.
+                    function applySlideTarget(spring, target) {
+                        if (dock.reveal && dock._overviewSnapPending && dock.usesConnectedFrameChrome) {
+                            dock._overviewSnapPending = false;
+                            spring.snapTo(target);
+                            dock._syncDockChromeState();
+                        } else {
+                            spring.retarget(target);
+                        }
+                    }
+
+                    onTargetXChanged: applySlideTarget(slideXSpring, targetX)
+                    onTargetYChanged: applySlideTarget(slideYSpring, targetY)
+
+                    onXChanged: dock._syncDockSlide()
+                    onYChanged: dock._syncDockSlide()
                 }
 
                 Item {
                     id: dockBackground
                     objectName: "dockBackground"
                     visible: dock.hasApps
-                    x: !dock.isVertical ? Math.round((parent.width - width + dock.primaryStartInset - dock.primaryEndInset) / 2) : (dock.config.position === SettingsData.Position.Right ? parent.width - width - dockGeometry.bodyEdgeMargin : dockGeometry.bodyEdgeMargin)
-                    y: dock.isVertical ? Math.round((parent.height - height + dock.primaryStartInset - dock.primaryEndInset) / 2) : (dock.config.position === SettingsData.Position.Bottom ? parent.height - height - dockGeometry.bodyEdgeMargin : dockGeometry.bodyEdgeMargin)
+                    // Magnification expansion bypasses the spring so icons and background stay in sync
+                    readonly property real alongLength: (dock.isVertical ? surfaceMotion.currentHeight : surfaceMotion.currentWidth) + (dock.dockLauncherExpanded ? 0 : widgetStrip.totalMagnificationExpansion)
+                    // Keep both ends on device pixels so non-notch docks do not shift on the final settle frame.
+                    readonly property real alongSize: Theme.snap(alongLength, dock.screenScale)
+                    // Derive the centred edge from dockCore once so mouseArea + background never suffer double rounding or parent/child lag.
+                    readonly property real alongCentre: ((dock.isVertical ? dockCore.height : dockCore.width) - alongSize + dock.primaryStartInset - dock.primaryEndInset) / 2
+                    readonly property real alongOrigin: dock.isVertical ? dockMouseArea.y : dockMouseArea.x
+                    readonly property real alongStart: Theme.snap(alongCentre, dock.screenScale) - alongOrigin
+                    x: !dock.isVertical ? alongStart : (dock.config.position === SettingsData.Position.Right ? parent.width - width - dockGeometry.bodyEdgeMargin : dockGeometry.bodyEdgeMargin)
+                    y: dock.isVertical ? alongStart : (dock.config.position === SettingsData.Position.Bottom ? parent.height - height - dockGeometry.bodyEdgeMargin : dockGeometry.bodyEdgeMargin)
 
                     readonly property real targetPrimary: dock.config.mode === "taskbar" ? dock.availablePrimary : Math.min(widgetStrip.restLength + dock.config.spacing * 2, dock.availablePrimary)
-                    readonly property real targetWidth: dock.isVertical ? dock.effectiveBarThickness + dock.expansionExtent : targetPrimary
-                    readonly property real targetHeight: dock.isVertical ? targetPrimary : dock.effectiveBarThickness + dock.expansionExtent
-                    // Magnification expansion bypasses the spring so icons and background stay in sync
-                    implicitWidth: surfaceMotion.currentWidth + (dock.isVertical ? 0 : widgetStrip.totalMagnificationExpansion)
-                    implicitHeight: surfaceMotion.currentHeight + (dock.isVertical ? widgetStrip.totalMagnificationExpansion : 0)
+                    readonly property real closingPrimary: dock._launcherClosing && dock._launcherSavedPrimary > 0 ? dock._launcherSavedPrimary : targetPrimary
+                    readonly property real targetWidth: dock.launcherOpen ? dock._launcherTargetWidth : (dock.isVertical ? dock.effectiveBarThickness + dock.expansionExtent : closingPrimary)
+                    readonly property real targetHeight: dock.launcherOpen ? dock._launcherTargetHeight : (dock.isVertical ? closingPrimary : dock.effectiveBarThickness + dock.expansionExtent)
+                    implicitWidth: dock.isVertical ? surfaceMotion.currentWidth : alongSize
+                    implicitHeight: dock.isVertical ? alongSize : surfaceMotion.currentHeight
                     width: implicitWidth
                     height: implicitHeight
 
@@ -797,8 +1012,34 @@ FocusScope {
                     MorphSurface {
                         motion: surfaceMotion
                         anchors.fill: parent
-                        visible: !usesConnectedFrameChrome && (!FrameTransitionState.effectiveConnectedFrameModeActive || dock.reveal)
+                        visible: !usesConnectedFrameChrome && (!FrameTransitionState.effectiveConnectedFrameModeActive || dock.reveal || dock.slideRunning)
                         color: dock.surfaceColor
+                    }
+
+                    Loader {
+                        anchors.fill: parent
+                        active: dock.notch
+                        sourceComponent: Item {
+                            id: notchJoin
+                            readonly property real crossX: dock.atFarEdge ? width - dock.notchRadius : 0
+                            readonly property real crossY: dock.atFarEdge ? height - dock.notchRadius : 0
+
+                            GothCorner {
+                                radius: dock.notchRadius
+                                color: dock.surfaceColor
+                                corner: dock.isVertical ? (dock.atFarEdge ? "topLeft" : "topRight") : (dock.atFarEdge ? "topLeft" : "bottomLeft")
+                                x: dock.isVertical ? notchJoin.crossX : -width
+                                y: dock.isVertical ? -height : notchJoin.crossY
+                            }
+
+                            GothCorner {
+                                radius: dock.notchRadius
+                                color: dock.surfaceColor
+                                corner: dock.isVertical ? (dock.atFarEdge ? "bottomLeft" : "bottomRight") : (dock.atFarEdge ? "topRight" : "bottomRight")
+                                x: dock.isVertical ? notchJoin.crossX : notchJoin.width
+                                y: dock.isVertical ? notchJoin.height : notchJoin.crossY
+                            }
+                        }
                     }
 
                     onXChanged: dockChromeSync.schedule()
@@ -807,45 +1048,13 @@ FocusScope {
                     onHeightChanged: dockChromeSync.schedule()
                 }
 
-                Item {
-                    id: dockConnectedChrome
-                    visible: Theme.isConnectedEffect && dock.reveal && dock.hasApps && !FrameTransitionState.effectiveConnectedFrameModeActive
-                    readonly property real extraLeft: dock.isVertical ? 0 : Theme.connectedCornerRadius
-                    readonly property real extraTop: dock.isVertical ? Theme.connectedCornerRadius : 0
-                    readonly property real bodyRadius: dock.surfaceRadius
-                    readonly property bool barTop: dock.connectedBarSide === "top"
-                    readonly property bool barBottom: dock.connectedBarSide === "bottom"
-                    readonly property bool barLeft: dock.connectedBarSide === "left"
-                    readonly property bool barRight: dock.connectedBarSide === "right"
-
-                    x: dockBackground.x - extraLeft
-                    y: dockBackground.y - extraTop
-                    width: dockBackground.width + extraLeft * 2
-                    height: dockBackground.height + extraTop * 2
-
-                    ShaderEffect {
-                        anchors.fill: parent
-                        fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/connected_chrome.frag.qsb")
-
-                        property real widthPx: width
-                        property real heightPx: height
-                        property vector4d surfaceColor: Qt.vector4d(dock.surfaceColor.r, dock.surfaceColor.g, dock.surfaceColor.b, dock.surfaceColor.a)
-                        property vector4d shadowColor: Qt.vector4d(0, 0, 0, 0)
-                        property vector4d shadowParam: Qt.vector4d(0, 0, 0, 0)
-                        property vector4d ambientParam: Qt.vector4d(0, 0, 0, 0)
-                        property vector4d bodyRect: Qt.vector4d(dockConnectedChrome.extraLeft, dockConnectedChrome.extraTop, dockBackground.width, dockBackground.height)
-                        property vector4d cornerRadius: Qt.vector4d(dockConnectedChrome.barTop || dockConnectedChrome.barLeft ? 0 : dockConnectedChrome.bodyRadius, dockConnectedChrome.barTop || dockConnectedChrome.barRight ? 0 : dockConnectedChrome.bodyRadius, dockConnectedChrome.barBottom || dockConnectedChrome.barRight ? 0 : dockConnectedChrome.bodyRadius, dockConnectedChrome.barBottom || dockConnectedChrome.barLeft ? 0 : dockConnectedChrome.bodyRadius)
-                        property vector4d edgeParam: Qt.vector4d(dockConnectedChrome.barTop ? 0 : (dockConnectedChrome.barBottom ? 1 : (dockConnectedChrome.barLeft ? 2 : 3)), Theme.connectedCornerRadius, 0, 0)
-                    }
-                }
-
                 Rectangle {
                     readonly property real borderThickness: Math.max(1, dock.borderThickness)
                     x: dockBackground.x - borderThickness
                     y: dockBackground.y - borderThickness
                     width: dockBackground.width + borderThickness * 2
                     height: dockBackground.height + borderThickness * 2
-                    visible: dock.config.borderEnabled && dock.hasApps && !usesConnectedFrameChrome
+                    visible: dock.config.borderEnabled && dock.hasApps && !dock.edgeAttached
                     radius: dock.surfaceRadius + borderThickness
                     color: "transparent"
                     border.width: borderThickness
@@ -880,8 +1089,72 @@ FocusScope {
                     fillAvailable: dock.config.mode === "taskbar"
                     centerUnits: fillAvailable ? DockConfig.centerGroup(DockConfig.unitList(dock.config.widgets, DockConfig.pinUnits(applicationStrip?.items ?? []), dock.config.order), dock.config.widgets) : []
                     align: dock.config.mode === "taskbar" ? dock.config.taskbarAlign : "start"
+                    opacity: dock.dockLauncherExpanded ? FluidGeometry.compactOpacity(dock._dockLauncherProgress) : 1
+                    visible: opacity > 0.001
+                    enabled: !dock.launcherOpen
                     onReorderRequested: (from, to) => dock.reorderUnits(from, to)
                     onRemoveRequested: instanceId => dock.removeWidget(instanceId)
+                }
+
+                Loader {
+                    id: launcherLoader
+                    active: dock.dockLauncherExpanded
+                    x: dockBackground.x
+                    y: dockBackground.y
+                    width: dockBackground.width
+                    height: dockBackground.height
+                    opacity: FluidGeometry.expandedOpacity(dock._dockLauncherProgress)
+                    visible: dock.dockLauncherExpanded && opacity > 0.001
+                    clip: true
+
+                    sourceComponent: EmbeddedLauncherFace {
+                        id: dockLauncherFace
+
+                        readonly property bool launcherOpenState: dock.launcherOpen
+                        property bool _sessionOpenedForCurrentState: false
+
+                        launcherController: dockLauncherController
+                        effectiveScreen: dock.screen
+                        screenWidth: dock.screen?.width ?? 1920
+                        screenHeight: dock.screen?.height ?? 1080
+                        alignedX: dock.surfaceBounds.x
+                        alignedY: dock.surfaceBounds.y
+                        hostOpen: dock.launcherOpen
+                        hostClosing: dock._launcherClosing
+                        maxHeight: dock._launcherTargetHeight
+
+                        function openSession(force) {
+                            if (!force && _sessionOpenedForCurrentState)
+                                return;
+                            _sessionOpenedForCurrentState = true;
+                            const pendingQuery = dock._launcherPendingQuery;
+                            const pendingMode = dock._launcherPendingMode;
+                            dock._launcherPendingQuery = "";
+                            dock._launcherPendingMode = "";
+                            initializeSession(pendingQuery, pendingMode);
+                        }
+
+                        Controller {
+                            id: dockLauncherController
+
+                            active: dock.launcherOpen
+                            retainResultsOnClose: !SettingsData.dankLauncherV2UnloadOnClose
+                        }
+
+                        onCloseRequested: dock.closeLauncher()
+                        onLauncherOpenStateChanged: {
+                            if (launcherOpenState) {
+                                openSession(false);
+                                return;
+                            }
+                            _sessionOpenedForCurrentState = false;
+                        }
+
+                        Component.onCompleted: {
+                            if (dock.launcherOpen)
+                                openSession(false);
+                        }
+                    }
                 }
                 Loader {
                     id: expansion
@@ -899,7 +1172,11 @@ FocusScope {
 
     // Stays loaded until the fade-out ends.
     Loader {
-        active: dock.editMode || (item?.visible ?? false)
+        id: editChromeLoader
+
+        property bool chromeVisible: false
+
+        active: dock.editMode || chromeVisible
         sourceComponent: DockEditChrome {
             readonly property real edgeInset: dockGeometry.surfaceThickness + Theme.spacingL
             property bool shown: false
@@ -909,6 +1186,7 @@ FocusScope {
             y: Math.round(dock.isVertical ? (dock.height - height) / 2 : (dock.config.position === SettingsData.Position.Top ? edgeInset : dock.height - height - edgeInset))
             opacity: shown ? 1 : 0
             visible: opacity > 0
+            onVisibleChanged: editChromeLoader.chromeVisible = visible
             onAddRequested: dock.widgetLibraryOpen = true
             onSettingsRequested: dock.openWidgetSettings()
             onFinished: dock.editMode = false

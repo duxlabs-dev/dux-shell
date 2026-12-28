@@ -28,6 +28,8 @@ Item {
     property var _pendingHoverHit: null
     property var _activeHoverWidgetItem: null
     property string _pendingHoverTrigger: ""
+    property real _dwellX: NaN
+    property real _dwellY: NaN
     property string _hoverReopenSuppressedTrigger: ""
     // Set when the island takes the pointer: the last bar point is stale unless a popout reported a newer one since.
     property bool _pointerOnIsland: false
@@ -881,7 +883,7 @@ Item {
         _zoneRestTimer.stop();
 
         if (_blockedByActiveSafeZone(hit, triggerKey, gx, gy)) {
-            _startSafeZoneDwell(hit, triggerKey);
+            _startSafeZoneDwell(hit, triggerKey, gx, gy);
             return;
         }
         if (_safeZoneDwellTimer.running)
@@ -902,10 +904,15 @@ Item {
         }
     }
 
-    function _startSafeZoneDwell(hit, triggerKey) {
+    function _startSafeZoneDwell(hit, triggerKey, gx, gy) {
         _hoverIntentTimer.stop();
+        const resting = _safeZoneDwellTimer.running && triggerKey === _pendingHoverTrigger && gx === _dwellX && gy === _dwellY;
         _pendingHoverHit = hit;
         _pendingHoverTrigger = triggerKey;
+        if (resting)
+            return;
+        _dwellX = gx;
+        _dwellY = gy;
         _safeZoneDwellTimer.restart();
     }
 
@@ -952,7 +959,7 @@ Item {
         if (!PopoutManager.cursorOverBar(_lastHoverGlobalX, _lastHoverGlobalY))
             return;
         if (!ignoreSafeZone && _blockedByActiveSafeZone(hit, triggerKey, _lastHoverGlobalX, _lastHoverGlobalY)) {
-            _startSafeZoneDwell(hit, triggerKey);
+            _startSafeZoneDwell(hit, triggerKey, _lastHoverGlobalX, _lastHoverGlobalY);
             return;
         }
 

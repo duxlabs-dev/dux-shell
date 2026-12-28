@@ -23,6 +23,7 @@ import (
 	"sync/atomic"
 	"syscall"
 	"time"
+	"unicode/utf8"
 
 	"hash/fnv"
 
@@ -78,7 +79,7 @@ func NewManager(wlCtx wlcontext.WaylandContext, config Config) (*Manager, error)
 	}
 
 	if !config.Disabled {
-		if err := m.setupRegistry(); err != nil {
+		if err := wlCtx.PostAndWait(m.setupRegistry); err != nil {
 			db.Close()
 			return nil, err
 		}
@@ -114,8 +115,15 @@ func NewManager(wlCtx wlcontext.WaylandContext, config Config) (*Manager, error)
 	m.alive = true
 	m.updateState()
 
-	if !config.Disabled && m.dataControlMgr != nil && m.seat != nil {
-		m.setupDataDeviceSync()
+	if !config.Disabled {
+		err := wlCtx.PostAndWait(func() error {
+			m.syncTracking()
+			return nil
+		})
+		if err != nil {
+			m.Close()
+			return nil, fmt.Errorf("failed to enable clipboard tracking: %w", err)
+		}
 	}
 
 	return m, nil
@@ -291,19 +299,6 @@ func (m *Manager) setupRegistry() error {
 	return nil
 }
 
-func (m *Manager) setupDataDeviceSync() {
-	if !m.bindDataDevice() {
-		return
-	}
-
-	if err := m.display.Context().Dispatch(); err != nil {
-		log.Errorf("Failed to dispatch initial events: %v", err)
-		return
-	}
-
-	log.Info("Data device setup complete")
-}
-
 // Runs on the dispatcher goroutine; a disabled manager must hold no device so it receives no offers.
 func (m *Manager) syncTracking() {
 	if m.getConfig().Disabled {
@@ -465,6 +460,13 @@ func (m *Manager) bindDataDevice() bool {
 		altW.Close()
 
 		go m.readAndStore(r, preferredMime, altR, altMime)
+	})
+
+	dataDevice.SetPrimarySelectionHandler(func(e ext_data_control.ExtDataControlDeviceV1PrimarySelectionEvent) {
+		if e.Id == nil {
+			return
+		}
+		m.releaseOffer(e.Id)
 	})
 
 	m.initialized = false
@@ -714,7 +716,10 @@ func decodeEntryFields(data []byte, withData bool) (Entry, error) {
 	var e Entry
 
 	e.ID = r.uint64()
-	e.Data = r.bytes(withData)
+	rawData := r.next(r.uint32())
+	if withData {
+		e.Data = slices.Clone(rawData)
+	}
 	e.MimeType = string(r.next(r.uint32()))
 	e.Preview = string(r.next(r.uint32()))
 	e.Size = int(int32(r.uint32()))
@@ -729,6 +734,9 @@ func decodeEntryFields(data []byte, withData bool) (Entry, error) {
 	}
 
 	e.IsImage = r.byte() == 1
+	if !e.IsImage && !utf8.ValidString(e.Preview) && utf8.Valid(rawData) {
+		e.Preview = formatTextPreview(rawData)
+	}
 
 	if r.remaining() >= 8 {
 		e.Hash = r.uint64()
@@ -852,15 +860,25 @@ func (m *Manager) isImageMimeType(mime string) bool {
 	return strings.HasPrefix(mime, "image/")
 }
 
-func (m *Manager) textPreview(data []byte) string {
+const textPreviewMaxRunes = 100
+
+func formatTextPreview(data []byte) string {
 	text := string(data)
 	text = strings.TrimSpace(text)
 	text = strings.Join(strings.Fields(text), " ")
 
-	if len(text) > 100 {
-		return text[:100] + "…"
+	count := 0
+	for i := range text {
+		if count == textPreviewMaxRunes {
+			return text[:i] + "…"
+		}
+		count++
 	}
 	return text
+}
+
+func (m *Manager) textPreview(data []byte) string {
+	return formatTextPreview(data)
 }
 
 func (m *Manager) imagePreview(data []byte, format string) string {

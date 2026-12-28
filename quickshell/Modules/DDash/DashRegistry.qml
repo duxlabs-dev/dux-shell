@@ -139,6 +139,10 @@ Singleton {
                         "text": I18n.tr("Rounded")
                     },
                     {
+                        "value": "fit",
+                        "text": I18n.tr("Rounded fit", "Album artwork shape that scales to fit the image aspect ratio")
+                    },
+                    {
                         "value": "circle",
                         "text": I18n.tr("Circle")
                     },

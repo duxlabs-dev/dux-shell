@@ -38,7 +38,7 @@ fi
 dms_bin="${DMS:-dms}"
 
 # Writes the config and module mirror without launching the shell. Returns 2 when there is no
-# dms or its dux-qt-base predates the command, so the checks below fall back to existing files.
+# dms or its dux-qt-runtime predates the command, so the checks below fall back to existing files.
 write_tooling() {
     command -v -- "${dms_bin}" >/dev/null 2>&1 || return 2
     local output
@@ -79,7 +79,7 @@ read_ini_value() {
 }
 
 print_vfs_recovery() {
-    printf 'Update dux-qt-base so "%s qs tooling" can write it, or run the shell from\n' "${dms_bin}" >&2
+    printf 'Update dux-qt-runtime so "%s qs tooling" can write it, or run the shell from\n' "${dms_bin}" >&2
     printf 'this folder once:\n' >&2
     printf '  rm -f %q && touch %q\n' "${qmlls_config}" "${qmlls_config}" >&2
     printf '  %s qs -p %q\n' "${dms_bin}" "${quickshell_dir}" >&2
@@ -129,18 +129,18 @@ qmllint_args=(
     -I "${build_dir}"
 )
 
-# --bare keeps the config's import order, so dux-qt-base's Quickshell types (listed first) win
+# --bare keeps the config's import order, so dux-qt-runtime's Quickshell types (listed first) win
 # over an installed upstream copy. Their dirs carry a marker file, which catches every spelling of the path.
 fork_types=""
 IFS=':' read -r -a import_paths <<< "${import_paths_raw}"
 for path in "${import_paths[@]}"; do
     [[ -n "${path}" ]] || continue
-    [[ -z "${fork_types}" && -f "${path}/.dux-qt-base" && -f "${path}/Quickshell/qmldir" ]] && fork_types="${path}"
+    [[ -z "${fork_types}" && ( -f "${path}/.dux-qt-runtime" || -f "${path}/.dux-qt-base" ) && -f "${path}/Quickshell/qmldir" ]] && fork_types="${path}"
     qmllint_args+=(-I "${path}")
 done
 
 if [[ -z "${fork_types}" ]]; then
-    printf 'error: dux-qt-base type info is not installed.\n' >&2
+    printf 'error: dux-qt-runtime type info is not installed.\n' >&2
     exit 1
 fi
 

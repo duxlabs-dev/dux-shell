@@ -305,7 +305,9 @@ Singleton {
             "battery": "toggleBatteryPopup",
             "vpn": "toggleVpnPopup",
             "layout": "toggleLayoutPopup",
-            "clock": "clockClicked"
+            "clock": "clockClicked",
+            "clipboard": "clipboardClicked",
+            "colorPicker": "colorPickerRequested"
         };
 
         const signalName = signalMap[widgetId];

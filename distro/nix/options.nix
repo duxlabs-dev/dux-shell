@@ -24,7 +24,8 @@ in
     ) "qtmultimedia is now included on dms-shell package.")
     (lib.mkRemovedOptionModule (
       path ++ [ "quickshell" "package" ]
-    ) "The Quickshell runtime is embedded in dms as dux-qt-base; set programs.dank-material-shell.duxQtBase.package instead.")
+    ) "The Quickshell runtime is embedded in dms as dux-qt-runtime; set programs.dank-material-shell.duxQtRuntime.package instead.")
+    (lib.mkRenamedOptionModule (path ++ [ "duxQtBase" "package" ]) (path ++ [ "duxQtRuntime" "package" ]))
     ./dms-rename.nix
   ];
 
@@ -32,9 +33,9 @@ in
     enable = lib.mkEnableOption "Dux Modular Shell";
     package = lib.mkOption {
       type = types.package;
-      default = dmsPkgs.dms-shell.override { duxQtBase = config.programs.dank-material-shell.duxQtBase.package; };
-      defaultText = lib.literalExpression "dmsPkgs.dms-shell.override { duxQtBase = config.programs.dank-material-shell.duxQtBase.package; }";
-      description = "The Dux Modular Shell package to use (defaults to be built from source against duxQtBase.package)";
+      default = dmsPkgs.dms-shell.override { duxQtRuntime = config.programs.dank-material-shell.duxQtRuntime.package; };
+      defaultText = lib.literalExpression "dmsPkgs.dms-shell.override { duxQtRuntime = config.programs.dank-material-shell.duxQtRuntime.package; }";
+      description = "The Dux Modular Shell package to use (defaults to be built from source against duxQtRuntime.package)";
     };
 
     systemd = {
@@ -82,9 +83,9 @@ in
       description = "Deprecated: paste is built into dms; no extra dependencies needed. Kept as a no-op for compatibility.";
     };
 
-    duxQtBase = {
-      package = lib.mkPackageOption dmsPkgs "dux-qt-base" {
-        extraDescription = "The Quickshell runtime library embedded in the dms package (defaults to the pinned dux-qt-base flake input, built against this system's nixpkgs).";
+    duxQtRuntime = {
+      package = lib.mkPackageOption dmsPkgs "dux-qt-runtime" {
+        extraDescription = "The Quickshell runtime library embedded in the dms package (defaults to the pinned dux-qt-runtime flake input, built against this system's nixpkgs).";
       };
     };
 

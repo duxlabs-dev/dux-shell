@@ -76,7 +76,7 @@ Item {
     }
 
     Loader {
-        active: DesktopWidgetRegistry.editing
+        active: DesktopWidgetRegistry.editing || DesktopWidgetRegistry.restoring || DesktopWidgetRegistry.pendingRestores > 0
         source: "Modules/DesktopWidgetEditor.qml"
     }
 
@@ -266,7 +266,7 @@ Item {
         PolkitService.polkitAvailable;
         DisplayConfigState.hasOutputBackend;
         PortalService.systemColorScheme;
-        DesktopService.isSystemd;
+        DesktopService.autostartChecking;
         TrashService.count;
         WallpaperCyclingService.cyclingActive;
         ThemeAutoService.active;
@@ -1051,6 +1051,7 @@ Item {
             expandedWidthValue: 960
             edgeGap: SettingsData.notepadEffectiveEdgeGap
             frameSurfaceEnabled: true
+            preferOverlayLayer: SettingsData.notepadUseOverlayLayer
             slideEdge: SettingsData.notepadSlideoutSide
             customTransparency: Theme.notepadTransparency
 
@@ -1194,6 +1195,29 @@ Item {
         target: durationPopoutLoader.item
         function onPopoutClosed() {
             PopoutService.unloadDurationPopout();
+        }
+    }
+
+    LazyLoader {
+        id: inputMethodPopoutLoader
+
+        active: false
+        source: "Modules/DBar/Popouts/InputMethodPopout.qml"
+
+        Component.onCompleted: {
+            PopoutService.inputMethodPopoutLoader = inputMethodPopoutLoader;
+        }
+        onItemChanged: {
+            if (!item)
+                return;
+            PopoutService.inputMethodPopout = item;
+        }
+    }
+
+    Connections {
+        target: inputMethodPopoutLoader.item
+        function onPopoutClosed() {
+            PopoutService.unloadInputMethodPopout();
         }
     }
 
@@ -1462,6 +1486,12 @@ Item {
         id: niriOverviewOverlayLoader
         active: CompositorService.isNiri && SettingsData.niriOverviewOverlayEnabled
         source: "Modules/WorkspaceOverlays/NiriOverviewOverlay.qml"
+    }
+
+    LazyLoader {
+        id: umbrielOverviewOverlayLoader
+        active: CompositorService.isUmbriel && SettingsData.umbrielOverviewOverlayEnabled
+        source: "Modules/WorkspaceOverlays/UmbrielOverviewOverlay.qml"
     }
 
     Loader {

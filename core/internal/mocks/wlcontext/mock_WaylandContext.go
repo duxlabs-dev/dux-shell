@@ -15,10 +15,19 @@ func NewMockWaylandContext(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockWaylandContext {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockWaylandContext{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -201,35 +210,53 @@ func (_c *MockWaylandContext_Post_Call) RunAndReturn(run func(fn func())) *MockW
 	return _c
 }
 
-// Start provides a mock function for the type MockWaylandContext
-func (_mock *MockWaylandContext) Start() {
-	_mock.Called()
-	return
+// PostAndWait provides a mock function for the type MockWaylandContext
+func (_mock *MockWaylandContext) PostAndWait(fn func() error) error {
+	ret := _mock.Called(fn)
+
+	if len(ret) == 0 {
+		panic("no return value specified for PostAndWait")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(func() error) error); ok {
+		r0 = returnFunc(fn)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
 }
 
-// MockWaylandContext_Start_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Start'
-type MockWaylandContext_Start_Call struct {
+// MockWaylandContext_PostAndWait_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'PostAndWait'
+type MockWaylandContext_PostAndWait_Call struct {
 	*mock.Call
 }
 
-// Start is a helper method to define mock.On call
-func (_e *MockWaylandContext_Expecter) Start() *MockWaylandContext_Start_Call {
-	return &MockWaylandContext_Start_Call{Call: _e.mock.On("Start")}
+// PostAndWait is a helper method to define mock.On call
+//   - fn func() error
+func (_e *MockWaylandContext_Expecter) PostAndWait(fn any) *MockWaylandContext_PostAndWait_Call {
+	return &MockWaylandContext_PostAndWait_Call{Call: _e.mock.On("PostAndWait", fn)}
 }
 
-func (_c *MockWaylandContext_Start_Call) Run(run func()) *MockWaylandContext_Start_Call {
+func (_c *MockWaylandContext_PostAndWait_Call) Run(run func(fn func() error)) *MockWaylandContext_PostAndWait_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 func() error
+		if args[0] != nil {
+			arg0 = args[0].(func() error)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
 
-func (_c *MockWaylandContext_Start_Call) Return() *MockWaylandContext_Start_Call {
-	_c.Call.Return()
+func (_c *MockWaylandContext_PostAndWait_Call) Return(err error) *MockWaylandContext_PostAndWait_Call {
+	_c.Call.Return(err)
 	return _c
 }
 
-func (_c *MockWaylandContext_Start_Call) RunAndReturn(run func()) *MockWaylandContext_Start_Call {
-	_c.Run(run)
+func (_c *MockWaylandContext_PostAndWait_Call) RunAndReturn(run func(fn func() error) error) *MockWaylandContext_PostAndWait_Call {
+	_c.Call.Return(run)
 	return _c
 }

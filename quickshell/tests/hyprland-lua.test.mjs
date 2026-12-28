@@ -46,7 +46,7 @@ const settingsFor = prefix => {
     return overrides => Object.assign({}, defaults, overrides);
 };
 const layout = settingsFor(/^(hyprland|blurStrength)/);
-const input = settingsFor(/^(mouse|touchpad|keyboard|hyprlandSwallowFocusClick|hyprlandTabletEnabled)/);
+const input = settingsFor(/^(mouse|touch|keyboard|hyprlandSwallowFocusClick|hyprlandTabletEnabled)/);
 const table = (lines, name) => {
     const start = lines.indexOf(`${name} = {`);
     return start < 0 ? null : lines.slice(start + 1, lines.indexOf("},", start)).map(line => line.trim());
@@ -183,6 +183,7 @@ test("layout: 0.57 options write nothing at Hyprland's defaults and only their o
         [{ hyprlandBlurProportional: true }, "proportional = true,"],
         [{ hyprlandSwallowFocusClick: true }, "swallow_focus_click = true,"],
         [{ hyprlandTabletEnabled: false }, "enabled = false,"],
+        [{ touchscreenMapToOutput: "eDP-1" }, 'output = "eDP-1",'],
         [{ hyprlandBlurVariant: "drops", hyprlandBlurDropsSpeed: 0 }, "speed = 0,"],
         [{ hyprlandBlurVariant: "heat_shimmer", hyprlandBlurHeatShimmerSpeed: 0 }, "speed = 0,"]
     ];

@@ -491,6 +491,11 @@ Singleton {
     }
 
     DeferredAction {
+        id: layoutGenerationAction
+        onTriggered: root.doGenerateLayoutConfig()
+    }
+
+    DeferredAction {
         id: inputGenerationAction
         onTriggered: root.doGenerateInputConfig()
     }
@@ -608,6 +613,11 @@ Singleton {
             root._lastGapValue = newGaps;
             generateLayoutConfig();
         }
+        function on_HasLoadedChanged() {
+            if (!SettingsData._hasLoaded)
+                return;
+            generateLayoutConfig();
+        }
     }
 
     Connections {
@@ -656,6 +666,12 @@ Singleton {
 
     function generateLayoutConfig() {
         if (!CompositorService.isMango)
+            return;
+        layoutGenerationAction.schedule();
+    }
+
+    function doGenerateLayoutConfig() {
+        if (!CompositorService.isMango || !SettingsData._hasLoaded)
             return;
 
         const defaultGaps = typeof SettingsData !== "undefined" ? Math.max(4, (SettingsData.getPrimaryBarConfig()?.spacing ?? 4)) : 4;
@@ -825,6 +841,8 @@ cursor_size=${size}`;
         add("trackpad_disable_while_typing", flag(s.touchpadDisableWhileTyping));
         add("trackpad_middle_button_emulation", flag(s.touchpadMiddleEmulation));
         add("trackpad_send_events_mode", s.touchpadDisableOnExternalMouse ? 2 : 0);
+        if (s.touchscreenMapToOutput)
+            add("device_rule", `type:touch,monitor:${s.touchscreenMapToOutput}`);
 
         // Unconfigured keyboard keeps the user's own xkb_rules_* keys and the XKB defaults
         const keyboardConfigured = s.keyboardLayouts || s.keyboardVariants || s.keyboardModel || s.keyboardOptions || s.keyboardRepeatDelay > 0 || s.keyboardRepeatRate > 0 || s.keyboardNumlock;

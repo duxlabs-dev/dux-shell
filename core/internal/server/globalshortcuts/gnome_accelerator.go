@@ -25,6 +25,7 @@ var triggerModifiers = map[string]string{
 	"super":   "Super",
 	"mod4":    "Super",
 	"meta":    "Super",
+	"logo":    "Super",
 }
 
 func gnomeAccelerator(trigger string) (string, bool) {
@@ -63,6 +64,24 @@ func triggerFromGnomeAccelerator(accelerator string) string {
 		return ""
 	}
 	return strings.Join(append(parts, rest), "+")
+}
+
+// Accepts both the GNOME form (<Control>m) and the portal form (CTRL+ALT+m).
+func triggerFromAccelerator(accelerator string) string {
+	if strings.Contains(accelerator, "<") {
+		return triggerFromGnomeAccelerator(accelerator)
+	}
+	modifiers, key := splitTrigger(accelerator)
+	if key == "" {
+		return ""
+	}
+	parts := make([]string, 0, len(modifiers)+1)
+	for _, modifier := range modifiers {
+		if known, isModifier := triggerModifiers[strings.ToLower(modifier)]; isModifier {
+			parts = append(parts, known)
+		}
+	}
+	return strings.Join(append(parts, key), "+")
 }
 
 func splitTrigger(trigger string) ([]string, string) {

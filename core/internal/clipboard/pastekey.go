@@ -1,7 +1,13 @@
 package clipboard
 
 import (
+	"bufio"
+	"encoding/json"
 	"fmt"
+	"io"
+	"net"
+	"os"
+	"time"
 
 	wlclient "github.com/duxlabs-dev/dux-go/wayland/client"
 	"github.com/duxlabs-dev/dux-shell/core/internal/wayland/keymap"
@@ -71,6 +77,7 @@ func SendPasteKeystroke(withShift bool) (err error) {
 		return fmt.Errorf("set keymap: %w", err)
 	}
 
+	group := niriLayoutGroup()
 	mods := uint32(ctrlModMask)
 	held := []uint32{keys.Keycode("Control_L")}
 	if withShift {
@@ -98,7 +105,7 @@ func SendPasteKeystroke(withShift bool) (err error) {
 				err = fmt.Errorf("key release: %w", e)
 			}
 		}
-		if e := vk.Modifiers(0, 0, 0, 0); e != nil && err == nil {
+		if e := vk.Modifiers(0, 0, 0, group); e != nil && err == nil {
 			err = fmt.Errorf("clear modifiers: %w", e)
 		}
 		s.display.Roundtrip()
@@ -109,11 +116,49 @@ func SendPasteKeystroke(withShift bool) (err error) {
 			return fmt.Errorf("key press: %w", err)
 		}
 	}
-	if err := vk.Modifiers(mods, 0, 0, 0); err != nil {
+	if err := vk.Modifiers(mods, 0, 0, group); err != nil {
 		return fmt.Errorf("set modifiers: %w", err)
 	}
 	if err := press(keys.Keycode("v")); err != nil {
 		return fmt.Errorf("key press: %w", err)
 	}
 	return nil
+}
+
+const (
+	niriLayoutTimeout = 250 * time.Millisecond
+	niriReplyLimit    = 64 << 10
+)
+
+// on niri a paste with group 0 left the focused client on the first layout (#4632)
+func niriLayoutGroup() uint32 {
+	socket := os.Getenv("NIRI_SOCKET")
+	if socket == "" {
+		return 0
+	}
+	deadline := time.Now().Add(niriLayoutTimeout)
+	conn, err := (&net.Dialer{Deadline: deadline}).Dial("unix", socket)
+	if err != nil {
+		return 0
+	}
+	defer conn.Close()
+	_ = conn.SetDeadline(deadline)
+	if _, err := conn.Write([]byte("\"KeyboardLayouts\"\n")); err != nil {
+		return 0
+	}
+	line, err := bufio.NewReader(io.LimitReader(conn, niriReplyLimit)).ReadBytes('\n')
+	if err != nil {
+		return 0
+	}
+	var reply struct {
+		Ok struct {
+			KeyboardLayouts struct {
+				CurrentIdx uint32 `json:"current_idx"`
+			} `json:"KeyboardLayouts"`
+		} `json:"Ok"`
+	}
+	if err := json.Unmarshal(line, &reply); err != nil {
+		return 0
+	}
+	return reply.Ok.KeyboardLayouts.CurrentIdx
 }

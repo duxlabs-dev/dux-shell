@@ -5,10 +5,10 @@ package main
 import (
 	"os"
 
-	"github.com/duxlabs-dev/dux-go/qtbase"
+	"github.com/duxlabs-dev/dux-go/qtruntime"
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipboard"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
-	"github.com/duxlabs-dev/dux-shell/core/internal/qtbaseembed"
+	"github.com/duxlabs-dev/dux-shell/core/internal/qtruntimeembed"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
 
@@ -25,7 +25,7 @@ func init() {
 }
 
 func main() {
-	qtbase.MaybeRunAndExit(qtbaseembed.Extract)
+	qtruntime.MaybeRunAndExit(qtruntimeembed.Extract)
 	disableMemProfilingUnlessRequested()
 	clipboard.MaybeServeAndExit()
 

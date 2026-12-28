@@ -37,7 +37,6 @@ DContextMenu {
 
     layerNamespace: "dms:desktop-context-menu"
     keyboardNavigable: true
-    itemFontSize: Theme.fontSizeMedium
     minMenuWidth: stripUnit * (stripCount + 1) + Theme.spacingS * (stripCount + 1)
 
     menuItems: {
@@ -251,6 +250,7 @@ DContextMenu {
                             CachingImage {
                                 imagePath: VideoWallpaperService.imageFor(thumb.modelData.path)
                                 maxCacheSize: 256
+                                cacheOpaque: true
                                 animate: false
                             }
                         }

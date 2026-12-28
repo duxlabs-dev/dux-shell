@@ -14,7 +14,7 @@ Item {
     property var parentModal: null
 
     readonly property bool perMonitor: SessionData.perMonitorWallpaper
-    readonly property string selectedScreen: SettingsUiState.selectedWallpaperScreen || firstScreenName()
+    readonly property string selectedScreen: SettingsUiState.wallpaperScreenName
     readonly property var monitorSettings: {
         SessionData.monitorCyclingSettings;
         return SessionData.getMonitorCyclingSettings(selectedScreen);
@@ -38,11 +38,6 @@ Item {
 
     readonly property var intervalValues: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 300, 900, 1800, 3600, 5400, 7200, 10800, 14400, 21600, 28800, 43200]
     readonly property var intervalOptions: intervalValues.map(seconds => I18n.duration(seconds))
-
-    function firstScreenName() {
-        const screens = Quickshell.screens;
-        return screens.length > 0 ? screens[0].name : "";
-    }
 
     function screenNames() {
         const names = [];

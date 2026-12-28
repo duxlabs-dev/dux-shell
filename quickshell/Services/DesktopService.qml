@@ -3,9 +3,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.Common
 import qs.Services
+import "../Common/AppIconMatch.js" as AppIconMatch
 
 Singleton {
     id: root
@@ -13,46 +13,99 @@ Singleton {
     readonly property var log: Log.scoped("DesktopService")
     property var _cache: ({})
 
-    property bool isSystemd: false
-    property bool systemdAutostartTargetActive: false
-    property bool systemdAutostartTargetChecked: Qt.platform.os === "unix"
-    readonly property bool autostartAvailable: root.systemdAutostartTargetChecked && (!root.isSystemd || root.systemdAutostartTargetActive)
-    property bool _probed: false
+    property var autostartStatus: null
+    property bool autostartChecking: false
+    property bool autostartFixing: false
+    property int _autostartStatusRequest: 0
+    property bool _autostartRunnerStarted: false
+    readonly property bool _autostartRunnerReady: (SettingsData._hasLoaded || SettingsData._parseError) && (SessionData._hasLoaded || SessionData._parseError)
 
-    Component.onCompleted: Paths.desktopIconResolver = name => resolveIconPath(name)
+    on_AutostartRunnerReadyChanged: runAutostartEntries()
 
-    function ensureProbed() {
-        if (_probed || systemdAutostartTargetChecked)
+    Component.onCompleted: {
+        Paths.desktopIconResolver = name => resolveIconPath(name);
+        runAutostartEntries();
+    }
+
+    function refreshAutostartStatus() {
+        const request = ++_autostartStatusRequest;
+        autostartChecking = true;
+        Proc.runCommand(null, [Proc.dmsBin, "autostart", "status", "--json"], (output, exitCode) => {
+            if (request !== root._autostartStatusRequest)
+                return;
+            root.autostartChecking = false;
+            root.autostartStatus = exitCode === 0 ? root._parseAutostartStatus(output) : null;
+            if (!root.autostartStatus)
+                root.log.warn("autostart status failed:", exitCode, output.trim());
+        }, 0, 15000);
+    }
+
+    function _parseAutostartStatus(output) {
+        try {
+            const status = JSON.parse(output);
+            return status && typeof status.controller === "string" ? status : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function fixAutostart() {
+        if (autostartFixing)
             return;
-        _probed = true;
-        initSystemCheckProcess.running = true;
+        autostartFixing = true;
+        // Above the CLI's worst case: a 10 s status probe, a 10 s Wants read and a 60 s add-wants.
+        Proc.runCommand(null, [Proc.dmsBin, "autostart", "fix"], (output, exitCode) => {
+            root.autostartFixing = false;
+            if (exitCode !== 0)
+                ToastService.showError(I18n.tr("Failed to set up autostart", "toast title, autostart setup failed"), output.trim());
+            root.refreshAutostartStatus();
+        }, 0, 90000);
     }
 
-    Process {
-        id: initSystemCheckProcess
-        command: ["sh", "-c", "cat /proc/1/comm 2>/dev/null | tr -d '\\n'"]
-        running: false
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.isSystemd = (text || "").trim() === "systemd";
-                if (!root.isSystemd)
-                    root.systemdAutostartTargetChecked = true;
-                else
-                    systemdAutostartTargetCheck.running = true;
+    function runAutostartEntries() {
+        if (_autostartRunnerStarted || !_autostartRunnerReady)
+            return;
+        _autostartRunnerStarted = true;
+        Proc.runCommand(null, [Proc.dmsBin, "autostart", "entries", "--claim", "--json"], (output, exitCode) => {
+            if (exitCode !== 0) {
+                root.log.warn("autostart entries failed:", exitCode, output.trim());
+                return;
             }
-        }
+            let entries;
+            try {
+                entries = JSON.parse(output);
+            } catch (e) {
+                root.log.warn("autostart entries: unparsable reply");
+                return;
+            }
+            if (!Array.isArray(entries) || entries.length === 0)
+                return;
+            root.log.debug("starting", entries.length, "autostart entries");
+            let skipped = 0;
+            for (const entry of entries) {
+                if (!root._validAutostartEntry(entry)) {
+                    skipped++;
+                    continue;
+                }
+                // systemd's generator ignores Terminal=, so entries started here don't open a terminal either.
+                SessionService.launchDesktopEntry({
+                    "id": entry.id,
+                    "command": entry.command,
+                    "workingDirectory": entry.workingDirectory || "",
+                    "runInTerminal": false
+                }, false, undefined, false);
+            }
+            if (skipped > 0)
+                root.log.warn("autostart entries: skipped", skipped, "malformed entries");
+        }, 0, 30000);
     }
 
-    Process {
-        id: systemdAutostartTargetCheck
-        command: ["systemctl", "--user", "is-active", "xdg-desktop-autostart.target"]
-        running: false
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.systemdAutostartTargetActive = (text || "").trim() === "active";
-                root.systemdAutostartTargetChecked = true;
-            }
-        }
+    function _validAutostartEntry(entry) {
+        if (!entry || typeof entry !== "object" || typeof entry.id !== "string")
+            return false;
+        if (entry.workingDirectory !== undefined && entry.workingDirectory !== null && typeof entry.workingDirectory !== "string")
+            return false;
+        return Array.isArray(entry.command) && entry.command.length > 0 && entry.command.every(a => typeof a === "string");
     }
 
     function resolveIconPath(moddedAppId) {
@@ -85,19 +138,11 @@ Singleton {
                         return icon;
                 }
 
-                const strippedId = moddedAppId.replace(/-bin$/, "").toLowerCase();
-                const allEntries = DesktopEntries.applications.values;
-                for (let i = 0; i < allEntries.length; i++) {
-                    const e = allEntries[i];
-                    const eId = (e.id || "").toLowerCase();
-                    const eName = (e.name || "").toLowerCase();
-                    const eExec = (e.execString || "").toLowerCase();
-
-                    if (eId.includes(strippedId) || eName.includes(strippedId) || eExec.includes(strippedId)) {
-                        icon = Quickshell.iconPath(e.icon, true);
-                        if (icon && icon !== "")
-                            return icon;
-                    }
+                const matched = AppIconMatch.entryIcon(moddedAppId, DesktopEntries.applications.values);
+                if (matched) {
+                    icon = Quickshell.iconPath(matched, true);
+                    if (icon && icon !== "")
+                        return icon;
                 }
 
                 for (const appId of appIds) {

@@ -1,10 +1,12 @@
 package mangoconf
 
 import (
+	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // Dir is the only config directory Mango reads; it ignores XDG_CONFIG_HOME.
@@ -44,5 +46,9 @@ func SessionTargetInstalled() bool {
 			return true
 		}
 	}
-	return false
+	// The user manager also loads units from XDG data dirs and the runtime dir.
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, "systemctl", "--user", "show", "-p", "LoadState", "--value", SessionTarget).Output()
+	return err == nil && strings.TrimSpace(string(out)) == "loaded"
 }

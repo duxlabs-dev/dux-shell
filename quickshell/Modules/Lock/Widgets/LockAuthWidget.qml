@@ -38,12 +38,17 @@ Item {
     readonly property real ringStroke: Theme.spacingS
     property int typedCount: 0
     property real keyAngle: 0
+    property int failedLength: 0
+    property bool failedHeld: false
+    readonly property int maskLength: passwordBuffer.length > 0 ? passwordBuffer.length : failedLength
 
     onPasswordBufferChanged: {
         const grew = passwordBuffer.length > typedCount;
         typedCount = passwordBuffer.length;
         if (!grew || demoMode)
             return;
+        failedLength = 0;
+        failedHeld = false;
         lockHost.setInputRevealed(true);
         keyAngle = (passwordBuffer.length * 137.5) % 360;
         if (ring)
@@ -113,7 +118,7 @@ Item {
     }
 
     function canStartSecurityKeyUnlock() {
-        return !demoMode && pam && pam.u2f && pam.u2f.available && SettingsData.enableU2f && SettingsData.u2fMode === "or" && !pam.authBusy && !pam.u2f.active && !pam.u2fPending && !unlocking;
+        return !demoMode && pam && pam.u2f && pam.u2f.available && SettingsData.enableU2f && SettingsData.u2fMode === "or" && !pam.inputBusy && !pam.u2f.active && !pam.u2fPending && !unlocking;
     }
 
     function triggerSecurityKeyUnlock() {
@@ -144,6 +149,8 @@ Item {
         enabled: root.lockHost !== null
 
         function onAuthFailed() {
+            root.failedLength = root.passwordBuffer.length;
+            root.failedHeld = root.failedLength > 0;
             errorShake.restart();
             passwordBox.showPassword = false;
             passwordField.clear();
@@ -164,7 +171,8 @@ Item {
 
         // onStateChanged only fires when the conversation ends, too late between prompts
         function onAwaitingUserInputChanged() {
-            if (root.pam.awaitingUserInput)
+            // keep text typed during a primary-stack scan; only clear after an answered prompt
+            if (root.pam.awaitingUserInput && root.pam.authAnswered)
                 passwordField.clear();
         }
     }
@@ -436,11 +444,11 @@ Item {
                         spacing: Theme.spacingS
 
                         Repeater {
-                            model: root.demoMode ? 6 : Math.max(1, root.passwordBuffer.length)
+                            model: root.demoMode ? 6 : Math.max(1, root.maskLength)
 
                             Rectangle {
                                 required property int index
-                                readonly property bool filled: root.demoMode || index < root.passwordBuffer.length
+                                readonly property bool filled: root.demoMode || index < root.maskLength
                                 readonly property color tone: {
                                     if (root.pamState !== "")
                                         return Theme.error;
@@ -513,12 +521,17 @@ Item {
                         }
                     }
 
-                    DLoadingIndicator {
+                    Loader {
+                        id: morphIndicator
+
+                        readonly property real indicatorSize: parent.width
+
                         anchors.centerIn: parent
-                        size: parent.width
-                        contained: true
-                        visible: root.morph && root.authenticating
-                        running: visible
+                        active: root.morph && root.authenticating
+                        sourceComponent: DLoadingIndicator {
+                            size: morphIndicator.indicatorSize
+                            contained: true
+                        }
                     }
 
                     DIcon {
@@ -660,6 +673,10 @@ Item {
                     }
 
                     function deleteWordBackward() {
+                        if (!passwordBox.showPassword) {
+                            deleteToLineStart();
+                            return;
+                        }
                         if (deleteSelection())
                             return;
                         clampCursorPosition();
@@ -707,7 +724,7 @@ Item {
                     }
                     onAllSelectedChanged: allSelected ? passwordDisplay.selectAll() : passwordDisplay.deselect()
                     onAccepted: {
-                        if (!root.demoMode && !root.unlocking && !root.pam.authBusy && !root.pam.u2fPending)
+                        if (!root.demoMode && !root.unlocking && !root.pam.inputBusy && !root.pam.u2fPending)
                             root.pam.submitPassword();
                     }
                     Keys.onPressed: event => handleKey(event)
@@ -734,6 +751,16 @@ Item {
                                 event.accepted = true;
                                 return;
                             }
+                            if (root.pam.face.active) {
+                                root.pam.face.stop();
+                                event.accepted = true;
+                                return;
+                            }
+                            if (root.pam.authBusy && !root.pam.inputBusy) {
+                                root.pam.passwd.abort();
+                                event.accepted = true;
+                                return;
+                            }
                             clear();
                             root.lockHost.setInputRevealed(false);
                             passwordBox.showPassword = false;
@@ -741,19 +768,22 @@ Item {
                             return;
                         }
 
-                        if (root.pam.authBusy) {
-                            root.log.debug("PAM is active, ignoring input");
+                        if ((event.modifiers & Qt.ControlModifier) && !(event.modifiers & (Qt.AltModifier | Qt.MetaModifier))
+                            && root.securityKeyShortcutMatches(event) && root.canStartSecurityKeyUnlock()) {
+                            root.triggerSecurityKeyUnlock();
+                            event.accepted = true;
+                            return;
+                        }
+
+                        root.pam.tryActivityAuth();
+
+                        if (root.pam.inputBusy) {
+                            root.log.debug("PAM is verifying, ignoring input");
                             event.accepted = true;
                             return;
                         }
 
                         if ((event.modifiers & Qt.ControlModifier) && !(event.modifiers & (Qt.AltModifier | Qt.MetaModifier))) {
-                            if (root.securityKeyShortcutMatches(event) && root.canStartSecurityKeyUnlock()) {
-                                root.triggerSecurityKeyUnlock();
-                                event.accepted = true;
-                                return;
-                            }
-
                             switch (event.key) {
                             case Qt.Key_A:
                                 selectAll();
@@ -861,7 +891,7 @@ Item {
                                     return;
                                 const committed = text;
                                 text = "";
-                                if (root.demoMode || root.unlocking || root.pam.authBusy)
+                                if (root.demoMode || root.unlocking || root.pam.inputBusy)
                                     return;
                                 passwordField.insertText(committed);
                             }
@@ -886,37 +916,29 @@ Item {
 
                     anchors.left: lockIconContainer.right
                     anchors.leftMargin: root.minimal ? 0 : Theme.spacingM
-                    anchors.right: (revealButton.visible ? revealButton.left : (virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)))))
+                    anchors.right: (revealButton.visible ? revealButton.left : (virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (loadingSpinner.visible ? loadingSpinner.left : (enterButton.visible ? enterButton.left : parent.right)))))
                     anchors.rightMargin: Theme.spacingXXS
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !root.dots && !root.ring
                     text: {
                         if (root.demoMode || !root.pam)
                             return "";
-                        if (root.unlocking)
-                            return I18n.tr("Unlocking...", "lock screen status text while unlocking");
                         if (root.pam.u2fPending) {
                             if (root.pam.u2fState === "insert")
                                 return I18n.tr("Insert your security key...");
                             return I18n.tr("Touch your security key...");
                         }
-                        if (root.pam.authBusy)
-                            return I18n.tr("Authenticating...", "lock screen status text while the password is checked");
                         if (root.passwordVisibility !== "always")
                             return "";
                         if (root.pam.authPromptText !== "")
                             return root.pam.authPromptText;
                         return I18n.tr("Password", "lock screen password field placeholder") + "…";
                     }
-                    color: {
-                        if (root.unlocking || (root.pam?.authBusy ?? false))
-                            return root.accentColor;
-                        return root.contained ? Theme.outline : Theme.withAlpha(root.plainColor, Theme.pendingOpacity);
-                    }
+                    color: root.contained ? Theme.outline : Theme.withAlpha(root.plainColor, Theme.pendingOpacity)
                     font.pixelSize: Theme.fontSizeMedium
                     elide: Text.ElideRight
                     wrapMode: Text.NoWrap
-                    opacity: (root.demoMode || root.passwordBuffer.length === 0) ? 1 : 0
+                    opacity: (root.demoMode || root.maskLength === 0) ? 1 : 0
 
                     Behavior on opacity {
                         NumberAnimation {
@@ -961,7 +983,7 @@ Item {
 
                     anchors.left: lockIconContainer.right
                     anchors.leftMargin: root.minimal ? 0 : Theme.spacingM
-                    anchors.right: (revealButton.visible ? revealButton.left : (virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)))))
+                    anchors.right: (revealButton.visible ? revealButton.left : (virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (loadingSpinner.visible ? loadingSpinner.left : (enterButton.visible ? enterButton.left : parent.right)))))
                     anchors.rightMargin: Theme.spacingXXS
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
@@ -995,15 +1017,19 @@ Item {
                                 return Theme.passwordMaskCharacter.repeat(8);
                             if (passwordBox.showPassword)
                                 return root.passwordBuffer;
-                            return Theme.passwordMaskCharacter.repeat(root.passwordBuffer.length);
+                            return Theme.passwordMaskCharacter.repeat(root.maskLength);
                         }
-                        color: root.contained ? Theme.surfaceText : root.plainColor
+                        color: {
+                            if (root.passwordBuffer.length === 0 && root.failedLength > 0)
+                                return Theme.error;
+                            return root.contained ? Theme.surfaceText : root.plainColor;
+                        }
                         selectionColor: root.accentColor
                         selectedTextColor: Theme.onPrimary
                         font.family: Theme.fontFamily
                         font.weight: Theme.fontWeight
                         font.pixelSize: passwordBox.showPassword ? Theme.fontSizeMedium : (root.contained ? Theme.fontSizeLarge : Theme.fontSizeXLarge)
-                        opacity: (root.demoMode || root.passwordBuffer.length > 0) ? 1 : 0
+                        opacity: (root.demoMode || root.passwordBuffer.length > 0 || root.failedHeld) ? 1 : 0
 
                         onTextChanged: {
                             cursorPosition = passwordField.cursorPosition;
@@ -1029,7 +1055,7 @@ Item {
                         x: passwordDisplay.x + passwordDisplay.cursorRectangle.x
                         y: passwordDisplay.y + passwordDisplay.cursorRectangle.y
                         height: passwordDisplay.cursorRectangle.height
-                        shown: !root.demoMode && root.showPasswordField && !root.ring && passwordField.activeFocus && !(root.pam?.authBusy ?? false) && !(root.pam?.u2fPending ?? false) && !root.unlocking
+                        shown: !root.demoMode && root.showPasswordField && !root.ring && passwordField.activeFocus && !(root.pam?.inputBusy ?? false) && !(root.pam?.u2fPending ?? false) && !root.unlocking && root.failedLength === 0
 
                         readonly property int fieldCursorPosition: passwordField.cursorPosition
                         readonly property string fieldText: passwordField.text
@@ -1046,15 +1072,15 @@ Item {
                 LockActionButton {
                     id: revealButton
 
-                    activeFocusOnTab: false
+                    focusPolicy: Qt.NoFocus
                     Accessible.name: parent.showPassword ? I18n.tr("Hide password") : I18n.tr("Show password")
 
-                    anchors.right: virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)))
+                    anchors.right: virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (loadingSpinner.visible ? loadingSpinner.left : (enterButton.visible ? enterButton.left : parent.right)))
                     anchors.rightMargin: 0
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: parent.showPassword ? "visibility_off" : "visibility"
                     buttonSize: Theme.buttonHeightXS
-                    visible: !root.demoMode && !root.ring && !root.minimal && root.passwordBuffer.length > 0 && !(root.pam?.authBusy ?? false) && !root.unlocking
+                    visible: !root.demoMode && !root.ring && !root.minimal && root.passwordBuffer.length > 0 && !(root.pam?.inputBusy ?? false) && !root.unlocking
                     enabled: visible
                     onClicked: parent.showPassword = !parent.showPassword
                 }
@@ -1062,9 +1088,9 @@ Item {
                 LockActionButton {
                     id: securityKeyButton
 
-                    activeFocusOnTab: false
+                    focusPolicy: Qt.NoFocus
 
-                    anchors.right: enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)
+                    anchors.right: loadingSpinner.visible ? loadingSpinner.left : (enterButton.visible ? enterButton.left : parent.right)
                     anchors.rightMargin: 0
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "passkey"
@@ -1077,6 +1103,8 @@ Item {
 
                 LockActionButton {
                     id: virtualKeyboardButton
+
+                    focusPolicy: Qt.TabFocus
                     Keys.onEscapePressed: {
                         keyboardController.hide();
                         passwordField.forceActiveFocus();
@@ -1086,12 +1114,12 @@ Item {
                     KeyNavigation.backtab: passwordField
                     Accessible.name: I18n.tr("On-screen keyboard")
 
-                    anchors.right: securityKeyButton.visible ? securityKeyButton.left : (enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right))
+                    anchors.right: securityKeyButton.visible ? securityKeyButton.left : (loadingSpinner.visible ? loadingSpinner.left : (enterButton.visible ? enterButton.left : parent.right))
                     anchors.rightMargin: securityKeyButton.visible || enterButton.visible ? 0 : Theme.spacingS
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "keyboard"
                     buttonSize: Theme.buttonHeightXS
-                    visible: !root.demoMode && !root.ring && !root.minimal && !(root.pam?.authBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)
+                    visible: !root.demoMode && !root.ring && !root.minimal && !(root.pam?.inputBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)
                     enabled: visible && root.showPasswordField
                     onClicked: {
                         if (keyboardController.isKeyboardActive)
@@ -1128,20 +1156,21 @@ Item {
                         }
                     }
 
-                    DLoadingIndicator {
+                    Loader {
                         anchors.centerIn: parent
-                        size: Theme.iconSize
-                        contained: root.style === "expressive"
-                        color: root.style === "expressive" ? Theme.onPrimaryContainer : root.accentColor
-                        visible: (root.pam?.authBusy ?? false) && !root.unlocking
-                        running: visible
+                        active: (root.pam?.authBusy ?? false) && !root.unlocking
+                        sourceComponent: DLoadingIndicator {
+                            size: Theme.iconSize
+                            contained: root.style === "expressive"
+                            color: root.style === "expressive" ? Theme.onPrimaryContainer : root.accentColor
+                        }
                     }
                 }
 
                 LockActionButton {
                     id: enterButton
 
-                    activeFocusOnTab: false
+                    focusPolicy: Qt.NoFocus
                     Accessible.name: I18n.tr("Unlock", "verb, lock screen submit button")
 
                     anchors.right: parent.right
@@ -1149,7 +1178,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "keyboard_return"
                     buttonSize: Theme.buttonHeightXS
-                    visible: !root.ring && !root.minimal && (root.demoMode || (!(root.pam?.authBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)))
+                    visible: !root.ring && !root.minimal && (root.demoMode || (!(root.pam?.inputBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)))
                     enabled: !root.demoMode && root.showPasswordField
                     onClicked: {
                         if (!root.demoMode && !root.unlocking && !root.pam.u2fPending)
@@ -1252,25 +1281,31 @@ Item {
             target: passwordBox
             property: "errorOffset"
             to: LockMetrics.shakeDistance
-            duration: LockMetrics.shakeDuration / 3
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+            duration: LockMetrics.shakeDuration / 4
+            easing.type: Easing.OutSine
         }
         NumberAnimation {
             target: passwordBox
             property: "errorOffset"
             to: -LockMetrics.shakeDistance
-            duration: LockMetrics.shakeDuration / 3
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+            duration: LockMetrics.shakeDuration / 2
+            easing.type: Easing.InOutSine
         }
         NumberAnimation {
             target: passwordBox
             property: "errorOffset"
             to: 0
-            duration: LockMetrics.shakeDuration / 3
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theme.expressiveCurves.expressiveFastSpatial
+            duration: LockMetrics.shakeDuration / 4
+            easing.type: Easing.InOutSine
+        }
+        ScriptAction {
+            script: root.failedHeld = false
+        }
+        PauseAnimation {
+            duration: LockMetrics.effectsDuration
+        }
+        ScriptAction {
+            script: root.failedLength = 0
         }
     }
 }

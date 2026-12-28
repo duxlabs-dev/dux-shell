@@ -23,6 +23,8 @@ Item {
     }
     readonly property bool scheduled: mode === "time" || mode === "location"
     readonly property bool ownSchedule: scheduled && !SessionData.themeModeShareGammaSettings
+    readonly property bool darkMode: !SessionData.isLightMode
+    readonly property bool pureBlack: SettingsData.darkSurfaceStyle === "black"
 
     function setMode(value) {
         switch (value) {
@@ -44,6 +46,13 @@ Item {
         SessionData.setThemeModeAutoEnabled(false);
     }
 
+    function setDarkSurfaceStyle(value) {
+        if (SettingsData.darkSurfaceStyle === value)
+            return;
+        Theme.screenTransition();
+        SettingsData.set("darkSurfaceStyle", value);
+    }
+
     SettingsPage {
         SettingsDeferred {
             SettingsCard {
@@ -58,13 +67,51 @@ Item {
                     settingKey: "themeScheduleDarkMode"
                     iconName: "dark_mode"
                     text: I18n.tr("Dark mode")
-                    checked: !SessionData.isLightMode
+                    checked: root.darkMode
                     onToggled: toggled => {
-                        if (toggled === !SessionData.isLightMode)
+                        if (toggled === root.darkMode)
                             return;
                         Theme.screenTransition();
                         Theme.setLightMode(!toggled);
                     }
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
+                tab: "theme"
+                tags: ["dark", "black", "pure", "amoled", "oled", "surface", "background"]
+                title: I18n.tr("Options")
+                settingKey: "darkSurfaceStyle"
+                iconName: "contrast"
+
+                SettingsRow {
+                    tab: "theme"
+                    tags: ["dark", "standard", "gray", "grey", "surface"]
+                    settingKey: "darkSurfaceStandard"
+                    title: I18n.tr("Standard", "dark theme style option")
+                    iconName: root.pureBlack ? "radio_button_unchecked" : "radio_button_checked"
+                    iconColor: root.pureBlack ? Theme.surfaceVariantText : Theme.primary
+                    clickable: true
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.checkable: true
+                    Accessible.checked: !root.pureBlack
+                    onClicked: root.setDarkSurfaceStyle("standard")
+                }
+
+                SettingsRow {
+                    tab: "theme"
+                    tags: ["dark", "black", "pure", "amoled", "oled", "true black", "surface", "background"]
+                    settingKey: "darkSurfaceBlack"
+                    title: I18n.tr("Black", "dark theme style option")
+                    iconName: root.pureBlack ? "radio_button_checked" : "radio_button_unchecked"
+                    iconColor: root.pureBlack ? Theme.primary : Theme.surfaceVariantText
+                    clickable: true
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.checkable: true
+                    Accessible.checked: root.pureBlack
+                    onClicked: root.setDarkSurfaceStyle("black")
                 }
             }
         }

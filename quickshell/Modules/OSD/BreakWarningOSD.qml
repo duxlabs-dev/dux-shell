@@ -38,9 +38,11 @@ DOSD {
     readonly property bool useVertical: isVerticalLayout
     readonly property real verticalPadding: Theme.spacingS
     readonly property real verticalSpacing: Theme.spacingM
-    readonly property real verticalHeight: Theme.pxCeil(verticalPadding * 2 + Theme.buttonHeightS * 3 + verticalSpacing * 2 + Theme.spacingXS + labelMeasurer.implicitHeight, dpr)
+    readonly property int actionCount: (SettingsData.wellbeingBreakAllowSnooze ? 1 : 0) + (SettingsData.wellbeingBreakAllowSkip ? 1 : 0)
+    readonly property real actionGap: actionCount === 2 ? Theme.spacingXS : 0
+    readonly property real verticalHeight: Theme.pxCeil(verticalPadding * 2 + Theme.buttonHeightS * (1 + actionCount) + verticalSpacing * (actionCount > 0 ? 2 : 1) + actionGap + labelMeasurer.implicitHeight, dpr)
 
-    osdWidth: useVertical ? Theme.osdHeight : Math.min(screenWidth - Theme.spacingM * 2, Theme.pxCeil(horizontalPadding * 2 + Theme.buttonHeightS * 3 + itemSpacing * 2 + Theme.spacingXS + labelWidth + 1, dpr))
+    osdWidth: useVertical ? Theme.osdHeight : Math.min(screenWidth - Theme.spacingM * 2, Theme.pxCeil(horizontalPadding * 2 + Theme.buttonHeightS * (1 + actionCount) + itemSpacing * (actionCount > 0 ? 2 : 1) + actionGap + labelWidth + 1, dpr))
     osdHeight: useVertical ? verticalHeight : Theme.osdHeight
     autoHideInterval: Math.max(1, BreakReminderService.warningSeconds) * 1000
     enableMouseInteraction: true
@@ -77,10 +79,12 @@ DOSD {
     }
 
     component ActionIcons: Flow {
+        visible: root.actionCount > 0
         spacing: Theme.spacingXS
         flow: root.useVertical ? Flow.TopToBottom : Flow.LeftToRight
 
         OsdIcon {
+            visible: SettingsData.wellbeingBreakAllowSnooze
             interactive: true
             tonal: false
             iconName: "snooze"
@@ -94,6 +98,7 @@ DOSD {
         }
 
         OsdIcon {
+            visible: SettingsData.wellbeingBreakAllowSkip
             interactive: true
             tonal: false
             iconName: "skip_next"

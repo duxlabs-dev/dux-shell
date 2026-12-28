@@ -25,6 +25,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/proto/wlr_gamma_control"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/wlcontext"
 	"github.com/duxlabs-dev/dux-shell/core/internal/wayland/shm"
 )
 
@@ -41,7 +42,7 @@ const (
 // white point their profile was produced at.
 const noTempTarget = -1
 
-func NewManager(display wlclient.WaylandDisplay, config Config) (*Manager, error) {
+func NewManager(wlCtx wlcontext.WaylandContext, config Config) (*Manager, error) {
 	if err := config.Validate(); err != nil {
 		return nil, err
 	}
@@ -53,8 +54,10 @@ func NewManager(display wlclient.WaylandDisplay, config Config) (*Manager, error
 		config.ElevationDaylight = 3.0
 	}
 
+	display := wlCtx.Display()
 	m := &Manager{
 		config:        config,
+		wlCtx:         wlCtx,
 		display:       display,
 		ctx:           display.Context(),
 		cmdq:          make(chan cmd, 128),
@@ -64,7 +67,7 @@ func NewManager(display wlclient.WaylandDisplay, config Config) (*Manager, error
 		dbusSignal:    make(chan *dbus.Signal, 16),
 	}
 
-	if err := m.setupRegistry(); err != nil {
+	if err := wlCtx.PostAndWait(m.setupRegistry); err != nil {
 		return nil, err
 	}
 
@@ -199,8 +202,6 @@ func (m *Manager) setupRegistry() error {
 	}
 	m.registry = registry
 
-	outputs := make([]*wlclient.Output, 0)
-	outputNames := make(map[uint32]string)
 	var gammaMgr *wlr_gamma_control.ZwlrGammaControlManagerV1
 
 	registry.SetGlobalHandler(func(e wlclient.RegistryGlobalEvent) {
@@ -219,7 +220,6 @@ func (m *Manager) setupRegistry() error {
 			}
 			outputID := output.ID()
 			output.SetNameHandler(func(ev wlclient.OutputNameEvent) {
-				outputNames[outputID] = ev.Name
 				m.outputNames.Store(outputID, ev.Name)
 				m.post(func() {
 					m.attachConfiguredICC(outputID, ev.Name)
@@ -227,7 +227,6 @@ func (m *Manager) setupRegistry() error {
 				})
 			})
 			if gammaMgr != nil {
-				outputs = append(outputs, output)
 				m.addAvailableOutput(output)
 			}
 			m.outputRegNames.Store(outputID, e.Name)
@@ -272,37 +271,52 @@ func (m *Manager) setupRegistry() error {
 	if gammaMgr == nil {
 		return errdefs.ErrNoGammaControl
 	}
-	if len(outputs) == 0 {
+
+	m.availOutputsMu.Lock()
+	defer m.availOutputsMu.Unlock()
+	if len(m.availableOutputs) == 0 {
 		return fmt.Errorf("no outputs")
 	}
-
-	physicalOutputs := make([]*wlclient.Output, 0, len(outputs))
-	for _, output := range outputs {
-		name := outputNames[output.ID()]
-		if len(name) >= 9 && name[:9] == "HEADLESS-" {
-			continue
-		}
-		physicalOutputs = append(physicalOutputs, output)
-	}
-
+	m.availableOutputs = slices.DeleteFunc(m.availableOutputs, func(output *wlclient.Output) bool {
+		name, _ := m.outputNames.Load(output.ID())
+		return strings.HasPrefix(name, "HEADLESS-")
+	})
 	m.gammaControl = gammaMgr
-	m.availableOutputs = physicalOutputs
 	return nil
 }
 
 func (m *Manager) setupOutputControls(outputs []*wlclient.Output, manager *wlr_gamma_control.ZwlrGammaControlManagerV1) error {
 	for _, output := range outputs {
-		control, err := manager.GetGammaControl(output)
+		control, err := m.newGammaControl(manager, output)
+		if isConnectionDeadErr(err) {
+			m.markConnectionDead(err)
+			return err
+		}
 		if err != nil {
 			continue
 		}
 		outputID := output.ID()
 		registryName, _ := m.outputRegNames.Load(outputID)
-		outState := m.controlStateFor(outputID, registryName, output, control)
-		m.setupControlHandlers(outState, control)
-		m.outputs.Store(outputID, outState)
+		m.outputs.Store(outputID, m.controlStateFor(outputID, registryName, output, control))
 	}
 	return nil
+}
+
+// newGammaControl creates the control and attaches its handlers on the
+// dispatcher. The compositor can send events right away, and the dispatcher
+// drops events that have no handler. Never call it from a Wayland handler.
+func (m *Manager) newGammaControl(manager *wlr_gamma_control.ZwlrGammaControlManagerV1, output *wlclient.Output) (*wlr_gamma_control.ZwlrGammaControlV1, error) {
+	var control *wlr_gamma_control.ZwlrGammaControlV1
+	err := m.wlCtx.PostAndWait(func() error {
+		var err error
+		control, err = manager.GetGammaControl(output)
+		if err != nil {
+			return err
+		}
+		m.setupControlHandlers(output.ID(), control)
+		return nil
+	})
+	return control, err
 }
 
 // controlStateFor returns the state a (re)created gamma control is attached to.
@@ -334,13 +348,15 @@ func (m *Manager) controlStateFor(outputID, registryName uint32, output *wlclien
 	return existing
 }
 
-func (m *Manager) setupControlHandlers(state *outputState, control *wlr_gamma_control.ZwlrGammaControlV1) {
-	outputID := state.id
-
+func (m *Manager) setupControlHandlers(outputID uint32, control *wlr_gamma_control.ZwlrGammaControlV1) {
 	control.SetGammaSizeHandler(func(e wlr_gamma_control.ZwlrGammaControlV1GammaSizeEvent) {
 		size := e.Size
 		m.post(func() {
-			if out, ok := m.outputs.Load(outputID); ok {
+			out, ok := m.outputs.Load(outputID)
+			if ok && out.gammaControl != any(control) {
+				return
+			}
+			if ok {
 				out.rampSize = size
 				out.failed = false
 				out.retryCount = 0
@@ -358,11 +374,11 @@ func (m *Manager) setupControlHandlers(state *outputState, control *wlr_gamma_co
 	control.SetFailedHandler(func(_ wlr_gamma_control.ZwlrGammaControlV1FailedEvent) {
 		m.post(func() {
 			out, ok := m.outputs.Load(outputID)
-			if !ok {
+			if !ok || out.gammaControl != any(control) {
 				return
 			}
-			if ctrl, ok := out.gammaControl.(*wlr_gamma_control.ZwlrGammaControlV1); ok && ctrl != nil && !ctrl.IsZombie() {
-				ctrl.Destroy()
+			if !control.IsZombie() {
+				control.Destroy()
 			}
 			out.gammaControl = nil
 			out.markFailed(time.Now())
@@ -403,15 +419,18 @@ func (m *Manager) addAvailableOutput(o *wlclient.Output) {
 	m.availableOutputs = append(m.availableOutputs, o)
 }
 
-func (m *Manager) removeAvailableOutput(o *wlclient.Output) {
-	if o == nil {
-		return
-	}
+func (m *Manager) takeAvailableOutput(outputID uint32) *wlclient.Output {
 	m.availOutputsMu.Lock()
 	defer m.availOutputsMu.Unlock()
-	m.availableOutputs = slices.DeleteFunc(m.availableOutputs, func(existing *wlclient.Output) bool {
-		return existing == o
+	idx := slices.IndexFunc(m.availableOutputs, func(existing *wlclient.Output) bool {
+		return existing.ID() == outputID
 	})
+	if idx < 0 {
+		return nil
+	}
+	output := m.availableOutputs[idx]
+	m.availableOutputs = slices.Delete(m.availableOutputs, idx, idx+1)
+	return output
 }
 
 // removeOutputByRegistryName tears down the state of an output that left the
@@ -449,16 +468,19 @@ func (m *Manager) removeOutputByRegistryName(registryName uint32) {
 	m.outputNames.Delete(foundID)
 	m.outputRegNames.Delete(foundID)
 
+	output := m.takeAvailableOutput(foundID)
 	if foundOut != nil {
 		if foundOut.gammaControl != nil {
 			foundOut.gammaControl.(*wlr_gamma_control.ZwlrGammaControlV1).Destroy()
 			foundOut.gammaControl = nil
 		}
-		m.removeAvailableOutput(foundOut.output)
-		if foundOut.output != nil && !foundOut.output.IsZombie() {
-			_ = foundOut.output.Release()
+		if output == nil {
+			output = foundOut.output
 		}
 		m.outputs.Delete(foundID)
+	}
+	if output != nil && !output.IsZombie() {
+		_ = output.Release()
 	}
 	m.publishICCState()
 
@@ -513,6 +535,8 @@ func isConnectionDeadErr(err error) bool {
 		return true
 	case errors.Is(err, io.EOF):
 		return true
+	case errors.Is(err, wlcontext.ErrDispatcherStopped):
+		return true
 	}
 	return false
 }
@@ -528,7 +552,7 @@ func (m *Manager) addOutputControl(output *wlclient.Output) error {
 	outputID := output.ID()
 	gammaMgr := m.gammaControl.(*wlr_gamma_control.ZwlrGammaControlManagerV1)
 
-	control, err := gammaMgr.GetGammaControl(output)
+	control, err := m.newGammaControl(gammaMgr, output)
 	if err != nil {
 		if isConnectionDeadErr(err) {
 			m.markConnectionDead(err)
@@ -537,14 +561,12 @@ func (m *Manager) addOutputControl(output *wlclient.Output) error {
 	}
 
 	registryName, _ := m.outputRegNames.Load(outputID)
-	outState := &outputState{
+	m.outputs.Store(outputID, &outputState{
 		id:           outputID,
 		registryName: registryName,
 		output:       output,
 		gammaControl: control,
-	}
-	m.setupControlHandlers(outState, control)
-	m.outputs.Store(outputID, outState)
+	})
 
 	// The name may already be known (hotplug after the output was announced),
 	// in which case the configured profile/temperature attaches right away.
@@ -582,7 +604,7 @@ func (m *Manager) recreateOutputControl(out *outputState) error {
 		out.gammaControl = nil
 	}
 
-	control, err := gammaMgr.GetGammaControl(out.output)
+	control, err := m.newGammaControl(gammaMgr, out.output)
 	if err != nil {
 		if isConnectionDeadErr(err) {
 			m.markConnectionDead(err)
@@ -590,7 +612,6 @@ func (m *Manager) recreateOutputControl(out *outputState) error {
 		return err
 	}
 
-	m.setupControlHandlers(out, control)
 	out.gammaControl = control
 	out.failed = false
 	return nil
@@ -671,9 +692,13 @@ func (m *Manager) recalcSchedule(now time.Time) {
 }
 
 func (m *Manager) SetGeoClient(client geolocation.Client) {
+	m.locationMutex.Lock()
 	m.geoClient = client
+	m.locationMutex.Unlock()
+	m.triggerUpdate()
 }
 
+// getLocation must not block, it runs under scheduleMutex and on the wayland actor.
 func (m *Manager) getLocation() (*float64, *float64) {
 	config := m.configSnapshot()
 
@@ -683,28 +708,66 @@ func (m *Manager) getLocation() (*float64, *float64) {
 	if !config.UseIPLocation {
 		return nil, nil
 	}
-	if m.geoClient == nil {
-		return nil, nil
-	}
 
 	m.locationMutex.RLock()
-	if m.cachedIPLat != nil && m.cachedIPLon != nil {
-		lat, lon := m.cachedIPLat, m.cachedIPLon
-		m.locationMutex.RUnlock()
-		return lat, lon
-	}
-	m.locationMutex.RUnlock()
+	defer m.locationMutex.RUnlock()
+	return m.cachedIPLat, m.cachedIPLon
+}
 
-	location, err := m.geoClient.GetLocation()
-	if err != nil {
-		return nil, nil
+func (m *Manager) needsIPLocation() bool {
+	m.configMutex.RLock()
+	defer m.configMutex.RUnlock()
+	return m.config.UseIPLocation &&
+		(m.config.Latitude == nil || m.config.Longitude == nil) &&
+		(m.config.ManualSunrise == nil || m.config.ManualSunset == nil)
+}
+
+// requestLocation starts a due lookup, or returns how long until the next one is due.
+func (m *Manager) requestLocation() time.Duration {
+	if !m.needsIPLocation() {
+		return 0
 	}
 
 	m.locationMutex.Lock()
+	defer m.locationMutex.Unlock()
+	if m.geoClient == nil || m.cachedIPLat != nil || m.locating {
+		return 0
+	}
+	if wait := time.Until(m.locationRetryAt); wait > 0 {
+		return wait
+	}
+	m.locating = true
+	go m.lookupLocation(m.geoClient)
+	return 0
+}
+
+func (m *Manager) resetLocationRetry() {
+	m.locationMutex.Lock()
+	m.locationFailures = 0
+	m.locationRetryAt = time.Time{}
+	pending := m.cachedIPLat == nil
+	m.locationMutex.Unlock()
+	if pending && m.needsIPLocation() {
+		m.triggerUpdate()
+	}
+}
+
+func (m *Manager) lookupLocation(client geolocation.Client) {
+	defer m.triggerUpdate()
+	location, err := client.GetLocation()
+
+	m.locationMutex.Lock()
+	defer m.locationMutex.Unlock()
+	m.locating = false
+	if err != nil {
+		log.Warnf("gamma: location lookup failed: %v", err)
+		m.locationFailures++
+		m.locationRetryAt = time.Now().Add(geolocation.RetryDelay(m.locationFailures))
+		return
+	}
+	m.locationFailures = 0
 	m.cachedIPLat = &location.Latitude
 	m.cachedIPLon = &location.Longitude
-	m.locationMutex.Unlock()
-	return m.cachedIPLat, m.cachedIPLon
 }
 
 func (m *Manager) hasValidSchedule() bool {
@@ -869,6 +932,7 @@ func (m *Manager) schedulerLoop() {
 		m.configMutex.RUnlock()
 
 		now := time.Now()
+		locationRetry := m.requestLocation()
 		m.recalcSchedule(now)
 		// publish independent of output readiness so night status never
 		// presents a stale schedule while applies are blocked (#2967)
@@ -880,6 +944,9 @@ func (m *Manager) schedulerLoop() {
 			if waitDur = time.Until(deadline); waitDur < time.Second {
 				waitDur = time.Second
 			}
+		}
+		if locationRetry > 0 {
+			waitDur = min(waitDur, locationRetry)
 		}
 		timer.Reset(waitDur)
 
@@ -1186,9 +1253,10 @@ func (m *Manager) dbusMonitor() {
 		select {
 		case <-m.stopChan:
 			return
-		case sig := <-m.dbusSignal:
-			if sig == nil {
-				continue
+		case sig, ok := <-m.dbusSignal:
+			if !ok {
+				log.Warn("System bus connection lost, gamma will not be reapplied on resume until restart")
+				return
 			}
 			m.handleDBusSignal(sig)
 		}
@@ -1206,6 +1274,7 @@ func (m *Manager) handleDBusSignal(sig *dbus.Signal) {
 	if !ok || preparing {
 		return
 	}
+	m.resetLocationRetry()
 	if !m.needsControls() {
 		return
 	}
@@ -1307,6 +1376,8 @@ func (m *Manager) SetUseIPLocation(use bool) {
 		m.locationMutex.Lock()
 		m.cachedIPLat = nil
 		m.cachedIPLon = nil
+		m.locationFailures = 0
+		m.locationRetryAt = time.Time{}
 		m.locationMutex.Unlock()
 	}
 	m.triggerUpdate()
@@ -1380,7 +1451,7 @@ func (m *Manager) SetAdjustments(gamma, contrast float64) error {
 	return nil
 }
 
-func (m *Manager) SetEnabled(enabled bool) {
+func (m *Manager) SetEnabled(enabled, fade bool) {
 	m.configMutex.Lock()
 	if m.config.Enabled == enabled {
 		m.configMutex.Unlock()
@@ -1389,7 +1460,10 @@ func (m *Manager) SetEnabled(enabled bool) {
 	m.config.Enabled = enabled
 	m.configMutex.Unlock()
 	m.post(func() {
-		if enabled || (m.controlsInitialized && m.anyOutputReady()) {
+		switch {
+		case !fade:
+			m.cancelFade()
+		case enabled || (m.controlsInitialized && m.anyOutputReady()):
 			m.requestFade()
 		}
 		m.syncControlsNow()
@@ -1418,6 +1492,7 @@ func (m *Manager) syncControlsNow() {
 		m.createControls()
 	case !m.needsControls() && m.controlsInitialized:
 		m.destroyControls()
+		m.triggerUpdate()
 	default:
 		m.triggerUpdate()
 	}
@@ -1644,26 +1719,24 @@ func (m *Manager) ApplyICC(outputName, iccPath string) error {
 			return
 		}
 
-		var targetOutput *outputState
+		matched := false
 		m.outputs.Range(func(_ uint32, out *outputState) bool {
-			if name, ok := m.outputNames.Load(out.id); ok && name == outputName {
-				targetOutput = out
-				return false
+			if name, ok := m.outputNames.Load(out.id); !ok || name != outputName {
+				return true
 			}
+			out.iccPath = stagedPath
+			out.iccProfile = profile
+			// The new profile is invisible to the per-output dedup.
+			out.lastTemp = 0
+			matched = true
 			return true
 		})
-		if targetOutput == nil {
+		if !matched {
 			log.Warnf("icc: output %q not found", outputName)
 			return
 		}
 
-		targetOutput.iccPath = stagedPath
-		targetOutput.iccProfile = profile
 		m.publishICCState()
-
-		// The new profile is invisible to the per-output dedup, so clear this
-		// output's state to force a fresh ramp.
-		targetOutput.lastTemp = 0
 		m.applyCurrentTemp("icc-apply")
 	})
 
@@ -1701,15 +1774,12 @@ func (m *Manager) RemoveICC(outputName string) error {
 		defer m.updateStateFromSchedule()
 
 		m.outputs.Range(func(_ uint32, out *outputState) bool {
-			if name, ok := m.outputNames.Load(out.id); ok && name == outputName {
-				if out.iccPath == "" {
-					return false
-				}
-				out.iccPath = ""
-				out.iccProfile = nil
-				out.lastTemp = 0
-				return false
+			if name, ok := m.outputNames.Load(out.id); !ok || name != outputName || out.iccPath == "" {
+				return true
 			}
+			out.iccPath = ""
+			out.iccProfile = nil
+			out.lastTemp = 0
 			return true
 		})
 		if m.releaseIdleControls() {
@@ -1744,7 +1814,7 @@ func (m *Manager) releaseIdleControls() bool {
 func (m *Manager) publishICCState() {
 	status := make(map[string]*ICCStatus)
 	temps := make(map[string]int)
-	refused := []string{}
+	refusedByName := make(map[string]bool)
 
 	m.configMutex.RLock()
 	for name, temp := range m.config.OutputTemps {
@@ -1765,11 +1835,16 @@ func (m *Manager) publishICCState() {
 		if out.iccPath != "" {
 			status[name] = describeICCProfile(out.iccPath, out.iccProfile)
 		}
-		if out.gammaRefused {
-			refused = append(refused, name)
-		}
+		alreadyRefused, seen := refusedByName[name]
+		refusedByName[name] = out.gammaRefused && (!seen || alreadyRefused)
 		return true
 	})
+	refused := []string{}
+	for name, isRefused := range refusedByName {
+		if isRefused {
+			refused = append(refused, name)
+		}
+	}
 	slices.Sort(refused)
 
 	m.iccStateMutex.Lock()
@@ -1826,7 +1901,7 @@ func (m *Manager) ListOutputs() []string {
 		return true
 	})
 	slices.Sort(names)
-	return names
+	return slices.Compact(names)
 }
 
 // SetOutputTemp sets a per-output color temperature (1000K-10000K).
@@ -1874,17 +1949,14 @@ func (m *Manager) SetOutputTemp(outputName string, temp int) error {
 		// restart on an install that had never enabled the night light.
 		m.ensureOutputControls()
 
+		changed := false
 		m.outputs.Range(func(_ uint32, out *outputState) bool {
-			if name, ok := m.outputNames.Load(out.id); ok && name == outputName {
-				if out.outputTemp == temp {
-					return false
-				}
-				out.outputTemp = temp
-				out.lastTemp = 0
-				m.publishICCState()
-				m.applyCurrentTemp("output-temp-change")
-				return false
+			if name, ok := m.outputNames.Load(out.id); !ok || name != outputName || out.outputTemp == temp {
+				return true
 			}
+			out.outputTemp = temp
+			out.lastTemp = 0
+			changed = true
 			return true
 		})
 
@@ -1892,6 +1964,9 @@ func (m *Manager) SetOutputTemp(outputName string, temp int) error {
 		// attachConfiguredICC; the published state carries the configured value
 		// either way, so the settings slider does not snap back to Default.
 		m.publishICCState()
+		if changed {
+			m.applyCurrentTemp("output-temp-change")
+		}
 	})
 
 	return nil
@@ -1941,15 +2016,19 @@ func (m *Manager) SetOutputBrightness(outputName string, percent int) error {
 			return
 		}
 
+		matched := false
 		m.outputs.Range(func(_ uint32, out *outputState) bool {
 			if name, ok := m.outputNames.Load(out.id); !ok || name != outputName {
 				return true
 			}
 			out.dimScale = scale
 			out.lastTemp = 0
-			m.applyCurrentTemp("output-brightness-change")
-			return false
+			matched = true
+			return true
 		})
+		if matched {
+			m.applyCurrentTemp("output-brightness-change")
+		}
 	})
 
 	return nil

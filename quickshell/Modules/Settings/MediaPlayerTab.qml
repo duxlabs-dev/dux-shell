@@ -230,10 +230,9 @@ Item {
                 }
             }
 
-            SettingsRow {
+            SettingsEmptyRow {
                 visible: !SettingsData.mediaExcludePlayers?.length
-                title: I18n.tr("No excluded players configured")
-                titleColor: Theme.surfaceVariantText
+                text: I18n.tr("No excluded players configured")
             }
         }
     }

@@ -106,7 +106,7 @@ void main() {
     }
     float cov = 1.0 - smoothstep(-fw, fw, d);
     vec4 col = vec4(ubuf.surfaceColor.rgb, 1.0) * cov;
-    if (ubuf.shadowColor.a > 0.0) {
+    if (ubuf.shadowColor.a > 0.0 && col.a < 0.999) {
         float dk = sceneDist(px - ubuf.shadowParam.zw) - ubuf.shadowParam.y;
         float bk = max(ubuf.shadowParam.x, fw);
         float covK = 1.0 - smoothstep(-bk, bk, dk);

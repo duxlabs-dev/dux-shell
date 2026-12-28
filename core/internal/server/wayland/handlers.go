@@ -177,7 +177,7 @@ func handleSetEnabled(conn *ipc.ConnWriter, req ipc.Request, manager *Manager) {
 		return
 	}
 
-	manager.SetEnabled(enabled)
+	manager.SetEnabled(enabled, params.BoolOpt(req.Params, "fade", true))
 	conn.Respond(req.ID, models.SuccessResult{Success: true, Message: "enabled state set"})
 }
 

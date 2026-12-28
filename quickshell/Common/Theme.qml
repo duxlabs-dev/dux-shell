@@ -8,6 +8,7 @@ import "../DCommon/Common/Surface.js" as Surface
 import "../DCommon/Common/Contrast.js" as Contrast
 import "../DCommon/Common/Accents.js" as Accents
 import "../DCommon/Common/Tonal.js" as Tonal
+import "../DCommon/Common/Hct.js" as Hct
 import "CornerClearance.js" as CornerClearance
 import Quickshell
 import Quickshell.Io
@@ -376,7 +377,20 @@ Singleton {
     property color surfaceDim: currentThemeData.surfaceDim || (isLightMode ? surfaceContainer : background)
     // Keyed on the surface tone, not isLightMode: a dark-only theme keeps its dark ladder in light mode
     readonly property bool lightSurfaces: Tonal.isLight(surface)
-    readonly property var surfaceLadder: Tonal.surfaceLadder(surface, surfaceContainerLow, surfaceContainer, surfaceContainerHigh, surfaceContainerHighest)
+    readonly property bool pureBlackSurfaces: !isLightMode && !lightSurfaces && typeof SettingsData !== "undefined" && SettingsData.darkSurfaceStyle === "black"
+    readonly property var themeSurfaceLadder: Tonal.surfaceLadder(surface, surfaceContainerLow, surfaceContainer, surfaceContainerHigh, surfaceContainerHighest)
+    readonly property var surfaceLadder: pureBlackSurfaces ? blackSurfaceLadder(themeSurfaceLadder) : themeSurfaceLadder
+
+    // Every tier drops by the host's tone, so the host lands on true black and the steps between tiers survive
+    function blackSurfaceLadder(ladder) {
+        const drop = Hct.toHct(ladder.host).tone;
+        return {
+            "host": Tonal.dropTone(ladder.host, drop),
+            "card": Tonal.dropTone(ladder.card, drop),
+            "chip": Tonal.dropTone(ladder.chip, drop),
+            "nested": Tonal.dropTone(ladder.nested, drop)
+        };
+    }
     readonly property color highContrastSurface: lightSurfaces ? surfaceLadder.card : surfaceContainerHighest
     readonly property color hostSurface: typeof SettingsData === "undefined" ? surfaceLadder.host : surfaceRoleColor(SettingsData.hostSurfaceColor, SettingsData.hostSurfaceCustomColor, surfaceLadder.host)
     readonly property color cardSurface: typeof SettingsData === "undefined" ? surfaceLadder.card : surfaceRoleColor(SettingsData.cardSurfaceColor, SettingsData.cardSurfaceCustomColor, surfaceLadder.card)
@@ -390,6 +404,9 @@ Singleton {
     readonly property color hostRecessSurface: lightSurfaces ? Tonal.dropTone(hostSurface, Tonal.LIGHT_RECESS_DROP) : hostSurface
     readonly property color tooltipSurface: typeof SettingsData === "undefined" ? inverseSurface : surfaceRoleColor(SettingsData.tooltipSurfaceColor, SettingsData.tooltipSurfaceCustomColor, inverseSurface)
     readonly property color tooltipText: Contrast.readableOn(tooltipSurface, [inverseOnSurface, surfaceText, (isLightColor(tooltipSurface) ? contrastDark : contrastLight)])
+    // A MacBook camera housing is black glass on every theme, so a surface meant to blend with it is too.
+    readonly property color notchSurface: "#000000"
+    readonly property color notchSurfaceText: Contrast.readableOn(notchSurface, [surfaceText, inverseOnSurface, contrastLight])
     readonly property real containerSaturation: typeof SettingsData === "undefined" ? 1 : SettingsData.containerSaturation / 100
     readonly property real containerTint: (currentThemeData.containerTint ?? Tonal.defaultTint(surfaceContainer)) * containerSaturation
     // softContainer steps below its base on light surfaces, and the dim host is the lowest role there
@@ -1026,13 +1043,19 @@ Singleton {
     readonly property int standardEasing: Easing.OutCubic
     readonly property int emphasizedEasing: Easing.OutQuart
 
+    readonly property bool _smoothMotion: typeof SettingsData !== "undefined" && SettingsData.springBounce === 0
     readonly property var expressiveCurves: {
-        "expressiveFastSpatial": [0.42, 1.67, 0.21, 0.9, 1, 1],
-        "expressiveDefaultSpatial": [0.38, 1.21, 0.22, 1, 1, 1],
-        "expressiveSlowSpatial": [0.39, 1.29, 0.35, 0.98, 1, 1],
-        "expressiveFastEffects": [0.31, 0.94, 0.34, 1, 1, 1],
-        "expressiveEffects": [0.34, 0.8, 0.34, 1, 1, 1],
-        "expressiveSlowEffects": [0.34, 0.88, 0.34, 1, 1, 1]
+        const fastEffects = [0.31, 0.94, 0.34, 1, 1, 1];
+        const effects = [0.34, 0.8, 0.34, 1, 1, 1];
+        const slowEffects = [0.34, 0.88, 0.34, 1, 1, 1];
+        return {
+            "expressiveFastSpatial": _smoothMotion ? fastEffects : [0.42, 1.67, 0.21, 0.9, 1, 1],
+            "expressiveDefaultSpatial": _smoothMotion ? effects : [0.38, 1.21, 0.22, 1, 1, 1],
+            "expressiveSlowSpatial": _smoothMotion ? slowEffects : [0.39, 1.29, 0.35, 0.98, 1, 1],
+            "expressiveFastEffects": fastEffects,
+            "expressiveEffects": effects,
+            "expressiveSlowEffects": slowEffects
+        };
     }
 
     readonly property bool isDirectionalEffect: AnimVariants.isDirectionalEffect
@@ -1099,10 +1122,16 @@ Singleton {
 
     function springPreset(name) {
         const spec = springSpecs[name];
-        const dampingScale = name.endsWith("Spatial") ? spatialSpringDampingScale : 1;
+        const isSpatial = name.endsWith("Spatial");
+        const dampingScale = isSpatial ? spatialSpringDampingScale : 1;
+        const stiffness = spec[0] / (springScale * springScale);
+        let damping = spec[1] / springScale * dampingScale;
+        // Clamp Smooth spatial springs to critical damping to prevent overshoot.
+        if (isSpatial && _smoothMotion)
+            damping = Math.max(damping, 2 * Math.sqrt(stiffness));
         return {
-            "stiffness": spec[0] / (springScale * springScale),
-            "damping": spec[1] / springScale * dampingScale,
+            "stiffness": stiffness,
+            "damping": damping,
             "mass": 1
         };
     }
@@ -1169,7 +1198,12 @@ Singleton {
     }
     // Focus rings draw outside the window, so the border eats into the gap and widens the corner.
     readonly property real windowCornerLimit: compositorOuterGap < 0 ? Infinity : CornerClearance.limit(compositorOuterGap - compositorBorderSize, windowRadius + compositorBorderSize)
-    readonly property real frameRadius: typeof SettingsData === "undefined" ? 0 : Math.min(SettingsData.frameRounding, windowCornerLimit)
+    readonly property real frameRadius: {
+        if (typeof SettingsData === "undefined")
+            return 0;
+        const rounding = SettingsData.frameRounding;
+        return Math.min(rounding >= 0 ? rounding : windowRadius, windowCornerLimit);
+    }
 
     function scaledRadius(radius, limit) {
         return Shape.scaledRadius(radius, limit, shapeScale, fixedRadius);
@@ -1470,7 +1504,9 @@ Singleton {
     }
 
     function toggleLightMode(savePrefs = true) {
-        setLightMode(!isLightMode, savePrefs, true);
+        // isLightMode only changes when the transition lands, so a toggle during it flips the pending mode.
+        const current = lightModeTransitionTimer.running ? lightModeTransitionTimer.lightMode : isLightMode;
+        setLightMode(!current, savePrefs, true);
     }
 
     function getThemeColors(themeName) {
@@ -1478,6 +1514,21 @@ Singleton {
             return customThemeData;
         }
         return StockThemes.getThemeByName(themeName, isLightMode);
+    }
+
+    function setAutoTheme(enabled) {
+        if (!enabled || (currentTheme === dynamic && currentThemeCategory !== "registry"))
+            return;
+        const status = ToastService.wallpaperErrorStatus;
+        if (status === "matugen_missing") {
+            ToastService.showError(I18n.tr("%1 not found", "missing program, %1 is a program name").arg("matugen"), I18n.tr("Install the %1 package for dynamic theming", "matugen installation hint, %1 is the package name").arg("matugen"));
+            return;
+        }
+        if (status === "error") {
+            ToastService.showError(I18n.tr("Wallpaper processing failed - check wallpaper path", "wallpaper error"));
+            return;
+        }
+        switchThemeCategory("dynamic", dynamic);
     }
 
     function switchThemeCategory(category, defaultTheme) {
@@ -1795,7 +1846,7 @@ Singleton {
         }
     }
 
-    function setDesiredTheme(kind, value, isLight, iconTheme, matugenType, stockColors) {
+    function setDesiredTheme(kind, value, isLight, iconTheme, matugenType, stockColors, terminalColors) {
         if (!matugenAvailable) {
             log.warn("matugen not available or disabled - cannot set system theme");
             return;
@@ -1809,7 +1860,8 @@ Singleton {
                 isLight,
                 iconTheme,
                 matugenType,
-                stockColors
+                stockColors,
+                terminalColors
             };
             return;
         }
@@ -1833,14 +1885,24 @@ Singleton {
         if (stockColors) {
             args.push("--stock-colors", JSON.stringify(stockColors));
         }
+        if (terminalColors) {
+            args.push("--terminal-colors", JSON.stringify(terminalColors));
+        }
         if (typeof SettingsData !== "undefined" && SettingsData.syncModeWithPortal) {
             args.push("--sync-mode-with-portal");
         }
         if (typeof SettingsData !== "undefined" && SettingsData.terminalsAlwaysDark) {
             args.push("--terminals-always-dark");
         }
-        if (typeof SettingsData !== "undefined" && SettingsData.terminalOpacity < 100) {
-            args.push("--terminal-opacity", SettingsData.terminalOpacity.toString());
+        // Sent only when on, so a run without them keeps the run key it had before the flags.
+        if (typeof SettingsData !== "undefined" && SettingsData.matugenChromiumPolicy) {
+            args.push("--chromium-policy");
+        }
+        if (typeof SettingsData !== "undefined" && SettingsData.matugenBrowserProfiles) {
+            args.push("--browser-profiles");
+        }
+        if (typeof SettingsData !== "undefined" && SettingsData.terminalOpacityEnabled) {
+            args.push("--terminal-opacity", SettingsData.terminalOpacityEffective.toString());
         }
         if (typeof SettingsData !== "undefined" && SettingsData.terminalPalette !== "default") {
             args.push("--terminal-palette", SettingsData.terminalPalette);
@@ -1848,10 +1910,7 @@ Singleton {
         if (typeof SettingsData !== "undefined" && SettingsData.matugenContrast !== 0) {
             args.push("--contrast", SettingsData.matugenContrast.toString());
         }
-        // Only sent when it would change something. A shell newer than the dms
-        // binary is a supported setup (DMS_SHELL_DIR / -c), and an older binary
-        // exits with "unknown flag: --source-mode" rather than ignoring it, so
-        // the default must not put the flag on the command line at all.
+        // Only sent when non-default: an older dms binary exits on an unknown --source-mode instead of ignoring it
         const seedColor = (typeof SettingsData !== "undefined" && !stockColors) ? SettingsData.matugenSeedColor : "";
         if (seedColor) {
             args.push("--seed-color", seedColor);
@@ -1860,12 +1919,14 @@ Singleton {
         }
         if (typeof SettingsData !== "undefined" && !stockColors && SettingsData.matugenSpec !== "2021") {
             args.push("--spec", SettingsData.matugenSpec);
+            if (SettingsData.matugenSpec === "dms" && SettingsData.matugenSurfaceTint !== "default")
+                args.push("--surface-tint", SettingsData.matugenSurfaceTint);
         }
 
         if (typeof SettingsData !== "undefined") {
             const skipTemplates = [];
             if (!SettingsData.runDmsMatugenTemplates) {
-                skipTemplates.push("gtk", "nvim", "niri", "qt5ct", "qt6ct", "qtengine", "fcitx5", "firefox", "pywalfox", "zenbrowser", "vesktop", "vencord", "equibop", "ghostty", "kitty", "foot", "alacritty", "wezterm", "dgop", "kcolorscheme", "vscode", "emacs", "zed");
+                skipTemplates.push("gtk", "nvim", "niri", "qt5ct", "qt6ct", "qtengine", "fcitx5", "firefox", "pywalfox", "zenbrowser", "vesktop", "vencord", "equicord", "betterdiscord", "equibop", "ghostty", "kitty", "foot", "alacritty", "wezterm", "dgop", "kcolorscheme", "vscode", "emacs", "zed");
             } else {
                 if (!SettingsData.matugenTemplateGtk)
                     skipTemplates.push("gtk");
@@ -1893,6 +1954,10 @@ Singleton {
                     skipTemplates.push("vesktop");
                 if (!SettingsData.matugenTemplateVencord)
                     skipTemplates.push("vencord");
+                if (!SettingsData.matugenTemplateEquicord)
+                    skipTemplates.push("equicord");
+                if (!SettingsData.matugenTemplateBetterDiscord)
+                    skipTemplates.push("betterdiscord");
                 if (!SettingsData.matugenTemplateEquibop)
                     skipTemplates.push("equibop");
                 if (!SettingsData.matugenTemplateGhostty)
@@ -2022,55 +2087,15 @@ Singleton {
             const selectedMatugenType = SettingsData.matugenScheme || "scheme-tonal-spot";
             const source = wallpaperImagePath || SettingsData.matugenSeedColor || materialWallpaperSeed;
             const kind = source.startsWith("#") ? "hex" : "image";
-            setDesiredTheme(kind, source, isLight, iconTheme, selectedMatugenType, null);
+            setDesiredTheme(kind, source, isLight, iconTheme, selectedMatugenType, null, null);
             return;
         }
 
         let darkTheme, lightTheme;
         if (currentTheme === "custom") {
-            if (customThemeRawData && (customThemeRawData.dark || customThemeRawData.light)) {
-                darkTheme = customThemeRawData.dark || customThemeRawData.light;
-                lightTheme = customThemeRawData.light || customThemeRawData.dark;
-
-                if (customThemeRawData.variants) {
-                    const themeId = customThemeRawData.id || "";
-
-                    if (customThemeRawData.variants.type === "multi" && customThemeRawData.variants.flavors && customThemeRawData.variants.accents) {
-                        const defaults = customThemeRawData.variants.defaults || {};
-                        const darkDefaults = defaults.dark || {};
-                        const lightDefaults = defaults.light || defaults.dark || {};
-                        const storedDark = typeof SettingsData !== "undefined" ? SettingsData.getRegistryThemeMultiVariant(themeId, darkDefaults, "dark") : darkDefaults;
-                        const storedLight = typeof SettingsData !== "undefined" ? SettingsData.getRegistryThemeMultiVariant(themeId, lightDefaults, "light") : lightDefaults;
-                        const darkFlavorId = storedDark.flavor || darkDefaults.flavor || "";
-                        const lightFlavorId = storedLight.flavor || lightDefaults.flavor || "";
-                        const darkAccentId = storedDark.accent || darkDefaults.accent || "";
-                        const lightAccentId = storedLight.accent || lightDefaults.accent || "";
-                        const darkFlavor = findVariant(customThemeRawData.variants.flavors, darkFlavorId);
-                        const lightFlavor = findVariant(customThemeRawData.variants.flavors, lightFlavorId);
-                        const darkAccent = findAccent(customThemeRawData.variants.accents, darkAccentId);
-                        const lightAccent = findAccent(customThemeRawData.variants.accents, lightAccentId);
-                        if (darkFlavor) {
-                            darkTheme = mergeColors(darkTheme, darkFlavor.dark || {});
-                            if (darkAccent)
-                                darkTheme = mergeColors(darkTheme, darkAccent[darkFlavor.id] || {});
-                        }
-                        if (lightFlavor) {
-                            lightTheme = mergeColors(lightTheme, lightFlavor.light || {});
-                            if (lightAccent)
-                                lightTheme = mergeColors(lightTheme, lightAccent[lightFlavor.id] || {});
-                        }
-                    } else if (customThemeRawData.variants.options) {
-                        const selectedVariantId = typeof SettingsData !== "undefined" ? SettingsData.getRegistryThemeVariant(themeId, customThemeRawData.variants.default) : customThemeRawData.variants.default;
-                        const variant = findVariant(customThemeRawData.variants.options, selectedVariantId);
-                        if (variant) {
-                            darkTheme = mergeColors(darkTheme, variant.dark || {});
-                            lightTheme = mergeColors(lightTheme, variant.light || {});
-                        }
-                    }
-                }
-            } else {
-                darkTheme = customThemeData;
-                lightTheme = customThemeData;
+            if (customThemeRawData) {
+                darkTheme = resolveCustomTheme(customThemeRawData, "dark");
+                lightTheme = resolveCustomTheme(customThemeRawData, "light");
             }
         } else {
             darkTheme = StockThemes.getThemeByName(currentTheme, false);
@@ -2084,7 +2109,16 @@ Singleton {
 
         const stockColors = buildMatugenColorsFromTheme(darkTheme, lightTheme);
         const themeData = isLight ? lightTheme : darkTheme;
-        setDesiredTheme("hex", themeData.primary, isLight, iconTheme, themeData.matugen_type, stockColors);
+        setDesiredTheme("hex", themeData.primary, isLight, iconTheme, themeData.matugen_type, stockColors, terminalColorsFromTheme(darkTheme, lightTheme));
+    }
+
+    function terminalColorsFromTheme(darkTheme, lightTheme) {
+        if (!darkTheme.terminalColors && !lightTheme.terminalColors)
+            return null;
+        return {
+            "dark": darkTheme.terminalColors,
+            "light": lightTheme.terminalColors
+        };
     }
 
     function buildMatugenColorsFromTheme(darkTheme, lightTheme) {
@@ -2179,8 +2213,7 @@ Singleton {
         const theme = isLight ? "adw-gtk3" : "adw-gtk3-dark";
         const schema = "org.gnome.desktop.interface";
         const key = "gtk-theme";
-        // A light or empty intermediate latches portal-less Chromium to light;
-        // HighContrast* latches GTK4 to prefers-contrast until restart.
+        // A light or empty intermediate latches portal-less Chromium to light; HighContrast* latches GTK4 to prefers-contrast
         const reset = GSettings.setCmd(schema, key, isLight ? "Adwaita" : "adw-gtk3");
         const apply = GSettings.setCmd(schema, key, theme);
         const backup = `${configDir}/gtk-3.0/gtk-theme.dms-backup`;
@@ -2325,7 +2358,7 @@ Singleton {
         }
     }
 
-    // Returns numeric fillMode value for shader use (matches shader calculateUV logic)
+    // Matches the shader's calculateUV fill modes
     function getShaderFillMode(modeName) {
         switch (modeName) {
         case "Stretch":
@@ -2439,7 +2472,7 @@ Singleton {
             const req = pendingThemeRequest;
             pendingThemeRequest = null;
             log.info("Processing queued theme request");
-            setDesiredTheme(req.kind, req.value, req.isLight, req.iconTheme, req.matugenType, req.stockColors);
+            setDesiredTheme(req.kind, req.value, req.isLight, req.iconTheme, req.matugenType, req.stockColors, req.terminalColors);
         }
     }
 
@@ -2590,7 +2623,7 @@ Singleton {
 
         function toggle(): string {
             root.toggleLightMode();
-            return root.isLightMode ? "dark" : "light";
+            return lightModeTransitionTimer.lightMode ? "light" : "dark";
         }
 
         function light(): string {

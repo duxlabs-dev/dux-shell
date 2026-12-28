@@ -438,6 +438,16 @@ Item {
     }
 
     readonly property real hoverAnimOffset: hoverBounce.offset
+    readonly property alias iconShift: iconTransform
+    // Side of the icon pack tile drawn here; 0 for a custom icon, a glyph or the letter fallback, which have none.
+    readonly property real tileSize: {
+        if (isFolder)
+            return actualIconSize;
+        if (coreIcon.active)
+            return IconThemeService.bareIconValue(coreIcon.iconValue) !== coreIcon.iconValue ? actualIconSize : 0;
+        const source = iconImg.source.toString();
+        return IconThemeService.bareIcon(source) !== source ? iconImg.displaySize : 0;
+    }
 
     DockHoverBounce {
         id: hoverBounce
@@ -690,6 +700,8 @@ Item {
                     color: !appData ? "transparent" : (dotFocused ? Theme.primary : Theme.surfaceTextSecondary)
 
                     Behavior on width {
+                        enabled: root.dockApps?.surfaceContext?.live ?? true
+
                         NumberAnimation {
                             duration: Theme.expressiveDurations.expressiveDefaultSpatial
                             easing.type: Easing.BezierSpline
@@ -697,6 +709,8 @@ Item {
                         }
                     }
                     Behavior on color {
+                        enabled: root.dockApps?.surfaceContext?.live ?? true
+
                         ColorAnimation {
                             duration: Theme.expressiveDurations.expressiveFastEffects
                             easing.type: Easing.BezierSpline
@@ -753,6 +767,8 @@ Item {
                     color: !appData ? "transparent" : (dotFocused ? Theme.primary : Theme.surfaceTextSecondary)
 
                     Behavior on height {
+                        enabled: root.dockApps?.surfaceContext?.live ?? true
+
                         NumberAnimation {
                             duration: Theme.expressiveDurations.expressiveDefaultSpatial
                             easing.type: Easing.BezierSpline
@@ -760,6 +776,8 @@ Item {
                         }
                     }
                     Behavior on color {
+                        enabled: root.dockApps?.surfaceContext?.live ?? true
+
                         ColorAnimation {
                             duration: Theme.expressiveDurations.expressiveFastEffects
                             easing.type: Easing.BezierSpline

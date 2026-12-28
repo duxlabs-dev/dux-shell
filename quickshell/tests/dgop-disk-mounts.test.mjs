@@ -22,7 +22,7 @@ function service() {
         Drives: { usedSpace: () => null },
         SysmonDevices: { isWholeDisk: () => false, deviceKey: (t, i) => t + ":" + i }
     });
-    const methods = ["initializeDiskMounts", "hasModule", "parseData", "releaseUnusedData", "recordHistory"];
+    const methods = ["initializeDiskMounts", "hasModule", "wantsUsage", "parseData", "releaseUnusedData", "recordHistory"];
     const found = [];
     for (const match of source.matchAll(/^    function (\w+)\([^\n]*\)(?:: \w+)? \{\n[\s\S]*?^    \}/gm)) {
         if (!methods.includes(match[1]))

@@ -9,11 +9,14 @@ Item {
     id: root
 
     property string iconName: ""
+    property Component iconComponent: null
     property string title: ""
     property string subtitle: ""
     property string statusText: ""
     property color statusColor: Theme.surfaceVariantText
     property bool shown: false
+    // The panel's opacity binding settles to 0 on creation, which must not count as a dismissal.
+    property bool _presented: false
     property real panelWidth: CcMetrics.dialogWidth
     property vector4d cornerRadii: Qt.vector4d(Theme.windowRadius, Theme.windowRadius, Theme.windowRadius, Theme.windowRadius)
     property Item backdrop: null
@@ -27,6 +30,11 @@ Item {
     anchors.fill: parent
     visible: shown || panel.opacity > 0
     z: CcMetrics.overlayZ
+
+    onShownChanged: {
+        if (shown)
+            _presented = true;
+    }
 
     function present() {
         contentFlickable.contentY = 0;
@@ -94,8 +102,9 @@ Item {
         scale: root.shown ? 1 : CcMetrics.popupEnterScale
 
         onOpacityChanged: {
-            if (opacity > 0 || root.shown)
+            if (opacity > 0 || root.shown || !root._presented)
                 return;
+            root._presented = false;
             root.dismissed();
         }
 
@@ -150,16 +159,27 @@ Item {
                 width: parent.width
                 spacing: Theme.spacingM
 
+                readonly property bool hasIcon: root.iconComponent !== null || root.iconName !== ""
+
+                Loader {
+                    active: root.iconComponent !== null
+                    visible: active
+                    sourceComponent: root.iconComponent
+                    width: Theme.iconSizeLarge
+                    height: Theme.iconSizeLarge
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
                 DIcon {
                     name: root.iconName
                     size: Theme.iconSizeLarge
                     color: Theme.primary
-                    visible: name !== ""
+                    visible: root.iconComponent === null && name !== ""
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
                 Column {
-                    width: parent.width - (root.iconName !== "" ? Theme.iconSizeLarge + parent.spacing : 0)
+                    width: parent.width - (header.hasIcon ? Theme.iconSizeLarge + parent.spacing : 0)
                     spacing: Theme.spacingXXS
                     anchors.verticalCenter: parent.verticalCenter
 

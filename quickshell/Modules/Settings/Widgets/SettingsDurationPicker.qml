@@ -22,6 +22,11 @@ Row {
         committed(Math.max(0, Math.min(maxHours, nextHours)) * 60 + Math.max(0, Math.min(maxRemainder, nextRemainder)));
     }
 
+    function stepMinutes(direction) {
+        const next = direction > 0 ? Math.floor(remainder / minuteStep) * minuteStep + minuteStep : (Math.ceil(remainder / minuteStep) - 1) * minuteStep;
+        commit(hours, next);
+    }
+
     spacing: Theme.spacingM
 
     component Cell: Column {
@@ -35,9 +40,11 @@ Row {
 
         width: root.cellWidth
         spacing: Theme.spacingS
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
 
         StyledText {
-            width: parent.width
+            width: digitBox.width
             horizontalAlignment: Text.AlignHCenter
             text: cell.label
             font.pixelSize: Theme.fontSizeMedium
@@ -49,9 +56,9 @@ Row {
             width: parent.width
             height: root.digitHeight
             spacing: Theme.groupedListGap
-            LayoutMirroring.enabled: false
 
             StyledRect {
+                id: digitBox
                 width: parent.width - parent.spacing - steppers.width
                 height: parent.height
                 radius: SettingsMetrics.groupInnerRadius
@@ -64,6 +71,9 @@ Row {
                     text: String(cell.value).padStart(2, "0")
                     font.pixelSize: Theme.fontSizeDisplayLarge
                     font.weight: Theme.fontWeightMedium
+                    font.features: {
+                        "tnum": 1
+                    }
                     color: Theme.surfaceText
                 }
             }
@@ -116,6 +126,6 @@ Row {
         label: I18n.tr("Minutes", "duration picker column label")
         value: root.remainder
         maximum: root.maxRemainder
-        onStepped: direction => root.commit(root.hours, root.remainder + direction * root.minuteStep)
+        onStepped: direction => root.stepMinutes(direction)
     }
 }

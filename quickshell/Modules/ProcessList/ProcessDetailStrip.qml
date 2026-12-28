@@ -16,7 +16,8 @@ Rectangle {
     required property var process
 
     readonly property int pid: process?.pid ?? 0
-    readonly property var live: DgopService.findProcess(pid, process?.memberOf) ?? process
+    // dgop's row of a group's root lacks the members the group adds.
+    readonly property var live: (process?.childCount > 0 ? process : DgopService.findProcess(pid, process?.memberOf)) ?? process
     readonly property string command: live?.command ?? ""
     readonly property string fullCommand: live?.fullCommand || command
     readonly property var desktopEntry: ProcessListMetrics.appEntry(live, [sandbox?.id])
@@ -58,7 +59,7 @@ Rectangle {
     readonly property bool endable: ProcessActions.canEnd(live)
     readonly property string restartKind: ProcessActions.restartKind(live)
     readonly property string authTip: own ? "" : I18n.tr("Authentication Required")
-    readonly property string unreadableTip: I18n.tr("Not readable without privileges", "process value that needs root access to read")
+    readonly property string unreadableTip: ProcessListMetrics.unreadableTip
 
     readonly property var tabIds: ["overview", "resources"].concat(hasNetwork ? ["network"] : [], ["details"])
     readonly property string age: {
@@ -82,9 +83,9 @@ Rectangle {
 
     signal actionRequested(string action)
 
-    // A member's parent is usually another member of the same merged row.
+    // A member's parent is usually another member of the same merged row. In an app group it can be a member of any row.
     function lookup(ppid) {
-        return ppid > 0 ? DgopService.findProcess(ppid, process?.memberOf) ?? DgopService.findProcess(ppid) ?? null : null;
+        return ppid > 0 ? DgopService.findProcess(ppid, process?.memberOf) ?? DgopService.findProcess(ppid) ?? DgopService.findProcess(ppid, DgopService.allProcesses.find(p => p.children.some(c => c.pid === ppid))?.pid) ?? null : null;
     }
 
     function cell(id) {
@@ -113,8 +114,8 @@ Rectangle {
         };
     }
 
-    function known(label, value) {
-        return value === null || value === undefined || value === "" ? row(label, "—", unreadableTip) : row(label, value);
+    function known(label, value, tip) {
+        return value === null || value === undefined || value === "" ? row(label, "—", tip ?? unreadableTip) : row(label, value);
     }
 
     function kb(v) {
@@ -462,7 +463,7 @@ Rectangle {
                 visible: root.currentTab === "overview"
                 Layout.preferredWidth: grid.cellWidth
                 Layout.alignment: Qt.AlignTop
-                rows: [root.row(I18n.tr("Memory"), root.cell("memory")), root.known(I18n.tr("Read total", "total data read"), root.bytes(root.detail?.readTotal)), root.known(I18n.tr("Written total", "total data written"), root.bytes(root.detail?.writeTotal)), root.known(I18n.tr("Connections", "process column: number of open internet connections"), root.live?.connections == null ? null : root.connectionCount)]
+                rows: [root.row(I18n.tr("Memory"), root.cell("memory")), root.known(I18n.tr("Read total", "total data read"), root.bytes(root.detail?.readTotal)), root.known(I18n.tr("Written total", "total data written"), root.bytes(root.detail?.writeTotal)), root.known(I18n.tr("Connections", "process detail: number of open network connections"), root.live?.connections == null ? null : root.connectionCount, ProcessListMetrics.absentTip("connections", root.live))]
             }
 
             Section {

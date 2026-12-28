@@ -259,7 +259,7 @@ DListItem {
                 font.pixelSize: Theme.fontSizeMedium
                 color: root.contentColor
                 width: parent.width
-                wrapMode: Text.WordWrap
+                wrapMode: Text.Wrap
                 maximumLineCount: entryType === "long_text" && Theme.densityLevel > -2 ? 2 : 1
                 elide: Text.ElideRight
                 textFormat: Text.PlainText

@@ -77,6 +77,7 @@ type OutputSurface struct {
 	screenBuf         *ShmBuffer
 	screenBufNoCursor *ShmBuffer
 	screenFormat      uint32
+	screenDeep        bool
 	logicalW          int
 	logicalH          int
 	configured        bool
@@ -99,6 +100,7 @@ type PreCapture struct {
 	screenBuf         *ShmBuffer
 	screenBufNoCursor *ShmBuffer
 	format            uint32
+	deep              bool
 	yInverted         bool
 	width             int
 	height            int
@@ -154,6 +156,7 @@ type RegionSelector struct {
 	shiftHeld          bool
 	ctrlHeld           bool
 	altHeld            bool
+	pendingConfirmSym  string
 	movingSelection    bool
 	moveOffsetX        float64
 	moveOffsetY        float64
@@ -278,12 +281,18 @@ func (r *RegionSelector) Run() (*CaptureResult, bool, error) {
 		return nil, r.cancelled, nil
 	}
 
+	return r.capturedResult(), false, nil
+}
+
+func (r *RegionSelector) capturedResult() *CaptureResult {
 	yInverted := false
 	var format uint32
+	deep := false
 	scale := 1.0
 	if r.selection.surface != nil {
 		yInverted = r.selection.surface.yInverted
 		format = r.selection.surface.screenFormat
+		deep = r.selection.surface.screenDeep
 		if s := r.selection.surface.output.fractionalScale; s > 0 {
 			scale = s
 		}
@@ -291,6 +300,7 @@ func (r *RegionSelector) Run() (*CaptureResult, bool, error) {
 	if r.scroll != nil {
 		yInverted = false
 		format = uint32(r.scroll.format)
+		deep = r.scroll.format.Is10Bit()
 	}
 
 	return &CaptureResult{
@@ -299,8 +309,9 @@ func (r *RegionSelector) Run() (*CaptureResult, bool, error) {
 		YInverted: yInverted,
 		Format:    format,
 		Scale:     scale,
+		Deep:      deep,
 		CopyOnly:  r.copyOnly,
-	}, false, nil
+	}
 }
 
 func (r *RegionSelector) selectedLogicalGeometry() (Region, bool) {
@@ -549,6 +560,7 @@ func (r *RegionSelector) preCaptureOutput(output *WaylandOutput, pc *PreCapture,
 		if pc.width == 0 {
 			pc.width, pc.height, pc.stride = int(e.Width), int(e.Height), int(e.Stride)
 			pc.format = uint32(capturedFormat.To8Bit())
+			pc.deep = capturedFormat.Is10Bit()
 			if bpp == 4 && output.transform == TransformNormal {
 				r.prepareSlots(output, pc)
 			}
@@ -871,6 +883,7 @@ func (r *RegionSelector) captureForSurface(os *OutputSurface) {
 	os.screenBuf = pc.screenBuf
 	os.screenBufNoCursor = pc.screenBufNoCursor
 	os.screenFormat = pc.format
+	os.screenDeep = pc.deep
 	os.yInverted = pc.yInverted
 	if os.screenBuf == nil {
 		return

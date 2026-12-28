@@ -134,7 +134,7 @@ core/dms
 core/duxinstall
 
 core/internal/shellembed/dist
-core/internal/qtbaseembed/lib
+core/internal/qtruntimeembed/lib
 
-# in-tree dux-qt-base cmake build
+# in-tree dux-qt-runtime cmake build
 core/build/

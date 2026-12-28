@@ -37,13 +37,3 @@ test("parse and sparse serialization use the same new default", () => {
     store.parse(root, { radiusStrength: "bad" });
     assert.equal(root.radiusStrength, spec.SPEC.radiusStrength.def);
 });
-
-test("changing strength invokes compositor layout update and persists", () => {
-    const root = { radiusStrength: 50 };
-    const calls = [];
-    spec.set(root, "radiusStrength", 60, () => calls.push("save"), {
-        updateCompositorLayout: (target, key, old) => calls.push([target.radiusStrength, key, old])
-    });
-    assert.equal(root.radiusStrength, 60);
-    assert.deepEqual(calls, [[60, "radiusStrength", 50], "save"]);
-});

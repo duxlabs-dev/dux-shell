@@ -28,6 +28,12 @@ Singleton {
     readonly property bool serverSchedulingAvailable: DMSService.capabilities.includes("wallpaper")
     property real lastCycleSeq: -1
     property real _lastVideoAdvance: 0
+    property var _missedTargets: []
+
+    onShouldPauseCyclingChanged: {
+        if (!shouldPauseCycling)
+            runMissedCycles();
+    }
 
     Connections {
         target: DMSService
@@ -43,14 +49,12 @@ Singleton {
             if (seq <= lastCycleSeq)
                 return;
             lastCycleSeq = seq;
-            if (shouldPauseCycling)
-                return;
             const target = data.target || "";
-            if (target === "") {
-                cycleToNextWallpaper();
-            } else {
-                cycleNextForMonitor(target);
+            if (shouldPauseCycling) {
+                rememberMissedCycle(target);
+                return;
             }
+            runScheduledCycle(target);
         }
 
         function onCapabilitiesReceived() {
@@ -100,6 +104,34 @@ Singleton {
     Component.onCompleted: {
         if (SessionData._hasLoaded)
             updateCyclingState();
+    }
+
+    function runScheduledCycle(target) {
+        if (target === "") {
+            cycleToNextWallpaper();
+            return;
+        }
+        cycleNextForMonitor(target);
+    }
+
+    function cyclesDaily(target) {
+        if (SessionData.perMonitorWallpaper !== (target !== ""))
+            return false;
+        if (target === "")
+            return SessionData.wallpaperCyclingEnabled && SessionData.wallpaperCyclingMode === "time";
+        const settings = SessionData.getMonitorCyclingSettings(target);
+        return settings.enabled && settings.mode === "time";
+    }
+
+    function rememberMissedCycle(target) {
+        if (cyclesDaily(target) && !_missedTargets.includes(target))
+            _missedTargets.push(target);
+    }
+
+    function runMissedCycles() {
+        const missed = _missedTargets;
+        _missedTargets = [];
+        missed.filter(cyclesDaily).forEach(runScheduledCycle);
     }
 
     function updateCyclingState() {

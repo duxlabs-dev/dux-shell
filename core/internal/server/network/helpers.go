@@ -51,3 +51,13 @@ func sortWiFiNetworks(networks []WiFiNetwork) {
 		return networks[i].Signal > networks[j].Signal
 	})
 }
+
+func preferWiFiAP(bssid string, signal uint8, current WiFiNetwork, associatedBSSID string) bool {
+	if associatedBSSID != "" && current.BSSID == associatedBSSID {
+		return false
+	}
+	if associatedBSSID != "" && bssid == associatedBSSID {
+		return true
+	}
+	return signal > current.Signal
+}

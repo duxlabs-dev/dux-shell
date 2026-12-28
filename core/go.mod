@@ -3,15 +3,16 @@ module github.com/duxlabs-dev/dux-shell/core
 go 1.27.3
 
 require (
+	github.com/BurntSushi/toml v1.5.0
 	github.com/Wifx/gonetworkmanager/v2 v2.2.0
 	github.com/alecthomas/chroma/v2 v2.27.0
 	github.com/charmbracelet/bubbles v1.0.0
 	github.com/charmbracelet/bubbletea v1.3.10
 	github.com/charmbracelet/lipgloss v1.1.0
 	github.com/dlclark/regexp2/v2 v2.9.1
-	github.com/duxlabs-dev/dux-go v1.6.3-0.20261207150840-3dcbc84bcc49
-	github.com/duxlabs-dev/dux-gop v1.6.3-0.20261109210928-78bcf7637c2a
-	github.com/duxlabs-dev/dux-icons v0.3.2-0.20261206093053-737d01ada9f2
+	github.com/duxlabs-dev/dux-go v1.6.3-0.20261227142709-7f516ed7904a
+	github.com/duxlabs-dev/dux-gop v1.6.3-0.20261225151223-6fb1d5a4ba25
+	github.com/duxlabs-dev/dux-icons v0.4.2-0.20261221074223-c6307648cb91
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/go-git/go-git/v6 v6.0.0-beta.1
 	github.com/godbus/dbus/v5 v5.2.4

@@ -171,9 +171,9 @@ DFloatingWindow {
             onCloseRequested: root.hide()
 
             DRefreshButton {
-                buttonSize: Theme.buttonHeightXXS
+                buttonSize: Theme.buttonHeightXS
                 iconSize: Theme.iconSizeSmall
-                iconColor: Theme.surfaceText
+                iconColor: Theme.onSurfaceVariant
                 busy: root.isLoading
                 onClicked: root.refresh(true)
             }

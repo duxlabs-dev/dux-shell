@@ -16,7 +16,6 @@ const (
 
 var (
 	mu           sync.Mutex
-	watching     bool
 	owner        string
 	ownerChanged = make(chan struct{})
 	running      bool
@@ -45,9 +44,6 @@ func Watch(notify func()) error {
 	var initial string
 	_ = conn.BusObject().Call(dbusIface+".GetNameOwner", 0, busName).Store(&initial)
 
-	mu.Lock()
-	watching = true
-	mu.Unlock()
 	setOwner(initial, notify)
 
 	go func() {

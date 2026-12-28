@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Common
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import qs.Widgets
 
@@ -238,7 +239,10 @@ PanelWindow {
                             anchors.centerIn: parent
                             width: Theme.iconSizeLarge
                             height: Theme.iconSizeLarge
-                            sourceSize: Qt.size(width, height)
+                            sourceSize: {
+                                const size = DCommon.Paths.iconLoadSize(placeholder.source, placeholder.width, Screen.devicePixelRatio);
+                                return Qt.size(size, size);
+                            }
                             source: AppSearchService.windowIcon(tile.toplevel?.appId, tile.toplevel) || (root.anchorButton?.appData ? Paths.getAppIcon(root.anchorButton.appData.appId, root.anchorButton.cachedDesktopEntry) : "")
                             asynchronous: true
                             visible: !capture.hasContent

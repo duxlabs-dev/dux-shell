@@ -13,6 +13,51 @@ Item {
 
     SettingsPage {
         SettingsDeferred {
+            when: dock.paintsOwnSurface
+
+            SettingsCard {
+                width: parent.width
+                iconName: "opacity"
+                title: I18n.tr("Surface")
+                settingKey: "dockSurface"
+                tags: ["dock", "background", "opacity", "transparency", "override"]
+
+                SettingsRow {
+                    settingKey: "dockNotch"
+                    tags: ["dock", "notch", "pill", "shape", "style", "flush", "attached", "edge", "corners"]
+                    title: I18n.tr("Style")
+                    visible: dock.notchSelectable
+                    resetStore: dock
+                    resetKeys: ["notch"]
+
+                    body: SettingsLayoutPicker {
+                        islandShape: true
+                        shapeEdge: dock.config?.position ?? SettingsData.Position.Bottom
+                        choices: [
+                            {
+                                key: "pill",
+                                label: I18n.tr("Pill")
+                            },
+                            {
+                                key: "notch",
+                                label: I18n.tr("Notch", "island style option, the island is fused to the screen edge like a notch")
+                            }
+                        ]
+                        selectedKey: dock.config?.notch ? "notch" : "pill"
+                        onSelected: key => dock.setOption("notch", key === "notch")
+                    }
+                }
+
+                OpacityOverrideRow {
+                    settingKey: "dockOpacity"
+                    tags: ["dock", "opacity", "transparency", "override", "interface", "style"]
+                    isDock: true
+                    config: dock.config
+                }
+            }
+        }
+
+        SettingsDeferred {
             when: dock.hasConfig
 
             SettingsCard {
@@ -67,7 +112,7 @@ Item {
                     resetStore: dock
                     resetKeys: ["margin"]
                     text: I18n.tr("Margin", "slider label, gap between dock and screen edge")
-                    visible: !dock.connectedFrameModeActive
+                    visible: !dock.connectedFrameModeActive && !dock.notch
                     value: dock.config?.margin ?? 8
                     minimum: 0
                     maximum: 100
@@ -206,26 +251,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: dock.paintsOwnSurface
-
-            SettingsCard {
-                width: parent.width
-                iconName: "opacity"
-                title: I18n.tr("Surface")
-                settingKey: "dockSurface"
-                tags: ["dock", "background", "opacity", "transparency", "override"]
-
-                OpacityOverrideRow {
-                    settingKey: "dockOpacity"
-                    tags: ["dock", "opacity", "transparency", "override", "interface", "style"]
-                    isDock: true
-                    config: dock.config
-                }
-            }
-        }
-
-        SettingsDeferred {
-            when: dock.hasConfig && !dock.connectedFrameModeActive
+            when: dock.hasConfig && !dock.connectedFrameModeActive && !dock.notch
 
             SettingsToggleCard {
                 width: parent.width

@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
+import qs.DCommon.Settings as DSettings
 import qs.Modules.Settings.Widgets
 
 Column {
@@ -30,6 +31,13 @@ Column {
                 MangoService.reloadConfig();
             CompositorService.seedDmsWindowFloatingRule();
         }
+    }
+
+    SettingsNoteRow {
+        width: parent?.width ?? 0
+        visible: CompositorService.isUmbriel && UmbrielService.layoutShadowed.length > 0
+        noteIconName: "warning"
+        text: I18n.tr("Your config.toml overrides DMS layout settings: %1", "warning listing keys from Umbriel's config.toml that override DMS-generated settings").arg(UmbrielService.layoutShadowed.join(", "))
     }
 
     function openSurfaceBorderColorPicker() {
@@ -451,6 +459,40 @@ Column {
     SettingsDeferred {
         SettingsCard {
             tab: "theme"
+            tags: ["settings", "window", "layout", "title", "header", "handle", "grip", "hidden", "sidebar"]
+            title: I18n.tr("Settings")
+            settingKey: "settingsWindow"
+
+            SettingsToggleRow {
+                tab: "theme"
+                tags: ["settings", "floating", "window", "title", "bar", "header", "csd", "ssd", "decoration", "compositor", "kwin", "controls"]
+                settingKey: "floatingWindowTitleBars"
+                text: I18n.tr("Title bars")
+                description: I18n.tr("Off lets the compositor decorate DMS windows. Open windows update when reopened.", "theme floating windows section, title bars toggle description")
+                checked: SettingsData.floatingWindowTitleBars
+                onToggled: checked => SettingsData.set("floatingWindowTitleBars", checked)
+            }
+
+            SettingsRow {
+                tab: "theme"
+                tags: ["settings", "window", "layout", "title", "header", "buttons", "integrated", "handle", "grip", "drag", "hidden", "escape", "maximize", "close"]
+                settingKey: "settingsWindowLayout"
+                title: I18n.tr("Layout", "noun, settings section title for arrangement options")
+                visible: SettingsData.floatingWindowTitleBars
+
+                body: DSettings.SettingsWindowLayoutPicker {
+                    value: SettingsData.settingsWindowLayout
+                    sidebarColor: SettingsMetrics.windowSidebarColor
+                    paneColor: SettingsMetrics.windowPaneColor
+                    onChosen: value => SettingsData.set("settingsWindowLayout", value)
+                }
+            }
+        }
+    }
+
+    SettingsDeferred {
+        SettingsCard {
+            tab: "theme"
             tags: ["floating", "window", "settings", "notepad", "authentication", "polkit", "opacity", "transparency", "foreground", "tile", "tiling", "override"]
             title: I18n.tr("Floating windows")
             settingKey: "floatingWindows"
@@ -492,23 +534,15 @@ Column {
 
             SettingsToggleRow {
                 tab: "theme"
-                tags: ["floating", "window", "title", "bar", "header", "csd", "decoration", "compositor", "kwin", "controls"]
-                settingKey: "floatingWindowTitleBars"
-                text: I18n.tr("Title bars")
-                description: I18n.tr("Off lets the compositor decorate DMS windows. Open windows update when reopened.", "theme floating windows section, title bars toggle description")
-                checked: SettingsData.floatingWindowTitleBars
-                onToggled: checked => SettingsData.set("floatingWindowTitleBars", checked)
-            }
-
-            SettingsToggleRow {
-                tab: "theme"
-                tags: ["floating", "window", "tile", "tiling", "compositor", "rule", "niri", "hyprland", "mango"]
+                tags: ["floating", "window", "tile", "tiling", "compositor", "rule", "niri", "hyprland", "mango", "umbriel"]
                 settingKey: "dmsWindowsFloating"
                 text: I18n.tr("Open floating")
                 description: I18n.tr("Adds a compositor window rule so DMS windows such as Settings open floating", "theme floating windows section, open floating toggle description")
-                visible: windowRulesInclude.compositorSupported
+                visible: CompositorService.supportsWindowRules
                 checked: CompositorService.dmsWindowFloatingActive
                 modified: !checked
+                resetByKeys: false
+                onResetRequested: toggled(true)
                 onToggled: checked => {
                     CompositorService.setDmsWindowFloatingRule(checked);
                     if (checked)
@@ -518,7 +552,7 @@ Column {
 
             IncludeSetupBanner {
                 include: windowRulesInclude
-                visibleCondition: windowRulesInclude.compositorSupported && CompositorService.dmsWindowFloatingActive
+                visibleCondition: windowRulesInclude.compositorSupported && (CompositorService.isUmbriel ? CompositorService.dmsWindowFloatingRuleExists : CompositorService.dmsWindowFloatingActive)
             }
         }
     }

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.Common
 import qs.Services
 import qs.Modules.Settings.Widgets
@@ -8,6 +9,21 @@ Item {
 
     LayoutMirroring.enabled: I18n.isRtl
     LayoutMirroring.childrenInherit: true
+
+    readonly property var screenNames: Quickshell.screens.map(screen => screen.name)
+
+    function outputChoices(saved) {
+        const names = screenNames.slice().sort();
+        if (saved && !names.includes(saved))
+            names.push(saved);
+        return names;
+    }
+
+    function outputLabel(name) {
+        if (screenNames.includes(name))
+            return name;
+        return I18n.tr("%1 (%2)", "input device output option, display name and its state").arg(name).arg(I18n.tr("Disconnected"));
+    }
 
     ConfigInclude {
         id: inputInclude
@@ -326,6 +342,39 @@ Item {
         }
 
         SettingsDeferred {
+            when: CompositorService.supportsInputConfig && (!CompositorService.isHyprland || HyprlandService.hyprSupports("input:touchdevice:output"))
+
+            SettingsCard {
+                width: parent.width
+                tags: ["touchscreen", "touch", "screen", "finger", "input"]
+                title: I18n.tr("Touchscreen", "touchscreen input settings card title")
+                settingKey: "touchscreenSettings"
+                iconName: "touch_app"
+
+                SettingsNoteRow {
+                    visible: CompositorService.isNiri
+                    noteIconName: "info"
+                    tint: Theme.primary
+                    tintBackground: Theme.primaryHover
+                    text: I18n.tr("Changing this replaces the touch section in your niri config", "niri touchscreen card note")
+                }
+
+                SettingsDropdownRow {
+                    readonly property var outputNames: root.outputChoices(SettingsData.touchscreenMapToOutput)
+
+                    tags: ["touchscreen", "touch", "screen", "finger", "map", "output", "display", "monitor"]
+                    settingKey: "touchscreenMapToOutput"
+                    text: I18n.tr("Map to output", "touchscreen dropdown, the display that touches land on")
+                    currentValue: SettingsData.touchscreenMapToOutput
+                    emptyText: I18n.tr("Default")
+                    optionValues: [""].concat(outputNames)
+                    options: [I18n.tr("Default")].concat(outputNames.map(name => root.outputLabel(name)))
+                    onValueChanged: value => SettingsData.set("touchscreenMapToOutput", value)
+                }
+            }
+        }
+
+        SettingsDeferred {
             when: (CompositorService.isHyprland && HyprlandService.hyprSupports("input:tablet:enabled")) || CompositorService.isNiri
 
             SettingsCard {
@@ -353,13 +402,7 @@ Item {
                 }
 
                 SettingsDropdownRow {
-                    readonly property var outputNames: {
-                        const names = Object.keys(NiriService.outputs).sort();
-                        const saved = SettingsData.niriTabletMapToOutput;
-                        if (saved && !names.includes(saved))
-                            names.push(saved);
-                        return names;
-                    }
+                    readonly property var outputNames: root.outputChoices(SettingsData.niriTabletMapToOutput)
 
                     visible: CompositorService.isNiri
                     tags: ["tablet", "pen", "stylus", "drawing", "map", "output", "display", "monitor"]
@@ -368,7 +411,7 @@ Item {
                     currentValue: SettingsData.niriTabletMapToOutput
                     emptyText: I18n.tr("All displays")
                     optionValues: [""].concat(outputNames)
-                    options: [I18n.tr("All displays")].concat(outputNames.map(name => name in NiriService.outputs ? name : I18n.tr("%1 (%2)", "niri tablet output option, display name and its state").arg(name).arg(I18n.tr("Disconnected"))))
+                    options: [I18n.tr("All displays")].concat(outputNames.map(name => root.outputLabel(name)))
                     onValueChanged: value => SettingsData.set("niriTabletMapToOutput", value)
                 }
 

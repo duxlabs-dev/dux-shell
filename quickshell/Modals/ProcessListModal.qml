@@ -349,10 +349,10 @@ DFloatingWindow {
                         Loader {
                             id: processesTabLoader
                             anchors.fill: parent
-                            active: processListModal.visible
+                            // Built when first shown, then kept while the window is open.
+                            active: processListModal.visible && (currentTab === 0 || item !== null)
                             visible: currentTab === 0
                             sourceComponent: ProcessesView {
-                                fullList: true
                                 searchText: processListModal.searchText
                                 expandedPid: processListModal.expandedPid
                                 contextMenu: processContextMenu
@@ -364,7 +364,7 @@ DFloatingWindow {
                         Loader {
                             id: performanceTabLoader
                             anchors.fill: parent
-                            active: processListModal.visible
+                            active: processListModal.visible && (currentTab === 1 || item !== null)
                             visible: currentTab === 1
                             sourceComponent: PerformanceView {
                                 currentKey: processListModal.performanceKey
@@ -374,7 +374,7 @@ DFloatingWindow {
                         Loader {
                             id: disksTabLoader
                             anchors.fill: parent
-                            active: processListModal.visible
+                            active: processListModal.visible && (currentTab === 2 || item !== null)
                             visible: currentTab === 2
                             sourceComponent: DisksView {}
                         }
@@ -382,7 +382,7 @@ DFloatingWindow {
                         Loader {
                             id: systemTabLoader
                             anchors.fill: parent
-                            active: processListModal.visible
+                            active: processListModal.visible && (currentTab === 3 || item !== null)
                             visible: currentTab === 3
                             sourceComponent: SystemView {}
                         }

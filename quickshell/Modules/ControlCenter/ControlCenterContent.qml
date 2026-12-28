@@ -312,7 +312,7 @@ FocusScope {
 
     function openWidgetPage(widgetData) {
         const section = Sections.sectionFor(widgetData);
-        if (host.expandedSection === section) {
+        if (Sections.normalizedSection(host.expandedSection) === section) {
             goBack();
             return;
         }
@@ -1141,7 +1141,7 @@ FocusScope {
                         editMode: root.host.editMode
                         configIndex: root.configIndex
                         model: widgetModel
-                        live: root.host.shouldBeVisible && shown
+                        live: root.live && shown
                         expandedSection: holdsBand ? detailBand.shownSection : ""
                         bandHeight: holdsBand ? detailBand.height : 0
                         bandTargetHeight: holdsBand ? detailBand.targetHeight : 0
@@ -1211,7 +1211,6 @@ FocusScope {
                     coverage: Math.max(codecSelectorLoader.item?.presence ?? 0, portSelectorLoader.item?.presence ?? 0)
                     model: widgetModel
                     screenName: root.host.triggerScreen?.name || ""
-                    screenModel: root.host.triggerScreen?.model || ""
                     transientSurfaceTracker: root.host.transientSurfaceTracker
                     runningToplevels: root.runningToplevels
                     onCodecSelectorRequested: device => root.showCodecSelector(device)

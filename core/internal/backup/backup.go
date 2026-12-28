@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -119,7 +120,7 @@ func Restore(archivePath string) (string, error) {
 		}
 	}
 
-	if err := extract(archivePath, filepath.Dir(dstDir)); err != nil {
+	if err := extract(archivePath, dstDir); err != nil {
 		if previous != "" {
 			os.RemoveAll(dstDir)
 			os.Rename(previous, dstDir)
@@ -139,6 +140,9 @@ func validateArchive(archivePath string) error {
 		if !strings.HasPrefix(name, dirName+"/") && name != dirName {
 			return fmt.Errorf("not a DMS backup: unexpected entry %s", header.Name)
 		}
+		if header.Typeflag == tar.TypeSymlink && escapingLink(header.Linkname) {
+			return fmt.Errorf("unsafe symlink in archive: %s -> %s", header.Name, header.Linkname)
+		}
 		if name == dirName+"/settings.json" {
 			hasSettings = true
 		}
@@ -153,23 +157,35 @@ func validateArchive(archivePath string) error {
 	return nil
 }
 
-func extract(archivePath, destParent string) error {
+func extract(archivePath, dstDir string) error {
+	if err := os.MkdirAll(dstDir, 0o755); err != nil {
+		return err
+	}
+	root, err := os.OpenRoot(dstDir)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+
 	return walkArchive(archivePath, func(header *tar.Header, tr *tar.Reader) error {
-		target := filepath.Join(destParent, filepath.Clean(header.Name))
+		name, ok := strings.CutPrefix(filepath.ToSlash(filepath.Clean(header.Name)), dirName+"/")
+		if !ok {
+			return nil
+		}
 
 		switch header.Typeflag {
 		case tar.TypeDir:
-			return os.MkdirAll(target, os.FileMode(header.Mode))
+			return root.MkdirAll(name, os.FileMode(header.Mode).Perm())
 		case tar.TypeSymlink:
-			if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			if err := root.MkdirAll(filepath.Dir(name), 0o755); err != nil {
 				return err
 			}
-			return os.Symlink(header.Linkname, target)
+			return root.Symlink(header.Linkname, name)
 		case tar.TypeReg:
-			if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			if err := root.MkdirAll(filepath.Dir(name), 0o755); err != nil {
 				return err
 			}
-			f, err := os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, os.FileMode(header.Mode))
+			f, err := root.OpenFile(name, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, os.FileMode(header.Mode).Perm())
 			if err != nil {
 				return err
 			}
@@ -180,6 +196,10 @@ func extract(archivePath, destParent string) error {
 			return nil
 		}
 	})
+}
+
+func escapingLink(target string) bool {
+	return filepath.IsAbs(target) || slices.Contains(strings.Split(filepath.ToSlash(target), "/"), "..")
 }
 
 func walkArchive(archivePath string, visit func(*tar.Header, *tar.Reader) error) error {

@@ -35,16 +35,19 @@ Item {
     signal dialogClosed
 
     function show() {
+        _maybeResolveBackend();
         if (impl.item)
             impl.item.show();
     }
 
     function showWithQuery(query) {
+        _maybeResolveBackend();
         if (impl.item)
             impl.item.showWithQuery(query);
     }
 
     function showWithMode(mode) {
+        _maybeResolveBackend();
         if (impl.item)
             impl.item.showWithMode(mode);
     }
@@ -55,16 +58,19 @@ Item {
     }
 
     function toggle() {
+        _maybeResolveBackend();
         if (impl.item)
             impl.item.toggle();
     }
 
     function toggleWithQuery(query) {
+        _maybeResolveBackend();
         if (impl.item)
             impl.item.toggleWithQuery(query);
     }
 
     function toggleWithMode(mode) {
+        _maybeResolveBackend();
         if (impl.item)
             impl.item.toggleWithMode(mode);
     }
@@ -73,7 +79,8 @@ Item {
     readonly property bool useSpotlightBackend: !_desiredConnected && SettingsData.launcherStyle === "spotlight"
     // Routing decides the host per call inside the island backend; style only picks the face.
     readonly property bool useIslandBackend: SettingsData.launcherStyle === "island"
-    readonly property var _desiredBackend: useIslandBackend ? islandComp : hostComp
+    readonly property bool useDockBackend: !_desiredConnected && SettingsData.launcherStyle === "dock"
+    readonly property var _desiredBackend: useIslandBackend ? islandComp : (useDockBackend ? dockComp : hostComp)
     property bool _resolvedConnected: false
     property bool _resolvedSpotlight: false
 
@@ -85,6 +92,7 @@ Item {
     onSettingsConnectedFrameModeActiveChanged: _maybeResolveBackend()
     onSettingsLauncherStyleChanged: _maybeResolveBackend()
     on_DesiredConnectedChanged: _maybeResolveBackend()
+    on_DesiredBackendChanged: _maybeResolveBackend()
 
     function _maybeResolveBackend() {
         if (impl.sourceComponent === _desiredBackend && _resolvedConnected === _desiredConnected && _resolvedSpotlight === useSpotlightBackend)
@@ -124,6 +132,15 @@ Item {
     Component {
         id: islandComp
         DLauncherV2ModalIsland {
+            modalHandle: root
+            triggerUsesOverlayLayer: root.triggerUsesOverlayLayer
+            onDialogClosed: root._hostDialogClosed()
+        }
+    }
+
+    Component {
+        id: dockComp
+        DLauncherV2ModalDock {
             modalHandle: root
             triggerUsesOverlayLayer: root.triggerUsesOverlayLayer
             onDialogClosed: root._hostDialogClosed()

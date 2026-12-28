@@ -7,8 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/duxlabs-dev/dux-go/qtbase"
-	"github.com/duxlabs-dev/dux-shell/core/internal/qtbaseembed"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -20,14 +18,21 @@ import (
 	"sync"
 	"time"
 
+	"github.com/duxlabs-dev/dux-go/qtruntime"
+	"github.com/duxlabs-dev/dux-shell/core/internal/qtruntimeembed"
+
 	"github.com/charmbracelet/lipgloss"
+	"github.com/duxlabs-dev/dux-shell/core/internal/autostart"
 	"github.com/duxlabs-dev/dux-shell/core/internal/blur"
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipboard"
 	"github.com/duxlabs-dev/dux-shell/core/internal/config"
 	"github.com/duxlabs-dev/dux-shell/core/internal/distros"
+	"github.com/duxlabs-dev/dux-shell/core/internal/keybinds/providers"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/mangoconf"
 	"github.com/duxlabs-dev/dux-shell/core/internal/matugen"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/brightness"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/firewall"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/globalshortcuts"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/network"
 	"github.com/duxlabs-dev/dux-shell/core/internal/site"
@@ -97,16 +102,16 @@ func (ds *DoctorStatus) OKCount() int {
 }
 
 var (
-	quickshellVersionRegex = regexp.MustCompile(`(?i)quickshell (\d+\.\d+\.\d+)`)
-	niriVersionRegex       = regexp.MustCompile(`niri (\d+\.\d+)`)
-	swayVersionRegex       = regexp.MustCompile(`sway version (\d+\.\d+)`)
-	riverVersionRegex      = regexp.MustCompile(`river (\d+\.\d+)`)
-	wayfireVersionRegex    = regexp.MustCompile(`wayfire (\d+\.\d+)`)
-	labwcVersionRegex      = regexp.MustCompile(`labwc (\d+\.\d+\.\d+)`)
-	mangowcVersionRegex    = regexp.MustCompile(`mango (\d+\.\d+\.\d+)`)
-	miracleVersionRegex    = regexp.MustCompile(`miracle-wm v?(\d+\.\d+\.\d+)`)
-	scrollVersionRegex     = regexp.MustCompile(`scroll version (\d+\.\d+)`)
-	umbrielVersionRegex    = regexp.MustCompile(`umbriel (\d+\.\d+\.\d+)`)
+	quickshellVersionRegex = lazyregexp.New(`(?i)quickshell (\d+\.\d+\.\d+)`)
+	niriVersionRegex       = lazyregexp.New(`niri (\d+\.\d+)`)
+	swayVersionRegex       = lazyregexp.New(`sway version (\d+\.\d+)`)
+	riverVersionRegex      = lazyregexp.New(`river (\d+\.\d+)`)
+	wayfireVersionRegex    = lazyregexp.New(`wayfire (\d+\.\d+)`)
+	labwcVersionRegex      = lazyregexp.New(`labwc (\d+\.\d+\.\d+)`)
+	mangowcVersionRegex    = lazyregexp.New(`mango (\d+\.\d+\.\d+)`)
+	miracleVersionRegex    = lazyregexp.New(`miracle-wm v?(\d+\.\d+\.\d+)`)
+	scrollVersionRegex     = lazyregexp.New(`scroll version (\d+\.\d+)`)
+	umbrielVersionRegex    = lazyregexp.New(`umbriel (\d+\.\d+\.\d+)`)
 )
 
 var doctorCmd = &cobra.Command{
@@ -232,8 +237,11 @@ func runDoctor(cmd *cobra.Command, args []string) {
 		checkOptionalDependencies(),
 		checkConfigurationFiles(),
 		checkSystemdServices(),
+		checkAutostart(),
 		checkSettingsPortal(),
+		checkSecretService(),
 		checkNiriGlobalShortcuts(),
+		checkHyprlandGlobalShortcuts(),
 		checkEnvironmentVars(),
 		checkFonts(),
 	)
@@ -767,14 +775,14 @@ func getDMSShellVersion() (version, path string) {
 }
 
 func getQuickshellVersionInfo(missingFeatures bool) (display string, st status, path, details, semver string) {
-	qsPath, err := qtbaseembed.Resolve()
+	qsPath, err := qtruntimeembed.Resolve()
 	if err != nil {
-		return "Not installed", statusError, "", "Install the dux-qt-base package", ""
+		return "Not installed", statusError, "", "Install the dux-qt-runtime package", ""
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	output, err := qtbase.Command(ctx, "--version").Output()
+	output, err := qtruntime.Command(ctx, "--version").Output()
 	if err != nil {
 		details := "Run 'dms qs --version' to inspect the failure."
 		var exitErr *exec.ExitError
@@ -785,7 +793,15 @@ func getQuickshellVersionInfo(missingFeatures bool) (display string, st status, 
 	}
 
 	fullVersion := strings.TrimSpace(string(output))
-	if matches := quickshellVersionRegex.FindStringSubmatch(fullVersion); len(matches) >= 2 {
+	display, st, path, details, semver = quickshellVersionStatus(fullVersion, missingFeatures, qsPath)
+	if st != statusError && qsPath == qtruntime.Soname && legacyRuntimeOnly() {
+		return display, statusWarn, legacyRuntimeSoname, "Running the pre-rename dux-qt-base, install the dux-qt-runtime package", semver
+	}
+	return display, st, path, details, semver
+}
+
+func quickshellVersionStatus(fullVersion string, missingFeatures bool, qsPath string) (display string, st status, path, details, semver string) {
+	if matches := quickshellVersionRegex().FindStringSubmatch(fullVersion); len(matches) >= 2 {
 		if version.CompareVersions(matches[1], "0.2.0") < 0 {
 			return fmt.Sprintf("%s (needs >= 0.2.0)", fullVersion), statusError, qsPath, "", matches[1]
 		}
@@ -798,9 +814,20 @@ func getQuickshellVersionInfo(missingFeatures bool) (display string, st status, 
 	return fullVersion, statusWarn, qsPath, "", ""
 }
 
+const legacyRuntimeSoname = "libdux-qt-base.so.0"
+
+func legacyRuntimeOnly() bool {
+	out, err := exec.Command("/sbin/ldconfig", "-p").Output()
+	if err != nil {
+		return false
+	}
+	libs := string(out)
+	return !strings.Contains(libs, qtruntime.Soname) && strings.Contains(libs, legacyRuntimeSoname)
+}
+
 func quickshellVersionFailureDetails(stderr string) string {
 	if strings.Contains(stderr, "undefined symbol:") && strings.Contains(stderr, "Qt_6_PRIVATE_API") {
-		return "dux-qt-base is incompatible with the installed Qt libraries. Update or rebuild dux-qt-base against the current Qt version."
+		return "dux-qt-runtime is incompatible with the installed Qt libraries. Update or rebuild dux-qt-runtime against the current Qt version."
 	}
 
 	return "Run 'dms qs --version' to inspect the failure."
@@ -877,15 +904,15 @@ func checkWindowManagers(qsVersion string) []checkResult {
 		commands                     []string
 	}{
 		{"Hyprland", "Hyprland", "--version", distros.ParseHyprlandVersion, []string{"hyprland", "Hyprland"}},
-		{"niri", "niri", "--version", firstSubmatch(niriVersionRegex), []string{"niri"}},
-		{"Sway", "sway", "--version", firstSubmatch(swayVersionRegex), []string{"sway"}},
-		{"River", "river", "-version", firstSubmatch(riverVersionRegex), []string{"river"}},
-		{"Wayfire", "wayfire", "--version", firstSubmatch(wayfireVersionRegex), []string{"wayfire"}},
-		{"labwc", "labwc", "--version", firstSubmatch(labwcVersionRegex), []string{"labwc"}},
-		{"mangowc", "mango", "-v", firstSubmatch(mangowcVersionRegex), []string{"mango"}},
-		{"Miracle WM", "miracle-wm", "--version", firstSubmatch(miracleVersionRegex), []string{"miracle-wm"}},
-		{"Scroll", "scroll", "--version", firstSubmatch(scrollVersionRegex), []string{"scroll"}},
-		{"Umbriel", "umbriel", "--version", firstSubmatch(umbrielVersionRegex), []string{"umbriel"}},
+		{"niri", "niri", "--version", firstSubmatch(niriVersionRegex()), []string{"niri"}},
+		{"Sway", "sway", "--version", firstSubmatch(swayVersionRegex()), []string{"sway"}},
+		{"River", "river", "-version", firstSubmatch(riverVersionRegex()), []string{"river"}},
+		{"Wayfire", "wayfire", "--version", firstSubmatch(wayfireVersionRegex()), []string{"wayfire"}},
+		{"labwc", "labwc", "--version", firstSubmatch(labwcVersionRegex()), []string{"labwc"}},
+		{"mangowc", "mango", "-v", firstSubmatch(mangowcVersionRegex()), []string{"mango"}},
+		{"Miracle WM", "miracle-wm", "--version", firstSubmatch(miracleVersionRegex()), []string{"miracle-wm"}},
+		{"Scroll", "scroll", "--version", firstSubmatch(scrollVersionRegex()), []string{"scroll"}},
+		{"Umbriel", "umbriel", "--version", firstSubmatch(umbrielVersionRegex()), []string{"umbriel"}},
 	}
 
 	var results []checkResult
@@ -964,9 +991,9 @@ func checkWindowManagers(qsVersion string) []checkResult {
 }
 
 var (
-	mangoLegacyOverviewBinds = regexp.MustCompile(`(?im)^\s*mousebind\s*=\s*none\s*,\s*(btn_left\s*,\s*toggleoverview\s*,\s*1|btn_right\s*,\s*killclient\s*,\s*0)\s*$`)
-	mangoUnknownKeyword      = regexp.MustCompile(`Unknown keyword:\s*(\S+)`)
-	ansiEscape               = regexp.MustCompile(`\x1b\[[0-9;]*m`)
+	mangoLegacyOverviewBinds = lazyregexp.New(`(?im)^\s*mousebind\s*=\s*none\s*,\s*(btn_left\s*,\s*toggleoverview\s*,\s*1|btn_right\s*,\s*killclient\s*,\s*0)\s*$`)
+	mangoUnknownKeyword      = lazyregexp.New(`Unknown keyword:\s*(\S+)`)
+	ansiEscape               = lazyregexp.New(`\x1b\[[0-9;]*m`)
 )
 
 // Mango's parser follows source= and always exits 0; only its output tells.
@@ -983,8 +1010,8 @@ func mangoUnknownKeywords(output string) []string {
 	var found []string
 	seen := map[string]bool{}
 	key := ""
-	for line := range strings.SplitSeq(ansiEscape.ReplaceAllString(output, ""), "\n") {
-		if m := mangoUnknownKeyword.FindStringSubmatch(line); m != nil {
+	for line := range strings.SplitSeq(ansiEscape().ReplaceAllString(output, ""), "\n") {
+		if m := mangoUnknownKeyword().FindStringSubmatch(line); m != nil {
 			key = m[1]
 			continue
 		}
@@ -1030,7 +1057,7 @@ func checkMangoConfig(mangoDir string) []checkResult {
 			}
 			data = []byte(b.String())
 		}
-		if mangoLegacyOverviewBinds.Match(data) {
+		if mangoLegacyOverviewBinds().Match(data) {
 			overviewBinds = append(overviewBinds, filepath.Base(path))
 		}
 	}
@@ -1042,7 +1069,7 @@ func checkMangoConfig(mangoDir string) []checkResult {
 	return results
 }
 
-var niriKeepMaxBpc = regexp.MustCompile(`^\s*keep-max-bpc-unchanged\b`)
+var niriKeepMaxBpc = lazyregexp.New(`^\s*keep-max-bpc-unchanged\b`)
 
 // DMS never rewrites the user's config.kdl or binds.kdl, so name the line to fix by hand.
 func checkNiriConfig(niriDir string) []checkResult {
@@ -1058,7 +1085,7 @@ func checkNiriConfig(niriDir string) []checkResult {
 		}
 		rel, _ := filepath.Rel(niriDir, path)
 		for i, line := range strings.Split(kdlMaskInactive(string(data)), "\n") {
-			if !niriKeepMaxBpc.MatchString(line) {
+			if !niriKeepMaxBpc().MatchString(line) {
 				continue
 			}
 			results = append(results, checkResult{catCompositor, "keep-max-bpc", statusWarn,
@@ -1298,7 +1325,7 @@ func detectRunningWM() string {
 func checkQuickshellFeatures() ([]checkResult, bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if err := qtbase.Command(ctx, "--version").Run(); err != nil {
+	if err := qtruntime.Command(ctx, "--version").Run(); err != nil {
 		return nil, false
 	}
 
@@ -1368,7 +1395,7 @@ ShellRoot {
 		return nil, false
 	}
 
-	cmd := qtbase.Command(context.Background(), "-p", testScript)
+	cmd := qtruntime.Command(context.Background(), "-p", testScript)
 	cmd.Env = append(os.Environ(), "NO_COLOR=1")
 	output, _ := cmd.CombinedOutput()
 	outputStr := string(output)
@@ -1647,6 +1674,7 @@ func checkOptionalDependencies() []checkResult {
 
 	results = append(results, checkAdwGtk3())
 	results = append(results, checkFcitx5(optionalFeaturesURL))
+	results = append(results, checkFirewall()...)
 
 	return results
 }
@@ -1737,6 +1765,39 @@ func checkConfigurationFiles() []checkResult {
 		results = append(results, checkResult{catConfigFiles, cf.name, status, message, cf.path, doctorDocsURL + "#config-files"})
 	}
 	return results
+}
+
+func checkAutostart() []checkResult {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	st := autostart.Get(ctx, false)
+	url := doctorDocsURL + "#autostart"
+	row := func(s status, message, details string) []checkResult {
+		return []checkResult{{catServices, "Autostart", s, message, details, url}}
+	}
+
+	switch st.Controller {
+	case autostart.ControllerSystemd:
+		message := "systemd"
+		if st.Via != "" {
+			message = fmt.Sprintf("systemd (%s)", st.Via)
+		}
+		if st.NextLogin {
+			return row(statusInfo, fmt.Sprintf("From next login (%s)", st.Via), "")
+		}
+		return row(statusOK, message, "")
+	case autostart.ControllerDMS:
+		return row(statusOK, "Started by DMS", "")
+	case autostart.ControllerNeedsFix:
+		return row(statusWarn, "Not started", fmt.Sprintf("%s doesn't want %s. Run 'dms autostart fix'.", st.Via, config.AutostartTarget))
+	}
+	if st.Unknown {
+		return row(statusInfo, "Couldn't read the systemd state", "")
+	}
+	if os.Getenv("WAYLAND_DISPLAY") == "" {
+		return nil
+	}
+	return row(statusInfo, "Not started by DMS on this compositor", "")
 }
 
 func checkSystemdServices() []checkResult {
@@ -1840,7 +1901,7 @@ func checkGreetdSession(configPath string) []checkResult {
 	return warn("Greeter Hyprland config is not Lua: " + cfg)
 }
 
-var greeterHyprlandLuaPattern = regexp.MustCompile(`(^|[^[:alnum:]_])hl\.`)
+var greeterHyprlandLuaPattern = lazyregexp.New(`(^|[^[:alnum:]_])hl\.`)
 
 // Mirrors dux-greeter's launcher.IsHyprlandLuaConfig content check.
 func greeterHyprlandLuaContent(content []byte) bool {
@@ -1848,7 +1909,7 @@ func greeterHyprlandLuaContent(content []byte) bool {
 		if strings.HasPrefix(strings.TrimSpace(line), "#") {
 			continue
 		}
-		if greeterHyprlandLuaPattern.MatchString(line) {
+		if greeterHyprlandLuaPattern().MatchString(line) {
 			return true
 		}
 	}
@@ -1941,6 +2002,55 @@ func checkSettingsPortal() []checkResult {
 	return []checkResult{{catServices, "xdg-desktop-portal", statusWarn, "Settings portal unreachable", hint, doctorDocsURL + "#services"}}
 }
 
+func checkSecretService() []checkResult {
+	const name, bus = "Keyring", "org.freedesktop.secrets"
+	url := doctorDocsURL + "#services"
+	result := func(st status, message, details string) []checkResult {
+		return []checkResult{{catServices, name, st, message, details, url}}
+	}
+	unavailable := func(err error) []checkResult {
+		details := ""
+		if doctorVerbose {
+			details = err.Error()
+		}
+		return result(statusWarn, "Secret Service unavailable", details)
+	}
+
+	conn, err := dbus.SessionBus()
+	if err != nil {
+		return result(statusInfo, "Unable to verify", err.Error())
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	var owned bool
+	if err := conn.BusObject().CallWithContext(ctx, "org.freedesktop.DBus.NameHasOwner", 0, bus).Store(&owned); err != nil {
+		return unavailable(err)
+	}
+	if !owned {
+		var activatable []string
+		if err := conn.BusObject().CallWithContext(ctx, "org.freedesktop.DBus.ListActivatableNames", 0).Store(&activatable); err != nil {
+			return unavailable(err)
+		}
+		if slices.Contains(activatable, bus) {
+			return result(statusInfo, "Installed, not running", "D-Bus starts it when an app first uses it.")
+		}
+		return result(statusWarn, "No Secret Service", "Apps cannot save passwords across logins. Install gnome-keyring and run 'systemctl --user enable --now gnome-keyring-daemon.socket', or enable the Secret Service in KWallet or KeePassXC.")
+	}
+
+	var collection dbus.ObjectPath
+	err = conn.Object(bus, "/org/freedesktop/secrets").
+		CallWithContext(ctx, "org.freedesktop.Secret.Service.ReadAlias", dbus.FlagNoAutoStart, "default").
+		Store(&collection)
+	switch {
+	case err != nil:
+		return unavailable(err)
+	case collection == "/":
+		return result(statusWarn, "No default keyring set", "Apps may prompt to create one when they first save a password. Seahorse or your keyring's manager can create it ahead of time.")
+	}
+	return result(statusOK, "Secret Service available", sessionNameOwner(conn, bus))
+}
+
 // niri global shortcuts need xdg-desktop-portal-gnome, niri's GrabAccelerators and a GlobalShortcutsProvider.
 func checkNiriGlobalShortcuts() []checkResult {
 	if os.Getenv("NIRI_SOCKET") == "" {
@@ -1982,6 +2092,42 @@ func checkNiriGlobalShortcuts() []checkResult {
 	return warn("No shortcuts provider", "Start the DMS shell, which provides it, or install gnome-control-center.")
 }
 
+// Hyprland global shortcuts are registered through xdg-desktop-portal-hyprland and need DMS's binds file in the Hyprland config.
+func checkHyprlandGlobalShortcuts() []checkResult {
+	if os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "" {
+		return nil
+	}
+	conn, err := dbus.SessionBus()
+	if err != nil {
+		return nil
+	}
+	const name, portal = "Global shortcuts", "org.freedesktop.impl.portal.desktop.hyprland"
+	url := doctorDocsURL + "#services"
+	warn := func(message, hint string) []checkResult {
+		return []checkResult{{catServices, name, statusWarn, message, hint, url}}
+	}
+
+	var activatable []string
+	if err := conn.BusObject().Call("org.freedesktop.DBus.ListActivatableNames", 0).Store(&activatable); err != nil {
+		return nil
+	}
+	var owned bool
+	if err := conn.BusObject().Call("org.freedesktop.DBus.NameHasOwner", 0, portal).Store(&owned); err != nil {
+		return nil
+	}
+	if !owned && !slices.Contains(activatable, portal) {
+		return warn("xdg-desktop-portal-hyprland not found", "Apps cannot register global shortcuts. Install xdg-desktop-portal-hyprland.")
+	}
+	binds := providers.NewHyprlandProvider("")
+	if !binds.CanWriteBinds() {
+		return warn("Hyprland config is not hyprland.lua", "Apps cannot register global shortcuts, since the chosen keys can only be saved in a Lua config.")
+	}
+	if !binds.HasDMSBindsIncluded() {
+		return warn("DMS binds not included in hyprland.lua", "Chosen shortcut keys are saved in the DMS binds and do nothing until hyprland.lua includes them.")
+	}
+	return []checkResult{{catServices, name, statusOK, "Provided by xdg-desktop-portal-hyprland", "", url}}
+}
+
 func sessionNameOwner(conn *dbus.Conn, bus string) string {
 	var pid uint32
 	if err := conn.BusObject().Call("org.freedesktop.DBus.GetConnectionUnixProcessID", 0, bus).Store(&pid); err != nil {
@@ -1998,6 +2144,36 @@ func sessionNameOwner(conn *dbus.Conn, bus string) string {
 // comm is cut to 15 bytes, and Nix wrappers rename the binary to .<name>-wrapped.
 func processName(argv0 string) string {
 	return strings.TrimSuffix(strings.TrimPrefix(filepath.Base(argv0), "."), "-wrapped")
+}
+
+func checkFirewall() []checkResult {
+	url := doctorDocsURL + "#optional-features"
+	installed := firewall.Installed()
+	if len(installed) == 0 {
+		return []checkResult{{catOptionalFeatures, "Firewall", statusInfo, "No firewalld or ufw installed", "Install firewalld or ufw to filter incoming connections", url}}
+	}
+
+	var running []string
+	hint := "Enable it with 'systemctl enable --now " + installed[0] + "'"
+	for _, name := range installed {
+		if getServiceState(name, false).active != "active" {
+			continue
+		}
+		if name == firewall.BackendUFW && !firewall.UFWEnabled() {
+			hint = "Enable it with 'sudo ufw enable'"
+			continue
+		}
+		running = append(running, name)
+	}
+
+	switch len(running) {
+	case 0:
+		return []checkResult{{catOptionalFeatures, "Firewall", statusWarn, strings.Join(installed, ", ") + " installed but not running", hint, url}}
+	case 1:
+		return []checkResult{{catOptionalFeatures, "Firewall", statusOK, running[0], "", url}}
+	default:
+		return []checkResult{{catOptionalFeatures, "Firewall", statusWarn, "Both " + strings.Join(running, " and ") + " running", "Run only one firewall manager; they overwrite each other's rules", url}}
+	}
 }
 
 type serviceState struct {
@@ -2023,11 +2199,10 @@ func getServiceState(name string, userService bool) serviceState {
 
 	state := serviceState{exists: true, enabled: enabled}
 
-	if userService {
-		output, _ = exec.Command("systemctl", "--user", "is-active", name).Output()
-		if active := strings.TrimSpace(string(output)); active != "" && active != "unknown" {
-			state.active = active
-		}
+	args[len(args)-2] = "is-active"
+	output, _ = exec.Command("systemctl", args...).Output()
+	if active := strings.TrimSpace(string(output)); active != "" && active != "unknown" {
+		state.active = active
 	}
 
 	return state
@@ -2126,7 +2301,7 @@ func printSummary(results []checkResult, qsMissingFeatures bool) {
 
 		if qsMissingFeatures {
 			fmt.Println()
-			fmt.Printf("  %s\n", styles.Subtle.Render("→ Update dux-qt-base for full feature support"))
+			fmt.Printf("  %s\n", styles.Subtle.Render("→ Update dux-qt-runtime for full feature support"))
 		}
 	}
 	fmt.Println()

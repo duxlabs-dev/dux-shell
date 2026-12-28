@@ -6,7 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
+	"sync"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -15,6 +19,7 @@ import (
 	"github.com/duxlabs-dev/dux-go/ipc"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/apppicker"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wlroutput"
+	"github.com/duxlabs-dev/dux-shell/core/pkg/ipp"
 	"github.com/stretchr/testify/require"
 )
 
@@ -153,4 +158,103 @@ func TestSubscribeFilesDeliversWatchBatches(t *testing.T) {
 		synctest.Wait()
 		require.Zero(t, filesEvents.broker.Len(), "no channel outlives its subscription")
 	})
+}
+
+func stallCups(t *testing.T) (requested <-chan struct{}, answer func()) {
+	t.Helper()
+	arrived := make(chan struct{}, 1)
+	release := make(chan struct{})
+	answer = sync.OnceFunc(func() { close(release) })
+	noPrinters, err := ipp.NewResponse(ipp.StatusErrorNotFound, 1).Encode()
+	require.NoError(t, err)
+	fake := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		select {
+		case arrived <- struct{}{}:
+		default:
+		}
+		<-release
+		_, _ = w.Write(noPrinters)
+	}))
+	t.Cleanup(fake.Close)
+	t.Cleanup(answer)
+
+	address, err := url.Parse(fake.URL)
+	require.NoError(t, err)
+	t.Setenv("DMS_IPP_HOST", address.Hostname())
+	t.Setenv("DMS_IPP_PORT", address.Port())
+	t.Setenv("DBUS_SYSTEM_BUS_ADDRESS", "unix:path="+t.TempDir()+"/absent")
+
+	original := cupsEverAvailable
+	cupsEverAvailable = false
+	t.Cleanup(func() { cupsEverAvailable = original })
+	return arrived, answer
+}
+
+func TestSubscribeAnswersBeforeCups(t *testing.T) {
+	_, answer := stallCups(t)
+
+	serverConn, clientConn := net.Pipe()
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		handleSubscribe(ctx, ipc.NewConnWriter(serverConn), ipc.Request{ID: 26, Params: map[string]any{"services": []any{"cups"}}})
+	}()
+	defer func() {
+		answer()
+		cancel()
+		clientConn.Close()
+		<-done
+	}()
+
+	decoder := json.NewDecoder(clientConn)
+	next := func() ServiceEvent {
+		require.NoError(t, clientConn.SetReadDeadline(time.Now().Add(5*time.Second)))
+		var response ipc.Response[ServiceEvent]
+		require.NoError(t, decoder.Decode(&response))
+		return *response.Result
+	}
+	capabilities := func(event ServiceEvent) any {
+		require.Equal(t, "server", event.Service)
+		return event.Data.(map[string]any)["capabilities"]
+	}
+
+	require.NotContains(t, capabilities(next()), "cups")
+	answer()
+	require.Equal(t, "cups", next().Service, "a capability that arrives before the state makes DMSService re-dial")
+	require.Contains(t, capabilities(next()), "cups")
+}
+
+func TestCupsConstructionOutlivesItsSubscriber(t *testing.T) {
+	requested, answer := stallCups(t)
+
+	var wg sync.WaitGroup
+	events := make(chan ServiceEvent, 1)
+	stop := make(chan struct{})
+	subscribed := make(chan struct{})
+	go func() {
+		defer close(subscribed)
+		subscribeCups(&wg, events, stop, "gone")
+	}()
+	<-requested
+
+	probed := make(chan struct{})
+	go func() {
+		defer close(probed)
+		getServerInfo()
+	}()
+	select {
+	case <-probed:
+	case <-time.After(5 * time.Second):
+		t.Error("another client's capability list waits for CUPS")
+	}
+
+	close(stop)
+	answer()
+	<-subscribed
+	wg.Wait()
+	close(events)
+	require.Empty(t, events)
+	require.Nil(t, cupsManager)
+	require.Zero(t, cupsSubscriberCount)
 }

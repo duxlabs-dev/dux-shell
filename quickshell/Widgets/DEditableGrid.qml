@@ -71,6 +71,8 @@ Item {
     }
 
     function cancelInteraction() {
+        if (!pinnedCells && !interacting)
+            return;
         draggingSourceIndex = -1;
         dragCell = null;
         sizePreview = null;

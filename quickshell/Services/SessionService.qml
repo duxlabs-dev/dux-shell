@@ -35,6 +35,7 @@ Singleton {
     property string sessionId: ""
     property string sessionPath: ""
     property bool locked: false
+    property int lockRequests: 0
     property bool active: false
     property bool idleHint: false
     property bool lockedHint: false
@@ -335,14 +336,14 @@ printf 'uwsm=%s\nelogind=%s\nloginctl=%s\nsystemctl=%s\nusermgr=%s\nhibernate=%s
         });
     }
 
-    function launchDesktopEntry(desktopEntry, useNvidia, args) {
+    function launchDesktopEntry(desktopEntry, useNvidia, args, applyOverride = true) {
         if (!desktopEntry || !desktopEntry.command)
             return;
-        CompositorService.closeNiriOverviewOnWindowFocus();
+        CompositorService.closeOverviewOnWindowFocus();
         let cmd = args?.length ? [...desktopEntry.command, ...args] : desktopEntry.command;
 
         const appId = desktopEntry.id || desktopEntry.execString || desktopEntry.exec || "";
-        const override = SessionData.getAppOverride(appId);
+        const override = applyOverride ? SessionData.getAppOverride(appId) : null;
 
         const dgpu = useNvidia || (override?.launchOnDgpu && nvidiaCommand);
         if (dgpu && nvidiaCommand)
@@ -384,7 +385,7 @@ printf 'uwsm=%s\nelogind=%s\nloginctl=%s\nsystemctl=%s\nusermgr=%s\nhibernate=%s
     function launchDesktopAction(desktopEntry, action, useNvidia) {
         if (!desktopEntry || !action || !action.command)
             return;
-        CompositorService.closeNiriOverviewOnWindowFocus();
+        CompositorService.closeOverviewOnWindowFocus();
         let cmd = action.command;
 
         const appId = desktopEntry.id || desktopEntry.execString || desktopEntry.exec || "";
@@ -1085,10 +1086,12 @@ printf 'uwsm=%s\nelogind=%s\nloginctl=%s\nsystemctl=%s\nusermgr=%s\nhibernate=%s
     function updateLoginctlState(state) {
         const wasLocked = locked;
         const wasSleeping = preparingForSleep;
+        const lockRequested = lockRequests !== (state.lockRequests || 0) && !IdleService.isShellLocked;
 
         sessionId = state.sessionId || "";
         sessionPath = state.sessionPath || "";
         locked = state.locked || false;
+        lockRequests = state.lockRequests || 0;
         active = state.active || false;
         idleHint = state.idleHint || false;
         lockedHint = state.lockedHint || false;
@@ -1098,7 +1101,7 @@ printf 'uwsm=%s\nelogind=%s\nloginctl=%s\nsystemctl=%s\nusermgr=%s\nhibernate=%s
         seat = state.seat || "";
         display = state.display || "";
 
-        if (locked && !wasLocked) {
+        if (locked && (!wasLocked || lockRequested)) {
             sessionLocked();
         } else if (!locked && wasLocked) {
             sessionUnlocked();

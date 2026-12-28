@@ -14,8 +14,6 @@ DIdleSurface {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-
-
     Item {
         id: hostItem
         anchors.fill: parent

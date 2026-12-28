@@ -4,20 +4,48 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/registries"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/spf13/afero"
 )
+
+const systemPluginsDir = "/etc/xdg/quickshell/dms-plugins"
+
+// ErrNotManaged is a hand-placed plugin in another app's folder, which is left alone.
+var ErrNotManaged = errors.New("plugin was not installed by dms")
+
+var ErrLocalChanges = errors.New("plugin has local changes")
 
 type Manager struct {
 	fs         afero.Fs
 	pluginsDir string
 	lockPath   string
+	systemDir  string
 	gitClient  GitClient
+	app        *App // nil for the shell
+	apps       []*Manager
+}
+
+type installed struct {
+	scope *Manager
+	path  string
+	id    string // from the manifest, empty without one
+	name  string
+}
+
+func (i installed) key() string {
+	if i.id != "" {
+		return i.id
+	}
+	return filepath.Base(i.path)
 }
 
 func NewManager() (*Manager, error) {
@@ -25,41 +53,247 @@ func NewManager() (*Manager, error) {
 }
 
 func NewManagerWithFs(fs afero.Fs) (*Manager, error) {
-	pluginsDir := getPluginsDir()
-	return &Manager{
-		fs:         fs,
-		pluginsDir: pluginsDir,
-		lockPath:   getPluginLockPath(),
-		gitClient:  &realGitClient{},
-	}, nil
-}
-
-func getPluginsDir() string {
 	configDir, err := os.UserConfigDir()
 	if err != nil {
-		log.Error("failed to get user config dir", "err", err)
-		return ""
+		return nil, fmt.Errorf("failed to get user config dir: %w", err)
 	}
-	path := filepath.Join(configDir, "dms", "plugins")
+	gitClient := &realGitClient{}
+	m := &Manager{
+		fs:         fs,
+		pluginsDir: pluginsDirIn(filepath.Join(configDir, "dms")),
+		lockPath:   filepath.Join(configDir, "dms", "plugins.lock.json"),
+		systemDir:  systemPluginsDir,
+		gitClient:  gitClient,
+	}
+	for i := range Apps {
+		app := &Apps[i]
+		m.apps = append(m.apps, &Manager{
+			fs:         fs,
+			pluginsDir: pluginsDirIn(filepath.Join(configDir, app.ConfigDir)),
+			lockPath:   filepath.Join(configDir, app.ConfigDir, "plugins.lock.json"),
+			systemDir:  app.SystemDir,
+			gitClient:  gitClient,
+			app:        app,
+		})
+	}
+	return m, nil
+}
+
+func pluginsDirIn(appDir string) string {
+	path := filepath.Join(appDir, "plugins")
 	if resolved, err := filepath.EvalSymlinks(path); err == nil {
 		return resolved
 	}
-	if resolved, err := filepath.EvalSymlinks(filepath.Dir(path)); err == nil {
+	if resolved, err := filepath.EvalSymlinks(appDir); err == nil {
 		return filepath.Join(resolved, "plugins")
 	}
 	return path
 }
 
-func getPluginLockPath() string {
-	configDir, err := os.UserConfigDir()
-	if err != nil {
-		log.Error("failed to get user config dir", "err", err)
-		return ""
+func (m *Manager) scope(plugin Plugin) *Manager {
+	for _, scoped := range m.apps {
+		if slices.Contains(plugin.Capabilities, scoped.app.ID) {
+			return scoped
+		}
 	}
-	return filepath.Join(configDir, "dms", "plugins.lock.json")
+	return m
+}
+
+func (m *Manager) scopes() []*Manager {
+	return append([]*Manager{m}, m.apps...)
+}
+
+// Taken once per operation: a nested call would wait on itself.
+func (m *Manager) lockFolders() (unlock func(), err error) {
+	unlock, err = registries.LockPlugins()
+	if err != nil {
+		return nil, err
+	}
+	for _, scoped := range m.scopes() {
+		for _, dir := range []string{scoped.pluginsDir, filepath.Join(scoped.pluginsDir, ".repos")} {
+			if err := registries.RecoverClones(m.fs, dir); err != nil {
+				log.Warn("failed to recover interrupted plugin updates", "dir", dir, "err", err)
+			}
+		}
+	}
+	return unlock, nil
+}
+
+// entries lists what is in the plugin folders, read from disk so nothing is matched by path.
+func (m *Manager) entries() []installed {
+	var found []installed
+	for _, dir := range []string{m.pluginsDir, m.systemPluginsDir()} {
+		if dir == "" {
+			continue
+		}
+		items, err := afero.ReadDir(m.fs, dir)
+		if err != nil {
+			continue
+		}
+		for _, item := range items {
+			name := item.Name()
+			if name == ".repos" || strings.HasSuffix(name, ".meta") {
+				continue
+			}
+			path := filepath.Join(dir, name)
+			if info, err := m.fs.Stat(path); err != nil || !info.IsDir() {
+				continue
+			}
+			entry := installed{scope: m, path: path}
+			if manifest := m.getPluginManifest(path); manifest != nil {
+				entry.id, entry.name = manifest.ID, manifest.Name
+			}
+			found = append(found, entry)
+		}
+	}
+	return found
+}
+
+// withID keeps one entry per folder set, the user's copy before a system one, as the shell loads it.
+func withID(all []installed, id string) []installed {
+	var found []installed
+	for _, entry := range all {
+		if entry.id != id {
+			continue
+		}
+		i := slices.IndexFunc(found, func(f installed) bool { return f.scope == entry.scope })
+		switch {
+		case i < 0:
+			found = append(found, entry)
+		case entry.path == filepath.Join(entry.scope.pluginsDir, id):
+			found[i] = entry
+		}
+	}
+	return found
+}
+
+// resolve finds the one installed plugin idOrName means, so a write never lands on a namesake.
+// A manifest id beats a name, the registry only adds a name the manifest lacks, and a folder name
+// only counts for a shell folder with no manifest.
+func (m *Manager) resolve(idOrName string, listed []Plugin) (installed, error) {
+	if idOrName == "" {
+		return installed{}, fmt.Errorf("plugin not found: %s", idOrName)
+	}
+	var all []installed
+	for _, scoped := range m.scopes() {
+		for _, entry := range scoped.entries() {
+			if !slices.ContainsFunc(all, func(i installed) bool { return i.path == entry.path }) {
+				all = append(all, entry)
+			}
+		}
+	}
+	found := withID(all, idOrName)
+	// A copy of the same id that dms cannot write to does not make the one it can ambiguous.
+	if len(found) > 1 {
+		writable := slices.DeleteFunc(slices.Clone(found), func(i installed) bool {
+			return i.scope.isSystemPlugin(i.path) || i.scope.skipsUnmanaged(i.path)
+		})
+		if len(writable) == 1 {
+			found = writable
+		}
+	}
+	if len(found) == 0 {
+		for _, entry := range all {
+			if entry.name == idOrName {
+				found = append(found, entry)
+			}
+		}
+		for _, plugin := range listed {
+			if plugin.Name != idOrName {
+				continue
+			}
+			for _, entry := range withID(all, plugin.ID) {
+				if entry.scope == m.scope(plugin) && !slices.Contains(found, entry) {
+					found = append(found, entry)
+				}
+			}
+		}
+	}
+	if len(found) == 0 && utils.IsSafePathComponent(idOrName) {
+		folder := filepath.Join(m.pluginsDir, idOrName)
+		for _, entry := range all {
+			if entry.scope == m && entry.id == "" && entry.path == folder {
+				found = append(found, entry)
+			}
+		}
+	}
+	switch len(found) {
+	case 0:
+		return installed{}, fmt.Errorf("plugin not found: %s", idOrName)
+	case 1:
+		return found[0], nil
+	}
+	return installed{}, fmt.Errorf("%q matches more than one installed plugin", idOrName)
+}
+
+// listedFor is the registry entry of an installed plugin, never one listed for another app.
+func (m *Manager) listedFor(found installed, listed []Plugin) *Plugin {
+	for i := range listed {
+		if listed[i].ID == found.key() && m.scope(listed[i]) == found.scope {
+			return &listed[i]
+		}
+	}
+	return nil
+}
+
+func (m *Manager) systemPluginsDir() string {
+	if m.systemDir == "" && m.app == nil {
+		return systemPluginsDir
+	}
+	return m.systemDir
+}
+
+func (m *Manager) isSystemPlugin(path string) bool {
+	dir := m.systemPluginsDir()
+	return dir != "" && strings.HasPrefix(path, dir+string(filepath.Separator))
+}
+
+// isManaged reports whether the app's lock records the plugin, so one placed there by hand is left alone.
+func (m *Manager) isManaged(pluginPath string) bool {
+	id := filepath.Base(pluginPath)
+	if filepath.Dir(pluginPath) != m.pluginsDir || m.getPluginID(pluginPath) != id {
+		return false
+	}
+	lock, err := m.ensureLockfile()
+	if err != nil {
+		return false
+	}
+	_, ok := lock.Plugins[id]
+	return ok
+}
+
+func (m *Manager) skipsUnmanaged(pluginPath string) bool {
+	return m.app != nil && !m.isManaged(pluginPath)
 }
 
 func (m *Manager) IsInstalled(plugin Plugin) (bool, error) {
+	return m.scope(plugin).isInstalled(plugin)
+}
+
+func (m *Manager) InstalledChecker() func(Plugin) bool {
+	byScope := make(map[*Manager]map[string]bool)
+	return func(plugin Plugin) bool {
+		if !utils.IsSafePathComponent(plugin.ID) {
+			return false
+		}
+		scoped := m.scope(plugin)
+		if byScope[scoped] == nil {
+			byScope[scoped] = scoped.installedKeys()
+		}
+		return byScope[scoped][plugin.ID]
+	}
+}
+
+func (m *Manager) installedKeys() map[string]bool {
+	keys := make(map[string]bool)
+	for _, entry := range m.entries() {
+		keys[filepath.Base(entry.path)] = true
+		keys[entry.id] = true
+	}
+	return keys
+}
+
+func (m *Manager) isInstalled(plugin Plugin) (bool, error) {
 	path, err := m.findInstalledPath(plugin.ID)
 	if err != nil {
 		return false, err
@@ -77,23 +311,15 @@ func (m *Manager) findInstalledPath(pluginID string) (string, error) {
 		return path, nil
 	}
 
-	// Check system plugins directory
-	systemDir := "/etc/xdg/quickshell/dms-plugins"
-	return m.findInDir(systemDir, pluginID)
-}
-
-// isSafePluginPathComponent rejects ids that aren't a single path component,
-// so filepath.Join can't resolve (and later RemoveAll) outside the plugins dir
-func isSafePluginPathComponent(s string) bool {
-	if s == "" || s == "." || s == ".." {
-		return false
-	}
-	return !strings.ContainsAny(s, "/\\")
+	return m.findInDir(m.systemPluginsDir(), pluginID)
 }
 
 func (m *Manager) findInDir(dir, pluginID string) (string, error) {
-	if !isSafePluginPathComponent(pluginID) {
+	if !utils.IsSafePathComponent(pluginID) {
 		return "", fmt.Errorf("invalid plugin id: %q", pluginID)
+	}
+	if dir == "" {
+		return "", nil
 	}
 
 	// First, check if folder with exact ID name exists
@@ -136,19 +362,30 @@ func (m *Manager) findInDir(dir, pluginID string) (string, error) {
 }
 
 func (m *Manager) Install(plugin Plugin) error {
-	if !isSafePluginPathComponent(plugin.ID) {
+	unlock, err := m.lockFolders()
+	if err != nil {
+		return err
+	}
+	defer unlock()
+
+	return m.scope(plugin).install(plugin)
+}
+
+func (m *Manager) install(plugin Plugin) error {
+	// .repos and *.meta are what the plugin folder itself uses.
+	if !utils.IsSafePathComponent(plugin.ID) || plugin.ID == ".repos" || strings.HasSuffix(plugin.ID, ".meta") {
 		return fmt.Errorf("invalid plugin id: %q", plugin.ID)
 	}
 
 	pluginPath := filepath.Join(m.pluginsDir, plugin.ID)
 	repoPath := pluginPath
 
-	exists, err := afero.DirExists(m.fs, pluginPath)
+	exists, err := m.lexists(pluginPath)
 	if err != nil {
 		return fmt.Errorf("failed to check if plugin exists: %w", err)
 	}
 
-	if exists {
+	if exists && !m.isLinkToMissingRepo(pluginPath) {
 		return fmt.Errorf("plugin already installed: %s", plugin.Name)
 	}
 	if strings.TrimSpace(plugin.Repo) == "" {
@@ -164,6 +401,12 @@ func (m *Manager) Install(plugin Plugin) error {
 		return err
 	}
 
+	if exists {
+		if err := m.fs.Remove(pluginPath); err != nil {
+			return fmt.Errorf("failed to remove broken plugin link: %w", err)
+		}
+	}
+
 	if err := m.fs.MkdirAll(m.pluginsDir, 0o755); err != nil {
 		return fmt.Errorf("failed to create plugins directory: %w", err)
 	}
@@ -177,7 +420,7 @@ func (m *Manager) Install(plugin Plugin) error {
 		repoName := m.getRepoName(plugin.Repo)
 		repoPath = filepath.Join(reposDir, repoName)
 
-		repoExists, err := afero.DirExists(m.fs, repoPath)
+		repoExists, err := m.lexists(repoPath)
 		if err != nil {
 			return fmt.Errorf("failed to check if repo exists: %w", err)
 		}
@@ -187,18 +430,8 @@ func (m *Manager) Install(plugin Plugin) error {
 				m.fs.RemoveAll(repoPath) //nolint:errcheck
 				return fmt.Errorf("failed to clone repository: %w", err)
 			}
-		} else {
-			// Pull latest changes if repo already exists
-			if err := m.gitClient.Pull(repoPath); err != nil {
-				// If pull fails (e.g., corrupted shallow clone), delete and re-clone
-				if err := m.fs.RemoveAll(repoPath); err != nil {
-					return fmt.Errorf("failed to remove corrupted repository: %w", err)
-				}
-
-				if err := m.gitClient.PlainClone(repoPath, plugin.Repo); err != nil {
-					return fmt.Errorf("failed to re-clone repository: %w", err)
-				}
-			}
+		} else if err := m.refresh(repoPath, plugin.Repo, true); err != nil {
+			return err
 		}
 
 		sourcePath := filepath.Join(repoPath, plugin.Path)
@@ -213,11 +446,13 @@ func (m *Manager) Install(plugin Plugin) error {
 		if err := m.createSymlink(sourcePath, pluginPath); err != nil {
 			return fmt.Errorf("failed to create symlink: %w", err)
 		}
-		metaPath := pluginPath + ".meta"
-		metaContent := fmt.Sprintf("repo=%s\npath=%s\nrepodir=%s", plugin.Repo, plugin.Path, repoName)
-		if err := afero.WriteFile(m.fs, metaPath, []byte(metaContent), 0o644); err != nil {
-			m.fs.Remove(pluginPath) //nolint:errcheck
-			return fmt.Errorf("failed to write plugin repository metadata: %w", err)
+		// An app's lock already says where a plugin came from, so only the shell keeps the sidecar.
+		if m.app == nil {
+			metaContent := fmt.Sprintf("repo=%s\npath=%s\nrepodir=%s", plugin.Repo, plugin.Path, repoName)
+			if err := afero.WriteFile(m.fs, pluginPath+".meta", []byte(metaContent), 0o644); err != nil {
+				m.fs.Remove(pluginPath) //nolint:errcheck
+				return fmt.Errorf("failed to write plugin repository metadata: %w", err)
+			}
 		}
 
 	} else {
@@ -227,17 +462,64 @@ func (m *Manager) Install(plugin Plugin) error {
 		}
 	}
 
-	if err := m.recordInstalledPlugin(plugin, repoPath); err != nil {
-		if plugin.Path != "" {
-			m.fs.Remove(pluginPath)           //nolint:errcheck
-			m.fs.Remove(pluginPath + ".meta") //nolint:errcheck
-		} else {
+	remove := func() {
+		if plugin.Path == "" {
 			m.fs.RemoveAll(pluginPath) //nolint:errcheck
+			return
 		}
-		return fmt.Errorf("failed to update plugin lockfile: %w", err)
+		m.fs.Remove(pluginPath) //nolint:errcheck
+		if m.app == nil {
+			m.fs.Remove(pluginPath + ".meta") //nolint:errcheck
+		}
 	}
+	err = m.checkManifestID(plugin.ID, pluginPath)
+	if err == nil {
+		if err = m.recordInstalledPlugin(plugin, repoPath); err != nil {
+			err = fmt.Errorf("failed to update plugin lockfile: %w", err)
+		}
+	}
+	if err != nil {
+		remove()
+	}
+	return err
+}
 
+// An app plugin is only managed under its manifest id, so one that carries another id would
+// install and then never be touched again.
+func (m *Manager) checkManifestID(id, pluginPath string) error {
+	if m.app == nil {
+		return nil
+	}
+	if actual := m.getPluginID(pluginPath); actual != id {
+		return fmt.Errorf("plugin %q has manifest id %q", id, actual)
+	}
 	return nil
+}
+
+// lexists also sees a file or a dangling link, which a failed clone would otherwise clear away.
+func (m *Manager) lexists(path string) (bool, error) {
+	lstater, ok := m.fs.(afero.Lstater)
+	if !ok {
+		return afero.Exists(m.fs, path)
+	}
+	_, _, err := lstater.LstatIfPossible(path)
+	if os.IsNotExist(err) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+func (m *Manager) isLinkToMissingRepo(path string) bool {
+	reader, ok := m.fs.(afero.LinkReader)
+	if !ok {
+		return false
+	}
+	target, err := reader.ReadlinkIfPossible(path)
+	if err != nil || !strings.HasPrefix(target, filepath.Join(m.pluginsDir, ".repos")+string(filepath.Separator)) {
+		return false
+	}
+	exists, err := afero.Exists(m.fs, path)
+	return err == nil && !exists
 }
 
 func (m *Manager) getRepoName(repoURL string) string {
@@ -252,27 +534,75 @@ func (m *Manager) createSymlink(source, dest string) error {
 	return os.Symlink(source, dest)
 }
 
-func (m *Manager) Update(plugin Plugin) error {
+// refresh pulls repoPath, or clones it again when that fails and would lose nothing of the user's.
+func (m *Manager) refresh(repoPath, repo string, managed bool) error {
+	edited, untracked, err := m.gitClient.LocalChanges(repoPath)
+	if err != nil && !managed {
+		return fmt.Errorf("failed to check %s for local changes: %w", repoPath, err)
+	}
+	if edited {
+		return m.requireNothingNew(repoPath, repo)
+	}
+	pullErr := m.gitClient.Pull(repoPath)
+	if pullErr == nil {
+		return nil
+	}
+	if untracked {
+		return fmt.Errorf("%w: a new clone of %s would delete untracked files in %s: %w", ErrLocalChanges, repo, repoPath, pullErr)
+	}
+	if err := registries.ReplaceClone(m.fs, m.gitClient, repoPath, repo); err != nil {
+		return fmt.Errorf("failed to re-clone plugin repository: %w", err)
+	}
+	return nil
+}
+
+// Checked instead of pulling, because a pull drops staged edits without an error.
+func (m *Manager) requireNothingNew(repoPath, repo string) error {
+	hasUpdates, _, remoteHash, err := m.gitClient.HasUpdates(repoPath)
+	if err != nil {
+		return fmt.Errorf("failed to check %s for updates: %w", repo, err)
+	}
+	if hasUpdates || remoteHash == "" {
+		return fmt.Errorf("%w: %s, the clone of %s, was not updated", ErrLocalChanges, repoPath, repo)
+	}
+	return nil
+}
+
+func (m *Manager) checkout(repoPath, commit string) error {
+	edited, _, err := m.gitClient.LocalChanges(repoPath)
+	if err != nil {
+		return fmt.Errorf("failed to check %s for local changes: %w", repoPath, err)
+	}
+	if !edited {
+		return m.gitClient.CheckoutRevision(repoPath, commit)
+	}
+	if m.isAt(repoPath, commit) {
+		return nil
+	}
+	return fmt.Errorf("%w: %s", ErrLocalChanges, repoPath)
+}
+
+func (m *Manager) isAt(repoPath, commit string) bool {
+	current, err := m.gitClient.CurrentRevision(repoPath)
+	return err == nil && strings.EqualFold(current, commit)
+}
+
+func (m *Manager) updateAt(plugin Plugin, pluginPath string) error {
+	if m.isSystemPlugin(pluginPath) {
+		return fmt.Errorf("cannot update system plugin: %s", plugin.Name)
+	}
+	if m.skipsUnmanaged(pluginPath) {
+		return fmt.Errorf("%w: %s", ErrNotManaged, plugin.Name)
+	}
+
 	lock, err := m.ensureLockfile()
 	if err != nil {
 		return err
 	}
-	if locked, ok := lock.Plugins[plugin.ID]; ok {
+	locked, managed := lock.Plugins[plugin.ID]
+	if managed {
 		plugin.Repo = locked.Repo
 		plugin.Path = locked.Path
-	}
-
-	pluginPath, err := m.findInstalledPath(plugin.ID)
-	if err != nil {
-		return fmt.Errorf("failed to find plugin: %w", err)
-	}
-
-	if pluginPath == "" {
-		return fmt.Errorf("plugin not installed: %s", plugin.Name)
-	}
-
-	if strings.HasPrefix(pluginPath, "/etc/xdg/quickshell/dms-plugins") {
-		return fmt.Errorf("cannot update system plugin: %s", plugin.Name)
 	}
 	if plugin.Repo == "" {
 		plugin.Repo, err = m.gitClient.OriginURL(pluginPath)
@@ -281,26 +611,31 @@ func (m *Manager) Update(plugin Plugin) error {
 		}
 	}
 
-	repoPath := m.repositoryPath(plugin.ID, LockedPlugin{Repo: plugin.Repo, Path: plugin.Path})
-	if err := m.gitClient.Pull(repoPath); err != nil {
-		if err := m.fs.RemoveAll(repoPath); err != nil {
-			return fmt.Errorf("failed to remove corrupted plugin repository: %w", err)
-		}
-		if err := m.gitClient.PlainClone(repoPath, plugin.Repo); err != nil {
-			return fmt.Errorf("failed to re-clone plugin repository: %w", err)
-		}
+	repoPath := pluginPath
+	if plugin.Path != "" {
+		repoPath = m.repositoryPath(plugin.ID, LockedPlugin{Repo: plugin.Repo, Path: plugin.Path})
+	}
+	if err := m.refresh(repoPath, plugin.Repo, managed || plugin.Path != ""); err != nil {
+		return err
 	}
 
 	if err := m.recordInstalledPlugin(plugin, repoPath); err != nil {
-		if locked, ok := lock.Plugins[plugin.ID]; ok {
-			m.gitClient.CheckoutRevision(repoPath, locked.Commit) //nolint:errcheck
+		if managed {
+			m.checkout(repoPath, locked.Commit) //nolint:errcheck
 		}
 		return err
 	}
 	return nil
 }
 
-func (m *Manager) Uninstall(plugin Plugin) error {
+func (m *Manager) uninstallAt(plugin Plugin, pluginPath string) error {
+	if m.isSystemPlugin(pluginPath) {
+		return fmt.Errorf("cannot uninstall system plugin: %s", plugin.Name)
+	}
+	if m.skipsUnmanaged(pluginPath) {
+		return fmt.Errorf("%w: %s", ErrNotManaged, plugin.Name)
+	}
+
 	lock, err := m.ensureLockfile()
 	if err != nil {
 		return err
@@ -308,19 +643,6 @@ func (m *Manager) Uninstall(plugin Plugin) error {
 	if locked, ok := lock.Plugins[plugin.ID]; ok {
 		plugin.Repo = locked.Repo
 		plugin.Path = locked.Path
-	}
-
-	pluginPath, err := m.findInstalledPath(plugin.ID)
-	if err != nil {
-		return fmt.Errorf("failed to find plugin: %w", err)
-	}
-
-	if pluginPath == "" {
-		return fmt.Errorf("plugin not installed: %s", plugin.Name)
-	}
-
-	if strings.HasPrefix(pluginPath, "/etc/xdg/quickshell/dms-plugins") {
-		return fmt.Errorf("cannot uninstall system plugin: %s", plugin.Name)
 	}
 	updatedLock := lock.Clone()
 	delete(updatedLock.Plugins, plugin.ID)
@@ -349,7 +671,7 @@ func (m *Manager) Uninstall(plugin Plugin) error {
 			return rollbackLock(fmt.Errorf("failed to remove symlink: %w", err))
 		}
 
-		if metaExists, _ := afero.Exists(m.fs, metaPath); metaExists {
+		if metaExists, _ := afero.Exists(m.fs, metaPath); metaExists && m.app == nil {
 			if err := m.fs.Remove(metaPath); err != nil {
 				return rollbackLock(fmt.Errorf("failed to remove metadata: %w", err))
 			}
@@ -387,6 +709,22 @@ func (m *Manager) shouldCleanupRepo(repoURL, excludePlugin string) (bool, error)
 }
 
 func (m *Manager) ListInstalled() ([]string, error) {
+	installed, err := m.listInstalled()
+	if err != nil {
+		return nil, err
+	}
+	for _, scoped := range m.apps {
+		ids, err := scoped.listInstalled()
+		if err != nil {
+			log.Warn("failed to list app plugins", "app", scoped.app.Name, "err", err)
+		}
+		installed = append(installed, ids...)
+	}
+	slices.Sort(installed)
+	return slices.Compact(installed), nil
+}
+
+func (m *Manager) listInstalled() ([]string, error) {
 	installedMap := make(map[string]bool)
 
 	exists, err := afero.DirExists(m.fs, m.pluginsDir)
@@ -430,7 +768,7 @@ func (m *Manager) ListInstalled() ([]string, error) {
 		}
 	}
 
-	systemPluginsDir := "/etc/xdg/quickshell/dms-plugins"
+	systemPluginsDir := m.systemPluginsDir()
 	systemExists, err := afero.DirExists(m.fs, systemPluginsDir)
 	if err == nil && systemExists {
 		entries, err := afero.ReadDir(m.fs, systemPluginsDir)
@@ -491,17 +829,37 @@ func (m *Manager) GetPluginsDir() string {
 	return m.pluginsDir
 }
 
-func (m *Manager) UninstallByIDOrName(idOrName string) error {
-	pluginPath, err := m.findInstalledPathByIDOrName(idOrName)
+func (m *Manager) UninstallByIDOrName(idOrName string, listed []Plugin) error {
+	unlock, err := m.lockFolders()
+	if err != nil {
+		return err
+	}
+	defer unlock()
+
+	found, err := m.resolve(idOrName, listed)
+	if err != nil {
+		return err
+	}
+	return found.scope.uninstallFound(found.path, idOrName, m.listedFor(found, listed))
+}
+
+func (m *Manager) uninstallByID(id string) error {
+	pluginPath, err := m.findInstalledPath(id)
 	if err != nil {
 		return err
 	}
 	if pluginPath == "" {
-		return fmt.Errorf("plugin not found: %s", idOrName)
+		return fmt.Errorf("plugin not found: %s", id)
 	}
+	return m.uninstallFound(pluginPath, id, nil)
+}
 
-	if strings.HasPrefix(pluginPath, "/etc/xdg/quickshell/dms-plugins") {
+func (m *Manager) uninstallFound(pluginPath, idOrName string, listed *Plugin) error {
+	if m.isSystemPlugin(pluginPath) {
 		return fmt.Errorf("cannot uninstall system plugin: %s", idOrName)
+	}
+	if m.skipsUnmanaged(pluginPath) {
+		return fmt.Errorf("%w: %s", ErrNotManaged, idOrName)
 	}
 	manifest := m.getPluginManifest(pluginPath)
 	if manifest != nil {
@@ -510,8 +868,11 @@ func (m *Manager) UninstallByIDOrName(idOrName string) error {
 			return err
 		}
 		if locked, ok := lock.Plugins[manifest.ID]; ok {
-			return m.Uninstall(Plugin{ID: manifest.ID, Name: manifest.Name, Repo: locked.Repo, Path: locked.Path})
+			return m.uninstallAt(Plugin{ID: manifest.ID, Name: manifest.Name, Repo: locked.Repo, Path: locked.Path}, pluginPath)
 		}
+	}
+	if listed != nil {
+		return m.uninstallAt(*listed, pluginPath)
 	}
 
 	metaPath := pluginPath + ".meta"
@@ -533,17 +894,26 @@ func (m *Manager) UninstallByIDOrName(idOrName string) error {
 	return nil
 }
 
-func (m *Manager) UpdateByIDOrName(idOrName string) error {
-	pluginPath, err := m.findInstalledPathByIDOrName(idOrName)
+func (m *Manager) UpdateByIDOrName(idOrName string, listed []Plugin) error {
+	unlock, err := m.lockFolders()
 	if err != nil {
 		return err
 	}
-	if pluginPath == "" {
-		return fmt.Errorf("plugin not found: %s", idOrName)
-	}
+	defer unlock()
 
-	if strings.HasPrefix(pluginPath, "/etc/xdg/quickshell/dms-plugins") {
+	found, err := m.resolve(idOrName, listed)
+	if err != nil {
+		return err
+	}
+	return found.scope.updateFound(found.path, idOrName, m.listedFor(found, listed))
+}
+
+func (m *Manager) updateFound(pluginPath, idOrName string, listed *Plugin) error {
+	if m.isSystemPlugin(pluginPath) {
 		return fmt.Errorf("cannot update system plugin: %s", idOrName)
+	}
+	if m.skipsUnmanaged(pluginPath) {
+		return fmt.Errorf("%w: %s", ErrNotManaged, idOrName)
 	}
 	manifest := m.getPluginManifest(pluginPath)
 	if manifest != nil {
@@ -552,8 +922,11 @@ func (m *Manager) UpdateByIDOrName(idOrName string) error {
 			return err
 		}
 		if locked, ok := lock.Plugins[manifest.ID]; ok {
-			return m.Update(Plugin{ID: manifest.ID, Name: manifest.Name, Repo: locked.Repo, Path: locked.Path})
+			return m.updateAt(Plugin{ID: manifest.ID, Name: manifest.Name, Repo: locked.Repo, Path: locked.Path}, pluginPath)
 		}
+	}
+	if listed != nil {
+		return m.updateAt(*listed, pluginPath)
 	}
 
 	metaPath := pluginPath + ".meta"
@@ -565,86 +938,44 @@ func (m *Manager) UpdateByIDOrName(idOrName string) error {
 		return fmt.Errorf("cannot update monorepo plugin without registry info: %s", idOrName)
 	}
 
-	// Standalone plugin - just pull
+	repo, err := m.gitClient.OriginURL(pluginPath)
+	if err != nil {
+		return fmt.Errorf("failed to read plugin origin: %w", err)
+	}
+	edited, _, err := m.gitClient.LocalChanges(pluginPath)
+	if err != nil {
+		return fmt.Errorf("failed to check %s for local changes: %w", pluginPath, err)
+	}
+	if edited {
+		return m.requireNothingNew(pluginPath, repo)
+	}
 	if err := m.gitClient.Pull(pluginPath); err != nil {
 		return fmt.Errorf("failed to update plugin: %w", err)
 	}
 	if manifest == nil {
 		return nil
 	}
-	repo, err := m.gitClient.OriginURL(pluginPath)
-	if err != nil {
-		return fmt.Errorf("failed to read plugin origin: %w", err)
-	}
 	return m.recordInstalledPlugin(Plugin{ID: manifest.ID, Name: manifest.Name, Repo: repo}, pluginPath)
 }
 
-func (m *Manager) findInstalledPathByIDOrName(idOrName string) (string, error) {
-	path, err := m.findInDirByIDOrName(m.pluginsDir, idOrName)
+func (m *Manager) HasUpdates(idOrName string, listed []Plugin) (hasUpdates bool, diffURL string, err error) {
+	found, err := m.resolve(idOrName, listed)
 	if err != nil {
-		return "", err
+		return false, "", err
 	}
-	if path != "" {
-		return path, nil
+	plugin := Plugin{ID: found.key()}
+	if entry := m.listedFor(found, listed); entry != nil {
+		plugin = *entry
 	}
-
-	systemDir := "/etc/xdg/quickshell/dms-plugins"
-	return m.findInDirByIDOrName(systemDir, idOrName)
+	return found.scope.hasUpdates(found.path, found.key(), plugin)
 }
 
-func (m *Manager) findInDirByIDOrName(dir, idOrName string) (string, error) {
-	if !isSafePluginPathComponent(idOrName) {
-		return "", fmt.Errorf("invalid plugin id/name: %q", idOrName)
+func (m *Manager) hasUpdates(pluginPath, pluginID string, plugin Plugin) (hasUpdates bool, diffURL string, err error) {
+	if m.isSystemPlugin(pluginPath) || m.skipsUnmanaged(pluginPath) {
+		return false, "", nil
 	}
 
-	// Check exact folder name match first
-	exactPath := filepath.Join(dir, idOrName)
-	if exists, _ := afero.DirExists(m.fs, exactPath); exists {
-		return exactPath, nil
-	}
-
-	exists, err := afero.DirExists(m.fs, dir)
-	if err != nil || !exists {
-		return "", nil
-	}
-
-	entries, err := afero.ReadDir(m.fs, dir)
-	if err != nil {
-		return "", nil
-	}
-
-	for _, entry := range entries {
-		name := entry.Name()
-		if name == ".repos" || strings.HasSuffix(name, ".meta") {
-			continue
-		}
-
-		fullPath := filepath.Join(dir, name)
-		isPlugin := entry.IsDir() || entry.Mode()&os.ModeSymlink != 0
-		if !isPlugin {
-			if info, err := m.fs.Stat(fullPath); err == nil && info.IsDir() {
-				isPlugin = true
-			}
-		}
-
-		if !isPlugin {
-			continue
-		}
-
-		manifest := m.getPluginManifest(fullPath)
-		if manifest == nil {
-			continue
-		}
-
-		if manifest.ID == idOrName || manifest.Name == idOrName {
-			return fullPath, nil
-		}
-	}
-
-	return "", nil
-}
-
-func (m *Manager) HasUpdates(pluginID string, plugin Plugin) (hasUpdates bool, diffURL string, err error) {
+	// Loaded after the checks above so looking at a system plugin never creates a lockfile.
 	lock, err := m.ensureLockfile()
 	if err != nil {
 		return false, "", err
@@ -652,19 +983,6 @@ func (m *Manager) HasUpdates(pluginID string, plugin Plugin) (hasUpdates bool, d
 	if locked, ok := lock.Plugins[pluginID]; ok {
 		plugin.Repo = locked.Repo
 		plugin.Path = locked.Path
-	}
-
-	pluginPath, err := m.findInstalledPath(pluginID)
-	if err != nil {
-		return false, "", fmt.Errorf("failed to find plugin: %w", err)
-	}
-
-	if pluginPath == "" {
-		return false, "", fmt.Errorf("plugin not installed: %s", pluginID)
-	}
-
-	if strings.HasPrefix(pluginPath, "/etc/xdg/quickshell/dms-plugins") {
-		return false, "", nil
 	}
 
 	repoPath := pluginPath

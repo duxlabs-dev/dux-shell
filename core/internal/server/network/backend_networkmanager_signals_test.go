@@ -230,7 +230,6 @@ func TestNetworkManagerBackend_RestartDropsDevicesOfDeadInstance(t *testing.T) {
 	assert.NoError(t, err)
 	backend.settings = emptySettingsMock(t)
 	backend.ethernetDevices["enp5s0"] = &ethernetDeviceInfo{device: oldDev, name: "enp5s0"}
-	backend.ethernetDevice = oldDev
 	backend.newDevice = func(p dbus.ObjectPath) (gonetworkmanager.Device, error) {
 		assert.Equal(t, newPath, p)
 		return newDev, nil
@@ -243,5 +242,25 @@ func TestNetworkManagerBackend_RestartDropsDevicesOfDeadInstance(t *testing.T) {
 	tracked := backend.trackedDevicePaths()
 	assert.NotContains(t, tracked, oldPath)
 	assert.Contains(t, tracked, newPath)
-	assert.Equal(t, newPath, backend.ethernetDevice.(gonetworkmanager.Device).GetPath())
+}
+
+func TestNetworkManagerBackend_AnotherVPNFailingLeavesTheConnectingOne(t *testing.T) {
+	mockNM := mock_gonetworkmanager.NewMockNetworkManager(t)
+	mockNM.EXPECT().GetPropertyActiveConnections().Return(nil, nil)
+	backend, err := NewNetworkManagerBackend(mockNM)
+	assert.NoError(t, err)
+	// ActivateConnection has not returned yet.
+	backend.state.IsConnectingVPN = true
+	backend.state.ConnectingVPNUUID = "y"
+
+	// NM's order for a failing plugin VPN, reason LOGIN_FAILED.
+	for _, sig := range []*dbus.Signal{
+		{Path: "/active/x", Name: dbusNMActiveConnInterface + ".StateChanged", Body: []any{uint32(4), uint32(10)}},
+		{Path: "/active/x", Name: dbusNMVPNConnInterface + ".VpnStateChanged", Body: []any{uint32(6), uint32(10)}},
+	} {
+		backend.handleDBusSignal(sig)
+	}
+
+	assert.Empty(t, backend.state.VPNErrorUuid)
+	assert.True(t, backend.state.IsConnectingVPN)
 }

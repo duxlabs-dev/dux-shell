@@ -66,7 +66,7 @@ Item {
         if (loader.item)
             return loader.item;
 
-        const pairs = [[PopoutService.appDrawerLoader, PopoutService.appDrawerPopout], [PopoutService.batteryPopoutLoader, PopoutService.batteryPopout], [PopoutService.clipboardHistoryPopoutLoader, PopoutService.clipboardHistoryPopout], [PopoutService.controlCenterLoader, PopoutService.controlCenterPopout], [PopoutService.dankDashPopoutLoader, PopoutService.dankDashPopout], [PopoutService.layoutPopoutLoader, PopoutService.layoutPopout], [PopoutService.notificationCenterLoader, PopoutService.notificationCenterPopout], [PopoutService.processListPopoutLoader, PopoutService.processListPopout], [PopoutService.systemUpdateLoader, PopoutService.systemUpdatePopout], [PopoutService.vpnPopoutLoader, PopoutService.vpnPopout], [PopoutService.colorPickerPopoutLoader, PopoutService.colorPickerPopout], [PopoutService.durationPopoutLoader, PopoutService.durationPopout], [PopoutService.powerMenuPopoutLoader, PopoutService.powerMenuPopout]];
+        const pairs = [[PopoutService.appDrawerLoader, PopoutService.appDrawerPopout], [PopoutService.batteryPopoutLoader, PopoutService.batteryPopout], [PopoutService.clipboardHistoryPopoutLoader, PopoutService.clipboardHistoryPopout], [PopoutService.controlCenterLoader, PopoutService.controlCenterPopout], [PopoutService.dankDashPopoutLoader, PopoutService.dankDashPopout], [PopoutService.layoutPopoutLoader, PopoutService.layoutPopout], [PopoutService.notificationCenterLoader, PopoutService.notificationCenterPopout], [PopoutService.processListPopoutLoader, PopoutService.processListPopout], [PopoutService.systemUpdateLoader, PopoutService.systemUpdatePopout], [PopoutService.vpnPopoutLoader, PopoutService.vpnPopout], [PopoutService.colorPickerPopoutLoader, PopoutService.colorPickerPopout], [PopoutService.durationPopoutLoader, PopoutService.durationPopout], [PopoutService.inputMethodPopoutLoader, PopoutService.inputMethodPopout], [PopoutService.powerMenuPopoutLoader, PopoutService.powerMenuPopout]];
         for (let i = 0; i < pairs.length; i++) {
             if (loader === pairs[i][0] && pairs[i][1])
                 return pairs[i][1];
@@ -159,6 +159,7 @@ Item {
             spacerComponent,
             separatorComponent,
             keyboardLayoutNameComponent,
+            inputMethodNameComponent,
             vpnComponent,
             notepadButtonComponent,
             colorPickerComponent,
@@ -716,7 +717,6 @@ Item {
             popoutTarget: PopoutService.controlCenterLoader?.item ?? null
             parentScreen: surfaceContext.screen
             screenName: surfaceContext.screen?.name || ""
-            screenModel: surfaceContext.screen?.model || ""
             widgetData: parent.widgetData
 
             Component.onCompleted: {
@@ -858,6 +858,30 @@ Item {
         id: keyboardLayoutNameComponent
 
         KeyboardLayoutName {}
+    }
+
+    Component {
+        id: inputMethodNameComponent
+
+        InputMethodName {
+            id: inputMethodWidget
+            widgetThickness: surfaceContext.widgetThickness
+            barThickness: surfaceContext.thickness
+            axis: surfaceContext.axis
+            section: root.getWidgetSection(parent) || "right"
+            popoutTarget: PopoutService.inputMethodPopoutLoader?.item ?? null
+            parentScreen: surfaceContext.screen
+            onClicked: {
+                root.openWidgetPopout({
+                    loader: PopoutService.inputMethodPopoutLoader,
+                    widgetItem: inputMethodWidget,
+                    section: root.getWidgetSection(parent) || "right",
+                    triggerSource: "inputMethod",
+                    mode: "click",
+                    setTriggerScreen: true
+                });
+            }
+        }
     }
 
     Component {

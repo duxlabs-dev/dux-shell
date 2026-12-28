@@ -8,6 +8,7 @@ import qs.Modals.DLauncherV2
 import qs.Widgets as Widgets
 import "../../../Common/htmlElide.js" as HtmlElide
 import "../ControllerUtils.js" as ControllerUtils
+import "../LiveSections.js" as Live
 
 DListItem {
     id: root
@@ -201,6 +202,7 @@ DListItem {
 
         DIcon {
             name: root.item?.data?.checked ? "check_box" : "check_box_outline_blank"
+            filled: root.item?.data?.checked === true
             size: Theme.iconSizeSmall
             color: root.item?.data?.checked ? Theme.primary : root.contentColor
             visible: root.item?.type === "dmenu" && root.controller?.dmenuMultiSelect === true
@@ -232,7 +234,7 @@ DListItem {
 
         Loader {
             id: allModeToggle
-            active: root.item?.type === "plugin_browse"
+            active: root.item?.type === "plugin_browse" && !Live.isLive(root.item.section)
             visible: active
             width: active ? Theme.buttonHeightXS : 0
             height: Theme.buttonHeightXS
@@ -272,7 +274,8 @@ DListItem {
         }
 
         Rectangle {
-            visible: !!root.item?.type && root.item.type !== "app" && root.item.type !== "folder" && root.item.type !== "plugin_browse" && root.item.type !== "dmenu" && (!root.controller?.activePluginName || (root.item.badgeLabel ?? "").length > 0)
+            visible: !!root.item?.type && root.item.type !== "app" && root.item.type !== "folder" && root.item.type !== "plugin_browse" && root.item.type !== "dmenu" && !Live.isLive(root.item.section)
+                && (!root.controller?.activePluginName || (root.item.badgeLabel ?? "").length > 0)
             width: typeBadge.implicitWidth + Theme.spacingS * 2
             height: Theme.iconSizeMedium
             radius: Theme.fullRadius(width, height)

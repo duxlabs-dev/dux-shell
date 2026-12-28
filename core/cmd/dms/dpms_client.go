@@ -1,7 +1,9 @@
 package main
 
 import (
+	"errors"
 	"fmt"
+	"os"
 	"sync"
 	"time"
 
@@ -33,9 +35,19 @@ type outputState struct {
 	powerCtrl *wlr_output_power.ZwlrOutputPowerV1
 	name      string
 	mode      uint32
+	modeKnown bool
 	failed    bool
 	waitCh    chan struct{}
 	wantMode  *uint32
+}
+
+func (s *outputState) settled() bool {
+	select {
+	case <-s.waitCh:
+		return true
+	default:
+		return false
+	}
 }
 
 func (c *dpmsClient) post(fn func()) {
@@ -167,6 +179,7 @@ func (c *dpmsClient) handleSync() {
 					return
 				}
 				state.mode = e.Mode
+				state.modeKnown = true
 				if state.wantMode != nil && e.Mode == *state.wantMode && state.waitCh != nil {
 					close(state.waitCh)
 					state.wantMode = nil
@@ -227,6 +240,18 @@ func (c *dpmsClient) SetDPMS(outputName string, on bool) error {
 		c.mu.Lock()
 		var waitStates []*outputState
 
+		// A compositor reports a mode only when it changes, so a request for the current one may never be answered.
+		request := func(state *outputState) {
+			if state.modeKnown && state.mode == mode {
+				return
+			}
+			state.wantMode = &mode
+			state.waitCh = make(chan struct{})
+			state.failed = false
+			waitStates = append(waitStates, state)
+			state.powerCtrl.SetMode(mode)
+		}
+
 		if outputName == "" || outputName == "all" {
 			if len(c.outputs) == 0 {
 				c.mu.Unlock()
@@ -238,11 +263,7 @@ func (c *dpmsClient) SetDPMS(outputName string, on bool) error {
 				if state.powerCtrl == nil {
 					continue
 				}
-				state.wantMode = &mode
-				state.waitCh = make(chan struct{})
-				state.failed = false
-				waitStates = append(waitStates, state)
-				state.powerCtrl.SetMode(mode)
+				request(state)
 			}
 		} else {
 			state, ok := c.outputs[outputName]
@@ -256,45 +277,30 @@ func (c *dpmsClient) SetDPMS(outputName string, on bool) error {
 				setErr = fmt.Errorf("output %s has nil powerCtrl", outputName)
 				return
 			}
-			state.wantMode = &mode
-			state.waitCh = make(chan struct{})
-			state.failed = false
-			waitStates = append(waitStates, state)
-			state.powerCtrl.SetMode(mode)
+			request(state)
 		}
 		c.mu.Unlock()
 
-		deadline := time.Now().Add(10 * time.Second)
+		if err := c.ctx.SetReadDeadline(time.Now().Add(10 * time.Second)); err != nil {
+			setErr = fmt.Errorf("set read deadline: %w", err)
+			return
+		}
 
 		for _, state := range waitStates {
-			c.mu.Lock()
-			ch := state.waitCh
-			c.mu.Unlock()
-
-			done := false
-			for !done {
-				if err := c.ctx.Dispatch(); err != nil {
+			for !state.settled() {
+				err := c.ctx.Dispatch()
+				if errors.Is(err, os.ErrDeadlineExceeded) {
+					setErr = fmt.Errorf("timeout waiting for mode change on %s", state.name)
+					return
+				}
+				if err != nil {
 					setErr = fmt.Errorf("dispatch error: %w", err)
 					return
 				}
-
-				select {
-				case <-ch:
-					c.mu.Lock()
-					if state.failed {
-						setErr = fmt.Errorf("compositor reported failed for %s", state.name)
-						c.mu.Unlock()
-						return
-					}
-					c.mu.Unlock()
-					done = true
-				default:
-					if time.Now().After(deadline) {
-						setErr = fmt.Errorf("timeout waiting for mode change on %s", state.name)
-						return
-					}
-					time.Sleep(10 * time.Millisecond)
-				}
+			}
+			if state.failed {
+				setErr = fmt.Errorf("compositor reported failed for %s", state.name)
+				return
 			}
 		}
 

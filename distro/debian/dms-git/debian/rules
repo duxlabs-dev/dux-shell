@@ -61,6 +61,7 @@ override_dh_auto_install:
 	install -Dm644 assets/dev.duxlabs.shell.desktop debian/dms-git/usr/share/applications/dev.duxlabs.shell.desktop
 	install -Dm644 assets/dev.duxlabs.shell.notepad.desktop debian/dms-git/usr/share/applications/dev.duxlabs.shell.notepad.desktop
 	install -Dm644 assets/dev.duxlabs.shell.svg debian/dms-git/usr/share/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
+	install -Dm644 assets/polkit/dev.duxlabs.shell.rules debian/dms-git/usr/share/polkit-1/rules.d/dev.duxlabs.shell.rules
 
 override_dh_auto_clean:
 	# Clean up build artifacts

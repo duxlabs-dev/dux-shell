@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestParseWpaScanResults(t *testing.T) {
@@ -39,7 +40,7 @@ func TestWpaWiFiNetworksFromScanResults(t *testing.T) {
 		{BSSID: "02:00:01:02:03:08", Frequency: 2462, Level: -50, Flags: "[WPA2-PSK-CCMP][ESS]", SSID: ""},
 	}
 
-	networks := wpaWiFiNetworksFromScanResults(results)
+	networks := wpaWiFiNetworksFromScanResults(results, "")
 
 	byNet := make(map[string]WiFiNetwork, len(networks))
 	for _, network := range networks {
@@ -62,6 +63,28 @@ func TestWpaWiFiNetworksFromScanResults(t *testing.T) {
 	cafe := byNet["Cafe"]
 	assert.False(t, cafe.Secured)
 	assert.Equal(t, "infrastructure", cafe.Mode)
+}
+
+func TestWpaWiFiNetworksFromScanResultsPrefersAssociatedBSS(t *testing.T) {
+	strong24 := wpaScanResult{BSSID: "02:00:01:02:03:04", Frequency: 2412, Level: -45, Flags: "[WPA2-PSK-CCMP][ESS]", SSID: "Home"}
+	weak5 := wpaScanResult{BSSID: "02:00:01:02:03:05", Frequency: 5180, Level: -80, Flags: "[WPA2-PSK-CCMP][ESS]", SSID: "Home"}
+
+	for _, tc := range []struct {
+		name    string
+		results []wpaScanResult
+	}{
+		{name: "associated after stronger", results: []wpaScanResult{strong24, weak5}},
+		{name: "associated before stronger", results: []wpaScanResult{weak5, strong24}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			networks := wpaWiFiNetworksFromScanResults(tc.results, weak5.BSSID)
+
+			require.Len(t, networks, 1)
+			assert.Equal(t, weak5.BSSID, networks[0].BSSID)
+			assert.Equal(t, uint32(5180), networks[0].Frequency)
+			assert.Equal(t, uint32(36), networks[0].Channel)
+		})
+	}
 }
 
 func TestSignalPercentFromDbm(t *testing.T) {

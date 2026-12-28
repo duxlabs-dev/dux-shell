@@ -15,8 +15,8 @@ QtObject {
     readonly property bool isInstance: instanceId !== "" && instanceData !== null
     readonly property bool syncPositionAcrossScreens: instanceData?.config?.syncPositionAcrossScreens ?? false
     readonly property string screenKey: SettingsData.getScreenDisplayName(screen)
-    readonly property string positionKey: syncPositionAcrossScreens ? "_synced" : screenKey
     readonly property var storedPositions: SessionData.desktopWidgetInstancePositions[instanceId] ?? null
+    readonly property string positionKey: syncPositionAcrossScreens ? "_synced" : (SettingsData.getStoredScreenKey(storedPositions, screen) || screenKey)
     readonly property var anchorKeys: ({
             x: "anchorX",
             y: "anchorY"
@@ -48,7 +48,8 @@ QtObject {
         return anchoredPosition(storedGeometry(anchorKeys[key]), syncPositionAcrossScreens ? offset * extent : offset, extent, size);
     }
 
-    readonly property bool hasSavedPosition: storedGeometry("x") !== undefined
+    property bool ignoreSavedPosition: false
+    readonly property bool hasSavedPosition: !ignoreSavedPosition && storedGeometry("x") !== undefined
     readonly property bool hasSavedSize: storedGeometry("width") !== undefined
 
     property real defaultWidth: 280
@@ -56,8 +57,8 @@ QtObject {
     property real defaultX: screenWidth / 2 - savedWidth / 2
     property real defaultY: screenHeight / 2 - savedHeight / 2
 
-    readonly property real savedX: storedCoordinate("x", screenWidth, widgetWidth, defaultX)
-    readonly property real savedY: storedCoordinate("y", screenHeight, widgetHeight, defaultY)
+    readonly property real savedX: ignoreSavedPosition ? defaultX : storedCoordinate("x", screenWidth, widgetWidth, defaultX)
+    readonly property real savedY: ignoreSavedPosition ? defaultY : storedCoordinate("y", screenHeight, widgetHeight, defaultY)
     readonly property real savedWidth: storedGeometry("width") ?? defaultWidth
     readonly property real savedHeight: forceSquare ? savedWidth : (storedGeometry("height") ?? defaultHeight)
 
@@ -80,11 +81,11 @@ QtObject {
     property var _gridSettingsTrigger: lockScreen ? SessionData.lockScreenWidgetGridSettings : SessionData.desktopWidgetGridSettings
     readonly property int gridSize: {
         void _gridSettingsTrigger;
-        return SessionData.getWidgetGridSetting(lockScreen, screenKey, "size", 40);
+        return SessionData.getWidgetGridSetting(lockScreen, screen, "size", 40);
     }
     readonly property bool gridEnabled: {
         void _gridSettingsTrigger;
-        return SessionData.getWidgetGridSetting(lockScreen, screenKey, "enabled", false);
+        return SessionData.getWidgetGridSetting(lockScreen, screen, "enabled", false);
     }
 
     function snapToGrid(value) {
@@ -116,7 +117,7 @@ QtObject {
     function saveGeometry(updates) {
         if (!isInstance)
             return;
-        SessionData.updateDesktopWidgetInstancePosition(instanceId, positionKey, updates);
+        SessionData.updateDesktopWidgetInstancePosition(instanceId, syncPositionAcrossScreens ? "_synced" : screen, updates);
     }
 
     // Nearest of start edge, center and end edge wins, so a widget dropped near the right grows leftward.

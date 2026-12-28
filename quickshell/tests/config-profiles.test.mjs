@@ -40,6 +40,20 @@ test("an old profile is migrated once and the input is left alone", () => {
     assert.equal(profiles.migrate(migrated, SV, SSV), null);
 });
 
+test("an old compositor profile carries the niri overview close choice to the shared key", () => {
+    for (const value of [true, false]) {
+        const old = {
+            groups: ["compositor"],
+            configVersion: 51,
+            sessionConfigVersion: SSV,
+            settings: { closeNiriOverviewOnWindowFocus: value },
+            session: {}
+        };
+        const migrated = profiles.migrate(old, SV, SSV);
+        assert.equal(migrated.settings.closeOverviewOnWindowFocus, value);
+    }
+});
+
 test("a profile saved with the time_weather group keeps its clock and weather values", () => {
     const saved = { groups: ["cursor", "time_weather"], settings: { clockFormat: "24h", useFahrenheit: true } };
     const groups = profiles.renamed(saved.groups);

@@ -4,9 +4,10 @@ import (
 	"cmp"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"unicode"
+
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 )
 
 // MainConfigs are the names Mango loads from its config dir, in lookup order.
@@ -47,13 +48,13 @@ func resolveSource(dir, source string) (string, bool) {
 type Vars map[string]string
 
 var (
-	varRef  = regexp.MustCompile(`\$\{[^}]+\}|\$[A-Za-z_]\w*`)
-	varName = regexp.MustCompile(`^[A-Za-z_]\w*$`)
+	varRef  = lazyregexp.New(`\$\{[^}]+\}|\$[A-Za-z_]\w*`)
+	varName = lazyregexp.New(`^[A-Za-z_]\w*$`)
 )
 
 // expand resolves $name and ${name}; unknown names stay as written, as in Mango.
 func (v Vars) expand(value string) string {
-	return varRef.ReplaceAllStringFunc(value, func(ref string) string {
+	return varRef().ReplaceAllStringFunc(value, func(ref string) string {
 		name := strings.TrimSuffix(strings.TrimPrefix(strings.TrimPrefix(ref, "$"), "{"), "}")
 		if val, ok := v[name]; ok {
 			return val
@@ -64,7 +65,7 @@ func (v Vars) expand(value string) string {
 
 func (v Vars) define(value string) {
 	name, val, ok := strings.Cut(value, ",")
-	if name = strings.TrimSpace(name); ok && varName.MatchString(name) {
+	if name = strings.TrimSpace(name); ok && varName().MatchString(name) {
 		v[name] = strings.TrimSpace(val)
 	}
 }

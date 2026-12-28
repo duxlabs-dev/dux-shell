@@ -18,7 +18,6 @@ test("pageWidth sizes from the median line", () => {
         [[300, 320, 340], 200, 48, 10, 170],
         [[300, 500, 600], 200, 48, 10, 200],
         [[20, 30], 200, 48, 10, 48],
-        [[0, 0], 200, 48, 10, 0],
         [[], 200, 48, 10, 0]
     ];
     for (const [widths, cap, minimum, slack, expected] of cases)

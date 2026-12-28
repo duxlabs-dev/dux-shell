@@ -37,9 +37,9 @@ Singleton {
     property int gammaHighTemp: gammaState?.config?.HighTemp ?? 0
     property bool gammaAdjustAvailable: gammaControlAvailable && DMSService.apiVersion >= 34
 
-    function _setNightModeEnabled(enabled, quiet, onComplete) {
+    function _setNightModeEnabled(enabled, fromUser, onComplete) {
         if (!gammaControlAvailable) {
-            if (!quiet && enabled)
+            if (fromUser && enabled)
                 ToastService.showWarning(I18n.tr("Night mode failed: DMS gamma control not available"));
             if (onComplete)
                 onComplete(false);
@@ -47,11 +47,12 @@ Singleton {
         }
 
         DMSService.sendRequest("wayland.gamma.setEnabled", {
-            "enabled": enabled
+            "enabled": enabled,
+            "fade": fromUser
         }, response => {
             if (response.error) {
                 log.error(`Failed to ${enabled ? "enable" : "disable"} gamma control:`, response.error);
-                if (!quiet) {
+                if (fromUser) {
                     const title = enabled ? I18n.tr("Failed to enable night mode") : I18n.tr("Failed to disable night mode");
                     ToastService.showError(title, response.error, "", "night-mode");
                 }
@@ -69,7 +70,7 @@ Singleton {
         nightModeEnabled = true;
         SessionData.setNightModeEnabled(true);
 
-        _setNightModeEnabled(true, false, success => {
+        _setNightModeEnabled(true, true, success => {
             if (!success) {
                 nightModeEnabled = false;
                 SessionData.setNightModeEnabled(false);
@@ -89,7 +90,7 @@ Singleton {
         nightModeEnabled = false;
         nightModePaused = false;
         SessionData.setNightModeEnabled(false);
-        _setNightModeEnabled(false, false);
+        _setNightModeEnabled(false, true);
     }
 
     function toggleNightMode() {
@@ -102,7 +103,7 @@ Singleton {
 
     function pauseNightMode() {
         nightModePaused = true;
-        _setNightModeEnabled(false, true, success => {
+        _setNightModeEnabled(false, false, success => {
             if (!success)
                 nightModePaused = false;
         });
@@ -110,7 +111,7 @@ Singleton {
 
     function resumeNightMode() {
         nightModePaused = false;
-        _setNightModeEnabled(true, true, success => {
+        _setNightModeEnabled(true, false, success => {
             if (!success)
                 nightModePaused = true;
         });
@@ -385,7 +386,7 @@ Singleton {
                     evaluateNightMode();
                     return;
                 }
-                _setNightModeEnabled(!nightModePaused, true, success => {
+                _setNightModeEnabled(!nightModePaused, false, success => {
                     if (!success)
                         return;
                     evaluateNightMode();

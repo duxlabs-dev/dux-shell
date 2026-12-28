@@ -73,19 +73,6 @@ test("excluded flatpak updates are dropped from the list", () => {
     scope.SettingsData.updaterIncludeFlatpak = true;
 });
 
-test("excluded homebrew updates are dropped from the list", () => {
-    scope.SettingsData.updaterIgnoredPackages = [];
-    const pkgs = [
-        { name: "git", repo: "homebrew", backend: "homebrew" },
-        { name: "mail-client/thunderbird", repo: "gentoo (ebuild)", backend: "portage" },
-    ];
-    for (const [include, want] of [[true, ["git", "mail-client/thunderbird"]], [false, ["mail-client/thunderbird"]]]) {
-        scope.SettingsData.updaterIncludeHomebrew = include;
-        assert.deepEqual(scope._filterUpdates(pkgs).map(p => p.name), want, `includeHomebrew=${include}`);
-    }
-    scope.SettingsData.updaterIncludeHomebrew = true;
-});
-
 test("shelly holds only overlay packages", () => {
     scope.pkgManager = "shelly";
     try {

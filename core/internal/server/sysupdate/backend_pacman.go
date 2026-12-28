@@ -8,10 +8,12 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strings"
+	"syscall"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
 
 func init() {
@@ -21,7 +23,7 @@ func init() {
 	RegisterSystemBackend(func() Backend { return &pacmanBackend{} })
 }
 
-var archUpdateLine = regexp.MustCompile(`^(\S+)\s+(\S+)\s+->\s+(\S+)`)
+var archUpdateLine = lazyregexp.New(`^(\S+)\s+(\S+)\s+->\s+(\S+)`)
 
 type pacmanBackend struct{}
 
@@ -54,8 +56,8 @@ func pacmanUpgradeArgv(opts UpgradeOptions) []string {
 	return privilegedArgv(opts, withAutoYes(opts, []string{"pacman", "-Syu", "--needed"}, "--noconfirm")...)
 }
 
-// Arch repository packages must upgrade together; AUR packages may be held.
-func dropPacmanRepoIgnores(ignored []string, pending []Package) []string {
+// Arch and moss repository packages must upgrade together; AUR packages may be held.
+func dropRepoIgnores(ignored []string, pending []Package) []string {
 	if len(ignored) == 0 {
 		return ignored
 	}
@@ -75,12 +77,12 @@ func dropPacmanRepoIgnores(ignored []string, pending []Package) []string {
 	return out
 }
 
-func isPacmanFamily(b Backend) bool {
+func repoUpgradesTogether(b Backend) bool {
 	if b == nil {
 		return false
 	}
 	switch b.ID() {
-	case "pacman", "paru", "yay", "shelly":
+	case "pacman", "paru", "yay", "shelly", "moss":
 		return true
 	default:
 		return false
@@ -230,7 +232,7 @@ func copyFile(src, dst string) error {
 	if err != nil {
 		return err
 	}
-	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o644)
+	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC|syscall.O_NOFOLLOW, 0o644)
 	if err != nil {
 		return err
 	}
@@ -252,13 +254,18 @@ func copyFile(src, dst string) error {
 	return os.Chtimes(dst, fi.ModTime(), fi.ModTime())
 }
 
-func pacmanPrivateDB() (string, error) {
-	tmp := os.Getenv("TMPDIR")
-	if tmp == "" {
-		tmp = "/tmp"
+// The runtime dir is cleared at logout, so leftovers of a killed check (pacman's db.lck, moss roots) don't outlive the session.
+func privateStateBase() string {
+	base := os.Getenv("XDG_RUNTIME_DIR")
+	if base == "" {
+		base = utils.XDGCacheHome()
 	}
-	dir := filepath.Join(tmp, fmt.Sprintf("dms-checkup-db-%d", os.Getuid()))
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	return filepath.Join(base, utils.AppDirName)
+}
+
+func pacmanPrivateDB() (string, error) {
+	dir := filepath.Join(privateStateBase(), "checkup-db")
+	if err := utils.EnsurePrivateDir(dir); err != nil {
 		return "", err
 	}
 	return dir, nil
@@ -293,7 +300,7 @@ func parseArchUpdates(text, backendID string, repo RepoKind) []Package {
 		if strings.HasSuffix(line, "[ignored]") {
 			continue
 		}
-		m := archUpdateLine.FindStringSubmatch(line)
+		m := archUpdateLine().FindStringSubmatch(line)
 		if m == nil {
 			continue
 		}

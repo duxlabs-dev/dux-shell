@@ -239,7 +239,7 @@ Singleton {
     }
 
     function applyBackendState(state) {
-        if (!state) {
+        if (!state || state.pending) {
             return;
         }
         if (state.config && state.config.mode && state.config.mode !== SessionData.themeModeAutoMode) {

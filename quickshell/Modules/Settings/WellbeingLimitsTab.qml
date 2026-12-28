@@ -7,7 +7,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Modals.Common
 import qs.Modules.Settings.Widgets
-import qs.Modules.ControlCenter.Widgets
+import qs.Widgets
 import qs.Modules.DDash.Wellbeing
 
 Item {
@@ -78,10 +78,9 @@ Item {
                     onClicked: appBrowser.show()
                 }
 
-                SettingsRow {
+                SettingsEmptyRow {
                     visible: root.limitedApps.length === 0
-                    title: I18n.tr("No app limits", "empty state, per-app screen time limits list")
-                    titleColor: Theme.surfaceVariantText
+                    text: I18n.tr("No app limits", "empty state, per-app screen time limits list")
                 }
 
                 Repeater {
@@ -96,7 +95,7 @@ Item {
                         resetKeys: []
                         title: WellbeingService.appName(modelData)
 
-                        leading: CcAppIcon {
+                        leading: AppIcon {
                             appId: limitRow.modelData
                             iconSize: Theme.iconSizeLarge
                         }

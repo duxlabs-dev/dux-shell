@@ -13,15 +13,27 @@ Singleton {
     property var registeredWidgets: ({})
     property var registeredWidgetsList: []
     property bool editing: false
+    property bool restoring: false
+    property int pendingRestores: 0
+    property var readyEditorScreens: ({})
     property string libraryScreen: ""
     property string optionsScreen: ""
     property string optionsInstanceId: ""
 
     signal registryChanged
 
+    function finishEditing() {
+        restoring = true;
+        editing = false;
+        Qt.callLater(() => {
+            restoring = false;
+        });
+    }
+
     onEditingChanged: {
         if (editing)
             return;
+        readyEditorScreens = ({});
         libraryScreen = "";
         optionsScreen = "";
         optionsInstanceId = "";
@@ -193,12 +205,7 @@ Singleton {
     function showsOnScreen(prefs, screen) {
         if (!Array.isArray(prefs) || prefs.length === 0 || prefs.includes("all"))
             return true;
-        const screenKey = SettingsData.getScreenDisplayName(screen);
-        return prefs.some(p => {
-            if (typeof p === "string")
-                return p === screenKey || p === screen?.name;
-            return p?.name === screen?.name || p === screenKey;
-        });
+        return !!screen && SettingsData.isScreenInPreferences(screen, prefs);
     }
 
     function getDefaultSize(widgetType) {

@@ -13,13 +13,7 @@ PanelWindow {
     property Item maskItem: null
     property rect requestedBounds: Qt.rect(0, 0, 0, 0)
     property rect _envelope: Qt.rect(0, 0, 0, 0)
-    readonly property rect renderBounds: {
-        if (active && boundsSupported)
-            return _envelope;
-        if (compactWhenIdle && idleSupported)
-            return Qt.rect(0, 0, 1, 1);
-        return Qt.rect(0, 0, 0, 0);
-    }
+    readonly property rect renderBounds: active && boundsSupported ? _envelope : Qt.rect(0, 0, 0, 0)
     readonly property bool bounded: renderBounds.width > 0 && renderBounds.height > 0
     property string band: ""
     property real bandSize: 0
@@ -33,18 +27,15 @@ PanelWindow {
     readonly property real bandX: bounded ? renderBounds.x : bandOriginX
     readonly property real bandY: bounded ? renderBounds.y : band === "bottom" ? screenHeight - bandExtent : band === "row" ? Math.round((screenHeight - bandExtent) / 2) : 0
     property string _registeredName: ""
-    property bool keepMapped: true
-    property bool compactWhenIdle: false
     // Without render control an inputOnly window still renders, on its own thread and buffers.
-    // Hyprland focuses an OnDemand layer only as it maps, and shows its old geometry for a frame.
+    // Hyprland shows a resized layer's old geometry for a frame.
     readonly property bool boundsSupported: Quickshell.renderControl === true && !CompositorService.isHyprland
-    readonly property bool idleSupported: keepMapped && boundsSupported
 
     property bool _mapped: true
     // Lags active by a turn when bounded on demand, so the surface maps at its bounds and not the band.
     property bool _shown: false
 
-    visible: _mapped && (idleSupported || _shown)
+    visible: _mapped && _shown
     color: "transparent"
     exclusiveZone: -1
 
@@ -61,14 +52,10 @@ PanelWindow {
     implicitWidth: bounded ? renderBounds.width : _column ? bandExtent : 0
     implicitHeight: bounded ? renderBounds.height : _row ? bandExtent : 0
 
+    inputOnly: boundsSupported && !renders
+
     mask: Region {
         item: root.active ? root.maskItem : null
-    }
-
-    function _syncIdle() {
-        if (!idleSupported)
-            return;
-        inputOnly = !active || !renders;
     }
 
     function _boundsFrom(base) {
@@ -107,18 +94,15 @@ PanelWindow {
     }
 
     onActiveChanged: {
-        _syncIdle();
         fitBounds();
-        if (active && boundsSupported && !idleSupported) {
+        if (active && boundsSupported) {
             Qt.callLater(_syncShown);
             return;
         }
         _shown = active;
     }
     onRequestedBoundsChanged: growBounds()
-    onRendersChanged: _syncIdle()
     Component.onCompleted: {
-        _syncIdle();
         fitBounds();
         _shown = active;
         _register();

@@ -22,7 +22,6 @@ function rawValue(key, row) {
         return (rx === null && tx === null) ? null : (rx ?? 0) + (tx ?? 0);
     }
     case "gpuVideo": return _num(row.gpuVideo);
-    case "connections": return _num(row.connections);
     case "netRx": return _num(row.netRx);
     case "netTx": return _num(row.netTx);
     case "status": return row.status ? row.status : null;

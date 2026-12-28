@@ -8,12 +8,13 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/duxlabs-dev/dux-go/shellapp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipolicy"
 	"github.com/duxlabs-dev/dux-shell/core/internal/gpu"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
-	"github.com/duxlabs-dev/dux-shell/core/internal/qtbaseembed"
+	"github.com/duxlabs-dev/dux-shell/core/internal/qtruntimeembed"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server"
 	"github.com/duxlabs-dev/dux-shell/core/internal/shellembed"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
@@ -27,11 +28,11 @@ var shellApp = shellapp.New(shellapp.Config{
 	QSAppID:                "dev.duxlabs.shell",
 	Version:                Version,
 	Embedded:               embeddedShell{},
-	QtBase:                 qtbaseembed.Extract,
+	QtRuntime:              qtruntimeembed.Extract,
 	Boot:                   bootBackend,
 	PreLaunch:              preLaunch,
 	ExtraEnv:               dmsExtraEnv,
-	OnUIExit:               logStartupFailure,
+	OnUIExit:               onUIExit,
 	SessionRestartExitCode: dmsSessionRestartExitCode,
 	TryManagedRestart:      trySystemdRestart,
 })
@@ -81,6 +82,11 @@ func bootBackend(ctx context.Context) (shellapp.Backend, error) {
 	}()
 
 	return backend, nil
+}
+
+func onUIExit(exitCode int, uptime time.Duration, stderrTail string) {
+	server.FlushWellbeing()
+	logStartupFailure(exitCode, uptime, stderrTail)
 }
 
 func preLaunch() {

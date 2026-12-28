@@ -16,6 +16,8 @@ DSettings.SettingsPage {
     // Cards that build after a search jump lands push its target off screen, so the jump waits for the whole page
     readonly property bool searchPending: SettingsSearchService.targetSection !== ""
     property bool firstScreenBuilt: false
+    // The host keeps the page out of sight while its data loads, up to SettingsMetrics.pageDataWait
+    property bool loading: false
     property var _later: []
     property var _incubating: []
 

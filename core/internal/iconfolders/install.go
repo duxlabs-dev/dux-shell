@@ -37,7 +37,7 @@ func reserved(name string) bool {
 	case "", "hicolor", "default", "locolor":
 		return true
 	}
-	return strings.HasPrefix(name, ".") || overlayName.MatchString(name)
+	return strings.HasPrefix(name, ".") || overlayName().MatchString(name)
 }
 
 // stager writes untrusted entries below root: never over another entry and never through a link.

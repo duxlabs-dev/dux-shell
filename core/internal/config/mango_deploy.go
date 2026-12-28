@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/deps"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/mangoconf"
 )
 
@@ -41,10 +42,10 @@ func nonEmptyFile(path string) (string, bool) {
 }
 
 var (
-	mangoBindLine    = regexp.MustCompile(`^\s*((bind|mousebind|axisbind|gesturebind|switchbind)[a-z]*|key_mode)\s*=`)
-	mangoMonitorLine = regexp.MustCompile(`^\s*monitor_rule\s*=`)
-	mangoWindowLine  = regexp.MustCompile(`^\s*window_rule(_once)?\s*=`)
-	mangoExecOnceDMS = regexp.MustCompile(`(?m)^# Starts the shell when DMS.*\n#.*\nexec_once( = "dms run"|=dms run)\n`)
+	mangoBindLine    = lazyregexp.New(`^\s*((bind|mousebind|axisbind|gesturebind|switchbind)[a-z]*|key_mode)\s*=`)
+	mangoMonitorLine = lazyregexp.New(`^\s*monitor_rule\s*=`)
+	mangoWindowLine  = lazyregexp.New(`^\s*window_rule(_once)?\s*=`)
+	mangoExecOnceDMS = lazyregexp.New(`(?m)^# Starts the shell when DMS.*\n#.*\nexec_once( = "dms run"|=dms run)\n`)
 )
 
 var (
@@ -63,7 +64,7 @@ func MangoExistingBinds() (string, bool) {
 		return "", false
 	}
 	data, err := os.ReadFile(mainPath)
-	if err != nil || extractMangoLines(string(data), mangoBindLine) == "" {
+	if err != nil || extractMangoLines(string(data), mangoBindLine()) == "" {
 		return "", false
 	}
 	return mainPath, true
@@ -126,7 +127,7 @@ func (cd *ConfigDeployer) deployMangoConfig(terminalCommand string, useSystemd b
 	newConfig := strings.ReplaceAll(template, "{{TERMINAL_COMMAND}}", terminalCommand)
 	autostart := cd.systemdAutostart(deps.WindowManagerMango, useSystemd)
 	if autostart {
-		newConfig = mangoExecOnceDMS.ReplaceAllString(newConfig, "")
+		newConfig = mangoExecOnceDMS().ReplaceAllString(newConfig, "")
 	}
 
 	if err := cd.deployMangoDmsConfigs(dmsDir, terminalCommand, existing, timestamp); err != nil {
@@ -174,7 +175,7 @@ func (cd *ConfigDeployer) deployMangoDmsConfigs(dmsDir, terminalCommand, oldMain
 		}
 	} else {
 		binds := stockBinds
-		if old := extractMangoLines(oldMain, mangoBindLine); old != "" && !cd.replaceBinds {
+		if old := extractMangoLines(oldMain, mangoBindLine()); old != "" && !cd.replaceBinds {
 			binds = mangoconf.BindsMovedHeader + "\n" + old
 			cd.log("Moved existing binds from config.conf to binds.conf")
 		}
@@ -190,10 +191,10 @@ func (cd *ConfigDeployer) deployMangoDmsConfigs(dmsDir, terminalCommand, oldMain
 		{"colors.conf", MangoColorsConfig},
 		{"layout.conf", MangoLayoutConfig},
 		{"animations.conf", MangoAnimationsConfig},
-		{"outputs.conf", extractMangoLines(oldMain, mangoMonitorLine)},
+		{"outputs.conf", extractMangoLines(oldMain, mangoMonitorLine())},
 		{"cursor.conf", ""},
 		{"input.conf", ""},
-		{"windowrules.conf", extractMangoLines(oldMain, mangoWindowLine)},
+		{"windowrules.conf", extractMangoLines(oldMain, mangoWindowLine())},
 	}
 	for _, cfg := range configs {
 		path := filepath.Join(dmsDir, cfg.name)

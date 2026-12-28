@@ -9,7 +9,12 @@ import (
 )
 
 func pluginInfoFromPlugin(plugin coreplugins.Plugin) PluginInfo {
+	var app *AppInfo
+	if a := coreplugins.AppFor(plugin); a != nil {
+		app = &AppInfo{ID: a.ID, Name: a.Name}
+	}
 	return PluginInfo{
+		App:          app,
 		ID:           plugin.ID,
 		Name:         plugin.Name,
 		Category:     plugin.Category,

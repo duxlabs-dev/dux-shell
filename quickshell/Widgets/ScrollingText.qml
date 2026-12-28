@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
@@ -94,37 +93,21 @@ Item {
 
     clip: true
     implicitHeight: label.implicitHeight
-    layer.enabled: fadeEdges && needsScrolling
-    // Mask kept out of the source: a layer nested in it re-dirties the source layer when it grabs.
-    layer.effect: MultiEffect {
-        maskEnabled: true
-        maskSource: edgeMask
+    layer.enabled: fadeEdges && needsScrolling && GraphicsInfo.api !== GraphicsInfo.Software
+    layer.smooth: true
+    layer.effect: ShaderEffect {
+        property Item source
+        readonly property real fadeLength: Math.max(1, Math.min(Theme.spacingL, width / 2))
+        readonly property real toEnd: root.maxScrollOffset - root.scrollOffset
+        readonly property real hiddenAtStart: root.loop ? Math.min(root.scrollOffset, toEnd) : root.scrollOffset
+        readonly property real startFade: Math.max(0, Math.min(1, hiddenAtStart / fadeLength))
+        readonly property real endFade: root.loop ? 1 : Math.max(0, Math.min(1, toEnd / fadeLength))
+        readonly property real leftFade: root.rightToLeft ? endFade : startFade
+        readonly property real rightFade: root.rightToLeft ? startFade : endFade
+        readonly property real radius: 0
+        readonly property size extent: Qt.size(width, height)
 
-        Rectangle {
-            id: edgeMask
-            anchors.fill: parent
-            visible: false
-            layer.enabled: true
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop {
-                    position: 0
-                    color: "transparent"
-                }
-                GradientStop {
-                    position: Math.min(0.5, Theme.spacingL / Math.max(1, root.width))
-                    color: "white"
-                }
-                GradientStop {
-                    position: 1 - Math.min(0.5, Theme.spacingL / Math.max(1, root.width))
-                    color: "white"
-                }
-                GradientStop {
-                    position: 1
-                    color: "transparent"
-                }
-            }
-        }
+        fragmentShader: Qt.resolvedUrl("../DCommon/Shaders/qsb/side_fade.frag.qsb")
     }
 
     StyledText {

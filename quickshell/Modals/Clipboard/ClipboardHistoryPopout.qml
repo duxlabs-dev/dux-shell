@@ -50,7 +50,13 @@ DPopout {
     contentHandlesKeys: true
 
     function focusInitial() {
-        contentLoader.item?.searchField?.forceActiveFocus();
+        const history = contentLoader.item;
+        const searchField = history?.searchField;
+        if (searchField?.enabled) {
+            searchField.forceActiveFocus();
+            return;
+        }
+        history?.forceActiveFocus();
     }
 
     onBackgroundClicked: hide()
@@ -99,13 +105,10 @@ DPopout {
             }
             root.customKeyboardFocus = null;
             Qt.callLater(function () {
-                if (!root.shouldBeVisible || !root.contentLoader.item) {
+                if (!root.shouldBeVisible) {
                     return;
                 }
-                root.contentLoader.item.forceActiveFocus();
-                if (root.contentLoader.item.searchField) {
-                    root.contentLoader.item.searchField.forceActiveFocus();
-                }
+                root.focusInitial();
             });
         }
         Connections {

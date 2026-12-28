@@ -7,6 +7,7 @@ import (
 	wlclient "github.com/duxlabs-dev/dux-go/wayland/client"
 	"github.com/duxlabs-dev/dux-shell/core/internal/proto/wlr_output_management"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/wlcontext"
 )
 
 type OutputMode struct {
@@ -42,11 +43,8 @@ type State struct {
 	Serial  uint32   `json:"serial"`
 }
 
-type cmd struct {
-	fn func()
-}
-
 type Manager struct {
+	wlCtx    wlcontext.WaylandContext
 	display  wlclient.WaylandDisplay
 	ctx      *wlclient.Context
 	registry *wlclient.Registry
@@ -57,10 +55,7 @@ type Manager struct {
 
 	serial uint32
 
-	wlMutex  sync.Mutex
-	cmdq     chan cmd
 	stopChan chan struct{}
-	wg       sync.WaitGroup
 
 	subscribers pubsub.Broker[State]
 	dirty       chan struct{}

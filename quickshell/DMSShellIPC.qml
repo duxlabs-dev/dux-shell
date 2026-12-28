@@ -327,24 +327,14 @@ Item {
             return JSON.stringify(PopoutManager.getActiveSurfaces());
         }
 
-        // options: JSON {cursor, finish} from `dms screenshot draw`.
+        // options: JSON {cursor, image, finish} from `dms screenshot`.
         function draw(options: string): string {
-            if (root.markupOverlayLoaderRef.active)
-                return "DRAW_BUSY";
-            let opts;
-            try {
-                opts = JSON.parse(options);
-            } catch (e) {
-                return "DRAW_FAILED";
-            }
-            if (!Array.isArray(opts?.finish))
-                return "DRAW_FAILED";
-            root.markupOverlayLoaderRef.active = true;
-            const overlay = root.markupOverlayLoaderRef.item;
-            if (!overlay)
-                return "DRAW_FAILED";
-            overlay.start(opts);
-            return "DRAW_OPENED";
+            return root.openMarkupOverlay(options);
+        }
+
+        // Its own name, so a shell from before image support refuses the call.
+        function drawImage(options: string): string {
+            return root.openMarkupOverlay(options);
         }
 
         target: "screenshot"
@@ -374,6 +364,28 @@ Item {
         }
 
         target: "annotate"
+    }
+
+    function openMarkupOverlay(options) {
+        if (root.markupOverlayLoaderRef.active)
+            return "DRAW_BUSY";
+        let opts;
+        try {
+            opts = JSON.parse(options);
+        } catch (e) {
+            return "DRAW_FAILED";
+        }
+        if (!Array.isArray(opts?.finish))
+            return "DRAW_FAILED";
+        root.markupOverlayLoaderRef.active = true;
+        const overlay = root.markupOverlayLoaderRef.item;
+        if (!overlay)
+            return "DRAW_FAILED";
+        if (!overlay.start(opts)) {
+            root.markupOverlayLoaderRef.active = false;
+            return "DRAW_FAILED";
+        }
+        return "DRAW_OPENED";
     }
 
     function routeDashToIsland(tabId, toggle) {

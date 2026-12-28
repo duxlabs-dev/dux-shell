@@ -2,6 +2,7 @@
 .import "../../DCommon/Common/settings/SharedSessionSpec.js" as Shared
 .import "../../DCommon/Common/settings/SpecUtil.js" as Util
 .import "../WallpaperTransitions.js" as Transitions
+.import "../WallpaperPosition.js" as WallpaperPosition
 
 function coerceWallpaperFolders(value) {
     if (!Array.isArray(value))
@@ -13,7 +14,7 @@ function coerceWallpaperFolders(value) {
         }));
 }
 
-function coerceWallpaperFolderSelection(value) {
+function coerceStringList(value) {
     return Array.isArray(value) ? value.filter(p => typeof p === "string") : [];
 }
 
@@ -105,7 +106,7 @@ var LOCAL_SPEC = {
     },
     wallpaperFolderSelection: {
         def: [],
-        coerce: coerceWallpaperFolderSelection
+        coerce: coerceStringList
     },
     wallpaperHideMismatched: {
         def: false
@@ -199,6 +200,10 @@ var LOCAL_SPEC = {
     recentColors: {
         def: []
     },
+    recentWallpapers: {
+        def: [],
+        coerce: coerceStringList
+    },
     showThirdPartyPlugins: {
         def: false
     },
@@ -287,6 +292,9 @@ var LOCAL_SPEC = {
     activeConfigProfile: {
         def: ""
     },
+    configProfileOrder: {
+        def: []
+    },
     activeDisplayProfile: {
         def: {}
     },
@@ -335,8 +343,15 @@ var LOCAL_SPEC = {
     niriOverviewLastMode: {
         def: "apps"
     },
+    umbrielOverviewLastMode: {
+        def: "apps"
+    },
     showConfigReloadToast: {
         def: true
+    },
+    wallpaperPositions: {
+        def: {},
+        coerce: WallpaperPosition.coerceMap
     }
 };
 

@@ -143,28 +143,38 @@ func TestMangoDeployBindsChoiceAlwaysBacksUp(t *testing.T) {
 
 func TestMangoDeploySystemdAutostart(t *testing.T) {
 	cases := []struct {
-		name      string
-		target    bool
-		addWants  error
-		wantExec  bool
-		wantCalls int
+		name          string
+		systemd       bool
+		booted        bool
+		target        bool
+		addWants      error
+		wantExec      bool
+		wantCalls     int
+		wantAutostart int
 	}{
-		{"session target", true, nil, false, 1},
-		{"no session target", false, nil, true, 0},
-		{"add-wants fails", true, errors.New("no user bus"), true, 1},
+		{"session target", true, true, true, nil, false, 1, 1},
+		{"no session target", true, true, false, nil, true, 0, 0},
+		{"add-wants fails", true, true, true, errors.New("no user bus"), true, 1, 0},
+		{"no systemd still hooks the session target", false, true, true, nil, true, 0, 1},
+		{"no systemd as pid 1 leaves the session target alone", false, false, true, nil, true, 0, 0},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			home := t.TempDir()
 			t.Setenv("HOME", home)
+			prevBooted := systemdBooted
+			systemdBooted = func() bool { return tc.booted }
+			t.Cleanup(func() { systemdBooted = prevBooted })
 			calls := stubMango(t, tc.target, tc.addWants)
-			_, err := NewConfigDeployer(nil).DeployCompositor(deps.WindowManagerMango, "kitty", true)
+			autostartCalls := stubAutostartWants(t)
+			_, err := NewConfigDeployer(nil).DeployCompositor(deps.WindowManagerMango, "kitty", tc.systemd)
 			require.NoError(t, err)
 			main := readMango(t, home, "config.conf")
 			assert.Equal(t, tc.wantExec, strings.Contains(main, "exec_once=dms run"))
 			assert.NotContains(t, main, "exec-once")
 			assert.Equal(t, tc.wantExec, strings.Contains(main, "Starts the shell"))
 			assert.Equal(t, tc.wantCalls, *calls)
+			assert.Equal(t, tc.wantAutostart, *autostartCalls)
 		})
 	}
 }

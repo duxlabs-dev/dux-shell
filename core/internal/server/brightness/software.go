@@ -2,17 +2,17 @@ package brightness
 
 import (
 	"maps"
-	"regexp"
 	"slices"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wayland"
 )
 
 const softwareIDPrefix = "software:"
 
-var internalOutputPattern = regexp.MustCompile(`^(eDP|LVDS|DSI)-`)
+var internalOutputPattern = lazyregexp.New(`^(eDP|LVDS|DSI)-`)
 
 // uncoveredOutputs returns the outputs no backlight or DDC device controls. A
 // sysfs backlight cannot be tied to a connector, so it is taken to cover every
@@ -23,7 +23,7 @@ func uncoveredOutputs(outputs []string, hasBacklight bool, ddcConnectors []strin
 		switch {
 		case strings.HasPrefix(name, "HEADLESS-"):
 			continue
-		case hasBacklight && internalOutputPattern.MatchString(name):
+		case hasBacklight && internalOutputPattern().MatchString(name):
 			continue
 		case slices.Contains(ddcConnectors, name):
 			continue

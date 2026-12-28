@@ -5,7 +5,7 @@ on:
   push:
     paths:
       - "dux-qml-common"
-      - "dux-qt-base"
+      - "dux-qt-runtime"
     branches:
       - master
       - "stable-*"
@@ -44,7 +44,7 @@ jobs:
             nix flake lock --override-input "$input" "github:duxlabs-dev/$submodule/$submodule_rev"
           }
           sync_input dank-qml-common dux-qml-common
-          sync_input dux-qt-base dux-qt-base
+          sync_input dux-qt-runtime dux-qt-runtime
 
       - name: Commit and push flake.lock update
         env:

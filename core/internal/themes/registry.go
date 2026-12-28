@@ -9,6 +9,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/gitssh"
 	"github.com/duxlabs-dev/dux-shell/core/internal/registries"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/go-git/go-git/v6"
 	"github.com/spf13/afero"
 )
@@ -146,21 +147,39 @@ type Theme struct {
 	WCAG        *ThemeWCAG     `json:"wcag,omitempty"`
 	PreviewPath string         `json:"-"`
 	SourceDir   string         `json:"sourceDir,omitempty"`
+
+	source []byte
 }
 
-type GitClient interface {
-	PlainClone(path string, url string) error
-	Pull(path string) error
-	OriginURL(path string) (string, error)
+// Installs keep the registry's own JSON, so keys this struct does not know survive.
+func (t Theme) installJSON() ([]byte, error) {
+	if t.source == nil {
+		return json.MarshalIndent(t, "", "  ")
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(t.source, &doc); err != nil {
+		return nil, err
+	}
+	doc["id"] = t.ID
+	doc["sourceDir"] = t.SourceDir
+	delete(doc, "wcag")
+	if t.WCAG != nil {
+		doc["wcag"] = t.WCAG
+	}
+	return json.MarshalIndent(doc, "", "  ")
 }
 
 type realGitClient struct{}
 
 func (g *realGitClient) PlainClone(path string, url string) error {
-	_, err := git.PlainClone(path, &git.CloneOptions{
+	// go-git refuses to clone through an absolute symlink.
+	_, err := git.PlainClone(utils.ResolveParent(path), &git.CloneOptions{
 		URL:           url,
 		Progress:      os.Stdout,
 		ClientOptions: gitssh.ClientOptions(),
+		Depth:         1,
+		SingleBranch:  true,
+		Tags:          git.NoTags,
 	})
 	return err
 }
@@ -176,8 +195,11 @@ func (g *realGitClient) Pull(path string) error {
 		return err
 	}
 
-	err = worktree.Pull(&git.PullOptions{ClientOptions: gitssh.ClientOptions()})
-	if err != nil && err.Error() != "already up-to-date" {
+	err = worktree.Pull(&git.PullOptions{
+		ClientOptions: gitssh.ClientOptions(),
+		Depth:         1,
+	})
+	if err != nil && !errors.Is(err, git.NoErrAlreadyUpToDate) {
 		return err
 	}
 
@@ -205,7 +227,7 @@ type Registry struct {
 	cacheDir   string
 	registries []registries.Source
 	themes     []Theme
-	git        GitClient
+	git        registries.GitClient
 }
 
 func NewRegistry() (*Registry, error) {
@@ -219,7 +241,7 @@ func NewRegistryWithFs(fs afero.Fs) (*Registry, error) {
 	}
 	return &Registry{
 		fs:         fs,
-		cacheDir:   getCacheDir(),
+		cacheDir:   registries.CacheDir(),
 		registries: sources,
 		git:        &realGitClient{},
 	}, nil
@@ -227,39 +249,6 @@ func NewRegistryWithFs(fs afero.Fs) (*Registry, error) {
 
 func (r *Registry) cacheDirFor(src registries.Source) string {
 	return filepath.Join(r.cacheDir, src.Name)
-}
-
-func getCacheDir() string {
-	return filepath.Join(os.TempDir(), "dankdots-plugin-registry")
-}
-
-// A cached clone is reused only when its origin still matches the configured
-// URL; renamed or re-pointed registries re-clone instead of pulling from the
-// stale remote.
-func (r *Registry) updateOne(src registries.Source) error {
-	dir := r.cacheDirFor(src)
-	exists, err := afero.DirExists(r.fs, dir)
-	if err != nil {
-		return fmt.Errorf("failed to check cache directory: %w", err)
-	}
-
-	if exists {
-		origin, originErr := r.git.OriginURL(dir)
-		if originErr == nil && origin == src.URL && r.git.Pull(dir) == nil {
-			return nil
-		}
-		if err := r.fs.RemoveAll(dir); err != nil {
-			return fmt.Errorf("failed to remove stale registry cache: %w", err)
-		}
-	}
-
-	if err := r.fs.MkdirAll(filepath.Dir(dir), 0o755); err != nil {
-		return fmt.Errorf("failed to create cache directory: %w", err)
-	}
-	if err := r.git.PlainClone(dir, src.URL); err != nil {
-		return fmt.Errorf("failed to clone: %w", err)
-	}
-	return nil
 }
 
 // A registry without a themes/ directory is a valid plugins-only registry.
@@ -296,6 +285,7 @@ func (r *Registry) loadThemesFrom(dir string) ([]Theme, error) {
 			theme.ID = entry.Name()
 		}
 		theme.SourceDir = entry.Name()
+		theme.source = data
 		theme.WCAG = loadThemeWCAG(r.fs, themeDir)
 
 		previewPath := filepath.Join(themeDir, "preview.svg")
@@ -308,37 +298,25 @@ func (r *Registry) loadThemesFrom(dir string) ([]Theme, error) {
 	return themes, nil
 }
 
-// Pre-multi-registry caches were a single clone at the base dir; the per-name
-// layout nests under it, so a leftover clone is deleted wholesale first.
-func (r *Registry) resetLegacyCache() {
-	if exists, _ := afero.DirExists(r.fs, filepath.Join(r.cacheDir, ".git")); exists {
-		_ = r.fs.RemoveAll(r.cacheDir)
-	}
-}
-
 // Update refreshes every configured registry, aggregating themes in
 // declaration order (first occurrence of an ID wins). A failing registry is
 // reported in the joined error but does not block the others.
 func (r *Registry) Update() error {
-	unlock, err := registries.LockCache()
-	if err != nil {
-		return err
-	}
-	defer unlock()
+	return r.update(false)
+}
 
-	r.resetLegacyCache()
+func (r *Registry) Refresh() error {
+	return r.update(true)
+}
+
+func (r *Registry) update(force bool) error {
 	r.themes = []Theme{}
 	seen := make(map[string]struct{})
-	var errs []error
-	for _, src := range r.registries {
-		if err := r.updateOne(src); err != nil {
-			errs = append(errs, fmt.Errorf("registry %s: %w", src.Name, err))
-			continue
-		}
-		themes, err := r.loadThemesFrom(r.cacheDirFor(src))
+	cache := registries.Cache{Fs: r.fs, Dir: r.cacheDir, Git: r.git}
+	return cache.Update(r.registries, force, func(dir string) error {
+		themes, err := r.loadThemesFrom(dir)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("registry %s: %w", src.Name, err))
-			continue
+			return err
 		}
 		for _, t := range themes {
 			if _, dup := seen[t.ID]; dup {
@@ -347,8 +325,8 @@ func (r *Registry) Update() error {
 			seen[t.ID] = struct{}{}
 			r.themes = append(r.themes, t)
 		}
-	}
-	return errors.Join(errs...)
+		return nil
+	})
 }
 
 func loadThemeWCAG(fs afero.Fs, themeDir string) *ThemeWCAG {
@@ -406,6 +384,25 @@ func (r *Registry) Get(idOrName string) (*Theme, error) {
 		}
 	}
 
+	return nil, fmt.Errorf("theme not found: %s", idOrName)
+}
+
+func (r *Registry) GetOrRefresh(idOrName string) (*Theme, error) {
+	themes, err := r.List()
+	if err != nil {
+		return nil, fmt.Errorf("failed to list themes: %w", err)
+	}
+	if theme := FindByIDOrName(idOrName, themes); theme != nil {
+		return theme, nil
+	}
+
+	refreshErr := r.Refresh()
+	if theme := FindByIDOrName(idOrName, r.themes); theme != nil {
+		return theme, nil
+	}
+	if refreshErr != nil {
+		return nil, fmt.Errorf("theme not found: %s: %w", idOrName, refreshErr)
+	}
 	return nil, fmt.Errorf("theme not found: %s", idOrName)
 }
 

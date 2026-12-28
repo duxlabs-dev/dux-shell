@@ -14,6 +14,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/geolocation"
 	"github.com/duxlabs-dev/dux-shell/core/internal/icc"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/wlcontext"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -108,6 +109,7 @@ type Manager struct {
 	state       *State
 	stateMutex  sync.RWMutex
 
+	wlCtx               wlcontext.WaylandContext
 	display             wlclient.WaylandDisplay
 	ctx                 *wlclient.Context
 	registry            *wlclient.Registry
@@ -144,9 +146,12 @@ type Manager struct {
 	scheduleMutex sync.RWMutex
 	gammaState    GammaState
 
-	cachedIPLat   *float64
-	cachedIPLon   *float64
-	locationMutex sync.RWMutex
+	cachedIPLat      *float64
+	cachedIPLon      *float64
+	locating         bool
+	locationFailures int
+	locationRetryAt  time.Time
+	locationMutex    sync.RWMutex
 
 	subscribers pubsub.Broker[State]
 	dirty       chan struct{}

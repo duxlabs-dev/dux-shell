@@ -25,6 +25,7 @@ func newManager(path string, now func() time.Time) (*Manager, error) {
 		wake:     make(chan struct{}, 1),
 		stopChan: make(chan struct{}),
 		limits:   Limits{Apps: map[string]int64{}},
+		pending:  map[string]map[string]int64{},
 	}
 	m.cur = segment{Since: now().Unix()}
 	err = m.dbView(func(tx *bolt.Tx) error {
@@ -101,6 +102,9 @@ func (m *Manager) setSegmentLocked(appID string, active bool) {
 	}
 	now := m.now()
 	m.creditLocked(now)
+	if !active {
+		m.commitPendingLocked(now)
+	}
 	m.cur = segment{AppID: appID, Active: active, Since: now.Unix()}
 	select {
 	case m.wake <- struct{}{}:
@@ -144,6 +148,7 @@ func (m *Manager) Clear() {
 	defer m.mu.Unlock()
 	m.cur.Since = m.now().Unix()
 	m.alerted = alertRecord{}
+	clear(m.pending)
 	err := m.dbUpdate(func(tx *bolt.Tx) error {
 		if err := tx.DeleteBucket(bucketDays); err != nil {
 			return err
@@ -220,7 +225,9 @@ func (m *Manager) ClearBreaks() {
 func (m *Manager) Flush() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.creditLocked(m.now())
+	now := m.now()
+	m.creditLocked(now)
+	m.commitPendingLocked(now)
 }
 
 func (m *Manager) run() {
@@ -276,32 +283,24 @@ func splitCredit(seg segment, now time.Time, fn func(date string, seconds int64)
 func (m *Manager) creditLocked(now time.Time) {
 	seg := m.cur
 	m.cur.Since = now.Unix()
-	var today DayUsage
-	err := m.dbUpdate(func(tx *bolt.Tx) error {
-		days := tx.Bucket(bucketDays)
-		var err error
-		splitCredit(seg, now, func(date string, seconds int64) {
-			if err != nil {
-				return
-			}
-			day := readDay(days, date)
-			day.Active += seconds
-			if seg.AppID != "" {
-				day.Apps[seg.AppID] += seconds
-			}
-			err = writeDay(days, day)
-			today = day
-		})
-		if err != nil || today.Date == "" {
-			return err
+	credited := ""
+	splitCredit(seg, now, func(date string, seconds int64) {
+		if m.pending[date] == nil {
+			m.pending[date] = map[string]int64{}
 		}
-		return pruneDays(days, now.AddDate(0, 0, -retentionDays).Format(dateLayout))
+		m.pending[date][seg.AppID] += seconds
+		credited = date
 	})
-	if err != nil {
-		log.Warnf("Wellbeing: credit failed: %v", err)
+	if credited == "" {
 		return
 	}
-	if today.Date == "" {
+	var today DayUsage
+	err := m.dbView(func(tx *bolt.Tx) error {
+		today = m.dayWithPendingLocked(tx.Bucket(bucketDays), credited)
+		return nil
+	})
+	if err != nil {
+		log.Warnf("Wellbeing: usage read failed: %v", err)
 		return
 	}
 	events := m.crossedLimitsLocked(today)
@@ -312,6 +311,34 @@ func (m *Manager) creditLocked(now time.Time) {
 	for i := range events {
 		m.publish(State{Today: today, Limit: &events[i]})
 	}
+}
+
+func (m *Manager) commitPendingLocked(now time.Time) {
+	if len(m.pending) == 0 {
+		return
+	}
+	err := m.dbUpdate(func(tx *bolt.Tx) error {
+		days := tx.Bucket(bucketDays)
+		for date := range m.pending {
+			if err := writeDay(days, m.dayWithPendingLocked(days, date)); err != nil {
+				return err
+			}
+		}
+		return pruneDays(days, now.AddDate(0, 0, -retentionDays).Format(dateLayout))
+	})
+	if err != nil {
+		log.Warnf("Wellbeing: commit failed: %v", err)
+		return
+	}
+	clear(m.pending)
+}
+
+func (m *Manager) dayWithPendingLocked(days *bolt.Bucket, date string) DayUsage {
+	day := readDay(days, date)
+	for appID, seconds := range m.pending[date] {
+		day.credit(appID, seconds)
+	}
+	return day
 }
 
 func (m *Manager) crossedLimitsLocked(today DayUsage) []LimitEvent {
@@ -361,7 +388,7 @@ func (m *Manager) summaryLocked(days int) []DayUsage {
 	err := m.dbView(func(tx *bolt.Tx) error {
 		bucket := tx.Bucket(bucketDays)
 		for date, i := range index {
-			result[i] = readDay(bucket, date)
+			result[i] = m.dayWithPendingLocked(bucket, date)
 		}
 		return nil
 	})
@@ -373,10 +400,7 @@ func (m *Manager) summaryLocked(days int) []DayUsage {
 		if !ok {
 			return
 		}
-		result[i].Active += seconds
-		if m.cur.AppID != "" {
-			result[i].Apps[m.cur.AppID] += seconds
-		}
+		result[i].credit(m.cur.AppID, seconds)
 	})
 	return result
 }

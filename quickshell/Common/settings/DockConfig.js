@@ -1,4 +1,5 @@
 .pragma library
+.import "./ColorValue.js" as ColorValue
 
 var EDGES = ["top", "bottom", "left", "right"];
 var MAGNIFICATION_PROFILES = ["parabolic", "cosine", "gaussian"];
@@ -24,6 +25,7 @@ function create(id, name) {
         spacing: 8,
         itemSpacing: 8,
         margin: 8,
+        notch: false,
         bottomGap: 0,
         transparency: 1,
         followInterfaceStyle: true,
@@ -100,6 +102,7 @@ function normalize(configs, presets) {
         const defaults = Object.assign(create(config.id, config.id), presets);
         const result = Object.assign({}, defaults, clone(config));
         result.name = typeof config.name === "string" && config.name.trim() ? config.name : config.id;
+        result.launcherLogoColorOverride = ColorValue.stringify(result.launcherLogoColorOverride);
         result.position = Number.isInteger(config.position) && config.position >= 0 && config.position < 4 ? config.position : 1;
         result.mode = config.mode === "taskbar" ? "taskbar" : "compact";
         result.middleClickAction = ["close", "launch"].includes(config.middleClickAction) ? config.middleClickAction : defaults.middleClickAction;
@@ -236,7 +239,10 @@ function allocation(sizes, flexible, available, spacing, centered) {
     const marked = pick(i => centered[i] && !flexible[i]);
     const free = available - span(0, result.length) + spacing;
     if (free <= 0 || !flex.length)
-        return { sizes: result, gaps };
+        return {
+            sizes: result,
+            gaps
+        };
     // Whole pixels, so items between the spacers don't land on half pixels.
     const share = (slots, space, gapAt) => {
         if (!slots.length) {
@@ -248,14 +254,20 @@ function allocation(sizes, flexible, available, spacing, centered) {
     };
     if (!marked.length) {
         share(flex, free);
-        return { sizes: result, gaps };
+        return {
+            sizes: result,
+            gaps
+        };
     }
     const first = flex.filter(i => i < marked[0]).concat(-1).reduce((a, b) => Math.max(a, b)) + 1;
     const last = flex.filter(i => i > marked[0]).concat(result.length).reduce((a, b) => Math.min(a, b)) - 1;
     const before = Math.max(0, Math.min(free, Math.round((available - Math.max(0, span(first, last + 1) - spacing)) / 2 - span(0, first))));
     share(flex.filter(i => i < first), before, first);
     share(flex.filter(i => i > last), free - before, last + 1);
-    return { sizes: result, gaps };
+    return {
+        sizes: result,
+        gaps
+    };
 }
 
 function isFillSpacer(widget) {
@@ -485,6 +497,10 @@ function unitTarget(spans, id, offset) {
 // Lane kept clear beside icons for running indicators.
 function indicatorLane(config) {
     return Math.max(8, Math.round(config.iconSize * 0.18));
+}
+
+function isNotch(config) {
+    return config?.notch === true && config.mode !== "taskbar";
 }
 
 // Thickness is derived, never set: content decides it and padding surrounds it.

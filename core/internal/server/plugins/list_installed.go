@@ -6,10 +6,15 @@ import (
 
 	"github.com/duxlabs-dev/dux-go/ipc"
 	"github.com/duxlabs-dev/dux-shell/core/internal/plugins"
+	"github.com/spf13/afero"
 )
 
 func HandleListInstalled(conn *ipc.ConnWriter, req ipc.Request) {
-	manager, err := plugins.NewManager()
+	handleListInstalled(conn, req, afero.NewOsFs())
+}
+
+func handleListInstalled(conn *ipc.ConnWriter, req ipc.Request, fs afero.Fs) {
+	manager, err := plugins.NewManagerWithFs(fs)
 	if err != nil {
 		conn.RespondError(req.ID, fmt.Sprintf("failed to create manager: %v", err))
 		return
@@ -20,8 +25,13 @@ func HandleListInstalled(conn *ipc.ConnWriter, req ipc.Request) {
 		conn.RespondError(req.ID, fmt.Sprintf("failed to list installed plugins: %v", err))
 		return
 	}
+	if len(installedNames) == 0 {
+		_ = manager.EnsureLockfile()
+		conn.Respond(req.ID, []PluginInfo{})
+		return
+	}
 
-	registry, err := plugins.NewRegistry()
+	registry, err := plugins.NewRegistryWithFs(fs)
 	if err != nil {
 		conn.RespondError(req.ID, fmt.Sprintf("failed to create registry: %v", err))
 		return
@@ -38,7 +48,7 @@ func HandleListInstalled(conn *ipc.ConnWriter, req ipc.Request) {
 		pluginMap[p.ID] = p
 	}
 
-	checks := checkUpdates(manager, installedNames, pluginMap)
+	checks := checkUpdates(manager, installedNames, pluginMap, allPlugins)
 
 	result := make([]PluginInfo, 0, len(installedNames))
 	for i, id := range installedNames {
@@ -78,14 +88,13 @@ const updateCheckWorkers = 8
 
 // Each check is a remote ls-remote, so they run concurrently; the lockfile is
 // created up front so the workers only read it.
-func checkUpdates(manager *plugins.Manager, ids []string, known map[string]plugins.Plugin) []updateCheck {
+func checkUpdates(manager *plugins.Manager, ids []string, known map[string]plugins.Plugin, listed []plugins.Plugin) []updateCheck {
 	_ = manager.EnsureLockfile()
 	checks := make([]updateCheck, len(ids))
 	sem := make(chan struct{}, updateCheckWorkers)
 	var wg sync.WaitGroup
 	for i, id := range ids {
-		plugin, ok := known[id]
-		if !ok {
+		if _, ok := known[id]; !ok {
 			continue
 		}
 		wg.Add(1)
@@ -93,7 +102,7 @@ func checkUpdates(manager *plugins.Manager, ids []string, known map[string]plugi
 			defer wg.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			hasUpdate, diffURL, err := manager.HasUpdates(id, plugin)
+			hasUpdate, diffURL, err := manager.HasUpdates(id, listed)
 			checks[i] = updateCheck{hasUpdate: hasUpdate, diffURL: diffURL, err: err}
 		}()
 	}

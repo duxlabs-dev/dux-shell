@@ -97,6 +97,10 @@ func dispatch(req ipc.Request) (any, error) {
 		return renameGroup(req)
 	case "fcitx5.removeGroup":
 		return withName(req, func(name string) (any, error) { return ok(call("RemoveInputMethodGroup", name)) })
+	case "fcitx5.setCurrentIM":
+		return withName(req, func(name string) (any, error) { return ok(call("SetCurrentIM", name)) })
+	case "fcitx5.switchGroup":
+		return withName(req, func(name string) (any, error) { return ok(call("SwitchInputMethodGroup", name)) })
 	case "fcitx5.availableIMs":
 		return availableIMs()
 	case "fcitx5.availableLayouts":
@@ -442,11 +446,11 @@ func setAddonEnabled(req ipc.Request) (any, error) {
 
 func restart() (any, error) {
 	mu.Lock()
-	old, canWait := owner, watching
+	old := owner
 	mu.Unlock()
 	_, err := call("Restart")
 	// fcitx5 can drop the connection before replying, so trust its return over the call error
-	if !canWait || old == "" {
+	if old == "" {
 		return ok(nil, err)
 	}
 	if !waitForNewOwner(old) {

@@ -53,15 +53,7 @@ func NewManager() (*Manager, error) {
 	initialCapsLock, _ := capsLockFromDevices(devices)
 	initialNumLock, _ := numLockFromDevices(devices)
 
-	watcher, err := fsnotify.NewWatcher()
-	if err != nil {
-		log.Warnf("Failed to create fsnotify watcher, hotplug detection disabled: %v", err)
-		watcher = nil
-	} else if err := watcher.Add("/dev/input"); err != nil {
-		log.Warnf("Failed to watch /dev/input, hotplug detection disabled: %v", err)
-		watcher.Close()
-		watcher = nil
-	}
+	watcher := watchInputDir()
 
 	monitoredPaths := make(map[string]bool)
 	for _, device := range devices {
@@ -87,6 +79,20 @@ func NewManager() (*Manager, error) {
 	}
 
 	return m, nil
+}
+
+func watchInputDir() *fsnotify.Watcher {
+	watcher, err := fsnotify.NewWatcher()
+	if err != nil {
+		log.Warnf("Failed to create fsnotify watcher, hotplug detection disabled: %v", err)
+		return nil
+	}
+	if err := watcher.Add("/dev/input"); err != nil {
+		log.Warnf("Failed to watch /dev/input, hotplug detection disabled: %v", err)
+		watcher.Close()
+		return nil
+	}
+	return watcher
 }
 
 func armNonBlocking(device EvdevDevice) {
@@ -425,11 +431,20 @@ func (m *Manager) Close() {
 }
 
 func InitializeManager() (*Manager, error) {
-	if os.Getuid() != 0 && !hasInputGroupAccess() {
-		return nil, fmt.Errorf("insufficient permissions to access input devices. Add your user to the 'input' group: `sudo usermod -a -G input $USER` or run `dms setup`")
+	if os.Getuid() == 0 || hasInputGroupAccess() {
+		m, err := NewManager()
+		if err == nil {
+			return m, nil
+		}
+		log.Warnf("Evdev: %v, falling back to sysfs keyboard LEDs", err)
 	}
 
-	return NewManager()
+	m, err := NewLedManager(sysfsLedsDir, watchInputDir)
+	if err != nil {
+		return nil, fmt.Errorf("no readable keyboard input device and %w. Add your user to the 'input' group: `sudo usermod -a -G input $USER` or run `dms setup`", err)
+	}
+	log.Info("Evdev: polling keyboard LEDs in sysfs")
+	return m, nil
 }
 
 func hasInputGroupAccess() bool {

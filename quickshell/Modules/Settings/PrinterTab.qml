@@ -452,26 +452,10 @@ Item {
                     }
                 ]
 
-                SettingsRow {
+                SettingsEmptyRow {
                     visible: CupsService.printerNames.length === 0
-                    body: Column {
-                        width: parent.width
-                        spacing: Theme.spacingS
-
-                        DIcon {
-                            name: "print_disabled"
-                            size: 32
-                            color: Theme.surfaceVariantText
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
-
-                        StyledText {
-                            text: I18n.tr("No printer found", "empty state in printer list")
-                            font.pixelSize: Theme.fontSizeMedium
-                            color: Theme.surfaceVariantText
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
-                    }
+                    emptyIconName: "print_disabled"
+                    text: I18n.tr("No printer found", "empty state in printer list")
                 }
 
                 Repeater {
@@ -487,6 +471,10 @@ Item {
                         readonly property bool hasJobs: (printerData?.jobs?.length ?? 0) > 0
                         readonly property bool isIdle: printerData?.state === "idle"
                         readonly property bool isStopped: printerData?.state === "stopped"
+
+                        function toggleExpanded() {
+                            CupsService.expandedPrinter = isExpanded ? "" : modelData;
+                        }
 
                         width: parent?.width ?? 0
                         spacing: SettingsMetrics.groupGap
@@ -511,14 +499,15 @@ Item {
                             }
                             trailingBadge: printerDelegate.hasJobs ? ((printerDelegate.printerData?.jobs?.length ?? 0) === 1 ? I18n.tr("%1 job", "singular, %1 is 1, print job count badge") : I18n.tr("%1 jobs", "plural, %1 is a count of print jobs")).arg(printerDelegate.printerData?.jobs?.length ?? 0) : ""
                             clickable: true
-                            onClicked: CupsService.setSelectedPrinter(printerDelegate.modelData)
+                            onClicked: {
+                                CupsService.setSelectedPrinter(printerDelegate.modelData);
+                                printerDelegate.toggleExpanded();
+                            }
 
                             DActionButton {
                                 iconName: printerDelegate.isExpanded ? "expand_less" : "expand_more"
                                 Accessible.name: printerDelegate.isExpanded ? I18n.tr("Collapse") : I18n.tr("Expand")
-                                onClicked: {
-                                    CupsService.expandedPrinter = printerDelegate.isExpanded ? "" : printerDelegate.modelData;
-                                }
+                                onClicked: printerDelegate.toggleExpanded()
                             }
 
                             DActionButton {

@@ -4,11 +4,11 @@ import (
 	"cmp"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/configfrag"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/mangoconf"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
@@ -398,7 +398,7 @@ func (p *MangoWCParser) visit(file string, e mangoconf.Entry) {
 		}
 	case e.Key == "key_mode":
 		p.currentMode = e.Value
-	case mangowcBindKeyword.MatchString(e.Key):
+	case mangowcBindKeyword().MatchString(e.Key):
 		comment := e.Comment
 		if isMangoWCSectionComment(comment) {
 			comment = ""
@@ -419,12 +419,12 @@ func isDMSMangoBindsSourcePath(sourcePath string) bool {
 }
 
 var (
-	mangowcBindLine    = regexp.MustCompile(`^((?:axis)?bind[lsrpc]*)\s*=\s*(.+)$`)
-	mangowcBindKeyword = regexp.MustCompile(`^(axis)?bind[lsrpc]*$`)
+	mangowcBindLine    = lazyregexp.New(`^((?:axis)?bind[lsrpc]*)\s*=\s*(.+)$`)
+	mangowcBindKeyword = lazyregexp.New(`^(axis)?bind[lsrpc]*$`)
 )
 
 func (p *MangoWCParser) getKeybindAtLineContent(line string, precedingComment string) *MangoWCKeyBinding {
-	matches := mangowcBindLine.FindStringSubmatch(line)
+	matches := mangowcBindLine().FindStringSubmatch(line)
 	if len(matches) < 3 {
 		return nil
 	}

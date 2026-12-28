@@ -5,6 +5,7 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
+import "../../Common/HtmlSanitize.js" as HtmlSanitize
 
 Rectangle {
     id: root
@@ -72,6 +73,8 @@ Rectangle {
             return;
         const image = data.image || "";
         if (!image.startsWith("image://qsimage/") && !NotificationService.notificationIconFromImage(image).startsWith("/"))
+            return;
+        if (!NotificationService.findHistoryEntry(data))
             return;
         const path = NotificationService.getImageCachePath(data);
         contentImage.grabToImage(result => {
@@ -368,7 +371,7 @@ Rectangle {
                     elide: root.descriptionExpanded ? Text.ElideNone : Text.ElideRight
                     linkColor: Theme.primary
                     onLinkActivated: link => {
-                        if (root.interactive)
+                        if (root.interactive && HtmlSanitize.isSafeLink(link))
                             Qt.openUrlExternally(link);
                     }
 

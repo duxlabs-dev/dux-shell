@@ -18,10 +18,8 @@ Item {
 
     property var parentPopout: null
     property string expandedUuid: ""
-    property int listHeight: -1
 
     readonly property string title: I18n.tr("VPN", "virtual private network, widget and page title")
-    readonly property bool fillsParent: listHeight <= 0
     readonly property bool hasProfiles: DMSNetworkService.profiles.length > 0
 
     readonly property Item headerActions: Row {
@@ -45,7 +43,7 @@ Item {
         }
     }
 
-    implicitHeight: fillsParent ? 0 : statusGroup.height + column.spacing + listHeight
+    implicitHeight: statusGroup.height + column.spacing + (hasProfiles ? vpnListView.contentHeight : emptyState.implicitHeight)
 
     function closeHost() {
         if (parentPopout)
@@ -119,9 +117,10 @@ Item {
 
         Item {
             width: parent.width
-            height: root.fillsParent ? Math.max(0, root.height - statusGroup.height - column.spacing) : root.listHeight
+            height: Math.max(0, root.height - statusGroup.height - column.spacing)
 
             CcEmptyState {
+                id: emptyState
                 anchors.centerIn: parent
                 visible: !root.hasProfiles
                 iconName: "vpn_key_off"

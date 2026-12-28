@@ -17,6 +17,11 @@ Singleton {
     // Room for a wrapped second label line below the centred content
     readonly property real tileContentPad: tileLabelBlockHeight - tileLabelBaseline + Theme.spacingXS
     readonly property real tileImageRatio: Theme.launcherImageRatio
+    readonly property real rowCardMinWidth: tileSize * 1.5
+    readonly property real rowCardGap: Theme.spacingS
+    readonly property real rowCardExpandedSpan: 2.5
+    // A free-spinning or high-resolution wheel keeps sending notches; one burst moves one card
+    readonly property int rowWheelQuietMs: 150
     readonly property real tileMinHeight: tileGap + gridIconSize + Theme.spacingS + tileLabelBaseline + tileContentPad * 2
     // Grid cells follow the list pitch so every density fits the same whole rows
     readonly property real gridDensityScale: (rowHeight + rowGap) / (Theme.listItemHeight + Theme.groupedListGap)
@@ -36,7 +41,6 @@ Singleton {
     readonly property real chromeHeight: Theme.spacingM + pillHeight + resultsGap
     readonly property real modeChipHeight: Theme.buttonHeightXS - Theme.spacingXS * 2
     readonly property int maxVisibleRows: Theme.launcherMaxVisibleRows
-    // Reserved so the bottom fade never lands on a row
     readonly property real fadeLength: Theme.spacingXL
     readonly property real maxResultsHeight: maxVisibleRows * (rowHeight + rowGap) + sectionBand + fadeLength
     readonly property real minSearchWidth: Theme.fieldDefaultWidth

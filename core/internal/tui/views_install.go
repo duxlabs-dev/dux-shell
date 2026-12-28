@@ -126,6 +126,8 @@ func dmsPackageName(distroID string, dependencies []deps.Dependency) string {
 			return "dux-shell-git"
 		}
 		return "dux-shell"
+	case distros.FamilyAerynOS:
+		return "dux-shell"
 	case distros.FamilyFedora, distros.FamilyUbuntu, distros.FamilyDebian, distros.FamilySUSE, distros.FamilyVoid:
 		if isGit {
 			return "dms-git"
@@ -167,6 +169,8 @@ func uninstallCommand(distroID string, dependencies []deps.Dependency) string {
 		return "sudo zypper remove " + pkg
 	case distros.FamilyVoid:
 		return "sudo xbps-remove -R " + pkg
+	case distros.FamilyAerynOS:
+		return "sudo moss -y pkg remove " + pkg
 	default:
 		return ""
 	}
@@ -213,7 +217,7 @@ func (m Model) troubleshootingHints() (autostart, logs string) {
 	}
 
 	if wm == deps.WindowManagerMango {
-		if mangoconf.SessionTargetInstalled() {
+		if m.mangoSessionTarget {
 			return "rm ~/.config/systemd/user/mango-session.target.wants/dms.service", "journalctl --user -u dms"
 		}
 		return mangoAutostartHint(), "dms kill && dms run"

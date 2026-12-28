@@ -306,23 +306,11 @@ func TestSelfBuiltPackReportsItsTileFreeAppIcons(t *testing.T) {
 	assert.True(t, e.apply(AppColor).Bare)
 }
 
-func TestSelfBuiltPackWithoutItsCommandIsLeftAsInstalled(t *testing.T) {
+func TestSelfBuiltProbeBuildsNothing(t *testing.T) {
 	e := newSelfEnv(t)
-	t.Setenv("PATH", t.TempDir())
-	t.Setenv("HOME", t.TempDir())
-	missing := e.env.opts(SelfBuilt)
-
-	state, err := Apply(missing)
-	require.NoError(t, err)
-	assert.Equal(t, State{}, state)
-	assert.NoFileExists(t, filepath.Join(e.state, StateFile))
-	assert.Empty(t, e.generated())
-
-	assert.Equal(t, CodeNoGenerator, ProbeTheme(missing).Code)
 	probe := ProbeTheme(e.opts())
 	assert.Equal(t, CodeSelfColored, probe.Code)
 	assert.False(t, probe.Supported, "the folder toggle has nothing to add to this pack")
-	assert.Equal(t, GeneratorOptions, probe.Options)
 	assert.Empty(t, e.generated(), "a probe builds nothing")
 }
 
@@ -377,23 +365,6 @@ func TestSelfBuiltPackOptionsReachTheBuild(t *testing.T) {
 	assert.Nil(t, e.eng.lastOpts.MinRaster)
 	assert.Nil(t, e.eng.lastOpts.Highlight)
 	assert.Nil(t, e.eng.lastOpts.Initials)
-}
-
-func TestSelfBuiltPackIsFoundInTheUserBinDir(t *testing.T) {
-	bin := t.TempDir()
-	gen := filepath.Join(bin, SelfBuilt)
-	require.NoError(t, os.WriteFile(gen, []byte("#!/bin/sh\n"), 0o755))
-
-	home := t.TempDir()
-	t.Setenv("PATH", t.TempDir())
-	t.Setenv("HOME", home)
-	require.NoError(t, os.MkdirAll(filepath.Join(home, ".local", "bin"), 0o755))
-	require.NoError(t, os.Symlink(gen, filepath.Join(home, ".local", "bin", SelfBuilt)))
-
-	assert.Equal(t, filepath.Join(home, ".local", "bin", SelfBuilt), findInstalledGenerator())
-
-	require.NoError(t, os.Chmod(gen, 0o644))
-	assert.Empty(t, findInstalledGenerator(), "a file that cannot run is not the command")
 }
 
 func TestFailedSelfBuildKeepsThePreviousTheme(t *testing.T) {

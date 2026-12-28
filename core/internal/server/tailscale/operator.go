@@ -9,11 +9,12 @@ import (
 	"os/exec"
 	"os/user"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"syscall"
 	"time"
 	"unicode"
+
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 )
 
 const (
@@ -23,7 +24,7 @@ const (
 
 var (
 	ErrOperatorGrantCancelled = errors.New("permission not granted")
-	operatorUsernameRe        = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_.-]*\$?$`)
+	operatorUsernameRe        = lazyregexp.New(`^[A-Za-z_][A-Za-z0-9_.-]*\$?$`)
 )
 
 type commandRunner func(ctx context.Context, argv []string) (output []byte, exitCode int, err error)
@@ -106,7 +107,7 @@ func resolveOperatorCommand(stat statFunc, lookPath lookPathFunc, current userFu
 	if err != nil {
 		return "", "", "", fmt.Errorf("current user: %w", err)
 	}
-	if !operatorUsernameRe.MatchString(u.Username) {
+	if !operatorUsernameRe().MatchString(u.Username) {
 		return "", "", "", fmt.Errorf("unsupported user name %q", u.Username)
 	}
 	return pkexec, tailscale, u.Username, nil

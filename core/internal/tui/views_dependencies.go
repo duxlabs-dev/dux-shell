@@ -173,6 +173,7 @@ func (m Model) updateDetectingDepsState(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.disabledItems[dep.Name] = true
 	}
+	distros.MatchQtRuntimeVariant(m.dependencies)
 	if m.resume != nil {
 		return m.resumeAfterLayering()
 	}
@@ -244,6 +245,9 @@ func (m Model) toggleSelectedVariant() {
 		dep.Variant = deps.VariantGit
 	} else {
 		dep.Variant = deps.VariantStable
+	}
+	if dep.Name == dmsDepName {
+		distros.MatchQtRuntimeVariant(m.dependencies)
 	}
 
 	// The installer skips installed deps unless marked, and the mark is what triggers the variant swap.

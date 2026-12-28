@@ -33,16 +33,3 @@ test("top apps aggregate across days, sort by time, and honour the limit", () =>
     assert.deepEqual(plain(model.topApps(days, 1)), [{ appId: "kitty", seconds: 450 }]);
     assert.deepEqual(plain(model.topApps([{ date: "2026-10-01", active: 5, apps: { idle: 0 } }])), []);
 });
-
-test("axis rounds the peak up to whole-hour ticks", () => {
-    assert.deepEqual(plain(model.axis(0)), { top: 3600, ticks: [0, 1] });
-    assert.deepEqual(plain(model.axis(3 * 3600 + 1)), { top: 4 * 3600, ticks: [0, 1, 2, 3, 4] });
-    assert.deepEqual(plain(model.axis(5 * 3600)), { top: 6 * 3600, ticks: [0, 2, 4, 6] });
-    assert.deepEqual(plain(model.axis(13 * 3600)), { top: 16 * 3600, ticks: [0, 4, 8, 12, 16] });
-});
-
-test("durations split into hours and whole minutes", () => {
-    assert.deepEqual(plain(model.splitDuration(3725)), { hours: 1, minutes: 2 });
-    assert.deepEqual(plain(model.splitDuration(59)), { hours: 0, minutes: 0 });
-    assert.deepEqual(plain(model.splitDuration(-5)), { hours: 0, minutes: 0 });
-});

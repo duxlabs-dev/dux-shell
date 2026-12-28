@@ -29,13 +29,18 @@ Item {
             return;
         const d = ConfigProfileService.compare(profileId);
         if (d === null) {
-            parentModal?.goBack();
+            Qt.callLater(_leave);
             return;
         }
         // Keep the user's picks across live refreshes; groups that newly differ start ticked.
         const shown = diff.map(e => e.group);
         selected = d.map(e => e.group).filter(g => !shown.includes(g) || selected.includes(g));
         diff = d;
+    }
+
+    function _leave() {
+        if (pageActive && profile === null)
+            parentModal?.goBack();
     }
 
     function _reset() {

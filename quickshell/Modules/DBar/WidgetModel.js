@@ -38,6 +38,7 @@ var componentNames = {
     "spacer": "spacerComponent",
     "separator": "separatorComponent",
     "keyboard_layout_name": "keyboardLayoutNameComponent",
+    "input_method_name": "inputMethodNameComponent",
     "vpn": "vpnComponent",
     "notepadButton": "notepadButtonComponent",
     "colorPicker": "colorPickerComponent",

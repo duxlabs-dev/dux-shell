@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -15,6 +14,7 @@ import (
 	"github.com/sblinch/kdl-go/document"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/config"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/windowrules"
 )
 
@@ -699,7 +699,7 @@ func (p *NiriWritableProvider) ReorderRules(ids []string) error {
 	return windowrules.Reorder(p, ids)
 }
 
-var niriMetaCommentRegex = regexp.MustCompile(`^//\s*@id=(\S*)\s*@name=(.*)$`)
+var niriMetaCommentRegex = lazyregexp.New(`^//\s*@id=(\S*)\s*@name=(.*)$`)
 
 func (p *NiriWritableProvider) LoadDMSRules() ([]windowrules.WindowRule, error) {
 	rulesPath := p.GetOverridePath()
@@ -723,7 +723,7 @@ func (p *NiriWritableProvider) LoadDMSRules() ([]windowrules.WindowRule, error) 
 
 	for _, line := range lines {
 		trimmed := strings.TrimSpace(line)
-		if matches := niriMetaCommentRegex.FindStringSubmatch(trimmed); matches != nil {
+		if matches := niriMetaCommentRegex().FindStringSubmatch(trimmed); matches != nil {
 			currentID = matches[1]
 			currentName = strings.TrimSpace(matches[2])
 			continue
@@ -1079,7 +1079,12 @@ func formatFloat(f float64) string {
 func formatSizeProperty(name, value string) string {
 	parts := strings.SplitN(value, " ", 2)
 	if len(parts) == 2 {
-		return fmt.Sprintf("    %s { %s %s; }", name, parts[0], parts[1])
+		amount := parts[1]
+		// niri rejects an integer proportion ("unexpected integer"), so 100% must be written 1.0
+		if _, err := strconv.Atoi(amount); err == nil && parts[0] == "proportion" {
+			amount += ".0"
+		}
+		return fmt.Sprintf("    %s { %s %s; }", name, parts[0], amount)
 	}
 	// Bare number without type prefix — default to "fixed"
 	if _, err := strconv.Atoi(value); err == nil {

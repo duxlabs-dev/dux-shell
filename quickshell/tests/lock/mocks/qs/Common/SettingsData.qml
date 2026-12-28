@@ -13,4 +13,9 @@ QtObject {
     property bool lockFingerprintReady: true
     property bool lockU2fReady: true
     property int maxFprintTries: 2
+    property int authRefreshes: 0
+
+    function refreshAuthAvailability() {
+        authRefreshes++;
+    }
 }

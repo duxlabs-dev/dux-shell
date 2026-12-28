@@ -47,6 +47,9 @@ var dumpWarned atomic.Bool
 // GeneratorOptions names the pack options a settings page can offer, as Probe.Options lists them.
 var GeneratorOptions = duxicons.Capabilities()
 
+// untiledShape draws app icons without a tile, so no app takes a tile color of its own.
+const untiledShape = "none"
+
 // buildTiles constructs in-memory tile overrides for the current style, returning whether source discovery succeeded.
 func (o *Options) buildTiles(sess selfBuiltSession, primary string, ramp Ramp) (*duxicons.TilesConfig, bool) {
 	spec, err := o.tileSpec(primary)
@@ -61,7 +64,7 @@ func (o *Options) buildTiles(sess selfBuiltSession, primary string, ramp Ramp) (
 		cfg.Apps, sourcesOK = o.uniformTiles(sess, spec)
 		cfg.Shell, cfg.Dux = spec.uniformPalettes()
 	default:
-		if spec.color != TileTheme {
+		if spec.color != TileTheme && spec.shape != untiledShape {
 			var apps map[string]duxicons.Tile
 			apps, sourcesOK = o.appTiles(sess, spec)
 			if len(apps) > 0 {
@@ -95,20 +98,17 @@ func (o *Options) appTiles(sess selfBuiltSession, spec tileSpec) (map[string]dux
 	return apps, true
 }
 
-// uniformTiles puts every app on the themed styles' one tile, with the cut-out of its raster logo where
-// one was made. Apps the pack cannot list fall back to the pack's own uniform tile, as the shell icons wear.
+// uniformTiles puts every app on the themed styles' one tile; the pack cuts raster logos itself.
+// Apps the pack cannot list fall back to the pack's own uniform tile, as the shell icons wear.
 func (o *Options) uniformTiles(sess selfBuiltSession, spec tileSpec) (map[string]duxicons.Tile, bool) {
 	sources, ok := o.listSources(sess)
 	if !ok {
 		return map[string]duxicons.Tile{}, false
 	}
-	cutouts := o.cutouts(sourcesIn(sources, cutoutFormats))
 	tile := spec.uniformTile()
 	apps := make(map[string]duxicons.Tile, len(sources))
-	for name, path := range sources {
-		t := tile
-		t.Cutout = cutouts[path]
-		apps[name] = t
+	for name := range sources {
+		apps[name] = tile
 	}
 	return apps, true
 }

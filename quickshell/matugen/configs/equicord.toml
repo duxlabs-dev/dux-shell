@@ -1,0 +1,3 @@
+[templates.dmsequicord]
+input_path = 'SHELL_DIR/matugen/templates/vesktop.css'
+output_path = 'CONFIG_DIR/Equicord/themes/dank-discord.css'

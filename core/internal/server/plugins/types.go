@@ -29,9 +29,17 @@ type PluginInfo struct {
 	Permissions  []string `json:"permissions,omitempty"`
 	CreatedAt    string   `json:"created_at,omitempty"`
 	UpdatedAt    string   `json:"updated_at,omitempty"`
+	// App is the other Dux app a plugin installs into; the shell never loads it.
+	App *AppInfo `json:"app,omitempty"`
+}
+
+type AppInfo struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 type SuccessResult struct {
-	Success bool   `json:"success"`
-	Message string `json:"message"`
+	Success  bool   `json:"success"`
+	Message  string `json:"message"`
+	External bool   `json:"external,omitempty"`
 }

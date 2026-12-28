@@ -6,7 +6,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.DDash
 import qs.Modules.DDash.Wellbeing
-import qs.Modules.ControlCenter.Widgets
+import qs.Widgets
 import "../Wellbeing/Wellbeing.js" as Wellbeing
 
 Card {
@@ -83,7 +83,7 @@ Card {
                 width: parent.width
                 height: root.appRowHeight
 
-                CcAppIcon {
+                AppIcon {
                     id: icon
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter

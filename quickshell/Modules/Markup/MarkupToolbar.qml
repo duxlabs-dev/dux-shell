@@ -9,7 +9,7 @@ Row {
     id: root
 
     required property AnnotationLayer target
-    readonly property var toolIds: ["select", "pen", "highlighter", "arrow", "rect", "redact", "text", "eraser"]
+    readonly property var toolIds: ["select", "pen", "highlighter", "line", "arrow", "rect", "redact", "pixelate", "zoom", "stamp", "text", "eraser"].filter(id => root.target.source !== null || !root.allTools[id].needsSource)
 
     readonly property var allTools: ({
             "select": {
@@ -24,6 +24,10 @@ Row {
                 icon: "ink_highlighter",
                 label: I18n.tr("Highlighter", "screenshot markup tool, translucent marker")
             },
+            "line": {
+                icon: "horizontal_rule",
+                label: I18n.tr("Line", "screenshot markup tool, draws a straight line")
+            },
             "arrow": {
                 icon: "arrow_outward",
                 label: I18n.tr("Arrow", "screenshot markup tool, draws an arrow")
@@ -35,6 +39,20 @@ Row {
             "redact": {
                 icon: "ad_off",
                 label: I18n.tr("Redact", "screenshot markup tool, draws a solid box to hide sensitive info")
+            },
+            "pixelate": {
+                icon: "blur_on",
+                label: I18n.tr("Pixelate", "screenshot markup tool, pixelates a box to hide sensitive info"),
+                needsSource: true
+            },
+            "zoom": {
+                icon: "zoom_in",
+                label: I18n.tr("Zoom", "screenshot markup tool, shows a magnified copy of a region beside it"),
+                needsSource: true
+            },
+            "stamp": {
+                icon: "filter_1",
+                label: I18n.tr("Stamp", "screenshot markup tool, places numbered markers that count up")
             },
             "text": {
                 icon: "title",

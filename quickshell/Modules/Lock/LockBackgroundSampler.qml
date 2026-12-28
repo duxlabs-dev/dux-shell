@@ -11,7 +11,7 @@ Item {
     property bool ready: false
     property bool busy: false
     property string capturedKey: ""
-    property var capture: null
+    property string captureUrl: ""
     readonly property size sourceSize: Qt.size(sourceItem.width, sourceItem.height)
     readonly property real sampleScale: LockPlacementService.sampleSize / Math.max(1, sourceItem.width, sourceItem.height)
     readonly property int sampleWidth: Math.max(1, Math.round(sourceItem.width * sampleScale))
@@ -28,9 +28,9 @@ Item {
     Component.onCompleted: schedule.restart()
 
     function finish() {
-        if (capture)
-            canvas.unloadImage(capture.url);
-        capture = null;
+        if (captureUrl !== "")
+            canvas.unloadImage(captureUrl);
+        captureUrl = "";
         busy = false;
         if (capturedKey !== renderKey)
             schedule.restart();
@@ -49,9 +49,9 @@ Item {
                     root.finish();
                     return;
                 }
-                root.capture = result;
-                canvas.loadImage(result.url);
-                if (canvas.isImageLoaded(result.url))
+                root.captureUrl = result.url;
+                canvas.loadImage(root.captureUrl);
+                if (canvas.isImageLoaded(root.captureUrl))
                     canvas.requestPaint();
             }, Qt.size(root.sampleWidth, root.sampleHeight));
             if (!started) {
@@ -69,9 +69,9 @@ Item {
         onAvailableChanged: schedule.restart()
         onImageLoaded: requestPaint()
         onPaint: {
-            if (!root.capture)
+            if (root.captureUrl === "")
                 return;
-            if (isImageError(root.capture.url)) {
+            if (isImageError(root.captureUrl)) {
                 root.finish();
                 root.failed();
                 return;
@@ -80,11 +80,11 @@ Item {
                 root.finish();
                 return;
             }
-            if (!isImageLoaded(root.capture.url))
+            if (!isImageLoaded(root.captureUrl))
                 return;
             const context = getContext("2d");
             context.clearRect(0, 0, width, height);
-            context.drawImage(root.capture.url, 0, 0, width, height);
+            context.drawImage(root.captureUrl, 0, 0, width, height);
             const pixels = context.getImageData(0, 0, width, height).data;
             const luminances = [];
             for (let i = 0; i < pixels.length; i += 4)

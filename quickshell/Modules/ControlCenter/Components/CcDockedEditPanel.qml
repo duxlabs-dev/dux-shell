@@ -47,6 +47,7 @@ Item {
     property bool detailBack: false
     property bool heightModes: true
     property bool clearable: true
+    property bool removable: false
     property var menuItems: []
 
     readonly property CcWidgetCategories categoryDefs: CcWidgetCategories {}
@@ -57,7 +58,7 @@ Item {
     readonly property var focusTargets: {
         const targets = [backButton, searchField, ...categoryTargets(categoryGroups.count)];
         targets.push(...(detailItem?.focusTargets ?? []));
-        targets.push(closeButton, moreButton, undoButton, discardButton, finishButton);
+        targets.push(closeButton, moreButton, removeButton, undoButton, discardButton, finishButton);
         return targets.filter(item => item && item.visible && item.enabled);
     }
     readonly property var addable: widgets.filter(widget => widget.enabled !== false)
@@ -76,6 +77,7 @@ Item {
     signal dragUpdated(point scenePoint)
     signal addRequested(string widgetId)
     signal undoRequested
+    signal removeRequested
     signal resetRequested
     signal clearRequested
     signal heightModeRequested(bool fixed)
@@ -490,6 +492,19 @@ Item {
                 Row {
                     anchors.right: parent.right
                     spacing: Theme.spacingS
+
+                    DActionButton {
+                        id: removeButton
+
+                        buttonSize: Theme.iconButtonSize
+                        iconName: "delete"
+                        iconSize: CcMetrics.iconBoxIconSize
+                        iconColor: Theme.error
+                        backgroundColor: CcMetrics.tileInactiveColor
+                        visible: root.detailed && root.removable
+                        tooltipText: I18n.tr("Remove", "verb, button that removes an item from a list")
+                        onClicked: root.removeRequested()
+                    }
 
                     DActionButton {
                         id: undoButton

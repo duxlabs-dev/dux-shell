@@ -1,6 +1,8 @@
 package sysupdate
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"testing"
 )
@@ -98,5 +100,63 @@ discord 0.0.108-1 -> 0.0.109-1 [ignored]`,
 				t.Errorf("parseArchUpdates() = %#v\nwant %#v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestPacmanPrivateDBIsPerUser(t *testing.T) {
+	runtime := t.TempDir()
+	t.Setenv("XDG_RUNTIME_DIR", runtime)
+
+	dir, err := pacmanPrivateDB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(runtime, "dms", "checkup-db"); dir != want {
+		t.Fatalf("dir = %s, want %s", dir, want)
+	}
+	fi, err := os.Stat(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fi.Mode().Perm() != 0o700 {
+		t.Fatalf("mode = %v, want 0700", fi.Mode().Perm())
+	}
+}
+
+func TestPacmanPrivateDBRejectsSymlink(t *testing.T) {
+	runtime := t.TempDir()
+	t.Setenv("XDG_RUNTIME_DIR", runtime)
+	if err := os.MkdirAll(filepath.Join(runtime, "dms"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(t.TempDir(), filepath.Join(runtime, "dms", "checkup-db")); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := pacmanPrivateDB(); err == nil {
+		t.Fatal("pacmanPrivateDB accepted a symlinked db dir")
+	}
+}
+
+func TestCopyFileDoesNotFollowSymlink(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "core.db")
+	victim := filepath.Join(dir, "victim")
+	dst := filepath.Join(dir, "dst.db")
+	if err := os.WriteFile(src, []byte("db"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(victim, []byte("original"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(victim, dst); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := copyFile(src, dst); err == nil {
+		t.Fatal("copyFile wrote through a symlink")
+	}
+	if got, _ := os.ReadFile(victim); string(got) != "original" {
+		t.Fatalf("victim = %q, overwritten through the symlink", got)
 	}
 }

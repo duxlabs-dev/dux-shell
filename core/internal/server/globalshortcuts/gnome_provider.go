@@ -148,7 +148,7 @@ func preferredTriggers(options map[string]dbus.Variant) []string {
 
 	triggers := make([]string, 0, len(accelerators))
 	for _, accelerator := range accelerators {
-		trigger := triggerFromGnomeAccelerator(accelerator)
+		trigger := triggerFromAccelerator(accelerator)
 		if trigger == "" {
 			continue
 		}

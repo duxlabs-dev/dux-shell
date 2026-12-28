@@ -2,12 +2,13 @@ package sysupdate
 
 import (
 	"os"
-	"regexp"
 	"strings"
+
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 )
 
 // Upgrades that only take effect after a reboot: kernels (linux*, kernel*, linux-image-*), systemd, glibc, firmware.
-var rebootPackageRe = regexp.MustCompile(`^(linux(-[a-z0-9]+)*|linux-image-.*|kernel(-.*)?|systemd(-[a-z]+)?|glibc|libc6|linux-firmware|dracut|mesa)$`)
+var rebootPackageRe = lazyregexp.New(`^(linux(-[a-z0-9]+)*|linux-image-.*|kernel(-.*)?|systemd(-[a-z]+)?|glibc|libc6|linux-firmware|dracut|mesa)$`)
 
 type RebootInfo struct {
 	Recommended bool     `json:"recommended"`
@@ -15,10 +16,12 @@ type RebootInfo struct {
 }
 
 func needsReboot(p Package) bool {
-	if p.Repo == RepoFlatpak || p.Repo == RepoAUR || p.Repo == RepoHomebrew {
+	if p.Uninstall || p.Repo == RepoFlatpak || p.Repo == RepoAUR || p.Repo == RepoHomebrew {
 		return false
 	}
-	return rebootPackageRe.MatchString(strings.ToLower(p.Name))
+	name := strings.ToLower(p.Name)
+	// linux-pam is a userspace library, not a kernel.
+	return !strings.HasPrefix(name, "linux-pam") && rebootPackageRe().MatchString(name)
 }
 
 func markRebootPackages(pkgs []Package) {

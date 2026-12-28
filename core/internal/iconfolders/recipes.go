@@ -11,10 +11,11 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
+	"sync"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 )
 
@@ -66,7 +67,9 @@ var (
 	recipeFiles embed.FS
 
 	// Plugin recipes come after these, so a plugin never changes a pack DMS already knows.
-	builtin = []*recipe{embedded("papirus"), breeze, embedded("adwaita"), embedded("tela"), embedded("colloid")}
+	builtin = sync.OnceValue(func() []*recipe {
+		return []*recipe{embedded("papirus"), breeze, embedded("adwaita"), embedded("tela"), embedded("colloid")}
+	})
 
 	breeze = &recipe{
 		name:    "breeze",
@@ -76,17 +79,17 @@ var (
 		recolor: recolorBreeze,
 	}
 
-	hexColor      = regexp.MustCompile(`#[0-9a-fA-F]{6}\b`)
-	recipeColor   = regexp.MustCompile(`^#[0-9a-f]{6}$`)
-	recipePalette = regexp.MustCompile(`^[a-z]+-[a-z0-9]+$`)
+	hexColor      = lazyregexp.New(`#[0-9a-fA-F]{6}\b`)
+	recipeColor   = lazyregexp.New(`^#[0-9a-f]{6}$`)
+	recipePalette = lazyregexp.New(`^[a-z]+-[a-z0-9]+$`)
 
-	svgTag          = regexp.MustCompile(`<[A-Za-z][^<>]*>`)
-	breezeAccent    = regexp.MustCompile(`\s+class="ColorScheme-Accent"`)
-	breezeText      = regexp.MustCompile(`\s+class="ColorScheme-Text"`)
-	breezeOpacity   = regexp.MustCompile(`\s*fill-opacity:\s*[0-9.]+;?`)
-	breezeBackStyle = regexp.MustCompile(`fill-opacity:\s*0?\.33\b`)
-	breezeBackAttr  = regexp.MustCompile(`fill-opacity="0?\.33"`)
-	ownFill         = regexp.MustCompile(`(^|[\s";])fill\s*[:=]`)
+	svgTag          = lazyregexp.New(`<[A-Za-z][^<>]*>`)
+	breezeAccent    = lazyregexp.New(`\s+class="ColorScheme-Accent"`)
+	breezeText      = lazyregexp.New(`\s+class="ColorScheme-Text"`)
+	breezeOpacity   = lazyregexp.New(`\s*fill-opacity:\s*[0-9.]+;?`)
+	breezeBackStyle = lazyregexp.New(`fill-opacity:\s*0?\.33\b`)
+	breezeBackAttr  = lazyregexp.New(`fill-opacity="0?\.33"`)
+	ownFill         = lazyregexp.New(`(^|[\s";])fill\s*[:=]`)
 	currentColor    = []byte("currentColor")
 )
 
@@ -117,7 +120,7 @@ func parseRecipe(name string, raw []byte) (*recipe, error) {
 		return nil, errors.New("no icons")
 	case len(d.Themes)+len(d.Icons)+len(d.Stock)+len(d.Colors) > maxRecipeEntries:
 		return nil, errors.New("too many entries")
-	case d.Palette != "" && !recipePalette.MatchString(d.Palette):
+	case d.Palette != "" && !recipePalette().MatchString(d.Palette):
 		return nil, fmt.Errorf("bad palette %q", d.Palette)
 	}
 	for _, pattern := range slices.Concat(d.Themes, d.Icons, d.Stock) {
@@ -128,7 +131,7 @@ func parseRecipe(name string, raw []byte) (*recipe, error) {
 	}
 	front := false
 	for color, roles := range d.Colors {
-		if !recipeColor.MatchString(color) || len(roles) == 0 {
+		if !recipeColor().MatchString(color) || len(roles) == 0 {
 			return nil, fmt.Errorf("bad color %q", color)
 		}
 		for _, role := range roles {
@@ -172,7 +175,7 @@ func (d *recipeData) recolor(svg []byte, ramp Ramp) ([]byte, bool) {
 	paint := map[string]string{"front": ramp.Front, "back": ramp.Back, "glyph": ramp.Glyph}
 	seen := map[string]int{}
 	front := false
-	out := hexColor.ReplaceAllFunc(svg, func(m []byte) []byte {
+	out := hexColor().ReplaceAllFunc(svg, func(m []byte) []byte {
 		color := strings.ToLower(string(m))
 		roles := d.Colors[color]
 		if len(roles) == 0 {
@@ -200,8 +203,8 @@ func isFolderName(icon string) bool {
 
 func (o *Options) recipeFor(theme string) *recipe {
 	match := func(r *recipe) bool { return r.matches(theme) }
-	if i := slices.IndexFunc(builtin, match); i >= 0 {
-		return builtin[i]
+	if i := slices.IndexFunc(builtin(), match); i >= 0 {
+		return builtin()[i]
 	}
 	plugins := o.pluginRecipes()
 	if i := slices.IndexFunc(plugins, match); i >= 0 {
@@ -291,21 +294,21 @@ func paletteOf(stock string, base map[string]bool) func(string) bool {
 // Colors are inline: KIconLoader swaps the stylesheet for the KDE scheme when FollowsColorScheme is set.
 func recolorBreeze(svg []byte, ramp Ramp) ([]byte, bool) {
 	changed := false
-	out := svgTag.ReplaceAllFunc(svg, func(tag []byte) []byte {
+	out := svgTag().ReplaceAllFunc(svg, func(tag []byte) []byte {
 		switch {
-		case breezeAccent.Match(tag) && bytes.Contains(tag, currentColor):
+		case breezeAccent().Match(tag) && bytes.Contains(tag, currentColor):
 			changed = true
-			return bytes.ReplaceAll(breezeAccent.ReplaceAll(tag, nil), currentColor, []byte(ramp.Front))
-		case breezeText.Match(tag) && bytes.Contains(tag, currentColor):
+			return bytes.ReplaceAll(breezeAccent().ReplaceAll(tag, nil), currentColor, []byte(ramp.Front))
+		case breezeText().Match(tag) && bytes.Contains(tag, currentColor):
 			// Glyphs at 0.6 opacity leave on_primary under 3:1 on some schemes, so the opacity is dropped.
-			tag = bytes.ReplaceAll(breezeOpacity.ReplaceAll(tag, nil), []byte(`;"`), []byte(`"`))
-			return bytes.ReplaceAll(breezeText.ReplaceAll(tag, nil), currentColor, []byte(ramp.Glyph))
-		case bytes.Contains(tag, []byte("class=")) || ownFill.Match(tag):
+			tag = bytes.ReplaceAll(breezeOpacity().ReplaceAll(tag, nil), []byte(`;"`), []byte(`"`))
+			return bytes.ReplaceAll(breezeText().ReplaceAll(tag, nil), currentColor, []byte(ramp.Glyph))
+		case bytes.Contains(tag, []byte("class=")) || ownFill().Match(tag):
 			return tag
 		}
 		// The back plate is a translucent black shape over the accent body.
-		tag = breezeBackStyle.ReplaceAll(tag, []byte("fill:"+ramp.Back))
-		return breezeBackAttr.ReplaceAll(tag, []byte(`fill="`+ramp.Back+`"`))
+		tag = breezeBackStyle().ReplaceAll(tag, []byte("fill:"+ramp.Back))
+		return breezeBackAttr().ReplaceAll(tag, []byte(`fill="`+ramp.Back+`"`))
 	})
 	if !changed {
 		return svg, false

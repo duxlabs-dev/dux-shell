@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/luaconfig"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 )
@@ -674,7 +675,7 @@ func luaBindOptFlags(optSuffix string) string {
 
 // Returned raw so per-device binds survive a rewrite.
 func luaBindOptDevice(optSuffix string) string {
-	loc := luaDeviceOptPattern.FindStringIndex(optSuffix)
+	loc := luaDeviceOptPattern().FindStringIndex(optSuffix)
 	if loc == nil {
 		return ""
 	}
@@ -705,7 +706,7 @@ func luaBindOptDevice(optSuffix string) string {
 	return ""
 }
 
-var luaDeviceOptPattern = regexp.MustCompile(`\bdevice\s*=\s*\{`)
+var luaDeviceOptPattern = lazyregexp.New(`\bdevice\s*=\s*\{`)
 
 func luaBindOptDescription(optSuffix string) string {
 	return luaTableStringField(optSuffix, "description")

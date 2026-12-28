@@ -422,7 +422,6 @@ func (m *Manager) Close() {
 		m.stateMutex.Unlock()
 		if signals != nil {
 			m.sessionConn.RemoveSignal(signals)
-			close(signals)
 		}
 	}
 }

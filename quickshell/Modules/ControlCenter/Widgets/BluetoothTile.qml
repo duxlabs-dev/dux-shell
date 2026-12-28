@@ -16,13 +16,29 @@ CcTile {
         return adapter.devices.values.find(dev => dev && (dev.paired || dev.trusted) && dev.connected) || null;
     }
 
-    function deviceLabel(device) {
-        const name = device.name || device.alias || device.deviceName || I18n.tr("Connected Device", "bluetooth status");
+    readonly property var connectingDevice: {
+        if (!live || !adapterOn || !adapter.devices)
+            return null;
+        return adapter.devices.values.find(dev => dev && (dev.pairing || dev.state === BluetoothDeviceState.Connecting)) || null;
+    }
+
+    function deviceName(device, fallback) {
+        return device.name || device.alias || device.deviceName || (fallback !== undefined ? fallback : I18n.tr("Connected Device", "bluetooth status"));
+    }
+
+    function deviceBattery(device) {
         if (device.batteryAvailable)
-            return `${name} • ${Math.round(device.battery * 100)}%`;
+            return `${Math.round(device.battery * 100)}%`;
+        const name = deviceName(device);
         const lowered = name.toLowerCase();
         const btBattery = BatteryService.bluetoothDevices.find(dev => dev.name === name || dev.name.toLowerCase().includes(lowered) || lowered.includes(dev.name.toLowerCase()));
-        return btBattery ? `${name} • ${btBattery.percentage}%` : name;
+        return btBattery ? `${btBattery.percentage}%` : "";
+    }
+
+    function deviceLabel(device) {
+        const name = deviceName(device);
+        const battery = deviceBattery(device);
+        return battery ? `${name} • ${battery}` : name;
     }
 
     iconName: "bluetooth"
@@ -36,7 +52,11 @@ CcTile {
             return I18n.tr("Bluetooth", "bluetooth status");
         if (!adapter)
             return I18n.tr("No adapter", "bluetooth status");
-        return adapter.enabled ? I18n.tr("Enabled", "bluetooth status") : I18n.tr("Disabled", "bluetooth status");
+        if (!adapterOn)
+            return I18n.tr("Bluetooth is off", "bluetooth status");
+        if (BluetoothService.connecting)
+            return (connectingDevice && deviceName(connectingDevice, "")) || I18n.tr("Bluetooth", "bluetooth status");
+        return primaryDevice ? deviceName(primaryDevice) : I18n.tr("Not connected", "bluetooth status");
     }
     denseTitle: {
         if (!adapter)
@@ -47,10 +67,12 @@ CcTile {
         if (!BluetoothService.available)
             return I18n.tr("No adapters", "bluetooth status");
         if (!adapterOn)
-            return I18n.tr("Off", "bluetooth status");
+            return "";
         if (BluetoothService.connecting)
             return I18n.tr("Connecting...", "bluetooth status");
-        return primaryDevice ? deviceLabel(primaryDevice) : I18n.tr("No devices", "bluetooth status");
+        if (!primaryDevice)
+            return I18n.tr("Select device", "bluetooth status");
+        return deviceBattery(primaryDevice) || I18n.tr("Connected", "bluetooth status");
     }
     active: adapterOn
     showExpand: true

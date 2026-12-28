@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -19,6 +18,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/dank16"
 	"github.com/duxlabs-dev/dux-shell/core/internal/iconfolders"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/godbus/dbus/v5"
@@ -51,11 +51,13 @@ type TemplateDef struct {
 	Flatpaks           []string
 	ConfigDirs         []string
 	ConfigFile         string
-	FlatpakConfigPath  string
+	FlatpakConfigDir   string // the app's config dir inside each flatpak's ~/.var/app/<id>
 	Kind               TemplateKind
 	RunUnconditionally bool
 	RequiredEnv        string
 }
+
+var discordFlatpaks = []string{"com.discordapp.Discord", "com.discordapp.DiscordCanary"}
 
 var templateRegistry = []TemplateDef{
 	{ID: "gtk", Kind: TemplateKindGTK, RunUnconditionally: true},
@@ -65,11 +67,13 @@ var templateRegistry = []TemplateDef{
 	{ID: "qt5ct", Commands: []string{"qt5ct"}, ConfigFile: "qt5ct.toml"},
 	{ID: "qt6ct", Commands: []string{"qt6ct"}, ConfigFile: "qt6ct.toml"},
 	{ID: "fcitx5", Commands: []string{"fcitx5"}, ConfigDirs: []string{"fcitx5"}, ConfigFile: "fcitx5.toml"},
-	{ID: "firefox", Commands: []string{"firefox"}, ConfigFile: "firefox.toml"},
+	{ID: "firefox", Commands: []string{"firefox", "librewolf", "floorp", "waterfox"}, Flatpaks: []string{"org.mozilla.firefox", "io.gitlab.librewolf-community", "one.ablaze.floorp", "net.waterfox.waterfox"}, ConfigFile: "firefox.toml"},
 	{ID: "pywalfox", Commands: []string{"pywalfox"}, ConfigFile: "pywalfox.toml"},
 	{ID: "zenbrowser", Commands: []string{"zen", "zen-browser", "zen-beta", "zen-twilight"}, Flatpaks: []string{"app.zen_browser.zen"}, ConfigFile: "zenbrowser.toml"},
-	{ID: "vesktop", Commands: []string{"vesktop"}, Flatpaks: []string{"dev.vencord.Vesktop"}, ConfigDirs: []string{"vesktop"}, ConfigFile: "vesktop.toml", FlatpakConfigPath: "dev.vencord.Vesktop/config"},
-	{ID: "vencord", Commands: []string{"discord", "Discord", "discord-canary", "DiscordCanary"}, Flatpaks: []string{"com.discordapp.Discord", "com.discordapp.DiscordCanary"}, ConfigDirs: []string{"Vencord"}, ConfigFile: "vencord.toml"},
+	{ID: "vesktop", Commands: []string{"vesktop"}, Flatpaks: []string{"dev.vencord.Vesktop"}, ConfigDirs: []string{"vesktop"}, ConfigFile: "vesktop.toml", FlatpakConfigDir: "config"},
+	{ID: "vencord", Commands: []string{"discord", "Discord", "discord-canary", "DiscordCanary"}, Flatpaks: discordFlatpaks, ConfigDirs: []string{"Vencord"}, ConfigFile: "vencord.toml", FlatpakConfigDir: "config"},
+	{ID: "equicord", Flatpaks: discordFlatpaks, ConfigDirs: []string{"Equicord"}, ConfigFile: "equicord.toml", FlatpakConfigDir: "config"},
+	{ID: "betterdiscord", Flatpaks: discordFlatpaks, ConfigDirs: []string{"BetterDiscord"}, ConfigFile: "betterdiscord.toml", FlatpakConfigDir: "config"},
 	{ID: "equibop", Commands: []string{"equibop"}, ConfigDirs: []string{"equibop"}, ConfigFile: "equibop.toml"},
 	{ID: "ghostty", Commands: []string{"ghostty"}, ConfigFile: "ghostty.toml", Kind: TemplateKindTerminal},
 	{ID: "kitty", Commands: []string{"kitty"}, ConfigFile: "kitty.toml", Kind: TemplateKindTerminal},
@@ -107,13 +111,17 @@ type Options struct {
 	SourceMode          string
 	SeedColor           string
 	Spec                string
+	SurfaceTint         string // off, low, default or high; SpecDMS only
 	RunUserTemplates    bool
 	ColorsOnly          bool
 	StockColors         string
 	SyncModeWithPortal  bool
+	ChromiumPolicy      bool
+	BrowserProfiles     bool
 	TerminalsAlwaysDark bool
 	TerminalOpacity     int
 	TerminalPalette     string
+	TerminalColors      string
 	SkipTemplates       string
 	IconFolders         bool
 	IconAppStyle        string // color, tinted, themed, monochrome or glass
@@ -131,6 +139,10 @@ type Options struct {
 	IconShadow          bool
 	IconFinishStrength  int // 0–100; -1 keeps the pack's default
 	AppChecker          utils.AppChecker
+
+	smartVariant              string
+	asyncBrowsers             bool // set by the queue, whose daemon outlives the run
+	browserDark, browserLight string
 }
 
 type ColorsOutput struct {
@@ -167,6 +179,8 @@ func nestedSchemeColors(colors, mode string) SchemeColors {
 	}
 }
 
+const schemeSmart = "scheme-smart"
+
 var previewSchemeTypes = []string{
 	"scheme-tonal-spot",
 	"scheme-vibrant",
@@ -186,71 +200,76 @@ func PreviewSchemes(sourceColor string, contrast float64, imagePath, spec string
 
 	previews := make(map[string]SchemePreview, len(previewSchemeTypes)+1)
 	for _, schemeType := range previewSchemeTypes {
-		if UsesSpecGenerator(spec, schemeType) {
-			colors, err := GenerateSpecColors(sourceColor, schemeType, contrast, ColorModeDark, spec)
-			if err != nil {
-				return nil, fmt.Errorf("preview %s: %w", schemeType, err)
-			}
-			previews[schemeType] = SchemePreview{Dark: nestedSchemeColors(colors, "dark"), Light: nestedSchemeColors(colors, "light")}
-			continue
-		}
-		output, err := runMatugenDryRun(&Options{
-			Kind:        "hex",
-			Value:       sourceColor,
-			Mode:        ColorModeDark,
-			MatugenType: schemeType,
-			Contrast:    contrast,
-		})
+		preview, err := previewScheme(sourceColor, schemeType, contrast, spec)
 		if err != nil {
-			return nil, fmt.Errorf("preview %s: %w", schemeType, err)
+			return nil, err
 		}
-
-		dark := schemeColors(output, "dark")
-		light := schemeColors(output, "light")
-		if dark.Primary == "" || light.Primary == "" {
-			return nil, fmt.Errorf("preview %s: primary colors missing from matugen output", schemeType)
-		}
-		previews[schemeType] = SchemePreview{Dark: dark, Light: light}
+		previews[schemeType] = preview
 	}
 
-	previews["scheme-smart"] = smartSchemePreview(previews["scheme-tonal-spot"], sourceColor, contrast, imagePath)
+	smart, err := previewScheme(sourceColor, previewSmartVariant(imagePath), contrast, Spec2021)
+	if err != nil {
+		return nil, err
+	}
+	previews[schemeSmart] = smart
 	return previews, nil
 }
 
-func smartSchemePreview(fallback SchemePreview, sourceColor string, contrast float64, imagePath string) SchemePreview {
-	flags, err := detectMatugenVersion()
-	if err != nil || !flags.isV42 {
-		return fallback
+func previewScheme(sourceColor, schemeType string, contrast float64, spec string) (SchemePreview, error) {
+	if UsesSpecGenerator(spec, schemeType) {
+		colors, err := GenerateSpecColors(sourceColor, schemeType, contrast, ColorModeDark, spec, "")
+		if err != nil {
+			return SchemePreview{}, fmt.Errorf("preview %s: %w", schemeType, err)
+		}
+		return SchemePreview{Dark: nestedSchemeColors(colors, "dark"), Light: nestedSchemeColors(colors, "light")}, nil
 	}
-	opts := &Options{
+	run, err := runMatugenDryRun(&Options{
 		Kind:        "hex",
 		Value:       sourceColor,
 		Mode:        ColorModeDark,
-		MatugenType: "scheme-smart",
+		MatugenType: schemeType,
 		Contrast:    contrast,
+	})
+	if err != nil {
+		return SchemePreview{}, fmt.Errorf("preview %s: %w", schemeType, err)
 	}
-	if imagePath != "" {
-		opts.Kind = "image"
-		opts.Value = imagePath
+	preview := SchemePreview{Dark: schemeColors(run.json, "dark"), Light: schemeColors(run.json, "light")}
+	if preview.Dark.Primary == "" || preview.Light.Primary == "" {
+		return SchemePreview{}, fmt.Errorf("preview %s: primary colors missing from matugen output", schemeType)
 	}
+	return preview, nil
+}
+
+// The source color already is the build's seed, so only the variant comes from the image.
+func previewSmartVariant(imagePath string) string {
+	const fallback = "scheme-tonal-spot"
+	if imagePath == "" || !SupportsSmart() {
+		return fallback
+	}
+	opts := &Options{Kind: "image", Value: imagePath, Mode: ColorModeDark, MatugenType: schemeSmart}
 	_, cleanup, err := stageImageSource(opts)
 	if err != nil {
 		log.Warnf("Smart scheme preview failed falling back to tonal-spot: %v", err)
 		return fallback
 	}
 	defer cleanup()
-	output, err := runMatugenDryRun(opts)
+	run, err := runMatugenDryRun(opts)
 	if err != nil {
 		log.Warnf("Smart scheme preview failed falling back to tonal-spot: %v", err)
 		return fallback
 	}
-	dark := schemeColors(output, "dark")
-	light := schemeColors(output, "light")
-	if dark.Primary == "" || light.Primary == "" {
-		log.Warn("Smart scheme preview failed falling back to tonal-spot: primary colors missing from matugen output")
+	if run.smartVariant == "" {
+		log.Warn("Smart scheme preview falling back to tonal-spot: matugen did not report a variant")
 		return fallback
 	}
-	return SchemePreview{Dark: dark, Light: light}
+	return run.smartVariant
+}
+
+func (o *Options) renderType() string {
+	if o.MatugenType == schemeSmart && o.smartVariant != "" {
+		return o.smartVariant
+	}
+	return o.MatugenType
 }
 
 func (o *Options) ColorsOutput() string {
@@ -342,6 +361,8 @@ func Run(opts Options) error {
 	if err != nil {
 		return err
 	}
+	// Registered first so it runs after the lock is released: a password prompt must not hold it.
+	defer syncBrowsers(&opts)
 	defer releaseMatugenLock(lock)
 
 	log.Infof("Building theme: %s %s (%s)", opts.Kind, opts.Value, opts.Mode)
@@ -376,11 +397,15 @@ func buildOnce(opts *Options) (bool, error) {
 		return false, err
 	}
 	defer cleanup()
-	smartJSON, err := resolveSmartMode(opts, flags)
+	seeds := loadSeedCache(opts.StateDir)
+	if hasUserConfig(opts) {
+		seeds.userConfig = userConfigSection(opts)
+	}
+	smartRun, err := resolveSmartMode(opts, seeds, sourceImage, flags)
 	if err != nil {
 		return false, err
 	}
-	seeds := loadSeedCache(opts.StateDir)
+	smartRun = resolveSmartVariant(opts, seeds, sourceImage, flags.version, smartRun)
 
 	tmpDir, err := os.MkdirTemp("", "matugen-templates-*")
 	if err != nil {
@@ -391,6 +416,7 @@ func buildOnce(opts *Options) (bool, error) {
 	oldColors, _ := os.ReadFile(opts.ColorsOutput())
 
 	var primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight string
+	var browserDark, browserLight string
 	var dank16JSON string
 	var importArgs, args []string
 
@@ -426,6 +452,8 @@ func buildOnce(opts *Options) (bool, error) {
 		surfaceLight = extractNestedColor(opts.StockColors, "surface", "light")
 		containerDark = extractNestedColor(opts.StockColors, "primary_container", "dark")
 		containerLight = extractNestedColor(opts.StockColors, "primary_container", "light")
+		browserDark = extractNestedColor(opts.StockColors, "surface_container", "dark")
+		browserLight = extractNestedColor(opts.StockColors, "surface_container", "light")
 
 		if primaryDark == "" {
 			return false, fmt.Errorf("failed to extract primary dark from stock colors")
@@ -434,8 +462,8 @@ func buildOnce(opts *Options) (bool, error) {
 			primaryLight = primaryDark
 		}
 
-		dank16JSON = generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, "")
-		dank16TermJSON := generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, opts.TerminalPalette)
+		dank16JSON = generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, "", themePalettes{})
+		dank16TermJSON := generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, opts.TerminalPalette, parseTerminalColors(opts.TerminalColors))
 		importData := fmt.Sprintf(`{"colors": %s, "dank16": %s, "dank16term": %s}`, opts.StockColors, dank16JSON, dank16TermJSON)
 		importArgs = []string{"--import-json-string", importData}
 
@@ -446,14 +474,14 @@ func buildOnce(opts *Options) (bool, error) {
 
 		if opts.Kind == "image" {
 			seed, err := seeds.resolve(sourceImage, opts.SourceMode, flags.version, func() (string, error) {
-				if seed, err := matugenSeed(smartJSON); err == nil {
+				if seed, err := matugenSeed(smartRun.json); err == nil {
 					return seed, nil
 				}
-				output, err := runMatugenDryRun(opts)
+				run, err := runMatugenDryRun(opts)
 				if err != nil {
 					return "", err
 				}
-				return matugenSeed(output)
+				return matugenSeed(run.json)
 			})
 			if err != nil {
 				log.Warnf("Seed resolution failed for %s, running matugen on the image: %v", sourceImage, err)
@@ -464,10 +492,11 @@ func buildOnce(opts *Options) (bool, error) {
 			}
 		}
 
-		matJSON, err := runMatugenDryRun(opts)
+		run, err := runMatugenDryRun(opts)
 		if err != nil {
 			return false, fmt.Errorf("matugen dry-run failed: %w", err)
 		}
+		matJSON := run.json
 
 		// The 2025 spec is generated here from the seed matugen settled on and
 		// overrides matugen's own roles through the import, so templates,
@@ -478,7 +507,7 @@ func buildOnce(opts *Options) (bool, error) {
 			if opts.Kind != "hex" {
 				seed = extractMatugenColor(matJSON, "source_color", "dark")
 			}
-			specColors, err = GenerateSpecColors(seed, opts.MatugenType, opts.Contrast, opts.Mode, opts.Spec)
+			specColors, err = GenerateSpecColors(seed, opts.MatugenType, opts.Contrast, opts.Mode, opts.Spec, opts.SurfaceTint)
 			if err != nil {
 				return false, fmt.Errorf("spec %s palette failed: %w", opts.Spec, err)
 			}
@@ -496,6 +525,8 @@ func buildOnce(opts *Options) (bool, error) {
 		surfaceLight = extract("surface", "light")
 		containerDark = extract("primary_container", "dark")
 		containerLight = extract("primary_container", "light")
+		browserDark = extract("surface_container", "dark")
+		browserLight = extract("surface_container", "light")
 
 		if primaryDark == "" {
 			return false, fmt.Errorf("failed to extract primary color")
@@ -504,9 +535,9 @@ func buildOnce(opts *Options) (bool, error) {
 			primaryLight = primaryDark
 		}
 
-		dank16JSON = generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, "")
+		dank16JSON = generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, "", themePalettes{})
 		// The terminal palette only reaches the terminal templates; editor themes and user templates keep dank16.
-		dank16Term := paletteInjection{Namespace: "dank16term", JSON: generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, opts.TerminalPalette)}
+		dank16Term := paletteInjection{Namespace: "dank16term", JSON: generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight, opts.Mode, opts.TerminalPalette, themePalettes{})}
 		injections := append([]paletteInjection{dank16Term}, InjectedPalettes(opts.ConfigDir, sourceImage, opts.Mode)...)
 		importArgs = []string{"--import-json-string", buildImportData(dank16JSON, sourceImage, specColors, injections)}
 
@@ -517,7 +548,7 @@ func buildOnce(opts *Options) (bool, error) {
 		default:
 			args = []string{opts.Kind, opts.Value}
 		}
-		args = append(args, "-m", string(opts.Mode), "-t", opts.MatugenType)
+		args = append(args, "-m", string(opts.Mode), "-t", opts.renderType())
 	}
 	args = appendContrastArg(args, opts.Contrast)
 	args = append(args, importArgs...)
@@ -533,6 +564,7 @@ func buildOnce(opts *Options) (bool, error) {
 		return false, err
 	}
 	signalTerminals(opts)
+	opts.browserDark, opts.browserLight = browserDark, browserLight
 
 	// Before the gate: a newly picked icon theme needs its overlay even when the colors did not move.
 	iconTheme, regenerated := syncIconFolders(opts)
@@ -583,6 +615,19 @@ func buildOnce(opts *Options) (bool, error) {
 	}
 
 	return true, nil
+}
+
+// Chromium builds its frame from the policy color and picks light or dark from it, so it gets the surface.
+func syncBrowsers(opts *Options) {
+	if opts.browserDark == "" {
+		return
+	}
+	syncGeckoProfiles(opts)
+	color := opts.browserDark
+	if opts.Mode == ColorModeLight {
+		color = opts.browserLight
+	}
+	queueChromiumPolicy(opts.asyncBrowsers, opts.ChromiumPolicy, opts.AppChecker, color)
 }
 
 // RunIconFolders takes the run lock so it lands after a run in flight, whose options may be stale.
@@ -746,24 +791,28 @@ func buildImportData(dank16JSON, image, colors string, injections []paletteInjec
 	return "{" + strings.Join(fields, ", ") + "}"
 }
 
+const emptyConfigSection = "[config]\n\n"
+
+func hasUserConfig(opts *Options) bool {
+	return strings.TrimSpace(userConfigSection(opts)) != strings.TrimSpace(emptyConfigSection)
+}
+
 func userConfigSection(opts *Options) string {
 	if !opts.RunUserTemplates || opts.ConfigDir == "" {
-		return "[config]\n\n"
+		return emptyConfigSection
 	}
 	data, err := os.ReadFile(filepath.Join(opts.ConfigDir, "matugen", "config.toml"))
 	if err != nil {
-		return "[config]\n\n"
+		return emptyConfigSection
 	}
 	section := extractTOMLSection(string(data), "[config]", "\n[templates")
 	if section == "" {
-		return "[config]\n\n"
+		return emptyConfigSection
 	}
 	return section + "\n"
 }
 
 func buildMergedConfig(opts *Options, cfgFile *os.File, tmpDir string) error {
-	userConfigPath := filepath.Join(opts.ConfigDir, "matugen", "config.toml")
-
 	cfgFile.WriteString(userConfigSection(opts))
 
 	baseConfigPath := filepath.Join(opts.ShellDir, "matugen", "configs", "base.toml")
@@ -812,41 +861,71 @@ output_path = '%s'
 				appendConfig(opts, cfgFile, tmpl.Commands, tmpl.Flatpaks, tmpl.ConfigDirs, tmpl.ConfigFile)
 			}
 		default:
-			flatpaks := tmpl.Flatpaks
-			if tmpl.FlatpakConfigPath != "" {
-				flatpaks = nil
-			}
-			appendConfig(opts, cfgFile, tmpl.Commands, flatpaks, tmpl.ConfigDirs, tmpl.ConfigFile)
-			if tmpl.FlatpakConfigPath != "" {
-				appendFlatpakConfig(opts, cfgFile, tmpl.Flatpaks, tmpl.ConfigFile, tmpl.FlatpakConfigPath)
-			}
-		}
-	}
-
-	if opts.RunUserTemplates {
-		if data, err := os.ReadFile(userConfigPath); err == nil {
-			templatesSection := extractTOMLSection("\n"+string(data), "\n[templates", "\n[config]")
-			if templatesSection != "" {
-				cfgFile.WriteString(templatesSection)
-				cfgFile.WriteString("\n")
-			}
-		}
-	}
-
-	userPluginConfigDir := filepath.Join(opts.ConfigDir, "matugen", "dms", "configs")
-	if entries, err := os.ReadDir(userPluginConfigDir); err == nil {
-		for _, entry := range entries {
-			if !strings.HasSuffix(entry.Name(), ".toml") {
+			if tmpl.FlatpakConfigDir == "" {
+				appendConfig(opts, cfgFile, tmpl.Commands, tmpl.Flatpaks, tmpl.ConfigDirs, tmpl.ConfigFile)
 				continue
 			}
-			if data, err := os.ReadFile(filepath.Join(userPluginConfigDir, entry.Name())); err == nil {
-				cfgFile.WriteString(string(data))
-				cfgFile.WriteString("\n")
+			if tmpl.Commands != nil || configDirExists(tmpl.ConfigDirs) {
+				appendConfig(opts, cfgFile, tmpl.Commands, nil, tmpl.ConfigDirs, tmpl.ConfigFile)
+			}
+			for _, configPath := range flatpakConfigPaths(opts.AppChecker, tmpl) {
+				appendFlatpakConfig(opts, cfgFile, tmpl.ConfigFile, configPath)
 			}
 		}
+	}
+
+	for _, section := range userTemplateSections(opts) {
+		cfgFile.WriteString(pinSmartTemplates(section, opts.smartVariant) + "\n")
 	}
 
 	return nil
+}
+
+func userTemplateSections(opts *Options) []string {
+	var sections []string
+	if opts.RunUserTemplates {
+		if data, err := os.ReadFile(filepath.Join(opts.ConfigDir, "matugen", "config.toml")); err == nil {
+			if section := extractTOMLSection("\n"+string(data), "\n[templates", "\n[config]"); section != "" {
+				sections = append(sections, section)
+			}
+		}
+	}
+
+	pluginConfigDir := filepath.Join(opts.ConfigDir, "matugen", "dms", "configs")
+	entries, err := os.ReadDir(pluginConfigDir)
+	if err != nil {
+		return sections
+	}
+	for _, entry := range entries {
+		if !strings.HasSuffix(entry.Name(), ".toml") {
+			continue
+		}
+		if data, err := os.ReadFile(filepath.Join(pluginConfigDir, entry.Name())); err == nil {
+			sections = append(sections, string(data))
+		}
+	}
+	return sections
+}
+
+var smartTemplateRe = lazyregexp.New(`(\btype\s*=\s*)["']SchemeSmart["']`)
+
+// matugen cannot resolve SchemeSmart once the wallpaper has become a hex seed.
+func pinSmartTemplates(section, variant string) string {
+	if variant == "" {
+		return section
+	}
+	name := ""
+	for word := range strings.SplitSeq(variant, "-") {
+		name += strings.ToUpper(word[:1]) + word[1:]
+	}
+	return smartTemplateRe().ReplaceAllString(section, `${1}"`+name+`"`)
+}
+
+func wantsSmartVariant(opts *Options) bool {
+	if opts.MatugenType == schemeSmart {
+		return true
+	}
+	return !opts.ColorsOnly && slices.ContainsFunc(userTemplateSections(opts), smartTemplateRe().MatchString)
 }
 
 func appendConfig(
@@ -860,8 +939,31 @@ func appendConfig(
 	appendConfigContent(opts, cfgFile, checkCmd, checkFlatpaks, checkConfigDirs, fileName, "")
 }
 
-func appendFlatpakConfig(opts *Options, cfgFile *os.File, checkFlatpaks []string, fileName, configPath string) {
-	appendConfigContent(opts, cfgFile, nil, checkFlatpaks, nil, fileName, configPath)
+func appendFlatpakConfig(opts *Options, cfgFile *os.File, fileName, configPath string) {
+	appendConfigContent(opts, cfgFile, nil, nil, nil, fileName, configPath)
+}
+
+// Only flatpaks that already hold the app's dir, so plain Discord never gets a Vencord dir.
+func flatpakConfigPaths(checker utils.AppChecker, tmpl TemplateDef) []string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return nil
+	}
+	var paths []string
+	for _, id := range tmpl.Flatpaks {
+		if !checker.FlatpakExists(id) {
+			continue
+		}
+		configPath := id + "/" + tmpl.FlatpakConfigDir
+		for _, dir := range tmpl.ConfigDirs {
+			info, err := os.Stat(filepath.Join(home, ".var", "app", configPath, dir))
+			if err == nil && info.IsDir() {
+				paths = append(paths, configPath)
+				break
+			}
+		}
+	}
+	return paths
 }
 
 func appendConfigContent(
@@ -891,13 +993,18 @@ func appendConfigContent(
 		lines := strings.Split(content, "\n")
 		for i, line := range lines {
 			if strings.HasPrefix(line, "[templates.") && strings.HasSuffix(line, "]") {
-				lines[i] = strings.TrimSuffix(line, "]") + "-flatpak]"
+				lines[i] = strings.TrimSuffix(line, "]") + "-flatpak-" + flatpakSectionSuffix(flatpakConfigPath) + "]"
 			}
 		}
 		content = strings.Join(lines, "\n")
 	}
 	cfgFile.WriteString(substituteVars(content, opts.ShellDir))
 	cfgFile.WriteString("\n")
+}
+
+func flatpakSectionSuffix(configPath string) string {
+	id, _, _ := strings.Cut(configPath, "/")
+	return strings.ToLower(strings.ReplaceAll(id, ".", "-"))
 }
 
 func appendTerminalConfig(opts *Options, cfgFile *os.File, tmpDir string, checkCmd []string, checkFlatpaks []string, fileName string) {
@@ -960,7 +1067,7 @@ func appendTerminalConfig(opts *Options, cfgFile *os.File, tmpDir string, checkC
 }
 
 func terminalOpacityManaged(opts *Options) bool {
-	return opts.TerminalOpacity >= 1 && opts.TerminalOpacity <= 99
+	return opts.TerminalOpacity >= 1 && opts.TerminalOpacity <= 100
 }
 
 func applyTerminalTemplate(name, content string, opts *Options) string {
@@ -1261,11 +1368,11 @@ func execMatugen(args []string) error {
 	return fmt.Errorf("matugen: %w\n%s", runErr, tail)
 }
 
-var ansiEscapeRe = regexp.MustCompile(`\x1b\[[0-9;]*[a-zA-Z]`)
+var ansiEscapeRe = lazyregexp.New(`\x1b\[[0-9;]*[a-zA-Z]`)
 
 func stderrTail(output string, maxLines int) string {
 	var lines []string
-	for _, line := range strings.Split(ansiEscapeRe.ReplaceAllString(output, ""), "\n") {
+	for _, line := range strings.Split(ansiEscapeRe().ReplaceAllString(output, ""), "\n") {
 		if line = strings.TrimSpace(line); line != "" {
 			lines = append(lines, line)
 		}
@@ -1276,26 +1383,46 @@ func stderrTail(output string, maxLines int) string {
 	return strings.Join(lines, "\n")
 }
 
-func runMatugenDryRun(opts *Options) (string, error) {
+type dryRun struct {
+	json         string
+	smartVariant string
+}
+
+func runMatugenDryRun(opts *Options) (dryRun, error) {
 	flags, err := detectMatugenVersion()
 	if err != nil {
-		return "", err
+		return dryRun{}, err
 	}
 
-	output, dryErr := execDryRun(opts, flags)
+	run, dryErr := execDryRun(opts, flags)
 	if dryErr == nil {
-		return output, nil
+		return run, nil
 	}
 
 	log.Warnf("Matugen dry-run failed (v4=%v): %v", flags.isV4, dryErr)
 
 	newFlags, changed := redetectMatugenVersion(flags)
 	if !changed {
-		return "", dryErr
+		return dryRunWithoutUserConfig(opts, flags, dryErr)
 	}
 
 	log.Warnf("Matugen version changed (v4: %v -> %v), retrying dry-run", flags.isV4, newFlags.isV4)
 	return execDryRun(opts, newFlags)
+}
+
+// A source_color_index can be valid for one wallpaper and out of range for the next.
+func dryRunWithoutUserConfig(opts *Options, flags matugenFlags, dryErr error) (dryRun, error) {
+	if opts.Kind != "image" || !hasUserConfig(opts) {
+		return dryRun{}, dryErr
+	}
+	plain := *opts
+	plain.RunUserTemplates = false
+	run, err := execDryRun(&plain, flags)
+	if err != nil {
+		return dryRun{}, dryErr
+	}
+	log.Warnf("matugen rejected the [config] in matugen/config.toml for %s, picking its color without it", opts.Value)
+	return run, nil
 }
 
 // matugen aborts on a config file it cannot deserialize, and without -c it
@@ -1313,10 +1440,10 @@ func writeDryRunConfig(opts *Options) (string, error) {
 	return cfgFile.Name(), nil
 }
 
-func execDryRun(opts *Options, flags matugenFlags) (string, error) {
+func execDryRun(opts *Options, flags matugenFlags) (dryRun, error) {
 	cfgPath, err := writeDryRunConfig(opts)
 	if err != nil {
-		return "", err
+		return dryRun{}, err
 	}
 	defer os.Remove(cfgPath)
 
@@ -1327,11 +1454,17 @@ func execDryRun(opts *Options, flags matugenFlags) (string, error) {
 	default:
 		baseArgs = []string{opts.Kind, opts.Value}
 	}
-	baseArgs = append(baseArgs, "-m", string(opts.Mode), "-t", opts.MatugenType, "-c", cfgPath, "--json", "hex", "--dry-run")
+	baseArgs = append(baseArgs, "-m", string(opts.Mode), "-t", opts.renderType(), "-c", cfgPath, "--json", "hex", "--dry-run")
 	baseArgs = appendContrastArg(baseArgs, opts.Contrast)
 	if flags.isV4 {
 		baseArgs = append(baseArgs, sourceSelectionArgs(opts.SourceMode, flags.supportsPrefer)...)
 		baseArgs = append(baseArgs, "--old-json-output")
+	}
+
+	// matugen 4.2 names the variant scheme-smart picked only in the verbose log.
+	judgesImage := opts.renderType() == schemeSmart && opts.Kind == "image"
+	if judgesImage {
+		baseArgs = append(baseArgs, "--verbose")
 	}
 
 	cmd := exec.Command("matugen", baseArgs...)
@@ -1341,9 +1474,9 @@ func execDryRun(opts *Options, flags matugenFlags) (string, error) {
 	output, err := cmd.Output()
 	if err != nil {
 		if tail := stderrTail(stderr.String(), 6); tail != "" {
-			return "", fmt.Errorf("matugen %v failed (v4=%v): %s", baseArgs, flags.isV4, tail)
+			return dryRun{}, fmt.Errorf("matugen %v failed (v4=%v): %s", baseArgs, flags.isV4, tail)
 		}
-		return "", fmt.Errorf("matugen %v failed (v4=%v): %w", baseArgs, flags.isV4, err)
+		return dryRun{}, fmt.Errorf("matugen %v failed (v4=%v): %w", baseArgs, flags.isV4, err)
 	}
 	clean := string(output)
 	// Some matugen builds print a warning line to stdout (e.g. scheme-smart
@@ -1355,7 +1488,26 @@ func execDryRun(opts *Options, flags matugenFlags) (string, error) {
 			clean = clean[idx+1:]
 		}
 	}
-	return strings.ReplaceAll(clean, "\n", ""), nil
+	run := dryRun{json: strings.ReplaceAll(clean, "\n", "")}
+	if judgesImage {
+		run.smartVariant = parseSmartVariant(stderr.String())
+	}
+	return run, nil
+}
+
+var smartVariantRe = lazyregexp.New(`variant=(Scheme\w+)`)
+
+func parseSmartVariant(stderr string) string {
+	match := smartVariantRe().FindStringSubmatch(ansiEscapeRe().ReplaceAllString(stderr, ""))
+	if match == nil {
+		return ""
+	}
+	for _, schemeType := range previewSchemeTypes {
+		if strings.EqualFold(strings.ReplaceAll(schemeType, "-", ""), match[1]) {
+			return schemeType
+		}
+	}
+	return ""
 }
 
 func extractMatugenColor(jsonStr, colorName, variant string) string {
@@ -1393,31 +1545,68 @@ func extractTopLevelString(jsonStr, key string) string {
 	return ""
 }
 
-func resolveSmartMode(opts *Options, flags matugenFlags) (string, error) {
-	if opts.MatugenType == "scheme-smart" && !flags.isV42 {
-		return "", fmt.Errorf("scheme-smart requires matugen 4.2+")
+func resolveSmartMode(opts *Options, seeds *seedCache, sourceImage string, flags matugenFlags) (dryRun, error) {
+	if opts.MatugenType == schemeSmart && !flags.isV42 {
+		return dryRun{}, fmt.Errorf("scheme-smart requires matugen 4.2+")
 	}
 	if opts.Mode != ColorModeSmart {
-		return "", nil
+		return dryRun{}, nil
 	}
 	if !flags.isV42 {
-		return "", fmt.Errorf("smart mode requires matugen 4.2+")
+		return dryRun{}, fmt.Errorf("smart mode requires matugen 4.2+")
 	}
 	if opts.Kind != "image" || opts.StockColors != "" {
 		opts.Mode = ColorModeDark
-		return "", nil
+		return dryRun{}, nil
 	}
-	output, err := runMatugenDryRun(opts)
+	var run dryRun
+	resolved, err := seeds.resolve(sourceImage, smartModeKey, flags.version, func() (string, error) {
+		var err error
+		run, err = runMatugenDryRun(opts)
+		if err != nil {
+			return "", err
+		}
+		mode := extractTopLevelString(run.json, "mode")
+		if mode != string(ColorModeLight) && mode != string(ColorModeDark) {
+			return "", fmt.Errorf("unexpected mode %q", mode)
+		}
+		return mode, nil
+	})
 	if err != nil {
-		return "", fmt.Errorf("smart mode resolution failed: %w", err)
-	}
-	resolved := extractTopLevelString(output, "mode")
-	if resolved != string(ColorModeLight) && resolved != string(ColorModeDark) {
-		return "", fmt.Errorf("smart mode resolution returned unexpected mode %q", resolved)
+		return dryRun{}, fmt.Errorf("smart mode resolution failed: %w", err)
 	}
 	log.Infof("Smart mode resolved to %s", resolved)
 	opts.Mode = ColorMode(resolved)
-	return output, nil
+	return run, nil
+}
+
+// Must run while the source is still the image. Returns the dry run so the seed can reuse it.
+func resolveSmartVariant(opts *Options, seeds *seedCache, sourceImage, matugenVersion string, prior dryRun) dryRun {
+	if opts.Kind != "image" || opts.StockColors != "" || opts.SeedColor != "" || !wantsSmartVariant(opts) {
+		return prior
+	}
+	variant, err := seeds.resolve(sourceImage, smartVariantKey, matugenVersion, func() (string, error) {
+		if prior.smartVariant == "" {
+			judge := *opts
+			judge.MatugenType = schemeSmart
+			run, err := runMatugenDryRun(&judge)
+			if err != nil {
+				return "", err
+			}
+			prior = run
+		}
+		if prior.smartVariant == "" {
+			return "", fmt.Errorf("matugen did not report a variant")
+		}
+		return prior.smartVariant, nil
+	})
+	if err != nil {
+		log.Warnf("Smart scheme resolution failed for %s, matugen will use tonal-spot: %v", sourceImage, err)
+		return prior
+	}
+	log.Infof("Smart scheme resolved to %s", variant)
+	opts.smartVariant = variant
+	return prior
 }
 
 func matugenSeed(dryRunJSON string) (string, error) {
@@ -1452,7 +1641,53 @@ func extractNestedColor(jsonStr, colorName, variant string) string {
 	return color
 }
 
-func generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight string, mode ColorMode, profile string) string {
+type themePalettes struct {
+	dark, light *dank16.Palette
+}
+
+// A theme's own terminal palettes; a missing or invalid one falls back to dank16.
+func parseTerminalColors(raw string) themePalettes {
+	if raw == "" {
+		return themePalettes{}
+	}
+	var modes map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(raw), &modes); err != nil {
+		log.Warnf("Ignoring terminal colors: %v", err)
+		return themePalettes{}
+	}
+	return themePalettes{
+		dark:  parseTerminalPalette("dark", modes["dark"]),
+		light: parseTerminalPalette("light", modes["light"]),
+	}
+}
+
+func parseTerminalPalette(mode string, raw json.RawMessage) *dank16.Palette {
+	if len(raw) == 0 || string(raw) == "null" {
+		return nil
+	}
+	var colors []string
+	if err := json.Unmarshal(raw, &colors); err != nil {
+		log.Warnf("Ignoring %s terminal colors: %v", mode, err)
+		return nil
+	}
+	var hex [16]string
+	if len(colors) != len(hex) {
+		log.Warnf("Ignoring %s terminal colors: got %d, need %d", mode, len(colors), len(hex))
+		return nil
+	}
+	for i, color := range colors {
+		normalized, err := NormalizeHexColor(color)
+		if err != nil {
+			log.Warnf("Ignoring %s terminal colors: color %d: %v", mode, i, err)
+			return nil
+		}
+		hex[i] = normalized
+	}
+	palette := dank16.NewPalette(hex)
+	return &palette
+}
+
+func generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight, containerDark, containerLight string, mode ColorMode, profile string, fixed themePalettes) string {
 	variantOpts := dank16.VariantOptions{
 		PrimaryDark:     primaryDark,
 		PrimaryLight:    primaryLight,
@@ -1463,6 +1698,8 @@ func generateDank16Variants(primaryDark, primaryLight, surfaceDark, surfaceLight
 		UseDPS:          true,
 		IsLightMode:     mode == ColorModeLight,
 		Profile:         profile,
+		FixedDark:       fixed.dark,
+		FixedLight:      fixed.light,
 	}
 	variantColors := dank16.GenerateVariantPalette(variantOpts)
 	return dank16.GenerateVariantJSON(variantColors)
@@ -1737,6 +1974,8 @@ func CheckTemplates(checker utils.AppChecker) []TemplateCheck {
 			detected = checkVSCodeExtension(homeDir)
 		case tmpl.Kind == TemplateKindEmacs:
 			detected = appExists(checker, tmpl.Commands, tmpl.Flatpaks) && utils.EmacsConfigDir() != ""
+		case tmpl.FlatpakConfigDir != "":
+			detected = (tmpl.Commands != nil && checker.AnyCommandExists(tmpl.Commands...)) || configDirExists(tmpl.ConfigDirs) || len(flatpakConfigPaths(checker, tmpl)) > 0
 		default:
 			detected = (appExists(checker, tmpl.Commands, tmpl.Flatpaks) || configDirExists(tmpl.ConfigDirs)) && templateSessionActive(tmpl)
 		}

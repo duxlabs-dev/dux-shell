@@ -75,3 +75,30 @@ func TestCICPFromNamed(t *testing.T) {
 		})
 	}
 }
+
+func TestCapturedResultDeep(t *testing.T) {
+	surface := func(deep bool) *OutputSurface {
+		return &OutputSurface{output: &WaylandOutput{}, screenFormat: uint32(FormatXRGB8888), screenDeep: deep}
+	}
+	cases := []struct {
+		name    string
+		surface *OutputSurface
+		scroll  *scrollSession
+		want    bool
+	}{
+		{"region-8bit", surface(false), nil, false},
+		{"region-10bit-downconverted", surface(true), nil, true},
+		{"scroll-8bit", surface(false), &scrollSession{format: FormatXRGB8888}, false},
+		{"scroll-10bit", surface(false), &scrollSession{format: FormatXRGB2101010}, true},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := &RegionSelector{capturedBuffer: &ShmBuffer{}, scroll: tc.scroll}
+			r.selection.surface = tc.surface
+			if got := r.capturedResult().Deep; got != tc.want {
+				t.Errorf("Deep = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}

@@ -8,8 +8,10 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"regexp"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 )
@@ -38,6 +40,10 @@ func (e *openConnectAuthError) Error() string {
 func (e *openConnectAuthError) Unwrap() error {
 	return e.cause
 }
+
+// gp-saml-gui prints the cookie on both stdout and stderr, so neither is logged
+// and only a stderr line saying why it failed goes into the error.
+var gpSamlFailureLine = regexp.MustCompile(`^(\S+: error: |Login window closed by user|[\w.]+(Error|Exception): )|cannot open display`)
 
 // runGlobalProtectSAMLAuth handles GlobalProtect SAML/SSO authentication using gp-saml-gui.
 // Only supports protocol=gp. Other protocols need their own implementations.
@@ -75,31 +81,20 @@ func (b *NetworkManagerBackend) runGlobalProtectSAMLAuth(ctx context.Context, ga
 		return nil, fmt.Errorf("GP SAML auth: failed to create stdout pipe: %w", err)
 	}
 
-	stderr, err := cmd.StderrPipe()
-	if err != nil {
-		return nil, fmt.Errorf("GP SAML auth: failed to create stderr pipe: %w", err)
-	}
+	stderr := &cappedBuffer{max: 64 << 10}
+	cmd.Stderr = stderr
+	// Bounds Wait when a child outside the group still holds stderr.
+	cmd.WaitDelay = 2 * time.Second
 
 	if err := cmd.Start(); err != nil {
 		return nil, fmt.Errorf("GP SAML auth: failed to start gp-saml-gui: %w", err)
 	}
 
-	go func() {
-		scanner := bufio.NewScanner(stderr)
-		for scanner.Scan() {
-			log.Debugf("[GP-SAML] gp-saml-gui: %s", scanner.Text())
-		}
-	}()
-
 	result := &openConnectAuthResult{Host: gateway}
-	var allOutput []string
 
 	scanner := bufio.NewScanner(stdout)
 	for scanner.Scan() {
 		line := scanner.Text()
-		allOutput = append(allOutput, line)
-		log.Infof("[GP-SAML] stdout: %s", line)
-
 		switch {
 		case strings.HasPrefix(line, "COOKIE="):
 			result.Cookie = unshellQuote(strings.TrimPrefix(line, "COOKIE="))
@@ -119,7 +114,13 @@ func (b *NetworkManagerBackend) runGlobalProtectSAMLAuth(ctx context.Context, ga
 			return nil, fmt.Errorf("GP SAML auth timed out or was cancelled: %w", ctx.Err())
 		}
 		if result.Cookie == "" {
-			return nil, fmt.Errorf("GP SAML auth failed: %w (output: %s)", err, strings.Join(allOutput, "\n"))
+			var reason string
+			for line := range strings.SplitSeq(stderr.String(), "\n") {
+				if gpSamlFailureLine.MatchString(line) {
+					reason = line
+				}
+			}
+			return nil, fmt.Errorf("GP SAML auth failed: %w: %s", err, cmp.Or(reason, "gp-saml-gui gave no known reason"))
 		}
 		log.Warnf("[GP-SAML] gp-saml-gui exited with error but cookie was captured: %v", err)
 	}

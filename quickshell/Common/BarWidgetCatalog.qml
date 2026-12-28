@@ -174,6 +174,13 @@ Singleton {
             "section": "right"
         },
         {
+            "id": "input_method_name",
+            "text": I18n.tr("Input method"),
+            "description": I18n.tr("Displays the active fcitx5 input method and opens a menu to change it", "bar widget description"),
+            "icon": "language",
+            "section": "right"
+        },
+        {
             "id": "notepadButton",
             "text": I18n.tr("Notepad"),
             "description": I18n.tr("Quick access to notepad"),
@@ -217,6 +224,7 @@ Singleton {
             "notificationButton": "NotificationButtonOptions.qml",
             "privacyIndicator": "PrivacyOptions.qml",
             "keyboard_layout_name": "KeyboardLayoutOptions.qml",
+            "input_method_name": "InputMethodOptions.qml",
             "sysmon": "SystemMonitorOptions.qml",
             "systemUpdate": "SystemUpdateOptions.qml",
             "island": "IslandOptions.qml"

@@ -119,6 +119,18 @@ func TestUbuntuRepoMovesIgnoreRetiredSiblingGlob(t *testing.T) {
 	}
 }
 
+func TestUbuntuRepoMovesFindMintNamedPPA(t *testing.T) {
+	orig := repoGlob
+	repoGlob = globIn("/etc/apt/sources.list.d/avengemedia-danklinux-resolute.list")
+	t.Cleanup(func() { repoGlob = orig })
+
+	moves := NewUbuntuDistribution(Registry["linuxmint"], nil).RepoMoves()
+	want := []string{"/etc/apt/sources.list.d/avengemedia-danklinux-*.list"}
+	if got := LegacyRepoPaths(moves); !slices.Equal(got, want) {
+		t.Fatalf("legacy = %v, want %v", got, want)
+	}
+}
+
 func fakeRepoFiles(t *testing.T, files map[string]string) {
 	t.Helper()
 	origGlob, origRead := repoGlob, repoReadFile

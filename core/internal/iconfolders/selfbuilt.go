@@ -9,17 +9,16 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 
 	duxicons "github.com/duxlabs-dev/dux-icons"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 )
 
 const (
-	// SelfBuilt is the pack whose own command builds the whole theme in the DMS colors.
+	// SelfBuilt is the pack DMS builds whole, in its own colors, with the linked dux-icons module.
 	SelfBuilt = "dux-icons"
 
 	selfBuiltLabel = "Dux Icons"
@@ -27,9 +26,11 @@ const (
 	// pathsFile is written by the pack: each Icon= value that is a file path, by the icon built from it.
 	pathsFile = "icon-paths.json"
 	bareDir   = "bare/apps"
+	// legacyCutoutsDir is the old DMS cut-out cache.
+	legacyCutoutsDir = "icon-cutouts"
 )
 
-var shapeName = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
+var shapeName = lazyregexp.New(`^[a-z0-9][a-z0-9-]{0,31}$`)
 
 type selfBuiltSession interface {
 	fingerprint() string
@@ -78,32 +79,8 @@ func (o *Options) selfBuiltEngine() selfBuiltEngine {
 	return duxIconsEngine{}
 }
 
-// findInstalledGenerator locates the dux-icons binary on PATH or ~/.local/bin.
-func findInstalledGenerator() string {
-	if path, err := exec.LookPath(SelfBuilt); err == nil {
-		return path
-	}
-	// A session started by systemd often has no ~/.local/bin on PATH.
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return ""
-	}
-	path := filepath.Join(home, ".local", "bin", SelfBuilt)
-	if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() && info.Mode()&0o111 != 0 {
-		return path
-	}
-	return ""
-}
-
-func (o *Options) hasSelfBuilt() bool {
-	return o.engine != nil || findInstalledGenerator() != ""
-}
-
 // applySelfBuilt names the theme after what was built via the in-process dux-icons session.
 func (o *Options) applySelfBuilt(prev State) (State, error) {
-	if !o.hasSelfBuilt() {
-		return State{}, forget(o.StateDir)
-	}
 	// Runs on every theme apply, so with nothing changed neither the source listing nor the build runs.
 	own := o.ownKey()
 	if o.unchangedSince(prev, own) {
@@ -146,6 +123,8 @@ func (o *Options) applySelfBuilt(prev State) (State, error) {
 	if err != nil {
 		return o.surviving(prev), err
 	}
+	// dux-icons caches its own cut-outs now.
+	_ = os.RemoveAll(filepath.Join(o.StateDir, legacyCutoutsDir))
 	fingerprint := sess.fingerprint()
 	if fingerprint == "" {
 		fingerprint = res.Fingerprint
@@ -182,7 +161,7 @@ func (o *Options) applySelfBuilt(prev State) (State, error) {
 func boolPtr(v bool) *bool { return &v }
 
 func (o *Options) duxIconsOptions(out string, ramp Ramp) (duxicons.Options, error) {
-	if o.Shape != "" && !shapeName.MatchString(o.Shape) {
+	if o.Shape != "" && !shapeName().MatchString(o.Shape) {
 		return duxicons.Options{}, fmt.Errorf("bad icon shape %q", o.Shape)
 	}
 	label := selfBuiltLabel
@@ -196,6 +175,8 @@ func (o *Options) duxIconsOptions(out string, ramp Ramp) (duxicons.Options, erro
 		AppStyle: style,
 		Shape:    o.Shape,
 		Gradient: boolPtr(o.Gradient),
+		// dux-icons cuts raster logos itself.
+		AutoCutout: true,
 	}
 	if tone := clampTone(o.OwnTone); tone != ToneAuto && style == AppColor {
 		f := float64(tone)

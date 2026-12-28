@@ -40,8 +40,10 @@ BasePill {
     // Rebuilt once per sample, not by a binding: its inputs are DgopService properties a sample assigns one by one.
     property var groups: []
     readonly property string idleText: I18n.tr("Idle", "device state")
-    readonly property bool editingPlaceholder: editingBar && groups.length === 0
-    readonly property bool hiddenByIdle: !editingBar && groups.length === 0
+    // Every row hidden by Hide when idle; the bar slides the widget out.
+    property bool hiddenByIdle: false
+    readonly property bool editingPlaceholder: editingBar && hiddenByIdle
+    readonly property bool surfaceHidden: !editingBar && hiddenByIdle
     readonly property bool splitActive: separator === "separate" && !noBackground && groups.length > 1
     // Centers of the gaps between groups, along the bar in visualContent coordinates.
     property var bounds: []
@@ -106,6 +108,7 @@ BasePill {
     // One group per shown row that isn't hidden by Hide when idle; a widget without rows shows a placeholder.
     function rebuildGroups() {
         if (shownMetrics.length === 0) {
+            hiddenByIdle = false;
             const dash = "—";
             groups = [
                 {
@@ -125,19 +128,20 @@ BasePill {
             ];
             return;
         }
-        const out = [];
-        shownMetrics.forEach((m, i) => {
-            if (idleHidden(m))
-                return;
+        // With every row idle the widget leaves the bar showing those rows' own near-zero rates, not an empty pill.
+        const all = shownMetrics.map((m, i) => {
             const r = rows[i] ?? null;
-            out.push({
+            return {
                 index: i,
                 items: buildItems(m, r),
                 name: showName(m) ? nameText(m) : "",
-                tooltip: rowTooltip(m, r)
-            });
+                tooltip: rowTooltip(m, r),
+                idle: idleHidden(m)
+            };
         });
-        groups = out;
+        const out = all.filter(group => !group.idle);
+        hiddenByIdle = out.length === 0;
+        groups = hiddenByIdle ? all : out;
     }
 
     // A migrated "gpu:<pciId>" and a picked "gpu:<busId>" can name the same card.
@@ -271,11 +275,12 @@ BasePill {
 
     readonly property var twoDigitSamples: ({
             "pct": "88%",
-            "temp": "88°"
+            "temp": "88°",
+            "rate": "88.8 MB/s"
         })
 
     function twoDigitReserve(m, kind) {
-        return kind === "temp" || (kind === "pct" && typeOf(m) === "memory");
+        return kind === "temp" || kind === "rate" || (kind === "pct" && typeOf(m) === "memory");
     }
 
     // The widest text a value formats to, so the pill keeps its width as numbers change. The narrow form is the vertical text.
@@ -284,8 +289,8 @@ BasePill {
         const samples = MonitorMetrics.sizeSamples;
         if (showsSize(m, id))
             return narrow ? narrowSize(samples.bytes) : samples.bytes;
-        if (kind === "rate")
-            return narrow || m.compact !== true ? MonitorMetrics.reserveFor("rate", narrow) : samples.compactRate;
+        if (kind === "rate" && !narrow && m.compact === true)
+            return samples.compactRate;
         if (typeOf(m) === "disk" && id === "space" && m.diskMode > 0) {
             const one = m.mount ? samples.mount : samples.drive;
             return narrow ? narrowSize(one) : m.diskMode === 3 ? one + " / " + one : one;
@@ -383,10 +388,8 @@ BasePill {
     splitGap: splitJoined ? BarMetrics.segmentGap : BarMetrics.pillGap
     splitBlurPerSegment: true
 
-    width: hiddenByIdle ? 0 : (isVerticalOrientation ? barThickness : visualWidth)
-    height: hiddenByIdle ? 0 : (isVerticalOrientation ? visualHeight : barThickness)
-    opacity: hiddenByIdle ? 0 : 1
-    visible: !hiddenByIdle || opacity > 0
+    width: isVerticalOrientation ? barThickness : visualWidth
+    height: isVerticalOrientation ? visualHeight : barThickness
 
     Accessible.role: Accessible.Button
     Accessible.name: groups.map(g => g.tooltip).join(", ")
@@ -400,15 +403,6 @@ BasePill {
     Behavior on height {
         enabled: root.hasNet
         DCommon.DAnim {}
-    }
-
-    Behavior on opacity {
-        enabled: root.hasNet
-        NumberAnimation {
-            duration: Theme.expressiveDurations.expressiveFastEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theme.expressiveCurves.expressiveFastEffects
-        }
     }
 
     SysmonSource {

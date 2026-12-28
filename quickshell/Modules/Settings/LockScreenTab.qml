@@ -7,6 +7,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 import "../../Common/KeyUtils.js" as KeyUtils
+import "../../Common/WallpaperFormats.js" as WallpaperFormats
 
 Item {
     id: root
@@ -176,17 +177,23 @@ Item {
             bucket: "wallpaper"
             showHiddenFiles: true
             startPath: SettingsData.lockScreenWallpaperPath || Theme.wallpaperPath
-            filters: ["*.jpg", "*.jpeg", "*.png", "*.bmp", "*.gif", "*.webp", "*.jxl", "*.avif", "*.heif", "*.svg"]
+            filters: WallpaperFormats.nameFilters(false)
             onAccepted: paths => SettingsData.set("lockScreenWallpaperPath", paths[0])
+            onDialogClosed: Qt.callLater(() => wallpaperBrowserLoader.active = false)
         }
     }
 
-    FileBrowserModal {
-        id: videoBrowserModal
-        browserTitle: I18n.tr("Select Video or Folder")
-        bucket: "video"
-        filters: ["*.mp4", "*.mkv", "*.webm", "*.mov", "*.avi", "*.m4v"]
-        onAccepted: paths => SettingsData.set("lockScreenVideoPath", paths[0])
+    LazyLoader {
+        id: videoBrowserLoader
+        active: false
+
+        FileBrowserModal {
+            browserTitle: I18n.tr("Select Video or Folder")
+            bucket: "video"
+            filters: ["*.mp4", "*.mkv", "*.webm", "*.mov", "*.avi", "*.m4v"]
+            onAccepted: paths => SettingsData.set("lockScreenVideoPath", paths[0])
+            onDialogClosed: Qt.callLater(() => videoBrowserLoader.active = false)
+        }
     }
 
     Process {
@@ -336,61 +343,9 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 width: parent.width
-                iconName: "widgets"
-                title: I18n.tr("Widgets")
-                settingKey: "lockScreenWidgets"
-                tags: ["lock", "screen", "widgets", "clock", "plugins"]
-
-                SettingsReorderList {
-                    id: lockWidgetList
-
-                    model: SettingsData.lockScreenWidgetInstances || []
-
-                    delegate: DesktopWidgetInstanceCard {
-                        required property var modelData
-
-                        reorderList: lockWidgetList
-                        reorderEnabled: false
-                        instanceData: modelData
-                        fixed: modelData.widgetType === "lockAuth"
-
-                        onConfigureRequested: {
-                            SettingsUiState.selectedDesktopWidgetId = instanceId;
-                            SettingsUiState.selectedWidgetTitle = widgetName;
-                            root.parentModal?.navigateTo("desktop_widget");
-                        }
-                        onDuplicateRequested: SettingsData.duplicateDesktopWidgetInstance(instanceId)
-                        onDeleteRequested: {
-                            SettingsData.removeDesktopWidgetInstance(instanceId);
-                            ToastService.showInfo(I18n.tr("Widget removed"));
-                        }
-                    }
-                }
-
-                SettingsRow {
-                    iconName: "restart_alt"
-                    title: I18n.tr("Reset to default")
-                    clickable: true
-                    onClicked: SettingsData.resetLockScreenWidgets()
-                }
-            }
-        }
-
-        SettingsDeferred {
-            SettingsCard {
-                width: parent.width
                 iconName: "palette"
                 title: I18n.tr("Appearance")
                 settingKey: "lockAppearance"
-
-                SettingsFontDropdownRow {
-                    settingKey: "lockScreenFontFamily"
-                    tags: ["lock", "screen", "font", "typography"]
-                    text: I18n.tr("Font")
-                    defaultFamily: SettingsData.fontFamily || Theme.defaultFontFamily
-                    currentFont: SettingsData.lockScreenFontFamily || ""
-                    onFontSelected: family => SettingsData.set("lockScreenFontFamily", family)
-                }
 
                 SettingsRow {
                     settingKey: "lockScreenWallpaperPath"
@@ -401,18 +356,29 @@ Item {
                         id: lockThumb
 
                         readonly property var previewScreen: Quickshell.screens[0] ?? null
+                        readonly property bool hasCustomLockWallpaper: SettingsData.lockScreenWallpaperPath !== ""
 
-                        width: (parent.width - Theme.spacingL) / 2
+                        width: Math.min(parent.width, SettingsMetrics.lockPreviewMaxWidth)
                         height: previewScreen ? width * previewScreen.height / previewScreen.width : width * SettingsMetrics.wallpaperThumbRatio
                         anchors.horizontalCenter: parent.horizontalCenter
                         placeholderIcon: "lock"
                         allowColor: false
-                        showFileName: false
-                        showMaterial: SettingsData.lockScreenWallpaperPath === ""
+                        showMaterial: !hasCustomLockWallpaper
                         materialComposition: SessionData.getMonitorMaterialWallpaper(previewScreen?.name ?? "")
                         path: SettingsData.lockScreenWallpaperPath || SessionData.getMonitorWallpaperImage(previewScreen?.name ?? "") || ""
-                        clearable: SettingsData.lockScreenWallpaperPath !== ""
-                        fillModeName: SettingsData.lockScreenWallpaperFillMode || (SettingsData.lockScreenWallpaperPath !== "" ? "Fill" : SessionData.getMonitorWallpaperFillMode(previewScreen?.name ?? ""))
+                        clearable: hasCustomLockWallpaper
+                        readonly property var wallpaperPos: {
+                            if (hasCustomLockWallpaper)
+                                return { x: 50, y: 50, scale: 1 };
+                            SessionData.wallpaperPositions;
+                            SettingsUiState.liveWallpaperPosition;
+                            SessionData.perMonitorWallpaper;
+                            return SettingsUiState.getLiveWallpaperPosition(previewScreen?.name ?? "", path);
+                        }
+                        fillModeName: SettingsData.lockScreenWallpaperFillMode || (hasCustomLockWallpaper ? "Fill" : SessionData.getMonitorWallpaperFillMode(previewScreen?.name ?? ""))
+                        posX: wallpaperPos.x
+                        posY: wallpaperPos.y
+                        zoomScale: wallpaperPos.scale
                         blur: blurRow.currentValue / 100
                         blurMax: previewScreen ? Theme.lockScreenBlurMax * width / previewScreen.width : 0
                         activateIcon: "edit"
@@ -429,9 +395,18 @@ Item {
                             anchors.fill: parent
                             screen: lockThumb.previewScreen
                             scrimAlpha: scrimRow.currentValue / 100
-                            active: lockThumb.visible && root.pageSettled && (root.parentModal?.shouldBeVisible ?? true)
+                            active: lockThumb.visible && (root.parentModal?.shouldBeVisible ?? true)
                         }
                     }
+                }
+
+                SettingsFontDropdownRow {
+                    settingKey: "lockScreenFontFamily"
+                    tags: ["lock", "screen", "font", "typography"]
+                    text: I18n.tr("Font")
+                    defaultFamily: SettingsData.fontFamily || Theme.defaultFontFamily
+                    currentFont: SettingsData.lockScreenFontFamily || ""
+                    onFontSelected: family => SettingsData.set("lockScreenFontFamily", family)
                 }
 
                 SettingsSliderRow {
@@ -486,9 +461,60 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 width: parent.width
+                iconName: "widgets"
+                title: I18n.tr("Widgets")
+                settingKey: "lockScreenWidgets"
+                tags: ["lock", "screen", "widgets", "clock", "plugins"]
+
+                SettingsReorderList {
+                    id: lockWidgetList
+
+                    model: SettingsData.lockScreenWidgetInstances || []
+
+                    delegate: DesktopWidgetInstanceCard {
+                        required property var modelData
+
+                        reorderList: lockWidgetList
+                        reorderEnabled: false
+                        instanceData: modelData
+                        fixed: modelData.widgetType === "lockAuth"
+
+                        onConfigureRequested: {
+                            SettingsUiState.selectedDesktopWidgetId = instanceId;
+                            SettingsUiState.selectedWidgetTitle = widgetName;
+                            root.parentModal?.navigateTo("desktop_widget");
+                        }
+                        onDuplicateRequested: SettingsData.duplicateDesktopWidgetInstance(instanceId)
+                        onDeleteRequested: {
+                            SettingsData.removeDesktopWidgetInstance(instanceId);
+                            ToastService.showInfo(I18n.tr("Widget removed"));
+                        }
+                    }
+                }
+
+                SettingsRow {
+                    iconName: "restart_alt"
+                    title: I18n.tr("Reset to default")
+                    clickable: true
+                    onClicked: SettingsData.resetLockScreenWidgets()
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
+                width: parent.width
                 iconName: "lock"
                 title: I18n.tr("Behavior")
                 settingKey: "lockBehavior"
+                SettingsToggleRow {
+                    settingKey: "lockScreenAnimations"
+                    tags: ["lock", "unlock", "screen", "animation", "transition", "fade", "motion"]
+                    text: I18n.tr("Animations")
+                    checked: SettingsData.lockScreenAnimations
+                    onToggled: checked => SettingsData.set("lockScreenAnimations", checked)
+                }
+
                 SettingsToggleRow {
                     settingKey: "lockScreenPowerOffMonitorsOnLock"
                     tags: ["lock", "screen", "monitor", "display", "dpms", "power"]
@@ -558,7 +584,10 @@ Item {
 
                     actions: DButton {
                         text: I18n.tr("Browse")
-                        onClicked: videoBrowserModal.open()
+                        onClicked: {
+                            videoBrowserLoader.active = true;
+                            (videoBrowserLoader.item as FileBrowserModal)?.open();
+                        }
                     }
                 }
 

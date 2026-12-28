@@ -243,7 +243,7 @@ Singleton {
 
         onTriggered: {
             root.suppressSound = false;
-            root.applyPowerProfile();
+            root.applyPowerProfile(true);
         }
     }
 
@@ -255,7 +255,8 @@ Singleton {
         }
     }
 
-    function applyPowerProfile() {
+    // PowerProfiles.profile is a default until the daemon has answered: force skips the comparison with it.
+    function applyPowerProfile(force = false) {
         if (!batteryAvailable)
             return;
 
@@ -266,7 +267,7 @@ Singleton {
 
         const targetProfile = parseInt(profileValue);
 
-        if (isNaN(targetProfile) || PowerProfiles.profile === targetProfile)
+        if (isNaN(targetProfile) || (!force && PowerProfiles.profile === targetProfile))
             return;
 
         PowerProfileWatcher.applyProfile(targetProfile);
@@ -880,7 +881,7 @@ Singleton {
 
     readonly property bool suggestPowerSaver: false
 
-    readonly property var _peripheralSource: refCount === 0 ? [] : UPower.devices.values.filter(dev => dev && dev.ready && !dev.isLaptopBattery && peripheralIcon(dev.type) !== "")
+    readonly property var _peripheralSource: refCount === 0 ? [] : UPower.devices.values.filter(dev => dev && dev.ready && dev.isPresent && !dev.isLaptopBattery && peripheralIcon(dev.type) !== "")
 
     readonly property var peripheralDevices: {
         const keys = BatteryDevices.deviceKeys(_peripheralSource.map(dev => ({

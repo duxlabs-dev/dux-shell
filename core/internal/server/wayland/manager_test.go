@@ -2,6 +2,7 @@ package wayland
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"os"
@@ -11,11 +12,14 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	wlclient "github.com/duxlabs-dev/dux-go/wayland/client"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/geolocation"
 	"github.com/duxlabs-dev/dux-shell/core/internal/icc"
-	mocks_wlclient "github.com/duxlabs-dev/dux-shell/core/internal/mocks/wlclient"
+	mocks_geolocation "github.com/duxlabs-dev/dux-shell/core/internal/mocks/geolocation"
+	mocks_wlcontext "github.com/duxlabs-dev/dux-shell/core/internal/mocks/wlcontext"
 	"github.com/duxlabs-dev/dux-shell/core/internal/proto/wlr_gamma_control"
 )
 
@@ -80,7 +84,7 @@ func TestNotifySubscribers_NonBlocking(t *testing.T) {
 }
 
 func TestNewManager_InvalidConfig(t *testing.T) {
-	mockDisplay := mocks_wlclient.NewMockWaylandDisplay(t)
+	mockCtx := mocks_wlcontext.NewMockWaylandContext(t)
 
 	config := Config{
 		LowTemp:  500,
@@ -89,7 +93,7 @@ func TestNewManager_InvalidConfig(t *testing.T) {
 		Contrast: 1.0,
 	}
 
-	_, err := NewManager(mockDisplay, config)
+	_, err := NewManager(mockCtx, config)
 	assert.Error(t, err)
 }
 
@@ -323,7 +327,11 @@ func TestManager_ControlStateReuseKeepsAttachedICC(t *testing.T) {
 // disappear from listOutputs/status once it is gone, or every dock/undock cycle
 // leaves another monitor in maps that live as long as the daemon.
 func TestManager_RemoveOutputByRegistryNameWithoutControl(t *testing.T) {
-	m := &Manager{}
+	output := &wlclient.Output{}
+	output.SetID(9)
+	output.MarkZombie()
+
+	m := &Manager{availableOutputs: []*wlclient.Output{output}}
 	m.outputNames.Store(9, "HDMI-A-1")
 	m.outputRegNames.Store(9, 77)
 
@@ -336,6 +344,22 @@ func TestManager_RemoveOutputByRegistryNameWithoutControl(t *testing.T) {
 	assert.False(t, nameStored, "the name entry should be gone")
 	_, regStored := m.outputRegNames.Load(9)
 	assert.False(t, regStored, "the registry name entry should be gone")
+	assert.Empty(t, m.availableOutputs, "a gone monitor must not get a gamma control later")
+}
+
+func TestManager_RefusedDuplicateDoesNotHideWorkingOutput(t *testing.T) {
+	m := &Manager{config: DefaultConfig()}
+	m.outputNames.Store(1, "DP-3")
+	m.outputNames.Store(2, "DP-3")
+	m.outputNames.Store(3, "DP-1")
+	m.outputs.Store(1, &outputState{id: 1, gammaRefused: true})
+	m.outputs.Store(2, &outputState{id: 2, rampSize: 256})
+	m.outputs.Store(3, &outputState{id: 3, gammaRefused: true})
+
+	m.publishICCState()
+
+	assert.Equal(t, []string{"DP-1"}, m.GammaRefusedOutputs())
+	assert.Equal(t, []string{"DP-1", "DP-3"}, m.ListOutputs())
 }
 
 // The status payload is what the settings UI shows for a profile, so the
@@ -835,6 +859,29 @@ func TestManager_SetOutputBrightnessClampsAndPersists(t *testing.T) {
 	assert.False(t, m.needsControls(), "full brightness must release the gamma controls")
 }
 
+func TestManager_SetOutputBrightnessReachesEveryOutputWithTheName(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+
+	m := &Manager{config: DefaultConfig(), controlsInitialized: true}
+	refused := &outputState{id: 1, gammaRefused: true, failed: true}
+	working := &outputState{id: 2, rampSize: 256}
+	other := &outputState{id: 3, rampSize: 256}
+	m.outputs.Store(1, refused)
+	m.outputs.Store(2, working)
+	m.outputs.Store(3, other)
+	m.outputNames.Store(1, "DP-3")
+	m.outputNames.Store(2, "DP-3")
+	m.outputNames.Store(3, "DP-1")
+	drain := startTestActor(t, m)
+
+	assert.NoError(t, m.SetOutputBrightness("DP-3", 40))
+	drain()
+
+	assert.Equal(t, brightnessScale(40), working.dimScale, "a refused duplicate must not swallow the write")
+	assert.Equal(t, brightnessScale(40), refused.dimScale)
+	assert.Zero(t, other.dimScale)
+}
+
 // A control that fails before gamma_size was refused by the compositor, so
 // software brightness cannot use the output; a failure after it worked is a
 // lost control that the retry path recovers.
@@ -857,4 +904,74 @@ func TestOutputState_MarkFailedDetectsRefusal(t *testing.T) {
 			assert.Equal(t, 2, out.retryCount)
 		})
 	}
+}
+
+func locationTestManager() *Manager {
+	config := DefaultConfig()
+	config.Enabled = true
+	config.UseIPLocation = true
+	return &Manager{
+		config:        config,
+		cmdq:          make(chan cmd, 8),
+		stopChan:      make(chan struct{}),
+		updateTrigger: make(chan struct{}, 1),
+		dirty:         make(chan struct{}, 1),
+	}
+}
+
+func requireCmd(t *testing.T, m *Manager, reason string) {
+	t.Helper()
+	select {
+	case <-m.cmdq:
+	case <-time.After(5 * time.Second):
+		t.Fatal(reason)
+	}
+}
+
+func TestLateGeoClientAppliesSchedule(t *testing.T) {
+	m := locationTestManager()
+	m.wg.Add(1)
+	go m.schedulerLoop()
+	defer func() {
+		close(m.stopChan)
+		m.wg.Wait()
+	}()
+
+	requireCmd(t, m, "no startup apply")
+	require.Eventually(t, func() bool { return !m.GetState().NextTransition.IsZero() }, 5*time.Second, time.Millisecond)
+
+	looking := make(chan struct{})
+	release := make(chan struct{})
+	client := mocks_geolocation.NewMockClient(t)
+	client.EXPECT().GetLocation().RunAndReturn(func() (geolocation.Location, error) {
+		close(looking)
+		<-release
+		return geolocation.Location{Latitude: 40, Longitude: -80}, nil
+	}).Once()
+	m.SetGeoClient(client)
+
+	select {
+	case <-looking:
+	case <-time.After(5 * time.Second):
+		close(release)
+		t.Fatal("a late client must start a lookup")
+	}
+	requireCmd(t, m, "no apply for the client itself")
+	assert.False(t, m.hasValidSchedule())
+
+	close(release)
+	requireCmd(t, m, "a resolved location must apply the schedule")
+	assert.True(t, m.hasValidSchedule())
+}
+
+func TestFailedLocationLookupBacksOff(t *testing.T) {
+	m := locationTestManager()
+	client := mocks_geolocation.NewMockClient(t)
+	client.EXPECT().GetLocation().Return(geolocation.Location{}, errors.New("offline")).Once()
+	m.geoClient = client
+
+	m.lookupLocation(client)
+
+	assert.Positive(t, m.requestLocation(), "a trigger during the backoff must not look up again")
+	assert.False(t, m.locating)
 }

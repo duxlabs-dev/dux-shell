@@ -9,7 +9,7 @@ on:
 
 jobs:
   cache:
-    uses: duxlabs-dev/dux-qt-base/.github/workflows/nix-cache.yml@master
+    uses: duxlabs-dev/dux-qt-runtime/.github/workflows/nix-cache.yml@master
     permissions:
       contents: read
       id-token: write

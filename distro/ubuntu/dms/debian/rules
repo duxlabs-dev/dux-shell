@@ -60,6 +60,10 @@ override_dh_auto_install:
 		debian/dms/usr/share/applications/dev.duxlabs.shell.notepad.desktop
 	install -Dm644 DankMaterialShell-$(BASE_VERSION)/assets/dev.duxlabs.shell.svg \
 		debian/dms/usr/share/icons/hicolor/scalable/apps/dev.duxlabs.shell.svg
+	if [ -f DankMaterialShell-$(BASE_VERSION)/assets/polkit/dev.duxlabs.shell.rules ]; then \
+		install -Dm644 DankMaterialShell-$(BASE_VERSION)/assets/polkit/dev.duxlabs.shell.rules \
+			debian/dms/usr/share/polkit-1/rules.d/dev.duxlabs.shell.rules; \
+	fi
 
 	# Generate and install shell completions (if applicable)
 	# Uncomment if dms supports completion generation

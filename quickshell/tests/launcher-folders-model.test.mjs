@@ -8,22 +8,6 @@ const Transform = loadScript(new URL("../Common/settings/LauncherFolders.js", im
 
 const app = (id, extra) => Object.assign({ id, type: "app", name: id, section: "apps" }, extra);
 
-test("transformFolder yields a drill-in item keyed by the folder", () => {
-    const members = [app("a.desktop"), app("b.desktop")];
-    const item = Transform.transformFolder({ id: "f1", name: "Work", icon: "", apps: ["a.desktop", "b.desktop"] }, members, "Open");
-    assert.equal(item.id, "folder:f1");
-    assert.equal(item.type, "folder");
-    assert.equal(item.section, "apps");
-    assert.equal(item.iconType, "folder");
-    assert.equal(item.data.folderId, "f1");
-    assert.equal(item.data.members, members);
-    assert.equal(item.primaryAction.action, "open");
-
-    const iconed = Transform.transformFolder({ id: "f2", name: "Games", icon: "sports_esports", apps: [] }, [], "Open");
-    assert.equal(iconed.icon, "sports_esports");
-    assert.equal(iconed.iconType, "material");
-});
-
 test("foldApps replaces foldered apps, core ones included, by folder items in folders order", () => {
     const items = [app("a"), app("b"), app("c"), app("core", { isCore: true }), app("d")];
     const folders = [

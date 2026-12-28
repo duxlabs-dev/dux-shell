@@ -217,7 +217,7 @@ FocusScope {
                     }
                     onDeleteRequested: {
                         if (detail.eventData?.id)
-                            CalendarService.deleteEvent(detail.eventData.id, null);
+                            CalendarService.deleteEvent(detail.eventData.id, null, detail.eventData.occurrenceStart);
                         detail.dismiss();
                     }
                 }

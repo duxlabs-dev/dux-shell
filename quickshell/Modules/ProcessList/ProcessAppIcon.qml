@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Widgets
 import qs.Common
+import qs.DCommon.Common as DCommon
 import qs.Modules.Sysmon
 
 Item {
@@ -22,6 +23,10 @@ Item {
         id: icon
         anchors.fill: parent
         source: ProcessListMetrics.appIcon(root.process, root.appEntry)
+        backer.sourceSize: {
+            const size = DCommon.Paths.iconLoadSize(icon.source, root.width, Screen.devicePixelRatio);
+            return Qt.size(size, size);
+        }
         smooth: true
         mipmap: root.mipmap
         asynchronous: true

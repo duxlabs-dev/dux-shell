@@ -14,9 +14,11 @@ Rectangle {
     property var widgetOptions: ({})
     property bool live: false
     readonly property int visibleCount: Math.max(1, Math.min(daily ? DashMetrics.dailyVisibleCount : DashMetrics.chartHourlyCount, Math.floor(width / DashMetrics.gridRowUnit)))
-    property int startIndex: daily ? 0 : (WeatherService.weather.currentHourIndex ?? new Date().getHours())
+    readonly property int defaultStartIndex: daily ? 0 : (WeatherService.weather.currentHourIndex ?? new Date().getHours())
+    property int startIndex: defaultStartIndex
     readonly property var forecasts: (daily ? WeatherService.weather.forecast : WeatherService.weather.hourlyForecast) ?? []
     readonly property int maxStart: Math.max(0, forecasts.length - visibleCount)
+    readonly property int defaultStart: Math.max(0, Math.min(maxStart, defaultStartIndex))
     readonly property int start: Math.max(0, Math.min(maxStart, startIndex))
 
     radius: Theme.cornerRadiusXL
@@ -45,8 +47,8 @@ Rectangle {
             id: title
 
             anchors.left: parent.left
-            anchors.right: actions.left
-            anchors.rightMargin: Theme.spacingS
+            anchors.right: actions.visible ? actions.left : parent.right
+            anchors.rightMargin: actions.visible ? Theme.spacingS : 0
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theme.spacingS
 
@@ -74,6 +76,7 @@ Rectangle {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theme.spacingXS
+            visible: root.maxStart > 0
 
             DActionButton {
                 buttonSize: Theme.buttonHeightS
@@ -87,7 +90,8 @@ Rectangle {
                 buttonSize: Theme.buttonHeightS
                 iconName: "today"
                 Accessible.name: I18n.tr("Today")
-                onClicked: root.startIndex = root.daily ? 0 : (WeatherService.weather.currentHourIndex ?? new Date().getHours())
+                enabled: root.start !== root.defaultStart
+                onClicked: root.startIndex = root.defaultStartIndex
             }
 
             DActionButton {
@@ -115,6 +119,7 @@ Rectangle {
             daily: root.daily
             visibleCount: root.visibleCount
             startIndex: root.start
+            defaultStartIndex: root.defaultStartIndex
             onPageRequested: delta => root.step(delta)
         }
     }
@@ -140,7 +145,7 @@ Rectangle {
                         daily: root.daily
                         dense: true
                         forecastData: modelData
-                        isCurrent: root.start + index === (root.daily ? 0 : (WeatherService.weather.currentHourIndex ?? new Date().getHours()))
+                        isCurrent: root.start + index === root.defaultStartIndex
                     }
                 }
             }

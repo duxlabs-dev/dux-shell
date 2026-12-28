@@ -5,12 +5,12 @@ import (
 	"bytes"
 	"fmt"
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/dmenuipc"
+	"github.com/duxlabs-dev/dux-shell/core/internal/lazyregexp"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/qsipc"
 	"github.com/spf13/cobra"
@@ -46,6 +46,8 @@ var (
 	dmenuIcon         string
 	dmenuCaseInsens   bool
 	dmenuDisableHist  bool
+	dmenuFreqKey      string
+	dmenuFreqCap      int
 )
 
 var dmenuCmd = &cobra.Command{
@@ -95,13 +97,15 @@ func init() {
 	dmenuCmd.Flags().StringArrayVar(&dmenuKeybindSpecs, "keybind", nil, "Bind a custom accept key (repeatable): N=keyspec, e.g. --keybind 1=ctrl+e (N is 1-19); exits 9+N (10-28) instead of 0 when accepted that way")
 	dmenuCmd.Flags().BoolVar(&dmenuPrintInfo, "print-info", false, "Also print an accepted row's info metadata (the per-row \\0info\\x1f... field, see the per-row metadata protocol) on a second line")
 	dmenuCmd.Flags().BoolVar(&dmenuDisableHist, "disable-history", false, "Don't add this session's search query to the launcher's persistent history (default: recorded, like other launcher modes)")
+	dmenuCmd.Flags().StringVar(&dmenuFreqKey, "freq-key", "", "Track selection frequency for this invocation, scoped to this key, and sort results accordingly (default: no frequency tracking)")
+	dmenuCmd.Flags().IntVar(&dmenuFreqCap, "freq-cap", 0, "Max tracked items for --freq-key before the least-recently-used are evicted (default: shell default)")
 
 	dmenuCmd.Flags().StringVar(&dmenuView, "view", "", "Override the result view mode for this invocation: list, grid, icons, or tile (default: list)")
 	dmenuCmd.Flags().StringVar(&dmenuSize, "size", "", "Override the popup size preset for this invocation: 1-4, matching the Appearance settings size buttons (default: the shell's own launcher size setting)")
 	dmenuCmd.Flags().StringVar(&dmenuIcon, "icon", "", "Show a Material Symbols icon next to the prompt badge (default: no icon)")
 }
 
-var dmenuLongFlagToken = regexp.MustCompile(`^-([a-zA-Z][a-zA-Z0-9-]+)(=.*)?$`)
+var dmenuLongFlagToken = lazyregexp.New(`^-([a-zA-Z][a-zA-Z0-9-]+)(=.*)?$`)
 
 func dmenuAliasableLongFlags() map[string]bool {
 	set := map[string]bool{}
@@ -125,7 +129,7 @@ func normalizeDmenuArgv(args []string) []string {
 		if tok == "--" {
 			break
 		}
-		m := dmenuLongFlagToken.FindStringSubmatch(tok)
+		m := dmenuLongFlagToken().FindStringSubmatch(tok)
 		if m == nil {
 			continue
 		}
@@ -306,7 +310,7 @@ func dmenuSizePreset(size string) (string, error) {
 	}
 }
 
-var dmenuMarkupTagRe = regexp.MustCompile(`<[^>]*>`)
+var dmenuMarkupTagRe = lazyregexp.New(`<[^>]*>`)
 
 func dmenuShellQuote(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
@@ -326,7 +330,7 @@ func dmenuFormatOutput(format string, index int, text, filterText string) (strin
 	case "q":
 		return dmenuShellQuote(text), nil
 	case "p":
-		return dmenuMarkupTagRe.ReplaceAllString(text, ""), nil
+		return dmenuMarkupTagRe().ReplaceAllString(text, ""), nil
 	case "f":
 		return filterText, nil
 	case "F":
@@ -346,6 +350,9 @@ func dmenuOpenInput() *os.File {
 			log.Fatalf("Error opening --input file: %v", err)
 		}
 		return f
+	}
+	if stdinIsTTY() {
+		return nil
 	}
 	return os.Stdin
 }
@@ -454,6 +461,9 @@ func dmenuSession() int {
 	if err != nil {
 		log.Fatalf("Error in --size: %v", err)
 	}
+	if dmenuFreqCap < 0 {
+		log.Fatalf("Error in --freq-cap: must be 0 or a positive integer")
+	}
 
 	input := dmenuOpenInput()
 	if input != nil && input != os.Stdin {
@@ -549,6 +559,8 @@ func dmenuSession() int {
 		Size:           dmenuSizePresetName,
 		Icon:           dmenuIcon,
 		DisableHistory: dmenuDisableHist,
+		FreqKey:        dmenuFreqKey,
+		FreqCap:        dmenuFreqCap,
 	}
 	if err := conn.SendHeader(header); err != nil {
 		log.Debugf("dmenu: failed to send header: %v", err)

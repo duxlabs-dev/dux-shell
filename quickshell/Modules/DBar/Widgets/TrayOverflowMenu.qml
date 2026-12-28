@@ -71,7 +71,7 @@ DContextMenu {
                     if (item.hasMenu && root.contextMenu) {
                         root.itemActivated(item);
                         root.hide();
-                        root.contextMenu.openFor(item, root.originX, root.originY, screen, root.menuEdge);
+                        root.contextMenu.toggleFor(item, root.originX, root.originY, screen, root.menuEdge);
                         return;
                     }
                     const gp = itemArea.mapToGlobal(mouse.x, mouse.y);

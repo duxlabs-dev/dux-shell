@@ -1,0 +1,3 @@
+[templates.dmsbetterdiscord]
+input_path = 'SHELL_DIR/matugen/templates/vesktop.css'
+output_path = 'CONFIG_DIR/BetterDiscord/themes/dank-discord.theme.css'

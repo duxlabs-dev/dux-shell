@@ -38,7 +38,7 @@ permissions:
 jobs:
   test-qml:
     runs-on: ubuntu-latest
-    container: archlinux:base
+    container: ghcr.io/archlinux/archlinux:base
     timeout-minutes: 10
     steps:
       - name: Install test dependencies

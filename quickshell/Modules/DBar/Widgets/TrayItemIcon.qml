@@ -16,6 +16,13 @@ Item {
     property real iconSaturation: tray ? tray.trayIconSaturation : 0
     property real iconColorization: tray ? tray.trayIconColorization : 0
     property color iconTintColor: tray ? tray.trayIconTintColor : "transparent"
+    property color iconColor: Theme.widgetIconColor
+    // The tint modes tint a neutral icon, and a near-black one would hide the tint on a light surface.
+    readonly property color drawnIconColor: {
+        if (!iconTintEnabled)
+            return iconColor;
+        return iconColorization > 0 && Theme.lightSurfaces ? Theme.surfaceVariantText : Theme.surfaceText;
+    }
     property color fallbackTextColor: tray ? (tray.trayTextColor ?? Theme.widgetTextColor) : Theme.widgetTextColor
     property real fallbackTextSize: 10
     property string fallbackSource: ""
@@ -29,7 +36,7 @@ Item {
         anchors.centerIn: parent
         width: root.iconSize
         height: root.iconSize
-        source: root.fallbackSource || root.source
+        source: TrayMenuManager.coloredIcon(root.fallbackSource || root.source, root.drawnIconColor)
         asynchronous: true
         // Pixmap-backed items get a new URL on every icon update; keep the old frame instead of flashing the fallback.
         backer.retainWhileLoading: true

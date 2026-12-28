@@ -175,24 +175,16 @@ Item {
     }
 
     function positionSaveMenu() {
-        saveMenu.width = Math.max(saveMenuColumn.implicitWidth + saveMenu.padding * 2, saveButton.width);
         const pos = saveButton.mapToItem(Overlay.overlay, 0, 0);
         const popupW = saveMenu.width;
         const popupH = saveMenu.height;
         const overlayW = Overlay.overlay.width;
-        const overlayH = Overlay.overlay.height;
+        const below = pos.y + saveButton.height + Theme.spacingXS;
+        const y = below + popupH > Overlay.overlay.height ? pos.y - popupH - Theme.spacingXS : below;
+        const x = pos.x + (saveButton.width - popupW) / 2;
 
-        let x = pos.x + (saveButton.width - popupW) / 2;
-        let y = pos.y + saveButton.height + 4;
-        if (y + popupH > overlayH) {
-            y = pos.y - popupH - 4;
-        }
-
-        x = Math.max(8, Math.min(x, overlayW - popupW - 8));
-        y = Math.max(8, y);
-
-        saveMenu.x = x;
-        saveMenu.y = y;
+        saveMenu.x = Math.max(Theme.spacingS, Math.min(x, overlayW - popupW - Theme.spacingS));
+        saveMenu.y = Math.max(Theme.spacingS, y);
     }
 
     function toggleSaveMenu() {
@@ -320,140 +312,35 @@ Item {
             }
         }
 
-        Popup {
+        DMenu {
             id: saveMenu
             parent: root.Overlay.overlay
-            padding: Theme.spacingM
-            modal: true
-            dim: false
-            focus: true
-            closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-            background: StyledRect {
-                radius: Theme.windowRadius
-                color: Theme.floatingWindowNestedSurface
-                border.color: Theme.outlineMedium
-                border.width: Theme.layerOutlineWidth
+            DMenuItem {
+                iconName: "save"
+                text: I18n.tr("Save")
+                onClicked: {
+                    saveMenu.close();
+                    root.saveEntry("history");
+                }
             }
 
-            contentItem: Column {
-                id: saveMenuColumn
-                spacing: Theme.spacingXS
-
-                StyledRect {
-                    implicitWidth: saveMenuRow.implicitWidth + Theme.spacingS * 2
-                    implicitHeight: saveMenuRow.implicitHeight + Theme.spacingS * 2
-                    radius: Theme.cornerRadius
-                    color: saveMenuSaveArea.containsMouse ? Theme.surfaceHover : Theme.withAlpha(Theme.surfaceHover, 0)
-
-                    Row {
-                        id: saveMenuRow
-                        anchors.left: parent.left
-                        anchors.leftMargin: Theme.spacingS
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.spacingS
-
-                        DIcon {
-                            name: "save"
-                            size: Theme.iconSizeSmall
-                            color: Theme.surfaceText
-                        }
-
-                        StyledText {
-                            text: I18n.tr("Save")
-                            font.pixelSize: Theme.fontSizeMedium
-                            color: Theme.surfaceText
-                        }
-                    }
-
-                    MouseArea {
-                        id: saveMenuSaveArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            saveMenu.close();
-                            root.saveEntry("history");
-                        }
-                    }
+            DMenuItem {
+                iconName: "close"
+                text: I18n.tr("Save and close")
+                onClicked: {
+                    saveMenu.close();
+                    root.saveEntry("close");
                 }
+            }
 
-                StyledRect {
-                    implicitWidth: saveMenuCloseRow.implicitWidth + Theme.spacingS * 2
-                    implicitHeight: saveMenuCloseRow.implicitHeight + Theme.spacingS * 2
-                    radius: Theme.cornerRadius
-                    color: saveMenuCloseArea.containsMouse ? Theme.surfaceHover : Theme.withAlpha(Theme.surfaceHover, 0)
-
-                    Row {
-                        id: saveMenuCloseRow
-                        anchors.left: parent.left
-                        anchors.leftMargin: Theme.spacingS
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.spacingS
-
-                        DIcon {
-                            name: "close"
-                            size: Theme.iconSizeSmall
-                            color: Theme.surfaceText
-                        }
-
-                        StyledText {
-                            text: I18n.tr("Save and close")
-                            font.pixelSize: Theme.fontSizeMedium
-                            color: Theme.surfaceText
-                        }
-                    }
-
-                    MouseArea {
-                        id: saveMenuCloseArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            saveMenu.close();
-                            root.saveEntry("close");
-                        }
-                    }
-                }
-
-                StyledRect {
-                    implicitWidth: saveMenuPasteRow.implicitWidth + Theme.spacingS * 2
-                    implicitHeight: saveMenuPasteRow.implicitHeight + Theme.spacingS * 2
-                    radius: Theme.cornerRadius
-                    color: saveMenuPasteArea.containsMouse ? Theme.surfaceHover : Theme.withAlpha(Theme.surfaceHover, 0)
-                    opacity: modal.pasteAvailable ? 1 : 0.5
-
-                    Row {
-                        id: saveMenuPasteRow
-                        anchors.left: parent.left
-                        anchors.leftMargin: Theme.spacingS
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.spacingS
-
-                        DIcon {
-                            name: "content_paste"
-                            size: Theme.iconSizeSmall
-                            color: Theme.surfaceText
-                        }
-
-                        StyledText {
-                            text: I18n.tr("Save and paste")
-                            font.pixelSize: Theme.fontSizeMedium
-                            color: Theme.surfaceText
-                        }
-                    }
-
-                    MouseArea {
-                        id: saveMenuPasteArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        enabled: modal.pasteAvailable
-                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        onClicked: {
-                            saveMenu.close();
-                            root.saveEntry("paste");
-                        }
-                    }
+            DMenuItem {
+                iconName: "content_paste"
+                text: I18n.tr("Save and paste")
+                enabled: modal.pasteAvailable
+                onClicked: {
+                    saveMenu.close();
+                    root.saveEntry("paste");
                 }
             }
         }

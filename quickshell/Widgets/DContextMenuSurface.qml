@@ -18,8 +18,6 @@ DIdleSurface {
     WlrLayershell.keyboardFocus: activeHost?.surfaceKeyboardFocus ?? WlrKeyboardFocus.None
     BackgroundEffect.blurRegion: activeHost?.blurRegion ?? null
 
-
-
     Item {
         id: hostItem
         anchors.fill: parent
