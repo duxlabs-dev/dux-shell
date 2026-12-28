@@ -11,6 +11,7 @@ import "ControllerUtils.js" as Utils
 import "NavigationHelpers.js" as Nav
 import "ItemTransformers.js" as Transform
 import "LiveSections.js" as Live
+import "../../Common/KeyUtils.js" as KeyUtils
 import "../../Common/settings/LauncherFolders.js" as FolderModel
 import qs.Modals.DLauncherV2.Components
 
@@ -202,7 +203,7 @@ Item {
         var mods = event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.ShiftModifier | Qt.MetaModifier);
         for (var i = 0; i < dmenuKeybinds.length; i++) {
             var kb = dmenuKeybinds[i];
-            if (kb.key === event.key && kb.modifiers === mods)
+            if (KeyUtils.qtKeysMatch(event.key, kb.key) && kb.modifiers === mods)
                 return kb.n;
         }
         return 0;
