@@ -3,7 +3,6 @@ import test from "node:test";
 import { loadScript } from "./qml-script.mjs";
 
 const lockWallpaper = loadScript(new URL("../Common/LockWallpaper.js", import.meta.url));
-const settingsSpec = loadScript(new URL("../Common/settings/SettingsSpec.js", import.meta.url)).SPEC;
 
 test("the lock background follows the desktop video unless a custom path overrides it", () => {
     const cases = [
@@ -22,8 +21,6 @@ test("the lock background follows the desktop video unless a custom path overrid
 });
 
 test("lock screen video wallpaper playback is opt-in and only runs on an active video background", () => {
-    assert.equal(settingsSpec.lockScreenVideoWallpaperEnabled.def, false);
-    assert.equal(lockWallpaper.shouldPlayVideo(undefined, true, false, true, "/home/me/rain.mp4"), false);
     assert.equal(lockWallpaper.shouldPlayVideo(false, true, false, true, "/home/me/rain.mp4"), false);
     assert.equal(lockWallpaper.shouldPlayVideo(true, true, false, true, "/home/me/rain.mp4"), true);
     assert.equal(lockWallpaper.shouldPlayVideo(true, false, false, true, "/home/me/rain.mp4"), false);

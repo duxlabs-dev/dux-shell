@@ -29,7 +29,7 @@ FocusScope {
     property bool lockerReadySent: false
     property bool lockerReadyArmed: false
     property var sessionLock: null
-    readonly property bool backgroundVideoEnabled: videoPlaybackEnabled && (sessionLock === null || sessionLock.secure)
+    readonly property bool backgroundVideoEnabled: videoPlaybackEnabled && (!demoMode || !IdleService.isShellLocked) && (sessionLock === null || sessionLock.secure)
     property Item authWidget: null
     readonly property Item backgroundItem: background
     readonly property bool backgroundReady: background.ready

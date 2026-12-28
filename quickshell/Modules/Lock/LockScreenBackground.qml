@@ -36,6 +36,10 @@ Item {
     readonly property bool videoActive: LockWallpaper.shouldPlayVideo(SettingsData.lockScreenVideoWallpaperEnabled, allowVideo, asynchronous, isVideoWallpaper, wallpaperPath) && width > 0 && height > 0
     readonly property bool videoShouldPlay: videoActive && visible && (Window.window?.visible ?? false) && !IdleService.monitorsOff && !videoPausedOnBattery
     readonly property bool videoShown: videoLoader.item?.shown ?? false
+    readonly property rect videoContentRect: {
+        const content = videoLoader.item?.contentRect;
+        return content && content.width > 0 && content.height > 0 ? content : Qt.rect(0, 0, root.width, root.height);
+    }
 
     function encodeFileUrl(path) {
         if (!path)
@@ -262,7 +266,10 @@ Item {
     }
 
     Rectangle {
-        anchors.fill: parent
+        x: root.videoContentRect.x
+        y: root.videoContentRect.y
+        width: root.videoContentRect.width
+        height: root.videoContentRect.height
         color: Theme.screenOffColor
         // Follows the video fade so the baked still underneath is not dimmed twice.
         opacity: Theme.lockScreenScrimAlpha * (videoLoader.item?.opacity ?? 0)

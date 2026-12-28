@@ -24,6 +24,7 @@ Item {
     readonly property bool wantsPlay: shouldPlay && current
     readonly property bool shown: current && player.hasVideo && player.playbackState !== MediaPlayer.StoppedState
     readonly property bool rendering: player.playbackState === MediaPlayer.PlayingState || fadeAnimation.running
+    readonly property rect contentRect: videoOutput.contentRect
 
     function syncSource() {
         if (!settled || !WallpaperFormats.isVideo(wantedSource) || playingSource === wantedSource)
