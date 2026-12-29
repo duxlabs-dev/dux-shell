@@ -53,7 +53,7 @@ Item {
     }
 
     function _captureSameEdgeDock() {
-        if (!frameOwnsConnectedChrome || !resolvedConnectedBarSide || !_dockOccupiesSide(resolvedConnectedBarSide)) {
+        if (SettingsData.launcherStyle !== "dock" || !frameOwnsConnectedChrome || !resolvedConnectedBarSide || !_dockOccupiesSide(resolvedConnectedBarSide)) {
             _dockMorphSnapshot = null;
             return;
         }
@@ -1115,7 +1115,7 @@ Item {
 
                             readonly property real publishedOpacity: opacity
 
-                            opacity: root._dockMorphActive ? FluidGeometry.expandedOpacity(root._dockMorphProgress) : (root.connectedFluidMotion ? 1 : (root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : ((Theme.isDirectionalEffect && !Theme.isConnectedEffect) ? 1 : (root.launcherMotionVisible ? 1 : 0))))
+                            opacity: root.connectedFluidMotion ? 1 : (root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : ((Theme.isDirectionalEffect && !Theme.isConnectedEffect) ? 1 : (root.launcherMotionVisible ? 1 : 0)))
                             visible: root._renderActive
                             scale: contentContainer.scaleValue
                             x: Theme.snap(contentContainer.animX + (parent.width - width) * (1 - contentContainer.scaleValue) * 0.5, root.dpr)
@@ -1147,8 +1147,8 @@ Item {
                             SurfaceContentClip {
                                 id: contentClip
                                 readonly property bool isFloatingWindowSurface: root.isFloatingWindowSurface
-                                active: root._fluidMotionActive && !root.connectedFluidMotion
-                                body: root.fluidBody
+                                active: root._dockMorphActive || (root._fluidMotionActive && !root.connectedFluidMotion)
+                                body: root._dockMorphActive ? fluidMotion.value : root.fluidBody
                                 targetRect: root.fluidTarget
                             }
                         }
