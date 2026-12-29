@@ -27,9 +27,8 @@ DDialog {
     readonly property bool niriOutputList: isNiri && NiriService.supports("rule-open-on-output-list")
     readonly property bool niriBlockOutKind: isNiri && NiriService.supports("rule-block-out-kind")
     readonly property bool fieldsEnabled: !submitting
-    readonly property bool halfPair: isHyprland && (!!moveXInput.text.trim() !== !!moveYInput.text.trim() || !!sizeWInput.text.trim() !== !!sizeHInput.text.trim())
+    readonly property bool halfPair: isHyprland && (!!moveXInput.text.trim() !== !!moveYInput.text.trim() || !!sizeWInput.text.trim() !== !!sizeHInput.text.trim()) || isUmbriel && !!floatingWidthInput.text.trim() !== !!floatingHeightInput.text.trim()
 
-    property int floatingTri: 0
     property var openingFlags: []
     property var dynamicFlags: []
     property var hyprFlags: []
@@ -53,6 +52,7 @@ DDialog {
     property string floatingRelativeValue: "top-left"
     property string columnWidthUnit: WindowRuleSize.PIXELS
     property string windowHeightUnit: WindowRuleSize.PIXELS
+    property string floatingSizeUnit: WindowRuleSize.PIXELS
     property var storedMatch: ({})
     property var storedActions: ({})
     property var storedRawFields: ({})
@@ -346,7 +346,6 @@ DDialog {
         extraMatchModel.clear();
         for (const cond of matchConditions.concat(openingConditions))
             cond.triState = 0;
-        floatingTri = 0;
         openingFlags = [];
         dynamicFlags = [];
         hyprFlags = [];
@@ -370,6 +369,7 @@ DDialog {
         floatingRelativeValue = "top-left";
         columnWidthUnit = WindowRuleSize.PIXELS;
         windowHeightUnit = WindowRuleSize.PIXELS;
+        floatingSizeUnit = WindowRuleSize.PIXELS;
         blurCond.triState = 0;
         xrayCond.triState = 0;
         storedMatch = {};
@@ -385,7 +385,7 @@ DDialog {
         fullscreenClientValue = -1;
         hyprMatchCard.expanded = false;
         hyprEffectsCard.expanded = false;
-        for (const field of [outputInput, workspaceInput, columnWidthInput, windowHeightInput, floatingXInput, floatingYInput, minWidthInput, maxWidthInput, minHeightInput, maxHeightInput, moveXInput, moveYInput, sizeWInput, sizeHInput, monitorInput, hyprWorkspaceInput, mangoTagsInput, mangoMonitorInput, mangoSizeInput, initialClassInput, initialTitleInput, matchTagInput, xdgTagInput, matchWorkspaceInput, borderColorInput, suppressEventInput])
+        for (const field of [outputInput, workspaceInput, columnWidthInput, windowHeightInput, floatingXInput, floatingYInput, floatingWidthInput, floatingHeightInput, minWidthInput, maxWidthInput, minHeightInput, maxHeightInput, moveXInput, moveYInput, sizeWInput, sizeHInput, monitorInput, hyprWorkspaceInput, mangoTagsInput, mangoMonitorInput, mangoSizeInput, initialClassInput, initialTitleInput, matchTagInput, xdgTagInput, matchWorkspaceInput, borderColorInput, suppressEventInput])
             field.text = "";
     }
 
@@ -425,7 +425,6 @@ DDialog {
         if (actions.openFullscreen)
             flags.push("fullscreen");
         openingFlags = flags;
-        floatingTri = triFromBool(actions.openFloating);
         for (const cond of openingConditions)
             cond.triState = triFromBool(actions[cond.key]);
 
@@ -469,6 +468,10 @@ DDialog {
         windowHeightUnit = windowHeight.unit;
         columnWidthInput.text = columnWidth.amount;
         windowHeightInput.text = windowHeight.amount;
+        const floatingWidth = WindowRuleSize.parse(actions.sizeWidth);
+        floatingSizeUnit = floatingWidth.unit;
+        floatingWidthInput.text = floatingWidth.amount;
+        floatingHeightInput.text = WindowRuleSize.parse(actions.sizeHeight).amount;
         floatingXInput.text = (actions.defaultFloatingX !== undefined && actions.defaultFloatingX !== null) ? String(actions.defaultFloatingX) : "";
         floatingYInput.text = (actions.defaultFloatingY !== undefined && actions.defaultFloatingY !== null) ? String(actions.defaultFloatingY) : "";
         floatingRelativeValue = actions.defaultFloatingRelativeTo || "top-left";
@@ -564,7 +567,7 @@ DDialog {
         if (isNiri)
             return keys.concat(["openMaximizedToEdges", "openFocused", "openOnOutput", "openOnWorkspace", "minWidth", "maxWidth", "minHeight", "maxHeight", "defaultColumnWidth", "defaultWindowHeight", "variableRefreshRate", "clipToGeometry", "tiledState", "drawBorderWithBackground", "blockOutFrom", "blockOutKind", "defaultColumnDisplay", "scrollFactor", "backgroundBlur", "backgroundXray", "backgroundNoise", "backgroundSaturation", "defaultFloatingX", "defaultFloatingY", "defaultFloatingRelativeTo"]);
         if (isUmbriel)
-            return keys.concat(["openMaximizedToEdges", "openFocused", "openOnOutput", "openOnWorkspace", "backgroundBlur", "defaultFloatingX", "defaultFloatingY", "defaultFloatingRelativeTo"]);
+            return keys.concat(["openMaximizedToEdges", "openFocused", "openOnOutput", "openOnWorkspace", "backgroundBlur", "defaultFloatingX", "defaultFloatingY", "defaultFloatingRelativeTo", "sizeWidth", "sizeHeight"]);
         if (isHyprland)
             return keys.concat(hyprOptions.map(option => option.value), hyprEffectOptions.map(option => option.value), ["sizeWidth", "sizeHeight", "moveX", "moveY", "monitor", "workspace", "focusOnActivate", "scrollingWidth", "tonemap", "borderColor", "suppressEvent"]);
         if (isMango)
@@ -578,7 +581,6 @@ DDialog {
         if (opacityOn)
             actions.opacity = opacityValue / 100;
         if (isNiri || isUmbriel) {
-            applyCond(actions, "openFloating", floatingTri);
             for (const cond of openingConditions)
                 applyCond(actions, cond.key, cond.triState);
         } else {
@@ -648,8 +650,15 @@ DDialog {
             if (saturationOn)
                 actions.backgroundSaturation = saturationValue / 100;
         }
-        if (isUmbriel)
+        if (isUmbriel) {
             applyCond(actions, "backgroundBlur", blurCond.triState);
+            const width = WindowRuleSize.format(floatingSizeUnit, floatingWidthInput.text);
+            const height = WindowRuleSize.format(floatingSizeUnit, floatingHeightInput.text);
+            if (width && height) {
+                actions.sizeWidth = width;
+                actions.sizeHeight = height;
+            }
+        }
         if (isNiri || isUmbriel) {
             const floatX = parseInt(floatingXInput.text);
             const floatY = parseInt(floatingYInput.text);
@@ -718,8 +727,15 @@ DDialog {
             actions: collectActions(),
             enabled: true
         };
-        if (isUmbriel && storedRawFields && Object.keys(storedRawFields).length > 0)
-            ruleData.rawFields = storedRawFields;
+        if (isUmbriel && storedRawFields && Object.keys(storedRawFields).length > 0) {
+            const rawFields = Object.assign({}, storedRawFields);
+            // The writer keeps a size unless the raw fields drop it too.
+            if (storedActions.sizeWidth && !ruleData.actions.sizeWidth) {
+                for (const key of Object.keys(rawFields).filter(key => key.startsWith("default_floating_size")))
+                    delete rawFields[key];
+            }
+            ruleData.rawFields = rawFields;
+        }
         if (isNiri && extraMatchModel.count > 0)
             ruleData.matches = matches;
         // No exclude editor yet; carry existing excludes through so an edit doesn't delete them (#2996)
@@ -863,7 +879,7 @@ DDialog {
 
     readonly property var matchConditions: [condFloating, condActive, condFocused, condActiveInColumn, condCastTarget, condUrgent, condAtStartup, condXwayland, condFullscreen, condPinned, condGroup, condModal]
 
-    readonly property var openingConditions: [openMaximizedCond, openMaxEdgesCond, openFullscreenCond, openFocusedCond]
+    readonly property var openingConditions: [openFloatingCond, openMaximizedCond, openMaxEdgesCond, openFullscreenCond, openFocusedCond]
 
     actions: [
         DButton {
@@ -1160,25 +1176,18 @@ DDialog {
     SettingsCard {
         title: I18n.tr("Window Opening")
 
-        SettingsButtonGroupRow {
-            visible: root.isNiri || root.isUmbriel
-            text: I18n.tr("Float")
-            description: root.isUmbriel ? I18n.tr("Default leaves it to Umbriel, which floats dialogs and tiles the rest", "window rule float option, explains the Default choice") : I18n.tr("Default leaves it to niri, which floats dialogs and fixed-size windows and tiles the rest", "window rule float option, explains the Default choice")
-            model: root.triLabels
-            currentIndex: root.floatingTri
-            enabled: root.fieldsEnabled
-            onSelectionChanged: (index, selected) => {
-                if (selected)
-                    root.floatingTri = index;
-            }
-        }
-
         SettingsRow {
             visible: root.isNiri || root.isUmbriel
             body: Flow {
                 width: parent.width
                 spacing: Theme.spacingS
 
+                MatchCond {
+                    id: openFloatingCond
+                    key: "openFloating"
+                    stateText: root.triLabels
+                    label: I18n.tr("Float", "verb, window rule action to open the window floating")
+                }
                 MatchCond {
                     id: openMaximizedCond
                     key: "openMaximized"
@@ -1267,6 +1276,62 @@ DDialog {
                 unit: root.windowHeightUnit
                 onUnitSelected: unit => root.windowHeightUnit = unit
             }
+        }
+
+        // Umbriel takes both sides in one unit
+        FieldRow {
+            visible: root.isUmbriel
+
+            SizeField {
+                id: floatingWidthInput
+                placeholderText: ""
+                leftIconName: "width"
+                labelText: I18n.tr("Floating Width", "window rule field, width a floating window opens at")
+                unit: root.floatingSizeUnit
+                onUnitSelected: unit => root.floatingSizeUnit = unit
+            }
+
+            SizeField {
+                id: floatingHeightInput
+                placeholderText: ""
+                leftIconName: "height"
+                labelText: I18n.tr("Floating Height", "window rule field, height a floating window opens at")
+                unit: root.floatingSizeUnit
+                onUnitSelected: unit => root.floatingSizeUnit = unit
+            }
+        }
+    }
+
+    SettingsCard {
+        title: I18n.tr("Floating Position")
+        visible: root.isNiri || root.isUmbriel
+
+        SettingsRow {
+            subtitle: I18n.tr("Initial position for floating windows. Set both X and Y; anchor controls which corner/edge they're relative to.")
+        }
+
+        FieldRow {
+            Field {
+                id: floatingXInput
+                leftIconName: "open_with"
+                labelText: "X"
+                placeholderText: "px"
+            }
+
+            Field {
+                id: floatingYInput
+                leftIconName: "open_with"
+                labelText: "Y"
+                placeholderText: "px"
+            }
+        }
+
+        SettingsDropdownRow {
+            text: I18n.tr("Anchor", "noun, screen corner or edge a floating window position is relative to")
+            options: root.anchorOptions
+            currentValue: root.floatingRelativeValue
+            enabled: root.fieldsEnabled
+            onValueChanged: value => root.floatingRelativeValue = value
         }
     }
 
@@ -1421,39 +1486,6 @@ DDialog {
             enabled: root.fieldsEnabled
             onToggled: checked => root.saturationOn = checked
             onSliderValueChanged: newValue => root.saturationValue = newValue
-        }
-    }
-
-    SettingsCard {
-        title: I18n.tr("Floating Position")
-        visible: root.isNiri || root.isUmbriel
-
-        SettingsRow {
-            subtitle: I18n.tr("Initial position for floating windows. Set both X and Y; anchor controls which corner/edge they're relative to.")
-        }
-
-        FieldRow {
-            Field {
-                id: floatingXInput
-                leftIconName: "open_with"
-                labelText: "X"
-                placeholderText: "px"
-            }
-
-            Field {
-                id: floatingYInput
-                leftIconName: "open_with"
-                labelText: "Y"
-                placeholderText: "px"
-            }
-        }
-
-        SettingsDropdownRow {
-            text: I18n.tr("Anchor", "noun, screen corner or edge a floating window position is relative to")
-            options: root.anchorOptions
-            currentValue: root.floatingRelativeValue
-            enabled: root.fieldsEnabled
-            onValueChanged: value => root.floatingRelativeValue = value
         }
     }
 

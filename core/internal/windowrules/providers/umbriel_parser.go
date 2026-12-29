@@ -1110,6 +1110,15 @@ func parseRawUmbrielFloatingSize(fields map[string]any) (umbrielSizePair, bool) 
 	return umbrielSizePair{}, false
 }
 
+func hasUmbrielFloatingSizeKey(raw map[string]any) bool {
+	for key := range raw {
+		if strings.HasPrefix(key, "default_floating_size") {
+			return true
+		}
+	}
+	return false
+}
+
 func parseActionUmbrielFloatingSize(a windowrules.Actions) (umbrielSizePair, bool) {
 	if a.SizeWidth == "" || a.SizeHeight == "" {
 		return umbrielSizePair{}, false
@@ -1220,7 +1229,8 @@ func formatUmbrielRule(rule windowrules.WindowRule, raw map[string]any) []string
 			add("default_floating_size_px.width", int64(newFloatingSize.width))
 			add("default_floating_size_px.height", int64(newFloatingSize.height))
 		}
-	case !hasFloatingSize:
+	// Raw fields sent back without a size mean it was cleared.
+	case len(rule.RawFields) == 0 || hasUmbrielFloatingSizeKey(rule.RawFields):
 		for k, v := range rawSizeFields {
 			fields[k] = v
 		}
