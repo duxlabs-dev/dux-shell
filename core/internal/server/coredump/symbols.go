@@ -41,7 +41,8 @@ func debuginfodURLs(configDir string) string {
 	return strings.Join(urls, " ")
 }
 
-func availableDebuginfod() string {
+// AvailableDebuginfod returns the servers to download debug symbols from, or nothing when that is not possible.
+func AvailableDebuginfod() string {
 	if _, err := exec.LookPath("eu-stack"); err != nil {
 		return ""
 	}

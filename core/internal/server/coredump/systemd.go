@@ -37,7 +37,8 @@ var configDirs = []string{"/etc/systemd", "/run/systemd", "/usr/local/lib/system
 // Arguments Chromium, Electron and Firefox start their child processes with.
 var helperArgs = []string{"--type=zygote", "--type=renderer", "--type=gpu-process", "--type=utility", "-contentproc"}
 
-func checkAvailable() error {
+// CheckAvailable reports why crash reports cannot work on this system.
+func CheckAvailable() error {
 	pattern, err := os.ReadFile(corePatternPath)
 	if err != nil {
 		return err

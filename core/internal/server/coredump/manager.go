@@ -89,7 +89,7 @@ type Manager struct {
 }
 
 func NewManager() (*Manager, error) {
-	if err := checkAvailable(); err != nil {
+	if err := CheckAvailable(); err != nil {
 		return nil, err
 	}
 	return newManager(options{
@@ -100,7 +100,7 @@ func NewManager() (*Manager, error) {
 		xattr:      readXattr,
 		cmdline:    waitForCmdline,
 		cmdlines:   readCmdlines,
-		debuginfod: availableDebuginfod(),
+		debuginfod: AvailableDebuginfod(),
 	})
 }
 
