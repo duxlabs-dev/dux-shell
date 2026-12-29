@@ -211,21 +211,22 @@ Item {
             _loadedSourceSize = Qt.size(0, 0);
             return;
         }
-        if (img.status !== Image.Ready)
-            return;
-
         const measuredW = img.implicitWidth;
         const measuredH = img.implicitHeight;
+        // Changing sourceSize while a load finishes makes Qt report Ready before the reload has any pixels.
+        if (img.status !== Image.Ready || measuredW <= 0 || measuredH <= 0)
+            return;
+
         _displayedSource = imgSource;
-        _displayedWidth = measuredW > 0 ? measuredW : nativeWidth;
-        _displayedHeight = measuredH > 0 ? measuredH : nativeHeight;
+        _displayedWidth = measuredW;
+        _displayedHeight = measuredH;
         _displayedPosX = posX;
         _displayedPosY = posY;
         _displayedZoomScale = zoomScale;
 
         const unconstrainedVector = !WallpaperPosition.isVectorPath(imgSource) || (img.sourceSize.width <= 0 && img.sourceSize.height <= 0);
         const cached = SessionData.getWallpaperDimensions(imgSource);
-        if (_measuredSource !== imgSource && measuredW > 0 && measuredH > 0 && (unconstrainedVector || cached)) {
+        if (_measuredSource !== imgSource && (unconstrainedVector || cached)) {
             if (!unconstrainedVector && cached) {
                 _nativeWidth = cached.width;
                 _nativeHeight = cached.height;
@@ -237,7 +238,7 @@ Item {
             if (unconstrainedVector)
                 SessionData.recordWallpaperDimensions(imgSource, measuredW, measuredH);
         }
-        if (img.status === Image.Ready && (root.bypassPosition || _measuredSource === imgSource || hasNativeSize || measuredW <= 0 || measuredH <= 0)) {
+        if (root.bypassPosition || _measuredSource === imgSource || hasNativeSize) {
             const expectedSS = _computeTargetSourceSize();
             if (img.sourceSize.width === expectedSS.width && img.sourceSize.height === expectedSS.height) {
                 if (targetSourceSize.width !== expectedSS.width || targetSourceSize.height !== expectedSS.height)
