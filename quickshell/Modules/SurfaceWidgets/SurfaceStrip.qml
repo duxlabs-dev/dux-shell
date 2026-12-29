@@ -196,7 +196,8 @@ FocusScope {
     readonly property var flexible: model.map(item => fillAvailable && DockConfig.isFillSpacer(item))
     readonly property var participating: sizes.map((size, index) => size > 0 || flexible[index])
     readonly property real gapSpace: Math.max(0, participating.filter(Boolean).length - 1) * spacing
-    readonly property var allocated: DockConfig.allocation(sizes, flexible, availableSize, spacing, model.map(item => fillAvailable && centerUnits.includes(DockConfig.unitOf(item))))
+    // Only fill spacers use the free space. Reading availableSize without them is a binding loop: it includes the magnification expansion.
+    readonly property var allocated: DockConfig.allocation(sizes, flexible, fillAvailable ? availableSize : 0, spacing, model.map(item => fillAvailable && centerUnits.includes(DockConfig.unitOf(item))))
     readonly property var allocatedSizes: allocated.sizes
     // Scales depend only on the pointer in the rest frame (strip origin latched before the dock grows)
     // and on unaligned rest positions, so the displaced layout cannot feed back into them.
