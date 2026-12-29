@@ -485,7 +485,7 @@ Column {
                     DActionButton {
                         iconName: "delete"
                         iconColor: Theme.error
-                        tooltipText: I18n.tr("Remove")
+                        tooltipText: I18n.tr("Remove", "verb, button that removes an item from a list")
                         onClicked: CrashService.setMuted(modelData, false)
                     }
                 }

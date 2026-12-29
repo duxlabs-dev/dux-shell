@@ -200,7 +200,7 @@ DModal {
 
         actions: [
             DButton {
-                text: root.expanded ? I18n.tr("Show less") : I18n.tr("Full trace", "crash dialog button, shows the whole stack trace")
+                text: root.expanded ? I18n.tr("Show less", "crash dialog button, collapses the full stack trace") : I18n.tr("Full trace", "crash dialog button, shows the whole stack trace")
                 variant: "text"
                 iconName: root.expanded ? "expand_less" : "expand_more"
                 visible: root.report !== ""
@@ -241,7 +241,7 @@ DModal {
                 height: visualHeight
                 text: I18n.tr("Close")
                 expanded: closeMenu.menuVisible
-                menuTooltipText: I18n.tr("More")
+                menuTooltipText: I18n.tr("More", "tooltip on a button that opens more options")
                 onClicked: root.dismiss()
                 onMenuClicked: {
                     closeMenu.currentValue = "";
