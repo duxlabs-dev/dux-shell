@@ -108,10 +108,16 @@ Singleton {
         DMSService.sendRequest("coredump.cancelSymbols", null, null);
     }
 
+    function cancelReport() {
+        DMSService.sendRequest("coredump.cancelReport", null, null);
+    }
+
     function desktopEntry(crash) {
         const program = Crashes.programName(crash);
         const entry = DesktopEntries.heuristicLookup(program);
-        return Crashes.startsProgram(entry?.command, program) ? entry : null;
+        if (Crashes.startsProgram(entry?.command, program))
+            return entry;
+        return Crashes.entryStarting(DesktopEntries.applications.values, program);
     }
 
     function appName(crash) {

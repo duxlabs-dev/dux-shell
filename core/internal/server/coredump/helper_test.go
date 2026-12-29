@@ -79,3 +79,37 @@ func TestQuitProgramOnlyRefreshesHistory(t *testing.T) {
 	require.Len(t, updates, 1)
 	assert.Empty(t, (<-updates).Crashes)
 }
+
+func TestCrashAfterDismissalIsReported(t *testing.T) {
+	now := time.Now().Truncate(time.Second)
+	start := now
+	cmdline := "/opt/helium"
+	m := &Manager{options: options{
+		dir: t.TempDir(), statePath: filepath.Join(t.TempDir(), "coredump.json"), uid: 1000,
+		now:     func() time.Time { return now },
+		xattr:   func(string, string) string { return "" },
+		cmdline: func(context.Context, string) (string, error) { return cmdline, nil },
+	}}
+	check := func(at time.Time) string {
+		crash, ok := m.parse(dumpName("helium", 1000, at))
+		require.True(t, ok)
+		m.check(context.Background(), crash)
+		return crash.ID
+	}
+
+	first := check(start)
+	now = start.Add(2500 * time.Millisecond)
+	require.NoError(t, m.Dismiss(first))
+
+	check(start.Add(time.Second))
+	assert.Empty(t, m.GetState().Crashes, "late dump of the dismissed burst")
+
+	cmdline = "/opt/helium --type=zygote"
+	check(start.Add(4 * time.Second))
+	assert.Empty(t, m.GetState().Crashes, "helper of the reopened app")
+
+	cmdline = "/opt/helium"
+	again := check(start.Add(5 * time.Second))
+	require.Len(t, m.GetState().Crashes, 1)
+	assert.Equal(t, again, m.GetState().Crashes[0].ID)
+}

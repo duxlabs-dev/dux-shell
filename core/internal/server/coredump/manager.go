@@ -43,17 +43,24 @@ type options struct {
 	now       func() time.Time
 	xattr     func(path, name string) string
 	// Blocks until the crash is in the journal, and fails with DeadlineExceeded when that takes too long
-	cmdline func(ctx context.Context, path string) (string, error)
-	// Command lines by path, for the dumps the journal already knows
-	cmdlines func(ctx context.Context, paths []string) map[string]string
-	// Server URLs, empty when symbols cannot be looked up
+	cmdline    func(ctx context.Context, path string) (string, error)
+	cmdlines   func(ctx context.Context, paths []string) map[string]string
 	debuginfod string
 }
 
-// group stays listed after dismissal so later dumps of the same burst do not report it again.
+// group stays listed after dismissal so late dumps of the same burst do not report it again.
 type group struct {
 	Crash
-	dismissed bool
+	dismissed   bool
+	dismissedAt int64
+}
+
+// accepts is false for a crash after the dismissal, such as of an app the user reopened.
+func (g *group) accepts(crash Crash) bool {
+	if !sameBurst(g.Crash, crash) {
+		return false
+	}
+	return !g.dismissed || crash.Timestamp < g.dismissedAt/1000*1000
 }
 
 // savedState tells a restarted dms which session crashes are still unreported.
@@ -102,7 +109,6 @@ func newManager(opts options) (*Manager, error) {
 	if err != nil {
 		return nil, err
 	}
-	// Watch before scanning: a dump that lands in between must not be missed.
 	if err := watcher.Add(opts.dir); err != nil {
 		_ = watcher.Close()
 		return nil, err
@@ -121,7 +127,7 @@ func newManager(opts options) (*Manager, error) {
 
 func (m *Manager) Close() {
 	m.CancelSymbols()
-	m.replaceCancel(&m.reportCancel, nil)
+	m.CancelReport()
 	m.stop()
 	_ = m.watcher.Close()
 	m.wg.Wait()
@@ -162,7 +168,11 @@ func (m *Manager) Dismiss(id string) error {
 			continue
 		}
 		found = true
+		if m.groups[i].dismissed {
+			continue
+		}
 		m.groups[i].dismissed = true
+		m.groups[i].dismissedAt = m.now().UnixMilli()
 	}
 	if !found {
 		return errUnknownCrash
@@ -185,6 +195,10 @@ func (m *Manager) Report(ctx context.Context, id string) (Report, error) {
 	m.replaceCancel(&m.reportCancel, cancel)
 	text, err := waitForReport(ctx, filepath.Join(m.dir, id), reportDelay-m.age(crash))
 	return Report{Report: text}, err
+}
+
+func (m *Manager) CancelReport() {
+	m.replaceCancel(&m.reportCancel, nil)
 }
 
 func (m *Manager) age(crash Crash) time.Duration {
@@ -363,7 +377,7 @@ func (m *Manager) checkLater(crash Crash) {
 func (m *Manager) isGrouped(crash Crash) bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return slices.ContainsFunc(m.groups, func(g group) bool { return sameBurst(g.Crash, crash) })
+	return slices.ContainsFunc(m.groups, func(g group) bool { return g.accepts(crash) })
 }
 
 func (m *Manager) add(crash Crash) {
@@ -445,7 +459,7 @@ func (m *Manager) addLocked(crash Crash) {
 
 	for i := range m.groups {
 		g := &m.groups[i]
-		if !sameBurst(g.Crash, crash) {
+		if !g.accepts(crash) {
 			continue
 		}
 		g.Count++

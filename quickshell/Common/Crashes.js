@@ -15,6 +15,13 @@ function startsProgram(command, program) {
     return !!command?.length && baseName(command[0]).toLowerCase() === program.toLowerCase();
 }
 
+// Finds apps whose desktop file is not named after their binary. Entries with positional arguments are skipped:
+// they start a script through an interpreter, which says nothing about other crashes of that interpreter.
+function entryStarting(entries, program) {
+    const matches = entries.filter(entry => startsProgram(entry.command, program) && entry.command.slice(1).every(arg => arg.startsWith("-")));
+    return matches.length === 1 ? matches[0] : null;
+}
+
 // coredumpctl lists the crashed thread first. Addresses only matter in the full report.
 function shortTrace(report, frames) {
     const lines = report.split("\n");
@@ -33,7 +40,7 @@ function shortTrace(report, frames) {
 
 // Fills in what debuginfod knows and keeps the module offsets, which maintainers need for the frames it does not.
 function addSymbols(report, frames) {
-    return report.replace(/^(\s*#\d+\s+)(0x[0-9a-f]+) (.*?)( \([^()]* \+ 0x[0-9a-f]+\))$/gm, (line, number, address, name, module) => {
+    return report.replace(/^(\s*#\d+\s+)(0x[0-9a-f]+) (.*?)( \([^()]*(?: \(deleted\))? \+ 0x[0-9a-f]+\))$/gm, (line, number, address, name, module) => {
         const frame = frames[address];
         if (!frame)
             return line;

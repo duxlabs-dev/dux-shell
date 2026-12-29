@@ -159,7 +159,7 @@ func waitForReport(ctx context.Context, path string, wait time.Duration) (string
 	}
 	waitCtx, cancel := context.WithTimeout(ctx, wait)
 	defer cancel()
-	if _, err := followJournal(waitCtx, path, "COREDUMP_FILENAME"); err != nil {
+	if _, err := followJournal(waitCtx, path); err != nil {
 		return "", err
 	}
 	return readReport(ctx, path)
@@ -168,23 +168,24 @@ func waitForReport(ctx context.Context, path string, wait time.Duration) (string
 func waitForCmdline(ctx context.Context, path string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, journalTimeout)
 	defer cancel()
-	return followJournal(ctx, path, "COREDUMP_CMDLINE")
+	entry, err := followJournal(ctx, path)
+	return parseCmdlines(entry)[path], err
 }
 
 // followJournal blocks until the crash is in the journal, as the entry is written only after the dump file.
-func followJournal(ctx context.Context, path, field string) (string, error) {
+func followJournal(ctx context.Context, path string) ([]byte, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "journalctl", "--quiet", "--follow", "--lines=1", "--output=cat",
-		"--output-fields="+field, "COREDUMP_FILENAME="+path)
+	cmd := exec.CommandContext(ctx, "journalctl", "--quiet", "--follow", "--lines=1", "--all", "--output=json",
+		"--output-fields=COREDUMP_FILENAME,COREDUMP_CMDLINE", "COREDUMP_FILENAME="+path)
 	pipe, err := cmd.StdoutPipe()
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	if err := cmd.Start(); err != nil {
-		return "", err
+		return nil, err
 	}
-	line, err := bufio.NewReader(io.LimitReader(pipe, reportMaxBytes)).ReadString('\n')
+	line, err := bufio.NewReader(io.LimitReader(pipe, reportMaxBytes)).ReadBytes('\n')
 	if err != nil && ctx.Err() != nil {
 		err = ctx.Err()
 	}

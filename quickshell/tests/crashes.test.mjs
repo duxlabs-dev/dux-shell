@@ -16,6 +16,14 @@ test("only an entry that starts the crashed binary matches", () => {
     assert.equal(crashes.startsProgram(undefined, "Discord"), false);
 });
 
+test("an entry named differently is found by its command, unless that is ambiguous", () => {
+    const mixer = { id: "org.pulseaudio.pavucontrol", command: ["pavucontrol", "--tab=3"] };
+    const script = { id: "tray", command: ["/usr/bin/python3", "/usr/lib/tray.py"] };
+    assert.equal(crashes.entryStarting([script, mixer], "pavucontrol"), mixer);
+    assert.equal(crashes.entryStarting([mixer, { command: ["pavucontrol"] }], "pavucontrol"), null);
+    assert.equal(crashes.entryStarting([script, mixer], "python3"), null);
+});
+
 test("the short trace is the top of the crashed thread", () => {
     const report = [
         "       Message: Process 1 (sh) of user 1000 dumped core.",
@@ -36,12 +44,14 @@ test("symbols fill in frames and keep the module offsets", () => {
     const report = [
         "                #0  0x01 n/a (kitty + 0x10)",
         "                #1  0x02 ns::run(int) (libc.so.6 + 0x20)",
-        "                #2  0x03 n/a (libc.so.6 + 0x30)"
+        "                #2  0x03 n/a (libc.so.6 + 0x30)",
+        "                #3  0x04 n/a (/usr/lib/libfoo.so (deleted) + 0x40)"
     ].join("\n");
-    const frames = { "0x01": { name: "main_loop", source: "kitty/glfw.c:3:5" }, "0x02": {} };
+    const frames = { "0x01": { name: "main_loop", source: "kitty/glfw.c:3:5" }, "0x02": {}, "0x04": { name: "draw" } };
     assert.equal(crashes.addSymbols(report, frames), [
         "                #0  0x01 main_loop (kitty + 0x10) kitty/glfw.c:3:5",
         "                #1  0x02 ns::run(int) (libc.so.6 + 0x20)",
-        "                #2  0x03 n/a (libc.so.6 + 0x30)"
+        "                #2  0x03 n/a (libc.so.6 + 0x30)",
+        "                #3  0x04 draw (/usr/lib/libfoo.so (deleted) + 0x40)"
     ].join("\n"));
 });

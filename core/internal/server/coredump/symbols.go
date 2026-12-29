@@ -88,7 +88,6 @@ func (m *Manager) CancelSymbols() {
 func unpackCore(ctx context.Context, path string) (_ *os.File, err error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	// Not the temp dir, which is often in memory.
 	dir := filepath.Join(utils.XDGCacheHome(), "dms")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err

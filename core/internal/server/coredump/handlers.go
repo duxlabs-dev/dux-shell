@@ -48,6 +48,9 @@ func HandleRequest(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request, m
 	case "coredump.cancelSymbols":
 		manager.CancelSymbols()
 		conn.Respond(req.ID, models.SuccessResult{Success: true, Message: "symbol lookup cancelled"})
+	case "coredump.cancelReport":
+		manager.CancelReport()
+		conn.Respond(req.ID, models.SuccessResult{Success: true, Message: "report cancelled"})
 	case "coredump.getReport":
 		id, err := params.String(req.Params, "id")
 		if err != nil {

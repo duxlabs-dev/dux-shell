@@ -67,6 +67,8 @@ DModal {
             CrashService.cancelSymbols();
         symbols = "";
         if (!currentId) {
+            if (loading)
+                CrashService.cancelReport();
             close();
             return;
         }
