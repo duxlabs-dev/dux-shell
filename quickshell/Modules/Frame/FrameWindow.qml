@@ -391,17 +391,24 @@ PanelWindow {
         return win._pointFusedToDockEdge(edge, edgeY, innerX) !== null;
     }
 
-    readonly property var _slideoutSurface: {
-        const descriptor = win._slideoutDescriptor;
-        if (!win._connectedActive || !descriptor.visible)
-            return null;
+    function _clampedAnimatedBody(descriptor) {
+        const raw = SurfaceGeometry.bodyRect(descriptor, win._dpr);
+        if (raw.width <= 0 || raw.height <= 0)
+            return { "x": raw.x, "y": raw.y, "width": 0, "height": 0, "dx": 0, "dy": 0 };
         // Clamp against the frame cutout before animating so a same-edge dock band retracts smoothly to 0.
-        const base = win._clampNear(descriptor.barSide, SurfaceGeometry.bodyRect(descriptor, win._dpr));
-        const body = SurfaceGeometry.animatedBodyRect(Object.assign({}, descriptor, {
+        const base = win._clampNear(descriptor.barSide, raw);
+        return SurfaceGeometry.animatedBodyRect(Object.assign({}, descriptor, {
             "bodyRect": base,
             "overflowTop": 0,
             "overflowBottom": 0
         }), win._dpr);
+    }
+
+    readonly property var _slideoutSurface: {
+        const descriptor = win._slideoutDescriptor;
+        if (!win._connectedActive || !descriptor.visible)
+            return null;
+        const body = win._clampedAnimatedBody(descriptor);
         if (body.width < 1 || body.height < 1)
             return null;
         return {
@@ -435,7 +442,7 @@ PanelWindow {
 
     readonly property bool _popoutHorizontal: SurfaceGeometry.isHorizontal(win._popoutDescriptor.barSide)
     readonly property bool _modalHorizontal: SurfaceGeometry.isHorizontal(win._modalDescriptor.barSide)
-    readonly property var _popoutBodyGeometry: SurfaceGeometry.animatedBodyRect(win._popoutDescriptor, win._dpr)
+    readonly property var _popoutBodyGeometry: win._clampedAnimatedBody(win._popoutDescriptor)
     readonly property var _modalBodyGeometry: SurfaceGeometry.animatedBodyRect(win._modalDescriptor, win._dpr)
     readonly property var _notifBodyGeometry: SurfaceGeometry.bodyRect(win._notifDescriptor, win._dpr)
 
@@ -568,8 +575,7 @@ PanelWindow {
         const p = win._popoutBodyGeometry;
         if (!win._popoutDescriptor.visible || win._popoutDescriptor.screenName !== win._screenName || p.width <= 0 || p.height <= 0)
             return null;
-        const clamped = win._clampNear(win._popoutDescriptor.barSide, p);
-        return (clamped.width > 0 && clamped.height > 0) ? clamped : null;
+        return p;
     }
 
     // Covers far corners fused against the opposite cutout edge/dock or a flush perpendicular slideout.
@@ -605,8 +611,8 @@ PanelWindow {
 
     readonly property var _popoutSdfSlot: {
         win._surfaceRevision;
-        const p = win._popoutBodyGeometry;
-        if (!win._popoutDescriptor.visible || win._popoutDescriptor.screenName !== win._screenName || p.width <= 0 || p.height <= 0)
+        const p = win._clampedPopoutBody;
+        if (!p)
             return null;
         return win._sdfSlot({
             "side": win._popoutDescriptor.barSide,
@@ -937,10 +943,12 @@ PanelWindow {
         Region {
             readonly property var _side: win._popoutDescriptor.sideRect
             readonly property bool _active: _popoutBodyBlurAnchor._active && _side.width > 0 && _side.height > 0
+            readonly property var _body: win._popoutDescriptor.bodyRect
+            readonly property string _barSide: win._popoutDescriptor.barSide
 
             radius: win._surfaceRadius
-            x: _active ? Math.round(win._popoutBodyGeometry.x + _side.x) : 0
-            y: _active ? Math.round(win._popoutBodyGeometry.y + win._popoutDescriptor.overflowTop + _side.y) : 0
+            x: _active ? Math.round(_body.x + (_barSide === "right" ? win._popoutBodyGeometry.dx : 0) + _side.x) : 0
+            y: _active ? Math.round(_body.y + (_barSide === "bottom" ? win._popoutBodyGeometry.dy : 0) + _side.y) : 0
             width: _active ? Math.round(_side.width) : 0
             height: _active ? Math.round(_side.height) : 0
         }
@@ -1257,8 +1265,8 @@ PanelWindow {
         const descriptor = win._notifDescriptor;
         if (!descriptor.detached)
             return true;
-        const p = win._popoutBodyGeometry;
-        if (!win._popoutDescriptor.visible || win._popoutDescriptor.screenName !== win._screenName || p.width <= 0 || p.height <= 0)
+        const p = win._clampedPopoutBody;
+        if (!p)
             return false;
         const b = win._notifBodyGeometry;
         const r = placement === "left" ? win._notifConnectorRadiusLeft : win._notifConnectorRadiusRight;
