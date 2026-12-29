@@ -31,12 +31,13 @@ DIdleSurface {
 
     onServiceToastVisibleChanged: {
         if (serviceToastVisible) {
+            closeTimer.stop();
             shouldBeVisible = true;
             return;
         }
         frozenWidth = toast.width;
-        shouldBeVisible = false;
         closeTimer.restart();
+        shouldBeVisible = false;
     }
 
     Timer {
