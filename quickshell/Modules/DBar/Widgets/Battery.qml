@@ -41,7 +41,7 @@ BasePill {
         }
     }
     readonly property string colorMode: barConfig?.batteryColorMode ?? SettingsData.barConfigDefault("batteryColorMode")
-    readonly property string batteryDirection: SettingsData.widgetOption("battery", widgetData, "batteryDirection")
+    readonly property string batteryDirection: widgetData?.batteryDirection ?? SettingsData.defaultBatteryDirection(batteryStyle, isVerticalOrientation)
     readonly property string batterySeparator: SettingsData.widgetOption("battery", widgetData, "batterySeparator")
     readonly property var batteryDevices: SettingsData.widgetOption("battery", widgetData, "batteryDevices")
     readonly property var entries: BatteryService.barDeviceEntries(batteryDevices)
@@ -239,13 +239,6 @@ BasePill {
                         readonly property bool isSystem: modelData.kind === "system"
                         readonly property bool systemMeter: isSystem && battery.pillStyle && BatteryService.batteryAvailable
                         readonly property bool showSeparator: index > 0 && (battery.batterySeparator === "line" || battery.batterySeparator === "dot")
-                        readonly property string systemIconName: {
-                            if (!BatteryService.batteryAvailable)
-                                return "power";
-                            if (modelData.low && !modelData.charging)
-                                return "battery_alert";
-                            return BatteryService.getBatteryIcon();
-                        }
                         readonly property string deviceText: {
                             if (isSystem || !modelData.entry.percent)
                                 return "";
@@ -286,7 +279,7 @@ BasePill {
                                 active: slot.isSystem && !slot.systemMeter
                                 visible: active
                                 sourceComponent: DIcon {
-                                    name: slot.systemIconName
+                                    name: BatteryService.getBatteryIcon()
                                     rotation: BatteryService.batteryAvailable && battery.batteryDirection === "horizontal" ? 90 : 0
                                     size: battery.iconSize
                                     color: battery.critical ? battery.criticalForeground : battery.entryColor(slot.modelData, Theme.widgetIconColor)
@@ -299,7 +292,6 @@ BasePill {
                                 sourceComponent: BatteryMeter {
                                     meterStyle: battery.meterStyle
                                     vertical: battery.batteryDirection === "vertical"
-                                    singleTextColor: true
                                     showNumber: battery.percentVisible && battery.percentInMeter
                                     colorMode: battery.colorMode
                                     neutralColor: Theme.widgetIconColor

@@ -24,6 +24,17 @@ Column {
             }
         })
 
+    readonly property bool verticalHost: {
+        const host = page?.dockHosted ? SettingsData.getDockConfig(page.dockId) : barConfig;
+        return host?.position === SettingsData.Position.Left || host?.position === SettingsData.Position.Right;
+    }
+    readonly property string defaultDirection: SettingsData.defaultBatteryDirection(page?.value("batteryStyle") ?? "", verticalHost)
+    readonly property string direction: page?.value("batteryDirection") ?? defaultDirection
+    readonly property var directionStore: ({
+            "isDefault": () => root.direction === root.defaultDirection,
+            "resetToDefault": () => root.page.set("batteryDirection", root.defaultDirection)
+        })
+
     width: parent?.width ?? 0
     spacing: Theme.spacingL
 
@@ -51,7 +62,7 @@ Column {
             visible: (BatteryService.batteryAvailable || BatteryService.hasPeripherals) && !(root.page?.dockHosted ?? false)
             resetStore: root.barStore
             resetKeys: ["batteryColorMode"]
-            model: [I18n.tr("Primary", "battery settings: color option, accent color, red when low, green while charging"), I18n.tr("Theme", "battery settings: plain widget colors, like other bar widgets"), I18n.tr("Low and charging", "battery settings: red when low, green while charging"), I18n.tr("Level", "battery settings: charge level indicator colors")]
+            model: [I18n.tr("Primary", "battery settings: color option, accent color, red when low, green while charging"), I18n.tr("Theme", "battery settings: theme accent indicator colors"), I18n.tr("Low and charging", "battery settings: red when low, green while charging"), I18n.tr("Level", "battery settings: charge level indicator colors")]
             values: Spec.BATTERY_COLORS
             value: root.barConfig?.batteryColorMode ?? SettingsData.barConfigDefault("batteryColorMode")
             fallbackValue: SettingsData.barConfigDefault("batteryColorMode")
@@ -151,13 +162,13 @@ Column {
                         width: parent.width
                         visible: root.page.value("batteryStyle") !== "duo"
                         paintBackground: false
-                        resetStore: root.page
+                        resetStore: root.directionStore
                         resetKeys: ["batteryDirection"]
                         text: I18n.tr("Direction", "battery bar widget: orientation of the battery glyph")
                         model: [I18n.tr("Horizontal", "battery bar widget direction"), I18n.tr("Vertical", "battery bar widget direction")]
                         values: ["horizontal", "vertical"]
-                        value: root.page.value("batteryDirection")
-                        fallbackValue: SettingsData.widgetDefaults("battery").batteryDirection
+                        value: root.direction
+                        fallbackValue: root.defaultDirection
                         onValueSelected: selected => root.page.set("batteryDirection", selected)
                     }
                 }

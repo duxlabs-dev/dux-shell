@@ -499,7 +499,7 @@ Singleton {
         case "level":
             return _rampColor(BatteryDevices.levelRamp(percentage, charging, SettingsData.batteryLowThreshold, SettingsData.batteryCriticalThreshold));
         default:
-            return neutral;
+            return low ? Theme.error : charging || pluggedIn ? accent : neutral;
         }
     }
 
