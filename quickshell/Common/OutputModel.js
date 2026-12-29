@@ -185,7 +185,7 @@ function kdlStringEnd(text, i) {
 // a /- slashdash comments out the whole output node, so its body is skipped but not kept
 function extractNiriOutputBlocks(content) {
     const blocks = [];
-    const headerRegex = /(\/-\s*)?\boutput\s+"([^"]+)"\s*\{/g;
+    const headerRegex = /(\/-\s*)?\boutput\s+"((?:[^"\\]|\\.)+)"\s*\{/g;
     let match;
     while ((match = headerRegex.exec(content)) !== null) {
         const start = headerRegex.lastIndex;
@@ -206,7 +206,7 @@ function extractNiriOutputBlocks(content) {
         }
         if (!match[1])
             blocks.push({
-                "name": match[2],
+                "name": match[2].replace(/\\(["\\])/g, "$1"),
                 "body": content.slice(start, i - 1)
             });
         headerRegex.lastIndex = i;

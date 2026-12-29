@@ -931,12 +931,7 @@ Singleton {
         const configDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation)) + "/wireplumber/wireplumber.conf.d";
         const configContent = generateWireplumberConfig();
 
-        const shellCmd = `mkdir -p "${configDir}" && cat > "${wireplumberConfigPath}" << 'EOFCONFIG'
-${configContent}
-EOFCONFIG
-`;
-
-        Proc.runCommand("writeWireplumberConfig", ["sh", "-c", shellCmd], (output, exitCode) => {
+        Proc.runCommand("writeWireplumberConfig", ["sh", "-c", 'mkdir -p "$1" && printf \'%s\\n\' "$3" > "$2"', "sh", configDir, wireplumberConfigPath, configContent], (output, exitCode) => {
             if (exitCode !== 0) {
                 log.error("Failed to write WirePlumber config. Exit code:", exitCode);
                 log.error("Error output:", output);
@@ -987,8 +982,8 @@ EOFCONFIG
             for (let i = 0; i < alsaAliases.length; i++) {
                 const rule = alsaAliases[i];
                 config += "  {\n";
-                config += `    matches = [ { "node.name" = "${rule.nodeName}" } ]\n`;
-                config += `    actions = { update-props = { "node.description" = "${rule.alias}" } }\n`;
+                config += `    matches = [ { "node.name" = ${JSON.stringify(rule.nodeName)} } ]\n`;
+                config += `    actions = { update-props = { "node.description" = ${JSON.stringify(rule.alias)} } }\n`;
                 config += "  }";
                 if (i < alsaAliases.length - 1)
                     config += ",";
@@ -1002,8 +997,8 @@ EOFCONFIG
             for (let i = 0; i < bluezAliases.length; i++) {
                 const rule = bluezAliases[i];
                 config += "  {\n";
-                config += `    matches = [ { "node.name" = "${rule.nodeName}" } ]\n`;
-                config += `    actions = { update-props = { "node.description" = "${rule.alias}" } }\n`;
+                config += `    matches = [ { "node.name" = ${JSON.stringify(rule.nodeName)} } ]\n`;
+                config += `    actions = { update-props = { "node.description" = ${JSON.stringify(rule.alias)} } }\n`;
                 config += "  }";
                 if (i < bluezAliases.length - 1)
                     config += ",";
@@ -1019,13 +1014,13 @@ EOFCONFIG
                 const rule = otherAliases[i];
                 config += "  {\n";
                 config += `    matches = [\n`;
-                config += `      { "node.name" = "${rule.nodeName}" }\n`;
+                config += `      { "node.name" = ${JSON.stringify(rule.nodeName)} }\n`;
                 config += `    ]\n`;
                 config += `    actions = {\n`;
                 config += `      update-props = {\n`;
-                config += `        "node.description" = "${rule.alias}"\n`;
-                config += `        "node.nick" = "${rule.alias}"\n`;
-                config += `        "device.description" = "${rule.alias}"\n`;
+                config += `        "node.description" = ${JSON.stringify(rule.alias)}\n`;
+                config += `        "node.nick" = ${JSON.stringify(rule.alias)}\n`;
+                config += `        "device.description" = ${JSON.stringify(rule.alias)}\n`;
                 config += `      }\n`;
                 config += `    }\n`;
                 config += "  }";
@@ -1073,6 +1068,15 @@ EOFCONFIG
         }, 5000);
     }
 
+    // Older files hold names without escapes, which may not parse.
+    function _unquoted(text) {
+        try {
+            return JSON.parse(text);
+        } catch (e) {
+            return text.slice(1, -1);
+        }
+    }
+
     function loadDeviceAliases() {
         const configPath = wireplumberConfigPath;
 
@@ -1087,14 +1091,14 @@ EOFCONFIG
             let currentNodeName = null;
 
             for (const line of lines) {
-                const nodeNameMatch = line.match(/"node\.name"\s*=\s*"([^"]+)"/);
+                const nodeNameMatch = line.match(/"node\.name"\s*=\s*("(?:[^"\\]|\\.)+")/);
                 if (nodeNameMatch) {
-                    currentNodeName = nodeNameMatch[1];
+                    currentNodeName = _unquoted(nodeNameMatch[1]);
                 }
 
-                const descriptionMatch = line.match(/"node\.description"\s*=\s*"([^"]+)"/);
+                const descriptionMatch = line.match(/"node\.description"\s*=\s*("(?:[^"\\]|\\.)+")/);
                 if (descriptionMatch && currentNodeName) {
-                    aliases[currentNodeName] = descriptionMatch[1];
+                    aliases[currentNodeName] = _unquoted(descriptionMatch[1]);
                     currentNodeName = null;
                 }
             }
@@ -1227,9 +1231,10 @@ EOFCONFIG
         const searchPaths = xdgDataDirs && xdgDataDirs.trim() !== "" ? xdgDataDirs.split(":").concat(Paths.strip(StandardPaths.writableLocation(StandardPaths.GenericDataLocation))) : ["/usr/share", "/usr/local/share", Paths.strip(StandardPaths.writableLocation(StandardPaths.GenericDataLocation))];
 
         const extensions = ["oga", "ogg", "wav", "mp3", "flac"];
-        const themesToSearch = themeName !== "freedesktop" ? `${themeName} freedesktop` : themeName;
 
         const script = `
+            theme_name="$1"
+            shift
             for event_key in audio-volume-change power-plug power-unplug message message-new-instant desktop-login; do
                 found=0
 
@@ -1245,9 +1250,9 @@ EOFCONFIG
                         ;;
                 esac
 
-                for theme in ${themesToSearch}; do
+                for theme in "$theme_name" freedesktop; do
                     for event_name in $names; do
-                        for base_path in ${searchPaths.join(" ")}; do
+                        for base_path in "$@"; do
                             theme_dir="$base_path/sounds/$theme"
                             [ -d "$theme_dir" ] || continue
                             file_path=$(find -L "$theme_dir" \\( ${extensions.map(e => `-name "$event_name.${e}"`).join(" -o ")} \\) -print 2>/dev/null | sort | head -1)
@@ -1265,7 +1270,7 @@ EOFCONFIG
             exit 0
         `;
 
-        Proc.runCommand("discoverSoundFiles", ["sh", "-c", script], (output, exitCode) => {
+        Proc.runCommand("discoverSoundFiles", ["sh", "-c", script, "sh", themeName].concat(searchPaths), (output, exitCode) => {
             const paths = {};
             if (exitCode === 0 && output.trim()) {
                 const lines = output.trim().split('\n');

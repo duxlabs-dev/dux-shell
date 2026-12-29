@@ -8,6 +8,8 @@ const SPEC = loadScript(new URL("../Common/settings/SettingsSpec.js", import.met
 const source = readFileSync(new URL("../Services/NiriService.qml", import.meta.url), "utf8");
 const found = source.match(/^    function generateNiriInputConfig\(\) \{\n[\s\S]*?^    \}/m);
 assert.ok(found, "generateNiriInputConfig not found in NiriService.qml");
+const kdlString = source.match(/^    function kdlString\(value\) \{\n[\s\S]*?^    \}/m);
+assert.ok(kdlString, "kdlString not found in NiriService.qml");
 
 const defaults = Object.fromEntries(Object.keys(SPEC).map(key => [key, SPEC[key].def]));
 
@@ -18,11 +20,11 @@ function inputConfig(overrides) {
         StandardPaths: { ConfigLocation: 0, writableLocation: () => "/config" },
         Paths: { strip: path => path },
         supports: () => true,
-        replaceFileCommand: (path, content) => JSON.stringify([path, content]),
+        replaceFileCommand: (path, content) => [path, content],
         writeInputProcess: {}
     });
-    vm.runInContext(found[0] + "\ngenerateNiriInputConfig();", scope);
-    const [path, content] = JSON.parse(scope.writeInputProcess.command[2]);
+    vm.runInContext(kdlString[0] + "\n" + found[0] + "\ngenerateNiriInputConfig();", scope);
+    const [path, content] = scope.writeInputProcess.command;
     assert.equal(path, "/config/niri/dms/input.kdl");
     return content;
 }

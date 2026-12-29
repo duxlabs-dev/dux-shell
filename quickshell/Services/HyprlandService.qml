@@ -870,11 +870,12 @@ ${stackLoop}\tend,
         }
 
         const themeName = settings.theme === "System Default" ? (SettingsData.systemDefaultCursorTheme || "") : settings.theme;
-        const size = settings.size || 24;
+        const size = Number(settings.size) || 24;
         const hideOnKeyPress = settings.hyprland?.hideOnKeyPress || false;
         const hideOnTouch = settings.hyprland?.hideOnTouch || false;
         const inactiveTimeout = settings.hyprland?.inactiveTimeout || 0;
-        const warpOnMonitorChange = settings.hyprland?.warpOnMonitorChange ?? -1;
+        const warp = Number(settings.hyprland?.warpOnMonitorChange ?? -1);
+        const warpOnMonitorChange = [0, 1, 2].includes(warp) ? warp : -1;
         if (warpOnMonitorChange !== -1 && !hyprOptionsReady) {
             cursorGenerationPending = true;
             loadHyprOptionNames();

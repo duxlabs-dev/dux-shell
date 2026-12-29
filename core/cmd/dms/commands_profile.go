@@ -64,7 +64,7 @@ var profileExportCmd = &cobra.Command{
 var profileImportCmd = &cobra.Command{
 	Use:   "import <file>",
 	Short: "Import a profile from a .tar.gz archive",
-	Long:  "Import a profile from an archive made by export as a new profile and print its id. Plugin settings, plugin widgets and custom dock trash commands are not imported. The profile is not activated.",
+	Long:  "Import a profile from an archive made by export as a new profile and print its id. Plugin settings, plugin widgets and custom dock trash and clock click commands are not imported. The profile is not activated.",
 	Args:  cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
 		id, err := configprofile.Import(configprofile.Dir(), configprofile.WallpaperDir(), args[0])

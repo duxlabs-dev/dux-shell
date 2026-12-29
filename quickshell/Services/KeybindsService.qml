@@ -409,7 +409,7 @@ Singleton {
                     cmdParts.push(part);
                 }
             }
-            Quickshell.execDetached(["sh", "-c", "niri msg action " + cmdParts.join(" ")]);
+            Quickshell.execDetached(["niri", "msg", "action"].concat(SessionService.splitShellArgs(cmdParts.join(" "))));
             return true;
         }
         if (provider === "hyprland") {

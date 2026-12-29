@@ -1601,14 +1601,14 @@ Singleton {
         const configDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation));
         const tempFile = configDir + "/niri/dms/.outputs-validate-tmp.kdl";
 
-        Proc.runCommand("niri-validate-write-tmp", ["sh", "-c", `mkdir -p "$(dirname "${tempFile}")" && cat > "${tempFile}" << 'EOF'\n${configContent}EOF`], (output, writeExitCode) => {
+        Proc.runCommand("niri-validate-write-tmp", ["sh", "-c", 'mkdir -p "$(dirname "$1")" && printf \'%s\' "$2" > "$1"', "sh", tempFile, configContent], (output, writeExitCode) => {
             if (writeExitCode !== 0) {
                 validatingConfig = false;
                 validationError = I18n.tr("Failed to write temp file for validation");
                 ToastService.showError(I18n.tr("Config validation failed"), validationError, "", "display-config");
                 return;
             }
-            Proc.runCommand("niri-validate-config", ["sh", "-c", `niri validate -c "${tempFile}" 2>&1`], (validateOutput, validateExitCode) => {
+            Proc.runCommand("niri-validate-config", ["sh", "-c", 'niri validate -c "$1" 2>&1', "sh", tempFile], (validateOutput, validateExitCode) => {
                 validatingConfig = false;
                 Proc.runCommand("niri-validate-cleanup", ["rm", "-f", tempFile], () => {});
                 if (validateExitCode !== 0) {
