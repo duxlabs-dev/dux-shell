@@ -3,13 +3,13 @@
     " (%1 left)": " （剩余 %1）"
   },
   "%1 %2": {
-    "%1 %2": ""
+    "%1 %2": "%1 %2"
   },
   "%1 (%2 %3)": {
-    "%1 (%2 %3)": ""
+    "%1 (%2 %3)": "%1（%2 %3）"
   },
   "%1 (%2)": {
-    "%1 (%2)": ""
+    "%1 (%2)": "%1（%2）"
   },
   "%1 (+%2 more)": {
     "%1 (+%2 more)": "%1（另有 %2 项）"
@@ -18,7 +18,7 @@
     "%1 (UI)": ""
   },
   "%1 (recommended)": {
-    "%1 (recommended)": ""
+    "%1 (recommended)": "%1（推荐）"
   },
   "%1 DMS bind may be overridden by config binds that come after the include.": {
     "%1 DMS bind may be overridden by config binds that come after the include.": "%1 个 Dux 绑定可能被 include 之后的配置绑定覆盖。"
@@ -138,22 +138,22 @@
     "%1 hours": "%1 小时"
   },
   "%1 interface": {
-    "%1 interface": ""
+    "%1 interface": "%1 个接口"
   },
   "%1 interfaces": {
-    "%1 interfaces": ""
+    "%1 interfaces": "%1 个接口"
   },
   "%1 is %2 and may use a lot of memory.": {
     "%1 is %2 and may use a lot of memory.": "%1 大小为 %2，打开后可能占用大量内存。"
   },
   "%1 is active": {
-    "%1 is active": ""
+    "%1 is active": "%1 正在运行"
   },
   "%1 is already installed. Replace it?": {
-    "%1 is already installed. Replace it?": ""
+    "%1 is already installed. Replace it?": "%1 已安装。是否替换？"
   },
   "%1 is inactive": {
-    "%1 is inactive": ""
+    "%1 is inactive": "%1 未运行"
   },
   "%1 is not installed, so the config cannot be checked": {
     "%1 is not installed, so the config cannot be checked": ""
@@ -168,7 +168,7 @@
     "%1 is running and will create duplicate Bluetooth players. Disable it with: %2": "%1 正在运行，会创建重复的蓝牙播放器。请通过以下方式停用它：%2"
   },
   "%1 is still included": {
-    "%1 is still included": ""
+    "%1 is still included": "%1 仍被包含"
   },
   "%1 issue found": {
     "%1 issue found": "发现 %1 个问题"
@@ -216,7 +216,7 @@
     "%1 not found": "未找到 %1"
   },
   "%1 not removed": {
-    "%1 not removed": ""
+    "%1 not removed": "未移除 %1"
   },
   "%1 notifications": {
     "%1 notifications": "%1 条通知"
@@ -267,7 +267,7 @@
     "%1 seconds": "%1 秒"
   },
   "%1 still uses it": {
-    "%1 still uses it": ""
+    "%1 still uses it": "%1 仍在使用它"
   },
   "%1 tasks": {
     "%1 tasks": "%1 项任务"
@@ -360,7 +360,7 @@
     "+%1 conditions": "+%1 个条件"
   },
   "0 stops the animation and saves GPU": {
-    "0 stops the animation and saves GPU": ""
+    "0 stops the animation and saves GPU": "设为 0 可停止动画并节省 GPU 占用"
   },
   "1 hour before": {
     "1 hour before": "1 小时前"
@@ -399,7 +399,7 @@
     "50 uses Material shapes. Lower values reduce rounding; higher values increase it.": "数值为 50 时使用 Material 形状。较低值会减少圆角，较高值会增加圆角。"
   },
   "6 GHz": {
-    "6 GHz": ""
+    "6 GHz": "6 GHz"
   },
   "7-sided cookie": {
     "7-sided cookie": ""
@@ -429,7 +429,7 @@
     "A plugin file was added or renamed while the shell was running. Restart DMS to load it. If the plugin was not updated, check that its imports match the file name capitalization.": ""
   },
   "A tiled or fullscreen window dragged into floating centers on the cursor": {
-    "A tiled or fullscreen window dragged into floating centers on the cursor": ""
+    "A tiled or fullscreen window dragged into floating centers on the cursor": "将平铺或全屏窗口拖为浮动时，窗口会以光标为中心"
   },
   "A user with that name already exists.": {
     "A user with that name already exists.": "已存在同名用户。"
@@ -453,7 +453,7 @@
     "About": "关于"
   },
   "Absolute or ~/ path to a .xkb keymap file. Overrides layouts/variants above.": {
-    "Absolute or ~/ path to a .xkb keymap file. Overrides layouts/variants above.": ""
+    "Absolute or ~/ path to a .xkb keymap file. Overrides layouts/variants above.": ".xkb 键位映射文件的绝对路径或 ~/ 路径。会覆盖上方的布局/变体设置。"
   },
   "Acceleration profile": {
     "Acceleration profile": "加速方案"
@@ -498,7 +498,7 @@
     "Activate Greeter": "激活登录界面"
   },
   "Activate input method": {
-    "Activate input method": ""
+    "Activate input method": "启用输入法"
   },
   "Activate the DMS greeter? A terminal will open for sudo authentication. Run Sync after activation to apply your settings.": {
     "Activate the DMS greeter? A terminal will open for sudo authentication. Run Sync after activation to apply your settings.": "要激活 Dux 登录界面吗？将打开终端进行 sudo 认证。激活后运行“同步”以应用你的设置。"
@@ -513,7 +513,7 @@
     "Active VPN": "活动 VPN"
   },
   "Active by default": {
-    "Active by default": ""
+    "Active by default": "默认启用"
   },
   "Active color": {
     "Active color": "活动颜色"
@@ -531,19 +531,19 @@
     "Active: None": "活动：无"
   },
   "Activity colors": {
-    "Activity colors": ""
+    "Activity colors": "活动颜色"
   },
   "Activity icon animation": {
-    "Activity icon animation": ""
+    "Activity icon animation": "活动图标动画"
   },
   "Activity position": {
-    "Activity position": ""
+    "Activity position": "活动位置"
   },
   "Activity sources": {
-    "Activity sources": ""
+    "Activity sources": "活动来源"
   },
   "Ad-hoc": {
-    "Ad-hoc": ""
+    "Ad-hoc": "Ad-hoc"
   },
   "Adapters": {
     "Adapters": "适配器"
@@ -555,7 +555,7 @@
     "Adaptive": "自适应"
   },
   "Adaptive lyrics width": {
-    "Adaptive lyrics width": ""
+    "Adaptive lyrics width": "自适应歌词宽度"
   },
   "Adaptive width": {
     "Adaptive width": "自适应宽度"
@@ -585,7 +585,7 @@
     "Add a widget here": ""
   },
   "Add account": {
-    "Add account": ""
+    "Add account": "添加账户"
   },
   "Add by address": {
     "Add by address": "按地址添加"
@@ -594,16 +594,16 @@
     "Add condition": "添加条件"
   },
   "Add connection": {
-    "Add connection": ""
+    "Add connection": "添加连接"
   },
   "Add entry": {
     "Add entry": "添加条目"
   },
   "Add folder": {
-    "Add folder": ""
+    "Add folder": "添加文件夹"
   },
   "Add input method": {
-    "Add input method": ""
+    "Add input method": "添加输入法"
   },
   "Add location": {
     "Add location": "添加位置"
@@ -621,7 +621,7 @@
     "Add printer": "添加打印机"
   },
   "Add routes for allowed IPs": {
-    "Add routes for allowed IPs": ""
+    "Add routes for allowed IPs": "为允许的 IP 添加路由"
   },
   "Add rule": {
     "Add rule": "添加规则"
@@ -633,7 +633,7 @@
     "Add substitution": "添加替换规则"
   },
   "Add time zone": {
-    "Add time zone": ""
+    "Add time zone": "添加时区"
   },
   "Add to %1": {
     "Add to %1": ""
@@ -657,7 +657,7 @@
     "Add window rule": "添加窗口规则"
   },
   "Add zone": {
-    "Add zone": ""
+    "Add zone": "添加区域"
   },
   "Add, remove and configure dock items": {
     "Add, remove and configure dock items": "添加、移除和配置 Dock 项"
@@ -669,7 +669,7 @@
     "Added in front of every app launch command": "添加到每个应用启动命令的开头"
   },
   "Address generation": {
-    "Address generation": ""
+    "Address generation": "地址生成"
   },
   "Adds a compositor window rule so DMS windows such as Settings open floating": {
     "Adds a compositor window rule so DMS windows such as Settings open floating": "添加合成器窗口规则，让设置等 Dux 窗口以浮动方式打开"
@@ -678,7 +678,7 @@
     "Adds concave curves where the bar meets the screen edge": "在状态栏与屏幕边缘的连接处添加内凹曲线"
   },
   "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": {
-    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": ""
+    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": "将 DMS 配色添加到 Zen 和 Material Fox 配置文件并启用 userChrome。重启浏览器后生效"
   },
   "Adds them to the %1 group so they can run %2": {
     "Adds them to the %1 group so they can run %2": "将该用户加入 %1 组，以便其运行 %2。"
@@ -693,7 +693,7 @@
     "Administrator access is required. Press Apply changes in Settings → Greeter.": "需要管理员权限。请在「设置 → Greeter」中点击“应用更改”。"
   },
   "Advance when a video ends": {
-    "Advance when a video ends": ""
+    "Advance when a video ends": "视频结束后切换下一张"
   },
   "Advanced": {
     "Advanced": "高级"
@@ -711,7 +711,7 @@
     "After %1": "%1 之后"
   },
   "After capture": {
-    "After capture": ""
+    "After capture": "捕获后"
   },
   "Afternoon": {
     "Afternoon": "下午"
@@ -720,7 +720,7 @@
     "Air Quality": ""
   },
   "Airplane mode": {
-    "Airplane mode": ""
+    "Airplane mode": "飞行模式"
   },
   "Album art backdrop": {
     "Album art backdrop": "专辑封面背景"
@@ -732,7 +732,7 @@
     "Alerts": "警报"
   },
   "Alerts & suppression": {
-    "Alerts & suppression": ""
+    "Alerts & suppression": "提醒与抑制"
   },
   "Alignment": {
     "Alignment": "对齐方式"
@@ -744,7 +744,7 @@
     "All checks passed": "所有检查均已通过"
   },
   "All connections": {
-    "All connections": ""
+    "All connections": "所有连接"
   },
   "All day": {
     "All day": "全天"
@@ -753,10 +753,10 @@
     "All displays": "所有显示器"
   },
   "All drives": {
-    "All drives": ""
+    "All drives": "所有磁盘"
   },
   "All interfaces": {
-    "All interfaces": ""
+    "All interfaces": "所有接口"
   },
   "All plugins": {
     "All plugins": "所有插件"
@@ -795,16 +795,16 @@
     "Allow in Do Not Disturb": "在勿扰模式下允许"
   },
   "Allow incoming connections": {
-    "Allow incoming connections": ""
+    "Allow incoming connections": "允许传入连接"
   },
   "Allow skipping": {
-    "Allow skipping": ""
+    "Allow skipping": "允许跳过"
   },
   "Allow snoozing": {
-    "Allow snoozing": ""
+    "Allow snoozing": "允许稍后提醒"
   },
   "Allowed IPs": {
-    "Allowed IPs": ""
+    "Allowed IPs": "允许的 IP"
   },
   "Allowed cores": {
     "Allowed cores": ""
@@ -819,7 +819,7 @@
     "Already upvoted, click again to remove": "已点赞，再次点击取消点赞"
   },
   "Also list zones no interface uses": {
-    "Also list zones no interface uses": ""
+    "Also list zones no interface uses": "同时列出没有接口使用的区域"
   },
   "Also runs the templates in your %1": {
     "Also runs the templates in your %1": "还会运行你 %1 中的模板"
@@ -834,7 +834,7 @@
     "Alt + Shift": "Alt + Shift"
   },
   "Alt + Shift shortcuts in apps and keybinds stop working.": {
-    "Alt + Shift shortcuts in apps and keybinds stop working.": ""
+    "Alt + Shift shortcuts in apps and keybinds stop working.": "应用和快捷键绑定中的 Alt + Shift 组合键将失效。"
   },
   "Alternative (OR)": {
     "Alternative (OR)": "备选（或）"
@@ -894,7 +894,7 @@
     "Animations and motion": "动画与动效"
   },
   "Annotate region captures": {
-    "Annotate region captures": ""
+    "Annotate region captures": "标注选区截图"
   },
   "Annotation": {
     "Annotation": ""
@@ -933,13 +933,13 @@
     "App actions": "应用操作"
   },
   "App color": {
-    "App color": ""
+    "App color": "应用主色"
   },
   "App customizations": {
     "App customizations": "应用自定义"
   },
   "App icon style": {
-    "App icon style": ""
+    "App icon style": "应用图标风格"
   },
   "App launcher": {
     "App launcher": "应用启动器"
@@ -984,10 +984,10 @@
     "Apply changes": "应用更改"
   },
   "Apply this to all incoming traffic that no rule matches?": {
-    "Apply this to all incoming traffic that no rule matches?": ""
+    "Apply this to all incoming traffic that no rule matches?": "对所有未匹配任何规则的入站流量应用此设置？"
   },
   "Apply this to all outgoing traffic that no rule matches?": {
-    "Apply this to all outgoing traffic that no rule matches?": ""
+    "Apply this to all outgoing traffic that no rule matches?": "对所有未匹配任何规则的出站流量应用此设置？"
   },
   "Apply to": {
     "Apply to": "应用于"
@@ -1023,7 +1023,7 @@
     "Apps that capture the keyboard can block it": "捕获键盘输入的应用可能阻止此快捷键"
   },
   "Apps that register global shortcuts appear here.": {
-    "Apps that register global shortcuts appear here.": ""
+    "Apps that register global shortcuts appear here.": "注册了全局快捷键的应用会显示在这里。"
   },
   "Apps with notification popups muted. Unmute or delete to remove.": {
     "Apps with notification popups muted. Unmute or delete to remove.": "已暂停弹出通知的应用。恢复通知或删除条目即可移除。"
@@ -1035,7 +1035,7 @@
     "Arch": ""
   },
   "Archive": {
-    "Archive": ""
+    "Archive": "压缩包"
   },
   "Archive manager": {
     "Archive manager": "归档管理器"
@@ -1047,7 +1047,7 @@
     "Arguments": "参数"
   },
   "Arrange dock items": {
-    "Arrange dock items": ""
+    "Arrange dock items": "排列 Dock 项目"
   },
   "Arrangement": {
     "Arrangement": "排列"
@@ -1065,7 +1065,7 @@
     "Asleep": ""
   },
   "At least one group must remain selected": {
-    "At least one group must remain selected": ""
+    "At least one group must remain selected": "至少保留一个选中的分组"
   },
   "At least one output must remain enabled": {
     "At least one output must remain enabled": "至少应有一个输出保持启用"
@@ -1083,7 +1083,7 @@
     "Audio": "音频"
   },
   "Audio & playback": {
-    "Audio & playback": ""
+    "Audio & playback": "声音与播放"
   },
   "Audio Codec": {
     "Audio Codec": "音频编解码器"
@@ -1239,7 +1239,7 @@
     "Autoconnect enabled": "自动连接已启用"
   },
   "Automatic DNS": {
-    "Automatic DNS": ""
+    "Automatic DNS": "自动 DNS"
   },
   "Automatic control": {
     "Automatic control": "自动控制"
@@ -1251,7 +1251,7 @@
     "Automatic placement": "自动放置"
   },
   "Automatic routes": {
-    "Automatic routes": ""
+    "Automatic routes": "自动路由"
   },
   "Automatically enable while screen sharing": {
     "Automatically enable while screen sharing": "共享屏幕时自动启用"
@@ -1269,7 +1269,7 @@
     "Autostart entries will not run at login because %1 is not active.": "启动项不会在登录时运行，因为 %1 未激活。"
   },
   "Autostart entries will run from the next login": {
-    "Autostart entries will run from the next login": ""
+    "Autostart entries will run from the next login": "自启动项将在下次登录时生效"
   },
   "Available": {
     "Available": "可用"
@@ -1287,13 +1287,13 @@
     "Available networks": "可用网络"
   },
   "Available to all users": {
-    "Available to all users": ""
+    "Available to all users": "所有用户可用"
   },
   "Avatar ring": {
     "Avatar ring": "头像圆环"
   },
   "Avoid open popouts": {
-    "Avoid open popouts": ""
+    "Avoid open popouts": "避开已打开的弹出面板"
   },
   "Backend": {
     "Backend": "后端"
@@ -1317,7 +1317,7 @@
     "Background color": "背景颜色"
   },
   "Background dim": {
-    "Background dim": ""
+    "Background dim": "背景变暗程度"
   },
   "Background image": {
     "Background image": "背景图片"
@@ -1329,7 +1329,7 @@
     "Backlight device": "背光设备"
   },
   "Balance": {
-    "Balance": ""
+    "Balance": "声道平衡"
   },
   "Balance power and performance": {
     "Balance power and performance": "平衡功耗与性能"
@@ -1404,16 +1404,16 @@
     "Behavior": "行为"
   },
   "Below": {
-    "Below": ""
+    "Below": "下方"
   },
   "Bento style only": {
     "Bento style only": ""
   },
   "Best match": {
-    "Best match": ""
+    "Best match": "最佳匹配"
   },
   "Bind keys to region, screen, window and scroll captures": {
-    "Bind keys to region, screen, window and scroll captures": ""
+    "Bind keys to region, screen, window and scroll captures": "为选区、全屏、窗口和滚动截图绑定快捷键"
   },
   "Bind the %1 IPC action in your compositor config.": {
     "Bind the %1 IPC action in your compositor config.": "在合成器配置中绑定 %1 IPC 操作。"
@@ -1443,7 +1443,7 @@
     "Block out": "遮挡"
   },
   "Block out kind": {
-    "Block out kind": ""
+    "Block out kind": "遮挡方式"
   },
   "Blocked": {
     "Blocked": "已屏蔽"
@@ -1473,7 +1473,7 @@
     "Blur against the wallpaper even with xray off": "即使关闭 Xray，也会模糊壁纸"
   },
   "Blur follows opacity": {
-    "Blur follows opacity": ""
+    "Blur follows opacity": "模糊随不透明度变化"
   },
   "Blur layer": {
     "Blur layer": "模糊层"
@@ -1482,7 +1482,7 @@
     "Blur on overview": "在概览中启用模糊"
   },
   "Blur wallpaper on inactive monitors": {
-    "Blur wallpaper on inactive monitors": ""
+    "Blur wallpaper on inactive monitors": "非活动显示器上模糊壁纸"
   },
   "Blur, shadows, corners": {
     "Blur, shadows, corners": "模糊、阴影与圆角"
@@ -1503,10 +1503,10 @@
     "Body font size": "正文文字大小"
   },
   "Bold": {
-    "Bold": ""
+    "Bold": "粗体"
   },
   "Bold Italic": {
-    "Bold Italic": ""
+    "Bold Italic": "粗斜体"
   },
   "Boot": {
     "Boot": ""
@@ -1533,7 +1533,7 @@
     "Both": "两者"
   },
   "Both Shift keys": {
-    "Both Shift keys": ""
+    "Both Shift keys": "两侧 Shift 键"
   },
   "Bottom": {
     "Bottom": "底部"
@@ -1554,16 +1554,16 @@
     "Bounce": "弹性"
   },
   "Brackets": {
-    "Brackets": ""
+    "Brackets": "括号"
   },
   "Break history and previews": {
-    "Break history and previews": ""
+    "Break history and previews": "休息历史与预览"
   },
   "Break plan": {
-    "Break plan": ""
+    "Break plan": "休息计划"
   },
   "Break plans and schedule": {
-    "Break plans and schedule": ""
+    "Break plans and schedule": "休息计划与时间表"
   },
   "Break reminder": {
     "Break reminder": "休息提醒"
@@ -1572,7 +1572,7 @@
     "Break reminders": "休息提醒"
   },
   "Break schedule": {
-    "Break schedule": ""
+    "Break schedule": "休息时间表"
   },
   "Bright": {
     "Bright": "明亮"
@@ -1587,7 +1587,7 @@
     "Brightness control not available": "亮度控制不可用"
   },
   "Brightness step": {
-    "Brightness step": ""
+    "Brightness step": "亮度调节步长"
   },
   "Brightness style": {
     "Brightness style": "亮度样式"
@@ -1620,7 +1620,7 @@
     "Browser, terminal, file manager, media": "浏览器、终端、文件管理器和媒体"
   },
   "Browsers": {
-    "Browsers": ""
+    "Browsers": "浏览器"
   },
   "Built-in": {
     "Built-in": "内置"
@@ -1695,7 +1695,7 @@
     "Camera": "摄像头"
   },
   "Camera notch": {
-    "Camera notch": ""
+    "Camera notch": "摄像头刘海"
   },
   "Cancel all jobs for \"%1\"?": {
     "Cancel all jobs for \"%1\"?": "取消“%1”的所有作业吗？"
@@ -1704,13 +1704,13 @@
     "Canceled": "已取消"
   },
   "Candidate list": {
-    "Candidate list": ""
+    "Candidate list": "候选词列表"
   },
   "Candidates per page": {
-    "Candidates per page": ""
+    "Candidates per page": "每页候选词数"
   },
   "Cannot delete the active profile": {
-    "Cannot delete the active profile": ""
+    "Cannot delete the active profile": "无法删除当前启用的配置方案"
   },
   "Cannot delete the only administrator": {
     "Cannot delete the only administrator": "无法删除唯一的管理员"
@@ -1746,16 +1746,16 @@
     "Caps lock": "Caps Lock"
   },
   "Capture": {
-    "Capture": ""
+    "Capture": "捕获"
   },
   "Capture screen, window, or region": {
     "Capture screen, window, or region": ""
   },
   "Captures show whatever is underneath the window, which may be sensitive": {
-    "Captures show whatever is underneath the window, which may be sensitive": ""
+    "Captures show whatever is underneath the window, which may be sensitive": "截图会显示窗口下方的内容，其中可能包含敏感信息"
   },
   "Card": {
-    "Card": ""
+    "Card": "卡片"
   },
   "Card backgrounds": {
     "Card backgrounds": ""
@@ -1785,10 +1785,10 @@
     "Center Tiling": "中心平铺"
   },
   "Center dragged windows": {
-    "Center dragged windows": ""
+    "Center dragged windows": "拖动窗口后居中"
   },
   "Center on pin": {
-    "Center on pin": ""
+    "Center on pin": "以标记为中心"
   },
   "Center section": {
     "Center section": "中间区域"
@@ -1806,46 +1806,46 @@
     "Change Volume": "调整音量"
   },
   "Change firewall default?": {
-    "Change firewall default?": ""
+    "Change firewall default?": "更改防火墙默认设置？"
   },
   "Change shape": {
     "Change shape": ""
   },
   "Change where an activity sits, what it shows when collapsed and what a click opens": {
-    "Change where an activity sits, what it shows when collapsed and what a click opens": ""
+    "Change where an activity sits, what it shows when collapsed and what a click opens": "更改活动的显示位置、折叠时的内容以及点击后打开的项目"
   },
   "Changes display brightness": {
-    "Changes display brightness": ""
+    "Changes display brightness": "调节显示器亮度"
   },
   "Changes player volume": {
-    "Changes player volume": ""
+    "Changes player volume": "调节播放器音量"
   },
   "Changes save to %1": {
     "Changes save to %1": "更改将保存到 %1"
   },
   "Changes song": {
-    "Changes song": ""
+    "Changes song": "切换歌曲"
   },
   "Changes volume": {
-    "Changes volume": ""
+    "Changes volume": "调节音量"
   },
   "Changes volume and audio devices": {
     "Changes volume and audio devices": "调节音量与切换音频设备"
   },
   "Changes volume, or brightness over its icon": {
-    "Changes volume, or brightness over its icon": ""
+    "Changes volume, or brightness over its icon": "调节音量；在亮度图标上滚动则调节亮度"
   },
   "Changes volume, or microphone and brightness over their icons": {
-    "Changes volume, or microphone and brightness over their icons": ""
+    "Changes volume, or microphone and brightness over their icons": "调节音量；在对应图标上滚动则调节麦克风或亮度"
   },
   "Changes volume, or microphone over its icon": {
-    "Changes volume, or microphone over its icon": ""
+    "Changes volume, or microphone over its icon": "调节音量；在麦克风图标上滚动则调节麦克风"
   },
   "Changing these replaces the tablet section in your niri config": {
-    "Changing these replaces the tablet section in your niri config": ""
+    "Changing these replaces the tablet section in your niri config": "修改这些会替换你的 niri 配置中的 tablet 部分"
   },
   "Changing this replaces the touch section in your niri config": {
-    "Changing this replaces the touch section in your niri config": ""
+    "Changing this replaces the touch section in your niri config": "修改此项会替换你的 niri 配置中的 touch 部分"
   },
   "Channel": {
     "Channel": "频道"
@@ -1908,7 +1908,7 @@
     "Check that Umbriel accepts the generated config": ""
   },
   "Check your compositor config and try again.": {
-    "Check your compositor config and try again.": ""
+    "Check your compositor config and try again.": "请检查你的合成器配置后重试。"
   },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "在“设置 → 停靠栏 → 回收站”中检查你的自定义命令。"
@@ -1950,7 +1950,7 @@
     "Choose colors from palette": "从调色板中选择颜色"
   },
   "Choose screenshot folder": {
-    "Choose screenshot folder": ""
+    "Choose screenshot folder": "选择截图文件夹"
   },
   "Choose wallpaper folder": {
     "Choose wallpaper folder": "选择壁纸文件夹"
@@ -1965,7 +1965,7 @@
     "Choose which displays show this widget": "选择要在哪个显示器显示该部件"
   },
   "Chromium browsers": {
-    "Chromium browsers": ""
+    "Chromium browsers": "Chromium 系浏览器"
   },
   "Cipher": {
     "Cipher": "加密算法"
@@ -2010,7 +2010,7 @@
     "Clear badge on open": "打开时清除徽章"
   },
   "Clear camera notch": {
-    "Clear camera notch": ""
+    "Clear camera notch": "避开摄像头刘海"
   },
   "Click": {
     "Click": "点击"
@@ -2022,13 +2022,13 @@
     "Click Import to add a %1 or %2 file": "点击“导入”以添加 %1 或 %2 文件"
   },
   "Click action": {
-    "Click action": ""
+    "Click action": "点击操作"
   },
   "Click actions": {
     "Click actions": "点击操作"
   },
   "Click map to pick": {
-    "Click map to pick": ""
+    "Click map to pick": "点击地图进行选择"
   },
   "Click method": {
     "Click method": "点击方式"
@@ -2061,10 +2061,10 @@
     "Clicking a window in a special workspace opens that workspace": "点击特殊工作区中的窗口时打开该工作区"
   },
   "Clicking a workspace from another display moves it to the display of the bar you clicked": {
-    "Clicking a workspace from another display moves it to the display of the bar you clicked": ""
+    "Clicking a workspace from another display moves it to the display of the bar you clicked": "点击来自其他显示器的工作区时，会将其移动到所点击状态栏所在的显示器"
   },
   "Clicking or hovering the home face opens this tab": {
-    "Clicking or hovering the home face opens this tab": ""
+    "Clicking or hovering the home face opens this tab": "点击或悬停主页图标时打开此标签页"
   },
   "Clicks on empty bar space reach the windows below": {
     "Clicks on empty bar space reach the windows below": "对状态栏空白区域的点击会传递给下方窗口"
@@ -2097,7 +2097,7 @@
     "Clock": "时钟"
   },
   "Clock format, calendar": {
-    "Clock format, calendar": ""
+    "Clock format, calendar": "时钟格式、日历"
   },
   "Clock style": {
     "Clock style": "时钟样式"
@@ -2112,7 +2112,7 @@
     "Clocks, monitors, plugins": "时钟、监视器与插件"
   },
   "Cloned MAC address": {
-    "Cloned MAC address": ""
+    "Cloned MAC address": "克隆的 MAC 地址"
   },
   "Close Active Window": {
     "Close Active Window": "关闭活动窗口"
@@ -2127,7 +2127,7 @@
     "Close on window focus": "窗口获得焦点时关闭"
   },
   "Clover": {
-    "Clover": ""
+    "Clover": "四叶草形"
   },
   "Codec switched successfully": {
     "Codec switched successfully": "编解码器已成功切换"
@@ -2142,10 +2142,10 @@
     "Collapse": "收起"
   },
   "Collapsed background": {
-    "Collapsed background": ""
+    "Collapsed background": "折叠时背景"
   },
   "Collapsed content": {
-    "Collapsed content": ""
+    "Collapsed content": "折叠内容"
   },
   "Color %1 copied": {
     "Color %1 copied": "已复制 HEX 颜色 %1"
@@ -2211,7 +2211,7 @@
     "Comfortable": "舒适"
   },
   "Comma separated, the first connected output wins": {
-    "Comma separated, the first connected output wins": ""
+    "Comma separated, the first connected output wins": "以逗号分隔，优先使用第一个已连接的显示器"
   },
   "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": {
     "Comma-separated list of layout names. Leave empty to use the system keyboard settings.": "逗号分隔的布局名称列表。留空以使用系统键盘设置。"
@@ -2220,7 +2220,7 @@
     "Comma-separated list of session names to hide. Wrap in slashes for regex (e.g., /^_.*/).": "要隐藏的会话名称的逗号分隔列表。使用正则表达式时用斜杠包裹（例如：/^_.*/）。"
   },
   "Comma-separated plugin or IPC source IDs that never show here": {
-    "Comma-separated plugin or IPC source IDs that never show here": ""
+    "Comma-separated plugin or IPC source IDs that never show here": "以逗号分隔的插件或 IPC 来源 ID，这些来源永远不会在此显示"
   },
   "Command": {
     "Command": "命令"
@@ -2247,7 +2247,7 @@
     "Compact mode": "紧凑模式"
   },
   "Compare": {
-    "Compare": ""
+    "Compare": "对比"
   },
   "Completed": {
     "Completed": "已完成"
@@ -2277,7 +2277,7 @@
     "Config action: %1": "配置操作：%1"
   },
   "Config files DMS writes, stop managing": {
-    "Config files DMS writes, stop managing": ""
+    "Config files DMS writes, stop managing": "DMS 写入的配置文件、停止托管"
   },
   "Config validation failed": {
     "Config validation failed": "配置验证失败"
@@ -2319,7 +2319,7 @@
     "Confirm password": "确认密码"
   },
   "Confirm region": {
-    "Confirm region": ""
+    "Confirm region": "确认选区"
   },
   "Confirmation": {
     "Confirmation": "确认"
@@ -2346,7 +2346,7 @@
     "Connected Device": "已连接的设备"
   },
   "Connected popouts": {
-    "Connected popouts": ""
+    "Connected popouts": "连通式弹出面板"
   },
   "Connected to %1": {
     "Connected to %1": "已连接至 %1"
@@ -2367,13 +2367,13 @@
     "Connection failed": "连接失败"
   },
   "Connections": {
-    "Connections": ""
+    "Connections": "连接"
   },
   "Connections and autoconnect": {
     "Connections and autoconnect": "连接和自动连接"
   },
   "Connectivity checking": {
-    "Connectivity checking": ""
+    "Connectivity checking": "连接性检测"
   },
   "Connects to the internet": {
     "Connects to the internet": "连接网络"
@@ -2421,7 +2421,7 @@
     "Convertible": ""
   },
   "Cookie": {
-    "Cookie": ""
+    "Cookie": "花边形"
   },
   "Cooldown": {
     "Cooldown": "冷却"
@@ -2433,7 +2433,7 @@
     "Copied!": "已复制！"
   },
   "Copies the saved file too, so terminals paste its path": {
-    "Copies the saved file too, so terminals paste its path": ""
+    "Copies the saved file too, so terminals paste its path": "同时复制已保存的文件，终端中会粘贴其路径"
   },
   "Copies the screenshot to the clipboard": {
     "Copies the screenshot to the clipboard": "将截图复制到剪贴板"
@@ -2463,7 +2463,7 @@
     "Copy Title": ""
   },
   "Copy as file": {
-    "Copy as file": ""
+    "Copy as file": "以文件形式复制"
   },
   "Copy report": {
     "Copy report": ""
@@ -2475,7 +2475,7 @@
     "Copy target (%1)": "复制目标（%1）"
   },
   "Copy to clipboard": {
-    "Copy to clipboard": ""
+    "Copy to clipboard": "复制到剪贴板"
   },
   "Core clock": {
     "Core clock": ""
@@ -2496,10 +2496,10 @@
     "Cosine": "余弦"
   },
   "Could not read the firewall rules: %1": {
-    "Could not read the firewall rules: %1": ""
+    "Could not read the firewall rules: %1": "无法读取防火墙规则：%1"
   },
   "Could not update %1": {
-    "Could not update %1": ""
+    "Could not update %1": "无法更新 %1"
   },
   "Could not update the generated %1 config": {
     "Could not update the generated %1 config": ""
@@ -2610,7 +2610,7 @@
     "Cursor auto-hide timeout": "光标自动隐藏超时"
   },
   "Cursor theme not installed": {
-    "Cursor theme not installed": ""
+    "Cursor theme not installed": "光标主题未安装"
   },
   "Curve": {
     "Curve": "曲线"
@@ -2673,7 +2673,7 @@
     "Cut": ""
   },
   "Cycles open windows": {
-    "Cycles open windows": ""
+    "Cycles open windows": "轮换已打开的窗口"
   },
   "DDC/CI monitor": {
     "DDC/CI monitor": "DDC/CI 监视器"
@@ -2700,7 +2700,7 @@
     "DMS chooser": "Dux 选择器"
   },
   "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": {
-    "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": ""
+    "DMS follows input method changes through this tray icon, so the input method OSD and indicators stop updating. To only remove the icon from the tray, cancel and turn on \"Hide fcitx5 tray icon\" instead.": "DMS 通过该托盘图标跟踪输入法切换，禁用后输入法 OSD 和状态指示将不再更新。如果只想从托盘隐藏图标，请取消并改为开启“隐藏 fcitx5 托盘图标”。"
   },
   "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": {
     "DMS is a modern, highly customizable desktop shell that looks great out of the box, without sacrificing the freedom to make it your own.<br/><br/>Built with %1 and %2, it brings together panels, widgets, system controls, and more into a cohesive desktop experience.": "Dux 是一款现代、高度可定制的桌面外壳。它不仅开箱即用、视觉优雅，同时兼具极高的自由度，让您能够全方位打造专属于自己的桌面。<br/><br/>它基于 %1 与 %2 构建，完美融合了面板、小部件、系统控制等组件，为您带来和谐统一的桌面交互体验。"
@@ -2739,7 +2739,7 @@
     "Daily limit": "每日时限"
   },
   "Daily limit, app limits, history": {
-    "Daily limit, app limits, history": ""
+    "Daily limit, app limits, history": "每日限额、应用限额、历史记录"
   },
   "Daily screen time limit reached": {
     "Daily screen time limit reached": "今日屏幕使用时间已达上限"
@@ -2781,16 +2781,16 @@
     "Dashboard": "仪表盘"
   },
   "Dashboard opens to": {
-    "Dashboard opens to": ""
+    "Dashboard opens to": "仪表盘默认打开"
   },
   "Dashboard tabs": {
-    "Dashboard tabs": ""
+    "Dashboard tabs": "仪表盘标签栏"
   },
   "Date": {
     "Date": "日期"
   },
   "Date & time": {
-    "Date & time": ""
+    "Date & time": "日期和时间"
   },
   "Date first": {
     "Date first": "日期优先"
@@ -2826,7 +2826,7 @@
     "Daytime": "白天"
   },
   "Deactivate input method": {
-    "Deactivate input method": ""
+    "Deactivate input method": "停用输入法"
   },
   "Deck": {
     "Deck": "Deck"
@@ -2862,7 +2862,7 @@
     "Default width (%)": "默认宽度（%）"
   },
   "Defaults": {
-    "Defaults": ""
+    "Defaults": "默认设置"
   },
   "Defaults, autostart, rules": {
     "Defaults, autostart, rules": "默认应用、自启动与规则"
@@ -2946,7 +2946,7 @@
     "Desktop widgets": "桌面部件"
   },
   "Details": {
-    "Details": ""
+    "Details": "详细信息"
   },
   "Details for \"%1": {
     "Details for \"%1\"": "“%1”的详细信息"
@@ -3000,31 +3000,31 @@
     "Directory": "目录"
   },
   "Disable": {
-    "Disable": ""
+    "Disable": "禁用"
   },
   "Disable %1?": {
-    "Disable %1?": ""
+    "Disable %1?": "禁用 %1？"
   },
   "Disable All": {
-    "Disable All": ""
+    "Disable All": "全部禁用"
   },
   "Disable TLS 1.3": {
     "Disable TLS 1.3": ""
   },
   "Disable anyway": {
-    "Disable anyway": ""
+    "Disable anyway": "仍然禁用"
   },
   "Disable autoconnect": {
     "Disable autoconnect": "禁用自动连接"
   },
   "Disable card": {
-    "Disable card": ""
+    "Disable card": "禁用声卡"
   },
   "Disable output": {
     "Disable output": "禁用输出"
   },
   "Disable the tray icon plugin?": {
-    "Disable the tray icon plugin?": ""
+    "Disable the tray icon plugin?": "禁用托盘图标插件？"
   },
   "Disable when using an external lock screen": {
     "Disable when using an external lock screen": "使用外部锁屏时禁用"
@@ -3042,10 +3042,10 @@
     "Disabled": "已禁用"
   },
   "Disabled (%1)": {
-    "Disabled (%1)": ""
+    "Disabled (%1)": "已禁用（%1）"
   },
   "Disabled by %1": {
-    "Disabled by %1": ""
+    "Disabled by %1": "已由 %1 禁用"
   },
   "Disabled by Auto": {
     "Disabled by Auto": "已自动禁用"
@@ -3054,7 +3054,7 @@
     "Disabled by Click through": "因开启“点击穿透”而禁用"
   },
   "Disabled by Connected popouts": {
-    "Disabled by Connected popouts": ""
+    "Disabled by Connected popouts": "已由“连通式弹出面板”禁用"
   },
   "Disabled by Frame Mode": {
     "Disabled by Frame Mode": "已被框架模式禁用"
@@ -3213,7 +3213,7 @@
     "Docker bridge": ""
   },
   "Docker is present. Ports published by containers bypass ufw rules.": {
-    "Docker is present. Ports published by containers bypass ufw rules.": ""
+    "Docker is present. Ports published by containers bypass ufw rules.": "检测到 Docker。容器发布的端口会绕过 ufw 规则。"
   },
   "Docks": {
     "Docks": "Dock"
@@ -3285,7 +3285,7 @@
     "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": ""
   },
   "Draw, highlight and add text on a region before it is saved": {
-    "Draw, highlight and add text on a region before it is saved": ""
+    "Draw, highlight and add text on a region before it is saved": "在保存选区截图前，可进行绘制、突出显示和添加文字"
   },
   "Driver": {
     "Driver": "驱动程序"
@@ -3315,7 +3315,7 @@
     "Duo": "双色"
   },
   "Duplex": {
-    "Duplex": ""
+    "Duplex": "双工"
   },
   "Duplicate": {
     "Duplicate": "创建副本"
@@ -3378,7 +3378,7 @@
     "Edge": "边缘"
   },
   "Edge Match": {
-    "Edge Match": ""
+    "Edge Match": "边缘匹配"
   },
   "Edge around popups and modals": {
     "Edge around popups and modals": "弹出面板和对话框的边缘"
@@ -3414,7 +3414,7 @@
     "Edit event": "编辑事务"
   },
   "Edit layout": {
-    "Edit layout": ""
+    "Edit layout": "编辑布局"
   },
   "Edit mode": {
     "Edit mode": "编辑模式"
@@ -3474,7 +3474,7 @@
     "Enable autoconnect": "启用自动连接"
   },
   "Enable card": {
-    "Enable card": ""
+    "Enable card": "启用声卡"
   },
   "Enable plugin to access settings": {
     "Enable plugin to access settings": "启用插件以访问设置"
@@ -3501,7 +3501,7 @@
     "End process tree": ""
   },
   "Endpoint": {
-    "Endpoint": ""
+    "Endpoint": "端点"
   },
   "Enter 6-digit passkey": {
     "Enter 6-digit passkey": "输入六位数通行密钥"
@@ -3528,7 +3528,7 @@
     "Enter custom top bar format (e.g., ddd MMM d)": "输入自定义状态栏格式（例如：ddd MMM d）"
   },
   "Enter edit mode on the dock to rearrange or remove items": {
-    "Enter edit mode on the dock to rearrange or remove items": ""
+    "Enter edit mode on the dock to rearrange or remove items": "进入 Dock 编辑模式以重新排列或移除项目"
   },
   "Enter launch prefix (e.g., 'uwsm-app')": {
     "Enter launch prefix (e.g., 'uwsm-app')": "输入启动前缀（例如：uwsm-app）"
@@ -3606,10 +3606,10 @@
     "Every hour": "每 1 小时"
   },
   "Every output and input of this sound card turns off until you enable it again": {
-    "Every output and input of this sound card turns off until you enable it again": ""
+    "Every output and input of this sound card turns off until you enable it again": "此声卡的每个输出和输入都将关闭，直到你重新启用它"
   },
   "Everything on \"%1\" will be able to reach this computer.": {
-    "Everything on \"%1\" will be able to reach this computer.": ""
+    "Everything on \"%1\" will be able to reach this computer.": "“%1”上的所有设备都将能够访问此计算机。"
   },
   "Exact": {
     "Exact": "精确"
@@ -3636,10 +3636,10 @@
     "Expand by default": "默认展开"
   },
   "Expanded background": {
-    "Expanded background": ""
+    "Expanded background": "展开时背景"
   },
   "Expanded opacity": {
-    "Expanded opacity": ""
+    "Expanded opacity": "展开时不透明度"
   },
   "Expansion mode": {
     "Expansion mode": "展开模式"
@@ -3657,7 +3657,7 @@
     "Exponential": "指数"
   },
   "Export": {
-    "Export": ""
+    "Export": "导出"
   },
   "Expose the arcs": {
     "Expose the arcs": "显示弧线"
@@ -3672,7 +3672,7 @@
     "Extend battery life": "延长电池寿命"
   },
   "Extend to screen edge": {
-    "Extend to screen edge": ""
+    "Extend to screen edge": "延伸至屏幕边缘"
   },
   "Extensible architecture": {
     "Extensible architecture": "可扩展架构"
@@ -3705,7 +3705,7 @@
     "Fade to lock screen": "渐变至锁屏"
   },
   "Fades content at the top and bottom of scrollable views": {
-    "Fades content at the top and bottom of scrollable views": ""
+    "Fades content at the top and bottom of scrollable views": "在可滚动视图的顶部和底部渐隐内容"
   },
   "Fades the screen out first. Input during the fade cancels it": {
     "Fades the screen out first. Input during the fade cancels it": "先淡出屏幕。淡出期间的输入会取消操作"
@@ -3780,7 +3780,7 @@
     "Failed to disconnect": ""
   },
   "Failed to duplicate %1": {
-    "Failed to duplicate %1": ""
+    "Failed to duplicate %1": "复制 %1 失败"
   },
   "Failed to empty trash": {
     "Failed to empty trash": "清空回收站失败"
@@ -3801,7 +3801,7 @@
     "Failed to enable plugin: %1": "启用插件失败：%1"
   },
   "Failed to export": {
-    "Failed to export": ""
+    "Failed to export": "导出失败"
   },
   "Failed to export profile": {
     "Failed to export profile": ""
@@ -3813,13 +3813,13 @@
     "Failed to fetch network QR code: %1": "获取网络二维码失败：%1"
   },
   "Failed to forget %1": {
-    "Failed to forget %1": ""
+    "Failed to forget %1": "忘记 %1 失败"
   },
   "Failed to generate QR code: %1": {
     "Failed to generate QR code: %1": "生成二维码失败：%1"
   },
   "Failed to generate key": {
-    "Failed to generate key": ""
+    "Failed to generate key": "生成密钥失败"
   },
   "Failed to generate systemd override": {
     "Failed to generate systemd override": "生成 systemd override 失败"
@@ -3831,7 +3831,7 @@
     "Failed to import VPN": "导入 VPN 失败"
   },
   "Failed to import profile": {
-    "Failed to import profile": ""
+    "Failed to import profile": "导入配置方案失败"
   },
   "Failed to load VPN config": {
     "Failed to load VPN config": "加载 VPN 配置失败"
@@ -3924,7 +3924,7 @@
     "Failed to save screenshot": ""
   },
   "Failed to save window rule": {
-    "Failed to save window rule": ""
+    "Failed to save window rule": "保存窗口规则失败"
   },
   "Failed to set brightness": {
     "Failed to set brightness": "设置亮度失败"
@@ -4053,7 +4053,7 @@
     "Files": "文件"
   },
   "Files & folders": {
-    "Files & folders": ""
+    "Files & folders": "文件与文件夹"
   },
   "Filesystem usage monitoring": {
     "Filesystem usage monitoring": "监视文件系统使用率"
@@ -4062,7 +4062,7 @@
     "Fill": "填充"
   },
   "Fill gaps": {
-    "Fill gaps": ""
+    "Fill gaps": "补齐空位"
   },
   "Fill mode": {
     "Fill mode": "填充模式"
@@ -4101,10 +4101,10 @@
     "Finish": "完成"
   },
   "Finish strength": {
-    "Finish strength": ""
+    "Finish strength": "质感强度"
   },
   "Firefox and Zen profiles": {
-    "Firefox and Zen profiles": ""
+    "Firefox and Zen profiles": "Firefox 与 Zen 配置文件"
   },
   "Fires even when an app inhibits shortcuts": {
     "Fires even when an app inhibits shortcuts": "即使应用抑制快捷键也会触发"
@@ -4116,19 +4116,19 @@
     "Fires with any modifiers held": "按住任意修饰键时也会触发"
   },
   "Firewall": {
-    "Firewall": ""
+    "Firewall": "防火墙"
   },
   "Firewall action failed": {
     "Firewall action failed": ""
   },
   "Firewall zone": {
-    "Firewall zone": ""
+    "Firewall zone": "防火墙区域"
   },
   "Firmware": {
     "Firmware": ""
   },
   "Firmware setup": {
-    "Firmware setup": ""
+    "Firmware setup": "固件设置"
   },
   "First Time Setup": {
     "First Time Setup": "首次设置"
@@ -4155,7 +4155,7 @@
     "Flat": "平坦"
   },
   "Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.": {
-    "Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.": ""
+    "Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.": "平面：关闭指针加速。自适应：移动越快，指针速度越快。"
   },
   "Flipped": {
     "Flipped": "翻转"
@@ -4212,7 +4212,7 @@
     "Focus follows mouse": "焦点跟随鼠标"
   },
   "Focus moves between monitors, not between windows": {
-    "Focus moves between monitors, not between windows": ""
+    "Focus moves between monitors, not between windows": "焦点只在显示器之间移动，不在窗口之间移动"
   },
   "Focus on activate": {
     "Focus on activate": "激活时聚焦"
@@ -4281,7 +4281,7 @@
     "Follow playback": "跟随播放"
   },
   "Follow wallpaper": {
-    "Follow wallpaper": ""
+    "Follow wallpaper": "跟随壁纸"
   },
   "Font": {
     "Font": "字体"
@@ -4308,7 +4308,7 @@
     "For you": "为你推荐"
   },
   "Force": {
-    "Force": ""
+    "Force": "强制"
   },
   "Force HDR": {
     "Force HDR": "强制 HDR"
@@ -4437,7 +4437,7 @@
     "Hotspot": ""
   },
   "GPUs": {
-    "GPUs": ""
+    "GPUs": "GPU"
   },
   "GTK & Qt": {
     "GTK & Qt": "GTK 和 Qt"
@@ -4488,7 +4488,7 @@
     "Garden": "花园"
   },
   "Gateway": {
-    "Gateway": ""
+    "Gateway": "网关"
   },
   "Gaussian": {
     "Gaussian": "高斯"
@@ -4500,7 +4500,7 @@
     "General": "常规"
   },
   "Generate": {
-    "Generate": ""
+    "Generate": "生成"
   },
   "Generate Theme at Startup": {
     "Generate Theme at Startup": "启动时生成主题"
@@ -4521,13 +4521,13 @@
     "Get Started": "开始使用"
   },
   "Glass": {
-    "Glass": ""
+    "Glass": "玻璃"
   },
   "Glass app tiles keep their own sheen and rim": {
-    "Glass app tiles keep their own sheen and rim": ""
+    "Glass app tiles keep their own sheen and rim": "玻璃风格的应用底块会保留自身的光泽和边缘高光"
   },
   "Global shortcuts": {
-    "Global shortcuts": ""
+    "Global shortcuts": "全局快捷键"
   },
   "Globally": {
     "Globally": "全局"
@@ -4563,7 +4563,7 @@
     "Grant administrator privileges": "授予管理员权限"
   },
   "Grant permission": {
-    "Grant permission": ""
+    "Grant permission": "授予权限"
   },
   "Granted administrator privileges": {
     "Granted administrator privileges": "已授予管理员权限"
@@ -4572,7 +4572,7 @@
     "Granted greeter login access": "已授予登录界面访问权限"
   },
   "Graph": {
-    "Graph": ""
+    "Graph": "图表"
   },
   "Graph time range": {
     "Graph time range": "图表时间范围"
@@ -4650,7 +4650,7 @@
     "HDR tone mapping": "HDR 色调映射"
   },
   "Half": {
-    "Half": ""
+    "Half": "半双工"
   },
   "Hardware": {
     "Hardware": ""
@@ -4698,7 +4698,7 @@
     "Hex": "十六进制"
   },
   "Hexagon": {
-    "Hexagon": ""
+    "Hexagon": "六边形"
   },
   "Hibernate failed": {
     "Hibernate failed": "休眠失败"
@@ -4707,7 +4707,7 @@
     "Hidden (%1)": "已隐藏（%1）"
   },
   "Hidden activity sources": {
-    "Hidden activity sources": ""
+    "Hidden activity sources": "隐藏的活动来源"
   },
   "Hidden apps": {
     "Hidden apps": "隐藏的应用"
@@ -4728,7 +4728,7 @@
     "Hide App": "隐藏应用"
   },
   "Hide bar on fullscreen": {
-    "Hide bar on fullscreen": ""
+    "Hide bar on fullscreen": "全屏时隐藏状态栏"
   },
   "Hide cursor on touch": {
     "Hide cursor on touch": "触摸时隐藏光标"
@@ -4743,34 +4743,34 @@
     "Hide device": "隐藏设备"
   },
   "Hide fcitx5 tray icon": {
-    "Hide fcitx5 tray icon": ""
+    "Hide fcitx5 tray icon": "隐藏 fcitx5 托盘图标"
   },
   "Hide installed": {
     "Hide installed": "隐藏已安装"
   },
   "Hide instead of black out": {
-    "Hide instead of black out": ""
+    "Hide instead of black out": "隐藏而非涂黑"
   },
   "Hide map": {
-    "Hide map": ""
+    "Hide map": "隐藏地图"
   },
   "Hide on last display": {
     "Hide on last display": "在上一个显示器上隐藏"
   },
   "Hide popups from screen shares": {
-    "Hide popups from screen shares": ""
+    "Hide popups from screen shares": "在屏幕共享中隐藏弹窗"
   },
   "Hide until typing": {
     "Hide until typing": "输入时显示"
   },
   "Hide wallpapers that don't fit the display": {
-    "Hide wallpapers that don't fit the display": ""
+    "Hide wallpapers that don't fit the display": "隐藏与显示器不匹配的壁纸"
   },
   "Hide when idle": {
     "Hide when idle": "空闲时隐藏"
   },
   "Hide when no notifications": {
-    "Hide when no notifications": ""
+    "Hide when no notifications": "无通知时隐藏"
   },
   "Hide when no updates": {
     "Hide when no updates": "无更新时隐藏"
@@ -4803,13 +4803,13 @@
     "Higher providers take priority. Turn all off to use local lyrics only.": "优先级更高的提供商会优先使用。全部关闭即可只使用本地歌词。"
   },
   "Higher values flex more smoothly and cost more GPU": {
-    "Higher values flex more smoothly and cost more GPU": ""
+    "Higher values flex more smoothly and cost more GPU": "数值越高弯曲越平滑，但 GPU 开销更大"
   },
   "Highest": {
     "Highest": ""
   },
   "Highlight": {
-    "Highlight": ""
+    "Highlight": "高光"
   },
   "Highlight focused app": {
     "Highlight focused app": "突出显示聚焦的应用"
@@ -4878,28 +4878,28 @@
     "Hourly": "每小时"
   },
   "Hours": {
-    "Hours": ""
+    "Hours": "小时"
   },
   "Hover popouts": {
     "Hover popouts": "悬停弹出面板"
   },
   "How far a wiggle tilts or a pulse grows": {
-    "How far a wiggle tilts or a pulse grows": ""
+    "How far a wiggle tilts or a pulse grows": "摆动幅度或脉冲放大程度"
   },
   "How far terminal colors shift toward the wallpaper color": {
     "How far terminal colors shift toward the wallpaper color": "终端色彩随壁纸颜色的晕染程度"
   },
   "How long a new activity stays open before the island returns to its usual content": {
-    "How long a new activity stays open before the island returns to its usual content": ""
+    "How long a new activity stays open before the island returns to its usual content": "新活动保持展开多久后灵动岛恢复常规内容"
   },
   "How long before a break the heads-up appears": {
-    "How long before a break the heads-up appears": ""
+    "How long before a break the heads-up appears": "休息开始前多久显示预告"
   },
   "How long the title stays after a track change": {
-    "How long the title stays after a track change": ""
+    "How long the title stays after a track change": "切歌后标题停留的时间"
   },
   "How much of the wallpaper's color backgrounds take, in the shell and themed apps": {
-    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": ""
+    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": "Shell 及已应用主题的应用中，背景从壁纸汲取颜色的程度"
   },
   "Hue": {
     "Hue": "色相"
@@ -4969,19 +4969,19 @@
     "Icon": "图标"
   },
   "Icon animation intensity": {
-    "Icon animation intensity": ""
+    "Icon animation intensity": "图标动画强度"
   },
   "Icon animation speed": {
-    "Icon animation speed": ""
+    "Icon animation speed": "图标动画速度"
   },
   "Icon columns": {
-    "Icon columns": ""
+    "Icon columns": "图标列数"
   },
   "Icon scale": {
     "Icon scale": "图标缩放"
   },
   "Icon shape": {
-    "Icon shape": ""
+    "Icon shape": "图标形状"
   },
   "Icon size": {
     "Icon size": "图标大小"
@@ -4993,7 +4993,7 @@
     "Icon theme changed outside DMS; switched to System Default": "图标主题在 Dux 之外变更，切换至系统默认"
   },
   "Icon theme not installed": {
-    "Icon theme not installed": ""
+    "Icon theme not installed": "图标主题未安装"
   },
   "Icons": {
     "Icons": "图标"
@@ -5026,7 +5026,7 @@
     "If autostart app icons don't appear in the system tray, generate a systemd override to ensure DMS starts before autostart apps": "如果自启动应用图标没有出现在系统托盘中，可生成一个 systemd override，确保 Dux 在这些自启动应用之前启动"
   },
   "Ignore": {
-    "Ignore": ""
+    "Ignore": "忽略"
   },
   "Ignore Completely": {
     "Ignore Completely": "完全忽略"
@@ -5080,10 +5080,10 @@
     "Include Flatpak updates": "包括 Flatpak 更新"
   },
   "Include Homebrew updates": {
-    "Include Homebrew updates": ""
+    "Include Homebrew updates": "包含 Homebrew 更新"
   },
   "Include cursor": {
-    "Include cursor": ""
+    "Include cursor": "包含光标"
   },
   "Include files in All tab": {
     "Include files in All tab": "在“全部”标签中包含文件"
@@ -5101,7 +5101,7 @@
     "Includes the mouse pointer": "包含鼠标指针"
   },
   "Incoming traffic": {
-    "Incoming traffic": ""
+    "Incoming traffic": "入站流量"
   },
   "Incompatible plugins loaded": {
     "Incompatible plugins loaded": "已加载不兼容的插件"
@@ -5137,13 +5137,13 @@
     "Info": "信息"
   },
   "Infrastructure": {
-    "Infrastructure": ""
+    "Infrastructure": "基础结构"
   },
   "Inherit": {
     "Inherit": "继承"
   },
   "Inherit Global": {
-    "Inherit Global": ""
+    "Inherit Global": "继承全局设置"
   },
   "Inhibitable": {
     "Inhibitable": "可抑制"
@@ -5161,7 +5161,7 @@
     "Initial title": "初始标题"
   },
   "Initialized": {
-    "Initialized": ""
+    "Initialized": "已初始化"
   },
   "Injected palettes": {
     "Injected palettes": "注入调色板"
@@ -5176,7 +5176,7 @@
     "Input": "输入"
   },
   "Input Method Framework": {
-    "Input Method Framework": ""
+    "Input Method Framework": "输入法框架"
   },
   "Input Volume": {
     "Input Volume": "输入音量"
@@ -5191,7 +5191,7 @@
     "Input devices": "输入设备"
   },
   "Input method": {
-    "Input method": ""
+    "Input method": "输入法"
   },
   "Input method settings": {
     "Input method settings": ""
@@ -5221,13 +5221,13 @@
     "Install color themes from the DMS theme registry": "从 Dux 主题仓库安装颜色主题"
   },
   "Install cursor theme": {
-    "Install cursor theme": ""
+    "Install cursor theme": "安装光标主题"
   },
   "Install failed: %1": {
     "Install failed: %1": "安装失败：%1"
   },
   "Install icon theme": {
-    "Install icon theme": ""
+    "Install icon theme": "安装图标主题"
   },
   "Install plugin '%1' from the DMS registry?": {
     "Install plugin '%1' from the DMS registry?": "要从 Dux 插件仓库安装插件 %1 吗？"
@@ -5242,7 +5242,7 @@
     "Install the %1 package for dynamic theming": "安装 %1 软件包用于动态主题"
   },
   "Install theme": {
-    "Install theme": ""
+    "Install theme": "安装主题"
   },
   "Install theme '%1' from the DMS registry?": {
     "Install theme '%1' from the DMS registry?": "要从 Dux 主题仓库安装主题 %1 吗？"
@@ -5272,13 +5272,13 @@
     "Installed: %1": "已安装：%1"
   },
   "Installed: %1. Turn it on in %2 under Settings, Plugins.": {
-    "Installed: %1. Turn it on in %2 under Settings, Plugins.": ""
+    "Installed: %1. Turn it on in %2 under Settings, Plugins.": "已安装：%1。请在 %2 的“设置 > 插件”中启用。"
   },
   "Installing: %1": {
     "Installing: %1": "安装中：%1"
   },
   "Installs into %1. Turn it on there under Settings, Plugins.": {
-    "Installs into %1. Turn it on there under Settings, Plugins.": ""
+    "Installs into %1. Turn it on there under Settings, Plugins.": "将安装到 %1。请在其中的“设置 > 插件”中启用。"
   },
   "Instrumental": {
     "Instrumental": "纯音乐"
@@ -5302,10 +5302,10 @@
     "Interface style": "界面样式"
   },
   "Interfaces": {
-    "Interfaces": ""
+    "Interfaces": "接口"
   },
   "Interfaces without their own zone will move to \"%1\".": {
-    "Interfaces without their own zone will move to \"%1\".": ""
+    "Interfaces without their own zone will move to \"%1\".": "未单独指定区域的接口将移动到“%1”。"
   },
   "Interlock Open": {
     "Interlock Open": "安全联锁已打开"
@@ -5341,16 +5341,16 @@
     "Island": "灵动岛"
   },
   "Island activities": {
-    "Island activities": ""
+    "Island activities": "灵动岛活动"
   },
   "Island summary": {
-    "Island summary": ""
+    "Island summary": "灵动岛摘要"
   },
   "Island widgets": {
-    "Island widgets": ""
+    "Island widgets": "灵动岛部件"
   },
   "Island widgets above the clock sit before it, the rest after it": {
-    "Island widgets above the clock sit before it, the rest after it": ""
+    "Island widgets above the clock sit before it, the rest after it": "时钟上方的灵动岛部件排在时钟之前，其余部件排在之后"
   },
   "Isolate displays": {
     "Isolate displays": "隔离显示器"
@@ -5389,7 +5389,7 @@
     "Keep clock with media": "在媒体界面中显示时钟"
   },
   "Keep fullscreen on close": {
-    "Keep fullscreen on close": ""
+    "Keep fullscreen on close": "关闭后保持全屏"
   },
   "Keep in Bar": {
     "Keep in Bar": "保留在 Bar"
@@ -5467,10 +5467,10 @@
     "LabWC website": "LabWC 网站"
   },
   "Label": {
-    "Label": ""
+    "Label": "标签"
   },
   "Label (optional)": {
-    "Label (optional)": ""
+    "Label (optional)": "标签（可选）"
   },
   "Label overrides": {
     "Label overrides": "标签覆盖"
@@ -5545,7 +5545,7 @@
     "Launch": "启动"
   },
   "Launch new instance": {
-    "Launch new instance": ""
+    "Launch new instance": "启动新实例"
   },
   "Launch on dGPU": {
     "Launch on dGPU": "使用独立显卡启动"
@@ -5617,25 +5617,25 @@
     "Left-handed": "左手模式"
   },
   "Legend": {
-    "Legend": ""
+    "Legend": "图例"
   },
   "Length of one animation cycle": {
-    "Length of one animation cycle": ""
+    "Length of one animation cycle": "单次动画循环的时长"
   },
   "Length padding": {
     "Length padding": "长度内边距"
   },
   "Let activities tint their slot and highlight warnings and errors": {
-    "Let activities tint their slot and highlight warnings and errors": ""
+    "Let activities tint their slot and highlight warnings and errors": "允许活动为其槽位着色，并高亮警告和错误"
   },
   "Let plugins and IPC clients show progress, timers and other live updates in the island": {
-    "Let plugins and IPC clients show progress, timers and other live updates in the island": ""
+    "Let plugins and IPC clients show progress, timers and other live updates in the island": "允许插件和 IPC 客户端在灵动岛中显示进度、计时器及其他实时更新"
   },
   "Level": {
     "Level": "电量级别"
   },
   "Library": {
-    "Library": ""
+    "Library": "库"
   },
   "Light": {
     "Light": "浅色"
@@ -5674,7 +5674,7 @@
     "Limit set to %1%": "电量限制设置为 %1%"
   },
   "Limited connectivity": {
-    "Limited connectivity": ""
+    "Limited connectivity": "连接受限"
   },
   "Line": {
     "Line": "线条"
@@ -5695,7 +5695,7 @@
     "Link copied": "链接已复制"
   },
   "Link negotiation": {
-    "Link negotiation": ""
+    "Link negotiation": "链路协商"
   },
   "Link your DMS settings so the login screen follows them.": {
     "Link your DMS settings so the login screen follows them.": "关联你的 Dux 设置，让登录界面跟随这些设置。"
@@ -5704,7 +5704,7 @@
     "Link your DMS settings so the login screen follows them. Administrator access is required.": "关联你的 Dux 设置，让登录界面跟随这些设置。需要管理员权限。"
   },
   "Link-local": {
-    "Link-local": ""
+    "Link-local": "链路本地"
   },
   "Linked": {
     "Linked": "已关联"
@@ -5719,7 +5719,7 @@
     "List": "列表"
   },
   "Listen port": {
-    "Listen port": ""
+    "Listen port": "监听端口"
   },
   "Listening": {
     "Listening": ""
@@ -5731,13 +5731,13 @@
     "Lists workspaces from whichever display has focus": "显示当前聚焦的显示器上的工作区"
   },
   "Live activities": {
-    "Live activities": ""
+    "Live activities": "实时活动"
   },
   "Live activities that grow out of the bar": {
     "Live activities that grow out of the bar": "从状态栏展开的实时活动"
   },
   "Live activity": {
-    "Live activity": ""
+    "Live activity": "实时活动"
   },
   "Lively palette with saturated accents.": {
     "Lively palette with saturated accents.": "生动配色，有着饱和的强调色。"
@@ -5803,10 +5803,10 @@
     "Locked": "已锁定"
   },
   "Log in": {
-    "Log in": ""
+    "Log in": "登录"
   },
   "Log in to network": {
-    "Log in to network": ""
+    "Log in to network": "登录网络"
   },
   "Log out": {
     "Log out": "注销"
@@ -5827,7 +5827,7 @@
     "Long break": ""
   },
   "Long break duration": {
-    "Long break duration": ""
+    "Long break duration": "长休息时长"
   },
   "Long break in %1": {
     "Long break in %1": ""
@@ -5839,7 +5839,7 @@
     "Longer": "更长"
   },
   "Longer titles scroll inside this width": {
-    "Longer titles scroll inside this width": ""
+    "Longer titles scroll inside this width": "更长的标题会在该宽度内滚动"
   },
   "Longitude": {
     "Longitude": "经度"
@@ -5854,7 +5854,7 @@
     "Low Priority": "低优先级"
   },
   "Low and charging": {
-    "Low and charging": ""
+    "Low and charging": "低电量与充电中"
   },
   "Low notification": {
     "Low notification": "低电量通知"
@@ -5866,13 +5866,13 @@
     "Lower display refresh rate on battery": "电池供电时降低显示器刷新率"
   },
   "Lower keeps up with faster scrolling but uses more CPU": {
-    "Lower keeps up with faster scrolling but uses more CPU": ""
+    "Lower keeps up with faster scrolling but uses more CPU": "数值越低越能跟上快速滚动，但会占用更多 CPU"
   },
   "Lower only if a mode fails for lack of bandwidth": {
-    "Lower only if a mode fails for lack of bandwidth": ""
+    "Lower only if a mode fails for lack of bandwidth": "仅在因带宽不足导致模式失败时才调低"
   },
   "Lower priorities move into overflow first": {
-    "Lower priorities move into overflow first": ""
+    "Lower priorities move into overflow first": "优先级较低的会先移入溢出区"
   },
   "Lowest": {
     "Lowest": ""
@@ -5887,7 +5887,7 @@
     "M3 Expressive motion sized by surface": "随界面尺寸自适应的 M3 Expressive 动效"
   },
   "MAC address": {
-    "MAC address": ""
+    "MAC address": "MAC 地址"
   },
   "MIT License": {
     "MIT License": "MIT 许可证"
@@ -5896,7 +5896,7 @@
     "Mac": ""
   },
   "Magic packet": {
-    "Magic packet": ""
+    "Magic packet": "魔术包"
   },
   "Magnification": {
     "Magnification": "放大效果"
@@ -5905,7 +5905,7 @@
     "Mail": "邮件"
   },
   "Main value": {
-    "Main value": ""
+    "Main value": "主数值"
   },
   "Major page faults": {
     "Major page faults": ""
@@ -5917,7 +5917,7 @@
     "Manage Registries": "管理插件仓库"
   },
   "Manage all connections": {
-    "Manage all connections": ""
+    "Manage all connections": "管理所有连接"
   },
   "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": {
     "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": ""
@@ -5929,13 +5929,13 @@
     "Managed by Nix": "由 Nix 管理"
   },
   "Managed by administrator policy": {
-    "Managed by administrator policy": ""
+    "Managed by administrator policy": "由管理员策略托管"
   },
   "Managed by the primary PAM source": {
     "Managed by the primary PAM source": "由主要 PAM 来源管理"
   },
   "Managed files": {
-    "Managed files": ""
+    "Managed files": "托管文件"
   },
   "Mango Options": {
     "Mango Options": "Mango 配置选项"
@@ -5959,10 +5959,10 @@
     "Manual show/hide": "手动显示/隐藏"
   },
   "Map to focused window": {
-    "Map to focused window": ""
+    "Map to focused window": "映射到聚焦窗口"
   },
   "Map to output": {
-    "Map to output": ""
+    "Map to output": "映射到显示器"
   },
   "Map window class names to icon names for proper icon display": {
     "Map window class names to icon names for proper icon display": "将窗口类名称映射到图标名称以实现正确的图标显示"
@@ -5980,7 +5980,7 @@
     "Mark incomplete": "标记为未完成"
   },
   "Mark urgent": {
-    "Mark urgent": ""
+    "Mark urgent": "标记为紧急"
   },
   "Marker Supply Empty": {
     "Marker Supply Empty": "打印耗材已用尽"
@@ -6022,10 +6022,10 @@
     "Match compositor screen-edge gaps": ""
   },
   "Match folder colors to theme": {
-    "Match folder colors to theme": ""
+    "Match folder colors to theme": "使文件夹颜色与主题匹配"
   },
   "Match notch color": {
-    "Match notch color": ""
+    "Match notch color": "匹配刘海颜色"
   },
   "Match type": {
     "Match type": "匹配类型"
@@ -6034,7 +6034,7 @@
     "Matches player identity or desktop file name, case-insensitive": "匹配播放器标识或桌面文件名，不区分大小写"
   },
   "Matches the current settings": {
-    "Matches the current settings": ""
+    "Matches the current settings": "与当前设置一致"
   },
   "Material": {
     "Material": "Material"
@@ -6067,7 +6067,7 @@
     "Max apps to show": "应用显示上限"
   },
   "Max bits per channel": {
-    "Max bits per channel": ""
+    "Max bits per channel": "每通道最大位深"
   },
   "Max clock": {
     "Max clock": ""
@@ -6109,7 +6109,7 @@
     "Maximum entries": "最大条目数"
   },
   "Maximum entries reached": {
-    "Maximum entries reached": ""
+    "Maximum entries reached": "已达到条目上限"
   },
   "Maximum entry size": {
     "Maximum entry size": "最大条目大小"
@@ -6124,7 +6124,7 @@
     "Maximum pinned entries reached": "已达固定项目最多数量"
   },
   "Maximum title width": {
-    "Maximum title width": ""
+    "Maximum title width": "标题最大宽度"
   },
   "Mean PM2.5 of the past 24 hours in µg/m³": {
     "Mean PM2.5 of the past 24 hours in µg/m³": ""
@@ -6172,19 +6172,19 @@
     "Message Content": "消息内容"
   },
   "Meter": {
-    "Meter": ""
+    "Meter": "仪表"
   },
   "Metered": {
-    "Metered": ""
+    "Metered": "按流量计费"
   },
   "Method": {
-    "Method": ""
+    "Method": "配置方式"
   },
   "Metric": {
-    "Metric": ""
+    "Metric": "跃点数"
   },
   "Metrics": {
-    "Metrics": ""
+    "Metrics": "指标"
   },
   "Microphone": {
     "Microphone": "麦克风"
@@ -6214,7 +6214,7 @@
     "Middle section": "中间部分"
   },
   "Middle-click action": {
-    "Middle-click action": ""
+    "Middle-click action": "中键点击操作"
   },
   "Min H": {
     "Min H": "最小高度"
@@ -6232,13 +6232,13 @@
     "Minimal palette built around a single hue.": "简约配色，围绕单一色调构建。"
   },
   "Minimum size": {
-    "Minimum size": ""
+    "Minimum size": "最小尺寸"
   },
   "Minimum workspaces": {
     "Minimum workspaces": "最少工作区数量"
   },
   "Minutes": {
-    "Minutes": ""
+    "Minutes": "分钟"
   },
   "Mirror display": {
     "Mirror display": "镜像显示器"
@@ -6286,7 +6286,7 @@
     "Monitoring off": ""
   },
   "Monitors only": {
-    "Monitors only": ""
+    "Monitors only": "仅显示器之间"
   },
   "Mono Audio": {
     "Mono Audio": "单声道音频"
@@ -6328,7 +6328,7 @@
     "More samples look smoother and cost more GPU": "采样数越高越平滑，GPU 开销也越大"
   },
   "More transparent areas get less blur": {
-    "More transparent areas get less blur": ""
+    "More transparent areas get less blur": "越透明的区域模糊越弱"
   },
   "More widgets": {
     "More widgets": "更多部件"
@@ -6343,7 +6343,7 @@
     "Most Vivid": "最鲜艳"
   },
   "Most common": {
-    "Most common": ""
+    "Most common": "最常见"
   },
   "Most used apps": {
     "Most used apps": "最常用的应用"
@@ -6370,25 +6370,25 @@
     "Mouse & touchpad": "鼠标和触摸板"
   },
   "Mouse behavior": {
-    "Mouse behavior": ""
+    "Mouse behavior": "鼠标行为"
   },
   "Move an interface here": {
-    "Move an interface here": ""
+    "Move an interface here": "将接口移到这里"
   },
   "Move down": {
     "Move down": ""
   },
   "Move here": {
-    "Move here": ""
+    "Move here": "移到此处"
   },
   "Move notification popups below an open bar popout instead of covering it": {
-    "Move notification popups below an open bar popout instead of covering it": ""
+    "Move notification popups below an open bar popout instead of covering it": "将通知弹窗移到已打开的状态栏弹出面板下方，而不是遮住它"
   },
   "Move out of scratchpad": {
     "Move out of scratchpad": "移出暂存区"
   },
   "Move to another zone": {
-    "Move to another zone": ""
+    "Move to another zone": "移到其他区域"
   },
   "Move to scratchpad": {
     "Move to scratchpad": "移入暂存区"
@@ -6400,19 +6400,19 @@
     "Move up": ""
   },
   "Move workspace to this display": {
-    "Move workspace to this display": ""
+    "Move workspace to this display": "将工作区移到此显示器"
   },
   "Movement": {
     "Movement": "移动"
   },
   "Moves an activity's icon to draw attention to it": {
-    "Moves an activity's icon to draw attention to it": ""
+    "Moves an activity's icon to draw attention to it": "通过移动活动图标来吸引注意"
   },
   "Moves focus along with the column": {
     "Moves focus along with the column": "焦点随列一起移动"
   },
   "Moves focus along with the window": {
-    "Moves focus along with the window": ""
+    "Moves focus along with the window": "移动窗口时一并移动焦点"
   },
   "Moving to Paused": {
     "Moving to Paused": "正在暂停打印机"
@@ -6493,7 +6493,7 @@
     "Needs": "依赖项"
   },
   "Needs Plugin activities on and the workspace source shown": {
-    "Needs Plugin activities on and the workspace source shown": ""
+    "Needs Plugin activities on and the workspace source shown": "需要开启“插件活动”并显示工作区来源"
   },
   "Network": {
     "Network": "网络"
@@ -6568,16 +6568,16 @@
     "Next Transition": "下一次切换"
   },
   "Next candidate": {
-    "Next candidate": ""
+    "Next candidate": "下一个候选词"
   },
   "Next category": {
     "Next category": "下一个分类"
   },
   "Next group": {
-    "Next group": ""
+    "Next group": "下一分组"
   },
   "Next input method": {
-    "Next input method": ""
+    "Next input method": "下一个输入法"
   },
   "Next page": {
     "Next page": "下一页"
@@ -6706,7 +6706,7 @@
     "No configurable settings": "无可配置设置"
   },
   "No cursor theme found there": {
-    "No cursor theme found there": ""
+    "No cursor theme found there": "未在该位置找到光标主题"
   },
   "No custom theme file": {
     "No custom theme file": "缺失自定义主题文件"
@@ -6769,7 +6769,7 @@
     "No human user accounts found.": "未找到普通用户账户。"
   },
   "No icon theme found there": {
-    "No icon theme found there": ""
+    "No icon theme found there": "未在该位置找到图标主题"
   },
   "No info items": {
     "No info items": "无信息项目"
@@ -6787,7 +6787,7 @@
     "No input devices found": "未找到输入设备"
   },
   "No interfaces use this zone": {
-    "No interfaces use this zone": ""
+    "No interfaces use this zone": "没有接口使用此区域"
   },
   "No items added yet": {
     "No items added yet": "暂未添加任何项目"
@@ -6874,13 +6874,13 @@
     "No results found": "未找到结果"
   },
   "No room left on the dashboard": {
-    "No room left on the dashboard": ""
+    "No room left on the dashboard": "仪表盘已没有空位"
   },
   "No round": {
     "No round": "无圆角"
   },
   "No rules": {
-    "No rules": ""
+    "No rules": "无规则"
   },
   "No saved clipboard entries": {
     "No saved clipboard entries": "无已保存剪贴板项目"
@@ -6916,7 +6916,7 @@
     "No themes installed. Browse themes to install from the registry.": "未安装主题。从主题仓库浏览并安装。"
   },
   "No tooltip time zones": {
-    "No tooltip time zones": ""
+    "No tooltip time zones": "未设置提示框时区"
   },
   "No trigger": {
     "No trigger": "无触发器"
@@ -7027,10 +7027,10 @@
     "Not linked": "未关联"
   },
   "Not managed, set up from its page": {
-    "Not managed, set up from its page": ""
+    "Not managed, set up from its page": "未托管，可在对应页面中进行设置"
   },
   "Not on click": {
-    "Not on click": ""
+    "Not on click": "点击时不跟随"
   },
   "Not readable without privileges": {
     "Not readable without privileges": ""
@@ -7042,7 +7042,7 @@
     "Not shown on this bar, so its section widgets stay hidden": "未在当前状态栏显示，故其分区部件保持隐藏"
   },
   "Not supported in Settings": {
-    "Not supported in Settings": ""
+    "Not supported in Settings": "设置中不支持"
   },
   "Notch": {
     "Notch": "刘海"
@@ -7105,7 +7105,7 @@
     "Num Lock at startup": "启动时启用 Num Lock"
   },
   "Num lock": {
-    "Num lock": ""
+    "Num lock": "数字锁定 (Num Lock)"
   },
   "Numeric (D/M)": {
     "Numeric (D/M)": "日/月（数字）"
@@ -7132,13 +7132,13 @@
     "Off lets the compositor decorate DMS windows. Open windows update when reopened.": "关闭时由合成器装饰 Dux 窗口。已打开的窗口重新打开后更新。"
   },
   "Off matches the bar's opacity": {
-    "Off matches the bar's opacity": ""
+    "Off matches the bar's opacity": "关闭时与状态栏的不透明度一致"
   },
   "Off switches show an X, on switches keep their check": {
     "Off switches show an X, on switches keep their check": "在关闭的开关上显示“×”，开启的开关上保留“✓”"
   },
   "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": {
-    "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": ""
+    "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.": "将此显示器提供给 VR 应用使用，而非作为桌面显示器。仅在头显未被自动识别时需要。"
   },
   "Office": {
     "Office": "办公"
@@ -7162,16 +7162,16 @@
     "On Surface": ""
   },
   "On activation": {
-    "On activation": ""
+    "On activation": "激活时"
   },
   "On button down": {
     "On button down": "按下按钮时"
   },
   "On change": {
-    "On change": ""
+    "On change": "切歌时"
   },
   "On change shows the song title for a moment when the track changes": {
-    "On change shows the song title for a moment when the track changes": ""
+    "On change shows the song title for a moment when the track changes": "切歌时：曲目变化后短暂显示歌曲标题"
   },
   "On indefinitely": {
     "On indefinitely": "无限期"
@@ -7192,10 +7192,10 @@
     "Once a week": "每周一次"
   },
   "One tone": {
-    "One tone": ""
+    "One tone": "单色"
   },
   "Ongoing activities kept as small icons beside the island content. 0 hides them": {
-    "Ongoing activities kept as small icons beside the island content. 0 hides them": ""
+    "Ongoing activities kept as small icons beside the island content. 0 hides them": "持续中的活动会以小图标保留在灵动岛内容旁边。设为 0 可隐藏"
   },
   "Online": {
     "Online": "在线"
@@ -7204,22 +7204,22 @@
     "Only continue if you recognize this server certificate fingerprint.": "仅当你能识别服务器证书指纹时才继续。"
   },
   "Only in groups": {
-    "Only in groups": ""
+    "Only in groups": "仅限分组内"
   },
   "Only on battery": {
     "Only on battery": "仅使用电池"
   },
   "Only outside groups": {
-    "Only outside groups": ""
+    "Only outside groups": "仅限分组外"
   },
   "Only the main process of a system service can be restarted.": {
     "Only the main process of a system service can be restarted.": ""
   },
   "Only themes in your own icon folder can be removed": {
-    "Only themes in your own icon folder can be removed": ""
+    "Only themes in your own icon folder can be removed": "只能移除位于你自己图标文件夹中的主题"
   },
   "Only when low": {
-    "Only when low": ""
+    "Only when low": "仅低电量时"
   },
   "Only with empty search": {
     "Only with empty search": ""
@@ -7231,7 +7231,7 @@
     "Opaque": "不透明"
   },
   "Open Appearance": {
-    "Open Appearance": ""
+    "Open Appearance": "打开外观设置"
   },
   "Open Frame": {
     "Open Frame": "打开框架"
@@ -7273,7 +7273,7 @@
     "Open folder": "打开文件夹"
   },
   "Open in %1": {
-    "Open in %1": ""
+    "Open in %1": "在 %1 中打开"
   },
   "Open in terminal": {
     "Open in terminal": "在终端打开"
@@ -7324,7 +7324,7 @@
     "Operating system": ""
   },
   "Operator permission needed": {
-    "Operator permission needed": ""
+    "Operator permission needed": "需要 Operator 权限"
   },
   "Optional description": {
     "Optional description": "可选描述"
@@ -7342,7 +7342,7 @@
     "Options": "选项"
   },
   "Options of a fcitx5 plugin": {
-    "Options of a fcitx5 plugin": ""
+    "Options of a fcitx5 plugin": "fcitx5 插件选项"
   },
   "Options of one widget instance": {
     "Options of one widget instance": "单个部件实例的选项"
@@ -7372,10 +7372,10 @@
     "Other displays show a solid color for OLED burn-in protection": "其他显示器显示纯色以防止 OLED 烧屏"
   },
   "Other displays show blurred wallpaper with a solid color fallback": {
-    "Other displays show blurred wallpaper with a solid color fallback": ""
+    "Other displays show blurred wallpaper with a solid color fallback": "其他显示器显示模糊壁纸，不支持时回退为纯色背景"
   },
   "Other workspaces": {
-    "Other workspaces": ""
+    "Other workspaces": "其他工作区"
   },
   "Out-of-memory score": {
     "Out-of-memory score": ""
@@ -7387,7 +7387,7 @@
     "Outer gaps": "外侧间隙"
   },
   "Outgoing traffic": {
-    "Outgoing traffic": ""
+    "Outgoing traffic": "出站流量"
   },
   "Outline": {
     "Outline": "轮廓"
@@ -7435,7 +7435,7 @@
     "Overflow moves to the next page": ""
   },
   "Overflow priority": {
-    "Overflow priority": ""
+    "Overflow priority": "溢出优先级"
   },
   "Overlapping": {
     "Overlapping": "重叠"
@@ -7444,7 +7444,7 @@
     "Overlay": "覆盖层"
   },
   "Overlay placement passes empty strip input through to windows": {
-    "Overlay placement passes empty strip input through to windows": ""
+    "Overlay placement passes empty strip input through to windows": "覆盖层模式下，空白条的输入会传递给窗口"
   },
   "Overridden by config": {
     "Overridden by config": "被配置覆盖"
@@ -7459,7 +7459,7 @@
     "Override border size": "覆盖边框大小"
   },
   "Override frame radius": {
-    "Override frame radius": ""
+    "Override frame radius": "覆盖边框圆角半径"
   },
   "Override global window opacity": {
     "Override global window opacity": ""
@@ -7507,7 +7507,7 @@
     "Package name (e.g., docker)": "软件包名称（例如：docker）"
   },
   "Package repositories moved": {
-    "Package repositories moved": ""
+    "Package repositories moved": "软件仓库已迁移"
   },
   "Packages": {
     "Packages": ""
@@ -7528,7 +7528,7 @@
     "Paged grid": ""
   },
   "Paints the compact island black so it blends with the camera notch": {
-    "Paints the compact island black so it blends with the camera notch": ""
+    "Paints the compact island black so it blends with the camera notch": "将紧凑灵动岛涂黑，使其与摄像头刘海自然融合"
   },
   "Pair": {
     "Pair": "配对"
@@ -7573,7 +7573,7 @@
     "Parents": ""
   },
   "Partial apply": {
-    "Partial apply": ""
+    "Partial apply": "部分应用"
   },
   "Partition table": {
     "Partition table": ""
@@ -7627,7 +7627,7 @@
     "Pause checks on battery": "使用电池时暂停检查"
   },
   "Pause media during breaks": {
-    "Pause media during breaks": ""
+    "Pause media during breaks": "休息期间暂停媒体播放"
   },
   "Pause night mode while a fullscreen window has focus": {
     "Pause night mode while a fullscreen window has focus": "全屏窗口获得焦点时暂停夜间模式"
@@ -7636,19 +7636,19 @@
     "Pause night mode while one of these apps has focus": "这些应用中的任意一个获得焦点时暂停夜间模式"
   },
   "Pause video wallpaper on battery": {
-    "Pause video wallpaper on battery": ""
+    "Pause video wallpaper on battery": "使用电池时暂停视频壁纸"
   },
   "Paused": {
     "Paused": "已暂停"
   },
   "Pauses playing media when a break starts and resumes it after": {
-    "Pauses playing media when a break starts and resumes it after": ""
+    "Pauses playing media when a break starts and resumes it after": "休息开始时暂停正在播放的媒体，结束后恢复播放"
   },
   "Peak": {
     "Peak": ""
   },
   "Peers": {
-    "Peers": ""
+    "Peers": "对等节点"
   },
   "Pen": {
     "Pen": ""
@@ -7666,7 +7666,7 @@
     "Pentagon": ""
   },
   "Per display": {
-    "Per display": ""
+    "Per display": "按显示器分别记录"
   },
   "Per thread": {
     "Per thread": ""
@@ -7684,7 +7684,7 @@
     "Performance": "性能"
   },
   "Permanent": {
-    "Permanent": ""
+    "Permanent": "永久"
   },
   "Permanently delete %1 item(s)? This cannot be undone.": {
     "Permanently delete %1 item(s)? This cannot be undone.": "永久删除 %1 个项目？此操作不可撤回。"
@@ -7693,10 +7693,10 @@
     "Permission denied to set profile image.": "没有权限设置用户头像。"
   },
   "Persistent activity slots": {
-    "Persistent activity slots": ""
+    "Persistent activity slots": "常驻活动槽位"
   },
   "Persistent keepalive": {
-    "Persistent keepalive": ""
+    "Persistent keepalive": "持久保活"
   },
   "Petal": {
     "Petal": "花瓣"
@@ -7726,7 +7726,7 @@
     "Pick of the week": "每周精选"
   },
   "Pick on map": {
-    "Pick on map": ""
+    "Pick on map": "在地图上选择"
   },
   "Picking a color needs the dms command.": {
     "Picking a color needs the dms command.": ""
@@ -7735,7 +7735,7 @@
     "Pill": "胶囊"
   },
   "Pill shape": {
-    "Pill shape": ""
+    "Pill shape": "胶囊形状"
   },
   "Pills": {
     "Pills": "胶囊"
@@ -7747,10 +7747,10 @@
     "Pin to Dock": "固定到 Dock"
   },
   "Pinch": {
-    "Pinch": ""
+    "Pinch": "捏合"
   },
   "Pinch sensitivity": {
-    "Pinch sensitivity": ""
+    "Pinch sensitivity": "捏合灵敏度"
   },
   "Pink": {
     "Pink": "粉色"
@@ -7783,7 +7783,7 @@
     "Playback": "播放"
   },
   "Playback controls": {
-    "Playback controls": ""
+    "Playback controls": "播放控制"
   },
   "Playback error: %1": {
     "Playback error: %1": "播放错误：%1"
@@ -7807,7 +7807,7 @@
     "Playing audio": ""
   },
   "Plays a sound when a break starts or ends": {
-    "Plays a sound when a break starts or ends": ""
+    "Plays a sound when a break starts or ends": "休息开始或结束时播放提示音"
   },
   "Please wait...": {
     "Please wait...": "请稍候…"
@@ -7825,7 +7825,7 @@
     "Plugin Source Code": "插件源码"
   },
   "Plugin activities": {
-    "Plugin activities": ""
+    "Plugin activities": "插件活动"
   },
   "Plugin dependency missing": {
     "Plugin dependency missing": "缺少插件依赖"
@@ -7906,10 +7906,10 @@
     "Popups hide the message until expanded": "弹出通知在展开前隐藏消息内容"
   },
   "Popups stay on your screen but are blacked out in screen shares and recordings": {
-    "Popups stay on your screen but are blacked out in screen shares and recordings": ""
+    "Popups stay on your screen but are blacked out in screen shares and recordings": "弹窗仍显示在你的屏幕上，但在屏幕共享和录屏中会被涂黑"
   },
   "Popups stay on your screen but are left out of screen shares and recordings": {
-    "Popups stay on your screen but are left out of screen shares and recordings": ""
+    "Popups stay on your screen but are left out of screen shares and recordings": "弹窗仍显示在你的屏幕上，但不会出现在屏幕共享和录屏中"
   },
   "Popups, do not disturb, rules": {
     "Popups, do not disturb, rules": "弹出通知、勿扰模式与规则"
@@ -7921,7 +7921,7 @@
     "Port Selection": "端口选择"
   },
   "Port or range": {
-    "Port or range": ""
+    "Port or range": "端口或范围"
   },
   "Port switched": {
     "Port switched": "端口已切换"
@@ -7951,10 +7951,10 @@
     "Possible override conflicts": "可能的覆盖冲突"
   },
   "Postpones breaks while an app is fullscreen": {
-    "Postpones breaks while an app is fullscreen": ""
+    "Postpones breaks while an app is fullscreen": "应用处于全屏时推迟休息"
   },
   "Postpones breaks while the microphone is in use": {
-    "Postpones breaks while the microphone is in use": ""
+    "Postpones breaks while the microphone is in use": "麦克风正在使用时推迟休息"
   },
   "Power": {
     "Power": "电源"
@@ -7993,7 +7993,7 @@
     "Power profiles": "电源配置"
   },
   "Power saving": {
-    "Power saving": ""
+    "Power saving": "节能"
   },
   "Power source": {
     "Power source": "电源"
@@ -8002,13 +8002,13 @@
     "Power-on time": ""
   },
   "Pre-break warning": {
-    "Pre-break warning": ""
+    "Pre-break warning": "休息前预告"
   },
   "Pre-release": {
     "Pre-release": "预发布版"
   },
   "Pre-shared key": {
-    "Pre-shared key": ""
+    "Pre-shared key": "预共享密钥"
   },
   "Precipitation": {
     "Precipitation": "降水量"
@@ -8026,7 +8026,7 @@
     "Presentation": "演示文稿"
   },
   "Preserve": {
-    "Preserve": ""
+    "Preserve": "保留"
   },
   "Preserve split": {
     "Preserve split": "保留分割方向"
@@ -8047,7 +8047,7 @@
     "Press Enter and the audio system will restart to apply the change": "按下 Enter，音频系统会重启以应用更改"
   },
   "Press Enter or Space to capture. Off captures when the mouse is released.": {
-    "Press Enter or Space to capture. Off captures when the mouse is released.": ""
+    "Press Enter or Space to capture. Off captures when the mouse is released.": "按 Enter 或空格键进行捕获；关闭后，松开鼠标即立即捕获。"
   },
   "Press key...": {
     "Press key...": "按下按键…"
@@ -8062,13 +8062,13 @@
     "Preview": "预览"
   },
   "Preview duration": {
-    "Preview duration": ""
+    "Preview duration": "预览时长"
   },
   "Preview fullscreen break": {
-    "Preview fullscreen break": ""
+    "Preview fullscreen break": "预览全屏休息"
   },
   "Preview pre-break warning": {
-    "Preview pre-break warning": ""
+    "Preview pre-break warning": "预览休息前预告"
   },
   "Preview: %1": {
     "Preview: %1": "预览：%1"
@@ -8077,16 +8077,16 @@
     "Previous": "上一个"
   },
   "Previous candidate": {
-    "Previous candidate": ""
+    "Previous candidate": "上一个候选词"
   },
   "Previous category": {
     "Previous category": "上一个分类"
   },
   "Previous group": {
-    "Previous group": ""
+    "Previous group": "上一分组"
   },
   "Previous input method": {
-    "Previous input method": ""
+    "Previous input method": "上一个输入法"
   },
   "Previous page": {
     "Previous page": "上一页"
@@ -8140,7 +8140,7 @@
     "Private Key Password": "私钥密码"
   },
   "Private key": {
-    "Private key": ""
+    "Private key": "私钥"
   },
   "Process": {
     "Process": ""
@@ -8197,7 +8197,7 @@
     "Profile on battery": "电池电源配置"
   },
   "Profile picker": {
-    "Profile picker": ""
+    "Profile picker": "配置方案选择器"
   },
   "Profile saved: %1": {
     "Profile saved: %1": "已保存配置：%1"
@@ -8215,10 +8215,10 @@
     "Protocol": "协议"
   },
   "Public key": {
-    "Public key": ""
+    "Public key": "公钥"
   },
   "Pulse": {
-    "Pulse": ""
+    "Pulse": "脉冲"
   },
   "Pulse animation": {
     "Pulse animation": "脉冲动画"
@@ -8356,7 +8356,7 @@
     "Reboot recommended": "建议重启"
   },
   "Reboot targets": {
-    "Reboot targets": ""
+    "Reboot targets": "重启目标"
   },
   "Reboot to %1": {
     "Reboot to %1": "重启进入 %1"
@@ -8398,7 +8398,7 @@
     "Redo": ""
   },
   "Redraws only what changed on screen": {
-    "Redraws only what changed on screen": ""
+    "Redraws only what changed on screen": "仅重绘屏幕上发生变化的部分"
   },
   "Reduce motion": {
     "Reduce motion": "减少动画"
@@ -8422,7 +8422,7 @@
     "Registries": "插件仓库"
   },
   "Regular": {
-    "Regular": ""
+    "Regular": "常规"
   },
   "Reject": {
     "Reject": ""
@@ -8494,7 +8494,7 @@
     "Remove \"%1\" from the %2 group?": "将“%1”从 %2 组中移除吗？"
   },
   "Remove '%1' from your icon folder?": {
-    "Remove '%1' from your icon folder?": ""
+    "Remove '%1' from your icon folder?": "从图标文件夹中移除“%1”？"
   },
   "Remove Shortcut?": {
     "Remove Shortcut?": "移除快捷键？"
@@ -8503,19 +8503,19 @@
     "Remove admin": "移除管理员权限"
   },
   "Remove all autostart entries?": {
-    "Remove all autostart entries?": ""
+    "Remove all autostart entries?": "移除所有自启动项？"
   },
   "Remove all shortcuts": {
-    "Remove all shortcuts": ""
+    "Remove all shortcuts": "移除所有快捷键"
   },
   "Remove condition": {
     "Remove condition": "移除条件"
   },
   "Remove cursor theme": {
-    "Remove cursor theme": ""
+    "Remove cursor theme": "移除光标主题"
   },
   "Remove every global shortcut %1 has registered?": {
-    "Remove every global shortcut %1 has registered?": ""
+    "Remove every global shortcut %1 has registered?": "移除 %1 注册的所有全局快捷键？"
   },
   "Remove from folder": {
     "Remove from folder": ""
@@ -8530,10 +8530,10 @@
     "Remove greeter login access": "移除登录界面访问权限"
   },
   "Remove icon theme": {
-    "Remove icon theme": ""
+    "Remove icon theme": "移除图标主题"
   },
   "Remove its include from your compositor config by hand.": {
-    "Remove its include from your compositor config by hand.": ""
+    "Remove its include from your compositor config by hand.": "请手动从合成器配置中移除对应的 include。"
   },
   "Remove match": {
     "Remove match": "移除匹配条件"
@@ -8563,7 +8563,7 @@
     "Rename Workspace": "重命名工作区"
   },
   "Render control": {
-    "Render control": ""
+    "Render control": "渲染控制"
   },
   "Renderer": {
     "Renderer": "渲染器"
@@ -8590,7 +8590,7 @@
     "Repeats while the key is held": "按住按键时重复触发"
   },
   "Replace": {
-    "Replace": ""
+    "Replace": "替换"
   },
   "Replace All": {
     "Replace All": ""
@@ -8599,13 +8599,13 @@
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "用自定义文本替换显示的键盘布局标签，例如“am-phonetic-alt” → “am”"
   },
   "Replace cursor theme": {
-    "Replace cursor theme": ""
+    "Replace cursor theme": "替换光标主题"
   },
   "Replace icon theme": {
-    "Replace icon theme": ""
+    "Replace icon theme": "替换图标主题"
   },
   "Replace settings of profile \"%1\"?": {
-    "Replace settings of profile \"%1\"?": ""
+    "Replace settings of profile \"%1\"?": "替换配置方案“%1”的设置？"
   },
   "Replace with %1": {
     "Replace with %1": ""
@@ -8617,7 +8617,7 @@
     "Report": "报告"
   },
   "Required": {
-    "Required": ""
+    "Required": "必需"
   },
   "Required plugin: %1": {
     "Required plugin: %1": "需要插件：%1"
@@ -8668,13 +8668,13 @@
     "Reset a plugin's settings, or disable all plugins and restore them later.": ""
   },
   "Reset all settings for %1 to their default values?": {
-    "Reset all settings for %1 to their default values?": ""
+    "Reset all settings for %1 to their default values?": "将 %1 的所有设置重置为默认值？"
   },
   "Reset to %1": {
     "Reset to %1": "重置为 %1"
   },
   "Reset to when applied": {
-    "Reset to when applied": ""
+    "Reset to when applied": "重置为应用时的状态"
   },
   "Resident": {
     "Resident": ""
@@ -8695,7 +8695,7 @@
     "Response time": ""
   },
   "Restart": {
-    "Restart": ""
+    "Restart": "重启"
   },
   "Restart DMS": {
     "Restart DMS": "重启 Dux"
@@ -8719,7 +8719,7 @@
     "Retry": "重试"
   },
   "Reuses the compiled interface from the last start": {
-    "Reuses the compiled interface from the last start": ""
+    "Reuses the compiled interface from the last start": "复用上次启动时编译的界面"
   },
   "Reverse scroll direction": {
     "Reverse scroll direction": "反转滚动方向"
@@ -8728,7 +8728,7 @@
     "Revert": "还原"
   },
   "Revision": {
-    "Revision": ""
+    "Revision": "修订版本"
   },
   "Right": {
     "Right": "右侧"
@@ -8785,19 +8785,19 @@
     "Rounded fit": ""
   },
   "Rounded screen corners": {
-    "Rounded screen corners": ""
+    "Rounded screen corners": "屏幕圆角"
   },
   "Rounded square": {
-    "Rounded square": ""
+    "Rounded square": "圆角方形"
   },
   "Route Bluetooth headset controls to the active DMS media player": {
     "Route Bluetooth headset controls to the active DMS media player": "将蓝牙耳机控制转发到当前 Dux 媒体播放器"
   },
   "Routes": {
-    "Routes": ""
+    "Routes": "路由"
   },
   "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": {
-    "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": ""
+    "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout": "决定启动器、Dash、控制中心和通知快捷键的打开位置。点击状态栏部件始终打开各自的弹出面板"
   },
   "Rows": {
     "Rows": "行数"
@@ -8818,19 +8818,19 @@
     "Rules (%1)": "规则（%1）"
   },
   "Rules are locked": {
-    "Rules are locked": ""
+    "Rules are locked": "规则已锁定"
   },
   "Rules are unlocked": {
-    "Rules are unlocked": ""
+    "Rules are unlocked": "规则已解锁"
   },
   "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": {
     "Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.": "在你的合成器配置中发现了这些规则。它们在这里是只读的，请使用“导入到 Dux”创建一个可编辑副本。"
   },
   "Run %1 in a terminal.": {
-    "Run %1 in a terminal.": ""
+    "Run %1 in a terminal.": "请在终端中运行 %1。"
   },
   "Run %1 to create it before changing these settings.": {
-    "Run %1 to create it before changing these settings.": ""
+    "Run %1 to create it before changing these settings.": "修改这些设置前，请先运行 %1 创建它。"
   },
   "Run Again": {
     "Run Again": "再次运行"
@@ -8839,7 +8839,7 @@
     "Run DMS templates": "运行 Dux 模板"
   },
   "Run Tailscale SSH server": {
-    "Run Tailscale SSH server": ""
+    "Run Tailscale SSH server": "运行 Tailscale SSH 服务器"
   },
   "Run a program (e.g., firefox, kitty)": {
     "Run a program (e.g., firefox, kitty)": "运行程序（例如：firefox, kitty）"
@@ -8851,7 +8851,7 @@
     "Run an external command on each wallpaper change and merge its JSON palette into %1 under a namespace, so templates can use e.g. %2. The command receives the wallpaper as %3 and the mode as %4.": "在每次壁纸更改时运行外部命令，并在某个命名空间下将其 JSON 调色板合并到 %1 中，以便模板可以使用例如 %2。该命令会将壁纸作为 %3 接收，并将模式作为 %4 接收。"
   },
   "Run as exit node": {
-    "Run as exit node": ""
+    "Run as exit node": "作为出口节点运行"
   },
   "Run full sync": {
     "Run full sync": "运行完整同步"
@@ -8890,7 +8890,7 @@
     "Runs shell commands": "运行终端（Shell）命令"
   },
   "Runtime": {
-    "Runtime": ""
+    "Runtime": "运行时"
   },
   "S": {
     "S": "S"
@@ -8911,7 +8911,7 @@
     "SW": "SW"
   },
   "Same as workspace change": {
-    "Same as workspace change": ""
+    "Same as workspace change": "与工作区切换设置相同"
   },
   "Same keys as %1": {
     "Same keys as %1": ""
@@ -8947,7 +8947,7 @@
     "Save credentials": "保存凭据"
   },
   "Save location, format, capture behavior": {
-    "Save location, format, capture behavior": ""
+    "Save location, format, capture behavior": "保存位置、格式、捕获行为"
   },
   "Save opened files as you type": {
     "Save opened files as you type": ""
@@ -8956,10 +8956,10 @@
     "Save password": "保存密码"
   },
   "Save permanently": {
-    "Save permanently": ""
+    "Save permanently": "永久保存"
   },
   "Save to file": {
-    "Save to file": ""
+    "Save to file": "保存到文件"
   },
   "Save your work first. Open apps will close.": {
     "Save your work first. Open apps will close.": "请先保存您的工作。所有打开的应用都将被关闭。"
@@ -8986,7 +8986,7 @@
     "Saves its state": "保存自身状态"
   },
   "Saving": {
-    "Saving": ""
+    "Saving": "保存"
   },
   "Saving...": {
     "Saving...": "正在保存…"
@@ -8995,13 +8995,13 @@
     "Scale": "缩放"
   },
   "Scale battery level to charge limit": {
-    "Scale battery level to charge limit": ""
+    "Scale battery level to charge limit": "按充电上限缩放电量"
   },
   "Scale low and critical alert thresholds": {
-    "Scale low and critical alert thresholds": ""
+    "Scale low and critical alert thresholds": "按比例缩放低电量与严重低电量提醒阈值"
   },
   "Scale the displayed battery level to the configured charge limit": {
-    "Scale the displayed battery level to the configured charge limit": ""
+    "Scale the displayed battery level to the configured charge limit": "将显示的电量按设定的充电上限进行缩放"
   },
   "Scan": {
     "Scan": "扫描"
@@ -9043,7 +9043,7 @@
     "Screen time history": "屏幕使用时间历史"
   },
   "Screenshot": {
-    "Screenshot": ""
+    "Screenshot": "截图"
   },
   "Screenshot unavailable": {
     "Screenshot unavailable": "截图不可用"
@@ -9058,25 +9058,25 @@
     "Scroll GitHub": "Scroll GitHub"
   },
   "Scroll capture interval": {
-    "Scroll capture interval": ""
+    "Scroll capture interval": "滚动截图间隔"
   },
   "Scroll in the empty space next to the island and satellite widgets": {
-    "Scroll in the empty space next to the island and satellite widgets": ""
+    "Scroll in the empty space next to the island and satellite widgets": "在灵动岛及附属部件旁边的空白处滚动"
   },
   "Scroll in the gap between the bar and the display edge": {
-    "Scroll in the gap between the bar and the display edge": ""
+    "Scroll in the gap between the bar and the display edge": "允许在状态栏与屏幕边缘之间的间隙滚动"
   },
   "Scroll lyrics": {
-    "Scroll lyrics": ""
+    "Scroll lyrics": "滚动歌词"
   },
   "Scroll method": {
     "Scroll method": "滚动方式"
   },
   "Scroll on empty strip": {
-    "Scroll on empty strip": ""
+    "Scroll on empty strip": "在空白条上滚动"
   },
   "Scroll shadows": {
-    "Scroll shadows": ""
+    "Scroll shadows": "滚动阴影"
   },
   "Scroll song title": {
     "Scroll song title": "滚动歌曲标题"
@@ -9103,13 +9103,13 @@
     "Search applications...": "搜索应用程序…"
   },
   "Search city or time zone...": {
-    "Search city or time zone...": ""
+    "Search city or time zone...": "搜索城市或时区..."
   },
   "Search devices...": {
     "Search devices...": "查找设备…"
   },
   "Search domains": {
-    "Search domains": ""
+    "Search domains": "搜索域"
   },
   "Search or press a shortcut...": {
     "Search or press a shortcut...": "搜索或按下快捷键…"
@@ -9133,7 +9133,7 @@
     "Search widgets...": "搜索部件…"
   },
   "Search window rules...": {
-    "Search window rules...": ""
+    "Search window rules...": "搜索窗口规则..."
   },
   "Second factor (AND)": {
     "Second factor (AND)": "双重验证（AND）"
@@ -9142,10 +9142,10 @@
     "Secondary": "辅色"
   },
   "Secondary time zone": {
-    "Secondary time zone": ""
+    "Secondary time zone": "第二时区"
   },
   "Section dividers": {
-    "Section dividers": ""
+    "Section dividers": "分组分隔线"
   },
   "Sections": {
     "Sections": "区域"
@@ -9202,7 +9202,7 @@
     "Select Custom Theme": "选择自定义主题"
   },
   "Select Dot Icon": {
-    "Select Dot Icon": ""
+    "Select Dot Icon": "选择圆点图标"
   },
   "Select ICC Profile": {
     "Select ICC Profile": "选择 ICC 配置文件"
@@ -9247,13 +9247,13 @@
     "Select network": "选择网络"
   },
   "Select settings to import": {
-    "Select settings to import": ""
+    "Select settings to import": "选择要导入的设置"
   },
   "Selected image file not found.": {
     "Selected image file not found.": "未找到所选图像文件。"
   },
   "Semi-transparent fullscreen windows show what is behind them": {
-    "Semi-transparent fullscreen windows show what is behind them": ""
+    "Semi-transparent fullscreen windows show what is behind them": "半透明的全屏窗口会透出其后方的画面"
   },
   "Sends the playing artist and album name to Apple": {
     "Sends the playing artist and album name to Apple": "将正在播放的艺人和专辑名称发送给 Apple"
@@ -9301,10 +9301,10 @@
     "Server is not verified without a CA certificate": ""
   },
   "Service": {
-    "Service": ""
+    "Service": "服务"
   },
   "Service or port, action and source": {
-    "Service or port, action and source": ""
+    "Service or port, action and source": "服务或端口、动作与来源"
   },
   "Session": {
     "Session": "会话"
@@ -9316,10 +9316,10 @@
     "Session switching requires loginctl/elogind": "切换会话需要 loginctl/elogind"
   },
   "Set as default": {
-    "Set as default": ""
+    "Set as default": "设为默认"
   },
   "Set by activity": {
-    "Set by activity": ""
+    "Set by activity": "由活动决定"
   },
   "Set custom device name": {
     "Set custom device name": "设置自定义设备名称"
@@ -9346,7 +9346,7 @@
     "Set up a Wi-Fi hotspot for sharing this connection.": "设置 Wi-Fi 热点以共享此连接。"
   },
   "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": {
-    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": ""
+    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": "通过系统策略设置 Chrome、Chromium、Brave、Edge 和 Helium 的主题色。需要管理员权限，并将锁定浏览器自带的颜色选择器"
   },
   "Setting": {
     "Setting": "设置项"
@@ -9370,10 +9370,10 @@
     "Setup": "设置"
   },
   "Shaded": {
-    "Shaded": ""
+    "Shaded": "明暗渐变"
   },
   "Shaded + highlight": {
-    "Shaded + highlight": ""
+    "Shaded + highlight": "明暗渐变 + 高光"
   },
   "Shadow": {
     "Shadow": "阴影"
@@ -9385,7 +9385,7 @@
     "Shadows": "阴影"
   },
   "Shape of the album cover in the pill": {
-    "Shape of the album cover in the pill": ""
+    "Shape of the album cover in the pill": "胶囊中专辑封面的形状"
   },
   "Shapes use the %1 theme's colors": {
     "Shapes use the %1 theme's colors": "图形使用 %1 主题的颜色"
@@ -9394,10 +9394,10 @@
     "Share gamma control settings": "共享伽马控制设置"
   },
   "Share input state": {
-    "Share input state": ""
+    "Share input state": "共享输入状态"
   },
   "Shared": {
-    "Shared": ""
+    "Shared": "共享"
   },
   "Shared memory": {
     "Shared memory": ""
@@ -9406,7 +9406,7 @@
     "Shared shortcuts": "共享快捷键"
   },
   "Sheet": {
-    "Sheet": ""
+    "Sheet": "浮层"
   },
   "Shell": {
     "Shell": "Shell"
@@ -9427,19 +9427,19 @@
     "Short break": ""
   },
   "Short break duration": {
-    "Short break duration": ""
+    "Short break duration": "短休息时长"
   },
   "Short break in %1": {
     "Short break in %1": ""
   },
   "Short break interval": {
-    "Short break interval": ""
+    "Short break interval": "短休息间隔"
   },
   "Short breaks before long break": {
-    "Short breaks before long break": ""
+    "Short breaks before long break": "长休息前的短休息次数"
   },
   "Short name": {
-    "Short name": ""
+    "Short name": "短名称"
   },
   "Shortcut": {
     "Shortcut": "快捷键"
@@ -9448,7 +9448,7 @@
     "Shortcut (%1)": "快捷方式（%1）"
   },
   "Shortcut hints": {
-    "Shortcut hints": ""
+    "Shortcut hints": "快捷键提示"
   },
   "Shortcuts": {
     "Shortcuts": "快捷键"
@@ -9457,7 +9457,7 @@
     "Shortcuts (%1)": "快捷键（%1）"
   },
   "Shortcuts apps use from any window": {
-    "Shortcuts apps use from any window": ""
+    "Shortcuts apps use from any window": "应用在任意窗口中使用的快捷键"
   },
   "Shortcuts, keyboard, mouse": {
     "Shortcuts, keyboard, mouse": "快捷键、键盘与鼠标"
@@ -9478,10 +9478,10 @@
     "Show %1": ""
   },
   "Show AM/PM": {
-    "Show AM/PM": ""
+    "Show AM/PM": "显示上午/下午"
   },
   "Show Edit widgets in app context menu": {
-    "Show Edit widgets in app context menu": ""
+    "Show Edit widgets in app context menu": "在应用右键菜单中显示“编辑部件”"
   },
   "Show Line Numbers": {
     "Show Line Numbers": "显示行号"
@@ -9505,19 +9505,19 @@
     "Show all tags": "显示所有标签"
   },
   "Show all zones": {
-    "Show all zones": ""
+    "Show all zones": "显示所有区域"
   },
   "Show an icon and title in the island; keep the original notification in the notification center": {
-    "Show an icon and title in the island; keep the original notification in the notification center": ""
+    "Show an icon and title in the island; keep the original notification in the notification center": "在灵动岛中显示图标和标题；原通知保留在通知中心"
   },
   "Show app descriptions": {
-    "Show app descriptions": ""
+    "Show app descriptions": "显示应用描述"
   },
   "Show app icons": {
-    "Show app icons": ""
+    "Show app icons": "显示应用图标"
   },
   "Show app name": {
-    "Show app name": ""
+    "Show app name": "显示应用名称"
   },
   "Show apps": {
     "Show apps": "显示应用"
@@ -9526,7 +9526,7 @@
     "Show badge": "显示徽章"
   },
   "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": {
-    "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": ""
+    "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": "显示模糊壁纸而非纯色背景。为防止 OLED 烧屏请关闭。"
   },
   "Show charge rate": {
     "Show charge rate": "显示充电速率"
@@ -9586,7 +9586,7 @@
     "Show in dock": "在 Dock 中显示"
   },
   "Show input method info on switch": {
-    "Show input method info on switch": ""
+    "Show input method info on switch": "切换输入法时显示输入法信息"
   },
   "Show lock": {
     "Show lock": "显示锁屏"
@@ -9604,10 +9604,10 @@
     "Show mount path": "显示挂载路径"
   },
   "Show name": {
-    "Show name": ""
+    "Show name": "显示名称"
   },
   "Show notification": {
-    "Show notification": ""
+    "Show notification": "显示通知"
   },
   "Show occupied only": {
     "Show occupied only": "仅显示已占用"
@@ -9637,7 +9637,7 @@
     "Show power off": "显示关机"
   },
   "Show preedit in application": {
-    "Show preedit in application": ""
+    "Show preedit in application": "在应用中显示预编辑文本"
   },
   "Show readings": {
     "Show readings": "显示读数"
@@ -9652,7 +9652,7 @@
     "Show restart DMS": "显示重启 Dux"
   },
   "Show running apps": {
-    "Show running apps": ""
+    "Show running apps": "显示正在运行的应用"
   },
   "Show scratchpads": {
     "Show scratchpads": "显示暂存区"
@@ -9676,10 +9676,10 @@
     "Show the battery briefly when power is connected or removed": "接通或断开电源时短暂显示电池状态"
   },
   "Show the text being composed inside the app instead of the candidate window": {
-    "Show the text being composed inside the app instead of the candidate window": ""
+    "Show the text being composed inside the app instead of the candidate window": "在应用内显示正在组词的文字，而不是显示在候选窗口中"
   },
   "Show time zone": {
-    "Show time zone": ""
+    "Show time zone": "显示时区"
   },
   "Show upgrade in a window": {
     "Show upgrade in a window": "在窗口中显示升级过程"
@@ -9700,10 +9700,10 @@
     "Show window": "显示窗口"
   },
   "Show window title": {
-    "Show window title": ""
+    "Show window title": "显示窗口标题"
   },
   "Show workspace changes in the island instead of the regular OSD": {
-    "Show workspace changes in the island instead of the regular OSD": ""
+    "Show workspace changes in the island instead of the regular OSD": "在灵动岛中显示工作区切换，而不是常规 OSD"
   },
   "Shown only while the microphone, camera or screen sharing is in use": {
     "Shown only while the microphone, camera or screen sharing is in use": "仅在使用麦克风、摄像头或屏幕共享时显示"
@@ -9724,7 +9724,7 @@
     "Shows the Snooze button on break reminders": "在休息提醒上显示“推迟”按钮"
   },
   "Shows the dashboard tab bar instead of the sheet handle": {
-    "Shows the dashboard tab bar instead of the sheet handle": ""
+    "Shows the dashboard tab bar instead of the sheet handle": "显示仪表盘标签栏，而不是抽屉把手"
   },
   "Shows the line being sung instead of the title and artist while synced lyrics are available": {
     "Shows the line being sung instead of the title and artist while synced lyrics are available": "有同步歌词时显示当前歌词，替代歌曲标题和艺术家"
@@ -9742,7 +9742,7 @@
     "Shutdown": "关机"
   },
   "Sidebar background": {
-    "Sidebar background": ""
+    "Sidebar background": "侧边栏背景"
   },
   "Signal": {
     "Signal": "信号"
@@ -9778,7 +9778,7 @@
     "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.": "系统启动后直到你退出登录前，都会跳过登录界面的密码验证。锁屏解锁方式不变。同步后在下次重启时生效。"
   },
   "Skipped": {
-    "Skipped": ""
+    "Skipped": "已跳过"
   },
   "Slanted": {
     "Slanted": "倾斜"
@@ -9787,7 +9787,7 @@
     "Sleeping": ""
   },
   "Slide the bar away over fullscreen applications. Move the pointer to the screen edge to reveal it.": {
-    "Slide the bar away over fullscreen applications. Move the pointer to the screen edge to reveal it.": ""
+    "Slide the bar away over fullscreen applications. Move the pointer to the screen edge to reveal it.": "全屏应用运行时将状态栏滑出屏幕，将指针移到屏幕边缘即可显示。"
   },
   "Slideout": {
     "Slideout": "侧边栏"
@@ -9811,10 +9811,10 @@
     "Smart split": "智能分割"
   },
   "Smart suppression": {
-    "Smart suppression": ""
+    "Smart suppression": "智能抑制"
   },
   "Smart suppression, sound and media": {
-    "Smart suppression, sound and media": ""
+    "Smart suppression, sound and media": "智能抑制、声音与媒体"
   },
   "Smartcard Authentication": {
     "Smartcard Authentication": "智能卡认证"
@@ -9832,7 +9832,7 @@
     "Snooze": ""
   },
   "Snoozed": {
-    "Snoozed": ""
+    "Snoozed": "已稍后提醒"
   },
   "Snow": {
     "Snow": "下雪"
@@ -9859,7 +9859,7 @@
     "Solid": "纯色"
   },
   "Some options are only available in fcitx5-configtool: %1": {
-    "Some options are only available in fcitx5-configtool: %1": ""
+    "Some options are only available in fcitx5-configtool: %1": "部分选项只能在 fcitx5-configtool 中设置：%1"
   },
   "Some plugins require a newer version of DMS:": {
     "Some plugins require a newer version of DMS:": "有些插件需要更新版的 Dux："
@@ -9877,7 +9877,7 @@
     "Sound & media": "声音和媒体"
   },
   "Sound alerts": {
-    "Sound alerts": ""
+    "Sound alerts": "声音提醒"
   },
   "Sound theme": {
     "Sound theme": "声音主题"
@@ -9886,7 +9886,7 @@
     "Sounds": "声音"
   },
   "Source (optional)": {
-    "Source (optional)": ""
+    "Source (optional)": "来源（可选）"
   },
   "Source color": {
     "Source color": "源颜色"
@@ -9931,7 +9931,7 @@
     "Speed, scrolling, tap to click": "速度、滚动、轻触点击"
   },
   "Spin": {
-    "Spin": ""
+    "Spin": "旋转"
   },
   "Spin-up time": {
     "Spin-up time": ""
@@ -9964,7 +9964,7 @@
     "Spring": "弹簧"
   },
   "Spring and ripple effects are disabled while Reduce motion is enabled.": {
-    "Spring and ripple effects are disabled while Reduce motion is enabled.": ""
+    "Spring and ripple effects are disabled while Reduce motion is enabled.": "启用“减弱动态效果”时，弹簧和波纹效果会被禁用。"
   },
   "Spring damping": {
     "Spring damping": "弹簧阻尼"
@@ -9979,13 +9979,13 @@
     "Square": "直角"
   },
   "Squircle": {
-    "Squircle": ""
+    "Squircle": "超椭圆"
   },
   "Stable": {
     "Stable": "稳定版"
   },
   "Stable privacy": {
-    "Stable privacy": ""
+    "Stable privacy": "稳定隐私"
   },
   "Stack": {
     "Stack": "堆栈"
@@ -10009,7 +10009,7 @@
     "Start typing your notes here...": "在这里开始记录笔记…"
   },
   "Start with the input method on instead of the plain keyboard": {
-    "Start with the input method on instead of the plain keyboard": ""
+    "Start with the input method on instead of the plain keyboard": "启动时直接启用输入法，而非普通键盘模式"
   },
   "Start/stop count": {
     "Start/stop count": ""
@@ -10018,7 +10018,7 @@
     "Started": ""
   },
   "Started by %1": {
-    "Started by %1": ""
+    "Started by %1": "由 %1 启动"
   },
   "Starting hotspot...": {
     "Starting hotspot...": "正在启动热点…"
@@ -10036,19 +10036,19 @@
     "Startup Behavior": "启动行为"
   },
   "Startup cache": {
-    "Startup cache": ""
+    "Startup cache": "启动缓存"
   },
   "State": {
     "State": "状态"
   },
   "Statistics": {
-    "Statistics": ""
+    "Statistics": "统计"
   },
   "Statistics & testing": {
-    "Statistics & testing": ""
+    "Statistics & testing": "统计与测试"
   },
   "Status, zones and rules": {
-    "Status, zones and rules": ""
+    "Status, zones and rules": "状态、区域与规则"
   },
   "Stay awake with the lid closed": {
     "Stay awake with the lid closed": ""
@@ -10069,10 +10069,10 @@
     "Stop ignoring %1": "取消忽略 %1"
   },
   "Stop managing": {
-    "Stop managing": ""
+    "Stop managing": "停止托管"
   },
   "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": {
-    "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": ""
+    "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.": "停止托管会在你的 %1 配置中注释掉对应的 include 并保留 DMS 文件，以便你自己的设置生效。在该页面点击“设置”可重新启用。"
   },
   "Stopped": {
     "Stopped": "已停止"
@@ -10084,7 +10084,7 @@
     "Stopping": "正在停止"
   },
   "Stopping...": {
-    "Stopping...": ""
+    "Stopping...": "正在停止托管…"
   },
   "Stops syncing your DMS settings to the greeter. Set up links them again.": {
     "Stops syncing your DMS settings to the greeter. Set up links them again.": "停止将 Dux 设置同步到登录界面。重新设置可恢复关联。"
@@ -10093,7 +10093,7 @@
     "Storage": ""
   },
   "Strength": {
-    "Strength": ""
+    "Strength": "强度"
   },
   "Stretch": {
     "Stretch": "拉伸"
@@ -10111,13 +10111,13 @@
     "Style, search, hidden apps": "样式、搜索与隐藏应用"
   },
   "Style, speed, bounce": {
-    "Style, speed, bounce": ""
+    "Style, speed, bounce": "风格、速度、回弹"
   },
   "Styles outside of Default use more GPU": {
     "Styles outside of Default use more GPU": "非默认样式会占用更多 GPU"
   },
   "Subnet routes": {
-    "Subnet routes": ""
+    "Subnet routes": "子网路由"
   },
   "Success": {
     "Success": "成功"
@@ -10126,7 +10126,7 @@
     "Suffix": ""
   },
   "Summarize matching notifications": {
-    "Summarize matching notifications": ""
+    "Summarize matching notifications": "汇总匹配的通知"
   },
   "Summary": {
     "Summary": "概要"
@@ -10156,13 +10156,13 @@
     "Suppress duplicates": "抑制重复通知"
   },
   "Suppress during meetings": {
-    "Suppress during meetings": ""
+    "Suppress during meetings": "会议期间抑制提醒"
   },
   "Suppress events": {
     "Suppress events": "抑制事件"
   },
   "Suppress in fullscreen": {
-    "Suppress in fullscreen": ""
+    "Suppress in fullscreen": "全屏时抑制提醒"
   },
   "Surface Border Color": {
     "Surface Border Color": "表面边框颜色"
@@ -10177,7 +10177,7 @@
     "Surface opacity": "平面不透明度"
   },
   "Surface tint": {
-    "Surface tint": ""
+    "Surface tint": "表面着色"
   },
   "Surfaces": {
     "Surfaces": "平面"
@@ -10192,7 +10192,7 @@
     "Suspend then hibernate": "先挂起再休眠"
   },
   "Swallow focus click": {
-    "Swallow focus click": ""
+    "Swallow focus click": "吞掉聚焦点击"
   },
   "Swap": {
     "Swap": "交换"
@@ -10213,7 +10213,7 @@
     "Switch between saved setups": ""
   },
   "Switch between the first input method and the active one": {
-    "Switch between the first input method and the active one": ""
+    "Switch between the first input method and the active one": "在第一个输入法和当前输入法之间切换"
   },
   "Switch layout shortcut": {
     "Switch layout shortcut": "切换布局快捷键"
@@ -10225,13 +10225,13 @@
     "Switches to power saver at the low battery threshold": "电池电量低于阈值时切换到省电模式"
   },
   "Switches workspaces": {
-    "Switches workspaces": ""
+    "Switches workspaces": "切换工作区"
   },
   "Switches workspaces (reversed)": {
-    "Switches workspaces (reversed)": ""
+    "Switches workspaces (reversed)": "切换工作区（反向）"
   },
   "Switching to the current workspace returns to the previous one": {
-    "Switching to the current workspace returns to the previous one": ""
+    "Switching to the current workspace returns to the previous one": "切换到当前工作区时会返回上一个工作区"
   },
   "Symbol": {
     "Symbol": "图标"
@@ -10240,7 +10240,7 @@
     "Sync": "同步"
   },
   "Sync changes to this profile": {
-    "Sync changes to this profile": ""
+    "Sync changes to this profile": "将更改同步到此配置方案"
   },
   "Sync completed successfully.": {
     "Sync completed successfully.": "同步已完成。"
@@ -10261,7 +10261,7 @@
     "Sync with portal": "与桌面门户同步"
   },
   "Synchronized": {
-    "Synchronized": ""
+    "Synchronized": "已同步"
   },
   "Syncing...": {
     "Syncing...": "同步中…"
@@ -10276,7 +10276,7 @@
     "System Monitor Unavailable": "系统监视器不可用"
   },
   "System bell": {
-    "System bell": ""
+    "System bell": "系统响铃"
   },
   "System check": {
     "System check": "系统检查"
@@ -10327,10 +10327,10 @@
     "Table": "查找表"
   },
   "Tablet": {
-    "Tablet": ""
+    "Tablet": "数位板"
   },
   "Tablet input": {
-    "Tablet input": ""
+    "Tablet input": "数位板输入"
   },
   "Tabs": {
     "Tabs": "标签"
@@ -10360,7 +10360,7 @@
     "Tailscale not available": "Tailscale 不可用"
   },
   "Take screenshot": {
-    "Take screenshot": ""
+    "Take screenshot": "截取屏幕"
   },
   "Tap and drag": {
     "Tap and drag": "轻触并拖动"
@@ -10399,13 +10399,13 @@
     "Terminals always dark": "终端始终使用深色主题"
   },
   "Terminals and file managers paste the saved file": {
-    "Terminals and file managers paste the saved file": ""
+    "Terminals and file managers paste the saved file": "终端和文件管理器会粘贴已保存的文件"
   },
   "Tertiary": {
     "Tertiary": "三级"
   },
   "Test alert sound": {
-    "Test alert sound": ""
+    "Test alert sound": "测试提示音"
   },
   "Test connection": {
     "Test connection": "测试连接"
@@ -10417,7 +10417,7 @@
     "Test page sent to printer": "测试页已发送到打印机"
   },
   "Testing & preview": {
-    "Testing & preview": ""
+    "Testing & preview": "测试与预览"
   },
   "Testing...": {
     "Testing...": "测试中…"
@@ -10432,7 +10432,7 @@
     "Text editor": "文本编辑器"
   },
   "Text rendering": {
-    "Text rendering": ""
+    "Text rendering": "文本渲染"
   },
   "Text style": {
     "Text style": "文本样式"
@@ -10444,7 +10444,7 @@
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": "%1 环境变量没有设置，或者 Socket 不可用。自动插件管理需要它。"
   },
   "The Control Center opens at the cursor instead of its widget": {
-    "The Control Center opens at the cursor instead of its widget": ""
+    "The Control Center opens at the cursor instead of its widget": "控制中心改为在光标处打开，而不是在对应部件处"
   },
   "The Default action only overrides priority": {
     "The Default action only overrides priority": "默认操作只会覆盖优先级"
@@ -10468,7 +10468,7 @@
     "The check failed with exit code %1.": ""
   },
   "The click that focuses a window does not reach the app": {
-    "The click that focuses a window does not reach the app": ""
+    "The click that focuses a window does not reach the app": "用于聚焦窗口的点击不会传递给应用"
   },
   "The custom command used when attaching to sessions (receives the session name as the first argument)": {
     "The custom command used when attaching to sessions (receives the session name as the first argument)": "连接会话时使用的自定义命令（将接收会话名称作为首个参数）"
@@ -10477,7 +10477,7 @@
     "The direction label shows where the wind comes from.": "方向标签显示风的来源方向。"
   },
   "The fcitx5 popup. The shell's OSD toggle is in the OSD settings.": {
-    "The fcitx5 popup. The shell's OSD toggle is in the OSD settings.": ""
+    "The fcitx5 popup. The shell's OSD toggle is in the OSD settings.": "即 fcitx5 的弹出提示。Shell 的 OSD 开关位于 OSD 设置中。"
   },
   "The fill shows relative humidity. The badge shows the dew point temperature.": {
     "The fill shows relative humidity. The badge shows the dew point temperature.": "填充部分显示相对湿度，徽章显示露点温度。"
@@ -10510,10 +10510,10 @@
     "The login screen stops following your DMS theme, wallpaper, widgets and settings. greetd, authentication and other users are not affected.": "登录界面停止跟随你的 Dux 主题、壁纸、部件和设置。greetd、身份验证和其他用户不受影响。"
   },
   "The new profile uses your current settings for the groups selected below": {
-    "The new profile uses your current settings for the groups selected below": ""
+    "The new profile uses your current settings for the groups selected below": "新配置方案将针对以下选中的分组使用你当前的设置"
   },
   "The next enabled provider is used when one fails.": {
-    "The next enabled provider is used when one fails.": ""
+    "The next enabled provider is used when one fails.": "当前数据源失败时，会改用下一个已启用的数据源。"
   },
   "The quick brown fox jumps over the lazy dog": {
     "The quick brown fox jumps over the lazy dog": "敏捷的棕色狐狸跳过了懒狗"
@@ -10549,10 +10549,10 @@
     "Theme color": "主题颜色"
   },
   "Theme color behind the collapsed island": {
-    "Theme color behind the collapsed island": ""
+    "Theme color behind the collapsed island": "折叠时灵动岛后方使用主题色"
   },
   "Theme color behind the expanded island": {
-    "Theme color behind the expanded island": ""
+    "Theme color behind the expanded island": "展开时灵动岛后方使用主题色"
   },
   "Theme colors come from this display's wallpaper": {
     "Theme colors come from this display's wallpaper": "主题颜色来自此显示器的壁纸"
@@ -10570,7 +10570,7 @@
     "Theme, light and dark, matugen": "主题、浅色和深色、Matugen"
   },
   "Themed": {
-    "Themed": ""
+    "Themed": "主题色"
   },
   "Themes": {
     "Themes": "主题"
@@ -10603,13 +10603,13 @@
     "This bind is overridden by %1": "此键位已被 %1 覆盖"
   },
   "This command has options the editor doesn't manage, so edit them in your config file": {
-    "This command has options the editor doesn't manage, so edit them in your config file": ""
+    "This command has options the editor doesn't manage, so edit them in your config file": "此命令包含编辑器无法管理的选项，请在配置文件中编辑"
   },
   "This config uses the DMS colors, so they follow your wallpaper.": {
     "This config uses the DMS colors, so they follow your wallpaper.": ""
   },
   "This connection is temporary and is lost on reboot.": {
-    "This connection is temporary and is lost on reboot.": ""
+    "This connection is temporary and is lost on reboot.": "此连接是临时连接，重启后会丢失。"
   },
   "This device": {
     "This device": "此设备"
@@ -10639,7 +10639,7 @@
     "This system was not started in UEFI mode": "此系统未以 UEFI 模式启动"
   },
   "This theme comes in %1 px": {
-    "This theme comes in %1 px": ""
+    "This theme comes in %1 px": "此主题提供 %1 px 尺寸"
   },
   "This week": {
     "This week": "本周"
@@ -10657,7 +10657,7 @@
     "This will permanently remove this saved clipboard item. This action cannot be undone.": "此操作会永久移除已保存的剪贴板项目。此操作将无法撤销。"
   },
   "This zone is managed by another program, so its rules can't be edited here.": {
-    "This zone is managed by another program, so its rules can't be edited here.": ""
+    "This zone is managed by another program, so its rules can't be edited here.": "此区域由其他程序管理，无法在此编辑其规则。"
   },
   "Threads": {
     "Threads": ""
@@ -10681,10 +10681,10 @@
     "Tile color": "磁贴颜色"
   },
   "Tile finish": {
-    "Tile finish": ""
+    "Tile finish": "底块质感"
   },
   "Tile style": {
-    "Tile style": ""
+    "Tile style": "底块风格"
   },
   "Tiled": {
     "Tiled": "平铺"
@@ -10693,7 +10693,7 @@
     "Tiled State": "平铺状态"
   },
   "Tiles": {
-    "Tiles": ""
+    "Tiles": "磁贴"
   },
   "Tiling": {
     "Tiling": "平铺"
@@ -10726,7 +10726,7 @@
     "Tint strength": "色调强度"
   },
   "Tinted": {
-    "Tinted": ""
+    "Tinted": "着色"
   },
   "Tinted cards and badges across the shell": {
     "Tinted cards and badges across the shell": "桌面环境中的着色卡片和角标"
@@ -10753,7 +10753,7 @@
     "Title regex (optional)": "标题正则（可选）"
   },
   "Title template": {
-    "Title template": ""
+    "Title template": "标题模板"
   },
   "To Full": {
     "To Full": "充至满电"
@@ -10786,22 +10786,22 @@
     "Toggle Launcher": "切换启动器"
   },
   "Toggle Mute": {
-    "Toggle Mute": ""
+    "Toggle Mute": "切换静音"
   },
   "Toggle Settings": {
     "Toggle Settings": "切换设置"
   },
   "Toggle input method": {
-    "Toggle input method": ""
+    "Toggle input method": "切换输入法"
   },
   "Toggle preedit in application": {
-    "Toggle preedit in application": ""
+    "Toggle preedit in application": "切换应用内预编辑"
   },
   "Toggling...": {
     "Toggling...": "正在切换…"
   },
   "Tonal": {
-    "Tonal": ""
+    "Tonal": "色调"
   },
   "Tonal Spot": {
     "Tonal Spot": "色块"
@@ -10828,7 +10828,7 @@
     "Tools": "工具"
   },
   "Tooltip time zones": {
-    "Tooltip time zones": ""
+    "Tooltip time zones": "提示框时区"
   },
   "Top": {
     "Top": "顶部"
@@ -10864,7 +10864,7 @@
     "Touchpad": "触摸板"
   },
   "Touchscreen": {
-    "Touchscreen": ""
+    "Touchscreen": "触摸屏"
   },
   "Track screen time": {
     "Track screen time": "记录屏幕使用时间"
@@ -10882,7 +10882,7 @@
     "Transparent": "透明"
   },
   "Transparent fullscreen backdrop": {
-    "Transparent fullscreen backdrop": ""
+    "Transparent fullscreen backdrop": "透明全屏背景"
   },
   "Trash": {
     "Trash": "回收站"
@@ -10921,13 +10921,13 @@
     "Trust": "信任"
   },
   "Trust this network?": {
-    "Trust this network?": ""
+    "Trust this network?": "信任此网络？"
   },
   "Try a different search": {
     "Try a different search": "尝试不同的搜索"
   },
   "Turn off a widget to use the bar scroll action over it": {
-    "Turn off a widget to use the bar scroll action over it": ""
+    "Turn off a widget to use the bar scroll action over it": "关闭某个部件后，可在其位置使用状态栏滚动操作"
   },
   "Turn off displays after": {
     "Turn off displays after": "关闭显示器，等待"
@@ -10939,7 +10939,7 @@
     "Turn off now": "立即关闭"
   },
   "Two tone": {
-    "Two tone": ""
+    "Two tone": "双色"
   },
   "Two-finger": {
     "Two-finger": "双指"
@@ -11056,7 +11056,7 @@
     "Unlock": "解锁"
   },
   "Unlock to view and change rules.": {
-    "Unlock to view and change rules.": ""
+    "Unlock to view and change rules.": "解锁后可查看和修改规则。"
   },
   "Unmute": {
     "Unmute": "取消静音"
@@ -11113,7 +11113,7 @@
     "Up %1": ""
   },
   "Up to 17 letters, digits, dashes or underscores": {
-    "Up to 17 letters, digits, dashes or underscores": ""
+    "Up to 17 letters, digits, dashes or underscores": "最多 17 个字母、数字、短横线或下划线"
   },
   "Up to date": {
     "Up to date": "已是最新"
@@ -11131,7 +11131,7 @@
     "Update All": "更新所有"
   },
   "Update DMS to configure fcitx5 from here": {
-    "Update DMS to configure fcitx5 from here": ""
+    "Update DMS to configure fcitx5 from here": "更新 DMS 后即可在此配置 fcitx5"
   },
   "Update available": {
     "Update available": "有可用更新"
@@ -11140,7 +11140,7 @@
     "Update failed: %1": "更新失败：%1"
   },
   "Update from current settings": {
-    "Update from current settings": ""
+    "Update from current settings": "用当前设置更新"
   },
   "Update plugin": {
     "Update plugin": "更新插件"
@@ -11194,10 +11194,10 @@
     "Use Monospace Font": "使用等宽字体"
   },
   "Use Tailscale DNS settings": {
-    "Use Tailscale DNS settings": ""
+    "Use Tailscale DNS settings": "使用 Tailscale DNS 设置"
   },
   "Use Tailscale subnets": {
-    "Use Tailscale subnets": ""
+    "Use Tailscale subnets": "使用 Tailscale 子网"
   },
   "Use a security key for lock screen authentication": {
     "Use a security key for lock screen authentication": "锁屏使用安全密钥认证"
@@ -11221,7 +11221,7 @@
     "Use fingerprint authentication for the lock screen": "锁屏使用指纹认证"
   },
   "Use fully rounded ends for the collapsed island": {
-    "Use fully rounded ends for the collapsed island": ""
+    "Use fully rounded ends for the collapsed island": "折叠状态的灵动岛使用全圆角两端"
   },
   "Use inline expansion": {
     "Use inline expansion": "使用内联展开"
@@ -11230,7 +11230,7 @@
     "Use keys 1-3 or arrows, Enter/Space to select": "使用数字键 1-3 或方向键选择，按 Enter/Space 确认"
   },
   "Use only for resources on its network": {
-    "Use only for resources on its network": ""
+    "Use only for resources on its network": "仅用于该网络上的资源"
   },
   "Use overlay layer": {
     "Use overlay layer": "使用叠加层"
@@ -11248,10 +11248,10 @@
     "Use system certificates": ""
   },
   "Use the scaled battery level for alert thresholds and percentages": {
-    "Use the scaled battery level for alert thresholds and percentages": ""
+    "Use the scaled battery level for alert thresholds and percentages": "使用缩放后的电量判断提醒阈值和显示百分比"
   },
   "Use {summary}, {body}, or {appName} to insert notification text": {
-    "Use {summary}, {body}, or {appName} to insert notification text": ""
+    "Use {summary}, {body}, or {appName} to insert notification text": "使用 {summary}、{body} 或 {appName} 插入通知内容"
   },
   "Used": {
     "Used": ""
@@ -11341,13 +11341,13 @@
     "VPN status and quick connect": "VPN 状态与快速连接"
   },
   "VR headset (DRM lease)": {
-    "VR headset (DRM lease)": ""
+    "VR headset (DRM lease)": "VR 头显（DRM 租约）"
   },
   "VRAM": {
     "VRAM": ""
   },
   "VRR Fullscreen Only": {
-    "VRR Fullscreen Only": ""
+    "VRR Fullscreen Only": "VRR 仅全屏"
   },
   "VRR On-Demand": {
     "VRR On-Demand": "按需 VRR"
@@ -11419,7 +11419,7 @@
     "Video screensaver": "视频屏保"
   },
   "Video wallpapers play once, then the next wallpaper is shown": {
-    "Video wallpapers play once, then the next wallpaper is shown": ""
+    "Video wallpapers play once, then the next wallpaper is shown": "视频壁纸播放一次后即显示下一张壁纸"
   },
   "View Changes": {
     "View Changes": "查看更改"
@@ -11452,7 +11452,7 @@
     "Visualizer, album art, excluded players": "可视化效果、专辑封面、排除的播放器"
   },
   "Vivid": {
-    "Vivid": ""
+    "Vivid": "鲜艳"
   },
   "Volume": {
     "Volume": "音量"
@@ -11488,7 +11488,7 @@
     "Waiting": ""
   },
   "Wake on LAN": {
-    "Wake on LAN": ""
+    "Wake on LAN": "网络唤醒"
   },
   "Wallpaper": {
     "Wallpaper": "壁纸"
@@ -11500,7 +11500,7 @@
     "Wallpaper fill mode": "壁纸填充模式"
   },
   "Wallpaper layer": {
-    "Wallpaper layer": ""
+    "Wallpaper layer": "壁纸图层"
   },
   "Wallpaper processing failed": {
     "Wallpaper processing failed": "壁纸处理失败"
@@ -11521,7 +11521,7 @@
     "Warnings": "警告"
   },
   "Warp on display change": {
-    "Warp on display change": ""
+    "Warp on display change": "切换显示器时跳转指针"
   },
   "Water": {
     "Water": "水波"
@@ -11536,7 +11536,7 @@
     "Weather": "天气"
   },
   "Weather providers": {
-    "Weather providers": ""
+    "Weather providers": "天气数据源"
   },
   "Web browser": {
     "Web browser": "Web 浏览器"
@@ -11575,10 +11575,10 @@
     "While download and upload are both under 1 KB/s": "下载和上传都低于 1 KB/s 时"
   },
   "While playing": {
-    "While playing": ""
+    "While playing": "播放时"
   },
   "While playing hides the meter when paused, so the pill narrows": {
-    "While playing hides the meter when paused, so the pill narrows": ""
+    "While playing hides the meter when paused, so the pill narrows": "播放时：暂停后隐藏频谱条，胶囊随之变窄"
   },
   "White": {
     "White": "白色"
@@ -11602,7 +11602,7 @@
     "Wi-Fi and Ethernet connection": "Wi-Fi 与以太网连接"
   },
   "Wi-Fi disabled": {
-    "Wi-Fi disabled": ""
+    "Wi-Fi disabled": "Wi-Fi 已禁用"
   },
   "Wi-Fi enabled": {
     "Wi-Fi enabled": ""
@@ -11617,7 +11617,7 @@
     "Wi-Fi not available": "Wi-Fi 不可用"
   },
   "Wi-Fi, Ethernet, VPN, Firewall": {
-    "Wi-Fi, Ethernet, VPN, Firewall": ""
+    "Wi-Fi, Ethernet, VPN, Firewall": "Wi-Fi、以太网、VPN、防火墙"
   },
   "Wide (BT2020)": {
     "Wide (BT2020)": "广色域（BT2020）"
@@ -11641,7 +11641,7 @@
     "Widget removed": "部件已移除"
   },
   "Widget scroll": {
-    "Widget scroll": ""
+    "Widget scroll": "部件滚动"
   },
   "Widget settings": {
     "Widget settings": "部件设置"
@@ -11662,7 +11662,7 @@
     "Width": "宽度"
   },
   "Wiggle": {
-    "Wiggle": ""
+    "Wiggle": "摆动"
   },
   "Will disconnect \"%1": {
     "Will disconnect \"%1\"": "将断开“%1”"
@@ -11710,25 +11710,25 @@
     "Wipe": "擦除"
   },
   "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": {
-    "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": ""
+    "With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.": "使用 Shelly 时，只能忽略当前更新列表中的 Flatpak 和 Homebrew 软件包。"
   },
   "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": {
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": "状态栏、悬浮球和 Dock 启动器都关闭时，只能靠快捷键回到设置"
   },
   "With windows on 1 and 4, also shows 2 and 3": {
-    "With windows on 1 and 4, also shows 2 and 3": ""
+    "With windows on 1 and 4, also shows 2 and 3": "当窗口位于 1 和 4 时，也显示 2 和 3"
   },
   "Within guideline": {
     "Within guideline": ""
   },
   "Wobble damping": {
-    "Wobble damping": ""
+    "Wobble damping": "晃动阻尼"
   },
   "Wobble mass": {
-    "Wobble mass": ""
+    "Wobble mass": "晃动质量"
   },
   "Wobble mesh": {
-    "Wobble mesh": ""
+    "Wobble mesh": "晃动网格"
   },
   "Wobble stiffness": {
     "Wobble stiffness": "摇晃刚度"
@@ -11764,7 +11764,7 @@
     "Workspace Switch": "切换工作区"
   },
   "Workspace back and forth": {
-    "Workspace back and forth": ""
+    "Workspace back and forth": "工作区来回切换"
   },
   "Workspace name": {
     "Workspace name": "工作区名称"
@@ -11773,13 +11773,13 @@
     "Workspace switcher": "工作区切换器"
   },
   "Workspaces": {
-    "Workspaces": ""
+    "Workspaces": "工作区"
   },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": "始终显示指定数量的工作区，并允许打开这些工作区"
   },
   "Wrap around": {
-    "Wrap around": ""
+    "Wrap around": "环绕刘海"
   },
   "Wrap the app command. %command% is replaced with the actual executable": {
     "Wrap the app command. %command% is replaced with the actual executable": "封装应用启动命令。`%command%` 会被替换为实际执行文件"
@@ -11815,7 +11815,7 @@
     "Xray options are in Compositor → Layout": "Xray 选项位于合成器 → 布局"
   },
   "Year": {
-    "Year": ""
+    "Year": "年份"
   },
   "Yellow": {
     "Yellow": "黄色"
@@ -11827,7 +11827,7 @@
     "Yesterday": "昨天"
   },
   "You don't have permission to change this connection.": {
-    "You don't have permission to change this connection.": ""
+    "You don't have permission to change this connection.": "你没有权限修改此连接。"
   },
   "You have unsaved changes. Save before continuing?": {
     "You have unsaved changes. Save before continuing?": "检测到未保存的更改，是否在执行此操作前保存？"
@@ -11848,10 +11848,10 @@
     "Your compositor does not support ext-background blur": "当前合成器不支持 ext-background blur"
   },
   "Your config.toml overrides DMS cursor settings: %1": {
-    "Your config.toml overrides DMS cursor settings: %1": ""
+    "Your config.toml overrides DMS cursor settings: %1": "你的 config.toml 覆盖了 DMS 的光标设置：%1"
   },
   "Your config.toml overrides DMS layout settings: %1": {
-    "Your config.toml overrides DMS layout settings: %1": ""
+    "Your config.toml overrides DMS layout settings: %1": "你的 config.toml 覆盖了 DMS 的布局设置：%1"
   },
   "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": {
     "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": "将移除你的登录界面配置槽位及所有指向主目录的缓存链接。可能需要管理员权限。重新设置可恢复关联。"
@@ -11869,16 +11869,16 @@
     "Zombie": ""
   },
   "Zones": {
-    "Zones": ""
+    "Zones": "区域"
   },
   "Zoom": {
     "Zoom": ""
   },
   "Zoom in": {
-    "Zoom in": ""
+    "Zoom in": "放大"
   },
   "Zoom out": {
-    "Zoom out": ""
+    "Zoom out": "缩小"
   },
   "adjective, pointer acceleration profile option, constant speed": {
     "Flat": ""
@@ -11990,19 +11990,19 @@
     "ext": "外部"
   },
   "fcitx5 input methods, keybinds, behavior": {
-    "fcitx5 input methods, keybinds, behavior": ""
+    "fcitx5 input methods, keybinds, behavior": "fcitx5 输入法、按键绑定与行为"
   },
   "fcitx5 is not running": {
-    "fcitx5 is not running": ""
+    "fcitx5 is not running": "fcitx5 未运行"
   },
   "featured": {
     "featured": "精选"
   },
   "firewalld and ufw are both running. They can override each other, so disable one of them.": {
-    "firewalld and ufw are both running. They can override each other, so disable one of them.": ""
+    "firewalld and ufw are both running. They can override each other, so disable one of them.": "firewalld 和 ufw 都在运行，它们会相互覆盖规则，请禁用其中一个。"
   },
   "firewalld is not running, so no rules apply. Start it with: %1": {
-    "firewalld is not running, so no rules apply. Start it with: %1": ""
+    "firewalld is not running, so no rules apply. Start it with: %1": "firewalld 未运行，因此规则不会生效。可使用以下命令启动：%1"
   },
   "font weight, thinner than regular": {
     "Light": ""
@@ -12146,7 +12146,7 @@
     "tmux, zellij, and herdr sessions": "tmux、zellij 和 herdr 会话"
   },
   "ufw is inactive, so saved rules do not apply. Turn it on with: %1": {
-    "ufw is inactive, so saved rules do not apply. Turn it on with: %1": ""
+    "ufw is inactive, so saved rules do not apply. Turn it on with: %1": "ufw 未启用，已保存的规则不会生效。可使用以下命令启用：%1"
   },
   "unmaintained": {
     "unmaintained": "未维护"
