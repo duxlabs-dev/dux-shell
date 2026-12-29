@@ -13,19 +13,22 @@ Item {
     property real backdropAlpha: 0
     // Only for a shadow with an opacity of its own.
     property real shadowAlpha: 0
+    // For fills that never fade in through item opacity.
+    property bool sharp: false
 
     readonly property string _namespace: BlurService.maskNamespace(targetWindow)
-    readonly property real _threshold: fillAlpha < 1 ? BlurService.maskThreshold(fillAlpha, backdropAlpha, shadowAlpha) : 1
+    readonly property real _threshold: fillAlpha < 1 ? BlurService.maskThreshold(fillAlpha, backdropAlpha, shadowAlpha, sharp) : 1
 
     function _report() {
         if (_namespace && _threshold < 1)
-            BlurService.reportMask(root, _namespace, _threshold);
+            BlurService.reportMask(root, _namespace, _threshold, sharp);
         else
             BlurService.dropMask(root);
     }
 
     on_NamespaceChanged: _report()
     on_ThresholdChanged: _report()
+    onSharpChanged: _report()
 
     Component.onDestruction: BlurService.dropMask(root)
 }

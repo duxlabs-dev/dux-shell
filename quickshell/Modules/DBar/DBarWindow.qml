@@ -115,6 +115,7 @@ PanelWindow {
         targetWindow: barWindow
         fillAlpha: body.blurFillAlpha
         shadowAlpha: body.blurShadowAlpha
+        sharp: !body.blurFadesIn
     }
 
     Component.onCompleted: {

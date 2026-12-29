@@ -15,6 +15,7 @@ Item {
     property color surfaceColor: "transparent"
     // Alpha of a backdrop painted across the whole window, under the surface.
     property real backdropAlpha: 0
+    property bool sharpMask: false
     property real blurX: 0
     property real blurY: 0
     property real blurWidth: 0
@@ -49,6 +50,7 @@ Item {
         id: blurMask
         targetWindow: root.targetWindow
         backdropAlpha: root.backdropAlpha
+        sharp: root.sharpMask
     }
 
     BlurRegion {

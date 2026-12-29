@@ -7,6 +7,7 @@ import qs.Modals.DLauncherV2.Components
 import qs.Services
 import qs.Widgets
 import "../../Common/FluidGeometry.js" as FluidGeometry
+import "../../Common/IconFolders.js" as IconFolders
 import qs.Modules.SurfaceWidgets
 import qs.Modules.DBar
 import qs.Modules.DBar.Widgets as BarWidgets
@@ -681,6 +682,8 @@ FocusScope {
     readonly property real blurRadius: dock.animatedSurfaceRadius + blurredBorder
     readonly property real iconBlurOriginX: blurX + blurredBorder - dockBackground.x + widgetStrip.x
     readonly property real iconBlurOriginY: blurY + blurredBorder - dockBackground.y + widgetStrip.y
+    readonly property real iconTileAlpha: IconFolders.tileAlpha(SettingsData.resolveIconTheme(), SettingsData.iconAppStyle, SettingsData.iconFinishStrength)
+    readonly property real iconBackdropAlpha: editMode ? Theme.scrimAlpha : 0
     property var iconBlurRegions: []
     readonly property Region iconBlurRegion: Region {
         regions: dock.iconBlurRegions.concat([stripClip])
@@ -698,6 +701,14 @@ FocusScope {
         height: clipped ? Math.round(bounds.height) : dock.height
     }
 
+    // A magnified tile sticks out of the dock, where only its own fill is painted. One too faint to be masked is left
+    // out, or it would turn the rule off for the dock too.
+    BlurMask {
+        targetWindow: dock.hostWindow
+        fillAlpha: dock.config.magnification && !dock.usesConnectedFrameChrome && dock.surfaceColor.a < 1 && widgetStrip.blurSlots.length > 0 && BlurService.maskThreshold(dock.iconTileAlpha, dock.iconBackdropAlpha, 0) > 0 ? dock.iconTileAlpha : 1
+        backdropAlpha: dock.iconBackdropAlpha
+    }
+
     Instantiator {
         active: !dock.usesConnectedFrameChrome
         model: ScriptModel {
@@ -706,11 +717,14 @@ FocusScope {
         onObjectAdded: (index, region) => dock.iconBlurRegions = dock.iconBlurRegions.concat([region])
         onObjectRemoved: (index, region) => dock.iconBlurRegions = dock.iconBlurRegions.filter(other => other !== region)
 
-        Region {
+        BlurRegion {
             required property var modelData
             readonly property rect tileRect: modelData ? modelData.blurRect : Qt.rect(0, 0, 0, 0)
             readonly property bool shown: dock.blurWidth > 0 && tileRect.width > 0
 
+            targetWindow: dock.hostWindow
+            fillAlpha: dock.iconTileAlpha
+            backdropAlpha: dock.iconBackdropAlpha
             x: Math.round(dock.iconBlurOriginX + tileRect.x)
             y: Math.round(dock.iconBlurOriginY + tileRect.y)
             width: shown ? Math.round(tileRect.width) : 0

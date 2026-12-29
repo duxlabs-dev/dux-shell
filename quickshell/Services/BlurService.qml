@@ -62,6 +62,8 @@ Singleton {
     property var maskedThresholds: ({})
     property var _maskEntries: new Map()
     property var _maskThresholds: ({})
+    // Namespaces whose lowest threshold is a sharp one.
+    property var _maskSharp: ({})
     property var _maskSent: ({})
     property var _maskConfirmed: ({})
     property bool _maskBusy: false
@@ -93,9 +95,12 @@ Singleton {
     }
 
     // An edge pixel with coverage c is off by 1-c when blurred and by c(1-A) when not, which is equal at alpha A/(2-A).
+    // A sharp cut sits just under the fill so half covered pixels don't show as bright dots. Not for fills that fade in
+    // through item opacity, whose blur would then only arrive at the end.
     // Returns 0 when no threshold fits between the shadow and the fill.
-    function maskThreshold(fillAlpha, backdropAlpha, shadowAlpha) {
-        const threshold = Math.max(fillAlpha / (2 - fillAlpha), maskShadowFloor, shadowAlpha);
+    function maskThreshold(fillAlpha, backdropAlpha, shadowAlpha, sharp) {
+        const cut = sharp ? fillAlpha - 0.02 : fillAlpha / (2 - fillAlpha);
+        const threshold = Math.max(cut, maskShadowFloor, shadowAlpha);
         if (fillAlpha - threshold < 0.005)
             return 0;
         return 1 - (1 - backdropAlpha) * (1 - threshold);
@@ -103,15 +108,18 @@ Singleton {
 
     // Logical pixels a shape's region grows by. A shape well above the window's threshold keeps its exact region, or it gets a bright rim.
     function maskMargin(window, fillAlpha, backdropAlpha, shadowAlpha) {
-        const confirmed = maskedThresholds[maskNamespace(window)] ?? 0;
-        const threshold = maskThreshold(fillAlpha, backdropAlpha, shadowAlpha);
-        return threshold > 0 && threshold <= confirmed + maskHeadroom ? maskMarginPx : 0;
+        const layerNamespace = maskNamespace(window);
+        const confirmed = maskedThresholds[layerNamespace] ?? 0;
+        // Cut like the window's threshold. The 0.001 keeps fills exactly maskHeadroom apart from failing on rounding.
+        const threshold = maskThreshold(fillAlpha, backdropAlpha, shadowAlpha, _maskSharp[layerNamespace]);
+        return threshold > 0 && threshold <= confirmed + maskHeadroom + 0.001 ? maskMarginPx : 0;
     }
 
-    function reportMask(owner, layerNamespace, threshold) {
+    function reportMask(owner, layerNamespace, threshold, sharp) {
         _maskEntries.set(owner, {
             layerNamespace: layerNamespace,
-            threshold: threshold
+            threshold: threshold,
+            sharp: sharp
         });
         Qt.callLater(_syncMasks);
     }
@@ -132,8 +140,14 @@ Singleton {
     function _syncMasks() {
         // A threshold at or above a fill's alpha removes its blur, so the lowest one wins.
         const lowest = {};
-        for (const entry of _maskEntries.values())
-            lowest[entry.layerNamespace] = Math.min(entry.threshold, lowest[entry.layerNamespace] ?? 1);
+        for (const entry of _maskEntries.values()) {
+            // On a tie the entry that isn't sharp wins.
+            const current = lowest[entry.layerNamespace] ?? 1;
+            if (entry.threshold > current || (entry.threshold === current && entry.sharp))
+                continue;
+            lowest[entry.layerNamespace] = entry.threshold;
+            _maskSharp[entry.layerNamespace] = entry.sharp;
+        }
         Object.assign(_maskThresholds, lowest);
 
         const masked = {};

@@ -44,7 +44,7 @@ Item {
     readonly property var blurRegion: dragPassthrough ? null : (chromeLoader.item?.blur?.effectiveRegion ?? null)
     // The frame blurs what it owns from below; this window's own blur does not show above the frame.
     readonly property bool frameBlursSide: frameOwnsConnectedChrome && !joinsBar
-    readonly property Item sideBlurShown: shouldBeVisible && !frameBlursSide ? sideBlurItem : null
+    readonly property Item sideBlurShown: blurShown && !frameBlursSide ? sideBlurItem : null
     readonly property rect sideBodyRect: sideBlurItem ? Qt.rect(sideBlurItem.x, sideBlurItem.y, sideBlurItem.width, sideBlurItem.height) : Qt.rect(0, 0, 0, 0)
     property real popupWidth: popoutHandle.popupWidth
     property real popupHeight: popoutHandle.popupHeight
@@ -855,6 +855,18 @@ Item {
     readonly property real alignedWidth: Theme.px(popupWidth, dpr)
     readonly property real alignedHeight: Theme.pxCeil(popupHeight, dpr)
     readonly property bool _fadeWithOpacity: (!root._fluidMotionActive && !root.directionalRevealActive) || root._supersededClose
+
+    // Item opacity would hide the blur until the fade ends, since Hyprland's mask reads the surface's own alpha.
+    readonly property bool windowFades: _fadeWithOpacity && (BlurService.maskedThresholds[BlurService.maskNamespace(surface)] ?? 0) > 0
+    readonly property real windowAlpha: windowFades ? contentFade.value : 1
+    readonly property real itemFade: {
+        if (!windowFades)
+            return contentFade.value;
+        const shared = surface?.fadeOpacity ?? 0;
+        return shared > 0 ? Math.min(1, contentFade.value / shared) : 0;
+    }
+    // Blur stays through a window fade out.
+    readonly property bool blurShown: shouldBeVisible || (windowFades && contentFade.value > 0)
 
     OpacityMotion {
         id: contentFade
@@ -1683,6 +1695,7 @@ Item {
                 readonly property bool bodyBlurred: !root.frameOwnsConnectedChrome
                 blurEnabled: (bodyBlurred || root.sideBlurShown !== null) && (!root.usesConnectedSurfaceChrome || Theme.connectedSurfaceBlurEnabled)
                 surfaceColor: chrome.surfaceColor
+                sharpMask: !root.fluidMotionEnabled
 
                 readonly property real s: Math.min(1, contentContainer.scaleValue)
                 readonly property bool trackBlurFromBarEdge: root.usesConnectedSurfaceChrome
@@ -1693,8 +1706,8 @@ Item {
 
                 blurX: (trackBlurFromBarEdge ? contentContainer.x + (contentContainer.barRight ? _dxClamp : 0) : contentContainer.x + contentContainer.width * (1 - s) * 0.5 + Theme.snap(contentContainer.animX, root.dpr) - contentContainer.horizontalConnectorExtent * s) - (root.surface?.bandX ?? 0)
                 blurY: ((trackBlurFromBarEdge ? contentContainer.y + (contentContainer.barBottom ? _dyClamp : 0) : contentContainer.y + contentContainer.height * (1 - s) * 0.5 + Theme.snap(contentContainer.animY, root.dpr) - contentContainer.verticalConnectorExtent * s) - root.topOverflow) - (root.surface?.bandY ?? 0)
-                blurWidth: root.shouldBeVisible && bodyBlurred ? (trackBlurFromBarEdge ? Math.max(0, contentContainer.width - Math.abs(_dxClamp)) : (contentContainer.width + contentContainer.horizontalConnectorExtent * 2) * s) : 0
-                blurHeight: root.shouldBeVisible && bodyBlurred ? (trackBlurFromBarEdge ? Math.max(0, contentContainer.height + _overflowExtent - Math.abs(_dyClamp)) : (contentContainer.height + contentContainer.verticalConnectorExtent * 2) * s + _overflowExtent) : 0
+                blurWidth: root.blurShown && bodyBlurred ? (trackBlurFromBarEdge ? Math.max(0, contentContainer.width - Math.abs(_dxClamp)) : (contentContainer.width + contentContainer.horizontalConnectorExtent * 2) * s) : 0
+                blurHeight: root.blurShown && bodyBlurred ? (trackBlurFromBarEdge ? Math.max(0, contentContainer.height + _overflowExtent - Math.abs(_dyClamp)) : (contentContainer.height + contentContainer.verticalConnectorExtent * 2) * s + _overflowExtent) : 0
                 blurRadius: root.usesConnectedSurfaceChrome ? Theme.connectedCornerRadius : Theme.windowRadius
                 sideItem: root.sideBlurShown
                 sideRadius: root.sideBlurRadius
@@ -1820,7 +1833,7 @@ Item {
                         width: rollOutAdjuster.baseWidth
                         height: rollOutAdjuster.baseHeight
 
-                        readonly property real _targetOpacity: root._fadeWithOpacity ? contentFade.value : (root._fluidMotionActive ? root.fluidContentOpacity : 1)
+                        readonly property real _targetOpacity: root._fadeWithOpacity ? root.itemFade : (root._fluidMotionActive ? root.fluidContentOpacity : 1)
                         readonly property real publishedOpacity: opacity
 
                         opacity: _targetOpacity
@@ -1830,7 +1843,7 @@ Item {
                         x: root._supersededClose ? root._supersededContentX : (root._fluidMotionActive ? root.renderedAlignedX - contentContainer.x : Theme.snap(contentContainer.animX, root.dpr))
                         y: root._supersededClose ? root._supersededContentY : (root._fluidMotionActive ? root.renderedAlignedY - contentContainer.y : Theme.snap(contentContainer.animY, root.dpr))
 
-                        layer.enabled: root.attached && root._fadeWithOpacity && (contentFade.running || publishedOpacity < 1)
+                        layer.enabled: root.attached && root._fadeWithOpacity && ((!root.windowFades && contentFade.running) || publishedOpacity < 1)
                         fallbackDevicePixelRatio: root.dpr
 
                         Item {
@@ -1901,23 +1914,25 @@ Item {
                 targetWindow: root.surface
                 applyToWindow: false
                 surfaceColor: Theme.readableSurface
+                sharpMask: !root.fluidMotionEnabled
                 readonly property real s: Math.min(1, contentContainer.scaleValue)
-                readonly property real op: Math.max(0, Math.min(1, (morph.value - 0.08) * 1.6))
+                // Under a window fade the blur covers the painted body and strengthens with it.
+                readonly property real op: root.windowFades ? 1 : Math.max(0, Math.min(1, (morph.value - 0.08) * 1.6))
                 readonly property real visibleScale: s * op
                 readonly property bool revealClipActive: root.directionalRevealActive || root._fluidMotionActive
 
                 blurX: (revealClipActive ? contentContainer.x : contentContainer.x + contentContainer.width * (1 - visibleScale) * 0.5 + Theme.snap(contentContainer.animX, root.dpr)) - (root.surface?.bandX ?? 0)
                 blurY: ((revealClipActive ? contentContainer.y : contentContainer.y + contentContainer.height * (1 - visibleScale) * 0.5 + Theme.snap(contentContainer.animY, root.dpr)) - root.topOverflow) - (root.surface?.bandY ?? 0)
-                blurWidth: root.shouldBeVisible ? (revealClipActive ? contentContainer.width : contentContainer.width * visibleScale) : 0
-                blurHeight: root.shouldBeVisible ? (revealClipActive ? contentContainer.height : contentContainer.height * visibleScale) + root.topOverflow + root.bottomOverflow : 0
+                blurWidth: root.blurShown ? (revealClipActive ? contentContainer.width : contentContainer.width * visibleScale) : 0
+                blurHeight: root.blurShown ? (revealClipActive ? contentContainer.height : contentContainer.height * visibleScale) + root.topOverflow + root.bottomOverflow : 0
                 blurRadius: Theme.windowRadius
                 sideItem: root.sideBlurShown
                 sideRadius: root.sideBlurRadius
                 clipEnabled: revealClipActive
                 clipX: (contentContainer.x + (root._fluidMotionActive ? chrome.fluidBody.x : chrome.revealX)) - (root.surface?.bandX ?? 0)
                 clipY: (contentContainer.y + (root._fluidMotionActive ? chrome.fluidBody.y : chrome.revealY) - root.topOverflow) - (root.surface?.bandY ?? 0)
-                clipWidth: root.shouldBeVisible ? (root._fluidMotionActive ? chrome.fluidBody.width : chrome.revealWidth) : 0
-                clipHeight: root.shouldBeVisible ? (root._fluidMotionActive ? chrome.fluidBody.height : chrome.revealHeight) + root.topOverflow + root.bottomOverflow : 0
+                clipWidth: root.blurShown ? (root._fluidMotionActive ? chrome.fluidBody.width : chrome.revealWidth) : 0
+                clipHeight: root.blurShown ? (root._fluidMotionActive ? chrome.fluidBody.height : chrome.revealHeight) + root.topOverflow + root.bottomOverflow : 0
             }
 
             Item {
@@ -1980,7 +1995,7 @@ Item {
                     width: chrome.width
                     height: chrome.height
 
-                    readonly property real publishedOpacity: root.directionalRevealActive || root._fluidMotionActive ? 1 : contentFade.value
+                    readonly property real publishedOpacity: root.directionalRevealActive || root._fluidMotionActive ? 1 : root.itemFade
 
                     opacity: publishedOpacity
                     visible: root._contentRenderActive
@@ -1992,7 +2007,7 @@ Item {
                         y: contentContainer.animY
                     }
 
-                    layer.enabled: root.attached && !root.directionalRevealActive && !root._fluidMotionActive && root._contentRenderActive && (morph.running || contentFade.running || opacity < 1)
+                    layer.enabled: root.attached && !root.directionalRevealActive && !root._fluidMotionActive && root._contentRenderActive && (morph.running || (!root.windowFades && contentFade.running) || opacity < 1)
                     layer.smooth: true
                     fallbackDevicePixelRatio: root.dpr
 

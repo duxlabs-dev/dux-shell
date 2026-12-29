@@ -237,6 +237,15 @@ function tone(value, low, high) {
     return Number.isInteger(value) && value >= low && value <= high ? value : -1;
 }
 
+// The lowest opacity dux-icons gives a Glass tile at this finish strength; every other style's tiles are opaque.
+function tileAlpha(picked, appStyle, strength) {
+    if (!isSelf(picked) || appStyle !== "glass")
+        return 1;
+    const value = tone(strength, 0, 100);
+    const scale = (value < 0 ? DEFAULT_FINISH_STRENGTH : value) / DEFAULT_FINISH_STRENGTH;
+    return scale <= 1 ? 0.12 + 0.18 * scale : 0.3 + 0.5 * (scale - 1);
+}
+
 // Whether app icons keep their own colors.
 function colorApps(appStyle) {
     return !APP_STYLES.includes(appStyle) || appStyle === APP_STYLES[0];

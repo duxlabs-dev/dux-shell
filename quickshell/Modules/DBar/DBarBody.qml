@@ -311,6 +311,11 @@ Item {
     // Alpha of what the pills sit on (bar or island satellites), 0 if nothing.
     readonly property real _blurSurfaceAlpha: !isIsland ? _backgroundAlpha : islandSatelliteBackground && islandSatellitesEnabled ? islandSatelliteOpacity : 0
     readonly property real blurShadowAlpha: isIsland ? 0 : barBackground.shadowAlpha
+    // With nothing behind a pill, the blur mask hides its blur until an opacity fade is nearly done.
+    readonly property bool pillFadeHidesBlur: _blurSurfaceAlpha <= 0 && BarMetrics.widgetFill(barConfig).a > 0 && BarMetrics.widgetFill(barConfig).a < 1 && (BlurService.maskedThresholds[BlurService.maskNamespace(hostWindow)] ?? 0) > 0
+    readonly property real _islandExpandedAlpha: SettingsData.islandSetting(barConfig, "islandExpandedOpacity")
+    // From a clear compact fill, the color animation fades the expanded one in. A hosted island needs its own color to paint one.
+    readonly property bool blurFadesIn: hostsIsland && !islandFree && _backgroundAlpha <= 0 && _islandExpandedAlpha > 0 && _islandExpandedAlpha < 1 && (isIsland ? !SettingsData.islandSetting(barConfig, "islandHighContrast") : !!(SettingsData.islandSetting(barConfig, "islandExpandedColor") || SettingsData.islandSetting(barConfig, "islandActivityColors")))
     // Lowest settled alpha among the translucent fills blurRegion covers, 1 without any.
     readonly property real blurFillAlpha: {
         if (FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome)
