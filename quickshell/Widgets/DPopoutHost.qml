@@ -253,6 +253,8 @@ Item {
     function _connectedChromeExtent(barSide) {
         if (root.pubBodyW <= 0 || root.pubBodyH <= 0)
             return 0;
+        if (!root.frameOwnsConnectedChrome || root.joinsBar)
+            return barSide === "left" || barSide === "right" ? root.pubBodyW : root.pubBodyH + root.topOverflow + root.bottomOverflow;
         switch (barSide) {
         case "top":
             return Math.max(0, root.pubBodyY + root.pubBodyH + root.bottomOverflow - _frameEdgeInset("top"));
