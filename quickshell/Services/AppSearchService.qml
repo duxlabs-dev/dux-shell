@@ -601,6 +601,11 @@ Singleton {
         refreshApplications();
     }
 
+    function recencyWeight(lastUsed) {
+        const days = (Date.now() - (lastUsed || 0)) / (1000 * 60 * 60 * 24);
+        return timeBuckets.find(bucket => days <= bucket.maxDays)?.weight ?? 10;
+    }
+
     function calculateFrecency(app) {
         const usageRanking = AppUsageHistoryData.appUsageRanking || {};
         const appId = app.id || (app.execString || app.exec || "");
@@ -626,14 +631,7 @@ Singleton {
         const now = Date.now();
         const daysSinceUsed = (now - lastUsed) / (1000 * 60 * 60 * 24);
 
-        let timeBucketWeight = 10;
-        for (const bucket of timeBuckets) {
-            if (daysSinceUsed <= bucket.maxDays) {
-                timeBucketWeight = bucket.weight;
-                break;
-            }
-        }
-
+        const timeBucketWeight = recencyWeight(lastUsed);
         const contextBonus = 100;
         const sampleSize = Math.min(usageCount, frecencySampleSize);
         const frecency = (timeBucketWeight * contextBonus * sampleSize) / 100;

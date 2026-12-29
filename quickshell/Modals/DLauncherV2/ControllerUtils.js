@@ -19,6 +19,25 @@ function isPreviewableMedia(path) {
     return isImage(path) || isVideo(path) || isAudio(path);
 }
 
+function _isWordChar(c) {
+    return c.toLowerCase() !== c.toUpperCase() || (c >= "0" && c <= "9");
+}
+
+function _isWordTrigger(trigger) {
+    return _isWordChar(trigger[0]) && _isWordChar(trigger[trigger.length - 1]);
+}
+
+// "pw" must not claim "pwvucontrol"; a symbol trigger like "?" takes its query directly.
+function matchesTrigger(query, trigger) {
+    if (!trigger || !query.startsWith(trigger))
+        return false;
+    return query.length === trigger.length || !_isWordTrigger(trigger) || !_isWordChar(query[trigger.length]);
+}
+
+function triggerPrefix(trigger) {
+    return _isWordTrigger(trigger) ? trigger + " " : trigger;
+}
+
 function getFileIcon(filename) {
     var ext = filename.lastIndexOf(".") > 0 ? filename.substring(filename.lastIndexOf(".") + 1).toLowerCase() : "";
 
