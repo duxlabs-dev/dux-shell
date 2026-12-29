@@ -30,6 +30,7 @@ DModal {
     property var reportRequest: null
     property var symbolsRequest: null
     readonly property string shortTrace: Crashes.shortTrace(report, shortTraceFrames)
+    readonly property bool mutable: !crash || Crashes.canMute(crash)
     readonly property var entry: crash ? CrashService.desktopEntry(crash) : null
 
     visible: false
@@ -209,7 +210,7 @@ DModal {
                 }
             },
             DButton {
-                text: I18n.tr("Open issue tracker", "crash dialog button, opens the website where bugs of the crashed app are reported")
+                text: I18n.tr("Issue tracker", "crash dialog button, opens the website where bugs of the crashed app are reported")
                 variant: "text"
                 visible: root.issueUrl !== ""
                 onClicked: {
@@ -226,8 +227,15 @@ DModal {
                     root.dismiss();
                 }
             },
+            DButton {
+                text: I18n.tr("Close")
+                visible: !root.mutable
+                onClicked: root.dismiss()
+            },
             DSplitButton {
                 id: closeButton
+
+                visible: root.mutable
 
                 // Its touch target is taller than the buttons next to it, which the row aligns by their top
                 height: visualHeight
@@ -258,56 +266,64 @@ DModal {
             }
         ]
 
-        DFlickable {
-            id: traceView
-
-            readonly property real fullHeight: Math.min(fullText.height, root.screenHeight / 2)
-
+        StyledRect {
             width: parent.width
-            height: shortText.height + (fullHeight - shortText.height) * root.expansion
-            contentWidth: root.expanded ? Math.max(width, fullText.width) : width
-            contentHeight: root.expanded ? fullText.height : shortText.height
-            flickableDirection: Flickable.HorizontalAndVerticalFlick
-            horizontalScrollBar.allowed: true
-            clip: true
+            height: traceView.height + Theme.spacingM * 2
+            color: Theme.nestedSurface
 
-            Item {
-                width: traceView.contentWidth
-                height: traceView.contentHeight
+            DFlickable {
+                id: traceView
 
-                TraceText {
-                    id: shortText
+                readonly property real fullHeight: Math.min(fullText.height, root.screenHeight / 2)
 
-                    width: traceView.width
-                    text: root.loading ? I18n.tr("Loading...") : root.shortTrace || I18n.tr("No information available")
-                    elide: Text.ElideRight
-                    opacity: Math.max(0, 1 - root.expansion * 2)
-                }
+                x: Theme.spacingM
+                y: Theme.spacingM
+                width: parent.width - Theme.spacingM * 2
+                height: shortText.height + (fullHeight - shortText.height) * root.expansion
+                contentWidth: root.expanded ? Math.max(width, fullText.width) : width
+                contentHeight: root.expanded ? fullText.height : shortText.height
+                flickableDirection: Flickable.HorizontalAndVerticalFlick
+                horizontalScrollBar.allowed: true
+                clip: true
 
-                TraceText {
-                    id: fullText
+                Item {
+                    width: traceView.contentWidth
+                    height: traceView.contentHeight
 
-                    bottomPadding: Theme.spacingL
-                    elide: Text.ElideNone
-                    text: root.expanded || root.expansion > 0 ? root.cutReport() : ""
-                    opacity: Math.max(0, root.expansion * 2 - 1)
-                }
+                    TraceText {
+                        id: shortText
 
-                // DFlickable only scrolls one axis with the wheel. A handler blocks the ones below it even for events it
-                // does not accept, so the rest is forwarded.
-                WheelHandler {
-                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                    onWheel: event => {
-                        const room = traceView.contentWidth - traceView.width;
-                        if (room <= 0 || !WheelInput.isHorizontal(event)) {
-                            traceView.forwardWheel(event);
-                            return;
-                        }
-                        traceView.contentX = Math.max(0, Math.min(room, traceView.contentX - WheelInput.sidewaysDelta(event, traceView.mouseWheelSpeed)));
+                        width: traceView.width
+                        text: root.loading ? I18n.tr("Loading...") : root.shortTrace || I18n.tr("No information available")
+                        elide: Text.ElideRight
+                        opacity: Math.max(0, 1 - root.expansion * 2)
                     }
-                    onActiveChanged: {
-                        if (!active)
-                            traceView.forwardWheelEnd();
+
+                    TraceText {
+                        id: fullText
+
+                        bottomPadding: Theme.spacingL
+                        elide: Text.ElideNone
+                        text: root.expanded || root.expansion > 0 ? root.cutReport() : ""
+                        opacity: Math.max(0, root.expansion * 2 - 1)
+                    }
+
+                    // DFlickable only scrolls one axis with the wheel. A handler blocks the ones below it even for events it
+                    // does not accept, so the rest is forwarded.
+                    WheelHandler {
+                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                        onWheel: event => {
+                            const room = traceView.contentWidth - traceView.width;
+                            if (room <= 0 || !WheelInput.isHorizontal(event)) {
+                                traceView.forwardWheel(event);
+                                return;
+                            }
+                            traceView.contentX = Math.max(0, Math.min(room, traceView.contentX - WheelInput.sidewaysDelta(event, traceView.mouseWheelSpeed)));
+                        }
+                        onActiveChanged: {
+                            if (!active)
+                                traceView.forwardWheelEnd();
+                        }
                     }
                 }
             }

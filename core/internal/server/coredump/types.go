@@ -1,10 +1,12 @@
 package coredump
 
 type Crash struct {
-	ID   string `json:"id"`
-	Exe  string `json:"exe,omitempty"`
-	Comm string `json:"comm"`
-	PID  int    `json:"pid"`
+	ID          string `json:"id"`
+	Exe         string `json:"exe,omitempty"`
+	Comm        string `json:"comm"`
+	PID         int    `json:"pid"`
+	Interpreter bool   `json:"interpreter,omitempty"`
+	Script      string `json:"script,omitempty"`
 	// Signal is 0 when systemd-coredump left no metadata on the file.
 	Signal     int    `json:"signal"`
 	SignalName string `json:"signalName,omitempty"`

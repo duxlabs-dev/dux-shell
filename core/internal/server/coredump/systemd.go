@@ -141,6 +141,7 @@ func addMetadata(crash *Crash, path string, xattr func(path, name string) string
 	if comm := xattr(path, "comm"); comm != "" {
 		crash.Comm = comm
 	}
+	crash.Interpreter = findInterpreter(programName(*crash)) != nil
 	signal, err := strconv.Atoi(xattr(path, "signal"))
 	if err != nil {
 		return

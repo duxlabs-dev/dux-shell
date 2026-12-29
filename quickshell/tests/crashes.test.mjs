@@ -10,6 +10,14 @@ test("program names survive Nix wrappers, replaced binaries and a missing exe", 
     assert.equal(crashes.programName({ comm: "sway" }), "sway");
 });
 
+test("an interpreter crash is named after its script, and cannot be muted without one", () => {
+    const python = { exe: "/usr/bin/python3.14", comm: "python3", interpreter: true };
+    assert.equal(crashes.programName({ ...python, script: "bottles" }), "bottles");
+    assert.equal(crashes.canMute({ ...python, script: "bottles" }), true);
+    assert.equal(crashes.canMute(python), false);
+    assert.equal(crashes.canMute({ exe: "/usr/bin/kitty", comm: "kitty" }), true);
+});
+
 test("only an entry that starts the crashed binary matches", () => {
     assert.equal(crashes.startsProgram(["/usr/bin/discord", "--x"], "Discord"), true);
     assert.equal(crashes.startsProgram(["flatpak", "run", "com.discordapp.Discord"], "Discord"), false);

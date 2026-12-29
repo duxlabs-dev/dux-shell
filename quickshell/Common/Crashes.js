@@ -6,8 +6,14 @@ function baseName(path) {
 
 // Nix wraps binaries as .<name>-wrapped, and /proc appends " (deleted)" once an update replaced a running one.
 function programName(crash) {
+    if (crash.script)
+        return crash.script;
     const name = crash.exe ? baseName(crash.exe.replace(/ \(deleted\)$/, "")) : crash.comm;
     return name.replace(/^\.(.+)-wrapped$/, "$1");
+}
+
+function canMute(crash) {
+    return !crash.interpreter || !!crash.script;
 }
 
 // A desktop entry only belongs to the crash when it starts the same binary; a looser match could reopen another app.

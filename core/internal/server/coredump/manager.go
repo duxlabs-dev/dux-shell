@@ -236,10 +236,13 @@ func (m *Manager) History(ctx context.Context) (History, error) {
 			stored = append(stored, crash)
 		}
 	}
-	slices.SortFunc(stored, byTime)
+	return History{Crashes: m.mergeBursts(ctx, newestBursts(stored))}, nil
+}
 
+func newestBursts(crashes []Crash) [][]Crash {
+	slices.SortFunc(crashes, byTime)
 	var bursts [][]Crash
-	for _, crash := range stored {
+	for _, crash := range crashes {
 		i := slices.IndexFunc(bursts, func(burst []Crash) bool { return sameBurst(burst[len(burst)-1], crash) })
 		if i < 0 {
 			bursts = append(bursts, []Crash{crash})
@@ -248,24 +251,29 @@ func (m *Manager) History(ctx context.Context) (History, error) {
 		bursts[i] = append(bursts[i], crash)
 	}
 	slices.SortFunc(bursts, func(a, b []Crash) int { return byTime(b[len(b)-1], a[len(a)-1]) })
-	bursts = bursts[:min(len(bursts), maxHistory)]
-	return History{Crashes: m.mergeBursts(ctx, bursts)}, nil
+	return bursts[:min(len(bursts), maxHistory)]
 }
 
 func (m *Manager) mergeBursts(ctx context.Context, bursts [][]Crash) []Crash {
 	var paths []string
 	for _, burst := range bursts {
-		if len(burst) == 1 {
-			continue
-		}
 		for _, crash := range burst {
-			paths = append(paths, filepath.Join(m.dir, crash.ID))
+			if len(burst) > 1 || crash.Interpreter {
+				paths = append(paths, filepath.Join(m.dir, crash.ID))
+			}
 		}
 	}
 	var cmdlines map[string]string
 	if len(paths) > 0 {
 		cmdlines = m.cmdlines(ctx, paths)
 	}
+
+	// Only the command lines tell the apps of one interpreter apart, so group again with them.
+	listed := slices.Concat(bursts...)
+	for i := range listed {
+		addScript(&listed[i], cmdlines[filepath.Join(m.dir, listed[i].ID)])
+	}
+	bursts = newestBursts(listed)
 
 	crashes := make([]Crash, 0, len(bursts))
 	for _, burst := range bursts {
@@ -283,7 +291,7 @@ func byTime(a, b Crash) int {
 }
 
 func sameBurst(a, b Crash) bool {
-	if a.Exe != b.Exe || a.Comm != b.Comm && a.Exe == "" {
+	if a.Exe != b.Exe || a.Script != b.Script || a.Comm != b.Comm && a.Exe == "" {
 		return false
 	}
 	gap := a.Timestamp - b.Timestamp
@@ -342,7 +350,7 @@ func (m *Manager) checkCrashes(ctx context.Context) {
 
 // check leaves helper processes to the history: the app survives them, or its main process dumps too.
 func (m *Manager) check(ctx context.Context, crash Crash) {
-	if m.isGrouped(crash) {
+	if !crash.Interpreter && m.isGrouped(crash) {
 		m.add(crash)
 		return
 	}
@@ -358,6 +366,7 @@ func (m *Manager) check(ctx context.Context, crash Crash) {
 		m.publish()
 		return
 	}
+	addScript(&crash, cmdline)
 	m.add(crash)
 }
 
@@ -441,14 +450,17 @@ func isQuit(crash Crash) bool {
 	return crash.Signal == int(syscall.SIGQUIT)
 }
 
-// isSessionProgram sees through Nix's .<name>-wrapped binaries and the suffix /proc adds once an update replaced the file.
 func isSessionProgram(crash Crash) bool {
+	return slices.Contains(sessionPrograms, programName(crash))
+}
+
+// programName sees through Nix's .<name>-wrapped binaries and the suffix /proc adds once an update replaced the file.
+func programName(crash Crash) string {
 	name := crash.Comm
 	if crash.Exe != "" {
 		name = filepath.Base(strings.TrimSuffix(crash.Exe, " (deleted)"))
 	}
-	name = strings.TrimSuffix(strings.TrimPrefix(name, "."), "-wrapped")
-	return slices.Contains(sessionPrograms, name)
+	return strings.TrimSuffix(strings.TrimPrefix(name, "."), "-wrapped")
 }
 
 func (m *Manager) addLocked(crash Crash) {
