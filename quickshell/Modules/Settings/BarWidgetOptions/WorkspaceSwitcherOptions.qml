@@ -238,7 +238,7 @@ Column {
 
             SettingsToggleRow {
                 text: I18n.tr("Drag to reorder")
-                visible: CompositorService.workspaceReorderSupported
+                visible: CompositorService.isNiri
                 checked: root.page.value("workspaceDragReorder")
                 onToggled: checked => root.page.set("workspaceDragReorder", checked)
             }

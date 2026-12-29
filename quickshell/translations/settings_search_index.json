@@ -11445,7 +11445,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "isNiriOrUmbriel"
+    "conditionKey": "isNiri"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:12",

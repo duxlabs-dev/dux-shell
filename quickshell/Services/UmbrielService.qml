@@ -10,7 +10,6 @@ import qs.Services
 import qs.DCommon.Common as DCommon
 import "../Common/UmbrielConfig.js" as UmbrielConfig
 import "../Common/WindowModel.js" as WindowModel
-import "../Common/WorkspaceModel.js" as WorkspaceModel
 
 Singleton {
     id: root
@@ -381,15 +380,6 @@ Singleton {
             "workspace": index,
             "output": output
         });
-    }
-
-    function moveWorkspaceToIndex(workspaceId, targetIndex) {
-        if (!socket.linkUp)
-            return;
-        for (const message of WorkspaceModel.umbrielReorderActions(workspaces, workspaceId, targetIndex))
-            socket.send(Object.assign({
-                "cmd": "action"
-            }, message));
     }
 
     function getCurrentKeyboardLayoutName() {
