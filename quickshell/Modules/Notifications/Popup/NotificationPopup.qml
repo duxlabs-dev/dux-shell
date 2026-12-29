@@ -804,15 +804,6 @@ Item {
                     color: Theme.primary
                 }
 
-                Rectangle {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: NotificationMetrics.railStopSize
-                    height: width
-                    radius: Theme.fullRadius(width, height)
-                    color: Theme.primary
-                }
-
                 NumberAnimation {
                     id: progressAnim
                     target: timeoutBar
