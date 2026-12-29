@@ -517,7 +517,12 @@ Rectangle {
     // Column and direction change together on a header click; one refresh covers both.
     readonly property string sortOrder: DgopService.currentSort + (DgopService.sortAscending ? "+" : "-")
 
-    onSortOrderChanged: Qt.callLater(refreshFilter)
+    onSortOrderChanged: sortRefresh.schedule()
+
+    DeferredAction {
+        id: sortRefresh
+        onTriggered: root.refreshFilter()
+    }
 
     property real menuClosedAt: 0
     readonly property bool contextMenuOpen: contextMenu?.visible ?? false
