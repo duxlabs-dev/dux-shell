@@ -5,6 +5,7 @@ import Quickshell
 import qs.Common
 import qs.Modals.Common
 import qs.Services
+import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
 import "../Common/Crashes.js" as Crashes
 import "../DCommon/Common/WheelInput.js" as WheelInput
@@ -14,15 +15,18 @@ DModal {
 
     readonly property int shortTraceFrames: 5
     readonly property int maxShownLength: 20000
+    readonly property int collapsedWidth: 640
+    readonly property int expandedWidth: 900
 
     readonly property string currentId: CrashService.current?.id ?? ""
 
-    // Kept while the dialog animates out, when the service has already moved on.
     property var crash: null
     property string report: ""
     property string issueUrl: ""
     property bool loading: false
     property bool expanded: false
+    property bool animateExpansion: false
+    property real expansion: expanded ? 1 : 0
     // "", "loading", "done" or "missing"
     property string symbols: ""
     readonly property string shortTrace: Crashes.shortTrace(report, shortTraceFrames)
@@ -30,7 +34,7 @@ DModal {
 
     visible: false
     layerNamespace: "dms:crash-report"
-    modalWidth: Math.min(expanded ? 900 : Theme.dialogMaxWidth, screenWidth - Theme.spacingXL * 2)
+    modalWidth: Math.min(collapsedWidth + (expandedWidth - collapsedWidth) * expansion, screenWidth - Theme.spacingXL * 2)
     modalHeight: Math.min(dialog.implicitHeight, screenHeight - Theme.spacingXL * 2)
     directContent: dialog
     useOverlayLayer: true
@@ -40,6 +44,15 @@ DModal {
     closeOnBackgroundClick: false
     onOpened: Qt.callLater(() => dialog.forceActiveFocus())
     onCurrentIdChanged: Qt.callLater(showCurrent)
+
+    Behavior on expansion {
+        enabled: root.animateExpansion && !Theme.reduceMotion
+        DCommon.DAnim {
+            duration: Theme.expressiveDurations.expressiveSlowEffects
+            easing.bezierCurve: Theme.expressiveCurves.expressiveSlowEffects
+        }
+    }
+
     onExpandedChanged: {
         traceView.stopMomentum();
         traceView.contentX = 0;
@@ -57,6 +70,7 @@ DModal {
         crash = CrashService.current;
         report = "";
         issueUrl = "";
+        animateExpansion = false;
         expanded = false;
         loading = true;
         const crashId = currentId;
@@ -77,7 +91,7 @@ DModal {
         open();
     }
 
-    function loadSymbols() {
+    function loadSymbols(notifyMissing = false) {
         if (!CrashService.debuginfodAvailable || report === "" || symbols !== "")
             return;
         symbols = "loading";
@@ -86,8 +100,12 @@ DModal {
             if (crashId !== currentId)
                 return;
             symbols = frames ? "done" : "missing";
-            if (frames)
+            if (frames) {
                 report = Crashes.addSymbols(report, frames);
+                return;
+            }
+            if (notifyMissing)
+                ToastService.showInfo(I18n.tr("No debug symbols found", "crash dialog, shown when the symbol server has nothing for the crashed app"));
         });
     }
 
@@ -112,14 +130,72 @@ DModal {
         supportingText: root.crash ? CrashService.summary(root.crash) : ""
         onRejected: root.dismiss()
 
-        actions: [
-            DButton {
-                text: I18n.tr("Copy")
-                variant: "text"
+        headerActions: [
+            DActionButton {
+                id: symbolsButton
+
+                readonly property bool idle: root.symbols === ""
+                readonly property string label: {
+                    switch (root.symbols) {
+                    case "loading":
+                        return I18n.tr("Downloading debug symbols...", "crash dialog, shown while debug symbols are downloaded");
+                    case "missing":
+                        return I18n.tr("No debug symbols found", "crash dialog, shown when the symbol server has nothing for the crashed app");
+                    default:
+                        return I18n.tr("Download debug symbols", "crash dialog button and settings toggle");
+                    }
+                }
+
+                iconName: root.symbols === "loading" ? "" : "download"
+                iconColor: idle ? Theme.surfaceVariantText : Theme.onSurface_38
+                pressFeedback: idle
+                cursorShape: idle ? Qt.PointingHandCursor : Qt.ArrowCursor
+                Accessible.name: label
+                onEntered: symbolsTooltip.schedule()
+                onExited: symbolsTooltip.dismiss()
+                onVisualFocusChanged: visualFocus ? symbolsTooltip.showNow() : symbolsTooltip.dismiss()
+                visible: CrashService.debuginfodAvailable && root.report !== "" && root.symbols !== "done"
+                onClicked: {
+                    if (!idle)
+                        return;
+                    SettingsData.set("crashDebuginfodEnabled", true);
+                    root.loadSymbols(true);
+                }
+
+                DLoadingIndicator {
+                    anchors.centerIn: parent
+                    size: Theme.iconSize
+                    visible: root.symbols === "loading"
+                }
+
+                DTooltipHost {
+                    id: symbolsTooltip
+
+                    multiline: true
+                    target: symbolsButton
+                    text: symbolsButton.idle ? symbolsButton.label + "\n" + I18n.tr("The symbol server sees which app crashed", "crash dialog, tooltip of the debug symbol download button") : symbolsButton.label
+                }
+            },
+            DActionButton {
+                iconName: "content_copy"
+                tooltipText: I18n.tr("Copy")
                 enabled: root.report !== ""
                 onClicked: {
                     Quickshell.clipboardText = root.report;
                     ToastService.showInfo(I18n.tr("Copied to clipboard"));
+                }
+            }
+        ]
+
+        actions: [
+            DButton {
+                text: root.expanded ? I18n.tr("Show less") : I18n.tr("Full trace", "crash dialog button, shows the whole stack trace")
+                variant: "text"
+                iconName: root.expanded ? "expand_less" : "expand_more"
+                visible: root.report !== ""
+                onClicked: {
+                    root.animateExpansion = true;
+                    root.expanded = !root.expanded;
                 }
             },
             DButton {
@@ -162,7 +238,7 @@ DModal {
                     focusReturnTarget: closeButton.trailingButton
                     alignPopupRight: !I18n.isRtl
                     popupWidth: Theme.fontSizeMedium * 14
-                    options: [I18n.tr("Close and mute", "crash dialog menu item, closes the dialog and stops showing crashes of this app")]
+                    options: [I18n.tr("Close and mute app", "crash dialog menu item, closes the dialog and stops showing crashes of this app")]
                     optionIcons: ["notifications_off"]
                     onValueChanged: {
                         CrashService.setMuted(Crashes.programName(root.crash), true);
@@ -175,31 +251,37 @@ DModal {
         DFlickable {
             id: traceView
 
+            readonly property real fullHeight: Math.min(fullText.height, root.screenHeight / 2)
+
             width: parent.width
-            height: Math.min(contentHeight, root.screenHeight / 2)
-            contentWidth: Math.max(width, trace.width)
-            contentHeight: trace.height
+            height: shortText.height + (fullHeight - shortText.height) * root.expansion
+            contentWidth: root.expanded ? Math.max(width, fullText.width) : width
+            contentHeight: root.expanded ? fullText.height : shortText.height
             flickableDirection: Flickable.HorizontalAndVerticalFlick
             horizontalScrollBar.allowed: true
             clip: true
 
-            StyledText {
-                id: trace
+            Item {
+                width: traceView.contentWidth
+                height: traceView.contentHeight
 
-                width: root.expanded ? undefined : traceView.width
-                bottomPadding: root.expanded ? Theme.spacingL : 0
-                text: {
-                    if (root.loading)
-                        return I18n.tr("Loading...");
-                    const shown = root.expanded ? root.cutReport() : root.shortTrace;
-                    return shown || I18n.tr("No information available");
+                TraceText {
+                    id: shortText
+
+                    width: traceView.width
+                    text: root.loading ? I18n.tr("Loading...") : root.shortTrace || I18n.tr("No information available")
+                    elide: Text.ElideRight
+                    opacity: Math.max(0, 1 - root.expansion * 2)
                 }
-                textFormat: Text.PlainText
-                font.family: Theme.monoFontFamily
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.surfaceVariantText
-                wrapMode: Text.NoWrap
-                elide: root.expanded ? Text.ElideNone : Text.ElideRight
+
+                TraceText {
+                    id: fullText
+
+                    bottomPadding: Theme.spacingL
+                    elide: Text.ElideNone
+                    text: root.expanded || root.expansion > 0 ? root.cutReport() : ""
+                    opacity: Math.max(0, root.expansion * 2 - 1)
+                }
 
                 // DFlickable only scrolls one axis with the wheel. A handler blocks the ones below it even for events it
                 // does not accept, so the rest is forwarded.
@@ -220,40 +302,13 @@ DModal {
                 }
             }
         }
+    }
 
-        Flow {
-            width: parent.width
-            spacing: Theme.spacingS
-
-            DButton {
-                text: root.expanded ? I18n.tr("Show less") : I18n.tr("Show full trace", "crash dialog button, shows the whole stack trace")
-                variant: "text"
-                iconName: root.expanded ? "expand_less" : "expand_more"
-                visible: root.report !== ""
-                onClicked: root.expanded = !root.expanded
-            }
-
-            DButton {
-                text: {
-                    switch (root.symbols) {
-                    case "loading":
-                        return I18n.tr("Downloading debug symbols...", "crash dialog, shown while debug symbols are downloaded");
-                    case "missing":
-                        return I18n.tr("No debug symbols found", "crash dialog, shown when the symbol server has nothing for the crashed app");
-                    default:
-                        return I18n.tr("Download debug symbols", "crash dialog button and settings toggle");
-                    }
-                }
-                variant: "text"
-                iconName: "download"
-                tooltipText: I18n.tr("The symbol server sees which app crashed", "crash dialog, tooltip of the debug symbol download button")
-                enabled: root.symbols === ""
-                visible: CrashService.debuginfodAvailable && root.report !== "" && root.symbols !== "done"
-                onClicked: {
-                    SettingsData.set("crashDebuginfodEnabled", true);
-                    root.loadSymbols();
-                }
-            }
-        }
+    component TraceText: StyledText {
+        textFormat: Text.PlainText
+        font.family: Theme.monoFontFamily
+        font.pixelSize: Theme.fontSizeSmall
+        color: Theme.surfaceVariantText
+        wrapMode: Text.NoWrap
     }
 }
