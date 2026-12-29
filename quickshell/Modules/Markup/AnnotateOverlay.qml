@@ -62,14 +62,17 @@ Scope {
         Shortcut {
             sequences: ["Escape"]
             enabled: !layer.editingText
+            autoRepeat: false
             onActivated: root.dismissed()
         }
         Shortcut {
             sequences: [StandardKey.Undo]
+            enabled: !layer.editingText
             onActivated: layer.undo()
         }
         Shortcut {
             sequences: [StandardKey.Redo, "Ctrl+Y"]
+            enabled: !layer.editingText
             onActivated: layer.redo()
         }
 

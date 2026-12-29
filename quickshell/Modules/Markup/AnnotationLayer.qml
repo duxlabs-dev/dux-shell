@@ -170,6 +170,7 @@ Item {
     }
 
     function redo() {
+        commitText();
         if (!canRedo)
             return;
         moving = null;
@@ -495,6 +496,7 @@ Item {
         id: textInput
 
         visible: root.editingText
+        enabled: root.editingText
         x: root.textAnchor?.x ?? 0
         y: root.textAnchor?.y ?? 0
         color: root.strokeColor
@@ -566,6 +568,7 @@ Item {
 
                     onPressed: mouse => {
                         mouse.accepted = true;
+                        root.forceActiveFocus(Qt.MouseFocusReason);
                         if (root.selectedIndex >= 0 && root.selectedIndex < root.shapes.length) {
                             startShape = root.shapes[root.selectedIndex];
                             startBox = root.shapeBounds(startShape);
@@ -662,11 +665,12 @@ Item {
                 return;
             }
             const p = Qt.point(mouse.x, mouse.y);
+            root.commitText();
+            root.forceActiveFocus(Qt.MouseFocusReason);
             if (!root.contains(root.drawArea, p)) {
                 mouse.accepted = false;
                 return;
             }
-            root.commitText();
             start = p;
             if (root.tool === "select") {
                 if (root.selectedIndex !== -1) {
