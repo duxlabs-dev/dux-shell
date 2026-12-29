@@ -19,6 +19,7 @@ Scope {
     readonly property string image: options?.image ?? ""
     readonly property bool imageScreenLost: image !== "" && !Quickshell.screens.some(s => s.name === imageScreen)
     property var owner: null
+    readonly property bool editingText: owner?.layer?.editingText ?? false
     property bool exporting: false
     // Only the grab itself crops the view, so the frozen frame stays whole while dms writes the result.
     property bool grabbing: false
@@ -179,18 +180,26 @@ Scope {
 
             Shortcut {
                 sequences: ["Return", "Enter"]
-                enabled: !layer.editingText
+                enabled: !root.editingText
+                autoRepeat: false
+                onActivated: root.finish("confirm")
+            }
+            Shortcut {
+                sequences: ["Space"]
+                enabled: !root.editingText && !(cropBox.Window.activeFocusItem?.visualFocus ?? false)
+                autoRepeat: false
                 onActivated: root.finish("confirm")
             }
             Shortcut {
                 sequences: ["Escape"]
                 // Live during export too: a dms that fails to start never reports back.
-                enabled: !layer.editingText
+                enabled: !root.editingText
+                autoRepeat: false
                 onActivated: root.dismiss()
             }
             Shortcut {
                 sequences: [StandardKey.Copy]
-                enabled: !layer.editingText
+                enabled: !root.editingText
                 onActivated: root.finish("copy")
             }
             Shortcut {
@@ -199,10 +208,12 @@ Scope {
             }
             Shortcut {
                 sequences: [StandardKey.Undo]
+                enabled: !root.editingText
                 onActivated: root.owner?.layer.undo()
             }
             Shortcut {
                 sequences: [StandardKey.Redo, "Ctrl+Y"]
+                enabled: !root.editingText
                 onActivated: root.owner?.layer.redo()
             }
 
@@ -377,6 +388,7 @@ Scope {
                         onPressed: mouse => {
                             mouse.accepted = true;
                             layer.commitText();
+                            layer.forceActiveFocus(Qt.MouseFocusReason);
                             startSelection = layer.crop;
                         }
 
@@ -470,6 +482,7 @@ Scope {
 
                     onPressed: mouse => {
                         layer.commitText();
+                        layer.forceActiveFocus(Qt.MouseFocusReason);
                         start = mapToItem(content, mouse.x, mouse.y);
                         startSelection = layer.crop;
                     }
