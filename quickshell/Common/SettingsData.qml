@@ -26,7 +26,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 54
+    readonly property int settingsConfigVersion: 55
     property var _pendingRefreshModesMigration: null
 
     enum Position {
@@ -3049,6 +3049,10 @@ Singleton {
 
     function widgetOption(widgetType, data, key) {
         return WidgetDefaults.option(widgetType, data, key);
+    }
+
+    function defaultBatteryDirection(style, verticalHost) {
+        return WidgetDefaults.batteryDirection(style, verticalHost);
     }
 
     function widgetDefaults(widgetType) {
