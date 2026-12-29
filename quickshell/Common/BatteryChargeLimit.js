@@ -1,0 +1,82 @@
+.pragma library
+
+const rulePath = "/etc/udev/rules.d/99-dms-charge-limit.rules";
+const marker = "# DMS charge limit ";
+const batteries = `
+for bat in /sys/class/power_supply/*; do
+    [ "$(cat "$bat/type" 2>/dev/null)" = Battery ] || continue
+    [ "$(cat "$bat/scope" 2>/dev/null)" = Device ] && continue
+    for file in charge_control_end_threshold charge_stop_threshold charge_control_limit_max; do
+        [ -f "$bat/$file" ] || continue
+`;
+
+function probeCommand() {
+    return ["sh", "-c", `
+saved=$(sed -n '1s/^${marker}//p' "$1" 2>/dev/null)
+echo "\${saved:-0}"
+${batteries}
+        if [ "$file" != charge_control_end_threshold ] || ! command -v udevadm >/dev/null; then
+            printf 'legacy:'
+        fi
+        cat "$bat/$file" || echo unknown
+        break
+    done
+done`, "dms", rulePath];
+}
+
+function parseProbe(output) {
+    const rows = output.trim().split("\n");
+    const saved = Number(rows.shift());
+    const values = rows.map(row => Number(row.replace(/^legacy:/, ""))).filter(Number.isFinite);
+    return {
+        saved,
+        supported: rows.length > 0,
+        canPersist: rows.length > 0 && rows.every(row => !row.startsWith("legacy:")),
+        active: [...new Set(values)].map(value => value + "%").join(", ")
+    };
+}
+
+function bootRule(limit) {
+    if (!Number.isInteger(limit) || limit < 50 || limit > 100)
+        throw new RangeError("Invalid battery charge limit");
+    // Keep UPower's boot target in sync without changing the start threshold.
+    return `${marker}${limit}
+SUBSYSTEM!="power_supply", GOTO="dms_charge_end"
+ATTR{scope}=="Device", GOTO="dms_charge_end"
+ATTR{type}=="Battery", TEST=="charge_control_end_threshold", ENV{CHARGE_LIMIT}="_,${limit}"
+ACTION=="add", ATTR{type}=="Battery", TEST=="charge_control_end_threshold", ATTR{charge_control_end_threshold}="${limit}"
+LABEL="dms_charge_end"`;
+}
+
+function applyCommand(limit, persist) {
+    const rule = bootRule(limit);
+    return ["pkexec", "sh", "-c", `
+set -e
+if [ -e "$2" ]; then
+    grep -q '^${marker}[0-9][0-9]*$' "$2" || exit 1
+fi
+found=0
+${batteries}
+        [ -z "$3" ] || [ "$file" = charge_control_end_threshold ] || exit 1
+        echo "$1" > "$bat/$file"
+        [ "$(cat "$bat/$file")" = "$1" ] || exit 1
+        found=1
+        break
+    done
+done
+[ "$found" = 1 ] || exit 2
+
+if [ -n "$3" ]; then
+    tmp=$(mktemp "$2.XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    echo "$3" > "$tmp"
+    chmod 644 "$tmp"
+    mv -f "$tmp" "$2"
+elif [ -e "$2" ]; then
+    rm "$2"
+else
+    exit 0
+fi
+udevadm control --reload
+udevadm trigger --action=change --subsystem-match=power_supply --attr-match=type=Battery --attr-nomatch=scope=Device --settle`, "dms", String(limit), rulePath, persist ? rule : ""];
+}

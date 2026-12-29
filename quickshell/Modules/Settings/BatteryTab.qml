@@ -1,4 +1,5 @@
 import QtQuick
+import "../../Common/BatteryChargeLimit.js" as ChargeLimit
 import Quickshell.Io
 import qs.Common
 import qs.Services
@@ -17,16 +18,9 @@ Item {
         return Theme.surfaceText;
     }
 
-    // The sysfs names DMS can write, in the order they are tried. Hardware that
-    // exposes none of them, a Lenovo IdeaPad on ideapad_laptop for instance,
-    // used to run the apply script to completion without writing anything, and
-    // sh exiting 0 was indistinguishable from a successful write.
-    readonly property string thresholdFileList: "charge_control_limit_max charge_stop_threshold charge_control_end_threshold"
-    readonly property int noThresholdExitCode: 2
-    // Match by type: macsmc-battery isn't named BAT*, and scope=Device skips peripherals.
-    readonly property string systemBatteries: "for bat in /sys/class/power_supply/*; do [ \"$(cat \"$bat/type\" 2>/dev/null)\" = Battery ] || continue; [ \"$(cat \"$bat/scope\" 2>/dev/null)\" = Device ] && continue; "
-
-    property bool chargeLimitSupported: Qt.platform.os === "linux"
+    property var thresholds: ChargeLimit.parseProbe("")
+    property bool persistLimit: false
+    readonly property bool chargeLimitSupported: thresholds.supported
 
     readonly property string powerProfileReason: PowerProfileWatcher.available ? "" : SettingsReason.requires("power-profiles-daemon")
     readonly property bool refreshRateSupported: CompositorService.isNiri || WlrOutputService.wlrOutputAvailable
@@ -55,33 +49,32 @@ Item {
 
     Process {
         id: thresholdProbe
-        running: Qt.platform.os === "linux"
-        command: ["sh", "-c", root.systemBatteries + "for file in " + root.thresholdFileList + "; do [ -f \"$bat/$file\" ] && exit 0; done; done; exit 1"]
-        onExited: exitCode => root.chargeLimitSupported = exitCode === 0
+        command: ChargeLimit.probeCommand()
+        Component.onCompleted: running = Qt.platform.os === "linux"
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.thresholds = ChargeLimit.parseProbe(text);
+                root.persistLimit = root.thresholds.saved > 0;
+            }
+        }
     }
 
     Process {
         id: applyLimitProcess
-        command: ["pkexec", "sh", "-c", "found=0\n" + root.systemBatteries + "
-  for file in " + root.thresholdFileList + "; do
-    if [ -f \"$bat/$file\" ]; then
-      found=1
-      echo " + SettingsData.batteryChargeLimit + " > \"$bat/$file\" || exit 1
-      break
-    fi
-  done
-done
-[ \"$found\" = 1 ] || exit " + root.noThresholdExitCode + "
-"]
-        running: false
+        property int requestedLimit
+        function apply() {
+            requestedLimit = SettingsData.batteryChargeLimit;
+            command = ChargeLimit.applyCommand(requestedLimit, root.persistLimit);
+            running = true;
+        }
         onExited: exitCode => {
-            if (exitCode === root.noThresholdExitCode) {
-                root.chargeLimitSupported = false;
+            thresholdProbe.running = true;
+            if (exitCode === 2) {
                 ToastService.showError(I18n.tr("Charge limit not supported on this hardware", "battery settings: toast title when sysfs has no charge threshold"), I18n.tr("No writable charge threshold file was found under /sys/class/power_supply.", "battery settings: why the charge limit could not be applied"));
             } else if (exitCode !== 0) {
                 ToastService.showError(I18n.tr("Failed to apply charge limit to system"), I18n.tr("Process exited with code %1", "charge limit error toast detail, %1 is the exit code").arg(exitCode));
             } else {
-                ToastService.showInfo(I18n.tr("Charge limit applied successfully"), I18n.tr("Limit set to %1%", "charge limit toast detail, %1 is a percentage number").arg(SettingsData.batteryChargeLimit));
+                ToastService.showInfo(I18n.tr("Charge limit applied successfully"), I18n.tr("Limit set to %1%", "charge limit toast detail, %1 is a percentage number").arg(applyLimitProcess.requestedLimit));
             }
         }
     }
@@ -273,6 +266,20 @@ done
                     onSliderValueChanged: newValue => SettingsData.set("batteryChargeLimit", newValue)
                 }
 
+                SettingsRow {
+                    visible: root.thresholds.active !== ""
+                    title: I18n.tr("Hardware charge limit")
+                    subtitle: root.thresholds.saved > 0 ? I18n.tr("Current %1 · At startup %2%").arg(root.thresholds.active).arg(root.thresholds.saved) : root.thresholds.active
+                }
+
+                SettingsToggleRow {
+                    visible: root.thresholds.canPersist || root.thresholds.saved > 0
+                    text: I18n.tr("Restore charge limit at startup")
+                    description: I18n.tr("Apply to hardware saves or removes a system-wide udev rule for all laptop batteries. UPower reads the new target at startup.")
+                    checked: root.persistLimit
+                    onToggled: checked => root.persistLimit = checked
+                }
+
                 SettingsToggleRow {
                     settingKey: "batteryScaleToChargeLimit"
                     text: I18n.tr("Scale battery level to charge limit", "battery settings: toggle to scale the displayed percentage so the charge limit represents 100%")
@@ -303,7 +310,8 @@ done
                     DButton {
                         text: I18n.tr("Apply to hardware")
                         iconName: "lock"
-                        onClicked: applyLimitProcess.running = true
+                        enabled: !applyLimitProcess.running && !thresholdProbe.running
+                        onClicked: applyLimitProcess.apply()
                     }
                 }
 
