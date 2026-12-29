@@ -15,6 +15,7 @@ function shell(barConfigs, toggleResults = [], barItems = {}) {
         barConfigs,
         Position: { Top: 0, Bottom: 1, Left: 2, Right: 3 },
         isIslandBarConfig: bar => bar.island === true,
+        isIslandOverlayBarConfig: bar => bar.island === true && bar.islandFloating === true,
         updateBarConfig: (id, patch) => updates.push([id, patch]),
         setBarIpcReveal: (id, on) => reveals.push(["set", id, on]),
         toggleBarIpcReveal: id => {
@@ -47,6 +48,20 @@ test("island bars refuse mutations but answer queries", () => {
     assert.equal(context.getPosition("id", "isle"), "bottom");
     assert.equal(context.setPosition("id", "isle", "left"), "BAR_POSITION_SET_SUCCESS");
     assert.deepEqual(JSON.parse(JSON.stringify(updates)), [["isle", { position: 2 }]]);
+});
+
+test("overlay islands accept auto hide commands only", () => {
+    const overlay = [{ id: "float", island: true, islandFloating: true, visible: true, autoHide: false }];
+    const { context, updates, reveals } = shell(overlay, [true]);
+    for (const fn of ["reveal", "hide", "toggle"])
+        assert.equal(context[fn]("id", "float"), "BAR_IS_ISLAND", fn);
+    assert.equal(context.toggleReveal("id", "float"), "BAR_AUTO_HIDE_DISABLED");
+    assert.equal(context.toggleAutoHide("id", "float"), "BAR_AUTO_HIDE_SUCCESS");
+    assert.equal(context.manualHide("id", "float"), "BAR_MANUAL_HIDE_SUCCESS");
+    overlay[0].autoHide = true;
+    assert.equal(context.toggleReveal("id", "float"), "BAR_REVEAL_SUCCESS");
+    assert.deepEqual(JSON.parse(JSON.stringify(updates)), [["float", { autoHide: true }], ["float", { autoHide: false }]]);
+    assert.deepEqual(reveals, [["toggle", "float"]]);
 });
 
 test("visibility and auto hide handlers write the expected patches", () => {

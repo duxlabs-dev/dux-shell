@@ -3415,6 +3415,10 @@ Singleton {
         return !!bc && (bc.island === true || bc.dot === true);
     }
 
+    function isIslandOverlayBarConfig(bc) {
+        return isIslandBarConfig(bc) && !!islandSetting(bc, "islandFloating") && !islandFreePlacement(bc);
+    }
+
     function islandWidgetEntry(bc) {
         const location = isIslandBarConfig(bc) ? null : _islandWidgetLocation(bc);
         if (!location)
