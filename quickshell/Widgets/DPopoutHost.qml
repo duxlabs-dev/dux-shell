@@ -246,28 +246,47 @@ Item {
     function _captureChromeAnimTravel() {
         _chromeAnimTravelX = Math.max(1, Math.abs(contentContainer.offsetX));
         _chromeAnimTravelY = Math.max(1, Math.abs(contentContainer.offsetY));
+        if (morph.running)
+            _syncPopoutAnim(contentContainer.barLeft || contentContainer.barRight ? "x" : "y");
+    }
+
+    function _connectedChromeExtent(barSide) {
+        if (root.pubBodyW <= 0 || root.pubBodyH <= 0)
+            return 0;
+        if (!root.frameOwnsConnectedChrome || root.joinsBar)
+            return barSide === "left" || barSide === "right" ? root.pubBodyW : root.pubBodyH + root.topOverflow + root.bottomOverflow;
+        switch (barSide) {
+        case "top":
+            return Math.max(0, root.pubBodyY + root.pubBodyH + root.bottomOverflow - _frameEdgeInset("top"));
+        case "bottom":
+            return Math.max(0, root.screenHeight - _frameEdgeInset("bottom") - (root.pubBodyY - root.topOverflow));
+        case "left":
+            return Math.max(0, root.pubBodyX + root.pubBodyW - _frameEdgeInset("left"));
+        case "right":
+            return Math.max(0, root.screenWidth - _frameEdgeInset("right") - root.pubBodyX);
+        default:
+            return 0;
+        }
+    }
+
+    function _connectedChromeAnim(value, travel, extent) {
+        const progress = Math.min(1, Math.abs(value) / Math.max(1, travel));
+        const offset = Theme.snap(extent * progress, root.dpr);
+        return value < 0 ? -offset : offset;
     }
 
     function _connectedChromeAnimX() {
         const barSide = contentContainer.connectedBarSide;
         if (barSide !== "left" && barSide !== "right")
             return contentContainer.animX;
-
-        const extent = Math.max(0, root.pubBodyW);
-        const progress = Math.min(1, Math.abs(contentContainer.animX) / Math.max(1, _chromeAnimTravelX));
-        const offset = Theme.snap(extent * progress, root.dpr);
-        return contentContainer.animX < 0 ? -offset : offset;
+        return _connectedChromeAnim(contentContainer.animX, _chromeAnimTravelX, _connectedChromeExtent(barSide));
     }
 
     function _connectedChromeAnimY() {
         const barSide = contentContainer.connectedBarSide;
         if (barSide !== "top" && barSide !== "bottom")
             return contentContainer.animY;
-
-        const extent = Math.max(0, root.pubBodyH + root.topOverflow + root.bottomOverflow);
-        const progress = Math.min(1, Math.abs(contentContainer.animY) / Math.max(1, _chromeAnimTravelY));
-        const offset = Theme.snap(extent * progress, root.dpr);
-        return contentContainer.animY < 0 ? -offset : offset;
+        return _connectedChromeAnim(contentContainer.animY, _chromeAnimTravelY, _connectedChromeExtent(barSide));
     }
 
     function _connectedChromeState(visibleOverride) {
@@ -1495,8 +1514,10 @@ Item {
             readonly property string connectedBarSide: barTop ? "top" : (barBottom ? "bottom" : (barLeft ? "left" : "right"))
             readonly property bool directionalEffect: root.directionalRevealActive
             readonly property bool depthEffect: Theme.isDepthEffect
-            readonly property real directionalTravelX: Math.max(root.animationOffset, root.renderedAlignedWidth + Theme.spacingL)
-            readonly property real directionalTravelY: Math.max(root.animationOffset, root.renderedAlignedHeight + root.topOverflow + root.bottomOverflow + Theme.spacingL)
+            readonly property real _fullBodyHeight: root.renderedAlignedHeight + root.topOverflow + root.bottomOverflow
+            readonly property bool _usesFrameChromeExtent: root.frameOwnsConnectedChrome && !root.joinsBar
+            readonly property real directionalTravelX: Math.max(root.animationOffset, (_usesFrameChromeExtent && (barLeft || barRight) ? Math.max(root.renderedAlignedWidth, root._connectedChromeExtent(connectedBarSide)) : root.renderedAlignedWidth) + Theme.spacingL)
+            readonly property real directionalTravelY: Math.max(root.animationOffset, (_usesFrameChromeExtent && (barTop || barBottom) ? Math.max(_fullBodyHeight, root._connectedChromeExtent(connectedBarSide)) : _fullBodyHeight) + Theme.spacingL)
             readonly property real depthTravel: Math.max(root.animationOffset * 0.7, 28)
             readonly property real sectionTilt: (triggerSection === "left" ? -1 : (triggerSection === "right" ? 1 : 0))
             readonly property real horizontalConnectorExtent: root.usesConnectedSurfaceChrome && (barTop || barBottom) ? Theme.connectedCornerRadius : 0
