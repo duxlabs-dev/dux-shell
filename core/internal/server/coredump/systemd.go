@@ -43,13 +43,18 @@ func CheckAvailable() error {
 	if err != nil {
 		return err
 	}
-	if !strings.Contains(string(pattern), "systemd-coredump") {
+	if !handledBySystemd(string(pattern)) {
 		return errors.New("systemd-coredump does not handle core dumps")
 	}
 	if storage := configuredStorage(configDirs); storage != "external" {
 		return fmt.Errorf("core dumps are not stored as files (Storage=%s)", storage)
 	}
 	return nil
+}
+
+// handledBySystemd also accepts the socket of systemd-coredumpd.service, which replaces the pipe since systemd 262.
+func handledBySystemd(pattern string) bool {
+	return strings.Contains(pattern, "systemd-coredump") || strings.Contains(pattern, "/systemd/coredumpd/")
 }
 
 func configuredStorage(dirs []string) string {
