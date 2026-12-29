@@ -23,11 +23,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798416727,
-        "narHash": "sha256-9XK2fLMhEbb33PVfpTSt091GM/4zeD/aXrASINo+yU4=",
+        "lastModified": 1798519132,
+        "narHash": "sha256-nlmcQtj/jDwc5vd8WM9OMqBbAJnshc7/8r0FHZV/JhY=",
         "owner": "duxlabs-dev",
         "repo": "dux-qt-runtime",
-        "rev": "51a3ab84cba01acddb65b238c724315e63912f61",
+        "rev": "902c5f98b2a12e8a1091d4d4fda958df513d7bbb",
         "type": "github"
       },
       "original": {
