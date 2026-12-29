@@ -58,7 +58,7 @@ func (m *Manager) Symbols(ctx context.Context, id string) (Symbols, error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, symbolsTimeout)
 	defer cancel()
-	m.replaceSymbolsCancel(cancel)
+	m.replaceCancel(&m.symbolsCancel, cancel)
 
 	core, err := unpackCore(ctx, filepath.Join(m.dir, id))
 	if err != nil {
@@ -81,16 +81,7 @@ func (m *Manager) Symbols(ctx context.Context, id string) (Symbols, error) {
 }
 
 func (m *Manager) CancelSymbols() {
-	m.replaceSymbolsCancel(nil)
-}
-
-func (m *Manager) replaceSymbolsCancel(cancel context.CancelFunc) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if m.symbolsCancel != nil {
-		m.symbolsCancel()
-	}
-	m.symbolsCancel = cancel
+	m.replaceCancel(&m.symbolsCancel, nil)
 }
 
 // unpackCore returns an already unlinked file, so a dump of gigabytes cannot be left behind.

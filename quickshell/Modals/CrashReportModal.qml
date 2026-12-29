@@ -15,8 +15,6 @@ DModal {
 
     readonly property int shortTraceFrames: 5
     readonly property int maxShownLength: 20000
-    readonly property int collapsedWidth: 640
-    readonly property int expandedWidth: 900
 
     readonly property string currentId: CrashService.current?.id ?? ""
 
@@ -29,12 +27,14 @@ DModal {
     property real expansion: expanded ? 1 : 0
     // "", "loading", "done" or "missing"
     property string symbols: ""
+    property var reportRequest: null
+    property var symbolsRequest: null
     readonly property string shortTrace: Crashes.shortTrace(report, shortTraceFrames)
     readonly property var entry: crash ? CrashService.desktopEntry(crash) : null
 
     visible: false
     layerNamespace: "dms:crash-report"
-    modalWidth: Math.min(collapsedWidth + (expandedWidth - collapsedWidth) * expansion, screenWidth - Theme.spacingXL * 2)
+    modalWidth: Math.min(Theme.crashDialogWidth + (Theme.crashDialogExpandedWidth - Theme.crashDialogWidth) * expansion, screenWidth - Theme.spacingXL * 2)
     modalHeight: Math.min(dialog.implicitHeight, screenHeight - Theme.spacingXL * 2)
     directContent: dialog
     useOverlayLayer: true
@@ -60,6 +60,9 @@ DModal {
     }
 
     function showCurrent() {
+        // A replaced request fails, which must not reach the same crash when it is opened again.
+        DMSService.cancelRequest(reportRequest);
+        DMSService.cancelRequest(symbolsRequest);
         if (symbols === "loading")
             CrashService.cancelSymbols();
         symbols = "";
@@ -74,7 +77,7 @@ DModal {
         expanded = false;
         loading = true;
         const crashId = currentId;
-        DMSService.sendRequest("coredump.getReport", {
+        reportRequest = DMSService.sendRequest("coredump.getReport", {
             "id": crashId
         }, response => {
             if (crashId !== currentId)
@@ -91,20 +94,26 @@ DModal {
         open();
     }
 
-    function loadSymbols(notifyMissing = false) {
+    function loadSymbols(notify = false) {
         if (!CrashService.debuginfodAvailable || report === "" || symbols !== "")
             return;
         symbols = "loading";
         const crashId = currentId;
-        CrashService.fetchSymbols(crash, frames => {
+        symbolsRequest = CrashService.fetchSymbols(crash, (frames, error) => {
             if (crashId !== currentId)
                 return;
+            if (error) {
+                symbols = "";
+                if (notify)
+                    ToastService.showError(I18n.tr("Failed to download debug symbols", "crash dialog, shown when the symbol lookup failed"), error);
+                return;
+            }
             symbols = frames ? "done" : "missing";
             if (frames) {
                 report = Crashes.addSymbols(report, frames);
                 return;
             }
-            if (notifyMissing)
+            if (notify)
                 ToastService.showInfo(I18n.tr("No debug symbols found", "crash dialog, shown when the symbol server has nothing for the crashed app"));
         });
     }
@@ -158,7 +167,6 @@ DModal {
                 onClicked: {
                     if (!idle)
                         return;
-                    SettingsData.set("crashDebuginfodEnabled", true);
                     root.loadSymbols(true);
                 }
 

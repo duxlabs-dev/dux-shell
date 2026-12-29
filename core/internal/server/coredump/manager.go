@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
@@ -23,7 +24,7 @@ const (
 	maxGroups  = 32
 	maxHistory = 30
 	// Multi-process apps dump several cores at once
-	groupWindow = 15 * time.Second
+	groupWindow = 7500 * time.Millisecond
 	maxAge      = 24 * time.Hour
 )
 
@@ -41,8 +42,10 @@ type options struct {
 	uid       int
 	now       func() time.Time
 	xattr     func(path, name string) string
-	// Blocks until the crash is in the journal, empty when it never shows up
-	cmdline func(ctx context.Context, path string) string
+	// Blocks until the crash is in the journal, and fails with DeadlineExceeded when that takes too long
+	cmdline func(ctx context.Context, path string) (string, error)
+	// Command lines by path, for the dumps the journal already knows
+	cmdlines func(ctx context.Context, paths []string) map[string]string
 	// Server URLs, empty when symbols cannot be looked up
 	debuginfod string
 }
@@ -67,12 +70,12 @@ type Manager struct {
 	seen   int64
 
 	symbolsCancel context.CancelFunc
+	reportCancel  context.CancelFunc
 
 	// Crashes waiting for their command line
 	unchecked chan Crash
 	stop      context.CancelFunc
 
-	reportMu    sync.Mutex
 	watcher     *fsnotify.Watcher
 	subscribers pubsub.Broker[State]
 	wg          sync.WaitGroup
@@ -89,6 +92,7 @@ func NewManager() (*Manager, error) {
 		now:        time.Now,
 		xattr:      readXattr,
 		cmdline:    waitForCmdline,
+		cmdlines:   readCmdlines,
 		debuginfod: availableDebuginfod(),
 	})
 }
@@ -117,6 +121,7 @@ func newManager(opts options) (*Manager, error) {
 
 func (m *Manager) Close() {
 	m.CancelSymbols()
+	m.replaceCancel(&m.reportCancel, nil)
 	m.stop()
 	_ = m.watcher.Close()
 	m.wg.Wait()
@@ -175,11 +180,24 @@ func (m *Manager) Report(ctx context.Context, id string) (Report, error) {
 		return Report{}, errUnknownCrash
 	}
 	crash, _, _ := parseName(id)
-	wait := m.now().Sub(time.UnixMilli(crash.Timestamp)) < reportDelay
-	m.reportMu.Lock()
-	defer m.reportMu.Unlock()
-	text, err := waitForReport(ctx, filepath.Join(m.dir, id), wait)
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	m.replaceCancel(&m.reportCancel, cancel)
+	text, err := waitForReport(ctx, filepath.Join(m.dir, id), reportDelay-m.age(crash))
 	return Report{Report: text}, err
+}
+
+func (m *Manager) age(crash Crash) time.Duration {
+	return m.now().Sub(time.UnixMilli(crash.Timestamp))
+}
+
+func (m *Manager) replaceCancel(current *context.CancelFunc, next context.CancelFunc) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if *current != nil {
+		(*current)()
+	}
+	*current = next
 }
 
 // isStored reports whether id names one of the user's dumps, which the history lists without tracking.
@@ -193,7 +211,7 @@ func (m *Manager) isStored(id string) bool {
 }
 
 // History lists the stored dumps, newest first.
-func (m *Manager) History() (History, error) {
+func (m *Manager) History(ctx context.Context) (History, error) {
 	entries, err := os.ReadDir(m.dir)
 	if err != nil {
 		return History{}, err
@@ -206,18 +224,44 @@ func (m *Manager) History() (History, error) {
 	}
 	slices.SortFunc(stored, byTime)
 
-	crashes := []Crash{}
+	var bursts [][]Crash
 	for _, crash := range stored {
-		i := slices.IndexFunc(crashes, func(c Crash) bool { return sameBurst(c, crash) })
+		i := slices.IndexFunc(bursts, func(burst []Crash) bool { return sameBurst(burst[len(burst)-1], crash) })
 		if i < 0 {
-			crashes = append(crashes, crash)
+			bursts = append(bursts, []Crash{crash})
 			continue
 		}
-		crashes[i].Count++
-		crashes[i].Timestamp = crash.Timestamp
+		bursts[i] = append(bursts[i], crash)
 	}
-	slices.SortFunc(crashes, func(a, b Crash) int { return byTime(b, a) })
-	return History{Crashes: crashes[:min(len(crashes), maxHistory)]}, nil
+	slices.SortFunc(bursts, func(a, b []Crash) int { return byTime(b[len(b)-1], a[len(a)-1]) })
+	bursts = bursts[:min(len(bursts), maxHistory)]
+	return History{Crashes: m.mergeBursts(ctx, bursts)}, nil
+}
+
+func (m *Manager) mergeBursts(ctx context.Context, bursts [][]Crash) []Crash {
+	var paths []string
+	for _, burst := range bursts {
+		if len(burst) == 1 {
+			continue
+		}
+		for _, crash := range burst {
+			paths = append(paths, filepath.Join(m.dir, crash.ID))
+		}
+	}
+	var cmdlines map[string]string
+	if len(paths) > 0 {
+		cmdlines = m.cmdlines(ctx, paths)
+	}
+
+	crashes := make([]Crash, 0, len(bursts))
+	for _, burst := range bursts {
+		main := slices.IndexFunc(burst, func(c Crash) bool { return !isHelper(cmdlines[filepath.Join(m.dir, c.ID)]) })
+		crash := burst[max(main, 0)]
+		crash.Count = len(burst)
+		crash.Timestamp = burst[len(burst)-1].Timestamp
+		crashes = append(crashes, crash)
+	}
+	return crashes
 }
 
 func byTime(a, b Crash) int {
@@ -256,6 +300,10 @@ func (m *Manager) handleCreated(ctx context.Context, name string) {
 	if !ok {
 		return
 	}
+	if isQuit(crash) {
+		m.publish()
+		return
+	}
 	if isSessionProgram(crash) {
 		m.add(crash)
 		return
@@ -280,11 +328,35 @@ func (m *Manager) checkCrashes(ctx context.Context) {
 
 // check leaves helper processes to the history: the app survives them, or its main process dumps too.
 func (m *Manager) check(ctx context.Context, crash Crash) {
-	if !m.isGrouped(crash) && isHelper(m.cmdline(ctx, filepath.Join(m.dir, crash.ID))) {
+	if m.isGrouped(crash) {
+		m.add(crash)
 		return
 	}
-	if ctx.Err() == nil {
-		m.add(crash)
+	cmdline, err := m.cmdline(ctx, filepath.Join(m.dir, crash.ID))
+	if ctx.Err() != nil {
+		return
+	}
+	if errors.Is(err, context.DeadlineExceeded) {
+		m.checkLater(crash)
+		return
+	}
+	if isHelper(cmdline) {
+		m.publish()
+		return
+	}
+	m.add(crash)
+}
+
+// checkLater lets other crashes go first, and leaves one that never reaches the journal to the history.
+func (m *Manager) checkLater(crash Crash) {
+	if m.age(crash) >= reportDelay {
+		m.publish()
+		return
+	}
+	select {
+	case m.unchecked <- crash:
+	default:
+		m.publish()
 	}
 }
 
@@ -297,9 +369,15 @@ func (m *Manager) isGrouped(crash Crash) bool {
 func (m *Manager) add(crash Crash) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if m.addLocked(crash) {
-		m.subscribers.PublishLatest(m.stateLocked())
-	}
+	m.addLocked(crash)
+	m.subscribers.PublishLatest(m.stateLocked())
+}
+
+// publish also tells clients to refresh the history, so it is needed for crashes that are not reported.
+func (m *Manager) publish() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.subscribers.PublishLatest(m.stateLocked())
 }
 
 func (m *Manager) parse(name string) (Crash, bool) {
@@ -330,7 +408,7 @@ func (m *Manager) scan() error {
 	var crashes []Crash
 	for _, entry := range entries {
 		crash, ok := m.parse(entry.Name())
-		if !ok || crash.Timestamp < oldest || !isSessionProgram(crash) {
+		if !ok || crash.Timestamp < oldest || isQuit(crash) || !isSessionProgram(crash) {
 			continue
 		}
 		if crash.Timestamp > saved.Seen || slices.Contains(saved.Pending, crash.ID) {
@@ -344,6 +422,11 @@ func (m *Manager) scan() error {
 	return nil
 }
 
+// isQuit is true for programs the user quit with Ctrl+\, which dumps core too.
+func isQuit(crash Crash) bool {
+	return crash.Signal == int(syscall.SIGQUIT)
+}
+
 // isSessionProgram sees through Nix's .<name>-wrapped binaries and the suffix /proc adds once an update replaced the file.
 func isSessionProgram(crash Crash) bool {
 	name := crash.Comm
@@ -354,10 +437,9 @@ func isSessionProgram(crash Crash) bool {
 	return slices.Contains(sessionPrograms, name)
 }
 
-// addLocked reports whether the visible state changed.
-func (m *Manager) addLocked(crash Crash) bool {
+func (m *Manager) addLocked(crash Crash) {
 	if slices.ContainsFunc(m.groups, func(g group) bool { return g.ID == crash.ID }) {
-		return false
+		return
 	}
 	m.seen = max(m.seen, crash.Timestamp)
 
@@ -371,14 +453,13 @@ func (m *Manager) addLocked(crash Crash) bool {
 		if g.dismissed {
 			m.saveLocked()
 		}
-		return !g.dismissed
+		return
 	}
 
 	m.groups = append(m.groups, group{Crash: crash})
 	if len(m.groups) > maxGroups {
 		m.groups = slices.Delete(m.groups, 0, 1)
 	}
-	return true
 }
 
 func (m *Manager) load() (savedState, bool) {

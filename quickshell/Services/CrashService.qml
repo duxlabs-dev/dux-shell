@@ -32,6 +32,18 @@ Singleton {
         }
     }
 
+    Connections {
+        target: SettingsData
+
+        function onCrashDialogEnabledChanged() {
+            root.dismissUnwanted();
+        }
+
+        function onCrashMutedProgramsChanged() {
+            root.dismissUnwanted();
+        }
+    }
+
     // A state sent before the server handled a dismissal still lists that crash.
     function handleState(crashes) {
         const dismissed = {};
@@ -47,6 +59,10 @@ Singleton {
 
     function isWanted(crash) {
         return SettingsData.crashDialogEnabled && !(SettingsData.crashMutedPrograms ?? []).includes(Crashes.programName(crash));
+    }
+
+    function dismissUnwanted() {
+        pending.filter(crash => !isWanted(crash)).forEach(crash => dismiss(crash.id));
     }
 
     function dismiss(crashId) {
@@ -78,13 +94,13 @@ Singleton {
         }, response => callback(response.result?.url ?? ""));
     }
 
-    // Calls back with null when nothing was found.
+    // Calls back with null when nothing was found, and with an error when the lookup failed.
     function fetchSymbols(crash, callback) {
-        DMSService.sendRequest("coredump.getSymbols", {
+        return DMSService.sendRequest("coredump.getSymbols", {
             "id": crash.id
         }, response => {
             const frames = response.result?.frames ?? {};
-            callback(Object.keys(frames).length > 0 ? frames : null);
+            callback(Object.keys(frames).length > 0 ? frames : null, response.error ?? "");
         });
     }
 
@@ -117,6 +133,5 @@ Singleton {
     function setMuted(program, muted) {
         const others = (SettingsData.crashMutedPrograms ?? []).filter(name => name !== program);
         SettingsData.set("crashMutedPrograms", muted ? [...others, program] : others);
-        pending.filter(crash => !isWanted(crash)).forEach(crash => dismiss(crash.id));
     }
 }

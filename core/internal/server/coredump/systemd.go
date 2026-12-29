@@ -2,7 +2,9 @@ package coredump
 
 import (
 	"bufio"
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -16,14 +18,14 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"golang.org/x/sys/unix"
 )
 
 const (
 	dumpDir         = "/var/lib/systemd/coredump"
 	corePatternPath = "/proc/sys/kernel/core_pattern"
-	reportTimeout   = 30 * time.Second
-	reportRetry     = time.Second
+	journalTimeout  = 30 * time.Second
 	// How long after a crash its journal entry may still be missing
 	reportDelay    = 5 * time.Minute
 	reportMaxBytes = 1 << 20
@@ -147,42 +149,80 @@ func addMetadata(crash *Crash, path string, xattr func(path, name string) string
 	crash.SignalName = unix.SignalName(syscall.Signal(signal))
 }
 
-// waitForReport retries because systemd-coredump stores the dump first and logs it only once it has the stack trace,
-// which takes a while for a large one. An old crash without an entry never gets one, so wait is false for it.
-func waitForReport(ctx context.Context, path string, wait bool) (string, error) {
-	ctx, cancel := context.WithTimeout(ctx, reportTimeout)
-	defer cancel()
-	for {
-		report, err := readReport(ctx, path)
-		var exitErr *exec.ExitError
-		if !wait || !errors.As(err, &exitErr) {
-			return report, err
-		}
-		select {
-		case <-time.After(reportRetry):
-		case <-ctx.Done():
-			return "", err
-		}
+// waitForReport waits because systemd-coredump stores the dump first and logs it only once it has the stack trace,
+// which takes a while for a large one.
+func waitForReport(ctx context.Context, path string, wait time.Duration) (string, error) {
+	report, err := readReport(ctx, path)
+	var exitErr *exec.ExitError
+	if wait <= 0 || !errors.As(err, &exitErr) {
+		return report, err
 	}
+	waitCtx, cancel := context.WithTimeout(ctx, wait)
+	defer cancel()
+	if _, err := followJournal(waitCtx, path, "COREDUMP_FILENAME"); err != nil {
+		return "", err
+	}
+	return readReport(ctx, path)
 }
 
-// waitForCmdline follows the journal, as the entry is written only after the dump file.
-func waitForCmdline(ctx context.Context, path string) string {
-	ctx, cancel := context.WithTimeout(ctx, reportTimeout)
+func waitForCmdline(ctx context.Context, path string) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, journalTimeout)
+	defer cancel()
+	return followJournal(ctx, path, "COREDUMP_CMDLINE")
+}
+
+// followJournal blocks until the crash is in the journal, as the entry is written only after the dump file.
+func followJournal(ctx context.Context, path, field string) (string, error) {
+	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "journalctl", "--quiet", "--follow", "--lines=1", "--output=cat",
-		"--output-fields=COREDUMP_CMDLINE", "COREDUMP_FILENAME="+path)
+		"--output-fields="+field, "COREDUMP_FILENAME="+path)
 	pipe, err := cmd.StdoutPipe()
 	if err != nil {
-		return ""
+		return "", err
 	}
 	if err := cmd.Start(); err != nil {
-		return ""
+		return "", err
 	}
-	line, _ := bufio.NewReader(io.LimitReader(pipe, reportMaxBytes)).ReadString('\n')
+	line, err := bufio.NewReader(io.LimitReader(pipe, reportMaxBytes)).ReadString('\n')
+	if err != nil && ctx.Err() != nil {
+		err = ctx.Err()
+	}
 	cancel()
 	_ = cmd.Wait()
-	return line
+	return line, err
+}
+
+func readCmdlines(ctx context.Context, paths []string) map[string]string {
+	ctx, cancel := context.WithTimeout(ctx, journalTimeout)
+	defer cancel()
+	args := []string{"--quiet", "--all", "--output=json", "--output-fields=COREDUMP_FILENAME,COREDUMP_CMDLINE"}
+	for _, path := range paths {
+		args = append(args, "COREDUMP_FILENAME="+path)
+	}
+	out, err := exec.CommandContext(ctx, "journalctl", args...).Output()
+	if err != nil {
+		log.Warnf("Coredump: reading command lines failed: %v", err)
+	}
+	return parseCmdlines(out)
+}
+
+func parseCmdlines(out []byte) map[string]string {
+	cmdlines := map[string]string{}
+	for line := range bytes.Lines(out) {
+		var entry struct {
+			Path string `json:"COREDUMP_FILENAME"`
+			// An array of bytes when it is not valid UTF-8
+			Cmdline any `json:"COREDUMP_CMDLINE"`
+		}
+		if json.Unmarshal(line, &entry) != nil {
+			continue
+		}
+		if cmdline, ok := entry.Cmdline.(string); ok {
+			cmdlines[entry.Path] = cmdline
+		}
+	}
+	return cmdlines
 }
 
 // isHelper takes the command line as systemd-coredump quotes it: each argument, or all of it when the process
@@ -195,7 +235,7 @@ func isHelper(cmdline string) bool {
 
 // readReport works from the journal entry, so it outlives the dump file itself.
 func readReport(ctx context.Context, path string) (string, error) {
-	ctx, cancel := context.WithCancel(ctx)
+	ctx, cancel := context.WithTimeout(ctx, journalTimeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "coredumpctl", "info", "--no-pager", "--quiet", "-1", "COREDUMP_FILENAME="+path)
 	cmd.WaitDelay = 2 * time.Second

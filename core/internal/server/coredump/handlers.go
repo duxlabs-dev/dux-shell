@@ -20,7 +20,7 @@ func HandleRequest(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request, m
 		}
 		conn.Respond(req.ID, models.SuccessResult{Success: true, Message: "crash dismissed"})
 	case "coredump.getHistory":
-		history, err := manager.History()
+		history, err := manager.History(ctx)
 		if err != nil {
 			conn.RespondError(req.ID, err.Error())
 			return
