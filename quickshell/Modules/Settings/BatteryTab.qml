@@ -268,14 +268,14 @@ Item {
 
                 SettingsRow {
                     visible: root.thresholds.active !== ""
-                    title: I18n.tr("Hardware charge limit")
-                    subtitle: root.thresholds.saved > 0 ? I18n.tr("Current %1 · At startup %2%").arg(root.thresholds.active).arg(root.thresholds.saved) : root.thresholds.active
+                    title: I18n.tr("Hardware charge limit", "Battery settings, charging threshold read from the laptop")
+                    subtitle: root.thresholds.saved > 0 ? I18n.tr("Current %1 · At startup %2%", "Battery settings, %1 lists current limits with percent signs, %2 is the saved number").arg(root.thresholds.active).arg(root.thresholds.saved) : root.thresholds.active
                 }
 
                 SettingsToggleRow {
                     visible: root.thresholds.canPersist || root.thresholds.saved > 0
-                    text: I18n.tr("Restore charge limit at startup")
-                    description: I18n.tr("Apply to hardware saves or removes a system-wide udev rule for all laptop batteries. UPower reads the new target at startup.")
+                    text: I18n.tr("Restore charge limit at startup", "Battery settings, switch to reapply the charge limit on boot")
+                    description: I18n.tr("Apply to hardware saves or removes a system-wide udev rule for all laptop batteries. UPower reads the new target at startup.", "Battery settings, Apply to hardware is the button label")
                     checked: root.persistLimit
                     onToggled: checked => root.persistLimit = checked
                 }
