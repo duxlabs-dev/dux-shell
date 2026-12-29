@@ -169,7 +169,6 @@ Item {
     // Deferred: writing zoom while fit's bindings update is a binding loop.
     onFitChanged: Qt.callLater(settle)
     onBuiltChanged: settle()
-    // ensurePolished on a Shape outside a window dereferences a null window in Qt.
     readonly property bool windowed: !!Window.window
     onWindowedChanged: settle()
     Component.onCompleted: settle()
@@ -180,7 +179,9 @@ Item {
     }
 
     function settle() {
-        if (settling || idle || !built || !windowed || width <= 0 || height <= 0)
+        // ensurePolished on a Shape outside a window dereferences a null window in Qt.
+        // Read live: an unloading Loader kills bindings before detaching, so windowed stays true.
+        if (settling || idle || !built || !root.Window.window || width <= 0 || height <= 0)
             return;
         settling = true;
         try {

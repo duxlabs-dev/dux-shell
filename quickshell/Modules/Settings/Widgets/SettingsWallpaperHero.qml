@@ -12,6 +12,12 @@ Item {
     property string screenName: ""
     property string homePath: ""
     property var homeComposition: null
+    property string homeFillModeName: ""
+    property real homePosX: 50
+    property real homePosY: 50
+    property real homeZoomScale: 1.0
+    property bool homeRepositionable: false
+    property bool homeCanUndo: false
     property real aspectRatio: 16 / 9
     // false unloads the lock preview's clock widgets.
     property bool active: true
@@ -20,6 +26,10 @@ Item {
     signal browse
     signal pickColor
     signal clear
+    signal homePositionDragged(real posX, real posY)
+    signal homePositionCommitted(real posX, real posY)
+    signal homeDragCanceled
+    signal homeUndoRequested
     signal openWallpaperSettings
     signal lockActivated(bool keyboard)
     signal browseLock
@@ -121,8 +131,22 @@ Item {
         Keys.onReturnPressed: activated(true)
         Keys.onEnterPressed: activated(true)
         Keys.onSpacePressed: activated(true)
-        Keys.onLeftPressed: root.step(-1)
-        Keys.onRightPressed: root.step(1)
+        Keys.onLeftPressed: event => {
+            const mods = event.modifiers & ~Qt.KeypadModifier;
+            if (mods !== Qt.NoModifier) {
+                event.accepted = false;
+                return;
+            }
+            root.step(-1);
+        }
+        Keys.onRightPressed: event => {
+            const mods = event.modifiers & ~Qt.KeypadModifier;
+            if (mods !== Qt.NoModifier) {
+                event.accepted = false;
+                return;
+            }
+            root.step(1);
+        }
         onActiveFocusChanged: {
             if (!activeFocus)
                 pointerFocused = false;
@@ -214,14 +238,38 @@ Item {
             interactive: root.focusedIndex === 0 && root.settled
             showFocusRing: false
             path: root.homePath
-            fillModeName: SessionData.getMonitorWallpaperFillMode(root.screenName)
+            fillModeName: root.homeFillModeName
+            posX: root.homePosX
+            posY: root.homePosY
+            zoomScale: root.homeZoomScale
+            monitorKey: root.screenName
+            repositionable: root.homeRepositionable
+            canUndo: root.homeCanUndo
             showMaterial: true
             materialComposition: root.homeComposition
             activateIcon: "settings"
             activateText: I18n.tr("Wallpapers")
             clickActivates: false
-            Keys.onLeftPressed: root.step(-1)
-            Keys.onRightPressed: root.step(1)
+            Keys.onLeftPressed: event => {
+                const mods = event.modifiers & ~Qt.KeypadModifier;
+                if (mods !== Qt.NoModifier) {
+                    event.accepted = false;
+                    return;
+                }
+                root.step(-1);
+            }
+            Keys.onRightPressed: event => {
+                const mods = event.modifiers & ~Qt.KeypadModifier;
+                if (mods !== Qt.NoModifier) {
+                    event.accepted = false;
+                    return;
+                }
+                root.step(1);
+            }
+            onPositionDragged: (x, y) => root.homePositionDragged(x, y)
+            onPositionCommitted: (x, y) => root.homePositionCommitted(x, y)
+            onDragCanceled: root.homeDragCanceled()
+            onUndoRequested: root.homeUndoRequested()
             onBrowse: root.browse()
             onPickColor: root.pickColor()
             onClear: root.clear()

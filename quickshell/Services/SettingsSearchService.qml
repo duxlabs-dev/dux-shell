@@ -137,9 +137,11 @@ Singleton {
             "matugenAvailable": () => Theme.matugenAvailable,
             "greeterAvailable": () => GreeterService.available,
             "frameEnabled": () => SettingsData.frameEnabled,
+            "frameDisabled": () => !SettingsData.frameEnabled,
             "islandEnabled": () => root.conditionBarFor("islandEnabled") !== null,
             "islandFree": () => root.conditionBarFor("islandFree") !== null,
             "islandDocked": () => root.conditionBarFor("islandDocked") !== null,
+            "islandUnframed": () => !SettingsData.frameEnabled && root.conditionBarFor("islandUnframed") !== null,
             "dotEnabled": () => SettingsData.dotBarConfig?.enabled ?? false,
             "cellularAvailable": () => NetworkService.cellularAvailable,
             "connectionEditorAvailable": () => NetworkService.connectionEditorSupported,
@@ -157,6 +159,7 @@ Singleton {
 
     readonly property var islandBarFilters: ({
             "islandEnabled": cfg => true,
+            "islandUnframed": cfg => true,
             "islandFree": cfg => SettingsData.islandFreePlacement(cfg),
             "islandDocked": cfg => !SettingsData.islandFreePlacement(cfg)
         })

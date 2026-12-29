@@ -17,7 +17,6 @@ FocusScope {
     property string section: ""
     property var model: null
     property string screenName: ""
-    property string screenModel: ""
     property var transientSurfaceTracker: null
     property real maximumHeight: 0
     property real coverage: 0
@@ -340,7 +339,6 @@ FocusScope {
             widgetDeviceName: widgetEntry?.deviceName || ""
             widgetExplicitDevice: widgetEntry?.explicitDevice === true
             screenName: root.screenName
-            screenModel: root.screenModel
         }
     }
 

@@ -202,7 +202,7 @@ Column {
                 if (!root.launcherLogoColorCustom)
                     root.apps.set("launcherLogoColorOverride", "#ffffff");
             }
-            onCustomColorSelected: selectedColor => root.apps.set("launcherLogoColorOverride", selectedColor)
+            onCustomColorSelected: selectedColor => root.apps.set("launcherLogoColorOverride", selectedColor.toString())
         }
 
         SettingsSliderRow {

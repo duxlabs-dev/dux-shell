@@ -413,18 +413,28 @@ func exchangeFortinetSAMLSession(ctx context.Context, host string, port int, ses
 	}
 	defer client.CloseIdleConnections()
 
-	endpoint := fmt.Sprintf("https://%s/remote/saml/auth_id?id=%s",
-		net.JoinHostPort(host, strconv.Itoa(port)), url.QueryEscape(sessionID))
+	endpoint := fmt.Sprintf("https://%s/remote/saml/auth_id", net.JoinHostPort(host, strconv.Itoa(port)))
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
 		return "", fmt.Errorf("failed to build token request: %w", err)
 	}
+	// Added after parsing, so a URL parse error can't quote the session id.
+	req.URL.RawQuery = "id=" + url.QueryEscape(sessionID)
 	req.Header.Set("User-Agent", fortinetUserAgent)
 	req.Header.Set("Accept", "*/*")
 
 	resp, err := client.Do(req)
 	if err != nil {
+		// url.Error quotes the request URL, which carries the session id.
+		var urlErr *url.Error
+		if errors.As(err, &urlErr) {
+			err = urlErr.Err
+		}
+		// A broken redirect is quoted as well, and can echo the id back.
+		if msg := err.Error(); strings.Contains(msg, sessionID) || strings.Contains(msg, url.QueryEscape(sessionID)) {
+			err = errors.New("gateway sent a broken reply that repeats the session id")
+		}
 		return "", fmt.Errorf("failed to exchange SAML session for a cookie: %w", err)
 	}
 	defer resp.Body.Close()

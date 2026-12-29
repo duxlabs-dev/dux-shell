@@ -472,6 +472,9 @@ func stateChangedMeaningfully(old, new *SessionState) bool {
 	if old.Locked != new.Locked {
 		return true
 	}
+	if old.LockRequests != new.LockRequests {
+		return true
+	}
 	if old.LockedHint != new.LockedHint {
 		return true
 	}
@@ -663,7 +666,6 @@ func (m *Manager) stopSignalPump() {
 	)
 
 	m.conn.RemoveSignal(m.signals)
-	close(m.signals)
 
 	m.sigWG.Wait()
 }

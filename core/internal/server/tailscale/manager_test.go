@@ -182,6 +182,7 @@ func TestWatchLoop_CoalescesNotifies(t *testing.T) {
 
 	m := newManager(client)
 	defer m.Close()
+	m.Subscribe("test")
 
 	require.Eventually(t, func() bool { return statusCalls.Load() > 0 }, 2*time.Second, 10*time.Millisecond)
 
@@ -382,6 +383,7 @@ func TestWatchLoop_LateNotifyRefetches(t *testing.T) {
 
 	m := newManager(client)
 	defer m.Close()
+	m.Subscribe("test")
 
 	// Wait for the initial connect-time status call to complete.
 	require.Eventually(t, func() bool {

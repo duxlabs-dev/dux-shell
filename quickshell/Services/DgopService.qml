@@ -237,14 +237,21 @@ Singleton {
         return refCount > 0 && (enabledModules.includes(module) || enabledModules.includes("all"));
     }
 
+    // "cpu-usage" and "memory-usage" fill only the usage of their module, which is far cheaper for the backend.
+    function wantsUsage(module) {
+        return hasModule(module) || hasModule(module + "-usage");
+    }
+
     function releaseUnusedData() {
-        if (!hasModule("cpu")) {
+        if (!wantsUsage("cpu")) {
             cpuCursor = "";
             cpuSampleCount = 0;
-            perCoreCpuUsage = [];
             cpuInfo = null;
         }
-        if (!hasModule("memory"))
+        // Usage samples don't refresh the threads, so old ones would come back as current.
+        if (!hasModule("cpu"))
+            perCoreCpuUsage = [];
+        if (!wantsUsage("memory"))
             memoryInfo = null;
         if (!hasModule("disk-rate")) {
             diskRateCursor = "";
@@ -610,8 +617,10 @@ Singleton {
         if (enabledModules.length === 0)
             return null;
 
+        const usageOnly = ["cpu", "memory"].filter(module => !hasModule(module) && wantsUsage(module));
+        const wanted = enabledModules.filter(module => !module.endsWith("-usage")).concat(usageOnly);
         // Without enabled GPUs the gpu module adds nothing to the identity list fetched once by initializeGpuMetadata.
-        const finalModules = enabledModules.filter(module => ((module !== "gpu" && module !== "process-gpu") || gpuPciIds.length > 0) && (module === "all" || isModuleAvailable(module)));
+        const finalModules = wanted.filter(module => ((module !== "gpu" && module !== "process-gpu") || gpuPciIds.length > 0) && (module === "all" || isModuleAvailable(module)));
 
         const params = {};
         if (enabledModules.indexOf("all") !== -1) {
@@ -622,8 +631,11 @@ Singleton {
             return null;
         }
 
+        if (usageOnly.length > 0)
+            params.usageOnly = usageOnly;
+
         // Cursor data enables accurate CPU percentages between samples
-        if ((enabledModules.includes("cpu") || enabledModules.includes("all")) && cpuCursor) {
+        if (wantsUsage("cpu") && cpuCursor) {
             params.cpuCursor = cpuCursor;
         }
         if ((enabledModules.includes("processes") || enabledModules.includes("all")) && procCursor) {
@@ -678,24 +690,30 @@ Singleton {
         const samples = [];
         const departed = [];
         let diskDeparted = null;
-        if (hasModule("cpu") && data.cpu) {
+        if (wantsUsage("cpu") && data.cpu) {
             const cpu = data.cpu;
             cpuSampleCount++;
 
             cpuUsage = Math.round((cpu.usage || 0) * 10) / 10;
-            cpuFrequency = Math.round(cpu.frequency || 0);
-            cpuTemperature = Math.round(cpu.temperature || 0);
-            cpuCores = cpu.count || 1;
-            cpuModel = cpu.model || "";
-            perCoreCpuUsage = cpu.coreUsage || [];
-            cpuInfo = cpu;
             samples.push([SysmonHistory.key("cpu", "usage"), cpuUsage]);
-            if (cpuTemperature > 0)
-                samples.push([SysmonHistory.key("cpu", "temp"), cpuTemperature]);
-            if (cpuFrequency > 0)
-                samples.push([SysmonHistory.key("cpu", "clock"), cpuFrequency]);
-            for (let i = 0; i < perCoreCpuUsage.length; i++)
-                samples.push([SysmonHistory.key("cpu", "thread" + i), perCoreCpuUsage[i]]);
+            // A usage sample has no count; what the last full one said stays until the next.
+            if (cpu.count > 0) {
+                cpuFrequency = Math.round(cpu.frequency || 0);
+                cpuTemperature = Math.round(cpu.temperature || 0);
+                cpuCores = cpu.count;
+                cpuModel = cpu.model || "";
+                cpuInfo = cpu;
+                if (cpuTemperature > 0)
+                    samples.push([SysmonHistory.key("cpu", "temp"), cpuTemperature]);
+                if (cpuFrequency > 0)
+                    samples.push([SysmonHistory.key("cpu", "clock"), cpuFrequency]);
+            }
+            // The first full sample after usage samples has no threads yet.
+            if (cpu.coreUsage) {
+                perCoreCpuUsage = cpu.coreUsage;
+                for (let i = 0; i < perCoreCpuUsage.length; i++)
+                    samples.push([SysmonHistory.key("cpu", "thread" + i), perCoreCpuUsage[i]]);
+            }
 
             if (cpu.cursor) {
                 cpuCursor = cpu.cursor;
@@ -706,7 +724,7 @@ Singleton {
             }
         }
 
-        if (hasModule("memory") && data.memory) {
+        if (wantsUsage("memory") && data.memory) {
             const mem = data.memory;
             const totalKB = mem.total || 0;
             const availableKB = mem.available || 0;

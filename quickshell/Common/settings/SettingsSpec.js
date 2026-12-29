@@ -1315,6 +1315,9 @@ var LOCAL_SPEC = {
     notepadSlideoutSide: {
         def: "right"
     },
+    notepadUseOverlayLayer: {
+        def: false
+    },
     notepadDefaultMode: {
         def: "slideout"
     },
@@ -1969,7 +1972,7 @@ var LOCAL_SPEC = {
                 maximizeWidgetIcons: false,
                 maximizeWidgetText: false,
                 widgetPadding: 8,
-                batteryColorMode: "lowcharging",
+                batteryColorMode: "theme",
                 gothCornersEnabled: false,
                 gothCornerRadiusOverride: false,
                 gothCornerRadiusValue: 12,

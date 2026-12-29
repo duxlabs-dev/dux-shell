@@ -112,15 +112,9 @@ Singleton {
     }
 
     function hideToast() {
+        // Keep current fields intact while Toast.qml fades out; processQueue() replaces them on the next toast.
         toastVisible = false;
-        currentMessage = "";
-        currentDetails = "";
-        currentCommand = "";
-        currentCategory = "";
-        hasDetails = false;
-        currentLevel = levelInfo;
         toastTimer.stop();
-        resetToastState();
         if (toastQueue.length > 0) {
             processQueue();
         }

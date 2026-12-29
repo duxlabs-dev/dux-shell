@@ -310,11 +310,11 @@ func browsePlugins() error {
 		nameByID[plugin.ID] = plugin.Name
 	}
 
+	isInstalled := manager.InstalledChecker()
 	fmt.Printf("\nAvailable Plugins (%d):\n\n", len(pluginList))
 	for _, plugin := range pluginList {
-		installed, _ := manager.IsInstalled(plugin)
 		installedMarker := ""
-		if installed {
+		if isInstalled(plugin) {
 			installedMarker = " [Installed]"
 		}
 

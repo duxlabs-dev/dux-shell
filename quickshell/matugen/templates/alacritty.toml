@@ -3,7 +3,7 @@ background = '{{colors.background.default.hex}}'
 foreground = '{{colors.on_surface.default.hex}}'
 
 [colors.selection]
-text = '{{colors.on_surface.default.hex}}'
+text = '{{colors.on_primary_container.default.hex}}'
 background = '{{colors.primary_container.default.hex}}'
 
 [colors.cursor]

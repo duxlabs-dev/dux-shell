@@ -20,20 +20,37 @@ FocusScope {
     signal passwordChanged(string newPassword)
     signal unlockRequested
 
+    property point lastPointerPos: Qt.point(NaN, NaN)
+
     HoverHandler {
-        enabled: root.pam.awaitingActivityRetry
-        onPointChanged: root.pam.retryFprintOnActivity()
+        enabled: root.pam.awaitingActivityRetry || root.pam.faceAuthDetected || root.pam.faceServiceAvailable
+        // Qt re-sends hover on repaints, so a resting pointer also lands here
+        onPointChanged: {
+            const pos = point.scenePosition;
+            const last = root.lastPointerPos;
+            if (pos.x === last.x && pos.y === last.y)
+                return;
+            root.lastPointerPos = pos;
+            if (isNaN(last.x))
+                return;
+            root.pam.retryFprintOnActivity();
+            root.pam.tryActivityAuth();
+        }
     }
 
     PointHandler {
         onActiveChanged: {
-            if (active)
+            if (active) {
                 root.pam.retryFprintOnActivity();
+                root.pam.tryActivityAuth();
+            }
         }
     }
 
     Keys.onPressed: event => {
         root.pam.retryFprintOnActivity();
+        if (event.key !== Qt.Key_Escape)
+            root.pam.tryActivityAuth();
         if (videoScreensaver.active && videoScreensaver.inputEnabled) {
             videoScreensaver.dismiss();
             event.accepted = true;

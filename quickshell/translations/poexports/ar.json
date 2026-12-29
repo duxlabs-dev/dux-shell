@@ -311,6 +311,9 @@
   "%1 years": {
     "%1 years": "%1 سنوات"
   },
+  "%1 · %2": {
+    "%1 · %2": ""
+  },
   "%1, line %2": {
     "%1, line %2": "%1، السطر %2"
   },
@@ -334,6 +337,9 @@
   },
   "%1m ago": {
     "%1m ago": "منذ %1 دقيقة"
+  },
+  "%1× guideline": {
+    "%1× guideline": ""
   },
   "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.": {
     "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.": "'بديل' يسمح للمفتاح بفتح القفل بمفرده. 'عامل ثانٍ' يتطلب كلمة مرور أو بصمة إصبع أولاً، ثم المفتاح."
@@ -411,7 +417,7 @@
     "A modern desktop shell for Wayland": "واجهة سطح مكتب حديثة لـ Wayland"
   },
   "A new window layout with tabs, navigation controls, and a status bar.": {
-    "A new window layout with tabs, navigation controls, and a status bar.": ""
+    "A new window layout with tabs, navigation controls, and a status bar.": "تخطيط نافذة جديد مع علامات تبويب، وعناصر تحكم في التنقل، وشريط حالة."
   },
   "A newer dms binary is installed.": {
     "A newer dms binary is installed.": "تم تثبيت ملف ثنائي (binary) أحدث لـ dms."
@@ -433,6 +439,9 @@
   },
   "AC power": {
     "AC power": "طاقة التيار المتردد"
+  },
+  "AQI": {
+    "AQI": ""
   },
   "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": {
     "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": "مساعدو AUR تفاعليون - انظر نافذة المحطة الطرفية للمطالبات. ستعود هذه النافذة المنبثقة إلى وضع الخمول عند خروج الترقية."
@@ -663,7 +672,7 @@
     "Address generation": "توليد العناوين"
   },
   "Adds a compositor window rule so DMS windows such as Settings open floating": {
-    "Adds a compositor window rule so DMS windows such as Settings open floating": "يضيف قاعدة نافذة للمركب بحيث تفتح نوافذ DMS مثل الإعدادات بشكل عائم"
+    "Adds a compositor window rule so DMS windows such as Settings open floating": "يضيف قاعدة نافذة لمدير النوافذ بحيث تفتح نوافذ DMS مثل الإعدادات بشكل عائم"
   },
   "Adds concave curves where the bar meets the screen edge": {
     "Adds concave curves where the bar meets the screen edge": "يضيف منحنيات مقعرة حيث يلتقي الشريط بحافة الشاشة"
@@ -706,6 +715,9 @@
   },
   "Afternoon": {
     "Afternoon": "بعد الظهر"
+  },
+  "Air Quality": {
+    "Air Quality": ""
   },
   "Airplane mode": {
     "Airplane mode": "وضع الطيران"
@@ -885,7 +897,7 @@
     "Annotate region captures": "التعليق التوضيحي على لقطات المنطقة"
   },
   "Annotation": {
-    "Annotation": ""
+    "Annotation": "تعليق توضيحي"
   },
   "Anonymous": {
     "Anonymous": "مجهول"
@@ -1188,7 +1200,7 @@
     "Auto saved": "تم الحفظ تلقائيًا"
   },
   "Auto turns it off on compositors that use clicks on the empty desktop themselves": {
-    "Auto turns it off on compositors that use clicks on the empty desktop themselves": "إيقاف تلقائي على المركبات التي تستخدم النقرات على سطح المكتب الفارغ بنفسها"
+    "Auto turns it off on compositors that use clicks on the empty desktop themselves": "إيقاف تلقائي على مدراء النوافذ التي تستخدم النقرات على سطح المكتب الفارغ بنفسها"
   },
   "Auto uses an installed or bundled key-only service.": {
     "Auto uses an installed or bundled key-only service.": "يستخدم مفتاح فقط مثبتة أو مرفقة تلقائياً."
@@ -1390,6 +1402,9 @@
   },
   "Behavior": {
     "Behavior": "السلوك"
+  },
+  "Below": {
+    "Below": ""
   },
   "Bento style only": {
     "Bento style only": "نمط بينتو فقط"
@@ -1641,7 +1656,7 @@
     "CPU time": "وقت المعالج (CPU)"
   },
   "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": {
-    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": ""
+    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": "وحدة المعالجة المركزية (CPU)، والذاكرة، والمزيد في عنصر واجهة شريط واحد وبطاقة لوحة معلومات. قم بإيقاف العمليات مؤقتًا أو تغيير أولويتها."
   },
   "CPU, memory, network, and disk monitoring": {
     "CPU, memory, network, and disk monitoring": "مراقبة وحدة المعالجة المركزية، الذاكرة، الشبكة، والقرص"
@@ -1678,6 +1693,9 @@
   },
   "Camera": {
     "Camera": "الكاميرا"
+  },
+  "Camera notch": {
+    "Camera notch": ""
   },
   "Cancel all jobs for \"%1\"?": {
     "Cancel all jobs for \"%1\"?": "إلغاء جميع المهام لـ \"%1\"؟"
@@ -1886,6 +1904,12 @@
   "Check status": {
     "Check status": "تحقق من الحالة"
   },
+  "Check that Umbriel accepts the generated config": {
+    "Check that Umbriel accepts the generated config": ""
+  },
+  "Check your compositor config and try again.": {
+    "Check your compositor config and try again.": ""
+  },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "تحقق من أمرك المخصص في الإعدادات ← قفص الاتهام (Dock) ← المهملات."
   },
@@ -1917,7 +1941,7 @@
     "Choose a power profile": "اختر ملف تعريف الطاقة"
   },
   "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": {
-    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": ""
+    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": "اختر أنماط الرسوم المتحركة لـ niri أو Hyprland أو mangowm. استخدم مسودة (scratchpad) على niri."
   },
   "Choose color": {
     "Choose color": "اختر اللون"
@@ -2232,16 +2256,16 @@
     "Compositor": "مدير النوافذ والمؤثرات"
   },
   "Compositor actions (focus, move, etc.)": {
-    "Compositor actions (focus, move, etc.)": "إجراءات الملحن (التركيز، التحريك، إلخ)"
+    "Compositor actions (focus, move, etc.)": "إجراءات مدير النوافذ (التركيز، التحريك، إلخ)"
   },
   "Compositor and shell key bindings": {
-    "Compositor and shell key bindings": "اختصارات مفاتيح المُركِّب والصدفة"
+    "Compositor and shell key bindings": "اختصارات مفاتيح مدير النوافذ"
   },
   "Compositor animations": {
-    "Compositor animations": "رسوم متحركة للمركب (Compositor)"
+    "Compositor animations": "رسوم متحركة لمدير النوافذ"
   },
   "Compositors": {
-    "Compositors": ""
+    "Compositors": "المكونات (Compositors)"
   },
   "Compression": {
     "Compression": "الضغط"
@@ -2474,6 +2498,12 @@
   "Could not read the firewall rules: %1": {
     "Could not read the firewall rules: %1": "تعذر قراءة قواعد جدار الحماية: %1"
   },
+  "Could not update %1": {
+    "Could not update %1": ""
+  },
+  "Could not update the generated %1 config": {
+    "Could not update the generated %1 config": ""
+  },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": "تعذر تحميل كلمة مرور نقطة الاتصال"
   },
@@ -2664,7 +2694,7 @@
     "DMS and system updates": "تحديثات DMS والنظام"
   },
   "DMS can keep this config's colors in sync with your wallpaper.": {
-    "DMS can keep this config's colors in sync with your wallpaper.": ""
+    "DMS can keep this config's colors in sync with your wallpaper.": "يمكن لـ DMS مزامنة ألوان هذا التكوين مع خلفية الشاشة الخاصة بك."
   },
   "DMS chooser": {
     "DMS chooser": "مُختار DMS"
@@ -3014,6 +3044,9 @@
   "Disabled (%1)": {
     "Disabled (%1)": "معطل (%1)"
   },
+  "Disabled by %1": {
+    "Disabled by %1": ""
+  },
   "Disabled by Auto": {
     "Disabled by Auto": "معطل بواسطة تلقائي"
   },
@@ -3249,7 +3282,7 @@
     "Dragged displays line up with neighboring edges without overlapping": "تتراصف الشاشات المسحوبة مع الحواف المجاورة دون تداخل"
   },
   "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": {
-    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": ""
+    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": "ارسم على لقطات الشاشة أو على شاشتك مباشرة، باستخدام أدوات الأسهم والنصوص وتعتيم البكسل."
   },
   "Draw, highlight and add text on a region before it is saved": {
     "Draw, highlight and add text on a region before it is saved": "الرسم، التمييز، وإضافة نص على منطقة قبل حفظها"
@@ -3338,6 +3371,9 @@
   "E": {
     "E": "شرق"
   },
+  "EAQI": {
+    "EAQI": ""
+  },
   "Edge": {
     "Edge": "الحافة"
   },
@@ -3360,7 +3396,7 @@
     "Edge to edge": "من الحافة إلى الحافة"
   },
   "Edit %1": {
-    "Edit %1": ""
+    "Edit %1": "تحرير %1"
   },
   "Edit App": {
     "Edit App": "تعديل التطبيق"
@@ -3393,7 +3429,7 @@
     "Edit shortcut": "تحرير الاختصار"
   },
   "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": {
-    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": ""
+    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": "تحرير النصوص وMarkdown مع علامات تبويب، ومعاينة، وتدقيق إملائي، واسترداد بعد التعطل."
   },
   "Edit widgets": {
     "Edit widgets": "تحرير الواجهات"
@@ -3545,6 +3581,12 @@
   "Ethernet": {
     "Ethernet": "Ethernet"
   },
+  "European (EAQI)": {
+    "European (EAQI)": ""
+  },
+  "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.": {
+    "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.": ""
+  },
   "Evenly space tabs": {
     "Evenly space tabs": "تباعد علامات التبويب بالتساوي"
   },
@@ -3647,11 +3689,14 @@
   "Extreme": {
     "Extreme": "متطرف"
   },
+  "Extremely poor": {
+    "Extremely poor": ""
+  },
   "Fade": {
     "Fade": "تلاشي"
   },
   "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": {
-    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": ""
+    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": "تلاشي شاشة القفل للداخل والخارج. عرض خلفية ضبابية على الشاشات غير النشطة."
   },
   "Fade to display off": {
     "Fade to display off": "التلاشي لإيقاف العرض"
@@ -3964,6 +4009,9 @@
   },
   "Faint edge on cards, pills and widgets": {
     "Faint edge on cards, pills and widgets": "حافة خفيفة على البطاقات والأقراص والأدوات"
+  },
+  "Fair": {
+    "Fair": ""
   },
   "Family": {
     "Family": "العائلة"
@@ -4491,13 +4539,16 @@
     "Glow falloff": "تلاشي التوهج"
   },
   "Go to Line": {
-    "Go to Line": ""
+    "Go to Line": "اذهب إلى السطر"
   },
   "Go to line %1": {
-    "Go to line %1": ""
+    "Go to line %1": "اذهب إلى السطر %1"
   },
   "Golden Hour": {
     "Golden Hour": "الساعة الذهبية"
+  },
+  "Good": {
+    "Good": ""
   },
   "Goth corners": {
     "Goth corners": "زوايا Goth"
@@ -4569,7 +4620,7 @@
     "Group apps": "تجميع التطبيقات"
   },
   "Group apps in folders. Browse the icons view and see thumbnails for media files.": {
-    "Group apps in folders. Browse the icons view and see thumbnails for media files.": ""
+    "Group apps in folders. Browse the icons view and see thumbnails for media files.": "تجميع التطبيقات في مجلدات. تصفح عرض الأيقونات وشاهد الصور المصغرة لملفات الوسائط."
   },
   "Group by app": {
     "Group by app": "تجميع حسب التطبيق"
@@ -4603,6 +4654,9 @@
   },
   "Hardware": {
     "Hardware": "الأجهزة"
+  },
+  "Hazardous": {
+    "Hazardous": ""
   },
   "Haze": {
     "Haze": "ضباب"
@@ -4648,9 +4702,6 @@
   },
   "Hibernate failed": {
     "Hibernate failed": "فشل الإسبات"
-  },
-  "Hidden": {
-    "Hidden": "مخفي"
   },
   "Hidden (%1)": {
     "Hidden (%1)": "مخفي (%1)"
@@ -5070,6 +5121,9 @@
   "Index numbers": {
     "Index numbers": "أرقام المؤشر"
   },
+  "Index scale": {
+    "Index scale": ""
+  },
   "Indicator style": {
     "Indicator style": "نمط المؤشر"
   },
@@ -5112,9 +5166,6 @@
   "Injected palettes": {
     "Injected palettes": "لوحات مدرجة"
   },
-  "Inline": {
-    "Inline": "ضمن السطر"
-  },
   "Inner authentication": {
     "Inner authentication": "المصادقة الداخلية"
   },
@@ -5146,7 +5197,7 @@
     "Input method settings": "إعدادات طريقة الإدخال"
   },
   "Insert %1 (%2)": {
-    "Insert %1 (%2)": ""
+    "Insert %1 (%2)": "إدراج %1 (%2)"
   },
   "Insert your security key...": {
     "Insert your security key...": "أدخل مفتاح الأمان الخاص بك..."
@@ -5158,13 +5209,13 @@
     "Install": "تثبيت"
   },
   "Install DMS on Linux Mint and AerynOS with the Dux installer.": {
-    "Install DMS on Linux Mint and AerynOS with the Dux installer.": ""
+    "Install DMS on Linux Mint and AerynOS with the Dux installer.": "ثبّت DMS على Linux Mint وAerynOS باستخدام مثبت Dux."
   },
   "Install Plugin": {
     "Install Plugin": "تثبيت ملحق"
   },
   "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": {
-    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": ""
+    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": "تثبيت ومعاينة سمات المؤشر، ورؤية الخطوط أثناء اختيارها، وتخصيص سمات تطبيقات KDE خارج بيئة Plasma."
   },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "تثبيت سمات لونية من سجل سمات DMS"
@@ -5221,13 +5272,13 @@
     "Installed: %1": "تم التثبيت: %1"
   },
   "Installed: %1. Turn it on in %2 under Settings, Plugins.": {
-    "Installed: %1. Turn it on in %2 under Settings, Plugins.": ""
+    "Installed: %1. Turn it on in %2 under Settings, Plugins.": "مثبّت: %1. قم بتفعيله في %2 تحت الإعدادات، المكونات الإضافية (Plugins)."
   },
   "Installing: %1": {
     "Installing: %1": "جاري التثبيت: %1"
   },
   "Installs into %1. Turn it on there under Settings, Plugins.": {
-    "Installs into %1. Turn it on there under Settings, Plugins.": ""
+    "Installs into %1. Turn it on there under Settings, Plugins.": "يتم التثبيت في %1. قم بتفعيله هناك تحت الإعدادات، المكونات الإضافية."
   },
   "Instrumental": {
     "Instrumental": "موسيقى تصويرية"
@@ -5525,9 +5576,6 @@
   },
   "Layers, fullscreen, exclusive zone": {
     "Layers, fullscreen, exclusive zone": "الطبقات، ملء الشاشة، المنطقة الحصرية"
-  },
-  "Layout": {
-    "Layout": "التخطيط"
   },
   "Layout overrides": {
     "Layout overrides": "تجاوزات التخطيط"
@@ -5872,7 +5920,7 @@
     "Manage all connections": "إدارة جميع الاتصالات"
   },
   "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": {
-    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": ""
+    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": "إدارة جميع اتصالات NetworkManager الخاصة بك من الإعدادات، بما في ذلك شبكات المؤسسات وVPN."
   },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "مدار بواسطة الإطار في الوضع المتصل"
@@ -5968,13 +6016,16 @@
     "Match Criteria": "معايير المطابقة"
   },
   "Match app, folder, and file icons to your Material colors.": {
-    "Match app, folder, and file icons to your Material colors.": ""
+    "Match app, folder, and file icons to your Material colors.": "مطابقة أيقونات التطبيقات والمجلدات والملفات مع ألوان Material الخاصة بك."
   },
   "Match compositor screen-edge gaps": {
-    "Match compositor screen-edge gaps": "مطابقة فجوات حواف الشاشة للملحن"
+    "Match compositor screen-edge gaps": "مطابقة فجوات حواف الشاشة لمدير النوافذ"
   },
   "Match folder colors to theme": {
     "Match folder colors to theme": "مطابقة ألوان المجلد مع السمة"
+  },
+  "Match notch color": {
+    "Match notch color": ""
   },
   "Match type": {
     "Match type": "مطابقة النوع"
@@ -6074,6 +6125,9 @@
   },
   "Maximum title width": {
     "Maximum title width": "الحد الأقصى لعرض العنوان"
+  },
+  "Mean PM2.5 of the past 24 hours in µg/m³": {
+    "Mean PM2.5 of the past 24 hours in µg/m³": ""
   },
   "Media / Launcher": {
     "Media / Launcher": "الوسائط / المشغل"
@@ -6370,7 +6424,7 @@
     "Multimedia": "الوسائط المتعددة"
   },
   "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": {
-    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": ""
+    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": "صفحات متعددة، ومحرر محسن، ووضع الطيران الجديد وبلاطات لقطات الشاشة."
   },
   "Multiplexers": {
     "Multiplexers": "المضاعفات"
@@ -6478,7 +6532,7 @@
     "New York, NY": "New York, NY"
   },
   "New distributions": {
-    "New distributions": ""
+    "New distributions": "توزيعات جديدة"
   },
   "New event": {
     "New event": "حدث جديد"
@@ -6508,7 +6562,7 @@
     "Next": "التالي"
   },
   "Next Problem": {
-    "Next Problem": ""
+    "Next Problem": "المشكلة التالية"
   },
   "Next Transition": {
     "Next Transition": "الانتقال التالي"
@@ -6646,7 +6700,7 @@
     "No colors found": "لم يتم العثور على ألوان"
   },
   "No config open": {
-    "No config open": ""
+    "No config open": "لا يوجد تكوين مفتوح"
   },
   "No configurable settings": {
     "No configurable settings": "لا توجد إعدادات قابلة للتعديل"
@@ -6799,7 +6853,7 @@
     "No printers configured": "لم يتم اعداد أي طابعة"
   },
   "No problems to show": {
-    "No problems to show": ""
+    "No problems to show": "لا توجد مشاكل لعرضها"
   },
   "No profile": {
     "No profile": "بدون ملف تعريف"
@@ -7075,7 +7129,7 @@
     "Off keeps the bar hidden until turned back on or shown over IPC": "يُبقي خيار إيقاف التشغيل الشريط مخفياً حتى يتم تشغيله مرة أخرى أو إظهاره عبر IPC"
   },
   "Off lets the compositor decorate DMS windows. Open windows update when reopened.": {
-    "Off lets the compositor decorate DMS windows. Open windows update when reopened.": "الإيقاف يسمح للمركب بتزيين نوافذ DMS. يتم تحديث النوافذ المفتوحة عند إعادة فتحها."
+    "Off lets the compositor decorate DMS windows. Open windows update when reopened.": "الإيقاف يسمح لمدير النوافذ بتزيين نوافذ DMS. يتم تحديث النوافذ المفتوحة عند إعادة فتحها."
   },
   "Off matches the bar's opacity": {
     "Off matches the bar's opacity": "إيقاف يطابق شفافية الشريط"
@@ -7105,7 +7159,7 @@
     "On": "مفعل"
   },
   "On Surface": {
-    "On Surface": ""
+    "On Surface": "على السطح"
   },
   "On activation": {
     "On activation": "عند التنشيط"
@@ -7404,6 +7458,9 @@
   "Override border size": {
     "Override border size": "تجاوز حجم الحدود"
   },
+  "Override frame radius": {
+    "Override frame radius": ""
+  },
   "Override global window opacity": {
     "Override global window opacity": "تجاوز شفافية النافذة العامة"
   },
@@ -7443,6 +7500,9 @@
   "PIN": {
     "PIN": "PIN"
   },
+  "PM2.5 %1 µg/m³": {
+    "PM2.5 %1 µg/m³": ""
+  },
   "Package name (e.g., docker)": {
     "Package name (e.g., docker)": "اسم التطبيق (مثال: docker)"
   },
@@ -7466,6 +7526,9 @@
   },
   "Paged grid": {
     "Paged grid": "شبكة مبوبة"
+  },
+  "Paints the compact island black so it blends with the camera notch": {
+    "Paints the compact island black so it blends with the camera notch": ""
   },
   "Pair": {
     "Pair": "اقتران"
@@ -7798,7 +7861,7 @@
     "Plugins by %1": "ملحقات بواسطة %1"
   },
   "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": {
-    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": ""
+    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": "يمكن للمكونات الإضافية الآن إظهار مؤقتات، وتقدم، والمزيد في الجزيرة. نخطط لاستخدام هذا بشكل أكبر في الإصدارات المستقبلية."
   },
   "Plugins shown in All mode without a trigger. Drag to reorder": {
     "Plugins shown in All mode without a trigger. Drag to reorder": "الملحقات المعروضة في وضع الكل بدون مشغل. اسحب لإعادة الترتيب"
@@ -7814,6 +7877,9 @@
   },
   "Polkit integration is disabled. User management requires Polkit to elevate privileges.": {
     "Polkit integration is disabled. User management requires Polkit to elevate privileges.": "تم تعطيل تكامل Polkit. تتطلب إدارة المستخدمين Polkit لرفع الامتيازات."
+  },
+  "Poor": {
+    "Poor": ""
   },
   "Popout": {
     "Popout": "نافذة منبثقة"
@@ -8527,7 +8593,7 @@
     "Replace": "استبدال"
   },
   "Replace All": {
-    "Replace All": ""
+    "Replace All": "استبدال الكل"
   },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "استبدال تسمية التخطيط المعروضة بنص مخصص، على سبيل المثال \"am-phonetic-alt\" → \"am\""
@@ -8542,7 +8608,7 @@
     "Replace settings of profile \"%1\"?": "استبدال إعدادات الملف الشخصي \"%1\"؟"
   },
   "Replace with %1": {
-    "Replace with %1": ""
+    "Replace with %1": "استبدال بـ %1"
   },
   "Replacement": {
     "Replacement": "استبدال"
@@ -8599,7 +8665,7 @@
     "Reset Size": "إعادة تعيين الحجم"
   },
   "Reset a plugin's settings, or disable all plugins and restore them later.": {
-    "Reset a plugin's settings, or disable all plugins and restore them later.": ""
+    "Reset a plugin's settings, or disable all plugins and restore them later.": "إعادة تعيين إعدادات المكون الإضافي، أو تعطيل جميع المكونات الإضافية واستعادتها لاحقًا."
   },
   "Reset all settings for %1 to their default values?": {
     "Reset all settings for %1 to their default values?": "هل تريد إعادة تعيين جميع إعدادات %1 إلى قيمها الافتراضية؟"
@@ -8791,7 +8857,7 @@
     "Run full sync": "تشغيل مزامنة كاملة"
   },
   "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": {
-    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": "تشغيل فحص إعدادات الملحن في كل مرة يتم فيها حفظ ملف إعدادات niri أو Hyprland أو Mango"
+    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": "تشغيل فحص إعدادات مدير النوافذ في كل مرة يتم فيها حفظ ملف إعدادات niri أو Hyprland أو Mango"
   },
   "Run user templates": {
     "Run user templates": "تشغيل قوالب المستخدم"
@@ -8875,7 +8941,7 @@
     "Save and paste": "حفظ ولصق"
   },
   "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": {
-    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": ""
+    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": "حفظ وتبديل ملفات تعريف الإعدادات. جرب مظهرًا جديدًا (rice) وعد في أي وقت، أو شاركه مع الآخرين."
   },
   "Save credentials": {
     "Save credentials": "حفظ بيانات الاعتماد"
@@ -9056,9 +9122,6 @@
   },
   "Search sessions...": {
     "Search sessions...": "البحث في الجلسات..."
-  },
-  "Search settings": {
-    "Search settings": "إعدادات البحث"
   },
   "Search shortcuts...": {
     "Search shortcuts...": "اختصارات البحث..."
@@ -9433,7 +9496,7 @@
     "Show Saved Items": "إظهار العناصر المحفوظة"
   },
   "Show a second time zone beside the clock, or more time zones on hover.": {
-    "Show a second time zone beside the clock, or more time zones on hover.": ""
+    "Show a second time zone beside the clock, or more time zones on hover.": "عرض منطقة زمنية ثانية بجانب الساعة، أو المزيد من المناطق الزمنية عند التمرير فوقها."
   },
   "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
     "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": "عرض مناطق زمنية إضافية عند تمرير المؤشر فوق الساعة، مثل \"UTC\" أو \"Asia/Tokyo\""
@@ -9472,7 +9535,7 @@
     "Show city": "عرض المدينة"
   },
   "Show compositor": {
-    "Show compositor": "عرض المُركِّب"
+    "Show compositor": "عرض مدير النوافذ"
   },
   "Show date": {
     "Show date": "عرض التاريخ"
@@ -9967,7 +10030,7 @@
     "Starting...": "جاري البدء..."
   },
   "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": {
-    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": ""
+    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": "يبدأ التشغيل بسرعة تصل إلى 3 أضعاف أسرع من الإصدار 2.1 ويستهلك ذاكرة أقل بنسبة تصل إلى 40% وذاكرة GPU أقل بنسبة 35%."
   },
   "Startup Behavior": {
     "Startup Behavior": "سلوك بدء التشغيل"
@@ -10425,6 +10488,9 @@
   "The highlighted marker shows the UV category: low, moderate, high, very high, or extreme.": {
     "The highlighted marker shows the UV category: low, moderate, high, very high, or extreme.": "تظهر العلامة المميزة فئة الأشعة فوق البنفسجية: منخفضة، معتدلة، عالية، عالية جداً، أو قصوى."
   },
+  "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.": {
+    "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.": ""
+  },
   "The job queue of this printer is empty": {
     "The job queue of this printer is empty": "قائمة مهام هذه الطابعة فارغة"
   },
@@ -10432,7 +10498,7 @@
     "The key also reaches the focused window": "المفتاح يصل أيضاً إلى النافذة المركزة"
   },
   "The line changed since the check. Save to check it again.": {
-    "The line changed since the check. Save to check it again.": ""
+    "The line changed since the check. Save to check it again.": "تغير السطر منذ الفحص. احفظ للفحص مرة أخرى."
   },
   "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": {
     "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": "تتبع شاشة تسجيل الدخول سماتك، خلفيتك، أدواتك وسلوكك بشكل مباشر. فقط تغييرات المصادقة تحتاج إلى تطبيق."
@@ -10540,7 +10606,7 @@
     "This command has options the editor doesn't manage, so edit them in your config file": "يحتوي هذا الأمر على خيارات لا يديرها المحرر، لذا قم بتعديلها في ملف التهيئة الخاص بك"
   },
   "This config uses the DMS colors, so they follow your wallpaper.": {
-    "This config uses the DMS colors, so they follow your wallpaper.": ""
+    "This config uses the DMS colors, so they follow your wallpaper.": "يستخدم هذا التكوين ألوان DMS، لذا فهي تتبع خلفية الشاشة الخاصة بك."
   },
   "This connection is temporary and is lost on reboot.": {
     "This connection is temporary and is lost on reboot.": "هذا الاتصال مؤقت وسيتم فقده عند إعادة التشغيل."
@@ -10896,8 +10962,14 @@
   "URL": {
     "URL": "رابط URL"
   },
+  "US (AQI)": {
+    "US (AQI)": ""
+  },
+  "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.": {
+    "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.": ""
+  },
   "UV Index": {
-    "UV Index": "مؤشر الأشعة فوق البنفسجية"
+    "UV Index": "مؤشر أشعة UV"
   },
   "Unavailable": {
     "Unavailable": "غير متاح"
@@ -10916,6 +10988,12 @@
   },
   "Ungrouped": {
     "Ungrouped": "غير مجمعة"
+  },
+  "Unhealthy": {
+    "Unhealthy": ""
+  },
+  "Unhealthy for sensitive groups": {
+    "Unhealthy for sensitive groups": ""
   },
   "Uninstall": {
     "Uninstall": "إلغاء التثبيت"
@@ -11104,7 +11182,7 @@
     "Usage": "الاستخدام"
   },
   "Use DMS Colors": {
-    "Use DMS Colors": ""
+    "Use DMS Colors": "استخدام ألوان DMS"
   },
   "Use Dynamic": {
     "Use Dynamic": "استخدام ديناميكي"
@@ -11179,10 +11257,10 @@
     "Used": "مُستخدم"
   },
   "Used %1 times": {
-    "Used %1 times": ""
+    "Used %1 times": "استُخدم %1 مرة"
   },
   "Used once": {
-    "Used once": ""
+    "Used once": "استُخدم مرة واحدة"
   },
   "User": {
     "User": "مستخدم"
@@ -11310,6 +11388,12 @@
   "Very High": {
     "Very High": "عالية جداً"
   },
+  "Very poor": {
+    "Very poor": ""
+  },
+  "Very unhealthy": {
+    "Very unhealthy": ""
+  },
   "Vibrant": {
     "Vibrant": "نابض بالحياة"
   },
@@ -11393,6 +11477,12 @@
   },
   "W": {
     "W": "W"
+  },
+  "WHO": {
+    "WHO": ""
+  },
+  "WHO guideline": {
+    "WHO guideline": ""
   },
   "Waiting": {
     "Waiting": "في انتظار"
@@ -11628,6 +11718,9 @@
   "With windows on 1 and 4, also shows 2 and 3": {
     "With windows on 1 and 4, also shows 2 and 3": "مع وجود نوافذ على 1 و4، يتم أيضاً عرض 2 و3"
   },
+  "Within guideline": {
+    "Within guideline": ""
+  },
   "Wobble damping": {
     "Wobble damping": "تخميد التذبذب"
   },
@@ -11684,6 +11777,9 @@
   },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": "يتم عرض مساحات العمل حتى العدد المحدد دائمًا ويمكن فتحها"
+  },
+  "Wrap around": {
+    "Wrap around": ""
   },
   "Wrap the app command. %command% is replaced with the actual executable": {
     "Wrap the app command. %command% is replaced with the actual executable": "تغليف أمر التطبيق. يتم استبدال %command% بالملف التنفيذي الفعلي"
@@ -11749,7 +11845,13 @@
     "You're all caught up": "أنت مطلع على كل شيء"
   },
   "Your compositor does not support ext-background blur": {
-    "Your compositor does not support ext-background blur": "مركب النوافذ الخاص بك لا يدعم ext-background blur"
+    "Your compositor does not support ext-background blur": "مدير النوافذ الخاص بك لا يدعم ext-background blur"
+  },
+  "Your config.toml overrides DMS cursor settings: %1": {
+    "Your config.toml overrides DMS cursor settings: %1": ""
+  },
+  "Your config.toml overrides DMS layout settings: %1": {
+    "Your config.toml overrides DMS layout settings: %1": ""
   },
   "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": {
     "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": "تتم إزالة فتحة شاشة الترحيب وأي روابط ذاكرة تخزين مؤقت لمجلدك الرئيسي. قد تكون صلاحيات المسؤول مطلوبة. الإعداد يعيد ربطهم."
@@ -11789,6 +11891,9 @@
   },
   "adverb, wallpaper changes every day at a set time": {
     "Daily": "يومي"
+  },
+  "air quality category": {
+    "Moderate": ""
   },
   "and %1 more": {
     "and %1 more": "و %1 آخرون"

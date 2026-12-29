@@ -478,6 +478,12 @@ Singleton {
         readMonitorsJson(data => {
             const validated = {};
             let dirty = false;
+            const noEdid = CompositorService.isNiri && SettingsData.displayNameMode === "model" ? OutputModel.soleOutputWithoutEdid(outputs) : "";
+            const niriSettings = Object.assign({}, SessionData.niriOutputSettings);
+            if (OutputModel.migrateNoEdidKey(niriSettings, noEdid)) {
+                SessionData.niriOutputSettings = niriSettings;
+                SessionData.saveSettings();
+            }
             for (const entry of (data.configurations || [])) {
                 const fp = configFingerprint(entry);
                 if (!fp)
@@ -487,6 +493,8 @@ Singleton {
                     dirty = true;
                 }
                 if (CompositorService.isHyprland && OutputModel.migrateHyprlandProfileKeys(entry, outputs, SettingsData.displayNameMode))
+                    dirty = true;
+                if (OutputModel.migrateNoEdidKey(entry.outputs, noEdid))
                     dirty = true;
                 if (ensureEnabledOutput(entry))
                     dirty = true;
@@ -792,8 +800,8 @@ Singleton {
         if (hasPendingChanges)
             clearPendingChanges();
         currentOutputSet = newOutputSet;
-        // startup validates before the socket delivers outputs, so legacy hyprland keys can only migrate here
-        if (profilesReady && CompositorService.isHyprland)
+        // startup validates before the socket delivers outputs, so legacy keys can only migrate here
+        if (profilesReady && (CompositorService.isHyprland || (CompositorService.isNiri && OutputModel.soleOutputWithoutEdid(outputs))))
             validateProfiles();
         autoSelectDebounceTimer.restart();
     }
@@ -818,6 +826,9 @@ Singleton {
     Connections {
         target: CompositorService
         function onCompositorChanged() {
+            // niri keys some outputs differently, and detection can finish after they arrived
+            if (CompositorService.isNiri)
+                root.outputs = root.buildOutputsMap();
             root.include.check();
             root.publishActiveProfileModes();
         }
@@ -1029,7 +1040,7 @@ Singleton {
                 "hardware": OutputModel.hyprlandHardware(live.lastIpcObject)
             };
         }
-        return OutputModel.outputsFromWlr(wlrOutputs, liveMonitors);
+        return OutputModel.outputsFromWlr(wlrOutputs, liveMonitors, CompositorService.compositor);
     }
 
     function backendFetchOutputs() {
@@ -1590,14 +1601,14 @@ Singleton {
         const configDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.ConfigLocation));
         const tempFile = configDir + "/niri/dms/.outputs-validate-tmp.kdl";
 
-        Proc.runCommand("niri-validate-write-tmp", ["sh", "-c", `mkdir -p "$(dirname "${tempFile}")" && cat > "${tempFile}" << 'EOF'\n${configContent}EOF`], (output, writeExitCode) => {
+        Proc.runCommand("niri-validate-write-tmp", ["sh", "-c", 'mkdir -p "$(dirname "$1")" && printf \'%s\' "$2" > "$1"', "sh", tempFile, configContent], (output, writeExitCode) => {
             if (writeExitCode !== 0) {
                 validatingConfig = false;
                 validationError = I18n.tr("Failed to write temp file for validation");
                 ToastService.showError(I18n.tr("Config validation failed"), validationError, "", "display-config");
                 return;
             }
-            Proc.runCommand("niri-validate-config", ["sh", "-c", `niri validate -c "${tempFile}" 2>&1`], (validateOutput, validateExitCode) => {
+            Proc.runCommand("niri-validate-config", ["sh", "-c", 'niri validate -c "$1" 2>&1', "sh", tempFile], (validateOutput, validateExitCode) => {
                 validatingConfig = false;
                 Proc.runCommand("niri-validate-cleanup", ["rm", "-f", tempFile], () => {});
                 if (validateExitCode !== 0) {

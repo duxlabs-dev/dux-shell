@@ -205,12 +205,7 @@ Singleton {
     function showsOnScreen(prefs, screen) {
         if (!Array.isArray(prefs) || prefs.length === 0 || prefs.includes("all"))
             return true;
-        const screenKey = SettingsData.getScreenDisplayName(screen);
-        return prefs.some(p => {
-            if (typeof p === "string")
-                return p === screenKey || p === screen?.name;
-            return p?.name === screen?.name || p === screenKey;
-        });
+        return !!screen && SettingsData.isScreenInPreferences(screen, prefs);
     }
 
     function getDefaultSize(widgetType) {

@@ -7,6 +7,7 @@ import QtQuick
 import "../DCommon/Common/Shape.js" as Shape
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import qs.Common
 import qs.Common.settings
 import qs.Services
@@ -25,7 +26,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 53
+    readonly property int settingsConfigVersion: 55
     property var _pendingRefreshModesMigration: null
 
     enum Position {
@@ -459,6 +460,16 @@ Singleton {
     property bool frameCloseGaps: Spec.SPEC.frameCloseGaps.def
     onFrameCloseGapsChanged: saveSettings()
     property string frameLauncherEmergeSide: Spec.SPEC.frameLauncherEmergeSide.def
+    function launcherEmergeSide(screen) {
+        if (launcherStyle === "dock") {
+            const target = screen ?? CompositorService.getFocusedScreen();
+            for (const side of ["bottom", "top", "left", "right"]) {
+                if (dockOccupiesSide(target, side))
+                    return side;
+            }
+        }
+        return frameLauncherEmergeSide || "bottom";
+    }
     onFrameLauncherEmergeSideChanged: saveSettings()
     property bool frameLauncherArcExtender: Spec.SPEC.frameLauncherArcExtender.def
     onFrameLauncherArcExtenderChanged: saveSettings()
@@ -759,6 +770,7 @@ Singleton {
     property bool notepadShowLineNumbers: Spec.SPEC.notepadShowLineNumbers.def
     property bool notepadAutoSave: Spec.SPEC.notepadAutoSave.def
     property string notepadSlideoutSide: Spec.SPEC.notepadSlideoutSide.def
+    property bool notepadUseOverlayLayer: Spec.SPEC.notepadUseOverlayLayer.def
     property string notepadDefaultMode: Spec.SPEC.notepadDefaultMode.def
     property real notepadTransparencyOverride: Spec.SPEC.notepadTransparencyOverride.def
     property real notepadLastCustomTransparency: Spec.SPEC.notepadLastCustomTransparency.def
@@ -797,6 +809,7 @@ Singleton {
     onNotepadShowLineNumbersChanged: saveSettings()
     onNotepadAutoSaveChanged: saveSettings()
     onNotepadSlideoutSideChanged: saveSettings()
+    onNotepadUseOverlayLayerChanged: saveSettings()
     onNotepadDefaultModeChanged: saveSettings()
     onNotepadUseCompositorGapChanged: saveSettings()
     onNotepadEdgeGapChanged: saveSettings()
@@ -1126,14 +1139,42 @@ Singleton {
         return edge === "left" || edge === "right";
     }
 
-    // Popouts hold a snapshot of their bar's config, so this reads the live one.
-    function barCanConnectPopouts(bc) {
+    function barLayerEnv(bc) {
+        return bc?.island === true ? "DMS_DANKISLAND_LAYER" : "DMS_DANKBAR_LAYER";
+    }
+
+    function barLayer(bc) {
         const config = getBarConfig(bc?.id) ?? bc;
-        if (frameEnabled || !config || config.visible === false || config.enabled === false)
-            return false;
+        const island = config?.island === true;
+        const overlay = island ? islandSetting(config, "islandUseOverlayLayer") : config?.useOverlayLayer;
+        return LayerShell.fromEnv(barLayerEnv(config), overlay ? WlrLayer.Overlay : WlrLayer.Top);
+    }
+
+    // Empty when the bar can join its popouts, else what stops it.
+    // Popouts hold a snapshot of their bar's config, so this reads the live one.
+    function barPopoutsBlocker(bc) {
+        const config = getBarConfig(bc?.id) ?? bc;
+        if (frameEnabled)
+            return "frame";
+        if (!config || config.enabled === false)
+            return "disabled";
+        if (config.visible === false)
+            return "hidden";
+        // The bar paints the popout's background, so it can't sit below the app windows.
+        const layer = barLayer(config);
+        if (layer !== WlrLayer.Top && layer !== WlrLayer.Overlay)
+            return "layerEnv";
         if (!isIslandBarConfig(config))
-            return !config.useOverlayLayer && barTransparency(config) > 0;
-        return !isDotBarConfig(config) && !islandSetting(config, "islandUseOverlayLayer") && islandSetting(config, "islandSatellitesEnabled") && islandSetting(config, "islandSatelliteBackground") && islandSatelliteTransparency(config) > 0;
+            return barTransparency(config) > 0 ? "" : "opacity";
+        if (isDotBarConfig(config) || !islandSetting(config, "islandSatellitesEnabled"))
+            return "noSatellites";
+        if (!islandSetting(config, "islandSatelliteBackground"))
+            return "background";
+        return islandSatelliteTransparency(config) > 0 ? "" : "opacity";
+    }
+
+    function barCanConnectPopouts(bc) {
+        return barPopoutsBlocker(bc) === "";
     }
 
     function barConnectsPopouts(bc) {
@@ -1818,6 +1859,11 @@ Singleton {
         return "'" + String(arg).replace(/'/g, "'\\''") + "'";
     }
 
+    // Theme names land in line-based files, where a line break would start another entry.
+    function _singleLine(name) {
+        return String(name ?? "").replace(/[\r\n]+/g, " ");
+    }
+
     // Hand back the theme DMS replaced, unless something else changed it since.
     function restoreIconTheme() {
         const current = GSettings.getCmd("org.gnome.desktop.interface", "icon-theme");
@@ -1962,6 +2008,7 @@ Singleton {
     function _writeGtkIconTheme(gtkThemeName) {
         if (gtkThemeName === "System Default" || gtkThemeName === "")
             return;
+        gtkThemeName = _singleLine(gtkThemeName);
         SessionData.lastAppliedIconTheme = gtkThemeName;
         SessionData.saveSettings();
         // The core is the one GSettings writer when it runs, so it can tell its echoes from outside changes.
@@ -1996,7 +2043,7 @@ Singleton {
 
     function updateQtIconTheme(restored) {
         const resolved = restored || resolveAppliedIconTheme();
-        const qtThemeName = (resolved === "System Default") ? "" : resolved;
+        const qtThemeName = (resolved === "System Default") ? "" : _singleLine(resolved);
         if (!qtThemeName)
             return;
         const home = _homeUrl.replace("file://", "").replace(/'/g, "'\\''");
@@ -2006,12 +2053,13 @@ Singleton {
         update_qt_icon_theme() {
         local config_file="$1"
         local theme_name="$2"
+        local sed_name="$(printf '%s' "$theme_name" | sed 's/[\\\\/&]/\\\\&/g')"
         if [ -f "$config_file" ]; then
         if grep -q "^\\[Appearance\\]" "$config_file"; then
         if grep -q "^icon_theme=" "$config_file"; then
-        sed -i "s/^icon_theme=.*/icon_theme=$theme_name/" "$config_file"
+        sed -i "s/^icon_theme=.*/icon_theme=$sed_name/" "$config_file"
         else
-        sed -i "/^\\[Appearance\\]/a icon_theme=$theme_name" "$config_file"
+        sed -i "/^\\[Appearance\\]/a icon_theme=$sed_name" "$config_file"
         fi
         else
         printf "\\n[Appearance]\\nicon_theme=%s\\n" "$theme_name" >> "$config_file"
@@ -2024,7 +2072,7 @@ Singleton {
         update_qt_icon_theme ${_configDir}/qt6ct/qt6ct.conf '${qtThemeNameEscaped}'
         for kwrite in kwriteconfig6 kwriteconfig5; do
         command -v "$kwrite" >/dev/null 2>&1 || continue
-        "$kwrite" --file ${_configDir}/kdeglobals --group Icons --key Theme '${qtThemeNameEscaped}'
+        "$kwrite" --file ${_configDir}/kdeglobals --group Icons --key Theme -- '${qtThemeNameEscaped}'
         break
         done`;
 
@@ -3010,6 +3058,10 @@ Singleton {
         return WidgetDefaults.option(widgetType, data, key);
     }
 
+    function defaultBatteryDirection(style, verticalHost) {
+        return WidgetDefaults.batteryDirection(style, verticalHost);
+    }
+
     function widgetDefaults(widgetType) {
         return WidgetDefaults.DEFAULTS[widgetType] ?? {};
     }
@@ -3264,25 +3316,80 @@ Singleton {
         return !!config?.enabled;
     }
 
+    function getScreenModel(screen) {
+        return ShellLayout.screenModel(screen);
+    }
+
     function getScreenModelIndex(screen) {
-        return LayoutResolver.screenModelIndex(screen, Quickshell.screens);
+        return LayoutResolver.screenModelIndex(ShellLayout.screenIdentity(screen), ShellLayout.screens);
     }
 
     function getScreenDisplayName(screen) {
         if (!screen)
             return "";
-        if (displayNameMode === "model" && screen.model) {
+        const model = getScreenModel(screen);
+        if (displayNameMode === "model" && model) {
             const modelIndex = getScreenModelIndex(screen);
             if (modelIndex >= 0) {
-                return screen.model + "-" + modelIndex;
+                return model + "-" + modelIndex;
             }
-            return screen.model;
+            return model;
         }
         return screen.name;
     }
 
+    function getScreenKeys(screen) {
+        if (!screen)
+            return [];
+        return LayoutResolver.screenKeys(ShellLayout.screenIdentity(screen), ShellLayout.screens, displayNameMode);
+    }
+
+    function getScreenMigrationKeys(screen) {
+        if (!screen)
+            return [];
+        const keys = getScreenKeys(screen);
+        const info = LayoutResolver.screenInfo(ShellLayout.screenIdentity(screen), ShellLayout.screens);
+        const shared = new Set();
+        for (const other of ShellLayout.realScreens) {
+            if (!other || other.name === screen.name)
+                continue;
+            for (const key of getScreenKeys(other))
+                shared.add(key);
+        }
+        return keys.filter(key => {
+            if (shared.has(key))
+                return false;
+            if (info.modelIndex >= 0 && key === info.model)
+                return false;
+            if (info.legacyIndex >= 0 && key === info.legacyModel)
+                return false;
+            return true;
+        });
+    }
+
+    function screenPreference(screen) {
+        const pref = {
+            name: screen.name,
+            model: getScreenModel(screen)
+        };
+        const modelIndex = getScreenModelIndex(screen);
+        if (modelIndex >= 0)
+            pref.modelIndex = modelIndex;
+        return pref;
+    }
+
+    function getStoredScreenKey(map, screen) {
+        if (!map || !screen)
+            return "";
+        for (const key of getScreenKeys(screen)) {
+            if (map[key] !== undefined)
+                return key;
+        }
+        return "";
+    }
+
     function isScreenInPreferences(screen, prefs) {
-        return LayoutResolver.screenMatches(screen, prefs, Quickshell.screens, displayNameMode);
+        return LayoutResolver.screenMatches(ShellLayout.screenIdentity(screen), prefs, ShellLayout.screens, displayNameMode);
     }
 
     function getFilteredScreens(componentId) {
@@ -3739,17 +3846,17 @@ Singleton {
     function updateXResources() {
         const homeDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.HomeLocation));
         const xresourcesPath = homeDir + "/.Xresources";
-        const themeName = cursorSettings.theme === "System Default" ? systemDefaultCursorTheme : cursorSettings.theme;
-        const size = cursorSettings.size || 24;
+        const themeName = _singleLine(cursorSettings.theme === "System Default" ? systemDefaultCursorTheme : cursorSettings.theme);
+        const size = Number(cursorSettings.size) || 24;
 
         if (!themeName)
             return;
 
         const script = `
-            xresources_file="${xresourcesPath}"
+            xresources_file="$1"
             [ -f "$xresources_file" ] && [ ! -w "$xresources_file" ] && exit 0
-            theme_name="${themeName}"
-            cursor_size="${size}"
+            theme_name="$2"
+            cursor_size="$3"
 
             current_theme=""
             current_size=""
@@ -3772,20 +3879,20 @@ Singleton {
                 touch "$temp_file"
             fi
 
-            echo "Xcursor.theme: $theme_name" >> "$temp_file"
+            printf 'Xcursor.theme: %s\\n' "$theme_name" >> "$temp_file"
             echo "Xcursor.size: $cursor_size" >> "$temp_file"
             mv "$temp_file" "$xresources_file"
             xrdb -merge "$xresources_file" 2>/dev/null || true
         `;
 
-        Quickshell.execDetached(["sh", "-c", script]);
+        Quickshell.execDetached(["sh", "-c", script, "sh", xresourcesPath, themeName, String(size)]);
     }
 
     // XWayland GTK apps read the cursor from settings.ini, so a pick only reaches them through the GTK files.
     function updateGtkCursor() {
         const homeDir = Paths.strip(StandardPaths.writableLocation(StandardPaths.HomeLocation));
-        const themeName = cursorSettings.theme === "System Default" ? systemDefaultCursorTheme : cursorSettings.theme;
-        const size = cursorSettings.size || 24;
+        const themeName = _singleLine(cursorSettings.theme === "System Default" ? systemDefaultCursorTheme : cursorSettings.theme);
+        const size = Number(cursorSettings.size) || 24;
 
         if (!themeName)
             return;
@@ -3796,10 +3903,11 @@ Singleton {
     // settings.ini gains the entries; ~/.gtkrc-2.0 and xsettingsd change only where they already set a cursor.
     function _gtkCursorScript() {
         return `theme="$1"; size="$2"; config_dir="$3"; home_dir="$4"
+        quoted_theme=$(printf '%s' "$theme" | sed 's/[\\\\"]/\\\\&/g')
 
         replace_line() {
             file="$1"; pattern="$2"; line="$3"
-            awk -v p="$pattern" -v l="$line" '$0 ~ p { if (!done) print l; done = 1; next } { print }' "$file" > "$file.dms-tmp.$$" && cat "$file.dms-tmp.$$" > "$file"
+            line="$line" awk -v p="$pattern" '$0 ~ p { if (!done) print ENVIRON["line"]; done = 1; next } { print }' "$file" > "$file.dms-tmp.$$" && cat "$file.dms-tmp.$$" > "$file"
             rm -f "$file.dms-tmp.$$"
         }
 
@@ -3835,13 +3943,13 @@ Singleton {
 
         gtkrc="$home_dir/.gtkrc-2.0"
         if [ -f "$gtkrc" ] && [ -w "$gtkrc" ]; then
-            grep -q '^[[:space:]]*gtk-cursor-theme-name' "$gtkrc" && replace_line "$gtkrc" '^[[:space:]]*gtk-cursor-theme-name' "gtk-cursor-theme-name=\\"$theme\\""
+            grep -q '^[[:space:]]*gtk-cursor-theme-name' "$gtkrc" && replace_line "$gtkrc" '^[[:space:]]*gtk-cursor-theme-name' "gtk-cursor-theme-name=\\"$quoted_theme\\""
             grep -q '^[[:space:]]*gtk-cursor-theme-size' "$gtkrc" && replace_line "$gtkrc" '^[[:space:]]*gtk-cursor-theme-size' "gtk-cursor-theme-size=$size"
         fi
 
         xsettings="$config_dir/xsettingsd/xsettingsd.conf"
         if [ -f "$xsettings" ] && [ -w "$xsettings" ] && grep -q '^[[:space:]]*Gtk/CursorTheme' "$xsettings"; then
-            grep -q '^[[:space:]]*Gtk/CursorThemeName' "$xsettings" && replace_line "$xsettings" '^[[:space:]]*Gtk/CursorThemeName' "Gtk/CursorThemeName \\"$theme\\""
+            grep -q '^[[:space:]]*Gtk/CursorThemeName' "$xsettings" && replace_line "$xsettings" '^[[:space:]]*Gtk/CursorThemeName' "Gtk/CursorThemeName \\"$quoted_theme\\""
             grep -q '^[[:space:]]*Gtk/CursorThemeSize' "$xsettings" && replace_line "$xsettings" '^[[:space:]]*Gtk/CursorThemeSize' "Gtk/CursorThemeSize $size"
             pkill -HUP -x xsettingsd 2>/dev/null
         fi

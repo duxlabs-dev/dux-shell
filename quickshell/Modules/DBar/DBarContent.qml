@@ -51,6 +51,11 @@ Item {
                 center: [],
                 right: []
             },
+            caps: {
+                left: [],
+                center: [],
+                right: []
+            },
             fits: true
         })
     readonly property var overflowSections: _barIsVertical ? [vLeftSection, vCenterSection, vRightSection] : [hLeftSection, hCenterSection, hRightSection]
@@ -97,9 +102,12 @@ Item {
             confineCenter: fitToWidgets,
             restoreMargin: Theme.spacingS
         }, overflowPlan.hidden);
+        const caps = {};
+        for (const name of names)
+            caps[name] = result.sizes[name].map((size, i) => size < sections[name][i].size ? size : 0);
         const next = {
             hidden: result.hidden,
-            sizes: result.sizes,
+            caps,
             fits: result.fits
         };
         if (JSON.stringify(next) !== JSON.stringify(overflowPlan))
@@ -521,9 +529,8 @@ Item {
                 overrideAxisLayout: true
                 forceVerticalLayout: false
                 live: !barWindow.axis.isVertical
+                x: OverflowLayout.exact(parent.width - topBarContent.trailingSectionOffset) - width
                 anchors {
-                    right: parent.right
-                    rightMargin: topBarContent.trailingSectionOffset
                     verticalCenter: parent.verticalCenter
                     verticalCenterOffset: topBarContent.sectionCrossOffset
                 }
@@ -597,9 +604,8 @@ Item {
                 live: barWindow.axis.isVertical
                 width: parent.width
                 height: implicitHeight
+                y: OverflowLayout.exact(parent.height - topBarContent.trailingSectionOffset) - height
                 anchors {
-                    bottom: parent.bottom
-                    bottomMargin: topBarContent.trailingSectionOffset
                     horizontalCenter: parent.horizontalCenter
                     horizontalCenterOffset: topBarContent.sectionCrossOffset
                 }

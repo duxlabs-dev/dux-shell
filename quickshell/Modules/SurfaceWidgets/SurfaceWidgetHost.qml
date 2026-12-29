@@ -10,6 +10,7 @@ Loader {
     property var overflowSurface: null
     property bool live: true
     property real allottedPrimarySize: 0
+    property real drawnPrimarySize: 0
     property string instanceId: widgetData?.id ?? widgetId
     readonly property string registrationId: (surfaceContext?.kind ?? "bar") + ":" + (surfaceContext?.configId ?? barConfig?.id ?? "") + ":" + section + ":" + instanceId
     property int occurrenceOrder: 0
@@ -64,7 +65,7 @@ Loader {
     readonly property bool loadedOnDemand: BarWidgetService.onDemandWidgetIds.includes(widgetId)
     readonly property string componentKey: widgetId === "music" && SettingsData.widgetOption("music", widgetData, "mediaStyle") === "activity" ? "music:activity" : widgetId
 
-    active: (widgetEnabled || loadedOnDemand) && orientationMatches && getWidgetVisible(widgetId, DgopService.dgopAvailable) && (widgetId !== "music" || MprisController.activePlayer !== null || editingBar)
+    active: (widgetEnabled || loadedOnDemand) && orientationMatches && getWidgetVisible(widgetId, DgopService.dgopAvailable) && (componentKey !== "music:activity" || MprisController.activePlayer !== null || editingBar)
     sourceComponent: getWidgetComponent(componentKey, components)
 
     signal contentItemReady(var item)
@@ -79,13 +80,34 @@ Loader {
 
     Binding {
         target: root.item
-        when: root.item && !root.widgetEnabled
+        when: root.item && (!root.widgetEnabled || root.dropsItem)
         property: "visible"
         value: false
+        // Most hidden widgets have no visible binding, only the default true, to restore.
+        restoreMode: Binding.RestoreBindingOrValue
+    }
+
+    // A widget sets surfaceHidden to leave its surface. The bar slides it out (SectionEntry); other hosts drop it at once.
+    property bool animatesHidden: false
+    readonly property bool dropsItem: !animatesHidden && root.item?.surfaceHidden === true
+
+    Binding {
+        target: root.item
+        when: root.dropsItem
+        property: "width"
+        value: 0
         restoreMode: Binding.RestoreBinding
     }
 
-    readonly property var forwardedProperties: ["parentScreen", "section", "widgetThickness", "barThickness", "barSpacing", "barConfig", "blurBarWindow", "axis", "widgetData", "isFirst", "isLast", "sectionSpacing", "sectionAvailablePrimarySize", "isLeftBarEdge", "isRightBarEdge", "isTopBarEdge", "isBottomBarEdge", "crossEdgeExtension", "segmentRole", "surfaceContext", "hostContext", "allottedPrimarySize", "editingBar"]
+    Binding {
+        target: root.item
+        when: root.dropsItem
+        property: "height"
+        value: 0
+        restoreMode: Binding.RestoreBinding
+    }
+
+    readonly property var forwardedProperties: ["parentScreen", "section", "widgetThickness", "barThickness", "barSpacing", "barConfig", "blurBarWindow", "axis", "widgetData", "isFirst", "isLast", "sectionSpacing", "sectionAvailablePrimarySize", "isLeftBarEdge", "isRightBarEdge", "isTopBarEdge", "isBottomBarEdge", "crossEdgeExtension", "segmentRole", "surfaceContext", "hostContext", "allottedPrimarySize", "drawnPrimarySize", "editingBar"]
 
     function forwardProperty(name) {
         if (!item || !(name in item))
@@ -178,6 +200,7 @@ Loader {
     }
     onHostContextChanged: forwardProperty("hostContext")
     onAllottedPrimarySizeChanged: forwardProperty("allottedPrimarySize")
+    onDrawnPrimarySizeChanged: forwardProperty("drawnPrimarySize")
     onEditingBarChanged: forwardProperty("editingBar")
     onRegistrationIdChanged: registerWidgetIfEligible()
     onWidgetIdChanged: registerWidgetIfEligible()

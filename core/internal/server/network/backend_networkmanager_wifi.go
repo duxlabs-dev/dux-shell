@@ -11,6 +11,7 @@ import (
 	"github.com/Wifx/gonetworkmanager/v2"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/qrcode"
+	"github.com/godbus/dbus/v5"
 )
 
 func (b *NetworkManagerBackend) GetWiFiEnabled() (bool, error) {
@@ -554,7 +555,7 @@ func (b *NetworkManagerBackend) updateWiFiNetworks() ([]WiFiNetwork, error) {
 	wifiBSSID := b.state.WiFiBSSID
 	b.stateMutex.RUnlock()
 
-	networks := nmWiFiNetworks(w, apPaths, savedProfiles, nmWiFiLink{
+	networks := b.nmWiFiNetworks(w, apPaths, savedProfiles, nmWiFiLink{
 		connected: wifiConnected,
 		ssid:      currentSSID,
 		bssid:     wifiBSSID,
@@ -576,32 +577,48 @@ type nmWiFiLink struct {
 	signal    uint8
 }
 
-func nmWiFiNetworks(w gonetworkmanager.DeviceWireless, apPaths []gonetworkmanager.AccessPoint, savedProfiles map[string]savedWiFiProfile, link nmWiFiLink, device string) []WiFiNetwork {
+func (b *NetworkManagerBackend) accessPointProps(path dbus.ObjectPath) (map[string]dbus.Variant, error) {
+	obj := b.nmObject(path)
+	if obj == nil {
+		return nil, errors.New("D-Bus connection unavailable")
+	}
+	var props map[string]dbus.Variant
+	err := obj.Call(dbusPropsInterface+".GetAll", 0, dbusNMAccessPointInterface).Store(&props)
+	return props, err
+}
+
+func (b *NetworkManagerBackend) nmWiFiNetworks(w gonetworkmanager.DeviceWireless, apPaths []gonetworkmanager.AccessPoint, savedProfiles map[string]savedWiFiProfile, link nmWiFiLink, device string) []WiFiNetwork {
 	seenSSIDs := make(map[string]int)
 	networks := make([]WiFiNetwork, 0, len(apPaths)+1)
 
 	for _, ap := range apPaths {
-		ssid, err := ap.GetPropertySSID()
-		if err != nil || ssid == "" {
+		props, err := b.accessPointProps(ap.GetPath())
+		if err != nil {
 			continue
 		}
-		mode, _ := ap.GetPropertyMode()
+		ssidBytes, _ := props["Ssid"].Value().([]byte)
+		ssid := string(ssidBytes)
+		if ssid == "" {
+			continue
+		}
+		modeValue, _ := props["Mode"].Value().(uint32)
+		mode := gonetworkmanager.Nm80211Mode(modeValue)
 		if mode == gonetworkmanager.Nm80211ModeAp {
 			continue
 		}
 
-		strength, _ := ap.GetPropertyStrength()
-		bssid, _ := ap.GetPropertyHWAddress()
+		strength, _ := props["Strength"].Value().(uint8)
+		bssid, _ := props["HwAddress"].Value().(string)
 		existingIndex, exists := seenSSIDs[ssid]
 		if exists && !preferWiFiAP(bssid, strength, networks[existingIndex], link.bssid) {
 			continue
 		}
 
-		flags, _ := ap.GetPropertyFlags()
-		wpaFlags, _ := ap.GetPropertyWPAFlags()
-		rsnFlags, _ := ap.GetPropertyRSNFlags()
-		freq, _ := ap.GetPropertyFrequency()
-		maxBitrate, _ := ap.GetPropertyMaxBitrate()
+		flags, _ := props["Flags"].Value().(uint32)
+		wpaFlags, _ := props["WpaFlags"].Value().(uint32)
+		rsnFlags, _ := props["RsnFlags"].Value().(uint32)
+		freq, _ := props["Frequency"].Value().(uint32)
+		maxBitrate, _ := props["MaxBitrate"].Value().(uint32)
 
 		secured := apNeedsCredentials(flags, wpaFlags, rsnFlags)
 
@@ -1200,7 +1217,7 @@ func (b *NetworkManagerBackend) updateAllWiFiDevices() {
 		apPaths, err := devInfo.wireless.GetAccessPoints()
 		var networks []WiFiNetwork
 		if err == nil {
-			networks = nmWiFiNetworks(devInfo.wireless, apPaths, savedProfiles, nmWiFiLink{
+			networks = b.nmWiFiNetworks(devInfo.wireless, apPaths, savedProfiles, nmWiFiLink{
 				connected: connected,
 				ssid:      ssid,
 				bssid:     bssid,

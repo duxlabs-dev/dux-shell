@@ -1590,11 +1590,13 @@
       "style",
       "tile",
       "tiling",
+      "umbriel",
       "window",
       "windows"
     ],
     "page": "theme_surfaces",
-    "description": "Adds a compositor window rule so DMS windows such as Settings open floating"
+    "description": "Adds a compositor window rule so DMS windows such as Settings open floating",
+    "conditionKey": "windowRulesCapable"
   },
   {
     "section": "notificationOverlayEnabled",
@@ -5914,7 +5916,8 @@
       "taskbar",
       "topbar"
     ],
-    "parentLabel": "Bar"
+    "parentLabel": "Bar",
+    "conditionKey": "frameDisabled"
   },
   {
     "section": "connectedPopoutsSatellites",
@@ -5937,7 +5940,7 @@
       "widgets"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled"
+    "conditionKey": "islandUnframed"
   },
   {
     "section": "barCornerStyle",
@@ -7321,6 +7324,7 @@
       "applications",
       "dankisland",
       "default",
+      "dock",
       "drawer",
       "full",
       "island",
@@ -7575,6 +7579,7 @@
       "applications",
       "dankisland",
       "default",
+      "dock",
       "drawer",
       "full",
       "island",
@@ -15266,7 +15271,8 @@
       "mfact",
       "ratio",
       "size",
-      "system"
+      "system",
+      "tile"
     ],
     "conditionKey": "isHyprland"
   },
@@ -15663,15 +15669,21 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [
+      "center tile",
+      "deck",
       "dwindle",
       "general:layout",
       "hyprland",
       "integrations",
       "layout",
       "master",
+      "monocle",
+      "right tile",
       "scrolling",
       "system",
-      "tiling"
+      "tile",
+      "tiling",
+      "vertical tile"
     ],
     "icon": "view_quilt",
     "conditionKey": "isHyprland"
@@ -21910,6 +21922,29 @@
       "video",
       "wallpaper",
       "wallpapers"
+    ],
+    "parentLabel": "Appearance"
+  },
+  {
+    "section": "wallpaperPosition",
+    "label": "Scale",
+    "tabIndex": 71,
+    "category": "Wallpapers",
+    "keywords": [
+      "align",
+      "appearance",
+      "background",
+      "bg",
+      "center",
+      "crop",
+      "desktop",
+      "image",
+      "offset",
+      "picture",
+      "position",
+      "scale",
+      "wallpapers",
+      "zoom"
     ],
     "parentLabel": "Appearance"
   },

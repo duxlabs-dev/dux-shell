@@ -20,4 +20,5 @@ type State struct {
 	Config         Config    `json:"config"`
 	IsLight        bool      `json:"isLight"`
 	NextTransition time.Time `json:"nextTransition"`
+	Pending        bool      `json:"pending,omitempty"`
 }

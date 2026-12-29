@@ -1047,13 +1047,19 @@ Singleton {
     readonly property int standardEasing: Easing.OutCubic
     readonly property int emphasizedEasing: Easing.OutQuart
 
+    readonly property bool _smoothMotion: typeof SettingsData !== "undefined" && SettingsData.springBounce === 0
     readonly property var expressiveCurves: {
-        "expressiveFastSpatial": [0.42, 1.67, 0.21, 0.9, 1, 1],
-        "expressiveDefaultSpatial": [0.38, 1.21, 0.22, 1, 1, 1],
-        "expressiveSlowSpatial": [0.39, 1.29, 0.35, 0.98, 1, 1],
-        "expressiveFastEffects": [0.31, 0.94, 0.34, 1, 1, 1],
-        "expressiveEffects": [0.34, 0.8, 0.34, 1, 1, 1],
-        "expressiveSlowEffects": [0.34, 0.88, 0.34, 1, 1, 1]
+        const fastEffects = [0.31, 0.94, 0.34, 1, 1, 1];
+        const effects = [0.34, 0.8, 0.34, 1, 1, 1];
+        const slowEffects = [0.34, 0.88, 0.34, 1, 1, 1];
+        return {
+            "expressiveFastSpatial": _smoothMotion ? fastEffects : [0.42, 1.67, 0.21, 0.9, 1, 1],
+            "expressiveDefaultSpatial": _smoothMotion ? effects : [0.38, 1.21, 0.22, 1, 1, 1],
+            "expressiveSlowSpatial": _smoothMotion ? slowEffects : [0.39, 1.29, 0.35, 0.98, 1, 1],
+            "expressiveFastEffects": fastEffects,
+            "expressiveEffects": effects,
+            "expressiveSlowEffects": slowEffects
+        };
     }
 
     readonly property bool isDirectionalEffect: AnimVariants.isDirectionalEffect
@@ -1120,10 +1126,16 @@ Singleton {
 
     function springPreset(name) {
         const spec = springSpecs[name];
-        const dampingScale = name.endsWith("Spatial") ? spatialSpringDampingScale : 1;
+        const isSpatial = name.endsWith("Spatial");
+        const dampingScale = isSpatial ? spatialSpringDampingScale : 1;
+        const stiffness = spec[0] / (springScale * springScale);
+        let damping = spec[1] / springScale * dampingScale;
+        // Clamp Smooth spatial springs to critical damping to prevent overshoot.
+        if (isSpatial && _smoothMotion)
+            damping = Math.max(damping, 2 * Math.sqrt(stiffness));
         return {
-            "stiffness": spec[0] / (springScale * springScale),
-            "damping": spec[1] / springScale * dampingScale,
+            "stiffness": stiffness,
+            "damping": damping,
             "mass": 1
         };
     }
@@ -1838,7 +1850,7 @@ Singleton {
         }
     }
 
-    function setDesiredTheme(kind, value, isLight, iconTheme, matugenType, stockColors) {
+    function setDesiredTheme(kind, value, isLight, iconTheme, matugenType, stockColors, terminalColors) {
         if (!matugenAvailable) {
             log.warn("matugen not available or disabled - cannot set system theme");
             return;
@@ -1852,7 +1864,8 @@ Singleton {
                 isLight,
                 iconTheme,
                 matugenType,
-                stockColors
+                stockColors,
+                terminalColors
             };
             return;
         }
@@ -1875,6 +1888,9 @@ Singleton {
         }
         if (stockColors) {
             args.push("--stock-colors", JSON.stringify(stockColors));
+        }
+        if (terminalColors) {
+            args.push("--terminal-colors", JSON.stringify(terminalColors));
         }
         if (typeof SettingsData !== "undefined" && SettingsData.syncModeWithPortal) {
             args.push("--sync-mode-with-portal");
@@ -2075,55 +2091,15 @@ Singleton {
             const selectedMatugenType = SettingsData.matugenScheme || "scheme-tonal-spot";
             const source = wallpaperImagePath || SettingsData.matugenSeedColor || materialWallpaperSeed;
             const kind = source.startsWith("#") ? "hex" : "image";
-            setDesiredTheme(kind, source, isLight, iconTheme, selectedMatugenType, null);
+            setDesiredTheme(kind, source, isLight, iconTheme, selectedMatugenType, null, null);
             return;
         }
 
         let darkTheme, lightTheme;
         if (currentTheme === "custom") {
-            if (customThemeRawData && (customThemeRawData.dark || customThemeRawData.light)) {
-                darkTheme = customThemeRawData.dark || customThemeRawData.light;
-                lightTheme = customThemeRawData.light || customThemeRawData.dark;
-
-                if (customThemeRawData.variants) {
-                    const themeId = customThemeRawData.id || "";
-
-                    if (customThemeRawData.variants.type === "multi" && customThemeRawData.variants.flavors && customThemeRawData.variants.accents) {
-                        const defaults = customThemeRawData.variants.defaults || {};
-                        const darkDefaults = defaults.dark || {};
-                        const lightDefaults = defaults.light || defaults.dark || {};
-                        const storedDark = typeof SettingsData !== "undefined" ? SettingsData.getRegistryThemeMultiVariant(themeId, darkDefaults, "dark") : darkDefaults;
-                        const storedLight = typeof SettingsData !== "undefined" ? SettingsData.getRegistryThemeMultiVariant(themeId, lightDefaults, "light") : lightDefaults;
-                        const darkFlavorId = storedDark.flavor || darkDefaults.flavor || "";
-                        const lightFlavorId = storedLight.flavor || lightDefaults.flavor || "";
-                        const darkAccentId = storedDark.accent || darkDefaults.accent || "";
-                        const lightAccentId = storedLight.accent || lightDefaults.accent || "";
-                        const darkFlavor = findVariant(customThemeRawData.variants.flavors, darkFlavorId);
-                        const lightFlavor = findVariant(customThemeRawData.variants.flavors, lightFlavorId);
-                        const darkAccent = findAccent(customThemeRawData.variants.accents, darkAccentId);
-                        const lightAccent = findAccent(customThemeRawData.variants.accents, lightAccentId);
-                        if (darkFlavor) {
-                            darkTheme = mergeColors(darkTheme, darkFlavor.dark || {});
-                            if (darkAccent)
-                                darkTheme = mergeColors(darkTheme, darkAccent[darkFlavor.id] || {});
-                        }
-                        if (lightFlavor) {
-                            lightTheme = mergeColors(lightTheme, lightFlavor.light || {});
-                            if (lightAccent)
-                                lightTheme = mergeColors(lightTheme, lightAccent[lightFlavor.id] || {});
-                        }
-                    } else if (customThemeRawData.variants.options) {
-                        const selectedVariantId = typeof SettingsData !== "undefined" ? SettingsData.getRegistryThemeVariant(themeId, customThemeRawData.variants.default) : customThemeRawData.variants.default;
-                        const variant = findVariant(customThemeRawData.variants.options, selectedVariantId);
-                        if (variant) {
-                            darkTheme = mergeColors(darkTheme, variant.dark || {});
-                            lightTheme = mergeColors(lightTheme, variant.light || {});
-                        }
-                    }
-                }
-            } else {
-                darkTheme = customThemeData;
-                lightTheme = customThemeData;
+            if (customThemeRawData) {
+                darkTheme = resolveCustomTheme(customThemeRawData, "dark");
+                lightTheme = resolveCustomTheme(customThemeRawData, "light");
             }
         } else {
             darkTheme = StockThemes.getThemeByName(currentTheme, false);
@@ -2137,7 +2113,16 @@ Singleton {
 
         const stockColors = buildMatugenColorsFromTheme(darkTheme, lightTheme);
         const themeData = isLight ? lightTheme : darkTheme;
-        setDesiredTheme("hex", themeData.primary, isLight, iconTheme, themeData.matugen_type, stockColors);
+        setDesiredTheme("hex", themeData.primary, isLight, iconTheme, themeData.matugen_type, stockColors, terminalColorsFromTheme(darkTheme, lightTheme));
+    }
+
+    function terminalColorsFromTheme(darkTheme, lightTheme) {
+        if (!darkTheme.terminalColors && !lightTheme.terminalColors)
+            return null;
+        return {
+            "dark": darkTheme.terminalColors,
+            "light": lightTheme.terminalColors
+        };
     }
 
     function buildMatugenColorsFromTheme(darkTheme, lightTheme) {
@@ -2491,7 +2476,7 @@ Singleton {
             const req = pendingThemeRequest;
             pendingThemeRequest = null;
             log.info("Processing queued theme request");
-            setDesiredTheme(req.kind, req.value, req.isLight, req.iconTheme, req.matugenType, req.stockColors);
+            setDesiredTheme(req.kind, req.value, req.isLight, req.iconTheme, req.matugenType, req.stockColors, req.terminalColors);
         }
     }
 

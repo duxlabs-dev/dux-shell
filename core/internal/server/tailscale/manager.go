@@ -61,6 +61,8 @@ type Manager struct {
 	availabilityCallback atomic.Pointer[func(bool)]
 	authURL              atomic.Pointer[string]
 	authGen              atomic.Uint64
+	notifyGen            atomic.Uint64
+	fetchedGen           atomic.Uint64
 }
 
 // NewManager creates a new Tailscale manager and starts watching the IPN bus.
@@ -103,7 +105,7 @@ func (m *Manager) watchLoop(ctx context.Context) {
 		if err != nil {
 			if !unreachableSent {
 				log.Warnf("[Tailscale] IPN bus subscribe failed: %v", err)
-				m.updateState(&TailscaleState{BackendState: "Unreachable", Prefs: TailscalePrefs{AdvertiseRoutes: []string{}}})
+				m.updateState(&TailscaleState{BackendState: "Unreachable", Prefs: TailscalePrefs{AdvertiseRoutes: []string{}}}, m.notifyGen.Load())
 				unreachableSent = true
 			}
 			if !sleepBackoff(ctx, &backoff) {
@@ -189,6 +191,10 @@ func (m *Manager) debounceLoop(ctx context.Context) {
 			}
 		}
 
+		m.notifyGen.Add(1)
+		if m.subscribers.Len() == 0 {
+			continue
+		}
 		m.fetchAndBroadcast(ctx)
 	}
 }
@@ -201,6 +207,7 @@ func (m *Manager) setAuthURL(u *string) {
 
 func (m *Manager) fetchAndBroadcast(ctx context.Context) {
 	gen := m.authGen.Load()
+	notifyGen := m.notifyGen.Load()
 	statusCtx, cancel := context.WithTimeout(ctx, statusTimeout)
 	defer cancel()
 
@@ -219,7 +226,7 @@ func (m *Manager) fetchAndBroadcast(ctx context.Context) {
 		return
 	}
 
-	m.updateState(state)
+	m.updateState(state, notifyGen)
 }
 
 // fetchState fetches the current status and merges in pref-derived fields
@@ -284,12 +291,17 @@ func splitAdvertisedRoutes(all []netip.Prefix) (routes []netip.Prefix, exitNode 
 	return routes, v4 && v6
 }
 
-func (m *Manager) updateState(state *TailscaleState) {
+func (m *Manager) updateState(state *TailscaleState, notifyGen uint64) {
+	// Held through the broadcast, so subscribers get states in order.
 	m.stateMutex.Lock()
+	defer m.stateMutex.Unlock()
+
+	if notifyGen < m.fetchedGen.Load() {
+		return
+	}
 	unchanged := state.AuthURL == "" && reflect.DeepEqual(m.state, state)
 	m.state = state
-	m.stateMutex.Unlock()
-
+	m.fetchedGen.Store(notifyGen)
 	if unchanged {
 		return
 	}
@@ -326,8 +338,12 @@ func (m *Manager) markAvailable() {
 	}
 }
 
-// GetState returns a copy of the current Tailscale state.
+// GetState returns a copy of the Tailscale state, refreshed first when stale.
 func (m *Manager) GetState() TailscaleState {
+	if m.fetchedGen.Load() != m.notifyGen.Load() {
+		m.fetchAndBroadcast(m.ctx)
+	}
+
 	m.stateMutex.RLock()
 	defer m.stateMutex.RUnlock()
 
@@ -358,6 +374,7 @@ func (m *Manager) Close() {
 
 // RefreshState triggers an immediate status fetch and broadcasts.
 func (m *Manager) RefreshState() {
+	notifyGen := m.notifyGen.Load()
 	ctx, cancel := context.WithTimeout(m.ctx, statusTimeout)
 	defer cancel()
 
@@ -367,7 +384,7 @@ func (m *Manager) RefreshState() {
 		return
 	}
 
-	m.updateState(state)
+	m.updateState(state, notifyGen)
 }
 
 // Connect brings the Tailscale backend up (WantRunning = true).

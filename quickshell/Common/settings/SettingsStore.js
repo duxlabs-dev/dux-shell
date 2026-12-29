@@ -156,6 +156,16 @@ function migrateBatteryWidget(settings) {
     }
 }
 
+// Migration: can be removed after a few releases. v55: v50 moved every "theme" bar to "lowcharging", put them back.
+function migrateBatteryThemeColor(settings) {
+    if (!Array.isArray(settings.barConfigs))
+        return;
+    for (const bar of settings.barConfigs) {
+        if (bar && bar.batteryColorMode === "lowcharging")
+            bar.batteryColorMode = "theme";
+    }
+}
+
 function strengthFromWindowRadius(radius) {
     return Shape.strengthFromRadius((radius ?? Shape.corners.l) * Shape.corners.m / Shape.corners.l);
 }
@@ -802,7 +812,7 @@ function migrateToVersion(obj, targetVersion) {
 
     if (currentVersion < 30 && targetVersion >= 30) {
         if (settings.dmsWindowsFloating === false)
-            settings.dmsWindowsFloatingSeeded = ["niri", "hyprland", "mango"];
+            settings.dmsWindowsFloatingSeeded = ["niri", "hyprland", "mango", "umbriel"];
         delete settings.dmsWindowsFloating;
         settings.configVersion = 30;
     }
@@ -911,6 +921,18 @@ function migrateToVersion(obj, targetVersion) {
     if (currentVersion < 53 && targetVersion >= 53) {
         migrateTerminalOpacityOverride(settings);
         settings.configVersion = 53;
+    }
+
+    if (currentVersion < 54 && targetVersion >= 54) {
+        const seeded = settings.dmsWindowsFloatingSeeded;
+        if (Array.isArray(seeded) && ["niri", "hyprland", "mango"].every(name => seeded.includes(name)) && !seeded.includes("umbriel"))
+            settings.dmsWindowsFloatingSeeded = seeded.concat(["umbriel"]);
+        settings.configVersion = 54;
+    }
+
+    if (currentVersion < 55 && targetVersion >= 55) {
+        migrateBatteryThemeColor(settings);
+        settings.configVersion = 55;
     }
 
     return settings;

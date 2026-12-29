@@ -311,6 +311,9 @@
   "%1 years": {
     "%1 years": "%1 ans"
   },
+  "%1 · %2": {
+    "%1 · %2": ""
+  },
   "%1, line %2": {
     "%1, line %2": "%1, ligne %2"
   },
@@ -334,6 +337,9 @@
   },
   "%1m ago": {
     "%1m ago": "il y a %1 min"
+  },
+  "%1× guideline": {
+    "%1× guideline": ""
   },
   "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.": {
     "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.": "« Alternatif » laisse la clé se déverrouiller d’elle-même. « Deux facteurs » nécessite un mot de passe ou une empreinte d’abord, puis la clé."
@@ -433,6 +439,9 @@
   },
   "AC power": {
     "AC power": "Secteur"
+  },
+  "AQI": {
+    "AQI": ""
   },
   "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": {
     "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": "Les assistants AUR sont interactifs — consultez la fenêtre du terminal pour répondre aux invites. Ce panneau reviendra au repos à la fin de la mise à jour."
@@ -706,6 +715,9 @@
   },
   "Afternoon": {
     "Afternoon": "Après-midi"
+  },
+  "Air Quality": {
+    "Air Quality": ""
   },
   "Airplane mode": {
     "Airplane mode": "Mode avion"
@@ -1391,6 +1403,9 @@
   "Behavior": {
     "Behavior": "Comportement"
   },
+  "Below": {
+    "Below": ""
+  },
   "Bento style only": {
     "Bento style only": "Style Bento uniquement"
   },
@@ -1679,6 +1694,9 @@
   "Camera": {
     "Camera": "Caméra"
   },
+  "Camera notch": {
+    "Camera notch": ""
+  },
   "Cancel all jobs for \"%1\"?": {
     "Cancel all jobs for \"%1\"?": "Annuler tous les jobs pour « %1 » ?"
   },
@@ -1885,6 +1903,12 @@
   },
   "Check status": {
     "Check status": "Vérifier l’état"
+  },
+  "Check that Umbriel accepts the generated config": {
+    "Check that Umbriel accepts the generated config": ""
+  },
+  "Check your compositor config and try again.": {
+    "Check your compositor config and try again.": ""
   },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "Vérifiez votre commande personnalisée dans Paramètres → Dock → Corbeille."
@@ -2474,6 +2498,12 @@
   "Could not read the firewall rules: %1": {
     "Could not read the firewall rules: %1": "Impossible de lire les règles du pare-feu : %1"
   },
+  "Could not update %1": {
+    "Could not update %1": ""
+  },
+  "Could not update the generated %1 config": {
+    "Could not update the generated %1 config": ""
+  },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": "Impossible de charger le mot de passe du point d’accès"
   },
@@ -3014,6 +3044,9 @@
   "Disabled (%1)": {
     "Disabled (%1)": "Désactivées (%1)"
   },
+  "Disabled by %1": {
+    "Disabled by %1": ""
+  },
   "Disabled by Auto": {
     "Disabled by Auto": "Désactivé par Auto"
   },
@@ -3338,6 +3371,9 @@
   "E": {
     "E": "E"
   },
+  "EAQI": {
+    "EAQI": ""
+  },
   "Edge": {
     "Edge": "Bord"
   },
@@ -3545,6 +3581,12 @@
   "Ethernet": {
     "Ethernet": "Ethernet"
   },
+  "European (EAQI)": {
+    "European (EAQI)": ""
+  },
+  "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.": {
+    "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.": ""
+  },
   "Evenly space tabs": {
     "Evenly space tabs": "Espacer les onglets uniformément"
   },
@@ -3646,6 +3688,9 @@
   },
   "Extreme": {
     "Extreme": "Extrême"
+  },
+  "Extremely poor": {
+    "Extremely poor": ""
   },
   "Fade": {
     "Fade": "Fondu"
@@ -3964,6 +4009,9 @@
   },
   "Faint edge on cards, pills and widgets": {
     "Faint edge on cards, pills and widgets": "Bordure discrète sur les cartes, pilules et widgets"
+  },
+  "Fair": {
+    "Fair": ""
   },
   "Family": {
     "Family": "Famille"
@@ -4499,6 +4547,9 @@
   "Golden Hour": {
     "Golden Hour": "Heure dorée"
   },
+  "Good": {
+    "Good": ""
+  },
   "Goth corners": {
     "Goth corners": "Coins gothiques"
   },
@@ -4604,6 +4655,9 @@
   "Hardware": {
     "Hardware": "Matériel"
   },
+  "Hazardous": {
+    "Hazardous": ""
+  },
   "Haze": {
     "Haze": "Brume"
   },
@@ -4648,9 +4702,6 @@
   },
   "Hibernate failed": {
     "Hibernate failed": "Échec de la mise en veille prolongée"
-  },
-  "Hidden": {
-    "Hidden": "Masqué"
   },
   "Hidden (%1)": {
     "Hidden (%1)": "Masqué (%1)"
@@ -5070,6 +5121,9 @@
   "Index numbers": {
     "Index numbers": "Numéros d’index"
   },
+  "Index scale": {
+    "Index scale": ""
+  },
   "Indicator style": {
     "Indicator style": "Style de l’indicateur"
   },
@@ -5111,9 +5165,6 @@
   },
   "Injected palettes": {
     "Injected palettes": "Palettes injectées"
-  },
-  "Inline": {
-    "Inline": "Intégré"
   },
   "Inner authentication": {
     "Inner authentication": "Authentification interne"
@@ -5525,9 +5576,6 @@
   },
   "Layers, fullscreen, exclusive zone": {
     "Layers, fullscreen, exclusive zone": "Couches, plein écran, zone exclusive"
-  },
-  "Layout": {
-    "Layout": "Disposition"
   },
   "Layout overrides": {
     "Layout overrides": "Remplacements de disposition"
@@ -5976,6 +6024,9 @@
   "Match folder colors to theme": {
     "Match folder colors to theme": "Accorder les couleurs des dossiers au thème"
   },
+  "Match notch color": {
+    "Match notch color": ""
+  },
   "Match type": {
     "Match type": "Type de correspondance"
   },
@@ -6074,6 +6125,9 @@
   },
   "Maximum title width": {
     "Maximum title width": "Largeur maximale du titre"
+  },
+  "Mean PM2.5 of the past 24 hours in µg/m³": {
+    "Mean PM2.5 of the past 24 hours in µg/m³": ""
   },
   "Media / Launcher": {
     "Media / Launcher": "Multimédia / Lanceur"
@@ -7404,6 +7458,9 @@
   "Override border size": {
     "Override border size": "Remplacer la taille de bordure"
   },
+  "Override frame radius": {
+    "Override frame radius": ""
+  },
   "Override global window opacity": {
     "Override global window opacity": "Remplacer l’opacité globale des fenêtres"
   },
@@ -7443,6 +7500,9 @@
   "PIN": {
     "PIN": "PIN"
   },
+  "PM2.5 %1 µg/m³": {
+    "PM2.5 %1 µg/m³": ""
+  },
   "Package name (e.g., docker)": {
     "Package name (e.g., docker)": "Nom du paquet (ex. : docker)"
   },
@@ -7466,6 +7526,9 @@
   },
   "Paged grid": {
     "Paged grid": "Grille paginée"
+  },
+  "Paints the compact island black so it blends with the camera notch": {
+    "Paints the compact island black so it blends with the camera notch": ""
   },
   "Pair": {
     "Pair": "Appairer"
@@ -7814,6 +7877,9 @@
   },
   "Polkit integration is disabled. User management requires Polkit to elevate privileges.": {
     "Polkit integration is disabled. User management requires Polkit to elevate privileges.": "L’intégration Polkit est désactivée. La gestion des utilisateurs nécessite Polkit pour élever les privilèges."
+  },
+  "Poor": {
+    "Poor": ""
   },
   "Popout": {
     "Popout": "Panneau"
@@ -9056,9 +9122,6 @@
   },
   "Search sessions...": {
     "Search sessions...": "Chercher les sessions…"
-  },
-  "Search settings": {
-    "Search settings": "Rechercher dans les paramètres"
   },
   "Search shortcuts...": {
     "Search shortcuts...": "Rechercher un raccourci…"
@@ -10425,6 +10488,9 @@
   "The highlighted marker shows the UV category: low, moderate, high, very high, or extreme.": {
     "The highlighted marker shows the UV category: low, moderate, high, very high, or extreme.": "Le repère mis en évidence indique la catégorie UV : faible, modéré, élevé, très élevé ou extrême."
   },
+  "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.": {
+    "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.": ""
+  },
   "The job queue of this printer is empty": {
     "The job queue of this printer is empty": "La file d’attente d’impression est vide"
   },
@@ -10896,6 +10962,12 @@
   "URL": {
     "URL": "URL"
   },
+  "US (AQI)": {
+    "US (AQI)": ""
+  },
+  "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.": {
+    "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.": ""
+  },
   "UV Index": {
     "UV Index": "Indice UV"
   },
@@ -10916,6 +10988,12 @@
   },
   "Ungrouped": {
     "Ungrouped": "Non groupé"
+  },
+  "Unhealthy": {
+    "Unhealthy": ""
+  },
+  "Unhealthy for sensitive groups": {
+    "Unhealthy for sensitive groups": ""
   },
   "Uninstall": {
     "Uninstall": "Désinstaller"
@@ -11310,6 +11388,12 @@
   "Very High": {
     "Very High": "Très élevée"
   },
+  "Very poor": {
+    "Very poor": ""
+  },
+  "Very unhealthy": {
+    "Very unhealthy": ""
+  },
   "Vibrant": {
     "Vibrant": "Vif"
   },
@@ -11393,6 +11477,12 @@
   },
   "W": {
     "W": "O"
+  },
+  "WHO": {
+    "WHO": ""
+  },
+  "WHO guideline": {
+    "WHO guideline": ""
   },
   "Waiting": {
     "Waiting": "En attente"
@@ -11628,6 +11718,9 @@
   "With windows on 1 and 4, also shows 2 and 3": {
     "With windows on 1 and 4, also shows 2 and 3": "Avec des fenêtres sur 1 et 4, affiche aussi 2 et 3"
   },
+  "Within guideline": {
+    "Within guideline": ""
+  },
   "Wobble damping": {
     "Wobble damping": "Amortissement de l’ondulation"
   },
@@ -11684,6 +11777,9 @@
   },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": "Les espaces de travail jusqu’à ce nombre sont toujours affichés et peuvent être ouverts"
+  },
+  "Wrap around": {
+    "Wrap around": ""
   },
   "Wrap the app command. %command% is replaced with the actual executable": {
     "Wrap the app command. %command% is replaced with the actual executable": "Englobe la commande de l’application. %command% est remplacé par l’exécutable réel"
@@ -11751,6 +11847,12 @@
   "Your compositor does not support ext-background blur": {
     "Your compositor does not support ext-background blur": "Votre compositeur ne prend pas en charge le flou ext-background"
   },
+  "Your config.toml overrides DMS cursor settings: %1": {
+    "Your config.toml overrides DMS cursor settings: %1": ""
+  },
+  "Your config.toml overrides DMS layout settings: %1": {
+    "Your config.toml overrides DMS layout settings: %1": ""
+  },
   "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": {
     "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": "Votre emplacement sur l’écran de connexion et les liens de cache vers votre dossier personnel sont supprimés. Un accès administrateur peut être requis. Configurer les lie à nouveau."
   },
@@ -11789,6 +11891,9 @@
   },
   "adverb, wallpaper changes every day at a set time": {
     "Daily": "Quotidien"
+  },
+  "air quality category": {
+    "Moderate": ""
   },
   "and %1 more": {
     "and %1 more": "et %1 de plus"

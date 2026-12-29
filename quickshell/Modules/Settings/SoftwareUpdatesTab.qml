@@ -141,6 +141,7 @@ Item {
         case "rpm":
         case "dpkg":
         case "xbps":
+        case "moss":
             return SystemUpdateService.shellPackageName || SystemUpdateService.shellInstallMethod;
         case "nix":
             return "Nix";
@@ -268,6 +269,8 @@ Item {
             text = I18n.tr("%1 package will be installed via %2.", "singular, %1 is 1, %2 the package managers").arg(1).arg(via);
         else
             text = I18n.tr("%1 packages will be installed via %2.", "plural, %1 is a package count, %2 the package managers").arg(pkgs.length).arg(via);
+        if (SystemUpdateService.removalNotice)
+            text += "\n\n" + SystemUpdateService.removalNotice;
         if (!root.upgradeRunsInTerminal)
             return text;
         return text + " " + I18n.tr("Runs in a terminal.", "system update confirmation, the upgrade opens a terminal window");

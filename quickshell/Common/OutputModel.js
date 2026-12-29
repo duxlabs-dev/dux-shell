@@ -44,12 +44,15 @@ function identifiesByModel(output, displayNameMode) {
     return hasModelIdentity(output, displayNameMode) && !output.identityShared;
 }
 
-function markSharedIdentities(outputs) {
+function markSharedIdentities(outputs, compositor) {
     const owners = {};
     for (const name in outputs) {
         const output = outputs[name];
         if (!output.make || !output.model)
             continue;
+        // niri only matches a monitor without EDID by connector
+        if (compositor === "niri" && lacksEdid(output))
+            output.identityShared = true;
         const identity = niriModelName(output);
         owners[identity] = (owners[identity] || []).concat(output);
     }
@@ -63,6 +66,10 @@ function markSharedIdentities(outputs) {
 
 function niriModelName(output) {
     return output.make + " " + output.model + " " + (output.serial || "Unknown");
+}
+
+function lacksEdid(output) {
+    return output?.make === "Unknown" && output.model === "Unknown" && !output.serial;
 }
 
 function niriIdentifier(output, name, displayNameMode) {
@@ -137,6 +144,21 @@ function migrateHyprlandProfileKeys(configEntry, outputs, displayNameMode) {
     return changed;
 }
 
+function soleOutputWithoutEdid(outputs) {
+    const names = Object.keys(outputs).filter(name => lacksEdid(outputs[name]));
+    return names.length === 1 ? names[0] : "";
+}
+
+// niri profiles and settings saved such a monitor under its model name before it was keyed by connector
+function migrateNoEdidKey(saved, connector) {
+    const oldKey = "Unknown Unknown Unknown";
+    if (!connector || !saved || !(oldKey in saved) || connector in saved)
+        return false;
+    saved[connector] = saved[oldKey];
+    delete saved[oldKey];
+    return true;
+}
+
 // index just past the string starting at i, or -1; raw strings (r#"…"#, #"…"#) have no escapes
 function kdlStringEnd(text, i) {
     const ch = text[i];
@@ -163,7 +185,7 @@ function kdlStringEnd(text, i) {
 // a /- slashdash comments out the whole output node, so its body is skipped but not kept
 function extractNiriOutputBlocks(content) {
     const blocks = [];
-    const headerRegex = /(\/-\s*)?\boutput\s+"([^"]+)"\s*\{/g;
+    const headerRegex = /(\/-\s*)?\boutput\s+"((?:[^"\\]|\\.)+)"\s*\{/g;
     let match;
     while ((match = headerRegex.exec(content)) !== null) {
         const start = headerRegex.lastIndex;
@@ -184,7 +206,7 @@ function extractNiriOutputBlocks(content) {
         }
         if (!match[1])
             blocks.push({
-                "name": match[2],
+                "name": match[2].replace(/\\(["\\])/g, "$1"),
                 "body": content.slice(start, i - 1)
             });
         headerRegex.lastIndex = i;
@@ -646,7 +668,7 @@ function mangoMonitorRuleLines(outputsData, existingText) {
     return lines;
 }
 
-function outputsFromWlr(wlrOutputs, liveMonitors) {
+function outputsFromWlr(wlrOutputs, liveMonitors, compositor) {
     const map = {};
     for (const output of wlrOutputs) {
         const normalizedModes = (output.modes || []).map(m => ({
@@ -685,7 +707,7 @@ function outputsFromWlr(wlrOutputs, liveMonitors) {
         map[output.name].logical.scale = live.scale || 1.0;
         map[output.name].logical.transform = transformName(live.transformIndex ?? 0);
     }
-    markSharedIdentities(map);
+    markSharedIdentities(map, compositor);
     return map;
 }
 

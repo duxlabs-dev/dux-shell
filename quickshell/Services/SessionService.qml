@@ -35,6 +35,7 @@ Singleton {
     property string sessionId: ""
     property string sessionPath: ""
     property bool locked: false
+    property int lockRequests: 0
     property bool active: false
     property bool idleHint: false
     property bool lockedHint: false
@@ -1085,10 +1086,12 @@ printf 'uwsm=%s\nelogind=%s\nloginctl=%s\nsystemctl=%s\nusermgr=%s\nhibernate=%s
     function updateLoginctlState(state) {
         const wasLocked = locked;
         const wasSleeping = preparingForSleep;
+        const lockRequested = lockRequests !== (state.lockRequests || 0) && !IdleService.isShellLocked;
 
         sessionId = state.sessionId || "";
         sessionPath = state.sessionPath || "";
         locked = state.locked || false;
+        lockRequests = state.lockRequests || 0;
         active = state.active || false;
         idleHint = state.idleHint || false;
         lockedHint = state.lockedHint || false;
@@ -1098,7 +1101,7 @@ printf 'uwsm=%s\nelogind=%s\nloginctl=%s\nsystemctl=%s\nusermgr=%s\nhibernate=%s
         seat = state.seat || "";
         display = state.display || "";
 
-        if (locked && !wasLocked) {
+        if (locked && (!wasLocked || lockRequested)) {
             sessionLocked();
         } else if (!locked && wasLocked) {
             sessionUnlocked();

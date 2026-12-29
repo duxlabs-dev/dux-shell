@@ -23,6 +23,19 @@ function resolve(configs, options = {}, screen = screens[0]) {
     });
 }
 
+test("screen models prefer the wlr output head and ignore Unknown from wl_output", () => {
+    assert.equal(resolver.screenModel({ model: "Unknown" }, { model: "Panel" }), "Panel");
+    assert.equal(resolver.screenModel({ model: "Panel" }, { model: "Unknown" }), "Panel");
+    assert.equal(resolver.screenModel({ model: "Panel" }, null), "Panel");
+    assert.equal(resolver.screenModel({ model: "Unknown" }, { model: "Unknown" }), "");
+    assert.equal(resolver.screenModel({ model: "" }, { model: "  " }), "");
+    assert.equal(resolver.screenModel({ model: "Unknown" }, null, "CachedPanel"), "CachedPanel");
+    assert.equal(resolver.screenModel({ model: "Panel" }, null, "CachedPanel"), "Panel");
+    assert.equal(resolver.screenModel({ model: "Unknown" }, { model: "Panel" }, "CachedPanel"), "Panel");
+    assert.equal(resolver.screenModel({ model: "Unknown" }, { model: "" }, "CachedPanel"), "");
+    assert.equal(resolver.screenModel({ model: "Unknown" }, { model: "Unknown" }, "CachedPanel"), "");
+});
+
 test("island metrics clamp each setting and a default reservation follows the pill", () => {
     assert.deepEqual(plain(resolver.islandMetrics({}, islandDefaults)), { reserve: 42, compact: 38, gap: 4, thickness: 42, wraps: false, below: false });
     assert.deepEqual(plain(resolver.islandMetrics({ islandCompactThickness: 60 }, islandDefaults)), { reserve: 64, compact: 60, gap: 4, thickness: 64, wraps: false, below: false });
@@ -79,6 +92,46 @@ test("model assignments follow screen position and preserve connector matching",
         assert.equal(resolver.screenMatches(screens[1], preferences, screens, mode), expected);
     const moved = [{ ...screens[0], x: 1920 }, { ...screens[1], x: 0 }];
     assert.equal(resolver.screenModelIndex(moved[1], moved), 0);
+});
+
+test("unknown models fall back to connector matching and accept legacy Unknown preferences", () => {
+    const unknown = [{ ...screens[0], model: "Unknown" }, { ...screens[1], model: "Unknown" }];
+    const resolved = [{ ...screens[0], model: "Panel", legacyModel: "Unknown" }, { ...screens[1], model: "Panel", legacyModel: "Unknown" }];
+    assert.equal(resolver.screenModelIndex(unknown[0], unknown), -1);
+    assert.equal(resolver.screenMatches(unknown[1], [{ name: "DP-2", model: "Panel" }], unknown, "model"), true);
+    assert.equal(resolver.screenMatches(unknown[1], [{ name: "DP-1", model: "Panel" }], unknown, "model"), false);
+    assert.equal(resolver.screenMatches(unknown[1], [{ name: "DP-2" }], unknown, "model"), true);
+    assert.equal(resolver.screenMatches(unknown[0], [{ model: "Unknown", modelIndex: 0 }], unknown, "model"), true);
+    assert.equal(resolver.screenMatches(unknown[1], [{ model: "Unknown", modelIndex: 0 }], unknown, "model"), false);
+    assert.equal(resolver.screenMatches(unknown[1], ["Unknown-1"], unknown, "model"), true);
+    assert.equal(resolver.screenMatches(unknown[1], ["Unknown"], unknown, "model"), false);
+    assert.equal(resolver.screenMatches(resolved[0], [{ name: "DP-1", model: "Unknown", modelIndex: 0 }], resolved, "model"), true);
+    assert.equal(resolver.screenMatches(resolved[0], [{ name: "DP-2", model: "Unknown", modelIndex: 1 }], resolved, "model"), false);
+    assert.equal(resolver.screenMatches(resolved[0], [{ model: "Unknown", modelIndex: 0 }], resolved, "model"), true);
+    assert.equal(resolver.screenMatches(resolved[1], [{ model: "Unknown", modelIndex: 1 }], resolved, "model"), true);
+    assert.equal(resolver.screenMatches(resolved[0], ["Unknown-0"], resolved, "model"), true);
+    assert.equal(resolver.screenMatches(resolved[0], ["Panel-0"], resolved, "model"), true);
+    assert.equal(resolver.screenMatches(resolved[0], ["Panel"], resolved, "model"), false);
+    const reidentified = [{ ...screens[0], model: "Panel", legacyModel: "OldPanel" }, { ...screens[1], model: "Panel", legacyModel: "OldPanel" }];
+    assert.equal(resolver.screenMatches(reidentified[0], [{ name: "DP-1", model: "StaleModel" }], reidentified, "model"), false);
+    assert.equal(resolver.screenMatches(reidentified[0], [{ name: "DP-1", model: "OldPanel" }], reidentified, "model"), true);
+    assert.equal(resolver.screenMatches(reidentified[0], [{ model: "OldPanel" }], reidentified, "model"), true);
+    assert.equal(resolver.screenMatches(reidentified[0], [{ name: "DP-2", model: "StaleModel" }], reidentified, "model"), false);
+});
+
+test("duplicate model indexes do not also match by connector after a position swap", () => {
+    const swapped = [{ ...screens[0], x: 1920 }, { ...screens[1], x: 0 }];
+    const pref = [{ name: "DP-1", model: "Panel", modelIndex: 0 }];
+    assert.equal(resolver.screenMatches(swapped[0], pref, swapped, "model"), false);
+    assert.equal(resolver.screenMatches(swapped[1], pref, swapped, "model"), true);
+});
+
+test("system mode matches indexed resolved and legacy model preferences", () => {
+    const resolved = [{ ...screens[0], model: "Panel", legacyModel: "Unknown" }, { ...screens[1], model: "Panel", legacyModel: "Unknown" }];
+    assert.equal(resolver.screenMatches(resolved[1], ["Panel-1"], resolved, "system"), true);
+    assert.equal(resolver.screenMatches(resolved[1], ["Unknown-1"], resolved, "system"), true);
+    assert.equal(resolver.screenMatches(resolved[1], [{ model: "Panel", modelIndex: 1 }], resolved, "system"), true);
+    assert.equal(resolver.screenMatches(resolved[0], [{ model: "Panel", modelIndex: 1 }], resolved, "system"), false);
 });
 
 test("mixed configs coexist in config order on a horizontal and a vertical edge in every frame mode", () => {

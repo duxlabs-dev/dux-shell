@@ -534,11 +534,11 @@ Column {
 
             SettingsToggleRow {
                 tab: "theme"
-                tags: ["floating", "window", "tile", "tiling", "compositor", "rule", "niri", "hyprland", "mango"]
+                tags: ["floating", "window", "tile", "tiling", "compositor", "rule", "niri", "hyprland", "mango", "umbriel"]
                 settingKey: "dmsWindowsFloating"
                 text: I18n.tr("Open floating")
                 description: I18n.tr("Adds a compositor window rule so DMS windows such as Settings open floating", "theme floating windows section, open floating toggle description")
-                visible: windowRulesInclude.compositorSupported
+                visible: CompositorService.supportsWindowRules
                 checked: CompositorService.dmsWindowFloatingActive
                 modified: !checked
                 resetByKeys: false
@@ -552,7 +552,7 @@ Column {
 
             IncludeSetupBanner {
                 include: windowRulesInclude
-                visibleCondition: windowRulesInclude.compositorSupported && CompositorService.dmsWindowFloatingActive
+                visibleCondition: windowRulesInclude.compositorSupported && (CompositorService.isUmbriel ? CompositorService.dmsWindowFloatingRuleExists : CompositorService.dmsWindowFloatingActive)
             }
         }
     }

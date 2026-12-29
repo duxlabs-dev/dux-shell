@@ -219,7 +219,7 @@ Item {
 
     function loadWindowRules() {
         const compositor = CompositorService.compositor;
-        if (compositor !== "niri" && compositor !== "hyprland" && compositor !== "mango") {
+        if (!CompositorService.supportsWindowRules) {
             windowRulesInclude.checking = false;
             windowRules = [];
             externalRules = [];
@@ -237,7 +237,7 @@ Item {
             try {
                 const result = JSON.parse(output.trim());
                 const allRules = result.rules || [];
-                CompositorService.syncDmsWindowFloatingRule(allRules);
+                CompositorService.syncDmsWindowFloatingRule(allRules, undefined, result.dmsStatus?.included !== false);
                 windowRules = allRules.filter(r => (r.source || "").includes("dms/windowrules") && r.id !== CompositorService.dmsOpaqueRuleId);
                 externalRules = allRules.filter(r => !(r.source || "").includes("dms/windowrules"));
                 windowRulesInclude.applyStatus(result.dmsStatus);
@@ -254,7 +254,7 @@ Item {
             return;
         }
         const compositor = CompositorService.compositor;
-        if (compositor !== "niri" && compositor !== "hyprland" && compositor !== "mango")
+        if (!CompositorService.supportsWindowRules)
             return;
 
         Proc.runCommand("remove-windowrule", [Proc.dmsBin, "config", "windowrules", "remove", compositor, ruleId], (output, exitCode) => {
@@ -274,7 +274,7 @@ Item {
             return;
         }
         const compositor = CompositorService.compositor;
-        if (compositor !== "niri" && compositor !== "hyprland" && compositor !== "mango")
+        if (!CompositorService.supportsWindowRules)
             return;
         const previous = windowRules;
         const reordered = indices.map(index => previous[index]);

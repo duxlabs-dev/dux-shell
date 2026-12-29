@@ -1,4 +1,5 @@
 .pragma library
+.import "./ColorValue.js" as ColorValue
 
 // Bar widget ids that settings v49 merged into one sysmon widget.
 var SYSMON_LEGACY_IDS = ["cpuUsage", "memUsage", "diskUsage", "cpuTemp", "gpuTemp", "network_speed_monitor"];
@@ -234,7 +235,6 @@ var DEFAULTS = {
         trayIconSpacing: 0
     },
     battery: {
-        batteryDirection: "horizontal",
         batterySeparator: "gap",
         batteryDevices: [
             {
@@ -248,7 +248,7 @@ var DEFAULTS = {
         showBatteryTimeOnlyOnBattery: false,
         showBatteryPowerCharging: false,
         showBatteryPowerDischarging: false,
-        batteryStyle: "solid",
+        batteryStyle: "icon",
         scrollEnabled: true
     },
     controlCenterButton: {
@@ -364,9 +364,14 @@ function removedGlobals() {
     return out;
 }
 
+// Without a saved direction the icon stands upright and a meter runs along its bar or dock.
+function batteryDirection(style, verticalHost) {
+    return style === "icon" || verticalHost ? "vertical" : "horizontal";
+}
+
 function option(widgetType, data, key) {
     if (data && data[key] !== undefined)
-        return data[key];
+        return key === "launcherLogoColorOverride" ? ColorValue.stringify(data[key]) : data[key];
     var defaults = DEFAULTS[widgetType];
     return defaults ? defaults[key] : undefined;
 }

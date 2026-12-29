@@ -23,11 +23,11 @@ func (b dnfBackend) Repo() RepoKind       { return RepoSystem }
 func (b dnfBackend) NeedsAuth() bool      { return true }
 func (b dnfBackend) RunsInTerminal() bool { return false }
 
-func (b dnfBackend) IsAvailable(ctx context.Context) bool {
+func (b dnfBackend) IsAvailable(_ context.Context) bool {
 	if !commandExists(b.bin) {
 		return false
 	}
-	if commandExists("rpm-ostree") && ostreeBooted(ctx) {
+	if commandExists("rpm-ostree") && ostreeBooted() {
 		return false
 	}
 	return true

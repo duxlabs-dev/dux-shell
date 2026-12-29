@@ -717,7 +717,6 @@ Item {
             popoutTarget: PopoutService.controlCenterLoader?.item ?? null
             parentScreen: surfaceContext.screen
             screenName: surfaceContext.screen?.name || ""
-            screenModel: surfaceContext.screen?.model || ""
             widgetData: parent.widgetData
 
             Component.onCompleted: {

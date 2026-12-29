@@ -808,7 +808,6 @@ func (m *Manager) Close() {
 
 	if m.signals != nil {
 		m.dbusConn.RemoveSignal(m.signals)
-		close(m.signals)
 	}
 	for _, rule := range bluezMatchRules {
 		_ = m.dbusConn.RemoveMatchSignal(rule...)
