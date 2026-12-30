@@ -103,6 +103,7 @@ Item {
     }
     readonly property real surfaceOpacity: root.effectiveSurfaceColor.a
     readonly property bool shadowEnabled: !root.chromeless && root.surfaceOpacity > 0 && Theme.elevationEnabled && SettingsData.barElevationEnabled
+    readonly property real shadowAlpha: shadowEnabled ? Theme.elevationShadowAlpha(Theme.elevationLevel2) : 0
     readonly property string autoBarShadowDirection: root.controller.edge
     readonly property string effectiveShadowDirection: Theme.elevationLightDirection === "autoBar" ? autoBarShadowDirection : Theme.elevationLightDirection
     readonly property real currentSurfaceRadius: Math.max(0, motion.currentTopLeftRadius, motion.currentBottomLeftRadius)
@@ -439,6 +440,10 @@ Item {
     MorphSurface {
         id: island
         motion: root.surfaceMotion
+        maskSafe: true
+        shadowAlpha: !root.embedded || (root.ownColor && root.embeddedOverhang > 0) ? root.shadowAlpha : 0
+        // With a color of its own the overhang paints the same edge again.
+        layers: root.embedded && root.ownColor && root.embeddedOverhang > 0 ? 2 : 1
 
         x: root.currentVisualX
         y: root.currentVisualY
@@ -465,7 +470,8 @@ Item {
             }
         }
 
-        Rectangle {
+        MaskedRectangle {
+            maskSafe: true
             anchors.fill: parent
             visible: root.compactBackground && !root.ownColor && opacity > 0
             opacity: 1 - root.morphProgress
@@ -651,6 +657,9 @@ Item {
                         id: overhang
 
                         motion: root.surfaceMotion
+                        maskSafe: true
+                        shadowAlpha: root.shadowAlpha
+                        layers: root.ownColor ? 2 : 1
                         x: root.currentVisualX - overhangClip.x
                         y: root.currentVisualY - overhangClip.y
                         width: root.currentVisualWidth
@@ -663,6 +672,8 @@ Item {
             GothCorner {
                 id: leadingCorner
 
+                maskSafe: true
+                shadowAlpha: root.shadowAlpha
                 visible: root.joinRadius > 0 && root.joinCrossRadius > 0
                 radiusX: root.isVertical ? root.joinCrossRadius : root.joinRadius
                 radiusY: root.isVertical ? root.joinRadius : root.joinCrossRadius
@@ -675,6 +686,8 @@ Item {
             GothCorner {
                 id: trailingCorner
 
+                maskSafe: true
+                shadowAlpha: root.shadowAlpha
                 visible: root.joinRadius > 0 && root.joinCrossRadius > 0
                 radiusX: root.isVertical ? root.joinCrossRadius : root.joinRadius
                 radiusY: root.isVertical ? root.joinRadius : root.joinCrossRadius

@@ -386,6 +386,7 @@ Item {
         id: blurBarRegionComp
 
         SurfaceBlurRegion {
+            maskSafe: !barChromeLoader.joined && !(barWindow.barConfig?.borderEnabled ?? false)
             x: topBarMouseArea.x + barUnitInset.x + topBarSlide.x
             y: topBarMouseArea.y + barUnitInset.y + topBarSlide.y
             width: barUnitInset.width
@@ -418,6 +419,7 @@ Item {
             id: wingRegion
 
             property var wing
+            maskSafe: !barChromeLoader.joined && !(barWindow.barConfig?.borderEnabled ?? false)
 
             readonly property real sx: topBarMouseArea.x + barUnitInset.x + topBarSlide.x + barBackground.x
             readonly property real sy: topBarMouseArea.y + barUnitInset.y + topBarSlide.y + barBackground.y
@@ -444,6 +446,7 @@ Item {
         // Region geometry is int; round inward so the region stays inside the antialiased fill.
         SurfaceBlurRegion {
             fillAlpha: barWindow.islandHost?.surfaceOpacity ?? 1
+            maskSafe: !barChromeLoader.joined
 
             readonly property real left: topBarMouseArea.x + islandLoader.x + topBarSlide.x + (barWindow.islandHost?.currentVisualX ?? 0)
             readonly property real top: topBarMouseArea.y + islandLoader.y + topBarSlide.y + (barWindow.islandHost?.currentVisualY ?? 0)
@@ -467,6 +470,7 @@ Item {
             id: joinRegion
 
             fillAlpha: barWindow.islandHost?.surfaceOpacity ?? 1
+            maskSafe: !barChromeLoader.joined
 
             property Item corner
             property bool trailing: false
@@ -560,6 +564,7 @@ Item {
             id: satelliteRegion
 
             property Item surface
+            maskSafe: !barWindow.barPaintsPopouts
 
             readonly property real sx: topBarMouseArea.x + barUnitInset.x + topBarSlide.x + surface.x
             readonly property real sy: topBarMouseArea.y + barUnitInset.y + topBarSlide.y + surface.y
@@ -638,6 +643,7 @@ Item {
 
             property bool atRight: false
             property bool atBottom: false
+            maskSafe: !barChromeLoader.joined && !(barWindow.barConfig?.borderEnabled ?? false)
 
             readonly property real r: barBackground.rt
             readonly property bool attachedEdgeCorner: (barBackground.isTop && !atBottom) || (barBackground.isBottom && atBottom) || (barBackground.isLeft && !atRight) || (barBackground.isRight && atRight)

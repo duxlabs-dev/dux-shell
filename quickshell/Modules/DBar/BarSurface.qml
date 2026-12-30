@@ -228,6 +228,8 @@ Item {
     MorphSurface {
         id: body
         motion: motion
+        maskSafe: !(root.barConfig?.borderEnabled ?? false)
+        shadowAlpha: root.shadowAlpha
         x: Math.max(0, root.axis.isVertical ? motion.currentOffsetCross : (root.alongWings ? motion.currentOffsetAlong : 0))
         y: Math.max(0, root.axis.isVertical ? (root.alongWings ? motion.currentOffsetAlong : 0) : motion.currentOffsetCross)
         color: root.barWindow._bgColor
@@ -236,6 +238,8 @@ Item {
 
     GothCorner {
         id: leadingWing
+        maskSafe: !(root.barConfig?.borderEnabled ?? false)
+        shadowAlpha: root.shadowAlpha
         radius: root.wingAlong
         radiusX: root.axis.isVertical ? root.wingCross : radius
         radiusY: root.axis.isVertical ? radius : root.wingCross
@@ -249,6 +253,8 @@ Item {
 
     GothCorner {
         id: trailingWing
+        maskSafe: !(root.barConfig?.borderEnabled ?? false)
+        shadowAlpha: root.shadowAlpha
         radius: root.wingAlong
         radiusX: root.axis.isVertical ? root.wingCross : radius
         radiusY: root.axis.isVertical ? radius : root.wingCross

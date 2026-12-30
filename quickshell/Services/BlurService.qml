@@ -106,13 +106,24 @@ Singleton {
         return 1 - (1 - backdropAlpha) * (1 - threshold);
     }
 
-    // Logical pixels a shape's region grows by. A shape well above the window's threshold keeps its exact region, or it gets a bright rim.
-    function maskMargin(window, fillAlpha, backdropAlpha, shadowAlpha) {
+    // Alpha above which the window's pixels are blurred, 0 while no mask is confirmed.
+    function maskCut(window) {
+        return maskedThresholds[maskNamespace(window)] ?? 0;
+    }
+
+    // Below this a shape that keeps clear of the cut-off would get hard edges. Also false without a confirmed mask.
+    function maskable(cut) {
+        return cut >= 0.28;
+    }
+
+    // Logical pixels a shape's region grows by. A shape well above the window's threshold keeps its exact region, or it
+    // gets a bright rim, unless its own edge stays clear of the cut-off (maskSafe).
+    function maskMargin(window, fillAlpha, backdropAlpha, shadowAlpha, maskSafe) {
         const layerNamespace = maskNamespace(window);
         const confirmed = maskedThresholds[layerNamespace] ?? 0;
         // Cut like the window's threshold. The 0.001 keeps fills exactly maskHeadroom apart from failing on rounding.
         const threshold = maskThreshold(fillAlpha, backdropAlpha, shadowAlpha, _maskSharp[layerNamespace]);
-        return threshold > 0 && threshold <= confirmed + maskHeadroom + 0.001 ? maskMarginPx : 0;
+        return threshold > 0 && confirmed > 0 && ((maskSafe && maskable(confirmed)) || threshold <= confirmed + maskHeadroom + 0.001) ? maskMarginPx : 0;
     }
 
     function reportMask(owner, layerNamespace, threshold, sharp) {

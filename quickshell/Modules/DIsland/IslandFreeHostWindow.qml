@@ -137,6 +137,7 @@ PanelWindow {
 
         targetWindow: root
         fillAlpha: body.surfaceOpacity
+        maskSafe: true
 
         readonly property real left: body.x + body.currentVisualX
         readonly property real top: body.y + body.currentVisualY
