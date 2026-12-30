@@ -93,7 +93,7 @@ Singleton {
                     "command": entry.command,
                     "workingDirectory": entry.workingDirectory || "",
                     "runInTerminal": false
-                }, false, undefined, false);
+                }, false, undefined, false, false);
             }
             if (skipped > 0)
                 root.log.warn("autostart entries: skipped", skipped, "malformed entries");

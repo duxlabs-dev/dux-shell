@@ -56,3 +56,13 @@ test("foldered apps map to their folder so their windows join the folder button"
     assert.equal(running.windowCount, 1);
     assert.equal(model.folderItem("folder:f", folder).isRunning, false);
 });
+
+test("a launch marks its overflowed icon only while the overflow is expanded", () => {
+    const place = overflowExpanded => {
+        const items = [{ type: "grouped", appId: "foo", isInOverflow: true }];
+        const unplaced = model.markLaunching(items, ["foo"], overflowExpanded, id => id, id => id);
+        return [items[0].isLaunching ?? false, unplaced.length];
+    };
+    assert.deepEqual(place(false), [false, 1]);
+    assert.deepEqual(place(true), [true, 0]);
+});

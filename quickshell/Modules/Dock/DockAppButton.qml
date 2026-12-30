@@ -24,7 +24,7 @@ Item {
     property int targetIndex: -1
     property int originalIndex: -1
     readonly property bool isFolder: appData?.type === "folder"
-    readonly property bool isLaunching: !isFolder && !!appData?.appId && SessionService.isLaunchingOnScreen(appData.appId, root.parentDockScreen?.name || "")
+    readonly property bool isLaunching: appData?.isLaunching ?? false
     readonly property bool receivingApp: dockApps?.folderDropIndex === index && index >= 0
     readonly property bool folderRenamePending: isFolder && (dockApps?.pendingFolderRename ?? "") === appData.folder.id
     onFolderRenamePendingChanged: {
@@ -623,7 +623,7 @@ Item {
             Loader {
                 id: launchBadge
                 readonly property real badgeSize: Math.max(Theme.iconSizeSmall, Math.round(root.actualIconSize * 0.44))
-                active: root.isLaunching
+                active: root.isLaunching && (root.dockApps?.surfaceContext?.live ?? true)
                 visible: active
                 width: badgeSize
                 height: badgeSize
