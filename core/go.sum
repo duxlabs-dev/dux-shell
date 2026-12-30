@@ -50,8 +50,8 @@ github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSs
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/dlclark/regexp2/v2 v2.9.1 h1:q6bZW/NN9VodqMjYXpuic2lZxdHPfFTzGS+MJxIJmKQ=
 github.com/dlclark/regexp2/v2 v2.9.1/go.mod h1:avUrQvPaLz2DrFNHJF0taWAFFX2C1GMSSoeiqFjcBmU=
-github.com/duxlabs-dev/dux-go v1.6.3-0.20261228052315-a319ed754767 h1:6GQoh1iaExFo/5DjJIzfX/aizNGmuMkjAFIkzpTq0/k=
-github.com/duxlabs-dev/dux-go v1.6.3-0.20261228052315-a319ed754767/go.mod h1:b67p+bMQvy+LqsAXCAOERXutm4SbQuTeqKsGeEnqR8w=
+github.com/duxlabs-dev/dux-go v1.6.3-0.20261229174047-1ac9346dc5ef h1:ljb4InnN6uPxYJSMTkVUIX5Bz/6x6jIQRE+Qh3N8Obw=
+github.com/duxlabs-dev/dux-go v1.6.3-0.20261229174047-1ac9346dc5ef/go.mod h1:b67p+bMQvy+LqsAXCAOERXutm4SbQuTeqKsGeEnqR8w=
 github.com/duxlabs-dev/dux-gop v1.6.3-0.20261225151223-6fb1d5a4ba25 h1:OovEIG91osMaSJWONPUmPh6Xj2maOs7b179xKIyOFec=
 github.com/duxlabs-dev/dux-gop v1.6.3-0.20261225151223-6fb1d5a4ba25/go.mod h1:IYu4GO7zR61w3+tDmjg71dQDInXe5TcP3lHQqJpZYR0=
 github.com/duxlabs-dev/dux-icons v0.4.2-0.20261227104440-20de38b41553 h1:3mm3J4kjj7yjFNkGXSHHH3S/99geJlGHOwJ5hAZdPNY=
