@@ -28,7 +28,7 @@ DModal {
     property var parentPopout: null
     property bool _settled: false
 
-    signal accepted(var paths)
+    signal accepted(var paths, bool folder)
     signal rejected
     signal fileSelected(string path)
 
@@ -78,9 +78,9 @@ DModal {
         title: fileBrowserSurfaceModal.browserTitle
         defaultShowHidden: fileBrowserSurfaceModal.showHiddenFiles
         defaultViewMode: fileBrowserSurfaceModal.defaultViewMode
-        onAccepted: paths => {
+        onAccepted: (paths, folder) => {
             fileBrowserSurfaceModal._settled = true;
-            fileBrowserSurfaceModal.accepted(paths);
+            fileBrowserSurfaceModal.accepted(paths, folder);
             if (paths.length > 0)
                 fileBrowserSurfaceModal.fileSelected(paths[0]);
             fileBrowserSurfaceModal.close();

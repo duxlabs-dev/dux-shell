@@ -1350,42 +1350,6 @@
     "page": "notifications"
   },
   {
-    "section": "materialPresets",
-    "label": "Material",
-    "tabIndex": -1,
-    "category": "Appearance",
-    "keywords": [
-      "appearance",
-      "background",
-      "bg",
-      "bloom",
-      "built-in",
-      "colors",
-      "colour",
-      "colours",
-      "create",
-      "creator",
-      "dank",
-      "desktop",
-      "dune",
-      "garden",
-      "hue",
-      "image",
-      "import",
-      "material",
-      "orbit",
-      "palette",
-      "petal",
-      "picture",
-      "preset",
-      "restore",
-      "shape",
-      "tint",
-      "wallpaper"
-    ],
-    "page": "personalization"
-  },
-  {
     "section": "notificationHistoryMaxCount",
     "label": "Maximum entries",
     "tabIndex": -1,
@@ -21706,7 +21670,7 @@
   },
   {
     "section": "wallpaperFolderAdd",
-    "label": "Add folder",
+    "label": "Add image or folder",
     "tabIndex": 71,
     "category": "Wallpapers",
     "keywords": [
@@ -21859,6 +21823,36 @@
     ],
     "parentLabel": "Appearance",
     "conditionKey": "wallpaperFoldersAdded"
+  },
+  {
+    "section": "materialPresets",
+    "label": "Material",
+    "tabIndex": 71,
+    "category": "Wallpapers",
+    "keywords": [
+      "appearance",
+      "background",
+      "bg",
+      "bloom",
+      "built-in",
+      "create",
+      "creator",
+      "dank",
+      "desktop",
+      "dune",
+      "garden",
+      "image",
+      "import",
+      "material",
+      "orbit",
+      "petal",
+      "picture",
+      "preset",
+      "restore",
+      "shape",
+      "wallpapers"
+    ],
+    "parentLabel": "Appearance"
   },
   {
     "section": "matugenTargetMonitor",

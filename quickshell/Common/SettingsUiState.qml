@@ -18,6 +18,8 @@ Singleton {
         return screens[0]?.name ?? "";
     }
     property string selectedWallpaperFolder: ""
+    // Makes the Wallpapers page show the folders the next time it opens.
+    property bool wallpaperFoldersRequested: false
     property bool wallpaperEditLight: SessionData.isLightMode
     readonly property string selectedWallpaperFolderTitle: WallpaperLibraryService.folderName(selectedWallpaperFolder)
     property var liveWallpaperPosition: null

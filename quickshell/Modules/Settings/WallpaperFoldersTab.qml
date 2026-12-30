@@ -89,10 +89,20 @@ Item {
     readonly property var poolEntries: WallpaperLibraryService.itemsIn(WallpaperLibraryService.items, WallpaperLibraryService.visibleFolders.map(folder => folder.path))
 
     readonly property string searchTarget: SettingsSearchService.targetSection
-    // A search can land on the folders, which only show under Custom.
+    // A search can land on a card that only shows under one of the two sources.
     function showSearchTarget() {
         if (searchTarget === "wallpaperFolderList" || searchTarget === "wallpaperFolderAdd")
             pickedSource = "custom";
+        else if (searchTarget === "materialPresets")
+            pickedSource = "builtin";
+    }
+
+    readonly property bool foldersRequested: pageActive && SettingsUiState.wallpaperFoldersRequested
+    onFoldersRequestedChanged: {
+        if (!foldersRequested)
+            return;
+        pickedSource = "custom";
+        Qt.callLater(() => SettingsUiState.wallpaperFoldersRequested = false);
     }
 
     function _syncEditorClaim(active) {
@@ -138,7 +148,7 @@ Item {
 
     function browse() {
         folderBrowserLoader.active = true;
-        (folderBrowserLoader.item as FileBrowserModal)?.open();
+        (folderBrowserLoader.item as SettingsWallpaperAddBrowser)?.open();
     }
 
     function openGrid(path, keyboard) {
@@ -508,6 +518,10 @@ Item {
             when: root.source === "builtin"
 
             SettingsCard {
+                tab: "wallpaper"
+                tags: ["material", "shape", "preset", "dank", "bloom", "orbit", "garden", "petal", "dune", "built-in", "create", "creator", "import", "restore"]
+                settingKey: "materialPresets"
+
                 SettingsRow {
                     title: I18n.tr("Style")
                     subtitle: I18n.tr("Shapes use the %1 theme's colors", "Material seed card status, %1 is a theme name").arg(Theme.currentThemeLabel)
@@ -532,8 +546,8 @@ Item {
 
                     DButton {
                         variant: "tonal"
-                        text: I18n.tr("Import")
-                        iconName: "add_photo_alternate"
+                        text: I18n.tr("Import layout", "material wallpaper layout import action")
+                        iconName: "upload_file"
                         onClicked: root.openLayoutBrowser()
                     }
 
@@ -781,10 +795,10 @@ Item {
 
                 SettingsRow {
                     tab: "wallpaper"
-                    tags: ["folders", "directories", "library", "add", "browse"]
+                    tags: ["folders", "directories", "library", "add", "browse", "image", "picture"]
                     settingKey: "wallpaperFolderAdd"
                     iconName: "create_new_folder"
-                    title: I18n.tr("Add folder", "wallpaper folders page, row that adds a folder to the list")
+                    title: I18n.tr("Add image or folder", "wallpaper folders page, row that adds a picture or a folder")
 
                     DSplitButton {
                         id: addButton
@@ -1122,7 +1136,7 @@ Item {
 
         FileBrowserModal {
             parentModal: root.parentModal
-            browserTitle: I18n.tr("Import")
+            browserTitle: I18n.tr("Import layout", "material wallpaper layout import action")
             bucket: "wallpaper"
             showHiddenFiles: true
             filters: ["*.json"]
@@ -1134,13 +1148,9 @@ Item {
         id: folderBrowserLoader
         active: false
 
-        FileBrowserModal {
+        SettingsWallpaperAddBrowser {
             parentModal: root.parentModal
-            browserTitle: I18n.tr("Choose wallpaper folder", "wallpaper folder file browser title")
-            bucket: "wallpaper"
-            mode: "openFolder"
-            showHiddenFiles: true
-            onAccepted: paths => WallpaperLibraryService.addFolder(paths[0])
+            onFilePicked: path => root.pick(path)
         }
     }
 
