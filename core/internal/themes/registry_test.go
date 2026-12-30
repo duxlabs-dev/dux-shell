@@ -169,6 +169,13 @@ func TestRealGitClientShallowRegistrySync(t *testing.T) {
 	}
 
 	root := t.TempDir()
+	// A git hook exports GIT_DIR and friends, which would point these commands at the outer repo.
+	for _, kv := range os.Environ() {
+		if name, _, _ := strings.Cut(kv, "="); strings.HasPrefix(name, "GIT_") {
+			t.Setenv(name, "")
+			os.Unsetenv(name)
+		}
+	}
 	t.Setenv("GIT_CONFIG_GLOBAL", "")
 	t.Setenv("GIT_CONFIG_SYSTEM", "")
 	t.Setenv("XDG_CONFIG_HOME", root)
