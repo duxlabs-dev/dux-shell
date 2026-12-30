@@ -33,13 +33,23 @@ function addonUri(addon) {
     return ADDON_URI_PREFIX + addon;
 }
 
-function fcitxKey(token, shift) {
+function fcitxKey(token, shift, xkb) {
     const parts = String(token).split("+");
     const last = parts.pop();
     const held = mod => parts.includes(mod);
     const shifted = shift || held("Shift");
     const chorded = held("Ctrl") || held("Alt") || held("Super");
     let key = last.replace(/^XF86/, "");
+    if (xkb) {
+        const sym = xkb.fromName(key);
+        if (sym) {
+            const canonical = xkb.name(sym);
+            // Keep the captured spelling's case: xkbcommon resolves names
+            // case-insensitively, so A and a share a keysym.
+            if (canonical && key.toLowerCase() !== canonical.toLowerCase())
+                key = canonical;
+        }
+    }
     if (FCITX_LOWERCASE_KEYS.includes(key) || (!shifted && (ACCENTED_CAPITAL.test(key) || (!chorded && ASCII_CAPITAL.test(key)))))
         key = key.toLowerCase();
     const shiftIgnored = key !== "space" && (/^([a-z0-9]|KP_)/.test(key) || ACCENTED_CAPITAL.test(key) || FCITX_SHIFT_IGNORED_KEYS.includes(key));

@@ -220,7 +220,7 @@ func (h *HyprlandProvider) convertKeybind(kb *HyprlandKeyBinding, subcategory st
 
 	hasDefault := false
 	if source == "dms" && defaultKeys != nil {
-		hasDefault = defaultKeys[strings.ToLower(keyStr)]
+		hasDefault = defaultKeys[normalizeKeybindCombo(keyStr)]
 	}
 
 	bind := keybinds.Keybind{
@@ -237,7 +237,7 @@ func (h *HyprlandProvider) convertKeybind(kb *HyprlandKeyBinding, subcategory st
 	}
 
 	if (source == "dms" || source == "dms-default") && conflicts != nil {
-		normalizedKey := strings.ToLower(keyStr)
+		normalizedKey := normalizeKeybindCombo(keyStr)
 		if conflictKb, ok := conflicts[normalizedKey]; ok {
 			bind.Conflict = &keybinds.Keybind{
 				Key:         keyStr,
@@ -528,7 +528,7 @@ func canonicalHyprlandOverrideKey(key string) string {
 }
 
 func hyprlandOverrideMapKey(key string) string {
-	return strings.ToLower(canonicalHyprlandOverrideKey(key))
+	return normalizeKeybindCombo(canonicalHyprlandOverrideKey(key))
 }
 
 func (h *HyprlandProvider) getBindSortPriority(action string) int {

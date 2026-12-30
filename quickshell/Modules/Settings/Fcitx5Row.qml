@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Xkb 1.0
 import qs.Common
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
@@ -124,10 +125,10 @@ SettingsRow {
 
     function chordKey(event) {
         const mods = KeyUtils.modsFromEvent(event.modifiers);
-        const token = KeyUtils.chordToken(event.key, event.modifiers, mods.filter(mod => mod !== "Shift"), event.nativeScanCode, "", "");
+        const token = KeyUtils.chordToken(event.key, event.modifiers, mods.filter(mod => mod !== "Shift"), event.nativeScanCode, "", "", Xkb);
         if (!token)
             return "";
-        const key = Fcitx5Schema.fcitxKey(token, mods.includes("Shift"));
+        const key = Fcitx5Schema.fcitxKey(token, mods.includes("Shift"), Xkb);
         return row.modifierless || key.includes("+") ? key : "";
     }
 

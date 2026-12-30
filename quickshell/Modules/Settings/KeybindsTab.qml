@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Xkb 1.0
 import QtQuick.Window
 import Quickshell
 import Quickshell.Wayland
@@ -47,7 +48,7 @@ Item {
     Keys.onPressed: event => {
         if (!searchFocused)
             return;
-        const chord = KeyUtils.shortcutFromSearchKey(event, KeybindsService.modKey, KeybindsService.modSymbol);
+        const chord = KeyUtils.shortcutFromSearchKey(event, KeybindsService.modKey, KeybindsService.modSymbol, Xkb);
         if (!chord)
             return;
         event.accepted = true;
@@ -187,7 +188,7 @@ Item {
     }
 
     function _normalizedCombo(keyCombo) {
-        return KeyUtils.normalizeKeyCombo(keyCombo, KeybindsService.modKey, KeybindsService.modSymbol);
+        return KeyUtils.normalizeKeyCombo(keyCombo, KeybindsService.modKey, KeybindsService.modSymbol, Xkb);
     }
 
     // "Mod" is a substring of every Mod chord, so the bind on exactly that key leads.

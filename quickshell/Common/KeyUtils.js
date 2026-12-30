@@ -200,7 +200,7 @@ function digitFromScanCode(scanCode) {
     return String((scanCode - 9) % 10);
 }
 
-function xkbKeyFromQtKey(qk, isKeypad, hasShift, scanCode) {
+function xkbKeyFromQtKey(qk, isKeypad, hasShift, scanCode, xkb) {
     if (isKeypad) {
         if (qk >= 48 && qk <= 57)
             return "KP_" + (qk - 48);
@@ -211,6 +211,14 @@ function xkbKeyFromQtKey(qk, isKeypad, hasShift, scanCode) {
         const digit = digitFromScanCode(scanCode);
         if (digit)
             return digit;
+    }
+    if (!hasShift && xkb && qk >= 0x20 && qk <= 0x10ffff) {
+        const sym = xkb.fromUnicode(qk);
+        if (sym) {
+            const name = xkb.name(sym);
+            if (name)
+                return name;
+        }
     }
     if (!hasShift && SYMBOL_KEYSYM[qk])
         return SYMBOL_KEYSYM[qk];
@@ -239,25 +247,19 @@ function keyFromToken(token) {
 // A compositor resolves a bind's keysym on the first level of the active layout,
 // so a keysym that lives only above it can never match: de:neo puts every
 // bracket on layer 4, which is how "Mod+bracketleft" gets stored and then never
-// fires (#3585). keymap is what `dms keybinds keymap` reports, and a key outside
-// its `named` vocabulary is one we could not name, so it counts as fine.
-function keysymUnreachable(key, keymap) {
-    if (!key || !keymap)
+// fires (#3585). keymap is what `dms keybinds keymap` reports.
+function keysymUnreachable(key, keymap, xkb) {
+    if (!key || !keymap || !xkb)
         return false;
-    const vocabulary = keymap.named ?? [];
     const byKeycode = keymap.keysyms ?? {};
-    if (vocabulary.length === 0)
-        return false;
-
-    const wanted = String(key).toLowerCase();
-    if (!vocabulary.some(name => String(name).toLowerCase() === wanted))
-        return false;
-
     const keycodes = Object.keys(byKeycode);
+    const wanted = xkb.fromName(String(key));
+    if (!wanted || keycodes.length === 0)
+        return false;
     for (let i = 0; i < keycodes.length; i++) {
         const syms = byKeycode[keycodes[i]] ?? [];
         for (let j = 0; j < syms.length; j++) {
-            if (String(syms[j]).toLowerCase() === wanted)
+            if (xkb.fromName(String(syms[j])) === wanted)
                 return false;
         }
     }
@@ -356,13 +358,13 @@ const QT_CONTROL_MODIFIER = 0x04000000;
 const TEXT_EDIT_KEYS = [16777216, 16777217, 16777218, 16777219, 16777220, 16777221, 16777222, 16777223, 16777232, 16777233, 16777234, 16777235, 16777236, 16777237, 16777238, 16777239];
 const QT_MODIFIER_KEYS = [16777248, 16777249, 16777250, 16777251, 16777252, 16777253, 16777254, 16777299, 16777300];
 
-function chordToken(qtKey, modifiers, mods, scanCode, modKey, modSymbol) {
+function chordToken(qtKey, modifiers, mods, scanCode, modKey, modSymbol, xkb) {
     if (qtKey === QT_KEY_BACKTAB) {
         qtKey = QT_KEY_TAB;
         if (!mods.includes("Shift"))
             mods = mods.concat("Shift");
     }
-    const key = xkbKeyFromQtKey(qtKey, !!(modifiers & QT_KEYPAD_MODIFIER), mods.includes("Shift"), scanCode);
+    const key = xkbKeyFromQtKey(qtKey, !!(modifiers & QT_KEYPAD_MODIFIER), mods.includes("Shift"), scanCode, xkb);
     if (!key)
         return "";
     return formatToken(withSymbolicMod(mods, modKey, modSymbol), key);
@@ -370,13 +372,13 @@ function chordToken(qtKey, modifiers, mods, scanCode, modKey, modSymbol) {
 
 // A focused search field keeps typing and editing keys. Super or Alt chords and
 // keys that never produce text (function, media, Print) read as a shortcut.
-function shortcutFromSearchKey(event, modKey, modSymbol) {
+function shortcutFromSearchKey(event, modKey, modSymbol, xkb) {
     if (QT_MODIFIER_KEYS.includes(event.key))
         return "";
     const chord = !!(event.modifiers & QT_SHORTCUT_MODIFIERS);
     if (!chord && (event.text !== "" || (event.modifiers & QT_CONTROL_MODIFIER) || TEXT_EDIT_KEYS.includes(event.key)))
         return "";
-    return chordToken(event.key, event.modifiers, modsFromEvent(event.modifiers), event.nativeScanCode, modKey, modSymbol);
+    return chordToken(event.key, event.modifiers, modsFromEvent(event.modifiers), event.nativeScanCode, modKey, modSymbol, xkb);
 }
 
 const NORMALIZED_MODIFIER_ORDER = ["super", "ctrl", "alt", "shift", "mod5", "mod3"];
@@ -395,17 +397,36 @@ const MODIFIER_KEYSYMS = {
 // niri reads a bare name that is no keysym as XF86<name>; these bare names are keysyms of their own.
 const KEYSYMS_WITH_XF86_TWIN = ["break", "clear", "q", "select"];
 
-function stripXf86Prefix(trigger) {
+function keysymCanonicalName(name, xkb) {
+    const lower = String(name || "").toLowerCase();
+    if (!xkb)
+        return lower;
+    const sym = xkb.fromName(lower);
+    if (!sym)
+        return lower;
+    const canonical = xkb.name(sym);
+    if (canonical)
+        return canonical.toLowerCase();
+    return "0x" + sym.toString(16);
+}
+
+function keysymModifier(name, xkb) {
+    return MODIFIER_KEYSYMS[keysymCanonicalName(name, xkb)] || "";
+}
+
+function stripXf86Prefix(trigger, xkb) {
     if (!trigger.startsWith("xf86"))
         return trigger;
     const bare = trigger.slice(4);
-    if (!bare || KEYSYMS_WITH_XF86_TWIN.includes(bare))
+    if (!bare)
+        return trigger;
+    if (xkb ? xkb.fromName(bare) !== 0 : KEYSYMS_WITH_XF86_TWIN.includes(bare))
         return trigger;
     return bare;
 }
 
 // Mirrors core normalizeNiriBindKey, so Shift+Alt equals Alt+Shift.
-function normalizeKeyCombo(keyCombo, modKey, modSymbol) {
+function normalizeKeyCombo(keyCombo, modKey, modSymbol, xkb) {
     if (!keyCombo)
         return "";
     const configuredMod = canonicalModifier(modKey) || "super";
@@ -419,7 +440,7 @@ function normalizeKeyCombo(keyCombo, modKey, modSymbol) {
     }
     const parts = combo.split("+").map(part => part.trim());
     if (!trigger)
-        trigger = stripXf86Prefix(parts.pop());
+        trigger = keysymCanonicalName(stripXf86Prefix(parts.pop(), xkb), xkb);
 
     const mods = new Set();
     const unknown = [];
@@ -435,8 +456,11 @@ function normalizeKeyCombo(keyCombo, modKey, modSymbol) {
     const bareModifier = NORMALIZED_MODIFIER_ORDER.includes(triggerMod);
     if (bareModifier)
         mods.add(triggerMod);
-    else if (MODIFIER_KEYSYMS[trigger])
-        mods.add(MODIFIER_KEYSYMS[trigger]);
+    else {
+        const mod = keysymModifier(trigger, xkb);
+        if (mod)
+            mods.add(mod);
+    }
 
     const out = NORMALIZED_MODIFIER_ORDER.filter(mod => mods.has(mod)).concat(unknown.sort());
     if (!bareModifier)
@@ -452,21 +476,21 @@ function comboTrigger(keyCombo) {
 }
 
 // Mirrors core niriBindsConflict: Alt also takes Alt_L and Alt_R, which stay distinct.
-function keyCombosConflict(a, b, modKey, modSymbol) {
-    const na = normalizeKeyCombo(a, modKey, modSymbol);
-    const nb = normalizeKeyCombo(b, modKey, modSymbol);
+function keyCombosConflict(a, b, modKey, modSymbol, xkb) {
+    const na = normalizeKeyCombo(a, modKey, modSymbol, xkb);
+    const nb = normalizeKeyCombo(b, modKey, modSymbol, xkb);
     if (na === nb)
         return true;
-    const ta = comboTrigger(a);
-    const tb = comboTrigger(b);
-    if (MODIFIER_KEYSYMS[ta])
+    const ta = keysymCanonicalName(comboTrigger(a), xkb);
+    const tb = keysymCanonicalName(comboTrigger(b), xkb);
+    if (keysymModifier(ta, xkb))
         return nb + "+" + ta === na;
-    if (MODIFIER_KEYSYMS[tb])
+    if (keysymModifier(tb, xkb))
         return na + "+" + tb === nb;
     return false;
 }
 
-function getConflictingBinds(keyCombo, currentAction, allBinds, modKey, modSymbol) {
+function getConflictingBinds(keyCombo, currentAction, allBinds, modKey, modSymbol, xkb) {
     if (!keyCombo)
         return [];
     var conflicts = [];
@@ -475,7 +499,7 @@ function getConflictingBinds(keyCombo, currentAction, allBinds, modKey, modSymbo
         if (bind.action === currentAction)
             continue;
         for (var k = 0; k < bind.keys.length; k++) {
-            if (keyCombosConflict(keyCombo, bind.keys[k].key, modKey, modSymbol)) {
+            if (keyCombosConflict(keyCombo, bind.keys[k].key, modKey, modSymbol, xkb)) {
                 conflicts.push({
                     action: bind.action,
                     desc: bind.desc || bind.action
@@ -487,7 +511,7 @@ function getConflictingBinds(keyCombo, currentAction, allBinds, modKey, modSymbo
     return conflicts;
 }
 
-function qtKeyFromName(name) {
+function qtKeyFromName(name, xkb) {
     var n = (name || "").toUpperCase();
     if (n.length === 1 && n >= "A" && n <= "Z")
         return Qt.Key_A + (n.charCodeAt(0) - 65);
@@ -524,7 +548,39 @@ function qtKeyFromName(name) {
         "XF86TOUCHPADON": Qt.Key_TouchpadOn,
         "XF86TOUCHPADOFF": Qt.Key_TouchpadOff
     };
-    return named[n] || 0;
+    if (named[n])
+        return named[n];
+    if (xkb) {
+        const sym = xkb.fromName(String(name || ""));
+        if (sym) {
+            const canonical = (xkb.name(sym) || "").toLowerCase();
+            const byKeysym = {
+                "escape": Qt.Key_Escape,
+                "insert": Qt.Key_Insert,
+                "page_up": Qt.Key_PageUp,
+                "prior": Qt.Key_PageUp,
+                "page_down": Qt.Key_PageDown,
+                "next": Qt.Key_PageDown,
+                "print": Qt.Key_Print,
+                "pause": Qt.Key_Pause,
+                "comma": Qt.Key_Comma,
+                "period": Qt.Key_Period,
+                "slash": Qt.Key_Slash,
+                "minus": Qt.Key_Minus,
+                "equal": Qt.Key_Equal,
+                "semicolon": Qt.Key_Semicolon,
+                "apostrophe": Qt.Key_Apostrophe,
+                "bracketleft": Qt.Key_BracketLeft,
+                "bracketright": Qt.Key_BracketRight,
+                "backslash": Qt.Key_Backslash,
+                "grave": Qt.Key_QuoteLeft,
+                "kp_enter": Qt.Key_Enter
+            };
+            if (byKeysym[canonical])
+                return byKeysym[canonical];
+        }
+    }
+    return 0;
 }
 
 // inet(evdev) remaps F13/14-18/20/21-23 to XF86Tools/Launch5-9/AudioMicMute/Touchpad*.
@@ -567,7 +623,7 @@ function isModifierKey(qk) {
     return qk === Qt.Key_Control || qk === Qt.Key_Shift || qk === Qt.Key_Alt || qk === Qt.Key_Meta || qk === Qt.Key_NumLock || qk === Qt.Key_CapsLock || qk === Qt.Key_ScrollLock;
 }
 
-function eventMatchesCombo(event, combo) {
+function eventMatchesCombo(event, combo, xkb) {
     if (!combo)
         return false;
     var parts = combo.split("+");
@@ -589,7 +645,7 @@ function eventMatchesCombo(event, combo) {
         return false;
     if (((event.modifiers & Qt.ShiftModifier) !== 0) !== wantsShift)
         return false;
-    return qtKeysMatch(event.key, qtKeyFromName(keyName));
+    return qtKeysMatch(event.key, qtKeyFromName(keyName, xkb));
 }
 
 const KEY_GLYPH_MAP_COMMON = {

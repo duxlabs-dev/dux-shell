@@ -695,6 +695,8 @@ func TestNormalizeNiriBindKey(t *testing.T) {
 		{"ISO_Level5_Shift+x", "Mod3+x"},
 		{"Alt+Alt_L", "Alt_L"},
 		{"Ctrl+ISO_Level3_Shift", "Mod5+Control"},
+		{"Mod+Page_Up", "Mod+Prior"},
+		{"Mod+Page_Down", "Mod+Next"},
 	}
 	for _, p := range same {
 		if a, b := normalizeNiriBindKey(p[0]), normalizeNiriBindKey(p[1]); a != b {
@@ -710,6 +712,23 @@ func TestNormalizeNiriBindKey(t *testing.T) {
 	for _, p := range different {
 		if normalizeNiriBindKey(p[0]) == normalizeNiriBindKey(p[1]) {
 			t.Errorf("%s and %s should be different binds", p[0], p[1])
+		}
+	}
+}
+
+func TestStripNiriXF86PrefixUsesXkbcommon(t *testing.T) {
+	cases := map[string]string{
+		"xf86audiomute":  "audiomute",
+		"xf86break":      "xf86break",
+		"xf86clear":      "xf86clear",
+		"xf86q":          "xf86q",
+		"xf86select":     "xf86select",
+		"xf86a":          "xf86a",
+		"xf86notakeysym": "notakeysym",
+	}
+	for input, want := range cases {
+		if got := stripNiriXF86Prefix(input); got != want {
+			t.Errorf("stripNiriXF86Prefix(%q) = %q, want %q", input, got, want)
 		}
 	}
 }

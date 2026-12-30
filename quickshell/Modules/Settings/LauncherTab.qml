@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Xkb 1.0
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
@@ -50,7 +51,7 @@ Item {
         })
 
     readonly property var launcherKeyNaming: ({
-            chord: event => (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) ? LauncherKeybinds.chordFromEvent(event) : ""
+            chord: event => (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) ? LauncherKeybinds.chordFromEvent(event, Xkb) : ""
         })
 
     function setLauncherKeybind(actionId, combos) {

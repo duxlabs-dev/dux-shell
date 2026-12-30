@@ -66,10 +66,6 @@ func FromSeat() (*Keymap, error) {
 		return nil, fmt.Errorf("no keymap from seat")
 	}
 
-	// FromEvent owns the fd and closes it.
-	k := FromEvent(*event)
-	if k == nil {
-		return nil, fmt.Errorf("seat keymap is not xkb v1")
-	}
-	return k, nil
+	// FromEventWithError owns the fd and closes it.
+	return FromEventWithError(*event)
 }

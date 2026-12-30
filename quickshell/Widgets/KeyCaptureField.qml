@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Xkb 1.0
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
@@ -69,7 +70,7 @@ FocusScope {
             mods.push("Shift");
         _altShiftGhost = false;
 
-        const token = KeyUtils.chordToken(event.key, event.modifiers, mods, event.nativeScanCode, modKey, modSymbol);
+        const token = KeyUtils.chordToken(event.key, event.modifiers, mods, event.nativeScanCode, modKey, modSymbol, Xkb);
         if (!token) {
             log.warn("Unknown key:", event.key, "mods:", event.modifiers);
             return;

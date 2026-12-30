@@ -150,7 +150,7 @@ func (m *MangoWCProvider) convertKeybind(kb *MangoWCKeyBinding, conflicts map[st
 	}
 
 	if source == "dms-default" && conflicts != nil {
-		if conflictKb, ok := conflicts[mangoConflictKey(kb.Mode, strings.ToLower(keyStr))]; ok {
+		if conflictKb, ok := conflicts[mangoConflictKey(kb.Mode, normalizeKeybindCombo(keyStr))]; ok {
 			bind.Conflict = &keybinds.Keybind{
 				Key:         keyStr,
 				Description: conflictKb.Comment,
@@ -224,7 +224,7 @@ func (m *MangoWCProvider) SetBind(key, action, description string, options map[s
 		existingBinds = make(map[string]*mangowcOverrideBind)
 	}
 
-	normalizedKey := strings.ToLower(key)
+	normalizedKey := normalizeKeybindCombo(key)
 	prefix := "bind"
 	if existing, ok := existingBinds[normalizedKey]; ok && existing.Prefix != "" {
 		prefix = existing.Prefix
@@ -264,7 +264,7 @@ func (m *MangoWCProvider) RemoveBind(key string) error {
 		return nil
 	}
 
-	normalizedKey := strings.ToLower(key)
+	normalizedKey := normalizeKeybindCombo(key)
 	delete(existingBinds, normalizedKey)
 	return m.writeOverrideBindsWithRemoved(existingBinds, map[string]bool{normalizedKey: true})
 }
@@ -314,7 +314,7 @@ func (m *MangoWCProvider) loadOverrideBinds() (map[string]*mangowcOverrideBind, 
 			continue
 		}
 
-		binds[strings.ToLower(bind.Key)] = bind
+		binds[normalizeKeybindCombo(bind.Key)] = bind
 	}
 
 	return binds, nil
@@ -471,7 +471,7 @@ func (m *MangoWCProvider) generatePreservedBindsContent(existingContent string, 
 			continue
 		}
 
-		normalizedKey := strings.ToLower(templateBind.Key)
+		normalizedKey := normalizeKeybindCombo(templateBind.Key)
 		m.dropPreviousDescriptionComment(&lines)
 
 		if bind, exists := remaining[normalizedKey]; exists {

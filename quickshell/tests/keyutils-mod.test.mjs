@@ -91,3 +91,59 @@ test("keyboard backlight brightness keys resolve for shortcut capture and search
         "XF86KbdBrightnessDown"
     );
 });
+
+const xkbStub = {
+    fromName(name) {
+        const names = {
+            "page_up": 0xff55,
+            "prior": 0xff55,
+            "page_down": 0xff56,
+            "next": 0xff56,
+            "q": 0x71,
+            "a": 0x61,
+            "control_l": 0xffe3,
+            "control_r": 0xffe4,
+            "shift_l": 0xffe1,
+            "shift_r": 0xffe2,
+            "alt_l": 0xffe9,
+            "alt_r": 0xffea,
+            "super_l": 0xffeb,
+            "super_r": 0xffec,
+            "break": 0xff6b,
+            "clear": 0xff0b,
+            "select": 0xff60
+        };
+        const lower = String(name || "").toLowerCase();
+        if (lower.startsWith("xf86"))
+            return 0;
+        return names[lower] ?? 0;
+    },
+    name(value) {
+        const names = { 0xff55: "Prior", 0xff56: "Next", 0x71: "q", 0x61: "a", 0x2c: "comma", 0xc4: "Adiaeresis" };
+        return names[value] ?? "";
+    },
+    fromUnicode(cp) {
+        if (cp === 44) return 0x2c;
+        if (cp === 196) return 0xc4;
+        if (cp >= 0x20 && cp <= 0x7e) return cp;
+        return 0;
+    },
+    lower(value) { return value >= 0x41 && value <= 0x5a ? value + 0x20 : value; },
+    upper(value) { return value >= 0x61 && value <= 0x7a ? value - 0x20 : value; }
+};
+
+test("Xkb resolver gives niri-style alias and XF86 parity", () => {
+    const withXkb = key => keys.normalizeKeyCombo(key, "Super", "Mod", xkbStub);
+    assert.equal(withXkb("Mod+Page_Up"), withXkb("Mod+Prior"));
+    assert.equal(withXkb("Mod+Page_Down"), withXkb("Mod+Next"));
+    assert.equal(withXkb("Mod+XF86Break"), withXkb("Mod+xf86break"));
+    assert.notEqual(withXkb("Mod+XF86Break"), withXkb("Mod+break"));
+    assert.equal(withXkb("Mod+XF86AudioMute"), withXkb("Mod+AudioMute"));
+    assert.equal(keys.keyCombosConflict("Mod+Page_Up", "Mod+Prior", "Super", "Mod", xkbStub), true);
+    assert.equal(keys.getConflictingBinds("Mod+Page_Up", "spawn x", [{ action: "spawn y", keys: [{ key: "Mod+Prior" }] }], "Super", "Mod", xkbStub).length, 1);
+});
+
+test("Xkb resolver resolves capture names through Unicode", () => {
+    assert.equal(keys.xkbKeyFromQtKey(44, false, false, 0, xkbStub), "comma");
+    assert.equal(keys.xkbKeyFromQtKey(196, false, false, 0, xkbStub), "Adiaeresis");
+});

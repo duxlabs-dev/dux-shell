@@ -65,7 +65,10 @@ func SendPasteKeystroke(withShift bool) (err error) {
 	if err != nil {
 		return fmt.Errorf("read keymap: %w", err)
 	}
-	keys := keymap.Parse(keymapText)
+	keys, err := keymap.ParseWithError(keymapText)
+	if err != nil {
+		return fmt.Errorf("parse keymap: %w", err)
+	}
 
 	vk, err := s.virtualKeyboardMgr.CreateVirtualKeyboard(s.seat)
 	if err != nil {

@@ -3,11 +3,13 @@ package providers
 import (
 	"fmt"
 	"github.com/duxlabs-dev/dux-shell/core/internal/configfrag"
+	"github.com/duxlabs-dev/dux-shell/core/internal/xkbcommon"
 	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/sblinch/kdl-go"
 	"github.com/sblinch/kdl-go/document"
@@ -278,25 +280,49 @@ var niriModifierNames = map[string]string{
 }
 
 // Imply a modifier (niri ModKey::from_keysym) but stay distinct triggers.
-var niriModifierKeysyms = map[string]string{
-	"control_l": "ctrl",
-	"control_r": "ctrl",
-	"shift_l":   "shift",
-	"shift_r":   "shift",
-	"alt_l":     "alt",
-	"alt_r":     "alt",
-	"super_l":   "super",
-	"super_r":   "super",
+// Resolving the names through xkbcommon keeps aliases on the same keysym.
+var niriModifierKeysyms = sync.OnceValue(buildNiriModifierKeysyms)
+
+func buildNiriModifierKeysyms() map[uint32]string {
+	names := map[string]string{
+		"Control_L": "ctrl",
+		"Control_R": "ctrl",
+		"Shift_L":   "shift",
+		"Shift_R":   "shift",
+		"Alt_L":     "alt",
+		"Alt_R":     "alt",
+		"Super_L":   "super",
+		"Super_R":   "super",
+	}
+	mods := make(map[uint32]string, len(names))
+	for name, mod := range names {
+		if sym := xkbcommon.FromName(name); sym != xkbcommon.NoSymbol {
+			mods[sym] = mod
+		}
+	}
+	return mods
 }
 
 var niriModifierOrder = []string{"mod", "super", "ctrl", "alt", "shift", "mod5", "mod3"}
 
-// niri reads a bare name that is no keysym as XF86<name>; these bare names are keysyms of their own.
-var niriKeysymsWithXF86Twin = map[string]bool{"break": true, "clear": true, "q": true, "select": true}
+func niriCanonicalKeysym(trigger string) string {
+	return strings.ToLower(canonicalKeysymName(trigger))
+}
 
+func niriModifierKeysym(trigger string) (string, bool) {
+	sym := xkbcommon.FromName(trigger)
+	if sym == xkbcommon.NoSymbol {
+		return "", false
+	}
+	mod, ok := niriModifierKeysyms()[sym]
+	return mod, ok
+}
+
+// niri reads a bare name that is no keysym as XF86<name>; names that are keysyms
+// of their own keep the XF86 prefix.
 func stripNiriXF86Prefix(trigger string) string {
 	bare, ok := strings.CutPrefix(trigger, "xf86")
-	if !ok || bare == "" || niriKeysymsWithXF86Twin[bare] {
+	if !ok || bare == "" || xkbcommon.FromName(bare) != xkbcommon.NoSymbol {
 		return trigger
 	}
 	return bare
@@ -326,7 +352,7 @@ func normalizeNiriBindKey(key string) string {
 	if mod, ok := niriModifierNames[trigger]; ok {
 		mods[mod] = true
 		genericTrigger = true
-	} else if mod, ok := niriModifierKeysyms[trigger]; ok {
+	} else if mod, ok := niriModifierKeysym(trigger); ok {
 		mods[mod] = true
 	}
 
@@ -339,7 +365,7 @@ func normalizeNiriBindKey(key string) string {
 	slices.Sort(unknown)
 	out = append(out, unknown...)
 	if !genericTrigger {
-		out = append(out, trigger)
+		out = append(out, niriCanonicalKeysym(trigger))
 	}
 	return strings.Join(out, "+")
 }
@@ -357,7 +383,7 @@ func niriBindsConflict(a, b string) bool {
 		return false
 	}
 	trigger := niriTriggerName(b)
-	if _, ok := niriModifierKeysyms[trigger]; !ok {
+	if _, ok := niriModifierKeysym(trigger); !ok {
 		return false
 	}
 	return nb == na+"+"+trigger
@@ -369,7 +395,7 @@ func isNiriGenericModifierTrigger(key string) bool {
 }
 
 func isNiriModifierTrigger(key string) bool {
-	_, keysym := niriModifierKeysyms[niriTriggerName(key)]
+	_, keysym := niriModifierKeysym(niriTriggerName(key))
 	return keysym || isNiriGenericModifierTrigger(key)
 }
 

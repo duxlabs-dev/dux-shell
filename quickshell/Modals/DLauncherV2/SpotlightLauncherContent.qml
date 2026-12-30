@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Xkb 1.0
 import Quickshell.Widgets
 import qs.Common
 import qs.Services
@@ -149,7 +150,7 @@ FocusScope {
             return;
         }
 
-        const launcherAction = LauncherKeybinds.actionForEvent(event, SettingsData.launcherKeybinds);
+        const launcherAction = LauncherKeybinds.actionForEvent(event, SettingsData.launcherKeybinds, Xkb);
         if (launcherAction) {
             actionPanel.hide();
             if (launcherAction.mode)

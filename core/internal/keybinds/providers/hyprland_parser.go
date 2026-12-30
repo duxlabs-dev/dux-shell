@@ -378,7 +378,7 @@ func (p *HyprlandParser) formatBindKey(kb *HyprlandKeyBinding) string {
 }
 
 func (p *HyprlandParser) normalizeKey(key string) string {
-	return strings.ToLower(key)
+	return normalizeKeybindCombo(key)
 }
 
 func (p *HyprlandParser) addBind(kb *HyprlandKeyBinding) bool {
@@ -549,7 +549,7 @@ func (p *HyprlandParser) parseLuaLines(content string, baseDir, absPath, section
 			continue
 		}
 		if kbc, _, _, ok := parseLuaBindInvocation(trimmed); ok {
-			boundInFile[strings.ToLower(luaKeyComboToInternalKey(kbc))] = true
+			boundInFile[normalizeKeybindCombo(luaKeyComboToInternalKey(kbc))] = true
 		}
 	}
 	rootDir := baseDir
@@ -587,7 +587,7 @@ func (p *HyprlandParser) parseLuaLines(content string, baseDir, absPath, section
 
 		if strings.HasPrefix(trimmed, "hl.unbind") {
 			if key, ok := parseLuaUnbindLine(trimmed); ok {
-				normalized := strings.ToLower(key)
+				normalized := normalizeKeybindCombo(key)
 				p.removedKeys[normalized] = true
 				p.fileUnbinds[normalized] = true
 				if boundInFile[normalized] {

@@ -88,6 +88,8 @@ func TestKeycode(t *testing.T) {
 		{"hex ctrl", hexKeymap, "Control_L", 30},
 		{"hex shift", hexKeymap, "Shift_L", 43},
 		{"swapescape escape", swapEscapeKeymap, "Escape", 58},
+		{"lowercase escape", swapEscapeKeymap, "escape", 58},
+		{"hex escape", swapEscapeKeymap, "0xff1b", 58},
 		{"missing falls back to pc105", dvorakKeymap, "Escape", 1},
 		{"empty falls back to pc105", "", "v", 47},
 	}
@@ -206,13 +208,33 @@ func TestLevel1ByXkbKeycodeKeepsEveryGroup(t *testing.T) {
 	}
 }
 
-func TestParseNamesTheAsciiRange(t *testing.T) {
+func TestParseNamesKeysymsThroughXkbcommon(t *testing.T) {
 	level1 := Parse(neoKeymap).Level1ByXkbKeycode()
 
 	if got := level1[10]; len(got) != 1 || got[0] != "1" {
 		t.Fatalf("0x31 should come back as \"1\", got %v", got)
 	}
-	if got := Parse(twoGroupKeymap).Level1ByXkbKeycode()[34]; got[0] != "0xfc" {
-		t.Fatalf("udiaeresis is outside the named range and must stay hex, got %q", got[0])
+	if got := Parse(twoGroupKeymap).Level1ByXkbKeycode()[34]; got[0] != "udiaeresis" {
+		t.Fatalf("0xfc should come back as udiaeresis, got %q", got[0])
+	}
+}
+
+func TestParseRejectsInvalidKeymap(t *testing.T) {
+	if got := Parse("not an xkb keymap"); got != nil {
+		t.Fatalf("invalid keymap parsed as %#v, want nil", got)
+	}
+}
+
+func TestParseKeepsUnnamedKeysymAsHex(t *testing.T) {
+	const unnamed = `xkb_keymap {
+xkb_keycodes "(unnamed)" {
+	<AB04> = 56;
+};
+xkb_symbols "(unnamed)" {
+	key <AB04> { [ 0xdead ] };
+};
+};`
+	if got := Parse(unnamed).Keysym(48); got != "0xdead" {
+		t.Fatalf("unnamed keysym = %q, want 0xdead", got)
 	}
 }
