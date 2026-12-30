@@ -8,6 +8,7 @@ import qs.Modules.DIsland
 import qs.Services
 import "../../Common/ConnectorGeometry.js" as ConnectorGeometry
 import "../../Common/ConnectedSurfaceGeometry.js" as SurfaceGeometry
+import "../../Common/settings/DockConfig.js" as DockConfig
 
 PanelWindow {
     id: win
@@ -201,6 +202,14 @@ PanelWindow {
         readonly property bool _startCovered: win._dockCornerKeyHas(dockBlur.dockIndex, true)
         readonly property bool _endCovered: win._dockCornerKeyHas(dockBlur.dockIndex, false)
         readonly property string _oppositeBarSide: win._oppositeEdges[dockBlur.descriptor.barSide] ?? ""
+        readonly property var _join: dockIndex < 0 ? null : win._dockSlideoutJoin(dockSurface)
+
+        // Corners against the frame are square, as the shader paints them.
+        function _cornerRadius(edge, end) {
+            if (descriptor.barSide === edge || descriptor.barSide === end)
+                return 0;
+            return _join?.atStart === (end === "left") ? _join.cornerRadius : bodyRadius;
+        }
 
         Region {
             id: _dockBodyBlurAnchor
@@ -209,17 +218,14 @@ PanelWindow {
 
             readonly property var _blur: win._seamPaddedBlurRect(dockBlur.geometry)
 
-            radius: dockBlur.bodyRadius
+            topLeftRadius: dockBlur._cornerRadius("top", "left")
+            topRightRadius: dockBlur._cornerRadius("top", "right")
+            bottomLeftRadius: dockBlur._cornerRadius("bottom", "left")
+            bottomRightRadius: dockBlur._cornerRadius("bottom", "right")
             x: _active ? _blur.x : 0
             y: _active ? _blur.y : 0
             width: _active ? _blur.width : 0
             height: _active ? _blur.height : 0
-        }
-        EdgeBlurCap {
-            anchor: _dockBodyBlurAnchor
-            side: dockBlur.descriptor.barSide
-            thickness: dockBlur.connectorRadius
-            active: _dockBodyBlurAnchor._active
         }
         FarBodyBlurCap {
             barSide: dockBlur.descriptor.barSide
@@ -263,6 +269,77 @@ PanelWindow {
             bodyActive: _dockBodyBlurAnchor._active && barSide !== "" && dockBlur._endCovered
             connectorRadius: dockBlur.connectorRadius
         }
+        ConnectorBlurRegion {
+            barSide: win._slideoutDescriptor.barSide
+            body: dockBlur._join?.body ?? win._emptyRect
+            placement: dockBlur.descriptor.barSide === "top" ? "left" : "right"
+            far: true
+            bodyActive: _dockBodyBlurAnchor._active && (dockBlur._join?.joined ?? false)
+            connectorRadius: dockBlur._join?.fillet ?? 0
+        }
+    }
+
+    function _slideoutGap(dk, side) {
+        const sb = win._slideoutSurface?.body;
+        if (side === "left")
+            return dk.x - (sb ? sb.x + sb.width : win.cutoutLeftInset);
+        return (sb ? sb.x : win.width - win.cutoutRightInset) - dk.x - dk.width;
+    }
+
+    readonly property var _dockDescriptors: {
+        win._surfaceRevision;
+        return ConnectedModeState.surfaceDescriptorsOfKind(win._screenName, "dock");
+    }
+
+    // Reaches a dock over to the slideout when the slot between them is narrower than the dock is tall.
+    component DockReach: SpringMotion {
+        id: reach
+        required property string edge
+
+        readonly property var body: {
+            const dock = win._dockDescriptors.find(d => d.visible && d.barSide === reach.edge);
+            return dock ? SurfaceGeometry.translatedBodyRect(dock, win._dpr) : null;
+        }
+        readonly property var config: SettingsData.dockConfigForScreenEdge(win.targetScreen, reach.edge)
+        // The dock's own thickness: attached content grows the body far past it.
+        readonly property real tall: config ? Math.min(body?.height ?? 0, DockConfig.effectiveThickness(config)) : 0
+        // Outlives the slideout, so a dock still reaching out can draw back after it has gone.
+        property string side: "right"
+        readonly property string openSide: win._slideoutSurface?.descriptor.barSide ?? ""
+        onOpenSideChanged: {
+            if (openSide)
+                side = openSide;
+        }
+        readonly property real gap: body && body.width > 0 ? win._slideoutGap(body, openSide || side) : Infinity
+        readonly property bool closed: win._slideoutSurface !== null && gap < tall
+        readonly property real extent: Math.max(0, Math.min(gap, tall)) * value
+        onClosedChanged: retarget(closed ? 1 : 0)
+
+        stiffness: Theme.springPreset("defaultSpatial").stiffness
+        // Critically damped, so a closed slot never bounces back open.
+        damping: 2 * Math.sqrt(stiffness)
+        positionEpsilon: 0.005
+        velocityEpsilon: 0.05
+
+        function stretch(rect) {
+            if (!(extent > 0))
+                return rect;
+            return {
+                x: side === "left" ? rect.x - extent : rect.x,
+                y: rect.y,
+                width: rect.width + extent,
+                height: rect.height
+            };
+        }
+    }
+
+    DockReach {
+        id: topDockReach
+        edge: "top"
+    }
+    DockReach {
+        id: bottomDockReach
+        edge: "bottom"
     }
 
     function _dockConnectorLimit(side, rect, radius) {
@@ -272,9 +349,10 @@ PanelWindow {
     }
 
     readonly property var _dockSurfaces: {
-        win._surfaceRevision;
-        return ConnectedModeState.surfaceDescriptorsOfKind(win._screenName, "dock").map(descriptor => {
-            const body = SurfaceGeometry.translatedBodyRect(descriptor, win._dpr);
+        return win._dockDescriptors.map(descriptor => {
+            const reach = descriptor.barSide === "top" ? topDockReach : descriptor.barSide === "bottom" ? bottomDockReach : null;
+            const rect = SurfaceGeometry.translatedBodyRect(descriptor, win._dpr);
+            const body = reach ? reach.stretch(rect) : rect;
             const rawRadius = descriptor.surfaceRadius >= 0 ? descriptor.surfaceRadius : win._surfaceRadius;
             const radius = Math.max(0, Math.min(rawRadius, body.width / 2, body.height / 2));
             const connector = win._dockConnectorLimit(descriptor.barSide, body, rawRadius);
@@ -381,34 +459,29 @@ PanelWindow {
         };
     }
 
-    function _slideoutEdgeFused(side, body, edge) {
-        if (side !== "left" && side !== "right")
-            return true;
-        if (win._bodyTouchesCutoutEdge(body, edge))
-            return true;
-        const edgeY = edge === "top" ? body.y : body.y + body.height;
-        const innerX = side === "right" ? body.x : body.x + body.width;
-        return win._pointFusedToDockEdge(edge, edgeY, innerX) !== null;
-    }
-
     readonly property var _slideoutSurface: {
         const descriptor = win._slideoutDescriptor;
         if (!win._connectedActive || !descriptor.visible)
             return null;
         // Clamp against the frame cutout before animating so a same-edge dock band retracts smoothly to 0.
         const base = win._clampNear(descriptor.barSide, SurfaceGeometry.bodyRect(descriptor, win._dpr));
-        const body = SurfaceGeometry.animatedBodyRect(Object.assign({}, descriptor, {
+        let body = SurfaceGeometry.animatedBodyRect(Object.assign({}, descriptor, {
             "bodyRect": base,
             "overflowTop": 0,
             "overflowBottom": 0
         }), win._dpr);
         if (body.width < 1 || body.height < 1)
             return null;
+        // The window stops short of a dock to keep it clickable, but the fill behind a frame dock runs on to the frame.
+        for (const edge of ["top", "bottom"]) {
+            if (CompositorService.frameHostsDockForConfig(win.targetScreen, SettingsData.dockConfigForScreenEdge(win.targetScreen, edge)))
+                body = win._clampNear(edge, body);
+        }
         return {
             descriptor: descriptor,
             body: body,
-            startFused: win._slideoutEdgeFused(descriptor.barSide, body, "top"),
-            endFused: win._slideoutEdgeFused(descriptor.barSide, body, "bottom"),
+            startFused: win._bodyTouchesCutoutEdge(body, "top"),
+            endFused: win._bodyTouchesCutoutEdge(body, "bottom"),
             radii: SurfaceGeometry.connectorRadii(descriptor, body, win._ccr, win._surfaceRadius, win._dpr, true)
         };
     }
@@ -528,8 +601,8 @@ PanelWindow {
         const nearS = omitS || s.detached ? bodyR : 0, nearE = omitE || s.detached ? bodyR : 0;
         const farStartFused = s.farStartFused !== false;
         const farEndFused = s.farEndFused !== false;
-        const farS = (omitS && farStartFused) || s.fuseOppositeStart ? 0 : bodyR;
-        const farE = (omitE && farEndFused) || s.fuseOppositeEnd ? 0 : bodyR;
+        const farS = (omitS && farStartFused) || s.fuseOppositeStart ? 0 : s.farStartRadius ?? bodyR;
+        const farE = (omitE && farEndFused) || s.fuseOppositeEnd ? 0 : s.farEndRadius ?? bodyR;
         // A detached corner away from the popout edge stays round; a fillet would bridge a gap the blur leaves out.
         const kS = s.detached && !s.startFused ? 0 : omitS ? fc : sc;
         const kE = s.detached && !s.endFused ? 0 : omitE ? fc : ec;
@@ -681,6 +754,37 @@ PanelWindow {
         });
     }
 
+    // Where a dock runs into the slideout: its facing corner flattens as they close.
+    function _dockSlideoutJoin(surface) {
+        const slideout = win._slideoutSurface;
+        const edge = surface?.descriptor.barSide ?? "";
+        if (!slideout || !SurfaceGeometry.isHorizontal(edge) || !surface.descriptor.visible)
+            return null;
+        const dk = surface.body;
+        if (dk.width <= 0 || dk.height <= 0)
+            return null;
+        const sb = slideout.body;
+        const atStart = slideout.descriptor.barSide === "left";
+        const inner = atStart ? sb.x + sb.width : sb.x;
+        const gap = win._slideoutGap(dk, slideout.descriptor.barSide);
+        const pastOtherCorner = atStart ? inner <= dk.x + dk.width - surface.radius : inner >= dk.x + surface.radius;
+        const joined = gap <= win._edgeFuseTolerance && pastOtherCorner;
+        const dockFar = win._farEdgeCoord(edge, dk);
+        return {
+            atStart: atStart,
+            cornerRadius: Math.max(0, Math.min(surface.radius, gap)),
+            joined: joined,
+            fillet: Math.min(slideout.radii.far, sb.width),
+            // The part of the slideout clear of the dock, whose far corner is the curve between them.
+            body: {
+                x: sb.x,
+                y: edge === "top" ? dockFar : sb.y,
+                width: sb.width,
+                height: edge === "top" ? sb.y + sb.height - dockFar : dockFar - sb.y
+            }
+        };
+    }
+
     function _dockFarCornerCovered(dockSide, dk, isStart) {
         const opp = win._oppositeEdges[dockSide] ?? "";
         const pb = win._clampedPopoutBody;
@@ -729,6 +833,7 @@ PanelWindow {
             const dk = surface.body;
             if (!win._connectedActive || !surface.descriptor.visible || dk.width <= 0 || dk.height <= 0)
                 continue;
+            const join = win._dockSlideoutJoin(surface);
             out.push(win._sdfSlot({
                 "side": surface.descriptor.barSide,
                 "body": {
@@ -739,6 +844,8 @@ PanelWindow {
                 },
                 "fuseOppositeStart": win._dockCornerKeyHas(i, true),
                 "fuseOppositeEnd": win._dockCornerKeyHas(i, false),
+                "farStartRadius": join?.atStart ? join.cornerRadius : surface.radius,
+                "farEndRadius": join && !join.atStart ? join.cornerRadius : surface.radius,
                 "radii": {
                     "farCr": surface.connector,
                     "startCr": surface.connector,
