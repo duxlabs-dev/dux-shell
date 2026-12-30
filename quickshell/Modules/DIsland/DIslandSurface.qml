@@ -622,6 +622,8 @@ Item {
     readonly property real joinCrossRadius: root.notch ? Math.max(0, Math.min(root.joinRadius, root.controller.compactFaceThickness - Math.min(root.controller.compactFaceThickness / 2, root.controller.pillRadius))) : root.joinRadius
     // Where the join corners sit: the band's inner edge when embedded, the screen edge for a notch.
     readonly property real joinCross: root.notch === root.farEdge ? root.crossExtent : 0
+    // With a color of its own the island is painted over its overhang, and the corners take the tone of both.
+    readonly property color joinColor: root.embeddedOverhang > 0 ? BlurService.borderOver(root.effectiveSurfaceColor, island.color) : root.effectiveSurfaceColor
     readonly property var joinCorners: joinChrome.item ? [joinChrome.item.leadingCorner, joinChrome.item.trailingCorner] : []
 
     // A Loader, not visible:, so islands and dots skip these per-frame motion bindings.
@@ -674,10 +676,11 @@ Item {
 
                 maskSafe: true
                 shadowAlpha: root.shadowAlpha
+                outerShadow: island.color.a > 0 && root.embeddedOverhang > 0
                 visible: root.joinRadius > 0 && root.joinCrossRadius > 0
                 radiusX: root.isVertical ? root.joinCrossRadius : root.joinRadius
                 radiusY: root.isVertical ? root.joinRadius : root.joinCrossRadius
-                color: root.effectiveSurfaceColor
+                color: root.joinColor
                 corner: root.isVertical ? (root.farEdge ? "topLeft" : "topRight") : (root.farEdge ? "topLeft" : "bottomLeft")
                 x: root.isVertical ? (root.farEdge ? root.joinCross - radiusX : root.joinCross) : root.currentVisualX - radiusX
                 y: root.isVertical ? root.currentVisualY - radiusY : (root.farEdge ? root.joinCross - radiusY : root.joinCross)
@@ -688,10 +691,11 @@ Item {
 
                 maskSafe: true
                 shadowAlpha: root.shadowAlpha
+                outerShadow: island.color.a > 0 && root.embeddedOverhang > 0
                 visible: root.joinRadius > 0 && root.joinCrossRadius > 0
                 radiusX: root.isVertical ? root.joinCrossRadius : root.joinRadius
                 radiusY: root.isVertical ? root.joinRadius : root.joinCrossRadius
-                color: root.effectiveSurfaceColor
+                color: root.joinColor
                 corner: root.isVertical ? (root.farEdge ? "bottomLeft" : "bottomRight") : (root.farEdge ? "topRight" : "bottomRight")
                 x: root.isVertical ? (root.farEdge ? root.joinCross - radiusX : root.joinCross) : root.currentVisualX + root.currentVisualWidth
                 y: root.isVertical ? root.currentVisualY + root.currentVisualHeight : (root.farEdge ? root.joinCross - radiusY : root.joinCross)

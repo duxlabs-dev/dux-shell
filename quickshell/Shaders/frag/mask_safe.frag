@@ -16,6 +16,7 @@ layout(std140, binding = 0) uniform buf {
     float cut;          // alpha above which a pixel is blurred
     float shadow;       // alpha of a shadow just outside the shape
     float layers;       // how many of these edges are painted over each other
+    float outerShadow;  // 1 when the shadow is another shape's and doesn't fade out under this edge
     vec4 cornerRadius;  // topLeft, topRight, bottomRight, bottomLeft
     vec4 disc;          // center and radii of the ellipse cut from a concave corner; z = 0 for a rounded rectangle
     vec4 fillColor;     // straight (non-premultiplied) rgba
@@ -59,7 +60,7 @@ void main() {
     }
     float full = col.a / cov;
     // The shadow fades out under the shape over two device pixels, as elevation_rect.frag paints it.
-    float under = ubuf.shadow * smoothstep(-pix, pix, d);
+    float under = ubuf.shadow * max(smoothstep(-pix, pix, d), ubuf.outerShadow);
     // Room for 8-bit rounding.
     float cap = clamp((ubuf.cut - 1.5 / 255.0 - under) / max(1.0 - under, 1e-3), 0.0, 1.0);
     cap = 1.0 - pow(1.0 - cap, 1.0 / ubuf.layers);

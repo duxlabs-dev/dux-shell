@@ -26,7 +26,8 @@ Item {
     property int layers: 1
 
     readonly property real maskCut: maskSafe ? BlurService.maskCut(QsWindow.window) : 0
-    readonly property bool masked: BlurService.maskable(maskCut) && Math.max(color.a, border.width > 0 ? border.color.a : 0) > maskCut + 0.03
+    readonly property real paintedAlpha: 1 - Math.pow(1 - Math.max(color.a, border.width > 0 ? border.color.a : 0), layers)
+    readonly property bool masked: BlurService.maskable(maskCut) && paintedAlpha > maskCut + 0.03
 
     Rectangle {
         anchors.fill: parent

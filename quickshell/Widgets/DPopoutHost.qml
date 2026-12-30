@@ -857,7 +857,7 @@ Item {
     readonly property bool _fadeWithOpacity: (!root._fluidMotionActive && !root.directionalRevealActive) || root._supersededClose
 
     // Item opacity would hide the blur until the fade ends, since Hyprland's mask reads the surface's own alpha.
-    readonly property bool windowFades: _fadeWithOpacity && (BlurService.maskedThresholds[BlurService.maskNamespace(surface)] ?? 0) > 0
+    readonly property bool windowFades: _fadeWithOpacity && BlurService.maskCut(surface) > 0
     readonly property real windowAlpha: windowFades ? contentFade.value : 1
     readonly property real itemFade: {
         if (!windowFades)

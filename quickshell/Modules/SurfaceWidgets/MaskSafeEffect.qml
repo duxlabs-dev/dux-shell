@@ -8,6 +8,7 @@ ShaderEffect {
     required property real cut
     property real shadow: 0
     property real layers: 1
+    property real outerShadow: 0
     property color stroke: "transparent"
     property real borderWidth: 0
     property vector4d cornerRadius: Qt.vector4d(0, 0, 0, 0)

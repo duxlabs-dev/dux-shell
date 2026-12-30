@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Modules.DIsland
+import qs.Modules.SurfaceWidgets
 import qs.Services
 import qs.Widgets
 
@@ -312,7 +313,7 @@ Item {
     readonly property real _blurSurfaceAlpha: !isIsland ? _backgroundAlpha : islandSatelliteBackground && islandSatellitesEnabled ? islandSatelliteOpacity : 0
     readonly property real blurShadowAlpha: isIsland ? 0 : barBackground.shadowAlpha
     // With nothing behind a pill, the blur mask hides its blur until an opacity fade is nearly done.
-    readonly property bool pillFadeHidesBlur: _blurSurfaceAlpha <= 0 && BarMetrics.widgetFill(barConfig).a > 0 && BarMetrics.widgetFill(barConfig).a < 1 && (BlurService.maskedThresholds[BlurService.maskNamespace(hostWindow)] ?? 0) > 0
+    readonly property bool pillFadeHidesBlur: _blurSurfaceAlpha <= 0 && BarMetrics.widgetFill(barConfig).a > 0 && BarMetrics.widgetFill(barConfig).a < 1 && BlurService.maskCut(hostWindow) > 0
     readonly property real _islandExpandedAlpha: SettingsData.islandSetting(barConfig, "islandExpandedOpacity")
     // From a clear compact fill, the color animation fades the expanded one in. A hosted island needs its own color to paint one.
     readonly property bool blurFadesIn: hostsIsland && !islandFree && _backgroundAlpha <= 0 && _islandExpandedAlpha > 0 && _islandExpandedAlpha < 1 && (isIsland ? !SettingsData.islandSetting(barConfig, "islandHighContrast") : !!(SettingsData.islandSetting(barConfig, "islandExpandedColor") || SettingsData.islandSetting(barConfig, "islandActivityColors")))
@@ -469,10 +470,10 @@ Item {
         SurfaceBlurRegion {
             id: joinRegion
 
-            fillAlpha: barWindow.islandHost?.surfaceOpacity ?? 1
+            fillAlpha: corner?.color.a ?? 1
             maskSafe: !barChromeLoader.joined
 
-            property Item corner
+            property GothCorner corner
             property bool trailing: false
 
             readonly property real cx: topBarMouseArea.x + islandLoader.x + topBarSlide.x + corner.x

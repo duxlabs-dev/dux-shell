@@ -127,9 +127,9 @@ PanelWindow {
         targetWindow: root
         // Settled values, since surfaceOpacity follows each expand.
         fillAlpha: body.setting("islandHighContrast") ? 1 : BlurService.lowestAlpha([SettingsData.barTransparency(root.barConfig), body.setting("islandExpandedOpacity")])
-        // Idle dimming fades the whole island through item opacity, and a clear compact fill makes the expanded one
+        // Idle dimming fades the whole dot through item opacity, and a clear compact fill makes the expanded one
         // fade in through its color animation.
-        sharp: root.idleOpacity >= 1 && (SettingsData.barTransparency(root.barConfig) > 0 || body.setting("islandExpandedOpacity") >= 1)
+        sharp: (!root.dot || root.idleOpacity >= 1) && (SettingsData.barTransparency(root.barConfig) > 0 || body.setting("islandExpandedOpacity") >= 1)
     }
 
     BlurRegion {
