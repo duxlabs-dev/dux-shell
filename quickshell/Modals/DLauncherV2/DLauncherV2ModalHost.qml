@@ -941,10 +941,19 @@ Item {
                 id: dismissArea
                 visible: false
                 anchors.fill: parent
-                anchors.topMargin: contentContainer.dockTop ? contentContainer.dockThicknessForEdge("top") : (typeof SettingsData !== "undefined" && SettingsData.barPosition === 0 ? Theme.px(Theme.barHeight, root.dpr) : 0)
-                anchors.bottomMargin: contentContainer.dockBottom ? contentContainer.dockThicknessForEdge("bottom") : (typeof SettingsData !== "undefined" && SettingsData.barPosition === 1 ? Theme.px(Theme.barHeight, root.dpr) : 0)
-                anchors.leftMargin: contentContainer.dockLeft ? contentContainer.dockThicknessForEdge("left") : (typeof SettingsData !== "undefined" && SettingsData.barPosition === 2 ? Theme.px(Theme.barHeight, root.dpr) : 0)
-                anchors.rightMargin: contentContainer.dockRight ? contentContainer.dockThicknessForEdge("right") : (typeof SettingsData !== "undefined" && SettingsData.barPosition === 3 ? Theme.px(Theme.barHeight, root.dpr) : 0)
+
+                function edgeMargin(side, barPos, dockPresent) {
+                    if (root._dockBlocksEmergence && root.resolvedConnectedBarSide === side)
+                        return 0;
+                    if (dockPresent)
+                        return contentContainer.dockThicknessForEdge(side);
+                    return typeof SettingsData !== "undefined" && SettingsData.barPosition === barPos ? Theme.px(Theme.barHeight, root.dpr) : 0;
+                }
+
+                anchors.topMargin: edgeMargin("top", 0, contentContainer.dockTop)
+                anchors.bottomMargin: edgeMargin("bottom", 1, contentContainer.dockBottom)
+                anchors.leftMargin: edgeMargin("left", 2, contentContainer.dockLeft)
+                anchors.rightMargin: edgeMargin("right", 3, contentContainer.dockRight)
             }
 
             Item {
