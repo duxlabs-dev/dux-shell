@@ -49,11 +49,6 @@ Column {
         return 0.5 - 0.42 * Math.asinh(4 * altitude / peak) / Math.asinh(4);
     }
 
-    function scatter(seed) {
-        const value = Math.sin(seed) * 43758.5453;
-        return value - Math.floor(value);
-    }
-
     function altitudeAt(samples, fraction) {
         if (samples.length === 0)
             return 0;
@@ -65,6 +60,13 @@ Column {
 
     function points(samples, width, height) {
         return samples.map(s => Qt.point(width * across(fractionOf(s[0])), height * height01(s[1])));
+    }
+
+    function areaPoints(samples, width, height) {
+        const line = points(samples, width, height);
+        if (line.length === 0)
+            return [];
+        return line.concat([Qt.point(line[line.length - 1].x, height), Qt.point(line[0].x, height), line[0]]);
     }
 
     function eventText(time) {
@@ -90,107 +92,17 @@ Column {
         LayoutMirroring.enabled: false
         LayoutMirroring.childrenInherit: true
 
-        readonly property bool light: SessionData.isLightMode
-        readonly property color night: Theme.withAlpha(Theme.primary, light ? Theme.stateLayerDrag : 0)
-        readonly property color twilight: Theme.withAlpha(Theme.tertiary, Theme.stateLayerHover * 0.75)
-        readonly property color day: Theme.withAlpha(Theme.primary, light ? Theme.stateLayerHover / 2 : Theme.stateLayerHover * 0.75)
-
-        component TintStop: GradientStop {
-            property real at: 0
-            readonly property real altitude: root.altitudeAt(root.sunSamples, at)
-
-            position: root.across(at)
-            color: altitude > 0.1 ? sky.day : altitude > -0.14 ? sky.twilight : sky.night
-        }
-
         Rectangle {
             anchors.fill: parent
             radius: Theme.cornerRadius
-            color: Theme.surfaceContainerLowest
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: Theme.cornerRadius
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-
-                TintStop {
-                    at: 0
-                }
-                TintStop {
-                    at: 0.0625
-                }
-                TintStop {
-                    at: 0.125
-                }
-                TintStop {
-                    at: 0.1875
-                }
-                TintStop {
-                    at: 0.25
-                }
-                TintStop {
-                    at: 0.3125
-                }
-                TintStop {
-                    at: 0.375
-                }
-                TintStop {
-                    at: 0.4375
-                }
-                TintStop {
-                    at: 0.5
-                }
-                TintStop {
-                    at: 0.5625
-                }
-                TintStop {
-                    at: 0.625
-                }
-                TintStop {
-                    at: 0.6875
-                }
-                TintStop {
-                    at: 0.75
-                }
-                TintStop {
-                    at: 0.8125
-                }
-                TintStop {
-                    at: 0.875
-                }
-                TintStop {
-                    at: 0.9375
-                }
-                TintStop {
-                    at: 1
-                }
-            }
-        }
-
-        Repeater {
-            model: 36
-
-            Rectangle {
-                required property int index
-                readonly property real fx: root.scatter(index * 12.9898 + 1)
-                readonly property real fy: root.scatter(index * 78.233 + 2)
-
-                x: sky.width * root.across(fx)
-                y: Theme.spacingXS + (sky.height / 2 - Theme.spacingM) * fy
-                width: index % 4 === 0 ? Theme.outlineWidthFocused + Theme.outlineWidth : Theme.outlineWidthFocused
-                height: width
-                radius: width / 2
-                color: sky.light ? Theme.surfaceContainerLowest : Theme.withAlpha(Theme.surfaceText, index % 3 === 0 ? 0.7 : 0.4)
-                visible: root.altitudeAt(root.sunSamples, fx) < -0.1
-            }
+            color: Theme.surfaceContainerHighest
         }
 
         Repeater {
             model: 2
 
             Item {
+                id: half
                 required property int index
 
                 y: index * sky.height / 2
@@ -206,7 +118,16 @@ Column {
                     preferredRendererType: Shape.CurveRenderer
 
                     ShapePath {
-                        strokeColor: Theme.outline
+                        strokeColor: "transparent"
+                        fillColor: half.index === 0 ? Theme.withAlpha(Theme.primary, Theme.stateLayerDrag) : "transparent"
+
+                        PathPolyline {
+                            path: root.areaPoints(root.sunSamples, sky.width, sky.height)
+                        }
+                    }
+
+                    ShapePath {
+                        strokeColor: Theme.surfaceVariantText
                         strokeWidth: Theme.outlineWidth
                         fillColor: "transparent"
 
@@ -232,14 +153,14 @@ Column {
             y: sky.height / 2
             width: sky.width
             height: Theme.dividerWidth
-            color: Theme.outlineVariant
+            color: Theme.outline
         }
 
         Rectangle {
             x: sky.width * root.across(root.nowFraction) - width / 2
             width: Theme.dividerWidth
             height: sky.height
-            color: Theme.outlineVariant
+            color: Theme.outline
         }
 
         DMaterialShape {
@@ -267,7 +188,7 @@ Column {
             width: Theme.iconSize
             height: width
             radius: width / 2
-            color: Theme.surfaceContainerHighest
+            color: Theme.outline
             opacity: altitude > 0 ? 1 : root.belowOpacity
 
             readonly property real phase: SunCalc.getMoonIllumination(new Date(root.now)).phase
