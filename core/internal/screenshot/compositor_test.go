@@ -23,3 +23,27 @@ func TestHyprlandMonitorGeometryFollowsRotation(t *testing.T) {
 		}
 	}
 }
+
+func TestUmbrielActiveWindowIgnoresPerWorkspaceFocus(t *testing.T) {
+	hidden := `{"focused": true, "output": "DP-1", "x": 1, "w": 10, "h": 10}`
+	other := `{"focused": true, "visible": true, "output": "DP-2", "x": 2, "w": 10, "h": 10}`
+	visible := `{"focused": true, "visible": true, "output": "DP-1", "x": 3, "w": 10, "h": 10}`
+	active := `{"focused": true, "visible": true, "active": true, "output": "DP-1", "x": 4, "w": 10, "h": 10}`
+	cases := []struct {
+		windows string
+		wantX   int32
+	}{
+		{hidden + "," + other + "," + active, 4},
+		{hidden + "," + other + "," + visible, 3},
+		{hidden + "," + other, 0},
+	}
+	for _, c := range cases {
+		geom, err := umbrielActiveWindow([]byte("["+c.windows+"]"), func() string { return "DP-1" })
+		switch {
+		case c.wantX == 0 && err == nil:
+			t.Errorf("%s: got %+v, want an error", c.windows, geom)
+		case c.wantX != 0 && (err != nil || geom.X != c.wantX):
+			t.Errorf("%s: got %+v err=%v, want x=%d", c.windows, geom, err, c.wantX)
+		}
+	}
+}

@@ -1975,14 +1975,15 @@ Item {
                 };
                 return results[CompositorService.toggleSpecialWorkspace(name)];
             }
-            if (!CompositorService.isHyprland)
+            if (!CompositorService.supportsScratchpads)
                 return "SCRATCHPAD_UNSUPPORTED_COMPOSITOR";
-            CompositorService.toggleSpecialWorkspace(name);
+            if (CompositorService.toggleSpecialWorkspace(name) === "failed")
+                return "SCRATCHPAD_TOGGLE_FAILED";
             return "SCRATCHPAD_TOGGLED";
         }
 
         function move(name: string): string {
-            if (!CompositorService.isHyprland && !CompositorService.isNiri)
+            if (!CompositorService.supportsScratchpads)
                 return "SCRATCHPAD_UNSUPPORTED_COMPOSITOR";
             const active = CompositorService.scratchpadFocusedWindow();
             if (!active)
@@ -1993,7 +1994,7 @@ Item {
         }
 
         function restore(): string {
-            if (!CompositorService.isHyprland && !CompositorService.isNiri)
+            if (!CompositorService.supportsScratchpads)
                 return "SCRATCHPAD_UNSUPPORTED_COMPOSITOR";
             const active = CompositorService.scratchpadFocusedWindow();
             if (!active)

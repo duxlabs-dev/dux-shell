@@ -22,7 +22,7 @@ CcTile {
                         trigger: () => root.host?.screenshotRequested("full")
                     }
                 ];
-                if (CompositorService.isHyprland || CompositorService.isNiri || CompositorService.isMango) {
+                if (CompositorService.supportsWindowCapture) {
                     items.push({
                         text: I18n.tr("Window", "screenshot capture mode"),
                         icon: "web_asset",

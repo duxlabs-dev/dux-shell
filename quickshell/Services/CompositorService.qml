@@ -168,6 +168,8 @@ Singleton {
             return !reservesDesktopInput;
         }
     }
+    readonly property bool supportsWindowCapture: isNiri || isHyprland || isMango || isUmbriel
+    readonly property bool supportsScratchpads: isNiri || isHyprland || isUmbriel
     readonly property bool supportsSmartDock: isNiri || isHyprland || isMango
     readonly property bool supportsNativeOverview: isNiri || isUmbriel
     // sway blanks the outputs between the lock request and the lock surface, so the desktop picture would flash back in.
@@ -262,9 +264,11 @@ Singleton {
         target: UmbrielService
         enabled: root.isUmbriel
         function onWorkspacesChanged() {
+            root.scheduleSort();
             root.workspaceStateChanged();
         }
         function onWindowsChanged() {
+            root.scheduleSort();
             root.workspaceStateChanged();
         }
     }
@@ -579,6 +583,9 @@ Singleton {
         if (isHyprland)
             return sortHyprlandToplevelsSafe();
 
+        if (isUmbriel)
+            return WindowModel.umbrielSortToplevels(UmbrielService.windows, UmbrielService.workspaces, ToplevelManager.toplevels.values);
+
         return Array.from(ToplevelManager.toplevels.values);
     }
 
@@ -754,7 +761,19 @@ Singleton {
             return MangoService.filterCurrentWorkspace(toplevels, screen);
         if (isHyprland)
             return filterHyprlandCurrentWorkspaceSafe(toplevels, screen);
+        if (isUmbriel)
+            return _filterUmbrielCurrentWorkspace(toplevels, _screenName(screen));
         return toplevels;
+    }
+
+    function _filterUmbrielCurrentWorkspace(toplevels, screenName) {
+        if (!toplevels || !screenName || UmbrielService.windows.length === 0)
+            return toplevels;
+        const pairs = WindowModel.umbrielPairs(UmbrielService.windows, ToplevelManager.toplevels.values);
+        return toplevels.filter(toplevel => {
+            const win = pairs.get(toplevel);
+            return !!win && WindowModel.umbrielOnActiveWorkspace(win, UmbrielService.workspaces, screenName);
+        });
     }
 
     readonly property string toplevelKey: {
@@ -900,6 +919,8 @@ Singleton {
     readonly property var specialWorkspaceNames: {
         if (isNiri)
             return _niriPadNamesKey.split("\n");
+        if (isUmbriel)
+            return UmbrielService.scratchpads.length > 0 ? UmbrielService.scratchpads : ["special"];
         if (!isHyprland)
             return [];
         const names = ["special"];
@@ -911,6 +932,11 @@ Singleton {
                 names.push(name);
         }
         return names;
+    }
+
+    function refreshSpecialWorkspaceNames() {
+        if (isUmbriel)
+            UmbrielService.refreshScratchpads();
     }
 
     function hyprlandAddressFor(window) {
@@ -926,6 +952,8 @@ Singleton {
     function toggleSpecialWorkspace(name) {
         if (isNiri)
             return _niriTogglePad(WorkspaceModel.niriScratchpadWorkspaceName(name));
+        if (isUmbriel)
+            return UmbrielService.toggleScratchpad(name) ? "" : "failed";
         if (!isHyprland)
             return "";
         const bare = _scratchpadName(name);
@@ -951,6 +979,8 @@ Singleton {
                 return "";
             return WorkspaceModel.niriScratchpadName(_niriShownScratchpad[win.id] || NiriService.workspaces[win.workspace_id]?.name);
         }
+        if (isUmbriel)
+            return _umbrielWindowFor(window)?.scratchpad ?? "";
         if (!isHyprland)
             return "";
         const t = _hyprlandToplevelFor(window);
@@ -964,6 +994,12 @@ Singleton {
             _niriRestore(_niriWindowFor(window));
             return;
         }
+        if (isUmbriel) {
+            const win = _umbrielWindowFor(window);
+            if (win?.scratchpad)
+                UmbrielService.restoreFromScratchpad(win);
+            return;
+        }
         const t = _hyprlandToplevelFor(window);
         if (!t?.address)
             return;
@@ -974,6 +1010,10 @@ Singleton {
     function moveWindowToSpecial(window, name) {
         if (isNiri)
             return _niriMoveToPad(_niriWindowFor(window), WorkspaceModel.niriScratchpadWorkspaceName(name));
+        if (isUmbriel) {
+            const win = _umbrielWindowFor(window);
+            return !!win && UmbrielService.moveToScratchpad(win.id, name);
+        }
         const address = hyprlandAddressFor(window);
         if (!address)
             return;
@@ -984,7 +1024,17 @@ Singleton {
     function scratchpadFocusedWindow() {
         if (isNiri)
             return NiriService.windows.find(w => w.is_focused) ?? null;
+        if (isUmbriel)
+            return UmbrielService.activeWindow();
         return ToplevelManager.activeToplevel;
+    }
+
+    function _umbrielWindowFor(window) {
+        if (!window)
+            return null;
+        if (window.app_id !== undefined)
+            return window;
+        return WindowModel.umbrielPairs(UmbrielService.windows, ToplevelManager.toplevels.values).get(window) ?? null;
     }
 
     function _niriWindowFor(window) {
@@ -1403,6 +1453,8 @@ Singleton {
             } catch (e) {
                 return false;
             }
+        case "umbriel":
+            return _filterUmbrielCurrentWorkspace([toplevel], screenName).length > 0;
         default:
             return true;
         }

@@ -9,6 +9,7 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Common as DCommon
 import "../Common/UmbrielConfig.js" as UmbrielConfig
+import "../Common/WindowModel.js" as WindowModel
 
 Singleton {
     id: root
@@ -70,6 +71,7 @@ Singleton {
     property var workspaces: []
     property var windows: []
     property var outputs: []
+    property var scratchpads: []
     property bool focusedOutputHorizontal: false
     property int _axisRequestId: 0
     property bool _overviewAxisReady: false
@@ -122,7 +124,10 @@ Singleton {
         interval: 250
         repeat: false
         running: false
-        onTriggered: root.refreshShadowState()
+        onTriggered: {
+            root.refreshShadowState();
+            root.refreshScratchpads();
+        }
     }
 
     // Umbriel reloads watched fragments asynchronously, so a mismatch is confirmed before warning.
@@ -397,6 +402,74 @@ Singleton {
             "cmd": "action",
             "action": name
         });
+    }
+
+    // Umbriel does not announce config reloads, so callers also refresh when they need the names.
+    function refreshScratchpads() {
+        Proc.runCommand("umbriel-scratchpads", ["umbriel", "config", "get", "scratchpad"], (output, exitCode) => {
+            // The key does not exist until a scratchpad is declared.
+            let names = [];
+            try {
+                if (exitCode === 0)
+                    names = JSON.parse(output).map(pad => pad.name);
+            } catch (e) {
+                log.warn("Could not read the Umbriel scratchpads:", e);
+            }
+            if (JSON.stringify(names) !== JSON.stringify(scratchpads))
+                scratchpads = names;
+        }, 0);
+    }
+
+    function activeWindow() {
+        const focusedId = workspaces.find(ws => ws.focused)?.focused_window;
+        return windows.find(win => win.active) ?? windows.find(win => win.id === focusedId) ?? null;
+    }
+
+    function toggleScratchpad(name) {
+        return _sendScratchpadAction("scratchpad-toggle", _scratchpadTarget(name), "", "");
+    }
+
+    function moveToScratchpad(windowId, name) {
+        const workspace = workspaces.find(ws => ws.focused);
+        const focusedId = activeWindow()?.id ?? "";
+        if (!_sendScratchpadAction("window-move-to-scratchpad", _scratchpadTarget(name), windowId, focusedId))
+            return false;
+        if (windowId === focusedId)
+            return true;
+        if (focusedId) {
+            socket.send({
+                "cmd": "action",
+                "action": "window-focus",
+                "window": focusedId
+            });
+            return true;
+        }
+        // Switching to the workspace already shown would trigger back_and_forth.
+        const win = windows.find(w => w.id === windowId);
+        if (workspace && win?.output === workspace.output && win.workspace !== workspace.id)
+            switchWorkspace(workspace.index, workspace.output);
+        return true;
+    }
+
+    function restoreFromScratchpad(win) {
+        _sendScratchpadAction("window-restore-from-scratchpad", win.scratchpad, win.id, activeWindow()?.id ?? "");
+    }
+
+    function _scratchpadTarget(name) {
+        const target = WindowModel.umbrielScratchpadTarget(scratchpads, name);
+        if (target === null)
+            refreshScratchpads();
+        return target;
+    }
+
+    function _sendScratchpadAction(action, target, windowId, focusedId) {
+        if (!socket.linkUp || target === null)
+            return false;
+        for (const message of WindowModel.umbrielScratchpadActions(action, target, windowId, focusedId))
+            socket.send(Object.assign({
+                "cmd": "action"
+            }, message));
+        return true;
     }
 
     function closeOverview() {
