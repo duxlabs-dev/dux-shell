@@ -7,6 +7,14 @@
   --dms-on-background: {{colors.on_background.light.hex}};
   --dms-surface-container: {{colors.surface_container.light.hex}};
   --dms-on-surface-variant: {{colors.on_surface_variant.light.hex}};
+  --dms-color3: {{dank16.color3.light.hex}};
+  --dms-color5: {{dank16.color5.light.hex}};
+  --dms-color6: {{dank16.color6.light.hex}};
+  --dms-color9: {{dank16.color9.light.hex}};
+  --dms-color10: {{dank16.color10.light.hex}};
+  --dms-color11: {{dank16.color11.light.hex}};
+  --dms-color12: {{dank16.color12.light.hex}};
+  --dms-color13: {{dank16.color13.light.hex}};
 
   --zen-primary-color: var(--dms-primary-container) !important;
   --toolbarbutton-icon-fill: var(--dms-primary) !important;
@@ -29,6 +37,14 @@
     --dms-on-background: {{colors.on_background.dark.hex}};
     --dms-surface-container: {{colors.surface_container.dark.hex}};
     --dms-on-surface-variant: {{colors.on_surface_variant.dark.hex}};
+    --dms-color3: {{dank16.color3.dark.hex}};
+    --dms-color5: {{dank16.color5.dark.hex}};
+    --dms-color6: {{dank16.color6.dark.hex}};
+    --dms-color9: {{dank16.color9.dark.hex}};
+    --dms-color10: {{dank16.color10.dark.hex}};
+    --dms-color11: {{dank16.color11.dark.hex}};
+    --dms-color12: {{dank16.color12.dark.hex}};
+    --dms-color13: {{dank16.color13.dark.hex}};
   }
 }
 
@@ -87,43 +103,43 @@ toolbar .toolbarbutton-1 {
 }
 
 .identity-color-blue {
-  --identity-tab-color: {{dank16.color12.default.hex}} !important;
-  --identity-icon-color: {{dank16.color12.default.hex}} !important;
+  --identity-tab-color: var(--dms-color12) !important;
+  --identity-icon-color: var(--dms-color12) !important;
 }
 
 .identity-color-turquoise {
-  --identity-tab-color: {{dank16.color6.default.hex}} !important;
-  --identity-icon-color: {{dank16.color6.default.hex}} !important;
+  --identity-tab-color: var(--dms-color6) !important;
+  --identity-icon-color: var(--dms-color6) !important;
 }
 
 .identity-color-green {
-  --identity-tab-color: {{dank16.color10.default.hex}} !important;
-  --identity-icon-color: {{dank16.color10.default.hex}} !important;
+  --identity-tab-color: var(--dms-color10) !important;
+  --identity-icon-color: var(--dms-color10) !important;
 }
 
 .identity-color-yellow {
-  --identity-tab-color: {{dank16.color11.default.hex}} !important;
-  --identity-icon-color: {{dank16.color11.default.hex}} !important;
+  --identity-tab-color: var(--dms-color11) !important;
+  --identity-icon-color: var(--dms-color11) !important;
 }
 
 .identity-color-orange {
-  --identity-tab-color: {{dank16.color3.default.hex}} !important;
-  --identity-icon-color: {{dank16.color3.default.hex}} !important;
+  --identity-tab-color: var(--dms-color3) !important;
+  --identity-icon-color: var(--dms-color3) !important;
 }
 
 .identity-color-red {
-  --identity-tab-color: {{dank16.color9.default.hex}} !important;
-  --identity-icon-color: {{dank16.color9.default.hex}} !important;
+  --identity-tab-color: var(--dms-color9) !important;
+  --identity-icon-color: var(--dms-color9) !important;
 }
 
 .identity-color-pink {
-  --identity-tab-color: {{dank16.color13.default.hex}} !important;
-  --identity-icon-color: {{dank16.color13.default.hex}} !important;
+  --identity-tab-color: var(--dms-color13) !important;
+  --identity-icon-color: var(--dms-color13) !important;
 }
 
 .identity-color-purple {
-  --identity-tab-color: {{dank16.color5.default.hex}} !important;
-  --identity-icon-color: {{dank16.color5.default.hex}} !important;
+  --identity-tab-color: var(--dms-color5) !important;
+  --identity-icon-color: var(--dms-color5) !important;
 }
 
 #zen-appcontent-navbar-container {
