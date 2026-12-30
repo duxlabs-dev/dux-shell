@@ -11547,6 +11547,7 @@
     "category": "Greeter",
     "keywords": [
       "remember",
+      "user",
       "username"
     ],
     "parentLabel": "Security",
@@ -11554,8 +11555,7 @@
     "card": "Behavior",
     "context": [
       "greeter",
-      "login",
-      "user"
+      "login"
     ]
   },
   {
@@ -11780,16 +11780,6 @@
     "context": [
       "terminal"
     ]
-  },
-  {
-    "section": "_tab_35",
-    "label": "Accounts",
-    "tabIndex": 35,
-    "category": "Accounts",
-    "icon": "manage_accounts",
-    "keywords": [],
-    "parentLabel": "Users & accounts",
-    "description": "Users"
   },
   {
     "section": "autostartAddEntry",
@@ -15598,7 +15588,8 @@
     "tabIndex": 50,
     "category": "App theming",
     "keywords": [
-      "templates"
+      "templates",
+      "user"
     ],
     "parentLabel": "Appearance",
     "description": "Also runs the templates in your %1",
@@ -15608,8 +15599,7 @@
     "conditionKey": "matugenAvailable",
     "card": "Matugen templates",
     "context": [
-      "matugen",
-      "user"
+      "matugen"
     ]
   },
   {
@@ -17221,19 +17211,19 @@
     "category": "Users & accounts",
     "keywords": [
       "account",
-      "accounts",
       "admin",
       "avatar",
+      "ring",
+      "user"
+    ],
+    "page": "user_accounts",
+    "context": [
       "border",
       "color",
       "image",
       "login",
-      "profile",
-      "ring",
-      "user",
-      "users"
-    ],
-    "page": "user_accounts"
+      "profile"
+    ]
   },
   {
     "section": "_hub_user_accounts",
@@ -17245,45 +17235,27 @@
     "keywords": []
   },
   {
+    "section": "createUserAdmin",
+    "label": "Account type",
+    "tabIndex": 61,
+    "category": "Add user",
+    "keywords": [
+      "admin",
+      "administrator",
+      "sudo",
+      "user",
+      "wheel"
+    ],
+    "parentLabel": "Users & accounts",
+    "card": "Profile"
+  },
+  {
     "section": "_tab_61",
     "label": "Add user",
     "tabIndex": 61,
     "category": "Add user",
     "icon": "person_add",
     "keywords": [],
-    "parentLabel": "Users & accounts"
-  },
-  {
-    "section": "createUserAdmin",
-    "label": "Account type",
-    "tabIndex": 61,
-    "category": "Add user",
-    "keywords": [
-      "account",
-      "accounts",
-      "add",
-      "admin",
-      "administrator",
-      "sudo",
-      "type",
-      "user",
-      "users",
-      "wheel"
-    ],
-    "parentLabel": "Users & accounts"
-  },
-  {
-    "section": "_tab_61",
-    "label": "Add user",
-    "tabIndex": 61,
-    "category": "Add user",
-    "keywords": [
-      "accounts",
-      "add",
-      "user",
-      "users"
-    ],
-    "icon": "person_add",
     "parentLabel": "Users & accounts"
   },
   {
@@ -17291,7 +17263,9 @@
     "label": "Allow greeter login access",
     "tabIndex": 61,
     "category": "Add user",
-    "keywords": [],
+    "keywords": [
+      "user"
+    ],
     "parentLabel": "Users & accounts",
     "description": "Adds them to the %1 group so they can run %2",
     "descriptionArgs": [
@@ -17301,11 +17275,11 @@
       },
       "dms-greeter sync --profile"
     ],
+    "card": "Login",
     "context": [
       "greeter",
       "login",
-      "sync",
-      "user"
+      "sync"
     ]
   },
   {
@@ -17314,14 +17288,10 @@
     "tabIndex": 61,
     "category": "Add user",
     "keywords": [
-      "accounts",
-      "add",
       "admin",
       "administrator",
-      "profile",
       "sudo",
       "user",
-      "users",
       "wheel"
     ],
     "parentLabel": "Users & accounts",

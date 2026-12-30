@@ -49,28 +49,6 @@ Item {
         restoreMode: Binding.RestoreNone
     }
 
-    function save() {
-        if (UsersService.busy)
-            return;
-        const modal = parentModal;
-        const name = username;
-        UsersService.saveDraft(name, result => {
-            if (result.cancelled)
-                return;
-            // The own avatar stays pending until the portal reports it.
-            if (result.success) {
-                if (!UsersService.hasDraft(name))
-                    ToastService.showInfo(I18n.tr("Saved", "toast after a user account was saved"));
-                return;
-            }
-            const here = root && modal?.currentPage === "user_detail" && SettingsUiState.selectedUsername === name;
-            if (!here || !form.showsError(result.failedField))
-                ToastService.showError(result.message);
-            if (here && result.failedField)
-                form.focusField(result.failedField);
-        });
-    }
-
     function confirmDelete(name, keepHome) {
         const modal = parentModal;
         UsersService.deleteUser(name, keepHome, result => {
@@ -147,25 +125,11 @@ Item {
             }
         }
 
-        SettingsFabBar {
-            shown: UsersService.hasDraft(root.username)
-
-            DFab {
-                text: I18n.tr("Discard", "verb, button to discard pending changes")
-                iconName: "undo"
-                colorRole: "secondaryContainer"
-                enabled: !UsersService.busy
-                onClicked: UsersService.discardDraft(root.username)
-            }
-
-            DFab {
-                text: I18n.tr("Save")
-                iconName: "check"
-                colorRole: "primary"
-                busy: UsersService.busy
-                enabled: !UsersService.busy
-                onClicked: root.save()
-            }
+        UserSaveBar {
+            parentModal: root.parentModal
+            username: root.username
+            pageId: "user_detail"
+            fields: form
         }
     }
 

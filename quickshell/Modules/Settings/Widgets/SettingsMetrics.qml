@@ -21,8 +21,7 @@ DSettings.SettingsTokens {
     // Centers the page title on the sidebar search field
     readonly property real pageHeaderHeight: Theme.fieldHeightLarge + paneMargin * 2
     readonly property real heroPadding: rowPaddingV
-    readonly property real avatarSize: 64
-    readonly property real ownAvatarSize: 80
+    readonly property real headerAvatarSize: 128
     readonly property real splitDividerHeight: Theme.iconSize
     readonly property real choiceCardPreviewRatio: 10 / 16
     readonly property real positionPickerMaxWidth: 360

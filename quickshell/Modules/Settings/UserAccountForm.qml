@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Services
-import qs.DCommon.FileBrowser
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 
@@ -39,21 +38,6 @@ Column {
         UsersService.revertDraftField(draftKey, field);
     }
 
-    function pickAvatar() {
-        const key = draftKey;
-        parentModal?.openProfileBrowser(undefined, path => {
-            if (path !== UsersService.draftValue(key, "avatar"))
-                UsersService.setDraftValue(key, "avatar", path);
-        });
-    }
-
-    function openAvatarMenu(keyboard) {
-        const point = avatarButton.mapToItem(root, I18n.isRtl ? avatarButton.width - avatarMenu.width : 0, avatarButton.height + Theme.spacingXS);
-        avatarMenu.openAt(point.x, point.y);
-        if (keyboard)
-            avatarMenu.highlightEdge(false);
-    }
-
     function openPassword() {
         UsersService.setDraftValue(draftKey, "password", "");
         passwordRow.focusField();
@@ -70,7 +54,7 @@ Column {
 
     function focusField(field) {
         const rows = {
-            "avatar": avatarRow,
+            "avatar": header,
             "username": usernameRow,
             "gecos": nameRow,
             "admin": typeRow,
@@ -180,108 +164,17 @@ Column {
         onResetRequested: form.revert(field)
     }
 
+    UserHeader {
+        id: header
+
+        draftKey: root.draftKey
+        parentModal: root.parentModal
+    }
+
     SettingsCard {
         title: I18n.tr("Profile", "noun, user account settings card title, profile image")
         iconName: "account_circle"
         settingKey: root.creating ? "createUser" : ""
-
-        DraftRow {
-            id: avatarRow
-            form: root
-            field: "avatar"
-
-            // Another user's image is staged under /run/user, which the BSDs don't have.
-            visible: !UsersService.isBSD || UsersService.isCurrentUser(root.draftKey)
-            title: root.value("gecos") || root.value("username") || I18n.tr("Profile image", "user account form, avatar row title")
-            subtitle: root.value("username")
-
-            leading: DActionButton {
-                id: avatarButton
-
-                buttonSize: SettingsMetrics.avatarSize
-                Accessible.role: root.value("avatar") !== "" ? Accessible.ButtonMenu : Accessible.Button
-                tooltipText: I18n.tr("Select Profile Image", "profile image file browser title")
-                onClicked: {
-                    if (root.value("avatar") === "")
-                        root.pickAvatar();
-                    else
-                        root.openAvatarMenu(visualFocus);
-                }
-
-                // Below the state layer so hover, press and focus tint the avatar
-                DCircularImage {
-                    z: -1
-                    anchors.fill: parent
-                    ringWidth: Theme.avatarRingWidth
-                    ringColor: Theme.avatarRingColor
-                    // The file path stays the same when the image is replaced, so a cached image would go stale.
-                    cacheImages: false
-                    imageSource: root.value("avatar")
-                    fallbackIcon: "material:person"
-                }
-
-                Rectangle {
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    width: Theme.iconSize
-                    height: width
-                    radius: Theme.fullRadius(width, height)
-                    color: Theme.secondaryContainer
-
-                    DIcon {
-                        anchors.centerIn: parent
-                        name: "edit"
-                        size: Theme.iconSizeSmall
-                        color: Theme.onSecondaryContainer
-                    }
-                }
-            }
-        }
-
-        SettingsDropdownRow {
-            readonly property var rings: [
-                {
-                    "value": "none",
-                    "label": I18n.tr("None")
-                },
-                {
-                    "value": "outline",
-                    "label": I18n.tr("Outline")
-                },
-                {
-                    "value": "primary",
-                    "label": I18n.tr("Primary")
-                },
-                {
-                    "value": "secondary",
-                    "label": I18n.tr("Secondary")
-                },
-                {
-                    "value": "tertiary",
-                    "label": I18n.tr("Tertiary")
-                }
-            ]
-
-            visible: !root.creating && UsersService.isCurrentUser(root.draftKey)
-            resetKeys: ["avatarRing"]
-            text: I18n.tr("Avatar ring", "user accounts dropdown, colored ring around the profile picture")
-            options: rings.map(ring => ring.label)
-            optionColorMap: {
-                const map = {};
-                for (const ring of rings) {
-                    if (ring.value === "none")
-                        continue;
-                    map[ring.label] = ring.value === "outline" ? Theme.surfaceVariant : Theme.roleColor(ring.value);
-                }
-                return map;
-            }
-            currentValue: rings.find(ring => ring.value === SettingsData.avatarRing)?.label ?? ""
-            onValueChanged: value => {
-                const ring = rings.find(ring => ring.label === value);
-                if (ring)
-                    SettingsData.set("avatarRing", ring.value);
-            }
-        }
 
         SettingsNoteRow {
             visible: root.managedElsewhere
@@ -434,27 +327,5 @@ Column {
         visible: !root.managedElsewhere
         draftKey: root.draftKey
         parentModal: root.parentModal
-    }
-
-    FileMenu {
-        id: avatarMenu
-
-        FileMenuItem {
-            iconName: "image"
-            text: I18n.tr("Select Profile Image", "profile image file browser title")
-            onClicked: {
-                avatarMenu.close();
-                root.pickAvatar();
-            }
-        }
-
-        FileMenuItem {
-            iconName: "close"
-            text: I18n.tr("Clear", "remove the profile image")
-            onClicked: {
-                avatarMenu.close();
-                root.edit("avatar", "");
-            }
-        }
     }
 }

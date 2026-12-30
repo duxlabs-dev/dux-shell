@@ -27,89 +27,33 @@ Column {
 
     Component.onCompleted: UsersService.refresh()
 
+    UserHeader {
+        draftKey: UsersService.currentUser
+        parentModal: root.parentModal
+        settingKey: "userProfile"
+        tags: ["user", "account", "admin", "login", "profile", "avatar", "image", "ring", "border", "color"]
+        enabled: !UsersService.busy
+    }
+
+    SettingsNoteRow {
+        visible: text !== ""
+        text: UsersService.draftErrors[UsersService.currentUser] ?? ""
+        noteIconName: "error"
+        tint: Theme.error
+        tintBackground: Theme.errorHover
+    }
+
     SettingsDeferred {
         SettingsCard {
-            settingKey: "userProfile"
-            tags: ["user", "account", "admin", "login", "profile", "avatar", "image", "ring", "border", "color"]
-
             SettingsRow {
-                id: ownRow
-
-                readonly property string name: (root.currentAccount ? root.currentAccount.gecos : UserInfoService.fullName) || UserInfoService.username
-                readonly property string badgeText: root.currentAccount ? root.badges(root.currentAccount) : ""
-
-                active: true
-                paddingV: Theme.spacingXL
+                iconName: "account_circle"
+                title: I18n.tr("Your account", "row on the users page that opens the signed-in user's own account")
+                subtitle: root.currentAccount?.managedElsewhere ? "" : I18n.tr("Name, password, login, groups", "subtitle of the Your account row, what the account page holds")
+                trailingBadge: UsersService.hasDraft(UsersService.currentUser) ? I18n.tr("Unsaved changes") : ""
+                trailingBadgeColor: Theme.primary
                 clickable: root.currentAccount !== null
-                Accessible.name: name
-                Accessible.description: badgeText
+                showChevron: clickable
                 onClicked: keyboard => root.openUser(root.currentAccount, keyboard)
-
-                // The row has no text of its own, so this fills its whole header
-                Item {
-                    width: ownRow.width - ownRow.paddingH * 2
-                    implicitHeight: ownColumn.implicitHeight
-
-                    Column {
-                        id: ownColumn
-
-                        // Leaves the chevron's room on both sides so the text stays centered
-                        readonly property real textWidth: parent.width - (Theme.iconSize + SettingsMetrics.rowContentSpacing) * 2
-
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        spacing: Theme.spacingXS
-
-                        DCircularImage {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: SettingsMetrics.ownAvatarSize
-                            height: width
-                            ringWidth: Theme.avatarRingWidth
-                            ringColor: Theme.avatarRingColor
-                            imageSource: PortalService.profileImage
-                            fallbackIcon: "material:person"
-                        }
-
-                        StyledText {
-                            width: ownColumn.textWidth
-                            topPadding: Theme.spacingS
-                            text: ownRow.name
-                            font.pixelSize: Theme.fontSizeXLarge
-                            font.weight: Theme.fontWeightMedium
-                            color: ownRow.contentColor
-                            horizontalAlignment: Text.AlignHCenter
-                            wrapMode: Text.NoWrap
-                        }
-
-                        StyledText {
-                            width: ownColumn.textWidth
-                            text: UserInfoService.username
-                            font.pixelSize: Theme.fontSizeMedium
-                            color: ownRow.supportingContentColor
-                            horizontalAlignment: Text.AlignHCenter
-                            wrapMode: Text.NoWrap
-                        }
-
-                        StyledText {
-                            width: ownColumn.textWidth
-                            visible: text !== ""
-                            text: ownRow.badgeText
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: ownRow.supportingContentColor
-                            horizontalAlignment: Text.AlignHCenter
-                            wrapMode: Text.NoWrap
-                        }
-                    }
-
-                    DIcon {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: ownRow.clickable
-                        name: "chevron_right"
-                        size: Theme.iconSize
-                        color: ownRow.supportingContentColor
-                        rotation: I18n.isRtl ? 180 : 0
-                    }
-                }
             }
         }
     }
@@ -154,25 +98,17 @@ Column {
                 }
             }
 
-            SettingsRow {
+            SettingsEmptyRow {
                 visible: UsersService.users.length === 0 && !UsersService.refreshing
-                body: StyledText {
-                    width: parent.width
-                    text: I18n.tr("No human user accounts found.")
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.surfaceVariantText
-                }
+                text: I18n.tr("No human user accounts found.")
             }
         }
     }
 
-    SettingsFabBar {
-        shown: PolkitService.polkitAvailable
-
-        DFab {
-            text: I18n.tr("Add user", "button and settings page title, creates a new user account")
-            iconName: "person_add"
-            onClicked: root.parentModal?.navigateTo("user_create")
-        }
+    UserSaveBar {
+        parentModal: root.parentModal
+        username: UsersService.currentUser
+        pageId: "user_accounts"
+        addUser: PolkitService.polkitAvailable
     }
 }

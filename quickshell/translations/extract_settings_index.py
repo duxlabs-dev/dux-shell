@@ -240,8 +240,11 @@ FILE_PAGE_MAP = {
 # The Appearance page's rows stay findable by what the page holds, which its name no longer says
 PAGE_TAGS = {"personalization": "wallpaper colors"}
 
-# Untitled cards that share a page with others, so the page label alone would not tell them apart
-CARD_LABELS = {"materialPresets": "Material", "userProfile": "Profile"}
+# Cards and headers without a fixed title that share a page with others, so the page label alone would not tell them apart
+CARD_LABELS = {"materialPresets": "Material", "barLayout": "Layout", "userProfile": "Profile"}
+
+# A title that doesn't say on its own what it changes
+GENERIC_LABEL = "Override"
 
 TAB_META_DEFAULT = ("Settings", None, None)
 
@@ -268,6 +271,7 @@ SEARCHABLE_COMPONENTS = [
     "SettingsNavRow",
     "SettingsRow",
     "ColorDropdownRow",
+    "UserHeader",
 ]
 
 STOPWORDS = {
@@ -700,7 +704,7 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta, pa
                 label_context = isolated_context(title_raw)
             if not label and text_raw:
                 label = extract_i18n_string(text_raw)
-            if not label and component == "SettingsCard":
+            if not label and component in ("SettingsCard", "UserHeader"):
                 label = CARD_LABELS.get(setting_key)
             if not label and component == "SettingsCard":
                 page_label = hub_meta.get(file_page) if file_page else tab_meta.get(file_tab_index, TAB_META_DEFAULT)
