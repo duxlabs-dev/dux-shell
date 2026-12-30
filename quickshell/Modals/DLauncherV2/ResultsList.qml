@@ -907,6 +907,7 @@ Item {
                     active: delegateRoot.rowType === "list_item"
                     visible: active
                     sourceComponent: LauncherRow {
+                        focusPolicy: Qt.NoFocus
                         keyForwardTargets: root.keyForwardTargets
                         firstInGroup: delegateRoot.rowData?.firstInGroup ?? true
                         lastInGroup: delegateRoot.rowData?.lastInGroup ?? true
@@ -1226,6 +1227,7 @@ Item {
                                         id: defaultCard
 
                                         LauncherRow {
+                                            focusPolicy: Qt.NoFocus
                                             keyForwardTargets: root.keyForwardTargets
                                             externalHighlight: true
                                             item: card.cardItem
