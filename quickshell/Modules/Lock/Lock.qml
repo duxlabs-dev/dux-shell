@@ -59,14 +59,12 @@ Scope {
     property int curtainsExpected: 0
     property int curtainsPresented: 0
     property bool curtainLifted: false
-    property bool curtainTooSlow: false
-    readonly property bool curtainUsable: SettingsData.lockScreenAnimations && sessionLock.secure && !curtainTooSlow && !Theme.reduceMotion && !IdleService.monitorsOff && CompositorService.supportsUnlockCurtain
+    readonly property bool curtainUsable: SettingsData.lockScreenAnimations && sessionLock.secure && !Theme.reduceMotion && !IdleService.monitorsOff && CompositorService.supportsUnlockCurtain
 
     property bool capturing: false
     property var entranceFrames: ({})
     readonly property bool entranceShowing: Object.keys(entranceFrames).length > 0
-    property bool entranceTooSlow: false
-    readonly property bool entranceUsable: SettingsData.lockScreenAnimations && !entranceTooSlow && !Theme.reduceMotion && !IdleService.monitorsOff && CompositorService.supportsLockEntrance
+    readonly property bool entranceUsable: SettingsData.lockScreenAnimations && !Theme.reduceMotion && !IdleService.monitorsOff && CompositorService.supportsLockEntrance
 
     function abandonCapture() {
         captureDeadline.stop();
@@ -707,8 +705,7 @@ Scope {
         id: captureDeadline
         interval: Timing.settle
         onTriggered: {
-            root.log.info("Lock entrance capture missed its deadline, locking without it from now on");
-            root.entranceTooSlow = true;
+            root.log.info("Lock entrance capture missed its deadline, locking without it");
             root.lock();
         }
     }
@@ -717,8 +714,7 @@ Scope {
         id: releaseDeadline
         interval: Timing.settle
         onTriggered: {
-            root.log.info("Unlock curtain missed its deadline, unlocking without it from now on");
-            root.curtainTooSlow = true;
+            root.log.info("Unlock curtain missed its deadline, unlocking without it");
             root.release();
         }
     }
