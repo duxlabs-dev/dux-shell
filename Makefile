@@ -56,7 +56,7 @@ test-qml:
 .PHONY: update-common update-qtruntime update-go
 update-common:
 	git submodule update --remote --merge dux-qml-common
-	nix --extra-experimental-features 'nix-command flakes' flake update dank-qml-common
+	nix --extra-experimental-features 'nix-command flakes' flake update dux-qml-common
 
 update-qtruntime:
 	git submodule update --remote --merge dux-qt-runtime
