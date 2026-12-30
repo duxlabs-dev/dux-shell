@@ -77,6 +77,7 @@ var templateRegistry = []TemplateDef{
 	{ID: "betterdiscord", Flatpaks: discordFlatpaks, ConfigDirs: []string{"BetterDiscord"}, ConfigFile: "betterdiscord.toml", FlatpakConfigDir: "config"},
 	{ID: "equibop", Commands: []string{"equibop"}, ConfigDirs: []string{"equibop"}, ConfigFile: "equibop.toml"},
 	{ID: "ghostty", Commands: []string{"ghostty"}, ConfigFile: "ghostty.toml", Kind: TemplateKindTerminal},
+	{ID: "witty", Commands: []string{"witty"}, ConfigFile: "witty.toml", Kind: TemplateKindTerminal},
 	{ID: "kitty", Commands: []string{"kitty"}, ConfigFile: "kitty.toml", Kind: TemplateKindTerminal},
 	{ID: "foot", Commands: []string{"foot"}, ConfigFile: "foot.toml", Kind: TemplateKindTerminal},
 	{ID: "alacritty", Commands: []string{"alacritty"}, ConfigFile: "alacritty.toml", Kind: TemplateKindTerminal},
@@ -1085,7 +1086,7 @@ func applyTerminalTemplate(name, content string, opts *Options) string {
 		snippet = "background_opacity " + v + "\ndynamic_background_opacity yes\n"
 	case "foot.ini":
 		snippet = "alpha=" + v + "\n"
-	case "ghostty.conf":
+	case "ghostty.conf", "witty.conf":
 		snippet = "background-opacity = " + v + "\n"
 	case "alacritty.toml":
 		snippet = "[window]\nopacity = " + v + "\n"
@@ -1865,6 +1866,9 @@ func signalTerminals(opts *Options) {
 	if !opts.ShouldSkipTemplate("ghostty") && appExists(opts.AppChecker, []string{"ghostty"}, nil) {
 		signalByName("ghostty", syscall.SIGUSR2)
 		signalByName(".ghostty-wrappe", syscall.SIGUSR2)
+	}
+	if !opts.ShouldSkipTemplate("witty") && appExists(opts.AppChecker, []string{"witty"}, nil) {
+		signalByName("witty", syscall.SIGUSR2)
 	}
 }
 

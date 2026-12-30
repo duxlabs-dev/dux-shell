@@ -54,7 +54,7 @@ Singleton {
     property bool isSwitchingMode: false
     property bool suppressOSD: true
 
-    readonly property var terminalOptions: ["ghostty", "kitty", "foot", "alacritty", "wezterm", "konsole", "gnome-terminal", "xterm"]
+    readonly property var terminalOptions: ["ghostty", "witty", "kitty", "foot", "alacritty", "wezterm", "konsole", "gnome-terminal", "xterm"]
     property var installedTerminals: []
 
     function resolveTerminal() {
@@ -77,7 +77,7 @@ Singleton {
     Process {
         id: terminalProbe
         running: false
-        command: ["sh", "-c", "for t in ghostty kitty foot alacritty wezterm konsole gnome-terminal xterm; do command -v \"$t\" >/dev/null 2>&1 && echo \"$t\"; done"]
+        command: ["sh", "-c", "for t in ghostty witty kitty foot alacritty wezterm konsole gnome-terminal xterm; do command -v \"$t\" >/dev/null 2>&1 && echo \"$t\"; done"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const found = text.trim().split("\n").filter(line => line.length > 0);

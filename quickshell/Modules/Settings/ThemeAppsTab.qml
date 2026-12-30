@@ -510,6 +510,18 @@ Item {
                 SettingsToggleRow {
                     enabled: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
+                    tags: ["matugen", "witty", "terminal", "template"]
+                    settingKey: "matugenTemplateWitty"
+                    text: "Witty"
+                    description: root.getTemplateDescription("witty", "")
+                    descriptionColor: root.getTemplateDescriptionColor("witty")
+                    checked: SettingsData.matugenTemplateWitty
+                    onToggled: checked => SettingsData.set("matugenTemplateWitty", checked)
+                }
+
+                SettingsToggleRow {
+                    enabled: SettingsData.runDmsMatugenTemplates
+                    tab: "theme"
                     tags: ["matugen", "kitty", "terminal", "template"]
                     settingKey: "matugenTemplateKitty"
                     text: "kitty"

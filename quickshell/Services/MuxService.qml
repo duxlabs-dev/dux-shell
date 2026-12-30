@@ -23,6 +23,7 @@ Singleton {
 
     readonly property var terminalFlags: ({
             "ghostty": ["-e"],
+            "witty": ["-e"],
             "kitty": ["-e"],
             "alacritty": ["-e"],
             "foot": [],

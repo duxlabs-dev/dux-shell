@@ -18978,6 +18978,23 @@
     "conditionKey": "matugenAvailable"
   },
   {
+    "section": "matugenTemplateWitty",
+    "label": "Witty",
+    "tabIndex": 50,
+    "category": "App theming",
+    "keywords": [
+      "app",
+      "appearance",
+      "matugen",
+      "template",
+      "terminal",
+      "theming",
+      "witty"
+    ],
+    "parentLabel": "Appearance",
+    "conditionKey": "matugenAvailable"
+  },
+  {
     "section": "matugenTemplateZed",
     "label": "Zed",
     "tabIndex": 50,
