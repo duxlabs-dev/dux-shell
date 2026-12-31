@@ -3,6 +3,7 @@ import test from "node:test";
 import { loadScript } from "./qml-script.mjs";
 
 const geometry = loadScript(new URL("../Common/NotchGeometry.js", import.meta.url));
+const menubar = loadScript(new URL("../Common/NotchMenubar.js", import.meta.url));
 const center = loadScript(new URL("../Modules/DBar/CenterLayout.js", import.meta.url));
 const overflow = loadScript(new URL("../Modules/DBar/OverflowLayout.js", import.meta.url));
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -29,14 +30,37 @@ test("a notch is found only on an Apple device tree at a native notched mode", (
 test("the kernel's cutout wins over the table and still hides in a cropped mode", () => {
     const panel = { panelWidth: 3024, panelHeight: 1964, x: 1300, y: 0, width: 368, height: 63, topRadius: 0, bottomRadius: 20, joinRadius: 10, notchRows: 74 };
     const cases = [
-        [1890, 1227.5, 1.6, { start: 812.5, end: 1042.5, height: 39.375, bottomRadius: 12.5, joinRadius: 6.25 }],
+        [1890, 1227.5, 1.6, { start: 812.5, end: 1042.5, height: 39.375, bandHeight: 46.25, bottomRadius: 12.5, joinRadius: 6.25 }],
         [1890, 1181.25, 1.6, null],
-        [3024, 1964, 1, { start: 1300, end: 1668, height: 63, bottomRadius: 20, joinRadius: 10 }]
+        [3024, 1964, 1, { start: 1300, end: 1668, height: 63, bandHeight: 74, bottomRadius: 20, joinRadius: 10 }]
     ];
     for (const [width, height, scale, expected] of cases) {
         assert.deepEqual(plain(geometry.cutout([], width, height, scale, panel)), expected, `${width}x${height}@${scale}`);
         assert.deepEqual(plain(geometry.cutout(apple, width, height, scale, panel)), expected, `apple ${width}x${height}@${scale}`);
     }
+});
+
+test("notch blackout menubar activates only on notched top bars and aligns height with redundancy", () => {
+    const panel = { panelWidth: 3024, panelHeight: 1964, x: 1328, y: 0, width: 368, height: 63, topRadius: 0, bottomRadius: 20, joinRadius: 10, notchRows: 74 };
+    const cutout = geometry.cutout(apple, 1512, 982, 2, panel);
+    assert.equal(cutout.height, 31.5);
+    assert.equal(cutout.bandHeight, 37);
+
+    assert.equal(menubar.isActive({ position: 0, notchBlackout: true }, cutout), true);
+    assert.equal(menubar.isActive({ position: 0, notchBlackout: false }, cutout), false);
+    assert.equal(menubar.isActive({ position: 0, notchBlackout: true }, null), false);
+    assert.equal(menubar.isActive({ position: 1, notchBlackout: true }, cutout), false);
+    assert.equal(menubar.isActive({ position: 0, island: true, notchBlackout: true }, cutout), false);
+
+    assert.equal(menubar.thickness({ notchBlackout: true, notchHeightExtra: 0 }, cutout, 2), 37);
+    assert.equal(menubar.thickness({ notchBlackout: true, notchHeightExtra: 3 }, cutout, 2), 40);
+    assert.equal(menubar.thickness({ notchBlackout: true, notchHeightExtra: -10 }, cutout, 2), 32);
+    assert.equal(menubar.thickness({ notchBlackout: true, notchHeightExtra: 50 }, cutout, 2), 61);
+    assert.equal(menubar.widgetThickness(40, 28, 2), 28);
+    assert.equal(menubar.widgetThickness(32, 30, 2), 26);
+    assert.equal(menubar.horizontalInset(-1, 4, true), 12);
+    assert.equal(menubar.horizontalInset(-1, 4, false), 4);
+    assert.equal(menubar.horizontalInset(6, 4, true), 6);
 });
 
 test("a split center keeps its order and never enters the gap", () => {

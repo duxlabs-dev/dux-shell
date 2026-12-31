@@ -24,6 +24,7 @@ Item {
     property real widgetThickness: 30
     property real barThickness: 48
     property real barSpacing: 4
+    property bool notchBlackoutActive: false
     property var barConfig: null
     property var blurBarWindow: null
     property string pluginId: ""
@@ -59,8 +60,8 @@ Item {
     property string pillIcon: ""
     property string pillText: ""
     property bool pillActive: false
-    property color pillIconColor: pillActive ? Theme.widgetActiveIconColor : Theme.widgetIconColor
-    property color pillTextColor: pillActive ? Theme.widgetActiveTextColor : Theme.widgetTextColor
+    property color pillIconColor: pillActive ? Theme.widgetActiveIconColor : (notchBlackoutActive ? Theme.notchSurfaceText : Theme.widgetIconColor)
+    property color pillTextColor: pillActive ? Theme.widgetActiveTextColor : (notchBlackoutActive ? Theme.notchSurfaceText : Theme.widgetTextColor)
     property bool pillSpinning: false
     property Component popoutContent: null
     property real popoutWidth: 400
@@ -301,6 +302,7 @@ Item {
         widgetThickness: root.widgetThickness
         barThickness: root.barThickness
         barSpacing: root.barSpacing
+        notchBlackoutActive: root.notchBlackoutActive
         barConfig: root.barConfig
         blurBarWindow: root.blurBarWindow
         content: root.effectiveHorizontalPill
@@ -336,6 +338,7 @@ Item {
         widgetThickness: root.widgetThickness
         barThickness: root.barThickness
         barSpacing: root.barSpacing
+        notchBlackoutActive: root.notchBlackoutActive
         barConfig: root.barConfig
         blurBarWindow: root.blurBarWindow
         content: root.effectiveVerticalPill

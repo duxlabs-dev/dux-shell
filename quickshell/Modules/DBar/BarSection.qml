@@ -22,7 +22,8 @@ Item {
     property var parentScreen: barContent?.barWindow?.screen ?? null
     property real widgetThickness: barContent?.barWindow?.widgetThickness ?? 30
     property real barThickness: barContent?.barWindow?.effectiveBarThickness ?? 48
-    property real barSpacing: barConfig?.spacing ?? 4
+    property real barSpacing: barContent?.barWindow?.effectiveSpacing ?? (barConfig?.spacing ?? 4)
+    property bool notchBlackoutActive: barContent?.barWindow?.notchBlackoutActive ?? false
     property var barConfig: barContent?.barConfig ?? null
     readonly property bool editing: barContent?.barWindow?.editingWidgets ?? false
     property var blurBarWindow: barContent?.blurBarWindow ?? null

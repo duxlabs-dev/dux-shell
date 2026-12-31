@@ -15,6 +15,7 @@ QtObject {
     readonly property bool isVertical: axis?.isVertical ?? false
     property real thickness: host?.effectiveBarThickness ?? config?.thickness ?? 48
     property real widgetThickness: host?.widgetThickness ?? thickness
+    readonly property bool notchBlackoutActive: host?.notchBlackoutActive ?? false
     readonly property var hyprlandOverviewLoader: host.hyprlandOverviewLoader ?? null
     readonly property int notificationCount: host.notificationCount ?? 0
     readonly property bool revealed: host.reveal ?? host.isBarVisible ?? true
@@ -67,7 +68,7 @@ QtObject {
         if (kind === "bar" && record)
             SettingsData.recordBarInteraction(screen, config?.id);
         const position = config?.position ?? 0;
-        const spacing = config?.spacing ?? 4;
+        const spacing = host?.effectiveSpacing ?? (config?.spacing ?? 4);
         const triggerWidth = width ?? (visual ? (isVertical ? visual.height : visual.width) : item.visualWidth ?? item.width);
         return {
             trigger: SettingsData.getPopupTriggerPosition(point, screen, thickness, triggerWidth, spacing, position, config),

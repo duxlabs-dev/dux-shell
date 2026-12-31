@@ -2767,6 +2767,40 @@
     "selects": "bar"
   },
   {
+    "section": "barNotchBlackout",
+    "label": "Blackout camera notch",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [
+      "across",
+      "aligned",
+      "apple",
+      "asahi",
+      "bar",
+      "black",
+      "blackout",
+      "camera",
+      "fills",
+      "full",
+      "fullscreen",
+      "general",
+      "hide",
+      "macbook",
+      "menubar",
+      "notch",
+      "panel",
+      "pure",
+      "screen",
+      "statusbar",
+      "taskbar",
+      "topbar",
+      "width"
+    ],
+    "parentLabel": "Bar",
+    "description": "Fills the top bar pure black across the full screen width aligned to the camera notch",
+    "conditionKey": "notchDisplay"
+  },
+  {
     "section": "barScrollBrightnessStep",
     "label": "Brightness step",
     "tabIndex": 3,
@@ -3548,6 +3582,30 @@
       "spring"
     ],
     "selects": "bar"
+  },
+  {
+    "section": "barNotchHeightExtra",
+    "label": "Notch bar extra height",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [
+      "bar",
+      "blackout",
+      "extra",
+      "general",
+      "height",
+      "macbook",
+      "menubar",
+      "notch",
+      "padding",
+      "panel",
+      "redundancy",
+      "statusbar",
+      "taskbar",
+      "topbar"
+    ],
+    "parentLabel": "Bar",
+    "conditionKey": "notchDisplay"
   },
   {
     "section": "islandRouteNotificationCenter",

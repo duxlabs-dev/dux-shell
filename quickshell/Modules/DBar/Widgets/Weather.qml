@@ -32,7 +32,7 @@ BasePill {
                 DIcon {
                     name: WeatherService.getWeatherIcon(WeatherService.weather.wCode)
                     size: Theme.barIconSize(root.barThickness, -6, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
-                    color: Theme.widgetIconColor
+                    color: root.defaultIconColor
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
 
@@ -59,7 +59,7 @@ BasePill {
                 DIcon {
                     name: WeatherService.getWeatherIcon(WeatherService.weather.wCode)
                     size: Theme.barIconSize(root.barThickness, -6, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
-                    color: Theme.widgetIconColor
+                    color: root.defaultIconColor
                     anchors.verticalCenter: parent.verticalCenter
                 }
 

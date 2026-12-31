@@ -16,6 +16,7 @@ Item {
     property real widgetThickness: 30
     property real barThickness: 48
     property real barSpacing: 4
+    property bool notchBlackoutActive: false
     property var barConfig: null
     property bool widgetBackground: !(barConfig?.noBackground ?? false)
     property bool noBackground: !widgetBackground
@@ -58,7 +59,8 @@ Item {
             return splitBounds.length;
         return -1;
     }
-    readonly property color defaultContentColor: Theme.widgetTextColor
+    readonly property color defaultContentColor: notchBlackoutActive ? Theme.notchSurfaceText : Theme.widgetTextColor
+    readonly property color defaultIconColor: notchBlackoutActive ? Theme.notchSurfaceText : Theme.widgetIconColor
     property color contentColor: defaultContentColor
     readonly property real dpr: parentScreen ? CompositorService.getScreenScale(parentScreen) : 1
     readonly property real horizontalPadding: Theme.snap((barConfig?.widgetPadding ?? SettingsData.barWidgetPaddingDefault) * (widgetThickness / 30), dpr)
@@ -84,11 +86,12 @@ Item {
     readonly property bool trailingJoined: segmentRole === "middle" || segmentRole === "first"
     readonly property bool startJoined: isVerticalOrientation || !mirrored ? leadingJoined : trailingJoined
     readonly property bool endJoined: isVerticalOrientation || !mirrored ? trailingJoined : leadingJoined
-    readonly property real outerRadius: noBackground ? 0 : BarMetrics.pillRadius(widgetThickness, BarMetrics.widgetStyle(barConfig))
-    readonly property real innerRadius: noBackground ? 0 : BarMetrics.segmentInnerRadius
+    readonly property bool hoverPillActive: enableBackgroundHover && (!noBackground || notchBlackoutActive)
+    readonly property real outerRadius: noBackground && !notchBlackoutActive ? 0 : BarMetrics.pillRadius(widgetThickness, noBackground ? "flat" : BarMetrics.widgetStyle(barConfig))
+    readonly property real innerRadius: noBackground && !notchBlackoutActive ? 0 : BarMetrics.segmentInnerRadius
     property var pressSource: null
     readonly property bool pressed: mouseArea.pressed || (pressSource?.pressed ?? false)
-    property real pressProgress: pressed && enableBackgroundHover ? 1 : 0
+    property real pressProgress: pressed && hoverPillActive ? 1 : 0
     readonly property bool radiusMotion: !Theme.reduceMotion
     readonly property real outlineThickness: (barConfig?.widgetOutlineEnabled ?? false) ? (barConfig?.widgetOutlineThickness ?? Theme.outlineWidth) : 0
     readonly property color outlineColor: {
@@ -107,7 +110,7 @@ Item {
     readonly property color defaultFillColor: {
         if (noBackground)
             return "transparent";
-        return BarMetrics.widgetFill(barConfig);
+        return BarMetrics.widgetFill(barConfig, notchBlackoutActive);
     }
     property color fillColor: defaultFillColor
     readonly property bool shadowEnabled: SettingsData.islandPillsFloat(barConfig) && !noBackground && fillColor.a > 0 && Theme.elevationEnabled && SettingsData.barElevationEnabled
@@ -155,7 +158,7 @@ Item {
 
     function cornerRadius(joined, progress = pressProgress) {
         if (noBackground)
-            return 0;
+            return notchBlackoutActive ? BarMetrics.cornerRadius(widgetThickness, "flat", joined, progress) : 0;
         return BarMetrics.cornerRadius(widgetThickness, BarMetrics.widgetStyle(barConfig), joined, progress);
     }
 
@@ -361,7 +364,7 @@ Item {
 
                 StateLayer {
                     id: stateLayer
-                    stateColor: Theme.onSurface
+                    stateColor: root.notchBlackoutActive ? Theme.notchSurfaceText : Theme.onSurface
                     topLeftRadius: fill.topLeftRadius
                     topRightRadius: fill.topRightRadius
                     bottomLeftRadius: fill.bottomLeftRadius
@@ -369,7 +372,7 @@ Item {
                     enableRipple: false
                     hovered: containsMouse || (visualContent.split ? root.hoveredSegment === segment.index : root.isMouseHovered)
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | (root.acceptMiddleClick ? Qt.MiddleButton : Qt.NoButton)
-                    disabled: !root.enableBackgroundHover || root.noBackground
+                    disabled: !root.hoverPillActive
                     cursorShape: root.enableCursor ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onContainsMouseChanged: visualContent.hovered = containsMouse
                     onPressed: mouse => root.handlePress(mouse, stateLayer)
@@ -377,7 +380,7 @@ Item {
 
                 DRipple {
                     id: ripple
-                    rippleColor: Theme.surfaceText
+                    rippleColor: root.notchBlackoutActive ? Theme.notchSurfaceText : Theme.surfaceText
                     topLeftRadius: fill.topLeftRadius
                     topRightRadius: fill.topRightRadius
                     bottomLeftRadius: fill.bottomLeftRadius

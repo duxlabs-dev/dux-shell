@@ -131,12 +131,49 @@ Item {
                     resetStore: bar
                     resetKeys: ["avoidNotch"]
                     tags: ["bar", "notch", "macbook", "cutout", "camera", "apple", "asahi", "center", "exclusive"]
-                    visible: dankBarTab.selectedBarHasNotch
+                    visible: dankBarTab.selectedBarHasNotch && !(bar.selectedBarConfig?.notchBlackout ?? false)
                     text: I18n.tr("Clear camera notch", "bar position toggle for MacBook displays with a camera notch")
                     checked: bar.selectedBarConfig?.avoidNotch ?? true
                     onToggled: checked => SettingsData.updateBarConfig(bar.selectedBarId, {
                             avoidNotch: checked
                         })
+                }
+
+                SettingsToggleRow {
+                    settingKey: "barNotchBlackout"
+                    resetStore: bar
+                    resetKeys: ["notchBlackout"]
+                    tags: ["bar", "notch", "macbook", "blackout", "black", "menubar", "fullscreen", "apple", "asahi", "hide"]
+                    visible: dankBarTab.selectedBarHasNotch
+                    text: I18n.tr("Blackout camera notch", "bar position toggle: full-bleed pure black macOS-style menu bar hiding the camera notch")
+                    description: I18n.tr("Fills the top bar pure black across the full screen width aligned to the camera notch", "bar position toggle description for MacBook notch blackout")
+                    checked: bar.selectedBarConfig?.notchBlackout ?? false
+                    onToggled: checked => {
+                        SettingsData.updateBarConfig(bar.selectedBarId, {
+                            notchBlackout: checked
+                        });
+                        bar.notifyHorizontalBarChange();
+                    }
+                }
+
+                SettingsSliderRow {
+                    settingKey: "barNotchHeightExtra"
+                    resetStore: bar
+                    resetKeys: ["notchHeightExtra"]
+                    tags: ["bar", "notch", "macbook", "height", "redundancy", "padding", "blackout", "menubar"]
+                    visible: dankBarTab.selectedBarHasNotch && (bar.selectedBarConfig?.notchBlackout ?? false)
+                    text: I18n.tr("Notch bar extra height", "bar position slider: extra logical pixels added below the camera notch band")
+                    unit: "px"
+                    minimum: -4
+                    maximum: 16
+                    step: 1
+                    value: bar.selectedBarConfig?.notchHeightExtra ?? 0
+                    onSliderDragFinished: value => {
+                        SettingsData.updateBarConfig(bar.selectedBarId, {
+                            notchHeightExtra: value
+                        });
+                        bar.notifyHorizontalBarChange();
+                    }
                 }
 
                 SettingsButtonGroupRow {

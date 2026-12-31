@@ -5,6 +5,7 @@ import qs.Modules.SurfaceWidgets
 import qs.Services
 import "OverflowLayout.js" as OverflowLayout
 import "CenterLayout.js" as CenterLayout
+import "../../Common/NotchMenubar.js" as NotchMenubar
 
 Item {
     id: topBarContent
@@ -154,6 +155,7 @@ Item {
     readonly property real _edgeBaseMargin: Math.max(Theme.spacingXS, innerPadding * 0.8)
     readonly property bool _hasBarWindow: barWindow !== undefined && barWindow !== null
     readonly property bool _usesFrameBarChrome: _hasBarWindow && (barWindow.usesFrameBarChrome ?? false)
+    readonly property bool _notchBlackoutActive: _hasBarWindow && (barWindow.notchBlackoutActive ?? false)
     readonly property bool _barIsVertical: _hasBarWindow ? barWindow.isVertical : false
     readonly property string _barScreenName: _hasBarWindow ? (barWindow.screenName || "") : ""
     readonly property bool hasAdjacentTopBarLive: _hasBarWindow && barWindow.hasAdjacentTopBar
@@ -165,7 +167,7 @@ Item {
     // Stored value < 0 (default -1) means "auto" — fall back to the natural edge margin so the look is unchanged.
     readonly property real _barInsetPaddingRaw: SettingsData.barInsetPaddingSyncAll ? SettingsData.barInsetPaddingShared : (barConfig?.barInsetPadding ?? -1)
     readonly property real _barInsetPaddingAuto: _barIsVertical ? Theme.spacingXS : _edgeBaseMargin
-    readonly property real _barInsetPadding: _barInsetPaddingRaw < 0 ? _barInsetPaddingAuto : _barInsetPaddingRaw
+    readonly property real _barInsetPadding: _barIsVertical ? (_barInsetPaddingRaw < 0 ? _barInsetPaddingAuto : _barInsetPaddingRaw) : NotchMenubar.horizontalInset(_barInsetPaddingRaw, _barInsetPaddingAuto, _notchBlackoutActive)
     // Hosted bars span their edge fully; frameBarContentGap is the free-end gap measured from the
     // screen edge (auto = frameThickness, aligning widgets with the interior cutout).
     readonly property real _frameInsetResolved: SettingsData.frameBarContentGap

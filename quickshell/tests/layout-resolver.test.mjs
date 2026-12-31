@@ -358,3 +358,16 @@ test("a top bar avoiding the notch reserves at least the notch height wherever i
     const framed = resolve([bar("top")], { ...notch, effectiveFrameEnabled: true, effectiveConnected: true });
     assert.deepEqual(plain([framed.instances[0].kind, framed.edges.top.reservation, framed.edges.top.frameReservation]), ["frame", 64, 64]);
 });
+
+test("a notch blackout bar collapses spacing to zero and reserves its exact blackout height", () => {
+    const layout = resolver.resolveScreen([
+        { config: bar("top", 0, { spacing: 4, notchBlackout: true, avoidNotch: false }), notchBlackout: true, wingSize: 0, barThickness: 40, popupThickness: 40, islandThickness: 0, islandReserve: 0 }
+    ], screens[0], {
+        screens, displayNameMode: "name", framePreferences: ["all"], effectiveFrameEnabled: false,
+        effectiveConnected: false, frameThickness: 12, frameBarSize: 48, notchHeight: 31.5
+    });
+    assert.equal(layout.instances[0].spacing, 0);
+    assert.equal(layout.instances[0].rowThickness, 40);
+    assert.equal(layout.instances[0].exclusiveZone, 40);
+    assert.equal(layout.edges.top.reservation, 40);
+});

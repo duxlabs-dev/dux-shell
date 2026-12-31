@@ -6,6 +6,7 @@ import Quickshell
 import qs.Services
 import "LayoutResolver.js" as Resolver
 import "CornerClearance.js" as CornerClearance
+import "NotchMenubar.js" as NotchMenubar
 
 Singleton {
     id: root
@@ -43,16 +44,20 @@ Singleton {
     property string maximizedScreens: ""
     readonly property var layouts: screens.map(screen => {
         const maximized = !!screen.name && root.maximizedScreens.split("\n").includes(screen.name);
-        const notchHeight = DMSService.notchCutout(screen, screen.scale)?.height ?? 0;
+        const screenCutout = DMSService.notchCutout(screen, screen.scale);
+        const notchHeight = screenCutout?.height ?? 0;
         return Resolver.resolveScreen(SettingsData.barConfigs.map(config => {
             const flattened = maximized && (config.maximizeDetection ?? true);
+            const notchBlackout = NotchMenubar.isActive(config, screenCutout);
+            const blackoutThickness = notchBlackout ? NotchMenubar.thickness(config, screenCutout, screen.scale) : 0;
             const islandNotch = SettingsData.islandMeetsNotch(config) ? notchHeight : 0;
             return {
                 config,
                 flattened,
-                barThickness: Theme.barThickness(config.innerPadding ?? SettingsData.barInnerPaddingDefault, screen.scale),
-                wingSize: config.gothCornersEnabled && !flattened && root.barSpansEdge(config) ? Math.max(0, config.gothCornerRadiusOverride ? config.gothCornerRadiusValue ?? 12 : Theme.windowRadius) : 0,
-                popupThickness: Theme.barThickness(Resolver.option(config, "innerPadding", root.primaryBar, SettingsData.barInnerPaddingDefault), screen.scale),
+                notchBlackout,
+                barThickness: notchBlackout ? blackoutThickness : Theme.barThickness(config.innerPadding ?? SettingsData.barInnerPaddingDefault, screen.scale),
+                wingSize: config.gothCornersEnabled && !flattened && (notchBlackout || root.barSpansEdge(config)) ? Math.max(0, config.gothCornerRadiusOverride ? config.gothCornerRadiusValue ?? 12 : Theme.windowRadius) : 0,
+                popupThickness: notchBlackout ? blackoutThickness : Theme.barThickness(Resolver.option(config, "innerPadding", root.primaryBar, SettingsData.barInnerPaddingDefault), screen.scale),
                 islandThickness: Resolver.islandThickness(SettingsData.islandSettings(config), SettingsData.islandDefaultsFor(config), islandNotch),
                 islandReserve: Resolver.islandReserve(SettingsData.islandSettings(config), SettingsData.islandDefaultsFor(config), islandNotch),
                 islandFloating: SettingsData.islandSetting(config, "islandFloating"),

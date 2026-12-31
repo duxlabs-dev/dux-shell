@@ -2014,6 +2014,8 @@ var LOCAL_SPEC = {
                 scrollBrightnessStep: 5,
                 scrollExtendToEdge: true,
                 avoidNotch: true,
+                notchBlackout: false,
+                notchHeightExtra: 0,
                 middleClickAction: "none",
                 rightClickAction: "edit-widgets",
                 clickActionFollowMouse: false,

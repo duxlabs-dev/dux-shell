@@ -17,6 +17,7 @@ SurfaceWidgetHost {
     widgetThickness: sectionContext.widgetThickness
     barThickness: sectionContext.barThickness
     barSpacing: sectionContext.barSpacing
+    notchBlackoutActive: sectionContext.notchBlackoutActive
     barConfig: sectionContext.barConfig
     blurBarWindow: sectionContext.blurBarWindow
     sectionAvailablePrimarySize: sectionContext.sectionAvailablePrimarySize

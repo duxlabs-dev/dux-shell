@@ -17,6 +17,7 @@ Item {
     property real shadowFade: 0
 
     readonly property bool frameShapesBar: FrameTransitionState.effectiveFrameEnabled && barWindow.usesFrameBarChrome
+    readonly property bool notchBlackoutActive: (barWindow.notchBlackoutActive ?? false) && !frameShapesBar
     readonly property bool gothEnabled: (barConfig?.gothCornersEnabled ?? false) && !(barWindow.flattenForMaximizedWindow && barWindow.hasMaximizedToplevel)
     readonly property int barPos: barConfig?.position ?? 0
     readonly property bool isTop: barPos === SettingsData.Position.Top
@@ -24,7 +25,7 @@ Item {
     readonly property bool isLeft: barPos === SettingsData.Position.Left
     readonly property bool isRight: barPos === SettingsData.Position.Right
     readonly property bool farEdge: isBottom || isRight
-    readonly property bool edgeAttached: (barConfig?.attachToScreenEdge ?? false) && !frameShapesBar
+    readonly property bool edgeAttached: (notchBlackoutActive || (barConfig?.attachToScreenEdge ?? false)) && !frameShapesBar
     readonly property bool alongWings: !(barWindow.spansEdge ?? true)
     readonly property real crossSize: axis.isVertical ? (parent?.width ?? 0) : (parent?.height ?? 0)
     readonly property real wingCrossCap: Math.max(0, crossSize - Math.min(rt, crossSize / 2))
@@ -44,7 +45,7 @@ Item {
     readonly property real rt: {
         if (frameShapesBar)
             return Theme.frameRadius;
-        if (barConfig?.squareCorners ?? false)
+        if (notchBlackoutActive || (barConfig?.squareCorners ?? false))
             return 0;
         if (barWindow.flattenForMaximizedWindow && barWindow.hasMaximizedToplevel)
             return 0;
@@ -61,7 +62,7 @@ Item {
 
     readonly property bool hasPerBarOverride: (barConfig?.shadowIntensity ?? 0) > 0
     readonly property var elevLevel: BarMetrics.elevationLevel
-    readonly property bool shadowEnabled: Theme.elevationEnabled && (SettingsData.barElevationEnabled ?? true)
+    readonly property bool shadowEnabled: !notchBlackoutActive && Theme.elevationEnabled && (SettingsData.barElevationEnabled ?? true)
     readonly property string autoBarShadowDirection: isTop ? "top" : (isBottom ? "bottom" : (isLeft ? "left" : "right"))
     readonly property string globalShadowDirection: Theme.elevationLightDirection === "autoBar" ? autoBarShadowDirection : Theme.elevationLightDirection
     readonly property string perBarShadowDirectionMode: barConfig?.shadowDirectionMode ?? "inherit"
@@ -303,7 +304,7 @@ Item {
         z: 100
         anchors.fill: parent
         visible: !root.paintedElsewhere
-        active: barConfig?.borderEnabled ?? false
+        active: !root.notchBlackoutActive && (barConfig?.borderEnabled ?? false)
         sourceComponent: Shape {
             preferredRendererType: Shape.CurveRenderer
 

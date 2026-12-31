@@ -42,6 +42,7 @@ Loader {
     property real widgetThickness: 30
     property real barThickness: 48
     property real barSpacing: 4
+    property bool notchBlackoutActive: false
     property var barConfig: null
     property var blurBarWindow: null
     property real sectionAvailablePrimarySize: 0
@@ -107,7 +108,7 @@ Loader {
         restoreMode: Binding.RestoreBinding
     }
 
-    readonly property var forwardedProperties: ["parentScreen", "section", "widgetThickness", "barThickness", "barSpacing", "barConfig", "blurBarWindow", "axis", "widgetData", "isFirst", "isLast", "sectionSpacing", "sectionAvailablePrimarySize", "isLeftBarEdge", "isRightBarEdge", "isTopBarEdge", "isBottomBarEdge", "crossEdgeExtension", "segmentRole", "surfaceContext", "hostContext", "allottedPrimarySize", "drawnPrimarySize", "editingBar"]
+    readonly property var forwardedProperties: ["parentScreen", "section", "widgetThickness", "barThickness", "barSpacing", "notchBlackoutActive", "barConfig", "blurBarWindow", "axis", "widgetData", "isFirst", "isLast", "sectionSpacing", "sectionAvailablePrimarySize", "isLeftBarEdge", "isRightBarEdge", "isTopBarEdge", "isBottomBarEdge", "crossEdgeExtension", "segmentRole", "surfaceContext", "hostContext", "allottedPrimarySize", "drawnPrimarySize", "editingBar"]
 
     function forwardProperty(name) {
         if (!item || !(name in item))
@@ -180,6 +181,7 @@ Loader {
     onWidgetThicknessChanged: forwardProperty("widgetThickness")
     onBarThicknessChanged: forwardProperty("barThickness")
     onBarSpacingChanged: forwardProperty("barSpacing")
+    onNotchBlackoutActiveChanged: forwardProperty("notchBlackoutActive")
     onBarConfigChanged: forwardProperty("barConfig")
     onBlurBarWindowChanged: forwardProperty("blurBarWindow")
     onAxisChanged: forwardProperty("axis")

@@ -67,6 +67,7 @@ Item {
         widgetThickness: root.sectionContext.widgetThickness
         barThickness: root.sectionContext.barThickness
         barSpacing: root.sectionContext.barSpacing
+        notchBlackoutActive: root.sectionContext.notchBlackoutActive
         barConfig: root.sectionContext.barConfig
         widgetBackground: root.sectionContext.overflowBackground
         sectionSpacing: root.sectionContext.widgetSpacing
@@ -102,7 +103,7 @@ Item {
                     anchors.centerIn: parent
                     name: OverflowLayout.expanderIcon(root.sectionContext.axis?.edge, root.open)
                     size: Theme.iconSizeSmall
-                    color: Theme.widgetIconColor
+                    color: root.button.defaultIconColor
                 }
             }
         }
