@@ -65,30 +65,23 @@ SettingsCard {
         text: I18n.tr("10-bit color")
         enabled: !root.isDisabled
         checked: root.is10Bit
-        onToggled: checked => {
-            if (checked) {
-                DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "bitdepth", 10);
-                return;
-            }
-            DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "bitdepth", null);
-            if (root.isHdrMode)
-                DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "colorManagement", "auto");
-        }
+        onToggled: checked => DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "bitdepth", checked ? 10 : null)
     }
 
+    // Hyprland applies cm at any bit depth.
     SettingsDropdownRow {
+        readonly property string autoLabel: root.is10Bit ? I18n.tr("Auto (Wide)") : I18n.tr("Auto")
         readonly property var cmValues: ["auto", "wide", "dcip3", "dp3", "adobe", "edid", "hdr", "hdredid"]
         readonly property var supportedCmValues: cmValues.filter(cm => cm === root.colorManagement || DisplayConfigState.hyprlandCmAllowed(cm, root.caps))
 
-        visible: root.is10Bit
         text: I18n.tr("Color gamut")
         enabled: !root.isDisabled
         description: supportedCmValues.length < cmValues.length ? I18n.tr("Modes this display does not report support for are hidden") : ""
-        currentValue: cmLabelMap[root.colorManagement] || I18n.tr("Auto (Wide)")
+        currentValue: cmLabelMap[root.colorManagement] || autoLabel
         options: supportedCmValues.map(cm => cmLabelMap[cm])
 
         property var cmValueMap: ({
-                [I18n.tr("Auto (Wide)")]: "auto",
+                [autoLabel]: "auto",
                 [I18n.tr("Wide (BT2020)")]: "wide",
                 "DCI-P3": "dcip3",
                 "Apple P3": "dp3",
@@ -99,7 +92,7 @@ SettingsCard {
             })
 
         property var cmLabelMap: ({
-                "auto": I18n.tr("Auto (Wide)"),
+                "auto": autoLabel,
                 "wide": I18n.tr("Wide (BT2020)"),
                 "dcip3": "DCI-P3",
                 "dp3": "Apple P3",
@@ -138,7 +131,7 @@ SettingsCard {
     }
 
     SettingsRow {
-        visible: root.is10Bit && root.isHdrMode
+        visible: root.isHdrMode
         iconName: "warning"
         iconColor: Theme.warning
         title: I18n.tr("Experimental feature")
@@ -147,7 +140,7 @@ SettingsCard {
     }
 
     SettingsRow {
-        visible: root.is10Bit && root.isHdrMode
+        visible: root.isHdrMode
         title: I18n.tr("HDR tone mapping")
         enabled: !root.isDisabled && root.hdrCapable
 
