@@ -94,7 +94,7 @@ FocusScope {
                 if (resp?.error)
                     log.warn("lockerReady failed:", resp.error);
                 else
-                    log.debug("lockerReady sent (afterAnimating/afterRendering)");
+                    log.debug("lockerReady sent");
             });
         }
     }
@@ -127,9 +127,6 @@ FocusScope {
         enabled: target !== null
 
         function onAfterAnimating() {
-            maybeSend();
-        }
-        function onAfterRendering() {
             maybeSend();
         }
     }
