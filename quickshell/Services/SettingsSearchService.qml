@@ -321,7 +321,7 @@ Singleton {
         _buildItems = settingsIndex.concat(_runtimeSearchEntries());
         _buildCache = [];
         _rebuildQueued = false;
-        _squashMemo = new Map();
+        _squashMemo = Object.create(null);
         _building = true;
         Qt.callLater(_buildStep);
     }
@@ -622,14 +622,14 @@ Singleton {
         return String(value).toLowerCase().replace(/[^a-z0-9]+/g, "");
     }
 
-    // Labels, categories and keywords repeat across entries, and the regex dominates the build.
+    // Labels, categories and keywords repeat across entries, and the regex dominates the build. Qt's Map searches its keys one by one.
     function _squashMemoized(value) {
         if (!_squashMemo)
             return _squash(value);
-        let squashed = _squashMemo.get(value);
+        let squashed = _squashMemo[value];
         if (squashed === undefined) {
             squashed = _squash(value);
-            _squashMemo.set(value, squashed);
+            _squashMemo[value] = squashed;
         }
         return squashed;
     }
