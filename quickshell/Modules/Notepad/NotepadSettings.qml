@@ -126,8 +126,8 @@ Item {
                     SettingsSliderRow {
                         text: I18n.tr("Font Size")
                         value: SettingsData.notepadFontSize
-                        minimum: 8
-                        maximum: 48
+                        minimum: SettingsData.notepadFontSizeMin
+                        maximum: SettingsData.notepadFontSizeMax
                         step: 1
                         unit: "px"
                         onSliderValueChanged: newValue => {

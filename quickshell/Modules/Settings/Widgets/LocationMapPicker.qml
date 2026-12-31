@@ -1,7 +1,10 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Common
 import qs.DCommon.Widgets
 import "WorldMapData.js" as WorldMapData
+import "../../../DCommon/Common/WheelInput.js" as WheelInput
 
 Rectangle {
     id: root
@@ -447,12 +450,14 @@ Rectangle {
             root.zoomBy(root.doubleClickZoomFactor, mouse.x, mouse.y);
         }
 
+        property real wheelDistance: 0
+
         onWheel: wheel => {
             wheel.accepted = true;
-            if (wheel.angleDelta.y > 0)
-                root.zoomBy(root.wheelZoomFactor, wheel.x, wheel.y);
-            else if (wheel.angleDelta.y < 0)
-                root.zoomBy(1 / root.wheelZoomFactor, wheel.x, wheel.y);
+            const res = WheelInput.verticalNotchSteps(wheel, wheelDistance);
+            wheelDistance = res.distance;
+            if (res.steps !== 0)
+                root.zoomBy(Math.pow(root.wheelZoomFactor, res.steps), wheel.x, wheel.y);
         }
     }
 

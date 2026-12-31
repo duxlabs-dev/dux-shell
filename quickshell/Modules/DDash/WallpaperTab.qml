@@ -858,12 +858,12 @@ Item {
                         }
                         if (event.angleDelta.y === 0)
                             return;
-                        wheelDistance += event.angleDelta.y;
-                        if (Math.abs(wheelDistance) < DashMetrics.wheelNotch)
+                        const res = WheelInput.accumulateSteps(wheelDistance, event.angleDelta.y, DashMetrics.wheelNotch);
+                        wheelDistance = res.distance;
+                        if (res.steps === 0)
                             return;
-                        const next = root.currentPage + (wheelDistance > 0 ? -1 : 1);
-                        wheelDistance = 0;
-                        if (next < 0 || next >= root.totalPages)
+                        const next = Math.max(0, Math.min(root.totalPages - 1, root.currentPage - res.steps));
+                        if (next === root.currentPage)
                             return;
                         root.gridIndex = Math.min(root.gridIndex, root.pageItemCount(next) - 1);
                         root.currentPage = next;
