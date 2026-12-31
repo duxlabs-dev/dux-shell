@@ -802,7 +802,8 @@ Singleton {
     readonly property real elevationBlurMax: typeof SettingsData !== "undefined" && SettingsData.m3ElevationIntensity !== undefined ? Math.min(128, Math.max(32, SettingsData.m3ElevationIntensity * 2)) : 64
 
     readonly property real _elevMult: typeof SettingsData !== "undefined" && SettingsData.m3ElevationIntensity !== undefined ? SettingsData.m3ElevationIntensity / 12 : 1
-    readonly property real _opMult: typeof SettingsData !== "undefined" && SettingsData.m3ElevationOpacity !== undefined ? SettingsData.m3ElevationOpacity / 60 : 1
+    // At intensity 0 the shaders would still draw a 1 px outline.
+    readonly property real _opMult: _elevMult === 0 ? 0 : (typeof SettingsData !== "undefined" && SettingsData.m3ElevationOpacity !== undefined ? SettingsData.m3ElevationOpacity / 60 : 1)
     function normalizeElevationDirection(direction) {
         switch (direction) {
         case "top":
@@ -905,19 +906,15 @@ Singleton {
         })
 
     function elevationOffsetMagnitude(level, fallback, direction) {
-        if (!level) {
+        if (level?.offsetX === undefined && level?.offsetY === undefined)
             return fallback !== undefined ? Math.abs(fallback) : 0;
-        }
         const yMag = Math.abs(level.offsetY !== undefined ? level.offsetY : 0);
         if (yMag > 0)
             return yMag;
         const xMag = Math.abs(level.offsetX !== undefined ? level.offsetX : 0);
-        if (xMag > 0) {
-            if (direction === "left" || direction === "right")
-                return xMag;
-            return xMag / _elevDiagRatio;
-        }
-        return fallback !== undefined ? Math.abs(fallback) : 0;
+        if (direction === "left" || direction === "right")
+            return xMag;
+        return xMag / _elevDiagRatio;
     }
 
     function elevationOffsetXFor(level, direction, fallback) {
