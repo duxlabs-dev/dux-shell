@@ -36,7 +36,7 @@ nix develop
 
 This will provide:
 
-- Go 1.25+ toolchain (go, gopls, delve, go-tools) and GNU Make
+- Go 1.25+ toolchain (go, gopls, delve, go-tools), GNU Make, cmake, and ninja
 - Quickshell and required QML packages
 - Properly configured QML2_IMPORT_PATH
 
