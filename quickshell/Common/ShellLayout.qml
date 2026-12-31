@@ -258,7 +258,7 @@ Singleton {
     function popupTrigger(pos, screen, thickness, width, spacing, position, config) {
         const edge = position === undefined ? (primaryBar?.position ?? 0) : position;
         const gap = spacing === undefined ? (primaryBar?.spacing ?? 4) : spacing;
-        const trigger = Resolver.popupTrigger(pos, screen, thickness, width, gap, edge, config, primaryBar, SettingsData.connectedFrameModeActive);
+        const trigger = Resolver.popupTrigger(pos, screen, thickness, width, gap, edge, config, primaryBar, CompositorService.usesConnectedFrameChromeForScreen(screen));
         const offset = forScreen(screen)?.instances.find(instance => instance.barId === config?.id)?.rowOffset ?? 0;
         switch (edge) {
         case 0:
