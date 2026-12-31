@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"image"
+	"image/color"
+	"image/png"
 	"io"
 	"os"
 	"path/filepath"
@@ -156,5 +159,44 @@ func BenchmarkEncodeBufferPPM4K(b *testing.B) {
 				}
 			}
 		})
+	}
+}
+
+func TestTrimRoundingPadding(t *testing.T) {
+	drawnBuffer := func(w, h, drawnW, drawnH int) *ShmBuffer {
+		buf, err := CreateShmBuffer(w, h, w*4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { buf.Close() })
+		for y := range drawnH {
+			for x := range drawnW {
+				copy(buf.Data()[y*buf.Stride+x*4:], []byte{byte(x), byte(y), 200, 255})
+			}
+		}
+		return buf
+	}
+
+	padded := drawnBuffer(127, 7, 126, 6)
+	trimRoundingPadding(padded, 1.25)
+	var out bytes.Buffer
+	if err := EncodeBufferPNG(&out, padded, uint32(FormatARGB8888), nil); err != nil {
+		t.Fatal(err)
+	}
+	img, err := png.Decode(&out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := img.Bounds().Size(); got != image.Pt(126, 6) {
+		t.Fatalf("padded size = %v, want 126x6", got)
+	}
+	if got := color.NRGBAModel.Convert(img.At(125, 5)); got != (color.NRGBA{R: 200, G: 5, B: 125, A: 255}) {
+		t.Fatalf("last pixel = %v", got)
+	}
+
+	exact := drawnBuffer(125, 5, 124, 4)
+	trimRoundingPadding(exact, 1.25)
+	if exact.Width != 125 || exact.Height != 5 {
+		t.Fatalf("exact size trimmed to %dx%d", exact.Width, exact.Height)
 	}
 }

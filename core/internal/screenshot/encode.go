@@ -104,18 +104,11 @@ func ImageToBuffer(img image.Image) (*ShmBuffer, error) {
 	data := buf.Data()
 	switch src := img.(type) {
 	case *image.NRGBA:
-		for y := range h {
-			srcOff := y * src.Stride
-			dstOff := y * buf.Stride
-			for x := range w {
-				si, di := srcOff+x*4, dstOff+x*4
-				a := uint32(src.Pix[si+3])
-				data[di+0] = uint8(uint32(src.Pix[si+2]) * a / 255)
-				data[di+1] = uint8(uint32(src.Pix[si+1]) * a / 255)
-				data[di+2] = uint8(uint32(src.Pix[si+0]) * a / 255)
-				data[di+3] = uint8(a)
+		parallelRows(h, func(y1, y2 int) {
+			for y := y1; y < y2; y++ {
+				premultiplyRowToBGRA(data[y*buf.Stride:][:w*4], src.Pix[y*src.Stride:][:w*4])
 			}
-		}
+		})
 	case *image.RGBA:
 		for y := range h {
 			srcOff := y * src.Stride
@@ -143,6 +136,21 @@ func ImageToBuffer(img image.Image) (*ShmBuffer, error) {
 	}
 	buf.Format = FormatARGB8888
 	return buf, nil
+}
+
+func premultiplyRowToBGRA(dst, src []byte) {
+	for i := 0; i+3 < len(src) && i+3 < len(dst); i += 4 {
+		d, p := dst[i:i+4:i+4], src[i:i+4:i+4]
+		if p[3] == 0xFF {
+			d[0], d[1], d[2], d[3] = p[2], p[1], p[0], 0xFF
+			continue
+		}
+		a := uint32(p[3])
+		d[0] = uint8(uint32(p[2]) * a / 255)
+		d[1] = uint8(uint32(p[1]) * a / 255)
+		d[2] = uint8(uint32(p[0]) * a / 255)
+		d[3] = p[3]
+	}
 }
 
 func EncodeJPEG(w io.Writer, img image.Image, quality int) error {

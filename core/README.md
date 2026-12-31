@@ -22,6 +22,9 @@ All Wayland protocols are consumed as a client - connecting to the compositor.
 | ----------------------------------------- | ----------------------------------------------------------- |
 | `wlr-gamma-control-unstable-v1`           | Night mode color temperature control                        |
 | `wlr-screencopy-unstable-v1`              | Screen capture for color picker/screenshot                  |
+| `ext-image-copy-capture-v1`               | Window screenshots on niri                                  |
+| `ext-image-capture-source-v1`             | Window source for image copy capture                        |
+| `ext-foreign-toplevel-list-v1`            | Finding the focused window to capture                       |
 | `wlr-layer-shell-unstable-v1`             | Overlay surfaces for color picker UI/screenshot             |
 | `wlr-output-management-unstable-v1`       | Display configuration                                       |
 | `wlr-output-power-management-unstable-v1` | DPMS on/off CLI                                             |

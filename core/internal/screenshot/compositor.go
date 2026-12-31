@@ -3,6 +3,7 @@ package screenshot
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"os/exec"
 	"slices"
@@ -370,28 +371,12 @@ func getMangoActiveWindow() (*WindowGeometry, error) {
 	return nil, fmt.Errorf("no focused window")
 }
 
-type niriWorkspace struct {
-	Output    string `json:"output"`
-	IsFocused bool   `json:"is_focused"`
-}
-
 func getNiriFocusedMonitor() string {
-	output, err := exec.Command("niri", "msg", "-j", "workspaces").Output()
+	workspace, err := niriFocusedWorkspace()
 	if err != nil {
 		return ""
 	}
-
-	var workspaces []niriWorkspace
-	if err := json.Unmarshal(output, &workspaces); err != nil {
-		return ""
-	}
-
-	for _, ws := range workspaces {
-		if ws.IsFocused {
-			return ws.Output
-		}
-	}
-	return ""
+	return workspace.Output
 }
 
 type umbrielWindow struct {
@@ -487,7 +472,8 @@ type outputInfo struct {
 
 // wlroots sends 0,0 in wl_output.geometry, so positions come from the output manager heads.
 func applyOutputLayout(outputs map[uint32]*WaylandOutput) {
-	if len(outputs) < 2 || DetectCompositor() == CompositorHyprland {
+	niri := DetectCompositor() == CompositorNiri
+	if DetectCompositor() == CompositorHyprland || (len(outputs) < 2 && !niri) {
 		return
 	}
 	infos := getAllOutputInfos()
@@ -497,7 +483,18 @@ func applyOutputLayout(outputs map[uint32]*WaylandOutput) {
 			continue
 		}
 		o.x, o.y = info.x, info.y
+		if niri && info.scale > 0 {
+			o.fractionalScale = info.scale
+		}
 	}
+}
+
+// wl_fixed truncates to 1/256 steps, niri scales are multiples of 1/120.
+func headScale(scale float64) float64 {
+	if DetectCompositor() != CompositorNiri {
+		return scale
+	}
+	return math.Round(scale*120) / 120
 }
 
 func getAllOutputInfos() map[string]*outputInfo {
@@ -553,7 +550,7 @@ func getAllOutputInfos() map[string]*outputInfo {
 			state.y = pe.Y
 		})
 		e.Head.SetScaleHandler(func(se wlr_output_management.ZwlrOutputHeadV1ScaleEvent) {
-			state.scale = se.Scale
+			state.scale = headScale(se.Scale)
 		})
 		e.Head.SetTransformHandler(func(te wlr_output_management.ZwlrOutputHeadV1TransformEvent) {
 			state.transform = te.Transform
