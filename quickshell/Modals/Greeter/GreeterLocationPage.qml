@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Services
 import qs.Modules.Settings.Widgets
 import qs.DCommon.Widgets
 
