@@ -132,6 +132,7 @@ DSearchField {
             }
             showCheck: false
             chipPadding: Theme.spacingM
+            chipFocusPolicy: Qt.NoFocus
             activeFocusOnTab: false
             onPositioningComplete: revealTimer.restart()
             onSelectionChanged: index => {

@@ -358,6 +358,7 @@ FocusScope {
                 chipHeight: LauncherMetrics.modeChipHeight
                 chipPadding: Theme.spacingS
                 showCheck: false
+                chipFocusPolicy: Qt.NoFocus
                 activeFocusOnTab: false
                 model: footerBar.modes
                 Binding on currentIndex {
