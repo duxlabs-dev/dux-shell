@@ -15,6 +15,7 @@ CcTile {
 
     readonly property var node: isInput ? AudioService.source : AudioService.sink
     readonly property var audio: node?.audio ?? null
+    readonly property bool isDefaultSink: !isInput && !!node && node === AudioService.sink
     readonly property real maxVolume: isInput ? 100 : AudioService.sinkMaxVolume
 
     iconName: {
@@ -70,10 +71,14 @@ CcTile {
         wheelDistance = res.distance;
         if (res.steps === 0)
             return;
-        const current = AudioService.getNodeVolume(root.node) * 100;
-        const step = res.steps * AudioService.wheelVolumeStep;
-        audio.muted = false;
-        AudioService.setNodeVolume(root.node, Math.max(0, Math.min(maxVolume, current + step)) / 100);
+        if (root.isDefaultSink) {
+            AudioService.adjustDefaultSinkVolume(AudioService.wheelVolumeStep, res.steps);
+        } else {
+            const current = AudioService.getNodeVolume(root.node) * 100;
+            const step = res.steps * AudioService.wheelVolumeStep;
+            audio.muted = false;
+            AudioService.setNodeVolume(root.node, Math.max(0, Math.min(maxVolume, current + step)) / 100);
+        }
     }
     expandedContent: Component {
         Item {

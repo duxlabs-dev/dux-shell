@@ -11,7 +11,12 @@ CcSliderRow {
     property bool playFeedback: false
 
     readonly property var audio: node?.audio ?? null
-    readonly property real volumePercent: audio ? Math.round(AudioService.getNodeVolume(node) * 100) : 0
+    readonly property bool isDefaultSink: !isInput && !!node && node === AudioService.sink
+    readonly property real volumePercent: {
+        if (!audio)
+            return 0;
+        return isDefaultSink ? AudioService.sinkOSDVolumePercent : Math.round(AudioService.getNodeVolume(node) * 100);
+    }
     readonly property bool audible: !!audio && !audio.muted && AudioService.getNodeVolume(node) > 0
 
     iconName: {
@@ -38,7 +43,10 @@ CcSliderRow {
         if (!audio)
             return;
         SessionData.suppressOSDTemporarily();
-        AudioService.setNodeVolume(node, newValue / 100);
+        if (isDefaultSink)
+            AudioService.setVolume(newValue);
+        else
+            AudioService.setNodeVolume(node, newValue / 100);
         if (newValue > 0 && audio.muted)
             audio.muted = false;
         if (playFeedback)
@@ -51,5 +59,30 @@ CcSliderRow {
         value: Math.min(root.maxVolume, root.volumePercent)
         restoreMode: Binding.RestoreNone
         when: !root.isDragging
+    }
+
+    Binding {
+        target: root.slider
+        property: "wheelEnabled"
+        value: false
+        restoreMode: Binding.RestoreBindingOrValue
+        when: root.isDefaultSink && !root.slider.containerScrolls
+    }
+
+    WheelHandler {
+        enabled: root.isDefaultSink && root.interactive && !!root.audio && !root.slider.containerScrolls
+        target: null
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: event => {
+            if (event.angleDelta.y === 0)
+                return;
+            const direction = event.angleDelta.y > 0 ? 1 : -1;
+            const before = root.volumePercent;
+            SessionData.suppressOSDTemporarily();
+            const after = AudioService.adjustDefaultSinkVolume(AudioService.wheelVolumeStep, direction);
+            if (root.playFeedback && after !== before)
+                AudioService.playVolumeChangeSoundIfEnabled();
+            event.accepted = true;
+        }
     }
 }
