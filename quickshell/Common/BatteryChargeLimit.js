@@ -2,6 +2,8 @@
 
 const rulePath = "/etc/udev/rules.d/99-dms-charge-limit.rules";
 const marker = "# DMS charge limit ";
+// NixOS generates the rules directory in the read-only Nix store.
+const canManageRules = '[ ! -e /etc/NIXOS ] && [ -d /etc/udev/rules.d ] && command -v udevadm >/dev/null';
 const batteries = `
 for bat in /sys/class/power_supply/*; do
     [ "$(cat "$bat/type" 2>/dev/null)" = Battery ] || continue
@@ -12,10 +14,14 @@ for bat in /sys/class/power_supply/*; do
 
 function probeCommand() {
     return ["sh", "-c", `
-saved=$(sed -n '1s/^${marker}//p' "$1" 2>/dev/null)
-echo "\${saved:-0}"
+if ${canManageRules}; then
+    saved=$(sed -n '1s/^${marker}//p' "$1" 2>/dev/null)
+    echo "\${saved:-0}"
+else
+    echo unmanaged
+fi
 ${batteries}
-        if [ "$file" != charge_control_end_threshold ] || ! command -v udevadm >/dev/null; then
+        if [ "$file" != charge_control_end_threshold ]; then
             printf 'legacy:'
         fi
         cat "$bat/$file" || echo unknown
@@ -26,12 +32,12 @@ done`, "dms", rulePath];
 
 function parseProbe(output) {
     const rows = output.trim().split("\n");
-    const saved = Number(rows.shift());
+    const rule = rows.shift();
     const values = rows.map(row => Number(row.replace(/^legacy:/, ""))).filter(Number.isFinite);
     return {
-        saved,
+        saved: Number(rule) || 0,
         supported: rows.length > 0,
-        canPersist: rows.length > 0 && rows.every(row => !row.startsWith("legacy:")),
+        canPersist: rule !== "unmanaged" && rows.length > 0 && rows.every(row => !row.startsWith("legacy:")),
         active: [...new Set(values)].map(value => value + "%").join(", ")
     };
 }
@@ -52,8 +58,21 @@ function applyCommand(limit, persist) {
     const rule = bootRule(limit);
     return ["pkexec", "sh", "-c", `
 set -e
-if [ -e "$2" ]; then
-    grep -q '^${marker}[0-9][0-9]*$' "$2" || exit 1
+removeRule=0
+if ${canManageRules}; then
+    if [ -e "$2" ]; then
+        grep -q '^${marker}[0-9][0-9]*$' "$2" || exit 1
+        removeRule=1
+    fi
+else
+    [ -z "$3" ] || exit 1
+fi
+# Stage the rule before changing the live limit. Publish it only after readback.
+if [ -n "$3" ]; then
+    tmp=$(mktemp "$2.XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    echo "$3" > "$tmp"
+    chmod 644 "$tmp"
 fi
 found=0
 ${batteries}
@@ -67,12 +86,8 @@ done
 [ "$found" = 1 ] || exit 2
 
 if [ -n "$3" ]; then
-    tmp=$(mktemp "$2.XXXXXX")
-    trap 'rm -f "$tmp"' EXIT
-    echo "$3" > "$tmp"
-    chmod 644 "$tmp"
     mv -f "$tmp" "$2"
-elif [ -e "$2" ]; then
+elif [ "$removeRule" = 1 ]; then
     rm "$2"
 else
     exit 0

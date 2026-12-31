@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { loadScript } from "./qml-script.mjs";
 
@@ -22,4 +23,22 @@ test("readback keeps distinct limits and identifies unsupported batteries", () =
     assert.equal(charge.parseProbe("0\n75\n80\n75\n").active, "75%, 80%");
     assert.equal(charge.parseProbe("0\n").supported, false);
     assert.equal(charge.parseProbe("0\nlegacy:85\n").canPersist, false);
+});
+
+test("externally managed udev rules still allow a one-time hardware limit", () => {
+    const probe = charge.parseProbe("unmanaged\n80\n");
+    assert.equal(probe.canPersist, false);
+    assert.equal(probe.supported, true);
+    assert.equal(probe.active, "80%");
+    assert.equal(probe.saved, 0);
+    assert.equal(charge.parseProbe("0\n80\n").canPersist, true);
+});
+
+test("settings search sends the restore option to its own row, not the Protection card", () => {
+    const index = JSON.parse(readFileSync(new URL("../translations/settings_search_index.json", import.meta.url), "utf8"));
+    const restore = index.find(entry => entry.label === "Restore charge limit at startup");
+    const protection = index.find(entry => entry.section === "batteryProtection");
+    assert.equal(restore?.section, "batteryRestoreChargeLimit");
+    assert.match(restore.description, /udev/);
+    assert.notEqual(protection.description, restore.description);
 });
