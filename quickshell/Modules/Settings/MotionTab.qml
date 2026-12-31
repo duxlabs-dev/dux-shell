@@ -173,7 +173,7 @@ Item {
 
                 SettingsNavRow {
                     tab: "motion"
-                    tags: ["niri", "hyprland", "mango", "window", "animations", "compositor", "spring", "bounce"]
+                    tags: ["niri", "hyprland", "mango", "umbriel", "window", "animations", "compositor", "spring", "bounce"]
                     settingKey: "compositorAnimationsLink"
                     visible: CompositorService.supportsAnimationsConfig
                     iconName: "animation"

@@ -57,6 +57,10 @@ Item {
         SettingsData.resetToDefault(resetKeys);
     }
 
+    onVisibleChanged: UmbrielService.animationsWanted = visible && CompositorService.isUmbriel
+    Component.onCompleted: UmbrielService.animationsWanted = visible && CompositorService.isUmbriel
+    Component.onDestruction: UmbrielService.animationsWanted = false
+
     component GroupRow: SettingsRow {
         id: groupRow
 
@@ -161,16 +165,22 @@ Item {
     SettingsPage {
         IncludeSetupBanner {
             include: animationsInclude
-            note: I18n.tr("DMS will then manage %1 animations and override animation settings in your config.", "animations include setup warning, %1 is the compositor name").arg(root.compositorName)
+            note: CompositorService.isUmbriel ? "" : I18n.tr("DMS will then manage %1 animations and override animation settings in your config.", "animations include setup warning, %1 is the compositor name").arg(root.compositorName)
         }
 
         SettingsDeferred {
             SettingsCard {
                 width: parent.width
-                tags: ["niri", "hyprland", "mango", "animations", "motion", "spring", "material", "expressive", "preset", "style", "slowdown", "speed"]
+                tags: ["niri", "hyprland", "mango", "umbriel", "animations", "motion", "spring", "material", "expressive", "preset", "style", "slowdown", "speed"]
                 title: I18n.tr("Animations")
                 settingKey: "compositorAnimations"
                 iconName: "animation"
+
+                SettingsNoteRow {
+                    visible: CompositorService.isUmbriel && animationsInclude.included && UmbrielService.animationsShadowed.length > 0
+                    noteIconName: "warning"
+                    text: I18n.tr("Your config.toml overrides DMS animation settings: %1", "warning listing tables in Umbriel's config.toml that override DMS-generated animation settings").arg(UmbrielService.animationsShadowed.join(", "))
+                }
 
                 SettingsButtonGroupRow {
                     tags: ["animations", "preset", "style", "material", "expressive", "stock", "custom", "window", "workspace"]

@@ -12,6 +12,21 @@ Item {
     readonly property var neovimDarkBaseThemes: ["aquarium", "ashes", "aylin", "ayu_dark", "bearded-arc", "carbonfox", "catppuccin", "chadracula", "chadracula-evondev", "chadtain", "chocolate", "darcula-dark", "dark_horizon", "decay", "default-dark", "doomchad", "eldritch", "embark", "everblush", "everforest", "falcon", "flexoki", "flouromachine", "gatekeeper", "github_dark", "gruvbox", "gruvchad", "hiberbee", "horizon", "jabuti", "jellybeans", "kanagawa", "kanagawa-dragon", "material-darker", "material-deep-ocean", "melange", "midnight_breeze", "mito-laser", "monekai", "monochrome", "mountain", "neofusion", "nightfox", "nightlamp", "nightowl", "nord", "obsidian-ember", "oceanic-next", "onedark", "onenord", "oxocarbon", "palenight", "pastelDark", "pastelbeans", "penumbra_dark", "poimandres", "radium", "rosepine", "rxyhn", "scaryforest", "seoul256_dark", "solarized_dark", "solarized_osaka", "starlight", "sweetpastel", "tokyodark", "tokyonight", "tomorrow_night", "tundra", "vesper", "vscode_dark", "wombat", "yoru", "zenburn"]
     readonly property var neovimLightBaseThemes: ["ayu_light", "blossom_light", "catppuccin-latte", "default-light", "everforest_light", "flex-light", "flexoki-light", "github_light", "gruvbox_light", "material-lighter", "nano-light", "oceanic-light", "one_light", "onenord_light", "penumbra_light", "rosepine-dawn", "seoul256_light", "solarized_light", "sunrise_breeze", "vscode_light"]
 
+    readonly property bool compositorTemplateEnabled: {
+        switch (CompositorService.compositor) {
+        case "niri":
+            return SettingsData.matugenTemplateNiri;
+        case "hyprland":
+            return SettingsData.matugenTemplateHyprland;
+        case "mango":
+            return SettingsData.matugenTemplateMangowc;
+        case "umbriel":
+            return SettingsData.matugenTemplateUmbriel;
+        default:
+            return false;
+        }
+    }
+
     function setNeovimSetting(mode, key, value) {
         const settings = JSON.parse(JSON.stringify(SettingsData.matugenTemplateNeovimSettings));
         settings[mode][key] = value;
@@ -39,6 +54,20 @@ Item {
         return Theme.warning;
     }
 
+    ConfigInclude {
+        id: colorsInclude
+        includeKind: "colors"
+        onFixed: {
+            CacheData.set("matugenAppliedKey", "");
+            Theme.generateSystemThemesFromCurrentTheme();
+        }
+    }
+
+    onVisibleChanged: {
+        if (visible && colorsInclude.compositorSupported)
+            colorsInclude.check();
+    }
+
     Component.onCompleted: {
         Proc.runCommand("template-check", [Proc.dmsBin, "matugen", "check"], (output, exitCode) => {
             if (exitCode !== 0)
@@ -51,6 +80,11 @@ Item {
 
     SettingsPage {
         id: mainColumn
+
+        IncludeSetupBanner {
+            include: colorsInclude
+            visibleCondition: SettingsData.runDmsMatugenTemplates && root.compositorTemplateEnabled
+        }
 
         SettingsNoteRow {
             paintBackground: false
@@ -303,6 +337,18 @@ Item {
                     descriptionColor: root.getTemplateDescriptionColor("mangowc")
                     checked: SettingsData.matugenTemplateMangowc
                     onToggled: checked => SettingsData.set("matugenTemplateMangowc", checked)
+                }
+
+                SettingsToggleRow {
+                    enabled: SettingsData.runDmsMatugenTemplates
+                    tab: "theme"
+                    tags: ["matugen", "umbriel", "template"]
+                    settingKey: "matugenTemplateUmbriel"
+                    text: "Umbriel"
+                    description: root.getTemplateDescription("umbriel", "")
+                    descriptionColor: root.getTemplateDescriptionColor("umbriel")
+                    checked: SettingsData.matugenTemplateUmbriel
+                    onToggled: checked => SettingsData.set("matugenTemplateUmbriel", checked)
                 }
 
                 SettingsToggleRow {

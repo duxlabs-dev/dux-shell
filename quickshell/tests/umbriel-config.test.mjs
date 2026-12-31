@@ -36,6 +36,60 @@ test("layout fragment writes gaps auto/custom/off, borders, radius and blur", ()
     assert.doesNotMatch(off.content, /block_capture/);
 });
 
+const schema = Umbriel.parseOptionSchema(JSON.stringify({
+    options: [
+        { path: "layout.mode", values: ["scrolling", "dwindle", "master"], default: "scrolling" },
+        { path: "layout.dwindle.preserve_split", default: false },
+        { path: "layout.dwindle.new_toward_cursor", default: false },
+        { path: "layout.master.default_width_fraction", default: 0.55 },
+        { path: "layout.scrolling.default_extent_fraction" },
+        { path: "appearance.tab_bar.style", values: ["titles", "indicator"], default: "titles" },
+        { path: "input.tiled_edge_resize", default: true },
+        { path: "layout.gap", default: 8 }
+    ]
+}));
+
+test("layout fragment writes only the options the user touched", () => {
+    const { content, expected } = Umbriel.layoutConfig({
+        umbrielLayoutGapsOverride: 8,
+        umbrielOptions: { "layout.mode": "master", "layout.master.default_width_fraction": 0.6, "input.tiled_edge_resize": false, "workspaces.back_and_forth": true, "appearance.tab_bar.style": "removed" }
+    }, 10, 6, schema);
+    assert.ok(content.includes('[layout]\ngap = 8\nmode = "master"\n\n[layout.master]\ndefault_width_fraction = 0.6\n\n[input]\ntiled_edge_resize = false\n\n[appearance]'), content);
+    assert.deepEqual(Object.keys(expected), ["layout.gap", "appearance.border_width", "appearance.corner_radius", "appearance.blur.radius"], "every expected key starts a process on each check");
+    assert.doesNotMatch(content, /back_and_forth|removed/, "an option or value this Umbriel lacks would get the file rejected");
+});
+
+test("an appearance option shares the table with the border settings, since TOML rejects a repeated table", () => {
+    const shadowSchema = Umbriel.parseOptionSchema(JSON.stringify({ options: [{ path: "appearance.drag_opacity", default: 0.75 }] }));
+    const { content } = Umbriel.layoutConfig({ umbrielOptions: { "appearance.drag_opacity": 0.5 } }, 10, 6, shadowSchema);
+    assert.equal(content.match(/^\[appearance\]$/gm).length, 1, content);
+    assert.match(content, /drag_opacity = 0\.5\nborder_width = 2\ncorner_radius = 10/);
+});
+
+test("options set by config.toml are locked, ones DMS wrote or left alone are not", () => {
+    const active = Umbriel.parseActiveOptions([
+        '{"mode":"dwindle","scrolling":{"center_focused":"never","default_extent_fraction":null},"dwindle":{"preserve_split":true,"new_toward_cursor":true},"master":{"position":"left","default_width_fraction":0.55,"new_becomes_master":false},"stacking":{"drop_zones":true},"tabs":{"middle_click_closes":false}}',
+        '{"tab_bar":{"position":"top","style":"titles","hide_when_single":false}}',
+        '{"back_and_forth":false}',
+        '{"tiled_edge_resize":true}',
+        '{"focus_on_activate":false}',
+        "null",
+        "null",
+        "null"
+    ].join("\n"), schema);
+    assert.equal(active["layout.dwindle.new_toward_cursor"], true);
+    const stored = { "layout.dwindle.new_toward_cursor": true, "appearance.tab_bar.style": "indicator" };
+    assert.deepEqual(plain(Umbriel.lockedOptions(active, stored, true, schema)), ["layout.mode", "layout.dwindle.preserve_split", "appearance.tab_bar.style"]);
+    assert.ok(!Umbriel.lockedOptions(active, stored, false, schema).includes("appearance.tab_bar.style"), "without the include nothing DMS wrote is active yet");
+});
+
+test("shadow comparison ignores how Umbriel formats numbers", () => {
+    assert.ok(Umbriel.matchesExpected("1.0", 1));
+    assert.ok(Umbriel.matchesExpected("0.5699999928474426", 0.57));
+    assert.ok(!Umbriel.matchesExpected("0.55", 0.57));
+    assert.ok(!Umbriel.matchesExpected("true", false));
+});
+
 test("layout fragment adds DMS layer rules for live blur and notification capture protection", () => {
     const config = Umbriel.layoutConfig({ blurEnabled: true, notificationHideFromScreenShare: true }, 10, 6);
     assert.match(config.content, /\[\[layer_rule\]\]\nmatch\.namespace = "\^dms:\.\*"\nblur_optimized = false/);

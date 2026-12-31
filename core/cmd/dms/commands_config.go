@@ -42,6 +42,7 @@ var resolveIncludeCmd = &cobra.Command{
 				"windowrules.lua",
 				"animations.lua",
 				"animations.kdl",
+				"colors.kdl",
 				"cursor.kdl",
 				"layout.kdl",
 				"outputs.kdl",
@@ -53,9 +54,10 @@ var resolveIncludeCmd = &cobra.Command{
 				"outputs.conf",
 				"binds.conf",
 				"animations.conf",
+				"colors.conf",
 			}
 			if strings.EqualFold(args[0], "umbriel") {
-				names = append(names, "layout.toml", "cursor.toml", "windowrules.toml")
+				names = append(names, "layout.toml", "cursor.toml", "windowrules.toml", "colors.toml", "animations.toml")
 			}
 			return names, cobra.ShellCompDirectiveNoFileComp
 		}

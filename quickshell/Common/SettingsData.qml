@@ -286,6 +286,7 @@ Singleton {
     property int umbrielLayoutGapsOverride: Spec.SPEC.umbrielLayoutGapsOverride.def
     property int umbrielLayoutRadiusOverride: Spec.SPEC.umbrielLayoutRadiusOverride.def
     property int umbrielLayoutBorderSize: Spec.SPEC.umbrielLayoutBorderSize.def
+    property var umbrielOptions: Spec.SPEC.umbrielOptions.def
     property int focusFollowsMouse: Spec.SPEC.focusFollowsMouse.def
     property bool niriFocusFollowsMouseOutputsOnly: Spec.SPEC.niriFocusFollowsMouseOutputsOnly.def
     property bool niriTabletMapToFocusedWindow: Spec.SPEC.niriTabletMapToFocusedWindow.def
@@ -892,6 +893,7 @@ Singleton {
     property bool matugenTemplateNiri: Spec.SPEC.matugenTemplateNiri.def
     property bool matugenTemplateHyprland: Spec.SPEC.matugenTemplateHyprland.def
     property bool matugenTemplateMangowc: Spec.SPEC.matugenTemplateMangowc.def
+    property bool matugenTemplateUmbriel: Spec.SPEC.matugenTemplateUmbriel.def
     property bool matugenTemplateQt5ct: Spec.SPEC.matugenTemplateQt5ct.def
     property bool matugenTemplateQt6ct: Spec.SPEC.matugenTemplateQt6ct.def
     property bool matugenTemplateFcitx5: Spec.SPEC.matugenTemplateFcitx5.def

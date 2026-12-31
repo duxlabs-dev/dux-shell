@@ -15,6 +15,83 @@ Item {
     LayoutMirroring.childrenInherit: true
 
     property string xrayConflictSource: ""
+    readonly property string umbrielLayoutMode: UmbrielService.options.setting("layout.mode") ?? ""
+    readonly property string umbrielLockedText: I18n.tr("Set in your %1", "description of a disabled setting, %1 is the config file that already sets it").arg("config.toml")
+
+    readonly property bool umbrielWobble: UmbrielService.options.setting("animation.windows_drag.physics") === true
+    readonly property var umbrielCorners: ["top_left", "top_right", "bottom_left", "bottom_right"]
+
+    component UmbrielToggleRow: SettingsToggleRow {
+        required property string option
+        property bool shown: true
+        property string hint: ""
+        readonly property bool locked: UmbrielService.options.isLocked(option)
+
+        visible: shown && UmbrielService.options.supports(option)
+        resetStore: UmbrielService.options
+        resetKeys: [option]
+        enabled: !locked
+        description: locked ? root.umbrielLockedText : hint
+        checked: UmbrielService.options.setting(option) === true
+        onToggled: checked => UmbrielService.options.apply(option, checked)
+    }
+
+    component UmbrielChoiceRow: SettingsButtonGroupRow {
+        required property string option
+        property bool shown: true
+        property string hint: ""
+        readonly property bool locked: UmbrielService.options.isLocked(option)
+
+        visible: shown && UmbrielService.options.supports(option)
+        resetStore: UmbrielService.options
+        resetKeys: [option]
+        enabled: !locked
+        description: locked ? root.umbrielLockedText : hint
+        value: UmbrielService.options.setting(option)
+        onValueSelected: value => UmbrielService.options.apply(option, value)
+    }
+
+    component UmbrielSliderRow: SettingsSliderRow {
+        required property string option
+        // Sliders hold whole numbers; the option holds value / factor
+        property real factor: 100
+        property bool shown: true
+        readonly property bool locked: UmbrielService.options.isLocked(option)
+
+        visible: shown && UmbrielService.options.supports(option)
+        resetStore: UmbrielService.options
+        resetKeys: [option]
+        enabled: !locked
+        description: locked ? root.umbrielLockedText : ""
+        value: Math.round((UmbrielService.options.setting(option) ?? 0.5) * factor)
+        onSliderValueChanged: newValue => UmbrielService.options.apply(option, newValue / factor)
+    }
+
+    component UmbrielCornerRow: SettingsDropdownRow {
+        required property string corner
+        readonly property string enabledOption: "hot_corners." + corner + ".enabled"
+        readonly property string actionOption: "hot_corners." + corner + ".action"
+        readonly property bool locked: UmbrielService.options.isLocked(enabledOption) || UmbrielService.options.isLocked(actionOption)
+
+        visible: UmbrielService.options.supports(actionOption)
+        resetStore: UmbrielService.options
+        resetKeys: [enabledOption, actionOption]
+        enabled: !locked
+        description: locked ? root.umbrielLockedText : ""
+        optionValues: ["none", "overview-open", "overview-open spread", "workspace-focus-last", "workspace-toggle-show-desktop", "spawn dms ipc call spotlight toggle", "spawn dms ipc call control-center toggle", "spawn dms ipc call notifications toggle", "spawn dms ipc call powermenu toggle", "spawn dms ipc call lock lock"]
+        options: [I18n.tr("None"), I18n.tr("Overview"), I18n.tr("Window spread", "Umbriel hot corner action, an overview of windows in one flat grid"), I18n.tr("Previous workspace", "Umbriel hot corner action"), I18n.tr("Show desktop", "Umbriel hot corner action, minimizes floating windows"), I18n.tr("Launcher"), I18n.tr("Control Center"), I18n.tr("Notification Center"), I18n.tr("Power menu"), I18n.tr("Lock screen")]
+        currentValue: UmbrielService.options.setting(enabledOption) === true ? (UmbrielService.options.setting(actionOption) ?? "none") : "none"
+        onValueChanged: value => {
+            if (value === "none") {
+                UmbrielService.options.resetToDefault(resetKeys);
+                return;
+            }
+            UmbrielService.options.applyAll({
+                [enabledOption]: true,
+                [actionOption]: value
+            });
+        }
+    }
 
     ConfigInclude {
         id: layoutInclude
@@ -26,9 +103,14 @@ Item {
     }
 
     onVisibleChanged: {
-        if (visible && CompositorService.isUmbriel)
+        if (!CompositorService.isUmbriel)
+            return;
+        UmbrielService.optionsWanted = visible;
+        if (visible)
             layoutInclude.check();
     }
+
+    Component.onDestruction: UmbrielService.optionsWanted = false
 
     function checkXrayConflicts() {
         if (!CompositorService.isNiri)
@@ -47,7 +129,10 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
         });
     }
 
-    Component.onCompleted: checkXrayConflicts()
+    Component.onCompleted: {
+        UmbrielService.optionsWanted = visible && CompositorService.isUmbriel;
+        checkXrayConflicts();
+    }
 
     SettingsPage {
         id: layoutColumn
@@ -216,8 +301,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                     settingKey: "umbrielLayoutGapsMode"
                     resetKeys: ["umbrielLayoutGapsOverride"]
                     text: I18n.tr("Gaps", "noun, window gaps mode in compositor layout settings")
-                    description: I18n.tr("Auto follows bar spacing, Off keeps your %1 config", "gaps mode description, %1 is the compositor name").arg("Umbriel")
-                    model: [I18n.tr("Auto"), I18n.tr("Custom"), I18n.tr("Off")]
+                    model: [I18n.tr("Auto"), I18n.tr("Custom"), I18n.tr("Default")]
                     currentIndex: {
                         if (SettingsData.umbrielLayoutGapsOverride === -2)
                             return 2;
@@ -272,6 +356,445 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                     unit: "px"
                     onToggled: checked => SettingsData.set("umbrielLayoutBorderSize", checked ? 2 : -1)
                     onSliderValueChanged: newValue => SettingsData.set("umbrielLayoutBorderSize", newValue)
+                }
+            }
+        }
+
+        SettingsDeferred {
+            when: CompositorService.isUmbriel && UmbrielService.options.supports("layout.mode")
+
+            SettingsCard {
+                width: parent.width
+                tags: ["umbriel", "layout", "tiling", "scrolling", "dwindle", "master", "stacking"]
+                title: I18n.tr("Tiling layout", "Hyprland settings card title")
+                settingKey: "umbrielTilingLayout"
+                iconName: "view_quilt"
+
+                UmbrielChoiceRow {
+                    values: ["scrolling", "dwindle", "master", "stacking"]
+                    tags: ["umbriel", "layout", "tiling", "scrolling", "dwindle", "master", "stacking"]
+                    settingKey: "umbrielTilingLayout"
+                    option: "layout.mode"
+                    text: I18n.tr("Layout")
+                    model: [I18n.tr("Scrolling", "Hyprland tiling layout name"), I18n.tr("Dwindle", "Hyprland tiling layout name"), I18n.tr("Master", "Hyprland tiling layout name"), I18n.tr("Stacking", "Umbriel layout name, freely overlapping windows")]
+                }
+
+                UmbrielChoiceRow {
+                    values: ["never", "on_overflow", "always"]
+                    tags: ["umbriel", "scrolling", "center", "focus", "column"]
+                    settingKey: "umbrielScrollingCenterFocused"
+                    option: "layout.scrolling.center_focused"
+                    shown: root.umbrielLayoutMode === "scrolling"
+                    text: I18n.tr("Center focused column", "Umbriel scrolling layout option, when the view centers on the focused column")
+                    model: [I18n.tr("Never"), I18n.tr("When needed", "Umbriel center focused column option, only when the column does not fit next to the previous one"), I18n.tr("Always", "Umbriel center focused column option, the focused column is always centered")]
+                }
+
+                UmbrielSliderRow {
+                    tags: ["umbriel", "scrolling", "column", "width"]
+                    settingKey: "umbrielScrollingColumnWidth"
+                    option: "layout.scrolling.default_extent_fraction"
+                    shown: root.umbrielLayoutMode === "scrolling"
+                    text: I18n.tr("Column Width")
+                    minimum: 10
+                    maximum: 100
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "dwindle", "preserve", "split"]
+                    settingKey: "umbrielDwindlePreserveSplit"
+                    option: "layout.dwindle.preserve_split"
+                    shown: root.umbrielLayoutMode === "dwindle"
+                    text: I18n.tr("Preserve split", "Hyprland dwindle layout toggle")
+                    hint: I18n.tr("Split direction stays fixed when the container resizes", "Hyprland preserve split toggle description")
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "dwindle", "split", "cursor"]
+                    settingKey: "umbrielDwindleSplitTowardCursor"
+                    option: "layout.dwindle.new_toward_cursor"
+                    shown: root.umbrielLayoutMode === "dwindle"
+                    text: I18n.tr("Split toward cursor", "Umbriel dwindle layout toggle, new windows open on the side of the window the pointer is on")
+                }
+
+                UmbrielChoiceRow {
+                    values: ["left", "center", "right"]
+                    tags: ["umbriel", "master", "position"]
+                    settingKey: "umbrielMasterPosition"
+                    option: "layout.master.position"
+                    shown: root.umbrielLayoutMode === "master"
+                    text: I18n.tr("Master position", "Hyprland master layout dropdown, where the master window sits")
+                    model: [I18n.tr("Left"), I18n.tr("Center"), I18n.tr("Right")]
+                }
+
+                UmbrielSliderRow {
+                    tags: ["umbriel", "master", "size", "width", "ratio"]
+                    settingKey: "umbrielMasterWidth"
+                    option: "layout.master.default_width_fraction"
+                    shown: root.umbrielLayoutMode === "master"
+                    text: I18n.tr("Master size", "Hyprland master layout slider, share of the screen the master window takes")
+                    minimum: 10
+                    maximum: 90
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "master", "new", "window"]
+                    settingKey: "umbrielMasterNewBecomesMaster"
+                    option: "layout.master.new_becomes_master"
+                    shown: root.umbrielLayoutMode === "master"
+                    text: I18n.tr("New windows become master", "Umbriel master layout toggle")
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "stacking", "snap", "drag", "edge", "corner"]
+                    settingKey: "umbrielStackingDropZones"
+                    option: "layout.stacking.drop_zones"
+                    shown: root.umbrielLayoutMode === "stacking"
+                    text: I18n.tr("Snap to screen edges", "Umbriel stacking layout toggle, dragging a window to an edge or corner tiles it there")
+                }
+            }
+        }
+
+        // Dwindle and stacking windows cannot be grouped into tabs.
+        SettingsDeferred {
+            when: CompositorService.isUmbriel && (root.umbrielLayoutMode === "scrolling" || root.umbrielLayoutMode === "master")
+
+            SettingsCard {
+                width: parent.width
+                tags: ["umbriel", "group", "tabs", "tab bar"]
+                title: I18n.tr("Window tabs", "Umbriel settings card title, tabbed window groups")
+                settingKey: "umbrielTabs"
+                iconName: "tab"
+
+                UmbrielChoiceRow {
+                    values: ["titles", "indicator"]
+                    tags: ["umbriel", "tabs", "titles", "indicator"]
+                    settingKey: "umbrielTabStyle"
+                    option: "appearance.tab_bar.style"
+                    text: I18n.tr("Tab style", "Umbriel tab bar setting")
+                    model: [I18n.tr("Titles", "Umbriel tab style, tabs show window titles"), I18n.tr("Indicator", "Umbriel tab style, thin bars without titles")]
+                }
+
+                UmbrielChoiceRow {
+                    values: ["top", "bottom", "left", "right"]
+                    tags: ["umbriel", "tabs", "position"]
+                    settingKey: "umbrielTabPosition"
+                    option: "appearance.tab_bar.position"
+                    text: I18n.tr("Tab position", "Umbriel tab bar setting, which side of the window tabs sit on")
+                    model: [I18n.tr("Top"), I18n.tr("Bottom"), I18n.tr("Left"), I18n.tr("Right")]
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "tabs", "single", "hide"]
+                    settingKey: "umbrielTabHideWhenSingle"
+                    option: "appearance.tab_bar.hide_when_single"
+                    text: I18n.tr("Hide with one window", "Hyprland groupbar toggle, no tab bar when the group holds a single window")
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "tabs", "middle", "click", "close"]
+                    settingKey: "umbrielTabMiddleClickClose"
+                    option: "layout.tabs.middle_click_closes"
+                    text: I18n.tr("Middle click closes", "Hyprland groupbar toggle, middle clicking a tab closes that window")
+                }
+            }
+        }
+
+        SettingsDeferred {
+            when: CompositorService.isUmbriel && UmbrielService.options.supports("workspaces.back_and_forth")
+
+            SettingsCard {
+                width: parent.width
+                tags: ["umbriel", "behavior", "workspace", "resize", "focus"]
+                title: I18n.tr("Behavior")
+                settingKey: "umbrielBehavior"
+                iconName: "tune"
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "workspace", "back", "forth", "previous", "toggle"]
+                    settingKey: "umbrielWorkspaceBackAndForth"
+                    option: "workspaces.back_and_forth"
+                    text: I18n.tr("Workspace back and forth", "Hyprland option, switching to the current workspace goes to the previous one")
+                    hint: I18n.tr("Switching to the current workspace returns to the previous one")
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "resize", "border", "edge", "mouse", "tiled"]
+                    settingKey: "umbrielTiledEdgeResize"
+                    option: "input.tiled_edge_resize"
+                    text: I18n.tr("Resize on border")
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "focus", "activate", "urgent", "attention"]
+                    settingKey: "umbrielFocusOnActivate"
+                    option: "general.focus_on_activate"
+                    text: I18n.tr("Focus windows that ask for attention", "Umbriel toggle, a window requesting activation takes focus")
+                }
+            }
+        }
+
+        SettingsDeferred {
+            when: CompositorService.isUmbriel && UmbrielService.options.supports("animation.windows_drag.physics")
+
+            SettingsCard {
+                width: parent.width
+                tags: ["umbriel", "effects", "wobbly", "dim", "shadow", "opacity"]
+                title: I18n.tr("Visual effects")
+                settingKey: "umbrielEffects"
+                iconName: "auto_awesome"
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "wobble", "wobbly", "windows", "drag", "jelly"]
+                    settingKey: "umbrielWobble"
+                    option: "animation.windows_drag.physics"
+                    text: I18n.tr("Wobbly windows", "Hyprland toggle, windows flex while moving and resizing")
+                }
+
+                UmbrielSliderRow {
+                    tags: ["umbriel", "wobble", "wobbly", "windows", "intensity"]
+                    settingKey: "umbrielWobbleIntensity"
+                    option: "animation.windows_drag.pointer_response"
+                    shown: root.umbrielWobble
+                    text: I18n.tr("Intensity")
+                    factor: 10
+                    decimals: 1
+                    unit: ""
+                    minimum: 0
+                    maximum: 100
+                }
+
+                UmbrielSliderRow {
+                    tags: ["umbriel", "wobble", "stiffness", "spring"]
+                    settingKey: "umbrielWobbleStiffness"
+                    option: "animation.windows_drag.stiffness"
+                    shown: root.umbrielWobble
+                    text: I18n.tr("Wobble stiffness", "Hyprland slider, higher values settle wobbly windows faster")
+                    factor: 1
+                    unit: ""
+                    minimum: 1
+                    maximum: 200
+                }
+
+                UmbrielSliderRow {
+                    tags: ["umbriel", "wobble", "damping", "spring"]
+                    settingKey: "umbrielWobbleDamping"
+                    option: "animation.windows_drag.damping"
+                    shown: root.umbrielWobble
+                    text: I18n.tr("Wobble damping", "Hyprland slider, how quickly wobbly windows stop swinging")
+                    factor: 10
+                    decimals: 1
+                    unit: ""
+                    minimum: 10
+                    maximum: 300
+                }
+
+                UmbrielSliderRow {
+                    tags: ["umbriel", "dim", "unfocused", "inactive", "darken"]
+                    settingKey: "umbrielDimUnfocused"
+                    option: "animation.dim_unfocused.dim"
+                    text: I18n.tr("Dim unfocused windows", "Umbriel slider, how much windows without focus are darkened")
+                    minimum: 0
+                    maximum: 100
+                }
+
+                UmbrielSliderRow {
+                    tags: ["umbriel", "drag", "opacity", "transparent"]
+                    settingKey: "umbrielDragOpacity"
+                    option: "appearance.drag_opacity"
+                    text: I18n.tr("Opacity while dragging", "Umbriel slider, opacity of a window being dragged")
+                    minimum: 0
+                    maximum: 100
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "shadow", "window"]
+                    settingKey: "umbrielShadows"
+                    option: "appearance.shadow.enabled"
+                    text: I18n.tr("Window shadows", "Umbriel toggle, drop shadows around windows")
+                }
+            }
+        }
+
+        SettingsDeferred {
+            when: CompositorService.isUmbriel && UmbrielService.options.supports("hot_corners.top_left.action")
+
+            SettingsCard {
+                width: parent.width
+                tags: ["umbriel", "hot corners", "screen", "edge", "overview"]
+                title: I18n.tr("Hot corners")
+                settingKey: "umbrielHotCorners"
+                iconName: "select_all"
+
+                UmbrielCornerRow {
+                    tags: ["umbriel", "hot corner", "top", "left", "action", "overview"]
+                    settingKey: "umbrielHotCornerTopLeft"
+                    corner: "top_left"
+                    text: I18n.tr("Top Left")
+                }
+
+                UmbrielCornerRow {
+                    tags: ["umbriel", "hot corner", "top", "right", "action", "overview"]
+                    settingKey: "umbrielHotCornerTopRight"
+                    corner: "top_right"
+                    text: I18n.tr("Top Right")
+                }
+
+                UmbrielCornerRow {
+                    tags: ["umbriel", "hot corner", "bottom", "left", "action", "overview"]
+                    settingKey: "umbrielHotCornerBottomLeft"
+                    corner: "bottom_left"
+                    text: I18n.tr("Bottom Left")
+                }
+
+                UmbrielCornerRow {
+                    tags: ["umbriel", "hot corner", "bottom", "right", "action", "overview"]
+                    settingKey: "umbrielHotCornerBottomRight"
+                    corner: "bottom_right"
+                    text: I18n.tr("Bottom Right")
+                }
+
+                SettingsSliderRow {
+                    // Corners whose delay config.toml sets keep their own
+                    readonly property var delayOptions: root.umbrielCorners.map(corner => "hot_corners." + corner + ".delay_ms")
+                    readonly property var editable: delayOptions.filter(option => !UmbrielService.options.isLocked(option))
+                    tags: ["umbriel", "hot corner", "delay", "time"]
+                    settingKey: "umbrielHotCornerDelay"
+                    visible: root.umbrielCorners.some(corner => UmbrielService.options.setting("hot_corners." + corner + ".enabled") === true)
+                    resetStore: UmbrielService.options
+                    resetKeys: delayOptions
+                    enabled: editable.length > 0
+                    text: I18n.tr("Open delay")
+                    description: enabled ? "" : root.umbrielLockedText
+                    value: UmbrielService.options.setting(editable[0] ?? delayOptions[0]) ?? 0
+                    minimum: 0
+                    maximum: 2000
+                    step: 50
+                    unit: "ms"
+                    onSliderValueChanged: newValue => {
+                        const values = {};
+                        for (const option of editable)
+                            values[option] = newValue;
+                        UmbrielService.options.applyAll(values);
+                    }
+                }
+            }
+        }
+
+        SettingsDeferred {
+            when: CompositorService.isUmbriel && UmbrielService.options.supports("overview.zoom")
+
+            SettingsCard {
+                width: parent.width
+                tags: ["umbriel", "overview", "workspaces", "windows", "zoom"]
+                title: I18n.tr("Overview")
+                settingKey: "umbrielOverview"
+                iconName: "overview_key"
+
+                UmbrielSliderRow {
+                    tags: ["umbriel", "overview", "zoom", "size", "workspace"]
+                    settingKey: "umbrielOverviewZoom"
+                    option: "overview.zoom"
+                    text: I18n.tr("Zoom")
+                    minimum: 10
+                    maximum: 75
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "overview", "title"]
+                    settingKey: "umbrielOverviewTitles"
+                    option: "overview.titles"
+                    text: I18n.tr("Show window titles", "Umbriel overview toggle")
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "overview", "close", "button"]
+                    settingKey: "umbrielOverviewCloseButtons"
+                    option: "overview.close_buttons"
+                    text: I18n.tr("Show close buttons", "Umbriel overview toggle")
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "overview", "wallpaper", "workspace"]
+                    settingKey: "umbrielOverviewWallpaper"
+                    option: "overview.workspace_wallpaper"
+                    text: I18n.tr("Wallpaper in workspace previews", "Umbriel overview toggle")
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "overview", "blur", "background"]
+                    settingKey: "umbrielOverviewBlur"
+                    option: "overview.background_blur"
+                    text: I18n.tr("Blur on overview")
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "overview", "spread", "workspaces"]
+                    settingKey: "umbrielSpreadAllWorkspaces"
+                    option: "overview.spread.all_workspaces"
+                    text: I18n.tr("Window spread shows all workspaces", "Umbriel toggle, the window spread is an overview of windows in one flat grid")
+                }
+
+                UmbrielToggleRow {
+                    tags: ["umbriel", "overview", "spread", "displays", "monitors"]
+                    settingKey: "umbrielSpreadAllOutputs"
+                    option: "overview.spread.all_outputs"
+                    text: I18n.tr("Window spread shows all displays", "Umbriel toggle, the window spread is an overview of windows in one flat grid")
+                }
+            }
+        }
+
+        SettingsDeferred {
+            when: CompositorService.isUmbriel && UmbrielService.options.supports("appearance.title_bar.mode")
+
+            SettingsCard {
+                id: titleBarCard
+                readonly property string mode: UmbrielService.options.setting("appearance.title_bar.mode") ?? "off"
+
+                width: parent.width
+                tags: ["umbriel", "title bar", "decorations", "buttons"]
+                title: I18n.tr("Title bars")
+                settingKey: "umbrielTitleBars"
+                iconName: "toolbar"
+
+                UmbrielChoiceRow {
+                    values: ["off", "negotiated", "on", "forced"]
+                    tags: ["umbriel", "title bar", "decorations", "csd", "ssd"]
+                    settingKey: "umbrielTitleBarMode"
+                    option: "appearance.title_bar.mode"
+                    text: I18n.tr("Title bars")
+                    model: [I18n.tr("Off"), I18n.tr("On request", "Umbriel title bar mode"), I18n.tr("On"), I18n.tr("Always", "Umbriel title bar mode, also on apps that draw their own")]
+                    hint: {
+                        switch (titleBarCard.mode) {
+                        case "negotiated":
+                            return I18n.tr("Only on apps that ask for one", "Umbriel title bar mode description");
+                        case "on":
+                            return I18n.tr("On every app that does not draw its own", "Umbriel title bar mode description");
+                        case "forced":
+                            return I18n.tr("On every app, even ones that draw their own", "Umbriel title bar mode description");
+                        default:
+                            return "";
+                        }
+                    }
+                }
+
+                UmbrielChoiceRow {
+                    values: ["left", "right"]
+                    tags: ["umbriel", "title bar", "button", "position"]
+                    settingKey: "umbrielTitleBarButtons"
+                    option: "appearance.title_bar.button_position"
+                    shown: titleBarCard.mode !== "off"
+                    text: I18n.tr("Button position", "Umbriel title bar setting, side the window buttons sit on")
+                    model: [I18n.tr("Left"), I18n.tr("Right")]
+                }
+
+                UmbrielChoiceRow {
+                    values: ["left", "center", "right"]
+                    tags: ["umbriel", "title bar", "title", "align"]
+                    settingKey: "umbrielTitleBarAlign"
+                    option: "appearance.title_bar.title_align"
+                    shown: titleBarCard.mode !== "off"
+                    text: I18n.tr("Alignment")
+                    model: [I18n.tr("Left"), I18n.tr("Center"), I18n.tr("Right")]
                 }
             }
         }

@@ -72,20 +72,131 @@ function layoutValues(settings, windowRadius, barSpacing) {
     };
 }
 
-function layoutConfig(settings, windowRadius, barSpacing) {
+// Options the settings page can edit.
+var OPTIONS = [
+    "layout.mode",
+    "layout.scrolling.center_focused",
+    "layout.scrolling.default_extent_fraction",
+    "layout.dwindle.preserve_split",
+    "layout.dwindle.new_toward_cursor",
+    "layout.master.position",
+    "layout.master.default_width_fraction",
+    "layout.master.new_becomes_master",
+    "layout.stacking.drop_zones",
+    "layout.tabs.middle_click_closes",
+    "appearance.tab_bar.position",
+    "appearance.tab_bar.style",
+    "appearance.tab_bar.hide_when_single",
+    "workspaces.back_and_forth",
+    "input.tiled_edge_resize",
+    "general.focus_on_activate",
+    "animation.windows_drag.physics",
+    "animation.windows_drag.pointer_response",
+    "animation.windows_drag.stiffness",
+    "animation.windows_drag.damping",
+    "animation.dim_unfocused.dim",
+    "appearance.drag_opacity",
+    "appearance.shadow.enabled",
+    "appearance.title_bar.mode",
+    "appearance.title_bar.button_position",
+    "appearance.title_bar.title_align",
+    "hot_corners.top_left.enabled",
+    "hot_corners.top_left.action",
+    "hot_corners.top_left.delay_ms",
+    "hot_corners.top_right.enabled",
+    "hot_corners.top_right.action",
+    "hot_corners.top_right.delay_ms",
+    "hot_corners.bottom_left.enabled",
+    "hot_corners.bottom_left.action",
+    "hot_corners.bottom_left.delay_ms",
+    "hot_corners.bottom_right.enabled",
+    "hot_corners.bottom_right.action",
+    "hot_corners.bottom_right.delay_ms",
+    "overview.zoom",
+    "overview.titles",
+    "overview.close_buttons",
+    "overview.workspace_wallpaper",
+    "overview.background_blur",
+    "overview.spread.all_workspaces",
+    "overview.spread.all_outputs"
+];
+
+var OPTION_TABLES = ["layout", "appearance", "workspaces", "input", "general", "animation", "hot_corners", "overview"];
+
+// Maps each option this Umbriel version knows to its default and allowed values.
+function parseOptionSchema(output) {
+    var schema = {};
+    for (var entry of JSON.parse(output).options) {
+        if (OPTIONS.includes(entry.path))
+            schema[entry.path] = {
+                "def": entry.default ?? null,
+                "values": entry.values ?? null
+            };
+    }
+    return schema;
+}
+
+// One key Umbriel does not know, or one bad value, gets the whole fragment rejected.
+function touchedOptions(stored, schema) {
+    var values = {};
+    for (var path of OPTIONS) {
+        var value = stored?.[path] ?? null;
+        var known = schema?.[path];
+        if (value !== null && known && (!known.values || known.values.includes(value)))
+            values[path] = value;
+    }
+    return values;
+}
+
+// `output` holds one JSON table per line, in OPTION_TABLES order.
+function parseActiveOptions(output, schema) {
+    var lines = String(output).trim().split("\n");
+    var values = {};
+    OPTION_TABLES.forEach((table, index) => {
+        var parsed = JSON.parse(lines[index]);
+        for (var path in schema) {
+            if (path.indexOf(table + ".") !== 0)
+                continue;
+            values[path] = path.slice(table.length + 1).split(".").reduce((node, key) => node?.[key], parsed) ?? null;
+        }
+    });
+    return values;
+}
+
+// Options whose active value is neither what DMS wrote nor the default, so config.toml must set them.
+function lockedOptions(active, stored, included, schema) {
+    var touched = touchedOptions(stored, schema);
+    return Object.keys(active).filter(path => {
+        if (path in touched)
+            return included && !matchesExpected(expectedText(active[path]), touched[path]);
+        return active[path] !== schema[path].def;
+    });
+}
+
+function tableBlocks(values) {
+    var tables = {};
+    for (var path in values) {
+        var split = path.lastIndexOf(".");
+        var table = path.slice(0, split);
+        var value = values[path];
+        (tables[table] = tables[table] || []).push(path.slice(split + 1) + " = " + (typeof value === "string" ? tomlString(value) : value));
+    }
+    return Object.keys(tables).map(table => "[" + table + "]\n" + tables[table].join("\n"));
+}
+
+function layoutConfig(settings, windowRadius, barSpacing, optionSchema) {
     var values = layoutValues(settings, windowRadius, barSpacing);
     var blocks = [HEADER];
     var expected = {};
 
-    if (values.manageGaps) {
-        blocks.push("[layout]\ngap = " + values.gaps);
-        expected["layout.gap"] = values.gaps;
-    }
-
-    var appearance = ["[appearance]", "border_width = " + values.borderSize, "corner_radius = " + values.radius];
-    blocks.push(appearance.join("\n"));
-    expected["appearance.border_width"] = values.borderSize;
-    expected["appearance.corner_radius"] = values.radius;
+    var options = {};
+    if (values.manageGaps)
+        options["layout.gap"] = values.gaps;
+    Object.assign(expected, options);
+    Object.assign(options, touchedOptions(settings?.umbrielOptions, optionSchema));
+    options["appearance.border_width"] = expected["appearance.border_width"] = values.borderSize;
+    options["appearance.corner_radius"] = expected["appearance.corner_radius"] = values.radius;
+    blocks = blocks.concat(tableBlocks(options));
 
     if (values.blurRadius !== null) {
         blocks.push("[appearance.blur]\nradius = " + values.blurRadius);
@@ -183,6 +294,12 @@ function cursorConfig(settings) {
         "content": lines.join("\n") + "\n",
         "expected": expected
     };
+}
+
+function matchesExpected(text, value) {
+    if (typeof value === "number")
+        return Math.abs(Number(text) - value) < 1e-6;
+    return text === expectedText(value);
 }
 
 function expectedText(value) {
