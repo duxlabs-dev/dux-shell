@@ -231,6 +231,15 @@ test("a negative bottomGap pulls popup triggers in without crossing the bar", ()
     assert.deepEqual([trigger(-20, 0), trigger(-20, 1)], [44, 1036]);
 });
 
+test("a framed bar ignores its bottomGap, a dock keeps its own", () => {
+    const config = bar("main", 0, { bottomGap: 8 });
+    const [screen] = screens;
+    const layout = resolve([config], { effectiveFrameEnabled: true, framePreferences: ["DP-1"] }, screen);
+    const popupY = config => resolver.popupTrigger({ x: 20, y: 30 }, screen, 40, 24, 4, 0, resolver.popupConfig(layout, config), null, false).y;
+    assert.equal(popupY(config), 48);
+    assert.equal(popupY({ id: "dock", bottomGap: 8 }), 56);
+});
+
 test("painted wings keep rows apart and only the final wing extends past reservation", () => {
     const layout = resolve([bar("outer", 0, { gothCornersEnabled: true }), bar("inner", 0, { gothCornersEnabled: true })]);
     assert.deepEqual(plain(layout.instances.map(instance => instance.rowOffset)), [0, 56]);
