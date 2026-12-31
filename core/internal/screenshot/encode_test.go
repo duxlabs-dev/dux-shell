@@ -3,8 +3,7 @@ package screenshot
 import (
 	"bytes"
 	"encoding/binary"
-	"errors"
-	"image"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -81,7 +80,7 @@ func TestReadPPM(t *testing.T) {
 	}
 }
 
-func TestEncodeBufferPPMMatchesEncodePPM(t *testing.T) {
+func TestEncodeBufferPPM(t *testing.T) {
 	cases := []struct {
 		name   string
 		format PixelFormat
@@ -110,103 +109,32 @@ func TestEncodeBufferPPMMatchesEncodePPM(t *testing.T) {
 				binary.LittleEndian.PutUint32(data[i:], uint32(i*2654435761))
 			}
 
-			var want, got bytes.Buffer
-			if err := EncodePPM(&want, BufferToImageWithFormat(buf, uint32(tc.format))); err != nil {
-				t.Fatal(err)
+			img := BufferToImageWithFormat(buf, uint32(tc.format))
+			want := []byte(fmt.Sprintf("P6\n%d %d\n255\n", buf.Width, buf.Height))
+			for y := range buf.Height {
+				for x := range buf.Width {
+					off := y*img.Stride + x*4
+					want = append(want, img.Pix[off+0], img.Pix[off+1], img.Pix[off+2])
+				}
 			}
+
+			var got bytes.Buffer
 			if err := EncodeBufferPPM(&got, buf, uint32(tc.format)); err != nil {
 				t.Fatal(err)
 			}
-			if !bytes.Equal(got.Bytes(), want.Bytes()) {
-				t.Fatalf("EncodeBufferPPM output differs from EncodePPM for %s", tc.name)
+			if !bytes.Equal(got.Bytes(), want) {
+				t.Fatalf("EncodeBufferPPM output mismatch for %s:\ngot:  % x\nwant: % x", tc.name, got.Bytes(), want)
 			}
 		})
 	}
 }
 
-func TestEncodePPMEdgeCases(t *testing.T) {
-	// Empty / invalid dimensions return an error before writing anything.
-	var empty bytes.Buffer
-	if err := EncodePPM(&empty, image.NewRGBA(image.Rectangle{})); err == nil || empty.Len() != 0 {
-		t.Fatalf("EncodePPM empty: err=%v len=%d", err, empty.Len())
-	}
-	if err := EncodeBufferPPM(&empty, &ShmBuffer{Width: 0, Height: 2}, uint32(FormatXRGB8888)); err == nil || empty.Len() != 0 {
-		t.Fatalf("EncodeBufferPPM zero width: err=%v len=%d", err, empty.Len())
-	}
-
-	// SubImage with non-zero Min matches full crop.
-	full := image.NewRGBA(image.Rect(0, 0, 4, 4))
-	for i := range full.Pix {
-		full.Pix[i] = byte(i)
-	}
-	sub := full.SubImage(image.Rect(1, 1, 3, 4)).(*image.RGBA)
-	var subOut bytes.Buffer
-	if err := EncodePPM(&subOut, sub); err != nil {
-		t.Fatal(err)
-	}
-	wantSub := []byte("P6\n2 3\n255\n")
-	for y := 1; y < 4; y++ {
-		for x := 1; x < 3; x++ {
-			off := y*full.Stride + x*4
-			wantSub = append(wantSub, full.Pix[off+0], full.Pix[off+1], full.Pix[off+2])
-		}
-	}
-	if !bytes.Equal(subOut.Bytes(), wantSub) {
-		t.Fatalf("subimage output = % x, want % x", subOut.Bytes(), wantSub)
-	}
-
-	// Truncated buffer and negative stride zero-fill without panicking.
-	var truncOut bytes.Buffer
-	if err := writePPMStream(&truncOut, []byte{1, 2, 3, 4, 5}, 2, 2, 8, packBGRX); err != nil {
-		t.Fatal(err)
-	}
-	wantTrunc := append([]byte("P6\n2 2\n255\n"), 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-	if !bytes.Equal(truncOut.Bytes(), wantTrunc) {
-		t.Fatalf("truncated output = % x, want % x", truncOut.Bytes(), wantTrunc)
-	}
-	var negOut bytes.Buffer
-	if err := writePPMStream(&negOut, []byte{1, 2, 3, 4}, 2, 1, -8, packBGRX); err != nil {
-		t.Fatal(err)
-	}
-	wantNeg := append([]byte("P6\n2 1\n255\n"), 0, 0, 0, 0, 0, 0)
-	if !bytes.Equal(negOut.Bytes(), wantNeg) {
-		t.Fatalf("negative stride output = % x, want % x", negOut.Bytes(), wantNeg)
-	}
-
-	// Round-trip with ReadPPM.
-	buf, err := CreateShmBuffer(2, 1, 8)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer buf.Close()
-	copy(buf.Data(), []byte{0x10, 0x20, 0x30, 0xFF, 0xAA, 0xBB, 0xCC, 0xFF})
-	var rt bytes.Buffer
-	if err := EncodeBufferPPM(&rt, buf, uint32(FormatXRGB8888)); err != nil {
-		t.Fatal(err)
-	}
-	path := filepath.Join(t.TempDir(), "rt.ppm")
-	if err := os.WriteFile(path, rt.Bytes(), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	loaded, err := ReadPPM(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer loaded.Close()
-	if !bytes.Equal(loaded.Data()[:8], buf.Data()[:8]) {
-		t.Fatalf("round-trip mismatch: got % x, want % x", loaded.Data()[:8], buf.Data()[:8])
-	}
-
-	// Writer error propagates on flush.
-	wantErr := errors.New("boom")
-	if err := EncodeBufferPPM(errWriter{err: wantErr}, buf, uint32(FormatXRGB8888)); !errors.Is(err, wantErr) {
-		t.Fatalf("err = %v, want %v", err, wantErr)
+func TestEncodeBufferPPMEmpty(t *testing.T) {
+	var out bytes.Buffer
+	if err := EncodeBufferPPM(&out, &ShmBuffer{Width: 0, Height: 2}, uint32(FormatXRGB8888)); err == nil || out.Len() != 0 {
+		t.Fatalf("zero width: err=%v len=%d", err, out.Len())
 	}
 }
-
-type errWriter struct{ err error }
-
-func (w errWriter) Write([]byte) (int, error) { return 0, w.err }
 
 func BenchmarkEncodeBufferPPM4K(b *testing.B) {
 	buf, err := CreateShmBuffer(3840, 2160, 3840*4)

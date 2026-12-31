@@ -163,21 +163,36 @@ func packPPM2101010(swapRB bool) func(dst, src []byte) {
 	}
 }
 
-func writePPMStream(w io.Writer, data []byte, width, height, stride int, pack func(dst, src []byte)) error {
+// EncodeBufferPPM writes an 8-bit binary P6 PPM directly from the capture buffer without allocating an intermediate RGBA image.
+func EncodeBufferPPM(w io.Writer, buf *ShmBuffer, format uint32) error {
+	width, height := buf.Width, buf.Height
 	if width <= 0 || height <= 0 {
 		return errors.New("ppm: empty image")
 	}
+
+	var pack func(dst, src []byte)
+	switch {
+	case PixelFormat(format).Is10Bit():
+		pack = packPPM2101010(tenBitSwapRB(format))
+	case format == uint32(FormatABGR8888) || format == uint32(FormatXBGR8888):
+		pack = packRGBX
+	default:
+		pack = packBGRX
+	}
+
 	header := fmt.Sprintf("P6\n%d %d\n255\n", width, height)
 	rowBytes := width * 3
 	bw := bufio.NewWriterSize(w, min(256*1024, max(4096, len(header)+height*rowBytes)))
 	if _, err := bw.WriteString(header); err != nil {
 		return err
 	}
+
+	data := buf.Data()
 	row := make([]byte, rowBytes)
 	for y := range height {
-		srcOff := y * stride
+		srcOff := y * buf.Stride
 		avail := 0
-		if stride >= 0 && srcOff >= 0 && srcOff < len(data) {
+		if srcOff < len(data) {
 			avail = min(width, (len(data)-srcOff)/4)
 		}
 		if avail > 0 {
@@ -191,25 +206,6 @@ func writePPMStream(w io.Writer, data []byte, width, height, stride int, pack fu
 		}
 	}
 	return bw.Flush()
-}
-
-func EncodePPM(w io.Writer, img *image.RGBA) error {
-	bounds := img.Bounds()
-	return writePPMStream(w, img.Pix, bounds.Dx(), bounds.Dy(), img.Stride, packRGBX)
-}
-
-// EncodeBufferPPM writes an 8-bit binary P6 PPM directly from the capture buffer without allocating an intermediate RGBA image.
-func EncodeBufferPPM(w io.Writer, buf *ShmBuffer, format uint32) error {
-	var pack func(dst, src []byte)
-	switch {
-	case PixelFormat(format).Is10Bit():
-		pack = packPPM2101010(tenBitSwapRB(format))
-	case format == uint32(FormatABGR8888) || format == uint32(FormatXBGR8888):
-		pack = packRGBX
-	default:
-		pack = packBGRX
-	}
-	return writePPMStream(w, buf.Data(), buf.Width, buf.Height, buf.Stride, pack)
 }
 
 // ReadPPM loads a binary 8-bit PPM, the uncompressed image Qt writes fastest.
