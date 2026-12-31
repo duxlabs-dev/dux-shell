@@ -1791,6 +1791,9 @@ var LOCAL_SPEC = {
     osdBrightnessEnabled: {
         def: true
     },
+    osdBrightnessExternalEnabled: {
+        def: true
+    },
     osdIdleInhibitorEnabled: {
         def: true
     },
