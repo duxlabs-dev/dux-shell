@@ -254,6 +254,7 @@ DModal {
                     showTrigger: false
                     popupAnchorItem: closeButton.trailingButton
                     focusReturnTarget: closeButton.trailingButton
+                    transientSurfaceTracker: root.transientSurfaceTracker
                     alignPopupRight: !I18n.isRtl
                     popupWidth: Theme.fontSizeMedium * 14
                     options: [I18n.tr("Close and mute app", "crash dialog menu item, closes the dialog and stops showing crashes of this app")]
