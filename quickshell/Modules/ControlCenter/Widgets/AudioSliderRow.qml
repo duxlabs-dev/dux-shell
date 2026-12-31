@@ -60,29 +60,4 @@ CcSliderRow {
         restoreMode: Binding.RestoreNone
         when: !root.isDragging
     }
-
-    Binding {
-        target: root.slider
-        property: "wheelEnabled"
-        value: false
-        restoreMode: Binding.RestoreBindingOrValue
-        when: root.isDefaultSink && !root.slider.containerScrolls
-    }
-
-    WheelHandler {
-        enabled: root.isDefaultSink && root.interactive && !!root.audio && !root.slider.containerScrolls
-        target: null
-        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onWheel: event => {
-            if (event.angleDelta.y === 0)
-                return;
-            const direction = event.angleDelta.y > 0 ? 1 : -1;
-            const before = root.volumePercent;
-            SessionData.suppressOSDTemporarily();
-            const after = AudioService.adjustDefaultSinkVolume(AudioService.wheelVolumeStep, direction);
-            if (root.playFeedback && after !== before)
-                AudioService.playVolumeChangeSoundIfEnabled();
-            event.accepted = true;
-        }
-    }
 }
