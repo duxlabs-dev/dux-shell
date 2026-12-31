@@ -72,6 +72,14 @@ Singleton {
     }
 
     Connections {
+        target: SessionService
+
+        function onSessionResumed() {
+            root.refreshClocks();
+        }
+    }
+
+    Connections {
         target: LocationService
 
         function onTimezoneChanged() {

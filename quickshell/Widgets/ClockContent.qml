@@ -220,12 +220,4 @@ Item {
         enabled: root.live && !TimeDateService.clockResetting
         precision: SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
-
-    Connections {
-        target: SessionService
-        function onSessionResumed() {
-            systemClock.enabled = false;
-            systemClock.enabled = Qt.binding(() => root.live);
-        }
-    }
 }

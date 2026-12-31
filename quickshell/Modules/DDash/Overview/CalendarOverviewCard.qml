@@ -1028,15 +1028,4 @@ Card {
         enabled: root.live && !TimeDateService.clockResetting
         precision: SystemClock.Hours
     }
-
-    Connections {
-        target: SessionService
-
-        function onSessionResumed() {
-            if (!root.live)
-                return;
-            systemClock.enabled = false;
-            systemClock.enabled = true;
-        }
-    }
 }

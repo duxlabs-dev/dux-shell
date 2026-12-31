@@ -29,13 +29,4 @@ DClockWidget {
         enabled: !TimeDateService.clockResetting
         precision: root.needsSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
-
-    Connections {
-        target: SessionService
-
-        function onSessionResumed() {
-            systemClock.enabled = false;
-            systemClock.enabled = true;
-        }
-    }
 }

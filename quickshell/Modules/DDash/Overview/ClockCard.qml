@@ -119,15 +119,4 @@ Card {
         enabled: root.live && !TimeDateService.clockResetting
         precision: root.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
-
-    Connections {
-        target: SessionService
-
-        function onSessionResumed() {
-            if (!root.live)
-                return;
-            systemClock.enabled = false;
-            systemClock.enabled = true;
-        }
-    }
 }
