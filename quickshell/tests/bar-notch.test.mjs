@@ -61,6 +61,28 @@ test("notch blackout menubar activates only on notched top bars and aligns heigh
     assert.equal(menubar.horizontalInset(-1, 4, true), 12);
     assert.equal(menubar.horizontalInset(-1, 4, false), 4);
     assert.equal(menubar.horizontalInset(6, 4, true), 6);
+
+    assert.equal(menubar.cornersActive({ position: 0, notchBlackout: true }, cutout), true);
+    assert.equal(menubar.cornersActive({ position: 0, notchBlackout: true, notchScreenCorners: true }, cutout), true);
+    assert.equal(menubar.cornersActive({ position: 0, notchBlackout: true, notchScreenCorners: false }, cutout), false);
+    assert.equal(menubar.cornersActive({ position: 0, notchBlackout: true, visible: false }, cutout), false);
+    assert.equal(menubar.cornersActive({ position: 0, notchBlackout: true, enabled: false }, cutout), false);
+    assert.equal(menubar.cornersActive({ position: 0, notchBlackout: false, notchScreenCorners: true }, cutout), false);
+    assert.equal(menubar.cornersActive({ position: 0, notchBlackout: true, notchScreenCorners: true }, null), false);
+
+    assert.equal(menubar.cornerRadius({ notchBlackout: true }, 2), 14);
+    assert.equal(menubar.cornerRadius({ notchBlackout: true, notchCornerRadius: 16 }, 2), 16);
+    assert.equal(menubar.cornerRadius({ notchBlackout: true, notchCornerRadius: 1 }, 2), 4);
+    assert.equal(menubar.cornerRadius({ notchBlackout: true, notchCornerRadius: 99 }, 2), 32);
+    assert.equal(menubar.cornerRadius({ notchBlackout: true, notchCornerRadius: 14.2 }, 2), 14);
+    assert.equal(menubar.cornerRadius({ notchBlackout: true, notchCornerRadius: 14.6 }, 2), 14.5);
+
+    assert.equal(menubar.cornerSvgPath("topLeft", 14, 1), "M 0 15 L 0 0 L 15 0 L 15 1 A 14 14 0 0 0 1 15 Z");
+    assert.equal(menubar.cornerSvgPath("topRight", 14, 1), "M 15 15 L 15 0 L 0 0 L 0 1 A 14 14 0 0 1 14 15 Z");
+    assert.equal(menubar.cornerSvgPath("bottomLeft", 14, 1), "M 0 0 L 0 15 L 15 15 L 15 14 A 14 14 0 0 1 1 0 Z");
+    assert.equal(menubar.cornerSvgPath("bottomRight", 14, 1), "M 0 15 L 15 15 L 15 0 L 14 0 A 14 14 0 0 1 0 14 Z");
+    assert.equal(menubar.cornerSvgPath("topLeft", 0, 1), "");
+    assert.equal(menubar.cornerSvgPath("unknown", 14, 1), "");
 });
 
 test("a split center keeps its order and never enters the gap", () => {

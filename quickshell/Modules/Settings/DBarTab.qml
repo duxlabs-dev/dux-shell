@@ -176,6 +176,37 @@ Item {
                     }
                 }
 
+                SettingsToggleRow {
+                    settingKey: "barNotchScreenCorners"
+                    resetStore: bar
+                    resetKeys: ["notchScreenCorners"]
+                    tags: ["bar", "notch", "macbook", "corners", "rounded", "blackout", "menubar"]
+                    visible: dankBarTab.selectedBarHasNotch && (bar.selectedBarConfig?.notchBlackout ?? false)
+                    text: I18n.tr("Rounded screen corners", "bar position toggle: pure-black concave rounded corners on all four screen corners under notch blackout")
+                    description: I18n.tr("Masks all four display corners pure black, seamlessly meeting the menu bar and bottom edges", "bar position toggle description for MacBook notch screen corners")
+                    checked: bar.selectedBarConfig?.notchScreenCorners ?? true
+                    onToggled: checked => SettingsData.updateBarConfig(bar.selectedBarId, {
+                            notchScreenCorners: checked
+                        })
+                }
+
+                SettingsSliderRow {
+                    settingKey: "barNotchCornerRadius"
+                    resetStore: bar
+                    resetKeys: ["notchCornerRadius"]
+                    tags: ["bar", "notch", "macbook", "corners", "radius", "rounded", "blackout"]
+                    visible: dankBarTab.selectedBarHasNotch && (bar.selectedBarConfig?.notchBlackout ?? false) && (bar.selectedBarConfig?.notchScreenCorners ?? true)
+                    text: I18n.tr("Notch corner radius", "bar position slider: radius of the four pure-black screen corners in notch blackout mode")
+                    unit: "px"
+                    minimum: 4
+                    maximum: 32
+                    step: 1
+                    value: bar.selectedBarConfig?.notchCornerRadius ?? 14
+                    onSliderDragFinished: value => SettingsData.updateBarConfig(bar.selectedBarId, {
+                            notchCornerRadius: value
+                        })
+                }
+
                 SettingsButtonGroupRow {
                     settingKey: "islandPlacement"
                     tags: ["island", "placement", "docked", "overlay", "floating", "float", "free", "anywhere", "edge", "drag", "exclusive", "reserve"]

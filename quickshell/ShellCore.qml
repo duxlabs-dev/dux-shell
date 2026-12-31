@@ -102,6 +102,12 @@ Item {
     }
 
     Loader {
+        active: ShellLayout.hasNotchScreenCorners
+        asynchronous: false
+        sourceComponent: NotchScreenCorners {}
+    }
+
+    Loader {
         active: FrameTransitionState.effectiveFrameEnabled && SettingsData.frameLauncherEdgeHover
         asynchronous: false
         source: "Modules/Frame/FrameLauncherHoverZone.qml"

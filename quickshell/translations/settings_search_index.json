@@ -3608,6 +3608,30 @@
     "conditionKey": "notchDisplay"
   },
   {
+    "section": "barNotchCornerRadius",
+    "label": "Notch corner radius",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [
+      "bar",
+      "blackout",
+      "corner",
+      "corners",
+      "general",
+      "macbook",
+      "notch",
+      "panel",
+      "radius",
+      "round",
+      "rounded",
+      "statusbar",
+      "taskbar",
+      "topbar"
+    ],
+    "parentLabel": "Bar",
+    "conditionKey": "notchDisplay"
+  },
+  {
     "section": "islandRouteNotificationCenter",
     "label": "Notification Center",
     "tabIndex": 3,
@@ -3930,6 +3954,44 @@
       "volume"
     ],
     "selects": "bar"
+  },
+  {
+    "section": "barNotchScreenCorners",
+    "label": "Rounded screen corners",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [
+      "bar",
+      "black",
+      "blackout",
+      "bottom",
+      "corners",
+      "display",
+      "edges",
+      "four",
+      "general",
+      "macbook",
+      "masks",
+      "meeting",
+      "menu",
+      "menubar",
+      "monitor",
+      "notch",
+      "output",
+      "panel",
+      "pure",
+      "radius",
+      "round",
+      "rounded",
+      "screen",
+      "seamlessly",
+      "statusbar",
+      "taskbar",
+      "topbar"
+    ],
+    "parentLabel": "Bar",
+    "description": "Masks all four display corners pure black, seamlessly meeting the menu bar and bottom edges",
+    "conditionKey": "notchDisplay"
   },
   {
     "section": "islandMediaScrollLyrics",

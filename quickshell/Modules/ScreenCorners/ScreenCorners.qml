@@ -15,10 +15,11 @@ Variants {
         required property var modelData
 
         readonly property bool frameOnScreen: FrameTransitionState.effectiveFrameEnabled && SettingsData.isScreenInPreferences(modelData, SettingsData.frameScreenPreferences)
+        readonly property bool notchCornersOnScreen: ShellLayout.notchCornersForScreen(modelData) !== null
         readonly property bool fullscreenOnScreen: !SettingsData.screenCornersOverFullscreen && (CompositorService.fullscreenToplevelOnScreen(modelData) || CompositorService.visibleNiriFullscreenToplevelOnScreen(modelData))
 
         screen: modelData
-        visible: !frameOnScreen && !fullscreenOnScreen
+        visible: !frameOnScreen && !notchCornersOnScreen && !fullscreenOnScreen
         color: "transparent"
         mask: Region {}
 

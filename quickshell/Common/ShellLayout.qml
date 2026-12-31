@@ -83,6 +83,35 @@ Singleton {
     readonly property real screenCornerLimit: CornerClearance.screenLimit(layouts, Theme.windowCornerLimit, Theme.windowRadius, config => root.barSpansEdge(config))
     readonly property var islandKeys: layouts.reduce((keys, layout) => keys.concat(layout.instances.filter(instance => instance.hostsIsland && !instance.free).map(instance => instance.key)), [])
     readonly property var freeIslandKeys: layouts.reduce((keys, layout) => keys.concat(layout.instances.filter(instance => instance.free).map(instance => instance.key)), [])
+    readonly property bool hasNotchScreenCorners: realScreens.some(screen => notchCornersForScreen(screen) !== null)
+
+    function notchCornersForScreen(screen) {
+        const layout = forScreen(screen);
+        if (!layout)
+            return null;
+        if (FrameTransitionState.effectiveFrameEnabled && SettingsData.isScreenInPreferences(screen, SettingsData.frameScreenPreferences))
+            return null;
+        const scale = layout.screen.scale || 1;
+        const screenCutout = DMSService.notchCutout(layout.screen, scale);
+        if (!screenCutout)
+            return null;
+        for (const instance of layout.instances) {
+            if (instance.edge !== "top" || instance.kind !== "bar")
+                continue;
+            if ((instance.rowOffset ?? 0) >= screenCutout.height)
+                continue;
+            const config = layout.bars.find(input => input.config.id === instance.barId)?.config;
+            if (!NotchMenubar.cornersActive(config, screenCutout))
+                continue;
+            return {
+                barConfig: config,
+                topInset: NotchMenubar.thickness(config, screenCutout, scale),
+                radius: NotchMenubar.cornerRadius(config, scale),
+                showTopCorners: config.autoHide !== true
+            };
+        }
+        return null;
+    }
 
     onScreensChanged: updateMaximizedScreens()
     Component.onCompleted: {
