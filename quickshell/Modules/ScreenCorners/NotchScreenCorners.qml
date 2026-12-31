@@ -31,17 +31,16 @@ Variants {
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
         anchors {
-            top: true
             bottom: true
             left: true
             right: true
         }
 
+        implicitHeight: Math.ceil(win.cornerState?.radius ?? 0)
+
         NotchCornerOverlay {
             anchors.fill: parent
-            topInset: win.cornerState?.topInset ?? 0
             radius: win.cornerState?.radius ?? 0
-            showTopCorners: win.cornerState?.showTopCorners ?? true
             color: Theme.notchSurface
         }
     }

@@ -4,6 +4,7 @@ import qs.Common
 import qs.Services
 import qs.Modules.SurfaceWidgets
 import "BarOutline.js" as BarOutline
+import "../../Common/NotchMenubar.js" as NotchMenubar
 
 Item {
     id: root
@@ -18,7 +19,12 @@ Item {
 
     readonly property bool frameShapesBar: FrameTransitionState.effectiveFrameEnabled && barWindow.usesFrameBarChrome
     readonly property bool notchBlackoutActive: (barWindow.notchBlackoutActive ?? false) && !frameShapesBar
-    readonly property bool gothEnabled: (barConfig?.gothCornersEnabled ?? false) && !(barWindow.flattenForMaximizedWindow && barWindow.hasMaximizedToplevel)
+    readonly property bool notchTopCornersActive: notchBlackoutActive && (barWindow.notchTopCornersActive ?? false)
+    readonly property real notchCornerRadius: notchTopCornersActive ? (barWindow.notchCornerRadius ?? 0) : 0
+    readonly property bool notchTopCornersVisible: notchTopCornersActive && notchCornerRadius > 0
+    readonly property real notchCornerBleed: NotchMenubar.CORNER_BLEED
+    readonly property real notchCornerExtent: notchCornerRadius > 0 ? notchCornerRadius + notchCornerBleed : 0
+    readonly property bool gothEnabled: !notchTopCornersActive && (barConfig?.gothCornersEnabled ?? false) && !(barWindow.flattenForMaximizedWindow && barWindow.hasMaximizedToplevel)
     readonly property int barPos: barConfig?.position ?? 0
     readonly property bool isTop: barPos === SettingsData.Position.Top
     readonly property bool isBottom: barPos === SettingsData.Position.Bottom
@@ -30,6 +36,7 @@ Item {
     readonly property real crossSize: axis.isVertical ? (parent?.width ?? 0) : (parent?.height ?? 0)
     readonly property real wingCrossCap: Math.max(0, crossSize - Math.min(rt, crossSize / 2))
     readonly property real wing: gothEnabled ? barWindow._wingR : 0
+    readonly property real effectiveWing: notchTopCornersVisible ? notchCornerRadius : wing
     readonly property real wingAlong: Math.max(0, motion.currentOffsetAlong)
     readonly property real wingCross: alongWings ? Math.min(wingAlong, wingCrossCap) : wingAlong
     readonly property real windowLength: axis.isVertical ? barWindow.height : barWindow.width
@@ -265,6 +272,46 @@ Item {
         x: root.axis.isVertical ? (root.alongWings ? (root.isRight ? root.width - width : 0) : (root.isLeft ? body.width : 0)) : root.width - width
         y: root.axis.isVertical ? root.height - height : (root.alongWings ? (root.isBottom ? root.height - height : 0) : (root.isTop ? body.height : 0))
         corner: root.alongWings ? root.alongWingCorner(false) : root.isTop ? "bottomLeft" : root.isBottom ? "topLeft" : root.isLeft ? "topRight" : "topLeft"
+    }
+
+    Shape {
+        id: topLeftNotchCorner
+        visible: root.notchTopCornersVisible && !root.wingsPaintedElsewhere && root.startCover <= 0
+        x: body.x - root.notchCornerBleed
+        y: body.y + body.height - root.notchCornerBleed
+        width: root.notchCornerExtent
+        height: root.notchCornerExtent
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            fillColor: Theme.notchSurface
+            strokeColor: "transparent"
+            strokeWidth: 0
+
+            PathSvg {
+                path: NotchMenubar.cornerSvgPath("topLeft", root.notchCornerRadius, root.notchCornerBleed)
+            }
+        }
+    }
+
+    Shape {
+        id: topRightNotchCorner
+        visible: root.notchTopCornersVisible && !root.wingsPaintedElsewhere && root.endCover <= 0
+        x: body.x + body.width - root.notchCornerRadius
+        y: body.y + body.height - root.notchCornerBleed
+        width: root.notchCornerExtent
+        height: root.notchCornerExtent
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            fillColor: Theme.notchSurface
+            strokeColor: "transparent"
+            strokeWidth: 0
+
+            PathSvg {
+                path: NotchMenubar.cornerSvgPath("topRight", root.notchCornerRadius, root.notchCornerBleed)
+            }
+        }
     }
 
     Loader {

@@ -66,6 +66,12 @@ function cornerRadius(config, dpr) {
     return snapPx(clampCornerRadius(config?.notchCornerRadius ?? DEFAULT_CORNER_RADIUS), dpr);
 }
 
+function topCornerRadius(config, cutout, dpr) {
+    if (!cornersActive(config, cutout))
+        return 0;
+    return cornerRadius(config, dpr);
+}
+
 // Concave quarter-circle SVG path with outer bleed (default 1 logical px) so outer edges
 // and the top-bar join stay strictly solid without subpixel antialiasing seams.
 function cornerSvgPath(corner, radius, bleed) {

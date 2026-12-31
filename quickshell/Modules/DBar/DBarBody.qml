@@ -820,6 +820,8 @@ Item {
 
     readonly property var _rawScreenNotch: !isVertical && !isIsland && barPos === SettingsData.Position.Top ? DMSService.notchCutout(screen, _dpr) : null
     readonly property bool notchBlackoutActive: !(FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome) && NotchMenubar.isActive(barConfig, _rawScreenNotch) && (layoutInstance?.rowOffset ?? 0) < (_rawScreenNotch?.height ?? 0)
+    readonly property bool notchTopCornersActive: notchBlackoutActive && NotchMenubar.cornersActive(barConfig, _rawScreenNotch)
+    readonly property real notchCornerRadius: notchTopCornersActive ? NotchMenubar.cornerRadius(barConfig, _dpr) : 0
 
     readonly property color _hostSurface: notchBlackoutActive ? Theme.notchSurface : SettingsData.barSurfaceColor(barConfig)
     readonly property string _barId: barConfig?.id ?? "default"
@@ -947,7 +949,8 @@ Item {
     readonly property real taskbarStartInset: SettingsData.taskbarInsetForEdge(screen, isVertical ? "top" : "left")
     readonly property real taskbarEndInset: SettingsData.taskbarInsetForEdge(screen, isVertical ? "bottom" : "right")
 
-    readonly property real barSurfaceThickness: Theme.px(effectiveBarThickness + surfaceSpacing + ((renderBarConfig?.gothCornersEnabled ?? false) && !hasMaximizedToplevel && spansEdge ? _wingR : 0), _dpr) + _shadowBuffer
+    readonly property real _gothWingHeight: !notchTopCornersActive && (renderBarConfig?.gothCornersEnabled ?? false) && !hasMaximizedToplevel && spansEdge ? _wingR : 0
+    readonly property real barSurfaceThickness: Theme.px(effectiveBarThickness + surfaceSpacing + Math.max(_gothWingHeight, Math.ceil(notchCornerRadius)), _dpr) + _shadowBuffer
     readonly property bool islandSheetOut: islandHost?.sheetOut ?? false
     readonly property real islandSatelliteShadowBuffer: isIsland && islandSatellitesEnabled && !islandSatelliteBackground ? _shadowBuffer : 0
     // A grown layer surface jumps to its new origin before the client draws at the new size, so a far-edge host never grows for the sheet.
@@ -1411,9 +1414,9 @@ Item {
                         alongExtent: barWindow.isVertical ? barUnitInset.height : barUnitInset.width
                         dpr: barWindow._dpr
                         fillColor: barWindow.isIsland ? Theme.withAlpha(barWindow.islandSurfaceColor, barWindow.islandSatelliteOpacity) : barWindow._bgColor
-                        edgeRadius: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (barChromeLoader.touchesEdge ? barBackground.wing : 0)
-                        endRadiusStart: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (!barBackground.alongWings && barBackground.leadingWing.shaped ? barBackground.wing : 0)
-                        endRadiusEnd: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (!barBackground.alongWings && barBackground.trailingWing.shaped ? barBackground.wing : 0)
+                        edgeRadius: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (barChromeLoader.touchesEdge ? barBackground.effectiveWing : 0)
+                        endRadiusStart: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (!barBackground.alongWings && (barBackground.leadingWing.shaped || barBackground.notchTopCornersVisible) ? barBackground.effectiveWing : 0)
+                        endRadiusEnd: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (!barBackground.alongWings && (barBackground.trailingWing.shaped || barBackground.notchTopCornersVisible) ? barBackground.effectiveWing : 0)
                         cornerRadius: barWindow.isIsland ? leadingSatelliteSurface.cornerR : barBackground.farRadius
                         nearRadius: barWindow.isIsland ? 0 : barBackground.nearRadius
                         outlineColor: barWindow.isIsland ? "transparent" : barBackground.borderColor

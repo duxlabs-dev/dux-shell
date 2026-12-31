@@ -77,6 +77,13 @@ test("notch blackout menubar activates only on notched top bars and aligns heigh
     assert.equal(menubar.cornerRadius({ notchBlackout: true, notchCornerRadius: 14.2 }, 2), 14);
     assert.equal(menubar.cornerRadius({ notchBlackout: true, notchCornerRadius: 14.6 }, 2), 14.5);
 
+    assert.equal(menubar.topCornerRadius({ position: 0, notchBlackout: true, notchCornerRadius: 16 }, cutout, 2), 16);
+    assert.equal(menubar.topCornerRadius({ position: 0, notchBlackout: true, autoHide: true, notchCornerRadius: 16 }, cutout, 2), 16);
+    assert.equal(menubar.topCornerRadius({ position: 0, notchBlackout: true, notchScreenCorners: false, notchCornerRadius: 16 }, cutout, 2), 0);
+    assert.equal(menubar.topCornerRadius({ position: 0, notchBlackout: false, notchCornerRadius: 16 }, cutout, 2), 0);
+    assert.equal(menubar.topCornerRadius({ position: 0, notchBlackout: true, notchCornerRadius: 16 }, null, 2), 0);
+    assert.equal(menubar.topCornerRadius({ position: 0, notchBlackout: true, visible: false, notchCornerRadius: 16 }, cutout, 2), 0);
+
     assert.equal(menubar.cornerSvgPath("topLeft", 14, 1), "M 0 15 L 0 0 L 15 0 L 15 1 A 14 14 0 0 0 1 15 Z");
     assert.equal(menubar.cornerSvgPath("topRight", 14, 1), "M 15 15 L 15 0 L 0 0 L 0 1 A 14 14 0 0 1 14 15 Z");
     assert.equal(menubar.cornerSvgPath("bottomLeft", 14, 1), "M 0 0 L 0 15 L 15 15 L 15 14 A 14 14 0 0 1 1 0 Z");
