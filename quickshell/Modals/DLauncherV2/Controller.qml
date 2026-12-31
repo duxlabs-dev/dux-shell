@@ -1504,10 +1504,20 @@ Item {
             var prefixInfo = Utils.parseFileSearchPrefix(searchQuery);
             var fileQuery = prefixInfo ? prefixInfo.query : searchQuery.trim();
             isFileSearching = fileQuery.length >= 2 && DSearchService.dsearchAvailable;
-            sections = [];
-            flatModel = [];
-            selectedFlatIndex = 0;
-            selectedItem = null;
+            if (isFileSearching) {
+                var previousFileSections = sections.filter(section => _isFileSection(section) || Live.isLive(section.id));
+                if (previousFileSections.length !== sections.length) {
+                    sections = previousFileSections;
+                    flatModel = Scorer.flattenSections(sections);
+                    selectedFlatIndex = restoreSelection(flatModel);
+                    updateSelectedItem();
+                }
+            } else {
+                sections = [];
+                flatModel = [];
+                selectedFlatIndex = 0;
+                selectedItem = null;
+            }
             isSearching = false;
             searchCompleted();
             return;
