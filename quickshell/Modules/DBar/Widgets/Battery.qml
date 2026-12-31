@@ -58,10 +58,11 @@ BasePill {
     readonly property bool scrollEnabled: SettingsData.widgetOption("battery", widgetData, "scrollEnabled")
     readonly property bool critical: SettingsData.batteryCriticalAnimation && BatteryService.isCriticalBattery && !BatteryService.isCharging
     property real criticalPulse: 0
-    readonly property color criticalForeground: noBackground ? battery.mixColor(Theme.error, defaultContentColor, criticalPulse) : battery.mixColor(Theme.error, Theme.surface, criticalPulse)
+    readonly property color criticalSurface: notchBlackoutActive ? Theme.notchSurface : Theme.surface
+    readonly property color criticalForeground: noBackground ? battery.mixColor(defaultErrorColor, defaultContentColor, criticalPulse) : battery.mixColor(defaultErrorColor, criticalSurface, criticalPulse)
 
-    fillColor: critical && !noBackground ? battery.mixColor(defaultFillColor, Theme.error, criticalPulse) : defaultFillColor
-    contentColor: critical ? (noBackground ? criticalForeground : battery.mixColor(defaultContentColor, Theme.surface, criticalPulse)) : defaultContentColor
+    fillColor: critical && !noBackground ? battery.mixColor(defaultFillColor, defaultErrorColor, criticalPulse) : defaultFillColor
+    contentColor: critical ? (noBackground ? criticalForeground : battery.mixColor(defaultContentColor, criticalSurface, criticalPulse)) : defaultContentColor
 
     function mixColor(from, to, progress) {
         return Qt.rgba(from.r + (to.r - from.r) * progress, from.g + (to.g - from.g) * progress, from.b + (to.b - from.b) * progress, from.a + (to.a - from.a) * progress);
@@ -160,7 +161,8 @@ BasePill {
     // Colors follow the real level, not the charge-limit scaled one.
     function entryColor(item, neutral) {
         const percentage = item.kind === "system" ? BatteryService.batteryLevel : item.percentage;
-        return BatteryService.colorFor(colorMode, percentage, item.charging, neutral, item.kind === "system" && BatteryService.isPluggedIn, Theme.widgetActiveIconColor);
+        const resolved = BatteryService.colorFor(colorMode, percentage, item.charging, neutral, item.kind === "system" && BatteryService.isPluggedIn, defaultActiveIconColor);
+        return notchBlackoutActive ? Theme.notchReadableColor(resolved, defaultIconColor, 4.5) : resolved;
     }
 
     property real touchpadAccumulator: 0
@@ -246,7 +248,7 @@ BasePill {
                                 return "–";
                             return battery.isVerticalOrientation ? String(modelData.percentage) : `${modelData.percentage}%`;
                         }
-                        readonly property color textColor: isSystem && battery.critical ? battery.contentColor : ((battery.colorMode === "primary" || battery.colorMode === "lowcharging") && modelData.low ? Theme.error : battery.contentColor)
+                        readonly property color textColor: isSystem && battery.critical ? battery.contentColor : ((battery.colorMode === "primary" || battery.colorMode === "lowcharging") && modelData.low ? battery.defaultErrorColor : battery.contentColor)
                         readonly property string shownText: {
                             if (!isSystem)
                                 return deviceText;
@@ -267,6 +269,7 @@ BasePill {
                             visible: slot.showSeparator
                             dot: battery.batterySeparator !== "line"
                             vertical: battery.isVerticalOrientation
+                            color: battery.defaultDividerColor
                         }
 
                         Grid {
@@ -282,7 +285,7 @@ BasePill {
                                     name: BatteryService.getBatteryIcon()
                                     rotation: BatteryService.batteryAvailable && battery.batteryDirection === "horizontal" ? 90 : 0
                                     size: battery.iconSize
-                                    color: battery.critical ? battery.criticalForeground : battery.entryColor(slot.modelData, Theme.widgetIconColor)
+                                    color: battery.critical ? battery.criticalForeground : battery.entryColor(slot.modelData, battery.defaultIconColor)
                                 }
                             }
 
@@ -294,8 +297,10 @@ BasePill {
                                     vertical: battery.batteryDirection === "vertical"
                                     showNumber: battery.percentVisible && battery.percentInMeter
                                     colorMode: battery.colorMode
-                                    neutralColor: Theme.widgetIconColor
-                                    accentColor: Theme.widgetActiveIconColor
+                                    foreground: battery.defaultContentColor
+                                    neutralColor: battery.defaultIconColor
+                                    accentColor: battery.defaultActiveIconColor
+                                    errorColor: battery.defaultErrorColor
                                     colorOverride: battery.critical ? battery.criticalForeground : "transparent"
                                     maxDiameter: battery.widgetThickness - Theme.spacingXS
                                     maxLength: battery.meterAcross ? (battery.meterUpright ? Math.min(battery.iconSize, battery.widgetThickness - Theme.spacingXS) : battery.widgetThickness - Theme.spacingXS) : 0
@@ -310,7 +315,7 @@ BasePill {
                                 sourceComponent: BatteryDeviceIcon {
                                     iconName: slot.modelData.iconName
                                     size: battery.iconSize
-                                    color: battery.entryColor(slot.modelData, Theme.widgetIconColor)
+                                    color: battery.entryColor(slot.modelData, battery.defaultIconColor)
                                     badgeName: BatteryDevices.badgeFor(slot.modelData)
                                     cutWidth: battery.noBackground ? 0 : Theme.outlineWidth
                                     cutColor: battery.fillColor

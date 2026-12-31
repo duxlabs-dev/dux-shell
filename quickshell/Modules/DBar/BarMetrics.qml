@@ -136,7 +136,7 @@ Singleton {
     function widgetFill(barConfig, notchBlackout = false) {
         const transparency = SettingsData.barWidgetTransparency(barConfig);
         if (notchBlackout)
-            return Theme.withAlpha(Theme.notchSurfaceText, 0.09 * transparency);
+            return Theme.withAlpha(Theme.notchSurfaceText, 0.12 * transparency);
         if (SettingsData.widgetBackgroundColor === "default" && SettingsData.islandPillsFloat(barConfig))
             return Theme.withAlpha(islandSurface(barConfig), transparency);
         return Theme.widgetBackgroundHasAlpha ? Theme.blendAlpha(Theme.widgetBaseBackgroundColor, transparency) : Theme.withAlpha(Theme.widgetBaseBackgroundColor, transparency);

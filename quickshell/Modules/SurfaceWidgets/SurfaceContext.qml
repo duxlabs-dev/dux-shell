@@ -16,6 +16,16 @@ QtObject {
     property real thickness: host?.effectiveBarThickness ?? config?.thickness ?? 48
     property real widgetThickness: host?.widgetThickness ?? thickness
     readonly property bool notchBlackoutActive: host?.notchBlackoutActive ?? false
+    readonly property color contentColor: notchBlackoutActive ? Theme.notchWidgetTextColor : Theme.widgetTextColor
+    readonly property color iconColor: notchBlackoutActive ? Theme.notchWidgetIconColor : Theme.widgetIconColor
+    readonly property color activeIconColor: notchBlackoutActive ? Theme.notchWidgetActiveIconColor : Theme.widgetActiveIconColor
+    readonly property color mutedColor: notchBlackoutActive ? Theme.notchSurfaceVariantText : Theme.surfaceVariantText
+    readonly property color accentColor: notchBlackoutActive ? Theme.notchPrimary : Theme.primary
+    readonly property color onAccentColor: notchBlackoutActive ? Theme.notchOnPrimary : Theme.onPrimary
+    readonly property color outlineColor: notchBlackoutActive ? Theme.notchOutline : Theme.outlineButton
+    readonly property color subtleFillColor: notchBlackoutActive ? Theme.notchSubtleFill : Theme.surfaceTextHover
+    readonly property color selectedContainerColor: notchBlackoutActive ? Theme.notchSelectedContainer : Theme.selectedContainer
+    readonly property color onSelectedContainerColor: notchBlackoutActive ? Theme.notchOnSelectedContainer : Theme.onSelectedContainer
     readonly property var hyprlandOverviewLoader: host.hyprlandOverviewLoader ?? null
     readonly property int notificationCount: host.notificationCount ?? 0
     readonly property bool revealed: host.reveal ?? host.isBarVisible ?? true

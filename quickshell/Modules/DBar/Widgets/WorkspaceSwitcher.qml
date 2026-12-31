@@ -15,6 +15,12 @@ import "../../../DCommon/Common/WheelInput.js" as WheelInput
 BasePill {
     id: root
 
+    readonly property color _wsSurfaceText: notchBlackoutActive ? Theme.notchSurfaceText : Theme.surfaceText
+    readonly property color _wsSurfaceTextMedium: notchBlackoutActive ? Theme.withAlpha(Theme.notchSurfaceText, 0.7) : Theme.surfaceTextMedium
+    readonly property color _wsSurfaceTextAlpha: notchBlackoutActive ? Theme.withAlpha(Theme.notchSurfaceText, 0.3) : Theme.surfaceTextAlpha
+    readonly property color _wsSurfaceTextLight: notchBlackoutActive ? Theme.withAlpha(Theme.notchSurfaceText, 0.1) : Theme.surfaceTextLight
+    readonly property color _wsChipSurface: notchBlackoutActive ? Theme.notchSubtleFill : Theme.chipSurface
+
     // sized from its label and centered on the glyph box, since a digit's line box is off-center
     component CountBadge: Rectangle {
         property alias text: badgeLabel.text
@@ -23,7 +29,7 @@ BasePill {
         height: Math.max(badgeLabel.font.pixelSize, Math.ceil(badgeMetrics.tightBoundingRect.height) + Theme.spacingXXS * 2)
         width: Math.max(height, Math.ceil(badgeMetrics.tightBoundingRect.width) + Theme.spacingXXS * 2)
         radius: height / 2
-        color: Theme.primary
+        color: root.defaultAccentColor
 
         StyledTextMetrics {
             id: badgeMetrics
@@ -37,7 +43,7 @@ BasePill {
             y: Math.round((parent.height - badgeMetrics.tightBoundingRect.height) / 2 - baselineOffset - badgeMetrics.tightBoundingRect.y)
             font.pixelSize: BarMetrics.indicatorLabelMin
             font.weight: Theme.fontWeightMedium
-            color: Theme.onPrimary
+            color: root.defaultOnAccentColor
         }
     }
 
@@ -366,10 +372,10 @@ BasePill {
                             vertical: root.isVertical
                             joinedStart: root.segmented && placeholderDelegate.index > 0 && !placeholderDelegate.isActive
                             joinedEnd: root.segmented && placeholderDelegate.index < 2 && !placeholderDelegate.isActive
-                            color: (root.cardsStyle && !placeholderDelegate.isActive) || (root.expressiveStyle && !placeholderDelegate.isActive) ? "transparent" : (placeholderDelegate.isActive ? Theme.primary : Theme.surfaceTextAlpha)
+                            color: (root.cardsStyle && !placeholderDelegate.isActive) || (root.expressiveStyle && !placeholderDelegate.isActive) ? "transparent" : (placeholderDelegate.isActive ? root.defaultAccentColor : root._wsSurfaceTextAlpha)
                             radiusOverride: BarMetrics.indicatorRadius(root.indicatorStyle, thickness, root.roundness)
                             border.width: root.cardsStyle && !placeholderDelegate.isActive ? Theme.outlineWidth : 0
-                            border.color: placeholderDelegate.isActive ? Theme.primary : Theme.surfaceTextAlpha
+                            border.color: placeholderDelegate.isActive ? root.defaultAccentColor : root._wsSurfaceTextAlpha
                         }
 
                         StyledText {
@@ -384,7 +390,7 @@ BasePill {
                             text: String(placeholderDelegate.index + 1)
                             font.pixelSize: root.labelSize
                             font.weight: placeholderDelegate.isActive ? Theme.fontWeightMedium : Theme.fontWeight
-                            color: (root.linesStyle || (root.cardsStyle && !placeholderDelegate.isActive) || (root.expressiveStyle && !placeholderDelegate.isActive)) ? (placeholderDelegate.isActive ? Theme.primary : Theme.surfaceTextMedium) : (placeholderDelegate.isActive ? Theme.onPrimary : Theme.surfaceText)
+                            color: (root.linesStyle || (root.cardsStyle && !placeholderDelegate.isActive) || (root.expressiveStyle && !placeholderDelegate.isActive)) ? (placeholderDelegate.isActive ? root.defaultAccentColor : root._wsSurfaceTextMedium) : (placeholderDelegate.isActive ? root.defaultOnAccentColor : root._wsSurfaceText)
                         }
 
                         Rectangle {
@@ -393,7 +399,7 @@ BasePill {
                             width: root.indicatorDotSize
                             height: root.indicatorDotSize
                             radius: width / 2
-                            color: Theme.surfaceTextMedium
+                            color: root._wsSurfaceTextMedium
                         }
                     }
                 }
@@ -624,7 +630,7 @@ BasePill {
                 width: root.isVertical ? Math.min(root.widgetThickness, Math.max(root.widgetThickness * root.compactRatio, overviewContent.implicitWidth + Theme.spacingS)) : (overviewContent.implicitWidth + Theme.spacingS * 2)
                 height: root.isVertical ? Math.max(root.widgetThickness * root.slimRatio, overviewContent.implicitHeight + Theme.spacingXS) : Math.min(root.widgetThickness, Math.max(root.widgetThickness * root.slimRatio, overviewContent.implicitHeight + Theme.spacingXS))
                 radius: BarMetrics.pillRadius(Math.min(width, height), BarMetrics.widgetStyle(root.barConfig))
-                color: Theme.withAlpha(Theme.primary, root.overviewTintAlpha)
+                color: Theme.withAlpha(root.defaultAccentColor, root.overviewTintAlpha)
 
                 Row {
                     id: overviewContent
@@ -635,14 +641,14 @@ BasePill {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "grid_view"
                         size: root.labelSize + 2
-                        color: Theme.primary
+                        color: root.defaultAccentColor
                     }
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: !root.isVertical
                         text: I18n.tr("Overview", "noun, niri compositor overview mode label")
-                        color: Theme.primary
+                        color: root.defaultAccentColor
                         font.pixelSize: root.labelSize
                         font.weight: Theme.fontWeightMedium
                     }
@@ -893,32 +899,31 @@ BasePill {
                     switch (mode) {
                     case "primary":
                     case "pri":
-                        return Theme.primary;
+                        return root.defaultAccentColor;
                     case "primaryContainer":
-                        return Theme.primaryContainer;
+                        return root.notchBlackoutActive ? Theme.notchSelectedContainer : Theme.primaryContainer;
                     case "secondary":
                     case "sec":
-                        return Theme.secondary;
+                        return root.defaultSecondaryColor;
                     case "secondaryContainer":
-                        return Theme.secondaryContainer;
+                        return root.notchBlackoutActive ? Theme.notchSubtleFill : Theme.secondaryContainer;
                     case "tertiary":
                     case "ter":
-                        return Theme.tertiary;
+                        return root.notchBlackoutActive ? Theme.notchTertiary : Theme.tertiary;
                     case "tertiaryContainer":
-                        return Theme.tertiaryContainer;
+                        return root.notchBlackoutActive ? Theme.notchSubtleFill : Theme.tertiaryContainer;
                     case "surfaceText":
-                        return Theme.surfaceText;
+                        return root._wsSurfaceText;
                     case "s":
-                        return Theme.surface;
                     case "sc":
-                        return Theme.surfaceContainer;
                     case "sch":
-                        return Theme.surfaceContainerHigh;
                     case "schh":
-                        return Theme.surfaceContainerHighest;
+                        if (root.notchBlackoutActive)
+                            return Theme.notchSubtleFill;
+                        return mode === "s" ? Theme.surface : mode === "sc" ? Theme.surfaceContainer : mode === "sch" ? Theme.surfaceContainerHigh : Theme.surfaceContainerHighest;
                     case "error":
                     case "err":
-                        return Theme.error;
+                        return root.defaultErrorColor;
                     case "custom":
                         return Theme.safeColor(customColor, customFallbackColor);
                     default:
@@ -935,26 +940,26 @@ BasePill {
                 }
 
                 readonly property string unfocusedColorMode: effectiveColorMode(root.opt("workspaceUnfocusedColorMode"), root.opt("workspaceUnfocusedMonitorUnfocusedColorMode"))
-                readonly property color unfocusedColor: colorFromMode(unfocusedColorMode, root.expressiveStyle ? Theme.withAlpha(Theme.surfaceText, 0) : Theme.surfaceTextAlpha, effectiveCustomColor(root.opt("workspaceUnfocusedCustomColor"), root.opt("workspaceUnfocusedMonitorUnfocusedCustomColor")), Theme.surfaceTextAlpha)
+                readonly property color unfocusedColor: colorFromMode(unfocusedColorMode, root.expressiveStyle ? Theme.withAlpha(root._wsSurfaceText, 0) : root._wsSurfaceTextAlpha, effectiveCustomColor(root.opt("workspaceUnfocusedCustomColor"), root.opt("workspaceUnfocusedMonitorUnfocusedCustomColor")), root._wsSurfaceTextAlpha)
 
                 readonly property string activeColorMode: effectiveColorMode(root.opt("workspaceColorMode"), root.opt("workspaceUnfocusedMonitorColorMode"))
                 readonly property color activeColor: {
                     if (activeColorMode === "none")
                         return unfocusedColor;
-                    return colorFromMode(activeColorMode, Theme.primary, effectiveCustomColor(root.opt("workspaceFocusedCustomColor"), root.opt("workspaceUnfocusedMonitorFocusedCustomColor")), Theme.primary);
+                    return colorFromMode(activeColorMode, root.defaultAccentColor, effectiveCustomColor(root.opt("workspaceFocusedCustomColor"), root.opt("workspaceUnfocusedMonitorFocusedCustomColor")), root.defaultAccentColor);
                 }
 
                 readonly property string occupiedColorMode: effectiveColorMode(root.opt("workspaceOccupiedColorMode"), root.opt("workspaceUnfocusedMonitorOccupiedColorMode"))
                 readonly property color occupiedColor: {
                     if (occupiedColorMode === "none")
                         return unfocusedColor;
-                    return colorFromMode(occupiedColorMode, unfocusedColor, effectiveCustomColor(root.opt("workspaceOccupiedCustomColor"), root.opt("workspaceUnfocusedMonitorOccupiedCustomColor")), Theme.secondary);
+                    return colorFromMode(occupiedColorMode, unfocusedColor, effectiveCustomColor(root.opt("workspaceOccupiedCustomColor"), root.opt("workspaceUnfocusedMonitorOccupiedCustomColor")), root.defaultSecondaryColor);
                 }
 
                 readonly property string urgentColorMode: effectiveColorMode(root.opt("workspaceUrgentColorMode"), root.opt("workspaceUnfocusedMonitorUrgentColorMode"))
-                readonly property color urgentColor: colorFromMode(urgentColorMode, Theme.error, effectiveCustomColor(root.opt("workspaceUrgentCustomColor"), root.opt("workspaceUnfocusedMonitorUrgentCustomColor")), Theme.error)
+                readonly property color urgentColor: colorFromMode(urgentColorMode, root.defaultErrorColor, effectiveCustomColor(root.opt("workspaceUrgentCustomColor"), root.opt("workspaceUnfocusedMonitorUrgentCustomColor")), root.defaultErrorColor)
 
-                readonly property color focusedBorderColor: colorFromMode(effectiveColorMode(root.opt("workspaceFocusedBorderColor"), root.opt("workspaceUnfocusedMonitorBorderColor")), Theme.primary, effectiveCustomColor(root.opt("workspaceFocusedBorderCustomColor"), root.opt("workspaceUnfocusedMonitorBorderCustomColor")), Theme.primary)
+                readonly property color focusedBorderColor: colorFromMode(effectiveColorMode(root.opt("workspaceFocusedBorderColor"), root.opt("workspaceUnfocusedMonitorBorderColor")), root.defaultAccentColor, effectiveCustomColor(root.opt("workspaceFocusedBorderCustomColor"), root.opt("workspaceUnfocusedMonitorBorderCustomColor")), root.defaultAccentColor)
 
                 readonly property bool focusedBorderEnabledForMonitor: !indicatorShaped && (root.useUnfocusedAppearance ? root.opt("workspaceUnfocusedMonitorBorderEnabled") : root.opt("workspaceFocusedBorderEnabled"))
                 readonly property int focusedBorderThicknessForMonitor: root.useUnfocusedAppearance ? root.opt("workspaceUnfocusedMonitorBorderThickness") : root.opt("workspaceFocusedBorderThickness")
@@ -970,21 +975,21 @@ BasePill {
                     switch (mode) {
                     case "primary":
                     case "pri":
-                        return Theme.onPrimary;
+                        return root.defaultOnAccentColor;
                     case "primaryContainer":
-                        return Theme.onPrimaryContainer;
+                        return root.notchBlackoutActive ? root._wsSurfaceText : Theme.onPrimaryContainer;
                     case "secondaryContainer":
-                        return Theme.onSecondaryContainer;
+                        return root.notchBlackoutActive ? root._wsSurfaceText : Theme.onSecondaryContainer;
                     case "tertiaryContainer":
-                        return Theme.onTertiaryContainer;
+                        return root.notchBlackoutActive ? root._wsSurfaceText : Theme.onTertiaryContainer;
                     case "error":
                     case "err":
-                        return Theme.onError;
+                        return root.notchBlackoutActive ? getContrastingIconColor(fill) : Theme.onError;
                     case "s":
                     case "sc":
                     case "sch":
                     case "schh":
-                        return Theme.onSurface;
+                        return root.notchBlackoutActive ? root._wsSurfaceText : Theme.onSurface;
                     case "secondary":
                     case "sec":
                     case "tertiary":
@@ -998,25 +1003,25 @@ BasePill {
                     }
                 }
 
-                readonly property color activeInk: inkFromMode(activeColorMode, activeColor, Theme.onPrimary)
+                readonly property color activeInk: inkFromMode(activeColorMode, activeColor, root.defaultOnAccentColor)
                 readonly property color filledInk: {
                     if (isActive)
                         return activeInk;
                     if (isUrgent)
-                        return inkFromMode(urgentColorMode, urgentColor, Theme.onError);
-                    const idleInk = Theme.withAlpha(Theme.surfaceText, root.inactiveLabelAlpha);
+                        return inkFromMode(urgentColorMode, urgentColor, root.notchBlackoutActive ? getContrastingIconColor(urgentColor) : Theme.onError);
+                    const idleInk = Theme.withAlpha(root._wsSurfaceText, root.inactiveLabelAlpha);
                     if (isOccupied && !isHovered && occupiedColorMode !== "none")
                         return inkFromMode(occupiedColorMode, occupiedColor, idleInk);
                     return inkFromMode(unfocusedColorMode, unfocusedColor, idleInk);
                 }
                 readonly property color contentInk: {
                     if (root.expressiveStyle && !isActive && !contained)
-                        return isPlaceholder ? Theme.surfaceTextAlpha : isHovered || isOccupied ? Theme.surfaceText : Theme.surfaceTextMedium;
+                        return isPlaceholder ? root._wsSurfaceTextAlpha : isHovered || isOccupied ? root._wsSurfaceText : root._wsSurfaceTextMedium;
                     // lines and inactive cards draw no fill, so their label sits on the bar
                     if (root.linesStyle || (root.cardsStyle && !isActive))
-                        return isActive ? activeColor : isUrgent ? urgentColor : isPlaceholder ? Theme.surfaceTextAlpha : Theme.surfaceTextMedium;
+                        return isActive ? activeColor : isUrgent ? urgentColor : isPlaceholder ? root._wsSurfaceTextAlpha : root._wsSurfaceTextMedium;
                     if (isPlaceholder && !isActive && !isUrgent)
-                        return Theme.surfaceTextAlpha;
+                        return root._wsSurfaceTextAlpha;
                     return filledInk;
                 }
 
@@ -1024,7 +1029,7 @@ BasePill {
                 readonly property color hoverColor: Theme.withAlpha(unfocusedColor, unfocusedColor.a < 1 ? Math.min(1, unfocusedColor.a + Theme.stateLayerFocus) : root.hoverFadeAlpha)
                 // the travelling shape paints the active fill, and an expressive workspace without a container is a bare dot
                 readonly property color requestedColor: root.expressiveStyle && (isActive || !contained) ? Theme.withAlpha(fillColor, 0) : fillColor
-                readonly property color fillColor: isActive ? activeColor : isUrgent ? urgentColor : isPlaceholder ? Theme.surfaceTextLight : isHovered ? hoverColor : isOccupied ? occupiedColor : unfocusedColor
+                readonly property color fillColor: isActive ? activeColor : isUrgent ? urgentColor : isPlaceholder ? root._wsSurfaceTextLight : isHovered ? hoverColor : isOccupied ? occupiedColor : unfocusedColor
 
                 property bool colorAnimationReady: false
 
@@ -1187,7 +1192,7 @@ BasePill {
                 height: root.isVertical ? (shrunk ? root.collapsedSize : visualHeight) : root.widgetThickness
 
                 readonly property real outlineWidth: dragHandler.dragging || isUrgent || isDropTarget ? Theme.outlineWidthFocused : 0
-                readonly property color outlineColor: dragHandler.dragging ? Theme.primary : (isUrgent ? urgentColor : (isDropTarget ? Theme.primary : Theme.withAlpha(Theme.primary, 0)))
+                readonly property color outlineColor: dragHandler.dragging ? root.defaultAccentColor : (isUrgent ? urgentColor : (isDropTarget ? root.defaultAccentColor : Theme.withAlpha(root.defaultAccentColor, 0)))
 
                 Behavior on width {
                     enabled: !Theme.reduceMotion && !delegateRoot.snapping
@@ -1448,8 +1453,8 @@ BasePill {
                                         height: root.appIconSize
                                         readonly property var windowId: modelData.windowId
                                         readonly property bool appHighlightActive: root.opt("workspaceActiveAppHighlightEnabled") && modelData.active
-                                        readonly property color appBorderColor: appHighlightActive ? focusedBorderColor : Theme.primarySelected
-                                        readonly property color appGlyphColor: appHighlightActive ? focusedBorderColor : Theme.primary
+                                        readonly property color appBorderColor: appHighlightActive ? focusedBorderColor : Theme.withAlpha(root.defaultAccentColor, 0.3)
+                                        readonly property color appGlyphColor: appHighlightActive ? focusedBorderColor : root.defaultAccentColor
                                         readonly property real appOpacity: modelData.active || root.opt("workspaceUnfocusedAppsFullOpacity") ? 1.0 : rowAppHover.hovered ? root.hoveredAppAlpha : root.unfocusedAppAlpha
 
                                         AppImage {
@@ -1463,7 +1468,7 @@ BasePill {
                                         Rectangle {
                                             anchors.fill: parent
                                             visible: !modelData.isQuickshell && !modelData.isSteamApp && rowAppIcon.status !== Image.Ready
-                                            color: Theme.chipSurface
+                                            color: root._wsChipSurface
                                             radius: Math.min(Theme.cornerRadiusS, width / 2, height / 2)
                                             border.width: Theme.outlineWidth
                                             border.color: appBorderColor
@@ -1481,7 +1486,7 @@ BasePill {
                                         Rectangle {
                                             anchors.fill: parent
                                             visible: !modelData.isQuickshell && modelData.isSteamApp && rowSteamIcon.status !== Image.Ready
-                                            color: Theme.chipSurface
+                                            color: root._wsChipSurface
                                             radius: Math.min(Theme.cornerRadiusS, width / 2, height / 2)
                                             border.width: Theme.outlineWidth
                                             border.color: appBorderColor
@@ -1520,7 +1525,7 @@ BasePill {
                                             anchors.centerIn: parent
                                             size: root.appIconSize
                                             name: "sports_esports"
-                                            color: appHighlightActive ? focusedBorderColor : Theme.widgetTextColor
+                                            color: appHighlightActive ? focusedBorderColor : root.contentColor
                                             opacity: appOpacity
                                             visible: modelData.isSteamApp && !modelData.icon
                                         }
@@ -1626,8 +1631,8 @@ BasePill {
                                         height: root.appIconSize
                                         readonly property var windowId: modelData.windowId
                                         readonly property bool appHighlightActive: root.opt("workspaceActiveAppHighlightEnabled") && modelData.active
-                                        readonly property color appBorderColor: appHighlightActive ? focusedBorderColor : Theme.primarySelected
-                                        readonly property color appGlyphColor: appHighlightActive ? focusedBorderColor : Theme.primary
+                                        readonly property color appBorderColor: appHighlightActive ? focusedBorderColor : Theme.withAlpha(root.defaultAccentColor, 0.3)
+                                        readonly property color appGlyphColor: appHighlightActive ? focusedBorderColor : root.defaultAccentColor
                                         readonly property real appOpacity: modelData.active || root.opt("workspaceUnfocusedAppsFullOpacity") ? 1.0 : colAppHover.hovered ? root.hoveredAppAlpha : root.unfocusedAppAlpha
 
                                         AppImage {
@@ -1641,7 +1646,7 @@ BasePill {
                                         Rectangle {
                                             anchors.fill: parent
                                             visible: !modelData.isQuickshell && !modelData.isSteamApp && colAppIcon.status !== Image.Ready
-                                            color: Theme.chipSurface
+                                            color: root._wsChipSurface
                                             radius: Math.min(Theme.cornerRadiusS, width / 2, height / 2)
                                             border.width: Theme.outlineWidth
                                             border.color: appBorderColor
@@ -1659,7 +1664,7 @@ BasePill {
                                         Rectangle {
                                             anchors.fill: parent
                                             visible: !modelData.isQuickshell && modelData.isSteamApp && colSteamIcon.status !== Image.Ready
-                                            color: Theme.chipSurface
+                                            color: root._wsChipSurface
                                             radius: Math.min(Theme.cornerRadiusS, width / 2, height / 2)
                                             border.width: Theme.outlineWidth
                                             border.color: appBorderColor
@@ -1698,7 +1703,7 @@ BasePill {
                                             anchors.centerIn: parent
                                             size: root.appIconSize
                                             name: "sports_esports"
-                                            color: appHighlightActive ? focusedBorderColor : Theme.widgetTextColor
+                                            color: appHighlightActive ? focusedBorderColor : root.contentColor
                                             opacity: appOpacity
                                             visible: modelData.isSteamApp && !modelData.icon
                                         }

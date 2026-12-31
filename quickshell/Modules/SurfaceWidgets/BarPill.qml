@@ -59,8 +59,23 @@ Item {
             return splitBounds.length;
         return -1;
     }
-    readonly property color defaultContentColor: notchBlackoutActive ? Theme.notchSurfaceText : Theme.widgetTextColor
-    readonly property color defaultIconColor: notchBlackoutActive ? Theme.notchSurfaceText : Theme.widgetIconColor
+    readonly property color defaultContentColor: notchBlackoutActive ? Theme.notchWidgetTextColor : Theme.widgetTextColor
+    readonly property color defaultIconColor: notchBlackoutActive ? Theme.notchWidgetIconColor : Theme.widgetIconColor
+    readonly property color defaultMutedColor: notchBlackoutActive ? Theme.notchSurfaceVariantText : Theme.surfaceVariantText
+    readonly property color defaultActiveIconColor: notchBlackoutActive ? Theme.notchWidgetActiveIconColor : Theme.widgetActiveIconColor
+    readonly property color defaultActiveTextColor: notchBlackoutActive ? Theme.notchWidgetActiveTextColor : Theme.widgetActiveTextColor
+    readonly property color defaultInactiveIconColor: notchBlackoutActive ? Theme.notchWidgetInactiveIconColor : Theme.widgetInactiveIconColor
+    readonly property color defaultAccentColor: notchBlackoutActive ? Theme.notchPrimary : Theme.primary
+    readonly property color defaultOnAccentColor: notchBlackoutActive ? Theme.notchOnPrimary : Theme.onPrimary
+    readonly property color defaultSecondaryColor: notchBlackoutActive ? Theme.notchSecondary : Theme.secondary
+    readonly property color defaultErrorColor: notchBlackoutActive ? Theme.notchError : Theme.error
+    readonly property color defaultWarningColor: notchBlackoutActive ? Theme.notchWarning : Theme.warning
+    readonly property color defaultInfoColor: notchBlackoutActive ? Theme.notchInfo : Theme.info
+    readonly property color defaultOutlineColor: notchBlackoutActive ? Theme.notchOutline : Theme.outlineButton
+    readonly property color defaultDividerColor: notchBlackoutActive ? Theme.notchOutline : Theme.outlineVariant
+    readonly property color defaultSelectedContainerColor: notchBlackoutActive ? Theme.notchSelectedContainer : Theme.selectedContainer
+    readonly property color defaultOnSelectedContainerColor: notchBlackoutActive ? Theme.notchOnSelectedContainer : Theme.onSelectedContainer
+    readonly property color defaultStateColor: notchBlackoutActive ? Theme.notchSurfaceText : Theme.onSurface
     property color contentColor: defaultContentColor
     readonly property real dpr: parentScreen ? CompositorService.getScreenScale(parentScreen) : 1
     readonly property real horizontalPadding: Theme.snap((barConfig?.widgetPadding ?? SettingsData.barWidgetPaddingDefault) * (widgetThickness / 30), dpr)
@@ -100,11 +115,11 @@ Item {
         const opacity = barConfig?.widgetOutlineOpacity ?? 1.0;
         switch (barConfig?.widgetOutlineColor || "primary") {
         case "surfaceText":
-            return Theme.withAlpha(Theme.surfaceText, opacity);
+            return Theme.withAlpha(notchBlackoutActive ? Theme.notchSurfaceText : Theme.surfaceText, opacity);
         case "secondary":
-            return Theme.withAlpha(Theme.secondary, opacity);
+            return Theme.withAlpha(notchBlackoutActive ? Theme.notchSecondary : Theme.secondary, opacity);
         default:
-            return Theme.withAlpha(Theme.primary, opacity);
+            return Theme.withAlpha(notchBlackoutActive ? Theme.notchPrimary : Theme.primary, opacity);
         }
     }
     readonly property color defaultFillColor: {

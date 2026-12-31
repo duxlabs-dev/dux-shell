@@ -21,6 +21,7 @@ Item {
     property color textColor: Theme.surfaceText
     property color dateColor: textColor
     property color separatorColor: Theme.outlineButton
+    property color mutedColor: Theme.surfaceVariantText
     property var locale: I18n.locale()
     property date date: systemClock.date
     property string dateFormat: SettingsData.getEffectiveDateFormat()
@@ -162,7 +163,7 @@ Item {
             visible: timeBlock.zoneText.length > 0
             width: root.vertical ? root.availableWidth : implicitWidth
             text: timeBlock.zoneText
-            color: Theme.surfaceVariantText
+            color: root.mutedColor
             font.pixelSize: Math.round(root.fontSize * 0.75)
             horizontalAlignment: root.vertical ? Text.AlignHCenter : Text.AlignLeft
             elide: root.vertical ? Text.ElideRight : Text.ElideNone

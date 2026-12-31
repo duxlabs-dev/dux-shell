@@ -102,7 +102,7 @@ Grid {
                 source: overflowItemRoot.iconSource
                 iconSize: root.effectiveIconSize
                 iconColor: Theme.surfaceText
-                fallbackTextColor: root.bar ? (root.bar.trayTextColor ?? Theme.widgetTextColor) : Theme.surfaceTextSecondary
+                fallbackTextColor: Theme.surfaceTextSecondary
             }
 
             MouseArea {

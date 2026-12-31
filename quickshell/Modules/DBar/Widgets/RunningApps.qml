@@ -243,7 +243,7 @@ BasePill {
                             height: root.iconCellSize
                             anchors.centerIn: parent
                             style: BarMetrics.widgetStyle(root.barConfig)
-                            color: placeholderItem.isFocused ? Theme.selectedContainer : "transparent"
+                            color: placeholderItem.isFocused ? root.defaultSelectedContainerColor : "transparent"
 
                             DIcon {
                                 id: placeholderIcon
@@ -252,7 +252,7 @@ BasePill {
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: placeholderItem.modelData.icon
                                 size: root.appIconSize
-                                color: placeholderItem.isFocused ? Theme.onSelectedContainer : Theme.widgetIconColor
+                                color: placeholderItem.isFocused ? root.defaultOnSelectedContainerColor : root.defaultIconColor
                             }
 
                             StyledText {
@@ -264,7 +264,7 @@ BasePill {
                                 visible: !root.compactMode
                                 text: placeholderItem.modelData.label
                                 font.pixelSize: root.labelFontSize
-                                color: placeholderItem.isFocused ? Theme.onSelectedContainer : Theme.widgetTextColor
+                                color: placeholderItem.isFocused ? root.defaultOnSelectedContainerColor : root.contentColor
                                 elide: Text.ElideRight
                                 maximumLineCount: 1
                             }
@@ -358,8 +358,8 @@ BasePill {
                 anchors.centerIn: parent
                 style: BarMetrics.widgetStyle(root.barConfig)
                 area: mouseArea
-                color: isFocused ? Theme.selectedContainer : "transparent"
-                stateColor: isFocused ? Theme.onSelectedContainer : Theme.onSurface
+                color: isFocused ? root.defaultSelectedContainerColor : "transparent"
+                stateColor: isFocused ? root.defaultOnSelectedContainerColor : root.defaultStateColor
 
                 IconImage {
                     id: iconImg
@@ -393,7 +393,7 @@ BasePill {
                     layer.effect: MultiEffect {
                         saturation: 0
                         colorization: 1
-                        colorizationColor: Theme.primary
+                        colorizationColor: root.defaultAccentColor
                     }
                 }
 
@@ -403,7 +403,7 @@ BasePill {
                     anchors.verticalCenter: parent.verticalCenter
                     size: root.appIconSize
                     name: "sports_esports"
-                    color: isFocused ? Theme.onSelectedContainer : Theme.widgetIconColor
+                    color: isFocused ? root.defaultOnSelectedContainerColor : root.defaultIconColor
                     visible: !iconImg.visible && Paths.isSteamApp(effectiveAppId)
                     opacity: delegateItem.isMinimized ? 0.4 : 1
                 }
@@ -421,7 +421,7 @@ BasePill {
                         return appName.charAt(0).toUpperCase();
                     }
                     font.pixelSize: 10
-                    color: isFocused ? Theme.onSelectedContainer : Theme.widgetTextColor
+                    color: isFocused ? root.defaultOnSelectedContainerColor : root.contentColor
                     opacity: delegateItem.isMinimized ? 0.4 : 1
                 }
 
@@ -433,7 +433,7 @@ BasePill {
                     width: 14
                     height: 14
                     radius: Theme.fullRadius(width, height)
-                    color: Theme.primary
+                    color: root.defaultAccentColor
                     visible: isGrouped && windowCount > 1
                     z: 10
 
@@ -441,7 +441,7 @@ BasePill {
                         anchors.centerIn: parent
                         text: windowCount > 9 ? "9+" : windowCount
                         font.pixelSize: 9
-                        color: Theme.onPrimary
+                        color: root.defaultOnAccentColor
                     }
                 }
 
@@ -454,7 +454,7 @@ BasePill {
                     visible: !root.compactMode
                     text: windowTitle
                     font.pixelSize: root.labelFontSize
-                    color: isFocused ? Theme.onSelectedContainer : Theme.widgetTextColor
+                    color: isFocused ? root.defaultOnSelectedContainerColor : root.contentColor
                     elide: Text.ElideRight
                     maximumLineCount: 1
                 }

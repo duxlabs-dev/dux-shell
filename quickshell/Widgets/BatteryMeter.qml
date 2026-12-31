@@ -22,6 +22,7 @@ Item {
     property color foreground: Theme.surfaceText
     property color neutralColor: root.themeColor
     property color accentColor: Theme.primary
+    property color errorColor: Theme.error
     // The accent, unless it would vanish into the surface behind the meter.
     readonly property color themeColor: Theme.isLightColor(root.accentColor) !== Theme.isLightColor(root.foreground) ? root.foreground : root.accentColor
     property real maxDiameter: 0
@@ -57,8 +58,9 @@ Item {
         if (!BatteryService.batteryAvailable)
             return Theme.withAlpha(root.foreground, Theme.onSurface_38.a);
         if (root.colorMode === "accent" || root.colorMode === "theme")
-            return root.lowState ? Theme.error : root.themeColor;
-        return BatteryService.colorFor(root.colorMode, BatteryService.batteryLevel, root.charging, root.neutralColor, BatteryService.isPluggedIn, root.accentColor);
+            return root.lowState ? root.errorColor : root.themeColor;
+        const resolved = BatteryService.colorFor(root.colorMode, BatteryService.batteryLevel, root.charging, root.neutralColor, BatteryService.isPluggedIn, root.accentColor);
+        return root.lowState && resolved === Theme.error ? root.errorColor : resolved;
     }
     readonly property color dimColor: Theme.withAlpha(root.fillColor, root.hovered ? 0.6 : 0.48)
     readonly property color trackColor: {

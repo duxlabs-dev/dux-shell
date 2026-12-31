@@ -108,3 +108,88 @@ function horizontalInset(rawInset, autoInset, active) {
         return Math.max(0, autoInset);
     return Math.max(autoInset, AUTO_HORIZONTAL_INSET);
 }
+
+function relativeLuminance(color) {
+    if (!color || color.r === undefined)
+        return 0;
+    const linear = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    return 0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b);
+}
+
+function contrastRatio(a, b) {
+    const la = relativeLuminance(a);
+    const lb = relativeLuminance(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+function colorsClose(a, b, tolerance) {
+    if (!a || !b || a.r === undefined || b.r === undefined)
+        return false;
+    const eps = tolerance !== undefined ? tolerance : 0.04;
+    return Math.abs(a.r - b.r) <= eps && Math.abs(a.g - b.g) <= eps && Math.abs(a.b - b.b) <= eps;
+}
+
+const PURE_BLACK = { r: 0, g: 0, b: 0, a: 1 };
+
+function liftToBlackFallback(color, minRatio) {
+    const target = minRatio !== undefined ? minRatio : 4.5;
+    let low = 0;
+    let high = 1;
+    let best = { r: 1, g: 1, b: 1, a: color.a ?? 1 };
+    for (let i = 0; i < 8; i++) {
+        const mid = (low + high) / 2;
+        const candidate = {
+            r: color.r + (1 - color.r) * mid,
+            g: color.g + (1 - color.g) * mid,
+            b: color.b + (1 - color.b) * mid,
+            a: color.a ?? 1
+        };
+        if (contrastRatio(candidate, PURE_BLACK) >= target) {
+            best = candidate;
+            high = mid;
+        } else {
+            low = mid;
+        }
+    }
+    return best;
+}
+
+// Remaps low-contrast light-mode foreground colors to readable counterparts on a pure-black notch bar.
+// Returns null when the input is transparent or already readable without remapping.
+function adaptColorForBlack(color, palette, liftColor, minRatio) {
+    if (!color || color.r === undefined)
+        return null;
+    const alpha = color.a === undefined ? 1 : color.a;
+    if (alpha <= 0.001)
+        return null;
+    const target = minRatio !== undefined ? minRatio : 4.5;
+    if (palette) {
+        const pairs = [
+            [palette.surfaceText, palette.notchSurfaceText],
+            [palette.surfaceVariantText, palette.notchSurfaceVariantText],
+            [palette.primary, palette.notchPrimary],
+            [palette.secondary, palette.notchSecondary],
+            [palette.tertiary, palette.notchTertiary],
+            [palette.error, palette.notchError],
+            [palette.warning, palette.notchWarning],
+            [palette.info, palette.notchInfo],
+            [palette.outline, palette.notchOutline],
+            [palette.outlineVariant, palette.notchOutline]
+        ];
+        for (let i = 0; i < pairs.length; i++) {
+            const source = pairs[i][0];
+            const mapped = pairs[i][1];
+            if (!source || !mapped || !colorsClose(color, source))
+                continue;
+            if (colorsClose(color, mapped, 0.01))
+                return null;
+            return { r: mapped.r, g: mapped.g, b: mapped.b, a: alpha };
+        }
+    }
+    if (contrastRatio(color, PURE_BLACK) >= target)
+        return null;
+    const lifted = typeof liftColor === "function" ? liftColor(color) : liftToBlackFallback(color, target);
+    if (!lifted || colorsClose(color, lifted, 0.01))
+        return null;
+    return { r: lifted.r, g: lifted.g, b: lifted.b, a: alpha };
+}

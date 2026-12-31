@@ -20,8 +20,12 @@ Grid {
     property real dpr: 1
     property color color: Theme.widgetIconColor
     property color textColor: Theme.widgetTextColor
+    property color mutedColor: Theme.surfaceVariantText
+    property color surfaceColor: Theme.surface
+    property color infoColor: Theme.info
+    property color errorColor: Theme.error
 
-    readonly property color tone: value.muted ? Theme.surfaceVariantText : value.level >= 2 ? Theme.tempDanger : value.level === 1 ? Theme.tempWarning : color
+    readonly property color tone: value.muted ? mutedColor : value.level >= 2 ? Theme.tempDanger : value.level === 1 ? Theme.tempWarning : color
     readonly property bool glyph: style !== "icon" && !value.plain
     readonly property real fraction: value.fraction ?? 0
     readonly property real glyphHeight: iconSize - Theme.spacingXXS
@@ -37,13 +41,13 @@ Grid {
     readonly property real meterWidthVertical: Math.round(iconSize * meterWidthRatioVertical)
     readonly property real meterFillMix: 0.5
     readonly property color meterTrack: Theme.withAlpha(tone, Theme.stateLayerFocus)
-    readonly property color meterFill: Theme.blend(tone, Theme.surface, meterFillMix)
+    readonly property color meterFill: Theme.blend(tone, surfaceColor, meterFillMix)
     readonly property string meterReserve: root.value.reserve ?? ""
     readonly property color numberColor: {
         if (value.muted)
-            return Theme.surfaceVariantText;
+            return mutedColor;
         if (vertical && value.dir)
-            return value.dir === "down" ? Theme.info : Theme.error;
+            return value.dir === "down" ? infoColor : errorColor;
         return textColor;
     }
 
@@ -58,7 +62,7 @@ Grid {
         visible: !!root.value.icon && !(root.glyph && root.style === "ring")
         name: root.value.icon ?? ""
         size: root.value.main ? root.iconSize : root.iconSize - Theme.spacingXS
-        color: root.value.main || root.value.level > 0 ? root.tone : Theme.surfaceVariantText
+        color: root.value.main || root.value.level > 0 ? root.tone : root.mutedColor
     }
 
     StyledText {
@@ -67,7 +71,7 @@ Grid {
         text: root.labelText
         font.pixelSize: root.labelSize
         font.weight: Theme.fontWeightMedium
-        color: root.value.muted ? Theme.surfaceVariantText : root.color
+        color: root.value.muted ? root.mutedColor : root.color
         elide: Text.ElideRight
         wrapMode: Text.NoWrap
         horizontalAlignment: Text.AlignHCenter
@@ -122,7 +126,7 @@ Grid {
         visible: !root.vertical && !!root.value.dir
         text: root.value.dir === "down" ? "↓" : "↑"
         font.pixelSize: root.textSize
-        color: root.value.dir === "down" ? Theme.info : Theme.error
+        color: root.value.dir === "down" ? root.infoColor : root.errorColor
     }
 
     Rectangle {

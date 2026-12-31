@@ -406,7 +406,66 @@ Singleton {
     readonly property color tooltipText: Contrast.readableOn(tooltipSurface, [inverseOnSurface, surfaceText, (isLightColor(tooltipSurface) ? contrastDark : contrastLight)])
     // A MacBook camera housing is black glass on every theme, so a surface meant to blend with it is too.
     readonly property color notchSurface: "#000000"
-    readonly property color notchSurfaceText: Contrast.readableOn(notchSurface, [surfaceText, inverseOnSurface, contrastLight])
+    readonly property color notchSurfaceText: Contrast.readableOn(notchSurface, [surfaceText, inverseOnSurface, contrastLight], 7)
+    readonly property color notchSurfaceVariantText: Contrast.readableOn(notchSurface, [surfaceVariantText, blend(notchSurfaceText, notchSurface, 0.24), notchSurfaceText], 7)
+    readonly property color notchPrimary: notchReadableColor(primary, inversePrimary, 7)
+    readonly property color notchOnPrimary: Contrast.readableOn(notchPrimary, [contrastDark, contrastLight])
+    readonly property color notchSecondary: notchReadableColor(secondary, null, 7)
+    readonly property color notchTertiary: notchReadableColor(tertiary, null, 7)
+    readonly property color notchError: notchReadableColor(error, null, 7)
+    readonly property color notchWarning: notchReadableColor(warning, null, 7)
+    readonly property color notchInfo: notchReadableColor(info, null, 7)
+    readonly property color notchOutline: withAlpha(notchSurfaceText, 0.28)
+    readonly property color notchSubtleFill: withAlpha(notchSurfaceText, 0.14)
+    readonly property color notchSelectedContainer: withAlpha(notchPrimary, 0.26)
+    readonly property color notchOnSelectedContainer: notchSurfaceText
+
+    function notchReadableColor(color, fallback, target) {
+        const minRatio = target !== undefined ? target : 7;
+        if (!color)
+            return fallback || notchSurfaceText;
+        const alpha = color.a;
+        const opaque = Qt.rgba(color.r, color.g, color.b, 1);
+        if (!lightSurfaces && Contrast.ratio(opaque, notchSurface) >= 4.5)
+            return color;
+        if (Contrast.ratio(opaque, notchSurface) >= minRatio)
+            return color;
+        if (fallback) {
+            const fbOpaque = Qt.rgba(fallback.r, fallback.g, fallback.b, 1);
+            if (Contrast.ratio(fbOpaque, notchSurface) >= minRatio)
+                return withAlpha(fbOpaque, alpha);
+        }
+        const hct = Hct.toHct(opaque);
+        const minTone = Math.max(hct.tone, 76);
+        let lifted = Hct.fromHct(hct.hue, hct.chroma, minTone);
+        if (Contrast.ratio(lifted, notchSurface) < minRatio)
+            lifted = Hct.fromHct(hct.hue, Math.min(hct.chroma, 36), 82);
+        return withAlpha(lifted, alpha);
+    }
+
+    function notchAdaptPalette() {
+        return {
+            "surfaceText": surfaceText,
+            "notchSurfaceText": notchSurfaceText,
+            "surfaceVariantText": surfaceVariantText,
+            "notchSurfaceVariantText": notchSurfaceVariantText,
+            "primary": primary,
+            "notchPrimary": notchPrimary,
+            "secondary": secondary,
+            "notchSecondary": notchSecondary,
+            "tertiary": tertiary,
+            "notchTertiary": notchTertiary,
+            "error": error,
+            "notchError": notchError,
+            "warning": warning,
+            "notchWarning": notchWarning,
+            "info": info,
+            "notchInfo": notchInfo,
+            "outline": outline,
+            "outlineVariant": outlineVariant,
+            "notchOutline": notchSurfaceVariantText
+        };
+    }
     readonly property real containerSaturation: typeof SettingsData === "undefined" ? 1 : SettingsData.containerSaturation / 100
     readonly property real containerTint: (currentThemeData.containerTint ?? Tonal.defaultTint(surfaceContainer)) * containerSaturation
     // softContainer steps below its base on light surfaces, and the dim host is the lowest role there
@@ -1754,6 +1813,50 @@ Singleton {
 
     property color widgetActiveIconColor: widgetActiveColorOver(widgetIconColor)
     property color widgetActiveTextColor: widgetActiveColorOver(widgetTextColor)
+
+    function notchWidgetAccentColor(mode, customColor, fallback) {
+        switch (mode) {
+        case "primary":
+            return notchPrimary;
+        case "secondary":
+            return notchSecondary;
+        case "tertiary":
+            return notchTertiary;
+        case "custom":
+            return notchReadableColor(safeColor(customColor, fallback), fallback, 4.5);
+        default:
+            return fallback;
+        }
+    }
+
+    readonly property color notchWidgetIconColor: {
+        if (typeof SettingsData === "undefined")
+            return notchSurfaceText;
+        return notchWidgetAccentColor(SettingsData.widgetIconColor, SettingsData.widgetIconCustomColor, notchSurfaceText);
+    }
+
+    readonly property color notchWidgetInactiveIconColor: withAlpha(notchWidgetIconColor, 0.6)
+
+    readonly property color notchWidgetTextColor: {
+        if (typeof SettingsData === "undefined")
+            return notchSurfaceText;
+        switch (SettingsData.widgetColorMode) {
+        case "colorful":
+            return notchPrimary;
+        case "default":
+        default:
+            return notchSurfaceText;
+        }
+    }
+
+    function notchWidgetActiveColorOver(neutral) {
+        if (typeof SettingsData === "undefined")
+            return notchPrimary;
+        return notchWidgetAccentColor(SettingsData.widgetActiveColor, SettingsData.widgetActiveCustomColor, neutral);
+    }
+
+    readonly property color notchWidgetActiveIconColor: notchWidgetActiveColorOver(notchWidgetIconColor)
+    readonly property color notchWidgetActiveTextColor: notchWidgetActiveColorOver(notchWidgetTextColor)
 
     function barIconSize(barThickness, offset, maximizeIcon, iconScale) {
         const defaultOffset = offset !== undefined ? offset : -6;

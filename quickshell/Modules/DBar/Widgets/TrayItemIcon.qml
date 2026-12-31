@@ -16,11 +16,13 @@ Item {
     property real iconSaturation: tray ? tray.trayIconSaturation : 0
     property real iconColorization: tray ? tray.trayIconColorization : 0
     property color iconTintColor: tray ? tray.trayIconTintColor : "transparent"
-    property color iconColor: Theme.widgetIconColor
+    property color iconColor: tray ? (tray.trayIconColor ?? Theme.widgetIconColor) : Theme.widgetIconColor
     // The tint modes tint a neutral icon, and a near-black one would hide the tint on a light surface.
     readonly property color drawnIconColor: {
         if (!iconTintEnabled)
             return iconColor;
+        if (tray?.notchBlackoutActive)
+            return Theme.notchSurfaceText;
         return iconColorization > 0 && Theme.lightSurfaces ? Theme.surfaceVariantText : Theme.surfaceText;
     }
     property color fallbackTextColor: tray ? (tray.trayTextColor ?? Theme.widgetTextColor) : Theme.widgetTextColor

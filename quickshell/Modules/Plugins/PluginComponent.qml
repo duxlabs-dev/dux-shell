@@ -3,6 +3,7 @@ import Quickshell.Io
 import qs.Common
 import qs.DCommon.Widgets
 import qs.Services
+import "../../Common/NotchMenubar.js" as NotchMenubar
 
 Item {
     id: root
@@ -60,8 +61,8 @@ Item {
     property string pillIcon: ""
     property string pillText: ""
     property bool pillActive: false
-    property color pillIconColor: pillActive ? Theme.widgetActiveIconColor : (notchBlackoutActive ? Theme.notchSurfaceText : Theme.widgetIconColor)
-    property color pillTextColor: pillActive ? Theme.widgetActiveTextColor : (notchBlackoutActive ? Theme.notchSurfaceText : Theme.widgetTextColor)
+    property color pillIconColor: pillActive ? (notchBlackoutActive ? Theme.notchWidgetActiveIconColor : Theme.widgetActiveIconColor) : (notchBlackoutActive ? Theme.notchWidgetIconColor : Theme.widgetIconColor)
+    property color pillTextColor: pillActive ? (notchBlackoutActive ? Theme.notchWidgetActiveTextColor : Theme.widgetActiveTextColor) : (notchBlackoutActive ? Theme.notchWidgetTextColor : Theme.widgetTextColor)
     property bool pillSpinning: false
     property Component popoutContent: null
     property real popoutWidth: 400
@@ -250,7 +251,7 @@ Item {
                     visible: pillItem.hasIcon
                     name: root.pillIcon
                     size: pillItem.effectiveIconSize
-                    color: pillItem.draggingOver ? Theme.primary : root.pillIconColor
+                    color: pillItem.draggingOver ? (root.notchBlackoutActive ? Theme.notchPrimary : Theme.primary) : root.pillIconColor
 
                     RotationAnimator on rotation {
                         from: 0
@@ -268,7 +269,7 @@ Item {
                 StyledText {
                     visible: pillItem.hasText
                     text: root.pillText
-                    color: pillItem.draggingOver ? Theme.primary : root.pillTextColor
+                    color: pillItem.draggingOver ? (root.notchBlackoutActive ? Theme.notchPrimary : Theme.primary) : root.pillTextColor
                     font.pixelSize: root.textSize
                     font.weight: Font.Medium
                     horizontalAlignment: Text.AlignHCenter
@@ -365,7 +366,268 @@ Item {
         }
     }
 
+    readonly property bool _adaptNotchCustomPill: notchBlackoutActive && Theme.lightSurfaces && (horizontalBarPill !== null || verticalBarPill !== null)
+    property var _notchColorEntries: []
+    property var _notchObservedContainers: []
+    property bool _notchSyncScheduled: false
+
+    Component {
+        id: notchColorBindingComponent
+
+        Binding {
+            property: "color"
+            restoreMode: Binding.RestoreBindingOrValue
+            when: false
+        }
+    }
+
+    function _isTextNode(item) {
+        return !!item && typeof item.text === "string" && "font" in item && "color" in item;
+    }
+
+    function _isRectNode(item) {
+        return !!item && "radius" in item && "border" in item && "color" in item && !("text" in item);
+    }
+
+    function _hasTextDescendant(item) {
+        if (!item || !item.children)
+            return false;
+        const kids = item.children;
+        for (let i = 0; i < kids.length; i++) {
+            const child = kids[i];
+            if (_isTextNode(child) || _hasTextDescendant(child))
+                return true;
+        }
+        return false;
+    }
+
+    function _findNotchEntry(item) {
+        for (let i = 0; i < _notchColorEntries.length; i++) {
+            if (_notchColorEntries[i].item === item)
+                return _notchColorEntries[i];
+        }
+        return null;
+    }
+
+    function _detachNotchEntry(entry) {
+        if (!entry)
+            return;
+        if (entry.item) {
+            try {
+                if (entry.onColor && entry.item.colorChanged)
+                    entry.item.colorChanged.disconnect(entry.onColor);
+            } catch (e) {}
+            try {
+                if (entry.onText && entry.item.textChanged)
+                    entry.item.textChanged.disconnect(entry.onText);
+            } catch (e) {}
+            try {
+                if (entry.onVisible && entry.item.visibleChanged)
+                    entry.item.visibleChanged.disconnect(entry.onVisible);
+            } catch (e) {}
+            try {
+                if (entry.onDestruction && entry.item.Component)
+                    entry.item.Component.destruction.disconnect(entry.onDestruction);
+            } catch (e) {}
+        }
+        if (entry.binding) {
+            entry.binding.when = false;
+            entry.binding.destroy();
+            entry.binding = null;
+        }
+    }
+
+    function _clearNotchColorAdapters() {
+        for (let i = 0; i < _notchObservedContainers.length; i++) {
+            const obs = _notchObservedContainers[i];
+            if (obs && obs.item && obs.onChildren) {
+                try {
+                    obs.item.childrenChanged.disconnect(obs.onChildren);
+                } catch (e) {}
+            }
+        }
+        _notchObservedContainers = [];
+        for (let i = 0; i < _notchColorEntries.length; i++)
+            _detachNotchEntry(_notchColorEntries[i]);
+        _notchColorEntries = [];
+    }
+
+    function _resyncNotchEntry(entry) {
+        if (!entry || !entry.item || !entry.binding)
+            return;
+        if (!_adaptNotchCustomPill) {
+            entry.binding.when = false;
+            return;
+        }
+        if (entry.syncing)
+            return;
+        entry.syncing = true;
+        try {
+            entry.binding.when = false;
+            const raw = entry.item.color;
+            if (!raw || raw.a <= 0.001)
+                return;
+            if (entry.isRect && raw.a >= 0.5 && _hasTextDescendant(entry.item))
+                return;
+            const adapted = NotchMenubar.adaptColorForBlack(raw, Theme.notchAdaptPalette(), c => Theme.notchReadableColor(Qt.rgba(c.r, c.g, c.b, c.a), Theme.notchSurfaceText, 4.5), 4.5);
+            if (adapted) {
+                entry.binding.value = Qt.rgba(adapted.r, adapted.g, adapted.b, adapted.a);
+                entry.binding.when = true;
+            }
+        } finally {
+            entry.syncing = false;
+        }
+    }
+
+    function _trackNotchContainer(item) {
+        if (!item || !item.childrenChanged)
+            return;
+        for (let i = 0; i < _notchObservedContainers.length; i++) {
+            if (_notchObservedContainers[i].item === item)
+                return;
+        }
+        const onChildren = () => root._scheduleNotchColorSync();
+        item.childrenChanged.connect(onChildren);
+        _notchObservedContainers.push({
+            "item": item,
+            "onChildren": onChildren
+        });
+    }
+
+    function _trackNotchItem(item, isRect) {
+        let entry = _findNotchEntry(item);
+        if (!entry) {
+            const binding = notchColorBindingComponent.createObject(item, {
+                "target": item
+            });
+            if (!binding)
+                return;
+            entry = {
+                "item": item,
+                "binding": binding,
+                "isRect": isRect,
+                "syncing": false,
+                "onColor": null,
+                "onText": null,
+                "onVisible": null,
+                "onDestruction": null
+            };
+            entry.onColor = () => {
+                if (!entry.syncing && entry.binding && !entry.binding.when)
+                    Qt.callLater(() => root._resyncNotchEntry(entry));
+            };
+            entry.onVisible = () => {
+                if (!entry.syncing)
+                    Qt.callLater(() => root._resyncNotchEntry(entry));
+            };
+            entry.onDestruction = () => {
+                const idx = root._notchColorEntries.indexOf(entry);
+                if (idx >= 0)
+                    root._notchColorEntries.splice(idx, 1);
+                entry.binding = null;
+                entry.item = null;
+            };
+            if (item.colorChanged)
+                item.colorChanged.connect(entry.onColor);
+            if (!isRect && item.textChanged) {
+                entry.onText = () => {
+                    if (!entry.syncing)
+                        Qt.callLater(() => root._resyncNotchEntry(entry));
+                };
+                item.textChanged.connect(entry.onText);
+            }
+            if (item.visibleChanged)
+                item.visibleChanged.connect(entry.onVisible);
+            if (item.Component && item.Component.destruction)
+                item.Component.destruction.connect(entry.onDestruction);
+            _notchColorEntries.push(entry);
+        }
+        _resyncNotchEntry(entry);
+    }
+
+    function _walkNotchSubtree(item) {
+        if (!item)
+            return;
+        _trackNotchContainer(item);
+        if (_isTextNode(item))
+            _trackNotchItem(item, false);
+        else if (_isRectNode(item))
+            _trackNotchItem(item, true);
+        const kids = item.children;
+        if (!kids)
+            return;
+        for (let i = 0; i < kids.length; i++)
+            _walkNotchSubtree(kids[i]);
+    }
+
+    function _syncNotchCustomPillColors() {
+        _notchSyncScheduled = false;
+        if (!_adaptNotchCustomPill) {
+            _clearNotchColorAdapters();
+            return;
+        }
+        if (horizontalBarPill !== null && horizontalPill.contentItem)
+            _walkNotchSubtree(horizontalPill.contentItem);
+        if (verticalBarPill !== null && verticalPill.contentItem)
+            _walkNotchSubtree(verticalPill.contentItem);
+        for (let i = _notchColorEntries.length - 1; i >= 0; i--) {
+            const entry = _notchColorEntries[i];
+            if (!entry || !entry.item || !entry.binding) {
+                _notchColorEntries.splice(i, 1);
+                continue;
+            }
+            _resyncNotchEntry(entry);
+        }
+    }
+
+    function _scheduleNotchColorSync() {
+        if (_notchSyncScheduled)
+            return;
+        _notchSyncScheduled = true;
+        Qt.callLater(_syncNotchCustomPillColors);
+    }
+
+    on_AdaptNotchCustomPillChanged: _scheduleNotchColorSync()
+
+    Connections {
+        target: Theme
+        enabled: root._adaptNotchCustomPill
+        function onSurfaceTextChanged() {
+            root._scheduleNotchColorSync();
+        }
+        function onSurfaceVariantTextChanged() {
+            root._scheduleNotchColorSync();
+        }
+        function onPrimaryChanged() {
+            root._scheduleNotchColorSync();
+        }
+        function onErrorChanged() {
+            root._scheduleNotchColorSync();
+        }
+        function onNotchSurfaceTextChanged() {
+            root._scheduleNotchColorSync();
+        }
+        function onNotchPrimaryChanged() {
+            root._scheduleNotchColorSync();
+        }
+    }
+
+    Connections {
+        target: horizontalPill
+        function onContentItemChanged() {
+            root._scheduleNotchColorSync();
+        }
+    }
+
+    Connections {
+        target: verticalPill
+        function onContentItemChanged() {
+            root._scheduleNotchColorSync();
+        }
+    }
+
     Component.onDestruction: {
+        _clearNotchColorAdapters();
         if (attachedActive)
             surfaceContext.dismissExpansion();
     }

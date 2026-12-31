@@ -172,7 +172,9 @@ BasePill {
                     fontSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
                     availableWidth: root.widgetThickness
                     textColor: root.contentColor
-                    dateColor: vertical ? Theme.primary : root.contentColor
+                    dateColor: vertical ? root.defaultAccentColor : root.contentColor
+                    separatorColor: root.defaultOutlineColor
+                    mutedColor: root.defaultMutedColor
                 }
 
                 Rectangle {
@@ -180,7 +182,7 @@ BasePill {
                     width: Math.max(height, badgeText.implicitWidth + Theme.spacingXS * 2)
                     height: badgeText.implicitHeight + Theme.spacingXXS * 2
                     radius: Theme.fullRadius(width, height)
-                    color: Theme.error
+                    color: root.defaultErrorColor
 
                     StyledText {
                         id: badgeText
