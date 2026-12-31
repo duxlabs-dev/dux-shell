@@ -3,6 +3,8 @@ package screenshot
 import (
 	"bytes"
 	"encoding/binary"
+	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -75,5 +77,84 @@ func TestReadPPM(t *testing.T) {
 	want := []byte{0x02, 0x01, '\n', 0xFF, 0x30, 0x20, 0x10, 0xFF}
 	if buf.Width != 2 || buf.Height != 1 || !bytes.Equal(buf.Data()[:8], want) {
 		t.Fatalf("got %dx%d % x, want 2x1 % x", buf.Width, buf.Height, buf.Data()[:8], want)
+	}
+}
+
+func TestEncodeBufferPPM(t *testing.T) {
+	cases := []struct {
+		name   string
+		format PixelFormat
+		stride int
+	}{
+		{"XRGB8888", FormatXRGB8888, 16},
+		{"ARGB8888", FormatARGB8888, 16},
+		{"XBGR8888", FormatXBGR8888, 16},
+		{"ABGR8888", FormatABGR8888, 16},
+		{"XRGB2101010", FormatXRGB2101010, 16},
+		{"ARGB2101010", FormatARGB2101010, 16},
+		{"XBGR2101010", FormatXBGR2101010, 16},
+		{"ABGR2101010", FormatABGR2101010, 16},
+		{"XRGB8888_padded_stride", FormatXRGB8888, 24},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			buf, err := CreateShmBuffer(4, 3, tc.stride)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer buf.Close()
+			buf.Format = tc.format
+			data := buf.Data()
+			for i := 0; i < len(data); i += 4 {
+				binary.LittleEndian.PutUint32(data[i:], uint32(i*2654435761))
+			}
+
+			img := BufferToImageWithFormat(buf, uint32(tc.format))
+			want := []byte(fmt.Sprintf("P6\n%d %d\n255\n", buf.Width, buf.Height))
+			for y := range buf.Height {
+				for x := range buf.Width {
+					off := y*img.Stride + x*4
+					want = append(want, img.Pix[off+0], img.Pix[off+1], img.Pix[off+2])
+				}
+			}
+
+			var got bytes.Buffer
+			if err := EncodeBufferPPM(&got, buf, uint32(tc.format)); err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(got.Bytes(), want) {
+				t.Fatalf("EncodeBufferPPM output mismatch for %s:\ngot:  % x\nwant: % x", tc.name, got.Bytes(), want)
+			}
+		})
+	}
+}
+
+func TestEncodeBufferPPMEmpty(t *testing.T) {
+	var out bytes.Buffer
+	if err := EncodeBufferPPM(&out, &ShmBuffer{Width: 0, Height: 2}, uint32(FormatXRGB8888)); err == nil || out.Len() != 0 {
+		t.Fatalf("zero width: err=%v len=%d", err, out.Len())
+	}
+}
+
+func BenchmarkEncodeBufferPPM4K(b *testing.B) {
+	buf, err := CreateShmBuffer(3840, 2160, 3840*4)
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer buf.Close()
+	for _, tc := range []struct {
+		name   string
+		format PixelFormat
+	}{
+		{"8bit", FormatXRGB8888},
+		{"10bit", FormatXRGB2101010},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			for b.Loop() {
+				if err := EncodeBufferPPM(io.Discard, buf, uint32(tc.format)); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
 	}
 }

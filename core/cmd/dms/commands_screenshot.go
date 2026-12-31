@@ -680,7 +680,7 @@ func writeImageToStdout(buf *screenshot.ShmBuffer, format screenshot.Format, qua
 	case screenshot.FormatJPEG:
 		return screenshot.EncodeBufferJPEG(os.Stdout, buf, pixelFormat, quality)
 	case screenshot.FormatPPM:
-		return screenshot.EncodePPM(os.Stdout, screenshot.BufferToImageWithFormat(buf, pixelFormat))
+		return screenshot.EncodeBufferPPM(os.Stdout, buf, pixelFormat)
 	default:
 		return screenshot.EncodeBufferPNG(os.Stdout, buf, pixelFormat, cicp)
 	}
