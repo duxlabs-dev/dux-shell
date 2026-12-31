@@ -40,6 +40,8 @@ Item {
     function openWidgetPopout(spec) {
         if (!spec)
             return false;
+        if (spec.mode !== "hover")
+            pendingOpen = null;
         // A widget inside the island opens the island's own activity rather than a bar popout.
         if (surfaceContext.islandController && spec.islandActivity)
             return surfaceContext.islandController.requestActivity(spec.islandActivity, true, spec.mode !== "hover");
@@ -54,7 +56,8 @@ Item {
 
         let popout = _resolvePopoutFromLoader(spec.loader);
         if (!popout) {
-            _queuePopoutLoaderOpen(spec);
+            if (spec.mode !== "hover")
+                _queuePopoutLoaderOpen(spec);
             return false;
         }
         return _finishWidgetPopoutOpen(spec, popout);
@@ -80,7 +83,7 @@ Item {
     }
     Connections {
         target: root.pendingOpen?.loader ?? null
-        function onLoaded() {
+        function onItemChanged() {
             const request = root.pendingOpen;
             root.pendingOpen = null;
             if (!request?.loader?.item)
@@ -92,6 +95,7 @@ Item {
     function _finishWidgetPopoutOpen(spec, popout) {
         if (spec.registration && !BarWidgetService.registrationActive(spec.registration, true))
             return false;
+        pendingOpen = null;
         const effectiveBarConfig = barConfig;
         const barPosition = getBarPosition();
         const widgetSection = spec.section || "right";
