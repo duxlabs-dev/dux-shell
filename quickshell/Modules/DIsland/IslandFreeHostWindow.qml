@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Services
+import qs.Widgets
 
 PanelWindow {
     id: root
@@ -122,8 +123,21 @@ PanelWindow {
     WlrLayershell.keyboardFocus: islandChrome.keyboardFocusPolicy
     BackgroundEffect.blurRegion: root.blurWanted && BlurService.enabled && BlurService.available && body.surfaceOpacity > 0 && body.surfaceOpacity < 1 ? surfaceBlurRegion : null
 
-    Region {
+    BlurMask {
+        targetWindow: root
+        // Settled values, since surfaceOpacity follows each expand.
+        fillAlpha: body.setting("islandHighContrast") ? 1 : BlurService.lowestAlpha([SettingsData.barTransparency(root.barConfig), body.setting("islandExpandedOpacity")])
+        // Idle dimming fades the whole dot through item opacity, and a clear compact fill makes the expanded one
+        // fade in through its color animation.
+        sharp: (!root.dot || root.idleOpacity >= 1) && (SettingsData.barTransparency(root.barConfig) > 0 || body.setting("islandExpandedOpacity") >= 1)
+    }
+
+    BlurRegion {
         id: surfaceBlurRegion
+
+        targetWindow: root
+        fillAlpha: body.surfaceOpacity
+        maskSafe: true
 
         readonly property real left: body.x + body.currentVisualX
         readonly property real top: body.y + body.currentVisualY

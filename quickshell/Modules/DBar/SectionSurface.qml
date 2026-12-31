@@ -79,8 +79,9 @@ Item {
             origin.y: canvas.height / 2
         }
 
-        Rectangle {
+        MaskedRectangle {
             id: body
+            maskSafe: true
             anchors.fill: parent
             color: root.fillColor
             topLeftRadius: 0
@@ -90,6 +91,7 @@ Item {
         }
 
         GothCorner {
+            maskSafe: true
             visible: !root.startAttached && root.startAlongR > 0 && root.startCrossR > 0
             radiusX: root.startAlongR
             radiusY: root.startCrossR
@@ -100,6 +102,7 @@ Item {
         }
 
         GothCorner {
+            maskSafe: true
             visible: !root.endAttached && root.endAlongR > 0 && root.endCrossR > 0
             radiusX: root.endAlongR
             radiusY: root.endCrossR
@@ -110,6 +113,7 @@ Item {
         }
 
         GothCorner {
+            maskSafe: true
             visible: root.startAttached && root.startAlongR > 0 && root.startCrossR > 0
             radiusX: root.startAlongR
             radiusY: root.startCrossR
@@ -120,6 +124,7 @@ Item {
         }
 
         GothCorner {
+            maskSafe: true
             visible: root.endAttached && root.endAlongR > 0 && root.endCrossR > 0
             radiusX: root.endAlongR
             radiusY: root.endCrossR

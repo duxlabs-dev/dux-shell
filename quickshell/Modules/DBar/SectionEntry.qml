@@ -64,6 +64,8 @@ Item {
     readonly property real overflowPriority: OverflowLayout.priority(itemData)
     readonly property bool inOverflow: overflowMode === "always" || sectionContext.overflowIndices.includes(occurrenceOrder)
     readonly property bool inPopup: inOverflow && sectionContext.overflowOpen && !!sectionContext.overflowParent
+    // A plugin has no noBackground of its own, its pill follows the bar's.
+    readonly property bool paintsPill: !!widgetItem && ("noBackground" in widgetItem ? !widgetItem.noBackground : "horizontalBarPill" in widgetItem && !widgetItem.barConfig?.noBackground)
     readonly property bool participates: !inOverflow && revealed > 0
     readonly property bool presentationLive: !inOverflow || inPopup
     property real popupX: 0
@@ -95,7 +97,8 @@ Item {
             // On the widget, not the slot: the bar editor sets the slot's opacity while dragging. The overflow only
             // lays out available entries, so a hidden one would draw at full size on top of the first. Hide it with
             // opacity, not visible: a hidden parent makes the widget report itself invisible, and it could never return.
-            opacity: root.inOverflow ? (root.available ? 1 : 0) : root.presence
+            // Where a fade would hold the blur back, the pill only slides.
+            opacity: root.inOverflow ? (root.available ? 1 : 0) : root.paintsPill && blurBarWindow?.pillFadeHidesBlur ? Math.ceil(root.presence) : root.presence
             enabled: root.presentationLive && (!root.inOverflow || root.available)
             live: root.presentationLive
             sectionContext: root.sectionContext

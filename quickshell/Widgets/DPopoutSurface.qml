@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Common
 import "../Common/PopoutBounds.js" as PopoutBounds
@@ -30,6 +31,26 @@ DIdleSurface {
             bounds = PopoutBounds.unite(bounds, host.renderBounds);
         }
         return Qt.rect(bounds.x, bounds.y, bounds.width, bounds.height);
+    }
+
+    // Window opacity fades the popout's blur with it. Every host shares this window, so it takes the highest of their
+    // fades and each host makes up the rest with item opacity. -1 without a host.
+    readonly property real fadeOpacity: {
+        let highest = -1;
+        for (const child of hostItem.children) {
+            if (child.host)
+                highest = Math.max(highest, child.host.windowAlpha);
+        }
+        return highest;
+    }
+    property bool _faded: false
+    // Assigned, since attaching HyprlandWindow on other compositors logs a warning.
+    onFadeOpacityChanged: {
+        // Kept when the last host leaves, or its final frame would show at full opacity.
+        if (fadeOpacity < 0 || (fadeOpacity === 1 && !_faded))
+            return;
+        _faded = fadeOpacity < 1;
+        root.HyprlandWindow.opacity = fadeOpacity;
     }
 
     kind: "popout"

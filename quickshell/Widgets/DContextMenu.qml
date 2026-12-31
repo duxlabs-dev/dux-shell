@@ -379,7 +379,7 @@ Item {
                 height: root.effectiveMenuHeight
                 color: Theme.readableSurfaceHigh
                 radius: root.menuRadius
-                border.color: BlurService.standaloneBorderColor
+                border.color: BlurService.borderOver(color, BlurService.standaloneBorderColor)
                 border.width: BlurService.standaloneBorderWidth
                 opacity: root.openState ? 1 : 0
                 transform: Scale {

@@ -131,7 +131,7 @@ PanelWindow {
         height: tileFlow.height + Theme.spacingXS + Theme.spacingS
         color: Theme.floatingSurface
         radius: Theme.windowRadius
-        border.color: BlurService.borderColor
+        border.color: BlurService.borderOver(color, BlurService.borderColor)
         border.width: BlurService.borderWidth
 
         HoverHandler {

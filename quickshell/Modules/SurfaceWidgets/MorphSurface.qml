@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 
-Rectangle {
+MaskedRectangle {
     required property var motion
     width: Math.max(0, motion.currentWidth)
     height: Math.max(0, motion.currentHeight)

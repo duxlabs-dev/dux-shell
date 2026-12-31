@@ -103,6 +103,7 @@ Item {
     }
     readonly property real surfaceOpacity: root.effectiveSurfaceColor.a
     readonly property bool shadowEnabled: !root.chromeless && root.surfaceOpacity > 0 && Theme.elevationEnabled && SettingsData.barElevationEnabled
+    readonly property real shadowAlpha: shadowEnabled ? Theme.elevationShadowAlpha(Theme.elevationLevel2) : 0
     readonly property string autoBarShadowDirection: root.controller.edge
     readonly property string effectiveShadowDirection: Theme.elevationLightDirection === "autoBar" ? autoBarShadowDirection : Theme.elevationLightDirection
     readonly property real currentSurfaceRadius: Math.max(0, motion.currentTopLeftRadius, motion.currentBottomLeftRadius)
@@ -439,6 +440,10 @@ Item {
     MorphSurface {
         id: island
         motion: root.surfaceMotion
+        maskSafe: true
+        shadowAlpha: !root.embedded || (root.ownColor && root.embeddedOverhang > 0) ? root.shadowAlpha : 0
+        // With a color of its own the overhang paints the same edge again.
+        layers: root.embedded && root.ownColor && root.embeddedOverhang > 0 ? 2 : 1
 
         x: root.currentVisualX
         y: root.currentVisualY
@@ -447,7 +452,7 @@ Item {
         // Embedded, the band already paints the in-band strip; overhangFill draws the rest, so a translucent band never double-alphas.
         color: root.embedded && !root.ownColor ? "transparent" : root.effectiveSurfaceColor
         border.width: root.notificationAccentColor !== "transparent" ? 1.5 : root.embedded ? 0 : (root.highContrast ? 2 : (root.popupStyled && !root.notch ? BlurService.borderWidth : 0))
-        border.color: root.notificationAccentColor !== "transparent" ? root.notificationAccentColor : (root.highContrast ? Theme.outlineStrong : (root.popupStyled && !root.notch ? BlurService.borderColor : "transparent"))
+        border.color: root.notificationAccentColor !== "transparent" ? root.notificationAccentColor : (root.highContrast ? Theme.outlineStrong : (root.popupStyled && !root.notch ? BlurService.borderOver(root.effectiveSurfaceColor, BlurService.borderColor) : "transparent"))
 
         Behavior on color {
             ColorAnimation {
@@ -465,7 +470,8 @@ Item {
             }
         }
 
-        Rectangle {
+        MaskedRectangle {
+            maskSafe: true
             anchors.fill: parent
             visible: root.compactBackground && !root.ownColor && opacity > 0
             opacity: 1 - root.morphProgress
@@ -616,6 +622,8 @@ Item {
     readonly property real joinCrossRadius: root.notch ? Math.max(0, Math.min(root.joinRadius, root.controller.compactFaceThickness - Math.min(root.controller.compactFaceThickness / 2, root.controller.pillRadius))) : root.joinRadius
     // Where the join corners sit: the band's inner edge when embedded, the screen edge for a notch.
     readonly property real joinCross: root.notch === root.farEdge ? root.crossExtent : 0
+    // With a color of its own the island is painted over its overhang, and the corners take the tone of both.
+    readonly property color joinColor: root.embeddedOverhang > 0 ? BlurService.borderOver(root.effectiveSurfaceColor, island.color) : root.effectiveSurfaceColor
     readonly property var joinCorners: joinChrome.item ? [joinChrome.item.leadingCorner, joinChrome.item.trailingCorner] : []
 
     // A Loader, not visible:, so islands and dots skip these per-frame motion bindings.
@@ -651,6 +659,9 @@ Item {
                         id: overhang
 
                         motion: root.surfaceMotion
+                        maskSafe: true
+                        shadowAlpha: root.shadowAlpha
+                        layers: root.ownColor ? 2 : 1
                         x: root.currentVisualX - overhangClip.x
                         y: root.currentVisualY - overhangClip.y
                         width: root.currentVisualWidth
@@ -663,10 +674,13 @@ Item {
             GothCorner {
                 id: leadingCorner
 
+                maskSafe: true
+                shadowAlpha: root.shadowAlpha
+                outerShadow: island.color.a > 0 && root.embeddedOverhang > 0
                 visible: root.joinRadius > 0 && root.joinCrossRadius > 0
                 radiusX: root.isVertical ? root.joinCrossRadius : root.joinRadius
                 radiusY: root.isVertical ? root.joinRadius : root.joinCrossRadius
-                color: root.effectiveSurfaceColor
+                color: root.joinColor
                 corner: root.isVertical ? (root.farEdge ? "topLeft" : "topRight") : (root.farEdge ? "topLeft" : "bottomLeft")
                 x: root.isVertical ? (root.farEdge ? root.joinCross - radiusX : root.joinCross) : root.currentVisualX - radiusX
                 y: root.isVertical ? root.currentVisualY - radiusY : (root.farEdge ? root.joinCross - radiusY : root.joinCross)
@@ -675,10 +689,13 @@ Item {
             GothCorner {
                 id: trailingCorner
 
+                maskSafe: true
+                shadowAlpha: root.shadowAlpha
+                outerShadow: island.color.a > 0 && root.embeddedOverhang > 0
                 visible: root.joinRadius > 0 && root.joinCrossRadius > 0
                 radiusX: root.isVertical ? root.joinCrossRadius : root.joinRadius
                 radiusY: root.isVertical ? root.joinRadius : root.joinCrossRadius
-                color: root.effectiveSurfaceColor
+                color: root.joinColor
                 corner: root.isVertical ? (root.farEdge ? "bottomLeft" : "bottomRight") : (root.farEdge ? "topRight" : "bottomRight")
                 x: root.isVertical ? (root.farEdge ? root.joinCross - radiusX : root.joinCross) : root.currentVisualX + root.currentVisualWidth
                 y: root.isVertical ? root.currentVisualY + root.currentVisualHeight : (root.farEdge ? root.joinCross - radiusY : root.joinCross)
