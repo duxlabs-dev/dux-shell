@@ -499,7 +499,7 @@ Column {
         SettingsCard {
             id: crashHistoryCard
 
-            property var crashes: []
+            property var crashes: null
 
             function refresh() {
                 CrashService.fetchHistory(history => {
@@ -514,18 +514,20 @@ Column {
             tags: ["notification", "crash", "coredump", "bug", "report", "history"]
             collapsible: true
             expanded: false
-            Component.onCompleted: refresh()
+            onContentWantedChanged: if (contentWanted)
+                refresh()
 
             Connections {
                 target: DMSService
 
                 function onCoredumpStateUpdate() {
-                    crashHistoryCard.refresh();
+                    if (crashHistoryCard.contentWanted)
+                        crashHistoryCard.refresh();
                 }
             }
 
             SettingsRow {
-                visible: crashHistoryCard.crashes.length === 0
+                visible: crashHistoryCard.crashes?.length === 0
                 title: I18n.tr("No crashes", "notification settings, shown when the list of crashed programs is empty")
             }
 
