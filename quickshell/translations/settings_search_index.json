@@ -6921,15 +6921,15 @@
     "keywords": [
       "random",
       "screensaver",
-      "shuffle",
-      "video"
+      "shuffle"
     ],
     "parentLabel": "Security",
     "card": "Video screensaver",
     "context": [
       "cycling",
       "lock",
-      "screen"
+      "screen",
+      "video"
     ]
   },
   {
@@ -7144,15 +7144,15 @@
     "category": "Lock screen",
     "keywords": [
       "movie",
-      "screensaver",
-      "video"
+      "screensaver"
     ],
     "parentLabel": "Security",
     "card": "Video screensaver",
     "context": [
       "animation",
       "lock",
-      "screen"
+      "screen",
+      "video"
     ]
   },
   {
@@ -7161,26 +7161,22 @@
     "tabIndex": 11,
     "category": "Lock screen",
     "keywords": [
-      "animated",
+      "animated"
+    ],
+    "parentLabel": "Security",
+    "description": "Play the desktop video wallpaper while the lock screen is visible",
+    "card": "Appearance",
+    "context": [
       "background",
       "bg",
       "desktop",
       "image",
       "lock",
-      "lockscreen",
-      "login",
-      "password",
       "picture",
-      "play",
       "screen",
-      "security",
       "video",
-      "visible",
-      "wallpaper",
-      "while"
-    ],
-    "parentLabel": "Security",
-    "description": "Play the desktop video wallpaper while the lock screen is visible"
+      "wallpaper"
+    ]
   },
   {
     "section": "lockScreenPowerOffMonitorsOnLock",
@@ -7322,15 +7318,15 @@
     "category": "Lock screen",
     "keywords": [
       "movie",
-      "screensaver",
-      "video"
+      "screensaver"
     ],
     "parentLabel": "Security",
     "icon": "movie",
     "context": [
       "animation",
       "lock",
-      "screen"
+      "screen",
+      "video"
     ]
   },
   {
@@ -11708,14 +11704,14 @@
     "category": "Default apps",
     "keywords": [
       "player",
-      "video",
       "viewer"
     ],
     "parentLabel": "Applications",
     "icon": "movie",
     "context": [
       "image",
-      "music"
+      "music",
+      "video"
     ]
   },
   {
@@ -16125,13 +16121,13 @@
     "category": "Automatic cycling",
     "keywords": [
       "end",
-      "live",
-      "video"
+      "live"
     ],
     "parentLabel": "Appearance",
     "description": "Video wallpapers play once, then the next wallpaper is shown",
     "context": [
-      "cycling"
+      "cycling",
+      "video"
     ]
   },
   {
@@ -18813,8 +18809,7 @@
     "category": "Wallpapers",
     "keywords": [
       "animated",
-      "pause",
-      "video"
+      "pause"
     ],
     "parentLabel": "Appearance",
     "card": "Wallpaper",
@@ -18828,6 +18823,7 @@
       "image",
       "picture",
       "power",
+      "video",
       "wallpaper"
     ]
   },
@@ -20201,8 +20197,7 @@
     "category": "Alerts & suppression",
     "keywords": [
       "game",
-      "suppress",
-      "video"
+      "suppress"
     ],
     "parentLabel": "Digital wellbeing",
     "description": "Postpones breaks while an app is fullscreen",
@@ -20210,6 +20205,7 @@
     "context": [
       "break",
       "fullscreen",
+      "video",
       "wellbeing"
     ]
   },
