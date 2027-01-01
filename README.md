@@ -1,4 +1,4 @@
-# Dux Modular Shell _(dms)_
+# Dux Modular Shell (dms)
 
 ![Editing the DMS control center with the widget picker open](docs/screenshots/shell.png)
 
