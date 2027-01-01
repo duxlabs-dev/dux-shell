@@ -87,6 +87,7 @@ function service(globals) {
         "screenAutoTargets",
         "screenBrightnessTargets",
         "sliderDefaultTargets",
+        "isLedDevice",
         "isKeyboardBacklight",
         "keyboardBacklightDevices",
         "resolveIpcTargets",
@@ -752,9 +753,6 @@ test("setGroupBrightness emits full group atomically, updateSingleDevice preserv
         devices: [kbdA, kbdB, bl, ddc],
         deviceBrightness: { [kbdA.id]: 0, [kbdB.id]: 0, [bl.id]: 50, [ddc.id]: 50 },
         CacheData: { brightnessDevicePins: { "DP-1": [ddc.id] } },
-        clearDevicePendingOsd(id) {
-            delete context.pendingOsdDevices[id];
-        },
         brightnessChanged(showOsd, ids) {
             events.push({ showOsd, ids: plain(ids), targetsDuringEmit: plain(context.lastIpcTargets()) });
         }
@@ -793,4 +791,56 @@ test("setGroupBrightness emits full group atomically, updateSingleDevice preserv
 
     assert.equal(context.screenShowsOsd({ name: "DP-1" }, [kbdA.id, bl.id]), false);
     assert.equal(context.screenShowsOsd({ name: "DP-1" }, [kbdA.id, kbdB.id]), true);
+
+    context.SettingsData.osdBrightnessExternalEnabled = false;
+    events.length = 0;
+    context.setGroupBrightness(50, [bl.id, ddc.id], false);
+    context.updateSingleDevice({ id: bl.id, class: "backlight", max: 100, currentPercent: 50 });
+    assert.deepEqual(events[0], {
+        showOsd: true,
+        ids: [bl.id, ddc.id],
+        targetsDuringEmit: [bl.id, ddc.id]
+    });
+    context.updateSingleDevice({ id: bl.id, class: "backlight", max: 100, currentPercent: 60 });
+    assert.deepEqual(events[1], {
+        showOsd: false,
+        ids: [bl.id],
+        targetsDuringEmit: [bl.id]
+    });
+    assert.deepEqual(plain(context.lastIpcTargets()), [bl.id]);
+});
+
+test("non-kbd LEDs are excluded from display selection and routing while keeping kbd alias narrow and LED-only fallback intact", () => {
+    const thinklight = { id: "leds:tpacpi::thinklight", class: "leds", max: 1, currentPercent: 0 };
+    const miscLed = { id: "leds:input21::misc", class: "leds", max: 1, currentPercent: 0 };
+    const ddc = { id: "ddc:i2c-1", class: "ddc", max: 100, currentPercent: 50 };
+    const bl = { id: "backlight:intel_backlight", class: "backlight", max: 100, currentPercent: 50 };
+
+    const initCtx = service({
+        Quickshell: { screens: [{ name: "DP-1" }] },
+        devices: [],
+        SessionData: { lastBrightnessDevice: "", getBrightnessExponential: () => false, setLastBrightnessDevice() {} },
+        CacheData: { brightnessDevicePins: {} }
+    });
+    initCtx.updateFromBrightnessState({ devices: [thinklight, ddc] });
+    assert.equal(initCtx.currentDevice, ddc.id);
+    assert.equal(initCtx.getDefaultDevice(), ddc.id);
+
+    const routeCtx = service({
+        Quickshell: { screens: [{ name: "eDP-1" }, { name: "DP-3" }, { name: "HDMI-1" }] },
+        devices: [bl, ddc, thinklight, miscLed],
+        CacheData: { brightnessDevicePins: { "DP-1": [ddc.id] } },
+        currentDevice: thinklight.id,
+        lastIpcDevice: miscLed.id
+    });
+    assert.deepEqual(plain(routeCtx.sliderDefaultTargets("DP-3", "")), [bl.id]);
+    assert.deepEqual(plain(routeCtx.screenTargets({ name: "eDP-1" })), [bl.id]);
+    assert.equal(routeCtx.screenLeadDevice({ name: "eDP-1" }), bl.id);
+    assert.equal(routeCtx.screenShowsOsd({ name: "DP-1" }, [thinklight.id]), true);
+
+    const ledOnlyCtx = service({
+        devices: [thinklight, miscLed],
+        CacheData: { brightnessDevicePins: {} }
+    });
+    assert.equal(ledOnlyCtx.getDefaultDevice(), thinklight.id);
 });

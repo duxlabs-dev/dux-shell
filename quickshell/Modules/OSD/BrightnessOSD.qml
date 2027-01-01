@@ -12,7 +12,10 @@ LevelOSD {
     readonly property var osdTargets: _validOsdTargets.length > 0 ? _validOsdTargets : BrightnessService.lastIpcTargets()
     readonly property var device: _validOsdTargets.length > 0 ? BrightnessService.getCurrentDeviceInfoByName(_validOsdTargets[0]) : BrightnessService.getCurrentDeviceInfo()
     readonly property bool exponential: Boolean(device && SessionData.getBrightnessExponential(device.id))
-    property int displayLevel: BrightnessService.brightnessLevel
+    readonly property int displayLevel: {
+        BrightnessService.brightnessVersion;
+        return _validOsdTargets.length > 0 ? BrightnessService.getDeviceBrightness(_validOsdTargets[0]) : BrightnessService.brightnessLevel;
+    }
 
     iconName: BrightnessService.brightnessIconName(device, displayLevel)
     insetIconName: BrightnessService.brightnessIconName(device)
@@ -51,7 +54,6 @@ LevelOSD {
 
     onLevelRequested: level => {
         const pct = BrightnessService.fromSliderValue(level, device);
-        displayLevel = pct;
         BrightnessService.setGroupBrightness(pct, osdTargets, true);
     }
 
@@ -63,7 +65,6 @@ LevelOSD {
                 return;
             const ids = (deviceIds || []).filter(id => Boolean(BrightnessService.getCurrentDeviceInfoByName(id)));
             root._osdTargets = ids;
-            root.displayLevel = ids.length > 0 ? BrightnessService.getDeviceBrightness(ids[0]) : BrightnessService.brightnessLevel;
             root.show();
         }
     }

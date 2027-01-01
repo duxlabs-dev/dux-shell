@@ -236,11 +236,11 @@ func (b *SysfsBackend) PercentToValueWithExponent(percent int, dev *sysfsDevice,
 	if dev.minValue == 0 {
 		if exponential {
 			value = int(math.Round(math.Pow(float64(percent)/100.0, exponent) * float64(usableRange)))
-			if value == 0 && dev.maxBrightness > 0 {
-				value = 1
-			}
 		} else {
 			value = int(math.Round(float64(percent) * float64(usableRange) / 100.0))
+		}
+		if value == 0 && dev.maxBrightness > 0 {
+			value = 1
 		}
 	} else if exponential {
 		normalizedPercent := float64(percent-1) / 99.0

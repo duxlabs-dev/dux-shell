@@ -152,12 +152,25 @@ func TestSysfsBackend_ValueToPercent(t *testing.T) {
 
 func TestSysfsBackend_ExponentialLEDNonZeroFloor(t *testing.T) {
 	b := &SysfsBackend{}
-	dev := &sysfsDevice{maxBrightness: 255, minValue: 0, class: ClassLED}
-	if got := b.PercentToValueWithExponent(1, dev, true, 2.0); got != 1 {
-		t.Errorf("PercentToValueWithExponent(1%%) = %d, want 1", got)
+	dev255 := &sysfsDevice{maxBrightness: 255, minValue: 0, class: ClassLED}
+	if got := b.PercentToValueWithExponent(1, dev255, true, 2.0); got != 1 {
+		t.Errorf("exponential PercentToValueWithExponent(1%%, max=255) = %d, want 1", got)
 	}
-	if got := b.PercentToValueWithExponent(0, dev, true, 2.0); got != 0 {
-		t.Errorf("PercentToValueWithExponent(0%%) = %d, want 0", got)
+	if got := b.PercentToValueWithExponent(0, dev255, true, 2.0); got != 0 {
+		t.Errorf("exponential PercentToValueWithExponent(0%%, max=255) = %d, want 0", got)
+	}
+
+	dev15 := &sysfsDevice{maxBrightness: 15, minValue: 0, class: ClassLED}
+	if got := b.PercentToValueWithExponent(1, dev15, false, 1.2); got != 1 {
+		t.Errorf("linear PercentToValueWithExponent(1%%, max=15) = %d, want 1", got)
+	}
+
+	dev3 := &sysfsDevice{maxBrightness: 3, minValue: 0, class: ClassLED}
+	if got := b.PercentToValueWithExponent(10, dev3, false, 1.2); got != 1 {
+		t.Errorf("linear PercentToValueWithExponent(10%%, max=3) = %d, want 1", got)
+	}
+	if got := b.PercentToValueWithExponent(0, dev3, false, 1.2); got != 0 {
+		t.Errorf("linear PercentToValueWithExponent(0%%, max=3) = %d, want 0", got)
 	}
 }
 

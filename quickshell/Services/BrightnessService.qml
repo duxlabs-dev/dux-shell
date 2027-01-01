@@ -230,8 +230,8 @@ Singleton {
             if (deviceExists) {
                 setCurrentDevice(lastDevice, false);
             } else {
-                const nonKbdDevice = devices.find(d => !d.id.toLowerCase().includes("kbd"));
-                const defaultDevice = internalPanelDevice() || nonKbdDevice || devices[0];
+                const nonLedDevice = devices.find(d => !isLedDevice(d));
+                const defaultDevice = internalPanelDevice() || nonLedDevice || devices[0];
                 setCurrentDevice(defaultDevice.id, false);
             }
         }
@@ -413,9 +413,9 @@ Singleton {
         const internal = internalPanelDevice();
         if (internal)
             return internal.id;
-        const nonKbdDevice = devices.find(d => d.class !== "backlight" && !d.id.toLowerCase().includes("kbd"));
-        if (nonKbdDevice)
-            return nonKbdDevice.id;
+        const nonLedDevice = devices.find(d => d.class !== "backlight" && !isLedDevice(d));
+        if (nonLedDevice)
+            return nonLedDevice.id;
         return devices.length > 0 ? devices[0].id : "";
     }
 
@@ -559,7 +559,7 @@ Singleton {
         if (widgetDeviceName && getCurrentDeviceInfoByName(widgetDeviceName))
             return [widgetDeviceName];
         const currentInfo = currentDevice ? getCurrentDeviceInfoByName(currentDevice) : null;
-        if (currentInfo && !isKeyboardBacklight(currentInfo))
+        if (currentInfo && !isLedDevice(currentInfo))
             return [currentDevice];
         const fallback = getDefaultDevice();
         return fallback ? [fallback] : [];
@@ -590,8 +590,12 @@ Singleton {
         return true;
     }
 
+    function isLedDevice(device) {
+        return device?.class === "leds";
+    }
+
     function isKeyboardBacklight(device) {
-        return device?.class === "leds" && deviceTail(device).toLowerCase().includes("kbd");
+        return isLedDevice(device) && deviceTail(device).toLowerCase().includes("kbd");
     }
 
     function keyboardBacklightDevices() {
@@ -684,7 +688,7 @@ Singleton {
         if (pinned.length > 0)
             return pinned;
         const lastInfo = lastIpcDevice ? getCurrentDeviceInfoByName(lastIpcDevice) : null;
-        if (lastInfo && !isKeyboardBacklight(lastInfo))
+        if (lastInfo && !isLedDevice(lastInfo))
             return lastIpcTargets();
         return screenBrightnessTargets(screen);
     }
@@ -696,7 +700,7 @@ Singleton {
         const ids = deviceIds || [];
         if (ids.some(id => pinned.includes(id)))
             return true;
-        return ids.length > 0 && ids.every(id => getCurrentDeviceInfoByName(id)?.class === "leds");
+        return ids.length > 0 && ids.every(id => isLedDevice(getCurrentDeviceInfoByName(id)));
     }
 
     function screenLeadDevice(screen) {
@@ -1025,7 +1029,7 @@ Singleton {
             const appliedValue = deviceInfo ? root.quantizeDeviceBrightness(value, deviceInfo) : Math.max(0, Math.min(100, value));
 
             root.lastIpcDevice = actualDevice;
-            if (actualDevice && actualDevice !== root.currentDevice && !root.isKeyboardBacklight(deviceInfo))
+            if (actualDevice && actualDevice !== root.currentDevice && !root.isLedDevice(deviceInfo))
                 root.setCurrentDevice(actualDevice, false);
 
             root.setGroupBrightness(appliedValue, targets);
@@ -1052,7 +1056,7 @@ Singleton {
             const currentBrightness = root.getDeviceBrightness(actualDevice);
             const deviceInfo = root.getCurrentDeviceInfoByName(actualDevice);
             root.lastIpcDevice = actualDevice;
-            if (actualDevice && actualDevice !== root.currentDevice && !root.isKeyboardBacklight(deviceInfo))
+            if (actualDevice && actualDevice !== root.currentDevice && !root.isLedDevice(deviceInfo))
                 root.setCurrentDevice(actualDevice, false);
             const newBrightness = root.stepDeviceBrightness(currentBrightness, stepValue, 1, deviceInfo);
             const appliedDelta = root.isDiscreteLedDevice(deviceInfo) ? Math.abs(newBrightness - currentBrightness) : stepValue;
@@ -1081,7 +1085,7 @@ Singleton {
             const currentBrightness = root.getDeviceBrightness(actualDevice);
             const deviceInfo = root.getCurrentDeviceInfoByName(actualDevice);
             root.lastIpcDevice = actualDevice;
-            if (actualDevice && actualDevice !== root.currentDevice && !root.isKeyboardBacklight(deviceInfo))
+            if (actualDevice && actualDevice !== root.currentDevice && !root.isLedDevice(deviceInfo))
                 root.setCurrentDevice(actualDevice, false);
             const newBrightness = root.stepDeviceBrightness(currentBrightness, stepValue, -1, deviceInfo);
             const appliedDelta = root.isDiscreteLedDevice(deviceInfo) ? Math.abs(newBrightness - currentBrightness) : stepValue;
