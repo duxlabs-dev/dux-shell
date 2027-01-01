@@ -563,23 +563,17 @@
     "tabIndex": -1,
     "category": "Notifications",
     "keywords": [
-      "alert",
-      "alerts",
-      "apps",
       "bug",
       "coredump",
       "crash",
-      "crashed",
-      "messages",
-      "notif",
-      "notification",
-      "notifications",
-      "notifs",
-      "report",
-      "toast"
+      "report"
     ],
     "page": "notifications",
-    "icon": "bug_report"
+    "icon": "bug_report",
+    "conditionKey": "crashReportsAvailable",
+    "context": [
+      "notification"
+    ]
   },
   {
     "section": "notificationHistorySaveCritical",
@@ -792,22 +786,16 @@
     "tabIndex": -1,
     "category": "Notifications",
     "keywords": [
-      "alert",
-      "alerts",
       "coredump",
       "crash",
       "debug",
       "debuginfod",
-      "download",
-      "messages",
-      "notif",
-      "notifications",
-      "notifs",
       "symbols",
-      "toast",
       "trace"
     ],
-    "page": "notifications"
+    "page": "notifications",
+    "conditionKey": "crashDebuginfodAvailable",
+    "card": "Crashed apps"
   },
   {
     "section": "controlCenterEditLayout",
@@ -1746,24 +1734,18 @@
     "tabIndex": -1,
     "category": "Notifications",
     "keywords": [
-      "alert",
-      "alerts",
       "bug",
       "coredump",
       "crash",
-      "crashes",
-      "history",
-      "messages",
-      "notif",
-      "notification",
-      "notifications",
-      "notifs",
-      "recent",
-      "report",
-      "toast"
+      "report"
     ],
     "page": "notifications",
-    "icon": "history"
+    "icon": "history",
+    "conditionKey": "crashReportsAvailable",
+    "context": [
+      "history",
+      "notification"
+    ]
   },
   {
     "section": "renderControlEnabled",
@@ -1964,24 +1946,17 @@
     "tabIndex": -1,
     "category": "Notifications",
     "keywords": [
-      "alert",
-      "alerts",
-      "app",
       "bug",
       "coredump",
       "crash",
-      "crashes",
-      "dialog",
-      "messages",
-      "notif",
-      "notification",
-      "notifications",
-      "notifs",
-      "report",
-      "show",
-      "toast"
+      "report"
     ],
-    "page": "notifications"
+    "page": "notifications",
+    "conditionKey": "crashReportsAvailable",
+    "card": "Crashed apps",
+    "context": [
+      "notification"
+    ]
   },
   {
     "section": "settingsWindowSidebarTone",
