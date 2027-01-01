@@ -78,7 +78,14 @@ Item {
         }
         themePacks.loadLibrary();
     }
-    readonly property bool iconFolderBlocked: pickedIconTheme === "System Default" || !Theme.matugenAvailable || (iconFolderProbeDone && !iconFolderProbe?.supported)
+    // Nothing while the setting is on, so it can always be turned off
+    readonly property string folderRecolorReason: {
+        if (SettingsData.iconFolderRecolor)
+            return "";
+        if (SettingsReason.matugen !== "")
+            return SettingsReason.matugen;
+        return iconFolderProbeDone && !iconFolderProbe?.supported ? I18n.tr("Not supported by this theme", "icon theme toggle reason, the picked icon pack's folders can't be recolored") : "";
+    }
 
     onPickedIconThemeChanged: {
         if (pageActive)
@@ -327,12 +334,12 @@ Item {
             }
 
             SettingsToggleRow {
-                visible: !root.pickedSelfBuiltIcons
+                visible: !root.pickedSelfBuiltIcons && (root.pickedIconTheme !== "System Default" || SettingsData.iconFolderRecolor)
                 tab: "theme"
                 tags: ["icon", "folder", "color", "recolor", "theme", "matugen", "dynamic"]
                 settingKey: "iconFolderRecolor"
                 text: I18n.tr("Match folder colors to theme", "icon theme toggle, recolors the picked icon pack's folders with the theme colors")
-                enabled: SettingsData.iconFolderRecolor || !root.iconFolderBlocked
+                disabledReason: root.folderRecolorReason
                 toggling: root.iconFolderEnabling
                 checked: SettingsData.iconFolderRecolor
                 onToggled: checked => {

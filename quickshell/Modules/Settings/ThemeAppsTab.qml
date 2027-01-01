@@ -11,6 +11,9 @@ Item {
     property var templateDetection: []
     readonly property var neovimDarkBaseThemes: ["aquarium", "ashes", "aylin", "ayu_dark", "bearded-arc", "carbonfox", "catppuccin", "chadracula", "chadracula-evondev", "chadtain", "chocolate", "darcula-dark", "dark_horizon", "decay", "default-dark", "doomchad", "eldritch", "embark", "everblush", "everforest", "falcon", "flexoki", "flouromachine", "gatekeeper", "github_dark", "gruvbox", "gruvchad", "hiberbee", "horizon", "jabuti", "jellybeans", "kanagawa", "kanagawa-dragon", "material-darker", "material-deep-ocean", "melange", "midnight_breeze", "mito-laser", "monekai", "monochrome", "mountain", "neofusion", "nightfox", "nightlamp", "nightowl", "nord", "obsidian-ember", "oceanic-next", "onedark", "onenord", "oxocarbon", "palenight", "pastelDark", "pastelbeans", "penumbra_dark", "poimandres", "radium", "rosepine", "rxyhn", "scaryforest", "seoul256_dark", "solarized_dark", "solarized_osaka", "starlight", "sweetpastel", "tokyodark", "tokyonight", "tomorrow_night", "tundra", "vesper", "vscode_dark", "wombat", "yoru", "zenburn"]
     readonly property var neovimLightBaseThemes: ["ayu_light", "blossom_light", "catppuccin-latte", "default-light", "everforest_light", "flex-light", "flexoki-light", "github_light", "gruvbox_light", "material-lighter", "nano-light", "oceanic-light", "one_light", "onenord_light", "penumbra_light", "rosepine-dawn", "seoul256_light", "solarized_light", "sunrise_breeze", "vscode_light"]
+    readonly property string terminalTemplateReason: SettingsReason.matugen || (SettingsData.runDmsMatugenTemplates ? "" : SettingsReason.requires(I18n.tr("Run DMS templates")))
+    readonly property bool themeHasTerminalColors: Theme.currentTheme === Theme.custom && !!Theme.customThemeRawData && ["dark", "light"].every(mode => Theme.resolveCustomTheme(Theme.customThemeRawData, mode).terminalColors?.length === 16)
+    readonly property bool neovimOptionsShown: SettingsData.runDmsMatugenTemplates && SettingsData.matugenTemplateNeovim
 
     readonly property bool compositorTemplateEnabled: {
         switch (CompositorService.compositor) {
@@ -89,7 +92,7 @@ Item {
         SettingsNoteRow {
             paintBackground: false
             noteIconName: "info"
-            text: I18n.tr("The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).", "theme apps backup note, %1 and %2 are config paths").arg("qt5ct.conf|qt6ct.conf|qtengine/config.json").arg("~/.config/gtk-3.0|gtk-4.0")
+            text: Theme.matugenAvailable ? I18n.tr("The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).", "theme apps backup note, %1 and %2 are config paths").arg("qt5ct.conf|qt6ct.conf|qtengine/config.json").arg("~/.config/gtk-3.0|gtk-4.0") : SettingsReason.matugenInstall
         }
 
         SettingsDeferred {
@@ -181,7 +184,7 @@ Item {
                     settingKey: "terminalOpacityEnabled"
                     text: I18n.tr("Opacity")
                     checked: SettingsData.terminalOpacityEnabled
-                    enabled: Theme.matugenAvailable
+                    disabledReason: root.terminalTemplateReason
                     onToggled: checked => SettingsData.set("terminalOpacityEnabled", checked)
                 }
 
@@ -199,7 +202,7 @@ Item {
                     minimum: SettingsData.terminalOpacityMinimum
                     maximum: 100
                     unit: "%"
-                    enabled: Theme.matugenAvailable
+                    disabledReason: root.terminalTemplateReason
                     onToggled: checked => SettingsData.set("terminalOpacityOverride", checked)
                     onSliderDragFinished: finalValue => SettingsData.set("terminalOpacity", finalValue)
                 }
@@ -209,7 +212,8 @@ Item {
                     tags: ["terminal", "palette", "ansi", "colors", "wallpaper", "intensity"]
                     settingKey: "terminalPalette"
                     text: I18n.tr("Colors from wallpaper")
-                    enabled: Theme.matugenAvailable
+                    visible: !root.themeHasTerminalColors
+                    disabledReason: root.terminalTemplateReason
                     checked: SettingsData.terminalPalette !== "default"
                     onToggled: checked => SettingsData.set("terminalPalette", checked ? "medium" : "default")
                 }
@@ -217,8 +221,8 @@ Item {
                 SettingsButtonGroupRow {
                     text: I18n.tr("Intensity")
                     description: I18n.tr("How far terminal colors shift toward the wallpaper color", "terminal wallpaper colors intensity description")
-                    visible: SettingsData.terminalPalette !== "default"
-                    enabled: Theme.matugenAvailable
+                    visible: SettingsData.terminalPalette !== "default" && !root.themeHasTerminalColors
+                    disabledReason: root.terminalTemplateReason
                     model: [I18n.tr("Low"), I18n.tr("Medium"), I18n.tr("High")]
                     values: ["low", "medium", "high"]
                     value: SettingsData.terminalPalette
@@ -254,6 +258,15 @@ Item {
                     settingKey: "matugenBrowserProfiles"
                     text: I18n.tr("Firefox and Zen profiles")
                     description: I18n.tr("Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply", "firefox and zen profiles theming toggle description")
+                    disabledReason: {
+                        if (SettingsData.matugenBrowserProfiles)
+                            return "";
+                        if (!SettingsData.runDmsMatugenTemplates)
+                            return SettingsReason.requires(I18n.tr("Run DMS templates"));
+                        if (!SettingsData.matugenTemplateFirefox && !SettingsData.matugenTemplateZenBrowser)
+                            return SettingsReason.requires("Firefox / zenbrowser");
+                        return "";
+                    }
                     checked: SettingsData.matugenBrowserProfiles
                     onToggled: checked => SettingsData.set("matugenBrowserProfiles", checked)
                 }
@@ -292,7 +305,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "gtk", "template"]
                     settingKey: "matugenTemplateGtk"
@@ -304,7 +317,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "niri", "template"]
                     settingKey: "matugenTemplateNiri"
@@ -316,7 +329,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "hyprland", "template"]
                     settingKey: "matugenTemplateHyprland"
@@ -328,7 +341,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates && CompositorService.isMango
                     tab: "theme"
                     tags: ["matugen", "mangowc", "template"]
                     settingKey: "matugenTemplateMangowc"
@@ -340,7 +353,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "umbriel", "template"]
                     settingKey: "matugenTemplateUmbriel"
@@ -352,7 +365,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "qt5ct", "template"]
                     settingKey: "matugenTemplateQt5ct"
@@ -364,7 +377,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "qt6ct", "template"]
                     settingKey: "matugenTemplateQt6ct"
@@ -376,7 +389,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "qtengine", "template", "qt"]
                     settingKey: "matugenTemplateQtengine"
@@ -388,7 +401,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "fcitx5", "input", "template"]
                     settingKey: "matugenTemplateFcitx5"
@@ -400,7 +413,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "firefox", "template"]
                     settingKey: "matugenTemplateFirefox"
@@ -412,7 +425,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "pywalfox", "template"]
                     settingKey: "matugenTemplatePywalfox"
@@ -424,7 +437,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "zenbrowser", "template"]
                     settingKey: "matugenTemplateZenBrowser"
@@ -436,7 +449,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "vesktop", "discord", "template"]
                     settingKey: "matugenTemplateVesktop"
@@ -448,7 +461,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "vencord", "discord", "template"]
                     settingKey: "matugenTemplateVencord"
@@ -460,7 +473,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "equicord", "discord", "template"]
                     settingKey: "matugenTemplateEquicord"
@@ -472,7 +485,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "betterdiscord", "discord", "template"]
                     settingKey: "matugenTemplateBetterDiscord"
@@ -484,7 +497,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "equibop", "discord", "template"]
                     settingKey: "matugenTemplateEquibop"
@@ -496,7 +509,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "ghostty", "terminal", "template"]
                     settingKey: "matugenTemplateGhostty"
@@ -508,7 +521,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "witty", "terminal", "template"]
                     settingKey: "matugenTemplateWitty"
@@ -520,7 +533,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "kitty", "terminal", "template"]
                     settingKey: "matugenTemplateKitty"
@@ -532,7 +545,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "foot", "terminal", "template"]
                     settingKey: "matugenTemplateFoot"
@@ -544,12 +557,11 @@ Item {
                 }
 
                 SettingsDivider {
-                    visible: neovimThemeToggle.visible && neovimThemeToggle.checked
+                    visible: root.neovimOptionsShown
                 }
 
                 SettingsToggleRow {
-                    id: neovimThemeToggle
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "neovim", "terminal", "template"]
                     settingKey: "matugenTemplateNeovim"
@@ -561,7 +573,7 @@ Item {
                 }
 
                 SettingsDropdownRow {
-                    enabled: neovimThemeToggle.visible && neovimThemeToggle.checked
+                    visible: root.neovimOptionsShown
                     text: I18n.tr("Dark mode base")
                     tab: "theme"
                     tags: ["matugen", "neovim", "terminal", "template"]
@@ -574,7 +586,7 @@ Item {
                 }
 
                 SettingsDropdownRow {
-                    enabled: neovimThemeToggle.visible && neovimThemeToggle.checked
+                    visible: root.neovimOptionsShown
                     text: I18n.tr("Light mode base")
                     tab: "theme"
                     tags: ["matugen", "neovim", "terminal", "template"]
@@ -587,7 +599,7 @@ Item {
                 }
 
                 SettingsSliderRow {
-                    enabled: neovimThemeToggle.visible && neovimThemeToggle.checked
+                    visible: root.neovimOptionsShown
                     text: I18n.tr("Dark mode harmony")
                     tags: ["matugen", "neovim", "terminal", "template", "tint"]
                     settingKey: "matugenTemplateNeovimSettings"
@@ -599,7 +611,7 @@ Item {
                 }
 
                 SettingsSliderRow {
-                    enabled: neovimThemeToggle.visible && neovimThemeToggle.checked
+                    visible: root.neovimOptionsShown
                     text: I18n.tr("Light mode harmony")
                     tags: ["matugen", "neovim", "terminal", "template", "tint"]
                     settingKey: "matugenTemplateNeovimSettings"
@@ -611,7 +623,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: neovimThemeToggle.visible && neovimThemeToggle.checked
+                    visible: root.neovimOptionsShown
                     text: I18n.tr("Follow DMS background color")
                     tags: ["matugen", "neovim", "terminal", "template"]
                     settingKey: "matugenTemplateNeovimSetBackground"
@@ -620,11 +632,11 @@ Item {
                 }
 
                 SettingsDivider {
-                    visible: neovimThemeToggle.visible && neovimThemeToggle.checked
+                    visible: root.neovimOptionsShown
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "alacritty", "terminal", "template"]
                     settingKey: "matugenTemplateAlacritty"
@@ -636,7 +648,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "wezterm", "terminal", "template"]
                     settingKey: "matugenTemplateWezterm"
@@ -648,7 +660,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "dgop", "template"]
                     settingKey: "matugenTemplateDgop"
@@ -660,7 +672,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "kcolorscheme", "kde", "template"]
                     settingKey: "matugenTemplateKcolorscheme"
@@ -672,7 +684,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "vscode", "code", "template"]
                     settingKey: "matugenTemplateVscode"
@@ -684,7 +696,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "emacs", "template"]
                     settingKey: "matugenTemplateEmacs"
@@ -696,7 +708,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.runDmsMatugenTemplates
+                    visible: SettingsData.runDmsMatugenTemplates
                     tab: "theme"
                     tags: ["matugen", "zed", "template"]
                     settingKey: "matugenTemplateZed"

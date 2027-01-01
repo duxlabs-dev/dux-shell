@@ -63,7 +63,7 @@ Column {
         "error": Theme.error,
         "warning": Theme.warning
     })
-    readonly property bool matugenSmartCapable: Theme.matugenAvailable && DMSService.matugenSmartSupported && Theme.currentTheme === Theme.dynamic
+    readonly property bool matugenSmartCapable: Theme.matugenAvailable && DMSService.matugenSmartSupported && Theme.currentTheme === Theme.dynamic && (Theme.wallpaperIsImage || SettingsData.matugenSmartMode)
     readonly property string colorModeStatus: {
         if (SettingsData.matugenSmartMode)
             return matugenSmartCapable ? I18n.tr("Wallpaper") : I18n.tr("Manual");
@@ -519,6 +519,7 @@ Column {
                 visible: CompositorService.isNiri
                 text: I18n.tr("Blur layer")
                 description: I18n.tr("Layer namespace %1, needs a niri blur rule", "blur layer toggle description, %1 is the layer namespace").arg("dms:blurwallpaper")
+                disabledReason: SettingsReason.externalWallpaper
                 checked: SettingsData.blurredWallpaperLayer
                 onToggled: checked => SettingsData.set("blurredWallpaperLayer", checked)
             }
@@ -689,6 +690,7 @@ Column {
                 values: ["one", "two"]
                 value: SettingsData.settingsWindowSidebarTone
                 fallbackValue: "one"
+                disabledReason: Theme.pureBlackSurfaces && Theme.layerOutlineWidth === 0 ? SettingsReason.disabledBy(SettingsReason.path(I18n.tr("Dark mode"), I18n.tr("Black", "dark theme style option"))) : ""
                 onValueSelected: value => SettingsData.set("settingsWindowSidebarTone", value)
             }
         }

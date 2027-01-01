@@ -249,7 +249,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                 }
 
                 SettingsToggleRow {
-                    visible: CompositorService.isNiri && (NiriService.supports("transparent-fullscreen-backdrop") || SettingsData.niriLayoutTransparentBackdrop)
+                    visible: CompositorService.isNiri && NiriService.supports("transparent-fullscreen-backdrop")
                     tags: ["niri", "fullscreen", "backdrop", "transparent", "transparency", "background"]
                     settingKey: "niriLayoutTransparentBackdrop"
                     text: I18n.tr("Transparent fullscreen backdrop", "niri layout toggle, nothing opaque is drawn behind fullscreen windows")
@@ -269,10 +269,11 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                 }
 
                 SettingsToggleRow {
-                    visible: CompositorService.isNiri && !SettingsData.connectedFrameModeActive
+                    visible: CompositorService.isNiri && !(SettingsData.connectedFrameModeActive && SettingsData.frameCoversEveryScreen() && !SettingsData.dotBarConfig?.enabled)
+                    disabledReason: NiriService.layoutXrayEnabled ? SettingsReason.disabledBy(I18n.tr("Xray blur")) : ""
                     tags: ["niri", "xray", "bar", "frame", "performance"]
                     settingKey: "niriLayoutBarXrayEnabled"
-                    text: SettingsData.frameEnabled ? I18n.tr("Frame xray") : I18n.tr("Bar xray")
+                    text: SettingsData.frameEnabled && !SettingsData.connectedFrameModeActive ? I18n.tr("Frame xray") : I18n.tr("Bar xray")
                     description: I18n.tr("Blur against the wallpaper even with xray off")
                     checked: NiriService.layoutBarXrayEnabled
                     onToggled: checked => NiriService.setLayoutBarXray(checked)
@@ -1154,10 +1155,11 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                 }
 
                 SettingsToggleRow {
-                    visible: CompositorService.isHyprland && !SettingsData.connectedFrameModeActive
+                    visible: CompositorService.isHyprland && !(SettingsData.connectedFrameModeActive && SettingsData.frameCoversEveryScreen() && !SettingsData.dotBarConfig?.enabled)
+                    disabledReason: HyprlandService.layoutXrayEnabled ? SettingsReason.disabledBy(I18n.tr("Xray blur")) : ""
                     tags: ["hyprland", "xray", "bar", "frame", "performance"]
                     settingKey: "hyprlandLayoutBarXrayEnabled"
-                    text: SettingsData.frameEnabled ? I18n.tr("Frame xray") : I18n.tr("Bar xray")
+                    text: SettingsData.frameEnabled && !SettingsData.connectedFrameModeActive ? I18n.tr("Frame xray") : I18n.tr("Bar xray")
                     description: I18n.tr("Blur against the wallpaper even with xray off")
                     checked: HyprlandService.layoutBarXrayEnabled
                     onToggled: checked => HyprlandService.setLayoutBarXray(checked)
@@ -1226,7 +1228,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                 SettingsSliderRow {
                     tags: ["hyprland", "blur", "ripple", "strength", "refraction"]
                     settingKey: "hyprlandBlurRippleStrength"
-                    visible: SettingsData.hyprlandBlurVariant === "ripple"
+                    visible: SettingsData.hyprlandBlurVariant === "ripple" && HyprlandService.hyprSupports("decoration:blur:variant")
                     text: I18n.tr("Refraction", "Hyprland blur slider, how far ripple or water waves bend the backdrop")
                     value: SettingsData.hyprlandBlurRippleStrength
                     minimum: 0
@@ -1238,7 +1240,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                 SettingsSliderRow {
                     tags: ["hyprland", "blur", "water", "strength", "refraction"]
                     settingKey: "hyprlandBlurWaterStrength"
-                    visible: SettingsData.hyprlandBlurVariant === "water"
+                    visible: SettingsData.hyprlandBlurVariant === "water" && HyprlandService.hyprSupports("decoration:blur:variant")
                     text: I18n.tr("Refraction", "Hyprland blur slider, how far ripple or water waves bend the backdrop")
                     value: SettingsData.hyprlandBlurWaterStrength
                     minimum: 0
@@ -1250,7 +1252,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                 SettingsSliderRow {
                     tags: ["hyprland", "blur", "acrylic", "clarity"]
                     settingKey: "hyprlandBlurAcrylicClarity"
-                    visible: SettingsData.hyprlandBlurVariant === "acrylic"
+                    visible: SettingsData.hyprlandBlurVariant === "acrylic" && HyprlandService.hyprSupports("decoration:blur:variant")
                     text: I18n.tr("Clarity", "Hyprland acrylic blur slider, how much sharp backdrop shows through")
                     value: SettingsData.hyprlandBlurAcrylicClarity
                     minimum: 0
@@ -1262,7 +1264,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                 SettingsSliderRow {
                     tags: ["hyprland", "blur", "aurora", "intensity"]
                     settingKey: "hyprlandBlurAuroraIntensity"
-                    visible: SettingsData.hyprlandBlurVariant === "aurora"
+                    visible: SettingsData.hyprlandBlurVariant === "aurora" && HyprlandService.hyprSupports("decoration:blur:variant")
                     text: I18n.tr("Intensity")
                     value: SettingsData.hyprlandBlurAuroraIntensity
                     minimum: 0
@@ -1274,7 +1276,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                 SettingsSliderRow {
                     tags: ["hyprland", "blur", "aurora", "speed", "animation"]
                     settingKey: "hyprlandBlurAuroraSpeed"
-                    visible: SettingsData.hyprlandBlurVariant === "aurora"
+                    visible: SettingsData.hyprlandBlurVariant === "aurora" && HyprlandService.hyprSupports("decoration:blur:variant")
                     text: I18n.tr("Speed")
                     value: SettingsData.hyprlandBlurAuroraSpeed
                     minimum: 0
@@ -1285,7 +1287,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                 SettingsSliderRow {
                     tags: ["hyprland", "blur", "haze", "intensity", "sheen"]
                     settingKey: "hyprlandBlurHazeIntensity"
-                    visible: SettingsData.hyprlandBlurVariant === "haze"
+                    visible: SettingsData.hyprlandBlurVariant === "haze" && HyprlandService.hyprSupports("decoration:blur:variant")
                     text: I18n.tr("Intensity")
                     value: SettingsData.hyprlandBlurHazeIntensity
                     minimum: 0
@@ -1297,7 +1299,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                 SettingsSliderRow {
                     tags: ["hyprland", "blur", "haze", "iridescence", "color"]
                     settingKey: "hyprlandBlurHazeIridescence"
-                    visible: SettingsData.hyprlandBlurVariant === "haze"
+                    visible: SettingsData.hyprlandBlurVariant === "haze" && HyprlandService.hyprSupports("decoration:blur:variant")
                     text: I18n.tr("Iridescence", "Hyprland haze blur slider, strength of the pearlescent color shift")
                     value: SettingsData.hyprlandBlurHazeIridescence
                     minimum: 0

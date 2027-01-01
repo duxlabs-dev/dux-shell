@@ -7,13 +7,14 @@ SettingsRow {
 
     property bool checked: false
     property bool navigable: true
+    property bool switchEnabled: true
     property alias checkedIcon: toggle.checkedIcon
     property alias uncheckedIcon: toggle.uncheckedIcon
 
     signal navigated(bool keyboard)
     signal toggled(bool checked)
 
-    clickable: true
+    clickable: navigable || switchEnabled
     // The row stays at rest while the switch is the target, so the two read as separate actions
     nestedControlActive: navigable && (toggleHover.hovered || (focusWithin && !visualFocus))
     onClicked: keyboard => {
@@ -49,7 +50,7 @@ SettingsRow {
         hideText: true
         text: root.title
         checked: root.checked
-        enabled: root.enabled
+        enabled: root.enabled && root.switchEnabled
         onToggled: value => root.toggled(value)
 
         HoverHandler {

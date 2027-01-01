@@ -12,13 +12,14 @@ SettingsRow {
     property alias alwaysFloatLabel: field.alwaysFloatLabel
     property alias leftIconName: field.leftIconName
     property alias isError: field.isError
-    property alias supportingText: field.supportingText
+    property string supportingText: description
     property alias placeholderText: field.placeholderText
     property alias validator: field.validator
     property alias maximumLength: field.maximumLength
     property alias echoMode: field.echoMode
     property alias showPasswordToggle: field.showPasswordToggle
     property alias actions: actionRow.data
+    property string disabledReason: ""
 
     function focusField() {
         field.forceActiveFocus();
@@ -28,6 +29,7 @@ SettingsRow {
     signal editingFinished(string value)
     signal accepted(string value)
 
+    enabled: disabledReason === ""
     title: ""
     subtitle: ""
     resetInHeader: false
@@ -55,11 +57,11 @@ SettingsRow {
                 id: field
                 outlined: true
                 labelText: root.text
-                supportingText: root.description
+                supportingText: !root.enabled && root.disabledReason !== "" ? root.disabledReason : root.supportingText
                 width: parent.width - (actionRow.visible ? actionRow.width + parent.spacing : 0)
                 rightAccessoryWidth: resetButton.visible ? resetButton.width + Theme.spacingXS : 0
                 Accessible.name: root.text || root.placeholderText
-                Accessible.description: root.description
+                Accessible.description: !root.enabled && root.disabledReason !== "" ? root.disabledReason : root.description
                 onTextEdited: root.valueEdited(text)
                 onEditingFinished: root.editingFinished(text)
                 onAccepted: root.accepted(text)

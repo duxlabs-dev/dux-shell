@@ -1468,7 +1468,7 @@
       "corner"
     ],
     "page": "theme_surfaces",
-    "conditionKey": "screenCornerRadius",
+    "conditionKey": "screenCornersOverFullscreen",
     "card": "Rounded screen corners",
     "context": [
       "fullscreen",
@@ -7791,7 +7791,6 @@
       "physics",
       "slide"
     ],
-    "conditionKey": "motionEffect",
     "card": "Shell animations",
     "context": [
       "animation",
@@ -7808,7 +7807,6 @@
       "effect",
       "ripple"
     ],
-    "conditionKey": "motionEffect",
     "card": "Shell animations",
     "context": [
       "animation",
@@ -7849,7 +7847,6 @@
       "overshoot",
       "physics"
     ],
-    "conditionKey": "motionEffect",
     "card": "Shell animations",
     "context": [
       "animation",
@@ -14797,7 +14794,7 @@
       "touchpad"
     ],
     "parentLabel": "Input",
-    "conditionKey": "mouseAccelProfile",
+    "conditionKey": "touchpadDragLock",
     "card": "Touchpad",
     "context": [
       "drag",
@@ -15221,7 +15218,7 @@
       "touchpad"
     ],
     "parentLabel": "Input",
-    "conditionKey": "mouseAccelProfile",
+    "conditionKey": "touchpadTapAndDrag",
     "card": "Touchpad",
     "context": [
       "drag"
@@ -15476,7 +15473,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -15504,7 +15501,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15557,6 +15554,7 @@
       "ansi"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "terminalPalette",
     "card": "Portal & terminals",
     "context": [
       "background",
@@ -15585,7 +15583,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateNeovimSettings",
     "card": "Matugen templates",
     "context": [
       "dark mode",
@@ -15604,7 +15602,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15619,7 +15617,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "fcitx5",
@@ -15637,7 +15635,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15674,7 +15672,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateNeovimSettings",
     "card": "Matugen templates",
     "context": [
       "colour",
@@ -15694,7 +15692,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15728,7 +15726,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -15744,7 +15742,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "hyprland",
@@ -15762,7 +15760,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15929,7 +15927,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -15948,7 +15946,7 @@
     ],
     "parentLabel": "Appearance",
     "description": "Requires the DMS Theme extension from the editor marketplace",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15964,7 +15962,7 @@
       "wezterm"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -15981,7 +15979,7 @@
       "witty"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -15998,7 +15996,7 @@
       "zed"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -16014,7 +16012,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -16031,7 +16029,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -16048,7 +16046,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -16064,7 +16062,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -16081,7 +16079,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -16098,7 +16096,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateMangowc",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -16118,7 +16116,7 @@
     "descriptionArgs": [
       "https://github.com/duxlabs-dev/base46"
     ],
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -16134,7 +16132,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -16151,7 +16149,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -16167,7 +16165,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -16183,7 +16181,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -16200,7 +16198,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -16217,7 +16215,7 @@
       "vencord"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -16234,7 +16232,7 @@
       "vesktop"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -16250,7 +16248,7 @@
       "zenbrowser"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "generateThemeAtStartup",
+    "conditionKey": "matugenTemplateAlacritty",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -16432,6 +16430,7 @@
     ],
     "parentLabel": "Appearance",
     "description": "Video wallpapers play once, then the next wallpaper is shown",
+    "conditionKey": "wallpaperCyclingVideoEnd",
     "context": [
       "cycling"
     ]
@@ -16537,6 +16536,7 @@
       "daily"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "wallpaperCyclingVideoEnd",
     "context": [
       "cycling",
       "interval",
@@ -16568,6 +16568,7 @@
       "dialog"
     ],
     "parentLabel": "Interface style",
+    "conditionKey": "m3ElevationTargets",
     "context": [
       "bar",
       "elevation",
@@ -16611,6 +16612,7 @@
       "navigation"
     ],
     "parentLabel": "Interface style",
+    "conditionKey": "barElevationEnabled",
     "card": "Apply to",
     "context": [
       "bar",
@@ -16727,6 +16729,7 @@
       "dialog"
     ],
     "parentLabel": "Interface style",
+    "conditionKey": "m3ElevationTargets",
     "card": "Apply to",
     "context": [
       "elevation",
@@ -16744,6 +16747,7 @@
       "notifs"
     ],
     "parentLabel": "Interface style",
+    "conditionKey": "notificationPopupShadowEnabled",
     "card": "Apply to",
     "context": [
       "alert",
@@ -16781,6 +16785,7 @@
       "dropdown"
     ],
     "parentLabel": "Interface style",
+    "conditionKey": "m3ElevationTargets",
     "card": "Apply to",
     "context": [
       "elevation",
@@ -19148,7 +19153,7 @@
     ],
     "parentLabel": "Appearance",
     "description": "Theme colors come from this display's wallpaper",
-    "conditionKey": "selectedMonitor",
+    "conditionKey": "matugenTargetMonitor",
     "card": "Wallpaper",
     "context": [
       "colors",

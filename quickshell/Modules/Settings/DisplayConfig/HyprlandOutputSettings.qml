@@ -43,7 +43,7 @@ SettingsCard {
     SettingsDropdownRow {
         settingKey: "displayHyprlandMirror"
         text: I18n.tr("Mirror display")
-        enabled: !root.isDisabled
+        visible: !root.isDisabled
 
         options: [I18n.tr("None")].concat(Object.keys(DisplayConfigState.outputs).filter(name => name !== root.outputName))
 
@@ -63,7 +63,7 @@ SettingsCard {
     SettingsToggleRow {
         settingKey: "displayHyprland10Bit"
         text: I18n.tr("10-bit color")
-        enabled: !root.isDisabled
+        visible: !root.isDisabled
         checked: root.is10Bit
         onToggled: checked => DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "bitdepth", checked ? 10 : null)
     }
@@ -74,8 +74,8 @@ SettingsCard {
         readonly property var cmValues: ["auto", "wide", "dcip3", "dp3", "adobe", "edid", "hdr", "hdredid"]
         readonly property var supportedCmValues: cmValues.filter(cm => cm === root.colorManagement || DisplayConfigState.hyprlandCmAllowed(cm, root.caps))
 
+        visible: !root.isDisabled
         text: I18n.tr("Color gamut")
-        enabled: !root.isDisabled
         description: supportedCmValues.length < cmValues.length ? I18n.tr("Modes this display does not report support for are hidden") : ""
         currentValue: cmLabelMap[root.colorManagement] || autoLabel
         options: supportedCmValues.map(cm => cmLabelMap[cm])
@@ -117,9 +117,8 @@ SettingsCard {
         readonly property var eotfValues: ["", "auto", "srgb", "gamma22"]
         readonly property var eotfLabels: [I18n.tr("Default"), I18n.tr("Auto"), "sRGB", "Gamma 2.2"]
 
-        visible: !root.isHdrMode
+        visible: !root.isHdrMode && !root.isDisabled
         text: I18n.tr("SDR transfer function")
-        enabled: !root.isDisabled
         options: eotfValues.includes(eotf) ? eotfLabels : eotfLabels.concat([eotf])
         currentValue: eotfValues.includes(eotf) ? eotfLabels[eotfValues.indexOf(eotf)] : eotf
         onValueChanged: value => {
@@ -131,7 +130,7 @@ SettingsCard {
     }
 
     SettingsRow {
-        visible: root.isHdrMode
+        visible: root.isHdrMode && !root.isDisabled
         iconName: "warning"
         iconColor: Theme.warning
         title: I18n.tr("Experimental feature")
@@ -140,9 +139,9 @@ SettingsCard {
     }
 
     SettingsRow {
-        visible: root.isHdrMode
+        visible: root.isHdrMode && !root.isDisabled
         title: I18n.tr("HDR tone mapping")
-        enabled: !root.isDisabled && root.hdrCapable
+        enabled: root.hdrCapable
 
         body: Row {
             width: parent.width

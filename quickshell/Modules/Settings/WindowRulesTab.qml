@@ -375,7 +375,7 @@ Item {
 
             SettingsRow {
                 id: createRuleRow
-                visible: root.activeWindows.length > 0
+                visible: root.activeWindows.length > 0 && !root.readOnly
                 title: I18n.tr("Create rule for:")
 
                 DDropdown {

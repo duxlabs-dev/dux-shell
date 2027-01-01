@@ -277,7 +277,11 @@ Item {
                     noteIconName: "error"
                     tint: Theme.error
                     tintBackground: Theme.errorHover
-                    text: Theme.matugenAvailable ? I18n.tr("Wallpaper processing failed", "wallpaper processing error") : I18n.tr("Install the %1 package for dynamic theming", "matugen installation hint, %1 is the package name").arg("matugen")
+                    text: {
+                        if (Theme.matugenAvailable)
+                            return I18n.tr("Wallpaper processing failed", "wallpaper processing error");
+                        return SettingsReason.matugenInstall;
+                    }
                 }
 
                 SettingsRow {
@@ -622,7 +626,7 @@ Item {
 
                 SettingsNoteRow {
                     visible: !Theme.matugenAvailable && !themeColorsTab.dynamicTheme
-                    text: I18n.tr("Install the %1 package for dynamic theming", "matugen installation hint, %1 is the package name").arg("matugen")
+                    text: SettingsReason.matugenInstall
                 }
 
                 SettingsRow {
@@ -654,9 +658,9 @@ Item {
                     tags: ["seed", "hue", "color", "material", "palette"]
                     settingKey: "materialSeedColor"
                     visible: themeColorsTab.dynamicTheme
-                    enabled: Theme.matugenAvailable
+                    enabled: SettingsReason.matugen === ""
                     title: I18n.tr("Seed color", "color picker title, the color the dynamic palette is built from")
-                    subtitle: I18n.tr("The shell palette is built from this color. Shapes take their colors from that palette.", "Material seed picker description")
+                    subtitle: SettingsReason.matugen || I18n.tr("The shell palette is built from this color. Shapes take their colors from that palette.", "Material seed picker description")
                     modified: themeColorsTab.materialEntry.seed !== Art.defaultSeed
                     onResetRequested: themeColorsTab.selectSeed(Art.defaultSeed)
                     DActionButton {
@@ -681,7 +685,7 @@ Item {
                     tags: ["hue", "seed", "color", "material", "warm", "cool"]
                     settingKey: "materialSeedHue"
                     visible: themeColorsTab.dynamicTheme
-                    enabled: Theme.matugenAvailable
+                    disabledReason: SettingsReason.matugen
                     text: I18n.tr("Hue", "Hue angle in the color picker")
                     description: I18n.tr("Fine-tune the seed around the color wheel", "Material seed hue slider description")
                     minimum: 0
@@ -772,7 +776,8 @@ Item {
                     tags: ["matugen", "spec", "version", "expressive", "dux", "vivid", "saturated", "bold", "dynamic"]
                     settingKey: "matugenSpec"
                     title: I18n.tr("Version")
-                    enabled: Theme.matugenAvailable
+                    enabled: SettingsReason.matugen === ""
+                    subtitle: SettingsReason.matugen
                     body: SettingsLabeledSegments {
                         width: parent.width
                         options: themeColorsTab.matugenSpecs
@@ -786,9 +791,9 @@ Item {
                     tags: ["matugen", "surface", "tint", "background", "neutral", "gray", "browser", "dynamic"]
                     settingKey: "matugenSurfaceTint"
                     title: I18n.tr("Surface tint", "theme setting, how much of the palette's hue backgrounds take")
-                    subtitle: I18n.tr("How much of the wallpaper's color backgrounds take, in the shell and themed apps", "surface tint setting description")
+                    subtitle: SettingsReason.matugen || I18n.tr("How much of the wallpaper's color backgrounds take, in the shell and themed apps", "surface tint setting description")
                     visible: SettingsData.matugenSpec === "dms"
-                    enabled: Theme.matugenAvailable
+                    enabled: SettingsReason.matugen === ""
                     body: SettingsLabeledSegments {
                         width: parent.width
                         options: themeColorsTab.surfaceTints
@@ -803,10 +808,12 @@ Item {
                     settingKey: "matugenScheme"
                     title: I18n.tr("Matugen palette")
                     subtitle: {
+                        if (SettingsReason.matugen !== "")
+                            return SettingsReason.matugen;
                         const scheme = Theme.getMatugenScheme(SettingsData.matugenScheme);
                         return scheme.description + " (" + scheme.value + ")";
                     }
-                    enabled: Theme.matugenAvailable
+                    enabled: SettingsReason.matugen === ""
                     body: Item {
                         width: parent.width
                         height: schemeDots.height
@@ -850,8 +857,8 @@ Item {
                     description: I18n.tr("Which wallpaper color the palette is built from", "matugen source color dropdown description")
                     options: themeColorsTab.cachedSourceModes
                     currentValue: Theme.getSourceMode(SettingsData.matugenSourceMode).label
-                    visible: !SettingsData.matugenSeedColor && !!Theme.rawWallpaperPath
-                    enabled: Theme.matugenAvailable
+                    visible: !SettingsData.matugenSeedColor && Theme.wallpaperIsImage
+                    disabledReason: SettingsReason.matugen
                     onValueChanged: value => {
                         for (var i = 0; i < Theme.availableSourceModes.length; i++) {
                             var option = Theme.availableSourceModes[i];
@@ -869,7 +876,7 @@ Item {
                     settingKey: "matugenSeedColor"
                     text: I18n.tr("Derived color", "matugen dropdown label, which color the palette is derived from")
                     description: I18n.tr("Custom builds the palette from a color you pick", "matugen derived color dropdown description")
-                    enabled: Theme.matugenAvailable
+                    disabledReason: SettingsReason.matugen
                     options: [
                         {
                             "value": "default",
@@ -897,21 +904,15 @@ Item {
                 }
 
                 SettingsSliderRow {
-                    id: contrastRow
                     tab: "theme"
                     tags: ["matugen", "contrast", "dynamic"]
                     settingKey: "matugenContrast"
                     text: I18n.tr("Contrast", "noun, slider label for color or display contrast")
                     value: Math.round(SettingsData.matugenContrast * 100)
-                    minimum: -100
+                    minimum: SettingsData.matugenSpec === "2021" ? -100 : 0
                     maximum: 100
-                    enabled: Theme.matugenAvailable
-                    onSliderDragFinished: finalValue => {
-                        const clamped = SettingsData.matugenSpec !== "2021" ? Math.max(0, finalValue) : finalValue;
-                        SettingsData.setMatugenContrast(clamped / 100);
-                        if (clamped !== finalValue)
-                            contrastRow.resync();
-                    }
+                    disabledReason: SettingsReason.matugen
+                    onSliderDragFinished: finalValue => SettingsData.setMatugenContrast(finalValue / 100)
                 }
             }
         }

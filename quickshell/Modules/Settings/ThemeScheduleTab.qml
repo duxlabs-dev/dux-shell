@@ -11,7 +11,7 @@ Item {
 
     property var parentModal: null
 
-    readonly property bool matugenSmartCapable: Theme.matugenAvailable && DMSService.matugenSmartSupported && Theme.currentTheme === Theme.dynamic
+    readonly property bool matugenSmartCapable: Theme.matugenAvailable && DMSService.matugenSmartSupported && Theme.currentTheme === Theme.dynamic && (Theme.wallpaperIsImage || SettingsData.matugenSmartMode)
     readonly property var modes: matugenSmartCapable ? ["manual", "time", "location", "wallpaper"] : ["manual", "time", "location"]
     readonly property var modeLabels: [I18n.tr("Manual"), I18n.tr("Schedule", "noun, time based light and dark theme switching mode"), I18n.tr("Location", "noun, automatic mode based on geographic location, also weather location card"), I18n.tr("Wallpaper")].slice(0, modes.length)
     readonly property string mode: {
@@ -22,7 +22,6 @@ Item {
         return SessionData.themeModeAutoMode === "location" ? "location" : "time";
     }
     readonly property bool scheduled: !SettingsData.matugenSmartMode && SessionData.themeModeAutoEnabled
-    readonly property bool ownSchedule: scheduled && !SessionData.themeModeShareGammaSettings
     readonly property bool darkMode: !SessionData.isLightMode
     readonly property bool pureBlack: SettingsData.darkSurfaceStyle === "black"
 
@@ -141,7 +140,7 @@ Item {
                     tab: "theme"
                     tags: ["gamma", "night", "share", "schedule"]
                     settingKey: "themeModeShareGammaSettings"
-                    visible: root.scheduled
+                    visible: root.scheduled && NightModeService.gammaControlAvailable
                     text: I18n.tr("Share gamma control settings")
                     description: SessionData.themeModeShareGammaSettings ? I18n.tr("Using shared settings from Gamma Control") : ""
                     checked: SessionData.themeModeShareGammaSettings
@@ -149,27 +148,39 @@ Item {
                 }
 
                 SettingsTimeRow {
+                    readonly property bool shared: SessionData.themeModeShareGammaSettings
+
                     dialogHost: root.parentModal?.dialogHostFor(root) ?? null
-                    visible: root.ownSchedule && root.mode === "time"
+                    visible: root.mode === "time"
                     is24Hour: SettingsData.use24HourClock
                     startTitle: I18n.tr("Dark mode starts")
-                    startHour: SessionData.themeModeStartHour
-                    startMinute: SessionData.themeModeStartMinute
+                    startHour: shared ? SessionData.nightModeStartHour : SessionData.themeModeStartHour
+                    startMinute: shared ? SessionData.nightModeStartMinute : SessionData.themeModeStartMinute
                     endTitle: I18n.tr("Light mode starts")
-                    endHour: SessionData.themeModeEndHour
-                    endMinute: SessionData.themeModeEndMinute
+                    endHour: shared ? SessionData.nightModeEndHour : SessionData.themeModeEndHour
+                    endMinute: shared ? SessionData.nightModeEndMinute : SessionData.themeModeEndMinute
                     onStartChanged: (hour, minute) => {
+                        if (shared) {
+                            SessionData.setNightModeStartHour(hour);
+                            SessionData.setNightModeStartMinute(minute);
+                            return;
+                        }
                         SessionData.setThemeModeStartHour(hour);
                         SessionData.setThemeModeStartMinute(minute);
                     }
                     onEndChanged: (hour, minute) => {
+                        if (shared) {
+                            SessionData.setNightModeEndHour(hour);
+                            SessionData.setNightModeEndMinute(minute);
+                            return;
+                        }
                         SessionData.setThemeModeEndHour(hour);
                         SessionData.setThemeModeEndMinute(minute);
                     }
                 }
 
                 SettingsLocationSection {
-                    visible: root.ownSchedule && root.mode === "location"
+                    visible: root.mode === "location"
                 }
 
                 SettingsRow {

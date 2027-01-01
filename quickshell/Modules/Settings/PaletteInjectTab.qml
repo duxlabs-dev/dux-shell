@@ -7,6 +7,15 @@ import qs.Modules.Settings.Widgets
 Item {
     id: root
 
+    // The commands run only when the dynamic theme is generated from an image
+    readonly property string blockedReason: {
+        if (SettingsReason.matugen !== "")
+            return SettingsReason.matugen;
+        if (Theme.currentTheme !== Theme.dynamic || Theme.currentThemeCategory === "registry")
+            return SettingsReason.requires(I18n.tr("Dynamic", "dynamic theme name"));
+        return Theme.wallpaperIsImage ? "" : I18n.tr("Requires an image wallpaper", "reason shown when there is no image to take theme colors from");
+    }
+
     Component.onCompleted: {
         if (!PaletteInjectService.loaded)
             PaletteInjectService.load();
@@ -14,6 +23,11 @@ Item {
 
     SettingsPage {
         id: mainColumn
+
+        SettingsNoteRow {
+            visible: root.blockedReason !== ""
+            text: root.blockedReason
+        }
 
         SettingsDeferred {
             when: Theme.matugenAvailable

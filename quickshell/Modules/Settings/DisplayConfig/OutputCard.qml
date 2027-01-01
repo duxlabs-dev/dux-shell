@@ -59,6 +59,8 @@ Column {
                     return I18n.tr("Disconnected");
                 if (root.isDisabled)
                     return I18n.tr("Disabled");
+                if (root.isLeased)
+                    return I18n.tr("VR headset (DRM lease)", "niri output toggle, offer the connector for DRM leasing");
                 return "";
             }
 
@@ -230,10 +232,8 @@ Column {
             // Index - 1 is the Lua vrr value; -1 leaves it unset so misc:vrr applies.
             readonly property var modeLabels: [I18n.tr("Default (Global)"), I18n.tr("Off"), I18n.tr("On", "adjective, enabled state"), I18n.tr("Fullscreen only")]
 
-            visible: root.isActive && CompositorService.isHyprland && (hyprlandCaps !== null || root.vrrSupported)
-            enabled: capable
+            visible: root.isActive && CompositorService.isHyprland && capable && (hyprlandCaps !== null || root.vrrSupported)
             text: I18n.tr("Variable refresh rate")
-            description: capable ? "" : I18n.tr("This display does not report VRR support")
             options: modeLabels
             currentValue: {
                 void (DisplayConfigState.pendingHyprlandChanges);

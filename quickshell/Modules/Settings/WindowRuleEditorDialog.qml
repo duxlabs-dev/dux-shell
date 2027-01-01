@@ -1358,7 +1358,8 @@ DDialog {
             value: root.cornerRadiusValue
             maximum: 20
             unit: "px"
-            enabled: root.fieldsEnabled
+            disabledReason: root.isHyprland && root.hyprFlags.includes("norounding") ? SettingsReason.disabledBy(I18n.tr("No Rounding")) : ""
+            enabled: root.fieldsEnabled && disabledReason === ""
             onToggled: checked => root.cornerRadiusOn = checked
             onSliderValueChanged: newValue => root.cornerRadiusValue = newValue
         }

@@ -95,6 +95,7 @@ Singleton {
                     "text": I18n.tr("Injected palettes", "settings page title, external palette commands merged into matugen"),
                     "icon": "colorize",
                     "tabIndex": 64,
+                    "matugenOnly": true,
                     "hint": I18n.tr("External palette commands, namespaces", "settings sidebar hint for the injected palettes page")
                 },
                 {
@@ -418,6 +419,7 @@ Singleton {
                     "text": I18n.tr("Configuration", "settings page name under displays"),
                     "icon": "display_settings",
                     "tabIndex": 24,
+                    "outputConfigOnly": true,
                     "hint": I18n.tr("Arrangement, resolution, scale, profiles")
                 },
                 {
@@ -425,6 +427,7 @@ Singleton {
                     "text": I18n.tr("Gamma control"),
                     "icon": "brightness_6",
                     "tabIndex": 25,
+                    "gammaOnly": true,
                     "hint": I18n.tr("Night mode, gamma, contrast")
                 },
                 {
@@ -1023,6 +1026,12 @@ Singleton {
         if (entry.globalShortcutsOnly && !GlobalShortcutsService.available)
             return false;
         if (entry.soundsOnly && AudioService.soundsUnavailable)
+            return false;
+        if (entry.gammaOnly && !NightModeService.gammaControlAvailable)
+            return false;
+        if (entry.outputConfigOnly && !WlrOutputService.wlrOutputAvailable)
+            return false;
+        if (entry.matugenOnly && !Theme.matugenAvailable)
             return false;
         if (entry.includesCapable && !CompositorService.supportsLayoutConfig)
             return false;

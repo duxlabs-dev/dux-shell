@@ -40,6 +40,8 @@ Item {
         subtitle: {
             if (include.checking)
                 return "";
+            if (include.readOnly)
+                return I18n.tr("%1 not found").arg("hyprland.lua");
             if (include.included)
                 return (spec?.fragmentNames ?? []).map(name => "dms/" + name).join(", ");
             return I18n.tr("Not managed, set up from its page", "compositor include status, the page has a Setup button");
@@ -100,7 +102,7 @@ Item {
 
                 IncludeRow {
                     kind: "cursor"
-                    page: "personalization"
+                    page: "theme_cursor"
                     title: I18n.tr("Cursor")
                 }
 

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Common
 import qs.Services
@@ -8,6 +10,9 @@ Item {
 
     LayoutMirroring.enabled: I18n.isRtl
     LayoutMirroring.childrenInherit: true
+
+    // Mango ignores the keymap file
+    readonly property string keymapReason: (CompositorService.isNiri || CompositorService.isHyprland) && SettingsData.keyboardKeymapFile ? SettingsReason.disabledBy(I18n.tr("Keymap file")) : ""
 
     ConfigInclude {
         id: inputInclude
@@ -36,6 +41,7 @@ Item {
                     resetKeys: ["keyboardLayouts"]
                     leftIconName: "keyboard"
                     text: I18n.tr("Layouts", "noun plural, keyboard layouts card title and field label")
+                    disabledReason: root.keymapReason
                     description: I18n.tr("Comma-separated list of layout names. Leave empty to use the system keyboard settings.")
                     value: SettingsData.keyboardLayouts
                     placeholderText: "us,de"
@@ -47,6 +53,7 @@ Item {
                     settingKey: "keyboardOptions"
                     resetKeys: []
                     text: I18n.tr("Switch layout shortcut")
+                    disabledReason: root.keymapReason
                     options: [I18n.tr("Alt + Shift"), I18n.tr("Both Shift keys"), I18n.tr("Caps lock"), I18n.tr("Custom / None")]
                     description: currentValue === options[0] ? I18n.tr("Alt + Shift shortcuts in apps and keybinds stop working.") : ""
                     currentValue: {
@@ -86,6 +93,7 @@ Item {
                     resetKeys: ["keyboardOptions"]
                     leftIconName: "tune"
                     text: I18n.tr("XKB options")
+                    disabledReason: root.keymapReason
                     description: I18n.tr("Advanced comma-separated libxkbcommon options.")
                     value: SettingsData.keyboardOptions
                     placeholderText: "compose:ralt,ctrl:nocaps"
@@ -96,6 +104,7 @@ Item {
                     resetKeys: ["keyboardVariants"]
                     leftIconName: "keyboard"
                     text: I18n.tr("Variant", "noun, xkb keyboard layout variant field label")
+                    disabledReason: root.keymapReason
                     value: SettingsData.keyboardVariants
                     placeholderText: "colemak"
                     onValueEdited: value => SettingsData.set("keyboardVariants", value)
@@ -105,6 +114,7 @@ Item {
                     resetKeys: ["keyboardModel"]
                     leftIconName: "keyboard"
                     text: I18n.tr("Model", "noun, hardware model of keyboard, display or printer")
+                    disabledReason: root.keymapReason
                     value: SettingsData.keyboardModel
                     placeholderText: "pc104"
                     onValueEdited: value => SettingsData.set("keyboardModel", value)

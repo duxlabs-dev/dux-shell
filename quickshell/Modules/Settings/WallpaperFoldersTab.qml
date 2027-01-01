@@ -69,6 +69,8 @@ Item {
     property bool _editorClaimed: false
     readonly property bool editorVisible: root.visible && root.pageActive && (root.parentModal?.shouldBeVisible ?? true)
     readonly property bool cyclingEnabled: perMonitor ? SessionData.getMonitorCyclingSettings(selectedScreen).enabled : SessionData.wallpaperCyclingEnabled
+    readonly property bool hasProfiles: ConfigProfileService.profiles.length > 0
+    readonly property string transitionReason: hasProfiles && SettingsData.configProfileSwitchTransition === "wallpaper" ? "" : SettingsReason.externalWallpaperElsewhere
     readonly property real thumbCellWidth: SettingsMetrics.contentMaxWidth / SettingsMetrics.wallpaperGridColumns
 
     property bool editLight: SessionData.isLightMode
@@ -839,6 +841,10 @@ Item {
                     readonly property bool simpleAnimationDriver: Quickshell.env("QSG_USE_SIMPLE_ANIMATION_DRIVER") === "1"
                     readonly property bool driverMismatch: (SettingsData.wallpaperFillMode === "Scrolling") !== simpleAnimationDriver
 
+                    function offers(index) {
+                        return fillModes[index] !== "Scrolling" || CompositorService.isNiri || CompositorService.isHyprland || root.fillModeName === "Scrolling";
+                    }
+
                     tab: "wallpaper"
                     tags: ["background", "fill", "fit", "stretch", "tile", "scale"]
                     settingKey: "wallpaperFillMode"
@@ -847,8 +853,8 @@ Item {
                     description: driverMismatch ? I18n.tr("Requires restart") : ""
                     visible: root.wallpaperIsImage
                     dropdownWidth: SettingsMetrics.fieldWidthM
-                    options: fillModeLabels
-                    optionIcons: ["aspect_ratio", "fit_screen", "zoom_out_map", "swipe", "grid_view", "view_agenda", "view_column", "padding"]
+                    options: fillModeLabels.filter((label, index) => offers(index))
+                    optionIcons: ["aspect_ratio", "fit_screen", "zoom_out_map", "swipe", "grid_view", "view_agenda", "view_column", "padding"].filter((icon, index) => offers(index))
                     currentValue: {
                         const mode = root.perMonitor ? SessionData.getMonitorWallpaperFillMode(root.selectedScreen) : SettingsData.wallpaperFillMode;
                         const idx = fillModes.indexOf(mode);
@@ -962,7 +968,8 @@ Item {
                     tab: "wallpaper"
                     tags: ["matugen", "target", "monitor", "theming", "dynamic", "colors"]
                     settingKey: "matugenTargetMonitor"
-                    visible: root.perMonitor && Quickshell.screens.length > 1
+                    visible: root.perMonitor && Quickshell.screens.length > 1 && Theme.currentTheme === Theme.dynamic
+                    disabledReason: SettingsReason.matugen
                     text: I18n.tr("Matugen source display")
                     description: I18n.tr("Theme colors come from this display's wallpaper", "matugen source display dropdown description")
                     currentValue: {
@@ -979,12 +986,14 @@ Item {
                 }
 
                 SettingsSplitRow {
+                    readonly property string blockedReason: SettingsReason.wallpaperCycling(root.selectedScreen)
+
                     tab: "wallpaper"
                     tags: ["cycling", "automatic", "rotate", "slideshow", "folder", "interval"]
                     settingKey: "wallpaperCyclingEnabled"
-                    visible: (SessionData.wallpaperPath !== "" || root.perMonitor) && !root.perMode
                     title: I18n.tr("Automatic cycling")
-                    subtitle: SettingsTabs.page("wallpaper_cycling")?.hint ?? ""
+                    subtitle: blockedReason || (SettingsTabs.page("wallpaper_cycling")?.hint ?? "")
+                    switchEnabled: blockedReason === ""
                     checked: root.cyclingEnabled
                     onNavigated: keyboard => root.parentModal?.navigateTo("wallpaper_cycling", keyboard)
                     onToggled: toggled => {
@@ -1003,6 +1012,7 @@ Item {
                     resetStore: SessionData
                     resetKeys: ["wallpaperTransition"]
                     text: I18n.tr("Transition", "noun, wallpaper change animation setting label")
+                    disabledReason: root.transitionReason
 
                     currentValue: SessionData.transitionLabel(SessionData.wallpaperTransition)
                     options: [I18n.tr("Random", "wallpaper transition option")].concat(SessionData.availableWallpaperTransitions.map(t => SessionData.transitionLabel(t)))
@@ -1024,6 +1034,7 @@ Item {
                     resetKeys: ["wallpaperTransitionDuration"]
                     visible: SessionData.wallpaperTransition !== "none"
                     text: I18n.tr("Transition duration", "wallpaper transition length setting")
+                    disabledReason: root.transitionReason
                     minimum: 250
                     maximum: 3000
                     step: 50
@@ -1033,7 +1044,8 @@ Item {
                 }
 
                 SettingsRow {
-                    visible: SessionData.wallpaperTransition === "random"
+                    // A profile switch set to Random draws from this list too
+                    visible: SessionData.wallpaperTransition === "random" && (root.transitionReason === "" || (root.hasProfiles && SettingsData.configProfileSwitchTransition === "random"))
                     body: Column {
                         width: parent.width
                         spacing: Theme.spacingS
@@ -1072,6 +1084,7 @@ Item {
                     settingKey: "blurWallpaperOnOverview"
                     visible: CompositorService.supportsNativeOverview
                     text: I18n.tr("Blur on overview")
+                    disabledReason: SettingsReason.externalWallpaperElsewhere
                     checked: SettingsData.blurWallpaperOnOverview
                     onToggled: checked => SettingsData.set("blurWallpaperOnOverview", checked)
                 }
@@ -1082,6 +1095,7 @@ Item {
                     settingKey: "pauseVideoWallpaperOnBattery"
                     visible: BatteryService.batteryAvailable
                     text: I18n.tr("Pause video wallpaper on battery", "Settings toggle: stop video wallpaper playback while running on battery power")
+                    disabledReason: SettingsReason.externalWallpaperElsewhere
                     checked: SettingsData.pauseVideoWallpaperOnBattery
                     onToggled: checked => SettingsData.set("pauseVideoWallpaperOnBattery", checked)
                 }
