@@ -611,6 +611,7 @@ Item {
                 DIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     name: root.ghostEntry?.icon ?? ""
+                    filled: true
                     size: Theme.iconSize
                     color: Theme.onPrimaryContainer
                 }

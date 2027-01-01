@@ -21,6 +21,7 @@ CcTile {
             return Theme.getPowerProfileIcon(PowerProfileWatcher.currentProfile);
         return !available && BatteryService.lowestPeripheral ? BatteryService.lowestPeripheral.icon : BatteryService.getBatteryIcon();
     }
+    iconFilled: !profileMode || Theme.powerProfileIconFilled(PowerProfileWatcher.currentProfile)
     title: {
         if (profileMode)
             return I18n.tr("Power profile");

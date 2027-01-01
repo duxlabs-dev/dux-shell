@@ -7,7 +7,6 @@ CcTile {
     id: root
 
     iconName: "nightlight"
-    iconFilled: true
     title: I18n.tr("Night mode")
     active: NightModeService.nightModeEnabled || false
     available: NightModeService.automationAvailable

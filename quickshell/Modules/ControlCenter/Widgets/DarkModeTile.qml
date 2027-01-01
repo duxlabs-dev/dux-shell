@@ -5,7 +5,6 @@ CcTile {
     id: root
 
     iconName: "contrast"
-    iconFilled: true
     iconRotation: SessionData.isLightMode ? 180 : 0
     title: {
         if (SettingsData.matugenSmartMode && Theme.currentTheme === Theme.dynamic)

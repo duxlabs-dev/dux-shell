@@ -57,6 +57,7 @@ StyledButton {
         DIcon {
             anchors.centerIn: parent
             name: item.entry.icon
+            filled: true
             size: Theme.iconSizeLarge
             color: item.returning ? Theme.onPrimaryContainer : item.added ? Theme.onSurface_38 : item.addAllowed ? Theme.primary : Theme.surfaceVariantText
         }

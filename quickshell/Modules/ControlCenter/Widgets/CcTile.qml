@@ -71,7 +71,7 @@ Item {
     property bool iconBlinking: false
     property bool tooltips: true
     property real iconRotation: 0
-    property bool iconFilled: showsActive
+    property bool iconFilled: true
 
     signal clicked
     signal expandClicked
