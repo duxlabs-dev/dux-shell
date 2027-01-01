@@ -48,7 +48,6 @@ MediaChromeBase {
         width: root.stageWidth
         height: root.stageHeight
         player: root.player
-        holdArt: TrackArtService.loading && TrackArtService.resolvedArtUrl === ""
     }
 
     Item {

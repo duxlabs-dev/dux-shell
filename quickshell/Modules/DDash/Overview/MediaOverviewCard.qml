@@ -109,6 +109,7 @@ Card {
                 anchors.fill: parent
                 cornerRadius: 0
                 fillMode: artwork.artStyle === "fit" ? Image.PreserveAspectFit : Image.PreserveAspectCrop
+                animated: root.live
                 artUrl: root.artUrl
             }
         }

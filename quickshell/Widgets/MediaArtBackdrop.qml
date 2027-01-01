@@ -22,68 +22,49 @@ Item {
 
     signal artReady
 
-    readonly property string curArt: artUrl
-    property bool _showA: true
-    readonly property bool transitioning: layerA.revealing || layerB.revealing
-    readonly property bool onScreen: visible && (Window.window?.visible ?? false)
+    readonly property bool hasArt: crossfade.hasArt
+    readonly property bool anyReady: crossfade.anyReady
+    readonly property bool transitioning: crossfade.transitioning
+    readonly property bool onScreen: (parent?.visible ?? true) && (Window.window?.visible ?? false)
 
-    visible: layerA.ready || layerB.ready
+    visible: anyReady && (hasArt || opacity > 0)
+    opacity: hasArt ? 1 : 0
 
-    onCurArtChanged: syncArt()
-    onOnScreenChanged: {
-        if (onScreen)
-            return;
-        layerA.finishReveal();
-        layerB.finishReveal();
-    }
-    Component.onCompleted: syncArt()
-
-    function syncArt() {
-        if (curArt === "") {
-            layerA.art = "";
-            layerB.art = "";
-            return;
+    Behavior on opacity {
+        enabled: root.anyReady && root.onScreen && !Theme.reduceMotion
+        NumberAnimation {
+            duration: Theme.expressiveDurations.expressiveEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
         }
-        const front = _showA ? layerA : layerB;
-        const back = _showA ? layerB : layerA;
-        if (front.art == curArt)
-            return;
-        front.finishReveal();
-        if (back.art == curArt) {
-            if (back.ready)
-                promote(back);
-            return;
-        }
-        back.art = curArt;
     }
 
-    function promote(layer) {
-        const front = _showA ? layerA : layerB;
-        const back = _showA ? layerB : layerA;
-        if (layer !== back || layer.art != curArt)
-            return;
-        const animate = onScreen && !Theme.reduceMotion;
-        _showA = (layer === layerA);
-        if (animate)
-            layer.reveal();
-        else
-            layer.finishReveal();
-        root.artReady();
+    Component.onCompleted: crossfade.syncArt()
+
+    ArtCrossfade {
+        id: crossfade
+        layerA: layerA
+        layerB: layerB
+        curArt: root.artUrl
+        animate: root.onScreen && !Theme.reduceMotion
+        stackOpacity: root.opacity
+        onPromoted: root.artReady()
+        onArtErrored: failedUrl => TrackArtService.reportArtError(failedUrl)
     }
 
     Item {
         anchors.fill: parent
         opacity: root.artOpacity
-        layer.enabled: root.onScreen
+        layer.enabled: root.visible && root.onScreen
 
         BgBlurLayer {
             id: layerA
-            front: root._showA
+            front: crossfade.showA
         }
 
         BgBlurLayer {
             id: layerB
-            front: !root._showA
+            front: !crossfade.showA
         }
     }
 
@@ -95,9 +76,12 @@ Item {
     }
 
     component BgBlurLayer: ClippingRectangle {
-        id: layer
-        property alias art: layerImg.source
-        readonly property bool ready: layerImg.status === Image.Ready && layerImg.source != ""
+        id: blurLayer
+        property string art: ""
+        property alias imageSource: layerImg.source
+        property alias status: layerImg.status
+        property string _loadedArt: ""
+        readonly property bool ready: _loadedArt !== "" && _loadedArt === art
         readonly property bool revealing: fadeIn.running
         property bool front: false
 
@@ -106,26 +90,30 @@ Item {
         color: "transparent"
         antialiasing: true
         z: front ? 1 : 0
-        visible: front || root.transitioning
+        visible: ready && (front || root.transitioning)
 
-        function reveal() {
+        function syncLoaded() {
+            if (art === "" || (status === Image.Error && imageSource.toString() === art) || (_loadedArt !== "" && _loadedArt !== art))
+                _loadedArt = "";
+            if (art !== "" && status === Image.Ready && imageSource.toString() === art)
+                _loadedArt = art;
+        }
+
+        function reveal(fromOpacity) {
+            syncLoaded();
+            fadeIn.from = fromOpacity !== undefined ? fromOpacity : 0;
             fadeIn.restart();
         }
 
         function finishReveal() {
+            syncLoaded();
             fadeIn.stop();
             opacity = 1;
         }
 
-        Timer {
-            id: promoteDeferred
-            interval: 0
-            onTriggered: root.promote(layer)
-        }
-
         NumberAnimation {
             id: fadeIn
-            target: layer
+            target: blurLayer
             property: "opacity"
             from: 0
             to: 1
@@ -134,18 +122,22 @@ Item {
             easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
         }
 
+        onArtChanged: syncLoaded()
+
         Image {
             id: layerImg
             width: root.blurExtent
             height: width
+            source: blurLayer.art
             fillMode: Image.PreserveAspectCrop
             sourceSize: Qt.size(root.blurDecodeSize, root.blurDecodeSize)
             asynchronous: true
+            retainWhileLoading: true
             cache: true
             visible: false
             onStatusChanged: {
-                if (status === Image.Ready && source != "")
-                    promoteDeferred.restart();
+                blurLayer.syncLoaded();
+                crossfade.notifyLayerStatus(blurLayer);
             }
         }
 
@@ -155,7 +147,7 @@ Item {
             width: layerImg.width
             height: layerImg.height
             source: layerImg
-            blurEnabled: root.onScreen
+            blurEnabled: root.visible && root.onScreen
             blurMax: 64
             blur: 0.8
             saturation: -0.2

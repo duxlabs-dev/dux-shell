@@ -13,13 +13,16 @@ QtObject {
         const source = player.activePlayer;
         if (!source)
             return null;
+        const artMatchesPlayer = TrackArtService.artMatchesPlayer(source);
+        const pendingCaughtUp = TrackArtService.pendingMatchesPlayer(source);
+        const holdingSwitchArt = !artMatchesPlayer && (TrackArtService.loading || !pendingCaughtUp) && !!TrackArtService.resolvedArtUrl && TrackArtService.getArtworkUrl(source) !== "";
         return {
             key: source.dbusName,
             identity: source.identity,
             title: MprisController.stableTitle,
             artist: MprisController.stableArtist,
             album: MprisController.stableAlbum,
-            artUrl: TrackArtService.resolvedArtUrl || source.trackArtUrl || "",
+            artUrl: (artMatchesPlayer || holdingSwitchArt) ? TrackArtService.resolvedArtUrl : "",
             length: player.stableLength,
             playing: source.playbackState === MprisPlaybackState.Playing,
             stopped: source.playbackState === MprisPlaybackState.Stopped,
@@ -52,6 +55,8 @@ QtObject {
         let incomplete = next.stopped;
         for (const key of ["play", "previous", "next", "shuffle", "repeat", "playerVolume", "length", "artUrl", "title", "identity"]) {
             if (next[key] || !current[key])
+                continue;
+            if (key === "artUrl" && (!TrackArtService.loading || TrackArtService.resolvedArtUrl === ""))
                 continue;
             merged[key] = current[key];
             incomplete = true;

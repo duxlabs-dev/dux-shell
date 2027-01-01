@@ -74,7 +74,7 @@ Item {
 
             anchors.fill: parent
             anchors.margins: Theme.layerOutlineWidth
-            active: root.player.wallpaperEnabled && !!root.presentation
+            active: root.player.wallpaperEnabled && root.player.live && !!root.presentation
 
             sourceComponent: MediaArtBackdrop {
                 radius: root.backdropRadius - Theme.layerOutlineWidth
