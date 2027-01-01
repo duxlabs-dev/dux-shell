@@ -132,6 +132,8 @@ Singleton {
             "globalShortcutsAvailable": () => GlobalShortcutsService.available,
             "soundsAvailable": () => !MultimediaService.unavailable,
             "cupsAvailable": () => CupsService.cupsAvailable,
+            "crashReportsAvailable": () => CrashService.available,
+            "crashDebuginfodAvailable": () => CrashService.available && CrashService.debuginfodAvailable,
             "networkAvailable": () => NetworkService.networkAvailable,
             "wallpaperFoldersAdded": () => SessionData.wallpaperFolders.length > 0,
             "dmsConnected": () => DMSService.isConnected && DMSService.apiVersion >= 23,

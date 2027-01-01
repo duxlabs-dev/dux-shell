@@ -1381,6 +1381,8 @@ Singleton {
     readonly property real osdLevelVerticalHeight: 352
     readonly property real osdMediaWidth: 308
     readonly property real dialogMaxWidth: 560
+    readonly property real crashDialogWidth: 640
+    readonly property real crashDialogExpandedWidth: 900
     readonly property real bottomSheetHandleWidth: 36
     readonly property real bottomSheetHandleHeight: 4
     readonly property real popupEnterScale: 0.92

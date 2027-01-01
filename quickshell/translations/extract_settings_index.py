@@ -614,6 +614,10 @@ def visibility_condition(visible_raw):
         return "soundsAvailable"
     if "CupsService.cupsAvailable" in visible_raw:
         return "cupsAvailable"
+    if "CrashService.debuginfodAvailable" in visible_raw:
+        return "crashDebuginfodAvailable"
+    if "CrashService.available" in visible_raw:
+        return "crashReportsAvailable"
     if "NetworkService.networkAvailable" in visible_raw:
         return "networkAvailable"
     if "DMSService.isConnected" in visible_raw:

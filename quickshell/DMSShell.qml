@@ -571,6 +571,33 @@ Item {
     }
 
     LazyLoader {
+        id: crashReportModalLoader
+
+        active: false
+        source: "Modals/CrashReportModal.qml"
+    }
+
+    Connections {
+        target: CrashService
+
+        function onCurrentChanged() {
+            if (CrashService.current)
+                crashReportModalLoader.active = true;
+        }
+    }
+
+    Connections {
+        target: crashReportModalLoader.item
+
+        function onDialogClosed() {
+            Qt.callLater(() => {
+                if (!CrashService.current)
+                    crashReportModalLoader.active = false;
+            });
+        }
+    }
+
+    LazyLoader {
         id: networkInfoModalLoader
 
         active: false

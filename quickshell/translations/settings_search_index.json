@@ -558,6 +558,24 @@
     ]
   },
   {
+    "section": "crashNotifications",
+    "label": "Crashed apps",
+    "tabIndex": -1,
+    "category": "Notifications",
+    "keywords": [
+      "bug",
+      "coredump",
+      "crash",
+      "report"
+    ],
+    "page": "notifications",
+    "icon": "bug_report",
+    "conditionKey": "crashReportsAvailable",
+    "context": [
+      "notification"
+    ]
+  },
+  {
     "section": "notificationHistorySaveCritical",
     "label": "Critical",
     "tabIndex": -1,
@@ -761,6 +779,23 @@
       "floating",
       "island"
     ]
+  },
+  {
+    "section": "crashDebuginfodEnabled",
+    "label": "Download debug symbols",
+    "tabIndex": -1,
+    "category": "Notifications",
+    "keywords": [
+      "coredump",
+      "crash",
+      "debug",
+      "debuginfod",
+      "symbols",
+      "trace"
+    ],
+    "page": "notifications",
+    "conditionKey": "crashDebuginfodAvailable",
+    "card": "Crashed apps"
   },
   {
     "section": "controlCenterEditLayout",
@@ -1694,6 +1729,25 @@
     ]
   },
   {
+    "section": "crashHistory",
+    "label": "Recent crashes",
+    "tabIndex": -1,
+    "category": "Notifications",
+    "keywords": [
+      "bug",
+      "coredump",
+      "crash",
+      "report"
+    ],
+    "page": "notifications",
+    "icon": "history",
+    "conditionKey": "crashReportsAvailable",
+    "context": [
+      "history",
+      "notification"
+    ]
+  },
+  {
     "section": "renderControlEnabled",
     "label": "Render control",
     "tabIndex": -1,
@@ -1884,6 +1938,24 @@
       "m3",
       "material",
       "shadow"
+    ]
+  },
+  {
+    "section": "crashDialogEnabled",
+    "label": "Show a dialog when an app crashes",
+    "tabIndex": -1,
+    "category": "Notifications",
+    "keywords": [
+      "bug",
+      "coredump",
+      "crash",
+      "report"
+    ],
+    "page": "notifications",
+    "conditionKey": "crashReportsAvailable",
+    "card": "Crashed apps",
+    "context": [
+      "notification"
     ]
   },
   {
