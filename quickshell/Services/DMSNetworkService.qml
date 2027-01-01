@@ -949,7 +949,7 @@ Singleton {
             wifiToggling = false;
 
             if (response.error) {
-                ToastService.showError(I18n.tr("Failed to toggle Wi-Fi"), response.error);
+                ToastService.showError(I18n.tr("Failed to toggle Wi-Fi", "toast title when switching the Wi-Fi radio on or off fails"), response.error);
             } else if (response.result) {
                 wifiEnabled = response.result.enabled;
                 ToastService.showInfo(wifiEnabled ? I18n.tr("Wi-Fi enabled") : I18n.tr("Wi-Fi disabled"));
