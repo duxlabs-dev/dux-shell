@@ -945,12 +945,17 @@ Singleton {
     function toggleWifiRadio() {
         if (!networkAvailable || wifiToggling)
             return;
+        // Switching off without an adapter would keep one plugged in later off.
+        if (wifiEnabled && wifiDevices.length === 0) {
+            ToastService.showInfo(I18n.tr("No adapters"));
+            return;
+        }
         wifiToggling = true;
         DMSService.sendRequest("network.wifi.toggle", null, response => {
             wifiToggling = false;
 
             if (response.error) {
-                log.warn("Failed to toggle WiFi:", response.error);
+                ToastService.showError(I18n.tr("Failed to toggle Wi-Fi", "toast title when switching the Wi-Fi radio on or off fails"), response.error);
             } else if (response.result) {
                 wifiEnabled = response.result.enabled;
                 ToastService.showInfo(wifiEnabled ? I18n.tr("Wi-Fi enabled") : I18n.tr("Wi-Fi disabled"));

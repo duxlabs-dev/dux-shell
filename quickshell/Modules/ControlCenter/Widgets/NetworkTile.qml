@@ -86,6 +86,8 @@ CcTile {
     onClicked: {
         if (status === "ethernet" || status === "cellular" || NetworkService.wifiToggling)
             return;
+        if (status === "vpn" && (NetworkService.ethernetConnected || NetworkService.cellularConnected))
+            return;
         NetworkService.toggleWifiRadio();
     }
     expandedContent: Component {
