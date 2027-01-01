@@ -9,12 +9,12 @@ CcTimedModeTile {
     active: SessionData.doNotDisturb
     untilMs: SessionData.doNotDisturbUntil
 
-    onClicked: {
-        SessionData.setDoNotDisturb(!SessionData.doNotDisturb, widgetData?.durationMinutes ?? 0);
-        if (SessionData.doNotDisturb && !Theme.reduceMotion)
+    onClicked: SessionData.setDoNotDisturb(!SessionData.doNotDisturb, widgetData?.durationMinutes ?? 0)
+    onDurationSelected: minutes => SessionData.setDoNotDisturb(true, minutes)
+    onActiveChanged: {
+        if (active && settled && !Theme.reduceMotion)
             halfTurn.restart();
     }
-    onDurationSelected: minutes => SessionData.setDoNotDisturb(true, minutes)
 
     NumberAnimation {
         id: halfTurn
