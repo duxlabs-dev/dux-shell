@@ -1274,6 +1274,22 @@ Item {
                     }
                 }
 
+                Rectangle {
+                    id: floatingSoftwareCard
+                    visible: Quickshell.env("QT_QUICK_BACKEND") === "software"
+                    anchors.fill: root._fluidMotionActive ? undefined : contentWrapper
+                    x: root.fluidBody.x
+                    y: root.fluidBody.y
+                    width: root.fluidBody.width
+                    height: root.fluidBody.height
+                    radius: root.cornerRadius
+                    bottomLeftRadius: root.frameBottomRadius
+                    bottomRightRadius: root.frameBottomRadius
+                    color: root.backgroundColor
+                    border.color: root.borderColor
+                    border.width: root.borderWidth
+                }
+
                 ElevationShadow {
                     anchors.fill: root._fluidMotionActive ? undefined : contentWrapper
                     x: root.fluidBody.x
