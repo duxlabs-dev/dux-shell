@@ -206,7 +206,7 @@ Item {
         anchors.fill: parent
 
         // Blur the scrim with the video so blur bleed past contentRect is dimmed too.
-        layer.enabled: Theme.lockScreenBlur > 0
+        layer.enabled: root.videoActive && Theme.lockScreenBlur > 0
         layer.effect: MultiEffect {
             autoPaddingEnabled: false
             blurEnabled: true
