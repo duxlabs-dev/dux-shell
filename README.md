@@ -1,6 +1,6 @@
 # Dux Modular Shell (dms)
 
-![Editing the DMS control center with the widget picker open](docs/screenshots/shell.png)
+![DMS on Sway with the dashboard open, showing the calendar, notifications and media controls above the dock](docs/screenshots/shell.png)
 
 [![Documentation](https://img.shields.io/badge/docs-duxlabs.dev-9ccbfb?style=for-the-badge&labelColor=101418)](https://duxlabs.dev/docs)
 [![GitHub stars](https://img.shields.io/github/stars/duxlabs-dev/dux-shell?style=for-the-badge&labelColor=101418&color=ffd700)](https://github.com/duxlabs-dev/dux-shell/stargazers)
