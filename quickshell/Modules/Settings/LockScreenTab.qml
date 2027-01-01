@@ -400,6 +400,16 @@ Item {
                     }
                 }
 
+                SettingsToggleRow {
+                    settingKey: "lockScreenVideoWallpaperEnabled"
+                    tags: ["lock", "screen", "wallpaper", "video", "background", "animated"]
+                    text: I18n.tr("Play video wallpaper", "lock screen setting to play the desktop video wallpaper")
+                    description: MultimediaService.available ? I18n.tr("Play the desktop video wallpaper while the lock screen is visible", "lock screen video wallpaper setting description") : I18n.tr("QtMultimedia is not available")
+                    enabled: MultimediaService.available
+                    checked: SettingsData.lockScreenVideoWallpaperEnabled
+                    onToggled: checked => SettingsData.set("lockScreenVideoWallpaperEnabled", checked)
+                }
+
                 SettingsFontDropdownRow {
                     settingKey: "lockScreenFontFamily"
                     tags: ["lock", "screen", "font", "typography"]

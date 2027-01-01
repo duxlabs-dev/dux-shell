@@ -484,6 +484,7 @@ Scope {
                     asynchronous: false
                     sourceComponent: LockScreenBackground {
                         screenName: lockSurface.currentScreenName
+                        allowVideo: false
                     }
                 }
 
@@ -497,6 +498,7 @@ Scope {
                     onInputRevealRequested: revealed => root.inputRevealed = revealed
                     screenName: lockSurface.currentScreenName
                     isLocked: shouldLock
+                    screenActive: lockSurface.isActiveScreen
                     onUnlockRequested: root.unlock()
                     onPasswordChanged: newPassword => {
                         root.sharedPasswordBuffer = newPassword;

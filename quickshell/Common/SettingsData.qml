@@ -984,6 +984,7 @@ Singleton {
     property int lockScreenScrimOpacity: Spec.SPEC.lockScreenScrimOpacity.def
     property bool lockScreenAnimations: Spec.SPEC.lockScreenAnimations.def
     property bool lockScreenVideoEnabled: Spec.SPEC.lockScreenVideoEnabled.def
+    property bool lockScreenVideoWallpaperEnabled: Spec.SPEC.lockScreenVideoWallpaperEnabled.def
     property string lockScreenVideoPath: Spec.SPEC.lockScreenVideoPath.def
     property bool lockScreenVideoCycling: Spec.SPEC.lockScreenVideoCycling.def
     property string lockScreenWallpaperPath: Spec.SPEC.lockScreenWallpaperPath.def

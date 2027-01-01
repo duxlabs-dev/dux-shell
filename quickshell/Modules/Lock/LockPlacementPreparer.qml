@@ -48,6 +48,7 @@ Variants {
                         anchors.fill: parent
                         screenName: scope.modelData.name
                         asynchronous: true
+                        allowVideo: false
                     }
 
                     LockBackgroundSampler {
