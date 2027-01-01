@@ -156,6 +156,14 @@ in {
               allow-when-locked = true;
               action = dms-ipc "brightness" "decrement" "5" "";
             };
+            "XF86KbdBrightnessUp" = {
+              allow-when-locked = true;
+              action = dms-ipc "brightness" "increment" "10" "kbd";
+            };
+            "XF86KbdBrightnessDown" = {
+              allow-when-locked = true;
+              action = dms-ipc "brightness" "decrement" "10" "kbd";
+            };
             "XF86TouchpadToggle" = {
               allow-when-locked = true;
               repeat = false;

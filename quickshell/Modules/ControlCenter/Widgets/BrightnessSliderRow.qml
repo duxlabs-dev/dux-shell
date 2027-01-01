@@ -29,6 +29,7 @@ CcSliderRow {
             return 0;
         return BrightnessService.getDeviceBrightness(targetDeviceName);
     }
+    readonly property bool targetExponential: Boolean(targetDeviceName && SessionData.getBrightnessExponential(targetDeviceName))
 
     iconName: BrightnessService.brightnessAvailable && targetDevice ? BrightnessService.brightnessIconName(targetDevice, targetBrightness) : "brightness_low"
     sliderLabel: I18n.tr("Brightness")
@@ -36,20 +37,26 @@ CcSliderRow {
     iconTooltip: targetDevice ? BrightnessService.deviceTitle(targetDevice) : ""
     sliderEnabled: BrightnessService.brightnessAvailable && targetDeviceName.length > 0
     minimum: BrightnessService.brightnessMinimum(targetDevice)
-    maximum: BrightnessService.brightnessMaximum(targetDevice)
+    maximum: {
+        targetExponential;
+        return BrightnessService.sliderMaximum(targetDevice);
+    }
+    step: BrightnessService.sliderStep(targetDevice)
+    showStops: BrightnessService.sliderShowStops(targetDevice)
+    valueOverride: BrightnessService.isDiscreteLedDevice(targetDevice) ? BrightnessService.fromSliderValue(root.slider?.value ?? 0, targetDevice) : -1
 
     onIconClicked: expandClicked()
 
     onSliderValueChanged: newValue => {
         if (!BrightnessService.brightnessAvailable || targetDevices.length === 0)
             return;
-        BrightnessService.setGroupBrightness(newValue, targetDevices, true);
+        BrightnessService.setGroupBrightness(BrightnessService.fromSliderValue(newValue, targetDevice), targetDevices, true);
     }
 
     Binding {
         target: root.slider
         property: "value"
-        value: root.targetBrightness
+        value: BrightnessService.toSliderValue(root.targetBrightness, root.targetDevice)
         restoreMode: Binding.RestoreNone
         when: !root.isDragging
     }

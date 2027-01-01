@@ -208,7 +208,9 @@ Item {
         const combo = _normalizedCombo(query);
         if (group.keys.some(entry => _normalizedCombo(entry.key).includes(combo)))
             return true;
-        return group.desc.toLowerCase().includes(query) || group.action.toLowerCase().includes(query);
+        if (group.desc.toLowerCase().includes(query) || group.action.toLowerCase().includes(query))
+            return true;
+        return KeybindsService.getActionLabel(group.action).toLowerCase().includes(query);
     }
 
     function _matchesCategory(group) {

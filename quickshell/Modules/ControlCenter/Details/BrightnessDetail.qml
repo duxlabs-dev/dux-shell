@@ -198,7 +198,7 @@ Item {
 
                                     NumericText {
                                         text: Math.round(deviceItem.deviceBrightness) + deviceItem.brightnessUnit
-                                        reserveText: deviceSlider.maximum + deviceItem.brightnessUnit
+                                        reserveText: BrightnessService.brightnessMaximum(deviceItem.modelData) + deviceItem.brightnessUnit
                                         font.pixelSize: Theme.fontSizeSmall
                                         font.weight: Theme.fontWeightMedium
                                         color: deviceItem.active ? deviceRow.contentColor : Theme.surfaceVariantText
@@ -209,7 +209,7 @@ Item {
                                     }
 
                                     DActionButton {
-                                        visible: deviceItem.modelData.class !== "software"
+                                        visible: BrightnessService.supportsExponential(deviceItem.modelData)
                                         buttonSize: Theme.buttonHeightXS
                                         iconSize: Theme.iconSizeMedium
                                         iconName: "tune"
@@ -243,25 +243,25 @@ Item {
                                     fillColor: deviceItem.active ? Theme.accentOnSelectedContainer : Theme.primary
                                     fillTextColor: deviceItem.active ? deviceItem.activeOnAccent : Theme.onPrimary
                                     trackColor: deviceItem.active ? CcMetrics.rowColor : Theme.secondaryContainer
-                                    minimum: {
-                                        deviceItem.exponential;
-                                        return BrightnessService.brightnessMinimum(deviceItem.modelData);
-                                    }
+                                    minimum: BrightnessService.brightnessMinimum(deviceItem.modelData)
                                     maximum: {
                                         deviceItem.exponential;
-                                        return BrightnessService.brightnessMaximum(deviceItem.modelData);
+                                        return BrightnessService.sliderMaximum(deviceItem.modelData);
                                     }
+                                    step: BrightnessService.sliderStep(deviceItem.modelData)
+                                    showStops: BrightnessService.sliderShowStops(deviceItem.modelData)
+                                    valueOverride: BrightnessService.isDiscreteLedDevice(deviceItem.modelData) ? BrightnessService.fromSliderValue(deviceSlider.value, deviceItem.modelData) : -1
                                     unit: deviceItem.brightnessUnit
                                     showValue: true
                                     enabled: BrightnessService.brightnessAvailable
                                     Accessible.name: deviceItem.deviceTitle
                                     Accessible.description: deviceItem.deviceDetail
-                                    onSliderValueChanged: newValue => BrightnessService.setBrightness(newValue, deviceItem.deviceName, true)
+                                    onSliderValueChanged: newValue => BrightnessService.setBrightness(BrightnessService.fromSliderValue(newValue, deviceItem.modelData), deviceItem.deviceName, true)
 
                                     Binding {
                                         target: deviceSlider
                                         property: "value"
-                                        value: Math.round(deviceItem.deviceBrightness)
+                                        value: BrightnessService.toSliderValue(deviceItem.deviceBrightness, deviceItem.modelData)
                                         restoreMode: Binding.RestoreNone
                                         when: !deviceSlider.isDragging
                                     }
@@ -270,14 +270,14 @@ Item {
                         }
 
                         CcToggleRow {
-                            visible: deviceItem.curveExpanded && deviceItem.modelData.class !== "software"
+                            visible: deviceItem.curveExpanded && BrightnessService.supportsExponential(deviceItem.modelData)
                             text: I18n.tr("Exponential", "adjective, toggle for an exponential brightness curve per device")
                             checked: deviceItem.exponential
                             onToggled: checked => SessionData.setBrightnessExponential(deviceItem.deviceName, checked)
                         }
 
                         CcListRow {
-                            visible: deviceItem.curveExpanded && deviceItem.exponential && deviceItem.modelData.class !== "software"
+                            visible: deviceItem.curveExpanded && deviceItem.exponential && BrightnessService.supportsExponential(deviceItem.modelData)
                             title: I18n.tr("Curve", "noun, brightness response curve", true)
 
                             DNumberStepper {

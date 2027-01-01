@@ -57,6 +57,51 @@ DDialog {
     readonly property var dmsFlagArgs: dmsArgDefs.filter(arg => arg.type === "flag")
     readonly property bool dmsArgsOpaque: dmsParsedArgs?.opaque === true
     readonly property bool showDmsArgs: actionType === "dms" && argConfig?.type === "dms" && !dmsArgsOpaque
+    readonly property string autoDeviceKey: "auto"
+    readonly property var brightnessDeviceChoices: {
+        const devices = BrightnessService.devices || [];
+        const forExponential = dmsParsedArgs?.base === "brightness toggleExponential";
+        const kbdCount = devices.filter(dev => BrightnessService.isKeyboardBacklight(dev)).length;
+        const includeKbd = !forExponential || kbdCount === 0 || devices.some(dev => BrightnessService.isKeyboardBacklight(dev) && BrightnessService.supportsExponential(dev));
+        const values = includeKbd ? [autoDeviceKey, "kbd"] : [autoDeviceKey];
+        const labels = includeKbd ? [
+            I18n.tr("Screen / Pinned", "brightness slider device option: follows the screen's pinned devices or matched monitor"),
+            I18n.tr("Keyboard backlight", "brightness device title for keyboard illumination")
+        ] : [
+            I18n.tr("Screen / Pinned", "brightness slider device option: follows the screen's pinned devices or matched monitor")
+        ];
+        const included = [];
+        const titleCounts = {};
+        for (const dev of devices) {
+            if (forExponential && !BrightnessService.supportsExponential(dev))
+                continue;
+            if (kbdCount === 1 && BrightnessService.isKeyboardBacklight(dev))
+                continue;
+            const title = BrightnessService.deviceTitle(dev);
+            titleCounts[title] = (titleCounts[title] || 0) + 1;
+            included.push({
+                "id": dev.id,
+                "title": title,
+                "tail": BrightnessService.deviceTail(dev)
+            });
+        }
+        for (const entry of included) {
+            values.push(entry.id);
+            labels.push(titleCounts[entry.title] > 1 ? entry.title + " (" + entry.tail + ")" : entry.title);
+        }
+        const configured = dmsParsedArgs?.args?.device || "";
+        if (configured && !values.includes(configured)) {
+            const matched = devices.find(dev => dev.id === configured);
+            values.push(configured);
+            labels.push(configured === "kbd"
+                ? I18n.tr("Keyboard backlight", "brightness device title for keyboard illumination")
+                : (matched ? BrightnessService.deviceTitle(matched) + " (" + BrightnessService.deviceTail(matched) + ")" : configured));
+        }
+        return {
+            "values": values,
+            "labels": labels
+        };
+    }
     readonly property bool showCompositorPicker: actionType === "compositor" && !useCustomCompositor
     readonly property var compositorParsedArgs: Actions.parseCompositorActionArgs(KeybindsService.currentProvider, editAction)
     readonly property var compositorArgDefs: argConfig?.config?.args ?? []
@@ -304,6 +349,22 @@ DDialog {
         const oldAction = editAction;
         const args = Object.assign({}, dmsParsedArgs.args, {
             "amount": text || "5"
+        });
+        const newAction = Actions.buildDmsAction(dmsParsedArgs.base, args);
+        const changes = {
+            "action": newAction
+        };
+        if (editDesc === "" || editDesc === KeybindsService.getActionLabel(oldAction))
+            changes.desc = KeybindsService.getActionLabel(newAction);
+        updateEdit(changes);
+    }
+
+    function commitDmsDevice(device) {
+        if (!dmsParsedArgs || dmsArgsOpaque)
+            return;
+        const oldAction = editAction;
+        const args = Object.assign({}, dmsParsedArgs.args, {
+            "device": device
         });
         const newAction = Actions.buildDmsAction(dmsParsedArgs.base, args);
         const changes = {
@@ -704,6 +765,12 @@ DDialog {
         value: root.dashTabLabel(root.dmsParsedArgs?.args?.tab || "")
     }
 
+    Binding {
+        target: brightnessDeviceDropdown
+        property: "currentValue"
+        value: root.dmsParsedArgs?.args?.device || root.autoDeviceKey
+    }
+
     actions: [
         DButton {
             text: I18n.tr("Reset to default")
@@ -997,23 +1064,14 @@ DDialog {
 
         SettingsRow {
             visible: root.showDmsArgs && root.dmsArgDefs.some(arg => arg.name === "device")
+            title: I18n.tr("Device")
 
-            body: DTextField {
-                readonly property string device: root.dmsParsedArgs?.args?.device || ""
-
-                width: parent.width
-                outlined: true
-                leftIconName: "devices"
-                labelText: I18n.tr("Device")
-                placeholderText: I18n.tr("leave empty for default")
-                onDeviceChanged: {
-                    if (text !== device)
-                        text = device;
-                }
-                Component.onCompleted: text = device
-                onEditingFinished: root.setDmsArgs({
-                    "device": text
-                })
+            DDropdown {
+                id: brightnessDeviceDropdown
+                compactMode: true
+                optionValues: root.brightnessDeviceChoices.values
+                options: root.brightnessDeviceChoices.labels
+                onValueChanged: value => root.commitDmsDevice(value === root.autoDeviceKey ? "" : value)
             }
         }
 

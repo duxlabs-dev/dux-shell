@@ -26,6 +26,8 @@ Item {
     property alias slider: slider
     property alias minimum: slider.minimum
     property alias maximum: slider.maximum
+    property alias step: slider.step
+    property alias showStops: slider.showStops
     property alias valueOverride: slider.valueOverride
     property alias wheelStep: slider.wheelStep
     property bool sliderEnabled: true

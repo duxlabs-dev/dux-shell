@@ -67,6 +67,8 @@ hl.bind("CTRL + XF86AudioLowerVolume", hl.dsp.exec_cmd("dms ipc call mpris decre
 -- === Brightness Controls ===
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd([[dms ipc call brightness increment 5 ""]]), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd([[dms ipc call brightness decrement 5 ""]]), { locked = true, repeating = true })
+hl.bind("XF86KbdBrightnessUp", hl.dsp.exec_cmd("dms ipc call brightness increment 10 kbd"), { locked = true, repeating = true })
+hl.bind("XF86KbdBrightnessDown", hl.dsp.exec_cmd("dms ipc call brightness decrement 10 kbd"), { locked = true, repeating = true })
 
 -- === Window Management ===
 hl.bind("SUPER + Q", hl.dsp.window.close())
