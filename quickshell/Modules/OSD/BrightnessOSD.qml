@@ -17,8 +17,8 @@ LevelOSD {
         return _validOsdTargets.length > 0 ? BrightnessService.getDeviceBrightness(_validOsdTargets[0]) : BrightnessService.brightnessLevel;
     }
 
-    iconName: BrightnessService.brightnessIconName(device, displayLevel)
-    insetIconName: BrightnessService.brightnessIconName(device)
+    iconName: BrightnessService.brightnessLevelIconName(device, displayLevel)
+    insetIconName: BrightnessService.brightnessLevelIconName(device)
     endIconName: {
         switch (device?.class) {
         case "backlight":

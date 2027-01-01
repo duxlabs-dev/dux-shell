@@ -109,7 +109,8 @@ function service(globals) {
         "deviceTitle",
         "deviceClassLabel",
         "deviceDetail",
-        "brightnessIconName"
+        "brightnessIconName",
+        "brightnessLevelIconName"
     ])
         vm.runInContext(functionSource(SERVICE, name), context);
     Object.assign(context, globals);
@@ -843,4 +844,33 @@ test("non-kbd LEDs are excluded from display selection and routing while keeping
         CacheData: { brightnessDevicePins: {} }
     });
     assert.equal(ledOnlyCtx.getDefaultDevice(), thinklight.id);
+});
+
+test("brightnessLevelIconName maps keyboard backlights across off/low/high while keeping sun levels for displays and misc LEDs", () => {
+    const context = service({
+        SessionData: { getBrightnessExponential: () => false }
+    });
+
+    const kbd2 = { id: "leds:dell::kbd_backlight", class: "leds", max: 2 };
+    assert.equal(context.brightnessLevelIconName(kbd2), "backlight_high");
+    assert.equal(context.brightnessLevelIconName(kbd2, 0), "backlight_high_off");
+    assert.equal(context.brightnessLevelIconName(kbd2, 50), "backlight_low");
+    assert.equal(context.brightnessLevelIconName(kbd2, 100), "backlight_high");
+
+    const kbd3 = { id: "leds:tpacpi::kbd_backlight", class: "leds", max: 3 };
+    assert.equal(context.brightnessLevelIconName(kbd3, 0), "backlight_high_off");
+    assert.equal(context.brightnessLevelIconName(kbd3, 33), "backlight_low");
+    assert.equal(context.brightnessLevelIconName(kbd3, 67), "backlight_high");
+    assert.equal(context.brightnessLevelIconName(kbd3, 100), "backlight_high");
+
+    const thinklight = { id: "leds:tpacpi::thinklight", class: "leds", max: 1 };
+    assert.equal(context.brightnessLevelIconName(thinklight, 0), "brightness_low");
+    assert.equal(context.brightnessLevelIconName(thinklight, 100), "brightness_high");
+    assert.equal(context.brightnessIconName(thinklight), "lightbulb");
+
+    const bl = { id: "backlight:intel_backlight", class: "backlight", max: 100 };
+    assert.equal(context.brightnessLevelIconName(bl), "brightness_medium");
+    assert.equal(context.brightnessLevelIconName(bl, 20), "brightness_low");
+    assert.equal(context.brightnessLevelIconName(bl, 50), "brightness_medium");
+    assert.equal(context.brightnessLevelIconName(bl, 85), "brightness_high");
 });

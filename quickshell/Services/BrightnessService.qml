@@ -891,6 +891,24 @@ Singleton {
         return ratio <= 0.66 ? "brightness_medium" : "brightness_high";
     }
 
+    function brightnessLevelIconName(deviceInfo, level) {
+        if (isKeyboardBacklight(deviceInfo)) {
+            if (level === undefined)
+                return "backlight_high";
+            if (!(level > 0))
+                return "backlight_high_off";
+            const max = brightnessMaximum(deviceInfo);
+            return max > 0 && (level / max) <= 0.5 ? "backlight_low" : "backlight_high";
+        }
+        if (!deviceInfo || level === undefined)
+            return "brightness_medium";
+        const max = brightnessMaximum(deviceInfo);
+        const ratio = max > 0 ? level / max : 0;
+        if (ratio <= 0.33)
+            return "brightness_low";
+        return ratio <= 0.66 ? "brightness_medium" : "brightness_high";
+    }
+
     function rescanDevices() {
         if (!DMSService.isConnected) {
             return;
